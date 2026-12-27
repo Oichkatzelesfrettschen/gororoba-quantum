@@ -149,6 +149,28 @@ def start_part(patch: tuple[str, ...], checks: list[tuple[str, dict[str, Any], A
     return out
 
 
+def bare_part(patch: tuple[str, ...], start: dict[str, Any]) -> dict[str, Any]:
+    """What the two fits expect of four CZ in a row with QB13 on 2026-12-27, with the reading of QB8 on that day."""
+    seen: dict[str, list[float]] = collections.defaultdict(list)
+    gates: list[tuple[int, int, int]] = []
+    for stem, circuit, shots in shots_of(LEVELS):
+        kind = stem.rsplit("-", 1)[0]
+        if kind in ("none-as-is", "none-swap01", "pulses-as-is", "cz-ones-as-is"):
+            seen[kind].append(float(shots[:, CENTER].mean()))
+            gates = gate_loss.bits_before_gates(circuit, patch) if kind == "cz-ones-as-is" else gates
+    zero, pulses, ones = (float(np.mean(seen[k])) for k in ("none-as-is", "pulses-as-is", "cz-ones-as-is"))
+    span = float(np.mean(seen["none-swap01"])) - pulses
+    out = {"no gate": round(zero, 3), "pulses alone": round(pulses, 3), "four CZ in 1": round(ones, 3)}
+    for title in ("loss at each gate alone", "with a fixed share lost"):
+        wrong = 0.0
+        for leaf, _, _ in gates:
+            wrong += (1 - wrong) * start[title]["loss_a_gate_in_1"][patch[leaf]]
+        lost = start[title].get("fixed_share_lost", 0.0)
+        out[f"expected, {title}"] = round(pulses + span * ((1 - lost) * wrong + lost * LOST_READS_ONE), 3)
+    out["loss a gate that the four give"] = round(1 - (1 - (ones - pulses) / span) ** (1 / len(gates)), 4)
+    return out
+
+
 def law(circuit: dict[str, Any], patch: tuple[str, ...], loss: dict[int, float]) -> Array:
     """Distribution over the four qubits with a loss of QB8 from 1 to 0 at each CZ, by leaf, and no other error."""
     rho = np.zeros((16, 16), dtype=complex)
@@ -223,6 +245,7 @@ def record() -> dict[str, Any]:
         "runs": [*gate_loss.CHECKS, LEVELS],
         "joint": joint_part(patch, checks),
         "start": start,
+        "bare_gates": bare_part(patch, start),
         "kernel_log_loss": kernel_part(patch, checks, rates),
     }
 

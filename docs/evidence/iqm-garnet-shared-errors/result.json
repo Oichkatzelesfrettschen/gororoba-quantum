@@ -286,6 +286,14 @@
    "rms_on_cells_left_out": 0.0243
   }
  },
+ "bare_gates": {
+  "no gate": 0.06,
+  "pulses alone": 0.088,
+  "four CZ in 1": 0.141,
+  "expected, loss at each gate alone": 0.229,
+  "expected, with a fixed share lost": 0.269,
+  "loss a gate that the four give": 0.019
+ },
  "kernel_log_loss": {
   "s124, compiled": {
    "circuits": 16,

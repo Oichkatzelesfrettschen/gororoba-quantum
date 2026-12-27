@@ -134,3 +134,5 @@ agy (Neon high) and OpenCode (iceman-free) on 63e3303dd, both fix first.
 | Before and after the CZ are one phase (both) | confirmed | text says "at" |
 | The map of wires to qubits is not in the record (both) | confirmed | read from the job and stored |
 | Without damping the angle is too small (agy) | run: −0.20 rad, R2 0.59 | stated as a limit |
+| Four bare CZ of 2026-12-27 test both fits (Advisor) | run: 0.23 and 0.27 expected, 0.141 seen | both fits fail there; retained, and the next job crosses gates with setting |
+| The map and the gate count rest on a reader's run (Advisor) | counted: 41 CZ on 53–39 in the sent circuits and in the simulated ones, for all 72 | none needed |

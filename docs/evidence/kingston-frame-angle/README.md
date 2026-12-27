@@ -18,12 +18,13 @@ The [job of 2026-12-27](../../../results/live/2026-12-27T044443.777443Z/RESULT.m
 
 ## How it was found
 
-Exploratory, on shots that had been read before. The first fit had 33 angles at once. Its prediction was written down before the fit: R2 of at least 0.5 on frames left out at 53 if fixed angles make the shifts, and at most 0.05 for the control. It gave 0.51 and −0.11 there, and −0.11 to −0.41 on the other placements, where it fits noise. The single angle was read from that fit, so its choice on nine frames is a check within the same job and no independent one. That script is not retained.
+Exploratory, on shots that had been read before. The first fit had 33 angles at once. Its prediction was written before the fit and is not in the history of the repository: R2 of at least 0.5 on frames left out at 53 if fixed angles make the shifts, and at most 0.05 for the control. It gave 0.51 and −0.11 there, and −0.11 to −0.41 on the other placements, where it fits noise. The single angle was read from that fit, so its choice on nine frames is a check within the same job and no independent one. That script is not retained.
 
 ## What it means
 
-- The frame part is no unavoidable scatter. On the worst placement it is mostly a calibration error of one gate that a virtual Z of the opposite sign, at no duration, would remove.
+- The frame part is no unavoidable scatter. On the worst placement more than half of it reads as one phase of one gate. The model predicts that a virtual Z of the opposite sign, which takes no time, removes that half; no job has tried it.
 - A kernel job can name its worst coupler from its own shots, if it keeps which frame each circuit had.
+- Frames can be chosen. Of the 110 pairs of random frames at 53, the quarter whose computed shifts cancel best has half the measured variance of the worst quarter (0.029 and 0.059; not retained). The phase was fitted on the same frames, so this shows the use and is no second test.
 
 That the choice of the frame, kept as a label, returns the coherent error is known: K. Vyas, [arXiv:2607.26756](https://arxiv.org/abs/2607.26756), for repeated single gates. Here it is used on an algorithm's circuit, with the shifts of its output labels as the signal.
 

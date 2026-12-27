@@ -36,6 +36,21 @@ The wrong share of QB8 in the 32 circuits on basis states, followed through the 
 - The rates are about twice those of the straight line in the gate-loss case (0.023, 0.007, 0.017), which has no saturation.
 - It is extrapolated: the shortest of these circuits has 6 CZ gates and 14 pulses on QB8.
 
+## Bare gates cost less
+
+The level check of 2026-12-27 holds a shorter circuit: four CZ in a row with QB13, both qubits in 1, no pulse between them and no other coupler. With the reading of QB8 on that day:
+
+| QB8 reads 1 for 0 | Share |
+|---|---:|
+| no gate | 0.060 |
+| two half turns alone | 0.088 |
+| four CZ in 1 | 0.141 |
+| expected from the losses above, without and with the fixed share | 0.23, 0.27 |
+
+- Neither fit holds there. The four gates give 0.019 a gate, where the circuits of 2026-12-25 give 0.05.
+- **The number of gates is therefore not all that counts.** Every circuit of 2026-12-25 has pulses between its gates and uses all three couplers. The shared errors divide alike: with one coupler they stay on its pair.
+- Two other causes are open: another calibration set, and four equal gates that cancel a loss which keeps its phase.
+
 ## Share in the kernel circuits
 
 Log loss of contrast that the fitted loss at the gates gives by itself, beside the measured one and the 0.44 and 0.14 of the published errors:
@@ -56,7 +71,7 @@ This is 0.2 to 0.5 of what the published errors leave. The contrast here is the 
 
 ## Next check
 
-Circuits with 0, 1, 2, 4, 8 and 16 CZ gates in one job, all four qubits read. A start that comes with the first gate shows as a step between 0 and 1.
+One job that crosses 0, 1, 2, 4, 8 and 16 gates with three settings: one coupler bare, one coupler with pulses between the gates, and three couplers with pulses. QB8 ends in 0 and in 1, all four qubits are read, and each circuit runs twice in reversed order: 72 circuits, about 4.7 s. A fixed share shows as a step at the first gate, a loss from the setting as a slope that differs between the three.
 
 ## Replay
 
