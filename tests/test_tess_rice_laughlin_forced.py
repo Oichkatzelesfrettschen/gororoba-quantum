@@ -132,6 +132,14 @@ class PlantedSource(unittest.TestCase):
         self.assertLess(found["score"], 6.0)
 
 
+class RetainedTables(unittest.TestCase):
+    def test_every_table_recomputes_from_the_score_files(self) -> None:
+        out = rl.HERE / "tables"
+        self.assertEqual(len(list((out / "scores").glob("*.json"))), 11)
+        for name, text in rl.tables(out).items():
+            self.assertEqual((out / name).read_text(), text, name)
+
+
 class Reach(unittest.TestCase):
     def test_the_forward_control_at_the_same_translate_is_left_out(self) -> None:
         controls = [
