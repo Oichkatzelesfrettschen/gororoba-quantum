@@ -802,10 +802,11 @@ committed before the script was written; it names the counts in view at that tim
   Column 85, 40 pixels from the first science column, holds eight injections at 33 au and none at another
   distance, and their tracks leave the science columns before the sector ends: the flux of the last segment has no
   data in the forced reads of the eight on each CCD, and of no other injection. The driver's `injected_shifts`
-  gives the track (computed after the read): a source at 33 au moves 132 to 140 pixels along the columns in the
-  sector, 100 at 45 au and 55 at 80 au, and from column 85 it passes column 45 at bin 146 to 156 of 189 to 194.
-  The bins lost are 15 to 19 percent of those with weight, which costs a constant source 8 to 10 percent of its
-  score. The list and the forced read find
+  gives the track (computed after the read, at rows 129 and 1921 of each CCD): a source at 33 au moves 128 to 140
+  pixels along the columns in the sector, 100 at 45 au and 55 at 80 au, and from column 85 it passes column 45 at
+  bin 146 to 156 of 189 to 194. The 38 to 43 bins after that are 20 to 23 percent of the bins, which at equal
+  weights costs a constant source 10 to 12 percent of its score (1 - sqrt(1 - f) for a lost share f); the weights
+  of the lost bins are not tabled. The list and the forced read find
   none of the eight on CCD 3 or on CCD 4, and 6 and 5 on camera 3 CCD 2. Without that column 33 au is found at 36
   of 56 on CCD 3 (0.64, against 0.61 at 80 au), 9 of 56 on CCD 4 (0.16 against 0.25, 1.2 errors apart) and 51 of
   56 on camera 3 CCD 2 (0.91 against 0.94); (d) fails without it too. A track that leaves the CCD passes the
