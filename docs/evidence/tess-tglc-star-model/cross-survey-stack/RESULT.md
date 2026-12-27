@@ -42,7 +42,7 @@ Of the three lines of P7 only P7a is a derived interval (1/11 within three binom
 P7b and P7c were written around shares that a simulation of the review had already given (0.030 and 0.070 on its
 own draws), so those two lines replicate that simulation on a registered seed and are no blind predictions. The code
 of P7 also existed one commit before the amendment and ran on the fifth stream of the reused seed, where it gives
-0.0914, 0.0286 and 0.0711; the history cannot show that no such share was read before the intervals were written.
+0.09135, 0.0286 and 0.07105 (held by a test); the history cannot show that no such share was read before the intervals were written.
 
 ## Limits
 

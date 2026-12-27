@@ -402,6 +402,10 @@ class NullShares(unittest.TestCase):
             counts.append((matched / trials, paired / trials))
         self.assertEqual(css.null_shares(stream, trials), (counts[0][0], counts[0][1], counts[1][1]))
 
+    def test_the_shares_of_the_reused_seed_that_the_result_discloses(self) -> None:
+        stream = np.random.SeedSequence(css.null_seed()).spawn(5)[4]
+        self.assertEqual(css.null_shares(stream, css.NULL_TRIALS), (0.09135, 0.0286, 0.07105))
+
 
 class Retained(unittest.TestCase):
     def test_every_table_equals_its_recomputation_and_check_sees_a_changed_cell(self) -> None:
