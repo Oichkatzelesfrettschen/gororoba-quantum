@@ -577,6 +577,8 @@ class SizeRule(unittest.TestCase):
         self.assertEqual(cells["gain_by_injection"], f"{math.log(3.0) / 3:+.4f}")
         self.assertEqual(cells["gain_floor"], f"{(math.log(6.0 / 5.0) + math.log(3.0)) / 4:+.4f}")
         self.assertEqual(cells["floor"], "6.000")
+        # No tip, so no ratio for it; the scored injections change by ln 2, ln 2 and ln 3.
+        self.assertEqual((cells["tip_ratio"], cells["lowest_ratio"]), ("", f"{math.log(2.0):+.4f}"))
 
     def test_the_retained_missing_tables_are_the_recomputation_and_the_tip_is_where_t_meets_the_bar(self) -> None:
         for folder, tips in (
@@ -598,6 +600,8 @@ class SizeRule(unittest.TestCase):
                     *bbs.mean_error(bbs.filled_gains(tables[size], tables[other], float(tip) + 0.01)[0])
                 )
                 self.assertTrue(under < bar <= above, (pair, under, above))
+                # The tip asks more of every injection it moves than any scored injection shows.
+                self.assertLess(float(found[pair]["tip_ratio"]), float(found[pair]["lowest_ratio"]), pair)
             # The rule's choice stands with the missing injections at the floor: 7 passes and leads 9 on both CCDs.
             self.assertGreaterEqual(float(found["7", "15"]["t_floor"]), bbs.T_PASS)
             self.assertGreaterEqual(float(found["7", "9"]["t_floor"]), bbs.T_TIE)

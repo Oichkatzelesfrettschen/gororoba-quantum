@@ -159,6 +159,8 @@ MISSING_COLUMNS = (
     "t_floor",
     "tip_score",
     "floor",
+    "tip_ratio",
+    "lowest_ratio",
 )
 # The lowest score the scan of missing() gives an injection that the smaller box does not list, and its step.
 TIP_LOWEST, TIP_STEP = 1.0, 0.01
@@ -534,8 +536,12 @@ def missing(tables: dict[int, Size]) -> str:
     weighted alike in place of every core; gain_floor and t_floor under filled_gains with lone at the smallest
     positive score the box's table prints (floor); tip_score, the largest lone at which t falls under the bar,
     stepping down from floor over the multiples of TIP_STEP to TIP_LOWEST (none: no injection takes lone, or t_floor
-    is under the bar already; under: t holds the bar down to TIP_LOWEST). The floor is the smallest score of a table
-    and not the end of the list of the injection's core, which the retained tables do not hold."""
+    is under the bar already; under: t holds the bar down to TIP_LOWEST); floor; tip_ratio, the log of tip_score over
+    the smallest score that an injection taking lone has at the other size, which is the least fall between the sizes
+    that the tip asks of any of them; lowest_ratio, the smallest log score ratio among the injections both sizes
+    score. A tip_ratio under lowest_ratio asks every such injection to fall further than any scored one does. The
+    floor is the smallest score of a table and not the end of the list of the injection's core, which the retained
+    tables do not hold, so neither convention is a bound."""
     pairs = pair_gains(tables)
     family = sorted({a for a, b in pairs if b == REFERENCE})
     wanted = [(s, REFERENCE) for s in family] + list(itertools.pairwise(family))
@@ -557,6 +563,10 @@ def missing(tables: dict[int, Size]) -> str:
         low = min(v for v in found.values() if v > 0.0)
         filled, counts = filled_gains(tables[size], tables[other], low)
         whole = student(*mean_error(filled))
+        lone_scores = [v for key, v in held.items() if v > 0.0 and not found.get(key, math.nan) > 0.0]
+        lowest = min(
+            math.log(value / held[key]) for key, value in found.items() if value > 0.0 and held.get(key, 0.0) > 0.0
+        )
         tip = "none"
         if counts[1] and whole >= bar:
             tip = "under"
@@ -567,6 +577,8 @@ def missing(tables: dict[int, Size]) -> str:
                     break
         cells = (size, other, f"{bar:.2f}", *counts, f"{mean:+.4f}", f"{student(mean, error):+.2f}")
         cells += (f"{sum(each) / len(each):+.4f}", f"{mean_error(filled)[0]:+.4f}", f"{whole:+.2f}", tip, f"{low:.3f}")
+        reach = f"{math.log(float(tip) / min(lone_scores)):+.4f}" if tip not in ("none", "under") else ""
+        cells += (reach, f"{lowest:+.4f}")
         lines.append("\t".join(map(str, cells)))
     return "\n".join(lines) + "\n"
 

@@ -1,4 +1,4 @@
-box_px	against_px	bar	only_box	only_against	neither	net_gain	t	gain_by_injection	gain_floor	t_floor	tip_score	floor
-7	15	2.30	11	5	18	+0.0356	+4.11	+0.0331	+0.0318	+3.98	2.80	4.717
-9	15	2.30	8	2	21	+0.0205	+2.79	+0.0188	+0.0179	+2.94	3.00	4.644
-7	9	2.00	7	7	16	+0.0150	+3.20	+0.0138	+0.0136	+2.99	4.12	4.717
+box_px	against_px	bar	only_box	only_against	neither	net_gain	t	gain_by_injection	gain_floor	t_floor	tip_score	floor	tip_ratio	lowest_ratio
+7	15	2.30	11	5	18	+0.0356	+4.11	+0.0331	+0.0318	+3.98	2.80	4.717	-0.4809	-0.1458
+9	15	2.30	8	2	21	+0.0205	+2.79	+0.0188	+0.0179	+2.94	3.00	4.644	-0.4750	-0.1170
+7	9	2.00	7	7	16	+0.0150	+3.20	+0.0138	+0.0136	+2.99	4.12	4.717	-0.1277	-0.0723

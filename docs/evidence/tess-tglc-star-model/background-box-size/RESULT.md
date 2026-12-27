@@ -440,11 +440,15 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
   [paired-missing.tsv](tables/paired-missing.tsv) ([CCD 4](tables-ccd4/paired-missing.tsv)) puts them back: one scored at
   a single size takes the smallest score the other table prints, and one scored at neither counts as no gain. The gain of
   7 by 7 then reads +0.0419 at 5.8 errors on CCD 3 and +0.0318 at 4.0 errors on CCD 4, and its lead over 9 by 9 reads 2.3
-  and 3.0 errors. The convention favors the small box where only the larger scores an injection, so the table also gives
-  the score those injections would need at the small box for the result to fail: on CCD 4 the five would have to score
-  under 2.80 at 7 by 7 (the smallest listed score is 4.72) for 7 by 7 to miss the pass level, and the seven that 9 by 9
-  alone scores under 4.12 for the lead of 7 over 9 to fall to a tie; on CCD 3 the one that 9 by 9 alone scores would have
-  to fall under 3.69. Forced scores at the injected places would replace the bound with a value; no table holds them.
+  and 3.0 errors. Neither convention is a bound: a score that fails to print lies under the list of its core, which can end
+  above the smallest printed score, so the filled value can favor the small box in either direction. The table
+  therefore also gives the score that the injections seen at the larger size alone would need at the small box for the
+  result to fail, and how far that lies from what scored injections do. On CCD 4 the five would have to score under
+  2.80 at 7 by 7 for it to miss the pass level, a fall of 0.48 in the log for the least of them, where the largest fall
+  among the 222 injections scored at both sizes is 0.15. The seven that 9 by 9 alone scores would have to fall under
+  4.12 for the lead of 7 over 9 to become a tie, 0.13 against a largest observed fall of 0.07; on CCD 3 the one such
+  injection would have to fall by 0.30 against 0.06. Forced scores at the injected places would replace these
+  comparisons with values; no table holds them.
 - **The rule of record 20 takes 7 by 7 on both CCDs.** Its family is 7, 9 and 11 (the amendment to the record). Resampling the
   cores ([rule-calibration.tsv](tables/rule-calibration.tsv), [CCD 4](tables-ccd4/rule-calibration.tsv)) it takes 7 in 0.653 and
   0.886 of 2,000 draws, 9 in 0.327 and 0.076, and 11 in 0.021. With no gain anywhere it keeps 15 by 15 in 0.973 and 0.982; with
@@ -490,17 +494,20 @@ injections that print a positive score at both sizes (of 64):
 - **(d) held:** 5 by 5 over the retained 7 by 7 on CCD 4 reads -0.003 +- 0.011, t of -0.27 against the line of +2.0.
 - **The intervals of (a), (c) and (d) hold zero**, so a CCD with no gain at any size passes them, as CCD 4's sixteen cores
   did. The one line that a null would have failed half the time is the sign in (b).
-- **Order of events.** The hosting service logs the push of record 20 at 02:54:52Z, before the run began at 02:55:54Z, and
-  the push of the amendment at 03:20:31Z. By then the passes at 13 and 17 pixels of CCD 3 had ended (03:08Z and 03:17Z);
-  those at 19 and 21 and every pass of CCD 4 ended later (03:25Z to 04:20Z). That no table of 13 or 17 was read before
-  the amendment rests on the amendment's own statement. The rows of source "retained" were added to the gain table at
+- **Order of events, by source.** The history of the repository gives the commit of record 20 at 02:54:49Z and of the
+  amendment at 03:20:28Z. The log of the run, kept as [sixteen-core-run.log](sixteen-core-run.log), gives its start at
+  02:55:54Z, the end of the CCD 3 passes at 13 and 17 pixels at 03:08Z and 03:17Z, and the end of those at 19 and 21 and
+  of every pass of CCD 4 between 03:25Z and 04:20Z. The hosting service logs the pushes at 02:54:52Z and 03:20:31Z; the
+  repository does not hold that log. Commit times and the run log are the author's own records. That no table of 13 or
+  17 was read before the amendment rests on the amendment's own statement. The rows of source "retained" were added to the gain table at
   03:59Z, after the CCD 3 rows were read and before the CCD 4 run ended; of the predictions only (d) reads one, and its
   line predates them.
 - **The count-against line is not met:** no size of 17 to 21 gains 0.020. 13 by 13 stays outside the family of the rule: the
   amendment asks for +0.020 at t of 2 on either CCD, and it reads +0.011 and +0.002.
 - **On CCD 3 the gain is positive under 15 pixels and negative above it,** and 15 by 15 is no special point of the curve.
   Of the adjacent steps on these sixteen cores, 7 to 9, 13 to 15 and 15 to 17 are resolved (4.0, 2.4 and 3.0 errors of the
-  paired step); 9 to 11 and 11 to 13 are not (1.6 and 1.2), and 17, 19 and 21 do not differ from one another. 5 by 5
+  paired step); 9 to 11 and 11 to 13 are not (1.6 and 1.2), and 17, 19 and 21 do not differ from one another. The
+  paired steps are recomputed from the pilot and retained tables; no table lists them. 5 by 5
   reads under 7 by 7.
 - **On the sixteen cores of CCD 4 no size differs from 15 by 15,** the retained 7 by 7 included: +0.006 +- 0.017 there against
   +0.036 +- 0.009 over the 64 cores. On CCD 3 the same sixteen read +0.065 against +0.042. A draw of sixteen cores moves the
@@ -514,8 +521,8 @@ injections that print a positive score at both sizes (of 64):
   reversed peak of a core, one value a core, rises by 3.6 percent on average and carries most of the scatter. Three
   quarters of the cores gain on each CCD.
 - **The gain of a core follows its 15 by 15 maximum by construction.** The net gain holds the log of that maximum with a
-  plus sign, so with maxima of equal spread at the two sizes and correlation rho between them the gain correlates with it
-  at sqrt((1 - rho) / 2): rho is 0.33 and 0.32, which gives 0.58, and the measured correlations are 0.58 and 0.57, while
+  plus sign, so with maxima of equal spread at the two sizes (standard deviations of the logs 0.050 and 0.049 on CCD 3, 0.057
+  and 0.051 on CCD 4) and correlation rho between them the gain correlates with it at sqrt((1 - rho) / 2): rho is 0.33 and 0.32, which gives 0.58, and the measured correlations are 0.58 and 0.57, while
   the injection term alone correlates at +0.02 and -0.04. A set of cores with high 15 by 15 maxima therefore reads a high
   gain. The sixteen cores have a mean log maximum 0.011 above the other 48 on CCD 3 and 0.019 below on CCD 4; at the
   measured slope of 0.69 that accounts for +0.007 of the +0.030 by which the sixteen exceed the rest on CCD 3 and for

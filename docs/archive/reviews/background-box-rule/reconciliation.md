@@ -71,7 +71,7 @@ places, ran 24 mutations and six null constructions. Each finding and its dispos
 | 2 | The statistic and its error recompute; the spread between cores shows no spatial correlation (Moran's I within 0.08 of zero, block errors 0.7 to 1.1 of the reported ones); CCD 4 reads 63 cores, and weighting by injection lowers its gain | survives: the result names the 63 cores and gives the injection-weighted gains (+0.0417, +0.0331) from the new table |
 | 3 | Dropping injections without a score at either size selects on the score: 34 of 256 on CCD 4 at 7 against 15, and bounds built by the reader bring the CCD 4 gain and the lead of 7 over 9 under their bars | survives in substance. `missing` writes paired-missing.tsv: the gains with those injections put back under stated conventions, and the score the injections seen at the larger size alone would need for the result to fail (2.80 against a smallest listed score of 4.72 for the CCD 4 pass; 4.12 for its lead over 9). The reader's "moderate" bounds rest on scores it chose (3.5), which no table supports or excludes; forced scores at the injected places would decide, and no table holds them |
 | 4a | The amendment asks for a forward peak within 4 pixels and cites admit tables that match within 2; the result says record 12 found the condition met, and record 12 read three bodies | survives: a dated note to the record keeps 4 pixels and names the read; the result says the condition is open on both CCDs |
-| 4b | The rule can move from 7 past 9 to 11 where 7 leads 9 and 9 leads 11 | refuted for gains that add. With g(7,11) = g(7,9) + g(9,11) on the same cores the error of the sum is at most the sum of the errors, so two leads of 2.0 errors give a lead of 2.0 or more; the reader's example takes an error of 0.012 for a sum whose parts have 0.004 each. Dropped injections break the sum by at most 0.035 on a few cores |
+| 4b | The rule can move from 7 past 9 to 11 where 7 leads 9 and 9 leads 11 | refuted for gains that add. With g(7,11) = g(7,9) + g(9,11) on the same cores the error of the sum is at most the sum of the errors, so two leads of 2.0 errors give a lead of 2.0 or more; the reader's example takes an error of 0.012 for a sum whose parts have 0.004 each. The retained gains add only nearly, since each pair keeps the injections both of its sizes score (251, 252 and 251 on CCD 3): there the direct gain of 7 over 11 is +0.0270 +- 0.0067 against +0.0269 for the sum, with a largest difference of 0.009 on one core |
 | 4c | The comment cites 62 degrees of freedom; a test name speaks of a family of four | survives: comment and test read 63 and 62; the test is named for the level |
 | 5 | The calibration holds under five other nulls of the reader's (largest false-take share 0.032) and the seed is used once | survives: a sign-flip null joins the retained calibration as its last row (0.980 and 0.986 kept); the earlier rows keep their bytes |
 | 6 | The order of the amendment and the run rests on unsigned local commits | survives, narrowed: the hosting service logs the pushes (record 20 at 02:54:52Z, the amendment at 03:20:31Z). The result states which passes had ended by then and what rests on the amendment's own statement |
@@ -89,3 +89,28 @@ hypothesis, with its test a direct measurement of the autocovariance of the resi
 correlation of 0.58 between the gain of a core and its 15 by 15 maximum is sqrt((1 - rho) / 2) for maxima of equal
 spread; the result now states it, with the share of the sixteen-core swing it accounts for (a quarter to a third, less
 than the reader's reading that it drives the swing).
+
+## Review of the change: second reader
+
+The tier's paid seat had spent its weekly allowance, so the free seat read: an OpenCode Zen free reader (Iceman) on the
+resolved head, with nine claims and four further lenses (derivation, mathematics, weakest prediction, what is
+missing). It recomputed the new table, the calibration bytes and the identity, and killed ten of ten mutations of the
+new code with the tests.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The conventions of the missing-injection table recompute; the result names the favor to the small box in one direction only | survives: the result says neither convention is a bound and why |
+| 2 | "Does not carry the result" is defensible and would be tighter against the distribution of the scored injections | survives: two columns give the fall the tip asks of the least-moved injection and the largest fall any scored injection shows (0.48 against 0.15 for the CCD 4 pass; 0.13 against 0.07 for its lead over 9), with a test |
+| 3 | The sign-flip world uses the measured gains, keeps the pairs of a core together, and the earlier rows keep their bytes | survives; no change |
+| 4 | The transitivity argument is right for sums; the retained gains add only nearly | survives: the disposition of 4b above now gives the direct pair |
+| 5 | The control and core-set checks fail closed | survives; no change |
+| 6 | The identity is right; the equal-spread premise holds to 2 percent on CCD 3 and 10 percent on CCD 4 | survives: the result gives the four spreads |
+| 7 | The order of events states run and push times as facts without a source in the repository | survives: the paragraph names the source of each time, and the run log is retained beside the result |
+| 8 | The paired steps of the sixteen cores stand in prose only | survives: labeled as recomputed, with no table |
+| 9 | Ten named mutations of the new code fail the tests | survives; no change |
+
+Its further lenses: the derivation agrees with the first reader's (a correlated background of a few pixels is needed for
+a gain at 7 that turns to a loss above 15, and the two-parameter fit is not identified); the net gain estimates a
+change of depth at a fixed false-alarm rate only where the null scales with the core maximum and keeps its tail shape,
+which the result leaves open; the weakest lines are the intervals that hold zero. Record 21 carries the sharper lines
+it asks of the next CCD: the order of the sizes, the pass with missing injections put back, and the sign-flip null.
