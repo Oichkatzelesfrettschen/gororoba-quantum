@@ -313,9 +313,9 @@
           "scope_sha256": "69f6959f4bfe2de6d5b542803bef95cf737ae74a430d7e8e3182e03ad646e09c"
         },
         {
-          "result": "Revalidated: the envelope exception of AGENTS.md and qpu-submission.md still binds an envelope record and the attempt-1 approval marker is unchanged; this observes the retained approval and grants none.",
-          "observed_at": "2026-12-27T01:18:37+00:00",
-          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "result": "Revalidated: the envelope exception to value binding stands in docs/notes/ibm_quantum/qpu-submission.md, which AGENTS.md links from its QPU time section without naming the envelope itself; the attempt-1 approval marker is unchanged. This observes the retained approval and grants none.",
+          "observed_at": "2026-12-27T01:26:48+00:00",
+          "revision": "24f2785b27e4ab068ad10310beee4a59bb4f7b15",
           "evidence": [
             {
               "ref": "results/live/2026-10-27T012214.435220Z/approval-consumed-attempt-1.json",

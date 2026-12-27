@@ -332,6 +332,30 @@
             }
           ],
           "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case is written and unapproved. Its Part W sign rule is revised in prediction.md and decided on the class that read 1; scripts/q147_read_gap_power.py --check and --self-test exit 0, the self-test giving opposite signs for the two hypotheses. Two predictions missed and are reported: the 2 us ring-down cell and the q147 cross-shot presence power.",
+          "observed_at": "2026-12-27T01:26:47+00:00",
+          "revision": "24f2785b27e4ab068ad10310beee4a59bb4f7b15",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "fc346b8685d59a6060a141f9daa8ef44edc51961477f6d758f0c24e502680361"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "8f4812fb73e123a70479997944a0c8cbaf9d293f0e4649f5e08c6cf7a1fbd437"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "151efb4ba2c7a2dfbe5ddf4128672dae0cdbf8ddcd52790d268ded53fa7533e6"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "268a1f102f62a8b38ff11d200d86b6563396d5845a0e92e2b86e774bba3f0f3d"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
         }
       ]
     },
