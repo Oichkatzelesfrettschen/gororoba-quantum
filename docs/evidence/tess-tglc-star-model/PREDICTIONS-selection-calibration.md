@@ -67,3 +67,28 @@ shell. Its normalized winner must change, with the track, raw value, orbit score
 all moving together. Keep the separate raw and plain rows intact. Require a missing shell
 to stop estimation, a missing pixel to lose eligibility and ties to favor the first shell.
 Run pytest on tests/test_tess_blind_search_ccd.py.
+
+## Frame weighting and orbit boundaries
+
+A matched-filter frame contributes numerator F and precision W. Write s for the robust
+frame scale of F / sqrt(W). Under independent frame errors with variance multiplier s²,
+the precision becomes W / s² and the plain numerator F / s². The clipped score already
+standardizes its argument by s. Multiply only its amplitude by 1 / s. An undefined scale
+carries zero precision. The search and its controls must use the same transformed arrays.
+
+On V4 and its box widths, append -weighted and -closed independently in that order before
+the optional null suffix. For -closed apply the three-day window separately on each side
+of the largest time gap. Keep the two-sided support rule and the original exposure count
+in the coverage denominator. The whole-sector pixel variance still pools both orbits.
+Changing one orbit must leave the other orbit's temporal residual unchanged.
+
+At 7 pixels on the first sixteen cores in row-major order of sector 19 camera 1 CCD 3,
+predict that weighting alone increases the median paired forced score of the faint grid
+relative to baseline. Closing alone loses support. Reject each prediction on a tie or
+reversal. Compare the reversed maximum and listed recoveries in all four conditions.
+Record the number of sites losing support separately. A local improvement still requires
+the full-detector false-alarm and known-object checks before adoption.
+
+Run pytest on both blind search modules. Check the scaling identity, the zero-scale case,
+the boundary perturbation, and unique output folders. The adjacent-sector cutout supplied
+an exploratory comparison and cannot independently qualify the rule.
