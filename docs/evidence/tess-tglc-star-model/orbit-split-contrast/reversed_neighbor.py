@@ -8,7 +8,8 @@ A forward peak has a neighbor at radius RHO when a reversed peak of the table li
 reversed peak when a forward peak does. neighbor.tsv gives, for each table, set and radius, the peaks, those with
 a neighbor, the share, and the share expected of places drawn evenly over the CCD. neighbor-bodies.tsv gives each
 body that background-box-size reads at its reference size on a CCD of BODIES: its largest forward peak within
-BODY_RADIUS px of its catalogued place and the distance to the nearest reversed peak. neighbor-threshold.tsv gives
+BODY_RADIUS px of its catalogued place and the distance to the nearest reversed peak, with empty cells where the
+table holds no such peak. neighbor-threshold.tsv gives
 the largest reversed peak of each table and the largest that has no forward neighbor at each radius. The script
 takes no random input.
 """
@@ -76,7 +77,9 @@ def body_rows(name: str, forward: list[Point], reverse: list[Point]) -> list[tup
         place = (float(body["column"]), float(body["row"]), 0.0)
         near = [q for q in forward if math.hypot(place[0] - q[0], place[1] - q[1]) <= BODY_RADIUS]
         if not near:
-            raise SystemExit(f"{name}: no forward peak of the table within {BODY_RADIUS} px of {body['name']}")
+            # A body read under the floor of the peak tables has no peak in them (the amendment of the third read).
+            found.append((name, body["name"], "", "", "", "", ""))
+            continue
         peak = max(near, key=lambda q: q[2])
         distance, other = nearest(peak, reverse)
         cells = (f"{peak[0]:.0f}", f"{peak[1]:.0f}", f"{peak[2]:.3f}", f"{distance:.1f}", f"{other[2]:.3f}")

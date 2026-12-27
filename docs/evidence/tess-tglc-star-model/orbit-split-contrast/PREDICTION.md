@@ -159,3 +159,8 @@ What the read cannot show: a bright body leaves reversed peaks where reversed tr
 bodies of these CCDs are faint (V of 19.6 and more), so the cost for a bright body is not measured. The lists
 hold 200 peaks a core, so a neighbor under a core's list end is not counted. An injection is a point source at a
 lattice place and does not sample the places bodies favor.
+
+Amendment of 2026-12-27T13:34:57Z, written after the reader stopped at its first body and before it wrote a table. The body
+523746 (2014 UT114) is read by background-box-size at a forward peak of snr 5.0 to 5.5, under the floor of 5.5 of
+the peak tables, so it has no peak in them. A body without a forward peak of 5.5 or more within 4 px is listed
+with empty cells and stays outside V2, which counts the bodies that have such a peak.
