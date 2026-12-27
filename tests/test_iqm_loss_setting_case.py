@@ -66,20 +66,47 @@ def test_the_cells_hold_their_gates_and_the_copies_run_backward() -> None:
             require(kinds["prx"] in (pulsed + 7, pulsed + 8), f"{circuit['name']}: {kinds}")
 
 
-def shares(cause: dict[str, float]) -> dict[tuple[str, int, int, int], tuple[float, float]]:
+NONE = dict.fromkeys(case.LEAST, 0.0)
+
+
+def shares(cause: dict[str, float], t1: float = 0.0) -> case.Shares:
+    """Wrong shares without shots; t1 is the loss of a cycle with pulses by relaxation."""
     out = {}
     for cell, end in itertools.product(case.cells(), case.ENDS):
-        first, lost = case.expected_loss(cause, *cell)
-        out[(*cell, end)] = (0.05 + 0.85 * (first * (0.25 if end else 0.75) + (1 - first) * lost), 1e-6)
+        pulses, _, gates = cell
+        time = gates * (case.CZ_SECONDS / (case.CZ_SECONDS + case.PULSE_SECONDS) if pulses == "bare" else 1.0)
+        lost = 1 - (1 - case.wrong_by(cause, *cell, end)) * (1 - t1) ** time
+        out[(*cell, end)] = (0.05 + 0.85 * lost, 1e-6)
     return out
 
 
 def test_each_cause_shows_in_its_own_contrast() -> None:
     for name, cause in case.CAUSES.items():
-        made = case.assess(shares(cause))["contrasts"]
-        found = {k for k, row in made.items() if row[2] == "present"}
+        made = case.assess(shares(cause, 0.005), NONE)["contrasts"]
+        found = {k for k, row in made.items() if row[3] == "present"}
         require(found == case.TRUE[name], f"{name}: {made}")
-    require("void" in case.assess({k: (0.3, 1e-6) for k in shares({})}), "a blind reading is read")
+    require("void" in case.assess({k: (0.3, 1e-6) for k in shares({})}, NONE), "a blind reading is read")
+
+
+def test_the_published_errors_are_taken_off() -> None:
+    law = shares({"pulse": 0.03})
+    made = case.assess(law, NONE)["contrasts"]["pulses"]
+    require(made[3] == "present", f"{made}")
+    made = case.assess(law, NONE | {"pulses": made[0]})["contrasts"]["pulses"]
+    require(made[3] == "absent", f"{made}")
+
+
+def test_the_published_model_reads_the_center_and_its_waits() -> None:
+    directory = str(case.CASE_DIR / "calibration")
+    rows = {c["name"]: c for c in ROWS}
+    for patch in STARS:
+        value = {
+            k: case.published_share((rows[f"{k}-both-c0"], patch, directory))
+            for k in ("zero-1-0-e0", "zero-1-0-e1", "rest-1-16-e1", "idle-1-16-e1")
+        }
+        require(value["zero-1-0-e0"] < 0.1 and value["zero-1-0-e1"] < 0.2, f"{patch}: {value}")
+        least = min(value["rest-1-16-e1"], value["idle-1-16-e1"])
+        require(value["zero-1-0-e1"] + 0.01 < least < 0.4, f"{patch}: {value}")
 
 
 def test_the_reader_finds_a_loss_on_one_star_alone() -> None:
@@ -94,8 +121,9 @@ def test_the_reader_finds_a_loss_on_one_star_alone() -> None:
             wrong[:, 4 * n + case.CENTER] = draws.random(2000) < table[key][0]
         wrong[:, [case.CENTER, 4 + case.CENTER]] ^= int(end[1])
         shots.append({"m": wrong.tolist()})
-    found = case.read_shots([c["name"] for c in ROWS], shots, [list(p) for p in STARS])
-    states = {q: {k for k, r in made["contrasts"].items() if r[2] == "present"} for q, made in found["stars"].items()}
+    known = [{"contrasts": NONE}] * 2
+    found = case.read_shots([c["name"] for c in ROWS], shots, [list(p) for p in STARS], known)
+    states = {q: {k for k, r in made["contrasts"].items() if r[3] == "present"} for q, made in found["stars"].items()}
     require(states == {"QB8": {"couplers", "gates"}, "QB16": set()}, f"{states}")
     require(
         max(abs(v) for row in found["joint_errors"].values() for v in row.values()) < 0.01, "joint errors from none"
