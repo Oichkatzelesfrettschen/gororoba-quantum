@@ -14,8 +14,10 @@ likelihood-ratio statistic of a common source at known scales.
 
 3. Q = sum z_s^2 - z_J^2 is the squared length of z = (z_s) off the unit direction c_s sqrt(D_s) / sqrt(D_J),
 so it is nonnegative (Cauchy-Schwarz) and chi-square with S - 1 degrees of freedom under noise alone and for a
-common source of any flux. It equals sum (f_s - c_s F_hat)^2 D_s with f_s = N_s / D_s. A source present in one
-survey alone raises Q. A survey with c_s^2 D_s = 0 carries no degree of freedom.
+common source of any flux. It equals sum (f_s - c_s F_hat)^2 D_s with f_s = N_s / D_s, and it is computed as
+sum (z_s - u_s z_J)^2 with u_s = c_s sqrt(D_s) / sqrt(D_J), which loses no digits at large z. Every survey with
+D_s > 0 counts, also at c_s = 0; the fitted common flux takes one degree of freedom, and none is fitted at
+D_J = 0, where u = 0. A source present in one survey alone raises Q.
 
 4. With a half-normal prior of scale tau on F, completing the square in the integral of exp(F N_J - F^2 D_J / 2)
 over F >= 0 gives B = 2 (1 + tau^2 D_J)^(-1/2) exp(g z_J^2 / 2) Phi(z_J sqrt(g)), g = tau^2 D_J / (1 + tau^2 D_J),
@@ -24,19 +26,22 @@ Phi the normal distribution function.
 5. For a family of scales c_s(k), z_J(k) is read on the grid. No choice of scales exceeds sqrt(sum z_s^2).
 
 6. Each survey supplies control values (N_s, D_s) of the orbit at control translates. Controls of different
-surveys are independent, so every pairing is a null draw of z_J; with b of m pairings at or above the observed
-value the level is (b + 1) / (m + 1). The pairings share controls and are not independent draws, and
-min_s (controls of s) + 1 bounds what they resolve.
+surveys are independent, so joining the i-th control of every survey gives K = min_s (controls of s)
+independent null draws of z_J; with b of them at or above the observed value the level is (b + 1) / (K + 1).
+The share of all pairings at or above a value estimates the null tail there. The pairings share controls, so
+that share at the observed value is not a level.
 
 7. Over a family index the statistics are elementwise, and the family maximum of z_J is compared with the
 family maxima of paired control translates. A survey that cannot separate the members supplies one (N, D),
 broadcast over the family.
 
 8. gather reads (N, D) from frames of one survey: weights on the pixels within 3 PSF sigma of the track
-position, and nothing from a frame whose stamp leaves the image.
+position, nothing from a frame whose stamp leaves the image, and nothing from a masked pixel (non-finite image
+or variance, or variance not above 0).
 
 combine reads rows (survey, flux, sigma, scale) or (survey, N, D, scale); tau of its Bayes factor is the largest
-per-row flux, flux or N / D. need tabulates the two-stage reading of a wide survey T and a sharp survey Z with
+size of a per-row reference flux, |N / (c D)|. need tabulates the two-stage reading of a wide survey T and a
+sharp survey Z with
 rho = c_Z^2 D_Z / (c_T^2 D_T): a common source gives z_Z = z_T sqrt(rho), any z_Z gives
 z_J = (z_T + sqrt(rho) z_Z) / sqrt(1 + rho), and z_J reaches a target from z_Z = (target sqrt(1 + rho) - z_T)
 / sqrt(rho) up; a negative entry means the target holds even with the sharp survey that far below zero.
@@ -104,6 +109,17 @@ def _scaled(n: Sequence[ArrayLike], d: Sequence[ArrayLike], scales: ArrayLike) -
     return ns, ds, c
 
 
+def check_sums(n: ArrayLike, d: ArrayLike) -> None:
+    """Refuse sums no gather can return: non-finite N or D, negative D, or N without information (D = 0)."""
+    ns, ds = np.broadcast_arrays(np.asarray(n, dtype=np.float64), np.asarray(d, dtype=np.float64))
+    if not (np.isfinite(ns).all() and np.isfinite(ds).all()):
+        raise ValueError("N or D is not finite")
+    if (ds < 0).any():
+        raise ValueError("D is negative")
+    if (ns[ds == 0] != 0).any():
+        raise ValueError("N is nonzero where D is 0")
+
+
 def significance(n: ArrayLike, d: ArrayLike) -> Array:
     """N / sqrt(D), and 0 where D is 0."""
     ns, ds = np.asarray(n, dtype=np.float64), np.asarray(d, dtype=np.float64)
@@ -112,6 +128,7 @@ def significance(n: ArrayLike, d: ArrayLike) -> Array:
 
 def joint(n: Sequence[ArrayLike], d: Sequence[ArrayLike], scales: ArrayLike) -> Joint:
     ns, ds, c = _scaled(n, d, scales)
+    check_sums(ns, ds)
     total_n = (c * ns).sum(axis=0)
     total_d = (c**2 * ds).sum(axis=0)
     safe = np.where(total_d > 0, total_d, np.nan)
@@ -123,10 +140,14 @@ def consistency(
 ) -> tuple[Array, NDArray[np.int64], Array]:
     """Q, its degrees of freedom and its upper tail probability (1 at zero degrees of freedom)."""
     ns, ds, c = _scaled(n, d, scales)
-    informative = c**2 * ds > 0
-    z = np.where(informative, significance(ns, ds), 0.0)
-    q = np.maximum((z**2).sum(axis=0) - joint(n, d, scales).z ** 2, 0.0)
-    dof = np.maximum(informative.sum(axis=0) - 1, 0)
+    total = joint(n, d, scales)
+    common = total.d > 0
+    # u is the unit direction of a common source in z; without information on a common flux it is zero.
+    u = c * np.sqrt(ds) / np.sqrt(np.where(common, total.d, 1.0))
+    informative = ds > 0
+    residual = np.where(informative, significance(ns, ds) - u * total.z, 0.0)
+    q = (residual**2).sum(axis=0)
+    dof = np.maximum(informative.sum(axis=0) - common, 0)
     tail = np.where(dof > 0, chi2.sf(q, np.maximum(dof, 1)), 1.0)
     return q, dof, tail
 
@@ -151,19 +172,33 @@ def scale_scan(n: Sequence[float], d: Sequence[float], family: ArrayLike) -> tup
 
 def level(
     observed: float, controls: Sequence[tuple[ArrayLike, ArrayLike]], scales: Sequence[float]
-) -> tuple[float, int]:
-    """(b + 1) / (m + 1) over every pairing of the per-survey controls, and the bound min_s (controls of s) + 1."""
+) -> tuple[float, float, int]:
+    """The level of an observed z_J, the tail share over every pairing, and K, the smallest control count.
+
+    The level joins the i-th control of every survey for i < K and is (b + 1) / (K + 1), b of the K joint values
+    at or above the observed one. The K values are independent draws of z_J under noise, so the level is valid for a
+    random observed value, provided the order of each survey's controls does not depend on their values.
+
+    The tail share is the fraction of all pairings at or above the observed value. It estimates the null tail at a
+    fixed value and is not a level: the pairings share draws, so at a random observed value a small share comes up
+    more often than its size says."""
     if len(controls) != len(scales):
         raise ValueError(f"{len(scales)} scales for {len(controls)} surveys")
-    total_n, total_d = np.zeros(1), np.zeros(1)
-    counts = []
-    for (n, d), c in zip(controls, scales, strict=True):
+    values = []
+    for n, d in controls:
         ns, ds = np.broadcast_arrays(np.atleast_1d(np.asarray(n, float)), np.atleast_1d(np.asarray(d, float)))
-        counts.append(len(ns))
+        if ns.ndim != 1 or not len(ns):
+            raise ValueError(f"controls of shape {ns.shape} are not a list of values")
+        check_sums(ns, ds)
+        values.append((ns, ds))
+    count = min(len(ns) for ns, _ in values)
+    matched = joint([ns[:count] for ns, _ in values], [ds[:count] for _, ds in values], scales).z
+    total_n, total_d = np.zeros(1), np.zeros(1)
+    for (ns, ds), c in zip(values, scales, strict=True):
         total_n = (total_n[:, None] + c * ns[None, :]).ravel()
         total_d = (total_d[:, None] + c**2 * ds[None, :]).ravel()
-    above = int((significance(total_n, total_d) >= observed).sum())
-    return (above + 1) / (len(total_n) + 1), min(counts) + 1
+    share = float((significance(total_n, total_d) >= observed).mean())
+    return (int((matched >= observed).sum()) + 1) / (count + 1), share, count
 
 
 def family_level(
@@ -173,15 +208,40 @@ def family_level(
     control_d: Sequence[ArrayLike],
     scales: Sequence[float],
 ) -> tuple[float, float]:
-    """The family maximum of z_J and its level among the family maxima of paired control translates. Observed
-    values broadcast to (members,), control values to (translates, members)."""
-    observed = float(np.max(joint(n, d, scales).z))
-    maxima = np.max(joint(control_n, control_d, scales).z, axis=-1)
-    return observed, (int((maxima >= observed).sum()) + 1) / (len(maxima) + 1)
+    """The family maximum of z_J and its level among the family maxima of complete control translates.
+
+    Observed N and D broadcast to (members,). The control N of each survey is (translates, members), or
+    (translates, 1) for a survey that cannot separate the members, with one count of translates for all surveys. A
+    control D is a scalar, (members,), (translates, 1) or (translates, members). Row i of every survey is one joint
+    translate, so the level (b + 1) / (T + 1) is valid when the translates are exchangeable with the observed one."""
+    if not len(n) == len(d) == len(control_n) == len(control_d):
+        raise ValueError("N, D and their controls differ in the number of surveys")
+    both = per_survey((*n, *d))
+    if both.ndim > 2:
+        raise ValueError(f"observed values of shape {both.shape[1:]} are not (members,)")
+    both = both.reshape(len(both), -1)
+    members = both.shape[1]
+    observed = float(np.max(joint(list(both[: len(n)]), list(both[len(n) :]), scales).z))
+    controls_n = [np.asarray(v, dtype=np.float64) for v in control_n]
+    translates = controls_n[0].shape[0] if controls_n[0].ndim else 0
+    full = (translates, members)
+    controls_d = []
+    for s, (ns, value) in enumerate(zip(controls_n, control_d, strict=True)):
+        if not translates or ns.shape not in ((translates, members), (translates, 1)):
+            raise ValueError(f"control N of survey {s} has shape {ns.shape}, not {full} or {(translates, 1)}")
+        ds = np.asarray(value, dtype=np.float64)
+        if ds.shape not in ((), (members,), (translates, 1), full):
+            raise ValueError(f"control D of survey {s} has shape {ds.shape} for {full} controls")
+        controls_n[s] = np.broadcast_to(ns, full)
+        controls_d.append(np.broadcast_to(ds, full))
+    maxima = np.max(joint(controls_n, controls_d, scales).z, axis=-1)
+    return observed, (int((maxima >= observed).sum()) + 1) / (translates + 1)
 
 
 def stamp(shape: tuple[int, ...], center: Sequence[float] | Array, sigma: float) -> Stamp | None:
     """Rows, columns and PSF values of the pixels within 3 sigma of center (column, row); None off the image."""
+    if not (math.isfinite(sigma) and sigma > 0):
+        raise ValueError(f"PSF sigma {sigma} is not a positive number")
     x, y = float(center[0]), float(center[1])
     radius = STAMP_SIGMAS * sigma
     left, top = math.ceil(x - radius), math.ceil(y - radius)
@@ -204,7 +264,11 @@ def gather(frames: Sequence[Frame], track: Track) -> tuple[float, float]:
             continue
         rows, cols, w = found
         v = np.broadcast_to(frame.variance, frame.image.shape)[rows, cols]
-        n += float((w * frame.image[rows, cols] / v).sum())
+        values = frame.image[rows, cols]
+        # A masked pixel leaves both sums, so N / D stays the flux of the pixels that remain.
+        kept = np.isfinite(values) & np.isfinite(v) & (v > 0)
+        w, v, values = w[kept], v[kept], values[kept]
+        n += float((w * values / v).sum())
         d += float((w**2 / v).sum())
     return n, d
 
@@ -275,6 +339,11 @@ def draw(noise: Array, weights: Array, flux: float, variance: float) -> tuple[Ar
     return flux * d + noise @ weights / math.sqrt(variance), d
 
 
+def noise_variance_b(d_b_unit: float, d_a: float, scale_a: float, scale_b: float) -> float:
+    """The variance of survey B that gives both surveys one expected z: c_B^2 D_B_unit / v_B = c_A^2 D_A."""
+    return scale_b**2 * d_b_unit / (d_a * scale_a**2)
+
+
 class World(NamedTuple):
     d_a: float
     d_b_unit: float
@@ -290,7 +359,7 @@ def world() -> World:
     a, b = surveys(times)
     w_a, w_b = (np.concatenate([s[2] for s in world_stamps(survey)]) for survey in (a, b))
     d_a, d_b_unit = float((w_a**2).sum()), float((w_b**2).sum())
-    variance_b = SCALE_B**2 * d_b_unit / d_a * (SCALE_A**2)
+    variance_b = noise_variance_b(d_b_unit, d_a, SCALE_A, SCALE_B)
     flux = SURVEY_Z / (SCALE_A * math.sqrt(d_a))
     lone = LONE_Z / math.sqrt(d_b_unit / variance_b)
     sources = ((SCALE_A * flux, SCALE_B * flux), (0.0, 0.0), (0.0, lone))
@@ -355,12 +424,14 @@ def controls_table() -> str:
         record("P5", quantity, value, None, None, None)
     excess = shares[0] - max(shares[1:])
     record("P5", "excess_over_better_survey", excess, 0.4, None, excess >= 0.4)
-    value, bound = level(LEVEL_Z, w.source_free, scales)
+    _, share_over, bound = level(LEVEL_Z, w.source_free, scales)
+    # P6 is registered as (b + 1) / (m + 1) over all m = K^2 pairings, the tail estimate; it is not the level.
+    value = (round(share_over * REALIZATIONS**2) + 1) / (REALIZATIONS**2 + 1)
     floor = 1 / (REALIZATIONS**2 + 1)
     low, high = LEVEL_TAIL / 3, LEVEL_TAIL * 3
     record("P6", "level", value, low, high, low <= value <= high or value == floor)
     record("P6", "level_floor", floor, None, None, None)
-    within("P6", "bound", float(bound), REALIZATIONS + 1, REALIZATIONS + 1)
+    within("P6", "bound", float(bound + 1), REALIZATIONS + 1, REALIZATIONS + 1)
     return _table(("prediction", "quantity", "value", "low", "high", "outcome"), rows)
 
 
@@ -387,6 +458,7 @@ def read_rows(path: Path) -> Rows:
             n = float(r["flux"]) * d
         else:
             n, d = float(r["N"]), float(r["D"])
+        check_sums(n, d)
         found.names.append(r["survey"])
         found.n.append(n)
         found.d.append(d)
@@ -398,7 +470,11 @@ def combine_table(path: Path) -> str:
     rows = read_rows(path)
     total = joint(rows.n, rows.d, rows.scales)
     q, dof, tail = consistency(rows.n, rows.d, rows.scales)
-    tau = max(n / d for n, d in zip(rows.n, rows.d, strict=True) if d > 0)
+    # The prior is on the reference flux F, so its scale is read from N / (c D).
+    fluxes = [abs(n / (c * d)) for n, d, c in zip(rows.n, rows.d, rows.scales, strict=True) if c * d != 0]
+    tau = max(fluxes, default=0.0)
+    if not tau > 0:
+        raise ValueError(f"the rows of {path.name} carry no flux scale for the prior")
     out = [
         ["flux", _cell(float(total.flux))],
         ["flux_error", _cell(float(total.flux_error))],

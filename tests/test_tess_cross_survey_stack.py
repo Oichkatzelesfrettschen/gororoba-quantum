@@ -87,6 +87,105 @@ class Joint(unittest.TestCase):
             css.joint(N, (*D, 1.0), C)
 
 
+class Degrees(unittest.TestCase):
+    def test_a_survey_with_data_and_zero_scale_counts(self) -> None:
+        q, dof, p = css.consistency((6.0, 8.0), (4.0, 16.0), (1.0, 0.0))
+        self.assertAlmostEqual(float(q), 4.0)
+        self.assertEqual(int(dof), 1)
+        self.assertAlmostEqual(float(p), math.erfc(math.sqrt(2.0)))
+        q, dof, _ = css.consistency((6.0, 8.0, 40.0), (4.0, 16.0, 16.0), (1.0, 0.5, 0.0))
+        self.assertAlmostEqual(float(q), 100.5)
+        self.assertEqual(int(dof), 2)
+
+    def test_without_a_common_flux_every_survey_counts(self) -> None:
+        q, dof, _ = css.consistency((6.0, 8.0), (4.0, 16.0), (0.0, 0.0))
+        self.assertAlmostEqual(float(q), 9.0 + 4.0)
+        self.assertEqual(int(dof), 2)
+
+    def test_q_is_never_negative_for_consistent_fluxes(self) -> None:
+        d = np.linspace(0.3, 7.0, 400)
+        for flux in (0.1, 1.7, 1234.5):
+            n = (flux * d, 0.4 * flux * d[::-1], 2.0 * flux * 3.3 * d)
+            q = css.consistency(n, (d, d[::-1], 3.3 * d), (1.0, 0.4, 2.0))[0]
+            self.assertGreaterEqual(float(q.min()), 0.0)
+
+    def test_q_keeps_its_value_at_a_large_joint_z(self) -> None:
+        for size in (1e8, 1e9):
+            q = css.consistency((size, size + 4.0), (1.0, 1.0), (1.0, 1.0))[0]
+            self.assertAlmostEqual(float(q) / 8.0, 1.0, delta=1e-6)
+
+
+class Inputs(unittest.TestCase):
+    def test_bad_sums_are_refused_by_every_statistic(self) -> None:
+        bad = (
+            ((6.0, 10.0), (4.0, 0.0)),
+            ((6.0, 2.0), (4.0, -1.0)),
+            ((6.0, math.nan), (4.0, 1.0)),
+            ((6.0, 2.0), (4.0, math.inf)),
+        )
+        for n, d in bad:
+            with self.subTest(n=n, d=d):
+                calls = (
+                    lambda n=n, d=d: css.joint(n, d, (1.0, 1.0)),
+                    lambda n=n, d=d: css.consistency(n, d, (1.0, 1.0)),
+                    lambda n=n, d=d: css.level(1.0, list(zip(n, d, strict=True)), (1.0, 1.0)),
+                    lambda n=n, d=d: css.family_level(n, d, [np.zeros((3, 1))] * 2, (1.0, 1.0), (1.0, 1.0)),
+                    lambda n=n, d=d: css.family_level(
+                        (0.0, 0.0),
+                        (1.0, 1.0),
+                        [np.full((3, 1), v) for v in n],
+                        [np.full((3, 1), v) for v in d],
+                        (1.0, 1.0),
+                    ),
+                )
+                for call in calls:
+                    with self.assertRaises(ValueError):
+                        call()
+
+    def test_rows_of_n_and_d_are_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "a.tsv"
+            for cells in ("1\t0", "1\t-2", "nan\t2"):
+                path.write_text(f"survey\tN\tD\tscale\nx\t{cells}\t1\n")
+                with self.assertRaises(ValueError):
+                    css.read_rows(path)
+
+    def test_no_flux_where_no_information(self) -> None:
+        found = css.joint((0.0, 0.0), (0.0, 0.0), (1.0, 1.0))
+        self.assertTrue(math.isnan(float(found.flux)))
+        self.assertTrue(math.isnan(float(found.flux_error)))
+        self.assertEqual(float(found.z), 0.0)
+
+
+class Prior(unittest.TestCase):
+    def table(self, *rows: tuple[str, float, float, float]) -> dict[str, str]:
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "a.tsv"
+            body = "".join(f"{s}\t{f!r}\t{e!r}\t{c!r}\n" for s, f, e, c in rows)
+            path.write_text("survey\tflux\tsigma\tscale\n" + body)
+            return dict(line.split("\t") for line in css.combine_table(path).splitlines()[1:])
+
+    def test_tau_is_in_reference_flux(self) -> None:
+        plain = self.table(("x", 1.0, 0.5, 1.0), ("y", 1.2, 0.5, 1.0))
+        scaled = self.table(("x", 1.0, 0.5, 1.0), ("y", 1200.0, 500.0, 1000.0))
+        for key in ("flux", "z_joint", "Q", "tau", "ln_B"):
+            self.assertAlmostEqual(float(scaled[key]), float(plain[key]), delta=1e-9 * abs(float(plain[key])))
+        self.assertEqual(plain["tau"], "1.2")
+
+    def test_negative_fluxes_return_a_table(self) -> None:
+        self.assertEqual(self.table(("x", -0.5, 0.5, 1.0), ("y", -0.2, 0.5, 1.0))["tau"], "0.5")
+
+    def test_rows_without_a_flux_scale_are_refused(self) -> None:
+        for rows in ((("x", 0.0, 0.5, 1.0),), (("x", 1.0, 0.5, 0.0),)):
+            with self.assertRaisesRegex(ValueError, "no flux scale"):
+                self.table(*rows)
+
+
+class Variance(unittest.TestCase):
+    def test_the_noise_of_survey_b_divides_by_the_scale_of_a(self) -> None:
+        self.assertAlmostEqual(css.noise_variance_b(10.0, 100.0, 2.0, 0.4), 0.004)
+
+
 class Bayes(unittest.TestCase):
     def test_against_the_integral_over_the_prior(self) -> None:
         for n, d, tau in ((10.0, 8.0, 1.25), (-3.0, 5.0, 0.4), (30.0, 40.0, 2.0), (0.2, 0.1, 5.0)):
@@ -116,6 +215,12 @@ class Scan(unittest.TestCase):
         self.assertLess(best, bound)
 
 
+class Sign(unittest.TestCase):
+    def test_the_scan_takes_the_largest_z_and_not_the_largest_size(self) -> None:
+        best, k, _ = css.scale_scan((6.0, -40.0), (4.0, 16.0), [(1.0, 0.0), (0.0, 1.0)])
+        self.assertEqual((best, k), (3.0, 0))
+
+
 class Level(unittest.TestCase):
     def test_counts_every_pairing_and_returns_the_bound(self) -> None:
         first = (np.array([0.0, 2.0, 4.0]), 4.0)
@@ -125,10 +230,14 @@ class Level(unittest.TestCase):
             (a + 2 * b) / math.sqrt(4 + 4 * 1) for a in (0.0, 2.0, 4.0) for b in (1.0, 3.0)
         ]  # six pairings, sorted: 2, 4, 6, 6, 8, 10 over sqrt 8
         observed = sorted(values)[2]
-        found, bound = css.level(observed, (first, second), scales)
-        self.assertAlmostEqual(found, (4 + 1) / (6 + 1))
-        self.assertEqual(bound, 3)
-        self.assertAlmostEqual(css.level(100.0, (first, second), scales)[0], 1 / 7)
+        found, share, count = css.level(observed, (first, second), scales)
+        # Matched by index: (0 + 2 * 1) and (2 + 2 * 3) over sqrt 8, one of them at or above the observed 6.
+        self.assertAlmostEqual(found, (1 + 1) / (2 + 1))
+        self.assertAlmostEqual(share, 4 / 6)
+        self.assertEqual(count, 2)
+        self.assertEqual(css.level(100.0, (first, second), scales), (1 / 3, 0.0, 2))
+        # The smaller control count first.
+        self.assertEqual(css.level(100.0, (second, first), scales[::-1]), (1 / 3, 0.0, 2))
         with self.assertRaises(ValueError):
             css.level(1.0, (first,), scales)
 
@@ -140,6 +249,45 @@ class Level(unittest.TestCase):
         self.assertAlmostEqual(observed, 8 / math.sqrt(8))
         # The maxima of the three translates are 1, 8 and 9 over sqrt 8; the tie with the observed value counts.
         self.assertAlmostEqual(found, (2 + 1) / (3 + 1))
+
+    def test_control_information_and_unequal_scales_reach_the_maxima(self) -> None:
+        n, d, scales = (2.0, 2.0), (4.0, 4.0), (1.0, 0.5)
+        control_n = (np.array([[3.0], [1.0], [0.0]]), np.array([[0.0], [4.0], [1.0]]))
+        control_d = (16.0, np.array([[1.0], [1.0], [4.0]]))
+        observed = 3 / math.sqrt(5)
+        maxima = [3 / math.sqrt(16.25), 3 / math.sqrt(16.25), 0.5 / math.sqrt(17)]
+        found = css.family_level(n, d, control_n, control_d, scales)
+        self.assertAlmostEqual(found[0], observed)
+        self.assertAlmostEqual(found[1], (sum(m >= observed for m in maxima) + 1) / 4)
+        # The observed D or unit scales in their place give a different count.
+        self.assertAlmostEqual(found[1], 1 / 4)
+        self.assertAlmostEqual(css.family_level(n, d, control_n, d, scales)[1], 3 / 4)
+        self.assertAlmostEqual(css.family_level(n, d, control_n, control_d, (1.0, 1.0))[1], 1 / 4)
+
+    def test_the_member_axis_is_not_read_as_translates(self) -> None:
+        n, d = (2.0, np.array([0.0, 6.0, 1.0])), (4.0, 4.0)
+        sharp = np.array([[0.0, 1.0, 0.0], [1.0, 6.0, 0.0], [0.0, 0.0, 0.0]])
+        wide = np.array([0.0, 2.0, 9.0])
+        with self.assertRaisesRegex(ValueError, "survey 0.*\\(3,\\)"):
+            css.family_level(n, d, (wide, sharp), (4.0, 4.0), (1.0, 1.0))
+        self.assertAlmostEqual(css.family_level(n, d, (wide[:, None], sharp), (4.0, 4.0), (1.0, 1.0))[1], 3 / 4)
+
+    def test_wrong_shapes_name_the_survey(self) -> None:
+        good = np.zeros((2, 2))
+        n, d = (0.0, np.zeros(2)), (1.0, 1.0)
+        for survey, control_n, control_d in (
+            (0, (np.zeros(2), good), (1.0, 1.0)),
+            (1, (good, np.zeros((2, 3, 2))), (1.0, 1.0)),
+            (1, (good, np.zeros((3, 2))), (1.0, 1.0)),
+            (1, (good, np.zeros((2, 3))), (1.0, 1.0)),
+            (1, (good, good), (1.0, np.ones((1, 2)))),
+            (0, (good, good), (np.ones(3), 1.0)),
+        ):
+            with self.subTest(control_n=[c.shape for c in control_n]):
+                with self.assertRaisesRegex(ValueError, f"survey {survey}"):
+                    css.family_level(n, d, control_n, control_d, (1.0, 1.0))
+        with self.assertRaises(ValueError):
+            css.family_level((np.zeros((2, 2)), 0.0), d, (good, good), (1.0, 1.0), (1.0, 1.0))
 
 
 def track(time: float) -> tuple[float, float]:
@@ -184,6 +332,35 @@ class Gather(unittest.TestCase):
             self.assertIsNone(css.stamp((20, 20), center, 1.0))
         for center in ((3.0, 10.0), (16.0, 10.0), (10.0, 3.0), (10.0, 16.0)):
             self.assertIsNotNone(css.stamp((20, 20), center, 1.0))
+
+    def test_a_non_square_image_at_each_edge(self) -> None:
+        shape = (20, 40)  # 20 rows, 40 columns
+        for center in ((3.0, 10.0), (36.0, 10.0), (20.0, 3.0), (20.0, 16.0), (30.0, 16.0)):
+            self.assertIsNotNone(css.stamp(shape, center, 1.0), center)
+        for center in ((2.0, 10.0), (37.0, 10.0), (20.0, 2.0), (20.0, 17.0), (10.0, 17.0)):
+            self.assertIsNone(css.stamp(shape, center, 1.0), center)
+
+    def test_a_sigma_without_width_is_refused(self) -> None:
+        for sigma in (0.0, -1.0, math.nan, math.inf):
+            with self.assertRaises(ValueError):
+                css.stamp((20, 20), (10.0, 10.0), sigma)
+
+    def test_masked_pixels_leave_both_sums(self) -> None:
+        frame = noiseless_frame(2.5, 0.0, 1.0)
+        whole = css.gather([frame], track)
+        center = frame.matrix @ np.asarray(track(0.0)) + frame.offset
+        col, row = (round(float(v)) for v in center)
+        holed = frame.image.copy()
+        holed[row, col] = math.nan
+        n, d = css.gather([frame._replace(image=holed)], track)
+        self.assertTrue(math.isfinite(n) and math.isfinite(d))
+        self.assertLess(d, whole[1])
+        self.assertAlmostEqual(n / d, 2.5, places=12)
+        for bad in (0.0, -1.0, math.nan, math.inf):
+            variance = np.ones((24, 24))
+            variance[row, col] = bad
+            self.assertEqual(css.gather([frame._replace(variance=variance)], track), (n, d))
+        self.assertEqual(css.gather([frame._replace(variance=0.0)], track), (0.0, 0.0))
 
     def test_the_matrix_product_of_the_world_equals_gather(self) -> None:
         a, _ = css.surveys(np.random.SeedSequence(css.null_seed()))
