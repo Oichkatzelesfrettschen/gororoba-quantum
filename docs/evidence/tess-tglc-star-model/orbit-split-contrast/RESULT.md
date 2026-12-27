@@ -186,6 +186,56 @@ Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (w
   neighbor at 15 by 15, so a symmetric veto leaves every threshold where it is. Its cost is the area within 10 px
   of a peak of the other pass, 2.4 to 6 percent of sources, for 13 to 21 percent of the forward peaks.
 
+## Fourth read: the flux of a track in six segments
+
+Record: [PREDICTION.md](PREDICTION.md), fourth read, committed at 17:50:19Z; the table was read at 17:52Z.
+[segment_split.py](segment_split.py) table writes [tables/segment-split.tsv](tables/segment-split.tsv) from the
+forced reads of [background-box-size](../background-box-size/RESULT.md), whose table was first rewritten with
+exponents from the same run output (its flux columns had been rounded to zero). Evidence class: measured, from
+retained reads; no stack ran. The record's "9 by 7" is a slip for 9 by 9.
+
+| | Prediction | Camera 1 CCD 3 | Camera 1 CCD 4 | Camera 3 CCD 2 | Outcome |
+|---|---|---|---|---|---|
+| control | the six segments recombine to one part in 10,000 | 1.2e-4 | 4.9e-5 | 5.0e-5 | fails by its letter on one read |
+| control | 19 reads in 20 have six weighted segments | 248 of 256 | 248 of 256 | 248 of 256 | holds |
+| F1 | displaced reads: mean X' 4.0 to 7.0; share above 11.07 of 0.03 to 0.15 | 24.4; 0.52 | 321; 0.76 | 216; 0.60 | fails |
+| F2 | injected against displaced: distance under 0.120 on two CCDs or more, and mean difference -0.7 to +1.0 on each | 0.052; +250 | 0.081; -73 | 0.056; -0.55 | the distance holds on three, the mean fails on two: fails |
+| F3 | the published rule keeps 85 percent of the injected reads of snr 5 or more | 188 of 232 | 81 of 185 | 187 of 246 | fails |
+| F4 | the comparison of F2 at 9 by 9 and 7 by 7 | 0.073, 0.065 | 0.065, 0.093 | 0.065, 0.056 | the distances hold on six, the means fail: fails |
+
+The control fails on a read with a segment flux of 398 errors, which loses weight in its seventh digit; from the
+run output at full precision the largest gap is 1e-13 on the three CCDs.
+
+- **A source and an empty place share the split.** The nine comparisons give distances of 0.052 to 0.093 (p 0.23
+  to 0.88), and the medians agree: 11.2 against 11.4, 32.5 against 28.7, 13.6 against 13.9 at 15 by 15. The split
+  about the weighted mean is no evidence for a body, as derived. The mean of X' is carried by a tail (99 percent
+  points of 200 to 5,000), so the second clause of F2 was a poor choice of statistic and fails; the consequence the
+  record tied to F2 does not follow by its letter.
+- **The six fluxes disagree far beyond their errors.** The displaced reads have a median X' of 11.4, 28.7 and
+  13.9 where chi-square with five degrees of freedom has 4.35: the variance between segments is 2.6, 6.6 and 3.2
+  times what the errors state after the null scale. The Gaussian form of the derivation fails, and F1 with it.
+- **The published rule costs sources on these fluxes.** With the errors of this pipeline it keeps 81, 44 and 76
+  percent of the injected reads of snr 5 or more at 15 by 15, and 88, 58 and 83 percent at 7 by 7. This is a
+  statement on the fluxes and errors read here and no statement on the published search, whose errors are its own.
+  Exploratory: with the errors widened until the displaced median is 4.35 (by 1.62, 2.57 and 1.79) the rule keeps
+  91, 71 and 83 percent.
+
+Read after the table, exploratory, and without a prediction:
+
+- **One third of one orbit carries the disagreement.** The median squared residual of the displaced reads, by
+  segment at 15 by 15, is 0.59, 0.72, 2.94, 1.32, 0.49, 0.69 on camera 1 CCD 3; 1.08, 1.51, 14.19, 1.85, 1.78,
+  1.53 on camera 1 CCD 4; and 0.66, 0.98, 6.80, 1.02, 0.80, 1.04 on camera 3 CCD 2. The last third of the first
+  orbit leads on the three CCDs and at the three sizes. The second read found the first orbit the noisier one; this
+  places the excess in one third of it, and it is a candidate cause of the lean of the noise peaks.
+- **The smaller box lowers the disagreement at the same pixel and track.** The median of ln X'(7) - ln X'(15) is
+  -0.24, -0.38 and -0.28 over the displaced reads and -0.22, -0.34 and -0.28 over the injected. What the smaller
+  box removes varies over days and is there with and without a source.
+
+What follows. An agreement test of six segments at nominal errors is set aside on these fluxes. Two tests take a
+record of their own: whether the largest reversed peaks draw their score from the last third of the first orbit
+more than injected sources do, and whether a search without those bins has a lower reversed maximum at equal
+recovery.
+
 ## The forward peak at (213, 1966)
 
 Four statistics now bear on it, each read on sets chosen after the peak was known: the orbit contrast below, about

@@ -123,7 +123,10 @@ class Tables(unittest.TestCase):
         self.assertEqual([r["box_px"] for r in rows[:8]], ["7"] * 8)
         first = rows[0]
         cells = (first["core"], first["kind"], first["snr"], first["read_column"], first["flux_6"], first["error_1"])
-        self.assertEqual(cells, ("0,0", "injected", "6.0000", "109", "0.5000", "0.2500"))
+        self.assertEqual(cells, ("0,0", "injected", "6.0000", "109", "5.000000e-01", "2.500000e-01"))
+        # A flux of the size the prepared images give keeps its digits, and the other cells keep four decimals.
+        self.assertEqual((fts.cell(1.9638567e-06, True), fts.cell(1.9638567e-06)), ("1.963857e-06", "0.0000"))
+        self.assertEqual((fts.cell(math.nan, True), fts.cell(True, True), fts.cell(7, True)), ("nan", "True", "7"))
         controls = bbs.read(self.folder / "forced-track-controls.tsv")
         self.assertEqual(
             [(r["box_px"], r["core"], r["difference"]) for r in controls],

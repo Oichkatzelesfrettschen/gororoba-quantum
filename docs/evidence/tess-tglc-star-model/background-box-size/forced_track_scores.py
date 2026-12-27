@@ -78,6 +78,8 @@ GAIN_COLUMNS = (
     "linear_t",
 )
 SUMMARY_COLUMNS = ("box_px", "statistic", "value")
+# A flux of the prepared images is of order 1e-6, so these columns are written with exponents.
+FLUX_COLUMNS = frozenset(c for c in COLUMNS if c.startswith(("flux", "error_")))
 Rows = list[dict[str, str]]
 
 
@@ -274,11 +276,13 @@ def run(args: list[str]) -> None:
                 print(size, found["core"], found["seconds"], "s", flush=True)
 
 
-def cell(value: Any) -> str:
+def cell(value: Any, exponent: bool = False) -> str:
     if isinstance(value, bool):
         return str(value)
     if isinstance(value, float):
-        return "nan" if math.isnan(value) else f"{value:.4f}"
+        if math.isnan(value):
+            return "nan"
+        return f"{value:.6e}" if exponent else f"{value:.4f}"
     return str(value)
 
 
@@ -292,7 +296,7 @@ def table(result: Path) -> dict[str, str]:
             flat = {**row, "box_px": record["size"], "core": record["core"]}
             for k in range(SEGMENTS):
                 flat[f"flux_{k + 1}"], flat[f"error_{k + 1}"] = row["segment_flux"][k], row["segment_error"][k]
-            lines.append("\t".join(cell(flat[c]) for c in COLUMNS))
+            lines.append("\t".join(cell(flat[c], c in FLUX_COLUMNS) for c in COLUMNS))
         control = record["control"]
         if control:
             gap = control["read"] - float(control["printed"])

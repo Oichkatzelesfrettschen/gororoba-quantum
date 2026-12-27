@@ -221,3 +221,6 @@ them, needs forward and reversed preparation on the card and takes its own recor
 
 What the read cannot show. The displaced reads sample empty places and not maxima; that maxima share their
 distribution is the derivation's claim under Gaussian noise, and the read of the reversed maxima tests it.
+
+Correction, 2026-12-27T17:56Z, after the read: "9 by 7 and 7 by 7 read second" stands for 9 by 9 and 7 by 7, as
+F4 says.

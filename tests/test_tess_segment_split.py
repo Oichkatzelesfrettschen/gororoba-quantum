@@ -1,0 +1,110 @@
+"""Tests of the six-segment split of a forced read."""
+
+from __future__ import annotations
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = ROOT / "docs/evidence/tess-tglc-star-model/orbit-split-contrast"
+sys.path.insert(0, str(FOLDER))
+
+import orbit_contrast as oc  # noqa: E402
+import segment_split as ss  # noqa: E402
+
+
+def read(parts: list[float], error: list[float], scale: float = 1.0, snr: float = 6.0, **cells: str) -> dict[str, str]:
+    weight = [e**-2 for e in error]
+    mean = sum(w * f for w, f in zip(weight, parts, strict=True)) / sum(weight)
+    row = {"box_px": "15", "kind": "injected", "snr": str(snr), "null_scale": str(scale)}
+    row |= {"flux": repr(mean), "flux_error": repr(sum(weight) ** -0.5)}
+    row |= {f"flux_{k + 1}": repr(f) for k, f in enumerate(parts)}
+    row |= {f"error_{k + 1}": repr(e) for k, e in enumerate(error)}
+    return row | cells
+
+
+def split(row: dict[str, str]) -> ss.Split:
+    found = ss.split(row)
+    if found is None:
+        raise AssertionError("the read has a segment without weight")
+    return found
+
+
+class Split(unittest.TestCase):
+    def test_a_constant_read_has_no_spread_and_is_kept(self) -> None:
+        found = split(read([2.0] * 6, [0.5] * 6))
+        self.assertEqual((found.x, found.kept), (0.0, True))
+        self.assertLess(found.gap, 1e-12)
+
+    def test_a_read_carried_by_one_segment(self) -> None:
+        # Equal errors e and one flux a: the mean is a / 6 and the spread a² (5 / 6) / e², over the scale squared.
+        found = split(read([3.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.5] * 6, scale=2.0))
+        self.assertAlmostEqual(found.x, 9.0 * (5.0 / 6.0) / 0.25 / 4.0)
+        self.assertFalse(found.kept)
+
+    def test_the_weights_enter_the_mean_and_the_spread(self) -> None:
+        found = split(read([1.0, 3.0, 1.0, 1.0, 1.0, 1.0], [1.0, 0.5, 1.0, 1.0, 1.0, 1.0]))
+        mean = (5.0 + 4.0 * 3.0) / 9.0
+        self.assertAlmostEqual(found.x, 5.0 * (1.0 - mean) ** 2 + 4.0 * (3.0 - mean) ** 2)
+
+    def test_the_added_scatter_and_the_strongest_segment_of_the_published_rule(self) -> None:
+        wide = [1.0, 1.3, 0.7, 1.0, 1.3, 0.7]
+        # 0.36 / 0.0025 / 5 = 28.8 without the scatter of 0.3 m; 0.36 / 0.0925 / 5 = 0.78 with it.
+        found = split(read(wide, [0.05] * 6))
+        self.assertTrue(found.kept)
+        self.assertAlmostEqual(found.x, 0.36 / 0.0025)
+        # The same spread about a mean near zero has no scatter to lean on.
+        about_zero = split(read([0.0, 0.3, -0.3, 0.0, 0.3, -0.3], [0.05] * 6))
+        self.assertFalse(about_zero.kept)
+        # Without its strongest segment this read keeps (0.5 / sqrt 5) / (1.5 / sqrt 6) = 0.37 of its S/N.
+        leaning = split(read([1.0, 0.1, 0.1, 0.1, 0.1, 0.1], [1.0] * 6))
+        self.assertFalse(leaning.kept)
+        # 0.62 of it here: (2.0 / sqrt 5) / (3.5 / sqrt 6).
+        level = split(read([1.5, 0.4, 0.4, 0.4, 0.4, 0.4], [1.0] * 6))
+        self.assertTrue(level.kept)
+
+    def test_a_segment_without_weight_and_a_table_that_does_not_recombine(self) -> None:
+        self.assertIsNone(ss.split(read([1.0] * 5 + [math.nan], [1.0] * 5 + [math.nan])))
+        off = split(read([1.0] * 6, [1.0] * 6, flux="1.1"))
+        self.assertAlmostEqual(off.gap, 0.1 * math.sqrt(6.0))
+        thin = split(read([1.0] * 6, [1.0] * 6, flux_error="0.5"))
+        self.assertAlmostEqual(thin.gap, abs(6.0**-0.5 - 0.5) / 0.5)
+
+    def test_the_rows_of_a_ccd(self) -> None:
+        rows = [
+            read([0.0, 0.2, -0.2, 0.0, 0.2, -0.2], [0.1] * 6, snr=0.1, kind="displaced"),
+            read([0.0] * 6, [0.1] * 6, snr=5.2, kind="displaced"),
+            read([1.0] * 6, [0.1] * 6, snr=7.0),
+            read([1.0, 3.0, 1.0, 1.0, 1.0, 1.0], [0.1] * 6, snr=5.0),
+            read([1.0] * 5 + [math.nan], [0.1] * 5 + [math.nan], snr=9.0),
+        ]
+        displaced, injected = ss.summary("x", rows)
+        self.assertEqual(displaced[:5], ("x", "15", "displaced", "2", "2"))
+        self.assertEqual(displaced[5:8], ("8.000", "8.000", "0.500"))
+        self.assertEqual(displaced[8:13], ("-", "-", "-", "1", "0"))
+        spread = 4.0 * (5.0 / 6.0) / 0.01
+        self.assertEqual(injected[3:8], ("3", "2", f"{spread / 2:.3f}", f"{spread / 2:.3f}", "0.500"))
+        self.assertEqual(injected[8], f"{oc.kolmogorov_smirnov([0.0, spread], [0.0, 16.0])[0]:.3f}")
+        self.assertEqual(injected[10:13], (f"{spread / 2 - 8.0:+.3f}", "2", "1"))
+        with self.assertRaises(SystemExit):
+            ss.summary("x", rows[:2])
+
+
+@pytest.mark.audit
+class RetainedSegmentSplit(unittest.TestCase):
+    def test_the_table_is_the_recomputation_and_its_controls_hold(self) -> None:
+        text = ss.table()
+        self.assertEqual((FOLDER / "tables/segment-split.tsv").read_text(), text)
+        rows = [dict(zip(ss.COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
+        self.assertEqual(len(rows), 3 * 3 * 2)
+        for row in rows:
+            self.assertLessEqual(float(row["largest_recombination_gap"]), ss.TOLERANCE, row)
+            self.assertGreaterEqual(int(row["six_segments"]), 0.95 * int(row["reads"]), row)
+
+
+if __name__ == "__main__":
+    unittest.main()
