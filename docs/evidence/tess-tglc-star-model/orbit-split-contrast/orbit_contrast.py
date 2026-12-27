@@ -60,7 +60,8 @@ def identity_gap(row: dict[str, str]) -> float:
 
 def extract(admit: Path) -> str:
     """The rows of peaks-NAME.tsv: the reversed and forward snr rows of FLOOR or more, and for each injection the
-    largest grid7 snr row within NEAR_IN px of its place where that row reaches FLOOR."""
+    largest grid7 snr row within NEAR_IN px of its place where that row reaches FLOOR. A folder without a grid7 pass gives
+    no injection row."""
     lines = ["\t".join(PEAK_COLUMNS)]
 
     def cells(name: str, r: dict[str, str]) -> str:
@@ -82,10 +83,11 @@ def extract(admit: Path) -> str:
     passes = {
         mode: [r for r in read(admit / f"peaks-{mode}.tsv.gz") if r["statistic"] == "snr"]
         for mode in ("reverse", "forward", "grid7")
+        if mode != "grid7" or (admit / "peaks-grid7.tsv.gz").exists()
     }
     for mode in ("reverse", "forward"):
         lines += [cells(mode, r) for r in passes[mode] if float(r["value"]) >= FLOOR]
-    for place in read(admit / "injections-grid7.tsv"):
+    for place in read(admit / "injections-grid7.tsv") if "grid7" in passes else []:
         column, row = float(place["column"]), float(place["row"])
         near = [r for r in passes["grid7"] if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= NEAR_IN]
         best = max(near, key=lambda r: float(r["value"]), default=None)
@@ -135,8 +137,10 @@ def table(folder: Path) -> str:
         sets = sets_of(rows)
         base = [contrast(r) for r in sets["reverse"]]
         for name, members in sets.items():
+            if not members:
+                continue
             if len(members) < 2:
-                raise SystemExit(f"{path.name}: the set {name} holds fewer than two peaks")
+                raise SystemExit(f"{path.name}: the set {name} holds one peak")
             values = [contrast(r) for r in members]
             top = max(members, key=lambda r: float(r["snr"]))
             d, p = kolmogorov_smirnov(values, base) if name not in ("reverse", "reverse far") else (math.nan, math.nan)

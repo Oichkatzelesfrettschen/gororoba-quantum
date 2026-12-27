@@ -65,3 +65,13 @@ row, and for each injection the largest grid7 row within 2 px of its place. `orb
 - A source that varies, or noise that is far from Gaussian in single bins; the Huber score clips both.
 - Whether the forward peak at (213, 1966) is a body. If the predictions hold, a time split of this sector cannot
   say, and the peak needs other data or a statistic that is not a time split.
+
+## Amendment: the injection pass of camera 1 CCD 4
+
+Written 2026-12-27T12:09Z, after `extract` wrote the rows of camera 1 CCD 3 and stopped at CCD 4, and before any contrast or
+any row of a table is read. The retained 15 by 15 lists of camera 1 CCD 4 hold the forward and reversed passes and
+no injection pass. CCD 4 is therefore read at 15 by 15 for its reversed and forward peaks (C1, C2, and the reversed
+half of C5), and its injection lines (C3, C4 and the injection half of C5) are read on the retained 7 by 7 lists
+of the same CCD, as a second table row set named `cam1-ccd4-b7`, where C1 and C2 are read as well. The bands and
+the cut stay as written. `extract` now writes no injection row for a folder without a grid7 pass, and `table`
+omits an empty set.
