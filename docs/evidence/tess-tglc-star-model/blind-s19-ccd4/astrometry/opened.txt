@@ -1,0 +1,30 @@
+2021: images 133 epoch 2538.47 null cells 80 median 2.55 largest 3.72
+  home S 9.93 at 0.01, -0.21 arcsec from the track, flux 1.296
+    r: S 9.92 at -0.02, -0.10, flux 1.396
+    g: S 3.37 at -0.09, -1.62, flux 1.127
+    first half: S 7.87 at -0.01, -0.21, flux 1.273
+    second half: S 6.06 at 0.06, -0.21, flux 1.341
+2022: images 227 epoch 2883.17 null cells 80 median 2.78 largest 4.79
+  home S 15.71 at -0.33, -0.06 arcsec from the track, flux 1.335
+    r: S 13.97 at -0.35, -0.02, flux 1.318
+    g: S 7.27 at -0.23, -0.20, flux 1.392
+    first half: S 11.28 at -0.32, -0.11, flux 1.310
+    second half: S 10.93 at -0.35, -0.00, flux 1.363
+2023: images 160 epoch 3266.25 null cells 80 median 2.74 largest 3.72
+  home S 15.06 at -0.74, -0.07 arcsec from the track, flux 1.552
+    r: S 13.33 at -0.70, -0.08, flux 1.574
+    g: S 7.34 at -0.93, 0.00, flux 1.510
+    first half: S 11.01 at -0.82, -0.17, flux 1.516
+    second half: S 10.28 at -0.65, 0.06, flux 1.598
+2024: images 124 epoch 3651.12 null cells 80 median 2.79 largest 4.99
+  home S 12.83 at -1.10, 0.16 arcsec from the track, flux 1.417
+    r: S 11.38 at -1.00, 0.18, flux 1.418
+    g: S 5.97 at -1.48, 0.07, flux 1.383
+    first half: S 7.35 at -0.91, 0.15, flux 1.210
+    second half: S 10.66 at -1.23, 0.17, flux 1.587
+2025: images 130 epoch 3975.52 null cells 80 median 2.65 largest 4.12
+  home S 10.21 at -2.22, 0.22 arcsec from the track, flux 1.212
+    r: S 9.69 at -2.28, 0.23, flux 1.291
+    g: S 3.62 at 4.28, -7.19, flux 0.936
+    first half: S 5.54 at -2.14, 0.20, flux 1.433
+    second half: S 8.63 at -2.25, 0.23, flux 1.152
