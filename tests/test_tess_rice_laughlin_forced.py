@@ -246,14 +246,14 @@ class SecondRead(unittest.TestCase):
         self.assertEqual((record["read"], record["members"], record["translates"]), (False, 0, []))
 
     def test_the_nearest_passing_member_replaces_an_exact_track_that_fails(self) -> None:
-        shift = np.array([-30.0, 0.0])
+        shift = np.array([30.0, 0.0])
         place = np.array([69.6, 45.0])
         images, times = planted(shift, 0.0, place)
         self.assertFalse(rl.read_family(place, times, shift, images, huber_kappa())[0]["read"])
         record = rl.read_family(place, times, shift, images, huber_kappa(), fallback=True)[0]
         self.assertTrue(record["read"])
-        a, b = record["reference_rate"]
-        self.assertGreater(abs(a) + abs(b), 0)
+        self.assertEqual(record["reference_rate"], [0, 0])
+        self.assertLess(record["reference_pixel"][0], 70)
         inside = rl.read_family(np.array([42.0, 42.0]), times, shift, images, huber_kappa(), fallback=True)[0]
         self.assertEqual((inside["reference_rate"], inside["reference_pixel"]), ([0, 0], [42, 42]))
 

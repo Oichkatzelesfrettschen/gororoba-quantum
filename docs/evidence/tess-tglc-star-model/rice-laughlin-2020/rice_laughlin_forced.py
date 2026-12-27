@@ -942,8 +942,9 @@ def evaluate_second(
         track = keep["family"][rate]
         result["direct"] = direct_flux(both[0][2], both[0][1], track, center, split, kernel_sum)
         fraction = (times - EPOCH) / (EPOCH - times[0])
-        # The exact published track from the subpixel place, or the reference member's track from its pixel.
-        start_point = geometry.place if matched["reference_rate"] == [0, 0] else center
+        # The exact published track from the subpixel place, or the reference member's track from its own pixel.
+        at_place = matched["reference_rate"] == [0, 0] and (center == np.rint(geometry.place)).all()
+        start_point = geometry.place if at_place else center
         published_track = start_point + (sign * shift + np.array(RATES[rate]))[None] * fraction[:, None]
         for offset in keep["offsets"]:
             position = published_track + np.array(offset)
