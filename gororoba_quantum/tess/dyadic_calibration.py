@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -191,7 +192,11 @@ def _walsh_sequencies(length: int) -> np.ndarray:
             g ^= g >> shift
             shift <<= 1
         seq[k] = g
+    seq.setflags(write=False)
     return seq
+
+
+_cached_walsh_sequencies = lru_cache(maxsize=8)(_walsh_sequencies)
 
 
 def walsh_hadamard_null_calibration(
@@ -231,7 +236,7 @@ def walsh_hadamard_null_calibration(
     padded[:n_valid] = weighted
 
     spectrum = fwht_1d(padded)
-    sequencies = _walsh_sequencies(dyadic_len)
+    sequencies = (_cached_walsh_sequencies if dyadic_len <= 4096 else _walsh_sequencies)(dyadic_len)
     dc_sum = float(spectrum[0])
     ctrl_all = spectrum[1:]
     ctrl_high = spectrum[sequencies >= dyadic_len // 2]

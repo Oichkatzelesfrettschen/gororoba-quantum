@@ -33,7 +33,6 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -41,9 +40,7 @@ sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
 import parallel  # noqa: E402
 from tess.dyadic_calibration import ivw_matched_amplitude, walsh_hadamard_null_calibration  # noqa: E402
-from tess.effective_psf import get_psf  # noqa: E402
 from tess.gls_photometry import HUBER_C, gls_track_amplitudes, huber_track_amplitude  # noqa: E402
-from tess.star_subtract import fit_cube, subtract_star_model  # noqa: E402
 
 OFFSETS = np.r_[0.0, np.linspace(-48, -8, 42), np.linspace(8, 48, 42)]
 # The background lags reach from 1.5 days to T_MAX days; a run at another T_MAX writes gls-tmaxT.npz and .tsv.
@@ -52,6 +49,9 @@ HEADER = "track\toffset\tamplitude\tstandard_error\tsnr\tbins\twalsh_snr_high\n"
 
 
 def residual(src):
+    from tess.effective_psf import get_psf
+    from tess.star_subtract import fit_cube, subtract_star_model
+
     matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
     params = fit_cube(matrix, src, over, power=1.4, reject_flagged=True)
     res, failed = subtract_star_model(src.flux, matrix, params, src.size)
@@ -209,6 +209,8 @@ def score(tables):
 
 
 def nulltrend(tables):
+    from scipy.stats import rankdata
+
     print("table\tstatistic\tspearman_abs_offset\tmedian_within_16px\tmedian_beyond_32px")
     for table in tables:
         rows = [line.split("\t") for line in Path(table).read_text().splitlines()[1:]]
@@ -314,7 +316,7 @@ def _snr(estimator, amplitudes, variances):
         return np.nan
 
 
-def robust(npzs):
+def robust(npzs, *, huber_solver="irls"):
     """Score each field's tracks with the inverse-variance mean and the Huber M-estimate from the same bins.
 
     For each estimator the calibrated score is (S/N - median of the 84 offset S/N) / (1.4826 MAD of the offset S/N),
@@ -322,13 +324,14 @@ def robust(npzs):
     """
     columns = ["null_scatter", "forward", "reverse", "offset_max", "at_or_above"]
     print("\t".join(["npz", *(f"{e}_{c}" for e in ("ivw", "huber") for c in columns)]))
+    huber = partial(huber_track_amplitude, solver=huber_solver)
     for npz in npzs:
         loaded = np.load(npz)
         amps, variances = loaded["amplitudes"], loaded["variances"]
         if amps.shape[0] != len(OFFSETS) + 1:
             raise ValueError(f"{npz}: expected {len(OFFSETS) + 1} tracks")
         cells = []
-        for estimator in (ivw_matched_amplitude, huber_track_amplitude):
+        for estimator in (ivw_matched_amplitude, huber):
             snr = np.array([_snr(estimator, a, v) for a, v in zip(amps, variances, strict=True)])
             null = snr[1 : len(OFFSETS)]
             null = null[np.isfinite(null)]
