@@ -1,9 +1,88 @@
 # Belenos default mitigation: what the retained runs show
 
-Written before [retained.py](retained.py) ran. The counts and policies it reads were already retained and partly read,
-so every number here is **exploratory**.
+**No job is needed for the question as asked.** On 2026-11-28 the server's default divided each mode's count by the
+relative output transmission (`t_out`) of the calibration read at submission, and renormalized. The retained `[]` job
+of that night shows it. Belenos declared the same default, DetectorBalancing, on 2026-12-22. Not tested: whether the
+server software of December still divides this way (the surface reads give `mosaiq-belenos` 2.9.5 on 2026-11-27 and
+2.10.1.1 on 2026-12-22).
 
-## Prediction, 2026-12-27
+Everything here is **exploratory**: the counts and policies were retained and partly read before [retained.py](retained.py)
+ran. It writes [result.json](result.json), and `--check` replays it. Counts are measured; the division by `t_out` is
+inferred from them.
+
+## The default is a division by t_out
+
+Fit of log(default share over `[]` share) on `c - k log t_out`, over the modes holding 0.005 or more:
+
+| Retained pair | Modes | k | chi squared with t_out | without |
+|---|---:|---:|---:|---:|
+| off-cone 2026-11-28, mesh 500c4fab (read before the prediction) | 5 | 0.97 ± 0.03 | 2.6 | 904 |
+| off-cone 2026-11-28, mesh 29dc6ef8 | 15 | 1.02 ± 0.06 | 15.3 | 301 |
+| bdsc tc, 2026-10-21 | 3 | 0.67 ± 0.75 | 0.1 | 0.9 |
+| bdsc mm, 2026-10-21 | 5 | 0.57 ± 0.42 | 2.1 | 4.0 |
+
+The routing of 29dc6ef8 was lost in all three off-cone jobs; a factor on each mode reads through that. The two default
+jobs bracket the `[]` job and agree on mesh 500c4fab within 0.937 to 1.006. The bdsc pairs cannot separate k 1 from 0.
+
+A state with zero clicks, which a redrawn count can hold, appears in 13 of 316 `qpu:belenos` settings that omitted the
+key and in none of 701 that sent `[]`. Five runs were not read.
+
+## The mesh error, by mode
+
+Dark modes are every mode but 20 and 21. Error is the one-click share less the served mesh's ideal, here 0, so it is
+the share. Mesh 14a96ca6 / 29dc6ef8, as served (default applied):
+
+| Mode | 2026-10-18 | 2026-11-28 | 2026-12-22 |
+|---:|---|---|---|
+| 5 | 0.0362 / 0.0404 | 0.0000 / 0.0001 | 0.0000 / 0.0000 |
+| 14 | 0.0033 / 0.0027 | 0.0023 / 0.0021 | 0.0027 / 0.0020 |
+| 19 | 0.0025 / 0.0025 | 0.0031 / 0.0020 | 0.0026 / 0.0022 |
+| 22 | 0.0267 / 0.0268 | 0.0376 / 0.0362 | 0.0222 / 0.0218 |
+| 23 | 0.0139 / 0.0127 | 0.0187 / 0.0171 | 0.0123 / 0.0121 |
+| all dark | 0.095 / 0.098 | 0.064 / 0.060 | 0.042 / 0.040 |
+
+- December on November, all dark modes: correlation 0.997 / 0.996, slope 0.61 / 0.62. The computation of 2026-12-23
+  replays.
+- Modes 22 and 23 hold 88 % / 89 % of November's dark light. Their slope is 0.60 / 0.62. The other dark modes have
+  slope 0.96 ± 0.16 / 1.03 ± 0.11: the shrinkage sits in the two modes beside the lit pair.
+- The two meshes' patterns correlate at 0.996 to 0.999 on each date, so they are one line of evidence.
+- October's pattern correlates with November's at 0.59 / 0.53 only, because of modes 0, 1, 5 and 9.
+
+With the division taken back out by each date's `t_out` (which assumes all three dates divided):
+
+| Quantity, 14a96ca6 / 29dc6ef8 | 2026-10-18 | 2026-11-28 | 2026-12-22 |
+|---|---|---|---|
+| all dark light | 0.060 / 0.058 | 0.059 / 0.055 | 0.046 / 0.044 |
+
+November on October then reads slope 1.05 / 1.01 and correlation 0.998, against 0.57 / 0.47 and 0.59 / 0.53 as served.
+December on November reads 0.73 / 0.75 on all dark modes, 0.92 ± 0.16 / 1.00 ± 0.11 outside 22 and 23. So November's
+`t_out` accounts for part of the December shrinkage, and a factor near 0.74 on modes 22 and 23 remains. If December's
+server did not divide, the factor stays 0.6. A job today tests today's default and recovers nothing about November.
+
+## October's packets
+
+On 2026-10-18 `t_out` reads about 5 on modes 0 to 11 and 190 to 400 on the lit modes. Taken back through it, the 57
+counts of 16 or more on modes 0, 1, 5 and 9 of job-16 have a median of 1.13 clicks and a minimum of 0.74; 32 lie
+between 0.6 and 1.4. The smallest served count is 33. This fits the "0 or at least 32" law of the off-cone case: one
+click, divided by a small `t_out`. It also fits the law's absence on 2026-11-28, when `t_out` was flat. Prediction 6's
+second condition cannot fail (its windows overlap from n = 2), so only its median was tested.
+
+## What this changes
+
+- A count of a default job is a reweighted, redrawn estimate. Multiply by `t_out` and renormalize before comparing
+  dates, or send `[]`.
+- "DetectorBalancing is the identity" holds for the offline replay at unit efficiency, not for the server.
+- The predicted result of the pair on the December calibration is a default over `[]` dark light of 0.91. The
+  factor 1.3 would not be reached.
+
+## Outcome of the predictions
+
+Predictions 1 (0.55 to 0.70) and 4 (modes 22 and 23; 22 holds under 0.005 on 29dc6ef8, so only 23 was read, 1.26) were
+not falsified. Prediction 2 (October above 0.9) failed. Prediction 3's band holds on the point estimates (1.06, 1.09,
+1.02, 0.92), but the bdsc intervals reach 1.52, and its stated reason, identity, is false. Prediction 5 held on mesh
+29dc6ef8.
+
+## Predictions, 2026-12-27, as committed before each read
 
 Read already, so no test: every retained request on meshes 14a96ca6 and 29dc6ef8 omits the `mitigations` key except
 off-cone job-01, and among `qpu:belenos` results a mode held with zero clicks appears only where the key was omitted.

@@ -1,0 +1,1132 @@
+{
+ "schema": "belenos-mitigation-retained-v1",
+ "evidence": "exploratory",
+ "lit_share": 0.01,
+ "mesh_errors": {
+  "14a96ca6": {
+   "bright_modes": [
+    20,
+    21
+   ],
+   "settings": {
+    "2026-10-18": 11,
+    "2026-11-28": 5,
+    "2026-12-22": 3
+   },
+   "by_mode": {
+    "0": {
+     "2026-10-18": [
+      "0.00354",
+      "0.00099"
+     ],
+     "2026-11-28": [
+      "0.00016",
+      "0.00007"
+     ],
+     "2026-12-22": [
+      "0.00023",
+      "0.00009"
+     ]
+    },
+    "1": {
+     "2026-10-18": [
+      "0.00115",
+      "0.00079"
+     ],
+     "2026-11-28": [
+      "0.00018",
+      "0.00016"
+     ],
+     "2026-12-22": [
+      "0.00007",
+      "0.00007"
+     ]
+    },
+    "5": {
+     "2026-10-18": [
+      "0.03616",
+      "0.01230"
+     ],
+     "2026-11-28": [
+      "-0.00000",
+      "0.00000"
+     ],
+     "2026-12-22": [
+      "-0.00000",
+      "0.00000"
+     ]
+    },
+    "9": {
+     "2026-10-18": [
+      "0.00324",
+      "0.00085"
+     ],
+     "2026-11-28": [
+      "-0.00000",
+      "0.00000"
+     ],
+     "2026-12-22": [
+      "-0.00000",
+      "0.00000"
+     ]
+    },
+    "14": {
+     "2026-10-18": [
+      "0.00329",
+      "0.00027"
+     ],
+     "2026-11-28": [
+      "0.00228",
+      "0.00020"
+     ],
+     "2026-12-22": [
+      "0.00270",
+      "0.00072"
+     ]
+    },
+    "19": {
+     "2026-10-18": [
+      "0.00252",
+      "0.00012"
+     ],
+     "2026-11-28": [
+      "0.00312",
+      "0.00027"
+     ],
+     "2026-12-22": [
+      "0.00260",
+      "0.00053"
+     ]
+    },
+    "22": {
+     "2026-10-18": [
+      "0.02672",
+      "0.00076"
+     ],
+     "2026-11-28": [
+      "0.03761",
+      "0.00078"
+     ],
+     "2026-12-22": [
+      "0.02221",
+      "0.00156"
+     ]
+    },
+    "23": {
+     "2026-10-18": [
+      "0.01388",
+      "0.00048"
+     ],
+     "2026-11-28": [
+      "0.01868",
+      "0.00106"
+     ],
+     "2026-12-22": [
+      "0.01227",
+      "0.00047"
+     ]
+    }
+   },
+   "rms_error": {
+    "2026-10-18": "0.01013",
+    "2026-11-28": "0.00899",
+    "2026-12-22": "0.00547"
+   },
+   "slopes": {
+    "all_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "0.567",
+      "slope_standard_error": "0.224",
+      "correlation": "0.5858"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.346",
+      "slope_standard_error": "0.137",
+      "correlation": "0.5792"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.607",
+      "slope_standard_error": "0.035",
+      "correlation": "0.9971"
+     }
+    },
+    "modes_22_23": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "1.394",
+      "slope_standard_error": "0.043"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.842",
+      "slope_standard_error": "0.051"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.604",
+      "slope_standard_error": "0.036"
+     }
+    },
+    "other_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "0.012",
+      "slope_standard_error": "0.008",
+      "correlation": "-0.0313"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.013",
+      "slope_standard_error": "0.009",
+      "correlation": "-0.0342"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.960",
+      "slope_standard_error": "0.163",
+      "correlation": "0.9697"
+     }
+    }
+   },
+   "light": {
+    "2026-10-18": {
+     "all_dark_modes": {
+      "share": "0.0947",
+      "standard_error": "0.01229",
+      "setting_scatter": "0.04077"
+     },
+     "modes_22_23": {
+      "share": "0.0406",
+      "standard_error": "0.00104",
+      "setting_scatter": "0.00345"
+     },
+     "other_dark_modes": {
+      "share": "0.0541",
+      "standard_error": "0.01249",
+      "setting_scatter": "0.04142"
+     }
+    },
+    "2026-11-28": {
+     "all_dark_modes": {
+      "share": "0.0639",
+      "standard_error": "0.00115",
+      "setting_scatter": "0.00257"
+     },
+     "modes_22_23": {
+      "share": "0.0563",
+      "standard_error": "0.00129",
+      "setting_scatter": "0.00287"
+     },
+     "other_dark_modes": {
+      "share": "0.0076",
+      "standard_error": "0.00047",
+      "setting_scatter": "0.00104"
+     }
+    },
+    "2026-12-22": {
+     "all_dark_modes": {
+      "share": "0.0423",
+      "standard_error": "0.00147",
+      "setting_scatter": "0.00255"
+     },
+     "modes_22_23": {
+      "share": "0.0345",
+      "standard_error": "0.00110",
+      "setting_scatter": "0.00190"
+     },
+     "other_dark_modes": {
+      "share": "0.0078",
+      "standard_error": "0.00123",
+      "setting_scatter": "0.00212"
+     }
+    }
+   }
+  },
+  "29dc6ef8": {
+   "bright_modes": [
+    20,
+    21
+   ],
+   "settings": {
+    "2026-10-18": 11,
+    "2026-11-28": 4,
+    "2026-12-22": 3
+   },
+   "by_mode": {
+    "0": {
+     "2026-10-18": [
+      "0.00466",
+      "0.00115"
+     ],
+     "2026-11-28": [
+      "0.00015",
+      "0.00006"
+     ],
+     "2026-12-22": [
+      "-0.00000",
+      "0.00000"
+     ]
+    },
+    "1": {
+     "2026-10-18": [
+      "0.00259",
+      "0.00097"
+     ],
+     "2026-11-28": [
+      "0.00010",
+      "0.00006"
+     ],
+     "2026-12-22": [
+      "0.00030",
+      "0.00025"
+     ]
+    },
+    "5": {
+     "2026-10-18": [
+      "0.04035",
+      "0.01123"
+     ],
+     "2026-11-28": [
+      "0.00005",
+      "0.00005"
+     ],
+     "2026-12-22": [
+      "-0.00000",
+      "0.00000"
+     ]
+    },
+    "9": {
+     "2026-10-18": [
+      "0.00176",
+      "0.00099"
+     ],
+     "2026-11-28": [
+      "0.00002",
+      "0.00003"
+     ],
+     "2026-12-22": [
+      "0.00003",
+      "0.00003"
+     ]
+    },
+    "14": {
+     "2026-10-18": [
+      "0.00270",
+      "0.00017"
+     ],
+     "2026-11-28": [
+      "0.00213",
+      "0.00013"
+     ],
+     "2026-12-22": [
+      "0.00203",
+      "0.00032"
+     ]
+    },
+    "19": {
+     "2026-10-18": [
+      "0.00254",
+      "0.00020"
+     ],
+     "2026-11-28": [
+      "0.00195",
+      "0.00033"
+     ],
+     "2026-12-22": [
+      "0.00223",
+      "0.00015"
+     ]
+    },
+    "22": {
+     "2026-10-18": [
+      "0.02680",
+      "0.00073"
+     ],
+     "2026-11-28": [
+      "0.03618",
+      "0.00130"
+     ],
+     "2026-12-22": [
+      "0.02180",
+      "0.00056"
+     ]
+    },
+    "23": {
+     "2026-10-18": [
+      "0.01267",
+      "0.00047"
+     ],
+     "2026-11-28": [
+      "0.01705",
+      "0.00102"
+     ],
+     "2026-12-22": [
+      "0.01207",
+      "0.00067"
+     ]
+    }
+   },
+   "rms_error": {
+    "2026-10-18": "0.01077",
+    "2026-11-28": "0.00855",
+    "2026-12-22": "0.00535"
+   },
+   "slopes": {
+    "all_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "0.470",
+      "slope_standard_error": "0.167",
+      "correlation": "0.5342"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.294",
+      "slope_standard_error": "0.104",
+      "correlation": "0.5262"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.624",
+      "slope_standard_error": "0.024",
+      "correlation": "0.9965"
+     }
+    },
+    "modes_22_23": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "1.349",
+      "slope_standard_error": "0.053"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.839",
+      "slope_standard_error": "0.028"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.622",
+      "slope_standard_error": "0.024"
+     }
+    },
+    "other_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "0.009",
+      "slope_standard_error": "0.005",
+      "correlation": "-0.0382"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.007",
+      "slope_standard_error": "0.004",
+      "correlation": "-0.0485"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "1.025",
+      "slope_standard_error": "0.112",
+      "correlation": "0.9825"
+     }
+    }
+   },
+   "light": {
+    "2026-10-18": {
+     "all_dark_modes": {
+      "share": "0.0975",
+      "standard_error": "0.01024",
+      "setting_scatter": "0.03396"
+     },
+     "modes_22_23": {
+      "share": "0.0395",
+      "standard_error": "0.00087",
+      "setting_scatter": "0.00290"
+     },
+     "other_dark_modes": {
+      "share": "0.0581",
+      "standard_error": "0.01085",
+      "setting_scatter": "0.03597"
+     }
+    },
+    "2026-11-28": {
+     "all_dark_modes": {
+      "share": "0.0595",
+      "standard_error": "0.00181",
+      "setting_scatter": "0.00361"
+     },
+     "modes_22_23": {
+      "share": "0.0532",
+      "standard_error": "0.00194",
+      "setting_scatter": "0.00387"
+     },
+     "other_dark_modes": {
+      "share": "0.0063",
+      "standard_error": "0.00055",
+      "setting_scatter": "0.00110"
+     }
+    },
+    "2026-12-22": {
+     "all_dark_modes": {
+      "share": "0.0400",
+      "standard_error": "0.00120",
+      "setting_scatter": "0.00208"
+     },
+     "modes_22_23": {
+      "share": "0.0339",
+      "standard_error": "0.00086",
+      "setting_scatter": "0.00149"
+     },
+     "other_dark_modes": {
+      "share": "0.0061",
+      "standard_error": "0.00077",
+      "setting_scatter": "0.00133"
+     }
+    }
+   }
+  },
+  "between_meshes_correlation": {
+   "2026-10-18": "0.9956",
+   "2026-11-28": "0.9994",
+   "2026-12-22": "0.9992"
+  }
+ },
+ "zero_states": {
+  "policy": {
+   "omitted": {
+    "settings": 316,
+    "with_a_zero_state": 13
+   },
+   "empty": {
+    "settings": 701,
+    "with_a_zero_state": 0
+   }
+  },
+  "not_read": [
+   "runs/2026-10-21T062113Z-qpu_belenos-box_kite_photonic_single-job-00",
+   "runs/2026-10-22T110643Z-qpu_belenos-bdsc_diagnostic-b1-j1",
+   "runs/2026-10-22T111537Z-qpu_belenos-bdsc_diagnostic-b1-j2",
+   "runs/2026-10-22T111720Z-qpu_belenos-bdsc_diagnostic-b1-j2",
+   "runs/2026-10-22T170900Z-qpu_belenos-bdsc_diagnostic-b2-j1"
+  ]
+ },
+ "policy_pairs": {
+  "bdsc tc, 2026-10-21": {
+   "settings": 12,
+   "ratio": "1.056",
+   "two_standard_errors": [
+    "0.734",
+    "1.519"
+   ]
+  },
+  "bdsc mm, 2026-10-21": {
+   "settings": 12,
+   "ratio": "1.092",
+   "two_standard_errors": [
+    "0.785",
+    "1.519"
+   ]
+  }
+ },
+ "same_policy_control": {
+  "settings": 12,
+  "ratio": "0.883",
+  "two_standard_errors": [
+   "0.589",
+   "1.321"
+  ]
+ },
+ "offcone_2026_11_28": [
+  {
+   "mesh": "29dc6ef8",
+   "dark_share": {
+    "default_1": "0.8863",
+    "empty": "0.8678",
+    "default_2": "0.8878"
+   },
+   "default_over_empty": "1.022",
+   "control_default_1_over_2": "0.998"
+  },
+  {
+   "mesh": "500c4fab",
+   "dark_share": {
+    "default_1": "0.0099",
+    "empty": "0.0105",
+    "default_2": "0.0095"
+   },
+   "default_over_empty": "0.924",
+   "control_default_1_over_2": "1.047"
+  }
+ ],
+ "october_packets": {
+  "packets": 57,
+  "balanced_counts_min_median_max": [
+   33,
+   63,
+   1154
+  ],
+  "clicks_min_median_max": [
+   "0.74",
+   "1.13",
+   "20.10"
+  ],
+  "within_a_window": 57,
+  "one_click": 32
+ },
+ "offcone_mode_weights": {
+  "29dc6ef8": {
+   "8": {
+    "empty_share": "0.0134",
+    "default_over_empty": "1.175",
+    "standard_error": "0.055",
+    "control_default_1_over_2": "0.894"
+   },
+   "9": {
+    "empty_share": "0.0426",
+    "default_over_empty": "1.156",
+    "standard_error": "0.054",
+    "control_default_1_over_2": "0.940"
+   },
+   "10": {
+    "empty_share": "0.0269",
+    "default_over_empty": "0.796",
+    "standard_error": "0.039",
+    "control_default_1_over_2": "0.984"
+   },
+   "11": {
+    "empty_share": "0.0275",
+    "default_over_empty": "1.061",
+    "standard_error": "0.037",
+    "control_default_1_over_2": "1.125"
+   },
+   "12": {
+    "empty_share": "0.0489",
+    "default_over_empty": "1.523",
+    "standard_error": "0.058",
+    "control_default_1_over_2": "0.902"
+   },
+   "13": {
+    "empty_share": "0.0262",
+    "default_over_empty": "1.064",
+    "standard_error": "0.032",
+    "control_default_1_over_2": "1.048"
+   },
+   "14": {
+    "empty_share": "0.0845",
+    "default_over_empty": "0.926",
+    "standard_error": "0.038",
+    "control_default_1_over_2": "0.906"
+   },
+   "15": {
+    "empty_share": "0.0552",
+    "default_over_empty": "0.843",
+    "standard_error": "0.023",
+    "control_default_1_over_2": "1.058"
+   },
+   "16": {
+    "empty_share": "0.1654",
+    "default_over_empty": "1.044",
+    "standard_error": "0.040",
+    "control_default_1_over_2": "0.919"
+   },
+   "17": {
+    "empty_share": "0.0108",
+    "default_over_empty": "0.961",
+    "standard_error": "0.127",
+    "control_default_1_over_2": "1.300"
+   },
+   "18": {
+    "empty_share": "0.2286",
+    "default_over_empty": "0.919",
+    "standard_error": "0.024",
+    "control_default_1_over_2": "0.966"
+   },
+   "19": {
+    "empty_share": "0.1007",
+    "default_over_empty": "0.860",
+    "standard_error": "0.027",
+    "control_default_1_over_2": "0.945"
+   },
+   "20": {
+    "empty_share": "0.0288",
+    "default_over_empty": "1.038",
+    "standard_error": "0.052",
+    "control_default_1_over_2": "1.114"
+   },
+   "21": {
+    "empty_share": "0.1024",
+    "default_over_empty": "0.892",
+    "standard_error": "0.069",
+    "control_default_1_over_2": "1.165"
+   },
+   "23": {
+    "empty_share": "0.0354",
+    "default_over_empty": "1.257",
+    "standard_error": "0.042",
+    "control_default_1_over_2": "1.060"
+   }
+  },
+  "500c4fab": {
+   "19": {
+    "empty_share": "0.0079",
+    "default_over_empty": "0.914",
+    "standard_error": "0.077",
+    "control_default_1_over_2": "0.937"
+   },
+   "20": {
+    "empty_share": "0.1326",
+    "default_over_empty": "0.920",
+    "standard_error": "0.016",
+    "control_default_1_over_2": "0.991"
+   },
+   "21": {
+    "empty_share": "0.3531",
+    "default_over_empty": "0.820",
+    "standard_error": "0.007",
+    "control_default_1_over_2": "1.006"
+   },
+   "22": {
+    "empty_share": "0.1547",
+    "default_over_empty": "1.022",
+    "standard_error": "0.010",
+    "control_default_1_over_2": "1.003"
+   },
+   "23": {
+    "empty_share": "0.3484",
+    "default_over_empty": "1.206",
+    "standard_error": "0.011",
+    "control_default_1_over_2": "0.999"
+   }
+  }
+ },
+ "default_weight_exponent": {
+  "off-cone 2026-11-28, mesh 29dc6ef8": {
+   "modes": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    23
+   ],
+   "k": "1.023",
+   "k_standard_error": "0.061",
+   "chi_squared_at_fit": "15.3",
+   "chi_squared_without_t_out": "300.8"
+  },
+  "off-cone 2026-11-28, mesh 500c4fab": {
+   "modes": [
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "k": "0.972",
+   "k_standard_error": "0.032",
+   "chi_squared_at_fit": "2.6",
+   "chi_squared_without_t_out": "903.9"
+  },
+  "bdsc tc, 2026-10-21": {
+   "modes": [
+    0,
+    5,
+    12
+   ],
+   "k": "0.671",
+   "k_standard_error": "0.745",
+   "chi_squared_at_fit": "0.1",
+   "chi_squared_without_t_out": "0.9"
+  },
+  "bdsc mm, 2026-10-21": {
+   "modes": [
+    5,
+    8,
+    9,
+    20,
+    21
+   ],
+   "k": "0.571",
+   "k_standard_error": "0.422",
+   "chi_squared_at_fit": "2.1",
+   "chi_squared_without_t_out": "4.0"
+  }
+ },
+ "mesh_errors_with_t_out_undone": {
+  "14a96ca6": {
+   "bright_modes": [
+    20,
+    21
+   ],
+   "settings": {
+    "2026-10-18": 11,
+    "2026-11-28": 5,
+    "2026-12-22": 3
+   },
+   "by_mode": {
+    "14": {
+     "2026-10-18": [
+      "0.00300",
+      "0.00023"
+     ],
+     "2026-11-28": [
+      "0.00226",
+      "0.00019"
+     ],
+     "2026-12-22": [
+      "0.00262",
+      "0.00070"
+     ]
+    },
+    "19": {
+     "2026-10-18": [
+      "0.00342",
+      "0.00015"
+     ],
+     "2026-11-28": [
+      "0.00327",
+      "0.00029"
+     ],
+     "2026-12-22": [
+      "0.00260",
+      "0.00053"
+     ]
+    },
+    "22": {
+     "2026-10-18": [
+      "0.03385",
+      "0.00090"
+     ],
+     "2026-11-28": [
+      "0.03643",
+      "0.00075"
+     ],
+     "2026-12-22": [
+      "0.02584",
+      "0.00182"
+     ]
+    },
+    "23": {
+     "2026-10-18": [
+      "0.01639",
+      "0.00063"
+     ],
+     "2026-11-28": [
+      "0.01531",
+      "0.00088"
+     ],
+     "2026-12-22": [
+      "0.01287",
+      "0.00049"
+     ]
+    }
+   },
+   "rms_error": {
+    "2026-10-18": "0.00808",
+    "2026-11-28": "0.00847",
+    "2026-12-22": "0.00621"
+   },
+   "slopes": {
+    "all_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "1.046",
+      "slope_standard_error": "0.031",
+      "correlation": "0.9981"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.768",
+      "slope_standard_error": "0.046",
+      "correlation": "0.9995"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.731",
+      "slope_standard_error": "0.044",
+      "correlation": "0.9971"
+     }
+    },
+    "modes_22_23": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "1.049",
+      "slope_standard_error": "0.031"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.768",
+      "slope_standard_error": "0.047"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.729",
+      "slope_standard_error": "0.045"
+     }
+    },
+    "other_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "0.845",
+      "slope_standard_error": "0.064",
+      "correlation": "0.9764"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.794",
+      "slope_standard_error": "0.130",
+      "correlation": "0.9692"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.919",
+      "slope_standard_error": "0.157",
+      "correlation": "0.9671"
+     }
+    }
+   },
+   "light": {
+    "2026-10-18": {
+     "all_dark_modes": {
+      "share": "0.0596",
+      "standard_error": "0.00135",
+      "setting_scatter": "0.00449"
+     },
+     "modes_22_23": {
+      "share": "0.0502",
+      "standard_error": "0.00130",
+      "setting_scatter": "0.00430"
+     },
+     "other_dark_modes": {
+      "share": "0.0094",
+      "standard_error": "0.00019",
+      "setting_scatter": "0.00063"
+     }
+    },
+    "2026-11-28": {
+     "all_dark_modes": {
+      "share": "0.0594",
+      "standard_error": "0.00106",
+      "setting_scatter": "0.00236"
+     },
+     "modes_22_23": {
+      "share": "0.0517",
+      "standard_error": "0.00113",
+      "setting_scatter": "0.00253"
+     },
+     "other_dark_modes": {
+      "share": "0.0077",
+      "standard_error": "0.00043",
+      "setting_scatter": "0.00097"
+     }
+    },
+    "2026-12-22": {
+     "all_dark_modes": {
+      "share": "0.0464",
+      "standard_error": "0.00159",
+      "setting_scatter": "0.00276"
+     },
+     "modes_22_23": {
+      "share": "0.0387",
+      "standard_error": "0.00133",
+      "setting_scatter": "0.00231"
+     },
+     "other_dark_modes": {
+      "share": "0.0077",
+      "standard_error": "0.00116",
+      "setting_scatter": "0.00201"
+     }
+    }
+   }
+  },
+  "29dc6ef8": {
+   "bright_modes": [
+    20,
+    21
+   ],
+   "settings": {
+    "2026-10-18": 11,
+    "2026-11-28": 4,
+    "2026-12-22": 3
+   },
+   "by_mode": {
+    "14": {
+     "2026-10-18": [
+      "0.00248",
+      "0.00015"
+     ],
+     "2026-11-28": [
+      "0.00211",
+      "0.00013"
+     ],
+     "2026-12-22": [
+      "0.00197",
+      "0.00031"
+     ]
+    },
+    "19": {
+     "2026-10-18": [
+      "0.00346",
+      "0.00027"
+     ],
+     "2026-11-28": [
+      "0.00205",
+      "0.00034"
+     ],
+     "2026-12-22": [
+      "0.00223",
+      "0.00015"
+     ]
+    },
+    "22": {
+     "2026-10-18": [
+      "0.03409",
+      "0.00082"
+     ],
+     "2026-11-28": [
+      "0.03509",
+      "0.00128"
+     ],
+     "2026-12-22": [
+      "0.02537",
+      "0.00065"
+     ]
+    },
+    "23": {
+     "2026-10-18": [
+      "0.01497",
+      "0.00051"
+     ],
+     "2026-11-28": [
+      "0.01399",
+      "0.00085"
+     ],
+     "2026-12-22": [
+      "0.01266",
+      "0.00070"
+     ]
+    }
+   },
+   "rms_error": {
+    "2026-10-18": "0.00799",
+    "2026-11-28": "0.00808",
+    "2026-12-22": "0.00608"
+   },
+   "slopes": {
+    "all_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "1.009",
+      "slope_standard_error": "0.038",
+      "correlation": "0.9984"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.759",
+      "slope_standard_error": "0.024",
+      "correlation": "0.9981"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.750",
+      "slope_standard_error": "0.030",
+      "correlation": "0.9958"
+     }
+    },
+    "modes_22_23": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "1.014",
+      "slope_standard_error": "0.039"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.761",
+      "slope_standard_error": "0.024"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.748",
+      "slope_standard_error": "0.030"
+     }
+    },
+    "other_dark_modes": {
+     "2026-11-28 on 2026-10-18": {
+      "slope": "0.660",
+      "slope_standard_error": "0.073",
+      "correlation": "0.9557"
+     },
+     "2026-12-22 on 2026-10-18": {
+      "slope": "0.663",
+      "slope_standard_error": "0.059",
+      "correlation": "0.9532"
+     },
+     "2026-12-22 on 2026-11-28": {
+      "slope": "0.997",
+      "slope_standard_error": "0.110",
+      "correlation": "0.9869"
+     }
+    }
+   },
+   "light": {
+    "2026-10-18": {
+     "all_dark_modes": {
+      "share": "0.0580",
+      "standard_error": "0.00087",
+      "setting_scatter": "0.00287"
+     },
+     "modes_22_23": {
+      "share": "0.0491",
+      "standard_error": "0.00084",
+      "setting_scatter": "0.00280"
+     },
+     "other_dark_modes": {
+      "share": "0.0089",
+      "standard_error": "0.00035",
+      "setting_scatter": "0.00118"
+     }
+    },
+    "2026-11-28": {
+     "all_dark_modes": {
+      "share": "0.0553",
+      "standard_error": "0.00172",
+      "setting_scatter": "0.00344"
+     },
+     "modes_22_23": {
+      "share": "0.0491",
+      "standard_error": "0.00181",
+      "setting_scatter": "0.00362"
+     },
+     "other_dark_modes": {
+      "share": "0.0062",
+      "standard_error": "0.00056",
+      "setting_scatter": "0.00113"
+     }
+    },
+    "2026-12-22": {
+     "all_dark_modes": {
+      "share": "0.0439",
+      "standard_error": "0.00131",
+      "setting_scatter": "0.00227"
+     },
+     "modes_22_23": {
+      "share": "0.0380",
+      "standard_error": "0.00095",
+      "setting_scatter": "0.00164"
+     },
+     "other_dark_modes": {
+      "share": "0.0059",
+      "standard_error": "0.00072",
+      "setting_scatter": "0.00124"
+     }
+    }
+   }
+  },
+  "between_meshes_correlation": {
+   "2026-10-18": "0.9991",
+   "2026-11-28": "0.9994",
+   "2026-12-22": "0.9995"
+  }
+ },
+ "t_out_of_modes_19_to_23": {
+  "2026-10-18": [
+   "352.23",
+   "193.13",
+   "370.21",
+   "328.68",
+   "305.53"
+  ],
+  "2026-11-28": [
+   "109.08",
+   "93.71",
+   "119.90",
+   "100.73",
+   "85.17"
+  ],
+  "2026-12-22": [
+   "111.37",
+   "106.10",
+   "117.42",
+   "129.87",
+   "117.03"
+  ]
+ }
+}

@@ -64,7 +64,9 @@ written, `quandela-platform-surface` (the 2026-11-27 platform read) and `qd-bele
 
 `known_mitigations` of both Belenos platforms is DetectorBalancing, CompilationAveraging, DistinguishablePhoton and
 PhotonRecycling (the tags of the classes `DetectorBalancing`, `CompilationAveraging`, `DistinguishablePhotonMitigation` and `PhotonRecycling`) (snapshot 2026-10-20, platform-specifications.md). A request without a `mitigations` key selects the server
-default (DetectorBalancing on `qpu:belenos` before the field vanished); only an explicit empty list fixes the policy. With
+default (DetectorBalancing on `qpu:belenos` before the field vanished); only an explicit empty list fixes the policy.
+On 2026-11-28 the default divided each mode's count by the calibration's `t_out`
+([retained read](../../evidence/belenos-mitigation-pair/README.md), exploratory). With
 `known_mitigations` absent from the record, `RemoteComputer._use_mitigations_remotely` finds a requested mitigation unknown
 and runs it on the client, which splits the job into sub-computations (src `remote_computer.py`). Every result of a
 mitigation passes through `AMitigation.parse_results`: the mitigation's own `_parse_results`, then `apply_min_photons` and

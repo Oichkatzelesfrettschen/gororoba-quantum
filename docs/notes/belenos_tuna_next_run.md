@@ -8,8 +8,8 @@ runs, **computed** from [power.py](../evidence/belenos-tuna-next/power.py) (reco
 ## Recommendation
 
 - **Tuna-17:** a CZ count ladder on one star, after the device returns and after the Garnet ladder it repeats has read.
-- **Belenos:** no run now. A test on retained runs comes first: what shrank the error of a mesh to 0.6 of its size after November. The one job it may lead
-  to asks whether the server's default mitigation sets the size of that error.
+- **Belenos:** no run. The [retained runs](../evidence/belenos-mitigation-pair/README.md) show that the server's default
+  divides each mode's count by the calibration's `t_out`, which was the question of the one job considered.
 
 ## Machine state (read 2026-12-27, UTC)
 
@@ -118,6 +118,10 @@ and 0.62 times November's. So the pattern recurs and its size does not. The next
 of a distance that assumes one size would fail for this reason alone. The [persistence case](../design/belenos-mesh-persistence-case.md) holds that this two-output circuit
 shows little of a mesh error; patterns that do not resolve from shot noise end this line.
 
+**Read since, without a job (2026-12-27).** The [retained-run read](../evidence/belenos-mitigation-pair/README.md) replays
+the computation above, finds the shrinkage in modes 22 and 23, and reads the default mitigation off the `[]` job of
+2026-11-28 as a division by `t_out`. The design below is not run.
+
 **Question of the job.** On one served mesh, does DetectorBalancing (the server default) change the dark light? The
 retained jobs omit the `mitigations` key, so all ran the default, and no retained pair on these meshes separates it.
 The laptop cannot: the balancing runs in the service, on detector figures of the day. A difference would make a change
@@ -156,7 +160,7 @@ spread. A CZ or T1 question has no meaning on this chip.
 
 ## Decisions for the owner
 
-1. December's 309 s: let them lapse (recommended: the free test has not run), or send the mitigation pair before
-   2026-12-31T23:00, kept private.
+1. December's 309 s: let them lapse (recommended: the retained runs answer the question of the mitigation pair), or
+   have the pair written to test whether December's server software still divides by `t_out`, kept private.
 2. Tuna-17 ladder: have a session write the case now (recommended: it needs no device and no approval to write), or wait
    for the Garnet result. Where it stands behind other Tuna-17 work waiting on the device is the owner's order.
