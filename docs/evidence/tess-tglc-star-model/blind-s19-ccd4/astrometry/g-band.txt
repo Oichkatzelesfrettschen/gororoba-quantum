@@ -1,0 +1,7 @@
+2021 g images 29 expected S in g 3.42 g at the r place 2.02 g peak 3.37 g null max 4.13 median 2.68 g-r east north in errors -0.2 -3.6
+2022 g images 62 expected S in g 5.53 g at the r place 7.27 g peak 7.27 g null max 3.49 median 2.67 g-r east north in errors 0.6 -0.8
+2023 g images 59 expected S in g 4.9 g at the r place 7.34 g peak 7.34 g null max 3.81 median 2.79 g-r east north in errors -1.0 0.4
+2024 g images 50 expected S in g 4.32 g at the r place 5.97 g peak 5.97 g null max 4.81 median 2.87 g-r east north in errors -2.0 -0.4
+2025 g images 36 expected S in g 4.07 g at the r place 3.62 g peak 3.62 g null max 3.86 median 2.70 g-r east north in errors 15.8 -17.5
+g minus r east detected seasons and PO175: -0.23 +- 0.12
+g minus r north detected seasons and PO175: -0.06 +- 0.12

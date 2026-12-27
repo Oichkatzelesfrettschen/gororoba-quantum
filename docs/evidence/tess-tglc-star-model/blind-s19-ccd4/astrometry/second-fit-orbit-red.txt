@@ -1,0 +1,6 @@
+rebound 4.6.0, places 8, chi-square 8.4 on 10
+a au 39.39583 +- 0.00799
+e 0.10784 +- 0.00015
+i deg 16.79257 +- 0.00007
+q au 35.14720 +- 0.00152
+barycentric distance on the start date, au: 35.3458

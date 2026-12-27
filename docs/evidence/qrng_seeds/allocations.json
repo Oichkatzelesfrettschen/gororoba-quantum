@@ -4875,6 +4875,20 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 9,
    "reason": "ZTF stack along the small-box track of the CCD 4 core 6,7 peak: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-astrometry.md",
+   "value": 48301,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 11,
+   "reason": "ZTF stacks of the CCD 4 body by season, 2021 to 2025: places of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4-astrometry-results.md",
+   "value": 7615,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 12,
+   "reason": "orbits drawn from the fit of the CCD 4 body to eight ZTF seasons"
   }
  ],
  "owned": [
