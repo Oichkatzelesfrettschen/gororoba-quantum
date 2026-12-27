@@ -654,3 +654,47 @@ without saying whether it is an arc on the sky; the offset it returns for a half
 ascension, a difference of the coordinate, so the boxes tile the outline as the census assumes and the coverage of
 record 22 stands unchanged. The census epoch (BTJD 1828.6360) lies 3.8 minutes from the midpoint of this CCD's 194
 bins (1828.6334), under a tenth of a pixel for a body slower than 12 arcseconds an hour.
+
+## Record 23: the injections under the end of a core's list (2026-12-27T12:24:59Z)
+
+Written before any long list is computed. Seen: [paired-missing.tsv](tables/paired-missing.tsv) of the three CCDs,
+with its counts of injections that one size or neither scores, and the gains under its two conventions.
+
+The cut. A search lists the 200 largest local peaks of a core, and an injection whose peak lies under the end of
+that list has no score. The net gain of record 20 leaves such an injection out, which selects on the score, and
+`missing` puts it back under a convention that the tables cannot check. At 15 by 15 that is 7 of 256 injections on
+CCD 3 and 29 on CCD 4 of camera 1, and none on camera 3 CCD 2, where the paired table already holds all 256.
+
+Run. `forced_injection_scores.py wanted` names the cores of CCDs 3 and 4 that hold an injection without a score at
+one size or more. `long` searches the grid7 pass of those cores again at every size of the CCD's tables (15, 11, 9,
+7 and 5 on CCD 3; 15, 9 and 7 on CCD 4) with lists of 2,000 peaks a core, into its own output folder. `table`
+writes `forced-injections.tsv`, and `paired` writes `paired-forced.tsv` and `missing-forced.tsv`: the tables of
+record 20 with each such injection at its long-list score. The search takes no new random input.
+
+Controls that can fail:
+
+- Every injection of a core read that the retained table scores has the same score in the long list, to the
+  rounding of the tables (0.00055). A difference means the search of today is not the retained one, and nothing
+  below is read.
+- Every score that fills a gap ranks beyond 200 in its core's long list.
+
+Predictions:
+
+- (a) (0.8) Nine in ten or more of the cells without a retained score have a local peak within 2 pixels in the long
+  list. The rest have none among 2,000 peaks, and stay under the conventions of `missing`.
+- (b) (0.8) With the gaps filled, the net gain of 7 by 7 over 15 by 15 lies between +0.036 and +0.048 on CCD 3
+  (retained +0.0422) and between +0.028 and +0.044 on CCD 4 (retained +0.0356), with t of 2.30 or more on both.
+- (c) (0.85) The rule takes 7 by 7 on both CCDs. Another size on either counts against the rule's verdict as a
+  property of the injections and for an artifact of the list cut.
+- (d) (0.6) Of the injections that 7 by 7 scores and 15 by 15 does not (4 on CCD 3, 11 on CCD 4), four in five or
+  more have a long-list score at 15 by 15 under their score at 7 by 7.
+
+The known bodies. A condition on forced scores cannot be tested on these CCDs:
+[known-bodies.tsv](tables/known-bodies.tsv) holds the forced score of the 18 in-grid bodies of CCDs 3 and 4 at six
+sizes and was read under record 4, and camera 3 CCD 2 holds no catalogued body. The condition is stated here for
+the next CCD that holds bodies, with its values on the retained table as a description: a size meets it where every
+catalogued body with a forced score of 5 or more at 15 by 15 keeps nine tenths of that score. On the retained table
+the bodies with 5 or more at 15 by 15 are seven (2003 VS2, 2014 UT114, Chaos, 2010 WD81, 2007 XV50, 2003 UP292 and
+1996 TQ66), and their smallest ratio is that of 2003 UP292: 1.04 at 11, 1.01 at 9, 0.99 at 7 and 0.84 at 5. By that
+description 11, 9 and 7 meet the condition and 5 does not. The letter of the amendment to record 20, which reads
+listed peaks, stays the rule in force; replacing it is a decision outside this record.
