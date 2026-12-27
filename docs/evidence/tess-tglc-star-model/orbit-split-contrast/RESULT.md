@@ -9,7 +9,9 @@ Correction of 2026-12-27T12:18Z. The first form of this result read the failed b
 variable. The record had the wrong unit: the robust score of the engine is not a unit normal variable under its
 null, and the engine divides it by the spread of its reversed null to print the snr. The ratio of robust score to
 snr of a row, 1.28 to 1.41 at the median of a set, is that spread, and it is the unit of the contrast as well. The
-scored outcomes below stand as registered; the scaled columns and the reading after them use the corrected unit.
+ratio equals the spread where the mean of the null is zero; the engine's null means of 0.0 to 0.3 put it up to 3
+percent above the spread at these scores. The scored outcomes below stand as registered; the scaled columns and the
+reading after them use the corrected unit.
 
 ## Registered outcomes
 

@@ -72,10 +72,10 @@ def identity_gap(row: dict[str, str]) -> float:
 def extract(admit: Path) -> str:
     """The rows of peaks-NAME.tsv: the reversed and forward snr rows of FLOOR or more, and for each injection the
     largest grid7 snr row within NEAR_IN px of its place where that row reaches FLOOR. A folder without a grid7 pass gives
-    no injection row."""
+    no injection row. The grid7 rows are indexed by cells of NEAR_IN px, so each place reads nine cells."""
     lines = ["\t".join(PEAK_COLUMNS)]
 
-    def cells(name: str, r: dict[str, str]) -> str:
+    def cells_of(name: str, r: dict[str, str]) -> str:
         return "\t".join(
             (
                 name,
@@ -97,13 +97,23 @@ def extract(admit: Path) -> str:
         if mode != "grid7" or (admit / "peaks-grid7.tsv.gz").exists()
     }
     for mode in ("reverse", "forward"):
-        lines += [cells(mode, r) for r in passes[mode] if float(r["value"]) >= FLOOR]
+        lines += [cells_of(mode, r) for r in passes[mode] if float(r["value"]) >= FLOOR]
+    cells: dict[tuple[int, int], Rows] = {}
+    for r in passes.get("grid7", []):
+        cells.setdefault((int(float(r["column"]) // NEAR_IN), int(float(r["row"]) // NEAR_IN)), []).append(r)
     for place in read(admit / "injections-grid7.tsv") if "grid7" in passes else []:
         column, row = float(place["column"]), float(place["row"])
-        near = [r for r in passes["grid7"] if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= NEAR_IN]
+        i, j = int(column // NEAR_IN), int(row // NEAR_IN)
+        near = [
+            r
+            for a in (i - 1, i, i + 1)
+            for b in (j - 1, j, j + 1)
+            for r in cells.get((a, b), [])
+            if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= NEAR_IN
+        ]
         best = max(near, key=lambda r: float(r["value"]), default=None)
         if best is not None and float(best["value"]) >= FLOOR:
-            lines.append(cells("injection", best))
+            lines.append(cells_of("injection", best))
     return "\n".join(lines) + "\n"
 
 

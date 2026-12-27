@@ -138,13 +138,24 @@ def run_task(task: Task) -> tuple[list[tuple[Any, ...]], float, int]:
 
 
 def recovered_peaks(admitted: Path, places: list[tuple[int, int, float, float]]) -> list[tuple[Any, ...]]:
-    """For each injection, its recovered item: the largest snr peak of the grid7 lists within NEAR_IN pixels."""
+    """For each injection, its recovered item: the largest snr peak of the grid7 lists within NEAR_IN pixels. The
+    peaks are indexed by cells of 2 pixels, so each place reads nine cells."""
     with gzip.open(admitted / "peaks-grid7.tsv.gz", "rt") as handle:
         peaks = [line.split("\t") for line in handle.read().splitlines()[1:]]
-    peaks = [f for f in peaks if f[2] == "snr"]
+    cells: dict[tuple[int, int], list[list[str]]] = {}
+    for f in peaks:
+        if f[2] == "snr":
+            cells.setdefault((int(f[4]) // 2, int(f[5]) // 2), []).append(f)
     items = []
     for column, row, factor, _delta in places:
-        near = [f for f in peaks if np.hypot(int(f[4]) - column, int(f[5]) - row) <= NEAR_IN]
+        i, j = column // 2, row // 2
+        near = [
+            f
+            for a in (i - 1, i, i + 1)
+            for b in (j - 1, j, j + 1)
+            for f in cells.get((a, b), [])
+            if np.hypot(int(f[4]) - column, int(f[5]) - row) <= NEAR_IN
+        ]
         if near:
             f = max(near, key=lambda f: float(f[3]))
             items.append(
