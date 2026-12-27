@@ -16,6 +16,9 @@ from replay_values import require_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 PREDECESSOR = "docs/evidence/retained-contrast-controls/kingston-crossed.json"
+FIT_TOLERANCE = 5e-5
+OPTIMIZER_SPREAD_LIMIT = 1e-4
+SPREAD_KEY = "largest_component_spread_across_starts"
 PREDECESSOR_SHA256 = "8d1f4b657526d57c6247798a28e1f8d21d3edb4c07e4b0e7f968c37bdca0252a"
 
 
@@ -43,7 +46,7 @@ def report(run: Path) -> dict[str, Any]:
         raise ValueError("the crossed Kingston predecessor digest differs")
     prior_fit = json.loads(predecessor)["fit"]
     for key in ("variance", "fixed_effects", "conditional_intervals"):
-        require_replay(models["restricted"][key], prior_fit[key], float_tolerance=1e-5, path=f"fit.{key}")
+        require_replay(models["restricted"][key], prior_fit[key], float_tolerance=FIT_TOLERANCE, path=f"fit.{key}")
     objective = "negative_restricted_log_likelihood"
     baseline = models["restricted"][objective]
     statistics = {}
@@ -75,6 +78,16 @@ def report(run: Path) -> dict[str, Any]:
     }
 
 
+def replay_values(record: dict[str, Any]) -> dict[str, Any]:
+    models = {}
+    for name, model in record["models"].items():
+        spread = model[SPREAD_KEY]
+        if type(spread) is not float or not 0 <= spread <= OPTIMIZER_SPREAD_LIMIT:
+            raise ValueError(f"optimizer spread exceeds its replay bound in {name}")
+        models[name] = {key: value for key, value in model.items() if key != SPREAD_KEY}
+    return record | {"models": models}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", nargs="?", type=Path, default=crossed.RUN)
@@ -84,7 +97,11 @@ def main() -> None:
     args = parser.parse_args()
     text = json.dumps(report(args.run), indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.check:
-        require_replay(json.loads(text), json.loads(args.check.read_bytes()), float_tolerance=1e-5)
+        require_replay(
+            replay_values(json.loads(text)),
+            replay_values(json.loads(args.check.read_bytes())),
+            float_tolerance=FIT_TOLERANCE,
+        )
     else:
         args.out.write_text(text, encoding="utf-8")
 

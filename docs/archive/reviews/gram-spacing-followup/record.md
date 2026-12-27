@@ -24,3 +24,14 @@ The full cohort finishes on Python 3.14.10, NumPy 2.5.5, SciPy 1.18.1 and python
 full replay reaches the wall-time limit. A bounded follow-up regenerates all support identities
 and recomputes 21 spread-out exact rows with full agreement. The final output preserves these
 measured sample rows and reissues the analysis summary after the review changes.
+
+Sonnet High reads `c7ab1c82f` and reports fix first. The Iceman free route returns a provider limit without a verdict.
+
+| Finding | Disposition |
+|---|---|
+| The fitted intercept covariance sits close to rank one | The evidence README states the near-boundary estimate and the need for calibration before inferential use. |
+| The sensitivity replay tolerance is below observed optimizer spread | The replay checks the optimizer spread against its own bound and applies a finite-float tolerance of 5e-5 to the other numerical values. The crossed replay keeps its established tolerance. |
+| Isolated loading tests omit end-to-end covariance assembly | A six-observation synthetic fixture checks the combined covariance, including signed cross-form entries, placement separation, and both slope kernels. |
+| The parity check lacks named original inputs | The cohort README names the first and last original support at each level. |
+
+Pinned lint and types pass on the changed Python files. The focused synthetic and spacing suite passes nine tests.

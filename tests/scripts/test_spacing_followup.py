@@ -83,3 +83,25 @@ def test_replay_tolerates_last_digits_and_rejects_structural_drift() -> None:
         require_replay({**old, "supports": [[1, 3]]}, old, float_tolerance=1e-9)
     with pytest.raises(ValueError, match="count"):
         require_replay({**old, "count": 2.0}, old, float_tolerance=1e-9)
+
+
+def test_joint_covariance_matches_independent_synthetic_design() -> None:
+    import numpy as np
+
+    form = crossed.family.COPIES
+    indices = np.array([(0, 0, 0), (0, 1, 0), (0, 0, form), (0, 1, form), (1, 0, 0), (1, 1, 0)])
+    names, kernels = crossed.covariance_kernels(indices, correlated_placement=True, placement_echo=True)
+    coefficients = crossed.covariance_components(
+        np.array([2.0, 0.5, 0.25, 0.1, 2.0, 0.5, -0.5]), correlated_placement=True
+    )
+    measured = np.einsum("i,ijk->jk", coefficients, kernels) + 0.1 * np.eye(len(indices))
+    expected = [
+        [4.7, 3.5, -1.0, -1.0, 0.0, 0.0],
+        [3.5, 4.7, -1.0, -1.0, 0.0, 0.0],
+        [-1.0, -1.0, 1.075, 0.625, 0.0, 0.0],
+        [-1.0, -1.0, 0.625, 1.075, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 4.7, 3.5],
+        [0.0, 0.0, 0.0, 0.0, 3.5, 4.7],
+    ]
+    assert names[-3:] == ["placement_echo_fixed", "placement_echo_random", "placement_cross_covariance"]
+    np.testing.assert_allclose(measured, expected, atol=1e-12, rtol=0)

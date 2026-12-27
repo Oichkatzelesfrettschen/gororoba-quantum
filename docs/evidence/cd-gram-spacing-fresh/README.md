@@ -5,7 +5,7 @@
 [Predictions](predictions.md) were timestamped before the free ANU draw at 2026-12-27 17:45:22 UTC.
 The prediction file has SHA-256 `fe794bf9f863938a45d97fcfd58e256df9f2b55deaaeea2334004e18124ef812`. The run uses 16 words
 from that receipt and the original Gram-moment root policy. All 2,000 fresh ratios are defined and
-the fresh and original cohorts share zero support keys. The [record](../../../results/research/cd-gram-spacing-fresh/result.json)
+the fresh and original cohorts share zero support keys. The producer checks the first and last original support at each level against its stored nanounit ratio. The [record](../../../results/research/cd-gram-spacing-fresh/result.json)
 retains the sampled supports, exact polynomial structure flags and floating-point root ratios.
 
 | Dimension | Fresh mean | Fresh standard error | Original mean | Fresh minus original, 97.5% Welch interval |
@@ -68,7 +68,7 @@ each form. Intercept–slope covariance would require more placement replication
 | Separate placement-by-echo slopes | 48.1042 | 0.658002 | 0.025674 |
 | Both | 52.2476 | 0.659603 | 0.024600 |
 
-The joint fit estimates intercept covariance of 0.12738. Its fitted echo-slope variances are 2.24561
+The joint fit estimates intercept covariance of 0.12738 and correlation near one. The correlated-intercept-only fit also reaches the rank-one boundary at the retained precision. Its fitted echo-slope variances are 2.24561
 for fixed preparation and 0.00991 for random frames. The original equal-loading sensitivity model
 restricted both effects and substantially reduced the likelihood gains. The revised comparisons
 retain the observed fixed-versus-random intercept ordering and test all nested objective relations.

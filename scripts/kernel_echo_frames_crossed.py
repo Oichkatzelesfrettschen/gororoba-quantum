@@ -120,6 +120,43 @@ def placement_covariance(
     return fixed_loading**2, random_specific**2 + shared_random**2, fixed_loading * shared_random
 
 
+def covariance_kernels(
+    indices: np.ndarray, *, correlated_placement: bool, placement_echo: bool
+) -> tuple[list[str], np.ndarray]:
+    place, echo, form = indices.T
+    random = form >= family.COPIES
+    same_place = place[:, None] == place
+    same_frame = (form[:, None] == form) & random[:, None] & random
+    component_names = list(COMPONENTS)
+    fixed_pairs = ~random[:, None] & ~random
+    random_pairs = random[:, None] & random
+    kernels = [
+        same_place & fixed_pairs,
+        same_place & random_pairs,
+        same_frame,
+        np.eye(len(indices), dtype=bool),
+    ]
+    if placement_echo:
+        centered_echo = echo - float(np.mean(echo))
+        slope_kernel = same_place * np.outer(centered_echo, centered_echo)
+        component_names.extend(("placement_echo_fixed", "placement_echo_random"))
+        kernels.extend((slope_kernel * fixed_pairs, slope_kernel * random_pairs))
+    if correlated_placement:
+        component_names.append("placement_cross_covariance")
+        kernels.append(same_place & ~(fixed_pairs | random_pairs))
+    return component_names, np.asarray(kernels, dtype=float)
+
+
+def covariance_components(parameters: np.ndarray, *, correlated_placement: bool) -> np.ndarray:
+    if not correlated_placement:
+        return parameters
+    values = parameters.copy()
+    values[0], values[1], values[-1] = placement_covariance(
+        float(parameters[0]), float(parameters[1]), float(parameters[-1])
+    )
+    return values
+
+
 def fit(
     indices: np.ndarray,
     y: np.ndarray,
@@ -130,40 +167,17 @@ def fit(
     placement_echo: bool = False,
     diagnostics: bool = False,
 ) -> dict[str, Any]:
-    place, echo, form = indices.T
+    _, echo, form = indices.T
     random = form >= family.COPIES
     x = np.column_stack([np.ones(len(y)), echo, random, echo * random])
-    same_place = place[:, None] == place
-    same_frame = (form[:, None] == form) & random[:, None] & random
-    component_names = list(COMPONENTS)
-    fixed_pairs = ~random[:, None] & ~random
-    random_pairs = random[:, None] & random
-    kernels = [
-        same_place & fixed_pairs,
-        same_place & random_pairs,
-        same_frame,
-        np.eye(len(y), dtype=bool),
-    ]
-    if placement_echo:
-        centered_echo = echo - float(np.mean(echo))
-        slope_kernel = same_place * np.outer(centered_echo, centered_echo)
-        component_names.extend(("placement_echo_fixed", "placement_echo_random"))
-        kernels.extend((slope_kernel * fixed_pairs, slope_kernel * random_pairs))
-    if correlated_placement:
-        component_names.append("placement_cross_covariance")
-        kernels.append(same_place & ~(fixed_pairs | random_pairs))
+    component_names, matrices = covariance_kernels(
+        indices, correlated_placement=correlated_placement, placement_echo=placement_echo
+    )
     if profile and (correlated_placement or placement_echo):
         raise ValueError("nominal profile intervals apply to the restricted model only")
-    matrices = np.asarray(kernels, dtype=float)
 
     def components(parameters: np.ndarray) -> np.ndarray:
-        if not correlated_placement:
-            return parameters
-        values = parameters.copy()
-        values[0], values[1], values[-1] = placement_covariance(
-            float(parameters[0]), float(parameters[1]), float(parameters[-1])
-        )
-        return values
+        return covariance_components(parameters, correlated_placement=correlated_placement)
 
     def likelihood(parameters: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
         cov = known + np.einsum("i,ijk->jk", components(parameters), matrices)
