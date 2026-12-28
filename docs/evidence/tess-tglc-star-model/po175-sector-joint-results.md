@@ -1,4 +1,4 @@
-# 2018 PO175 in TESS: the joint score grows with sector 19, and the map rule disagrees with the orbit
+# 2018 PO175 in TESS: a noise maximum also raises the joint score, and the map rule disagrees with the orbit
 
 Record: [PREDICTIONS-po175-sector-joint.md](PREDICTIONS-po175-sector-joint.md), committed and pushed before the sector
 19 track score and the position maps of this analysis were read.  Its list of what was already open includes the
@@ -9,37 +9,61 @@ Numbers come from [blind-s19-ccd3/po175-sector/](blind-s19-ccd3/po175-sector/) u
 
 ## Outcome
 
-- Sector 19 raises the margin of the joint score over its controls when the controls carry the maximization over one
-  search core.
+- Sector 19 raises the margin D of the joint score over its single-core controls from 3.51 to 4.48.  A noise value in
+  its place, the largest reversed core maximum of the detector (7.167), gives 4.17 and passes the same growth rule, as
+  do 27 of the 64 reversed core maxima.  The growth is therefore no evidence for the body.
+- What survives is narrower: under the V4 background the sector 19 value (7.66) exceeds the largest of 64 reversed core
+  maxima by 0.49, which is 0.31 in D.  That is one background and one reversed search.  Two of the other three
+  backgrounds put the same forward peak below their own largest reversed maximum (V4k3 7.25 against 7.83, V4k10 7.15
+  against 8.21).
 - The registered map rule localizes the body in sectors 59 and 86 and not in sector 73.
-- The sector 59 position lies 87 arcsec from the JPL orbit (13.6 E, 86.0 N).  Reading made after the verdicts: the
-  orbit's observed arc does not allow that offset, so the rule passed a peak that is not the body, and no later epoch
-  gives a position to trust.
+- The sector 59 position lies 87 arcsec from the orbit fitted to the ZTF places, about 1560 times that orbit's error.
+  The rule passed a peak that is not the body.  The sector 86 position lies 27 arcsec from the orbit, hundreds of the
+  orbit's errors and 1.6 of its own stated radii, so it measures nothing the orbit does not already know better.  No
+  later sector gives a position to trust.
+
+The noise readings, the orbit distances, the displaced-map counts and the wider check are a repair after an outside
+review, made with the answers known (the addendum of the record).  All are exploratory.  The registered verdicts stand.
 
 ## Part A: the joint score
 
 The three registered scores and counts reproduce ([reproduce.tsv](blind-s19-ccd3/po175-sector/reproduce.tsv)).  J is
 the sum of standardized scores over the square root of their number.  D is the margin of the target over the mean of
-64 controls in their standard deviations.  The values are in [joint.json](blind-s19-ccd3/po175-sector/joint.json).
-Sectors 59 and 73 alone give J = 3.85, D = 3.51, largest control 2.79.
+the controls in their standard deviations.  The values are in [joint.json](blind-s19-ccd3/po175-sector/joint.json).
+Sectors 59 and 73 alone give J = 3.85, D = 3.51, largest control 2.79.  "64" pairs sector 19 control i with displaced
+offset i; "4096" pairs every sector 19 control with every offset.  "Noise D" is D over the 64 pairs with the sector 19
+target replaced by the largest reversed value that the row's controls draw on.
 
-| Version | Sector 19 target | J | Largest control | D | Controls at or above, of 64 and of 4096 |
-|---|---|---:|---:|---:|---|
-| core (primary) | 7.66 | 7.56 | 5.68 | 4.48 | 0, 0 |
-| backgrounds | 8.50 | 8.05 | 5.91 | 4.59 | 0, 0 |
-| detector | 7.66 | 7.56 | 6.41 | 3.82 | 0, 0 |
-| unselected controls | 7.66 | 7.56 | 1.96 | 6.79 | 0, 0 |
-| unselected (JPL track) | 3.80 | 5.34 | 1.96 | 4.79 | 0, 0 |
+| Version | Selection the row's controls carry | Sector 19 target | J | Largest control, 64 / 4096 | D, 64 / 4096 | At or above J | Noise value | Noise D |
+|---|---|---:|---:|---|---|---:|---:|---:|
+| core (primary) | pixels, distances and velocities of one core, V4 | 7.66 | 7.56 | 5.68 / 6.41 | 4.48 / 4.44 | 0 | 7.17 | 4.17 |
+| backgrounds | one core, and the best of four backgrounds | 8.50 | 8.05 | 5.91 / 7.15 | 4.59 / 4.60 | 0 | 8.44 | 4.56 |
+| detector | the best of 64 cores, V4, as one constant value | 7.66 | 7.56 | 6.41 / 6.41 | 3.82 / 3.82 | 0 | 7.17 | 3.51 |
+| backgrounds and detector (added after the reading) | the best of 64 cores and four backgrounds, as one constant value | 8.50 | 8.05 | 7.15 / 7.15 | 3.54 / 3.54 | 0 | 8.44 | 3.51 |
+| unselected controls | none; the target carries the search | 7.66 | 7.56 | 1.96 / 3.26 | 6.79 / 7.15 | 0 | 7.17 | 6.53 |
+| unselected (JPL track) | none, on either side | 3.80 | 5.34 | 1.96 / 3.26 | 4.79 / 5.04 | 0 | | |
 
+The detector rows hold 64 distinct pairs.  The first reading counted each of them 64 times in the detector row and gave
+D = 3.85 over 4096, because repeated values shrink the sample standard deviation; it now reads 3.82.
+
+- **Noise also grows the score.**  Under the core controls D with sector 19 equals D without it at a sector 19 value of
+  6.13, near the median of the reversed core maxima (6.09).  Every value above that passes the growth rule
+  (`noise_in_core_controls`).  The narrow spread of maxima causes this: the 64 V4 reversed core maxima have standard
+  deviation 0.31, against 1 for a fixed track, so the control spread falls from 1.10 to 0.90.
+- **Against a constant the growth is the excess alone.**  In the detector row, D3 - D2 is exactly
+  (z19 - 7.167) / sd(c59 + c73).  A noise maximum at 7.167 gives D3 = D2.
 - The sign of the growth in the core and backgrounds rows was nearly fixed before the run: 7.66 and 8.50 each exceed
-  the largest reversed maximum of their version, which was already opened.  The size of the growth was the open part.
-- With maximized controls the gap to the closest control rises from 1.06 to 1.88 in J (core) and to 1.15 when every
-  control takes the largest reversed maximum of the detector.
-- Part of the rise in D comes from the narrow spread of maxima: the 64 V4 reversed core maxima have median 6.09 and
-  standard deviation 0.31, against 1 for a fixed track.  The control spread falls from 1.10 to 0.90.
+  the largest reversed maximum of their version, which was already opened.
+- The gap to the closest control rises from 1.06 to 1.88 in J over the 64 core pairs, and only to 1.15 over all 4096
+  pairs.  The 1.88 depends on which core is paired with which offset.
 - Unmaximized controls give D = 6.79 for the same target.  That is the size of the unfair comparison.
-- No version covers the choice of camera and CCD, the vetting, or the choice of the body, which this peak made.  The
-  detector row is one value and not a distribution over whole-detector searches.
+- J mixes two scales.  The search value of sector 19 is a score less the mean of fixed tracks at nearby pixels, over
+  their standard deviation.  z59 and z73 are the registered filter over displaced tracks.  On that filter sector 19
+  reads 3.80 on the JPL track.
+- No version covers the choice of camera and CCD, the vetting, the choice of the body, which this peak made, or the
+  choice of V4 as the primary background.  V4 was selected by injection recovery (189 of 192 tracks, against 188 for
+  V4k3 and 184 for V4k10) in the [record](blind-s19-ccd3-variants-results.md) that also reports the four forward
+  values, and that record does not separate V4 from V4k3.
 
 | Prediction | Measured | Verdict |
 |---|---|---|
@@ -96,16 +120,36 @@ measured here at sectors 59, 73 or 86.  Coverage of set B by flux, with the loca
 The registered coverage test pools the two fluxes, and sector 73 passes it (0.69).  At 0.68 e/s alone its coverage is
 0.50 on 10 plants, outside 0.55 to 0.80: the pass does not show that the radius holds for a source of that flux.
 
-### Why sector 59's verdict is not a position of the body
+### Distance of the positions from the orbit
 
-- The Minor Planet Center observations retained here run from 2018-08-12 to 2025-07-30
-  ([mpc-observations.tsv](blind-s19-ccd3/ztf-stack/mpc-observations.tsv)), so all three epochs lie inside the observed
-  arc, and the track of the ZTF stack stays within 1.80 arcsec of the JPL Horizons track over its 100 days from 2019
-  October to 2020 January ([compare.txt](blind-s19-ccd3/ztf-stack/compare.txt)).  Inference: an 86 arcsec offset in
-  2022 is not an orbit error.  No orbit covariance is retained here.
+The Minor Planet Center observations retained here run from 2018-08-12 to 2025-07-30
+([mpc-observations.tsv](blind-s19-ccd3/po175-orbit/mpc-observations.tsv)), so all three epochs lie inside the observed
+arc.  [orbit-distance.json](blind-s19-ccd3/po175-sector/orbit-distance.json)
+([po175_sector_orbit.py](po175_sector_orbit.py)) projects the covariance of the fit to those ZTF places alone at the
+middle bin of each sector.  The offset is from the fitted place; the orbit and the JPL track differ there by under
+0.1 arcsec.
+
+| Sector | Orbit place 1-sigma, arcsec | Offset from the orbit, arcsec | In orbit errors | Position radius, arcsec | Offset in radii |
+|---|---|---:|---:|---:|---:|
+| 59 | 0.080 by 0.056 | 87.1 | 1559 | 7.8 | 11.2 |
+| 86 | 0.121 by 0.090 | 27.4 | at least 227 | 16.8 | 1.6 |
+
+Sector 86 retains no WCS, so its offset has no sky direction: the figure is the offset length over the major axis, a
+lower bound, with 20.3 arcsec a pixel read from the track and its Horizons table
+([geometry.json](blind-s19-ccd3/po175-sector/geometry.json)).  Fitter B gives the same figures, and the fit with the
+Pan-STARRS1 places a smaller error.  The covariance takes the reported errors as independent and does not rescale them;
+axes ten times as large leave sector 59 more than 150 errors out.
+
+- Sector 59: the offset is not the orbit's error and not the map's.  The peak is not the body.
+- Sector 86: the position lies within two of its own radii of the orbit.  Its radius is more than 100 times the orbit's
+  error, so this agreement is coarse: B-4 holds there in that sense alone, and the position adds nothing to the orbit.
 - The calibration is conditional on a source: it measures how far a planted source's peak lands from the source.  It
-  says nothing about a peak that no source made.  The strength rule admits such a peak at about 4 in 65 per sector if
-  the displaced maps are exchangeable with the target's, and they overlap one another.
+  says nothing about a peak that no source made.
+- A displaced map passes both rules 2, 3 and 2 times in 64 in sectors 59, 73 and 86, when each is ranked against the
+  other 63 ([displaced-reading.json](blind-s19-ccd3/po175-sector/displaced-reading.json)); 30, 26 and 32 of the maps
+  peak beyond the edge limit.  These maps are not independent: each shares pixels with a median of 5 others in sectors
+  59 and 73 and 18 in sector 86, and 4, 4 and 16 of them share pixels with the target map.  The counts are not a measured
+  false-localization rate.
 
 ### Exploratory reading of the peaks
 
@@ -136,18 +180,35 @@ planted position (pointwise, not over the whole grid).  The shares are of the gr
 
 At 0.68 e/s no sector excludes the JPL track.  At 1.36 e/s sector 59 excludes it.
 
+## Repair readings
+
+The rules are the addendum of the record.
+
+| Reading | Predicted | Measured | Verdict |
+|---|---|---|---|
+| R-1, noise maximum | core D 4.16 to 4.18; D3 = D2 at 6.0 to 6.2; 20 to 44 maxima pass; backgrounds D within 0.1 of 4.59 | 4.17; 6.13; 27; 4.56 | holds |
+| R-2, repeated controls | detector D 3.82 over all pairs; no other version changes | 3.82; none changes | holds |
+| R-3, the check | the record passes; a change of 0.001 fails | passes; fails | holds |
+| R-4, false localization | 2, 3, 2; maxima within 1e-5 | 2, 3, 2; within 2.4e-6 | holds |
+| R-5, orbit distance | major axis 0.06 to 0.10 and 0.09 to 0.15; orbit to JPL under 1; over 500 and 150 sigma | 0.080, 0.121; 0.03, 0.04; 1559, at least 227 | holds |
+
 ## Open
 
 - A localization rule needs a measured false-localization rate, from maps without a source that do not overlap, or a
   second-epoch agreement requirement.  Either needs its own record.
 - The choice of the body by its sector 19 peak stays outside every control here.
+- The joint score needs a null of whole-detector searches over the four backgrounds, scored on one scale, on data that
+  no search has read.  None is run here.
 
 ## Replay
 
 ```sh
 S=docs/evidence/tess-tglc-star-model
 "$PYTHON" $S/po175_sector.py check --out $S/blind-s19-ccd3/po175-sector
+"$PYTHON" $S/po175_sector_orbit.py $S/blind-s19-ccd3/po175-orbit $S/blind-s19-ccd3/po175-sector
 ```
 
-`reproduce`, `joint`, `localize` and `explore` need the retained Horizons answers, the sector 86 bins, the wide
+`check` recomputes the joint numbers, every value of localize.json but `close_bins` (two scores read from the sector
+86 cube), the displaced-map counts and the orbit distances from retained tables.
+`reproduce`, `joint`, `localize`, `explore` and `peaks` need the retained Horizons answers, the sector 86 bins, the wide
 strips and the binned sector 19 camera 1 CCD 3 cube (sha256 in joint.json), none of which this repository holds.

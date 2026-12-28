@@ -9,12 +9,16 @@ camera and CCD.  The images are opened data.
     joint --wide DIR --binned DIR --out OUT
     localize --calib DIR --wide DIR --out OUT
     explore --calib DIR --wide DIR --out OUT
+    peaks --calib DIR --wide DIR --out OUT
     check --out OUT
 
 reproduce gives the three registered scores.  joint adds sector 19; --binned holds the 3-hour binned camera 1
 CCD 3 cube.  localize maps each later sector over position offsets and calibrates the error with planted
-sources.  explore reads the fitted peaks bin by bin.  check recomputes the joint numbers and the localization
-verdicts from the retained tables and holds each plant row to the registered placement.
+sources.  explore reads the fitted peaks bin by bin.  peaks keeps the peak position of each displaced map,
+counts how many pass both rules, and keeps the pixel to sky scale of each sector.  po175_sector_orbit.py reads
+the distance from the orbit.  check recomputes the joint numbers, every value of localize.json that the retained
+tables determine, the displaced-map counts and the orbit distances, and holds each plant row to the registered
+placement.
 """
 
 from __future__ import annotations
@@ -68,6 +72,11 @@ RECURRENCE = np.array([0.7548776662466927, 0.5698402909980532])
 PLANT_HALF = 3.0
 MIN_CALIBRATION = 16
 COVERAGE = (0.55, 0.80)
+SECTORS = (59, 73, 86)
+# The retained tables hold 6 decimals; a value recomputed from them differs from the stored float by up to this.
+TABLE_TOLERANCE = 1e-5
+# The one value of localize.json that no retained table determines: two raw scores read from the sector 86 cube.
+IMAGE_ONLY = ("close_bins",)
 
 
 @dataclass
@@ -96,6 +105,12 @@ def cached_horizons(calib: Path, start: str, stop: str) -> np.ndarray:
     return horizons(calib, "500@-95", start, stop)
 
 
+def sky_matrix(wcs: Any, middle: np.ndarray) -> np.ndarray:
+    """Arcsec east (first row) and north (second row) of one pixel step in x and in y (columns) at middle."""
+    ra, dec = wcs.all_pix2world(middle + np.array([[0, 0], [1, 0], [0, 1]]), 0).T
+    return 3600 * np.stack([(ra[1:] - ra[0]) * np.cos(np.radians(dec[0])), dec[1:] - dec[0]])
+
+
 def load_strip(calib: Path, wide: Path, sector: int) -> Sector:
     """Sector 59 or 73: the crop around the JPL track with CROP_MARGIN px of context."""
     import json
@@ -119,10 +134,7 @@ def load_strip(calib: Path, wide: Path, sector: int) -> Sector:
     cube = np.load(directory / "cube.npy", mmap_mode="r")[:, y:end_y, x:end_x]
     live = np.isfinite(cube).any((1, 2))
     track = pixels[live] - [x, y]
-    # Columns of sky are the arcsec east and north of one pixel step in x and in y at the track's middle.
-    middle = pixels[live][live.sum() // 2]
-    ra, dec = wcs.all_pix2world(middle + np.array([[0, 0], [1, 0], [0, 1]]), 0).T
-    sky = 3600 * np.stack([(ra[1:] - ra[0]) * np.cos(np.radians(dec[0])), dec[1:] - dec[0]])
+    sky = sky_matrix(wcs, pixels[live][live.sum() // 2])
     return Sector(sector, np.array(cube[live], float), times[live], track, np.arange(live.sum()), OFFSETS, sky)
 
 
@@ -271,8 +283,11 @@ def joint_row(target: Sequence[float], c59: np.ndarray, c73: np.ndarray, c19: np
     pair = c59 + c73
     two = margin((z59 + z73) / np.sqrt(2), pair / np.sqrt(2))
     three = margin((z19 + z59 + z73) / np.sqrt(3), (c19 + pair) / np.sqrt(3))
-    full = margin((z19 + z59 + z73) / np.sqrt(3), (c19[:, None] + pair[None]).ravel() / np.sqrt(3))
-    grows = three["D"] > two["D"] and three["at_least"] == 0
+    # A constant column pairs once: repeating the same values shrinks the sample standard deviation.
+    first = c19[:1] if np.ptp(c19) == 0 else c19
+    full = margin((z19 + z59 + z73) / np.sqrt(3), (first[:, None] + pair[None]).ravel() / np.sqrt(3))
+    # A tie is not growth: under a constant control column a target at that constant ties exactly.
+    grows = three["D"] - two["D"] > 1e-9 and three["at_least"] == 0
     return {"z19": float(z19), "two": two, "three": three, "all_pairings": full, "grows": bool(grows)}
 
 
@@ -282,6 +297,19 @@ def standardized(rows: list[dict[str, str]], displaced: list[dict[str, str]], se
     values = np.array([float(r["score"]) for r in displaced if int(r["sector"]) == sector])
     mean, sd = values.mean(), values.std(ddof=1)
     return float((float(row["score"]) - mean) / sd), (values - mean) / sd
+
+
+def noise_reading(
+    target: Sequence[float], c59: np.ndarray, c73: np.ndarray, maxima: np.ndarray
+) -> dict[str, float | int]:
+    """What the growth rule does with noise in sector 19 under the single-core controls: the z19 at which D3
+    equals D2, and how many of the reversed core maxima pass the rule when each stands for z19."""
+    _, z59, z73 = target
+    row = joint_row((0.0, z59, z73), c59, c73, maxima)
+    three, two = row["three"], row["two"]
+    at_d2 = np.sqrt(3) * (three["control_mean"] + two["D"] * three["control_sd"]) - z59 - z73
+    grow = sum(joint_row((value, z59, z73), c59, c73, maxima)["grows"] for value in maxima)
+    return {"z19_at_d2": float(at_d2), "core_maxima_that_grow": int(grow), "core_maxima": len(maxima)}
 
 
 def joint_record(out: Path, evidence: Path) -> dict[str, Any]:
@@ -302,7 +330,17 @@ def joint_record(out: Path, evidence: Path) -> dict[str, Any]:
         "unselected_controls": (forward[PRIMARY], c19_jpl),
         "unselected": (z19_jpl, c19_jpl),
     }
+    # The largest reversed value that the controls of a version draw on; a track without a search has none.
+    noise = {
+        "core": float(primary.max()),
+        "backgrounds": float(over_four.max()),
+        "detector": float(primary.max()),
+        "unselected_controls": float(primary.max()),
+    }
     return {
+        "noise_maximum": {name: joint_row((z, z59, z73), c59, c73, versions[name][1]) for name, z in noise.items()},
+        "noise_in_core_controls": noise_reading((forward[PRIMARY], z59, z73), c59, c73, primary),
+        "backgrounds_detector": joint_row((max(forward.values()), z59, z73), c59, c73, np.full(64, over_four.max())),
         "z": {"59": z59, "73": z73, "19_jpl": z19_jpl},
         "forward_core_5_7": forward,
         "reversed_maxima": {
@@ -505,7 +543,7 @@ def pixel_variance(residual: np.ndarray) -> np.ndarray:
 
 @dataclass
 class DisplacedMap:
-    """The largest z of the map around one displaced center and its bins; a callable for parallel.py."""
+    """The peak of the z map around one displaced center and its bins; a callable for parallel.py."""
 
     sector: Sector
     images: np.ndarray
@@ -513,9 +551,9 @@ class DisplacedMap:
     sd: float
     scale: float
 
-    def __call__(self, center: np.ndarray) -> tuple[float, int]:
+    def __call__(self, center: np.ndarray) -> tuple[dict[str, Any], int]:
         values, _, used = map_scores(self.sector, self.images, center, self.scale)
-        return float((values.max() - self.mean) / self.sd), used
+        return fit_peak((values - self.mean) / self.sd), used
 
 
 @dataclass
@@ -622,9 +660,9 @@ def localize_cmd(calib: Path, wide: Path, out: Path) -> None:
         z = (raw - mean) / sd
         target = fit_peak(z)
         around = parallel.ordered_map(DisplacedMap(sector, images, mean, sd, scale), list(sector.offsets))
-        maxima = [value for value, _ in around]
-        for index, (center, (value, used)) in enumerate(zip(sector.offsets, around, strict=True)):
-            displaced_rows.append((number, index, int(center[0]), int(center[1]), value, used))
+        maxima = [fit["zmax"] for fit, _ in around]
+        for index, (center, (fit, used)) in enumerate(zip(sector.offsets, around, strict=True)):
+            displaced_rows.append((number, index, int(center[0]), int(center[1]), fit["zmax"], used))
         filtered = Filter(sector.cube, sector.times)
         np.testing.assert_allclose(filtered(sector.cube), images, rtol=1e-4, atol=1e-4)
         _, shift = placement(1)
@@ -816,37 +854,184 @@ def check_placement(rows: list[dict[str, str]]) -> None:
             raise ValueError(f"plant {row['k']} differs from the registered placement")
 
 
-def check_cmd(out: Path, evidence: Path = HERE / "blind-s19-ccd3") -> None:
-    """Recompute the joint numbers and each sector's verdict from the retained tables."""
-    stored = json.loads((out / "joint.json").read_text())
-    stored.pop("sha256", None)
-    compare(joint_record(out, evidence), stored, "joint")
+def false_localization(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Of the displaced maps of one sector, those that pass both rules when each is ranked against the others, and
+    how far the maps overlap.  A map spans 2 * MAP_HALF px, so two maps whose centers differ by less than that on
+    both axes share pixels."""
+    zmax = np.array([float(r["zmax"]) for r in rows])
+    centers = np.array([(float(r["dx"]), float(r["dy"])) for r in rows])
+    edge = [bool(int(r["edge"])) for r in rows]
+    passed = [passes(edge[i], reached(zmax[i], np.delete(zmax, i))) for i in range(len(rows))]
+    near = (np.abs(centers[:, None] - centers[None]) < 2 * MAP_HALF).all(2)
+    neighbors = near.sum(1) - 1
+    return {
+        "maps": len(rows),
+        "edge": int(sum(edge)),
+        "pass_both": int(sum(passed)),
+        "overlap_target": int((np.abs(centers) < 2 * MAP_HALF).all(1).sum()),
+        "neighbors_min": int(neighbors.min()),
+        "neighbors_median": float(np.median(neighbors)),
+        "neighbors_max": int(neighbors.max()),
+    }
+
+
+def displaced_reading(rows: list[dict[str, str]]) -> dict[str, Any]:
+    """false_localization of each sector's rows of displaced-peaks.tsv."""
+    return {str(n): false_localization([r for r in rows if int(r["sector"]) == n]) for n in SECTORS}
+
+
+def peaks_cmd(calib: Path, wide: Path, out: Path) -> None:
+    """Exploratory, after the verdicts: the displaced maps again, with their peak positions, and the pixel to sky
+    scale of each sector.  The recomputed maxima must equal the retained ones."""
+    import parallel
+
+    scale = kappa()
+    table = read_rows(out / "reproduce.tsv")
+    retained = read_rows(out / "displaced-maps.tsv")
+    rows: list[tuple[Any, ...]] = []
+    geometry: dict[str, Any] = {}
+    for number in SECTORS:
+        sector = load_86(calib) if number == 86 else load_strip(calib, wide, number)
+        images = fields(sector.cube, sector.times)
+        (row,) = [r for r in table if int(r["sector"]) == number]
+        work = DisplacedMap(sector, images, float(row["control_mean"]), float(row["control_sd"]), scale)
+        around = parallel.ordered_map(work, list(sector.offsets))
+        stored = np.array([float(r["zmax"]) for r in retained if int(r["sector"]) == number])
+        miss = float(np.abs(np.array([fit["zmax"] for fit, _ in around]) - stored).max())
+        if miss > TABLE_TOLERANCE:
+            raise ValueError(f"sector {number} displaced maxima differ from the retained ones by {miss}")
+        print(f"sector {number} largest difference from the retained maxima {miss:.2g}", flush=True)
+        for index, (center, (fit, _)) in enumerate(zip(sector.offsets, around, strict=True)):
+            x, y = fit["peak"]
+            rows.append((number, index, int(center[0]), int(center[1]), fit["zmax"], x, y, int(fit["edge"])))
+        middle = float(sector.times[len(sector.times) // 2])
+        geometry[str(number)] = {"middle_btjd": middle}
+        if sector.sky is None:
+            geometry["86"]["arcsec_per_px"] = track_scale(calib, sector)
+        else:
+            geometry[str(number)]["sky"] = sector.sky.tolist()
+            geometry[str(number)]["arcsec_per_px"] = float(np.sqrt(abs(np.linalg.det(sector.sky))))
+    keys = ("sector", "index", "dx", "dy", "zmax", "peak_x", "peak_y", "edge")
+    write_table(out / "displaced-peaks.tsv", keys, rows)
+    write_json(out / "geometry.json", {"sectors": geometry})
+    reading = displaced_reading(read_rows(out / "displaced-peaks.tsv"))
+    write_json(out / "displaced-reading.json", {"sectors": reading})
+    print(json.dumps({"geometry": geometry, "displaced": reading}, indent=1), flush=True)
+
+
+def track_scale(calib: Path, sector: Sector) -> float:
+    """Arcsec per pixel of sector 86, which retains no WCS: the sky length of the Horizons track over the pixel
+    length of the same track in the cube, between the first and last bin."""
+    from blind_s19_ccd3_ztf_identity import horizons
+    from scipy.interpolate import CubicSpline
+
+    start = "2024-11-18"
+    if not (calib / f"2018-PO175-500-95-{start}.json").is_file():
+        raise FileNotFoundError("no retained Horizons answer for sector 86")
+    table = horizons(calib, "500@-95", start, "2024-12-23")
+    ends = CubicSpline(table[:, 0], table[:, 1:3], extrapolate=False)(sector.times[[0, -1]])
+    east = (ends[1, 0] - ends[0, 0]) * np.cos(np.radians(ends[:, 1].mean()))
+    arcsec = 3600 * np.hypot(east, ends[1, 1] - ends[0, 1])
+    return float(arcsec / np.linalg.norm(sector.track[-1] - sector.track[0]))
+
+
+def orbit_distances(localize: dict[str, Any], geometry: dict[str, Any], epochs: dict[str, Any]) -> dict[str, Any]:
+    """How far the map position of a sector lies from each fitted orbit, in the orbit's errors.  jpl_less_orbit
+    and covariance are arcsec east and north.  With a sky matrix the distance is the Mahalanobis length; without
+    one it is the lower bound of the offset length less the orbit's shift, over the major axis."""
+    found: dict[str, Any] = {}
+    for name, epoch in epochs.items():
+        reading, scale = localize[name], geometry[name]["arcsec_per_px"]
+        radius = reading["radius_px"] * scale
+        fits = {}
+        for label, fit in epoch["fits"].items():
+            cov = np.array(fit["covariance"])
+            shift = np.array(fit["jpl_less_orbit"])
+            minor, major = np.sqrt(np.linalg.eigvalsh(cov))
+            one: dict[str, Any] = {"major_arcsec": float(major), "minor_arcsec": float(minor)}
+            if "sky" in geometry[name]:
+                gap = np.array(geometry[name]["sky"]) @ reading["position"] + shift
+                one["offset_east_north"] = [float(v) for v in gap]
+                one["sigma"] = float(np.sqrt(gap @ np.linalg.solve(cov, gap)))
+                length = float(np.hypot(*gap))
+            else:
+                length = float(reading["offset_px"] * scale - np.linalg.norm(shift))
+                one["sigma_at_least"] = float(length / major)
+            one["offset_arcsec"] = length
+            one["offset_in_position_radii"] = length / radius
+            fits[label] = one
+        found[name] = {"position_radius_arcsec": float(radius), "fits": fits}
+    return found
+
+
+def check_localize(out: Path) -> None:
+    """Every value of localize.json except IMAGE_ONLY, from the retained tables, and each sector's plants."""
     localize = json.loads((out / "localize.json").read_text())["sectors"]
+    if set(localize) != {str(n) for n in SECTORS}:
+        raise ValueError("localize.json differs from the registered sectors")
+    geometry = json.loads((out / "geometry.json").read_text())["sectors"]
+    explored = json.loads((out / "explore.json").read_text())
     plants = read_rows(out / "plants.tsv")
     maps = read_rows(out / "target-maps.tsv.gz")
     displaced = read_rows(out / "displaced-maps.tsv")
-    for name, reading in localize.items():
-        z = np.array([float(r["z"]) for r in maps if r["sector"] == name])
-        if len(z) != len(GRID):
+    registered = read_rows(out / "reproduce.tsv")
+    for name, stored in localize.items():
+        rows = [r for r in maps if r["sector"] == name]
+        if len(rows) != len(GRID) or np.abs(np.array([(float(r["x"]), float(r["y"])) for r in rows]) - GRID).max() > 0:
             raise ValueError("a target map is incomplete")
+        z = np.array([float(r["z"]) for r in rows])
         maxima = np.array([float(r["zmax"]) for r in displaced if r["sector"] == name])
         chosen = [r for r in plants if r["sector"] == name]
         if len(maxima) != 64 or len(chosen) != 4 * PLANTS_PER_SET:
             raise ValueError("a sector lacks displaced maps or plants")
         check_placement(chosen)
         again = verdict(fit_peak(z), maxima, chosen, z)
-        compare({k: again[k] for k in ("localized", "reached", "set_a", "set_b")}, reading, name)
+        (row,) = [r for r in registered if r["sector"] == name]
+        again["z_on_track"] = (float(row["score"]) - float(row["control_mean"])) / float(row["control_sd"])
+        again["displaced_maximum"] = {"median": float(np.median(maxima)), "max": float(maxima.max())}
+        again["bins"] = explored[name]["weight_requirement"]["map_bins"]
+        if "sky" in geometry[name]:
+            again["offset_arcsec_east_north"] = [float(v) for v in np.array(geometry[name]["sky"]) @ again["position"]]
+        again |= {key: stored[key] for key in IMAGE_ONLY if key in stored}
+        compare(again, stored, name, TABLE_TOLERANCE)
+        compare(coverage_by_flux(chosen, stored["K"]), explored[name]["coverage_by_flux"], name, TABLE_TOLERANCE)
+
+
+def check_cmd(out: Path, evidence: Path = HERE / "blind-s19-ccd3") -> None:
+    """Recompute the joint numbers, the localization record, the displaced-map counts and the orbit distances
+    from the retained tables."""
+    stored = json.loads((out / "joint.json").read_text())
+    stored.pop("sha256", None)
+    compare(joint_record(out, evidence), stored, "joint")
+    check_localize(out)
+    peaks = read_rows(out / "displaced-peaks.tsv")
+    maxima = [float(r["zmax"]) for r in read_rows(out / "displaced-maps.tsv")]
+    if np.abs(np.array([float(r["zmax"]) for r in peaks]) - maxima).max() > TABLE_TOLERANCE:
+        raise ValueError("displaced-peaks.tsv differs from displaced-maps.tsv")
+    reading = json.loads((out / "displaced-reading.json").read_text())["sectors"]
+    compare(displaced_reading(peaks), reading, "displaced")
+    orbit = json.loads((out / "orbit-distance.json").read_text())
+    localize = json.loads((out / "localize.json").read_text())["sectors"]
+    geometry = json.loads((out / "geometry.json").read_text())["sectors"]
+    compare(orbit_distances(localize, geometry, orbit["epochs"]), orbit["distance"], "orbit")
     print("check passed")
 
 
 def compare(again: Any, stored: Any, path: str, tolerance: float = 1e-9) -> None:
-    """Every value of again equals its stored value.  A float of again comes from the same retained tables as the
-    stored one, so the tolerance covers rounding of the arithmetic alone."""
+    """again and stored hold the same keys and lengths, and every value of again equals its stored value.  A float
+    of again comes from the same retained tables as the stored one, within the tolerance."""
     if isinstance(again, dict):
+        if set(again) != set(stored):
+            raise ValueError(f"{path}: the keys {sorted(again)} differ from {sorted(stored)}")
         for key, value in again.items():
             compare(value, stored[key], f"{path}.{key}", tolerance)
+    elif isinstance(again, list):
+        if len(again) != len(stored):
+            raise ValueError(f"{path}: the length differs")
+        for index, (value, kept) in enumerate(zip(again, stored, strict=True)):
+            compare(value, kept, f"{path}.{index}", tolerance)
     elif isinstance(again, float):
-        if abs(again - stored) > tolerance:
+        if not isinstance(stored, int | float) or not abs(again - stored) <= tolerance:
             raise ValueError(f"{path}: {again} differs from {stored}")
     elif again != stored:
         raise ValueError(f"{path}: {again} differs from {stored}")
@@ -867,6 +1052,7 @@ def main(argv: list[str] | None = None) -> None:
         ("joint", ("wide", "binned", "out")),
         ("localize", ("calib", "wide", "out")),
         ("explore", ("calib", "wide", "out")),
+        ("peaks", ("calib", "wide", "out")),
         ("check", ("out",)),
     ):
         one = commands.add_parser(command)
@@ -881,6 +1067,8 @@ def main(argv: list[str] | None = None) -> None:
         localize_cmd(args.calib, args.wide, args.out)
     elif args.command == "explore":
         explore_cmd(args.calib, args.wide, args.out)
+    elif args.command == "peaks":
+        peaks_cmd(args.calib, args.wide, args.out)
     else:
         check_cmd(args.out)
 
