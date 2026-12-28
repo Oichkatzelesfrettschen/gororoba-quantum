@@ -1,0 +1,7 @@
+1316 images; 571 nights
+long nights: 136: along 21.94, first 9.23, middle 11.80, last 11.12
+  with the body covered in two or more images: 127: along 21.88, first 9.20, middle 12.03, last 11.35
+nights of 3 or more images: 160, pairs of images 1071
+  mean product of a pair: body 0.124 +- 0.031, null cells 0.052, spread of one cell 0.052, as high 5
+  mean square pull of one image: 0.961
+  null cells by the whole map's spread: beyond 2 4.9 percent, standard deviation 1.040, readings 12385

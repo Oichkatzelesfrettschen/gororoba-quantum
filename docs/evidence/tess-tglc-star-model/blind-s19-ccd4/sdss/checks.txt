@@ -1,0 +1,14 @@
+r: PSF sigma 0.62 arcsec from 117 stars, noise 0.0300 nanomaggies a pixel, clear share 0.98, S of the body in the open 8.90
+g: PSF sigma 0.55 arcsec from 91 stars, noise 0.0222 nanomaggies a pixel, clear share 0.98, S of the body in the open 7.27
+i: PSF sigma 0.59 arcsec from 139 stars, noise 0.0460 nanomaggies a pixel, clear share 0.97, S of the body in the open 7.67
+r edge: 199 places, spread 0.97, middle 68 percent 0.85, above 3: 1
+r inside: 207 places, spread 1.08, middle 68 percent 1.03, above 3: 2
+g edge: 201 places, spread 1.03, middle 68 percent 0.96, above 3: 2
+g inside: 207 places, spread 1.13, middle 68 percent 1.18, above 3: 1
+i edge: 204 places, spread 1.77, middle 68 percent 1.86, above 3: 14
+i inside: 206 places, spread 1.71, middle 68 percent 1.82, above 3: 3
+i alone: S 7.72, 52 null places, largest 4.95
+r, g and i: S 11.51, 51 null places, largest 5.46
+r and g, the fixed source masked to 1 arcsec: S 8.07, 51 null places, largest 3.81
+r, g and i, the same mask: S 10.85, 51 null places, largest 5.46
+planted bodies clipped after planting: median S 10.71, above 3.81 0.96
