@@ -494,6 +494,21 @@ def pixel_variance(residual: np.ndarray) -> np.ndarray:
 
 
 @dataclass
+class DisplacedMap:
+    """The largest z of the map around one displaced center and its bins; a callable for parallel.py."""
+
+    sector: Sector
+    images: np.ndarray
+    mean: float
+    sd: float
+    scale: float
+
+    def __call__(self, center: np.ndarray) -> tuple[float, int]:
+        values, _, used = map_scores(self.sector, self.images, center, self.scale)
+        return float((values.max() - self.mean) / self.sd), used
+
+
+@dataclass
 class Plant:
     """One planted source, its map and the reading of that map; a module-level callable for parallel.py."""
 
@@ -596,11 +611,10 @@ def localize_cmd(calib: Path, wide: Path, out: Path) -> None:
         raw, _, bins = map_scores(sector, images, np.zeros(2), scale)
         z = (raw - mean) / sd
         target = fit_peak(z)
-        maxima = []
-        for index, center in enumerate(sector.offsets):
-            values, _, used = map_scores(sector, images, center, scale)
-            maxima.append(float((values.max() - mean) / sd))
-            displaced_rows.append((number, index, int(center[0]), int(center[1]), maxima[-1], used))
+        around = parallel.ordered_map(DisplacedMap(sector, images, mean, sd, scale), list(sector.offsets))
+        maxima = [value for value, _ in around]
+        for index, (center, (value, used)) in enumerate(zip(sector.offsets, around, strict=True)):
+            displaced_rows.append((number, index, int(center[0]), int(center[1]), value, used))
         filtered = Filter(sector.cube, sector.times)
         np.testing.assert_allclose(filtered(sector.cube), images, rtol=1e-4, atol=1e-4)
         _, shift = placement(1)
@@ -661,6 +675,46 @@ def profile_at(sector: Sector, images: np.ndarray, position: np.ndarray, scale: 
     }
 
 
+def reversed_track(sector: Sector, images: np.ndarray, position: np.ndarray, scale: float) -> dict[str, float]:
+    """Raw scores at one offset of the track and of the track run backwards in time, on the registered bins
+    where the two lie 11 px apart or more.  A source that moves with the track loses its score backwards."""
+    back = sector.track[::-1]
+    apart = np.linalg.norm(sector.track - back, axis=1) >= 11
+    bins = sector.bins[apart[sector.bins] & apart[::-1][sector.bins]]
+    uw = [sample(images, track, bins, position[None]) for track in (sector.track, back)]
+    keep = (uw[0][0, :, 1] > 0) & (uw[1][0, :, 1] > 0)
+    forward, backward = (float(scores(part[:, keep], scale)[0]) for part in uw)
+    return {"bins": int(keep.sum()), "forward": forward, "backward": backward}
+
+
+def row_cut(sector: Sector, images: np.ndarray, y: float, mean: float, sd: float, scale: float) -> dict[str, Any]:
+    """z along x from -30 to 30 px at a fixed y, on the registered bins: structure along the track's rows stays
+    high over many x, a source that moves with the track only within its width."""
+    shifts = np.array([(x, y) for x in range(-30, 31)], float)
+    bins = map_support(sector, images, np.zeros(2), shifts)
+    z = (scores(sample(images, sector.track, bins, shifts), scale) - mean) / sd
+    best = int(z.argmax())
+    return {
+        "best_x": float(shifts[best, 0]),
+        "best_z": float(z[best]),
+        "columns_at_or_above_half_best": int((z >= z[best] / 2).sum()),
+        "z": [round(float(v), 3) for v in z],
+    }
+
+
+def coverage_by_flux(plants: list[dict[str, str]], k: float) -> dict[str, dict[str, float]]:
+    """Share of the localized set B plants of each flux within k sigma."""
+    found: dict[str, dict[str, float]] = {}
+    for flux in FLUXES:
+        rows = [r for r in plants if float(r["flux"]) == flux and r["set"] == "B" and int(r["passes"])]
+        inside = [
+            np.hypot(float(r["x"]) - float(r["dx"]), float(r["y"]) - float(r["dy"])) <= k * float(r["sigma"])
+            for r in rows
+        ]
+        found[f"{flux}"] = {"count": len(rows), "coverage": float(np.mean(inside))}
+    return found
+
+
 def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
     """Exploratory, after the verdicts: the profile of each fitted peak, and the sky offset of the sector 59
     peak read in sector 73, whose track the same orbit fit gives."""
@@ -669,11 +723,27 @@ def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
     sectors = {59: load_strip(calib, wide, 59), 73: load_strip(calib, wide, 73), 86: load_86(calib)}
     images = {number: fields(s.cube, s.times) for number, s in sectors.items()}
     record: dict[str, Any] = {}
+    plants = read_rows(out / "plants.tsv")
+    table = read_rows(out / "reproduce.tsv")
     for number, sector in sectors.items():
         position = np.array(reading[str(number)]["position"])
+        (row,) = [r for r in table if r["sector"] == str(number)]
         record[str(number)] = {
             "at_peak": profile_at(sector, images[number], position, scale),
             "on_track": profile_at(sector, images[number], np.zeros(2), scale),
+            "backwards_at_peak": reversed_track(sector, images[number], position, scale),
+            "backwards_on_track": reversed_track(sector, images[number], np.zeros(2), scale),
+            "row_of_peak": row_cut(
+                sector,
+                images[number],
+                reading[str(number)]["peak"][1],
+                float(row["control_mean"]),
+                float(row["control_sd"]),
+                scale,
+            ),
+            "coverage_by_flux": coverage_by_flux(
+                [r for r in plants if r["sector"] == str(number)], reading[str(number)]["K"]
+            ),
         }
     sky59, sky73 = sectors[59].sky, sectors[73].sky
     if sky59 is None or sky73 is None:

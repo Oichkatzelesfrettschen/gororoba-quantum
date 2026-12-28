@@ -1,4 +1,4 @@
-# 2018 PO175 in TESS: the joint score grows with sector 19, and no later epoch gives a trusted position
+# 2018 PO175 in TESS: the joint score grows with sector 19, and the map rule disagrees with the orbit
 
 Record: [PREDICTIONS-po175-sector-joint.md](PREDICTIONS-po175-sector-joint.md), committed and pushed before the sector
 19 track score, the per-core reversed maxima and the maps were read.  Code: [po175_sector.py](po175_sector.py).  All
@@ -8,9 +8,10 @@ images were opened data.  Numbers come from [blind-s19-ccd3/po175-sector/](blind
 
 - Sector 19 raises the margin of the joint score over its controls when the controls carry the maximization over one
   search core.
-- The registered map rule localizes the body in sectors 59 and 86 and not in sector 73.  The sector 59 position lies
-  86 arcsec from the JPL orbit, which the orbit's observed arc does not allow.  The rule therefore passed a peak that
-  is not the body, and the sector 86 verdict carries little weight.
+- The registered map rule localizes the body in sectors 59 and 86 and not in sector 73.
+- The sector 59 position lies 87 arcsec from the JPL orbit (13.6 E, 86.0 N).  Reading made after the verdicts: the
+  orbit's observed arc does not allow that offset, so the rule passed a peak that is not the body, and no later epoch
+  gives a position to trust.
 
 ## Part A: the joint score
 
@@ -27,6 +28,8 @@ Sectors 59 and 73 alone give J = 3.85, D = 3.51, largest control 2.79.
 | unselected controls | 7.66 | 7.56 | 1.96 | 6.79 | 0, 0 |
 | unselected (JPL track) | 3.80 | 5.34 | 1.96 | 4.79 | 0, 0 |
 
+- The sign of the growth in the core and backgrounds rows was nearly fixed before the run: 7.66 and 8.50 each exceed
+  the largest reversed maximum of their version, which was already opened.  The size of the growth was the open part.
 - With maximized controls the gap to the closest control rises from 1.06 to 1.88 in J (core) and to 1.15 when every
   control takes the largest reversed maximum of the detector.
 - Part of the rise in D comes from the narrow spread of maxima: the 64 V4 reversed core maxima have median 6.09 and
@@ -56,10 +59,10 @@ at every grid point; on the JPL track this drops only bins of zero weight, and t
 |---|---|---:|---|---:|---:|---|
 | 59 | 4.48 (2.66) | 0 of 64 | 1.10, 3.98 (13.6 arcsec E, 86.0 arcsec N) | 0.37 | 0.69 | localized |
 | 73 | 3.18 (2.79) | 24 of 64 | 0.44, -0.22 | 0.79 | 0.69 | not localized |
-| 86 | 3.49 (2.00) | 2 of 64 | -0.57, -1.23 (1.35 px, about 28 arcsec) | 0.83 | 0.72 | localized |
+| 86 | 3.49 (2.00) | 2 of 64 | -0.57, -1.23 (1.35 px from the track) | 0.83 | 0.72 | localized |
 
-The sector 59 peak sits at y = 4.0, the last row the edge rule admits.  Sector 86 retains no WCS, so its offset has
-no sky direction.  At the sector 86 position the 22 close bins score 3.94 and the other bins 1.57 (raw).
+The sector 59 grid peak sits at y = 4.0, exactly the edge limit: the registered rule admits it, and a peak one grid
+step further would fail.  Sector 86 retains no WCS, so its offset has no sky direction.  At the sector 86 position the 22 close bins score 3.94 and the other bins 1.57 (raw).
 
 | Prediction | Measured | Verdict |
 |---|---|---|
@@ -68,6 +71,18 @@ no sky direction.  At the sector 86 position the 22 close bins score 3.94 and th
 | B-2: coverage 0.55 to 0.80 | 0.69, 0.69, 0.72 | holds |
 | B-3: no sector localizes | 59 and 86 localize | fails |
 | B-4: a localized offset within two radii of the JPL track | 59: 4.12 px against 0.73; 86: 1.35 px against 1.66 | 59 fails, 86 holds |
+
+The stated radius pools both plant fluxes, and most localized plants of sectors 73 and 86 are at 1.36 e/s.  The body
+is nearer 0.68 e/s.  Coverage of set B by flux, with the localized count
+([explore.json](blind-s19-ccd3/po175-sector/explore.json), read after the verdicts):
+
+| Sector | 0.68 e/s | 1.36 e/s |
+|---|---|---|
+| 59 | 0.61 (33) | 0.73 (64) |
+| 73 | 0.50 (10) | 0.74 (42) |
+| 86 | 0.55 (20) | 0.79 (47) |
+
+At 0.68 e/s alone sector 73 falls outside 0.55 to 0.80, so the radius holds for the pooled mix.
 
 ### Why sector 59's verdict is not a position of the body
 
@@ -85,6 +100,13 @@ These ran after the verdicts ([explore.json](blind-s19-ccd3/po175-sector/explore
 
 - The sector 59 peak is positive in both halves (raw 2.18 and 2.26), and its five largest bins hold 23 percent of the
   numerator.  It is not a few-bin event.
+- The track run backwards in time, on the bins where it lies 11 px or more from the forward track, tests for
+  structure that ignores the motion.  At the sector 59 peak the raw score falls from 3.12 forward to -0.17 backwards
+  (156 bins).  At the sector 86 peak it falls from 1.57 to 0.41 (89 bins), but those bins leave out the close bins
+  that hold most of that peak, so it says little about sector 86.
+- Along the row of the sector 59 peak (x from -30 to 30 px) z peaks at x = 1 and 5 columns reach half of it; there is
+  no ridge along the track.  The row also reads 2.69 elsewhere and swings from -2.3 to 4.5.
+- Neither check rejects a moving source at the sector 59 peak, and neither separates it from a noise extreme.
 - The same sky offset in sector 73 reads z = 0.54, and at most 1.55 within 1 px.  Sector 73 is weak (planted 0.68 e/s
   sources have median z 1.84 there), so this does not settle what the sector 59 feature is.  Its origin is open.
 
@@ -115,5 +137,4 @@ S=docs/evidence/tess-tglc-star-model
 ```
 
 `reproduce`, `joint`, `localize` and `explore` need the retained Horizons answers, the sector 86 bins, the wide
-strips and the binned sector 19 camera 1 CCD 3 cube (sha256 in joint.json), none of which this repository holds.  The
-localization took 29 minutes on one worker on a loaded machine.
+strips and the binned sector 19 camera 1 CCD 3 cube (sha256 in joint.json), none of which this repository holds.
