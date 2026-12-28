@@ -26,16 +26,16 @@ def sensitivity(folder: Path, *, cells=False):
         limit = location + scale * math.log(len(maximum) / -math.log1p(-0.05))
         old = bbs.above(scores, completeness.median_threshold(maximum))
         new = bbs.above(scores, limit)
-        prefix = (folder.name, size, f"{limit:.4f}")
+        lead = (folder.name, size, f"{limit:.4f}")
         if cells:
             rows_by_site = ((key[2:], key[:2], key in new) for key in scores)
             groups = sorted(recovery_by_cell(rows_by_site))
             if len(groups) != 16 or any(group[1] != 16 for group in groups):
                 raise ValueError("invalid historical flux-distance grid")
             for (factor, distance), n, k, fraction, low, high in groups:
-                yield (*prefix, factor, distance, n, k, f"{fraction:.4f}", f"{low:.4f}", f"{high:.4f}")
+                yield (*lead, factor, distance, n, k, f"{fraction:.4f}", f"{low:.4f}", f"{high:.4f}")
         else:
-            yield (*prefix, len(old), len(new))
+            yield (*lead, len(old), len(new))
 
 
 if __name__ == "__main__":
