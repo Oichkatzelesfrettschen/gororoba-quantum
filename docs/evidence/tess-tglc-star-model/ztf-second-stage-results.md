@@ -79,7 +79,8 @@ tracked frame lists at its own date and each family's own displacement in both s
 | CCD 4 body, 33 au | 124 + 115 | 148, 152 arcsec | 1.60 GB | 0.99 GB | 168 images, 1.33 GB |
 
 By date a cutout saves 11 and 26 percent. Both bodies are nearer than most admitted places, whose families spread
-less: the mean size by date over the 119 is 3.5 MB an image, against 4.6 and 4.1 MB here. An earlier form of this table
+less: the mean size by date over the 119 is 3.5 MB an image, against 4.6 and 4.1 MB here. The CCD 3 body reads 285 arcsec in `box-ccd3.tsv`: there the reference orbit
+is at its own 36.3 au, here at the stack's 39 au, nearer the middle of the family. An earlier form of this table
 priced both bodies at the median displacement and claimed 35 to 39 percent. At 10 of the 119 places one cutout of one
 size is larger than a quadrant's 7.7 MB.
 

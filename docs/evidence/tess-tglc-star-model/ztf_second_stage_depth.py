@@ -45,6 +45,7 @@ TABLES = HERE / "ztf-second-stage"
 MARGIN_DEG = 0.02
 EPOCHS = np.linspace(stack.T0 - stack.WINDOW, stack.T0 + stack.WINDOW, 41)
 BAR = 10.4
+FORMER_BAR = 10.2  # of the first revision; its count is reported beside the prediction's
 REACH_R = 21.8
 PIXEL = 1.012
 PAUSE_S = 1.0
@@ -206,7 +207,7 @@ def control_sets(ccd: str, kept: list[dict[str, str]], geo: Any) -> str:
 
 
 def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> None:
-    out, reach = [], 0
+    out, reach, former = [], 0, 0
     for row, b in zip(places, checks.read(TABLES / f"box-{ccd}.tsv"), strict=True):
         body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
         geo = geometry(row, work, binned)
@@ -222,6 +223,7 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
         days = [float(r["obsjd"]) - 2457000.0 - stack.T0 for r in kept]
         fitted = [cutout_side(float(np.interp(d, EPOCHS - stack.T0, spread)), abs(d)) for d in days]
         reach += at_bar >= REACH_R
+        former += joined - 2.5 * math.log10(FORMER_BAR / 5) >= REACH_R
         out.append(
             {
                 **{c: row[c] for c in ("column", "row", "value", "delta_au")},
@@ -242,7 +244,7 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
             }
         )
     write(TABLES / f"depth-{ccd}.tsv", out)
-    print(f"{ccd}: {len(out)} places, {reach} in reach")
+    print(f"{ccd}: {len(out)} places, {reach} in reach, {former} at the bar {FORMER_BAR}")
 
 
 def main(argv: list[str]) -> int:

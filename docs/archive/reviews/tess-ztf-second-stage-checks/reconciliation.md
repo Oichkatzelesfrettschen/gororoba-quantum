@@ -11,7 +11,7 @@ Each finding was recomputed from the tracked tables before it changed anything.
 | The 6 to 7 percent range for 80 cells came from overlapping blocks | survives: withdrawn |
 | The predictor reads 1.1 mag deep at the far orbits, where 166 of 264 images share a night | survives: a night weighs as six images at most, from the measured spread; the predictions were revised before a depth was computed |
 | The first place of CCD 4 was already stacked and read as noise | survives: stated, and used as a second control |
-| Cutout bytes counted the forward track alone against quadrants of both | survives: both senses counted; one size saves nothing; prediction D-3 withdrawn |
+| Cutout bytes counted the forward track alone against quadrants of both | survives: both senses counted; one size costs more than quadrants at both stacked places; prediction D-3 withdrawn |
 | The family was cut at 60 au for places just below it | survives: 27 families rebuilt with a range relative to the trial distance |
 | The control at 36.3 au need not give the image count of a path at 39 au | survives: 98 images against 99; the control is restated |
 | The cutout left out the tilt of the quadrants | survives: 3.4 degrees added |
@@ -50,3 +50,13 @@ A fresh session called the Advisor, which timed out without a ruling. The sessio
 | D-2 states no basis for 95 | survives: the margin is stated; the number stays |
 | D-1 fails on a set of images and the code compared none | survives: `control_sets` |
 | The cap is untested between 8 and 165 images a night | survives: stated |
+
+## Advisor seat, second try (on `1418a0deb`)
+
+A copy of the working session with its whole conversation started without the tool, so no ruling exists. Its own reading:
+
+| Finding | Disposition |
+|---|---|
+| The record promises the count at 10.2 and the code gives none | survives: `depth` prints it |
+| The CCD 3 body has 217 arcsec in one table and 285 in another | survives: two reference distances, stated |
+| A disposition above still said that one size saves nothing | survives: corrected |
