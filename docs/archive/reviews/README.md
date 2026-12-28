@@ -8,6 +8,7 @@ repository-relative; a branch name stands for its worktree.
 | Report | Subject |
 |---|---|
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
+| [Campaign registration](campaign-registry/reconciliation.md) and [brief](campaign-registry/brief.md) | Duplicate-name checks, builder reuse and the nightly time budget |
 | [Kingston covariance-cone fit](kingston-covariance-cone/record.md) | Numerical acceptance, unit invariance and conditional slope calibration |
 | [Third-prime rank receipts](third-prime-rank-receipts/record.md) | Six degree-two comparisons, fiber labels, and receipt checks |
 | [Segment conjecture ledger identity](segment-claim-id/record.md) | Resolve the duplicate A5-803 and preserve the torsion citation |
@@ -31,6 +32,7 @@ repository-relative; a branch name stands for its worktree.
 | [Code Review Rules](code-review-rules/record.md) | The section of the guide that the hosted review reads, its baseline and its test |
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
+| [TESS detector and sky calibration](tess-detector-controls/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/detector-controls/RESULT.md) | Full-detector ranks, stellar profiles, known movers, orbit transfer, spectral signs and nightly color residuals |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
@@ -542,4 +544,5 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Matched Kingston epochs](kingston-matched-epochs/record.md) | Archived circuit identity, paired scheduling, and executor timing admission |
 | [TESS GLS replay cost](tess-gls-replay-cost/record.md) | Bounded Walsh reuse, Huber invariants and rank-command startup |
 | [TESS Huber breakpoints](tess-huber-breakpoints/record.md) | Checked direct robust scoring and loaded replay costs |
+| [TESS trajectory recovery](tess-phase-transfer/reconciliation.md) and [brief](tess-phase-transfer/brief.md) | Detector clipping, frame scale, subpixel phase and native path errors |
 | [docs-evidence-script-types/reconciliation.md](docs-evidence-script-types/reconciliation.md) | agy Neon high, a free OpenCode reader on the resolved head, the Advisor and one hosted Codex round on the type annotations of sixteen evidence scripts and the pinned bench script's own gate invocation |

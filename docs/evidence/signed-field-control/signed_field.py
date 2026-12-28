@@ -148,9 +148,19 @@ def fit_from(
     east: np.ndarray,
     north: np.ndarray,
     sigma: np.ndarray | None,
+    inclination: tuple[float, float] | None,
+    robust: float | None,
     pa0: float,
 ) -> Any:
-    """Least-squares fit of the five parameters from one starting position angle."""
+    """Least-squares fit from one starting position angle.
+
+    `inclination` is a value and a width in radians: width zero holds the value, a positive width draws the fit toward
+    it as one Gaussian term, and None leaves the inclination free. `robust` is the misfit, in errors, past which a
+    pixel counts by its size and no longer by its square; None keeps least squares. The result always lists all five
+    parameters.
+    """
+    if inclination is not None and (inclination[1] < 0.0 or (robust is not None and inclination[1] > 0.0)):
+        raise ValueError("the width is zero or positive, and a drawn inclination takes least squares")
     kernel = beam_kernel(beam_fwhm)
     valid = ~mask
     obs = data[valid]
@@ -158,7 +168,10 @@ def fit_from(
 
     def residual(p: np.ndarray) -> np.ndarray:
         model = smeared_velocity(p, east, north, kernel)
-        return (model[valid] - obs) / scale
+        misfit = (model[valid] - obs) / scale
+        if inclination is None or inclination[1] == 0.0:
+            return misfit
+        return np.append(misfit, (p[2] - inclination[0]) / inclination[1])
 
     def slopes(p: np.ndarray) -> np.ndarray:
         moves = np.diag(STEPS)
@@ -166,17 +179,41 @@ def fit_from(
 
     lower = [-1000.0, -np.inf, math.radians(5.0), 0.0, 0.5]
     upper = [1000.0, np.inf, math.radians(85.0), 1000.0, 50.0]
-    return least_squares(
-        residual,
-        np.array([float(np.median(obs)), pa0, math.radians(50.0), 200.0, 5.0]),
-        jac=slopes,
-        bounds=(lower, upper),
-        x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
+    start = np.array([float(np.median(obs)), pa0, math.radians(50.0), 200.0, 5.0])
+    scales = np.array([10.0, 0.1, 0.1, 10.0, 1.0])
+    # A slice, since an index array would copy the slopes in another memory order and move the last bits of a free fit.
+    free: slice | np.ndarray = slice(None)
+    if inclination is not None:
+        start[2] = inclination[0]
+        if inclination[1] == 0.0:
+            free = np.array([0, 1, 3, 4])
+
+    def whole(q: np.ndarray) -> np.ndarray:
+        p = start.copy()
+        p[free] = q
+        return p
+
+    fit = least_squares(
+        lambda q: residual(whole(q)),
+        start[free],
+        jac=lambda q: slopes(whole(q))[:, free],
+        bounds=(np.array(lower)[free], np.array(upper)[free]),
+        x_scale=scales[free],
         xtol=1e-6,
         ftol=1e-6,
         gtol=1e-6,
         max_nfev=200,
+        loss="linear" if robust is None else "soft_l1",
+        f_scale=1.0 if robust is None else robust,
     )
+    at_bound = np.zeros(5, dtype=int)
+    at_bound[free] = fit.active_mask
+    if inclination is not None:
+        jacobian = np.zeros((len(fit.fun), 5))
+        jacobian[:, free] = fit.jac
+        fit.jac = jacobian
+    fit.x, fit.active_mask = whole(fit.x), at_bound
+    return fit
 
 
 def fit_disk(
@@ -186,10 +223,13 @@ def fit_disk(
     east: np.ndarray,
     north: np.ndarray,
     sigma: np.ndarray | None = None,
+    inclination: tuple[float, float] | None = None,
+    robust: float | None = None,
 ) -> dict[str, Any]:
     """The fit of least cost over the starting position angles."""
     angles = np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS))
-    fits = parallel.ordered_map(partial(fit_from, data, mask, beam_fwhm, east, north, sigma), list(angles), min_items=2)
+    start_at = partial(fit_from, data, mask, beam_fwhm, east, north, sigma, inclination, robust)
+    fits = parallel.ordered_map(start_at, list(angles), min_items=2)
     best = min(fits, key=lambda fit: fit.cost)
     jac = best.jac
     cov = np.linalg.pinv(jac.T @ jac)

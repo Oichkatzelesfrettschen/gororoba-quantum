@@ -7,6 +7,7 @@ leaves the algebra mutation test of docs/notes/algebra_circuit_rules.md#hardware
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,7 @@ from qiskit import QuantumCircuit, transpile
 from qiskit.circuit.library import DiagonalGate
 from qiskit.quantum_info import Operator, Statevector
 
+import experiments
 import pathion_kernel_map as pkm
 import pathion_kernel_map_orientation as pko
 import pathion_kernel_map_orientation_merged as pkm_merged
@@ -90,7 +92,9 @@ def test_group_matches_the_retained_member_order_names_and_laws() -> None:
             _expect(abs(summary[key] - pkm.nullity(operand)) < 1e-9, f"{key} reads {summary[key]}")
 
 
-def test_group_is_registered_once_beside_the_retained_group() -> None:
+def test_group_is_registered_once_beside_the_retained_group(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Both registry walks read only names. Build each group once for this test."""
+    monkeypatch.setattr(experiments, "_build", cache(experiments._build))
     names = [group.name for group in standalone_campaign_groups()]
     _expect(names.count("pathion_kernel_map_orientation_merged") == 1, "merged group not registered exactly once")
     _expect(names.count("pathion_kernel_map_orientation") == 1, "retained group lost its registration")

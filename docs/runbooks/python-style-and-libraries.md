@@ -1,0 +1,120 @@
+# Writing fast Python here: style, imports and settings by library
+
+How the Python of this repository gets its speed, the style that follows from it, and what to import, set and record for
+each library. Module names without a directory are in `gororoba_quantum/`. Read with it:
+[quantum-run-performance.md](quantum-run-performance.md) (cost of each planning function),
+[library-flags.md](library-flags.md) (every flag and how it was verified), [vectorized-fits.md](vectorized-fits.md) and
+[PYTHON.md](../PYTHON.md) (interpreter and environments). Facts read from the code of 2026-12-28.
+
+## What made the dry run faster
+
+One dry run of a kernel group went from 603 to 204 CPU seconds and from 7:08 to 2:37 minutes, with the same circuits to
+the byte ([record](../evidence/live-run-cost/RESULT.md)). That is one pair of runs for all changes together; no part below
+adds up to it. "Alone" gives CPU seconds before and after where a part was timed.
+
+| Kind | Change | Where | Alone | Equal output holds while |
+|---|---|---|---|---|
+| fewer objects | read `instruction.name` and `.params`; ask `.operation` only for control flow and unitary gates | `live_run._ops`, `local_compute.is_dynamic`, `idle_padding`, `packing` | `_ops` 1.4 to 0.5 | the gate is a standard one, or only the name is read |
+| fewer calls | one dict from qubit to index for each circuit, in place of `find_bit` | `live_run._ops` | not timed | the dict follows `circuit.qubits` |
+| fewer calls | check each distinct operation once | `live_run.fingerprint`, `check_target_matches_properties` | 7.6 to 0.7; 7.5 to 0.8 | the answer depends on name, qubits and typed parameters alone |
+| no copy | a circuit without control flow is read as it is | `live_run._gate_time_view` | 8.5 to 0.6 | the caller only reads |
+| one pass | move native instructions straight into the fused circuit | `packing.fuse` | 6.6 to 0.9 | no free parameter, variable, stretch, label or control flow; the general path takes the rest |
+| cache | one relaxation error for each duration and qubit | `local_compute._memoized_passes` | 0.18 to 0.016 on 20 small circuits | the pass reads only duration, unit and qubits |
+| less work | build only the group that is named | `experiments.all_experiment_groups` | not timed | no builder needs another's side effect |
+| threads | one thread for each small circuit, many circuits side by side | `local_compute.circuit_slots` | 120 to 46, with the cache above | Aer seeds a circuit by its place in the batch |
+
+The gain comes from doing less, not from more cores. Side-by-side circuits gave 12 threads their gain; with 2 threads a
+trial of 40 circuits gave none.
+
+**Tried and dropped:** a pool of fixed size (the file is bound by digest in retained results), single precision (counts
+changed), shot branching (failed the noisy check), cuStateVec below 12 qubits (no gain). Numba, JAX, CuPy, tensor cores
+and OptiX have no step to work on in the planner, whose cost is Python objects (reasoning, not measured).
+
+## Style
+
+1. **Profile first, and write the prediction down** before the change. Compare CPU time, with old and new in turn.
+2. **Do less before doing it in parallel:** drop unread work, then repeated work, then needless objects.
+3. **Map independent items with `parallel.ordered_map`.** The item function sits at module level, takes everything from its
+   item and returns its result. A script that calls it needs `if __name__ == "__main__":`, since workers start by spawn.
+4. **Leave a loop serial only under 100 ms** at its largest size, and write the time down
+   ([rule](../../ci/AGENTS.md)).
+5. **Draw all seeds before the map,** in the generator's order.
+6. **Spend one thread budget.** Pool workers get one library thread each. A library that threads a batch itself (Aer, BLAS)
+   gets the batch and no pool around it. `GOROROBA_WORKERS` caps both.
+7. **Cache pure values only.** The key holds every input that changes the value, with its type where `1` and `1.0` differ.
+   A cache lives as long as the call or object that owns its inputs.
+8. **Keep the general path** and fall back to it when a condition of the fast one fails.
+9. **Require equal bytes, counts and predictions,** and keep a test that compares both paths.
+10. **Leave a file alone whose digest a record holds;** put the new form in a new file.
+
+## Which technique
+
+Take the first yes.
+
+1. No profile names the cost? Profile.
+2. Is something built that the run never reads? Build only what is named.
+3. Does one call repeat on equal inputs? Cache it or remove the repeats.
+4. Does the time go into gate objects, `append`, copies or `find_bit`? Read and move the native form.
+5. Does a library thread batches itself? Hand it the batch: small items one thread each, one large item all threads.
+6. Are the items independent and over 100 ms together? `parallel.ordered_map`.
+7. Is it array arithmetic over replicas? Batch it as arrays ([vectorized fits](vectorized-fits.md)).
+8. Otherwise leave it serial.
+
+## Imports
+
+- Standard library, then third party, then ours, at the top of the file.
+- Import inside a function when only one environment holds the package (`qxelarator`, `iqm`), when it is optional (`torch`,
+  `cupy`, `numba`), or when one campaign of many needs it (`experiments._build`).
+- One alias each: `numpy as np`, `numba as nb`, `cupy as cp`, `jax.numpy as jnp`, `perceval as pcvl`, `rustworkx as rx`,
+  `sympy as sp`. Never bind `sp` to SciPy; import its functions by name.
+- A thread variable works only when it is set before the library loads.
+
+## Libraries
+
+"Record" is what a result file or its text must state so that another machine can repeat it, beside the package version.
+
+### Numbers
+
+| Library | Import | Use it for | Set | Watch | Record |
+|---|---|---|---|---|---|
+| numpy | `import numpy as np` | arrays, shot tables | BLAS threads by `OPENBLAS_NUM_THREADS` | the thread count moves the last bits of `lstsq` and SVD; `np.float64` in JSON needs `tolist()` or `float()` | dtype; the BLAS and its threads when float bits matter |
+| scipy | `from scipy.optimize import minimize` | fits, statistics | the method by name; `gelsy` for stable `lstsq` bits | `linprog(method="simplex")` is leaving | method, tolerance, start |
+| python-flint | `from flint import fmpq_mat` | exact matrices, certified balls | `ctx.prec` for each computation; `ctx.threads` 1 beside other jobs | `ctx` is global, with 53 bits by default | precision, ball radius |
+| fractions | `from fractions import Fraction` | small exact sums | build from integers | `Fraction(0.1)` holds the float's error | exact strings |
+| sympy | `import sympy as sp` | symbols, small exact algebra | `DomainMatrix` for matrices | slow for large matrices: use flint | domain |
+| mpmath | `import mpmath` | high-precision reference | `with mpmath.workdps(n):` | `mp.dps = n` changes every later call of the process; two scripts do so | digits |
+| numba | optional, inside `try` or `importlib` | array loops that no batch form fits (`tess/orbit_score.py`, `demarrais_structures.py`) | thread count, restored afterwards | `cache=False` compiles again in each process | backend used, threads |
+| cupy, torch | inside the function | modular elimination, transit search on the card | device by name | first use pays for the start; hold the card's lock | device, driver, dtype |
+| jax | `import jax.numpy as jnp` | `jax_bridge.py` | `precision="highest"` in `einsum` | complex64 by default | x64 on or off, device |
+| threadpoolctl | `from threadpoolctl import threadpool_info` | reading the loaded BLAS | `threadpool_limits` around one call | it sees only libraries already loaded | its output |
+| astropy | `from astropy.io import fits` | TESS files, coordinates, time | nothing for speed | `iers` may ask the network for a table (not checked here) | file digests |
+
+### Quantum
+
+| Library | Import | Use it for | Set | Watch | Record |
+|---|---|---|---|---|---|
+| qiskit | `from qiskit import QuantumCircuit` | circuits, compiling | `optimization_level`, `seed_transpiler`, `num_processes=1` for small batches or in a worker | level 1 and above removes gates a structure-preserving case needs; `.operation` builds an object at each read | level, seed, layout, digest of the QPY file |
+| qiskit-aer | `from qiskit_aer import AerSimulator` | noisy and exact simulation | threads, circuits side by side and memory through `local_compute` | `run` holds the interpreter lock, so Python threads gain nothing; it can report success without counts when the memory cap is below one state | method, precision, device, seed, threads |
+| qiskit-ibm-runtime | `from qiskit_ibm_runtime import QiskitRuntimeService` | IBM reads and jobs | through `live_run.configure_sampler` | twirling hides a coherent CZ phase; it applies to static jobs only | job, calibration, options as sent |
+| samplomatic | by name, from its submodules | twirled programs as sent | nothing | the service holds other circuits than `isa.qpy` for a twirled job | the samplex |
+| rustworkx | `import rustworkx as rx` | coupling graphs, placement | `RAYON_NUM_THREADS`, 1 in a worker | a target without couplers gives a graph without edges | nothing beyond the version |
+| perceval | `import perceval as pcvl` | Quandela circuits and simulation | `compilation_seed`, `max_shots` | seeds come from a retained quantum draw | seed, served mesh digest, mitigations key |
+| iqm | inside the function | native compile and transport checks | `optimization_level` | separate environment | calibration set, native circuit |
+| qxelarator | inside the function | Tuna-17 emulator | `iterations`, `seed` | Quantum Inspire environment only | iterations, seed |
+| exqalibur | inside the function | second decoder for a served mesh | nothing | without it the cross-check prints a skip line and passes | whether the check ran |
+
+PennyLane, mitiq, pymatching and pauli-prop have no import in the code that produces results.
+
+### Standard library
+
+- **`concurrent.futures`:** use `parallel.ordered_map` for Python work, `parallel_threads.ordered_thread_map` for calls that
+  release the interpreter lock, and a thread pool of one's own for network reads.
+- **`functools.cache`:** for functions of module constants. Tests clear it with `cache_clear()`.
+- **`json`:** sorted keys or a fixed order, so that a record keeps its bytes.
+
+## Open
+
+- `experiments.experiment_groups` builds the default suite serially in 0.56 s, over the limit of rule 4.
+- The deduplicated checks and the uncopied static circuit have no test of their own against the old path.
+- `execution_pubs` fuses the same circuits seven times in a run. This is the largest known repeat.
+- The side-by-side setting has no sweep between 2 and 12 threads.

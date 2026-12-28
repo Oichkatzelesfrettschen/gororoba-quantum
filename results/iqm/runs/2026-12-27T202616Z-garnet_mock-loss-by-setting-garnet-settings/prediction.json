@@ -1,0 +1,369 @@
+{
+ "calibration_set": "59627174-e703-4e91-9cc3-c20939b55239",
+ "cost": {
+  "adopted": {
+   "max_credits": 6.5
+  }
+ },
+ "decision": {
+  "least_loss": {
+   "couplers": 0.05,
+   "first gate": 0.03,
+   "gates": 0.05,
+   "pulses": 0.05,
+   "pulses beside a gate": 0.05
+  },
+  "least_span": 0.6,
+  "offset_fixed_by_circuit": 0.02,
+  "sigmas": 3.0
+ },
+ "expected": {
+  "QB8": {
+   "pulses beside a gate": "present"
+  }
+ },
+ "expected_runtime": 6.234,
+ "plan": {
+  "planted": {
+   "a loss that keeps its phase": [
+    "gates",
+    "pulses beside a gate",
+    "sequences differ"
+   ],
+   "couplers": [
+    "couplers",
+    "gates"
+   ],
+   "each gate": [
+    "gates"
+   ],
+   "first gate": [
+    "first gate",
+    "gates"
+   ],
+   "pulses": [
+    "gates",
+    "pulses"
+   ],
+   "pulses beside a gate": [
+    "gates",
+    "pulses beside a gate"
+   ],
+   "the published errors": []
+  },
+  "present": {
+   "a loss that keeps its phase; offset 0.015": {
+    "all as planted": 0.9375,
+    "couplers": 0.0,
+    "first gate": 0.0,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.9375,
+    "sequences differ": 1.0
+   },
+   "a loss that keeps its phase; offset 0.02": {
+    "all as planted": 0.8525,
+    "couplers": 0.0,
+    "first gate": 0.005,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.8575,
+    "sequences differ": 1.0
+   },
+   "a loss that keeps its phase; offset 0.03": {
+    "all as planted": 0.7425,
+    "couplers": 0.02,
+    "first gate": 0.03,
+    "gates": 1.0,
+    "pulses": 0.0225,
+    "pulses beside a gate": 0.79,
+    "sequences differ": 1.0
+   },
+   "couplers; offset 0.015": {
+    "all as planted": 1.0,
+    "couplers": 1.0,
+    "first gate": 0.0,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "couplers; offset 0.02": {
+    "all as planted": 0.9975,
+    "couplers": 1.0,
+    "first gate": 0.0025,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "couplers; offset 0.03": {
+    "all as planted": 0.9625,
+    "couplers": 1.0,
+    "first gate": 0.01,
+    "gates": 1.0,
+    "pulses": 0.0025,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.025
+   },
+   "each gate; offset 0.015": {
+    "all as planted": 1.0,
+    "couplers": 0.0,
+    "first gate": 0.0,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "each gate; offset 0.02": {
+    "all as planted": 0.9925,
+    "couplers": 0.005,
+    "first gate": 0.0025,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "each gate; offset 0.03": {
+    "all as planted": 0.925,
+    "couplers": 0.0225,
+    "first gate": 0.01,
+    "gates": 1.0,
+    "pulses": 0.015,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.03
+   },
+   "first gate; offset 0.015": {
+    "all as planted": 0.9775,
+    "couplers": 0.0,
+    "first gate": 0.9775,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "first gate; offset 0.02": {
+    "all as planted": 0.9375,
+    "couplers": 0.0,
+    "first gate": 0.9375,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0025
+   },
+   "first gate; offset 0.03": {
+    "all as planted": 0.7925,
+    "couplers": 0.0075,
+    "first gate": 0.875,
+    "gates": 1.0,
+    "pulses": 0.025,
+    "pulses beside a gate": 0.0025,
+    "sequences differ": 0.0625
+   },
+   "pulses beside a gate; offset 0.015": {
+    "all as planted": 0.9975,
+    "couplers": 0.0,
+    "first gate": 0.0,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.9975,
+    "sequences differ": 0.0
+   },
+   "pulses beside a gate; offset 0.02": {
+    "all as planted": 0.99,
+    "couplers": 0.0025,
+    "first gate": 0.0025,
+    "gates": 1.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.9975,
+    "sequences differ": 0.0025
+   },
+   "pulses beside a gate; offset 0.03": {
+    "all as planted": 0.8725,
+    "couplers": 0.0125,
+    "first gate": 0.04,
+    "gates": 1.0,
+    "pulses": 0.015,
+    "pulses beside a gate": 0.97,
+    "sequences differ": 0.0375
+   },
+   "pulses; offset 0.015": {
+    "all as planted": 1.0,
+    "couplers": 0.0,
+    "first gate": 0.0,
+    "gates": 1.0,
+    "pulses": 1.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "pulses; offset 0.02": {
+    "all as planted": 0.9925,
+    "couplers": 0.0,
+    "first gate": 0.0075,
+    "gates": 1.0,
+    "pulses": 1.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "pulses; offset 0.03": {
+    "all as planted": 0.89,
+    "couplers": 0.0225,
+    "first gate": 0.0425,
+    "gates": 1.0,
+    "pulses": 1.0,
+    "pulses beside a gate": 0.0025,
+    "sequences differ": 0.045
+   },
+   "the published errors; offset 0.015": {
+    "all as planted": 1.0,
+    "couplers": 0.0,
+    "first gate": 0.0,
+    "gates": 0.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "the published errors; offset 0.02": {
+    "all as planted": 0.995,
+    "couplers": 0.005,
+    "first gate": 0.0,
+    "gates": 0.0,
+    "pulses": 0.0,
+    "pulses beside a gate": 0.0,
+    "sequences differ": 0.0
+   },
+   "the published errors; offset 0.03": {
+    "all as planted": 0.8975,
+    "couplers": 0.0125,
+    "first gate": 0.015,
+    "gates": 0.0075,
+    "pulses": 0.01,
+    "pulses beside a gate": 0.0125,
+    "sequences differ": 0.0475
+   }
+  },
+  "trials": 400
+ },
+ "published": [
+  {
+   "contrasts": {
+    "couplers": -0.0049,
+    "first gate": 0.0018,
+    "gates": 0.0461,
+    "pulses": 0.0805,
+    "pulses beside a gate": -0.0087
+   },
+   "wrong_share": {
+    "bare-1-1-0": 0.0366,
+    "bare-1-1-1": 0.1659,
+    "bare-1-16-0": 0.1138,
+    "bare-1-16-1": 0.2438,
+    "bare-1-2-0": 0.0423,
+    "bare-1-2-1": 0.1716,
+    "bare-1-4-0": 0.0534,
+    "bare-1-4-1": 0.1828,
+    "bare-1-8-0": 0.0747,
+    "bare-1-8-1": 0.2044,
+    "bare-3-16-0": 0.1084,
+    "bare-3-16-1": 0.2384,
+    "bare-3-8-0": 0.0722,
+    "bare-3-8-1": 0.2019,
+    "idle-1-16-0": 0.1707,
+    "idle-1-16-1": 0.3013,
+    "idle-1-4-0": 0.0709,
+    "idle-1-4-1": 0.2006,
+    "pulsed-1-1-0": 0.0451,
+    "pulsed-1-1-1": 0.1744,
+    "pulsed-1-16-0": 0.2072,
+    "pulsed-1-16-1": 0.3381,
+    "pulsed-1-2-0": 0.0588,
+    "pulsed-1-2-1": 0.1883,
+    "pulsed-1-4-0": 0.0848,
+    "pulsed-1-4-1": 0.2146,
+    "pulsed-1-8-0": 0.1316,
+    "pulsed-1-8-1": 0.2618,
+    "pulsed-3-16-0": 0.2034,
+    "pulsed-3-16-1": 0.3343,
+    "pulsed-3-8-0": 0.1295,
+    "pulsed-3-8-1": 0.2598,
+    "rest-1-16-0": 0.0812,
+    "rest-1-16-1": 0.211,
+    "rest-1-4-0": 0.0437,
+    "rest-1-4-1": 0.1731,
+    "zero-1-0-0": 0.0308,
+    "zero-1-0-1": 0.1601
+   }
+  },
+  {
+   "contrasts": {
+    "couplers": 0.011,
+    "first gate": 0.0001,
+    "gates": 0.0117,
+    "pulses": 0.0013,
+    "pulses beside a gate": -0.0002
+   },
+   "wrong_share": {
+    "bare-1-1-0": 0.0596,
+    "bare-1-1-1": 0.0563,
+    "bare-1-16-0": 0.0878,
+    "bare-1-16-1": 0.0845,
+    "bare-1-2-0": 0.0615,
+    "bare-1-2-1": 0.0583,
+    "bare-1-4-0": 0.0654,
+    "bare-1-4-1": 0.0621,
+    "bare-1-8-0": 0.073,
+    "bare-1-8-1": 0.0697,
+    "bare-3-16-0": 0.1,
+    "bare-3-16-1": 0.0967,
+    "bare-3-8-0": 0.0798,
+    "bare-3-8-1": 0.0765,
+    "idle-1-16-0": 0.0844,
+    "idle-1-16-1": 0.0811,
+    "idle-1-4-0": 0.0645,
+    "idle-1-4-1": 0.0612,
+    "pulsed-1-1-0": 0.0604,
+    "pulsed-1-1-1": 0.0571,
+    "pulsed-1-16-0": 0.1,
+    "pulsed-1-16-1": 0.0967,
+    "pulsed-1-2-0": 0.0632,
+    "pulsed-1-2-1": 0.0599,
+    "pulsed-1-4-0": 0.0686,
+    "pulsed-1-4-1": 0.0654,
+    "pulsed-1-8-0": 0.0793,
+    "pulsed-1-8-1": 0.0761,
+    "pulsed-3-16-0": 0.1118,
+    "pulsed-3-16-1": 0.1086,
+    "pulsed-3-8-0": 0.0861,
+    "pulsed-3-8-1": 0.0828,
+    "rest-1-16-0": 0.0825,
+    "rest-1-16-1": 0.0793,
+    "rest-1-4-0": 0.0639,
+    "rest-1-4-1": 0.0607,
+    "zero-1-0-0": 0.0577,
+    "zero-1-0-1": 0.0544
+   }
+  }
+ ],
+ "seed_source": {
+  "experiment": "loss-by-setting-garnet",
+  "flag": "SEED",
+  "script": "scripts/iqm_loss_setting_case.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#908"
+  ]
+ },
+ "stars": [
+  [
+   "QB13",
+   "QB3",
+   "QB8",
+   "QB9"
+  ],
+  [
+   "QB11",
+   "QB15",
+   "QB16",
+   "QB17"
+  ]
+ ]
+}
