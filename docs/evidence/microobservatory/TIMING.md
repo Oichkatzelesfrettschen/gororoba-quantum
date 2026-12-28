@@ -195,3 +195,69 @@ rule limits the comparison to the occultation law. The
 [regression tests](../../../tests/test_microobservatory_transit.py)
 also check uniform disks, contact, dilution, a known clock shift, a flat
 series, an injected event and deletion of a visit.
+
+### Optional cross-check environment
+
+Use a disposable copy at the repository root with the replay environment
+and Python 3.14.10. The second interpreter uses 3.13.18 for the binary
+batman wheel. The trial writes benchmark.npy. The measured standard output
+follows the replay commands. The numerical assertions tolerate different
+floating-point libraries.
+
+```sh
+set -eu
+uv pip install --target cross --only-binary :all: --no-deps \
+  skyfield==1.55 skyfield-data==7.0.0 jplephem==2.24 sgp4==2.27
+uv venv --python 3.13.18 comparison
+uv pip install --python comparison/bin/python --only-binary :all: \
+  batman-package==2.5.3 numpy==2.5.5 setuptools==80.10.2
+export PYTHONPATH=cross:$PYTHONPATH
+"$PYTHON" -B -W error - <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import numpy as np
+from skyfield.api import load, load_file, wgs84
+from tess.microobservatory import utc
+from tess.transit_profile import barycentric, profile
+
+kernel = Path("cross/skyfield_data/data/de421.bsp")
+raw = Path("docs/evidence/microobservatory/cecilia.json").read_bytes()
+assert hashlib.sha256(raw).hexdigest() == "5a41699605f2fb21a5545ffa43da9a990fe466bb50ccd42fa670aa56ae8149eb"
+assert hashlib.sha256(kernel.read_bytes()).hexdigest() == "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc"
+stamps = [utc(row["mid_utc"]) for row in json.loads(raw)["frames"]]
+ra, dec = np.deg2rad([31.0427614, 46.6878512])
+n = np.array([np.cos(ra)*np.cos(dec), np.sin(ra)*np.cos(dec), np.sin(dec)])
+de421 = load_file(str(kernel))
+obs = de421["earth"] + wgs84.latlon(31.68, -110.88)
+t = load.timescale(builtin=True).from_datetimes(stamps)
+a = barycentric(stamps, 31.0427614, 46.6878512, -110.88, 31.68, 0)
+d = (a-t.tdb)*86400 - n @ obs.at(t).position.km/299792.458
+de421.close()
+print("seconds", d.min(), d.max())
+assert np.max(abs(d)) < .01
+h = np.linspace(-2, 2, 4001)
+np.save("benchmark.npy", profile(h, .15, 6.05, .12, 2.150008197, 120, (.4, .2)))
+PY
+sha256sum benchmark.npy
+PYTHONPATH= comparison/bin/python -B -W error - <<'PY'
+import numpy as np
+import batman
+p = batman.TransitParams()
+p.t0, p.per, p.rp, p.a = 0., 2.150008197, .15, 6.05
+p.inc = np.rad2deg(np.arccos(.12/p.a))
+p.ecc, p.w, p.u, p.limb_dark = 0., 90., [.4, .2], "quadratic"
+h = np.linspace(-2, 2, 4001)
+t = (h[:, None]/24 + np.arange(-2, 3)*24/86400).ravel()
+y = batman.TransitModel(p, t).light_curve(p).reshape(-1, 5).mean(1)
+delta = np.max(abs(y-np.load("benchmark.npy")))
+print("ppm", delta*1e6)
+assert delta < 5e-6
+PY
+```
+
+```text
+seconds -4.3429431798358564e-05 2.148021530956612e-05
+c6c6d74e46a9befc9017d64377b55a041eccd2057353121911ae918c0800b86e  benchmark.npy
+ppm 0.0045793228098389704
+```
