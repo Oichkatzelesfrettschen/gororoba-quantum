@@ -1,9 +1,8 @@
-"""Continuum layer: a running weighted-pixel median and its standard error."""
+"""Continuum layer: a running median of the good pixels and its standard error."""
 
 from __future__ import annotations
 
 import numpy as np
-from scipy.ndimage import median_filter, uniform_filter1d
 
 from spectra.record import Record
 
@@ -15,16 +14,17 @@ def continuum(record: Record, window: int = WINDOW) -> tuple[np.ndarray, np.ndar
     """Continuum and its error per pixel; NaN where the window holds under a tenth of good pixels."""
     weight = record.weight
     good = weight > 0
-    if good.sum() < window // 2:
-        nan = np.full(len(good), np.nan)
-        return nan, nan
-    wave = record.wavelength
-    filled = np.interp(wave, wave[good], record.flux[good])
-    level = median_filter(filled, size=window, mode="reflect")
-    fraction = uniform_filter1d(good.astype(float), window, mode="reflect")
-    # The spread of a median follows the density of the noise at its center, the mean of 1 / sigma over the pixels.
-    density = uniform_filter1d(np.where(good, np.sqrt(weight), 0.0), window, mode="reflect")
-    usable = (fraction > 0.1) & (density > 0)
-    safe = np.where(usable, fraction, 1.0)
-    error = MEDIAN_ERROR * safe / np.where(usable, density, 1.0) / np.sqrt(safe * window)
-    return np.where(usable, level, np.nan), np.where(usable, error, np.nan)
+    half = window // 2
+
+    def windows(values: np.ndarray) -> np.ndarray:
+        return np.lib.stride_tricks.sliding_window_view(np.pad(values, half, constant_values=np.nan), 2 * half + 1)
+
+    level, error = np.full(len(good), np.nan), np.full(len(good), np.nan)
+    count = np.sum(np.isfinite(windows(np.where(good, 0.0, np.nan))), axis=1)
+    usable = count > 0.1 * window
+    if usable.any():
+        level[usable] = np.nanmedian(windows(np.where(good, record.flux, np.nan))[usable], axis=1)
+        # The spread of a median follows the density of the noise at its center, the sum of 1 / sigma over the pixels.
+        density = np.nansum(windows(np.where(good, np.sqrt(weight), np.nan))[usable], axis=1)
+        error[usable] = MEDIAN_ERROR * np.sqrt(count[usable]) / density
+    return level, error

@@ -33,8 +33,9 @@ class Record:
             raise ValueError(f"medium {self.medium!r} is not one of {MEDIA}")
         if not isinstance(self.spectrum.uncertainty, InverseVariance):
             raise ValueError("the record needs an inverse-variance uncertainty")
-        steps = np.diff(np.log10(self.wavelength))
-        if not np.allclose(steps, LOG_STEP, rtol=0.0, atol=0.05 * LOG_STEP):
+        grid = np.log10(self.wavelength)
+        # The scan and the line windows count pixels, so a small error of each step must not add up along the spectrum.
+        if not np.allclose(grid - grid[0], LOG_STEP * np.arange(len(grid)), rtol=0.0, atol=0.05 * LOG_STEP):
             raise ValueError("the wavelength grid is not uniform at 1e-4 dex")
 
     @property
@@ -88,15 +89,22 @@ def read_sdss(path: Path) -> Record:
 
 
 def _resample(at: np.ndarray, wave: np.ndarray, record: Record) -> tuple[np.ndarray, np.ndarray]:
-    """Flux and weight at new wavelengths; a pixel that a masked one touches gets no weight."""
+    """Linear interpolation of the flux, with the inverse variance of the interpolated value.
+
+    A pixel that a masked one enters gets no weight. Neighbors share noise after a shift; the weights do not show it."""
     weight = record.weight
     good = weight > 0
     if not good.any():
         return np.zeros(len(at)), np.zeros(len(at))
     flux = np.interp(at, wave[good], record.flux[good])
-    moved = np.where(np.interp(at, wave, good.astype(float)) > 0.999, np.interp(at, wave, weight), 0.0)
-    moved[(at < wave[0]) | (at > wave[-1])] = 0.0
-    return flux, moved
+    low = np.clip(np.searchsorted(wave, at, side="right") - 1, 0, len(wave) - 2)
+    share = (at - wave[low]) / (wave[low + 1] - wave[low])
+    share = np.where(np.abs(share - np.round(share)) < 1e-6, np.round(share), share)
+    inside = (share >= 0) & (share <= 1)
+    usable = inside & (good[low] | (share == 1)) & (good[low + 1] | (share == 0))
+    variance = np.divide(1.0, weight, out=np.zeros(len(weight)), where=good)
+    total = (1 - share) ** 2 * variance[low] + share**2 * variance[low + 1]
+    return flux, np.divide(1.0, total, out=np.zeros(len(at)), where=usable)
 
 
 def convert_medium(record: Record, medium: str) -> Record:

@@ -2308,97 +2308,97 @@
    "plate": 2437,
    "fiber": 328,
    "injected": -500.0,
-   "recovered": -502.8076460387687
+   "recovered": -502.3438249500744
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": -400.0,
-   "recovered": -400.6452085755804
+   "recovered": -400.9381846000981
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": -300.0,
-   "recovered": -303.3634237323478
+   "recovered": -302.9654501665651
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": -200.0,
-   "recovered": -199.6750000073941
+   "recovered": -199.8669720808889
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": -100.0,
-   "recovered": -103.29660832592724
+   "recovered": -103.09263667444783
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": -3.328537445668189e-11
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": 100.0,
-   "recovered": 97.1130233126143
+   "recovered": 97.06851134840748
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": 200.0,
-   "recovered": 198.09211636080641
+   "recovered": 198.4093702796049
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": 300.0,
-   "recovered": 297.7978305416549
+   "recovered": 297.56035538698296
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": 400.0,
-   "recovered": 397.0876752059852
+   "recovered": 397.55239907937505
   },
   {
    "plate": 2437,
    "fiber": 328,
    "injected": 500.0,
-   "recovered": 498.7593146296995
+   "recovered": 498.46073180929636
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": -500.0,
-   "recovered": -498.68180572119775
+   "recovered": -498.1107175763384
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": -400.0,
-   "recovered": -402.284922429237
+   "recovered": -402.71635206352073
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": -300.0,
-   "recovered": -299.463443406293
+   "recovered": -298.97897416319995
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": -200.0,
-   "recovered": -201.4221892576808
+   "recovered": -201.6560463756674
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": -100.0,
-   "recovered": -101.0982866275281
+   "recovered": -100.95283742717592
   },
   {
    "plate": 820,
@@ -2410,61 +2410,61 @@
    "plate": 820,
    "fiber": 63,
    "injected": 100.0,
-   "recovered": 97.61846774329183
+   "recovered": 97.38458617021075
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": 200.0,
-   "recovered": 200.87263103072866
+   "recovered": 201.21995665705518
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": 300.0,
-   "recovered": 297.09117070286425
+   "recovered": 296.6430594374948
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": 400.0,
-   "recovered": 401.17555528129014
+   "recovered": 401.7182933260474
   },
   {
    "plate": 820,
    "fiber": 63,
    "injected": 500.0,
-   "recovered": 497.262914307795
+   "recovered": 496.8032526980778
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": -500.0,
-   "recovered": -500.12968737819085
+   "recovered": -499.6346509605835
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": -400.0,
-   "recovered": -399.9550480514296
+   "recovered": -400.3777668126262
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": -300.0,
-   "recovered": -300.2021269583423
+   "recovered": -299.76521153327553
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": -200.0,
-   "recovered": -199.9508271548106
+   "recovered": -200.19745797673352
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": -100.0,
-   "recovered": -100.25762578657903
+   "recovered": -100.068729548311
   },
   {
    "plate": 825,
@@ -2476,259 +2476,259 @@
    "plate": 825,
    "fiber": 38,
    "injected": 100.0,
-   "recovered": 99.72731233759168
+   "recovered": 99.58933622587078
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": 200.0,
-   "recovered": 199.7624564937837
+   "recovered": 200.05607240597163
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": 300.0,
-   "recovered": 299.7279890194272
+   "recovered": 299.3415190915469
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": 400.0,
-   "recovered": 399.59277605030206
+   "recovered": 400.05605803461464
   },
   {
    "plate": 825,
    "fiber": 38,
    "injected": 500.0,
-   "recovered": 499.7251719367026
+   "recovered": 499.28492763327415
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": -500.0,
-   "recovered": -501.2489706382629
+   "recovered": -501.39496555093274
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": -400.0,
-   "recovered": -401.9462090661647
+   "recovered": -401.7737750075035
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": -300.0,
-   "recovered": -302.01971049622784
+   "recovered": -302.14053385716335
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": -200.0,
-   "recovered": -201.24559444554492
+   "recovered": -201.13973982592267
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": -100.0,
-   "recovered": -102.51664856793843
+   "recovered": -102.56004563821047
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": -9.984901794268808e-11
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": 100.0,
-   "recovered": 97.2888500512636
+   "recovered": 97.34456453749883
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": 200.0,
-   "recovered": 199.96591191929616
+   "recovered": 199.90073273448513
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": 300.0,
-   "recovered": 297.3794135935985
+   "recovered": 297.51908444455296
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": 400.0,
-   "recovered": 399.07407349254737
+   "recovered": 398.94064942905993
   },
   {
    "plate": 889,
    "fiber": 358,
    "injected": 500.0,
-   "recovered": 497.7736309062428
+   "recovered": 497.9462187115977
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": -500.0,
-   "recovered": -502.4315139861573
+   "recovered": -502.1315593061067
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": -400.0,
-   "recovered": -398.68797002449844
+   "recovered": -398.85091300685946
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": -300.0,
-   "recovered": -300.99900492622896
+   "recovered": -300.54657337372987
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": -200.0,
-   "recovered": -198.19003992589566
+   "recovered": -198.39462973917665
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": -100.0,
-   "recovered": -99.38145718284241
+   "recovered": -98.90517349750434
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": 3.3283242828474613e-10
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": 100.0,
-   "recovered": 101.65811747655624
+   "recovered": 102.01304283719617
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": 200.0,
-   "recovered": 197.59635267110593
+   "recovered": 197.7608053540182
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": 300.0,
-   "recovered": 303.4536653403622
+   "recovered": 303.56851321730727
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": 400.0,
-   "recovered": 399.91680728398603
+   "recovered": 400.1980686264722
   },
   {
    "plate": 307,
    "fiber": 313,
    "injected": 500.0,
-   "recovered": 504.54003808930577
+   "recovered": 504.439622511851
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": -500.0,
-   "recovered": -499.15194377633225
+   "recovered": -498.8911520698959
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": -400.0,
-   "recovered": -401.1333244266754
+   "recovered": -401.4905854027434
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": -300.0,
-   "recovered": -299.5170418875419
+   "recovered": -299.2724570082581
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": -200.0,
-   "recovered": -200.81051440799135
+   "recovered": -201.05548380874495
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": -100.0,
-   "recovered": -100.11956171985352
+   "recovered": -100.02926744559034
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": 1.3313439239936997e-10
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": 100.0,
-   "recovered": 99.12159379498576
+   "recovered": 99.01653001010642
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": 200.0,
-   "recovered": 200.7382439265266
+   "recovered": 200.8984996182583
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": 300.0,
-   "recovered": 298.6224668627777
+   "recovered": 298.32657875209566
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": 400.0,
-   "recovered": 400.6393421994518
+   "recovered": 400.8642205693901
   },
   {
    "plate": 2759,
    "fiber": 90,
    "injected": 500.0,
-   "recovered": 498.3689576490427
+   "recovered": 497.98746401110634
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": -500.0,
-   "recovered": -498.6107150153152
+   "recovered": -498.51081931777287
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": -400.0,
-   "recovered": -398.35868017145305
+   "recovered": -398.3957221338873
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": -300.0,
-   "recovered": -298.1515785527577
+   "recovered": -298.057178313301
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": -200.0,
-   "recovered": -199.18539845632077
+   "recovered": -199.21270162553586
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": -100.0,
-   "recovered": -97.85121873335811
+   "recovered": -97.79281517501957
   },
   {
    "plate": 2025,
@@ -2740,61 +2740,61 @@
    "plate": 2025,
    "fiber": 410,
    "injected": 100.0,
-   "recovered": 102.27675555690413
+   "recovered": 102.28434535132206
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": 200.0,
-   "recovered": 200.54377547485
+   "recovered": 200.6017044266273
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": 300.0,
-   "recovered": 302.19392162352494
+   "recovered": 302.16167251146516
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": 400.0,
-   "recovered": 401.23951866409766
+   "recovered": 401.3350176422383
   },
   {
    "plate": 2025,
    "fiber": 410,
    "injected": 500.0,
-   "recovered": 501.89240350120315
+   "recovered": 501.8501568843842
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": -500.0,
-   "recovered": -499.50572743485543
+   "recovered": -498.91729474767544
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": -400.0,
-   "recovered": -402.1159627272404
+   "recovered": -402.66665438262646
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": -300.0,
-   "recovered": -300.1223524671706
+   "recovered": -299.60426795705456
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": -200.0,
-   "recovered": -201.41649622698972
+   "recovered": -201.76414827315088
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": -100.0,
-   "recovered": -101.17718707443512
+   "recovered": -100.9825410669395
   },
   {
    "plate": 566,
@@ -2806,325 +2806,325 @@
    "plate": 566,
    "fiber": 558,
    "injected": 100.0,
-   "recovered": 98.22977304798869
+   "recovered": 97.99486107118284
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": 200.0,
-   "recovered": 200.83351149031253
+   "recovered": 201.15497381258913
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": 300.0,
-   "recovered": 298.0763478871273
+   "recovered": 297.5334118455978
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": 400.0,
-   "recovered": 401.18976887282486
+   "recovered": 401.75343845529187
   },
   {
    "plate": 566,
    "fiber": 558,
    "injected": 500.0,
-   "recovered": 498.3249011900775
+   "recovered": 497.7341733899424
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": -500.0,
-   "recovered": -497.89439999129894
+   "recovered": -497.5945017434754
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": -400.0,
-   "recovered": -399.4451021609024
+   "recovered": -399.61118578984264
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": -300.0,
-   "recovered": -297.75415714590287
+   "recovered": -297.49705139583097
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": -200.0,
-   "recovered": -199.74683836095392
+   "recovered": -199.83627187505584
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": -100.0,
-   "recovered": -97.8294076926988
+   "recovered": -97.71892531938622
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": -3.328182174300309e-11
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": 100.0,
-   "recovered": 101.78560607414931
+   "recovered": 101.71880279521545
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": 200.0,
-   "recovered": 201.12980059108068
+   "recovered": 201.31415212944594
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": 300.0,
-   "recovered": 301.21954826587887
+   "recovered": 301.0384985667381
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": 400.0,
-   "recovered": 401.5646690657695
+   "recovered": 401.84960639996166
   },
   {
    "plate": 2653,
    "fiber": 424,
    "injected": 500.0,
-   "recovered": 500.3473678581599
+   "recovered": 500.1538834700493
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": -500.0,
-   "recovered": -499.38836779649205
+   "recovered": -498.9890390093583
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": -400.0,
-   "recovered": -402.0290262841527
+   "recovered": -402.46599788216696
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": -300.0,
-   "recovered": -299.134865072456
+   "recovered": -298.7830010346064
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": -200.0,
-   "recovered": -201.55122378664134
+   "recovered": -201.8114554432624
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": -100.0,
-   "recovered": -99.15236723832635
+   "recovered": -99.01133125205325
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": -6.656364348600619e-11
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": 100.0,
-   "recovered": 100.52931413355043
+   "recovered": 100.36229761262416
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": 200.0,
-   "recovered": 200.86555316442673
+   "recovered": 201.07361705315873
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": 300.0,
-   "recovered": 299.6113280000957
+   "recovered": 299.1775190814044
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": 400.0,
-   "recovered": 401.57099227249455
+   "recovered": 401.9440306040117
   },
   {
    "plate": 2287,
    "fiber": 274,
    "injected": 500.0,
-   "recovered": 499.1187344573277
+   "recovered": 498.6379670090894
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": -500.0,
-   "recovered": -499.71277691491935
+   "recovered": -499.2097230703122
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": -400.0,
-   "recovered": -400.4711881549048
+   "recovered": -401.06880122114694
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": -300.0,
-   "recovered": -300.0723940251959
+   "recovered": -299.6302419685119
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": -200.0,
-   "recovered": -200.25812410254298
+   "recovered": -200.60344356408513
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": -100.0,
-   "recovered": -100.23429849274989
+   "recovered": -100.06269007467489
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": 6.657074891336379e-11
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": 100.0,
-   "recovered": 99.64837528612634
+   "recovered": 99.41823872332327
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": 200.0,
-   "recovered": 200.85523105961633
+   "recovered": 201.11814318614833
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": 300.0,
-   "recovered": 299.8570954228966
+   "recovered": 299.3046224170664
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": 400.0,
-   "recovered": 400.9570238625322
+   "recovered": 401.4166582757804
   },
   {
    "plate": 1776,
    "fiber": 232,
    "injected": 500.0,
-   "recovered": 500.02258633244605
+   "recovered": 499.39107498208966
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": -500.0,
-   "recovered": -494.3204821959295
+   "recovered": -494.1664087159939
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": -400.0,
-   "recovered": -401.7339697720964
+   "recovered": -401.7624029513482
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": -300.0,
-   "recovered": -294.1210056641073
+   "recovered": -294.0652148047785
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": -200.0,
-   "recovered": -200.8158721865323
+   "recovered": -200.83237043915747
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": -100.0,
-   "recovered": -95.48821573488316
+   "recovered": -95.48357772054281
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": 6.656719619968499e-11
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": 100.0,
-   "recovered": 101.02378341455459
+   "recovered": 100.96986351670243
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": 200.0,
-   "recovered": 203.51380765403397
+   "recovered": 203.62202839747604
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": 300.0,
-   "recovered": 298.9771164239857
+   "recovered": 298.9199936082436
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": 400.0,
-   "recovered": 405.7968158029687
+   "recovered": 405.98293795530503
   },
   {
    "plate": 1671,
    "fiber": 209,
    "injected": 500.0,
-   "recovered": 498.7665724924772
+   "recovered": 498.7382649275138
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": -500.0,
-   "recovered": -498.5372834059983
+   "recovered": -498.79378513246365
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": -400.0,
-   "recovered": -400.6084242826083
+   "recovered": -400.4162912129749
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": -300.0,
-   "recovered": -297.9910402245335
+   "recovered": -298.2207445268296
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": -200.0,
-   "recovered": -201.19263474681588
+   "recovered": -201.0567510152142
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": -100.0,
-   "recovered": -97.67871406636458
+   "recovered": -97.81304506441947
   },
   {
    "plate": 1733,
@@ -3136,127 +3136,127 @@
    "plate": 1733,
    "fiber": 486,
    "injected": 100.0,
-   "recovered": 102.3035876553798
+   "recovered": 102.29027664780702
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": 200.0,
-   "recovered": 200.98019863884278
+   "recovered": 200.80105954123903
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": 300.0,
-   "recovered": 301.8270978129076
+   "recovered": 301.94109212668127
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": 400.0,
-   "recovered": 401.7369817353019
+   "recovered": 401.4836107208789
   },
   {
    "plate": 1733,
    "fiber": 486,
    "injected": 500.0,
-   "recovered": 500.72651098210815
+   "recovered": 500.88696273430264
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": -500.0,
-   "recovered": -492.3220621249981
+   "recovered": -492.53230039767095
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": -400.0,
-   "recovered": -398.87468877875335
+   "recovered": -398.7011771723086
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": -300.0,
-   "recovered": -293.1220369471119
+   "recovered": -293.1828042270562
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": -200.0,
-   "recovered": -197.82153239206718
+   "recovered": -197.74676059489119
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": -100.0,
-   "recovered": -96.25150863792898
+   "recovered": -96.31526999021881
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": 0.0,
-   "recovered": 0.0
+   "recovered": -6.656719619968499e-11
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": 100.0,
-   "recovered": 102.34243454576271
+   "recovered": 102.34417309566429
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": 200.0,
-   "recovered": 205.79488200540095
+   "recovered": 205.63230868452536
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": 300.0,
-   "recovered": 301.7906009447802
+   "recovered": 301.864483246756
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": 400.0,
-   "recovered": 408.04687504494365
+   "recovered": 407.8701352016373
   },
   {
    "plate": 1689,
    "fiber": 165,
    "injected": 500.0,
-   "recovered": 501.74036059138734
+   "recovered": 501.9106999152444
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": -500.0,
-   "recovered": -495.5966209419129
+   "recovered": -495.37427456143064
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": -400.0,
-   "recovered": -401.4630172326768
+   "recovered": -401.3035856274845
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": -300.0,
-   "recovered": -294.1103137299954
+   "recovered": -293.87297816059004
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": -200.0,
-   "recovered": -200.44523500654708
+   "recovered": -200.3759351250331
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": -100.0,
-   "recovered": -93.80520203612096
+   "recovered": -93.565983173181
   },
   {
    "plate": 2520,
@@ -3268,61 +3268,61 @@
    "plate": 2520,
    "fiber": 483,
    "injected": 100.0,
-   "recovered": 104.57993847642766
+   "recovered": 104.84433295004298
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": 200.0,
-   "recovered": 201.9794268109682
+   "recovered": 202.12189150872285
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": 300.0,
-   "recovered": 300.99680737859927
+   "recovered": 301.20733435460835
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": 400.0,
-   "recovered": 404.26700560564154
+   "recovered": 404.4934900285337
   },
   {
    "plate": 2520,
    "fiber": 483,
    "injected": 500.0,
-   "recovered": 499.4173137874742
+   "recovered": 499.55308472298634
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": -500.0,
-   "recovered": -499.4982183924943
+   "recovered": -499.53435244218804
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": -400.0,
-   "recovered": -402.32188582215645
+   "recovered": -402.3560084951126
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": -300.0,
-   "recovered": -301.3706109438754
+   "recovered": -301.39311950374173
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": -200.0,
-   "recovered": -201.33590588931156
+   "recovered": -201.33985410778251
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": -100.0,
-   "recovered": -102.70257801513661
+   "recovered": -102.70960571289469
   },
   {
    "plate": 956,
@@ -3334,61 +3334,61 @@
    "plate": 956,
    "fiber": 217,
    "injected": 100.0,
-   "recovered": 96.67240412562904
+   "recovered": 96.65502150052335
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": 200.0,
-   "recovered": 200.95571285299354
+   "recovered": 200.94570867193377
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": 300.0,
-   "recovered": 296.6252123384024
+   "recovered": 296.5944844302888
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": 400.0,
-   "recovered": 400.6990482462256
+   "recovered": 400.6701976081381
   },
   {
    "plate": 956,
    "fiber": 217,
    "injected": 500.0,
-   "recovered": 497.1168117807006
+   "recovered": 497.0808763057498
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": -500.0,
-   "recovered": -497.0927209259154
+   "recovered": -496.9363614827997
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": -400.0,
-   "recovered": -402.62850359253525
+   "recovered": -402.814572279083
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": -300.0,
-   "recovered": -297.3089897669943
+   "recovered": -297.1714117286467
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": -200.0,
-   "recovered": -201.64200543064683
+   "recovered": -201.74629789062647
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": -100.0,
-   "recovered": -98.78149827683451
+   "recovered": -98.74708917657794
   },
   {
    "plate": 461,
@@ -3400,61 +3400,61 @@
    "plate": 461,
    "fiber": 64,
    "injected": 100.0,
-   "recovered": 98.74606123580995
+   "recovered": 98.63355755641527
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": 200.0,
-   "recovered": 201.8290456877762
+   "recovered": 201.91360203706452
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": 300.0,
-   "recovered": 297.4626235040256
+   "recovered": 297.25982102941646
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": 400.0,
-   "recovered": 402.93208655008414
+   "recovered": 403.0800331542205
   },
   {
    "plate": 461,
    "fiber": 64,
    "injected": 500.0,
-   "recovered": 497.3644799939841
+   "recovered": 497.16053125633323
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": -500.0,
-   "recovered": -496.23975549176185
+   "recovered": -496.23406500610497
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": -400.0,
-   "recovered": -402.5469678535777
+   "recovered": -402.7308180323841
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": -300.0,
-   "recovered": -296.13797847937457
+   "recovered": -296.17547993669484
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": -200.0,
-   "recovered": -201.93295277425798
+   "recovered": -202.03019859016177
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": -100.0,
-   "recovered": -97.2580967082847
+   "recovered": -97.3782557334118
   },
   {
    "plate": 1285,
@@ -3466,61 +3466,61 @@
    "plate": 1285,
    "fiber": 267,
    "injected": 100.0,
-   "recovered": 99.96104158678857
+   "recovered": 99.68024188578401
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": 200.0,
-   "recovered": 202.2342486762907
+   "recovered": 202.22254911395575
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": 300.0,
-   "recovered": 298.5145105251754
+   "recovered": 298.24780207190173
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": 400.0,
-   "recovered": 404.1087552096248
+   "recovered": 404.1180593407554
   },
   {
    "plate": 1285,
    "fiber": 267,
    "injected": 500.0,
-   "recovered": 497.8166395295383
+   "recovered": 497.6007159288428
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": -500.0,
-   "recovered": -497.5413493859724
+   "recovered": -497.3257136580863
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": -400.0,
-   "recovered": -398.15254172377297
+   "recovered": -398.61750589905057
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": -300.0,
-   "recovered": -296.5293553937852
+   "recovered": -296.3369212459549
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": -200.0,
-   "recovered": -199.2846114920443
+   "recovered": -199.55409553760106
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": -100.0,
-   "recovered": -95.83007857551884
+   "recovered": -95.72948733312236
   },
   {
    "plate": 1204,
@@ -3532,61 +3532,61 @@
    "plate": 1204,
    "fiber": 416,
    "injected": 100.0,
-   "recovered": 104.44519917573585
+   "recovered": 104.3510035547336
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": 200.0,
-   "recovered": 200.78941862762252
+   "recovered": 200.88250542509502
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": 300.0,
-   "recovered": 304.0584122581009
+   "recovered": 303.7374714947304
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": 400.0,
-   "recovered": 402.2176284544925
+   "recovered": 402.4213538328311
   },
   {
    "plate": 1204,
    "fiber": 416,
    "injected": 500.0,
-   "recovered": 502.80190630472765
+   "recovered": 502.37395586215774
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": -500.0,
-   "recovered": -499.42071044841964
+   "recovered": -499.3601241795699
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": -400.0,
-   "recovered": -398.8378581543428
+   "recovered": -398.98839581093523
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": -300.0,
-   "recovered": -299.10909427844445
+   "recovered": -299.078447520327
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": -200.0,
-   "recovered": -199.93129141394925
+   "recovered": -200.03517036526333
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": -100.0,
-   "recovered": -98.72819715273711
+   "recovered": -98.76158855057564
   },
   {
    "plate": 984,
@@ -3598,34 +3598,34 @@
    "plate": 984,
    "fiber": 417,
    "injected": 100.0,
-   "recovered": 101.5622739203867
+   "recovered": 101.45407889921421
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": 200.0,
-   "recovered": 199.72233761986257
+   "recovered": 199.764112077234
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": 300.0,
-   "recovered": 301.60327993018666
+   "recovered": 301.4533890254179
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": 400.0,
-   "recovered": 400.23611787853497
+   "recovered": 400.31411137463215
   },
   {
    "plate": 984,
    "fiber": 417,
    "injected": 500.0,
-   "recovered": 501.2631962149733
+   "recovered": 501.1162702026086
   }
  ],
- "E_median_abs_error_kms": 1.2919164113822248,
+ "E_median_abs_error_kms": 1.394042527337234,
  "E_wrong_sign": 0,
  "C_noise_draws": 200,
  "C_noise_classified": 0,

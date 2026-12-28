@@ -171,3 +171,27 @@ def test_velocity_is_c_z() -> None:
     fit = fit_template(observed(STAR_LINES, 0.001), templates()[0])
     if not np.isclose(fit.velocity, C_KMS * fit.z):
         raise AssertionError(fit)
+
+
+def test_a_shifted_pixel_carries_the_variance_of_its_interpolation() -> None:
+    weight = np.where(np.arange(len(LOGLAM)) % 2, 100.0, 1.0)
+    half_pixel = C_KMS * (10.0**0.5e-4 - 1)
+    moved = doppler(make_record(LOGLAM, np.full(len(LOGLAM), 10.0), weight), half_pixel).weight[5:-5]
+    if not np.allclose(moved, 1 / 0.2525, rtol=0.01):
+        raise AssertionError((moved.min(), moved.max()))
+
+
+def test_a_grid_whose_small_errors_add_up_is_refused() -> None:
+    drifting = LOGLAM[0] + 1.04e-4 * np.arange(len(LOGLAM))
+    with pytest.raises(ValueError, match="not uniform"):
+        make_record(drifting, np.full(len(LOGLAM), 10.0), np.ones(len(LOGLAM)))
+
+
+def test_the_continuum_past_the_last_good_pixel_is_the_median_of_real_ones() -> None:
+    noise = np.random.default_rng([TEST_SEED, 11]).standard_normal((400, 1000))
+    weight = np.where(np.arange(1000) < 500, 1.0, 0.0)
+    pairs = [continuum(make_record(LOGLAM[:1000], 10 + row, weight)) for row in noise]
+    level, error = (np.array([pair[k] for pair in pairs]) for k in (0, 1))
+    ratio = level[:, 619].std() / error[0, 619]
+    if not 0.8 < ratio < 1.2 or np.isfinite(level[:, 640:]).any():
+        raise AssertionError(ratio)

@@ -17,7 +17,7 @@ numbers; its missing errors are now null, since JSON has no NaN.
 | B, redshift within 0.003 (1 + z) | at least 51 of 60 | 60 of 60 | holds |
 | C, noise-only spectra classified | at most 4 of 200 | 0 of 200 | holds |
 | D, three mutants | each caught | each caught, on synthetic spectra in `tests/gororoba_quantum/test_spectra.py` | holds |
-| E, injected -500 to 500 km/s in stars | median error below 30 km/s, signs right | median 1.3 km/s, 0 wrong signs | holds |
+| E, injected -500 to 500 km/s in stars | median error below 30 km/s, signs right | median 1.4 km/s, 0 wrong signs | holds |
 
 The noise threshold is 24 (predicted between 20 and 60): 5 of 1000 development noise spectra are classified at it,
 the 0.5 percent the rule allows ([calibration.json](calibration.json)).

@@ -21,6 +21,7 @@ import math
 import os
 import sys
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -140,15 +141,16 @@ def observed_map(disk: Disk, east: np.ndarray, north: np.ndarray) -> np.ndarray:
     return model_map(disk, east, north) + disk.noise
 
 
-def fit_disk(
+def fit_from(
     data: np.ndarray,
     mask: np.ndarray,
     beam_fwhm: float,
     east: np.ndarray,
     north: np.ndarray,
-    sigma: np.ndarray | None = None,
-) -> dict[str, Any]:
-    """Least-squares fit of the five parameters, four starting position angles, the best cost kept."""
+    sigma: np.ndarray | None,
+    pa0: float,
+) -> Any:
+    """Least-squares fit of the five parameters from one starting position angle."""
     kernel = beam_kernel(beam_fwhm)
     valid = ~mask
     obs = data[valid]
@@ -164,22 +166,31 @@ def fit_disk(
 
     lower = [-1000.0, -np.inf, math.radians(5.0), 0.0, 0.5]
     upper = [1000.0, np.inf, math.radians(85.0), 1000.0, 50.0]
-    best = None
-    for pa0 in np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS)):
-        x0 = np.array([float(np.median(obs)), pa0, math.radians(50.0), 200.0, 5.0])
-        res = least_squares(
-            residual,
-            x0,
-            jac=slopes,
-            bounds=(lower, upper),
-            x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
-            xtol=1e-6,
-            ftol=1e-6,
-            gtol=1e-6,
-            max_nfev=200,
-        )
-        if best is None or res.cost < best.cost:
-            best = res
+    return least_squares(
+        residual,
+        np.array([float(np.median(obs)), pa0, math.radians(50.0), 200.0, 5.0]),
+        jac=slopes,
+        bounds=(lower, upper),
+        x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
+        xtol=1e-6,
+        ftol=1e-6,
+        gtol=1e-6,
+        max_nfev=200,
+    )
+
+
+def fit_disk(
+    data: np.ndarray,
+    mask: np.ndarray,
+    beam_fwhm: float,
+    east: np.ndarray,
+    north: np.ndarray,
+    sigma: np.ndarray | None = None,
+) -> dict[str, Any]:
+    """The fit of least cost over the starting position angles."""
+    angles = np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS))
+    fits = parallel.ordered_map(partial(fit_from, data, mask, beam_fwhm, east, north, sigma), angles, min_items=2)
+    best = min(fits, key=lambda fit: fit.cost)
     jac = best.jac
     cov = np.linalg.pinv(jac.T @ jac)
     pa_sigma = math.degrees(math.sqrt(max(cov[1, 1], 0.0)))

@@ -62,3 +62,14 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | At the 85-degree bound the slopes for the systemic and the rotation speed keep rounding spikes | boundary: a step ten times larger moves the angle's error by 0.3 percent there, and by under 0.01 percent on three of the five disks that once collapsed |
 | Resampling keeps weight within 0.001 of a pixel beside a masked one; the continuum error is low across a masked gap of 150 pixels | open: raised without a check on real files; both belong with the mask |
 | MIN_PIXELS counts pixels, not one stretch | agree: that is the stated rule |
+
+## Hosted Codex round on head 8e4c2b153
+
+| Finding | Disposition |
+|---|---|
+| The four starts of a disk fit run one after another | fixed: they go through parallel.py, which stays serial inside a worker; four disks give the retained numbers bit for bit |
+| A shifted spectrum carries interpolated weights, not the variance of the interpolated flux | fixed, with a test at half a pixel; test E's median error moves from 1.29 to 1.39 km/s, and every other number of held_out.json stays |
+| Small errors of the wavelength step add up past the check | fixed: the whole grid is compared, with a test |
+| Past the last good pixel the continuum repeats that pixel and understates its error | fixed: the median takes good pixels alone, with a test; this also settles the masked gap named above |
+
+The first fix of the resampling also settles the 0.001 margin beside a masked pixel, named above.
