@@ -88,6 +88,41 @@ def two_term(dim):
     }
 
 
+def random_table(dim):
+    """Signs from digest bytes with row and column 0 positive, a table that is no Cayley-Dickson algebra."""
+    raw = b"".join(hashlib.sha256(f"{dim}-{i}".encode()).digest() for i in range(dim * dim // 32 + 1))
+    table = 1 - 2 * (np.frombuffer(raw, dtype=np.uint8)[: dim * dim] & 1).astype(np.int64).reshape(dim, dim)
+    table[0], table[:, 0] = 1, 1
+    return table
+
+
+def norm_failures(table):
+    """Walsh vectors h whose map a -> a h is no multiple of an isometry."""
+    dim, k = len(table), np.arange(len(table))
+    failures = 0
+    for h in walsh(dim):
+        right = np.zeros((dim, dim), dtype=np.int64)
+        for i in range(dim):
+            right[i ^ k, i] = table[i] * h
+        failures += not np.array_equal(right.T @ right, dim * np.eye(dim, dtype=np.int64))
+    return failures
+
+
+def cz_phases(bits, pairs):
+    """Operands whose mean or variance over all graph-state sign vectors differs from 2 dim and 16 N."""
+    dim = 2**bits
+    x = (np.arange(dim)[:, None] >> np.arange(bits)) & 1
+    edges = np.array([x[:, i] * x[:, j] for i, j in combinations(range(bits), 2)])
+    chosen = (np.arange(2 ** len(edges))[:, None] >> np.arange(len(edges))) & 1
+    h, table = 1 - 2 * ((chosen @ edges) % 2), signs(dim)
+    failures = 0
+    for i, j in pairs:
+        lmat = left(table, {i: 1, j: 1})
+        values = ((h @ lmat.T) ** 2).sum(axis=1)
+        failures += not (values.mean() == 2 * dim and values.var() == 16 * (dim - rank(lmat)))
+    return {"graph_states": len(h), "operands": len(pairs), "failures": failures}
+
+
 def four_term():
     table, seen = signs(32), {}
     for support in ((1, 10, 18, 25), (1, 8, 18, 27)):
@@ -106,9 +141,16 @@ def shares(u):
     return total, diagonal, 1 - diagonal / total
 
 
+def within(u, days, limit):
+    """Part of the scatter held by pairs of bins at most limit days apart."""
+    u = np.nan_to_num(u - np.nanmean(u, axis=0))
+    covariance = u.T @ u
+    return round(float(covariance[np.abs(days[:, None] - days) <= limit].sum() / covariance.sum()), 2)
+
+
 def tess(field):
     with np.load(BINS / f"{field}-gls.npz") as data:
-        a, v = data["amplitudes"][1:85], data["variances"][1:85]
+        a, v, days = data["amplitudes"][1:85], data["variances"][1:85], data["time"]
     good = np.isfinite(a) & np.isfinite(v) & (v > 0)
     w = np.where(good, 1 / np.where(good, v, 1), 0)
     u = np.where(good, a * w, np.nan) / np.sqrt(w.sum(axis=1))[:, None]
@@ -123,6 +165,7 @@ def tess(field):
         "rms_from_the_diagonal": round(float(np.sqrt(diagonal)), 3),
         "coherent_share": round(float(share), 3),
         "jackknife_error": round(float(error), 3),
+        "part_within_days": {str(q): within(u, days[good.any(axis=0)], q) for q in (0.26, 0.5, 1, 2, 5)},
     }
 
 
@@ -159,6 +202,14 @@ def main():
     record = {
         "two_term": {str(d): two_term(d) for d in (8, 16, 32, 64)},
         "four_term_nullities_by_variance": four_term(),
+        "walsh_vectors_without_the_norm_law": {
+            str(d): {"cayley_dickson": norm_failures(signs(d)), "random_table": norm_failures(random_table(d))}
+            for d in (8, 16, 32, 64, 128)
+        },
+        "cz_phases": {
+            "16": cz_phases(4, list(combinations(range(16), 2))),
+            "32": cz_phases(5, list(combinations(range(32), 2))),
+        },
         "tess": {f: tess(f) for f in FIELDS},
     }
     text = json.dumps(record, indent=1) + "\n"

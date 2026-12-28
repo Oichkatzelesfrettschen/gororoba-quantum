@@ -48,3 +48,16 @@ that every mesh shares, without shot noise. The mean square less the shot varian
 - C2. Blocks of p = 0 or 1 have zero first derivative, so their error is quadratic and has one sign: F / (F + V) is at least 0.5.
 - Falsifier of the rule "a new realization acts as a Pauli frame does": C1 fails. Falsifier of its stated limit: C2 fails.
 - What it decides: averaging over compilation seeds pays for first-order readings and leaves a floor in dark outputs.
+
+## Part D: does the calibration's output transmission explain the error tied to a slot?
+
+Written after part C and its split by slot were read, and before any count is divided by `t_out`. The mode-swap jobs were
+sent with an empty mitigation list, so the server divided nothing. Each `submission.json` holds the `t_out` of 24 modes read at
+submission.
+
+Method: divide the count of each mode by its `t_out`, form the share of each half block again and repeat the split of part C
+by slot. No parameter is fitted.
+
+- D1. The mean error product between meshes of one slot falls from 0.0028 to below 0.0014.
+- D2. As a control, the `t_out` values taken in reverse order of the modes leave it above 0.0014.
+- Falsifier of "output efficiency makes the slot error": D1 fails. If D2 fails too, the division acts for another reason.

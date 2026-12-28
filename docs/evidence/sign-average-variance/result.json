@@ -44,41 +44,110 @@
    16
   ]
  },
+ "walsh_vectors_without_the_norm_law": {
+  "8": {
+   "cayley_dickson": 0,
+   "random_table": 8
+  },
+  "16": {
+   "cayley_dickson": 0,
+   "random_table": 16
+  },
+  "32": {
+   "cayley_dickson": 0,
+   "random_table": 32
+  },
+  "64": {
+   "cayley_dickson": 0,
+   "random_table": 64
+  },
+  "128": {
+   "cayley_dickson": 0,
+   "random_table": 128
+  }
+ },
+ "cz_phases": {
+  "16": {
+   "graph_states": 64,
+   "operands": 120,
+   "failures": 0
+  },
+  "32": {
+   "graph_states": 1024,
+   "operands": 496,
+   "failures": 0
+  }
+ },
  "tess": {
   "tno2-19": {
    "mean_snr": 0.039,
    "rms_snr_about_the_common_part": 5.381,
    "rms_from_the_diagonal": 2.534,
    "coherent_share": 0.778,
-   "jackknife_error": 0.079
+   "jackknife_error": 0.079,
+   "part_within_days": {
+    "0.26": 0.64,
+    "0.5": 0.79,
+    "1": 0.89,
+    "2": 0.92,
+    "5": 0.91
+   }
   },
   "tno2-59": {
    "mean_snr": -11.214,
    "rms_snr_about_the_common_part": 13.54,
    "rms_from_the_diagonal": 5.661,
    "coherent_share": 0.825,
-   "jackknife_error": 0.019
+   "jackknife_error": 0.019,
+   "part_within_days": {
+    "0.26": 0.62,
+    "0.5": 0.78,
+    "1": 0.98,
+    "2": 1.01,
+    "5": 1.0
+   }
   },
   "tno2-73": {
    "mean_snr": -1.02,
    "rms_snr_about_the_common_part": 4.657,
    "rms_from_the_diagonal": 2.049,
    "coherent_share": 0.806,
-   "jackknife_error": 0.037
+   "jackknife_error": 0.037,
+   "part_within_days": {
+    "0.26": 0.62,
+    "0.5": 0.79,
+    "1": 1.07,
+    "2": 1.12,
+    "5": 1.04
+   }
   },
   "ed138-39": {
    "mean_snr": -1.773,
    "rms_snr_about_the_common_part": 4.097,
    "rms_from_the_diagonal": 1.979,
    "coherent_share": 0.767,
-   "jackknife_error": 0.067
+   "jackknife_error": 0.067,
+   "part_within_days": {
+    "0.26": 0.79,
+    "0.5": 0.96,
+    "1": 1.19,
+    "2": 1.13,
+    "5": 1.06
+   }
   },
   "ed138-66": {
    "mean_snr": -0.087,
    "rms_snr_about_the_common_part": 5.386,
    "rms_from_the_diagonal": 2.299,
    "coherent_share": 0.818,
-   "jackknife_error": 0.032
+   "jackknife_error": 0.032,
+   "part_within_days": {
+    "0.26": 0.64,
+    "0.5": 0.78,
+    "1": 0.89,
+    "2": 0.92,
+    "5": 0.9
+   }
   }
  }
 }

@@ -1,0 +1,54 @@
+{
+ "none": {
+  "same_slot": {
+   "blocks": 14,
+   "shared_part": 0.00281,
+   "error": 0.00074
+  },
+  "other_slot": {
+   "blocks": 14,
+   "shared_part": 0.00093,
+   "error": 0.00093
+  },
+  "mean_error": 0.026,
+  "rms_error": 0.0731
+ },
+ "t_out": {
+  "same_slot": {
+   "blocks": 14,
+   "shared_part": 0.00083,
+   "error": 0.00045
+  },
+  "other_slot": {
+   "blocks": 14,
+   "shared_part": 0.00073,
+   "error": 0.00079
+  },
+  "mean_error": 0.0117,
+  "rms_error": 0.0577
+ },
+ "reversed": {
+  "same_slot": {
+   "blocks": 14,
+   "shared_part": 0.00649,
+   "error": 0.00258
+  },
+  "other_slot": {
+   "blocks": 14,
+   "shared_part": -0.00061,
+   "error": 0.00129
+  },
+  "mean_error": 0.0283,
+  "rms_error": 0.0956
+ },
+ "slot_error_on_t_out": {
+  "slots": 28,
+  "slope": 0.8,
+  "slope_error_by_matrix": 0.15,
+  "correlation": 0.71,
+  "spread_over_meshes": {
+   "none": 0.0534,
+   "t_out": 0.0544
+  }
+ }
+}

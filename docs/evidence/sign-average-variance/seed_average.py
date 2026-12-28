@@ -63,6 +63,36 @@ def errors():
     return out
 
 
+def slots():
+    """Half blocks: the mean error product of two meshes, by whether they use the same output slot."""
+    data = swap.collect_cells(swap.load_runs(sorted(RUNS.glob("*-qpu_belenos-belenos_mode_swap_interleaved-job-*"))))
+    pooled = defaultdict(lambda: [0, 0])
+    for (key, layout, *_), cell in data["cells"].items():
+        if data["info"][key]["p"] == 0.5:
+            pooled[key, layout, cell["mesh"]][0] += cell["hit"]
+            pooled[key, layout, cell["mesh"]][1] += cell["n"]
+    rows = defaultdict(list)
+    for (key, layout, mesh), (hit, n) in sorted(pooled.items(), key=str):
+        rows[key].append((layout, mesh, hit / n - 0.5))
+    return by_slot(rows)
+
+
+def by_slot(rows):
+    """Mean product of the errors of two meshes of a block, over the blocks, for one slot and for two."""
+    found = {"same_slot": [], "other_slot": []}
+    for block in rows.values():
+        pairs = [(a, b) for i, a in enumerate(block) for b in block[:i] if a[1] != b[1]]
+        for name, same in (("same_slot", True), ("other_slot", False)):
+            products = [a[2] * b[2] for a, b in pairs if (a[0] == b[0]) == same]
+            found[name].append(sum(products) / len(products))
+    out = {}
+    for name, v in found.items():
+        mean = sum(v) / len(v)
+        error = (sum((x - mean) ** 2 for x in v) / (len(v) * (len(v) - 1))) ** 0.5
+        out[name] = {"blocks": len(v), "shared_part": round(mean, 5), "error": round(error, 5)}
+    return out
+
+
 def self_test():
     shared = {k: [(0.1, 0.0), (0.1, 0.0)] for k in range(4)}
     random = {k: [(0.1, 0.0), (-0.1 if k % 2 else 0.1, 0.0)] for k in range(8)}
@@ -79,7 +109,9 @@ def main():
     if args.self_test:
         self_test()
         return
-    text = json.dumps({name: split(blocks) for name, blocks in errors().items()}, indent=1) + "\n"
+    record = {name: split(blocks) for name, blocks in errors().items()}
+    record["half_by_slot"] = slots()
+    text = json.dumps(record, indent=1) + "\n"
     path = HERE / "seed-average.json"
     if args.check:
         if path.read_text() != text:
