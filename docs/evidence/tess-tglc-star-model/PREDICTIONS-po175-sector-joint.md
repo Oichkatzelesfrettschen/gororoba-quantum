@@ -94,3 +94,44 @@ Predictions.
 The filter takes 12 s on a sector 59 crop, almost all in the per-pixel background clean.  A plant recleans only the
 pixels it touches, about 2 s.  768 plants come to about 25 minutes on one worker.  A run past 40 minutes stops and
 reports the unit cost.
+
+## Addendum: repair readings after an outside review
+
+Written after the results were read and after a review of them.  This is a repair with the answer known.  No new data
+is fetched and no seed is drawn.  The predictions above and their verdicts stand.  Every reading below is exploratory.
+
+Known before this addendum, from the review:
+
+- A sector 19 value of 7.167, the largest reversed V4 core maximum, gives D3 = 4.17 against D2 = 3.51 under the core
+  controls.  With the forward backgrounds maximum against a constant 8.437, D3 - D2 is 0.037.
+- Of 64 displaced maps, 2, 3 and 2 pass both rules in sectors 59, 73 and 86 when each is ranked against the other 63.
+  4, 4 and 16 of them overlap the target map.
+- A ZTF-only orbit covariance gives 1-sigma ellipses near 0.08 by 0.056 arcsec at sector 59 and 0.12 by 0.09 arcsec at
+  sector 86, and the two positions lie more than 1000 and 230 sigma from the orbit.
+
+Readings and their rules.
+
+- R-1, noise maximum.  Each version of Part A whose sector 19 target is a search maximum is read again with z19 replaced
+  by the largest reversed value that its controls draw on: 7.167 (core, detector, unselected controls) and the largest
+  over the four variants (backgrounds).  Also read: the z19 at which D3 equals D2 under the core controls, and how many
+  of the 64 reversed V4 core maxima pass the growth rule when each is put as z19.  Control: under the constant detector
+  control, D3 - D2 = (z19 - 7.167) / sd(c59 + c73), so the noise maximum gives D3 = D2.  Predicted: core D 4.16 to 4.18;
+  D3 = D2 at a z19 of 6.0 to 6.2; 20 to 44 of the 64 maxima pass; backgrounds noise D within 0.1 of 4.59.  Against it:
+  any value outside, or a noise maximum at 7.167 that does not pass the growth rule under the core controls.
+- R-2, repeated controls.  A constant control column is paired once, not 64 times, because 64 copies of the same 64
+  values shrink the sample standard deviation.  Predicted: detector D over all pairings equals D over 64, 3.821; no other
+  version changes.
+- R-3, the retained check.  check recomputes every value of localize.json that the retained tables determine.  The tables
+  hold 6 decimals, so the tolerance is 1e-5; the joint record keeps 1e-9.  Predicted: the unchanged record passes, and a
+  change of 0.001 to position, zmax, K, coverage, radius_px, q05 or excluded_share fails.
+- R-4, false localization under both rules.  The 64 displaced maps of each sector are computed again to keep their peak
+  positions.  A displaced map passes if its peak lies within 4 px on both axes and at most 3 of the other 63 maxima reach
+  it.  Two maps overlap if their centers differ by less than 10 px on both axes.  Control: the recomputed maxima equal the
+  retained ones within 1e-5.  Predicted: 2, 3, 2.  Against it: other counts.
+- R-5, distance from the orbit.  Fitter A on the ZTF places alone (fitter B as a cross-check) gives the covariance at the
+  middle bin of each sector, projected for a ground observer; the observer changes a covariance at 39 au by about one part
+  in ten thousand.  The offset from the orbit is the map offset from the JPL track plus the JPL-element place less the
+  fitted place.  Sector 86 has no sky direction, so its distance is the lower bound of offset length over the major axis,
+  with the pixel scale read from the retained track and Horizons table.  Predicted: major axis 0.06 to 0.10 arcsec at
+  sector 59 and 0.09 to 0.15 at sector 86; JPL less orbit under 1 arcsec; sector 59 more than 500 sigma and sector 86
+  more than 150 sigma.  Against it: any value outside, or sector 59 within 5 sigma.
