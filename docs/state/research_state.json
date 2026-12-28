@@ -4900,6 +4900,34 @@
       "run": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels",
       "family": "level 2 of QB8 on Garnet",
       "question": "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, and does that share reach the 0.1 that the reanalysis of the coupler check needs?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T200340Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T201346Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job after its second build?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-c",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T202616Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job after its third build?"
+    },
+    {
+      "id": "iqm-garnet-loss-by-setting",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Do pulses beside a CZ, the gates alone, the first gate or the switching of couplers make the center of a Garnet star lose its excitation?"
     }
   ],
   "claims": [

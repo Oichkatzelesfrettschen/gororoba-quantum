@@ -4420,6 +4420,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_loss_setting_case.py analyze results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings | cmp - results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json",
+      "name": "core-iqm-loss-setting-result",
+      "seconds": 6.0,
+      "replays": [
+        "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-level2-by-end/level2_by_end.py --check docs/evidence/iqm-garnet-level2-by-end/result.json",
+      "name": "core-iqm-level2-by-end",
+      "seconds": 6.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-level2-by-end/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,

@@ -10459,6 +10459,74 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-pulses-beside-a-gate-absent",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28 the loss of QB8 that pulses beside a CZ add to the losses of pulses and gates apart is 0.026 beyond the published errors, with a standard error of 0.025. The rule fixed before the run reads it as absent, against the prediction of the case.",
+      "boundary": "One job on calibration set 029f43ff. The verdict is close: 3 errors reach 0.099, and 0.1 is the limit. It does not refuse an effect of 0.05. The earlier loss of about 0.05 a gate was read on another calibration set.",
+      "documents": [
+        "results/iqm/proposals/loss-by-setting-garnet/RESULT.md",
+        "results/iqm/proposals/loss-by-setting-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json",
+          "sha256": "a4891062ac3be87f08e044dc1f45cdf8132307ca59df706f069083c462195ba2"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/prediction.json",
+          "sha256": "6a5fafe27933199514e764388a4f4e3d11b4291e5166f1efc6ecb3a647dcefdd"
+        }
+      ],
+      "gates": {
+        "core-iqm-loss-setting-result": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-loss-by-setting"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-center-reaches-level-2-at-cz",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job, in trains of 8 and 16 CZ gates over three couplers without pulses between them, the errors of the center QB8 and of its leaves come together when the center should end in 0 (summed covariance 0.077 and 0.104) and much less when it should end in 1 (0.011 and 0.026), 12.9 and 13.7 standard errors apart; trains without gates show no gap. A center in level 2 with its leaf in 0 does this. The gap puts about 0.08 of the shots there after 16 gates.",
+      "boundary": "Predicted on retained shots after the wrong shares had been read and before the joint counts by end. One job, one calibration set. Level 2 was not read; that it reads as 1 is an assumption. Leakage at CZ gates of this kind is known.",
+      "documents": [
+        "docs/evidence/iqm-garnet-level2-by-end/README.md",
+        "docs/evidence/iqm-garnet-level2-by-end/PREDICTION.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "docs/evidence/iqm-garnet-level2-by-end/result.json",
+          "sha256": "e5d7d55cc945231f5e62f375c11d28db74fac4205cec65a5e12d3cf68b7d8382"
+        }
+      ],
+      "gates": {
+        "core-iqm-level2-by-end": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-loss-by-setting"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }

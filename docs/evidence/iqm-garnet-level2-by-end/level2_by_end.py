@@ -45,19 +45,19 @@ def analyze() -> dict[str, Any]:
     stars = json.loads((RUN / "prediction.json").read_text(encoding="utf-8"))["stars"]
     rows: dict[tuple[int, str, int], list[tuple[Array, float]]] = collections.defaultdict(list)
     for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
-        pulses, couplers, gates, end, where, _ = Path(row["file"]).stem.split("-")
+        pulses, couplers, gates, last, where, _ = Path(row["file"]).stem.split("-")
         if where in ("first", "second"):
             continue
         bits = np.zeros(8, dtype=int)
-        bits[[case.CENTER, 4 + case.CENTER]] = int(end[1])
+        bits[[case.CENTER, 4 + case.CENTER]] = int(last[1])
         wrong = (np.asarray(measured["m"]) != bits).astype(float)
         for n in range(len(stars)):
             mine = wrong[:, 4 * n : 4 * n + 4]
-            rows[n, f"{pulses}-{couplers}-{gates}", int(end[1])].append((of_circuit(mine), shot_error(mine)))
+            rows[n, f"{pulses}-{couplers}-{gates}", int(last[1])].append((of_circuit(mine), shot_error(mine)))
     out: dict[str, Any] = {}
     for n, patch in enumerate(stars):
         table = {}
-        cells = sorted({cell for m, cell, _ in rows if m == n})
+        cells: list[str] = sorted({cell for m, cell, _ in rows if m == n})
         spread = [np.var([v[4:].sum() for v, _ in rows[n, cell, end]], ddof=1) for cell in cells for end in (0, 1)]
         between = float(np.mean(spread))  # shots included
         for cell in cells:
