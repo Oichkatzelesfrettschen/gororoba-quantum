@@ -15,6 +15,10 @@ together on one calibration:
 | Peak memory | 3.11 GB | 2.16 GB | 2.17 GB | 3.18 GB |
 
 Each changed run started with the original run beside it, so columns one and two form a pair, as do three and four.
+
+The committed code ran alone afterwards at a load average of 24 to 30: 209 s of CPU time, 2 min 30 s of wall time and
+2.22 GB, with equal circuits and predictions. The backend had published a new calibration time by then; every
+calibration value the plan reads was equal.
 `isa.qpy.sha256` is equal. In `record.json` every circuit, placement, score and predicted number is equal; the fields
 that differ are times, the commit, the run id and digest, Aer's thread report and the declared
 `parallel_experiments`.
