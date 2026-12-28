@@ -1,9 +1,10 @@
 # Prediction record: the camera 3 CCD 2 forward peak in TESS sector 20
 
-Written before any sector 20 pixel is requested. Revised twice, both times before any request: after the first
+Written before any sector 20 pixel is requested. Revised three times, each before any request: after the first
 outside reader showed that the first method (a family search against five null draws) does not fit a family that
-stays one bundle of tracks, and after the second reader showed an exclusion narrower than the bundle and an
-outcome list with gaps. The earlier texts are in this file's history.
+stays one bundle of tracks; after the second reader showed an exclusion narrower than the bundle and an outcome
+list with gaps; and after a rehearsal on a stand-in shaped like the sector 20 bundle recovered fewer injections
+at 0.40 e/s than the power prediction then stated. The earlier texts are in this file's history.
 
 The peak is the forward maximum of the blind search of sector 19 camera 3 CCD 2 at raw column 213, row 1966,
 trial distance 77.812 au, tangential heliocentric velocity (-3.172789e-04, 6.345577e-04) au/day east and north. It
@@ -74,7 +75,9 @@ flux:
 - Null: the same statistic with the whole bundle moved by every integer offset up to 24 px on each axis, outside
   an exclusion (Chebyshev) of 5 px plus the largest spread of the members' stacked pixels in one bin on one axis,
   so that a placement left in the null reads no pixel of the family's place in the same bin. The spread is about 10 px in sector 20 (the last day's 9.7 rows), which leaves about 1,300 of the 2,401
-  places. The rank is p = (1 + places at or above S) / (1 + places with a score). The read takes no random draw.
+  places. The rank is p = (1 + places at or above S) / (1 + places with a score). The normalization takes its 24 trial
+  tracks by the engine's fixed seed (`NULL_TRACK_SEED`, index 0 of the quantum random draw of 2026-12-20); the
+  read takes no other random draw.
   hypothesis: the family's place is exchangeable with the other places of the cutout under the null. The places
   share one background fit, neighboring places share pixels, and the normalization pools over a box of 101 px,
   wider than the cutout's 77 rows, so it is close to one scale for the whole cutout. p is therefore the rank of
@@ -91,19 +94,29 @@ flux:
   evenly. Each injection follows a member's track exactly; a body between members lies within 1 px of a member
   where the neighbor rule holds, a loss these injections do not measure. The rates are the power for 16 member
   tracks at 16 places, an upper estimate for a body elsewhere in the family.
-- Rehearsal (exploratory, sector 19 pixels only, run before this revision): the read on two 77 by 126 stand-ins
-  cut from the sector 19 cutout of camera 3 CCD 2 (its rows 5 to 81 and 85 to 161, at least 12 rows from the
-  peak's row 173), the family's sector 19 tracks moved to their centers. Without injection the places read p 0.63 and 0.19 forward, 0.46 and 0.59
-  reversed, and 0 and 1 of 16 displaced places reach p at or below 0.01. Recovered: 6 and 9 of 16 at 0.26 e/s, 15
-  and 16 at 0.40, 16 and 16 at 0.50 and at 0.72 e/s. The sector 19 family is a single trial on those stand-ins,
-  with an exclusion of 5 px and 2,280 places; in sector 20 the bundle takes the largest of more trials, which
-  raises the score of every place, and sector 20 is another CCD. The rates carry over as an expectation only.
+- Rehearsal (exploratory, sector 19 pixels only, the code of this revision): the read on three 77 by 126
+  stand-ins cut from the sector 19 cutout of camera 3 CCD 2, at least 12 rows from the peak's row 173.
+
+  | Stand-in | Exclusion, places | p forward, reversed | Recovered of 16 at 0, 0.26, 0.40, 0.50 e/s | Median score at those fluxes |
+  |---|---|---|---|---|
+  | rows 5 to 81, the family's sector 19 tracks | 7 px, 2,176 | 0.64, 0.46 | 0, 6, 15, 16 | 2.0, 3.7, 4.9, 5.8 |
+  | rows 85 to 161, the family's sector 19 tracks | 7 px, 2,176 | 0.19, 0.58 | 1, 9, 16, 16 | 2.2, 3.7, 4.9, 5.8 |
+  | rows 5 to 81, a bundle shaped like sector 20 | 15 px, 1,440 | 0.88, 0.35 | 0, 5, 10, 16 | 2.7, 3.5, 4.6, 5.4 |
+
+  The third stand-in lays tess-point tracks of 675 grid members over sector 20 on the sector 19 bins (largest
+  spread in one bin 3.4 columns and 9.1 rows), so it has the exclusion and the many trials of the sector 20 read.
+  The largest of many trials raises the score of every place (median 2.7 against 2.0, 99th percentile of the
+  outer places 4.4 against 3.9), and an injection of 0.40 e/s then clears p of 0.01 in 10 of 16 and misses with
+  p of 0.011 to 0.058 in the others. The scores of the places show no trend from the center outward on any
+  stand-in, forward or reversed: medians of 1.8 to 2.2 (2.5 to 2.7 on the third) in each of the rings of 0 to 5,
+  6 to 15 and 16 to 24 px. The result states the same ring table for sector 20. Sector 20 is another CCD, so the
+  rates carry over as an expectation only.
 
 ## Predictions
 
-- Z-1 (power): at least 12 of 16 recovered at 0.40 e/s and at 0.50 e/s, between 3 and 13 of 16 at 0.26 e/s, and
-  at most 2 of 16 places at p at or below 0.01 without injection. Against it: fewer than 12 of 16 at 0.40 e/s, in
-  which case the cutout tests no body fainter than 0.50 e/s.
+- Z-1 (power), from the third stand-in: at least 12 of 16 recovered at 0.50 e/s, between 6 and 14 of 16 at
+  0.40 e/s, between 1 and 9 of 16 at 0.26 e/s, and at most 2 of 16 places at p at or below 0.01 without injection.
+  Against it: fewer than 12 of 16 at 0.50 e/s, in which case the cutout excludes no body at the fluxes read.
 - Z-2 (the peak): p above 0.01. This is the noise prediction, from the three priors above. It says the peak is
   not seen; it excludes a body only at the fluxes that Z-1 shows the cutout recovers.
 - Outcomes, the first that applies (`outcome` in `blind_s19_cross_search.py`, printed by `forced` after
@@ -117,6 +130,10 @@ flux:
      next (25, 26, 40 and later) and to the star-model read of the whole sector 20 CCD.
   4. not seen: p is above 0.01. The result then states the recovery rate at each flux: a body at a flux recovered
      in at least 12 of 16 is excluded at that rate for the tracks injected, and at a flux recovered less often the
-     read is undecided. At the rehearsal's rates a peak that is not seen excludes a body of 0.40 e/s and leaves one
-     of 0.26 e/s, the flux the cutout read assigns the peak, open at about one chance in two.
+     read is undecided. At the third stand-in's rates a peak that is not seen excludes a body of 0.50 e/s, and
+     misses one of 0.40 e/s three times in eight and one of 0.26 e/s, the flux the cutout read assigns the peak,
+     two times in three.
+- Weight of the outcomes: the read is one-sided. Noise reaches p of 0.01 once in a hundred places and a body at
+  0.26 to 0.40 e/s reaches it in about one read in three to two in three, so a surviving peak is strong evidence
+  for more data, and a peak that is not seen lowers the odds of a body by less than a factor of three.
 - No outcome is reported outside the repository.
