@@ -1134,11 +1134,15 @@ def stratified_null(gpu, shifts, window, kappa, min_cover, shells, *, balanced, 
     if len(shells) != len(shifts):
         raise ValueError("expected one shell per track")
     groups = shell_samples(shells)
-    if balanced:
-        groups = [np.concatenate(groups)]
     moments = [_track_moments(gpu, shifts, window, kappa, min_cover, picks) for picks in groups]
     mean, scale = zip(*(_pooled_null(*m, radius) for m in moments), strict=True)
-    return np.stack(mean), np.stack(scale)
+    # A pooled sample can pass the count cut even when one shell has too little support.
+    live = np.isfinite(scale).all(axis=0) & np.isfinite(mean).all(axis=0)
+    if balanced:
+        pooled = [np.sum(part, axis=0) for part in zip(*moments, strict=True)]
+        center, spread = _pooled_null(*pooled, radius)
+        return np.where(live, center, np.nan)[None], np.where(live, spread, np.nan)[None]
+    return np.where(live, mean, np.nan), np.where(live, scale, np.nan)
 
 
 def normalized_winners(maps, mean, scale):

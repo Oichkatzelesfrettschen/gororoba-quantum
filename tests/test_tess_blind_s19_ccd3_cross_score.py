@@ -875,14 +875,16 @@ def test_injection_scan_matches_full_oracle_with_remote_best_and_partial_support
 
 
 def test_shape_interval_does_not_mix_membership_rules(tmp_path):
-    header = "p\tsigma59\tsigma73\n"
+    header = "orbit\tp\tsigma59\tsigma73\n"
     for flux in (0.68, 0.91):
-        (tmp_path / f"injections-{flux:g}-test.tsv").write_text(header + "0.001\t1\t2\n")
+        (tmp_path / f"injections-{flux:g}-test.tsv").write_text(header + f"{int(flux * 100)}\t0.001\t1\t2\n")
     np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test")[59], (1, 1))
-    (tmp_path / "injections-pixel-0.68-test.tsv").write_text(header + "0.001\t3\t4\n")
+    (tmp_path / "injections-pixel-0.68-test.tsv").write_text(header + "2717\t0.001\t3\t4\n")
     np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: None})
-    (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "0.001\t3\t4\n")
-    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test")[73], (4, 4))
+    (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "2717\t0.001\t3\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: None})
+    (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "2956\t0.001\tnan\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: (4, 4)})
 
 
 def test_injection_screen_rejects_invalid_epochs():

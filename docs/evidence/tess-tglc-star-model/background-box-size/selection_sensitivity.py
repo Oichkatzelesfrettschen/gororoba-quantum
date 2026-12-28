@@ -12,11 +12,13 @@ from tess.selection import recovery_by_cell
 
 def sensitivity(folder: Path, *, cells=False):
     for size in (5, 7, 9, 11, 15):
-        path = folder / f"injections-grid7-b{size}.tsv"
-        if not path.is_file():
+        if size == 11 and folder.name == "tables-ccd4":
             continue
-        scores = bbs.scores(bbs.read(path))
-        rows = bbs.read(folder / f"reverse-core-maxima-b{size}.tsv")
+        chip = {"tables-ccd4": "14", "tables-cam3-ccd2": "32"}.get(folder.name)
+        prefix = folder.parent / "whole-ccd" if size == 5 and chip else folder
+        stem = f"c{chip}-" if size == 5 and chip else ""
+        scores = bbs.scores(bbs.read(prefix / f"{stem}injections-grid7-b{size}.tsv"))
+        rows = bbs.read(prefix / f"{stem}reverse-core-maxima-b{size}.tsv")
         if len(rows) != 64 or len({r["core"] for r in rows}) != 64 or len(scores) != 256:
             raise ValueError("incomplete historical grid")
         maximum = [float(r["value"]) for r in rows]

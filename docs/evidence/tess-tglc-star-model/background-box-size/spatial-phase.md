@@ -58,7 +58,7 @@ root mean square on those epochs.
 
 | Camera and CCD | Observed pixel tail | Range of 19 | Observed mask tail | Range of 19 | Observed core spread | Largest simulated spread |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 / 3 | 2.760 | 2.397–2.425 | 2.234 | 2.334–2.466 | 0.0614 | 0.0078 |
+| 1 / 3 | 2.760 | 2.397–2.425 | 2.234 | 2.334–2.466 | 0.0614 | 0.0088 |
 | 1 / 4 | 2.346 | 1.955–1.985 | 2.358 | 1.885–2.034 | 0.1022 | 0.0099 |
 | 3 / 2 | 2.380 | 1.793–1.816 | 2.244 | 1.757–1.851 | 0.0909 | 0.0182 |
 
@@ -202,10 +202,12 @@ score agrees with the global peak list at every hit. The true shell stays
 above threshold in 310 cases. Of the 72 winning shells that miss the
 planted distance bin, 66 have a qualifying alternative in the right bin.
 Unequal thresholds cannot explain this ambiguity. The same locations in
-the unplanted forward images yield zero hits by either rule.
+the unplanted forward images yield zero hits by either rule. Those
+512 predefined locations do not test the maximum over an entire CCD.
+Four separate reversal cutoffs have no joint false-alarm calibration.
 
-The per-shell rule lists 400 sites. At 17 of them only incorrect shells
-pass. Counting successes in the known planted shell gives 383, which
+The per-shell rule lists 400 of 512 sites. At 17 of them only incorrect shells
+pass. Counting successes in the known planted shell gives 383 of 512, which
 answers a different question from detecting a source at any distance.
 Keep the competing templates for orbit follow-up. Multiple scores on
 one arc share pixels and do not supply independent positions. A set of
@@ -243,3 +245,33 @@ illustrates the cost of treating a nondetection at one width as evidence
 against motion. All five camera 3 admissions also miss their single-width
 model cutoff. The label in an admission file records a search outcome,
 without establishing a discovery.
+
+Run `whole_detector_counts.py` from an empty directory with the TESS
+and background analysis modules on the Python import path. Compare
+counts.tsv, cells.tsv and subsets.tsv byte for byte with whole-ccd.
+The historical sensitivity script includes the 11-pixel controls
+where available and both completed five-pixel fields.
+
+## Which combinations can change the decision?
+
+At a fixed track let M be the largest of the four standardized
+scores and zero. The minimum, mean, maximum, median and root mean
+square of positive parts on any subset are at most M. Each pair's
+correlation matrix has equal diagonal entries. Adding the same ridge
+to both keeps the vector of ones an eigenvector, so the normalized
+generalized least squares weights are equal. The four triples and
+the quadruple can have negative weights and exceed M. Thus the maximum
+of the 70 score columns equals the maximum of M and those five signed
+scores in exact arithmetic. If all four scores are negative the
+one-sided combination supplies zero. A signed counterexample in
+test_tess_selection.py rules out dropping the five scores in general.
+
+This identity does not cover sequential backgrounds or separate
+normalization of each choice. The optional training argument to
+`ccd_ranks` freezes a mean and standard deviation for each shell,
+bank and choice using the maximum across cores in each training CCD.
+A common scale can change power. It cannot guarantee equal tails.
+Use disjoint training and ranking CCDs and declare one rule before
+inspection. Selecting the better of raw and scaled results requires
+including both in a common calibration. Distinct labels and unequal
+arrays alone cannot establish independent skies.

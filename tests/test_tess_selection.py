@@ -30,6 +30,48 @@ class Selection(unittest.TestCase):
             self.assertEqual(len({g[i][2:] for g in copies[::5]}), 4)
         with self.assertRaises(ValueError):
             s.crossed_grid(grid, axis, axis, -1, 0)
+        for bad in ((0, 1, 1, 2, 3), (0, 0, 2, 3)):
+            with self.assertRaises(ValueError):
+                s.crossed_grid(grid, axis, bad, 0, 0)
+            with self.assertRaises(ValueError):
+                s.crossed_grid(grid, bad, axis, 0, 0)
+
+    def test_a_masked_value_cannot_supply_a_score(self):
+        train = np.arange(24.0).reshape(6, 4)
+        incomplete = np.ma.masked_equal(train, 23)
+        with self.assertRaisesRegex(ValueError, "missing scores"):
+            list(s.combinations_of_scores(incomplete, train))
+        with self.assertRaisesRegex(ValueError, "missing scores"):
+            list(s.combinations_of_scores(train, incomplete))
+
+        shape = (64, 1, 1, len(s.CHOICES))
+        controls = {str(i): np.full(shape, float(i)) for i in range(19)}
+
+        def rank(peaks):
+            return s.ccd_ranks(peaks, controls, ["shell"], ["bank"], exchangeable=True)
+
+        np.testing.assert_array_equal(rank(np.ma.array([19.0], mask=False)), [0.05])
+        with self.assertRaisesRegex(ValueError, "missing scores"):
+            rank(np.ma.array([19.0], mask=True))
+        with self.assertRaisesRegex(ValueError, "missing scores"):
+            rank([np.ma.array([19.0], mask=True)])
+        last = np.ma.array(controls["18"], mask=False)
+        last[-1, -1, -1, -1] = np.ma.masked
+        controls["18"] = last
+        with self.assertRaisesRegex(ValueError, "missing scores"):
+            rank([19.0])
+
+    def test_joint_score_envelope_requires_signed_gls_and_zero(self):
+        train = np.array([[1, 1, 0, 1], [1, 0, 1, -1], [-1, -1, 0, 1], [-1, 0, -1, -1], [0, 0, 0, 0]])
+        data = np.array([[-1, 1, 1, 0], [-1, -1, -1, -1], [0, 0, 0, 0], [3, 2, 1, 4]])
+        scores = dict(s.combinations_of_scores(data, train))
+        singles = np.maximum.reduce([v for (rule, _), v in scores.items() if rule == "single"])
+        signed = [v for (rule, widths), v in scores.items() if rule == "gls" and len(widths) > 2]
+        self.assertEqual(len(signed), 5)
+        maximum = np.maximum.reduce(list(scores.values()))
+        self.assertGreater(maximum[0], singles[0])
+        self.assertLess(singles[1], 0)
+        np.testing.assert_allclose(maximum, np.maximum.reduce([np.maximum(singles, 0), *signed]), atol=1e-12)
 
     def test_covariance_and_signed_scores(self):
         x = np.arange(8.0)
@@ -80,6 +122,28 @@ class Selection(unittest.TestCase):
         controls["18"] = controls["18"].astype(np.float32)
         with self.assertRaises(ValueError):
             rank(["x"])
+
+    def test_choice_scaling_is_frozen_outside_the_rank_sample(self):
+        shape = (64, 1, 1, len(s.CHOICES))
+
+        def image(i):
+            a = np.full(shape, float(i))
+            a[..., 0] *= 100
+            return a
+
+        controls = {str(i): image(i) for i in range(19)}
+        training = {"a": image(-1), "b": image(20)}
+        candidate = image(0)
+        candidate[-1, 0, 0, -1] = 19.0
+
+        def rank(sample):
+            return s.ccd_ranks(candidate, controls, ["s"], ["b"], exchangeable=True, training=sample).min()
+
+        self.assertEqual(rank(None), 0.95)
+        self.assertEqual(rank(training), 0.05)
+        for bad in ({"1": image(-2)}, {"c": image(1)}, {"c": candidate.copy()}):
+            with self.assertRaises(ValueError):
+                rank(training | bad)
 
     def test_motion_offsets(self):
         grid = s.motion_grid([0, 1, 2], 1, [(30, -10)], [(2, 0)], [(0.5, 0)])

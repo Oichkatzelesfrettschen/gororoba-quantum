@@ -123,6 +123,12 @@ class StratifiedTests(unittest.TestCase):
         np.testing.assert_allclose(pooled, 1.5)
         np.testing.assert_allclose(spread, 1.5)
 
+        with mock.patch.object(b, "_track_moments", side_effect=moments):
+            for balanced in (False, True):
+                mean, scale = b.stratified_null(*args, balanced=balanced, radius=2)
+                self.assertTrue(np.isnan(mean).all())
+                self.assertTrue(np.isnan(scale).all())
+
     def maps(self):
         raw = np.array([4.0, 6.0, 3.0, 8.0])[:, None, None]
         indices = np.arange(4)[:, None, None]

@@ -1674,6 +1674,7 @@ def data_row(out: Path, slab: int, row: int):
 def shape_interval(famdir: Path, record: str, tag: str):
     """Central 95 percent of the stamp widths of the recovered power injections, per sector."""
     widths: dict[int, list] = {59: [], 73: []}
+    orbits: dict[int, set[int]] = {59: set(), 73: set()}
     power = POWER.get(record, ())
     corrected = any((famdir / f"injections-pixel-{flux:g}-{tag}.tsv").exists() for flux, _ in power)
     prefix = "injections-pixel" if corrected else "injections"
@@ -1691,8 +1692,9 @@ def shape_interval(famdir: Path, record: str, tag: str):
                     w = float(d[f"sigma{s}"])
                     if math.isfinite(w):
                         widths[s].append(w)
+                        orbits[s].add(int(d["orbit"]))
     return {
-        s: (float(np.quantile(w, 0.025)), float(np.quantile(w, 0.975))) if len(w) >= 2 else None
+        s: (float(np.quantile(w, 0.025)), float(np.quantile(w, 0.975))) if len(orbits[s]) >= 2 else None
         for s, w in widths.items()
     }
 
