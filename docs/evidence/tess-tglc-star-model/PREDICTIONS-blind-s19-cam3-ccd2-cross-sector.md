@@ -33,10 +33,13 @@ result states the share of members read at every bin.
 
 ## Expected signal
 
-At 80 au the injections of that CCD at 15 px give a median peak score of 8.72 at 0.91 e/s (16 injections, range
-6.51 to 11.71; [injections-grid7-b15.tsv](background-box-size/tables-cam3-ccd2/injections-grid7-b15.tsv)), so the peak's 6.994 reads as about 0.73 e/s by proportion. A peak selected as the maximum of its
-CCD carries a positive noise draw (the matched-copy flux of WD81 ran 1.57 times its photometric flux in the
-sector 19 camera 1 study), so the de-biased reading is about 0.46 e/s. The read measures its own power at both.
+At 80 au the faint injections of that CCD at 15 px give median peak scores of 8.72 at 0.50 e/s, 9.32 at 0.59,
+10.17 at 0.68 and 9.93 at 0.77 e/s (16 injections each, factors 0.55 to 0.85 of 0.91 e/s;
+[injections-grid7-b15.tsv](background-box-size/tables-cam3-ccd2/injections-grid7-b15.tsv)), and 13 of the 16 at
+0.50 e/s exceed the peak's 6.994. The peak therefore reads as a body fainter than 0.50 e/s: about 0.40 e/s by
+proportion to the 0.50 e/s median. A peak selected as the maximum of its CCD carries a positive noise draw (the
+matched-copy flux of WD81 ran 1.57 times its photometric flux in the sector 19 camera 1 study), so the de-biased
+reading is about 0.26 e/s. The read measures its own power at 0.50, 0.40 and 0.26 e/s.
 
 ## Method
 
@@ -54,20 +57,22 @@ sector 19 camera 1 study), so the de-biased reading is about 0.46 e/s. The read 
   p = (1 + number of draws at or above F) / 6. The five draws share one cutout and one background fit, so they
   are exchangeable with F under the null only as far as the cutout is uniform; a star brighter than G 8 within
   10 px of one place and not another is reported with the result.
-- Power: `blind_s19_cross_search.py inject` at 0.73 and at 0.46 e/s, 16 family tracks each, evenly spaced over the
+- Power: `blind_s19_cross_search.py inject` at 0.50, 0.40 and 0.26 e/s, 16 family tracks each, evenly spaced over the
   usable members; an injection counts as recovered when the largest score of the whole search within 2 px of its
   midpoint exceeds R20. The injection tracks are chosen by rank, so the power takes no random seed.
 
 ## Predictions
 
-- Z-1 (power): at least 12 of 16 injections at 0.73 e/s exceed R20, and between 2 and 14 of 16 at 0.46 e/s.
-  Against it: fewer than 12 of 16 at 0.73 e/s, in which case the cutout cannot test a body of the peak's measured
-  flux and the outcome is undecided whatever F reads.
+- Z-1 (power): at least 12 of 16 injections at 0.40 e/s exceed R20, at least as many at 0.50 e/s, and between 2
+  and 14 of 16 at 0.26 e/s. The family holds far fewer trials than a whole CCD, so R20 is expected below the
+  sector 19 threshold of that CCD, 6.825. Against it: fewer than 12 of 16 at
+  0.40 e/s, in which case the cutout cannot test a body of the peak's measured flux and the outcome is undecided
+  whatever F reads.
 - Z-2 (the peak): F does not exceed all five null draws (p above 1/6). This is the noise prediction.
 - Outcomes, fixed here:
-  - chance: F is at or below R20 and Z-1 holds at 0.73 e/s. The result then states the recovery rate at each flux
+  - chance: F is at or below R20 and Z-1 holds at 0.40 e/s. The result then states the recovery rate at each flux
     as the bound on a body of the bound family.
-  - undecided: Z-1 fails at 0.73 e/s; or F exceeds R20 and does not exceed all five draws.
+  - undecided: Z-1 fails at 0.40 e/s; or F exceeds R20 and does not exceed all five draws.
   - survives: F exceeds all five null draws (p = 1/6). One further sector at this score does not name a body: under
     the null it happens once in six. A surviving peak goes to the sectors that the family census lists next
     (25, 26, 40 and later), where the family is narrower in distance because the sector 20 position selects it.
