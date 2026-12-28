@@ -69,8 +69,9 @@ def active_support(circuit: QuantumCircuit) -> int:
     def visit(block: QuantumCircuit, mapping: list[int]) -> None:
         for instruction in block.data:
             qubits = [mapping[block.find_bit(qubit).index] for qubit in instruction.qubits]
-            if instruction.is_control_flow():
-                for child in instruction.operation.blocks:
+            blocks = () if instruction.is_standard_gate() else getattr(instruction.operation, "blocks", ())
+            if blocks:
+                for child in blocks:
                     visit(child, qubits)
             elif instruction.name != "barrier":
                 support.update(qubits)

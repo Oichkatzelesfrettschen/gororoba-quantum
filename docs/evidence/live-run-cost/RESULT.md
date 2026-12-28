@@ -5,10 +5,10 @@ Prediction: [PREDICTION.md](PREDICTION.md). CPU time decides, since wall time de
 
 ## Verdict
 
-The prediction holds: at least 40 percent of the CPU time was predicted from three mechanisms, and 66 percent is
-measured with those three and the later ones together. The prediction was written from a profile of
-`kernel_phase_correction`; the measurement uses `kernel_label_shifts`, which the present `main` holds. An unprofiled
-run of the first three mechanisms alone was not made. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
+The committed code saves 66 percent of the CPU time of a dry run. The prediction of at least 40 percent named three
+mechanisms and was written from a profile of `kernel_phase_correction`. Those three were never timed alone in an
+unprofiled run, so their share is unknown and that prediction stays untested. Of its parts, the walks and `fuse` fell by
+more than half as predicted, and `idle_padding.pad` fell by 45 percent, short of it. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
 together on one calibration:
 
 | Pair | Original, CPU and wall time | Changed, CPU and wall time | CPU saved |
@@ -43,7 +43,8 @@ The first six rows come from one captured planning input, original and changed c
 ## Processor against graphics card
 
 Noisy density matrices of synthetic circuits, Aer 0.18.4 with CUDA, RTX 4070 Ti, 4,096 shots, better of two runs, load
-average 34 to 43 (`aer_width_sweep.py`; exploratory). Seconds of wall time, with CPU time in parentheses:
+average 34 to 43, six threads, depolarizing noise alone (`aer_width_sweep.py`; exploratory). Seconds of wall time, with the CPU time of the
+same run in parentheses:
 
 | Qubits | Circuits | CPU, one at a time | CPU, six at a time | GPU | GPU, cuStateVec |
 |---|---|---|---|---|---|
@@ -70,7 +71,9 @@ waits for a CUDA build under the repository's Aer identity check and a sweep on 
 - Aer reported success without counts when `max_memory_mb` held fewer than one shot state of a dynamic batch, at either
   setting; `get_counts` then raises. Batches with one or four dynamic members gave equal counts at both settings, at 3
   and 10 qubits.
-- One family, one device and one host. Families with mid-circuit measurement keep one circuit at a time.
+- One family, one device and one host. Families with mid-circuit measurement keep one circuit at a time under the
+  default method; under `--local-compute-method density_matrix` they too run side by side, with equal counts in the
+  batches tried.
 - The side-by-side setting changes the declared policy from 1 to 0, so submitting a
   dry run approved before this change should plan again in place of reusing its predictions. That is read from the
   description of `approved_family_design`, not tried. Records that state 1 still

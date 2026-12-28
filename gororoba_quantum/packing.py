@@ -265,8 +265,12 @@ def fuse(circuits: Sequence[QuantumCircuit], prefixes: Sequence[str], name: str)
         for tail in (False, True):
             for circuit, start, clbits in zip(circuits, starts, clbit_maps, strict=True):
                 for instruction in circuit.data[slice(start, None) if tail else slice(0, start)]:
-                    if instruction.clbits:
-                        instruction = instruction.replace(clbits=tuple(clbits[bit] for bit in instruction.clbits))
+                    if not instruction.is_standard_gate():
+                        # A delay, or a mutable measurement, is a Python object that the source would share.
+                        instruction = instruction.replace(
+                            operation=instruction.operation.copy(),
+                            clbits=tuple(clbits[bit] for bit in instruction.clbits),
+                        )
                     out._append(instruction)
         return out
     tail_starts = [_measurement_tail_start(circuit) for circuit in namespaced]
@@ -365,6 +369,8 @@ def _moves_natively(circuit: QuantumCircuit, first: QuantumCircuit) -> bool:
     return (
         circuit.qubits == first.qubits
         and not circuit.parameters
+        and circuit.num_vars == 0
+        and circuit.num_stretches == 0
         and all(
             not instruction.is_control_flow()
             and (

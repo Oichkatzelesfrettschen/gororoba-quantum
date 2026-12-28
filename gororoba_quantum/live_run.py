@@ -804,7 +804,7 @@ def target_violations(isa: QuantumCircuit, target: Any) -> list[str]:
     answers: dict[Any, bool] = {}
 
     def supported(name: str, mapped: tuple[int, ...], params: Any) -> bool:
-        key = (name, mapped, tuple(params))
+        key = (name, mapped, tuple((type(value), value) for value in params))
         try:
             known = answers.get(key)
         except TypeError:  # a control-flow block has no hash

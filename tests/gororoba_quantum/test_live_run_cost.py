@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, qpy
 from qiskit.circuit import CircuitInstruction, Delay
+from qiskit.circuit.classical import types
 from qiskit.circuit.library import XGate
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 from qiskit_aer.noise.passes import RelaxationNoisePass
@@ -51,15 +52,36 @@ def test_direct_fusion_writes_the_composed_circuit(monkeypatch: pytest.MonkeyPat
     )
 
 
-def test_a_labeled_delay_fuses_as_compose_writes_it(monkeypatch: pytest.MonkeyPatch) -> None:
-    delay = Delay(10, unit="ns")
-    delay.label = "wait"
+@pytest.mark.parametrize(("kind", "direct"), [("delay", False), ("gate", True)])
+def test_a_label_fuses_as_compose_writes_it(kind: str, direct: bool, monkeypatch: pytest.MonkeyPatch) -> None:
     circuit = component((0, 1), "c", 0.25)
-    circuit.append(delay, [2])
-    circuit.append(XGate(label="flip"), [2])
+    if kind == "delay":
+        delay = Delay(10, unit="ns")
+        delay.label = "wait"
+        circuit.append(delay, [2])
+    else:
+        circuit.append(XGate(label="flip"), [2])
+    require(packing._moves_natively(circuit, circuit) == direct, "the label took the wrong path")
     fused = packing.fuse([circuit], ["g0_"], "pub")
     monkeypatch.setattr(packing, "_moves_natively", lambda circuit, first: False)
     require(archived(fused) == archived(packing.fuse([circuit], ["g0_"], "pub")), "the labels differ")
+
+
+def test_a_fused_delay_is_no_object_of_its_source() -> None:
+    circuit = QuantumCircuit(QuantumRegister(2, "q"), ClassicalRegister(1, "c"))
+    circuit.append(Delay(16, unit="dt"), [0])
+    circuit.measure(0, 0)
+    fused = packing.fuse([circuit], ["g0_"], "pub")
+    circuit.data[0].operation.duration = 999
+    require(fused.data[0].operation.duration == 16, "a change of the source reached the fused circuit")
+
+
+def test_a_declared_stretch_or_variable_takes_the_composed_path() -> None:
+    stretched, declared = component((0, 1), "c", 0.25), component((0, 1), "c", 0.25)
+    stretched.add_stretch("s")
+    declared.add_input("x", types.Bool())
+    require(not packing._moves_natively(stretched, stretched), "a stretch would be dropped")
+    require(not packing._moves_natively(declared, declared), "a variable would be dropped")
 
 
 def test_a_branch_takes_the_composed_path() -> None:
