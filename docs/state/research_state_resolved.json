@@ -10499,6 +10499,42 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-pulses-beside-a-gate-undecided",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28 the loss of QB8 that pulses beside a CZ add to the losses of pulses and gates apart is 0.026 beyond the published errors, with a standard error of 0.025. The rule fixed before the run reads it as absent, against the prediction of the case; with one offset for the repeats of a circuit the verdict is undecided.",
+      "boundary": "One job on calibration set 029f43ff. 3 errors reach 0.099 by the rule and 0.101 with the corrected error, and 0.1 is the limit, so the job neither shows nor refuses an effect of 0.05. The earlier loss of about 0.05 a gate was read on another calibration set.",
+      "documents": [
+        "results/iqm/proposals/loss-by-setting-garnet/RESULT.md",
+        "results/iqm/proposals/loss-by-setting-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json",
+          "sha256": "5bb4e342998d5ac247ac2d9de16a434d69df5c9af0d7a82015329ce1b57ef937"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/prediction.json",
+          "sha256": "6a5fafe27933199514e764388a4f4e3d11b4291e5166f1efc6ecb3a647dcefdd"
+        }
+      ],
+      "gates": {
+        "core-iqm-loss-setting-result": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-loss-by-setting"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
