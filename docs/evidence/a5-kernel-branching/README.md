@@ -108,7 +108,7 @@ coordinates vanish.
    13897d47cd3ec1fcec2703c35ec6bc9206fa4ce7dcddc6d363110374acfc0687 (KernelParity.v),
    c3a115f28fbd7addc28d1204a6361a6c14b63a89d16e3891d5585d396df4a989 (CDTowerZeroDivisors.v) and
    b7666f1a49de9adabbb012d554134f8986beb361c4150f3fee2e7f260d1335fc (LeftMulMatrix.lean); `ci/gororoba_math.pin` names
-   that commit, and claim `a5-compression-spectral-law` of [research_state.json](../../state/research_state.json) pins
+   that commit, and claim `a5-compression-spectral-law` of [research_state_resolved.json](../../state/research_state_resolved.json) pins
    KernelParity.v, which `gororoba_quantum/math_sources.py` verifies.
    For a zero divisor y, (ii) and (i) make ker L_y J-stable. J is orthogonal, so it commutes with the orthogonal
    projector onto ker L_y, and J_K C_u + C_u J_K is the compression of J L_(e_u) + L_(e_u) J, which vanishes for every

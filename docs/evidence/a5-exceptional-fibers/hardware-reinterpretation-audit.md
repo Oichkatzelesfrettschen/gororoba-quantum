@@ -1,6 +1,6 @@
 # Reinterpretation audit of the retained hardware runs against the newer A_5 results (FC-038)
 
-This audit answers pool row FC-038. It maps each hardware-backed findings row of [ledger.tsv](ledger.tsv) to the newer rows that bear on it, and gives each a verdict: confirmed, refuted or unresolved. It was read on 2026-11-30, read-only, with the exact checks run on the compute workstation: the verdicts at gororoba-quantum 2cba33710, and the row set recomputed at 9640afd2d.
+This audit answers pool row FC-038. It maps each hardware-backed findings row of [the findings ledger](README.md) to the newer rows that bear on it, and gives each a verdict: confirmed, refuted or unresolved. It was read on 2026-11-30, read-only, with the exact checks run on the compute workstation: the verdicts at gororoba-quantum 2cba33710, and the row set recomputed at 9640afd2d.
 
 ## Row set
 

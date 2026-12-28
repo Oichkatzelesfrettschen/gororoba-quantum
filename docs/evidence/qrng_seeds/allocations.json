@@ -1956,6 +1956,13 @@
    "index": 0
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/rice-laughlin-2020/rice_laughlin_forced.py",
+   "name": "SECOND_NULL_SEED",
+   "value": 8010,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
    "name": "SEED",
    "value": 17622,
@@ -2012,6 +2019,111 @@
    "index": 519
   },
   {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "SIMULATION_SEED",
+   "value": 53923,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 45
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "seed_transpiler",
+   "value": 29926,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 46
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "default_rng",
+   "value": 48695,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 47
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 5113,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 48
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 49366,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 49
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 3470,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 50
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 18108,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 51
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 264,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 52
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "default_rng",
+   "value": 13771,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 53
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "JOB_SEED",
+   "value": 2657,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 54
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "default_rng",
+   "value": 22823,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 56
+  },
+  {
+   "path": "gororoba_quantum/kernel_echo_frames.py",
+   "name": "FRAME_SEED",
+   "value": 974,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 57
+  },
+  {
+   "path": "gororoba_quantum/kernel_echo_frames.py",
+   "name": "ROUTE_SEED",
+   "value": 53704,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 58
+  },
+  {
+   "path": "scripts/kernel_echo_frames_rule.py",
+   "name": "SIMULATION_SEED",
+   "value": 46769,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 59
+  },
+  {
+   "path": "tests/test_kernel_echo_frames.py",
+   "name": "COUNT_SEED",
+   "value": 4449,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 60
+  },
+  {
    "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
    "name": "default_rng",
    "value": 34378,
@@ -2031,6 +2143,216 @@
    "value": 38776,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 540
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 49423,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 38156,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/cd_gram_level_spacing.py",
+   "name": "SEED",
+   "value": 48887,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/iqm_link_check.py",
+   "name": "SIMULATION_SEED",
+   "value": 39632,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "JOB_SEED",
+   "value": 50866,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "default_rng",
+   "value": 32575,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 5
+  },
+  {
+   "path": "gororoba_quantum/coupler_probe_analysis.py",
+   "name": "PERMUTATION_SEED",
+   "value": 5707,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 41
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 33268,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 4214,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 47489,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 2
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 58756,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 3
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 43103,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 5659,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 5
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 4905,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 6
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 47368,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 7
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 35515,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 8
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 18399,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 9
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "seed",
+   "value": 39594,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 1
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 45093,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 63230,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 42244,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 4
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 1802,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 20
+  },
+  {
+   "path": "gororoba_quantum/kernel_label_shifts.py",
+   "name": "FRAME_SEED",
+   "value": 7339,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 900
+  },
+  {
+   "path": "tests/test_kernel_label_shifts.py",
+   "name": "default_rng",
+   "value": 52475,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 902
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 2218,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 10
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/cross-survey-stack/cross_survey_stack.py",
+   "name": "STACK_WORLD_SEED",
+   "value": 18748,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 700
+  },
+  {
+   "path": "tests/scripts/test_repeated_ones.py",
+   "name": "default_rng",
+   "value": 8332,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032845Z.json",
+   "index": 0
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/background-box-size/background_box_size.py",
+   "name": "CALIBRATION_SEED",
+   "value": 56885,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T023728Z.json",
+   "index": 0
+  },
+  {
+   "path": "tests/test_tess_po175_ps1_stack.py",
+   "name": "default_rng",
+   "value": 45750,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 4
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd4_seasons.py",
+   "name": "default_rng",
+   "value": 16219,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 6
   }
  ],
  "runtime": [
@@ -3419,6 +3741,270 @@
    "experiment": "grover4-depth-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 41,
+   "value": 21753,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 42,
+   "value": 40052,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 43,
+   "value": 33395,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 44,
+   "value": 31261,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 61,
+   "value": 26804,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-26T012736.461313Z",
+   "resubmissions": [
+    "2026-12-26T055030.261598Z"
+   ],
+   "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 62,
+   "value": 58425,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-26T012736.461313Z",
+   "resubmissions": [
+    "2026-12-26T055030.261598Z"
+   ],
+   "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 63,
+   "value": 8134,
+   "script": "scripts/iqm_level2_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "qb8-level-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 0,
+   "value": 31557,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 1,
+   "value": 60036,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 901,
+   "value": 8639,
+   "script": "scripts/kernel_label_shifts_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-label-shifts-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 903,
+   "value": 31207,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T025312.341724Z",
+   "resubmissions": [
+    "2026-12-27T043821.163271Z"
+   ],
+   "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 904,
+   "value": 20224,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T025312.341724Z",
+   "resubmissions": [
+    "2026-12-27T043821.163271Z"
+   ],
+   "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 906,
+   "value": 60170,
+   "script": "scripts/iqm_gate_loss_case.py",
+   "flag": "SEED",
+   "experiment": "qb8-gate-loss-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 907,
+   "value": 51950,
+   "script": "scripts/iqm_gate_loss_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "qb8-gate-loss-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 910,
+   "value": 36416,
+   "script": "tests/test_belenos_tuna_next_power.py",
+   "flag": "DRAW",
+   "experiment": "belenos-tuna-next-power-test"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 0,
+   "value": 46173,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 1,
+   "value": 30722,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 2,
+   "value": 21216,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 3,
+   "value": 18586,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 4,
+   "value": 53715,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 5,
+   "value": 544,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 6,
+   "value": 53381,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 7,
+   "value": 45678,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 8,
+   "value": 23240,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 9,
+   "value": 8670,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 10,
+   "value": 38876,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 11,
+   "value": 61644,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 12,
+   "value": 27898,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 13,
+   "value": 60587,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 14,
+   "value": 3229,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
+   "index": 15,
+   "value": 55217,
+   "script": "scripts/cd_gram_spacing_fresh.py",
+   "flag": "--seed",
+   "experiment": "cd-gram-spacing-fresh"
+  },
+  {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 0,
    "value": 34509,
@@ -4226,6 +4812,83 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 10,
    "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-ztf-stack-results.md",
+   "value": 48950,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 0,
+   "reason": "ZTF stack along the CCD 3 core 5,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4-ztf-stack-results.md",
+   "value": 60008,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 0,
+   "reason": "ZTF stack along the CCD 4 core 0,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/po175-ps1-stack-results.md",
+   "value": 63631,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 1,
+   "reason": "Pan-STARRS1 stack of 2018 PO175: places of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-seasons.md",
+   "value": 30726,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 2,
+   "reason": "sampler of the bound orbits of the CCD 4 body"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-seasons.md",
+   "value": 61605,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 3,
+   "reason": "order of the null cells and the orbit of each injected body in the other seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4/seasons/three-season-fit.txt",
+   "value": 19473,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 5,
+   "reason": "sampler of the orbit fit of the CCD 4 body to three ZTF seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md",
+   "value": 64846,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 7,
+   "reason": "ZTF stack along the CCD 4 core 6,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-ps1.md",
+   "value": 43811,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 8,
+   "reason": "Pan-STARRS1 stack of the CCD 4 body: orbit of each injected body"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md",
+   "value": 62124,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 9,
+   "reason": "ZTF stack along the small-box track of the CCD 4 core 6,7 peak: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-astrometry.md",
+   "value": 48301,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 11,
+   "reason": "ZTF stacks of the CCD 4 body by season, 2021 to 2025: places of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4-astrometry-results.md",
+   "value": 7615,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 12,
+   "reason": "orbits drawn from the fit of the CCD 4 body to eight ZTF seasons"
   }
  ],
  "owned": [
@@ -4367,7 +5030,12 @@
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
    "path": "scripts/cd_null_operand_kernels.py",
-   "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 63 stay unused."
+   "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 40 seed the strata record, value 41 seeds a test of its rule, and values 42 to 63 stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T001114Z.json",
+   "path": "scripts/cd_gram_moment_scaling.py",
+   "reason": "Values 0 to 316 supply the basis indices, coefficient bytes and greedy start indices of the Gram-sampler moment-scaling record, read in stamp order by the moment-levels cursor (one byte per index at n <= 8; 53 repeated indices and one coefficient byte of law C skipped); the remaining values stay unused."
   }
  ]
 }

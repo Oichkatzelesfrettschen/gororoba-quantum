@@ -1,0 +1,1461 @@
+{
+ "calibration_set": "59627174-e703-4e91-9cc3-c20939b55239",
+ "cost": {
+  "adopted": {
+   "max_credits": 6.0
+  }
+ },
+ "decision": {
+  "level_2": 0.05,
+  "outside": 0.1,
+  "phi": 1.54,
+  "separation": 0.6,
+  "sigmas": 3.8,
+  "swapped": 0.7
+ },
+ "expected_runtime": 5.516,
+ "patch": [
+  "QB13",
+  "QB3",
+  "QB8",
+  "QB9"
+ ],
+ "plan": {
+  "kept": 0.6,
+  "largest_rate_of_a_false_reading_in_a_job": {
+   "between copies": {
+    "level 2": 0.0,
+    "outside": 0.0025
+   },
+   "fixed by the circuit": {
+    "level 2": 0.2075,
+    "outside": 0.2725
+   },
+   "none": {
+    "level 2": 0.0,
+    "outside": 0.0
+   }
+  },
+  "rates": {
+   "scatter between copies: first CZ, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0025,
+     "no fit": 0.0025,
+     "outside, level open": 0.71,
+     "undecided": 0.285
+    },
+    "cz-zeros": {
+     "level 2": 0.005,
+     "no fit": 0.0025,
+     "outside, level open": 0.6825,
+     "undecided": 0.31
+    },
+    "pulses": {
+     "no fit": 0.0025,
+     "none": 0.0275,
+     "undecided": 0.97
+    },
+    "star-framed": {
+     "no fit": 0.0025,
+     "outside, level open": 0.6825,
+     "undecided": 0.315
+    }
+   },
+   "scatter between copies: first CZ, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0025,
+     "outside, level open": 0.7225,
+     "undecided": 0.275
+    },
+    "cz-zeros": {
+     "level 2": 0.0025,
+     "outside, level open": 0.7375,
+     "undecided": 0.26
+    },
+    "pulses": {
+     "none": 0.01,
+     "undecided": 0.99
+    },
+    "star-framed": {
+     "outside, level open": 0.6925,
+     "undecided": 0.3075
+    }
+   },
+   "scatter between copies: first CZ, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "outside, level open": 0.015,
+     "undecided": 0.985
+    },
+    "cz-zeros": {
+     "outside, level open": 0.0225,
+     "undecided": 0.9775
+    },
+    "pulses": {
+     "none": 0.0275,
+     "undecided": 0.9725
+    },
+    "star-framed": {
+     "outside, level open": 0.015,
+     "undecided": 0.985
+    }
+   },
+   "scatter between copies: first CZ, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 0.0125,
+     "undecided": 0.9875
+    },
+    "cz-zeros": {
+     "outside, level open": 0.0075,
+     "undecided": 0.9925
+    },
+    "pulses": {
+     "none": 0.0175,
+     "undecided": 0.9825
+    },
+    "star-framed": {
+     "outside, level open": 0.0075,
+     "undecided": 0.9925
+    }
+   },
+   "scatter between copies: first CZ, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "no fit": 0.0025,
+     "outside, level open": 0.0225,
+     "undecided": 0.975
+    },
+    "cz-zeros": {
+     "no fit": 0.0025,
+     "none": 0.005,
+     "outside, level open": 0.0175,
+     "undecided": 0.975
+    },
+    "pulses": {
+     "no fit": 0.0025,
+     "none": 0.035,
+     "undecided": 0.9625
+    },
+    "star-framed": {
+     "no fit": 0.0025,
+     "none": 0.0025,
+     "outside, level open": 0.0175,
+     "undecided": 0.9775
+    }
+   },
+   "scatter between copies: first CZ, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "no fit": 0.005,
+     "outside, level open": 0.01,
+     "undecided": 0.985
+    },
+    "cz-zeros": {
+     "no fit": 0.005,
+     "outside, level open": 0.02,
+     "undecided": 0.975
+    },
+    "pulses": {
+     "no fit": 0.005,
+     "none": 0.0375,
+     "undecided": 0.9575
+    },
+    "star-framed": {
+     "no fit": 0.005,
+     "outside, level open": 0.025,
+     "undecided": 0.97
+    }
+   },
+   "scatter between copies: first pulse, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0025,
+     "no fit": 0.0125,
+     "outside, level open": 0.1325,
+     "undecided": 0.8525
+    },
+    "cz-zeros": {
+     "no fit": 0.0125,
+     "none": 0.0225,
+     "undecided": 0.965
+    },
+    "pulses": {
+     "level 2": 0.055,
+     "no fit": 0.0125,
+     "outside, level open": 0.135,
+     "undecided": 0.7975
+    },
+    "star-framed": {
+     "no fit": 0.0125,
+     "outside, level open": 0.05,
+     "undecided": 0.9375
+    }
+   },
+   "scatter between copies: first pulse, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 0.435,
+     "undecided": 0.565
+    },
+    "cz-zeros": {
+     "none": 0.0225,
+     "undecided": 0.9775
+    },
+    "pulses": {
+     "level 2": 0.085,
+     "outside, level open": 0.44,
+     "undecided": 0.475
+    },
+    "star-framed": {
+     "outside, level open": 0.2975,
+     "undecided": 0.7025
+    }
+   },
+   "scatter between copies: first pulse, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "no fit": 0.005,
+     "none": 0.0175,
+     "outside, level open": 0.0025,
+     "undecided": 0.975
+    },
+    "cz-zeros": {
+     "no fit": 0.005,
+     "none": 0.015,
+     "undecided": 0.98
+    },
+    "pulses": {
+     "no fit": 0.005,
+     "none": 0.01,
+     "undecided": 0.985
+    },
+    "star-framed": {
+     "no fit": 0.005,
+     "none": 0.0125,
+     "undecided": 0.9825
+    }
+   },
+   "scatter between copies: first pulse, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "none": 0.0075,
+     "undecided": 0.9925
+    },
+    "cz-zeros": {
+     "none": 0.03,
+     "undecided": 0.97
+    },
+    "pulses": {
+     "none": 0.01,
+     "outside, level open": 0.0025,
+     "undecided": 0.9875
+    },
+    "star-framed": {
+     "none": 0.015,
+     "undecided": 0.985
+    }
+   },
+   "scatter between copies: first pulse, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 0.0025,
+     "outside, level open": 0.0225,
+     "undecided": 0.975
+    },
+    "cz-zeros": {
+     "none": 0.0125,
+     "undecided": 0.9875
+    },
+    "pulses": {
+     "outside, level open": 0.0275,
+     "undecided": 0.9725
+    },
+    "star-framed": {
+     "outside, level open": 0.025,
+     "undecided": 0.975
+    }
+   },
+   "scatter between copies: first pulse, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "no fit": 0.0025,
+     "outside, level open": 0.0125,
+     "undecided": 0.985
+    },
+    "cz-zeros": {
+     "no fit": 0.0025,
+     "none": 0.02,
+     "undecided": 0.9775
+    },
+    "pulses": {
+     "no fit": 0.0025,
+     "outside, level open": 0.025,
+     "undecided": 0.9725
+    },
+    "star-framed": {
+     "no fit": 0.0025,
+     "outside, level open": 0.015,
+     "undecided": 0.9825
+    }
+   },
+   "scatter between copies: leaking model, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "no fit": 0.0075,
+     "outside, level open": 0.245,
+     "undecided": 0.7475
+    },
+    "cz-zeros": {
+     "no fit": 0.0075,
+     "none": 0.015,
+     "undecided": 0.9775
+    },
+    "pulses": {
+     "no fit": 0.0075,
+     "none": 0.025,
+     "undecided": 0.9675
+    },
+    "star-framed": {
+     "no fit": 0.0075,
+     "outside, level open": 0.135,
+     "undecided": 0.8575
+    }
+   },
+   "scatter between copies: leaking model, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 0.225,
+     "undecided": 0.775
+    },
+    "cz-zeros": {
+     "none": 0.0225,
+     "undecided": 0.9775
+    },
+    "pulses": {
+     "none": 0.03,
+     "undecided": 0.97
+    },
+    "star-framed": {
+     "outside, level open": 0.15,
+     "undecided": 0.85
+    }
+   },
+   "scatter between copies: leaking model, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "no fit": 0.005,
+     "outside, level open": 0.01,
+     "undecided": 0.985
+    },
+    "cz-zeros": {
+     "no fit": 0.005,
+     "none": 0.015,
+     "undecided": 0.98
+    },
+    "pulses": {
+     "no fit": 0.005,
+     "none": 0.035,
+     "undecided": 0.96
+    },
+    "star-framed": {
+     "no fit": 0.005,
+     "none": 0.0025,
+     "outside, level open": 0.0025,
+     "undecided": 0.99
+    }
+   },
+   "scatter between copies: leaking model, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "no fit": 0.0025,
+     "outside, level open": 0.0025,
+     "undecided": 0.995
+    },
+    "cz-zeros": {
+     "no fit": 0.0025,
+     "none": 0.015,
+     "undecided": 0.9825
+    },
+    "pulses": {
+     "no fit": 0.0025,
+     "none": 0.0275,
+     "undecided": 0.97
+    },
+    "star-framed": {
+     "no fit": 0.0025,
+     "outside, level open": 0.0125,
+     "undecided": 0.985
+    }
+   },
+   "scatter between copies: leaking model, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 0.0025,
+     "outside, level open": 0.01,
+     "undecided": 0.9875
+    },
+    "cz-zeros": {
+     "none": 0.01,
+     "undecided": 0.99
+    },
+    "pulses": {
+     "none": 0.0325,
+     "undecided": 0.9675
+    },
+    "star-framed": {
+     "none": 0.0025,
+     "undecided": 0.9975
+    }
+   },
+   "scatter between copies: leaking model, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "none": 0.0025,
+     "outside, level open": 0.005,
+     "undecided": 0.9925
+    },
+    "cz-zeros": {
+     "none": 0.0225,
+     "outside, level open": 0.0025,
+     "undecided": 0.975
+    },
+    "pulses": {
+     "none": 0.035,
+     "undecided": 0.965
+    },
+    "star-framed": {
+     "outside, level open": 0.0075,
+     "undecided": 0.9925
+    }
+   },
+   "scatter between copies: none; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 0.0175,
+     "undecided": 0.9825
+    },
+    "cz-zeros": {
+     "none": 0.015,
+     "undecided": 0.985
+    },
+    "pulses": {
+     "none": 0.0175,
+     "undecided": 0.9825
+    },
+    "star-framed": {
+     "none": 0.005,
+     "undecided": 0.995
+    }
+   },
+   "scatter between copies: none; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "no fit": 0.005,
+     "none": 0.0225,
+     "undecided": 0.9725
+    },
+    "cz-zeros": {
+     "no fit": 0.005,
+     "none": 0.0075,
+     "undecided": 0.9875
+    },
+    "pulses": {
+     "no fit": 0.005,
+     "none": 0.035,
+     "undecided": 0.96
+    },
+    "star-framed": {
+     "no fit": 0.005,
+     "none": 0.0125,
+     "undecided": 0.9825
+    }
+   },
+   "scatter fixed by the circuit: first CZ, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.1175,
+     "no fit": 0.7325,
+     "none": 0.0025,
+     "outside, level open": 0.1425,
+     "outside, not level 2": 0.005
+    },
+    "cz-zeros": {
+     "level 2": 0.1,
+     "no fit": 0.7325,
+     "none": 0.005,
+     "outside, level open": 0.1625
+    },
+    "pulses": {
+     "level 2": 0.0075,
+     "no fit": 0.7325,
+     "none": 0.1875,
+     "outside, level open": 0.0075,
+     "outside, not level 2": 0.065
+    },
+    "star-framed": {
+     "level 2": 0.0025,
+     "no fit": 0.7325,
+     "none": 0.0025,
+     "outside, level open": 0.2625
+    }
+   },
+   "scatter fixed by the circuit: first CZ, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.085,
+     "no fit": 0.7425,
+     "none": 0.0025,
+     "outside, level open": 0.165,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.0025
+    },
+    "cz-zeros": {
+     "level 2": 0.1,
+     "no fit": 0.7425,
+     "outside, level open": 0.15,
+     "undecided": 0.0075
+    },
+    "pulses": {
+     "level 2": 0.015,
+     "no fit": 0.7425,
+     "none": 0.18,
+     "outside, level open": 0.0075,
+     "outside, not level 2": 0.055
+    },
+    "star-framed": {
+     "no fit": 0.7425,
+     "none": 0.0025,
+     "outside, level open": 0.2475,
+     "undecided": 0.0075
+    }
+   },
+   "scatter fixed by the circuit: first CZ, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.015,
+     "no fit": 0.7775,
+     "none": 0.055,
+     "outside, level open": 0.1275,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.0225
+    },
+    "cz-zeros": {
+     "level 2": 0.0125,
+     "no fit": 0.7775,
+     "none": 0.035,
+     "outside, level open": 0.125,
+     "outside, not level 2": 0.03,
+     "undecided": 0.02
+    },
+    "pulses": {
+     "level 2": 0.02,
+     "no fit": 0.7775,
+     "none": 0.1375,
+     "outside, level open": 0.0175,
+     "outside, not level 2": 0.0475
+    },
+    "star-framed": {
+     "no fit": 0.7775,
+     "none": 0.04,
+     "outside, level open": 0.1375,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.0425
+    }
+   },
+   "scatter fixed by the circuit: first CZ, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0175,
+     "no fit": 0.76,
+     "none": 0.035,
+     "outside, level open": 0.1625,
+     "outside, not level 2": 0.0075,
+     "undecided": 0.0175
+    },
+    "cz-zeros": {
+     "level 2": 0.015,
+     "no fit": 0.76,
+     "none": 0.0525,
+     "outside, level open": 0.145,
+     "outside, not level 2": 0.0075,
+     "undecided": 0.02
+    },
+    "pulses": {
+     "level 2": 0.005,
+     "no fit": 0.76,
+     "none": 0.1425,
+     "outside, level open": 0.01,
+     "outside, not level 2": 0.0775,
+     "undecided": 0.005
+    },
+    "star-framed": {
+     "no fit": 0.76,
+     "none": 0.03,
+     "outside, level open": 0.1575,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.05
+    }
+   },
+   "scatter fixed by the circuit: first CZ, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.01,
+     "no fit": 0.7675,
+     "none": 0.0375,
+     "outside, level open": 0.16,
+     "outside, not level 2": 0.0175,
+     "undecided": 0.0075
+    },
+    "cz-zeros": {
+     "level 2": 0.0225,
+     "no fit": 0.7675,
+     "none": 0.0275,
+     "outside, level open": 0.135,
+     "outside, not level 2": 0.0225,
+     "undecided": 0.025
+    },
+    "pulses": {
+     "level 2": 0.0125,
+     "no fit": 0.7675,
+     "none": 0.125,
+     "outside, level open": 0.0125,
+     "outside, not level 2": 0.08,
+     "undecided": 0.0025
+    },
+    "star-framed": {
+     "no fit": 0.7675,
+     "none": 0.0275,
+     "outside, level open": 0.155,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.0475
+    }
+   },
+   "scatter fixed by the circuit: first CZ, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0125,
+     "no fit": 0.805,
+     "none": 0.05,
+     "outside, level open": 0.105,
+     "outside, not level 2": 0.0125,
+     "undecided": 0.015
+    },
+    "cz-zeros": {
+     "level 2": 0.01,
+     "no fit": 0.805,
+     "none": 0.0375,
+     "outside, level open": 0.125,
+     "outside, not level 2": 0.005,
+     "undecided": 0.0175
+    },
+    "pulses": {
+     "level 2": 0.01,
+     "no fit": 0.805,
+     "none": 0.115,
+     "outside, level open": 0.01,
+     "outside, not level 2": 0.06
+    },
+    "star-framed": {
+     "no fit": 0.805,
+     "none": 0.0475,
+     "outside, level open": 0.11,
+     "outside, not level 2": 0.005,
+     "undecided": 0.0325
+    }
+   },
+   "scatter fixed by the circuit: first pulse, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0525,
+     "no fit": 0.825,
+     "none": 0.0175,
+     "outside, level open": 0.0825,
+     "undecided": 0.015,
+     "unread": 0.0075
+    },
+    "cz-zeros": {
+     "level 2": 0.02,
+     "no fit": 0.825,
+     "none": 0.065,
+     "outside, level open": 0.02,
+     "undecided": 0.0625,
+     "unread": 0.0075
+    },
+    "pulses": {
+     "level 2": 0.075,
+     "no fit": 0.825,
+     "none": 0.015,
+     "outside, level open": 0.035,
+     "undecided": 0.0425,
+     "unread": 0.0075
+    },
+    "star-framed": {
+     "no fit": 0.825,
+     "none": 0.0125,
+     "outside, level open": 0.1325,
+     "undecided": 0.0225,
+     "unread": 0.0075
+    }
+   },
+   "scatter fixed by the circuit: first pulse, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.1325,
+     "no fit": 0.715,
+     "none": 0.0025,
+     "outside, level open": 0.1375,
+     "undecided": 0.0125
+    },
+    "cz-zeros": {
+     "level 2": 0.015,
+     "no fit": 0.715,
+     "none": 0.12,
+     "outside, level open": 0.0975,
+     "outside, not level 2": 0.0075,
+     "undecided": 0.045
+    },
+    "pulses": {
+     "level 2": 0.2075,
+     "no fit": 0.715,
+     "none": 0.005,
+     "outside, level open": 0.0625,
+     "undecided": 0.01
+    },
+    "star-framed": {
+     "no fit": 0.715,
+     "none": 0.015,
+     "outside, level open": 0.2525,
+     "undecided": 0.0175
+    }
+   },
+   "scatter fixed by the circuit: first pulse, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.025,
+     "no fit": 0.805,
+     "none": 0.0525,
+     "outside, level open": 0.07,
+     "undecided": 0.0475
+    },
+    "cz-zeros": {
+     "level 2": 0.0175,
+     "no fit": 0.805,
+     "none": 0.08,
+     "outside, level open": 0.07,
+     "undecided": 0.0275
+    },
+    "pulses": {
+     "level 2": 0.0325,
+     "no fit": 0.805,
+     "none": 0.0925,
+     "outside, level open": 0.0275,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.04
+    },
+    "star-framed": {
+     "no fit": 0.805,
+     "none": 0.0475,
+     "outside, level open": 0.075,
+     "undecided": 0.0725
+    }
+   },
+   "scatter fixed by the circuit: first pulse, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.015,
+     "no fit": 0.8275,
+     "none": 0.06,
+     "outside, level open": 0.0525,
+     "undecided": 0.045
+    },
+    "cz-zeros": {
+     "level 2": 0.02,
+     "no fit": 0.8275,
+     "none": 0.045,
+     "outside, level open": 0.0525,
+     "undecided": 0.055
+    },
+    "pulses": {
+     "level 2": 0.025,
+     "no fit": 0.8275,
+     "none": 0.0975,
+     "outside, level open": 0.02,
+     "undecided": 0.03
+    },
+    "star-framed": {
+     "no fit": 0.8275,
+     "none": 0.0425,
+     "outside, level open": 0.07,
+     "undecided": 0.06
+    }
+   },
+   "scatter fixed by the circuit: first pulse, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0375,
+     "no fit": 0.4875,
+     "none": 0.0575,
+     "outside, level open": 0.3175,
+     "outside, not level 2": 0.0425,
+     "undecided": 0.0575
+    },
+    "cz-zeros": {
+     "level 2": 0.0575,
+     "no fit": 0.4875,
+     "none": 0.205,
+     "outside, level open": 0.1325,
+     "outside, not level 2": 0.0825,
+     "undecided": 0.035
+    },
+    "pulses": {
+     "level 2": 0.15,
+     "no fit": 0.4875,
+     "none": 0.09,
+     "outside, level open": 0.1775,
+     "outside, not level 2": 0.0675,
+     "undecided": 0.0275
+    },
+    "star-framed": {
+     "no fit": 0.4875,
+     "none": 0.06,
+     "outside, level open": 0.3675,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.0825
+    }
+   },
+   "scatter fixed by the circuit: first pulse, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0425,
+     "no fit": 0.5125,
+     "none": 0.0675,
+     "outside, level open": 0.2975,
+     "outside, not level 2": 0.02,
+     "undecided": 0.06
+    },
+    "cz-zeros": {
+     "level 2": 0.0325,
+     "no fit": 0.5125,
+     "none": 0.225,
+     "outside, level open": 0.125,
+     "outside, not level 2": 0.055,
+     "undecided": 0.05
+    },
+    "pulses": {
+     "level 2": 0.1425,
+     "no fit": 0.5125,
+     "none": 0.065,
+     "outside, level open": 0.2025,
+     "outside, not level 2": 0.0625,
+     "undecided": 0.015
+    },
+    "star-framed": {
+     "no fit": 0.5125,
+     "none": 0.075,
+     "outside, level open": 0.3275,
+     "undecided": 0.085
+    }
+   },
+   "scatter fixed by the circuit: leaking model, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0375,
+     "no fit": 0.825,
+     "none": 0.015,
+     "outside, level open": 0.1125,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.0075
+    },
+    "cz-zeros": {
+     "level 2": 0.01,
+     "no fit": 0.825,
+     "none": 0.07,
+     "outside, level open": 0.0575,
+     "outside, not level 2": 0.0275,
+     "undecided": 0.01
+    },
+    "pulses": {
+     "level 2": 0.02,
+     "no fit": 0.825,
+     "none": 0.0975,
+     "outside, level open": 0.005,
+     "outside, not level 2": 0.05,
+     "undecided": 0.0025
+    },
+    "star-framed": {
+     "no fit": 0.825,
+     "none": 0.0075,
+     "outside, level open": 0.1475,
+     "undecided": 0.02
+    }
+   },
+   "scatter fixed by the circuit: leaking model, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0625,
+     "no fit": 0.83,
+     "none": 0.005,
+     "outside, level open": 0.0875,
+     "outside, not level 2": 0.01,
+     "undecided": 0.005
+    },
+    "cz-zeros": {
+     "level 2": 0.0025,
+     "no fit": 0.83,
+     "none": 0.0675,
+     "outside, level open": 0.0775,
+     "outside, not level 2": 0.015,
+     "undecided": 0.0075
+    },
+    "pulses": {
+     "level 2": 0.01,
+     "no fit": 0.83,
+     "none": 0.1,
+     "outside, level open": 0.0075,
+     "outside, not level 2": 0.05,
+     "undecided": 0.0025
+    },
+    "star-framed": {
+     "no fit": 0.83,
+     "none": 0.005,
+     "outside, level open": 0.1525,
+     "undecided": 0.0125
+    }
+   },
+   "scatter fixed by the circuit: leaking model, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0225,
+     "no fit": 0.8275,
+     "none": 0.0325,
+     "outside, level open": 0.09,
+     "outside, not level 2": 0.0175,
+     "undecided": 0.01
+    },
+    "cz-zeros": {
+     "level 2": 0.0075,
+     "no fit": 0.8275,
+     "none": 0.085,
+     "outside, level open": 0.0525,
+     "outside, not level 2": 0.015,
+     "undecided": 0.0125
+    },
+    "pulses": {
+     "level 2": 0.005,
+     "no fit": 0.8275,
+     "none": 0.1025,
+     "outside, level open": 0.0125,
+     "outside, not level 2": 0.0525
+    },
+    "star-framed": {
+     "no fit": 0.8275,
+     "none": 0.0225,
+     "outside, level open": 0.115,
+     "outside, not level 2": 0.005,
+     "undecided": 0.03
+    }
+   },
+   "scatter fixed by the circuit: leaking model, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0025,
+     "no fit": 0.875,
+     "none": 0.0275,
+     "outside, level open": 0.0725,
+     "outside, not level 2": 0.0125,
+     "undecided": 0.01
+    },
+    "cz-zeros": {
+     "level 2": 0.01,
+     "no fit": 0.875,
+     "none": 0.05,
+     "outside, level open": 0.035,
+     "outside, not level 2": 0.01,
+     "undecided": 0.02
+    },
+    "pulses": {
+     "level 2": 0.0025,
+     "no fit": 0.875,
+     "none": 0.0675,
+     "outside, level open": 0.005,
+     "outside, not level 2": 0.045,
+     "undecided": 0.005
+    },
+    "star-framed": {
+     "no fit": 0.875,
+     "none": 0.035,
+     "outside, level open": 0.0675,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.02
+    }
+   },
+   "scatter fixed by the circuit: leaking model, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.01,
+     "no fit": 0.85,
+     "none": 0.0325,
+     "outside, level open": 0.0875,
+     "outside, not level 2": 0.0075,
+     "undecided": 0.0125
+    },
+    "cz-zeros": {
+     "level 2": 0.005,
+     "no fit": 0.85,
+     "none": 0.0625,
+     "outside, level open": 0.05,
+     "outside, not level 2": 0.0175,
+     "undecided": 0.015
+    },
+    "pulses": {
+     "level 2": 0.015,
+     "no fit": 0.85,
+     "none": 0.0925,
+     "outside, level open": 0.01,
+     "outside, not level 2": 0.0275,
+     "undecided": 0.005
+    },
+    "star-framed": {
+     "no fit": 0.85,
+     "none": 0.0275,
+     "outside, level open": 0.095,
+     "undecided": 0.0275
+    }
+   },
+   "scatter fixed by the circuit: leaking model, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0075,
+     "no fit": 0.83,
+     "none": 0.065,
+     "outside, level open": 0.0775,
+     "outside, not level 2": 0.0075,
+     "undecided": 0.0125
+    },
+    "cz-zeros": {
+     "level 2": 0.0175,
+     "no fit": 0.83,
+     "none": 0.075,
+     "outside, level open": 0.04,
+     "outside, not level 2": 0.0275,
+     "undecided": 0.01
+    },
+    "pulses": {
+     "level 2": 0.0025,
+     "no fit": 0.83,
+     "none": 0.1075,
+     "outside, level open": 0.005,
+     "outside, not level 2": 0.055
+    },
+    "star-framed": {
+     "no fit": 0.83,
+     "none": 0.0475,
+     "outside, level open": 0.0825,
+     "undecided": 0.04
+    }
+   },
+   "scatter fixed by the circuit: none; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.0075,
+     "no fit": 0.8675,
+     "none": 0.055,
+     "outside, level open": 0.0475,
+     "outside, not level 2": 0.0175,
+     "undecided": 0.005
+    },
+    "cz-zeros": {
+     "level 2": 0.0125,
+     "no fit": 0.8675,
+     "none": 0.045,
+     "outside, level open": 0.0425,
+     "outside, not level 2": 0.02,
+     "undecided": 0.0125
+    },
+    "pulses": {
+     "level 2": 0.0025,
+     "no fit": 0.8675,
+     "none": 0.0775,
+     "outside, level open": 0.005,
+     "outside, not level 2": 0.045,
+     "undecided": 0.0025
+    },
+    "star-framed": {
+     "no fit": 0.8675,
+     "none": 0.05,
+     "outside, level open": 0.045,
+     "undecided": 0.0375
+    }
+   },
+   "scatter fixed by the circuit: none; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.0025,
+     "no fit": 0.895,
+     "none": 0.0525,
+     "outside, level open": 0.0275,
+     "outside, not level 2": 0.0175,
+     "undecided": 0.005
+    },
+    "cz-zeros": {
+     "level 2": 0.0075,
+     "no fit": 0.895,
+     "none": 0.035,
+     "outside, level open": 0.0425,
+     "outside, not level 2": 0.0125,
+     "undecided": 0.0075
+    },
+    "pulses": {
+     "level 2": 0.005,
+     "no fit": 0.895,
+     "none": 0.055,
+     "outside, level open": 0.0025,
+     "outside, not level 2": 0.0425
+    },
+    "star-framed": {
+     "no fit": 0.895,
+     "none": 0.0225,
+     "outside, level open": 0.045,
+     "undecided": 0.0375
+    }
+   },
+   "scatter none: first CZ, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "level 2": 0.1225,
+     "outside, level open": 0.8775
+    },
+    "cz-zeros": {
+     "level 2": 0.0925,
+     "outside, level open": 0.9075
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 1.0
+    }
+   },
+   "scatter none: first CZ, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.1,
+     "outside, level open": 0.9
+    },
+    "cz-zeros": {
+     "level 2": 0.1025,
+     "outside, level open": 0.8975
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 1.0
+    }
+   },
+   "scatter none: first CZ, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "outside, level open": 0.9375,
+     "outside, not level 2": 0.06,
+     "undecided": 0.0025
+    },
+    "cz-zeros": {
+     "outside, level open": 0.945,
+     "outside, not level 2": 0.05,
+     "undecided": 0.005
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 0.96,
+     "undecided": 0.04
+    }
+   },
+   "scatter none: first CZ, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 0.9425,
+     "outside, not level 2": 0.045,
+     "undecided": 0.0125
+    },
+    "cz-zeros": {
+     "outside, level open": 0.9475,
+     "outside, not level 2": 0.045,
+     "undecided": 0.0075
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 0.8475,
+     "undecided": 0.1525
+    }
+   },
+   "scatter none: first CZ, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "outside, level open": 0.9375,
+     "outside, not level 2": 0.0475,
+     "undecided": 0.015
+    },
+    "cz-zeros": {
+     "outside, level open": 0.93,
+     "outside, not level 2": 0.0575,
+     "undecided": 0.0125
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 0.8675,
+     "undecided": 0.1325
+    }
+   },
+   "scatter none: first CZ, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 0.9425,
+     "outside, not level 2": 0.0475,
+     "undecided": 0.01
+    },
+    "cz-zeros": {
+     "outside, level open": 0.92,
+     "outside, not level 2": 0.0625,
+     "undecided": 0.0175
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 0.8975,
+     "undecided": 0.1025
+    }
+   },
+   "scatter none: first pulse, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "no fit": 0.9875,
+     "outside, level open": 0.0125
+    },
+    "cz-zeros": {
+     "no fit": 0.9875,
+     "none": 0.0125
+    },
+    "pulses": {
+     "level 2": 0.0125,
+     "no fit": 0.9875
+    },
+    "star-framed": {
+     "no fit": 0.9875,
+     "outside, level open": 0.0125
+    }
+   },
+   "scatter none: first pulse, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "level 2": 0.15,
+     "no fit": 0.035,
+     "outside, level open": 0.815
+    },
+    "cz-zeros": {
+     "no fit": 0.035,
+     "none": 0.9425,
+     "undecided": 0.0225
+    },
+    "pulses": {
+     "level 2": 0.965,
+     "no fit": 0.035
+    },
+    "star-framed": {
+     "no fit": 0.035,
+     "outside, level open": 0.965
+    }
+   },
+   "scatter none: first pulse, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 0.75,
+     "undecided": 0.25
+    },
+    "cz-zeros": {
+     "none": 0.7875,
+     "undecided": 0.2125
+    },
+    "pulses": {
+     "none": 0.8925,
+     "outside, not level 2": 0.0025,
+     "undecided": 0.105
+    },
+    "star-framed": {
+     "none": 0.5075,
+     "undecided": 0.4925
+    }
+   },
+   "scatter none: first pulse, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "none": 0.7125,
+     "undecided": 0.2875
+    },
+    "cz-zeros": {
+     "none": 0.8025,
+     "undecided": 0.1975
+    },
+    "pulses": {
+     "none": 0.9,
+     "undecided": 0.1
+    },
+    "star-framed": {
+     "none": 0.4525,
+     "undecided": 0.5475
+    }
+   },
+   "scatter none: first pulse, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "outside, level open": 0.9725,
+     "outside, not level 2": 0.02,
+     "undecided": 0.0075
+    },
+    "cz-zeros": {
+     "none": 0.985,
+     "undecided": 0.015
+    },
+    "pulses": {
+     "outside, level open": 0.9025,
+     "outside, not level 2": 0.0975
+    },
+    "star-framed": {
+     "outside, level open": 0.905,
+     "undecided": 0.095
+    }
+   },
+   "scatter none: first pulse, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 0.97,
+     "outside, not level 2": 0.02,
+     "undecided": 0.01
+    },
+    "cz-zeros": {
+     "none": 0.98,
+     "undecided": 0.02
+    },
+    "pulses": {
+     "outside, level open": 0.8825,
+     "outside, not level 2": 0.1175
+    },
+    "star-framed": {
+     "outside, level open": 0.93,
+     "undecided": 0.07
+    }
+   },
+   "scatter none: leaking model, level 2; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "outside, level open": 1.0
+    },
+    "cz-zeros": {
+     "none": 0.9975,
+     "undecided": 0.0025
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 1.0
+    }
+   },
+   "scatter none: leaking model, level 2; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "outside, level open": 1.0
+    },
+    "cz-zeros": {
+     "none": 0.9925,
+     "undecided": 0.0075
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "outside, level open": 1.0
+    }
+   },
+   "scatter none: leaking model, unmoved, reads 0; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 0.0075,
+     "outside, level open": 0.1975,
+     "outside, not level 2": 0.5,
+     "undecided": 0.295
+    },
+    "cz-zeros": {
+     "none": 0.9875,
+     "undecided": 0.0125
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "none": 0.01,
+     "outside, level open": 0.1825,
+     "undecided": 0.8075
+    }
+   },
+   "scatter none: leaking model, unmoved, reads 0; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "none": 0.0175,
+     "outside, level open": 0.1875,
+     "outside, not level 2": 0.505,
+     "undecided": 0.29
+    },
+    "cz-zeros": {
+     "none": 0.995,
+     "undecided": 0.005
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "none": 0.0075,
+     "outside, level open": 0.18,
+     "undecided": 0.8125
+    }
+   },
+   "scatter none: leaking model, unmoved, reads 1; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 0.01,
+     "outside, level open": 0.19,
+     "outside, not level 2": 0.475,
+     "undecided": 0.325
+    },
+    "cz-zeros": {
+     "none": 0.9875,
+     "undecided": 0.0125
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "none": 0.0075,
+     "outside, level open": 0.18,
+     "undecided": 0.8125
+    }
+   },
+   "scatter none: leaking model, unmoved, reads 1; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "none": 0.0125,
+     "outside, level open": 0.175,
+     "outside, not level 2": 0.465,
+     "undecided": 0.3475
+    },
+    "cz-zeros": {
+     "none": 0.9925,
+     "undecided": 0.0075
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "none": 0.01,
+     "outside, level open": 0.2025,
+     "undecided": 0.7875
+    }
+   },
+   "scatter none: none; level 2 reads 1 in 0.05": {
+    "cz-ones": {
+     "none": 1.0
+    },
+    "cz-zeros": {
+     "none": 0.995,
+     "undecided": 0.005
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "none": 0.845,
+     "undecided": 0.155
+    }
+   },
+   "scatter none: none; level 2 reads 1 in 0.75": {
+    "cz-ones": {
+     "none": 0.9975,
+     "undecided": 0.0025
+    },
+    "cz-zeros": {
+     "none": 1.0
+    },
+    "pulses": {
+     "none": 1.0
+    },
+    "star-framed": {
+     "none": 0.78,
+     "undecided": 0.22
+    }
+   }
+  },
+  "schema": "iqm-level2-plan-v4",
+  "seed_source": {
+   "experiment": "qb8-level-check-garnet",
+   "flag": "PLAN_SEED",
+   "script": "scripts/iqm_level2_case.py",
+   "sources": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#63"
+   ]
+  },
+  "shots": 4000,
+  "trials": 400
+ }
+}

@@ -75,7 +75,7 @@ PDF page 18, the last contents page, is page XX).
 
 ## Mapping to this repository
 
-- [I] Saturation step of the A_5 fiber-cone program ([run rulebook](../../runbooks/run-rulebook.md), ledger rows A5-416, A5-418 and A5-421 in `docs/evidence/a5-exceptional-fibers/ledger.tsv`): the defining ideal of the Rees algebra is
+- [I] Saturation step of the A_5 fiber-cone program ([run rulebook](../../runbooks/run-rulebook.md), ledger rows A5-416, A5-418 and A5-421 in `docs/evidence/a5-exceptional-fibers/`): the defining ideal of the Rees algebra is
   obtained by saturating the ideal of the symmetric algebra by a generator `f` ([Vasconcelos 1994](vasconcelos-1994-arithmetic-blowup-algebras.md), Proposition 10.2.12 and the sentence after Proposition 10.2.3). The chain of statements is: saturation by stationary colon ideals (Section 1.8.9, p. 81), each colon ideal `I : <h>` from an intersection (Lemma 1.8.12, p. 80), that intersection by elimination of `t` (Lemma 1.8.10, p. 79), and the elimination from a standard basis for an elimination ordering (Lemma 1.8.3, p. 70).
   Section 1.8.9 (p. 81) justifies the computation of `I_1 : I_2^infinity` as a stationary chain of colon ideals,
   with the stopping test `I^(j+1) subset I^(j)` decided by reduction against a standard basis (Section 1.8.1, p. 67), and Lemma 1.8.14 (1) (p. 81) is the correctness statement; the saturation exponent `s` of the pages read is the number of

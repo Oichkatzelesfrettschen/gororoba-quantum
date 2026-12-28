@@ -108,6 +108,7 @@ lint)
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/round_fits.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
 	checked_files="$checked_files docs/evidence/quandela/seed_recurrence.py"
 	checked_files="$checked_files docs/evidence/quandela/noise-model/noise_model.py"
@@ -173,6 +174,7 @@ types)
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/round_fits.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py"
+	typed_files="$typed_files ../docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
 	typed_files="$typed_files ../docs/evidence/quandela/seed_recurrence.py"
 	typed_files="$typed_files ../docs/evidence/quandela/noise-model/noise_model.py"
@@ -192,7 +194,7 @@ tests | contracts)
 	if [ "$check" = contracts ]; then
 		set -- tests/gororoba_quantum/test_contract_suites.py "$@"
 	elif [ $# -eq 0 ]; then
-		# TEST_SHARD splits the suite: K/N by measured time in pr.yml, core and scripts between two jobs of full.yml.
+		# TEST_SHARD splits the suite: K/N by measured time for local runs, core and scripts between two jobs of full.yml.
 		case ${TEST_SHARD:-all} in
 		all) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py ;;
 		core) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py --ignore=tests/scripts ;;

@@ -1,0 +1,3 @@
+ccd4 home ratio 1.08 null ratio quartiles [0.91 1.05 1.22 1.41 1.69] share within 25 percent 0.55 both halves at 2.5 0.86
+far home ratio 2.26 null ratio quartiles [0.97 1.03 1.17 1.37 1.69] share within 25 percent 0.59 both halves at 2.5 0.55
+far7 home ratio 1.08 null ratio quartiles [0.94 1.05 1.17 1.42 1.72] share within 25 percent 0.61 both halves at 2.5 0.8

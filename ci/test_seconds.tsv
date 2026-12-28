@@ -83,11 +83,17 @@ tests/scripts/test_cataldo_wormhole_ledger.py	3.0
 tests/scripts/test_cataldo_wormhole_stability.py	12.3
 tests/scripts/test_cd_alternativity_four_block.py	0.8
 tests/scripts/test_cd_gram_chebyshev_moments.py	0.7
+tests/scripts/test_cd_gram_gadget_search.py	0.8
+tests/scripts/test_cd_gram_level_spacing.py	3.0
 tests/scripts/test_cd_gram_moment_levels.py	1.4
+tests/scripts/test_cd_gram_moment_scaling.py	10.5
+tests/scripts/test_cd_gram_rescaled_sampler.py	4.4
+tests/scripts/test_cd_gram_sampler_frontier.py	8.2
 tests/scripts/test_cd_left_gram_spectrum.py	7.8
 tests/scripts/test_cd_one_sided_inverses.py	0.7
 tests/scripts/test_cd_star_lattice.py	0.5
 tests/scripts/test_chatgpt_archive_checks.py	0.6
+tests/scripts/test_chatgpt_archive_padic_checks.py	1.2
 tests/scripts/test_coherence_probes.py	1.0
 tests/scripts/test_compare_submitted_circuits.py	0.7
 tests/scripts/test_experiment_cases.py	2.9

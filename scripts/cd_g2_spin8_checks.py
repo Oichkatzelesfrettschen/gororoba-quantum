@@ -2,6 +2,7 @@
 
 - The six nilpotent derivations of the A5-751 chart, classified by the ranks of their powers on the 15 imaginary
   sedenion coordinates, two copies of the 7-dimensional representation and one trivial line.
+- The same for every signed sum of up to four of the fourteen basis derivations D_1, ..., D_14, up to a common sign.
 - The ratio tr(X^2) / tr_7(X^2) of the diagonal action on the imaginary part of A_n, n = 3 to 7.
 - For so(8): the triality triple (L_a, L_a + R_a, -L_a) of octonion multiplications, and the sum over the vector and the
   two half-spin weights of 24 tr F^4 - c (tr F^2)^2, as a polynomial in c and the four Cartan parameters.
@@ -16,11 +17,12 @@ import argparse
 import json
 import sys
 from functools import cache
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 from typing import Any
 
 import sympy as sp
+from flint import fmpz_mat
 
 ROOT = Path(__file__).resolve().parents[1]
 CHART = ROOT / "docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-polynomial-chart"
@@ -38,6 +40,18 @@ EXPECTED = [[2, 2, 1, 1, 1]] * 2 + [[3, 3, 1]] * 4
 X = sp.symbols("x1:5")
 SCHEMA = "cd-g2-spin8-checks-v1"
 LEVELS = range(3, 8)
+MAX_TERMS = 4
+# (number of terms, orbit): nilpotent signed sums, up to a common sign.
+SIGNED_SUMS = {
+    (2, "A1"): 10,
+    (2, "G2(a1)"): 50,
+    (3, "A1"): 8,
+    (3, "G2(a1)"): 36,
+    (4, "A1"): 18,
+    (4, "short A1"): 34,
+    (4, "G2(a1)"): 232,
+    (4, "G2"): 324,
+}
 SQUARE = sp.Symbol("c")
 TRIALITY_SUM = "-12*(c - 6)*(x1**2 + x2**2 + x3**2 + x4**2)**2"
 
@@ -83,6 +97,60 @@ def orbit_row(motion: int) -> dict[str, Any]:
         power = power * x
     jordan = seven_type(jordan_type(ranks, 15))
     return {"derivation": [list(t) for t in terms], "ranks": ranks, "jordan": jordan, "orbit": ORBITS[tuple(jordan)]}
+
+
+@cache
+def basis_derivations() -> list[list[list[int]]]:
+    """D_1, ..., D_14 on the 15 imaginary coordinates."""
+    out = [[[int(v) for v in row] for row in chart.split_matrix(((k, 1),)).tolist()] for k in range(1, 15)]
+    require(fmpz_mat([[v for row in m for v in row] for m in out]).rank() == 14, "fourteen independent derivations")
+    return out
+
+
+@cache
+def trace_form() -> list[list[int]]:
+    basis = basis_derivations()
+    return [[sum(x[r][c] * y[c][r] for r in range(15) for c in range(15)) for y in basis] for x in basis]
+
+
+def signed_sum_rows(chosen: tuple[int, ...]) -> list[tuple[str, list[list[int]]]]:
+    """(orbit, terms) of each nilpotent sum of the chosen D_k with signs, the first one +."""
+    basis, form = basis_derivations(), trace_form()
+    found = []
+    for tail in product((1, -1), repeat=len(chosen) - 1):
+        signs = (1, *tail)
+        # tr X^2 = 0 is necessary for nilpotency.
+        if sum(
+            s * t * form[i][j] for s, i in zip(signs, chosen, strict=True) for t, j in zip(signs, chosen, strict=True)
+        ):
+            continue
+        x = fmpz_mat(
+            [
+                [sum(s * basis[k][r][c] for s, k in zip(signs, chosen, strict=True)) for c in range(15)]
+                for r in range(15)
+            ]
+        )
+        ranks: list[int] = []
+        power = x
+        while len(ranks) < 7 and (not ranks or ranks[-1]):
+            ranks.append(int(power.rank()))
+            power = power * x
+        if ranks[-1] == 0:
+            orbit = ORBITS[tuple(seven_type(jordan_type(ranks, 15)))]
+            found.append((orbit, [[k + 1, s] for k, s in zip(chosen, signs, strict=True)]))
+    return found
+
+
+def signed_sums() -> list[dict[str, Any]]:
+    """Count and first sum by number of terms and orbit."""
+    items = [chosen for size in range(1, MAX_TERMS + 1) for chosen in combinations(range(14), size)]
+    out: dict[tuple[int, str], dict[str, Any]] = {}
+    for rows in ordered_map(signed_sum_rows, items, min_items=2):
+        for orbit, terms in rows:
+            row = out.setdefault((len(terms), orbit), {"terms": len(terms), "orbit": orbit, "count": 0, "first": terms})
+            row["count"] += 1
+    names = list(ORBITS.values())
+    return [out[key] for key in sorted(out, key=lambda k: (k[0], names.index(k[1])))]
 
 
 @cache
@@ -174,6 +242,7 @@ def record() -> dict[str, Any]:
     return {
         "schema": SCHEMA,
         "derivations": ordered_map(orbit_row, list(range(len(chart.MOTIONS))), min_items=2),
+        "signed_sums": signed_sums(),
         "index": [
             {"level": level, "leibniz_failures": failures[level], "index": ratio}
             for level, ratio in zip(LEVELS, ordered_map(index_ratio, list(LEVELS), min_items=2), strict=True)
@@ -187,9 +256,20 @@ def record() -> dict[str, Any]:
 def verify(data: dict[str, Any]) -> None:
     require(data["schema"] == SCHEMA, "schema")
     require([row["jordan"] for row in data["derivations"]] == EXPECTED, "Jordan types of the six derivations")
+    require(
+        [row["derivation"] for row in data["derivations"]] == [[list(t) for t in terms] for terms in chart.MOTIONS],
+        "the six derivations of the chart",
+    )
     for row in data["derivations"]:
         require(seven_type(jordan_type(row["ranks"], 15)) == row["jordan"], "ranks and Jordan type")
         require(ORBITS[tuple(row["jordan"])] == row["orbit"], "orbit of the Jordan type")
+    require(
+        {(r["terms"], r["orbit"]): r["count"] for r in data["signed_sums"]} == SIGNED_SUMS, "the signed sums by orbit"
+    )
+    require(len(data["signed_sums"]) == len(SIGNED_SUMS), "one row for each size and orbit")
+    for row in data["signed_sums"]:
+        chosen = tuple(k - 1 for k, _ in row["first"])
+        require((row["orbit"], row["first"]) in signed_sum_rows(chosen), f"the first sum of {row}")
     require([row["level"] for row in data["index"]] == list(LEVELS), "the levels of the index")
     for row in data["index"]:
         require(row["leibniz_failures"] == 0, f"derivation at level {row['level']}")

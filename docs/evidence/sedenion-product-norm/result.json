@@ -1,0 +1,51 @@
+{
+ "schema": "sedenion-product-norm-v1",
+ "divisors": 168,
+ "with_partner": 168,
+ "chain_squared_norms": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  512,
+  1024,
+  2048
+ ],
+ "laplacian": [
+  {
+   "dimension": 1,
+   "cases": 1,
+   "failures": 0
+  },
+  {
+   "dimension": 2,
+   "cases": 8,
+   "failures": 0
+  },
+  {
+   "dimension": 4,
+   "cases": 64,
+   "failures": 0
+  },
+  {
+   "dimension": 8,
+   "cases": 512,
+   "failures": 0
+  },
+  {
+   "dimension": 16,
+   "cases": 4096,
+   "failures": 672
+  },
+  {
+   "dimension": 32,
+   "cases": 32768,
+   "failures": 10080
+  }
+ ]
+}

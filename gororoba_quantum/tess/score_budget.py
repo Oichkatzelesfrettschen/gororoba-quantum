@@ -1,8 +1,13 @@
 """The factors of a shift-and-stack score, for the diagnosis of a change to the search.
 
-A body of A e/s injected on a known track raises the robust score of that track by
+The response of the robust score of a known track to a body of A e/s injected on it, at the weights of the injected
+images, is
 
-    Z = Z0 * coverage * variance * kept * clip / (null_width * sqrt(kappa)).
+    Z = (U1 - U0) / sqrt(kappa W1) / null_width = Z0 * coverage * variance * kept * clip / (null_width * sqrt(kappa)),
+
+U the summed score images and W the summed weights without (0) and with (1) the body. The increase of the track's own
+score, U1 / sqrt(kappa W1) - U0 / sqrt(kappa W0) over the null width, equals Z when the injection leaves the weights
+unchanged; ScoreBudget carries both.
 
 Z0 is the white-noise limit A sqrt(sum_t sum_p k_p^2 / d_p^2), d the bin-to-bin noise of a pixel and k the matched
 kernel. Each later factor is the ratio of two consecutive partial scores, so the product telescopes to Z exactly and a
@@ -21,7 +26,8 @@ from .blind_search import MAD_TO_SIGMA, huber_kappa
 
 @dataclass(frozen=True)
 class ScoreBudget:
-    """One injected body. score is the product of the other fields with 1 / sqrt(kappa)."""
+    """One injected body. score is the product of the six factors with 1 / sqrt(kappa); increase is the change of the
+    track's own normalized score, which differs from score by the change of the weights."""
 
     score: float
     white: float
@@ -30,6 +36,7 @@ class ScoreBudget:
     kept: float
     clip: float
     null_width: float
+    increase: float
 
 
 def bin_noise(cube: np.ndarray) -> np.ndarray:
@@ -75,6 +82,10 @@ def score_budget(
     signal, clipped = float((f1 - f0)[used].sum()), float((u1 - u0)[used].sum())
     if not (used_white > 0 and weight > 0 and signal > 0):
         raise ValueError("the track carries no support or no signal")
+    plain_weight = float(w0[used].sum())
+    if not plain_weight > 0:
+        raise ValueError("the track carries no weight without the body")
+    own = float(u1[used].sum()) / math.sqrt(weight) - float(u0[used].sum()) / math.sqrt(plain_weight)
     return ScoreBudget(
         score=clipped / math.sqrt(huber_kappa() * weight) / null_width,
         white=amplitude * math.sqrt(all_white),
@@ -83,13 +94,14 @@ def score_budget(
         kept=signal / (amplitude * weight),
         clip=clipped / signal,
         null_width=null_width,
+        increase=own / math.sqrt(huber_kappa()) / null_width,
     )
 
 
 def leading_loss(before: ScoreBudget, after: ScoreBudget) -> tuple[str, dict[str, float]]:
     """The factor that lost most between two budgets of one body, and each factor's share of log(after / before)."""
     shares = {}
-    for field in fields(ScoreBudget)[1:]:
+    for field in fields(ScoreBudget)[1:7]:
         ratio = getattr(after, field.name) / getattr(before, field.name)
         if not ratio > 0:
             raise ValueError(f"{field.name} is not positive in both budgets")

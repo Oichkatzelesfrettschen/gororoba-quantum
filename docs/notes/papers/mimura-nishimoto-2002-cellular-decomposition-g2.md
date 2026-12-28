@@ -25,7 +25,7 @@ The printed page number is the PDF page index plus 2450: PDF page 1 is printed p
 
 ## Mapping to this repository
 
-- [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md), and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) through it, take a `G_2` cell structure with one cell in each of the degrees 0, 3, 5, 6, 8, 9, 11 and 14. Theorem 4.2 states these eight cells.
+- [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md), and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/README.md) through it, take a `G_2` cell structure with one cell in each of the degrees 0, 3, 5, 6, 8, 9, 11 and 14. Theorem 4.2 states these eight cells.
 - [I] The record's boundaries `d_6 = d_9 = 2` need a second source. The integral cohomology in [Borel 1954](borel-1954-homologie-groupes-de-lie-compacts.md), Théorème 17.2, fixes them up to sign: the only adjacent degrees among the eight are 5, 6 and 8, 9, and `H^6 = H^9 = Z/2` is the cokernel in each case.
 - [I] [Mimura and Toda 1991](mimura-toda-1991-topology-of-lie-groups.md) is no source for these cells: the pages read there, and a search of the text layer, show the mod 2 cohomology of `G_2` (p. 420) and no cellular decomposition of it. This paper does not cite that book.
 

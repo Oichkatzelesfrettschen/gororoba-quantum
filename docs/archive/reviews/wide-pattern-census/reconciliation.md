@@ -31,7 +31,7 @@ The Advisor read the reconciled head 46362b81e with every finding above.
 |---|---|
 | The verdict covers slab 6, which the census never sampled, on the word of an unretained sizing file | survives; the verdict covers slabs 1 to 5, the slabs the current scorer builds; sizing.json is retained, and the record gives its slab 6 reading (0 of 3,822 admitted Halton points reach sector 73) with a worst-case K_w of about 460 under the 2,063 line |
 | The pairless-interval test seeds its generator outside the seed gate | survives; it takes index 6 of the 065801Z draw, with a reserved row |
-| The device-parity output was committed without a local-path check | checked; `rg '/home|eirikr|laptop|alienware'` over the four outputs finds nothing |
+| The device-parity output was committed without a local-path check | checked; a search for home folders, account names and host names over the four outputs finds nothing |
 | The margin is stated only at the census member count, and the README and commit quote different bounds | survives; the record adds the margin against the pre-registered 780 (6.4 times), and the README quotes 8.3 |
 | Calling sizing.json the likelier error ignores the coarse wide lattice | survives; the record gives per-slab ratios of 1.04 to 3.45 against agreement on the narrow family, and states the coarse-lattice hypothesis with the check that separates it |
 | The retained outputs name no producing commit or command | survives; the record's Replay table gives both, and the head's wide replay names slabs 1 to 5 |

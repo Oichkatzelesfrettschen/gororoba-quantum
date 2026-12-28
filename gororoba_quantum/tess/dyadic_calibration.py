@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
-MAD_TO_SIGMA = 1.4826
+from .primitives import MAD_TO_SIGMA
 
 
 @dataclass(frozen=True)
@@ -194,6 +195,11 @@ def _walsh_sequencies(length: int) -> np.ndarray:
     return seq
 
 
+@lru_cache(maxsize=9, typed=True)
+def _cached_walsh_sequencies(length: int) -> np.ndarray:
+    return np.frombuffer(_walsh_sequencies(length).tobytes(), dtype=np.int64)
+
+
 def walsh_hadamard_null_calibration(
     amplitudes: np.ndarray,
     variances: np.ndarray,
@@ -231,7 +237,8 @@ def walsh_hadamard_null_calibration(
     padded[:n_valid] = weighted
 
     spectrum = fwht_1d(padded)
-    sequencies = _walsh_sequencies(dyadic_len)
+    # Retain the common 16 to 4096 bin lengths, whose arrays total less than 64 KiB.
+    sequencies = _cached_walsh_sequencies(dyadic_len) if dyadic_len <= 4096 else _walsh_sequencies(dyadic_len)
     dc_sum = float(spectrum[0])
     ctrl_all = spectrum[1:]
     ctrl_high = spectrum[sequencies >= dyadic_len // 2]

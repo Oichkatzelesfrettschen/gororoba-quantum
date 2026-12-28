@@ -1,0 +1,4 @@
+pass	core	bins_wholly_masked	raw_masked_in_live_bins	residual_masked_in_live_bins	score_share_mask_in_reach_raw	score_share_mask_in_reach_residual
+reverse	0,1	44	5046	5090	0.6570	0.6570
+forward	7,3	44	70009	70883	0.1261	0.1261
+forward	0,1	44	5046	5090	0.0000	0.0000

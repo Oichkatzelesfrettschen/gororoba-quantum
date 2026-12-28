@@ -18,8 +18,9 @@ from scipy.stats import norm
 
 import parallel
 import parallel_threads
-from tess.dyadic_calibration import MAD_TO_SIGMA
-from tess.gls_photometry import HUBER_C
+
+from .gls_photometry import HUBER_C
+from .primitives import EPSF_GRID_SIZE, MAD_TO_SIGMA
 
 AU_KM = 149_597_870.7
 KM_S_TO_AU_DAY = 86_400.0 / AU_KM
@@ -92,7 +93,7 @@ def clean_cube(
 
 def centre_kernel(kernel_grid: np.ndarray) -> np.ndarray:
     """The 11 x 11 integer-pixel samples of a 2x oversampled 23 x 23 ePSF grid at centre phase."""
-    if kernel_grid.shape != (23, 23) or not np.isfinite(kernel_grid).all():
+    if kernel_grid.shape != (EPSF_GRID_SIZE, EPSF_GRID_SIZE) or not np.isfinite(kernel_grid).all():
         raise ValueError("kernel_grid must be a finite 23x23 ePSF grid")
     return np.asarray(kernel_grid[1::2, 1::2], dtype=np.float64)
 

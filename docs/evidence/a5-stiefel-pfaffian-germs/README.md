@@ -224,8 +224,15 @@ Theorem 1's zero-divisor statement is formalized in Rocq in gororoba-math (commi
 that contains an i with i^2 = -1 and in which 2 is invertible, and `gororoba-math:rocq/quantum/StiefelA5Real.v` proves
 `real_stiefel_zero_divisor` over R. The Pfaffian expansion and its symplectic kernel lemma are in `Pfaffian.v`, the
 coefficient certificate in `StiefelA5Certificate.v` (checked by `vm_compute`), its evaluation in `StiefelA5Pfaffian.v`
-and the transport identities in `StiefelA5Transport.v`. The nullity bound of Theorem 1, the identity D_14 = N |Q G|^2
-and Theorem 2 are not formalized.
+and the transport identities in `StiefelA5Transport.v`. In Lean, gororoba-math at
+commit 428e4be6c proves the nullity bound of Theorem 1 (`four_le_finrank_ker_stiefel`) and `det L_y = N^4 |Q G|^4` on
+doubly pure y (`det_mulLeft_level_five`), in
+`lean/GororobaMath/CayleyDickson/StiefelZeroDivisorDimension.lean` (sha256
+`bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256`) and `DoublyPureDeterminant.lean` beside it (sha256
+`4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33`). On doubly pure y the identity D_14 = N |Q G|^2 for
+Koebisu's polynomial, defined from the traces of (L_y^T L_y)^k as in his paper, is `Koebisu.D14_mk` of
+`lean/GororobaMath/CayleyDickson/KoebisuDoublyPure.lean` at commit fabd7215b (sha256
+`c61ec0d89b9c8a07db014616088141b22d53c1d31e7b50ab401f3fc76ea080f1`). Theorem 2 is not formalized.
 
 ## Relation to the companion and the earlier review
 
@@ -269,8 +276,9 @@ A wider search on 2026-11-22 and 2026-11-23 found no answer either. It covered:
 
 - the works citing math/0512517: twelve in OpenAlex and thirteen in Semantic Scholar. Ten works are in both lists.
   OpenAlex alone lists BCDI II (math/0702075) and Latre's 2019 thesis on hypercomplex algebras for computation.
-  Semantic Scholar alone lists Koebisu's sedenion paper (arXiv 2512.13002), an unlocated 2007 report on
-  hypercomputation and a 2003 paper on Siegel modular forms, a false match. Zhilina's arXiv 2611.20105 on Barnes-Wall
+  Semantic Scholar alone lists Koebisu's sedenion paper (arXiv 2512.13002), a report on hypercomputation that it dates
+  2007 (CERFACS TR/PA/03/34 of 2003, identified below) and a 2003 paper on Siegel modular forms, a false match.
+  Zhilina's arXiv 2611.20105 on Barnes-Wall
   lattices concerns lattice closure and cites the preprint in a background range citation ("Moreno [15-17]"). Latre's
   thesis cites it only for the count of distinct eigenvalues of L_x^2 (Moreno's Section 3). Both were filed in
   gororoba-documents-private with transcriptions on 2026-11-23. Every citing passage with a transcription was read. Zhilina's papers (arXiv
@@ -282,7 +290,12 @@ A wider search on 2026-11-22 and 2026-11-23 found no answer either. It covered:
   (already filed) and the Fundam. Prikl. Mat. 23:3 original of the 2023 paper, filed on 2026-11-23, cite the preprint
   only in their reference lists and in a background sentence on attempts to classify zero divisors. Chatelin's
   Dickson-algebra chapter (Qualitative Computing, 2012) credits Moreno's reports of 2001 and 2003 and drafts of his
-  2004 and 2006 papers, and states nothing about Stiefel elements. The 2007 report stays unscreened;
+  2004 and 2006 papers, and states nothing about Stiefel elements. Chapter 4 of the same book does. Its Corollary 4.8.2
+  (p. 142) proves that a nonzero (a, b) is a zero divisor when a and b are doubly pure, |a| = |b| and <a, b> = <ã, b> = 0, with
+  ã = (-a_2, a_1) for a = (a_1, a_2), and Theorem 4.8.2 (p. 143) places a complex Stiefel manifold of such pairs among the
+  zero divisors. These pairs lie on H^perp, the slice of BCDI Theorem 1.5, so they do not answer the question. The journal
+  versions of 2608.26903 (2021), 2608.26893 (2023) and 2608.26890 (2024) and of the Fundam. Prikl. Mat. paper (2023), read
+  on 2026-12-26 for each citation of the preprint, cite it as background too, and none of the four names a Stiefel element;
 - Moreno's 14 documents in zbMATH Open, where math/0512517 appears only as the arXiv preprint; the later items were
   screened by title, and no title treats the question;
 - zbMATH Open "Cayley-Dickson zero divisors" (39 documents, titles screened) and "Cayley-Dickson Stiefel" (6, among
@@ -303,7 +316,7 @@ every A_5 Stiefel element and does not answer the question. BASE returned only m
 geometry.
 
 The Internet Archive's Wayback Machine holds the CERFACS report server and settles the Chatelin leads, all read on
-2026-11-23. The "unlocated 2007 report" of Semantic Scholar is F. Chaitin-Chatelin, *Elements of Hypercomputation on R and
+2026-11-23. The report that Semantic Scholar lists as of 2007 is F. Chaitin-Chatelin, *Elements of Hypercomputation on R and
 Z2 with the Dickson-Albert inductive process*, CERFACS TR/PA/03/34 (2003; captures of 2005 to 2007). It and her reports
 TR/PA/05/56, TR/PA/06/07 and TR/PA/07/55 credit Moreno's weak alternativity, his complexification of the singular values of
 L_a and private communications of 2004, and state nothing about Stiefel elements. Their references identify the Moreno
@@ -312,7 +325,8 @@ map on the Cayley-Dickson algebras* (math/0405424) and *Hopf construction map in
 already read; *The higher dimensional Cayley-Dickson algebras* (CINVESTAV manuscript, 2001) has no public copy found.
 TR/PA/07/55 (2007) is dedicated to the memory of Guillermo Moreno. Chatelin's
 2007 chapter (Randomness and Complexity, from Leibniz to Chaitin, World Scientific, DOI 10.1142/9789812770837_0002) does not
-cite Moreno. Her book *Qualitative Computing* (2012) is a lending-only item at archive.org (qualitativecompu0000chai).
+cite Moreno. Her book *Qualitative Computing* (2012) is a lending-only item at archive.org (qualitativecompu0000chai);
+its Section 4.8.4 was read on 2026-12-26 and is described above.
 archive.org's item search for Cayley-Dickson, sedenion and Moreno returns only arXiv mirrors already read.
 
 MathSciNet and Google Scholar were not searched. On 2026-11-23 MathSciNet answered with its institutional login page,
@@ -320,16 +334,15 @@ also in a visible Firefox session, and no working sign-in was available; Google 
 challenge, and in the visible Firefox session its CAPTCHA repeated after each solution. The Semantic Scholar website
 asks for a human check as well. A record of the paper as a CINVESTAV internal report ("Reporte
 interno - CINVESTAV", listed by biblat.unam.mx behind a browser check) is unscreened; it may be the 2007 version that
-BCDI cite. The 2007 hypercomputation report (Semantic Scholar CorpusId 6523462) has no Crossref or OpenAlex record
-under its title, and the Semantic Scholar API refused the metadata request (HTTP 429). Hypothesis: it belongs to
-Chatelin's CERFACS work on Dickson algebras, which Latre's thesis continues; a CERFACS report listing would settle it.
+BCDI cite. The hypercomputation report (Semantic Scholar CorpusId 6523462) has no Crossref or OpenAlex record under its
+title; the CERFACS report lists identify it as TR/PA/03/34.
 
 The queries of 2026-11-23, with their raw counts:
 
 | Index | Query | Hits | Identifiers |
 |---|---|---|---|
-| Semantic Scholar | `GET /graph/v1/paper/arXiv:math/0512517/citations` | 13 | arXiv 2611.20105, 2512.13002, 2608.26890, 2608.26893, 2608.28163, 2608.28176, 2608.26903, 0905.2987, math/0511691; DOI 10.1007/s10958-023-06285-5, 10.1007/s10958-019-04390-y; math/0304432 (a false match); CorpusId 6523462 (the unlocated 2007 report) |
-| OpenAlex | citing works of W1666677827 | 12 | the ten works both lists share, plus BCDI II (math/0702075) and W7148922902 (Latre 2019); without Koebisu 2512.13002, the false match and the 2007 report |
+| Semantic Scholar | `GET /graph/v1/paper/arXiv:math/0512517/citations` | 13 | arXiv 2611.20105, 2512.13002, 2608.26890, 2608.26893, 2608.28163, 2608.28176, 2608.26903, 0905.2987, math/0511691; DOI 10.1007/s10958-023-06285-5, 10.1007/s10958-019-04390-y; math/0304432 (a false match); CorpusId 6523462 (CERFACS TR/PA/03/34) |
+| OpenAlex | citing works of W1666677827 | 12 | the ten works both lists share, plus BCDI II (math/0702075) and W7148922902 (Latre 2019); without Koebisu 2512.13002, the false match and TR/PA/03/34 |
 | zbMATH Open | `ai:moreno.guillermo-romero` | 14 (a later replay returned 15, one by a different author) | math/0512517 indexed as the arXiv preprint (zbMATH 900026941) |
 | zbMATH Open | `Cayley-Dickson zero divisors` | 39 | titles screened |
 | zbMATH Open | `Cayley-Dickson Stiefel` | 6 | Reggiani 2024; Moreno 2004 (Hopf construction) and 2005; Lambert-Kibler 1988; Rodriguez-Ordonez 2010; Antolin Camarena-Villarreal 2026 |

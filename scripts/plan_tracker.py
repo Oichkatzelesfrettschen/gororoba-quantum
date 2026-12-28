@@ -51,8 +51,9 @@ def entry(root: Path, plans: dict[str, dict[str, Any]], plan: dict[str, Any]) ->
         detail += f" Blocked: {escaped('; '.join(blocked))}."
     if plan["state"] != "closed" and records.receipt_freshness(root, plan):
         detail += " Historical receipt inputs changed; revalidation required."
+    link = (records.home(plan) / f"{plan['id']}.json").relative_to(INDEX.parent).as_posix()
     return (
-        f"- **[{plan['id']}](plans/{plan['id']}.json)** ({status}; {plan['reconciliation']['status']}): "
+        f"- **[{plan['id']}]({link})** ({status}; {plan['reconciliation']['status']}): "
         f"{escaped(plan['summary'])} [Context]({source_link(plan['sources'][0])}).\n  {detail}\n"
     )
 
@@ -89,7 +90,15 @@ def atomic_write(path: Path, content: str) -> None:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temporary, path)
+        # publish removes the plan's earlier file after this call, so the new name reaches the disk first.
+        folder = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(folder)
+        finally:
+            os.close(folder)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
@@ -98,7 +107,12 @@ def atomic_write(path: Path, content: str) -> None:
 def publish(root: Path, plans: dict[str, dict[str, Any]], plan: dict[str, Any]) -> None:
     candidate = {**plans, plan["id"]: plan}
     records.validate(root, candidate)
-    atomic_write(root / records.DIRECTORY / f"{plan['id']}.json", records.encoded(plan))
+    name = f"{plan['id']}.json"
+    atomic_write(root / records.home(plan) / name, records.encoded(plan))
+    # A plan that closed or reopened leaves its other folder last: a stop between the two leaves both files, which load
+    # refuses by name.
+    other = records.OPEN if records.home(plan) == records.DIRECTORY else records.DIRECTORY
+    (root / other / name).unlink(missing_ok=True)
 
 
 def read_input(filename: str) -> dict[str, Any]:
@@ -141,11 +155,13 @@ def merge_findings(base: dict[str, Any], left: dict[str, Any], right: dict[str, 
 def tree_records(root: Path, revision: str) -> dict[str, Any]:
     commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
     names = git(root, "ls-tree", "-r", "--name-only", commit, str(records.DIRECTORY)).splitlines()
-    return {
-        Path(name).stem: records.loads(git(root, "show", f"{commit}:{name}"))
-        for name in names
-        if name.endswith(".json")
-    }
+    found: dict[str, Any] = {}
+    for name in names:
+        if name.endswith(".json"):
+            stem = Path(name).stem
+            records.require(stem not in found, f"{stem}: two files in {revision}; keep one")
+            found[stem] = records.loads(git(root, "show", f"{commit}:{name}"))
+    return found
 
 
 def receipts_of(plan: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:

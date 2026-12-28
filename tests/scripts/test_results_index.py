@@ -16,6 +16,8 @@ import pytest
 import research_state
 import results_index
 
+import research_registry
+
 IBM_RUN = "results/live/2026-01-01T000000Z"
 QD_RUN = "results/quandela/runs/2026-01-02T000000Z-case"
 KAGGLE_DONE = "2026-01-03T000000Z-owner-done"
@@ -27,12 +29,14 @@ def _algebra_fixture(root: Path) -> Path:
     ledger = root / "docs/evidence/a5-exceptional-fibers/ledger.tsv"
     ledger.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ALGEBRA_VALIDATOR, ledger.with_suffix(".py"))
-    ledger.write_text(
-        "id\tkind\tfibers\tprimes\tclaim\tstatus\tbasis\tevidence\tfalsifier\tsupersedes\tupdated\n"
-        "A5-001\tequation\tall\t32009\tfinite-field identity\tproved\texact computation\t"
+    header = "id\tkind\tfibers\tprimes\tclaim\tstatus\tbasis\tevidence\tfalsifier\tsupersedes\tupdated\n"
+    ledger.write_text(header)
+    resolved = ledger.with_name("ledger_resolved.tsv")
+    resolved.write_text(
+        header + "A5-001\tequation\tall\t32009\tfinite-field identity\tproved\texact computation\t"
         "docs/x.md\tnone\t\t2026-01-01\n"
     )
-    return ledger
+    return resolved
 
 
 class _Provider:
@@ -103,7 +107,8 @@ def index(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> results_index.Inde
     _write(root / "results/analysis.json", {})
     (root / "docs").mkdir(exist_ok=True)
     (root / "docs/x.md").write_text("Fixture documentation.")
-    _write(root / "docs/state/research_state.json", registry)
+    (root / "docs/state").mkdir(parents=True)
+    research_registry.write(root / research_registry.REGISTRY, registry)
     kaggle = root / "results/kaggle"
     for name in (KAGGLE_DONE, KAGGLE_OPEN):
         _write(kaggle / name / "submission.json", {"kernel": "owner/slug", "kernel_version": 1, "machine_shape": "cpu"})
@@ -145,9 +150,10 @@ def test_claim_names_missing_runs_and_unknown_acquisitions(index: results_index.
         SystemExit, match=f"claim claim-a cites runs the tree does not hold: acquisition acq-qd names run {QD_RUN}$"
     ):
         index.claim("claim-a")
-    registry = json.loads(research_state.REGISTRY.read_text(encoding="utf-8"))
-    registry["claims"][0]["acquisitions"].append("acq-ghost")
-    _write(research_state.REGISTRY, registry)
+    registry = research_registry.load(research_state.REGISTRY)
+    claim = next(row for row in registry["claims"] if row["id"] == "claim-a")
+    claim["acquisitions"].append("acq-ghost")
+    research_registry.write(research_state.REGISTRY, registry)
     with pytest.raises(ValueError, match="claim claim-a: acquisition acq-ghost is not registered"):
         results_index.Index()
 
@@ -185,14 +191,15 @@ def test_sqlite_is_a_cache_outside_the_tree(index: results_index.Index, tmp_path
 
 @pytest.mark.parametrize("mutation", ["bytes", "class", "cycle"])
 def test_index_refuses_invalid_registry(index: results_index.Index, mutation: str) -> None:
-    registry = json.loads(research_state.REGISTRY.read_text(encoding="utf-8"))
+    registry = research_registry.load(research_state.REGISTRY)
+    claim = next(row for row in registry["claims"] if row["id"] == "claim-a")
     if mutation == "bytes":
         (results_index.ROOT / "results/analysis.json").write_text('{"changed": true}')
     elif mutation == "class":
-        registry["claims"][0]["status"] = "exploratory"
+        claim["status"] = "exploratory"
     else:
-        registry["claims"][0]["depends_on"] = ["claim-a"]
-    _write(research_state.REGISTRY, registry)
+        claim["depends_on"] = ["claim-a"]
+    research_registry.write(research_state.REGISTRY, registry)
     with pytest.raises(ValueError):
         results_index.Index()
 
@@ -241,6 +248,9 @@ def test_complete_ledger_keeps_algebra_scope_and_tracked_denominator(
     view = index.ledger()
     if view["algebra_findings"]["rows"][0]["primes"] != "32009":
         raise RuntimeError("a finite-field finding loses its field restriction")
+    resolved = root / "docs/evidence/a5-exceptional-fibers/ledger_resolved.tsv"
+    if view["algebra_findings"]["resolved_sha256"] != research_state.digest(resolved):
+        raise RuntimeError("the index leaves the resolved ledger file unbound")
     if any(row["path"] == "results/scratch.json" for row in view["artifacts"]):
         raise RuntimeError("untracked scratch enters the artifact denominator")
     if view["gaps"]["untracked_claim_artifacts"]:

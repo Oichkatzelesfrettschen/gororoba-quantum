@@ -1,0 +1,12 @@
+images on the path 89; S 12.06; flux 1.512 +- 0.125 in units of r = 22.5
+chi-square of a constant flux 103.5 for 88 degrees of freedom
+r: images 48 S 11.21 flux 1.64 +- 0.15
+g: images 41 S 4.75 flux 1.16 +- 0.24
+before T0: images 68 S 11.27 flux 1.61 +- 0.14
+after T0: images 21 S 4.55 flux 1.18 +- 0.26
+nights 40, positive 37
+without the 1 strongest nights: S 11.15
+without the 3 strongest nights: S 9.62
+without the 5 strongest nights: S 8.58
+without the 8 strongest nights: S 7.12
+stack within 60 arcsec: largest S beyond 8 arcsec 3.92, least -4.01

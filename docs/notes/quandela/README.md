@@ -18,8 +18,7 @@ in the browser and quote it with the date; the offer record is also public JSON 
 
 | Path | Content |
 |---|---|
-| `removed-copies.json` | page address, date and sha256 of the 32 guide pages, the cloud terms and privacy policy of 2022 and the offer texts, whose copies left the repository on 2026-12-24 because they came from the portal's script files; read the pages in the portal |
-| `legal/` | the www.quandela.com privacy policy and legal terms, as of 2026-10-17 (retained and checked, not captured again) |
+| `removed-copies.json` | page address, date and sha256 of the 32 guide pages, the cloud terms and privacy policy of 2022 and the offer texts, whose copies left the repository on 2026-12-24 because they came from the portal's script files, and of the legal terms and privacy policy of www.quandela.com, whose copies left on 2026-12-25 because section 7 of those terms forbids reproduction without written authorization or an applicable legal exception (`sha256` is the digest of the removed copy, `html_sha256` that of the page as fetched); read the pages where they are served |
 | `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`scripts/capture_qd_docs.py --perceval`) |
 | `api/` | the OpenAPI descriptions of the cloud API, its QRNG API and the account API (`--api`) |
 | `pypi/` | release metadata and file sha256 of perceval-quandela, exqalibur, perceval-interop and scmver (`--pypi`) |
@@ -343,7 +342,7 @@ available running`).
 | License to Quandela | limited, royalty-free, non-exclusive, to store, reproduce, transmit, adapt and publish Content "in order to provide you with the Services" | 11.3 |
 | Retention | Content is stored only to provide the Services and is not retained beyond them; not used to improve the Services | 4.7, 11.4 |
 | Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | cloud privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
-| Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | `legal/www_privacy-policy.md` 10 |
+| Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | website privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
 | Personal data | Content carries no personal data | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 7.9 |
 | Attribution | no citation or acknowledgement clause in either text | both terms texts |
 

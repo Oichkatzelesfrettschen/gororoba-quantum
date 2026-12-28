@@ -14,7 +14,8 @@ the lattice; the sizing integrates the continuum. Plane by plane the count repro
 0.6 standard errors, and the continuum integral reproduces the sizing. The census count of admitted lattice points
 (2.76e11) and of members tested in a later strip (2.05e11) therefore stand as the counts of the lattice the scorer would
 build on slabs 1 to 5, and every wide cost estimate that cites them stands with them. Slab 6 lies outside both: its
-prefilter model is NaN, and sizing.json puts about 5.4e9 admitted points there. Whether that lattice covers the admitted
+prefilter model was NaN then, and sizing.json puts about 5.4e9 admitted points there. A later plane count gives 5.26e9
+([slab 6 prefilter](blind-s19-ccd3-wide-pattern-census-results.md#slab-6-prefilter)). Whether that lattice covers the admitted
 region is a separate question (the open item below).
 
 | Slab | Planes spanned by axes 4 and 5 | Planes counted | Plane count | Census | Plane / census | Continuum | sizing.json | Plane / sizing |

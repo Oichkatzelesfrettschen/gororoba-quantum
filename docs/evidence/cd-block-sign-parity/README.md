@@ -20,6 +20,21 @@ distinct nonzero units anticommute and every other pair commutes, so exchanging 
 cases read y d(a) d(b) d(a + b) + x d(b) + x y. Induct on n. The record compares the formula with `cd_sign` on every pair
 through A_8.
 
+## The algebraic degree
+
+**Theorem.** For n >= 2 the exponent f, as a Boolean function of the 2n bits of a and b, has algebraic degree n.
+
+Proof. Modulo 2, d(u) = 1 + [u = 0], and d(a|i) d(b|i) d(a|i + b|i) = 1 + [a|i = 0] + [b|i = 0] + [a|i = b|i]: the three
+indicators exclude each other unless all three hold, and then both sides are 0. At i = 0 the empty strings are equal to 0, so all three hold. Each indicator is a product of i affine
+forms, so the terms of bit i have degree at most i + 1 for i >= 1 and at most 2 for i = 0, and f has degree at most n. The monomial
+a_(n-1) b_0 b_1 ... b_(n-2) has coefficient 1 in a_(n-1) d(b|(n-1)). For n >= 2 no other term holds it: the terms of a lower bit
+lack a_(n-1), and the two other terms of bit n - 1 carry b_(n-1). QED
+
+So f sums to 0 over every flat of dimension above n in (Z/2)^(2n). The
+[test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the degree and the coefficient at n = 2 to 6. A search of
+OpenAlex on 2026-12-26 for Cayley-Dickson with algebraic degree, algebraic normal form, Boolean function or Reed-Muller returned five
+works, all Zenodo preprints read by title alone, and none states the degree in its title; no priority is claimed.
+
 ## The parity law
 
 **Theorem.** Let H be a subgroup of (Z/2)^n of rank k >= 2. For every o and c the sum of f over (o + H) x (c + H) is even.

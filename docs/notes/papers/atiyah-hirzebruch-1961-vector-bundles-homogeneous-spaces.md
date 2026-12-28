@@ -44,7 +44,7 @@ Page numbers in this note are those of the 1961 printing, pp. 7 to 38, where the
 
 ## Mapping to this repository
 
-- [I] The [a5-kernel-bundles record](../../evidence/a5-kernel-bundles/README.md) and row A5-381 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) run this sequence on `V_2(R^7)`, with `H^0 = Z`, `H^6 = Z/2` and `H^11 = Z`. The hypothesis holds through the record's finite four-cell model.
+- [I] The [a5-kernel-bundles record](../../evidence/a5-kernel-bundles/README.md) and row A5-381 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/README.md) run this sequence on `V_2(R^7)`, with `H^0 = Z`, `H^6 = Z/2` and `H^11 = Z`. The hypothesis holds through the record's finite four-cell model.
 - [I] Neither condition of the collapse theorem of 2.4 (p. 18) holds for `V_2(R^7)`: its cohomology has torsion, and `H^11` is odd. The collapse is the record's own argument. By degree the only differentials between nonzero groups are `d_5`, `d_6` and `d_11`: `d_6` is zero because 6 is even, `d_5: H^6 -> H^11` is a homomorphism from `Z/2` to `Z` and so zero, and `d_11: H^0 -> H^11` is zero because a base point splits the constant class off `K^*(X)`.
 - [I] The result `K^0 = Z + Z/2`, `K^1 = Z` has the ranks 1 and 1 that the corollary in 2.5 requires.
 

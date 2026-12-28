@@ -205,8 +205,8 @@ resource profiles.
 
 Run the repository's pinned format, lint and type tools on the three modules
 and test file, then run `"$PYTHON" -B -m pytest -q tests/test_photonic_gurvits.py`.
-The five checks of the pull-request workflow (`lint`, `types`, `tests`,
-`contracts` and `arm (ubuntu-26.04-arm)`) admit a change to these modules.
+The checks of the pull-request workflow (`lint`, `types` and `spelling`)
+admit a change to these modules, and full.yml runs the test above each night.
 
 The modules make no hardware job, provider upload, QRNG call or
 retained-acquisition rewrite. Call-site migration, empirical iid coverage and

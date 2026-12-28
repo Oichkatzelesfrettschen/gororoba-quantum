@@ -1,0 +1,71 @@
+==WARNING== Note: Running with uncontrolled GPU caches. Profiling results may be inconsistent.
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 3724007 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3724007
+==PROF== Connected to process 3724389 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3724389
+==PROF== Connected to process 3724631 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3724631
+==PROF== Connected to process 3725211 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3725211
+==PROF== Connected to process 3725771 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3725771
+==PROF== Connected to process 3725967 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3725967
+==PROF== Connected to process 3726207 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3726207
+==PROF== Connected to process 3727389 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3727389
+==PROF== Connected to process 3728648 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3728648
+==PROF== Connected to process 3729317 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3729317
+==PROF== Connected to process 3729473 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3729473
+==PROF== Connected to process 3730011 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3730011
+==PROF== Connected to process 3730535 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3730535
+==PROF== Connected to process 3730762 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3730762
+==PROF== Connected to process 3730928 (/usr/bin/python3.14)
+NVIDIA GeForce RTX 4070 Ti 2.16.0 13.5 60
+==PROF== Disconnected from process 3730928
+==PROF== Creating report from application replay data: 0%.................100%
+"ID","Process ID","Process Name","Host Name","Kernel Name","Context","Stream","Block Size","Grid Size","Device","CC","Section Name","Metric Name","Metric Unit","Metric Value","Rule Name","Rule Type","Rule Description","Estimated Speedup Type","Estimated Speedup"
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Command line profiler metrics","dram__bytes_read.sum","byte","1,434,112",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Command line profiler metrics","dram__bytes_write.sum","byte","14,098,944",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Command line profiler metrics","lts__t_sectors_srcunit_tex_lookup_hit.sum","sector","7,557,842",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Command line profiler metrics","lts__t_sectors_srcunit_tex_lookup_miss.sum","sector","0",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Command line profiler metrics","smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio","inst/warp","928.67",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Command line profiler metrics","smsp__average_warp_latency_per_inst_issued.ratio","cycle","4.50",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","DRAM Frequency","hz","10,240,208,028.60",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","SM Frequency","hz","2,562,848,153.34",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","Elapsed Cycles","cycle","674,260",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","Memory Throughput","%","43.65",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","DRAM Throughput","%","12.04",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","Duration","ns","262,528",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","L1/TEX Cache Throughput","%","45.88",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","L2 Cache Throughput","%","39.32",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","SM Active Cycles","cycle","637,158.57",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","GPU Speed Of Light Throughput","Compute (SM) Throughput","%","86.69",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","SpeedOfLight","","","","SOLBottleneck","INF","This workload is utilizing greater than 80.0% of the available compute or memory performance of this device. To further improve performance, work will likely need to be shifted from the most utilized to another unit. Start by analyzing workloads in the Compute Workload Analysis section.","",""
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Warp State Statistics","Warp Cycles Per Issued Instruction","cycle","4.50",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Warp State Statistics","Warp Cycles Per Executed Instruction","cycle","4.50",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Warp State Statistics","Avg. Active Threads Per Warp","","32",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","Warp State Statistics","Avg. Not Predicated Off Threads Per Warp","","31.55",
+"0","3724007","python3.14","127.0.0.1","void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)","1","7","(64, 1, 1)","(32, 32, 1)","0","8.9","WarpStateStats","","","","CPIStall","WRN","The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could enable the rule to provide more guidance.","",""

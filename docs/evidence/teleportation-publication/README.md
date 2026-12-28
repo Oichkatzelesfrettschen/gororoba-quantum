@@ -77,4 +77,4 @@ module named `quantum_core::teleportation_frame`. This tree holds no copy of
 it, no local gororoba-open ref names it, and nothing here asserts or relies on
 its behavior.
 
-Work status and acquisition holds: [plan record](../../state/plans/teleportation-publication-and-fixed-route.json).
+Work status and acquisition holds: [plan record](../../state/plans/open/teleportation-publication-and-fixed-route.json).

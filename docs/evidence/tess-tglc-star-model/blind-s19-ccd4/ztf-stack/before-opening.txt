@@ -1,0 +1,8 @@
+offset cells 80 quartiles [7.8  7.96 8.23] largest 9.021
+correlation of a cell's largest S with its offset -0.08
+reversed cells 81 quartiles [7.68 7.83 8.  ] largest 8.767
+r 21.0: recovered 64 of 64, median S 23.74, least 19.42
+r 21.4: recovered 64 of 64, median S 16.93, least 13.05
+r 21.8: recovered 64 of 64, median S 12.46, least 9.64
+r 22.2: recovered 27 of 64, median S 8.89, least 7.14
+target cell withheld

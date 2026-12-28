@@ -1,0 +1,8 @@
+r 21.0: on the injected orbit 64 of 64 above 8.29, median S 26.13
+  flux returned over flux injected: median 0.904, quartiles [0.883 0.937]
+r 21.4: on the injected orbit 64 of 64 above 8.29, median S 19.51
+  flux returned over flux injected: median 0.943, quartiles [0.915 0.972]
+r 21.8: on the injected orbit 64 of 64 above 8.29, median S 13.31
+  flux returned over flux injected: median 0.938, quartiles [0.894 0.995]
+r 22.2: on the injected orbit 52 of 64 above 8.29, median S 9.16
+  flux returned over flux injected: median 0.938, quartiles [0.898 1.014]

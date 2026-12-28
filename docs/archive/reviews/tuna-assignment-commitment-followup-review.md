@@ -75,7 +75,7 @@ The follow-up makes no false general-repair claim:
 
 - The [QRNG note](../../../docs/notes/qrng/README.md) explicitly records both defects and limits the repair to the Tuna validator.
 - The [design](../../../docs/design/tuna-destination-private-assignment.md) states that the historical adapter remains unchanged.
-- The [plan](../../../docs/state/plans/tuna-readout-mapping-identifiability.json) retains the generic repair as `todo`, including evidence migration and replay requirements.
+- The [plan](../../../docs/state/plans/open/tuna-readout-mapping-identifiability.json) retains the generic repair as `todo`, including evidence migration and replay requirements.
 
 ## Remaining boundaries
 

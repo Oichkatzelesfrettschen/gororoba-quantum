@@ -58,7 +58,9 @@ def main() -> None:
     for n in levels:
         d = 1 << n
         s = sign_table(d)
-        nonzero, annih, defects, cats, spectrum_bad = set(), set(), Counter(), Counter(), 0
+        nonzero, annih, spectrum_bad = set(), set(), 0
+        defects: Counter[int] = Counter()
+        cats: Counter[str] = Counter()
         for nz, an, de, ca, bad in parallel.ordered_map(first_index_stats, [(d, i) for i in range(1, d)]):
             nonzero.update(nz)
             annih.update(an)

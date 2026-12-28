@@ -1,0 +1,5 @@
+warps 102 exposures 81 largest gap to the image search 0.9 arcsec
+exposures 56, null cells 46 median 3.69 largest 5.58
+home cell withheld
+r 22.2: null cells median S 27.92, recovered 46 of 46, bar 5.58
+r 22.7: null cells median S 17.70, recovered 46 of 46, bar 5.58

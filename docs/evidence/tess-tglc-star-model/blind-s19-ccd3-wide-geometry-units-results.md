@@ -149,3 +149,9 @@ percent, past the predicted 5, so U5 is falsified. The RTX 4090's sampled clock 
 its fp16, bf16, tf32 and fp8 rows hold 2,070 to 2,205 MHz. Hypothesis: the per-clock figure rests on a sampled clock that
 misses the clock the 8-bit work actually runs at on a power-capped laptop part; a run under a locked clock separates it. The rerun on the RTX 4090 stopped at a Windows reset with the laptop on battery
 (gororoba-infrastructure host record), so it waits for the laptop on AC.
+
+The locked-clock and densely sampled runs of 2026-12-25 ([blind-s19-ccd3-int8-clock-gap-results.md](blind-s19-ccd3-int8-clock-gap-results.md))
+refute that hypothesis. The sampled clock matches the profiler's cycle count, both cards run one CUTLASS 1.x 8-bit
+integer kernel, and at a locked 1,500 MHz they agree within 1 percent (466.6 against 463.3). The gap is the
+kernel's work per SM clock falling as the SM clock rises, measured on the RTX 4070 Ti between 1,500 and 2,640 MHz.
+The RTX 4070 Ti ran this row at 2,640 MHz, the RTX 4090 Laptop GPU at 1,545 MHz.
