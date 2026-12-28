@@ -1,5 +1,8 @@
 """The stored maps equal fresh ones and go stale with their inputs; the compiled orbit score equals its NumPy form."""
 
+import importlib
+import os
+
 import numpy as np
 import pytest
 
@@ -34,6 +37,40 @@ def place(tmp_path, monkeypatch):
     (tmp_path / "a").write_text("2")
     (tmp_path / "b").write_text("-1")
     return tmp_path
+
+
+def test_a_helper_in_another_module_and_a_swapped_file_make_a_new_key(place, monkeypatch, tmp_path):
+    monkeypatch.setattr(reuse, "ROOT", tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    (tmp_path / "store_helper.py").write_text("FACTOR = 1.0\n")
+    (tmp_path / "store_maker.py").write_text(
+        "import store_helper\n\n\ndef make(task):\n    return store_helper.FACTOR\n"
+    )
+    maker = importlib.import_module("store_maker")
+    reuse.source.cache_clear()
+    before = reuse.key(maker.make, 1, [])
+    (tmp_path / "store_helper.py").write_text("FACTOR = 2.0\n")
+    reuse.source.cache_clear()
+    require(reuse.key(maker.make, 1, []) != before)
+    reuse.source.cache_clear()
+    first = reuse.key(work, 1, [place / "a"])
+    state = (place / "a").stat()
+    (place / "a").write_text("7")
+    os.utime(place / "a", ns=(state.st_atime_ns, state.st_mtime_ns))
+    require(reuse.key(work, 1, [place / "a"]) != first)
+
+
+def test_stored_maps_hold_no_file_open_and_a_failed_write_leaves_nothing(place):
+    tasks = [(place / "a", float(k)) for k in range(1, 21)]
+    reuse.maps(work, tasks, files)
+    before = len(os.listdir("/proc/self/fd")) if os.path.isdir("/proc/self/fd") else 0
+    held = reuse.maps(work, tasks, files)
+    after = len(os.listdir("/proc/self/fd")) if os.path.isdir("/proc/self/fd") else 0
+    require(after <= before)
+    require(not held[0][0].flags.writeable)
+    with pytest.raises(ValueError):
+        reuse._store(place / "store" / "x" / "y", (np.zeros((2, 2)), np.zeros((3, 3)), 0.0))
+    require(not list((place / "store").rglob("*.part")))
 
 
 def calls(folder):
@@ -78,3 +115,15 @@ def test_compiled_scores_equal_the_numpy_form():
         require(np.allclose(orbit_score.score(change, top, weight, trials, 0.5, threads), slow, rtol=1e-10, atol=1e-12))
     a, b = orbit_score.each_image(change, top, weight, trials[3], 0.5)
     require(-(max(a.sum(), 0) ** 2) / b.sum() / 2 == pytest.approx(slow[3], rel=1e-10))
+
+
+def test_a_place_that_is_no_number_or_on_the_edge_is_refused_and_a_wrong_shape_stops():
+    top, weight, change = np.ones((1, 21, 21)), np.ones((1, 21, 21)), np.ones((1, 2, 1))
+    for value in (np.nan, np.inf, -4.5, 4.5, 1e300):
+        with np.errstate(all="ignore"):
+            slow = orbit_score.reference(change, top, weight, np.array([[value]]), 0.5)
+        require(slow[0] == orbit_score.REFUSED)
+        require(orbit_score.score(change, top, weight, np.array([[value]]), 0.5)[0] == orbit_score.REFUSED)
+        require(np.isnan(orbit_score._each(change, top, weight, np.array([value]), 0.5)).all())
+    with pytest.raises(ValueError):
+        orbit_score.score(change, top[:, :, :15], weight[:, :, :15], np.array([[3.5]]), 0.5)

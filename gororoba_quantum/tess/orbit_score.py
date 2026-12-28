@@ -28,11 +28,10 @@ def reference(change: Any, top: Any, weight: Any, trials: Any, step: float) -> A
     out = np.empty(len(trials))
     for k, q in enumerate(trials):
         at = (change @ q)[:, ::-1] / step + middle
-        low = np.floor(at).astype(int)
-        inside = ((low >= 1) & (low < size - 2)).all(1)
-        if not inside.all():
+        if not ((at > 1) & (at < size - 2)).all():
             out[k] = REFUSED
             continue
+        low = np.floor(at).astype(int)
         t = at - low
         w = np.stack([(1 - t) ** 3, 3 * t**3 - 6 * t**2 + 4, -3 * t**3 + 3 * t**2 + 3 * t + 1, t**3], -1) / 6
         rows, cols = (low[:, a, None] + np.arange(-1, 3) for a in (0, 1))
@@ -58,11 +57,11 @@ def _loop(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
                 y += change[i, 1, k] * trials[m, k]
             x = x / step + middle
             y = y / step + middle
-            ix = int(math.floor(x))
-            iy = int(math.floor(y))
-            if ix < 1 or iy < 1 or ix >= size - 2 or iy >= size - 2:
+            if not (1 < x < size - 2 and 1 < y < size - 2):
                 seen = False
                 break
+            ix = int(math.floor(x))
+            iy = int(math.floor(y))
             s = x - ix
             t = y - iy
             across = ((1 - s) ** 3, 3 * s**3 - 6 * s * s + 4, -3 * s**3 + 3 * s * s + 3 * s + 1, s**3)
@@ -90,11 +89,11 @@ def _each(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
             y += change[i, 1, k] * q[k]
         x = x / step + middle
         y = y / step + middle
-        ix = int(math.floor(x))
-        iy = int(math.floor(y))
-        if ix < 1 or iy < 1 or ix >= size - 2 or iy >= size - 2:
+        if not (1 < x < size - 2 and 1 < y < size - 2):
             out[:, i] = np.nan
             continue
+        ix = int(math.floor(x))
+        iy = int(math.floor(y))
         s = x - ix
         t = y - iy
         across = ((1 - s) ** 3, 3 * s**3 - 6 * s * s + 4, -3 * s**3 + 3 * s * s + 3 * s + 1, s**3)
@@ -112,9 +111,20 @@ _compiled: Any = None if numba is None else numba.njit(parallel=True, cache=Fals
 _compiled_each: Any = None if numba is None else numba.njit(cache=False)(_each)
 
 
+def _checked(change: Any, top: Any, weight: Any, trials: Any) -> list[Any]:
+    """The arrays as C-ordered float64; a wrong shape would let the compiled loop read past an array."""
+    out = [np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, trials)]
+    images, size = out[1].shape[0], out[1].shape[-1]
+    if out[1].shape != (images, size, size) or out[2].shape != out[1].shape:
+        raise ValueError("top and weight must be stacks of square stamps of one size")
+    if out[0].ndim != 3 or out[0].shape[:2] != (images, 2) or out[3].shape[-1] != out[0].shape[2]:
+        raise ValueError("change must hold two rows an image and a column a parameter")
+    return out
+
+
 def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads: int = 1) -> Any:
     """The score of each trial on the given number of threads."""
-    change, top, weight, trials = (np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, trials))
+    change, top, weight, trials = _checked(change, top, weight, trials)
     if _compiled is None:
         return reference(change, top, weight, trials, step)
     before = numba.get_num_threads()
@@ -128,5 +138,5 @@ def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads:
 def each_image(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
     """Numerator and weight of every image at one trial's place, as two rows; NaN where the image's stamp ends."""
     work = _each if _compiled_each is None else _compiled_each
-    change, top, weight, q = (np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, q))
+    change, top, weight, q = _checked(change, top, weight, q)
     return work(change, top, weight, q, step)

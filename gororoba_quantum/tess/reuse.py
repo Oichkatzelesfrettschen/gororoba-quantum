@@ -2,22 +2,31 @@
 
 One survey image is a single compressed tile: a reader unpacks all of it for a crop of a thirtieth of its area, and that
 costs more than the matched filter. maps() computes each image once and afterwards maps the stored arrays into memory.
-A stored result is used only under the same function source, image files, place, size and planted bodies.
+A stored result is used only under the same code of this repository, array libraries, image files, place, size and
+planted bodies. Stored maps come back read-only.
 """
 
 import functools
 import hashlib
+import importlib.util
 import inspect
+import math
+import mmap
 import os
 import pickle
+import sys
 import tempfile
 from collections.abc import Callable, Sequence
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 import parallel
+
+ROOT = Path(__file__).resolve().parents[2]
+LIBRARIES = ("numpy", "scipy", "astropy")
 
 
 def folder() -> Path | None:
@@ -26,25 +35,44 @@ def folder() -> Path | None:
     return Path(name).expanduser() if name else None
 
 
+def _own_modules(name: str, seen: dict[str, bytes]) -> None:
+    """Collect the source of a module and of each module of this repository that it holds, at any depth."""
+    module = sys.modules.get(name)
+    path = getattr(module, "__file__", None)
+    if name in seen or path is None or "site-packages" in path or not Path(path).resolve().is_relative_to(ROOT):
+        return
+    seen[name] = Path(path).read_bytes()
+    for value in list(vars(module).values()):
+        inner = value.__name__ if inspect.ismodule(value) else getattr(value, "__module__", None)
+        if isinstance(inner, str):
+            _own_modules(inner, seen)
+
+
 @functools.cache
 def source(function: Callable[..., Any]) -> str:
-    """Digest of the module that holds the function, so that a change of any helper beside it makes a new key."""
+    """Digest of the function's module, of the repository's modules it reaches, and of the array libraries' versions.
+
+    Read once a process: code edited while a process runs belongs to the next one."""
     path = inspect.getsourcefile(function)
     if path is None:
         raise ValueError(f"no source file for {function!r}")
-    libraries = f"{np.__version__} {function.__qualname__}"
-    return hashlib.sha256(Path(path).read_bytes() + libraries.encode()).hexdigest()
+    seen = {"": Path(path).read_bytes()}
+    _own_modules(function.__module__, seen)
+    versions = [(name, metadata.version(name)) for name in LIBRARIES if importlib.util.find_spec(name)]
+    return hashlib.sha256(repr((sorted(seen.items()), versions, function.__qualname__)).encode()).hexdigest()
 
 
 def key(function: Callable[..., Any], task: Any, files: Sequence[Path]) -> str:
-    """Digest of what decides the result: code, task and, for each file, its name, size and time of change."""
+    """Digest of what decides the result: code, task and the state of each file.
+
+    The time of the last change of the inode is part of the state, and no program can set it back."""
     seen = []
     for file in files:
         try:
             state = file.stat()
-            seen.append((file.name, state.st_size, state.st_mtime_ns))
+            seen.append((str(file), state.st_size, state.st_mtime_ns, state.st_ino, state.st_ctime_ns))
         except FileNotFoundError:
-            seen.append((file.name, -1, -1))
+            seen.append((str(file), -1, -1, -1, -1))
     plain = pickle.dumps((source(function), _plain(task), seen), protocol=5)
     return hashlib.sha256(plain).hexdigest()
 
@@ -62,12 +90,22 @@ def _plain(value: Any) -> Any:
     return (type(value).__name__, repr(value))
 
 
+def _mapped(path: Path) -> Any:
+    """The stored arrays, read-only and mapped without a file held open, so that thousands fit under the limit."""
+    with path.open("rb") as f:
+        np.lib.format.read_magic(f)
+        shape, _, dtype = np.lib.format.read_array_header_1_0(f)
+        start = f.tell()
+        pages = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ, trackfd=False)
+    return np.frombuffer(pages, dtype, count=math.prod(shape), offset=start).reshape(shape)
+
+
 def _load(path: Path) -> tuple[bool, Any]:
     """Whether a result is stored, and the result: None, or two arrays mapped from disk and a number."""
     if path.with_suffix(".none").exists():
         return True, None
     try:
-        both = np.load(path.with_suffix(".npy"), mmap_mode="r")
+        both = _mapped(path.with_suffix(".npy"))
     except (FileNotFoundError, ValueError, EOFError):
         return False, None
     return True, (both[0], both[1], float(both[1].mean()))
@@ -79,10 +117,14 @@ def _store(path: Path, result: Any) -> None:
     if result is None:
         path.with_suffix(".none").touch()
         return
+    both = np.stack(result[:2])
     handle, name = tempfile.mkstemp(dir=path.parent, suffix=".part")
-    with os.fdopen(handle, "wb") as f:
-        np.save(f, np.stack(result[:2]))
-    Path(name).replace(path.with_suffix(".npy"))
+    try:
+        with os.fdopen(handle, "wb") as f:
+            np.save(f, both)
+        Path(name).replace(path.with_suffix(".npy"))
+    finally:
+        Path(name).unlink(missing_ok=True)
 
 
 def _one(item: tuple[Callable[..., Any], Any, Path]) -> None:

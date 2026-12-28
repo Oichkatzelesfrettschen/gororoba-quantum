@@ -82,10 +82,11 @@ def bracketed(r, k, radial, alpha, t):
         c, s = stumpff(alpha * x * x)
         return float(r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x - k * t)
 
-    far = math.copysign(1.0, t)
+    size = alpha**-0.5
+    far = math.copysign(size, t)
     while f(far) * far < 0:
         far *= 2
-    return brentq(f, min(0.0, far), max(0.0, far), xtol=1e-13, rtol=1e-14, maxiter=200)
+    return brentq(f, min(0.0, far), max(0.0, far), xtol=1e-13 * size, rtol=1e-14, maxiter=200)
 
 
 def kepler(place, velocity, dt):
@@ -94,16 +95,19 @@ def kepler(place, velocity, dt):
     radial, alpha = place @ velocity / r, 2 / r - velocity @ velocity / GM
     if alpha <= 0:
         raise ValueError("the orbit is not bound")
-    x = k * alpha * np.asarray(dt, float)
+    # Whole periods are taken off, since over many of them the two large terms of the last line cancel.
+    dt, period, size = np.asarray(dt, float), 2 * math.pi / (k * alpha**1.5), alpha**-0.5
+    dt = dt - period * np.round(dt / period)
+    x = k * alpha * dt
     for _ in range(60):
         c, s = stumpff(alpha * x * x)
         f = r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x - k * dt
         slope = r * radial / k * x * (1 - alpha * x * x * s) + (1 - alpha * r) * x * x * c + r
         x = x - f / slope
-        if np.abs(f / slope).max() < 1e-9:
+        if np.abs(f / slope).max(initial=0.0) < 1e-10 * size:
             break
     else:
-        x = np.array([bracketed(r, k, radial, alpha, t) for t in np.asarray(dt, float)])
+        x = np.array([bracketed(r, k, radial, alpha, t) for t in dt])
     c, s = stumpff(alpha * x * x)
     return (1 - x * x * c / r)[:, None] * place + (dt - x**3 * s / k)[:, None] * velocity
 
