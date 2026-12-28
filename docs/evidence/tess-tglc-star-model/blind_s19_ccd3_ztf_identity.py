@@ -43,7 +43,7 @@ def profile(geo, out):
     times = np.array([float(r["btjd"]) for r in rows])
     path, corner = best_path(geo, times), (geo.n0, geo.east, geo.north)
     tasks = [(geo.work / "frames", r, path[i], 60, corner, []) for i, r in enumerate(rows)]
-    maps = stack.parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+    maps = stack.all_maps(tasks)
     none = np.zeros((121, 121), np.float32)
     maps = [(none, none) if m is None else m for m in maps]
     tops, weights = (np.array([m[k] for m in maps]) for k in (0, 1))

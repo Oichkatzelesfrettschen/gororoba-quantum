@@ -4902,6 +4902,13 @@
       "question": "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, and does that share reach the 0.1 that the reanalysis of the coupler check needs?"
     },
     {
+      "id": "ibm-kingston-kernel-phase-correction",
+      "provider": "ibm",
+      "run": "results/live/2026-12-27T224405.674268Z",
+      "family": "kernel_phase_correction",
+      "question": "Does one virtual Z after each CZ of qubits 53 and 39 on Kingston take off the frame shifts of the kernel circuit e1pie26 at qubit 53, and does repeating the CZ alone show that phase?"
+    },
+    {
       "id": "iqm-garnet-mock-loss-by-setting-a",
       "provider": "iqm",
       "run": "results/iqm/runs/2026-12-27T200340Z-garnet_mock-loss-by-setting-garnet-settings",

@@ -6,6 +6,7 @@ Run under the card lock with an interpreter whose Aer lists GPU:
 
 import json
 import time
+from typing import Any
 
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
@@ -14,7 +15,7 @@ from qiskit_aer.noise import NoiseModel, depolarizing_error
 # The seed is index 60 of docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json.
 # qubits, circuits, layers
 SIZES = ((6, 78, 100), (7, 40, 60), (8, 24, 40), (9, 12, 24), (10, 12, 12), (11, 6, 8))
-OPTIONS = {
+OPTIONS: dict[str, dict[str, Any]] = {
     "cpu one at a time": {"device": "CPU", "max_parallel_threads": 6, "max_parallel_experiments": 1},
     "cpu six at a time": {"device": "CPU", "max_parallel_threads": 6, "max_parallel_experiments": 6},
     "gpu": {"device": "GPU"},

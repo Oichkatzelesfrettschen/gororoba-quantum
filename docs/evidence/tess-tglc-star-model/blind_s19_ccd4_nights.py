@@ -142,7 +142,7 @@ class Night:
                 )
                 for r, t in zip(self.rows, self.track, strict=True)
             ]
-            return parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+            return stack.all_maps(tasks)
         tasks = [
             (self.store / "cutouts", r, [(tuple(t + b), magnitude) for b in bodies])
             for r, t in zip(self.rows, self.track, strict=True)
@@ -217,7 +217,7 @@ def fixed_counts(rows, store, state, unblind):
     times = np.array([float(r["btjd"]) for r in rows])
     corner, path = path_of(state, times, seasons.observer(times))
     tasks = [(store / "frames", r, path[i], season_code.HALF, corner, []) for i, r in enumerate(rows)]
-    maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+    maps = stack.all_maps(tasks)
     cells = np.concatenate([np.zeros((1, 2)), null_cells()]).astype(int) + season_code.HALF
     out = []
     for group in stack.nights_of(rows):

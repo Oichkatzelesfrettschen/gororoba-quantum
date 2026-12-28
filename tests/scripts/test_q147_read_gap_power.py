@@ -48,7 +48,9 @@ class Q147ReadGapPowerTest(unittest.TestCase):
             occupied = from_ground / (1 + from_ground - from_excited)
             mean = e10 + c * occupied
             slope = c * c * occupied * (1 - occupied) / (mean * (1 - mean)) * (from_excited - from_ground)
-            reads = power.chain(np.random.default_rng([7, int(flipped)]), power.CELLS["b_q58_level1"], 32.0, flipped)
+            reads = power.chain(
+                np.random.default_rng([power.SEED, 99, int(flipped)]), power.CELLS["b_q58_level1"], 32.0, flipped
+            )
             reads = reads.astype(np.float64)
             centered = reads - mean
             slopes = (centered[:, 1:] * centered[:, :-1]).mean(axis=1) / (mean * (1 - mean))

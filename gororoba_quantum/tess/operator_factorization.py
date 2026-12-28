@@ -36,7 +36,14 @@ from .blind_search import (
     AU_KM,
     GM_SUN_KM3_S2,
     escape_speed_au_day,
+    huber_kappa,
     tangent_basis,
+)
+from .primitives import (
+    APERTURE_HALF,
+    APERTURE_SIZE,
+    EPSF_GRID_SIZE,
+    EPSF_OVERSAMPLE_FACTOR,
 )
 
 # Radial velocity fractions of the escape speed, dense near the ball's surface and at the edges of five radial sheets.
@@ -102,6 +109,18 @@ class HeliocentricLinearFit:
     def delta_au(self) -> float:
         """Estimated observer-target distance at `t0` in au (`inf` at zero parallax)."""
         return math.inf if self.pi_delta_inv_au <= 0.0 else 1.0 / self.pi_delta_inv_au
+
+
+@dataclass(frozen=True)
+class DemodulatedTrackBank:
+    """Deduplicated integer shift bank `(dx, dy)` over tangential escape disk x radial-velocity sheets."""
+
+    dx: np.ndarray
+    dy: np.ndarray
+    velocities_au_day: np.ndarray
+    n_radial_sheets: int
+    raw_candidates: int
+    distinct_tracks: int
 
 
 def am_gm_perspective_bound_px(
@@ -611,6 +630,36 @@ def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.
     return out
 
 
+def dyadic_blind_search_stack(
+    score_cube: np.ndarray,
+    weight_cube: np.ndarray,
+    tree: DyadicTrackTree,
+    *,
+    kappa: float | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Stack `score_cube` and `weight_cube` through one shared `DyadicTrackTree` (R-01).
+
+    Returns `(snr_stack, score_sum, weight_sum)` of shape `(n_tracks, ny, nx)`, where
+    `snr_stack = score_sum / sqrt(kappa * weight_sum)` wherever `weight_sum > 0` (`NaN` elsewhere). Passing
+    `kappa=1.0` produces standard matched-filter S/N `F / sqrt(W)` from `(f_cube, w_cube)`, while `kappa=None`
+    uses `huber_kappa()` for Huber score images `(u_cube, w_cube)`.
+    """
+    u_arr = np.asarray(score_cube, dtype=np.float64)
+    w_arr = np.asarray(weight_cube, dtype=np.float64)
+    if u_arr.ndim != 3 or u_arr.shape != w_arr.shape:
+        raise ValueError("score_cube and weight_cube must be 3D arrays of identical shape")
+    kappa_val = huber_kappa() if kappa is None else float(kappa)
+    if not (math.isfinite(kappa_val) and kappa_val > 0.0):
+        raise ValueError("kappa must be finite and positive")
+
+    score_sum = evaluate_dyadic_track_tree(u_arr, tree)
+    weight_sum = evaluate_dyadic_track_tree(w_arr, tree)
+    ok = np.isfinite(score_sum) & np.isfinite(weight_sum) & (weight_sum > 0.0)
+    denom = np.sqrt(kappa_val * np.where(ok, weight_sum, 1.0))
+    snr = np.where(ok, score_sum / denom, np.nan)
+    return snr, score_sum, weight_sum
+
+
 def _merge_pattern(merged: np.ndarray, left: np.ndarray, right: np.ndarray, node: DyadicMergeLevel, p: int) -> None:
     merged[p] = _shifted_pair_sum(
         left[int(node.left_ids[p])], right[int(node.right_ids[p])], int(node.step_dx[p]), int(node.step_dy[p])
@@ -961,3 +1010,203 @@ def fit_heliocentric_linear_track(
         rms_residual_px=float(np.sqrt(np.mean(rad_px * rad_px))),
         n_epochs=n_ep,
     )
+
+
+def demodulated_track_bank_px(
+    times: np.ndarray,
+    obs_xyz: np.ndarray,
+    t0: float,
+    obs_xyz0: np.ndarray,
+    n0: np.ndarray,
+    delta_au: float,
+    *,
+    n_radial_sheets: int = 5,
+    pixel_arcsec: float = 21.0,
+    max_speed_over_escape: float = 1.0,
+    include_solar_gravity: bool = True,
+) -> DemodulatedTrackBank:
+    """Build deduplicated integer shift bank `(dx, dy)` across tangential lattice x radial-rate sheets (R-02).
+
+    The ball `|v| <= v_max` splits into `n_radial_sheets` line-of-sight bins of equal width. A tangential velocity takes
+    every bin that meets its admissible radial range, at the bin center or at the end of that range, whichever is nearer
+    to zero, so every admissible radial velocity lies within half a bin width of a track. The tangential lattice keeps
+    the points inside the disk, as `velocity_grid` does. Solar gravity enters as `-0.5 * mu / r_0^3 * tau^2 * r_0`.
+    `max_speed_over_escape > 1.0` admits unbound bodies.
+    """
+    t_arr = np.asarray(times, dtype=np.float64)
+    obs = np.asarray(obs_xyz, dtype=np.float64)
+    obs0 = np.asarray(obs_xyz0, dtype=np.float64)
+    n_unit = np.asarray(n0, dtype=np.float64)
+    norm_n = float(np.linalg.norm(n_unit))
+    if type(n_radial_sheets) is not int or n_radial_sheets < 1:
+        raise ValueError("n_radial_sheets must be a positive integer")
+    if (
+        t_arr.ndim != 1
+        or t_arr.size < 2
+        or obs.shape != (t_arr.size, 3)
+        or obs0.shape != (3,)
+        or norm_n <= 0.0
+        or not (math.isfinite(delta_au) and delta_au > 0.0)
+        or not (math.isfinite(pixel_arcsec) and pixel_arcsec > 0.0)
+        or not (math.isfinite(max_speed_over_escape) and max_speed_over_escape > 0.0)
+    ):
+        raise ValueError("invalid observer geometry, distance, or speed bound")
+
+    n_unit = n_unit / norm_n
+    east, north = tangent_basis(n_unit)
+    span_days = float(np.max(t_arr) - np.min(t_arr))
+    if not (math.isfinite(span_days) and span_days > 0.0):
+        raise ValueError("times must span a positive duration")
+
+    r0_vec = obs0 + float(delta_au) * n_unit
+    r0_mag = float(np.linalg.norm(r0_vec))
+    if r0_mag <= 0.0:
+        raise ValueError("heliocentric distance must be positive")
+    v_max = float(max_speed_over_escape) * escape_speed_au_day(r0_mag)
+
+    step = (float(pixel_arcsec) / ARCSEC_PER_RAD) * float(delta_au) / span_days
+    # A point on the rim stays when rounding puts it one unit in the last place outside.
+    slack = 1.0 + 1e-12
+    reach = int(math.floor(v_max / step * slack))
+    k_grid, m_grid = np.meshgrid(np.arange(-reach, reach + 1), np.arange(-reach, reach + 1), indexing="ij")
+    v_tan_sq = (k_grid * k_grid + m_grid * m_grid) * (step * step)
+    keep_tan = v_tan_sq <= v_max * v_max * slack
+    ve_flat = (k_grid[keep_tan] * step).astype(np.float64)
+    vn_flat = (m_grid[keep_tan] * step).astype(np.float64)
+    v_room_flat = np.sqrt(np.maximum(0.0, v_max * v_max - v_tan_sq[keep_tan]))
+
+    if n_radial_sheets == 1:
+        vel_3d = ve_flat[:, None] * east[None, :] + vn_flat[:, None] * north[None, :]
+    else:
+        sheets = np.linspace(
+            -v_max * (1.0 - 1.0 / float(n_radial_sheets)),
+            v_max * (1.0 - 1.0 / float(n_radial_sheets)),
+            n_radial_sheets,
+        )
+        half_width = v_max / float(n_radial_sheets)
+        v_par = np.clip(sheets[None, :], -v_room_flat[:, None], v_room_flat[:, None])
+        rows, cols = np.nonzero(np.abs(sheets)[None, :] - half_width <= v_room_flat[:, None] + 1e-7 * half_width)
+        vel_3d = ve_flat[rows, None] * east + vn_flat[rows, None] * north + v_par[rows, cols, None] * n_unit
+
+    tau = t_arr - float(t0)
+    d_obs = obs - obs0[None, :]
+    if include_solar_gravity:
+        grav = -0.5 * GM_SUN_AU3_DAY2 / (r0_mag**3) * (tau[:, None] ** 2) * r0_vec[None, :]
+    else:
+        grav = np.zeros_like(obs)
+
+    base_vec = float(delta_au) * n_unit[None, :] - d_obs + grav
+    p_x = base_vec[None, :, 0] + np.outer(vel_3d[:, 0], tau)
+    p_y = base_vec[None, :, 1] + np.outer(vel_3d[:, 1], tau)
+    p_z = base_vec[None, :, 2] + np.outer(vel_3d[:, 2], tau)
+    depth = p_x * n_unit[0] + p_y * n_unit[1] + p_z * n_unit[2]
+    if np.any(depth <= 0.0):
+        raise ValueError("candidate trajectory crosses behind the observer tangent plane")
+
+    scale = ARCSEC_PER_RAD / float(pixel_arcsec)
+    xi_px = ((p_x * east[0] + p_y * east[1] + p_z * east[2]) / depth) * scale
+    eta_px = ((p_x * north[0] + p_y * north[1] + p_z * north[2]) / depth) * scale
+    dx_raw = np.rint(xi_px).astype(np.int32)
+    dy_raw = np.rint(eta_px).astype(np.int32)
+
+    packed = np.ascontiguousarray(np.hstack((dx_raw, dy_raw)), dtype=np.int32)
+    row_dtype = np.dtype((np.void, packed.dtype.itemsize * packed.shape[1]))
+    _, first_idx = np.unique(packed.view(row_dtype).ravel(), return_index=True)
+    keep = np.sort(first_idx)
+
+    return DemodulatedTrackBank(
+        dx=dx_raw[keep],
+        dy=dy_raw[keep],
+        velocities_au_day=vel_3d[keep],
+        n_radial_sheets=n_radial_sheets,
+        raw_candidates=int(vel_3d.shape[0]),
+        distinct_tracks=int(keep.size),
+    )
+
+
+def analytic_trail_snr_fractions(trail_length_px: float, sigma_px: float) -> tuple[float, float]:
+    """Closed-form `(point_filter_snr_fraction, trailed_filter_snr_fraction)` for a Gaussian PSF of width `sigma_px`.
+
+    Relative to an untrailed point source of identical total flux under white pixel noise:
+    - `point_fraction = sqrt(pi) * erf(u) / (2 * u)` with `u = L / (4 * sigma)`,
+    - `trailed_fraction = sqrt(sqrt(pi) * erf(v) / v - (1 - exp(-v^2)) / v^2)` with `v = L / (2 * sigma)`.
+    """
+    if not (math.isfinite(trail_length_px) and trail_length_px >= 0.0):
+        raise ValueError("trail_length_px must be finite and nonnegative")
+    if not (math.isfinite(sigma_px) and sigma_px > 0.0):
+        raise ValueError("sigma_px must be finite and positive")
+    if trail_length_px == 0.0:
+        return 1.0, 1.0
+    u = trail_length_px / (4.0 * sigma_px)
+    v = trail_length_px / (2.0 * sigma_px)
+    point_frac = math.sqrt(math.pi) * math.erf(u) / (2.0 * u)
+    if v < 1e-3:
+        # The series of the square; the next term is below 1e-19.
+        trailed_frac = math.sqrt(1.0 - v * v / 6.0 + v**4 / 30.0)
+    else:
+        trailed_frac = math.sqrt(max(0.0, math.sqrt(math.pi) * math.erf(v) / v + math.expm1(-v * v) / (v * v)))
+    return float(point_frac), float(trailed_frac)
+
+
+def trailed_psf_kernel(
+    psf_or_sigma: np.ndarray | float,
+    trail_dx_px: float,
+    trail_dy_px: float,
+    *,
+    size: int = APERTURE_SIZE,
+    n_substeps: int = 33,
+) -> np.ndarray:
+    """Construct a unit-sum line-integral trailed PSF kernel `(size, size)` for fast-moving objects (R-05).
+
+    `psf_or_sigma` accepts either a positive Gaussian width `sigma_px` (`float`) or a 2x-oversampled `(23, 23)`
+    TGLC ePSF grid (`np.ndarray`, requiring `size == 11`). Integrates `n_substeps` midpoint shifts uniformly across
+    `[-0.5, +0.5] * (trail_dx_px, trail_dy_px)` and normalizes the resulting template to unit flux sum.
+    """
+    if type(size) is not int or size < 3 or size % 2 == 0:
+        raise ValueError("size must be an odd integer >= 3")
+    if type(n_substeps) is not int or n_substeps < 1:
+        raise ValueError("n_substeps must be a positive integer")
+    if not (math.isfinite(trail_dx_px) and math.isfinite(trail_dy_px)):
+        raise ValueError("trail displacements must be finite")
+
+    fractions = ((np.arange(n_substeps, dtype=np.float64) + 0.5) / float(n_substeps)) - 0.5
+    half = size // 2
+
+    if isinstance(psf_or_sigma, np.ndarray):
+        grid = np.asarray(psf_or_sigma, dtype=np.float64)
+        if grid.shape != (EPSF_GRID_SIZE, EPSF_GRID_SIZE) or not np.isfinite(grid).all():
+            raise ValueError("ePSF grid must be a finite 23x23 array")
+        if size != APERTURE_SIZE:
+            raise ValueError("23x23 2x-oversampled ePSF grid requires size == 11")
+        from scipy.ndimage import map_coordinates
+
+        yy, xx = np.indices((APERTURE_SIZE, APERTURE_SIZE), dtype=np.float64)
+        center = EPSF_GRID_SIZE // 2
+        acc = np.zeros((APERTURE_SIZE, APERTURE_SIZE), dtype=np.float64)
+        for s_val in fractions:
+            du = float(s_val) * float(trail_dx_px)
+            dv = float(s_val) * float(trail_dy_px)
+            coords = [
+                center + EPSF_OVERSAMPLE_FACTOR * (yy - APERTURE_HALF - dv),
+                center + EPSF_OVERSAMPLE_FACTOR * (xx - APERTURE_HALF - du),
+            ]
+            acc += np.asarray(map_coordinates(grid, coords, order=1), dtype=np.float64)
+    else:
+        if isinstance(psf_or_sigma, (bool, np.bool_)):
+            raise ValueError("sigma_px must be a positive float")
+        sigma = float(psf_or_sigma)
+        if not (math.isfinite(sigma) and sigma > 0.0):
+            raise ValueError("sigma_px must be finite and positive")
+        axis = np.arange(-half, half + 1, dtype=np.float64)
+        yy, xx = np.meshgrid(axis, axis, indexing="ij")
+        inv_two_s2 = 1.0 / (2.0 * sigma * sigma)
+        acc = np.zeros((size, size), dtype=np.float64)
+        for s_val in fractions:
+            du = float(s_val) * float(trail_dx_px)
+            dv = float(s_val) * float(trail_dy_px)
+            acc += np.exp(-((xx - du) ** 2 + (yy - dv) ** 2) * inv_two_s2)
+
+    total = float(np.sum(acc))
+    if not (math.isfinite(total) and total > 0.0):
+        raise ValueError("trailed kernel has nonpositive total response")
+    return acc / total

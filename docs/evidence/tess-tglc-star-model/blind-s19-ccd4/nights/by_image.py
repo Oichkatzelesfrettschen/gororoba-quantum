@@ -61,7 +61,7 @@ def main(frames, old, out):
         times = np.array([float(r["btjd"]) for r in rows])
         corner, path = z.path_of(state, times, z.seasons.observer(times))
         tasks = [(store / "frames", r, path[i], z.season_code.HALF, corner, []) for i, r in enumerate(rows)]
-        maps = z.parallel.ordered_map(z.stack.frame_maps, tasks, min_items=2)
+        maps = z.stack.all_maps(tasks)
         for group in z.stack.nights_of(rows):
             have = [i for i in group if maps[i] is not None and maps[i][2] > 0]
             read = {i: unselected.sample(maps[i], cells[:, 0], cells[:, 1]) for i in have}
