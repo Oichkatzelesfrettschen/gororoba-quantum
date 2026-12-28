@@ -1040,7 +1040,7 @@ def test_actor_second_batch_is_admitted_after_the_first_charge_settles(
     approved = tmp_path / "approved"
     record, archive = save_plan(approved, environment, specification)
     if len(family._batches(specification)) != 2 or record["execution_contract"]["combined_ceiling_seconds"] != 10:
-        raise AssertionError("the replay needs two batches with a 10 s combined ceiling")
+        raise RuntimeError("the replay needs two batches with a 10 s combined ceiling")
     run = tmp_path / "run"
     run.mkdir()
     (run / "isa.qpy").write_bytes(archive)
@@ -1056,6 +1056,8 @@ def test_actor_second_batch_is_admitted_after_the_first_charge_settles(
     try:
         submit_reviewed(live_run, environment, record, archive, run, approved, anchor)
     except live_run.LiveRunError as error:
-        raise AssertionError(f"admission stopped after {len(environment.sent)} of 2 batches: {error}") from error
+        if len(environment.sent) != 1 or "below --min-remaining-seconds" not in str(error):
+            raise
+        raise AssertionError(f"admission stopped after 1 of 2 batches: {error}") from error
     if len(environment.sent) != 2 or record["state"] != "submitted":
         raise AssertionError("both batches must submit")
