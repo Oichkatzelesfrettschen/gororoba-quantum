@@ -23,6 +23,19 @@ def recount(record, cohort):
     raw_errors = []
     for i, (site, center) in enumerate(zip(record["sites"], sites, strict=True)):
         require(site["site"] == i and tuple(site["center"]) == center and site["zero"], "site")
+        rows = site["rows"]
+        require([(r["truth"], r["width"]) for r in rows] == list(product(range(2), (0.8, 1.0))), "row identity")
+        if cohort == "held":
+            require(all("previous_error" not in r and "correction" not in r for r in rows), "guard field in held")
+        if "outcome" in site:
+            loss = site["outcome"]
+            require(
+                loss in ("unavailable", "calibration_support")
+                and all(r["outcome"] == loss and set(r) == {"truth", "width", "outcome"} for r in rows),
+                "masked outcome",
+            )
+            counts[loss] += len(rows)
+            continue
         controls = site["controls"]
         bins = site["null"]["bins"]
         require(len(controls) == 41 and all(map(math.isfinite, controls)), "controls")
@@ -35,8 +48,6 @@ def recount(record, cohort):
 
         blank = rank(site["null"])
         require(blank == site["blank_tail"], "blank rank")
-        rows = site["rows"]
-        require([(r["truth"], r["width"]) for r in rows] == list(product(range(2), (0.8, 1.0))), "row identity")
         hits = []
         for row in rows:
             p = rank(row)
@@ -73,7 +84,7 @@ def recount(record, cohort):
         counts["represented"] += int(bool(hits))
         counts["perfect"] += int(bool(hits) and all(hits))
         counts["all_four"] += int(sum(hits) == 4)
-    return counts, paired, median(errors), median(raw_errors)
+    return counts, paired, median(errors) if errors else None, median(raw_errors) if raw_errors else None
 
 
 def load(cohort):
@@ -196,3 +207,64 @@ def test_observer_import_restores_path(monkeypatch):
         require(sys.path == before, "failed import leaked path")
     finally:
         sys.modules.pop("blind_search_s19", None)
+
+
+@pytest.mark.parametrize("case", ["whole", "partial", "unavailable", "calibration_support"])
+def test_site_decisions(case, monkeypatch):
+    bins = list(range(16, 40))
+    cube = np.zeros((56, 2, 2))
+    bank = np.zeros((1, 56, 2))
+    sources = np.zeros((2, 57, 2))
+    original = {"available": case == "whole", "bins": bins, "huber": {"score": 0.0}}
+    monkeypatch.setattr(gv.px, "detect", lambda *_: (original, None))
+    monkeypatch.setattr(gv.pt, "plant", lambda frames, *_: frames)
+    monkeypatch.setattr(gv.px, "combine", lambda frames, *_: frames)
+
+    def score(frames, *_):
+        if case == "unavailable":
+            return None
+        if case == "calibration_support" and frames[0, 0, 0] == 2:
+            return {"bins": bins[1:]}
+        return {"available": True, "bins": bins, "huber": {"score": float(frames[0, 0, 0])}}
+
+    monkeypatch.setattr(gv, "detect", score)
+    controls = [1.0] * 41
+    cals = np.broadcast_to(cube + 2, (41, *cube.shape))
+    result = gv.process(
+        (0, gv.GUARDED[0], cube, cube, np.arange(56), np.arange(56), None, bank, sources, controls, {}, cals, True)
+    )
+    if case in ("whole", "partial"):
+        require(result["controls"] == ([1.0] * 41 if case == "whole" else [2.0] * 41), "wrong controls")
+        require([r["outcome"] for r in result["rows"]] == ["below_threshold"] * 4, "threshold")
+    else:
+        require(result["outcome"] == case and len(result["rows"]) == 4, "lost schedule")
+        data = load("guarded")
+        data["sites"][0] = result
+        require(recount(data, "guarded")[0][case] == 4, "masked losses")
+        result["rows"].pop()
+        with pytest.raises(ValueError, match="row identity"):
+            recount(data, "guarded")
+
+
+def test_held_has_no_guard_fields():
+    data = load("held")
+    data["sites"][0]["rows"][0]["correction"] = 1
+    with pytest.raises(ValueError, match="guard field"):
+        recount(data, "held")
+
+
+def test_replay_cli(monkeypatch):
+    import sys
+
+    data = load("guarded")
+
+    def replay(root, cohort, *, match_banks):
+        require(cohort == "guarded", "cohort")
+        return data.copy()
+
+    monkeypatch.setattr(gv, "replay", replay)
+    monkeypatch.setattr(sys, "argv", ["replay", "guarded", "--data", ".", "--check"])
+    gv.main()
+    sys.argv.append("--match-banks")
+    with pytest.raises(ValueError, match="matched"):
+        gv.main()

@@ -60,6 +60,10 @@ GUARDED = (
     (1910, 1830),
     (2010, 1630),
 )
+MATCHED = {
+    "held": "2ba0ce7caa506ffe444f318e735cf907c482e3aac91fc1f7258285aeca602f77",
+    "guarded": "2e11742795960c5991f12229be0b6869c24a901b05d71abed771dcbd1b4e748b",
+}
 COHORTS = {"held": HELD, "guarded": GUARDED}
 RECORDS = {
     "held": "9d2377d05ebd6ca73218bd36bdedf1c5932fe72dae308a657ebbd7715d01c7f6",
@@ -122,6 +126,14 @@ def choose_fit(fit, radius, guarded):
     return not guarded or correction <= radius, correction
 
 
+def masked_site(meta, outcome):
+    """Preserve every scheduled trial when support fails before detection."""
+    rows = [
+        dict(truth=truth, width=width, outcome=outcome) for truth, width in product(range(len(pt.MOTIONS)), pt.WIDTHS)
+    ]
+    return dict(**meta, outcome=outcome, rows=rows)
+
+
 def process(job):
     i, center, cube, original, times, labels, dt, bank, sources, controls, limit, cals, guarded = job
     binned = bank[:, : len(times)]
@@ -134,7 +146,7 @@ def process(job):
     null = detect(cube, times, binned)
     if null is None:
         require(not old["available"], "lost complete patch")
-        return dict(**meta, outcome="unavailable")
+        return masked_site(meta, "unavailable")
     require(null == detect(baseline, times, binned), "zero score changed")
     if old["available"] and old["bins"] == null["bins"]:
         require(null["bins"] == list(range(16, 40)), "pooled control support")
@@ -144,7 +156,7 @@ def process(job):
         for cal in cals:
             res = detect(np.where(mask, np.nan, cal), times, binned)
             if res is None or res["bins"] != null["bins"]:
-                return dict(**meta, outcome="calibration_support")
+                return masked_site(meta, "calibration_support")
             controls.append(res["huber"]["score"])
     mp.require(len(controls) == 41, "control count")
     meta.update(null=null, controls=controls, blank_tail=mp.tail(null["huber"]["score"], controls))
@@ -287,15 +299,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cohort", choices=COHORTS)
     parser.add_argument("--data", type=Path, required=True)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--match-banks", action="store_true", help="Rescore complete controls under each target bank")
-    mode.add_argument("--check", action="store_true", help="Require byte agreement with the original experiment")
+    parser.add_argument("--match-banks", action="store_true", help="Rescore complete controls under each target bank")
+    parser.add_argument("--check", action="store_true", help="Require byte agreement with the selected calibration")
     args = parser.parse_args()
     result = replay(args.data, args.cohort, match_banks=args.match_banks)
     if args.match_banks:
         result["calibration"] = "target_bank"
     data = json.dumps(result, allow_nan=False, indent=2) + "\n"
-    if args.check:
+    if args.check and args.match_banks:
+        require(hashlib.sha256(data.encode()).hexdigest() == MATCHED[args.cohort], "changed matched calibration replay")
+    elif args.check:
         require(
             data.encode() == frozen(f"velocity_{args.cohort}.json", RECORDS[args.cohort]), "changed recovery replay"
         )

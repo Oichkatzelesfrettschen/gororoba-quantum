@@ -123,12 +123,12 @@ stay the same. This refutes the prediction of a changed eligibility
 decision on the second grid. The test holds the backgrounds fixed.
 It leaves sensitivity to the choice of backgrounds open.
 
-Run the following in gororoba_quantum with the same inputs. Each command
-emits the complete record. The SHA256 values cover the final newline.
+Run the following in gororoba_quantum with the same inputs. Each check verifies the digest of
+the complete record. Omit --check to emit it with the final newline.
 
 ```sh
-"$PYTHON" -B -W error -m tess.guarded_velocity held --data "$DATA" --match-banks | sha256sum
-"$PYTHON" -B -W error -m tess.guarded_velocity guarded --data "$DATA" --match-banks | sha256sum
+"$PYTHON" -B -W error -m tess.guarded_velocity held --data "$DATA" --match-banks --check
+"$PYTHON" -B -W error -m tess.guarded_velocity guarded --data "$DATA" --match-banks --check
 ```
 
 | Schedule | SHA256 |

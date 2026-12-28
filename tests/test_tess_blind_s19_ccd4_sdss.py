@@ -44,7 +44,7 @@ def codes():
             engine = None
         joint = importlib.import_module("blind_s19_ccd4_joint_orbit")
         if engine is None:
-            require(joint.fit is None)
+            require(joint.d.h is sys.modules["human_made"] and joint.d.h.fit is None and joint.fit is None)
         else:
             require(joint.fit.rebound is engine and callable(getattr(engine, "Simulation", None)))
         yield joint.d, joint
