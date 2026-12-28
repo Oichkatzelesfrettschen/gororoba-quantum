@@ -4,9 +4,9 @@
     "blind-s19-ccd4/identity/image_search.tsv": "847c12eeeac7dff76bb57dc352291c0d6798f312a8faaf7fc96901ddabddc0f4",
     "blind-s19-ccd4/identity/palomar_images.txt": "a3ff274e284a278f03c3bee6d12306723935cd57151e9ad6807e73544981223f",
     "blind-s19-ccd4/seasons/orbits-three-seasons.tsv.gz": "df3de2bb818b8eb6c18e7616f0f947422f26add34d9986fd05ae9d6b66ef81d7",
-    "blind_s19_ccd4_astrometry.py": "725d4e1a0efaee35635d33bbec1ec59d6dba829f9bfe061b551f14deadbde588",
-    "blind_s19_ccd4_seasons.py": "51adff0a87a2f5510957f110cc6dc594245e220b15f69e6000ae5e720da0f4d3",
-    "blind_s19_ccd3_ztf_stack.py": "cb770b0bb7b1a2206a602e8bfd7af93f1b980f3dc41ecc39094f122210cea3e7"
+    "blind_s19_ccd4_astrometry.py": "02966e3bf54832d09aefe55c99495008daec22b220b2a3f947b0789578ac3ffb",
+    "blind_s19_ccd4_seasons.py": "999ec5ef2c0e32bf36d3c811bbe6fbd06a7c97bc4dca6de679450875272e43f2",
+    "blind_s19_ccd3_ztf_stack.py": "38773df37b840e79c0be7189432bd822442e9b56a5fd2cc65ccb2669558a679c"
   },
   "orbit": "Median of 400 retained eight-season ZTF states. Local linear covariance with all six directions.",
   "limits": "Conditional on seasonal error floor and fixed planetary correction. Common systematics excluded.",
