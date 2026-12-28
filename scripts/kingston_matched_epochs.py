@@ -218,17 +218,24 @@ def check_probe(circuit: QuantumCircuit, paths: list[list[int]], bit: int, depth
 
 
 def check_registers(item: Publication, paths: list[list[int]]) -> None:
+    from qiskit.converters import circuit_to_dag
+
     circuit = item.circuit
     expected = [(f"g0_r{i}_c", 6) for i in range(len(paths))]
-    if [(reg.name, reg.size) for reg in circuit.cregs] != expected:
+    if [(reg.name, reg.size) for reg in circuit.cregs] != expected or circuit.clbits != [
+        bit for reg in circuit.cregs for bit in reg
+    ]:
         raise ValueError("incorrect replica registers")
     measured = [
-        (circuit.find_bit(op.clbits[0]).index, circuit.find_bit(op.qubits[0]).index)
-        for op in circuit.data
-        if op.name == "measure"
+        (circuit.find_bit(op.cargs[0]).index, circuit.find_bit(op.qargs[0]).index)
+        for op in circuit_to_dag(circuit, copy_operations=False).named_nodes("measure")
     ]
     if sorted(measured) != list(enumerate(q for path in paths for q in path)):
         raise ValueError("measurement does not match register layout")
+
+
+def _check_replica(entry: tuple[Publication, list[list[int]]]) -> None:
+    check_registers(*entry)
 
 
 def signed_pairs(root: Path) -> tuple[list[tuple[Publication, Publication]], list[dict[str, Any]]]:
@@ -257,9 +264,7 @@ def signed_pairs(root: Path) -> tuple[list[tuple[Publication, Publication]], lis
     for name, source in zip(("echo", "angle", "probe"), sources, strict=True):
         layouts[name] = source["placements"]
         source["registers"] = {f"g0_r{i}_c": path for i, path in enumerate(source["placements"])}
-    for pair_items in pairs:
-        for item in pair_items:
-            check_registers(item, layouts[item.family])
+    ordered_map(_check_replica, [(item, layouts[item.family]) for pair in pairs for item in pair])
     return pairs, sources
 
 

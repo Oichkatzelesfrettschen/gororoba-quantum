@@ -153,7 +153,6 @@ A pooled phase can hide a sign reversal. The 0, 4, 16 depths identify
 a linear phase only modulo π/2 per CZ. Any signed interpretation
 requires an independently justified branch.
 
-
 The signed manifest maps each six-bit register to physical qubits in
 classical bit order for its own family. The direct probes check the
 partner preparation, X and Y rotations, CZ depths and barriers against
@@ -175,7 +174,23 @@ A visibility floor alone cannot settle the sign. For a conditional
 counts n and magnitude V, the angular bound is
 `asin(2 sqrt(log(192/0.05)/n) / V)`. Even at zero residual the
 shared-reference unwrap needs eight times this bound below π.
-At 384 kept and V = 0.65 this fails. Pooled precision cannot
+At V = 0.65 this fails at both 384 and 512 kept shots. Even with
+512 kept, the margin is about −0.069 rad. Pooled precision cannot
 rescue an unresolved window. A depth-one check could distinguish
 the π/2 aliases after removing the ideal partner sign, but changes
 the exposure and needs its own validation.
+
+An ideal statevector check gives the same X and Y means to within
+4 × 10⁻¹⁵ at −0.14 and −0.14 + π/2 rad per CZ for both partner bits
+at the three reference depths. At depth one the complex means differ
+by √2 after multiplication by the ideal partner sign. A signed device
+claim also needs a bound on asymmetric readout bias for each block.
+
+The offline Runtime 0.51.0 Sampler preparation check runs each block
+independently with 512 shots, scheduler timing, a 20 microsecond
+repetition delay and a 10 second execution option. Each block retains
+138 circuits in order. A scalar item has shape `()` with argument shape
+`(0,)`. The postprocessor retains the circuit metadata. This check
+establishes client encoding only. The live runner groups equal-shot
+static programs together. It cannot guarantee eight sequential
+settled jobs under a shared reservation for this design.

@@ -279,3 +279,17 @@ def test_probe_and_replica_register_binding() -> None:
     control, corrected = angle_pair(("a", "b", body))
     assert control.circuit == corrections(body, 0.0)
     assert corrected.circuit == corrections(body, CORRECTION)
+
+
+def test_register_bit_order_cannot_alias_flat_bit_indices() -> None:
+    from qiskit import ClassicalRegister
+    from qiskit.circuit import Clbit
+
+    bits = [Clbit() for _ in range(6)]
+    circuit = QuantumCircuit(6)
+    circuit.add_bits(bits)
+    circuit.add_register(ClassicalRegister(name="g0_r0_c", bits=bits[::-1]))
+    circuit.measure(range(6), bits)
+    item = Publication("probe", "readout", "0", "read-0-c0", circuit)
+    with pytest.raises(ValueError, match="register"):
+        check_registers(item, [list(range(6))])
