@@ -85,3 +85,43 @@ No prediction above changes, and no value is recomputed.
     such stars for an exposure to enter a season's tie.
 - The cuts of `plate.tsv` are set after the opening, as the table is: g of 15.5 to 18.5, a fitted center within 3 pixels of its start on each
   axis, a fitted sigma of 0.8 to 5 pixels, and a catalog match within 0.6 arcsec.
+
+## Addendum, 2026-12-28, a repair of the times, the season epoch, the tie error and the plate counts
+
+This is a repair with the answer known. The places, the orbits and their tables are read, and a later reading of them reports the defects below and
+their rough effects: the image times are TAI, moving them moves e by about -0.07 of its ZTF-only error, adding the scatter between exposures to
+the tie gives error ratios near 4.9, 4.2 and 3.2 for e, i and the node, and weighting the ZTF positions by night raises those ratios. It is written
+before any new JPL ephemeris is fetched and before any value is recomputed. No item O-1 to O-11 changes.
+
+Known before this addendum (exploratory looks at opened data):
+
+- The [PS1 FAQ](https://outerspace.stsci.edu/display/PANSTARRS/PS1+FAQ+-+Frequently+asked+questions), "PS1 Timing": the times of the warp headers and
+  of the catalog are TAI, the header's `MJD-OBS` is the start of the exposure, and the catalog's detection time is the middle.
+- In all 216 warp cutouts of the two bodies, the exposure list's `mjd` is the header's `MJD-OBS` plus half of `EXPTIME`, to 0.004 s. So it is the
+  middle of the exposure in TAI. `MJD-OBS` less the time in the image name is near 34 s before 2012-07-01 and near 35 s after it.
+
+The rules, fixed now:
+
+- **Time.** UTC is astropy's conversion of the list's `mjd` from TAI, at the middle of the exposure. JPL is asked at that UTC time, its answer must
+  name its times UT, and every time that a fitter reads is UTC. The script stops when a header does not give the list's time to 0.01 s.
+- **Season epoch.** The mean UTC time of the season's exposures, weighted as the stack weights them (q squared times the weight at the peak). JPL is
+  asked at that time, and the season's offset is added to that place. No nearest exposure is used.
+- **Tie error.** Over the exposures with 3 stars or more, with weights w, offsets m, errors e and tie t = sum(w m) / W: the formal error is
+  sqrt(sum(w^2 e^2)) / W and the error from the scatter is sqrt(n / (n - 1) sum(w^2 (m - t)^2)) / W. The season uses the larger. With one such
+  exposure it uses the formal one. The share of the season's weight with no tie is stated, and the star count takes only the exposures of the tie.
+- **Plate check.** Each star of each image file of the archive enters once.
+- **Sensitivity, exploratory.** The orbit fits are repeated with each ZTF error multiplied by the square root of the number of ZTF positions of its
+  night, and the correlation of the ZTF-only residuals within a night is read.
+
+| Item | Expected | Against it |
+|---|---|---|
+| R-1 (places) | each PO175 offset after the tie moves by -0.035 to -0.010 arcsec east and -0.025 to 0.005 north | a season outside |
+| R-2 (errors) | each PO175 season error per axis grows by 10 percent or less, or falls by 0.002 arcsec or less | a season outside |
+| R-3 (orbit) | no element of the joint fit moves by 0.3 of its ZTF-only error; ratios e 4.6 to 5.0, i 4.3 to 4.7, node 3.1 to 3.5, a 1.25 to 1.30 | any outside |
+| R-4 (season epoch) | the weighted mean of (joint orbit less JPL) over a PO175 season's exposures differs from its value at the epoch by 0.01 arcsec or less per axis | a season above |
+| R-5 (ZTF by night) | the ratios of e, i and the node rise, and the ZTF-only major axis at 2010.0 grows to 1.8 to 2.3 arcsec | a ratio that falls, or an axis outside |
+| R-6 (within a night) | the pair correlation of the ZTF-only residuals within a night lies between -0.2 and 0.5 on each axis | outside |
+| R-7 (plate) | each image median of `plate.tsv` moves by 0.01 arcsec or less | a larger move |
+| R-8 (readings) | O-1 to O-11 keep their verdicts; O-9 still fails on the ratio of a | a verdict that changes |
+
+A departure is reported as it is, and no rule changes after the values are read.
