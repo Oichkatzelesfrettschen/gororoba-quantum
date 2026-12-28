@@ -21,3 +21,4 @@ the new comparisons. Later probes on opened data are sensitivity tests.
 | After opening the arcs | Compare normalized constant and linear directions with both long-arc fits on the same held-out data. | An equal or smaller median for either baseline would weaken the dynamical interpretation. |
 | 21:17 | On opened data, reverse signs of whole nights with fixed weights. Predict a top 5% central rank and compare with the maximum over complete translations. | A higher fraction at the center defeats the prediction. Both ranks reuse the images. |
 | 21:18 | Check all 273 columns with a batched statevector transform after measuring the ranks. | Require all 139,776 values within 1e-12 and identical inclusive counts of 3 and 13. |
+| 21:21 | Refit 5- and 9-pixel positive-light centroids on opened bins 11 and 177. | Require larger medians and a majority of paired wins for the core. Record training attrition and check every earlier core value. |

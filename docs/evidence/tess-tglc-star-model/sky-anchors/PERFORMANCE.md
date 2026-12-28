@@ -61,12 +61,12 @@ Linux under WSL with a 2 GiB limit and a 640-second timeout.
 startup, two Python workers, one thread for each native pool and one
 Qiskit process. Run stages sequentially to bound peak memory. The
 individual wall times below are development measurements with imports,
-before the final baseline and integrity checks. They measure one run
+at different stages of development. They measure one run
 on that system and do not establish a speedup.
 
 | File | Seconds | Cost and control |
 |---|---:|---|
-| [core.py](core.py) | 2.148 | Map just two image slices, index neighbors with SciPy trees and solve batches of six-column normal equations. |
+| [core.py](core.py) | 1.684 | Map just two image slices, index neighbors with SciPy trees and solve batches of six-column normal equations. |
 | [arcs.py](arcs.py) | 4.013 | Reuse Astropy observer arrays across cuts. Scale columns of the three-point Jacobian and cap SciPy at 200 evaluations per fit. |
 | [depth.py](depth.py) | 4.041 | Map three cubes over two workers. Slice each cube once and reflect by reversed array views. |
 | [census.py](census.py) | 45.074 | Stream 20,000-row blocks in groups of eight. Factor repeated dates and rotate orbital bases once. Restrict the expensive sky projection to the cone. |

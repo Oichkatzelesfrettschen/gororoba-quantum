@@ -58,45 +58,58 @@ def fit(job):
     p = pts[:, 1, None, None] + y, pts[:, 0, None, None] + x
     use = valid[p].all((1, 2)) & (flux[p][:, 4, 4] > np.median(flux[p], axis=(1, 2)))
     pts, gaia, stamps = pts[use], gaia[use], flux[p][use]
-    light, _ = profiles(stamps)
+    light, wide = profiles(stamps)
     phase = core(stamps, x, y)
-    centers = pts + phase
     guard = ((pts % 64 >= 5) & (pts % 64 < 59)).all(1)
     even = (pts // 64).sum(1) % 2 == 0
     tr, te = guard & even, guard & ~even
     if min(tr.sum(), te.sum()) < 40:
         raise ValueError("insufficient spatial support")
     design = np.column_stack((np.ones(len(pts)), (gaia - 1024) / 1024))
-    good = tr.copy()
-    for _ in range(4):
-        coef, _, rank, _ = np.linalg.lstsq(design[good], (centers - gaia)[good], rcond=None)
-        if rank != 3:
-            raise ValueError("bad plate")
-        target = gaia + design @ coef
-        resid = centers - target
-        good = tr & (np.linalg.norm(resid, axis=1) < 0.4)
 
-    def near16(ph):
-        features = np.column_stack([ph, pts / 1024])
-        return cKDTree(features[good]).query(features[te], k=16)[1]
+    def calibrate(phase):
+        centers = pts + phase
+        good = tr.copy()
+        for _ in range(4):
+            coef, _, rank, _ = np.linalg.lstsq(design[good], (centers - gaia)[good], rcond=None)
+            if rank != 3:
+                raise ValueError("bad plate")
+            target = gaia + design @ coef
+            resid = centers - target
+            good = tr & (np.linalg.norm(resid, axis=1) < 0.4)
 
-    h = np.column_stack((np.ones(len(phase)), np.sin(2 * np.pi * phase), np.cos(2 * np.pi * phase)))
-    beta, _, rank, _ = np.linalg.lstsq(h[good], resid[good], rcond=None)
-    if rank != 5 or good.sum() < 40:
-        raise ValueError("invalid phase fit")
-    corr = h[te] @ beta
+        h = np.column_stack((np.ones(len(phase)), np.sin(2 * np.pi * phase), np.cos(2 * np.pi * phase)))
+        beta, _, rank, _ = np.linalg.lstsq(h[good], resid[good], rcond=None)
+        if rank != 5 or good.sum() < 40:
+            raise ValueError("invalid phase fit")
+        corr = h[te] @ beta
+        return good, target, resid, resid[te] - corr
+
+    good, target, resid, e = calibrate(phase)
     ext = target - pts
+    features = np.column_stack([ext, pts / 1024])
+    nearest = cKDTree(features[good]).query(features[te], k=16)[1]
     # Use published sky coordinates, registration and observed peak index for the forward comparison.
-    pred = np.median(light[good][near16(ext)], axis=1)
+    pred = np.median(light[good][nearest], axis=1)
     pred /= pred.sum((1, 2), keepdims=True)
     dx, dy = ext[te].T[:, :, None, None]
     gaussian = np.exp(-((x - dx) ** 2 + (y - dy) ** 2) / (2 * 0.8**2))
     gaussian /= gaussian.sum((1, 2), keepdims=True)
-    e = resid[te] - corr
 
     def q(z):
         return np.percentile(np.linalg.norm(z, axis=1), [50, 68, 95]).tolist()
 
+    def compare(offset):
+        retained, _, _, other = calibrate(offset)
+        return dict(
+            retained=int(retained.sum()),
+            corrected=q(other),
+            core_closer=int((np.linalg.norm(e, axis=1) < np.linalg.norm(other, axis=1)).sum()),
+        )
+
+    light5 = light[:, 2:7, 2:7]
+    light5 = light5 / light5.sum((1, 2), keepdims=True)
+    narrow = np.column_stack([(light5 * z[2:7, 2:7]).sum((1, 2)) for z in (x, y)])
     bins = np.floor(((target[te] + 0.5) % 1) * 4).astype(int)
     cells = bins[:, 0] + 4 * bins[:, 1]
     return dict(
@@ -107,7 +120,9 @@ def fit(job):
         train=int(tr.sum()),
         retained=int(good.sum()),
         test=int(te.sum()),
-        raw=q((centers - gaia)[te]),
+        raw=q((pts + phase - gaia)[te]),
+        centroid5=compare(narrow),
+        centroid9=compare(wide),
         affine=q(resid[te]),
         corrected=q(e),
         axis_bias=np.median(e, axis=0).tolist(),

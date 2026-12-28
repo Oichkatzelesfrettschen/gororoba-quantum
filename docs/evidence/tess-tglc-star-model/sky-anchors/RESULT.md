@@ -34,6 +34,16 @@ measured coordinate. Score odd cells without rejecting their outliers.
 The shift adds one pixel to the final horizontal residual. It checks
 the error scale, leaving the matching procedure untested.
 
+An additional paired test on the opened bins uses positive light
+above the outer-ring median. Refit the same plate and phase model
+separately for each centroid. The inner 5 by 5 centroid retains 156
+and 154 training stars and gives median errors of 0.129 and 0.125
+pixel. The core fit comes closer on 162/189 and 161/191 held-out
+stars. The full stamp centroid retains just 57 and 60 training
+stars and gives 0.480 and 0.453 pixel. The core comes closer on
+185/189 and 184/191. Each estimator therefore faces the same test
+stars, though its training cut can retain a different subset.
+
 The plate supplies most of the improvement. The phase term actually
 raises the 68th percentile in bin 177 from 0.0766 to 0.0787 pixel.
 At registered Gaia coordinates relative to the observed peak, the
