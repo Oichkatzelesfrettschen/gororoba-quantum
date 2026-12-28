@@ -264,10 +264,47 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertTrue(np.isnan(cs.bundle_best([(np.zeros((6, 6)), [[-5, 2]])], (6, 6), reach=3)).all())
 
     def test_the_exclusion_grows_with_the_bundle(self) -> None:
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF
         reference = np.array([[10.2, 20.0], [13.6, 21.4], [np.nan, np.nan]])
         usable = np.array([True, True, False])
-        self.assertEqual(cs.bundle_exclusion(reference, usable), cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + 4)
-        self.assertEqual(cs.bundle_exclusion(reference[:1], usable[:1]), cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF)
+        still = np.repeat(reference[:, None, :], 3, axis=1)
+        self.assertEqual(cs.bundle_exclusion(still, reference, usable), base + 4)
+        self.assertEqual(cs.bundle_exclusion(still[:1], reference[:1], usable[:1]), base)
+
+    def test_the_exclusion_covers_members_that_part_after_a_shared_midpoint(self) -> None:
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF
+        reference = np.array([[10.0, 10.0], [10.0, 10.0]])
+        pixels = np.array([[[0.0, 10.0], [10.0, 10.0], [20.0, 10.0]], [[20.0, 10.0], [10.0, 10.0], [0.0, 10.0]]])
+        exclude = cs.bundle_exclusion(pixels, reference, np.array([True, True]))
+        self.assertEqual(exclude, base + 20)
+        # The second member moved by 20 px reads the first member's pixel of the last bin; that place is excluded.
+        self.assertEqual(pixels[1, 2, 0] + 20, pixels[0, 2, 0])
+        self.assertGreaterEqual(exclude, 20)
+
+    def test_a_midpoint_at_the_border_has_no_forced_score(self) -> None:
+        scores = cs.interior(np.zeros((6, 8)))
+        self.assertTrue(np.isneginf(scores[0]).all() and np.isneginf(scores[:, 0]).all())
+        self.assertTrue(np.isneginf(scores[-1]).all() and np.isneginf(scores[:, -1]).all())
+        self.assertTrue((scores[1:-1, 1:-1] == 0.0).all())
+        best = cs.bundle_best([(scores, [[0, 3]])], (6, 8), reach=2)
+        self.assertTrue(np.isnan(best[2, 2]))
+        self.assertEqual(best[2, 3], 0.0)
+
+    def test_every_pair_of_ranks_has_one_outcome(self) -> None:
+        nan = float("nan")
+        cases = {
+            (0.5, 0.5, 0): "not seen",
+            (0.5, 0.001, 0): "not seen",
+            (0.01, 0.5, 2): "survives",
+            (0.01, 0.01, 0): "structure",
+            (0.001, 0.5, 3): "unread",
+            (nan, 0.5, 0): "unread",
+            (0.001, nan, 0): "unread",
+            (0.5, nan, 0): "unread",
+            (0.0101, 0.5, 0): "not seen",
+        }
+        for (p, p_rev, hits), word in cases.items():
+            self.assertEqual(cs.outcome(p, p_rev, hits), word, (p, p_rev, hits))
 
     def test_a_place_ranks_among_the_places_outside_its_exclusion(self) -> None:
         best = np.zeros((9, 9))

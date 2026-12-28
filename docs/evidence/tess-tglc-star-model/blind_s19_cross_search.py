@@ -53,6 +53,7 @@ RANDOM_OFFSET_PX = 24
 RANDOM_EXCLUDE_PX = 3
 FORCED_HALF = 1
 ALPHA = 0.01
+PLAIN_LIMIT = 3
 # The offsets (dx, dy) of the injected places: 16 places on the square of Chebyshev radius 16 px.
 INJECT_PLACES = (
     (16, 0),
@@ -427,13 +428,36 @@ def bundle_best(maps, shape: tuple[int, int], reach: int = RANDOM_OFFSET_PX) -> 
     return np.where(np.isfinite(best), best, np.nan)
 
 
-def bundle_exclusion(reference: np.ndarray, usable: np.ndarray) -> int:
-    """The Chebyshev radius about a place inside which another placement of the bundle shares its pixels: the larger
-    axis range of the members' midpoint pixels, the 3 x 3 patch of the forced score on both placements, and the
-    exclusion of the random-track null."""
-    centers = np.rint(reference[usable])
-    extent = int(np.max(centers.max(axis=0) - centers.min(axis=0)))
+def bundle_exclusion(pixels: np.ndarray, reference: np.ndarray, usable: np.ndarray) -> int:
+    """The Chebyshev radius about a place inside which another placement of the bundle reads a pixel of it in the
+    same bin: the largest spread of the members' stacked pixels in one bin on one axis, the 3 x 3 patch of the
+    forced score on both placements, and the exclusion of the random-track null.
+
+    pixels is (members, bins, 2) and reference (members, 2); member m stacks the pixel rint(reference[m]) +
+    rint(pixels[m, t] - reference[m]) in bin t, as build_trials shifts it.
+    """
+    held = np.rint(reference[usable])[:, None, :] + np.rint(pixels[usable] - reference[usable][:, None, :])
+    extent = int(np.max(held.max(axis=0) - held.min(axis=0)))
     return RANDOM_EXCLUDE_PX + 2 * FORCED_HALF + extent
+
+
+def interior(scores: np.ndarray, half: int = FORCED_HALF) -> np.ndarray:
+    """scores with -inf on the border of width half, where a forced score has no whole patch (as _forced_scorer
+    gives no score to a midpoint that close to the edge)."""
+    out = np.full(scores.shape, -np.inf)
+    out[half : scores.shape[0] - half, half : scores.shape[1] - half] = scores[half:-half, half:-half]
+    return out
+
+
+def outcome(p: float, p_rev: float, plain_hits: int) -> str:
+    """The outcome of a forced read, the first that applies: unread (a rank is missing or not finite, or
+    PLAIN_LIMIT or more of the uninjected places rank at or below ALPHA), structure (forward and reversed at or
+    below ALPHA), survives (forward alone), not seen."""
+    if not (np.isfinite(p) and np.isfinite(p_rev)) or plain_hits >= PLAIN_LIMIT:
+        return "unread"
+    if p <= ALPHA:
+        return "structure" if p_rev <= ALPHA else "survives"
+    return "not seen"
 
 
 def place_p_value(best: np.ndarray, at: tuple[int, int], exclude: int) -> tuple[float, float, int]:
@@ -485,24 +509,36 @@ def bundle_places(data: dict, cube: np.ndarray, reverse: bool = False) -> tuple[
             root = gpu.torch.sqrt(gpu.torch.clamp(acc[2], min=1e-30))
             z = ((acc[0] / (np.sqrt(kappa) * root)).cpu().numpy() - null_mean) / null_scale
             z = np.where(ok & np.isfinite(z), z, -np.inf)
-            yield maximum_filter(z, size=2 * FORCED_HALF + 1, mode="constant", cval=-np.inf), centers[members]
+            yield interior(maximum_filter(z, size=2 * FORCED_HALF + 1, mode="constant", cval=-np.inf)), centers[members]
 
-    return bundle_best(maps(), shape), bundle_exclusion(reference, usable)
+    return bundle_best(maps(), shape), bundle_exclusion(data["pixels"], reference, usable)
 
 
 def forced_cmd(directory: Path) -> None:
+    """The forced read of the family's place, forward and time reversed, every place of both passes, and the
+    outcome once inject1 DIR 0 16 has read the uninjected places."""
     data = load_dir(directory)
     out = Path(directory)
     reach = RANDOM_OFFSET_PX
     passes = {}
+    ranks = {}
     lines = ["pass\tscore\tp\tplaces\texclude_px\n"]
     for name, reverse in (("forward", False), ("reverse", True)):
         best, exclude = bundle_places(data, data["cube"], reverse)
         score, p, places = place_p_value(best, (0, 0), exclude)
         passes[name] = best
         lines.append(f"{name}\t{score:.4f}\t{p:.6f}\t{places}\t{exclude}\n")
+        ranks[name] = p
         print(f"{name}: score {score:.4f} p {p:.6f} among {places} places, exclusion {exclude} px")
     (out / "forced.tsv").write_text("".join(lines))
+    plain = out / "injections1-0.tsv"
+    if plain.exists():
+        hits = sum(int(row.split("\t")[-1]) for row in plain.read_text().splitlines()[1:])
+        verdict = outcome(ranks["forward"], ranks["reverse"], hits)
+        (out / "forced-outcome.txt").write_text(f"{verdict}\n")
+        print(f"outcome: {verdict} ({hits} uninjected places at p <= {ALPHA})")
+    else:
+        print("outcome: needs injections1-0.tsv (run inject1 DIR 0 16 first)")
     rows = ["dx\tdy\tforward\treverse\n"]
     for j in range(2 * reach + 1):
         for i in range(2 * reach + 1):
