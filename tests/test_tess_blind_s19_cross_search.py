@@ -242,3 +242,148 @@ class LoadDirTest(unittest.TestCase):
         self.assertEqual(data["pixels"].shape, (2, 17, 2))
         self.assertEqual(int(np.argmax(np.diff(data["times"]))) + 1, 8)
         np.testing.assert_array_equal(data["pixels"][0, 8:, 1], np.arange(11, 20, dtype=np.float32))
+
+
+class BundlePlacesTest(unittest.TestCase):
+    def test_the_score_of_a_place_is_the_largest_member_score_there(self) -> None:
+        shape = (20, 30)
+        first = np.full(shape, -np.inf)
+        first[10, 15], first[12, 15] = 2.0, 5.0
+        second = np.full(shape, -np.inf)
+        second[11, 16] = 3.0
+        best = cs.bundle_best([(first, [[15, 10]]), (second, [[16, 11], [16, 11]])], shape, reach=3)
+        self.assertEqual(best.shape, (7, 7))
+        self.assertEqual(best[3, 3], 3.0)
+        self.assertEqual(best[5, 3], 5.0)
+        self.assertTrue(np.isnan(best[3, 4]))
+
+    def test_a_place_that_leaves_the_frame_has_no_score(self) -> None:
+        best = cs.bundle_best([(np.zeros((6, 6)), [[1, 1]])], (6, 6), reach=3)
+        self.assertTrue(np.isnan(best[3, 1]))
+        self.assertEqual(best[3, 2], 0.0)
+        self.assertTrue(np.isnan(cs.bundle_best([(np.zeros((6, 6)), [[-5, 2]])], (6, 6), reach=3)).all())
+
+    def test_the_exclusion_grows_with_the_bundle(self) -> None:
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX
+        centers = np.array([[10, 20], [14, 21], [0, 0]])
+        still = np.zeros((3, 2), dtype=np.int64)
+        self.assertEqual(cs.bundle_exclusion([still], [[0, 1]], centers), base + 4)
+        self.assertEqual(cs.bundle_exclusion([still, still], [[0], [1]], centers), base + 4)
+        self.assertEqual(cs.bundle_exclusion([still], [[0]], centers), base)
+        with self.assertRaises(ValueError):
+            cs.bundle_exclusion([], [], centers)
+
+    def test_the_exclusion_covers_trials_that_part_after_a_shared_midpoint(self) -> None:
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX
+        centers = np.array([[10, 10], [10, 10]])
+        right = np.array([[-10, 0], [0, 0], [10, 0]])
+        exclude = cs.bundle_exclusion([right, -right], [[0], [1]], centers)
+        self.assertEqual(exclude, base + 20)
+        # The second trial moved by 20 px reads the first trial's pixel of the last bin; that place is excluded.
+        self.assertEqual(centers[1, 0] + (-right)[2, 0] + 20, centers[0, 0] + right[2, 0])
+
+    def test_the_exclusion_follows_the_trials_of_the_pass_read(self) -> None:
+        # A gap makes the reversed time grid differ from the forward one, so the two passes stack other pixels.
+        times = np.array([0.0, 1.0, 2.0, 7.0, 8.0])
+        t0 = 0.5 * (times[0] + times[-1])
+        still = np.full((5, 2), 10.0)
+        swerving = still.copy()
+        swerving[2, 0] = 30.0
+        pixels = np.stack([still, swerving]).astype(np.float32)
+        spans = []
+        for at in (times, 2.0 * t0 - times[::-1]):
+            shifts, members_of, reference, usable = cs.build_trials(pixels, times, at, t0)
+            centers = np.rint(np.where(usable[:, None], reference, 0.0)).astype(np.int64)
+            spans.append(cs.bundle_exclusion(shifts, members_of, centers))
+            held = [centers[m] + shift for shift, members in zip(shifts, members_of, strict=True) for m in members]
+            spread = int(np.max(np.max(held, axis=0) - np.min(held, axis=0)))
+            self.assertEqual(spans[-1], cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX + spread)
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX
+        self.assertEqual(spans, [base + 20, base + 4])
+
+    def test_the_margin_keeps_the_kernel_response_below_one_part_in_ten_thousand(self) -> None:
+        from scipy.signal import correlate2d
+
+        kernel = cs.gaussian_kernel()
+        response = correlate2d(kernel, kernel, mode="full")
+        center = response.shape[0] // 2
+        response = response / response[center, center]
+        # A null patch lies at least RANDOM_EXCLUDE_PX + BUNDLE_MARGIN_PX px from a pixel the bundle stacks.
+        nearest = cs.RANDOM_EXCLUDE_PX + cs.BUNDLE_MARGIN_PX
+        self.assertLess(response[center, center + nearest], 1e-4)
+        self.assertGreater(response[center, center + cs.RANDOM_EXCLUDE_PX], 1e-2)
+
+    def test_a_midpoint_outside_the_frame_scores_where_an_offset_brings_it_in(self) -> None:
+        scores = np.zeros((6, 6))
+        scores[2, 1] = 4.0
+        best = cs.bundle_best([(scores, [[-2, 2]])], (6, 6), reach=3)
+        self.assertEqual(best[3, 6], 4.0)
+        self.assertEqual(best[3, 5], 0.0)
+        self.assertTrue(np.isnan(best[3, 4]))
+
+    def test_a_midpoint_at_the_border_has_no_forced_score(self) -> None:
+        scores = cs.interior(np.zeros((6, 8)))
+        self.assertTrue(np.isneginf(scores[0]).all() and np.isneginf(scores[:, 0]).all())
+        self.assertTrue(np.isneginf(scores[-1]).all() and np.isneginf(scores[:, -1]).all())
+        self.assertTrue((scores[1:-1, 1:-1] == 0.0).all())
+        best = cs.bundle_best([(scores, [[0, 3]])], (6, 8), reach=2)
+        self.assertTrue(np.isnan(best[2, 2]))
+        self.assertEqual(best[2, 3], 0.0)
+
+    def test_incomplete_uninjected_places_leave_the_read_unread(self) -> None:
+        head = "member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"
+        rows = [f"{k}\t{dx}\t{dy}\t2.0\t0.500000\t1000\t0.400000\t0\n" for k, (dx, dy) in enumerate(cs.INJECT_PLACES)]
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(cs.plain_controls(head + "".join(rows)), 0)
+        hit = rows[3].replace("0.500000\t1000\t0.400000\t0", "0.004000\t1000\t0.400000\t1")
+        self.assertEqual(cs.plain_controls(head + "".join(rows[:3] + [hit] + rows[4:])), 1)
+        # Fewer places than the check prescribes, a place read twice, a rank that is not finite, a cut row.
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15])))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15] + rows[:1])))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15]) + rows[15].replace("0.500000", "nan")))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15]) + rows[15].replace("0.400000", "nan")))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15]) + "7\t0\t16\n"))
+        self.assertIsNone(cs.plain_controls(head))
+        self.assertEqual(cs.outcome(0.004, 0.5, None), "unread")
+        self.assertEqual(cs.outcome(0.5, 0.5, None), "unread")
+        self.assertEqual(cs.outcome(0.004, 0.5, 0), "survives")
+
+    def test_every_pair_of_ranks_has_one_outcome(self) -> None:
+        nan = float("nan")
+        cases = {
+            (0.5, 0.5, 0): "not seen",
+            (0.5, 0.001, 0): "not seen",
+            (0.01, 0.5, 2): "survives",
+            (0.01, 0.01, 0): "structure",
+            (0.001, 0.5, 3): "unread",
+            (nan, 0.5, 0): "unread",
+            (0.001, nan, 0): "unread",
+            (0.5, nan, 0): "unread",
+            (0.0101, 0.5, 0): "not seen",
+        }
+        for (p, p_rev, hits), word in cases.items():
+            self.assertEqual(cs.outcome(p, p_rev, hits), word, (p, p_rev, hits))
+
+    def test_a_place_ranks_among_the_places_outside_its_exclusion(self) -> None:
+        best = np.zeros((9, 9))
+        best[4, 4], best[4, 5], best[0, 0], best[8, 8] = 5.0, 9.0, 7.0, np.nan
+        score, p, places = cs.place_p_value(best, (0, 0), 1)
+        self.assertEqual((score, places), (5.0, 71))
+        self.assertAlmostEqual(p, 2 / 72)
+        score, p, places = cs.place_p_value(best, (-4, -4), 1)
+        self.assertEqual((score, places), (7.0, 76))
+        self.assertAlmostEqual(p, 2 / 77)
+
+    def test_a_place_without_a_score_or_without_other_places_has_no_p_value(self) -> None:
+        best = np.zeros((9, 9))
+        best[4, 4] = np.nan
+        self.assertTrue(np.isnan(cs.place_p_value(best, (0, 0), 1)[1]))
+        score, p, places = cs.place_p_value(np.ones((3, 3)), (0, 0), 5)
+        self.assertEqual((score, places), (1.0, 0))
+        self.assertTrue(np.isnan(p))
+
+    def test_the_injected_places_are_distinct_and_inside_the_offset_square(self) -> None:
+        self.assertEqual(len(set(cs.INJECT_PLACES)), 16)
+        for dx, dy in cs.INJECT_PLACES:
+            self.assertEqual(max(abs(dx), abs(dy)), 16)
+            self.assertLessEqual(max(abs(dx), abs(dy)), cs.RANDOM_OFFSET_PX)

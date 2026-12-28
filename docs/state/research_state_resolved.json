@@ -10459,6 +10459,46 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-virtual-z-corrects-the-gate-of-53-and-39",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcopbuhkg2os73esa0h0 of 2026-12-27, one virtual Z after each CZ of qubits 53 and 39 of ibm_kingston lowers the variance of the frame shifts of the six-qubit A_5 kernel circuit e1pie26 at qubit 53 from 0.206 to 0.047 at 0.16 rad, 0.23 of its value, where the rule fixed before the run asks for at most 0.7. The same turn raises that variance on both control placements. Repeating the CZ 0, 4 and 16 times gives a Z phase of -0.1405 rad per gate on qubit 53, with an error of 0.0010 from shots alone.",
+      "boundary": "One job, one calibration, one coupler with a large phase, one circuit family. The two readings share the job. A variance of 0.04 stays at qubit 53 without a named source. That a virtual Z after a CZ takes off a constant Z phase is known; the size of the phase and its effect on this circuit are new.",
+      "documents": [
+        "results/live/2026-12-27T224405.674268Z/RESULT.md",
+        "results/live/2026-12-27T215837.343640Z/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-27T224405.674268Z/collect.json",
+          "sha256": "e69239fd9622b1d7dc5895d77867ba62fbb0ac8836f3b143e373e5a74181b632"
+        },
+        {
+          "path": "results/live/2026-12-27T224405.674268Z/phase_correction.json",
+          "sha256": "0abce1526e4c6c7a47ecc9dac5a78a29e9baca2c34609f16c50b624427af48ab"
+        },
+        {
+          "path": "results/live/2026-12-27T215837.343640Z/CASE.md",
+          "sha256": "4352282871ed9d99790a2a2629ee88ee919ba4c6a3a88213765f5980f8b34cb0"
+        },
+        {
+          "path": "results/live/2026-12-27T215837.343640Z/simulation.json",
+          "sha256": "c9b2f5af27caded37aa5c2af6e815447ff1c188d9a659e1a25aa9b20e9088da3"
+        }
+      ],
+      "gates": {
+        "core-kernel-phase-correction-result": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-phase-correction"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }

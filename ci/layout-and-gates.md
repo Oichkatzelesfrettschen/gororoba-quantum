@@ -133,6 +133,9 @@ working directory; [ci/run_gates.py](run_gates.py) runs them on
 a thread pool sized to the CPUs and keeps going past failures, so a
 red run lists every failing gate. No workflow runs them. A gate's `seconds` is the
 estimate that `ci/run_gates.py --max-seconds` and `ci/premerge_gates.py` filter by.
+A gate's optional `scope` states which files its command reads and which the
+pull-request checks read; `tests/ci/test_sources_gate_partition.py` holds the
+scope of `sources-122` to the two commands.
 Gate concurrency follows the detected allocation.
 Disposable
 build trees, task virtual environments, package caches and probes belong in
