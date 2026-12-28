@@ -8,19 +8,16 @@ Prediction: [PREDICTION.md](PREDICTION.md). CPU time decides, since wall time de
 The prediction holds. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
 together on one calibration:
 
-| | Original | Six mechanisms | And named groups only, one pool | Original beside it |
-|---|---|---|---|---|
-| User CPU time | 713 s | 249 s | 224 s | 725 s |
-| Wall time | 10 min 48 s | 4 min 41 s | 5 min 12 s | 10 min 54 s |
-| Peak memory | 3.11 GB | 2.16 GB | 2.17 GB | 3.18 GB |
+| Pair | Original, CPU and wall time | Changed, CPU and wall time | CPU saved |
+|---|---|---|---|
+| **Committed code** (48acc135f) | 603 s, 7 min 8 s | **204 s, 2 min 37 s** | **66 %** |
+| First six mechanisms, with a one-pool `parallel.py` | 713 s, 10 min 48 s | 249 s, 4 min 41 s | 65 % |
+| The same and named groups only | 725 s, 10 min 54 s | 224 s, 5 min 12 s | 69 % |
 
-Each changed run started with the original run beside it, so columns one and two form a pair, as do three and four.
+Peak memory fell from 2.8 to 3.2 GB to 2.2 GB. The two versions of a pair started together and shared the machine, so
+the seconds of different pairs do not compare. The branch does not carry the one-pool `parallel.py` of the lower rows.
+The registry's own share was not measured.
 
-The committed code ran alone afterwards at a load average of 24 to 30: 209 s of CPU time, 2 min 30 s of wall time and
-2.22 GB, with equal circuits and predictions. The backend had published a new calibration time by then; every
-calibration value the plan reads was equal. This run had no partner beside it, so it supports no ratio of its own.
-The registry's share was not measured apart from the other changes: the third column also held a one-pool
-`parallel.py`, which the branch does not carry.
 `isa.qpy.sha256` is equal. In `record.json` every circuit, placement, score and predicted number is equal; the fields
 that differ are times, the commit, the run id and digest, Aer's thread report and the declared
 `parallel_experiments`.
@@ -65,8 +62,8 @@ waits for a CUDA build under the repository's Aer identity check and a sweep on 
 ## Limits
 
 - The process pool restarts when a call has fewer items than workers: 13 times in the profiled run before the registry.
-  The third column was measured with a one-pool `parallel.py`. That file is bound by digest in retained evidence, so the
-  branch keeps its bytes, and the registry removes the restarts that other groups caused.
+  That file is bound by digest in retained evidence, so the branch keeps its bytes, and the registry removes the
+  restarts that other groups caused.
 - One family, one device and one host. Families with mid-circuit measurement keep one circuit at a time.
 - The side-by-side setting changes the declared policy from 1 to 0, so submitting a
   dry run approved before this change plans again in place of reusing its predictions. Records that state 1 still
