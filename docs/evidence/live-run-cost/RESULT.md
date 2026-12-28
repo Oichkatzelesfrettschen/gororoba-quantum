@@ -32,7 +32,6 @@ that differ are times, the commit, the run id and digest, Aer's thread report an
 | Fusion copied each circuit three times through `append` | one pass of native appends | 6.6, 0.9 | equal QPY bytes |
 | The relaxation pass built one error per delay | one error per distinct delay and qubit | with the next row | equal counts |
 | Aer ran one 6-qubit circuit at a time on 12 threads | circuits side by side, one thread each | one simulation 120, 46; wall 109, 20 | equal counts |
-
 | A run of one campaign built all 43 registered groups, the standalone ones twice | a registry builds the named groups | inside the full run | equal |
 
 The first six rows come from one captured planning input, original and changed code in separate processes.
