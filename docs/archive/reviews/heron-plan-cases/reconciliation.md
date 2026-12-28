@@ -17,4 +17,18 @@ The reviewer confirmed that no text authorizes a job or claims a device result, 
 `2746bebdd` are true. The findings change a decision rule, so their repair takes a new prediction and a fresh seed; the
 retained power records keep their bytes as the output of the rule they simulate.
 
+## Second reader
+
+opencode, DeepSeek high, on `be67f84c3`.
+
+| # | Finding | Disposition |
+|---|---|---|
+| F1 | `brief.md` says that both cases await approval | Boundary: the brief is kept as it was sent, for `2746bebdd`; the cases and plans carry the present state. |
+| F2 | Two plan receipts name the commit before the text whose digests they hold | Fixed: new receipts name the commit that holds the text. |
+| F3 | A settle veto of single qubits can leave fewer than 8 | Fixed: open item 3 of the screen case. |
+| F4 | The detectable size is not computed at the selected width | Fixed: open item 4 of the screen case. |
+| F5 | The list of missing outcome rows is incomplete; the prediction fits four times and the case five | Fixed: open items 4 and 5 of the read-gap case. |
+| F6 | The range 4 to 7 percent holds at the boundary cells only | Fixed: the item says so. |
+| F7 | `--check` holds on the pinned interpreter only | Boundary, as in the first review. |
+
 Not run: the Advisor (the tool is absent from the session).

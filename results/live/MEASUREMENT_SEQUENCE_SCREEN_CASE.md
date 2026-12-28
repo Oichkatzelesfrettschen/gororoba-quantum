@@ -43,12 +43,14 @@ retained design's, about 0.0044 per step, and is not recomputed here.
 Found by a review of 2026-12-28 and not repaired here.
 
 1. `scripts/msq_screen_null.py` simulates a pooled-variance error in three blocks, where `carryover_reader` weights by the
-   P1 pooled over all strata, takes each class's own variance and keeps one stratum per reader. The simulated error is 4 to 7
-   percent too small. The reviewer's run of the designed statistic keeps every boundary bound below 0.01.
+   P1 pooled over all strata, takes each class's own variance and keeps one stratum per reader. At the boundary
+   cells the simulated error is 4 to 7 percent too small, by two replays that differ in this range. The reviewer's run of the designed statistic keeps every boundary bound below 0.01.
 2. The script names P(1|0) and P(0|1) the wrong way round, has no rows at width 24, and plants a reset failure of 0.02; at
    the lowest retained value of ibm_kingston, 0.0049, a healthy qubit passes the persistence screen in 0.86 of replicates.
-3. The outcome table has no row for a common settle veto, for a departure whose mutation test fails, or for a pattern row
+3. The outcome table has no row for a common settle veto, for a settle veto of single qubits that leaves fewer than 8, for a departure whose mutation test fails, or for a pattern row
    that refutes the init proxy.
+4. The detectable size, about 0.0044 per step, is taken from the retained design; the design asks for the value at the
+   width the run selects.
 
 ## Seconds
 

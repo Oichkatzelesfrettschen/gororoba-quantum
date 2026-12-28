@@ -146,10 +146,10 @@ new prediction, a fresh seed and a new power run.
 3. **`lifetime` tests no goodness of fit.** Rising and oscillating curves read "no decay", and a lifetime of 0.5 us or less
    reads "unresolved" although the difference vanishes by 4 us.
 4. **The outcome table is incomplete.** It has no row for an unresolved lifetime, an undecided sign, Part W absent, Part B
-   absent on a carrier qubit, or Parts W and B that disagree.
+   absent on a carrier qubit, both parts present, Part B present alone, or Parts W and B that disagree.
 5. **The errors of Part W differ from the prediction.** The script uses binomial errors where `prediction.md` states a
    32-block jackknife. `chain` plants a slope up to 5 percent below its label. The repetition delay leaves out the reset
-   time of `init_qubits`.
+   time of `init_qubits`. `prediction.md` fits the lifetime over four times; Part W has five since the 4 us revision.
 
 The power table above therefore holds for the rule as simulated, under independent shots and a working x.
 
