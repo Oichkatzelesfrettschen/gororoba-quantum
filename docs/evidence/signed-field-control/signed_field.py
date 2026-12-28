@@ -189,7 +189,7 @@ def fit_disk(
 ) -> dict[str, Any]:
     """The fit of least cost over the starting position angles."""
     angles = np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS))
-    fits = parallel.ordered_map(partial(fit_from, data, mask, beam_fwhm, east, north, sigma), angles, min_items=2)
+    fits = parallel.ordered_map(partial(fit_from, data, mask, beam_fwhm, east, north, sigma), list(angles), min_items=2)
     best = min(fits, key=lambda fit: fit.cost)
     jac = best.jac
     cov = np.linalg.pinv(jac.T @ jac)
