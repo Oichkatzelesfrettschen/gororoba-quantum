@@ -41,12 +41,14 @@ The three class misses, none reported as "undecided":
 | G, star velocities with the template's offset taken off | difference halved, below 5 stated errors | 41.4 to 5.1 km/s; 7.0 to 1.4 errors (39 stars) | holds |
 | H, the same for galaxies | below 2 stated errors | 20.1 to 8.5 km/s; 2.5 to 0.8 errors (24 galaxies) | holds |
 
-- The threshold of 24 is right for independent noise and too low for real sky: it lets 6.5 percent of empty fibers
-  through where 0.5 percent was meant. A class with a chi-square gain under about 70, the 99th percentile of the
-  empty fibers, needs a second look.
+- The threshold of 24 is right for independent noise and too low for real sky: 13 fibers get a class where the
+  rule meant 1. All 13 are among the 171 fibers with most pixels good; 29 fibers have fewer than 2,500 good pixels of
+  about 3,830, and none of those gets a class. The gain in chi-square is below 70 for 11 of the 13, and 175 and 284 for
+  two quasar answers, which may be faint real sources in the fiber. A class with a gain under about 70 needs a second look.
 - The stated redshift errors were too small because each SDSS DR2 template carries its own velocity zero point, from
-  -42 to 127 km/s among the nine measured. With it removed, the statistical error is nearly right. The offsets are in
-  `fresh-checks.json`; the analyzer does not apply them. Of the fresh stars, 19 of the 58 classed right fit a
+  -42 to 127 km/s among the nine measured. With it removed, the median distance is 1.4 errors for stars and
+  0.8 for galaxies; right Gaussian errors give 0.67, so the star errors are still about two times too small. Each offset
+  is the median of 2 to 11 spectra, so its own error adds to that. The offsets are in `fresh-checks.json`; the analyzer does not apply them. Of the fresh stars, 19 of the 58 classed right fit a
   template with no measured offset.
 - Class was right for 58 of 60 fresh stars and 30 of 30 galaxies.
 - One sky fiber has no usable pixel, and the scan stopped with an error on it. The scan now leaves such a spectrum
