@@ -102,15 +102,16 @@ object. Costs and controls: [live-run-cost](../evidence/live-run-cost/RESULT.md)
 
 ## numpy, scipy, threadpoolctl
 
-Uses: every module; `threadpoolctl` in `ci/runner_specs.py` and
-`scripts/numerics_fingerprint.py` to record the loaded BLAS.
+Uses: every module; `threadpoolctl.threadpool_info` in `ci/runner_specs.py` and
+`scripts/numerics_fingerprint.py` to record the loaded BLAS. Style, imports and
+what to record: [python-style-and-libraries.md](python-style-and-libraries.md).
 
 | Knob | Meaning | Verified by | Recommended | Falsifier | Status |
 |---|---|---|---|---|---|
 | `OPENBLAS_NUM_THREADS` | OpenBLAS threads, identical on the host, Kaggle, Azure and CI | `threadpoolctl` reports the value | 1 inside `parallel.py` workers; physical cores (6 on the host, 2 on a Standard_FX4mds_v2, 2 on Kaggle) for one large dense call | the BLAS rows of compute-flags.md Measured combinations | measured on the host |
 | `OPENBLAS_NUM_THREADS` and float bits | the thread count changes the last bits of an SVD or QR result: a 576 x 256 least-squares fit took four float64 values at 1, 2, 4, 6 and 10 threads, up to 1.1e-15 apart | [least-squares precision](../evidence/least-squares-precision/README.md) | 1 for a record bound in the runner-image ledger, whose arithmetic sets 1; certified rounding for a record that must not depend on it | a rerun in which threads 4, 6 and 10 reproduce the one-thread bytes on the same fit | measured on the host |
 | `scipy.linalg.lstsq(lapack_driver=)` | `gelsd` (default), `gelsy` (pivoted QR), `gelss` (SVD) | [least-squares precision](../evidence/least-squares-precision/README.md) | `gelsy` where float64 bits matter: precision score 49.9 against 48.8 (`gelsd`) and 47.2 (`gelss`) on that fit | a driver beating `gelsy` on the same fit | measured on the host |
-| `threadpoolctl.threadpool_limits(limits=, user_api=)` | runtime thread bound per API | `threadpoolctl` 3.8.0 module; used in `ci/runner_specs.py` | bound inside a function instead of mutating the environment | none | verified |
+| `threadpoolctl.threadpool_limits(limits=, user_api=)` | runtime thread bound per API | `threadpoolctl` 3.8.0 module; used in `tests/scripts/test_qet_chain_reference.py` | bound inside a function instead of mutating the environment | none | verified |
 | `NPY_DISABLE_CPU_FEATURES` | numpy dispatch mask; no lane sets it, and `scripts/numerics_fingerprint.py` sets it only to fingerprint a configuration | `scripts/numerics_fingerprint.py` | unset in every lane, gate and record writer | a record whose native path differs from its replay CPU's; replay it on a CPU of its own path | verified use |
 | `NPY_PROMOTION_STATE` | accepted only as `weak` in numpy 2.5 | `numpy/__init__.py` line 913 | leave unset | a numpy that accepts another value | verified |
 | `scipy.optimize.linprog(method=)` | `highs` is the default | `scipy/optimize/_linprog.py` | `highs` | n/a | verified |
@@ -121,8 +122,8 @@ Uses: every module; `threadpoolctl` in `ci/runner_specs.py` and
 ## JAX 0.9.0 and torch 2.14.1
 
 Uses: `gororoba_quantum/jax_bridge.py`, `branch_dm.py`, `kaggle_kernel/kernel_main.py`,
-`scripts/jax_bridge_sweep.py`; torch only in optional package checks
-(`scripts/box_kite_packages.py`).
+`scripts/jax_bridge_sweep.py`; torch as an optional import, in `branch_dm.py`,
+`modular_echelon.py` and the package checks (`scripts/box_kite_packages.py`).
 
 | Knob | Meaning | Verified by | Recommended | Falsifier | Status |
 |---|---|---|---|---|---|
@@ -165,7 +166,7 @@ replicas ([jax-bridge-structure-report.md](../notes/kaggle/jax-bridge-structure-
 | `flint.arb_mat.solve` on normal equations | rigorous least squares for a full-column-rank design: (A^T A) x = A^T b with a ball radius; 128 bits scored 120.7 on the 576 x 256 fit in 2.6 s at one thread and 0.9 s at 10 (`flint.ctx.threads`) | [least-squares precision](../evidence/least-squares-precision/README.md) | 128 bits, raised to 256 or 512 when a value fails to certify | a solve that fails to certify at 512 bits | measured on the host |
 | `arb.lower()`, `arb.upper()`, `man_exp()` | exact ball endpoints as (mantissa, exponent); `Fraction` division then rounds to nearest, ties to even; python-flint 0.9.0 has no `sqrtpos`, so a variance ball is clamped at zero before its root | `exact_float`, `certified_float` and `nonnegative_sqrt` in `scripts/ascella_cz_ensemble_case.py` | certify each written float64 as the rounding of every point of its ball | a ball whose endpoints round to different floats | verified |
 | mpmath backend | `gmpy` | `mpmath.libmp.BACKEND` | keep | time against the `python` backend | verified |
-| `NUMBA_NUM_THREADS`, `NUMBA_THREADING_LAYER`, `NUMBA_CACHE_DIR`, `NUMBA_DISABLE_JIT`, `NUMBA_OPT`, `NUMBA_CPU_NAME` | numba configuration | names in `numba/core/config.py` | none in use; [simulation-cost-levers.md](simulation-cost-levers.md) rejects numba for `dynamic_density` | n/a | name verified; no repository import found in imports scan |
+| `NUMBA_NUM_THREADS`, `NUMBA_THREADING_LAYER`, `NUMBA_CACHE_DIR`, `NUMBA_DISABLE_JIT`, `NUMBA_OPT`, `NUMBA_CPU_NAME` | numba configuration | names in `numba/core/config.py` | none set; `tess/orbit_score.py` bounds its threads with `numba.set_num_threads`, and `demarrais_structures.py` uses numba as a fallback; [simulation-cost-levers.md](simulation-cost-levers.md) rejects numba for `dynamic_density` | n/a | name verified |
 
 ## cvxpy 1.9.3, networkx 3.7, rustworkx 0.18.1, matplotlib 3.11.2
 
