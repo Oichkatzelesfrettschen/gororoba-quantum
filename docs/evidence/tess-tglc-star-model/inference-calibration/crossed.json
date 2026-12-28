@@ -1,0 +1,132 @@
+{
+  "sites": 15,
+  "unplanted_max": 3.939214024465986,
+  "0.65_matched": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 5,
+    "robust_hits": 0,
+    "raw_hits": 0,
+    "switched_hits": 0,
+    "raw_hits_by_motion": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "0.65_star": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 6,
+    "robust_hits": 0,
+    "raw_hits": 0,
+    "switched_hits": 0,
+    "raw_hits_by_motion": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "0.75_matched": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 5,
+    "robust_hits": 0,
+    "raw_hits": 0,
+    "switched_hits": 0,
+    "raw_hits_by_motion": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "0.75_star": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 6,
+    "robust_hits": 0,
+    "raw_hits": 0,
+    "switched_hits": 0,
+    "raw_hits_by_motion": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "4.0_matched": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 66,
+    "robust_hits": 41,
+    "raw_hits": 27,
+    "switched_hits": 30,
+    "raw_hits_by_motion": [
+      3,
+      2,
+      2,
+      5,
+      9,
+      6
+    ]
+  },
+  "4.0_star": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 43,
+    "robust_hits": 17,
+    "raw_hits": 10,
+    "switched_hits": 19,
+    "raw_hits_by_motion": [
+      2,
+      0,
+      0,
+      2,
+      4,
+      2
+    ]
+  },
+  "32.0_matched": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 180,
+    "robust_hits": 113,
+    "raw_hits": 180,
+    "switched_hits": 180,
+    "raw_hits_by_motion": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ]
+  },
+  "32.0_star": {
+    "scheduled": 192,
+    "scored": 180,
+    "detected": 176,
+    "robust_hits": 88,
+    "raw_hits": 136,
+    "switched_hits": 135,
+    "raw_hits_by_motion": [
+      25,
+      25,
+      24,
+      23,
+      19,
+      20
+    ]
+  }
+}

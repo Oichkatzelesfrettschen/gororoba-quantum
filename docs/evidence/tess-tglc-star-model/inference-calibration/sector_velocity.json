@@ -1,0 +1,38 @@
+{
+  "3.64_white": {
+    "scheduled": 36,
+    "valid": 27,
+    "covered": 20,
+    "median_error_px_day": 0.3430638332008576
+  },
+  "3.64_gap": {
+    "scheduled": 36,
+    "valid": 30,
+    "covered": 30,
+    "median_error_px_day": 0.334577917692505
+  },
+  "3.64_joint": {
+    "scheduled": 36,
+    "valid": 31,
+    "covered": 31,
+    "median_error_px_day": 0.3249780028885748
+  },
+  "29.12_white": {
+    "scheduled": 36,
+    "valid": 34,
+    "covered": 23,
+    "median_error_px_day": 0.05140762096401015
+  },
+  "29.12_gap": {
+    "scheduled": 36,
+    "valid": 36,
+    "covered": 34,
+    "median_error_px_day": 0.04207879974138791
+  },
+  "29.12_joint": {
+    "scheduled": 36,
+    "valid": 36,
+    "covered": 35,
+    "median_error_px_day": 0.040688331766312966
+  }
+}
