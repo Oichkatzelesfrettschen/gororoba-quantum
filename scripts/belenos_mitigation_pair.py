@@ -4,7 +4,8 @@ The retained [] job of 2026-11-28 shows that the default then did so (docs/evide
 server software has changed since. Three jobs repeat belenos_input_override/override (circuit, seeds, named input mode,
 settings and samples): the key omitted, mitigations [], the key omitted. The two outer jobs measure the drift.
 
-Usage: "$PYTHON" scripts/belenos_mitigation_pair.py (--build | --check | --power | --gate PLAN | --read RUN RUN RUN)
+Usage: "$PYTHON" scripts/belenos_mitigation_pair.py
+    (--build | --check | --power | --gate PLAN | --next PLAN RUN... | --read RUN RUN RUN)
 """
 
 from __future__ import annotations
@@ -31,14 +32,12 @@ DESIGN = "docs/design/belenos-mitigation-pair-case.md"
 JOBS = ("default_1", "empty", "default_2")
 # The modes that hold 0.005 or more on meshes 14a96ca6 and 29dc6ef8: the lit pair and the two beside it.
 MODES_FITTED = (20, 21, 22, 23)
-NOT_READ_ABOVE = 0.25
+NOT_READ_ABOVE = 0.1
 # Half-width of the two bands of k. The retained pairs of known policy read 0.81, 0.89 and -0.08, so the model misses by
 # up to 0.19 where the standard error is 0.05: the bands are set on that calibration, not on the standard error alone.
 BAND = 0.3
 # A pair whose plan gives k a larger standard error than this is not submitted.
-SUBMIT_ABOVE = 0.2
-# k of the first default job over the last. A drift that runs one way moves the reading by at most half of it.
-DRIFT_ABOVE = 0.5
+SUBMIT_ABOVE = 0.08
 # Largest relative change of a fitted mode's t_out between the plans of the three jobs.
 T_OUT_MOVED = 0.01
 DARK_GROUPS = ("modes_22_23", "other_dark_modes")
@@ -61,8 +60,8 @@ def preregistered() -> dict[str, Any]:
             "divides": f"k within {BAND} of 1",
             "does not divide": f"k within {BAND} of 0",
             "another processing": "any other k",
-            "not read": f"a standard error above {NOT_READ_ABOVE}, or k of the first default job over the last beyond "
-            f"{DRIFT_ABOVE} in size",
+            "not read": f"a standard error above {NOT_READ_ABOVE}, or readings that differ between k and k plus or "
+            "minus half the drift, the k of the first default job over the last",
         },
         "void": "any setting outside the pass band of belenos_input_override (distance from ideal above "
         f"{base.PASS_LIMIT}, or another mesh), a mesh whose full digest differs between the jobs, or a t_out of "
@@ -104,11 +103,14 @@ def fit(cells: Sequence[tuple[int, float, float, float]]) -> tuple[float, float]
 
 
 def reading(k: float, error: float, drift: float = 0.0) -> str:
-    if error > NOT_READ_ABOVE or abs(drift) > DRIFT_ABOVE:
+    """The band that holds k and both ends of the range by which a one-way drift can have moved it."""
+    if error > NOT_READ_ABOVE:
         return "not read"
-    if abs(k - 1) <= BAND:
-        return "divides"
-    return "does not divide" if abs(k) <= BAND else "another processing"
+    found = {
+        "divides" if abs(v - 1) <= BAND else "does not divide" if abs(v) <= BAND else "another processing"
+        for v in (k - drift / 2, k, k + drift / 2)
+    }
+    return found.pop() if len(found) == 1 else "not read"
 
 
 def relative_scatter(arch_rows: Sequence[np.ndarray]) -> np.ndarray:
@@ -239,28 +241,37 @@ def gate(plan: Path) -> str:
     return f"standard error of k {error:.3f}, at most {SUBMIT_ABOVE}: the pair can be read"
 
 
-def read(run: Path, job: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def head_of(run: Path) -> dict[str, Any]:
+    """Verdict by setting, the first setting judged, the full mesh digests by seed, and what voids the job."""
     import qd_belenos_cone as cone
     import qd_belenos_mesh as mesh
 
-    import qd_records
+    status = json.loads((run / "results.json").read_text(encoding="utf-8"))["status"]["status"]
+    if status != "completed":
+        return {"verdicts": [], "first_judged": 0, "mesh_sha256": {}, "void": [f"the job ended {status}"]}
+    entries = mesh.raw_result(run)["results_list"]
+    void = [str(p) for entry in entries if (p := cone.entry_problems(entry, base.SOURCE_MODE, base.SAMPLES))]
+    if len(entries) != len(base.rows("override")):
+        void.append(f"{len(entries)} settings served")
+    if void:
+        return {"verdicts": [], "first_judged": 0, "mesh_sha256": {}, "void": void}
+    cells = cone.run_cells(run)
+    marks = [base.verdict(c["tvd_cone_from_ideal"], c["mesh_sha256"], c["compilation_seed"]) for c in cells]
+    served: dict[str, list[str]] = {}
+    for c in cells:
+        served[str(c["compilation_seed"])] = sorted({*served.get(str(c["compilation_seed"]), []), c["mesh_sha256"]})
+    return {"verdicts": marks, "first_judged": 2 if marks[0] == "fail" else 0, "mesh_sha256": served, "void": []}
 
-    sys.path.insert(0, str(ROOT / "docs/evidence/belenos-mitigation-pair"))
-    import retained
+
+def read(run: Path, job: str) -> dict[str, Any]:
+    import qd_records
 
     qd_records.read_run(run)
     offcone.require(
         (run / "cases.json").read_bytes() == (offcone.CASES / FAMILY / job / "cases.json").read_bytes(),
         f"{run}: not the {job} job of this case",
     )
-    for entry in mesh.raw_result(run)["results_list"]:
-        problems = cone.entry_problems(entry, base.SOURCE_MODE, base.SAMPLES)
-        offcone.require(not problems, f"{run}: {problems}")
-    cells = cone.run_cells(run)
-    marks = [base.verdict(c["tvd_cone_from_ideal"], c["mesh_sha256"], c["compilation_seed"]) for c in cells]
-    first = 0 if marks[0] == "pass" else 2
-    served = {str(c["compilation_seed"]): c["mesh_sha256"] for c in cells}
-    return {"verdicts": marks, "first_judged": first, "mesh_sha256": served}, retained.entries(run)
+    return head_of(run)
 
 
 def moved(plans: Sequence[np.ndarray]) -> float:
@@ -269,21 +280,29 @@ def moved(plans: Sequence[np.ndarray]) -> float:
     return float(((table.max(axis=0) - table.min(axis=0)) / table.min(axis=0)).max())
 
 
+def problems(heads: Sequence[dict[str, Any]], plans: Sequence[np.ndarray]) -> list[str]:
+    """What voids the series, from the jobs that have run."""
+    first = max(head["first_judged"] for head in heads)
+    void = [text for head in heads for text in head["void"]]
+    if any(mark != "pass" for head in heads for mark in head["verdicts"][first:]):
+        void.append("a setting outside the pass band")
+    if any(head["mesh_sha256"] != heads[0]["mesh_sha256"] for head in heads) or any(
+        len(digests) != 1 for head in heads for digests in head["mesh_sha256"].values()
+    ):
+        void.append("a mesh served differently")
+    if (change := moved(plans)) > T_OUT_MOVED:
+        void.append(f"t_out moved by {change:.3f}")
+    return void
+
+
 def judge(
     heads: Sequence[dict[str, Any]], rows: Sequence[list[dict[str, Any]]], plans: Sequence[np.ndarray], names: Any
 ) -> dict[str, Any]:
     """The reading of the three jobs in the order of JOBS."""
     out: dict[str, Any] = dict(zip(JOBS, heads, strict=True))
-    first = max(head["first_judged"] for head in heads)
-    void = []
-    if any(mark != "pass" for head in heads for mark in head["verdicts"][first:]):
-        void.append("a setting outside the pass band")
-    if any(head["mesh_sha256"] != heads[0]["mesh_sha256"] for head in heads):
-        void.append("a mesh served differently")
-    if (change := moved(plans)) > T_OUT_MOVED:
-        void.append(f"t_out moved by {change:.3f}")
-    if void:
+    if void := problems(heads, plans):
         return {**out, "reading": "void", "void": void}
+    first = max(head["first_judged"] for head in heads)
     before, empty, after = (part[first:] for part in rows)
     drift, _, _ = fit_pair(before, after, names, plans[0])
     k, error, dark = fit_pair(before + after, empty, names, plans[0])
@@ -297,11 +316,26 @@ def judge(
     }
 
 
-def analyze(runs: Sequence[Path]) -> dict[str, Any]:
+def heads_and_plans(runs: Sequence[Path]) -> tuple[list[dict[str, Any]], list[np.ndarray]]:
     retained = retained_module()
-    parts = [read(run, job) for run, job in zip(runs, JOBS, strict=True)]
-    plans = [retained.t_out(str(run.resolve().relative_to(retained.QD.resolve()))) for run in runs]
-    return judge([head for head, _ in parts], [rows for _, rows in parts], plans, retained.MESHES)
+    heads = [read(run, job) for run, job in zip(runs, JOBS, strict=False)]
+    return heads, [retained.t_out(str(run.resolve())) for run in runs]
+
+
+def analyze(runs: Sequence[Path]) -> dict[str, Any]:
+    offcone.require(len(runs) == len(JOBS), f"{len(runs)} runs, the case has {len(JOBS)} jobs")
+    heads, plans = heads_and_plans(runs)
+    rows = [[] if head["void"] else retained_module().entries(run) for head, run in zip(heads, runs, strict=True)]
+    return judge(heads, rows, plans, retained_module().MESHES)
+
+
+def next_job(runs: Sequence[Path], plan: Path) -> str:
+    """Refuse the next job when a job that ran voids the series or the plan of the next one moved."""
+    out = np.array(json.loads(plan.read_text(encoding="utf-8"))["perfs_at_plan"]["Transmission per mode (%)"]["t_out"])
+    heads, plans = heads_and_plans(runs)
+    void = problems(heads, [*plans, out.astype(float)])
+    offcone.require(not void, f"void: {'; '.join(void)}: send no further job")
+    return f"{len(runs)} jobs read, none void: the next job can go"
 
 
 def main() -> None:
@@ -311,10 +345,14 @@ def main() -> None:
     group.add_argument("--check", action="store_true")
     group.add_argument("--power", action="store_true")
     group.add_argument("--gate", type=Path, metavar="PLAN")
+    group.add_argument("--next", nargs="+", type=Path, metavar="PLAN RUN", help="the next plan, then the runs so far")
     group.add_argument("--read", nargs=3, type=Path, metavar=("DEFAULT_1", "EMPTY", "DEFAULT_2"))
     args = parser.parse_args()
     if args.read:
         print(json.dumps(analyze(args.read), indent=1))
+        return
+    if args.next:
+        print(next_job(args.next[1:], args.next[0]))
         return
     if args.gate:
         print(gate(args.gate))
