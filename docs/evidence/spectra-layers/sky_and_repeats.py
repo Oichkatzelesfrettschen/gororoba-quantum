@@ -5,10 +5,11 @@
   select                    write catalog-rows.tsv and selection-counts.json from catalog rows alone
   fetch --stage S --data D  the `lite` files of a stage, calibration or test, into D
   scan --stage S --data D   the best fit of each class for each file of a stage: fits-S.tsv
-  calibrate                 thresholds, offsets and the error model: gororoba_quantum/spectra/calibration.json
+  calibrate                 thresholds, offsets and the error model: sky-calibration.json
   evaluate                  the test stage under that calibration: sky-and-repeats.json
 
-calibrate and evaluate read the retained tables alone, so they replay without the files.
+calibrate and evaluate read the retained tables alone, so they replay without the files. unflagged_sky.py sets the
+thresholds again without the fibers that the survey flags as bad sky, and writes the calibration the analyzer uses.
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ STAGES: dict[str, tuple[str, ...]] = {
     "test": ("sky_test", "science", "pair_test"),
 }
 ROWS, COUNTS, RESULT = (HERE / n for n in ("catalog-rows.tsv", "selection-counts.json", "sky-and-repeats.json"))
+CALIBRATION = HERE / "sky-calibration.json"
 COLUMNS = ("set", "class", "signal", "object", "plate", "mjd", "fiber", "z", "z_err", "sn")
 FEW_PIXELS = 2500
 # Selection sizes and limits.
@@ -134,17 +136,23 @@ def select_pairs(kind: str, used: set[tuple[int, int, int]], counts: Row) -> lis
     ]
 
 
+def science_candidates(kind: str, signal: str, used: set[tuple[int, int, int]], objects: set[str]) -> list[Row]:
+    """Science spectra of a class and signal in hash order, without the spectra and objects of earlier sets."""
+    rule, step = {"ordinary": (">=", 97), "low": ("<", 7)}[signal]
+    rows = query(
+        f"select s.specObjID as id,s.bestObjID as object,{FIELDS.format('s')} from specObj s "
+        f"where {LEGACY.format('s')} and s.zwarning = 0 and s.class = '{kind}' "
+        f"and s.snMedian {rule} {LOW_SIGNAL} and s.specObjID % {step} = 0"
+    )
+    rows = [r for r in rows if r["object"] not in objects]
+    rows = [r for r in rows if (int(r["plate"]), int(r["mjd"]), int(r["fiber"])) not in used]
+    return sorted(rows, key=lambda r: rank(r["id"]))
+
+
 def select_science(kind: str, used: set[tuple[int, int, int]], objects: set[str], counts: Row) -> list[Row]:
     out = []
-    for signal, rule, step in (("ordinary", ">=", 97), ("low", "<", 7)):
-        rows = query(
-            f"select s.specObjID as id,s.bestObjID as object,{FIELDS.format('s')} from specObj s "
-            f"where {LEGACY.format('s')} and s.zwarning = 0 and s.class = '{kind}' "
-            f"and s.snMedian {rule} {LOW_SIGNAL} and s.specObjID % {step} = 0"
-        )
-        rows = [r for r in rows if r["object"] not in objects]
-        rows = [r for r in rows if (int(r["plate"]), int(r["mjd"]), int(r["fiber"])) not in used]
-        rows.sort(key=lambda r: rank(r["id"]))
+    for signal in ("ordinary", "low"):
+        rows = science_candidates(kind, signal, used, objects)
         counts[f"science_{kind}_{signal}"] = len(rows)
         cut = OFFSET_ROWS[kind] if signal == "ordinary" else 0
         out += [catalog_row("offsets", kind, signal, r) for r in rows[:cut]]
@@ -253,6 +261,20 @@ def scan(stage: str, data: Path) -> None:
     write_table(HERE / f"fits-{stage}.tsv", tuple(rows[0]), rows)
 
 
+def best_of(line: Row) -> dict[str, Fit]:
+    """The best `Fit` of each class in one line of a table that `scan` wrote."""
+    return {
+        kind: Fit(
+            line[f"{kind}_template"],
+            kind,
+            float(line[f"{kind}_delta"]),
+            float(line[f"{kind}_z"]),
+            float(line[f"{kind}_z_error"] or "nan"),
+        )
+        for kind in KINDS
+    }
+
+
 def fitted(stage: str) -> list[Row]:
     """Catalog rows of a stage, each with its pixel counts and the best `Fit` of each class."""
     with (HERE / f"fits-{stage}.tsv").open(newline="") as text:
@@ -260,17 +282,7 @@ def fitted(stage: str) -> list[Row]:
     out = []
     for row in catalog(stage):
         line = fits[key(row)]
-        best = {
-            kind: Fit(
-                line[f"{kind}_template"],
-                kind,
-                float(line[f"{kind}_delta"]),
-                float(line[f"{kind}_z"]),
-                float(line[f"{kind}_z_error"] or "nan"),
-            )
-            for kind in KINDS
-        }
-        out.append(row | {"best": best} | {k: int(line[k]) for k in ("pixels", "good", "good_any")})
+        out.append(row | {"best": best_of(line)} | {k: int(line[k]) for k in ("pixels", "good", "good_any")})
     return out
 
 
@@ -489,10 +501,10 @@ def main() -> None:
         scan(args.stage, args.data)
     elif args.action == "calibrate":
         record = calibrate(fitted("calibration"))
-        calibration.PATH.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
+        CALIBRATION.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
         print(json.dumps(record, indent=1))
     else:
-        result = evaluate(fitted("test"), json.loads(calibration.PATH.read_text()))
+        result = evaluate(fitted("test"), json.loads(CALIBRATION.read_text()))
         RESULT.write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
         print(json.dumps(result, indent=1))
 

@@ -61,3 +61,53 @@ than one of a thousand runs.
 - The survey's class and redshift come from the same pixels, and `zwarning = 0` keeps the spectra it was sure of.
 - Two spectra of one object share its mismatch with a template. Their difference tests the error that changes between
   observations and not the absolute velocity.
+
+## Addendum: sky fibers that the survey flags
+
+Written after the run above, and before any file or catalog row that it names is read. `unflagged_sky.py` holds its rules. The
+predictions above stand as they are, and the first thresholds and answers stay on record in
+[sky-calibration.json](sky-calibration.json) and [sky-and-repeats.json](sky-and-repeats.json).
+
+**The flag.** Bit 7 of the pixel masks, BADSKYFIBER, reads "Sky fiber shows extreme residuals" in the survey's
+[bit table](https://www.sdss4.org/dr17/algorithms/bitmasks/). The reduction code sets it in
+[extract_object.pro](https://github.com/sdss/idlspec2d/blob/master/pro/spec2d/extract_object.pro) for fibers of its sky list alone, when the
+median squared residual after sky subtraction exceeds twice the variance, and then subtracts the sky again without them. So the survey judges the
+fiber unfit to serve as sky; the bit does not say why. The code read is the present master branch, not the
+version that reduced these plates.
+
+**What was known.**
+
+- Of 5,200 sky files read, 7 carry the bit in the `or_mask` and 2 of those in the `and_mask`; all 7 are calibration
+  fibers. None of 3,580 other files carries it ([file-facts.tsv](file-facts.tsv)).
+- The calibration fibers without it give the thresholds 48.8 for a star, 136.7 for a galaxy and 154.5 for a quasar, against 163.3, 178.9 and 213.5. With only
+  the `and_mask` read, the quasar threshold stays at 213.5.
+- The lower thresholds give a class to 5 of the first 1000 test fibers, where the old ones give 2. That count sits on the
+  limit, so a failed test is a real possibility.
+- On the first low-signal files they name 98 stars, 96 galaxies and 88 quasars right, against 86, 90 and 85, and
+  give 7 quasars another class, against 6.
+- A count by plate shows 1806 legacy plates with sky fibers. 36 of them, with 1152 sky fibers, hold no file read so far.
+
+**Rules.**
+
+- A sky fiber leaves the calibration if any pixel of its `or_mask` carries the bit. The coadded spectrum still holds the
+  exposure that was judged bad, so one exposure is enough. Nothing else about the spectrum counts.
+- A calibration fiber within 2 arcsec of a fiber of the first test leaves too; there is one.
+- The threshold rule is unchanged: at most 2 calibration fibers for each class, never under 24. The result is
+  `unflagged-calibration.json`. Offsets, scale and floor keep their values, since the repeat pairs tested those.
+- Fresh sky: every sky fiber of the 36 plates that passes the earlier catalog rule, without the one in five by `specObjID`, which would leave too few.
+  A fiber within 2 arcsec of an earlier sky fiber is dropped, and one fiber a position stays. Flagged fibers stay in the set and are counted.
+- Fresh low signal: the next 100 of each class in the hash order of the first selection, whose first 100 must come back.
+  No object read before serves again.
+- The new thresholds enter the analyzer only if the fresh fibers given a class are at most 0.005 of the fibers without the flag, and also at
+  most 0.005 of all fibers. Otherwise the first ones stay.
+
+| Item | Prediction | Counts against it |
+| --- | --- | --- |
+| Q, legacy sky fibers with the bit, in the catalog's `anyOrMask` | 0.05 to 0.3 percent; none among other fibers; the column agrees with every file read | outside, any other fiber, or one file that differs |
+| R, fresh sky fibers given a class by the new thresholds | at most 0.005 of those without the flag and of all; about 2.4 expected of 1,077 | more, which keeps the first thresholds |
+| S, fresh low signal, class right by the new thresholds | at least 92 stars, 89 galaxies and 80 quasars of 100 | fewer in a class |
+| T, fresh low signal, another class | at most 3 stars, 3 galaxies and 12 quasars | more in a class |
+| U, right classes gained over the first thresholds | at least 8 of 300 | fewer |
+
+If each class wins its own fibers and fibers are independent, R fails by chance in 6 of 100 runs. Fibers of one plate share its
+sky subtraction, and 36 plates are few, so the true chance is larger by an amount not known here.
