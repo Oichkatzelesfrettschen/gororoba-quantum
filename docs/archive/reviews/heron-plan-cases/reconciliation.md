@@ -31,4 +31,10 @@ opencode, DeepSeek high, on `be67f84c3`.
 | F6 | The range 4 to 7 percent holds at the boundary cells only | Fixed: the item says so. |
 | F7 | `--check` holds on the pinned interpreter only | Boundary, as in the first review. |
 
+## Hosted round
+
+Codex, on `404000411`: the tests of both power records replay their producer alone. Fixed: the persistence rates are
+compared with exact binomial sums, the healthy reader rates with their normal law, and the chain's slope with the second
+eigenvalue of its transition matrix. The lifetime and sign verdicts of the power record keep the replay alone.
+
 Not run: the Advisor (the tool is absent from the session).
