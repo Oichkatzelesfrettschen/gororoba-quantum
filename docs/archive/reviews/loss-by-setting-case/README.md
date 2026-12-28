@@ -37,3 +37,20 @@ Subject: [the proposal](../../../../results/iqm/proposals/loss-by-setting-garnet
 | The pulse contrast is moved by a turn too long; a saturating loss reads as a first gate | known | stated since the second form |
 | The job never measures its own offset | refuted: it reports the scatter between copies and between circuits of a cell | none |
 | Repeats at 1 and 2 gates for the second star | already there: every circuit plays both stars | none |
+
+## The result: Gemini Neon (high), on commit 69d5a4e91
+
+It counted from the raw shots with its own code. Every number taken over was counted again here.
+
+| Finding | Verdict | Change |
+|---|---|---|
+| The verdict "absent" for pulses beside a gate recomputes | confirmed | none |
+| "The large loss belongs to the calibration" is wrong: the set of 2026-12-25 has the better published figures, and the drop named in the text lies between two other days | confirmed | withdrawn; the difference of the circuits is named, the cause is open |
+| The error of the covariance pools quiet cells and drops the spread of the cell itself | confirmed | the largest of the three errors counts; 12.9 and 13.7 errors become 10.5 and 10.1 |
+| In this job a last pulse that fails after a gate beside a leaf in 0 fits as well | confirmed | stated |
+| The coupler checks of 2026-12-25 show the same gap and speak against that rival | confirmed | added to the script and the text |
+| The share of 0.08 to 0.12 in level 2 rests on a gap that is no share; 0.12 is a lower bound | confirmed | corrected |
+| QB16 has a gap in one train without gates and drifts | confirmed; 2.5 errors by the corrected error | stated |
+| The two copies share their moments, so their reversed order removes no drift | likely, from its time profiles; not counted again | stated as its finding |
+| After one CZ with QB13 the waiting QB9 goes wrong together with QB8 | confirmed | added as exploratory |
+| `as_priced` holds a branch that no circuit reaches | true, without effect | left, since the approved case is bound to this builder |

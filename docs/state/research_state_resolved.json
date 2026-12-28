@@ -10495,40 +10495,6 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
-    },
-    {
-      "id": "iqm-garnet-center-reaches-level-2-at-cz",
-      "domain": "hardware",
-      "evidence_class": "exploratory reanalysis",
-      "status": "exploratory",
-      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28, in trains of 8 and 16 CZ gates over three couplers without pulses between them, the errors of the center QB8 and of its leaves come together when the center should end in 0 (summed covariance 0.077 and 0.104) and much less when it should end in 1 (0.011 and 0.026), about 10 standard errors apart; trains without gates show no gap. The two coupler checks of 2026-12-25 show the same gap in 15 of 16 pairs of circuits. A center in level 2 with its leaf in 0 does this; at least 0.12 of the shots after 16 gates stand there if the reading is right.",
-      "boundary": "Predicted on retained shots after the wrong shares had been read and before the joint counts by end. The two older jobs were chosen after the first result. Level 2 was not read; that it reads as 1 is an assumption. Leakage at CZ gates of this kind is known.",
-      "documents": [
-        "docs/evidence/iqm-garnet-level2-by-end/README.md",
-        "docs/evidence/iqm-garnet-level2-by-end/PREDICTION.md"
-      ],
-      "evidence": [
-        {
-          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
-          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
-        },
-        {
-          "path": "docs/evidence/iqm-garnet-level2-by-end/result.json",
-          "sha256": "9770271b2e90875ec50bbcd3cc9312ca90bf0cadd4c1943f5cce18575a860d70"
-        }
-      ],
-      "gates": {
-        "core-iqm-level2-by-end": "replay"
-      },
-      "acquisitions": [
-        "iqm-garnet-loss-by-setting",
-        "iqm-garnet-a5-kernel-link-check-a",
-        "iqm-garnet-a5-kernel-link-check-b"
-      ],
-      "assumptions": [],
-      "depends_on": [],
-      "supersedes": [],
-      "superseded_by": null
     }
   ]
 }
