@@ -34,3 +34,17 @@ a jackknife over 6 blocks of 14 neighboring tracks, wider than the 11 pixel patc
 - B2. C is below 0.5 in the other four fields, so most of their excess scatter is understated variance bin by bin.
 - Falsifier of the link to the IBM frames (share 0.975 there): B1 fails.
 - What it decides: a null that permutes blocks of bins can differ from a sign-flip null only where C is not 0.
+
+## Part C, exploratory: does a mean over compiled meshes remove the Belenos error?
+
+Written after parts A and B were read and before `seed_average.py` computes a product. The runs were read before for their
+spread (`docs/evidence/quandela/noise-model/README.md`), never for the part of the error that meshes share.
+
+Input: the retained mode-swap runs on qpu:belenos. For a block with ideal share p the error of a mesh is the pooled share less
+p, turned toward 1/2 for p of 0 or 1. The mean product of the errors of two different meshes of one block estimates the part F
+that every mesh shares, without shot noise. The mean square less the shot variance estimates F + V, and k meshes leave F + V / k.
+
+- C1. Half blocks (p = 1/2) answer an angle error in first order, so its sign is random: F / (F + V) is at most 0.2.
+- C2. Blocks of p = 0 or 1 have zero first derivative, so their error is quadratic and has one sign: F / (F + V) is at least 0.5.
+- Falsifier of the rule "a new realization acts as a Pauli frame does": C1 fails. Falsifier of its stated limit: C2 fails.
+- What it decides: averaging over compilation seeds pays for first-order readings and leaves a floor in dark outputs.

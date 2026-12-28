@@ -1,0 +1,84 @@
+{
+ "two_term": {
+  "8": {
+   "operands": 56,
+   "failures": 0,
+   "enumerated_all_sign_vectors": true,
+   "with_kernel": 0,
+   "walsh_variance_differs_from_16N": 0,
+   "walsh_variance_zero": 0
+  },
+  "16": {
+   "operands": 240,
+   "failures": 0,
+   "enumerated_all_sign_vectors": true,
+   "with_kernel": 84,
+   "walsh_variance_differs_from_16N": 84,
+   "walsh_variance_zero": 84
+  },
+  "32": {
+   "operands": 992,
+   "failures": 0,
+   "enumerated_all_sign_vectors": false,
+   "with_kernel": 588,
+   "walsh_variance_differs_from_16N": 588,
+   "walsh_variance_zero": 588
+  },
+  "64": {
+   "operands": 4032,
+   "failures": 0,
+   "enumerated_all_sign_vectors": false,
+   "with_kernel": 3036,
+   "walsh_variance_differs_from_16N": 3036,
+   "walsh_variance_zero": 3036
+  }
+ },
+ "four_term_nullities_by_variance": {
+  "256": [
+   4
+  ],
+  "768": [
+   8
+  ],
+  "1792": [
+   16
+  ]
+ },
+ "tess": {
+  "tno2-19": {
+   "mean_snr": 0.039,
+   "rms_snr_about_the_common_part": 5.381,
+   "rms_from_the_diagonal": 2.534,
+   "coherent_share": 0.778,
+   "jackknife_error": 0.079
+  },
+  "tno2-59": {
+   "mean_snr": -11.214,
+   "rms_snr_about_the_common_part": 13.54,
+   "rms_from_the_diagonal": 5.661,
+   "coherent_share": 0.825,
+   "jackknife_error": 0.019
+  },
+  "tno2-73": {
+   "mean_snr": -1.02,
+   "rms_snr_about_the_common_part": 4.657,
+   "rms_from_the_diagonal": 2.049,
+   "coherent_share": 0.806,
+   "jackknife_error": 0.037
+  },
+  "ed138-39": {
+   "mean_snr": -1.773,
+   "rms_snr_about_the_common_part": 4.097,
+   "rms_from_the_diagonal": 1.979,
+   "coherent_share": 0.767,
+   "jackknife_error": 0.067
+  },
+  "ed138-66": {
+   "mean_snr": -0.087,
+   "rms_snr_about_the_common_part": 5.386,
+   "rms_from_the_diagonal": 2.299,
+   "coherent_share": 0.818,
+   "jackknife_error": 0.032
+  }
+ }
+}
