@@ -1,0 +1,30 @@
+{
+ "half": {
+  "blocks": 14,
+  "meshes": 96,
+  "shared_part": 0.0017,
+  "mesh_part": 0.00388,
+  "shared_fraction": 0.305,
+  "jackknife_error": 0.111
+ },
+ "extreme": {
+  "blocks": 16,
+  "meshes": 120,
+  "shared_part": 0.000489,
+  "mesh_part": 0.000665,
+  "shared_fraction": 0.424,
+  "jackknife_error": 0.132
+ },
+ "half_by_slot": {
+  "same_slot": {
+   "blocks": 14,
+   "shared_part": 0.00281,
+   "error": 0.00074
+  },
+  "other_slot": {
+   "blocks": 14,
+   "shared_part": 0.00093,
+   "error": 0.00093
+  }
+ }
+}

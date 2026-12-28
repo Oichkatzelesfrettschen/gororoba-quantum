@@ -34,6 +34,7 @@ repository-relative; a branch name stands for its worktree.
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [TESS detector and sky calibration](tess-detector-controls/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/detector-controls/RESULT.md) | Full-detector ranks, stellar profiles, known movers, orbit transfer, spectral signs and nightly color residuals |
+| [TESS sky anchors](sky-anchors/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/sky-anchors/RESULT.md) | Gaia registration, mover ephemerides, orbit arcs, spin ambiguity and later visits |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |

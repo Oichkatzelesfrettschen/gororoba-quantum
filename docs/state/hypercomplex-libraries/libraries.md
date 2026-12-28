@@ -95,9 +95,9 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | hyperdual | separate/unobserved | Documented algebra candidate: hyper-dual numbers; quaternions. Decision: **skip**: abandoned |
 | hyperreal | separate/unobserved | Documented algebra candidate: a text-indexing search tool, not hyperreal arithmetic. Decision: **skip**: name trap |
 | hyprat | 0.2.0 | Exact rational CD coefficients, generalized signs, annihilators and regular representations. |
-| ibm-cloud-sdk-core | 3.24.4 | SDK/environment infrastructure: Core library used by SDKs for IBM Cloud Services |
-| ibm-platform-services | 0.77.1 | SDK/environment infrastructure: Python client library for IBM Cloud Platform Services |
-| ibm-quantum-schemas | 0.12.20260921 | Runtime task and option schema conformance. |
+| ibm-cloud-sdk-core | 3.24.4 | ibm_cloud_sdk_core supplies shared IBM Cloud SDK service and authentication clients. |
+| ibm-platform-services | 0.77.1 | ibm_platform_services supplies IBM Cloud resource and account service clients. |
+| ibm-quantum-schemas | 0.12.20260921 | ibm_quantum_schemas models for Runtime task payloads and circuit encoding. |
 | idna | 3.20 | SDK/environment infrastructure: Internationalized Domain Names in Applications (IDNA) |
 | imagesize | 2.0.1 | SDK/environment infrastructure: Get image size from headers (BMP/PNG/JPEG/JPEG2000/GIF/TIFF/SVG/Netpbm/WebP/AVIF/HEIC/HEIF) |
 | importlib-metadata | 9.0.1 | SDK/environment infrastructure: Read metadata from Python packages |
@@ -224,7 +224,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | pybind11 | 3.1.0 | SDK/environment infrastructure: Seamless operability between C++11 and Python |
 | pycparser | 3.11 | SDK/environment infrastructure: C parser in Python |
 | pycurl | 7.48.0 | SDK/environment infrastructure: PycURL -- A Python Interface To The cURL library |
-| pydantic | 2.14.3 | SDK/environment infrastructure: Data validation using Python type hints |
+| pydantic | 2.14.3 | Runtime option and IBM Quantum payload model validation. |
 | pydantic-core | 2.50.1 | SDK/environment infrastructure: Core functionality for Pydantic validation and serialization |
 | pydantic-settings | 2.16.0 | SDK/environment infrastructure: Settings management using Pydantic |
 | pyerfa | 2.0.1.5 | SDK/environment infrastructure: Python bindings for ERFA |
@@ -255,7 +255,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qbraid-core | separate/unobserved | Python library with core abstractions for software development in the qBraid ecosystem. |
 | qdldl | 0.1.9.post1 | SDK/environment infrastructure: QDLDL, a free LDL factorization routine. |
 | qi-compute-api-client | separate/unobserved | Typed Quantum Inspire compute API transport beneath the guarded runner. |
-| qiskit | 2.5.2 | Circuits, native synthesis, topology placement and operator verification. |
+| qiskit | 2.5.2 | QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, transpile for layout and synthesis, and quantum_info for operator checks. |
 | qiskit-addon-aqc-tensor | separate/unobserved | Documented ecosystem candidate: skip: approximate quantum compilation with tensor networks; quimb and cotengra already cover contraction |
 | qiskit-addon-cutting | separate/unobserved | Documented ecosystem candidate: skip: circuits stay within 14 qubits, so wire cutting has no use |
 | qiskit-addon-dice-solver | separate/unobserved | Documented ecosystem candidate: skip: chemistry HPC solvers |
@@ -267,7 +267,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qiskit-addon-sqd | separate/unobserved | Documented ecosystem candidate: skip: chemistry configuration recovery, pulls pyscf (not installed) |
 | qiskit-addon-sqd-hpc | separate/unobserved | Documented ecosystem candidate: skip: chemistry HPC solvers |
 | qiskit-addon-utils | 0.4.0 | Supported circuit interchange and utility operations. |
-| qiskit-aer | 0.17.2 | Ideal/noise circuit simulation; provider/routing approval rules apply to submitted jobs. |
+| qiskit-aer | 0.17.2 | AerSimulator for local ideal and noise runs. Provider approval applies to submitted jobs. |
 | qiskit-aer-gpu | separate/unobserved | CUDA 12 Aer alternative remains unused: retained ecosystem audit records release 0.15.1 without a Python 3.13 wheel; do not coinstall qiskit_aer owners. |
 | qiskit-aer-gpu-cu11 | separate/unobserved | CUDA 11 Aer wheel for the isolated Kaggle GPU path; exclusively owns qiskit_aer and shares the CPU/CUDA 13 Aer engine. |
 | qiskit-aer-gpu-cu13 | separate/unobserved | Repository-built CUDA 13 Aer wheel for qualified Kaggle GPU simulation; exclusively owns qiskit_aer in that environment and shares the Aer engine, not an independent witness. |
@@ -285,7 +285,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qiskit-ibm-catalog | separate/unobserved | Documented ecosystem candidate: host only, installed: Qiskit Functions client, cloud only; never on Kaggle ([qiskit-functions.md](../../notes/qiskit-packages/qiskit-functions.md)) |
 | qiskit-ibm-experiment | separate/unobserved | Documented ecosystem candidate: skip: archived |
 | qiskit-ibm-provider | separate/unobserved | Documented ecosystem candidate: skip: replaced by runtime |
-| qiskit-ibm-runtime | 0.50.0 | IBM execution and result collection through the approved-record runner. |
+| qiskit-ibm-runtime | 0.50.0 | QiskitRuntimeService for IBM reads and executor_sampler.Sampler for approved jobs. |
 | qiskit-ibm-runtime-mcp-server | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
 | qiskit-ibm-transpiler | separate/unobserved | Documented ecosystem candidate: skip: cloud AI passes (credential) and a hard conflict with the pin |
 | qiskit-ibm-transpiler-mcp-server | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
@@ -318,9 +318,9 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | runningman | 2.3.0 | Execution support used by measurement mitigation; provider submission stays guarded. |
 | rustworkx | 0.18.1 | Coupling graphs, placement and disjoint-support candidates. |
 | sagemath | 10.10 | Exact derivations, Clifford and Albert references through certified convention maps. |
-| samplomatic | 0.21.0 | Runtime circuit preparation; dynamic-circuit restrictions remain binding. |
+| samplomatic | 0.21.0 | Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex. |
 | scikit-build | 0.19.1 | SDK/environment infrastructure: Environment support dependency |
-| scipy | 1.18.1 | Matrix exponentiation, linear algebra, integration and uncertainty estimates. |
+| scipy | 1.18.1 | Matrix exponentials, linear algebra, integration and uncertainty (scipy.stats.binom.sf for tails). |
 | scipy-stubs | separate/unobserved | SDK/environment infrastructure: The official type stubs for SciPy |
 | scmver | 1.10 | A package version manager based on SCM tags |
 | scs | 3.3.1 | First-order splitting conic solver supporting PSD tomography through CVXPY; qualify convergence, constraint residuals and tolerances for the actual fit. |
