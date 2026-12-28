@@ -12,8 +12,8 @@ inputs are synthetic and deterministic; no TESS pixel enters.
 | P-R01 | excursion at 1000 au above 0.15 px | 4.17 px | holds |
 | P-R02 | retention at least 0.92 at 12 au | 0.998 | holds |
 | P-R02 | gain over one sheet at least 0.08 at 12 au | 0.076 | fails |
-| P-R04 | slabs 1 to 5 bit-identical, slab 6 finite, 500 admitted, zero misses | identical, finite, 2,605 admitted, 0 misses | holds |
-| P-R05 | trail agreement within 2e-3 at 4 px | 3.8e-3 | fails |
+| P-R04 | slabs 1 to 5 bit-identical, slab 6 finite, 500 admitted, zero misses | identical, finite, 2,605 admitted, 0 misses | holds for the main branch's model |
+| P-R05 | trail agreement within 2e-3 at 4 px | 2.9e-3 (point fraction 3.8e-3) | fails |
 | P-R05 | trailed over point gain at least 0.25 at 4 px | 0.135 | fails |
 | P-R05 | fit RMS below 0.05 px, parallax error below 0.01 | both hold on both orbits | holds |
 
@@ -32,7 +32,9 @@ P-R02 and P-R05 are therefore rejected as registered.
 Departures from the registered text:
 
 - The slab 6 model is the one of the main branch, which gives an infeasible probe zero radial velocity; the registered
-  text anchors at an interior Halton point.
+  text anchors at an interior Halton point. That repair is not implemented, so P-R04 says nothing about it.
+- The record's agreement criterion takes the larger of the trailed and the point difference; the registered text names
+  the trailed one. Both exceed the limit.
 - The recovery check reads the 49 core pixels of every track, because the full stacks of the 9 au bank would hold 1 TB.
 - An earlier run used 64 bins, 96 of the 6,181 tracks and no case at 15 au, with a gain of 0.069 at 12 au. A review
   found the three departures; this record runs the registered inputs, and every outcome is the same.

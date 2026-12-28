@@ -103,6 +103,46 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
             self.assertGreater(float(radial[rim].max()), 0.35)
             self.assertLess(float(radial[rim].min()), -0.35)
 
+    def test_r02_every_bin_that_meets_the_range_carries_a_track(self) -> None:
+        """With the ball at 10 lattice steps, the count follows from integers: bin j of n meets the range at (k, m) when
+        max(0, |2j + 1 - n| - 1)^2 * 100 <= n^2 (100 - k^2 - m^2)."""
+        times = np.linspace(-12.485, 12.485, 8)
+        angle = 2.0 * np.pi * times / 365.25
+        obs = np.stack([np.cos(angle), np.sin(angle), 0.0 * angle], axis=1)
+        t0, obs0, n0 = 0.0, np.array([1.0, 0.0, 0.0]), np.array([1.0, 0.0, 0.0])
+        step = 21.0 / blind_search.ARCSEC_PER_RAD * 20.0 / float(np.ptp(times))
+        speed = 10.0 * step / vtr.escape_speed_au_day(float(np.linalg.norm(obs0 + 20.0 * n0)))
+        for sheets in (5, 6, 8):
+            bank = operator_factorization.demodulated_track_bank_px(
+                times, obs, t0, obs0, n0, 20.0, n_radial_sheets=sheets, max_speed_over_escape=speed
+            )
+            expected = sum(
+                100 * max(0, abs(2 * j + 1 - sheets) - 1) ** 2 <= sheets**2 * (100 - k * k - m * m)
+                for k in range(-10, 11)
+                for m in range(-10, 11)
+                if k * k + m * m <= 100
+                for j in range(sheets)
+            )
+            self.assertEqual(bank.raw_candidates, expected)
+
+    def test_core_peak_equals_the_peak_of_shift_sums(self) -> None:
+        times, obs, t0, obs0, n0 = vtr._sector_observer_geometry(n_bins=12, span_days=24.97)
+        bank = operator_factorization.demodulated_track_bank_px(times, obs, t0, obs0, n0, 60.0, n_radial_sheets=1)
+        side = 2 * (int(max(np.abs(bank.dx).max(), np.abs(bank.dy).max())) + 6) + 1
+        rng = np.random.default_rng([35597, 2])
+        flux, weight = rng.normal(size=(12, side, side)), rng.uniform(0.5, 1.5, size=(12, side, side))
+        c = side // 2
+        core = (slice(c - 3, c + 4), slice(c - 3, c + 4))
+        peak = max(
+            float(
+                (
+                    blind_search.shift_sum(flux, dx, dy)[core] / np.sqrt(blind_search.shift_sum(weight, dx, dy)[core])
+                ).max()
+            )
+            for dx, dy in zip(bank.dx, bank.dy, strict=True)
+        )
+        self.assertAlmostEqual(vtr._core_peak_snr(flux, weight, bank, c, c), peak, places=12)
+
     def test_r04_wide_slab6_prefilter_is_finite(self) -> None:
         frame, sky19, ref = vtr._build_synthetic_sector19_frame_and_sky()
         bins6, off6, resp6 = cs.prefilter_model(frame, 6, sky19, ref, None, h=0.01)
@@ -146,6 +186,9 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
             self.assertEqual(rec30["bins"], 3)
             self.assertEqual(rec30["bin_minutes"], 30.0)
             self.assertEqual(rec180["bins"], 1)
+            # Retained records pin bins.json of the default width by digest.
+            keys = {"frames", "accepted", "bins", "columns", "rows", "reference"}
+            self.assertEqual(set(json.loads((folder / "b180/bins.json").read_text(encoding="utf-8"))), keys)
 
         # Verify `trailed_psf_kernel` accepts both float sigma_px and 23x23 oversampled ePSF grids.
         yy, xx = np.indices((23, 23), dtype=np.float64)

@@ -1065,10 +1065,12 @@ def demodulated_track_bank_px(
     v_max = float(max_speed_over_escape) * escape_speed_au_day(r0_mag)
 
     step = (float(pixel_arcsec) / ARCSEC_PER_RAD) * float(delta_au) / span_days
-    reach = int(math.floor(v_max / step))
+    # A point on the rim stays when rounding puts it one unit in the last place outside.
+    slack = 1.0 + 1e-12
+    reach = int(math.floor(v_max / step * slack))
     k_grid, m_grid = np.meshgrid(np.arange(-reach, reach + 1), np.arange(-reach, reach + 1), indexing="ij")
     v_tan_sq = (k_grid * k_grid + m_grid * m_grid) * (step * step)
-    keep_tan = v_tan_sq <= v_max * v_max
+    keep_tan = v_tan_sq <= v_max * v_max * slack
     ve_flat = (k_grid[keep_tan] * step).astype(np.float64)
     vn_flat = (m_grid[keep_tan] * step).astype(np.float64)
     v_room_flat = np.sqrt(np.maximum(0.0, v_max * v_max - v_tan_sq[keep_tan]))
@@ -1083,7 +1085,7 @@ def demodulated_track_bank_px(
         )
         half_width = v_max / float(n_radial_sheets)
         v_par = np.clip(sheets[None, :], -v_room_flat[:, None], v_room_flat[:, None])
-        rows, cols = np.nonzero(np.abs(sheets)[None, :] - half_width <= v_room_flat[:, None])
+        rows, cols = np.nonzero(np.abs(sheets)[None, :] - half_width <= v_room_flat[:, None] + 1e-7 * half_width)
         vel_3d = ve_flat[rows, None] * east + vn_flat[rows, None] * north + v_par[rows, cols, None] * n_unit
 
     tau = t_arr - float(t0)
