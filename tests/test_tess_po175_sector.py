@@ -52,6 +52,17 @@ class MapTest(unittest.TestCase):
         self.assertFalse(ps.passes(True, 0))
 
 
+class WeightTest(unittest.TestCase):
+    def test_a_bin_without_weight_leaves_the_map(self) -> None:
+        sector, images = synthetic((0.0, 0.0))
+        images[0, ..., :] = 0.0
+        sector.offsets = np.array([[2.0, -2.0]])
+        self.assertEqual(
+            ps.weight_requirement(sector, images, 1.0),
+            {"footprint_bins": 40, "map_bins": 39, "max_score_change": 0.0},
+        )
+
+
 class CalibrationTest(unittest.TestCase):
     def rows(self, spread_b: float) -> list[dict]:
         rows = []

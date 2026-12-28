@@ -725,18 +725,34 @@ def coverage_by_flux(plants: list[dict[str, str]], k: float) -> dict[str, dict[s
     return found
 
 
+@dataclass
+class WeightEffect:
+    """The footprint bins and the kept bins of the map around one center and the largest change of a raw score
+    between the two; a callable for parallel.py."""
+
+    sector: Sector
+    images: np.ndarray
+    scale: float
+
+    def __call__(self, center: np.ndarray) -> tuple[int, int, float]:
+        every, _ = footprint_bins(self.sector, self.images, center + GRID)
+        kept = map_support(self.sector, self.images, center, GRID)
+        both = [scores(sample(self.images, self.sector.track, b, center + GRID), self.scale) for b in (every, kept)]
+        return len(every), len(kept), float(np.abs(both[0] - both[1]).max())
+
+
 def weight_requirement(sector: Sector, images: np.ndarray, scale: float) -> dict[str, float]:
     """What the weight requirement of map_support does: the bins of the target map without and with it, and the
     largest change of a raw score over the grids of the target map and the displaced maps."""
-    change = 0.0
-    counts = []
-    for center in np.vstack([[0.0, 0.0], sector.offsets]):
-        every, _ = footprint_bins(sector, images, center + GRID)
-        kept = map_support(sector, images, center, GRID)
-        both = [scores(sample(images, sector.track, bins, center + GRID), scale) for bins in (every, kept)]
-        change = max(change, float(np.abs(both[0] - both[1]).max()))
-        counts.append((len(every), len(kept)))
-    return {"footprint_bins": counts[0][0], "map_bins": counts[0][1], "max_score_change": change}
+    import parallel
+
+    centers = list(np.vstack([[0.0, 0.0], sector.offsets]))
+    found = parallel.ordered_map(WeightEffect(sector, images, scale), centers)
+    return {
+        "footprint_bins": found[0][0],
+        "map_bins": found[0][1],
+        "max_score_change": max(change for _, _, change in found),
+    }
 
 
 def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
