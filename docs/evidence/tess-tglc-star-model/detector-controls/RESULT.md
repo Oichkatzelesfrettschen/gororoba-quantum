@@ -103,8 +103,54 @@ and maximum test errors of 0.158 and 0.287 arcsecond. For PO175 at I41,
 Both medians pass. Perturbing the starting state by 0.01 au and
 1e-5 au/day on each component moves the held-out predictions by less
 than 0.000002 arcsecond. Published positions can contribute to the
-catalog and Horizons solutions. This leaves cross-observatory transfer
-and formal covariance coverage untested.
+catalog and Horizons solutions. The original split tests one station at a time.
+
+### Does the catalog supply the answer?
+
+Two additional checks during review use the same [MPC inputs](inputs.sha256)
+and fit as [observed](sky.py). The first prediction at 18:37 UTC on
+December 28, 2026 calls for a larger median error outside F51 for
+XV50, still under one arcsecond, with less than 0.01 arcsecond
+sensitivity to the start. Keep the F51 training sample fixed.
+Score all CCD positions from other stations since January 1, 2016.
+Station 275 supplies an occultation and falls outside this sample.
+The 17 positions give a median of 0.250 arcsecond and a maximum
+change of 0.0000073 arcsecond between the original starts.
+
+The second prediction at 18:38 UTC keeps both upper thresholds and
+removes the catalog state from both fits. Place the epoch at the first
+training observation in TDB. For its barycentric site vector s and
+unit sightline n, start at p = s + d n with d equal to 35 and 50 au
+in separate fits. Rotate the north pole about x by +84381.448
+arcseconds to obtain the ecliptic pole k. Give the state velocity
+sqrt(GM / ‖p‖) (k × p) / ‖k × p‖ using the combined central mass.
+Start the six scaled offsets at zero. Keep the same objective,
+optimizer, light time and rank check. Withhold all test directions
+from initialization and fitting.
+
+For the additional sites use the [MPC observatory list](https://minorplanetcenter.net/iau/lists/ObsCodes.html).
+Convert longitude L in degrees and parallax constants u and v to
+geocentric meters as 6378137 (u cos L, u sin L, v). Apply the same
+Earth rotation and barycentric translation as for F51.
+
+| Test station | L | u | v | Positions | Median (arcsec) | Maximum (arcsec) |
+|---|---:|---:|---:|---:|---:|---:|
+| W67 | 285.10211 | 0.759453 | 0.648444 | 6 | 0.196 | 0.316 |
+| 705 | 254.17942 | 0.841945 | 0.538563 | 4 | 0.243 | 0.307 |
+| G37 | 248.57779 | 0.822900 | 0.566927 | 7 | 0.450 | 0.851 |
+
+Both circular starts reproduce these rounded values, the pooled
+0.250 arcsecond median and the original same-station medians of
+0.158 and 0.476 arcsecond. The two predictions differ by less than
+0.00000007 arcsecond at every test position. At G37 the two 2017
+errors are below 0.20 arcsecond and both 2022 errors exceed 0.75.
+The different time spans confound a comparison of observatories.
+PO175 has only I41 in the archive. These supplementary fits check
+catalog dependence on identified objects. The circular fits reproduce
+with only the two observation files and the observatory list in the
+input directory. They share the propagator
+and leave formal covariance coverage and blind linking untested.
+The JSON and the replay commands below cover the original splits.
 
 ## Which side recedes?
 
