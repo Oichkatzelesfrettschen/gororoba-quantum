@@ -3,19 +3,22 @@
     "name": "XV50",
     "cut": 90,
     "n": 2,
-    "span": 0.008970000315457582
+    "span": 0.008970000315457582,
+    "status": "insufficient observations"
   },
   {
     "name": "XV50",
     "cut": 180,
     "n": 2,
-    "span": 0.008970000315457582
+    "span": 0.008970000315457582,
+    "status": "insufficient observations"
   },
   {
     "name": "XV50",
     "cut": 365,
     "n": 12,
     "span": 356.99937000032514,
+    "status": "both fits rank six",
     "start_max": 0.00030645611362652993,
     "station": [
       8.927608217262357,
@@ -39,6 +42,7 @@
     "cut": 730,
     "n": 20,
     "span": 705.1040089931339,
+    "status": "both fits rank six",
     "start_max": 2.4409141627600766e-07,
     "station": [
       1.0295063384773515,
@@ -62,6 +66,7 @@
     "cut": 1095,
     "n": 31,
     "span": 1048.1265269909054,
+    "status": "both fits rank six",
     "start_max": 5.174566210686835e-06,
     "station": [
       0.14884362419869968,
@@ -85,6 +90,7 @@
     "cut": 10000,
     "n": 84,
     "span": 2177.9055039933883,
+    "status": "both fits rank six",
     "start_max": 2.562367653773049e-08,
     "station": [
       0.15758538810204342,
@@ -108,6 +114,7 @@
     "cut": 90,
     "n": 9,
     "span": 88.0054513886571,
+    "status": "both fits rank six",
     "start_max": 0.00576283665975042,
     "station": [
       12.755425332472669,
@@ -123,6 +130,7 @@
     "cut": 180,
     "n": 14,
     "span": 164.8205902776681,
+    "status": "both fits rank six",
     "start_max": 0.0006623770616472556,
     "station": [
       12.555613917272973,
@@ -138,6 +146,7 @@
     "cut": 365,
     "n": 14,
     "span": 164.8205902776681,
+    "status": "both fits rank six",
     "start_max": 0.0006623770616472556,
     "station": [
       12.555613917272973,
@@ -153,6 +162,7 @@
     "cut": 730,
     "n": 22,
     "span": 713.0435185185634,
+    "status": "both fits rank six",
     "start_max": 1.835561168647551e-06,
     "station": [
       1.6777345882715413,
@@ -168,6 +178,7 @@
     "cut": 1095,
     "n": 31,
     "span": 980.7105787037872,
+    "status": "both fits rank six",
     "start_max": 1.258802863602936e-05,
     "station": [
       0.7711804545244101,
@@ -183,6 +194,7 @@
     "cut": 10000,
     "n": 37,
     "span": 1580.8834027778357,
+    "status": "both fits rank six",
     "start_max": 2.065758145545225e-07,
     "station": [
       0.4764614045474754,

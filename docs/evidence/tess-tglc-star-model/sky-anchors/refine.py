@@ -29,14 +29,17 @@ for name in extra:
     text = json.loads(file.read_text())["result"]
     if not (name in text.split("Target body name:")[1][:40].replace(" ", "") and "RA_3sigma" in text):
         raise ValueError("incomplete or wrong ephemeris")
+    headers = [line for line in text.split("$SOE")[0].splitlines() if line.startswith("Date_")]
+    expected = ["Date_________JDUT", "", "", "R.A.___(ICRF)", "DEC____(ICRF)", "RA_3sigma", "DEC_3sigma", ""]
+    if len(headers) != 1 or [v.strip() for v in next(csv.reader(headers))] != expected:
+        raise ValueError("unexpected Horizons column order")
+    if "around nominal position. Units: ARCSECONDS" not in text:
+        raise ValueError("wrong uncertainty unit")
     rows = list(csv.reader(text.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()))
+    if any(len(row) != len(expected) for row in rows):
+        raise ValueError("inconsistent Horizons row")
     errors = np.array([[float(r[5]), float(r[6])] for r in rows])
-    if (
-        not np.isfinite(errors).all()
-        or (errors < 0).any()
-        or "DEC_3sigma" not in text
-        or "Units: ARCSECONDS" not in text
-    ):
+    if not np.isfinite(errors).all() or (errors < 0).any():
         raise ValueError("invalid angular uncertainty")
     bound = np.hypot(*errors.T).max()
     x, y = w.all_world2pix(np.interp(t, times, a), np.interp(t, times, d), 1)

@@ -66,13 +66,13 @@ on that system and do not establish a speedup.
 
 | File | Seconds | Cost and control |
 |---|---:|---|
-| [core.py](core.py) | 1.684 | Map just two image slices, index neighbors with SciPy trees and solve batches of six-column normal equations. |
-| [arcs.py](arcs.py) | 4.013 | Reuse Astropy observer arrays across cuts. Scale columns of the three-point Jacobian and cap SciPy at 200 evaluations per fit. |
+| [core.py](core.py) | 1.803 | Map just two image slices, index neighbors with SciPy trees and solve batches of six-column normal equations. |
+| [arcs.py](arcs.py) | 3.540 | Reuse Astropy observer arrays across cuts. Scale columns of the three-point Jacobian and cap SciPy at 200 evaluations per fit. |
 | [depth.py](depth.py) | 4.041 | Map three cubes over two workers. Slice each cube once and reflect by reversed array views. |
 | [census.py](census.py) | 45.074 | Stream 20,000-row blocks in groups of eight. Factor repeated dates and rotate orbital bases once. Restrict the expensive sky projection to the cone. |
-| [refine.py](refine.py) | 1.327 | Interpolate arrays onto one common time grid. Check identities, uncertainty and simultaneous self-match. |
+| [refine.py](refine.py) | 0.903 | Interpolate arrays onto one common time grid. Check identities, uncertainty and simultaneous self-match. |
 | [visits.py](visits.py) | 3.746 | Filter each exposure once. Reuse sufficient statistics for displaced tracks and night omissions. |
-| [signs.py](signs.py) | 1.001 | Separate simulator startup and circuit construction from the warm kernel comparison. |
+| [signs.py](signs.py) | 1.052 | Separate simulator startup and circuit construction from the warm kernel comparison. |
 
 ## Offline Qiskit check
 

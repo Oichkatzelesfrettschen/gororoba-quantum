@@ -50,6 +50,7 @@ def measure(job):
     test = ~eligible
     row = dict(name=name, cut=cut, n=int(train.sum()), span=float(days[train].max()))
     if train.sum() < 3:
+        row["status"] = "insufficient observations"
         return row
     pole = Rotation.from_euler("x", 84381.448 / 3600, degrees=True).apply([0, 0, 1])
     forecasts = []
@@ -74,6 +75,7 @@ def measure(job):
         if not opt.success or np.linalg.matrix_rank(opt.jac) != 6:
             raise ValueError("unidentified orbit")
         forecasts.append(predict(opt.x, test))
+    row["status"] = "both fits rank six"
     row["start_max"] = float(sky.angle(*forecasts).max())
     design = np.column_stack((np.ones(len(days)), days))
     controls = []

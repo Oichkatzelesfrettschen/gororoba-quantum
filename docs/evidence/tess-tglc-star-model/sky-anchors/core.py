@@ -67,6 +67,9 @@ def fit(job):
         raise ValueError("insufficient spatial support")
     design = np.column_stack((np.ones(len(pts)), (gaia - 1024) / 1024))
 
+    def harmonics(offset):
+        return np.column_stack((np.ones(len(offset)), np.sin(2 * np.pi * offset), np.cos(2 * np.pi * offset)))
+
     def calibrate(phase):
         centers = pts + phase
         good = tr.copy()
@@ -78,14 +81,50 @@ def fit(job):
             resid = centers - target
             good = tr & (np.linalg.norm(resid, axis=1) < 0.4)
 
-        h = np.column_stack((np.ones(len(phase)), np.sin(2 * np.pi * phase), np.cos(2 * np.pi * phase)))
+        h = harmonics(phase)
         beta, _, rank, _ = np.linalg.lstsq(h[good], resid[good], rcond=None)
         if rank != 5 or good.sum() < 40:
             raise ValueError("invalid phase fit")
         corr = h[te] @ beta
-        return good, target, resid, resid[te] - corr
+        return good, target, resid, resid[te] - corr, coef, beta
 
-    good, target, resid, e = calibrate(phase)
+    good, target, resid, e, plate, phase_coef = calibrate(phase)
+
+    # Define the denominator in catalog space before checking image support.
+    tiles = np.floor(tab / 64)
+    odd = (tiles.sum(1) % 2 == 1) & ((tab % 64 >= 5) & (tab % 64 < 59)).all(1)
+    held = tab[odd]
+    if len(held) < 40:
+        raise ValueError("insufficient reference positions")
+    if cKDTree(gaia[tr]).query(held)[0].min() <= 5:
+        raise ValueError("training overlap")
+    # Keep full nine-pixel stamps inside the withheld tiles.
+    candidates = peaks[((peaks // 64).sum(1) % 2 == 1) & ((peaks % 64 >= 4) & (peaks % 64 < 60)).all(1)]
+    tree = cKDTree(candidates)
+
+    def frozen(shift):
+        ref = held + [shift, 0]
+        projected = ref + np.column_stack((np.ones(len(ref)), (ref - 1024) / 1024)) @ plate
+        anchor = candidates[tree.query(projected)[1]]
+        ij = anchor[:, 1, None, None] + y, anchor[:, 0, None, None] + x
+        patch = flux[ij]
+        supported = valid[ij].all((1, 2)) & (patch[:, 4, 4] > np.median(patch, axis=(1, 2)))
+        supported &= ((anchor // 64) == tiles[odd]).all(1)
+        offset = core(patch[supported], x, y)
+        measured = anchor[supported] + offset
+        raw_error = measured - ref[supported]
+        calibrated = measured - harmonics(offset) @ phase_coef - projected[supported]
+
+        def quantiles(error):
+            ordered = np.full(len(held), np.inf)
+            ordered[supported] = np.linalg.norm(error, axis=1)
+            vals = np.percentile(ordered, [50, 95], method="inverted_cdf")
+            return [float(v) if np.isfinite(v) else None for v in vals]
+
+        return dict(
+            total=len(held), supported=int(supported.sum()), raw=quantiles(raw_error), corrected=quantiles(calibrated)
+        )
+
     ext = target - pts
     features = np.column_stack([ext, pts / 1024])
     nearest = cKDTree(features[good]).query(features[te], k=16)[1]
@@ -100,7 +139,7 @@ def fit(job):
         return np.percentile(np.linalg.norm(z, axis=1), [50, 68, 95]).tolist()
 
     def compare(offset):
-        retained, _, _, other = calibrate(offset)
+        retained, _, _, other, _, _ = calibrate(offset)
         return dict(
             retained=int(retained.sum()),
             corrected=q(other),
@@ -116,6 +155,8 @@ def fit(job):
         bin=b,
         width=5,
         eligible=len(tab),
+        frozen=frozen(0),
+        frozen_shifted=frozen(0.6),
         matched=len(pts),
         train=int(tr.sum()),
         retained=int(good.sum()),

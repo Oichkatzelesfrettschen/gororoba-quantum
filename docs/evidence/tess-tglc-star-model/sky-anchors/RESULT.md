@@ -49,9 +49,28 @@ raises the 68th percentile in bin 177 from 0.0766 to 0.0787 pixel.
 At registered Gaia coordinates relative to the observed peak, the
 median normalized stamp squared loss falls from 0.01563 to 0.01129
 and from 0.01545 to 0.01394 using the median of 16 training neighbors
-in position and offset space instead of the Gaussian. The check supports
-absolute registration for these matched stars in a central field.
-It leaves the edges, faint movers, blends and exposure smearing untested.
+in position and offset space instead of the Gaussian. A free plate intercept absorbs a constant error common to the training
+and test coordinates. The corrected numbers measure registration
+relative to a trained Gaia plate. Only the raw column tests the
+original absolute world coordinate system (WCS).
+
+A separate check after review freezes the fitted plate and phase model.
+Select all 192 guarded odd-cell Gaia positions per bin in catalog space
+before looking for a peak. Match the nearest peak with a full stamp
+inside a withheld tile, without a radius cut. Count a cross-tile
+match or invalid stamp as infinite error. Both bins have 190 supported
+positions. These are positional associations, with possible mismatches.
+Use empirical order statistics over all 192 positions.
+
+| Bin | Original WCS median / 95th | Frozen plate median / 95th | Median after shifting test coordinates by 0.6 pixel |
+|---|---:|---:|---:|
+| 11 | 0.107 / 0.191 | 0.0555 / 0.1765 | 0.6093 |
+| 177 | 0.163 / 0.335 | 0.0561 / 0.1772 | 0.6088 |
+
+The original WCS misses the 0.1-pixel median goal in both bins.
+The trained calibration transfers to held-out positions in this
+field. It leaves the Gaia zero point itself, detector edges, faint
+movers, blends and exposure smearing untested.
 
 ## Which movers can veto a candidate?
 
@@ -73,7 +92,7 @@ two-pixel veto. [Refinement](refine.py) requires all six remaining
 designations, TESS-centered Horizons support with steps below 0.126 day
 and a maximum quadrature sum of the two formal three-sigma components
 below five arcseconds. [The six checks](refine.txt) report that bound
-and the in-frame count. Only 2025 BD4 qualifies at 0.233 arcsecond and
+and the in-frame count. The CSV header fixes the order of the two\nuncertainty columns and the response specifies arcseconds. Values\nlarger than a full circle indicate an unusable formal extrapolation.\nOnly 2025 BD4 qualifies at 0.233 arcsecond and
 67 bins. Its own trajectory triggers the expanded eleven-track bank.
 The other five stay uncertain. The self-match tests wiring only.
 Neither the cone nor a catalog snapshot bounds missed bodies, and
@@ -97,7 +116,9 @@ training shrinks. Require successful optimization and rank six.
 
 [Both starts](arcs.json) agree within 0.006 arcsecond even when
 the forecast misses by over ten arcseconds. The first 180 days of
-XV50 give only two observations. The full fits use 84 and 37 positions
+XV50 give only two observations. Both cuts carry an explicit
+insufficient-observations status and yield no fit. The rise from 0.190
+to 0.250 outside F51 also rules out monotonic improvement here. The full fits use 84 and 37 positions
 respectively and preserve the earlier rounded medians, including 0.158
 for the 28 later F51 positions. Constant and linear fits to unit sky
 vectors, normalized again after extrapolation, give 23,356 and 2,139

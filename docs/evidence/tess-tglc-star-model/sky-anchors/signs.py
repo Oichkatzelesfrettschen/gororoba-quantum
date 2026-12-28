@@ -54,6 +54,7 @@ def sky_check(sim, signs):
     def ranks(scores):
         return [int((v >= v[0]).sum()) for v in (scores[:, index], scores.max(axis=1))]
 
+    np.testing.assert_allclose(sign_maxima(x), observed.real.max(axis=1), atol=1e-12, rtol=0)
     if ranks(observed.real) != ranks(expected):
         raise ValueError("unstable ranks")
     return dict(count=observed.size, error=float(abs(observed - expected).max()), ranks=ranks(observed.real))
