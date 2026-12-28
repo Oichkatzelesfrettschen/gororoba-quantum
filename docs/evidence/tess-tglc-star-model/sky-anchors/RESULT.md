@@ -92,7 +92,10 @@ two-pixel veto. [Refinement](refine.py) requires all six remaining
 designations, TESS-centered Horizons support with steps below 0.126 day
 and a maximum quadrature sum of the two formal three-sigma components
 below five arcseconds. [The six checks](refine.txt) report that bound
-and the in-frame count. The CSV header fixes the order of the two\nuncertainty columns and the response specifies arcseconds. Values\nlarger than a full circle indicate an unusable formal extrapolation.\nOnly 2025 BD4 qualifies at 0.233 arcsecond and
+and the in-frame count. The CSV header fixes the order of the two
+uncertainty columns and the response specifies arcseconds. Values
+larger than a full circle indicate an unusable formal extrapolation.
+Only 2025 BD4 qualifies at 0.233 arcsecond and
 67 bins. Its own trajectory triggers the expanded eleven-track bank.
 The other five stay uncertain. The self-match tests wiring only.
 Neither the cone nor a catalog snapshot bounds missed bodies, and
@@ -131,7 +134,8 @@ a unique orbit or covariance coverage. PO175 lacks another station here.
 
 [The archive test](visits.py) fixes the componentwise median eight-season
 orbit before scoring any new image. Exclude previous astrometry exposure
-keys, require the predicted footprint and apply the existing quality cut.
+keys, require the predicted footprint and require infobits below 33554432 as in the
+[existing quality cut](../blind_s19_ccd3_ztf_stack.py).
 [The inventory and scores](visits.json) give rows, in-footprint rows,
 new rows and accepted rows for each window. Twelve distinct red images
 survive on nine nights from August 8 through September 2, 2026.
