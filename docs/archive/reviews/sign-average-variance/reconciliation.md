@@ -79,6 +79,14 @@ opencode (DeepSeek v4.1 Flash, high) read the change at 66e2d135f, reran each sc
 | 0.092 rounds 0.0915; the ratio 1.48 is a mean and tests no later job | Fixed |
 | The entries of S have both signs; one random table does not make the law unique; "only" is wider than the operands tried | Fixed: all three sentences |
 
+## Hosted round
+
+Codex read 034cbd991 and left one finding.
+
+| Finding | Disposition |
+|---|---|
+| `ordered_map` runs serially below 64 items, so the loops named as fixed in the second pass were still serial | Fixed: `min_items=1` on the three calls |
+
 ## State of the run
 
 The agy launcher reported a changed tree. The change was in the shared git configuration, written by other sessions;

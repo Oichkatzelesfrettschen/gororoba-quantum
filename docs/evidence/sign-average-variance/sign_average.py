@@ -86,7 +86,7 @@ def two_term_part(item):
 
 
 def two_term(dim):
-    parts = ordered_map(two_term_part, [(dim, i) for i in range(dim - 1)])
+    parts = ordered_map(two_term_part, [(dim, i) for i in range(dim - 1)], min_items=1)
     checked, failures, nonzero, walsh_differs, blind = (sum(column) for column in zip(*parts, strict=True))
     return {
         "operands": checked,
@@ -135,7 +135,7 @@ def cz_part(item):
 
 
 def cz_phases(bits):
-    parts = ordered_map(cz_part, [(bits, i) for i in range(2**bits - 1)])
+    parts = ordered_map(cz_part, [(bits, i) for i in range(2**bits - 1)], min_items=1)
     return {"graph_states": parts[0][0], "operands": sum(p[1] for p in parts), "failures": sum(p[2] for p in parts)}
 
 
@@ -222,7 +222,7 @@ def main():
     if args.self_test:
         self_test()
         return
-    norms = ordered_map(norm_failures, [(d, table) for table in (signs, random_table) for d in NORM_DIMS])
+    norms = ordered_map(norm_failures, [(d, table) for table in (signs, random_table) for d in NORM_DIMS], min_items=1)
     record = {
         "two_term": {str(d): two_term(d) for d in (8, 16, 32, 64)},
         "four_term_nullities_by_variance": four_term(),
