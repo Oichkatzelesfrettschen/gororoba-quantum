@@ -38,8 +38,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 import blind_s19_ccd3_ztf_stack as stack  # noqa: E402
 import ztf_second_stage_checks as checks  # noqa: E402
+
+import parallel  # noqa: E402
 
 TABLES = HERE / "ztf-second-stage"
 MARGIN_DEG = 0.02
@@ -120,6 +123,15 @@ def box_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) 
     write(TABLES / f"box-{ccd}.tsv", out)
 
 
+def track_of(task: tuple[Any, np.ndarray, dict[str, str]]) -> np.ndarray:
+    """The best track of one cell at the image times: its orbit's path, moved by the cell's offset and rate."""
+    geo, times, r = task
+    state = geo.refit(float(r["distance_au"]), float(r["radial_au_day"]))[0]
+    offset, rate = ([float(r[a]), float(r[b])] for a, b in (("x", "y"), ("rate_east", "rate_north")))
+    path: np.ndarray = geo.ground(state, times) + np.array(offset) + np.outer(times - stack.T0, rate)
+    return path
+
+
 def control_stage(binned: Path, work: Path) -> None:
     """The home cell's best track stands for the body: it lies within 1.23 arcsec of JPL over the window."""
     stem = checks.STACKS["xv50"]
@@ -127,17 +139,12 @@ def control_stage(binned: Path, work: Path) -> None:
     times = np.array([float(r["btjd"]) for r in frames])
     geo = stack.Geometry("xv50", work, binned)
 
-    def track(r: dict[str, str]) -> np.ndarray:
-        state = geo.refit(float(r["distance_au"]), float(r["radial_au_day"]))[0]
-        offset, rate = ([float(r[a]), float(r[b])] for a, b in (("x", "y"), ("rate_east", "rate_north")))
-        path: np.ndarray = geo.ground(state, times) + np.array(offset) + np.outer(times - stack.T0, rate)
-        return path
-
     cells = checks.read(HERE / f"{stem}-cells.tsv")
-    body = track(next(r for r in cells if (r["cell_x"], r["cell_y"]) == ("0", "0")))
+    tracks = parallel.ordered_map(track_of, [(geo, times, r) for r in cells], min_items=2)
+    body = next(p for p, r in zip(tracks, cells, strict=True) if (r["cell_x"], r["cell_y"]) == ("0", "0"))
     out = []
-    for r in cells:
-        gap = np.hypot(*(track(r) - body).T)
+    for path, r in zip(tracks, cells, strict=True):
+        gap = np.hypot(*(path - body).T)
         nights = {math.floor(t) for t in times[gap <= checks.ON_BODY_ARCSEC]}
         entry = {"cell_x": r["cell_x"], "cell_y": r["cell_y"], "largest_S": r["largest_S"]}
         out.append({**entry, "closest_arcsec": f"{gap.min():.2f}", "days_within": len(nights)})
@@ -203,57 +210,60 @@ def control_sets(ccd: str, kept: list[dict[str, str]], geo: Any) -> tuple[int, s
     stem = checks.STACKS["ccd3"] if ccd == "ccd3" else checks.FAR["far"]
     old = held(checks.read(HERE / f"{stem}-frames.csv", ","), geo)
     new_set, old_set = ({(r["filefracday"], r["ccdid"], r["qid"]) for r in rows} for rows in (kept, old))
-    split = [
-        "{} r and {} g".format(*(sum(r["filtercode"] == f for r in rows) for f in ("zr", "zg"))) for rows in (kept, old)
-    ]
+    counts = [[sum(r["filtercode"] == f for r in rows) for f in ("zr", "zg")] for rows in (kept, old)]
+    split = [f"{red} r and {green} g" for red, green in counts]
     alone = f"new alone {len(new_set - old_set)}, tracked alone {len(old_set - new_set)}"
     return len(new_set ^ old_set), f"{split[0]}, tracked {split[1]}; {alone}"
 
 
+def depth_of(task: tuple[Any, ...]) -> tuple[dict[str, Any], list[bool], int, str]:
+    """One place: its row, its reach under each rule, and at the first place the control's difference and line."""
+    row, b, ccd, binned, work = task
+    body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
+    geo = geometry(row, work, binned)
+    kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geo)
+    differ, line = control_sets(ccd, kept, geo) if b["place"] == "0" else (0, "")
+    red, green = (sum(r["filtercode"] == f for r in kept) for f in ("zr", "zg"))
+    nights = [math.floor(float(r["obsjd"]) - checks.NOON) for r in kept]
+    joined = checks.joined_limit(kept)
+    at_bar = joined - 2.5 * math.log10(BAR / 5)
+    spread = np.array([float(s) for s in b["displacement"].split(",")])
+    side = cutout_side(float(spread.max()))
+    days = [float(r["obsjd"]) - 2457000.0 - stack.T0 for r in kept]
+    fitted = [cutout_side(float(np.interp(d, EPOCHS - stack.T0, spread)), abs(d)) for d in days]
+    reach = [checks.joined_limit(kept, cap) - 2.5 * math.log10(bar / 5) >= REACH_R for cap, bar in BARS]
+    entry = {
+        **{c: row[c] for c in ("column", "row", "value", "delta_au")},
+        "r_images": red,
+        "g_images": green,
+        "nights": len(set(nights)),
+        "fullest_night": max((nights.count(n) for n in set(nights)), default=0),
+        "limit_uncapped": f"{checks.joined_limit(kept, None):.2f}",
+        "limit_r": f"{joined:.2f}",
+        "limit_at_bar": f"{at_bar:.2f}",
+        "in_reach": int(at_bar >= REACH_R),
+        "displacement_arcsec": f"{spread.max():.1f}",
+        "cutout_px": side,
+        "forward_cutouts_mb": f"{len(kept) * bytes_of(side) / 1e6:.0f}",
+        "forward_fitted_mb": f"{sum(bytes_of(s) for s in fitted) / 1e6:.0f}",
+        "table_rows": body.count(b"\n") - 1,
+        "table_sha256": hashlib.sha256(body).hexdigest(),
+    }
+    return entry, reach, differ, line
+
+
 def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> int:
-    out, at_bars, differ = [], dict.fromkeys(BARS, 0), 0
     boxes = checks.read(TABLES / f"box-{ccd}.tsv")
-    for row, b in zip(places, boxes[: len(places)], strict=True):
-        body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
-        geo = geometry(row, work, binned)
-        kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geo)
-        if b["place"] == "0":
-            differ, line = control_sets(ccd, kept, geo)
-            print(f"{ccd} control: {line}")
-        red, green = (sum(r["filtercode"] == f for r in kept) for f in ("zr", "zg"))
-        nights = [math.floor(float(r["obsjd"]) - checks.NOON) for r in kept]
-        joined = checks.joined_limit(kept)
-        at_bar = joined - 2.5 * math.log10(BAR / 5)
-        spread = np.array([float(s) for s in b["displacement"].split(",")])
-        side = cutout_side(float(spread.max()))
-        days = [float(r["obsjd"]) - 2457000.0 - stack.T0 for r in kept]
-        fitted = [cutout_side(float(np.interp(d, EPOCHS - stack.T0, spread)), abs(d)) for d in days]
-        for cap, bar in BARS:
-            at_bars[cap, bar] += checks.joined_limit(kept, cap) - 2.5 * math.log10(bar / 5) >= REACH_R
-        out.append(
-            {
-                **{c: row[c] for c in ("column", "row", "value", "delta_au")},
-                "r_images": red,
-                "g_images": green,
-                "nights": len(set(nights)),
-                "fullest_night": max((nights.count(n) for n in set(nights)), default=0),
-                "limit_uncapped": f"{checks.joined_limit(kept, None):.2f}",
-                "limit_r": f"{joined:.2f}",
-                "limit_at_bar": f"{at_bar:.2f}",
-                "in_reach": int(at_bar >= REACH_R),
-                "displacement_arcsec": f"{spread.max():.1f}",
-                "cutout_px": side,
-                "forward_cutouts_mb": f"{len(kept) * bytes_of(side) / 1e6:.0f}",
-                "forward_fitted_mb": f"{sum(bytes_of(s) for s in fitted) / 1e6:.0f}",
-                "table_rows": body.count(b"\n") - 1,
-                "table_sha256": hashlib.sha256(body).hexdigest(),
-            }
-        )
+    tasks = [(row, b, ccd, binned, work) for row, b in zip(places, boxes[: len(places)], strict=True)]
+    found = parallel.ordered_map(depth_of, tasks, min_items=2)
+    out = [entry for entry, _, _, _ in found]
+    print(f"{ccd} control: {found[0][3]}")
     # a part of the list is a rehearsal and leaves the tracked table alone
     write((TABLES if len(places) == len(boxes) else work) / f"depth-{ccd}.tsv", out)
-    for (cap, bar), count in at_bars.items():
+    for k, (cap, bar) in enumerate(BARS):
+        count = sum(reach[k] for _, reach, _, _ in found)
         print(f"{ccd}: {count} of {len(out)} places in reach at the bar {bar}, night cap {cap}")
-    return int(differ > 0)
+    return int(any(differ for _, _, differ, _ in found))
 
 
 def main(argv: list[str]) -> int:

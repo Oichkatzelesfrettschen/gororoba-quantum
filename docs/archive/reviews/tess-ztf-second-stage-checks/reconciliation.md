@@ -82,4 +82,12 @@ every disposition but one, and ruled "proceed after fixes".
 
 ## Read state
 
-No outside reader but the Advisor read the commits after `7af73ce60`. The hosted round follows.
+No outside reader but the Advisor and the hosted round read the commits after `7af73ce60`, and none read the commit
+that resolves the hosted round.
+
+## Hosted round (Codex, on `f5d237d68`)
+
+| Finding | Disposition |
+|---|---|
+| A test replayed every retained table, and the nightly run would repeat it | survives: the replay is the on-demand gate `core-tess-ztf-second-stage` |
+| The depth of each place ran in a serial loop | survives: `parallel.ordered_map` for it and for the control's 81 tracks; identical output |

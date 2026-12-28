@@ -88,10 +88,5 @@ class Depth(unittest.TestCase):
             self.assertEqual([int(b["place"]) for b in boxes], list(range(len(places))))
 
 
-class Retained(unittest.TestCase):
-    def test_the_retained_tables_are_what_the_script_writes(self) -> None:
-        self.assertEqual(zc.main(["--check"]), 0)
-
-
 if __name__ == "__main__":
     unittest.main()
