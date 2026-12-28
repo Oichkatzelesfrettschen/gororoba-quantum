@@ -16,7 +16,8 @@ to damped flux.
   is not tracked, with the scorer at `5a6fcaddd`.
 - Mask: `mask DIR OUT 1000 2` on the pinned cutout; 939 pixels
   ([mask.json](blind-s19-cam3-ccd2/cross-sector/20-3-4-masked/mask.json));
-  [large-files.sha256](blind-s19-cam3-ccd2/cross-sector/large-files.sha256) pins the masked cube.
+  [large-files.sha256](blind-s19-cam3-ccd2/cross-sector/large-files.sha256) pins the masked cube. The scorer
+  of this commit, which also masks a pixel infinite in every bin, writes the same mask and the same cube.
 - Reads: the three of the record, each at 0, 0.26, 0.4 and 0.5 e/s, on the card. Tables of the masked cube:
   [20-3-4-masked/](blind-s19-cam3-ccd2/cross-sector/20-3-4-masked/); of the unmasked cube at the clear places:
   `injections1-clear-places-*.tsv` in [20-3-4/](blind-s19-cam3-ccd2/cross-sector/20-3-4/).
@@ -45,11 +46,13 @@ Recovered of 16 at p at or below 0.01.
 ## What the mask changes (descriptive)
 
 - **The whole map changes.** The masked and unmasked maps of the 2,401 forward scores correlate at 0.14, and
-  the reversed maps at 0.05. Scores rise at 1,707 places forward (median change +0.42, largest fall 1.69) and
-  fall at 694; reversed they rise at 1,790 and fall at 611 (median +0.50). With the saturated column and the
+  the reversed maps at 0.05. Scores rise at 1,707 places forward and fall at 694 (median change over all places
+  +0.42, largest fall 1.69); reversed they rise at 1,790 and fall at 611 (median +0.50). With the saturated column and the
   bright stars empty, the 30 temporal modes and the per-pixel scales are fitted to other pixels, so the mask
-  acts on every place and not on a track's own pixels. Ranks within one cube stay comparable, since a place and
-  its null places share the cube; score levels of the two cubes do not compare.
+  acts on every place and not only on a track's own pixels. Score levels of the two cubes do not compare. A rank
+  is taken within one cube, and it inherits that cube's rows: against null places of its own band of rows (dy
+  from -7 to 7, 240 places) the family's place ranks at p 0.174 forward and 0.012 reversed on the masked cube
+  (0.203 and 0.411 unmasked), where all 1,312 places give 0.136 and 0.048. No band brings a rank to 0.005.
 - **The equal totals are a cancellation.** The nine clear places at dx -16 recover 6, 9 and 9 of 9 under the
   mask against 3, 9 and 9 unmasked, a gain of 3 of 27; the seven at dx 16 recover 1, 4 and 6 of 7 against 2, 5
   and 6, a loss of 2 of 21. The rule of M-2 for "no action beyond the track" read the sum alone.
@@ -57,14 +60,19 @@ Recovered of 16 at p at or below 0.01.
   unmasked, member 22 at (16, 16) gained 0.07 from the injection, a damped track. The other three gained 1.80,
   1.36 and 2.18, against a median gain of 2.17 over the sixteen places, and started from uninjected scores of
   0.62, 1.39 and 0.56. Under the mask the four places start at 2.42, 2.07, 2.01 and 2.13 and all are
-  recovered, although their tracks meet a masked pixel in 30 to 98 of 200 bins. The clear places gain 15 of 16
-  by standing in rows where the unmasked map scores higher, which the first read's row table already showed.
+  recovered, although their tracks meet a masked pixel in 30 to 98 of 200 bins.
+- **The clear places' 15 against the ring's 12 is five changes.** Members 33, 55 and 77 are recovered at their
+  clear places from higher starting scores (0.62 to 2.27, 1.39 to 2.36, 0.56 to 2.27). Member 22 is recovered
+  by response: the injection adds 1.62 at its clear place where it added 0.07 at the registered one, from a
+  lower start (1.60 against 1.81). Member 66 is lost at its clear place (the injection adds 1.23 where it
+  added 2.11). No injection at places matched in rows and not chosen for clearance separates the row from the
+  track.
 - The seven registered places with dy at or above 8 recover 1, 5 and 7 of 7 under the mask, against 1, 3 and 3
   unmasked; the seven with dy at or below -8 recover 2, 5 and 7 (3, 5 and 7 unmasked) and the two with dy 0
   recover 1, 1 and 2 (1, 2 and 2).
 - The median forward score by rows of the offset is 2.25, 2.49 and 2.53 for dy at or below -8, from -7 to 7 and
-  at or above 8, where the unmasked read gave 2.03, 2.24 and 1.89: within the masked cube the lower rows no
-  longer score low.
+  at or above 8, where the unmasked read gave 2.03, 2.24 and 1.89: within the masked cube the rows at dy 8 and
+  above no longer score low.
 - The places within 5 px of the family's place have a median 0.48 above the places beyond 15 px forward (2.89
   against 2.40) and 0.12 reversed (2.68 against 2.56). Those 121 places read overlapping pixels and are about
   one draw in each direction, and both medians lie below the 90th percentile of the far places (3.19 and 3.27).
@@ -78,8 +86,8 @@ Recovered of 16 at p at or below 0.01.
 ## What the counts decide
 
 - Fewer than 12 of 16 at 0.26 e/s: the cutout does not test that flux, and the decision on a further read went
-  back to the owner with these counts. The read chosen next is a star model fitted on the cutout, rehearsed
-  first on a sector 19 stand-in; the full-frame download stays undecided behind it.
+  back to the owner with these counts. The owner chose, on 2026-12-28, a star model fitted on the cutout as the
+  next read, to be rehearsed first on a sector 19 stand-in; the full-frame download stays undecided behind it.
 - The counts at 0.40 and 0.50 e/s are not read against the level of 12 of 16, which the record fixed for 0.26
   e/s on sixteen separated places. The sixteen clear places hold 10 distinct uninjected scores on the unmasked
   cube and 11 on the masked one, and the group at dx 16 recovers 4 or 5 of 7 at 0.40 e/s.
@@ -91,10 +99,11 @@ Recovered of 16 at p at or below 0.01.
 - The sixteen clear places are two groups of neighbors and stand for far fewer than sixteen noise draws; the
   groups differ at 0.26 and 0.40 e/s.
 - `forced-outcome.txt` is written by the first read's rule (threshold 0.01, forward controls of the
-  registered ring). M-4 and M-1 are scored here from `forced.tsv` and the injection tables at 0.005 and in both
-  directions; the two rules agree on this read.
+  registered ring). Here M-1 is scored from the injection tables at 0.01 in both directions and M-4 from
+  `forced.tsv` at 0.005 in both directions; the first read's rule and M-4 both give "not seen".
 - The record says 146 of the 232 bright pixels lie in columns the tracks never reach. That is the count left
-  of the ring's columns; 12 more lie right of them, 158 in all.
+  of the ring's columns; 12 more lie right of them, 158 in all. These counts come from the pinned cube, which
+  is not tracked; `mask.json` holds the masked rows and totals alone.
 - No control separates the mask's action on the modes from its action on a track: a mask of the pixels outside
   the tracks' columns alone, or a mask applied after the modes are fitted, was not run.
 - The injections follow members' exact tracks; a body between members stays unmeasured. One mask was read.
