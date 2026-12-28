@@ -40,3 +40,14 @@ After the fixes the five-case fit and the place-error scan print the retained te
 | Trials of a wrong number of axes, and the NumPy form on wrong shapes | fixed, with tests |
 | Another version of the NumPy file format | fixed: it is refused and the map is made again |
 | Whole periods, the refuted finding and the boundary rows | no defect found |
+
+## Advisor on head 6f7ee7a91, and what was replayed for it
+
+| Finding | Disposition |
+|---|---|
+| The store had no real run since its key and loader were rewritten | run on an empty store: 129 s, then 20 s, both with the retained text of the motion test; by-image.txt, by-image.tsv and long-nights.tsv come back byte for byte |
+| One key from every real entry was not shown | shown: seven scripts that import the stack and the stack run directly print one digest |
+| No replay called the solver | the new and the former solver agree to 7.6e-11 arcsec on 4,400 retained orbits at 1,374 image times, which is rounding |
+| Orbit tables differ in some digits | 14 of 2,400 numbers of joint-orbits.tsv and 3 of 2,400 of revised-orbits.tsv, by at most 2.2e-12; the retained files stay, and no record pins their digests |
+| Rebuilt image stamps | the places move by at most 2e-6 arcsec, since the reference fit takes numerical derivatives of rounded places. The fit of the rebuilt stamps gives the same axes and errors; only the difference between chain halves changes, 0.11 to 0.02 sigma |
+| The suite host may lack Numba | it does, so the compiled form is tested on the build host alone |
