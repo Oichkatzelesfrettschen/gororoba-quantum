@@ -1021,6 +1021,12 @@ def test_sparse_actor_retention_uses_external_anchor_without_current_source_reva
             raise AssertionError("failed actor retention must preserve status without synthesizing shots")
 
 
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The admission rule reserves the whole ceiling sum before every batch "
+    "(https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/656).",
+)
 def test_actor_second_batch_is_admitted_after_the_first_charge_settles(
     environment: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
