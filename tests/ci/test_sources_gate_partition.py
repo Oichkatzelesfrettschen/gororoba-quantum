@@ -9,6 +9,10 @@ The gate therefore excludes one directory of each colliding pair from its sweep 
 own. These tests hold the partition: no process holds two sources of one module name, the processes together
 cover every tracked Python file the single sweep covered, and every process runs with any failure reaching the
 gate's exit status.
+
+The pull-request check `sh ci/pr_checks.sh types` reads the code directories and a named list of docs scripts, so
+its sources and the gate's differ. The gate's `scope` field in ci/gates.json states the difference, and the last
+tests hold that statement to the two commands.
 """
 
 from __future__ import annotations
@@ -34,6 +38,13 @@ SINGLE_SWEEP = (
     " docs/verify_sources.py docs/check_verify_sources.py docs/evidence"
 )
 SINGLE_SWEEP_COLLISIONS = {"analyze", "common", "make_kernels", "runner"}
+# The roots under which the types lane of ci/pr_checks.sh names a docs script that the gate leaves out.
+LISTED_OUTSIDE_THE_GATE = (
+    "docs/evidence/a5-exceptional-fibers/working/",
+    "docs/archive/",
+    "docs/notes/",
+    "docs/sources/",
+)
 
 
 def _same(found: object, expected: object) -> None:
@@ -194,3 +205,47 @@ def test_a_chain_that_stops_at_the_first_failure_is_rejected() -> None:
     except AssertionError:
         return
     raise AssertionError("a command joined by && passed as an aggregating command")
+
+
+def gate_sources() -> set[str]:
+    files = tracked_python_files()
+    return {path for process in processes(gate_command()) for path in sources(process, files)[0]}
+
+
+def types_lane_docs_scripts() -> set[str]:
+    """The docs scripts that the types lane of ci/pr_checks.sh names, repository-relative."""
+    text = (ROOT / "ci" / "pr_checks.sh").read_text(encoding="utf-8")
+    lane = text[text.index("\ntypes)") :]
+    lane = lane[: lane.index(";;")]
+    words = [word for assigned in re.findall(r'typed_files="([^"]*)"', lane) for word in assigned.split()]
+    return {word.removeprefix("../") for word in words if word.startswith("../docs/")}
+
+
+def test_the_gate_states_its_scope_against_the_types_lane() -> None:
+    manifest = json.loads((ROOT / "ci" / "gates.json").read_text(encoding="utf-8"))
+    scopes = [gate.get("scope") for gate in _gates(manifest) if gate["name"] == GATE]
+    _same(len(scopes), 1)
+    scope = scopes[0]
+    if not isinstance(scope, str) or "sh ci/pr_checks.sh types" not in scope:
+        raise AssertionError(f"the gate's scope does not name the types lane: {scope!r}")
+    _same([root for root in LISTED_OUTSIDE_THE_GATE if root not in scope], [])
+
+
+def test_the_types_lane_names_tracked_docs_scripts() -> None:
+    listed = types_lane_docs_scripts()
+    if len(listed) < 50:
+        raise AssertionError(f"the types lane parser found {len(listed)} docs scripts")
+    _same(sorted(listed - set(tracked_python_files())), [])
+
+
+def test_the_gate_reads_evidence_scripts_that_the_types_lane_leaves_out() -> None:
+    alone = {path for path in gate_sources() - types_lane_docs_scripts() if path.startswith("docs/evidence/")}
+    if len(alone) < 100:
+        raise AssertionError(f"the gate alone reads {len(alone)} evidence scripts; the stated difference has closed")
+
+
+def test_a_listed_docs_script_outside_the_gate_lies_under_a_stated_root() -> None:
+    outside = types_lane_docs_scripts() - gate_sources()
+    if not outside:
+        raise AssertionError("the types lane names no docs script outside the gate; the scope statement is stale")
+    _same(sorted(path for path in outside if not path.startswith(LISTED_OUTSIDE_THE_GATE)), [])
