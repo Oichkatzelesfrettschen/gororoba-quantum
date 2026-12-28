@@ -208,6 +208,12 @@ second calculation. The support counts refer to the primary disks.
 The replay uses Python 3.14.10, NumPy 2.5.5, SciPy 1.18.1 and Astropy
 8.0.3. A second replay with the pinned NumPy 2.5.4 produces byte-identical JSON.
 
+## Detector and timing follow-up
+
+[Dark frames, independent transits and physical estimates](TIMING.md)
+test the spatial correction on separate nights and the transit on a second
+instrument. The original window measurements remain the uncorrected control.
+
 ## Roadmap and acceptance tests
 
 1. **Detector response.** Bind bias, dark, linearity and flat exposures to the
