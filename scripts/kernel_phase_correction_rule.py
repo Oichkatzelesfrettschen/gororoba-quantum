@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
+from qiskit import QuantumCircuit
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [
@@ -83,32 +84,33 @@ PLAN_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#3"
 TRIALS = 1000
 
 
-@functools.cache
-def model(rival: str = "", size: float = 0.0) -> Array:
-    """Shifts of the noiseless model by sign, form, delta and label; rival names a second angle of a fixed size."""
-    rows = {c.name: c for c in family.design()}
+def form_model(item: tuple[QuantumCircuit, Array, str, float]) -> Array:
+    """Shifts of one circuit without correction by delta and label; ideal is the noiseless law of its sign."""
+    circuit, ideal, rival, size = item
     name = search.NAMES.index("Z on the first at CZ 0-1")
     angles = np.zeros((len(DELTAS), len(search.NAMES)))
     angles[:, name] = DELTAS
     if rival:
         angles[:, search.NAMES.index(rival)] = size
-    out = []
-    for sign in SIGN_NAMES:
-        ideal = earlier.law(earlier.source_of(family.KIND, sign).circuit)
-        per_form = []
-        for form in range(family.FORMS):
-            circuit = rows[family.name_of(sign, 0, form)]
-            gates, bits = [], {}
-            for step in circuit.data:
-                wires = tuple(circuit.find_bit(q).index for q in step.qubits)
-                op = step.operation.name
-                if op == "measure":
-                    bits[wires[0]] = circuit.find_bit(step.clbits[0]).index
-                elif op in ("rz", "sx", "x", "cz"):
-                    gates.append((op, wires, float(step.operation.params[0]) if op == "rz" else 0.0))
-            per_form.append(search.shifts((gates, bits, ideal), angles))
-        out.append(per_form)
-    return np.asarray(out)
+    gates, bits = [], {}
+    for step in circuit.data:
+        wires = tuple(circuit.find_bit(q).index for q in step.qubits)
+        op = step.operation.name
+        if op == "measure":
+            bits[wires[0]] = circuit.find_bit(step.clbits[0]).index
+        elif op in ("rz", "sx", "x", "cz"):
+            gates.append((op, wires, float(step.operation.params[0]) if op == "rz" else 0.0))
+    return search.shifts((gates, bits, ideal), angles)
+
+
+@functools.cache
+def model(rival: str = "", size: float = 0.0) -> Array:
+    """Shifts of the noiseless model by sign, form, delta and label; rival names a second angle of a fixed size."""
+    rows = {c.name: c for c in family.design()}
+    ideal = {s: earlier.law(earlier.source_of(family.KIND, s).circuit) for s in SIGN_NAMES}
+    items = [(rows[family.name_of(s, 0, f)], ideal[s], rival, size) for s in SIGN_NAMES for f in range(family.FORMS)]
+    shifts = np.asarray(parallel.ordered_map(form_model, items, min_items=2))
+    return shifts.reshape(len(SIGN_NAMES), family.FORMS, *shifts.shape[1:])
 
 
 def shifted(right: Array, wrong: Array) -> tuple[Array, Array]:
@@ -121,7 +123,10 @@ def shifted(right: Array, wrong: Array) -> tuple[Array, Array]:
 
 def variances(shift: Array, noise: Array) -> Array:
     """V by arm over the random forms and both signs, from arrays by sign, form and arm."""
-    return np.asarray((((shift - 1) ** 2).mean(-1) - noise)[:, 1:].mean((0, 1)))
+    v = np.asarray((((shift - 1) ** 2).mean(-1) - noise)[:, 1:].mean((0, 1)))
+    if not np.isfinite(v).all():
+        raise ValueError(f"V has no value in the arms {np.flatnonzero(~np.isfinite(v)).tolist()}")
+    return v
 
 
 def parabola(v: Array) -> tuple[float | None, float]:
@@ -250,7 +255,8 @@ def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int], l
         ]
         right, wrong = (np.array([[[a[k] for a in f] for f in s] for s in sides]) for k in (0, 1))
         level = float(((right - wrong).sum(-1) / (right + wrong).sum(-1))[..., 0].mean())  # without correction
-        if min(first_rule.assignment(one, 1)) < ASSIGNED or level < LEAST_CONTRAST:
+        thin = float((right + wrong).min()) < 2  # a label whose contrast or variance has no value
+        if thin or min(first_rule.assignment(one, 1)) < ASSIGNED or level < LEAST_CONTRAST:
             left_out.append(place)
             out.append(None)
         else:

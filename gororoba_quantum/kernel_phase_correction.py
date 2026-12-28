@@ -181,15 +181,24 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
                     ready = False
                 ready = ready or (step[0] == "cz" and set(step[1]) == {first, second})
             if phase is None:
-                plays = [s[0] for s in own if s[0] != "measure"]
-                turn, wanted = ["rz", "sx", "rz"], int(member.split("-")[2][1:])
-                close = ["rz", *turn] if member.endswith("-y") else turn
+                bit, wanted = (int(part[1:]) for part in member.split("-")[1:3])
+                plays = [(s[0], s[2]) for s in own if s[0] != "measure"]
+                source = direct(bit, wanted, member[-1])
+                case = [
+                    (s.operation.name, float(s.operation.params[0]) if s.operation.name == "rz" else 0.0)
+                    for s in source.data
+                    if s.operation.name not in ("measure", "barrier") and source.find_bit(s.qubits[0]).index == PAIR[0]
+                ]
+                same = [n for n, _ in plays] == [n for n, _ in case]
+                turned = same and any(abs(a - b) > 1e-9 for (_, a), (_, b) in zip(plays, case, strict=True))
                 partner = [s[0] for s in steps if second in s[1] and s[0] not in ("cz", "measure")]
-                flip = ["x"] * int(member.split("-")[1][1:])
+                flip = ["x"] * bit
                 if partner != flip:
                     found.append(f"{member}: {second} plays {partner} beside the cz, not {flip}")
-                if plays != [*turn, *["cz"] * wanted, *close] or len(after) != wanted:
+                if not same or len(after) != wanted:
                     found.append(f"{member}: {first} plays {len(after)} cz with {second}, not {wanted} in a row")
+                if turned:
+                    found.append(f"{member}: a turn of {first} has another angle than the case")
             elif any(s is None or s[0] != "rz" or abs(s[2] - phase) > 1e-9 for s in after):
                 found.append(f"{member}: a cz of {first} and {second} without its rz({phase})")
         if len(set(counts)) != 1 or (phase is not None and not counts[0]):

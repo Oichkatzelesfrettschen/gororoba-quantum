@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 import pytest
 from qiskit import QuantumCircuit
+from qiskit.circuit.library import RZGate
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
@@ -278,6 +279,11 @@ def test_the_check_reads_the_repeated_cz() -> None:
             if step.operation.name not in ("measure", "barrier"):
                 whole.append(step.operation, [layout[row.find_bit(q).index] for q in step.qubits])
     require(not family.compiled_failures(record, [whole]), "the circuit of the case")
+    turned = whole.copy()
+    place = max(n for n, s in enumerate(turned.data) if s.operation.name == "cz") + 1
+    require(turned.data[place].operation.name == "rz", "the y reading starts with its turn")
+    turned.data[place] = turned.data[place].replace(operation=RZGate(np.pi / 2))
+    require(len(family.compiled_failures(record, [turned])) == 1, "the other sign of the y reading")
     lone = whole.copy()
     del lone.data[next(n for n, s in enumerate(lone.data) if s.operation.name == "x")]
     require(len(family.compiled_failures(record, [lone])) == 1, "qubit 39 left in 0")
@@ -312,6 +318,14 @@ def test_a_whole_job_with_the_phase_at_53_reads_as_predicted(tmp_path: Path) -> 
     phases = [p["direct"]["z"] for p in found["placements"]]
     require(abs(phases[0] + 0.14) < 0.005 and max(map(abs, phases[1:])) < 0.005, str(phases))
     require([p["qubit_of_wire"][0] for p in found["placements"]] == [53, 67, 109], str(found))
+
+
+def test_a_label_without_shots_leaves_no_verdict() -> None:
+    shape = (len(family.SIGNS), family.FORMS, len(family.PHASES), rule.LABELS)
+    right, wrong = np.full(shape, 80), np.full(shape, 48)
+    right[0, 1, 2, 5] = wrong[0, 1, 2, 5] = 0
+    with np.errstate(all="ignore"), pytest.raises(ValueError, match="V has no value"):
+        rule.placement(right, wrong)
 
 
 def test_the_check_refuses_a_further_rz_in_one_arm() -> None:
