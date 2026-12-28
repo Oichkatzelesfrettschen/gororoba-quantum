@@ -183,3 +183,20 @@ def test_clipping_with_equal_weights():
     paths = phase.path_audit(matched, row, bank, bank[0], np.arange(n + 1), np.arange(n), False)
     require(paths["top_saturated"] and paths["distinct"] >= 2 and paths["filled"] == 1, "saturated paths")
     require(paths["unbounded"]["max_error_px"] == 0 and paths["raw"]["trajectory"], "unclipped")
+
+
+def test_unclipped_peak_preserves_frame_scaling():
+    """One high-variance bin moves the raw peak. The scaled peak follows the other eleven."""
+    n = 12
+    y, x = np.indices((25, 25))
+    f = np.broadcast_to(((x + y) % 5).astype(float), (n, 25, 25)).copy()
+    f[:, 12, 12] = 70
+    f[:, 14, 14] = 10
+    f[0] *= 100
+    f[0, 14, 14] = 10000
+    bank = np.full((1, n + 1, 2), 12.0)
+    matched = list(range(n)), f, np.ones_like(f), bank[:, :n]
+    row = gv.peaks(matched)
+    row.update(raw_error=0.0, issued_error=0.0)
+    paths = phase.path_audit(matched, row, bank, bank[0], np.arange(n + 1), np.arange(n), False)
+    require(not paths["raw"]["trajectory"] and paths["unbounded"]["max_error_px"] == 0, "frame scaling")
