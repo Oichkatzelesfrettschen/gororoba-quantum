@@ -74,7 +74,8 @@ The three class misses, none reported as "undecided":
   are 45 km/s (stars), 21 km/s (galaxies) and 112 km/s (quasars, largest 473 km/s).
 - E keeps the template that fitted the unshifted star best, so it does not test the choice of a template.
 - E measures shifted minus unshifted velocity, so template zero points cancel; it is no test of absolute velocity.
-  The two spectra of a pair share one noise realization, and the 0 km/s point of each star is exact by construction.
+  The two spectra of a pair share one noise realization, and the 0 km/s point of each star is zero to rounding (3e-10 km/s) by construction.
+  The shift results were computed again after the variance of an interpolated flux was corrected.
 - C uses independent Gaussian noise from the inverse variances: no sky residuals and no correlated noise.
 - The galaxy and quasar template headers carry no vacuum flag; the analyzer takes them as vacuum, and the galaxy
   offset of 21 km/s is well below the 80 km/s of an air grid. The quasar offset, 112 km/s, is not, so an air grid is not

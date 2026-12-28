@@ -84,3 +84,15 @@ The first fix of the resampling also settles the 0.001 margin beside a masked pi
 | The median's error is too small by 138 times where a tenth of the pixels have 10,000 times less noise | boundary: the formula holds for many pixels of like noise, 0.97 to 1.02 in the reader's test |
 | Values within 1e-6 of an end count as inside | agree: that is the rounding of a round trip |
 | Disk fits and new tests | confirmed by the reader's own runs |
+
+## Advisor ruling on head 3f9919c41
+
+Ready for the merge question after three checks, each now run:
+
+| Check | Result |
+|---|---|
+| The 290 fresh files under the final grid rule | read without refusal; fresh-checks.json is identical |
+| Zero shifts that no longer return exactly 0 | 9 of 20, by at most 3e-10 km/s; the README says so |
+| Digests that bind an older version of a file of this branch | none |
+
+The tree changes reported during the agy reads are configuration entries of other worktrees in the shared repository.
