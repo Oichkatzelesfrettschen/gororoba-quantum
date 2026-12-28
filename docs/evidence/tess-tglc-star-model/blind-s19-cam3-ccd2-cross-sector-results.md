@@ -5,9 +5,10 @@ The peak is not seen in sector 20. The forced read of
 forward and 0.35 time reversed among 1,312 places, both predictions of the record hold, and its fourth outcome
 applies. At the 16 registered places the cutout recovers 12 of 16 injections at 0.50 e/s, 10 of 16 at 0.40 e/s
 and 5 of 16 at 0.26 e/s, the flux the cutout read assigns the peak: by the record's rule the read excludes a
-body of 0.50 e/s at 12 of 16 for the tracks injected and is undecided below it. An exploratory check made after
-the read shows that those places understate the reach at the family's own place, where the read recovers 16 of
-16 member tracks at 0.26 e/s, 8 of 16 at 0.20 e/s and 1 of 16 at 0.13 e/s.
+body of 0.50 e/s at 12 of 16 for the tracks injected and is undecided below it. Two exploratory controls at the
+family's own place, made after the read, agree: with a body subtracted along a member's track, the pixels left
+are an unlikely noise draw at 0.50 e/s (6 of 16 tracks below the 1 percent rank, 13 below the 5 percent rank)
+and an ordinary one at 0.26 e/s (none below the 5 percent rank).
 
 ## Runs
 
@@ -31,8 +32,9 @@ the read shows that those places understate the reach at the family's own place,
   `blind_s19_cross_search.py` at the same commit. Tables: [20-3-4/](blind-s19-cam3-ccd2/cross-sector/20-3-4/);
   [large-files.sha256](blind-s19-cam3-ccd2/cross-sector/large-files.sha256) pins the cubes, times and family
   files.
-- Exploratory, after the read: `inject1 DIR FLUX 16 --own` at 0.13, 0.2, 0.26 and 0.4 e/s, an option this change
-  adds to the scorer; the changed scorer writes the registered table at 0.26 e/s byte for byte.
+- Exploratory, after the read: `inject1 DIR FLUX 16 --own` at 0.13, 0.2, 0.26 and 0.4 e/s and
+  `subtract DIR FLUX 16` at 0, 0.13, 0.2, 0.26, 0.4 and 0.5 e/s, both added to the scorer by this change. The
+  changed scorer writes `forced.tsv`, `forced-places.tsv` and the registered table at 0.26 e/s byte for byte.
 - Seed: the normalization takes its 24 trial tracks by the engine's fixed seed, as the record states; the read
   takes no other random draw.
 
@@ -53,23 +55,27 @@ the read shows that those places understate the reach at the family's own place,
 - Z-1 holds: 12 of 16 at 0.50 e/s (the bound is 12), 10 of 16 at 0.40 e/s (the bound is 6), and 0 forward and 1
   reversed of the 16 uninjected places at p at or below 0.01 (the bound is 2).
 - Z-2 holds: p is 0.239. Noise meets this prediction 99 times in 100, so it carries little weight alone.
-- Outcome: not seen. The 16 uninjected places are each read once with finite ranks; neither rank reaches 0.01.
+- Outcome: not seen. The 16 uninjected places are each read once with finite ranks, and neither rank of the
+  family's place (0.239 forward, 0.353 reversed) reaches 0.01.
 - The registered outcome lowers the odds of a body by the ratio of the chance of "not seen" under noise, 0.99, to
   that under a body at the registered places: 11 of 16 at 0.26 e/s, 6 of 16 at 0.40 e/s and 4 of 16 at 0.50 e/s.
   The factors are 1.4, 2.6 and 4.0, with 95 percent binomial intervals of 1.1 to 2.4, 1.5 to 6.5 and 1.9 to 13.6
-  for 16 injections each.
+  for 16 injections each. The intervals treat the 16 injections as independent draws; they share one cube and
+  one normalization, seven lie on the contaminated rows of the next section, and none lies at the family's place,
+  so the intervals describe the registered places and are no interval on the odds at the family's place.
 
 ## The places are not alike
 
-The cutout is calibrated pixels without a star model. It holds a saturated column at cutout columns 8 and 9,
-rows 42 to 60 (about 109,000 e/s against a cutout median of 93 e/s), and bright stars in the rows below the
-family's. The scores of [forced-places.tsv](blind-s19-cam3-ccd2/cross-sector/20-3-4/forced-places.tsv) follow
-the rows of the offset:
+The cutout is calibrated pixels without a star model. By each pixel's median over the bins of the pinned cube,
+63 pixels of a saturated column exceed 100,000 e/s (cutout columns 7 to 10, rows 37 to 64, median 107,700 e/s)
+against a median pixel of 93 e/s, and 169 of the 232 pixels above 1,000 e/s lie in rows 44 and up, below the
+family's rows 33 to 43. The scores of
+[forced-places.tsv](blind-s19-cam3-ccd2/cross-sector/20-3-4/forced-places.tsv) follow the rows of the offset:
 
 | Offset rows | Places | Median forward | Median reversed | Registered injections recovered at 0.26, 0.40, 0.50 e/s |
 |---|---|---|---|---|
-| dy at or below -8 | 833 | 2.03 | 2.02 | 4, 7, 9 of the 9 places with dy at or below 0 |
-| dy from -7 to 7 | 735 | 2.24 | 2.21 | |
+| dy at or below -8 | 833 | 2.03 | 2.02 | 3, 5, 7 of 7 |
+| dy from -7 to 7 | 735 | 2.24 | 2.21 | 1, 2, 2 of 2 |
 | dy at or above 8 | 833 | 1.89 | 1.94 | 1, 3, 3 of 7 |
 
 By Chebyshev distance from the family's place (median, 90th and 99th percentile, linear interpolation):
@@ -81,7 +87,7 @@ By Chebyshev distance from the family's place (median, 90th and 99th percentile,
 
 - The places near the family's place score 0.3 to 0.4 above the far places in both time directions. A source
   that moves with the family raises the forward pass alone, so the excess is no sign of a body. The family's
-  score of 2.34 is the median of its 121 nearest places (2.37).
+  score of 2.34 lies 0.02 below the median of its 121 nearest places (2.37).
 - The first outside reader replayed the read on the CPU and reports the same 170 bins at every pixel and every
   stacked pixel at least 3 px inside the frame, so the cutout's edges do not cause the trend; the rows with the
   saturated column and the stars do. That replay is the reader's and is not rerun here.
@@ -89,27 +95,56 @@ By Chebyshev distance from the family's place (median, 90th and 99th percentile,
   The places of this cutout are therefore not exchangeable, which the record names as a hypothesis, and the
   registered counts mix a quiet band with a contaminated one.
 
-## Reach at the family's own place (exploratory)
+## The family's own place (exploratory)
 
-Chosen after the result, on the first reader's finding. Each of the 16 member tracks of the registered
-injections is injected at the family's own place, on the pixels as they are, and read by the registered
+Both controls were chosen after the result, on the readers' findings, and read the 16 member tracks of the
+registered injections at the family's own place.
+
+**Added flux.** `inject1 --own` adds a body along each track to the pixels as they are and reads the registered
 statistic and rank ([injections1-own-0.26.tsv](blind-s19-cam3-ccd2/cross-sector/20-3-4/injections1-own-0.26.tsv)
-and its neighbors):
+and its neighbors; the reversed rank is not computed for an injection):
 
-| Flux (e/s) | Recovered of 16 at p at or below 0.01 | Scores |
+| Flux added (e/s) | Recovered of 16 at p at or below 0.01 | Scores |
 |---|---|---|
 | 0.13 | 1 | 2.56 to 3.25 |
 | 0.20 | 8 | 2.80 to 3.73 |
 | 0.26 | 16 | 3.17 to 4.14 |
 | 0.40 | 16 | 3.90 to 5.04 |
 
-- The counts are the reach of the read at this place given the score it already has (2.34, above 76 percent of
-  the far places). They are no power: a place with a lower noise draw needs more flux, and the 16 injections
-  share one set of pixels.
-- Each injection follows a member's track exactly. A body between members lies within 1 px of one (median 0.24
-  px), a loss these injections do not measure.
-- A body of 0.26 e/s on a member track would have left the place at 3.2 to 4.1, above the 99th percentile of
-  every ring; the place scores 2.34. A body of 0.13 to 0.20 e/s is not reached.
+- The table is the response of the place to flux added on top of what it holds. It is no exclusion: were a body
+  of 0.26 e/s present, the score of 2.34 would already include it, and the injection would read a body of 0.52
+  e/s. It shows that the place responds to a member track, where seven of the registered places are damped.
+
+**Subtracted flux.** `subtract` removes a body of the given flux along one track; were that body present, the
+pixels left are noise alone. The track's score there is ranked from below among the same track's scores at the
+1,312 places beyond the exclusion; a low rank says how far the noise would have had to fall for the body to
+leave the score observed ([subtracted-own-0.5.tsv](blind-s19-cam3-ccd2/cross-sector/20-3-4/subtracted-own-0.5.tsv)
+and its neighbors). The midpoint pixel is the track's own pixel:
+
+| Flux subtracted (e/s) | Median midpoint score | Median rank from below | Tracks of 16 at or below 0.01 | At or below 0.05 |
+|---|---|---|---|---|
+| 0 | 1.09 | 0.84 | 0 | 0 |
+| 0.13 | 0.22 | 0.53 | 0 | 0 |
+| 0.20 | -0.25 | 0.35 | 0 | 0 |
+| 0.26 | -0.64 | 0.22 | 0 | 0 |
+| 0.40 | -1.53 | 0.05 | 0 | 8 |
+| 0.50 | -2.22 | 0.02 | 6 | 13 |
+
+- A body of 0.50 e/s on a member track needs a noise draw below the 1 percent rank on 6 of 16 tracks and below
+  the 5 percent rank on 13; at 0.40 e/s the counts are 0 and 8; at 0.26 e/s and below no track falls under the 5
+  percent rank. The control disfavors 0.50 e/s, leaves 0.40 e/s marginal and does not exclude 0.26 e/s, the
+  same reading as the registered read.
+- Two predictions were stamped before each run and one clause of each failed. The first run ranked the forced
+  score, the largest of 3 by 3 pixels, and predicted at least 8 of 16 tracks below the 1 percent rank at 0.50
+  e/s; it found none at any flux (smallest rank 0.055), because after a subtraction the maximum moves to a
+  corner pixel: the forced score falls by 0.95 at 0.40 e/s where the midpoint falls by 2.62. The second run
+  predicted at most 4 of 16 midpoint scores below the 1 percent rank at 0.50 e/s and found 6. The tables carry
+  both statistics.
+- As observed, every track's midpoint score ranks in the upper part of its far places (0.61 to 0.99 from
+  below), the excess of the ring table again. The far places include the contaminated rows, whose scores are
+  lower, so the ranks from below are too large and the control errs toward not excluding.
+- Each track is a member's exact track and the body a Gaussian of the search's width. A body between members
+  lies within 1 px of one (median 0.24 px); neither control measures that loss.
 
 ## Differences from the rehearsal
 
@@ -129,8 +164,11 @@ and its neighbors):
 The peak remains the forward maximum of its sector 19 CCD with a chance expectation of 0.59 for a larger one, a
 score carried by the last third of the first orbit, a reversed maximum of its core 6.7 px away, and no detection
 in sector 20. By the registered rule the read excludes a body of 0.50 e/s at 12 of 16 and decides nothing below
-it; by the exploratory check a body of 0.26 e/s on a member track would have been recovered at the family's own
-place. No evidence favors a body. A body fainter than about 0.2 e/s is not reached by this cutout.
+it, and the exploratory subtraction at the family's own place reads the same: 0.50 e/s is disfavored and 0.26
+e/s, the flux the sector 19 cutout assigns the peak, is not excluded. No evidence favors a body, and this
+cutout does not decide whether one of 0.26 e/s is there.
 
-Not run: an injection between members, a read with the bright pixels masked or a star model subtracted, and the
-star-model pipeline on the whole sector 20 CCD, the read that would reach the fainter fluxes.
+Not run: an injection between members; a read of this cutout with the bright pixels masked or a star model
+subtracted, which costs no download and would show whether the bright rows cause the differences between
+places and how far the reach improves; and the star-model pipeline on the whole sector 20 CCD, which the
+prediction record names as the read expected to test 0.26 e/s.

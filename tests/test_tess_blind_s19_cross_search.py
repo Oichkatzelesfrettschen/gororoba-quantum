@@ -389,6 +389,30 @@ class BundlePlacesTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "--own takes a flux above 0"):
             cs.inject1_cmd(Path("unread"), 0.0, 16, own=True)
 
+    def test_member_places_reads_the_midpoint_moved_by_each_offset(self) -> None:
+        scores = np.arange(30.0).reshape(5, 6)
+        scores[0, 0] = -np.inf
+        grid = cs.member_places(scores, np.array([1, 2]), reach=2)
+        self.assertEqual(grid.shape, (5, 5))
+        self.assertEqual(grid[2, 2], scores[2, 1])
+        self.assertEqual(grid[2 + 1, 2 + 2], scores[3, 3])
+        self.assertEqual(grid[2 - 2, 2 + 0], scores[0, 1])
+        self.assertTrue(np.isnan(grid[2 - 2, 2 - 1]))
+        self.assertTrue(np.isnan(grid[2, 2 - 2]))
+        self.assertTrue(np.isnan(cs.member_places(scores, np.array([40, 40]), reach=2)).all())
+
+    def test_low_rank_counts_the_far_places_at_or_below_the_middle(self) -> None:
+        grid = np.full((9, 9), np.nan)
+        grid[4, 4] = 1.0
+        grid[0, 0], grid[0, 8], grid[8, 0], grid[8, 8] = 0.5, 1.0, 2.0, 3.0
+        grid[4, 5] = -9.0
+        score, p_low, places = cs.low_rank(grid, 2)
+        self.assertEqual((score, places), (1.0, 4))
+        self.assertAlmostEqual(p_low, 3 / 5)
+        self.assertTrue(np.isnan(cs.low_rank(np.full((9, 9), np.nan), 2)[1]))
+        with self.assertRaisesRegex(SystemExit, "flux of 0 or more"):
+            cs.subtract_cmd(Path("unread"), -0.1, 16)
+
     def test_the_injected_places_are_distinct_and_inside_the_offset_square(self) -> None:
         self.assertEqual(len(set(cs.INJECT_PLACES)), 16)
         for dx, dy in cs.INJECT_PLACES:
