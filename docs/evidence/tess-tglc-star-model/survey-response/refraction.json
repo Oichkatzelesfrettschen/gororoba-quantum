@@ -1,0 +1,50 @@
+{
+ "folds": [
+  {
+   "held": 2021,
+   "pairs": 22,
+   "fixed": 19.80577461837828,
+   "zenith": 19.440921190944273,
+   "zero": 19.443555982905004,
+   "coefficient": -0.001153047645355876
+  },
+  {
+   "held": 2022,
+   "pairs": 36,
+   "fixed": 20.8122273914081,
+   "zenith": 20.5936675992181,
+   "zero": 20.527499216903834,
+   "coefficient": -0.11086801893781041
+  },
+  {
+   "held": 2023,
+   "pairs": 37,
+   "fixed": 28.416308158898925,
+   "zenith": 27.85469053308097,
+   "zero": 27.90593127771087,
+   "coefficient": -0.03575862247761556
+  },
+  {
+   "held": 2024,
+   "pairs": 37,
+   "fixed": 27.83933192891437,
+   "zenith": 27.87204648864467,
+   "zero": 27.512892044512434,
+   "coefficient": -0.1727007173024998
+  },
+  {
+   "held": 2025,
+   "pairs": 29,
+   "fixed": 19.695821554033213,
+   "zenith": 19.52445509756154,
+   "zero": 19.53351183069009,
+   "coefficient": -0.08248581239523158
+  }
+ ],
+ "totals": {
+  "fixed": 116.56946365163289,
+  "zenith": 115.28578090944956,
+  "zero": 114.92339035272224
+ },
+ "scope": "Exploratory signed flux gradients in reference units per arcsec. Weights proxy gradient precision. Seeing, detector rotation and star colors remain unmodeled."
+}

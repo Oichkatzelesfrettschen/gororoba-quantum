@@ -1,0 +1,10 @@
+r: PSF sigma 0.62 arcsec from 117 stars, noise 0.0300 nanomaggies a pixel, clear share 0.98, S of the body in the open 8.90
+g: PSF sigma 0.55 arcsec from 91 stars, noise 0.0222 nanomaggies a pixel, clear share 0.98, S of the body in the open 7.27
+free peak: S 9.07 at -0.40 -0.50 arcsec, flux 0.79 of the body's, place error 0.14
+Pan-STARRS1 stack g: largest S within 1 arcsec 1.2; a fixed source of the body's flux 11.0
+Pan-STARRS1 stack r: largest S within 1 arcsec 5.9; a fixed source of the body's flux 17.0
+Pan-STARRS1 55000 to 56100: S 9.76, offset 0.57 0.12, error 0.12
+Pan-STARRS1 56100 to 56400: S 7.25, offset 0.25 0.14, error 0.14
+Pan-STARRS1 56400 to 57100: S 9.27, offset 0.22 0.07, error 0.13
+ZTF and Pan-STARRS1: chi-square 7.9 on 16, a 39.3905 +- 0.0039 au, e 0.10776 +- 0.00007
+with SDSS: chi-square 13.6 on 18, a 39.3919 +- 0.0037 au, e 0.10778 +- 0.00006

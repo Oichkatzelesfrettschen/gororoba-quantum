@@ -1,0 +1,142 @@
+{
+ "retry_sha256": "97c0912272fdfb7d2ff364b28b7a7dbf84ef910db5d56e050d511475bdb1b6a1",
+ "result_sha256": "2e32a72b7c0b00db91c22f9fc01ae5de59d62210051cd6c1f5f39665b8dbb837",
+ "start_utc": "2026-12-27T23:11:42Z",
+ "finish_utc": "2026-12-27T23:28:57Z",
+ "invocation": "Run the registered command under ulimit -t 300 and /usr/bin/time -v timeout -k 10 1200 with stdout and stderr combined. Remove the path-bearing command line from the timing log.",
+ "verification": "The process reads the 335 inputs once and emits the result only after a byte-identical second calculation from the same in-memory frames. The first 300 second wall timeout issued no result.",
+ "pressure_window_seconds": [
+  10,
+  60,
+  300
+ ],
+ "linux_pressure_some_percent": [
+  {
+   "utc": "2026-12-27T23:11:42Z",
+   "cpu": [
+    55.04,
+    59.74,
+    48.81
+   ],
+   "io": [
+    10.09,
+    9.79,
+    24.76
+   ]
+  },
+  {
+   "utc": "2026-12-27T23:17:05Z",
+   "cpu": [
+    74.84,
+    72.89,
+    64.27
+   ],
+   "io": [
+    16.85,
+    19.44,
+    20.94
+   ]
+  },
+  {
+   "utc": "2026-12-27T23:28:57Z",
+   "cpu": [
+    48.09,
+    39.7,
+    55.07
+   ],
+   "io": [
+    2.63,
+    10.45,
+    12.71
+   ]
+  }
+ ],
+ "accounting": {
+  "User time (seconds)": "180.74",
+  "System time (seconds)": "91.57",
+  "Percent of CPU this job got": "26%",
+  "Elapsed (wall clock) time (h:mm:ss or m:ss)": "17:15.02",
+  "Average shared text size (kbytes)": "0",
+  "Average unshared data size (kbytes)": "0",
+  "Average stack size (kbytes)": "0",
+  "Average total size (kbytes)": "0",
+  "Maximum resident set size (kbytes)": "987984",
+  "Average resident set size (kbytes)": "0",
+  "Major (requiring I/O) page faults": "156422",
+  "Minor (reclaiming a frame) page faults": "14591166",
+  "Voluntary context switches": "140579",
+  "Involuntary context switches": "509679",
+  "Swaps": "0",
+  "File system inputs": "6078104",
+  "File system outputs": "304",
+  "Socket messages sent": "0",
+  "Socket messages received": "0",
+  "Signals delivered": "0",
+  "Page size (bytes)": "4096",
+  "Exit status": "0"
+ },
+ "worker_progress": [
+  "Comparing temporal weighting and solver limits",
+  "historical site 12 complete, worker CPU 6.51s",
+  "historical site 0 complete, worker CPU 7.47s",
+  "historical site 1 complete, worker CPU 10.55s",
+  "historical site 3 complete, worker CPU 15.26s",
+  "historical site 15 complete, worker CPU 19.82s",
+  "historical site 6 complete, worker CPU 25.31s",
+  "historical site 25 complete, worker CPU 28.79s",
+  "historical site 19 complete, worker CPU 31.27s",
+  "boundary site 18 complete, worker CPU 32.16s",
+  "fresh site 0 complete, worker CPU 36.00s",
+  "historical site 21 complete, worker CPU 40.09s",
+  "fresh site 1 complete, worker CPU 41.15s",
+  "fresh site 6 complete, worker CPU 41.93s",
+  "fresh site 7 complete, worker CPU 42.72s",
+  "fresh site 2 complete, worker CPU 44.39s",
+  "fresh site 8 complete, worker CPU 47.03s",
+  "fresh site 3 complete, worker CPU 48.69s",
+  "fresh site 9 complete, worker CPU 50.06s",
+  "fresh site 4 complete, worker CPU 49.50s",
+  "fresh site 5 complete, worker CPU 53.24s",
+  "fresh site 10 complete, worker CPU 55.19s",
+  "fresh site 11 complete, worker CPU 58.66s",
+  "fresh site 14 complete, worker CPU 58.05s",
+  "fresh site 15 complete, worker CPU 62.96s",
+  "fresh site 12 complete, worker CPU 65.92s",
+  "fresh site 16 complete, worker CPU 68.25s",
+  "fresh site 13 complete, worker CPU 70.72s",
+  "fresh site 17 complete, worker CPU 72.85s",
+  "fresh site 18 complete, worker CPU 75.27s",
+  "fresh site 19 complete, worker CPU 79.06s",
+  "Comparing temporal weighting and solver limits",
+  "historical site 0 complete, worker CPU 76.33s",
+  "historical site 12 complete, worker CPU 81.69s",
+  "historical site 1 complete, worker CPU 78.41s",
+  "historical site 3 complete, worker CPU 81.78s",
+  "historical site 15 complete, worker CPU 93.92s",
+  "historical site 6 complete, worker CPU 89.97s",
+  "historical site 25 complete, worker CPU 93.04s",
+  "boundary site 18 complete, worker CPU 96.53s",
+  "historical site 19 complete, worker CPU 103.66s",
+  "fresh site 0 complete, worker CPU 100.20s",
+  "fresh site 1 complete, worker CPU 104.28s",
+  "historical site 21 complete, worker CPU 112.08s",
+  "fresh site 2 complete, worker CPU 108.33s",
+  "fresh site 6 complete, worker CPU 112.87s",
+  "fresh site 7 complete, worker CPU 113.68s",
+  "fresh site 3 complete, worker CPU 111.74s",
+  "fresh site 4 complete, worker CPU 112.49s",
+  "fresh site 8 complete, worker CPU 117.24s",
+  "fresh site 9 complete, worker CPU 119.40s",
+  "fresh site 5 complete, worker CPU 115.20s",
+  "fresh site 10 complete, worker CPU 122.14s",
+  "fresh site 14 complete, worker CPU 118.03s",
+  "fresh site 11 complete, worker CPU 123.78s",
+  "fresh site 15 complete, worker CPU 120.68s",
+  "fresh site 16 complete, worker CPU 123.19s",
+  "fresh site 12 complete, worker CPU 128.34s",
+  "fresh site 17 complete, worker CPU 126.10s",
+  "fresh site 13 complete, worker CPU 130.82s",
+  "fresh site 18 complete, worker CPU 131.19s",
+  "fresh site 19 complete, worker CPU 136.26s"
+ ]
+}

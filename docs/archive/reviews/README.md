@@ -540,4 +540,5 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [rice-laughlin-forced/reconciliation.md](rice-laughlin-forced/reconciliation.md) | agy Neon high on the first read, an OpenCode free reader on the resolved head, then the Advisor, on the forced reads at the eleven sector 19 places of Rice and Laughlin 2020 and their positive control at 2010 WD81 |
 | [Matched Kingston epochs](kingston-matched-epochs/record.md) | Archived circuit identity, paired scheduling, and executor timing admission |
 | [TESS GLS replay cost](tess-gls-replay-cost/record.md) | Bounded Walsh reuse, Huber invariants and rank-command startup |
+| [TESS Huber breakpoints](tess-huber-breakpoints/record.md) | Checked direct robust scoring and loaded replay costs |
 | [docs-evidence-script-types/reconciliation.md](docs-evidence-script-types/reconciliation.md) | agy Neon high, a free OpenCode reader on the resolved head, the Advisor and one hosted Codex round on the type annotations of sixteen evidence scripts and the pinned bench script's own gate invocation |

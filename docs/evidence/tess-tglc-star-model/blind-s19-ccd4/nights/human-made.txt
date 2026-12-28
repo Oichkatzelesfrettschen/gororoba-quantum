@@ -1,0 +1,35 @@
+1. An orbit about the Earth
+  24.3 arcsec a day needs a radius of 5.99e+07 km, 40 times the Earth's reach
+  102.4 arcsec a day needs a radius of 2.29e+07 km, 15 times the Earth's reach
+  low orbit, 550 km: 225.8 arcsec a second, a trail of 6775 arcsec in a 30 s exposure
+  geostationary: 15.0 arcsec a second, a trail of 451 arcsec in a 30 s exposure
+  TESS, 38 to 59 Earth radii: 1.1 arcsec a second, a trail of 33 arcsec in a 30 s exposure
+2. Distance held, all else free: least chi-square on 11 degrees of freedom
+  0.02 au: 7.29e+10
+  0.1 au: 2.5e+11
+  0.5 au: 3.34e+10
+  1.0 au: 1.8e+11
+  5.0 au: 1.47e+10
+  20.0 au: 2.75e+08
+  30.0 au: 1.27e+07
+  34.0 au: 9.14e+04
+  34.3 au: 7.34e+03
+  34.38 au: 813
+  34.4 au: 206
+  34.41 au: 55.5
+  34.42 au: 6.39
+  34.43 au: 58.7
+  34.5 au: 3.25e+03
+  35.0 au: 1.66e+05
+  degrees from the Sun by season: 121, 159, 157, 149, 129, 144, 159, 121
+3. Size
+  H about 6.7: 62 km across at albedo 1.0
+  H about 6.7: 139 km across at albedo 0.2
+  H about 6.7: 219 km across at albedo 0.08
+  a perfect white object 30 m across at that distance would have magnitude 39
+4. Craft that leave the solar system, from Palomar
+  Voyager 1: 128.3 and 127.4 degrees away, at 144 and 169 au
+  Voyager 2: 146.2 and 152.1 degrees away, at 119 and 141 au
+  Pioneer 10: 13.8 and 16.7 degrees away, at 121 and 139 au
+  Pioneer 11: 141.0 and 148.1 degrees away, at 99 and 116 au
+  New Horizons: 148.1 and 156.5 degrees away, at 43 and 63 au
