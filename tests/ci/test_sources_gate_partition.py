@@ -354,6 +354,37 @@ def test_a_named_source_imports_a_sibling_that_neither_command_names() -> None:
         raise AssertionError(f"{probe} no longer imports boost_family; name another instance or drop the sentence")
 
 
+PACKAGE_IMPORT = re.compile(
+    r"^[ \t]*(?:from[ \t]+gororoba_quantum\.(\w+)[ \t]+import|import[ \t]+gororoba_quantum\.(\w+))", re.MULTILINE
+)
+BARE_IMPORT = re.compile(r"^[ \t]*(?:import|from)[ \t]+(\w+)", re.MULTILINE)
+
+
+def modules_imported_under_two_names(texts: dict[str, str], package: set[str]) -> dict[str, tuple[str, str]]:
+    """Package modules that one source imports bare and another through the package, each with one such source."""
+    bare: dict[str, str] = {}
+    qualified: dict[str, str] = {}
+    for source in sorted(texts):
+        for name in set(BARE_IMPORT.findall(texts[source])) & package:
+            bare.setdefault(name, source)
+        for groups in PACKAGE_IMPORT.findall(texts[source]):
+            for name in set(groups) & package:
+                qualified.setdefault(name, source)
+    return {name: (bare[name], qualified[name]) for name in sorted(bare.keys() & qualified.keys())}
+
+
+def test_no_gate_source_imports_a_package_module_under_a_second_name() -> None:
+    """mypy stops a pass that reads one file as two modules: gororoba_quantum/parallel.py is `parallel` to a source
+    that puts the package directory on its path and `gororoba_quantum.parallel` to one that imports it through the
+    package, and the gate's sources take the first form."""
+    package = {path.stem for path in (ROOT / "gororoba_quantum").glob("*.py")} - {"__init__"}
+    texts = {source: (ROOT / source).read_text(encoding="utf-8") for source in gate_sources()}
+    _same(modules_imported_under_two_names(texts, package), {})
+    planted = {"a.py": "import parallel\n", "b.py": "    from gororoba_quantum.parallel import ordered_map\n"}
+    _same(modules_imported_under_two_names(planted, {"parallel"}), {"parallel": ("a.py", "b.py")})
+    _same(modules_imported_under_two_names({"a.py": "import parallel\n"}, {"parallel"}), {})
+
+
 def test_the_excludes_are_the_ones_this_reader_parses() -> None:
     # sources() reads `--exclude PATTERN` alone; another spelling or a configured exclude would hide files from it.
     command = gate_command()

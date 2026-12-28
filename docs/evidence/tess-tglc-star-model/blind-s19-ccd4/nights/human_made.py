@@ -23,8 +23,8 @@ from scipy.optimize import least_squares
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "astrometry"))
 import second_fit as fit  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
-from gororoba_quantum.parallel import ordered_map  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
 
 EARTH_GM = 398600.4418  # km^3 s^-2
 HILL_KM = 1.496e6
