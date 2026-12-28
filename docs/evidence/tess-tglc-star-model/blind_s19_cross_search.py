@@ -19,6 +19,12 @@ inject1 DIR FLUX N    N injections of FLUX e/s, one track in one copy of the cub
                       the family's own, each read like forced at its place; FLUX 0 reads the places uninjected.
                       With --own every injection lies at the family's own place, on the pixels as they are, and the
                       table is injections1-own-FLUX.tsv.
+                      With --places=FILE the members and places are the rows of FILE (a table of clear), and
+                      the table is injections1-STEM-FLUX.tsv for the file's stem.
+clear DIR N           clear-places.tsv of a masked DIR: for each of N evenly spaced members the nearest place of the
+                      registered ring where its track meets no masked pixel.
+mask DIR OUT T G      a copy of DIR at OUT with every pixel whose median over the bins exceeds T e/s, grown by G px,
+                      empty in every bin; forced, inject1 and subtract read OUT like any cutout directory.
 subtract DIR FLUX N   FLUX e/s subtracted along each of N member tracks at the family's own place; the track's score
                       there, ranked from below among its scores at the far places; writes subtracted-own-FLUX.tsv.
 
@@ -631,6 +637,130 @@ def inject_places(count: int, own: bool) -> tuple[tuple[int, int], ...]:
     return ((0, 0),) * count if own else INJECT_PLACES[:count]
 
 
+def bright_mask(cube: np.ndarray, threshold: float, grow: int) -> np.ndarray:
+    """The pixels whose median over the bins with data exceeds threshold e/s, grown by grow px (Chebyshev)."""
+    from scipy.ndimage import maximum_filter
+
+    some = (~np.isnan(cube)).any(axis=0)
+    median = np.full(cube.shape[1:], -np.inf)
+    median[some] = np.nanmedian(cube[:, some], axis=0)
+    bright = median > threshold
+    return maximum_filter(bright, size=2 * grow + 1, mode="constant", cval=False) if grow else bright
+
+
+def mask_cmd(directory: Path, out: Path, threshold: float, grow: int) -> None:
+    """A copy of a cutout directory with the bright pixels of bright_mask empty in every bin. A masked pixel adds
+    no data to the temporal modes, the variance floor or the matched filter. The filter still gives a masked pixel a
+    score from the unmasked pixels inside its 11 x 11 kernel, at the weight they carry, and such a bin counts toward
+    a track's coverage; a flux injected onto a masked pixel is lost with it. The mask is a function of the pixels'
+    medians alone, so it is fixed before any score."""
+    import hashlib
+    import shutil
+
+    if grow < 0 or threshold <= 0:
+        raise SystemExit("mask takes a threshold above 0 and a growth of 0 or more")
+    out = Path(out)
+    if out.exists():
+        raise SystemExit(f"{out} exists; a masked copy is written once")
+    source = Path(directory) / "cube.npy"
+    cube = np.load(source)
+    mask = bright_mask(cube, threshold, grow)
+    if mask.all():
+        raise SystemExit("the mask covers every pixel")
+    out.mkdir(parents=True)
+    np.save(out / "cube.npy", np.where(mask[None], np.nan, cube).astype(cube.dtype))
+    for name in ("time.npy", "origin.json", "family.npz"):
+        shutil.copyfile(Path(directory) / name, out / name)
+    record = {
+        "source_cube_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "threshold_e_per_s": threshold,
+        "grow_px": grow,
+        "masked_pixels": int(mask.sum()),
+        "pixels": int(mask.size),
+        "masked_rows": [int(v) for v in mask.sum(axis=1)],
+    }
+    (out / "mask.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(f"masked {record['masked_pixels']} of {record['pixels']} pixels above {threshold:g} e/s grown by {grow} px")
+
+
+def ring_places(radius: int = 16) -> list[tuple[int, int]]:
+    """Every integer offset (dx, dy) at Chebyshev distance radius, the ring that holds INJECT_PLACES."""
+    span = range(-radius, radius + 1)
+    return [(dx, dy) for dy in span for dx in span if max(abs(dx), abs(dy)) == radius]
+
+
+def masked_bins(track: np.ndarray, mask: np.ndarray, at: tuple[int, int]) -> int:
+    """The bins in which the 3 x 3 pixels about a track's pixel, moved by at = (dx, dy), hold a masked pixel or
+    leave the frame."""
+    ny, nx = mask.shape
+    padded = np.ones((ny + 2, nx + 2), dtype=bool)
+    padded[1:-1, 1:-1] = mask
+    x = np.rint(track[:, 0]).astype(np.int64) + at[0]
+    y = np.rint(track[:, 1]).astype(np.int64) + at[1]
+    inside = (x >= 1) & (x < nx - 1) & (y >= 1) & (y < ny - 1)
+    hit = ~inside
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            hit |= padded[np.clip(y + oy + 1, 0, ny + 1), np.clip(x + ox + 1, 0, nx + 1)]
+    return int(hit.sum())
+
+
+def clear_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Per pick k, (dx, dy, masked bins at INJECT_PLACES[k], clear): the place of the ring nearest INJECT_PLACES[k]
+    (Chebyshev, then smaller dx, then smaller dy) where the member's track has no masked bin by masked_bins and
+    that no earlier pick took; clear is 0, with the registered place kept, when the ring holds none. The rule reads
+    the mask and the tracks alone."""
+    taken: set[tuple[int, int]] = set()
+    rows = []
+    for m, (dx0, dy0) in zip(picks, INJECT_PLACES, strict=False):
+        order = sorted(ring_places(), key=lambda p: (max(abs(p[0] - dx0), abs(p[1] - dy0)), p[0], p[1]))
+        found = next((p for p in order if p not in taken and masked_bins(pixels[m], mask, p) == 0), None)
+        if found is not None:
+            taken.add(found)
+        dx, dy = found if found is not None else (dx0, dy0)
+        rows.append((dx, dy, masked_bins(pixels[m], mask, (dx0, dy0)), int(found is not None)))
+    return rows
+
+
+def clear_cmd(directory: Path, count: int) -> None:
+    """clear-places.tsv of a masked cutout directory: for each of count evenly spaced members the place of
+    clear_places, beside its registered place and the bins that place loses to the mask; and the bins the family's
+    members lose at the family's own place."""
+    if not 1 <= count <= len(INJECT_PLACES):
+        raise SystemExit(f"clear takes 1 to {len(INJECT_PLACES)} members")
+    data = load_dir(directory)
+    mask = ~np.isfinite(data["cube"]).any(axis=0)
+    picks = spaced_members(data, count)
+    lines = ["member\tdx\tdy\tregistered_dx\tregistered_dy\tmasked_bins_registered\tclear\n"]
+    rows = clear_places(data["pixels"], mask, picks)
+    for m, (dx0, dy0), (dx, dy, lost, clear) in zip(picks, INJECT_PLACES, rows, strict=False):
+        lines.append(f"{m}\t{dx}\t{dy}\t{dx0}\t{dy0}\t{lost}\t{clear}\n")
+    (Path(directory) / "clear-places.tsv").write_text("".join(lines))
+    finite = np.nonzero(np.isfinite(data["pixels"]).all(axis=(1, 2)))[0]
+    own = sorted(masked_bins(data["pixels"][m], mask, (0, 0)) for m in finite)
+    bins = data["cube"].shape[0]
+    print(f"masked pixels: {int(mask.sum())} of {mask.size}; bins with data: {bins}")
+    print(f"clear places: {sum(row[3] for row in rows)} of {count}")
+    print(f"own place, masked bins per member: least {own[0]}, median {own[len(own) // 2]}, most {own[-1]}")
+
+
+def read_places(path: Path) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
+    """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row. A table
+    is refused when it names a place twice or when its clear column marks a row 0, the registered place that
+    clear_cmd keeps for a member with no clear place on the ring."""
+    lines = Path(path).read_text().splitlines()
+    rows = [line.split("\t") for line in lines[1:]]
+    if not rows:
+        raise SystemExit(f"{path} holds no place")
+    header = lines[0].split("\t")
+    if "clear" in header and any(row[header.index("clear")] != "1" for row in rows):
+        raise SystemExit(f"{path} holds a place that is not clear")
+    places = tuple((int(row[1]), int(row[2])) for row in rows)
+    if len(set(places)) != len(places):
+        raise SystemExit(f"{path} names a place twice")
+    return np.array([int(row[0]) for row in rows]), places
+
+
 def low_counts(ranks: list[float]) -> tuple[int, int]:
     """(low, read): the ranks at or below ALPHA and the finite ranks; a track with no score or no far place has a
     NaN rank and is unread, which is no rank above ALPHA."""
@@ -674,7 +804,7 @@ def subtract_cmd(directory: Path, flux: float, count: int) -> None:
         raise SystemExit(f"{count - read} of {count} tracks have no rank: the control is unread for them")
 
 
-def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False) -> None:
+def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, table: Path | None = None) -> None:
     """Power of the forced read: flux e/s along one member's track moved to one of INJECT_PLACES, in its own copy
     of the cube, read as forced_cmd reads the family's place; count evenly spaced members take the first count
     places. Flux 0 reads the same places without an injection, forward and time reversed. With own, each track
@@ -684,12 +814,19 @@ def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False) -> 
         raise SystemExit(f"inject1 takes 1 to {len(INJECT_PLACES)} injections")
     if own and not flux:
         raise SystemExit("inject1 --own takes a flux above 0; forced reads the place without one")
+    if own and table is not None:
+        raise SystemExit("inject1 takes --own or --places, not both")
     data = load_dir(directory)
-    picks = spaced_members(data, count)
+    if table is None:
+        picks, at = spaced_members(data, count), inject_places(count, own)
+    else:
+        picks, at = read_places(table)
+        if len(picks) != count:
+            raise SystemExit(f"{table} holds {len(picks)} places, not {count}")
     lines = ["member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"]
     hits = reverse_hits = 0
     plain = None if flux else (bundle_places(data, data["cube"]), bundle_places(data, data["cube"], reverse=True))
-    for m, (dx, dy) in zip(picks, inject_places(count, own), strict=True):
+    for m, (dx, dy) in zip(picks, at, strict=True):
         p_reverse = float("nan")
         if plain is None:
             track = data["pixels"][m] + np.array([dx, dy], dtype=data["pixels"].dtype)
@@ -702,7 +839,8 @@ def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False) -> 
         hit = bool(np.isfinite(p) and p <= ALPHA)
         hits += hit
         lines.append(f"{m}\t{dx}\t{dy}\t{score:.4f}\t{p:.6f}\t{places}\t{p_reverse:.6f}\t{int(hit)}\n")
-    name = f"injections1-own-{flux:g}.tsv" if own else f"injections1-{flux:g}.tsv"
+    tag = "own-" if own else f"{Path(table).stem}-" if table is not None else ""
+    name = f"injections1-{tag}{flux:g}.tsv"
     (Path(directory) / name).write_text("".join(lines))
     print(f"flux {flux:g} e/s: {hits} of {len(picks)} at p <= {ALPHA}")
     if plain is not None:
@@ -837,6 +975,15 @@ def main() -> None:
     h.add_argument("flux", type=float)
     h.add_argument("count", type=int)
     h.add_argument("--own", action="store_true")
+    h.add_argument("--places", type=Path)
+    h = sub.add_parser("clear")
+    h.add_argument("dir", type=Path)
+    h.add_argument("count", type=int)
+    h = sub.add_parser("mask")
+    h.add_argument("dir", type=Path)
+    h.add_argument("out", type=Path)
+    h.add_argument("threshold", type=float)
+    h.add_argument("grow", type=int)
     h = sub.add_parser("subtract")
     h.add_argument("dir", type=Path)
     h.add_argument("flux", type=float)
@@ -853,7 +1000,11 @@ def main() -> None:
     elif a.cmd == "forced":
         forced_cmd(a.dir)
     elif a.cmd == "inject1":
-        inject1_cmd(a.dir, a.flux, a.count, a.own)
+        inject1_cmd(a.dir, a.flux, a.count, a.own, a.places)
+    elif a.cmd == "clear":
+        clear_cmd(a.dir, a.count)
+    elif a.cmd == "mask":
+        mask_cmd(a.dir, a.out, a.threshold, a.grow)
     elif a.cmd == "subtract":
         subtract_cmd(a.dir, a.flux, a.count)
     else:
