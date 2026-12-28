@@ -33,13 +33,13 @@ from spectra.classify import UNDECIDED  # noqa: E402
 LIGHT = 299792.458
 QUERY = (
     "select specObjID,plate,mjd,fiberid,class,z from {table} where programname='legacy' "
-    "and plate between 266 and 3000 and specObjID % 997 = 0 and {rule}"
+    "and plate between 266 and 3000 and {rule}"
 )
 # kind: table, rule, first rank kept, count. Ranks 0 to 29 of stars and galaxies are the first study's.
 KINDS = {
-    "STAR": ("specObj", "zwarning=0 and class='STAR'", 30, 60),
-    "GALAXY": ("specObj", "zwarning=0 and class='GALAXY'", 30, 30),
-    "SKY": ("specObjAll", "sourceType='SKY'", 0, 200),
+    "STAR": ("specObj", "specObjID % 997 = 0 and zwarning=0 and class='STAR'", 30, 60),
+    "GALAXY": ("specObj", "specObjID % 997 = 0 and zwarning=0 and class='GALAXY'", 30, 30),
+    "SKY": ("specObjAll", "specObjID % 97 = 0 and sourceType='SKY'", 0, 200),
 }
 
 
