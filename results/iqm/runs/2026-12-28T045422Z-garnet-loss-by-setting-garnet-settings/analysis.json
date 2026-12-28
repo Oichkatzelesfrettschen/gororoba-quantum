@@ -1,0 +1,369 @@
+{
+ "schema": "iqm-loss-by-setting-v1",
+ "run": "2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings",
+ "stars": {
+  "QB8": {
+   "span": 0.895,
+   "contrasts": {
+    "first gate": [
+     0.0067,
+     0.0065,
+     0.0141,
+     "absent"
+    ],
+    "gates": [
+     0.0211,
+     0.006,
+     0.0151,
+     "absent"
+    ],
+    "pulses": [
+     0.0368,
+     0.038,
+     0.0185,
+     "absent"
+    ],
+    "pulses beside a gate": [
+     0.0248,
+     0.0255,
+     0.0246,
+     "absent"
+    ],
+    "couplers": [
+     0.0171,
+     0.0166,
+     0.0137,
+     "absent"
+    ]
+   },
+   "sequences": {
+    "gap_in_errors": {
+     "4": 0.15,
+     "8": 0.12,
+     "16": 0.48
+    },
+    "differ": false
+   },
+   "one offset a circuit": {
+    "span": 0.895,
+    "contrasts": {
+     "first gate": [
+      0.0067,
+      0.0065,
+      0.0221,
+      "undecided"
+     ],
+     "gates": [
+      0.0211,
+      0.006,
+      0.016,
+      "absent"
+     ],
+     "pulses": [
+      0.0368,
+      0.038,
+      0.0185,
+      "absent"
+     ],
+     "pulses beside a gate": [
+      0.0248,
+      0.0255,
+      0.0253,
+      "undecided"
+     ],
+     "couplers": [
+      0.0171,
+      0.0166,
+      0.0137,
+      "absent"
+     ]
+    },
+    "sequences": {
+     "gap_in_errors": {
+      "4": 0.13,
+      "8": 0.1,
+      "16": 0.4
+     },
+     "differ": false
+    }
+   },
+   "wrong_share": {
+    "bare-1-1-0": 0.063,
+    "bare-1-1-1": 0.0744,
+    "bare-1-2-0": 0.0787,
+    "bare-1-2-1": 0.0767,
+    "bare-1-4-0": 0.08,
+    "bare-1-4-1": 0.0829,
+    "bare-1-8-0": 0.086,
+    "bare-1-8-1": 0.1023,
+    "bare-1-16-0": 0.1253,
+    "bare-1-16-1": 0.1353,
+    "bare-3-8-0": 0.1587,
+    "bare-3-8-1": 0.1044,
+    "bare-3-16-0": 0.2382,
+    "bare-3-16-1": 0.142,
+    "idle-1-4-0": 0.0723,
+    "idle-1-4-1": 0.1033,
+    "idle-1-16-0": 0.185,
+    "idle-1-16-1": 0.215,
+    "pulsed-1-1-0": 0.0693,
+    "pulsed-1-1-1": 0.0776,
+    "pulsed-1-2-0": 0.0905,
+    "pulsed-1-2-1": 0.0903,
+    "pulsed-1-4-0": 0.1184,
+    "pulsed-1-4-1": 0.1214,
+    "pulsed-1-8-0": 0.173,
+    "pulsed-1-8-1": 0.1771,
+    "pulsed-1-16-0": 0.2431,
+    "pulsed-1-16-1": 0.2349,
+    "pulsed-3-8-0": 0.147,
+    "pulsed-3-8-1": 0.1505,
+    "pulsed-3-16-0": 0.2376,
+    "pulsed-3-16-1": 0.2135,
+    "rest-1-4-0": 0.0736,
+    "rest-1-4-1": 0.0921,
+    "rest-1-16-0": 0.1334,
+    "rest-1-16-1": 0.1618,
+    "zero-1-0-0": 0.0388,
+    "zero-1-0-1": 0.0665
+   },
+   "rms_between_copies": 0.0087,
+   "rms_between_circuits_of_a_cell": 0.0053
+  },
+  "QB16": {
+   "span": 0.79,
+   "contrasts": {
+    "first gate": [
+     0.001,
+     0.0009,
+     0.0157,
+     "absent"
+    ],
+    "gates": [
+     -0.0302,
+     -0.0465,
+     0.0168,
+     "absent"
+    ],
+    "pulses": [
+     -0.035,
+     -0.0394,
+     0.0204,
+     "absent"
+    ],
+    "pulses beside a gate": [
+     0.0347,
+     0.035,
+     0.0262,
+     "undecided"
+    ],
+    "couplers": [
+     0.0045,
+     0.0024,
+     0.0142,
+     "absent"
+    ]
+   },
+   "sequences": {
+    "gap_in_errors": {
+     "4": 0.69,
+     "8": 0.66,
+     "16": 1.27
+    },
+    "differ": false
+   },
+   "one offset a circuit": {
+    "span": 0.79,
+    "contrasts": {
+     "first gate": [
+      0.001,
+      0.0009,
+      0.0248,
+      "undecided"
+     ],
+     "gates": [
+      -0.0302,
+      -0.0465,
+      0.0181,
+      "absent"
+     ],
+     "pulses": [
+      -0.035,
+      -0.0394,
+      0.0204,
+      "absent"
+     ],
+     "pulses beside a gate": [
+      0.0347,
+      0.035,
+      0.0271,
+      "undecided"
+     ],
+     "couplers": [
+      0.0045,
+      0.0024,
+      0.0142,
+      "absent"
+     ]
+    },
+    "sequences": {
+     "gap_in_errors": {
+      "4": 0.57,
+      "8": 0.55,
+      "16": 1.06
+     },
+     "differ": false
+    }
+   },
+   "wrong_share": {
+    "bare-1-1-0": 0.0943,
+    "bare-1-1-1": 0.112,
+    "bare-1-2-0": 0.0897,
+    "bare-1-2-1": 0.1184,
+    "bare-1-4-0": 0.0984,
+    "bare-1-4-1": 0.1103,
+    "bare-1-8-0": 0.1051,
+    "bare-1-8-1": 0.1237,
+    "bare-1-16-0": 0.1262,
+    "bare-1-16-1": 0.1375,
+    "bare-3-8-0": 0.1589,
+    "bare-3-8-1": 0.1205,
+    "bare-3-16-0": 0.145,
+    "bare-3-16-1": 0.1398,
+    "idle-1-4-0": 0.111,
+    "idle-1-4-1": 0.1303,
+    "idle-1-16-0": 0.166,
+    "idle-1-16-1": 0.1654,
+    "pulsed-1-1-0": 0.1033,
+    "pulsed-1-1-1": 0.1231,
+    "pulsed-1-2-0": 0.1007,
+    "pulsed-1-2-1": 0.1256,
+    "pulsed-1-4-0": 0.1232,
+    "pulsed-1-4-1": 0.1192,
+    "pulsed-1-8-0": 0.15,
+    "pulsed-1-8-1": 0.147,
+    "pulsed-1-16-0": 0.1838,
+    "pulsed-1-16-1": 0.1594,
+    "pulsed-3-8-0": 0.1174,
+    "pulsed-3-8-1": 0.1406,
+    "pulsed-3-16-0": 0.1799,
+    "pulsed-3-16-1": 0.1591,
+    "rest-1-4-0": 0.1383,
+    "rest-1-4-1": 0.168,
+    "rest-1-16-0": 0.1807,
+    "rest-1-16-1": 0.1898,
+    "zero-1-0-0": 0.0927,
+    "zero-1-0-1": 0.1168
+   },
+   "rms_between_copies": 0.0112,
+   "rms_between_circuits_of_a_cell": 0.0079
+  }
+ },
+ "alone, end 0": {
+  "QB16, pulsed-3-16": [
+   0.199,
+   0.1893
+  ],
+  "QB8, pulsed-3-16": [
+   0.2316,
+   0.2502
+  ]
+ },
+ "joint_errors": {
+  "bare-1-1": {
+   "first": 0.00188,
+   "second": 0.00018,
+   "between": 0.00022
+  },
+  "bare-1-16": {
+   "first": 0.00425,
+   "second": 0.00112,
+   "between": -0.0001
+  },
+  "bare-1-2": {
+   "first": 0.00283,
+   "second": 0.00066,
+   "between": -0.00022
+  },
+  "bare-1-4": {
+   "first": 0.00259,
+   "second": 0.0006,
+   "between": 8e-05
+  },
+  "bare-1-8": {
+   "first": 0.0029,
+   "second": 0.00107,
+   "between": 5e-05
+  },
+  "bare-3-16": {
+   "first": 0.01262,
+   "second": 0.00605,
+   "between": 3e-05
+  },
+  "bare-3-8": {
+   "first": 0.00962,
+   "second": 0.00433,
+   "between": 0.00014
+  },
+  "idle-1-16": {
+   "first": 0.00598,
+   "second": 4e-05,
+   "between": 0.00028
+  },
+  "idle-1-4": {
+   "first": 0.00122,
+   "second": 0.00024,
+   "between": 5e-05
+  },
+  "pulsed-1-1": {
+   "first": 0.00182,
+   "second": 0.00063,
+   "between": -2e-05
+  },
+  "pulsed-1-16": {
+   "first": 0.0099,
+   "second": 0.00242,
+   "between": -0.00012
+  },
+  "pulsed-1-2": {
+   "first": 0.00391,
+   "second": 0.00052,
+   "between": 0.00013
+  },
+  "pulsed-1-4": {
+   "first": 0.00531,
+   "second": 0.00082,
+   "between": -0.00016
+  },
+  "pulsed-1-8": {
+   "first": 0.00931,
+   "second": 0.003,
+   "between": 8e-05
+  },
+  "pulsed-3-16": {
+   "first": 0.01348,
+   "second": 0.00523,
+   "between": -0.00028
+  },
+  "pulsed-3-8": {
+   "first": 0.00836,
+   "second": 0.0026,
+   "between": -0.00029
+  },
+  "rest-1-16": {
+   "first": 0.00033,
+   "second": 0.00013,
+   "between": 0.00017
+  },
+  "rest-1-4": {
+   "first": 0.00041,
+   "second": 6e-05,
+   "between": -0.00017
+  },
+  "zero-1-0": {
+   "first": 0.00015,
+   "second": 0.00014,
+   "between": 0.0
+  }
+ }
+}
