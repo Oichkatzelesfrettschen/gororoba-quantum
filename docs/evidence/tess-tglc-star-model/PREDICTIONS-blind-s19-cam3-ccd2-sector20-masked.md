@@ -1,7 +1,7 @@
 # Predictions: the camera 3 CCD 2 peak in sector 20 with the bright pixels masked
 
-Written 2026-12-28T05:43Z, revised 2026-12-28T05:53Z after one outside read of the first text, both before any score of the
-masked sector 20 pixels is computed. The unmasked read of the same cutout is done and known:
+Written 2026-12-28T05:43Z and revised 2026-12-28T05:53Z after one outside read of the first text, both before any
+score of the masked sector 20 pixels is computed. The unmasked read of the same cutout is done and known:
 [results](blind-s19-cam3-ccd2-cross-sector-results.md). This record fixes one mask, the test places, the
 statistic, four predictions and what the counts mean for the next decision.
 
@@ -19,7 +19,8 @@ statistic, four predictions and what the counts mean for the next decision.
 - Rehearsal (exploratory, sector 19 pixels): on one stand-in of the earlier rehearsal, cut from the sector 19
   cutout with the sector 20 bundle's shape, the mask covers 870 of 9,702 pixels, every registered place stays
   read, the uninjected places give 0 forward and 1 reversed at p at or below 0.01, and the registered places
-  recover 2 and 12 of 16 at 0.26 and 0.50 e/s against 1 and 12 unmasked. The stand-in holds no saturated column.
+  recover 2 and 12 of 16 at 0.26 and 0.50 e/s against 1 and 12 unmasked. Its sixteen clear places recover 16 of
+  16 at 0.50 e/s on the masked cube, the one flux run there. The stand-in holds no saturated column.
 
 ## Inputs and method
 

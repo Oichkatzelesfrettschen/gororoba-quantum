@@ -447,7 +447,7 @@ class BundlePlacesTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "holds no place"):
                 cs.read_places(table)
         with self.assertRaisesRegex(SystemExit, "not both"):
-            cs.inject1_cmd(Path("unread"), 0.3, 16, own=True, places=Path("unread"))
+            cs.inject1_cmd(Path("unread"), 0.3, 16, own=True, table=Path("unread"))
 
     def test_mask_writes_a_copy_once_and_refuses_a_whole_mask(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

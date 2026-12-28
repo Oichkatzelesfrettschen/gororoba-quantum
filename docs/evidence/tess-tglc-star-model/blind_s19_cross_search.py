@@ -795,7 +795,7 @@ def subtract_cmd(directory: Path, flux: float, count: int) -> None:
         raise SystemExit(f"{count - read} of {count} tracks have no rank: the control is unread for them")
 
 
-def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, places: Path | None = None) -> None:
+def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, table: Path | None = None) -> None:
     """Power of the forced read: flux e/s along one member's track moved to one of INJECT_PLACES, in its own copy
     of the cube, read as forced_cmd reads the family's place; count evenly spaced members take the first count
     places. Flux 0 reads the same places without an injection, forward and time reversed. With own, each track
@@ -805,15 +805,15 @@ def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, pla
         raise SystemExit(f"inject1 takes 1 to {len(INJECT_PLACES)} injections")
     if own and not flux:
         raise SystemExit("inject1 --own takes a flux above 0; forced reads the place without one")
-    if own and places is not None:
+    if own and table is not None:
         raise SystemExit("inject1 takes --own or --places, not both")
     data = load_dir(directory)
-    if places is None:
+    if table is None:
         picks, at = spaced_members(data, count), inject_places(count, own)
     else:
-        picks, at = read_places(places)
+        picks, at = read_places(table)
         if len(picks) != count:
-            raise SystemExit(f"{places} holds {len(picks)} places, not {count}")
+            raise SystemExit(f"{table} holds {len(picks)} places, not {count}")
     lines = ["member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"]
     hits = reverse_hits = 0
     plain = None if flux else (bundle_places(data, data["cube"]), bundle_places(data, data["cube"], reverse=True))
@@ -830,7 +830,7 @@ def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, pla
         hit = bool(np.isfinite(p) and p <= ALPHA)
         hits += hit
         lines.append(f"{m}\t{dx}\t{dy}\t{score:.4f}\t{p:.6f}\t{places}\t{p_reverse:.6f}\t{int(hit)}\n")
-    tag = "own-" if own else f"{Path(places).stem}-" if places is not None else ""
+    tag = "own-" if own else f"{Path(table).stem}-" if table is not None else ""
     name = f"injections1-{tag}{flux:g}.tsv"
     (Path(directory) / name).write_text("".join(lines))
     print(f"flux {flux:g} e/s: {hits} of {len(picks)} at p <= {ALPHA}")
