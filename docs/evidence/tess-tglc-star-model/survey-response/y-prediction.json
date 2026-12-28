@@ -1,0 +1,524 @@
+{
+  "inputs": {
+    "image_search.tsv": "847c12eeeac7dff76bb57dc352291c0d6798f312a8faaf7fc96901ddabddc0f4",
+    "orbits-eight.tsv.gz": "de01b6fe5e41f691315ea7443f2a005faeea0df13a2979d944763c69b371f2da",
+    "ccd4-exposures.tsv": "362676e50e27b1bbbc0496cb99e2cd3add75cf88ab5f07725975c1673cc4af68"
+  },
+  "selection": "Pan-STARRS1 y only. Use the first sky cell in lexical order per common MJD. No griz exposure.",
+  "protocol": "Use the predicted pixel at the CADC epoch. Sum signed radius 6 pixel flux after local median sky at radii 10 through 16. Apply the warp mask, positive weight and WCS. Require complete aperture, at least half the sky, and at least five local catalog stars for a zero point. Compare identical complete tracks on an east/north grid of 17 by 17 at 8 arcsec spacing. Combine fluxes with inverse variance weights estimated from displaced apertures. S is the target excess above the median of the control sums divided by their 1.4826 MAD. Require at least 99 complete controls and five epochs. Predict S below 4 at the fixed position given shallow y exposures and orbit uncertainty. A candidate requires S at least 4, upper rank at most 0.01 and positive odd and even chronological night halves. A negative constrains only aligned sources. No retrospective choice of a displaced position.",
+  "records": [
+    {
+      "image": "rings.v3.skycell.2096.018.wrp.y.55197_36395",
+      "mjd": 55197.3645167111,
+      "radec_deg": [
+        53.04091368,
+        36.72091042
+      ],
+      "covariance_arcsec2": [
+        [
+          4.7010054,
+          1.28654169
+        ],
+        [
+          1.28654169,
+          0.41549997
+        ]
+      ],
+      "sigma_major_arcsec": 2.2489
+    },
+    {
+      "image": "rings.v3.skycell.2097.039.wrp.y.55460_60488",
+      "mjd": 55460.6054581111,
+      "radec_deg": [
+        57.64129602,
+        37.48703804
+      ],
+      "covariance_arcsec2": [
+        [
+          2.31491757,
+          0.55598971
+        ],
+        [
+          0.55598971,
+          0.18817966
+        ]
+      ],
+      "sigma_major_arcsec": 1.56573
+    },
+    {
+      "image": "rings.v3.skycell.2097.039.wrp.y.55460_61045",
+      "mjd": 55460.6110210111,
+      "radec_deg": [
+        57.64123293,
+        37.48706888
+      ],
+      "covariance_arcsec2": [
+        [
+          2.31495112,
+          0.55598906
+        ],
+        [
+          0.55598906,
+          0.1881774
+        ]
+      ],
+      "sigma_major_arcsec": 1.56574
+    },
+    {
+      "image": "rings.v3.skycell.2097.039.wrp.y.55460_61751",
+      "mjd": 55460.6180872111,
+      "radec_deg": [
+        57.64115278,
+        37.48710799
+      ],
+      "covariance_arcsec2": [
+        [
+          2.31499373,
+          0.55598825
+        ],
+        [
+          0.55598825,
+          0.18817453
+        ]
+      ],
+      "sigma_major_arcsec": 1.56575
+    },
+    {
+      "image": "rings.v3.skycell.2097.039.wrp.y.55460_62281",
+      "mjd": 55460.6233862111,
+      "radec_deg": [
+        57.64109267,
+        37.48713725
+      ],
+      "covariance_arcsec2": [
+        [
+          2.31502568,
+          0.55598765
+        ],
+        [
+          0.55598765,
+          0.18817239
+        ]
+      ],
+      "sigma_major_arcsec": 1.56576
+    },
+    {
+      "image": "rings.v3.skycell.2096.025.wrp.y.55589_31316",
+      "mjd": 55589.3137376111,
+      "radec_deg": [
+        54.84975946,
+        36.95549193
+      ],
+      "covariance_arcsec2": [
+        [
+          3.54385697,
+          0.95424717
+        ],
+        [
+          0.95424717,
+          0.30924456
+        ]
+      ],
+      "sigma_major_arcsec": 1.95048
+    },
+    {
+      "image": "rings.v3.skycell.2096.025.wrp.y.55589_32392",
+      "mjd": 55589.3244984111,
+      "radec_deg": [
+        54.84969304,
+        36.95539601
+      ],
+      "covariance_arcsec2": [
+        [
+          3.54385761,
+          0.95427746
+        ],
+        [
+          0.95427746,
+          0.30926031
+        ]
+      ],
+      "sigma_major_arcsec": 1.95049
+    },
+    {
+      "image": "rings.v3.skycell.2097.045.wrp.y.55812_63123",
+      "mjd": 55812.6317960111,
+      "radec_deg": [
+        59.91616191,
+        37.79071144
+      ],
+      "covariance_arcsec2": [
+        [
+          1.51272697,
+          0.34529047
+        ],
+        [
+          0.34529047,
+          0.12508191
+        ]
+      ],
+      "sigma_major_arcsec": 1.2625
+    },
+    {
+      "image": "rings.v3.skycell.2097.045.wrp.y.55812_63925",
+      "mjd": 55812.6398186111,
+      "radec_deg": [
+        59.91613827,
+        37.79077248
+      ],
+      "covariance_arcsec2": [
+        [
+          1.5127438,
+          0.34528316
+        ],
+        [
+          0.34528316,
+          0.12507736
+        ]
+      ],
+      "sigma_major_arcsec": 1.2625
+    },
+    {
+      "image": "rings.v3.skycell.2097.045.wrp.y.55813_62162",
+      "mjd": 55813.6221918111,
+      "radec_deg": [
+        59.91347921,
+        37.79819112
+      ],
+      "covariance_arcsec2": [
+        [
+          1.5147392,
+          0.34438335
+        ],
+        [
+          0.34438335,
+          0.12452433
+        ]
+      ],
+      "sigma_major_arcsec": 1.26308
+    },
+    {
+      "image": "rings.v3.skycell.2097.045.wrp.y.55813_63056",
+      "mjd": 55813.6311253111,
+      "radec_deg": [
+        59.91344788,
+        37.79825817
+      ],
+      "covariance_arcsec2": [
+        [
+          1.51475933,
+          0.34437558
+        ],
+        [
+          0.34437558,
+          0.12451941
+        ]
+      ],
+      "sigma_major_arcsec": 1.26309
+    },
+    {
+      "image": "rings.v3.skycell.2096.030.wrp.y.55935_41962",
+      "mjd": 55935.4201898111,
+      "radec_deg": [
+        57.24362013,
+        37.57540947
+      ],
+      "covariance_arcsec2": [
+        [
+          2.49425163,
+          0.57260106
+        ],
+        [
+          0.57260106,
+          0.17606217
+        ]
+      ],
+      "sigma_major_arcsec": 1.6211
+    },
+    {
+      "image": "rings.v3.skycell.2096.030.wrp.y.55935_42993",
+      "mjd": 55935.4305087111,
+      "radec_deg": [
+        57.24343962,
+        37.57531284
+      ],
+      "covariance_arcsec2": [
+        [
+          2.49430999,
+          0.57263673
+        ],
+        [
+          0.57263673,
+          0.17607498
+        ]
+      ],
+      "sigma_major_arcsec": 1.62112
+    },
+    {
+      "image": "rings.v3.skycell.2096.040.wrp.y.55936_34128",
+      "mjd": 55936.3418585111,
+      "radec_deg": [
+        57.22805252,
+        37.56695354
+      ],
+      "covariance_arcsec2": [
+        [
+          2.49924494,
+          0.57570359
+        ],
+        [
+          0.57570359,
+          0.17718133
+        ]
+      ],
+      "sigma_major_arcsec": 1.623
+    },
+    {
+      "image": "rings.v3.skycell.2096.040.wrp.y.55936_35226",
+      "mjd": 55936.3528346111,
+      "radec_deg": [
+        57.22786388,
+        37.56685167
+      ],
+      "covariance_arcsec2": [
+        [
+          2.49930551,
+          0.57574107
+        ],
+        [
+          0.57574107,
+          0.17719486
+        ]
+      ],
+      "sigma_major_arcsec": 1.62303
+    },
+    {
+      "image": "rings.v3.skycell.2097.051.wrp.y.56200_53086",
+      "mjd": 56200.5314406111,
+      "radec_deg": [
+        61.95195955,
+        38.28805383
+      ],
+      "covariance_arcsec2": [
+        [
+          1.02226455,
+          0.18987513
+        ],
+        [
+          0.18987513,
+          0.07321683
+        ]
+      ],
+      "sigma_major_arcsec": 1.029
+    },
+    {
+      "image": "rings.v3.skycell.2097.051.wrp.y.56200_53184",
+      "mjd": 56200.5324193111,
+      "radec_deg": [
+        61.95194564,
+        38.28805875
+      ],
+      "covariance_arcsec2": [
+        [
+          1.02226834,
+          0.18987503
+        ],
+        [
+          0.18987503,
+          0.07321666
+        ]
+      ],
+      "sigma_major_arcsec": 1.029
+    },
+    {
+      "image": "rings.v3.skycell.2097.051.wrp.y.56200_54190",
+      "mjd": 56200.5424880111,
+      "radec_deg": [
+        61.95180248,
+        38.28810929
+      ],
+      "covariance_arcsec2": [
+        [
+          1.0223073,
+          0.18987408
+        ],
+        [
+          0.18987408,
+          0.07321494
+        ]
+      ],
+      "sigma_major_arcsec": 1.02902
+    },
+    {
+      "image": "rings.v3.skycell.2097.051.wrp.y.56200_54288",
+      "mjd": 56200.5434699111,
+      "radec_deg": [
+        61.95178851,
+        38.28811421
+      ],
+      "covariance_arcsec2": [
+        [
+          1.02231111,
+          0.18987399
+        ],
+        [
+          0.18987399,
+          0.07321478
+        ]
+      ],
+      "sigma_major_arcsec": 1.02902
+    },
+    {
+      "image": "rings.v3.skycell.2097.046.wrp.y.56329_21905",
+      "mjd": 56329.2196312111,
+      "radec_deg": [
+        59.15346928,
+        37.7264019
+      ],
+      "covariance_arcsec2": [
+        [
+          1.79959525,
+          0.41933592
+        ],
+        [
+          0.41933592,
+          0.13355904
+        ]
+      ],
+      "sigma_major_arcsec": 1.37811
+    },
+    {
+      "image": "rings.v3.skycell.2097.046.wrp.y.56329_23128",
+      "mjd": 56329.2318724111,
+      "radec_deg": [
+        59.15342999,
+        37.72629831
+      ],
+      "covariance_arcsec2": [
+        [
+          1.79959173,
+          0.41935723
+        ],
+        [
+          0.41935723,
+          0.13356891
+        ]
+      ],
+      "sigma_major_arcsec": 1.37811
+    },
+    {
+      "image": "rings.v3.skycell.2098.066.wrp.y.56562_63605",
+      "mjd": 56562.636924063,
+      "radec_deg": [
+        64.24808746,
+        38.58733728
+      ],
+      "covariance_arcsec2": [
+        [
+          0.60887474,
+          0.09991631
+        ],
+        [
+          0.09991631,
+          0.0472685
+        ]
+      ],
+      "sigma_major_arcsec": 0.79128
+    },
+    {
+      "image": "rings.v3.skycell.2097.042.wrp.y.56721_22536",
+      "mjd": 56721.2262310629,
+      "radec_deg": [
+        61.47735051,
+        37.89303858
+      ],
+      "covariance_arcsec2": [
+        [
+          1.18291684,
+          0.28699517
+        ],
+        [
+          0.28699517,
+          0.09861913
+        ]
+      ],
+      "sigma_major_arcsec": 1.11991
+    },
+    {
+      "image": "rings.v3.skycell.2097.041.wrp.y.56729_22770",
+      "mjd": 56729.2282772111,
+      "radec_deg": [
+        61.59195283,
+        37.84721903
+      ],
+      "covariance_arcsec2": [
+        [
+          1.14736186,
+          0.28792955
+        ],
+        [
+          0.28792955,
+          0.10135824
+        ]
+      ],
+      "sigma_major_arcsec": 1.10516
+    },
+    {
+      "image": "rings.v3.skycell.2097.041.wrp.y.56730_22579",
+      "mjd": 56730.2263672111,
+      "radec_deg": [
+        61.60873769,
+        37.84207187
+      ],
+      "covariance_arcsec2": [
+        [
+          1.14237213,
+          0.28782559
+        ],
+        [
+          0.28782559,
+          0.10163961
+        ]
+      ],
+      "sigma_major_arcsec": 1.10303
+    },
+    {
+      "image": "rings.v3.skycell.2097.041.wrp.y.56733_21818",
+      "mjd": 56733.2187710111,
+      "radec_deg": [
+        61.66226476,
+        37.82742322
+      ],
+      "covariance_arcsec2": [
+        [
+          1.12673577,
+          0.28722634
+        ],
+        [
+          0.28722634,
+          0.10239991
+        ]
+      ],
+      "sigma_major_arcsec": 1.09626
+    },
+    {
+      "image": "rings.v3.skycell.2097.041.wrp.y.56734_21963",
+      "mjd": 56734.2202087111,
+      "radec_deg": [
+        61.68123426,
+        37.82278595
+      ],
+      "covariance_arcsec2": [
+        [
+          1.12128538,
+          0.28693068
+        ],
+        [
+          0.28693068,
+          0.10262618
+        ]
+      ],
+      "sigma_major_arcsec": 1.09387
+    }
+  ]
+}

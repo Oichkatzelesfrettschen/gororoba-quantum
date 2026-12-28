@@ -10,57 +10,57 @@
    {
     "loss_per_gate": 0.003,
     "offset": 0.015,
-    "power_pulsed": "0.85",
-    "power_bare_equal_gates": "0.13",
-    "power_pulsed_offset_fixed_by_circuit": "0.45"
+    "power_pulsed": "0.74",
+    "power_bare_equal_gates": "0.12",
+    "power_pulsed_offset_fixed_by_circuit": "0.34"
    },
    {
     "loss_per_gate": 0.007,
     "offset": 0.015,
     "power_pulsed": "1.00",
-    "power_bare_equal_gates": "0.20",
+    "power_bare_equal_gates": "0.19",
     "power_pulsed_offset_fixed_by_circuit": "1.00"
    },
    {
     "loss_per_gate": 0.014,
     "offset": 0.015,
     "power_pulsed": "1.00",
-    "power_bare_equal_gates": "0.26",
+    "power_bare_equal_gates": "0.25",
     "power_pulsed_offset_fixed_by_circuit": "1.00"
    },
    {
     "loss_per_gate": 0.02,
     "offset": 0.015,
     "power_pulsed": "1.00",
-    "power_bare_equal_gates": "0.31",
+    "power_bare_equal_gates": "0.30",
     "power_pulsed_offset_fixed_by_circuit": "1.00"
    },
    {
     "loss_per_gate": 0.003,
     "offset": 0.03,
-    "power_pulsed": "0.17",
+    "power_pulsed": "0.12",
     "power_bare_equal_gates": "0.10",
-    "power_pulsed_offset_fixed_by_circuit": "0.06"
+    "power_pulsed_offset_fixed_by_circuit": "0.05"
    },
    {
     "loss_per_gate": 0.007,
     "offset": 0.03,
-    "power_pulsed": "0.96",
+    "power_pulsed": "0.88",
     "power_bare_equal_gates": "0.14",
-    "power_pulsed_offset_fixed_by_circuit": "0.65"
+    "power_pulsed_offset_fixed_by_circuit": "0.48"
    },
    {
     "loss_per_gate": 0.014,
     "offset": 0.03,
     "power_pulsed": "1.00",
-    "power_bare_equal_gates": "0.20",
+    "power_bare_equal_gates": "0.19",
     "power_pulsed_offset_fixed_by_circuit": "1.00"
    },
    {
     "loss_per_gate": 0.02,
     "offset": 0.03,
     "power_pulsed": "1.00",
-    "power_bare_equal_gates": "0.23",
+    "power_bare_equal_gates": "0.22",
     "power_pulsed_offset_fixed_by_circuit": "1.00"
    }
   ]

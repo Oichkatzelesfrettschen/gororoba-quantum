@@ -121,9 +121,8 @@ def test_a_drift_one_way_never_gives_the_wrong_band() -> None:
                 moved = truth + size * (0.5 - share)
                 k = moved + rng.normal(0, case.SUBMIT_ABOVE, 2000)
                 drift = size + rng.normal(0, 2 / math.sqrt(3) * case.SUBMIT_ABOVE, 2000)
-                wrong = np.mean(
-                    [case.reading(a, 0.08, d) not in (band, "not read") for a, d in zip(k, drift, strict=True)]
-                )
+                read = [case.reading(a, 0.08, d) for a, d in zip(k, drift, strict=True)]
+                wrong = np.mean([found not in (band, "not read") for found in read])
                 if wrong > 0.02:
                     raise AssertionError((truth, size, share, wrong))
 

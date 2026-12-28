@@ -6,7 +6,8 @@
   "sources": [
     "docs/evidence/primorial_cover/case3/README.md",
     "results/live/PRIMORIAL_Q147_REMEASURE_CASE.md",
-    "scripts/remeasure_history.py"
+    "scripts/remeasure_history.py",
+    "results/live/Q147_READ_GAP_CASE.md"
   ],
   "state": "active",
   "reconciliation": {
@@ -16,7 +17,7 @@
   "related": [
     "primorial-coherent-device-question"
   ],
-  "next_action": "Write a successor case that varies the time between q147's reads at a fixed measurement count, separating a measurement-driven transition from decay (docs/evidence/primorial_cover/q147-remeasure/README.md, Inference).",
+  "next_action": "results/live/Q147_READ_GAP_CASE.md is written, under revision and not ready for approval (its open items first): Part W varies the time between two reads of one circuit on q147 and five carrier qubits and first needs its two delay arms built; Part B (one circuit per job across the reset) runs on the existing state-prep-control arms.",
   "steps": [
     {
       "id": "two-read-arms",
@@ -40,6 +41,30 @@
             {
               "ref": "gororoba_quantum/qpu_cases.py",
               "sha256": "a35b1b452390d7fc17257ec96bd9d2a2b1186b67699f223f931aae61bc2fc7fb"
+            },
+            {
+              "ref": "results/live/2026-10-27T191857.888009Z/record.json",
+              "sha256": "914a19475d3304e7851ea3a3347c93a84088d34862e8f8f2fcb96797eb305bc7"
+            }
+          ],
+          "scope_sha256": "032c3634a856a1daed6aa0bc9355908b14a0a3168c6f9853fad45f867698810b"
+        },
+        {
+          "result": "Revalidated: diagnostic_experiments.py --self-test, qpu_planning_contracts.py --state-prep and qpu_cases.py --check exit 0; the retained dry run is unchanged and no new dry run is made.",
+          "observed_at": "2026-12-27T01:18:41+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/diagnostic_experiments.py",
+              "sha256": "fb673c9af0732ff2dcef85a6f06655e373d5c355f6a8c8ceb13362db374c5658"
+            },
+            {
+              "ref": "gororoba_quantum/qpu_planning_contracts.py",
+              "sha256": "df0dcee9ba423fceade10f628fc78ab585a177c4b8230cd934602debe5952fff"
+            },
+            {
+              "ref": "gororoba_quantum/qpu_cases.py",
+              "sha256": "0a4eaba73cd2f9c393e4932968bf4600ece0e8473a83acb3c1bb2c6332e4fcde"
             },
             {
               "ref": "results/live/2026-10-27T191857.888009Z/record.json",
@@ -253,6 +278,164 @@
           "scope_sha256": "6fbc8f2105cd20f9639659395f7d00a1ba2667215b2d69d1f4658c7fb5871524"
         }
       ]
+    },
+    {
+      "id": "read-gap-case",
+      "state": "done",
+      "action": "Write the case that varies the time between reads at a fixed measurement count, with the decision rule, thresholds recorded before power and power from planted values.",
+      "acceptance": "A case under results/live naming arms, gaps, shots, qubits, model, decision rule, power, seconds and what each outcome rejects; the power record replays.",
+      "receipts": [
+        {
+          "result": "The case is written and unapproved; scripts/q147_read_gap_power.py --check and --self-test exit 0. Two predictions missed and are reported: the 2 us ring-down cell and the q147 cross-shot presence power.",
+          "observed_at": "2026-12-27T01:16:20+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "d63b0a9a6b8743aa06bd6452b11f5fd9dede915ea7f2a67db521fffa934b73b5"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "6719941d9617e70d8ec0226ab40379e7aa5693a7848fca0bd17a951f56c63370"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "282b9c71859ca56a5a965632f0c3241ea2381d998427744d65dcbb92fdc3e6b7"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "a0438e29064842f7414b065c058ea644ef0e1c8543faa2826de9132908ae6384"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case is written and unapproved, its Part W in two jobs by circuit kind; scripts/q147_read_gap_power.py --check and --self-test exit 0. Two predictions missed and are reported: the 2 us ring-down cell and the q147 cross-shot presence power.",
+          "observed_at": "2026-12-27T01:20:23+00:00",
+          "revision": "2f452ac77acfd429c6c050e40f91c6d70dcbf402",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "b0ab7a4046133fb4c38629b6b33f4d2afcac835afc49772d35dd3a036a1af864"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "6719941d9617e70d8ec0226ab40379e7aa5693a7848fca0bd17a951f56c63370"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "282b9c71859ca56a5a965632f0c3241ea2381d998427744d65dcbb92fdc3e6b7"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "a0438e29064842f7414b065c058ea644ef0e1c8543faa2826de9132908ae6384"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case is written and unapproved. Its Part W sign rule is revised in prediction.md and decided on the class that read 1; scripts/q147_read_gap_power.py --check and --self-test exit 0, the self-test giving opposite signs for the two hypotheses. Two predictions missed and are reported: the 2 us ring-down cell and the q147 cross-shot presence power.",
+          "observed_at": "2026-12-27T01:26:47+00:00",
+          "revision": "24f2785b27e4ab068ad10310beee4a59bb4f7b15",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "fc346b8685d59a6060a141f9daa8ef44edc51961477f6d758f0c24e502680361"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "8f4812fb73e123a70479997944a0c8cbaf9d293f0e4649f5e08c6cf7a1fbd437"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "151efb4ba2c7a2dfbe5ddf4128672dae0cdbf8ddcd52790d268ded53fa7533e6"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "268a1f102f62a8b38ff11d200d86b6563396d5845a0e92e2b86e774bba3f0f3d"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case now times arm N at 0, 4, 32, 128 and 384 us and delays arm F by 4 us; scripts/q147_read_gap_power.py --check and --self-test exit 0 and tests/scripts/test_q147_read_gap_power.py passes. One Part B prediction missed: q147 presence power.",
+          "observed_at": "2026-12-27T01:51:26+00:00",
+          "revision": "28895da17d484d58896d73e7144a7397a1e0fb69",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "5a12f7c147a44965603d9d8bfa83a2b501e3e1185253f67c5ceb8f30e93b7292"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "01737f54c4131f934ae6f55c0481726b0b65a6a5c3578e084fe21943a85f3726"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "3d7aa1815721179bfddaf7b4c74e4d7bc875052ce06237cd0c7522ed24238133"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "205ccffd6ba61f77bb2f1498ca3454a89fb240a24e89b12cb0ea89883028c3cc"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case stands as written and is not ready for approval: a review found that arm F has no check of its x, that thermal excitation gives the verdicts of a level-1 carrier, and that lifetime tests no goodness of fit. The items are listed in the case; no repair is made here.",
+          "observed_at": "2026-12-28T01:40:17+00:00",
+          "revision": "2746bebdd2fa2acb025c232911ceeb67d17136ec",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "554a88ec4e84fb0131a03589104943defa8b0b90fe6ff187eb301c6b34841374"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "01737f54c4131f934ae6f55c0481726b0b65a6a5c3578e084fe21943a85f3726"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "3d7aa1815721179bfddaf7b4c74e4d7bc875052ce06237cd0c7522ed24238133"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "205ccffd6ba61f77bb2f1498ca3454a89fb240a24e89b12cb0ea89883028c3cc"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case stands as written and is not ready for approval: a review found that arm F has no check of its x, that thermal excitation gives the verdicts of a level-1 carrier, and that lifetime tests no goodness of fit. The items are listed in the case; no repair is made here.",
+          "observed_at": "2026-12-28T01:55:54+00:00",
+          "revision": "f1092d91a21dfdcb3aab128550ef56cd2ee831e6",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "bee4230e74463ce73c55de23fad5cdc8f04237fc56eb3b84fba068610501b8fb"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "01737f54c4131f934ae6f55c0481726b0b65a6a5c3578e084fe21943a85f3726"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "3d7aa1815721179bfddaf7b4c74e4d7bc875052ce06237cd0c7522ed24238133"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "205ccffd6ba61f77bb2f1498ca3454a89fb240a24e89b12cb0ea89883028c3cc"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        }
+      ]
+    },
+    {
+      "id": "read-gap-run",
+      "state": "todo",
+      "action": "Build the Part W delay arms and the run analysis entry, obtain approval of the case, run its dry runs and jobs on the default account and collect.",
+      "acceptance": "Approved case, retained raw shots and every preregistered reading reported."
     }
   ],
   "owner": "IBM Kingston primorial operator",

@@ -1,0 +1,6 @@
+Pan-STARRS1 55000 to 56100: S 9.76, offset 0.57 0.12, error 0.12
+Pan-STARRS1 56100 to 56400: S 7.25, offset 0.25 0.14, error 0.14
+Pan-STARRS1 56400 to 57100: S 9.27, offset 0.22 0.07, error 0.13
+chi-square 7.9 on 16
+misses of the Pan-STARRS1 groups in their errors: [[0.68, -0.76, -0.15], [-0.18, 0.29, -0.03]]
+r 45.329367 34.711958; g 45.329287 34.711928; error 0.33 by 0.14 arcsec

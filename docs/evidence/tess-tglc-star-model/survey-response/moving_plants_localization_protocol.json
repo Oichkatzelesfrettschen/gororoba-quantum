@@ -1,0 +1,10 @@
+{
+  "study": "Conditional localization of previously detected high-flux plants",
+  "prior_read": "The bright supplement recovered 33 of 42 usable trials at 29.12 electrons/s. All 42 cleared the local Huber threshold and nine failed the 1.5 pixel location rule. The formula caps the score at 1.345 times the square root of the number of scored epochs. A diagnostic examined historical clipped scores. No unclipped fit entered the prediction.",
+  "bright_sha256": "d701dba29221ce37100f80fd8ecdd7ef4a7804f0551f47031b5ec1a394220b08",
+  "policy": "Replay only those 48 scheduled bright plants from the same calibrated exposures. Require identical pixels, usable epochs, Huber winners, scores, ranks and original outcomes. Freeze the unplanted controls and detection decisions from the bright supplement. Only for detections compute the location from the greatest unclipped sum(F)/sqrt(sum(W)) over the same 150 discrete tracks, using the original variance weights. Count exact ties, positive Huber clipping at winning samples and fully clipped tracks. Preserve the original first-maximum tie convention and 1.5 pixel maximum continuous path error over all scored bins.",
+  "prediction": "At least 38 of the 42 existing detections pass the original location rule with the unclipped fit. Fewer than 38 refute that prediction. Expect at least one original failed winner to clip all 24 samples. Zero such cases refute full clipping as a direct explanation for any failed peak. Any change to detection decisions invalidates the comparison.",
+  "limits": "Conditional diagnostic after the original failure. The unclipped fit receives no new detection threshold. The test cannot establish survey completeness or select a replacement detector.",
+  "resources": "Same pinned environment and 600-second wall cap as the original experiment. Bound the replay to the existing 56 bins and two single-threaded workers.",
+  "command": "From gororoba_quantum run python -m tess.moving_plants --data DATA --localize --out ../docs/evidence/tess-tglc-star-model/survey-response/moving_plants_localization.json"
+}

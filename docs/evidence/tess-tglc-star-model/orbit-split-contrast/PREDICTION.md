@@ -164,3 +164,154 @@ Amendment of 2026-12-27T13:34:57Z, written after the reader stopped at its first
 523746 (2014 UT114) is read by background-box-size at a forward peak of snr 5.0 to 5.5, under the floor of 5.5 of
 the peak tables, so it has no peak in them. A body without a forward peak of 5.5 or more within 4 px is listed
 with empty cells and stays outside V2, which counts the bodies that have such a peak.
+
+## Fourth read: the flux of a track in six segments
+
+Registered 2026-12-27T17:50:14Z, before a segment cell of a forced read is read. Seen beforehand: one row of the run output
+of [forced_track_scores.py](../background-box-size/forced_track_scores.py) (snr 5.82, robust score 8.36, null
+scale 1.436, flux 1.96e-6 with error 2.0e-7 in the unit of the prepared images) with its twelve segment cells held
+back; the count of reads with a segment that has no weight on camera 3 CCD 2 (48 of 1,536); and the defect that
+`forced-tracks.tsv` writes its flux columns to four decimals, which leaves them zero. The table is rewritten with
+exponents from the same run output before the read; no stack is run again.
+
+Derivation. A read has six fluxes f_k with errors e_k = w_k^(-1/2), one for each third of each orbit. For
+independent Gaussian noise the weighted mean m of the six is sufficient for a constant flux, and the residuals
+f_k - m are independent of m. X = Σ (f_k - m)² / e_k² then has one distribution, chi-square with five degrees of
+freedom, at a constant source, at an empty place and at a noise maximum selected on its total score. The split
+cannot tell a body from a maximum of stationary noise. It can remove a peak whose flux sits in a part of the
+sector: a total score of 6 carried by one segment adds about 36 (W / w_1 - 1) = 180 to X, by two segments 72, by
+one orbit 36, the last being the two-orbit contrast of the first read as one of the five degrees of freedom. The
+published vetting test is of this kind (Han et al. 2026, arXiv 2611.18452, section 2.3: χ² per degree of freedom
+below 2.5 with 30 percent scatter allowed beside the measurement noise, and 60 percent of the S/N kept without
+the strongest segment).
+
+Two departures from the ideal are known. The search measures a null spread s (the `null_scale` of a read) above
+1 at the row seen, as noise correlated over the two or three bins a track spends on one pixel would give, so the
+errors are scaled by s. And the flux is linear in the image while the score is clipped.
+
+Statistic. X' = X / s² for each read whose six segments have weight, at 15 by 15; 9 by 7 and 7 by 7 read second.
+The published rule is applied with e_k² replaced by (s e_k)² + (0.3 m)², the strongest segment being the one
+of largest f_k / e_k, and the S/N of a set of segments being its weighted mean over the error of that mean.
+
+Controls that can fail.
+
+- The six segments recombine: the weighted mean equals the `flux` of the row and (Σ e_k^-2)^(-1/2) its
+  `flux_error`, to one part in 10,000.
+- Nineteen reads in twenty or more have six weighted segments, in each set.
+
+Predictions, by CCD (camera 1 CCDs 3 and 4, camera 3 CCD 2), 256 injected and 256 displaced reads each.
+
+- F1 (0.6). The displaced reads have a mean X' of 4.0 to 7.0 and a share above 11.07, the 95 percent point of
+  chi-square with five degrees of freedom, of 0.03 to 0.15, on each CCD.
+- F2 (0.7). The injected and displaced reads share a distribution of X': the Kolmogorov-Smirnov distance is under
+  0.120 (the 5 percent level for two sets of 256) on two CCDs or more, and the mean X' of the injected reads less
+  that of the displaced lies in -0.7 to +1.0 on each.
+- F3 (0.65). The published rule keeps 85 percent or more of the injected reads of snr 5 or more on each CCD.
+- F4 (0.6). At 9 by 9 and at 7 by 7 the comparison of F2 holds on two CCDs or more.
+
+Against the derivation: a mean X' of the injected reads more than 1.0 above the displaced on two CCDs. The split
+then carries information on a source (pixel phase, or the response of the cleaning step at the ends of an orbit),
+and a threshold on it costs sources at a rate the injected reads give.
+
+Fixed now for what follows. If F2 holds, the split is an artifact veto and no evidence for a body: a peak is
+"carried by a part of the sector" when its X' exceeds the 99 percent point of the displaced reads of its CCD or
+the published rule fails, and "not vetoed" otherwise. The read of the largest reversed peak of each core, of the
+recovered injection peaks of like score and of the forward peaks above the reversed maximum, (213, 1966) among
+them, needs forward and reversed preparation on the card and takes its own record after this one.
+
+What the read cannot show. The displaced reads sample empty places and not maxima; that maxima share their
+distribution is the derivation's claim under Gaussian noise, and the read of the reversed maxima tests it.
+
+Correction, 2026-12-27T17:56Z, after the read: "9 by 7 and 7 by 7 read second" stands for 9 by 9 and 7 by 7, as
+F4 says.
+
+## Fifth read: the share of a peak's score in the last third of the first orbit
+
+Registered 2026-12-27T18:00:48Z, before a peak is read by segment. Seen beforehand: the fourth read and its exploratory
+table (the displaced reads disagree most in the last third of the first orbit, by a median squared residual of
+2.9, 14.2 and 6.8 against 0.5 to 1.9 in the other segments); the first read's lean of noise peaks toward one orbit
+(+0.22 to +0.28); and, from the core files of camera 3 CCD 2, the rows of its three largest reversed peaks and of
+the forward peak at (213, 1966) with their orbit columns (share1 0.39, 0.44, 0.28 and 0.69). No score of a peak
+has been split in six.
+
+Derivation. Let u_k be the sum of the score image along a track over the bins of segment k, in time order, and
+q = u_3 / Σ u_k the share of the last third of the first orbit. For a constant source the expected q is the share
+of that segment in the weight, w_3 / W (0.17 to 0.20 here). A maximum of noise selected on Σ u_k draws on each
+segment in proportion to its variance: with the variance of segment 3 raised by a factor v over the others,
+q is near v w_3 / (v w_3 + W - w_3), which is 0.45 at v = 4 and 0.65 at v = 9. The fourth read measured the
+excess in the linear flux; the score is clipped at 1.345 a bin, so the factor that reaches it is unknown and may
+be far smaller. The read separates the two cases.
+
+Sets, at 15 by 15, on camera 1 CCDs 3 and 4 and camera 3 CCD 2: N, the largest reversed peak of each of the 64
+cores, read on its trial track under the reversed preparation with its segments put back in time order; S, the
+injected reads of snr 5.5 to 8.0 on their own tracks, read again so that the run output holds u_k. On camera 3
+CCD 2 also F, the largest forward peak of each core.
+
+Controls that can fail.
+
+- Every peak read returns the snr its core file prints, to 0.00055.
+- The injected reads return the snr of `forced-tracks.tsv` to 0.00055.
+- The median q of S lies within 0.03 of the median of w_3 / W over the same reads, on each CCD.
+
+Predictions.
+
+- G1 (0.7). The median q of N exceeds that of S on each CCD, and a peak of N has the larger q than a read of S
+  with probability 0.65 or more on two CCDs or more.
+- G2 (0.55). The median q of N is 0.28 or more on two CCDs or more.
+- G3 (0.5). The median q of N orders the CCDs as the excess of the fourth read does: camera 1 CCD 4 first, camera
+  3 CCD 2 second, camera 1 CCD 3 third.
+- G4 (0.55). X' of the fourth read is larger for a peak of N than for a read of S with probability 0.60 or more
+  on two CCDs or more.
+
+Against the mechanism: a median q of N within 0.03 of that of S on two CCDs. The excess of the linear flux in
+that third then stops at the clip, and the lean of the noise peaks has another cause.
+
+Fixed now for the forward peaks. A forward peak is "carried by the last third of the first orbit" when its q
+exceeds the 95 percent point of S of its CCD, and "not vetoed" otherwise; neither word states a body. The four
+forward peaks above the reversed maximum of camera 3 CCD 2, (213, 1966) among them, are read under this rule
+where each is the largest peak of its core. F against N is reported without a prediction.
+
+What the read cannot show. Whether dropping those bins lowers the reversed maximum at equal recovery is a search
+run of its own. The thirds of a reversed orbit differ from those of the forward one by one bin at a boundary.
+
+## Sixth read: the score of a read without the last third of the first orbit
+
+Registered 2026-12-27T18:09:57Z, while the reversed pass of camera 3 CCD 2 runs and before a pass that writes the score of
+an injected or displaced read by segment has started (status line then: "cam3-ccd2-reverse start"). Seen
+beforehand, exploratory, from the flux columns of the retained forced reads: outside the last third of the first
+orbit the flux of a displaced read over its scaled error has a median square root of 0.55 to 1.1, and inside it
+2.0, 4.4 and 3.2 on the three CCDs, with either sign; and the null scales of the reads (medians 1.37, 1.42 and
+1.41 at 15 by 15). No score sum of a segment has been read.
+
+Derivation. Let r = Σ u_k / sqrt(κ Σ w_k) be the robust score of a read and r' the same over the five other
+segments. A constant source loses the weight of the third: ln(r' / r) is near ½ ln(1 - w_3 / W), -0.09 to -0.11.
+The null gains what the third adds to the spread. The clip bounds a bin at 1.345, so bins that are independent
+raise the variance of their segment by 2.5 at most and the spread of r by 12 percent: dropping the third then
+breaks even at best. Bins that share structure along a track add coherently, and the bound goes away: if the
+whole excess of the null scale over 1 (1.4, a variance of 1.96) sits in the third, the spread falls by a factor
+1.4 and the gain is near +0.24. The read separates the two.
+
+Statistic, by CCD at 15 by 15, from the run output of the fifth read. Null spread: 1.4826 times the median
+absolute deviation of r, and of r', over the 256 displaced reads. Sources: the injected reads whose retained snr
+is 4.0 or more. D = median over sources of ln(r' / r), less ln(spread' / spread). Its error comes from 2,000
+resamplings of the displaced and the injected reads with a recorded seed drawn before the read.
+
+Control that can fail: the six u_k and w_k of a read recombine to its robust score to 0.0005.
+
+Predictions.
+
+- H1 (0.6). D is +0.05 or more on two CCDs or more.
+- H2 (0.7). The source term, the median of ln(r' / r), lies in -0.15 to -0.05 on each CCD.
+- H3 (0.6). The spread of r' is under the spread of r by 8 percent or more on two CCDs or more.
+- H4 (0.55). D orders the CCDs as the excess of the fourth read does: camera 1 CCD 4 first.
+
+Against the mechanism: D under +0.02 on two CCDs. The clip then already bounds the third, and a search without
+those bins is not worth its run. With H1 held, a variant of the search that drops or down-weights those bins is
+the next run, judged by the reversed maximum and the recovery as the box sizes were.
+
+What the read cannot show. D is a gain at a fixed track; the reversed maximum of a search is the largest of many
+tracks, and its change is the search's to measure.
+
+Amendment, 2026-12-27T18:11:14Z, before the pass that feeds the read has started: the error of D is a jackknife over the 64
+cores of a CCD, which takes no random input, in place of the resampling with a seed. The predictions are on D and
+its terms and are unchanged.

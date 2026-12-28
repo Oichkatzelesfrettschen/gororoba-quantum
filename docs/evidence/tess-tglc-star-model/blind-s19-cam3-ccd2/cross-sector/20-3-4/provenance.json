@@ -1,0 +1,145 @@
+{
+ "family": {
+  "coarsen": 1.0,
+  "covering": {
+   "fraction_within_1px": 0.9996666666666667,
+   "fraction_within_2px": 1.0,
+   "fraction_within_4px": 1.0,
+   "max_px": 1.048032283782959,
+   "median_px": 0.2405051738023758,
+   "p90_px": 0.36104514300823204,
+   "test_orbits": 3000
+  },
+  "full_one_pixel_lattice_members": 2.451057681934203,
+  "generators": [
+   [
+    0.14465122680467352,
+    0.0018110256174071857,
+    -0.4990914206708809,
+    -0.0639417805036838
+   ],
+   [
+    -0.03475736639576957,
+    -0.23638535308201308,
+    -1.8980482916563461,
+    -0.9459679049941127
+   ],
+   [
+    0.01083265473804329,
+    -0.7807748022491148,
+    0.5746813927681601,
+    -2.71643103734524
+   ],
+   [
+    0.0002236693520622252,
+    -0.09047079486871272,
+    -0.010277377959607108,
+    25.913534488477474
+   ]
+  ],
+  "master_members": 84,
+  "members_passing_neighbour_rule": 84,
+  "neighbour_px": 1.0,
+  "per_directory": {
+   "19-3-2": {
+    "bins": 201,
+    "bytes": 139186,
+    "members": 84
+   },
+   "20-3-4": {
+    "bins": 211,
+    "bytes": 145906,
+    "members": 84
+   }
+  },
+  "rounds": [
+   {
+    "failing": 0,
+    "members": 84
+   }
+  ],
+  "seconds": 1.8,
+  "sha256": {
+   "19-3-2": "71d09a38db1fb11167121649de5f7e438f060c82b623e03f4d340f4f2dd2fc38",
+   "20-3-4": "7d9c3a45a48f43dd458e2b0e96455dc89dd37470b7c54b34214c3a5cd90c2fec"
+  },
+  "singular_values": [
+   33.29558933077005,
+   8.613130229467712,
+   1.8091896593770656,
+   0.20383506272825216
+  ],
+  "span_days": 24.968998172259944,
+  "start": [
+   -0.061428571428571624,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "t0_btjd": 1828.6333816031138,
+  "unit_steps": [
+   0.1491624898274347,
+   0.8207774189856928,
+   2.0450046189039592,
+   26.072767614787978
+  ]
+ },
+ "fetch": {
+  "accepted": 1183,
+  "bins": 211,
+  "bins_with_data": 200,
+  "cube_sha256": "155792be8006607538b70c936496e0dcc7dadebb4ec65f022fcf67859ecb02a0",
+  "download_bytes": 230676740,
+  "frames": 1188,
+  "requested_box": {
+   "column0": 1706,
+   "columns": 126,
+   "row0": 1845,
+   "rows": 77
+  },
+  "requests": 1,
+  "seconds": 15.6,
+  "service": "https://mast.stsci.edu/tesscut/api/v0.1/astrocut",
+  "tiles": [
+   {
+    "accepted": 1183,
+    "archive_bytes": 230676740,
+    "archive_sha256": "d27cb16bcb98b7e86782ce172aeea2bd2c7054b514a1da967a3e2aaf02cc676b",
+    "corner": [
+     1705,
+     1845
+    ],
+    "frames": 1188,
+    "member": "tess-s0020-3-4_16.078863_85.955271_126x77_astrocut.fits",
+    "request": {
+     "dec": "85.955271469",
+     "ra": "16.078863300",
+     "sector": 20,
+     "units": "px",
+     "x": 126,
+     "y": 77
+    },
+    "seconds": 15.2,
+    "size": [
+     126,
+     77
+    ],
+    "t_first": 1842.533447265625,
+    "url": "https://mast.stsci.edu/tesscut/api/v0.1/astrocut?ra=16.078863300&dec=85.955271469&y=77&x=126&units=px&sector=20"
+   }
+  ],
+  "wcs_fit_max_residual_px": 6.8703803566316475e-06
+ },
+ "horizons": {
+  "19": {
+   "query": "format=json&COMMAND=%27-95%27&OBJ_DATA=NO&MAKE_EPHEM=YES&EPHEM_TYPE=VECTORS&CENTER=%27500%4010%27&REF_PLANE=FRAME&VEC_TABLE=1&OUT_UNITS=AU-D&CSV_FORMAT=YES&TLIST_TYPE=JD&START_TIME=%27JD+2458815.1593%27&STOP_TIME=%27JD+2458842.1593%27&STEP_SIZE=%271+h%27",
+   "rows": 649,
+   "sha256": "6c8e0be35669136fef116282375e0ca178e4fd762bfd6666d1984882c903481d"
+  },
+  "20": {
+   "query": "format=json&COMMAND=%27-95%27&OBJ_DATA=NO&MAKE_EPHEM=YES&EPHEM_TYPE=VECTORS&CENTER=%27500%4010%27&REF_PLANE=FRAME&VEC_TABLE=1&OUT_UNITS=AU-D&CSV_FORMAT=YES&TLIST_TYPE=JD&START_TIME=%27JD+2458841.5959%27&STOP_TIME=%27JD+2458869.8459%27&STEP_SIZE=%271+h%27",
+   "rows": 679,
+   "sha256": "e4d8024caf5c2c599414ef823552dca0694e7009fb076d0df0957b90aadd2992"
+  }
+ }
+}

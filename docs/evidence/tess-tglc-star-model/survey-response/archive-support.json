@@ -1,0 +1,1213 @@
+{
+  "sha256": {
+    "blind-s19-ccd4/astrometry/orbits-eight.tsv.gz": "de01b6fe5e41f691315ea7443f2a005faeea0df13a2979d944763c69b371f2da",
+    "blind-s19-ccd4/identity/image_search.tsv": "847c12eeeac7dff76bb57dc352291c0d6798f312a8faaf7fc96901ddabddc0f4",
+    "blind-s19-ccd4/identity/palomar_images.txt": "a3ff274e284a278f03c3bee6d12306723935cd57151e9ad6807e73544981223f",
+    "blind-s19-ccd4/seasons/orbits-three-seasons.tsv.gz": "df3de2bb818b8eb6c18e7616f0f947422f26add34d9986fd05ae9d6b66ef81d7",
+    "blind_s19_ccd4_astrometry.py": "02966e3bf54832d09aefe55c99495008daec22b220b2a3f947b0789578ac3ffb",
+    "blind_s19_ccd4_seasons.py": "999ec5ef2c0e32bf36d3c811bbe6fbd06a7c97bc4dca6de679450875272e43f2",
+    "blind_s19_ccd3_ztf_stack.py": "38773df37b840e79c0be7189432bd822442e9b56a5fd2cc65ccb2669558a679c"
+  },
+  "orbit": "Median of 400 retained eight-season ZTF states. Local linear covariance with all six directions.",
+  "limits": "Conditional on seasonal error floor and fixed planetary correction. Common systematics excluded.",
+  "site_source": "https://minorplanetcenter.net/iau/lists/ObsCodes.html",
+  "site_units": [
+    "MPC code",
+    "longitude east deg",
+    "rho cos phi prime",
+    "rho sin phi prime"
+  ],
+  "sites": {
+    "SDSS": [
+      "645",
+      254.17942,
+      0.841945,
+      0.538563
+    ],
+    "KPNO-4m/NEWFIRM": [
+      "U90",
+      248.40011,
+      0.84945,
+      0.526507
+    ],
+    "ESA-Tautenburg": [
+      "033",
+      11.71124,
+      0.630904,
+      0.773338
+    ],
+    "PTF": [
+      "675",
+      243.13746,
+      0.836357,
+      0.546831
+    ]
+  },
+  "time": "CADC MJD and IRSA obsmjd treated as UTC. Exposure midpoint unverified.",
+  "cadc": [
+    {
+      "survey": "SDSS",
+      "image": "frame-r-005934-1-0177",
+      "filter": "r",
+      "seconds": 54.0,
+      "mjd_utc": 53710.3374373,
+      "cadc_search_radec_deg": [
+        45.3336694607389,
+        34.7133961425982
+      ],
+      "link_present": true,
+      "radec_deg": [
+        45.32898521,
+        34.71183068
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          12.8726945,
+          4.5931991
+        ],
+        [
+          4.5931991,
+          1.751667
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.31609,
+        3.8111
+      ],
+      "separation_from_search_arcsec": 14.9639
+    },
+    {
+      "survey": "SDSS",
+      "image": "frame-i-005934-1-0177",
+      "filter": "i",
+      "seconds": 54.0,
+      "mjd_utc": 53710.3382665,
+      "cadc_search_radec_deg": [
+        45.3336497706938,
+        34.7133886821015
+      ],
+      "link_present": true,
+      "radec_deg": [
+        45.32896499,
+        34.71182317
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          12.8727142,
+          4.5932103
+        ],
+        [
+          4.5932103,
+          1.7516724
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.31609,
+        3.8111
+      ],
+      "separation_from_search_arcsec": 14.9654
+    },
+    {
+      "survey": "SDSS",
+      "image": "frame-u-005934-1-0177",
+      "filter": "u",
+      "seconds": 54.0,
+      "mjd_utc": 53710.3390958,
+      "cadc_search_radec_deg": [
+        45.3336300782742,
+        34.7133812207051
+      ],
+      "link_present": true,
+      "radec_deg": [
+        45.32894477,
+        34.71181565
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          12.8727338,
+          4.5932214
+        ],
+        [
+          4.5932214,
+          1.7516778
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.31609,
+        3.8111
+      ],
+      "separation_from_search_arcsec": 14.967
+    },
+    {
+      "survey": "SDSS",
+      "image": "frame-z-005934-1-0177",
+      "filter": "z",
+      "seconds": 54.0,
+      "mjd_utc": 53710.3399251,
+      "cadc_search_radec_deg": [
+        45.3336103858547,
+        34.7133737593087
+      ],
+      "link_present": true,
+      "radec_deg": [
+        45.32892455,
+        34.71180813
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          12.8727535,
+          4.5932326
+        ],
+        [
+          4.5932326,
+          1.7516832
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.31609,
+        3.81111
+      ],
+      "separation_from_search_arcsec": 14.9685
+    },
+    {
+      "survey": "SDSS",
+      "image": "frame-g-005934-1-0177",
+      "filter": "g",
+      "seconds": 54.0,
+      "mjd_utc": 53710.3407543,
+      "cadc_search_radec_deg": [
+        45.3335906958097,
+        34.713366298812
+      ],
+      "link_present": true,
+      "radec_deg": [
+        45.32890433,
+        34.71180061
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          12.8727731,
+          4.5932438
+        ],
+        [
+          4.5932438,
+          1.7516886
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.31609,
+        3.81111
+      ],
+      "separation_from_search_arcsec": 14.97
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867110.fits.fz 9a4e810caab40f58a993fa2972f5c64b",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2703888889,
+      "cadc_search_radec_deg": [
+        63.0445748164625,
+        38.6693871570987
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04346676,
+        38.66910958
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8485699,
+          0.1198738
+        ],
+        [
+          0.1198738,
+          0.0479332
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93066
+      ],
+      "separation_from_search_arcsec": 3.2709
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867112.fits.fz 13e108197baecf5048c5b647cdd977bb",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2706805556,
+      "cadc_search_radec_deg": [
+        63.0445661308712,
+        38.669386205131
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04345797,
+        38.66910871
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8485718,
+          0.1198741
+        ],
+        [
+          0.1198741,
+          0.0479333
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93066
+      ],
+      "separation_from_search_arcsec": 3.2711
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867117.fits.fz 150ad4def38356aa4b3b384bec3e95fe",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2718171296,
+      "cadc_search_radec_deg": [
+        63.0445322846446,
+        38.6693824954797
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.0434237,
+        38.66910531
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8485793,
+          0.1198754
+        ],
+        [
+          0.1198754,
+          0.0479335
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93067
+      ],
+      "separation_from_search_arcsec": 3.2719
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867129.fits.fz 53b12a8a73fd880058433bf79927620e",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2741655093,
+      "cadc_search_radec_deg": [
+        63.0444623518542,
+        38.6693748306293
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04335289,
+        38.66909829
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8485946,
+          0.119878
+        ],
+        [
+          0.119878,
+          0.0479339
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93068
+      ],
+      "separation_from_search_arcsec": 3.2735
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867130.fits.fz 9c5649fb63f05847039f1da145726284",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2744479167,
+      "cadc_search_radec_deg": [
+        63.0444539419971,
+        38.669373908883
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04334438,
+        38.66909745
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8485965,
+          0.1198783
+        ],
+        [
+          0.1198783,
+          0.0479339
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93068
+      ],
+      "separation_from_search_arcsec": 3.2737
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867131.fits.fz 41e612fb33d6b1e621a541182fc243db",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2747349537,
+      "cadc_search_radec_deg": [
+        63.0444453942744,
+        38.6693729720261
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04333572,
+        38.66909659
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8485983,
+          0.1198787
+        ],
+        [
+          0.1198787,
+          0.047934
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93068
+      ],
+      "separation_from_search_arcsec": 3.2739
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867135.fits.fz 8a81644e3b103709aa1be8d8eacdf93a",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2755856482,
+      "cadc_search_radec_deg": [
+        63.0444200613011,
+        38.6693701954538
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04331007,
+        38.66909404
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486039,
+          0.1198796
+        ],
+        [
+          0.1198796,
+          0.0479341
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93068
+      ],
+      "separation_from_search_arcsec": 3.2745
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867136.fits.fz a5e7a1d5ba53f14a2d2b9ed9e8621a8e",
+      "filter": "J",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2758703704,
+      "cadc_search_radec_deg": [
+        63.0444115825113,
+        38.6693692661521
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04330149,
+        38.66909319
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486058,
+          0.1198799
+        ],
+        [
+          0.1198799,
+          0.0479342
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93068
+      ],
+      "separation_from_search_arcsec": 3.2747
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867157.fits.fz 274617dac4b62ba0cc0e404698515563",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2825081019,
+      "cadc_search_radec_deg": [
+        63.0442139163988,
+        38.6693476013341
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04310131,
+        38.66907328
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486492,
+          0.1198874
+        ],
+        [
+          0.1198874,
+          0.0479353
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93071
+      ],
+      "separation_from_search_arcsec": 3.2795
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867159.fits.fz 94d761c5a8d0dd08d1540bd2f31dacb7",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2828032407,
+      "cadc_search_radec_deg": [
+        63.0442051274112,
+        38.6693466380338
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04309241,
+        38.6690724
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486511,
+          0.1198877
+        ],
+        [
+          0.1198877,
+          0.0479354
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93071
+      ],
+      "separation_from_search_arcsec": 3.2797
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867163.fits.fz db3259d51d490a33f846b58c85b885e5",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2839965278,
+      "cadc_search_radec_deg": [
+        63.0441695923156,
+        38.6693427432773
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04305642,
+        38.66906881
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486589,
+          0.119889
+        ],
+        [
+          0.119889,
+          0.0479356
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93071
+      ],
+      "separation_from_search_arcsec": 3.2806
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867173.fits.fz ce92a47334a576977ec7bfdde391d004",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2876574074,
+      "cadc_search_radec_deg": [
+        63.0440605743719,
+        38.669330794573
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.042946,
+        38.66905779
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486829,
+          0.1198931
+        ],
+        [
+          0.1198931,
+          0.0479362
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93072
+      ],
+      "separation_from_search_arcsec": 3.2833
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867174.fits.fz 0013cd3cb61ecba02e62f27b28db590c",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2879525463,
+      "cadc_search_radec_deg": [
+        63.0440517853815,
+        38.6693298312725
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.0429371,
+        38.6690569
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486848,
+          0.1198935
+        ],
+        [
+          0.1198935,
+          0.0479363
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93073
+      ],
+      "separation_from_search_arcsec": 3.2836
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867178.fits.fz 9dcfe37728cd46947e07ea75f820fa85",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2891423611,
+      "cadc_search_radec_deg": [
+        63.0440163536883,
+        38.6693259478492
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04290121,
+        38.66905332
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486926,
+          0.1198948
+        ],
+        [
+          0.1198948,
+          0.0479365
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93073
+      ],
+      "separation_from_search_arcsec": 3.2845
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867179.fits.fz 7234711cf1dec5c7d69eb791fa841181",
+      "filter": "H",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2894409722,
+      "cadc_search_radec_deg": [
+        63.0440074612986,
+        38.6693249732157
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.0428922,
+        38.66905241
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8486946,
+          0.1198951
+        ],
+        [
+          0.1198951,
+          0.0479366
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93073
+      ],
+      "separation_from_search_arcsec": 3.2847
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867203.fits.fz d2f86feec1a981a9cb6785c83e8b55ff",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2960763889,
+      "cadc_search_radec_deg": [
+        63.0438098641188,
+        38.6693033159529
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04269203,
+        38.66903237
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.848738,
+          0.1199026
+        ],
+        [
+          0.1199026,
+          0.0479377
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93076
+      ],
+      "separation_from_search_arcsec": 3.2899
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867204.fits.fz 60cc4e19ca28cacc1b718961e590b0e0",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2963738426,
+      "cadc_search_radec_deg": [
+        63.0438010061955,
+        38.6693023450971
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04268306,
+        38.66903147
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487399,
+          0.1199029
+        ],
+        [
+          0.1199029,
+          0.0479378
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93076
+      ],
+      "separation_from_search_arcsec": 3.2901
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867209.fits.fz 2ef655e56f8ca059b4b671da4cc9e449",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2975555556,
+      "cadc_search_radec_deg": [
+        63.0437658157671,
+        38.6692984881171
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04264741,
+        38.66902789
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487477,
+          0.1199042
+        ],
+        [
+          0.1199042,
+          0.047938
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93076
+      ],
+      "separation_from_search_arcsec": 3.2911
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867218.fits.fz 17ab4ddc20bae72fd5d1f65cb352534d",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.2999930556,
+      "cadc_search_radec_deg": [
+        63.0436932290482,
+        38.6692905323879
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04257387,
+        38.6690205
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487636,
+          0.119907
+        ],
+        [
+          0.119907,
+          0.0479384
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93077
+      ],
+      "separation_from_search_arcsec": 3.293
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867220.fits.fz ed61ad014049074a79ffa528fcff347c",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.300287037,
+      "cadc_search_radec_deg": [
+        63.0436844745273,
+        38.6692895728653
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.042565,
+        38.66901961
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487655,
+          0.1199073
+        ],
+        [
+          0.1199073,
+          0.0479385
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93077
+      ],
+      "separation_from_search_arcsec": 3.2932
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867221.fits.fz d2131cb1a5c7144e64090a48d6f657ee",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.3005844907,
+      "cadc_search_radec_deg": [
+        63.0436756166038,
+        38.6692886020095
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04255603,
+        38.66901871
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487675,
+          0.1199076
+        ],
+        [
+          0.1199076,
+          0.0479385
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93077
+      ],
+      "separation_from_search_arcsec": 3.2935
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867225.fits.fz 2e8429170b0d43c47334efec90f13817",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.30146875,
+      "cadc_search_radec_deg": [
+        63.0436492840987,
+        38.6692857158854
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04252935,
+        38.66901603
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487733,
+          0.1199086
+        ],
+        [
+          0.1199086,
+          0.0479387
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93077
+      ],
+      "separation_from_search_arcsec": 3.2942
+    },
+    {
+      "survey": "KPNO-4m/NEWFIRM",
+      "image": "kp1867226.fits.fz 3c5f0829361ccea8de3a5a9e8e592bed",
+      "filter": "Ks",
+      "seconds": 10.0,
+      "mjd_utc": 56616.3017638889,
+      "cadc_search_radec_deg": [
+        63.0436404951083,
+        38.6692847525848
+      ],
+      "link_present": true,
+      "radec_deg": [
+        63.04252044,
+        38.66901513
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.8487752,
+          0.119909
+        ],
+        [
+          0.119909,
+          0.0479387
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.17427,
+        0.93078
+      ],
+      "separation_from_search_arcsec": 3.2944
+    },
+    {
+      "survey": "ESA-Tautenburg",
+      "image": "033_01_20230116205828.fits",
+      "filter": "none",
+      "seconds": 15.0,
+      "mjd_utc": 59960.8740271991,
+      "cadc_search_radec_deg": [
+        82.6895348500652,
+        39.5695867004465
+      ],
+      "link_present": false,
+      "radec_deg": [
+        82.68947738,
+        39.56956529
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.0529835,
+          0.0024897
+        ],
+        [
+          0.0024897,
+          0.002995
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.05358,
+        0.23045
+      ],
+      "separation_from_search_arcsec": 0.1771
+    },
+    {
+      "survey": "ESA-Tautenburg",
+      "image": "033_01_20230116205853.fits",
+      "filter": "none",
+      "seconds": 15.0,
+      "mjd_utc": 59960.8743123843,
+      "cadc_search_radec_deg": [
+        82.6895276313152,
+        39.5695850598395
+      ],
+      "link_present": false,
+      "radec_deg": [
+        82.68947009,
+        39.56956363
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.0529839,
+          0.0024898
+        ],
+        [
+          0.0024898,
+          0.002995
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.05358,
+        0.23045
+      ],
+      "separation_from_search_arcsec": 0.1773
+    },
+    {
+      "survey": "ESA-Tautenburg",
+      "image": "033_01_20230116205917.fits",
+      "filter": "none",
+      "seconds": 15.0,
+      "mjd_utc": 59960.8745979167,
+      "cadc_search_radec_deg": [
+        82.689520403776,
+        39.569583417235
+      ],
+      "link_present": false,
+      "radec_deg": [
+        82.6894628,
+        39.56956198
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.0529844,
+          0.0024898
+        ],
+        [
+          0.0024898,
+          0.002995
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.05358,
+        0.23045
+      ],
+      "separation_from_search_arcsec": 0.1775
+    },
+    {
+      "survey": "ESA-Tautenburg",
+      "image": "033_01_20230116205950.fits",
+      "filter": "none",
+      "seconds": 15.0,
+      "mjd_utc": 59960.8749760417,
+      "cadc_search_radec_deg": [
+        82.689510832487,
+        39.5695812419659
+      ],
+      "link_present": false,
+      "radec_deg": [
+        82.68945315,
+        39.56955979
+      ],
+      "cov_east_north_arcsec2": [
+        [
+          0.0529849,
+          0.0024899
+        ],
+        [
+          0.0024899,
+          0.002995
+        ]
+      ],
+      "sigma_minor_major_arcsec": [
+        0.05358,
+        0.23045
+      ],
+      "separation_from_search_arcsec": 0.1777
+    }
+  ],
+  "ptf": {
+    "historical_corner_matches": 3,
+    "filter": "R",
+    "source": "https://irsa.ipac.caltech.edu/ibe/search/ptf/images/level1",
+    "positions_deg_by_mjd": {
+      "55589": [
+        54.85011,
+        36.95603
+      ],
+      "56710": [
+        61.38051,
+        37.96789
+      ]
+    },
+    "query": "SIZE=0.03, ct=csv, obsmjd in [day, day+1), all columns",
+    "frames": [
+      {
+        "survey": "PTF",
+        "expid": 145389,
+        "ccdid": 10,
+        "mjd_utc": 55589.19617,
+        "seeing_arcsec": 2.72,
+        "corners_deg": [
+          54.299334,
+          37.077071,
+          55.020285,
+          37.072744,
+          55.002992,
+          35.921792,
+          54.292618,
+          35.926046
+        ],
+        "radec_deg": [
+          54.85044564,
+          36.95651209
+        ],
+        "cov_east_north_arcsec2": [
+          [
+            3.5438682,
+            0.9539292
+          ],
+          [
+            0.9539292,
+            0.3090783
+          ]
+        ],
+        "sigma_minor_major_arcsec": [
+          0.22073,
+          1.95044
+        ],
+        "inside_nominal_footprint": true,
+        "minimum_inward_margin_arcsec": 422.093
+      },
+      {
+        "survey": "PTF",
+        "expid": 145461,
+        "ccdid": 10,
+        "mjd_utc": 55589.24105,
+        "seeing_arcsec": 2.54,
+        "corners_deg": [
+          54.300676,
+          37.085133,
+          55.021821,
+          37.080769,
+          55.004525,
+          35.929809,
+          54.293961,
+          35.9341
+        ],
+        "radec_deg": [
+          54.85016878,
+          36.95611191
+        ],
+        "cov_east_north_arcsec2": [
+          [
+            3.5438709,
+            0.9540556
+          ],
+          [
+            0.9540556,
+            0.309144
+          ]
+        ],
+        "sigma_minor_major_arcsec": [
+          0.22073,
+          1.95046
+        ],
+        "inside_nominal_footprint": true,
+        "minimum_inward_margin_arcsec": 452.492
+      },
+      {
+        "survey": "PTF",
+        "expid": 408147,
+        "ccdid": 1,
+        "mjd_utc": 56710.12694,
+        "seeing_arcsec": 2.15,
+        "corners_deg": [
+          60.648199,
+          38.232995,
+          61.380317,
+          38.242957,
+          61.398444,
+          37.091583,
+          60.676839,
+          37.082574
+        ],
+        "radec_deg": [
+          61.37987315,
+          37.96881828
+        ],
+        "cov_east_north_arcsec2": [
+          [
+            1.2174637,
+            0.2804679
+          ],
+          [
+            0.2804679,
+            0.0935409
+          ]
+        ],
+        "sigma_minor_major_arcsec": [
+          0.16565,
+          1.13295
+        ],
+        "inside_nominal_footprint": true,
+        "minimum_inward_margin_arcsec": 13.508
+      },
+      {
+        "survey": "PTF",
+        "expid": 408147,
+        "ccdid": 2,
+        "mjd_utc": 56710.12694,
+        "seeing_arcsec": 2.05,
+        "corners_deg": [
+          61.392054,
+          38.242689,
+          62.12448,
+          38.248184,
+          62.132202,
+          37.096887,
+          61.410056,
+          37.091867
+        ],
+        "radec_deg": [
+          61.37987315,
+          37.96881828
+        ],
+        "cov_east_north_arcsec2": [
+          [
+            1.2174637,
+            0.2804679
+          ],
+          [
+            0.2804679,
+            0.0935409
+          ]
+        ],
+        "sigma_minor_major_arcsec": [
+          0.16565,
+          1.13295
+        ],
+        "inside_nominal_footprint": false,
+        "minimum_inward_margin_arcsec": -46.725
+      }
+    ]
+  },
+  "coverage": "CADC search matches and nominal PTF footprints only. Pixel coverage unresolved.",
+  "calibrated_depth": null,
+  "pixel_exposures_scored": 0,
+  "control_maximum_percentile": null,
+  "orbit_extension": false,
+  "status": "Untested. The retained inventory lacks calibrated pixels, masks and displaced control scores."
+}

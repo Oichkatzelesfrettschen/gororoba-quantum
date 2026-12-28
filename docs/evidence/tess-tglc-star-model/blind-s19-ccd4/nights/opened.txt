@@ -1,0 +1,22 @@
+ztf 2801.99: spread 1.29, null cells 80 largest 3.69, planted r 21.64 above it 79 of 80, median S 5.12, error 0.27 by 0.32
+  body: S 5.58 at -0.12, -0.22, chi-square 0.60
+ztf 3061.66: spread 1.30, null cells 80 largest 3.01, planted r 21.02 above it 70 of 80, median S 4.06, error 0.32 by 0.40
+  body: S 4.43 at 0.07, 0.66, chi-square 2.64
+ztf 2906.84: spread 1.15, null cells 80 largest 3.33, planted r 21.83 above it 67 of 80, median S 4.22, error 0.32 by 0.48
+  body: S 4.75 at 0.25, -0.43, chi-square 1.39
+  held still on the sky: largest S 3.33 within 11.5 arcsec
+  first half: S 3.39 at -0.05, -1.16
+  second half: S 3.96 at 0.36, -0.15
+ztf 3168.99: spread 1.53, null cells 80 largest 4.04, planted r 21.90 above it 32 of 80, median S 3.77, error 0.30 by 0.72
+  body: S 3.87 at -0.13, -0.39, chi-square 0.45
+ps1 56624: spread 1.74, null cells 120 largest 6.47, planted r 22.92 above it 1 of 120, median S 3.35, error 0.09 by 0.11
+  body: S 4.52 at 0.29, 0.05, chi-square 0.13
+  held still on the sky: largest S 1.99 within 19.6 arcsec
+  first half: S 3.36 at 0.32, 0.07
+  second half: S 3.05 at 0.26, 0.01
+ps1 56994: spread 1.36, null cells 111 largest 7.43, planted r 22.62 above it 1 of 111, median S 3.71, error 0.42 by 0.46
+  body: S 5.05 at 0.02, -0.10, chi-square 0.04
+2018 to 2020: nights 279, nights at S 5 a null cell: mean 0.037, most 1
+  body: 1 nights at S 5, median S 1.44 on 261 nights
+2021 to 2025: nights 333, nights at S 5 a null cell: mean 0.050, most 1
+  body: 1 nights at S 5, median S 1.45 on 310 nights

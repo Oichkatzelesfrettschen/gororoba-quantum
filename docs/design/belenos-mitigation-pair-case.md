@@ -3,9 +3,9 @@
 **Status, 2026-12-28: rebuilt as three jobs, not approved, nothing submitted.** Three qpu:belenos jobs: the
 `mitigations` key omitted, `mitigations: []`, the key omitted.
 [scripts/belenos_mitigation_pair.py](../../scripts/belenos_mitigation_pair.py) builds the frozen requests in
-`results/quandela/cases/belenos_mitigation_pair/`, checks them and reads the collected runs. The first form had two jobs;
-a reviewer showed that a drift of 4 % between the two lit modes would move its reading by the width of a band. The
-owner's answer of 2026-12-28 asks for the third job and approves none.
+`results/quandela/cases/belenos_mitigation_pair/`, checks them and reads the collected runs. The first form had two
+jobs; a reviewer showed that a drift of 4 % between the two lit modes would move its reading by the width of a band.
+The owner's answer of 2026-12-28 asks for the third job and approves none.
 
 ## Question
 
@@ -31,18 +31,19 @@ so no local run shows what the server does.
 
 ## Design
 
-- Each job repeats `belenos_input_override/override`: the circuit of belenos_mesh job-16 byte for byte, seeds 46667 and
-  20 in turn, `input_mode` 20, six settings of 10,000 samples. The payload differs from the retained December body in
-  the job name alone, and between the arms in the job name and `mitigations: []`.
+- Each job repeats `belenos_input_override/override`: the circuit of belenos_mesh job-16 byte for byte, seeds 46667
+  and 20 in turn, `input_mode` 20, six settings of 10,000 samples. The payload differs from the retained December body
+  in the job name alone, and between the arms in the job name and `mitigations: []`.
 - No new seed: both are identifiers of retained meshes.
 - Order: default, `[]`, default, back to back. Each submit passes only after the job before it ends, since an open job
   counts as 300 s against the month.
 - A setting 0 that fails opens its job badly: settings 0 and 1 then leave all three jobs.
 
-**Observable.** `k` in log(default share / `[]` share), the default share from both outer jobs, = c_mesh - k log `t_out` on modes 20 to 23 of both meshes,
-with one intercept a mesh, standard errors from the pooled relative scatter of the retained default runs, and the
-`t_out` of the first plan. **Drift** is the same `k` read from the first default job over the last. A drift that runs one
-way moves the reading by at most half of it.
+**Observable.** `k` in log(default share / `[]` share), the default share from both outer jobs, = c_mesh - k log
+`t_out` on modes 20 to 23 of both meshes, with one intercept a mesh, standard errors from the pooled relative scatter
+of the retained default runs, and the `t_out` of the first plan. **Drift** is the same `k` read from the first default
+job over the last. A drift that runs one way moves `k` by at most half of it, so the verdict needs `k` and `k` plus
+and minus half the drift in one band.
 
 **Prediction.** `k` is 1. At the `t_out` of 2026-12-27 (94.2, 107.7, 115.1, 104.5 on modes 20 to 23) the default over
 `[]` share then moves against mode 21 by 1.14 on mode 20, 0.94 on mode 22 and 1.03 on mode 23. **Falsifier:** `k`
@@ -53,14 +54,22 @@ outside 0.7 to 1.3.
 | divides | `k` within 0.3 of 1 | a default count of software 2.10.1.1 is a count divided by `t_out` and redrawn |
 | does not divide | within 0.3 of 0 | 2.10.1.1 changed the default; its counts are read as served |
 | another processing | any other `k` | the default does something unread; comparisons use `[]` |
-| not read | standard error above 0.25, or a drift beyond 0.5 in size | nothing |
+| not read | standard error above 0.1, or `k` and `k` plus and minus half the drift in different bands | nothing |
 
 **Calibration of the reading** (computed, retained off-cone jobs of 2026-11-28, mesh 500c4fab). Default over `[]` reads
 0.81 and 0.89, default over default -0.08, each with standard error 0.05. The known division therefore misses 1 by up to
 0.19, more than the standard error explains, and the bands of 0.3 are set on this calibration.
 
-The three jobs of that night stand in the order of this case. Read by its rule they give `k` 0.85 with a drift of -0.08:
-divides, which is what that server did.
+Most of that miss comes from the weights: they are set on the scatter of this case's meshes, and mode 20 of 500c4fab
+scatters more. A reviewer who weighted by that mesh's own scatter read 0.97 ± 0.03. The band stays at 0.3.
+
+The three jobs of that night stand in the order of this case. The reading alone gives `k` 0.85 with a drift of -0.08:
+divides, which is what that server did. The whole rule would void them, since their routing misses the pass band of
+0.20.
+
+**What the rule does under drift** (simulated, one-way drift of any size up to 1.2 in `k`, standard error 0.08). For a
+true `k` of 1 or 0 the wrong band comes out in under 2 % of the draws. A drift of 0.35 that falls between two jobs turns
+seven or eight readings in ten into "not read", and one of 0.5 nearly all.
 
 **Secondary, no verdict.** Dark light, default over `[]`, with modes 22 and 23 apart from the other dark modes. The
 dark light measured in December is 0.042 and 0.040 of the one-click counts, and modes 22 and 23 hold over 80 % of it.
@@ -69,7 +78,8 @@ A division predicts 0.89 ± 0.04 (14a96ca6) and 0.89 ± 0.03 (29dc6ef8) on modes
 
 **Void.** A judged setting with a distance from ideal above 0.20 (the pass band of the input-override case), a mesh
 other than the seed's retained one, a full mesh digest that differs between the jobs, a `t_out` of modes 20 to 23 that
-moves by more than 1 % between the three plans, or a counts check that fails.
+moves by more than 1 % between the three plans, a job that does not complete, a missing setting, or a counts check that
+fails.
 
 **Power** (computed by `--power`, record [power.json](../evidence/belenos-mitigation-pair/power.json)). The relative
 scatter of a mode's share between settings, pooled over the November and December default runs, is 0.011, 0.019, 0.072
@@ -79,13 +89,19 @@ arm's, which carries the drawn noise of the regeneration and is therefore the la
 2026-12-28T06:05Z the standard error is 0.06.
 
 **Stop before the send.** The error of `k` depends on the spread of the day's `t_out`. `--gate PLAN.json` reads the
-saved plan output and refuses above 0.2.
+saved plan output and refuses above 0.08.
+
+**Stop between the jobs.** `--next PLAN.json RUN...` reads the runs so far and the plan of the next job, and refuses
+when any void rule already holds. `collect` alone does not stop: it exits 0 for a job that ended in an error.
 
 ## Limits
 
-- The outer jobs show a drift that runs one way. A jump that comes and goes within the middle job stays unseen.
+- The outer jobs show a drift that runs one way. A jump that comes and goes within the middle job stays unseen and can
+  give a wrong verdict: 4 % on mode 20 alone moves `k` by about 0.3.
 - The service may divide by a calibration that it reads when the job runs. The plans before each job bound a change of
   `t_out` to the minutes between them and do not show the value that was used.
+- `submit` refuses a second send by the receipts in the case directory. Another checkout does not have them: the
+  series is sent from this worktree only.
 - One night, one input, two meshes of one error pattern (correlation 0.999): one line of evidence.
 
 ## Budget
@@ -112,25 +128,29 @@ another checkout then rests on an older usage report and reads the seconds left 
 
 | Job | cases.json sha256 |
 |---|---|
-| `default_1` | `f0a574d208d8da51034386e958e4e1c19cb40e7af68987379a9a2d16fc35ea03` |
-| `empty` | `0bd5ebb41e2e962962ede7742f072fabb5df83201ffe3245d0cb8b19e4e200a3` |
-| `default_2` | `4e1593ab3b5fcddecdb27412bdeaaf959a100b88f4b59ddc8f6e601b5328b765` |
+| `default_1` | `9f049fa01a9f69ad76d8fdc4759e22d833e956bedb8acf8cbc3f37f0e0ef4b31` |
+| `empty` | `aa6b0254f6ce3eb2374c14c3a983ea442c90bf7b9dd675e8260dc2414b1954a0` |
+| `default_2` | `7dbe26d681d43cb8e2c6cf4d8f80845994d746fdca59ab5f09656ee6b0409bd0` |
 
 All three planned read-only on 2026-12-28 (HOM 88.6 %, empty queue, no open job). `qd_surface.py diff` exits 1 against
 its 2026-11-27 baseline because the five processor fields returned and the server versions rose.
 
 ## Procedure
 
-On the owner's approval, from the worktree, with the environment of the Quandela procedure and `A` the quoted approval:
+On the owner's approval, from the worktree, with the environment of the Quandela procedure `A` the quoted approval and
+`T` a scratch directory:
 
 ```sh
 C=results/quandela/cases/belenos_mitigation_pair
 F="--platform qpu:belenos --max-credits 1.02 --expected-seconds 51.96 --per-job-credits 1 --admit-status running"
-"$PYTHON" scripts/qd_platform.py plan $C/default_1 $F > /tmp/plan.json
-"$PYTHON" scripts/belenos_mitigation_pair.py --gate /tmp/plan.json || exit 1
+done=
 for job in default_1 empty default_2; do
+    "$PYTHON" scripts/qd_platform.py plan "$C/$job" $F > "$T/$job.json" || exit 1
+    "$PYTHON" scripts/belenos_mitigation_pair.py --gate "$T/$job.json" || exit 1
+    [ -z "$done" ] || "$PYTHON" scripts/belenos_mitigation_pair.py --next "$T/$job.json" $done || exit 1
     "$PYTHON" scripts/qd_platform.py submit "$C/$job" $F --approval "$A" || exit 1
     "$PYTHON" scripts/qd_platform.py collect "$C/$job" || exit 1
+    done="$done $C/$job"
 done
-"$PYTHON" scripts/belenos_mitigation_pair.py --read $C/default_1 $C/empty $C/default_2
+"$PYTHON" scripts/belenos_mitigation_pair.py --read $done
 ```

@@ -21,9 +21,11 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 
 import qd_belenos_mesh as mesh  # noqa: E402
+
+import parallel  # noqa: E402
 
 RECORD = Path(__file__).with_name("result.json")
 RUN = ROOT / "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override"
@@ -53,13 +55,18 @@ def weights() -> list[float]:
     return [(n - mean) / total for n in DEPTHS]
 
 
+def held(n: int) -> float:
+    """Reading of 1 after n gate times without a loss at the gate."""
+    return P11 * math.exp(-n * GATE_US / T1_US)
+
+
 def lost(n: int, rate: float, phase: float | None) -> float:
-    """Share gone after n gates: n * rate without a phase, the geometric sum of equal amplitudes with one."""
+    """Drop of the reading of 1 after n gates: independent losses, or the geometric sum of equal amplitudes."""
     if phase is None:
-        return min(rate * n, 0.5)
+        return held(n) * (1.0 - (1.0 - rate) ** n)
     half = math.sin(phase / 2.0)
     amplitude = float(n) if abs(half) < 1e-12 else math.sin(n * phase / 2.0) / half
-    return min(rate * amplitude**2, 0.5)
+    return held(n) * min(rate * amplitude**2, 0.5)
 
 
 def standard_error(offset: float, shares: int = COPIES) -> float:
@@ -68,7 +75,7 @@ def standard_error(offset: float, shares: int = COPIES) -> float:
     variance = 0.0
     for n, w in zip(DEPTHS, weights(), strict=True):
         if n:
-            p = P11 * math.exp(-n * GATE_US / T1_US)
+            p = held(n)
             variance += 2.0 * w**2 * (p * (1.0 - p) / SHOTS / COPIES + offset**2 / shares)
     return math.sqrt(variance)
 
@@ -81,7 +88,8 @@ def power(rate: float, offset: float, coherent: bool, shares: int = COPIES) -> f
     total = 0.0
     for phase in phases:
         signal = sum(w * lost(n, rate, phase) for n, w in zip(DEPTHS, weights(), strict=True))
-        total += cdf(abs(signal) / error - THRESHOLD)
+        # Both tails of the rule, so a loss of zero gives the false positive.
+        total += cdf(signal / error - THRESHOLD) + cdf(-signal / error - THRESHOLD)
     return total / len(phases)
 
 
@@ -122,6 +130,12 @@ def amplitudes(arch: list[Any], source: int, coupler: int = -1, shift: float = 0
     return psi
 
 
+def slope(item: tuple[list[Any], int, int]) -> Any:
+    """The derivative of the output amplitudes with respect to one coupler angle."""
+    elements, source, k = item
+    return (amplitudes(elements, source, k, STEP) - amplitudes(elements, source, k, -STEP)) / (2 * STEP)
+
+
 def belenos() -> list[dict[str, Any]]:
     """For each distinct served mesh of the retained job: the light its coupler error puts outside the two lit modes,
     to second order, and how far two readings of that pattern lie apart if the error recurs or is drawn anew."""
@@ -139,13 +153,8 @@ def belenos() -> list[dict[str, Any]]:
         ideal = np.abs(amplitudes(elements, source)) ** 2
         dim = [int(k) for k in np.argsort(ideal)[:-2]]
         couplers = sum(1 for kind, _, _ in elements if kind == "bs")
-        derivative = np.stack(
-            [
-                (amplitudes(elements, source, k, STEP) - amplitudes(elements, source, k, -STEP))[dim] / (2 * STEP)
-                for k in range(couplers)
-            ],
-            axis=1,
-        )
+        slopes = parallel.ordered_map(slope, [(elements, source, k) for k in range(couplers)])
+        derivative = np.stack(slopes, axis=1)[dim]
         g = ROUGHNESS**2 * derivative @ derivative.conj().T
         h = ROUGHNESS**2 * derivative @ derivative.T
         mean = ideal[dim] + np.real(np.diag(g))

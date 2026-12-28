@@ -698,3 +698,106 @@ the bodies with 5 or more at 15 by 15 are seven (2003 VS2, 2014 UT114, Chaos, 20
 1996 TQ66), and their smallest ratio is that of 2003 UP292: 1.04 at 11, 1.01 at 9, 0.99 at 7 and 0.84 at 5. By that
 description 11, 9 and 7 meet the condition and 5 does not. The letter of the amendment to record 20, which reads
 listed peaks, stays the rule in force; replacing it is a decision outside this record.
+
+## Record 24: forced scores of the injections on their own tracks (2026-12-27T15:31:17Z)
+
+Written before any forced score is read. Seen: the result of record 23, and a debugging run of the driver on two
+cores of camera 3 CCD 2 at 15 by 15 that printed its time (14 s a core), its coverage flags and its two control
+differences (-0.00001 and 0.00000); its forced scores were written to a scratch file and not opened.
+
+The gap. Record 23 filled the injections without a score from lists of 2,000 peaks a core and found that a long
+list bounds a score from above and that part of the cells without a score are misses of the match radius. The net
+gain of record 20 therefore still rests on peak lists: a peak is a maximum over neighboring tracks and pixels, and
+an injection enters only where a list reaches it.
+
+Run. `forced_track_scores.py run` prepares every core of the grid7 pass as the search does, at 15, 9 and 7 pixels
+on CCDs 3 and 4 of camera 1 and on camera 3 CCD 2, takes the search's empirical null, and reads the score at the
+injected pixel on the injected track of each of the 256 injections. Each is also read on the same track at a pixel
+64 or 96 px away, where no source lies. `table` writes `forced-tracks.tsv` and `forced-track-controls.tsv`, and
+`gain` writes `forced-track-gain.tsv` and `forced-track-summary.tsv`. The sizes 11 and 5 of CCD 3 and 11 of camera
+3 CCD 2 are not run. No new random input.
+
+Statistic, fixed here. The net gain of a core between two sizes is the mean over its injections of
+ln(snr_a / snr_b) less ln(R_a / R_b), with snr the forced score and R the largest reversed peak of the core at each
+size, over the injections whose two forced scores are positive and average 3.0 or more. The floor reads the two
+sizes alike. The table also gives a linear gain, the mean of snr_a / R_a - snr_b / R_b over every injection, as a
+second reading that needs no floor.
+
+Controls that can fail:
+
+- K1. Where a core file of the retained or the long-list grid7 pass exists on the card's host (64 cores of camera 3
+  CCD 2, 9 of CCD 3, 25 of CCD 4), the driver's read of that file's largest snr row at its pixel and trial track
+  returns the printed value to 0.00055. A difference means the driver is not the search, and nothing below is read.
+- K2. The displaced reads of each CCD and size have a mean snr within 0.20 of zero and a spread between 0.80 and
+  1.30. Outside that, the score of a fixed track is not on the scale of the null, and the gains are not read.
+
+Predictions:
+
+- (a) (0.75) The net gain of 7 by 7 over 15 by 15 is positive with t of 2.30 or more on each of the three CCDs,
+  between +0.015 and +0.075 (peak lists: +0.042, +0.036 and +0.030). A gain within two errors of zero on a CCD
+  counts against the size effect as a property of sources and for a property of the maximum a peak takes.
+- (b) (0.6) The gain of 7 by 7 over 9 by 9 is positive on two CCDs or more, with t of 2.0 or more on one or more.
+- (c) (0.65) Among the cells with a retained score, the forced score is the smaller in more than half at each
+  size on each CCD, and the median of retained less forced lies between 0 and +0.8.
+- (d) (0.6) Among the cells without a retained score at the sizes read on CCDs 3 and 4, the median forced score is
+  under 4.5, and two or more read 5.5 or more: the misses of the match radius.
+- (e) (0.8) The linear gain of 7 by 7 over 15 by 15 has the sign of the net gain on each CCD.
+
+Timing. One core and size takes 14 s on the RTX 4070 Ti, so a CCD takes about 45 minutes and the three about 2.3
+hours; the run stops at 3 hours. The size rule's verdict and the search default do not depend on this record: it
+reads whether the gain of record 20 survives without a peak list.
+
+Correction, 2026-12-27T18:30:57Z, after the read and its review: every displaced read took an offset of 96 px along one axis.
+Each 64 px offset of the driver's list leaves the window of the core or lies within 40 px of another injection of
+the lattice, so the "64 or 96 px" above describes the list and not the reads.
+
+## Record 25: recovery by flux and distance at one false-alarm threshold (2026-12-27T19:13:27Z)
+
+Asked by five readers of the review of record 24: the net gain is a log ratio by core against each core's own
+reversed maximum, and no share of sources found at the threshold a search would use. This record reads that share
+from the retained tables of three CCDs, with no new run. Script: `completeness.py` (written after this record).
+
+Inputs, all retained: for each of `tables` (camera 1 CCD 3), `tables-ccd4` and `tables-cam3-ccd2` and each of
+15, 9 and 7 pixels, `injections-grid7-b*.tsv` (the printed peak of each of 256 injections, 16 at each of four flux
+factors 0.55 to 0.85 of 0.91 e/s and four distances 33 to 80 au, at zero velocity), `reverse-core-maxima-b*.tsv`
+(64 largest reversed peaks) and `forced-tracks.tsv` (the forced score of each injection on its own track).
+
+Statistic. T of a CCD and size is the median of the largest of 64 draws of the Gumbel law fitted to its reversed
+core maxima, as record 19 defines it: under that law one false peak above T is expected on half the CCDs, 0.69 a
+CCD. An injection is found by the list where its printed peak exceeds T by more than 0.00055, and by the forced
+read where its forced score exceeds T. The table gives both counts for each factor and distance (16 injections),
+each factor (64), each distance (64) and the CCD (256). The flux limit of a CCD and size is the factor at which
+the listed share over the four distances crosses one half, by a line between the two factors about it; without a
+crossing it is "under 0.55" or "over 0.85".
+
+In view when this was written: on CCD 3 the listed counts by factor at R (17, 34, 51 and 57 of 64 at 15 pixels; R
+lies 0.007 under T there), the totals at T at three sizes on CCDs 3 and 4 (158, 173, 170 and 63, 87, 82), and the
+net gain by factor on three CCDs. Not in view: a count by distance, a count by factor on CCD 4 or on camera 3
+CCD 2, a forced count at T, and T of camera 3 CCD 2.
+
+Controls that can fail:
+
+- C1. T and the listed total at T reproduce `threshold-law.tsv` of CCD 3 and of CCD 4 at each size it holds (T to
+  0.001, the count exactly). A difference means the script is not record 19's law, and nothing below is read.
+- C2. Each factor and distance holds 16 injections at each size on each CCD, and `forced-tracks.tsv` holds one
+  injected read for each.
+
+Predictions:
+
+- (a) (0.85) The listed share over the four distances does not fall from one factor to the next by more than 4 of
+  64 at any size on any CCD. A fall counts against the grid as a ladder of flux.
+- (b) (0.7) At 15 pixels the flux limit is 0.60 to 0.70 on CCD 3, over 0.80 or without a crossing on CCD 4, and on
+  camera 3 CCD 2 between the limits of those two.
+- (c) (0.6) Where 15 and 7 pixels both have a crossing, the limit at 7 pixels lies between 0.04 under and 0.01
+  over that at 15. A fall of more than 0.05 on two CCDs makes the size effect a gain in completeness; a rise of
+  more than 0.02 on two counts against any gain.
+- (d) (0.6) At 15 pixels the listed share over the four factors is lower at 80 au than at 33 au on two CCDs or
+  more, by 0.05 to 0.30: a slow track dwells on its pixels and has the wider null.
+- (e) (0.7) The forced count of a CCD and size is 0.75 to 1.00 of its listed count: a listed peak is a maximum
+  about the source and exceeds the forced read by a median of 0.16 to 0.28.
+- (f) (0.55) The listed share at 7 pixels less that at 15 is larger over the two bright factors than over the two
+  faint ones on two CCDs or more. The net gain by factor, in view, points that way on two CCDs.
+
+The counts are binomial on 16 to 64 injections of one sector and one lattice of places; a difference of two
+shares of 64 has an error near 0.08. The injections have zero velocity and a synthetic profile. The search default
+does not depend on this record.

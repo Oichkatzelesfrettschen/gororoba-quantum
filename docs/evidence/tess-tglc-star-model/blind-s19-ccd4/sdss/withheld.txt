@@ -1,0 +1,13 @@
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+this form of the PCi_ja keyword is deprecated, use PCi_ja. [astropy.wcs.wcs]
+r: PSF sigma 0.62 arcsec from 117 stars, noise 0.0300 nanomaggies a pixel, clear share 0.98, S of the body in the open 8.90
+g: PSF sigma 0.55 arcsec from 91 stars, noise 0.0222 nanomaggies a pixel, clear share 0.98, S of the body in the open 7.27
+best place in r, pixels: [3.3, 1158.3] in g: [5.5, 1170.2]
+null places 51: median 0.90, largest [3.81 2.86 2.78 1.9  1.89]
+planted 53: median S 10.88, above the largest null 0.96

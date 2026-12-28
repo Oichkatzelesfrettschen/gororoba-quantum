@@ -1,0 +1,427 @@
+{
+ "east_rate_origin": "each refitted path, arcsec/day, north perturbation zero",
+ "expanded_scores": "withheld, no joint expanded null",
+ "far": {
+  "45_to_72": {
+   "admitted": 0,
+   "bound_mismatch_rejected": 0,
+   "distances": 68,
+   "energy_rejected": 0,
+   "evaluated": 0,
+   "maximum_admitted_au": null,
+   "minimum_admitted_au": null,
+   "no_radial_interval": 68,
+   "projected_example": null,
+   "projected_minimum_miss_arcsec": 25.082158,
+   "projected_survivors": 0,
+   "zero_radial_minimum_mismatch_arcsec": 0.92894
+  },
+  "additional_low_forward": null,
+  "additional_low_reverse": null,
+  "all": {
+   "admitted": 513,
+   "bound_mismatch_rejected": 0,
+   "distances": 213,
+   "energy_rejected": 0,
+   "evaluated": 513,
+   "maximum_admitted_au": 99.0,
+   "minimum_admitted_au": 76.6,
+   "no_radial_interval": 156,
+   "projected_example": [
+    0.7402647150535222,
+    [
+     -0.08592467733577495,
+     -0.11128161036926461,
+     0.0024773337657352386,
+     -0.0012386492159055886,
+     76.19999999999989,
+     0.0
+    ]
+   ],
+   "projected_minimum_miss_arcsec": 0.740265,
+   "projected_survivors": 9,
+   "zero_radial_minimum_mismatch_arcsec": 0.23869
+  },
+  "below_70": {
+   "admitted": 0,
+   "bound_mismatch_rejected": 0,
+   "distances": 63,
+   "energy_rejected": 0,
+   "evaluated": 0,
+   "maximum_admitted_au": null,
+   "minimum_admitted_au": null,
+   "no_radial_interval": 63,
+   "projected_example": null,
+   "projected_minimum_miss_arcsec": 37.556994,
+   "projected_survivors": 0,
+   "zero_radial_minimum_mismatch_arcsec": 1.4101
+  },
+  "forward": {
+   "45_to_72": {
+    "bound_states": 0
+   },
+   "above_72": {
+    "east": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 47,
+     "paths": 21546,
+     "whole_lattice_in_bounds": 21539,
+     "whole_lattice_in_bounds_omitting_dense": 21539
+    },
+    "original_rates": {
+     "all_nights_positive": 26387,
+     "all_other_nights_positive": 26387,
+     "minimum_supported_nights": 47,
+     "paths": 39501,
+     "whole_lattice_in_bounds": 39501,
+     "whole_lattice_in_bounds_omitting_dense": 39501
+    },
+    "west": {
+     "all_nights_positive": 7432,
+     "all_other_nights_positive": 7432,
+     "minimum_supported_nights": 47,
+     "paths": 21546,
+     "whole_lattice_in_bounds": 13274,
+     "whole_lattice_in_bounds_omitting_dense": 13274
+    }
+   },
+   "dense_night_btjd": 1812.8712,
+   "half_width_arcsec": 518,
+   "images": 264,
+   "nights": 48,
+   "times_sha256": "bb206dc1d83f17685ddf80efd09554ef04e93bbfef2a663de308840ff23c5833",
+   "weight_sha256": "fd41f43a1057553bcdef49a870fe8e011c10f8d71a81352bd0541e5b63b77e18"
+  },
+  "reverse": {
+   "45_to_72": {
+    "bound_states": 0
+   },
+   "above_72": {
+    "east": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 45,
+     "paths": 21546,
+     "whole_lattice_in_bounds": 13412,
+     "whole_lattice_in_bounds_omitting_dense": 13412
+    },
+    "original_rates": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 45,
+     "paths": 39501,
+     "whole_lattice_in_bounds": 39501,
+     "whole_lattice_in_bounds_omitting_dense": 39501
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 44,
+     "paths": 21546,
+     "whole_lattice_in_bounds": 21546,
+     "whole_lattice_in_bounds_omitting_dense": 21546
+    }
+   },
+   "dense_night_btjd": 1812.8713,
+   "half_width_arcsec": 521,
+   "images": 262,
+   "nights": 48,
+   "times_sha256": "e7d6b749c016fc6ce1d1b401572369c7bd41e8e7ed97625ac32d753d0108d6de",
+   "weight_sha256": "835a1001524febea62e191e5efb5945276e8393f5ecd0bd1b8b9776e980a0507"
+  }
+ },
+ "far7": {
+  "45_to_72": {
+   "admitted": 9,
+   "bound_mismatch_rejected": 0,
+   "distances": 68,
+   "energy_rejected": 0,
+   "evaluated": 9,
+   "maximum_admitted_au": 71.8,
+   "minimum_admitted_au": 71.8,
+   "no_radial_interval": 67,
+   "projected_example": [
+    2.5699146053787456,
+    [
+     0.7323477523747043,
+     0.33431520115691354,
+     0.002779347504558651,
+     -0.0006750887857929593,
+     71.3999999999999,
+     0.0
+    ]
+   ],
+   "projected_minimum_miss_arcsec": 2.569915,
+   "projected_survivors": 4,
+   "zero_radial_minimum_mismatch_arcsec": 2.38147
+  },
+  "additional_low_forward": {
+   "45_to_72": {
+    "east": {
+     "all_nights_positive": 72,
+     "all_other_nights_positive": 72,
+     "minimum_supported_nights": 47,
+     "paths": 168,
+     "whole_lattice_in_bounds": 54,
+     "whole_lattice_in_bounds_omitting_dense": 54
+    },
+    "original_rates": {
+     "all_nights_positive": 192,
+     "all_other_nights_positive": 192,
+     "minimum_supported_nights": 47,
+     "paths": 308,
+     "whole_lattice_in_bounds": 308,
+     "whole_lattice_in_bounds_omitting_dense": 308
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 47,
+     "paths": 168,
+     "whole_lattice_in_bounds": 155,
+     "whole_lattice_in_bounds_omitting_dense": 155
+    }
+   },
+   "above_72": {
+    "bound_states": 0
+   },
+   "dense_night_btjd": 1812.8712,
+   "half_width_arcsec": 500,
+   "images": 264,
+   "nights": 48,
+   "times_sha256": "6aa24f27d88e43ef9bfb1081992dc3605d2484af94d0c437c2718cc80361dd79",
+   "weight_sha256": "6e6f26486f8539456a0ed4c02f48aae8ab251b08b8dc95599a5fbb77dee7ed29"
+  },
+  "additional_low_reverse": {
+   "45_to_72": {
+    "east": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 44,
+     "paths": 168,
+     "whole_lattice_in_bounds": 168,
+     "whole_lattice_in_bounds_omitting_dense": 168
+    },
+    "original_rates": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 43,
+     "paths": 308,
+     "whole_lattice_in_bounds": 293,
+     "whole_lattice_in_bounds_omitting_dense": 293
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 43,
+     "paths": 168,
+     "whole_lattice_in_bounds": 7,
+     "whole_lattice_in_bounds_omitting_dense": 7
+    }
+   },
+   "above_72": {
+    "bound_states": 0
+   },
+   "dense_night_btjd": 1812.8713,
+   "half_width_arcsec": 503,
+   "images": 262,
+   "nights": 48,
+   "times_sha256": "44c8ee3cd4e1f20a15191ef102dac206a0ee5f1698f53e783596c1c85f2a60e3",
+   "weight_sha256": "ebb4eb8a15f5579705fe2fb33f78e13c9050ed371b3cf56f04ccafb2e9f25df5"
+  },
+  "all": {
+   "admitted": 567,
+   "bound_mismatch_rejected": 0,
+   "distances": 213,
+   "energy_rejected": 0,
+   "evaluated": 567,
+   "maximum_admitted_au": 96.6,
+   "minimum_admitted_au": 71.8,
+   "no_radial_interval": 150,
+   "projected_example": [
+    2.03276072688881,
+    [
+     -0.7092506233082428,
+     -0.44129170954140906,
+     -0.002348557298128413,
+     -0.0007255020466721424,
+     96.99999999999982,
+     0.0
+    ]
+   ],
+   "projected_minimum_miss_arcsec": 2.032761,
+   "projected_survivors": 9,
+   "zero_radial_minimum_mismatch_arcsec": 0.21513
+  },
+  "below_70": {
+   "admitted": 0,
+   "bound_mismatch_rejected": 0,
+   "distances": 63,
+   "energy_rejected": 0,
+   "evaluated": 0,
+   "maximum_admitted_au": null,
+   "minimum_admitted_au": null,
+   "no_radial_interval": 63,
+   "projected_example": null,
+   "projected_minimum_miss_arcsec": 11.904426,
+   "projected_survivors": 0,
+   "zero_radial_minimum_mismatch_arcsec": 2.86824
+  },
+  "forward": {
+   "45_to_72": {
+    "east": {
+     "all_nights_positive": 90,
+     "all_other_nights_positive": 90,
+     "minimum_supported_nights": 47,
+     "paths": 378,
+     "whole_lattice_in_bounds": 73,
+     "whole_lattice_in_bounds_omitting_dense": 73
+    },
+    "original_rates": {
+     "all_nights_positive": 504,
+     "all_other_nights_positive": 504,
+     "minimum_supported_nights": 47,
+     "paths": 693,
+     "whole_lattice_in_bounds": 693,
+     "whole_lattice_in_bounds_omitting_dense": 693
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 47,
+     "paths": 378,
+     "whole_lattice_in_bounds": 378,
+     "whole_lattice_in_bounds_omitting_dense": 378
+    }
+   },
+   "above_72": {
+    "east": {
+     "all_nights_positive": 5662,
+     "all_other_nights_positive": 5662,
+     "minimum_supported_nights": 47,
+     "paths": 23436,
+     "whole_lattice_in_bounds": 17758,
+     "whole_lattice_in_bounds_omitting_dense": 17758
+    },
+    "original_rates": {
+     "all_nights_positive": 31564,
+     "all_other_nights_positive": 31564,
+     "minimum_supported_nights": 47,
+     "paths": 42966,
+     "whole_lattice_in_bounds": 42966,
+     "whole_lattice_in_bounds_omitting_dense": 42966
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 46,
+     "paths": 23436,
+     "whole_lattice_in_bounds": 19182,
+     "whole_lattice_in_bounds_omitting_dense": 19182
+    }
+   },
+   "dense_night_btjd": 1812.8712,
+   "half_width_arcsec": 500,
+   "images": 264,
+   "nights": 48,
+   "times_sha256": "6aa24f27d88e43ef9bfb1081992dc3605d2484af94d0c437c2718cc80361dd79",
+   "weight_sha256": "6e6f26486f8539456a0ed4c02f48aae8ab251b08b8dc95599a5fbb77dee7ed29"
+  },
+  "reverse": {
+   "45_to_72": {
+    "east": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 44,
+     "paths": 378,
+     "whole_lattice_in_bounds": 378,
+     "whole_lattice_in_bounds_omitting_dense": 378
+    },
+    "original_rates": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 44,
+     "paths": 693,
+     "whole_lattice_in_bounds": 693,
+     "whole_lattice_in_bounds_omitting_dense": 693
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 43,
+     "paths": 378,
+     "whole_lattice_in_bounds": 73,
+     "whole_lattice_in_bounds_omitting_dense": 73
+    }
+   },
+   "above_72": {
+    "east": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 42,
+     "paths": 23436,
+     "whole_lattice_in_bounds": 19546,
+     "whole_lattice_in_bounds_omitting_dense": 19546
+    },
+    "original_rates": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 43,
+     "paths": 42966,
+     "whole_lattice_in_bounds": 42966,
+     "whole_lattice_in_bounds_omitting_dense": 42966
+    },
+    "west": {
+     "all_nights_positive": 0,
+     "all_other_nights_positive": 0,
+     "minimum_supported_nights": 43,
+     "paths": 23436,
+     "whole_lattice_in_bounds": 18119,
+     "whole_lattice_in_bounds_omitting_dense": 18119
+    }
+   },
+   "dense_night_btjd": 1812.8713,
+   "half_width_arcsec": 503,
+   "images": 262,
+   "nights": 48,
+   "times_sha256": "44c8ee3cd4e1f20a15191ef102dac206a0ee5f1698f53e783596c1c85f2a60e3",
+   "weight_sha256": "ebb4eb8a15f5579705fe2fb33f78e13c9050ed371b3cf56f04ccafb2e9f25df5"
+  }
+ },
+ "far7_minimax": {
+  "max_1041_arcsec": 11.166121613826125,
+  "max_27_arcsec": 11.166121613826125,
+  "solver_converged": true,
+  "solver_message": "Optimization terminated successfully",
+  "state_x_y_east_north_distance_radial": [
+   1.8474904461924162,
+   3.011766851931957,
+   0.0028266093874035414,
+   -0.0006144259497855059,
+   69.79999999999991,
+   0.0
+  ],
+  "twice_binding_energy_au2_per_day2": 9.998677013162973e-14,
+  "witness_1041": false,
+  "witness_27": false
+ },
+ "far7_minus_far_east_north_arcsec_day_at_t0": [
+  -1.760153,
+  1.504319
+ ],
+ "historical_only": {
+  "22.2": "not run",
+  "minimum_empirical_rank": 0.012345679012345678,
+  "nonhome_joint_bar": 8.848,
+  "recovered_against_inclusive_bar_of_64": {
+   "far7_21.4": 64,
+   "far7_21.8": 63,
+   "far_21.4": 64,
+   "far_21.8": 63
+  },
+  "reverse_home_inclusive_bar": 8.848
+ },
+ "rate_grid": "original -1.90 to +1.90, additional +/-1.95 through +/-4.00, step 0.05",
+ "vectors_sha256": "201ba37e91d5d301109eaa5d088ccf69fe3caf466ef6dddd93e75262fefa7999"
+}

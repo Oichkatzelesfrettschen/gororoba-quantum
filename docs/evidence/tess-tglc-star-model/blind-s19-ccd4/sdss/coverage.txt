@@ -1,0 +1,4 @@
+body: S 8.73, draws covered 1.00, weight at the peak 1.00, mean 1.00
+places 53, kept 51; weight at the peak of the kept ones: least 0.27, middle 1.00, most 1.00
+kept places with at least 0.8 of the body's mean weight: 50, largest S 3.81
+rank correlation of S with weight among kept places: -0.12, p 0.41
