@@ -5030,6 +5030,27 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
    "index": 2,
    "reason": "Whole-detector replication on sector 19 camera 1 CCD 3."
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-po175-orbit.md",
+   "value": 5593,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T174545Z.json",
+   "index": 0,
+   "reason": "injected bodies that calibrate the place errors of 2018 PO175 by season"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-po175-orbit.md",
+   "value": 36581,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T174545Z.json",
+   "index": 1,
+   "reason": "injected bodies that test those errors"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-po175-orbit.md",
+   "value": 10745,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T174545Z.json",
+   "index": 2,
+   "reason": "split of the Pan-STARRS1 stars into a calibration half and a check half"
   }
  ],
  "owned": [
