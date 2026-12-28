@@ -182,3 +182,27 @@ def test_reversed_geometry():
                     check.assertEqual(source["shell_path"], "0")
                     touched[rate, int(source["any_path"])] += 1
     check.assertEqual(touched, Counter({(18, 0): 64, (-18, 1): 60, (-18, 0): 4}))
+
+
+@pytest.mark.audit
+def test_retained_velocity():
+    rows = recovery.boxes.read(BOX / "velocity/sites.tsv")
+    paths = recovery.boxes.read(BOX / "velocity/geometry.tsv")
+    check.assertEqual(
+        list(recovery.geometry_counts(rows, paths)),
+        [("14", 240, 224, 226, 73, 34, 5, 5), ("32", 234, 218, 226, 226, 58, 15, 14)],
+    )
+    for field, expected in (("14", [18, 22, 20, 13]), ("32", [60, 62, 62, 42])):
+        block = [r for r in rows if r["ccd"] == field]
+        check.assertEqual(
+            [sum(int(r["strict"]) for r in block if int(r["rate"]) == rate) for rate in search.RATES], expected
+        )
+    outside = [r for r in rows if int(r["strict"]) and recovery.outside_disk(r)]
+    check.assertEqual(len(outside), 94)
+    check.assertTrue(all(recovery.compensates(r) for r in outside))
+    with pytest.raises(ValueError, match="site"):
+        recovery.validate([rows[1], *rows[1:]])
+    with pytest.raises(ValueError, match="changed recovery"):
+        recovery.validate([{**rows[0], "hit": "1"}, *rows[1:]])
+    with pytest.raises(ValueError, match="unpaired"):
+        list(recovery.geometry_counts(rows, paths[::-1]))
