@@ -25,6 +25,9 @@ from scipy.stats import t as student  # noqa: E402
 
 OUT = HERE / "ztf-second-stage"
 STEP = 72
+POOL_SD = (
+    6.1  # sd over the mean of a pooled leave-one-out bar at 80 Gumbel cells; an unretained simulation, no derivation
+)
 GUMBEL_142 = 5.75  # standard deviations above the mean at p = 0.05 / 142, Gumbel law by moments
 STACKS = {
     "ccd3": "blind-s19-ccd3/ztf-stack/target",
@@ -219,6 +222,12 @@ def control_depth() -> list[str]:
             f"  {name}: {len(frames)} images, {joined_limit(frames, None):.2f}, {joined_limit(frames):.2f}, "
             f"{21.8 + 2.5 * math.log10(middle / 5):.2f}"
         )
+    lines.append(f"the bar of the reach rule: mean + {POOL_SD} sd of each stack's offset cells")
+    for name, stem in (STACKS | FAR).items():
+        if name != "xv50":
+            cells = [v for k, v in null_cells(HERE / f"{stem}-cells.tsv").items() if k != (0, 0)]
+            mean, sd = statistics.mean(cells), statistics.stdev(cells)
+            lines.append(f"  {name}: {mean:.3f}, {sd:.3f}, {mean + POOL_SD * sd:.2f}")
     return lines
 
 

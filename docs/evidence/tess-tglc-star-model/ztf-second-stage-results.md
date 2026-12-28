@@ -23,7 +23,8 @@ exploratory: no prediction record fixed them.
   other two hold none that keeps to the field over the window but the bodies found there.
 - **A pool must leave each cell out of its own scale.** A cell that enters its place's mean and sd is held down by
   them, and the target cell is not. For normal cells and a nominal 0.05 over 119 places, such a pool expects 0.45
-  false passes at 24 cells a place and 0.11 at 80. Leaving the cell out restores 0.05.
+  false passes at 24 cells a place and 0.11 at 80. Leaving the cell out should bring it to 0.05 or just below, since a
+  null cell is then scaled by one cell fewer than the target. That is an argument; no script here computes it.
 - **Check 3 closes the 5 by 5 cutout as registered, and its question changes.** The standard error of a bar at mean +
   5.75 sd, from the cells' own skew and kurtosis, is 3.2 to 3.3 percent of the bar at 24 cells and 1.7 to 1.8 at 80.
   A pool that leaves each cell out carries that error in its tail, so an unsteady bar costs depth and not validity.
@@ -42,8 +43,13 @@ exploratory: no prediction record fixed them.
 
   At the last two 166 images share one night, whose spread of S was measured at 5.45 times its model. One night,
   both filters together, now weighs as six images at most, 166 / 5.45^2 = 5.6. The cap rests on that one night: the
-  other two stacks have at most 7 and 6 images in a night, so nights of 8 to 165 images are untested.
-- **Check 5 shows no excess of bodies.** The forward lists hold 119 places and the reversed lists 156. The rule
+  other two stacks have at most 7 and 6 images in a night, so nights of 8 to 165 images are untested. A law that
+  saturates smoothly fits
+  the same night, and on a night of moderate size it would read shallower than the cap.
+- **Check 5 shows no excess of bodies, and a deficit it does not explain.** The forward lists hold 119 places and the
+  reversed lists 156, 2.2 Poisson sigma apart; CCD 4 alone has 49 against 79, 2.7 sigma. The reversed list is then no
+  clean count of the noise in the forward one. One hypothesis: residuals of the fixed sky, which drift the same way
+  over the CCD, meet the two senses of the trial tracks differently. The anomaly changes no number above. The rule
   drops peaks within 5 px of a catalogued body from both. No list is cut short at 6.0: in every core and shell the
   lowest retained row is below it. The first place of CCD 3 (7.66) is the body the earlier stack confirmed, and the
   first of CCD 4 (6.63) is the place an earlier stack read as noise. Two more of CCD 4, at (731, 717) and (724, 709),
@@ -79,10 +85,12 @@ tracked frame lists at its own date and each family's own displacement in both s
 | CCD 4 body, 33 au | 124 + 115 | 148, 152 arcsec | 1.60 GB | 0.99 GB | 168 images, 1.33 GB |
 
 By date a cutout saves 11 and 26 percent. Both bodies are nearer than most admitted places, whose families spread
-less: the mean size by date over the 119 is 3.5 MB an image, against 4.6 and 4.1 MB here. The CCD 3 body reads 285 arcsec in `box-ccd3.tsv`: there the reference orbit
+less: the mean size by date over the 119 is 3.5 MB an image, against 4.6 and 4.1 MB here. The CCD 3 body reads 285
+arcsec in `box-ccd3.tsv`: there the reference orbit
 is at its own 36.3 au, here at the stack's 39 au, nearer the middle of the family. An earlier form of this table
 priced both bodies at the median displacement and claimed 35 to 39 percent. At 10 of the 119 places one cutout of one
-size is larger than a quadrant's 7.7 MB.
+size is larger than a quadrant's 7.7 MB. Two limits: near T0 the two tracks meet and one cutout could serve both, which
+the table does not count, and the far family ends at 130 au, which clips the displacement of a place beyond 90 au.
 
 **The archive cuts difference images.** One request for 101.2 arcsec of an image the CCD 3 stack used returned 69,120
 bytes, 101 by 101 pixels, and every pixel equals the retained quadrant's. The PSF file has the pinned sha256.

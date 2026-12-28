@@ -89,3 +89,14 @@ one.
 - D-1 compares sets of images, and stage `depth` prints the images that either table holds alone.
 - 95 of 119 is a judgment: the four stacks reach r 22.68 to 22.80 where 22.60 is needed, a margin of 0.08 to 0.20 mag,
   and a place loses 0.08 mag with 14 percent of its images. A fifth of the places may lie on fewer.
+
+## Note of 2026-12-28T20:58Z
+
+No number changes, and still nothing has been computed from a new table. Stage `depth` was rehearsed on the first
+place of each CCD with the tracked frame tables of their earlier stacks.
+
+- Both places read in reach there, so two of the 119 were known. D-2 rests on the other 117, and its bar stays 95 of
+  119.
+- The four bars, mean + 6.1 sd of each stack's offset cells, are now lines of `checks.txt`: 9.26, 9.81, 10.21, 10.40.
+- `depth` prints the count under each rule this record has held: the bar 10.4 and 10.2 with the cap, and 9.96 without.
+  It exits 1 when the images of a control differ.

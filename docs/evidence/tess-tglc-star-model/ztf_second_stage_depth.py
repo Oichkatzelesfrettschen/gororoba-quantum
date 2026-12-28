@@ -45,7 +45,8 @@ TABLES = HERE / "ztf-second-stage"
 MARGIN_DEG = 0.02
 EPOCHS = np.linspace(stack.T0 - stack.WINDOW, stack.T0 + stack.WINDOW, 41)
 BAR = 10.4
-FORMER_BAR = 10.2  # of the first revision; its count is reported beside the prediction's
+# The rule of the prediction, then those of its first revision and of its first text; all three counts are printed.
+BARS = ((checks.NIGHT_CAP, BAR), (checks.NIGHT_CAP, 10.2), (None, 9.96))
 REACH_R = 21.8
 PIXEL = 1.012
 PAUSE_S = 1.0
@@ -197,23 +198,28 @@ def query_stage(ccd: str, work: Path, count: int) -> None:
         time.sleep(PAUSE_S)
 
 
-def control_sets(ccd: str, kept: list[dict[str, str]], geo: Any) -> str:
+def control_sets(ccd: str, kept: list[dict[str, str]], geo: Any) -> tuple[int, str]:
     """D-1: the images of the CCD's first place, from the new table and from the tracked table of its earlier stack."""
     stem = checks.STACKS["ccd3"] if ccd == "ccd3" else checks.FAR["far"]
     old = held(checks.read(HERE / f"{stem}-frames.csv", ","), geo)
     new_set, old_set = ({(r["filefracday"], r["ccdid"], r["qid"]) for r in rows} for rows in (kept, old))
+    split = [
+        "{} r and {} g".format(*(sum(r["filtercode"] == f for r in rows) for f in ("zr", "zg"))) for rows in (kept, old)
+    ]
     alone = f"new alone {len(new_set - old_set)}, tracked alone {len(old_set - new_set)}"
-    return f"{len(new_set)} images, tracked {len(old_set)}, {alone}"
+    return len(new_set ^ old_set), f"{split[0]}, tracked {split[1]}; {alone}"
 
 
-def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> None:
-    out, reach, former = [], 0, 0
-    for row, b in zip(places, checks.read(TABLES / f"box-{ccd}.tsv"), strict=True):
+def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> int:
+    out, at_bars, differ = [], dict.fromkeys(BARS, 0), 0
+    boxes = checks.read(TABLES / f"box-{ccd}.tsv")
+    for row, b in zip(places, boxes[: len(places)], strict=True):
         body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
         geo = geometry(row, work, binned)
         kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geo)
         if b["place"] == "0":
-            print(f"{ccd} control: {control_sets(ccd, kept, geo)}")
+            differ, line = control_sets(ccd, kept, geo)
+            print(f"{ccd} control: {line}")
         red, green = (sum(r["filtercode"] == f for r in kept) for f in ("zr", "zg"))
         nights = [math.floor(float(r["obsjd"]) - checks.NOON) for r in kept]
         joined = checks.joined_limit(kept)
@@ -222,8 +228,8 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
         side = cutout_side(float(spread.max()))
         days = [float(r["obsjd"]) - 2457000.0 - stack.T0 for r in kept]
         fitted = [cutout_side(float(np.interp(d, EPOCHS - stack.T0, spread)), abs(d)) for d in days]
-        reach += at_bar >= REACH_R
-        former += joined - 2.5 * math.log10(FORMER_BAR / 5) >= REACH_R
+        for cap, bar in BARS:
+            at_bars[cap, bar] += checks.joined_limit(kept, cap) - 2.5 * math.log10(bar / 5) >= REACH_R
         out.append(
             {
                 **{c: row[c] for c in ("column", "row", "value", "delta_au")},
@@ -243,8 +249,11 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
                 "table_sha256": hashlib.sha256(body).hexdigest(),
             }
         )
-    write(TABLES / f"depth-{ccd}.tsv", out)
-    print(f"{ccd}: {len(out)} places, {reach} in reach, {former} at the bar {FORMER_BAR}")
+    # a part of the list is a rehearsal and leaves the tracked table alone
+    write((TABLES if len(places) == len(boxes) else work) / f"depth-{ccd}.tsv", out)
+    for (cap, bar), count in at_bars.items():
+        print(f"{ccd}: {count} of {len(out)} places in reach at the bar {bar}, night cap {cap}")
+    return int(differ > 0)
 
 
 def main(argv: list[str]) -> int:
@@ -267,12 +276,14 @@ def main(argv: list[str]) -> int:
     places = checks.read(TABLES / f"places-{ccd}-forward.tsv")
     if options:
         places = places[: int(options[0].split("=")[1])]
+    if stage == "box" and options:
+        raise SystemExit("box rewrites a tracked table and takes the whole list")
     if stage == "box":
         box_stage(places, ccd, binned, work)
     elif stage == "query":
         query_stage(ccd, work, len(places))
     else:
-        depth_stage(places, ccd, binned, work)
+        return depth_stage(places, ccd, binned, work)
     return 0
 
 

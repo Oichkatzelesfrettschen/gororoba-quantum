@@ -26,6 +26,11 @@ the median S of 64 injections at r 21.8 gives it
   ccd4: 124 images, 22.77, 22.77, 22.79
   far: 264 images, 23.86, 22.80, 22.76
   far7: 264 images, 23.86, 22.80, 22.79
+the bar of the reach rule: mean + 6.1 sd of each stack's offset cells
+  ccd3: 7.365, 0.310, 9.26
+  ccd4: 8.011, 0.295, 9.81
+  far: 6.991, 0.528, 10.21
+  far7: 7.068, 0.546, 10.40
 check 5: places at the shell's score, 5 px from every catalogued body
   ccd3 forward: 70 at 6.0, 9 at 6.5; core and shell pairs cut short at 6.0: 0
   ccd3 reverse: 77 at 6.0, 7 at 6.5; core and shell pairs cut short at 6.0: 0

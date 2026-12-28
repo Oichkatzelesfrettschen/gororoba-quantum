@@ -68,7 +68,7 @@ screen with a Bonferroni bound over the admitted places.
 - **Each cell of the pool is standardized without itself.** A cell that enters its own place's mean and sd is
   held down by them: among k cells none can exceed (k - 1) / sqrt(k) sd, 4.69 at 24. The target enters
   neither, so such a pool passes noise too often. For normal cells and N = 119 it expects 0.45 false passes at
-  24 cells a place and 0.11 at 80, against the nominal 0.05. Leaving each cell out restores the nominal rate, and
+  24 cells a place and 0.11 at 80, against the nominal 0.05. Leaving each cell out should restore the nominal rate, and
   it carries the error of a place's mean and sd into the bar as a heavier tail.
 - **The two instruments are not fully independent.** A star residual, a galaxy, or a ghost of a bright star on
   the track is in both. The ZTF stack moves with the orbit over 100 days while a TESS peak spans 25, so a fixed
@@ -139,7 +139,8 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
 
 ## Expected yield
 
-The forward lists at 6.0 hold 119 places and the reversed lists 156, so the band shows no excess of bodies and
+The forward lists at 6.0 hold 119 places and the reversed lists 156, so the band shows no excess of bodies (the
+deficit is unexplained, see the results) and
 most admitted places are noise. Two peaks of the sector have been confirmed by a ZTF stack so far, one a
 catalogued body and one on no list read. The yield of a second stage is a small count, and the design is
 judged by the depth it certifies, not by that count.

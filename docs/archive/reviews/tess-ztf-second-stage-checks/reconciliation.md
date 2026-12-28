@@ -60,3 +60,26 @@ A copy of the working session with its whole conversation started without the to
 | The record promises the count at 10.2 and the code gives none | survives: `depth` prints it |
 | The CCD 3 body has 217 arcsec in one table and 285 in another | survives: two reference distances, stated |
 | A disposition above still said that one size saves nothing | survives: corrected |
+
+## Last reviewer: the Advisor on Fable 5.2 (on `17bbcfa7d`)
+
+A fresh session read a packet of the whole working session with the findings and called the Advisor. It confirmed
+every disposition but one, and ruled "proceed after fixes".
+
+| Finding | Disposition |
+|---|---|
+| The refuted row on the far table rests on a scratch count | survives: `depth` rehearsed on that table gives 221 r and 43 g, none alone on either side |
+| "Restores 0.05" is not computed | survives: worded as an argument |
+| Two of the 119 places were known to be in reach | survives: stated; D-2 rests on 117 |
+| An image count may have been read from a new table before the first revision | refuted: the scratch script read the tracked table; the one attempt on a new table failed for want of the file |
+| The bars behind 10.4 have no tracked derivation | survives: four lines of `checks.txt`; 6.1 stays unretained and says so |
+| `depth` could not be rehearsed, and a partial `box` rewrote a tracked table | survives: both fixed, rehearsal run |
+| `depth` printed less than the record promises | survives: filter split, three rules, exit 1 on a difference |
+| The forward deficit went without comment | survives: stated as an anomaly with one hypothesis |
+| The cap is one of several laws that fit | survives: stated; the calling session's caution on "errs shallow" is followed |
+| Two small biases of the byte table | survives: stated as limits |
+| A long line; unread checks; an incomplete record | survives: fixed |
+
+## Read state
+
+No outside reader but the Advisor read the commits after `7af73ce60`. The hosted round follows.
