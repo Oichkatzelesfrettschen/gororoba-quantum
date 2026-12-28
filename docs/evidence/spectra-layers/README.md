@@ -18,7 +18,8 @@ measures the present analyzer.
 ## Good pixels, empty sky, low signal and repeat observations
 
 `sky_and_repeats.py` holds the rules. The predictions and the code were pushed at `acaafd14d`, the catalog rows at `4d2cbe18e`
-and the calibration at `7de1e7043`, each before the next set of files was read. The test files were read once.
+and the calibration at `7de1e7043`, each before the next set of files was read. The test files were read once; after that the script gained one descriptive count,
+`other_class_redshift_right`, and no rule changed.
 Items I, J, K, M, N and P hold; L and O fail.
 
 | Item | Prediction | Result | Verdict |
@@ -117,7 +118,7 @@ The three class misses, none reported as "undecided":
 ## Fresh checks: empty sky, and one velocity offset a template
 
 `fresh_checks.py` read 290 files no earlier run had read, with the predictions committed first
-(`fresh-selection.json`, `fresh-checks.json`). The code of `b55059b43` made the retained `fresh-checks.json`, and
+(`fresh-selection.json`, `fresh-checks.json`). The code of `aa2dd7d92` made the retained `fresh-checks.json`, and
 `fresh_checks.py evaluate` still gives the same file. The bullets describe that code; the run above replaces its mask,
 threshold and errors.
 
