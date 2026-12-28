@@ -462,11 +462,26 @@ def interior(scores: np.ndarray, half: int = FORCED_HALF) -> np.ndarray:
     return out
 
 
-def outcome(p: float, p_rev: float, plain_hits: int) -> str:
-    """The outcome of a forced read, the first that applies: unread (a rank is missing or not finite, or
-    PLAIN_LIMIT or more of the uninjected places rank at or below ALPHA), structure (forward and reversed at or
-    below ALPHA), survives (forward alone), not seen."""
-    if not (np.isfinite(p) and np.isfinite(p_rev)) or plain_hits >= PLAIN_LIMIT:
+def plain_controls(text: str) -> int | None:
+    """The count of uninjected places that rank at or below ALPHA in the table of inject1 DIR 0 16, or None unless
+    the table holds every place of INJECT_PLACES once, each with a finite forward and reversed rank."""
+    rows = [line.split("\t") for line in text.splitlines()[1:]]
+    try:
+        places = [(int(row[1]), int(row[2])) for row in rows]
+        ranks = np.array([[float(row[4]), float(row[6])] for row in rows])
+        hits = sum(int(row[7]) for row in rows)
+    except IndexError, ValueError:
+        return None
+    if sorted(places) != sorted(INJECT_PLACES) or not np.isfinite(ranks).all():
+        return None
+    return hits
+
+
+def outcome(p: float, p_rev: float, plain_hits: int | None) -> str:
+    """The outcome of a forced read, the first that applies: unread (a rank is missing or not finite, the
+    uninjected places are incomplete (plain_hits None), or PLAIN_LIMIT or more of them rank at or below ALPHA),
+    structure (forward and reversed at or below ALPHA), survives (forward alone), not seen."""
+    if not (np.isfinite(p) and np.isfinite(p_rev)) or plain_hits is None or plain_hits >= PLAIN_LIMIT:
         return "unread"
     if p <= ALPHA:
         return "structure" if p_rev <= ALPHA else "survives"
@@ -550,10 +565,13 @@ def forced_cmd(directory: Path) -> None:
     (out / "forced.tsv").write_text("".join(lines))
     plain = out / "injections1-0.tsv"
     if plain.exists():
-        hits = sum(int(row.split("\t")[-1]) for row in plain.read_text().splitlines()[1:])
+        hits = plain_controls(plain.read_text())
         verdict = outcome(ranks["forward"], ranks["reverse"], hits)
         (out / "forced-outcome.txt").write_text(f"{verdict}\n")
-        print(f"outcome: {verdict} ({hits} uninjected places at p <= {ALPHA})")
+        counted = (
+            "the uninjected places are incomplete" if hits is None else f"{hits} uninjected places at p <= {ALPHA}"
+        )
+        print(f"outcome: {verdict} ({counted})")
     else:
         print("outcome: needs injections1-0.tsv (run inject1 DIR 0 16 first)")
     rows = ["dx\tdy\tforward\treverse\n"]

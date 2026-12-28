@@ -142,8 +142,9 @@ flux:
 - Outcomes, the first that applies (`outcome` in `blind_s19_cross_search.py`, printed by `forced` after
   `inject1 DIR 0 16`):
   1. unread: the forward or the reversed rank is missing or not finite (the place has no score, or no place lies
-     outside the exclusion), or 3 or more of the 16 uninjected places reach p at or below 0.01 forward (the rank
-     is then not calibrated on this cutout).
+     outside the exclusion), the 16 uninjected places are not each read once with a finite rank in both
+     directions, or 3 or more of them reach p at or below 0.01 forward (the rank is then not calibrated on this
+     cutout).
   2. structure: p and p_rev are both at or below 0.01.
   3. survives: p is at or below 0.01 and p_rev is above it. The word names a screen passed: one sector at a rank
      of one in a hundred does not name a body. A surviving peak goes to further sectors, chosen by a census of

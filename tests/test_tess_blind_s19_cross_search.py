@@ -330,6 +330,24 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertTrue(np.isnan(best[2, 2]))
         self.assertEqual(best[2, 3], 0.0)
 
+    def test_incomplete_uninjected_places_leave_the_read_unread(self) -> None:
+        head = "member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"
+        rows = [f"{k}\t{dx}\t{dy}\t2.0\t0.500000\t1000\t0.400000\t0\n" for k, (dx, dy) in enumerate(cs.INJECT_PLACES)]
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(cs.plain_controls(head + "".join(rows)), 0)
+        hit = rows[3].replace("0.500000\t1000\t0.400000\t0", "0.004000\t1000\t0.400000\t1")
+        self.assertEqual(cs.plain_controls(head + "".join(rows[:3] + [hit] + rows[4:])), 1)
+        # Fewer places than the check prescribes, a place read twice, a rank that is not finite, a cut row.
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15])))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15] + rows[:1])))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15]) + rows[15].replace("0.500000", "nan")))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15]) + rows[15].replace("0.400000", "nan")))
+        self.assertIsNone(cs.plain_controls(head + "".join(rows[:15]) + "7\t0\t16\n"))
+        self.assertIsNone(cs.plain_controls(head))
+        self.assertEqual(cs.outcome(0.004, 0.5, None), "unread")
+        self.assertEqual(cs.outcome(0.5, 0.5, None), "unread")
+        self.assertEqual(cs.outcome(0.004, 0.5, 0), "survives")
+
     def test_every_pair_of_ranks_has_one_outcome(self) -> None:
         nan = float("nan")
         cases = {

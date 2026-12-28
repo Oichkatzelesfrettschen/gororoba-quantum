@@ -684,14 +684,12 @@ class Frame:
         The squared speed is convex in the offsets, so the corners decide the square. With every false: the
         distances at which some offset of a 21 by 21 grid on the square is bound."""
         delta = np.linspace(lo, hi, count)
-        offsets = (-OFFSET_HALF, OFFSET_HALF) if every else np.linspace(-OFFSET_HALF, OFFSET_HALF, 21)
-        ok = np.full(count, every)
-        for a in offsets:
-            for b in offsets:
-                r0, vt = self.states(np.stack([delta, np.full(count, a), np.full(count, b), np.zeros(count)], axis=1))
-                bound = np.sum(vt * vt, axis=1) < 2.0 * GM_SUN / np.linalg.norm(r0, axis=1)
-                ok = ok & bound if every else ok | bound
-        return delta[ok]
+        offsets = np.array((-OFFSET_HALF, OFFSET_HALF)) if every else np.linspace(-OFFSET_HALF, OFFSET_HALF, 21)
+        a, b = (grid.ravel() for grid in np.meshgrid(offsets, offsets, indexing="ij"))
+        rows = np.stack([np.tile(delta, len(a)), np.repeat(a, count), np.repeat(b, count)], axis=1)
+        r0, vt = self.states(np.concatenate([rows, np.zeros((len(rows), 1))], axis=1))
+        bound = (np.sum(vt * vt, axis=1) < 2.0 * GM_SUN / np.linalg.norm(r0, axis=1)).reshape(len(a), count)
+        return delta[bound.all(axis=0) if every else bound.any(axis=0)]
 
     def params_from_unit(self, c):
         """Rows of the unit cube [-1, 1]^4 (distance, east, north, radial fraction) to physical parameters."""
