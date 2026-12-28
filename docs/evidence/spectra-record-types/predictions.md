@@ -89,3 +89,35 @@ of seed values 1 and 2 are already open and their coverage known; no ratio is co
 | E2 (planted defect: every stated error times 1.25, or times 0.8) | each of the five ratios leaves [0.85, 1.15] | any stays inside |
 
 The standard deviation of 200 values scatters by about 5 percent, so the range is about three such steps each side.
+
+## Addendum: repairs after an outside review, before this repository computes any pull width
+
+Known at this point: an outside review of the branch read the record's seed (value 1). It reports a pull width near 1.06
+for line energy, fits that predict a negative count in some channel, mostly in the wrong-scale arm, and Cash-arm
+coverage inside 0.55 to 0.80 on seeds of its own. The draw named below does not exist yet.
+
+New rules, chosen knowing that review:
+
+- A count fit that predicts a negative count in any channel is refused.
+- The band fit refuses a continuum that is not positive at both ends of the points it uses.
+- `from_fluxes` takes the error of the solar-analog flux and adds it in quadrature.
+
+A refusal counts as not covered, so C1 to C3 and E1 are read again on values 1 and 2. That is a replay, not a new test.
+E1 stands as recorded.
+
+A pull is (estimate - truth) / stated error, over the fits that do not refuse. Its width is the standard deviation
+(ddof 1). New seeds come from an ANU draw made after this addendum is pushed: value 0 for the record (500 trials),
+value 1 for the tests (200 trials). Code development draws only values already opened and is exploratory.
+
+| Item | Prediction | Counts against it |
+| --- | --- | --- |
+| W1 | pull width of line energy, line flux (W statistic, correct scale), slope, band depth and band center each in [0.90, 1.10] | any outside |
+| W2 (Cash statistic: source counts only, no background) | coverage of line energy and line flux each in [0.55, 0.80], pull width of each in [0.90, 1.10] | any outside |
+| W3 (planted defect: every stated error times 1.25, or times 0.8) | each of the seven widths leaves [0.90, 1.10] | any stays inside |
+| C4 (planted defect: channel bounds declared 0.1 keV high) | energy coverage below 0.55 and mean energy bias above +0.05 keV | either fails |
+| R4 (planted defect: wavelengths declared 200 Angstrom high) | band center coverage below 0.55 and mean center bias above +100 Angstrom | either fails |
+| R5 (planted defect: 0.25 added to object over analog before normalization, as unsubtracted stray light) | band depth coverage below 0.55 and mean depth bias below -0.005 | either fails |
+
+The tests (200 trials) take the range [0.85, 1.15], since a width of 200 values scatters by about 5 percent, and plant
+error factors of 1.5 and 1/1.5. With no prediction, the record also gives the line-energy ratio of E1 beside the same
+ratio with the spread taken as 1.4826 times the median absolute deviation.

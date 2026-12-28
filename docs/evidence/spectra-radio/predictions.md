@@ -69,3 +69,14 @@ sources); the one with the highest HIPASS peak flux. It is HIPASS J0249+02 (ALFA
   2 sqrt(sigma_measured^2 + 1^2) of 1104 km/s. A refusal, or either difference beyond its bound, counts against it.
 - Flux and width are reported beside the catalog values and carry no prediction, since the served pixel is off the
   source.
+
+## Addendum: repair of the planted velocity, after the first record
+
+Known at this point: the first record is read, and an outside review of the branch states a cause in `planted.py`. The
+script evaluates the flux of the convention swap on velocities that are uniform in the optical convention and then
+replaces the frequencies by a uniform axis, which moves the planted peak by about -5 km/s. The repair evaluates the
+flux at the velocities of the uniform frequencies. Items 2a and 2b, their bounds, the seed (value 1) and both readings
+of 2a stand. The rerun is a repair with the answer partly known, not a new test.
+
+The error of a masked channel at a window edge takes the same weights as its value. With no prediction, `planted.json`
+adds correlated noise from a 12-channel boxcar, whose correlation reaches past the 8 lags the estimator reads.
