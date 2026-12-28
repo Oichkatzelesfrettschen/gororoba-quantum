@@ -95,10 +95,10 @@ def test_the_tie_takes_the_scatter_between_exposures():
 
 
 def test_a_star_of_one_image_file_enters_once():
-    parts = [(("stk.a", 1.0, 2.0), (0.1, 0.1)), (("stk.a", 1.0, 2.0), (0.1, 0.1)), (("stk.b", 1.0, 2.0), (0.3, 0.3))]
-    require(stack.once(parts) == [(0.1, 0.1), (0.3, 0.3)])
-    # the planted defect: every row counted
-    require(len(parts) == 3)
+    one, two, other = ("stk.a", 1.0, 2.0), ("stk.a", 3.0, 4.0), ("stk.b", 1.0, 2.0)
+    parts = [(one, (0.1, 0.1)), (two, (0.2, 0.2)), (one, (0.1, 0.1)), (other, (0.3, 0.3))]
+    # a key on the file alone or on the star alone would leave two, and a count of every row four
+    require(stack.once(parts) == [(0.1, 0.1), (0.2, 0.2), (0.3, 0.3)])
 
 
 def test_the_stated_place_is_the_track_less_the_tie_with_both_errors():

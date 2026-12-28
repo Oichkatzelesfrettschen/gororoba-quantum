@@ -36,13 +36,14 @@ the images' own coordinates are off from Gaia.
 | Control offset, 2014 east | 0.183 | 0.023 |
 | Stars of the stacked images, two bodies | 385, 305 | 170, 103 |
 
-The first values of `places.tsv`, `derived.tsv`, `summary.json` and `plate.tsv` are in [before-repair/](blind-s19-ccd3/po175-orbit/before-repair/).
+The first values of `places.tsv`, `derived.tsv`, `summary.json`, `plate.tsv`, `photometry.tsv`, `north.tsv` and `north-models.tsv` are in
+[before-repair/](blind-s19-ccd3/po175-orbit/before-repair/).
 
 | Repair item | Expected | Measured | Verdict |
 |---|---|---|---|
 | R-1 (places) | each PO175 offset moves -0.035 to -0.010 east, -0.025 to 0.005 north | east -0.032 to -0.017, north -0.014 to 0.000 | holds |
 | R-2 (errors) | growth of 10 percent or less, fall of 0.002 or less | 2012 falls by 0.003 and 0.002, with the lower error factor | **fails** |
-| R-3 (orbit) | moves under 0.3 ZTF error; ratios e 4.6 to 5.0, i 4.3 to 4.7, node 3.1 to 3.5, a 1.25 to 1.30 | moves under 0.03; e 5.13, i 4.67, node 3.43, a 1.309 | **fails** (e, a) |
+| R-3 (orbit) | moves under 0.3 ZTF error; ratios e 4.6 to 5.0, i 4.3 to 4.7, node 3.1 to 3.5, a 1.25 to 1.30 | no element moves by 0.3 (`repair.tsv`); e 5.13, i 4.67, node 3.43, a 1.309 | **fails** (e, a) |
 | R-4 (season epoch) | mean of orbit less JPL within 0.01 of its value at the epoch | 2010 -0.022 east, 0.012 north; 2011 0.013 north (`drift.tsv`) | **fails** |
 | R-5 (ZTF by night) | ratios rise; major axis 1.8 to 2.3 | 6.08, 6.28, 3.89; 2.04 | holds |
 | R-6 (within a night) | residual correlation -0.2 to 0.5 | -0.29 east, -0.30 north (32 pairs, 20 nights) | **fails** |
@@ -177,7 +178,7 @@ North offsets by apparition, arcsec (`north.tsv`). The first column is against t
 
 - **Diurnal parallax.** `po175_ps1_stack.track` splines topocentric places at 0h UT, and the exposures are taken at 05h to 15h UT. The exact-time track
   differs from that spline by the amount the site geometry gives. The second column also holds the 34 or 35 s by which that track's TAI argument is
-  late, under 0.01 arcsec north and about 0.02 east. The earlier records keep their bytes; their offsets hold both terms.
+  late, which is that time at the north and east rates of `places.tsv`. The earlier records keep their bytes; their offsets hold both terms.
 - **A plate offset.** The stars move with the body. Stars fitted on the raw pixels of the warps sit -0.16 east, 0.17 north of Gaia in this field and
   -0.19, 0.17 about 2007 XV50; on the stacked images -0.15, 0.16 and -0.18, 0.17. The DR2 catalog places of the same survey sit within 0.002
   (`plate.tsv`, read after the opening). The offset belongs to the coordinates of the images and not to the stack code.
@@ -195,7 +196,8 @@ North offsets by apparition, arcsec (`north.tsv`). The first column is against t
 - The tie error per axis is 0.004 to 0.021 arcsec for the five places of 2018 PO175 and up to 0.161 for 2007 XV50 (`places.tsv`). Exposures of one
   season share stars, so an error common to them is in neither of its terms. A change of the image offset over an arcminute, or between the stars and
   a faint red body, is not tested.
-- The ZTF-only orbit's 1-sigma major axis at 2010.0 is 1.36 arcsec; the Minor Planet Center covariance read for the earlier record gives 2.49. The cause of the difference is not tested; the weights are one candidate.
+- The ZTF-only orbit's 1-sigma major axis at 2010.0 is 1.36 arcsec; the Minor Planet Center covariance read for the earlier record gives 2.49. Weighting the ZTF positions by night gives 2.04
+  (exploratory, above), so the weights are one candidate; the cause is not established.
 - The exposure list's time is the middle of the exposure in TAI: in the 122 exposures of `exposures.tsv` it is the header's `MJD-OBS` plus half of
   `EXPTIME` (the script stops otherwise), and the [PS1 FAQ](https://outerspace.stsci.edu/display/PANSTARRS/PS1+FAQ+-+Frequently+asked+questions) states
   the header's time in TAI. The orbit uses its UTC.
