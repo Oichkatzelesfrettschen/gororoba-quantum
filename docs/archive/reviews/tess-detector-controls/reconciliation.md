@@ -25,6 +25,18 @@ The acting review applies the Advisor checklist to the nine claims.
 The ruling covers the measurements and preserves every qualification
 in the [results](../../../evidence/tess-tglc-star-model/detector-controls/RESULT.md).
 
+The hosted Codex review completes on c9837b746 at 18:41 UTC with
+zero findings. The documentation change at a12c4b4dd adds the map
+entry and the supplementary observation tests for F2. The acting
+check compares the MPC station constants, the 17 later CCD positions
+and both circular starts against the reported medians. An isolated
+input directory containing just the two ADES files and observatory
+list reproduces the circular fit summary byte for byte. Those
+checks extend the original date split. The original drivers, tests
+and JSON retain their reviewed bytes. The combined tree with main
+at 83fdb6752 passes 115 tests including phase transfer.
+
+
 | ID | Ruling | Evidence | Disposition |
 |---|---|---|---|
 | F1 | confirmed | sign_maxima enumerates the same ordered group on every slice. The partition fixture reproduces the unsplit maxima. One field supplies all 512 assignments. | Keep the conditional rank and withhold survey qualification. |
