@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -388,6 +389,43 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertEqual(cs.inject_places(16, own=False), cs.INJECT_PLACES)
         with self.assertRaisesRegex(SystemExit, "--own takes a flux above 0"):
             cs.inject1_cmd(Path("unread"), 0.0, 16, own=True)
+
+    def test_bright_mask_takes_the_median_over_bins_and_grows(self) -> None:
+        cube = np.ones((4, 6, 7))
+        cube[:, 2, 3] = 50.0
+        cube[0, 4, 5] = 900.0
+        cube[2] = np.nan
+        cube[:, 0, 0] = np.nan
+        self.assertEqual(np.argwhere(cs.bright_mask(cube, 10.0, 0)).tolist(), [[2, 3]])
+        grown = cs.bright_mask(cube, 10.0, 1)
+        self.assertEqual(int(grown.sum()), 9)
+        self.assertTrue(grown[1:4, 2:5].all())
+        self.assertFalse(cs.bright_mask(cube, 100.0, 2).any())
+
+    def test_mask_writes_a_copy_once_and_refuses_a_whole_mask(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "in"
+            source.mkdir()
+            cube = np.ones((3, 5, 5), dtype=np.float32)
+            cube[:, 2, 2] = 40.0
+            np.save(source / "cube.npy", cube)
+            np.save(source / "time.npy", np.arange(3.0))
+            (source / "origin.json").write_text("{}")
+            np.savez(source / "family.npz", params=np.zeros((1, 6)), pixels=np.zeros((1, 3, 2)))
+            cs.mask_cmd(source, Path(tmp) / "out", 10.0, 1)
+            masked = np.load(Path(tmp) / "out" / "cube.npy")
+            self.assertEqual(masked.dtype, np.float32)
+            self.assertEqual(int(np.isnan(masked[0]).sum()), 9)
+            self.assertTrue((masked[:, 0, 0] == 1.0).all())
+            record = json.loads((Path(tmp) / "out" / "mask.json").read_text())
+            self.assertEqual(
+                (record["masked_pixels"], record["pixels"], record["masked_rows"]), (9, 25, [0, 3, 3, 3, 0])
+            )
+            with self.assertRaisesRegex(SystemExit, "written once"):
+                cs.mask_cmd(source, Path(tmp) / "out", 10.0, 1)
+            with self.assertRaisesRegex(SystemExit, "covers every pixel"):
+                cs.mask_cmd(source, Path(tmp) / "all", 0.5, 0)
+            self.assertFalse((Path(tmp) / "all").exists())
 
     def test_member_places_reads_the_midpoint_moved_by_each_offset(self) -> None:
         scores = np.arange(30.0).reshape(5, 6)

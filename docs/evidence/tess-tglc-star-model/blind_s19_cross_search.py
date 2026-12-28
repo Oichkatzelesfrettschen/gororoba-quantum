@@ -19,6 +19,8 @@ inject1 DIR FLUX N    N injections of FLUX e/s, one track in one copy of the cub
                       the family's own, each read like forced at its place; FLUX 0 reads the places uninjected.
                       With --own every injection lies at the family's own place, on the pixels as they are, and the
                       table is injections1-own-FLUX.tsv.
+mask DIR OUT T G      a copy of DIR at OUT with every pixel whose median over the bins exceeds T e/s, grown by G px,
+                      empty in every bin; forced, inject1 and subtract read OUT like any cutout directory.
 subtract DIR FLUX N   FLUX e/s subtracted along each of N member tracks at the family's own place; the track's score
                       there, ranked from below among its scores at the far places; writes subtracted-own-FLUX.tsv.
 
@@ -631,6 +633,50 @@ def inject_places(count: int, own: bool) -> tuple[tuple[int, int], ...]:
     return ((0, 0),) * count if own else INJECT_PLACES[:count]
 
 
+def bright_mask(cube: np.ndarray, threshold: float, grow: int) -> np.ndarray:
+    """The pixels whose median over the bins with data exceeds threshold e/s, grown by grow px (Chebyshev)."""
+    from scipy.ndimage import maximum_filter
+
+    some = np.isfinite(cube).any(axis=0)
+    median = np.full(cube.shape[1:], -np.inf)
+    median[some] = np.nanmedian(cube[:, some], axis=0)
+    bright = median > threshold
+    return maximum_filter(bright, size=2 * grow + 1, mode="constant", cval=False) if grow else bright
+
+
+def mask_cmd(directory: Path, out: Path, threshold: float, grow: int) -> None:
+    """A copy of a cutout directory with the bright pixels of bright_mask empty in every bin: a masked pixel has no
+    weight in the temporal modes, the matched filter or a stack, and a place is read while half of a track's bins
+    keep weight. The mask is a function of the pixels' medians alone, so it is fixed before any score."""
+    import hashlib
+    import shutil
+
+    if grow < 0 or threshold <= 0:
+        raise SystemExit("mask takes a threshold above 0 and a growth of 0 or more")
+    out = Path(out)
+    if out.exists():
+        raise SystemExit(f"{out} exists; a masked copy is written once")
+    source = Path(directory) / "cube.npy"
+    cube = np.load(source)
+    mask = bright_mask(cube, threshold, grow)
+    if mask.all():
+        raise SystemExit("the mask covers every pixel")
+    out.mkdir(parents=True)
+    np.save(out / "cube.npy", np.where(mask[None], np.nan, cube).astype(cube.dtype))
+    for name in ("time.npy", "origin.json", "family.npz"):
+        shutil.copyfile(Path(directory) / name, out / name)
+    record = {
+        "source_cube_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "threshold_e_per_s": threshold,
+        "grow_px": grow,
+        "masked_pixels": int(mask.sum()),
+        "pixels": int(mask.size),
+        "masked_rows": [int(v) for v in mask.sum(axis=1)],
+    }
+    (out / "mask.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(f"masked {record['masked_pixels']} of {record['pixels']} pixels above {threshold:g} e/s grown by {grow} px")
+
+
 def low_counts(ranks: list[float]) -> tuple[int, int]:
     """(low, read): the ranks at or below ALPHA and the finite ranks; a track with no score or no far place has a
     NaN rank and is unread, which is no rank above ALPHA."""
@@ -837,6 +883,11 @@ def main() -> None:
     h.add_argument("flux", type=float)
     h.add_argument("count", type=int)
     h.add_argument("--own", action="store_true")
+    h = sub.add_parser("mask")
+    h.add_argument("dir", type=Path)
+    h.add_argument("out", type=Path)
+    h.add_argument("threshold", type=float)
+    h.add_argument("grow", type=int)
     h = sub.add_parser("subtract")
     h.add_argument("dir", type=Path)
     h.add_argument("flux", type=float)
@@ -854,6 +905,8 @@ def main() -> None:
         forced_cmd(a.dir)
     elif a.cmd == "inject1":
         inject1_cmd(a.dir, a.flux, a.count, a.own)
+    elif a.cmd == "mask":
+        mask_cmd(a.dir, a.out, a.threshold, a.grow)
     elif a.cmd == "subtract":
         subtract_cmd(a.dir, a.flux, a.count)
     else:
