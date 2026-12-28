@@ -3983,6 +3983,22 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 908,
+   "value": 12535,
+   "script": "scripts/iqm_loss_setting_case.py",
+   "flag": "SEED",
+   "experiment": "loss-by-setting-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 909,
+   "value": 11127,
+   "script": "scripts/iqm_loss_setting_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "loss-by-setting-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 910,
    "value": 36416,
    "script": "tests/test_belenos_tuna_next_power.py",

@@ -4256,6 +4256,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_loss_setting_case.py check results/iqm/cases/loss-by-setting-garnet",
+      "name": "core-iqm-loss-setting-case",
+      "seconds": 15.0,
+      "replays": [
+        "results/iqm/cases/loss-by-setting-garnet/cases.json",
+        "results/iqm/cases/loss-by-setting-garnet/circuits",
+        "results/iqm/cases/loss-by-setting-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
       "name": "core-iqm-link-check-case",
       "seconds": 1.2,
@@ -4414,6 +4426,26 @@
       "seconds": 10.0,
       "replays": [
         "docs/evidence/iqm-garnet-herald-share/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_loss_setting_case.py analyze results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings | cmp - results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json",
+      "name": "core-iqm-loss-setting-result",
+      "seconds": 6.0,
+      "replays": [
+        "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-level2-by-end/level2_by_end.py --check docs/evidence/iqm-garnet-level2-by-end/result.json",
+      "name": "core-iqm-level2-by-end",
+      "seconds": 6.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-level2-by-end/result.json"
       ]
     },
     {
