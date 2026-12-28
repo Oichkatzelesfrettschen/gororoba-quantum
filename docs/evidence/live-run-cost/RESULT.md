@@ -5,7 +5,10 @@ Prediction: [PREDICTION.md](PREDICTION.md). CPU time decides, since wall time de
 
 ## Verdict
 
-The prediction holds. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
+The prediction holds: at least 40 percent of the CPU time was predicted from three mechanisms, and 66 percent is
+measured with those three and the later ones together. The prediction was written from a profile of
+`kernel_phase_correction`; the measurement uses `kernel_label_shifts`, which the present `main` holds. An unprofiled
+run of the first three mechanisms alone was not made. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
 together on one calibration:
 
 | Pair | Original, CPU and wall time | Changed, CPU and wall time | CPU saved |
@@ -16,7 +19,8 @@ together on one calibration:
 
 Peak memory fell from 2.8 to 3.2 GB to 2.2 GB. The two versions of a pair started together and shared the machine, so
 the seconds of different pairs do not compare. The branch does not carry the one-pool `parallel.py` of the lower rows.
-The registry's own share was not measured.
+The registry's own share was not measured. The original is `main` at 9557909f6, c0c67d195 and 12c31b164, in the order
+measured (rows two, three and one). Each run had 12 threads, twice the count the runbook advises beside other work.
 
 `isa.qpy.sha256` is equal. In `record.json` every circuit, placement, score and predicted number is equal; the fields
 that differ are times, the commit, the run id and digest, Aer's thread report and the declared
@@ -63,7 +67,11 @@ waits for a CUDA build under the repository's Aer identity check and a sweep on 
 - The process pool restarts when a call has fewer items than workers: 13 times in the profiled run before the registry.
   That file is bound by digest in retained evidence, so the branch keeps its bytes, and the registry removes the
   restarts that other groups caused.
+- Aer reported success without counts when `max_memory_mb` held fewer than one shot state of a dynamic batch, at either
+  setting; `get_counts` then raises. Batches with one or four dynamic members gave equal counts at both settings, at 3
+  and 10 qubits.
 - One family, one device and one host. Families with mid-circuit measurement keep one circuit at a time.
 - The side-by-side setting changes the declared policy from 1 to 0, so submitting a
-  dry run approved before this change plans again in place of reusing its predictions. Records that state 1 still
+  dry run approved before this change should plan again in place of reusing its predictions. That is read from the
+  description of `approved_family_design`, not tried. Records that state 1 still
   replay.

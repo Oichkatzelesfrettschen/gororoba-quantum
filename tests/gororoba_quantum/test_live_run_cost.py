@@ -105,7 +105,7 @@ def test_equal_delays_share_one_relaxation_error_and_counts_ignore_the_thread_sp
         simulator = local_compute.SerializedNoiseSimulator(noise_model=relaxing_model())
         policy = local_compute.settings() | {"mode": "cpu", "threads": 2, "parallel_experiments": slots}
         local_compute.configure(simulator, policy)
-        result = local_compute.run(simulator, circuits, 500, 11)
+        result = local_compute.run(simulator, circuits, 500, live_run.SEED_SIMULATOR)
         counts[slots] = [result.get_counts(k) for k in range(len(circuits))]
     require(counts[0] == counts[1], "the thread split changed the counts")
     passes = local_compute._memoized_passes(relaxing_model())

@@ -10,4 +10,9 @@
 Question of the first reader: whether a record or replay assumes that Aer ran as many circuits at once as `circuit_slots`
 allows. No check reads the number; the counts do not depend on it.
 
+The Advisor read last and asked for four checks. Dynamic members in a density-matrix batch: equal counts at both
+settings. Digest pins of the changed modules: every hit is a receipt, a capture or a run record, none a live ledger.
+Collection: 97 submitted records name every group they use, and the 269 member names that occur in two groups carry no
+weights. Text: RESULT.md states which family the prediction came from, the commits of the originals and the thread count.
+
 Brief: [brief.md](brief.md).
