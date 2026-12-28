@@ -1,0 +1,19 @@
+{
+ "band": {
+  "center": 6902.695848631818,
+  "center_error": 28.79696911367398,
+  "depth": 0.04075156414916895,
+  "depth_error": 0.002500882316839026,
+  "refusal": "",
+  "width": 911.1700190014772
+ },
+ "file_sha256": "a93ba7766a5a78dfb7e43154fe4f042c8fec39c909611d45a162d9f706036457",
+ "points": 197,
+ "slope": {
+  "refusal": "",
+  "slope": 0.7461698345302553,
+  "slope_error": 0.02754461868265237,
+  "unit": "percent per 1000 Angstrom"
+ },
+ "solar_analog": "HD 28099 (Hyades 64), the survey's analog for this spectrum"
+}

@@ -1,0 +1,206 @@
+"""Counts and reflectance records: coverage of the stated errors, the planted defects and the required metadata."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from astropy import units as u
+from scipy.optimize import minimize_scalar
+
+from spectra import counts, reflectance
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-record-types"))
+
+import record_types  # noqa: E402
+
+# docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json, index 2.
+TEST_SEED = 9082
+BAND = (0.55, 0.80)
+
+
+def inside_band(value: float) -> bool:
+    return BAND[0] <= value <= BAND[1]
+
+
+@pytest.fixture(scope="module")
+def counts_result() -> dict[str, Any]:
+    return record_types.counts_record(TEST_SEED, 200)
+
+
+@pytest.fixture(scope="module")
+def reflectance_result() -> dict[str, Any]:
+    return record_types.reflectance_record(TEST_SEED, 200)
+
+
+def test_line_energy_and_flux_errors_cover(counts_result: dict[str, Any]) -> None:
+    good = counts_result["w"]
+    if not (inside_band(good["energy_coverage"]) and inside_band(good["flux_coverage"])):
+        raise AssertionError(good)
+
+
+def test_a_wrong_background_scale_is_caught(counts_result: dict[str, Any]) -> None:
+    wrong = counts_result["w_wrong_scale"]
+    if wrong["flux_coverage"] >= BAND[0] or wrong["flux_bias"] >= -0.5 * record_types.FLUX:
+        raise AssertionError(wrong)
+
+
+def test_a_gaussian_error_at_low_counts_is_caught(counts_result: dict[str, Any]) -> None:
+    gaussian = counts_result["gaussian_continuum_relative_bias"]
+    poisson = counts_result["w"]["continuum_relative_bias"]
+    if not (gaussian < -0.10 and abs(poisson) <= 0.05):
+        raise AssertionError((gaussian, poisson))
+
+
+def test_slope_depth_and_center_errors_cover(reflectance_result: dict[str, Any]) -> None:
+    slope, band = reflectance_result["slope"], reflectance_result["band"]
+    for value in (slope["coverage"], band["depth_coverage"], band["center_coverage"]):
+        if not inside_band(value):
+            raise AssertionError((slope, band))
+
+
+def test_a_wrong_normalization_and_a_missing_division_are_caught(reflectance_result: dict[str, Any]) -> None:
+    norm = reflectance_result["slope_wrong_norm"]
+    if norm["coverage"] >= 0.10 or norm["mean"] >= 13.0:
+        raise AssertionError(norm)
+    undivided = reflectance_result["slope_no_division"]
+    if undivided["coverage"] != 0 or undivided["mean"] >= record_types.SLOPE - 10.0:
+        raise AssertionError(undivided)
+
+
+@pytest.mark.parametrize("scale", (0.2, 1.0, 3.0))
+def test_the_profiled_background_is_the_minimum_found_numerically(scale: float) -> None:
+    on = np.array([0, 0, 7, 7, 1, 20])
+    off = np.array([0, 9, 0, 9, 1, 3])
+    model = np.array([2.5, 0.4, 3.0, 11.0, 1e-3, 5.0])
+    stated = counts.wstat(on, off, model, scale)
+    for i in range(len(on)):
+
+        def joint(b: float, i: int = i) -> float:
+            source = counts.cash(on[i : i + 1], model[i : i + 1] + scale * b)
+            return float((source + counts.cash(off[i : i + 1], np.array([b])))[0])
+
+        found = minimize_scalar(joint, bounds=(0.0, 100.0), method="bounded", options={"xatol": 1e-10})
+        if not np.isclose(stated[i], min(found.fun, joint(0.0)), rtol=1e-6, atol=1e-6):
+            raise AssertionError((i, stated[i], found.fun, joint(0.0)))
+        # The planted defect: the scale applied the other way up gives another statistic.
+        if scale != 1.0 and i == 3 and np.isclose(counts.wstat(on, off, model, 1 / scale)[i], stated[i]):
+            raise AssertionError((i, scale))
+
+
+def test_the_cash_statistic_by_hand() -> None:
+    value = counts.cash(np.array([0, 3]), np.array([2.0, 1.5]))
+    if not np.allclose(value, [4.0, 2.0 * (1.5 - 3.0 + 3.0 * np.log(2.0))]):
+        raise AssertionError(value)
+
+
+def test_the_slope_unit_on_an_exact_line() -> None:
+    wave = np.arange(5000.0, 7001.0, 100.0)
+    values = 2.0 * (1.0 + 0.08 * (wave - 5500.0) / 1000.0)
+    record = reflectance.make_reflectance(
+        wavelength=wave * u.AA,
+        reflectance=values,
+        error=np.full(len(wave), 0.01),
+        norm_wavelength=5500.0 * u.AA,
+        solar_analog="planted",
+    )
+    stated = reflectance.measure_slope(record, ((5000.0, 7000.0),))
+    if not np.isclose(stated.slope, 8.0) or stated.unit != "percent per 1000 Angstrom":
+        raise AssertionError(stated)
+
+
+def test_a_record_without_a_background_uses_the_cash_statistic() -> None:
+    on, _ = record_types.planted_counts(TEST_SEED, 1)[0]
+    record = counts.make_counts(
+        counts=on,
+        emin=record_types.EDGES[:-1] * u.keV,
+        emax=record_types.EDGES[1:] * u.keV,
+        exposure=record_types.EXPOSURE * u.s,
+        background=None,
+        background_scale=None,
+    )
+    line = counts.measure_line(record, guess=6.4, sigma=0.15)
+    parameters = np.array([line.energy, line.flux, line.continuum0, line.continuum1])
+    model = counts.model_counts(record, parameters, 0.15, line.reference)
+    if line.refusal or line.energy_kind != "channel energies":
+        raise AssertionError(line)
+    if not np.isclose(line.statistic, counts.cash(on, model).sum()):
+        raise AssertionError(line)
+
+
+def counts_arguments() -> dict[str, Any]:
+    return {
+        "counts": np.arange(8),
+        "emin": np.arange(8) * 0.1 * u.keV,
+        "emax": (np.arange(8) + 1) * 0.1 * u.keV,
+        "exposure": 10.0 * u.s,
+        "background": np.arange(8),
+        "background_scale": 0.2,
+    }
+
+
+def test_counts_metadata_is_required() -> None:
+    arguments = counts_arguments()
+    counts.make_counts(**arguments)
+    for name in arguments:
+        with pytest.raises(TypeError):
+            counts.make_counts(**{key: value for key, value in arguments.items() if key != name})
+        with pytest.raises(ValueError):
+            counts.make_counts(**{**arguments, name: None})
+    bad = {
+        "counts": np.arange(8) + 0.5,
+        "background": np.arange(8) - 1,
+        "exposure": 0.0 * u.s,
+        "background_scale": -1.0,
+        "emax": np.arange(8) * 0.1 * u.keV,
+    }
+    for name, value in bad.items():
+        with pytest.raises(ValueError):
+            counts.make_counts(**{**arguments, name: value})
+
+
+def test_reflectance_metadata_is_required() -> None:
+    wave = np.arange(5000.0, 6001.0, 100.0)
+    arguments = {
+        "wavelength": wave * u.AA,
+        "reflectance": np.ones(len(wave)),
+        "error": np.full(len(wave), 0.01),
+        "norm_wavelength": 5500.0 * u.AA,
+        "solar_analog": "planted",
+    }
+    reflectance.make_reflectance(**arguments)
+    for name in arguments:
+        with pytest.raises(TypeError):
+            reflectance.make_reflectance(**{key: value for key, value in arguments.items() if key != name})
+    for name, value in (("solar_analog", " "), ("solar_analog", None), ("norm_wavelength", 9000.0 * u.AA)):
+        with pytest.raises(ValueError):
+            reflectance.make_reflectance(**{**arguments, name: value})
+    with pytest.raises(ValueError):
+        reflectance.make_reflectance(**{**arguments, "norm_wavelength": None})
+
+
+def test_inputs_that_hold_no_measurement_are_refused() -> None:
+    zeros = {**counts_arguments(), "counts": np.zeros(8, dtype=int), "background": np.zeros(8, dtype=int)}
+    few = {key: value[:4] if np.ndim(value) else value for key, value in counts_arguments().items()}
+    for arguments in (zeros, few):
+        line = counts.measure_line(counts.make_counts(**arguments), guess=0.4, sigma=0.1)
+        if not line.refusal or not np.isnan(line.flux):
+            raise AssertionError(line)
+    row = record_types.planted_reflectance(TEST_SEED, 1)[0]
+    record = record_types.reflectance_of(row)
+    refusals = (
+        reflectance.measure_slope(record, ((10000.0, 11000.0),)).refusal,
+        reflectance.measure_band(record, window=(4400.0, 4600.0), guess=4500.0).refusal,
+        reflectance.measure_band(record, window=(4400.0, 9200.0), guess=10000.0).refusal,
+        # A rise where the band was is no absorption.
+        reflectance.measure_band(
+            record_types.reflectance_of(2 * record_types.truth_reflectance().mean() - record_types.truth_reflectance()),
+            window=(6000.0, 8000.0),
+            guess=7000.0,
+        ).refusal,
+    )
+    if not all(refusals):
+        raise AssertionError(refusals)
