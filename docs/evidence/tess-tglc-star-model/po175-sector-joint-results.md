@@ -1,8 +1,11 @@
 # 2018 PO175 in TESS: the joint score grows with sector 19, and the map rule disagrees with the orbit
 
 Record: [PREDICTIONS-po175-sector-joint.md](PREDICTIONS-po175-sector-joint.md), committed and pushed before the sector
-19 track score, the per-core reversed maxima and the maps were read.  Code: [po175_sector.py](po175_sector.py).  All
-images were opened data.  Numbers come from [blind-s19-ccd3/po175-sector/](blind-s19-ccd3/po175-sector/).
+19 track score and the position maps of this analysis were read.  Its list of what was already open includes the
+largest reversed core maximum (7.167), the 50th reversed peak (6.09) and an integer map of sector 86 over offsets of
+4 px, with its largest value 2.78 at (0, +4) px against 2.00 on the track.  The sector 86 predictions therefore
+follow a reading of that sector's offsets.  Code: [po175_sector.py](po175_sector.py).  All images were opened data.
+Numbers come from [blind-s19-ccd3/po175-sector/](blind-s19-ccd3/po175-sector/) unless another file is linked.
 
 ## Outcome
 
@@ -52,8 +55,14 @@ Sectors 59 and 73 alone give J = 3.85, D = 3.51, largest control 2.79.
 [localize.json](blind-s19-ccd3/po175-sector/localize.json) holds each verdict, with
 [target-maps.tsv.gz](blind-s19-ccd3/po175-sector/target-maps.tsv.gz),
 [displaced-maps.tsv](blind-s19-ccd3/po175-sector/displaced-maps.tsv) and
-[plants.tsv](blind-s19-ccd3/po175-sector/plants.tsv) (768 planted sources).  A map's bins also require nonzero weight
-at every grid point; on the JPL track this drops only bins of zero weight, and the registered scores are unchanged.
+[plants.tsv](blind-s19-ccd3/po175-sector/plants.tsv) (768 planted sources).
+
+One rule is an addition to the registered text: a map's bins also require nonzero weight at every grid point.  It takes
+the target map of sector 59 from 201 bins to 171 and of sector 73 from 156 to 104, and leaves sector 86 at 111.  It
+changes no raw score on the grids of the target maps and the displaced maps
+(`weight_requirement` in [explore.json](blind-s19-ccd3/po175-sector/explore.json), computed after the verdicts).  Plant
+maps share those centers, and planting adds flux to finite pixels only, so the same holds for them (inference; the
+plants were not rerun without the rule).
 
 | Sector | Peak z (on track) | Displaced maps at or above | Position (x, y), px | Stated radius, px | Coverage | Registered verdict |
 |---|---|---:|---|---:|---:|---|
@@ -72,8 +81,10 @@ step further would fail.  Sector 86 retains no WCS, so its offset has no sky dir
 | B-3: no sector localizes | 59 and 86 localize | fails |
 | B-4: a localized offset within two radii of the JPL track | 59: 4.12 px against 0.73; 86: 1.35 px against 1.66 | 59 fails, 86 holds |
 
-The stated radius pools both plant fluxes, and most localized plants of sectors 73 and 86 are at 1.36 e/s.  The body
-is nearer 0.68 e/s.  Coverage of set B by flux, with the localized count
+The stated radius pools both plant fluxes, and most localized plants of sectors 73 and 86 are at 1.36 e/s.  The sector
+19 search reads the body at 0.60 to 0.75 e/s, a selected peak and so biased high
+([ZTF stack results](blind-s19-ccd3-ztf-stack-results.md)), which makes 0.68 e/s the nearer planted flux.  No flux is
+measured here at sectors 59, 73 or 86.  Coverage of set B by flux, with the localized count
 ([explore.json](blind-s19-ccd3/po175-sector/explore.json), read after the verdicts):
 
 | Sector | 0.68 e/s | 1.36 e/s |
@@ -82,14 +93,16 @@ is nearer 0.68 e/s.  Coverage of set B by flux, with the localized count
 | 73 | 0.50 (10) | 0.74 (42) |
 | 86 | 0.55 (20) | 0.79 (47) |
 
-At 0.68 e/s alone sector 73 falls outside 0.55 to 0.80, so the radius holds for the pooled mix.
+The registered coverage test pools the two fluxes, and sector 73 passes it (0.69).  At 0.68 e/s alone its coverage is
+0.50 on 10 plants, outside 0.55 to 0.80: the pass does not show that the radius holds for a source of that flux.
 
 ### Why sector 59's verdict is not a position of the body
 
 - The Minor Planet Center observations retained here run from 2018-08-12 to 2025-07-30
   ([mpc-observations.tsv](blind-s19-ccd3/ztf-stack/mpc-observations.tsv)), so all three epochs lie inside the observed
-  arc, and the ZTF stack agrees with the orbit to 1.7 arcsec in 2019.  Inference: an 86 arcsec offset in 2022 is not an
-  orbit error.  No orbit covariance is retained here.
+  arc, and the track of the ZTF stack stays within 1.80 arcsec of the JPL Horizons track over its 100 days from 2019
+  October to 2020 January ([compare.txt](blind-s19-ccd3/ztf-stack/compare.txt)).  Inference: an 86 arcsec offset in
+  2022 is not an orbit error.  No orbit covariance is retained here.
 - The calibration is conditional on a source: it measures how far a planted source's peak lands from the source.  It
   says nothing about a peak that no source made.  The strength rule admits such a peak at about 4 in 65 per sector if
   the displaced maps are exchangeable with the target's, and they overlap one another.

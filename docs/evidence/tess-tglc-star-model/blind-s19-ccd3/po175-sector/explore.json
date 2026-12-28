@@ -103,6 +103,11 @@
     -1.489,
     -0.011
    ]
+  },
+  "weight_requirement": {
+   "footprint_bins": 201,
+   "map_bins": 171,
+   "max_score_change": 0.0
   }
  },
  "73": {
@@ -209,6 +214,11 @@
     0.897,
     1.01
    ]
+  },
+  "weight_requirement": {
+   "footprint_bins": 156,
+   "map_bins": 104,
+   "max_score_change": 0.0
   }
  },
  "86": {
@@ -315,6 +325,11 @@
     0.702,
     1.099
    ]
+  },
+  "weight_requirement": {
+   "footprint_bins": 111,
+   "map_bins": 111,
+   "max_score_change": 0.0
   }
  },
  "sector59_offset_in_73": {
