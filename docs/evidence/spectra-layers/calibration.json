@@ -1,0 +1,10 @@
+{
+ "split": "development",
+ "n": 30,
+ "A_class_right": 30,
+ "B_redshift_right": 30,
+ "calibrated_T_detect": 24.0,
+ "noise_draws": 1000,
+ "noise_classified_at_T_detect": 5,
+ "seeds": "fixed development seeds 55884 (calibration) and 52009 (item C), ANU draw indices 0 and 1"
+}

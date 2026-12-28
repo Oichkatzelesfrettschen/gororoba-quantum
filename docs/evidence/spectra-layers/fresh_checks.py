@@ -108,7 +108,9 @@ def evaluate(data: Path) -> None:
             }
     record["offsets_kms"] = {k: round(v, 1) for k, v in sorted(known.items())}
     print(json.dumps(record, indent=1))
-    (HERE / "fresh-checks.json").write_text(json.dumps({"summary": record, "spectra": results}, indent=1) + "\n")
+    (HERE / "fresh-checks.json").write_text(
+        json.dumps({"summary": record, "spectra": results}, indent=1, allow_nan=False) + "\n"
+    )
 
 
 def main() -> None:

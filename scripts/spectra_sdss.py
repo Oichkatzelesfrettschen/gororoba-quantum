@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import parallel  # noqa: E402
 from spectra.classify import T_DETECT, UNDECIDED, best_by_class, decide  # noqa: E402
 from spectra.record import LOG_STEP, Record, doppler, make_record, read_sdss  # noqa: E402
-from spectra.redshift import Template, fit_template, load_templates  # noqa: E402
+from spectra.redshift import Fit, Template, fit_template, load_templates  # noqa: E402
 
 SELECTION = ROOT / "docs" / "evidence" / "spectra-layers" / "selection.json"
 TEMPLATE_URL = "https://classic.sdss.org/dr2/algorithms/spectemplates/spDR2-{index:03d}.fit"
@@ -66,9 +66,14 @@ def read(data: Path, row: dict) -> Record:
     return read_sdss(data / "lite" / file_name(row))
 
 
+def plain(fit: Fit) -> dict:
+    """The fields of a fit; a missing error is null, since JSON has no NaN."""
+    return {k: None if isinstance(v, float) and np.isnan(v) else v for k, v in vars(fit).items()}
+
+
 def analyze(data: Path, templates: list[Template], row: dict) -> dict:
     best = best_by_class(read(data, row), templates)
-    return {**row, "best": {kind: vars(fit) for kind, fit in best.items()}, "verdict": verdict_of(best)}
+    return {**row, "best": {kind: plain(fit) for kind, fit in best.items()}, "verdict": verdict_of(best)}
 
 
 def verdict_of(best: dict, detect: float = T_DETECT) -> dict:
@@ -77,7 +82,7 @@ def verdict_of(best: dict, detect: float = T_DETECT) -> dict:
     return {
         "label": verdict.label,
         "z": None if fit is None else fit.z,
-        "z_error": None if fit is None else fit.z_error,
+        "z_error": None if fit is None else plain(fit)["z_error"],
         "template": None if fit is None else fit.template,
         "margin": verdict.margin,
     }
@@ -169,6 +174,8 @@ def main() -> None:
         record["calibrated_T_detect"] = threshold_from(sample)
         record["noise_classified_at_T_detect"] = sum(decide(b).label != UNDECIDED for b in sample)
         record["noise_draws"] = len(sample)
+        if record["calibrated_T_detect"] != T_DETECT:
+            raise SystemExit(f"the calibration gives {record['calibrated_T_detect']}, and the code uses {T_DETECT}")
     else:
         sample = noise(args.data, templates, DECISION_SEED, split, NOISE_DRAWS)
         record["C_noise_draws"] = len(sample)
@@ -176,7 +183,7 @@ def main() -> None:
     record["seeds"] = "fixed development seeds 55884 (calibration) and 52009 (item C), ANU draw indices 0 and 1"
     record["log_step"] = LOG_STEP
     if args.out:
-        args.out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        args.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in record.items() if k not in ("spectra", "E_injections")}, indent=1))
     for r in results:
         v = r["verdict"]

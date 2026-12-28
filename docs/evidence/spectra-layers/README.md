@@ -7,8 +7,9 @@
 
 ## Result on the held-out set
 
-Code and thresholds were committed before the held-out files were fetched, and `deec5eaf5` produced
-`held_out.json`; the set was read once.
+Code and thresholds were committed before the held-out files were fetched, and the code of `deec5eaf5`
+produced `held_out.json`; the set was read once. Later repairs of the line, continuum and masking code change none of its
+numbers; its missing errors are now null, since JSON has no NaN.
 
 | Item | Prediction | Result | Verdict |
 | --- | --- | --- | --- |
@@ -19,7 +20,7 @@ Code and thresholds were committed before the held-out files were fetched, and `
 | E, injected -500 to 500 km/s in stars | median error below 30 km/s, signs right | median 1.3 km/s, 0 wrong signs | holds |
 
 The noise threshold is 24 (predicted between 20 and 60): 5 of 1000 development noise spectra are classified at it,
-the 0.5 percent the rule allows.
+the 0.5 percent the rule allows ([calibration.json](calibration.json)).
 Development agreement is 30 of 30 for class and redshift.
 
 The three class misses, none reported as "undecided":
@@ -47,12 +48,14 @@ The three class misses, none reported as "undecided":
   two quasar answers, which may be faint real sources in the fiber. A class with a gain under about 70 needs a second look.
 - The stated redshift errors were too small because each SDSS DR2 template carries its own velocity zero point, from
   -42 to 127 km/s among the nine measured. With it removed, the median distance is 1.4 errors for stars and
-  0.8 for galaxies; right Gaussian errors give 0.67, so the star errors are still about two times too small. Each offset
+  0.8 for galaxies; right Gaussian errors give 0.67 against an
+  independent reference. The reference reads the same pixels, so noise common to both cancels and the true shortfall is at
+  least this large for stars; repeat exposures would measure it. Each offset
   is the median of 2 to 11 spectra, so its own error adds to that. The offsets are in `fresh-checks.json`; the analyzer does not apply them. Of the fresh stars, 19 of the 58 classed right fit a
   template with no measured offset.
 - Class was right for 58 of 60 fresh stars and 30 of 30 galaxies.
-- One sky fiber has no usable pixel, and the scan stopped with an error on it. The scan now leaves such a spectrum
-  "undecided". That is the one change to the analyzer after the predictions, and `held_out.json` is the same with it.
+- Two files, one sky fiber and one star, have no usable pixel, and the scan stopped with an error on them. The scan now
+  leaves such a spectrum "undecided", and the star counts as a class miss. That is the one change to the analyzer after the predictions, and `held_out.json` is the same with it.
 
 ## Limits
 
@@ -65,7 +68,8 @@ The three class misses, none reported as "undecided":
   The two spectra of a pair share one noise realization, and the 0 km/s point of each star is exact by construction.
 - C uses independent Gaussian noise from the inverse variances: no sky residuals and no correlated noise.
 - The galaxy and quasar template headers carry no vacuum flag; the analyzer takes them as vacuum, and the galaxy
-  offset of 21 km/s is well below the 80 km/s of an air grid.
+  offset of 21 km/s is well below the 80 km/s of an air grid. The quasar offset, 112 km/s, is not, so an air grid is not
+  excluded for the quasar templates.
 - Trial redshifts are bounded: stars |z| <= 0.004, galaxies -0.01 to 1.2, quasars 0.03 to 5.
 - The line windows are fixed in velocity (600 km/s, quasars 3000 km/s), so blends such as [O II] 3725 and 3727 are
   counted in both rows. The null rate compares a line with line-free windows of the same spectrum.

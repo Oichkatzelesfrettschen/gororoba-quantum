@@ -20,6 +20,7 @@ from spectra.record import C_KMS, LOG_STEP, Record
 
 DEGREE = 3
 MIN_COVERAGE = 0.5
+MIN_PIXELS = 100  # fewer good pixels in one stretch leave the polynomial undetermined
 Z_RANGE = {"STAR": (-0.004, 0.004), "GALAXY": (-0.01, 1.2), "QSO": (0.03, 5.0)}
 
 
@@ -98,7 +99,7 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     pixels = cross((weight > 0).astype(float), covered)
 
     # Rounding in the FFT leaves the pixel count a little off a whole number.
-    enough = (pixels > size + 0.5) & (pixels >= MIN_COVERAGE * (weight > 0).sum())
+    enough = (pixels > MIN_PIXELS - 0.5) & (pixels >= MIN_COVERAGE * (weight > 0).sum())
     delta = np.zeros(lag_count)
     if enough.any():
         solved = np.linalg.solve(gram[enough], np.stack([right[enough], mixed[enough]], axis=2))

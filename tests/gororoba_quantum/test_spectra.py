@@ -46,6 +46,11 @@ def observed(lines: Sequence[tuple[float, float, float]], z: float, draw: int = 
     return make_record(LOGLAM, profile(wave / (1 + z), lines) + noise, np.full(len(wave), NOISE**-2))
 
 
+def noiseless(lines: Sequence[tuple[float, float, float]], z: float) -> Record:
+    wave = 10.0**LOGLAM
+    return make_record(LOGLAM, profile(wave / (1 + z), lines), np.full(len(wave), NOISE**-2))
+
+
 @pytest.mark.parametrize(
     ("kind", "lines", "z"), [("STAR", STAR_LINES, 0.0006), ("GALAXY", GALAXY_LINES, 0.21), ("QSO", QSO_LINES, 1.3)]
 )
@@ -68,6 +73,32 @@ def test_a_dead_fiber_is_undecided() -> None:
     dead = make_record(np.log10(record.wavelength), record.flux, np.zeros(len(LOGLAM)))
     if classify(dead, templates()).label != UNDECIDED:
         raise AssertionError("a spectrum without one good pixel got a class")
+
+
+def test_a_short_stretch_of_good_pixels_is_undecided() -> None:
+    record = observed(STAR_LINES, 0.0)
+    weight = np.zeros(len(LOGLAM))
+    weight[-8:] = NOISE**-2
+    if classify(make_record(LOGLAM, record.flux, weight), templates()).label != UNDECIDED:
+        raise AssertionError("eight good pixels got a class")
+
+
+def test_a_masked_pixel_does_not_leak_into_its_neighbors() -> None:
+    record = observed([], 0.0)
+    flux, weight = record.flux.copy(), record.weight.copy()
+    flux[1000], weight[1000] = 1e6, 0.0
+    air = convert_medium(make_record(LOGLAM, flux, weight), "air")
+    if np.max(air.flux[air.weight > 0]) > 20 or not np.any(air.weight[990:1010] == 0):
+        raise AssertionError("a masked pixel reached a good one")
+
+
+def test_continuum_error_follows_the_scatter_beside_noisy_sky_pixels() -> None:
+    sigma = np.where(np.arange(len(LOGLAM)) % 50 == 0, 50.0, 1.0)
+    noise = np.random.default_rng([TEST_SEED, 9]).standard_normal((40, len(LOGLAM))) * sigma
+    pairs = [continuum(make_record(LOGLAM, 10 + row, sigma**-2.0)) for row in noise]
+    ratio = np.std([level[1900] for level, _ in pairs]) / pairs[0][1][1900]
+    if not 0.6 < ratio < 1.6:
+        raise AssertionError(ratio)
 
 
 def velocity(record: Record) -> float:
@@ -124,6 +155,9 @@ def test_line_flux_refusal_and_continuum() -> None:
     truth = 12 * 4 * np.sqrt(2 * np.pi) * 1.21
     if abs(oxygen.flux - truth) > 5 * oxygen.error + 0.03 * truth or oxygen.null_rate > 0.05:
         raise AssertionError((oxygen, truth))
+    clean = {line.name: line for line in measure_lines(noiseless(GALAXY_LINES, 0.21), 0.21, "GALAXY")}
+    if clean["[O_III] 5007"].null_rate > 0.02:
+        raise AssertionError("a control window holds a listed line")
     if not lines["Ly_alpha"].refusal:
         raise AssertionError(lines["Ly_alpha"])
     level, error = continuum(observed([], 0.0))

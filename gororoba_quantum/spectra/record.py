@@ -87,6 +87,18 @@ def read_sdss(path: Path) -> Record:
     return Record(spectrum, "vacuum", "heliocentric", power)
 
 
+def _resample(at: np.ndarray, wave: np.ndarray, record: Record) -> tuple[np.ndarray, np.ndarray]:
+    """Flux and weight at new wavelengths; a pixel that a masked one touches gets no weight."""
+    weight = record.weight
+    good = weight > 0
+    if not good.any():
+        return np.zeros(len(at)), np.zeros(len(at))
+    flux = np.interp(at, wave[good], record.flux[good])
+    moved = np.where(np.interp(at, wave, good.astype(float)) > 0.999, np.interp(at, wave, weight), 0.0)
+    moved[(at < wave[0]) | (at > wave[-1])] = 0.0
+    return flux, moved
+
+
 def convert_medium(record: Record, medium: str) -> Record:
     """The same pixels with wavelengths in the other medium, resampled back onto a 1e-4 dex grid."""
     if medium == record.medium:
@@ -95,10 +107,11 @@ def convert_medium(record: Record, medium: str) -> Record:
     moved = convert(record.wavelength * u.AA).to_value(u.AA)
     loglam = np.log10(moved[0]) + LOG_STEP * np.arange(len(moved))
     at = 10.0**loglam
+    flux, weight = _resample(at, moved, record)
     return make_record(
         loglam,
-        np.interp(at, moved, record.flux),
-        np.interp(at, moved, record.weight),
+        flux,
+        weight,
         medium=medium,
         velocity_frame=record.velocity_frame,
     )
@@ -108,11 +121,7 @@ def doppler(record: Record, velocity: float) -> Record:
     """Shift a record by a velocity in km/s, positive moving features to the red; resampled on the same grid."""
     wave = record.wavelength
     source = wave / (1 + velocity / C_KMS)
-    weight = record.weight
-    good = weight > 0
-    flux = np.interp(source, wave[good], record.flux[good])
-    moved = np.where(np.interp(source, wave, good.astype(float)) > 0.999, np.interp(source, wave, weight), 0.0)
-    moved[(source < wave[0]) | (source > wave[-1])] = 0.0
+    flux, moved = _resample(source, wave, record)
     return make_record(np.log10(wave), flux, moved, medium=record.medium, velocity_frame=record.velocity_frame)
 
 

@@ -28,14 +28,23 @@ Synthetic, 100 disks (`synthetic_record.json`):
 - C: one-sigma interval covers the truth on 4 of 100 (the band was 55 to 80). Fails. The fit's errors are too small by a factor of about 13.7 (68th percentile of |z|). The covariance uses white-noise pixels; the correlated noise is not in it.
 
 Errors widened by the noise area (`noise_area.py`): each error is multiplied by sqrt(k 4 pi s^2 + 1 - k), with s the beam's
-Gaussian width in pixels and k the share of pixels kept. On the first 100 disks, where the question arose, 71 truths lie
-within one error. On 100 fresh disks, with the prediction committed first (58 to 80), 71 lie within one error and 97
-within two, where the fit's own errors hold 6 and 10 (`fresh_disks.json`). The failure is the pixel count. The factor
+Gaussian width in pixels and k the share of pixels kept.
+
+| Disks, within one error / within two | As first run | With fixed slope steps |
+| --- | --- | --- |
+| first 100, as fitted | 4 / 6 | 4 / 6 |
+| first 100, widened | 71 / 96 | 71 / 99 |
+| 100 fresh, as fitted | 6 / 10 | 7 / 10 |
+| 100 fresh, widened (58 to 80 / at least 90 predicted) | 71 / 97 | 72 / 98 |
+| worst widened miss, errors | 6.8 | 2.6 |
+
+The first run is the test of the prediction; commit `c7425176c` holds its records. The solver's own steps of about 1e-8 met
+FFT rounding where the smoothed brightness is near 1e-12, and the stated error collapsed to between 0.2 and 0.6 of its
+value on disks 1, 87, 93, 100 and 199. The fit now takes slopes with fixed steps, and the retained records are of that
+rerun, whose bands were also written first. The failure is the pixel count. The factor
 is exact where the model changes slowly over the beam. With the full noise covariance, ten disks need 81 to 97 percent of
-it, least at the widest beams, so the widened error is somewhat too large there. The two worst widened misses of the
-first 100 (disks 1 and 93, at 4.7 and 6.8 errors) come from the stated error: the brightness at the map's corners falls
-below the floor of `smeared_velocity`, and the fit's error comes out 4 and 3 times too small. With the error of the model's
-own slopes they lie near 1 and 2 errors. Another estimator needs its own factor; a measured noise spread is the safe choice.
+it, least at the widest beams, so the widened error is somewhat too large there. The derivation also assumes that the masked
+pixels are scattered; a mask in one block needs the factor without k. Another estimator needs its own factor; a measured noise spread is the safe choice.
 
 Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held read-only):
 
@@ -45,8 +54,9 @@ Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held r
 
 - The on-sky axes are read as east and north from SPX_SKYCOO; the stellar and gas fields share those axes, so D cannot detect a mirrored axis convention. It is equally blind to a sign flip of both velocities: D shows that stars and
   gas turn the same way, and says nothing about the absolute sign.
-- In 17 of the 40 galaxies a fit stops at a bound of the inclination, speed or turnover radius. Of those, 11 agree;
-  of the other 23, 21 agree. The inclination is fitted, and the value from the axis ratio is only recorded beside it.
+- In 15 of the 40 galaxies a fit stops at a bound of the inclination, speed or turnover radius, as the solver reports it.
+  Of those, 10 agree; of the other 25, 22 agree. Every fit converged. The inclination is fitted, and the value from the
+  axis ratio is only recorded beside it.
 - The fit starts from four position angles, where `PREDICTION.md` names eight.
 - The real beam is assumed as a 2.5 arcsec Gaussian; the PSF is not read from the file.
 - The local files are SPX, not the HYB10 files the brief names; no HYB10 file is held.

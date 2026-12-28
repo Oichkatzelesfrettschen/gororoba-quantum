@@ -22,8 +22,9 @@ def continuum(record: Record, window: int = WINDOW) -> tuple[np.ndarray, np.ndar
     filled = np.interp(wave, wave[good], record.flux[good])
     level = median_filter(filled, size=window, mode="reflect")
     fraction = uniform_filter1d(good.astype(float), window, mode="reflect")
-    variance = uniform_filter1d(np.where(good, 1.0 / np.where(good, weight, 1.0), 0.0), window, mode="reflect")
-    usable = fraction > 0.1
+    # The spread of a median follows the density of the noise at its center, the mean of 1 / sigma over the pixels.
+    density = uniform_filter1d(np.where(good, np.sqrt(weight), 0.0), window, mode="reflect")
+    usable = (fraction > 0.1) & (density > 0)
     safe = np.where(usable, fraction, 1.0)
-    error = MEDIAN_ERROR * np.sqrt(np.maximum(variance, 0.0) / safe) / np.sqrt(safe * window)
+    error = MEDIAN_ERROR * safe / np.where(usable, density, 1.0) / np.sqrt(safe * window)
     return np.where(usable, level, np.nan), np.where(usable, error, np.nan)

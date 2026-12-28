@@ -11,7 +11,7 @@ from spectra.record import Record, vacuum_record
 from spectra.redshift import Fit, Template, fit_template
 
 UNDECIDED = "undecided"
-T_DETECT = 24.0  # minimum chi-square improvement: 5 of 1000 development noise spectra are classified (predictions.md)
+T_DETECT = 24.0  # minimum chi-square improvement: 5 of 1000 development noise spectra are classified (calibration.json)
 T_MARGIN = 9.0  # minimum improvement of the best class over the second
 
 

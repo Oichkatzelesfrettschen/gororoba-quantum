@@ -61,10 +61,11 @@ def measure_lines(record: Record, z: float, kind: str) -> list[Line]:
     half = max(2, int(round(np.log10(1 + HALF_WIDTH_KMS[kind] / C_KMS) / LOG_STEP)))
     table = line_table()
     pixel = {name: int(round((np.log10(rest * (1 + z)) - np.log10(wave[0])) / LOG_STEP)) for name, rest in table}
-    # Controls: windows stepped across the spectrum that stay clear of every listed line.
+    # Controls: windows, side bands included, clear of the core of every listed line. Neighbors overlap, so the rate is
+    # a rank among correlated windows.
     controls = []
     for center in range(3 * half, len(wave) - 3 * half, half):
-        if all(abs(center - at) > 2 * half for at in pixel.values()):
+        if all(abs(center - at) > 4 * half for at in pixel.values()):
             value, error = window_flux(wave, flux, weight, center, half)
             if np.isfinite(value):
                 controls.append(abs(value) / error)

@@ -871,7 +871,7 @@
      "kind": "STAR",
      "delta": 105.62652569586855,
      "z": 0.004153254120879302,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-023",
@@ -985,7 +985,7 @@
      "kind": "STAR",
      "delta": 643.489442618777,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
@@ -1061,7 +1061,7 @@
      "kind": "STAR",
      "delta": 82.46992481593057,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-023",
@@ -1137,7 +1137,7 @@
      "kind": "STAR",
      "delta": 615.6156341538399,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-023",
@@ -1289,7 +1289,7 @@
      "kind": "STAR",
      "delta": 196.42018511028505,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-023",
@@ -1555,7 +1555,7 @@
      "kind": "STAR",
      "delta": 284.32166841648694,
      "z": 0.004153254120879302,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-024",
@@ -1707,7 +1707,7 @@
      "kind": "STAR",
      "delta": 1576.4988307337294,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
@@ -1745,7 +1745,7 @@
      "kind": "STAR",
      "delta": 2131.3436392217077,
      "z": 0.004153254120879302,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
@@ -1821,7 +1821,7 @@
      "kind": "STAR",
      "delta": 113.72165977609635,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
@@ -2011,7 +2011,7 @@
      "kind": "STAR",
      "delta": 134.24604961751484,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-026",
@@ -2049,7 +2049,7 @@
      "kind": "STAR",
      "delta": 51.08277213461682,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
@@ -2087,7 +2087,7 @@
      "kind": "STAR",
      "delta": 63.807955341070745,
      "z": 0.004153254120879302,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
@@ -2201,14 +2201,14 @@
      "kind": "STAR",
      "delta": 466.8127178965306,
      "z": -0.004136075946410633,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-023",
      "kind": "GALAXY",
      "delta": 313.98867623028735,
      "z": -0.010080224919415959,
-     "z_error": NaN
+     "z_error": null
     },
     "QSO": {
      "template": "spDR2-032",
@@ -2239,7 +2239,7 @@
      "kind": "STAR",
      "delta": 74.27415541220837,
      "z": 0.004153254120879302,
-     "z_error": NaN
+     "z_error": null
     },
     "GALAXY": {
      "template": "spDR2-028",
