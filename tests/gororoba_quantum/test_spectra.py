@@ -155,9 +155,11 @@ def test_line_flux_refusal_and_continuum() -> None:
     truth = 12 * 4 * np.sqrt(2 * np.pi) * 1.21
     if abs(oxygen.flux - truth) > 5 * oxygen.error + 0.03 * truth or oxygen.null_rate > 0.05:
         raise AssertionError((oxygen, truth))
-    clean = {line.name: line for line in measure_lines(noiseless(GALAXY_LINES, 0.21), 0.21, "GALAXY")}
-    if clean["[O_III] 5007"].null_rate > 0.02:
-        raise AssertionError("a control window holds a listed line")
+    # A weak line beside a strong one: a control window that holds the strong line's edge outranks the weak line.
+    pair = [(4862.7, 1, 4), (5008.2, 12, 4)]
+    weak = next(row for row in measure_lines(noiseless(pair, 0.21), 0.21, "GALAXY") if row.name == "H_beta")
+    if not weak.null_rate < 0.005:
+        raise AssertionError(("a control window holds a listed line", weak))
     if not lines["Ly_alpha"].refusal:
         raise AssertionError(lines["Ly_alpha"])
     level, error = continuum(observed([], 0.0))

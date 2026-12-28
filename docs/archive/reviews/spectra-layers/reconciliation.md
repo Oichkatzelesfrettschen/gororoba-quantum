@@ -41,7 +41,7 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | The factor holds for scattered masks alone | agy | accepted; stated |
 | The selection script was committed after its list | deepseek | boundary: the list and the predictions came before the files; the rule is in the list itself |
 | Real repeat exposures, low-signal spectra, and a fixed inclination were never tried | agy | open: next checks of the program |
-| Warning flags remove good pixels: a star with `zwarning = 0` loses all of them | agy, as suspicion | confirmed on the files: 51 of 380 spectra keep fewer than 2,500 pixels; stated, and open as a next step, since it changes the threshold's calibration |
+| Warning flags remove good pixels: a star with `zwarning = 0` loses all of them | agy, as suspicion | confirmed on the files: 40 of the 290 fresh spectra keep fewer than 2,500 pixels; stated, and open as a next step, since it changes the threshold's calibration |
 | Thresholds of 48, 68 and 175 by the rule on empty fibers; one threshold a class | agy | the values are stated; thresholds a class are open with the mask |
 | Correlated noise alone raises the threshold to 30 to 68 | agy | stated as the reader's simulation |
 | The strongest sky answer is a real source | agy | stated with both redshifts, 0.119 and 0.115 |
@@ -52,3 +52,13 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | The draw of the disks has no row in the seed ledger | deepseek | fixed: an owned row |
 | The covariance check of ten disks is not retained | deepseek | stated as such |
 | The widening uses the nominal share of kept pixels | agy | boundary: with 14,400 pixels a disk's share differs from it by about 0.004 |
+
+## Read of the last repairs (agy `gemini-helium-medium`, commit aa2dd7d92)
+
+| Finding | Disposition |
+|---|---|
+| The test of the control windows passes without its fix, since the strong line outranks the leaking window | fixed: a weak line beside a strong one; the test fails when the guard is set back to two half-widths |
+| 51 of 380 files and the flag's name are in no record | fixed: 40 of 290 from fresh-checks.json; the flag's name is marked as not retained |
+| At the 85-degree bound the slopes for the systemic and the rotation speed keep rounding spikes | boundary: a step ten times larger moves the angle's error by 0.3 percent there, and by under 0.01 percent on three of the five disks that once collapsed |
+| Resampling keeps weight within 0.001 of a pixel beside a masked one; the continuum error is low across a masked gap of 150 pixels | open: raised without a check on real files; both belong with the mask |
+| MIN_PIXELS counts pixels, not one stretch | agree: that is the stated rule |

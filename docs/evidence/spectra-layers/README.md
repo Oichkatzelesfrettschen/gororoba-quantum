@@ -58,8 +58,8 @@ The three class misses, none reported as "undecided":
   with an error on them. It now leaves such a spectrum "undecided", and the star counts as a class miss. `held_out.json`
   is the same with this change.
 - The mask is too strict. The reader drops each pixel with any SDSS flag, warnings among them, though the inverse variance
-  is above zero. In the 380 files read for this record, 51 keep fewer than 2,500 pixels, most of them because one whole
-  arm carries MANYBADCOLUMNS, and star 641-52199-261 loses all of its 3,823. Dropping fewer pixels changes the spectra
+  is above zero. In `fresh-checks.json`, 40 of 290 files keep fewer than 2,500 pixels, and star 641-52199-261 loses all of
+  its 3,823. In the files read by hand, one whole arm carried MANYBADCOLUMNS; that reading is not retained here. Dropping fewer pixels changes the spectra
   the threshold was set on, so it needs new files and a new prediction.
 - For the rule of 1 in 200, the empty fibers ask for a threshold of 68 without the two strongest, and 175 with them. The
   strongest, 2424-54448-177, lies at z 0.119, where the SDSS catalog gives 0.115. Correlated pixels alone would raise the
