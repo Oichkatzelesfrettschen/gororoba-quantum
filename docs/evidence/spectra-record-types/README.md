@@ -63,7 +63,8 @@ and holds for the other four. A test keeps the energy case as an expected failur
 (19) Fortuna from the second phase of the Small Main-belt Asteroid Spectroscopic Survey (Bus and Binzel), NASA Planetary
 Data System, DOI 10.26033/fj1d-vb37 (the archive's citation). A web search summary reports that the US data catalog
 labels the data set US government public domain; the catalog entry does not load here, and the archive's resource page
-and bundle description state no license. The survey divided it by the solar analog HD 28099, as the row for this spectrum in the bundle's parameter table (`ccd_spectra_param_table_tab`, sha256
+and bundle description state no license. The survey divided it by the solar analog
+HD 28099, as the row for this spectrum in the bundle's parameter table (`ccd_spectra_param_table_tab`, sha256
 `62b5ea59d52e41bfd7d6d7faba014557608ce3ca6f4cc4835cb48b3d9816eb71`) states; the bundle description names it
 Hyades 64. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
 writes `public.json` with the file's sha256.
@@ -77,7 +78,8 @@ writes `public.json` with the file's sha256.
 P1 holds. The errors are formal: they assume independent points and the Gaussian and straight-line model. This is one
 spectrum against wide ranges, not an independent measurement of the asteroid. The bundle description states a step of
 0.0025 micron and a resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by
-an unmeasured factor. No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel
+an unmeasured factor. No public X-ray counts file is read (not run): three web searches find no file that carries
+counts with channel
 energies under stated terms.
 
 ## Limits
