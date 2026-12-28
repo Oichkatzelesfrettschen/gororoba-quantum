@@ -131,6 +131,11 @@ def test_a_masked_channel_in_the_window_is_interpolated() -> None:
     masked = measure_line(line(values), planted.WINDOW)
     if masked.refusal or abs(masked.flux - full.flux) > 0.5 * full.flux_error:
         raise AssertionError((masked, full))
+    # The planted defect: the same channel left in as a spike moves the flux past the bound.
+    values[np.argmin(np.abs(planted.axis() - 1500.0))] = 1000.0
+    spiked = measure_line(line(values), planted.WINDOW)
+    if abs(spiked.flux - full.flux) <= 0.5 * full.flux_error:
+        raise AssertionError((spiked, full))
 
 
 def test_the_catalog_comparison_rejects_a_shifted_line() -> None:
@@ -160,8 +165,12 @@ def test_the_catalog_comparison_rejects_a_shifted_line() -> None:
 
 
 def test_a_descending_axis_gives_the_same_line() -> None:
-    record = line(noisy())
+    record = line(np.roll(noisy(), 12))  # the line sits 60 km/s off the middle of the window
     flipped = RadioSpectrum(record.spectral[::-1], record.flux[::-1], record.frame)
     one, two = measure_line(record, planted.WINDOW), measure_line(flipped, planted.WINDOW)
     if not np.allclose([one.flux, one.midpoint, one.width], [two.flux, two.midpoint, two.width]):
         raise AssertionError((one, two))
+    # The planted defect: the flux reversed without its axis mirrors the line.
+    wrong = measure_line(RadioSpectrum(record.spectral, record.flux[::-1], record.frame), planted.WINDOW)
+    if abs(wrong.midpoint - one.midpoint) < 60.0:
+        raise AssertionError((wrong, one))

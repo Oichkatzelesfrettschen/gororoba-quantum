@@ -9,7 +9,7 @@ logarithmic wavelength grid.
 noise autocorrelation to lag 8, which widens every error. It returns integrated flux, centroid, midpoint and width of
 the 50 percent crossings, each with an error, or a reason for refusal. Errors cover noise only.
 
-[predictions.md](predictions.md) fixes the items before the data.
+[predictions.md](predictions.md) fixes the items before the data. Commit `b62529be0` produced `planted.json`.
 
 ## Planted lines
 
@@ -27,7 +27,8 @@ stated error. Evidence class: simulated.
 | Double horn, white | 0.712 | 0.670 | 0.754 | 1.00 |
 
 Items 1a, 1b and 1c hold. The factor is bounded below by 1, so the white arm's median of 1.00 shows little by itself;
-its coverage is the test. The double horn's midpoint scatter (4.9 km/s) exceeds its median stated error (2.7 km/s)
+its coverage is the test. Flux and centroid are linear in the channels and both profiles share the window and the noise
+rows, so their equal coverage for the two profiles is one test, not two. The double horn's midpoint scatter (4.9 km/s) exceeds its median stated error (2.7 km/s)
 while coverage holds: a minority of draws err by much more than stated. A refused draw counts as not covered
 (5 double-horn correlated draws). A first look with value 0 of the seed draw and 200 draws was exploratory.
 
@@ -38,14 +39,33 @@ while coverage holds: a minority of draws err by much more than stated. A refuse
 | optical read for radio at 5000 km/s | 81.91 km/s | 81.90 km/s | 5.4 km/s | 2a holds |
 | LSRK read for barycentric, RA 271, Dec +30 | -19.90 km/s | -20 km/s | 5.5 km/s | 2b holds |
 
+The 2a closed form is v_opt v_rad / c at the two measured midpoints, off by 0.018 km/s. At the planted 5000 km/s
+the closed form is 5000^2 / (c + 5000) = 82.02 km/s, 0.11 km/s from the measured difference and outside the 0.1 km/s
+bound under that reading; the measured midpoint carries noise of 5.4 km/s.
+
 The frame difference is 0.10 km/s short of 20 because a frame change scales the frequency, and the radio velocity of
 the line is 1500 km/s.
 
 ## HIPASS J0249+02 (AGC 2302)
 
 [observed.json](observed.json), written by [observed.py](observed.py). The spectrum is not kept here; the JSON gives
-its URL and sha256. The server states barycentric frame and optical velocity
-([help page](https://www.parkes.atnf.csiro.au/research/multibeam/release/help.html)). Evidence class: measured data.
+its URL and sha256. Evidence class: measured data.
+
+Source statements on convention and frame:
+
+- HIPASS [help page](https://www.parkes.atnf.csiro.au/research/multibeam/release/help.html): "The velocity scale of the
+  HIPASS data plotted here is with respect to the solar barycentre (commonly, heliocentric) and in the usual optical
+  (cz) convention."
+- ALFALFA, Haynes et al. 2018 ([arXiv:1805.11499](https://arxiv.org/abs/1805.11499)), notes to Table 2, column 5:
+  "Heliocentric velocity of the HI line source, cz in km s-1 in the observed frame", "Values adopt the optical
+  convention", and "The statistical uncertainty on cz to be adopted is half the error on the width W50".
+- The VizieR table of Northern HIPASS (VIII/89) was read for its columns, which name no convention. Optical and
+  barycentric are inferred from the survey pages. A radio-convention value would differ by about 4 km/s, inside the
+  13.2 km/s allowed.
+
+The addendum calls the served spectrum unsmoothed. The request has `smooth=off`, and the download link the server
+returns carries `hann=1`; with `smooth=on` it carries `hann=3`, so 1 is the unsmoothed width. `observed.py` was written after the file header, its first channels and its last three were
+printed; the channel range and the window were fixed before the download.
 
 | Quantity | Measured | Northern HIPASS (same survey data) | ALFALFA (Arecibo, independent) |
 | --- | --- | --- | --- |
