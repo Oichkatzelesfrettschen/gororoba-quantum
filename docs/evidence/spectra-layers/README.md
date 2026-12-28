@@ -18,8 +18,8 @@ measures the present analyzer.
 ## Good pixels, empty sky, low signal and repeat observations
 
 `sky_and_repeats.py` holds the rules. The predictions and the code were pushed at `acaafd14d`, the catalog rows at `4d2cbe18e`
-and the calibration at `7de1e7043`, each before the next set of files was read. The test files were read once; after that the script gained one descriptive count,
-`other_class_redshift_right`, and no rule changed.
+and the calibration at `7de1e7043`, each before the next set of files was read. The test files were read once. The commit of their answers, `54e369dce`, also
+adds one descriptive count to the script, `other_class_redshift_right`; its diff changes no rule.
 Items I, J, K, M, N and P hold; L and O fail.
 
 | Item | Prediction | Result | Verdict |

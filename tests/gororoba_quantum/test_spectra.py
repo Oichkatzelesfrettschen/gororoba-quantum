@@ -20,7 +20,16 @@ from spectra import calibration  # noqa: E402
 from spectra.classify import UNDECIDED, classify, decide  # noqa: E402
 from spectra.continuum import continuum  # noqa: E402
 from spectra.lines import measure_lines  # noqa: E402
-from spectra.record import C_KMS, Record, convert_medium, doppler, make_record, read_sdss, relabel  # noqa: E402
+from spectra.record import (  # noqa: E402
+    C_KMS,
+    Record,
+    convert_medium,
+    doppler,
+    fatal_pixels,
+    make_record,
+    read_sdss,
+    relabel,
+)
 from spectra.redshift import Fit, Template, fit_template  # noqa: E402
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-layers"
@@ -252,6 +261,18 @@ def test_a_warning_keeps_its_pixel_and_a_fatal_bit_drops_it(tmp_path: Path) -> N
         read_sdss(path, "none")
 
 
+def test_each_mask_bit_keeps_or_drops_its_pixel() -> None:
+    # Binary digits of the SPPIXMASK table, https://www.sdss4.org/dr17/algorithms/bitmasks/; digit d sits at pixel 10 d.
+    flags = np.zeros(300, dtype=np.int32)
+    flags[::10][:29] = 1 << np.arange(29)
+    clear = np.zeros_like(flags)
+    # NOPLUG, FULLREJECT, NOSKY, NODATA and COMBINEREJ count in every exposure, BADSKYCHI and REDMONSTER in any one.
+    if np.flatnonzero(fatal_pixels(flags, clear)).tolist() != [0, 180, 220, 240, 250]:
+        raise AssertionError(np.flatnonzero(fatal_pixels(flags, clear)))
+    if np.flatnonzero(fatal_pixels(clear, flags)).tolist() != [*range(268, 273), *range(278, 283)]:
+        raise AssertionError(np.flatnonzero(fatal_pixels(clear, flags)))
+
+
 def fits_of(star: float, galaxy: float, qso: float) -> dict[str, Fit]:
     return {k: Fit(k.lower(), k, d, 0.0, 1e-5) for k, d in (("STAR", star), ("GALAXY", galaxy), ("QSO", qso))}
 
@@ -298,6 +319,16 @@ def test_an_offset_of_the_wrong_sign_is_caught() -> None:
     unknown = calibration.stated(fit, model_of({}))
     if unknown.z != fit.z or unknown.velocity_error < 50:
         raise AssertionError("a template without an offset states no added error")
+
+
+def test_the_stated_error_adds_scale_floor_and_offset_error_in_quadrature() -> None:
+    # Scan error 1.5 km/s, scale 2 and floor 4 give 5; an offset error of 12 gives 13.
+    model = model_of({"a": (0.0, 12.0), "b": (0.0, 12.0)}, scale=2.0, floor=4.0)
+    a, b = (Fit(name, "STAR", 100.0, 0.0, 1.5 / C_KMS) for name in "ab")
+    errors = [calibration.stated(a, model).velocity_error]
+    errors += [calibration.pair_difference(a, other, 0.0, model)[1] for other in (a, b)]
+    if not np.allclose(errors, [13.0, 5.0 * np.sqrt(2), 13.0 * np.sqrt(2)]):
+        raise AssertionError(errors)
 
 
 def test_the_error_of_two_noise_draws_covers_their_difference() -> None:
