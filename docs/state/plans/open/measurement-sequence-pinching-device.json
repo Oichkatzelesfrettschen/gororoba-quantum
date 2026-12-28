@@ -14,7 +14,7 @@
     "status": "verified",
     "note": "Owner approved the width-32 run and ratified the envelope doctrine; attempt 1 submitted."
   },
-  "next_action": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md is written and awaits approval but is not submittable: the screens of docs/design/measurement-sequence-screen-successor.md need versioned successor constructor and null code, a rehearsal dry run on the day calibration, and the pipeline null. The screen-level null passes.",
+  "next_action": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md is written, under revision and not ready for approval (its open items first), and not submittable: the screens of docs/design/measurement-sequence-screen-successor.md need versioned successor constructor and null code, a rehearsal dry run on the day calibration, and the pipeline null. The screen-level null passes.",
   "scope": "Heron r2 (ibm_kingston) pinching run under a calibration-adaptive envelope approval: layout rule at width tier 16/24/32, terminal resets, reset controls, Hadamard crosstalk patterns, 20 us repetition delay with a 50 us fallback attempt, preregistered screens and stochastic null.",
   "owner": "measurement-sequence-pinching branch",
   "steps": [
@@ -1015,6 +1015,30 @@
             {
               "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
               "sha256": "8697fb9cbd332c8068d1c3a4375bf3f10e5207940afc169369be4cd78a58cc18"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "ec0a1ae915ecc9d778ea89729748ef21872778d2bb9eb8ca403e3d12b7741a42"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        },
+        {
+          "result": "The design and its case stand as written, with a review's findings listed as open before approval: the screen null simulates a statistic whose error is 4 to 7 percent below that of carryover_reader, and the outcome table lacks three rows. No repair is made here.",
+          "observed_at": "2026-12-28T01:40:17+00:00",
+          "revision": "2746bebdd2fa2acb025c232911ceeb67d17136ec",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "c8cbf5db6dd9323ef8980d65d98465eb8a541129ae85577faafa45f80323cf23"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "c19bfd4a43e1cb0c40a2711769e0a5cee84c55ffce9ae3b1b4fdffb257351fd7"
             },
             {
               "ref": "docs/evidence/measurement_sequence/screen-null.json",

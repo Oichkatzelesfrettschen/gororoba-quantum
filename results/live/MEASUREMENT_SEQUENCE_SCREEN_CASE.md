@@ -1,6 +1,7 @@
 # Case: the measurement-sequence run with carryover read from what the next shot inherits
 
-Status: written, awaiting approval, and not submittable: the pipeline null and the constructor are missing
+Status: written, under revision, and not ready for approval: the screen null needs a repair
+([below](#open-before-approval)), and the pipeline null and the constructor are missing
 ([design](../../docs/design/measurement-sequence-screen-successor.md#what-is-missing)). No job, dry run or quota read
 has been made. Plan record
 [measurement-sequence-pinching-device](../../docs/state/plans/open/measurement-sequence-pinching-device.json).
@@ -36,6 +37,18 @@ Screens only ([screen-null.json](../../docs/evidence/measurement_sequence/screen
 the reader screen in 0.97 of replicates at the median sensitivity and 0.48 at the largest, and the persistence screen
 in every one; at the boundary each passes below 0.004 (95 percent upper bound). The departure's detectable size is the
 retained design's, about 0.0044 per step, and is not recomputed here.
+
+## Open before approval
+
+Found by a review of 2026-12-28 and not repaired here.
+
+1. `scripts/msq_screen_null.py` simulates a pooled-variance error in three blocks, where `carryover_reader` weights by the
+   P1 pooled over all strata, takes each class's own variance and keeps one stratum per reader. The simulated error is 4 to 7
+   percent too small. The reviewer's run of the designed statistic keeps every boundary bound below 0.01.
+2. The script names P(1|0) and P(0|1) the wrong way round, has no rows at width 24, and plants a reset failure of 0.02; at
+   the lowest retained value of ibm_kingston, 0.0049, a healthy qubit passes the persistence screen in 0.86 of replicates.
+3. The outcome table has no row for a common settle veto, for a departure whose mutation test fails, or for a pattern row
+   that refutes the init proxy.
 
 ## Seconds
 

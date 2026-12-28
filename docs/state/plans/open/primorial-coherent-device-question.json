@@ -17,7 +17,7 @@
   },
   "scope": "The gap-88 phase-gradient tomography of the primorial cover on Heron r2: the joint coherent-bound record, simulation-designed probes of each path qubit's coherent tilt and each coupler's CZ conditional phase, a sampled-instance twirling model, and the signal and null interleave schedule. Provider jobs need their own approved cases.",
   "owner": "primorial cover-defect benchmarks",
-  "next_action": "The gap-88 rerun stays unwritten (step hardware-case). The open q147 readout question has its written case, results/live/Q147_READ_GAP_CASE.md, awaiting approval (plan primorial-q147-persistent-excitation).",
+  "next_action": "The gap-88 rerun stays unwritten (step hardware-case). The open q147 readout question has its written case, results/live/Q147_READ_GAP_CASE.md, which is under revision and not ready for approval (plan primorial-q147-persistent-excitation).",
   "related": [
     "primorial-cover-defect-benchmarks"
   ],

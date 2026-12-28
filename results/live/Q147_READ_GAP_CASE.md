@@ -1,6 +1,7 @@
 # Case: a repeated 1 against the time between reads, q147 and the carrier qubits of ibm_kingston
 
-Status: written, awaiting approval. No job, dry run or quota read has been made. Plan records:
+Status: written, under revision, and not ready for approval: a review of 2026-12-28 found that the decision rule can
+report a wrong carrier ([below](#open-before-approval)). No job, dry run or quota read has been made. Plan records:
 [primorial-q147-persistent-excitation](../../docs/state/plans/open/primorial-q147-persistent-excitation.json) and
 [primorial-coherent-device-question](../../docs/state/plans/open/primorial-coherent-device-question.json).
 
@@ -129,6 +130,28 @@ By arithmetic, not from a planner: Part W, 16384 shots times the sum over circui
 20 us, plus the 4 us before the x of arm F), 11 s, plus 2.3 s for each of two jobs; Part B, 32768 shots times 2 arms times 480 us, 31 s, plus 2.3 s for each of
 eight jobs. Total about 66 QPU s of the 600 s rolling window of the default account. The 2.18 us read is the
 2026-10-27 snapshot's value.
+
+## Open before approval
+
+Found by review and confirmed against the rule; none is repaired here. A repair changes the decision rule, so it takes a
+new prediction, a fresh seed and a new power run.
+
+1. **Arm F has no check that its x worked.** The sign rule reads the first-read-1 class alone. An x that fails after the
+   4 us wait leaves a level-1 population in 1, so `F1` stays above 0.5 and the rule reads "a carrier the x does not move".
+   `P(m2=1|m1=0)` of the same arm shows the failure, and the rule must read it. The 4 us wait itself rests on linewidths
+   of other devices.
+2. **A thermal population gives the verdicts of a level-1 carrier.** In `D_w(tau)` the equilibrium fraction cancels, so
+   thermal excitation at rate 1/T1 decays as reset failure does. The rise of `P(m2=1|m1=0)` with tau tells them apart,
+   and the rule only reports it.
+3. **`lifetime` tests no goodness of fit.** Rising and oscillating curves read "no decay", and a lifetime of 0.5 us or less
+   reads "unresolved" although the difference vanishes by 4 us.
+4. **The outcome table is incomplete.** It has no row for an unresolved lifetime, an undecided sign, Part W absent, Part B
+   absent on a carrier qubit, or Parts W and B that disagree.
+5. **The errors of Part W differ from the prediction.** The script uses binomial errors where `prediction.md` states a
+   32-block jackknife. `chain` plants a slope up to 5 percent below its label. The repetition delay leaves out the reset
+   time of `init_qubits`.
+
+The power table above therefore holds for the rule as simulated, under independent shots and a working x.
 
 ## What is missing before a submit
 

@@ -47,7 +47,9 @@ replicates, 5600 shots, independent shots, predictions in
 | reader, 24 readers, A = 2.31: boundary / healthy | 0.0022 / 0.48 | 0.0028 |
 | persistence: carrier at 0.1 / healthy 0.022 | 0.0010 / 1.00 | 0.0015 |
 
-Every boundary bound lies below 0.01. The design takes 24 readers: with 12 a healthy qubit at the retained run's
+These rates hold for the statistic the script simulates, whose error is 4 to 7 percent smaller than that of
+`carryover_reader` ([open items](../../results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md#open-before-approval)). Every
+boundary bound lies below 0.01. The design takes 24 readers: with 12 a healthy qubit at the retained run's
 median sensitivity passes two times in three. At the largest sensitivity half the healthy qubits fail at 24.
 
 ## What is missing
