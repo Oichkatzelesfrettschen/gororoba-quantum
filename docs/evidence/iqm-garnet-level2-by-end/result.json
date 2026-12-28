@@ -227,7 +227,7 @@
       0.02625
      ],
      "gap": 0.07762,
-     "gap_in_errors": 13.73
+     "gap_in_errors": 10.12
     },
     "bare-3-8": {
      "wrong_center": [
@@ -263,7 +263,7 @@
       0.01076
      ],
      "gap": 0.06646,
-     "gap_in_errors": 12.85
+     "gap_in_errors": 10.5
     },
     "idle-1-16": {
      "wrong_center": [
@@ -335,7 +335,7 @@
       0.00521
      ],
      "gap": -0.00373,
-     "gap_in_errors": -0.85
+     "gap_in_errors": -0.83
     },
     "pulsed-1-1": {
      "wrong_center": [
@@ -479,7 +479,7 @@
       0.01178
      ],
      "gap": 0.02405,
-     "gap_in_errors": 5.47
+     "gap_in_errors": 5.2
     },
     "pulsed-1-8": {
      "wrong_center": [
@@ -515,7 +515,7 @@
       0.02674
      ],
      "gap": 0.02502,
-     "gap_in_errors": 4.89
+     "gap_in_errors": 3.03
     },
     "pulsed-3-16": {
      "wrong_center": [
@@ -551,7 +551,7 @@
       0.03482
      ],
      "gap": 0.02789,
-     "gap_in_errors": 4.35
+     "gap_in_errors": 2.95
     },
     "pulsed-3-8": {
      "wrong_center": [
@@ -587,7 +587,7 @@
       0.0197
      ],
      "gap": 0.02074,
-     "gap_in_errors": 4.18
+     "gap_in_errors": 3.58
     },
     "rest-1-16": {
      "wrong_center": [
@@ -623,7 +623,7 @@
       0.00199
      ],
      "gap": -0.00017,
-     "gap_in_errors": -0.04
+     "gap_in_errors": -0.03
     },
     "rest-1-4": {
      "wrong_center": [
@@ -776,7 +776,7 @@
       0.00625
      ],
      "gap": -0.00167,
-     "gap_in_errors": -0.64
+     "gap_in_errors": -0.57
     },
     "bare-1-2": {
      "wrong_center": [
@@ -812,7 +812,7 @@
       -0.0004
      ],
      "gap": 0.00692,
-     "gap_in_errors": 2.68
+     "gap_in_errors": 2.51
     },
     "bare-1-4": {
      "wrong_center": [
@@ -848,7 +848,7 @@
       0.00257
      ],
      "gap": 0.00098,
-     "gap_in_errors": 0.38
+     "gap_in_errors": 0.36
     },
     "bare-1-8": {
      "wrong_center": [
@@ -956,7 +956,7 @@
       0.0012
      ],
      "gap": 0.04419,
-     "gap_in_errors": 11.38
+     "gap_in_errors": 11.34
     },
     "idle-1-16": {
      "wrong_center": [
@@ -992,7 +992,7 @@
       -0.00365
      ],
      "gap": 0.01123,
-     "gap_in_errors": 3.07
+     "gap_in_errors": 2.48
     },
     "idle-1-4": {
      "wrong_center": [
@@ -1100,7 +1100,7 @@
       -0.0051
      ],
      "gap": 0.03264,
-     "gap_in_errors": 7.61
+     "gap_in_errors": 7.53
     },
     "pulsed-1-2": {
      "wrong_center": [
@@ -1136,7 +1136,7 @@
       0.00143
      ],
      "gap": 0.00287,
-     "gap_in_errors": 1.57
+     "gap_in_errors": 1.33
     },
     "pulsed-1-4": {
      "wrong_center": [
@@ -1172,7 +1172,7 @@
       0.00174
      ],
      "gap": 0.00582,
-     "gap_in_errors": 2.24
+     "gap_in_errors": 1.84
     },
     "pulsed-1-8": {
      "wrong_center": [
@@ -1280,7 +1280,7 @@
       0.00305
      ],
      "gap": 0.01005,
-     "gap_in_errors": 2.77
+     "gap_in_errors": 2.34
     },
     "rest-1-16": {
      "wrong_center": [
@@ -1316,7 +1316,7 @@
       -0.00117
      ],
      "gap": 0.00126,
-     "gap_in_errors": 0.35
+     "gap_in_errors": 0.29
     },
     "rest-1-4": {
      "wrong_center": [
@@ -1390,6 +1390,74 @@
      "gap": -1e-05,
      "gap_in_errors": -0.01
     }
+   }
+  }
+ },
+ "coupler checks of 2026-12-25": {
+  "a": {
+   "cells": 8,
+   "covariance": [
+    0.03689,
+    0.00995
+   ],
+   "gap": 0.02695,
+   "error": 0.00613,
+   "t": 4.4,
+   "cells_with_a_positive_gap": 7,
+   "without_gates": [
+    0.00034,
+    -0.00031
+   ],
+   "by_last_flip": {
+    "end 0, flipped after the last gate": [
+     6,
+     0.03604
+    ],
+    "end 0, not flipped after the last gate": [
+     2,
+     0.03944
+    ],
+    "end 1, flipped after the last gate": [
+     6,
+     0.01107
+    ],
+    "end 1, not flipped after the last gate": [
+     2,
+     0.00658
+    ]
+   }
+  },
+  "b": {
+   "cells": 8,
+   "covariance": [
+    0.04123,
+    0.01099
+   ],
+   "gap": 0.03024,
+   "error": 0.00758,
+   "t": 3.99,
+   "cells_with_a_positive_gap": 8,
+   "without_gates": [
+    0.0011,
+    -7e-05
+   ],
+   "by_last_flip": {
+    "end 0, flipped after the last gate": [
+     6,
+     0.04546
+    ],
+    "end 0, not flipped after the last gate": [
+     2,
+     0.02855
+    ],
+    "end 1, flipped after the last gate": [
+     6,
+     0.00947
+    ],
+    "end 1, not flipped after the last gate": [
+     2,
+     0.01557
+    ]
    }
   }
  }

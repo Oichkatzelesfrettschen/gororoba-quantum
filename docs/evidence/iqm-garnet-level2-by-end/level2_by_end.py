@@ -16,11 +16,17 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import iqm_gate_loss_case as gate_loss  # noqa: E402
+import iqm_link_check as link_check  # noqa: E402
 import iqm_loss_setting_case as case  # noqa: E402
 
 import iqm_records  # noqa: E402
 
 RUN = ROOT / "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings"
+CHECKS = {
+    name: ROOT / "results/iqm/runs" / f"2026-12-25T{stamp}Z-garnet-a5-kernel-link-check-garnet-check-{name}"
+    for name, stamp in (("a", "183454"), ("b", "183907"))
+}
 Array = np.ndarray[Any, np.dtype[Any]]
 
 
@@ -38,6 +44,42 @@ def shot_error(wrong: Array) -> float:
     leaves = wrong[:, [n for n in range(4) if n != case.CENTER]]
     terms = (center - center.mean()) * (leaves - leaves.mean(0)).sum(1)
     return float(terms.std(ddof=1) / np.sqrt(len(terms)))
+
+
+def earlier(run_dir: Path) -> dict[str, Any]:
+    """The same covariance in the coupler circuits of 2026-12-25, whose center ends in 0 or 1 with or without a flip
+    after its last gate."""
+    patch = case.star.source_patch()
+    run = iqm_records.read_run(run_dir)
+    by_cell: dict[str, dict[int, float]] = collections.defaultdict(dict)
+    split: dict[str, list[float]] = collections.defaultdict(list)
+    controls: dict[int, list[float]] = collections.defaultdict(list)
+    for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
+        stem = Path(row["file"]).stem
+        shots = np.asarray(measured["m"])
+        if stem.startswith("read-"):
+            bits = [int(b) for b in stem.split("-")[1]]
+            controls[bits[case.CENTER]].append(float(of_circuit((shots != np.array(bits)).astype(float))[4:].sum()))
+        elif "-zz-" in stem:
+            circuit = json.loads((run_dir / row["file"]).read_text(encoding="utf-8"))
+            bits = link_check.ideal_bits(circuit, patch)
+            end = int(bits[case.CENTER])
+            value = float(of_circuit((shots != np.array(bits)).astype(float))[4:].sum())
+            by_cell[stem.rsplit("-", 1)[0]][end] = value
+            flipped = gate_loss.bits_before_gates(circuit, patch)[-1][1] != end
+            split[f"end {end}, {'flipped' if flipped else 'not flipped'} after the last gate"].append(value)
+    gaps = [ends[0] - ends[1] for ends in by_cell.values()]
+    error = float(np.std(gaps, ddof=1) / np.sqrt(len(gaps)))
+    return {
+        "cells": len(gaps),
+        "covariance": [round(float(np.mean([ends[e] for ends in by_cell.values()])), 5) for e in (0, 1)],
+        "gap": round(float(np.mean(gaps)), 5),
+        "error": round(error, 5),
+        "t": round(float(np.mean(gaps)) / error, 2),
+        "cells_with_a_positive_gap": sum(g > 0 for g in gaps),
+        "without_gates": [round(float(np.mean(controls[e])), 5) for e in (0, 1)],
+        "by_last_flip": {k: [len(v), round(float(np.mean(v)), 5)] for k, v in sorted(split.items())},
+    }
 
 
 def analyze() -> dict[str, Any]:
@@ -65,7 +107,8 @@ def analyze() -> dict[str, Any]:
             for end in (0, 1):
                 values = np.array([v for v, _ in rows[n, cell, end]])
                 shots = float(np.mean([e**2 for _, e in rows[n, cell, end]]))
-                ends.append((values.mean(0), max(shots, between) / len(values)))
+                own = float(np.var(values[:, 4:].sum(1), ddof=1))
+                ends.append((values.mean(0), max(shots, between, own) / len(values)))
             gap = float(ends[0][0][4:].sum() - ends[1][0][4:].sum())
             table[cell] = {
                 "wrong_center": [round(float(v[0]), 4) for v, _ in ends],
@@ -76,7 +119,13 @@ def analyze() -> dict[str, Any]:
                 "gap_in_errors": round(gap / float(np.sqrt(ends[0][1] + ends[1][1])), 2),
             }
         out[patch[case.CENTER]] = {"leaves": [q for m, q in enumerate(patch) if m != case.CENTER], "cells": table}
-    return {"schema": "iqm-level2-by-end-v1", "run": RUN.name, "order": ["end 0", "end 1"], "stars": out}
+    return {
+        "schema": "iqm-level2-by-end-v1",
+        "run": RUN.name,
+        "order": ["end 0", "end 1"],
+        "stars": out,
+        "coupler checks of 2026-12-25": {name: earlier(path) for name, path in CHECKS.items()},
+    }
 
 
 def main() -> int:

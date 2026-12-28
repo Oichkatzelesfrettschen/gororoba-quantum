@@ -1,4 +1,4 @@
-# The loss beside a gate did not come back on the set of 2026-12-28
+# On two Garnet stars, pulses beside a gate add no loss that the rule can see
 
 **The prediction failed.** "Pulses beside a gate" reads absent on QB8, and the job is not void (span 0.90). IQM job `01a2baff-f1b4-734c-aac9-be41ede95971`, 100 circuits of 4,000 shots, 3 credits, sent on the approval of the owner of 2026-12-28. The rule and the prediction are those of the [case](CASE.md).
 
@@ -15,9 +15,9 @@ Absent means that 3 errors do not reach twice the least size. For the predicted 
 
 ## Reading
 
-- **The large loss belongs to the calibration, not to the kind of circuit.** On 2026-12-25 a gate that found QB8 in 1 cost about 0.05. Tonight 16 gates with pulses over three couplers bring its wrong share from about 0.05 to 0.23, near 0.013 a gate, and gates alone on one coupler cost about 0.005. The published error of the pulses on QB8 fell from 0.08 to 0 between the sets of 2026-12-27 and 2026-12-28.
-- So a kernel circuit on this star should be judged by the set of its hour. The case can be rebuilt on a set to see this before a job.
-- **The means over both ends hide something.** In trains of gates alone over three couplers QB8 reads wrong in 0.238 at end 0 and 0.142 at end 1. A [test with its own prediction](../../../../docs/evidence/iqm-garnet-level2-by-end/README.md) traces it to level 2. The contrasts of this case average the ends and cannot see it.
+- **The loss of 0.05 a gate did not come back, and the job does not say why.** Tonight 16 gates with pulses over three couplers bring the wrong share of QB8 from about 0.05 to 0.23, near 0.013 a gate, and gates alone on one coupler cost about 0.005. The set of 2026-12-25 has better published figures for QB8 than this one (pulses 0.99947 against 0.99907, CZ 0.9940 to 0.9956 against 0.9930 to 0.9949), so they do not explain it.
+- **The circuits differ.** Those of 2026-12-25 play quarter turns on the two qubits of a gate and change the levels of the center and the leaves between gates; these play half turns on all four qubits, which stand in 1 at every gate. The figure of 0.05 also puts the whole loss on the gates that find QB8 in 1. A test needs both kinds of circuit in one job.
+- **The means over both ends hide something.** In trains of gates alone over three couplers QB8 reads wrong in 0.238 at end 0 and 0.142 at end 1. A [test with its own prediction](../../../../docs/evidence/iqm-garnet-level2-by-end/README.md) traces it to level 2, and two older jobs show the same. The contrasts of this case average the ends and cannot see it.
 - The two stars do not disturb each other: joint errors between them stay below 0.0003, and each star alone reads as it does beside the other.
 
 ## Limits
