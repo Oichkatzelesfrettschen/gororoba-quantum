@@ -48,6 +48,12 @@ change. The prediction record was merged before the one data request; no reader 
 | 5 | The masked read and the between-member injection are work to queue, each with a prediction first | Queued outside this change. |
 | 6 | Byte identity of every registered table at head; a subpackage case in the gate test | Done: `forced.tsv`, `forced-places.tsv` and `injections1-{0,0.26,0.4,0.5}.tsv` are rewritten byte for byte by the changed scorer; the test's package set includes the subpackages and a planted subpackage import. |
 
+## Hosted Codex round, on `6ea235825`
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `subtract` counts a track with no rank (no score at its midpoint, or no far place) as a track above the 1 percent rank, so an unread control prints "0 of 16" | Fixed: `low_counts` counts the finite ranks, the summary gives them as its denominator, and the command exits with an error when a track is unread. The six tracked tables hold 16 finite ranks each and are unchanged. |
+
 ## Checks at the head that carries these dispositions
 
 - `pytest tests/ci/test_sources_gate_partition.py tests/test_tess_blind_s19_cross_search.py tests/test_tess_blind_s19_cross_data.py`: 71 passed.

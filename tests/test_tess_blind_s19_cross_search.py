@@ -410,6 +410,8 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertEqual((score, places), (1.0, 4))
         self.assertAlmostEqual(p_low, 3 / 5)
         self.assertTrue(np.isnan(cs.low_rank(np.full((9, 9), np.nan), 2)[1]))
+        self.assertEqual(cs.low_counts([0.5, 0.01, 0.002, float("nan")]), (2, 3))
+        self.assertEqual(cs.low_counts([float("nan")] * 16), (0, 0))
         with self.assertRaisesRegex(SystemExit, "flux of 0 or more"):
             cs.subtract_cmd(Path("unread"), -0.1, 16)
 

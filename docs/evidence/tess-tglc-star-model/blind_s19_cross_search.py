@@ -631,6 +631,13 @@ def inject_places(count: int, own: bool) -> tuple[tuple[int, int], ...]:
     return ((0, 0),) * count if own else INJECT_PLACES[:count]
 
 
+def low_counts(ranks: list[float]) -> tuple[int, int]:
+    """(low, read): the ranks at or below ALPHA and the finite ranks; a track with no score or no far place has a
+    NaN rank and is unread, which is no rank above ALPHA."""
+    finite = [p for p in ranks if np.isfinite(p)]
+    return sum(p <= ALPHA for p in finite), len(finite)
+
+
 def spaced_members(data: dict, count: int) -> np.ndarray:
     """count evenly spaced members among those with a finite track on every bin."""
     finite = np.nonzero(np.isfinite(data["pixels"]).all(axis=(1, 2)))[0]
@@ -650,7 +657,7 @@ def subtract_cmd(directory: Path, flux: float, count: int) -> None:
         raise SystemExit("subtract takes a flux of 0 or more")
     data = load_dir(directory)
     lines = ["member\tmidpoint\tp_low\tforced\tp_low_forced\tplaces\n"]
-    low = 0
+    ranks = []
     for m in spaced_members(data, count):
         cube = gaussian_inject(data["cube"], data["pixels"][m][None], -flux) if flux else data["cube"]
         maps, shifts, members_of, centers, _ = trial_scores(data, cube)
@@ -658,10 +665,13 @@ def subtract_cmd(directory: Path, flux: float, count: int) -> None:
         z = next(z for z, members in maps if m in members)
         midpoint, p_low, places = low_rank(member_places(interior(z), centers[m]), exclude)
         forced, p_low_forced, _ = low_rank(member_places(forced_map(z), centers[m]), exclude)
-        low += bool(np.isfinite(p_low) and p_low <= ALPHA)
+        ranks.append(p_low)
         lines.append(f"{m}\t{midpoint:.4f}\t{p_low:.6f}\t{forced:.4f}\t{p_low_forced:.6f}\t{places}\n")
     (Path(directory) / f"subtracted-own-{flux:g}.tsv").write_text("".join(lines))
-    print(f"flux {flux:g} e/s subtracted: {low} of {count} midpoint scores at p_low <= {ALPHA}")
+    low, read = low_counts(ranks)
+    print(f"flux {flux:g} e/s subtracted: {low} of {read} midpoint scores read at p_low <= {ALPHA}")
+    if read < count:
+        raise SystemExit(f"{count - read} of {count} tracks have no rank: the control is unread for them")
 
 
 def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False) -> None:
