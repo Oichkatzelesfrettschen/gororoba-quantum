@@ -98,7 +98,7 @@ def support(valid, bank):
     return bins[windows[bins, y, x].all(axis=(0, 2, 3))].tolist()
 
 
-def detect(cube, times, bank):
+def filtered(cube, times, bank):
     residual, variance = mp.blind.clean_cube(cube, times, t_max_days=3.0, min_side_samples=4, variance_floor=0.1)
     h = mp.BOX // 2
     usable = support(np.isfinite(residual) & np.isfinite(variance), bank)
@@ -113,7 +113,17 @@ def detect(cube, times, bank):
     axis = np.arange(-mp.APERTURE_HALF, mp.APERTURE_HALF + 1)
     kernel = np.exp(-(axis[:, None] ** 2 + axis**2) / (2 * mp.SIGMA**2))
     f, w = mp.blind.matched_filter(pixels, variance[usable, h:-h, h:-h], kernel / kernel.sum())
-    tracks = bank[:, usable] - h
+    return usable, f, w, bank[:, usable] - h
+
+
+def detect(cube, times, bank):
+    return peaks(filtered(cube, times, bank))
+
+
+def peaks(matched):
+    if matched is None:
+        return None
+    usable, f, w, tracks = matched
     huber = px.peak(mp.blind.score_images(f, w), w, tracks)[0]
     raw = px.peak(f, w, tracks)[0]
     return dict(available=True, bins=usable, huber=huber, raw=raw)
@@ -143,12 +153,17 @@ def masked_score(mask, times, bank, bins, cal):
     return result["huber"]["score"]
 
 
-def measure_trial(original, labels, mask, times, bank, sources, null, controls, dt, limit, guarded, trial):
+def measure_trial(original, labels, mask, times, bank, paths, null, controls, dt, limit, guarded, audit, trial):
     truth, width = trial
     binned = bank[:, : len(times)]
-    path = sources[truth] + pt.PHASES[truth]
+    path = paths[truth]
     frames = pt.plant(original, path[:-1], vc.BRIGHT, width)
-    row = detect(px.combine(frames, labels, mask), times, binned)
+    cube = px.combine(frames, labels, mask)
+    if audit is None:
+        row = detect(cube, times, binned)
+    else:
+        matched = filtered(cube, times, binned)
+        row = peaks(matched)
     require(row is not None, "changed paired support")
     row.update(truth=truth, width=width, outcome=px.classify(row, null, controls))
     if row["outcome"] != "detected":
@@ -169,15 +184,18 @@ def measure_trial(original, labels, mask, times, bank, sources, null, controls, 
         if correction is not None:
             row["correction"] = correction
     row["within"] = row["issued_error"] <= limit["common"]
+    if audit is not None:
+        row["path"] = audit(matched, row, bank[:, len(times) :], path, dt, live, use)
     return row
 
 
-def process(job):
+def process(job, *, phases=pt.PHASES, audit=None):
     i, center, cube, original, times, labels, dt, bank, sources, controls, limit, cals, guarded = job
     binned = bank[:, : len(times)]
     mask = ~np.isfinite(cube)
     old = px.detect(cube, times, binned)[0]
-    zero = pt.plant(original, sources[0, :-1] + pt.PHASES[0], 0.0, pt.WIDTHS[0])
+    paths = sources + np.asarray(phases)[:, None, :]
+    zero = pt.plant(original, paths[0, :-1], 0.0, pt.WIDTHS[0])
     baseline = px.combine(zero, labels, mask)
     mp.require(np.array_equal(baseline, cube, equal_nan=True), "zero flux mismatch")
     meta = dict(site=i, center=center, whole=old, zero=True)
@@ -195,7 +213,9 @@ def process(job):
             return masked_site(meta, "calibration_support")
     mp.require(len(controls) == 41, "control count")
     meta.update(null=null, controls=controls, blank_tail=mp.tail(null["huber"]["score"], controls))
-    plant = partial(measure_trial, original, labels, mask, times, bank, sources, null, controls, dt, limit, guarded)
+    plant = partial(
+        measure_trial, original, labels, mask, times, bank, paths, null, controls, dt, limit, guarded, audit
+    )
     trials = list(product(range(len(pt.MOTIONS)), pt.WIDTHS))
     return dict(**meta, rows=parallel.ordered_map(plant, trials, min_items=2))
 
@@ -251,7 +271,10 @@ def load_search():
 
 def replay(root, cohort, *, match_banks=False):
     check_spacing()
-    sites = COHORTS[cohort]
+    return run_schedule(root, COHORTS[cohort], guarded=cohort == "guarded", match_banks=match_banks)
+
+
+def run_schedule(root, sites, *, guarded, match_banks=False, phases=pt.PHASES, audit=None):
     record = json.loads(
         frozen("pixel_localization.json", "19aceeefacf1ebb7d569d7d0e2e76a87cc0e516454bedf1f0b3922d6313bf06a")
     )
@@ -302,10 +325,10 @@ def replay(root, cohort, *, match_banks=False):
                 scores[i],
                 limits,
                 calibration,
-                cohort == "guarded",
+                guarded,
             )
         )
-    results = parallel.ordered_map(process, jobs, min_items=2)
+    results = parallel.ordered_map(partial(process, phases=phases, audit=audit), jobs, min_items=2)
     return dict(
         inputs=inputs, sites=results, limit=limits["common"], scheduled=len(sites) * len(pt.MOTIONS) * len(pt.WIDTHS)
     )
