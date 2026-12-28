@@ -1,0 +1,288 @@
+{
+  "retrospective": {
+    "600": {
+      "median": {
+        "cutoff": 6.8078185315531075,
+        "retrospective_zero_flag_cutoff": 6.864889260547024,
+        "recovered_preregistered": 41,
+        "recovered_retrospective": 40,
+        "best_training": [
+          [
+            6.8078185315531075,
+            40
+          ],
+          [
+            6.644925260917694,
+            33
+          ],
+          [
+            6.560263550295511,
+            42
+          ]
+        ],
+        "best_comparison": [
+          [
+            6.864889260547024,
+            53
+          ],
+          [
+            6.2091061168105615,
+            45
+          ],
+          [
+            6.112644186885091,
+            49
+          ]
+        ]
+      },
+      "finite-diagonal": {
+        "cutoff": 10.213574581158976,
+        "retrospective_zero_flag_cutoff": 10.213574581158976,
+        "recovered_preregistered": 29,
+        "recovered_retrospective": 29,
+        "best_training": [
+          [
+            10.213574581158976,
+            52
+          ],
+          [
+            10.055354698001794,
+            40
+          ],
+          [
+            8.397597816038141,
+            46
+          ]
+        ],
+        "best_comparison": [
+          [
+            9.246237637653781,
+            53
+          ],
+          [
+            9.007756464703505,
+            45
+          ],
+          [
+            8.130388124979387,
+            49
+          ]
+        ]
+      },
+      "finite-covariance": {
+        "cutoff": 10.187085612362756,
+        "retrospective_zero_flag_cutoff": 10.187085612362756,
+        "recovered_preregistered": 12,
+        "recovered_retrospective": 12,
+        "best_training": [
+          [
+            10.187085612362756,
+            52
+          ],
+          [
+            8.557667835461963,
+            40
+          ],
+          [
+            7.705124746388582,
+            36
+          ]
+        ],
+        "best_comparison": [
+          [
+            8.820110150339566,
+            45
+          ],
+          [
+            7.891250465973198,
+            53
+          ],
+          [
+            7.176515408613342,
+            38
+          ]
+        ]
+      }
+    },
+    "200": {
+      "median": {
+        "cutoff": 7.36104626388964,
+        "retrospective_zero_flag_cutoff": 7.36104626388964,
+        "recovered_preregistered": 40,
+        "recovered_retrospective": 40,
+        "best_training": [
+          [
+            7.36104626388964,
+            60
+          ],
+          [
+            6.265419175487531,
+            64
+          ],
+          [
+            6.046582831311882,
+            80
+          ]
+        ],
+        "best_comparison": [
+          [
+            5.711604340665672,
+            103
+          ],
+          [
+            5.595556987893501,
+            109
+          ],
+          [
+            5.591224183754378,
+            102
+          ]
+        ]
+      },
+      "finite-diagonal": {
+        "cutoff": 9.789415122458252,
+        "retrospective_zero_flag_cutoff": 9.789415122458252,
+        "recovered_preregistered": 30,
+        "recovered_retrospective": 30,
+        "best_training": [
+          [
+            9.789415122458252,
+            60
+          ],
+          [
+            8.284302812443384,
+            80
+          ],
+          [
+            8.238630076661583,
+            78
+          ]
+        ],
+        "best_comparison": [
+          [
+            8.157768135019378,
+            106
+          ],
+          [
+            7.723161571621854,
+            103
+          ],
+          [
+            7.669405505066309,
+            102
+          ]
+        ]
+      },
+      "finite-covariance": {
+        "cutoff": 7.539290626135937,
+        "retrospective_zero_flag_cutoff": 8.036912423952945,
+        "recovered_preregistered": 63,
+        "recovered_retrospective": 53,
+        "best_training": [
+          [
+            7.539290626135937,
+            60
+          ],
+          [
+            7.518140273081725,
+            75
+          ],
+          [
+            7.445796336308284,
+            67
+          ]
+        ],
+        "best_comparison": [
+          [
+            8.036912423952945,
+            106
+          ],
+          [
+            7.146169047466638,
+            109
+          ],
+          [
+            7.065587194173268,
+            103
+          ]
+        ]
+      }
+    }
+  },
+  "swaps": {
+    "600": {
+      "median": {
+        "flags": [
+          53
+        ],
+        "recoveries": [
+          0,
+          15,
+          41,
+          5,
+          6
+        ],
+        "cutoff": 6.8078185315531075
+      },
+      "finite-diagonal": {
+        "flags": [],
+        "recoveries": [
+          0,
+          1,
+          28,
+          4,
+          5
+        ],
+        "cutoff": 10.131319668907079
+      },
+      "finite-covariance": {
+        "flags": [],
+        "recoveries": [
+          0,
+          0,
+          14,
+          3,
+          3
+        ],
+        "cutoff": 10.021122239933991
+      }
+    },
+    "200": {
+      "median": {
+        "flags": [],
+        "recoveries": [
+          0,
+          0,
+          40,
+          8,
+          9
+        ],
+        "cutoff": 7.36104626388964
+      },
+      "finite-diagonal": {
+        "flags": [],
+        "recoveries": [
+          0,
+          2,
+          40,
+          8,
+          9
+        ],
+        "cutoff": 9.507308479647817
+      },
+      "finite-covariance": {
+        "flags": [
+          106
+        ],
+        "recoveries": [
+          0,
+          6,
+          58,
+          9,
+          9
+        ],
+        "cutoff": 7.8618180472658645
+      }
+    }
+  }
+}
