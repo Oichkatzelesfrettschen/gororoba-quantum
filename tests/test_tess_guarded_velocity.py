@@ -211,6 +211,15 @@ def test_observer_import_restores_path(monkeypatch):
 
 @pytest.mark.parametrize("case", ["whole", "partial", "reduced", "unavailable", "calibration_support"])
 def test_site_decisions(case, monkeypatch):
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+    sizes = []
+    dispatch = gv.parallel.ordered_map
+
+    def record(function, items, **kwargs):
+        sizes.append(len(items))
+        return dispatch(function, items, **kwargs)
+
+    monkeypatch.setattr(gv.parallel, "ordered_map", record)
     bins = list(range(16, 39 if case == "reduced" else 40))
     cube = np.zeros((56, 2, 2))
     bank = np.zeros((1, 56, 2))
@@ -229,12 +238,13 @@ def test_site_decisions(case, monkeypatch):
 
     monkeypatch.setattr(gv, "detect", score)
     controls = [1.0] * 41
-    cals = np.broadcast_to(cube + 2, (41, *cube.shape))
+    cals = cube + np.arange(2, 43)[:, None, None, None]
     result = gv.process(
         (0, gv.GUARDED[0], cube, cube, np.arange(56), np.arange(56), None, bank, sources, controls, {}, cals, True)
     )
+    require(sizes.count(41) == int(case in ("partial", "reduced", "calibration_support")), "calibration dispatch")
     if case in ("whole", "partial", "reduced"):
-        require(result["controls"] == ([1.0] * 41 if case == "whole" else [2.0] * 41), "wrong controls")
+        require(result["controls"] == ([1.0] * 41 if case == "whole" else list(range(2, 43))), "wrong controls")
         require([r["outcome"] for r in result["rows"]] == ["below_threshold"] * 4, "threshold")
     else:
         require(result["outcome"] == case and len(result["rows"]) == 4, "lost schedule")
@@ -272,6 +282,7 @@ def test_replay_cli(monkeypatch):
 
 @pytest.mark.parametrize("lost", [True, False])
 def test_paired_and_native_support(monkeypatch, lost):
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
     bins = list(range(16, 40))
     cube = np.zeros((56, 57, 57))
     cube[16, 28, 28] = np.nan

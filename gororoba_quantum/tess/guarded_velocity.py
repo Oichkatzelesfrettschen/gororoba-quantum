@@ -7,6 +7,7 @@ import hashlib
 import importlib
 import json
 import sys
+from functools import partial
 from itertools import product
 from pathlib import Path
 
@@ -135,6 +136,42 @@ def masked_site(meta, outcome):
     return dict(**meta, outcome=outcome, rows=rows)
 
 
+def masked_score(mask, times, bank, bins, cal):
+    result = detect(np.where(mask, np.nan, cal), times, bank)
+    if result is None or result["bins"] != bins:
+        return None
+    return result["huber"]["score"]
+
+
+def measure_trial(original, labels, mask, times, bank, sources, null, controls, dt, limit, guarded, trial):
+    truth, width = trial
+    binned = bank[:, : len(times)]
+    path = sources[truth] + pt.PHASES[truth]
+    frames = pt.plant(original, path[:-1], vc.BRIGHT, width)
+    row = detect(px.combine(frames, labels, mask), times, binned)
+    require(row is not None, "changed paired support")
+    row.update(truth=truth, width=width, outcome=px.classify(row, null, controls))
+    if row["outcome"] != "detected":
+        return row
+    live = np.flatnonzero(np.isin(labels, row["bins"]))
+    seed = bank[row["raw"]["motion"], len(times) + live] + row["raw"]["offset"]
+    t = dt[live]
+    row["raw_error"] = float(np.linalg.norm(vc.velocity(seed - path[live], t[-1] - t[0])))
+    row["native_supported"] = bool(vr.patch(~mask[labels[live]], seed)[0].all())
+    if row["native_supported"]:
+        fit = vr.fit_native(frames[live], seed, t, vr.RHO, 40)
+        row["fit"] = vr.result(fit, seed, path[live], t, limit)
+    fit_row = row.get("fit", {})
+    use, correction = choose_fit(fit_row, limit["common"], guarded)
+    row["issued_error"] = fit_row["error"] if use else row["raw_error"]
+    if guarded:
+        row["previous_error"] = fit_row.get("error", row["raw_error"])
+        if correction is not None:
+            row["correction"] = correction
+    row["within"] = row["issued_error"] <= limit["common"]
+    return row
+
+
 def process(job):
     i, center, cube, original, times, labels, dt, bank, sources, controls, limit, cals, guarded = job
     binned = bank[:, : len(times)]
@@ -152,41 +189,15 @@ def process(job):
     if old["available"] and old["bins"] == null["bins"] == list(POOLED_BINS):
         require(null["huber"] == old["huber"], "full blank changed")
     else:
-        controls = []
-        for cal in cals:
-            res = detect(np.where(mask, np.nan, cal), times, binned)
-            if res is None or res["bins"] != null["bins"]:
-                return masked_site(meta, "calibration_support")
-            controls.append(res["huber"]["score"])
+        recalibrate = partial(masked_score, mask, times, binned, null["bins"])
+        controls = parallel.ordered_map(recalibrate, cals, min_items=2)
+        if None in controls:
+            return masked_site(meta, "calibration_support")
     mp.require(len(controls) == 41, "control count")
     meta.update(null=null, controls=controls, blank_tail=mp.tail(null["huber"]["score"], controls))
-    rows = []
-    for truth, width in product(range(len(pt.MOTIONS)), pt.WIDTHS):
-        path = sources[truth] + pt.PHASES[truth]
-        frames = pt.plant(original, path[:-1], vc.BRIGHT, width)
-        row = detect(px.combine(frames, labels, mask), times, binned)
-        require(row is not None, "changed paired support")
-        row.update(truth=truth, width=width, outcome=px.classify(row, null, controls))
-        rows.append(row)
-        if row["outcome"] != "detected":
-            continue
-        live = np.flatnonzero(np.isin(labels, row["bins"]))
-        seed = bank[row["raw"]["motion"], len(times) + live] + row["raw"]["offset"]
-        t = dt[live]
-        row["raw_error"] = float(np.linalg.norm(vc.velocity(seed - path[live], t[-1] - t[0])))
-        row["native_supported"] = bool(vr.patch(~mask[labels[live]], seed)[0].all())
-        if row["native_supported"]:
-            fit = vr.fit_native(frames[live], seed, t, vr.RHO, 40)
-            row["fit"] = vr.result(fit, seed, path[live], t, limit)
-        fit_row = row.get("fit", {})
-        use, correction = choose_fit(fit_row, limit["common"], guarded)
-        row["issued_error"] = fit_row["error"] if use else row["raw_error"]
-        if guarded:
-            row["previous_error"] = fit_row.get("error", row["raw_error"])
-            if correction is not None:
-                row["correction"] = correction
-        row["within"] = row["issued_error"] <= limit["common"]
-    return dict(**meta, rows=rows)
+    plant = partial(measure_trial, original, labels, mask, times, bank, sources, null, controls, dt, limit, guarded)
+    trials = list(product(range(len(pt.MOTIONS)), pt.WIDTHS))
+    return dict(**meta, rows=parallel.ordered_map(plant, trials, min_items=2))
 
 
 def check_spacing():
@@ -199,6 +210,10 @@ def check_spacing():
         prior += sites
 
 
+def bank_maximum(scores, weights, bins, bank):
+    return px.peak(scores, weights, bank[:, bins] - mp.BOX // 2)[0]["score"]
+
+
 def score_control(job):
     """Reuse each complete control's score images only across changes of integer paths."""
     cube, times, own, reference, targets = job
@@ -209,7 +224,7 @@ def score_control(job):
     )
     f, w, _ = images
     scores = mp.blind.score_images(f, w)
-    return [px.peak(scores, w, bank[:, null["bins"]] - mp.BOX // 2)[0]["score"] for bank in targets]
+    return parallel.ordered_map(partial(bank_maximum, scores, w, null["bins"]), targets, min_items=2)
 
 
 def matched_scores(cals, times, wcs, xyz, selected, record, banks):
