@@ -90,3 +90,44 @@ admission remain separate.
 | F4 | confirmed | The reversal fixture lacked the legacy flags. | Fixed in c7b410a53. Both directed flags now have assertions and the test passes. |
 | F5 | confirmed | Removing one padding byte raises an Astropy warning under the strict test runner. | The reader rejects a partial 2880-byte logical record directly. The duplicate exposure mutation exercises the existing unique-card gate. |
 | F6 | confirmed | Frame 71 gives -0.07332 in column 3 and -0.07098 in column 0. | The text explicitly names the geometric reference. |
+
+## Matched darks and independent transit timing
+
+The review at 2d5c1b9cc tests whether spatial subtraction, shared clocks
+or modeling assumptions can account for a stated result. The brief
+requires an independent numerical check from the retained records,
+a source location, a falsifier and a remedy for each material finding.
+The first read checks date separation, the fixed geometry, the shutter
+convention and whether the errors measure instrumental calibration.
+The reciprocal dark tests reuse four exposures. The independent numerical
+checks in [the timing analysis](../../../evidence/microobservatory/TIMING.md)
+use the same site and cadence assumptions as the fits.
+
+Neon high times out after six minutes without a report. The detached
+checkout retains the same commit and a clean status. The substitute
+readers use the free Iceman and Beam routes. The review covers optical
+data and derived measurements only.
+
+The focused Python 3.14.10 run covers test_microobservatory.py,
+test_microobservatory_transit.py, test_tess_archive_pixels.py and
+test_tess_ptf_pixels.py. It passes 30 tests and 10 subtests. The pinned
+format, lint and type checks pass on ten Python files. The two offline
+replays reproduce timing.json and darks.json byte for byte. The original
+cecilia.json digest stays fixed.
+
+Iceman at 2d5c1b9cc reproduces the first TESS depth and timing offset
+and the dark scatter table. The input binding of the independent
+calculations is incomplete. Confirmed. Commit 2154b336e retains both
+commands, package versions, the DE421 and frame digests, the comparison
+array digest and measured residuals. Both numerical assertions pass.
+The review identifies the shutter and cross-epoch dark boundary as
+explicit limits. The timing fit uses the original uncorrected counts.
+
+Beam at 2154b336e reproduces the first transit and the period across
+832 cycles. The acting review resolves three findings at ed041611e.
+
+| Finding | Disposition |
+|---|---|
+| Shared clock inputs limit the independent check. | Confirmed. A 30-second shift moves the long-baseline period by 0.036 seconds. The conditional endpoint error gives 0.248 seconds. The 1.04-second first TESS offset lies within its 23.45-second standard error. |
+| The sky control leaves multiplicative response open. | Boundary. The analysis explicitly limits the procedure to an additive correction. The matched dark and flat requirements remain in force for calibrated 2017 photometry. |
+| Visit errors differ. | Confirmed. Inverse variance weighting moves the sector period by 0.94 seconds. Equal weights reproduce the original clock. A direct weighted deletion matches the leverage calculation. |
