@@ -41,7 +41,8 @@ The rows come from `blind_s19_cross_data.py extent` (625 rows of a five-point gr
 unit cube, daily times over each sector, tess-point 0.9.5.post1). The sector 20 cutout is the box of columns 1738 to
 1799 and rows 1877 to 1889 with 32 pixels of margin: columns 1706 to 1831, rows 1845 to 1921, 126 by 77 pixels,
 taken in one TESScut request. Its 9,702 pixels lie under the 10,000 pixels of area that the service documents as
-the most one request serves, and the tool refuses a returned cutout of any other size. Sector 20 follows sector 19
+the most one request serves (a cutout of 70 by 142 pixels was served in one request on 2026-12-25), and the tool
+refuses a returned cutout of any other size. A refused request leaves the peak unread. Sector 20 follows sector 19
 directly, so the family stays one bundle: on that grid the members cross the same 60 columns, and their spread on
 one day grows from 1.0 columns and 1.5 rows on the first day to 3.5 columns and 9.7 rows on the last. The grid
 and the daily times sample the family; the result states the count of the dense family's members with a track on
@@ -60,10 +61,10 @@ flux:
   carries a positive noise draw (the matched-copy flux of WD81 ran 1.57 times its photometric flux in the sector 19
   camera 1 study), which gives about 0.26 e/s.
 - The cutout read of the rehearsal below, with the family's sector 19 tracks, scores 2.0 to 2.2 without a source,
-  3.6 to 3.8 at 0.26 e/s, 4.7 to 5.0 at 0.40 and 5.5 to 5.9 at 0.50 e/s (medians of 16). An earlier exploratory
-  run of the same read at the peak's own sector 19 place scored 3.78 (rank p 0.006 among 2,280 places, tables not
-  retained). That place was selected on the same pixels, so the reading calibrates the detector and tests
-  nothing; it matches an injection of 0.26 e/s.
+  3.6 to 3.8 at 0.26 e/s, 4.7 to 5.0 at 0.40 and 5.5 to 5.9 at 0.50 e/s (medians of 16). The same read at the
+  peak's own sector 19 place scores 3.78 (rank p 0.002 among 2,040 places) and 2.42 reversed (p 0.18). That
+  place was selected on the same pixels, so the reading calibrates the detector and tests nothing; it matches
+  an injection of 0.26 e/s.
 
 ## Method
 
@@ -101,9 +102,9 @@ flux:
   radial velocity nor the family evenly. Each injection follows a member's track exactly; a body between members
   lies within 1 px of a member where the neighbor rule holds, a loss these injections do not measure. The rates
   are the power for 16 member tracks at 16 places, an upper estimate for a body elsewhere in the family.
-- Rehearsal (exploratory, sector 19 pixels only, the code of this revision): the read on four 77 by 126
-  stand-ins cut from the sector 19 cutout of camera 3 CCD 2, at least 12 rows from the peak's row 173, made by
-  `blind_s19_cross_standin.py`. The tables are in
+- Rehearsal (exploratory, sector 19 pixels only, the code of this revision): the read on 77 by 126 stand-ins cut
+  from the sector 19 cutout of camera 3 CCD 2 by `blind_s19_cross_standin.py`, five of them at least 12 rows
+  from the peak's row 173 and one on the peak's own rows. The tables are in
   [blind-s19-cam3-ccd2/sector20-rehearsal](blind-s19-cam3-ccd2/sector20-rehearsal/README.md).
 
   | Stand-in | Exclusion, places, trials | p forward, reversed | Recovered of 16 at 0, 0.26, 0.40, 0.50 e/s | Median score at those fluxes |
@@ -112,24 +113,29 @@ flux:
   | rows 85 to 161, the family's sector 19 tracks | 9 px, 2,040, 113 | 0.19, 0.58 | 1, 10, 16, 16 | 2.0, 3.6, 4.7, 5.5 |
   | rows 5 to 81, a bundle shaped like sector 20 | 17 px, 1,176, 664 | 0.87, 0.37 | 0, 5, 10, 16 | 2.7, 3.5, 4.6, 5.4 |
   | rows 85 to 161, a bundle shaped like sector 20 | 17 px, 1,176, 664 | 0.59, 0.81 | 0, 1, 8, 12 | 2.9, 3.6, 4.4, 5.2 |
+  | rows 85 to 161, that bundle with 8,575 members | 17 px, 1,176, 6,836 | 0.56, 0.86 | 0, 5, 10, 13 | 3.0, 4.2, 5.1, 5.7 |
+  | rows 135 to 211, the peak's own place, the family's sector 19 tracks | 9 px, 2,040, 113 | 0.002, 0.18 | 0, not injected | 1.7 |
 
-  The last two stand-ins lay tess-point tracks of 675 grid members over sector 20 on the sector 19 bins (largest
-  spread in one bin 3.4 columns and 9.1 rows), so they have the exclusion and the many trials of a sector 20 read.
-  The largest of 664 trials raises the score of every place (median 2.7 to 2.9 against 2.0 to 2.2), and an
-  injection of 0.40 e/s then clears p of 0.01 in 18 of 32. No uninjected place reaches p of 0.01 on the reversed
-  cube of any stand-in. The scores of the places show no trend from the center outward, forward or reversed:
-  medians of 1.8 to 2.2 (2.3 to 2.7 on the last two) in each of the rings of 0 to 5, 6 to 15 and 16 to 24 px.
-  The result states the same ring table for sector 20. The dense family of the real read has more members than
-  675; more distinct trials raise the scores of all places further and lower the power. Sector 20 is another CCD.
-  The rates carry over as an expectation only.
+  The three stand-ins shaped like sector 20 lay tess-point tracks of 675 or 8,575 grid members over sector 20
+  on the sector 19 bins (largest spread in one bin 3.4 columns and 9.1 rows), so they have the exclusion and the
+  many trials of a sector 20 read. The largest of 664 trials raises the score of every place (median 2.7 to 2.9
+  against 2.0 to 2.2), and an injection of 0.40 e/s then clears p of 0.01 in 18 of 32. Ten times the trials on
+  the same window raise the median score of the places by a further 0.1 and recover 13 and 10 of 16 at 0.50 and
+  0.40 e/s where 675 members recover 12 and 8: over that range the recovery does not fall with the count of
+  trials. No uninjected place reaches p of 0.01 on the reversed cube of any stand-in. The scores of the places
+  show no trend from the center outward, forward or reversed: medians of 1.6 to 2.2 (2.3 to 2.7 with the bundles
+  shaped like sector 20) in each of the rings of 0 to 5, 6 to 15 and 16 to 24 px. The result states the same
+  ring table for sector 20. The dense family of the real read may hold more trials than 6,836, the two windows
+  of rows 85 to 161 share their pixels, and sector 20 is another CCD. The rates carry over as an expectation
+  only.
 
 ## Predictions
 
-- Z-1 (power), from the last two stand-ins: at least 12 of 16 recovered at 0.50 e/s, at least 6 of 16 at 0.40
-  e/s, and at most 2 of 16 places at p at or below 0.01 without injection, forward and reversed. A higher count
+- Z-1 (power), from the three stand-ins shaped like sector 20: at least 12 of 16 recovered at 0.50 e/s, at least
+  6 of 16 at 0.40 e/s, and at most 2 of 16 places at p at or below 0.01 without injection, forward and reversed. A higher count
   strengthens the read and fails nothing. Against it: fewer than 12 of 16 at 0.50 e/s, in which case the cutout
   excludes no body at the fluxes read; fewer than 6 of 16 at 0.40 e/s, in which case it says nothing at that
-  flux. The count at 0.26 e/s is reported without a threshold (6 of 32 on the stand-ins).
+  flux. The count at 0.26 e/s is reported without a threshold (11 of 48 on those stand-ins).
 - Z-2 (the peak): p above 0.01. This is the noise prediction, from the three priors above. Noise meets it 99
   times in 100, so it carries weight only by failing; it excludes a body only at the fluxes that Z-1 shows the
   cutout recovers.
@@ -144,11 +150,11 @@ flux:
      the family run then, and to the star-model read of the whole sector 20 CCD.
   4. not seen: p is above 0.01. The result then states the recovery rate at each flux: a body at a flux recovered
      in at least 12 of 16 is excluded at that rate for the tracks injected, and at a flux recovered less often the
-     read is undecided. At the stand-ins' rates a peak that is not seen excludes a body of 0.50 e/s at 28 of 32,
-     and misses one of 0.40 e/s in 14 of 32 reads and one of 0.26 e/s, the flux the cutout read assigns the
-     peak, in 26 of 32.
+     read is undecided. At the rates of the stand-ins shaped like sector 20 a peak that is not seen excludes a body
+     of 0.50 e/s at 41 of 48, and misses one of 0.40 e/s in 20 of 48 reads and one of 0.26 e/s, the flux the
+     cutout read assigns the peak, in 37 of 48.
 - Weight of the outcomes: the read is one-sided. Noise reaches p of 0.01 once in a hundred places and a body at
-  0.26 to 0.40 e/s reaches it in one read in five to one in two, so a surviving peak is strong evidence for more
-  data, and a peak that is not seen lowers the odds of a body by a factor of 1.2 to 2.3. The star-model read of
+  0.26 to 0.40 e/s reaches it in one read in four to three in five, so a surviving peak is strong evidence for
+  more data, and a peak that is not seen lowers the odds of a body by a factor of 1.3 to 2.4. The star-model read of
   the whole sector 20 CCD is the test that can exclude a body at the peak's flux.
 - No outcome is reported outside the repository.
