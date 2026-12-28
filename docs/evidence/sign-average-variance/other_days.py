@@ -27,6 +27,8 @@ def job(run):
         raise ValueError(f"{run.name}: the server corrected these counts")
     t_out = next(v for k, v in plan["perfs_at_plan"].items() if k.startswith("Transmission per mode"))["t_out"]
     first, second = (t_out[mode] for mode in PAIR)
+    if "iterations" not in results:  # a job that failed at the provider
+        return None
     raw, divided = [], []
     for setting, entry in zip(manifest["settings"], results["iterations"], strict=True):
         if not entry.get("counts") or setting["ideal_selected_E0"] != 0.5:

@@ -23,7 +23,7 @@ finding below was checked against the data or the cited file before it was given
 | Finding | Disposition |
 |---|---|
 | agy: the sector 59 offset bias sits in the ten bins after the orbit gap | Fixed: replayed with a sliding control, Result 4, labeled exploratory |
-| agy: the next shot remembers the last one on IBM and IQM jobs that no residual pass has read | Boundary: replayed (z 33.3 in an IBM job of 2026-11-29, z 8.2 for bit 15 of an IQM Garnet job of 2026-10-25); outside this record, open work |
+| agy: neighboring shots correlate on IBM and IQM jobs that no residual pass has read | Boundary: replayed (z 33.3 in an IBM job of 2026-11-29, z 8.2 for bit 15 of an IQM Garnet job of 2026-10-25); outside this record; a slow drift or a memory of the last shot would both give it |
 | agy: the 29.70 Hz line is absent from 26 later IBM jobs; a one-coupler fit does not carry to Belenos | Boundary: not replayed here |
 | agy: ask for the effective number of shots and bins of every retained data set | Boundary: open work, with the shot memory |
 | GLM: the shuffle covariance and the A_5 anticommutator are one matrix | Fixed: both records are linked in Result 1 |
@@ -32,6 +32,19 @@ finding below was checked against the data or the cited file before it was given
 | grok: name the part of each error that is even in the sign | Boundary: the second-order sentence covers IBM; the sector 59 bias turned out to be ten bins, not an even part |
 | hy4, Mistral, GLM, agy: the `time` arrays of the score files were unread | Fixed: Results 2 and 4 read them |
 | All: missing prior work (cycle benchmarking, detector tomography, Gaussian-process noise, rational reconstruction) | Boundary: suggestions; the identifiers were not all opened |
+| agy, grok: k frames divide the variance by k, and the error by its root | Fixed: "variance" in the closing section |
+| agy: rows of the Cayley-Dickson sign table give variances 8 N, 4 N and 2 N or 10 N | Boundary: not replayed; the record names Walsh and random signs only |
+| agy: stale calibration figures are a defect shared by Belenos, IBM and TESS | Boundary: part E shows it for Belenos `t_out`; the IBM and TESS halves stand in their own records |
+| agy: unread multi-click states and `noise` fields of Quandela runs; status traces of Quantum Inspire | Boundary: open work |
+| agy: the contact-order and the 90 percent velocity predictions are the weakest open ones | Boundary: both belong to other records; reported to the owner |
+| GLM: the Pauli twirl and the Walsh control are one group average | Fixed: the shared arithmetic says so |
+| GLM: higher moments of the sign family are unscored; the identity frame has the largest variance; track linearity is unmeasured | Boundary: open questions of the TESS and IBM records |
+| Mistral: IQM level-2 leakage may be frame variance; mains pickup may join IBM and Tuna-17 | Boundary: the first has no framed job to test it, and the second has no shot clock on Tuna-17 |
+| hy4: test one coherent angle against the failing A_5 labels; read `scheduler_timing` | Boundary: open work |
+| grok: ordered bitstrings are unread; 0.975 names two different quantities | Boundary: the first is open work; the record uses 0.975 for the IBM share only |
+| Advisor: the `t_out` rule rests on one day | Fixed: part E, committed before its run, replaced the rule by a hypothesis |
+| Advisor: an all-dark outcome contradicts the zero-state count of the mitigation-pair study | Refuted: that study counts listed outcomes with a count of 0, not the all-dark outcome |
+| Advisor: scope of the kernel test, four-term counterexamples, gap rule read from source, unscripted share, proof digest | Fixed: all five in the record |
 
 ## State of the run
 

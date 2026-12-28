@@ -24,7 +24,7 @@ For a = e_i + s e_j in A_n write L_a^T L_a = 2 I + S and N for the nullity of L_
 ## Part B, exploratory: the scatter of the TESS offset tracks
 
 Input: the `gls` files of 2010 WD81 (sectors 19, 59, 73) and ED138 (sectors 39, 66). ED138 sectors 12 and 104 stay
-unread, since pool row MATH-685 reserves them. For offset track j and bin t let u_jt = a_jt / v_jt / sqrt(sum_t 1/v_jt), so the
+unread, since an open test reserves them. For offset track j and bin t let u_jt = a_jt / v_jt / sqrt(sum_t 1/v_jt), so the
 published S/N is the sum of u_jt over t. Take off the mean over the 84 offset tracks in each bin, which removes any error
 common to all tracks. With T the mean over j of (sum_t u_jt)^2 and D the mean over j of sum_t u_jt^2, the coherent
 share is C = 1 - D / T. C is 0 when bins are uncorrelated along a track, whatever their true variances. Errors come from
