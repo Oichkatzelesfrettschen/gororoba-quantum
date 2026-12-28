@@ -91,3 +91,8 @@ steps. The five disks are known, so the rerun is a repair and no fresh test.
 Prediction for the same 200 disks and the same 40 galaxies: within one widened error 58 to 80 of each hundred, within two
 at least 90, and at most 15 within one error as fitted; no widened miss above 3.5 errors; at least 30 of 40 galaxies agree
 within 30 degrees, and at most 5 lack a converged fit. Outside those bands the repair or its explanation is wrong.
+
+## Amendment of the protocol
+
+The fit starts from four position angles, not the eight named above; the code of the first run already had four. Checks A
+to D are therefore passes of the four-start fit.

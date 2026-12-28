@@ -52,3 +52,6 @@ after that commit.
 | H, the same for the fresh galaxies | the median distance falls below 2 stated errors | 2 or more |
 
 The offsets came out of a look at the held-out answers, so that look is exploratory and G and H are its test.
+
+Changed after this addendum and before any fetch: the catalog gave 40 sky rows with specObjID % 997 = 0, too few for 200,
+so the sky list uses % 97.

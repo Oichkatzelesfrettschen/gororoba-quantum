@@ -25,7 +25,7 @@ Synthetic, 100 disks (`synthetic_record.json`):
 
 - A: receding side correct on 100 of 100; median absolute position-angle error 0.27 degrees. Passes (at least 99 and at most 5 degrees).
 - B: velocity flip gives PA + 180 on 100 of 100; mirrored columns give minus PA on 100 of 100; both give 180 minus PA on 100 of 100. The brief's wording "unchanged" for the combined case holds on 5 of 100; the derivation in `PREDICTION.md` gives 180 minus PA, which the data follow.
-- C: one-sigma interval covers the truth on 4 of 100 (the band was 55 to 80). Fails. The fit's errors are too small by a factor of about 13.7 (68th percentile of |z|). The covariance uses white-noise pixels; the correlated noise is not in it.
+- C: one-sigma interval covers the truth on 4 of 100 (the band was 55 to 80). Fails. The fit's errors are too small by a factor of about 13.5 (68th percentile of |z|; 13.7 in the first run). The covariance uses white-noise pixels; the correlated noise is not in it.
 
 Errors widened by the noise area (`noise_area.py`): each error is multiplied by sqrt(k 4 pi s^2 + 1 - k), with s the beam's
 Gaussian width in pixels and k the share of pixels kept.
@@ -43,7 +43,7 @@ FFT rounding where the smoothed brightness is near 1e-12, and the stated error c
 value on disks 1, 87, 93, 100 and 199. The fit now takes slopes with fixed steps, and the retained records are of that
 rerun, whose bands were also written first. The failure is the pixel count. The factor
 is exact where the model changes slowly over the beam. With the full noise covariance, ten disks need 81 to 97 percent of
-it, least at the widest beams, so the widened error is somewhat too large there. The derivation also assumes that the masked
+it (a check outside the retained scripts; a second reader found 80 to 99 percent on twelve), least at the widest beams, so the widened error is somewhat too large there. The derivation also assumes that the masked
 pixels are scattered; a mask in one block needs the factor without k. Another estimator needs its own factor; a measured noise spread is the safe choice.
 
 Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held read-only):

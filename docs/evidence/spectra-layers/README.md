@@ -54,8 +54,16 @@ The three class misses, none reported as "undecided":
   is the median of 2 to 11 spectra, so its own error adds to that. The offsets are in `fresh-checks.json`; the analyzer does not apply them. Of the fresh stars, 19 of the 58 classed right fit a
   template with no measured offset.
 - Class was right for 58 of 60 fresh stars and 30 of 30 galaxies.
-- Two files, one sky fiber and one star, have no usable pixel, and the scan stopped with an error on them. The scan now
-  leaves such a spectrum "undecided", and the star counts as a class miss. That is the one change to the analyzer after the predictions, and `held_out.json` is the same with it.
+- Two files, sky fiber 2367-53763-331 and star 641-52199-261, keep no pixel under the reader's mask, and the scan stopped
+  with an error on them. It now leaves such a spectrum "undecided", and the star counts as a class miss. `held_out.json`
+  is the same with this change.
+- The mask is too strict. The reader drops each pixel with any SDSS flag, warnings among them, though the inverse variance
+  is above zero. In the 380 files read for this record, 51 keep fewer than 2,500 pixels, most of them because one whole
+  arm carries MANYBADCOLUMNS, and star 641-52199-261 loses all of its 3,823. Dropping fewer pixels changes the spectra
+  the threshold was set on, so it needs new files and a new prediction.
+- For the rule of 1 in 200, the empty fibers ask for a threshold of 68 without the two strongest, and 175 with them. The
+  strongest, 2424-54448-177, lies at z 0.119, where the SDSS catalog gives 0.115. Correlated pixels alone would raise the
+  threshold to between 30 and 68, by one reader's simulation, which is not retained here.
 
 ## Limits
 
@@ -64,6 +72,7 @@ The three class misses, none reported as "undecided":
 - The redshift error is the statistical curvature of chi-square alone and leaves out the template offsets above. The median distance from
   the reference is 12 errors for stars and about 3.5 for galaxies and quasars. Median absolute velocity differences
   are 45 km/s (stars), 21 km/s (galaxies) and 112 km/s (quasars, largest 473 km/s).
+- E keeps the template that fitted the unshifted star best, so it does not test the choice of a template.
 - E measures shifted minus unshifted velocity, so template zero points cancel; it is no test of absolute velocity.
   The two spectra of a pair share one noise realization, and the 0 km/s point of each star is exact by construction.
 - C uses independent Gaussian noise from the inverse variances: no sky residuals and no correlated noise.

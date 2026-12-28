@@ -3,6 +3,8 @@
   "sky": {
    "n": 200,
    "classified": 13,
+   "under_2500_good_pixels": 29,
+   "classified_under_2500_good_pixels": 0,
    "as": {
     "GALAXY": 4,
     "QSO": 9
@@ -87,7 +89,9 @@
     "z_error": 3.387445569619124e-05,
     "template": "spDR2-005",
     "margin": 1367.1710122475415
-   }
+   },
+   "good_pixels": 3505,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -124,7 +128,9 @@
     "z_error": 1.003400670831555e-05,
     "template": "spDR2-006",
     "margin": 6493.667970490681
-   }
+   },
+   "good_pixels": 3726,
+   "pixels": 3840
   },
   {
    "class": "STAR",
@@ -161,7 +167,9 @@
     "z_error": 2.2508638320510078e-05,
     "template": "spDR2-012",
     "margin": 4654.212428223548
-   }
+   },
+   "good_pixels": 3571,
+   "pixels": 3837
   },
   {
    "class": "STAR",
@@ -198,7 +206,9 @@
     "z_error": 6.2576350350900855e-06,
     "template": "spDR2-007",
     "margin": 10137.693896751922
-   }
+   },
+   "good_pixels": 3804,
+   "pixels": 3825
   },
   {
    "class": "STAR",
@@ -235,7 +245,9 @@
     "z_error": 6.333623445640896e-05,
     "template": "spDR2-014",
     "margin": 649.9971712473616
-   }
+   },
+   "good_pixels": 3592,
+   "pixels": 3833
   },
   {
    "class": "STAR",
@@ -272,7 +284,9 @@
     "z_error": 1.8238588997262842e-05,
     "template": "spDR2-013",
     "margin": 8409.932088605896
-   }
+   },
+   "good_pixels": 3499,
+   "pixels": 3796
   },
   {
    "class": "STAR",
@@ -309,7 +323,9 @@
     "z_error": 3.055991379517956e-05,
     "template": "spDR2-012",
     "margin": 1208.5935865033755
-   }
+   },
+   "good_pixels": 3623,
+   "pixels": 3824
   },
   {
    "class": "STAR",
@@ -346,7 +362,9 @@
     "z_error": 4.251461860947008e-05,
     "template": "spDR2-010",
     "margin": 37.84683107192723
-   }
+   },
+   "good_pixels": 3384,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -383,7 +401,9 @@
     "z_error": 9.198952740148909e-05,
     "template": "spDR2-004",
     "margin": 191.87709497514174
-   }
+   },
+   "good_pixels": 3716,
+   "pixels": 3833
   },
   {
    "class": "STAR",
@@ -420,7 +440,9 @@
     "z_error": 7.39601717201728e-06,
     "template": "spDR2-012",
     "margin": 26957.75232936754
-   }
+   },
+   "good_pixels": 3800,
+   "pixels": 3814
   },
   {
    "class": "STAR",
@@ -457,7 +479,9 @@
     "z_error": 2.232264947900272e-05,
     "template": "spDR2-023",
     "margin": 50.466489931190154
-   }
+   },
+   "good_pixels": 3756,
+   "pixels": 3842
   },
   {
    "class": "STAR",
@@ -494,7 +518,9 @@
     "z_error": 2.4945704550043473e-06,
     "template": "spDR2-010",
     "margin": 12810.89119997921
-   }
+   },
+   "good_pixels": 3816,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -531,7 +557,9 @@
     "z_error": 3.2535489432188437e-06,
     "template": "spDR2-007",
     "margin": 32385.46265631477
-   }
+   },
+   "good_pixels": 3837,
+   "pixels": 3841
   },
   {
    "class": "STAR",
@@ -568,7 +596,9 @@
     "z_error": 4.259643343258609e-06,
     "template": "spDR2-004",
     "margin": 129418.26438732792
-   }
+   },
+   "good_pixels": 3841,
+   "pixels": 3844
   },
   {
    "class": "STAR",
@@ -605,7 +635,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.0
-   }
+   },
+   "good_pixels": 0,
+   "pixels": 3823
   },
   {
    "class": "STAR",
@@ -642,7 +674,9 @@
     "z_error": 1.2304353396775035e-05,
     "template": "spDR2-012",
     "margin": 13742.341902899054
-   }
+   },
+   "good_pixels": 3771,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -679,7 +713,9 @@
     "z_error": 1.1856676553385346e-05,
     "template": "spDR2-013",
     "margin": 9121.433374012899
-   }
+   },
+   "good_pixels": 1957,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -716,7 +752,9 @@
     "z_error": 8.058962054252676e-05,
     "template": "spDR2-011",
     "margin": 213.16342909332738
-   }
+   },
+   "good_pixels": 3592,
+   "pixels": 3835
   },
   {
    "class": "STAR",
@@ -753,7 +791,9 @@
     "z_error": 1.0680446623455647e-05,
     "template": "spDR2-012",
     "margin": 14933.958101294502
-   }
+   },
+   "good_pixels": 3747,
+   "pixels": 3842
   },
   {
    "class": "STAR",
@@ -790,7 +830,9 @@
     "z_error": 4.252579126108335e-05,
     "template": "spDR2-006",
     "margin": 208.57371105349617
-   }
+   },
+   "good_pixels": 3470,
+   "pixels": 3816
   },
   {
    "class": "STAR",
@@ -827,7 +869,9 @@
     "z_error": 3.462985741950279e-05,
     "template": "spDR2-012",
     "margin": 1176.0424725781284
-   }
+   },
+   "good_pixels": 2071,
+   "pixels": 3816
   },
   {
    "class": "STAR",
@@ -864,7 +908,9 @@
     "z_error": 7.30132937462308e-06,
     "template": "spDR2-007",
     "margin": 5185.951832316858
-   }
+   },
+   "good_pixels": 3801,
+   "pixels": 3826
   },
   {
    "class": "STAR",
@@ -901,7 +947,9 @@
     "z_error": 1.7246976515456635e-05,
     "template": "spDR2-006",
     "margin": 2256.301411200746
-   }
+   },
+   "good_pixels": 3674,
+   "pixels": 3811
   },
   {
    "class": "STAR",
@@ -938,7 +986,9 @@
     "z_error": 7.600659971216045e-06,
     "template": "spDR2-012",
     "margin": 27328.750339330938
-   }
+   },
+   "good_pixels": 3827,
+   "pixels": 3849
   },
   {
    "class": "STAR",
@@ -975,7 +1025,9 @@
     "z_error": 1.419335947247909e-05,
     "template": "spDR2-007",
     "margin": 1406.6981289389282
-   }
+   },
+   "good_pixels": 3750,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -1012,7 +1064,9 @@
     "z_error": 1.9634049331118548e-05,
     "template": "spDR2-010",
     "margin": 140.78153822388185
-   }
+   },
+   "good_pixels": 3745,
+   "pixels": 3832
   },
   {
    "class": "STAR",
@@ -1049,7 +1103,9 @@
     "z_error": 3.001692053530941e-05,
     "template": "spDR2-013",
     "margin": 3557.8085419770223
-   }
+   },
+   "good_pixels": 3578,
+   "pixels": 3831
   },
   {
    "class": "STAR",
@@ -1086,7 +1142,9 @@
     "z_error": 4.655541071455819e-05,
     "template": "spDR2-020",
     "margin": 3820.9008036544333
-   }
+   },
+   "good_pixels": 3536,
+   "pixels": 3814
   },
   {
    "class": "STAR",
@@ -1123,7 +1181,9 @@
     "z_error": 1.3206939238203114e-05,
     "template": "spDR2-005",
     "margin": 4291.753370213146
-   }
+   },
+   "good_pixels": 3629,
+   "pixels": 3834
   },
   {
    "class": "STAR",
@@ -1160,7 +1220,9 @@
     "z_error": 7.856468366108934e-05,
     "template": "spDR2-005",
     "margin": 161.10922103386653
-   }
+   },
+   "good_pixels": 1772,
+   "pixels": 3836
   },
   {
    "class": "STAR",
@@ -1197,7 +1259,9 @@
     "z_error": 3.952275776182014e-05,
     "template": "spDR2-006",
     "margin": 396.6091891464998
-   }
+   },
+   "good_pixels": 3691,
+   "pixels": 3812
   },
   {
    "class": "STAR",
@@ -1234,7 +1298,9 @@
     "z_error": 6.930836826509036e-06,
     "template": "spDR2-010",
     "margin": 1974.4092318017947
-   }
+   },
+   "good_pixels": 3797,
+   "pixels": 3835
   },
   {
    "class": "STAR",
@@ -1271,7 +1337,9 @@
     "z_error": 1.630822133068501e-05,
     "template": "spDR2-004",
     "margin": 11483.052158303886
-   }
+   },
+   "good_pixels": 3646,
+   "pixels": 3836
   },
   {
    "class": "STAR",
@@ -1308,7 +1376,9 @@
     "z_error": 9.92106650505184e-05,
     "template": "spDR2-013",
     "margin": 32.508183761247395
-   }
+   },
+   "good_pixels": 2082,
+   "pixels": 3839
   },
   {
    "class": "STAR",
@@ -1345,7 +1415,9 @@
     "z_error": 2.807884179324064e-05,
     "template": "spDR2-010",
     "margin": 50.17493996971342
-   }
+   },
+   "good_pixels": 3569,
+   "pixels": 3819
   },
   {
    "class": "STAR",
@@ -1382,7 +1454,9 @@
     "z_error": 7.2304547399192305e-06,
     "template": "spDR2-012",
     "margin": 14462.86053652949
-   }
+   },
+   "good_pixels": 2091,
+   "pixels": 3841
   },
   {
    "class": "STAR",
@@ -1419,7 +1493,9 @@
     "z_error": 2.2062539147816476e-05,
     "template": "spDR2-007",
     "margin": 718.4925381441353
-   }
+   },
+   "good_pixels": 3698,
+   "pixels": 3844
   },
   {
    "class": "STAR",
@@ -1456,7 +1532,9 @@
     "z_error": 1.9946991971488826e-05,
     "template": "spDR2-006",
     "margin": 1053.4864199144095
-   }
+   },
+   "good_pixels": 3719,
+   "pixels": 3825
   },
   {
    "class": "STAR",
@@ -1493,7 +1571,9 @@
     "z_error": 3.508642272111806e-05,
     "template": "spDR2-004",
     "margin": 1710.6360698167405
-   }
+   },
+   "good_pixels": 3682,
+   "pixels": 3849
   },
   {
    "class": "STAR",
@@ -1530,7 +1610,9 @@
     "z_error": 5.678296740516493e-05,
     "template": "spDR2-020",
     "margin": 1237.2419955643668
-   }
+   },
+   "good_pixels": 3598,
+   "pixels": 3842
   },
   {
    "class": "STAR",
@@ -1567,7 +1649,9 @@
     "z_error": 7.995114650689703e-06,
     "template": "spDR2-018",
     "margin": 10572.96122493691
-   }
+   },
+   "good_pixels": 2082,
+   "pixels": 3836
   },
   {
    "class": "STAR",
@@ -1604,7 +1688,9 @@
     "z_error": 7.966089637611845e-06,
     "template": "spDR2-006",
     "margin": 8264.606205124675
-   }
+   },
+   "good_pixels": 3753,
+   "pixels": 3827
   },
   {
    "class": "STAR",
@@ -1641,7 +1727,9 @@
     "z_error": 4.661901431741191e-06,
     "template": "spDR2-009",
     "margin": 6188.14424033779
-   }
+   },
+   "good_pixels": 3812,
+   "pixels": 3834
   },
   {
    "class": "STAR",
@@ -1678,7 +1766,9 @@
     "z_error": 2.5563540934393563e-05,
     "template": "spDR2-011",
     "margin": 980.533827076766
-   }
+   },
+   "good_pixels": 3552,
+   "pixels": 3823
   },
   {
    "class": "STAR",
@@ -1715,7 +1805,9 @@
     "z_error": 2.2802180215271694e-05,
     "template": "spDR2-005",
     "margin": 2589.2719452309498
-   }
+   },
+   "good_pixels": 3695,
+   "pixels": 3843
   },
   {
    "class": "STAR",
@@ -1752,7 +1844,9 @@
     "z_error": 9.32632183026025e-06,
     "template": "spDR2-007",
     "margin": 2306.277479059341
-   }
+   },
+   "good_pixels": 3707,
+   "pixels": 3837
   },
   {
    "class": "STAR",
@@ -1789,7 +1883,9 @@
     "z_error": 4.891901671168614e-06,
     "template": "spDR2-012",
     "margin": 69938.14939477202
-   }
+   },
+   "good_pixels": 3841,
+   "pixels": 3849
   },
   {
    "class": "STAR",
@@ -1826,7 +1922,9 @@
     "z_error": 4.560304973620185e-05,
     "template": "spDR2-010",
     "margin": 19.240318651489787
-   }
+   },
+   "good_pixels": 3585,
+   "pixels": 3842
   },
   {
    "class": "STAR",
@@ -1863,7 +1961,9 @@
     "z_error": 7.646295423955785e-06,
     "template": "spDR2-009",
     "margin": 1780.9730146132056
-   }
+   },
+   "good_pixels": 3719,
+   "pixels": 3844
   },
   {
    "class": "STAR",
@@ -1900,7 +2000,9 @@
     "z_error": 2.5163669271738774e-06,
     "template": "spDR2-010",
     "margin": 14647.928166345773
-   }
+   },
+   "good_pixels": 3820,
+   "pixels": 3826
   },
   {
    "class": "STAR",
@@ -1937,7 +2039,9 @@
     "z_error": 4.601940927674081e-05,
     "template": "spDR2-010",
     "margin": 61.38175041683606
-   }
+   },
+   "good_pixels": 3612,
+   "pixels": 3816
   },
   {
    "class": "STAR",
@@ -1974,7 +2078,9 @@
     "z_error": 2.7463102176359158e-05,
     "template": "spDR2-010",
     "margin": 82.52635532160372
-   }
+   },
+   "good_pixels": 3666,
+   "pixels": 3845
   },
   {
    "class": "STAR",
@@ -2011,7 +2117,9 @@
     "z_error": 2.7575390627866428e-05,
     "template": "spDR2-011",
     "margin": 452.64741316230607
-   }
+   },
+   "good_pixels": 3563,
+   "pixels": 3836
   },
   {
    "class": "STAR",
@@ -2048,7 +2156,9 @@
     "z_error": 6.40595233537999e-06,
     "template": "spDR2-006",
     "margin": 17968.891252107285
-   }
+   },
+   "good_pixels": 3780,
+   "pixels": 3800
   },
   {
    "class": "STAR",
@@ -2085,7 +2195,9 @@
     "z_error": 7.020416035965487e-06,
     "template": "spDR2-012",
     "margin": 33800.99641947671
-   }
+   },
+   "good_pixels": 3796,
+   "pixels": 3841
   },
   {
    "class": "STAR",
@@ -2122,7 +2234,9 @@
     "z_error": 4.00083836320279e-06,
     "template": "spDR2-012",
     "margin": 111839.11465845592
-   }
+   },
+   "good_pixels": 3820,
+   "pixels": 3829
   },
   {
    "class": "STAR",
@@ -2159,7 +2273,9 @@
     "z_error": 9.426314536333391e-06,
     "template": "spDR2-022",
     "margin": 147.54418420597176
-   }
+   },
+   "good_pixels": 2080,
+   "pixels": 3838
   },
   {
    "class": "STAR",
@@ -2196,7 +2312,9 @@
     "z_error": 4.01853049428643e-06,
     "template": "spDR2-012",
     "margin": 131604.50259131516
-   }
+   },
+   "good_pixels": 3803,
+   "pixels": 3818
   },
   {
    "class": "STAR",
@@ -2233,7 +2351,9 @@
     "z_error": 2.3656801954750286e-05,
     "template": "spDR2-013",
     "margin": 3887.859745861971
-   }
+   },
+   "good_pixels": 3515,
+   "pixels": 3845
   },
   {
    "class": "STAR",
@@ -2270,7 +2390,9 @@
     "z_error": 2.1480686296033852e-05,
     "template": "spDR2-006",
     "margin": 1067.725344051438
-   }
+   },
+   "good_pixels": 3679,
+   "pixels": 3821
   },
   {
    "class": "GALAXY",
@@ -2307,7 +2429,9 @@
     "z_error": 3.364304018296747e-05,
     "template": "spDR2-023",
     "margin": 3427.144364419113
-   }
+   },
+   "good_pixels": 3711,
+   "pixels": 3825
   },
   {
    "class": "GALAXY",
@@ -2344,7 +2468,9 @@
     "z_error": 1.2760672992829674e-05,
     "template": "spDR2-024",
     "margin": 4876.591632141802
-   }
+   },
+   "good_pixels": 3798,
+   "pixels": 3828
   },
   {
    "class": "GALAXY",
@@ -2381,7 +2507,9 @@
     "z_error": 0.00012367247653958524,
     "template": "spDR2-028",
     "margin": 407.9097984210214
-   }
+   },
+   "good_pixels": 3512,
+   "pixels": 3844
   },
   {
    "class": "GALAXY",
@@ -2418,7 +2546,9 @@
     "z_error": 6.453408653211927e-05,
     "template": "spDR2-028",
     "margin": 1948.4850680420145
-   }
+   },
+   "good_pixels": 3684,
+   "pixels": 3843
   },
   {
    "class": "GALAXY",
@@ -2455,7 +2585,9 @@
     "z_error": 7.434221992575092e-05,
     "template": "spDR2-028",
     "margin": 786.7826099886569
-   }
+   },
+   "good_pixels": 2048,
+   "pixels": 3839
   },
   {
    "class": "GALAXY",
@@ -2492,7 +2624,9 @@
     "z_error": 7.393499205185218e-05,
     "template": "spDR2-028",
     "margin": 922.1434304586816
-   }
+   },
+   "good_pixels": 3590,
+   "pixels": 3841
   },
   {
    "class": "GALAXY",
@@ -2529,7 +2663,9 @@
     "z_error": 2.6964678217035865e-05,
     "template": "spDR2-023",
     "margin": 3307.7618744089136
-   }
+   },
+   "good_pixels": 3783,
+   "pixels": 3843
   },
   {
    "class": "GALAXY",
@@ -2566,7 +2702,9 @@
     "z_error": 4.346662596305193e-05,
     "template": "spDR2-028",
     "margin": 2440.2520459376565
-   }
+   },
+   "good_pixels": 3740,
+   "pixels": 3837
   },
   {
    "class": "GALAXY",
@@ -2603,7 +2741,9 @@
     "z_error": 1.2155758734401333e-05,
     "template": "spDR2-025",
     "margin": 1941.3681673960673
-   }
+   },
+   "good_pixels": 3645,
+   "pixels": 3835
   },
   {
    "class": "GALAXY",
@@ -2640,7 +2780,9 @@
     "z_error": 1.0776530781118996e-05,
     "template": "spDR2-025",
     "margin": 1539.9463732695767
-   }
+   },
+   "good_pixels": 3648,
+   "pixels": 3837
   },
   {
    "class": "GALAXY",
@@ -2677,7 +2819,9 @@
     "z_error": 1.2745000180304404e-05,
     "template": "spDR2-026",
     "margin": 1047.1573538114494
-   }
+   },
+   "good_pixels": 3520,
+   "pixels": 3837
   },
   {
    "class": "GALAXY",
@@ -2714,7 +2858,9 @@
     "z_error": 0.0001602114919305536,
     "template": "spDR2-028",
     "margin": 481.5919417245151
-   }
+   },
+   "good_pixels": 3716,
+   "pixels": 3807
   },
   {
    "class": "GALAXY",
@@ -2751,7 +2897,9 @@
     "z_error": 1.7811423548866396e-05,
     "template": "spDR2-026",
     "margin": 1293.7024222804039
-   }
+   },
+   "good_pixels": 2088,
+   "pixels": 3833
   },
   {
    "class": "GALAXY",
@@ -2788,7 +2936,9 @@
     "z_error": 3.1500122802203797e-06,
     "template": "spDR2-027",
     "margin": 12324.990021849157
-   }
+   },
+   "good_pixels": 3761,
+   "pixels": 3824
   },
   {
    "class": "GALAXY",
@@ -2825,7 +2975,9 @@
     "z_error": 1.8223178881412204e-05,
     "template": "spDR2-025",
     "margin": 609.0829649875435
-   }
+   },
+   "good_pixels": 3592,
+   "pixels": 3838
   },
   {
    "class": "GALAXY",
@@ -2862,7 +3014,9 @@
     "z_error": 3.193602151791395e-05,
     "template": "spDR2-023",
     "margin": 1383.0405440224915
-   }
+   },
+   "good_pixels": 3723,
+   "pixels": 3837
   },
   {
    "class": "GALAXY",
@@ -2899,7 +3053,9 @@
     "z_error": 1.0284806470124402e-05,
     "template": "spDR2-025",
     "margin": 2049.936078146202
-   }
+   },
+   "good_pixels": 3567,
+   "pixels": 3847
   },
   {
    "class": "GALAXY",
@@ -2936,7 +3092,9 @@
     "z_error": 2.6827332391070698e-06,
     "template": "spDR2-027",
     "margin": 27980.18761572833
-   }
+   },
+   "good_pixels": 3642,
+   "pixels": 3838
   },
   {
    "class": "GALAXY",
@@ -2973,7 +3131,9 @@
     "z_error": 1.6170921231795396e-05,
     "template": "spDR2-026",
     "margin": 637.2020917615166
-   }
+   },
+   "good_pixels": 3582,
+   "pixels": 3830
   },
   {
    "class": "GALAXY",
@@ -3010,7 +3170,9 @@
     "z_error": 5.478258862270893e-06,
     "template": "spDR2-026",
     "margin": 5286.77561533124
-   }
+   },
+   "good_pixels": 3716,
+   "pixels": 3842
   },
   {
    "class": "GALAXY",
@@ -3047,7 +3209,9 @@
     "z_error": 9.707771688187506e-06,
     "template": "spDR2-025",
     "margin": 1671.4957013014027
-   }
+   },
+   "good_pixels": 3499,
+   "pixels": 3831
   },
   {
    "class": "GALAXY",
@@ -3084,7 +3248,9 @@
     "z_error": 1.901001298277761e-05,
     "template": "spDR2-023",
     "margin": 3433.607335067877
-   }
+   },
+   "good_pixels": 3724,
+   "pixels": 3820
   },
   {
    "class": "GALAXY",
@@ -3121,7 +3287,9 @@
     "z_error": 1.1548701206807161e-05,
     "template": "spDR2-025",
     "margin": 1864.3218698743385
-   }
+   },
+   "good_pixels": 3700,
+   "pixels": 3846
   },
   {
    "class": "GALAXY",
@@ -3158,7 +3326,9 @@
     "z_error": 8.410007228463609e-05,
     "template": "spDR2-028",
     "margin": 1220.3650353144103
-   }
+   },
+   "good_pixels": 3553,
+   "pixels": 3838
   },
   {
    "class": "GALAXY",
@@ -3195,7 +3365,9 @@
     "z_error": 1.0983417569607375e-05,
     "template": "spDR2-023",
     "margin": 15018.34220094695
-   }
+   },
+   "good_pixels": 3832,
+   "pixels": 3838
   },
   {
    "class": "GALAXY",
@@ -3232,7 +3404,9 @@
     "z_error": 8.394047932779126e-06,
     "template": "spDR2-025",
     "margin": 6480.884944461719
-   }
+   },
+   "good_pixels": 3714,
+   "pixels": 3842
   },
   {
    "class": "GALAXY",
@@ -3269,7 +3443,9 @@
     "z_error": 0.00016998545601267247,
     "template": "spDR2-028",
     "margin": 363.23578648563773
-   }
+   },
+   "good_pixels": 3656,
+   "pixels": 3844
   },
   {
    "class": "GALAXY",
@@ -3306,7 +3482,9 @@
     "z_error": 1.4898558304099433e-05,
     "template": "spDR2-023",
     "margin": 9403.315099131209
-   }
+   },
+   "good_pixels": 3817,
+   "pixels": 3841
   },
   {
    "class": "GALAXY",
@@ -3343,7 +3521,9 @@
     "z_error": 0.00010390962482366416,
     "template": "spDR2-028",
     "margin": 1083.105848675758
-   }
+   },
+   "good_pixels": 3681,
+   "pixels": 3847
   },
   {
    "class": "GALAXY",
@@ -3380,7 +3560,9 @@
     "z_error": 4.7664674893081e-05,
     "template": "spDR2-024",
     "margin": 593.8318519769698
-   }
+   },
+   "good_pixels": 2088,
+   "pixels": 3846
   },
   {
    "class": "SKY",
@@ -3417,7 +3599,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.288027818703506
-   }
+   },
+   "good_pixels": 3528,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -3454,7 +3638,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.234445409641065
-   }
+   },
+   "good_pixels": 2078,
+   "pixels": 3836
   },
   {
    "class": "SKY",
@@ -3491,7 +3677,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.466271116646485
-   }
+   },
+   "good_pixels": 3460,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -3528,7 +3716,9 @@
     "z_error": 7.701124052886625e-05,
     "template": "spDR2-027",
     "margin": 10.741082323832433
-   }
+   },
+   "good_pixels": 3475,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -3565,7 +3755,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.47285596318865863
-   }
+   },
+   "good_pixels": 2082,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -3602,7 +3794,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.6253499103758902
-   }
+   },
+   "good_pixels": 3496,
+   "pixels": 3826
   },
   {
    "class": "SKY",
@@ -3639,7 +3833,9 @@
     "z_error": 0.0002978815737586492,
     "template": "spDR2-029",
     "margin": 2.356543339023535
-   }
+   },
+   "good_pixels": 3620,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -3676,7 +3872,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.723265548017963
-   }
+   },
+   "good_pixels": 2074,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -3713,7 +3911,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.457565600653751
-   }
+   },
+   "good_pixels": 3526,
+   "pixels": 3839
   },
   {
    "class": "SKY",
@@ -3750,7 +3950,9 @@
     "z_error": 0.00032254469964666793,
     "template": "spDR2-029",
     "margin": 22.612345131421034
-   }
+   },
+   "good_pixels": 3508,
+   "pixels": 3828
   },
   {
    "class": "SKY",
@@ -3787,7 +3989,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.6579032392157593
-   }
+   },
+   "good_pixels": 3540,
+   "pixels": 3829
   },
   {
    "class": "SKY",
@@ -3824,7 +4028,9 @@
     "z_error": null,
     "template": null,
     "margin": 7.985608926439712
-   }
+   },
+   "good_pixels": 3498,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -3861,7 +4067,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.5386093164497456
-   }
+   },
+   "good_pixels": 3443,
+   "pixels": 3831
   },
   {
    "class": "SKY",
@@ -3898,7 +4106,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.328363756188404
-   }
+   },
+   "good_pixels": 3560,
+   "pixels": 3833
   },
   {
    "class": "SKY",
@@ -3935,7 +4145,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.0846944701681007
-   }
+   },
+   "good_pixels": 3585,
+   "pixels": 3815
   },
   {
    "class": "SKY",
@@ -3972,7 +4184,9 @@
     "z_error": null,
     "template": null,
     "margin": 10.609631313537543
-   }
+   },
+   "good_pixels": 2073,
+   "pixels": 3827
   },
   {
    "class": "SKY",
@@ -4009,7 +4223,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.3585016514659376
-   }
+   },
+   "good_pixels": 2071,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -4046,7 +4262,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.5354331927712845
-   }
+   },
+   "good_pixels": 3594,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -4083,7 +4301,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.0940830910119725
-   }
+   },
+   "good_pixels": 3539,
+   "pixels": 3827
   },
   {
    "class": "SKY",
@@ -4120,7 +4340,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.04345371735990611
-   }
+   },
+   "good_pixels": 3575,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -4157,7 +4379,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.66023870197054
-   }
+   },
+   "good_pixels": 3456,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -4194,7 +4418,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.492932346498513
-   }
+   },
+   "good_pixels": 3685,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -4231,7 +4457,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.655643042300884
-   }
+   },
+   "good_pixels": 2079,
+   "pixels": 3828
   },
   {
    "class": "SKY",
@@ -4268,7 +4496,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.8624258307858508
-   }
+   },
+   "good_pixels": 3669,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -4305,7 +4535,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.148669875528718
-   }
+   },
+   "good_pixels": 3621,
+   "pixels": 3836
   },
   {
    "class": "SKY",
@@ -4342,7 +4574,9 @@
     "z_error": 0.00049986208708458,
     "template": "spDR2-029",
     "margin": 8.084335523890097
-   }
+   },
+   "good_pixels": 3654,
+   "pixels": 3838
   },
   {
    "class": "SKY",
@@ -4379,7 +4613,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.48112833373945
-   }
+   },
+   "good_pixels": 3643,
+   "pixels": 3836
   },
   {
    "class": "SKY",
@@ -4416,7 +4652,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.081009595013704
-   }
+   },
+   "good_pixels": 3638,
+   "pixels": 3833
   },
   {
    "class": "SKY",
@@ -4453,7 +4691,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.494714407712003
-   }
+   },
+   "good_pixels": 3664,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -4490,7 +4730,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.1483849442099583
-   }
+   },
+   "good_pixels": 3548,
+   "pixels": 3836
   },
   {
    "class": "SKY",
@@ -4527,7 +4769,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.4609369598397244
-   }
+   },
+   "good_pixels": 3507,
+   "pixels": 3845
   },
   {
    "class": "SKY",
@@ -4564,7 +4808,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.6959948326554564
-   }
+   },
+   "good_pixels": 3530,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -4601,7 +4847,9 @@
     "z_error": 0.0010928265205737257,
     "template": "spDR2-029",
     "margin": 20.2983100318273
-   }
+   },
+   "good_pixels": 3463,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -4638,7 +4886,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.35378681301854975
-   }
+   },
+   "good_pixels": 3572,
+   "pixels": 3829
   },
   {
    "class": "SKY",
@@ -4675,7 +4925,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.6719277104015635
-   }
+   },
+   "good_pixels": 3527,
+   "pixels": 3833
   },
   {
    "class": "SKY",
@@ -4712,7 +4964,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.740055530449439
-   }
+   },
+   "good_pixels": 3513,
+   "pixels": 3835
   },
   {
    "class": "SKY",
@@ -4749,7 +5003,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.3018607875801216
-   }
+   },
+   "good_pixels": 3557,
+   "pixels": 3814
   },
   {
    "class": "SKY",
@@ -4786,7 +5042,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.065957655012511
-   }
+   },
+   "good_pixels": 3434,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -4823,7 +5081,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.09164970336893496
-   }
+   },
+   "good_pixels": 3584,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -4860,7 +5120,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.43709259200955586
-   }
+   },
+   "good_pixels": 3476,
+   "pixels": 3813
   },
   {
    "class": "SKY",
@@ -4897,7 +5159,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.2682011688430936
-   }
+   },
+   "good_pixels": 3481,
+   "pixels": 3823
   },
   {
    "class": "SKY",
@@ -4934,7 +5198,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.4508078969623597
-   }
+   },
+   "good_pixels": 3551,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -4971,7 +5237,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.5482983101367243
-   }
+   },
+   "good_pixels": 3512,
+   "pixels": 3833
   },
   {
    "class": "SKY",
@@ -5008,7 +5276,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.736839621704311
-   }
+   },
+   "good_pixels": 3511,
+   "pixels": 3829
   },
   {
    "class": "SKY",
@@ -5045,7 +5315,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.119857486222463
-   }
+   },
+   "good_pixels": 3553,
+   "pixels": 3835
   },
   {
    "class": "SKY",
@@ -5082,7 +5354,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.681682764087089
-   }
+   },
+   "good_pixels": 2084,
+   "pixels": 3835
   },
   {
    "class": "SKY",
@@ -5119,7 +5393,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.0375978083103305
-   }
+   },
+   "good_pixels": 3562,
+   "pixels": 3817
   },
   {
    "class": "SKY",
@@ -5156,7 +5432,9 @@
     "z_error": 0.0007915680498629468,
     "template": "spDR2-028",
     "margin": 1.15553654763643
-   }
+   },
+   "good_pixels": 3565,
+   "pixels": 3825
   },
   {
    "class": "SKY",
@@ -5193,7 +5471,9 @@
     "z_error": 0.0002659146021356891,
     "template": "spDR2-029",
     "margin": 15.69132666008137
-   }
+   },
+   "good_pixels": 3552,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -5230,7 +5510,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.1512711767848955
-   }
+   },
+   "good_pixels": 3556,
+   "pixels": 3831
   },
   {
    "class": "SKY",
@@ -5267,7 +5549,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.146471784994956
-   }
+   },
+   "good_pixels": 2082,
+   "pixels": 3816
   },
   {
    "class": "SKY",
@@ -5304,7 +5588,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.2691383728132593
-   }
+   },
+   "good_pixels": 3486,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -5341,7 +5627,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.6716785022092004
-   }
+   },
+   "good_pixels": 3457,
+   "pixels": 3827
   },
   {
    "class": "SKY",
@@ -5378,7 +5666,9 @@
     "z_error": null,
     "template": null,
     "margin": 7.712940374058963
-   }
+   },
+   "good_pixels": 2062,
+   "pixels": 3543
   },
   {
    "class": "SKY",
@@ -5415,7 +5705,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.3370282309896364
-   }
+   },
+   "good_pixels": 3612,
+   "pixels": 3839
   },
   {
    "class": "SKY",
@@ -5452,7 +5744,9 @@
     "z_error": 0.00016306290829724992,
     "template": "spDR2-029",
     "margin": 162.68082527119157
-   }
+   },
+   "good_pixels": 3640,
+   "pixels": 3827
   },
   {
    "class": "SKY",
@@ -5489,7 +5783,9 @@
     "z_error": 0.00011665080378070251,
     "template": "spDR2-024",
     "margin": 11.555858139587954
-   }
+   },
+   "good_pixels": 3605,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -5526,7 +5822,9 @@
     "z_error": 0.0002868817185405631,
     "template": "spDR2-029",
     "margin": 35.01445554754029
-   }
+   },
+   "good_pixels": 3490,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -5563,7 +5861,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.6785689398706722
-   }
+   },
+   "good_pixels": 3539,
+   "pixels": 3815
   },
   {
    "class": "SKY",
@@ -5600,7 +5900,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.1028562256013004
-   }
+   },
+   "good_pixels": 2084,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -5637,7 +5939,9 @@
     "z_error": 0.00020474231376073945,
     "template": "spDR2-023",
     "margin": 10.123692489208558
-   }
+   },
+   "good_pixels": 3580,
+   "pixels": 3823
   },
   {
    "class": "SKY",
@@ -5674,7 +5978,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.3343622422324053
-   }
+   },
+   "good_pixels": 3391,
+   "pixels": 3831
   },
   {
    "class": "SKY",
@@ -5711,7 +6017,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.304981958487211
-   }
+   },
+   "good_pixels": 3360,
+   "pixels": 3818
   },
   {
    "class": "SKY",
@@ -5748,7 +6056,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.685709766268655
-   }
+   },
+   "good_pixels": 3594,
+   "pixels": 3825
   },
   {
    "class": "SKY",
@@ -5785,7 +6095,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.181613074931363
-   }
+   },
+   "good_pixels": 3510,
+   "pixels": 3823
   },
   {
    "class": "SKY",
@@ -5822,7 +6134,9 @@
     "z_error": null,
     "template": null,
     "margin": 13.359692103522942
-   }
+   },
+   "good_pixels": 3529,
+   "pixels": 3822
   },
   {
    "class": "SKY",
@@ -5859,7 +6173,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.11329238336765712
-   }
+   },
+   "good_pixels": 2077,
+   "pixels": 3826
   },
   {
    "class": "SKY",
@@ -5896,7 +6212,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.3155791228965956
-   }
+   },
+   "good_pixels": 3403,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -5933,7 +6251,9 @@
     "z_error": null,
     "template": null,
     "margin": 9.412379384763337
-   }
+   },
+   "good_pixels": 3509,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -5970,7 +6290,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.601667421720066
-   }
+   },
+   "good_pixels": 3454,
+   "pixels": 3812
   },
   {
    "class": "SKY",
@@ -6007,7 +6329,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.4901837729719727
-   }
+   },
+   "good_pixels": 3536,
+   "pixels": 3845
   },
   {
    "class": "SKY",
@@ -6044,7 +6368,9 @@
     "z_error": 0.00012312051181573105,
     "template": "spDR2-023",
     "margin": 10.76948329208306
-   }
+   },
+   "good_pixels": 3467,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -6081,7 +6407,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.384919862479496
-   }
+   },
+   "good_pixels": 3493,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -6118,7 +6446,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.1000104647839564
-   }
+   },
+   "good_pixels": 3510,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -6155,7 +6485,9 @@
     "z_error": 0.000332553217251492,
     "template": "spDR2-029",
     "margin": 11.30149688003246
-   }
+   },
+   "good_pixels": 3476,
+   "pixels": 3816
   },
   {
    "class": "SKY",
@@ -6192,7 +6524,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.511818955263541
-   }
+   },
+   "good_pixels": 3511,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -6229,7 +6563,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.345227240765466
-   }
+   },
+   "good_pixels": 3568,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -6266,7 +6602,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.344958379300095
-   }
+   },
+   "good_pixels": 3568,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -6303,7 +6641,9 @@
     "z_error": null,
     "template": null,
     "margin": 7.753635633688514
-   }
+   },
+   "good_pixels": 3559,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -6340,7 +6680,9 @@
     "z_error": 0.00016470540004827846,
     "template": "spDR2-032",
     "margin": 8.71303523233982
-   }
+   },
+   "good_pixels": 3572,
+   "pixels": 3835
   },
   {
    "class": "SKY",
@@ -6377,7 +6719,9 @@
     "z_error": null,
     "template": null,
     "margin": 9.456496717350015
-   }
+   },
+   "good_pixels": 3603,
+   "pixels": 3821
   },
   {
    "class": "SKY",
@@ -6414,7 +6758,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.7245424555314024
-   }
+   },
+   "good_pixels": 3494,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -6451,7 +6797,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.0
-   }
+   },
+   "good_pixels": 0,
+   "pixels": 3817
   },
   {
    "class": "SKY",
@@ -6488,7 +6836,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.236586252295968
-   }
+   },
+   "good_pixels": 3476,
+   "pixels": 3815
   },
   {
    "class": "SKY",
@@ -6525,7 +6875,9 @@
     "z_error": null,
     "template": null,
     "margin": 8.507821427206293
-   }
+   },
+   "good_pixels": 3391,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -6562,7 +6914,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.7282428817317452
-   }
+   },
+   "good_pixels": 3612,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -6599,7 +6953,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.2555078731815303
-   }
+   },
+   "good_pixels": 2071,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -6636,7 +6992,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.2616595361962517
-   }
+   },
+   "good_pixels": 3554,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -6673,7 +7031,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.187545289744957
-   }
+   },
+   "good_pixels": 3515,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -6710,7 +7070,9 @@
     "z_error": null,
     "template": null,
     "margin": 7.375152533536241
-   }
+   },
+   "good_pixels": 3481,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -6747,7 +7109,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.268394739489263
-   }
+   },
+   "good_pixels": 3467,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -6784,7 +7148,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.8040889248221053
-   }
+   },
+   "good_pixels": 3437,
+   "pixels": 3845
   },
   {
    "class": "SKY",
@@ -6821,7 +7187,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.822435667934741
-   }
+   },
+   "good_pixels": 3433,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -6858,7 +7226,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.4372547389696404
-   }
+   },
+   "good_pixels": 3599,
+   "pixels": 3824
   },
   {
    "class": "SKY",
@@ -6895,7 +7265,9 @@
     "z_error": null,
     "template": null,
     "margin": 10.828634753084962
-   }
+   },
+   "good_pixels": 3426,
+   "pixels": 3838
   },
   {
    "class": "SKY",
@@ -6932,7 +7304,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.0794265517326185
-   }
+   },
+   "good_pixels": 3641,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -6969,7 +7343,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.31555506291496
-   }
+   },
+   "good_pixels": 2054,
+   "pixels": 3807
   },
   {
    "class": "SKY",
@@ -7006,7 +7382,9 @@
     "z_error": null,
     "template": null,
     "margin": 7.207855921701304
-   }
+   },
+   "good_pixels": 3561,
+   "pixels": 3831
   },
   {
    "class": "SKY",
@@ -7043,7 +7421,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.099886002776822
-   }
+   },
+   "good_pixels": 3419,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -7080,7 +7460,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.977555444499327
-   }
+   },
+   "good_pixels": 3615,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -7117,7 +7499,9 @@
     "z_error": 0.00023634852636067179,
     "template": "spDR2-023",
     "margin": 1.9432040113671434
-   }
+   },
+   "good_pixels": 3528,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -7154,7 +7538,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.9708750106273207
-   }
+   },
+   "good_pixels": 3621,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -7191,7 +7577,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.7215030009378776
-   }
+   },
+   "good_pixels": 3365,
+   "pixels": 3818
   },
   {
    "class": "SKY",
@@ -7228,7 +7616,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.480862353038267
-   }
+   },
+   "good_pixels": 3507,
+   "pixels": 3839
   },
   {
    "class": "SKY",
@@ -7265,7 +7655,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.6768305959906851
-   }
+   },
+   "good_pixels": 1839,
+   "pixels": 3818
   },
   {
    "class": "SKY",
@@ -7302,7 +7694,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.7894226320356275
-   }
+   },
+   "good_pixels": 3458,
+   "pixels": 3806
   },
   {
    "class": "SKY",
@@ -7339,7 +7733,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.707414864171838
-   }
+   },
+   "good_pixels": 3560,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -7376,7 +7772,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.9644476925818175
-   }
+   },
+   "good_pixels": 3512,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -7413,7 +7811,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.5443349963138999
-   }
+   },
+   "good_pixels": 3531,
+   "pixels": 3839
   },
   {
    "class": "SKY",
@@ -7450,7 +7850,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.879234801337736
-   }
+   },
+   "good_pixels": 3645,
+   "pixels": 3835
   },
   {
    "class": "SKY",
@@ -7487,7 +7889,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.9658869817222957
-   }
+   },
+   "good_pixels": 3601,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -7524,7 +7928,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.5144912544681723
-   }
+   },
+   "good_pixels": 3715,
+   "pixels": 3835
   },
   {
    "class": "SKY",
@@ -7561,7 +7967,9 @@
     "z_error": null,
     "template": null,
     "margin": 8.066196419311696
-   }
+   },
+   "good_pixels": 3482,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -7598,7 +8006,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.094575256841802
-   }
+   },
+   "good_pixels": 3517,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -7635,7 +8045,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.739434600032574
-   }
+   },
+   "good_pixels": 2082,
+   "pixels": 3820
   },
   {
    "class": "SKY",
@@ -7672,7 +8084,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.5041169231842293
-   }
+   },
+   "good_pixels": 3321,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -7709,7 +8123,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.08465555879396547
-   }
+   },
+   "good_pixels": 3401,
+   "pixels": 3810
   },
   {
    "class": "SKY",
@@ -7746,7 +8162,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.29576589836912426
-   }
+   },
+   "good_pixels": 3583,
+   "pixels": 3816
   },
   {
    "class": "SKY",
@@ -7783,7 +8201,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.2803773103692357
-   }
+   },
+   "good_pixels": 3502,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -7820,7 +8240,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.5928489026481962
-   }
+   },
+   "good_pixels": 3551,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -7857,7 +8279,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.017695376576567
-   }
+   },
+   "good_pixels": 3634,
+   "pixels": 3829
   },
   {
    "class": "SKY",
@@ -7894,7 +8318,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.46657826657220625
-   }
+   },
+   "good_pixels": 3508,
+   "pixels": 3820
   },
   {
    "class": "SKY",
@@ -7931,7 +8357,9 @@
     "z_error": null,
     "template": null,
     "margin": 11.368578326618703
-   }
+   },
+   "good_pixels": 3584,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -7968,7 +8396,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.046562970975291
-   }
+   },
+   "good_pixels": 2079,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -8005,7 +8435,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.4736286077350638
-   }
+   },
+   "good_pixels": 3470,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -8042,7 +8474,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.64112189467874
-   }
+   },
+   "good_pixels": 2084,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -8079,7 +8513,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.508836036205474
-   }
+   },
+   "good_pixels": 3436,
+   "pixels": 3825
   },
   {
    "class": "SKY",
@@ -8116,7 +8552,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.2401201345701693
-   }
+   },
+   "good_pixels": 3448,
+   "pixels": 3807
   },
   {
    "class": "SKY",
@@ -8153,7 +8591,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.8793171539730036
-   }
+   },
+   "good_pixels": 3543,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -8190,7 +8630,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.1151517980694106
-   }
+   },
+   "good_pixels": 3501,
+   "pixels": 3832
   },
   {
    "class": "SKY",
@@ -8227,7 +8669,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.3532685384013732
-   }
+   },
+   "good_pixels": 3490,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -8264,7 +8708,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.8102778569764943
-   }
+   },
+   "good_pixels": 3424,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -8301,7 +8747,9 @@
     "z_error": null,
     "template": null,
     "margin": 8.754397148977269
-   }
+   },
+   "good_pixels": 3374,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -8338,7 +8786,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.1303956593714304
-   }
+   },
+   "good_pixels": 3581,
+   "pixels": 3850
   },
   {
    "class": "SKY",
@@ -8375,7 +8825,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.078214587004274
-   }
+   },
+   "good_pixels": 3508,
+   "pixels": 3822
   },
   {
    "class": "SKY",
@@ -8412,7 +8864,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.4753877285499275
-   }
+   },
+   "good_pixels": 2086,
+   "pixels": 3777
   },
   {
    "class": "SKY",
@@ -8449,7 +8903,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.21887319116459
-   }
+   },
+   "good_pixels": 2064,
+   "pixels": 3825
   },
   {
    "class": "SKY",
@@ -8486,7 +8942,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.886749938152379
-   }
+   },
+   "good_pixels": 3521,
+   "pixels": 3823
   },
   {
    "class": "SKY",
@@ -8523,7 +8981,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.1048870651585503
-   }
+   },
+   "good_pixels": 2064,
+   "pixels": 3808
   },
   {
    "class": "SKY",
@@ -8560,7 +9020,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.6408194028830483
-   }
+   },
+   "good_pixels": 3631,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -8597,7 +9059,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.345652899871978
-   }
+   },
+   "good_pixels": 3539,
+   "pixels": 3821
   },
   {
    "class": "SKY",
@@ -8634,7 +9098,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.8434021294391698
-   }
+   },
+   "good_pixels": 3646,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -8671,7 +9137,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.3022294937963412
-   }
+   },
+   "good_pixels": 3653,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -8708,7 +9176,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.2260299635820253
-   }
+   },
+   "good_pixels": 3519,
+   "pixels": 3833
   },
   {
    "class": "SKY",
@@ -8745,7 +9215,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.418636319163191
-   }
+   },
+   "good_pixels": 3455,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -8782,7 +9254,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.7593776527250533
-   }
+   },
+   "good_pixels": 3426,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -8819,7 +9293,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.1787278049846375
-   }
+   },
+   "good_pixels": 2070,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -8856,7 +9332,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.202000255852779
-   }
+   },
+   "good_pixels": 3446,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -8893,7 +9371,9 @@
     "z_error": null,
     "template": null,
     "margin": 12.439319597944785
-   }
+   },
+   "good_pixels": 3686,
+   "pixels": 3845
   },
   {
    "class": "SKY",
@@ -8930,7 +9410,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.289215893243727
-   }
+   },
+   "good_pixels": 2088,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -8967,7 +9449,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.629669245922683
-   }
+   },
+   "good_pixels": 2089,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -9004,7 +9488,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.320598677861061
-   }
+   },
+   "good_pixels": 3562,
+   "pixels": 3820
   },
   {
    "class": "SKY",
@@ -9041,7 +9527,9 @@
     "z_error": 0.0004462855010990993,
     "template": "spDR2-029",
     "margin": 8.591285552117217
-   }
+   },
+   "good_pixels": 3592,
+   "pixels": 3847
   },
   {
    "class": "SKY",
@@ -9078,7 +9566,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.2930137065168026
-   }
+   },
+   "good_pixels": 3650,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -9115,7 +9605,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.5389210680956502
-   }
+   },
+   "good_pixels": 3539,
+   "pixels": 3811
   },
   {
    "class": "SKY",
@@ -9152,7 +9644,9 @@
     "z_error": null,
     "template": null,
     "margin": 8.28942161671846
-   }
+   },
+   "good_pixels": 3464,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -9189,7 +9683,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.980336638562438
-   }
+   },
+   "good_pixels": 3426,
+   "pixels": 3821
   },
   {
    "class": "SKY",
@@ -9226,7 +9722,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.4574866524511787
-   }
+   },
+   "good_pixels": 3692,
+   "pixels": 3829
   },
   {
    "class": "SKY",
@@ -9263,7 +9761,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.909090209513726
-   }
+   },
+   "good_pixels": 3540,
+   "pixels": 3843
   },
   {
    "class": "SKY",
@@ -9300,7 +9800,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.22882885537072717
-   }
+   },
+   "good_pixels": 3497,
+   "pixels": 3838
   },
   {
    "class": "SKY",
@@ -9337,7 +9839,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.08184982266874385
-   }
+   },
+   "good_pixels": 3475,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -9374,7 +9878,9 @@
     "z_error": 0.00018146315528568203,
     "template": "spDR2-032",
     "margin": 6.920115216734548
-   }
+   },
+   "good_pixels": 3513,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -9411,7 +9917,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.0342065993608323
-   }
+   },
+   "good_pixels": 2057,
+   "pixels": 3804
   },
   {
    "class": "SKY",
@@ -9448,7 +9956,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.502867587343781
-   }
+   },
+   "good_pixels": 3567,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -9485,7 +9995,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.5749763306307685
-   }
+   },
+   "good_pixels": 3549,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -9522,7 +10034,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.4810248560638186
-   }
+   },
+   "good_pixels": 3587,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -9559,7 +10073,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.0438353394072521
-   }
+   },
+   "good_pixels": 3464,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -9596,7 +10112,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.0392741104251595
-   }
+   },
+   "good_pixels": 2084,
+   "pixels": 3838
   },
   {
    "class": "SKY",
@@ -9633,7 +10151,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.1437876394811166
-   }
+   },
+   "good_pixels": 3597,
+   "pixels": 3836
   },
   {
    "class": "SKY",
@@ -9670,7 +10190,9 @@
     "z_error": 0.00048549256707251055,
     "template": "spDR2-032",
     "margin": 3.5188560001693965
-   }
+   },
+   "good_pixels": 3567,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -9707,7 +10229,9 @@
     "z_error": 0.0013341512044764987,
     "template": "spDR2-030",
     "margin": 16.81352658434521
-   }
+   },
+   "good_pixels": 3555,
+   "pixels": 3803
   },
   {
    "class": "SKY",
@@ -9744,7 +10268,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.32685284601445
-   }
+   },
+   "good_pixels": 3355,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -9781,7 +10307,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.4342710469921016
-   }
+   },
+   "good_pixels": 3454,
+   "pixels": 3830
   },
   {
    "class": "SKY",
@@ -9818,7 +10346,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.840967565527807
-   }
+   },
+   "good_pixels": 3438,
+   "pixels": 3829
   },
   {
    "class": "SKY",
@@ -9855,7 +10385,9 @@
     "z_error": 0.0003241822923786253,
     "template": "spDR2-029",
     "margin": 8.6259930754413
-   }
+   },
+   "good_pixels": 3582,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -9892,7 +10424,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.09627927481469101
-   }
+   },
+   "good_pixels": 3520,
+   "pixels": 3802
   },
   {
    "class": "SKY",
@@ -9929,7 +10463,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.4986671291808698
-   }
+   },
+   "good_pixels": 3581,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -9966,7 +10502,9 @@
     "z_error": null,
     "template": null,
     "margin": 8.99496801551675
-   }
+   },
+   "good_pixels": 3427,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -10003,7 +10541,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.0628581816521763
-   }
+   },
+   "good_pixels": 3472,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -10040,7 +10580,9 @@
     "z_error": null,
     "template": null,
     "margin": 8.675634111867328
-   }
+   },
+   "good_pixels": 3416,
+   "pixels": 3844
   },
   {
    "class": "SKY",
@@ -10077,7 +10619,9 @@
     "z_error": null,
     "template": null,
     "margin": 3.0049352422821816
-   }
+   },
+   "good_pixels": 3448,
+   "pixels": 3848
   },
   {
    "class": "SKY",
@@ -10114,7 +10658,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.9562124806198824
-   }
+   },
+   "good_pixels": 3458,
+   "pixels": 3851
   },
   {
    "class": "SKY",
@@ -10151,7 +10697,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.49914272129690573
-   }
+   },
+   "good_pixels": 3454,
+   "pixels": 3823
   },
   {
    "class": "SKY",
@@ -10188,7 +10736,9 @@
     "z_error": 0.00028012165621180157,
     "template": "spDR2-029",
     "margin": 121.06268370802104
-   }
+   },
+   "good_pixels": 3540,
+   "pixels": 3841
   },
   {
    "class": "SKY",
@@ -10225,7 +10775,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.597050710621776
-   }
+   },
+   "good_pixels": 2090,
+   "pixels": 3834
   },
   {
    "class": "SKY",
@@ -10262,7 +10814,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.236464548252188
-   }
+   },
+   "good_pixels": 3599,
+   "pixels": 3831
   },
   {
    "class": "SKY",
@@ -10299,7 +10853,9 @@
     "z_error": null,
     "template": null,
     "margin": 4.145471434630897
-   }
+   },
+   "good_pixels": 3510,
+   "pixels": 3814
   },
   {
    "class": "SKY",
@@ -10336,7 +10892,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.254376966273723
-   }
+   },
+   "good_pixels": 3584,
+   "pixels": 3828
   },
   {
    "class": "SKY",
@@ -10373,7 +10931,9 @@
     "z_error": 0.00031426652555760514,
     "template": "spDR2-030",
     "margin": 19.802916393001972
-   }
+   },
+   "good_pixels": 3552,
+   "pixels": 3842
   },
   {
    "class": "SKY",
@@ -10410,7 +10970,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.881556926550628
-   }
+   },
+   "good_pixels": 3517,
+   "pixels": 3845
   },
   {
    "class": "SKY",
@@ -10447,7 +11009,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.5922093319496273
-   }
+   },
+   "good_pixels": 3514,
+   "pixels": 3840
   },
   {
    "class": "SKY",
@@ -10484,7 +11048,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.8838683191576635
-   }
+   },
+   "good_pixels": 3628,
+   "pixels": 3837
   },
   {
    "class": "SKY",
@@ -10521,7 +11087,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.057473022197172
-   }
+   },
+   "good_pixels": 3502,
+   "pixels": 3836
   },
   {
    "class": "SKY",
@@ -10558,7 +11126,9 @@
     "z_error": 0.0011730039035057638,
     "template": "spDR2-031",
     "margin": 1.8026841776045117
-   }
+   },
+   "good_pixels": 3651,
+   "pixels": 3839
   },
   {
    "class": "SKY",
@@ -10595,7 +11165,9 @@
     "z_error": null,
     "template": null,
     "margin": 9.277334732323633
-   }
+   },
+   "good_pixels": 3470,
+   "pixels": 3826
   },
   {
    "class": "SKY",
@@ -10632,7 +11204,9 @@
     "z_error": null,
     "template": null,
     "margin": 1.7101773622142602
-   }
+   },
+   "good_pixels": 3604,
+   "pixels": 3839
   },
   {
    "class": "SKY",
@@ -10669,7 +11243,9 @@
     "z_error": null,
     "template": null,
     "margin": 5.632936165452348
-   }
+   },
+   "good_pixels": 2073,
+   "pixels": 3831
   },
   {
    "class": "SKY",
@@ -10706,7 +11282,9 @@
     "z_error": null,
     "template": null,
     "margin": 6.1093881687666745
-   }
+   },
+   "good_pixels": 3483,
+   "pixels": 3846
   },
   {
    "class": "SKY",
@@ -10743,7 +11321,9 @@
     "z_error": null,
     "template": null,
     "margin": 0.9325556054266917
-   }
+   },
+   "good_pixels": 1682,
+   "pixels": 3674
   },
   {
    "class": "SKY",
@@ -10780,7 +11360,9 @@
     "z_error": null,
     "template": null,
     "margin": 2.8086794714540364
-   }
+   },
+   "good_pixels": 3474,
+   "pixels": 3853
   }
  ]
 }

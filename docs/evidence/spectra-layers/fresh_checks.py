@@ -63,6 +63,12 @@ def select() -> None:
     (HERE / "fresh-selection.json").write_text(json.dumps(out, indent=0) + "\n")
 
 
+def with_pixels(data: Path, templates: list[Any], row: dict[str, Any]) -> dict[str, Any]:
+    """The analysis of a file, with its count of pixels that the reader keeps and of all pixels."""
+    weight = s.read(data, row).weight
+    return {**s.analyze(data, templates, row), "good_pixels": int((weight > 0).sum()), "pixels": len(weight)}
+
+
 def velocity(row: dict[str, Any]) -> tuple[float, float]:
     """Difference from the reference and its stated error, km/s."""
     verdict = row["verdict"]
@@ -83,7 +89,7 @@ def evaluate(data: Path) -> None:
     s.rows = lambda split: rows
     s.fetch(data, "fresh")
     templates = s.load_templates(data / "templates")
-    results = parallel.ordered_map(partial(s.analyze, data, templates), rows, min_items=2)
+    results = parallel.ordered_map(partial(with_pixels, data, templates), rows, min_items=2)
     known, record = offsets(), {}
     sky = [r for r in results if r["class"] == "SKY"]
     named = [r["verdict"]["label"] for r in sky if r["verdict"]["label"] != UNDECIDED]
@@ -91,6 +97,10 @@ def evaluate(data: Path) -> None:
     record["sky"] = {
         "n": len(sky),
         "classified": len(named),
+        "under_2500_good_pixels": sum(r["good_pixels"] < 2500 for r in sky),
+        "classified_under_2500_good_pixels": sum(
+            r["good_pixels"] < 2500 and r["verdict"]["label"] != UNDECIDED for r in sky
+        ),
         "as": {k: named.count(k) for k in sorted(set(named))},
         "chi_square_gain_percentiles_50_90_99": [round(float(v), 1) for v in np.percentile(delta, [50, 90, 99])],
     }

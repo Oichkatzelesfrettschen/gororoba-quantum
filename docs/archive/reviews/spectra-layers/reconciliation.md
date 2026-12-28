@@ -41,3 +41,14 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | The factor holds for scattered masks alone | agy | accepted; stated |
 | The selection script was committed after its list | deepseek | boundary: the list and the predictions came before the files; the rule is in the list itself |
 | Real repeat exposures, low-signal spectra, and a fixed inclination were never tried | agy | open: next checks of the program |
+| Warning flags remove good pixels: a star with `zwarning = 0` loses all of them | agy, as suspicion | confirmed on the files: 51 of 380 spectra keep fewer than 2,500 pixels; stated, and open as a next step, since it changes the threshold's calibration |
+| Thresholds of 48, 68 and 175 by the rule on empty fibers; one threshold a class | agy | the values are stated; thresholds a class are open with the mask |
+| Correlated noise alone raises the threshold to 30 to 68 | agy | stated as the reader's simulation |
+| The strongest sky answer is a real source | agy | stated with both redshifts, 0.119 and 0.115 |
+| Pixel counts of the sky fibers are in no record | both | fixed: fresh-checks.json holds them |
+| Test E keeps the template fixed | agy | stated |
+| The sky rule changed after the prediction | agy | stated in predictions.md; no file had been fetched |
+| Four starts where the prediction names eight | deepseek | the protocol is amended in PREDICTION.md |
+| The draw of the disks has no row in the seed ledger | deepseek | fixed: an owned row |
+| The covariance check of ten disks is not retained | deepseek | stated as such |
+| The widening uses the nominal share of kept pixels | agy | boundary: with 14,400 pixels a disk's share differs from it by about 0.004 |
