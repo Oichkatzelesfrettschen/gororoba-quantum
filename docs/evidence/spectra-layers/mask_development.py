@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""What each SPPIXMASK bit does to the 380 files already read, and whether BRIGHTSKY pixels help: mask-development.json.
+"""Which pixels of the 380 files already read carry each named SPPIXMASK bit in the and_mask, how noisy they are, and
+whether BRIGHTSKY pixels help: mask-development.json.
 
   mask_development.py --data DIR     DIR holds the templates and the `lite` files of both earlier selections
 
@@ -33,9 +34,11 @@ from spectra.record import fatal_pixels, make_record  # noqa: E402
 from spectra.redshift import Template, load_templates  # noqa: E402
 
 BITS = {
-    **{"BADTRACE": 1, "BADFLAT": 2, "BADARC": 3, "MANYBADCOLUMNS": 4, "NEARBADPIXEL": 16, "LOWFLAT": 17},
-    **{"FULLREJECT": 18, "PARTIALREJECT": 19, "SCATTEREDLIGHT": 20, "NOSKY": 22, "BRIGHTSKY": 23, "COMBINEREJ": 25},
-    **{"BADFLUXFACTOR": 26, "BADSKYCHI": 27, "REDMONSTER": 28},
+    **{"NOPLUG": 0, "BADTRACE": 1, "BADFLAT": 2, "BADARC": 3, "MANYBADCOLUMNS": 4, "MANYREJECTED": 5, "LARGESHIFT": 6},
+    **{"BADSKYFIBER": 7, "NEARWHOPPER": 8, "WHOPPER": 9, "SMEARIMAGE": 10, "SMEARHIGHSN": 11, "SMEARMEDSN": 12},
+    **{"NEARBADPIXEL": 16, "LOWFLAT": 17, "FULLREJECT": 18, "PARTIALREJECT": 19, "SCATTEREDLIGHT": 20, "CROSSTALK": 21},
+    **{"NOSKY": 22, "BRIGHTSKY": 23, "NODATA": 24, "COMBINEREJ": 25, "BADFLUXFACTOR": 26, "BADSKYCHI": 27},
+    **{"REDMONSTER": 28},
 }
 BRIGHTSKY = 1 << BITS["BRIGHTSKY"]
 RULES = ("any bit", "fatal", "fatal and BRIGHTSKY")
@@ -100,6 +103,8 @@ def main() -> None:
     out["good_pixels_with_bit"] = {k: sum(c["bits"][k] for c, _ in counted) for k in BITS}
     out["files_under_2500"] = {k: sum(c["good"][k] < study.FEW_PIXELS for c, _ in counted) for k in RULES}
     out["median_good_pixels"] = {k: float(np.median([c["good"][k] for c, _ in counted])) for k in RULES}
+    lost = [c["good"]["fatal"] - c["good"]["fatal and BRIGHTSKY"] for c, _ in counted]
+    out["median_pixels_a_file_lost_to_BRIGHTSKY"] = float(np.median(lost))
     out["sky_noise_over_error"] = {}
     for name in ("no bit", *BITS):
         values = np.concatenate([n[name] for _, n in counted if n])
