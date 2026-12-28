@@ -26,10 +26,13 @@ from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq, least_squares
 from scipy.stats import chi2
 
-# before any import that puts gororoba_quantum on the path, which holds a rebound.py of its own
-import rebound
-
 HERE = Path(__file__).resolve().parent
+# gororoba_quantum holds a rebound.py of its own, and a pool worker starts with that directory on its path.
+_path = sys.path[:]
+sys.path[:] = [p for p in _path if Path(p).resolve() != HERE.parents[2] / "gororoba_quantum"]
+import rebound  # noqa: E402
+
+sys.path[:] = _path
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "blind-s19-ccd4" / "astrometry"))
 import blind_s19_ccd4_astrometry as a  # noqa: E402

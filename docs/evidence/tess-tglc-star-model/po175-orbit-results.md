@@ -8,7 +8,7 @@ or new JPL ephemeris was fetched. The images were already opened, so nothing her
 The values here are those of a repair made with the first values known, under the record's last addendum. The times were TAI read as UTC, a season
 took the time of one exposure, the tie error left out the scatter between exposures and the plate check counted stars of a stacked image more than
 once. The first run's tables are in [before-repair/](blind-s19-ccd3/po175-orbit/before-repair/), and
-[repair.tsv](blind-s19-ccd3/po175-orbit/repair.tsv) sets each of their values beside its value now.
+[repair.tsv](blind-s19-ccd3/po175-orbit/repair.tsv) sets the values of seven of them beside the values now.
 
 Pan-STARRS1 gives five places of 2018 PO175, 2010 to 2014, that agree with the orbit of the published ZTF places within that orbit's error (chi-square
 8.8 on 10). With them the errors of the eccentricity, inclination and node shrink by factors of 5.1, 4.7 and 3.4, and that of the semimajor axis by
@@ -168,7 +168,7 @@ correlation that this weighting assumes: the pair correlation within a night is 
 
 North offsets by apparition, arcsec (`north.tsv`). The first column is against the earlier daily-spline track.
 
-| Apparition | Against the daily track | Daily track less exact | Image coordinates (Gaia) | Rest |
+| Apparition | Against the daily track | Exact track less daily | Image coordinates (Gaia) | Rest |
 |---|---|---|---|---|
 | 2010-11 | 0.437 | 0.195 | 0.177 | 0.065 +- 0.050 |
 | 2011-12 | 0.296 | 0.212 | 0.161 | -0.077 +- 0.055 |
@@ -182,7 +182,7 @@ North offsets by apparition, arcsec (`north.tsv`). The first column is against t
 - **A plate offset.** The stars move with the body. Stars fitted on the raw pixels of the warps sit -0.16 east, 0.17 north of Gaia in this field and
   -0.19, 0.17 about 2007 XV50; on the stacked images -0.15, 0.16 and -0.18, 0.17. The DR2 catalog places of the same survey sit within 0.002
   (`plate.tsv`, read after the opening). The offset belongs to the coordinates of the images and not to the stack code.
-- **A wrong orbit** is not needed: the control shows the same two terms (`places.tsv`, 2007 XV50: the daily track less exact, the negative of
+- **A wrong orbit** is not needed: the control shows the same two terms (`places.tsv`, 2007 XV50: the exact track less the daily one, the negative of
   `spline_north`, 0.12 to 0.15; `gaia_north` 0.06 to 0.25), the rest is -0.010 +- 0.030, and the ZTF orbit agrees with JPL in north within its error
   (`north.tsv`).
 - **Timing or light time** shifts a body along its motion in proportion to its north rate, -0.07 to -1.11 arcsec an hour across the apparitions. Read on

@@ -47,6 +47,10 @@ class MapTest(unittest.TestCase):
         sector, images = synthetic((4.75, 0.0))
         values, _, _ = ps.map_scores(sector, images, np.zeros(2), 1.0)
         self.assertTrue(ps.fit_peak(values)["edge"])
+        # A peak on the limit itself is inside: the sector 59 peak was admitted by this side of the rule.
+        sector, images = synthetic((ps.EDGE_LIMIT, 0.0))
+        values, _, _ = ps.map_scores(sector, images, np.zeros(2), 1.0)
+        self.assertFalse(ps.fit_peak(values)["edge"])
 
     def test_strength_rule_counts_displaced_maps(self) -> None:
         displaced = np.arange(64.0)

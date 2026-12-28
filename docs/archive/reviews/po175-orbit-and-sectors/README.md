@@ -48,3 +48,25 @@ First reader: agy, Neon high, on d14d8bc15. Each finding was tested against the 
 The last reader of the disk review asked that the two fitters be called what they are. Row O-10 now says that they share the residual, the solver
 and the covariance. The first reader's own fit agreed with the elements and is not retained. No mutation test of the orbit code was run by a
 checker; the author's planted defects are in the test files.
+
+## Second reader
+
+opencode, deepseek-v4.1-flash at high effort, on the head that answers the first reader. Its verdict was to fix first.
+
+| Finding | Disposition |
+| --- | --- |
+| "Localizes the body" contradicts the sector 59 distance | Fixed: the rule accepts a peak |
+| The column "Daily track less exact" has the opposite sign | Fixed: it is the exact track less the daily one; the numbers stand |
+| `repair.tsv` does not cover every table of the first run | Fixed: seven tables |
+| The 2.4e-6 has no retained key | Fixed: the text names the tolerance that the check enforces |
+| The north error and the detection limit of a season are untested | Fixed |
+| The edge limit itself is untested | Fixed: a peak on the limit is inside |
+| Other tests accept some wrong code; distortion terms and `load_strip` are untested | Boundary: not covered |
+| The controls overlap or share the pipeline | Boundary: stated in the results |
+| The Pan-STARRS1 errors have no outside check | Boundary: stated; a fit that leaves out a season is `not run` |
+
+## Found while answering
+
+With two workers the orbit fit failed: a pool worker took the package's own `rebound.py` for the installed library. Earlier runs used one worker.
+The import now leaves the package's directory out, a test holds it, and the sector distances come out unchanged with two workers.
+

@@ -16,7 +16,7 @@ Numbers come from [blind-s19-ccd3/po175-sector/](blind-s19-ccd3/po175-sector/) u
   maxima by 0.49, which is 0.32 in D.  That is one background and one reversed search.  Two of the other three
   backgrounds put the same forward peak below their own largest reversed maximum (V4k3 7.25 against 7.83, V4k10 7.15
   against 8.21).
-- The registered map rule localizes the body in sectors 59 and 86 and not in sector 73.
+- The registered map rule accepts a peak in sectors 59 and 86 and none in sector 73.
 - The sector 59 position lies 87 arcsec from the orbit fitted to the ZTF places, about 1560 times that orbit's error.
   The rule passed a peak that is not the body.  The sector 86 position lies 27 arcsec from the orbit, hundreds of the
   orbit's errors and 1.6 of its own stated radii, so it measures nothing the orbit does not already know better.  No
@@ -189,7 +189,7 @@ The rules are the addendum of the record.
 | R-1, noise maximum | core D 4.16 to 4.18; D3 = D2 at 6.0 to 6.2; 20 to 44 maxima pass; backgrounds D within 0.1 of 4.59 | 4.17; 6.13; 27; 4.56 | holds |
 | R-2, repeated controls | detector D 3.82 over all pairs; no other version changes | 3.82; none changes | holds |
 | R-3, the check | the record passes; a change of 0.001 fails | passes; fails | holds |
-| R-4, false localization | 2, 3, 2; maxima within 1e-5 | 2, 3, 2; within 2.4e-6 | holds |
+| R-4, false localization | 2, 3, 2; maxima within 1e-5 | 2, 3, 2; within the 1e-5 that the check allows | holds |
 | R-5, orbit distance | major axis 0.06 to 0.10 and 0.09 to 0.15; orbit to JPL under 1; over 500 and 150 sigma | 0.080, 0.121; 0.03, 0.04; 1559, at least 227 | holds |
 
 ## Open

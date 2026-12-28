@@ -109,6 +109,19 @@ def test_the_stated_place_is_the_track_less_the_tie_with_both_errors():
     require(abs(float(out["ra"]) - (56.0 + 1.2 / 3600 / 0.5)) < 1e-7)
     require(abs(float(out["dec"]) - (60.0 + 0.4 / 3600)) < 1e-7)
     require(out["sigma_east"] == f"{math.hypot(math.sqrt(2) * 0.05, 0.03):.3f}")
+    (tied,) = stack.finish([row | {"gaia_north_error": "0.09"}], 1.0)
+    require(tied["sigma_north"] == f"{math.hypot(math.sqrt(2) * 0.05, 0.09):.3f}")
+    (faint,) = stack.finish([row | {"S": "2.99"}], 1.0)
+    require((faint["sigma_east"], faint["sigma_north"]) == ("nan", "nan"))
+
+
+def test_the_orbit_fit_takes_the_installed_rebound_with_the_package_on_the_path():
+    package = HERE.parents[2] / "gororoba_quantum"
+    pytest.importorskip("assist")
+    code = f"import sys; sys.path[:0] = [{str(package)!r}, {str(HERE)!r}]; "
+    code += "import po175_orbit_fit as f; f.rebound.Simulation()"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, check=False)
+    require(done.returncode == 0)
 
 
 def test_a_planted_plate_offset_is_read_from_the_stars(tmp_path):
@@ -163,9 +176,9 @@ for o, n in zip(obs, f.b.places(truth, days, site)):
     o["ra"] = float(np.degrees(np.arctan2(n[1], n[0])) % 360)
     o["dec"] = float(np.degrees(np.arcsin(n[2])))
 want = f.elements(f.at_epoch("B", truth))
-out = {}
+out, fitted = {}, {}
 for name in ("A", "B"):
-    result = f.fit(name, obs)
+    result = fitted[name] = f.fit(name, obs)
     value, error = f.element_errors(name, result)
     gap = value - want
     gap[3:6] = (gap[3:6] + 180.0) % 360.0 - 180.0
@@ -182,7 +195,7 @@ night = [{"mjd": m, "se": 0.1, "sn": 0.1} for m in (58000.2, 58000.3, 58001.2)]
 out["night"] = [o["se"] for o in f.by_night(night)]
 out["pairs"] = f.night_correlation(night, np.array([[0.1, 0.1], [0.1, -0.1], [0.1, 0.1]]))[0].tolist()
 # the gap from the orbit over a season: a linear one leaves nothing at the weighted mean time, a curved one does
-state = f.fit("A", obs)
+state = fitted["A"]
 times = [55450.0, 55480.0, 55570.0]
 look = [{"data": "PS1", "station": "F51", "mjd": m, "ra": 0.0, "dec": 0.0, "se": 1.0, "sn": 1.0} for m in times]
 model = f.lines_a(state["state"], *f.sites_a(look))
