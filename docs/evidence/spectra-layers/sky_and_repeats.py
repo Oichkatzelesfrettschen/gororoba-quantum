@@ -417,6 +417,11 @@ def judge_science(rows: list[Row], model: calibration.Calibration) -> Row:
             cell: Row = {"n": len(mine), "class_right": len(right), "redshift_right": sum(near)}
             cell["undecided"] = sum(v.label == UNDECIDED for v in verdicts)
             cell["other_class"] = dict(Counter(v.label for v in verdicts if v.label not in (kind, UNDECIDED)))
+            cell["other_class_redshift_right"] = sum(
+                abs(v.best.z - r["z"]) < NEAR * (1 + r["z"])
+                for r, v in zip(mine, verdicts, strict=True)
+                if v.best is not None and v.label not in (kind, UNDECIDED)
+            )
             cell["best_fit_redshift_right"] = sum(
                 abs(max(r["best"].values(), key=lambda f: f.delta).z - r["z"]) < NEAR * (1 + r["z"]) for r in mine
             )

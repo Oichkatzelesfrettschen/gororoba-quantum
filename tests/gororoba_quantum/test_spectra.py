@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import importlib.util
+import json
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -323,3 +324,20 @@ def test_the_error_of_two_noise_draws_covers_their_difference() -> None:
     other = [{**p, "fits": [p["fits"][0], dataclasses.replace(p["fits"][1], template="b")]} for p in pairs_of(1.0)]
     if module.coverage(other, model_of({"star": (0.0, 30.0), "b": (0.0, 30.0)}))["median_error_kms"] < 40:
         raise AssertionError("two templates share no offset, and its error is missing")
+
+
+def test_the_retained_fits_replay_the_calibration_and_the_verdicts() -> None:
+    module = study()
+    record = json.loads(calibration.PATH.read_text(encoding="utf-8"))
+    if module.calibrate(module.fitted("calibration")) != record:
+        raise AssertionError("fits-calibration.tsv does not give the calibration of the analyzer")
+    rows = module.fitted("test")
+    result = json.loads((EVIDENCE / "sky-and-repeats.json").read_text(encoding="utf-8"))
+    if module.evaluate(rows, record) != result:
+        raise AssertionError("fits-test.tsv does not give sky-and-repeats.json")
+    # Offsets of the opposite sign move the stars of the test away from the survey's velocities.
+    flipped = {name: {**row, "kms": -row["kms"]} for name, row in record["offsets"].items()}
+    share = "share_within_1_error_of_the_reference"
+    cell = module.judge_science(rows, calibration.parse({**record, "offsets": flipped}))["STAR ordinary"]
+    if cell[share] > 0.3 or result["science"]["STAR ordinary"][share] < 0.55:
+        raise AssertionError((cell[share], "the sign of the offsets does not matter"))
