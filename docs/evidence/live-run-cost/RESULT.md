@@ -18,7 +18,9 @@ Each changed run started with the original run beside it, so columns one and two
 
 The committed code ran alone afterwards at a load average of 24 to 30: 209 s of CPU time, 2 min 30 s of wall time and
 2.22 GB, with equal circuits and predictions. The backend had published a new calibration time by then; every
-calibration value the plan reads was equal.
+calibration value the plan reads was equal. This run had no partner beside it, so it supports no ratio of its own.
+The registry's share was not measured apart from the other changes: the third column also held a one-pool
+`parallel.py`, which the branch does not carry.
 `isa.qpy.sha256` is equal. In `record.json` every circuit, placement, score and predicted number is equal; the fields
 that differ are times, the commit, the run id and digest, Aer's thread report and the declared
 `parallel_experiments`.
@@ -55,7 +57,9 @@ average 34 to 43 (`aer_width_sweep.py`; exploratory). Seconds of wall time, with
 CPU and GPU gave equal counts at one seed in double precision at every width. Single precision changed the counts at 7,
 9 and 11 qubits and was no reliable gain. An earlier sweep with longer circuits put the CPU ahead at 6 qubits (7.0 s
 against 10.1 s), so 6 qubits is near the crossover in wall time. `GPU_MIN_ACTIVE_QUBITS` is 11, and the pinned
-environment's Aer has no CUDA build, so no run takes the card today. A threshold of 7 or 8 fits these sweeps. The change
+environment's Aer has no CUDA build, so no run takes the card today. Wall times at this load scatter by a factor of two
+(8 qubits: 2.8 s and 5.5 s at equal CPU time), so the CPU times carry the comparison: from 7 qubits on the card needs
+less than a fifth of the processor time. A threshold of 7 or 8 is a proposal for a quiet machine to test. The change
 waits for a CUDA build under the repository's Aer identity check and a sweep on captured circuits.
 
 ## Limits

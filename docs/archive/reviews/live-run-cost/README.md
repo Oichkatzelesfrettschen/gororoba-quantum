@@ -1,0 +1,12 @@
+# Reviews of the live_run speed change
+
+| Reader | Head | Claims that failed | Disposition |
+|---|---|---|---|
+| agy, Gemini Helium medium | e19c7682a | 1: a labeled delay kept its label on the direct path of `packing.fuse`, while `compose` drops it | fixed: a labeled native instruction takes the composed path; a test compares the bytes |
+| | | 7: a run without a partner stood beside paired runs, and wall times under load carried the graphics-card argument | fixed in RESULT.md: the text states both limits and compares CPU time |
+| | | A comment said two fused circuits share no Python object, which a mutable measurement refutes | comment corrected; no caller changes an operation after fusion (search of `gororoba_quantum`) |
+
+Question of the reader: whether a record or replay assumes that Aer ran as many circuits at once as `circuit_slots`
+allows. No check reads the number; the counts do not depend on it.
+
+Brief: [brief.md](brief.md).

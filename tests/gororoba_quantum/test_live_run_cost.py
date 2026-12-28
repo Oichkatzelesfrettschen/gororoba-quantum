@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, qpy
-from qiskit.circuit import CircuitInstruction
+from qiskit.circuit import CircuitInstruction, Delay
+from qiskit.circuit.library import XGate
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 from qiskit_aer.noise.passes import RelaxationNoisePass
 
@@ -50,6 +51,17 @@ def test_direct_fusion_writes_the_composed_circuit(monkeypatch: pytest.MonkeyPat
     )
 
 
+def test_a_labeled_delay_fuses_as_compose_writes_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    delay = Delay(10, unit="ns")
+    delay.label = "wait"
+    circuit = component((0, 1), "c", 0.25)
+    circuit.append(delay, [2])
+    circuit.append(XGate(label="flip"), [2])
+    fused = packing.fuse([circuit], ["g0_"], "pub")
+    monkeypatch.setattr(packing, "_moves_natively", lambda circuit, first: False)
+    require(archived(fused) == archived(packing.fuse([circuit], ["g0_"], "pub")), "the labels differ")
+
+
 def test_a_branch_takes_the_composed_path() -> None:
     circuit = component((0, 1), "c", 0.25)
     with circuit.if_test((circuit.clbits[0], True)):
@@ -82,8 +94,6 @@ def test_walks_build_no_gate_object_for_a_native_gate(monkeypatch: pytest.Monkey
 def relaxing_model() -> NoiseModel:
     model = NoiseModel(basis_gates=["sx", "rz", "cz", "x"])
     model.add_all_qubit_quantum_error(depolarizing_error(0.02, 1), ["sx"])
-    from qiskit.circuit import Delay
-
     model._custom_noise_passes.append(RelaxationNoisePass([5e-5] * 6, [4e-5] * 6, dt=4e-9, op_types=Delay))
     return model
 

@@ -356,7 +356,7 @@ def _keep(out: QuantumCircuit, instruction: Any) -> None:
         out._append(instruction)
 
 
-# Operations Qiskit stores as values, so two circuits that hold one share no Python object.
+# Operations without parameters to remap. compose drops the label of some of them, so a labeled one takes that path.
 _NATIVE_INSTRUCTIONS = frozenset({"barrier", "delay", "measure", "reset"})
 
 
@@ -367,7 +367,9 @@ def _moves_natively(circuit: QuantumCircuit, first: QuantumCircuit) -> bool:
         and not circuit.parameters
         and all(
             not instruction.is_control_flow()
-            and (instruction.is_standard_gate() or instruction.name in _NATIVE_INSTRUCTIONS)
+            and (
+                instruction.is_standard_gate() or instruction.name in _NATIVE_INSTRUCTIONS and instruction.label is None
+            )
             for instruction in circuit.data
         )
     )
