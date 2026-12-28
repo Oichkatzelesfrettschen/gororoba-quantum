@@ -42,6 +42,23 @@ def huber_kappa(c: float = HUBER_C) -> float:
     return float(inside + 2.0 * c * c * norm.sf(c))
 
 
+def _time_median(samples: np.ndarray) -> np.ndarray:
+    """Partition contiguous time series when every pixel has the same finite support."""
+    panel = samples
+    if not np.isfinite(panel).all():
+        keep = ~np.isnan(panel).all(axis=(1, 2))
+        if not keep.any() or keep.all():
+            return np.nanmedian(samples, axis=0)
+        panel = samples[keep]
+        if not np.isfinite(panel).all():
+            return np.nanmedian(samples, axis=0)
+    # Tied zeros can have different signs under a different partition order.
+    if np.any(panel == 0):
+        return np.nanmedian(samples, axis=0)
+    series = np.moveaxis(panel, 0, -1).copy(order="C")
+    return np.median(series, axis=-1, overwrite_input=True)
+
+
 def clean_cube(
     a: np.ndarray,
     t: np.ndarray,
@@ -85,8 +102,8 @@ def clean_cube(
         with warnings.catch_warnings():
             # A pixel without samples yields NaN here, and the support mask already excludes it.
             warnings.simplefilter("ignore", RuntimeWarning)
-            background = np.nanmedian(samples, axis=0)
-            mad = MAD_TO_SIGMA * np.nanmedian(np.abs(samples - background), axis=0)
+            background = _time_median(samples)
+            mad = MAD_TO_SIGMA * _time_median(np.abs(samples - background))
         positive = mad[support & (mad > 0)]
         if positive.size == 0:
             continue
