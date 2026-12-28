@@ -27,6 +27,10 @@ KM_S_TO_AU_DAY = 86_400.0 / AU_KM
 # Heliocentric gravitational parameter (IAU 2015 nominal), km^3 s^-2.
 GM_SUN_KM3_S2 = 1.32712440018e11
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
+# Exact single-sector < 0.10 px Chebyshev linearity floor under rigid parallax+gravity demodulation (R-01),
+# and inner-Oort / Sednoid ceiling where 1 au reflex parallax remains ~0.19 px across a 24.97-day sector.
+RIGID_LINEARITY_FLOOR_AU: float = 26.0
+OUTER_OORT_CEILING_AU: float = 1000.0
 
 
 def huber_kappa(c: float = HUBER_C) -> float:
@@ -201,6 +205,15 @@ def distance_grid(low_au: float = 30.0, high_au: float = 100.0, ratio: float = 1
         raise ValueError("invalid distance grid")
     count = math.ceil(math.log(high_au / low_au) / math.log(ratio)) + 1
     return low_au * ratio ** np.arange(count)
+
+
+def outer_solar_system_distance_grid(
+    low_au: float = RIGID_LINEARITY_FLOOR_AU,
+    high_au: float = OUTER_OORT_CEILING_AU,
+    ratio: float = 1.1,
+) -> np.ndarray:
+    """Extended geometric distance grid [26, 1000] au covering outer TNOs, detached objects, and Sednoids (R-01)."""
+    return distance_grid(low_au=low_au, high_au=high_au, ratio=ratio)
 
 
 def velocity_grid(n0: np.ndarray, delta_au: float, span_days: float, pixel_arcsec: float = 21.0) -> np.ndarray:

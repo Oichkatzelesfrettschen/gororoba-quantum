@@ -666,14 +666,49 @@ def lattice_for(gen, samples):
 
 
 def prefilter_model(frame: Frame, slab: int, sky19: Sky, ref, device=None, h=0.01):
-    """The affine model of the sector 19 track about the slab's center, on PREFILTER_BINS bins: (bins, offset,
-    response)."""
+    """The affine model of the sector 19 track on PREFILTER_BINS bins: (bins, offset, response).
+
+    Expands about the unit-cube origin u0 = 0 whenever u0 and its finite-difference stencil have feasible radial
+    velocities. When u0 = 0 exceeds the radial speed ceiling (as on wide slab 6, 55-80 au, where negative tangential
+    offsets admit real orbits), anchors deterministically at the interior Halton point nearest the admitted (or
+    feasible) coordinate median whose stencil is finite, shifting offset by -u0 @ response so u @ response + offset
+    evaluates the affine model everywhere in [-1, 1]^dims.
+    """
     dims = frame.space.dims
     bins = np.unique(np.linspace(0, len(sky19.times) - 1, PREFILTER_BINS).round().astype(int))
-    probes = np.vstack([np.zeros((1, dims)), np.concatenate([h * np.eye(dims), -h * np.eye(dims)])])
-    t = sky19.track(frame, frame.params_from_unit(slab, probes), device)[:, bins, :]
-    response = ((t[1 : 1 + dims] - t[1 + dims :]) / (2.0 * h)).reshape(dims, -1)
-    return bins, (t[0] - ref[bins]).reshape(-1), response
+    deltas = np.concatenate([np.eye(dims), -np.eye(dims)])
+    probes = np.vstack([np.zeros((1, dims)), h * deltas])
+    params_zero = frame.params_from_unit(slab, probes)
+    if np.isfinite(params_zero).all():
+        t = sky19.track(frame, params_zero, device)[:, bins, :]
+        response = ((t[1 : 1 + dims] - t[1 + dims :]) / (2.0 * h)).reshape(dims, -1)
+        return bins, (t[0] - ref[bins]).reshape(-1), response
+
+    u_cand = halton(16384, dims)
+    p_cand = frame.params_from_unit(slab, u_cand)
+    feas_idx = np.flatnonzero(np.isfinite(p_cand).all(axis=1))
+    if not len(feas_idx):
+        raise InfeasibleSlab(f"slab {slab}: no feasible interior anchor for prefilter_model")
+    adm_mask = admit(frame, sky19, ref, p_cand[feas_idx], device)
+    pool_u = u_cand[feas_idx[adm_mask]] if adm_mask.any() else u_cand[feas_idx]
+    target_u = np.median(pool_u, axis=0)
+    order = np.argsort(np.linalg.norm(pool_u - target_u[None, :], axis=1))
+    candidates_u = np.vstack([target_u[None, :], pool_u[order[:128]]])
+
+    for h_eff in (h, 0.5 * h, 0.25 * h, 1.0e-3):
+        for raw_u0 in candidates_u:
+            u0 = np.clip(raw_u0, -1.0 + h_eff, 1.0 - h_eff)
+            stencil = np.vstack([u0[None, :], u0[None, :] + h_eff * deltas])
+            if (np.abs(stencil) > 1.0 + 1e-12).any():
+                continue
+            p_stencil = frame.params_from_unit(slab, stencil)
+            if np.isfinite(p_stencil).all():
+                t = sky19.track(frame, p_stencil, device)[:, bins, :]
+                response = ((t[1 : 1 + dims] - t[1 + dims :]) / (2.0 * h_eff)).reshape(dims, -1)
+                offset = (t[0] - ref[bins]).reshape(-1) - u0 @ response
+                return bins, offset, response
+
+    raise InfeasibleSlab(f"slab {slab}: no finite finite-difference stencil for prefilter_model")
 
 
 def enumerate_slab(frame: Frame, slab: int, lat: Lattice, sky19: Sky, ref, device, log, chunk=1 << 18, scorable=None):
