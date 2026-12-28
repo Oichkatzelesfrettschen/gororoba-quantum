@@ -32,15 +32,13 @@ STACKS = {
     "xv50": "blind-s19-ccd3/ztf-stack/xv50",
 }
 FAR = {"far": "blind-s19-ccd4/far-ztf-stack/far", "far7": "blind-s19-ccd4/far-ztf-stack/far7"}
-# Cells of the control field whose best track comes within 3 arcsec of 2007 XV50 at the time of an image. The tracks
-# were rebuilt from xv50-cells.tsv with the stack's geometry; the one of (-72, 0) gives the 12 nights of control.txt.
-ON_BODY = {"xv50": ((-72, 0), (-144, 72), (72, 72), (72, 0), (0, 72), (-72, 72), (-72, -72))}
+ON_BODY_ARCSEC = 3.0
 KNOWN = {"ccd3": "blind-s19-ccd3/known-bodies.tsv", "ccd4": "blind-s19-ccd/known-bodies.tsv"}
 BARS = (6.0, 6.5)
 MERGE_PX = 5.0
 PAIRS = 256  # 64 cores of 4 shells
 G_MINUS_R = 0.65
-NIGHT_CAP = 6  # 166 images of one night weigh as 166 / 5.45^2 = 5.6 by the spread their stack measured
+NIGHT_CAP = 6  # the 166 images of one night weigh as 166 / 5.45^2 = 5.6 by the spread their stack measured
 NOON = 1 / 3  # day fraction of the Julian date at local noon of Palomar, so a night keeps one number
 CONTROL_S = 28.55
 CONTROL_V = 21.37
@@ -64,7 +62,10 @@ def null_cells(path: Path) -> Cells:
 
 
 def offset_cells(name: str) -> Cells:
-    dropped = ((0, 0), *ON_BODY.get(name, ()))
+    dropped = {(0, 0)}
+    if name == "xv50":
+        rows = read(OUT / "control-cells.tsv")
+        dropped |= {(int(r["cell_x"]), int(r["cell_y"])) for r in rows if float(r["closest_arcsec"]) <= ON_BODY_ARCSEC}
     return {k: v for k, v in null_cells(HERE / f"{STACKS[name]}-cells.tsv").items() if k not in dropped}
 
 
@@ -102,13 +103,15 @@ def stack_limit(maglimits: list[float]) -> float:
 
 
 def joined_limit(frames: list[Row], cap: int | None = NIGHT_CAP, color: float = G_MINUS_R) -> float:
-    """The 5 sigma limit in r of g and r images together; one night and filter weighs as cap images at most."""
-    nights: dict[tuple[str, int], list[float]] = {}
+    """The 5 sigma limit in r of g and r images together; one night weighs as cap images at most, as the stack
+    divides the map of a whole night by the spread it shows."""
+    nights: dict[int, list[float]] = {}
     for r in frames:
-        nights.setdefault((r["filtercode"], math.floor(float(r["obsjd"]) - NOON)), []).append(float(r["maglimit"]))
+        shift = color if r["filtercode"] == "zg" else 0.0
+        nights.setdefault(math.floor(float(r["obsjd"]) - NOON), []).append(float(r["maglimit"]) - shift)
     total = 0.0
-    for (band, _), limits in nights.items():
-        weight = sum(10 ** (0.8 * (m - (color if band == "zg" else 0.0))) for m in limits)
+    for limits in nights.values():
+        weight = sum(10 ** (0.8 * m) for m in limits)
         total += weight * (min(1.0, cap / len(limits)) if cap else 1.0)
     return 1.25 * math.log10(total) if total else -math.inf
 
@@ -204,6 +207,7 @@ def control_depth() -> list[str]:
             f"  g - r {color:.2f}: 5 sigma at r {joined:.2f}, the body at r {r:.2f}, V - r {CONTROL_V - r:.2f}"
         )
     lines.append("  unread as registered: no tracked table holds the body's color")
+    lines.append("  a sensitivity to the assumed color; the stack that gave S weighted g images at 0.65")
     lines.append(
         "the predictor on the four stacks with injections: limit without and with the night cap, and 5 sigma as"
     )

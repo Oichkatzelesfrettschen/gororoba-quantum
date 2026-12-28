@@ -95,7 +95,7 @@ and the bar S_bar moves it by -2.5 log10(S_bar / 5).
 The predictor lands within 0.1 mag of the magnitude where about half of the injections are recovered. Part of
 that agreement is a cancellation, so the predictor ranks places and certifies no depth. It fails where one night
 holds most images: at the two orbits stacked at (1629, 1859) of CCD 4 it reads 1.1 mag deep, since 166 of 264
-images share a night. The results record caps a night at six images of one filter, after which it lands within
+images share a night. The results record caps a night at six images, after which it lands within
 0.05 mag of the injections on all four stacks. Its other limits:
 
 - it sums every forward frame (99 and 124), while 89 and 112 images lie on the two paths;
@@ -126,8 +126,8 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
   retained quadrant exactly. One size for a whole place takes a median of 5.2 MB an image; a size fitted to each
   image's date, since the family spreads away from T0, takes 3.4 MB, against 7.6 to 7.8 MB for a compressed
   quadrant. The reversed track needs its own cutouts, 207 and 239 in all at the two stacked places against 140
-  and 168 quadrants. One size then costs 1.1 to 1.2 GB a place, as much as the quadrants, and the fitted size 0.7
-  to 0.8 GB. The stack's code reads one size.
+  and 168 quadrants. One size then costs 1.1 to 1.2 GB a place, nearly as much as the quadrants, and the fitted size
+  0.7 to 0.8 GB. The stack's code reads one size.
 - **Cells.** 9 by 9 cells give 80 offset and 81 reversed null cells. 5 by 5 give 24 and 25, enough for the pooled
   rank bar by count, and fail check 3 as registered; 3 by 3 give 8 and 9, too few. None gives a place its own tail.
 - **Injections.** A place without injections has no measured depth; the metadata predictor stands in, and a
@@ -182,7 +182,7 @@ Two requests, in order, each with its own bound, both to the public ZTF archive 
    give the depth of every place by the predictor, and the places ZTF cannot reach are dropped before any image
    is asked for.
 2. **Images.** Cutouts along each remaining place's track, under a byte bound stated with the count of places
-   and the cutout size that checks 2 and 3 and each family's displacement fix.
+   and the cutout size that the 9 by 9 grid and each family's displacement fix.
 
 The stack of the admitted places then runs under a committed prediction record, with the target cells
 withheld until the nulls and injections are committed, as the two earlier records did.

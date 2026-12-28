@@ -18,28 +18,30 @@ exploratory: no prediction record fixed them.
 - **Check 2** has little power. The value 0.245 is for two samples with known moments; standardizing by fitted
   moments makes the true value smaller, so a distance of 0.148 is weaker support than it looks. Three places cannot
   show that a hundred are alike. Seven cells of the control field are dropped: their best tracks come within 3 arcsec
-  of 2007 XV50 at the time of an image. A first run dropped the brightest alone and read 0.120 twice.
+  of 2007 XV50 at the time of an image ([control-cells.tsv](ztf-second-stage/control-cells.tsv)). A first run dropped
+  the brightest alone and read 0.120 twice. The rule was applied to this field alone; the lists of known bodies at the
+  other two hold none that keeps to the field over the window but the bodies found there.
 - **A pool must leave each cell out of its own scale.** A cell that enters its place's mean and sd is held down by
   them, and the target cell is not. For normal cells and a nominal 0.05 over 119 places, such a pool expects 0.45
   false passes at 24 cells a place and 0.11 at 80. Leaving the cell out restores 0.05.
 - **Check 3 closes the 5 by 5 cutout as registered, and its question changes.** The standard error of a bar at mean +
   5.75 sd, from the cells' own skew and kurtosis, is 3.2 to 3.3 percent of the bar at 24 cells and 1.7 to 1.8 at 80.
   A pool that leaves each cell out carries that error in its tail, so an unsteady bar costs depth and not validity.
-  In an exploratory simulation with Gumbel cells and 119 places the bar stands at 7.7 sd over the mean at 24 cells
-  and 6.1 at 80, about 0.05 mag of ZTF depth. Whether that buys a smaller cutout is a question for a new record.
+  What it costs at 24 cells, and whether that buys a smaller cutout, is a question for a new record. The error at 24
+  cells uses the skew and kurtosis of all 80, and the home cell leaves 23 cells in 24 of the 25 blocks.
 - **Check 4** with an assumed g - r of 0.45 to 0.85 puts the body at r 21.07 to 20.94 from S 28.55, so V - r would
-  be 0.30 to 0.43 at JPL's V of 21.37. A measured color decides it.
+  be 0.30 to 0.43 at JPL's V of 21.37. That is a sensitivity and no test. A measured color decides it.
 - **The predictor fails without a cap on a night.** The four stacks with injections test it apart from check 4:
 
 | Stack | Images | Limit without cap | Limit with cap | 5 sigma from the injections at r 21.8 |
 |---|---|---|---|---|
 | CCD 3 body | 99 | 22.68 | 22.68 | 22.71 |
 | CCD 4 body | 124 | 22.77 | 22.77 | 22.79 |
-| (1629, 1859), 77.8 au | 264 | 23.86 | 22.81 | 22.76 |
-| (1629, 1859), 85.6 au | 264 | 23.86 | 22.81 | 22.79 |
+| (1629, 1859), 77.8 au | 264 | 23.86 | 22.80 | 22.76 |
+| (1629, 1859), 85.6 au | 264 | 23.86 | 22.80 | 22.79 |
 
-  At the last two 166 images share one night, whose spread of S was measured at 5.45 times its model. One night and
-  filter now weighs as six images at most, 166 / 5.45^2 = 5.6. The cap rests on that one night.
+  At the last two 166 images share one night, whose spread of S was measured at 5.45 times its model. One night,
+  both filters together, now weighs as six images at most, 166 / 5.45^2 = 5.6. The cap rests on that one night.
 - **Check 5 shows no excess of bodies.** The forward lists hold 119 places and the reversed lists 156. The rule
   drops peaks within 5 px of a catalogued body from both. No list is cut short at 6.0: in every core and shell the
   lowest retained row is below it. The first place of CCD 3 (7.66) is the body the earlier stack confirmed, and the
@@ -66,7 +68,8 @@ to 60 au takes a family of 0.65 to 1.45 times its trial distance; the default en
 of 10 of 27 such places by more than 10 arcsec. The size by date is a mean over 41 even dates, and a real season is
 uneven.
 
-**A cutout of one size saves nothing over a quadrant once the reversed track is counted.** The two tracks part by up
+**A cutout of one size saves little over a quadrant once the reversed track is counted:** nothing at the first place
+below and 7 percent at the second. The two tracks part by up
 to half a degree, so an image on both needs two cutouts and one quadrant:
 
 | Place | Cutouts, forward and reversed | One size | By date | Quadrants, retained |

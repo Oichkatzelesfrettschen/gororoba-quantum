@@ -24,3 +24,17 @@ Each finding was recomputed from the tracked tables before it changed anything.
 
 The run's exit status was 5: other sessions added worktrees and branches to the shared repository while it ran. The
 reviewed worktree itself was unchanged.
+
+## Second reader (`opencode-go/deepseek-v4.1-flash`, high, on `7af73ce60`)
+
+| Finding | Disposition |
+|---|---|
+| D-1 follows from tracked tables, so it predicts nothing | survives: named a control on the archive's answer |
+| D-1 misstates the distance behind the far table | refuted: 264 is the count of the tracked table's images that hold the path at 77.812 au, recomputed so; the table was built at 78.0 |
+| The bar 10.2 is not the highest of the four stacks | survives: 10.4, before a depth was computed |
+| The cap was per filter, the stack's weighting per night | survives: both filters together, with a test |
+| 7.7 and 6.1 sd come from an unretained simulation | survives: 7.7 and the 0.05 mag are withdrawn; 6.1 is labeled where the bar uses it |
+| The seven dropped cells have no tracked derivation | survives: `control` stage and `control-cells.tsv`; the exclusion reads that table |
+| Images near a quadrant's edge count in full | boundary: the four stacks were held against the predictor with the same rule; stated in the record |
+| Stale sentences in the README, the design and the results | survives: fixed |
+| Check 4's figures could pass for a measurement | survives: labeled a sensitivity |

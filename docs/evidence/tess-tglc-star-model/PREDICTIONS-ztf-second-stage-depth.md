@@ -60,3 +60,20 @@ Predictions:
 - **D-2 (reach), kept at 95 of 119** under the capped limit and the bar of 10.2. The design closes the line below 60.
 - **D-3 (bytes), withdrawn.** It set forward cutouts against quadrants of both senses, and the sizes that decide it
   were computed after it. On the first sizes it would have failed.
+
+## Second revision, 2026-12-28T18:55Z
+
+Written after a second outside read. Sixteen tables had arrived; their sizes and row counts were seen, and no limit,
+reach or image count had been computed from one.
+
+- **The bar is 10.4,** the highest of the four stacks. 10.2 was the third of them, and the text gave no reason to stop
+  there. The 6.1 sd behind these bars comes from a simulation that is not retained; the second reader's own gave 5.9
+  to 6.1. The bar only has to stand at or above what a real place needs, and it is the same for every place, though the
+  bar of a real stack follows its own cells.
+- **The cap holds for a whole night,** both filters together, since the stack divides the map of a night by one spread.
+  The capped limits of the last two stacks become 22.80.
+- **D-1 is a control on the archive's answer and not a prediction:** its counts follow from tracked tables. It fails if
+  the new queries miss an image or return one the old tables lack.
+- **D-2 stays at 95 of 119,** now at the bar of 10.4, and is the one prediction left. Images that the path crosses near
+  an edge count in full, here and on the four stacks the predictor was held against. The count at 10.2 is reported
+  beside it.

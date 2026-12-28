@@ -1,6 +1,7 @@
 """Depth and cutout size of a one-season ZTF stack at each admitted TESS place, from image metadata alone.
 
 Usage: ztf_second_stage_depth.py size
+       ztf_second_stage_depth.py control BINNED WORK
        ztf_second_stage_depth.py STAGE CCD BINNED WORK [--places=N]
 
 CCD is ccd3 or ccd4, BINNED the binned field of that CCD (wcs.txt and time.npy) and WORK a scratch directory that
@@ -9,6 +10,8 @@ holds tess-vectors.json. Stages:
 box      for each forward place of ztf-second-stage/places-CCD-forward.tsv, the sky box of its reference path over the
          100 days and the displacement of its orbit family from that path at 41 dates; writes
          ztf-second-stage/box-CCD.tsv
+control  how close the best track of each cell of the 2007 XV50 field comes to the body at the time of an image; writes
+         ztf-second-stage/control-cells.tsv; BINNED is the field of CCD 3
 size     the cutout sizes those displacements need, from tracked tables alone; prints a summary of both CCDs
 query    one frame-table query a place, over its box, to the public archive at IRSA; writes WORK/CCD-NNN.csv
 depth    the images that hold the path, the predicted limit and the reach; writes ztf-second-stage/depth-CCD.tsv
@@ -38,7 +41,7 @@ import ztf_second_stage_checks as checks  # noqa: E402
 TABLES = HERE / "ztf-second-stage"
 MARGIN_DEG = 0.02
 EPOCHS = np.linspace(stack.T0 - stack.WINDOW, stack.T0 + stack.WINDOW, 41)
-BAR = 10.2
+BAR = 10.4
 REACH_R = 21.8
 PIXEL = 1.012
 PAUSE_S = 1.0
@@ -110,6 +113,30 @@ def box_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) 
         out.append({**entry, "displacement": ",".join(f"{s:.2f}" for s in spread)})
         print(out[-1], flush=True)
     write(TABLES / f"box-{ccd}.tsv", out)
+
+
+def control_stage(binned: Path, work: Path) -> None:
+    """The home cell's best track stands for the body: it lies within 1.23 arcsec of JPL over the window."""
+    stem = checks.STACKS["xv50"]
+    frames = [r for r in checks.read(HERE / f"{stem}-frames.csv", ",") if r["forward"] == "1"]
+    times = np.array([float(r["btjd"]) for r in frames])
+    geo = stack.Geometry("xv50", work, binned)
+
+    def track(r: dict[str, str]) -> np.ndarray:
+        state = geo.refit(float(r["distance_au"]), float(r["radial_au_day"]))[0]
+        offset, rate = ([float(r[a]), float(r[b])] for a, b in (("x", "y"), ("rate_east", "rate_north")))
+        path: np.ndarray = geo.ground(state, times) + np.array(offset) + np.outer(times - stack.T0, rate)
+        return path
+
+    cells = checks.read(HERE / f"{stem}-cells.tsv")
+    body = track(next(r for r in cells if (r["cell_x"], r["cell_y"]) == ("0", "0")))
+    out = []
+    for r in cells:
+        gap = np.hypot(*(track(r) - body).T)
+        nights = {math.floor(t) for t in times[gap <= checks.ON_BODY_ARCSEC]}
+        entry = {"cell_x": r["cell_x"], "cell_y": r["cell_y"], "largest_S": r["largest_S"]}
+        out.append({**entry, "closest_arcsec": f"{gap.min():.2f}", "days_within": len(nights)})
+    write(TABLES / "control-cells.tsv", out)
 
 
 def size_stage() -> None:
@@ -184,6 +211,9 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
 def main(argv: list[str]) -> int:
     if argv == ["size"]:
         size_stage()
+        return 0
+    if len(argv) == 3 and argv[0] == "control":
+        control_stage(Path(argv[1]), Path(argv[2]))
         return 0
     options = [a for a in argv if a.startswith("--places=")]
     words = [a for a in argv if not a.startswith("--")]

@@ -67,6 +67,8 @@ class Depth(unittest.TestCase):
         crowded = [frame("zr", 0.001 * k) for k in range(166)]
         self.assertAlmostEqual(zc.joined_limit(crowded), 22.0 + 1.25 * np.log10(6.0))
         self.assertAlmostEqual(zc.joined_limit(crowded, None), 22.0 + 1.25 * np.log10(166.0))
+        mixed = crowded[:83] + [frame("zg", 0.001 * k, 22.65) for k in range(83)]
+        self.assertAlmostEqual(zc.joined_limit(mixed), 22.0 + 1.25 * np.log10(6.0))
         self.assertEqual(zc.joined_limit([]), -np.inf)
 
     def test_a_pool_that_includes_each_cell_in_its_own_scale_passes_too_often(self) -> None:
