@@ -41,7 +41,7 @@ cProfile, which inflates Python calls.
 | `experiments.all_experiment_groups` | 1, and the standalone part twice | profile, 82 s | the named group | changed |
 | `parallel.ordered_map` | many | 13 pools a run | the named group's calls | open: the pool restarts when a call has fewer items than workers; the file is bound by digest in retained evidence |
 | `live_run.execution_pubs` | 7 | profile, 88 s after round one | profile, 47 s | open: the same circuits are fused seven times |
-| `kernel_echo_frames.group`, `kernel_label_shifts.group` | 1 each when named | profile, 19 and 16 s | same | open: exact laws by state vector |
+| `kernel_echo_frames.group`, `kernel_label_shifts.group` | 1 each when named | profile, 19 and 16 s | same | open: `kernel_echo_frames.circuits` takes 2.5 of 2.7 s of the group and the exact laws 0.1 s (timed 2026-12-28, no profiler); `kernel_label_shifts` not timed |
 | `qpy.dump` of the archive | 3 | profile, 3.5 s | same | small |
 
 ## Tools tried and their place
