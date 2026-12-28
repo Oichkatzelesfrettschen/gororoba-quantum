@@ -44,14 +44,23 @@ def test_a_helper_in_another_module_and_a_swapped_file_make_a_new_key(place, mon
     monkeypatch.syspath_prepend(str(tmp_path))
     (tmp_path / "store_helper.py").write_text("FACTOR = 1.0\n")
     (tmp_path / "store_maker.py").write_text(
-        "import store_helper\n\n\ndef make(task):\n    return store_helper.FACTOR\n"
+        "from store_helper import FACTOR\n\n\ndef make(task):\n    import store_late\n\n    return FACTOR\n"
     )
+    (tmp_path / "store_late.py").write_text("")
     maker = importlib.import_module("store_maker")
     reuse.source.cache_clear()
     before = reuse.key(maker.make, 1, [])
     (tmp_path / "store_helper.py").write_text("FACTOR = 2.0\n")
     reuse.source.cache_clear()
-    require(reuse.key(maker.make, 1, []) != before)
+    changed = reuse.key(maker.make, 1, [])
+    require(changed != before)
+    (tmp_path / "store_late.py").write_text("LATE = 1\n")
+    reuse.source.cache_clear()
+    require(reuse.key(maker.make, 1, []) != changed)
+    alone = reuse.key(maker.make, 1, [])
+    monkeypatch.setattr(maker.make, "__module__", "__main__")
+    reuse.source.cache_clear()
+    require(reuse.key(maker.make, 1, []) == alone)
     reuse.source.cache_clear()
     first = reuse.key(work, 1, [place / "a"])
     state = (place / "a").stat()
@@ -60,7 +69,7 @@ def test_a_helper_in_another_module_and_a_swapped_file_make_a_new_key(place, mon
     require(reuse.key(work, 1, [place / "a"]) != first)
 
 
-def test_stored_maps_hold_no_file_open_and_a_failed_write_leaves_nothing(place):
+def test_stored_maps_hold_no_file_open_and_a_failed_write_leaves_nothing(place, monkeypatch):
     tasks = [(place / "a", float(k)) for k in range(1, 21)]
     reuse.maps(work, tasks, files)
     before = len(os.listdir("/proc/self/fd")) if os.path.isdir("/proc/self/fd") else 0
@@ -70,6 +79,9 @@ def test_stored_maps_hold_no_file_open_and_a_failed_write_leaves_nothing(place):
     require(not held[0][0].flags.writeable)
     with pytest.raises(ValueError):
         reuse._store(place / "store" / "x" / "y", (np.zeros((2, 2)), np.zeros((3, 3)), 0.0))
+    monkeypatch.setattr(np, "save", lambda *_: (_ for _ in ()).throw(OSError("disk full")))
+    with pytest.raises(OSError, match="disk full"):
+        reuse._store(place / "store" / "x" / "y", (np.zeros((2, 2)), np.zeros((2, 2)), 0.0))
     require(not list((place / "store").rglob("*.part")))
 
 
@@ -127,3 +139,9 @@ def test_a_place_that_is_no_number_or_on_the_edge_is_refused_and_a_wrong_shape_s
         require(np.isnan(orbit_score._each(change, top, weight, np.array([value]), 0.5)).all())
     with pytest.raises(ValueError):
         orbit_score.score(change, top[:, :, :15], weight[:, :, :15], np.array([[3.5]]), 0.5)
+    with pytest.raises(ValueError):
+        orbit_score.reference(change, top[:, :, :15], weight[:, :, :15], np.array([[3.5]]), 0.5)
+    with pytest.raises(ValueError):
+        orbit_score.score(change, top, weight, np.array([3.5]), 0.5)
+    with pytest.raises(ValueError):
+        orbit_score.each_image(change, top, weight, np.array([[3.5]]), 0.5)

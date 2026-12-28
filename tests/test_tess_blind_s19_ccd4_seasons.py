@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "evidence" / "tess-tglc-star-model"))
@@ -167,13 +168,21 @@ def test_near_parabolic_orbits_come_back_where_newton_steps_alone_diverge():
 
 
 def test_many_periods_small_orbits_and_no_times():
-    for axis, eccentricity in ((1e-14, 0.5), (1.0, 0.99999), (39.0, 0.1)):
+    def orbit(axis, eccentricity):
         start = np.array([axis * (1 - eccentricity), 0.0, 0.0])
         speed = np.sqrt(seasons.GM / axis * (1 + eccentricity) / (1 - eccentricity))
-        velocity = np.array([0.0, speed, 0.0])
-        period = 2 * np.pi * np.sqrt(axis**3 / seasons.GM)
-        half = seasons.kepler(start, velocity, np.array([0.5 * period]))[0]
-        require(np.allclose(half, [-axis * (1 + eccentricity), 0, 0], atol=1e-6 * axis))
-        later = seasons.kepler(start, velocity, np.array([1000.5 * period]))[0]
-        require(np.allclose(later, half, atol=1e-6 * axis))
+        # The period of the rounded state: ten million periods magnify the difference from the ideal one.
+        inverse = 2 / start[0] - speed * speed / seasons.GM
+        return start, np.array([0.0, speed, 0.0]), 2 * np.pi / np.sqrt(seasons.GM * inverse**3)
+
+    def quarter(axis, eccentricity):
+        """The place a quarter period after the nearest point, by Kepler's equation."""
+        anomaly = brentq(lambda e: e - eccentricity * np.sin(e) - np.pi / 2, 0, np.pi, xtol=1e-15)
+        across = np.sqrt(1 - eccentricity**2) * np.sin(anomaly)
+        return axis * np.array([np.cos(anomaly) - eccentricity, across, 0.0])
+
+    for axis, eccentricity, periods, miss in ((1e-14, 0.5, 0, 1e-10), (39.0, 0.1, 0, 1e-10), (1.0, 0.99999, 1e7, 1e-7)):
+        start, velocity, period = orbit(axis, eccentricity)
+        place = seasons.kepler(start, velocity, np.array([(periods + 0.25) * period]))[0]
+        require(np.allclose(place, quarter(axis, eccentricity), rtol=0, atol=miss * axis))
     require(seasons.kepler(start, velocity, np.array([])).shape == (0, 3))

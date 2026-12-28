@@ -25,3 +25,18 @@ other's report.
 | "Nothing changes without the store" is false for the orbit score and the solver | agy | accepted: the claim holds for the maps alone, and the pull request says so |
 
 After the fixes the five-case fit and the place-error scan print the retained text.
+
+## Read of the fixes (agy `gemini-4-neon-medium`, head f89e9804d)
+
+| Finding | Disposition |
+|---|---|
+| The key misses imported constants, imports inside a function, and package files | fixed: the key follows the import statements instead of module attributes, with a test |
+| A script run directly and the same script imported have different keys | fixed: files are named by their place in the repository, with a test |
+| The module walk raises on odd modules | fixed: no module object is walked any more |
+| The Python version is not in the key | fixed |
+| Earth-orientation data and ERFA are not in the key | boundary: the maps use a tangent-plane header and no Earth orientation |
+| The tests of small orbits and many periods pass on the old solver | fixed: they read a quarter period, off the axis, where the old solver misses |
+| The failed-write test no longer reaches the cleanup | fixed: a failing `np.save` is tested |
+| Trials of a wrong number of axes, and the NumPy form on wrong shapes | fixed, with tests |
+| Another version of the NumPy file format | fixed: it is refused and the map is made again |
+| Whole periods, the refuted finding and the boundary rows | no defect found |

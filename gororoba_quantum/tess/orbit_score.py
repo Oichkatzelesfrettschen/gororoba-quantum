@@ -23,6 +23,7 @@ REFUSED = 1e9
 
 def reference(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
     """The score of each trial, one trial at a time."""
+    change, top, weight, trials = _checked(change, top, weight, trials, 2)
     middle, size = (top.shape[1] - 1) / 2, top.shape[1]
     index = np.arange(len(change))[:, None, None]
     out = np.empty(len(trials))
@@ -111,20 +112,22 @@ _compiled: Any = None if numba is None else numba.njit(parallel=True, cache=Fals
 _compiled_each: Any = None if numba is None else numba.njit(cache=False)(_each)
 
 
-def _checked(change: Any, top: Any, weight: Any, trials: Any) -> list[Any]:
+def _checked(change: Any, top: Any, weight: Any, trials: Any, axes: int) -> list[Any]:
     """The arrays as C-ordered float64; a wrong shape would let the compiled loop read past an array."""
     out = [np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, trials)]
     images, size = out[1].shape[0], out[1].shape[-1]
     if out[1].shape != (images, size, size) or out[2].shape != out[1].shape:
         raise ValueError("top and weight must be stacks of square stamps of one size")
-    if out[0].ndim != 3 or out[0].shape[:2] != (images, 2) or out[3].shape[-1] != out[0].shape[2]:
-        raise ValueError("change must hold two rows an image and a column a parameter")
+    if out[0].ndim != 3 or out[0].shape[:2] != (images, 2) or out[3].ndim != axes:
+        raise ValueError("change must hold two rows an image, and trials one row a trial")
+    if out[3].shape[-1] != out[0].shape[2]:
+        raise ValueError("a trial must hold one value a column of change")
     return out
 
 
 def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads: int = 1) -> Any:
     """The score of each trial on the given number of threads."""
-    change, top, weight, trials = _checked(change, top, weight, trials)
+    change, top, weight, trials = _checked(change, top, weight, trials, 2)
     if _compiled is None:
         return reference(change, top, weight, trials, step)
     before = numba.get_num_threads()
@@ -138,5 +141,5 @@ def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads:
 def each_image(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
     """Numerator and weight of every image at one trial's place, as two rows; NaN where the image's stamp ends."""
     work = _each if _compiled_each is None else _compiled_each
-    change, top, weight, q = _checked(change, top, weight, q)
+    change, top, weight, q = _checked(change, top, weight, q, 1)
     return work(change, top, weight, q, step)

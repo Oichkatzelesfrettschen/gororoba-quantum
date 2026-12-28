@@ -6,6 +6,7 @@ A stored result is used only under the same code of this repository, array libra
 planted bodies. Stored maps come back read-only.
 """
 
+import ast
 import functools
 import hashlib
 import importlib.util
@@ -35,31 +36,57 @@ def folder() -> Path | None:
     return Path(name).expanduser() if name else None
 
 
-def _own_modules(name: str, seen: dict[str, bytes]) -> None:
-    """Collect the source of a module and of each module of this repository that it holds, at any depth."""
-    module = sys.modules.get(name)
-    path = getattr(module, "__file__", None)
-    if name in seen or path is None or "site-packages" in path or not Path(path).resolve().is_relative_to(ROOT):
+def _origin(name: str) -> Path | None:
+    """The file of a module of this repository, or None for any other module."""
+    try:
+        spec = importlib.util.find_spec(name)
+    except (ImportError, ValueError, AttributeError):
+        return None
+    if spec is None or not spec.has_location or spec.origin is None:
+        return None
+    path = Path(spec.origin).resolve()
+    return path if path.is_relative_to(ROOT) and "site-packages" not in path.parts and path.is_file() else None
+
+
+def _read_with_imports(path: Path, package: str, seen: dict[str, bytes]) -> None:
+    """Collect a file and each file of this repository that its import statements name, at any depth."""
+    label = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+    if label in seen:
         return
-    seen[name] = Path(path).read_bytes()
-    for value in list(vars(module).values()):
-        inner = value.__name__ if inspect.ismodule(value) else getattr(value, "__module__", None)
-        if isinstance(inner, str):
-            _own_modules(inner, seen)
+    seen[label] = path.read_bytes()
+    for node in ast.walk(ast.parse(seen[label])):
+        if isinstance(node, ast.Import):
+            wanted = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = importlib.util.resolve_name("." * node.level + (node.module or ""), package or None)
+            wanted = [base, *(f"{base}.{alias.name}" for alias in node.names)]
+        else:
+            continue
+        for name in wanted:
+            parts = name.split(".")
+            for depth in range(1, len(parts) + 1):
+                inner = ".".join(parts[:depth])
+                found = _origin(inner)
+                if found is None:
+                    break
+                is_package = found.name == "__init__.py"
+                _read_with_imports(found, inner if is_package else inner.rpartition(".")[0], seen)
 
 
 @functools.cache
 def source(function: Callable[..., Any]) -> str:
-    """Digest of the function's module, of the repository's modules it reaches, and of the array libraries' versions.
+    """Digest of the function's file, of the repository's files it imports, and of the versions it runs on.
 
     Read once a process: code edited while a process runs belongs to the next one."""
     path = inspect.getsourcefile(function)
     if path is None:
         raise ValueError(f"no source file for {function!r}")
-    seen = {"": Path(path).read_bytes()}
-    _own_modules(function.__module__, seen)
+    seen: dict[str, bytes] = {}
+    package = getattr(sys.modules.get(function.__module__), "__package__", None) or ""
+    _read_with_imports(Path(path).resolve(), package, seen)
     versions = [(name, metadata.version(name)) for name in LIBRARIES if importlib.util.find_spec(name)]
-    return hashlib.sha256(repr((sorted(seen.items()), versions, function.__qualname__)).encode()).hexdigest()
+    plain = (sorted(seen.items()), sys.version, versions, function.__qualname__)
+    return hashlib.sha256(repr(plain).encode()).hexdigest()
 
 
 def key(function: Callable[..., Any], task: Any, files: Sequence[Path]) -> str:
@@ -93,7 +120,8 @@ def _plain(value: Any) -> Any:
 def _mapped(path: Path) -> Any:
     """The stored arrays, read-only and mapped without a file held open, so that thousands fit under the limit."""
     with path.open("rb") as f:
-        np.lib.format.read_magic(f)
+        if np.lib.format.read_magic(f) != (1, 0):
+            raise ValueError(f"{path.name} is no file this module writes")
         shape, _, dtype = np.lib.format.read_array_header_1_0(f)
         start = f.tell()
         pages = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ, trackfd=False)
