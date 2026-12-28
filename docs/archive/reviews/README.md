@@ -8,6 +8,7 @@ repository-relative; a branch name stands for its worktree.
 | Report | Subject |
 |---|---|
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
+| [Campaign registration](campaign-registry/reconciliation.md) and [brief](campaign-registry/brief.md) | Duplicate-name checks, builder reuse and the nightly time budget |
 | [Kingston covariance-cone fit](kingston-covariance-cone/record.md) | Numerical acceptance, unit invariance and conditional slope calibration |
 | [Third-prime rank receipts](third-prime-rank-receipts/record.md) | Six degree-two comparisons, fiber labels, and receipt checks |
 | [Segment conjecture ledger identity](segment-claim-id/record.md) | Resolve the duplicate A5-803 and preserve the torsion citation |
