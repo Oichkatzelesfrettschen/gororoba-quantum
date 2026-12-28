@@ -1,0 +1,16 @@
+{
+  "2007 XV50": {
+    "lambert_px": 3.174686233703658e-10,
+    "gauss_px": [
+      6.524784421495826e-06
+    ],
+    "relative_covariance_difference": 3.29014106455974e-06
+  },
+  "2018 PO175": {
+    "lambert_px": 1.3940851774104875e-10,
+    "gauss_px": [
+      2.0317838522718097e-05
+    ],
+    "relative_covariance_difference": 2.4183869806899712e-06
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "random": {
+    "hits_diagonal_gaussian_residual_input": [
+      3,
+      69,
+      33,
+      47
+    ],
+    "median_model_inflation": 15.43294023492257
+  },
+  "circle": {
+    "hits_diagonal_gaussian_residual_input": [
+      3,
+      69,
+      45,
+      57
+    ],
+    "median_model_inflation": 18.12481671541243
+  },
+  "bar": {
+    "hits_diagonal_gaussian_residual_input": [
+      3,
+      69,
+      47,
+      60
+    ],
+    "median_model_inflation": 17.93374501810149
+  },
+  "lane": {
+    "hits_diagonal_gaussian_residual_input": [
+      3,
+      69,
+      53,
+      63
+    ],
+    "median_model_inflation": 16.942925398759414
+  },
+  "t3": {
+    "hits_diagonal_gaussian_residual_input": [
+      6,
+      76,
+      44,
+      65
+    ],
+    "median_model_inflation": 18.12481671541243
+  },
+  "cut_sigma_ratio": {
+    "1": 1.9760715118110412,
+    "93": 1.7663864178823134
+  },
+  "refit_uncut_cut_deg": {
+    "1": [
+      0.02029952506152855,
+      0.03922230308234596
+    ],
+    "93": [
+      0.01873257950924829,
+      0.033549586065895955
+    ]
+  },
+  "wcs_matches": 40,
+  "stellar_direct_reflected_deg": [
+    6.9051738278957515,
+    34.30986497961494
+  ],
+  "gas_direct_reflected_deg": [
+    14.772404329414059,
+    47.72649567298191
+  ],
+  "interior_pairs": 25,
+  "within_combined_error": 9
+}
