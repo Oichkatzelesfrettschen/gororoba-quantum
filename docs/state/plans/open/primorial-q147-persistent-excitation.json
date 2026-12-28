@@ -404,6 +404,30 @@
             }
           ],
           "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case stands as written and is not ready for approval: a review found that arm F has no check of its x, that thermal excitation gives the verdicts of a level-1 carrier, and that lifetime tests no goodness of fit. The items are listed in the case; no repair is made here.",
+          "observed_at": "2026-12-28T01:55:54+00:00",
+          "revision": "f1092d91a21dfdcb3aab128550ef56cd2ee831e6",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "bee4230e74463ce73c55de23fad5cdc8f04237fc56eb3b84fba068610501b8fb"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "01737f54c4131f934ae6f55c0481726b0b65a6a5c3578e084fe21943a85f3726"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "3d7aa1815721179bfddaf7b4c74e4d7bc875052ce06237cd0c7522ed24238133"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "205ccffd6ba61f77bb2f1498ca3454a89fb240a24e89b12cb0ea89883028c3cc"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
         }
       ]
     },
