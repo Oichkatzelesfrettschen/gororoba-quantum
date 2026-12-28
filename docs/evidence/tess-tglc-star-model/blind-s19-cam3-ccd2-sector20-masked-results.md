@@ -45,14 +45,15 @@ Recovered of 16 at p at or below 0.01.
 
 ## What the mask changes (descriptive)
 
-- **The whole map changes.** The masked and unmasked maps of the 2,401 forward scores correlate at 0.14, and
-  the reversed maps at 0.05. Scores rise at 1,707 places forward and fall at 694 (median change over all places
-  +0.42, largest fall 1.69); reversed they rise at 1,790 and fall at 611 (median +0.50). With the saturated column and the
-  bright stars empty, the 30 temporal modes and the per-pixel scales are fitted to other pixels, so the mask
-  acts on every place and not only on a track's own pixels. Score levels of the two cubes do not compare. A rank
-  is taken within one cube, and it inherits that cube's rows: against null places of its own band of rows (dy
-  from -7 to 7, 240 places) the family's place ranks at p 0.174 forward and 0.012 reversed on the masked cube
-  (0.203 and 0.411 unmasked), where all 1,312 places give 0.136 and 0.048. No band brings a rank to 0.005.
+- **The whole map changes.** The masked and unmasked maps of the 2,401 forward scores correlate at 0.14, and the
+  reversed maps at 0.05. Scores rise at 1,707 places forward and fall at 694 (median change over all places
+  +0.42, largest fall 1.69); reversed they rise at 1,790 and fall at 611 (median +0.50). With the saturated
+  column and the bright stars empty, the 30 temporal modes and the per-pixel scales are fitted to other pixels,
+  so the mask acts on every place and not only on a track's own pixels. Score levels of the two cubes do not
+  compare. A rank is taken within one cube, and it inherits that cube's rows: against null places of its own band
+  of rows (dy from -7 to 7, 240 places) the family's place ranks at p 0.174 forward and 0.012 reversed on the
+  masked cube (0.203 and 0.411 unmasked), where all 1,312 places give 0.136 and 0.048. No band brings a rank to
+  0.005.
 - **The equal totals are a cancellation.** The nine clear places at dx -16 recover 6, 9 and 9 of 9 under the
   mask against 3, 9 and 9 unmasked, a gain of 3 of 27; the seven at dx 16 recover 1, 4 and 6 of 7 against 2, 5
   and 6, a loss of 2 of 21. The rule of M-2 for "no action beyond the track" read the sum alone.
