@@ -19,7 +19,7 @@ import argparse
 import json
 import math
 import os
-from concurrent.futures import ProcessPoolExecutor
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -31,6 +31,9 @@ from astropy.coordinates import SkyCoord
 from astropy.wcs import WCS
 from scipy.optimize import least_squares
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
+import parallel  # noqa: E402
+
 PIXEL_ARCSEC = 0.5
 NPIX = 120
 NOISE_RMS_KMS = 5.0
@@ -39,6 +42,9 @@ FWHM_TO_SIGMA = 1.0 / (2.0 * math.sqrt(2.0 * math.log(2.0)))
 DRAW = Path(__file__).resolve().parents[1] / "anu_qrng" / "draw-2026-12-27T230831Z.json"
 N_DISKS = 100
 N_STARTS = 4
+# Step of each parameter for the slopes. Where the smoothed brightness is near 1e-12, the rounding of the FFT moves the
+# model by about 1e-4 km/s, and the default steps of 1e-8 turn that into slopes thousands of times too steep.
+STEPS = (1e-3, 1e-5, 1e-5, 1e-3, 1e-4)
 
 
 @dataclass(frozen=True)
@@ -152,6 +158,10 @@ def fit_disk(
         model = smeared_velocity(p, east, north, kernel)
         return (model[valid] - obs) / scale
 
+    def slopes(p: np.ndarray) -> np.ndarray:
+        moves = np.diag(STEPS)
+        return np.stack([(residual(p + h) - residual(p - h)) / (2 * h.sum()) for h in moves], axis=1)
+
     lower = [-1000.0, -np.inf, math.radians(5.0), 0.0, 0.5]
     upper = [1000.0, np.inf, math.radians(85.0), 1000.0, 50.0]
     best = None
@@ -160,6 +170,7 @@ def fit_disk(
         res = least_squares(
             residual,
             x0,
+            jac=slopes,
             bounds=(lower, upper),
             x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
             xtol=1e-6,
@@ -181,6 +192,8 @@ def fit_disk(
         "rturn": float(best.x[4]),
         "pa_sigma_deg": pa_sigma,
         "cost": float(best.cost),
+        "converged": bool(best.success),
+        "at_bound": bool(np.any(best.active_mask != 0)),
     }
 
 
@@ -188,7 +201,9 @@ def wrap_deg(delta: float) -> float:
     return (delta + 180.0) % 360.0 - 180.0
 
 
-def run_disk(index: int, value: int, east: np.ndarray, north: np.ndarray) -> dict[str, Any]:
+def run_disk(item: tuple[int, int]) -> dict[str, Any]:
+    index, value = item
+    east, north = sky_offsets(make_wcs())
     disk = make_truth(index, value)
     truth_pa = math.degrees(disk.pa_rad) % 360.0
     data = observed_map(disk, east, north)
@@ -290,12 +305,15 @@ def real_galaxy(entry: dict[str, Any]) -> dict[str, Any]:
 
 def run_real(out: Path) -> dict[str, Any]:
     listing = json.loads((Path(__file__).resolve().parent / "real_galaxies.json").read_text(encoding="utf-8"))
-    with ProcessPoolExecutor(max_workers=2) as pool:
-        records = list(pool.map(real_galaxy, listing["galaxies"]))
+    records = parallel.ordered_map(real_galaxy, listing["galaxies"], min_items=2)
     agree = sum(1 for r in records if r["agree_within_30"])
     summary = {
         "n": len(records),
         "agree_within_30": agree,
+        "galaxies_with_an_unconverged_fit": sum(
+            not (r["stellar"]["converged"] and r["gas"]["converged"]) for r in records
+        ),
+        "galaxies_at_a_bound": sum(r["stellar"]["at_bound"] or r["gas"]["at_bound"] for r in records),
         "median_pa_diff_deg": float(np.median([r["pa_diff_deg"] for r in records])),
     }
     out.write_text(
@@ -313,11 +331,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.real:
         print(json.dumps(run_real(args.out), indent=1, sort_keys=True))
         return 0
-    w = make_wcs()
-    east, north = sky_offsets(w)
-    values = draw_values(args.n)
-    with ProcessPoolExecutor(max_workers=2) as pool:
-        records = list(pool.map(run_disk, range(len(values)), values, [east] * len(values), [north] * len(values)))
+    records = parallel.ordered_map(run_disk, list(enumerate(draw_values(args.n))), min_items=2)
     summary = summarize(records)
     text = json.dumps({"summary": summary, "disks": records}, indent=1, sort_keys=True)
     if args.out:

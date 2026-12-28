@@ -13,7 +13,6 @@ sqrt(k 4 pi s^2 + 1 - k).
 import json
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -50,8 +49,7 @@ def report(rows: list[dict[str, Any]]) -> str:
 
 def main() -> int:
     if sys.argv[1] == "--fresh":
-        with ProcessPoolExecutor(max_workers=5) as pool:
-            rows = list(pool.map(one, list(enumerate(f.draw_values(200)))[100:]))
+        rows = f.parallel.ordered_map(one, list(enumerate(f.draw_values(200)))[100:], min_items=2)
         Path(sys.argv[2]).write_text(json.dumps(rows, indent=1) + "\n")
     else:
         rows = [{**d, "z": d["unmutated"]["z"]} for d in json.loads(Path(sys.argv[1]).read_text())["disks"]]

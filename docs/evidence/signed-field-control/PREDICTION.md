@@ -81,3 +81,13 @@ each error by sqrt(0.7 x 4 pi s^2 + 0.3), s the beam's Gaussian width in pixels,
 
 Prediction for disks 100 to 199 of the same draw, fitted once: 58 to 80 within one widened error and at least 90 within
 two; as fitted, at most 15 within one. Outside those bands the explanation is refused or incomplete.
+
+## Third addendum: slopes with explicit steps, before the reruns
+
+Two readers found that the stated angle error collapses on disks 1, 87, 93, 100 and 199: the solver's steps of about
+1e-8 meet rounding noise where the smoothed brightness is near 1e-12. The fit now takes central differences with fixed
+steps. The five disks are known, so the rerun is a repair and no fresh test.
+
+Prediction for the same 200 disks and the same 40 galaxies: within one widened error 58 to 80 of each hundred, within two
+at least 90, and at most 15 within one error as fitted; no widened miss above 3.5 errors; at least 30 of 40 galaxies agree
+within 30 degrees, and at most 5 lack a converged fit. Outside those bands the repair or its explanation is wrong.
