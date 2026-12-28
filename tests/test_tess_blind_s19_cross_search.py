@@ -264,22 +264,62 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertTrue(np.isnan(cs.bundle_best([(np.zeros((6, 6)), [[-5, 2]])], (6, 6), reach=3)).all())
 
     def test_the_exclusion_grows_with_the_bundle(self) -> None:
-        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF
-        reference = np.array([[10.2, 20.0], [13.6, 21.4], [np.nan, np.nan]])
-        usable = np.array([True, True, False])
-        still = np.repeat(reference[:, None, :], 3, axis=1)
-        self.assertEqual(cs.bundle_exclusion(still, reference, usable), base + 4)
-        self.assertEqual(cs.bundle_exclusion(still[:1], reference[:1], usable[:1]), base)
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX
+        centers = np.array([[10, 20], [14, 21], [0, 0]])
+        still = np.zeros((3, 2), dtype=np.int64)
+        self.assertEqual(cs.bundle_exclusion([still], [[0, 1]], centers), base + 4)
+        self.assertEqual(cs.bundle_exclusion([still, still], [[0], [1]], centers), base + 4)
+        self.assertEqual(cs.bundle_exclusion([still], [[0]], centers), base)
+        with self.assertRaises(ValueError):
+            cs.bundle_exclusion([], [], centers)
 
-    def test_the_exclusion_covers_members_that_part_after_a_shared_midpoint(self) -> None:
-        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF
-        reference = np.array([[10.0, 10.0], [10.0, 10.0]])
-        pixels = np.array([[[0.0, 10.0], [10.0, 10.0], [20.0, 10.0]], [[20.0, 10.0], [10.0, 10.0], [0.0, 10.0]]])
-        exclude = cs.bundle_exclusion(pixels, reference, np.array([True, True]))
+    def test_the_exclusion_covers_trials_that_part_after_a_shared_midpoint(self) -> None:
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX
+        centers = np.array([[10, 10], [10, 10]])
+        right = np.array([[-10, 0], [0, 0], [10, 0]])
+        exclude = cs.bundle_exclusion([right, -right], [[0], [1]], centers)
         self.assertEqual(exclude, base + 20)
-        # The second member moved by 20 px reads the first member's pixel of the last bin; that place is excluded.
-        self.assertEqual(pixels[1, 2, 0] + 20, pixels[0, 2, 0])
-        self.assertGreaterEqual(exclude, 20)
+        # The second trial moved by 20 px reads the first trial's pixel of the last bin; that place is excluded.
+        self.assertEqual(centers[1, 0] + (-right)[2, 0] + 20, centers[0, 0] + right[2, 0])
+
+    def test_the_exclusion_follows_the_trials_of_the_pass_read(self) -> None:
+        # A gap makes the reversed time grid differ from the forward one, so the two passes stack other pixels.
+        times = np.array([0.0, 1.0, 2.0, 7.0, 8.0])
+        t0 = 0.5 * (times[0] + times[-1])
+        still = np.full((5, 2), 10.0)
+        swerving = still.copy()
+        swerving[2, 0] = 30.0
+        pixels = np.stack([still, swerving]).astype(np.float32)
+        spans = []
+        for at in (times, 2.0 * t0 - times[::-1]):
+            shifts, members_of, reference, usable = cs.build_trials(pixels, times, at, t0)
+            centers = np.rint(np.where(usable[:, None], reference, 0.0)).astype(np.int64)
+            spans.append(cs.bundle_exclusion(shifts, members_of, centers))
+            held = [centers[m] + shift for shift, members in zip(shifts, members_of, strict=True) for m in members]
+            spread = int(np.max(np.max(held, axis=0) - np.min(held, axis=0)))
+            self.assertEqual(spans[-1], cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX + spread)
+        base = cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + cs.BUNDLE_MARGIN_PX
+        self.assertEqual(spans, [base + 20, base + 4])
+
+    def test_the_margin_keeps_the_kernel_response_below_one_part_in_ten_thousand(self) -> None:
+        from scipy.signal import correlate2d
+
+        kernel = cs.gaussian_kernel()
+        response = correlate2d(kernel, kernel, mode="full")
+        center = response.shape[0] // 2
+        response = response / response[center, center]
+        # A null patch lies at least RANDOM_EXCLUDE_PX + BUNDLE_MARGIN_PX px from a pixel the bundle stacks.
+        nearest = cs.RANDOM_EXCLUDE_PX + cs.BUNDLE_MARGIN_PX
+        self.assertLess(response[center, center + nearest], 1e-4)
+        self.assertGreater(response[center, center + cs.RANDOM_EXCLUDE_PX], 1e-2)
+
+    def test_a_midpoint_outside_the_frame_scores_where_an_offset_brings_it_in(self) -> None:
+        scores = np.zeros((6, 6))
+        scores[2, 1] = 4.0
+        best = cs.bundle_best([(scores, [[-2, 2]])], (6, 6), reach=3)
+        self.assertEqual(best[3, 6], 4.0)
+        self.assertEqual(best[3, 5], 0.0)
+        self.assertTrue(np.isnan(best[3, 4]))
 
     def test_a_midpoint_at_the_border_has_no_forced_score(self) -> None:
         scores = cs.interior(np.zeros((6, 8)))

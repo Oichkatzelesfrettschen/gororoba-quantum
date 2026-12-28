@@ -22,8 +22,9 @@ one-based). 20-3-4 is one TESScut request of the whole box (ONE_REQUEST), and it
 returns, with the tile's own corner as origin.
 cube.npy holds the three-hour means of the QUALITY 0 frames (bins counted from the first accepted frame, as
 tess.ffi_field.bin_frames does), time.npy the nominal bin centers in BTJD, and origin.json the one-based CCD column and
-row of cutout pixel (0, 0). A TESScut cutout is 84 pixels square at most per request; the tiles overlap by 6 pixels
-and are stitched by the corner each tile's header records, and the cutout WCS is one TAN-SIP fit to the tiles' own WCS.
+row of cutout pixel (0, 0). TESScut limits a cutout to 10,000 pixels of area per request (AREA_LIMIT_PX); the tiles
+are 84 pixels square, overlap by 6 pixels and are stitched by the corner each tile's header records, and the cutout
+WCS is one TAN-SIP fit to the tiles' own WCS.
 family.npz holds params (members, 4) = (distance au, offset east, offset north in grid steps, radial velocity au/day)
 and pixels (members, bins, 2), the 0-based cutout (x, y) of each member at every bin. The members are
 those of blind_s19_candidate_family.py made dense: their heliocentric two-body tracks start at the sector 19 candidate
@@ -61,6 +62,9 @@ TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1/astrocut"
 SCIENCE_COLUMNS = (45, 2092)
 SCIENCE_ROWS = (1, 2048)
 MARGIN = 32
+# The cutout area one TESScut request serves; a larger request is answered with status 400 (TESScut API
+# documentation, "The service applies a cutout area limit of 10,000 pixels").
+AREA_LIMIT_PX = 10_000
 TILE = 84
 OVERLAP = 6
 BINS_PER_DAY = 8
@@ -343,11 +347,15 @@ def fetch_one(root, key):
     sector, camera, ccd, (c0, c1), (r0, r1) = target_box(key)
     out = root / key
     ncols, nrows = c1 - c0 + 1, r1 - r0 + 1
+    if ncols * nrows > AREA_LIMIT_PX:
+        raise SystemExit(f"{key}: {ncols} by {nrows} px exceeds the {AREA_LIMIT_PX} px a TESScut request serves")
     ra, dec = pixel_center_sky(sector, camera, ccd, c0 + ncols // 2, r0 + nrows // 2)
     started = time.time()
     meta = fetch_tile((root, key, ra, dec, c0, r0, ncols, nrows))
     cube = np.load(root / "_tiles" / key / f"c{c0}r{r0}.npz")["mean"]
     bins, high, wide = cube.shape
+    if (wide, high) != (ncols, nrows):
+        raise SystemExit(f"{key}: the service returned {wide} by {high} px for a request of {ncols} by {nrows}")
     corner = (int(meta["corner"][0]), int(meta["corner"][1]))
     fitted, residual = fit_cutout_wcs([meta], corner[0], corner[1], wide, high)
     times = meta["t_first"] + (np.arange(bins) + 0.5) / BINS_PER_DAY

@@ -54,6 +54,9 @@ RANDOM_EXCLUDE_PX = 3
 FORCED_HALF = 1
 ALPHA = 0.01
 PLAIN_LIMIT = 3
+# Beyond the patch a source of sigma 0.8 px still reaches a pixel through the matched filter: the response of the
+# kernel to itself is 3e-2 at 3 px, 2e-3 at 4 px, 6e-5 at 5 px and 8e-7 at 6 px of its peak.
+BUNDLE_MARGIN_PX = 2
 # The offsets (dx, dy) of the injected places: 16 places on the square of Chebyshev radius 16 px.
 INJECT_PLACES = (
     (16, 0),
@@ -423,22 +426,32 @@ def bundle_best(maps, shape: tuple[int, int], reach: int = RANDOM_OFFSET_PX) -> 
     for scores, centers in maps:
         padded[reach : reach + ny, reach : reach + nx] = scores
         for cx, cy in np.unique(np.asarray(centers, dtype=np.int64).reshape(-1, 2), axis=0):
-            if 0 <= cx < nx and 0 <= cy < ny:
-                np.maximum(best, padded[cy : cy + side, cx : cx + side], out=best)
+            # A midpoint outside the frame still has the places whose offset brings it back in.
+            i0, i1 = max(0, -cx), min(side, nx + 2 * reach - cx)
+            j0, j1 = max(0, -cy), min(side, ny + 2 * reach - cy)
+            if i0 < i1 and j0 < j1:
+                part = best[j0:j1, i0:i1]
+                np.maximum(part, padded[cy + j0 : cy + j1, cx + i0 : cx + i1], out=part)
     return np.where(np.isfinite(best), best, np.nan)
 
 
-def bundle_exclusion(pixels: np.ndarray, reference: np.ndarray, usable: np.ndarray) -> int:
+def bundle_exclusion(shifts: list[np.ndarray], members_of: list[list[int]], centers: np.ndarray) -> int:
     """The Chebyshev radius about a place inside which another placement of the bundle reads a pixel of it in the
-    same bin: the largest spread of the members' stacked pixels in one bin on one axis, the 3 x 3 patch of the
-    forced score on both placements, and the exclusion of the random-track null.
+    same bin: the largest spread of the bundle's stacked pixels in one bin on one axis, the 3 x 3 patch of the
+    forced score on both placements, the exclusion of the random-track null, and BUNDLE_MARGIN_PX.
 
-    pixels is (members, bins, 2) and reference (members, 2); member m stacks the pixel rint(reference[m]) +
-    rint(pixels[m, t] - reference[m]) in bin t, as build_trials shifts it.
+    shifts and members_of are the trials of build_trials for the pass read (forward or time reversed), and centers
+    (members, 2) the integer midpoint pixels: a member of a trial stacks the pixel center + shift[t] in bin t.
     """
-    held = np.rint(reference[usable])[:, None, :] + np.rint(pixels[usable] - reference[usable][:, None, :])
-    extent = int(np.max(held.max(axis=0) - held.min(axis=0)))
-    return RANDOM_EXCLUDE_PX + 2 * FORCED_HALF + extent
+    low = high = None
+    for shift, members in zip(shifts, members_of, strict=True):
+        held = centers[members]
+        first, last = shift + held.min(axis=0), shift + held.max(axis=0)
+        low = first if low is None else np.minimum(low, first)
+        high = last if high is None else np.maximum(high, last)
+    if low is None or high is None:
+        raise ValueError("a bundle without trials has no exclusion")
+    return RANDOM_EXCLUDE_PX + 2 * FORCED_HALF + BUNDLE_MARGIN_PX + int((high - low).max())
 
 
 def interior(scores: np.ndarray, half: int = FORCED_HALF) -> np.ndarray:
@@ -473,10 +486,11 @@ def place_p_value(best: np.ndarray, at: tuple[int, int], exclude: int) -> tuple[
     return score, rank_p_value(score, null), len(null)
 
 
-def bundle_places(data: dict, cube: np.ndarray, reverse: bool = False) -> tuple[np.ndarray, int]:
-    """(best, exclude): bundle_best of the family's forced scores in cube, forward or time reversed, and the
-    exclusion radius of its places. A member's forced score at a place is the forced score of _forced_scorer: the
-    normalized robust score of its shifts, the largest over the 3 x 3 pixels about its moved midpoint."""
+def bundle_places(data: dict, cube: np.ndarray, reverse: bool = False) -> tuple[np.ndarray, int, int]:
+    """(best, exclude, trials): bundle_best of the family's forced scores in cube, forward or time reversed, the
+    exclusion radius of its places, and the count of distinct shift sequences read. A member's forced score at a
+    place is the forced score of _forced_scorer: the normalized robust score of its shifts, the largest over the
+    3 x 3 pixels about its moved midpoint."""
     ccd = _ccd()
     import blind_search_s19 as s19
     from scipy.ndimage import maximum_filter
@@ -511,7 +525,7 @@ def bundle_places(data: dict, cube: np.ndarray, reverse: bool = False) -> tuple[
             z = np.where(ok & np.isfinite(z), z, -np.inf)
             yield interior(maximum_filter(z, size=2 * FORCED_HALF + 1, mode="constant", cval=-np.inf)), centers[members]
 
-    return bundle_best(maps(), shape), bundle_exclusion(data["pixels"], reference, usable)
+    return bundle_best(maps(), shape), bundle_exclusion(shifts, members_of, centers), len(shifts)
 
 
 def forced_cmd(directory: Path) -> None:
@@ -522,14 +536,17 @@ def forced_cmd(directory: Path) -> None:
     reach = RANDOM_OFFSET_PX
     passes = {}
     ranks = {}
-    lines = ["pass\tscore\tp\tplaces\texclude_px\n"]
+    lines = ["pass\tscore\tp\tplaces\texclude_px\ttrials\n"]
     for name, reverse in (("forward", False), ("reverse", True)):
-        best, exclude = bundle_places(data, data["cube"], reverse)
+        best, exclude, trials = bundle_places(data, data["cube"], reverse)
         score, p, places = place_p_value(best, (0, 0), exclude)
         passes[name] = best
-        lines.append(f"{name}\t{score:.4f}\t{p:.6f}\t{places}\t{exclude}\n")
+        lines.append(f"{name}\t{score:.4f}\t{p:.6f}\t{places}\t{exclude}\t{trials}\n")
         ranks[name] = p
-        print(f"{name}: score {score:.4f} p {p:.6f} among {places} places, exclusion {exclude} px")
+        print(f"{name}: score {score:.4f} p {p:.6f} among {places} places, exclusion {exclude} px, {trials} trials")
+    tracked = int(np.isfinite(data["pixels"]).all(axis=(1, 2)).sum())
+    print(f"members with a track on every bin: {tracked} of {len(data['pixels'])}")
+    (out / "forced-members.txt").write_text(f"{tracked}\t{len(data['pixels'])}\n")
     (out / "forced.tsv").write_text("".join(lines))
     plain = out / "injections1-0.tsv"
     if plain.exists():
@@ -549,27 +566,32 @@ def forced_cmd(directory: Path) -> None:
 def inject1_cmd(directory: Path, flux: float, count: int) -> None:
     """Power of the forced read: flux e/s along one member's track moved to one of INJECT_PLACES, in its own copy
     of the cube, read as forced_cmd reads the family's place; count evenly spaced members take the first count
-    places. Flux 0 reads the same places without an injection."""
+    places. Flux 0 reads the same places without an injection, forward and time reversed."""
     if not 1 <= count <= len(INJECT_PLACES):
         raise SystemExit(f"inject1 takes 1 to {len(INJECT_PLACES)} injections")
     data = load_dir(directory)
     finite = np.nonzero(np.isfinite(data["pixels"]).all(axis=(1, 2)))[0]
     picks = finite[np.linspace(0, len(finite) - 1, count).round().astype(int)]
-    lines = ["member\tdx\tdy\tscore\tp\tplaces\trecovered\n"]
-    hits = 0
-    plain = None if flux else bundle_places(data, data["cube"])
+    lines = ["member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"]
+    hits = reverse_hits = 0
+    plain = None if flux else (bundle_places(data, data["cube"]), bundle_places(data, data["cube"], reverse=True))
     for m, (dx, dy) in zip(picks, INJECT_PLACES, strict=False):
+        p_reverse = float("nan")
         if plain is None:
             track = data["pixels"][m] + np.array([dx, dy], dtype=data["pixels"].dtype)
-            best, exclude = bundle_places(data, gaussian_inject(data["cube"], track[None], flux))
+            best, exclude, _ = bundle_places(data, gaussian_inject(data["cube"], track[None], flux))
         else:
-            best, exclude = plain
+            (best, exclude, _), (turned, turned_exclude, _) = plain
+            p_reverse = place_p_value(turned, (dx, dy), turned_exclude)[1]
+            reverse_hits += bool(np.isfinite(p_reverse) and p_reverse <= ALPHA)
         score, p, places = place_p_value(best, (dx, dy), exclude)
         hit = bool(np.isfinite(p) and p <= ALPHA)
         hits += hit
-        lines.append(f"{m}\t{dx}\t{dy}\t{score:.4f}\t{p:.6f}\t{places}\t{int(hit)}\n")
+        lines.append(f"{m}\t{dx}\t{dy}\t{score:.4f}\t{p:.6f}\t{places}\t{p_reverse:.6f}\t{int(hit)}\n")
     (Path(directory) / f"injections1-{flux:g}.tsv").write_text("".join(lines))
     print(f"flux {flux:g} e/s: {hits} of {len(picks)} at p <= {ALPHA}")
+    if plain is not None:
+        print(f"reversed, no injection: {reverse_hits} of {len(picks)} at p <= {ALPHA}")
 
 
 def seed_tag(seed: int, source: str) -> str:

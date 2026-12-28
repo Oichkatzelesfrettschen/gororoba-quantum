@@ -298,6 +298,54 @@ class OneRequestTest(unittest.TestCase):
         self.assertLess(fetch["wcs_fit_max_residual_px"], 0.01)
         np.testing.assert_allclose(times, 1842.5 + (np.arange(3) + 0.5) / 8.0)
 
+    def test_one_request_refuses_a_box_over_the_area_limit_and_a_short_return(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        calls: list[tuple] = []
+
+        def short(item: tuple) -> dict:
+            calls.append(item)
+            root, key, _, _, col, row, nx, ny = item
+            (root / "_tiles" / key).mkdir(parents=True)
+            np.savez(root / "_tiles" / key / f"c{col}r{row}.npz", mean=np.zeros((3, ny, 84), dtype=np.float32))
+            return {"corner": [col, row], "wcs": "", "t_first": 1842.5, "frames": 30, "accepted": 24}
+
+        self.assertLessEqual(126 * 77, cd.AREA_LIMIT_PX)
+        with (
+            tempfile.TemporaryDirectory() as scratch,
+            mock.patch.object(cd, "fetch_tile", short),
+            mock.patch.object(cd, "pixel_center_sky", lambda *_: (17.0, 86.0)),
+        ):
+            root = Path(scratch)
+            with self.assertRaisesRegex(SystemExit, "returned 84 by 77 px for a request of 126 by 77"):
+                cd.fetch_cmd(root, "20-3-4")
+            self.assertEqual(len(calls), 1)
+            self.assertFalse((root / "20-3-4" / "cube.npy").exists())
+            with (
+                mock.patch.object(cd, "AREA_LIMIT_PX", 9000),
+                self.assertRaisesRegex(SystemExit, "exceeds the 9000 px"),
+            ):
+                cd.fetch_cmd(root, "20-3-4")
+            self.assertEqual(len(calls), 1)
+
+
+class StandInTest(unittest.TestCase):
+    def test_a_stand_in_family_is_moved_as_one_to_the_window_center(self) -> None:
+        import blind_s19_cross_standin as standin
+
+        grid = standin.unit_grid((3, 2))
+        self.assertEqual(grid.shape, (6, 2))
+        self.assertEqual(sorted(map(tuple, grid.tolist()))[0], (-1.0, -1.0))
+        self.assertEqual(sorted(map(tuple, grid.tolist()))[-1], (1.0, 1.0))
+        tracks = np.array([[[200.0, 900.0], [210.0, 902.0]], [[201.0, 903.0], [212.0, 905.0]]])
+        moved = standin.centered(tracks)
+        self.assertAlmostEqual(float(np.median(moved[..., 0])), standin.COLUMNS // 2, places=4)
+        self.assertAlmostEqual(float(np.median(moved[..., 1])), standin.ROWS // 2, places=4)
+        # One rigid move: every difference between two positions stays as it was.
+        np.testing.assert_allclose(moved - moved[0, 0], tracks - tracks[0, 0], atol=1e-4)
+        self.assertEqual(standin.ROWS * standin.COLUMNS, 9702)
+
 
 if __name__ == "__main__":
     unittest.main()
