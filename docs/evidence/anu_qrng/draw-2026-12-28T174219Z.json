@@ -1,0 +1,18 @@
+{
+ "schema": "anu-qrng-draw-v1",
+ "source": "https://api.quantumnumbers.anu.edu.au?length=8&type=uint16",
+ "retrieved_utc": "2026-12-28T174219Z",
+ "raw": "{\"success\": true, \"type\": \"uint16\", \"length\": \"8\", \"data\": [48068, 32601, 58277, 24115, 32959, 61389, 14129, 6837]}",
+ "raw_sha256": "c001770740c053b8261744f997b8e4f09af8914db3beda33a82a022d1c43b2f9",
+ "type": "uint16",
+ "values": [
+  48068,
+  32601,
+  58277,
+  24115,
+  32959,
+  61389,
+  14129,
+  6837
+ ]
+}
