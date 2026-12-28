@@ -74,7 +74,7 @@ def peak(top, weight, center, step=ps1.STEP, reach=REACH):
 
 
 def error_scale(miss, unit):
-    """The factor that makes unit the 68th percentile of |miss|."""
+    """The factor that makes unit the 0.6827 quantile of |miss|."""
     return float(np.quantile(np.abs(miss) / unit, 0.6827))
 
 

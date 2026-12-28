@@ -24,14 +24,17 @@ declination has two causes: the earlier track left out the diurnal parallax, and
 | O-8 (ZTF predicts PS1) | p above 0.01 | chi-square 8.6 on 10, p 0.57 | holds |
 | O-9 (joint orbit) | p above 0.01; error of a shrinks by 1.3 or more; no element moves over 2 ZTF errors | p 0.57; factor 1.29; largest move 1.7 (e) | **fails** (the shrink of a) |
 | O-10 (two fitters) | every element within 1 sigma | largest difference 0.02 sigma | holds |
-| O-11 (declination) | parallax 0.21, the rest after the tie below 0.25, residuals pass | rest -0.002 +- 0.030; joint fit passes | holds |
+| O-11 (declination) | parallax 0.21, the rest after the tie below 0.25, residuals pass | parallax 0.16 to 0.23 by apparition, 0.199 over the exposures (`north.tsv`, `derived.tsv`; no band is registered for it); rest -0.002 +- 0.030; joint fit passes | holds |
 
 Offsets are in arcsec, east and north.
 
 ## Places by season
 
-Each season is one stack of the images matched with the width of their own stars. The offset is from JPL at the exposure's own time, after the Gaia tie.
-The error is 1.33 sqrt(2) s / S (s the Gaussian sigma of the season's images), the factor set on 240 injected bodies and tested on 240 others.
+Each season is one stack of the images matched with the width of their own stars. The offset is from JPL at the exposure's own time, after the Gaia
+tie. MJD, RA and Dec are those of the exposure nearest the weighted mean time, with the offset added to its JPL place. The error is
+1.33 sqrt(2) s / S (s the Gaussian sigma of the season's images). The factor is the 0.6827 quantile of the misses of 240 injected bodies in
+units of sqrt(2) s / S, and 240 others test it. `exposures.tsv` lists 54 exposures of 2018 PO175 that give a map. The 44 counted below hold data
+at the season's place, and the other 10 have weight zero there.
 
 | Apparition | MJD | Images with data | S | RA (deg) | Dec (deg) | East, north of JPL | Error per axis |
 |---|---|---|---|---|---|---|---|
@@ -41,9 +44,10 @@ The error is 1.33 sqrt(2) s / S (s the Gaussian sigma of the season's images), t
 | 2013-14 | 56618.50503 | 8 | 10.25 | 59.54745568 | 38.83716799 | 0.90, -0.07 | 0.081 |
 | 2014-15 | 57004.43395 | 6 | 9.72 | 60.79471303 | 38.95036881 | 0.73, -0.09 | 0.091 |
 
-The east offsets fall from 1.76 to 0.73 toward the years of the published places. The orbit fitted here to those places alone sits near JPL: the
-Pan-STARRS1 places lie 1.74 to 0.66 arcsec east of it, against its east error of 1.08 to 0.44 (`ztf-predicts-ps1.tsv`). The five misses are correlated,
-and together they pass at chi-square 8.6 on 10.
+The east offsets fall from 1.76 to 0.73 toward the years of the published places. The orbit fitted here to the published ZTF places alone sits
+near JPL: the Pan-STARRS1 places lie 1.74 to 0.66 arcsec east of it, against its east error of 1.08 to 0.44 (`ztf-predicts-ps1.tsv`). The five
+misses are correlated through the orbit. With its full prediction covariance, of which that table holds only the diagonal errors, they pass at
+chi-square 8.6 on 10 (`chi2_all`).
 
 ## The control against its stated errors
 
@@ -75,7 +79,8 @@ that table reads within 0.05 of the catalog, so the aperture alone does not expl
 ## Orbit
 
 Barycentric ecliptic elements at JD 2458828.6, fitter A (`orbit.tsv`). ZTF is the 46 published positions of station I41 alone, weighted by their
-reported rms (0.19 arcsec or more on each axis); no season place read here from ZTF enters. PS1 adds the five places above. Errors are not rescaled.
+reported rms (0.18 arcsec or more on each axis, `mpc-observations.tsv`); no season place read here from ZTF enters. PS1 adds the five places
+above. Errors are not rescaled.
 
 | Element | ZTF | ZTF and PS1 | Change | Error ratio | JPL |
 |---|---|---|---|---|---|
@@ -116,8 +121,9 @@ North offsets by apparition, arcsec (`north.tsv`). The first column is against t
 - **A plate offset.** The stars move with the body. Stars fitted on the raw pixels of the warps and of the stacked images sit -0.16 east, 0.17 north of
   Gaia in this field, and -0.19, 0.17 about 2007 XV50, while the DR2 catalog places of the same survey sit within 0.002 (`plate.tsv`, read after the
   opening). The offset belongs to the coordinates of the images and not to the stack code.
-- **A wrong orbit** is not needed: the control shows the same two terms, the rest is -0.002 +- 0.030, and the ZTF orbit agrees with JPL in north
-  within its error (`north.tsv`).
+- **A wrong orbit** is not needed: the control shows the same two terms (`places.tsv`, 2007 XV50: diurnal parallax, the negative of
+  `spline_north`, 0.12 to 0.15; `gaia_north` 0.06 to 0.25), the rest is -0.002 +- 0.030, and the ZTF orbit agrees with JPL in north within its error
+  (`north.tsv`).
 - **Timing or light time** shifts a body along its motion in proportion to its north rate, -0.07 to -1.11 arcsec an hour across the apparitions. Read on
   the offsets against the daily track, one time error gives chi-square 38 on 4 and one constant 5.7 (`north-models.tsv`). On the rest, the time error is
   -0.03 +- 0.06 hours.
@@ -125,10 +131,13 @@ North offsets by apparition, arcsec (`north.tsv`). The first column is against t
 ## Limits
 
 - One place an apparition, on one reference orbit; the body moves against it by less than the error within a season (not tested).
-- The Gaia tie's formal error is 0.002 to 0.005 arcsec. A change of the image offset over an arcminute, or between the stars and a faint red body,
-  is not tested, and no floor for it is in the place errors.
+- The Gaia tie's formal error per axis is 0.001 to 0.007 arcsec for the five places of 2018 PO175 and 0.002 to 0.020 for 2007 XV50
+  (`places.tsv`). A change of the image offset over an arcminute, or between the stars and a faint red body, is not tested, and no floor for it is
+  in the place errors.
 - The ZTF-only orbit's 1-sigma major axis at 2010.0 is 1.36 arcsec; the Minor Planet Center covariance read for the earlier record gives 2.49. The cause of the difference is not tested; the weights are one candidate.
 - The image times are taken as UTC. Whether they are TAI is not established here; the difference moves a place by up to 0.03 arcsec along the track.
+- The record does not fix the star cuts of the Gaia tie and the kernel width, and nothing retained shows whether they are set before a look at the
+  data (the record's addendum lists them). The effect of other cut values is not tested.
 - The injected bodies are constant in brightness, and each season's error factor is the same.
 - 27 of the 54 exposures have fewer than 3 stars for a width and take the median of their filter.
 - The control's 2009 season (3 images, S 4.7) sits 0.83 arcsec north.

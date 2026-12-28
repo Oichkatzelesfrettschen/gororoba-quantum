@@ -73,3 +73,15 @@ Departures of the code from the record. No prediction above changes.
   element conversion, so "two fitters" covers the first four only.
 - Added after the opening and tied to no prediction: `plate.tsv`, the JPL elements, the daily-track time-error models, the control's chi-square
   and the joint fit with an error floor.
+
+## Addendum, 2026-12-28, the error quantile and the star cuts
+
+No prediction above changes, and no value is recomputed.
+
+- The factor k is the 0.6827 quantile, the share within one standard deviation of a normal distribution, where the record says 68th percentile.
+- The record does not fix these cuts. Nothing retained shows whether they are set before or after a look at the data.
+  - Kernel width: Pan-STARRS1 DR2 point sources of 15.5 to 19.5 mag, a measured width between 0.6 and 3.0 arcsec.
+  - Gaia tie: g of 15.0 to 19.5, RUWE below 1.4, no other star of the Gaia answer within 5 arcsec, a measured offset below 0.6 arcsec, and 3
+    such stars for an exposure to enter a season's tie.
+- The cuts of `plate.tsv` are set after the opening, as the table is: g of 15.5 to 18.5, a fitted center within 3 pixels of its start on each
+  axis, a fitted sigma of 0.8 to 5 pixels, and a catalog match within 0.6 arcsec.
