@@ -61,7 +61,7 @@ midpoint is 5003.3 km/s. With the noise scaled by 1e-4 it is 4999.99 km/s, and t
 from the form (`quiet_*` in `planted.json`). One midpoint error moves the closed form by 0.16 km/s, so the 0.1 km/s bound
 does not separate noise from error at the planted velocity.
 
-The first record reads 81.91 km/s for this difference. Its script evaluated the flux on uniform optical velocities and
+The first record, `planted.json` at commit `cb5361d64`, reads 81.91 km/s for this difference. Its script evaluated the flux on uniform optical velocities and
 laid it on a uniform frequency axis, which moves the peak channel by -5.35 km/s
 (`uniform_velocity_planting_offset_kms`). That record attributes the miss to noise, and the planting was a second cause.
 

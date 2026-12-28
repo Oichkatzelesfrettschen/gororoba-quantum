@@ -84,10 +84,10 @@ It divides each draw by that draw's own error.
 
 W3 follows by arithmetic from a width inside its range, so it restates W1 and W2 and is no separate evidence.
 
-On this seed the line-energy ratio of E1 is 0.845. With the spread taken as 1.4826 times the median absolute deviation
-it is 0.92, and the pull width is 1.03 (`energy_ratios`, no prediction). The stated errors match the errors draw by
-draw. The ratio divides a median error by a standard deviation over draws whose errors differ. hypothesis: draws with a
-low fitted flux state a large energy error and widen the standard deviation.
+On this seed the line-energy ratio of E1 is 0.845, below 0.85 again. With the spread taken as 1.4826 times the median
+absolute deviation it is 0.92 (`energy_ratios`, no prediction). The pull width, 1.03, lies in the range of W1. The ratio
+divides a median error by a standard deviation over draws whose errors differ. hypothesis: draws with a low fitted flux
+state a large energy error and widen the standard deviation.
 
 ## One public file
 
