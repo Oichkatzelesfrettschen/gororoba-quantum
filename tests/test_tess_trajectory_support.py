@@ -331,3 +331,24 @@ def test_faint_losses():
     fits = [r["audit"]["wide"] for r in detected]
     outcomes = Counter((p["trajectory"], p["velocity_error_px_day"] <= ts.LIMIT) for p in fits)
     require(outcomes == {(False, False): 104, (False, True): 7, (True, False): 12, (True, True): 236}, "losses")
+
+
+def test_spread_dispatch(monkeypatch):
+    sizes = []
+
+    def ordered(function, items, min_items):
+        sizes.append(len(items))
+        return [function(item) for item in items]
+
+    def detect(*args):
+        return dict(bins=list(range(12)), available=True, huber=dict(score=0.0))
+
+    monkeypatch.setattr(ts.parallel, "ordered_map", ordered)
+    monkeypatch.setattr(ts.gv, "detect", detect)
+    monkeypatch.setattr(ts.pt, "plant", lambda frames, *_: frames)
+    t = np.arange(12)
+    frames = np.zeros((12, 2, 2))
+    job = (0, frames, frames.astype(bool), np.zeros((1, 25, 2)), np.zeros((12, 13, 2)), t, t, np.r_[t, 0])
+    site = ts.trial(job, controls=[], images=[frames] * 41, kind="spread")
+    check_site(site, "spread")
+    require(sizes == [41, 192], "control and injection dispatch")

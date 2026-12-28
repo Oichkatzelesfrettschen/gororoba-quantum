@@ -201,6 +201,13 @@ def calibrate(root):
     return [record["nulls"][i]["huber"]["score"] for i in ids], images[ids]
 
 
+def control_score(image, *, detector, mask, t, tracks, bins):
+    row = detector(np.where(mask, np.nan, image), t, tracks)
+    if row is None or row["bins"] != bins:
+        return None
+    return row["huber"]["score"]
+
+
 def trial(job, *, controls, images, kind):
     i, frames, mask, bank, sources, labels, t, dt = job
     n = len(t)
@@ -221,13 +228,11 @@ def trial(job, *, controls, images, kind):
         original = px.detect(blank, t, bank[:, :n])[0]
         pooled = original["available"] and original["bins"] == bins
     if not pooled:
-        controls = []
-        for image in images:
-            r = detector(np.where(mask, np.nan, image), t, bank[:, :n])
-            if r is None or r["bins"] != bins:
-                rec["status"] = "calibration_support"
-                return rec
-            controls.append(r["huber"]["score"])
+        score = partial(control_score, detector=detector, mask=mask, t=t, tracks=bank[:, :n], bins=bins)
+        controls = parallel.ordered_map(score, images, min_items=2)
+        if None in controls:
+            rec["status"] = "calibration_support"
+            return rec
     p = mp.tail(null["huber"]["score"], controls)
     rec.update(blank=p, bins=bins, controls=controls, null=null["huber"], status="alarm" if p <= 0.05 else "clear")
     if kind == "blanks" or p <= 0.05:
@@ -241,50 +246,64 @@ def trial(job, *, controls, images, kind):
     else:
         phases = ("population",) if kind == "population" else ("fixed", "swapped")
         schedule = itertools.product(phases, range(len(MOTIONS)), pt.WIDTHS, FLUX)
-    for name, j, width, flux in schedule:
-        offset = pt.PHASES[
-            ((j if kind in ("development", "transfer", "repeat", "wings") else i) + (name == "swapped")) % 2
-        ]
-        truth = sources[j] + offset
-        if kind == "wings":
-            core = pt.plant(frames, truth[:-1], 0.7 * flux, width)
-            planted = pt.plant(core, truth[:-1], 0.3 * flux, 2 * width)
-        else:
-            planted = pt.plant(frames, truth[:-1], flux, width)
-        cube = combine(planted, spans, mask)
-        row = detector(cube, t, bank[:, :n])
-        require(row is not None and row["bins"] == bins, "changed support")
-        outcome = px.classify(row, null, controls)
-        out = dict(
-            name=name,
-            site=i,
-            motion=j,
-            width=width,
-            flux=flux,
-            outcome=outcome,
-            score=row["huber"]["score"],
-            rank=row["rank_tail"],
-        )
-        rec["rows"].append(out)
-        if outcome != "detected":
-            continue
-        raw = row["raw"]
-        seed = bank[raw["motion"], n:] + raw["offset"]
-        par = refine(cube, bank[raw["motion"], :n] + raw["offset"], t)
-        improved = seed if par is None else seed + par[:2] + dt[:, None] * par[2:4]
-        estimates = dict(raw=seed, wide=improved)
-        if kind in ("development", "transfer", "repeat", "wings"):
-            use = False
-            if vr.patch(~mask[labels[live]], seed[live])[0].all():
-                fit = vr.fit_native(planted[live], seed[live], dt[live], vr.RHO, 40)
-                use = gv.choose_fit(fit, LIMIT, True)[0]
-                delta = fit["parameters"]
-            out["used_guard"] = use
-            estimates["issued"] = seed + delta[:2] + dt[:, None] * delta[2:4] if use else seed
-        out.update(
-            par=par, raw=raw, audit={k: px.errors(v[indices], truth[indices], span) for k, v in estimates.items()}
-        )
+    inject = partial(
+        injection,
+        job=job,
+        detector=detector,
+        null=null,
+        controls=controls,
+        kind=kind,
+        spans=spans,
+        live=live,
+        indices=indices,
+        span=span,
+    )
+    rec["rows"] = parallel.ordered_map(inject, list(schedule), min_items=2)
     return rec
+
+
+def injection(item, *, job, detector, null, controls, kind, spans, live, indices, span):
+    i, frames, mask, bank, sources, labels, t, dt = job
+    n = len(t)
+    name, j, width, flux = item
+    offset = pt.PHASES[((j if kind in ("development", "transfer", "repeat", "wings") else i) + (name == "swapped")) % 2]
+    truth = sources[j] + offset
+    if kind == "wings":
+        core = pt.plant(frames, truth[:-1], 0.7 * flux, width)
+        planted = pt.plant(core, truth[:-1], 0.3 * flux, 2 * width)
+    else:
+        planted = pt.plant(frames, truth[:-1], flux, width)
+    cube = combine(planted, spans, mask)
+    row = detector(cube, t, bank[:, :n])
+    require(row is not None and row["bins"] == null["bins"], "changed support")
+    outcome = px.classify(row, null, controls)
+    out = dict(
+        name=name,
+        site=i,
+        motion=j,
+        width=width,
+        flux=flux,
+        outcome=outcome,
+        score=row["huber"]["score"],
+        rank=row["rank_tail"],
+    )
+    if outcome != "detected":
+        return out
+    raw = row["raw"]
+    seed = bank[raw["motion"], n:] + raw["offset"]
+    par = refine(cube, bank[raw["motion"], :n] + raw["offset"], t)
+    improved = seed if par is None else seed + par[:2] + dt[:, None] * par[2:4]
+    estimates = dict(raw=seed, wide=improved)
+    if kind in ("development", "transfer", "repeat", "wings"):
+        use = False
+        if vr.patch(~mask[labels[live]], seed[live])[0].all():
+            fit = vr.fit_native(planted[live], seed[live], dt[live], vr.RHO, 40)
+            use = gv.choose_fit(fit, LIMIT, True)[0]
+            delta = fit["parameters"]
+        out["used_guard"] = use
+        estimates["issued"] = seed + delta[:2] + dt[:, None] * delta[2:4] if use else seed
+    out.update(par=par, raw=raw, audit={k: px.errors(v[indices], truth[indices], span) for k, v in estimates.items()})
+    return out
 
 
 def mask_counts(job):
