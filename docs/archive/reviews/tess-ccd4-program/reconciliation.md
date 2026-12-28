@@ -118,3 +118,10 @@ The reader found the order of the commits, the seven verdicts, the second fitter
 |---|---|
 | The cases of the orbit fit run one after another | fixed: they go through `parallel.ordered_map`, with the random numbers drawn beforehand in the same order |
 | An orbit that pushes an image off its stamp drops that image, which can lower the cost | fixed: such an orbit is refused, with a test. All six files of fits and orbits stay byte for byte the same, so no kept orbit had done it |
+
+## Read of the fixes (agy `gemini-4-neon-low`, head acf4b3360)
+
+| Finding | Disposition |
+|---|---|
+| The curvature of place_errors.py could cross the refusal without a word | fixed: it stops with an error there. The run passes and its output is unchanged |
+| Order of the random draws, chain start, other callers, the test on the old code | no defect found |

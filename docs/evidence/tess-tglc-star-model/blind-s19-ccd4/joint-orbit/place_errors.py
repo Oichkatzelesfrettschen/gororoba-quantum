@@ -44,20 +44,22 @@ def one(task):
     on = [survey == s for s in r.SURVEYS]
     size = change.shape[-1]
 
-    def cost(q):
+    def cost(q, strict=False):
         read = images.sums(q)
         if read is None:
+            if strict:
+                raise ValueError("the curvature reaches past an image's stamp")
             return j.REFUSED
         top, weight = read
         gain = sum(max(top[o].sum(), 0.0) ** 2 / max(weight[o].sum(), 1e-9) for o in on)
         return -gain / 2 + float((q[6:] ** 2).sum()) / 2
 
-    def slope(q, h=1e-3):
-        return np.array([(cost(q + h * e) - cost(q - h * e)) / (2 * h) for e in np.eye(size)])
+    def slope(q, h=1e-3, strict=False):
+        return np.array([(cost(q + h * e, strict) - cost(q - h * e, strict)) / (2 * h) for e in np.eye(size)])
 
     q = j.minimize(cost, np.zeros(size), jac=slope, method="BFGS", options={"gtol": 1e-3, "maxiter": 200}).x
     h = 2e-2
-    bend = np.array([(slope(q + h * e) - slope(q - h * e)) / (2 * h) for e in np.eye(size)])
+    bend = np.array([(slope(q + h * e, strict=True) - slope(q - h * e, strict=True)) / (2 * h) for e in np.eye(size)])
     bend = (bend + bend.T) / 2
     cov = np.linalg.inv(bend)
     a = [np.array([j.numbers((q + s * h * e)[:6], held)[1][0] for e in np.eye(size)]) for s in (1, -1)]
