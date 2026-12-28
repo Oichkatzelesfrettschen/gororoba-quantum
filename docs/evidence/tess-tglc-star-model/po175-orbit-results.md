@@ -63,7 +63,7 @@ The first values of `places.tsv`, `derived.tsv`, `summary.json`, `plate.tsv`, `p
 | O-7 (ZTF alone) | chi-square per degree of freedom 0.3 to 2.0; major axis at 2010.0 1.2 to 5 | 84.4 on 86; 1.36 (by 0.20) | holds |
 | O-8 (ZTF predicts PS1) | p above 0.01 | chi-square 8.8 on 10, p 0.55 | holds |
 | O-9 (joint orbit) | p above 0.01; error of a shrinks by 1.3 or more; no element moves over 2 ZTF errors | p 0.56; factor 1.309; largest move 1.7 (e) | holds; **fails** in the first run (1.295) |
-| O-10 (two fitters) | every element within 1 sigma | largest difference 0.02 sigma | holds |
+| O-10 (two fitters, which share the residual, the solver and the covariance, so a check of the motion and light-time code) | every element within 1 sigma | largest difference 0.02 sigma | holds |
 | O-11 (declination) | parallax 0.21, the rest after the tie below 0.25, residuals pass | parallax 0.17 to 0.24 by apparition, 0.204 over the exposures (`north.tsv`, `derived.tsv`; no band is registered for it); rest, weighted by inverse variance, -0.010 +- 0.030; joint fit passes | holds |
 
 O-9 passes by 0.009. With the first run's error factor the ratio of a is 1.302, and with its control floor 1.19 (`derived.tsv`). The reading does not
