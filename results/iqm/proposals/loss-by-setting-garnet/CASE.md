@@ -11,7 +11,7 @@ Status: proposal. The free mock comes first. A job on Garnet waits for the owner
 
 ## Design
 
-One job of 100 circuits, 4,000 shots each: 50 circuits, then the same in reverse order (`scripts/iqm_loss_setting_case.py`). **Two stars play at the same time**: QB13, QB3, QB8, QB9 around QB8, and the best star around QB16 that shares no coupler with it, QB11, QB15, QB16, QB17 on the present set. All qubits stand in 1 at every gate. The center ends in 0 or in 1.
+One job of 100 circuits, 4,000 shots each: 50 circuits, then the same in reverse order (`scripts/iqm_loss_setting_case.py`). **Two stars play at the same time**: QB13, QB3, QB8, QB9 around QB8, and the best star around QB16 that shares no coupler with it, QB11, QB17, QB16, QB20 on the present set. All qubits stand in 1 at every gate. The center ends in 0 or in 1.
 
 | Setting | Cycles | Name |
 |---|---|---|
@@ -31,13 +31,13 @@ The two half turns differ in phase by 0 or π, by one sequence of a complementar
 
 The excess of a setting is its wrong share of the center less that without gates, over the span of the reading. Its loss is −log(1 − excess), in which independent losses add. **From each contrast the value of the published errors is taken off** (PRX, CZ, T1, T2 and readout of the calibration set, by the exact simulation of the same circuits).
 
-| Contrast | Formula | Published, QB8 and QB16 | Least size |
+| Contrast | Formula | Published on the set of 2026-12-28, QB8 and QB16 | Least size |
 |---|---|---:|---:|
-| gates | bare less its time, at 4 and 16 | 0.046, 0.012 | 0.05 |
-| pulses | idle less rest, at 4 and 16 | 0.081, 0.001 | 0.05 |
-| **pulses beside a gate** | pulsed less bare, idle and time counted twice, at 4 and 16 | −0.009, 0.000 | 0.05 |
-| first gate | line through pulsed at 1, 2, 4 and 8, read at 0 | 0.002, 0.000 | 0.03 |
-| couplers | three less one, at 8 and 16 | −0.005, 0.011 | 0.05 |
+| gates | bare less its time, at 4 and 16 | 0.015, 0.016 | 0.05 |
+| pulses | idle less rest, at 4 and 16 | −0.001, 0.004 | 0.05 |
+| **pulses beside a gate** | pulsed less bare, idle and time counted twice, at 4 and 16 | −0.001, 0.000 | 0.05 |
+| first gate | line through pulsed at 1, 2, 4 and 8, read at 0 | 0.000, 0.000 | 0.03 |
+| couplers | three less one, at 8 and 16 | 0.001, 0.002 | 0.05 |
 
 **Present**: beyond the published value by more than the least size and by more than 3 errors. **Absent**: 3 errors below twice the least size. Undecided otherwise. The error grants every circuit an offset of 0.02 that its copy shares; copies scattered by 0.009 to 0.024 on 2026-12-27, most in the longest circuits, and the coupler circuits of 2026-12-25 by 0.022 about their fit. **A loss that keeps its phase** adds up in one sign sequence and cancels in the other. So the job also compares the two sequences at 4, 8 and 16 gates, taking off their gap at one gate, where they are the same. A gap above 3.5 errors shows such a loss.
 
@@ -71,15 +71,15 @@ Share of 400 simulated jobs in which all five contrasts and the comparison of th
 
 | Planted | Offset 0.015 | 0.02 | 0.03 |
 |---|---:|---:|---:|
-| the published errors alone | 1.00 | 1.00 | 0.90 |
-| 0.02 at each gate | 1.00 | 0.99 | 0.93 |
-| 0.015 a gate and 0.14 at the first | 0.98 | 0.94 | 0.79 |
-| 0.015 a gate and 0.03 more with pulses beside it | 1.00 | 0.99 | 0.87 |
-| 0.015 a gate and 0.03 more with three couplers | 1.00 | 1.00 | 0.96 |
-| 0.015 a gate and 0.03 from the pulses | 1.00 | 0.99 | 0.89 |
-| 0.04 a gate that keeps its phase | 0.94 | 0.85 | 0.74 |
+| the published errors alone | 1.00 | 1.00 | 0.94 |
+| 0.02 at each gate | 1.00 | 1.00 | 0.93 |
+| 0.015 a gate and 0.14 at the first | 1.00 | 0.99 | 0.86 |
+| 0.015 a gate and 0.03 more with pulses beside it | 1.00 | 1.00 | 0.95 |
+| 0.015 a gate and 0.03 more with three couplers | 1.00 | 1.00 | 0.94 |
+| 0.015 a gate and 0.03 from the pulses | 1.00 | 1.00 | 0.92 |
+| 0.04 a gate that keeps its phase | 1.00 | 0.99 | 0.97 |
 
-The last row has one phase, 0.9 rad between gates, and the sequences part in every such job. Over all phases they part in 0.92 of the cases for a loss of 0.04 a gate, 0.81 for 0.02 and 0.39 for 0.01.
+The last row has one phase, 0.9 rad between gates, and the sequences part in every such job. Over all phases, computed on the set of 2026-12-27, they part in 0.92 of the cases for a loss of 0.04 a gate, 0.81 for 0.02 and 0.39 for 0.01.
 
 ## Limits
 
@@ -88,11 +88,11 @@ The last row has one phase, 0.9 rad between gates, and the sequences part in eve
 - The published errors are those of the set and not of the hour. A contrast that moves by drift of the pulse errors reads as "pulses".
 - The four qubits of a star all stand in 1; the state of the leaves is not varied. Level 2 is not read.
 - The joint errors of all eight qubits, within and between the stars, are reported without a verdict.
-- The second star is chosen by its gates, and QB11 has a readout that leaks (0.25 by the readout of three levels in the set). The verdicts use its center alone.
+- The second star is chosen by its gates, and the verdicts use its center alone. The readout of the leaf QB3 of the first star leaks (0.31 by the readout of three levels in the set), so its own shares are read with care.
 
 ## Cost and guards
 
 - Expected runtime about 6 s or 3 credits, ceiling 6.5 of the 13 credits that expire on 2027-01-01.
-- The builder refuses a set with a readout contrast below 0.80 for a center or 0.85 for a leaf. No pulse to level 2 is played, so the set of 2026-12-27 passes.
+- The builder refuses a set with a readout contrast below 0.80 for a center or 0.85 for a leaf. No pulse to level 2 is played, so the set of 2026-12-28 passes.
 - The [free mock](../../runs) takes the circuits; its bits are random and test the path alone.
 - One submission. No repeat without a new approval.

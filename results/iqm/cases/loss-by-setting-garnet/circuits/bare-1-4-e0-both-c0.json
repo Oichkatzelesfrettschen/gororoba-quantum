@@ -128,7 +128,7 @@
     "phase": 0.0
    },
    "locus": [
-    "QB15"
+    "QB17"
    ],
    "name": "prx"
   },
@@ -148,59 +148,59 @@
     "phase": 0.0
    },
    "locus": [
+    "QB20"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB16",
+    "QB11"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB16",
+    "QB11"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB16",
+    "QB11"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB16",
+    "QB11"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.0
+   },
+   "locus": [
+    "QB11"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.0
+   },
+   "locus": [
     "QB17"
-   ],
-   "name": "prx"
-  },
-  {
-   "args": {},
-   "locus": [
-    "QB16",
-    "QB11"
-   ],
-   "name": "cz"
-  },
-  {
-   "args": {},
-   "locus": [
-    "QB16",
-    "QB11"
-   ],
-   "name": "cz"
-  },
-  {
-   "args": {},
-   "locus": [
-    "QB16",
-    "QB11"
-   ],
-   "name": "cz"
-  },
-  {
-   "args": {},
-   "locus": [
-    "QB16",
-    "QB11"
-   ],
-   "name": "cz"
-  },
-  {
-   "args": {
-    "angle": 3.1415926536,
-    "phase": 0.0
-   },
-   "locus": [
-    "QB11"
-   ],
-   "name": "prx"
-  },
-  {
-   "args": {
-    "angle": 3.1415926536,
-    "phase": 0.0
-   },
-   "locus": [
-    "QB15"
    ],
    "name": "prx"
   },
@@ -220,7 +220,7 @@
     "phase": 0.0
    },
    "locus": [
-    "QB17"
+    "QB20"
    ],
    "name": "prx"
   },
@@ -234,9 +234,9 @@
     "QB8",
     "QB9",
     "QB11",
-    "QB15",
+    "QB17",
     "QB16",
-    "QB17"
+    "QB20"
    ],
    "name": "measure"
   }

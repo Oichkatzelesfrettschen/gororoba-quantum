@@ -86,7 +86,7 @@
     "phase": 0.0
    },
    "locus": [
-    "QB15"
+    "QB17"
    ],
    "name": "prx"
   },
@@ -106,7 +106,7 @@
     "phase": 0.0
    },
    "locus": [
-    "QB17"
+    "QB20"
    ],
    "name": "prx"
   },
@@ -126,7 +126,7 @@
     "phase": 0.0
    },
    "locus": [
-    "QB15"
+    "QB17"
    ],
    "name": "prx"
   },
@@ -136,7 +136,7 @@
     "phase": 0.0
    },
    "locus": [
-    "QB17"
+    "QB20"
    ],
    "name": "prx"
   },
@@ -150,9 +150,9 @@
     "QB8",
     "QB9",
     "QB11",
-    "QB15",
+    "QB17",
     "QB16",
-    "QB17"
+    "QB20"
    ],
    "name": "measure"
   }
