@@ -28,7 +28,6 @@ import numpy as np
 from astropy.coordinates import get_body_barycentric
 from astropy.time import Time
 from scipy.ndimage import map_coordinates
-from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
@@ -75,18 +74,17 @@ def stumpff(q):
     return c, np.where(small, 1 / 6 - q / 120, (root - np.sin(root)) / root**3)
 
 
-def bracketed(r, k, radial, alpha, t):
-    """The universal variable at time t from a bracket; the equation rises everywhere, so one root exists."""
+def bracketed(r, k, radial, alpha, dt):
+    """The universal variables at times within half a period, by bisection of all of them at once.
 
-    def f(x):
+    The equation rises everywhere, so each time has one root, and within half a period it lies within one turn."""
+    low, high = (np.full(dt.shape, sign * 2 * math.pi / math.sqrt(alpha)) for sign in (-1, 1))
+    for _ in range(64):
+        x = (low + high) / 2
         c, s = stumpff(alpha * x * x)
-        return float(r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x - k * t)
-
-    size = alpha**-0.5
-    far = math.copysign(size, t)
-    while f(far) * far < 0:
-        far *= 2
-    return brentq(f, min(0.0, far), max(0.0, far), xtol=1e-13 * size, rtol=1e-14, maxiter=200)
+        under = r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x < k * dt
+        low, high = np.where(under, x, low), np.where(under, high, x)
+    return (low + high) / 2
 
 
 def kepler(place, velocity, dt):
@@ -107,7 +105,7 @@ def kepler(place, velocity, dt):
         if np.abs(f / slope).max(initial=0.0) < 1e-10 * size:
             break
     else:
-        x = np.array([bracketed(r, k, radial, alpha, t) for t in dt])
+        x = bracketed(r, k, radial, alpha, dt)
     c, s = stumpff(alpha * x * x)
     return (1 - x * x * c / r)[:, None] * place + (dt - x**3 * s / k)[:, None] * velocity
 

@@ -60,7 +60,7 @@ def _files(path: Path) -> list[Path]:
 def edited(function: Callable[..., Any]) -> bool:
     """Whether a file the function runs changed after this process started, which may then run the older text."""
     path = inspect.getsourcefile(function)
-    return path is None or any(f.stat().st_mtime_ns > STARTED for f in _files(Path(path)))
+    return path is None or any(f.stat().st_ctime_ns > STARTED for f in _files(Path(path)))
 
 
 @functools.cache

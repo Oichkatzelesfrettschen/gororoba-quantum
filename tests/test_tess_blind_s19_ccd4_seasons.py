@@ -186,3 +186,14 @@ def test_many_periods_small_orbits_and_no_times():
         place = seasons.kepler(start, velocity, np.array([(periods + 0.25) * period]))[0]
         require(np.allclose(place, quarter(axis, eccentricity), rtol=0, atol=miss * axis))
     require(seasons.kepler(start, velocity, np.array([])).shape == (0, 3))
+
+
+def test_the_bisection_agrees_with_the_newton_steps():
+    times = np.linspace(-0.5, 0.5, 41)
+    for eccentricity in (0.0, 0.1, 0.9, 0.99999):
+        r = 39.0 * (1 - eccentricity)
+        k, alpha = np.sqrt(seasons.GM), 1 / 39.0
+        period = 2 * np.pi / (k * alpha**1.5)
+        x = seasons.bracketed(r, k, 0.0, alpha, times * period)
+        turned = x * np.sqrt(alpha)
+        require(np.allclose(turned - eccentricity * np.sin(turned), 2 * np.pi * times, atol=1e-13))

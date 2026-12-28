@@ -70,3 +70,12 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | A state that is no number runs 60 steps before it fails | agy | fixed: refused at once |
 | Threads that call score with different thread counts, and an image replaced while it is read | both, as suspicion | boundary: no caller does the first, and the archive images are written once |
 | The record names 1,000 periods where the test uses ten million | both | fixed |
+
+## Hosted Codex round on head 880f463bb, and the Advisor on bf29b659d
+
+| Finding | Raised by | Disposition |
+|---|---|---|
+| The solver's fallback works through the times one by one | Codex | accepted: it took 106 to 152 ms for the 1,374 image times, over the 100 ms rule. One bisection of all times at once takes 5 ms, with a test, and the retained orbits agree as before |
+| A changed file can carry an old modification time | Advisor | fixed: the time of the inode's last change is read |
+| Other digests may bind the changed files | Advisor | checked: no record of this repository or gororoba-open binds the former bytes of any of them |
+| One key from every entry, on the final code | Advisor | shown again for the imported and the directly run stack |
