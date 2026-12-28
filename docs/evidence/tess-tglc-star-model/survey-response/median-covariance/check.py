@@ -228,8 +228,8 @@ def main() -> None:
         flags, recovery = check_summary([row], model, cutoff, short["summary"][label])
         counts[label] = recovery["10.4"], len(flags)
     check_frozen_files()
-    for label, (faint, flags) in counts.items():
-        print(f"{label}: {faint['recovered']}/{faint['n']} at 10.4 electrons/s; {flags}/1 flags")
+    for label, (faint, flag_count) in counts.items():
+        print(f"{label}: {faint['recovered']}/{faint['n']} at 10.4 electrons/s; {flag_count}/1 flags")
 
 
 if __name__ == "__main__":
