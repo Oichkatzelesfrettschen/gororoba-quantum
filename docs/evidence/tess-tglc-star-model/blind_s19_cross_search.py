@@ -746,10 +746,15 @@ def clear_cmd(directory: Path, count: int) -> None:
 
 def read_places(path: Path) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
     """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row. A table
-    that names a place twice is refused, as clear_cmd writes one when a pick keeps its registered place."""
-    rows = [line.split("\t") for line in Path(path).read_text().splitlines()[1:]]
+    is refused when it names a place twice or when its clear column marks a row 0, the registered place that
+    clear_cmd keeps for a member with no clear place on the ring."""
+    lines = Path(path).read_text().splitlines()
+    rows = [line.split("\t") for line in lines[1:]]
     if not rows:
         raise SystemExit(f"{path} holds no place")
+    header = lines[0].split("\t")
+    if "clear" in header and any(row[header.index("clear")] != "1" for row in rows):
+        raise SystemExit(f"{path} holds a place that is not clear")
     places = tuple((int(row[1]), int(row[2])) for row in rows)
     if len(set(places)) != len(places):
         raise SystemExit(f"{path} names a place twice")

@@ -451,6 +451,9 @@ class BundlePlacesTest(unittest.TestCase):
             table.write_text("member\tdx\tdy\n3\t16\t0\n9\t16\t0\n")
             with self.assertRaisesRegex(SystemExit, "names a place twice"):
                 cs.read_places(table)
+            table.write_text("member\tdx\tdy\tclear\n3\t16\t0\t1\n9\t16\t8\t0\n")
+            with self.assertRaisesRegex(SystemExit, "not clear"):
+                cs.read_places(table)
         with self.assertRaisesRegex(SystemExit, "not both"):
             cs.inject1_cmd(Path("unread"), 0.3, 16, own=True, table=Path("unread"))
 
