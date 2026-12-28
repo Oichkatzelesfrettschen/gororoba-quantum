@@ -1,0 +1,184 @@
+"""Depth and cutout size of a one-season ZTF stack at each admitted TESS place, from image metadata alone.
+
+Usage: ztf_second_stage_depth.py STAGE CCD BINNED WORK [--places=N], with CCD ccd3 or ccd4, BINNED the binned field of
+that CCD (wcs.txt and time.npy) and WORK a scratch directory that holds tess-vectors.json. Stages:
+
+box      for each forward place of ztf-second-stage/places-CCD-forward.tsv, the sky box of its reference path over the
+         100 days and the largest displacement of its orbit family from that path; writes WORK/CCD-box.tsv
+query    one frame-table query a place, over its box, to the public archive at IRSA; writes WORK/CCD-NNN.csv
+depth    the images that hold the path, the predicted limit and the reach; writes ztf-second-stage/depth-CCD.tsv
+
+The record is PREDICTIONS-ztf-second-stage-depth.md. No image is requested.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import math
+import sys
+import time
+import urllib.parse
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import blind_s19_ccd3_ztf_stack as stack  # noqa: E402
+import ztf_second_stage_checks as checks  # noqa: E402
+
+TABLES = HERE / "ztf-second-stage"
+MARGIN_DEG = 0.02
+EPOCHS = np.linspace(stack.T0 - stack.WINDOW, stack.T0 + stack.WINDOW, 41)
+BAR = 9.96
+REACH_R = 21.8
+PIXEL = 1.012
+PAUSE_S = 1.0
+FAR_AU = 60.0
+CARDS_BYTES = 28800  # headers and padding of one cutout, from the probe
+
+
+def geometry(row: dict[str, str], work: Path, binned: Path) -> Any:
+    """The stack's geometry for one place, its reference orbit at the place's own trial distance."""
+    distance = float(row["delta_au"])
+    a, b = row["core"].split(",")
+    velocity = (float(row["v_east_au_day"]), float(row["v_north_au_day"]))
+    stack.FIELDS["place"] = ((float(row["column"]), float(row["row"])), distance, velocity, (int(a), int(b)))
+    near, far, step = (20.0, FAR_AU, 0.1) if distance <= FAR_AU else (45.0, 130.0, 0.4)
+    stack.DISTANCES["place"] = (near, far, step, distance)
+    return stack.Geometry("place", work, binned)
+
+
+def box(ra: np.ndarray, dec: np.ndarray) -> tuple[float, float, float, float]:
+    """Center and widths, in degrees, of the box that holds the path with a margin; the field is far from RA 0."""
+    middle_ra, middle_dec = 0.5 * (ra.min() + ra.max()), 0.5 * (dec.min() + dec.max())
+    width = (ra.max() - ra.min()) * math.cos(math.radians(middle_dec)) + 2 * MARGIN_DEG
+    return float(middle_ra), float(middle_dec), float(width), float(dec.max() - dec.min() + 2 * MARGIN_DEG)
+
+
+def cutout_side(displacement: float, span: float = stack.WINDOW) -> int:
+    """Pixels a side of what frame_maps reads for the 9 by 9 grid: its map in arcsec, and its 40 px on either side.
+
+    displacement is the family's, in arcsec, and span the days over which the rate offsets move a sample."""
+    half = int(stack.HALF + stack.RATE * span + displacement + 12)
+    return math.ceil((2 * half + 1) / PIXEL) + 81
+
+
+def bytes_of(side: int) -> int:
+    return 4 * side * side + CARDS_BYTES
+
+
+def limit(red: list[float], green: list[float]) -> float:
+    """The joined 5 sigma limit in r at g - r = 0.65; minus infinity without an image."""
+    parts = [checks.stack_limit(red)] if red else []
+    parts += [checks.stack_limit(green) - stack.G_MINUS_R] if green else []
+    return checks.stack_limit(parts) if parts else -math.inf
+
+
+def held(rows: list[dict[str, str]], geo: Any) -> list[dict[str, str]]:
+    """The usable g and r images whose quadrant holds the forward reference path at their own time, each once."""
+    single = {(r["filefracday"], r["ccdid"], r["qid"]): r for r in rows}
+    usable = [r for r in single.values() if int(r["infobits"]) < stack.USABLE and r["filtercode"] in ("zg", "zr")]
+    if not usable:
+        return []
+    times = np.array([float(r["obsjd"]) - 2457000.0 + 0.5 * float(r["exptime"]) / 86400.0 for r in usable])
+    ra, dec = geo.radec(geo.ground(geo.reference, times))
+    return [r for k, r in enumerate(usable) if stack.inside(float(ra[k]), float(dec[k]), r)]
+
+
+def write(path: Path, rows: list[dict[str, Any]]) -> None:
+    with path.open("w", newline="") as handle:
+        out = csv.DictWriter(handle, list(rows[0]), delimiter="\t", lineterminator="\n")
+        out.writeheader()
+        out.writerows(rows)
+
+
+def box_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> None:
+    out = []
+    for k, row in enumerate(places):
+        geo = geometry(row, work, binned)
+        path = geo.ground(geo.reference, EPOCHS)
+        ra, dec, width, height = box(*geo.radec(path))
+        spread = np.abs(geo.family(EPOCHS)[2] - path).max((0, 2))
+        entry = {"place": k, "ra": f"{ra:.6f}", "dec": f"{dec:.6f}", "width": f"{width:.4f}", "height": f"{height:.4f}"}
+        out.append({**entry, "displacement": ",".join(f"{s:.2f}" for s in spread)})
+        print(out[-1], flush=True)
+    write(work / f"{ccd}-box.tsv", out)
+
+
+def query_stage(ccd: str, work: Path, count: int) -> None:
+    low, high = (2457000 + stack.T0 + s * stack.WINDOW for s in (-1, 1))
+    where = f"obsjd>={low} AND obsjd<{high} AND filtercode IN ('zg','zr') AND infobits<{stack.USABLE}"
+    for b in checks.read(work / f"{ccd}-box.tsv")[:count]:
+        path = work / f"{ccd}-{int(b['place']):03d}.csv"
+        if path.exists():
+            continue
+        query = {"POS": f"{b['ra']},{b['dec']}", "SIZE": f"{b['width']},{b['height']}", "WHERE": where, "ct": "csv"}
+        query["COLUMNS"] = f"{stack.COLUMNS},{stack.CORNERS}"
+        body = stack.get(f"{stack.IRSA}search/ztf/products/sci?{urllib.parse.urlencode(query)}")
+        if not body.startswith(b"in_row_id") and not body.startswith(b"obsjd"):
+            raise SystemExit(f"{path.name}: the answer is no frame table: {body[:200]!r}")
+        path.write_bytes(body)
+        print(path.name, len(body), body.count(b"\n") - 1, flush=True)
+        time.sleep(PAUSE_S)
+
+
+def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> None:
+    out, reach = [], 0
+    for row, b in zip(places, checks.read(work / f"{ccd}-box.tsv"), strict=True):
+        body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
+        kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geometry(row, work, binned))
+        red, green = ([float(r["maglimit"]) for r in kept if r["filtercode"] == f] for f in ("zr", "zg"))
+        joined = limit(red, green)
+        at_bar = joined - 2.5 * math.log10(BAR / 5)
+        spread = np.array([float(s) for s in b["displacement"].split(",")])
+        side = cutout_side(float(spread.max()))
+        days = [float(r["obsjd"]) - 2457000.0 - stack.T0 for r in kept]
+        fitted = [cutout_side(float(np.interp(d, EPOCHS - stack.T0, spread)), abs(d)) for d in days]
+        reach += at_bar >= REACH_R
+        out.append(
+            {
+                **{c: row[c] for c in ("column", "row", "value", "delta_au")},
+                "r_images": len(red),
+                "g_images": len(green),
+                "nights": len({int(float(r["obsjd"])) for r in kept}),
+                "limit_r": f"{joined:.2f}",
+                "limit_at_bar": f"{at_bar:.2f}",
+                "in_reach": int(at_bar >= REACH_R),
+                "displacement_arcsec": f"{spread.max():.1f}",
+                "cutout_px": side,
+                "cutout_mb": f"{len(kept) * bytes_of(side) / 1e6:.0f}",
+                "fitted_cutouts_mb": f"{sum(bytes_of(s) for s in fitted) / 1e6:.0f}",
+                "table_rows": body.count(b"\n") - 1,
+                "table_sha256": hashlib.sha256(body).hexdigest(),
+            }
+        )
+    write(TABLES / f"depth-{ccd}.tsv", out)
+    print(f"{ccd}: {len(out)} places, {reach} in reach")
+
+
+def main(argv: list[str]) -> int:
+    options = [a for a in argv if a.startswith("--places=")]
+    words = [a for a in argv if not a.startswith("--")]
+    if len(words) != 4 or words[0] not in ("box", "query", "depth") or words[1] not in checks.KNOWN:
+        raise SystemExit(__doc__)
+    stage, ccd, binned, work = words[0], words[1], Path(words[2]), Path(words[3])
+    if not (work / "tess-vectors.json").exists():
+        raise SystemExit("WORK holds no tess-vectors.json; this script asks JPL for nothing")
+    places = checks.read(TABLES / f"places-{ccd}-forward.tsv")
+    if options:
+        places = places[: int(options[0].split("=")[1])]
+    if stage == "box":
+        box_stage(places, ccd, binned, work)
+    elif stage == "query":
+        query_stage(ccd, work, len(places))
+    else:
+        depth_stage(places, ccd, binned, work)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

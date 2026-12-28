@@ -140,9 +140,9 @@ def steady_bar() -> list[str]:
         spread = (max(bars) - min(bars)) / statistics.median(bars)
         fails = found["21.4"] < 58 or found["21.8"] < 32 or spread > 0.10
         lines.append(
-            f"  {name}: {min(counts)} to {max(counts)} cells, bars {min(bars):.2f} to {max(bars):.2f}, range over median "
-            f"{spread:.3f}; least recovery {found['21.4']} of 64 at r 21.4, {found['21.8']} of 64 at r 21.8: "
-            f"{'fails' if fails else 'holds'}"
+            f"  {name}: {min(counts)} to {max(counts)} cells, bars {min(bars):.2f} to {max(bars):.2f}, "
+            f"range over median {spread:.3f}; least recovery {found['21.4']} of 64 at r 21.4, "
+            f"{found['21.8']} of 64 at r 21.8: {'fails' if fails else 'holds'}"
         )
         values = list(cells.values())
         mean, sd = statistics.mean(values), statistics.stdev(values)
