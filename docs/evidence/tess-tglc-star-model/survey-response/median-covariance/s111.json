@@ -1,0 +1,1172 @@
+{
+  "sector": 111,
+  "camera": 1,
+  "ccd": 4,
+  "row": 1536,
+  "columns": [
+    896,
+    1184,
+    1472,
+    1760
+  ],
+  "source": "https://stpubdata.s3.amazonaws.com",
+  "listed": 8228,
+  "sampled_headers": [
+    {
+      "key": "tess/public/ffi/s0111/2026/330/1-4/tess2026330103904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/330/1-4/tess2026330134904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/330/1-4/tess2026330165904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/330/1-4/tess2026330200904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2080
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/330/1-4/tess2026330232224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331023224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331054224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331085224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331120224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331151224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2080
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331182224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/331/1-4/tess2026331213544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332004544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332035544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332070544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2088
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332101544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332132544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332163544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332194904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/332/1-4/tess2026332225904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333020904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2080
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333051904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333082904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333113904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333144904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333180224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/333/1-4/tess2026333211224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2080
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334002224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334033224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334064224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334095224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334130224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334161544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334192544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/334/1-4/tess2026334223544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335014544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335045544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335080544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2088
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335111544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335142544-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335173904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335204904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/335/1-4/tess2026335235904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336030904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2080
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336061904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336092904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336123904-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336155224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336190224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/336/1-4/tess2026336221224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2080
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337012224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337043224-s0111-1-4-0313-s_ffic.fits",
+      "quality": 2048
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337124543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337155543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337190903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337221903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338012903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338043903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338074903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338105903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338140903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338172223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338203223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338234223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339025223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339060223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339091223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339122223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339153543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339184543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339215543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340010543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340041543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340072543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340103543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340134543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340165903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340200903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340231903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341022903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341053903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341084903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341115903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341151223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341182223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341213223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342004223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342035223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342070223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342101223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342132543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342163543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342194543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342225543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343020543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343051543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343132903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343164223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343195223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343230223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344021223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344052223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344083223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344114223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344145543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344180543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344211543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345002543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345033543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345064543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345095543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345130543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345161903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345192903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345223903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346014903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346045903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346080903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346111903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346143223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346174223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346205223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347000223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347031223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347062223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347093223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347124543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347155543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347190543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 40
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347221543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348012543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348043543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348074543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348105903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348140903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348171903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348202903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348233903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349024903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349055903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349091223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 32
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349122223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349153223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    },
+    {
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349184223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0
+    }
+  ],
+  "listing_sha256": "c78d1084ab76c8eefed33f920f759a7b6b652d9f55ca9a1407edfd4b0ef1af59",
+  "cube_sha256": "4be024b12e68a002d0ef6761c49e7d7d017897fc54cd1e063093fcda7dee6db5",
+  "receipts": [
+    {
+      "cell": 0,
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337155543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4378.169308365257,
+        4378.17162294747
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "118f76c972deeaf5c7681cf41322d143d31e684daf57faafc8fb3f2b1f7ed739",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 1,
+      "key": "tess/public/ffi/s0111/2026/337/1-4/tess2026337221903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4378.435520021604,
+        4378.437834603816
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "3c765a65fb9af6e892f62a7a1bb66573c0901a211bd2835b454ecd54e759b854",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 2,
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338012903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4378.567468381229,
+        4378.569782963442
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "5e06bb169b87d55a68f4a1c5677a73735dc615c12b77644cab24934575d30e55",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 3,
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338105903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4378.963313355799,
+        4378.965627938012
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "c39980b0635757e6014d2cfcfa480af570781cdcc9b4ddff8d8cdeb470993817",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 4,
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338172223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4379.229524799803,
+        4379.231839382016
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "ee83365b444790046a2d2cd5babd3496d199c351fd478e0c3dbd1703ee6dd05f",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 5,
+      "key": "tess/public/ffi/s0111/2026/338/1-4/tess2026338203223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4379.361473053725,
+        4379.363787635938
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "80d96fb44c65bf92e549c22fc94716edf21421dde2164e8740249badaad14d67",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 6,
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339060223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4379.757317710248,
+        4379.759632292461
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "59cd931cf6d82679640600ec3370a02ed77a245062b358686a129ffec3094619",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 7,
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339091223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4379.889265893389,
+        4379.891580475602
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "dec57615d661097917ac2786064b2bff9f5fa01cefe53950fe6e25417a999c5d",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 8,
+      "key": "tess/public/ffi/s0111/2026/339/1-4/tess2026339153543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4380.155477086403,
+        4380.157791668617
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "71230352dda118538ffcc1d7496c18001352765a11f039fd76af07e183ab7649",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 9,
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340010543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4380.551321422088,
+        4380.5536360043
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "6c9aade02585cce3546981f75217e08e12e1c6b5afb978703c2edac146ad3a87",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 10,
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340041543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4380.683269498126,
+        4380.685584080338
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "42674b708f5b4edc87b38ef738f462796abdb038a5c09ee36a08b93f0a6f5577",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 11,
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340103543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4380.947165596653,
+        4380.949480178866
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "c4ee827745155be7c400703ce3cc5c61335369eb4e0c76c4d665bb57c7daf41f",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 12,
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340165903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4381.213376500028,
+        4381.21569108224
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "978b5e64ff88b53821a9af98aa7fcfe3f1b48104d18e7160262fcf5db9ad29c3",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 13,
+      "key": "tess/public/ffi/s0111/2026/340/1-4/tess2026340231903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4381.477272451872,
+        4381.479587034085
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "f80311582df87ca4f2379eac5a5f9238735ce340b6f048ef02e3ea9d185ee08f",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 14,
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341022903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4381.609220399389,
+        4381.6115349816
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "c449978519d0b91ae8b4e87d41453f4ccff3066b9d737241d237758d691888a3",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 15,
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341115903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4382.005064125058,
+        4382.007378707271
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "91e0ed2f70cfe8b5606c2f693ca9c9bfcb33765575ce327f2b5c0019433f65fa",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 16,
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341182223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4382.271274711316,
+        4382.273589293529
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "7662acbc47baa7f5ca83bfe3987a30d1a9b0ad8afa92ac57cee307ed6da0c98a",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 17,
+      "key": "tess/public/ffi/s0111/2026/341/1-4/tess2026341213223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4382.403222531242,
+        4382.405537113456
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "ed52d264f0e0ab888ea4b4a68decf869606f4e54b90a908b05da37f40e427888",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 18,
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342070223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4382.799065819657,
+        4382.801380401869
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "874cb1c081c14e5fdc550b0565a25ca580d92a9eb40ad76896b57d7f4b378e7a",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 19,
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342101223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4382.931013510596,
+        4382.933328092808
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "5a5f35f805d6ddd2a916539d0b36f5bb23eac25b69cfa035588738dc59426e34",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 20,
+      "key": "tess/public/ffi/s0111/2026/342/1-4/tess2026342163543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4383.19722360791,
+        4383.199538190123
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "f505a77eb4cc73d6411c6021b20db2af3026bbc58bbf5c13df9fd7ec104bef53",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 21,
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343020543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4383.593065820183,
+        4383.595380402396
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "8878de575f21885d7e7987776f345c82c8d21e237b3ee330b59f804c46a63dbf",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 22,
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343051543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4383.725012964899,
+        4383.727327547113
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "7876d44d567ef200963864765d42755f985c2e58ff7c20c37ee51ea8f3535d34",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 23,
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343164223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4384.201873245483,
+        4384.204187827706
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "a141d5aeab26092330bfbdd7370e21d06527c5bc78235d2f10f9485e75706bab",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 24,
+      "key": "tess/public/ffi/s0111/2026/343/1-4/tess2026343195223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4384.33381975333,
+        4384.336134335554
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "e7897c98591e0a9151999c58bf5e3886fa412490ee0a654e1fd02a7f1b3771aa",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 25,
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344052223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4384.729659024949,
+        4384.73197360717
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "8a306f4f2db5601528ca3f68c596a919aeb947c902747d7011ab9d937a5c411f",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 26,
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344083223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4384.861605414983,
+        4384.863919997206
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "0e3fa50058456fd06cd3d7162f8789f35a6954f8c2dfc4cb3375df698a44fb99",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 27,
+      "key": "tess/public/ffi/s0111/2026/344/1-4/tess2026344145543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4385.127813029247,
+        4385.13012761147
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "984e9496baf45007533a16a6fad9759baffbcc33256b0e68fec5472ab281eb5d",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 28,
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345002543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4385.523652155579,
+        4385.525966737803
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "a4f7d28ba9b7b447e331767640d29830f3db4ce7c2d013fd7ec75326f6cf1c64",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 29,
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345033543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4385.655598524195,
+        4385.657913106418
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "df60f866c5dedbbae82b89dc3b7797e5d4c8b9eacf30b2e16b7d4d53d0a782b7",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 30,
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345095543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4385.919491245591,
+        4385.921805827816
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "4ab447ae100d007c413f0291c39b46dceb8d63d37285a0bff02b2c9d19347bbe",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 31,
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345161903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4386.185698788609,
+        4386.188013370833
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "22b17c9c97475495b53b9074b184ee6a00eeb5bb83fdf58d6c1c5d417fe5437f",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 32,
+      "key": "tess/public/ffi/s0111/2026/345/1-4/tess2026345223903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4386.449591449935,
+        4386.45190603216
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "91ca5262bf3ccbd0a8833b68b79f7829bb0c9ca4eb1b8de858b3e1877524ccbe",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 33,
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346045903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4386.713484071683,
+        4386.715798653907
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "35088fbf3826669ed52bc9dc156b80909d9c389e0bd9eb98868c21773c62286b",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 34,
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346111903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4386.977376648259,
+        4386.979691230484
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "98fcb49b388c941b59768dcbf033e84fcbdcaab5fb8beb5f81c4987accd59a32",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 35,
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346174223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4387.243584021777,
+        4387.245898604002
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "4ea24e8a269a2e7ebc66858f3de663b5249b4083103fdf0c8aac9ac6d291b42f",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 36,
+      "key": "tess/public/ffi/s0111/2026/346/1-4/tess2026346205223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4387.375530265596,
+        4387.377844847819
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "933da7b66f9adce25de664ecde73fb0c73e463560fbd6572904673b9c2d59346",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 37,
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347062223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4387.771368911835,
+        4387.773683494057
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "04c3b30d2ad6d4f542698b980b5deaf70138d7866515b7e122e7db3e16a7592d",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 38,
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347093223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4387.903315097444,
+        4387.905629679667
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "07714cb07c2120cee43d8ea632e5ef39666e57504adad68308d99a4c638f20fc",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 39,
+      "key": "tess/public/ffi/s0111/2026/347/1-4/tess2026347155543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4388.169522267934,
+        4388.171836850157
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "4d107845ea535c0fd7ad8b2987dfa322f88697d32c81684c43586af8e810f3f6",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 40,
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348012543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4388.565360635706,
+        4388.567675217932
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "ea0a0495d4241d421246014804318932581d180301625c1c93fc03b8b6e38f47",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 41,
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348043543-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4388.697306725392,
+        4388.699621307616
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "6cb84bb63ff62c6c97861396e842ba81d4af62faea38cc4f79419b5e61d08102",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 42,
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348105903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4388.963513697046,
+        4388.965828279269
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "105c63f964fab1f386a0b804c1426556891f25d24380d61fa2c8c12f8bd2b4fb",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 43,
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348171903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4389.227405755808,
+        4389.229720338031
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "e6bb73c72ddcb58784aa760821e7a63280bc4bcf4ae0651d69eefb0f7f6797e0",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 44,
+      "key": "tess/public/ffi/s0111/2026/348/1-4/tess2026348233903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4389.491297744723,
+        4389.493612326947
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "8156bed23748d56b2cd8815dfdf0499b95c92b5e5a4cc9b3e63fe934c0da58d0",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 45,
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349055903-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4389.755189661924,
+        4389.75750424415
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "7e963944716b9674e3b59db7514db3bd1e655fd6189a0f96c4c25dd371a3c572",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 46,
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349122223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4390.021396347197,
+        4390.023710929421
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "da52bf72937ad18bdab302b6cb99e5941671e895c6e26f998e61c6ab3f4a6a54",
+      "band_bytes": 546816
+    },
+    {
+      "cell": 47,
+      "key": "tess/public/ffi/s0111/2026/349/1-4/tess2026349184223-s0111-1-4-0313-s_ffic.fits",
+      "quality": 0,
+      "times": [
+        4390.285288117717,
+        4390.287602699939
+      ],
+      "exposure_days": 0.001833333333,
+      "band_sha256": "9203cfad4b3233330de5969c4bd5b12217fc69d301b81c20e96d99dc2665f07a",
+      "band_bytes": 546816
+    }
+  ]
+}
