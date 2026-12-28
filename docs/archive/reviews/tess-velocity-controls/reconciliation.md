@@ -65,3 +65,23 @@ F6 and F7 from Iceman and F8 through F14 from Nemotron.
 ## New findings
 None.
 VERDICT: proceed
+
+## Hosted review
+
+The single hosted round on 03f2086d1 identifies serial reconstruction
+of the independent pairs. Each worker now receives the detector
+identifier, original WCS header, timing and paired listings explicitly.
+The shared ordered process pool keeps the site order. Each worker
+builds the WCS locally, caches a single header and restores its prior
+field settings after every pair. The geometric projection also uses
+the shared pool, with a core as the unit of work. GPU scoring retains
+one prefetch thread and one device owner.
+
+At one and three workers respectively the two-detector extraction
+takes about 3 and 4 seconds and the geometry calculation takes 102
+and 40 seconds. These are single runs with one-second timestamps,
+one thread per math library and a memory cap of 8 GiB. The complete
+512-site and 512-geometry tables agree byte for byte with their
+originals at both settings. The three-worker sign reversal also
+matches all 512 original rows. The 19 velocity tests include a fresh
+worker settings regression on the second detector.

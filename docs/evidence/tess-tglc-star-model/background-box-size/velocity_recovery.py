@@ -3,6 +3,7 @@
 import argparse
 import csv
 from collections import defaultdict
+from functools import lru_cache, partial
 from pathlib import Path
 
 import background_box_size as boxes
@@ -11,6 +12,7 @@ import numpy as np
 from astropy.io import fits
 from velocity_search import RATES, field_settings, schedule
 
+import parallel
 from tess.blind_search import ARCSEC_PER_RAD, escape_speed_au_day
 
 REFERENCE = Path(__file__).resolve().parent / "whole-ccd"
@@ -93,7 +95,7 @@ def trajectory(row, w, center, offset, bounds, site, rate, times, live, project)
 
 def extract(field, root, out):
     with field_settings(field):
-        return list(_extract(field, root, out))
+        return _extract(field, root, out)
 
 
 def _extract(field, root, out):
@@ -106,13 +108,10 @@ def _extract(field, root, out):
     t0 = (t[0] + t[-1]) / 2
     p = observer
     p0 = b.s19.tess_positions(src, 19, np.array([t0]))[0]
-    frame = b.frame_wcs(fits.Header.fromstring((root / "binned/wcs.txt").read_text()))
+    header = (root / "binned/wcs.txt").read_text()
     lag = t[None, :] - t[:, None]
     side = (lag >= 1.5) & (lag <= 3)
     live = (side.sum(1) >= b.MIN_SIDE_SAMPLES) & (side.sum(0) >= b.MIN_SIDE_SAMPLES)
-
-    def project(w, n, d, v):
-        return b.s19.track_pixels(w, b.apparent_radec(t, p, t0, p0, n, d, v))
 
     limit = cut(field)
     reverse = peaks(src, "reverse")
@@ -123,20 +122,42 @@ def _extract(field, root, out):
     moving = peaks(out, "grid7")
     rates = schedule()
     old = boxes.read(REFERENCE / f"c{field}-selected-tracks-b5.tsv")
+    pairs = []
     for site, ref in zip(b.grid7_injections(45, 1), old, strict=True):
+        x, y, _, _ = site
+        key = f"{(x - 45) // 256},{(y - 1) // 256}"
+        pairs.append((site, ref, rates[x, y], forward[key], zero[key], moving[key]))
+    worker = partial(reconstruct_site, field, header, t, p, t0, p0, slope, live, limit)
+    return parallel.ordered_map(worker, pairs, min_items=2)
+
+
+@lru_cache(maxsize=1)
+def _frame(header):
+    """Build the WCS from the original header once per worker and detector."""
+    return b.frame_wcs(fits.Header.fromstring(header))
+
+
+def reconstruct_site(field, header, t, p, t0, p0, slope, live, limit, pair):
+    """Keep both trajectories and their blank together across spawn boundaries."""
+    site, ref, motion, forward, zero, moving = pair
+
+    def project(w, n, d, v):
+        return b.s19.track_pixels(w, b.apparent_radec(t, p, t0, p0, n, d, v))
+
+    with field_settings(field):
+        frame = _frame(header)
         x, y, f, d = site
         if ref["ccd"] != field or tuple(float(ref[k]) for k in ("x", "y", "factor", "distance")) != site:
             raise ValueError("changed zero site")
         i, j = (x - 45) // 256, (y - 1) // 256
-        key = f"{i},{j}"
         x0, y0, x1, x2, y1, y2 = b.core_geometry(i, j, 2048, 2048)
         w = frame.slice((slice(y1, y2), slice(x1 + 44, x2 + 44)))
         center = np.array([x0 - x1 + 127.5, y0 - y1 + 127.5])
         offset = np.array([45 + x1, 1 + y1])
         bounds = np.array([x2 - x1, y2 - y1])
-        blank = nearest(forward[key], x, y)
+        blank = nearest(forward, x, y)
         control = int(blank is not None and float(blank["value"]) > limit)
-        for group, rate in ((zero[key], 0), (moving[key], rates[x, y])):
+        for group, rate in ((zero, 0), (moving, motion)):
             row = nearest(group, x, y)
             score = float(row["value"]) if row else np.nan
             same, n, worst, within, dist = trajectory(row, w, center, offset, bounds, site, rate, t, live, project)
@@ -155,7 +176,7 @@ def _extract(field, root, out):
             else:
                 obj = b._unit(*w.all_pix2world((np.array([x, y]) - offset)[None], 0)[0])
                 east, _ = b.s19._tangent(obj)
-                yield [
+                return [
                     field,
                     *site,
                     rate,

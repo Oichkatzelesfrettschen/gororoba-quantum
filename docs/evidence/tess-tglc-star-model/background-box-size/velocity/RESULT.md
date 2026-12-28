@@ -229,6 +229,7 @@ on retained files need neither mosaics nor a GPU.
 set -eu
 PYTHON=${PYTHON:-python3}
 export TRITON_DEFAULT_FP_FUSION=0
+export GOROROBA_WORKERS=3 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 for field in 14 32
 do
     "$PYTHON" velocity_search.py "$field" "$ORIGINAL/c$field" "$MOVING/c$field"

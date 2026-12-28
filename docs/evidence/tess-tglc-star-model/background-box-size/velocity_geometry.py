@@ -2,13 +2,16 @@
 
 import argparse
 import csv
-from concurrent.futures import ThreadPoolExecutor
+import os
+from functools import partial
 from pathlib import Path
 
 import blind_search_ccd as b
 import numpy as np
 from astropy.io import fits
 from velocity_search import field_settings, schedule
+
+import parallel
 
 OFFSETS = np.array([(x, y) for x in range(-2, 3) for y in range(-2, 3) if x * x + y * y <= 4])
 
@@ -33,7 +36,7 @@ def possible(shifts, keep, aim):
     return True, False
 
 
-def geometry(field, root, workers, flip=False):
+def geometry(field, root, flip=False):
     with field_settings(field):
         b.check_field(root / "binned")
         sites = b.grid7_injections(45, 1)
@@ -50,7 +53,13 @@ def geometry(field, root, workers, flip=False):
     side = (lag >= 1.5) & (lag <= 3)
     live = (side.sum(1) >= b.MIN_SIDE_SAMPLES) & (side.sum(0) >= b.MIN_SIDE_SAMPLES)
 
-    def core(index):
+    worker = partial(project_core, field, header, t, p, t0, p0, sites, rates, live)
+    for rows in parallel.ordered_map(worker, range(64), min_items=2):
+        yield from rows
+
+
+def project_core(field, header, t, p, t0, p0, sites, rates, live, index):
+    with field_settings(field):
         i, j = index % 8, index // 8
         x0, y0, x1, x2, y1, y2 = b.core_geometry(i, j, 2048, 2048)
         w = b.frame_wcs(fits.Header.fromstring(header)).slice((slice(y1, y2), slice(x1 + 44, x2 + 44)))
@@ -90,10 +99,6 @@ def geometry(field, root, workers, flip=False):
             for k, (x, y, d, keep, _) in enumerate(trials)
         ]
 
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for rows in pool.map(core, range(64)):
-            yield from rows
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -102,11 +107,12 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, choices=(1, 2, 3, 4), default=2)
     parser.add_argument("--flip", action="store_true", help="reverse the sign at each site")
     args = parser.parse_args()
+    os.environ["GOROROBA_WORKERS"] = str(min(args.workers, parallel.workers()))
     with args.table.open("x") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
         writer.writerow("ccd x y rate n shell_ends shell_path any_path".split())
         for field in ("14", "32"):
-            for row in geometry(field, args.root / f"c{field}", args.workers, args.flip):
+            for row in geometry(field, args.root / f"c{field}", args.flip):
                 writer.writerow(row)
                 handle.flush()
             print("complete", field, flush=True)

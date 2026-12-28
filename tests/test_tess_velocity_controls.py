@@ -218,3 +218,67 @@ def test_summary_labels(capsys):
     check.assertEqual((chosen["wrong_strict"], chosen["wrong_midpoint"]), ("18", "19"))
     check.assertEqual(sum(int(r["wrong_strict"]) for r in reports), 92)
     check.assertEqual(sum(int(r["wrong_midpoint"]) for r in reports), 93)
+
+
+def test_reconstruction_dispatch(monkeypatch, tmp_path):
+    """Simulate fresh worker settings, including the detector switch, on an empty listing."""
+    old = b.CAMERA, b.CCD, b.GRID7_FACTORS
+    field = "32"
+    with search.field_settings(field):
+        sites = b.grid7_injections(45, 1)
+        rates = search.schedule()
+    binned = tmp_path / "binned"
+    binned.mkdir()
+    np.save(binned / "time.npy", np.arange(10.0))
+    (binned / "wcs.txt").write_text("synthetic")
+    monkeypatch.setattr(b, "check_field", lambda path: None)
+    monkeypatch.setattr(b.s19, "tess_positions", lambda src, sector, t: np.zeros((len(t), 3)))
+    monkeypatch.setattr(recovery, "cut", lambda f: 7.0)
+
+    def lists(folder, mode):
+        group = [{"value": "7.0"}] if mode == "reverse" else []
+        return {f"{i},{j}": group for i in range(8) for j in range(8)}
+
+    monkeypatch.setattr(recovery, "peaks", lists)
+    refs = [
+        dict(
+            ccd=field,
+            x=x,
+            y=y,
+            factor=f,
+            distance=d,
+            score="nan",
+            hit=0,
+            blank=0,
+            true_shell=0,
+            n=0,
+            worst="nan",
+            within2=0,
+            selected_distance="nan",
+        )
+        for x, y, f, d in sites
+    ]
+    monkeypatch.setattr(recovery.boxes, "read", lambda path: refs)
+
+    class Frame:
+        def slice(self, region):
+            check.assertEqual((b.CAMERA, b.CCD, b.GRID7_FACTORS), (3, 2, search.boxes.FAINT))
+            return self
+
+        def all_pix2world(self, pixel, origin):
+            return [(0.0, 0.0)]
+
+    monkeypatch.setattr(recovery, "_frame", lambda header: Frame())
+
+    def dispatch(worker, pairs, min_items):
+        check.assertEqual(len(pairs), 256)
+        check.assertLessEqual(min_items, len(pairs))
+        with search.field_settings("14"):
+            result = [worker(pair) for pair in pairs[:2]]
+            check.assertEqual((b.CAMERA, b.CCD), (1, 4))
+            return result
+
+    monkeypatch.setattr(recovery.parallel, "ordered_map", dispatch)
+    result = recovery.extract(field, tmp_path, tmp_path)
+    check.assertEqual([row[:6] for row in result], [[field, *site, rates[site[:2]]] for site in sites[:2]])
+    check.assertEqual((b.CAMERA, b.CCD, b.GRID7_FACTORS), old)
