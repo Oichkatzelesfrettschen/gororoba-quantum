@@ -27,7 +27,9 @@ one. Normalize the nine differences by their joint Euclidean norm.
 Require both time orders, every footprint, finite data and unsaturated
 pixels. This leaves 3,798,013 translations of 4,194,304. Each sign
 choice multiplies an entire block at once before taking the maximum
-over all translations. The identity is one of the 512 choices.
+over all supported translations. The observed maximum uses the original
+images (all signs positive). Rank that maximum against all 512
+assignments, including the original.
 
 | Time order | Observed maximum | Assignments at least as high |
 |---|---:|---:|
@@ -73,9 +75,11 @@ The [force comparison](DYNAMICS.md) holds the osculating elements
 fixed at June 9, 2026 TT. The heliocentric model propagates a central
 Sun. The barycentric models add both solar position and velocity to
 the initial state and solar position to the observing spacecraft at
-reception. The central mass includes the planets. The resolved model
+reception. The analytic orbit in seasons.sky combines the Sun and
+planets into a single central mass. The numerical model in dynamics
 uses the solar and giant-planet masses from the CCD 4 orbit calculation
-and cubic interpolation of ten-day positions. All use light travel
+at separate locations with cubic interpolation of ten-day positions.
+All use light travel
 time. Values are median separations from JPL Horizons in units of
 21 arcseconds.
 
@@ -134,7 +138,9 @@ seeing and band-dependent zenith model on six nights. Score the green
 minus red residuals on the seventh. Weight nights equally. Every fold
 has full column rank. East RMS changes from 37.79 to 36.63 milliarcseconds.
 North changes from 46.47 to 46.54. Extra green camera terms give 36.84
-and 46.50. The band model improves east error on four of seven nights.
+and 46.50. The band model lowers east mean squared error on three
+of seven nights (September 25, September 27 and October 4). The gains
+on these nights outweigh the losses on the other four.
 The projected zenith east component spans −0.651 to −0.036. Camera
 orientation spans only 0.052 degree. Stars repeat across nights and
 these visits already supplied difference images. The stellar gain
@@ -150,7 +156,8 @@ necessary. Nothing was submitted to the Minor Planet Center.
 ## Replay
 
 Use Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1 and Astropy 8.0.3.
-Set X to the [input inventory](inputs.sha256), S to the Sector 19
+Set X to the directory containing the [listed files](inputs.sha256),
+S to the Sector 19
 camera 1 CCD 4 [field root](field.sha256) and TABLE to the same
 redshift table as the [disk replay](../inference-calibration/RESULT.md).
 Both drivers check the two directories and the sky driver checks TABLE.
@@ -176,6 +183,7 @@ export GOROROBA_WORKERS=2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
 "$PYTHON" -W error "$E/sky.py" "$X" "$S" "$TABLE"
 "$PYTHON" -W error "$E/detector.py" "$X" "$S"
+jq -e '.color.nights | length == 7 and ([.[] | .band_zenith[0] < .zero[0]] == [true,true,false,true,false,false,false])' "$E/sky.json"
 ~~~
 
 The two replays with input checks take 11.53 and 14.35 seconds under
