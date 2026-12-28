@@ -217,21 +217,27 @@ class PrefetchedCores(unittest.TestCase):
         self.assertEqual([t.name for t in threading.enumerate() if t.name.startswith("prepare")], [])
 
     def test_the_cli_takes_core_pairs_and_the_prefetch_flag(self) -> None:
-        seen: list[tuple[Any, bool]] = []
+        seen: list[tuple[Any, bool, bool]] = []
 
-        def fake(binned: Any, out: Any, mode: Any, cores: Any, detector: Any, variant: Any, prefetch: bool) -> None:
-            seen.append((cores, prefetch))
+        def fake(
+            binned: Any, out: Any, mode: Any, cores: Any, detector: Any, variant: Any, prefetch: bool, batch_wcs: bool
+        ) -> None:
+            seen.append((cores, prefetch, batch_wcs))
 
         everything = [(i, j) for j in range(8) for i in range(8)]
         for argv, cores, prefetch in (
             (["search3", "B", "O", "cd9", "1", "1", "--prefetch"], [(1, 1)], True),
             (["search3", "B", "O", "cd9", "1", "1", "1", "2", "2", "2"], [(1, 1), (1, 2), (2, 2)], False),
-            (["search3", "B", "O", "cd9", "--prefetch"], everything, True),
+            (["search3", "B", "O", "cd9", "--prefetch", "--batch-wcs"], everything, True),
         ):
             with mock.patch.object(ccd, "search_cmd", fake), mock.patch.object(ccd.sys, "argv", ["x", *argv]):
                 ccd.main()
-            self.assertEqual(seen[-1], (cores, prefetch), argv)
-        for argv in (["search3", "B", "O", "cd9", "1"], ["bin", "A", "B", "--prefetch"]):
+            self.assertEqual(seen[-1], (cores, prefetch, "--batch-wcs" in argv), argv)
+        for argv in (
+            ["search3", "B", "O", "cd9", "1"],
+            ["bin", "A", "B", "--prefetch"],
+            ["bin", "A", "B", "--batch-wcs"],
+        ):
             with mock.patch.object(ccd.sys, "argv", ["x", *argv]), self.assertRaises(SystemExit):
                 ccd.main()
 

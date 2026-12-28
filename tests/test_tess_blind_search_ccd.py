@@ -395,6 +395,69 @@ class VariantTests(unittest.TestCase):
         self.assertEqual(b.search_folder("o", "forward", "stage3", "V4b9"), Path("o") / "search3-V4b9-forward")
 
 
+class ProjectionTests(unittest.TestCase):
+    def test_projection_preserves_each_velocity_and_the_short_block(self) -> None:
+        times = np.linspace(-12.0, 12.0, 41)
+        direction = np.array([1.0, -0.0001, 0.2])
+        speeds = b.velocity_grid(direction, 33.0, 24.0)[:67]
+        self.assertEqual(len(speeds), 67)
+        args = (
+            mock.Mock(has_distortion=False),
+            times,
+            np.zeros((len(times), 3)),
+            0.0,
+            np.zeros(3),
+            direction,
+            33.0,
+            speeds,
+            np.zeros(2),
+        )
+
+        def project(wcs, sky):
+            return 100 * sky
+
+        with mock.patch.object(b.s19, "track_pixels", side_effect=project) as call:
+            ref = list(b.projected_tracks(*args))
+            self.assertEqual(call.call_count, 67)
+            call.reset_mock()
+            got = list(b.projected_tracks(*args, batch_wcs=True))
+            self.assertEqual(call.call_count, 2)
+            for (v, shifts), (other, actual) in zip(ref, got, strict=True):
+                np.testing.assert_array_equal(v, other)
+                np.testing.assert_array_equal(shifts, actual)
+
+    def test_distorted_projection_stops_each_track_at_its_own_iteration(self) -> None:
+        class Distortion:
+            has_distortion = True
+
+            def wcs_world2pix(self, xy, origin):
+                return xy
+
+            def pix2foc(self, xy, origin):
+                return 1.1 * xy
+
+        sky = np.array([[[0.0008, 0.0]], [[0.8, 0.0]]])
+        wcs = Distortion()
+        together = b.invert_tracks(wcs, sky)
+        separate = np.concatenate([b.invert_tracks(wcs, one[None]) for one in sky])
+        flat = b.invert_tracks(wcs, sky.reshape(1, 2, 2))
+        np.testing.assert_array_equal(together, separate)
+        self.assertNotEqual(together[0, 0, 0], flat[0, 0, 0])
+
+    def test_divergent_projection_delegates_each_path_to_astropy(self) -> None:
+        wcs = mock.Mock(has_distortion=True)
+        wcs.wcs_world2pix.side_effect = lambda x, origin: x
+        wcs.pix2foc.side_effect = lambda x, origin: 3 * x
+        wcs.all_world2pix.side_effect = lambda x, origin: x + 1
+        sky = np.ones((3, 7, 2))
+        np.testing.assert_array_equal(b.invert_tracks(wcs, sky), sky + 1)
+        self.assertEqual(wcs.all_world2pix.call_count, len(sky))
+
+    def test_malformed_velocity_batch(self) -> None:
+        with self.assertRaises(ValueError):
+            b.apparent_radec(np.arange(5), np.zeros((5, 3)), 0, np.zeros(3), np.ones(3), 33, np.zeros((2, 2)))
+
+
 class GridTests(unittest.TestCase):
     def test_grid7_holds_sixteen_tracks_in_each_factor_distance_cell(self) -> None:
         tracks = b.grid7_injections(0, 0)

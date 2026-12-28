@@ -207,12 +207,16 @@ def apparent_radec(
     delta_au: float,
     v_au_day: np.ndarray,
 ) -> np.ndarray:
-    """ICRF (ra, dec) in degrees seen from TESS of a body at delta_au along n0 at t0 moving at v_au_day."""
+    """Apparent ICRF degrees in time order for a velocity (3,) or a batch (N, 3)."""
     n = np.asarray(n0, dtype=np.float64) / np.linalg.norm(n0)
-    p = delta_au * n + np.outer(np.asarray(times) - t0, v_au_day) - (np.asarray(tess_xyz) - np.asarray(tess_xyz0))
-    ra = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360.0
-    dec = np.degrees(np.arcsin(p[:, 2] / np.linalg.norm(p, axis=1)))
-    return np.stack([ra, dec], axis=1)
+    v = np.asarray(v_au_day)
+    if v.ndim not in (1, 2) or v.shape[-1] != 3:
+        raise ValueError("expected three components per velocity")
+    motion = (np.asarray(times) - t0)[:, None] * v[..., None, :]
+    p = delta_au * n + motion - (np.asarray(tess_xyz) - np.asarray(tess_xyz0))
+    ra = np.degrees(np.arctan2(p[..., 1], p[..., 0])) % 360.0
+    dec = np.degrees(np.arcsin(p[..., 2] / np.linalg.norm(p, axis=-1)))
+    return np.stack([ra, dec], axis=-1)
 
 
 def escape_speed_au_day(heliocentric_au: float) -> float:

@@ -8,7 +8,9 @@ pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21). For V4 or V4
 order. Use -weighted for inverse frame variance, -closed for separate temporal windows per orbit, and -shell
 for a null per distance shell or -balanced to pool those same tracks. Each nondefault variant keeps its passes in
 OUT/search3-V-MODE; --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
-prepare the next core on a worker thread while the GPU scores the current one.
+prepare the next core on a worker thread while the GPU scores the current one. Use --batch-wcs on search or
+search3 to project up to 64 velocities together. Compare rounded tracks on the input WCS first. Iterative
+distortion corrections can depend on the other points in a batch. Use a fresh output for a different projection.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -1574,7 +1576,49 @@ def cd_unit(mode):
     return (int(cd.group(1)), mode.startswith("cds")) if cd else None
 
 
-def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
+def invert_tracks(wcs, sky):
+    """Apply the Astropy inverse distortion stopping test separately to each trajectory.
+
+    Astropy 8 WCS.all_world2pix stops when every point in its input moves by less than
+    1e-4 pixel. A slower neighbor can push a converged path over a rounding boundary.
+    Keep the last iterate of each finished path and delegate exceptional blocks to Astropy.
+    """
+    flat = sky.reshape(-1, 2)
+    if not wcs.has_distortion:
+        return s19.track_pixels(wcs, flat).reshape(sky.shape)
+    target = wcs.wcs_world2pix(flat, 0).reshape(sky.shape)
+    xy = target.copy()
+    active = np.ones(len(sky), dtype=bool)
+    previous = np.full(sky.shape[:2], np.inf)
+    for _ in range(20):
+        step = wcs.pix2foc(xy.reshape(-1, 2), 0).reshape(sky.shape) - target
+        norm2 = np.sum(step * step, axis=-1)
+        large = norm2 >= 1e-4**2
+        if not np.isfinite(norm2).all() or np.any(active[:, None] & large & (norm2 >= previous)):
+            break
+        np.subtract(xy, step, out=xy, where=active[:, None, None])
+        active &= large.any(axis=1)
+        if not active.any():
+            return xy
+        previous = norm2
+    return np.stack([s19.track_pixels(wcs, path) for path in sky])
+
+
+def projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, centre, batch_wcs=False):
+    """Preserve velocity order and the final short block before integer-track deduplication."""
+    if not batch_wcs:
+        for v in speeds:
+            pix = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, v))
+            yield v, np.rint(pix - centre).astype(int)
+        return
+    for start in range(0, len(speeds), 64):
+        block = speeds[start : start + 64]
+        sky = apparent_radec(times, tess, t0, tess0, n0, delta, block)
+        pixels = invert_tracks(wcs, sky)
+        yield from zip(block, np.rint(pixels - centre).astype(int), strict=True)
+
+
+def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None, batch_wcs=False):
     """The PreparedCore of core i, j for the modes that share preparation_key(mode): the cube with the mode's edits,
     its background, the matched filter, the score images and the distinct trial tracks."""
     import json
@@ -1635,9 +1679,8 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
     span = float(times[-1] - times[0])
     trials, seen = [], set()
     for delta in distance_grid():
-        for v in velocity_grid(n0, delta, span):
-            pix = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, v))
-            shifts = np.rint(pix - centre).astype(int)
+        speeds = velocity_grid(n0, delta, span)
+        for v, shifts in projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, centre, batch_wcs):
             key = track_key(shifts, delta, variant)
             if key not in seen:
                 seen.add(key)
@@ -1853,7 +1896,7 @@ def preparation_units(out, modes, cores, detector="stage2", variant=None):
             yield i, j, todo, members
 
 
-def search_cores(binned, out, modes, cores, detector="stage2", variant=None, prefetch=False):
+def search_cores(binned, out, modes, cores, detector="stage2", variant=None, prefetch=False, batch_wcs=False):
     """Each mode of modes on each core, one prepare_core per preparation unit and one search_prepared per mode.
 
     prefetch=False prepares a unit when its turn comes, as search_core_modes does. prefetch=True prepares the next
@@ -1869,7 +1912,7 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
     def prepare(unit):
         i, j, _, members = unit
         start = time.time()
-        return prepare_core(binned, out, members[0], i, j, detector, variant), time.time() - start
+        return prepare_core(binned, out, members[0], i, j, detector, variant, batch_wcs), time.time() - start
 
     units = preparation_units(out, modes, cores, detector, variant)
     # The worker's CUDA work (the window medians and box medians of a preparation) and the scoring thread's kernels
@@ -1896,7 +1939,7 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
             pool.shutdown(wait=True, cancel_futures=True)
 
 
-def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefetch=False):
+def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefetch=False, batch_wcs=False):
     """Each mode of MODE (one, or several joined by commas) on each core; a mode whose core file exists is skipped."""
     modes = split_modes(mode)
     units = [unit for unit in map(cd_unit, modes) if unit]
@@ -1905,7 +1948,7 @@ def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefet
         bins = len(np.load(Path(binned) / "time.npy"))
         for unit in units:
             cd_shuffle(bins, *unit)
-    search_cores(binned, out, modes, cores, detector, variant, prefetch)
+    search_cores(binned, out, modes, cores, detector, variant, prefetch, batch_wcs)
 
 
 KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
@@ -2205,6 +2248,9 @@ def main():
     variant, args = take_option(args, "--variant")
     gpu, args = take_option(args, "--gpu", flag=True)
     prefetch, args = take_option(args, "--prefetch", flag=True)
+    batch_wcs, args = take_option(args, "--batch-wcs", flag=True)
+    if batch_wcs and command not in ("search", "search3"):
+        raise SystemExit("--batch-wcs applies to search and search3")
     if prefetch and command not in ("search", "search3"):
         raise SystemExit("--prefetch applies to search and search3")
     if ccd is not None:
@@ -2250,7 +2296,14 @@ def main():
         pairs = [int(v) for v in args[3:]]
         cores = list(zip(pairs[::2], pairs[1::2], strict=True)) or [(i, j) for j in range(8) for i in range(8)]
         search_cmd(
-            args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant, bool(prefetch)
+            args[0],
+            args[1],
+            args[2],
+            cores,
+            "stage3" if command == "search3" else "stage2",
+            variant,
+            bool(prefetch),
+            bool(batch_wcs),
         )
     else:
         raise SystemExit(__doc__)
