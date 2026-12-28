@@ -156,7 +156,7 @@ def measure_band(record: Reflectance, *, window: tuple[float, float], guess: flo
         return np.asarray((model - y) / error)
 
     step = float(np.min(np.diff(x)))
-    start = np.array([float(np.mean(y)), 0.0, 0.02, guess, span / 10.0])
+    start = np.array([float(np.mean(y)), 0.0, 0.02, guess, max(span / 10.0, step)])
     low = np.array([-np.inf, -np.inf, -1.0, window[0], step])
     high = np.array([np.inf, np.inf, 1.0, window[1], span / 3.0])
     scale = np.array([0.1, 1e-4, 0.02, span / 20.0, span / 20.0])

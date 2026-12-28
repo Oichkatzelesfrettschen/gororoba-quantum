@@ -83,3 +83,13 @@ opencode, deepseek-v4.1-flash at high effort, on the head that answers the first
 | Check the relativistic convention against a hand value | Done, above |
 | List each test finding | Done, above |
 | Search for digests of the rewritten files | Done; see the commit that adds this table |
+
+## Hosted round (Codex)
+
+| Finding | Disposition |
+| --- | --- |
+| `ship` trusts a stored verdict after the candidate changes | Fixed: it judges the candidate on disk again and needs the stored verdict; a candidate of zero thresholds is now refused |
+| 200 noise fits run one after another in a test | Fixed: they go through the pool |
+| A band on 8 to 10 points starts outside its bounds | Fixed, with a test on 8 to 41 points |
+| Narrow integer counts overflow in the background sum | Fixed, with a test against floating-point input |
+| From the PO175 round: replays of retained records belong to on-demand gates | Applied here too: three tests carry the audit marker, and two gates replay the radio, counts and reflectance records |

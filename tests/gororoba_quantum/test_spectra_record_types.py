@@ -129,6 +129,30 @@ def test_the_profiled_background_is_the_minimum_found_numerically(scale: float) 
             raise AssertionError((i, scale))
 
 
+def test_narrow_integers_give_the_background_of_wide_ones() -> None:
+    on, off, model = np.array([20000, 7]), np.array([20000, 9]), np.array([1000.0, 3.0])
+    wide = counts.profiled_background(on.astype(float), off.astype(float), model, 1.0)
+    narrow = counts.profiled_background(on.astype(np.int16), off.astype(np.int16), model, 1.0)
+    if not (np.array_equal(narrow, wide) and np.isclose(wide[0], 19512.5, atol=1.0)):
+        raise AssertionError((narrow, wide))
+
+
+@pytest.mark.parametrize("points", (8, 9, 10, 11, 41))
+def test_a_band_on_few_points_is_fitted(points: int) -> None:
+    wave = np.linspace(5000.0, 9000.0, points)
+    flux = 1.0 - 0.2 * np.exp(-0.5 * ((wave - 7000.0) / 950.0) ** 2)
+    record = reflectance.make_reflectance(
+        wavelength=wave * u.AA,
+        reflectance=flux,
+        error=np.full(points, 0.001),
+        norm_wavelength=5000.0 * u.AA,
+        solar_analog="planted",
+    )
+    band = reflectance.measure_band(record, window=(5000.0, 9000.0), guess=6900.0)
+    if band.refusal or abs(band.center - 7000.0) > 1.0:
+        raise AssertionError(band)
+
+
 @pytest.fixture(scope="module")
 def pull_result() -> dict[str, Any]:
     return record_types.pull_of(PULL_TEST_SEED, 200)

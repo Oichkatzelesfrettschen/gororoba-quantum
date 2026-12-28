@@ -300,6 +300,18 @@ def write_json(path: Path, record: Row) -> None:
     print(json.dumps(record, indent=1))
 
 
+def evaluated() -> Row:
+    """The fresh test of the candidate thresholds as they stand on disk."""
+    records = [json.loads(p.read_text()) for p in (study.CALIBRATION, CANDIDATE)]
+    earlier = study.fitted("calibration") + study.fitted("test")
+    return evaluate(fitted(), earlier, facts(), *records)
+
+
+def admitted(again: Row, stored: Row) -> bool:
+    """Whether the stored verdict admits the candidate and is the verdict of the candidate now on disk."""
+    return bool(again["ship"]) and json.loads(json.dumps(again)) == stored
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = ("facts", "calibrate", "select", "fetch", "fresh-facts", "scan", "evaluate", "ship")
@@ -322,12 +334,10 @@ def main() -> None:
     elif args.action == "scan":
         scan(args.data)
     elif args.action == "evaluate":
-        records = [json.loads(p.read_text()) for p in (study.CALIBRATION, CANDIDATE)]
-        earlier = study.fitted("calibration") + study.fitted("test")
-        write_json(RESULT, evaluate(fitted(), earlier, facts(), *records))
+        write_json(RESULT, evaluated())
     else:
-        if not json.loads(RESULT.read_text())["ship"]:
-            raise SystemExit("the fresh test does not admit the candidate thresholds")
+        if not admitted(evaluated(), json.loads(RESULT.read_text())):
+            raise SystemExit("the fresh test does not admit the candidate thresholds on disk")
         shutil.copyfile(CANDIDATE, calibration.PATH)
 
 

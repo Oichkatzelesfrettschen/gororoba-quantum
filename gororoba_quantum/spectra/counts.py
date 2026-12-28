@@ -86,7 +86,7 @@ def profiled_background(counts: np.ndarray, background: np.ndarray, model: np.nd
     """
     model = np.maximum(model, TINY)
     quadratic = scale * (1.0 + scale)
-    linear = (1.0 + scale) * model - scale * (counts + background)
+    linear = (1.0 + scale) * model - scale * np.add(counts, background, dtype=float)
     root = np.sqrt(linear**2 + 4.0 * quadratic * background * model)
     return np.asarray(np.maximum(root - linear, 0.0) / (2.0 * quadratic))
 

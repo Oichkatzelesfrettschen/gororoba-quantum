@@ -7,6 +7,7 @@ import importlib.util
 import json
 import sys
 from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from astropy.io import fits
 
 pytest.importorskip("specutils", reason="specutils is not installed; the analyzer's record layer needs it")
 
+import parallel  # noqa: E402
 from spectra import calibration  # noqa: E402
 from spectra.classify import UNDECIDED, classify, decide  # noqa: E402
 from spectra.continuum import continuum  # noqa: E402
@@ -355,8 +357,8 @@ def test_the_stated_error_adds_scale_floor_and_offset_error_in_quadrature() -> N
 
 
 def test_the_error_of_two_noise_draws_covers_their_difference() -> None:
-    star = templates()[0]
-    fitted = [fit_template(observed(STAR_LINES, 0.0003, draw=100 + k), star) for k in range(200)]
+    drawn = [observed(STAR_LINES, 0.0003, draw=100 + k) for k in range(200)]
+    fitted = parallel.ordered_map(partial(fit_template, template=templates()[0]), drawn, min_items=2)
     module, exact = study(), model_of({"star": (0.0, 30.0)})
 
     def pairs_of(stretch: float) -> list[dict[str, Any]]:
@@ -452,6 +454,19 @@ def test_the_false_rate_counts_flagged_fibers_apart() -> None:
         raise AssertionError(found)
 
 
+def test_a_verdict_admits_only_the_thresholds_it_judged() -> None:
+    module = study("unflagged_sky")
+    judged = {"ship": True, "fresh_sky": {"candidate": 0}}
+    if not module.admitted(judged, {**judged}):
+        raise AssertionError("the judged thresholds are refused")
+    for again in ({**judged, "fresh_sky": {"candidate": 9}}, {**judged, "ship": False}):
+        if module.admitted(again, judged):
+            raise AssertionError(("a stored verdict admits other thresholds", again))
+    if module.admitted({**judged, "ship": False}, {**judged, "ship": False}):
+        raise AssertionError("a verdict against the thresholds admits them")
+
+
+@pytest.mark.audit
 def test_the_retained_fresh_test_replays_and_admits_the_thresholds_in_use() -> None:
     module = study("unflagged_sky")
     known, earlier = module.facts(), module.study.fitted("calibration")
@@ -472,6 +487,7 @@ def test_the_retained_fresh_test_replays_and_admits_the_thresholds_in_use() -> N
         raise AssertionError("the flag does not carry the change")
 
 
+@pytest.mark.audit
 def test_no_object_or_position_serves_two_sets() -> None:
     module = study("unflagged_sky")
     known, fresh = module.facts(), module.fresh_rows()
@@ -516,6 +532,7 @@ def test_no_object_or_position_serves_two_sets() -> None:
         raise AssertionError("two fresh files, or a fresh file and one of the other kind, share a position")
 
 
+@pytest.mark.audit
 def test_the_retained_fits_replay_the_calibration_and_the_verdicts() -> None:
     module = study()
     record = json.loads(module.CALIBRATION.read_text(encoding="utf-8"))
