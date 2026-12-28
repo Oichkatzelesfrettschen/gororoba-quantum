@@ -5,14 +5,16 @@
   "summary": "Measure the per-measurement departure from ideal pinching: N steps of RX(8pi/9 / N), on the pi/36 angle grid, each followed by a discarded mid-circuit measurement; ideal P0 = (1 + cos(THETA/N)^N)/2, against a unitary N = 16 null, a duration-matched delay control and a settle-gap control.",
   "sources": [
     "docs/archive/reviews/quantum-recovery-proposal-audit.md",
-    "docs/design/measurement-sequence-adaptive-envelope.md"
+    "docs/design/measurement-sequence-adaptive-envelope.md",
+    "docs/design/measurement-sequence-screen-successor.md",
+    "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md"
   ],
   "state": "active",
   "reconciliation": {
     "status": "verified",
     "note": "Owner approved the width-32 run and ratified the envelope doctrine; attempt 1 submitted."
   },
-  "next_action": "The ibm_fez width-24 run (job dbhutsene4hc73bdm7j0, 31 s) issued no verdict: the reader carryover screen bounds one measure-and-flip reset, whose residue exceeds its 0.0047 margin on every Heron r2 qubit measured, while the inherited cross-shot carryover is an eighth of it (results/live/MEASUREMENT_SEQUENCE_SUCCESSOR_FEZ_RESULT.md). Next: a successor design that bounds carryover from what the next shot inherits and screens reset-immune carriers by measured persistence, with its null and a written case. Registering the Fez runs waits on PR #650, whose retained jobs share the backup instance.",
+  "next_action": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md is written, under revision and not ready for approval (its open items first), and not submittable: the screens of docs/design/measurement-sequence-screen-successor.md need versioned successor constructor and null code, a rehearsal dry run on the day calibration, and the pipeline null. The screen-level null passes.",
   "scope": "Heron r2 (ibm_kingston) pinching run under a calibration-adaptive envelope approval: layout rule at width tier 16/24/32, terminal resets, reset controls, Hadamard crosstalk patterns, 20 us repetition delay with a 50 us fallback attempt, preregistered screens and stochastic null.",
   "owner": "measurement-sequence-pinching branch",
   "steps": [
@@ -82,6 +84,22 @@
             {
               "ref": "docs/design/measurement-sequence-adaptive-envelope.md",
               "sha256": "522c969ebe44a7e6d954d0594abfcd328d014a5b572905159660e2d92006faf7"
+            }
+          ],
+          "scope_sha256": "8864c9ae88f4975e04a3eb88015f726a0e6b38c293966ec7357234f853331dbe"
+        },
+        {
+          "result": "Revalidated: live_run.py --check-envelope on results/live/2026-10-27T153449.309331Z exits 0, every retained snapshot replaying its recorded layout.",
+          "observed_at": "2026-12-27T01:18:36+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "results/live/2026-10-27T153449.309331Z/record.json",
+              "sha256": "dc8a95e036d8b8a2bd979ac22a47fb9f7d2cbd150892095f83026032aa486a4b"
+            },
+            {
+              "ref": "docs/design/measurement-sequence-adaptive-envelope.md",
+              "sha256": "05bf02462d8610e32c3c6cb60e38888fab379c7afa77230ca7c29e6d82e66096"
             }
           ],
           "scope_sha256": "8864c9ae88f4975e04a3eb88015f726a0e6b38c293966ec7357234f853331dbe"
@@ -290,6 +308,26 @@
             {
               "ref": "docs/notes/ibm_quantum/qpu-submission.md",
               "sha256": "fe972ac42364ef7936abe54b946d2bc84e072f3405217486471a386b32da8e42"
+            }
+          ],
+          "scope_sha256": "69f6959f4bfe2de6d5b542803bef95cf737ae74a430d7e8e3182e03ad646e09c"
+        },
+        {
+          "result": "Revalidated: the envelope exception to value binding stands in docs/notes/ibm_quantum/qpu-submission.md, which AGENTS.md links from its QPU time section without naming the envelope itself; the attempt-1 approval marker is unchanged. This observes the retained approval and grants none.",
+          "observed_at": "2026-12-27T01:26:48+00:00",
+          "revision": "24f2785b27e4ab068ad10310beee4a59bb4f7b15",
+          "evidence": [
+            {
+              "ref": "results/live/2026-10-27T012214.435220Z/approval-consumed-attempt-1.json",
+              "sha256": "5c5c59c937e8b81f456d05f45c254ede0dd2e9a1f372eef111049a6f3ed438f5"
+            },
+            {
+              "ref": "AGENTS.md",
+              "sha256": "a491278b260f256c399a4255e0f86e1a9d942f8445bf15970a61a280fffbe8f6"
+            },
+            {
+              "ref": "docs/notes/ibm_quantum/qpu-submission.md",
+              "sha256": "80b62541dc82b18641642c2d0e52a0692adaa244487de6bf4098cda446e28961"
             }
           ],
           "scope_sha256": "69f6959f4bfe2de6d5b542803bef95cf737ae74a430d7e8e3182e03ad646e09c"
@@ -741,6 +779,38 @@
             }
           ],
           "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
+        },
+        {
+          "result": "Revalidated: merge commit bd6fb9e is an ancestor of HEAD and tests/test_msq_envelope.py passes over the current live_run.py; the hosted review is not repeated.",
+          "observed_at": "2026-12-27T01:18:40+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/live_run.py",
+              "sha256": "3f51fbfea4f5d0622c1f0f18916ee226077c3603d0f25b984dc237c7e372ab82"
+            },
+            {
+              "ref": "results/live/2026-10-29T195407.901803Z/record.json",
+              "sha256": "f46f8b03150a1fb3cb40f63617e1102eb5b2491096ebdfe48a816ebb3c5f3921"
+            }
+          ],
+          "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
+        },
+        {
+          "result": "Revalidated: main adds a label-shift campaign to live_run.py and leaves the measurement-sequence path unchanged; tests/test_msq_envelope.py passes over the current file; the hosted review is not repeated.",
+          "observed_at": "2026-12-28T01:20:58+00:00",
+          "revision": "815a63915f5ae6c51110cf5f5c88bbfe596ebdfa",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/live_run.py",
+              "sha256": "cc0c8bd186a8d673219d090fc1db046dfd8c9498a15a42d9bf80da165b11fabe"
+            },
+            {
+              "ref": "results/live/2026-10-29T195407.901803Z/record.json",
+              "sha256": "f46f8b03150a1fb3cb40f63617e1102eb5b2491096ebdfe48a816ebb3c5f3921"
+            }
+          ],
+          "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
         }
       ]
     },
@@ -869,6 +939,30 @@
             }
           ],
           "scope_sha256": "c1b3b02f804e86b0a8674e6f16498620476903c78f969f215ec63f7c6138eb39"
+        },
+        {
+          "result": "Revalidated: tests/test_msq_envelope.py passes (106 tests, audit marker included), the batched-equals-scalar row tests among them.",
+          "observed_at": "2026-12-27T01:18:39+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/msq_envelope_null.py",
+              "sha256": "f7b7e622cb02148b863022ef363f7675b5e6059e1b475779d9d80c4ae77eea42"
+            },
+            {
+              "ref": "tests/test_msq_envelope.py",
+              "sha256": "60464b9ab71f9961f127d6d790a9abdcfa6c639cc0bb1a5382ba793fb024738f"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/envelope-null-w32.json",
+              "sha256": "6ed17f600fd9bff894b0ae265670f6b355b6af66f34ccf11be4b54f2cd5f6975"
+            },
+            {
+              "ref": "docs/runbooks/vectorized-fits.md",
+              "sha256": "1f8674a89c5423f0bfded5003e39f4654497731783eab2ce084d832e8c229a7a"
+            }
+          ],
+          "scope_sha256": "c1b3b02f804e86b0a8674e6f16498620476903c78f969f215ec63f7c6138eb39"
         }
       ]
     },
@@ -878,6 +972,116 @@
       "acceptance": "Owner approval of the written case.",
       "state": "doing",
       "reason": "the amended case ran; one-account rule"
+    },
+    {
+      "id": "screen-design",
+      "state": "done",
+      "action": "Design screens that bound carryover from what the next shot inherits and exclude reset-immune carriers by measured persistence, with a screen null and a written case.",
+      "acceptance": "Design, screen null with every Clopper-Pearson upper bound below 0.01, written case; what is missing named.",
+      "receipts": [
+        {
+          "result": "Design and case written; screen-null.json replays with every boundary upper bound below 0.01. The pipeline null is not run and no constructor exists.",
+          "observed_at": "2026-12-27T01:16:23+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "ed587ace22f13b52a47aeb10309651c9b7d9702c4914143f15329a768cff03f7"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "8697fb9cbd332c8068d1c3a4375bf3f10e5207940afc169369be4cd78a58cc18"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "cd90b9acd5271ef490d552e3af1b8feee54477914f53b314ffeb3a283ab2060f"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        },
+        {
+          "result": "Design and case written; screen-null.json replays with every boundary upper bound below 0.01 after its cells moved to the ordered process map. The pipeline null is not run and no constructor exists.",
+          "observed_at": "2026-12-27T01:20:25+00:00",
+          "revision": "2f452ac77acfd429c6c050e40f91c6d70dcbf402",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "ed587ace22f13b52a47aeb10309651c9b7d9702c4914143f15329a768cff03f7"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "8697fb9cbd332c8068d1c3a4375bf3f10e5207940afc169369be4cd78a58cc18"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "ec0a1ae915ecc9d778ea89729748ef21872778d2bb9eb8ca403e3d12b7741a42"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        },
+        {
+          "result": "The design and its case stand as written, with a review's findings listed as open before approval: the screen null simulates a statistic whose error is 4 to 7 percent below that of carryover_reader, and the outcome table lacks three rows. No repair is made here.",
+          "observed_at": "2026-12-28T01:40:17+00:00",
+          "revision": "2746bebdd2fa2acb025c232911ceeb67d17136ec",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "c8cbf5db6dd9323ef8980d65d98465eb8a541129ae85577faafa45f80323cf23"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "c19bfd4a43e1cb0c40a2711769e0a5cee84c55ffce9ae3b1b4fdffb257351fd7"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "ec0a1ae915ecc9d778ea89729748ef21872778d2bb9eb8ca403e3d12b7741a42"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        },
+        {
+          "result": "The design and its case stand as written, with a review's findings listed as open before approval: the screen null simulates a statistic whose error is 4 to 7 percent below that of carryover_reader, and the outcome table lacks three rows. No repair is made here.",
+          "observed_at": "2026-12-28T01:55:54+00:00",
+          "revision": "f1092d91a21dfdcb3aab128550ef56cd2ee831e6",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "c8cbf5db6dd9323ef8980d65d98465eb8a541129ae85577faafa45f80323cf23"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "79278ddd99db9c46fa1444ae2d5dc4bc4dbaff85c0fb90764be6e45db6102242"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "ec0a1ae915ecc9d778ea89729748ef21872778d2bb9eb8ca403e3d12b7741a42"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        }
+      ]
+    },
+    {
+      "id": "pipeline-null",
+      "state": "todo",
+      "action": "Build the reader and persistence members in versioned successor code and run the pipeline null on a rehearsal of the day calibration.",
+      "acceptance": "Every arm at 299 issued verdicts with Clopper-Pearson upper bound below 0.01."
     }
   ]
 }
