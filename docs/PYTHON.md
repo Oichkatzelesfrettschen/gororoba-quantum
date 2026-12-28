@@ -2,6 +2,9 @@
 
 ## Defaults
 
+The [TESS trajectory replay](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md)
+uses the [process and import settings](#trajectory-replay-and-offline-circuit-construction) below.
+
 The [sky calibration profile and per-file import register](evidence/tess-tglc-star-model/sky-anchors/PERFORMANCE.md) bind the [Gaia, orbit and later-visit checks](evidence/tess-tglc-star-model/sky-anchors/RESULT.md) to the pinned interpreter.
 
 Start every task from its row. Retained records and approved case bytes stay on their pinned interpreters; `gq-max` is exploratory, unpinned, and enters no retained record.
@@ -492,3 +495,49 @@ compute workstation without maturin, from a gororoba-open checkout:
 `DIR` is a directory outside every checkout, such as `~/opt/surreal_algebra_py/COMMIT` named by the gororoba-open
 commit it was built from. A script finds the module through `SURREAL_ALGEBRA_PY_DIR=DIR`. Without it, the cross-check
 prints a `skipped:` line and exits 77, and no hosted check imports it.
+
+## Trajectory replay and offline circuit construction
+
+Source [trajectory-support.conf](../packaging/trajectory-support.conf) in
+a replay subshell. The process pool owns the CPU budget. Three workers
+are the tested setting on a 32-CPU Linux allocation, subject to the
+affinity and quota limits in parallel.py. Start with one on a small or
+busy allocation. Pin each native pool to one before import. Two loaded
+OpenBLAS libraries each reported one thread. Keep the distribution
+mapping in the [library register](state/hypercomplex-libraries/libraries.md).
+The following register covers the measured code paths.
+
+| Surface | Imports and cost | Optimization and check |
+|---|---|---|
+| tess/trajectory_support.py | argparse, pathlib, json, sys, hashlib, itertools and functools handle input checks, product order, output and worker arguments. NumPy handles the dense arrays. | Precompute ordered contiguous bin slices once per site. Reject gaps. Compare bytes to Boolean gather even with masked pixels. |
+| Image reads | moving_plants loads Astropy FITS and WCS. phase_transfer excludes earlier patches. pixel_localization projects motions. position_transfer injects into calibrated frames. | Read 16 sites per batch. Preserve per-batch input digests. Changing the vector length can change inverse WCS stopping at the last few millionths of a pixel. |
+| Filter and fit | guarded_velocity, velocity_refinement and velocity_coverage supply comparators and flux. scipy.ndimage.correlate measures support. scipy.optimize.least_squares uses a six-column analytic derivative. | Map sites, support-matched control images and injections through parallel.ordered_map. Spawned workers have one inner slot. Each site reuses its images and calibration. Keep the array and solver precision. Central differences check every derivative. |
+| tests/test_tess_trajectory_support.py | json, itertools, collections and math recount the records. NumPy, SciPy and pytest check numerical fixtures. | Keep the independent reference formula and direct rank count. Avoid reading image files in these tests. |
+| background-box-size/velocity_mask.py and tests/test_tess_velocity_controls.py | csv and pathlib read 16-row tables. The test reuses pytest's patch fixture and Path. | Count reverse and forward blank alarms in one traversal. Positive flux has an undefined reverse rank. |
+| Offline Qiskit | QuantumCircuit and Parameter build a template. Statevector checks amplitudes outside the timed loop. | Bind numeric parameters for a fixed topology. Rebuild if topology or gate order changes. Keep this import outside the TESS workers. |
+
+On the pinned interpreter, a fresh process with NumPy already loaded
+reported 593 ms cumulative import time for tess.trajectory_support.
+Nested cumulative reads included 115 ms for scipy.ndimage, 65 ms for
+scipy.optimize, 72 ms for astropy.io.fits and 100 ms for astropy.wcs.
+Qiskit took 175 ms in a separate process. These times overlap within the
+import tree. Repeat with `-X importtime` after warming the file cache
+and again under representative load before choosing a pool size.
+
+During concurrent image work the six alternating rounds on one
+335-exposure patch took median 0.925 and 0.669 ms of CPU for gather
+and slice binning. Four whole records (transfer, repeat, population,
+blanks) reproduce byte for byte. Wall time on the 1,536-trial grid
+changed from 185 s with two workers to 128 s with three. Both load and
+implementation changed. This pair cannot isolate a scaling factor.
+
+The separate Qiskit probe takes median 2.82 ms CPU to build 64 circuits
+and 0.647 ms to bind the same angles. Template construction is outside
+the latter time. Each of eight qubits gets an RY rotation of the same
+angle followed by a CX to its cyclic successor. Angles are i/64 radians
+for i from 0 to 63. All 256 complex amplitudes per circuit agree at
+absolute tolerance 1e-13. This measures construction only. The probe
+uses neither a backend nor a random seed. No GPU timing enters the
+comparison. On a new CPU or notebook, record cold import, warm wall
+and process time, native pool counts, memory ceiling, simultaneous load
+and the byte comparison before adopting any setting.
