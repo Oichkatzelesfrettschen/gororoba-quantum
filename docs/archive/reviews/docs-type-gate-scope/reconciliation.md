@@ -25,6 +25,10 @@ dispositions of the first reader.
 | 5 | The lane reader accepts forms it does not model | Fixed: seven bad lanes are refused. |
 | 6 | The gate test is one-directional | Fixed: a symmetric difference. |
 
+## Hosted round: Codex, on `dc820b1ad`
+
+No findings.
+
 ## Advisor
 
 Read `8115d029c`. Verdict: resolved; the count of `tests/ci` in the pull-request text follows the head.
