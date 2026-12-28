@@ -87,15 +87,27 @@
  },
  "channel_kms": 5.0,
  "draws": 500,
+ "lag_limit": {
+  "boxcar": 12,
+  "factor_of_exact_correlations_to_the_last_lag": 3.3166247903554,
+  "flux_coverage": 0.64,
+  "lags": 8,
+  "median_noise_factor": 3.1764978729679947,
+  "true_noise_factor": 3.4641016151377544
+ },
  "peak": 10.0,
  "seed": 32601,
  "swaps": {
   "convention": {
-   "closed_form_kms": 81.8959834043732,
-   "difference_kms": 81.9141430402251,
-   "midpoint_error_in_closed_form_kms": 0.1783684789723306,
-   "midpoint_error_kms": 5.395756314797991,
-   "planted_closed_form_kms": 82.02302696085742
+   "closed_form_kms": 82.13008761892391,
+   "difference_kms": 82.1483659395617,
+   "midpoint_error_in_closed_form_kms": 0.1553627639203915,
+   "midpoint_error_kms": 4.693115830835505,
+   "optical_midpoint_kms": 5003.298274195327,
+   "planted_closed_form_kms": 82.02302696085742,
+   "quiet_difference_kms": 82.04369670869528,
+   "quiet_optical_midpoint_kms": 4999.990965664718,
+   "uniform_velocity_planting_offset_kms": -5.354419281414266
   },
   "frame": {
    "closed_form_kms": -20.0,

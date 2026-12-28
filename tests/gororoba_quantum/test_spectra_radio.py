@@ -8,8 +8,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 from astropy import units as u
+from astropy.coordinates import SkyCoord, get_body_barycentric_posvel
+from astropy.time import Time
 
-from spectra.radio import HI_REST, RadioSpectrum, frequency_of, make_radio, measure_line
+from spectra.radio import CONVENTIONS, HI_REST, RadioLine, RadioSpectrum, frequency_of, make_radio, measure_line
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-radio"))
 
@@ -20,6 +22,7 @@ import planted  # noqa: E402
 TEST_SEED = 58277
 BAND = (0.55, 0.80)
 KMS = u.km / u.s
+LIGHT = 299792.458  # km/s
 
 
 def inside_band(value: float) -> bool:
@@ -64,6 +67,98 @@ def test_a_swapped_convention_moves_the_velocity_by_the_closed_form() -> None:
         raise AssertionError(swaps)
     if swaps["difference_kms"] < 3 * swaps["midpoint_error_kms"]:
         raise AssertionError(swaps)
+
+
+def test_the_convention_swap_plants_its_line_at_the_stated_velocity() -> None:
+    quiet = 0.01 * planted.noise(TEST_SEED, 1, True)[0]
+    found = planted.convention_lines(quiet)
+    closed = planted.SWAP_CENTER**2 / (LIGHT + planted.SWAP_CENTER)
+    difference = found["optical"].midpoint - found["radio"].midpoint
+    if abs(found["optical"].midpoint - planted.SWAP_CENTER) > 0.1 or abs(difference - closed) > 0.1:
+        raise AssertionError((found, closed))
+    # The planted defect: the flux taken on uniform optical velocities and laid on a uniform frequency axis.
+    frequency, _ = planted.convention_axis()
+    flux = 10.0 * np.exp(-0.5 * ((planted.optical_axis() - planted.SWAP_CENTER) / 64.0) ** 2) + quiet
+    record = make_radio(
+        frequency=frequency * u.MHz,
+        flux=flux * u.Jy,
+        rest_frequency=HI_REST,
+        convention="optical",
+        frame="barycentric",
+        ra=271.0 * u.deg,
+        dec=30.0 * u.deg,
+    )
+    wrong = measure_line(record, (planted.SWAP_CENTER - 300.0, planted.SWAP_CENTER + 300.0))
+    if not wrong.midpoint < planted.SWAP_CENTER - 4.0:
+        raise AssertionError((wrong, closed))
+
+
+@pytest.mark.parametrize("convention", CONVENTIONS)
+def test_each_convention_reads_its_own_velocity(convention: str) -> None:
+    record = planted.template("barycentric", convention)
+    ratio = record.frequency / HI_REST.to_value(u.MHz)
+    expected = {
+        "radio": 1.0 - ratio,
+        "optical": 1.0 / ratio - 1.0,
+        "relativistic": (1.0 - ratio**2) / (1.0 + ratio**2),
+    }
+    if not np.allclose(record.velocity, LIGHT * expected[convention], rtol=0.0, atol=1e-6):
+        raise AssertionError((convention, record.velocity[:3]))
+
+
+def test_the_lsrd_and_heliocentric_frames_move_by_the_solar_motion() -> None:
+    record = line(noisy())
+    target = SkyCoord(ra=271.0 * u.deg, dec=30.0 * u.deg)
+    scale = 1.0 - record.velocity / LIGHT  # a frame change scales the frequency
+    # The LSRD solar motion is (U, V, W) = (9, 12, 7) km/s in Galactic coordinates.
+    along = target.galactic.cartesian.xyz.value
+    lsrd = float(np.dot((9.0, 12.0, 7.0), along))
+    # The heliocentric observer moves with the Sun, whose barycentric velocity is about 0.01 km/s.
+    _, sun = get_body_barycentric_posvel("sun", Time("J2000"), ephemeris="builtin")
+    helio = -float(np.dot(sun.xyz.to_value(KMS), target.cartesian.xyz.value))
+    if abs(helio) < 0.002:
+        raise AssertionError(("the direction does not show the solar motion", helio))
+    for frame, expected, tolerance in (("lsrd", lsrd, 0.05), ("heliocentric", helio, 0.001)):
+        moved = record.in_frame(frame).velocity - record.velocity
+        if not np.allclose(moved, expected * scale, rtol=0.0, atol=tolerance):
+            raise AssertionError((frame, expected, moved.min(), moved.max()))
+
+
+def test_white_noise_gives_a_noise_factor_of_one() -> None:
+    white = planted.arm("gaussian", planted.noise(TEST_SEED, 200, False), True)
+    if not 0.9 <= white["median_noise_factor"] <= 1.15:
+        raise AssertionError(white)
+    if not (inside_band(white["flux_coverage"]) and inside_band(white["centroid_coverage"])):
+        raise AssertionError(white)
+    # The planted defect: the same factor bound on correlated channels.
+    correlated = planted.arm("gaussian", planted.noise(TEST_SEED, 200, True), True)
+    if correlated["median_noise_factor"] <= 1.15:
+        raise AssertionError(correlated)
+
+
+@pytest.mark.parametrize("convention", ("radio", "optical"))
+def test_the_errors_of_masked_window_edge_channels_follow_the_values(convention: str) -> None:
+    shift = 0.0 if convention == "radio" else planted.CENTER**2 / (LIGHT - planted.CENTER)
+    window = (planted.WINDOW[0] + shift, planted.WINDOW[1] + shift)
+    values = noisy()
+    velocity = line(values, convention=convention).velocity
+    inside = (velocity >= window[0]) & (velocity <= window[1])
+    values[np.flatnonzero(inside)[:2]] = np.nan
+
+    def measured(flux: np.ndarray) -> RadioLine:
+        return measure_line(line(flux, convention=convention), window, correlated=False)
+
+    stated = measured(values)
+    free = np.stack([np.ones(len(velocity)), velocity - velocity.mean()], axis=1)[~inside]
+    fit = np.linalg.lstsq(free, values[~inside], rcond=None)[0]
+    sigma = np.sqrt(np.sum((values[~inside] - free @ fit) ** 2) / (len(free) - 2))
+    step = 1e-4
+    moved = [measured(values + step * row) for row in np.eye(len(values))]
+    for name in ("flux", "centroid"):
+        gradient = np.array([(getattr(one, name) - getattr(stated, name)) / step for one in moved])
+        expected = sigma * np.sqrt(np.sum(gradient**2))
+        if not np.isclose(getattr(stated, f"{name}_error"), expected, rtol=1e-5):
+            raise AssertionError((name, getattr(stated, f"{name}_error"), expected))
 
 
 def test_a_swapped_frame_moves_the_velocity_by_the_solar_motion() -> None:
@@ -187,11 +282,11 @@ def test_a_masked_channel_in_the_window_is_interpolated() -> None:
 
 
 def test_the_catalog_comparison_rejects_a_shifted_line() -> None:
-    def at(center: float) -> RadioSpectrum:
+    def at(center: float, scatter: float = 1.0) -> RadioSpectrum:
         ends = frequency_of([center - 1280.0, center + 1280.0] * KMS, HI_REST, "optical")
         frequency = np.linspace(ends[0].value, ends[1].value, planted.CHANNELS) * u.MHz
         velocity = frequency.to(KMS, equivalencies=u.doppler_optical(HI_REST))
-        noise = planted.noise(TEST_SEED, 1, True)[0]
+        noise = scatter * planted.noise(TEST_SEED, 1, True)[0]
         flux = 10.0 * np.exp(-0.5 * ((velocity.value - center) / 25.0) ** 2) + noise
         return make_radio(
             frequency=frequency,
@@ -203,9 +298,15 @@ def test_the_catalog_comparison_rejects_a_shifted_line() -> None:
             dec=2.0 * u.deg,
         )
 
-    good = observed.compare(at(1104.0))
-    if not good["catalogs"]["northern_hipass"]["holds"]:
+    good = observed.compare(at(1104.0, 0.05))
+    if not (good["catalogs"]["northern_hipass"]["holds"] and good["catalogs"]["alfalfa"]["holds"]):
         raise AssertionError(good)
+    # The planted defect: a radio-convention velocity of 1104 km/s read as optical, about 4 km/s high. Only the
+    # ALFALFA bound is narrow enough to reject it.
+    frequency = frequency_of(1104.0 * KMS, HI_REST, "radio")
+    swapped = observed.compare(at(float(frequency.to_value(KMS, equivalencies=u.doppler_optical(HI_REST))), 0.05))
+    if swapped["catalogs"]["alfalfa"]["holds"] or not swapped["catalogs"]["northern_hipass"]["holds"]:
+        raise AssertionError(swapped)
     # The planted defect: a line 40 km/s from the catalog velocity.
     bad = observed.compare(at(1144.0))
     if bad["catalogs"]["northern_hipass"]["holds"] or bad["catalogs"]["alfalfa"]["holds"]:

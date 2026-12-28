@@ -204,7 +204,8 @@ def measure_line(spectrum: RadioSpectrum, window: tuple[float, float], correlate
         """Error of the linear estimator with these weights on the window values, and its noise factor."""
         full = np.zeros(len(velocity))
         full[sources] += fill.T @ weights
-        full[free] -= solve.T @ (design[at].T @ weights)
+        # The baseline under the window is the one under the source channels, carried through `fill` as the values are.
+        full[free] -= solve.T @ (design[sources].T @ (fill.T @ weights))
         spread = _spread(full, rho)
         return sigma * float(np.sqrt(spread)), float(np.sqrt(spread / (full @ full)))
 

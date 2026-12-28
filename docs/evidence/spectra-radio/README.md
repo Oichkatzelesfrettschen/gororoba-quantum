@@ -10,7 +10,9 @@ noise autocorrelation to lag 8, which widens every error. It returns integrated 
 the 50 percent crossings, each with an error, or a reason for refusal. Errors cover noise only.
 
 [predictions.md](predictions.md) fixes the items before the data. Commit `b62529be0` holds the script that first wrote
-`planted.json`; a later change adds the two keys of the 2a readings and leaves every earlier value unchanged.
+`planted.json`. A later repair, described in the last addendum of the predictions, changes the convention swap and the
+error of a masked channel at a window edge; the arm values and the frame swap are unchanged. The repair is a replay with
+the answer partly known.
 
 ## Planted lines
 
@@ -35,23 +37,33 @@ width refusal leaves flux and centroid measured, so that draw still enters their
 uncovered (5 double-horn correlated draws and 2 double-horn white draws). A first look with value 0 of the seed draw
 and 200 draws was exploratory.
 
-Width carries no prediction. The Gaussian median width is 141.9 km/s correlated and 137.0 km/s white, below the planted
-full width at half maximum of 150.7 km/s. hypothesis: the largest noisy channel overstates the peak and so raises the
-half-peak level.
+Lags stop at 8. For a 12-channel boxcar the true noise factor is 3.46, the exact correlations up to lag 8 give 3.32,
+and the estimated median is 3.18, with flux coverage 0.64 (`lag_limit` in `planted.json`, descriptive, no prediction).
+Noise that is correlated past 8 channels gets errors that are too small.
+
+Width carries no prediction, and no test bounds its bias. The Gaussian median width is 141.9 km/s correlated and
+137.0 km/s white, below the planted full width at half maximum of 150.7 km/s. hypothesis: the largest noisy channel
+overstates the peak and so raises the half-peak level.
 
 ## Swapped declarations
 
 | Swap | Difference | Closed form | Stated midpoint error | Verdict |
 | --- | --- | --- | --- | --- |
-| optical read for radio at 5000 km/s | 81.91 km/s | 81.90 km/s at measured midpoints; 82.02 km/s at planted velocity | 5.4 km/s | 2a holds at measured midpoints, misses at planted velocity |
+| optical read for radio at 5000 km/s | 82.15 km/s | 82.13 km/s at measured midpoints; 82.02 km/s at planted velocity | 4.7 km/s | 2a holds at measured midpoints, misses at planted velocity |
 | LSRK read for barycentric, RA 271, Dec +30 | -19.90 km/s | -20 km/s | 5.5 km/s | 2b holds |
 
 Item 2a asks for more than 3 midpoint errors, which holds, and for agreement with v_opt v_rad / c within 0.1 km/s. The
 prediction writes "about 82 km/s at v_opt = 5000 km/s" and does not say which velocities enter the form. The script
 evaluates it at the two measured midpoints, where the difference is off by 0.018 km/s; this is close to the identity
 between the two conventions at one frequency. At the planted velocity the form is 82.02 km/s, the difference is off by
-0.11 km/s, and 2a misses. The second reading is computed after the record. The 0.1 km/s bound does not separate noise
-from error under it: one midpoint error moves the closed form by 0.18 km/s.
+0.13 km/s, and 2a misses. The second reading is computed after the first record. In this draw the noisy optical
+midpoint is 5003.3 km/s. With the noise scaled by 1e-4 it is 4999.99 km/s, and the difference is 82.04 km/s, 0.02 km/s
+from the form (`quiet_*` in `planted.json`). One midpoint error moves the closed form by 0.16 km/s, so the 0.1 km/s bound
+does not separate noise from error at the planted velocity.
+
+The first record reads 81.91 km/s for this difference. Its script evaluated the flux on uniform optical velocities and
+laid it on a uniform frequency axis, which moves the peak channel by -5.35 km/s
+(`uniform_velocity_planting_offset_kms`). That record attributes the miss to noise, and the planting was a second cause.
 
 The frame difference is 0.10 km/s short of 20 because a frame change scales the frequency, and the radio velocity of
 the line is 1500 km/s.
