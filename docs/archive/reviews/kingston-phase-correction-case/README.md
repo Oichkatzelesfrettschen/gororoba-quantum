@@ -67,4 +67,15 @@ The contract file of the case still held the first rule, on theta. It now states
 
 It asked for two checks before a request. The check before sending finds the compiled circuits in the run directory of a submission, since the runner writes the archive before it calls the check. A dry run from the clean commit gives the same digest. The other points are in the case text and the simulation. No outside reader has read the text after the fourth round.
 
+## The result: one hosted Codex round
+
+On commit c32706dba, after the job. Four findings, all confirmed.
+
+| Finding | Change |
+|---|---|
+| The job stood in no register | acquisition, claim, replay gate, inventory, audit and the two replay chains |
+| The check before sending compared the names of the gates in the direct circuits and not their angles, so a turn of the other sign passed | angles compared, with a test; the circuits that were sent pass |
+| A label without shots gives V no value, and the verdict could still read "corrects" | the placement is left out, and V without a value raises; no label of the job is empty |
+| The noiseless models ran one after another | mapped over the pool; the retained reading keeps its bytes |
+
 The briefs of rounds two and four: [statistics](brief-statistics.md), [claims](brief-claims.md), [direct reading](brief-direct-reading.md). They are written for Mistral 5 Flash: plain sentences, a table of files, a fixed order of steps, a decision table for verdicts, one worked example, and a report due after 8 minutes, because the sign-in of the client ends a run near 12.
