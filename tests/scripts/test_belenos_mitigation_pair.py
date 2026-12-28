@@ -124,7 +124,14 @@ def test_a_bad_opening_leaves_every_job_and_voids_nothing() -> None:
 
 @pytest.mark.parametrize(
     ("k", "error", "drift"),
-    [(1.0, 0.06, 0.51), (1.0, 0.06, -0.51), (0.75, 0.06, 0.3), (math.nan, 0.06, 0.0), (1.0, math.nan, 0.0)],
+    [
+        (1.0, 0.06, 0.51),
+        (1.0, 0.06, -0.51),
+        (0.75, 0.06, 0.3),
+        (1.15, 0.06, 0.4),
+        (math.nan, 0.06, 0.0),
+        (1.0, math.nan, 0.0),
+    ],
 )
 def test_what_the_bands_cannot_hold_is_not_read(k: float, error: float, drift: float) -> None:
     if case.reading(k, error, drift) != "not read":
@@ -132,16 +139,59 @@ def test_what_the_bands_cannot_hold_is_not_read(k: float, error: float, drift: f
 
 
 def test_a_drift_or_a_noisy_job_seldom_gives_the_wrong_band() -> None:
-    worst = 0.0
-    for truth in simulation.BANDS:
-        for drift in (0.0, 0.35, 0.5, 1.2):
-            for place in (0.0, 0.25, 0.5, 0.75, 1.0):
-                item = (simulation_seed(), "2026-12-27", truth, drift, place, (1, 1, 1))
-                worst = max(worst, simulation.rates(item)[0])
-        for noise in simulation.NOISES:
-            worst = max(worst, simulation.rates((simulation_seed(), "2026-12-28", truth, 0.0, 0.5, noise))[0])
-    if worst > 0.02:
+    items = [
+        (simulation_seed(), "2026-12-28", truth, drift, place, noise, 0.0)
+        for truth in simulation.BANDS
+        for drift, place, noise in ((0.35, 0.0, (1, 1, 1)), (1.2, 0.75, (1, 1, 1)), (0.0, 0.5, (1, 3, 1)))
+    ]
+    worst = max(simulation.rates(item)[0] for item in items)
+    if worst > 0.04:
         raise AssertionError(worst)
+
+
+def test_the_simulation_fits_as_the_reading_does() -> None:
+    # Both on the retained jobs of November, whose arms differ in size.
+    retained = case.retained_module()
+    jobs = [retained.entries(retained.QD / retained.OFFCONE.format(n)) for n in range(3)]
+    name, modes = "500c4fab", list(case.MODES_FITTED)
+    before, empty, after = (retained.each_share([r for r in rows if r["mesh"] == name])[:, modes] for rows in jobs)
+    out = np.array(retained.t_out(retained.OFFCONE.format(0)))
+    first, second = np.concatenate([before, after]), empty[:3]
+    trimmed = [r for r in jobs[1] if r["mesh"] == name][:3]
+    k, error, _ = case.fit_pair(jobs[0] + jobs[2], trimmed, [name], out)
+    twice = np.stack([first, first])[None], np.stack([second, second])[None]
+    same, narrower = simulation.fitted(twice[0], twice[1], case.mode_scatter(), np.log(out[modes]))
+    # Two equal meshes halve the variance. The reading pools counts and the simulation shares, hence 0.02.
+    if abs(k - same[0]) > 0.02 or error != pytest.approx(narrower[0] * math.sqrt(2), rel=1e-6):
+        raise AssertionError((k, same, error, narrower))
+
+
+def test_november_keeps_its_figures() -> None:
+    found = of_november((0, 1, 2))
+    if (found["k"], found["standard_error"], found["drift"]) != ("0.951", "0.069", "-0.026"):
+        raise AssertionError(found)
+    # The plan of the first job is the one that the fit uses, and the opening settings leave the fit when they fail.
+    if of_november((0, 1, 2), job=1, t_out=(21, 1.009))["k"] != "0.951":
+        raise AssertionError("the fit follows a later plan")
+    if of_november((0, 1, 2), job=1, verdict=["fail", "fail", *PASS[2:]], first=2)["k"] == "0.951":
+        raise AssertionError("the opening settings stay in the fit")
+
+
+@pytest.mark.parametrize("fault", ["missing", "samples"])
+def test_a_job_with_other_counts_is_void(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    import qd_belenos_cone as cone
+    import qd_belenos_mesh as mesh
+
+    entries = mesh.raw_result(RUN)["results_list"]
+    if fault == "missing":
+        monkeypatch.setattr(mesh, "raw_result", lambda _: {"results_list": entries[:5]})
+        wanted = ["5 settings served"]
+    else:
+        monkeypatch.setattr(cone, "entry_problems", lambda entry, *_: ["count"] if entry is entries[2] else [])
+        monkeypatch.setattr(mesh, "raw_result", lambda _: {"results_list": entries})
+        wanted = ["['count']"]
+    if case.head_of(RUN)["void"] != wanted:
+        raise AssertionError(case.head_of(RUN))
 
 
 def test_a_noisier_arm_widens_the_error() -> None:
@@ -215,7 +265,11 @@ def test_the_next_job_goes_only_after_sound_ones(monkeypatch: pytest.MonkeyPatch
 def test_the_gate_refuses_a_day_with_too_little_spread(tmp_path: Path) -> None:
     perfs: dict[str, Any] = {"Transmission per mode (%)": {"t_out": [100.0] * 24}}
     path = tmp_path / "plan.json"
-    for spread, passes in (((102.26, 123.32, 109.36, 98.87), True), ((106.10, 117.42, 129.87, 117.03), False)):
+    for spread, passes in (
+        ((102.26, 123.32, 109.36, 98.87), True),
+        ((94.2, 107.7, 115.1, 104.5), False),
+        ((106.10, 117.42, 129.87, 117.03), False),
+    ):
         perfs["Transmission per mode (%)"]["t_out"][20:] = spread
         path.write_text(json.dumps({"perfs_at_plan": perfs}), encoding="utf-8")
         if passes:

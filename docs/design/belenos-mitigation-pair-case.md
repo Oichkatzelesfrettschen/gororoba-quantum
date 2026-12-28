@@ -63,10 +63,18 @@ whole rule would void them, since their routing misses the pass band of 0.20. Wi
 earlier figure and stay.
 
 **What the rule does under drift and noise** (simulated, [record](../evidence/belenos-mitigation-pair/drift_and_noise.json)).
-For a true `k` of 1 or 0 the wrong band comes out in at most 0.6 % of the draws, at any size of a one-way drift up to 1.2
-and any place of it, and with the jobs 2 to 10 times as noisy as the retained ones. At the `t_out` of 2026-12-28 a quiet
-series is not read in 0.1 % of the draws, one with a drift of 0.35 in 40 % and one of 0.5 in 86 %. A middle job three
-times as noisy is not read in 75 %.
+Modes 20 and 21 move against each other between settings (correlation -0.86 to -1.0), which the simulation carries and the
+fit leaves out, so the stated error is too small. Most wrong band for a true `k` of 1 or 0:
+
+| Case | `t_out` of 2026-12-28 | of 2026-12-27 | of 2026-12-22 |
+|---|---:|---:|---:|
+| one-way drift up to 1.2, any place | 0.2 % | 0.7 % | 2.3 % |
+| jobs 2 to 10 times as noisy as the retained ones | 3.4 % | 2.6 % | 1.0 % |
+| each job shifted as a whole by as much as its settings scatter | 2.8 % | 8.1 % | 9.8 % |
+
+The gate therefore admits a day like 2026-12-28 and neither of the others. On such a day a quiet series is read, a drift
+of 0.35 leaves 44 % unread and one of 0.5 leaves 84 %. A model bias of 0.15 in `k` is not simulated in the record; a
+reviewer found 5 to 11 % for it.
 
 **Secondary, no verdict.** Dark light, default over `[]`, with modes 22 and 23 apart from the other dark modes. The
 dark light measured in December is 0.042 and 0.040 of the one-click counts, and modes 22 and 23 hold over 80 % of it.
@@ -85,7 +93,7 @@ and 0.111 on modes 20 to 23. At December's `t_out`, `k` has standard error 0.10 
 109.4, 98.9 on modes 20 to 23) the standard error is 0.06.
 
 **Stop before the send.** The error of `k` depends on the spread of the day's `t_out`. `--gate PLAN.json` reads the
-saved plan output and refuses above 0.08.
+saved plan output and refuses above 0.07.
 
 **Stop between the jobs.** `--next PLAN.json RUN...` reads the runs so far and the plan of the next job, and refuses
 when any void rule already holds. `collect` alone does not stop: it exits 0 for a job that ended in an error.

@@ -33,11 +33,11 @@ JOBS = ("default_1", "empty", "default_2")
 # The modes that hold 0.005 or more on meshes 14a96ca6 and 29dc6ef8: the lit pair and the two beside it.
 MODES_FITTED = (20, 21, 22, 23)
 NOT_READ_ABOVE = 0.12
-# Half-width of the two bands of k. The retained pairs of known policy read 0.81, 0.89 and -0.08, so the model misses by
-# up to 0.19 where the standard error is 0.05: the bands are set on that calibration, not on the standard error alone.
+# Half-width of the two bands of k. With the retained scatter alone, the pairs of known policy read 0.81, 0.89 and
+# -0.08, a miss of up to 0.19, and the bands were set on that. With the scatter of the arm they read 0.93, 0.97, -0.03.
 BAND = 0.3
 # A pair whose plan gives k a larger standard error than this is not submitted.
-SUBMIT_ABOVE = 0.08
+SUBMIT_ABOVE = 0.07
 # Largest relative change of a fitted mode's t_out between the plans of the three jobs.
 T_OUT_MOVED = 0.01
 # k of the first default job over the last. Beyond it the range of the reading can lie wholly in a wrong band.

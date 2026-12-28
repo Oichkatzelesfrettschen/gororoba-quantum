@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,9 @@ SHARES = (0.48, 0.48, 0.025, 0.015)
 DRIFTS = (0.0, 0.2, 0.35, 0.5, 0.65, 0.8, 1.0, 1.2)
 PLACES = (0.0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1.0)
 NOISES = ((2, 2, 2), (3, 3, 3), (1, 3, 1), (1, 5, 1), (1, 10, 1))
+# Correlation of modes 20 and 21 between settings, -0.86 to -1.0 in the retained default jobs: what one loses the other
+# gains. The fit takes the modes as independent.
+AGAINST = -0.95
 DRAWS = 2000
 Array = np.ndarray[Any, np.dtype[Any]]
 
@@ -56,16 +60,20 @@ def fitted(first: Array, second: Array, known: Array, logs: Array) -> tuple[Arra
     return k, 1 / np.sqrt(size)
 
 
-def rates(item: tuple[int, str, float, float, float, tuple[int, int, int]]) -> tuple[float, float]:
-    """Share of wrong readings and of readings not made, for one true k, drift, place of the [] job and noise."""
-    seed, day, truth, drift, place, noise = item
+def rates(item: tuple[int, str, float, float, float, tuple[int, int, int], float]) -> tuple[float, float]:
+    """Share of wrong readings and of readings not made, for one true k, drift, place of the [] job, noise of each job
+    and shift of each job as a whole, both in units of the retained scatter."""
+    seed, day, truth, drift, place, noise, shift = item
     rng = np.random.default_rng(seed)
     known, logs = case.mode_scatter(), np.log(np.array(T_OUT[day]))
     jobs = []
     for power, moment, factor in zip((truth, 0.0, truth), (0.0, place, 1.0), noise, strict=True):
         served = np.array(SHARES) * np.exp(-(power + drift * (0.5 - moment)) * logs)
         level = np.log(served / served.sum())
-        jobs.append(np.exp(level + factor * known * rng.standard_normal((DRAWS, 2, 3, len(logs)))))
+        z = rng.standard_normal((DRAWS, 2, 3, len(logs)))
+        z[..., 1] = AGAINST * z[..., 0] + math.sqrt(1 - AGAINST**2) * z[..., 1]
+        whole = shift * known * rng.standard_normal((DRAWS, 1, 1, len(logs)))
+        jobs.append(np.exp(level + factor * known * z + whole))
     k, error = fitted(np.concatenate([jobs[0], jobs[2]], axis=2), jobs[1], known, logs)
     moved, _ = fitted(jobs[0], jobs[2], known, logs)
     found = [case.reading(float(a), float(e), float(d)) for a, e, d in zip(k, error, moved, strict=True)]
@@ -74,32 +82,36 @@ def rates(item: tuple[int, str, float, float, float, tuple[int, int, int]]) -> t
 
 
 def record() -> dict[str, Any]:
-    rows: list[tuple[str, float, float, float, tuple[int, int, int]]] = [
-        (day, k, drift, place, (1, 1, 1)) for day in T_OUT for k in BANDS for drift in DRIFTS for place in PLACES
-    ] + [(day, k, 0.0, 0.5, noise) for day in T_OUT for k in BANDS for noise in NOISES]
+    quiet = (1, 1, 1)
+    rows: list[tuple[str, float, float, float, tuple[int, int, int], float]] = [
+        (day, k, drift, place, quiet, 0.0) for day in T_OUT for k in BANDS for drift in DRIFTS for place in PLACES
+    ]
+    rows += [
+        (day, k, drift, 0.0, noise, 0.0) for day in T_OUT for k in BANDS for noise in NOISES for drift in (0.0, 0.35)
+    ]
+    rows += [(day, k, 0.0, 0.5, quiet, 1.0) for day in T_OUT for k in BANDS]
     seeds = np.random.default_rng(qrng_seeds.resolve(SEED)[0]).integers(0, 2**32, len(rows))
     found = parallel.ordered_map(rates, [(int(s), *row) for s, row in zip(seeds, rows, strict=True)])
     out: dict[str, Any] = {"schema": "belenos-mitigation-drift-and-noise-v1", "draws": DRAWS, "days": {}}
     for day in T_OUT:
         mine = [(row, rate) for row, rate in zip(rows, found, strict=True) if row[0] == day]
-        drifting = [(rate[0], row) for row, rate in mine if row[4] == (1, 1, 1)]
-        most, where = max(drifting)
+        usual = [(row, rate) for row, rate in mine if row[4] == quiet and row[5] == 0]
+        shifted = [rate for row, rate in mine if row[5] > 0]
+        most, where = max((rate[0], row) for row, rate in usual)
         error = case.error_of_k(np.array([1.0] * case.MODES_FITTED[0] + list(T_OUT[day])))
         out["days"][day] = {
             "standard_error": f"{error:.3f}",
             "most_wrong_under_drift": {"share": f"{most:.4f}", "k_drift_place": list(where[1:4])},
-            "not_read_without_drift": f"{max(r[1] for row, r in mine if row[2] == 0 and row[4] == (1, 1, 1)):.3f}",
             "not_read_at_drift": {
-                str(d): f"{np.mean([rate[1] for row, rate in mine if row[2] == d and row[4] == (1, 1, 1)]):.2f}"
-                for d in DRIFTS
+                str(d): f"{np.mean([rate[1] for row, rate in usual if row[2] == d]):.2f}" for d in DRIFTS
             },
             "wrong_and_not_read_by_noise_of_the_jobs": {
                 "-".join(map(str, noise)): [
-                    f"{max(r[0] for row, r in mine if row[4] == noise):.4f}",
-                    f"{max(r[1] for row, r in mine if row[4] == noise):.3f}",
+                    f"{max(rate[part] for row, rate in mine if row[4] == noise):.3f}" for part in (0, 1)
                 ]
                 for noise in NOISES
             },
+            "wrong_and_not_read_with_a_shift_of_each_job": [f"{max(r[part] for r in shifted):.3f}" for part in (0, 1)],
         }
     return out
 
