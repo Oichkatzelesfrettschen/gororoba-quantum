@@ -132,10 +132,10 @@ flux:
 ## Predictions
 
 - Z-1 (power), from the three stand-ins shaped like sector 20: at least 12 of 16 recovered at 0.50 e/s, at least
-  6 of 16 at 0.40 e/s, and at most 2 of 16 places at p at or below 0.01 without injection, forward and reversed. A higher count
-  strengthens the read and fails nothing. Against it: fewer than 12 of 16 at 0.50 e/s, in which case the cutout
-  excludes no body at the fluxes read; fewer than 6 of 16 at 0.40 e/s, in which case it says nothing at that
-  flux. The count at 0.26 e/s is reported without a threshold (11 of 48 on those stand-ins).
+  6 of 16 at 0.40 e/s, and at most 2 of 16 places at p at or below 0.01 without injection, forward and reversed.
+  A higher count strengthens the read and fails nothing. Against it: fewer than 12 of 16 at 0.50 e/s, in which
+  case the cutout excludes no body at the fluxes read; fewer than 6 of 16 at 0.40 e/s, in which case it says
+  nothing at that flux. The count at 0.26 e/s is reported without a threshold (11 of 48 on those stand-ins).
 - Z-2 (the peak): p above 0.01. This is the noise prediction, from the three priors above. Noise meets it 99
   times in 100, so it carries weight only by failing; it excludes a body only at the fluxes that Z-1 shows the
   cutout recovers.
