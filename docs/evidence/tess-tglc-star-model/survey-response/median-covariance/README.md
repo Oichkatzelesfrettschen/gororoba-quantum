@@ -65,8 +65,10 @@ and 28/72 at 10 minutes, and 58/108 and 40/108 at 200 seconds.
 The alternate full lane flags zero 10-minute sectors and one
 200-second sector. Raising the original 200-second full cutoff on
 the same opened comparison to 8.036912 gives 53/108 with zero observed
-flags. This value is retrospective there and frozen before the sector
-111 score test. [Donor and threshold checks](donor-and-threshold.json).
+flags. The strict exceedance rule guarantees zero flags at the sample
+maximum in the group that supplies it. This value is retrospective
+there and frozen before the sector 111 score test.
+[Donor and threshold checks](donor-and-threshold.json).
 
 The 10-minute full score loses to the diagonal score in five sectors
 and ties in one. At 200 seconds the nominal full score beats the
@@ -128,7 +130,8 @@ lose to a competitor. The primary comparison requires a recovery
 gain over both controls at 10.4 electrons/s with no added unplanted
 flags. Report dependence between sectors separately. Even zero flags
 would need 59 independent sectors to put a one-sided 95% binomial
-upper bound below 5%. Treat a smaller cohort as a transfer test and
+upper bound below 5%. With one unplanted sector and zero flags, the
+upper bound is 95%. Treat a smaller cohort as a transfer test and
 report its observed flag count and the independence assumption.
 
 ## Verify and replay
@@ -146,24 +149,24 @@ from pixels.
 The [sector 111 result](sector111.json), [sector 111 manifest](s111.json),
 and [sector 58 donor manifest](s058.json) retain the unrounded values.
 The compressed calibration and test records keep their uncompressed
-SHA-256 identities. The source archive preserves the experiment
-and detector modules. Shared imports, including `parallel.py`, come
-from the pinned repository checkout. The pixel replay uses Python
-3.14.10, NumPy 2.5.5, SciPy
-1.18.1, Astropy 8.0.3, and the `gororoba_quantum` modules at
-`c0c67d19546b1ff0da4256623c4c09baf8b2ae9f`. Use a checkout at that
-commit and set `TESS_REPLAY_MODULES` to its `gororoba_quantum`
-directory before running the commands below.
+SHA-256 identities. The experiment and detector modules come from the
+verified source archive. Shared imports come from a Git archive of the
+pinned `gororoba_quantum` tree. This keeps local files in the checkout
+out of the replay import path. The pixel replay uses Python 3.14.10,
+NumPy 2.5.5, SciPy 1.18.1, and Astropy 8.0.3. Set `TESS_REPLAY_REPO`
+to a checkout containing the pinned commit before running the commands.
 
 ```sh
 set -eu
 PYTHON=${PYTHON:-python3}
-test "$(git -C "$TESS_REPLAY_MODULES" rev-parse HEAD)" = c0c67d19546b1ff0da4256623c4c09baf8b2ae9f
-git -C "$TESS_REPLAY_MODULES" diff --quiet HEAD -- .
-printf '%s  %s\n' 90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48 \
-    "$TESS_REPLAY_MODULES/parallel.py" | sha256sum -c -
+"$PYTHON" -I -W error check.py
 record=$(pwd -P)
 replay_dir=$(mktemp -d)
+replay_commit=c0c67d19546b1ff0da4256623c4c09baf8b2ae9f
+git -C "$TESS_REPLAY_REPO" archive "$replay_commit" gororoba_quantum > "$replay_dir/shared.tar"
+tar -xf "$replay_dir/shared.tar" -C "$replay_dir"
+printf '%s  %s\n' 90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48 \
+    "$replay_dir/gororoba_quantum/parallel.py" | sha256sum -c -
 unzip -q replay-sources.zip -d "$replay_dir"
 mkdir "$replay_dir/fresh" "$replay_dir/donor" "$replay_dir/prior"
 cp s111.json s111.npz "$replay_dir/fresh/"
@@ -172,7 +175,7 @@ for item in calibration200 test200; do
     gzip -cd "$item.json.gz" > "$replay_dir/prior/$item.json"
 done
 cd "$replay_dir"
-PYTHONPATH="$TESS_REPLAY_MODULES" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+PYTHONPATH="$replay_dir/gororoba_quantum" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     "$PYTHON" -B -W error short_arc.py evaluate . prior donor
 cmp "$record/sector111.json" result.json
 ```

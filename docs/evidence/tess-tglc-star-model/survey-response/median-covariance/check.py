@@ -129,6 +129,7 @@ def check_opened(cadence: str, training: list[int], held: list[int], donor: int)
     )
     require([r["sector"] for r in calibration["records"]] == training, "training roster differs")
     require([r["sector"] for r in result["records"]] == held, "comparison roster differs")
+    require(donor not in training + held and set(training).isdisjoint(held), "opened cohort roles overlap")
     require(
         all(r["trials"] == 8192 and r["donor_sector"] == donor for r in calibration["records"] + result["records"]),
         "survey provenance differs",
