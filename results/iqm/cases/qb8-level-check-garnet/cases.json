@@ -1,0 +1,380 @@
+{
+ "case": "qb8-level-check-garnet",
+ "jobs": [
+  {
+   "circuits": [
+    {
+     "file": "circuits/none-as-is-c0.json",
+     "sha256": "79af10409dbc85d700b43215899a16cae3227d20f32d90d3e229c4564f74f41c"
+    },
+    {
+     "file": "circuits/level-2-swap01-c0.json",
+     "sha256": "8d838cb65b560f2d3af912a44ab83eae02ab73288550f970928b5c45c96b0198"
+    },
+    {
+     "file": "circuits/cz-zeros-as-is-c0.json",
+     "sha256": "92e15369880bf262dfa9b36adf72d9e4618936956cf16da7e122697c931a91e1"
+    },
+    {
+     "file": "circuits/cz-ones-swap01-c0.json",
+     "sha256": "a6a2d4abde831e2a9b7e38be06be9956b8efce11fa07c55945a21003e33c4ead"
+    },
+    {
+     "file": "circuits/star-framed-swap12-c0.json",
+     "sha256": "a5a04038de45dba9f73cfa9fdabe4f08589904d1d70a595deab23c5f0a33aab0"
+    },
+    {
+     "file": "circuits/none-both-c0.json",
+     "sha256": "946ad4db6d590362092a43dcff43806bd6ceac10ff0c9b29de77cd7b64379482"
+    },
+    {
+     "file": "circuits/pulses-swap12-c0.json",
+     "sha256": "2651d0b8d023b0e9f4be534583b2abb262d9aabd59cd5bbdbfce4a41f0bc6f46"
+    },
+    {
+     "file": "circuits/cz-zeros-both-c0.json",
+     "sha256": "7c7713dafcee573bdb3658b1f1ec7fe4fb6d591706d643f9031c8a8158a20941"
+    },
+    {
+     "file": "circuits/star-framed-as-is-c0.json",
+     "sha256": "7d63b23d683315952bfdc24bfbbb66d0f1dff9f0c6a8e4bdc69721d49f71c09a"
+    },
+    {
+     "file": "circuits/none-swap01-c0.json",
+     "sha256": "20db8743d2addb8f76ec70f48d2e5d1e23c614a4930445313ad8447c991f368f"
+    },
+    {
+     "file": "circuits/pulses-as-is-c0.json",
+     "sha256": "c4c8b26bf651bb4607ddf437d73ce3f07c002fcb7af34d79715eedadf7723637"
+    },
+    {
+     "file": "circuits/cz-zeros-swap01-c0.json",
+     "sha256": "24c55e598de9f09874c8b7f59c9726be48bcb23b20c942365198f4c66c9d3035"
+    },
+    {
+     "file": "circuits/cz-ones-swap12-c0.json",
+     "sha256": "5fa8808367dd93355183b5b86a6e2724c20d61d7ff1e7956098ecd794463e279"
+    },
+    {
+     "file": "circuits/star-framed-both-c0.json",
+     "sha256": "2e7ea25ce68153ee26a725218fe216746caed0b8a71f90030f2d06c6744287bb"
+    },
+    {
+     "file": "circuits/level-2-as-is-c0.json",
+     "sha256": "1f7274cb967b3cd6daaf13ce3f926496941988136d7569e8a237e7083380c8a5"
+    },
+    {
+     "file": "circuits/pulses-both-c0.json",
+     "sha256": "da6bd9211fc9cac5dc77f06d4d0e53979560ad7d3b1e13e022c5b440a18e7069"
+    },
+    {
+     "file": "circuits/cz-ones-as-is-c0.json",
+     "sha256": "1e8849121cf39ebd6299a9976975d605ea02e45f69133706a2375c8b1c44fb66"
+    },
+    {
+     "file": "circuits/star-framed-swap01-c0.json",
+     "sha256": "ef9248b0434100c33374b2fc99fd47f9375664bb90c3bb68f3fa8fd4f93d4e7d"
+    },
+    {
+     "file": "circuits/none-swap12-c0.json",
+     "sha256": "47730aac53652e1a5841a4468b593012e111ff1bac8e936a31b4af97692bcdb4"
+    },
+    {
+     "file": "circuits/pulses-swap01-c0.json",
+     "sha256": "34aa4d866530e37814c820af297f227391cbda11a10e6d8e8c72e018524ad492"
+    },
+    {
+     "file": "circuits/cz-zeros-swap12-c0.json",
+     "sha256": "94cf2397daa12be5e2f456f1bb4f3fe73f0715bca151c99b53062d279652ef1b"
+    },
+    {
+     "file": "circuits/cz-ones-both-c0.json",
+     "sha256": "31edb9796e1859bba64b6798365de50a9e2012d62c8f47ce7d950b4f233532c8"
+    },
+    {
+     "file": "circuits/cz-ones-both-c1.json",
+     "sha256": "d3d65b71ae3003fc0484a42fd5a5f848fc893d0cb873c73d45d025e95c176409"
+    },
+    {
+     "file": "circuits/cz-zeros-swap12-c1.json",
+     "sha256": "c93bef86211c7acc88efb78d91326f51ecdac8bddfaaf9b837f3738eb9d70dbb"
+    },
+    {
+     "file": "circuits/pulses-swap01-c1.json",
+     "sha256": "62ed30d0426d25666ad75b9a7dcd586ad05f561c542adbb52603514f5c43cbd2"
+    },
+    {
+     "file": "circuits/none-swap12-c1.json",
+     "sha256": "5a5b85f92c2f7b9296db3f0eceb8ce32a12c07e36ff0ade9e5276412edcb91c9"
+    },
+    {
+     "file": "circuits/star-framed-swap01-c1.json",
+     "sha256": "c30a2f961569fed854bafd7b3b52ca27b407afb067ede9be8d5b676e35d16f5f"
+    },
+    {
+     "file": "circuits/cz-ones-as-is-c1.json",
+     "sha256": "10073451a103baecc96e4bc80a1f93c6bc215c5bc3b1927944b7e80d8710175f"
+    },
+    {
+     "file": "circuits/pulses-both-c1.json",
+     "sha256": "8174b565cf3fa4dbf749d13bd222ef08bf0a12eebd05f2128c0e1e023514020c"
+    },
+    {
+     "file": "circuits/level-2-as-is-c1.json",
+     "sha256": "6af1f31f36ae652ceb098d9a5819565b1b16c748e2cc5197520467fb4e7f8b3f"
+    },
+    {
+     "file": "circuits/star-framed-both-c1.json",
+     "sha256": "b5d713ae43567a9faaaccc7f5d2cd39bf47e7eb3cbe70a405d19d124f0f33cf6"
+    },
+    {
+     "file": "circuits/cz-ones-swap12-c1.json",
+     "sha256": "b8bd7924c3f9f303759c1720584a7e3c7ec0e50e944ec3ec07b2185d720148f8"
+    },
+    {
+     "file": "circuits/cz-zeros-swap01-c1.json",
+     "sha256": "87ab5e0d2a774e773fd3aa675819322552c70577c9e9c60ec2052218c72cfc5d"
+    },
+    {
+     "file": "circuits/pulses-as-is-c1.json",
+     "sha256": "8316707adb5cff1a51e3532c40a8c052fe4bef23db052ec587a8fd7f59793d13"
+    },
+    {
+     "file": "circuits/none-swap01-c1.json",
+     "sha256": "2932a5d5ac701081343935114bbf4319c6529a63cce92056dcd8e5a1ad9a66b3"
+    },
+    {
+     "file": "circuits/star-framed-as-is-c1.json",
+     "sha256": "f29bb704f413e6a2a2723e1a7739438e8f4647e3010033f66606185e4de55217"
+    },
+    {
+     "file": "circuits/cz-zeros-both-c1.json",
+     "sha256": "abac027a484aa0da618535b199dc764e5062fea8795fdc31ef3c2f6c08e6ab2d"
+    },
+    {
+     "file": "circuits/pulses-swap12-c1.json",
+     "sha256": "81709bda65369aab8189b91c784ef109c7fad3362a1480514977de4e626bf7ad"
+    },
+    {
+     "file": "circuits/none-both-c1.json",
+     "sha256": "260ec1659387da7bdcea9a9d2fda4c01c7358d9ae3bf94574747db5e04647f12"
+    },
+    {
+     "file": "circuits/star-framed-swap12-c1.json",
+     "sha256": "3626079ffda94447300ca04eb7cf1f352a66f0c6d0481ab16b70670c26236d1f"
+    },
+    {
+     "file": "circuits/cz-ones-swap01-c1.json",
+     "sha256": "0528b295396f5b743f080b01015a2b6a65846b358cd39f22236358447e8bc807"
+    },
+    {
+     "file": "circuits/cz-zeros-as-is-c1.json",
+     "sha256": "769d3c11ebf0de93ff65b66785f7fd3f12687d17ab6c9318283a681fb3072782"
+    },
+    {
+     "file": "circuits/level-2-swap01-c1.json",
+     "sha256": "c88b26df3232b0259191da78299d816ebaa748b0e5e590c9b3f33c605c099ca6"
+    },
+    {
+     "file": "circuits/none-as-is-c1.json",
+     "sha256": "9de004fbf3aa5ef3c73dbc8e72eefb7c130a5aa7333253a43a365542ef5d2e9d"
+    },
+    {
+     "file": "circuits/none-as-is-c2.json",
+     "sha256": "2d1c7706fea9ac79e5c6144ccde1fc95b462fba5c10e2ce97ecbb3e55930cb32"
+    },
+    {
+     "file": "circuits/pulses-swap01-c2.json",
+     "sha256": "6160e40e5b496b7ce2e921110988710e8e27c9b26b1e9342d32a1da1a0f093ac"
+    },
+    {
+     "file": "circuits/cz-ones-as-is-c2.json",
+     "sha256": "7eeae3c0379420ff9f49922837e2be46068f1ef9c55962a0336bb6c10100de46"
+    },
+    {
+     "file": "circuits/star-framed-both-c2.json",
+     "sha256": "6725023fdd89560a5d53d0b4affcea3cfc5019378a4b8654b97842954db54a5b"
+    },
+    {
+     "file": "circuits/pulses-as-is-c2.json",
+     "sha256": "8466fa1aed09c1847e606ccd3f499ca8d439329e5ee54e7a2d77e22780d7a926"
+    },
+    {
+     "file": "circuits/cz-zeros-both-c2.json",
+     "sha256": "259081c20fcec5c771441cd8d5de426ccadd70ff1435ad9d550aa7b047018af2"
+    },
+    {
+     "file": "circuits/star-framed-swap12-c2.json",
+     "sha256": "656458f7926d638c6151a19427fd38279a93ec30007c183d0ec8397935989672"
+    },
+    {
+     "file": "circuits/level-2-swap01-c2.json",
+     "sha256": "ca9332d1d43475669cecac89266511f8372cc93ca5b28909cc681e9a4e41092f"
+    },
+    {
+     "file": "circuits/cz-zeros-swap12-c2.json",
+     "sha256": "a3ad4ef90c8685aba91d4556d28ee00df0b0e653a3adc0f1cda44a63c6693ec1"
+    },
+    {
+     "file": "circuits/star-framed-swap01-c2.json",
+     "sha256": "8679a190c2dec575998e944abbeb0f6bffe8e1b44efdcf5c2bb95957d726d7fa"
+    },
+    {
+     "file": "circuits/level-2-as-is-c2.json",
+     "sha256": "64d731d6b3e269389ecc19516ea55b12c4318980adc9b271224219bf8aa7e78b"
+    },
+    {
+     "file": "circuits/cz-zeros-swap01-c2.json",
+     "sha256": "8a06f15f632d1fbb6bf67b83d3bfe33a99f2689e71afeeb12169e5abf242a0da"
+    },
+    {
+     "file": "circuits/star-framed-as-is-c2.json",
+     "sha256": "ec132700b5ef3b9eccec664c17e8e19101c8dd22b3a9dd85dee479f39e17de81"
+    },
+    {
+     "file": "circuits/none-both-c2.json",
+     "sha256": "5a48da543bfeb38cf8eda14ef12bb66c555c75e6d02560e05de83c26eed49199"
+    },
+    {
+     "file": "circuits/cz-zeros-as-is-c2.json",
+     "sha256": "3f23eb45ce25ef16981596c2820ceaa68678405b4f51c56d02bc804a61cdb9c1"
+    },
+    {
+     "file": "circuits/cz-ones-both-c2.json",
+     "sha256": "34a93bc0110c2b532501eb78398170615f70d55ae52af6a275056b51c115fabd"
+    },
+    {
+     "file": "circuits/none-swap12-c2.json",
+     "sha256": "90792e9bb7d471e2b45f4c1f245f795ebe7e30f41c3a46b0c9c56967da69059a"
+    },
+    {
+     "file": "circuits/pulses-both-c2.json",
+     "sha256": "59af2c5ab5a815d9be8c36d08c3ee69a917796de24023d38b54a0c96ac530e2b"
+    },
+    {
+     "file": "circuits/cz-ones-swap12-c2.json",
+     "sha256": "28a92ebd58cdad884b793a2e283ebcd4d6fd6b6cfd380a8e7ba45d3f33fabce1"
+    },
+    {
+     "file": "circuits/none-swap01-c2.json",
+     "sha256": "7e6257a1c44fa4e228beaffc8032d3721c50bacbe1c24b21e0011ac0c2122507"
+    },
+    {
+     "file": "circuits/pulses-swap12-c2.json",
+     "sha256": "bd082f3967ba98fb6dab6032ed782db7b9dd094fb11342659e4ce2c9e4820a9c"
+    },
+    {
+     "file": "circuits/cz-ones-swap01-c2.json",
+     "sha256": "367ac3e6fa0ecf44f83c7ed4fb546fbc097754844d57aaa474b9c07f5d65c0b9"
+    },
+    {
+     "file": "circuits/cz-ones-swap01-c3.json",
+     "sha256": "fad085426dbfb43077b3d967b9e74a648c69566db41b419cc8767aa04884d858"
+    },
+    {
+     "file": "circuits/pulses-swap12-c3.json",
+     "sha256": "f6410b5febe2196ba2259b89a186c988f34af69b90e53068324fdf5cde1052f2"
+    },
+    {
+     "file": "circuits/none-swap01-c3.json",
+     "sha256": "6e7c3ac115bf313357bfe7ce2a9d4830ccf77faa091f01ad67b198df5dfc7db8"
+    },
+    {
+     "file": "circuits/cz-ones-swap12-c3.json",
+     "sha256": "1053bac6eb0e7e50977ec91277ecaeef6f172cacb98bca18cfec4316e9749186"
+    },
+    {
+     "file": "circuits/pulses-both-c3.json",
+     "sha256": "fb6a5c35c7d9b853c2264a4f26e3a7b883614e387c9a129c00351203edb9dd40"
+    },
+    {
+     "file": "circuits/none-swap12-c3.json",
+     "sha256": "dfa23315cbfa650293d7ee252fe078e18dcc82b160ec2076a884ddcd8a23d689"
+    },
+    {
+     "file": "circuits/cz-ones-both-c3.json",
+     "sha256": "ce6d0f2278010b19c4a6e2ece21b23e40e3aaf8201438a71ec5b2daa885fa0ab"
+    },
+    {
+     "file": "circuits/cz-zeros-as-is-c3.json",
+     "sha256": "ee59b6fcca2f5aea55f8d97969fe9696ecc690d3936116d3b48491383aa9c919"
+    },
+    {
+     "file": "circuits/none-both-c3.json",
+     "sha256": "fa563fce27352c0b7f5486668ace257b9e4347a05e844cfa21a9699af7d5d29c"
+    },
+    {
+     "file": "circuits/star-framed-as-is-c3.json",
+     "sha256": "8697ddee5bcc45f4051ef317cf15f37d1c58e432ada89bcbfd1d64e3aab484b5"
+    },
+    {
+     "file": "circuits/cz-zeros-swap01-c3.json",
+     "sha256": "96a91181e7a1b16b6ef62106a812a4ae1211630e04cc1011b8915314ba3fc8b4"
+    },
+    {
+     "file": "circuits/level-2-as-is-c3.json",
+     "sha256": "8987a8c9bafb050c81f257c64107648261f15d81f1c76b31a6f1a21f4a3c757b"
+    },
+    {
+     "file": "circuits/star-framed-swap01-c3.json",
+     "sha256": "c70b40fbaac59816eff8f0151d76c26626ddc043bfd61da15513d0c4ea174471"
+    },
+    {
+     "file": "circuits/cz-zeros-swap12-c3.json",
+     "sha256": "bad98c0c07ac06fdc8765d3ae4f8f81584a10fe21e7c8d71cbca6711330c2350"
+    },
+    {
+     "file": "circuits/level-2-swap01-c3.json",
+     "sha256": "fdb8b5f8fddb974432d864729b007415030ce506c16d44f79ab1a7feb4fcba8c"
+    },
+    {
+     "file": "circuits/star-framed-swap12-c3.json",
+     "sha256": "92d2f3868e7257c39fb1463be9a41d5a02eb2e8b2e2afdb492546e37ecf89fd6"
+    },
+    {
+     "file": "circuits/cz-zeros-both-c3.json",
+     "sha256": "48825dd0c8909a008e8786032d1337ead34939aac3b3f6d45f99bbd379a92cbc"
+    },
+    {
+     "file": "circuits/pulses-as-is-c3.json",
+     "sha256": "017c846b07826f3a340e8ac15a295950c2de5b7963e6cfc7f8b2b6c8c6d2d492"
+    },
+    {
+     "file": "circuits/star-framed-both-c3.json",
+     "sha256": "05eebf709a4a1a64294b1b4ef8077bd09de85794fb387e3668b3d8c8851feb48"
+    },
+    {
+     "file": "circuits/cz-ones-as-is-c3.json",
+     "sha256": "56acecdd12804b896753fa22dc4bded9915cce78339cde70e6dee252bb3cd05e"
+    },
+    {
+     "file": "circuits/pulses-swap01-c3.json",
+     "sha256": "29a5e41f7690d02a53070ecd77ecb6d49e6fef1782857c604fec1103c190f100"
+    },
+    {
+     "file": "circuits/none-as-is-c3.json",
+     "sha256": "4cdceb86460ac3aefd0ebed74cbe720b0616fdf79a8f4ab0c9a36a346887d9bc"
+    }
+   ],
+   "expected_seconds": 5.079,
+   "job": "levels",
+   "max_credits": {
+    "garnet": 6.0
+   },
+   "options": {
+    "active_reset_cycles": 1,
+    "calibration_set_id": {
+     "garnet": "59627174-e703-4e91-9cc3-c20939b55239"
+    },
+    "heralding_mode": "zeros"
+   },
+   "shots": 4000
+  }
+ ],
+ "prediction_sha256": "8e1b1898bf64532d628e49b33d45387c1c2df7b145a5965c35e74e4da7eefc24",
+ "qcs": [
+  "garnet"
+ ],
+ "question": "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, and does that share reach the 0.1 that the reanalysis of the coupler check needs?",
+ "schema": "iqm-circuit-case-v1"
+}

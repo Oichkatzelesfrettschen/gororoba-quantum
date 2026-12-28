@@ -318,8 +318,8 @@ PYTHON="${PYTHON:-$(command -v python3)}"
 "$PYTHON" gororoba_quantum/compile_evidence.py \
   --candidate target_flip_one_clean --phase-bits 5 \
   --out results/hw_estimate/n21_target_flip_precision5.json
-"$PYTHON" gororoba_quantum/hybrid_shor.py simulate 21 \
-  --phase-bits 5 --shots 4096 --seed 7
+(cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor simulate 21 \
+  --phase-bits 5 --shots 4096 --seed 7)
 "$PYTHON" gororoba_quantum/affine_residual.py
 "$PYTHON" gororoba_quantum/affine_residual_challenger.py \
   --out results/hw_estimate/n21_affine_residual_challenger.json

@@ -8,13 +8,13 @@ admits attaching maps on every admitted incidence, not a frontier matrix. Its wo
 3. compatibility;
 4. attaching maps.
 
-The exceptional-fiber computations (ledger `docs/evidence/a5-exceptional-fibers/ledger.tsv`) supply the supports and
+The exceptional-fiber computations (ledger `docs/evidence/a5-exceptional-fibers/`) supply the supports and
 limit sets these deliverables need. Item 7, the finite global model of Z_5 with its homology and cup products,
 consumes the attaching maps. Item 8, the recurrence across the doubling ladder, compares n = 4 with n = 5.
 
 This document lists the open tasks of the session tracker with their next computation, what blocks it, where each runs
 and its cost estimate from a measured record. The exceptional-fiber tasks below supply supports and Hilbert functions;
-they do not by themselves admit item 6, whose four plan steps (`docs/state/plans/a5-kernel-attachments.json`) stay
+they do not by themselves admit item 6, whose four plan steps (`docs/state/plans/open/a5-kernel-attachments.json`) stay
 open in the section "Item-6 deliverables". [a5-vb-degree7-and-w8-char0-plan.md](a5-vb-degree7-and-w8-char0-plan.md)
 holds the detail for E8-bar -> VB degree 7 and W8 in characteristic 0.
 
@@ -127,7 +127,7 @@ Done since the scope was first written:
 | 131 | ledger of questions not yet asked (program section 5) | standing | |
 
 States as of 2026-11-20, from the orchestrator note after 2w in the [program](a5-kernel-attachments-program.md) and the
-plan `docs/state/plans/a5-kernel-attachments.json`.
+plan `docs/state/plans/open/a5-kernel-attachments.json`.
 
 Roadmap item 7 assembles the attaching maps of task 130 as a homotopy colimit over the incidence poset. Item 8 compares
 that model at n = 4 and n = 5. Neither can start on Hilbert functions alone, so item 6 stays open until tasks 126 to

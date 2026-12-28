@@ -2,13 +2,15 @@
 
 Three classical operator factorizations reorganize archival solar-system moving-object search:
 
-1. Rigid observer-parallax and zero-parameter solar transverse gravitational demodulation reduces
-   every bound Keplerian trajectory beyond 15 au to uniform linear sky motion within 0.10 pixel
-   over a 24.97-day TESS sector, governed by an exact AM-GM perspective-foreshortening bound.
+1. Rigid observer-parallax and zero-parameter solar transverse gravitational demodulation leaves a
+   sky residual that falls below 0.10 pixel over a 24.97-day TESS sector only beyond about 27 au
+   observer-target distance, where unknown target radial velocity couples to Earth's parallax;
+   five radial-rate sheets (five times the track count) lower that distance to about 15 au.
 2. An exact shift-normalized dyadic interval-DAG (`DyadicTrackTree`) shares partial sums across
    every sub-interval of an arbitrary rounded track bank `(dx, dy)` in bottom-up 4-tuple merge
    order, reproducing `blind_search.shift_sum` on interior core pixels while reducing 2D image
-   additions from `M * (N_t - 1)` to `O(M)`.
+   additions from `M * (N_t - 1)` by a factor near 9.5 at `N_t = 190` for banks of 1e4 tracks or more; the
+   factor grows with `N_t`.
 3. A profiled 6-parameter linear inverse-distance plus solar-gravity generalized least-squares
    solver (`fit_heliocentric_linear_track`) fits `(xi_0, eta_0, omega_ra, omega_dec, pi_delta, gamma_r)`
    across TESS cadence bins and multi-epoch Gaia astrometric transits for both bound and unbound
@@ -18,12 +20,16 @@ Three classical operator factorizations reorganize archival solar-system moving-
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 from scipy.linalg import lstsq
 from scipy.optimize import least_squares
+
+import parallel
+import parallel_threads
 
 from .blind_search import (
     ARCSEC_PER_RAD,
@@ -39,6 +45,12 @@ from .primitives import (
     EPSF_GRID_SIZE,
     EPSF_OVERSAMPLE_FACTOR,
 )
+
+# Radial velocity fractions of the escape speed, dense near the ball's surface and at the edges of five radial sheets.
+RADIAL_FRACTIONS: tuple[float, ...] = (
+    -0.99, -0.95, -0.9, -0.85, -0.7071067811865476, -0.6, -0.4, -0.2, 0.0,
+    0.2, 0.4, 0.6, 0.7071067811865476, 0.85, 0.9, 0.95, 0.99,
+)  # fmt: skip
 
 GM_SUN_AU3_DAY2: float = GM_SUN_KM3_S2 * (86_400.0**2) / (AU_KM**3)
 EARTH_ORBITAL_SPEED_AU_DAY: float = math.sqrt(GM_SUN_AU3_DAY2)
@@ -145,16 +157,24 @@ def coupled_perspective_bound_px(
     geometry_name: str = "opposition",
     span_days: float = 24.97,
     pixel_arcsec: float = 21.0,
+    *,
+    line_of_sight_y: float | None = None,
 ) -> float:
-    """Exact second-order Chebyshev upper bound (pixels) including observer-target radial-parallax coupling.
+    """Second-order Chebyshev estimate (pixels) including observer-target radial-parallax coupling.
+
+    The expression bounds the quadratic term of the expansion only, so it is an empirical estimate of the integrated
+    supremum: the solar-system record measures where it holds. `line_of_sight_y` is the component of the unit line
+    of sight along Earth's velocity, for `geometry_name="phase"`.
 
     Zero-velocity rigid parallax subtraction removes `-v_obs_perp * v_obs_par / Delta_0^2` while leaving
     `c_2(v) = (-v_perp * v_par + v_perp * v_obs_par + v_obs_perp * v_par) / Delta_0^2`. Because
     `v_obs = sqrt(mu / 1 au)` exceeds `v_esc(r_0)` by `sqrt(r_0 / 2)`, unknown target radial velocity `v_par`
     modulates Earth's reflex parallax amplitude by `~ sqrt(2 * r_0 / 1 au)` times the self-perspective bound.
     """
-    if geometry_name not in ("opposition", "quadrature"):
-        raise ValueError("geometry_name must be 'opposition' or 'quadrature'")
+    if geometry_name not in ("opposition", "quadrature", "phase"):
+        raise ValueError("geometry_name must be 'opposition', 'quadrature' or 'phase'")
+    if geometry_name == "phase" and not (line_of_sight_y is not None and abs(line_of_sight_y) <= 1.0):
+        raise ValueError("phase geometry needs the Earth-velocity projection of the line of sight")
     if not (
         math.isfinite(heliocentric_au)
         and heliocentric_au > 1.0
@@ -171,10 +191,14 @@ def coupled_perspective_bound_px(
     if geometry_name == "opposition":
         v_obs_par_abs = 0.0
         v_obs_perp = EARTH_ORBITAL_SPEED_AU_DAY
-    else:
+    elif geometry_name == "quadrature":
         # At quadrature r0 = (1, +-Delta_0, 0), obs0 = (1, 0, 0), v_obs0 = (0, v_earth, 0) || +-n0.
         v_obs_par_abs = EARTH_ORBITAL_SPEED_AU_DAY
         v_obs_perp = 0.0
+    else:
+        y = float(line_of_sight_y or 0.0)
+        v_obs_par_abs = EARTH_ORBITAL_SPEED_AU_DAY * abs(y)
+        v_obs_perp = EARTH_ORBITAL_SPEED_AU_DAY * math.sqrt(1.0 - y * y)
 
     # Maximize |sin(psi)| * (v_obs_par_abs + v_esc * |cos(psi)|) + |cos(psi)| * v_obs_perp over psi in [0, pi/2].
     psi_grid = np.linspace(0.0, 0.5 * math.pi, 2049)
@@ -287,15 +311,21 @@ def rk4_demodulated_linearity_supremum_px(
     pixel_arcsec: float = 21.0,
     half_steps: int = 80,
     angles: int = 16,
-    radial_fractions: Sequence[float] = (-0.85, -0.7071067811865476, -0.4, 0.0, 0.4, 0.7071067811865476, 0.85),
+    radial_fractions: Sequence[float] = RADIAL_FRACTIONS,
+    phase_rad: float | None = None,
 ) -> dict[str, float]:
     """Measure supremum linear residual (pixels) over the 3D bound escape sphere after parallax+gravity demodulation.
 
-    Vectorized RK4 integration and linear projection over ~113 test orbits executes in ~6 ms per geometry on the
-    build host (well under the 100 ms serial threshold of ci/AGENTS.md).
+    The value is the maximum over a finite velocity sample (`radial_fractions` of the escape speed, `angles` azimuths,
+    half and full tangential remainder), so sampling reads below the supremum over the velocity ball. Each residual
+    takes a Chebyshev line per axis, which is no smaller than the planar minimax residual, so the value is an
+    estimate and not a bound on either side. `geometry_name`
+    `"phase"` places the target at heliocentric longitude `phase_rad` in the observer's orbital plane.
     """
-    if geometry_name not in ("opposition", "quadrature"):
-        raise ValueError("geometry_name must be 'opposition' or 'quadrature'")
+    if geometry_name not in ("opposition", "quadrature", "phase"):
+        raise ValueError("geometry_name must be 'opposition', 'quadrature' or 'phase'")
+    if (geometry_name == "phase") != (phase_rad is not None):
+        raise ValueError("phase_rad belongs to the phase geometry")
     if r_au <= 1.0:
         raise ValueError("r_au must exceed 1.0 au")
 
@@ -316,7 +346,9 @@ def rk4_demodulated_linearity_supremum_px(
     n_radial_sheets = 5
 
     for side in sides:
-        if geometry_name == "opposition":
+        if phase_rad is not None:
+            r0 = np.array([r_au * math.cos(phase_rad), r_au * math.sin(phase_rad), 0.0], dtype=np.float64)
+        elif geometry_name == "opposition":
             r0 = np.array([r_au, 0.0, 0.0], dtype=np.float64)
         else:
             r0 = np.array([1.0, side * math.sqrt(r_au * r_au - 1.0), 0.0], dtype=np.float64)
@@ -357,7 +389,7 @@ def rk4_demodulated_linearity_supremum_px(
         x_par = x_raw - par_dx[:, None]
         y_par = y_raw - par_dy[:, None]
 
-        # Vectorized OLS chord-centered linear fit gives a lower bound; refine the top candidates with Lawson minimax.
+        # Screen candidates by their vectorized OLS residual, then refit the top ones with a per-axis Chebyshev line.
         design = np.column_stack((np.ones_like(tau), tau))
         rx_ols = x_demod - design @ lstsq(design, x_demod, lapack_driver="gelsy")[0]
         ry_ols = y_demod - design @ lstsq(design, y_demod, lapack_driver="gelsy")[0]
@@ -410,7 +442,12 @@ def rk4_demodulated_linearity_supremum_px(
 
     am_gm = am_gm_perspective_bound_px(r_au, delta_val, span_days=span_days, pixel_arcsec=pixel_arcsec)
     coupled = coupled_perspective_bound_px(
-        r_au, delta_val, geometry_name=geometry_name, span_days=span_days, pixel_arcsec=pixel_arcsec
+        r_au,
+        delta_val,
+        geometry_name=geometry_name,
+        span_days=span_days,
+        pixel_arcsec=pixel_arcsec,
+        line_of_sight_y=float(n0[1]) if geometry_name == "phase" else None,
     )
     return {
         "r_au": float(r_au),
@@ -506,66 +543,75 @@ def build_dyadic_track_tree(dx: np.ndarray, dy: np.ndarray) -> DyadicTrackTree:
 
 
 def _shifted_pair_sum(left: np.ndarray, right: np.ndarray, sx: int, sy: int) -> np.ndarray:
-    """Return `out[..., y, x] = left[..., y, x] + right[..., y + sy, x + sx]`, zero-padded outside frame bounds."""
-    ny, nx = left.shape[-2], left.shape[-1]
+    """Return `out[y, x] = left[y, x] + right[y + sy, x + sx]`, zero-padded outside frame boundaries."""
+    ny, nx = left.shape
     out = left.copy()
     x0, x1 = max(0, -sx), min(nx, nx - sx)
     y0, y1 = max(0, -sy), min(ny, ny - sy)
     if x0 < x1 and y0 < y1:
-        out[..., y0:y1, x0:x1] += right[..., y0 + sy : y1 + sy, x0 + sx : x1 + sx]
+        out[y0:y1, x0:x1] += right[y0 + sy : y1 + sy, x0 + sx : x1 + sx]
     return out
 
 
 def _translate_frame(image: np.ndarray, sx: int, sy: int) -> np.ndarray:
-    """Return `out[..., y, x] = image[..., y + sy, x + sx]`, zero outside `[0, ny) x [0, nx)`."""
+    """Return `out[y, x] = image[y + sy, x + sx]`, zero outside `[0, ny) x [0, nx)`."""
     if sx == 0 and sy == 0:
         return image.copy()
-    ny, nx = image.shape[-2], image.shape[-1]
+    ny, nx = image.shape
     out = np.zeros_like(image)
     x0, x1 = max(0, -sx), min(nx, nx - sx)
     y0, y1 = max(0, -sy), min(ny, ny - sy)
     if x0 < x1 and y0 < y1:
-        out[..., y0:y1, x0:x1] = image[..., y0 + sy : y1 + sy, x0 + sx : x1 + sx]
+        out[y0:y1, x0:x1] = image[y0 + sy : y1 + sy, x0 + sx : x1 + sx]
     return out
 
 
-def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.ndarray:
-    """Evaluate all `M` track stacks `(M, [C,] ny, nx)` via bottom-up dyadic DAG traversal.
+# Pixel additions below which a loop runs on the calling thread: 0.07 s at the measured 7e7 additions a second.
+THREADED_PIXEL_ADDITIONS = 5_000_000
 
-    Accepts either 3D `(n_bins, ny, nx)` single-channel cubes or 4D `(n_bins, n_channels, ny, nx)` multi-channel
-    cubes (such as stacked `(u, w)` score and weight images). On interior core pixels
-    `[max_abs_dy : ny - max_abs_dy, max_abs_dx : nx - max_abs_dx]`, every intermediate and root shift stays
-    inside `[0, ny) x [0, nx)`, matching `blind_search.shift_sum` up to floating-point summation associativity
-    and bit-for-bit on integer cubes.
+
+def _fill(target: np.ndarray, one: Callable[[int], None]) -> None:
+    """Run `one` for every image of `target`, in threads when the images hold enough pixels."""
+    count = target.shape[0]
+    size = max(1, -(-count // (8 * parallel.workers())))
+
+    def chunk(start: int) -> None:
+        for p in range(start, min(start + size, count)):
+            one(p)
+
+    threads = 1 if target.size < THREADED_PIXEL_ADDITIONS else None
+    parallel_threads.ordered_thread_map(chunk, range(0, count, size), threads)
+
+
+def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.ndarray:
+    """Evaluate all `M` track stacks `(M, ny, nx)` via bottom-up dyadic DAG traversal.
+
+    On interior core pixels `[max_abs_dy : ny - max_abs_dy, max_abs_dx : nx - max_abs_dx]`, every intermediate
+    and root shift stays inside `[0, ny) x [0, nx)`, so the output equals `blind_search.shift_sum` up to
+    floating-point summation associativity (and bit-for-bit on integer cubes). Integer and boolean cubes are summed in
+    int64, and a cube whose sums could leave int64 is refused.
+
+    The patterns of one merge read finished banks and write one image each, so they run in threads that share the banks;
+    the levels stay in order.
     """
-    if images.ndim not in (3, 4) or images.shape[0] != tree.n_bins:
-        raise ValueError("images must have shape (n_bins, ny, nx) or (n_bins, n_channels, ny, nx)")
-    trailing_shape = images.shape[1:]
-    ny, nx = images.shape[-2], images.shape[-1]
+    if images.ndim != 3 or images.shape[0] != tree.n_bins:
+        raise ValueError("images must have shape (n_bins, ny, nx) matching tree.n_bins")
+    ny, nx = images.shape[1], images.shape[2]
     if ny <= 2 * tree.max_abs_dy or nx <= 2 * tree.max_abs_dx:
         raise ValueError("cutout dimensions must exceed twice the maximum shift margin")
+    if images.dtype.kind in "biu":
+        bound = np.iinfo(np.int64)
+        if int(images.min()) * tree.n_bins < bound.min or int(images.max()) * tree.n_bins > bound.max:
+            raise OverflowError("the sums of this integer cube could leave int64")
+        images = images.astype(np.int64)
 
     store: dict[tuple[int, int], np.ndarray] = {(t, t + 1): images[t : t + 1].copy() for t in range(tree.n_bins)}
     for level in tree.levels:
         next_keys: set[tuple[int, int]] = set()
         for node in level:
-            left_bank = store[(node.start_bin, node.mid_bin)]
-            right_bank = store[(node.mid_bin, node.end_bin)]
-            merged = left_bank[node.left_ids].copy()
-            # Group patterns sharing identical (step_dx, step_dy) so NumPy executes vectorized C-level slice sums
-            # with bit-identical IEEE-754 elementwise results to per-pattern _shifted_pair_sum.
-            steps_64 = (node.step_dx.astype(np.int64) << 32) ^ (node.step_dy.astype(np.int64) & 0xFFFFFFFF)
-            uniq_steps, inv_steps = np.unique(steps_64, return_inverse=True)
-            for g_idx in range(uniq_steps.size):
-                sel = np.flatnonzero(inv_steps == g_idx)
-                first = int(sel[0])
-                sx = int(node.step_dx[first])
-                sy = int(node.step_dy[first])
-                x0, x1 = max(0, -sx), min(nx, nx - sx)
-                y0, y1 = max(0, -sy), min(ny, ny - sy)
-                if x0 < x1 and y0 < y1:
-                    rids = node.right_ids[sel]
-                    merged[sel, ..., y0:y1, x0:x1] += right_bank[rids, ..., y0 + sy : y1 + sy, x0 + sx : x1 + sx]
+            merged = np.empty((node.n_patterns, ny, nx), dtype=images.dtype)
+            left, right = store[(node.start_bin, node.mid_bin)], store[(node.mid_bin, node.end_bin)]
+            _fill(merged, partial(_merge_pattern, merged, left, right, node))
             key = (node.start_bin, node.end_bin)
             store[key] = merged
             next_keys.add(key)
@@ -579,20 +625,8 @@ def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.
         for k in consumed:
             store.pop(k, None)
 
-    root_bank = store[(0, tree.n_bins)]
-    out = np.zeros((tree.n_tracks, *trailing_shape), dtype=images.dtype)
-    origins_64 = (tree.origin_dx.astype(np.int64) << 32) ^ (tree.origin_dy.astype(np.int64) & 0xFFFFFFFF)
-    uniq_orig, inv_orig = np.unique(origins_64, return_inverse=True)
-    for g_idx in range(uniq_orig.size):
-        sel = np.flatnonzero(inv_orig == g_idx)
-        first = int(sel[0])
-        sx = int(tree.origin_dx[first])
-        sy = int(tree.origin_dy[first])
-        x0, x1 = max(0, -sx), min(nx, nx - sx)
-        y0, y1 = max(0, -sy), min(ny, ny - sy)
-        if x0 < x1 and y0 < y1:
-            pids = tree.root_pattern_ids[sel]
-            out[sel, ..., y0:y1, x0:x1] = root_bank[pids, ..., y0 + sy : y1 + sy, x0 + sx : x1 + sx]
+    out = np.empty((tree.n_tracks, ny, nx), dtype=images.dtype)
+    _fill(out, partial(_place_track, out, store[(0, tree.n_bins)], tree))
     return out
 
 
@@ -603,7 +637,7 @@ def dyadic_blind_search_stack(
     *,
     kappa: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Stack `(score_cube, weight_cube)` simultaneously through one shared `DyadicTrackTree` (R-01).
+    """Stack `score_cube` and `weight_cube` through one shared `DyadicTrackTree` (R-01).
 
     Returns `(snr_stack, score_sum, weight_sum)` of shape `(n_tracks, ny, nx)`, where
     `snr_stack = score_sum / sqrt(kappa * weight_sum)` wherever `weight_sum > 0` (`NaN` elsewhere). Passing
@@ -618,14 +652,22 @@ def dyadic_blind_search_stack(
     if not (math.isfinite(kappa_val) and kappa_val > 0.0):
         raise ValueError("kappa must be finite and positive")
 
-    paired = np.stack((u_arr, w_arr), axis=1)
-    stacked = evaluate_dyadic_track_tree(paired, tree)
-    score_sum = stacked[:, 0]
-    weight_sum = stacked[:, 1]
+    score_sum = evaluate_dyadic_track_tree(u_arr, tree)
+    weight_sum = evaluate_dyadic_track_tree(w_arr, tree)
     ok = np.isfinite(score_sum) & np.isfinite(weight_sum) & (weight_sum > 0.0)
     denom = np.sqrt(kappa_val * np.where(ok, weight_sum, 1.0))
     snr = np.where(ok, score_sum / denom, np.nan)
     return snr, score_sum, weight_sum
+
+
+def _merge_pattern(merged: np.ndarray, left: np.ndarray, right: np.ndarray, node: DyadicMergeLevel, p: int) -> None:
+    merged[p] = _shifted_pair_sum(
+        left[int(node.left_ids[p])], right[int(node.right_ids[p])], int(node.step_dx[p]), int(node.step_dy[p])
+    )
+
+
+def _place_track(out: np.ndarray, root: np.ndarray, tree: DyadicTrackTree, m: int) -> None:
+    out[m] = _translate_frame(root[int(tree.root_pattern_ids[m])], int(tree.origin_dx[m]), int(tree.origin_dy[m]))
 
 
 def segmented_partial_sum_gain(
@@ -635,7 +677,9 @@ def segmented_partial_sum_gain(
     *,
     neighborhood_k_star: float = 16.6,
 ) -> dict[str, float]:
-    """Compute exact multi-segment partial-sum gather reduction over `n_segments` contiguous bin slices.
+    """Model the multi-segment partial-sum gather reduction over `n_segments` contiguous bin slices.
+
+    The return value is a cost-formula estimate from the measured pattern multiplicities of the bank, not a timing.
 
     In a two-stage segmented scorer over `N_t` bins split into `S = n_segments` slices of length `L_s`:
     1. Each distinct shift-normalized slice pattern `c` of size `k` either builds a local correlation box
@@ -759,7 +803,7 @@ def _solve_linear_4param_given_nonlinear(
         )
         r0_los_term = (f - 1.0) * (float(obs0 @ n0) * pi_delta + 1.0)
 
-    # Evaluate exact full 3D gnomonic projection from the 6 parameters.
+    # Evaluate the gnomonic projection of the fifth-order series from the 6 parameters.
     if pi_delta <= 1e-12:
         pred_xi = xi0 + om_e * tau
         pred_eta = eta0 + om_n * tau
@@ -873,7 +917,7 @@ def fit_heliocentric_linear_track(
     weights: np.ndarray | None = None,
     pixel_arcsec: float = 21.0,
 ) -> HeliocentricLinearFit:
-    """Fit 6-parameter `(xi0, eta0, omega_east, omega_north, pi_delta, gamma_r)` with exact two-body solar gravity.
+    """Fit 6-parameter `(xi0, eta0, omega_east, omega_north, pi_delta, gamma_r)` with a fifth-order two-body series.
 
     Profiles `(pi_delta, gamma_r)` across log-spaced inverse distances `[0.002, 2.0] au^-1` with exact 4x4
     pivoted-QR GLS for the tangent-plane state, followed by bounded trust-region refinement over all 6 parameters.

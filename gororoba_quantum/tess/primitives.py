@@ -69,6 +69,16 @@ def sample_epsf_patch(kernel_grid: np.ndarray, u: float, v: float, col: int, row
     return np.asarray(map_coordinates(kernel_grid, coords, order=1))
 
 
+def temporal_window(
+    times: np.ndarray, index: int, *, t_min_days: float = 1.5, t_max_days: float = 3.0
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the mask of frames whose time offset from `times[index]` lies in `[t_min_days, t_max_days]` in absolute
+    value, and the mask of those frames strictly earlier than `times[index]`."""
+    dtimes = times - times[index]
+    use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
+    return use, dtimes[use] < 0
+
+
 def temporal_exclusion_slice(
     cube: np.ndarray,
     times: np.ndarray,
@@ -81,6 +91,7 @@ def temporal_exclusion_slice(
     t_max_days: float = 3.0,
     exclusion_radius_px: float = 3.0,
     dtype: np.dtype | type | None = None,
+    blank_unplaced: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Extract the 11x11 target frame patch and exclusion-blanked temporal-window samples around `index`.
 
@@ -89,11 +100,11 @@ def temporal_exclusion_slice(
     `exclusion_radius_px` (inclusive, compared as a square) of `path` set to `NaN`, and `left_mask` marks
     window frames strictly earlier than `times[index]`. Both patches keep the cube's dtype unless `dtype`
     names one, so float32 cubes reduce in float32. The window bounds and radius pass through unchecked: an
-    empty window is the caller's "no background" case.
+    empty window is the caller's "no background" case. With `blank_unplaced`, a frame whose path position is NaN
+    is blanked whole, since no pixel of it can be shown to lie outside the exclusion disk; an infinite position lies
+    outside every disk and keeps its frame.
     """
-    dtimes = times - times[index]
-    use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
-    left = dtimes[use] < 0
+    use, left = temporal_window(times, index, t_min_days=t_min_days, t_max_days=t_max_days)
 
     r0, r1 = row - APERTURE_HALF, row + APERTURE_HALF + 1
     c0, c1 = col - APERTURE_HALF, col + APERTURE_HALF + 1
@@ -105,6 +116,8 @@ def temporal_exclusion_slice(
             (_APERTURE_XX + c0 - positions[:, 0, None, None]) ** 2
             + (_APERTURE_YY + r0 - positions[:, 1, None, None]) ** 2
         ) <= r2
+        if blank_unplaced:
+            blank |= np.isnan(positions).any(axis=1)[:, None, None]
         around[blank] = np.nan
 
     data = np.asarray(cube[index, r0:r1, c0:c1], dtype=dtype)

@@ -11,7 +11,7 @@ records the exact sources and reading scopes supporting those statements.
 [P] denotes source statements, [I] deductions or implementation choices,
 and [E] retained execution evidence. This reconciliation is dated
 2026-11-11. Completion and numerical validation belong to the
-[active plan](../../state/plans/casimir-warp-evidence.json); file presence
+[active plan](../../state/plans/open/casimir-warp-evidence.json); file presence
 alone does not establish a successful replay.
 
 ## Evidence categories and the remaining software gap

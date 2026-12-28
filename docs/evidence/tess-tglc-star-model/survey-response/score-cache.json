@@ -1,0 +1,10 @@
+{
+ "data_sha256": "7d35a2374bae7abc6a157b25052e89c6984731bb2196505bbbdb6a991e98cfd8",
+ "control_sha256": "75e0cb8e936de78c9283f1ffc14e0c7a7ca650e29b8d145e053812704e54ccfa",
+ "dtype": "<f8",
+ "shape": [
+  718,
+  2,
+  289
+ ]
+}

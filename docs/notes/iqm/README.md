@@ -148,7 +148,11 @@ the mutations `inviteAccountMembers`, `resendAccountInvitation`,
 ## Hardware
 
 `scripts/iqm_platform.py check` renders this table from
-`docs/evidence/iqm/hardware.json` and fails when either changes alone:
+`docs/evidence/iqm/hardware.json`, the snapshot of 2026-10-22, and fails when
+either changes alone. Emerald's limits have since risen to 200000 shots, 1000
+circuits and 100000 instructions, read on 2026-12-25
+([job limits](../../evidence/iqm-job-limits/README.md)); the other five targets
+kept theirs:
 
 <!-- iqm-facts:begin -->
 | QC (alias) | type | QPU chip (mask, variant) | qubits | resonators | couplings | gates (default implementation) | shots / circuits / instructions max | PAYG credits/s | timeslot | IQM station control |
@@ -299,8 +303,9 @@ Client-side transpilation does not establish zero server compilation. Circuit ba
 compilation and rounding, but reset/readout/repetition time, failure exposure and acquisition ordering
 also constrain a useful batch. Request rate-limit units are separate from compute credits.
 
-The live limits are 100 circuits/job, 20000 shots/circuit and 2000000 executions/job for these QPUs.
-Those are structural ceilings rather than an affordable acquisition. The
+On 2026-12-25 the server allowed 100 circuits/job, 20000 shots/circuit and 2000000 executions/job on Garnet and
+Sirius, and 1000 circuits/job, 200000 shots/circuit and 5000000 executions/job on Emerald
+([job limits](../../evidence/iqm-job-limits/README.md)). Those are structural ceilings rather than an affordable acquisition. The
 [current-balance case](../../design/packed-pauli-response-current-balance.md) reserves six IQM credits
 and compares maximal connected-cell layouts without assuming independent replicas. Slot prices exceed
 the current balance; the token's `job_execution` scope also leaves booking unavailable.

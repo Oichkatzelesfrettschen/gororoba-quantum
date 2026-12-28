@@ -1,0 +1,6 @@
+ccd	set	stamps	fitted	median_w	w_10	w_90	auc_null_wider
+cam3-ccd2	null	64	64	2.464	1.564	6.785	-
+cam3-ccd2	null far	29	29	2.133	1.581	4.816	-
+cam3-ccd2	injection	256	256	1.249	0.958	2.953	0.829
+cam3-ccd2	recovered	256	256	1.246	0.963	2.776	0.834
+cam3-ccd2	recovered like	52	52	1.192	0.863	5.075	0.752

@@ -10,7 +10,8 @@ witnesses and receipt specifications, 39 binding assets, the 160-declaration
 manifest, validator sources and raw compile/kernel/assumption logs.
 [Retrieval identity](observable-contracts-source.json) pins the external commit
 and archive digest; [member hashes](observable-contracts.files.sha256) bind
-every extracted file. The archive preserves the external repository paths. The historical certificate
+every extracted file. The archive preserves the external repository paths; four
+build logs, named in the retrieval identity, write the home folder neutrally. The historical certificate
 bundle retains its fixed-count application and Rocq 9.2 / OCaml 5.5.0 receipts.
 The external build uses Rocq 9.3.0, OCaml 5.5.1 and Stdlib 9.2.0.
 

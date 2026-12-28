@@ -28,7 +28,7 @@ certify causal effects. The ledger retains four distinct judgments:
 
 | Judgment | Authority | Limit |
 | --- | --- | --- |
-| Claim status | `docs/state/research_state.json` | A status belongs to its evidence class and stated boundary |
+| Claim status | `docs/state/research_state.json` and `research_state_resolved.json` | A status belongs to its evidence class and stated boundary |
 | Retained binding | `research_state.validate` and provider readers | Digest, receipt and supported record consistency checks establish integrity |
 | Numerical reproduction | The claim's registered replay command and an observed execution result | Listing a command establishes an available procedure; the ledger executes none |
 | Physical inference | The frozen case, estimator, dependence model and controls | Successful parsing or numerical reproduction does not establish the model's physical assumptions |

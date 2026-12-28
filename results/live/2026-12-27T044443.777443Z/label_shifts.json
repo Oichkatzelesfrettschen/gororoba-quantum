@@ -1,0 +1,95 @@
+{
+ "schema": "kernel-label-shifts-v1",
+ "run": "2026-12-27T044443.777443Z",
+ "family": "kernel_label_shifts",
+ "collect_sha256": "fb17decbe1e54933474ebd85b6fd086d03f1fdad9b9bc41e0566332a1183677a",
+ "excluded_placements": [],
+ "random frames": {
+  "cells": [
+   "echo on, placement 0",
+   "echo on, placement 1",
+   "echo on, placement 2",
+   "echo on, placement 3"
+  ],
+  "contrast": [
+   0.4002,
+   0.3605,
+   0.3771,
+   0.3933
+  ],
+  "variances_label_frame_time": [
+   [
+    0.001,
+    0.0139,
+    -0.0021
+   ],
+   [
+    0.0004,
+    0.0039,
+    0.0015
+   ],
+   [
+    0.0005,
+    0.008,
+    -0.0009
+   ],
+   [
+    0.0007,
+    0.0759,
+    -0.0004
+   ]
+  ],
+  "wrong_signs_of_64": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "reading": "each frame redraws the shift",
+  "share_label": 0.025,
+  "share_frame": 0.975,
+  "share_time": 0.0
+ },
+ "identity frame": {
+  "cells": [
+   "echo on, placement 0",
+   "echo on, placement 1",
+   "echo on, placement 2",
+   "echo on, placement 3"
+  ],
+  "contrast": [
+   0.4026,
+   0.3374,
+   0.3753,
+   0.3098
+  ],
+  "variances_label_frame_time": [
+   [
+    0.0133,
+    0.0,
+    0.005
+   ],
+   [
+    0.0049,
+    0.0,
+    0.0059
+   ],
+   [
+    0.0168,
+    0.0,
+    0.0036
+   ],
+   [
+    0.2874,
+    0.0,
+    0.0049
+   ]
+  ],
+  "wrong_signs_of_64": [
+   0,
+   0,
+   0,
+   4
+  ]
+ }
+}

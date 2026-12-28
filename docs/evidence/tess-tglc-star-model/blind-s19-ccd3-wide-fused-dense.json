@@ -1,0 +1,29 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+ "slabs": {
+  "2": {
+   "fused_ns_without_tracks": 5.821927551246738,
+   "half_width": 4,
+   "kernel_ns": 0.5980514377074793,
+   "max_abs_diff": 5.662441253662109e-07,
+   "members": 6561,
+   "nan_masks_equal": true
+  },
+  "3": {
+   "fused_ns_without_tracks": 4.804013491311792,
+   "half_width": 4,
+   "kernel_ns": 0.5668055955646306,
+   "max_abs_diff": 4.0531158447265625e-06,
+   "members": 6561,
+   "nan_masks_equal": true
+  },
+  "4": {
+   "fused_ns_without_tracks": 4.053551540181828,
+   "half_width": 4,
+   "kernel_ns": 0.5843996027921982,
+   "max_abs_diff": 7.62939453125e-06,
+   "members": 4374,
+   "nan_masks_equal": true
+  }
+ }
+}

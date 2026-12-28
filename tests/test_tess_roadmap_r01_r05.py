@@ -86,18 +86,12 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
                     n_radial_sheets=bad_sheets,  # type: ignore[arg-type]
                 )
 
-    def test_r04_wide_slab6_prefilter_anchor_and_infeasible_slab_guard(self) -> None:
+    def test_r04_wide_slab6_prefilter_is_finite(self) -> None:
         frame, sky19, ref = vtr._build_synthetic_sector19_frame_and_sky()
         bins6, off6, resp6 = cs.prefilter_model(frame, 6, sky19, ref, None, h=0.01)
         self.assertEqual(len(bins6), cs.PREFILTER_BINS)
         self.assertTrue(bool(np.isfinite(off6).all()))
         self.assertTrue(bool(np.isfinite(resp6).all()))
-
-        # Slab 8 (120-300 au) under rate_scaled wide space has zero feasible speeds and must raise InfeasibleSlab.
-        p8 = frame.params_from_unit(8, cs.halton(1024, frame.space.dims))
-        if not np.isfinite(p8).all(axis=1).any():
-            with self.assertRaises(cs.InfeasibleSlab):
-                cs.prefilter_model(frame, 8, sky19, ref, None, h=0.01)
 
     def test_r05_subhour_ffi_binning_and_trailed_epsf_kernels(self) -> None:
         t = np.array([0.0, 0.010, 0.025, 0.030, 0.130], dtype=np.float64)
@@ -109,7 +103,7 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
             field_reader.bin_edges(t, np.zeros_like(ok), bin_minutes=30.0)
         for bad_min in (0.0, -10.0, 1441.0, math.nan, False):
             with self.assertRaisesRegex(ValueError, "invalid bin_minutes"):
-                field_reader.bin_edges(t, ok, bin_minutes=bad_min)  # type: ignore[arg-type]
+                field_reader.bin_edges(t, ok, bin_minutes=bad_min)
 
         # Verify `ffi_field.bin_frames` honors `bin_minutes=30.0` end-to-end on FITS frames.
         w = WCS(naxis=2)

@@ -1,0 +1,185 @@
+name: full
+
+# The checks that take longer than the two minutes of pr.yml, on main: the whole suite on x64 and unsharded on arm64
+# each night. A red run opens one issue that lists the merges since the last green run, and the next green run closes it.
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: full-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # The suite runs in two shards, tests/scripts (about 40 percent of its test time) and the rest.
+  x64:
+    name: x64 (${{ matrix.shard }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [core, scripts]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        # The A5 bulk files no test reads (about 3.3 GB: products tables, normal forms, W8 N = 16 export tables, Azure
+        # archive parts; ci/AGENTS.md, "Layout and gates") stay unfetched; checkout took about 200 s of each job.
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/a5-exceptional-fibers/**/sq.txt
+            !/docs/evidence/a5-exceptional-fibers/**/sq.txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/s[0-9]_nf[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
+            !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
+      - uses: ./.github/actions/pins-venv
+      # ci/seed_provenance.py compares the reproduction-seed baseline with main's.
+      - name: Fetch main
+        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+      # Runners of this label differ in per-core speed by up to twice (pull request 1007); the profile names the CPU
+      # in the job summary and exports the calibration that scales the per-test budget of tests/conftest.py.
+      - name: Runner profile
+        run: '"$PYTHON" ci/runner_profile.py --json "$RUNNER_TEMP/runner-profile.json" --github-env'
+      # The xdist workers otherwise each compile every imported module from source under -B; precompiling once
+      # took 2.1 s and saved 6.2 s of the 232 s tests/scripts run in one job (pull request 1007).
+      - name: Precompile bytecode
+        run: '"$PYTHON" -m compileall -q -j 0 gororoba_quantum scripts ci tests > /dev/null'
+      # The whole suite took 242 to 346 s on 4-CPU runners and 483 s on the slowest (pull request 1007); the shards
+      # take about 60 and 40 percent of that (the core shard 256 s on an EPYC 7763), inside the limit.
+      - name: pytest
+        timeout-minutes: 8
+        env:
+          TEST_REPORT: ${{ runner.temp }}/pytest-report.xml
+          TEST_SHARD: ${{ matrix.shard }}
+        run: sh ci/pr_checks.sh tests
+      # Every test's duration, kept per run so the budget of ci/AGENTS.md (Behavioral suite) reads from data.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        if: always()
+        with:
+          name: pytest-durations-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/pytest-report.xml
+            ${{ runner.temp }}/runner-profile.json
+          if-no-files-found: ignore
+
+  x64-contracts:
+    name: x64 (contracts)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        # The A5 bulk files no test reads (about 3.3 GB: products tables, normal forms, W8 N = 16 export tables, Azure
+        # archive parts; ci/AGENTS.md, "Layout and gates") stay unfetched; checkout took about 200 s of each job.
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/a5-exceptional-fibers/**/sq.txt
+            !/docs/evidence/a5-exceptional-fibers/**/sq.txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/s[0-9]_nf[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
+            !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
+      - uses: ./.github/actions/pins-venv
+      # The per-test budget scales by this runner's speed factor, as in the test shards.
+      - name: Runner profile
+        run: '"$PYTHON" ci/runner_profile.py --github-env'
+      - name: pytest
+        timeout-minutes: 5
+        env:
+          TEST_REPORT: ${{ runner.temp }}/pytest-report.xml
+        run: sh ci/pr_checks.sh contracts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        if: always()
+        with:
+          name: pytest-durations-contracts
+          path: ${{ runner.temp }}/pytest-report.xml
+          if-no-files-found: ignore
+
+  # The same tests and contract suites on arm64: Linux with OpenBLAS and macOS with Accelerate, two numeric
+  # identities apart from the x64 runners (docs/design/native-numeric-replay.md). A test whose result depends on
+  # the platform carries a strict expected failure from tests/platform_expectations.py. The arm jobs run no runner
+  # profile: their cores do not slow when all four are busy (single-copy calibration 1.10 s, four copies 1.13 s on
+  # ubuntu-26.04-arm, against 1.6 to 1.9 times slower on the x64 runners), so the x64 reference would loosen their
+  # budget by up to twice while their suite runs as fast as the fastest x64 runner.
+  arm:
+    name: arm (whole suite)
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        # The A5 bulk files no test reads (about 3.3 GB: products tables, normal forms, W8 N = 16 export tables, Azure
+        # archive parts; ci/AGENTS.md, "Layout and gates") stay unfetched; checkout took about 200 s of each job.
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/a5-exceptional-fibers/**/sq.txt
+            !/docs/evidence/a5-exceptional-fibers/**/sq.txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt.part*
+            !/docs/evidence/a5-exceptional-fibers/**/s[0-9]_nf[0-9].txt
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
+            !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
+            !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
+      - uses: ./.github/actions/pins-venv
+      - name: Fetch main
+        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+      - name: Precompile bytecode
+        run: '"$PYTHON" -m compileall -q -j 0 gororoba_quantum scripts ci tests > /dev/null'
+      - name: pytest
+        timeout-minutes: 10
+        env:
+          TEST_REPORT: ${{ runner.temp }}/pytest-report.xml
+        run: sh ci/pr_checks.sh tests
+      - name: contract suites
+        timeout-minutes: 6
+        run: sh ci/pr_checks.sh contracts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+        if: always()
+        with:
+          name: pytest-durations-ubuntu-26.04-arm
+          path: ${{ runner.temp }}/pytest-report.xml
+          if-no-files-found: ignore
+
+  report:
+    name: report
+    needs: [x64, x64-contracts, arm]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          sparse-checkout: ci
+      - name: Open, update or close the issue of a red main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: sh ci/red_main_issue.sh full.yml "$RESULTS"

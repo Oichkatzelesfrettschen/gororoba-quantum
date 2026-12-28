@@ -4,7 +4,7 @@ This handoff carries the single-chip teleportation rehearsal on Quandela's `qpu:
 retained) to its second (job-01, machinery and seeds in the tree, case files pending the recovered record). It stands alone for a reader with no access to the session that
 wrote it. Issue [#556](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/556) is the live thread:
 the scheduled watch posts every event there, and the owner reads it. The plan record
-[ascella-belenos-entanglement-teleportation.json](../../state/plans/ascella-belenos-entanglement-teleportation.json),
+[ascella-belenos-entanglement-teleportation.json](../../state/plans/open/ascella-belenos-entanglement-teleportation.json),
 step `recovered-chip-rehearsal`, owns the work status; the design
 [ascella-belenos-entanglement-teleportation.md](../../design/ascella-belenos-entanglement-teleportation.md),
 section "Single-chip rehearsal (job-00)", owns the request, the decision rule and the budget.

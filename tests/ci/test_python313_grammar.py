@@ -13,10 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SEARCH = (ROOT / "gororoba_quantum", ROOT / "scripts", ROOT / "ci")
-# The modules a 3.13 interpreter loads directly: the shared package (run as scripts from gororoba_quantum/), the
+# The modules a 3.13 interpreter loads directly: gororoba_quantum/ and the packages below it, the
 # Kaggle kernel entries and the Quantum Inspire scripts, plus whatever repository module each imports.
 ROOTS = (
-    *sorted((ROOT / "gororoba_quantum").glob("*.py")),
+    *sorted((ROOT / "gororoba_quantum").rglob("*.py")),
     *sorted((ROOT / "kaggle_kernel").glob("*.py")),
     *sorted((ROOT / "scripts").glob("qi_*.py")),
 )

@@ -2,7 +2,7 @@
 
 `summary.txt` holds the measured cost of one Singular `std` call on the truncated slice ideal J + m^N of
 E8-bar -> N- at p = 32009, the first stage of the Singular export that a quotient-mode truncated rank of this fiber
-runs ([A5-246](../ledger.tsv) measures the whole export). The ledger row is A5-321. The [retention audit](../../../archive/reviews/untracked-records-audit-2026-11-11/README.md)
+runs ([A5-246](../README.md) measures the whole export). The ledger row is A5-321. The [retention audit](../../../archive/reviews/untracked-records-audit-2026-11-11/README.md)
 lists these timings as a result-missing record (section 3A, item 1).
 
 | N | quotient length (`vdim`) | standard basis size | wall time | peak resident set |
@@ -28,7 +28,7 @@ run as `Singular -q --no-rc nN.sing`; `nN.time` holds the wall seconds and peak 
 ordering is `dp`, so the standard basis is global, and `option(redSB)` returns it reduced. `singular-version.txt`
 records the build: Singular 4.4.1 (44105, 64 bit) of 30 June 2026, on a desktop-class host. The record does not state
 the load on that host, so the times bound the cost on that build and carry no ratio to another build
-([A5-280](../ledger.tsv)). The three generated scripts, each the header plus the line above for its N, are not
+([A5-280](../README.md)). The three generated scripts, each the header plus the line above for its N, are not
 retained; the header and the line regenerate them byte for byte.
 
 ## Files

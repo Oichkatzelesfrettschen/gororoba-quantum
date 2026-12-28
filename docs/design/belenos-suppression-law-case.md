@@ -320,7 +320,7 @@ at the live HOM and approved the case on 2026-10-31 (the `approval` field of eac
 ## Outcome
 
 Both jobs ran on 2026-10-31 at HOM 88.6 %, g2 1.4 %, transmittance 4.89 % (jobs b0013bf3 and 98c9692d, claim
-`qd-belenos-three-photon-suppression-law` in [research_state.json](../state/research_state.json)). Every iteration
+`qd-belenos-three-photon-suppression-law` in [research_state_resolved.json](../state/research_state_resolved.json)). Every iteration
 cleared the 200-event floor (339 to 391 accepted events), so job-01 ran after the yield gate and the decision is
 complete.
 

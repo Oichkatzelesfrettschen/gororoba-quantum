@@ -113,4 +113,4 @@ provider adapter may retain them elsewhere; name those directories instead.
 The companion [publication contract](../evidence/teleportation-publication/README.md)
 keeps the October evidence snapshot separate from this unexecuted design.
 
-Work status and acquisition holds: [plan record](../state/plans/teleportation-publication-and-fixed-route.json).
+Work status and acquisition holds: [plan record](../state/plans/open/teleportation-publication-and-fixed-route.json).

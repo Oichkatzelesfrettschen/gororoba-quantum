@@ -1,0 +1,4 @@
+nights 52, spread of S over a night: median 1.12, largest 1.32
+largest S of the opened home cell 12.86; the lines below read its trial at the nearest pixel
+as opened: S 12.56
+nights weighted: S 10.56

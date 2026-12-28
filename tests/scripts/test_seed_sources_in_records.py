@@ -43,7 +43,7 @@ def test_replay_command_repeats_a_declared_reference(tmp_path: Path) -> None:
     (results / "case.json").unlink()
     record["note"] = draw_ref(6)
     (results / "kept.json").write_text(json.dumps(record))
-    if seed_provenance.runtime_consumption(results)[1] != ["results/kept.json"]:
+    if seed_provenance.runtime_consumption(results)[1] != {"results/kept.json": {(draw_file, 6)}}:
         raise AssertionError("an undeclared reference was admitted")
 
 

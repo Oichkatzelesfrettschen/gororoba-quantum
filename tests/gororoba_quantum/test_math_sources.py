@@ -7,13 +7,13 @@ Each test builds a repository root and a gororoba-math checkout in tmp_path, so 
 from __future__ import annotations
 
 import hashlib
-import json
 import subprocess
 from pathlib import Path
 
 import pytest
 
 import math_sources
+import research_registry
 
 SOURCES = {
     "CdOne.v": b"Definition one := 1.\n",
@@ -60,7 +60,10 @@ def build_root(directory: Path, pin: str) -> None:
     (bundle / "replay_rocq.sh").write_text("# bundle script\n", encoding="utf-8")
     (directory / "docs/state").mkdir(parents=True)
     evidence = [{"path": "proofs/Standalone.v", "sha256": sha(SOURCES["Standalone.v"])}]
-    (directory / "docs/state/research_state.json").write_text(json.dumps({"claims": [{"evidence": evidence}]}))
+    research_registry.write(
+        directory / research_registry.REGISTRY,
+        {"schema": "fixture", "claims": [{"id": "c", "status": "established", "evidence": evidence}]},
+    )
     (directory / "proofs").mkdir()
     for name, data in LOCAL.items():
         (directory / "proofs" / name).write_bytes(data)

@@ -1,0 +1,20 @@
+{
+ "at_max_within_1e-3": 1000,
+ "data_J": 4.514084927813609,
+ "data_where": [
+  0,
+  46088278
+ ],
+ "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+ "images_s": 11.639423370361328,
+ "max_abs_dJ": 2.56562133671423e-06,
+ "members": 79629356,
+ "phase_s": {
+  "kernel": 45.62426399427932,
+  "rest": 83.6181181272259,
+  "tracks": 1442.3423093466554
+ },
+ "realizations": 1000,
+ "realizations_dJ_above_1e-4": 0,
+ "wall_s": 1587.2436258792877
+}

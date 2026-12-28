@@ -51,7 +51,7 @@ Printed page numbers are the PDF page index minus 14 in Appendix B (PDF page 446
 
 ## Mapping to this repository
 
-- [I] Exceptional fiber. The A_5 fiber-cone program (`docs/evidence/a5-exceptional-fibers/ledger.tsv`, rows A5-416 and A5-418) identifies the fiber of the blow-up of a local ring `(R, m)` along an ideal `I` inside `m`, over the closed point, with
+- [I] Exceptional fiber. The A_5 fiber-cone program (`docs/evidence/a5-exceptional-fibers/`, rows A5-416 and A5-418) identifies the fiber of the blow-up of a local ring `(R, m)` along an ideal `I` inside `m`, over the closed point, with
   `Proj` of the fiber cone `F_I(R) = R[It]/m R[It]` ([Huneke and Swanson 2006](huneke-swanson-2006-integral-closure-ideals-rings-modules.md), Definition 5.1.5). B.6.3 gives the exceptional divisor as `Proj` of the associated graded ring
   `sum of I^n / I^(n+1)` over `X = V(I)`. The fiber over the closed point lies in the exceptional divisor because `I` is inside `m`, and the affine description of B.5.1 (the projective cone is the subscheme of `X x P^n` defined by the homogeneous
   ideal) restricts over the point to the subscheme of `P^n` over `R/m` defined by the image of that ideal, which is `Proj` of `gr_I(R) tensor R/m = F_I(R)`. The restriction step is this note's inference from B.5.1; the book states the pull-back for

@@ -15,7 +15,8 @@ Two modes, following scripts/algebra_package_tables.py:
   the dual numbers, then verifies every declared relation in RELATIONS:
   identical tables, signed relabelings with their exact count, opposite
   algebras, subalgebras on named basis elements, and non-isomorphism by a
-  named invariant (associativity, basis-square signature, commutativity).
+  named invariant (associativity, alternativity, the norm-form signature, the
+  signature of tr(XY) on the derivation algebra).
 
 A signed relabeling is T(e_p) = (-1)^eta(p) e_pi(p) with T(e_p e_q) =
 T(e_p) T(e_q) on every basis pair. Its count is the number of such maps;
@@ -35,6 +36,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -247,6 +249,99 @@ def invariants(table: Table) -> dict[str, Any]:
         "nonassociative_triples": nonassociative_triples(table),
         "alternativity_failures": alternativity_failures(table),
     }
+
+
+Vector = dict[int, Fraction]
+
+
+def derivations(table: Table) -> list[Vector]:
+    """Basis of the derivations over the rationals; entry k * D + i holds the coefficient of e_k in the image of e_i."""
+    dim = size(table)
+    pivots: dict[int, Vector] = {}
+    for i, j in itertools.product(range(dim), repeat=2):
+        sign, target = mul(table, i, j)
+        rows: list[Vector] = [{k * dim + target: Fraction(sign)} if sign else {} for k in range(dim)]
+        for a in range(dim):
+            for (coefficient, k), column in ((mul(table, a, j), i), (mul(table, i, a), j)):
+                rows[k][a * dim + column] = rows[k].get(a * dim + column, Fraction(0)) - coefficient
+        for full in rows:
+            row = {at: value for at, value in full.items() if value}
+            while row and min(row) in pivots:
+                lead = min(row)
+                factor = row[lead]
+                for at, value in pivots[lead].items():
+                    row[at] = row.get(at, Fraction(0)) - factor * value
+                    if not row[at]:
+                        del row[at]
+            if row:
+                lead = min(row)
+                pivots[lead] = {at: value / row[lead] for at, value in row.items()}
+    basis = []
+    for free in (at for at in range(dim * dim) if at not in pivots):
+        solution: Vector = {free: Fraction(1)}
+        for lead in sorted(pivots, reverse=True):
+            terms = (value * solution[at] for at, value in pivots[lead].items() if at in solution)
+            entry = -sum(terms, Fraction(0))
+            if entry:
+                solution[lead] = entry
+        basis.append(solution)
+    require(all(leibniz(table, x) for x in basis), "a solution of the elimination is no derivation")
+    return basis
+
+
+def leibniz(table: Table, x: Vector) -> bool:
+    """D(e_i e_j) = D(e_i) e_j + e_i D(e_j) on every basis pair, by multiplying out and not by the elimination."""
+    dim = size(table)
+    image = [[(k, x[k * dim + i]) for k in range(dim) if k * dim + i in x] for i in range(dim)]
+    for i, j in itertools.product(range(dim), repeat=2):
+        residual = [Fraction(0)] * dim
+        sign, target = mul(table, i, j)
+        terms = [(k, sign * v) for k, v in image[target]] if sign else []
+        for k, v in image[i]:
+            s, r = mul(table, k, j)
+            terms.append((r, -s * v))
+        for k, v in image[j]:
+            s, r = mul(table, i, k)
+            terms.append((r, -s * v))
+        for r, v in terms:
+            residual[r] += v
+        if any(residual):
+            return False
+    return True
+
+
+def form_signature(form: list[list[Fraction]]) -> tuple[int, int, int]:
+    """Counts of positive, negative and zero squares of a rational symmetric form, by congruence."""
+    require(all(form[i][j] == form[j][i] for i in range(len(form)) for j in range(i)), "the form is not symmetric")
+    rest = [row[:] for row in form]
+    plus = minus = 0
+    while rest:
+        n = len(rest)
+        at = next((i for i in range(n) if rest[i][i]), None)
+        if at is None:
+            pair = next(((i, j) for i in range(n) for j in range(n) if rest[i][j]), None)
+            if pair is None:
+                return plus, minus, n
+            at, other = pair
+            rest[at] = [x + y for x, y in zip(rest[at], rest[other], strict=True)]
+            for row in rest:
+                row[at] += row[other]
+        pivot = rest[at][at]
+        plus, minus = plus + (pivot > 0), minus + (pivot < 0)
+        keep = [k for k in range(n) if k != at]
+        rest = [[rest[a][b] - rest[a][at] * rest[at][b] / pivot for b in keep] for a in keep]
+    return plus, minus, 0
+
+
+def derivation_trace_signature(table: Table) -> tuple[int, int, int]:
+    """Signature of the form tr(XY) on the derivation algebra; an isomorphism conjugates derivations and keeps it."""
+    dim = size(table)
+    basis = derivations(table)
+    form = [
+        [sum((v * y.get(at % dim * dim + at // dim, Fraction(0)) for at, v in x.items()), Fraction(0)) for y in basis]
+        for x in basis
+    ]
+    return form_signature(form)
 
 
 def generators(table: Table) -> list[int]:
@@ -904,6 +999,22 @@ RELATIONS: list[dict[str, Any]] = [
     # and 1848 nonassociative basis triples, and no signed relabeling. The even-parity basis elements of the
     # former close into a positive-definite quadratic algebra that is not alternative, so not the octonions.
     {"table": "Cayley-Calculator/split-D16", "ref": "split-S", "kind": "no-signed-relabeling"},
+    # The derivation algebra does not grow past the octonion level (McCrimmon, Pacific J. Math. 117 (1985) 163-182,
+    # Theorem 4.1), so each of the two keeps that of its octonion parent: split for the former, compact for the latter.
+    {
+        "table": "Cayley-Calculator/split-D16",
+        "ref": "split-S",
+        "kind": "not-isomorphic",
+        "invariant": "derivation-trace-signature",
+        "signatures": [[8, 6, 0], [0, 14, 0]],
+    },
+    {
+        "table": "split-O",
+        "ref": "O",
+        "kind": "not-isomorphic",
+        "invariant": "derivation-trace-signature",
+        "signatures": [[8, 6, 0], [0, 14, 0]],
+    },
     {
         "table": "Cayley-Calculator/split-D16",
         "ref": "O",
@@ -1001,6 +1112,13 @@ def check_relation(relation: dict[str, Any], tables: dict[str, Table]) -> str:
             require(len(maps) == relation["count"], f"{label}: {len(maps)} relabelings, expected {relation['count']}")
         prefix = "opposite algebra " if kind == "opposite" else ""
         return f"{label}: {prefix}{len(maps)} signed relabelings, first {maps[0]}"
+    if kind == "not-isomorphic" and relation["invariant"] == "derivation-trace-signature":
+        found = [list(derivation_trace_signature(table)), list(derivation_trace_signature(ref))]
+        require(found[0] != found[1], f"{label}: the derivation trace form does not separate the two: {found}")
+        require(found == relation["signatures"], f"{label}: signatures {found}, expected {relation['signatures']}")
+        return (
+            f"{label}: not isomorphic, signatures (+, -, 0) of tr(XY) on the derivations {found[0]} versus {found[1]}"
+        )
     if kind == "not-isomorphic":
         a, b = invariants(table), invariants(ref)
         if relation["invariant"] == "associativity":

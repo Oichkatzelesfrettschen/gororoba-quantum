@@ -206,3 +206,13 @@ matched the estimate to 1.0005 on a slice of 4.34 million members with unique, s
   from 8 to 64 px); the sector 95th null percentile of S taken at each realization's J maximum; the injection J taken
   over the members near the injected track; the null-offset exclusion tested on 32 sampled base members per slab, so its
   rejected fraction is a lower bound.
+
+## Closure at the narrow null
+
+The owner closed the wide record at the narrow null on 2026-12-23, after the census stop verdict
+([census results](blind-s19-ccd3-wide-pattern-census-results.md)) and the fused-scorer projection
+([fused scorer](blind-s19-ccd3-wide-fused-scorer.md)). No wide score runs under this record; the cross-sector result for
+core 5,7 rests on the narrow null of [the cross-sector results](blind-s19-ccd3-cross-sector-results.md). The cost line
+above (1.7e-6 s a member a realization, 5.7e7 s) used a unit timed at 11 columns; at 1,001 columns the merged scorer
+costs 2.2e-7 to 2.3e-7 s. The member count and a decomposition of the score's cost continue apart from this record, and
+a later wide score needs a new prediction record.

@@ -13,14 +13,16 @@ from .primitives import (
     MIN_APERTURE_PIXELS,
     sample_epsf_patch,
     temporal_exclusion_slice,
+    temporal_window,
 )
 
 
 def matched_patch(a, t, index, path, i, j, *, allow_partial=False):
     """Subtract a local median with the same exclusion tube on every trial path."""
-    data, around, left = temporal_exclusion_slice(a, t, index, path, i, j)
+    _, left = temporal_window(t, index)
     if not left.any() or left.all():
         return None
+    data, around, left = temporal_exclusion_slice(a, t, index, path, i, j)
     valid = np.isfinite(data) & np.isfinite(around[left]).any(0) & np.isfinite(around[~left]).any(0)
     if not valid.all() and (not allow_partial or valid.sum() < MIN_APERTURE_PIXELS):
         return None

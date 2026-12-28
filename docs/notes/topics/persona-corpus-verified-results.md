@@ -228,7 +228,7 @@ Ideal values at h = k = 1, rebuilt here from the Hamiltonian [E]:
 ([tuna-17.md](../quantum_inspire/tuna-17.md)): the floor margin is first-order sensitive to it, and binning by the
 same record cancels it in the excess.
 
-Recorded as inbox plan [tuna17-qet-passivity-replication](../../state/plans/tuna17-qet-passivity-replication.json);
+Recorded as inbox plan [tuna17-qet-passivity-replication](../../state/plans/open/tuna17-qet-passivity-replication.json);
 free tier, about 2.6 s a job.
 
 ### Tuna-17 itself

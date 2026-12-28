@@ -11,7 +11,12 @@ Each function computes one tagged number or identity of the note and raises when
 - the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids, and the derivations of O that leave
   m_1 = 0 as the only differential beside the octonion product;
 - the conserved barycenter and the disagreement decay of the two-state FoldMerge update;
-- the two surreal sedenion zero-divisor pairs, in exact arithmetic that carries to every field of characteristic 0.
+- the two surreal sedenion zero-divisor pairs, in exact arithmetic that carries to every field of characteristic 0;
+- the Neuberger overlap operator, Ginsparg-Wilson relation, Luscher modified chirality, chiral projectors, and Jacobian
+  index trace of Craig (arXiv:2610.09093v1, eqs. 1-7) over 4D Euclidean Dirac matrices;
+- the (2,2) Klein-signature split-quaternion spinor isomorphism M_2(R) ~= ParamTower(-1, +1) and the half-collinear R_1
+  single-minus gluon amplitude product formula vs Berends-Giele recursion (arXiv:2602.12176v2, eqs. 5, 18-22, 39;
+  gororoba-open C-777).
 
 Cayley-Dickson products come from gororoba_quantum/cd_core.py in exact arithmetic, so every count is fixed by its
 basis and sign convention. The printed-minimum ratio is the one floating-point value. No value is drawn at random.
@@ -450,6 +455,258 @@ def surreal_sedenion_zero_divisors() -> dict[str, bool]:
     return result
 
 
+def overlap_ginsparg_wilson_luscher() -> dict[str, int | bool]:
+    """Exact matrix verification of arXiv:2610.09093v1 eqs. (1)-(7): Euclidean Dirac gamma_1..gamma_5, free Wilson
+    operator D_W(p) at all 16 Brillouin corners (1 massless mode at p = 0, 15 doublers lifted to D = 2 I_4), and exact
+    Ginsparg-Wilson / Luscher identities {gamma_5, D} = a D gamma_5 D, hat_gamma_5^2 = I, P_+ D = D hat_P_-, and
+    Tr(gamma_5 + hat_gamma_5) = -a Tr(gamma_5 D) = -Tr(sign H) = 2 index(D) on both zero- and nonzero-index Hermitian
+    Wilson operators H."""
+    i_u = sp.I
+    s1 = sp.Matrix([[0, 1], [1, 0]])
+    s2 = sp.Matrix([[0, -i_u], [i_u, 0]])
+    s3 = sp.Matrix([[1, 0], [0, -1]])
+    i2 = sp.eye(2)
+    z2 = sp.zeros(2)
+
+    def block(a: sp.Matrix, b: sp.Matrix, c: sp.Matrix, d: sp.Matrix) -> sp.Matrix:
+        return sp.Matrix.vstack(sp.Matrix.hstack(a, b), sp.Matrix.hstack(c, d))
+
+    gammas = [
+        block(z2, -i_u * s1, i_u * s1, z2),
+        block(z2, -i_u * s2, i_u * s2, z2),
+        block(z2, -i_u * s3, i_u * s3, z2),
+        block(z2, i2, i2, z2),
+    ]
+    i4 = sp.eye(4)
+    for mu in range(4):
+        require(gammas[mu].H == gammas[mu], f"gamma_{mu + 1} Hermitian")
+        for nu in range(4):
+            ac = gammas[mu] * gammas[nu] + gammas[nu] * gammas[mu]
+            require(ac == (2 * i4 if mu == nu else sp.zeros(4)), f"Clifford anticommutator ({mu}, {nu})")
+    gamma5 = gammas[0] * gammas[1] * gammas[2] * gammas[3]
+    require(gamma5.H == gamma5 and gamma5 * gamma5 == i4, "gamma_5 Hermitian involution")
+    require(all(gamma5 * g + g * gamma5 == sp.zeros(4) for g in gammas), "gamma_5 anticommutes with gamma_mu")
+
+    # Free Wilson and overlap operator at all 16 corners p_mu in {0, pi} with a = 1, r = 1:
+    # sin(p_mu) = 0, sum (1 - cos p_mu) = 2 * (# of pi components) = 2 k, so H = gamma_5 (2 k - 1).
+    massless_corners = 0
+    lifted_corners = 0
+    for bits in itertools.product((0, 1), repeat=4):
+        k = sum(bits)
+        dw = 2 * k * i4
+        h_mat = gamma5 * (dw - i4)
+        # Since gamma_5^2 = I, H^2 = (2 k - 1)^2 I, so sign(H) = sign(2 k - 1) * gamma_5.
+        sign_h = (-gamma5) if k == 0 else gamma5
+        require(sign_h * sign_h == i4 and sign_h * h_mat == abs(2 * k - 1) * i4, f"sign(H) at corner {bits}")
+        d_ov = i4 + gamma5 * sign_h
+        require(gamma5 * d_ov + d_ov * gamma5 == d_ov * gamma5 * d_ov, f"Ginsparg-Wilson at {bits}")
+        if d_ov == sp.zeros(4):
+            massless_corners += 1
+        elif d_ov == 2 * i4:
+            lifted_corners += 1
+        else:
+            raise AssertionError(f"unexpected overlap spectrum at corner {bits}")
+    require(massless_corners == 1 and lifted_corners == 15, "1 massless mode and 15 doublers lifted to 2/a")
+
+    # Generic momentum p = (pi/3, pi/2, pi/2, 0) in exact algebraic arithmetic (h2_scalar = 17/4, sqrt = sqrt(17)/2):
+    # Avoiding generic sp.simplify keeps the whole overlap check under 50 ms (exact expand suffices over Q(sqrt(17))).
+    dw_gen = i_u * (sp.sqrt(3) / 2 * gammas[0] + gammas[1] + gammas[2]) + sp.Rational(5, 2) * i4
+    h_gen = gamma5 * (dw_gen - i4)
+    h2_mat = (h_gen * h_gen).applyfunc(sp.expand)
+    h2_scalar = h2_mat[0, 0]
+    require(h2_mat == h2_scalar * i4, "free H^2 is scalar")
+    sign_gen = (h_gen / sp.sqrt(h2_scalar)).applyfunc(sp.expand)
+    d_gen = i4 + gamma5 * sign_gen
+    hat_g5_gen = (gamma5 * (i4 - d_gen)).applyfunc(sp.expand)
+    require(
+        (gamma5 * d_gen + d_gen * gamma5 - d_gen * gamma5 * d_gen).applyfunc(sp.expand) == sp.zeros(4), "GW generic"
+    )
+    require((hat_g5_gen * hat_g5_gen - i4).applyfunc(sp.expand) == sp.zeros(4), "hat_gamma_5^2 = I generic p")
+    require((gamma5 * d_gen + d_gen * hat_g5_gen).applyfunc(sp.expand) == sp.zeros(4), "Luscher axial generic p")
+
+    # Nonzero-index Hermitian sign matrix sign(H) = diag(1, 1, 1, -1) in the diagonal gamma_5 basis:
+    # gamma_5 = diag(1, 1, -1, -1) gives D = diag(2, 2, 0, 2), one gamma_5 = -1 zero mode -> index(D) = -1,
+    # and Tr(gamma_5 + hat_gamma_5) = -Tr(gamma_5 D) = -Tr(sign H) = -2 = 2 index(D).
+    g5_diag = sp.diag(1, 1, -1, -1)
+    sign_top = sp.diag(1, 1, 1, -1)
+    d_top = i4 + g5_diag * sign_top
+    hat_g5_top = g5_diag * (i4 - d_top)
+    p_plus = (i4 + g5_diag) / 2
+    hat_p_minus = (i4 - hat_g5_top) / 2
+    require(g5_diag * d_top + d_top * g5_diag == d_top * g5_diag * d_top, "GW nonzero index")
+    require(hat_g5_top == -sign_top and hat_g5_top * hat_g5_top == i4, "hat_gamma_5 = -sign(H)")
+    require(p_plus * p_plus == p_plus and hat_p_minus * hat_p_minus == hat_p_minus, "chiral projectors idempotent")
+    require(p_plus * d_top == d_top * hat_p_minus, "P_+ D = D hat_P_-")
+    jacobian_trace = int(sp.trace(g5_diag + hat_g5_top))
+    gw_trace = int(-sp.trace(g5_diag * d_top))
+    sign_trace = int(-sp.trace(sign_top))
+    # Zero modes: D = diag(2, 2, 0, 2) -> 0 modes with gamma_5 = +1, 1 mode with gamma_5 = -1 -> index = -1.
+    index_d = 0 - 1
+    require(jacobian_trace == gw_trace == sign_trace == 2 * index_d == -2, "Luscher Jacobian anomaly index")
+    return {
+        "massless_corners": massless_corners,
+        "lifted_corners": lifted_corners,
+        "generic_gw_and_axial_hold": True,
+        "nonzero_index": index_d,
+        "jacobian_trace": jacobian_trace,
+    }
+
+
+def _bracket_2d(a: tuple[int, int], b: tuple[int, int]) -> int:
+    """[a b] = omega_a omega_b (z_a - z_b) for 2-vectors (omega, omega * z) (arXiv:2602.12176v2 eq. 5)."""
+    return a[1] * b[0] - a[0] * b[1]
+
+
+def _sgn(value: int) -> int:
+    return (value > 0) - (value < 0)
+
+
+def _r1_product_formula(adj_signs: list[int], cumul_signs: list[int]) -> int:
+    """Equation (39) of arXiv:2602.12176v2: 2^-(n-2) prod_{m=2}^{n-1} (sg_{m,m+1} + sg_{1,2..m})."""
+    product = 1
+    for s_adj, s_cum in zip(adj_signs, cumul_signs, strict=True):
+        product *= (s_adj + s_cum) // 2
+    return product
+
+
+def _berends_giele_r1(momenta: list[tuple[int, int]]) -> int:
+    """Exact integer stripped single-minus tree amplitude from the half-collinear recursion (arXiv:2602.12176v2
+    eqs. 18-22, matching gororoba-open crates/gororoba_algebra/src/physics/amplitudes.rs)."""
+    tail = momenta[1:]
+    memo: dict[tuple[int, int], int] = {}
+
+    def preamplitude(lo: int, hi: int) -> int:
+        if hi - lo == 1:
+            return 1
+        key = (lo, hi)
+        if key in memo:
+            return memo[key]
+        total = 0
+        for parts in range(2, hi - lo + 1):
+            for cuts in itertools.combinations(range(lo + 1, hi), parts - 1):
+                bounds = (lo, *cuts, hi)
+                blocks = [
+                    (sum(tail[k][0] for k in range(a, b)), sum(tail[k][1] for k in range(a, b)))
+                    for a, b in itertools.pairwise(bounds)
+                ]
+                # Vertex V(blocks): product of adjacent signs when every cut has adjacent == -partial.
+                right = (sum(b[0] for b in blocks[1:]), sum(b[1] for b in blocks[1:]))
+                left = blocks[0]
+                vertex = 1
+                for idx in range(len(blocks) - 1):
+                    s_adj = _sgn(_bracket_2d(blocks[idx], blocks[idx + 1]))
+                    s_part = _sgn(_bracket_2d(left, right))
+                    require(s_adj != 0 and s_part != 0, "momentum lies on a chamber wall")
+                    if s_adj == s_part:
+                        vertex = 0
+                        break
+                    vertex *= s_adj
+                    left = (left[0] + blocks[idx + 1][0], left[1] + blocks[idx + 1][1])
+                    right = (right[0] - blocks[idx + 1][0], right[1] - blocks[idx + 1][1])
+                if vertex != 0:
+                    prod_sub = 1
+                    for a, b in itertools.pairwise(bounds):
+                        prod_sub *= preamplitude(a, b)
+                    total += vertex * prod_sub
+        memo[key] = total
+        return total
+
+    # Final contraction at gluon 1 (eq. 18): full partitions of 2..n into >= 2 parts with conjugate vertex.
+    n_tail = len(tail)
+    ans = 0
+    for parts in range(2, n_tail + 1):
+        for cuts in itertools.combinations(range(1, n_tail), parts - 1):
+            bounds = (0, *cuts, n_tail)
+            blocks = [
+                (sum(tail[k][0] for k in range(a, b)), sum(tail[k][1] for k in range(a, b)))
+                for a, b in itertools.pairwise(bounds)
+            ]
+            right = (sum(b[0] for b in blocks[1:]), sum(b[1] for b in blocks[1:]))
+            left = blocks[0]
+            conj_v = 1
+            for idx in range(len(blocks) - 1):
+                s_adj = _sgn(_bracket_2d(blocks[idx], blocks[idx + 1]))
+                s_part = _sgn(_bracket_2d(left, right))
+                require(s_adj != 0 and s_part != 0, "momentum lies on a chamber wall")
+                if s_adj != s_part:
+                    conj_v = 0
+                    break
+                conj_v *= s_adj
+                left = (left[0] + blocks[idx + 1][0], left[1] + blocks[idx + 1][1])
+                right = (right[0] - blocks[idx + 1][0], right[1] - blocks[idx + 1][1])
+            if conj_v != 0:
+                prod_sub = 1
+                for a, b in itertools.pairwise(bounds):
+                    prod_sub *= preamplitude(a, b)
+                ans += conj_v * prod_sub
+    return ans
+
+
+def klein_spinor_r1_sign_imbalance() -> dict[str, object]:
+    """Exact verification of (2,2) Klein-signature split quaternions M_2(R) ~= ParamTower(-1, +1) and the public R_1
+    single-minus gluon sign-imbalance identity (arXiv:2602.12176v2 eq. 39; gororoba-open C-777)."""
+    x0, x1, x2, x3 = sp.symbols("x0 x1 x2 x3")
+    e0 = sp.eye(2)
+    e1 = sp.Matrix([[0, -1], [1, 0]])  # e1^2 = -I
+    e2 = sp.Matrix([[0, 1], [1, 0]])  # e2^2 = +I
+    e3 = sp.Matrix([[1, 0], [0, -1]])  # e3^2 = +I, e1*e2 = -e3
+    require(e1 * e1 == -e0 and e2 * e2 == e0 and e3 * e3 == e0, "split-quaternion squares")
+    require(e1 * e2 == -e3 and e2 * e1 == e3, "split-quaternion anticommutation")
+    mat = x0 * e0 + x1 * e1 + x2 * e2 + x3 * e3
+    require(sp.expand(mat.det() - (x0**2 + x1**2 - x2**2 - x3**2)) == 0, "Klein (2,2) determinant norm")
+
+    # Exhaustive free-sign chamber counts for n = 3..6: nonzero iff imbalance = 0 (2^(n-2) of 4^(n-2) assignments).
+    free_counts: dict[str, list[int]] = {}
+    for n in (3, 4, 5, 6):
+        pairs = n - 2
+        nonzero = 0
+        for bits in itertools.product((1, -1), repeat=2 * pairs):
+            adj = list(bits[:pairs])
+            cum = list(bits[pairs:])
+            amp = _r1_product_formula(adj, cum)
+            imbalance_zero = all(a == c for a, c in zip(adj, cum, strict=True))
+            require((amp != 0) == imbalance_zero, f"n={n} sign imbalance equivalence")
+            if amp != 0:
+                nonzero += 1
+        require(nonzero == 2**pairs, f"n={n} nonzero chamber count")
+        free_counts[str(n)] = [nonzero, 4**pairs]
+
+    # Explicit R_1 kinematic momenta (omega_1 < 0 < omega_a, sum = (0, 0)) comparing eq. (39) against Berends-Giele:
+    # Monotone slopes z_2 < z_3 < ... < z_n give all signs -1 (nonzero); non-monotone slopes hit vanishing chambers.
+    def make_r1(omegas_tail: list[int], slopes_tail: list[int]) -> list[tuple[int, int]]:
+        tail = [(w, w * z) for w, z in zip(omegas_tail, slopes_tail, strict=True)]
+        first = (-sum(p[0] for p in tail), -sum(p[1] for p in tail))
+        return [first, *tail]
+
+    kinematic_cases = [
+        make_r1([1, 1], [1, 3]),  # n = 3 monotone -> -1
+        make_r1([1, 1, 1], [1, 2, 4]),  # n = 4 monotone -> +1
+        make_r1([1, 2, 1], [1, 5, 2]),  # n = 4 non-monotone matching signs -> -1
+        make_r1([1, 1, 1], [5, 1, 2]),  # n = 4 mismatched signs at m = 3 -> 0
+        make_r1([1, 1, 1, 1], [1, 2, 4, 9]),  # n = 5 monotone -> -1
+        make_r1([1, 1, 2, 1], [1, 6, 2, 7]),  # n = 5 mismatched -> 0
+        make_r1([1, 1, 1, 1, 1], [1, 2, 4, 8, 17]),  # n = 6 monotone -> +1
+    ]
+    matched_amps: list[int] = []
+    for moms in kinematic_cases:
+        n = len(moms)
+        adj = [_sgn(_bracket_2d(moms[m - 1], moms[m])) for m in range(2, n)]
+        cum = []
+        for m in range(2, n):
+            psum = (sum(moms[k][0] for k in range(1, m)), sum(moms[k][1] for k in range(1, m)))
+            cum.append(_sgn(_bracket_2d(moms[0], psum)))
+        r1_val = _r1_product_formula(adj, cum)
+        bg_val = _berends_giele_r1(moms)
+        require(r1_val == bg_val, f"n={n} eq. (39) {r1_val} != Berends-Giele {bg_val}")
+        matched_amps.append(r1_val)
+    require(matched_amps == [-1, 1, -1, 0, -1, 0, 1], f"kinematic amplitudes {matched_amps}")
+    return {
+        "klein_signature_norm": "x0^2 + x1^2 - x2^2 - x3^2",
+        "free_sign_nonzero_counts": free_counts,
+        "kinematic_r1_matches_bg": matched_amps,
+    }
+
+
 def run(max_level: int) -> dict[str, object]:
     table = hurwitz_radon_table(max_level)
     levels = (4, 5, 6)
@@ -467,6 +724,8 @@ def run(max_level: int) -> dict[str, object]:
         "octonion_differentials": octonion_differentials(),
         "foldmerge_two_state": foldmerge_two_state(),
         "surreal_sedenion_zero_divisors": surreal_sedenion_zero_divisors(),
+        "overlap_ginsparg_wilson_luscher": overlap_ginsparg_wilson_luscher(),
+        "klein_spinor_r1_sign_imbalance": klein_spinor_r1_sign_imbalance(),
     }
 
 

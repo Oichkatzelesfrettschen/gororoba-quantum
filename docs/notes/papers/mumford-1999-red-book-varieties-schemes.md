@@ -103,7 +103,7 @@ page 66. The front matter is numbered in Roman numerals (PDF page 5 is printed p
 
 ## Mapping to this repository
 
-- [I] Ledger rows A5-411, A5-412 and A5-417 of `docs/evidence/a5-exceptional-fibers/ledger.tsv` cite this book, directly or
+- [I] Ledger rows A5-411, A5-412 and A5-417 of `docs/evidence/a5-exceptional-fibers/` cite this book, directly or
   through row A5-411, for the equality of the Zariski closure and the Euclidean closure of a complex constructible set. The book
   states that equality as Corollary 1 on printed page 60 (PDF page 71), resting on Theorem 1 on printed page 58 (PDF page 69);
   Theorem 1 itself asserts the density of a nonempty open subvariety. A row that names "I.10 Theorem 1" for the closure equality

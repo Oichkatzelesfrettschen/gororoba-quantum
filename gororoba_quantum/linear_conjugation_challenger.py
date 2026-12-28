@@ -62,6 +62,7 @@ from compile_evidence import (
     _write_atomic,
     candidate_pass_manager,
 )
+from factoring.order_finding import ENCODED_STRATEGY, factor_order_finding, order_finding_plan
 from live_run import _gate_time_view
 from modular_arithmetic import (
     _append_controlled_target_flips,
@@ -69,7 +70,6 @@ from modular_arithmetic import (
     linear_encoding,
     modular_permutation,
 )
-from order_finding import ENCODED_STRATEGY, factor_order_finding, order_finding_plan
 from target_flip import CONTROLLED_CX_COST, TargetCube, target_flip_network
 
 BASELINE = "target_flip_one_clean"
@@ -84,7 +84,7 @@ SOURCE_PATHS = (
     "gororoba_quantum/compile_evidence.py",
     "gororoba_quantum/live_run.py",
     "gororoba_quantum/modular_arithmetic.py",
-    "gororoba_quantum/order_finding.py",
+    "gororoba_quantum/factoring/order_finding.py",
     "gororoba_quantum/target_flip.py",
     "requirements.txt",
 )

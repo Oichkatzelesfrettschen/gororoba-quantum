@@ -42,8 +42,8 @@ ROOT_FUNCTIONS = (
     "designs._verify",
     "modular_arithmetic._verify",
     "verify.main",
-    "order_finding.order_finding_plan",
-    "hybrid_shor.main",
+    "factoring.order_finding.order_finding_plan",
+    "factoring.hybrid_shor.main",
 )
 
 Binding = tuple[str, str | None]
@@ -518,8 +518,20 @@ class DirectCallCollector(ast.NodeVisitor):
 def _module_inventory() -> tuple[dict[str, str], dict[str, Path]]:
     module_sources: dict[str, str] = {}
     source_paths: dict[str, Path] = {}
+    # A module is keyed by the name an importer writes, since visit_ImportFrom records an edge target as
+    # that dotted module followed by the imported name. A flat module beside gororoba_quantum/ is keyed by
+    # its stem, a module of the factoring package by "factoring.<stem>", and the package itself by
+    # "factoring", so that an edge through its re-exports resolves to the defining module.
     for source_path in sorted(SOURCE_ROOT.glob("*.py")):
-        module_name = source_path.stem
+        module_sources[source_path.stem] = source_path.read_text(encoding="utf-8")
+        source_paths[source_path.stem] = source_path
+    for source_path in sorted(SOURCE_ROOT.glob("factoring/*.py")):
+        if source_path.name == "__main__.py":
+            continue
+        package = source_path.parent.name
+        module_name = package if source_path.name == "__init__.py" else f"{package}.{source_path.stem}"
+        if module_name in module_sources:
+            raise ValueError(f"two modules claim the name {module_name}: {source_paths[module_name]} and {source_path}")
         module_sources[module_name] = source_path.read_text(encoding="utf-8")
         source_paths[module_name] = source_path
     return module_sources, source_paths

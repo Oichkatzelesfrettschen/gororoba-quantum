@@ -1,0 +1,10 @@
+{
+  "study": "Supplemental high-flux validation of the original local moving-source search",
+  "baseline_sha256": "cbcff42b4739e91d768b1813b1981e48153e01c1b610f9ac99b1ad31f9a900e6",
+  "prior_read": "Three of 42 available plants recovered at 3.64 electrons/s, all in one location. Both fainter fluxes produced zero recoveries. The original policy, sites, and measurements remain fixed.",
+  "change": "Use one new flux of 32 times the 0.91 electrons/s reference (29.12 electrons/s) at all eight held sites and six motions. Run an explicit zero-flux plant through the same pixel addition at each held site on motion index 0. The detection bank always includes all six motions. Require identical input metadata, controls, and zero-flux search outputs.",
+  "prediction": "Recover at least 90 percent of the same 42 usable site-motion pairs (at least 38). Fewer recoveries refute this prediction. Distinguish threshold misses from competing peak or path errors. A correct high-flux score can still select the wrong trajectory under clipping. Require the same seven usable sites, zero paired alarms, and every zero-flux search identical to its unplanted control. A changed control invalidates the comparison.",
+  "limits": "This test probes the local bank on the original pixels after seeing the low-flux results. It does not enlarge the survey denominator. A high-flux failure leaves flux response, robust clipping and localization under study.",
+  "resources": "Use the original protocol's deterministic two-worker ceiling, single native thread per worker, fixed-size crops and 600 second wall limit. Preserve the original output bytes.",
+  "command": "From gororoba_quantum run python -m tess.moving_plants --data DATA --bright --out ../docs/evidence/tess-tglc-star-model/survey-response/moving_plants_bright.json"
+}

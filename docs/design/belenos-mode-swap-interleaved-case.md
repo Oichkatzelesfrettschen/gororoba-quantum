@@ -279,7 +279,7 @@ slot predictor is descriptive. The design does not show how a chip mode changes 
 ## Outcome
 
 All nine jobs ran on 2026-10-31 (claim `qd-belenos-mode-swap-per-seed-mesh-variance` in
-[research_state.json](../state/research_state.json)). Job-00 (`dc348230`, HOM 88.6 %) returned set 0 before its cut;
+[research_state_resolved.json](../state/research_state_resolved.json)). Job-00 (`dc348230`, HOM 88.6 %) returned set 0 before its cut;
 job-03 to job-10 (HOM 87.5 %, g2 1.2 %, transmittance 5.42 %) each returned five iterations of 30,000 samples in 213
 to 245 s, 43 to 49 s per iteration. Every primary pair kept one mesh, across the two jobs of sets 1 to 4, and every
 replicate returned a distinct mesh.

@@ -1,0 +1,11 @@
+exposures 56, null cells 46 median 3.69 largest 5.58
+  S over all null trials: mean 0.07, spread 1.28
+home cell S 19.82 on trial 41; tail p 3.30e-14
+exposures with weight on the track 43 nights 18
+  g: S 7.67 magnitude 23.18 +- 0.18
+  r: S 12.17 magnitude 22.65 +- 0.11
+  i: S 8.70 magnitude 22.17 +- 0.16
+  z: S 10.66 magnitude 22.09 +- 0.13
+  first half: S 13.25 magnitude 22.45 +- 0.10
+  second half: S 14.80 magnitude 22.60 +- 0.09
+reading: confirmed in Pan-STARRS1

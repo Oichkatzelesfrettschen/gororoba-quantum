@@ -8,8 +8,9 @@ For every real pathion x, let L be left multiplication by x in the basis of
 On the unit sphere, the maximum of tr(M²)/32 − 1 is therefore 7/4.
 Equality occurs on two copies of the space of orthonormal two-frames
 in seven dimensions. The integer polynomial certificate below establishes
-the bound for every real input in dimension 32. The proposed extremum in
-dimensions 64 and higher stays open.
+the bound for every real input in dimension 32. In dimension d = 2ⁿ, n ≥ 3,
+the maximum of tr(M²) is (d² + 32)/12, by the written proof of the
+[majorization note](../cd-gram-majorization/README.md).
 
 ## An exact certificate and its equality cases
 

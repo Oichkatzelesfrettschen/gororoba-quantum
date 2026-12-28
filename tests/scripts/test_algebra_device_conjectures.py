@@ -158,6 +158,7 @@ def test_joint_shots_and_singular_readout_are_preserved_by_existing_analysis() -
         corrected(0.5, 0.5, 0.5)
 
 
+@pytest.mark.nightly
 def test_manifest_rejects_cross_job_pairing_and_missing_selected_acquisition() -> None:
     module = implementation()
     manifest = module.load_manifest(module.DEFAULT_MANIFEST)
@@ -191,6 +192,7 @@ def test_frozen_census_rejects_omissions_and_fabricated_provider_facts(mutation:
         module.validate_manifest(manifest)
 
 
+@pytest.mark.nightly
 def test_prose_drift_is_listed_while_a_read_source_still_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     module = implementation()
     manifest = module.load_manifest(module.DEFAULT_MANIFEST)
@@ -325,6 +327,7 @@ def test_a_replay_takes_provenance_from_the_retained_result_and_content_from_the
         raise AssertionError("the merged result reordered the fresh keys")
 
 
+@pytest.mark.nightly
 def test_tooling_pin_drift_is_listed_while_an_executed_source_still_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     module = implementation()
     manifest = module.load_manifest(module.DEFAULT_MANIFEST)

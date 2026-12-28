@@ -1,0 +1,29 @@
+{
+ "tracks": 922317,
+ "lattice_radius_arcsec": 0.65,
+ "interior": {
+  "n": 8192,
+  "median": 0.4590519070625305,
+  "q999": 0.6417085089087486,
+  "max": 0.6531344056129456,
+  "share_within_0.7": 1.0
+ },
+ "surface": {
+  "n": 8192,
+  "median": 0.4628349244594574,
+  "q999": 0.6449560759663583,
+  "max": 0.654343843460083,
+  "share_within_0.7": 1.0
+ },
+ "clone_15909": {
+  "nearest_member": 543008,
+  "arcsec": 0.23085463047027588,
+  "members_within_1arcsec": 12
+ },
+ "lr_track_1305": {
+  "nearest_member": 542700,
+  "arcsec": 0.5293408036231995,
+  "members_within_1arcsec": 11
+ },
+ "z_norm_clone_15909": 0.8355658247506323
+}

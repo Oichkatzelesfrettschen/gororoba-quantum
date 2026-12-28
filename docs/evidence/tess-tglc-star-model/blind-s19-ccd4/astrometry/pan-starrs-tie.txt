@@ -1,0 +1,10 @@
+trials 24461 orbits 24461 largest S 19.37
+largest S with no offset 19.37, effective orbits 18.0
+place along the sample's axes, in its own sigma: -0.98 +- 0.50, -0.53 +- 0.66
+semimajor axis 39.3917 +- 0.0010 au
+season	offset_east	offset_north	sigma_long	sigma_short
+2021	-0.24	-0.02	0.02	0.00
+2022	-0.74	0.00	0.08	0.00
+2023	-1.29	0.04	0.10	0.00
+2024	-2.04	0.14	0.14	0.00
+2025	-2.97	0.37	0.20	0.00

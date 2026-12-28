@@ -10,10 +10,10 @@ only where the fact has no other home, and links the rest. The procedure that us
 Evidence classes. **doc** is a statement of Quandela's captured documentation or platform record. **run** is a value
 measured on a retained run, named by its directory under `results/quandela/runs/`. **src** is a line of the Perceval 1.3.1
 source read on 2026-11-28 (package `perceval`, `runtime/error_mitigation/`, `runtime/remote_computer.py`). **inf** is an
-inference with its discriminating check. Two sources live on branches that have not merged (named in plain text so the link
-check holds): `quandela-platform-surface` (PR 1044, the 2026-11-27 platform read) and `qd-belenos-offcone-mechanisms-case`
-(the 2026-11-28 off-cone runs and the carried-architecture runner change, commit e75b5bf0c). A row marked **[PR 1044]** or
-**[off-cone branch]** is a fact of that branch until it lands. No job was submitted, cancelled or created to write this note.
+inference with its discriminating check. Two sources stood on their own branches when this note was
+written, `quandela-platform-surface` (the 2026-11-27 platform read) and `qd-belenos-offcone-mechanisms-case`
+(the 2026-11-28 off-cone runs and the carried-architecture runner change). Both have landed, as pull requests 1044 and 1038; a row marked **[PR 1044]** or
+**[off-cone branch]** names the change that brought it. No job was submitted, cancelled or created to write this note.
 
 ## 1. Chip
 
@@ -125,7 +125,7 @@ measurement of the same shape in the tables above; a deviation is the finding. T
 
 ## 4. The runner and its checks
 
-`scripts/qd_platform.py` (commands `snapshot`, `observe`, `check`, `facts`, `plan`, `review`, `submit`, `recover`, `collect`,
+`scripts/qd_platform.py` (commands `snapshot`, `observe`, `check`, `facts`, `month`, `plan`, `review`, `submit`, `recover`, `collect`,
 `runs`). Run it with the Perceval interpreter of [PYTHON.md](../../PYTHON.md) and the token file named by
 `QUANDELA_TOKEN_FILE` ([providers.md](../providers.md)); the compute workstation's system `python3` lacks Perceval, and a
 submit there uses the isolated Quandela environment. The runner pins Perceval 1.3.1 (`RUNNER_PERCEVAL`).

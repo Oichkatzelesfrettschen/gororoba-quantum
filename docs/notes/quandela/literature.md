@@ -517,9 +517,8 @@ and compiler publications.
 
 - Citation: Quandela, "Belenos" product page, https://www.quandela.com/qpus/belenos/,
   retrieved 2026-10-17 (HTML read directly). Quandela Cloud user guide,
-  "Compilation", captured in this repository as
-  `docs/notes/quandela/guide/user-guide/04-compilation.md` (retrieved
-  2026-10-17 from cloud.quandela.com). Depth: full.
+  "Compilation", https://cloud.quandela.com/webide/guide/user-guide/04-compilation
+  (read 2026-10-17; digest in removed-copies.json). Depth: full.
 - Product page facts (vendor figures, no method stated): product line
   MOSAIQ-12; 24 modes; QOPS 576; universal chip design; 1-qubit gate fidelity
   (99.6 +- 0.1) %; 2-qubit gate fidelity (99.0 +- 0.8) %; read-out fidelity 99

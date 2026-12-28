@@ -241,7 +241,9 @@ async def qd_plan(
     ],
     platform: PlatformName,
     max_credits: Annotated[float, Field(description="Credit ceiling the plan checks", ge=0)] = 10.0,
-    expected_seconds: Annotated[float, Field(description="Expected seconds, checked against max_duration", ge=0)] = 0.0,
+    expected_seconds: Annotated[
+        float, Field(description="Expected seconds, checked against max_duration and the month's seconds", ge=0)
+    ] = 0.0,
     per_job_credits: Annotated[float, Field(description="Per-job price the plan adds to the ceiling", ge=0)] = 1.0,
 ) -> dict[str, Any]:
     """Read-only plan of one case: the job body's payload version, mitigations key, shot and credit estimates.

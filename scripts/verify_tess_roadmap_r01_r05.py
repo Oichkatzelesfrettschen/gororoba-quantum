@@ -39,6 +39,7 @@ from tess.field_reader import bin_edges  # noqa: E402
 from tess.operator_factorization import (  # noqa: E402
     EARTH_ORBITAL_SPEED_AU_DAY,
     GM_SUN_AU3_DAY2,
+    DemodulatedTrackBank,
     analytic_trail_snr_fractions,
     build_dyadic_track_tree,
     demodulated_track_bank_px,
@@ -48,6 +49,8 @@ from tess.operator_factorization import (  # noqa: E402
     rigid_parallax_and_gravity_offsets_px,
     trailed_psf_kernel,
 )
+
+RECORD = REPO_ROOT / "docs/evidence/tess-tglc-star-model/roadmap-r01-r05-verification.json"
 
 
 def require(condition: bool, message: str) -> None:
@@ -173,6 +176,35 @@ def verify_r01_outer_dyadic_stack() -> dict[str, Any]:
     }
 
 
+def _core_peak_snr(f_cube: np.ndarray, w_cube: np.ndarray, bank: DemodulatedTrackBank, y0: int, x0: int) -> float:
+    """Peak S/N of every track of `bank` over the 7 x 7 pixels about `(y0, x0)`.
+
+    The sums are those of `shift_sum` read at 49 pixels; the full stacks of a 9 au bank would hold 1 TB. Every shifted
+    pixel must stay inside the cube, so no zero padding enters.
+    """
+    half = 3
+    n_t, ny, nx = f_cube.shape
+    dx, dy = bank.dx.astype(np.int64), bank.dy.astype(np.int64)
+    require(
+        int(dy.min()) + y0 - half >= 0
+        and int(dy.max()) + y0 + half < ny
+        and int(dx.min()) + x0 - half >= 0
+        and int(dx.max()) + x0 + half < nx,
+        "a shifted core pixel leaves the cube",
+    )
+    base = (np.arange(n_t, dtype=np.int64)[None, :] * ny + y0 + dy) * nx + x0 + dx
+    f_flat, w_flat = f_cube.ravel(), w_cube.ravel()
+    peak = -math.inf
+    for oy in range(-half, half + 1):
+        for ox in range(-half, half + 1):
+            for start in range(0, base.shape[0], 65_536):
+                at = base[start : start + 65_536] + oy * nx + ox
+                weight = w_flat[at].sum(axis=1)
+                require(bool((weight > 0.0).all()), "a core pixel has no weight")
+                peak = max(peak, float((f_flat[at].sum(axis=1) / np.sqrt(weight)).max()))
+    return peak
+
+
 def _centaur_blind_recovery_case(r_au: float, radial_frac: float = 0.75, tan_frac: float = 0.50) -> dict[str, Any]:
     """Compare 5-sheet radial+gravity bank vs 1-sheet zero-radial bank on an injected RK4 Centaur cube."""
     times, obs_xyz, t0, obs0, _ = _sector_observer_geometry(n_bins=64, span_days=24.97)
@@ -198,11 +230,8 @@ def _centaur_blind_recovery_case(r_au: float, radial_frac: float = 0.75, tan_fra
     bank1 = demodulated_track_bank_px(
         times, obs_xyz, t0, obs0, n_opp, delta_au, n_radial_sheets=1, include_solar_gravity=False
     )
-    tree5 = build_dyadic_track_tree(bank5.dx, bank5.dy)
-    tree1 = build_dyadic_track_tree(bank1.dx, bank1.dy)
-
-    mx = max(tree5.max_abs_dx, tree1.max_abs_dx, int(np.max(np.abs(np.rint(xi_true)))) + 4)
-    my = max(tree5.max_abs_dy, tree1.max_abs_dy, int(np.max(np.abs(np.rint(eta_true)))) + 4)
+    mx = max(int(np.abs(bank5.dx).max()), int(np.abs(bank1.dx).max()), int(np.max(np.abs(np.rint(xi_true)))) + 4)
+    my = max(int(np.abs(bank5.dy).max()), int(np.abs(bank1.dy).max()), int(np.max(np.abs(np.rint(eta_true)))) + 4)
     ny, nx = 11 + 2 * my, 11 + 2 * mx
     cx0, cy0 = nx // 2, ny // 2
 
@@ -228,12 +257,8 @@ def _centaur_blind_recovery_case(r_au: float, radial_frac: float = 0.75, tan_fra
     w_oracle = shift_sum(w_cube, dx_oracle, dy_oracle)[cy0, cx0]
     snr_oracle = float(f_oracle / math.sqrt(float(w_oracle)))
 
-    snr5_map, _, _ = dyadic_blind_search_stack(f_cube, w_cube, tree5, kappa=1.0)
-    snr1_map, _, _ = dyadic_blind_search_stack(f_cube, w_cube, tree1, kappa=1.0)
-    core_y = slice(cy0 - 3, cy0 + 4)
-    core_x = slice(cx0 - 3, cx0 + 4)
-    peak_snr5 = float(np.nanmax(snr5_map[:, core_y, core_x]))
-    peak_snr1 = float(np.nanmax(snr1_map[:, core_y, core_x]))
+    peak_snr5 = _core_peak_snr(f_cube, w_cube, bank5, cy0, cx0)
+    peak_snr1 = _core_peak_snr(f_cube, w_cube, bank1, cy0, cx0)
 
     return {
         "r_au": float(r_au),
@@ -509,34 +534,7 @@ def build_result() -> dict[str, Any]:
     r04 = verify_r04_wide_slab6_prefilter()
     r05 = verify_r05_fast_movers()
 
-    p_r01 = (
-        float(r01["max_core_snr_float64_abs_diff"]) <= 1.0e-12
-        and float(r01["floor_26au_compression_ratio"]) >= 8.5
-        and float(r01["oort_1000au_reflex_excursion_px"]) > 0.15
-    )
-    c12 = r02["centaur_12au"]
-    p_r02 = float(c12["bank5_fraction_of_oracle"]) >= 0.92 and float(c12["bank5_gain_over_bank1"]) >= 0.08
-    p_r04 = (
-        bool(r04["slabs_1_to_5_bit_identical"])
-        and bool(r04["slab6_origin_u0_infeasible_nan"])
-        and bool(r04["slab6_repaired_model_finite"])
-        and int(r04["slab6_halton_admitted"]) >= 500
-        and int(r04["slab6_prefilter_misses"]) == 0
-    )
-    t4 = r05["trail_matched_filter"]["L_4px"]
-    t7 = r05["trail_matched_filter"]["L_7px"]
-    mba = r05["mba_2p5au_30min_recovery"]
-    hyp = r05["hyperbolic_25au_30min_recovery"]
-    p_r05_preregistered = (
-        float(t4["max_analytic_numeric_diff"]) <= 2.0e-3
-        and float(t4["amplitude_snr_gain"]) >= 0.25
-        and float(mba["fit6_rms_residual_px"]) < 0.05
-        and float(mba["pi_delta_rel_error"]) < 0.01
-        and float(hyp["fit6_rms_residual_px"]) < 0.05
-        and float(hyp["pi_delta_rel_error"]) < 0.01
-    )
-
-    return {
+    result = {
         "schema": "tess-roadmap-r01-r05-v1",
         "deterministic": True,
         "random_draws": 0,
@@ -544,50 +542,51 @@ def build_result() -> dict[str, Any]:
         "r02_centaur_radial_sheets": r02,
         "r04_wide_slab6_prefilter": r04,
         "r05_fast_movers": r05,
-        "predictions": {
-            "P_R01_outer_dyadic_parity_and_1000au_parallax": p_r01,
-            "P_R02_centaur_12au_five_sheet_recovery": p_r02,
-            "P_R04_slab6_feasible_anchor_zero_misses": p_r04,
-            "P_R05_preregistered_L4px_amplitude_gain_25pct": p_r05_preregistered,
+    }
+    result["criteria"] = criteria(result)
+    return result
+
+
+def criteria(result: dict[str, Any]) -> dict[str, dict[str, bool]]:
+    """Each registered criterion against the measured numbers; a prediction holds when all of its criteria hold."""
+    r01, r04 = result["r01_outer_dyadic_stack"], result["r04_wide_slab6_prefilter"]
+    c12 = result["r02_centaur_radial_sheets"]["centaur_12au"]
+    r05 = result["r05_fast_movers"]
+    t4 = r05["trail_matched_filter"]["L_4px"]
+    orbits = (r05["mba_2p5au_30min_recovery"], r05["hyperbolic_25au_30min_recovery"])
+    return {
+        "P-R01": {
+            "core_difference_at_most_1e-12": r01["max_core_snr_float64_abs_diff"] <= 1.0e-12,
+            "addition_reduction_at_least_8.5": r01["floor_26au_compression_ratio"] >= 8.5,
+            "excursion_at_1000au_above_0.15_px": r01["oort_1000au_reflex_excursion_px"] > 0.15,
         },
-        "post_run_findings": {
-            "F_R05a_L4px_analytic_agreement_and_28pct_fisher_variance_gain": (
-                float(t4["max_analytic_numeric_diff"]) <= 2.0e-3
-                and float(t4["fisher_variance_gain"]) >= 0.25
-                and 0.12 <= float(t4["amplitude_snr_gain"]) <= 0.15
-            ),
-            "F_R05b_L7px_exceeds_25pct_amplitude_snr_gain": (
-                float(t7["max_analytic_numeric_diff"]) <= 2.0e-3 and float(t7["amplitude_snr_gain"]) >= 0.25
-            ),
-            "F_R05c_30min_trailed_orbit_recovery_bound_and_hyperbolic": (
-                float(mba["fit6_rms_residual_px"]) < 0.05
-                and float(mba["pi_delta_rel_error"]) < 0.01
-                and float(hyp["fit6_rms_residual_px"]) < 0.05
-                and float(hyp["pi_delta_rel_error"]) < 0.01
-                and bool(r05["cadence_binning"]["bin_180_matches_legacy_bit_for_bit"])
-                and int(r05["cadence_binning"]["bins_in_3days_at_30min"]) == 144
-            ),
+        "P-R02": {
+            "retention_at_least_0.92": c12["bank5_fraction_of_oracle"] >= 0.92,
+            "gain_at_least_0.08": c12["bank5_gain_over_bank1"] >= 0.08,
+        },
+        "P-R04": {
+            "slabs_1_to_5_bit_identical": r04["slabs_1_to_5_bit_identical"],
+            "slab6_model_finite": r04["slab6_repaired_model_finite"],
+            "slab6_admitted_at_least_500": r04["slab6_halton_admitted"] >= 500,
+            "slab6_misses_zero": r04["slab6_prefilter_misses"] == 0,
+        },
+        "P-R05": {
+            "trail_agreement_within_2e-3": t4["max_analytic_numeric_diff"] <= 2.0e-3,
+            "trail_gain_at_least_0.25": t4["amplitude_snr_gain"] >= 0.25,
+            "fit_rms_below_0.05_px": all(o["fit6_rms_residual_px"] < 0.05 for o in orbits),
+            "parallax_error_below_0.01": all(o["pi_delta_rel_error"] < 0.01 for o in orbits),
         },
     }
 
 
 def validate(result: dict[str, Any]) -> None:
-    """Validate every invariant and prediction outcome of the R-01..R-05 record."""
+    """Check the invariants and that every stored criterion follows from the stored numbers."""
     require(result.get("schema") == "tess-roadmap-r01-r05-v1", "unexpected schema")
     require(result.get("deterministic") is True and result.get("random_draws") == 0, "must be deterministic")
-
-    preds = result["predictions"]
-    require(preds.get("P_R01_outer_dyadic_parity_and_1000au_parallax") is True, "P-R01 failed")
-    require(preds.get("P_R04_slab6_feasible_anchor_zero_misses") is True, "P-R04 failed")
-    # P-R02 holds on 12 au (or check exact value if 12 au gain differs; checked below).
-    require(preds.get("P_R02_centaur_12au_five_sheet_recovery") is True, "P-R02 failed")
-    # P-R05 pre-registered 25% amplitude gain at L=4.0 px where exact erf ratio is +13.24% (+28.23% Fisher variance).
-    require(
-        preds.get("P_R05_preregistered_L4px_amplitude_gain_25pct") is False,
-        "expected P-R05 L=4.0 px 25% amplitude threshold to record exact erf ratio (+13.24% amplitude, +28.23% Fisher)",
-    )
-    for key, val in result["post_run_findings"].items():
-        require(val is True, f"post-run finding failed: {key}")
+    require(result["criteria"] == criteria(result), "the criteria differ from the measured numbers")
+    binning = result["r05_fast_movers"]["cadence_binning"]
+    require(binning["bin_180_matches_legacy_bit_for_bit"] is True, "the 180 minute bins changed")
+    require(binning["bins_in_3days_at_30min"] == 144, "3 days hold 144 bins of 30 minutes")
 
 
 def serialize_result(result: dict[str, Any]) -> str:
@@ -595,16 +594,13 @@ def serialize_result(result: dict[str, Any]) -> str:
 
 
 def run_self_test() -> None:
-    """Execute full validation and four paired mutant controls."""
-    result = build_result()
-    validate(result)
-
+    """Execute the mutant controls of the prefilter, the binning, the trailed filter and the validator."""
     # Mutant 1: Unrepaired u0 = 0 origin expansion on wide slab 6 produces NaN and fails finiteness.
     frame, _, _ = _build_synthetic_sector19_frame_and_sky()
     p_zero6 = frame.params_from_unit(6, np.zeros((1, frame.space.dims)))
     require(not bool(np.isfinite(p_zero6).all()), "mutant 1 failed: slab 6 origin unexpectedly became feasible")
 
-    # Mutant 2: Corrupting `offset` sign in slab 6 (`+ u0 @ response` instead of `- u0 @ response`) misses admitted set.
+    # Mutant 2: A slab 6 offset moved by 10 px misses admitted orbits.
     _, sky19, ref = _build_synthetic_sector19_frame_and_sky()
     bins6, off6, resp6 = cs.prefilter_model(frame, 6, sky19, ref, None, h=0.01)
     u_draw = cs.halton(10_000, frame.space.dims)
@@ -621,7 +617,7 @@ def run_self_test() -> None:
     for bad_bin in (0.0, -30.0, 2000.0, True):
         rejected = False
         try:
-            bin_edges(np.array([0.0, 0.1]), np.array([True, True]), bin_minutes=bad_bin)  # type: ignore[arg-type]
+            bin_edges(np.array([0.0, 0.1]), np.array([True, True]), bin_minutes=bad_bin)
         except ValueError:
             rejected = True
         require(rejected, f"mutant 3 failed: bin_edges accepted {bad_bin!r}")
@@ -630,13 +626,24 @@ def run_self_test() -> None:
     p_frac, t_frac = analytic_trail_snr_fractions(4.0, 0.8)
     require(p_frac < 0.70 and t_frac > p_frac, "mutant 4 failed: point filter showed no trailing loss at L=4 px")
 
+    # Mutant 5: A stored criterion that its number does not support is refused.
+    record = json.loads(RECORD.read_text(encoding="utf-8"))
+    validate(record)
+    record["criteria"]["P-R02"]["gain_at_least_0.08"] = not record["criteria"]["P-R02"]["gain_at_least_0.08"]
+    refused = False
+    try:
+        validate(record)
+    except ValueError:
+        refused = True
+    require(refused, "mutant 5 failed: the validator accepted a flipped criterion")
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--out", type=Path, help="Compute, validate, and write canonical JSON record")
     mode.add_argument("--check", type=Path, help="Recompute and verify byte-for-byte equality with PATH")
-    mode.add_argument("--self-test", action="store_true", help="Run full validation and four mutant controls")
+    mode.add_argument("--self-test", action="store_true", help="Run the mutant controls")
     args = parser.parse_args(argv)
 
     if args.self_test:

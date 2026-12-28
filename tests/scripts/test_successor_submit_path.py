@@ -93,6 +93,7 @@ def mock_provider(
             "num_jobs_in_queue": queued,
         },
     )
+    monkeypatch.setattr(qd, "month_now", lambda: {"left": 600, "basis": "stub"})
     monkeypatch.setattr(qd, "hom_warning", lambda *args: None)
     monkeypatch.setattr(
         qd,

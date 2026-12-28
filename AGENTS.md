@@ -15,8 +15,8 @@ the two differ.
 
 ## Layout and gates
 
-- The modules run as scripts from gororoba_quantum/ and form no installable
-  package.
+- The modules run from gororoba_quantum/, factoring/ with `-m`, and form no
+  installable package.
 - Reusable acquisition readers and analysis functions live in
   gororoba_quantum/ and take explicit inputs (`qi_records.py` is the
   Quantum Inspire reader); scripts select inputs and call them. Acquisition
@@ -33,9 +33,9 @@ the two differ.
   bounded fixtures; historical replays, digest and source checks live in
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
-- The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
-  `arm` legs green on the head admit a merge. A draft runs only `lint`, `types`, `contracts` and `spelling`, and `gh pr ready`
-  starts the full set, so keep a pull request a draft while it takes commits. No local gate run or premerge replay is required before a
+- The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. Each job ends within 45 seconds
+  (owner, 2026-12-25); `full.yml` runs the test and contract suites nightly, and a red main
+  is repaired before the next merge. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
@@ -58,7 +58,7 @@ the two differ.
   [compute-flags](docs/runbooks/compute-flags.md).
 - Mock outcomes (`--native-dry-run` timing) never enter scientific analysis
   or measured visualizations.
-- A change to live_run.py or experiments.py is proven by the `tests` check
+- A change to live_run.py or experiments.py is proven by `sh ci/pr_checks.sh tests`
   and a local `sh ci/pr_checks.sh gates` run; a live dry run (`"$PYTHON" live_run.py
   --out ../results/live`, a record under results/live/) belongs to a change
   of calibration admission, the approval comparison, the submission path or
@@ -69,7 +69,7 @@ the two differ.
   directory, compiles no Rocq and runs no Rocq workflow. A new or changed source lands by a pull request in
   gororoba-math (listed in its `rocq/quantum/_RocqProject`), followed here by a bump of `ci/gororoba_math.pin` when a
   record cites it. `gororoba_quantum/math_sources.py` verifies the sources that retained records cite (a
-  `proofs/NAME.v` ledger row or an evidence entry of `docs/state/research_state.json`) and no other: the pin names a
+  `proofs/NAME.v` ledger row or an evidence entry of the claims registry) and no other: the pin names a
   commit at which each cited source keeps its recorded sha256, so it moves to any commit that leaves those bytes
   unchanged, and a changed cited source lands in a successor file. A local run resolves the checkout through
   `GOROROBA_MATH` (unset ends the run with a message; `ci/fetch_gororoba_math.sh` fetches the pin). A record names a
@@ -100,9 +100,9 @@ follows the job's question, not the circuit: a job that reproduces an earlier
 result imports the earlier seed constant by name, and a new job on an earlier
 circuit that needs its own randomness takes new values from a draw. A CLI
 seed goes through `qrng_seeds.add_seed_argument`.
-`ci/seed_provenance.py` enforces the ledger: the `tests` check accounts every
-seed literal and admits every allocation, owned and reserved row on each pull
-request, and gate `core-behavior-01` adds the checks that read the retained tree
+`ci/seed_provenance.py` enforces the ledger: `sh ci/pr_checks.sh tests` accounts every
+seed literal and admits every allocation, runtime, owned and reserved row, nightly in full.yml,
+and gate `core-behavior-01` adds the checks that read the retained tree
 under results/: case-manifest ownership of a draw and the runtime ledger
 ([ci/AGENTS.md](ci/AGENTS.md#seed-ledger)).
 
@@ -220,10 +220,11 @@ and after every monthly skill update
 
 - Raw files under `raw/<job_id>/` are never rewritten by a later collection
   or analysis. A retained run enters docs/state/research_state.json with a
-  refreshed ledger or inventory in the change that retains it; the claim
-  that interprets it is a later change, and `research_state.py --check`
+  refreshed ledger or inventory in the change that retains it; a later
+  change adds its claim, and `research_state.py --check`
   reports the acquisitions no claim cites yet
   ([results-index](docs/runbooks/results-index.md)).
+- Settled claims sit in docs/state/research_state_resolved.json.
 - A record names an IBM Cloud instance only by a 12-hex sha256 of its CRN.
 - Tokens, account identifiers and local absolute paths stay out of every
   commit. The IBM credential lives in the qiskit account store, whose

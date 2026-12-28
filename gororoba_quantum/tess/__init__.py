@@ -14,7 +14,7 @@ Architectural layers in `gororoba_quantum/tess`:
    `path_photometry`, `calibration`, `paired`, `dyadic_calibration`, `gls_photometry`).
 4. Blind moving-object shift-and-stack search and classical operator factorizations
    (`blind_search`, `operator_factorization`): Huber score images, observer-coupled perspective
-   bounds, radial-sheet parallax-gravity demodulation, exact shift-normalized dyadic track-tree
+   estimates, radial-sheet parallax-gravity demodulation, exact shift-normalized dyadic track-tree
    stacking (`DyadicTrackTree`), and 6-parameter linear inverse-distance plus solar-gravity
    generalized least-squares trajectory fitting (`fit_heliocentric_linear_track`).
 

@@ -17,9 +17,13 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 import math_sources  # noqa: E402
 import parallel  # noqa: E402
+import research_registry  # noqa: E402
 
 SCHEMA = "work-plan-v1"
+# A closed plan stands in DIRECTORY and every other one in OPEN, so the folder a session opens for work holds only plans
+# that are not closed (owner, 2026-12-26).
 DIRECTORY = Path("docs/state/plans")
+OPEN = DIRECTORY / "open"
 STATES = ("inbox", "planned", "active", "paused", "closed")
 KINDS = ("investigation", "implementation", "experiment", "coordination")
 IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -49,7 +53,8 @@ PLAN_KEYS = {
 STEP_KEYS = {"id", "action", "acceptance", "state", "depends_on", "receipts", "reason"}
 # A local evidence reference PATH#COLLECTION/FIELD=VALUE names the one object of the top-level JSON array
 # COLLECTION of PATH whose string FIELD equals VALUE, and binds the digest() of that object, so an edit to
-# another record of a shared registry leaves the receipt fresh.
+# another record of a shared registry leaves the receipt fresh. A claim of docs/state/research_state.json keeps that
+# path in its references when it settles and moves to research_state_resolved.json.
 SELECTOR = re.compile(r"(?P<collection>[^/=]+)/(?P<field>[^/=]+)=(?P<value>.+)\Z")
 
 
@@ -104,6 +109,9 @@ def local_path(root: Path, reference: str) -> Path:
         except math_sources.MathSourcesError as error:
             raise ValueError(str(error)) from error
     path = PurePosixPath(reference.split("#", 1)[0])
+    # A reference to a plan stays valid when the plan closes or reopens and its file changes folder.
+    if Path(path).parent in (DIRECTORY, OPEN) and not (root / path).is_file():
+        path = PurePosixPath(OPEN if Path(path).parent == DIRECTORY else DIRECTORY, path.name)
     require(bool(path.parts) and not path.is_absolute() and ".." not in path.parts, "repository-relative path required")
     require(not str(path).startswith("docs/local/"), "ignored local planning sources need a retained successor")
     target = root / path
@@ -309,6 +317,11 @@ def selected_record(root: Path, reference: str) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     document = json_document(path.read_bytes())
+    if path == local_path(root, research_registry.REGISTRY):
+        resolved = research_registry.resolved_path(path)
+        if not resolved.is_file():
+            return None
+        document = research_registry.join(document, json_document(resolved.read_bytes()))
     members = document.get(match["collection"]) if isinstance(document, dict) else None
     found = [
         member
@@ -475,7 +488,7 @@ def validate(root: Path, plans: dict[str, dict[str, Any]]) -> None:
     for node in edges:
         visit(node)
     registry_path = root / "docs/state/research_state.json"
-    registry = loads(registry_path.read_text()) if registry_path.exists() else {"claims": [], "acquisitions": []}
+    registry = research_registry.load(registry_path) if registry_path.exists() else {"claims": [], "acquisitions": []}
     for name, plan in plans.items():
         require(name == plan["id"], "plan filename and ID differ")
         for key in ("related", "superseded_by"):
@@ -491,8 +504,35 @@ def validate(root: Path, plans: dict[str, dict[str, Any]]) -> None:
                 )
 
 
+def home(plan: dict[str, Any]) -> Path:
+    return DIRECTORY if plan.get("state") == "closed" else OPEN
+
+
+def plan_files(root: Path) -> list[Path]:
+    return sorted((root / DIRECTORY).rglob("*.json"))
+
+
 def load(root: Path) -> dict[str, dict[str, Any]]:
-    return {path.stem: loads(path.read_text(encoding="utf-8")) for path in sorted((root / DIRECTORY).glob("*.json"))}
+    # A plan that changes folder during the reading can be absent from both listings, so the files are listed again.
+    for _ in range(5):
+        files = plan_files(root)
+        try:
+            texts = [path.read_text(encoding="utf-8") for path in files]
+        except FileNotFoundError:
+            continue
+        if files == plan_files(root):
+            break
+    else:
+        raise ValueError("the plan files changed during five readings; run it again")
+    plans: dict[str, dict[str, Any]] = {}
+    for path, text in zip(files, texts, strict=True):
+        plan = loads(text)
+        require(path.stem not in plans, f"{path.stem}: two files under {DIRECTORY}; keep one")
+        folder = path.parent.relative_to(root)
+        right = home(plan) if isinstance(plan, dict) else folder
+        require(folder == right, f"{path.stem}: its state belongs in {right}; move the file there")
+        plans[path.stem] = plan
+    return plans
 
 
 def blockers(plans: dict[str, dict[str, Any]], plan: dict[str, Any]) -> list[str]:

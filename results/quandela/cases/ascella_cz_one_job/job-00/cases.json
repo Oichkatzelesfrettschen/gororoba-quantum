@@ -29988,6 +29988,10 @@
    2
   ],
   "least_forecast_eligible_events_at_4000_samples": 200,
+  "least_forecast_correct_fractions": {
+   "interference": 0.72,
+   "other": 0.95
+  },
   "live_read": "a processor read after the plan holds the figures of the plan"
  },
  "preregistered": {

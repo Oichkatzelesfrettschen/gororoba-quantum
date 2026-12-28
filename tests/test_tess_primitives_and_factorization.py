@@ -6,6 +6,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -120,6 +121,27 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
             if result is not None:
                 self.assertEqual((float(np.nansum(result[0])), float(np.nansum(result[1]))), expected, kwargs)
 
+        # A one-sided window returns None before any slicing: on an integer cube and next to the cube edge.
+        last = len(cube) - 1
+        for dtype in (np.float32, np.int32):
+            typed = cube.astype(dtype)
+            for idx, (col, row) in ((0, (7, 7)), (last, (7, 7)), (0, (2, 2)), (last, (12, 12))):
+                self.assertIsNone(path_photometry.matched_patch(typed, times, idx, path, col, row), (dtype, idx))
+                self.assertIsNone(gls_photometry.gls_matched_patch(typed, times, idx, path, col, row), (dtype, idx))
+
+        # An infinite track position lies outside every exclusion disk, so its frame keeps its samples.
+        far = path.copy()
+        far[::2] = np.inf
+        far_patch, _ = calibration.background(cube, times, far, 11, 7, 7)
+        self.assertEqual(int(np.isfinite(far_patch).sum()), 101)
+
+        # A frame whose track position is NaN contributes no background sample, as before the refactor.
+        unplaced = path.copy()
+        unplaced[:] = np.nan
+        empty_patch, empty_noise = calibration.background(cube, times, unplaced, 11, 7, 7)
+        self.assertTrue(bool(np.isnan(empty_patch).all()))
+        self.assertTrue(bool(np.isnan(empty_noise).all()))
+
         grid = np.ones((23, 23), dtype=np.float32)
         self.assertEqual(primitives.sample_epsf_patch(grid, 7.0, 7.0, 7, 7).dtype, np.float32)
 
@@ -134,9 +156,10 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         row15 = operator_factorization.rk4_demodulated_linearity_supremum_px(
             15.0, "opposition", half_steps=40, angles=12
         )
-        self.assertGreater(row15["rk4_demodulated_sup_px"], 0.30)
-        self.assertLessEqual(row15["rk4_demodulated_sup_px"], 1.05 * row15["coupled_bound_px"])
-        self.assertLess(row15["rk4_5sheet_radial_demod_sup_px"], 0.10)
+        self.assertGreater(row15["rk4_demodulated_sup_px"], 0.44)
+        self.assertLessEqual(row15["rk4_demodulated_sup_px"], row15["coupled_bound_px"])
+        # The radial-sheet residual peaks at the sheet edges and stays above 0.10 px at 14 au.
+        self.assertGreater(row15["rk4_5sheet_radial_demod_sup_px"], 0.10)
 
         row30 = operator_factorization.rk4_demodulated_linearity_supremum_px(
             30.0, "quadrature", half_steps=40, angles=12
@@ -171,6 +194,32 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         seg = operator_factorization.segmented_partial_sum_gain(np.repeat(dx, 25, axis=0), np.repeat(dy, 25, axis=0), 8)
         self.assertGreater(seg["speedup_over_per_bin_gather"], 3.0)
 
+    def test_integer_stacks_do_not_wrap_at_the_width_of_the_input(self) -> None:
+        tree = operator_factorization.build_dyadic_track_tree(np.zeros((1, 2), int), np.zeros((1, 2), int))
+        for kind in (np.int8, np.uint8, np.int16, np.uint16, np.int32, np.uint32):
+            top = np.iinfo(kind).max
+            out = operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), top, kind), tree)
+            np.testing.assert_array_equal(out, np.full((1, 4, 4), 2 * int(top)))
+        for value, wide in ((1 << 63, np.uint64), (1 << 62, np.int64), (-(1 << 63), np.int64)):
+            with self.assertRaises(OverflowError):
+                operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), value, wide), tree)
+        out = operator_factorization.evaluate_dyadic_track_tree(np.ones((2, 4, 4), bool), tree)
+        np.testing.assert_array_equal(out, np.full((1, 4, 4), 2))
+
+    def test_threads_give_the_bits_of_one_thread(self) -> None:
+        dx, dy = ssqb._rounded_tracks_at_distance(60.0, n_bins=16, span_days=24.97)
+        tree = operator_factorization.build_dyadic_track_tree(dx, dy)
+        ny, nx = 2 * tree.max_abs_dy + 5, 2 * tree.max_abs_dx + 9
+        frame, row, col = np.indices((16, ny, nx), dtype=np.float64)
+        cube = np.cos(0.19 * frame - 0.27 * row + 0.13 * col)
+        whole = operator_factorization.evaluate_dyadic_track_tree(cube, tree)
+        with (
+            mock.patch.object(operator_factorization, "THREADED_PIXEL_ADDITIONS", 0),
+            mock.patch.object(operator_factorization.parallel, "workers", return_value=3),
+        ):
+            threaded = operator_factorization.evaluate_dyadic_track_tree(cube, tree)
+        np.testing.assert_array_equal(threaded, whole)
+
     def test_lagrange_series_matches_circular_closed_form_and_integrated_eccentric_orbit(self) -> None:
         mu = operator_factorization.GM_SUN_AU3_DAY2
         tau = np.array([40.0, 20.0])
@@ -199,7 +248,10 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
 
     def test_heliocentric_linear_track_fits_bound_and_hyperbolic_bodies(self) -> None:
         ephem = ssqb.run_ephemeris_benchmarks()
-        self.assertEqual(len(ephem), 4)
+        self.assertEqual(len(ephem), 5)
+        registered = {row["body_class"]: row for row in ephem}["hyperbolic_interstellar_25au_v_inf_30km_s"]
+        self.assertAlmostEqual(registered["v_inf_km_s"], 30.0, places=9)
+        self.assertLess(registered["pi_delta_rel_error"], 1e-8)
         by_class = {row["body_class"]: row for row in ephem}
 
         mba = by_class["main_belt_asteroid_2.5au"]
@@ -216,5 +268,12 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         record_path = REPO_ROOT / "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
         record = json.loads(record_path.read_text(encoding="utf-8"))
         ssqb.validate(record)
-        self.assertTrue(bool(record["summary_bounds"]["c0_universal_no_current_qpu_speedup_holds"]))
+        self.assertEqual(record["predictions"]["C0"]["status"], "no_computed_cell_reaches_unit_speedup")
+        self.assertEqual(record["predictions"]["P_Q2"]["status"], "falsified")
+        self.assertEqual(record["predictions"]["P_Q3"]["status"], "holds")
+        cross = record["fault_tolerant_crossover"]
+        table = next(r for r in record["regimes"] if r["regime"] == "R3_tess_cross_sector_wide_family")
+        loads = 2.0 * (float(table["qrom_table_entries"]) - 1.0)
+        self.assertAlmostEqual(cross["wide_qram_free_gates_per_iteration"], 512.0 + loads)
+        self.assertLess(cross["wide_qram_free_eps_2q_star"], cross["wide_eps_2q_star"])
         self.assertLess(float(record["summary_bounds"]["max_speedup_upper_bound"]), 1.0e-3)

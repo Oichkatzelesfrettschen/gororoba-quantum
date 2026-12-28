@@ -18,7 +18,7 @@ the N+- Pfaffian and the common kernels of sedenion zero divisors.
 The paths gamma_1, gamma_2, gamma_3 and the pair of limiting planes of statement 3 come from an outside report
 ([review](../../archive/reviews/a5-outside-transition-report/README.md)); statements 2 (the second end of gamma_3)
 and 5 to 9 are computed here first. Ledger rows A5-650 to A5-668, A5-670, A5-671 and A5-676 to A5-680 of
-[the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+[the claim ledger](../a5-exceptional-fibers/README.md) carry the statements.
 
 ## Conventions
 

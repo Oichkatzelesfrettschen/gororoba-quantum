@@ -3,7 +3,7 @@
 `result.json` is the output of [`scripts/a5_level_doubling_checks.py`](../../../scripts/a5_level_doubling_checks.py)
 `--out`; gate `core-a5-level-doubling` of `ci/gates.json` recomputes it, and
 `tests/scripts/test_a5_level_doubling_checks.py` reads one point of each scan. The record settles four questions that rows of the
-[A_5 findings ledger](../a5-exceptional-fibers/ledger.tsv) left to samples or stated at A_5 alone. The input is exhaustive or
+[A_5 findings ledger](../a5-exceptional-fibers/README.md) left to samples or stated at A_5 alone. The input is exhaustive or
 fixed, and no random draw enters.
 
 ## Conventions

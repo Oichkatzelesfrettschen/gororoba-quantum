@@ -1,0 +1,120 @@
+{
+ "runs": {
+  "first-a": {
+   "billed_seconds": 6.0,
+   "job_id": "01a2ab6b-9c82-734c-bec5-5336838768a0",
+   "run": "2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a"
+  },
+  "first-b": {
+   "billed_seconds": 6.0,
+   "job_id": "01a2ab6b-d247-7562-94d4-3e189a8ba499",
+   "run": "2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b"
+  }
+ },
+ "schema": "iqm-kernel-frames-analysis-v1",
+ "stars": {
+  "first": {
+   "kept": {
+    "frames_to_copies": 1.07,
+    "level": 0.4684,
+    "mean": 0.7838
+   },
+   "operands": {
+    "s124": {
+     "compiled": -0.1187,
+     "compiled_se": 0.2612,
+     "equal_circuits": {
+      "chi_square": 9.41,
+      "freedom": 20
+     },
+     "frames": -0.4117,
+     "frames_by_job": [
+      -0.4822,
+      -0.3404
+     ],
+     "frames_differ": false,
+     "frames_se": 0.1532,
+     "mean_over_frames_biased": false,
+     "repeated_frame": [
+      [
+       -1.123,
+       -1.0572
+      ],
+      [
+       0.2483,
+       0.2996
+      ]
+     ],
+     "sigma": 0.5006,
+     "single_frames": [
+      -1.123,
+      -0.4955,
+      -0.4683,
+      0.575,
+      -1.3747,
+      0.0995,
+      -0.0178,
+      -0.2716,
+      -1.901,
+      -0.16,
+      0.2483,
+      -0.5314,
+      -0.248,
+      0.1183,
+      -0.0336,
+      -1.7252,
+      -0.419,
+      -1.1819,
+      -0.0653,
+      0.2646
+     ],
+     "verdict": "quiet"
+    },
+    "s808": {
+     "compiled": -0.0514,
+     "compiled_se": 0.1305,
+     "equal_circuits": {
+      "chi_square": 12.3,
+      "freedom": 12
+     },
+     "frames": 0.0754,
+     "frames_by_job": [
+      0.0952,
+      0.0551
+     ],
+     "frames_differ": false,
+     "frames_se": 0.0665,
+     "mean_over_frames_biased": false,
+     "repeated_frame": [],
+     "sigma": 0.1739,
+     "single_frames": [
+      0.1828,
+      -0.1007,
+      0.2858,
+      0.5214,
+      -0.1765,
+      0.2087,
+      0.0068,
+      -0.1402,
+      0.0979,
+      -0.0,
+      0.1268,
+      0.0949,
+      0.4902,
+      -0.4448,
+      0.6265,
+      -0.4312,
+      -0.3462,
+      0.2034,
+      -0.0187,
+      0.2981
+     ],
+     "verdict": "quiet"
+    }
+   }
+  },
+  "second": {
+   "incomplete": "no job of two, no verdict"
+  }
+ }
+}

@@ -401,6 +401,26 @@
    "9": 6
   }
  },
+ "repeated_root": {
+  "control": {
+   "anticommutators_scalar": false,
+   "doubling_unit": true,
+   "kernel": 16,
+   "zero": false
+  },
+  "scalar": {
+   "anticommutators_scalar": true,
+   "doubling_unit": true,
+   "kernel": 8,
+   "zero": false
+  },
+  "zero": {
+   "anticommutators_scalar": true,
+   "doubling_unit": true,
+   "kernel": 8,
+   "zero": true
+  }
+ },
  "shift_w_h": {
   "A5 2(e1+e10)+e9+e26": {
    "w1": {
@@ -487,7 +507,7 @@
   "docs/evidence/a5-nullity-transitions/sign-census.json": "3170a23638278ca6f903f1de02d815df5d26072cc502e3f9577ed01c00edb83e",
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
-  "scripts/a5_kernel_branching.py": "2ab077df475c70c594244f5c4808924297eec64cb25feb652877824f50ba76b0"
+  "scripts/a5_kernel_branching.py": "fbf24940425148fc41fc5503d740b7239bb8db831eb12d3bc26f2d90595be617"
  },
  "spectra_a5_family": {
   "points": 3648,
@@ -1033,6 +1053,61 @@
   "8": {
    "2": 10,
    "3": 245
+  }
+ },
+ "unit_pair_nullity": {
+  "a6_two_term": {
+   "departures": 0,
+   "points": 6510,
+   "tally": {
+    "0": 6006,
+    "8": 504
+   }
+  },
+  "a6_unit_norm": {
+   "departures": 450,
+   "points": 465,
+   "tally": {
+    "0": 15,
+    "12": 84,
+    "20": 84,
+    "28": 156,
+    "4": 126
+   }
+  },
+  "a7_k11_box": {
+   "departures": 0,
+   "points": 7308,
+   "tally": {
+    "0": 4892,
+    "16": 1392,
+    "24": 160,
+    "32": 528,
+    "48": 240,
+    "8": 96
+   }
+  },
+  "a8_kernels": {
+   "departures": 0,
+   "points": 762,
+   "tally": {
+    "0": 314,
+    "16": 96,
+    "24": 4,
+    "32": 164,
+    "48": 136,
+    "56": 20,
+    "64": 16,
+    "8": 4,
+    "80": 8
+   }
+  },
+  "a8_three_term": {
+   "departures": 0,
+   "points": 2540,
+   "tally": {
+    "0": 2540
+   }
   }
  },
  "width": {

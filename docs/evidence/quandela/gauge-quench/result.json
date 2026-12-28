@@ -1,0 +1,60 @@
+{
+ "schema": "belenos-gauge-quench-reading-v1",
+ "readings": {
+  "quench": {
+   "run": "results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00",
+   "least_route": "0.9670",
+   "loop_rise": "0.5855",
+   "loop_rise_ideal": "0.6111",
+   "loop_rise_counting_error": "0.0218",
+   "summed_energy": [
+    "-2.1446",
+    "-2.1090",
+    "-1.7417",
+    "-2.0164"
+   ],
+   "energy_ideal": "-2.3865",
+   "summed_energy_drift": "0.4029",
+   "summed_energy_drift_counting_error": "0.0637",
+   "rule_met": true
+  },
+  "direct": {
+   "run": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01",
+   "least_route": "0.9700",
+   "direct_energy_by_port_order": [
+    [
+     "-2.1482",
+     "-2.2146"
+    ],
+    [
+     "-2.4170",
+     "-2.1720"
+    ]
+   ],
+   "summed_energy_by_port_order": [
+    [
+     "-2.0963",
+     "-1.7565"
+    ],
+    [
+     "-2.2612",
+     "-2.2085"
+    ]
+   ],
+   "energy_ideal": "-2.3865",
+   "drift": {
+    "direct": "0.0893",
+    "sum": "0.1962"
+   },
+   "drift_counting_error": {
+    "direct": "0.0246",
+    "sum": "0.0467"
+   },
+   "sum_less_direct": [
+    "0.1039",
+    "0.2108"
+   ],
+   "rule_met": false
+  }
+ }
+}

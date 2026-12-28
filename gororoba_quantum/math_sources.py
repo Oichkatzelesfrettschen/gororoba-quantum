@@ -7,9 +7,10 @@ record cites is never read. A local run locates a checkout of that commit throug
 ``GOROROBA_MATH`` (ci/fetch_gororoba_math.sh fetches the pin into a directory).
 
 A source is cited when a record holds a digest of it: a ``proofs/NAME.v`` row of docs/evidence/*/*.sha256
-(STALE_MANIFESTS lists the one ledger whose row predates its source) or an evidence entry of
-docs/state/research_state.json that names ``proofs/NAME.v`` or ``gororoba-math:rocq/quantum/NAME.v``
-(``cited_names``). A cited name must be a ``.v`` line of ``rocq/quantum/_RocqProject`` in the checkout.
+(STALE_MANIFESTS lists the one ledger whose row predates its source) or an evidence entry of the claims registry
+(gororoba_quantum/research_registry.py, both files) that names ``proofs/NAME.v`` or
+``gororoba-math:rocq/quantum/NAME.v`` (``cited_names``). A cited name must be a ``.v`` line of
+``rocq/quantum/_RocqProject`` in the checkout.
 
 A retained replay bundle (docs/evidence/BUNDLE/replay_rocq.sh) reads ``$repository_root/proofs/NAME.v``, where
 ``repository_root`` is three levels above the script, and its bytes stay fixed. ``shadow_root`` builds a directory tree
@@ -28,13 +29,14 @@ source whose bytes differ each raise MathSourcesError.
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import re
 import stat
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
+
+import research_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 ENVIRONMENT_VARIABLE = "GOROROBA_MATH"
@@ -47,7 +49,7 @@ LEDGER_ROW = re.compile(r"([0-9a-f]{64}) [ *]proofs/([A-Za-z0-9_]+\.v)")
 # A ledger whose row for a source predates the source's current bytes; the replay bundle it sits in compiles the
 # current bytes against its receipts, and no gate runs the ledger (docs/evidence/cd-sign-python-translation/README.md).
 STALE_MANIFESTS = frozenset({"docs/evidence/cd-sign-python-translation/source_hashes.sha256"})
-REGISTRY = "docs/state/research_state.json"
+REGISTRY = research_registry.REGISTRY
 HEX40 = re.compile(r"[0-9a-f]{40}")
 REFERENCE_PATTERN = re.compile(re.escape(REFERENCE_PREFIX) + r"[A-Za-z0-9_]+\.v")
 
@@ -128,7 +130,11 @@ def recorded_digests(root: Path = ROOT) -> dict[str, str]:
     """The sha256 that the retained records hold for each source name; two different digests raise.
 
     The result is cached per root and per (path, mtime, size) of the ledgers and the registry it reads."""
-    files = [*sorted((root / "docs/evidence").glob("*/*.sha256")), root / REGISTRY]
+    files = [
+        *sorted((root / "docs/evidence").glob("*/*.sha256")),
+        root / REGISTRY,
+        root / research_registry.RESOLVED,
+    ]
     signature = tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) for path in files)
     key = (str(root), signature)
     if key not in _RECORDED_CACHE:
@@ -149,8 +155,7 @@ def _read_recorded_digests(root: Path) -> dict[str, str]:
         for row in ledger.read_text(encoding="utf-8").splitlines():
             if match := LEDGER_ROW.fullmatch(row):
                 note(match[2], match[1], relative)
-    registry = json.loads((root / REGISTRY).read_text(encoding="utf-8"))
-    for claim in registry["claims"]:
+    for claim in research_registry.load(root / REGISTRY)["claims"]:
         for item in claim.get("evidence", []):
             path = item["path"]
             for prefix in ("proofs/", REFERENCE_PREFIX):

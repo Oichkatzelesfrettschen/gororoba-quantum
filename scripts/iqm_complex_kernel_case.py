@@ -29,6 +29,7 @@ import json
 import math
 import shutil
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -348,11 +349,12 @@ def exact_law(
     register: depolarizing PRX and CZ, idle T1 and T2 relaxation over the schedule (ASAP, as the idle-schedule case
     measured on Garnet), herald-conditioned readout; exact density matrix of the touched qubits, no sampling. A coherent
     error enters after the scheduling (errors): prx_scale, every PRX angle times 1 + e (a number for every qubit, or a
-    qubit name to number map); zz, an RZZ rotation after every CZ; cphase, a conditional phase after every CZ; zres, a
-    Z rotation on both qubits after every CZ."""
+    qubit name to number map); zz, an RZZ rotation after every CZ; cphase, a conditional phase after every CZ (a number,
+    or a map from the coupler's qubit pair); zres, a Z rotation on both qubits after every CZ (a number, or a map from
+    (coupler pair, qubit))."""
     errors = errors or {}
     prx_scale = errors.get("prx_scale", 0.0)
-    zz, cphase, zres = (float(errors.get(key, 0.0)) for key in ("zz", "cphase", "zres"))
+    zz, cphase, zres = float(errors.get("zz", 0.0)), errors.get("cphase", 0.0), errors.get("zres", 0.0)
     target, _ = target_of(calibration)
     scheduled = transpile(
         embed(bound, calibration, patch), target=target, optimization_level=0, scheduling_method=schedule
@@ -379,11 +381,15 @@ def exact_law(
         if op.name == "cz":
             if zz:
                 body.append(RZZGate(zz), item.qubits)
-            if cphase:
-                body.append(CPhaseGate(cphase), item.qubits)
-            if zres:
-                for q in item.qubits:
-                    body.append(RZGate(zres), [q])
+            names = [calibration.qubits[q] for q in qubits]
+            pair = frozenset(names)
+            phase = cphase.get(pair, 0.0) if isinstance(cphase, dict) else float(cphase)
+            if phase:
+                body.append(CPhaseGate(phase), item.qubits)
+            for q, name in zip(item.qubits, names, strict=True):
+                residual = zres.get((pair, name), 0.0) if isinstance(zres, dict) else float(zres)
+                if residual:
+                    body.append(RZGate(residual), [q])
     body.save_probabilities_dict([q for _, q in measures])
     simulator = AerSimulator(method="density_matrix", noise_model=modeled(calibration).noise_model(heralded=True))
     raw = simulator.run(body, shots=1).result().data()["probabilities"]
@@ -491,26 +497,27 @@ def circuit_name(name: str, kind: str, orientation: str, copy: int) -> str:
     return f"{name}-{kind}-{orientation}-{copy:02d}"
 
 
-def size_job(circuits: list[dict[str, Any]]) -> dict[str, Any]:
-    """The job at SHOTS shots: its billing v4 ceiling stays within CEILING_CREDITS, and the cancel threshold at that
-    ceiling clears an overrun of 2.2 times the expected runtime (the overrun of the sibling Emerald run) by at least
-    OVERRUN_MARGIN_MIN_SECONDS; the job carries CEILING_CREDITS as its ceiling."""
+def size_job(circuits: list[dict[str, Any]], shots: int | None = None) -> dict[str, Any]:
+    """The job at the given shots (default SHOTS): its v4 billing ceiling stays within CEILING_CREDITS, and the cancel
+    threshold at that ceiling clears an overrun of 2.2 times the expected runtime (the overrun of the sibling Emerald
+    run) by at least OVERRUN_MARGIN_MIN_SECONDS; the job carries CEILING_CREDITS as its ceiling."""
+    shots = SHOTS if shots is None else shots
     inputs = sizing.load_inputs()
     seconds = [schedule_nanoseconds(c) * 1e-9 for c in circuits]
     mid = [0 for _ in circuits]
     price = float(inputs["price_garnet"])
     threshold = float(ceiling_seconds(CEILING_CREDITS, price) - CANCEL_MARGIN)
-    if SHOTS * len(circuits) > MAX_EXECUTIONS:
-        raise ValueError(f"{SHOTS} shots on {len(circuits)} circuits exceed {MAX_EXECUTIONS} executions")
-    priced = sizing.price(inputs, seconds, mid, SHOTS)
+    if shots * len(circuits) > MAX_EXECUTIONS:
+        raise ValueError(f"{shots} shots on {len(circuits)} circuits exceed {MAX_EXECUTIONS} executions")
+    priced = sizing.price(inputs, seconds, mid, shots)
     chosen = sizing.adopted(inputs, priced)
     if chosen["max_credits"] > CEILING_CREDITS:
-        raise ValueError(f"{SHOTS} shots price the ceiling at {chosen['max_credits']} credits, over {CEILING_CREDITS}")
+        raise ValueError(f"{shots} shots price the ceiling at {chosen['max_credits']} credits, over {CEILING_CREDITS}")
     runtime = chosen["expected_runtime_seconds"]
     margin = threshold - max(OVERRUNS) * runtime
     if margin < OVERRUN_MARGIN_MIN_SECONDS:
-        raise ValueError(f"the 2.2 times overrun clears the cancel threshold by {margin:.3f} s at {SHOTS} shots")
-    best: dict[str, Any] = {"shots": SHOTS, "priced": priced, "adopted": chosen}
+        raise ValueError(f"the 2.2 times overrun clears the cancel threshold by {margin:.3f} s at {shots} shots")
+    best: dict[str, Any] = {"shots": shots, "priced": priced, "adopted": chosen}
     best["inputs_sha256"] = hashlib.sha256(sizing.INPUTS.read_bytes()).hexdigest()
     best["ceiling"] = {
         "max_credits": CEILING_CREDITS,
@@ -642,15 +649,23 @@ def coherent_audit(
     }
 
 
-def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
+def build_from(
+    calibration_dir: Path,
+    *,
+    rank: Callable[[iqm_sim.Calibration, dict[str, bool]], list[dict[str, Any]]] = rank_stars,
+    make: Callable[[Operand, Path, tuple[str, ...]], dict[str, Any]] = build_operand,
+    shots_per_circuit: int | None = None,
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """The files and the prediction of the case; rank orders the candidate stars and make supplies an operand's
+    circuits."""
     calibration = iqm_sim.Calibration.from_directory(calibration_dir)
     linearity, linearity_sha256 = parallel_train_linearity()
-    ranking = rank_stars(calibration, linearity)
+    ranking = rank(calibration, linearity)
     if not ranking:
         raise ValueError(f"calibration set {calibration.set_id} holds no usable star of four qubits")
     patch = tuple(ranking[0]["patch"])
     check_patch(calibration, patch)
-    built = {op.name: build_operand(op, calibration_dir, patch) for op in OPERANDS}
+    built = {op.name: make(op, calibration_dir, patch) for op in OPERANDS}
     plan = order_plan()
     files: dict[str, str] = {}
     circuits_in_order: list[dict[str, Any]] = []
@@ -661,7 +676,7 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
         files[f"circuits/{circuit['name']}.json"] = dump(circuit)
     if len(plan) > MAX_CIRCUITS:
         raise ValueError(f"{len(plan)} circuits exceed the job limit {MAX_CIRCUITS}")
-    sized = size_job(circuits_in_order)
+    sized = size_job(circuits_in_order, shots_per_circuit)
     shots = sized["shots"]
     copies = len(plan) // (2 * len(KIND_ORDER) * 2)  # copies per orientation: 4 per kind
     kept = int(PLANNING_RETENTION * shots * copies * 2)  # two + circuits (or two -) per quad, two quads
@@ -832,7 +847,10 @@ QUESTION = (
 )
 
 
-def write(directory: Path, source: Path | None, live: bool) -> None:
+Builder = Callable[[Path], tuple[dict[str, str], dict[str, Any]]]
+
+
+def write(directory: Path, source: Path | None, live: bool, build: Builder = build_from) -> None:
     if live == (source is not None):
         raise ValueError("build takes exactly one of --calibration and --live")
     calibration_dir = directory / "calibration"
@@ -844,7 +862,7 @@ def write(directory: Path, source: Path | None, live: bool) -> None:
     elif source is not None:
         for name in CALIBRATION_FILES:
             shutil.copyfile(source / name, calibration_dir / name)
-    files, prediction = build_from(calibration_dir)
+    files, prediction = build(calibration_dir)
     for stale in (directory / "circuits").glob("*.json"):
         if stale.relative_to(directory).as_posix() not in files:
             stale.unlink()
@@ -864,8 +882,8 @@ def write(directory: Path, source: Path | None, live: bool) -> None:
     )
 
 
-def check(directory: Path) -> None:
-    files, _ = build_from(directory / "calibration")
+def check(directory: Path, build: Builder = build_from) -> None:
+    files, _ = build(directory / "calibration")
     present = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
     expected = set(files) | {f"calibration/{name}" for name in CALIBRATION_FILES}
     if present != expected:

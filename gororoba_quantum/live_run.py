@@ -138,6 +138,12 @@ TWIRLING_MIN_SHOTS_PER_RANDOMIZATION = 64
 # adjacent, the pair its swap member exchanges (docs/design/pathion-kernel-map-orientation-merged.md).
 TILE_TEMPLATES: dict[str, tuple[tuple[int, int], ...]] = {
     "pathion_kernel_map_orientation_merged": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
+    # grover4_depth: the star of a degree-three qubit, wire 0 at its center, where the multi-controlled Z routes
+    # without the swaps a four-qubit line needs.
+    "grover4_depth": ((0, 1), (0, 2), (0, 3)),
+    # kernel_echo_frames: circuits written with their waits on these couplers, which a route would change.
+    "kernel_echo_frames": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
+    "kernel_label_shifts": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
 }
 OPT_LEVEL = 3
 SEED_TRANSPILER = 20261010
@@ -192,8 +198,9 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "et_planning.py",
     "experiment_optimizer.py",
     "experiments.py",
-    "factoring.py",
-    "hybrid_shor.py",
+    "factoring/__init__.py",
+    "factoring/core.py",
+    "factoring/hybrid_shor.py",
     "ibm_account.py",
     "idle_padding.py",
     "integral_homology.py",
@@ -206,12 +213,13 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "measurement_sequence_analysis.py",
     "measurement_sequence_scatter.py",
     "modular_arithmetic.py",
+    "module_files.py",
     "msq_envelope.py",
     "msq_envelope_analysis.py",
     "msq_successor_analysis.py",
     "n21_exact_planning.py",
     "native_preflight.py",
-    "order_finding.py",
+    "factoring/order_finding.py",
     "packing.py",
     "parallel.py",
     "placement_feasibility.py",
@@ -247,6 +255,9 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "gram_echo.py",
     "selector_response.py",
     "selector_analysis.py",
+    "grover4_depth.py",
+    "kernel_echo_frames.py",
+    "kernel_label_shifts.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -4282,6 +4293,27 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     or args.reserve_seconds != (69 if campaigns[0] == selector_response.FAMILIES[0] else 30)
                 ):
                     raise LiveRunError("Selector response requires a single pinned unsuppressed block")
+            if "grover4_depth" in campaigns:
+                import grover4_depth
+
+                if len(campaigns) != 1 or not grover4_depth.exposure_holds(args):
+                    raise LiveRunError(
+                        "The Grover depth law runs alone on ibm_kingston, unsuppressed, at its fixed exposure"
+                    )
+            if "kernel_echo_frames" in campaigns:
+                import kernel_echo_frames
+
+                if len(campaigns) != 1 or not kernel_echo_frames.exposure_holds(args):
+                    raise LiveRunError(
+                        "The echo and frame circuits run alone on ibm_kingston at their fixed exposure, without --dd"
+                    )
+            if "kernel_label_shifts" in campaigns:
+                import kernel_label_shifts
+
+                if len(campaigns) != 1 or not kernel_label_shifts.exposure_holds(args):
+                    raise LiveRunError(
+                        "The label shift circuits run alone on ibm_kingston at their fixed exposure, without --dd"
+                    )
             if any(c in campaigns for c in ("pathion_gram_context", "pathion_gram_echo")):
                 import gram_context
 
@@ -4425,6 +4457,9 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             "pathion_gram_echo",
             "selector_response_a",
             "selector_response_b",
+            "grover4_depth",
+            "kernel_echo_frames",
+            "kernel_label_shifts",
         )
         for choice in choices
     ):

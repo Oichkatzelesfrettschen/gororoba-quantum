@@ -1,0 +1,84 @@
+{
+ "schema": "belenos-tuna-next-power-v1",
+ "tuna_17": {
+  "standard_error_per_gate": {
+   "0.015": "0.00074",
+   "0.03": "0.00146"
+  },
+  "false_positive": "0.0027",
+  "rows": [
+   {
+    "loss_per_gate": 0.003,
+    "offset": 0.015,
+    "power_pulsed": "0.74",
+    "power_bare_equal_gates": "0.12",
+    "power_pulsed_offset_fixed_by_circuit": "0.34"
+   },
+   {
+    "loss_per_gate": 0.007,
+    "offset": 0.015,
+    "power_pulsed": "1.00",
+    "power_bare_equal_gates": "0.19",
+    "power_pulsed_offset_fixed_by_circuit": "1.00"
+   },
+   {
+    "loss_per_gate": 0.014,
+    "offset": 0.015,
+    "power_pulsed": "1.00",
+    "power_bare_equal_gates": "0.25",
+    "power_pulsed_offset_fixed_by_circuit": "1.00"
+   },
+   {
+    "loss_per_gate": 0.02,
+    "offset": 0.015,
+    "power_pulsed": "1.00",
+    "power_bare_equal_gates": "0.30",
+    "power_pulsed_offset_fixed_by_circuit": "1.00"
+   },
+   {
+    "loss_per_gate": 0.003,
+    "offset": 0.03,
+    "power_pulsed": "0.12",
+    "power_bare_equal_gates": "0.10",
+    "power_pulsed_offset_fixed_by_circuit": "0.05"
+   },
+   {
+    "loss_per_gate": 0.007,
+    "offset": 0.03,
+    "power_pulsed": "0.88",
+    "power_bare_equal_gates": "0.14",
+    "power_pulsed_offset_fixed_by_circuit": "0.48"
+   },
+   {
+    "loss_per_gate": 0.014,
+    "offset": 0.03,
+    "power_pulsed": "1.00",
+    "power_bare_equal_gates": "0.19",
+    "power_pulsed_offset_fixed_by_circuit": "1.00"
+   },
+   {
+    "loss_per_gate": 0.02,
+    "offset": 0.03,
+    "power_pulsed": "1.00",
+    "power_bare_equal_gates": "0.22",
+    "power_pulsed_offset_fixed_by_circuit": "1.00"
+   }
+  ]
+ },
+ "belenos": [
+  {
+   "source_mode": 20,
+   "light_outside_the_two_brightest_modes": "0.0290",
+   "rms_distance_if_the_error_recurs": "0.0024",
+   "rms_distance_if_drawn_anew": "0.0154",
+   "standard_error_of_that_light": "0.0017"
+  },
+  {
+   "source_mode": 20,
+   "light_outside_the_two_brightest_modes": "0.0301",
+   "rms_distance_if_the_error_recurs": "0.0024",
+   "rms_distance_if_drawn_anew": "0.0179",
+   "standard_error_of_that_light": "0.0017"
+  }
+ ]
+}

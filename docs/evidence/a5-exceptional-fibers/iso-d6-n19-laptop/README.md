@@ -35,7 +35,7 @@ The header is the canonical producer input `working/build/inputs/p32009-r10754/i
 binds the record: run from `docs/evidence/a5-exceptional-fibers` with the scan roots
 listed in `../README.md` (the `build_registry.py` row; `n18-laptop` joined them on 2026-11-08 and binds the E8-bar
 degree-5 records), it adds one bound certificate and marks Iso degree 6 at p = 32009
-certified in `../claims.json`; without the last root, `--check` reproduces the previous registry. Singular version:
+certified in `../claims_resolved.json`; without the last root, `--check` reproduces the previous registry. Singular version:
 [`iso6-singular-version.txt`](iso6-singular-version.txt).
 
 ## Second run: N = 18 at 32009, then N = 19 at 32029

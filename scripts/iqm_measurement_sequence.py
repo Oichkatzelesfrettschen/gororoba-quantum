@@ -249,6 +249,16 @@ BILLING_MODELS = {
         "residual": 0.17,
         "runtime_over": 0.42,
     },
+    # garnet_fits.v3 of docs/evidence/iqm-billing-v4/billing_v4.json over sixteen Garnet active-reset jobs; residual
+    # is the largest leave-one-out residual without the per-record anchor job, runtime_over the largest runtime over
+    # execution. scripts/iqm_grover4_depth_case.py sizes the first case from it.
+    "v3": {
+        "fixed": 0.13471,
+        "per_circuit_shot": 7.62001e-06,
+        "per_mid_record": 6.46197e-06,
+        "residual": 0.252403,
+        "runtime_over": 0.436857,
+    },
 }
 BILLING_V2_JOBS = (
     "01a16583-43fc",
