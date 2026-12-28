@@ -24,7 +24,7 @@ A CZ takes 11 through a state with one qubit in level 2 and the other in 0. What
 
 - **Decay** of the center to 0 reads wrong at both ends. So does the leaf in 2 with the center in 0.
 - **An exchange of 01 and 10 at the gate, a wrong angle of the last pulse, a readout that depends on the leaves:** simulated by the reader, none gives the gap in the trains with gates and none without.
-- **A last pulse that fails when a gate came before and a leaf stands in 0** fits the job of 2026-12-28, where end 0 has a last pulse on the center and end 1 has none. It does not fit 2026-12-25: there the gap stays in the circuits whose center is not flipped after its last gate (C 0.039 and 0.029 at end 0, 0.007 and 0.016 at end 1; two circuits each).
+- **A last pulse that fails when a gate came before and a leaf stands in 0** fits the job of 2026-12-28, where end 0 has a last pulse on the center and end 1 has none. On 2026-12-25 the center gets two quarter turns after its last gate in all 32 circuits, at both ends alike. A pulse that fails as often at one end as at the other then gives no gap, and the gap is there. This holds against a failure that does not depend on the end; it is no control without pulses, and a failure that depends on the state of the center is not excluded.
 
 ## Size
 

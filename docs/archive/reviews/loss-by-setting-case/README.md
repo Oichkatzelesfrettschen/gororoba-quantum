@@ -54,3 +54,13 @@ It counted from the raw shots with its own code. Every number taken over was cou
 | The two copies share their moments, so their reversed order removes no drift | likely, from its time profiles; not counted again | stated as its finding |
 | After one CZ with QB13 the waiting QB9 goes wrong together with QB8 | confirmed | added as exploratory |
 | `as_priced` holds a branch that no circuit reaches | true, without effect | left, since the approved case is bound to this builder |
+
+## The result: hosted Codex round, on commit 07ec717a5
+
+| Finding | Verdict | Change |
+|---|---|---|
+| The offset of a circuit is averaged over repeats of that same circuit | confirmed: each cell holds one circuit, up to six entries | second reading with one offset a circuit; the predicted contrast becomes undecided, title and claim follow |
+| "Below 0.0003" is a signed mean over 16 pairs and shows no independence | confirmed | sentence corrected, the question is open |
+| The older circuits without a flip still play pulses after the last gate | confirmed: two quarter turns in all 32 circuits | the control is withdrawn. The equal number at both ends carries the argument instead, and the record counts it |
+| The analysis read a prediction that the run does not bind | confirmed | it reads the prediction of the run, whose digest is checked; `--case-dir` is gone |
+| Loops over circuits run serially (0.84 s in all) | confirmed | `parallel.ordered_map`; equal output |

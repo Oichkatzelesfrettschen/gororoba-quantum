@@ -10501,12 +10501,12 @@
       "superseded_by": null
     },
     {
-      "id": "iqm-garnet-pulses-beside-a-gate-absent",
+      "id": "iqm-garnet-pulses-beside-a-gate-undecided",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28 the loss of QB8 that pulses beside a CZ add to the losses of pulses and gates apart is 0.026 beyond the published errors, with a standard error of 0.025. The rule fixed before the run reads it as absent, against the prediction of the case.",
-      "boundary": "One job on calibration set 029f43ff. The verdict is close: 3 errors reach 0.099, and 0.1 is the limit. It does not refuse an effect of 0.05. The earlier loss of about 0.05 a gate was read on another calibration set.",
+      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28 the loss of QB8 that pulses beside a CZ add to the losses of pulses and gates apart is 0.026 beyond the published errors, with a standard error of 0.025. The rule fixed before the run reads it as absent, against the prediction of the case; with one offset for the repeats of a circuit the verdict is undecided.",
+      "boundary": "One job on calibration set 029f43ff. 3 errors reach 0.099 by the rule and 0.101 with the corrected error, and 0.1 is the limit, so the job neither shows nor refuses an effect of 0.05. The earlier loss of about 0.05 a gate was read on another calibration set.",
       "documents": [
         "results/iqm/proposals/loss-by-setting-garnet/RESULT.md",
         "results/iqm/proposals/loss-by-setting-garnet/CASE.md"
@@ -10518,7 +10518,7 @@
         },
         {
           "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json",
-          "sha256": "a4891062ac3be87f08e044dc1f45cdf8132307ca59df706f069083c462195ba2"
+          "sha256": "5bb4e342998d5ac247ac2d9de16a434d69df5c9af0d7a82015329ce1b57ef937"
         },
         {
           "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/prediction.json",

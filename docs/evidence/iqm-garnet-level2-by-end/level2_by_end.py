@@ -21,6 +21,7 @@ import iqm_link_check as link_check  # noqa: E402
 import iqm_loss_setting_case as case  # noqa: E402
 
 import iqm_records  # noqa: E402
+import parallel  # noqa: E402
 
 RUN = ROOT / "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings"
 CHECKS = {
@@ -46,6 +47,19 @@ def shot_error(wrong: Array) -> float:
     return float(terms.std(ddof=1) / np.sqrt(len(terms)))
 
 
+def of_star(item: tuple[Array, Array]) -> tuple[Array, float]:
+    """of_circuit and shot_error of one star in one circuit, from its shots and the bits it should end in."""
+    wrong = (item[0] != item[1]).astype(float)
+    return of_circuit(wrong), shot_error(wrong)
+
+
+def last_pulses(circuit: dict[str, Any], qubit: str) -> int:
+    """Pulses on a qubit after the last gate of the circuit."""
+    steps = circuit["instructions"]
+    last = max(n for n, step in enumerate(steps) if step["name"] == "cz")
+    return sum(step["name"] == "prx" and step["locus"] == [qubit] for step in steps[last + 1 :])
+
+
 def earlier(run_dir: Path) -> dict[str, Any]:
     """The same covariance in the coupler circuits of 2026-12-25, whose center ends in 0 or 1 with or without a flip
     after its last gate."""
@@ -54,18 +68,26 @@ def earlier(run_dir: Path) -> dict[str, Any]:
     by_cell: dict[str, dict[int, float]] = collections.defaultdict(dict)
     split: dict[str, list[float]] = collections.defaultdict(list)
     controls: dict[int, list[float]] = collections.defaultdict(list)
+    pulses: dict[int, set[int]] = collections.defaultdict(set)
+    circuits, items = [], []
     for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
         stem = Path(row["file"]).stem
-        shots = np.asarray(measured["m"])
+        circuit = json.loads((run_dir / row["file"]).read_text(encoding="utf-8"))
         if stem.startswith("read-"):
-            bits = [int(b) for b in stem.split("-")[1]]
-            controls[bits[case.CENTER]].append(float(of_circuit((shots != np.array(bits)).astype(float))[4:].sum()))
+            ideal = [int(b) for b in stem.split("-")[1]]
         elif "-zz-" in stem:
-            circuit = json.loads((run_dir / row["file"]).read_text(encoding="utf-8"))
-            bits = link_check.ideal_bits(circuit, patch)
-            end = int(bits[case.CENTER])
-            value = float(of_circuit((shots != np.array(bits)).astype(float))[4:].sum())
+            ideal = list(link_check.ideal_bits(circuit, patch))
+        else:
+            continue
+        circuits.append((stem, circuit, ideal))
+        items.append((np.asarray(measured["m"]), np.array(ideal)))
+    for (stem, circuit, ideal), (read, _) in zip(circuits, parallel.ordered_map(of_star, items), strict=True):
+        end, value = int(ideal[case.CENTER]), float(read[4:].sum())
+        if stem.startswith("read-"):
+            controls[end].append(value)
+        else:
             by_cell[stem.rsplit("-", 1)[0]][end] = value
+            pulses[end].add(last_pulses(circuit, patch[case.CENTER]))
             flipped = gate_loss.bits_before_gates(circuit, patch)[-1][1] != end
             split[f"end {end}, {'flipped' if flipped else 'not flipped'} after the last gate"].append(value)
     gaps = [ends[0] - ends[1] for ends in by_cell.values()]
@@ -78,6 +100,7 @@ def earlier(run_dir: Path) -> dict[str, Any]:
         "t": round(float(np.mean(gaps)) / error, 2),
         "cells_with_a_positive_gap": sum(g > 0 for g in gaps),
         "without_gates": [round(float(np.mean(controls[e])), 5) for e in (0, 1)],
+        "pulses_on_the_center_after_the_last_gate": [sorted(pulses[e]) for e in (0, 1)],
         "by_last_flip": {k: [len(v), round(float(np.mean(v)), 5)] for k, v in sorted(split.items())},
     }
 
@@ -86,16 +109,20 @@ def analyze() -> dict[str, Any]:
     run = iqm_records.read_run(RUN)
     stars = json.loads((RUN / "prediction.json").read_text(encoding="utf-8"))["stars"]
     rows: dict[tuple[int, str, int], list[tuple[Array, float]]] = collections.defaultdict(list)
+    keys: list[tuple[int, str, int]] = []
+    items: list[tuple[Array, Array]] = []
     for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
         pulses, couplers, gates, last, where, _ = Path(row["file"]).stem.split("-")
         if where in ("first", "second"):
             continue
-        bits = np.zeros(8, dtype=int)
-        bits[[case.CENTER, 4 + case.CENTER]] = int(last[1])
-        wrong = (np.asarray(measured["m"]) != bits).astype(float)
+        bits = np.zeros(4, dtype=int)
+        bits[case.CENTER] = int(last[1])
+        shots_of = np.asarray(measured["m"])
         for n in range(len(stars)):
-            mine = wrong[:, 4 * n : 4 * n + 4]
-            rows[n, f"{pulses}-{couplers}-{gates}", int(last[1])].append((of_circuit(mine), shot_error(mine)))
+            keys.append((n, f"{pulses}-{couplers}-{gates}", int(last[1])))
+            items.append((shots_of[:, 4 * n : 4 * n + 4], bits))
+    for key, read in zip(keys, parallel.ordered_map(of_star, items), strict=True):
+        rows[key].append(read)
     out: dict[str, Any] = {}
     for n, patch in enumerate(stars):
         table = {}

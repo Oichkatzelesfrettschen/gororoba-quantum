@@ -139,6 +139,12 @@ def test_the_reader_finds_a_loss_on_one_star_alone() -> None:
     found = case.read_shots([c["name"] for c in ROWS], shots, [list(p) for p in STARS], known)
     states = {q: {k for k, r in made["contrasts"].items() if r[3] == "present"} for q, made in found["stars"].items()}
     require(states == {"QB8": {"couplers", "gates"}, "QB16": set()}, f"{states}")
+    for made in found["stars"].values():
+        rule, common = made["contrasts"], made["one offset a circuit"]["contrasts"]
+        require(all(common[k][:2] == rule[k][:2] for k in rule), "the offset moves an error, no value")
+        # The first gate rests on cells with up to six entries of one circuit.
+        require(common["first gate"][2] > 1.4 * rule["first gate"][2], f"{common['first gate']}")
+        require(all(common[k][2] >= rule[k][2] for k in rule), "a common offset lowers no error")
     require(
         max(abs(v) for row in found["joint_errors"].values() for v in row.values()) < 0.01, "joint errors from none"
     )

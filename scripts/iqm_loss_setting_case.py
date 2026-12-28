@@ -472,11 +472,17 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     return files, prediction
 
 
-def joint(wrong: list[Array]) -> dict[str, float]:
-    """Mean connected correlation of the errors within the first star, within the second and between them."""
+def covariance(wrong: Array) -> Array:
+    """Covariance of the errors of the qubits of one circuit."""
+    return np.asarray(np.cov(wrong.T))
+
+
+def joint(tables: list[Array]) -> dict[str, float]:
+    """Mean covariance of two errors within the first star, within the second and between them.
+
+    The mean has a sign: pairs that go wrong together and pairs that avoid each other cancel in it."""
     parts = {"first": [], "second": [], "between": []}  # type: dict[str, list[float]]
-    for w in wrong:
-        c = np.cov(w.T)
+    for c in tables:
         for a, b in itertools.combinations(range(8), 2):
             parts["first" if b < 4 else "second" if a >= 4 else "between"].append(float(c[a, b]))
     return {k: round(float(np.mean(v)), 5) for k, v in parts.items()}
@@ -514,6 +520,9 @@ def read_shots(names: list[str], shots: list[Any], stars: list[list[str]], known
             )
             for key, row in shares[n].items()
         }
+        # The entries of a cell play one circuit, so its offset is common to them and only the shots average down. The
+        # rule fixed before the run divided both by the number of entries.
+        common = {key: (v, OFFSET**2 + 0.25 / sum(m for _, m in shares[n][key])) for key, (v, _) in table.items()}
         pairs = [a - b for a, b in circuit_shares[n].values()]
         repeats = collections.defaultdict(list)
         for name, row in circuit_shares[n].items():
@@ -521,17 +530,23 @@ def read_shots(names: list[str], shots: list[Any], stars: list[list[str]], known
         scatter = [float(np.var(row, ddof=1)) for row in repeats.values() if len(row) > 1]
         out["stars"][patch[CENTER]] = {
             **assess(table, known[n]["contrasts"]),
+            "one offset a circuit": assess(common, known[n]["contrasts"]),
             "wrong_share": {"-".join(map(str, key)): round(v, 4) for key, (v, _) in sorted(table.items())},
             "rms_between_copies": round(float(np.sqrt(np.mean(np.square(pairs)) / 2)), 4),
             "rms_between_circuits_of_a_cell": round(float(np.sqrt(np.mean(scatter))), 4),
         }
-    out["joint_errors"] = {k: joint(v) for k, v in sorted(wrong_of.items())}
+    cells_of = [cell for cell, rows in wrong_of.items() for _ in rows]
+    tables: dict[str, list[Array]] = collections.defaultdict(list)
+    flat = [w for rows in wrong_of.values() for w in rows]
+    for cell, table_of in zip(cells_of, parallel.ordered_map(covariance, flat), strict=True):
+        tables[cell].append(table_of)
+    out["joint_errors"] = {k: joint(v) for k, v in sorted(tables.items())}
     return out
 
 
-def analyze(run_dir: Path, case_dir: Path) -> dict[str, Any]:
-    prediction = json.loads((case_dir / "prediction.json").read_text(encoding="utf-8"))
-    run = iqm_records.read_run(run_dir)
+def analyze(run_dir: Path) -> dict[str, Any]:
+    run = iqm_records.read_run(run_dir)  # checks the digest of the prediction that the submitted case binds
+    prediction = json.loads((run_dir / "prediction.json").read_text(encoding="utf-8"))
     names = [Path(row["file"]).stem for row in run.row["circuits"]]
     return {
         "schema": "iqm-loss-by-setting-v1",
@@ -551,7 +566,6 @@ def main() -> int:
     sub.add_parser("check").add_argument("directory", type=Path)
     reader = sub.add_parser("analyze")
     reader.add_argument("run_dir", type=Path)
-    reader.add_argument("--case-dir", type=Path, default=CASE_DIR)
     reader.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.command == "build":
@@ -560,7 +574,7 @@ def main() -> int:
     if args.command == "check":
         base.check(args.directory, build_from)
         return 0
-    text = json.dumps(analyze(args.run_dir, args.case_dir), indent=1) + "\n"
+    text = json.dumps(analyze(args.run_dir), indent=1) + "\n"
     if getattr(args, "out", None):
         args.out.write_text(text, encoding="utf-8")
     else:
