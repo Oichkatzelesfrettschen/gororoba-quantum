@@ -1,18 +1,24 @@
 {
  "heliocentric": {
   "largest_spread_px": 261.3980599449342,
-  "linear_error_px": 22.161234983267832,
-  "quadratic_error_px": 1.7964452932335462,
-  "cubic_error_px": 0.14469873240909692,
+  "box_linear_error_px": 36.765546415948165,
+  "box_quadratic_error_px": 4.04203227566768,
+  "box_cubic_error_px": 0.47334603451940893,
+  "states_linear_error_px": 22.161234983267832,
+  "states_quadratic_error_px": 1.7964452932335462,
+  "states_cubic_error_px": 0.14469873240909692,
   "rank_both_axes_0.001": 6,
   "rank_both_axes_0.1": 4
  },
  "from_the_earth": {
-  "largest_spread_px": 292.7516084948709,
-  "linear_error_px": 25.15321125370565,
-  "quadratic_error_px": 2.075604468786196,
-  "cubic_error_px": 0.17192298555278285,
-  "rank_both_axes_0.001": 9,
+  "largest_spread_px": 273.8162099811684,
+  "box_linear_error_px": 39.04702164708351,
+  "box_quadratic_error_px": 4.36560466296055,
+  "box_cubic_error_px": 0.5160882205816506,
+  "states_linear_error_px": 23.516895360107583,
+  "states_quadratic_error_px": 1.9433572639882186,
+  "states_cubic_error_px": 0.15931493994685297,
+  "rank_both_axes_0.001": 8,
   "rank_both_axes_0.1": 5
  }
 }

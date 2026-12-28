@@ -49,6 +49,9 @@ LIGHT = 173.1446326846693  # au a day
 # Distances and velocity (east, north; au a day) of the narrow cross-sector families, from their scripts.
 OFFSET_HALF = 0.5
 BOXES = {"ccd4": ((31.5, 34.65), (3.498489e-03, 1.345573e-04)), "ccd3": ((34.65, 38.115), (3.846817e-03, 2.959090e-04))}
+# Distance of each candidate, whose sector 19 track is the center of its family.
+ANCHOR_AU = {"ccd4": 33.0, "ccd3": 36.3}
+ADMIT_PX = 1.0  # the same limit as in blind_s19_ccd3_cross_score.py
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 Array = np.ndarray
 # Line of sight, east and north at T0, the observer then, and (distance, east, north and radial velocity) to start from.
@@ -453,14 +456,14 @@ def heading_task(item: tuple[str, float, float]) -> dict[str, Any]:
     }
 
 
-def corner_task(item: tuple[str, str, tuple[float, ...]]) -> dict[str, Any] | None:
+def corner_task(item: tuple[str, str, tuple[float, ...], bool]) -> dict[str, Any] | None:
     """Exploratory: a true orbit at one point of a family's box, and the best member inside the box in S59 and S73."""
-    kernel, name, unit = item
+    kernel, name, unit, only_admitted = item
     (near, far), velocity = BOXES[name]
     bodies = Bodies(kernel)
     kepler = functions(TESS / "blind_s19_cross_data.py", ("stumpff", "kepler"), {"GM_SUN": GM_SUN})["kepler"]
     times, labels = epochs()
-    times = times[labels != "19"]
+    early, times = times[labels == "19"], times[labels != "19"]
     n, east, north = basis(*FIELD)
     now = np.array([T0])
     origin = (bodies.at("earth", now)[0] - bodies.at("sun", now)[0])[0]
@@ -478,6 +481,17 @@ def corner_task(item: tuple[str, str, tuple[float, ...]]) -> dict[str, Any] | No
     if truth is None:
         return None
     line, observer = reference_line(bodies, *truth, times)
+    early_line, early_observer = reference_line(bodies, *truth, early)
+    anchor = velocity[0] * east + velocity[1] * north
+    center = kepler((origin + ANCHOR_AU[name] * n)[None, :], anchor[None, :], early - T0)[0] - early_observer
+
+    def from_center(p: Array) -> float:
+        """Largest distance in sector 19 from the track of the candidate, which the CCD 3 family limits to one pixel."""
+        return float(angle_px(p, center).max())
+
+    outside = from_center(early_line)
+    if only_admitted and outside > ADMIT_PX:
+        return {"family": name, "unit": list(unit), "orbit_from_center_s19_px": outside}
 
     def gaps(c: Array) -> Array:
         member = state(c)
@@ -490,8 +504,20 @@ def corner_task(item: tuple[str, str, tuple[float, ...]]) -> dict[str, Any] | No
         least_squares(gaps, np.clip(np.array(unit) * shrink, -0.999, 0.999), bounds=(-1, 1), x_scale=0.1, max_nfev=400)
         for shrink in (1.0, 0.9, 0.5)
     ]
-    best = min(float(np.linalg.norm(gaps(fit.x).reshape(-1, 3), axis=1).max()) for fit in fits)
-    return {"family": name, "unit": list(unit), "best_member_px": best}
+    misses = [np.linalg.norm(gaps(fit.x).reshape(-1, 3), axis=1) for fit in fits]
+    k = min(range(len(fits)), key=lambda i: float(misses[i].max()))
+    member = state(fits[k].x)
+    if member is None:
+        raise ValueError("the best member is unbound")
+    track = kepler(member[0][None, :], member[1][None, :], early - T0)[0] - early_observer
+    return {
+        "family": name,
+        "unit": list(unit),
+        "best_member_px": float(misses[k].max()),
+        "best_member_rms_px": float(np.sqrt((misses[k] ** 2).mean())),
+        "orbit_from_center_s19_px": outside,
+        "member_from_center_s19_px": from_center(track),
+    }
 
 
 def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
@@ -499,7 +525,14 @@ def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
     headings = [(kernel, d, h) for d in (33.0, 36.3) for h in (0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)]
     sides = list(itertools.product((-1.0, 1.0), (-1.0, 1.0), (-1.0, 1.0), (-0.99, 0.99)))
     halves = [tuple(x / 2 for x in side) for side in sides]
-    points = [(kernel, name, unit) for name in BOXES for unit in (*sides, *halves)]
+    points = [(kernel, name, unit, False) for name in BOXES for unit in (*sides, *halves)]
+    fine, coarse = tuple(np.linspace(-1, 1, 9)), (-1.0, -0.5, 0.0, 0.5, 1.0)
+    grid = [
+        (kernel, "ccd3", tuple(map(float, unit)), True)
+        for unit in itertools.product(fine, coarse, coarse, (-0.99, -0.5, 0.0, 0.5, 0.99))
+    ]
+    bound = [x for x in parallel.ordered_map(corner_task, grid, min_items=2) if x is not None]
+    admitted = sorted((x for x in bound if "best_member_px" in x), key=lambda x: -float(x["best_member_px"]))
     bodies = Bodies(kernel)
     times, labels = epochs()
     state = start_states((bodies.at("earth", np.array([T0]))[0] - bodies.at("sun", np.array([T0]))[0])[0])[4]
@@ -509,6 +542,7 @@ def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
         "observer_and_sectors": variants(kernel, cache),
         "headings": parallel.ordered_map(heading_task, headings, min_items=2),
         "box_points": [x for x in parallel.ordered_map(corner_task, points, min_items=2) if x is not None],
+        "ccd3_grid": {"points": len(grid), "bound": len(bound), "admitted": len(admitted), "worst": admitted[:12]},
         "light_time_px": by_sector(angle_px(still, light), labels),
     }
 

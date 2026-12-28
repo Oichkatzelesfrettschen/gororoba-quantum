@@ -53,8 +53,10 @@ def test_the_record_holds_the_predictions() -> None:
         require(max(row["absorbed_px"].values()) <= 0.5, "max(row['absorbed_px'].values()) <= 0.5")
         require(abs(row["distance_shift_percent"]) <= 1, "abs(row['distance_shift_percent']) <= 1")
     require(max(row["sun_control_au"] for row in record["models"]) < 1e-4, "the integrated Sun leaves DE440s")
-    corners = {x["family"]: 0.0 for x in record["exploratory"]["box_points"]}
-    for x in record["exploratory"]["box_points"]:
-        corners[x["family"]] = max(corners[x["family"]], x["best_member_px"])
-    require(corners["ccd4"] > 0.5 and corners["ccd3"] > 1, "the record no longer shows the edge that the family misses")
+    grid = record["exploratory"]["ccd3_grid"]
+    require(grid["admitted"] > 400, "the admission rule leaves too few orbits to test")
+    require(all(x["orbit_from_center_s19_px"] <= 1 for x in grid["worst"]), "an orbit outside the family is counted")
+    require(0.3 < grid["worst"][0]["best_member_px"] < 0.5, "the CCD 3 family no longer covers its admitted orbits")
+    corner = max(x["best_member_px"] for x in record["exploratory"]["box_points"] if x["family"] == "ccd4")
+    require(0.5 < corner < 1, "the worst corner of the CCD 4 box has moved")
     require(record["ephemeris_arcsec_at_30_au"] < 0.01, "record['ephemeris_arcsec_at_30_au'] < 0.01")

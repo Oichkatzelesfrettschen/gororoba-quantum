@@ -30,7 +30,7 @@ COS = [(-1) ** k / math.factorial(2 * k + 2) for k in range(8)]
 SIN = [(-1) ** k / math.factorial(2 * k + 3) for k in range(8)]
 SETTINGS: dict[str, list[str]] = {
     "as_started": [],
-    "nice_19": ["nice", "-n", "23"],
+    "nice_19": ["nice", "-n", str(19 - os.nice(0))],
     "idle_weight_scope": ["systemd-run", "--user", "--scope", "--quiet", "-p", "CPUWeight=idle"],
 }
 
@@ -253,7 +253,7 @@ def foreground(seconds: float) -> dict[str, float]:
 
 def fluid(rounds: int = 4) -> dict[str, Any]:
     me = [sys.executable, str(Path(__file__).resolve())]
-    scope = ["systemd-run", "--user", "--scope", "--quiet", "nice", "-n", "4"]
+    scope = ["systemd-run", "--user", "--scope", "--quiet", "nice", "-n", str(-os.nice(0))]
     seen: dict[str, dict[str, list[float]]] = {}
 
     def front() -> dict[str, float]:

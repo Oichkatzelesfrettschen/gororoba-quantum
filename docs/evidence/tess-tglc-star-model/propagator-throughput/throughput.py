@@ -1,6 +1,6 @@
 """Time the orbit solver and the Holm check of the TESS record in several forms, with their errors.
 
-    throughput.py holm-statsmodels|holm|kepler|matrix [--out FILE]
+    throughput.py holm-statsmodels|holm|kepler|matrix|record-run [--out FILE]
 
 PREDICTIONS.md beside this file states the claim and the thresholds. Card modes run under the shared card lock.
 """
@@ -12,7 +12,9 @@ import json
 import math
 import os
 import statistics
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 from collections.abc import Callable
@@ -28,6 +30,7 @@ import propagator_models as pm  # noqa: E402
 ALPHA = 0.05
 EPOCHS = 400
 THREADS = 6
+MEMBER_STEPS = np.array([0.8566748838545, 0.733891856627, 0.6287067210378, 0.5385972572236])
 KERNEL = """
 template <typename T> __device__ __forceinline__ void stumpff(T z, T &c, T &s) {
   c = T(1.0 / 20922789888000.0); s = T(1.0 / 355687428096000.0);
@@ -116,8 +119,7 @@ def holm_statsmodels() -> dict[str, Any]:
 
 def members(count: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """States spread over the CCD 4 box by a fixed sequence, and epochs through sectors 59 and 73."""
-    steps = np.array([0.8566748838545, 0.733891856627, 0.6287067210378, 0.5385972572236])
-    c = 2 * np.modf(np.arange(1, count + 1)[:, None] * steps)[0] - 1
+    c = 2 * np.modf(np.arange(1, count + 1)[:, None] * MEMBER_STEPS)[0] - 1
     n, east, north = pm.basis(*pm.FIELD)
     distance = 33.075 + 1.575 * c[:, :1]
     step = pm.PIXEL * distance / 24.97
@@ -162,7 +164,7 @@ def numba_solver() -> Callable[..., np.ndarray]:
                 out[i, j, 0], out[i, j, 1], out[i, j, 2] = f * x + g * a, f * y + g * b, f * w + g * d
         return out
 
-    numba.set_num_threads(THREADS)
+    numba.set_num_threads(min(THREADS, numba.get_num_threads()))
     return solve
 
 
@@ -248,7 +250,7 @@ def matrix() -> dict[str, Any]:
 
     def tracks(a: int, b: int) -> np.ndarray:
         p = solve(r[a:b], v[a:b], t, pm.GM_SUN)
-        return np.stack([p @ east / (p @ n), p @ north / (p @ n)], 1).reshape(-1, EPOCHS) / pm.PIXEL
+        return np.concatenate([p @ east / (p @ n), p @ north / (p @ n)], 1) / pm.PIXEL
 
     sample = tracks(0, 4000)
     center = sample.mean(0)
@@ -261,7 +263,7 @@ def matrix() -> dict[str, Any]:
     for name, dtype in (("double", torch.float64), ("single", torch.float32), ("half", torch.float16)):
         a = torch.as_tensor(coefficients, dtype=dtype, device="cuda")
         b = torch.as_tensor(basis, dtype=dtype, device="cuda")
-        target = torch.empty((len(a), EPOCHS), dtype=dtype, device="cuda")
+        target = torch.empty((len(a), 2 * EPOCHS), dtype=dtype, device="cuda")
 
         def call(a: Any = a, b: Any = b, target: Any = target) -> None:
             torch.matmul(a, b, out=target)
@@ -274,9 +276,36 @@ def matrix() -> dict[str, Any]:
     return out
 
 
+def record_run() -> dict[str, Any]:
+    """Wall seconds of the record run of ../propagator-models for 1, 3 and 6 workers, in turn, three times."""
+    kernel = os.environ["DE440S"]
+    folder = HERE.parent / "propagator-models"
+    seen: dict[str, list[float]] = {"1": [], "3": [], "6": []}
+    for _ in range(3):
+        for workers, times in seen.items():
+            with tempfile.TemporaryDirectory() as scratch:
+                out = Path(scratch, "out.json")
+                command = [sys.executable, str(folder / "propagator_models.py"), "run", "--kernel", kernel]
+                command += ["--horizons", str(folder / "horizons"), "--out", str(out)]
+                begin = time.perf_counter()
+                subprocess.run(
+                    command, check=True, capture_output=True, env={**os.environ, "GOROROBA_WORKERS": workers}
+                )
+                times.append(time.perf_counter() - begin)
+                if out.read_bytes() != (folder / "propagator-models.json").read_bytes():
+                    raise ValueError("the record run gives other bytes")
+    return {"seconds": seen, "medians": {k: statistics.median(x) for k, x in seen.items()}, "load": os.getloadavg()[0]}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    modes = {"holm-statsmodels": holm_statsmodels, "holm": holm, "kepler": kepler, "matrix": matrix}
+    modes = {
+        "holm-statsmodels": holm_statsmodels,
+        "holm": holm,
+        "kepler": kepler,
+        "matrix": matrix,
+        "record-run": record_run,
+    }
     parser.add_argument("mode", choices=modes)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()

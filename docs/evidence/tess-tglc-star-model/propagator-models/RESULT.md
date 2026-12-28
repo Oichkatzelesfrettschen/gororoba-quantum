@@ -10,10 +10,9 @@ sector 73 misses a body at 36.3 au by 2.2 to 2.5 TESS pixels, because it holds t
 move it. Motion about the barycenter with the mass of the Sun and planets misses by 0.002 pixel.
 
 The cross-sector searches use the first model. Each trial orbit is one fixed state, and a body shows through a member
-whose distance and velocity are shifted to imitate the motion of the Sun. That works inside the two narrow families
-(0.02 to 0.03 pixel left at half the box) and fails at one edge of each: at the near distance with the fastest eastward and
-nearly the largest inward velocity, 0.68 pixel is left for CCD 4 and 1.61 pixels for CCD 3. The injections of those searches
-follow the model of the trial orbits, so they show neither the miss nor the shift.
+whose distance and velocity are shifted to imitate the motion of the Sun. The two narrow families do that well: the orbits that
+the CCD 3 family admits are matched to 0.38 pixel, and those of the CCD 4 box to 0.03 pixel at half its width and 0.68 pixel at
+its worst corner. The injections of those searches follow the model of the trial orbits, so they show neither the miss nor the shift.
 
 ## Predictions
 
@@ -41,8 +40,8 @@ Largest separation in TESS pixels over the three radial speeds of each distance:
 
 ## After the predictions (exploratory)
 
-Three outside readers attacked the first version of this page. Their points led to these rows, which have no prediction.
-One reader computed the heading and corner values first; the script here gives the same numbers from its own code.
+Outside readers attacked two versions of this page. Their points led to these rows, which have no prediction. A reader found
+the heading and corner values first, and then that the CCD 3 corners lie outside the admission rule; the script here gives the same numbers from its own code.
 
 **Heading.** Zero radial speed, 0.9 of circular speed, three sectors fitted, free parameters.
 
@@ -53,18 +52,24 @@ One reader computed the heading and corner values first; the script here gives t
 | west | 0.097 | 0.092 | -0.15 |
 | south | 0.529 | 0.482 | +0.28 |
 
-North and south at 33 au pass the 0.5 pixel of P3. The sign and size of the distance shift depend on the heading. A proposed
-reason (not tested): the family bends a track along its own velocity alone, and from this field the Sun's motion lies east to west.
+North and south at 33 au pass the 0.5 pixel of P3. The sign and size of the distance shift depend on the heading. A likely
+reason: the family bends a track along its own velocity alone. A reader derived the shift of the Sun without an orbit solver and found it to lie within
+about 1 degree of due east from this field, with largest values of 1.171 pixels in sector 59 and 2.321 in sector 73 at 36.3 au; the n-body runs give 1.171 and 2.326.
 
 **Box.** A true orbit at a point of the family's box, and the best member inside the box in sectors 59 and 73.
 
-| Family | Half-way points (16) | Corners | Corners above 0.5 px |
+| Family | Half-way points (16) | Other points | Largest miss |
 |---|---|---|---|
-| CCD 4, 31.5 to 34.65 au | 0.024 to 0.034 px | 0.02 to 0.68 px (16) | 2 |
-| CCD 3 narrow, 34.65 to 38.115 au | 0.017 to 0.019 px | 0.02 to 1.61 px (12 bound) | 2 |
+| CCD 4, 31.5 to 34.65 au | 0.024 to 0.034 px | 16 corners | 0.675 px (rms 0.41); 2 corners above 0.5 px |
+| CCD 3 narrow, 34.65 to 38.115 au | 0.017 to 0.019 px | 450 admitted points of a grid of 1,125 | 0.382 px (rms 0.30) |
 
-The failing corners share the near distance, the largest eastward and the largest inward velocity. An orbit there is close to
-unbound, so the bound cut leaves no room for the shift that would imitate the Sun.
+The CCD 3 family admits an orbit when its sector 19 track stays within 1 pixel of the candidate's, and the grid applies that
+rule to the orbit. All 12 bound corners of its box fail the rule by 0.9 pixel or more; two of them would leave 1.6 pixels, and the search never held them. The
+rule is not forced on the best member, which stays within 1.01 pixel for the 12 worst rows. The largest misses of both families lie at an inward velocity of 0.99
+of the escape limit, where the bound cut leaves no room for the shift that would imitate the Sun.
+
+For a Gaussian image of width 0.8 pixel, the kernel of the search, a miss of 0.41 pixel rms keeps about 94 percent of the
+signal and 0.30 pixel about 97 percent (inference: exp(-d^2 / 4 s^2)).
 
 **Sectors, observer, direction, light.** At 36.3 au eastward, TESS in place of the Earth changes the absorbed residual by
 0.0002 pixel, and a fitted direction at t0 leaves the shift at +0.21 percent. A fit to sector 19 and one later sector leaves
@@ -73,10 +78,10 @@ unbound, so the bound cut leaves no room for the shift that would imitate the Su
 
 ## Consequences
 
-- The narrow cross-sector searches keep their interior and lose coverage at the near, fast, inward edge. Their nulls bound no
-  body there. The distance from a true orbit to its nearest member adds to these values: at most 0.542 pixel over 3,000 test
-  orbits for CCD 3 narrow ([results](../blind-s19-ccd3-cross-sector-results.md)), and up to 2.49 pixels, median 0.92, for CCD 4
-  ([results](../blind-s19-candidate-cross-sector-results.md)).
+- The narrow cross-sector searches keep their coverage. The motion of the Sun costs them at most about 6 percent of the signal, at a corner of the CCD 4 box. The
+  distance from a true orbit to its nearest member is the larger effect: up to 2.49 pixels, median 0.92, for CCD 4
+  ([results](../blind-s19-candidate-cross-sector-results.md)), and at most 0.542 pixel over 3,000 test orbits for CCD 3 narrow
+  ([results](../blind-s19-ccd3-cross-sector-results.md)).
 - A new cross-sector family uses the barycentric model, which removes the miss at no cost in parameters.
 - A forced read that carries one fixed heliocentric state across sectors uses the barycentric model or an n-body path. The
   known-body gate already records 86 arcsec for such a path over 6.5 years.

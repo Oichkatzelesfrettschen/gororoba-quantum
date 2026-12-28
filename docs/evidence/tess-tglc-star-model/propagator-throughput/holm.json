@@ -1,5 +1,5 @@
 {
  "families": 3000,
- "retained_function_s": 0.007449931988958269,
- "numpy_batch_s": 0.0006126619991846383
+ "retained_function_s": 0.00757066102232784,
+ "numpy_batch_s": 0.0006174430018290877
 }
