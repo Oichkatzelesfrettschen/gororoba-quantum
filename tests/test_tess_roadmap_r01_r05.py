@@ -86,6 +86,23 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
                     n_radial_sheets=bad_sheets,  # type: ignore[arg-type]
                 )
 
+    def test_r02_radial_sheets_reach_the_rim_of_the_escape_ball(self) -> None:
+        times, obs, t0, obs0, n0 = vtr._sector_observer_geometry(n_bins=16, span_days=24.97)
+        v_esc = vtr.escape_speed_au_day(float(np.linalg.norm(obs0 + 14.0 * n0)))
+        for sheets in (2, 5):
+            bank = operator_factorization.demodulated_track_bank_px(
+                times, obs, t0, obs0, n0, 14.0, n_radial_sheets=sheets
+            )
+            v = bank.velocities_au_day / v_esc
+            radial = v @ n0
+            tangential = np.linalg.norm(v - radial[:, None] * n0, axis=1)
+            self.assertLessEqual(float(np.linalg.norm(v, axis=1).max()), 1.0 + 1e-12)
+            rim = np.abs(tangential - 0.92) < 0.01
+            self.assertTrue(rim.any())
+            # An orbit at 0.92 of the escape speed across the sky may still recede at 0.39 of it.
+            self.assertGreater(float(radial[rim].max()), 0.35)
+            self.assertLess(float(radial[rim].min()), -0.35)
+
     def test_r04_wide_slab6_prefilter_is_finite(self) -> None:
         frame, sky19, ref = vtr._build_synthetic_sector19_frame_and_sky()
         bins6, off6, resp6 = cs.prefilter_model(frame, 6, sky19, ref, None, h=0.01)

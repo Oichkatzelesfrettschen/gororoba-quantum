@@ -152,9 +152,8 @@ def verify_r01_outer_dyadic_stack() -> dict[str, Any]:
     snr_dag, su_dag, sw_dag = dyadic_blind_search_stack(u_cube, w_cube, tree26)
     kappa = huber_kappa()
     cy, cx = slice(my, ny - my), slice(mx, nx - mx)
-    sample_ids = sorted(set(np.linspace(0, tree26.n_tracks - 1, min(96, tree26.n_tracks), dtype=int).tolist()))
     max_snr_diff = 0.0
-    for m in sample_ids:
+    for m in range(tree26.n_tracks):
         su_ref = shift_sum(u_cube, bank26.dx[m], bank26.dy[m])
         sw_ref = shift_sum(w_cube, bank26.dx[m], bank26.dy[m])
         snr_ref_core = su_ref[cy, cx] / np.sqrt(kappa * sw_ref[cy, cx])
@@ -194,11 +193,12 @@ def _core_peak_snr(f_cube: np.ndarray, w_cube: np.ndarray, bank: DemodulatedTrac
     )
     base = (np.arange(n_t, dtype=np.int64)[None, :] * ny + y0 + dy) * nx + x0 + dx
     f_flat, w_flat = f_cube.ravel(), w_cube.ravel()
+    require(bool(np.isfinite(f_flat).all() and np.isfinite(w_flat).all()), "the cubes must be finite")
     peak = -math.inf
     for oy in range(-half, half + 1):
         for ox in range(-half, half + 1):
-            for start in range(0, base.shape[0], 65_536):
-                at = base[start : start + 65_536] + oy * nx + ox
+            for start in range(0, base.shape[0], 16_384):
+                at = base[start : start + 16_384] + oy * nx + ox
                 weight = w_flat[at].sum(axis=1)
                 require(bool((weight > 0.0).all()), "a core pixel has no weight")
                 peak = max(peak, float((f_flat[at].sum(axis=1) / np.sqrt(weight)).max()))
@@ -207,7 +207,7 @@ def _core_peak_snr(f_cube: np.ndarray, w_cube: np.ndarray, bank: DemodulatedTrac
 
 def _centaur_blind_recovery_case(r_au: float, radial_frac: float = 0.75, tan_frac: float = 0.50) -> dict[str, Any]:
     """Compare 5-sheet radial+gravity bank vs 1-sheet zero-radial bank on an injected RK4 Centaur cube."""
-    times, obs_xyz, t0, obs0, _ = _sector_observer_geometry(n_bins=64, span_days=24.97)
+    times, obs_xyz, t0, obs0, _ = _sector_observer_geometry(n_bins=190, span_days=24.97)
     # Opposition geometry maximizes radial-velocity modulation of Earth's transverse reflex parallax.
     n_opp = np.array([1.0, 0.0, 0.0], dtype=np.float64)
     delta_au = float(r_au) - float(obs0[0])
@@ -275,8 +275,9 @@ def _centaur_blind_recovery_case(r_au: float, radial_frac: float = 0.75, tan_fra
 
 
 def verify_r02_centaur_radial_sheets() -> dict[str, Any]:
-    """Verify R-02 across 12.0 au and 9.0 au high-radial-rate Centaur injections."""
+    """Verify R-02 on Centaur injections at the registered 12 and 15 au, and at 9 au, which carries no prediction."""
     return {
+        "centaur_15au": _centaur_blind_recovery_case(15.0),
         "centaur_12au": _centaur_blind_recovery_case(12.0),
         "centaur_9au": _centaur_blind_recovery_case(9.0),
     }

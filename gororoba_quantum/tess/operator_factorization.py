@@ -1027,10 +1027,11 @@ def demodulated_track_bank_px(
 ) -> DemodulatedTrackBank:
     """Build deduplicated integer shift bank `(dx, dy)` across tangential lattice x radial-rate sheets (R-02).
 
-    Combines `n_radial_sheets` uniform line-of-sight velocity sheets `v_par in [-v_max, +v_max]` with zero-parameter
-    solar transverse gravitational acceleration `-0.5 * mu / r_0^3 * tau^2 * r_0`, keeping single-sector Chebyshev
-    residuals below `0.10 px` down to `r_0 = 12 au` (`n_radial_sheets = 5`) and admitting unbound hyperbolic bodies
-    when `max_speed_over_escape > 1.0`.
+    The ball `|v| <= v_max` splits into `n_radial_sheets` line-of-sight bins of equal width. A tangential velocity takes
+    every bin that meets its admissible radial range, at the bin center or at the end of that range, whichever is nearer
+    to zero, so every admissible radial velocity lies within half a bin width of a track. The tangential lattice keeps
+    the points inside the disk, as `velocity_grid` does. Solar gravity enters as `-0.5 * mu / r_0^3 * tau^2 * r_0`.
+    `max_speed_over_escape > 1.0` admits unbound bodies.
     """
     t_arr = np.asarray(times, dtype=np.float64)
     obs = np.asarray(obs_xyz, dtype=np.float64)
@@ -1080,15 +1081,10 @@ def demodulated_track_bank_px(
             v_max * (1.0 - 1.0 / float(n_radial_sheets)),
             n_radial_sheets,
         )
-        vel_rows: list[np.ndarray] = []
-        for ve_val, vn_val, room_val in zip(ve_flat, vn_flat, v_room_flat, strict=True):
-            admissible = sheets[np.abs(sheets) <= float(room_val) + 1.0e-15]
-            if admissible.size == 0:
-                admissible = np.array([0.0], dtype=np.float64)
-            tan_vec = float(ve_val) * east + float(vn_val) * north
-            for vp_val in admissible:
-                vel_rows.append(tan_vec + float(vp_val) * n_unit)
-        vel_3d = np.asarray(vel_rows, dtype=np.float64)
+        half_width = v_max / float(n_radial_sheets)
+        v_par = np.clip(sheets[None, :], -v_room_flat[:, None], v_room_flat[:, None])
+        rows, cols = np.nonzero(np.abs(sheets)[None, :] - half_width <= v_room_flat[:, None])
+        vel_3d = ve_flat[rows, None] * east + vn_flat[rows, None] * north + v_par[rows, cols, None] * n_unit
 
     tau = t_arr - float(t0)
     d_obs = obs - obs0[None, :]

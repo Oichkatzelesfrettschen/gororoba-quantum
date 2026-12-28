@@ -94,10 +94,11 @@ def bin_frames(
         "frames": len(paths),
         "accepted": int(ok.sum()),
         "bins": len(labels),
-        "bin_minutes": float(bin_minutes),
         "columns": list(columns),
         "rows": list(rows),
         "reference": Path(reference).name,
+        # Records pin the bytes of bins.json at the default width, so only another width enters the file.
+        **({} if bin_minutes == 180.0 else {"bin_minutes": float(bin_minutes)}),
     }
     (out / "bins.json").write_text(json.dumps(record, indent=1) + "\n")
     return record

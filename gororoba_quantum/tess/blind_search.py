@@ -27,8 +27,9 @@ KM_S_TO_AU_DAY = 86_400.0 / AU_KM
 # Heliocentric gravitational parameter (IAU 2015 nominal), km^3 s^-2.
 GM_SUN_KM3_S2 = 1.32712440018e11
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
-# Exact single-sector < 0.10 px Chebyshev linearity floor under rigid parallax+gravity demodulation (R-01),
-# and inner-Oort / Sednoid ceiling where 1 au reflex parallax remains ~0.19 px across a 24.97-day sector.
+# Ends of the outer grid (R-01). At 26 au the residual of rigid parallax and gravity demodulation is 0.103 px at
+# opposition and 0.096 px at quadrature over one sector (solar-system-quantum-bounds.md). At 1000 au the reflex motion
+# spans 4.2 px over 24.97 days, of which 0.027 px differs from uniform motion.
 RIGID_LINEARITY_FLOOR_AU: float = 26.0
 OUTER_OORT_CEILING_AU: float = 1000.0
 
