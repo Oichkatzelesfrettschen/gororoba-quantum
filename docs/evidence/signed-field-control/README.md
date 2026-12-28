@@ -12,6 +12,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `PREDICTION.md`: the prediction and its addendum, committed before the decisive runs.
 - `noise_area.py`, `fresh_disks.json`: the widened errors, and the 100 fresh disks that tested them.
 - `synthetic_record.json`, `real_record.json`: the retained records.
+- `held_inclination.py`, `PREDICTION-held-inclination.md`, `held_record.json`: the same galaxies with the inclination held.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
 
@@ -50,11 +51,62 @@ Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held r
 
 - D: stellar and gas position angles agree within 30 degrees on 32 of 40 galaxies; median difference 8.2 degrees. Passes the recorded threshold of 30 of 40.
 
+## The inclination held (measured)
+
+`held_inclination.py` fits the same 40 galaxies with the inclination of the axis ratio (`held_record.json`), against
+[PREDICTION-held-inclination.md](PREDICTION-held-inclination.md). Its items were committed before the fits they judge; the
+damped arms were committed before their fits, after the first three arms were read. The bound count was fixed after the held
+fits were read, so item M is a recount.
+
+| Fit | Agree within 30 degrees, all 40 | The 15 whose free fit the solver flags at a bound | The other 25 | Median difference, degrees | Galaxies at a bound |
+| --- | --- | --- | --- | --- | --- |
+| free (`real_record.json`) | 32 | 10 | 22 | 8.2 | 16 |
+| held at acos(b/a) | 31 | 9 | 22 | 4.9 | 13 |
+| held, disk of intrinsic ratio 0.2 | 31 | 9 | 22 | 4.9 | 11 |
+| drawn toward acos(b/a), 10 degrees wide | 32 | 10 | 22 | 6.5 | 17 |
+| free, extreme pixels damped | 33 | 11 | 22 | 5.0 | 13 |
+| held, extreme pixels damped | 33 | 11 | 22 | 4.1 | 6 |
+| held, 10 km/s added to each error alone | 31 | 9 | 22 | 5.4 | 11 |
+| held, damping loss alone | 32 | 10 | 22 | 3.9 | 8 |
+
+A galaxy is at a bound when a fitted value lies within 1e-5 of its range from the wall. The solver's own flag takes 1e-6 times
+the size of the bound or 1, and misses fits that stop just short; it gives 15 free and 7 held. The held count is 13 at every
+threshold from 1e-5 to 1e-3, 8 at 1e-6 and 7 at 1e-7. The drawn arm also widens every error by the noise area.
+
+| Item | Prediction | Result | Verdict |
+| --- | --- | --- | --- |
+| K, all 40, held | 31 to 35 | 31 | holds, at its edge |
+| L, the 15, held | 10 to 12 | 9 | fails, by one galaxy; of the 16 at a bound by the count above, 10 agree |
+| M, galaxies at a bound, held | at most 8 | 13 within 1e-5, 8 within 1e-6, 7 by the solver's flag | turns on the threshold: fails at 1e-5, chosen after the read, and holds at 1e-6 |
+| N, drawn against held | at most 1 apart | 1 | holds |
+| O, thick against held | at most 1 apart | 0 | holds |
+| P, 40 synthetic disks held 10 degrees off | median below 1 degree | 0.24, largest 1.45 | holds |
+| Q, stars of one galaxy with gas of another, held | 10 to 25 percent | 16 percent | holds; a random angle gives the same |
+| R, all 40, held and damped | at least 34 | 33 | fails, by one galaxy |
+| S, the 31 that agree when held, damped | at least 30 stay | 29 | fails, by one galaxy |
+
+- A held inclination brings no galaxy into agreement, and moves one out: 10213-12701, from 22.7 to 44.1 degrees. On these 40
+  galaxies, and for the values tried, a badly fitted inclination is not what parts stars from gas.
+- Holding it does not end the bounds. The speed and the turnover radius reach their walls instead: 13 galaxies against 16.
+- The angle of some galaxies depends on how misfits are counted. With 10 km/s added to each error and a misfit past 2 errors
+  counted by its size, four galaxies come into agreement and two leave it, so the damped fit is another choice and no plain
+  repair. The loss alone gives 32 and the 10 km/s alone 31, as expected if extreme velocities turn the angles, by a margin
+  of one galaxy.
+- Five galaxies agree under none of the eight fits: 10213-6102, 10214-12704, 10215-1902, 10215-6101 and 10217-1902. Whether
+  their gas turns apart from their stars or their fields defeat the disk model is open.
+- The median difference falls from 8.2 to 4.9 degrees when the inclination is held, which no item predicted.
+- On synthetic disks with noise and masked pixels, an inclination 10 degrees off leaves the angle alone (item P). That tests
+  the geometry, and no extreme pixels or weak rotation.
+- The held fits cost 2.4 percent more chi-square at the median. One held fit costs less than the free one, by 6 parts in a million, so
+  at least one free fit had stopped in a local minimum.
+- The width of 10 degrees, the noise area, the 10 km/s, the 2 errors and the threshold of 1e-5 are assumptions. The free fits
+  were known when the prediction was written, so this is a test on 40 known galaxies and no fresh sample.
+
 ## Limits
 
 - The on-sky axes are read as east and north from SPX_SKYCOO; the stellar and gas fields share those axes, so D cannot detect a mirrored axis convention. It is equally blind to a sign flip of both velocities: D shows that stars and
   gas turn the same way, and says nothing about the absolute sign.
-- In 15 of the 40 galaxies a fit stops at a bound of the inclination, speed or turnover radius, as the solver reports it.
+- In 15 of the 40 galaxies a free fit stops at a bound of the inclination, speed or turnover radius, as the solver reports it.
   Of those, 10 agree; of the other 25, 22 agree. Every fit converged. The inclination is fitted, and the value from the
   axis ratio is only recorded beside it.
 - The fit starts from four position angles, where `PREDICTION.md` names eight.
@@ -66,5 +118,6 @@ Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held r
 ```
 OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/signed_field.py --out docs/evidence/signed-field-control/synthetic_record.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/signed_field.py --real --out docs/evidence/signed-field-control/real_record.json
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/held_inclination.py --out docs/evidence/signed-field-control/held_record.json
 sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py
 ```
