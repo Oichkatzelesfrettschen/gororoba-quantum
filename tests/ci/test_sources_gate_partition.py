@@ -11,8 +11,8 @@ cover every tracked Python file the single sweep covered, and every process runs
 gate's exit status.
 
 The pull-request check `sh ci/pr_checks.sh types` reads the code directories and a named list of docs scripts, so
-its sources and the gate's differ. The gate's `scope` field in ci/gates.json states the difference, and the last
-tests hold that statement to the two commands.
+its sources and the gate's differ, and some evidence scripts are read by neither. The gate's `scope` field in
+ci/gates.json states the difference, and the last tests hold each sentence of that statement to the two commands.
 """
 
 from __future__ import annotations
@@ -21,9 +21,12 @@ import json
 import re
 import shlex
 import subprocess
+import tomllib
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+import manifest
 
 ROOT = Path(__file__).resolve().parents[2]
 GATE = "sources-122"
@@ -39,6 +42,11 @@ SINGLE_SWEEP = (
 )
 SINGLE_SWEEP_COLLISIONS = {"analyze", "common", "make_kernels", "runner"}
 # The roots under which the types lane of ci/pr_checks.sh names a docs script that the gate leaves out.
+ANALYSIS = "docs/evidence/a5-exceptional-fibers/scratch-runs/analysis/"
+OUTSIDE_THE_GATE = (
+    "docs/evidence/a5-exceptional-fibers/working/",
+    "docs/evidence/a5-exceptional-fibers/scratch-runs/",
+)
 LISTED_OUTSIDE_THE_GATE = (
     "docs/evidence/a5-exceptional-fibers/working/",
     "docs/archive/",
@@ -212,40 +220,129 @@ def gate_sources() -> set[str]:
     return {path for process in processes(gate_command()) for path in sources(process, files)[0]}
 
 
-def types_lane_docs_scripts() -> set[str]:
-    """The docs scripts that the types lane of ci/pr_checks.sh names, repository-relative."""
-    text = (ROOT / "ci" / "pr_checks.sh").read_text(encoding="utf-8")
+def lane_scripts(text: str) -> set[str]:
+    """The docs scripts that the types lane of a ci/pr_checks.sh text hands mypy, repository-relative.
+
+    The lane builds one list in the variable typed_files: a first double-quoted assignment and appends of the form
+    typed_files="$typed_files ...". Any other form (a nested case, an assignment that drops the earlier value, a
+    single-quoted value) is refused, since this reader would then differ from the shell.
+    """
     lane = text[text.index("\ntypes)") :]
     lane = lane[: lane.index(";;")]
-    words = [word for assigned in re.findall(r'typed_files="([^"]*)"', lane) for word in assigned.split()]
+    lines = [line.strip() for line in lane.splitlines() if not line.strip().startswith("#")]
+    if any(line.startswith("case ") for line in lines):
+        raise AssertionError("the types lane holds a nested case; lane_scripts reads one list only")
+    assigned = [line for line in lines if line.startswith("typed_files=")]
+    words: list[str] = []
+    for index, line in enumerate(assigned):
+        found = re.fullmatch(r'typed_files="([^"]*)"', line)
+        if found is None:
+            raise AssertionError(f"an assignment of typed_files in another form: {line[:80]}")
+        value = found.group(1).split()
+        if index and value[:1] != ["$typed_files"]:
+            raise AssertionError(f"an assignment that drops the earlier list: {line[:80]}")
+        words += [word for word in value if word != "$typed_files"]
+    if not any("mypy" in line and "$typed_files" in line for line in lines):
+        raise AssertionError("the types lane does not hand typed_files to mypy")
     return {word.removeprefix("../") for word in words if word.startswith("../docs/")}
 
 
-def test_the_gate_states_its_scope_against_the_types_lane() -> None:
-    manifest = json.loads((ROOT / "ci" / "gates.json").read_text(encoding="utf-8"))
-    scopes = [gate.get("scope") for gate in _gates(manifest) if gate["name"] == GATE]
+def types_lane_docs_scripts() -> set[str]:
+    return lane_scripts((ROOT / "ci" / "pr_checks.sh").read_text(encoding="utf-8"))
+
+
+def evidence_scripts() -> set[str]:
+    return {path for path in tracked_python_files() if path.startswith("docs/evidence/")}
+
+
+def gate_scope() -> str:
+    scopes = [gate.get("scope") for gate in manifest.gates(ROOT) if gate["name"] == GATE]
     _same(len(scopes), 1)
-    scope = scopes[0]
-    if not isinstance(scope, str) or "sh ci/pr_checks.sh types" not in scope:
-        raise AssertionError(f"the gate's scope does not name the types lane: {scope!r}")
-    _same([root for root in LISTED_OUTSIDE_THE_GATE if root not in scope], [])
+    if not isinstance(scopes[0], str):
+        raise AssertionError(f"the gate {GATE} states no scope")
+    return scopes[0]
+
+
+def test_the_scope_names_the_lane_and_every_root_it_speaks_of() -> None:
+    scope = gate_scope()
+    stated = ("sh ci/pr_checks.sh types", "in no workflow", "by neither command", ANALYSIS)
+    _same([text for text in stated + OUTSIDE_THE_GATE + LISTED_OUTSIDE_THE_GATE if text not in scope], [])
+
+
+def test_no_workflow_runs_the_gates() -> None:
+    workflows = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+    if not workflows:
+        raise AssertionError("no workflow file found")
+    running = [
+        workflow.name
+        for workflow in workflows
+        for line in workflow.read_text(encoding="utf-8").splitlines()
+        if not line.strip().startswith("#") and ("run_gates" in line or "premerge_gates" in line)
+    ]
+    _same(running, [])
 
 
 def test_the_types_lane_names_tracked_docs_scripts() -> None:
     listed = types_lane_docs_scripts()
-    if len(listed) < 50:
-        raise AssertionError(f"the types lane parser found {len(listed)} docs scripts")
+    if not listed:
+        raise AssertionError("the types lane parser found no docs script")
     _same(sorted(listed - set(tracked_python_files())), [])
 
 
-def test_the_gate_reads_evidence_scripts_that_the_types_lane_leaves_out() -> None:
-    alone = {path for path in gate_sources() - types_lane_docs_scripts() if path.startswith("docs/evidence/")}
-    if len(alone) < 100:
-        raise AssertionError(f"the gate alone reads {len(alone)} evidence scripts; the stated difference has closed")
+def test_the_gate_reads_every_evidence_script_outside_the_two_stated_directories() -> None:
+    # A directory that the gate's excludes newly drop shows here, whatever the types lane lists.
+    unread = evidence_scripts() - gate_sources()
+    _same(sorted(path for path in unread if not path.startswith(OUTSIDE_THE_GATE) or path.startswith(ANALYSIS)), [])
+    for root in OUTSIDE_THE_GATE:
+        if not any(path.startswith(root) for path in unread):
+            raise AssertionError(f"the gate reads all of {root}; the scope statement is stale")
 
 
-def test_a_listed_docs_script_outside_the_gate_lies_under_a_stated_root() -> None:
+def test_some_evidence_script_is_read_by_neither_command() -> None:
+    neither = evidence_scripts() - gate_sources() - types_lane_docs_scripts()
+    if not neither:
+        raise AssertionError("every evidence script is read by a command; the scope statement is stale")
+    _same(sorted(path for path in neither if not path.startswith(OUTSIDE_THE_GATE)), [])
+
+
+def test_the_gate_alone_reads_most_evidence_scripts() -> None:
+    evidence = evidence_scripts()
+    alone = (gate_sources() & evidence) - types_lane_docs_scripts()
+    if 2 * len(alone) <= len(evidence):
+        raise AssertionError(f"the gate alone reads {len(alone)} of {len(evidence)} evidence scripts")
+
+
+def test_each_stated_root_holds_a_listed_script_outside_the_gate() -> None:
     outside = types_lane_docs_scripts() - gate_sources()
-    if not outside:
-        raise AssertionError("the types lane names no docs script outside the gate; the scope statement is stale")
     _same(sorted(path for path in outside if not path.startswith(LISTED_OUTSIDE_THE_GATE)), [])
+    _same([root for root in LISTED_OUTSIDE_THE_GATE if not any(path.startswith(root) for path in outside)], [])
+
+
+def test_the_excludes_are_the_ones_this_reader_parses() -> None:
+    # sources() reads `--exclude PATTERN` alone; another spelling or a configured exclude would hide files from it.
+    command = gate_command()
+    for form in ("--exclude=", " -p ", " -m "):
+        if form in command:
+            raise AssertionError(f"the gate command uses {form.strip()}, which sources() does not read")
+    configured = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8")).get("tool", {}).get("mypy", {})
+    _same(configured.get("exclude"), None)
+
+
+def test_the_lane_reader_refuses_forms_it_cannot_read() -> None:
+    head = "\ntypes)\n"
+    tail = "\n\tmypy $typed_files\n\t;;\n"
+    good = head + '\ttyped_files="../docs/a.py ../results/b.py"\n\t# typed_files="../docs/no.py"\n'
+    good += '\ttyped_files="$typed_files ../docs/c.py"' + tail
+    _same(lane_scripts(good), {"docs/a.py", "docs/c.py"})
+    refused = (
+        head + '\ttyped_files="../docs/a.py"\n\ttyped_files="../docs/b.py"' + tail,
+        head + "\ttyped_files='../docs/a.py'" + tail,
+        head + '\tcase "$x" in\n\ta) typed_files="../docs/a.py" ;;\n\tesac' + tail,
+        head + '\ttyped_files="../docs/a.py"\n\tmypy ../docs/a.py\n\t;;\n',
+    )
+    for text in refused:
+        try:
+            lane_scripts(text)
+        except AssertionError:
+            continue
+        raise AssertionError(f"lane_scripts read a lane it cannot follow: {text!r}")
