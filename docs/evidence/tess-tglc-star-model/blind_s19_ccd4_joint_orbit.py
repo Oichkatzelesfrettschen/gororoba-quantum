@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import blind_s19_ccd4_sdss as d  # noqa: E402  # isort: skip
 
-from gororoba_quantum.tess import orbit_score  # noqa: E402  # isort: skip
+from tess import orbit_score  # noqa: E402  # isort: skip
 
 z, fit = d.z, d.fit
 SCALE = np.array([1, 1, 1, 1e-3, 1e-3, 1e-3])

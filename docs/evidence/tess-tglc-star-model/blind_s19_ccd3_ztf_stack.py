@@ -44,9 +44,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
-
-sys.path.append(str(ROOT))
-from gororoba_quantum.tess import reuse  # noqa: E402
+from tess import reuse  # noqa: E402
 
 T0 = 1828.6
 GM = 2.9591220828559115e-04  # au^3 day^-2

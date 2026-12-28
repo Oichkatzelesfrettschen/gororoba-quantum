@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from gororoba_quantum import parallel
+
+import parallel
 
 
 def folder() -> Path | None:

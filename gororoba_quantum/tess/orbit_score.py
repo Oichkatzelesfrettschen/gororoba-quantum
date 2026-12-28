@@ -6,15 +6,16 @@ change[i] @ q arcsec. The score is -max(T, 0)^2 / 2W with T and W summed over th
 leaves its stamp adds nothing.
 """
 
+import contextlib
+import importlib
 import math
 from typing import Any
 
 import numpy as np
 
-try:
-    import numba
-except ImportError:  # pragma: no cover - the NumPy form then does the work
-    numba = None
+numba: Any = None
+with contextlib.suppress(ImportError):
+    numba = importlib.import_module("numba")
 
 
 def reference(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
@@ -99,19 +100,19 @@ def _each(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
 
 
 prange = range if numba is None else numba.prange
-_compiled = None if numba is None else numba.njit(parallel=True, cache=False)(_loop)
-_compiled_each = None if numba is None else numba.njit(cache=False)(_each)
+_compiled: Any = None if numba is None else numba.njit(parallel=True, cache=False)(_loop)
+_compiled_each: Any = None if numba is None else numba.njit(cache=False)(_each)
 
 
 def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads: int = 1) -> Any:
     """The score of each trial on the given number of threads."""
-    arrays = [np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, trials)]
+    change, top, weight, trials = (np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, trials))
     if _compiled is None:
-        return reference(*arrays, step)
+        return reference(change, top, weight, trials, step)
     before = numba.get_num_threads()
     numba.set_num_threads(max(1, min(threads, numba.config.NUMBA_NUM_THREADS)))
     try:
-        return _compiled(*arrays, step)
+        return _compiled(change, top, weight, trials, step)
     finally:
         numba.set_num_threads(before)
 
@@ -119,4 +120,5 @@ def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads:
 def each_image(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
     """Numerator and weight of every image at one trial's place, as two rows; C-ordered float64 is not copied."""
     work = _each if _compiled_each is None else _compiled_each
-    return work(*(np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, q)), step)
+    change, top, weight, q = (np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, q))
+    return work(change, top, weight, q, step)

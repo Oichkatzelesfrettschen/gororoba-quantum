@@ -2,7 +2,8 @@
 
 import numpy as np
 import pytest
-from gororoba_quantum.tess import orbit_score, reuse
+
+from tess import orbit_score, reuse
 
 
 def require(condition):

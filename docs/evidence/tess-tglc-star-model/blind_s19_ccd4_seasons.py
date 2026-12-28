@@ -28,6 +28,7 @@ import numpy as np
 from astropy.coordinates import get_body_barycentric
 from astropy.time import Time
 from scipy.ndimage import map_coordinates
+from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
@@ -74,6 +75,19 @@ def stumpff(q):
     return c, np.where(small, 1 / 6 - q / 120, (root - np.sin(root)) / root**3)
 
 
+def bracketed(r, k, radial, alpha, t):
+    """The universal variable at time t from a bracket; the equation rises everywhere, so one root exists."""
+
+    def f(x):
+        c, s = stumpff(alpha * x * x)
+        return float(r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x - k * t)
+
+    far = math.copysign(1.0, t)
+    while f(far) * far < 0:
+        far *= 2
+    return brentq(f, min(0.0, far), max(0.0, far), xtol=1e-13, rtol=1e-14, maxiter=200)
+
+
 def kepler(place, velocity, dt):
     """Places of a bound orbit after dt days, by universal variables."""
     r, k = np.linalg.norm(place), math.sqrt(GM)
@@ -89,7 +103,7 @@ def kepler(place, velocity, dt):
         if np.abs(f / slope).max() < 1e-9:
             break
     else:
-        raise ArithmeticError("Kepler's equation did not converge")
+        x = np.array([bracketed(r, k, radial, alpha, t) for t in np.asarray(dt, float)])
     c, s = stumpff(alpha * x * x)
     return (1 - x * x * c / r)[:, None] * place + (dt - x**3 * s / k)[:, None] * velocity
 
