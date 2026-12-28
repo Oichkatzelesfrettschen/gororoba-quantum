@@ -50,7 +50,7 @@ change. The prediction record was merged before the one data request; no reader 
 
 ## Checks at the head that carries these dispositions
 
-- `pytest tests/ci/test_sources_gate_partition.py tests/test_tess_blind_s19_cross_search.py tests/test_tess_blind_s19_cross_data.py`: 71 passed before the last edit of the gate test; the gate test file alone, 17 passed after it.
-- The docs type gate (gate `sources-122` of `ci/gates.json`) exits 0 on the tree with the two repaired scripts; on `main` before this change it exits 1.
+- `pytest tests/ci/test_sources_gate_partition.py tests/test_tess_blind_s19_cross_search.py tests/test_tess_blind_s19_cross_data.py`: 71 passed.
+- The docs type gate (gate `sources-122` of `ci/gates.json`) exits 0 on this tree merged with `main` at `380d1e440`; on `main` before this change it exits 1.
 - Pinned ruff format and check, pinned mypy on the two changed test files, the spelling check and the Markdown link check pass.
 - Not run: `aer_width_sweep.py` itself (it needs the card's simulator), the other gates of `ci/gates.json`, and any outside read of the head that carries the subtraction control and the Advisor's corrections; the hosted round is that head's one outside reader.
