@@ -98,11 +98,12 @@ from diagnostic_experiments import (
 from experiment_optimizer import BudgetContract
 from experiments import (
     MIRROR_SUFFIX,
+    STANDALONE_CAMPAIGNS,
     Group,
     Member,
     all_experiment_groups,
     experiment_groups,
-    standalone_campaign_groups,
+    registered_names,
     tvd,
 )
 from packing import Replica
@@ -4220,14 +4221,12 @@ def check_pin_required(campaigns: list[str], groups: list[Group], pin: dict | No
 
 
 def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[Choice], dict[str, Any]]:
-    # The ET adapter constructs its complete family. Building every unrelated
-    # standalone circuit before backend discovery consumes time and memory
-    # without contributing a candidate to this opt-in family.
-    available_groups = [] if getattr(args, "family", None) == "et-row" and not args.groups else all_experiment_groups()
-    known = {group.name for group in available_groups}
-    unknown = sorted(set(args.groups or []) - known)
+    # Only the named groups are built: every other registered circuit costs time and memory and gives the plan no
+    # candidate. A family builds its own circuits, and a run that names no group takes the default suite below.
+    available_groups = all_experiment_groups(args.groups) if args.groups else []
+    unknown = sorted(set(args.groups or []) - {group.name for group in available_groups})
     if unknown:
-        raise LiveRunError(f"unknown experiment groups {unknown}; known: {sorted(known)}")
+        raise LiveRunError(f"unknown experiment groups {unknown}; known: {sorted(registered_names())}")
     discovery = discover_snapshots(
         service,
         args.backends,
@@ -4278,8 +4277,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             groups = experiment_groups()
         else:
             groups = [group for group in available_groups if group.name in args.groups]
-            standalone = {group.name for group in standalone_campaign_groups()}
-            campaigns = sorted(group.name for group in groups if group.name in standalone)
+            campaigns = sorted(group.name for group in groups if group.name in STANDALONE_CAMPAIGNS)
             if campaigns and len(groups) > 1:
                 raise LiveRunError(f"{campaigns[0]} requires an isolated campaign; cannot co-run with other groups")
             idle_campaigns = sorted(set(campaigns) & IDLE_CAMPAIGNS)
@@ -7170,6 +7168,11 @@ def _verified_replica_ideals(
     return laws
 
 
+def _recorded_group_names(record: dict[str, Any]) -> set[str] | None:
+    """The groups a record holds, or None for a record that lists none."""
+    return {str(group["group"]) for group in record.get("groups", []) if "group" in group} or None
+
+
 def _archived_entries(record: dict[str, Any], isas: dict[str, QuantumCircuit]) -> dict[str, list[Entry]]:
     """Rebuild logical entries from archived fused PUBs and their component map.
 
@@ -7178,7 +7181,7 @@ def _archived_entries(record: dict[str, Any], isas: dict[str, QuantumCircuit]) -
     to the unrelabeled base qubits through the recorded placement, matches the digest the plan
     took from the named compiled body.
     """
-    known_groups = [*all_experiment_groups(), *record_groups(record)]
+    known_groups = [*all_experiment_groups(_recorded_group_names(record)), *record_groups(record)]
     weights = {m.name: m.weights for g in known_groups for m in g.members}
     declared_bodies = {(g.name, m.name): m.replica_bodies for g in known_groups for m in g.members}
     declared_ideals = {
@@ -7278,7 +7281,7 @@ def collect(service: QiskitRuntimeService, run_dir: Path, *, actor_record_sha256
         return
     _require_record_instance(service, record, f"{run_dir}: collect")
     qpy_bytes = _archive_bytes(run_dir)
-    groups = {g.name: g for g in [*all_experiment_groups(), *record_groups(record)]}
+    groups = {g.name: g for g in [*all_experiment_groups(_recorded_group_names(record)), *record_groups(record)]}
     if (
         record.get("experiment_digest") != experiment_digest()
         or record.get("schema_version") != RECORD_SCHEMA_VERSION

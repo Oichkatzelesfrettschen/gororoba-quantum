@@ -7,13 +7,13 @@ Run under the card lock with an interpreter whose Aer lists GPU:
 import json
 import time
 
-import numpy as np
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
 from qiskit_aer.noise import NoiseModel, depolarizing_error
 
+# The seed is index 60 of docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json.
 # qubits, circuits, layers
-SIZES = ((6, 78, 300), (8, 24, 100), (10, 12, 40), (11, 12, 40), (12, 6, 30), (13, 2, 20))
+SIZES = ((6, 78, 100), (7, 40, 60), (8, 24, 40), (9, 12, 24), (10, 12, 12), (11, 6, 8))
 OPTIONS = {
     "cpu one at a time": {"device": "CPU", "max_parallel_threads": 6, "max_parallel_experiments": 1},
     "cpu six at a time": {"device": "CPU", "max_parallel_threads": 6, "max_parallel_experiments": 6},
@@ -23,12 +23,13 @@ OPTIONS = {
 }
 
 
-def layered(qubits: int, layers: int, rng: np.random.Generator) -> QuantumCircuit:
+def layered(qubits: int, layers: int) -> QuantumCircuit:
     circuit = QuantumCircuit(qubits)
     for layer in range(layers):
         for q in range(qubits):
             circuit.sx(q)
-            circuit.rz(float(rng.uniform(0, 6)), q)
+            # Any angle costs the same; an irrational step keeps the gates distinct.
+            circuit.rz(0.618033988749895 * (1 + q + qubits * layer) % 6, q)
         for q in range(layer % 2, qubits - 1, 2):
             circuit.cz(q, q + 1)
     circuit.measure_all()
@@ -39,16 +40,15 @@ def main() -> None:
     noise = NoiseModel()
     noise.add_all_qubit_quantum_error(depolarizing_error(0.001, 1), ["sx"])
     noise.add_all_qubit_quantum_error(depolarizing_error(0.005, 2), ["cz"])
-    rng = np.random.default_rng(1)  # angles of a timing load; no result depends on them
     for qubits, count, layers in SIZES:
-        circuits = [layered(qubits, layers, rng) for _ in range(count)]
+        circuits = [layered(qubits, layers) for _ in range(count)]
         reference = None
         for label, options in OPTIONS.items():
             times = []
             for _ in range(2):
                 simulator = AerSimulator(method="density_matrix", noise_model=noise, **options)
                 cpu, wall = time.process_time(), time.perf_counter()
-                result = simulator.run(circuits, shots=4096, seed_simulator=7).result()
+                result = simulator.run(circuits, shots=4096, seed_simulator=26418).result()
                 times.append((time.perf_counter() - wall, time.process_time() - cpu))
                 if not result.success:
                     raise RuntimeError(f"{qubits} qubits, {label}: {result.status}")

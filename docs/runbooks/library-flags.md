@@ -26,7 +26,7 @@ measured recommendation cites its document.
 | scipy 1.18.1 BLAS | `blas`/`lapack` 3.12.0 through the same system provider | `scipy.show_config()` |
 | torch 2.14.1 | built against Intel MKL 2026.0, OpenMP 202111, CUDA runtime 13.4, CPU capability AVX2; `torch.get_num_threads()` returns 6 | `torch.__config__.show()` |
 | jax 0.9.0 | jaxlib is a self-built CPU wheel; `jax.default_backend()` returns `cpu` and logs that no CUDA-enabled jaxlib is installed | `import jax` |
-| qiskit-aer 0.17.2 | devices `CPU` and `GPU` (CUDA Thrust build, cuStateVec path) | `AerSimulator().available_devices()`; [custatevec.md](../notes/build_host/custatevec.md) |
+| qiskit-aer, system Python 0.18.4 | devices `CPU` and `GPU` (CUDA Thrust build, cuStateVec path); the pinned environment holds 0.18.2, `CPU` only | `AerSimulator().available_devices()`; [custatevec.md](../notes/build_host/custatevec.md) |
 
 OpenBLAS is the BLAS on every substrate the repository uses: the build host
 through `blas-openblas`, and Kaggle, Azure and the hosted CI runners through the
@@ -58,7 +58,7 @@ site-packages: pacman's "Required By" misses direct links.
 | `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096` | static TLS room for the Qiskit and Aer extensions | [AGENTS.md](../../AGENTS.md) | always when importing qiskit | an import failure without it on the target interpreter | verified |
 | `MPLBACKEND=Agg` | non-interactive matplotlib backend | `matplotlib/__init__.py` reads it; `ci/pr_checks.sh`, `kaggle_kernel/kernel_main.py` set it | `Agg` for every script and CI lane | none; the installed default is `qtagg` | verified |
 
-## qiskit 2.5.2 and qiskit-aer 0.17.2
+## qiskit 2.6.2 and qiskit-aer 0.18.2
 
 Uses: `transpile` and pass managers in `gororoba_quantum/` and `live_run.py`;
 Aer noise simulation in `local_compute.py`, `calibration_snapshot.py` and the
@@ -68,22 +68,37 @@ Kaggle kernel.
 |---|---|---|---|---|---|
 | `transpile(optimization_level=)` | default is 2 when `None`, or the `transpile_optimization_level` entry of the user config | `qiskit/compiler/transpiler.py` | pass the level explicitly in every record-producing call | routed CZ count at levels 2 and 3 over three seeds on the target circuit; [simulation-cost-levers.md](simulation-cost-levers.md) retains one such comparison (786 to 799 CZ at level 3) | verified |
 | `transpile(seed_transpiler=)` | when `None`, `QISKIT_TRANSPILER_SEED` or the `transpiler_seed` user-config entry applies, else the transpiler is unseeded | `qiskit/compiler/transpiler.py` | a QRNG-drawn value per [AGENTS.md](../../AGENTS.md) Seeds | two seeds giving different CZ counts, which makes the seed part of the record | verified |
-| `transpile(num_processes=)` | process count for multi-circuit transpiles; `QISKIT_NUM_PROCS` and `QISKIT_PARALLEL` also read | signature of `transpile`; `grep` of `qiskit/` for `QISKIT_` | 1 inside a `parallel.py` worker | wall time of a 100-circuit transpile at 1 and 6 processes | verified, unmeasured |
+| `transpile(num_processes=)`, `QISKIT_PARALLEL` | process count for multi-circuit transpiles; with `QISKIT_PARALLEL` unset the answer depends on order: reading `multiprocessing.get_start_method()` first turned `should_run_in_parallel()` from False to True on Python 3.14; set the variable explicitly | signature of `transpile`; `grep` of `qiskit/` for `QISKIT_` | 1 inside a `parallel.py` worker | wall time of a 100-circuit transpile at 1 and 6 processes | verified, unmeasured |
 | `QISKIT_SABRE_ALL_THREADS` | Sabre uses all threads | name present in `qiskit/` sources; behavior unread | leave unset | unverified | unverified |
 | `AerSimulator(method=)` | `automatic`, `statevector`, `density_matrix`, `stabilizer`, `matrix_product_state`, `extended_stabilizer`, `unitary`, `superop`, `tensor_network` | `AerSimulator().available_methods()` | `statevector` for dynamic circuits of 7 active qubits under noise; `density_matrix` only as the cross-check | [simulation-cost-levers.md](simulation-cost-levers.md): statevector restricted 3.4 ms per shot, density_matrix restricted 181 ms per shot | verified, measured there |
-| `device` | `CPU` or `GPU` | `available_devices()` | `CPU` below 20 qubits | GPU lost at 7 qubits (54.6 against 36 ms per shot, [substrates.md](../notes/kaggle/substrates.md)); cuStateVec won 1.25x at 20 qubits and 1.18x at 26 ([custatevec.md](../notes/build_host/custatevec.md)) | verified, measured there |
+| `device` | `CPU` or `GPU` | `available_devices()` | statevector trajectories: `CPU` below 20 qubits; static density matrices: see the width table of [live-run-cost](../evidence/live-run-cost/RESULT.md), where the card wins from 7 qubits | GPU lost at 7 qubits on trajectories (54.6 against 36 ms per shot, [substrates.md](../notes/kaggle/substrates.md)); cuStateVec won 1.25x at 20 qubits and 1.18x at 26 ([custatevec.md](../notes/build_host/custatevec.md)) | verified, measured there |
 | `cuStateVec_enable` | cuStateVec path on GPU; raises with `batched_shots_gpu=True` per the build-host note | `AerSimulator` options; [custatevec.md](../notes/build_host/custatevec.md) | on only at 20 qubits or more | the 1-qubit if_else circuit costs 2x per shot with it | verified, measured there |
 | `max_parallel_threads` | OpenMP core cap; 0 means all cores | docstring in `qiskit_aer/backends/aer_simulator.py` | `GOROROBA_WORKERS` for the job; 1 inside a pool worker (`aer_delay_sentinels.py` uses 1) | per-shot time at 1, 6 and 12 threads on a 20-qubit statevector | verified, unmeasured |
-| `max_parallel_experiments` | experiments in parallel up to the thread cap; 0 means the cap; the docstring states default 1 | same docstring | 0 for a batch of many circuits ([simulation-cost-levers.md](simulation-cost-levers.md) keeps it within one call because seeds are positional) | bit-identity of counts against the serial call | verified |
+| `max_parallel_experiments` | circuits of one call simulated at once, up to the thread cap; default 1, and 0 means the cap | `local_compute.circuit_slots` | the thread cap for a CPU density-matrix batch (`parallel_experiments` 0 in the policy), 1 for trajectories and for the GPU | 78 six-qubit circuits under load: 2.8 s at six circuits against 9.0 to 17.9 s one at a time on 12 threads, equal counts ([live-run-cost](../evidence/live-run-cost/RESULT.md)) | measured |
 | `max_parallel_shots` | shots in parallel; the docstring says it cannot run beside parallel experiments | same docstring | 1 for seed-stable single-circuit calls (`calibration_snapshot.py` sets it) | counts that change with the thread count | verified |
 | `statevector_parallel_threshold` | qubit count above which one statevector uses OpenMP; default 14 | docstring and `AerSimulator().options` | default | time per gate at 13 to 16 qubits at 1 and 6 threads | verified, unmeasured |
-| `fusion_enable`, `fusion_max_qubit`, `fusion_threshold` | gate fusion; statevector defaults 5 and 14, density_matrix 2 and 7 | table in the `AerSimulator` docstring | defaults | circuit time with fusion off and `fusion_max_qubit` 3 to 6 | verified, unmeasured |
+| `fusion_enable`, `fusion_max_qubit`, `fusion_threshold` | gate fusion; statevector defaults 5 and 14, density_matrix 2 and 7 | table in the `AerSimulator` docstring | defaults | circuit time with fusion off and `fusion_max_qubit` 3 to 6 | measured at 6 qubits: off and 1 to 4 gave equal counts and CPU times of 13.0 to 14.7 s |
 | `precision` | `double` default | `AerSimulator().options` | `double` for any record | none; single precision changes bits | verified |
 | `seed_simulator` | circuit `k` of one run draws seed `seed_simulator + 2113 k` | [simulation-cost-levers.md](simulation-cost-levers.md) (Aer source cited there) | one Aer call per planning choice | changed counts when choices merge into one batch | verified there |
 | `max_memory_mb` | state-memory cap; an error when exceeded | docstring | leave unset beside a cgroup `MemoryMax` | none | verified |
 | `enable_truncation` | drops qubits that do not affect the outcome; default True | docstring | default | n/a | verified |
 | shot branching | drops a mid-circuit measurement's readout channel | [simulation-cost-levers.md](simulation-cost-levers.md) | never enabled | n/a | measured there |
 | `exqalibur`, `samplomatic`, `qiskit-ibm-runtime` 0.50.0 | Rust extensions and the client-side Sampler | [AGENTS.md](../../AGENTS.md) Qiskit skills | follow the migrate skill | n/a | no knob read |
+
+### Reading and moving circuits
+
+Qiskit stores standard gates, barriers, delays, measurements and resets in Rust. The Python side pays when it asks for an
+object. Costs and controls: [live-run-cost](../evidence/live-run-cost/RESULT.md).
+
+| Expression | What it does | Use in its place |
+|---|---|---|
+| `instruction.operation` | builds a new Python gate at each read | `instruction.name`, `.params`, `.is_control_flow()`, `.is_standard_gate()`, `.is_parameterized()`; `.operation` for a control-flow body or a delay's duration |
+| `circuit.data[k]` in a loop | builds a view and one instruction per index | `data = list(circuit.data)` once |
+| `circuit.find_bit(q).index` in a loop | a Python call and a location object per bit | one dictionary from `circuit.qubits` |
+| `circuit.append(instruction)` on valid instructions | broadcasting and parameter checks again | `packing._keep`, which calls `_append` |
+| `circuit.data = [...]` | one `append` per item | `copy_empty_like()` and `_append` |
+| `PassManager.run(list)` | may start processes | `num_processes=1` inside a worker or for short circuits |
+| one `thermal_relaxation_error` per delay | a new error, id and serialization each | one per distinct duration and qubit (`local_compute._memoized_passes`) |
 
 ## numpy, scipy, threadpoolctl
 

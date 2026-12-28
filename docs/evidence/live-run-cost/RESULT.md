@@ -6,14 +6,15 @@ Prediction: [PREDICTION.md](PREDICTION.md). CPU time decides, since wall time de
 ## Verdict
 
 The prediction holds. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
-at the same moment on one calibration:
+together on one calibration:
 
-| | Original | Changed |
-|---|---|---|
-| User CPU time | 713 s | 249 s |
-| Wall time | 10 min 48 s | 4 min 41 s |
-| Peak memory | 3.11 GB | 2.16 GB |
+| | Original | Six mechanisms | And named groups only | Original beside it |
+|---|---|---|---|---|
+| User CPU time | 713 s | 249 s | 224 s | 725 s |
+| Wall time | 10 min 48 s | 4 min 41 s | 5 min 12 s | 10 min 54 s |
+| Peak memory | 3.11 GB | 2.16 GB | 2.17 GB | 3.18 GB |
 
+Each changed run started with the original run beside it, so columns one and two form a pair, as do three and four.
 `isa.qpy.sha256` is equal. In `record.json` every circuit, placement, score and predicted number is equal; the fields
 that differ are times, the commit, the run id and digest, Aer's thread report and the declared
 `parallel_experiments`.
@@ -30,22 +31,29 @@ that differ are times, the commit, the run id and digest, Aer's thread report an
 | Aer ran one 6-qubit circuit at a time on 12 threads | circuits side by side, one thread each | one simulation 120, 46; wall 109, 20 | equal counts |
 | The process pool restarted when the item count changed, 13 times in one run | one pool of the process budget | inside the full run | equal order |
 
+| A run of one campaign built all 43 registered groups, the standalone ones twice | a registry builds the named groups | inside the full run | equal |
+
 The first six rows come from one captured planning input, original and changed code in separate processes.
 
 ## Processor against graphics card
 
-Noisy density matrices of synthetic circuits, Aer 0.18.4 with CUDA, RTX 4070 Ti, 4,096 shots, best of two runs
-(`aer_width_sweep.py`; exploratory, stopped by its time limit before 11 qubits):
+Noisy density matrices of synthetic circuits, Aer 0.18.4 with CUDA, RTX 4070 Ti, 4,096 shots, better of two runs, load
+average 34 to 43 (`aer_width_sweep.py`; exploratory). Seconds of wall time, with CPU time in parentheses:
 
-| Qubits | Circuits | CPU, one at a time | CPU, six at a time | GPU, cuStateVec | Counts |
+| Qubits | Circuits | CPU, one at a time | CPU, six at a time | GPU | GPU, cuStateVec |
 |---|---|---|---|---|---|
-| 6 | 78 | 17.2 s | 7.0 s | 10.1 s | equal |
-| 8 | 24 | 16.4 s | 3.7 s | 1.8 s | equal |
-| 10 | 12 | 13.0 s | 14.3 s | 1.1 s | equal |
+| 6 | 78 | 14.6 (9.6) | 8.0 (9.9) | 6.7 (4.6) | 8.5 (4.1) |
+| 7 | 40 | 9.1 (9.0) | 2.9 (10.9) | 1.6 (1.7) | 1.7 (1.5) |
+| 8 | 24 | 2.8 (6.7) | 5.5 (6.4) | 2.0 (0.9) | 2.7 (0.9) |
+| 9 | 12 | 9.4 (8.9) | 4.3 (8.6) | 0.7 (0.3) | 0.7 (0.4) |
+| 10 | 12 | 18.0 (20.0) | 9.7 (19.5) | 0.5 (0.3) | 0.4 (0.4) |
+| 11 | 6 | 22.0 (29.7) | 12.7 (28.4) | 0.5 (0.4) | 0.4 (0.4) |
 
-Single precision on the card was slower at each width and changed the counts. `GPU_MIN_ACTIVE_QUBITS` is 11, and the
-pinned environment's Aer has no CUDA build, so no run takes the card today. The sweep suggests a threshold of 8.
-A change waits for a CUDA build under the repository's Aer identity check and a sweep on captured circuits.
+CPU and GPU gave equal counts at one seed in double precision at every width. Single precision changed the counts at 7,
+9 and 11 qubits and was no reliable gain. An earlier sweep with longer circuits put the CPU ahead at 6 qubits (7.0 s
+against 10.1 s), so 6 qubits is near the crossover in wall time. `GPU_MIN_ACTIVE_QUBITS` is 11, and the pinned
+environment's Aer has no CUDA build, so no run takes the card today. A threshold of 7 or 8 fits these sweeps. The change
+waits for a CUDA build under the repository's Aer identity check and a sweep on captured circuits.
 
 ## Limits
 

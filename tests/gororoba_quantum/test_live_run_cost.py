@@ -13,6 +13,7 @@ from qiskit_aer.noise.passes import RelaxationNoisePass
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gororoba_quantum"))
 
+import experiments
 import live_run
 import local_compute
 import packing
@@ -148,3 +149,28 @@ def test_one_pool_serves_calls_of_different_length(monkeypatch: pytest.MonkeyPat
         require(os.environ["GOROROBA_WORKERS"] != "1", "the caller took the worker's one-slot budget")
     finally:
         parallel._shutdown()
+
+
+def test_a_named_group_builds_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    built: list[str] = []
+    build = experiments._build
+
+    def recorded(name: str) -> experiments.Group:
+        built.append(name)
+        return build(name)
+
+    monkeypatch.setattr(experiments, "_build", recorded)
+    groups = experiments.all_experiment_groups(["qubit_baseline", "readout_delay", "absent"])
+    require([group.name for group in groups] == ["qubit_baseline", "readout_delay"], "the named groups differ")
+    require(built == ["qubit_baseline", "readout_delay"], "an unnamed group was built")
+
+
+def test_a_builder_must_return_its_registered_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(experiments.STANDALONE_CAMPAIGNS, "readout_delay", ("qubit_baseline", "qubit_baseline_group"))
+    with pytest.raises(ValueError, match="registered as readout_delay"):
+        experiments.all_experiment_groups(["readout_delay"])
+
+
+def test_a_record_names_the_groups_its_collection_builds() -> None:
+    require(live_run._recorded_group_names({"groups": [{"group": "design_a"}]}) == {"design_a"}, "a group was lost")
+    require(live_run._recorded_group_names({}) is None, "a record without groups must build every group")

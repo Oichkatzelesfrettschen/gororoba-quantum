@@ -354,7 +354,7 @@ def _record(choice: live_run.Choice) -> tuple[dict[str, Any], dict[str, QuantumC
 def test_archived_entries_restore_the_replica_ideals_and_refuse_a_changed_one(
     planned: live_run.Choice, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: [_group()])
+    monkeypatch.setattr(live_run, "all_experiment_groups", lambda names=None: [_group()])
     record, isas = _record(planned)
     restored = {e.name: e for e in live_run._archived_entries(record, isas)["synthetic_composite"]}
     for entry in planned.entries:
