@@ -61,11 +61,9 @@ and holds for the other four. A test keeps the energy case as an expected failur
 ## One public file
 
 (19) Fortuna from the second phase of the Small Main-belt Asteroid Spectroscopic Survey (Bus and Binzel), NASA Planetary
-Data System, DOI
-10.26033/fj1d-vb37 (the archive's citation). A web search summary reports that the US data catalog labels the data set US
-government public domain; the catalog entry does not load here, and the archive's resource page and bundle description
-state no license. The survey divided it by the solar analog HD 28099, as
-the row for this spectrum in the bundle's parameter table (`ccd_spectra_param_table_tab`, sha256
+Data System, DOI 10.26033/fj1d-vb37 (the archive's citation). A web search summary reports that the US data catalog
+labels the data set US government public domain; the catalog entry does not load here, and the archive's resource page
+and bundle description state no license. The survey divided it by the solar analog HD 28099, as the row for this spectrum in the bundle's parameter table (`ccd_spectra_param_table_tab`, sha256
 `62b5ea59d52e41bfd7d6d7faba014557608ce3ca6f4cc4835cb48b3d9816eb71`) states; the bundle description names it
 Hyades 64. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
 writes `public.json` with the file's sha256.
@@ -77,15 +75,15 @@ writes `public.json` with the file's sha256.
 | slope | 0.75 +- 0.03 percent per 1000 Angstrom | -3 to 3 |
 
 P1 holds. The errors are formal: they assume independent points and the Gaussian and straight-line model. This is one
-spectrum against wide ranges, not an independent measurement of the asteroid. The bundle description states a step of 0.0025 micron and a
-resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by an unmeasured
-factor. No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel
+spectrum against wide ranges, not an independent measurement of the asteroid. The bundle description states a step of
+0.0025 micron and a resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by
+an unmeasured factor. No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel
 energies under stated terms.
 
 ## Limits
 
 - No response matrix, no grouping of channels and one line of fixed width.
-- Line energy, band depth and band center have coverage checks and no planted defect of their own.
+- Line energy has a coverage check and no planted defect that a test catches.
 - A development look on seed value 0 (exploratory) refused every band fit, because the rank test compared columns of
   very different size. The rank test was repaired before the recorded run. The code and the record share one commit,
   so the history does not show that order. The look draws seed value 0, the record seed value 1.
