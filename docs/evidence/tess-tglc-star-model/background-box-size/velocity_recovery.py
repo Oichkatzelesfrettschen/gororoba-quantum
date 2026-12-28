@@ -61,12 +61,12 @@ def detection(score, limit, n, within):
     return hit, int(hit and n > 0 and within == n)
 
 
-def trajectory(row, w, centre, offset, bounds, site, rate, times, live, project):
+def trajectory(row, w, center, offset, bounds, site, rate, times, live, project):
     """Match the stored bank entry and test its integer shifts against the continuous plant."""
     if row is None:
         return 0, 0, np.nan, 0, np.nan
     x, y, _, d = site
-    direction = b._unit(*w.all_pix2world(centre[None], 0)[0])
+    direction = b._unit(*w.all_pix2world(center[None], 0)[0])
     east, north = b.s19._tangent(direction)
     (dist,) = [a for a in b.distance_grid() if f"{a:.3f}" == row["delta_au"]]
     (v,) = [
@@ -74,7 +74,7 @@ def trajectory(row, w, centre, offset, bounds, site, rate, times, live, project)
         for a in b.velocity_grid(direction, dist, times[-1] - times[0])
         if f"{a @ east:.6e}" == row["v_east_au_day"] and f"{a @ north:.6e}" == row["v_north_au_day"]
     ]
-    shift = np.rint(project(w, direction, dist, v) - centre)
+    shift = np.rint(project(w, direction, dist, v) - center)
     pick = shift + [int(row["column"]), int(row["row"])] - offset
     obj = b._unit(*w.all_pix2world((np.array([x, y]) - offset)[None], 0)[0])
     true = project(w, obj, d, b.east_velocity(obj, d, rate))
@@ -131,7 +131,7 @@ def _extract(field, root, out):
         key = f"{i},{j}"
         x0, y0, x1, x2, y1, y2 = b.core_geometry(i, j, 2048, 2048)
         w = frame.slice((slice(y1, y2), slice(x1 + 44, x2 + 44)))
-        centre = np.array([x0 - x1 + 127.5, y0 - y1 + 127.5])
+        center = np.array([x0 - x1 + 127.5, y0 - y1 + 127.5])
         offset = np.array([45 + x1, 1 + y1])
         bounds = np.array([x2 - x1, y2 - y1])
         blank = nearest(forward[key], x, y)
@@ -139,7 +139,7 @@ def _extract(field, root, out):
         for group, rate in ((zero[key], 0), (moving[key], rates[x, y])):
             row = nearest(group, x, y)
             score = float(row["value"]) if row else np.nan
-            same, n, worst, within, dist = trajectory(row, w, centre, offset, bounds, site, rate, t, live, project)
+            same, n, worst, within, dist = trajectory(row, w, center, offset, bounds, site, rate, t, live, project)
             hit, strict = detection(score, limit, n, within)
             if rate == 0:
                 keys = "score hit blank true_shell n worst within2 selected_distance".split()

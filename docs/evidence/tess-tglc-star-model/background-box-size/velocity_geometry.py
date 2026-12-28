@@ -54,8 +54,8 @@ def geometry(field, root, workers, flip=False):
         i, j = index % 8, index // 8
         x0, y0, x1, x2, y1, y2 = b.core_geometry(i, j, 2048, 2048)
         w = b.frame_wcs(fits.Header.fromstring(header)).slice((slice(y1, y2), slice(x1 + 44, x2 + 44)))
-        centre = np.array([x0 - x1 + 127.5, y0 - y1 + 127.5])
-        direction = b._unit(*w.all_pix2world(centre[None], 0)[0])
+        center = np.array([x0 - x1 + 127.5, y0 - y1 + 127.5])
+        direction = b._unit(*w.all_pix2world(center[None], 0)[0])
         trials = []
         for x, y, _, d in sites[4 * index : 4 * index + 4]:
             pixel = np.array([x - 45 - x1, y - 1 - y1])
@@ -71,7 +71,7 @@ def geometry(field, root, workers, flip=False):
                 continue
             speeds = b.velocity_grid(direction, dist, t[-1] - t[0])
             shifts = np.stack(
-                [s for _, s in b.projected_tracks(w, t, p, t0, p0, direction, dist, speeds, centre, True)]
+                [s for _, s in b.projected_tracks(w, t, p, t0, p0, direction, dist, speeds, center, True)]
             )
             for k, (_, _, _, keep, aim) in enumerate(trials):
                 if not flags[k, shell, 1]:
