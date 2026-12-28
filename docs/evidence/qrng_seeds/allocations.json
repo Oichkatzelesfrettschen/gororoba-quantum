@@ -2367,6 +2367,13 @@
    "value": 16219,
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 6
+  },
+  {
+   "path": "docs/evidence/live-run-cost/aer_width_sweep.py",
+   "name": "seed_simulator",
+   "value": 26418,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
+   "index": 60
   }
  ],
  "runtime": [

@@ -137,7 +137,9 @@ def environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Any:
     monkeypatch.setattr(live_run, "take_snapshot", lambda *args: snapshot)
     monkeypatch.setattr(live_run, "calibration_values", lambda circuits, target, props: {"fixture": props.fingerprint})
     monkeypatch.setattr(live_run, "_distribution", lambda *args: pytest.fail("dense probability allocation reached"))
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: pytest.fail("dense ideal construction reached"))
+    monkeypatch.setattr(
+        live_run, "all_experiment_groups", lambda names=None: pytest.fail("dense ideal construction reached")
+    )
     monkeypatch.setattr(family, "_approval_registry", lambda: tmp_path / "approval-registry", raising=False)
 
     def sampler(
@@ -918,7 +920,9 @@ def test_actor_marker_refuses_legacy_dispatch_without_anchor(
     if mutation == "schema_and_family":
         record["schema_version"] = 7
     live_run.write_json(run, record)
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: pytest.fail("legacy dense dispatch reached"))
+    monkeypatch.setattr(
+        live_run, "all_experiment_groups", lambda names=None: pytest.fail("legacy dense dispatch reached")
+    )
     with pytest.raises(live_run.LiveRunError, match="anchor"):
         live_run.collect(environment, run)
     with pytest.raises(adjudicate.AdjudicationError, match="SHA-256"):
