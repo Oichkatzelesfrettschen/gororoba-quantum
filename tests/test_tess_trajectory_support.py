@@ -63,6 +63,10 @@ def test_outer_mask():
     cube[:, :, 16] = np.nan
     require(ts.gv.detect(cube, t, bank) is None, "whole window")
     require(ts.footprint(cube, t, bank) is not None, "aperture")
+    cube[:, 28, 28] = np.nan
+    require(ts.footprint(cube, t, bank) is not None, "0.506 of profile")
+    cube[:, 28, 29] = np.nan
+    require(ts.footprint(cube, t, bank) is None, "0.403 of profile")
     cube[:, 24:33, 24:33] = np.nan
     require(ts.footprint(cube, t, bank) is None, "missing source")
 
@@ -73,7 +77,7 @@ def rank(controls, z):
 
 
 def check_site(site, kind):
-    bright = kind in ("development", "transfer", "repeat")
+    bright = kind in ("development", "transfer", "repeat", "wings")
     rows = site["rows"]
     if site["status"] in ("unavailable", "calibration_support"):
         require(not rows and "blank" not in site, "unavailable")
@@ -116,8 +120,43 @@ def check_site(site, kind):
             require(path["localized"] is (ref <= 1.5) and path["trajectory"] is (max(peak, ref) <= 1.5), "path")
 
 
+def check_inputs(groups):
+    reference = json.loads(ts.gv.frozen("phase-fixed.json", ts.ph.DIGESTS["fixed"]))["inputs"]
+
+    def schedule(d):
+        return {**d, "bins": [(b["count"], b["tdb_minus_2457000"]) for b in d["bins"]]}
+
+    baseline = schedule(reference)
+    for group in groups:
+        require("inputs" in group and schedule(group["inputs"]) == baseline, "exposure schedule")
+        for b in group["inputs"]["bins"]:
+            digest = b["filenames_and_pixels_sha256"]
+            require(len(digest) == 64 and bytes.fromhex(digest).hex() == digest, "pixel digest")
+
+
+def test_masks_and_inputs():
+    site_data = json.loads((ROOT / "support.json").read_bytes())
+    check_inputs([site_data])
+    with pytest.raises(ValueError, match="schedule"):
+        check_inputs([{}])
+    sites = records("transfer")
+    ids = [7, 14, 15, 47, 54, 62]
+    require([s["site"] for s in sites if s["expanded"]] == ids, "transfer branch")
+    require([s["site"] for s in records("repeat") if s["expanded"]] == [55], "repeat branch")
+    require(site_data["positions"] == [list(ts.sites()[0][i]) for i in ids], "mask positions")
+    for i, row, n, m in zip(ids, site_data["counts"], [5, 0, 5, 0, 0, 8], [24, 5, 24, 23, 24, 24], strict=True):
+        require(row["site"] == i and len(row["whole"]) == n and len(row["footprint"]) == m, "diagnostic")
+        require(set(row["whole"]).issubset(row["footprint"]), "coverage")
+        if m >= 12:
+            require(row["footprint"] == sites[i]["bins"], "transfer coverage")
+        else:
+            require(sites[i]["status"] == "unavailable", "support floor")
+
+
 def records(kind):
     data = json.loads((ROOT / f"{kind}.json").read_bytes())
+    check_inputs(data)
+    require(all(len(g["results"]) == len(g["positions"]) for g in data), "batch")
     sites = [s for g in data for s in g["results"]]
     centers = ts.sites()
     extra = centers[1][80:]
@@ -126,6 +165,7 @@ def records(kind):
         "development": ts.ph.centers(),
         "transfer": centers[0],
         "repeat": centers[1][16:80],
+        "wings": centers[1][16:80],
         "population": centers[1][:16],
         "blanks": extra,
         "spread": spread,
@@ -156,7 +196,7 @@ def joint(row, method="wide"):
     return p["trajectory"] and p["velocity_error_px_day"] <= 0.5568412831362575
 
 
-@pytest.mark.parametrize("kind,counts", [("transfer", (244, 244)), ("repeat", (242, 244))])
+@pytest.mark.parametrize("kind,counts", [("transfer", (244, 244)), ("repeat", (242, 244)), ("wings", (242, 244))])
 def test_bright(kind, counts):
     sites = records(kind)
     for phase, total in zip(("fixed", "swapped"), counts, strict=True):
@@ -219,3 +259,53 @@ def test_development_replays_original_peaks():
                 require(joint(b), "development")
                 count += 1
         require(count == 136, "detections")
+
+
+@pytest.mark.parametrize("key", ["velocity_error_px_day", "max_error_px"])
+def test_path_mutations(key):
+    dt = np.array([-1.0, 0.0, 1.0, 0.0])
+    bank = np.zeros((1, 7, 2))
+    bank[0, 3:] = np.array([[0.1, 0], [0, 0.7], [0.3, 0], [0.2, 0]]) + [0.31, -0.19]
+    job = (0, None, None, bank, np.zeros((1, 4, 2)), np.arange(3), dt[:3], dt)
+    path = {"velocity_error_px_day": 0.1, "max_error_px": 0.7, "reference_error_px": 0.2}
+    row = dict(
+        motion=0,
+        raw=dict(motion=0, offset=[0, 0]),
+        par=None,
+        name="fixed",
+        outcome="detected",
+        audit=dict(raw=path, wide=path.copy()),
+    )
+    site = dict(rows=[row], site=0, bins=[0, 1, 2])
+    ts.check_paths(job, site, "transfer")
+    row["audit"]["wide"][key] += 0.01
+    with pytest.raises(ValueError, match="path errors"):
+        ts.check_paths(job, site, "transfer")
+
+
+def test_guard_decisions():
+    lost = saved = 0
+    for phase in ("fixed", "swapped"):
+        prior = json.loads(ts.gv.frozen(f"phase-{phase}.json", ts.ph.DIGESTS[phase]))
+        for site in prior["sites"]:
+            for r in site["rows"]:
+                if r.get("fit", {}).get("valid"):
+                    rejected = r["correction"] > ts.LIMIT
+                    saved += int(rejected and r["fit"]["error"] <= ts.LIMIT < r["raw_error"])
+                    lost += int(not rejected and r["raw_error"] <= ts.LIMIT < r["fit"]["error"])
+    require((saved, lost) == (7, 5), "discarded improvements and accepted regressions")
+
+
+def test_spread_reversal():
+    sites = records("spread")
+    for flux, limits in ((3.64, (26, 48)), (7.28, (-28, -7)), (14.56, (-11, -5)), (29.12, (0, 0))):
+        by_site = [
+            sum(
+                (1 if r["motion"] < 4 else -1)
+                for r in s["rows"]
+                if r["flux"] == flux and r["motion"] // 4 != 1 and joint(r)
+            )
+            for s in sites
+        ]
+        remaining = [sum(by_site) - x for x in by_site]
+        require((min(remaining), max(remaining)) == limits, "delete one site")

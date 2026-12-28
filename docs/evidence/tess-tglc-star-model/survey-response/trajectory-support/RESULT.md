@@ -1,8 +1,8 @@
 # Bright trajectories and missing pixels in Sector 19
 
 On the [second grid](repeat.json), 242 and 244 of 256 scheduled paths
-meet the position and velocity limits. Both assignments pass 90% on
-this CCD. Three blank alarms remove twelve trials per assignment.
+meet the position and velocity limits. Both assignments pass 90% in
+rows 131 to 537 of this CCD. Three blank alarms remove twelve trials per assignment.
 At site 47 the second motion falls below threshold at both widths
 only in the fixed assignment (ranks 3/42 and 4/42 versus 2/42 twice).
 Every detected path passes. The second grid has 61 perfect represented
@@ -20,9 +20,10 @@ rejects seven valid fits that correct a miss. Five accepted corrections
 spoil a passing seed. The schedules share pixels.
 
 Keep the robust detector and its raw seed. Use all 56 bin means to
-estimate a continuous path. Center each pixel in time, remove row and
-column medians, then subtract its temporal median. Pixels missing in any
-bin contribute zero to the spatial medians and stay out of the fit.
+estimate a continuous path. Zero-fill pixels missing in any bin, center
+each pixel in time, subtract column medians, then row medians, then the
+temporal median. Incomplete pixels participate in both spatial medians
+and stay out of the fit.
 Divide residuals by temporal median absolute deviation times 1.4826,
 floored at the median scale over complete pixels. Fit within seven
 pixels of the seed path. The model has a two-coordinate displacement,
@@ -49,6 +50,8 @@ site count all four trials. Each phase changes the two motions'
 subpixel offsets by exchange. The table gives median and nearest-rank
 95th percentile of each detected path's maximum epoch error in pixels.
 The guarded column uses the earlier fit on the indicated support.
+The guarded comparator uses the raw seed on all 48 newly supported
+bright trials across the two grids.
 
 | Grid | Phase | Raw | Guarded | Continuous | Joint / scheduled |
 |---|---|---|---|---|---|
@@ -58,6 +61,17 @@ The guarded column uses the earlier fit on the indicated support.
 | Transfer | swapped | .554 / 1.374 | .190 / 1.071 | .050 / .152 | 244/256 |
 | Second | fixed | .919 / 1.204 | .142 / 1.135 | .060 / .166 | 242/256 |
 | Second | swapped | .690 / 1.444 | .147 / 1.353 | .061 / .165 | 244/256 |
+
+### How much does the profile matter?
+
+A [stress test](wings.json) on the opened second grid puts 70% of each
+plant at its original width and 30% at twice that width. Each component
+has unit sum before scaling within the same aperture. The fit still
+uses one Gaussian. The prediction of fewer bright detections fails.
+The same two fixed trials miss and every detected path passes. The
+95th percentile increases from .166 to .241 and .165 to .225 pixel.
+The maximum increases to .539 and .607 pixel. This exercise samples
+one shape mismatch. Empirical stars and new exposures remain necessary.
 
 ## What changed coverage?
 
@@ -85,7 +99,7 @@ experiment only. A blind survey cannot consult an empty copy of its sky.
 | 54 | 0 | 24 | recovered |
 | 62 | 8 | 24 | recovered |
 
-This recovers five sites. The second grid uses the first 64 positions
+The [mask recount](support.json) recovers five sites. The second grid uses the first 64 positions
 of the 300 blank study positions, in raster order. Those blanks had
 already been selected for screening. The positive trials transfer the
 revised rule on the same detector, with one additional supported site.
@@ -115,7 +129,10 @@ rows with 35, 46 and 58 au, east fractions ±0.18 and north fractions
 by site. The [spread grid](spread.json) chooses 16 evenly spaced ranks
 of the 236 remaining blank locations and crosses both assignments at
 every site. All 16 qualify, one by the footprint rule. Each cell gives
-detections and joint hits per scheduled flux.
+threshold crossings and joint hits per scheduled flux. At 3.64 on the
+spread grid, 302 of 359 crossings have rank 2/42, one control from
+failure. Of the 359, 111 fail the trajectory criterion. Only the 236
+joint hits count toward recovery.
 
 | Electrons/s | Low rows / 384 | Spread / 768 |
 |---:|---:|---:|
@@ -132,6 +149,26 @@ prediction that off-bank 46 au ranks last fails to transfer. Speed
 scales with distance. The two grids change both site selection and
 phase coverage. A population average needs survey weights, real source
 profiles, detector diversity, linking and orbit identification.
+
+The small marginal distance differences conceal a flux interaction.
+Each entry below counts detections and joint hits among 256 trials on
+the spread grid. The final column removes one of the 16 sites at a
+time, then subtracts the remaining 58 au joint count from the 35 au
+count. The range measures sensitivity to a site, not sampling uncertainty.
+
+| Electrons/s | 35 au | 46 au | 58 au | Paired difference range |
+|---:|---:|---:|---:|---:|
+| 3.64 | 131 / 98 | 116 / 78 | 112 / 60 | +26 to +48 |
+| 7.28 | 215 / 193 | 209 / 201 | 216 / 209 | −28 to −7 |
+| 14.56 | 251 / 245 | 256 / 253 | 256 / 256 | −11 to −5 |
+| 29.12 | 256 / 256 | 256 / 256 | 256 / 256 | 0 |
+
+At the lowest flux, the 35 au advantage of 38 splits evenly.
+Detection contributes 19 and the difference in post-detection losses
+contributes 19. At twice the flux 58 au leads by 16, only one from
+detection. The sign change survives every single site deletion.
+This exploratory contrast mixes angular speed and distance. A paired
+experiment with equal angular rates would separate them.
 
 ## Replay
 
@@ -150,9 +187,17 @@ set -eu
 PYTHON=${PYTHON:-python3}
 . ./packaging/trajectory-support.conf
 cd gororoba_quantum
-for name in development transfer repeat population spread blanks
+for name in support development transfer repeat population spread blanks wings
 do
     "$PYTHON" -B -W error -m tess.trajectory_support "$name" --data "$DATA" |
         cmp - "../docs/evidence/tess-tglc-star-model/survey-response/trajectory-support/$name.json"
 done
 ```
+
+For a geometry-only cross-check add `--verify-paths` to the module
+command for each of development, transfer, repeat, wings, population
+and spread. The check rereads the input batches and rebuilds the raw
+and wide prediction errors from the actual motion, offset, phase and
+fitted parameters. It compares radial maxima and endpoint velocities
+with separate arithmetic. It shares the projection code and does not
+rerun detection. The guard totals come from the original phase files.

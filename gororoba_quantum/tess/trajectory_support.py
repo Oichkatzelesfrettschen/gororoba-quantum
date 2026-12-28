@@ -148,7 +148,7 @@ def refine(cube, seed, t):
     return fit.x.tolist()
 
 
-def footprint(cube, t, bank):
+def footprint_support(cube, t, bank):
     """Require half the squared profile at every translation, without the surrounding median box."""
     sky, var = mp.blind.clean_cube(cube, t, t_max_days=3.0, min_side_samples=4, variance_floor=0.1)
     good = np.isfinite(sky) & np.isfinite(var)
@@ -160,6 +160,11 @@ def footprint(cube, t, bank):
     require(np.all((centers >= mp.APERTURE_HALF) & (centers + mp.APERTURE_HALF < sky.shape[1:][::-1])), "edge")
     coverage = frac[np.arange(len(t)), centers[..., 1], centers[..., 0]].min(axis=(0, 1))
     bins = np.flatnonzero(coverage >= 0.5).tolist()
+    return sky, var, k, bins
+
+
+def footprint(cube, t, bank):
+    sky, var, k, bins = footprint_support(cube, t, bank)
     if len(bins) < 12:
         return None
     a = sky[bins]
@@ -231,15 +236,21 @@ def trial(job, *, controls, images, kind):
     indices = np.r_[live, len(dt) - 1]
     span = dt[live[-1]] - dt[live[0]]
     require(span > 0, "support")
-    if kind in ("development", "transfer", "repeat"):
+    if kind in ("development", "transfer", "repeat", "wings"):
         schedule = itertools.product(("fixed", "swapped"), range(2), pt.WIDTHS, (vc.BRIGHT,))
     else:
         phases = ("population",) if kind == "population" else ("fixed", "swapped")
         schedule = itertools.product(phases, range(len(MOTIONS)), pt.WIDTHS, FLUX)
     for name, j, width, flux in schedule:
-        offset = pt.PHASES[((j if kind in ("development", "transfer", "repeat") else i) + (name == "swapped")) % 2]
+        offset = pt.PHASES[
+            ((j if kind in ("development", "transfer", "repeat", "wings") else i) + (name == "swapped")) % 2
+        ]
         truth = sources[j] + offset
-        planted = pt.plant(frames, truth[:-1], flux, width)
+        if kind == "wings":
+            core = pt.plant(frames, truth[:-1], 0.7 * flux, width)
+            planted = pt.plant(core, truth[:-1], 0.3 * flux, 2 * width)
+        else:
+            planted = pt.plant(frames, truth[:-1], flux, width)
         cube = combine(planted, spans, mask)
         row = detector(cube, t, bank[:, :n])
         require(row is not None and row["bins"] == bins, "changed support")
@@ -262,7 +273,7 @@ def trial(job, *, controls, images, kind):
         par = refine(cube, bank[raw["motion"], :n] + raw["offset"], t)
         improved = seed if par is None else seed + par[:2] + dt[:, None] * par[2:4]
         estimates = dict(raw=seed, wide=improved)
-        if kind in ("development", "transfer", "repeat"):
+        if kind in ("development", "transfer", "repeat", "wings"):
             use = False
             if vr.patch(~mask[labels[live]], seed[live])[0].all():
                 fit = vr.fit_native(planted[live], seed[live], dt[live], vr.RHO, 40)
@@ -276,8 +287,62 @@ def trial(job, *, controls, images, kind):
     return rec
 
 
-def run(root, kind):
+def mask_counts(job):
+    i, frames, mask, bank, _, labels, t, _ = job
+    cube = combine(frames, intervals(labels, len(t)), mask)
+    tracks = bank[:, : len(t)]
+    sky, var, _, bins = footprint_support(cube, t, tracks)
+    whole = gv.support(np.isfinite(sky) & np.isfinite(var), tracks)
+    require(len(whole) < 12, "unexpected whole-window support")
+    return dict(site=i, whole=whole, footprint=bins)
+
+
+def diagnose(root, centers):
+    """Recount both masks, including sites too short to score."""
+    ids = (7, 14, 15, 47, 54, 62)
+    samples = tuple(centers[i] for i in ids)
+    jobs = []
+    for job, _meta in load(root, samples):
+        jobs.append((ids[job[0]], *job[1:]))
+    return dict(positions=samples, inputs=_meta, counts=parallel.ordered_map(mask_counts, jobs, min_items=2))
+
+
+def check_paths(job, site, kind):
+    """Rebuild raw and issued wide path errors from the pixel geometry without a fit."""
+    i, _, _, bank, sources, labels, t, dt = job
+    require(site["site"] == i, "site")
+    for row in site["rows"]:
+        if row["outcome"] != "detected":
+            continue
+        j = row["motion"]
+        phase = (i if kind in ("population", "spread") else j) ^ (row["name"] == "swapped")
+        raw = row["raw"]
+        delta = bank[raw["motion"], len(t) :] + raw["offset"] - (sources[j] + pt.PHASES[phase % 2])
+        live = np.flatnonzero(np.isin(labels, site["bins"]))
+        require(len(live) > 1 and dt[-1] == 0 and dt[live[-1]] > dt[live[0]], "epochs")
+        for key in ("raw", "wide"):
+            par = row["par"] if key == "wide" else None
+            residual = delta.copy()
+            if par is not None:
+                residual += np.array(par[:2]) + np.outer(dt, par[2:4])
+            shift = residual[live[-1]] - residual[live[0]]
+            expected = {
+                "reference_error_px": np.hypot(*residual[-1]),
+                "max_error_px": np.hypot(*residual[live].T).max(),
+                "velocity_error_px_day": np.hypot(*shift) / (dt[live[-1]] - dt[live[0]]),
+            }
+            require(all(abs(row["audit"][key][k] - v) < 1e-10 for k, v in expected.items()), "path errors")
+
+
+def audit_pair(pair, *, kind):
+    check_paths(*pair, kind)
+
+
+def run(root, kind, verify_paths=False):
     test, others = sites()
+    if kind == "support":
+        require(not verify_paths, "support has no paths")
+        return diagnose(root, test)
     more = others[80:]
     spread = tuple(more[i] for i in np.linspace(0, len(more) - 1, 16).round().astype(int))
     positions = {
@@ -285,17 +350,31 @@ def run(root, kind):
         "transfer": test,
         "population": others[:16],
         "repeat": others[16:80],
+        "wings": others[16:80],
         "blanks": more,
         "spread": spread,
     }[kind]
-    controls, images = calibrate(root)
-    work = partial(trial, controls=controls, images=images, kind=kind)
+    if verify_paths:
+        require(kind != "blanks", "blanks have no paths")
+        saved = json.loads((px.PROTOCOL.parent / "trajectory-support" / f"{kind}.json").read_bytes())
+        require(len(saved) == (len(positions) + 15) // 16, "batch count")
+    else:
+        controls, images = calibrate(root)
+        work = partial(trial, controls=controls, images=images, kind=kind)
     records = []
     for start in range(0, len(positions), 16):
         group = positions[start : start + 16]
         jobs = []
         for job, _meta in load(root, group, MOTIONS if kind in ("population", "spread") else pt.MOTIONS):
             jobs.append((job[0] + start, *job[1:]))
+        if verify_paths:
+            batch = saved[start // 16]
+            require(batch["inputs"] == _meta and batch["positions"] == list(map(list, group)), "pixel identity")
+            parallel.ordered_map(
+                partial(audit_pair, kind=kind), list(zip(jobs, batch["results"], strict=True)), min_items=2
+            )
+            records.append(len(group))
+            continue
         results = parallel.ordered_map(work, jobs, min_items=2)
         records.append(dict(positions=group, inputs=_meta, results=results))
         print(kind, start, len(group), file=sys.stderr, flush=True)
@@ -304,10 +383,13 @@ def run(root, kind):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("development", "transfer", "repeat", "population", "blanks", "spread"))
+    parser.add_argument(
+        "kind", choices=("wings", "support", "development", "transfer", "repeat", "population", "blanks", "spread")
+    )
     parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--verify-paths", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(run(args.data, args.kind), allow_nan=False, separators=(",", ":")))
+    print(json.dumps(run(args.data, args.kind, args.verify_paths), allow_nan=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":
