@@ -12,6 +12,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `PREDICTION.md`: the prediction and its addendum, committed before the decisive runs.
 - `noise_area.py`, `fresh_disks.json`: the widened errors, and the 100 fresh disks that tested them.
 - `synthetic_record.json`, `real_record.json`: the retained records.
+- `held_inclination.py`, `PREDICTION-held-inclination.md`, `held_record.json`: the same galaxies with the inclination held.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
 
@@ -50,6 +51,40 @@ Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held r
 
 - D: stellar and gas position angles agree within 30 degrees on 32 of 40 galaxies; median difference 8.2 degrees. Passes the recorded threshold of 30 of 40.
 
+## The inclination held (measured)
+
+`held_inclination.py` fits the same 40 galaxies with the inclination of the axis ratio (`held_record.json`), against
+[PREDICTION-held-inclination.md](PREDICTION-held-inclination.md), which was committed first.
+
+| Fit | Agree within 30 degrees, all 40 | The 15 whose free fit ends at a bound | The other 25 | Median difference, degrees | Galaxies at a bound |
+| --- | --- | --- | --- | --- | --- |
+| free (`real_record.json`) | 32 | 10 | 22 | 8.2 | 15 |
+| held at acos(b/a) | 31 | 9 | 22 | 4.9 | 7 |
+| held, disk of intrinsic ratio 0.2 | 31 | 9 | 22 | 4.9 | 6 |
+| drawn toward acos(b/a), 10 degrees wide | 32 | 10 | 22 | 6.5 | 15 |
+
+| Item | Prediction | Result | Verdict |
+| --- | --- | --- | --- |
+| K, all 40, held | 31 to 35 | 31 | holds, at its edge |
+| L, the 15, held | 10 to 12 | 9 | fails, by one galaxy |
+| M, galaxies at a bound, held | at most 8 | 7 | holds |
+| N, drawn against held | at most 1 apart | 1 | holds |
+| O, thick against held | at most 1 apart | 0 | holds |
+| P, 40 synthetic disks held 10 degrees off | median below 1 degree | 0.24, largest 1.45 | holds |
+| Q, stars of one galaxy with gas of another | 10 to 25 percent | 16 percent | holds |
+
+- A held inclination brings no galaxy into agreement, and moves one out: 10213-12701, from 22.7 to 44.1 degrees. The eight
+  that disagree with a free inclination still disagree, so a wrong inclination is not what parts their stars from their gas.
+- The angle is insensitive to the inclination on clean disks (item P), and half of the bounds go once it is held. The bounds
+  that stay are those of the speed and the turnover radius.
+- The typical galaxy agrees better: the median difference falls from 8.2 to 4.9 degrees, which no item predicted.
+- The held fits cost 2.4 percent more chi-square at the median. One held fit costs less than the free one, so that free fit had
+  stopped in a local minimum.
+- A term 10 degrees wide does not hold the inclination on these fields: 15 galaxies still end at a bound. The width of 10
+  degrees and the noise area that widens the errors are assumptions.
+- The free fits were known when the prediction was written, so this tests the effect of the inclination on 40 known galaxies
+  and is no fresh sample.
+
 ## Limits
 
 - The on-sky axes are read as east and north from SPX_SKYCOO; the stellar and gas fields share those axes, so D cannot detect a mirrored axis convention. It is equally blind to a sign flip of both velocities: D shows that stars and
@@ -66,5 +101,6 @@ Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held r
 ```
 OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/signed_field.py --out docs/evidence/signed-field-control/synthetic_record.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/signed_field.py --real --out docs/evidence/signed-field-control/real_record.json
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/held_inclination.py --out docs/evidence/signed-field-control/held_record.json
 sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py
 ```
