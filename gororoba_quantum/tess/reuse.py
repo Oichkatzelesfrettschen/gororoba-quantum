@@ -38,18 +38,23 @@ def folder() -> Path | None:
     return Path(name).expanduser() if name else None
 
 
-def _files(path: Path) -> list[Path]:
-    """A file and every file of this repository that its imports can run, at any depth."""
-    places = [place for place in (Path(entry).resolve() for entry in sys.path) if place.is_relative_to(ROOT)]
-    places = [place for place in places if "site-packages" not in place.parts]
+@functools.cache
+def _walk(path: Path, places: tuple[Path, ...]) -> list[Path]:
     seen: set[Path] = set()
-    waiting = [path.resolve(), *module_files.entry_files(path, places)]
+    waiting = [path, *module_files.entry_files(path, places)]
     while waiting:
         found = waiting.pop()
         if found not in seen:
             seen.add(found)
             waiting += module_files.imported_files(found, places)
     return sorted(seen)
+
+
+def _files(path: Path) -> list[Path]:
+    """A file and every file of this repository that its imports can run, at any depth; read once a process."""
+    root = ROOT.resolve()
+    places = [place for place in (Path(entry).resolve() for entry in sys.path) if place.is_relative_to(root)]
+    return _walk(path.resolve(), tuple(place for place in places if "site-packages" not in place.parts))
 
 
 def edited(function: Callable[..., Any]) -> bool:
