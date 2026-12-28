@@ -4907,6 +4907,34 @@
       "run": "results/live/2026-12-27T224405.674268Z",
       "family": "kernel_phase_correction",
       "question": "Does one virtual Z after each CZ of qubits 53 and 39 on Kingston take off the frame shifts of the kernel circuit e1pie26 at qubit 53, and does repeating the CZ alone show that phase?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T200340Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T201346Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job after its second build?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-c",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T202616Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job after its third build?"
+    },
+    {
+      "id": "iqm-garnet-loss-by-setting",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Do pulses beside a CZ, the gates alone, the first gate or the switching of couplers make the center of a Garnet star lose its excitation?"
     }
   ],
   "claims": [
@@ -10935,6 +10963,40 @@
         "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
         "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
         "ibm-marrakesh-pathion-complex-kernel-map"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-center-reaches-level-2-at-cz",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28, in trains of 8 and 16 CZ gates over three couplers without pulses between them, the errors of the center QB8 and of its leaves come together when the center should end in 0 (summed covariance 0.077 and 0.104) and much less when it should end in 1 (0.011 and 0.026), about 10 standard errors apart; trains without gates show no gap. The two coupler checks of 2026-12-25 show the same gap in 15 of 16 pairs of circuits. A center in level 2 with its leaf in 0 does this; at least 0.12 of the shots after 16 gates stand there if the reading is right.",
+      "boundary": "Predicted on retained shots after the wrong shares had been read and before the joint counts by end. The two older jobs were chosen after the first result. Level 2 was not read; that it reads as 1 is an assumption. Leakage at CZ gates of this kind is known.",
+      "documents": [
+        "docs/evidence/iqm-garnet-level2-by-end/README.md",
+        "docs/evidence/iqm-garnet-level2-by-end/PREDICTION.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "docs/evidence/iqm-garnet-level2-by-end/result.json",
+          "sha256": "251d3f27b7660743b5ed12f1d34966a262af681085c05bf1c2ea47d8649344c0"
+        }
+      ],
+      "gates": {
+        "core-iqm-level2-by-end": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-loss-by-setting",
+        "iqm-garnet-a5-kernel-link-check-a",
+        "iqm-garnet-a5-kernel-link-check-b"
       ],
       "assumptions": [],
       "depends_on": [],
