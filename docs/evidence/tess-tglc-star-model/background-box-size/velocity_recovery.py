@@ -258,7 +258,10 @@ def geometry_counts(rows, geometry):
 def summarize(rows):
     """Group the paired binary outcomes. Keep the absent peaks in every denominator."""
     validate(rows)
-    print("ccd rate n hit strict wrong_shell blank zero_strict gained lost outside outside_strict compensating")
+    print(
+        "ccd rate n hit strict wrong_strict wrong_midpoint blank "
+        "zero_strict gained lost outside outside_strict compensating"
+    )
     for field in ("14", "32"):
         block = [r for r in rows if r["ccd"] == field]
         for rate in RATES:
@@ -269,7 +272,8 @@ def summarize(rows):
             def total(k, group=group):
                 return sum(int(r[k]) for r in group)
 
-            wrong = sum(int(r["hit"]) * (1 - int(r["true_shell"])) for r in group)
+            wrong_strict = sum(int(r["strict"]) * (1 - int(r["true_shell"])) for r in group)
+            wrong_midpoint = sum(int(r["hit"]) * (1 - int(r["true_shell"])) for r in group)
             gained = sum(r["strict"] > r["zero_strict"] for r in group)
             lost = sum(r["strict"] < r["zero_strict"] for r in group)
             outside = [r for r in group if outside_disk(r)]
@@ -280,7 +284,8 @@ def summarize(rows):
                 len(group),
                 total("hit"),
                 total("strict"),
-                wrong,
+                wrong_strict,
+                wrong_midpoint,
                 total("blank"),
                 total("zero_strict"),
                 gained,

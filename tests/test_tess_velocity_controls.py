@@ -206,3 +206,15 @@ def test_retained_velocity():
         recovery.validate([{**rows[0], "hit": "1"}, *rows[1:]])
     with pytest.raises(ValueError, match="unpaired"):
         list(recovery.geometry_counts(rows, paths[::-1]))
+
+
+@pytest.mark.audit
+def test_summary_labels(capsys):
+    recovery.summarize(recovery.boxes.read(BOX / "velocity/sites.tsv"))
+    header, *lines = capsys.readouterr().out.splitlines()
+    reports = [dict(zip(header.split(), line.split(), strict=True)) for line in lines]
+    check.assertEqual(len(reports), 8)
+    (chosen,) = [r for r in reports if r["ccd"] == "32" and r["rate"] == "18"]
+    check.assertEqual((chosen["wrong_strict"], chosen["wrong_midpoint"]), ("18", "19"))
+    check.assertEqual(sum(int(r["wrong_strict"]) for r in reports), 92)
+    check.assertEqual(sum(int(r["wrong_midpoint"]) for r in reports), 93)

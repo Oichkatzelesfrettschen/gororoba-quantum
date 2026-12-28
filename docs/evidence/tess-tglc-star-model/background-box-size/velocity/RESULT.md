@@ -13,8 +13,8 @@ unqualified.
 
 Each row contains 64 sites. Rates are arcseconds per day in local east.
 Gains and losses compare strict hits with the zero-motion injections
-at those exact sites. Wrong counts use strict hits only. The summary
-script separately reports wrong shells for midpoint hits.
+at those exact sites. Wrong means wrong_strict in the summary. The
+wrong_midpoint column includes the one extra wrong-shell peak at +18.
 
 | Camera / CCD | Rate | Midpoint | Strict | Wrong | Zero | Gains | Losses |
 |---|---:|---:|---:|---:|---:|---:|---:|
