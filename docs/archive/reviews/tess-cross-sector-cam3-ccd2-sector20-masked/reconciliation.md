@@ -26,7 +26,7 @@ Each finding carries a disposition: survives (with the fix), refuted (with the e
 | A pixel infinite in every bin escapes the mask; a table of places can name one twice | survives: fixed with tests; the fixed scorer writes the same mask and cube |
 | `masked_bins` reads the 3 by 3 patch, not the 11 by 11 kernel | boundary: the docstring states the patch |
 | Mechanism (modes freed from the bright pixels; null mean and scale; survival of a slow track's flux) | kept as an attributed hypothesis, not rerun |
-| Fewer temporal modes would keep more of a slow track's flux | tested on sector 19 pixels as an exploratory rehearsal with a stamped prediction: 4, 2 and 1 of 16 recovered at 0.26 e/s with 5, 10 and 30 modes; the prediction of 10 or more with 5 modes failed |
+| Fewer temporal modes would keep more of a slow track's flux | boundary: not read on sector 20 pixels in this change; a sweep of the mode count on sector 19 stand-ins is exploratory and untracked, and belongs to the next read's record |
 
 ## Results, second reader (on `a8f958713`)
 
@@ -39,3 +39,15 @@ Each finding carries a disposition: survives (with the fix), refuted (with the e
 | The bright-pixel census is not in a tracked table; the README says 939 bright pixels | survives: source stated; README corrected |
 | The limits sentence gives M-1 the threshold of M-4 | survives: fixed |
 | Source of "the read chosen next"; the mask under the fixed scorer; two wordings | survives: stated |
+
+## Registered path
+
+The scorer of `a8f958713`, the last commit that changes code, rewrites the first read's `forced.tsv`,
+`forced-places.tsv`, `forced-members.txt`, `forced-outcome.txt`, `injections1-0.tsv` and `injections1-0.26.tsv`
+byte for byte from the pinned unmasked cutout, and writes the same mask, masked cube and table of clear places.
+
+## Read state of the final head
+
+No outside reader read the commits after `a8f958713`, which change the results record's wording, add this
+record and no code. The first results reader's run ended with the tree check's exit 5 on branch tracking
+entries of a concurrent session; its reviewed tree was unchanged and the run was not repeated.

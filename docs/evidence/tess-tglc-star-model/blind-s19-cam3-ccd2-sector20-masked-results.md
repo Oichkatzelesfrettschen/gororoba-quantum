@@ -12,8 +12,9 @@ to damped flux.
 ## Runs
 
 - Record: first text at `4eaa62c26` (2026-12-28T05:44Z), revised at `a70dbb5a6` (05:54Z) after one outside
-  read, with a type repair at `5a6fcaddd` (05:55:44Z). The reads started at 05:55:47Z by the run's log, which
-  is not tracked, with the scorer at `5a6fcaddd`.
+  read; `5a6fcaddd` (05:55:44Z) repairs a type in the scorer and adds one sentence on the stand-in's clear
+  places. The reads started after that commit was pushed, with the scorer at `5a6fcaddd`; the shell clock read
+  05:55:47Z before the first command, and no tracked file carries that time.
 - Mask: `mask DIR OUT 1000 2` on the pinned cutout; 939 pixels
   ([mask.json](blind-s19-cam3-ccd2/cross-sector/20-3-4-masked/mask.json));
   [large-files.sha256](blind-s19-cam3-ccd2/cross-sector/large-files.sha256) pins the masked cube. The scorer
