@@ -31,6 +31,42 @@ accuracy or independent observations of that night. The TESS visits
 test recurrence at a known period. They add evidence about model
 sensitivity and timing precision without establishing a new planet.
 
+### A pulsating star in the same field
+
+[Fowler et al., page 8](https://arxiv.org/pdf/2007.13381#page=8)
+identify a variable at J020549.64+470040.9. Its great-circle distance
+from the target is 25.80 arcminutes. The angular separation alone
+tests whether either comparison could be that star, even when the
+camera rotation is unknown. Across all 142 frames the target-to-A
+range is 9.703–9.714 arcminutes and target-to-B is 8.050–8.064.
+Even increasing the header scale by 20% as a stress test leaves
+the maximum below 11.66 arcminutes. The farthest target-reference pair
+would need at least 13.83 arcseconds per pixel to match the variable.
+This excludes that identification given the target assignment and
+an approximately uniform 5.21 arcsecond scale. The geometry leaves
+other sources of variability open.
+
+Run from the repository root in the replay environment.
+
+```sh
+"$PYTHON" -B -W error - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+from astropy.coordinates import SkyCoord
+
+record = json.loads(Path("docs/evidence/microobservatory/cecilia.json").read_text())
+xy = np.array([frame["xy"] for frame in record["frames"]])
+assert xy.shape == (142, 3, 2)
+pixels = np.linalg.norm(xy[:, 1:] - xy[:, :1], axis=2)
+distance = pixels * record["metadata"][5] / 60
+target = SkyCoord(31.0427614, 46.6878512, unit="deg")
+sep = target.separation(SkyCoord("02h05m49.64s +47d00m40.9s")).arcmin
+print(sep, distance.min(axis=0), distance.max(axis=0), 60 * sep / pixels.max())
+assert 1.2 * distance.max() < sep
+PY
+```
+
 ## Inputs and replay
 
 Use the [sample archive and environment](README.md#replay-and-audit).
