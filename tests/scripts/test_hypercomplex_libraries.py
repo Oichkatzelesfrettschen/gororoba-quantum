@@ -263,6 +263,19 @@ def test_import_mapping_rejects_noncanonical_or_undeclared_distributions(
         check_import_coverage(record, root)
 
 
+def test_regeneration_rejects_noncanonical_prior_mapping(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    prior = retained_inventory()
+    prior["import_root_distributions"]["numpy"] = ["NumPy"]
+    path = tmp_path / "libraries.json"
+    path.write_text(json.dumps(prior))
+    monkeypatch.setattr(registry, "tracked_imports", lambda root: ({"example.py": ["numpy"]}, set()))
+    monkeypatch.setattr(sys, "argv", ["hypercomplex_libraries.py", "--out", str(tmp_path)])
+    with pytest.raises(ValueError, match="inventory import distribution mapping is not normalized"):
+        main()
+    if json.loads(path.read_text()) != prior:
+        raise AssertionError("invalid regeneration replaced the prior mapping")
+
+
 def test_regeneration_and_check_each_scan_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     scans: list[Path] = []
 

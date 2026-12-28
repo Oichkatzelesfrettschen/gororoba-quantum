@@ -52,7 +52,7 @@ class Transit(unittest.TestCase):
                 "-c",
                 "import sys; from tess.transit_profile import profile; "
                 "profile(0, .15, 6, .1, 2, 120, (.4, .2)); "
-                "sys.exit(bool({'scipy.optimize', 'astropy.coordinates'} & sys.modules.keys()))",
+                "sys.exit(bool({'scipy', 'astropy'} & sys.modules.keys()))",
             ],
             env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
             check=True,
@@ -69,10 +69,15 @@ class Transit(unittest.TestCase):
         np.testing.assert_array_equal(expected, occulted(*args, order=np.int64(32)))
         self.assertEqual(_quadrature.cache_info().misses, 2)
         self.assertEqual(_quadrature.cache_info().hits, 1)
-        for values in _quadrature(32):
+        nodes, weights = np.polynomial.legendre.leggauss(32)
+        angles = nodes * np.pi / 2
+        offsets, factors = _quadrature(32)
+        np.testing.assert_array_equal(offsets, 1 + np.sin(angles))
+        np.testing.assert_array_equal(factors, weights * np.cos(angles))
+        for values in (offsets, factors):
             with self.assertRaises(ValueError):
                 values[0] = 0
-        for order in (0, -1, 1.5, True):
+        for order in (0, -1, 1.5, True, np.bool_(True)):
             with self.assertRaises((TypeError, ValueError)):
                 occulted(*args, order=order)
 

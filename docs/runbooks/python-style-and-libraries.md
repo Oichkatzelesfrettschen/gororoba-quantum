@@ -146,10 +146,10 @@ two rows. The shell measures the replay including its children.
 
 | Work | Pairs | Original | Changed |
 |---|---:|---:|---:|
-| 100 warm profile calls, CPU | 7 | 0.0711 | 0.0392 |
-| Fresh import, CPU | 7 | 0.994 | 0.208 |
-| Full replay, user plus system CPU | 3 | 6.801 | 6.370 |
-| Full replay, wall | 3 | 5.162 | 4.947 |
+| 100 warm profile calls, CPU | 7 | 0.071 | 0.039 |
+| Fresh import, CPU | 7 | 0.99 | 0.21 |
+| Full replay, user plus system CPU | 3 | 6.8 | 6.4 |
+| Full replay, wall | 3 | 5.2 | 4.9 |
 
 Use `time.process_time()` around the import in a fresh interpreter,
 then separately around 100 calls after a warm-up. The call is
@@ -163,10 +163,27 @@ One pair reverses the gain. The repeated full fits reproduce
 `timing.json` byte for byte. The separate dark replay reproduces
 `darks.json`. Exact equality applies to the tested environment.
 
-The 366-distribution register takes 8.326 then 3.623 user CPU seconds
-to regenerate in one before/after comparison. The scan-count regression
-test measures the mechanism directly. Run both commands on the same
-tracked tree with the existing register in place.
+For the 366-distribution register the initial single trial takes
+8.326 then 3.623 user CPU seconds. Three additional pairs on a fixed
+tracked snapshot give median 5.9 then 3.4 seconds. Start each trial
+with the original register and switch only the generator. Check each
+output against the corresponding retained JSON. The scan-count
+regression test measures the mechanism directly.
+
+The samples below give seconds in pair order, rounded for display.
+The replay CPU entries sum shell user and system times. The register
+entries give user CPU alone.
+
+```json
+{
+  "profile": [[0.08103,0.03862],[0.07980,0.03855],[0.07108,0.03874],[0.06882,0.03920],[0.07756,0.04257],[0.06981,0.03937],[0.07074,0.03938]],
+  "import": [[1.03844,0.20753],[0.91325,0.24031],[0.99407,0.31206],[1.85589,0.47805],[1.27806,0.14271],[0.70236,0.15967],[0.66384,0.14888]],
+  "replay_cpu": [[7.120,7.148],[6.801,6.370],[6.766,5.457]],
+  "register": [[6.252,3.288],[5.857,3.369],[5.685,3.468]]
+}
+```
+
+Run both commands on the same tracked tree with the existing register in place.
 
 ```sh
 out=docs/state/hypercomplex-libraries
@@ -192,12 +209,18 @@ exact distribution pins (`qiskit-aer` supplies `qiskit_aer`). Prepend
 that directory to PYTHONPATH only in the test shell. A missing wheel
 stops installation. Keep CPU and GPU Aer wheels in separate environments.
 
-Five paired fresh interpreters give a median 1.793 seconds with parallel
-dispatch enabled and 0.0147 seconds with it disabled on the same CPU
-budget. Both requests specify two processes. Every output circuit equals
-the input. Aer checks the original circuit against the exact state |11⟩.
-The timer covers transpilation alone. The result measures small-batch
-overhead. Recheck on the intended circuit size and process start method.
+An initial in-basis X and CX trial measures dispatch overhead and
+simulates the input. The stronger check below requires each SWAP to
+lower to three CX gates. Aer evaluates the first compiled result and
+all 20 must equal the expected circuit. Five pairs give median wall
+times of 1.5 seconds with dispatch enabled and 0.014 seconds with it
+disabled. The pool/single samples in seconds are 1.430/0.01414,
+1.525/0.01450, 1.396/0.01217, 1.618/0.01224 and 1.664/0.01361.
+
+Both requests specify two processes. The timer includes process startup
+inside transpilation and excludes the parent imports and simulation.
+This measures small-batch overhead under basis translation. Routing,
+SABRE thread behavior and larger batches need separate trials.
 
 Save as `probe.py` in a disposable checkout and run the shell block there
 with Python assertions enabled.
@@ -217,16 +240,24 @@ def main():
     assert (default_num_processes(), should_run_in_parallel(2)) == expected
     qc = QuantumCircuit(2)
     qc.x(0)
-    qc.cx(0, 1)
+    qc.swap(0, 1)
+    qc.cx(1, 0)
+    expected_circuit = QuantumCircuit(2)
+    expected_circuit.x(0)
+    expected_circuit.cx(0, 1)
+    expected_circuit.cx(1, 0)
+    expected_circuit.cx(0, 1)
+    expected_circuit.cx(1, 0)
     start = perf_counter()
     out = transpile([qc] * 20, basis_gates=["x", "cx"], optimization_level=0, num_processes=2)
     elapsed = perf_counter() - start
-    assert len(out) == 20 and all(c == qc for c in out)
+    assert len(out) == 20 and all(c == expected_circuit for c in out)
     from qiskit_aer import AerSimulator
 
     backend = AerSimulator(method="statevector", device="CPU", max_parallel_threads=1)
-    qc.save_statevector()
-    assert backend.run(qc, shots=1).result().get_statevector().data.tolist() == [0, 0, 0, 1]
+    compiled = out[0]
+    compiled.save_statevector()
+    assert backend.run(compiled, shots=1).result().get_statevector().data.tolist() == [0, 0, 0, 1]
     print(sys.argv[1], elapsed)
 
 
