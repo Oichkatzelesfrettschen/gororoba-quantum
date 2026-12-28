@@ -234,7 +234,8 @@ def ordered_map(function: Callable[[Any], Any], items: Sequence[Any], min_items:
     function and every item must pickle; function must be a module-level
     callable or an instance of a module-level class.
     """
-    count = min(workers(), len(items))
+    size_limit = workers()
+    count = min(size_limit, len(items))
     if count <= 1 or len(items) < min_items:
         return [function(item) for item in items]
     payload = pickle.dumps(function)
@@ -242,7 +243,9 @@ def ordered_map(function: Callable[[Any], Any], items: Sequence[Any], min_items:
     size = -(-len(items) // (CHUNKS_PER_WORKER * count))
     chunks = [list(items[start : start + size]) for start in range(0, len(items), size)]
     with _worker_environment():
-        pool = _executor(count)
+        # The pool keeps the process budget as its size whatever the item count: it spawns a worker only when a
+        # chunk finds none idle, and a pool resized per call would import the interpreter and Qiskit again.
+        pool = _executor(size_limit)
         futures = [pool.submit(_run_chunk, key, payload, chunk) for chunk in chunks]
     try:
         return [result for future in futures for result in future.result()]

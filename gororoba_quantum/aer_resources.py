@@ -69,11 +69,10 @@ def active_support(circuit: QuantumCircuit) -> int:
     def visit(block: QuantumCircuit, mapping: list[int]) -> None:
         for instruction in block.data:
             qubits = [mapping[block.find_bit(qubit).index] for qubit in instruction.qubits]
-            operation = instruction.operation
-            if hasattr(operation, "blocks"):
-                for child in operation.blocks:
+            if instruction.is_control_flow():
+                for child in instruction.operation.blocks:
                     visit(child, qubits)
-            elif operation.name != "barrier":
+            elif instruction.name != "barrier":
                 support.update(qubits)
 
     visit(circuit, list(range(circuit.num_qubits)))
