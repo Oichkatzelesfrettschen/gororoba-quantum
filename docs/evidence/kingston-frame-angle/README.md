@@ -37,10 +37,37 @@ That the choice of the frame, kept as a label, returns the coherent error is kno
 
 ## Next check
 
-A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. Without shots: the same search on retained kernel jobs that used this coupler.
+A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. The [case](../../../results/live/2026-12-27T215837.343640Z/CASE.md) is written and awaits approval. Without shots: the same search on retained kernel jobs that used this coupler.
+
+## The same search on the job of 2026-12-26
+
+[`frame_angle_echo.py`](frame_angle_echo.py) applies the search to the other retained job with random frames, on five
+placements that hold none of the coupler 53-39. No other retained kernel job of this machine plays a cz between those
+two qubits (the isa.qpy of the collected kernel jobs were read). Probe and tomography jobs that did play it carry no
+random frames, so the search has nothing to vary on them. The [prediction](PREDICTION_echo.md) was committed
+before the script read the shots; the job had been read before, so the search is exploratory.
+
+No placement carries one angle. With an echo the variance of the shifts is 0.004 to 0.050 and R2 on the frames left out
+is -0.22 to -0.01; without it, -0.11 to 0.13. The prediction, at most one of five, holds. A planted phase of -0.14 rad
+is found in every draw of the simulation (`power_echo.json`); a phase much smaller than that was not drawn, and each
+random frame of that job ran once.
 
 ## Replay
 
 ```sh
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle.py --check
+"$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --check
+"$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --simulate --check
 ```
+
+## Does the order of the two qubits matter?
+
+A reader of the [correction case](../../../results/live/2026-12-27T215837.343640Z/CASE.md) asked whether the phase could differ between cz(53, 39) and cz(39, 53) as a circuit writes them. One rz could not cancel both, and the case would then read "refuted" with a phase present.
+
+**Prediction, committed before the run of [`frame_direction.py`](frame_direction.py):** the gate is one pulse, so the order is a matter of notation. The two phases, chosen freely, differ by at most 0.06 rad in every fold, and the second phase adds less than 0.03 to R2 on frames left out. **Falsifier:** a difference above 0.06 in at least three of the four folds together with a gain in R2 of 0.03 or more.
+
+**Result: the prediction holds.** The two phases differ by 0, 0.02, 0.04 and 0.04 rad in the four folds, and the second one lowers R2 on frames left out from 0.550 to 0.533. The circuits write the gate 408 times as cz(0, 1) and 576 times as cz(1, 0) ([`result_direction.json`](result_direction.json)).
+
+## Tested in a job
+
+The [job of 2026-12-27T22:44Z](../../../results/live/2026-12-27T224405.674268Z/RESULT.md) played rz(+phi) after each of these gates and also read the angle directly by repeating the gate: -0.1405 ± 0.001 rad, after a new calibration of the gate. The correction lowers the variance of the shifts to 0.23 of its value.

@@ -3890,6 +3890,70 @@
    "experiment": "qb8-gate-loss-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 0,
+   "value": 17230,
+   "script": "gororoba_quantum/kernel_phase_correction.py",
+   "flag": "FRAME_SEED",
+   "experiment": "kingston-kernel-phase-correction-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 1,
+   "value": 49526,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T215837.343640Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 2,
+   "value": 15048,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T215837.343640Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 3,
+   "value": 35058,
+   "script": "scripts/kernel_phase_correction_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-phase-correction-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 4,
+   "value": 21008,
+   "script": "tests/test_kernel_phase_correction.py",
+   "flag": "test_readings_of_planted_jobs",
+   "experiment": "kingston-kernel-phase-correction-test"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 5,
+   "value": 62093,
+   "script": "tests/test_kernel_phase_correction.py",
+   "flag": "test_a_control_with_the_same_phase_fails_the_control",
+   "experiment": "kingston-kernel-phase-correction-test"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 6,
+   "value": 30193,
+   "script": "tests/test_kernel_phase_correction.py",
+   "flag": "test_a_second_error_leaves_the_verdict_and_alone_gives_none",
+   "experiment": "kingston-kernel-phase-correction-test"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
+   "index": 0,
+   "value": 31402,
+   "script": "docs/evidence/kingston-frame-angle/frame_angle_echo.py",
+   "flag": "SEED",
+   "experiment": "kingston-frame-angle-echo-power"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 910,
    "value": 36416,
