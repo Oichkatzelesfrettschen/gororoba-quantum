@@ -31,3 +31,32 @@ and 49 on CCD 4 at a shell score of 6.0 or more.
   its compressed quadrants at the median place. Against: a lower median.
 
 A place in reach is not a detection, and the predictor certifies no depth: the design lists what it leaves out.
+
+## Revision of 2026-12-28T18:10Z
+
+Written after one outside read of the text above and before any limit, reach or image count is computed from a new
+frame table. Three of the 119 tables had arrived; their sizes and row counts were seen. The text above stays as it
+was; where the two differ, this section holds.
+
+What the read found, checked on tracked tables:
+
+- **The predictor fails on one night's crowd.** The two orbits stacked at (1629, 1859) on CCD 4, the first place of
+  that list, have 166 of 264 images in one night. The predictor gives r 23.86 where the injections give 22.76 and
+  22.79. One night and filter now weighs as six images at most: 166 / 5.45^2 = 5.6 by the spread that stack
+  measured. The capped limits are 22.68, 22.77, 22.81 and 22.81 against 22.71, 22.79, 22.76 and 22.79. The cap comes
+  from the spread, not from the recovery, and rests on one such night.
+- **Most places lie near the Galactic plane,** where the survey spends such nights, so the cap can matter often.
+- **The bar.** Those two stacks have a null sd of 0.53 and 0.55. For a pool in which each cell is left out of its own
+  mean and sd, 80 cells and a Gumbel law, the bar is about 6.1 sd over the mean: 9.3, 9.8, 10.2 and 10.4 on the four
+  stacks. The bar of the reach rule moves from 9.96 to 10.2.
+- **The distance range.** A family that ends at 60 au cuts the distances that a place at 42 to 60 au allows. Such a
+  place now takes 0.65 to 1.45 times its trial distance. This changes the cutout size and not the path.
+
+Predictions:
+
+- **D-1 (controls), replaced.** The first place of CCD 3 gives 98 images, 52 r and 46 g, and the first of CCD 4
+  gives 264, 221 r and 43 g: the images of their tracked tables that hold the path at the place's own trial
+  distance. The 99 of the first text belong to a path at 39 au. Against: any other set of images.
+- **D-2 (reach), kept at 95 of 119** under the capped limit and the bar of 10.2. The design closes the line below 60.
+- **D-3 (bytes), withdrawn.** It set forward cutouts against quadrants of both senses, and the sizes that decide it
+  were computed after it. On the first sizes it would have failed.

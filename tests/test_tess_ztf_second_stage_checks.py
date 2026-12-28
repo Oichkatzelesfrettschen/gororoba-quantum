@@ -15,7 +15,8 @@ import ztf_second_stage_depth as zd  # noqa: E402
 
 
 def peak(value: float, column: int, row: int, shell: int = 1, core: str = "0,0") -> dict[str, str]:
-    return {"value": str(value), "column": str(column), "row": str(row), "shell": str(shell), "core": core}
+    place = {"column": str(column), "row": str(row), "shell": str(shell), "core": core}
+    return {"statistic": "snr", "value": str(value), **place}
 
 
 class Places(unittest.TestCase):
@@ -29,8 +30,12 @@ class Places(unittest.TestCase):
         self.assertEqual([r["column"] for r in zc.places(rows, 6.0)], ["0", "8"])
 
     def test_truncation_counts_core_and_shell_pairs(self) -> None:
-        rows = [peak(7.0, 0, 0), peak(6.1, 9, 9), peak(5.0, 0, 0, 2), peak(7.0, 0, 0, 1, "0,1")]
+        rows = [peak(5.0, 0, 0, s, f"{a},{b}") for a in range(8) for b in range(8) for s in (1, 2, 3, 4)]
+        rows[0]["value"], rows[9]["value"] = "6.1", "7.0"
+        rows.append({**peak(1.0, 0, 0), "statistic": "robust"})
         self.assertEqual(zc.truncated(rows, 6.0), 2)
+        with self.assertRaises(ValueError):
+            zc.truncated(rows[1:-1], 6.0)
 
 
 class Nulls(unittest.TestCase):
@@ -44,18 +49,29 @@ class Nulls(unittest.TestCase):
 
     def test_the_cell_on_the_control_body_is_dropped(self) -> None:
         self.assertLess(max(zc.offset_cells("xv50").values()), 9.0)
-        self.assertEqual(len(zc.offset_cells("xv50")), 79)
+        self.assertEqual(len(zc.offset_cells("xv50")), 73)
 
 
 class Depth(unittest.TestCase):
-    def test_a_cutout_without_displacement_holds_the_map_and_its_crop_margin(self) -> None:
-        # half 320 + 96 + 12 arcsec, 857 arcsec a side at 1.012 arcsec a pixel, and 40 px on either side
-        self.assertEqual(zd.cutout_side(0.0), 928)
+    def test_a_cutout_holds_the_tilted_map_and_its_crop_margin(self) -> None:
+        # half 320 + 96 + 12 arcsec: 857 arcsec a side, times cos 3.4 + sin 3.4 degrees, over 1.012, and 40 px a side
+        self.assertEqual(zd.cutout_side(0.0), 977)
         self.assertLess(zd.cutout_side(0.0, 0.0), zd.cutout_side(0.0))
 
-    def test_the_joined_limit_shifts_g_by_the_color(self) -> None:
-        self.assertAlmostEqual(zd.limit([22.0], [22.0 + zd.stack.G_MINUS_R]), 22.0 + 1.25 * np.log10(2.0))
-        self.assertEqual(zd.limit([], []), -np.inf)
+    def test_the_limit_shifts_g_by_the_color_and_caps_a_night(self) -> None:
+        def frame(band: str, day: float, limit: float = 22.0) -> dict[str, str]:
+            return {"filtercode": band, "obsjd": str(2458800.7 + day), "maglimit": str(limit)}
+
+        pair = [frame("zr", 0), frame("zg", 0, 22.65)]
+        self.assertAlmostEqual(zc.joined_limit(pair), 22.0 + 1.25 * np.log10(2.0))
+        crowded = [frame("zr", 0.001 * k) for k in range(166)]
+        self.assertAlmostEqual(zc.joined_limit(crowded), 22.0 + 1.25 * np.log10(6.0))
+        self.assertAlmostEqual(zc.joined_limit(crowded, None), 22.0 + 1.25 * np.log10(166.0))
+        self.assertEqual(zc.joined_limit([]), -np.inf)
+
+    def test_a_pool_that_includes_each_cell_in_its_own_scale_passes_too_often(self) -> None:
+        self.assertGreater(zc.false_rate(24, 0.05 / 119), 5 * 0.05 / 119)
+        self.assertLess(abs(zc.false_rate(100000, 0.01) - 0.01), 1e-4)
 
     def test_the_box_holds_the_path(self) -> None:
         ra, dec, width, height = zd.box(np.array([70.0, 71.0]), np.array([60.0, 60.2]))

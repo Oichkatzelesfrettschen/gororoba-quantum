@@ -1,12 +1,15 @@
 """Depth and cutout size of a one-season ZTF stack at each admitted TESS place, from image metadata alone.
 
-Usage: ztf_second_stage_depth.py STAGE CCD BINNED WORK [--places=N], with CCD ccd3 or ccd4, BINNED the binned field of
-that CCD (wcs.txt and time.npy) and WORK a scratch directory that holds tess-vectors.json. Stages:
+Usage: ztf_second_stage_depth.py size
+       ztf_second_stage_depth.py STAGE CCD BINNED WORK [--places=N]
+
+CCD is ccd3 or ccd4, BINNED the binned field of that CCD (wcs.txt and time.npy) and WORK a scratch directory that
+holds tess-vectors.json. Stages:
 
 box      for each forward place of ztf-second-stage/places-CCD-forward.tsv, the sky box of its reference path over the
          100 days and the displacement of its orbit family from that path at 41 dates; writes
          ztf-second-stage/box-CCD.tsv
-size     the cutout sizes those displacements need; prints a summary of both CCDs
+size     the cutout sizes those displacements need, from tracked tables alone; prints a summary of both CCDs
 query    one frame-table query a place, over its box, to the public archive at IRSA; writes WORK/CCD-NNN.csv
 depth    the images that hold the path, the predicted limit and the reach; writes ztf-second-stage/depth-CCD.tsv
 
@@ -35,11 +38,13 @@ import ztf_second_stage_checks as checks  # noqa: E402
 TABLES = HERE / "ztf-second-stage"
 MARGIN_DEG = 0.02
 EPOCHS = np.linspace(stack.T0 - stack.WINDOW, stack.T0 + stack.WINDOW, 41)
-BAR = 9.96
+BAR = 10.2
 REACH_R = 21.8
 PIXEL = 1.012
 PAUSE_S = 1.0
 FAR_AU = 60.0
+NEAR_AU = 41.4  # 60 / 1.45: above it a family that ends at 60 au would cut the distances the TESS peak allows
+TILT = math.cos(math.radians(3.4)) + math.sin(math.radians(3.4))  # quadrants lie up to 3.32 degrees off north
 CARDS_BYTES = 28800  # headers and padding of one cutout, from the probe
 
 
@@ -49,7 +54,9 @@ def geometry(row: dict[str, str], work: Path, binned: Path) -> Any:
     a, b = row["core"].split(",")
     velocity = (float(row["v_east_au_day"]), float(row["v_north_au_day"]))
     stack.FIELDS["place"] = ((float(row["column"]), float(row["row"])), distance, velocity, (int(a), int(b)))
-    near, far, step = (20.0, FAR_AU, 0.1) if distance <= FAR_AU else (45.0, 130.0, 0.4)
+    near, far, step = (45.0, 130.0, 0.4) if distance > FAR_AU else (0.65 * distance, 1.45 * distance, 0.1)
+    if distance <= NEAR_AU:
+        near, far = 20.0, FAR_AU
     stack.DISTANCES["place"] = (near, far, step, distance)
     return stack.Geometry("place", work, binned)
 
@@ -66,24 +73,18 @@ def cutout_side(displacement: float, span: float = stack.WINDOW) -> int:
 
     displacement is the family's, in arcsec, and span the days over which the rate offsets move a sample."""
     half = int(stack.HALF + stack.RATE * span + displacement + 12)
-    return math.ceil((2 * half + 1) / PIXEL) + 81
+    return math.ceil((2 * half + 1) * TILT / PIXEL) + 81
 
 
 def bytes_of(side: int) -> int:
     return 4 * side * side + CARDS_BYTES
 
 
-def limit(red: list[float], green: list[float]) -> float:
-    """The joined 5 sigma limit in r at g - r = 0.65; minus infinity without an image."""
-    parts = [checks.stack_limit(red)] if red else []
-    parts += [checks.stack_limit(green) - stack.G_MINUS_R] if green else []
-    return checks.stack_limit(parts) if parts else -math.inf
-
-
 def held(rows: list[dict[str, str]], geo: Any) -> list[dict[str, str]]:
     """The usable g and r images whose quadrant holds the forward reference path at their own time, each once."""
     single = {(r["filefracday"], r["ccdid"], r["qid"]): r for r in rows}
     usable = [r for r in single.values() if int(r["infobits"]) < stack.USABLE and r["filtercode"] in ("zg", "zr")]
+    usable = [r for r in usable if r["imgtypecode"] == "o" and r["maglimit"].strip()]
     if not usable:
         return []
     times = np.array([float(r["obsjd"]) - 2457000.0 + 0.5 * float(r["exptime"]) / 86400.0 for r in usable])
@@ -148,8 +149,9 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
     for row, b in zip(places, checks.read(TABLES / f"box-{ccd}.tsv"), strict=True):
         body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
         kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geometry(row, work, binned))
-        red, green = ([float(r["maglimit"]) for r in kept if r["filtercode"] == f] for f in ("zr", "zg"))
-        joined = limit(red, green)
+        red, green = (sum(r["filtercode"] == f for r in kept) for f in ("zr", "zg"))
+        nights = [math.floor(float(r["obsjd"]) - checks.NOON) for r in kept]
+        joined = checks.joined_limit(kept)
         at_bar = joined - 2.5 * math.log10(BAR / 5)
         spread = np.array([float(s) for s in b["displacement"].split(",")])
         side = cutout_side(float(spread.max()))
@@ -159,9 +161,11 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
         out.append(
             {
                 **{c: row[c] for c in ("column", "row", "value", "delta_au")},
-                "r_images": len(red),
-                "g_images": len(green),
-                "nights": len({int(float(r["obsjd"])) for r in kept}),
+                "r_images": red,
+                "g_images": green,
+                "nights": len(set(nights)),
+                "fullest_night": max((nights.count(n) for n in set(nights)), default=0),
+                "limit_uncapped": f"{checks.joined_limit(kept, None):.2f}",
                 "limit_r": f"{joined:.2f}",
                 "limit_at_bar": f"{at_bar:.2f}",
                 "in_reach": int(at_bar >= REACH_R),
@@ -178,9 +182,12 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
 
 
 def main(argv: list[str]) -> int:
+    if argv == ["size"]:
+        size_stage()
+        return 0
     options = [a for a in argv if a.startswith("--places=")]
     words = [a for a in argv if not a.startswith("--")]
-    if len(words) != 4 or words[0] not in ("box", "size", "query", "depth") or words[1] not in checks.KNOWN:
+    if len(words) != 4 or words[0] not in ("box", "query", "depth") or words[1] not in checks.KNOWN:
         raise SystemExit(__doc__)
     stage, ccd, binned, work = words[0], words[1], Path(words[2]), Path(words[3])
     if not (work / "tess-vectors.json").exists():
@@ -188,9 +195,7 @@ def main(argv: list[str]) -> int:
     places = checks.read(TABLES / f"places-{ccd}-forward.tsv")
     if options:
         places = places[: int(options[0].split("=")[1])]
-    if stage == "size":
-        size_stage()
-    elif stage == "box":
+    if stage == "box":
         box_stage(places, ccd, binned, work)
     elif stage == "query":
         query_stage(ccd, work, len(places))

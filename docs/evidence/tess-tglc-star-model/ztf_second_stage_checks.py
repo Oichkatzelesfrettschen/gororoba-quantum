@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import floor_edge_audit  # noqa: E402
+from scipy.stats import t as student  # noqa: E402
 
 OUT = HERE / "ztf-second-stage"
 STEP = 72
@@ -30,10 +31,17 @@ STACKS = {
     "ccd4": "blind-s19-ccd4/ztf-stack/ccd4",
     "xv50": "blind-s19-ccd3/ztf-stack/xv50",
 }
-ON_BODY = {"xv50": (-72, 0)}  # the cell control.txt names as within 3 arcsec of 2007 XV50 on 12 nights
+FAR = {"far": "blind-s19-ccd4/far-ztf-stack/far", "far7": "blind-s19-ccd4/far-ztf-stack/far7"}
+# Cells of the control field whose best track comes within 3 arcsec of 2007 XV50 at the time of an image. The tracks
+# were rebuilt from xv50-cells.tsv with the stack's geometry; the one of (-72, 0) gives the 12 nights of control.txt.
+ON_BODY = {"xv50": ((-72, 0), (-144, 72), (72, 72), (72, 0), (0, 72), (-72, 72), (-72, -72))}
 KNOWN = {"ccd3": "blind-s19-ccd3/known-bodies.tsv", "ccd4": "blind-s19-ccd/known-bodies.tsv"}
 BARS = (6.0, 6.5)
 MERGE_PX = 5.0
+PAIRS = 256  # 64 cores of 4 shells
+G_MINUS_R = 0.65
+NIGHT_CAP = 6  # 166 images of one night weigh as 166 / 5.45^2 = 5.6 by the spread their stack measured
+NOON = 1 / 3  # day fraction of the Julian date at local noon of Palomar, so a night keeps one number
 CONTROL_S = 28.55
 CONTROL_V = 21.37
 
@@ -56,7 +64,7 @@ def null_cells(path: Path) -> Cells:
 
 
 def offset_cells(name: str) -> Cells:
-    dropped = ((0, 0), ON_BODY.get(name))
+    dropped = ((0, 0), *ON_BODY.get(name, ()))
     return {k: v for k, v in null_cells(HERE / f"{STACKS[name]}-cells.tsv").items() if k not in dropped}
 
 
@@ -93,6 +101,26 @@ def stack_limit(maglimits: list[float]) -> float:
     return 1.25 * math.log10(sum(10 ** (0.8 * m) for m in maglimits))
 
 
+def joined_limit(frames: list[Row], cap: int | None = NIGHT_CAP, color: float = G_MINUS_R) -> float:
+    """The 5 sigma limit in r of g and r images together; one night and filter weighs as cap images at most."""
+    nights: dict[tuple[str, int], list[float]] = {}
+    for r in frames:
+        nights.setdefault((r["filtercode"], math.floor(float(r["obsjd"]) - NOON)), []).append(float(r["maglimit"]))
+    total = 0.0
+    for (band, _), limits in nights.items():
+        weight = sum(10 ** (0.8 * (m - (color if band == "zg" else 0.0))) for m in limits)
+        total += weight * (min(1.0, cap / len(limits)) if cap else 1.0)
+    return 1.25 * math.log10(total) if total else -math.inf
+
+
+def false_rate(cells: int, level: float) -> float:
+    """The chance that a normal target cell, standardized by its place's cells, passes the bar that a pool of cells
+    standardized by a mean and sd that include them sets for the level. Exact for a large pool."""
+    t = float(student.isf(level, cells - 2))
+    bar = (cells - 1) / math.sqrt(cells) * t / math.sqrt(cells - 2 + t * t)
+    return float(student.sf(bar / math.sqrt(1 + 1 / cells), cells - 1))
+
+
 def places(rows: list[Row], bar: float) -> list[Row]:
     """The highest row of each group of rows within MERGE_PX of it, at the bar or above, highest first."""
     kept: list[Row] = []
@@ -108,9 +136,11 @@ def places(rows: list[Row], bar: float) -> list[Row]:
 def truncated(rows: list[Row], bar: float) -> int:
     """Core and shell pairs whose lowest retained row already reaches the bar, so the table may omit places."""
     lowest: dict[tuple[str, str], float] = {}
-    for r in rows:
+    for r in (r for r in rows if r["statistic"] == "snr"):
         key = (r["core"], r["shell"])
         lowest[key] = min(lowest.get(key, math.inf), float(r["value"]))
+    if len(lowest) != PAIRS:
+        raise ValueError(f"{len(lowest)} core and shell pairs hold a row, {PAIRS} expected")
     return sum(v >= bar for v in lowest.values())
 
 
@@ -125,7 +155,15 @@ def exchangeable() -> list[str]:
         d, limit = distance(standardized(x), standardized(y)), critical(len(x), len(y), 0.05 / 3)
         beyond += d > limit
         lines.append(f"  {kind} {a} ({len(x)}) {b} ({len(y)}): distance {d:.3f}, value {limit:.3f}")
-    return [*lines, f"  pairs beyond their value: {beyond}"]
+    lines.append(f"  pairs beyond their value: {beyond}")
+    lines.append(
+        "the pooled null: expected false passes over N places at a nominal 0.05, normal cells, each cell standardized"
+    )
+    lines.append("with itself in its place's mean and sd; leaving it out restores the nominal value")
+    for count in (70, 119):
+        rates = ", ".join(f"{count * false_rate(cells, 0.05 / count):.2f} at {cells} cells" for cells in (24, 80))
+        lines.append(f"  N = {count}: {rates}")
+    return lines
 
 
 def steady_bar() -> list[str]:
@@ -146,9 +184,11 @@ def steady_bar() -> list[str]:
         )
         values = list(cells.values())
         mean, sd = statistics.mean(values), statistics.stdev(values)
-        for n in (24, len(values)):
-            error = sd * math.sqrt(1 / n + GUMBEL_142**2 / (2 * (n - 1))) / (mean + GUMBEL_142 * sd)
-            lines.append(f"    standard error of a bar from {n} independent normal cells: {error:.3f} of the bar")
+        z = [(v - mean) / statistics.pstdev(values) for v in values]
+        skew, excess = statistics.mean(v**3 for v in z), statistics.mean(v**4 for v in z) - 3
+        spread_of_bar = sd * math.sqrt(1 + GUMBEL_142 * skew + GUMBEL_142**2 * (excess + 2) / 4)
+        errors = ", ".join(f"{spread_of_bar / math.sqrt(n) / (mean + GUMBEL_142 * sd):.3f} at {n}" for n in (24, 80))
+        lines.append(f"    standard error over the bar, from the cells' own skew and kurtosis: {errors} cells")
     return lines
 
 
@@ -163,7 +203,19 @@ def control_depth() -> list[str]:
         lines.append(
             f"  g - r {color:.2f}: 5 sigma at r {joined:.2f}, the body at r {r:.2f}, V - r {CONTROL_V - r:.2f}"
         )
-    return [*lines, "  unread as registered: no tracked table holds the body's color"]
+    lines.append("  unread as registered: no tracked table holds the body's color")
+    lines.append(
+        "the predictor on the four stacks with injections: limit without and with the night cap, and 5 sigma as"
+    )
+    lines.append("the median S of 64 injections at r 21.8 gives it")
+    for name, stem in {k: v for k, v in (STACKS | FAR).items() if k != "xv50"}.items():
+        frames = [r for r in read(HERE / f"{stem}-frames.csv", ",") if r["forward"] == "1"]
+        middle = statistics.median(float(r["largest_S"]) for r in read(HERE / f"{stem}-inject21.8-bodies.tsv"))
+        lines.append(
+            f"  {name}: {len(frames)} images, {joined_limit(frames, None):.2f}, {joined_limit(frames):.2f}, "
+            f"{21.8 + 2.5 * math.log10(middle / 5):.2f}"
+        )
+    return lines
 
 
 COLUMNS = ("core", "shell", "value", "column", "row", "delta_au", "v_east_au_day", "v_north_au_day", "orbit1", "orbit2")

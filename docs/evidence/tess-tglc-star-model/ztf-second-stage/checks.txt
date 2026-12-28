@@ -1,22 +1,30 @@
 check 2: null cells standardized by their own place, compared pair by pair at 0.05 / 3
   offset ccd3 (80) ccd4 (80): distance 0.075, value 0.245
-  offset ccd3 (80) xv50 (79): distance 0.120, value 0.245
-  offset ccd4 (80) xv50 (79): distance 0.120, value 0.245
+  offset ccd3 (80) xv50 (73): distance 0.137, value 0.250
+  offset ccd4 (80) xv50 (73): distance 0.128, value 0.250
   reversed ccd3 (81) ccd4 (81): distance 0.148, value 0.243
   pairs beyond their value: 0
+the pooled null: expected false passes over N places at a nominal 0.05, normal cells, each cell standardized
+with itself in its place's mean and sd; leaving it out restores the nominal value
+  N = 70: 0.34 at 24 cells, 0.10 at 80 cells
+  N = 119: 0.45 at 24 cells, 0.11 at 80 cells
 check 3: bars set from the 24 outer cells of each 5 by 5 block, mean + 5.75 sd
   ccd3: 23 to 24 cells, bars 8.36 to 9.49, range over median 0.127; least recovery 64 of 64 at r 21.4, 62 of 64 at r 21.8: fails
-    standard error of a bar from 24 independent normal cells: 0.030 of the bar
-    standard error of a bar from 80 independent normal cells: 0.016 of the bar
+    standard error over the bar, from the cells' own skew and kurtosis: 0.033 at 24, 0.018 at 80 cells
   ccd4: 23 to 24 cells, bars 9.24 to 10.36, range over median 0.114; least recovery 64 of 64 at r 21.4, 58 of 64 at r 21.8: fails
-    standard error of a bar from 24 independent normal cells: 0.027 of the bar
-    standard error of a bar from 80 independent normal cells: 0.014 of the bar
+    standard error over the bar, from the cells' own skew and kurtosis: 0.032 at 24, 0.017 at 80 cells
 check 4: the depth predictor on the control field, 2007 XV50 at JPL V 21.37 and S 28.55
   69 r images to 22.67, 61 g images to 22.93
   g - r 0.45: 5 sigma at r 22.96, the body at r 21.07, V - r 0.30
   g - r 0.65: 5 sigma at r 22.89, the body at r 21.00, V - r 0.37
   g - r 0.85: 5 sigma at r 22.83, the body at r 20.94, V - r 0.43
   unread as registered: no tracked table holds the body's color
+the predictor on the four stacks with injections: limit without and with the night cap, and 5 sigma as
+the median S of 64 injections at r 21.8 gives it
+  ccd3: 99 images, 22.68, 22.68, 22.71
+  ccd4: 124 images, 22.77, 22.77, 22.79
+  far: 264 images, 23.86, 22.81, 22.76
+  far7: 264 images, 23.86, 22.81, 22.79
 check 5: places at the shell's score, 5 px from every catalogued body
   ccd3 forward: 70 at 6.0, 9 at 6.5; core and shell pairs cut short at 6.0: 0
   ccd3 reverse: 77 at 6.0, 7 at 6.5; core and shell pairs cut short at 6.0: 0
