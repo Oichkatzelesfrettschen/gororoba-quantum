@@ -1,0 +1,18 @@
+{
+ "approval": "MOCK for free first",
+ "body_sha256": "3317946531e1b1815885ff53cafd383a4953e6e672a9047ec0e300c57bcf765d",
+ "cases_sha256": "f75fb3be93078277967b736220973f4bb073bb82f9b29c5f5ce80e171d2f60f9",
+ "credit_before": {
+  "currentBalance": "13.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 5.797,
+ "job": "settings",
+ "job_id": "01a2b92e-c9b0-70b4-989b-92056cc5eda5",
+ "max_credits": 0.0,
+ "price_per_second": 0.0,
+ "qc": "garnet:mock",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-27T20:26:21Z",
+ "wire_sha256": "88321da1be7a9995724cf708711926a6d1fb0964b7ace44eb77a9b13081ab935"
+}
