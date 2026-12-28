@@ -77,7 +77,7 @@ threshold from 1e-5 to 1e-3, 8 at 1e-6 and 7 at 1e-7. The drawn arm also widens 
 | --- | --- | --- | --- |
 | K, all 40, held | 31 to 35 | 31 | holds, at its edge |
 | L, the 15, held | 10 to 12 | 9 | fails, by one galaxy; of the 16 at a bound by the count above, 10 agree |
-| M, galaxies at a bound, held | at most 8 | 13 (7 by the solver's flag) | fails; the solver's flag alone would pass it |
+| M, galaxies at a bound, held | at most 8 | 13 within 1e-5, 8 within 1e-6, 7 by the solver's flag | turns on the threshold: fails at 1e-5, chosen after the read, and holds at 1e-6 |
 | N, drawn against held | at most 1 apart | 1 | holds |
 | O, thick against held | at most 1 apart | 0 | holds |
 | P, 40 synthetic disks held 10 degrees off | median below 1 degree | 0.24, largest 1.45 | holds |
@@ -97,10 +97,10 @@ threshold from 1e-5 to 1e-3, 8 at 1e-6 and 7 at 1e-7. The drawn arm also widens 
 - The median difference falls from 8.2 to 4.9 degrees when the inclination is held, which no item predicted.
 - On synthetic disks with noise and masked pixels, an inclination 10 degrees off leaves the angle alone (item P). That tests
   the geometry, and no extreme pixels or weak rotation.
-- The held fits cost 2.4 percent more chi-square at the median. One held fit costs less than the free one, so that free fit had
-  stopped in a local minimum.
-- The width of 10 degrees, the noise area, the 10 km/s, the 2 errors and the threshold of 1e-5 are assumptions. The free fits were known when the
-  prediction was written, so this is a test on 40 known galaxies and no fresh sample.
+- The held fits cost 2.4 percent more chi-square at the median. One held fit costs less than the free one, by 6 parts in a million, so
+  at least one free fit had stopped in a local minimum.
+- The width of 10 degrees, the noise area, the 10 km/s, the 2 errors and the threshold of 1e-5 are assumptions. The free fits
+  were known when the prediction was written, so this is a test on 40 known galaxies and no fresh sample.
 
 ## Limits
 

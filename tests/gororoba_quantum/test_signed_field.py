@@ -118,6 +118,9 @@ def test_robust_loss_and_the_bound_count():
     fit = {"vsys": 0.0, "inc_deg": 85.0, "vmax": 999.992, "rturn": 25.0}
     if module.bounds_met(fit, held=False) != ["inc", "vmax"] or module.bounds_met(fit, held=True) != ["vmax"]:
         raise AssertionError("a fit just short of a wall counts, and a held inclination does not")
+    for radius, met in ((49.9998, ["rturn"]), (0.50003, ["rturn"]), (49.9, [])):
+        if module.bounds_met({**fit, "vmax": 200.0, "rturn": radius}, held=True) != met:
+            raise AssertionError(f"a turnover radius of {radius} must give the bounds {met}")
 
 
 def test_an_impossible_width_is_refused():
