@@ -298,3 +298,5 @@ These are comparison candidates. The measurements here use the listed
 local estimators.
 
 The [review record](../../../archive/reviews/tess-survey-response/reconciliation.md) gives the control checks and their limitations.
+
+The [independent controls](INDEPENDENT_CONTROLS.md) measure saturation, stellar transfer, reference covariance and mask-dependent sensitivity.
