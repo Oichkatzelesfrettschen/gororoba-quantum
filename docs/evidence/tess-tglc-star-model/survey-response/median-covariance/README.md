@@ -22,10 +22,11 @@ The two covariance lanes share per-exposure observations, weights,
 guard paths, and the source response. The response comes from injecting
 a finite source into independent donor images, repeating the median
 reduction, and applying the same matched aperture to the difference.
-Each lane uses the same empirical covariance diagonal. The full lane
-retains one quarter of the estimated off-diagonal entries. A recovery
-requires a whole-sector exceedance and a winner within two pixels RMS
-of the plant.
+Each covariance lane uses the same empirical covariance diagonal.
+The full lane scales every estimated off-diagonal entry by 0.25. A
+recovery requires the best track within two pixels RMS of the plant
+to score strictly above the sector cutoff and every competing track
+outside that radius, including tracks on the other tiles.
 
 ## Opened comparisons
 
@@ -38,9 +39,11 @@ of the plant.
 | 200-second exposures | Finite response, diagonal covariance | 0/9 | 30/108 |
 | 200-second exposures | Finite response, full covariance | 1/9 | 63/108 |
 
-Cutoffs use the largest of 19 and 26 calibration maxima respectively,
-with a nominal 5% one-sided group rank under exchangeability. The
-10-minute full-covariance comparison loses all 17 discordant recoveries.
+Cutoffs use the largest of 19 and 26 calibration sector maxima,
+respectively. Exchangeability gives a one-sided rank bound of 1/20
+and 1/27 with strict exceedance. This bound concerns a new sector
+drawn from the calibration population. The 10-minute full score
+loses all 17 discordant recoveries relative to the diagonal score.
 The 200-second comparison gains 34 and loses one. The signs persist
 when the response donors are swapped. Raising the 200-second full
 cutoff on the same opened comparison to 8.036912 gives 53/108 with
@@ -68,19 +71,44 @@ the shorter arc. Its original full-arc score exits on support before
 calculating a detection score. The short-arc run changes the minimum
 span and retains the archived pixels, geometry, source, and cutoffs.
 The same bank displacement corresponds to a faster angular speed
-on a shorter arc. These measurements test a specific transfer.
-The reused placements give one sector-level sample. They cannot
-certify a 5% false-alarm rate, establish a cadence effect, or qualify
-an orbital search. Keep the median model as the benchmark and keep
-the full covariance model out of adoption across observing groups.
+on a shorter arc. The reused placements give one sector-level
+sample. At 10.4 electrons/s, every miss in the two opened cohorts
+and the sector 111 pilot falls below or at its lane's cutoff. No
+above-cutoff plant loses to a competing track at this flux. This
+identifies the threshold as the observed failure point for these
+plants and this bank. A different search volume may change which
+failure dominates.
+
+## Full-arc transfer decision
+
+Keep the median reduction and score as the benchmark. The 10-minute
+loss against the matched diagonal control argues against adopting
+full covariance across observing groups. The 200-second improvement
+in the opened cohort motivates a fresh full-arc test. Sector 111
+tests short-arc transfer and leaves that full-arc question open.
+
+Use new sectors that meet the registered 20-day and 200-second
+support criteria. Fix the cohort and exclusion rules before reading
+candidate scores. Retain the registered footprint, 48 exposures,
+8,192 trajectories, donor and all four cutoffs in [the protocol](PROTOCOL.md).
+Report paired wins and losses by sector, the count of unplanted
+sectors that cross each cutoff, and which plants miss the cutoff or
+lose to a competitor. The primary comparison requires a recovery
+gain over both controls at 10.4 electrons/s with no added unplanted
+flags. Report dependence between sectors separately. Even zero flags
+would need 59 independent sectors to put a one-sided 95% binomial
+upper bound below 5%. Treat a smaller cohort as a transfer test and
+report its observed flag count and the independence assumption.
 
 ## Verify and replay
 
 From this directory, run `python3 -I -W error check.py`. The checker
 reconstructs the four cutoff decisions from the 38 sector 111
-injections and unplanted maxima. It recounts the earlier matched
-comparisons, checks the full-arc and short-arc source difference, and
-verifies both archived detector cubes against their manifests.
+injections and unplanted maxima. It checks denominators, cutoff and
+competitor losses, and the independent binomial reference bounds in
+the earlier matched comparisons and the short arc. It also checks
+the full-arc and short-arc source difference and verifies both
+archived detector cubes against their manifests.
 
 The [sector 111 result](sector111.json), [sector 111 manifest](s111.json),
 and [sector 58 donor manifest](s058.json) retain the unrounded values.

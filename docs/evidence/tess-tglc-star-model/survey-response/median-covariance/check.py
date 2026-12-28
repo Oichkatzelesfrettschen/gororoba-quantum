@@ -8,6 +8,7 @@ import json
 import math
 from itertools import product
 from pathlib import Path
+from statistics import median
 from typing import Any
 from zipfile import ZipFile
 
@@ -42,18 +43,51 @@ def max_score(row: dict[str, Any], mode: str) -> float:
     return float(max(peaks))
 
 
-def count(rows: list[dict[str, Any]], mode: str, cutoff: float) -> tuple[list[int], list[int]]:
-    flags = [r["sector"] for r in rows if max_score(r, mode) > cutoff]
-    recoveries = [
-        sum(
-            p["lanes"][mode]["near"] > max(cutoff, p["lanes"][mode]["far"])
-            for row in rows
-            for p in row["plants"]
-            if p["flux"] == flux
-        )
-        for flux in FLUXES
-    ]
-    return flags, recoveries
+def decisions(rows: list[dict[str, Any]], mode: str, cutoff: float) -> tuple[list[int], dict[str, Any]]:
+    flags = [row["sector"] for row in rows if max_score(row, mode) > cutoff]
+    recovery = {}
+    for flux in FLUXES:
+        by_sector = dict.fromkeys((row["sector"] for row in rows), 0)
+        margins = []
+        below = 0
+        lost = 0
+        for row in rows:
+            for plant in row["plants"]:
+                if plant["flux"] != flux:
+                    continue
+                lane = plant["lanes"][mode]
+                margins.append(lane["near"] - cutoff)
+                if lane["near"] <= cutoff:
+                    below += 1
+                elif lane["near"] <= lane["far"]:
+                    lost += 1
+                else:
+                    by_sector[row["sector"]] += 1
+        recovery[str(flux)] = {
+            "recovered": sum(by_sector.values()),
+            "n": len(margins),
+            "below_cutoff": below,
+            "lost_to_competitor": lost,
+            "median_margin": median(margins),
+            "recovered_by_sector": {str(sector): count for sector, count in by_sector.items()},
+        }
+    return flags, recovery
+
+
+def check_summary(
+    rows: list[dict[str, Any]], mode: str, cutoff: float, summary: dict[str, Any]
+) -> tuple[list[int], dict[str, Any]]:
+    flags, recovery = decisions(rows, mode, cutoff)
+    require(flags == summary["flags"] and recovery == summary["recovery"], f"{mode} decision recount differs")
+    groups, flagged = len(rows), len(flags)
+    bound = summary["upper95_independent_reference"]
+    if flagged == groups:
+        require(bound == 1.0, f"{mode} upper bound differs")
+    else:
+        require(0 < bound < 1, f"{mode} upper bound is outside its domain")
+        tail = math.fsum(math.comb(groups, k) * bound**k * (1 - bound) ** (groups - k) for k in range(flagged + 1))
+        require(math.isclose(tail, 0.05, rel_tol=1e-12), f"{mode} upper bound differs")
+    return flags, recovery
 
 
 def check_case_grid(rows: list[dict[str, Any]]) -> None:
@@ -82,14 +116,10 @@ def check_opened(cadence: str, training: list[int], held: list[int], donor: int)
         "survey provenance differs",
     )
     check_case_grid(result["records"])
+    require(set(calibration["cutoffs"]) == set(result["summary"]) == set(MODES), "opened score lanes differ")
     for mode, cutoff in calibration["cutoffs"].items():
         require(cutoff == max(max_score(row, mode) for row in calibration["records"]), "cutoff differs from maximum")
-        flags, recovered = count(result["records"], mode, cutoff)
-        stated = result["summary"][mode]
-        require(
-            flags == stated["flags"] and recovered == [stated["recovery"][str(f)]["recovered"] for f in FLUXES],
-            "opened recovery recount differs",
-        )
+        check_summary(result["records"], mode, cutoff, result["summary"][mode])
     return calibration
 
 
@@ -150,8 +180,8 @@ def main() -> None:
     require(short["opened_sha256"] == digest(read_bytes("test200.json.gz")), "sector 111 changes prior diagnostic")
     opened = read("test200.json.gz")["records"]
     opened_max = max(max_score(r, "finite-covariance") for r in opened)
-    flags, recovered = count(opened, "finite-covariance", opened_max)
-    require(flags == [] and recovered[2] == 53, "retrospective recovery recount differs")
+    flags, recovery = decisions(opened, "finite-covariance", opened_max)
+    require(flags == [] and recovery["10.4"]["recovered"] == 53, "retrospective recovery recount differs")
     require(short["cutoffs"] == {**cal["cutoffs"], "finite-covariance-strict": opened_max}, "frozen cutoffs differ")
     row = short["record"]
     require(row["sector"] == 111 and row["donor_sector"] == 58, "wrong prospective sector")
@@ -161,15 +191,12 @@ def main() -> None:
     require(12 <= duration < 20 and abs(duration - row["span_days"]) < 1e-10, "wrong short-arc status")
     check_case_grid([row])
     check_sources(cal)
+    require(set(short["summary"]) == set(short["cutoffs"]), "sector 111 score lanes differ")
     for label, cutoff in short["cutoffs"].items():
         model = "finite-covariance" if label.endswith("-strict") else label
-        flags, recovered = count([row], model, cutoff)
-        summary = short["summary"][label]
-        require(
-            flags == summary["flags"] and recovered == [summary["recovery"][str(f)]["recovered"] for f in FLUXES],
-            "sector 111 recovery recount differs",
-        )
-        print(f"{label}: {recovered[2]}/12 at 10.4 electrons/s; {len(flags)}/1 flags")
+        flags, recovery = check_summary([row], model, cutoff, short["summary"][label])
+        faint = recovery["10.4"]
+        print(f"{label}: {faint['recovered']}/{faint['n']} at 10.4 electrons/s; {len(flags)}/1 flags")
 
 
 if __name__ == "__main__":
