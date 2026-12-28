@@ -1,7 +1,7 @@
 body	measure	stars	median_east	median_north
 po175	warp pixels	214	-0.163	0.165
-po175	stack pixels	385	-0.154	0.156
+po175	stack pixels	170	-0.154	0.155
 po175	DR2 catalog	817	0.001	-0.002
 xv50	warp pixels	171	-0.189	0.165
-xv50	stack pixels	305	-0.177	0.164
+xv50	stack pixels	103	-0.176	0.166
 xv50	DR2 catalog	640	0.001	-0.002

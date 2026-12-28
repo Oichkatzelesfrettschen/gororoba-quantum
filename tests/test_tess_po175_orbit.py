@@ -1,6 +1,6 @@
 """Synthetic checks of the Pan-STARRS1 places and the two orbit fits of 2018 PO175.
 
-Scripts under docs/evidence/tess-tglc-star-model: po175_orbit_stack.py and po175_orbit_fit.py.
+Scripts under docs/evidence/tess-tglc-star-model: po175_orbit_data.py, po175_orbit_stack.py and po175_orbit_fit.py.
 """
 
 import json
@@ -19,6 +19,7 @@ from astropy.wcs import WCS  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"
 sys.path.insert(0, str(HERE))
+import po175_orbit_data as data  # noqa: E402
 import po175_orbit_stack as stack  # noqa: E402
 import po175_ps1_stack as ps1  # noqa: E402
 
@@ -31,6 +32,11 @@ def require(holds):
 
 
 def test_peak_is_read_below_the_grid():
+    # a saddle and a bowl have no top; a top two steps away is held to one step
+    row, column = np.mgrid[-1:2, -1:2]
+    require(np.all(stack.vertex(column**2 - row**2) == 0))
+    require(np.all(stack.vertex(column**2 + row**2) == 0))
+    require(np.allclose(stack.vertex(-((column - 2.0) ** 2) - row**2), [1.0, 0.0]))
     step, half = 0.25, 40
     axis = np.arange(-half, half + 1) * step
     east, north = np.meshgrid(axis, axis)
@@ -44,9 +50,65 @@ def test_peak_is_read_below_the_grid():
 def test_error_factor_covers_and_a_halved_one_does_not():
     unit = np.full(1000, 0.2)
     miss = unit * 1.3 * np.linspace(-1.5, 1.5, 1000)
-    k = stack.error_scale(miss, unit)
-    require(0.55 <= stack.coverage(miss, k * unit) <= 0.80)
-    require(stack.coverage(miss, k / 2 * unit) < 0.55)
+    # fitted on every other miss and read on the misses it did not see
+    k = stack.error_scale(miss[::2], unit[::2])
+    require(0.66 <= stack.coverage(miss[1::2], k * unit[1::2]) <= 0.71)
+    require(stack.coverage(miss[1::2], k / 2 * unit[1::2]) < 0.55)
+
+
+def test_the_list_time_is_tai_at_the_middle_of_the_exposure():
+    # TAI less UTC is 34 s before the leap second of 2012-07-01 and 35 s after it
+    for mjd, seconds in ((56000.3, 34.0), (56300.3, 35.0)):
+        require(abs((mjd - data.utc(mjd)) * 86400 - seconds) < 1e-3)
+    middle = 56000.3
+    require(stack.checked_start(middle, middle - 15.0 / 86400, 30.0) == middle - 15.0 / 86400)
+    # the planted defect: the list's time taken as the start of the exposure
+    with pytest.raises(ValueError, match="middle of the exposure"):
+        stack.checked_start(middle, middle, 30.0)
+
+
+def test_the_season_epoch_leaves_out_an_exposure_of_no_weight_and_cancels_a_drift():
+    times = np.array([56000.0, 56010.0, 56030.0, 56100.0])
+    share = np.array([0.25, 0.25, 0.5, 0.0])
+    epoch = stack.epoch_of(share, times)
+    require(epoch == 56017.5)
+    drift = 0.003 * (times - 56000.0)
+    require(abs((share * drift).sum() / share.sum() - 0.003 * (epoch - 56000.0)) < 1e-12)
+    # the planted defect: the exposure nearest the mean time, here one the drift has moved
+    require(abs(times[np.argmin(np.abs(times - epoch))] - epoch) > 5.0)
+
+
+def test_the_tie_takes_the_scatter_between_exposures():
+    spread = np.array([[-0.01, 0.0], [0.0, -0.01], [0.01, 0.01], [0.0, 0.0]])
+    stars = [spread + [shift, 0.0] for shift in (-0.2, 0.0, 0.2)] + [spread[:2], spread + [5.0, 5.0]]
+    share = np.array([1.0, 1.0, 1.0, 1.0, 0.0])
+    tie = stack.tie_of(share, stars)
+    require(np.abs(tie["tie"]).max() < 0.01 and tie["exposures"] == 3 and tie["stars"] == 12)
+    require(abs(tie["weight"] - 0.75) < 1e-12)
+    require(abs(tie["error"][0] - 0.2 / math.sqrt(3)) < 1e-3)
+    # the planted defect: the error from the stars within each exposure alone
+    require(tie["formal"][0] < 0.01)
+    # where the exposures agree, the formal error stands
+    require(stack.tie_of(share[:3], [spread] * 3)["error"][0] == stack.tie_of(share[:3], [spread] * 3)["formal"][0])
+    with pytest.raises(ValueError, match="no weight"):
+        stack.tie_of(np.array([1.0]), [spread[:2]])
+
+
+def test_a_star_of_one_image_file_enters_once():
+    parts = [(("stk.a", 1.0, 2.0), (0.1, 0.1)), (("stk.a", 1.0, 2.0), (0.1, 0.1)), (("stk.b", 1.0, 2.0), (0.3, 0.3))]
+    require(stack.once(parts) == [(0.1, 0.1), (0.3, 0.3)])
+    # the planted defect: every row counted
+    require(len(parts) == 3)
+
+
+def test_the_stated_place_is_the_track_less_the_tie_with_both_errors():
+    row = {"sigma_psf": "0.5", "S": "10", "east": "1.0", "north": "0.5", "gaia_east": "-0.2", "gaia_north": "0.1"}
+    row |= {"gaia_east_error": "0.03", "gaia_north_error": "0.0", "track_ra": "56.0", "track_dec": "60.0"}
+    (out,) = stack.finish([row], 1.0)
+    require((out["offset_east"], out["offset_north"]) == ("1.200", "0.400"))
+    require(abs(float(out["ra"]) - (56.0 + 1.2 / 3600 / 0.5)) < 1e-7)
+    require(abs(float(out["dec"]) - (60.0 + 0.4 / 3600)) < 1e-7)
+    require(out["sigma_east"] == f"{math.hypot(math.sqrt(2) * 0.05, 0.03):.3f}")
 
 
 def test_a_planted_plate_offset_is_read_from_the_stars(tmp_path):
@@ -68,13 +130,15 @@ def test_a_planted_plate_offset_is_read_from_the_stars(tmp_path):
             RA + (e + shift_east) / 3600 / math.cos(math.radians(DEC)), DEC + (n + shift_north) / 3600, 0
         )
         data += 3000.0 * stack.moffat((x - float(cx)) ** 2 + (y - float(cy)) ** 2, fwhm / ps1.SCALE)
-    row = {"image": "rings.v3.skycell.0001.001.wrp.r.55500_00000", "filter": "r", "mjd": "57388.5"}
+    # two years after the Gaia epoch, so that each star's proper motion has moved it
+    row = {"image": "rings.v3.skycell.0001.001.wrp.r.55500_00000", "filter": "r", "mjd": "58119.0"}
+    years, motion_east, motion_north = 2.0, 150.0, -90.0  # mas a year, the east one with cos(dec)
     fits.PrimaryHDU(data.astype(np.float32), header).writeto(tmp_path / ps1.cutouts(row)[0][1])
     gaia = {
-        "ra": (RA + east / 3600 / math.cos(math.radians(DEC))).tolist(),
-        "dec": (DEC + north / 3600).tolist(),
-        "pmra": [0.0] * 5,
-        "pmdec": [0.0] * 5,
+        "ra": (RA + (east - motion_east * years / 1e3) / 3600 / math.cos(math.radians(DEC))).tolist(),
+        "dec": (DEC + (north - motion_north * years / 1e3) / 3600).tolist(),
+        "pmra": [motion_east] * 5,
+        "pmdec": [motion_north] * 5,
         "phot_g_mean_mag": [17.0] * 5,
         "ruwe": [1.0] * 5,
     }
@@ -103,12 +167,37 @@ out = {}
 for name in ("A", "B"):
     result = f.fit(name, obs)
     value, error = f.element_errors(name, result)
-    out[name] = {"chi2": result["chi2"], "gap": ((value - want) / error)[:3].tolist()}
+    gap = value - want
+    gap[3:6] = (gap[3:6] + 180.0) % 360.0 - 180.0
+    # the whitened prediction of the fitted places is a projection on the six parameters
+    cov = f.predicted(name, result, obs)[1]
+    out[name] = {"chi2": result["chi2"], "gap": (gap / error).tolist(), "trace": float(np.trace(cov) / 0.1**2)}
 # the planted defect: the early places moved half an arcsec north and south in turn
 for k, o in enumerate(obs):
     if o["data"] == "PS1":
         o["dec"] += (-1) ** k * 0.5 / 3600
 out["moved"] = f.fit("B", obs)["chi2"]
+# places of one night share their error: each error grows by the root of the night's count, and pairs read their product
+night = [{"mjd": m, "se": 0.1, "sn": 0.1} for m in (58000.2, 58000.3, 58001.2)]
+out["night"] = [o["se"] for o in f.by_night(night)]
+out["pairs"] = f.night_correlation(night, np.array([[0.1, 0.1], [0.1, -0.1], [0.1, 0.1]]))[0].tolist()
+# the gap from the orbit over a season: a linear one leaves nothing at the weighted mean time, a curved one does
+state = f.fit("A", obs)
+times = [55450.0, 55480.0, 55570.0]
+look = [{"data": "PS1", "station": "F51", "mjd": m, "ra": 0.0, "dec": 0.0, "se": 1.0, "sn": 1.0} for m in times]
+model = f.lines_a(state["state"], *f.sites_a(look))
+epoch = float(np.mean(times))
+for power in (1, 2):
+    bend = [0.2 * ((m - times[0]) / 120.0) ** power for m in times + [epoch]]
+    mid = f.lines_a(state["state"], *f.sites_a([{**look[0], "mjd": epoch}]))
+    rows = [
+        {"season": "2010", "share": "1", "mjd_utc": m, "jpl_ra": np.degrees(np.arctan2(n[1], n[0])) % 360,
+         "jpl_dec": np.degrees(np.arcsin(n[2])) - d / 3600}
+        for m, n, d in zip(times + [epoch], [*model, mid[0]], bend)
+    ]
+    place = {"season": "2010", "mjd": epoch, "track_ra": rows[-1]["jpl_ra"], "track_dec": rows[-1]["jpl_dec"]}
+    got = f.drift(state, rows[:-1], [place])[0]
+    out[f"bend{power}"] = [float(got["mean_less_epoch_north"]), float(np.mean(bend[:-1]) - bend[-1])]
 print(json.dumps(out))
 """
 
@@ -127,5 +216,11 @@ def test_the_two_fitters_recover_one_orbit_and_see_moved_places():
     out = json.loads(run.stdout.strip().splitlines()[-1])
     for name in ("A", "B"):
         require(out[name]["chi2"] < 1.0)
+        require(len(out[name]["gap"]) == 7)
         require(max(abs(v) for v in out[name]["gap"]) < 1.0)
+        require(abs(out[name]["trace"] - 6.0) < 0.05)
     require(out["moved"] > 50.0)
+    require(np.allclose(out["night"], [0.1 * math.sqrt(2), 0.1 * math.sqrt(2), 0.1]))
+    require(np.allclose(out["pairs"], [1.0, -1.0]))
+    require(abs(out["bend1"][0]) < 1e-3)
+    require(out["bend2"][1] > 0.02 and abs(out["bend2"][0] - out["bend2"][1]) < 1e-3)

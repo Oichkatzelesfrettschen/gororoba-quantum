@@ -6,12 +6,14 @@ CUTOUTS holds the exposure lists and images of po175_ps1_stack.py and is only re
 po175_orbit_data.py; OUT receives the tables. Each image is matched with a round Gaussian of the width of its own stars
 and scaled by what those stars read, about the JPL place at the exposure's own time. A season's place is the largest S
 of its stack within REACH of that track. Gaia DR3 stars, centroided through the same maps, give each season's
-astrometric zero. The record is PREDICTIONS-po175-orbit.md.
+astrometric zero. The list's mjd is TAI; each season's place is stated at the weighted mean UTC time of its exposures,
+against the JPL place at that time. The record is PREDICTIONS-po175-orbit.md.
 """
 
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import math
 import sys
@@ -27,6 +29,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import blind_s19_ccd3_ztf_stack as ztf  # noqa: E402
+import po175_orbit_data as data_of  # noqa: E402
 import po175_ps1_stack as ps1  # noqa: E402
 import ps1_star_calibration as calibration  # noqa: E402
 
@@ -105,6 +108,20 @@ def header_wcs(header):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", FITSFixedWarning)
         return WCS(header)
+
+
+def checked_start(mjd, start, exptime):
+    """The exposure's start (TAI), after the list's time proves to be its middle to 0.01 s."""
+    if abs((start - mjd) * 86400 + exptime / 2) > 0.01:
+        raise ValueError("the list's time is not the middle of the exposure")
+    return start
+
+
+def exposure_times(store, row):
+    """The header's start (TAI) and exposure time of the warp."""
+    header = ps1.read_image(store / ps1.cutouts(row)[0][1])[1]
+    start, exptime = float(header["MJD-OBS"]), float(header["EXPTIME"])
+    return checked_start(float(row["mjd"]), start, exptime), exptime
 
 
 def stars_of(task):
@@ -248,7 +265,7 @@ def prepared(cutouts, work, body):
             [half[round(a, 5), round(d, 5)] for a, d in zip(table["raMean"], table["decMean"], strict=True)]
         )
         tasks.append((store, r, table, gaia[key], chosen))
-        keys.append(f"{float(r['mjd']) + 2400000.5:.9f}")
+        keys.append(data_of.jd(data_of.utc(r["mjd"])))
     found = parallel.ordered_map(stars_of, tasks, min_items=2)
     measured = [(r["filter"], f["fwhm"]) for r, f in zip(rows, found, strict=True) if f and f["fwhm"]]
     everywhere = [w for _, w in measured] or [ps1.FILTERS["r"][0]]
@@ -265,8 +282,18 @@ def prepared(cutouts, work, body):
         ra, dec, rate_e, rate_n = exact[key]
         spline = sky_offset(float(r["ra"]), float(r["dec"]), ra, dec)
         row = {**r, "ra": f"{ra:.9f}", "dec": f"{dec:.9f}", "placed": "1"}
+        start, exptime = exposure_times(store, r)
         out.append(
-            {"row": row, "stars": f, "rate": (rate_e, rate_n), "spline": spline, "season": season(float(r["mjd"]))}
+            {
+                "row": row,
+                "mjd_utc": data_of.utc(r["mjd"]),
+                "start_tai": start,
+                "exptime": exptime,
+                "stars": f,
+                "rate": (rate_e, rate_n),
+                "spline": spline,
+                "season": season(float(r["mjd"])),
+            }
         )
     maps = parallel.ordered_map(maps_of, [(store, e["row"], e["stars"]["fwhm"], []) for e in out], min_items=2)
     best: dict[tuple[str, str], int] = {}
@@ -375,25 +402,58 @@ def write(path, rows):
         out.writerows(rows)
 
 
-def places_of(body, entries, maps):
-    """The measured season places of a body, with the Gaia tie of each season."""
+def epoch_of(share, times):
+    """The weighted mean time of a season; an exposure of no weight does not move it."""
+    return float((share * times).sum() / share.sum())
+
+
+def tie_of(share, stars):
+    """A season's astrometric zero from each exposure's star offsets (rows of east, north) and the exposure's weight.
+
+    Only an exposure of 3 stars or more and of positive weight enters. The error on each axis is the larger of the
+    formal error of the stars' scatter within the exposures and the error from the scatter between their medians.
+    """
+    stars = [np.asarray(v, float).reshape(-1, 2) for v in stars]
+    on = [i for i, v in enumerate(stars) if len(v) >= 3 and share[i] > 0]
+    if not on:
+        raise ValueError("no weight of the season has a tie")
+    w = np.array([share[i] for i in on], float)
+    middle = np.array([np.median(stars[i], 0) for i in on])
+    error = np.array([1.25 * stars[i].std(0, ddof=1) / math.sqrt(len(stars[i])) for i in on])
+    tie = (w[:, None] * middle).sum(0) / w.sum()
+    formal = np.sqrt((w[:, None] ** 2 * error**2).sum(0)) / w.sum()
+    between = np.zeros(2)
+    if len(on) > 1:
+        between = np.sqrt(len(on) / (len(on) - 1) * (w[:, None] ** 2 * (middle - tie) ** 2).sum(0)) / w.sum()
+    return {
+        "tie": tie,
+        "formal": formal,
+        "between": between,
+        "error": np.maximum(formal, between),
+        "exposures": len(on),
+        "stars": sum(len(stars[i]) for i in on),
+        "weight": float(w.sum() / np.sum(share)),
+    }
+
+
+def places_of(body, entries, maps, track_at):
+    """The measured season places of a body, with the Gaia tie of each season.
+
+    track_at(times) gives the JPL place (degrees) and rate at each UTC MJD.
+    """
     years = seasons_of(entries)
-    found, rows = {}, []
+    found, seasons = {}, []
     for year, chosen in years.items():
         m = found[year] = measure(entries, maps, chosen, (0.0, 0.0))
         if not (m["weights"] > 0).any():
             print(f"{body} {year}: no exposure holds data at the track")
             continue
         share = m["share"] / m["share"].sum()
-        star = [np.array(entries[i]["stars"]["gaia"]) for i in chosen]
-        have = np.array([len(v) >= 3 for v in star])
-        middle = np.array([np.median(v, 0) if len(v) >= 3 else (0.0, 0.0) for v in star])
-        error = np.array([1.25 * v.std(0, ddof=1) / math.sqrt(len(v)) if len(v) >= 3 else (0.0, 0.0) for v in star])
-        w = share * have
-        tie = (w[:, None] * middle).sum(0) / w.sum()
-        tie_error = np.sqrt((w[:, None] ** 2 * error**2).sum(0)) / w.sum()
-        times = np.array([float(entries[i]["row"]["mjd"]) for i in chosen])
-        nearest = chosen[int(np.argmin(np.abs(times - (share * times).sum())))]
+        times = np.array([entries[i]["mjd_utc"] for i in chosen])
+        seasons.append((year, chosen, m, share, epoch_of(share, times)))
+    rows = []
+    for (year, chosen, m, share, epoch), track in zip(seasons, track_at([x[4] for x in seasons]), strict=True):
+        tie = tie_of(share, [entries[i]["stars"]["gaia"] for i in chosen])
         spline = (share[:, None] * np.array([entries[i]["spline"] for i in chosen])).sum(0)
         rate = (share[:, None] * np.array([entries[i]["rate"] for i in chosen])).sum(0)
         held = int((m["weights"] > 0).sum())
@@ -402,23 +462,29 @@ def places_of(body, entries, maps):
             {
                 "body": body,
                 "season": year,
-                "exposures": int((m["weights"] > 0).sum()),
-                "mjd": entries[nearest]["row"]["mjd"],
+                "exposures": held,
+                "mjd": f"{epoch:.8f}",
                 "S": f"{m['S']:.2f}",
                 "sigma_psf": f"{m['sigma']:.3f}",
                 "east": f"{m['east']:.3f}",
                 "north": f"{m['north']:.3f}",
-                "gaia_stars": sum(len(v) for v in star),
-                "gaia_east": f"{tie[0]:.3f}",
-                "gaia_north": f"{tie[1]:.3f}",
-                "gaia_east_error": f"{tie_error[0]:.3f}",
-                "gaia_north_error": f"{tie_error[1]:.3f}",
+                "gaia_stars": tie["stars"],
+                "gaia_east": f"{tie['tie'][0]:.3f}",
+                "gaia_north": f"{tie['tie'][1]:.3f}",
+                "gaia_east_error": f"{tie['error'][0]:.3f}",
+                "gaia_north_error": f"{tie['error'][1]:.3f}",
+                "gaia_east_formal": f"{tie['formal'][0]:.3f}",
+                "gaia_north_formal": f"{tie['formal'][1]:.3f}",
+                "gaia_east_between": f"{tie['between'][0]:.3f}",
+                "gaia_north_between": f"{tie['between'][1]:.3f}",
+                "tie_exposures": tie["exposures"],
+                "weight_without_tie": f"{1.0 - tie['weight']:.3f}",
                 "spline_east": f"{spline[0]:.3f}",
                 "spline_north": f"{spline[1]:.3f}",
                 "rate_east": f"{rate[0]:.3f}",
                 "rate_north": f"{rate[1]:.3f}",
-                "track_ra": entries[nearest]["row"]["ra"],
-                "track_dec": entries[nearest]["row"]["dec"],
+                "track_ra": f"{track[0]:.9f}",
+                "track_dec": f"{track[1]:.9f}",
             }
         )
     return years, found, rows
@@ -457,8 +523,11 @@ def plate_row(task):
     yy, xx = np.mgrid[-7:8, -7:8].astype(float)
     ra, dec = carried(gaia, float(row["mjd"]))
     g = np.array(gaia["phot_g_mean_mag"], float)
-    found: dict[str, list[tuple[float, float]]] = {"warp pixels": [], "stack pixels": []}
-    for kind, (_, name) in zip(found, ps1.cutouts(row), strict=True):
+    found: dict[str, list[tuple[tuple[str, float, float], tuple[float, float]]]] = {
+        "warp pixels": [],
+        "stack pixels": [],
+    }
+    for kind, (url, name) in zip(found, ps1.cutouts(row), strict=True):
         data, header = ps1.read_image(store / name)
         wcs = header_wcs(header)
         x, y = wcs.all_world2pix(ra, dec, 0)
@@ -479,8 +548,17 @@ def plate_row(task):
             if abs(p[1] - start[1]) > 3 or abs(p[2] - start[2]) > 3 or not 0.8 < abs(p[3]) < 5:
                 continue
             at_ra, at_dec = wcs.all_pix2world(j + p[1], i + p[2], 0)
-            found[kind].append(sky_offset(float(at_ra), float(at_dec), ra[k], dec[k]))
+            star = (url, float(gaia["ra"][k]), float(gaia["dec"][k]))
+            found[kind].append((star, sky_offset(float(at_ra), float(at_dec), ra[k], dec[k])))
     return found
+
+
+def once(parts):
+    """One offset for each star of each image file, whichever cutouts of that file hold it."""
+    held: dict[tuple[str, float, float], tuple[float, float]] = {}
+    for star, offset in parts:
+        held.setdefault(star, offset)
+    return list(held.values())
 
 
 def plate_check(cutouts, work, body):
@@ -492,10 +570,9 @@ def plate_check(cutouts, work, body):
         (cutouts / "cutouts", r, gaia[f"{float(r['ra']):.3f}_{float(r['dec']):.3f}"])
         for r in ps1.load_rows(cutouts, body)
     ]
-    found: dict[str, list[tuple[float, float]]] = {"warp pixels": [], "stack pixels": [], "DR2 catalog": []}
-    for part in parallel.ordered_map(plate_row, tasks, min_items=2):
-        for kind, values in part.items():
-            found[kind] += values
+    parts = parallel.ordered_map(plate_row, tasks, min_items=2)
+    found = {kind: once([x for part in parts for x in part[kind]]) for kind in ("warp pixels", "stack pixels")}
+    found["DR2 catalog"] = []
     seen: set[tuple[float, float]] = set()
     for key, table in tables.items():
         ra, dec = carried(gaia[key], 56000.0)  # about the middle of the survey
@@ -525,7 +602,7 @@ def main(cutouts, work, out):
     bodies = {}
     for body in ("po175", "xv50"):
         entries, maps = prepared(cutouts, work, body)
-        bodies[body] = (entries, *places_of(body, entries, maps))
+        bodies[body] = (entries, *places_of(body, entries, maps, functools.partial(data_of.places_at, work, body)))
     entries, years, found, places = bodies["po175"]
     trials, sets = [], {}
     for name, index in (("calibrate", CALIBRATE), ("test", TEST)):
@@ -617,11 +694,15 @@ def main(cutouts, work, out):
             for k, i in enumerate(chosen):
                 e = entries[i]
                 gaia = np.array(e["stars"]["gaia"])
+                share = found[year]["share"]
                 exposures.append(
                     {
                         "body": body,
                         "image": e["row"]["image"],
-                        "mjd": e["row"]["mjd"],
+                        "mjd_tai": e["row"]["mjd"],
+                        "start_tai": f"{e['start_tai']:.9f}",
+                        "exptime_s": f"{e['exptime']:g}",
+                        "mjd_utc": f"{e['mjd_utc']:.9f}",
                         "filter": e["row"]["filter"],
                         "season": year,
                         "fwhm": f"{e['stars']['fwhm']:.3f}",
@@ -638,6 +719,9 @@ def main(cutouts, work, out):
                         "rate_north": f"{e['rate'][1]:.3f}",
                         "top": f"{found[year]['tops'][k]:.6g}",
                         "weight": f"{found[year]['weights'][k]:.6g}",
+                        "share": f"{share[k] / share.sum():.6f}",
+                        "jpl_ra": e["row"]["ra"],
+                        "jpl_dec": e["row"]["dec"],
                     }
                 )
     write(out / "exposures.tsv", exposures)

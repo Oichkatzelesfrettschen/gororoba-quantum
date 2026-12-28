@@ -5,6 +5,9 @@
 CUTOUTS holds the exposure lists and images of po175_ps1_stack.py and is only read. WORK receives the JPL places at each
 exposure time, the Minor Planet Center observations, and the Pan-STARRS1 DR2 and Gaia DR3 stars about each image; a
 file already present is kept. The record is PREDICTIONS-po175-orbit.md.
+
+The exposure list's mjd is the middle of the exposure in TAI: the warp header's MJD-OBS, which the archive states in
+TAI, plus half of EXPTIME. JPL is asked, and every fit is made, at the UTC of that time.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+from astropy.time import Time
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -37,12 +41,30 @@ def center(row):
     return f"{float(row['ra']):.3f}_{float(row['dec']):.3f}"
 
 
-def jd(row):
-    return f"{float(row['mjd']) + 2400000.5:.9f}"
+def utc(mjd_tai):
+    """The UTC MJD of a TAI MJD."""
+    return float(Time(float(mjd_tai), format="mjd", scale="tai").utc.mjd)
+
+
+def jd(mjd_utc):
+    """The key and the TLIST value of a UTC time."""
+    return f"{mjd_utc + 2400000.5:.9f}"
+
+
+def places_at(work, body, times):
+    """JPL's place and rate at each UTC MJD that is not an exposure time; answers are kept in WORK."""
+    path = work / f"{body}-epochs.json"
+    held = json.loads(path.read_text()) if path.exists() else {}
+    keys = [jd(t) for t in times]
+    missing = [k for k in keys if k not in held]
+    if missing:
+        held |= ephemeris(body, missing)
+        path.write_text(json.dumps(held))
+    return [held[k] for k in keys]
 
 
 def ephemeris(body, times):
-    """Astrometric place (degrees) and sky rate (arcsec an hour, east and north) from Pan-STARRS1 at each time."""
+    """Astrometric place (degrees) and sky rate (arcsec an hour, east and north) from Pan-STARRS1 at each UT time."""
     _, command, title = ps1.BODIES[body]
     out = {}
     for start in range(0, len(times), 40):
@@ -54,6 +76,8 @@ def ephemeris(body, times):
         result = json.loads(ps1.get(f"{ps1.HORIZONS}?{urllib.parse.urlencode(query)}"))["result"]
         if f"Target body name: {title}" not in result:
             raise ValueError("Horizons answered for another body")
+        if "JDUT" not in result:
+            raise ValueError("Horizons did not read the times as UT")
         rows = [r.split(",") for r in result.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()]
         if len(rows) != len(part):
             raise ValueError("Horizons left out a time")
@@ -115,7 +139,7 @@ def main(cutouts, work):
         rows = ps1.load_rows(cutouts, body)
         path = work / f"{body}-exact.json"
         if not path.exists():
-            path.write_text(json.dumps(ephemeris(body, sorted({jd(r) for r in rows}))))
+            path.write_text(json.dumps(ephemeris(body, sorted({jd(utc(r["mjd"])) for r in rows}))))
         places = {center(r): (float(r["ra"]), float(r["dec"])) for r in rows}
         for kind, query in (("ps1", lambda ra, dec: calibration.stars(ra, dec)), ("gaia", gaia)):
             path = work / f"{body}-{kind}.json"

@@ -11,6 +11,7 @@ conversion, the table of observations and astropy's place of the Earth. The reco
 
 from __future__ import annotations
 
+import collections
 import csv
 import json
 import math
@@ -257,6 +258,100 @@ def control_floor(rows):
     return float((offset**2 / sigma**2).sum()), len(offset), float(brentq(excess, 0.0, 1.0)) if excess(0.0) > 0 else 0.0
 
 
+def by_night(obs):
+    """The places with each error times the square root of the number of places of its night (the integer UTC day)."""
+    count = collections.Counter(int(o["mjd"]) for o in obs)
+    return [
+        {**o, "se": o["se"] * math.sqrt(count[int(o["mjd"])]), "sn": o["sn"] * math.sqrt(count[int(o["mjd"])])}
+        for o in obs
+    ]
+
+
+def night_correlation(obs, residual):
+    """Per axis, the mean product of the scaled residuals of two places of one night over their mean square."""
+    z = residual / np.array([[o["se"], o["sn"]] for o in obs])
+    night = np.array([int(o["mjd"]) for o in obs])
+    i, j = np.nonzero(np.triu(night[:, None] == night[None, :], 1))
+    return (z[i] * z[j]).mean(0) / (z**2).mean(0), len(i)
+
+
+def reach(fitter, result):
+    """Major and minor 1-sigma axes (arcsec) of the fit's predicted place at 2010.0."""
+    year2010 = [{"data": "PS1", "station": "F51", "mjd": 55197.0, "ra": 0.0, "dec": 0.0, "se": 1.0, "sn": 1.0}]
+    sites, lines, _ = FITTERS[fitter]
+    line = lines(result["state"], *sites(year2010))[0]
+    look = [
+        {**year2010[0], "ra": math.degrees(math.atan2(line[1], line[0])) % 360, "dec": math.degrees(math.asin(line[2]))}
+    ]
+    minor, major = np.sqrt(np.linalg.eigvalsh(predicted(fitter, result, look)[1]))
+    return major, minor
+
+
+def drift(joint, exposures, places):
+    """The joint orbit less JPL over each season's exposures of positive weight, against its value at the epoch."""
+
+    def apart(rows, keys):
+        obs = [
+            {
+                "data": "PS1",
+                "station": "F51",
+                "mjd": float(r[keys[0]]),
+                "ra": float(r[keys[1]]),
+                "dec": float(r[keys[2]]),
+            }
+            for r in rows
+        ]
+        return -predicted("A", joint, [o | {"se": 1.0, "sn": 1.0} for o in obs])[0].reshape(-1, 2)
+
+    out = []
+    for r in places:
+        on = [e for e in exposures if e["season"] == r["season"] and float(e["share"]) > 0]
+        share = np.array([float(e["share"]) for e in on])
+        over = apart(on, ("mjd_utc", "jpl_ra", "jpl_dec"))
+        at = apart([r], ("mjd", "track_ra", "track_dec"))[0]
+        mean = (share[:, None] * over).sum(0) / share.sum()
+        out.append(
+            {
+                "season": r["season"],
+                "span_east": f"{np.ptp(over[:, 0]):.3f}",
+                "span_north": f"{np.ptp(over[:, 1]):.3f}",
+                "mean_less_epoch_east": f"{mean[0] - at[0]:.4f}",
+                "mean_less_epoch_north": f"{mean[1] - at[1]:.4f}",
+            }
+        )
+    return out
+
+
+def compare(out):
+    """Each value of the tables kept from before the repair beside its value now."""
+    keys = {
+        "places.tsv": ("body", "season"),
+        "derived.tsv": ("name",),
+        "orbit.tsv": ("fitter", "data", "element"),
+        "fits.tsv": ("fitter", "data"),
+        "plate.tsv": ("body", "measure"),
+        "ztf-reach.tsv": ("fitter",),
+        "ztf-predicts-ps1.tsv": ("fitter", "season"),
+    }
+    rows = []
+    for name, key in keys.items():
+        now = {tuple(r[k] for k in key): r for r in table(out / name)}
+        for old in table(out / "before-repair" / name):
+            at = tuple(old[k] for k in key)
+            for column, value in old.items():
+                if column not in key and column in now[at]:
+                    rows.append(
+                        {
+                            "table": name,
+                            "row": " ".join(at),
+                            "column": column,
+                            "before": value,
+                            "after": now[at][column],
+                        }
+                    )
+    return rows
+
+
 def derived(out, results, ztf, ps1, jpl):
     """What the results derive from the tables: changes, colors, the control, and after the opening a floor."""
     rows: list[dict[str, str]] = []
@@ -301,9 +396,61 @@ def derived(out, results, ztf, ps1, jpl):
     exposures = [r for r in table(out / "exposures.tsv") if r["body"] == "po175"]
     for axis in ("east", "north"):
         put(f"exact less daily track {axis}", -float(np.mean([float(r[f"spline_{axis}"]) for r in exposures])))
+    # exploratory: what the ratios rest on if the published places of one night share their error
+    alone = fit_one(("A", by_night(ztf)))
+    both = fit_one(("A", by_night(ztf) + ps1))
+    for k, name in enumerate(ELEMENTS):
+        put(f"{name} night-weighted error ratio", alone["errors"][k] / both["errors"][k])
+    major, minor = reach("A", alone)
+    put("night-weighted ZTF major axis 2010.0", major)
+    put("night-weighted ZTF minor axis 2010.0", minor)
+    correlation, pairs = night_correlation(ztf, one["residual"])
+    put("ZTF nights", len({int(o["mjd"]) for o in ztf}))
+    put("ZTF pairs within a night", pairs)
+    put("ZTF residual correlation within a night, east", correlation[0])
+    put("ZTF residual correlation within a night, north", correlation[1])
+    # what the ratios would be with the control's error floor of the run before the repair
+    before = {r["name"]: float(r["value"]) for r in table(out / "before-repair" / "derived.tsv")}
+    floor = before["control floor arcsec, 2010 to 2014"]
+    wide = [{**o, "se": math.hypot(o["se"], floor), "sn": math.hypot(o["sn"], floor)} for o in ps1]
+    loose = fit_one(("A", ztf + wide))
+    for k, name in enumerate(ELEMENTS):
+        put(f"{name} first-run floor error ratio", one["errors"][k] / loose["errors"][k])
+    # what they would be with the error factor of the injections of the run before the repair
+    factor = [json.loads((out / part / "summary.json").read_text())["error_factor"] for part in ("before-repair", ".")]
+    held = [r for r in table(out / "places.tsv") if r["body"] == "po175"]
+    wide = [
+        o
+        | {
+            "se": math.hypot(float(r["error_measure"]) * factor[0] / factor[1], float(r["gaia_east_error"])),
+            "sn": math.hypot(float(r["error_measure"]) * factor[0] / factor[1], float(r["gaia_north_error"])),
+        }
+        for o, r in zip(ps1, held, strict=True)
+    ]
+    loose = fit_one(("A", ztf + wide))
+    for k, name in enumerate(ELEMENTS):
+        put(f"{name} first-run factor error ratio", one["errors"][k] / loose["errors"][k])
+    # exploratory: the joint fit with each place less what the curve of the orbit's gap from JPL leaves at its epoch
+    seasons = [r for r in table(out / "places.tsv") if r["body"] == "po175"]
+    gaps = drift(two, [r for r in exposures if r["body"] == "po175"], seasons)
+    write(out / "drift.tsv", gaps)
+    bent = [
+        {
+            **o,
+            "ra": o["ra"] - float(g["mean_less_epoch_east"]) / 3600 / math.cos(math.radians(o["dec"])),
+            "dec": o["dec"] - float(g["mean_less_epoch_north"]) / 3600,
+        }
+        for o, g in zip(ps1, gaps, strict=True)
+    ]
+    moved = fit_one(("A", ztf + bent))
+    put("epoch-corrected joint chi-square", moved["chi2"])
+    for k, name in enumerate(ELEMENTS):
+        change = moved["elements"][k] - two["elements"][k]
+        put(f"{name} epoch-corrected change over joint error", change / two["errors"][k])
+        put(f"{name} epoch-corrected error ratio", one["errors"][k] / moved["errors"][k])
     write(out / "derived.tsv", rows)
     for r in rows:
-        if "control" in r["name"] or "floored" in r["name"]:
+        if any(word in r["name"] for word in ("control", "floor", "factor", "night", "ZTF", "epoch")):
             print(r["name"], r["value"])
 
 
@@ -369,7 +516,6 @@ def main(work, out):
 
     # the ZTF orbit against the places it has not seen
     test_rows, reach_rows = [], []
-    year2010 = [{"data": "PS1", "station": "F51", "mjd": 55197.0, "ra": 0.0, "dec": 0.0, "se": 1.0, "sn": 1.0}]
     for fitter in FITTERS:
         result = results[fitter, "ZTF"]
         miss, cov = predicted(fitter, result, ps1)
@@ -390,25 +536,16 @@ def main(work, out):
                     "p": f"{chi2.sf(value, 2 * len(ps1)):.3g}",
                 }
             )
-        sites, lines, _ = FITTERS[fitter]
-        line = lines(result["state"], *sites(year2010))[0]
-        look = [
-            {
-                **year2010[0],
-                "ra": math.degrees(math.atan2(line[1], line[0])) % 360,
-                "dec": math.degrees(math.asin(line[2])),
-            }
-        ]
-        axes = np.sqrt(np.linalg.eigvalsh(predicted(fitter, result, look)[1]))
+        major, minor = reach(fitter, result)
         reach_rows.append(
             {
                 "fitter": fitter,
-                "major_2010": f"{axes[1]:.3f}",
-                "minor_2010": f"{axes[0]:.3f}",
+                "major_2010": f"{major:.3f}",
+                "minor_2010": f"{minor:.3f}",
                 "chi2_PS1": f"{value:.2f}",
             }
         )
-        print(f"fitter {fitter}: ZTF orbit 1-sigma at 2010.0 {axes[1]:.2f} by {axes[0]:.2f} arcsec")
+        print(f"fitter {fitter}: ZTF orbit 1-sigma at 2010.0 {major:.2f} by {minor:.2f} arcsec")
         print(f"fitter {fitter}: PS1 chi-square {value:.2f} on {2 * len(ps1)}")
     write(out / "ztf-predicts-ps1.tsv", test_rows)
     write(out / "ztf-reach.tsv", reach_rows)
@@ -467,6 +604,7 @@ def main(work, out):
             one, two = results["A", name]["elements"][k], results["B", name]["elements"][k]
             print(f"  {e}: A {one:.7f} +- {sa:.2g}  B {two:.7f} +- {sb:.2g}  (A-B)/sigma {gap[k] / min(sa, sb):.3f}")
     derived(out, results, ztf, ps1, jpl)
+    write(out / "repair.tsv", compare(out))
     print("A check by a.seasons.elements:", np.round(a.seasons.elements(results["A", "ZTF+PS1"]["state"]), 6).tolist())
 
 
