@@ -24,6 +24,8 @@ from typing import Any
 from qiskit import QuantumCircuit
 from qiskit.circuit import Delay
 
+from packing import _keep
+
 # rz is a virtual frame change and a barrier plays nothing; neither occupies a qubit.
 VIRTUAL = frozenset({"rz", "barrier"})
 
@@ -66,10 +68,10 @@ Slot = tuple[int, dict[int, int]] | None
 
 def _span(instruction: Any, physical: list[int], duration: Duration) -> dict[int, int]:
     """Per-qubit length of a played instruction; an if_else lasts as long as its true body plays on each qubit."""
-    operation = instruction.operation
-    if operation.name == "if_else":
-        return _body_ends(operation.blocks[0], physical, 0, duration)
-    span = int(operation.duration) if operation.name == "delay" else duration(operation.name, tuple(physical))
+    name = instruction.name
+    if name == "if_else":
+        return _body_ends(instruction.operation.blocks[0], physical, 0, duration)
+    span = int(instruction.operation.duration) if name == "delay" else duration(name, tuple(physical))
     return dict.fromkeys(physical, span)
 
 
@@ -80,7 +82,7 @@ def asap(circuit: QuantumCircuit, duration: Duration) -> list[Slot]:
     written: dict[int, int] = {}
     slots: list[Slot] = []
     for instruction in circuit.data:
-        name = instruction.operation.name
+        name = instruction.name
         physical = [circuit.find_bit(bit).index for bit in instruction.qubits]
         bits = [circuit.find_bit(bit).index for bit in instruction.clbits]
         start = max([ready.get(q, 0) for q in physical] + [written.get(c, 0) for c in bits], default=0)
@@ -112,10 +114,11 @@ def alap(circuit: QuantumCircuit, duration: Duration) -> list[Slot]:
     deadline: dict[int, int] = {}
     read_by: dict[int, int] = {}
     overwritten: dict[int, int] = {}
-    slots: list[Slot] = [None] * len(circuit.data)
-    for index in range(len(circuit.data) - 1, -1, -1):
-        instruction = circuit.data[index]
-        name = instruction.operation.name
+    data = list(circuit.data)
+    slots: list[Slot] = [None] * len(data)
+    for index in range(len(data) - 1, -1, -1):
+        instruction = data[index]
+        name = instruction.name
         physical = [circuit.find_bit(bit).index for bit in instruction.qubits]
         bits = [circuit.find_bit(bit).index for bit in instruction.clbits]
         if name in VIRTUAL:
@@ -170,5 +173,5 @@ def pad(
                 elif q in end and start < end[q]:
                     raise RuntimeError(f"{placement} schedule overlaps qubit {q} at {start} before {end[q]}")
             end.update(ends)
-        out.append(instruction)
+        _keep(out, instruction)
     return out, inserted
