@@ -1,0 +1,18 @@
+one shift for all ZTF seasons:
+  width 0.02 arcsec: a 39.3874 +- 0.0012 au, odds 0.594, least bend 0.82
+  width 0.05 arcsec: a 39.3873 +- 0.0013 au, odds 1.000, least bend 0.49
+  width 0.10 arcsec: a 39.3872 +- 0.0014 au, odds 0.858, least bend 0.23
+  width 0.15 arcsec: a 39.3871 +- 0.0015 au, odds 0.417, least bend 0.13
+  width 0.20 arcsec: a 39.3871 +- 0.0016 au, odds 0.190, least bend 0.081
+  width 0.30 arcsec: a 39.3872 +- 0.0016 au, odds 0.046, least bend 0.042
+  width 0.50 arcsec: a 39.3873 +- 0.0017 au, odds 0.005, least bend 0.018
+  over all widths, each as likely beforehand: a 39.3873 +- 0.0014 au
+a shift for each ZTF season:
+  width 0.02 arcsec: a 39.3874 +- 0.0012 au, odds 0.739, least bend 0.94
+  width 0.05 arcsec: a 39.3872 +- 0.0013 au, odds 1.000, least bend 0.74
+  width 0.10 arcsec: a 39.3869 +- 0.0015 au, odds 0.343, least bend 0.46
+  width 0.15 arcsec: a 39.3867 +- 0.0016 au, odds 0.032, least bend 0.3
+  width 0.20 arcsec: a 39.3866 +- 0.0017 au, odds 0.002, least bend 0.2
+  width 0.30 arcsec: a 39.3866 +- 0.0018 au, odds 0.000, least bend 0.11
+  width 0.50 arcsec: a 39.3866 +- 0.0019 au, odds 0.000, least bend 0.045
+  over all widths, each as likely beforehand: a 39.3872 +- 0.0013 au

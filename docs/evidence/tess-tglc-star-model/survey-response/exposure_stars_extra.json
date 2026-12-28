@@ -1,0 +1,16 @@
+{
+ "timestamp_utc": "2026-12-27T22:22:54.360052+00:00",
+ "scope": "Exploratory October 6 green and red pair from the retained calibration field. Each signed flux uses its own band at magnitude 22.5. Keep the bands separate.",
+ "ps1.csv": {
+  "sha256": "df6353b283bbbfcc9681db0c41f8831ce74b61e4511074dd2f565c94dc48d7e8",
+  "url": "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/mean.csv?ra=84.76823&dec=39.07285&radius=0.1&nDetections.gte=10&pagesize=5000&columns=%5BraMean,decMean,gMeanPSFMag,rMeanPSFMag,gMeanKronMag,rMeanKronMag%5D"
+ },
+ "ztf_20221006454398_000704_zg_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/1006/454398/ztf_20221006454398_000704_zg_c08_o_q3_sciimg.fits",
+  "sha256": "849f5f8409477187d56bd20a27df6424324397bbbf661d4f09aea7f500084a4f"
+ },
+ "ztf_20221006491968_000704_zr_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/1006/491968/ztf_20221006491968_000704_zr_c08_o_q3_sciimg.fits",
+  "sha256": "819dc48a472ac671d0715c4e979d22edf7118b20b91cbf5268f1c1c0071ac8ae"
+ }
+}

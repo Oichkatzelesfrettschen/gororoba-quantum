@@ -1,0 +1,4 @@
+box_px	against_px	cores	injections	net_gain	error	t	linear_gain	linear_error	linear_t
+9	15	64	255	+0.0311	0.0070	+4.44	+0.0349	0.0080	+4.37
+7	15	64	255	+0.0392	0.0082	+4.75	+0.0451	0.0091	+4.94
+7	9	64	255	+0.0080	0.0048	+1.68	+0.0102	0.0056	+1.82

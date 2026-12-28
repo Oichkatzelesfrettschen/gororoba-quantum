@@ -1,0 +1,64 @@
+{
+ "cells": [
+  {
+   "cell": "reader_12_A1.59_null",
+   "pass_rate_upper_95": 0.00399384894393894,
+   "passed": 65,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_12_A1.59_healthy",
+   "passed": 13234,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_12_A2.31_null",
+   "pass_rate_upper_95": 0.00023717102659408986,
+   "passed": 1,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_12_A2.31_healthy",
+   "passed": 286,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_24_A1.59_null",
+   "pass_rate_upper_95": 0.003163302187965189,
+   "passed": 50,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_24_A1.59_healthy",
+   "passed": 19322,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_24_A2.31_null",
+   "pass_rate_upper_95": 0.002827742392578775,
+   "passed": 44,
+   "replicates": 20000
+  },
+  {
+   "cell": "reader_24_A2.31_healthy",
+   "passed": 9631,
+   "replicates": 20000
+  },
+  {
+   "cell": "persistence_null",
+   "pass_rate_upper_95": 0.001452771714772002,
+   "passed": 20,
+   "replicates": 20000
+  },
+  {
+   "cell": "persistence_healthy",
+   "passed": 20000,
+   "replicates": 20000
+  }
+ ],
+ "margin": 0.0047,
+ "schema": "msq-screen-null-v1",
+ "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#501",
+ "shots": 5600,
+ "width": 32
+}

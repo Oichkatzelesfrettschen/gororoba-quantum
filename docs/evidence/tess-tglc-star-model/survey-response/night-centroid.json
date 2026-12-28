@@ -1,0 +1,107 @@
+{
+ "controls": 288,
+ "exposure_midpoints_jd_utc_minus_2457000": [
+  2801.981725,
+  2801.98419,
+  2801.986655,
+  2801.989109,
+  2801.991586
+ ],
+ "exposure_radec_deg_at_fit": [
+  [
+   84.47872214968635,
+   39.05492456200183
+  ],
+  [
+   84.47878872792695,
+   39.054940331066526
+  ],
+  [
+   84.47885528700493,
+   39.054956097282655
+  ],
+  [
+   84.47892153014503,
+   39.054971790193456
+  ],
+  [
+   84.47898837510544,
+   39.054987627075654
+  ]
+ ],
+ "fitted": {
+  "alternating_flux": [
+   2.6234398418536804,
+   1.982297677501006
+  ],
+  "control_max": 27.710542543712705,
+  "east_north_arcsec": [
+   0.0,
+   -0.25
+  ],
+  "formal_score": 7.469315175578394,
+  "formal_se": 0.31058017066403526,
+  "local_rank": 0.010380622837370242,
+  "signed_flux": 2.319821181974606
+ },
+ "fitted_at_edge": false,
+ "flux_unit": "r = 22.5 from each header MAGZP",
+ "forced": {
+  "alternating_flux": [
+   2.6060974076471406,
+   1.9985713991416905
+  ],
+  "control_max": 5.936045042973864,
+  "east_north_arcsec": [
+   0.0,
+   0.0
+  ],
+  "formal_score": 7.45192581349271,
+  "formal_se": 0.31125531340785223,
+  "local_rank": 0.0034602076124567475,
+  "signed_flux": 2.319451504570738
+ },
+ "forced_flux_by_exposure": [
+  3.031239805829094,
+  1.5553492287618218,
+  1.9427201366141302,
+  3.068127255157492,
+  2.7008553462753846
+ ],
+ "limits": "shared reference, nominal pixel noise, local controls omit night selection",
+ "offset_radius_arcsec": 1.5,
+ "offset_step_arcsec": 0.25,
+ "offsets": 113,
+ "selected_from_nights": 308,
+ "selection": "exploratory, strongest held-out night, season 2022 omitted from orbit",
+ "selection_score": 6.8992321531686365,
+ "sha256": {
+  "ztf_20220810481551_000704_zr_c08_o_q3_diffimgpsf.fits": "9fa6ac7f76dc85fd2b52f49e6f6e64b064049951050daaa0c67f51b88285da7c",
+  "ztf_20220810481551_000704_zr_c08_o_q3_scimrefdiffimg.fits.fz": "d5ffec1a52199c989dba554e1db7ae4fc854ac3016a79029754fe880bffe82f0",
+  "ztf_20220810484016_000704_zr_c08_o_q3_diffimgpsf.fits": "81caf785858ee783483b004065fab3a2550fdabb55dad200a15e99e6c19f3840",
+  "ztf_20220810484016_000704_zr_c08_o_q3_scimrefdiffimg.fits.fz": "991e3a0ff0c99d19a12c4160cad185353f4fbc6ba7ac67ceacf9f4fc9b332434",
+  "ztf_20220810486470_000704_zr_c08_o_q3_diffimgpsf.fits": "61184c0088822d1873c255528f4e40be92c050efa2c71d9942dd22d529816312",
+  "ztf_20220810486470_000704_zr_c08_o_q3_scimrefdiffimg.fits.fz": "58b32874b8567790f724e44ac01c8644f9b562a8404145bfa8ff1d59fff1e51e",
+  "ztf_20220810488935_000704_zr_c08_o_q3_diffimgpsf.fits": "0077ad4916f53ecb3b63afe8f46aef290d51fcad0b01671ec04e95940529efa6",
+  "ztf_20220810488935_000704_zr_c08_o_q3_scimrefdiffimg.fits.fz": "47af0f643dee2121360149e23c99d7a3285923b296ae55a1e794db0f804fd419",
+  "ztf_20220810491400_000704_zr_c08_o_q3_diffimgpsf.fits": "b6f4b340ee71c0423536f18841d92710c7ea33ad02d0a03b377b1c20275ac17b",
+  "ztf_20220810491400_000704_zr_c08_o_q3_scimrefdiffimg.fits.fz": "79e9faae8fdd9f03b3955a97ed2fa7a5401ae8c9157ff2a0dd70b216c0357dee"
+ },
+ "strongest_fitted_control": {
+  "center_arcsec": [
+   -30,
+   -80
+  ],
+  "flux_by_exposure": [
+   -5.574708523134966,
+   31.520303939872605,
+   23.60436637216947,
+   32.14605652843691,
+   56.45394026173786
+  ],
+  "offset_arcsec": [
+   1.5,
+   0.0
+  ]
+ }
+}

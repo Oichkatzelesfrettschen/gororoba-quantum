@@ -1,0 +1,631 @@
+{
+ "sites": [
+  {
+   "site": 2,
+   "xy": [
+    340,
+    510
+   ],
+   "scene": {
+    "valid": 1.0,
+    "common_pixels": 3249,
+    "median_e_s": 219.3476791381836,
+    "static_p99_minus_median_e_s": 2019.3426833089175,
+    "residual_mad_e_s": 0.6988249744415002
+   },
+   "stages": [
+    {
+     "flux_e_s": 3.64,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 16,
+     "detected": 0,
+     "fits": {
+      "huber": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "remove_clip": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "raw": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "joint": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": null,
+     "covered_95": {
+      "position": 0,
+      "velocity": 0,
+      "flux": 0,
+      "sigma": 0
+     },
+     "follow_up": null,
+     "orbit": null
+    },
+    {
+     "flux_e_s": 29.12,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 16,
+     "fits": {
+      "huber": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 14,
+       "median_reference_px": 0.6800735254367728
+      },
+      "remove_clip": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 15,
+       "median_reference_px": 0.6470383913785616
+      },
+      "raw": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.4438468204234437
+      },
+      "joint": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.09678055529010912
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 0.4438468204234437,
+     "covered_95": {
+      "position": 15,
+      "velocity": 14,
+      "flux": 2,
+      "sigma": 6
+     },
+     "follow_up": null,
+     "orbit": null
+    }
+   ]
+  },
+  {
+   "site": 7,
+   "xy": [
+    340,
+    1510
+   ],
+   "scene": {
+    "valid": 1.0,
+    "common_pixels": 3249,
+    "median_e_s": 221.64860661824542,
+    "static_p99_minus_median_e_s": 1461.993712361653,
+    "residual_mad_e_s": 0.5933806598662944
+   },
+   "stages": [
+    {
+     "flux_e_s": 3.64,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 16,
+     "detected": 0,
+     "fits": {
+      "huber": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "remove_clip": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "raw": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "joint": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": null,
+     "covered_95": {
+      "position": 0,
+      "velocity": 0,
+      "flux": 0,
+      "sigma": 0
+     },
+     "follow_up": null,
+     "orbit": null
+    },
+    {
+     "flux_e_s": 29.12,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 16,
+     "fits": {
+      "huber": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 13,
+       "median_reference_px": 0.6140032573203504
+      },
+      "remove_clip": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "raw": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "joint": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.03689317353059099
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 0.43552350384466,
+     "covered_95": {
+      "position": 5,
+      "velocity": 4,
+      "flux": 8,
+      "sigma": 9
+     },
+     "follow_up": null,
+     "orbit": null
+    }
+   ]
+  },
+  {
+   "site": 22,
+   "xy": [
+    995,
+    510
+   ],
+   "scene": {
+    "valid": 0.9778393351800554,
+    "common_pixels": 3177,
+    "median_e_s": 208.64115142822266,
+    "static_p99_minus_median_e_s": 3017.6295447285925,
+    "residual_mad_e_s": 0.5013308574676584
+   },
+   "stages": [
+    {
+     "flux_e_s": 3.64,
+     "scheduled": 16,
+     "unavailable": 16,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 0,
+     "fits": {
+      "huber": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "remove_clip": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "raw": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "joint": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": null,
+     "covered_95": {
+      "position": 0,
+      "velocity": 0,
+      "flux": 0,
+      "sigma": 0
+     },
+     "follow_up": null,
+     "orbit": null
+    },
+    {
+     "flux_e_s": 29.12,
+     "scheduled": 16,
+     "unavailable": 16,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 0,
+     "fits": {
+      "huber": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "remove_clip": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "raw": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "joint": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": null,
+     "covered_95": {
+      "position": 0,
+      "velocity": 0,
+      "flux": 0,
+      "sigma": 0
+     },
+     "follow_up": null,
+     "orbit": null
+    }
+   ]
+  },
+  {
+   "site": 27,
+   "xy": [
+    995,
+    1510
+   ],
+   "scene": {
+    "valid": 1.0,
+    "common_pixels": 3249,
+    "median_e_s": 195.36694463094076,
+    "static_p99_minus_median_e_s": 742.9732982889811,
+    "residual_mad_e_s": 0.3467453674316336
+   },
+   "stages": [
+    {
+     "flux_e_s": 3.64,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 7,
+     "detected": 9,
+     "fits": {
+      "huber": {
+       "valid": 9,
+       "localized": 9,
+       "trajectory": 8,
+       "median_reference_px": 0.4438468204234437
+      },
+      "remove_clip": {
+       "valid": 9,
+       "localized": 9,
+       "trajectory": 8,
+       "median_reference_px": 0.42720018726587633
+      },
+      "raw": {
+       "valid": 9,
+       "localized": 9,
+       "trajectory": 9,
+       "median_reference_px": 0.42720018726587633
+      },
+      "joint": {
+       "valid": 9,
+       "localized": 9,
+       "trajectory": 9,
+       "median_reference_px": 0.17737883440928787
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 0.42720018726587633,
+     "covered_95": {
+      "position": 9,
+      "velocity": 9,
+      "flux": 9,
+      "sigma": 9
+     },
+     "follow_up": null,
+     "orbit": null
+    },
+    {
+     "flux_e_s": 29.12,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 16,
+     "fits": {
+      "huber": {
+       "valid": 16,
+       "localized": 12,
+       "trajectory": 4,
+       "median_reference_px": 1.018331969448076
+      },
+      "remove_clip": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "raw": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "joint": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.02130233823568942
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 0.43552350384466,
+     "covered_95": {
+      "position": 14,
+      "velocity": 16,
+      "flux": 16,
+      "sigma": 16
+     },
+     "follow_up": null,
+     "orbit": null
+    }
+   ]
+  },
+  {
+   "site": 42,
+   "xy": [
+    1770,
+    510
+   ],
+   "scene": {
+    "valid": 1.0,
+    "common_pixels": 3249,
+    "median_e_s": 210.90487035115558,
+    "static_p99_minus_median_e_s": 2056.0317134602856,
+    "residual_mad_e_s": 0.6800811408996441
+   },
+   "stages": [
+    {
+     "flux_e_s": 3.64,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 16,
+     "detected": 0,
+     "fits": {
+      "huber": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "remove_clip": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "raw": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      },
+      "joint": {
+       "valid": 0,
+       "localized": 0,
+       "trajectory": 0,
+       "median_reference_px": null
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": null,
+     "covered_95": {
+      "position": 0,
+      "velocity": 0,
+      "flux": 0,
+      "sigma": 0
+     },
+     "follow_up": null,
+     "orbit": null
+    },
+    {
+     "flux_e_s": 29.12,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 16,
+     "fits": {
+      "huber": {
+       "valid": 16,
+       "localized": 13,
+       "trajectory": 7,
+       "median_reference_px": 1.2816005617976298
+      },
+      "remove_clip": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "raw": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "joint": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.05187160421333393
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 0.43552350384466,
+     "covered_95": {
+      "position": 7,
+      "velocity": 4,
+      "flux": 5,
+      "sigma": 6
+     },
+     "follow_up": null,
+     "orbit": null
+    }
+   ]
+  },
+  {
+   "site": 47,
+   "xy": [
+    1770,
+    1510
+   ],
+   "scene": {
+    "valid": 1.0,
+    "common_pixels": 3249,
+    "median_e_s": 187.94222768147785,
+    "static_p99_minus_median_e_s": 992.3400327046712,
+    "residual_mad_e_s": 0.45807440681455763
+   },
+   "stages": [
+    {
+     "flux_e_s": 3.64,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 10,
+     "detected": 6,
+     "fits": {
+      "huber": {
+       "valid": 6,
+       "localized": 6,
+       "trajectory": 5,
+       "median_reference_px": 0.7320016286601749
+      },
+      "remove_clip": {
+       "valid": 6,
+       "localized": 6,
+       "trajectory": 4,
+       "median_reference_px": 0.840661372580906
+      },
+      "raw": {
+       "valid": 6,
+       "localized": 3,
+       "trajectory": 1,
+       "median_reference_px": 1.4694724625251299
+      },
+      "joint": {
+       "valid": 4,
+       "localized": 2,
+       "trajectory": 0,
+       "median_reference_px": 2.0329823178083597
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 1.4364373284669187,
+     "covered_95": {
+      "position": 0,
+      "velocity": 0,
+      "flux": 2,
+      "sigma": 4
+     },
+     "follow_up": null,
+     "orbit": null
+    },
+    {
+     "flux_e_s": 29.12,
+     "scheduled": 16,
+     "unavailable": 0,
+     "uncalibrated": 0,
+     "alarm_veto": 0,
+     "below_threshold": 0,
+     "detected": 16,
+     "fits": {
+      "huber": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 7,
+       "median_reference_px": 1.0012492197243468
+      },
+      "remove_clip": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.4438468204234437
+      },
+      "raw": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.43552350384466
+      },
+      "joint": {
+       "valid": 16,
+       "localized": 16,
+       "trajectory": 16,
+       "median_reference_px": 0.025752720798979355
+      }
+     },
+     "median_raw_reference_px_on_valid_joint": 0.43552350384466,
+     "covered_95": {
+      "position": 16,
+      "velocity": 16,
+      "flux": 16,
+      "sigma": 16
+     },
+     "follow_up": null,
+     "orbit": null
+    }
+   ]
+  }
+ ],
+ "site_intercepts": 6,
+ "augmented_rank": 6,
+ "scope": "Exploratory scene proxies on the same sites. Join pixel_localization.json plants by site, truth, phase and flux. The width was fixed during injection. Follow-up and orbit recovery are unmeasured."
+}

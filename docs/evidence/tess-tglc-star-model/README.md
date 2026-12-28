@@ -4,6 +4,8 @@ The TESS moving-object pilot subtracts a star model from full-frame cutouts befo
 whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The routines the pilot calls now live in
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
+The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+
 ## Provenance
 
 - Source: tglc 0.8.1 sdist, sha256 `9879602a0fe017b4f3b562d63d31c9b99a2466c963ab7ddfe83295f5ad2b9c41`, MIT license, Copyright (c) 2022 Te Han. The license text is `gororoba_quantum/tess/LICENSE-tglc`.
@@ -493,6 +495,10 @@ describes the boundary tests and the limits of the comparison.
 
 [Its place in each season from 2021 to 2025](PREDICTIONS-blind-s19-ccd4-astrometry.md) is predicted before any image of those seasons is fetched, with [its code](blind_s19_ccd4_astrometry.py). [Results](blind-s19-ccd4-astrometry-results.md): the body stands in all five (S 9.9 to 15.7 against null maxima of 3.7 to 5.0) one orbit fits eight seasons, by two codes, and all 200 orbits drawn from it stay in the 3:2 resonance for 10 million years; two of seven tests, on the filters read apart and on the Pan-STARRS1 places, fail as written.
 
+[The body on single nights](PREDICTIONS-blind-s19-ccd4-nights.md) is predicted before its place on any night is read, with [its code](blind_s19_ccd4_nights.py). [Results](blind-s19-ccd4-nights-results.md): three of six nights exceed their null cells where five were predicted; over all 571 ZTF nights the orbit reads S 39.3 against 2.2 for the largest of 80 moved orbits, and 136 nights show it moving.
+
+[The body in SDSS images of 2005](PREDICTIONS-blind-s19-ccd4-sdss.md) and [one orbit from every image](PREDICTIONS-blind-s19-ccd4-joint-orbit.md) are predicted before each reading, with [their](blind_s19_ccd4_sdss.py) [code](blind_s19_ccd4_joint_orbit.py). [Results](blind-s19-ccd4-sdss-results.md): S 8.73 at the predicted place against 3.81 in 51 null places; a = 39.387 +- 0.002 au from 1,374 images; no satellite, probe or debris fits the distance, motion and brightness.
+
 [The CCD 4 core 6,7 peak near 80 au in ground-based ZTF images](PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md) fixes the same ZTF stack for the peak at raw (1629, 1859), before any image of its field is fetched. [Its results](blind-s19-ccd4-far-ztf-stack-results.md) read noise on both tracks the peak has, with 63 and 64 of 64 planted bodies recovered at r = 21.8.
 
 [The whole 3 sigma region of (2015 AB309) in ZTF images](PREDICTIONS-ab309-ztf-region.md) fixes, before any value of the region outside the box already read exists, a family of 922,317 tracks over the orbit covariance, two control bars, injections and a read armed once by [its rules](ab309-ztf-region/rules.md); [the results](ab309-ztf-region-results.md) find one track above the controls, the known hit (16.64 on the member of the cataloged orbit, 4.90 left after its veto), where injected sources of r 21.6 to 23.1 are recovered at 0.99. [Its code](ab309_ztf_region.py) replays the read from the fetched cutouts (`replay --arm-region --check`), and [its test](../../../tests/test_tess_ab309_ztf_region.py) holds each mechanism on synthetic frames.
@@ -510,6 +516,8 @@ describes the boundary tests and the limits of the comparison.
 [Cross-sector results](blind-s19-candidate-cross-sector-results.md) search the candidate's 1.9-million-member orbit family in sector 59 and follow the peaks into sector 73: 0.72 e/s injections clear R59 in 11 of 16 against the 12 X-1 requires, so the result bounds rather than tests the candidate; no sector 73 member track reaches a single-track p below 0.040, the registered p73 standard could fail on one peak at most, and the follow-up confirms 4 of 16 tracks at 0.72 e/s; the [evidence](blind-s19-candidate/cross-sector/) holds the peaks, injections, follow-ups and digests.
 
 [Forward against reversed maxima](PREDICTIONS-forward-reverse-asymmetry.md) predicts, before reading the per-core values, that the forward and time-reversed per-core maxima of the CCD 4 stage 3 and CCD 3 V2k30 passes differ by chance: 24 to 40 of 64 cores with the forward maximum higher.
+
+[Prior search methods](prior-search-methods.md) reads six papers and four packages against the search: the segment agreement test and edge veto of Han et al. (2026), a low-rank scattered-light model, a trajectory metric that sets grid spacing, a catalog search in stages, an efficiency function in the form survey simulators read, and Lambert linking, each as a proposed use with its refuting test.
 
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
