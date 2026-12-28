@@ -1,0 +1,2032 @@
+[
+{
+"class": "STAR",
+"plate": 826,
+"mjd": 52295,
+"fiber": 110,
+"z": 5.691219e-06
+},
+{
+"class": "STAR",
+"plate": 1378,
+"mjd": 53061,
+"fiber": 363,
+"z": -0.0004898595
+},
+{
+"class": "STAR",
+"plate": 2237,
+"mjd": 53828,
+"fiber": 391,
+"z": 1.511507e-05
+},
+{
+"class": "STAR",
+"plate": 1046,
+"mjd": 52460,
+"fiber": 243,
+"z": -0.0002013206
+},
+{
+"class": "STAR",
+"plate": 2368,
+"mjd": 53758,
+"fiber": 95,
+"z": 0.0002851245
+},
+{
+"class": "STAR",
+"plate": 2884,
+"mjd": 54526,
+"fiber": 308,
+"z": 2.923776e-05
+},
+{
+"class": "STAR",
+"plate": 742,
+"mjd": 52263,
+"fiber": 246,
+"z": -0.0001380049
+},
+{
+"class": "STAR",
+"plate": 967,
+"mjd": 52636,
+"fiber": 97,
+"z": -0.0002698
+},
+{
+"class": "STAR",
+"plate": 471,
+"mjd": 51924,
+"fiber": 401,
+"z": -0.0001520933
+},
+{
+"class": "STAR",
+"plate": 1729,
+"mjd": 53858,
+"fiber": 323,
+"z": -8.497902e-05
+},
+{
+"class": "STAR",
+"plate": 1998,
+"mjd": 53433,
+"fiber": 395,
+"z": -1.904017e-05
+},
+{
+"class": "STAR",
+"plate": 723,
+"mjd": 52201,
+"fiber": 438,
+"z": -0.0001436525
+},
+{
+"class": "STAR",
+"plate": 492,
+"mjd": 51955,
+"fiber": 60,
+"z": -0.0001364887
+},
+{
+"class": "STAR",
+"plate": 836,
+"mjd": 52376,
+"fiber": 463,
+"z": -0.000214338
+},
+{
+"class": "STAR",
+"plate": 641,
+"mjd": 52199,
+"fiber": 261,
+"z": 0.000124794
+},
+{
+"class": "STAR",
+"plate": 1646,
+"mjd": 53498,
+"fiber": 481,
+"z": 6.94858e-05
+},
+{
+"class": "STAR",
+"plate": 1375,
+"mjd": 53084,
+"fiber": 380,
+"z": -7.042091e-05
+},
+{
+"class": "STAR",
+"plate": 1607,
+"mjd": 53083,
+"fiber": 219,
+"z": 0.0001844713
+},
+{
+"class": "STAR",
+"plate": 1317,
+"mjd": 52765,
+"fiber": 65,
+"z": -4.063772e-05
+},
+{
+"class": "STAR",
+"plate": 380,
+"mjd": 51792,
+"fiber": 287,
+"z": -0.0003607594
+},
+{
+"class": "STAR",
+"plate": 306,
+"mjd": 51637,
+"fiber": 638,
+"z": 8.518542e-06
+},
+{
+"class": "STAR",
+"plate": 2580,
+"mjd": 54092,
+"fiber": 180,
+"z": 4.922313e-05
+},
+{
+"class": "STAR",
+"plate": 845,
+"mjd": 52381,
+"fiber": 638,
+"z": -0.0001804085
+},
+{
+"class": "STAR",
+"plate": 2003,
+"mjd": 53442,
+"fiber": 125,
+"z": -4.61321e-05
+},
+{
+"class": "STAR",
+"plate": 1298,
+"mjd": 52964,
+"fiber": 111,
+"z": 7.728489e-05
+},
+{
+"class": "STAR",
+"plate": 1988,
+"mjd": 53469,
+"fiber": 561,
+"z": 0.0004293632
+},
+{
+"class": "STAR",
+"plate": 2098,
+"mjd": 53460,
+"fiber": 375,
+"z": 3.245569e-05
+},
+{
+"class": "STAR",
+"plate": 2756,
+"mjd": 54508,
+"fiber": 631,
+"z": -3.578114e-05
+},
+{
+"class": "STAR",
+"plate": 929,
+"mjd": 52581,
+"fiber": 557,
+"z": 9.801495e-05
+},
+{
+"class": "STAR",
+"plate": 301,
+"mjd": 51942,
+"fiber": 358,
+"z": 0.0004673481
+},
+{
+"class": "STAR",
+"plate": 1346,
+"mjd": 52822,
+"fiber": 637,
+"z": -0.0008995454
+},
+{
+"class": "STAR",
+"plate": 772,
+"mjd": 52375,
+"fiber": 366,
+"z": -0.0004197376
+},
+{
+"class": "STAR",
+"plate": 2743,
+"mjd": 54259,
+"fiber": 547,
+"z": -0.0004061511
+},
+{
+"class": "STAR",
+"plate": 1218,
+"mjd": 52709,
+"fiber": 104,
+"z": -0.0001261417
+},
+{
+"class": "STAR",
+"plate": 857,
+"mjd": 52314,
+"fiber": 323,
+"z": 8.080398e-05
+},
+{
+"class": "STAR",
+"plate": 1990,
+"mjd": 53472,
+"fiber": 435,
+"z": -1.583557e-05
+},
+{
+"class": "STAR",
+"plate": 2598,
+"mjd": 54232,
+"fiber": 442,
+"z": -1.686272e-05
+},
+{
+"class": "STAR",
+"plate": 2367,
+"mjd": 53763,
+"fiber": 353,
+"z": 0.0007703098
+},
+{
+"class": "STAR",
+"plate": 1390,
+"mjd": 53142,
+"fiber": 500,
+"z": -0.0002714829
+},
+{
+"class": "STAR",
+"plate": 1397,
+"mjd": 53119,
+"fiber": 51,
+"z": -0.0003092584
+},
+{
+"class": "STAR",
+"plate": 1465,
+"mjd": 53082,
+"fiber": 570,
+"z": 3.102144e-05
+},
+{
+"class": "STAR",
+"plate": 1582,
+"mjd": 52939,
+"fiber": 593,
+"z": 0.0002129915
+},
+{
+"class": "STAR",
+"plate": 2272,
+"mjd": 53713,
+"fiber": 140,
+"z": 0.0002388693
+},
+{
+"class": "STAR",
+"plate": 968,
+"mjd": 52412,
+"fiber": 248,
+"z": -2.21116e-05
+},
+{
+"class": "STAR",
+"plate": 573,
+"mjd": 52325,
+"fiber": 418,
+"z": 0.0004242796
+},
+{
+"class": "STAR",
+"plate": 796,
+"mjd": 52401,
+"fiber": 548,
+"z": -0.0001044703
+},
+{
+"class": "STAR",
+"plate": 1399,
+"mjd": 53172,
+"fiber": 428,
+"z": -2.015896e-05
+},
+{
+"class": "STAR",
+"plate": 1061,
+"mjd": 52641,
+"fiber": 65,
+"z": 0.0001509896
+},
+{
+"class": "STAR",
+"plate": 738,
+"mjd": 52521,
+"fiber": 442,
+"z": -3.142075e-05
+},
+{
+"class": "STAR",
+"plate": 1808,
+"mjd": 54176,
+"fiber": 334,
+"z": -6.161066e-05
+},
+{
+"class": "STAR",
+"plate": 2202,
+"mjd": 53566,
+"fiber": 299,
+"z": -0.0006787805
+},
+{
+"class": "STAR",
+"plate": 636,
+"mjd": 52176,
+"fiber": 111,
+"z": -0.0004747109
+},
+{
+"class": "STAR",
+"plate": 439,
+"mjd": 51877,
+"fiber": 453,
+"z": 0.0001174666
+},
+{
+"class": "STAR",
+"plate": 1831,
+"mjd": 54557,
+"fiber": 307,
+"z": -0.0007194148
+},
+{
+"class": "STAR",
+"plate": 2278,
+"mjd": 53711,
+"fiber": 429,
+"z": 9.714137e-05
+},
+{
+"class": "STAR",
+"plate": 1440,
+"mjd": 53084,
+"fiber": 339,
+"z": -1.195705e-05
+},
+{
+"class": "STAR",
+"plate": 1940,
+"mjd": 53383,
+"fiber": 174,
+"z": 2.067438e-05
+},
+{
+"class": "STAR",
+"plate": 2607,
+"mjd": 54184,
+"fiber": 24,
+"z": -0.0001501926
+},
+{
+"class": "STAR",
+"plate": 1325,
+"mjd": 52762,
+"fiber": 108,
+"z": -0.0001328955
+},
+{
+"class": "STAR",
+"plate": 2146,
+"mjd": 54230,
+"fiber": 345,
+"z": -0.0001807614
+},
+{
+"class": "GALAXY",
+"plate": 284,
+"mjd": 51943,
+"fiber": 230,
+"z": 0.1209557
+},
+{
+"class": "GALAXY",
+"plate": 2778,
+"mjd": 54539,
+"fiber": 182,
+"z": 0.07057282
+},
+{
+"class": "GALAXY",
+"plate": 1753,
+"mjd": 53383,
+"fiber": 430,
+"z": 0.4342315
+},
+{
+"class": "GALAXY",
+"plate": 362,
+"mjd": 51999,
+"fiber": 465,
+"z": 0.2918471
+},
+{
+"class": "GALAXY",
+"plate": 855,
+"mjd": 52375,
+"fiber": 375,
+"z": 0.2465976
+},
+{
+"class": "GALAXY",
+"plate": 1613,
+"mjd": 53115,
+"fiber": 531,
+"z": 0.2162688
+},
+{
+"class": "GALAXY",
+"plate": 1428,
+"mjd": 52998,
+"fiber": 52,
+"z": 0.1070253
+},
+{
+"class": "GALAXY",
+"plate": 2126,
+"mjd": 53794,
+"fiber": 392,
+"z": 0.206102
+},
+{
+"class": "GALAXY",
+"plate": 2139,
+"mjd": 53878,
+"fiber": 511,
+"z": 0.08728327
+},
+{
+"class": "GALAXY",
+"plate": 2767,
+"mjd": 54243,
+"fiber": 466,
+"z": 0.02237131
+},
+{
+"class": "GALAXY",
+"plate": 905,
+"mjd": 52643,
+"fiber": 24,
+"z": 0.07166936
+},
+{
+"class": "GALAXY",
+"plate": 1056,
+"mjd": 52764,
+"fiber": 307,
+"z": 0.4482571
+},
+{
+"class": "GALAXY",
+"plate": 2281,
+"mjd": 53711,
+"fiber": 105,
+"z": 0.1296215
+},
+{
+"class": "GALAXY",
+"plate": 1698,
+"mjd": 53146,
+"fiber": 257,
+"z": 0.06444281
+},
+{
+"class": "GALAXY",
+"plate": 1581,
+"mjd": 53149,
+"fiber": 22,
+"z": 0.06329476
+},
+{
+"class": "GALAXY",
+"plate": 1288,
+"mjd": 52731,
+"fiber": 183,
+"z": 0.09807927
+},
+{
+"class": "GALAXY",
+"plate": 1236,
+"mjd": 52751,
+"fiber": 417,
+"z": 0.05824341
+},
+{
+"class": "GALAXY",
+"plate": 1060,
+"mjd": 52636,
+"fiber": 23,
+"z": 0.0675407
+},
+{
+"class": "GALAXY",
+"plate": 2519,
+"mjd": 54570,
+"fiber": 171,
+"z": 0.01495607
+},
+{
+"class": "GALAXY",
+"plate": 1312,
+"mjd": 52781,
+"fiber": 88,
+"z": 0.06135279
+},
+{
+"class": "GALAXY",
+"plate": 2156,
+"mjd": 54525,
+"fiber": 139,
+"z": 0.03874177
+},
+{
+"class": "GALAXY",
+"plate": 1706,
+"mjd": 53442,
+"fiber": 297,
+"z": 0.03762427
+},
+{
+"class": "GALAXY",
+"plate": 1606,
+"mjd": 53055,
+"fiber": 484,
+"z": 0.1145338
+},
+{
+"class": "GALAXY",
+"plate": 501,
+"mjd": 52235,
+"fiber": 509,
+"z": 0.3701948
+},
+{
+"class": "GALAXY",
+"plate": 633,
+"mjd": 52079,
+"fiber": 516,
+"z": 0.0347271
+},
+{
+"class": "GALAXY",
+"plate": 2956,
+"mjd": 54525,
+"fiber": 478,
+"z": 0.154439
+},
+{
+"class": "GALAXY",
+"plate": 517,
+"mjd": 52024,
+"fiber": 427,
+"z": 0.4841894
+},
+{
+"class": "GALAXY",
+"plate": 2775,
+"mjd": 54535,
+"fiber": 386,
+"z": 0.09023401
+},
+{
+"class": "GALAXY",
+"plate": 1360,
+"mjd": 53033,
+"fiber": 470,
+"z": 0.4594675
+},
+{
+"class": "GALAXY",
+"plate": 1387,
+"mjd": 53118,
+"fiber": 104,
+"z": 0.1588335
+},
+{
+"class": "SKY",
+"plate": 1868,
+"mjd": 53318,
+"fiber": 180,
+"z": 0.002696057
+},
+{
+"class": "SKY",
+"plate": 875,
+"mjd": 52354,
+"fiber": 137,
+"z": 0.7256589
+},
+{
+"class": "SKY",
+"plate": 2487,
+"mjd": 53852,
+"fiber": 72,
+"z": 0.52281
+},
+{
+"class": "SKY",
+"plate": 826,
+"mjd": 52295,
+"fiber": 454,
+"z": -0.004021281
+},
+{
+"class": "SKY",
+"plate": 1792,
+"mjd": 54270,
+"fiber": 104,
+"z": 0.5435888
+},
+{
+"class": "SKY",
+"plate": 2883,
+"mjd": 54525,
+"fiber": 348,
+"z": 0.4187801
+},
+{
+"class": "SKY",
+"plate": 1596,
+"mjd": 52998,
+"fiber": 233,
+"z": 0.6336845
+},
+{
+"class": "SKY",
+"plate": 1011,
+"mjd": 52652,
+"fiber": 45,
+"z": 0.4412588
+},
+{
+"class": "SKY",
+"plate": 2439,
+"mjd": 53795,
+"fiber": 475,
+"z": 1.042491
+},
+{
+"class": "SKY",
+"plate": 2026,
+"mjd": 53711,
+"fiber": 563,
+"z": -0.004020072
+},
+{
+"class": "SKY",
+"plate": 1343,
+"mjd": 52790,
+"fiber": 581,
+"z": 0.8482155
+},
+{
+"class": "SKY",
+"plate": 2119,
+"mjd": 53792,
+"fiber": 369,
+"z": 0.3114642
+},
+{
+"class": "SKY",
+"plate": 935,
+"mjd": 52643,
+"fiber": 358,
+"z": 0.003726276
+},
+{
+"class": "SKY",
+"plate": 597,
+"mjd": 52059,
+"fiber": 23,
+"z": 6.880465
+},
+{
+"class": "SKY",
+"plate": 2351,
+"mjd": 53786,
+"fiber": 276,
+"z": 0.9308755
+},
+{
+"class": "SKY",
+"plate": 377,
+"mjd": 52145,
+"fiber": 583,
+"z": 5.678543
+},
+{
+"class": "SKY",
+"plate": 633,
+"mjd": 52079,
+"fiber": 505,
+"z": 0.001719656
+},
+{
+"class": "SKY",
+"plate": 332,
+"mjd": 52367,
+"fiber": 369,
+"z": -0.001416287
+},
+{
+"class": "SKY",
+"plate": 1569,
+"mjd": 53168,
+"fiber": 598,
+"z": 0.00403758
+},
+{
+"class": "SKY",
+"plate": 1717,
+"mjd": 53883,
+"fiber": 159,
+"z": 0.7785366
+},
+{
+"class": "SKY",
+"plate": 314,
+"mjd": 51641,
+"fiber": 70,
+"z": 3.515208
+},
+{
+"class": "SKY",
+"plate": 1985,
+"mjd": 53431,
+"fiber": 507,
+"z": 0.003777801
+},
+{
+"class": "SKY",
+"plate": 2135,
+"mjd": 53827,
+"fiber": 549,
+"z": -9.93609e-05
+},
+{
+"class": "SKY",
+"plate": 1926,
+"mjd": 53317,
+"fiber": 499,
+"z": -0.001172242
+},
+{
+"class": "SKY",
+"plate": 2022,
+"mjd": 53827,
+"fiber": 416,
+"z": -0.004018069
+},
+{
+"class": "SKY",
+"plate": 394,
+"mjd": 51913,
+"fiber": 194,
+"z": -8.079418e-05
+},
+{
+"class": "SKY",
+"plate": 629,
+"mjd": 52051,
+"fiber": 536,
+"z": 0.9233208
+},
+{
+"class": "SKY",
+"plate": 1810,
+"mjd": 53794,
+"fiber": 97,
+"z": 1.377734
+},
+{
+"class": "SKY",
+"plate": 1694,
+"mjd": 53472,
+"fiber": 393,
+"z": 5.429712
+},
+{
+"class": "SKY",
+"plate": 2586,
+"mjd": 54169,
+"fiber": 365,
+"z": 0.6164156
+},
+{
+"class": "SKY",
+"plate": 512,
+"mjd": 51992,
+"fiber": 118,
+"z": 0.740006
+},
+{
+"class": "SKY",
+"plate": 657,
+"mjd": 52177,
+"fiber": 419,
+"z": 0.04580104
+},
+{
+"class": "SKY",
+"plate": 873,
+"mjd": 52347,
+"fiber": 385,
+"z": 1.246752
+},
+{
+"class": "SKY",
+"plate": 2762,
+"mjd": 54533,
+"fiber": 338,
+"z": -0.002872103
+},
+{
+"class": "SKY",
+"plate": 625,
+"mjd": 52145,
+"fiber": 559,
+"z": 1.950184
+},
+{
+"class": "SKY",
+"plate": 1601,
+"mjd": 53115,
+"fiber": 524,
+"z": 0.03294439
+},
+{
+"class": "SKY",
+"plate": 575,
+"mjd": 52319,
+"fiber": 288,
+"z": 0.4640629
+},
+{
+"class": "SKY",
+"plate": 1398,
+"mjd": 53146,
+"fiber": 553,
+"z": 5.136208
+},
+{
+"class": "SKY",
+"plate": 1841,
+"mjd": 53491,
+"fiber": 125,
+"z": 0.7869782
+},
+{
+"class": "SKY",
+"plate": 1681,
+"mjd": 53172,
+"fiber": 290,
+"z": 1.066117
+},
+{
+"class": "SKY",
+"plate": 2133,
+"mjd": 53917,
+"fiber": 603,
+"z": 0.07361277
+},
+{
+"class": "SKY",
+"plate": 1701,
+"mjd": 53142,
+"fiber": 170,
+"z": 2.124996
+},
+{
+"class": "SKY",
+"plate": 1983,
+"mjd": 53442,
+"fiber": 563,
+"z": -0.004136076
+},
+{
+"class": "SKY",
+"plate": 640,
+"mjd": 52200,
+"fiber": 580,
+"z": 0.3673272
+},
+{
+"class": "SKY",
+"plate": 1719,
+"mjd": 53876,
+"fiber": 513,
+"z": -0.001702819
+},
+{
+"class": "SKY",
+"plate": 2292,
+"mjd": 53713,
+"fiber": 542,
+"z": 0.5990261
+},
+{
+"class": "SKY",
+"plate": 1290,
+"mjd": 52734,
+"fiber": 275,
+"z": 0.2872759
+},
+{
+"class": "SKY",
+"plate": 757,
+"mjd": 52238,
+"fiber": 252,
+"z": 0.7090248
+},
+{
+"class": "SKY",
+"plate": 1206,
+"mjd": 52670,
+"fiber": 510,
+"z": 6.0037
+},
+{
+"class": "SKY",
+"plate": 2279,
+"mjd": 53708,
+"fiber": 558,
+"z": 0.8999929
+},
+{
+"class": "SKY",
+"plate": 2766,
+"mjd": 54242,
+"fiber": 250,
+"z": 0.003571845
+},
+{
+"class": "SKY",
+"plate": 2088,
+"mjd": 53493,
+"fiber": 231,
+"z": 0.9396945
+},
+{
+"class": "SKY",
+"plate": 2196,
+"mjd": 53534,
+"fiber": 263,
+"z": 0.0003465372
+},
+{
+"class": "SKY",
+"plate": 603,
+"mjd": 52056,
+"fiber": 505,
+"z": 6.680479
+},
+{
+"class": "SKY",
+"plate": 872,
+"mjd": 52339,
+"fiber": 169,
+"z": 0.6918085
+},
+{
+"class": "SKY",
+"plate": 2424,
+"mjd": 54448,
+"fiber": 177,
+"z": 0.1151683
+},
+{
+"class": "SKY",
+"plate": 771,
+"mjd": 52370,
+"fiber": 88,
+"z": 4.126034
+},
+{
+"class": "SKY",
+"plate": 2133,
+"mjd": 53917,
+"fiber": 506,
+"z": 0.002419638
+},
+{
+"class": "SKY",
+"plate": 2162,
+"mjd": 54207,
+"fiber": 8,
+"z": 1.664205
+},
+{
+"class": "SKY",
+"plate": 2012,
+"mjd": 53493,
+"fiber": 545,
+"z": 0.7668184
+},
+{
+"class": "SKY",
+"plate": 2570,
+"mjd": 54081,
+"fiber": 39,
+"z": 2.077276
+},
+{
+"class": "SKY",
+"plate": 518,
+"mjd": 52282,
+"fiber": 223,
+"z": 0.003805093
+},
+{
+"class": "SKY",
+"plate": 882,
+"mjd": 52370,
+"fiber": 265,
+"z": 5.683084
+},
+{
+"class": "SKY",
+"plate": 1053,
+"mjd": 52468,
+"fiber": 243,
+"z": 1.302277
+},
+{
+"class": "SKY",
+"plate": 2294,
+"mjd": 53733,
+"fiber": 26,
+"z": 1.874054
+},
+{
+"class": "SKY",
+"plate": 404,
+"mjd": 51877,
+"fiber": 261,
+"z": 0.6334187
+},
+{
+"class": "SKY",
+"plate": 438,
+"mjd": 51884,
+"fiber": 376,
+"z": 0.9282182
+},
+{
+"class": "SKY",
+"plate": 2972,
+"mjd": 54586,
+"fiber": 520,
+"z": -0.003328788
+},
+{
+"class": "SKY",
+"plate": 291,
+"mjd": 51660,
+"fiber": 438,
+"z": 0.1631552
+},
+{
+"class": "SKY",
+"plate": 829,
+"mjd": 52296,
+"fiber": 636,
+"z": -0.002864243
+},
+{
+"class": "SKY",
+"plate": 2108,
+"mjd": 53473,
+"fiber": 166,
+"z": 0.003568579
+},
+{
+"class": "SKY",
+"plate": 441,
+"mjd": 51868,
+"fiber": 222,
+"z": 0.2160417
+},
+{
+"class": "SKY",
+"plate": 1592,
+"mjd": 52990,
+"fiber": 471,
+"z": -0.003556489
+},
+{
+"class": "SKY",
+"plate": 532,
+"mjd": 51993,
+"fiber": 23,
+"z": -0.0007938564
+},
+{
+"class": "SKY",
+"plate": 2032,
+"mjd": 53815,
+"fiber": 615,
+"z": 0.9491613
+},
+{
+"class": "SKY",
+"plate": 1764,
+"mjd": 53467,
+"fiber": 135,
+"z": -0.0001035036
+},
+{
+"class": "SKY",
+"plate": 2570,
+"mjd": 54081,
+"fiber": 330,
+"z": -0.003136572
+},
+{
+"class": "SKY",
+"plate": 2235,
+"mjd": 53847,
+"fiber": 108,
+"z": -0.003788305
+},
+{
+"class": "SKY",
+"plate": 1648,
+"mjd": 53171,
+"fiber": 477,
+"z": 6.35334
+},
+{
+"class": "SKY",
+"plate": 2245,
+"mjd": 54208,
+"fiber": 564,
+"z": -0.001483343
+},
+{
+"class": "SKY",
+"plate": 1724,
+"mjd": 53859,
+"fiber": 358,
+"z": 0.6006982
+},
+{
+"class": "SKY",
+"plate": 1344,
+"mjd": 52792,
+"fiber": 182,
+"z": 2.026127
+},
+{
+"class": "SKY",
+"plate": 2367,
+"mjd": 53763,
+"fiber": 331,
+"z": -0.000810563
+},
+{
+"class": "SKY",
+"plate": 1399,
+"mjd": 53172,
+"fiber": 286,
+"z": 2.206695
+},
+{
+"class": "SKY",
+"plate": 812,
+"mjd": 52352,
+"fiber": 348,
+"z": 3.887874
+},
+{
+"class": "SKY",
+"plate": 2791,
+"mjd": 54556,
+"fiber": 457,
+"z": 1.102074
+},
+{
+"class": "SKY",
+"plate": 918,
+"mjd": 52404,
+"fiber": 48,
+"z": 0.0003101189
+},
+{
+"class": "SKY",
+"plate": 978,
+"mjd": 52431,
+"fiber": 477,
+"z": 0.01002049
+},
+{
+"class": "SKY",
+"plate": 1738,
+"mjd": 53051,
+"fiber": 68,
+"z": 0.7598696
+},
+{
+"class": "SKY",
+"plate": 1221,
+"mjd": 52751,
+"fiber": 383,
+"z": 0.7287001
+},
+{
+"class": "SKY",
+"plate": 551,
+"mjd": 51993,
+"fiber": 381,
+"z": 1.121061
+},
+{
+"class": "SKY",
+"plate": 388,
+"mjd": 51793,
+"fiber": 151,
+"z": 0.1186213
+},
+{
+"class": "SKY",
+"plate": 1595,
+"mjd": 52999,
+"fiber": 406,
+"z": 0.3904456
+},
+{
+"class": "SKY",
+"plate": 346,
+"mjd": 51693,
+"fiber": 331,
+"z": -0.004021197
+},
+{
+"class": "SKY",
+"plate": 2120,
+"mjd": 53852,
+"fiber": 483,
+"z": 0.9559247
+},
+{
+"class": "SKY",
+"plate": 793,
+"mjd": 52370,
+"fiber": 380,
+"z": -0.00399821
+},
+{
+"class": "SKY",
+"plate": 422,
+"mjd": 51878,
+"fiber": 307,
+"z": 6.355433
+},
+{
+"class": "SKY",
+"plate": 1831,
+"mjd": 54557,
+"fiber": 97,
+"z": 0.5331582
+},
+{
+"class": "SKY",
+"plate": 631,
+"mjd": 52054,
+"fiber": 460,
+"z": 0.4516017
+},
+{
+"class": "SKY",
+"plate": 486,
+"mjd": 51910,
+"fiber": 336,
+"z": -0.003778253
+},
+{
+"class": "SKY",
+"plate": 1796,
+"mjd": 53884,
+"fiber": 124,
+"z": 0.2774733
+},
+{
+"class": "SKY",
+"plate": 973,
+"mjd": 52426,
+"fiber": 26,
+"z": 0.2245234
+},
+{
+"class": "SKY",
+"plate": 1975,
+"mjd": 53734,
+"fiber": 17,
+"z": -0.003344068
+},
+{
+"class": "SKY",
+"plate": 907,
+"mjd": 52373,
+"fiber": 168,
+"z": -0.001261924
+},
+{
+"class": "SKY",
+"plate": 914,
+"mjd": 52721,
+"fiber": 279,
+"z": 2.835865
+},
+{
+"class": "SKY",
+"plate": 2131,
+"mjd": 53819,
+"fiber": 302,
+"z": 0.3315755
+},
+{
+"class": "SKY",
+"plate": 865,
+"mjd": 52323,
+"fiber": 41,
+"z": 0.00221501
+},
+{
+"class": "SKY",
+"plate": 873,
+"mjd": 52674,
+"fiber": 486,
+"z": 6.625196
+},
+{
+"class": "SKY",
+"plate": 849,
+"mjd": 52439,
+"fiber": 449,
+"z": 0.7332046
+},
+{
+"class": "SKY",
+"plate": 1291,
+"mjd": 52738,
+"fiber": 566,
+"z": 0.5888373
+},
+{
+"class": "SKY",
+"plate": 1187,
+"mjd": 52708,
+"fiber": 458,
+"z": 0.04928193
+},
+{
+"class": "SKY",
+"plate": 736,
+"mjd": 52210,
+"fiber": 366,
+"z": 0.004743461
+},
+{
+"class": "SKY",
+"plate": 890,
+"mjd": 52583,
+"fiber": 533,
+"z": 0.004153254
+},
+{
+"class": "SKY",
+"plate": 1699,
+"mjd": 53148,
+"fiber": 150,
+"z": 2.404629
+},
+{
+"class": "SKY",
+"plate": 736,
+"mjd": 52210,
+"fiber": 269,
+"z": 0.7924486
+},
+{
+"class": "SKY",
+"plate": 1059,
+"mjd": 52592,
+"fiber": 502,
+"z": 0.8062865
+},
+{
+"class": "SKY",
+"plate": 2605,
+"mjd": 54484,
+"fiber": 273,
+"z": 6.451407
+},
+{
+"class": "SKY",
+"plate": 2291,
+"mjd": 53714,
+"fiber": 327,
+"z": 5.952782
+},
+{
+"class": "SKY",
+"plate": 1829,
+"mjd": 53494,
+"fiber": 66,
+"z": 2.727258
+},
+{
+"class": "SKY",
+"plate": 2376,
+"mjd": 53770,
+"fiber": 511,
+"z": 0.007273516
+},
+{
+"class": "SKY",
+"plate": 2220,
+"mjd": 53795,
+"fiber": 346,
+"z": -0.003544331
+},
+{
+"class": "SKY",
+"plate": 2121,
+"mjd": 54180,
+"fiber": 325,
+"z": 0.0001045769
+},
+{
+"class": "SKY",
+"plate": 2025,
+"mjd": 53431,
+"fiber": 15,
+"z": -0.004020464
+},
+{
+"class": "SKY",
+"plate": 1984,
+"mjd": 53433,
+"fiber": 249,
+"z": 0.6480007
+},
+{
+"class": "SKY",
+"plate": 1387,
+"mjd": 53118,
+"fiber": 156,
+"z": 5.825764
+},
+{
+"class": "SKY",
+"plate": 574,
+"mjd": 52356,
+"fiber": 174,
+"z": 1.410787
+},
+{
+"class": "SKY",
+"plate": 1782,
+"mjd": 53299,
+"fiber": 561,
+"z": -0.003532497
+},
+{
+"class": "SKY",
+"plate": 274,
+"mjd": 51913,
+"fiber": 312,
+"z": 0.7052194
+},
+{
+"class": "SKY",
+"plate": 306,
+"mjd": 51637,
+"fiber": 127,
+"z": 0.002435731
+},
+{
+"class": "SKY",
+"plate": 1452,
+"mjd": 53112,
+"fiber": 342,
+"z": -0.001483839
+},
+{
+"class": "SKY",
+"plate": 2420,
+"mjd": 54086,
+"fiber": 408,
+"z": 0.5230709
+},
+{
+"class": "SKY",
+"plate": 2576,
+"mjd": 54086,
+"fiber": 468,
+"z": 6.986845
+},
+{
+"class": "SKY",
+"plate": 2297,
+"mjd": 53738,
+"fiber": 521,
+"z": 0.0003583181
+},
+{
+"class": "SKY",
+"plate": 1625,
+"mjd": 53140,
+"fiber": 473,
+"z": 0.002548208
+},
+{
+"class": "SKY",
+"plate": 2513,
+"mjd": 54141,
+"fiber": 362,
+"z": 0.3809517
+},
+{
+"class": "SKY",
+"plate": 1727,
+"mjd": 53859,
+"fiber": 486,
+"z": 5.949273
+},
+{
+"class": "SKY",
+"plate": 2116,
+"mjd": 53854,
+"fiber": 582,
+"z": -0.003741379
+},
+{
+"class": "SKY",
+"plate": 2203,
+"mjd": 53915,
+"fiber": 604,
+"z": 3.984021
+},
+{
+"class": "SKY",
+"plate": 554,
+"mjd": 52000,
+"fiber": 305,
+"z": 0.6187563
+},
+{
+"class": "SKY",
+"plate": 640,
+"mjd": 52178,
+"fiber": 168,
+"z": 0.003745245
+},
+{
+"class": "SKY",
+"plate": 1986,
+"mjd": 53475,
+"fiber": 339,
+"z": 0.1641417
+},
+{
+"class": "SKY",
+"plate": 781,
+"mjd": 52373,
+"fiber": 515,
+"z": 0.2432439
+},
+{
+"class": "SKY",
+"plate": 1687,
+"mjd": 53260,
+"fiber": 448,
+"z": 0.06108011
+},
+{
+"class": "SKY",
+"plate": 458,
+"mjd": 51929,
+"fiber": 426,
+"z": -0.004021221
+},
+{
+"class": "SKY",
+"plate": 1944,
+"mjd": 53385,
+"fiber": 186,
+"z": 5.190232
+},
+{
+"class": "SKY",
+"plate": 2597,
+"mjd": 54231,
+"fiber": 561,
+"z": 0.004035884
+},
+{
+"class": "SKY",
+"plate": 1425,
+"mjd": 52913,
+"fiber": 375,
+"z": -0.002502933
+},
+{
+"class": "SKY",
+"plate": 292,
+"mjd": 51609,
+"fiber": 87,
+"z": 0.004037617
+},
+{
+"class": "SKY",
+"plate": 1604,
+"mjd": 53078,
+"fiber": 400,
+"z": 1.074208
+},
+{
+"class": "SKY",
+"plate": 1318,
+"mjd": 52781,
+"fiber": 548,
+"z": 0.003327188
+},
+{
+"class": "SKY",
+"plate": 2789,
+"mjd": 54555,
+"fiber": 544,
+"z": 1.148209
+},
+{
+"class": "SKY",
+"plate": 2594,
+"mjd": 54177,
+"fiber": 621,
+"z": 0.590187
+},
+{
+"class": "SKY",
+"plate": 870,
+"mjd": 52325,
+"fiber": 427,
+"z": 6.743822
+},
+{
+"class": "SKY",
+"plate": 464,
+"mjd": 51908,
+"fiber": 421,
+"z": 0.2202272
+},
+{
+"class": "SKY",
+"plate": 1616,
+"mjd": 53169,
+"fiber": 297,
+"z": 0.9386129
+},
+{
+"class": "SKY",
+"plate": 738,
+"mjd": 52521,
+"fiber": 432,
+"z": 6.433614
+},
+{
+"class": "SKY",
+"plate": 2578,
+"mjd": 54093,
+"fiber": 220,
+"z": 0.6334955
+},
+{
+"class": "SKY",
+"plate": 1833,
+"mjd": 54561,
+"fiber": 75,
+"z": 0.002196163
+},
+{
+"class": "SKY",
+"plate": 1211,
+"mjd": 52964,
+"fiber": 465,
+"z": -0.004136076
+},
+{
+"class": "SKY",
+"plate": 625,
+"mjd": 52145,
+"fiber": 171,
+"z": -0.004136076
+},
+{
+"class": "SKY",
+"plate": 1710,
+"mjd": 53504,
+"fiber": 411,
+"z": -0.00378375
+},
+{
+"class": "SKY",
+"plate": 535,
+"mjd": 51999,
+"fiber": 87,
+"z": 0.6117484
+},
+{
+"class": "SKY",
+"plate": 1267,
+"mjd": 52932,
+"fiber": 318,
+"z": 1.151565
+},
+{
+"class": "SKY",
+"plate": 1282,
+"mjd": 52759,
+"fiber": 540,
+"z": 0.003320417
+},
+{
+"class": "SKY",
+"plate": 470,
+"mjd": 51929,
+"fiber": 453,
+"z": 0.002194737
+},
+{
+"class": "SKY",
+"plate": 1358,
+"mjd": 52994,
+"fiber": 403,
+"z": 0.003790086
+},
+{
+"class": "SKY",
+"plate": 932,
+"mjd": 52620,
+"fiber": 540,
+"z": 0.004036909
+},
+{
+"class": "SKY",
+"plate": 1870,
+"mjd": 53383,
+"fiber": 542,
+"z": 0.009598967
+},
+{
+"class": "SKY",
+"plate": 1820,
+"mjd": 54208,
+"fiber": 117,
+"z": 0.7189046
+},
+{
+"class": "SKY",
+"plate": 566,
+"mjd": 52238,
+"fiber": 89,
+"z": -0.001501541
+},
+{
+"class": "SKY",
+"plate": 474,
+"mjd": 52000,
+"fiber": 319,
+"z": 0.5415338
+},
+{
+"class": "SKY",
+"plate": 770,
+"mjd": 52282,
+"fiber": 111,
+"z": 1.915718
+},
+{
+"class": "SKY",
+"plate": 1590,
+"mjd": 52974,
+"fiber": 233,
+"z": -0.002163901
+},
+{
+"class": "SKY",
+"plate": 2227,
+"mjd": 53820,
+"fiber": 378,
+"z": -0.001959905
+},
+{
+"class": "SKY",
+"plate": 298,
+"mjd": 51955,
+"fiber": 403,
+"z": 8.680809e-05
+},
+{
+"class": "SKY",
+"plate": 2158,
+"mjd": 54209,
+"fiber": 10,
+"z": 0.4368129
+},
+{
+"class": "SKY",
+"plate": 2360,
+"mjd": 53728,
+"fiber": 438,
+"z": 0.004153254
+},
+{
+"class": "SKY",
+"plate": 611,
+"mjd": 52055,
+"fiber": 469,
+"z": 4.649519
+},
+{
+"class": "SKY",
+"plate": 274,
+"mjd": 51913,
+"fiber": 215,
+"z": -0.004021191
+},
+{
+"class": "SKY",
+"plate": 1622,
+"mjd": 53385,
+"fiber": 480,
+"z": 0.004036689
+},
+{
+"class": "SKY",
+"plate": 2097,
+"mjd": 53491,
+"fiber": 410,
+"z": 0.002884301
+},
+{
+"class": "SKY",
+"plate": 1609,
+"mjd": 53142,
+"fiber": 448,
+"z": 0.00287495
+},
+{
+"class": "SKY",
+"plate": 2794,
+"mjd": 54537,
+"fiber": 44,
+"z": 6.005882
+},
+{
+"class": "SKY",
+"plate": 1454,
+"mjd": 53090,
+"fiber": 177,
+"z": 5.542696
+},
+{
+"class": "SKY",
+"plate": 390,
+"mjd": 51900,
+"fiber": 550,
+"z": 2.819028
+},
+{
+"class": "SKY",
+"plate": 1205,
+"mjd": 52670,
+"fiber": 338,
+"z": -0.00194176
+},
+{
+"class": "SKY",
+"plate": 724,
+"mjd": 52254,
+"fiber": 290,
+"z": 2.675029
+},
+{
+"class": "SKY",
+"plate": 851,
+"mjd": 52376,
+"fiber": 10,
+"z": 1.001408
+},
+{
+"class": "SKY",
+"plate": 330,
+"mjd": 52370,
+"fiber": 90,
+"z": 0.7594429
+},
+{
+"class": "SKY",
+"plate": 1213,
+"mjd": 52972,
+"fiber": 465,
+"z": -0.002635524
+},
+{
+"class": "SKY",
+"plate": 571,
+"mjd": 52286,
+"fiber": 49,
+"z": 5.785547
+},
+{
+"class": "SKY",
+"plate": 1751,
+"mjd": 53377,
+"fiber": 23,
+"z": -0.003781929
+},
+{
+"class": "SKY",
+"plate": 789,
+"mjd": 52342,
+"fiber": 23,
+"z": 0.132394
+},
+{
+"class": "SKY",
+"plate": 1952,
+"mjd": 53378,
+"fiber": 20,
+"z": 1.250609
+},
+{
+"class": "SKY",
+"plate": 2477,
+"mjd": 54058,
+"fiber": 164,
+"z": 0.004153254
+},
+{
+"class": "SKY",
+"plate": 1407,
+"mjd": 52886,
+"fiber": 380,
+"z": 1.233847
+},
+{
+"class": "SKY",
+"plate": 1585,
+"mjd": 52962,
+"fiber": 568,
+"z": -0.001054805
+},
+{
+"class": "SKY",
+"plate": 1936,
+"mjd": 53330,
+"fiber": 399,
+"z": 0.9456002
+},
+{
+"class": "SKY",
+"plate": 514,
+"mjd": 51994,
+"fiber": 279,
+"z": 1.056838
+},
+{
+"class": "SKY",
+"plate": 394,
+"mjd": 51812,
+"fiber": 463,
+"z": 0.004032231
+}
+]
