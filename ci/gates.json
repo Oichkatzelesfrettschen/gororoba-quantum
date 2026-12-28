@@ -9839,6 +9839,20 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_checks.py --check",
+      "name": "core-tess-ztf-second-stage",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/checks.txt",
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/places-ccd3-forward.tsv",
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/places-ccd3-reverse.tsv",
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/places-ccd4-forward.tsv",
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/places-ccd4-reverse.tsv"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
       "name": "core-tess-gls-bins",
       "seconds": 17,
