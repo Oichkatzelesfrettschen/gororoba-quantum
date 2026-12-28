@@ -3954,6 +3954,14 @@
    "experiment": "belenos-mitigation-drift-test"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 8,
+   "value": 49489,
+   "script": "docs/evidence/belenos-mitigation-pair/drift_and_noise.py",
+   "flag": "SEED",
+   "experiment": "belenos-mitigation-drift-and-noise"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
    "index": 0,
    "value": 31402,

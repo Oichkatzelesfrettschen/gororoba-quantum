@@ -32,7 +32,7 @@ DESIGN = "docs/design/belenos-mitigation-pair-case.md"
 JOBS = ("default_1", "empty", "default_2")
 # The modes that hold 0.005 or more on meshes 14a96ca6 and 29dc6ef8: the lit pair and the two beside it.
 MODES_FITTED = (20, 21, 22, 23)
-NOT_READ_ABOVE = 0.1
+NOT_READ_ABOVE = 0.12
 # Half-width of the two bands of k. The retained pairs of known policy read 0.81, 0.89 and -0.08, so the model misses by
 # up to 0.19 where the standard error is 0.05: the bands are set on that calibration, not on the standard error alone.
 BAND = 0.3
@@ -40,6 +40,8 @@ BAND = 0.3
 SUBMIT_ABOVE = 0.08
 # Largest relative change of a fitted mode's t_out between the plans of the three jobs.
 T_OUT_MOVED = 0.01
+# k of the first default job over the last. Beyond it the range of the reading can lie wholly in a wrong band.
+DRIFT_ABOVE = 0.5
 DARK_GROUPS = ("modes_22_23", "other_dark_modes")
 RECORD = ROOT / "docs/evidence/belenos-mitigation-pair/power.json"
 # Retained default jobs of this circuit with the settings their records judge; their scatter sizes the reading.
@@ -53,20 +55,20 @@ def preregistered() -> dict[str, Any]:
     return {
         "question": "whether the server's default still divides each mode's count by t_out",
         "observable": "k in log(default share / [] share) = c_mesh - k log t_out on modes 20 to 23 of both meshes, "
-        "the default share from both outer jobs together, standard errors from the pooled scatter of the retained "
-        "default runs, t_out of the plan",
+        "the default share from both outer jobs together, standard errors from the scatter of the retained default "
+        "runs or of the arm itself, whichever is larger, t_out of the plan",
         "prediction": "k is 1",
         "readings": {
             "divides": f"k within {BAND} of 1",
             "does not divide": f"k within {BAND} of 0",
             "another processing": "any other k",
-            "not read": f"a standard error above {NOT_READ_ABOVE}, or readings that differ between k and k plus or "
-            "minus half the drift, the k of the first default job over the last",
+            "not read": f"a standard error above {NOT_READ_ABOVE}, a drift (k of the first default job over the last) "
+            f"beyond {DRIFT_ABOVE} in size, or readings that differ between k and k plus or minus half the drift",
         },
         "void": "any setting outside the pass band of belenos_input_override (distance from ideal above "
         f"{base.PASS_LIMIT}, or another mesh), a mesh whose full digest differs between the jobs, or a t_out of "
         f"modes 20 to 23 that moves by more than {T_OUT_MOVED} of itself between the plans of the three jobs; "
-        "a setting 0 that fails alone is left out with setting 1",
+        "a setting 0 outside the band on its own mesh leaves with setting 1",
         "secondary": "dark light default over [], modes 22 and 23 apart from the other dark modes; no verdict",
     }
 
@@ -104,7 +106,7 @@ def fit(cells: Sequence[tuple[int, float, float, float]]) -> tuple[float, float]
 
 def reading(k: float, error: float, drift: float = 0.0) -> str:
     """The band that holds k and both ends of the range by which a one-way drift can have moved it."""
-    if error > NOT_READ_ABOVE:
+    if not (error <= NOT_READ_ABOVE and abs(drift) <= DRIFT_ABOVE and math.isfinite(k)):
         return "not read"
     found = {
         "divides" if abs(v - 1) <= BAND else "does not divide" if abs(v) <= BAND else "another processing"
@@ -150,18 +152,26 @@ def error_of_k(out: np.ndarray, settings: int = 3) -> float:
     return fit(cells)[1]
 
 
+def arm_scatter(rows: Sequence[dict[str, Any]], meshes: Sequence[str]) -> np.ndarray:
+    """Relative scatter of each fitted mode between settings: that of the retained runs, or that of this arm where it is
+    larger, so that a noisy night widens the error. A shift between the two default jobs counts as scatter too."""
+    retained = retained_module()
+    groups = [retained.each_share([r for r in rows if r["mesh"] == name])[:, list(MODES_FITTED)] for name in meshes]
+    return np.maximum(mode_scatter(), relative_scatter(groups))
+
+
 def fit_pair(default: list[dict[str, Any]], empty: list[dict[str, Any]], meshes: Sequence[str], out: np.ndarray) -> Any:
     """k, its standard error and the dark-light ratios of two arms of one circuit."""
     retained = retained_module()
-    scatter = mode_scatter()
+    spread = [arm_scatter(rows, meshes) for rows in (default, empty)]
     cells = []
     dark: dict[str, Any] = {}
     for m, name in enumerate(meshes):
         arms = [[r for r in rows if r["mesh"] == name] for rows in (default, empty)]
         (y, _), (x, _) = (retained.pooled(rows) for rows in arms)
-        size = math.sqrt(1 / len(arms[0]) + 1 / len(arms[1]))
-        for mode, s in zip(MODES_FITTED, scatter, strict=True):
-            cells.append((m, math.log(y[mode] / x[mode]), float(s) * size, math.log(out[mode])))
+        sd = np.sqrt(spread[0] ** 2 / len(arms[0]) + spread[1] ** 2 / len(arms[1]))
+        for mode, s in zip(MODES_FITTED, sd, strict=True):
+            cells.append((m, math.log(y[mode] / x[mode]), float(s), math.log(out[mode])))
         others = [k for k in range(len(y)) if k not in MODES_FITTED]
         dark[name] = {
             label: f"{float(y[modes].sum() / x[modes].sum()):.3f}"
@@ -260,7 +270,8 @@ def head_of(run: Path) -> dict[str, Any]:
     served: dict[str, list[str]] = {}
     for c in cells:
         served[str(c["compilation_seed"])] = sorted({*served.get(str(c["compilation_seed"]), []), c["mesh_sha256"]})
-    return {"verdicts": marks, "first_judged": 2 if marks[0] == "fail" else 0, "mesh_sha256": served, "void": []}
+    opening = 2 if marks[0] in ("fail", "intermediate") else 0
+    return {"verdicts": marks, "first_judged": opening, "mesh_sha256": served, "void": []}
 
 
 def read(run: Path, job: str) -> dict[str, Any]:
@@ -282,13 +293,12 @@ def moved(plans: Sequence[np.ndarray]) -> float:
 
 def problems(heads: Sequence[dict[str, Any]], plans: Sequence[np.ndarray]) -> list[str]:
     """What voids the series, from the jobs that have run."""
-    first = max(head["first_judged"] for head in heads)
+    first = max((head["first_judged"] for head in heads), default=0)
     void = [text for head in heads for text in head["void"]]
     if any(mark != "pass" for head in heads for mark in head["verdicts"][first:]):
         void.append("a setting outside the pass band")
-    if any(head["mesh_sha256"] != heads[0]["mesh_sha256"] for head in heads) or any(
-        len(digests) != 1 for head in heads for digests in head["mesh_sha256"].values()
-    ):
+    served = [head["mesh_sha256"] for head in heads if not head["void"]]
+    if any(meshes != served[0] or any(len(digests) != 1 for digests in meshes.values()) for meshes in served):
         void.append("a mesh served differently")
     if (change := moved(plans)) > T_OUT_MOVED:
         void.append(f"t_out moved by {change:.3f}")

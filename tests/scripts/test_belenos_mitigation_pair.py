@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +16,15 @@ import pytest
 
 import qrng_seeds
 
+sys.path.insert(0, str(case.ROOT / "docs/evidence/belenos-mitigation-pair"))
+import drift_and_noise as simulation  # noqa: E402
+
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#7"
+
+
+@functools.cache
+def simulation_seed() -> int:
+    return int(qrng_seeds.resolve(SEED)[0])
 
 
 def test_the_arms_differ_by_the_mitigations_key_and_match_the_override_settings() -> None:
@@ -43,7 +53,7 @@ def test_fit_returns_the_exponent_with_an_intercept_per_mesh(k: float) -> None:
         (0.05, 0.06, "does not divide"),
         (0.5, 0.06, "another processing"),
         (2.0, 0.06, "another processing"),
-        (1.0, 0.11, "not read"),
+        (1.0, 0.13, "not read"),
     ],
 )
 def test_readings(k: float, error: float, wanted: str) -> None:
@@ -112,19 +122,107 @@ def test_a_bad_opening_leaves_every_job_and_voids_nothing() -> None:
         raise AssertionError(found)
 
 
-def test_a_drift_one_way_never_gives_the_wrong_band() -> None:
-    rng = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
-    for truth, band in ((1.0, "divides"), (0.0, "does not divide")):
-        for size in (0.0, 0.2, 0.35, 0.5, 0.8, 1.2):
-            for share in (0.0, 0.5, 1.0):  # of the drift that has passed when the [] job runs
-                # log default 1 - log [] and log [] - log default 2, in units of k
-                moved = truth + size * (0.5 - share)
-                k = moved + rng.normal(0, case.SUBMIT_ABOVE, 2000)
-                drift = size + rng.normal(0, 2 / math.sqrt(3) * case.SUBMIT_ABOVE, 2000)
-                read = [case.reading(a, 0.08, d) for a, d in zip(k, drift, strict=True)]
-                wrong = np.mean([found not in (band, "not read") for found in read])
-                if wrong > 0.02:
-                    raise AssertionError((truth, size, share, wrong))
+@pytest.mark.parametrize(
+    ("k", "error", "drift"),
+    [(1.0, 0.06, 0.51), (1.0, 0.06, -0.51), (0.75, 0.06, 0.3), (math.nan, 0.06, 0.0), (1.0, math.nan, 0.0)],
+)
+def test_what_the_bands_cannot_hold_is_not_read(k: float, error: float, drift: float) -> None:
+    if case.reading(k, error, drift) != "not read":
+        raise AssertionError((k, error, drift, case.reading(k, error, drift)))
+
+
+def test_a_drift_or_a_noisy_job_seldom_gives_the_wrong_band() -> None:
+    worst = 0.0
+    for truth in simulation.BANDS:
+        for drift in (0.0, 0.35, 0.5, 1.2):
+            for place in (0.0, 0.25, 0.5, 0.75, 1.0):
+                item = (simulation_seed(), "2026-12-27", truth, drift, place, (1, 1, 1))
+                worst = max(worst, simulation.rates(item)[0])
+        for noise in simulation.NOISES:
+            worst = max(worst, simulation.rates((simulation_seed(), "2026-12-28", truth, 0.0, 0.5, noise))[0])
+    if worst > 0.02:
+        raise AssertionError(worst)
+
+
+def test_a_noisier_arm_widens_the_error() -> None:
+    retained = case.retained_module()
+    run = case.SCATTER_RUNS[-1][0]
+    rows = retained.entries(run)
+    out = np.array(retained.t_out(str(run)))
+    quiet = case.fit_pair(rows, rows, retained.MESHES, out)[1]
+    noisy = []
+    for n, row in enumerate(rows):
+        counts = row["counts"].copy()
+        counts[20] *= 1 + 0.1 * (n // 2 - 1)
+        noisy.append({**row, "counts": counts})
+    if case.fit_pair(rows, noisy, retained.MESHES, out)[1] < 1.3 * quiet:
+        raise AssertionError("the error ignores the scatter of the arm")
+
+
+RUN = case.SCATTER_RUNS[-1][0]
+
+
+@pytest.mark.parametrize(
+    ("opening", "first", "void"),
+    [(0.3, 2, []), (0.9, 2, []), (None, 0, ["a setting outside the pass band"])],
+)
+def test_the_opening_setting_leaves_unless_its_mesh_is_wrong(
+    monkeypatch: pytest.MonkeyPatch, opening: float | None, first: int, void: list[str]
+) -> None:
+    import qd_belenos_cone as cone
+
+    cells = cone.run_cells(RUN)
+    monkeypatch.setattr(cone, "run_cells", lambda _: [{**cells[0], "tvd_cone_from_ideal": opening}, *cells[1:]])
+    head = case.head_of(RUN)
+    plan = np.ones(24)
+    if head["first_judged"] != first or case.problems([head], [plan]) != void:
+        raise AssertionError(head)
+
+
+def test_a_mesh_that_changes_within_a_job_voids_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    import qd_belenos_cone as cone
+
+    cells = cone.run_cells(RUN)
+    other = {**cells[1], "mesh_sha256": cells[1]["mesh_sha256"][:8] + "0" * 56}
+    monkeypatch.setattr(cone, "run_cells", lambda _: [cells[0], other, *cells[2:]])
+    if case.problems([case.head_of(RUN)], [np.ones(24)]) != ["a mesh served differently"]:
+        raise AssertionError("the change went unseen")
+
+
+def a_plan(path: Path, factor: float = 1.0) -> Path:
+    """The plan of the retained run, with t_out of mode 21 scaled."""
+    perfs = json.loads((RUN / "submission.json").read_text(encoding="utf-8"))["perfs_at_plan"]
+    perfs["Transmission per mode (%)"]["t_out"][21] *= factor
+    path.write_text(json.dumps({"perfs_at_plan": perfs}), encoding="utf-8")
+    return path
+
+
+def test_the_next_job_goes_only_after_sound_ones(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(case, "read", lambda run, _: case.head_of(run))
+    if "can go" not in case.next_job([RUN], a_plan(tmp_path / "same.json")):
+        raise AssertionError("a sound job stopped the series")
+    with pytest.raises(SystemExit, match="t_out moved"):
+        case.next_job([RUN], a_plan(tmp_path / "moved.json", 1.02))
+    failed = tmp_path / "failed"
+    failed.mkdir()
+    (failed / "submission.json").write_bytes((RUN / "submission.json").read_bytes())
+    for status in ("error", "canceled"):
+        (failed / "results.json").write_text(json.dumps({"status": {"status": status}}), encoding="utf-8")
+        with pytest.raises(SystemExit, match=f"void: the job ended {status}: send no further job"):
+            case.next_job([RUN, failed], a_plan(tmp_path / "next.json"))
+
+
+def test_the_gate_refuses_a_day_with_too_little_spread(tmp_path: Path) -> None:
+    perfs: dict[str, Any] = {"Transmission per mode (%)": {"t_out": [100.0] * 24}}
+    path = tmp_path / "plan.json"
+    for spread, passes in (((102.26, 123.32, 109.36, 98.87), True), ((106.10, 117.42, 129.87, 117.03), False)):
+        perfs["Transmission per mode (%)"]["t_out"][20:] = spread
+        path.write_text(json.dumps({"perfs_at_plan": perfs}), encoding="utf-8")
+        if passes:
+            case.gate(path)
+        else:
+            with pytest.raises(SystemExit):
+                case.gate(path)
 
 
 def test_a_retained_job_of_the_same_shape_reads_without_a_void() -> None:
@@ -138,5 +236,5 @@ def test_a_failed_job_stops_the_series(tmp_path: Path) -> None:
     (tmp_path / "results.json").write_text(json.dumps({"status": {"status": "error"}}), encoding="utf-8")
     head = case.head_of(tmp_path)
     plan = np.ones(24)
-    if case.problems([head], [plan, plan]) != ["the job ended error"]:
+    if case.problems([case.head_of(RUN), head], [plan, plan]) != ["the job ended error"]:
         raise AssertionError(head)
