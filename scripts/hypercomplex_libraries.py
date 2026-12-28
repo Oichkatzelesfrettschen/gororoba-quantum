@@ -75,7 +75,7 @@ ROLES = {
     "pydantic": "Runtime option and IBM Quantum payload model validation.",
     "rustworkx": "Coupling graphs, placement and disjoint-support candidates.",
     "networkx": "Graph inspection and independent topology controls.",
-    "samplomatic": "Runtime template preparation for twirling. Retain the samplex for replay.",
+    "samplomatic": "Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex.",
     "qiskit-mitigation": "Hardware mitigation tasks; invocation can submit and needs the written case.",
     "ibm-quantum-schemas": "ibm_quantum_schemas models for Runtime task payloads and circuit encoding.",
     "qiskit-qasm3-import": "Validated OpenQASM interchange between isolated SDK environments.",

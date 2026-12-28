@@ -16,6 +16,9 @@ from kingston_matched_epochs import (
     PUBS_PER_EPOCH,
     SIGNED_WIDTH,
     Publication,
+    angle_pair,
+    check_probe,
+    check_registers,
     corrections,
     manifest,
     paired_line,
@@ -171,7 +174,7 @@ def test_signed_clocks_require_sequential_full_jobs() -> None:
                 "pub_names": [p["pub_name"] for p in plan["pubs"] if p["epoch"] == i],
                 "metrics": {
                     "usage": {"status": "complete", "qpu_charge_time_seconds": 5},
-                    "timestamps": {"created": clocks[0], "running": clocks[1], "finished": clocks[5]},
+                    "timestamps": {"created": clocks[0], "running": clocks[0], "finished": clocks[5]},
                 },
                 "executor": {
                     "chunk_timing": [
@@ -184,6 +187,22 @@ def test_signed_clocks_require_sequential_full_jobs() -> None:
                 },
             }
         )
+    for i in range(4):
+        a, b = [[(p["family"], p["pair"]) for p in plan["pubs"] if p["epoch"] == e] for e in (i, 7 - i)]
+        assert a == b
+    for field, value in (("epoch", True), ("shots", 512.0), ("pub_index", 1), ("pub_name", "dup")):
+        bad_plan = deepcopy(plan)
+        bad_plan["pubs"][0][field] = value
+        with pytest.raises(ValueError):
+            signed_windows(bad_plan, jobs)
+    bad_plan = deepcopy(plan)
+    bad_plan["pubs"][0] = bad_plan["pubs"][1] | {"pub_index": 0}
+    with pytest.raises(ValueError, match="repeated signed"):
+        signed_windows(bad_plan, jobs)
+    extra = deepcopy(jobs)
+    extra[0]["executor"]["chunk_timing"] *= 2
+    with pytest.raises(ValueError, match="one complete"):
+        signed_windows(plan, extra)
     result = signed_windows(plan, jobs)
     assert (result["timing_status"], result["span_seconds"], result["charge_seconds"]) == ("structure_only", 70, 40)
     for field, bad in [
@@ -191,21 +210,28 @@ def test_signed_clocks_require_sequential_full_jobs() -> None:
         ("job_id", jobs[0]["job_id"]),
         ("epoch", True),
         ("shots", 512.0),
+        ("rep_delay", 0.0),
         ("calibration", clocks[0]),
         ("pub_names", jobs[0]["pub_names"]),
     ]:
         with pytest.raises(ValueError):
             signed_windows(plan, [jobs[0], jobs[1] | {field: bad}, *jobs[2:]])
-    for key, value in (("status", "pending"), ("qpu_charge_time_seconds", 11)):
+    for key, value in (
+        ("status", "pending"),
+        ("qpu_charge_time_seconds", 11),
+        ("qpu_charge_time_seconds", True),
+        ("qpu_charge_time_seconds", 0),
+        ("qpu_charge_time_seconds", 1),
+    ):
         broken = deepcopy(jobs)
         broken[0]["metrics"]["usage"][key] = value
         with pytest.raises(ValueError, match="charge"):
             signed_windows(plan, broken)
-    for seconds in (0.000001, 8):
+    for seconds in (0.000001, 1.42, 8):
         broken = deepcopy(jobs)
         stop = (base + timedelta(seconds=2 + seconds)).isoformat()
         broken[0]["executor"]["chunk_timing"][0]["stop"] = stop
-        broken[0]["metrics"]["timestamps"]["finished"] = stop
+        broken[0]["metrics"]["timestamps"]["finished"] = max(stop, jobs[0]["metrics"]["timestamps"]["finished"])
         with pytest.raises(ValueError, match="duration"):
             signed_windows(plan, broken)
     for key in ("metrics", "executor"):
@@ -213,6 +239,43 @@ def test_signed_clocks_require_sequential_full_jobs() -> None:
         broken[0][key], broken[1][key] = broken[1][key], broken[0][key]
         with pytest.raises(ValueError, match="clocks"):
             signed_windows(plan, broken)
+    for seconds, pattern in ((7, "duration"), (90, "isolated"), (8000, "stale")):
+        adjusted = deepcopy(jobs)
+        for epoch, job in enumerate(adjusted):
+            shift = timedelta(seconds=epoch * (seconds - 10) if seconds == 7 else seconds if epoch == 7 else 0)
+            for obj in (job["metrics"]["timestamps"], job["executor"]["chunk_timing"][0]):
+                for k, v in obj.items():
+                    if k != "parts":
+                        obj[k] = (datetime.fromisoformat(v) + shift).isoformat()
+        with pytest.raises(ValueError, match=pattern):
+            signed_windows(plan, adjusted)
     jobs[0]["executor"]["chunk_timing"][0]["parts"].pop()
     with pytest.raises(ValueError, match="omits"):
         signed_windows(plan, jobs)
+
+
+def test_probe_and_replica_register_binding() -> None:
+    from qiskit import ClassicalRegister, QuantumRegister
+
+    from kernel_phase_correction import direct
+
+    source = direct(1, 4, "y")
+    q = QuantumCircuit(QuantumRegister(6), ClassicalRegister(6, "g0_r0_c"))
+    q.compose(source, inplace=True)
+    paths = [list(range(6))]
+    item = Publication("probe", "b1-n4", "y", "direct-b1-n4-y", q)
+    check_probe(q, paths, 1, 4, "y")
+    check_registers(item, paths)
+    with pytest.raises(ValueError, match="measurement"):
+        check_registers(item, [[0, 2, 1, 3, 4, 5]])
+    for j in (0, next(i for i, op in enumerate(q.data) if op.name == "rz" and op.params[0] < 0)):
+        changed = q.copy()
+        del changed.data[j]
+        with pytest.raises(ValueError, match="partner"):
+            check_probe(changed, paths, 1, 4, "y")
+    body = QuantumCircuit(54)
+    for _ in range(41):
+        body.cz(53, 39)
+    control, corrected = angle_pair(("a", "b", body))
+    assert control.circuit == corrections(body, 0.0)
+    assert corrected.circuit == corrections(body, CORRECTION)

@@ -5051,7 +5051,7 @@
     "scripts/kaggle_run.py:170:PIN_GROUPS": "0.21.0"
    },
    "observed_host_version": "0.21.0",
-   "role": "Runtime template preparation for twirling. Retain the samplex for replay.",
+   "role": "Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:179",
     "docs/notes/qiskit-ecosystem.md:91"
@@ -6070,7 +6070,7 @@
   "scripts/kaggle_run.py": "84bf68bd00f413c2ca97d2af12bb5bae90376dac4799a4303b502914f6c58bdd",
   "docs/notes/kaggle/recipes/aer-gpu-cu13-runtime-pins.txt": "91341759b26f68f39d0764b256139b147f538e39824de48eb3acc0ea828da1d2",
   "docs/state/hypercomplex-libraries/solver-role-grounding.json": "391c884cce2ee0ce4f468aa3739a233f1ee7cc8642fcc1207aa8fc2bbcd7aeed",
-  "scripts/hypercomplex_libraries.py": "2296edc55517d6d04530d68c0289ce215660141afa0a20de25f5eb5932fcc4d1",
+  "scripts/hypercomplex_libraries.py": "b854711030eddbd49063012703c421f510d58c8de9abd2c640ef8503e897291d",
   "docs/notes/quandela/python-stack.md": "e9ccf726ac8f136c9be0fb570fc4442846d50809620eb91726543d2ea43d4571",
   "docs/notes/kaggle/recipes/build_aer_gpu_cu13_wheel.sh": "3253fac412585aa0321ab568e78140b6139289c4be9f8bd16f27f62d7da2151e",
   "docs/notes/iqm/python-stack-versions.json": "295941539dd0065d5ece5eb164df8131d38157e2e1ba8d9f5d95a7db5ef74062"

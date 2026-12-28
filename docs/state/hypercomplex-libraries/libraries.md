@@ -318,7 +318,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | runningman | 2.3.0 | Execution support used by measurement mitigation; provider submission stays guarded. |
 | rustworkx | 0.18.1 | Coupling graphs, placement and disjoint-support candidates. |
 | sagemath | 10.10 | Exact derivations, Clifford and Albert references through certified convention maps. |
-| samplomatic | 0.21.0 | Runtime template preparation for twirling. Retain the samplex for replay. |
+| samplomatic | 0.21.0 | Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex. |
 | scikit-build | 0.19.1 | SDK/environment infrastructure: Environment support dependency |
 | scipy | 1.18.1 | Matrix exponentials, linear algebra, integration and uncertainty (scipy.stats.binom.sf for tails). |
 | scipy-stubs | separate/unobserved | SDK/environment infrastructure: The official type stubs for SciPy |

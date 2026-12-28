@@ -11,7 +11,7 @@ import hashlib
 import json
 import math
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
@@ -178,7 +178,7 @@ def selected(root: Path) -> tuple[list[tuple[Publication, Publication]], list[di
         for form_index in range(12):
             member = f"e1pie26-{sign}-on-f{form_index}-c0"
             items.append((f"{sign}-f{form_index}", member, angle[member]))
-    pairs.extend(ordered_map(angle_pair, items))
+    pairs.extend(ordered_map(angle_pair, items, min_items=1))
     for family, bank in (("echo", echo), ("angle", angle)):
         first, second = "read-0-c0", "read-1-c0"
         pairs.append(
@@ -188,6 +188,47 @@ def selected(root: Path) -> tuple[list[tuple[Publication, Publication]], list[di
             )
         )
     return pairs, [echo_evidence, angle_evidence]
+
+
+def check_probe(circuit: QuantumCircuit, paths: list[list[int]], bit: int, depth: int, axis: str) -> None:
+    """Check the physical rotations, partner state, barriers and measurements on each replica."""
+    turn: list[tuple[str, float | None]] = [("rz", math.pi / 2), ("sx", None), ("rz", math.pi / 2)]
+    barrier: tuple[str, float | None] = ("barrier", None)
+    measure: tuple[str, float | None] = ("measure", None)
+    want: dict[int, list[tuple[str, float | None]]] = {}
+    for first, second, *others in paths:
+        common: list[tuple[str, float | None]] = [barrier] + [("cz", None)] * depth + [barrier]
+        want[first] = turn + common + ([("rz", -math.pi / 2)] if axis == "y" else []) + turn + [barrier, measure]
+        want[second] = ([("x", None)] if bit else []) + common + [barrier, measure]
+        for q in others:
+            want[q] = [barrier] * 3 + [measure]
+    got: dict[int, list[tuple[str, float | None]]] = {q: [] for q in want}
+    for op in circuit.data:
+        wires = [circuit.find_bit(q).index for q in op.qubits]
+        if not wires or any(q not in want for q in wires):
+            raise ValueError("probe wire outside the layout")
+        if op.name == "cz" and wires not in [path[:2] for path in paths]:
+            raise ValueError("unexpected probe coupler")
+        if op.name == "barrier" and wires not in paths:
+            raise ValueError("unexpected probe barrier")
+        for q in wires:
+            got[q].append((op.name, op.params[0] if op.params else None))
+    if got != want:
+        raise ValueError("signed axis, depth or partner sequence differs")
+
+
+def check_registers(item: Publication, paths: list[list[int]]) -> None:
+    circuit = item.circuit
+    expected = [(f"g0_r{i}_c", 6) for i in range(len(paths))]
+    if [(reg.name, reg.size) for reg in circuit.cregs] != expected:
+        raise ValueError("incorrect replica registers")
+    measured = [
+        (circuit.find_bit(op.clbits[0]).index, circuit.find_bit(op.qubits[0]).index)
+        for op in circuit.data
+        if op.name == "measure"
+    ]
+    if sorted(measured) != list(enumerate(q for path in paths for q in path)):
+        raise ValueError("measurement does not match register layout")
 
 
 def signed_pairs(root: Path) -> tuple[list[tuple[Publication, Publication]], list[dict[str, Any]]]:
@@ -202,9 +243,7 @@ def signed_pairs(root: Path) -> tuple[list[tuple[Publication, Publication]], lis
             for axis in "xy":
                 member = f"direct-{pair}-{axis}"
                 circuit = probe[member]
-                edge = {circuit.qubits[53], circuit.qubits[39]}
-                if sum(op.name == "cz" and set(op.qubits) == edge for op in circuit.data) != depth:
-                    raise ValueError(f"{member}: signed probe depth differs")
+                check_probe(circuit, evidence["placements"], bit, depth, axis)
                 arms.append(Publication("probe", pair, axis, member, circuit))
             pairs.append((arms[0], arms[1]))
     pairs.append(
@@ -213,7 +252,15 @@ def signed_pairs(root: Path) -> tuple[list[tuple[Publication, Publication]], lis
             Publication("probe", "readout", "1", "read-1-c0", probe["read-1-c0"]),
         )
     )
-    return pairs, [*sources, evidence]
+    sources = [*sources, evidence]
+    layouts = {}
+    for name, source in zip(("echo", "angle", "probe"), sources, strict=True):
+        layouts[name] = source["placements"]
+        source["registers"] = {f"g0_r{i}_c": path for i, path in enumerate(source["placements"])}
+    for pair_items in pairs:
+        for item in pair_items:
+            check_registers(item, layouts[item.family])
+    return pairs, sources
 
 
 def manifest(
@@ -222,7 +269,8 @@ def manifest(
     pubs: list[dict[str, Any]] = []
     for epoch in range(EPOCHS):
         for position in range(len(pairs)):
-            pair_index = (position + ROTATION_STRIDE * epoch) % len(pairs)
+            step = min(epoch, EPOCHS - 1 - epoch) if signed else epoch
+            pair_index = (position + ROTATION_STRIDE * step) % len(pairs)
             pair = pairs[pair_index]
             ordered = pair if (epoch + pair_index) % 2 == 0 else pair[::-1]
             for item in ordered:
@@ -387,6 +435,24 @@ def signed_windows(plan: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str
 
     if plan["schema"] != SIGNED_SCHEMA or len(plan["pubs"]) != EPOCHS * SIGNED_WIDTH or len(jobs) != EPOCHS:
         raise ValueError("expected the signed design and all eight jobs")
+    if type(plan["shots"]) is not int or plan["shots"] != EPOCHS * SIGNED_WIDTH * SHOTS:
+        raise ValueError("signed plan shot count differs")
+    templates = set()
+    for j, row in enumerate(plan["pubs"]):
+        epoch = j // SIGNED_WIDTH
+        if (
+            type(row.get("epoch")) is not int
+            or row["epoch"] != epoch
+            or type(row.get("shots")) is not int
+            or row["shots"] != SHOTS
+            or type(row.get("pub_index")) is not int
+            or row["pub_index"] != j
+            or row["template_id"] != f"{row['family']}-{row['pair']}-{row['arm']}"
+            or row["pub_name"] != f"epoch-{epoch:02d}-{row['template_id']}"
+        ):
+            raise ValueError("invalid signed program")
+        if not epoch:
+            templates.add(row["template_id"])
     seen: set[str] = set()
     epochs = []
     previous = None
@@ -409,11 +475,13 @@ def signed_windows(plan: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str
         ):
             raise ValueError("job differs from the signed exposure")
         block = plan["pubs"][i * SIGNED_WIDTH : (i + 1) * SIGNED_WIDTH]
+        if len(templates) != SIGNED_WIDTH or {p["template_id"] for p in block} != templates:
+            raise ValueError("missing or repeated signed program")
         if job["pub_names"] != [p["pub_name"] for p in block]:
             raise ValueError("job program order differs")
         metrics = job["metrics"]
         charge = metrics["usage"]["qpu_charge_time_seconds"]
-        if metrics["usage"]["status"] != "complete" or type(charge) is not int or not 1 <= charge <= 10:
+        if metrics["usage"]["status"] != "complete" or type(charge) is not int or not 2 <= charge <= 10:
             raise ValueError("unsettled or out-of-budget charge")
         total += charge
         stamps = metrics["timestamps"]
@@ -424,11 +492,21 @@ def signed_windows(plan: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str
         start, stop = whole_pub_windows(chunks, SIGNED_WIDTH)[0]
         if not (calibration <= created <= running <= start < stop <= finished) or (previous and previous > created):
             raise ValueError("inconsistent or overlapping job clocks")
+        if finished - calibration > timedelta(hours=2):
+            raise ValueError("stale calibration")
+        if charge > math.ceil((finished - running).total_seconds()):
+            raise ValueError("charge exceeds running interval")
         previous = finished
         widths.append((stop - start).total_seconds())
         epochs.append({"epoch": i, "start": start.isoformat(), "stop": stop.isoformat()})
-    span = paired_line(epochs, dict.fromkeys(range(EPOCHS), 0.0))["elapsed_seconds"]
-    if span < 60 or min(widths) < SIGNED_WIDTH * SHOTS * 20 / 1_000_000 or max(widths) > min(10, span / 10):
+    origin = moment(epochs[0]["start"])
+    mids = [
+        (moment(row["start"]) - origin).total_seconds() + width / 2 for row, width in zip(epochs, widths, strict=True)
+    ]
+    span = mids[-1] - mids[0]
+    if any(b - a > span / 2 for a, b in pairwise(mids)):
+        raise ValueError("an isolated gap exceeds half the span")
+    if span < 60 or min(widths) < 2.55 or max(widths) > min(10, span / 10):
         raise ValueError("duration or midpoint span outside the design")
     return {"timing_status": "structure_only", "epochs": epochs, "span_seconds": span, "charge_seconds": total}
 
