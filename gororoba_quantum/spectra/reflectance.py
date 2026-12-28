@@ -71,16 +71,30 @@ def make_reflectance(
 
 
 def from_fluxes(
-    *, wavelength: Any, flux: Any, flux_error: Any, analog_flux: Any, norm_wavelength: Any, solar_analog: str
+    *,
+    wavelength: Any,
+    flux: Any,
+    flux_error: Any,
+    analog_flux: Any,
+    analog_flux_error: Any,
+    norm_wavelength: Any,
+    solar_analog: str,
 ) -> Reflectance:
-    """Divide an object flux by the solar-analog flux on the same wavelengths and build the record."""
+    """Divide an object flux by the solar-analog flux on the same wavelengths and build the record.
+
+    The two errors add in quadrature point by point; an analog error that is correlated between points is not modeled.
+    """
     analog = np.asarray(analog_flux, dtype=float)
+    analog_error = np.asarray(analog_flux_error, dtype=float)
     if not np.all(analog > 0):
         raise ValueError("the solar-analog flux needs positive values")
+    if not np.all(np.isfinite(analog_error) & (analog_error >= 0)):
+        raise ValueError("the solar-analog flux error needs finite values of zero or more")
+    values = np.asarray(flux, dtype=float)
     return make_reflectance(
         wavelength=wavelength,
-        reflectance=np.asarray(flux, dtype=float) / analog,
-        error=np.asarray(flux_error, dtype=float) / analog,
+        reflectance=values / analog,
+        error=np.hypot(np.asarray(flux_error, dtype=float) / analog, values * analog_error / analog**2),
         norm_wavelength=norm_wavelength,
         solar_analog=solar_analog,
     )
@@ -146,7 +160,10 @@ def measure_band(record: Reflectance, *, window: tuple[float, float], guess: flo
     fit = least_squares(residuals, start, bounds=(low, high), x_scale=scale)
     if not fit.success:
         return Band(refusal="the fit did not converge")
-    _, _, depth, center, width = fit.x
+    a, b, depth, center, width = fit.x
+    # Under a negative continuum a positive depth fits an emission feature.
+    if not min(a + b * (x[0] - guess), a + b * (x[-1] - guess)) > 0:
+        return Band(refusal="the fitted continuum is not positive")
     if depth <= 0:
         return Band(refusal="no absorption")
     if min(center - window[0], window[1] - center, width - step) < 0.5 * step or span / 3.0 - width < 0.5 * step:

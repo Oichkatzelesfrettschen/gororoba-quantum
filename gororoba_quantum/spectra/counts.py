@@ -145,7 +145,8 @@ def measure_line(record: CountSpectrum, *, guess: float, sigma: float) -> CountL
     """Fit a Gaussian line of the stated width `sigma` (keV, held fixed) near `guess` over a linear continuum.
 
     The statistic is W with a background and Cash without one. Errors come from the Hessian: covariance 2 H^-1.
-    A flux can be negative; its error states whether it differs from zero.
+    A flux can be negative, and its error states whether it differs from zero; a fit whose line and continuum
+    together give a negative count in any channel is refused.
     """
     if not sigma > 0:
         raise ValueError("the line width needs a positive number")
@@ -181,6 +182,10 @@ def measure_line(record: CountSpectrum, *, guess: float, sigma: float) -> CountL
     columns = fit.jac / np.where(norms > 0, norms, 1.0)
     if not np.all(norms > 0) or np.linalg.matrix_rank(columns) < len(start):
         return CountLine(refusal="the data do not constrain every parameter")
+    # A Poisson rate is positive. The statistic clamps the model at TINY, so a negative channel costs nothing where no
+    # count was seen; its Hessian then describes the clamp and no source.
+    if not np.all(model_counts(record, fit.x, sigma, reference) > 0):
+        return CountLine(refusal="the fit predicts a negative count in a channel")
     steps = 0.1 * np.sqrt(np.diag(np.linalg.inv(columns.T @ columns))) / norms
     offsets = np.diag(steps)
     hessian = np.empty((4, 4))

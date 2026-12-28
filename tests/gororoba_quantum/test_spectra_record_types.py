@@ -19,8 +19,12 @@ import record_types  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json, index 2.
 TEST_SEED = 9082
+# docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json, index 1.
+PULL_TEST_SEED = 58795
 BAND = (0.55, 0.80)
 RATIO = (0.85, 1.15)  # median stated error over the scatter of the estimates
+PULL_RANGE = (0.85, 1.15)  # standard deviation of (estimate - truth) / stated error, 200 trials
+PULL_FACTORS = (1.5, 1 / 1.5)  # planted error factors
 
 
 def inside_band(value: float) -> bool:
@@ -123,6 +127,93 @@ def test_the_profiled_background_is_the_minimum_found_numerically(scale: float) 
         # The planted defect: the scale applied the other way up gives another statistic.
         if scale != 1.0 and i == 3 and np.isclose(counts.wstat(on, off, model, 1 / scale)[i], stated[i]):
             raise AssertionError((i, scale))
+
+
+@pytest.fixture(scope="module")
+def pull_result() -> dict[str, Any]:
+    return record_types.pull_of(PULL_TEST_SEED, 200)
+
+
+@pytest.mark.parametrize("name", ("energy", "flux", "slope", "depth", "center", "cash_energy", "cash_flux"))
+def test_the_pull_width_is_one(name: str, pull_result: dict[str, Any]) -> None:
+    width = pull_result["pull_widths"][name]
+    if not PULL_RANGE[0] <= width <= PULL_RANGE[1]:
+        raise AssertionError((name, width))
+    for factor in PULL_FACTORS:
+        if PULL_RANGE[0] <= width / factor <= PULL_RANGE[1]:
+            raise AssertionError((name, factor, width))
+
+
+def test_cash_line_errors_cover(pull_result: dict[str, Any]) -> None:
+    cash = pull_result["cash"]
+    if not (inside_band(cash["energy_coverage"]) and inside_band(cash["flux_coverage"])):
+        raise AssertionError(cash)
+
+
+def test_moved_channel_bounds_are_caught(pull_result: dict[str, Any]) -> None:
+    moved = pull_result["shifted_bounds"]
+    if moved["energy_coverage"] >= BAND[0] or moved["energy_bias"] <= 0.5 * record_types.BOUNDS_SHIFT:
+        raise AssertionError(moved)
+
+
+def test_moved_wavelengths_and_stray_light_move_the_band(pull_result: dict[str, Any]) -> None:
+    moved, stray = pull_result["shifted_wavelengths"], pull_result["stray_light"]
+    if moved["center_coverage"] >= BAND[0] or moved["center_bias"] <= 0.5 * record_types.WAVE_SHIFT:
+        raise AssertionError(moved)
+    if stray["depth_coverage"] >= BAND[0] or stray["depth_bias"] >= -0.1 * record_types.DEPTH:
+        raise AssertionError(stray)
+
+
+def test_a_fit_that_predicts_a_negative_count_is_refused() -> None:
+    # A line with no continuum under a background that the declared scale subtracts from every channel.
+    on, off = np.zeros(60, dtype=int), np.full(60, 10)
+    on[25:31] = 20
+    line = record_types.fit_w((on, off), record_types.WRONG_SCALE)
+    if line.refusal != record_types.NEGATIVE or not np.isnan(line.flux):
+        raise AssertionError(line)
+    accepted = 0
+    for pair in record_types.planted_counts(TEST_SEED, 40):
+        line = record_types.fit_w(pair, record_types.WRONG_SCALE)
+        if line.refusal:
+            continue
+        accepted += 1
+        parameters = np.array([line.energy, line.flux, line.continuum0, line.continuum1])
+        record = record_types.record_from(pair, record_types.WRONG_SCALE)
+        if not np.all(counts.model_counts(record, parameters, record_types.SIGMA, line.reference) > 0):
+            raise AssertionError(line)
+    if not accepted:
+        raise AssertionError("no accepted fit to check")
+
+
+def test_the_analog_flux_error_adds_in_quadrature() -> None:
+    wave = np.arange(5000.0, 6001.0, 100.0)
+    built = reflectance.from_fluxes(
+        wavelength=wave * u.AA,
+        flux=np.full(len(wave), 6.0),
+        flux_error=np.full(len(wave), 0.18),
+        analog_flux=np.full(len(wave), 2.0),
+        analog_flux_error=np.full(len(wave), 0.08),
+        norm_wavelength=5500.0 * u.AA,
+        solar_analog="planted",
+    )
+    # Relative errors of 3 and 4 percent make 5 percent; leaving either out gives 3 or 4.
+    if not np.allclose(built.error / built.reflectance, 0.05):
+        raise AssertionError(built.error)
+
+
+def test_a_band_under_a_negative_continuum_is_refused() -> None:
+    wave = np.arange(5000.0, 9001.0, 50.0)
+    values = np.where(wave < 6000.0, 1.0, -0.5 + 0.05 * np.exp(-0.5 * ((wave - 7000.0) / 200.0) ** 2))
+    record = reflectance.make_reflectance(
+        wavelength=wave * u.AA,
+        reflectance=values,
+        error=np.full(len(wave), 0.01),
+        norm_wavelength=5500.0 * u.AA,
+        solar_analog="planted",
+    )
+    band = reflectance.measure_band(record, window=(6000.0, 8000.0), guess=7000.0)
+    if "continuum is not positive" not in band.refusal or not np.isnan(band.depth):
+        raise AssertionError(band)
 
 
 def test_the_cash_statistic_by_hand() -> None:

@@ -1,7 +1,10 @@
 """Planted line spectra and reflectance spectra: coverage of the stated errors and the planted defects.
 
+record.json holds items C1 to C3, R1 to R3 and E1; pull.json holds W1 to W3, C4, R4 and R5 on its own seed.
+
 "$PYTHON" docs/evidence/spectra-record-types/record_types.py --out docs/evidence/spectra-record-types/record.json
 "$PYTHON" docs/evidence/spectra-record-types/record_types.py --check docs/evidence/spectra-record-types/record.json
+"$PYTHON" docs/evidence/spectra-record-types/record_types.py --pull --out docs/evidence/spectra-record-types/pull.json
 """
 
 from __future__ import annotations
@@ -25,7 +28,14 @@ from spectra import counts, reflectance  # noqa: E402
 
 # Value 1 of docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json.
 ACCEPTANCE_SEED = 47025
+# Value 0 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json.
+PULL_SEED = 32391
 TRIALS = 500
+FACTORS = (1.25, 0.8)  # planted error factors of W3
+BOUNDS_SHIFT = 0.1  # keV, C4
+WAVE_SHIFT = 200.0  # Angstrom, R4
+STRAY = 0.25  # object over analog, R5
+NEGATIVE = "the fit predicts a negative count in a channel"
 
 EXPOSURE = 10000.0  # s
 EDGES = np.linspace(5.0, 8.0, 61)  # keV
@@ -57,19 +67,39 @@ def planted_counts(seed: int, trials: int) -> list[tuple[np.ndarray, np.ndarray]
     return list(zip(on, off, strict=True))
 
 
-def record_from(pair: tuple[np.ndarray, np.ndarray], scale: float = SCALE) -> counts.CountSpectrum:
+def record_from(pair: tuple[np.ndarray, np.ndarray], scale: float = SCALE, shift: float = 0.0) -> counts.CountSpectrum:
+    """`shift` moves the declared channel bounds, in keV (planted defect)."""
     return counts.make_counts(
         counts=pair[0],
-        emin=EDGES[:-1] * u.keV,
-        emax=EDGES[1:] * u.keV,
+        emin=(EDGES[:-1] + shift) * u.keV,
+        emax=(EDGES[1:] + shift) * u.keV,
         exposure=EXPOSURE * u.s,
         background=pair[1],
         background_scale=scale,
     )
 
 
-def fit_w(pair: tuple[np.ndarray, np.ndarray], scale: float) -> counts.CountLine:
-    return counts.measure_line(record_from(pair, scale), guess=ENERGY, sigma=SIGMA)
+def fit_w(pair: tuple[np.ndarray, np.ndarray], scale: float, shift: float = 0.0) -> counts.CountLine:
+    return counts.measure_line(record_from(pair, scale, shift), guess=ENERGY, sigma=SIGMA)
+
+
+def planted_source(seed: int, trials: int) -> list[np.ndarray]:
+    """Source counts with no background region and no background in the source region."""
+    flat = counts.CountSpectrum(np.zeros(60, dtype=int), EDGES[:-1], EDGES[1:], EXPOSURE, None, None)
+    source = counts.model_counts(flat, np.array([ENERGY, FLUX, CONTINUUM, 0.0]), SIGMA, 6.5)
+    return list(np.random.default_rng([seed, 3]).poisson(source, (trials, 60)))
+
+
+def fit_cash(on: np.ndarray) -> counts.CountLine:
+    record = counts.make_counts(
+        counts=on,
+        emin=EDGES[:-1] * u.keV,
+        emax=EDGES[1:] * u.keV,
+        exposure=EXPOSURE * u.s,
+        background=None,
+        background_scale=None,
+    )
+    return counts.measure_line(record, guess=ENERGY, sigma=SIGMA)
 
 
 def fit_gaussian(pair: tuple[np.ndarray, np.ndarray]) -> float:
@@ -91,8 +121,16 @@ def coverage(measured: list[float], stated: list[float], truth: float) -> float:
     return float(np.mean(np.abs(np.asarray(measured) - truth) <= np.asarray(stated)))
 
 
+def pull_width(measured: list[float], stated: list[float], truth: float) -> float:
+    """Standard deviation of (measured - truth) / stated error over the trials that do not refuse."""
+    return float(np.nanstd((np.asarray(measured) - truth) / np.asarray(stated), ddof=1))
+
+
 def counts_arm(lines: list[counts.CountLine]) -> dict[str, Any]:
-    out: dict[str, Any] = {"refused": sum(bool(line.refusal) for line in lines)}
+    out: dict[str, Any] = {
+        "refused": sum(bool(line.refusal) for line in lines),
+        "refused_negative": sum(line.refusal == NEGATIVE for line in lines),
+    }
     for name, truth in (("energy", ENERGY), ("flux", FLUX)):
         values = [getattr(line, name) for line in lines]
         errors = [getattr(line, f"{name}_error") for line in lines]
@@ -100,6 +138,7 @@ def counts_arm(lines: list[counts.CountLine]) -> dict[str, Any]:
         out[f"{name}_bias"] = float(np.nanmean(values) - truth)
         out[f"{name}_median_error"] = float(np.nanmedian(errors))
         out[f"{name}_spread"] = float(np.nanstd(values, ddof=1))
+        out[f"{name}_pull_width"] = pull_width(values, errors, truth)
     out["continuum_relative_bias"] = float(np.nanmean([line.continuum(ENERGY) for line in lines]) / CONTINUUM - 1.0)
     return out
 
@@ -132,14 +171,21 @@ def planted_reflectance(seed: int, trials: int) -> list[np.ndarray]:
     return list(truth_reflectance() + NOISE * noise)
 
 
-def reflectance_of(row: np.ndarray, norm: float = NORM, divide: bool = True) -> reflectance.Reflectance:
-    """The observed flux is reflectance times analog flux; `divide=False` skips the division (planted defect)."""
+def reflectance_of(
+    row: np.ndarray, norm: float = NORM, divide: bool = True, shift: float = 0.0, stray: float = 0.0
+) -> reflectance.Reflectance:
+    """The observed flux is reflectance times analog flux, and the analog is exact.
+
+    Planted defects: `divide=False` skips the division, `shift` moves the declared wavelengths (Angstrom) and `stray`
+    adds a constant to object over analog.
+    """
     solar = analog()
     return reflectance.from_fluxes(
-        wavelength=WAVE * u.AA,
-        flux=row * solar,
+        wavelength=(WAVE + shift) * u.AA,
+        flux=(row + stray) * solar,
         flux_error=NOISE * solar,
         analog_flux=solar if divide else np.ones(len(WAVE)),
+        analog_flux_error=np.zeros(len(WAVE)),
         norm_wavelength=norm * u.AA,
         solar_analog="planted Planck curve, 5772 K",
     )
@@ -149,8 +195,9 @@ def fit_slope(row: np.ndarray, norm: float, divide: bool) -> reflectance.Slope:
     return reflectance.measure_slope(reflectance_of(row, norm, divide), SLOPE_RANGES)
 
 
-def fit_band(row: np.ndarray) -> reflectance.Band:
-    return reflectance.measure_band(reflectance_of(row), window=(WAVE[0], WAVE[-1]), guess=CENTER)
+def fit_band(row: np.ndarray, shift: float = 0.0, stray: float = 0.0) -> reflectance.Band:
+    record = reflectance_of(row, shift=shift, stray=stray)
+    return reflectance.measure_band(record, window=(WAVE[0] + shift, WAVE[-1] + shift), guess=CENTER)
 
 
 def slope_arm(slopes: list[reflectance.Slope]) -> dict[str, Any]:
@@ -161,21 +208,27 @@ def slope_arm(slopes: list[reflectance.Slope]) -> dict[str, Any]:
         "mean": float(np.nanmean(values)),
         "median_error": float(np.nanmedian(errors)),
         "spread": float(np.nanstd(values, ddof=1)),
+        "pull_width": pull_width(values, errors, SLOPE),
         "refused": sum(bool(s.refusal) for s in slopes),
     }
 
 
-def reflectance_record(seed: int, trials: int) -> dict[str, Any]:
-    rows = planted_reflectance(seed, trials)
-    bands = ordered_map(fit_band, rows)
-    band: dict[str, Any] = {"refused": sum(bool(b.refusal) for b in bands)}
+def band_arm(bands: list[reflectance.Band]) -> dict[str, Any]:
+    out: dict[str, Any] = {"refused": sum(bool(b.refusal) for b in bands)}
     for name, truth in (("depth", DEPTH), ("center", CENTER)):
         values = [getattr(b, name) for b in bands]
         errors = [getattr(b, f"{name}_error") for b in bands]
-        band[f"{name}_coverage"] = coverage(values, errors, truth)
-        band[f"{name}_bias"] = float(np.nanmean(values) - truth)
-        band[f"{name}_median_error"] = float(np.nanmedian(errors))
-        band[f"{name}_spread"] = float(np.nanstd(values, ddof=1))
+        out[f"{name}_coverage"] = coverage(values, errors, truth)
+        out[f"{name}_bias"] = float(np.nanmean(values) - truth)
+        out[f"{name}_median_error"] = float(np.nanmedian(errors))
+        out[f"{name}_spread"] = float(np.nanstd(values, ddof=1))
+        out[f"{name}_pull_width"] = pull_width(values, errors, truth)
+    return out
+
+
+def reflectance_record(seed: int, trials: int) -> dict[str, Any]:
+    rows = planted_reflectance(seed, trials)
+    band = band_arm(ordered_map(fit_band, rows))
     return {
         "slope": slope_arm(ordered_map(partial(fit_slope, norm=NORM, divide=True), rows)),
         "slope_wrong_norm": slope_arm(ordered_map(partial(fit_slope, norm=WRONG_NORM, divide=True), rows)),
@@ -195,6 +248,49 @@ def record_of(seed: int = ACCEPTANCE_SEED, trials: int = TRIALS) -> dict[str, An
     }
 
 
+def energy_ratios(lines: list[counts.CountLine]) -> dict[str, float]:
+    """The ratio of E1 for line energy, and the same with the spread taken from the median absolute deviation."""
+    values = np.array([line.energy for line in lines if not line.refusal])
+    stated = float(np.median([line.energy_error for line in lines if not line.refusal]))
+    deviation = 1.4826 * float(np.median(np.abs(values - np.median(values))))
+    return {"standard_deviation": stated / float(np.std(values, ddof=1)), "median_deviation": stated / deviation}
+
+
+def pull_of(seed: int = PULL_SEED, trials: int = TRIALS) -> dict[str, Any]:
+    """Pull widths of the seven quantities, their planted error factors and the defects C4, R4 and R5."""
+    pairs = planted_counts(seed, trials)
+    lines = ordered_map(partial(fit_w, scale=SCALE), pairs)
+    w = counts_arm(lines)
+    cash = counts_arm(ordered_map(fit_cash, planted_source(seed, trials)))
+    rows = planted_reflectance(seed, trials)
+    band = band_arm(ordered_map(fit_band, rows))
+    slope = slope_arm(ordered_map(partial(fit_slope, norm=NORM, divide=True), rows))
+    widths = {
+        "energy": w["energy_pull_width"],
+        "flux": w["flux_pull_width"],
+        "slope": slope["pull_width"],
+        "depth": band["depth_pull_width"],
+        "center": band["center_pull_width"],
+        "cash_energy": cash["energy_pull_width"],
+        "cash_flux": cash["flux_pull_width"],
+    }
+    return {
+        "seed": seed,
+        "trials": trials,
+        "pull_widths": widths,
+        # An error times a factor divides every pull, and so its width, by that factor.
+        "planted_factor_widths": {str(f): {name: value / f for name, value in widths.items()} for f in FACTORS},
+        "w": w,
+        "cash": cash,
+        "slope": slope,
+        "band": band,
+        "shifted_bounds": counts_arm(ordered_map(partial(fit_w, scale=SCALE, shift=BOUNDS_SHIFT), pairs)),
+        "shifted_wavelengths": band_arm(ordered_map(partial(fit_band, shift=WAVE_SHIFT), rows)),
+        "stray_light": band_arm(ordered_map(partial(fit_band, stray=STRAY), rows)),
+        "energy_ratios": energy_ratios(lines),
+    }
+
+
 def same(left: Any, right: Any) -> bool:
     """Equal structure with floats within 1e-4 relative: fits follow the platform's BLAS."""
     if isinstance(left, dict):
@@ -209,8 +305,9 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--out", type=Path)
     group.add_argument("--check", type=Path)
+    parser.add_argument("--pull", action="store_true", help="write or check pull.json")
     args = parser.parse_args()
-    result = record_of()
+    result = pull_of() if args.pull else record_of()
     text = json.dumps(result, indent=1, sort_keys=True)
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8")
