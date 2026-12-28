@@ -202,3 +202,5 @@ and wide prediction errors from the actual motion, offset, phase and
 fitted parameters. It compares radial maxima and endpoint velocities
 with separate arithmetic. It shares the projection code and does not
 rerun detection. The guard totals come from the original phase files.
+
+The [review record](../../../../archive/reviews/trajectory-support/reconciliation.md) separates the arithmetic checks from independent sky evidence.
