@@ -1,0 +1,66 @@
+# Radio-line record and measurement
+
+`gororoba_quantum/spectra/radio.py` holds one radio-line spectrum on a uniform frequency axis. Rest frequency,
+velocity convention (radio, optical, relativistic), rest frame (barycentric, heliocentric, lsrk, lsrd) and sky
+direction are required, in an astropy `SpectralCoord`. It is separate from the optical record, which needs a
+logarithmic wavelength grid.
+
+`measure_line` takes a velocity window. The channels outside it give a degree-1 baseline, the channel noise and the
+noise autocorrelation to lag 8, which widens every error. It returns integrated flux, centroid, midpoint and width of
+the 50 percent crossings, each with an error, or a reason for refusal. Errors cover noise only.
+
+[predictions.md](predictions.md) fixes the items before the data.
+
+## Planted lines
+
+[planted.json](planted.json), written by [planted.py](planted.py): 500 draws per arm, peak of 10 noise units,
+5 km/s channels, correlated noise with true noise factor 2. Coverage is the share of draws with the truth within one
+stated error. Evidence class: simulated.
+
+| Arm | Flux | Centroid | Midpoint | Median noise factor |
+| --- | --- | --- | --- | --- |
+| Gaussian, correlated | 0.692 | 0.660 | 0.738 | 1.91 |
+| Double horn, correlated | 0.692 | 0.660 | 0.732 | 1.91 |
+| Gaussian, factor forced to 1 | 0.438 | 0.388 | 0.446 | 1 |
+| Double horn, factor forced to 1 | 0.438 | 0.388 | 0.508 | 1 |
+| Gaussian, white | 0.712 | 0.670 | 0.724 | 1.00 |
+| Double horn, white | 0.712 | 0.670 | 0.754 | 1.00 |
+
+Items 1a, 1b and 1c hold. The factor is bounded below by 1, so the white arm's median of 1.00 shows little by itself;
+its coverage is the test. The double horn's midpoint scatter (4.9 km/s) exceeds its median stated error (2.7 km/s)
+while coverage holds: a minority of draws err by much more than stated. A refused draw counts as not covered
+(5 double-horn correlated draws). A first look with value 0 of the seed draw and 200 draws was exploratory.
+
+## Swapped declarations
+
+| Swap | Difference | Closed form | Stated midpoint error | Verdict |
+| --- | --- | --- | --- | --- |
+| optical read for radio at 5000 km/s | 81.91 km/s | 81.90 km/s | 5.4 km/s | 2a holds |
+| LSRK read for barycentric, RA 271, Dec +30 | -19.90 km/s | -20 km/s | 5.5 km/s | 2b holds |
+
+The frame difference is 0.10 km/s short of 20 because a frame change scales the frequency, and the radio velocity of
+the line is 1500 km/s.
+
+## HIPASS J0249+02 (AGC 2302)
+
+[observed.json](observed.json), written by [observed.py](observed.py). The spectrum is not kept here; the JSON gives
+its URL and sha256. The server states barycentric frame and optical velocity
+([help page](https://www.parkes.atnf.csiro.au/research/multibeam/release/help.html)). Evidence class: measured data.
+
+| Quantity | Measured | Northern HIPASS (same survey data) | ALFALFA (Arecibo, independent) |
+| --- | --- | --- | --- |
+| Midpoint velocity, km/s | 1102.27 +/- 0.24 | 1104.7, difference -2.43, allowed 13.21 | 1104, difference -1.73, allowed 2.06 |
+| Flux, Jy km/s | 45.05 +/- 0.62 | 55.6 | 50.86 |
+| Width at 50 percent, km/s | 56.8 +/- 0.6 | 58.6 | 52 |
+
+Prediction 3 holds for both velocities. The ALFALFA one holds by 0.33 km/s. The stated 0.24 km/s is the noise part
+only: the channels are 13.2 km/s wide, and the error of fitting straight flanks to them is not measured. The HIPASS
+comparison checks the code, not the sky. Flux and width carried no prediction; the served pixel lies off the source,
+which lowers the flux by an amount not measured here.
+
+## Terms and sources
+
+The server asks users to acknowledge the ATNF: "The Parkes telescope is part of the Australia Telescope which is funded
+by the Commonwealth of Australia for operation as a National Facility managed by CSIRO", and to cite Barnes et al.
+2001, MNRAS 322, 486. Catalogs: Wong et al. 2006, MNRAS 371, 1855 (VizieR VIII/89) and Haynes et al. 2018, ApJ 861, 49
+(ALFALFA alpha.100).

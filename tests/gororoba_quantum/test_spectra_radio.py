@@ -9,10 +9,11 @@ import numpy as np
 import pytest
 from astropy import units as u
 
-from spectra.radio import HI_REST, RadioSpectrum, make_radio, measure_line
+from spectra.radio import HI_REST, RadioSpectrum, frequency_of, make_radio, measure_line
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-radio"))
 
+import observed  # noqa: E402
 import planted  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json, index 2.
@@ -130,6 +131,32 @@ def test_a_masked_channel_in_the_window_is_interpolated() -> None:
     masked = measure_line(line(values), planted.WINDOW)
     if masked.refusal or abs(masked.flux - full.flux) > 0.5 * full.flux_error:
         raise AssertionError((masked, full))
+
+
+def test_the_catalog_comparison_rejects_a_shifted_line() -> None:
+    def at(center: float) -> RadioSpectrum:
+        ends = frequency_of([center - 1280.0, center + 1280.0] * KMS, HI_REST, "optical")
+        frequency = np.linspace(ends[0].value, ends[1].value, planted.CHANNELS) * u.MHz
+        velocity = frequency.to(KMS, equivalencies=u.doppler_optical(HI_REST))
+        noise = planted.noise(TEST_SEED, 1, True)[0]
+        flux = 10.0 * np.exp(-0.5 * ((velocity.value - center) / 25.0) ** 2) + noise
+        return make_radio(
+            frequency=frequency,
+            flux=flux * u.Jy,
+            rest_frequency=HI_REST,
+            convention="optical",
+            frame="barycentric",
+            ra=42.0 * u.deg,
+            dec=2.0 * u.deg,
+        )
+
+    good = observed.compare(at(1104.0))
+    if not good["catalogs"]["northern_hipass"]["holds"]:
+        raise AssertionError(good)
+    # The planted defect: a line 40 km/s from the catalog velocity.
+    bad = observed.compare(at(1144.0))
+    if bad["catalogs"]["northern_hipass"]["holds"] or bad["catalogs"]["alfalfa"]["holds"]:
+        raise AssertionError(bad)
 
 
 def test_a_descending_axis_gives_the_same_line() -> None:
