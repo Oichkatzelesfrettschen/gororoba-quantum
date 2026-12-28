@@ -14,7 +14,7 @@ camera and CCD.  The images are opened data.
 reproduce gives the three registered scores.  joint adds sector 19; --binned holds the 3-hour binned camera 1
 CCD 3 cube.  localize maps each later sector over position offsets and calibrates the error with planted
 sources.  explore reads the fitted peaks bin by bin.  check recomputes the joint numbers and the localization
-verdicts from the retained tables.
+verdicts from the retained tables and holds each plant row to the registered placement.
 """
 
 from __future__ import annotations
@@ -373,13 +373,18 @@ def write_json(path: Path, record: dict[str, Any]) -> None:
     path.write_text(json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n")
 
 
-def map_support(sector: Sector, images: np.ndarray, center: np.ndarray, shifts: np.ndarray) -> np.ndarray:
-    """The registered bins whose footprint stays inside the image with weight at every shift of one map."""
-    xy = np.rint(sector.track[sector.bins][None] + (center + shifts)[:, None]).astype(int)
+def footprint_bins(sector: Sector, images: np.ndarray, at: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The registered bins whose footprint stays inside the image at every shift, with their (shifts, bins, 2)
+    pixels."""
+    xy = np.rint(sector.track[sector.bins][None] + at[:, None]).astype(int)
     size = np.array(images.shape[1:3][::-1])
     inside = ((xy >= EDGE_PX) & (xy <= size - 1 - EDGE_PX)).all(axis=(0, 2))
-    bins = sector.bins[inside]
-    at = xy[:, inside]
+    return sector.bins[inside], xy[:, inside]
+
+
+def map_support(sector: Sector, images: np.ndarray, center: np.ndarray, shifts: np.ndarray) -> np.ndarray:
+    """The footprint bins of one map that also have weight at every shift."""
+    bins, at = footprint_bins(sector, images, center + shifts)
     live = (images[bins[None], at[..., 1], at[..., 0], 1] > 0).all(0)
     bins = bins[live]
     if len(bins) < 0.5 * len(sector.bins):
@@ -425,6 +430,11 @@ def reached(zmax: float, displaced: np.ndarray) -> int:
 
 def passes(edge: bool, count: int) -> bool:
     return not edge and count <= MAX_REACHED
+
+
+def plant_set(index: int) -> str:
+    """Set A takes plants 1 to PLANTS_PER_SET and calibrates K; set B reads the coverage."""
+    return "A" if index <= PLANTS_PER_SET else "B"
 
 
 def placement(index: int) -> tuple[int, np.ndarray]:
@@ -533,7 +543,7 @@ class Plant:
         count = reached(fit["zmax"], self.displaced)
         return {
             "sector": self.sector.sector,
-            "set": "A" if index <= PLANTS_PER_SET else "B",
+            "set": plant_set(index),
             "k": index,
             "flux": flux,
             "center": number,
@@ -715,6 +725,20 @@ def coverage_by_flux(plants: list[dict[str, str]], k: float) -> dict[str, dict[s
     return found
 
 
+def weight_requirement(sector: Sector, images: np.ndarray, scale: float) -> dict[str, float]:
+    """What the weight requirement of map_support does: the bins of the target map without and with it, and the
+    largest change of a raw score over the grids of the target map and the displaced maps."""
+    change = 0.0
+    counts = []
+    for center in np.vstack([[0.0, 0.0], sector.offsets]):
+        every, _ = footprint_bins(sector, images, center + GRID)
+        kept = map_support(sector, images, center, GRID)
+        both = [scores(sample(images, sector.track, bins, center + GRID), scale) for bins in (every, kept)]
+        change = max(change, float(np.abs(both[0] - both[1]).max()))
+        counts.append((len(every), len(kept)))
+    return {"footprint_bins": counts[0][0], "map_bins": counts[0][1], "max_score_change": change}
+
+
 def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
     """Exploratory, after the verdicts: the profile of each fitted peak, and the sky offset of the sector 59
     peak read in sector 73, whose track the same orbit fit gives."""
@@ -741,6 +765,7 @@ def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
                 float(row["control_sd"]),
                 scale,
             ),
+            "weight_requirement": weight_requirement(sector, images[number], scale),
             "coverage_by_flux": coverage_by_flux(
                 [r for r in plants if r["sector"] == str(number)], reading[str(number)]["K"]
             ),
@@ -763,6 +788,18 @@ def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
     print(json.dumps(record, indent=1))
 
 
+def check_placement(rows: list[dict[str, str]]) -> None:
+    """The plants of one sector are k = 1 to 2 * PLANTS_PER_SET at each flux, each with its set, center and shift."""
+    wanted = set(product(FLUXES, range(1, 2 * PLANTS_PER_SET + 1)))
+    if {(float(r["flux"]), int(r["k"])) for r in rows} != wanted:
+        raise ValueError("the plants differ from the registered fluxes and indices")
+    for row in rows:
+        number, shift = placement(int(row["k"]))
+        miss = np.abs(shift - [float(row["dx"]), float(row["dy"])]).max()
+        if (row["set"], int(row["center"])) != (plant_set(int(row["k"])), number) or miss > 1e-6:
+            raise ValueError(f"plant {row['k']} differs from the registered placement")
+
+
 def check_cmd(out: Path, evidence: Path = HERE / "blind-s19-ccd3") -> None:
     """Recompute the joint numbers and each sector's verdict from the retained tables."""
     stored = json.loads((out / "joint.json").read_text())
@@ -780,13 +817,15 @@ def check_cmd(out: Path, evidence: Path = HERE / "blind-s19-ccd3") -> None:
         chosen = [r for r in plants if r["sector"] == name]
         if len(maxima) != 64 or len(chosen) != 4 * PLANTS_PER_SET:
             raise ValueError("a sector lacks displaced maps or plants")
+        check_placement(chosen)
         again = verdict(fit_peak(z), maxima, chosen, z)
         compare({k: again[k] for k in ("localized", "reached", "set_a", "set_b")}, reading, name)
     print("check passed")
 
 
-def compare(again: Any, stored: Any, path: str, tolerance: float = 2e-3) -> None:
-    """Every value of again equals its stored value; floats to the six decimals the tables keep."""
+def compare(again: Any, stored: Any, path: str, tolerance: float = 1e-9) -> None:
+    """Every value of again equals its stored value.  A float of again comes from the same retained tables as the
+    stored one, so the tolerance covers rounding of the arithmetic alone."""
     if isinstance(again, dict):
         for key, value in again.items():
             compare(value, stored[key], f"{path}.{key}", tolerance)

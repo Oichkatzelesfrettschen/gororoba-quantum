@@ -74,6 +74,15 @@ class CalibrationTest(unittest.TestCase):
         self.assertFalse(ps.calibrate(rows)["calibrated"])
 
 
+class PlantTest(unittest.TestCase):
+    def test_placement_follows_the_registered_sequence(self) -> None:
+        sequence = np.array([0.7548776662466927, 0.5698402909980532])
+        for k, name in ((1, "A"), (64, "A"), (65, "B"), (128, "B")):
+            number, shift = ps.placement(k)
+            self.assertEqual((ps.plant_set(k), number), (name, (k - 1) % 64))
+            np.testing.assert_allclose(shift, 6 * np.modf(k * sequence)[0] - 3, atol=1e-12)
+
+
 class JointTest(unittest.TestCase):
     def test_maximized_controls_shrink_the_margin(self) -> None:
         draws = np.arange(64 * 8, dtype=float).reshape(64, 8)
@@ -100,9 +109,18 @@ class RetainedTest(unittest.TestCase):
             copy = Path(name) / "records"
             shutil.copytree(RETAINED, copy)
             record = json.loads((copy / "joint.json").read_text())
-            record["versions"]["core"]["three"]["D"] += 0.1
+            record["versions"]["core"]["three"]["D"] += 1e-4
             (copy / "joint.json").write_text(json.dumps(record))
             with self.assertRaisesRegex(ValueError, "differs"):
+                ps.check_cmd(copy)
+
+    def test_a_moved_plant_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            copy = Path(name) / "records"
+            shutil.copytree(RETAINED, copy)
+            table = (copy / "plants.tsv").read_text()
+            (copy / "plants.tsv").write_text(table.replace("59\tA\t64\t", "59\tB\t64\t", 1))
+            with self.assertRaisesRegex(ValueError, "placement"):
                 ps.check_cmd(copy)
 
 
