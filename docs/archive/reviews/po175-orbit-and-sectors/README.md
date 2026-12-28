@@ -61,7 +61,18 @@ opencode, deepseek-v4.1-flash at high effort, on the head that answers the first
 | The 2.4e-6 has no retained key | Fixed: the text names the tolerance that the check enforces |
 | The north error and the detection limit of a season are untested | Fixed |
 | The edge limit itself is untested | Fixed: a peak on the limit is inside |
-| Other tests accept some wrong code; distortion terms and `load_strip` are untested | Boundary: not covered |
+| The synthetic orbit test passes with errors ten times too large, or with east and north exchanged | Boundary: the retained ratios are recorded and not held by a unit test |
+| The tie test uses equal weights | Boundary: unequal weights are untested |
+| The Gaia test has one noiseless field, without blends, cuts or distortion | Boundary: untested |
+| The time test covers two leap dates and not the 3 s inside the fit | Boundary: the results state the 3 s |
+| The error-factor test is one-dimensional, the season test linear, and the vertex is clipped on one side | Boundary: untested |
+| The weight test empties a bin at every grid point | Boundary: the rule at a single grid point is untested |
+| The plant-count test has both sets under 16 | Boundary: one set under 16 is untested |
+| The sky-matrix test is linear; `load_strip` is not reached | Boundary: untested |
+| The false-localization test has no overlap and no correlated noise | Boundary: untested |
+| The growth-rule test shares its rule with the code | Boundary: the retained table holds the 27 and the 7.167 |
+| The check leaves out `close_bins` and trusts the stored epochs | Boundary: they need the pixels and the orbit fit; the distance script recomputes the epochs |
+| The orbit-distance test omits a shift larger than the offset | Boundary: untested |
 | The controls overlap or share the pipeline | Boundary: stated in the results |
 | The Pan-STARRS1 errors have no outside check | Boundary: stated; a fit that leaves out a season is `not run` |
 
@@ -70,3 +81,12 @@ opencode, deepseek-v4.1-flash at high effort, on the head that answers the first
 With two workers the orbit fit failed: a pool worker took the package's own `rebound.py` for the installed library. Earlier runs used one worker.
 The import now leaves the package's directory out, a test holds it, and the sector distances come out unchanged with two workers.
 
+
+## Last reader (the Advisor)
+
+| Ruling | Result |
+| --- | --- |
+| The pull-request text counted three failures of the repair | Fixed there: five, R-2, R-3, R-4, R-6 and R-8 of the orbit part |
+| One PO175 test file was not run | Run, passes |
+| List each test finding | Done, above |
+| Search for digests of the rewritten files | Done; see the commit that adds this table |
