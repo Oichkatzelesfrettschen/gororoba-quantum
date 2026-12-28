@@ -1,5 +1,7 @@
 # Five-pixel sensitivity to signed eastward motion
 
+[Signed bank extension and follow-up controls](SIGNED.md)
+
 The blind search recovers **299 of 512** moving plants along their
 paths at the frozen five-pixel reversal cuts. Of those, **92** win
 in a different distance shell. The geometry requires at least 20
