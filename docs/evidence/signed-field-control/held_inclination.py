@@ -128,7 +128,9 @@ def summarize(rows: list[dict[str, Any]], bounded: set[str]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
-    out = parser.parse_args().out
+    parser.add_argument("--replay", action="store_true", help="read the fits back from --out and count again")
+    args = parser.parse_args()
+    out = args.out
     listing = json.loads((HERE / "real_galaxies.json").read_text(encoding="utf-8"))["galaxies"]
     free = json.loads((HERE / "real_record.json").read_text(encoding="utf-8"))["galaxies"]
     if [row["plateifu"] for row in free] != [entry["plateifu"] for entry in listing]:
@@ -137,10 +139,14 @@ def main() -> int:
     for row in free:
         for label in ("stellar", "gas"):
             row[label]["bounds"] = bounds_met(row[label], held=False)
-    items = [(arm, entry) for arm in ARMS for entry in listing]
-    fits = parallel.ordered_map(fit_galaxy, items, min_items=2)
-    arms = {arm: fits[k * len(listing) : (k + 1) * len(listing)] for k, arm in enumerate(ARMS)}
-    tilted = parallel.ordered_map(fit_tilted, list(enumerate(sf.draw_values(N_TILTED))), min_items=2)
+    if args.replay:
+        kept = json.loads(out.read_text(encoding="utf-8"))
+        arms, tilted = {arm: kept["arms"][arm] for arm in ARMS}, kept["tilted"]
+    else:
+        items = [(arm, entry) for arm in ARMS for entry in listing]
+        fits = parallel.ordered_map(fit_galaxy, items, min_items=2)
+        arms = {arm: fits[k * len(listing) : (k + 1) * len(listing)] for k, arm in enumerate(ARMS)}
+        tilted = parallel.ordered_map(fit_tilted, list(enumerate(sf.draw_values(N_TILTED))), min_items=2)
     summary: dict[str, Any] = {"free": summarize(free, bounded)}
     for arm, rows in arms.items():
         summary[arm] = summarize(rows, bounded)
@@ -152,6 +158,14 @@ def main() -> int:
         if arm in ("held", "thick"):  # the other costs count other errors or terms
             summary[arm]["median_cost_over_free"] = float(np.median(ratio))
             summary[arm]["fits_better_than_free"] = sum(r < 1.0 - 1e-6 for r in ratio)
+    agreeing = {arm: {r["plateifu"] for r in rows if r["pa_diff_deg"] < 30.0} for arm, rows in arms.items()}
+    agreeing["free"] = {r["plateifu"] for r in free if r["pa_diff_deg"] < 30.0}
+    summary["held_to_robust_held"] = {
+        "kept": len(agreeing["held"] & agreeing["robust-held"]),
+        "gained": sorted(agreeing["robust-held"] - agreeing["held"]),
+        "lost": sorted(agreeing["held"] - agreeing["robust-held"]),
+    }
+    summary["agree_under_no_fit"] = sorted({r["plateifu"] for r in free} - set().union(*agreeing.values()))
     errors = [row["pa_error_deg"] for row in tilted]
     summary["tilted"] = {"disks": len(errors), "median_pa_error_deg": float(np.median(errors)), "largest": max(errors)}
     record = {"summary": summary, "arms": arms, "tilted": tilted}

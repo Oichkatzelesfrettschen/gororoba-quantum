@@ -54,36 +54,47 @@ Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held r
 ## The inclination held (measured)
 
 `held_inclination.py` fits the same 40 galaxies with the inclination of the axis ratio (`held_record.json`), against
-[PREDICTION-held-inclination.md](PREDICTION-held-inclination.md), which was committed first.
+[PREDICTION-held-inclination.md](PREDICTION-held-inclination.md). Its items were committed before the fits they judge; the
+robust arms and the bound count below come from its addendum, written after the first three arms were read.
 
-| Fit | Agree within 30 degrees, all 40 | The 15 whose free fit ends at a bound | The other 25 | Median difference, degrees | Galaxies at a bound |
+| Fit | Agree within 30 degrees, all 40 | The 15 whose free fit the solver flags at a bound | The other 25 | Median difference, degrees | Galaxies at a bound |
 | --- | --- | --- | --- | --- | --- |
-| free (`real_record.json`) | 32 | 10 | 22 | 8.2 | 15 |
-| held at acos(b/a) | 31 | 9 | 22 | 4.9 | 7 |
-| held, disk of intrinsic ratio 0.2 | 31 | 9 | 22 | 4.9 | 6 |
-| drawn toward acos(b/a), 10 degrees wide | 32 | 10 | 22 | 6.5 | 15 |
+| free (`real_record.json`) | 32 | 10 | 22 | 8.2 | 16 |
+| held at acos(b/a) | 31 | 9 | 22 | 4.9 | 13 |
+| held, disk of intrinsic ratio 0.2 | 31 | 9 | 22 | 4.9 | 11 |
+| drawn toward acos(b/a), 10 degrees wide | 32 | 10 | 22 | 6.5 | 17 |
+| free, extreme pixels damped | 33 | 11 | 22 | 5.0 | 13 |
+| held, extreme pixels damped | 33 | 11 | 22 | 4.1 | 6 |
+
+A galaxy is at a bound when a fitted value lies within 1e-5 of its range from the wall. The solver's own flag asks for 1e-10
+and misses fits that stop just short; it gives 15 free and 7 held.
 
 | Item | Prediction | Result | Verdict |
 | --- | --- | --- | --- |
 | K, all 40, held | 31 to 35 | 31 | holds, at its edge |
 | L, the 15, held | 10 to 12 | 9 | fails, by one galaxy |
-| M, galaxies at a bound, held | at most 8 | 7 | holds |
+| M, galaxies at a bound, held | at most 8 | 13 (7 by the solver's flag) | fails |
 | N, drawn against held | at most 1 apart | 1 | holds |
 | O, thick against held | at most 1 apart | 0 | holds |
 | P, 40 synthetic disks held 10 degrees off | median below 1 degree | 0.24, largest 1.45 | holds |
-| Q, stars of one galaxy with gas of another | 10 to 25 percent | 16 percent | holds |
+| Q, stars of one galaxy with gas of another, held | 10 to 25 percent | 16 percent | holds; a random angle gives the same |
+| R, all 40, held and damped | at least 34 | 33 | fails, by one galaxy |
+| S, the 31 that agree when held, damped | at least 30 stay | 29 | fails, by one galaxy |
 
-- A held inclination brings no galaxy into agreement, and moves one out: 10213-12701, from 22.7 to 44.1 degrees. The eight
-  that disagree with a free inclination still disagree, so a wrong inclination is not what parts their stars from their gas.
-- The angle is insensitive to the inclination on clean disks (item P), and half of the bounds go once it is held. The bounds
-  that stay are those of the speed and the turnover radius.
-- The typical galaxy agrees better: the median difference falls from 8.2 to 4.9 degrees, which no item predicted.
+- A held inclination brings no galaxy into agreement, and moves one out: 10213-12701, from 22.7 to 44.1 degrees. A badly
+  fitted inclination is not what parts stars from gas here.
+- Holding it does not end the bounds. The speed and the turnover radius reach their walls instead: 13 galaxies against 16.
+- A few extreme pixels decide some angles. With 10 km/s added to each error and a misfit past 2 errors counted by its size,
+  four galaxies come into agreement and two leave it, so the damped fit is another choice and no plain repair.
+- Five galaxies agree under none of the six fits: 10213-6102, 10214-12704, 10215-1902, 10215-6101 and 10217-1902. Whether
+  their gas turns apart from their stars or their fields defeat the disk model is open.
+- The median difference falls from 8.2 to 4.9 degrees when the inclination is held, which no item predicted.
+- On synthetic disks with noise and masked pixels, an inclination 10 degrees off leaves the angle alone (item P). That tests
+  the geometry, and no extreme pixels or weak rotation.
 - The held fits cost 2.4 percent more chi-square at the median. One held fit costs less than the free one, so that free fit had
   stopped in a local minimum.
-- A term 10 degrees wide does not hold the inclination on these fields: 15 galaxies still end at a bound. The width of 10
-  degrees and the noise area that widens the errors are assumptions.
-- The free fits were known when the prediction was written, so this tests the effect of the inclination on 40 known galaxies
-  and is no fresh sample.
+- The width of 10 degrees, the noise area, the 10 km/s and the 2 errors are assumptions. The free fits were known when the
+  prediction was written, so this is a test on 40 known galaxies and no fresh sample.
 
 ## Limits
 
