@@ -45,11 +45,20 @@ ROLES = {
     "pyadic": "Finite-field and finite-precision p-adic coefficients; a separate arithmetic experiment.",
     "astropy": "FITS images and light curves, observer coordinates, barycentric time and physical constants.",
     "numpy": "Arrays, paired-channel probabilities, FFT reference arithmetic and transit quadrature.",
-    "scipy": "Matrix exponentiation, linear algebra, integration, bounded transit fits and uncertainty estimates.",
+    "scipy": (
+        "Matrix exponentials, linear algebra, integration, bounded transit fits and uncertainty "
+        "(scipy.stats.binom.sf for tails)."
+    ),
     "sympy": "Exact operator identities and symbolic certificates.",
-    "qiskit": "Circuits, transpiler process control, native synthesis, topology placement and operator verification.",
-    "qiskit-aer": "Ideal and noisy simulation, CPU statevectors. Submitted jobs require provider and routing approval.",
-    "qiskit-ibm-runtime": "IBM execution and result collection through the approved-record runner.",
+    "qiskit": (
+        "QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, "
+        "transpile for process control, layout and synthesis, and quantum_info for operator checks."
+    ),
+    "qiskit-aer": (
+        "AerSimulator for local ideal and noisy runs, including CPU statevectors. "
+        "Submitted jobs require provider and routing approval."
+    ),
+    "qiskit-ibm-runtime": "QiskitRuntimeService for IBM reads and executor_sampler.Sampler for approved jobs.",
     "perceval-quandela": "Photonic meshes, local SLOS/Naive checks and approved Quandela execution.",
     "exqalibur": "Compiled photonic simulator and mesh backend; preserve binary distribution constraints.",
     "quantuminspire": "Account and case lifecycle through the existing guarded Quantum Inspire runner.",
@@ -68,11 +77,14 @@ ROLES = {
     "autoray": "Array dispatch for qualified tensor-network backends.",
     "pyzx": "ZX circuit simplification followed by exact operator-equivalence checks.",
     "galois": "Finite-field Fano incidence and binary algebra certificates.",
+    "ibm-cloud-sdk-core": "ibm_cloud_sdk_core supplies shared IBM Cloud SDK service and authentication clients.",
+    "ibm-platform-services": "ibm_platform_services supplies IBM Cloud resource and account service clients.",
+    "pydantic": "Runtime option and IBM Quantum payload model validation.",
     "rustworkx": "Coupling graphs, placement and disjoint-support candidates.",
     "networkx": "Graph inspection and independent topology controls.",
-    "samplomatic": "Runtime circuit preparation; dynamic-circuit restrictions remain binding.",
+    "samplomatic": "Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex.",
     "qiskit-mitigation": "Hardware mitigation tasks; invocation can submit and needs the written case.",
-    "ibm-quantum-schemas": "Runtime task and option schema conformance.",
+    "ibm-quantum-schemas": "ibm_quantum_schemas models for Runtime task payloads and circuit encoding.",
     "qiskit-qasm3-import": "Validated OpenQASM interchange between isolated SDK environments.",
     "openqasm3": "OpenQASM syntax and AST support.",
     "antlr4-python3-runtime": "Parser runtime for OpenQASM import.",

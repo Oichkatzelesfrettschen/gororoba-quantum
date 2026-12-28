@@ -119,6 +119,85 @@ PennyLane, mitiq, pymatching and pauli-prop have no import in the code that prod
 - `execution_pubs` fuses the same circuits seven times in a run. This is the largest known repeat.
 - The side-by-side setting has no sweep between 2 and 12 threads.
 
+## Kingston circuit archives and IBM imports
+
+[Signed replay settings](../evidence/kingston-matched-epochs/signed.sh)
+apply before Python starts. A single process reads each digest-checked
+QPY archive once. The two angle arms share one search for the 41 CZ
+locations. Copy each source and insert a fresh `CircuitInstruction`
+with an `RZGate` at each location in descending order. Earlier indices
+stay valid. Keep the zero angle as an explicit virtual Z instruction in the reference.
+Loading the clock functions alone leaves the Qiskit stack unloaded.
+
+On a Linux x86-64 CPU with the pinned interpreter, three alternating
+pairs of the original 124-template export at base `3be451f9f` and
+the revised export give median process CPU times of 4.359 and 2.384 s.
+Median elapsed times are 7.594 and 3.689 s. Median peak RSS is 801,504 and
+801,944 KiB. Each run uses a fresh process, one worker, the thread
+settings above and `--reference-qpy` with a fresh file. Compare both
+the complete JSON and QPY with `cmp`. All six exports match.
+CPU time includes input verification and serialization. Wall time
+depends on machine load. The original profile records 390,528 calls
+to `QuantumCircuit.append` from rebuilding the arms.
+
+The signed export checks 3,672 measurements across 138 circuits.
+Two passes over 1,073,052 instructions in Python take 191 and 208 ms
+of process CPU time. Filtering with `get_instructions` takes 202 ms
+in each pass. Converting to a directed acyclic graph with
+`circuit_to_dag(copy_operations=False)` and selecting
+`named_nodes("measure")` takes 99.5 and 99.4 ms. Each pass includes
+sorting the same classical and physical index pairs. Keep the shared
+operations read-only. Compare the named register bits to the circuit's
+flat bit order separately. A register can reverse its own bits without
+changing the flat indices. Route the full check through `ordered_map`.
+The one-worker replay avoids moving circuits between processes.
+A two-worker replay gives the same JSON and QPY.
+
+The import measurements use CPython 3.14.7 with Qiskit 2.6.2,
+Aer 0.18.2, Runtime 0.51.0, IBM Quantum schemas 0.13.20261016,
+IBM Cloud SDK core 3.28.3 and IBM platform services 0.77.2.
+The environment includes Samplomatic 0.21.0, Qiskit mitigation 0.1.1,
+Pydantic 2.14.3, rustworkx 0.18.1, NumPy 2.5.4 and SciPy 1.18.1.
+The [library register](../state/hypercomplex-libraries/libraries.md)
+separates historical observations from execution pins.
+
+Each row times one import in a separate process with `-B -W error`
+and the same thread settings. Start `time.perf_counter()` after loading
+`importlib.metadata`, `sys`, `time` and `resource`. Stop after
+`__import__(name)`. Read peak process KiB from `resource.getrusage`.
+Filesystem caches can be warm. Rows include transitive imports and
+cannot be added. Package roots alone can defer their submodules.
+
+| Import | Seconds | Peak KiB | Work that needs it |
+|---|---:|---:|---|
+| kingston_matched_epochs | 0.0276 | 23116 | Clock checks and plan definitions |
+| hypercomplex_libraries | 0.0220 | 23096 | AST inventory and package roles |
+| qiskit | 0.2684 | 90192 | Circuit construction and transpilation |
+| qiskit.qpy | 0.2169 | 90176 | Archive load and dump |
+| qiskit_aer | 0.3154 | 101376 | Local simulation |
+| qiskit_ibm_runtime | 0.9697 | 191360 | Service and job records |
+| qiskit_ibm_runtime.executor_sampler | 0.8403 | 191872 | Client-side Sampler |
+| ibm_quantum_schemas | 0.0001 | 17476 | Package root only, excludes payload validation |
+| ibm_quantum_schemas.executor.version_2_0 | 0.2596 | 104548 | Versioned executor payloads |
+| ibm_quantum_schemas.sampler.version_0_1 | 0.2663 | 104428 | Versioned Sampler payloads |
+| qiskit_ibm_runtime.executor_sampler.prepare | 0.6641 | 191572 | Client-side program construction |
+| qiskit_ibm_runtime.options_models | 0.5934 | 191604 | Sampler options and validation |
+| ibm_cloud_sdk_core | 0.1041 | 42756 | IBM Cloud SDK core |
+| ibm_platform_services | 0.1306 | 55180 | Platform clients |
+| pydantic | 0.0173 | 23024 | Model validation |
+| samplomatic | 0.2267 | 92824 | Twirling templates |
+| qiskit_mitigation | 0.4210 | 131288 | Mitigation methods |
+| rustworkx | 0.0020 | 20972 | Layout graph |
+| numpy | 0.0356 | 32876 | Count arrays |
+| scipy.stats | 0.3769 | 102736 | Binomial tails |
+| live_run | 1.1969 | 229976 | Live planner and collection |
+
+The Runtime import loads Aer, Samplomatic, IBM Quantum schemas,
+Pydantic and mitigation in the measured environment. Keep those
+imports outside the offline clock path. Recheck installed options
+with [the offline inventory](../../scripts/ibm_runtime_options_inventory.py)
+after changing a pin. The probes construct neither a service nor a job.
+
 ## Transit and compiler measurements
 
 The two workloads spend CPU time in different places. The optical model

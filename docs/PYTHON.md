@@ -315,6 +315,8 @@ host, and the rules for cleaning them, are in
 
 ## Optimization ladder
 
+See [Kingston circuit archives and IBM imports](runbooks/python-style-and-libraries.md#kingston-circuit-archives-and-ibm-imports) for the measured per-module startup costs, the replay configuration and the byte comparison.
+
 Climb in this order and stop at the first rung that meets the budget.
 
 1. **Measure.** `py-spy record` for Python stacks, `perf` for native code,
