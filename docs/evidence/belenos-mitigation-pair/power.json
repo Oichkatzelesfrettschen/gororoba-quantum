@@ -12,8 +12,8 @@
   "22": "129.87",
   "23": "117.03"
  },
- "k_standard_error": "0.112",
- "k_standard_error_with_two_settings": "0.137",
+ "k_standard_error": "0.097",
+ "k_standard_error_with_two_settings": "0.119",
  "k_on_retained_pairs": {
   "default job-00 over [] job-01": {
    "k": "0.814",
@@ -29,6 +29,12 @@
    "k": "-0.080",
    "standard_error": "0.052",
    "reading": "does not divide"
+  },
+  "both default jobs over [] job-01": {
+   "k": "0.854",
+   "standard_error": "0.045",
+   "drift": "-0.080",
+   "reading": "divides"
   }
  },
  "dark_light_default_over_empty_if_divided": {

@@ -1,10 +1,10 @@
 """Belenos mitigation pair: does the server's default still divide each mode's count by the calibration's t_out?
 
 The retained [] job of 2026-11-28 shows that the default then did so (docs/evidence/belenos-mitigation-pair). The
-server software has changed since. Two jobs repeat belenos_input_override/override (circuit, seeds, named input mode,
-settings and samples), one with mitigations [] and one with the key omitted.
+server software has changed since. Three jobs repeat belenos_input_override/override (circuit, seeds, named input mode,
+settings and samples): the key omitted, mitigations [], the key omitted. The two outer jobs measure the drift.
 
-Usage: "$PYTHON" scripts/belenos_mitigation_pair.py (--build | --check | --power | --gate PLAN | --read RUN RUN)
+Usage: "$PYTHON" scripts/belenos_mitigation_pair.py (--build | --check | --power | --gate PLAN | --read RUN RUN RUN)
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ import belenos_offcone_mechanisms as offcone  # noqa: E402
 
 FAMILY = "belenos_mitigation_pair"
 DESIGN = "docs/design/belenos-mitigation-pair-case.md"
-JOBS = ("empty", "default")
+JOBS = ("default_1", "empty", "default_2")
 # The modes that hold 0.005 or more on meshes 14a96ca6 and 29dc6ef8: the lit pair and the two beside it.
 MODES_FITTED = (20, 21, 22, 23)
 NOT_READ_ABOVE = 0.25
@@ -37,6 +37,10 @@ NOT_READ_ABOVE = 0.25
 BAND = 0.3
 # A pair whose plan gives k a larger standard error than this is not submitted.
 SUBMIT_ABOVE = 0.2
+# k of the first default job over the last. A drift that runs one way moves the reading by at most half of it.
+DRIFT_ABOVE = 0.5
+# Largest relative change of a fitted mode's t_out between the plans of the three jobs.
+T_OUT_MOVED = 0.01
 DARK_GROUPS = ("modes_22_23", "other_dark_modes")
 RECORD = ROOT / "docs/evidence/belenos-mitigation-pair/power.json"
 # Retained default jobs of this circuit with the settings their records judge; their scatter sizes the reading.
@@ -50,17 +54,20 @@ def preregistered() -> dict[str, Any]:
     return {
         "question": "whether the server's default still divides each mode's count by t_out",
         "observable": "k in log(default share / [] share) = c_mesh - k log t_out on modes 20 to 23 of both meshes, "
-        "standard errors from the pooled scatter of the retained default runs, t_out of the default job's plan",
+        "the default share from both outer jobs together, standard errors from the pooled scatter of the retained "
+        "default runs, t_out of the plan",
         "prediction": "k is 1",
         "readings": {
             "divides": f"k within {BAND} of 1",
             "does not divide": f"k within {BAND} of 0",
             "another processing": "any other k",
-            "not read": f"a standard error above {NOT_READ_ABOVE}",
+            "not read": f"a standard error above {NOT_READ_ABOVE}, or k of the first default job over the last beyond "
+            f"{DRIFT_ABOVE} in size",
         },
         "void": "any setting outside the pass band of belenos_input_override (distance from ideal above "
-        f"{base.PASS_LIMIT}, or another mesh), or a mesh served differently in the two jobs; a setting 0 that fails "
-        "alone is left out with setting 1",
+        f"{base.PASS_LIMIT}, or another mesh), a mesh whose full digest differs between the jobs, or a t_out of "
+        f"modes 20 to 23 that moves by more than {T_OUT_MOVED} of itself between the plans of the three jobs; "
+        "a setting 0 that fails alone is left out with setting 1",
         "secondary": "dark light default over [], modes 22 and 23 apart from the other dark modes; no verdict",
     }
 
@@ -96,8 +103,8 @@ def fit(cells: Sequence[tuple[int, float, float, float]]) -> tuple[float, float]
     return float(solution[-1]), math.sqrt(float(covariance[-1, -1]))
 
 
-def reading(k: float, error: float) -> str:
-    if error > NOT_READ_ABOVE:
+def reading(k: float, error: float, drift: float = 0.0) -> str:
+    if error > NOT_READ_ABOVE or abs(drift) > DRIFT_ABOVE:
         return "not read"
     if abs(k - 1) <= BAND:
         return "divides"
@@ -133,8 +140,8 @@ def mode_scatter() -> np.ndarray:
 
 
 def error_of_k(out: np.ndarray, settings: int = 3) -> float:
-    """The standard error of k for two arms of the given settings a mesh, at the given t_out."""
-    sd = mode_scatter() * math.sqrt(2 / settings)
+    """The standard error of k for one [] job between two default jobs of the given settings a mesh, at this t_out."""
+    sd = mode_scatter() * math.sqrt(1 / settings + 1 / (2 * settings))
     cells = [
         (m, 0.0, float(s), math.log(out[mode])) for m in range(2) for mode, s in zip(MODES_FITTED, sd, strict=True)
     ]
@@ -175,6 +182,14 @@ def calibration() -> dict[str, Any]:
     ):
         k, error, _ = fit_pair(jobs[first], jobs[second], [mesh_name], out)
         record[label] = {"k": f"{k:.3f}", "standard_error": f"{error:.3f}", "reading": reading(k, error)}
+    drift, _, _ = fit_pair(jobs[0], jobs[2], [mesh_name], out)
+    k, error, _ = fit_pair(jobs[0] + jobs[2], jobs[1], [mesh_name], out)
+    record["both default jobs over [] job-01"] = {
+        "k": f"{k:.3f}",
+        "standard_error": f"{error:.3f}",
+        "drift": f"{drift:.3f}",
+        "reading": reading(k, error, drift),
+    }
     return record
 
 
@@ -244,25 +259,49 @@ def read(run: Path, job: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     cells = cone.run_cells(run)
     marks = [base.verdict(c["tvd_cone_from_ideal"], c["mesh_sha256"], c["compilation_seed"]) for c in cells]
     first = 0 if marks[0] == "pass" else 2
-    return {"verdicts": marks, "first_judged": first}, retained.entries(run)
+    served = {str(c["compilation_seed"]): c["mesh_sha256"] for c in cells}
+    return {"verdicts": marks, "first_judged": first, "mesh_sha256": served}, retained.entries(run)
 
 
-def analyze(empty_run: Path, default_run: Path) -> dict[str, Any]:
-    retained = retained_module()
-    (a, empty), (b, default) = read(empty_run, "empty"), read(default_run, "default")
-    first = max(a["first_judged"], b["first_judged"])
-    if any(mark != "pass" for mark in a["verdicts"][first:] + b["verdicts"][first:]):
-        return {"empty": a, "default": b, "reading": "void"}
-    out = retained.t_out(str(default_run.resolve().relative_to(retained.QD.resolve())))
-    k, error, dark = fit_pair(default[first:], empty[first:], retained.MESHES, out)
+def moved(plans: Sequence[np.ndarray]) -> float:
+    """Largest relative change of a fitted mode's t_out between plans."""
+    table = np.array([plan[list(MODES_FITTED)] for plan in plans])
+    return float(((table.max(axis=0) - table.min(axis=0)) / table.min(axis=0)).max())
+
+
+def judge(
+    heads: Sequence[dict[str, Any]], rows: Sequence[list[dict[str, Any]]], plans: Sequence[np.ndarray], names: Any
+) -> dict[str, Any]:
+    """The reading of the three jobs in the order of JOBS."""
+    out: dict[str, Any] = dict(zip(JOBS, heads, strict=True))
+    first = max(head["first_judged"] for head in heads)
+    void = []
+    if any(mark != "pass" for head in heads for mark in head["verdicts"][first:]):
+        void.append("a setting outside the pass band")
+    if any(head["mesh_sha256"] != heads[0]["mesh_sha256"] for head in heads):
+        void.append("a mesh served differently")
+    if (change := moved(plans)) > T_OUT_MOVED:
+        void.append(f"t_out moved by {change:.3f}")
+    if void:
+        return {**out, "reading": "void", "void": void}
+    before, empty, after = (part[first:] for part in rows)
+    drift, _, _ = fit_pair(before, after, names, plans[0])
+    k, error, dark = fit_pair(before + after, empty, names, plans[0])
     return {
-        "empty": a,
-        "default": b,
+        **out,
         "k": f"{k:.3f}",
         "standard_error": f"{error:.3f}",
-        "reading": reading(k, error),
+        "drift": f"{drift:.3f}",
+        "reading": reading(k, error, drift),
         "dark_light_default_over_empty": dark,
     }
+
+
+def analyze(runs: Sequence[Path]) -> dict[str, Any]:
+    retained = retained_module()
+    parts = [read(run, job) for run, job in zip(runs, JOBS, strict=True)]
+    plans = [retained.t_out(str(run.resolve().relative_to(retained.QD.resolve()))) for run in runs]
+    return judge([head for head, _ in parts], [rows for _, rows in parts], plans, retained.MESHES)
 
 
 def main() -> None:
@@ -272,10 +311,10 @@ def main() -> None:
     group.add_argument("--check", action="store_true")
     group.add_argument("--power", action="store_true")
     group.add_argument("--gate", type=Path, metavar="PLAN")
-    group.add_argument("--read", nargs=2, type=Path, metavar=("EMPTY_RUN", "DEFAULT_RUN"))
+    group.add_argument("--read", nargs=3, type=Path, metavar=("DEFAULT_1", "EMPTY", "DEFAULT_2"))
     args = parser.parse_args()
     if args.read:
-        print(json.dumps(analyze(*args.read), indent=1))
+        print(json.dumps(analyze(args.read), indent=1))
         return
     if args.gate:
         print(gate(args.gate))
