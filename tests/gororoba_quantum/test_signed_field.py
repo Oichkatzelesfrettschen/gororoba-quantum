@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "docs" / "evidence" / "signed-field-control" / "signed_field.py"
@@ -117,3 +118,12 @@ def test_robust_loss_and_the_bound_count():
     fit = {"vsys": 0.0, "inc_deg": 85.0, "vmax": 999.992, "rturn": 25.0}
     if module.bounds_met(fit, held=False) != ["inc", "vmax"] or module.bounds_met(fit, held=True) != ["vmax"]:
         raise AssertionError("a fit just short of a wall counts, and a held inclination does not")
+
+
+def test_an_impossible_width_is_refused():
+    sf = load_module()
+    east, north = sf.sky_offsets(sf.make_wcs(20), 20)
+    flat, mask = np.zeros((20, 20)), np.zeros((20, 20), dtype=bool)
+    for width, robust in ((-0.1, None), (0.1, 2.0)):
+        with pytest.raises(ValueError, match="width"):
+            sf.fit_disk(flat, mask, 1.0, east, north, inclination=(0.8, width), robust=robust)

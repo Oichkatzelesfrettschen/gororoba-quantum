@@ -8,7 +8,8 @@ The free fits are those of real_record.json. Arms: `held` fixes the inclination 
 value of a disk of intrinsic axis ratio 0.2; `drawn` adds one Gaussian term of 10 degrees about acos(b/a), with each
 velocity error widened by the noise area of the beam, since the pixels are not independent. `tilted` holds the
 inclination of the first 40 synthetic disks 10 degrees off the truth. `robust` and `robust-held` add 10 km/s to each
-error in quadrature and count a pixel past 2 errors by its size, not its square. No random number is drawn here.
+error in quadrature and count a pixel past 2 errors by its size, not its square; `floor-held` and `loss-held` take
+one of the two alone. No random number is drawn here.
 Predictions: PREDICTION-held-inclination.md.
 """
 
@@ -26,11 +27,13 @@ import signed_field as sf
 import parallel
 
 HERE = Path(__file__).resolve().parent
-ARMS = ("held", "thick", "drawn", "robust", "robust-held")
+ARMS = ("held", "thick", "drawn", "robust", "robust-held", "floor-held", "loss-held")
+FLOORED, DAMPED = ("robust", "robust-held", "floor-held"), ("robust", "robust-held", "loss-held")
 FLOOR_KMS, KNEE = 10.0, 2.0
-# Share of a parameter's range that counts as the bound: the solver stops at a relative change of 1e-6, short of the
-# wall, and its own flag asks for 1e-10.
+# Share of a parameter's range that counts as the bound. The solver's own flag takes its xtol, 1e-6 times the bound's
+# size or 1, and its fits stop short of a wall by up to 1e-5 of the range.
 AT_WALL = 1e-5
+WALLS = (1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3)
 INTRINSIC_RATIO = 0.2
 WIDTH_DEG = 10.0
 TILT_DEG = 10.0
@@ -50,12 +53,12 @@ def noise_area(east: np.ndarray, north: np.ndarray) -> float:
     return math.sqrt(4.0 * math.pi) * sf.REAL_BEAM_FWHM * sf.FWHM_TO_SIGMA / pixel
 
 
-def bounds_met(fit: dict[str, Any], held: bool) -> list[str]:
+def bounds_met(fit: dict[str, Any], held: bool, wall: float = AT_WALL) -> list[str]:
     values = (fit["vsys"], 0.0, fit["inc_deg"], fit["vmax"], fit["rturn"])
     return [
         name
         for name, value, low, high in zip(NAMES, values, LOWER, UPPER, strict=True)
-        if name != "pa" and not (held and name == "inc") and min(value - low, high - value) < AT_WALL * (high - low)
+        if name != "pa" and not (held and name == "inc") and min(value - low, high - value) < wall * (high - low)
     ]
 
 
@@ -64,7 +67,6 @@ def fit_galaxy(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
     maps = sf.read_maps(sf.MAPS_ROOT / entry["file"])
     degrees = thick_inclination(entry["ba"]) if arm == "thick" else entry["inc_deg"]
     width = math.radians(WIDTH_DEG) if arm == "drawn" else 0.0
-    robust = arm.startswith("robust")
     widen = noise_area(maps["east"], maps["north"]) if arm == "drawn" else 1.0
     out: dict[str, Any] = {"plateifu": entry["plateifu"], "inc_given_deg": degrees}
     for label in ("stellar", "gas"):
@@ -75,11 +77,11 @@ def fit_galaxy(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
             sf.REAL_BEAM_FWHM,
             maps["east"],
             maps["north"],
-            sigma=np.hypot(errors, FLOOR_KMS) if robust else errors,
+            sigma=np.hypot(errors, FLOOR_KMS) if arm in FLOORED else errors,
             inclination=None if arm == "robust" else (math.radians(degrees), width),
-            robust=KNEE if robust else None,
+            robust=KNEE if arm in DAMPED else None,
         )
-        out[label] = {**fit, "bounds": bounds_met(fit, held=arm in ("held", "thick", "robust-held"))}
+        out[label] = {**fit, "bounds": bounds_met(fit, held=arm not in ("drawn", "robust"))}
     out["pa_diff_deg"] = abs(sf.wrap_deg(out["stellar"]["pa_deg"] - out["gas"]["pa_deg"]))
     return out
 
@@ -165,6 +167,14 @@ def main() -> int:
         "gained": sorted(agreeing["robust-held"] - agreeing["held"]),
         "lost": sorted(agreeing["held"] - agreeing["robust-held"]),
     }
+    summary["held_galaxies_at_a_bound_by_wall"] = {
+        f"{wall:g}": sum(
+            bool(bounds_met(r["stellar"], True, wall) or bounds_met(r["gas"], True, wall)) for r in arms["held"]
+        )
+        for wall in WALLS
+    }
+    near = {r["plateifu"] for r in free if r["stellar"]["bounds"] or r["gas"]["bounds"]}
+    summary["held_agree_of_the_free_within_the_wall"] = [len(agreeing["held"] & near), len(near)]
     summary["agree_under_no_fit"] = sorted({r["plateifu"] for r in free} - set().union(*agreeing.values()))
     errors = [row["pa_error_deg"] for row in tilted]
     summary["tilted"] = {"disks": len(errors), "median_pa_error_deg": float(np.median(errors)), "largest": max(errors)}

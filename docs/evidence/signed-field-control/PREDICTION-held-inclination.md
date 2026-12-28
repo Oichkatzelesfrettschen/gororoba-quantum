@@ -38,3 +38,14 @@ past 2 errors, with the inclination free (`robust`) and held (`robust-held`).
 
 The same review found that the solver flags a bound only within 1e-10 of it, while its fits stop up to 1e-5 of the range
 short. Item M counts a galaxy at a bound within 1e-5 of the range from here on, for the free fits too.
+
+## Second addendum: a correction, and the floor apart from the loss
+
+Correction. The solver's flag takes the fit's own tolerance, 1e-6 times the size of the bound or 1, and not 1e-10. The
+threshold of 1e-5 of the range was chosen after the held fits were read, so item M under it is a recount. In item S, 29 or
+fewer means that the damped fit loses galaxies as well as gaining them.
+
+Two further arms split the damped fit with the inclination held: the 10 km/s alone, and the loss alone. Both parts were seen
+only together, so this is exploratory. Expected: the loss alone agrees on at least 32 of 40, and the 10 km/s alone on fewer
+than the loss, since extreme velocities and not small errors would then turn the angles. The reverse order counts against
+extreme velocities as the cause.
