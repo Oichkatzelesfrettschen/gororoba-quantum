@@ -23,7 +23,7 @@ to about 20 percent, and a ZTF stack along that track pays trials for the orbits
 | ZTF stack, target cell against its nulls | 12.29 against 8.29 and 8.02 (CCD 3); 12.86 against 9.02 and 8.77 (CCD 4) | `blind-s19-ccd3/ztf-stack/target-cells.tsv`, `blind-s19-ccd4/ztf-stack/ccd4-cells.tsv` and the reversed tables |
 | ZTF recovery, 64 injections each | 64 at r 21.0, 21.4 and 21.8; 30 (CCD 3) and 27 (CCD 4) at 22.2 | the two results records |
 | Null cells of one place | mean 7.37, sd 0.31 (CCD 3 offset, 80 cells); mean 8.01, sd 0.30 (CCD 4 offset, 80 cells) | the cell tables |
-| Images and bytes of one place, 100 days | 280 files, 1.08 GB (CCD 3); 336 files, 1.33 GB (CCD 4); median file 3.3 MB | `target-manifest.tsv`, `ccd4-manifest.tsv` |
+| Images and bytes of one place, 100 days: whole quadrants of difference images, compressed | 280 files, 1.08 GB (CCD 3); 336 files, 1.33 GB (CCD 4); median file 3.3 MB | `target-manifest.tsv`, `ccd4-manifest.tsv` |
 | Card time of one place with nulls and injections | about 30 minutes | exploratory, from the two runs |
 
 Exploratory counts, from the retained 7 px tables of CCD 4 and not yet recomputed under a fixed rule: a local
@@ -41,7 +41,7 @@ detections on the CCD is N p, and a family-wise rate of 0.05 needs p at or below
   has p at most 1 / 162 = 0.0062. With N = 142 that is 0.88 expected false detections on a CCD; with N = 15 it
   is 0.09.
 - **The null cells of two places are not exchangeable.** The offset cells of CCD 4 and CCD 3 differ by 0.65
-  in their means and by a Kolmogorov distance of 0.76, where 0.22 is the 5 percent value for 80 against 80. A
+  in their means and by a Kolmogorov distance of 0.76, where 0.21 is the 5 percent value for 80 against 80. A
   null pooled over places in raw S is therefore invalid; a pooled null needs each place's cells standardized
   by its own mean and scale.
 - **A fitted tail reaches the needed p at a small cost in depth, if the fit holds.** A Gumbel law fitted to one
@@ -75,14 +75,19 @@ V - r of 0.2 to 0.4 for a distant body, ZTF is the deeper instrument across the 
 
 ## Cost of a place
 
-- **Bytes.** 1.1 to 1.3 GB at the present cutout of about 15 arcminutes, which holds 9 by 9 cells and the rate
-  margin. A cutout of 6 arcminutes holds 3 by 3 cells and the same margin at about 0.17 GB a place.
+- **Bytes.** 1.1 to 1.3 GB a place: the two stacks read whole quadrants of difference images, compressed. Their
+  9 by 9 cells stand 72 arcsec apart, so a cutout that holds them and the rate margin is about 12 arcminutes
+  and 2 MB uncompressed, which saves little. A cutout of 7.5 arcminutes holds 3 by 3 cells and the same margin
+  at about 0.8 MB, 0.23 GB a place. The archive serves cutouts of science images, which the search of the
+  (2015 AB309) region used ([ab309_ztf_region.py](ab309_ztf_region.py)); whether it serves cutouts of
+  difference images is not verified, and science cutouts would need their own subtraction.
 - **Cells.** 3 by 3 cells give 8 offset and 9 reversed null cells, too few for a place's own tail; they give a
   mean and a scale (the scale to about 18 percent), and the tail then comes from all places pooled after
   standardizing.
 - **Injections.** A place without injections has no measured depth; the metadata predictor stands in, and a
   sample of places with injections checks it.
-- **Totals for one CCD.** 15 places (bar 6.5): 18 GB or 2.6 GB. 142 places (bar 6.0): 170 GB or 24 GB.
+- **Totals for one CCD.** 15 places (bar 6.5): 18 GB in quadrants or 3.5 GB in small cutouts. 142 places (bar
+  6.0): 170 GB or 33 GB.
 
 ## Expected yield
 
@@ -115,8 +120,9 @@ Each is exploratory until a prediction record fixes it; none reads a new image.
 
 Two requests, in order, each with its own bound, both to the public ZTF archive at IRSA with no login.
 
-1. **Metadata.** One frame-table query per admitted place, a few hundred rows of text each. It gives the depth
-   of every place by the predictor, and the places ZTF cannot reach are dropped before any image is asked for.
+1. **Metadata.** One frame-table query per admitted place, a few hundred rows of text each, and one request
+   that shows whether the archive cuts a difference image. The tables give the depth of every place by the
+   predictor, and the places ZTF cannot reach are dropped before any image is asked for.
 2. **Images.** Cutouts along each remaining place's track, under a byte bound stated with the count of places
    and the cutout size chosen by checks 1 to 3.
 
