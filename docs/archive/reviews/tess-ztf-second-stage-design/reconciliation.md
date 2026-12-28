@@ -36,7 +36,17 @@ Each finding carries a disposition: survives (with the fix), refuted (with the e
 | Check 3 should use the 3 by 3 blocks a small cutout holds | survives: rewritten |
 | No README sentence | survives: added |
 
+## Hosted round (on `759e6bba4`)
+
+| Finding | Disposition |
+|---|---|
+| A fit that passes at p = 0.01 is not validated at 0.05 / 142 | survives: a passing fit sets no detection bar; the design's bar is the rank bar pooled over places, which needs 20 or more null cells a place |
+| The small-cutout check passed a total loss of recovery | survives: check 3 now carries the absolute power standard of the stack records at r 21.4 and 21.8 and a bound on the bar's range |
+| The cutout sizes omit the orbit family's displacement | survives: the code's formula is stated, the sizes are lower bounds, and the earlier fix to 872 px is withdrawn (the code pads 12 px, so 857 px without the displacement) |
+| The cell on 2007 XV50 distorts the standardizing | survives: cells within 3 arcsec of a catalogued body are dropped first |
+
 ## Read state
 
 The second seat of the free pair did not answer (its high variant had no route). No outside reader other than
-the hosted round read the commits that resolve the second reader's and the last reviewer's findings.
+the hosted round read the commits that resolve the second reader's and the last reviewer's findings, and none
+read the commit that resolves the hosted round's.
