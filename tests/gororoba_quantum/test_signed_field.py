@@ -63,3 +63,26 @@ def test_noiseless_fit_recovers_angle_and_flip_turns_it_by_180():
     flipped = sf.fit_disk(2.0 * disk.vsys - clean, np.zeros_like(clean, dtype=bool), disk.beam_fwhm, east, north)
     if abs(wrap(flipped["pa_deg"] - truth - 180.0)) > 1.0:
         raise AssertionError("a velocity flip must turn the position angle by 180 degrees")
+
+
+def test_held_and_drawn_inclination():
+    sf = load_module()
+    east, north = sf.sky_offsets(sf.make_wcs(60), 60)
+    clean, _ = sf.disk_geometry(0.0, 1.0, math.radians(40.0), 200.0, 5.0, east, north)
+    mask = np.zeros_like(clean, dtype=bool)
+
+    def tilt(width):
+        given = None if width is None else (math.radians(60.0), width)
+        return sf.fit_disk(clean, mask, 1.0, east, north, inclination=given)
+
+    held, tight, loose, free = tilt(0.0), tilt(1e-5), tilt(1e3), tilt(None)
+    if abs(held["inc_deg"] - 60.0) > 1e-9 or held["at_bound"]:
+        raise AssertionError("a held inclination must stay at the value given and count as no bound")
+    if abs(tight["inc_deg"] - 60.0) > 0.1:
+        raise AssertionError("a narrow width must hold the inclination")
+    if abs(loose["inc_deg"] - free["inc_deg"]) > 0.01 or abs(free["inc_deg"] - 60.0) < 5.0:
+        raise AssertionError("a wide width must leave the free fit, which differs from the value given")
+    if not held["cost"] > free["cost"]:
+        raise AssertionError("a wrong held inclination must cost fit quality")
+    if abs(wrap(held["pa_deg"] - math.degrees(1.0))) > 1.0:
+        raise AssertionError("a wrong held inclination must leave the position angle of a clean disk")
