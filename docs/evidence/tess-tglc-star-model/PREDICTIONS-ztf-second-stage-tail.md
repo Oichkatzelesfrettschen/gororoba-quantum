@@ -30,3 +30,22 @@ percent) and near 13 or more (about 1 percent), so a refutation from below is we
 
 Counts outside the first grid, without cells at 10.4 or more, and by coverage are printed beside the verdict and
 decide nothing.
+
+## Outcome of T-1 and its revision, 2026-12-28T21:48Z
+
+T-1 failed. The grid moved one cell east finds the body at 12.36 in the cell west of its center, but its 72 shared
+cells differ from the tracked ones by up to 0.358, over the limit of 0.3 (sd 0.147). No tile ran.
+
+The cause is the phase of the noise blocks. Each image is cropped to the grid and its noise is measured in blocks of
+32 detector pixels counted from the crop's corner, so another grid cuts other blocks. An exploratory test scored 71
+fixed tracks on both grids: as run they differ by 0.19 sd, and with every crop corner pinned to a multiple of 32
+pixels by 0.000. The move of the paths is therefore exact. The limit of 0.3 had no derivation, and S itself carries
+this error whichever grid reads it.
+
+Recorded before the run that tests it:
+
+- **T-1b, control on a second axis.** A grid moved one cell north differs over its 72 shared cells by an sd of at most
+  0.20, by at most 0.6 in any cell, and by at most 0.06 in the mean, and finds the body in the cell south of its center
+  between 12.0 and 12.8. Beyond any of these no tile runs.
+
+T-2 stands as first written. The tiles run as the first grid did, each with the block phase its crop gives it.

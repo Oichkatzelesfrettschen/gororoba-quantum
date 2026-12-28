@@ -2,7 +2,7 @@
 
 Usage: ztf_second_stage_tail.py cover BINNED WORK
        ztf_second_stage_tail.py tile I J BINNED WORK
-       ztf_second_stage_tail.py control BINNED WORK
+       ztf_second_stage_tail.py control east|north BINNED WORK
        ztf_second_stage_tail.py read WORK [--check]
 
 BINNED is the binned field of CCD 3 and WORK a scratch directory that holds tess-vectors.json, target-frames.csv (the
@@ -11,8 +11,10 @@ tracked table) and frames, the retained images. No file is requested.
 cover    the share of the stack's weight whose image holds each cell of the 72 arcsec grid, from the frame table alone;
          writes ztf-second-stage/tail-cover.tsv
 tile     the 9 by 9 cells about the target moved by (9 I, 9 J) cells: the stack's own maps and search; writes WORK/I_J/
-control  the same for a move of one cell east, whose cells the tracked table already holds
-read     the counts and the verdict; writes ztf-second-stage/tail-cells.tsv and tail.txt, or compares them with --check
+control  the same for a move of one cell, most of whose cells the tracked table already holds; writes
+         ztf-second-stage/tail-control-east.tsv or tail-control-north.tsv
+read     the counts and the verdict; writes ztf-second-stage/tail-cells.tsv and tail.txt; with --check, compares
+         tail.txt with what the retained cells give
 
 The record is PREDICTIONS-ztf-second-stage-tail.md.
 """
@@ -42,6 +44,7 @@ COVERED = 0.5
 LEVEL = 0.01
 LEAST = 500
 BODY_S = 10.4
+CONTROLS = {"east": (1, 0), "north": (0, 1)}
 
 
 class Moved(stack.Geometry):
@@ -148,7 +151,8 @@ def read_stage(rows: list[dict[str, str]]) -> str:
     score = {(int(r["cell_i"]), int(r["cell_j"])): float(r["largest_S"]) for r in rows}
     kept = {k: v for k, v in score.items() if share[k] >= COVERED}
     new = {k: v for k, v in kept.items() if max(abs(k[0]), abs(k[1])) > stack.CELLS}
-    lines = [f"cells covered at {COVERED}: {len(kept)}, of them {len(new)} outside the first grid"]
+    lines = [control(name) for name in CONTROLS]
+    lines.append(f"cells covered at {COVERED}: {len(kept)}, of them {len(new)} outside the first grid")
     lines += ["all covered cells, the registered count", *verdict(kept, first)]
     lines += ["the cells outside the first grid, which no fit has seen", *verdict(new, first)]
     high = {k: v for k, v in kept.items() if v >= BODY_S}
@@ -168,17 +172,13 @@ def table(rows: list[dict[str, str]]) -> str:
     return "\n".join(["\t".join(rows[0]), *("\t".join(r.values()) for r in rows)]) + "\n"
 
 
-def control(work: Path) -> str:
-    """The moved grid against the tracked one: their 72 shared cells, and the body one cell west of the new home."""
-    old = {(int(r["cell_x"]), int(r["cell_y"])): r["largest_S"] for r in checks.read(Path(f"{STEM}-cells.tsv"))}
-    new = checks.null_cells(work / "control" / "target-cells.tsv")
-    gaps = {
-        (x, y): v - float(old[x + checks.STEP, y])
-        for (x, y), v in new.items()
-        if old.get((x + checks.STEP, y), "withheld") not in ("withheld", "uncovered")
-    }
-    worst = max(abs(g) for g in gaps.values())
-    return f"control: {len(gaps)} shared cells, largest difference {worst:.3f}; body cell {new[-checks.STEP, 0]:.3f}\n"
+def control(name: str) -> str:
+    """A grid moved by one cell against the tracked one: their 72 shared cells, and the body one cell back."""
+    i, j = (checks.STEP * k for k in CONTROLS[name])
+    old, new = (checks.null_cells(p) for p in (Path(f"{STEM}-cells.tsv"), TABLES / f"tail-control-{name}.tsv"))
+    gaps = [v - old[x + i, y + j] for (x, y), v in new.items() if (x + i, y + j) in old and (x + i, y + j) != (0, 0)]
+    spread = f"mean {statistics.mean(gaps):.3f}, sd {statistics.stdev(gaps):.3f}, largest {max(map(abs, gaps)):.3f}"
+    return f"control moved {name}: {len(gaps)} shared cells, difference {spread}; body cell {new[-i, -j]:.3f}"
 
 
 def main(argv: list[str]) -> int:
@@ -187,9 +187,13 @@ def main(argv: list[str]) -> int:
     elif len(argv) == 5 and argv[0] == "tile" and (int(argv[1]), int(argv[2])) in TILES:
         i, j, work = int(argv[1]), int(argv[2]), Path(argv[4])
         stack_moved((stack.CELL * SIDE * i, stack.CELL * SIDE * j), work / f"{i}_{j}", Path(argv[3]), work)
-    elif len(argv) == 3 and argv[0] == "control":
-        stack_moved((stack.CELL, 0.0), Path(argv[2]) / "control", Path(argv[1]), Path(argv[2]))
-        print(control(Path(argv[2])), end="")
+    elif len(argv) == 4 and argv[0] == "control" and argv[1] in CONTROLS:
+        name, work = argv[1], Path(argv[3])
+        i, j = CONTROLS[name]
+        stack_moved((stack.CELL * i, stack.CELL * j), work / f"control-{name}", Path(argv[2]), work)
+        found = (work / f"control-{name}" / "target-cells.tsv").read_text()
+        (TABLES / f"tail-control-{name}.tsv").write_text(found)
+        print(control(name))
     elif argv == ["read", "--check"]:
         with (TABLES / "tail-cells.tsv").open() as handle:
             rows = list(csv.DictReader(handle, delimiter="\t"))
