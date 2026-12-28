@@ -1,0 +1,6 @@
+{
+ "timestamp_utc": "2026-12-27T22:20:21Z",
+ "first_grid_sha256": "2a0a9020f44c01e8aa0554cd2c5972a3d403df998a44f5be460c68d3a6157db1",
+ "trigger": "Three median held-out radii equal zero at the grid spacing of 0.25 arcsec. This measures quantization.",
+ "method": "Keep the original grid analysis. Estimate continuous stellar offsets by separate three-point parabolas along east and north through the selected grid peak. Cross-validate the same stars again and repeat both target searches with this astrometric correction. Keep photometry on the original stellar grid. The same data make this a retrospective sensitivity check."
+}

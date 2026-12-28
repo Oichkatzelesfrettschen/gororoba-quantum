@@ -1,0 +1,133 @@
+{
+ "frames": [
+  {
+   "at_or_above": 39,
+   "ccdid": 10,
+   "complete_aperture": true,
+   "control_median_dn": -5.7213134765625,
+   "control_sigma_dn": 143.66119360656737,
+   "controls": 566,
+   "edge_pixels": 418.7635455,
+   "expid": 145389,
+   "fixed_column": {
+    "at_or_above": 29,
+    "complete_aperture": true,
+    "control_median_dn": 13.560394287109375,
+    "control_sigma_dn": 132.80807567138672,
+    "controls": 310,
+    "flux_dn": 202.05572509765625,
+    "score": 1.419306242166702,
+    "sky_pixels": 121
+   },
+   "flux_dn": 202.05572509765625,
+   "mjd_utc": 55589.19617,
+   "score": 1.4462989855370405,
+   "sky_pixels": 121,
+   "sources": [
+    {
+     "bytes": 33586560,
+     "sha256": "e61a050e87fd9e506644ee795e46509b6a327fc28ad8e9dee5ec22a7ba1c31b0",
+     "url": "https://irsa.ipac.caltech.edu/ibe/data/ptf/images/level1/proc/2011/01/28/f2/c10/p13/v2/PTF_201101281962_i_p_scie_t044229_u009888140_f02_p004289_c10.fits"
+    },
+    {
+     "bytes": 16813440,
+     "sha256": "6c8b55d6aec928be6072fa39c42a79d8f1cf86f8c7213de008fe711be3a390b6",
+     "url": "https://irsa.ipac.caltech.edu/ibe/data/ptf/images/level1/proc/2011/01/28/f2/c10/p13/v2/PTF_201101281962_i_p_mask_t044229_u009888140_f02_p004289_c10.fits"
+    }
+   ],
+   "xy_zero_based": [
+    1569.3980971,
+    418.2635455
+   ]
+  },
+  {
+   "at_or_above": 48,
+   "ccdid": 10,
+   "complete_aperture": true,
+   "control_median_dn": 3.92010498046875,
+   "control_sigma_dn": 151.85573935546873,
+   "controls": 567,
+   "edge_pixels": 448.9249002,
+   "expid": 145461,
+   "fixed_column": {
+    "at_or_above": 28,
+    "complete_aperture": true,
+    "control_median_dn": -16.92071533203125,
+    "control_sigma_dn": 147.71777958984373,
+    "controls": 313,
+    "flux_dn": 201.72412109375,
+    "score": 1.4801524706969944,
+    "sky_pixels": 125
+   },
+   "flux_dn": 201.72412109375,
+   "mjd_utc": 55589.24105,
+   "score": 1.3025784665948998,
+   "sky_pixels": 125,
+   "sources": [
+    {
+     "bytes": 33586560,
+     "sha256": "80736b7c49b39155298cbe722b209a7fdec4a3e3559b67efcc619aece11cd33f",
+     "url": "https://irsa.ipac.caltech.edu/ibe/data/ptf/images/level1/proc/2011/01/28/f2/c10/p13/v2/PTF_201101282411_i_p_scie_t054707_u009888130_f02_p004289_c10.fits"
+    },
+    {
+     "bytes": 16813440,
+     "sha256": "d5c572b8eacd579167a0a3a5f3ae46c95e782b5caf396f2b3c6d8af30a1225c9",
+     "url": "https://irsa.ipac.caltech.edu/ibe/data/ptf/images/level1/proc/2011/01/28/f2/c10/p13/v2/PTF_201101282411_i_p_mask_t054707_u009888130_f02_p004289_c10.fits"
+    }
+   ],
+   "xy_zero_based": [
+    1564.6107423,
+    448.4249002
+   ]
+  },
+  {
+   "at_or_above": 1,
+   "ccdid": 1,
+   "complete_aperture": true,
+   "control_median_dn": -6.6009521484375,
+   "control_sigma_dn": 181.24870966186523,
+   "controls": 308,
+   "edge_pixels": 12.4781349,
+   "expid": 408147,
+   "fixed_column": {
+    "at_or_above": 1,
+    "complete_aperture": true,
+    "control_median_dn": -8.51873779296875,
+    "control_sigma_dn": 161.34676831054688,
+    "controls": 287,
+    "flux_dn": 503.18096923828125,
+    "score": 3.1714282993655805,
+    "sky_pixels": 123
+   },
+   "flux_dn": 503.18096923828125,
+   "mjd_utc": 56710.12694,
+   "score": 2.8126099343700703,
+   "sky_pixels": 123,
+   "sources": [
+    {
+     "bytes": 33586560,
+     "sha256": "771be826bec30c05290c6690f55f3a3daa3adf1a5a2f9da073fd1df300fb865e",
+     "url": "https://irsa.ipac.caltech.edu/ibe/data/ptf/images/level1/proc/2014/02/22/f2/c1/p5/v1/PTF_201402221269_i_p_scie_t030248_u019389809_f02_p004291_c01.fits"
+    },
+    {
+     "bytes": 16813440,
+     "sha256": "1a5ba9b19b07d2f4d43efd61cbc58e4695cce084378608803afc928ea3953c2e",
+     "url": "https://irsa.ipac.caltech.edu/ibe/data/ptf/images/level1/proc/2014/02/22/f2/c1/p5/v1/PTF_201402221269_i_p_mask_t030248_u019389809_f02_p004291_c01.fits"
+    }
+   ],
+   "xy_zero_based": [
+    2035.0218651,
+    976.1104681
+   ]
+  }
+ ],
+ "joint_complete_exposures": {
+  "common_tracks": 276,
+  "controls_at_or_above": 4,
+  "frames": 3,
+  "max_home": 2.81261,
+  "upper_rank": 0.018050541516245487
+ },
+ "limits": "Exploratory R-band apertures at catalog epochs. Midpoint and calibrated depth unresolved.",
+ "track_sha256": "410f70404278421d1d924fb3ec68c538b182d775b8d8371539fa5f067a31860a"
+}

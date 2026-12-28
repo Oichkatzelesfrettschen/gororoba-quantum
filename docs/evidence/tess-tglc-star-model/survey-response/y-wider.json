@@ -1,0 +1,30 @@
+{
+  "scope": "Exploratory expansion from 17 to 33 points on each axis. Shared data, fixed aperture and weights.",
+  "stack": {
+    "epochs": 10,
+    "nights": 7,
+    "controls": 154,
+    "status": "evaluated",
+    "full": {
+      "s": 0.851232256398327,
+      "net_nmgy": 1.3993358046105953,
+      "sigma_nmgy": 1.6438942416625102,
+      "rank": 0.2129032258064516
+    },
+    "halves": [
+      {
+        "s": 1.371552782236026,
+        "net_nmgy": 4.648683100571949,
+        "sigma_nmgy": 3.389357785409656,
+        "rank": 0.0967741935483871
+      },
+      {
+        "s": 0.3379641583878972,
+        "net_nmgy": 0.6247202354562954,
+        "sigma_nmgy": 1.8484807336855968,
+        "rank": 0.3548387096774194
+      }
+    ],
+    "passes": false
+  }
+}
