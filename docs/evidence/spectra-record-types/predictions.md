@@ -75,3 +75,17 @@ stays outside the repository; only its sha256 and derived numbers are retained.
 
 No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel energies
 under stated terms.
+
+## Addendum: stated errors against the scatter of the estimates, before the ratios are computed
+
+The coverage band 0.55 to 0.80 admits a stated error from about 0.77 to 1.28 times the true scatter. A second check
+compares them directly: the median stated error over the standard deviation of the measured values, both over the fits
+that do not refuse, for line energy, line flux (correct background scale), slope, band depth and band center. The draws
+of seed values 1 and 2 are already open and their coverage known; no ratio is computed before this addendum.
+
+| Item | Prediction | Counts against it |
+| --- | --- | --- |
+| E1 | each of the five ratios in [0.85, 1.15], in the record (500 trials) and in the tests (200 trials) | any outside |
+| E2 (planted defect: every stated error times 1.25, or times 0.8) | each of the five ratios leaves [0.85, 1.15] | any stays inside |
+
+The standard deviation of 200 values scatters by about 5 percent, so the range is about three such steps each side.
