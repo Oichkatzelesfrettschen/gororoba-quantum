@@ -1,0 +1,68 @@
+{
+ "counts": {
+  "energy_kind": "channel energies",
+  "gaussian_continuum_relative_bias": -0.2584844983851572,
+  "w": {
+   "continuum_relative_bias": -0.00439989937262697,
+   "energy_bias": 0.00624760180912709,
+   "energy_coverage": 0.656,
+   "energy_median_error": 0.043170734646717696,
+   "energy_spread": 0.04942031355996573,
+   "flux_bias": 0.00012427226864895457,
+   "flux_coverage": 0.652,
+   "flux_median_error": 0.001518741262126173,
+   "flux_spread": 0.0015450964547512895,
+   "refused": 0
+  },
+  "w_wrong_scale": {
+   "continuum_relative_bias": -0.5004671689194298,
+   "energy_bias": 0.0025767830250051915,
+   "energy_coverage": 0.462,
+   "energy_median_error": 0.10622238868358648,
+   "energy_spread": 0.18100467426868816,
+   "flux_bias": -0.006920493698917716,
+   "flux_coverage": 0.014,
+   "flux_median_error": 0.001633594531890978,
+   "flux_spread": 0.00470656689070976,
+   "refused": 43
+  }
+ },
+ "reflectance": {
+  "band": {
+   "center_bias": 2.6215184258389854,
+   "center_coverage": 0.706,
+   "center_median_error": 28.937492955335905,
+   "center_spread": 28.30505329814929,
+   "depth_bias": 4.746354992087726e-05,
+   "depth_coverage": 0.696,
+   "depth_median_error": 0.0025156699016568177,
+   "depth_spread": 0.0024679255829046726,
+   "refused": 0
+  },
+  "slope": {
+   "coverage": 0.682,
+   "mean": 15.002806611294261,
+   "median_error": 0.09964447803033571,
+   "refused": 0,
+   "spread": 0.09975100458122144
+  },
+  "slope_no_division": {
+   "coverage": 0.0,
+   "mean": -2.9877936923970503,
+   "median_error": 0.06583524919129302,
+   "refused": 0,
+   "spread": 0.06592832224174314
+  },
+  "slope_unit": "percent per 1000 Angstrom",
+  "slope_wrong_norm": {
+   "coverage": 0.0,
+   "mean": 12.246687176597497,
+   "median_error": 0.06639475838400785,
+   "refused": 0,
+   "spread": 0.0664612437630482
+  },
+  "true_slope": 15.0
+ },
+ "seed": 47025,
+ "trials": 500
+}
