@@ -190,7 +190,7 @@ reference elsewhere on the chip cannot supply.
 
 ### Aperture sensitivity
 
-The 05:06:42 UTC exposure has the lowest primary target log residual
+The 05:06:42 UTC exposure has the lowest primary target/geometric-reference log residual
 (-0.07332). A post hoc measurement widens all three disks to 4.5 pixels at
 the same centers, holding the sky annuli and frame set fixed. The target
 counts rise from 5694 to 6307. The preceding and following wide counts

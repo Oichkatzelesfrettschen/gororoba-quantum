@@ -31,6 +31,8 @@ def utc(value):
 
 
 def read_image(raw):
+    if not raw or len(raw) % 2880:
+        raise ValueError("incomplete FITS logical record")
     with fits.open(BytesIO(raw), memmap=False) as hdus:
         h = hdus[0].header
         expected = {"NAXIS": 2, "NAXIS1": CCD_WIDTH, "NAXIS2": CCD_HEIGHT, "BITPIX": 16}

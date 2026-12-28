@@ -128,6 +128,15 @@ class InputTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mixed"):
             mo.reduce_frame(("x", frame("Red")), reference=image, identity=meta, seeds=[], ceiling=4095)
 
+    def test_truncated_and_duplicate_cards(self):
+        raw = frame()
+        with self.assertRaisesRegex(ValueError, "incomplete FITS"):
+            mo.read_image(raw[:-1])
+        card = fits.Card("EXPTIME", 120.0).image.encode("ascii")
+        offset = raw.index(b"END " + b" " * 76)
+        with self.assertRaisesRegex(ValueError, "duplicate FITS card"):
+            mo.read_image(raw[:offset] + card + raw[offset:2800] + raw[2880:])
+
     def test_invalid_fits(self):
         for options in [
             dict(extra=True),
