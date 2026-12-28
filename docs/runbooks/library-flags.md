@@ -92,7 +92,7 @@ object. Costs and controls: [live-run-cost](../evidence/live-run-cost/RESULT.md)
 
 | Expression | What it does | Use in its place |
 |---|---|---|
-| `instruction.operation` | builds a new Python gate at each read | `instruction.name`, `.params`, `.is_control_flow()`, `.is_standard_gate()`, `.is_parameterized()`; `.operation` for a control-flow body or a delay's duration |
+| `instruction.operation` | builds a new Python gate at each read | `instruction.name`, `.params` for a standard gate (a unitary gate answers differently), `.is_control_flow()`, `.is_standard_gate()`, `.is_parameterized()`; `.operation` for a control-flow body or a delay's duration |
 | `circuit.data[k]` in a loop | builds a view and one instruction per index | `data = list(circuit.data)` once |
 | `circuit.find_bit(q).index` in a loop | a Python call and a location object per bit | one dictionary from `circuit.qubits` |
 | `circuit.append(instruction)` on valid instructions | broadcasting and parameter checks again | `packing._keep`, which calls `_append` |

@@ -1,7 +1,6 @@
 """The fast paths of a dry run return what the general paths return, and keep the work they save saved."""
 
 import io
-import os
 import sys
 from pathlib import Path
 
@@ -17,7 +16,6 @@ import experiments
 import live_run
 import local_compute
 import packing
-import parallel
 from gram_decoder import require
 
 
@@ -134,21 +132,16 @@ def test_only_a_cpu_density_batch_runs_circuits_side_by_side(
     )
 
 
-def test_one_pool_serves_calls_of_different_length(monkeypatch: pytest.MonkeyPatch) -> None:
-    if parallel.available_cpus() < 2:
-        pytest.skip("one CPU runs every map in the calling process")
-    monkeypatch.setenv("GOROROBA_WORKERS", str(min(3, parallel.available_cpus())))
-    parallel._shutdown()
-    try:
-        require(parallel.ordered_map(abs, [-1, -2], min_items=1) == [1, 2], "the short map differs")
-        pool = parallel._pool
-        require(
-            parallel.ordered_map(abs, list(range(-9, 0)), min_items=1) == list(range(9, 0, -1)), "the long map differs"
-        )
-        require(parallel._pool is pool, "the second call restarted the pool")
-        require(os.environ["GOROROBA_WORKERS"] != "1", "the caller took the worker's one-slot budget")
-    finally:
-        parallel._shutdown()
+def test_parameters_equal_the_operation_s_for_every_kind_of_instruction() -> None:
+    circuit = QuantumCircuit(1, 1)
+    circuit.unitary([[0, 1], [1, 0]], 0)
+    circuit.rz(0.5, 0)
+    circuit.delay(16, 0, unit="dt")
+    circuit.measure(0, 0)
+    for instruction in circuit.data:
+        read, built = live_run._params(instruction), instruction.operation.params
+        require(len(read) == len(built), f"{instruction.name}: the parameter count differs")
+        require(repr(read) == repr(list(built)), f"{instruction.name}: the parameters differ")
 
 
 def test_a_named_group_builds_alone(monkeypatch: pytest.MonkeyPatch) -> None:

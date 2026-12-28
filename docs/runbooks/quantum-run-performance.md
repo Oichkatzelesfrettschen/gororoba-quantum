@@ -39,7 +39,7 @@ cProfile, which inflates Python calls.
 | `live_run._ops` (78 circuits) | about 30 | 1.4 | 0.5 | changed |
 | `local_compute.is_dynamic` (390 circuits) | about 7 | 1.1 | 0.4 | changed |
 | `experiments.all_experiment_groups` | 1, and the standalone part twice | profile, 82 s | the named group | changed |
-| `parallel.ordered_map` | many | 13 pools a run | 1 pool | changed |
+| `parallel.ordered_map` | many | 13 pools a run | the named group's calls | open: the pool restarts when a call has fewer items than workers; the file is bound by digest in retained evidence |
 | `live_run.execution_pubs` | 7 | profile, 88 s after round one | profile, 47 s | open: the same circuits are fused seven times |
 | `kernel_echo_frames.group`, `kernel_label_shifts.group` | 1 each when named | profile, 19 and 16 s | same | open: exact laws by state vector |
 | `qpy.dump` of the archive | 3 | profile, 3.5 s | same | small |

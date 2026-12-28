@@ -8,7 +8,7 @@ Prediction: [PREDICTION.md](PREDICTION.md). CPU time decides, since wall time de
 The prediction holds. One dry run of `kernel_label_shifts` (78 circuits, 4 replicas), original and changed code started
 together on one calibration:
 
-| | Original | Six mechanisms | And named groups only | Original beside it |
+| | Original | Six mechanisms | And named groups only, one pool | Original beside it |
 |---|---|---|---|---|
 | User CPU time | 713 s | 249 s | 224 s | 725 s |
 | Wall time | 10 min 48 s | 4 min 41 s | 5 min 12 s | 10 min 54 s |
@@ -29,7 +29,6 @@ that differ are times, the commit, the run id and digest, Aer's thread report an
 | Fusion copied each circuit three times through `append` | one pass of native appends | 6.6, 0.9 | equal QPY bytes |
 | The relaxation pass built one error per delay | one error per distinct delay and qubit | with the next row | equal counts |
 | Aer ran one 6-qubit circuit at a time on 12 threads | circuits side by side, one thread each | one simulation 120, 46; wall 109, 20 | equal counts |
-| The process pool restarted when the item count changed, 13 times in one run | one pool of the process budget | inside the full run | equal order |
 
 | A run of one campaign built all 43 registered groups, the standalone ones twice | a registry builds the named groups | inside the full run | equal |
 
@@ -57,6 +56,9 @@ waits for a CUDA build under the repository's Aer identity check and a sweep on 
 
 ## Limits
 
+- The process pool restarts when a call has fewer items than workers: 13 times in the profiled run before the registry.
+  The third column was measured with a one-pool `parallel.py`. That file is bound by digest in retained evidence, so the
+  branch keeps its bytes, and the registry removes the restarts that other groups caused.
 - One family, one device and one host. Families with mid-circuit measurement keep one circuit at a time.
 - The side-by-side setting changes the declared policy from 1 to 0, so submitting a
   dry run approved before this change plans again in place of reusing its predictions. Records that state 1 still

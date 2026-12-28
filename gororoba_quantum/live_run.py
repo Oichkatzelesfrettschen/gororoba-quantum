@@ -618,6 +618,15 @@ def _qargs(circuit: QuantumCircuit, instruction: Any) -> tuple[int, ...]:
     return tuple(circuit.find_bit(qubit).index for qubit in instruction.qubits)
 
 
+def _params(instruction: Any) -> list[Any]:
+    """The operation's parameters, read without building the gate where both reads agree.
+
+    CircuitInstruction.params equals operation.params for a standard gate; for a unitary gate it does not, so every
+    other instruction answers through its operation.
+    """
+    return list(instruction.params if instruction.is_standard_gate() else instruction.operation.params)
+
+
 def _ops(isa: QuantumCircuit) -> list[tuple[str, tuple[int, ...]]]:
     """Return every possible physical operation, including nested control-flow blocks."""
     operations: list[tuple[str, tuple[int, ...]]] = []
@@ -811,7 +820,7 @@ def target_violations(isa: QuantumCircuit, target: Any) -> list[str]:
         for instruction in circuit.data:
             name = instruction.name
             mapped = tuple(physical[qubit] for qubit in instruction.qubits)
-            if name != "barrier" and not supported(name, mapped, instruction.params):
+            if name != "barrier" and not supported(name, mapped, _params(instruction)):
                 violations.append(f"target lacks {name}{mapped}")
             if instruction.is_control_flow():
                 operation = instruction.operation
@@ -1614,7 +1623,7 @@ class PlacementJudge:
             for instruction in isa.data:
                 if instruction.name == "barrier":
                     continue
-                parameters = tuple(instruction.params)
+                parameters = tuple(_params(instruction))
                 if any(
                     type(parameter) not in (bool, int, float, str)
                     or isinstance(parameter, float)
@@ -7281,7 +7290,6 @@ def collect(service: QiskitRuntimeService, run_dir: Path, *, actor_record_sha256
         return
     _require_record_instance(service, record, f"{run_dir}: collect")
     qpy_bytes = _archive_bytes(run_dir)
-    groups = {g.name: g for g in [*all_experiment_groups(_recorded_group_names(record)), *record_groups(record)]}
     if (
         record.get("experiment_digest") != experiment_digest()
         or record.get("schema_version") != RECORD_SCHEMA_VERSION
@@ -7296,6 +7304,7 @@ def collect(service: QiskitRuntimeService, run_dir: Path, *, actor_record_sha256
         )
     if "submission" not in record:
         raise LiveRunError(f"{run_dir} is a dry-run record with no submitted jobs to collect")
+    groups = {g.name: g for g in [*all_experiment_groups(_recorded_group_names(record)), *record_groups(record)]}
     submission = record["submission"]
     planned_jobs = submission.get("planned_jobs")
     if planned_jobs is not None:
