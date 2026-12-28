@@ -44,7 +44,7 @@ this error whichever grid reads it.
 
 Recorded before the run that tests it:
 
-- **T-1b, control on a second axis.** A grid moved one cell north differs over its 72 shared cells by an sd of at most
+- **T-1b, control on a second axis.** A grid moved one cell north differs over its 71 shared null cells by an sd of at most
   0.20, by at most 0.6 in any cell, and by at most 0.06 in the mean, and finds the body in the cell south of its center
   between 12.0 and 12.8. Beyond any of these no tile runs.
 

@@ -173,7 +173,7 @@ def table(rows: list[dict[str, str]]) -> str:
 
 
 def control(name: str) -> str:
-    """A grid moved by one cell against the tracked one: their 72 shared cells, and the body one cell back."""
+    """A grid moved by one cell against the tracked one: their 71 shared null cells, and the body one cell back."""
     i, j = (checks.STEP * k for k in CONTROLS[name])
     old, new = (checks.null_cells(p) for p in (Path(f"{STEM}-cells.tsv"), TABLES / f"tail-control-{name}.tsv"))
     gaps = [v - old[x + i, y + j] for (x, y), v in new.items() if (x + i, y + j) in old and (x + i, y + j) != (0, 0)]
