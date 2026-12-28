@@ -91,10 +91,13 @@ def from_fluxes(
     if not np.all(np.isfinite(analog_error) & (analog_error >= 0)):
         raise ValueError("the solar-analog flux error needs finite values of zero or more")
     values = np.asarray(flux, dtype=float)
+    object_error = np.asarray(flux_error, dtype=float)
+    if np.any(object_error < 0):
+        raise ValueError("the object flux error needs values of zero or more")
     return make_reflectance(
         wavelength=wavelength,
         reflectance=values / analog,
-        error=np.hypot(np.asarray(flux_error, dtype=float) / analog, values * analog_error / analog**2),
+        error=np.hypot(object_error / analog, values * analog_error / analog**2),
         norm_wavelength=norm_wavelength,
         solar_analog=solar_analog,
     )

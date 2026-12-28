@@ -46,3 +46,20 @@ First reader: agy, Neon high, on cb5361d64. Each finding was tested against the 
 | Test | xfail hides energy-error degradation | Fixed in b45f46420: pull-width test; xfail kept |
 | Test | Negative model passes coverage; no line-energy defect | Fixed in b45f46420 (refusal test, C4) |
 | Test | R2 and R3 never test the band fit | Fixed in b45f46420 (R4, R5) |
+
+## Second reader
+
+opencode, deepseek-v4.1-flash at high effort, on the head that answers the first reader. Its verdict was to fix first.
+
+| Finding | Disposition |
+| --- | --- |
+| 299 of 300 fresh low-signal spectra lie on plates read before | Confirmed and stated in the README; items S to U test new spectra and objects, not new plates |
+| Positions between fresh files, and between fresh spectra and earlier sky, are unchecked | Fixed: the test now covers both, and none coincide |
+| The first fresh row matches itself in that test | Refuted: that line shows that the match can fire |
+| 0 of 1,100 on 36 plates bounds the rate weakly | Boundary: the README says so |
+| The recorded prediction says 1,077 fibers | Boundary: it is an estimate made before the rows were chosen, and keeps its bytes |
+| The flag count leaves out 200 development sky fibers | Fixed |
+| A negative object flux error is accepted | Fixed, with a refusal test |
+| Two sky-residual bits do drop a pixel | Boundary: they are bits of the record's sky group, as the README's rule states |
+| Several tests accept some wrong code | Boundary: the retained tables are replayed against the same code, and those listed are single-case tests; no wrong result was shown |
+| Repeat pairs measure repeatability and not absolute accuracy | Boundary: the README says so |

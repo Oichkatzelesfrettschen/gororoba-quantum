@@ -30,7 +30,7 @@ says that the survey refused the fiber as sky. It does not say whether a source,
 
 **How often.** In the DR17 catalog 85 of 62,127 legacy sky fibers carry it in any exposure, 44 in every exposure, and none of 1,170,513 other
 legacy spectra does ([unflagged-counts.json](unflagged-counts.json)). That column agrees with the pixels of all 8,780 files read before
-([file-facts.tsv](file-facts.tsv)): 7 of 4000 calibration fibers, 0 of the first 1000 test fibers, 0 of 3,580 science files. The flag therefore never
+([file-facts.tsv](file-facts.tsv)): 7 of 4000 calibration fibers, 0 of the first 1000 test fibers, 0 of 200 development sky fibers, 0 of 3,580 science files. The flag therefore never
 costs a science spectrum its class.
 
 **Rule.** A fiber with the bit in any exposure leaves the calibration, whatever its spectrum looks like. So does the one calibration fiber at the
@@ -62,6 +62,8 @@ What the exclusion does to the false rate, with each set counted without and wit
   403 of 4000. Their largest gain is 141.0, against 2074.2. So R shows no excess of false answers, and does not measure a rate near zero.
 - The fresh fibers come from 36 plates, all that were left without a file read. At 24, one plate holds 9 of its 112, so fibers of a plate are not
   independent, and the test is weaker than 1100 separate fibers.
+- The fresh low-signal spectra are new files of new objects, but 299 of the 300 lie on plates read before. Items S, T and U test new spectra and
+  no new plates.
 - On the fresh low-signal files the first thresholds name 92 stars, 88 galaxies and 84 quasars right. The gain costs one more quasar called a star.
 - The scale, floor and offsets of the stated error stay those of the third run, whose repeat pairs tested them.
 

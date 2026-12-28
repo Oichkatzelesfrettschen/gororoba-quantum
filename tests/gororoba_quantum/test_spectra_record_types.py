@@ -196,6 +196,16 @@ def test_the_analog_flux_error_adds_in_quadrature() -> None:
         norm_wavelength=5500.0 * u.AA,
         solar_analog="planted",
     )
+    with pytest.raises(ValueError, match="object flux error"):
+        reflectance.from_fluxes(
+            wavelength=wave * u.AA,
+            flux=np.full(len(wave), 6.0),
+            flux_error=np.full(len(wave), -0.18),
+            analog_flux=np.full(len(wave), 2.0),
+            analog_flux_error=np.full(len(wave), 0.08),
+            norm_wavelength=5500.0 * u.AA,
+            solar_analog="planted",
+        )
     # Relative errors of 3 and 4 percent make 5 percent; leaving either out gives 3 or 4.
     if not np.allclose(built.error / built.reflectance, 0.05):
         raise AssertionError(built.error)

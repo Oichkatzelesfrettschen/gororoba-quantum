@@ -504,6 +504,16 @@ def test_no_object_or_position_serves_two_sets() -> None:
         sides = [[r for r in table.values() if r["sky"] == is_sky] for table in (placed, known)]
         if any(module.near_any(*sides)) or not all(module.near_any(sides[0], sides[1] + sides[0][:1])[:1]):
             raise AssertionError("a fresh file shares a position with an earlier one")
+    fresh_sky, fresh_science = ([r for r in placed.values() if r["sky"] == side] for side in (1, 0))
+    earlier_sky, earlier_science = ([r for r in known.values() if r["sky"] == side] for side in (1, 0))
+    crossed = module.near_any(fresh_science, earlier_sky + fresh_sky) + module.near_any(fresh_sky, earlier_science)
+    alone = all(
+        not module.near_any([r], [s for s in rows if s is not r])[0]
+        for rows in (fresh_sky, fresh_science)
+        for r in rows
+    )
+    if any(crossed) or not alone:
+        raise AssertionError("two fresh files, or a fresh file and one of the other kind, share a position")
 
 
 def test_the_retained_fits_replay_the_calibration_and_the_verdicts() -> None:
