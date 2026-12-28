@@ -4,7 +4,9 @@ Usage: ztf_second_stage_depth.py STAGE CCD BINNED WORK [--places=N], with CCD cc
 that CCD (wcs.txt and time.npy) and WORK a scratch directory that holds tess-vectors.json. Stages:
 
 box      for each forward place of ztf-second-stage/places-CCD-forward.tsv, the sky box of its reference path over the
-         100 days and the largest displacement of its orbit family from that path; writes WORK/CCD-box.tsv
+         100 days and the displacement of its orbit family from that path at 41 dates; writes
+         ztf-second-stage/box-CCD.tsv
+size     the cutout sizes those displacements need; prints a summary of both CCDs
 query    one frame-table query a place, over its box, to the public archive at IRSA; writes WORK/CCD-NNN.csv
 depth    the images that hold the path, the predicted limit and the reach; writes ztf-second-stage/depth-CCD.tsv
 
@@ -106,13 +108,28 @@ def box_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) 
         entry = {"place": k, "ra": f"{ra:.6f}", "dec": f"{dec:.6f}", "width": f"{width:.4f}", "height": f"{height:.4f}"}
         out.append({**entry, "displacement": ",".join(f"{s:.2f}" for s in spread)})
         print(out[-1], flush=True)
-    write(work / f"{ccd}-box.tsv", out)
+    write(TABLES / f"box-{ccd}.tsv", out)
+
+
+def size_stage() -> None:
+    """Megabytes an image, uncompressed: one size for the whole place, and a size fitted to each image's date."""
+    for ccd in checks.KNOWN:
+        largest, single, fitted = [], [], []
+        for b in checks.read(TABLES / f"box-{ccd}.tsv"):
+            spread = [float(s) for s in b["displacement"].split(",")]
+            largest.append(max(spread))
+            single.append(bytes_of(cutout_side(max(spread))) / 1e6)
+            sides = [cutout_side(s, abs(float(e) - stack.T0)) for s, e in zip(spread, EPOCHS, strict=True)]
+            fitted.append(sum(bytes_of(s) for s in sides) / len(sides) / 1e6)
+        for name, values in (("displacement, arcsec", largest), ("one size, MB", single), ("fitted size, MB", fitted)):
+            low, middle, high = np.percentile(values, [0, 50, 100])
+            print(f"{ccd} {name}: least {low:.1f}, median {middle:.1f}, most {high:.1f} over {len(values)} places")
 
 
 def query_stage(ccd: str, work: Path, count: int) -> None:
     low, high = (2457000 + stack.T0 + s * stack.WINDOW for s in (-1, 1))
     where = f"obsjd>={low} AND obsjd<{high} AND filtercode IN ('zg','zr') AND infobits<{stack.USABLE}"
-    for b in checks.read(work / f"{ccd}-box.tsv")[:count]:
+    for b in checks.read(TABLES / f"box-{ccd}.tsv")[:count]:
         path = work / f"{ccd}-{int(b['place']):03d}.csv"
         if path.exists():
             continue
@@ -128,7 +145,7 @@ def query_stage(ccd: str, work: Path, count: int) -> None:
 
 def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> None:
     out, reach = [], 0
-    for row, b in zip(places, checks.read(work / f"{ccd}-box.tsv"), strict=True):
+    for row, b in zip(places, checks.read(TABLES / f"box-{ccd}.tsv"), strict=True):
         body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
         kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geometry(row, work, binned))
         red, green = ([float(r["maglimit"]) for r in kept if r["filtercode"] == f] for f in ("zr", "zg"))
@@ -163,7 +180,7 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
 def main(argv: list[str]) -> int:
     options = [a for a in argv if a.startswith("--places=")]
     words = [a for a in argv if not a.startswith("--")]
-    if len(words) != 4 or words[0] not in ("box", "query", "depth") or words[1] not in checks.KNOWN:
+    if len(words) != 4 or words[0] not in ("box", "size", "query", "depth") or words[1] not in checks.KNOWN:
         raise SystemExit(__doc__)
     stage, ccd, binned, work = words[0], words[1], Path(words[2]), Path(words[3])
     if not (work / "tess-vectors.json").exists():
@@ -171,7 +188,9 @@ def main(argv: list[str]) -> int:
     places = checks.read(TABLES / f"places-{ccd}-forward.tsv")
     if options:
         places = places[: int(options[0].split("=")[1])]
-    if stage == "box":
+    if stage == "size":
+        size_stage()
+    elif stage == "box":
         box_stage(places, ccd, binned, work)
     elif stage == "query":
         query_stage(ccd, work, len(places))

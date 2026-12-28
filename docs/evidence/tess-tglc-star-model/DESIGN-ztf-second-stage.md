@@ -3,7 +3,8 @@
 No image is fetched and no place is scored under this record. It derives the joint false-alarm rate of a TESS
 peak followed by a ZTF stack on its track, measures what the retained tables already say about depth and cost,
 and names the checks that run on retained data before a fetch is asked for. Every number below is recomputed
-from a tracked table unless it is marked exploratory.
+from a tracked table unless it is marked exploratory. Checks 2 to 5 have run since:
+[results](ztf-second-stage-results.md).
 
 ## Mechanism
 
@@ -30,7 +31,8 @@ to about 20 percent, and a ZTF stack along that track pays trials for the orbits
 
 Exploratory counts, from the retained 7 px tables of CCD 4 and not yet recomputed under a fixed rule: a local
 score of 6.0 lists 142 forward places away from catalogued bodies and 173 reversed; 6.5 lists 15 places; 5.5
-lists 996.
+lists 996. Check 5 replaces them: by the shell's score at 6.0, 70 forward and 77 reversed places on CCD 3 and 49
+and 79 on CCD 4. N = 142 stays below as an upper case.
 
 ## The joint false-alarm rate
 
@@ -108,26 +110,24 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
 - **Bytes.** 1.1 to 1.3 GB a place: the two stacks read whole quadrants of difference images, compressed
   (median 7.6 to 7.8 MB), and their PSF files, which add under 1 MB.
 - **Geometry of a cutout.** One cutout per image, centered on the reference track at that image's time. The
-  code takes a half-width of the map's half-width, plus the rate margin of 96 px over 50 days, plus the
-  largest displacement of the orbit family from the reference, plus 12 px (`prepare_stage`). The tracked
-  tables do not give the family's displacement, so the sizes here are lower bounds: 857 px a side for 9 by 9
-  cells (14.5 arcminutes, 2.9 MB uncompressed), 569 px for 5 by 5 (9.6 arcminutes, 1.3 MB) and 425 px for 3 by
-  3 (7.2 arcminutes, 0.7 MB). The displacement of each place's family at its image times fixes the sizes
-  before any byte bound is stated.
-- **Bytes with cutouts, lower bounds.** 0.41 to 0.49 GB a place for 9 by 9 cells, 0.18 to 0.22 GB for 5 by 5
-  and 0.10 to 0.12 GB for 3 by 3. The archive serves cutouts of science images, which the search of the (2015
-  AB309) region used ([ab309_ztf_region.py](ab309_ztf_region.py)); whether it serves cutouts of difference
-  images is not verified, and science cutouts would need their own subtraction.
-- **Cells.** 5 by 5 cells give 24 offset and 25 reversed null cells, enough for the pooled rank bar; 3 by 3
-  give 8 and 9, which is not. Neither gives a place its own tail.
+  code's map has a half-width, in arcsec, of 320 for the 9 by 9 grid, plus the rate margin of 96 over 50 days,
+  plus the largest displacement of the orbit family from the reference, plus 12 (`prepare_stage`), and
+  `frame_maps` reads 40 px more on every side. Without the displacement that is 928 px a side at 1.012 arcsec a
+  pixel. Over the 119 admitted places the displacement is 11 to 350 arcsec, median 76 (CCD 3) and 71 (CCD 4).
+- **Bytes with cutouts.** The archive cuts difference images, uncompressed: one probe returned the pixels of the
+  retained quadrant exactly. One size for a whole place takes a median of 4.7 and 4.6 MB an image; a size fitted
+  to each image's date, since the family spreads away from T0, takes 3.1 MB, against 7.6 to 7.8 MB for a
+  compressed quadrant. At 140 images that is 0.65 GB and 0.43 GB a place. The stack's code reads one size.
+- **Cells.** 9 by 9 cells give 80 offset and 81 reversed null cells. 5 by 5 give 24 and 25, enough for the pooled
+  rank bar by count, and fail check 3; 3 by 3 give 8 and 9, too few. None gives a place its own tail.
 - **Injections.** A place without injections has no measured depth; the metadata predictor stands in, and a
   sample of places with injections checks it.
-- **Totals for one CCD, lower bounds.** 15 places (bar 6.5): 18 GB in quadrants or 3 GB in 5 by 5 cutouts. 142
-  places (bar 6.0): 170 GB or 28 GB.
+- **Totals for both CCDs, 9 by 9 cells, cutouts fitted by date.** 13 places (bar 6.5): 6 GB. 119 places (bar 6.0):
+  about 50 GB, against about 140 GB in quadrants.
 
 ## Expected yield
 
-The forward list at 6.0 holds 142 places and the reversed list 173, so the band shows no excess of bodies and
+The forward lists at 6.0 hold 119 places and the reversed lists 156, so the band shows no excess of bodies and
 most admitted places are noise. Two peaks of the sector have been confirmed by a ZTF stack so far, one a
 catalogued body and one on no list read. The yield of a second stage is a small count, and the design is
 judged by the depth it certifies, not by that count.
@@ -177,8 +177,9 @@ withheld until the nulls and injections are committed, as the two earlier record
 
 ## What would close this line
 
-- Check 2 or 3 fails, so no pooled rank bar reaches p = 0.05 / N: a place's own cells then serve N up to 4,
-  the second stage lowers the TESS bar by less than it costs, and the line closes with that number.
+- Check 2 fails, so no null can be pooled over places: a place's own cells then serve N up to 4, the second stage
+  lowers the TESS bar by less than it costs, and the line closes with that number. A failure of check 3 closes
+  the 5 by 5 cutout alone, since the 9 by 9 grid holds 80 offset cells a place.
 - The metadata pass shows fewer than half of the admitted places within reach of one season.
 - The owner declines the fetch.
 

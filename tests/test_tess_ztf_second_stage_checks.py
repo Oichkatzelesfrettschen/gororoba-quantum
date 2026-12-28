@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
 
+import numpy as np  # noqa: E402
 import ztf_second_stage_checks as zc  # noqa: E402
+import ztf_second_stage_depth as zd  # noqa: E402
 
 
 def peak(value: float, column: int, row: int, shell: int = 1, core: str = "0,0") -> dict[str, str]:
@@ -43,6 +45,29 @@ class Nulls(unittest.TestCase):
     def test_the_cell_on_the_control_body_is_dropped(self) -> None:
         self.assertLess(max(zc.offset_cells("xv50").values()), 9.0)
         self.assertEqual(len(zc.offset_cells("xv50")), 79)
+
+
+class Depth(unittest.TestCase):
+    def test_a_cutout_without_displacement_holds_the_map_and_its_crop_margin(self) -> None:
+        # half 320 + 96 + 12 arcsec, 857 arcsec a side at 1.012 arcsec a pixel, and 40 px on either side
+        self.assertEqual(zd.cutout_side(0.0), 928)
+        self.assertLess(zd.cutout_side(0.0, 0.0), zd.cutout_side(0.0))
+
+    def test_the_joined_limit_shifts_g_by_the_color(self) -> None:
+        self.assertAlmostEqual(zd.limit([22.0], [22.0 + zd.stack.G_MINUS_R]), 22.0 + 1.25 * np.log10(2.0))
+        self.assertEqual(zd.limit([], []), -np.inf)
+
+    def test_the_box_holds_the_path(self) -> None:
+        ra, dec, width, height = zd.box(np.array([70.0, 71.0]), np.array([60.0, 60.2]))
+        self.assertAlmostEqual(ra, 70.5)
+        self.assertAlmostEqual(dec, 60.1)
+        self.assertAlmostEqual(width, np.cos(np.radians(60.1)) + 0.04)
+        self.assertAlmostEqual(height, 0.24)
+
+    def test_every_admitted_place_has_a_box(self) -> None:
+        for ccd in zc.KNOWN:
+            places, boxes = zc.read(zd.TABLES / f"places-{ccd}-forward.tsv"), zc.read(zd.TABLES / f"box-{ccd}.tsv")
+            self.assertEqual([int(b["place"]) for b in boxes], list(range(len(places))))
 
 
 class Retained(unittest.TestCase):
