@@ -39,6 +39,15 @@ dispositions of the first two readers. No sector 20 pixel was requested before t
 | 6 | `bundle_best` drops a midpoint outside the frame at the places where an offset brings it back | Fixed, with a test. |
 | - | The two-sided bands of the power prediction fail on a better result; the noise prediction is nearly certain; the reversed pass has no uninjected count | Fixed: one-sided bounds, the stated weight of the noise prediction, and reversed ranks of the 16 uninjected places. |
 
+## Hosted round: Codex, on `e1b767837`
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `forced` accepts a control table of fewer than 16 places, or one with a rank that is not finite, as the full calibration | Fixed in `a3a554066`: `plain_controls` requires every place once with a finite rank in both directions, and an incomplete table leaves the read unread. |
+| 2 | The bound scan loops serially over 441 offsets | Fixed in `a3a554066`: one array call (124 ms for the 21 by 21 grid over 2,001 distances), with the same printed intervals. |
+
+No outside reader read `a3a554066`.
+
 ## Advisor
 
 Read `b5441fba7` and `949d85ee5`. Verdicts acted on:
