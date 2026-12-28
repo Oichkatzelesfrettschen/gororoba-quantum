@@ -89,27 +89,29 @@ def _sector_observer_geometry(
 
 
 def _rk4_two_body(times: np.ndarray, t0: float, r0_vec: np.ndarray, v0_vec: np.ndarray) -> np.ndarray:
-    """Integrate exact two-body heliocentric trajectory `r(t)` from `t0` to every epoch of `times`."""
+    """Integrate exact two-body heliocentric trajectory `r(t)` from `t0` to every epoch of `times`.
+
+    Every epoch is its own integration in steps of at most 0.05 days; all epochs step together, and one that has taken
+    its steps keeps its state.
+    """
+    span = np.asarray(times, dtype=np.float64) - float(t0)
+    n_sub = np.maximum(1, np.ceil(np.abs(span) / 0.05)).astype(np.int64)
+    h = (span / n_sub)[:, None]
+    x = np.tile(r0_vec, (span.size, 1))
+    v = np.tile(v0_vec, (span.size, 1))
 
     def accel(pos: np.ndarray) -> np.ndarray:
-        return -GM_SUN_AU3_DAY2 * pos / (float(np.linalg.norm(pos)) ** 3)
+        return -GM_SUN_AU3_DAY2 * pos / (np.sqrt((pos * pos).sum(axis=1, keepdims=True)) ** 3)
 
-    positions = np.empty((times.size, 3), dtype=np.float64)
-    for idx, t_target in enumerate(times):
-        dt_total = float(t_target) - float(t0)
-        n_sub = max(1, int(math.ceil(abs(dt_total) / 0.05)))
-        h = dt_total / float(n_sub)
-        x = r0_vec.copy()
-        v = v0_vec.copy()
-        for _ in range(n_sub):
-            k1x, k1v = v, accel(x)
-            k2x, k2v = v + 0.5 * h * k1v, accel(x + 0.5 * h * k1x)
-            k3x, k3v = v + 0.5 * h * k2v, accel(x + 0.5 * h * k2x)
-            k4x, k4v = v + h * k3v, accel(x + h * k3x)
-            x = x + (h / 6.0) * (k1x + 2.0 * k2x + 2.0 * k3x + k4x)
-            v = v + (h / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v)
-        positions[idx] = x
-    return positions
+    for step in range(int(n_sub.max())):
+        k1x, k1v = v, accel(x)
+        k2x, k2v = v + 0.5 * h * k1v, accel(x + 0.5 * h * k1x)
+        k3x, k3v = v + 0.5 * h * k2v, accel(x + 0.5 * h * k2x)
+        k4x, k4v = v + h * k3v, accel(x + h * k3x)
+        active = (step < n_sub)[:, None]
+        x = np.where(active, x + (h / 6.0) * (k1x + 2.0 * k2x + 2.0 * k3x + k4x), x)
+        v = np.where(active, v + (h / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v), v)
+    return x
 
 
 def verify_r01_outer_dyadic_stack() -> dict[str, Any]:

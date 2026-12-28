@@ -22,6 +22,14 @@ Tier T3. The brief is kept as sent, for `eaa0be460`.
 | 4 | P-R04 holds for the main branch's model, not for the registered repair | Fixed: the results say so. |
 | 5 | The record test compares stored flags with stored numbers; `_core_peak_snr` has no test | Fixed for `_core_peak_snr`, against `shift_sum`. Boundary for the record: its replay takes about 5 minutes and 10 GB, so it runs on demand (`--check`), and it passed on the reviewed code. |
 
+## Hosted round: Codex, on `974e30022`
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | A test draws from a seed that another script owns | Fixed: the fixture is deterministic. The chain test of the read-gap case, merged before, now draws from a stream of its script's own seed. |
+| 2 | The integrator runs independent epochs one after another | Fixed: all epochs step together, 0.03 s against 0.56 s, with bit-identical positions. |
+| 3 | The analytic trailed fraction loses its digits at short trails and returned 1.41 at 1e-8 px | Fixed with `expm1` and a series, and a test of the limit. The recorded values are unchanged. |
+
 Open: `read_field` at another bin width has no test on tile archives, and no search reads the new bank.
 
 Not run: the Advisor (the tool is absent from the session).

@@ -129,8 +129,9 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
         times, obs, t0, obs0, n0 = vtr._sector_observer_geometry(n_bins=12, span_days=24.97)
         bank = operator_factorization.demodulated_track_bank_px(times, obs, t0, obs0, n0, 60.0, n_radial_sheets=1)
         side = 2 * (int(max(np.abs(bank.dx).max(), np.abs(bank.dy).max())) + 6) + 1
-        rng = np.random.default_rng([35597, 2])
-        flux, weight = rng.normal(size=(12, side, side)), rng.uniform(0.5, 1.5, size=(12, side, side))
+        t, y, x = np.indices((12, side, side), dtype=np.float64)
+        flux = np.sin(1.7 * t + 0.9 * y * y + 1.3 * x * y)
+        weight = 1.0 + 0.5 * np.cos(0.8 * t * x + 2.1 * y)
         c = side // 2
         core = (slice(c - 3, c + 4), slice(c - 3, c + 4))
         peak = max(
@@ -198,6 +199,16 @@ class TestTessRoadmapR01ToR05(unittest.TestCase):
         self.assertAlmostEqual(float(np.sum(k_grid)), 1.0, places=14)
         self.assertAlmostEqual(float(np.sum(k_gauss)), 1.0, places=14)
         np.testing.assert_allclose(k_grid, k_gauss, rtol=0.0, atol=2.5e-2)
+
+    def test_trail_fractions_join_the_untrailed_limit(self) -> None:
+        fractions = operator_factorization.analytic_trail_snr_fractions
+        self.assertEqual(fractions(0.0, 0.8), (1.0, 1.0))
+        for length in (1e-200, 1e-8, 1e-7, 1e-4, 1.59e-3, 1.61e-3, 1e-2):
+            v = length / 1.6
+            point, trailed = fractions(length, 0.8)
+            self.assertAlmostEqual(point, 1.0 - v * v / 12.0, delta=1e-9)
+            self.assertAlmostEqual(trailed, 1.0 - v * v / 12.0, delta=1e-9)
+            self.assertLessEqual(trailed, 1.0)
 
     def test_retained_roadmap_verification_record(self) -> None:
         rec_path = REPO_ROOT / "docs/evidence/tess-tglc-star-model/roadmap-r01-r05-verification.json"

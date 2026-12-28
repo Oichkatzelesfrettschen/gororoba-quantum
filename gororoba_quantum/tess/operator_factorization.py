@@ -1140,7 +1140,11 @@ def analytic_trail_snr_fractions(trail_length_px: float, sigma_px: float) -> tup
     u = trail_length_px / (4.0 * sigma_px)
     v = trail_length_px / (2.0 * sigma_px)
     point_frac = math.sqrt(math.pi) * math.erf(u) / (2.0 * u)
-    trailed_frac = math.sqrt(max(0.0, math.sqrt(math.pi) * math.erf(v) / v - (1.0 - math.exp(-v * v)) / (v * v)))
+    if v < 1e-3:
+        # The series of the square; the next term is below 1e-19.
+        trailed_frac = math.sqrt(1.0 - v * v / 6.0 + v**4 / 30.0)
+    else:
+        trailed_frac = math.sqrt(max(0.0, math.sqrt(math.pi) * math.erf(v) / v + math.expm1(-v * v) / (v * v)))
     return float(point_frac), float(trailed_frac)
 
 
