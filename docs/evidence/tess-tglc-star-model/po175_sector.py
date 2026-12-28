@@ -33,6 +33,7 @@ import sys
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import partial
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -154,6 +155,20 @@ def fields(cube: np.ndarray, times: np.ndarray) -> np.ndarray:
     return cs.strip_images(cube, times).reshape(*cube.shape, 2)
 
 
+def load_filtered(calib: Path, wide: Path, number: int) -> tuple[Sector, np.ndarray]:
+    sector = load_86(calib) if number == 86 else load_strip(calib, wide, number)
+    return sector, fields(sector.cube, sector.times)
+
+
+def filtered_sectors(calib: Path, wide: Path) -> dict[int, tuple[Sector, np.ndarray]]:
+    """The three later sectors with their filtered images, one pool item a sector."""
+    import parallel
+
+    numbers = (59, 73, 86)
+    found = parallel.ordered_map(partial(load_filtered, calib, wide), numbers, min_items=2)
+    return dict(zip(numbers, found, strict=True))
+
+
 def kappa() -> float:
     from tess.blind_search import huber_kappa
 
@@ -228,12 +243,7 @@ def write_table(path: Path, header: tuple[str, ...], rows: list[tuple[Any, ...]]
 def reproduce_cmd(calib: Path, wide: Path, out: Path) -> None:
     keys = ("sector", "score", "half1", "half2", "bins", "controls", "at_least", "control_mean", "control_sd")
     rows, controls = [], []
-    for number in (59, 73, 86):
-        sector = load_86(calib) if number == 86 else load_strip(calib, wide, number)
-        start = time.perf_counter()
-        images = fields(sector.cube, sector.times)
-        seconds = time.perf_counter() - start
-        print(f"sector {number} cube {sector.cube.shape} filter seconds {seconds:.2f}", flush=True)
+    for number, (sector, images) in filtered_sectors(calib, wide).items():
         result = reproduce(sector, images, kappa())
         rows.append(tuple(result[k] for k in keys))
         for index, (offset, value) in enumerate(zip(sector.offsets, result["control_scores"], strict=True)):
@@ -654,10 +664,8 @@ def localize_cmd(calib: Path, wide: Path, out: Path) -> None:
     displaced_rows: list[tuple[Any, ...]] = []
     map_rows: list[tuple[Any, ...]] = []
     scale = kappa()
-    for number in (59, 73, 86):
+    for number, (sector, images) in filtered_sectors(calib, wide).items():
         start = time.perf_counter()
-        sector = load_86(calib) if number == 86 else load_strip(calib, wide, number)
-        images = fields(sector.cube, sector.times)
         registered = reproduce(sector, images, scale)
         mean, sd = registered["control_mean"], registered["control_sd"]
         raw, _, bins = map_scores(sector, images, np.zeros(2), scale)
@@ -754,16 +762,19 @@ def row_cut(sector: Sector, images: np.ndarray, y: float, mean: float, sd: float
     }
 
 
-def coverage_by_flux(plants: list[dict[str, str]], k: float) -> dict[str, dict[str, float]]:
-    """Share of the localized set B plants of each flux within k sigma."""
-    found: dict[str, dict[str, float]] = {}
+def coverage_by_flux(plants: list[dict[str, str]], k: float | None) -> dict[str, dict[str, float | None]]:
+    """Share of the localized set B plants of each flux within k sigma, None without a calibration or a plant."""
+    found: dict[str, dict[str, float | None]] = {}
     for flux in FLUXES:
         rows = [r for r in plants if float(r["flux"]) == flux and r["set"] == "B" and int(r["passes"])]
-        inside = [
-            np.hypot(float(r["x"]) - float(r["dx"]), float(r["y"]) - float(r["dy"])) <= k * float(r["sigma"])
-            for r in rows
-        ]
-        found[f"{flux}"] = {"count": len(rows), "coverage": float(np.mean(inside))}
+        coverage = None
+        if k is not None and rows:
+            inside = [
+                np.hypot(float(r["x"]) - float(r["dx"]), float(r["y"]) - float(r["dy"])) <= k * float(r["sigma"])
+                for r in rows
+            ]
+            coverage = float(np.mean(inside))
+        found[f"{flux}"] = {"count": len(rows), "coverage": coverage}
     return found
 
 
@@ -802,8 +813,9 @@ def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
     peak read in sector 73, whose track the same orbit fit gives."""
     reading = json.loads((out / "localize.json").read_text())["sectors"]
     scale = kappa()
-    sectors = {59: load_strip(calib, wide, 59), 73: load_strip(calib, wide, 73), 86: load_86(calib)}
-    images = {number: fields(s.cube, s.times) for number, s in sectors.items()}
+    loaded = filtered_sectors(calib, wide)
+    sectors = {number: sector for number, (sector, _) in loaded.items()}
+    images = {number: filtered for number, (_, filtered) in loaded.items()}
     record: dict[str, Any] = {}
     plants = read_rows(out / "plants.tsv")
     table = read_rows(out / "reproduce.tsv")
@@ -894,9 +906,7 @@ def peaks_cmd(calib: Path, wide: Path, out: Path) -> None:
     retained = read_rows(out / "displaced-maps.tsv")
     rows: list[tuple[Any, ...]] = []
     geometry: dict[str, Any] = {}
-    for number in SECTORS:
-        sector = load_86(calib) if number == 86 else load_strip(calib, wide, number)
-        images = fields(sector.cube, sector.times)
+    for number, (sector, images) in filtered_sectors(calib, wide).items():
         (row,) = [r for r in table if int(r["sector"]) == number]
         work = DisplacedMap(sector, images, float(row["control_mean"]), float(row["control_sd"]), scale)
         around = parallel.ordered_map(work, list(sector.offsets))

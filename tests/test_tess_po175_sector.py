@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"
 sys.path.insert(0, str(EVIDENCE))
@@ -207,6 +208,7 @@ class JointTest(unittest.TestCase):
         self.assertEqual(found["core_maxima_that_grow"], int((maxima > found["z19_at_d2"]).sum()))
         self.assertTrue(16 < found["core_maxima_that_grow"] < 48)
 
+    @pytest.mark.audit
     def test_core_maxima_match_the_admission_threshold(self) -> None:
         reverse = ps.core_maxima(EVIDENCE / "blind-s19-ccd3" / "V4" / "peaks-reverse.tsv.gz")
         summary = (EVIDENCE / "blind-s19-ccd3" / "V4" / "admit-summary.txt").read_text()
@@ -235,6 +237,31 @@ class OrbitStateTest(unittest.TestCase):
         subprocess.run([sys.executable, "-c", code], check=True, cwd=EVIDENCE)
 
 
+class CompareTest(unittest.TestCase):
+    def test_a_changed_missing_or_added_value_is_found(self) -> None:
+        kept = {"a": [1.0, 2.0], "b": {"count": 3, "share": None}}
+        ps.compare({"a": [1.0, 2.0 + 1e-10], "b": {"count": 3, "share": None}}, kept, "record")
+        for again in (
+            {"a": [1.0, 2.001], "b": {"count": 3, "share": None}},
+            {"a": [1.0], "b": {"count": 3, "share": None}},
+            {"a": [1.0, 2.0], "b": {"count": 4, "share": None}},
+            {"a": [1.0, 2.0], "b": {"count": 3, "share": 0.5}},
+            {"a": [1.0, 2.0]},
+        ):
+            with self.subTest(again=again), self.assertRaisesRegex(ValueError, "differ"):
+                ps.compare(again, kept, "record")
+
+    def test_a_sector_without_a_calibration_has_counts_and_no_coverage(self) -> None:
+        row = {"flux": f"{ps.FLUXES[0]}", "set": "B", "passes": "1", "x": "1", "y": "0", "dx": "0", "dy": "0"}
+        plants = [row | {"sigma": "2"}, row | {"sigma": "0.5"}]
+        first, second = (f"{flux}" for flux in ps.FLUXES)
+        self.assertIsNone(ps.calibrate(plants)["K"])
+        self.assertEqual(ps.coverage_by_flux(plants, None)[first], {"count": 2, "coverage": None})
+        self.assertEqual(ps.coverage_by_flux(plants, 1.0)[first], {"count": 2, "coverage": 0.5})
+        self.assertEqual(ps.coverage_by_flux(plants, 1.0)[second], {"count": 0, "coverage": None})
+
+
+@pytest.mark.audit
 class RetainedTest(unittest.TestCase):
     def test_records_recompute(self) -> None:
         ps.check_cmd(RETAINED)

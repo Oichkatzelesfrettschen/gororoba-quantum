@@ -9853,6 +9853,19 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/po175_sector.py check --out docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector",
+      "name": "core-tess-po175-sector",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/joint.json",
+        "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/localize.json",
+        "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/displaced-reading.json",
+        "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/orbit-distance.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
       "name": "core-tess-gls-bins",
       "seconds": 17,

@@ -90,3 +90,11 @@ The import now leaves the package's directory out, a test holds it, and the sect
 | One PO175 test file was not run | Run, passes |
 | List each test finding | Done, above |
 | Search for digests of the rewritten files | Done; see the commit that adds this table |
+
+## Hosted round (Codex)
+
+| Finding | Disposition |
+| --- | --- |
+| Replays of retained records run in the nightly workflow | Fixed: they carry the audit marker, gate `core-tess-po175-sector` runs the check, and a synthetic test covers the comparison |
+| The three sectors are filtered one after another | Fixed: one pool item a sector; reproduce, peaks, explore and localize rewrite every retained table byte for byte |
+| A sector without a calibration stops the coverage by flux | Fixed: counts stay and the coverage is absent, with a test |
