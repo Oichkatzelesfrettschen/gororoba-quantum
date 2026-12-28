@@ -120,6 +120,8 @@ def test_code_edited_after_the_start_and_files_of_another_layout_are_not_used(pl
     monkeypatch.setattr(reuse, "STARTED", 0)
     reuse.maps(work, [task], files)
     require(not (place / "store").exists())
+    monkeypatch.setattr(reuse, "_files", lambda path: [place / "gone.py"])
+    require(reuse.edited(work))
     monkeypatch.undo()
     monkeypatch.setenv("GOROROBA_MAP_STORE", str(place / "store"))
     kept = [np.array(reuse.maps(work, [task], files)[0][0])]

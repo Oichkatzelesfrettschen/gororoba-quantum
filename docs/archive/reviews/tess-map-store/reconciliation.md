@@ -79,3 +79,14 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | A changed file can carry an old modification time | Advisor | fixed: the time of the inode's last change is read |
 | Other digests may bind the changed files | Advisor | checked: no record of this repository or gororoba-open binds the former bytes of any of them |
 | One key from every entry, on the final code | Advisor | shown again for the imported and the directly run stack |
+
+## Read of the last fixes (agy `gemini-helium-medium`, head d38c72fc5)
+
+| Finding | Disposition |
+|---|---|
+| A source file deleted during a run stops the store's check with an error | fixed: the store stays unused, with a test |
+| A new file that enters a starred import, or hides a module, during a run is not seen | boundary: the running process has already loaded its modules, and the next one reads the imports anew |
+| The bisection keeps an absolute error of 7e-19 of the orbit's size, so times near zero have few right digits | boundary: the place is wrong by that share of the size |
+| The Stumpff functions lose digits just above their series, 9e-13 | boundary: far below the 1e-6 of the claim |
+| Stored files of other number types or of no size are accepted | boundary: this module alone writes the store |
+| Some assertions passed before the fixes | agree: they cover rows that had no test |
