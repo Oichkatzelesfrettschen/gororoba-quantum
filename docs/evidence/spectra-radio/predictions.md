@@ -40,3 +40,32 @@ its spectrum, preferring one with a velocity from a second telescope. An addendu
 convention, its frame and the numeric tolerance, and is pushed before the spectrum is downloaded. The compared
 estimator is the one that matches the catalog's definition. The allowed difference is
 2 sqrt(sigma_measured^2 + sigma_catalog^2), after both values are in one convention and frame.
+
+## Addendum: the galaxy, before its spectrum is downloaded
+
+Catalogs read so far: the Northern HIPASS Catalog (VizieR VIII/89 from the CfA mirror, Wong et al. 2006; sha256
+`e0ef72a46e5cc1cf2ba92d33c927363e28354ac013702e4f90cbcfa4eb4b6802`) and the ALFALFA alpha.100 table
+(`a100.code12.table2.190808.csv`; sha256 `a029d2786d0c41098777f1c2a17d2a4c993d1654a5144618b7998a537d6bdcd6`). No
+spectrum has been downloaded or plotted.
+
+Selection from the two catalogs alone: northern HIPASS sources with quality 1, not confused, not extended, one
+unambiguous 50 percent velocity above 1000 km/s and exactly one high-quality ALFALFA source within 3 arcmin (297
+sources); the one with the highest HIPASS peak flux. It is HIPASS J0249+02 (ALFALFA AGC 2302, catalog name 389-024).
+
+- Spectrum: the HIPASS spectrum server of the Australia Telescope National Facility,
+  `https://www.parkes.atnf.csiro.au/cgi-bin/multi/release/`, at RA 02 49 06.4, Dec +02 08 27, frequency axis, no
+  Hanning smoothing. The nearest pixel of its 8 arcmin grid is served. Its help page states: barycentric frame,
+  optical (cz) velocity, 13.2 km/s channels, resolution 18 km/s; users acknowledge the facility and cite Barnes et al.
+  2001 (MNRAS 322, 486).
+- Channels used: optical velocity 300 to 4000 km/s, which leaves out Galactic HI. Line window: the Northern HIPASS
+  profile limits, 1047.8 to 1167.3 km/s. Record: optical convention, barycentric frame.
+- Northern HIPASS velocity (midpoint of the 50 percent width, optical cz, barycentric): 1104.7 km/s. The catalog states
+  no error per source, so sigma_catalog is half a channel, 6.6 km/s. It comes from the same survey data as the spectrum,
+  so agreement checks the code and is no independent measurement.
+- ALFALFA velocity (Arecibo, profile midpoint, optical cz, heliocentric): 1104 km/s, sigma_catalog 1 km/s (half of its
+  width error, 2 km/s). This is an independent measurement by a second telescope. Heliocentric and barycentric differ by
+  about 0.01 km/s, which is neglected.
+- Prediction 3: the measured 50 percent midpoint lies within 2 sqrt(sigma_measured^2 + 6.6^2) of 1104.7 km/s and within
+  2 sqrt(sigma_measured^2 + 1^2) of 1104 km/s. A refusal, or either difference beyond its bound, counts against it.
+- Flux and width are reported beside the catalog values and carry no prediction, since the served pixel is off the
+  source.
