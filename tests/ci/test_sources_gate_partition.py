@@ -395,6 +395,7 @@ def test_no_gate_source_imports_a_package_module_under_a_second_name() -> None:
     that puts the package directory on its path and `gororoba_quantum.parallel` to one that imports it through the
     package, and the gate's sources take the first form."""
     package = {path.stem for path in (ROOT / "gororoba_quantum").glob("*.py")} - {"__init__"}
+    package |= {path.parent.name for path in (ROOT / "gororoba_quantum").glob("*/*.py")}
     texts = {source: (ROOT / source).read_text(encoding="utf-8") for source in gate_sources()}
     _same(modules_imported_under_two_names(texts, package), {})
     bare = {"a.py": "import parallel\n"}
@@ -402,6 +403,7 @@ def test_no_gate_source_imports_a_package_module_under_a_second_name() -> None:
         "def f():\n    from gororoba_quantum.parallel import ordered_map\n",
         "from gororoba_quantum import parallel as p\n",
         "import gororoba_quantum.parallel\n",
+        "from gororoba_quantum.parallel.inner import x\n",
     ):
         _same(modules_imported_under_two_names(bare | {"b.py": second}, {"parallel"}), {"parallel": ("a.py", "b.py")})
     for second in (

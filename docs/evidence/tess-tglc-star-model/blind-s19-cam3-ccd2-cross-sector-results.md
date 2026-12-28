@@ -6,9 +6,7 @@ forward and 0.35 time reversed among 1,312 places, both predictions of the recor
 applies. At the 16 registered places the cutout recovers 12 of 16 injections at 0.50 e/s, 10 of 16 at 0.40 e/s
 and 5 of 16 at 0.26 e/s, the flux the cutout read assigns the peak: by the record's rule the read excludes a
 body of 0.50 e/s at 12 of 16 for the tracks injected and is undecided below it. Two exploratory controls at the
-family's own place, made after the read, agree: with a body subtracted along a member's track, the pixels left
-are an unlikely noise draw at 0.50 e/s (6 of 16 tracks below the 1 percent rank, 13 below the 5 percent rank)
-and an ordinary one at 0.26 e/s (none below the 5 percent rank).
+family's own place, made after the read, exclude no flux read and leave that statement as it is.
 
 ## Runs
 
@@ -91,6 +89,9 @@ By Chebyshev distance from the family's place (median, 90th and 99th percentile,
 - The first outside reader replayed the read on the CPU and reports the same 170 bins at every pixel and every
   stacked pixel at least 3 px inside the frame, so the cutout's edges do not cause the trend; the rows with the
   saturated column and the stars do. That replay is the reader's and is not rerun here.
+- A registered place is ranked among 1,576 or 1,776 places, which include the high scores near the family's
+  place; the family's place is ranked among 1,312 far places. A score above 3.12 ranks at or below 0.01 at the
+  family's place, above 3.28 at the registered places (16, 16) and (-16, 8), above 3.10 at (16, 0).
 - The seven registered places with dy at or above 8 move the bundle onto those rows and recover 1, 3 and 3 of 7.
   The places of this cutout are therefore not exchangeable, which the record names as a hypothesis, and the
   registered counts mix a quiet band with a contaminated one.
@@ -130,19 +131,27 @@ and its neighbors). The midpoint pixel is the track's own pixel:
 | 0.40 | -1.53 | 0.05 | 0 | 8 |
 | 0.50 | -2.22 | 0.02 | 6 | 13 |
 
-- A body of 0.50 e/s on a member track needs a noise draw below the 1 percent rank on 6 of 16 tracks and below
-  the 5 percent rank on 13; at 0.40 e/s the counts are 0 and 8; at 0.26 e/s and below no track falls under the 5
-  percent rank. The control disfavors 0.50 e/s, leaves 0.40 e/s marginal and does not exclude 0.26 e/s, the
-  same reading as the registered read.
-- Two predictions were stamped before each run and one clause of each failed. The first run ranked the forced
-  score, the largest of 3 by 3 pixels, and predicted at least 8 of 16 tracks below the 1 percent rank at 0.50
-  e/s; it found none at any flux (smallest rank 0.055), because after a subtraction the maximum moves to a
-  corner pixel: the forced score falls by 0.95 at 0.40 e/s where the midpoint falls by 2.62. The second run
-  predicted at most 4 of 16 midpoint scores below the 1 percent rank at 0.50 e/s and found 6. The tables carry
-  both statistics.
-- As observed, every track's midpoint score ranks in the upper part of its far places (0.61 to 0.99 from
-  below), the excess of the ring table again. The far places include the contaminated rows, whose scores are
-  lower, so the ranks from below are too large and the control errs toward not excluding.
+- By the criteria stamped before the runs
+  ([subtracted-own-predictions.txt](blind-s19-cam3-ccd2/cross-sector/20-3-4/subtracted-own-predictions.txt)) the
+  control is inconclusive at 0.50 e/s and excludes no flux. The first record read the forced score, the largest
+  of 3 by 3 pixels (columns `forced` and `p_low_forced`), counted fewer than 8 of 16 tracks below the 1 percent
+  rank at 0.50 e/s as no exclusion, and found 0 at every flux (smallest rank 0.055). The second required 8 or
+  more of 16 midpoint scores below the 1 percent rank for an exclusion and found 6.
+- One clause of each record failed: the first predicted at least 8 at 0.50 e/s, the second at most 4. The
+  second also predicted the cause of the first failure and that clause held: after a subtraction the 3 by 3
+  maximum moves to a corner pixel, so the forced score falls by 0.95 at 0.40 e/s where the midpoint falls by
+  2.62.
+- The midpoint statistic was chosen after the first run and read on the same pixels, so its counts are a
+  description and no test; a test of it needs fresh pixels. The 5 percent column is in neither record. At 0.26
+  e/s and below no track falls under the 1 percent rank by either statistic.
+- As observed (flux 0), every track's midpoint score ranks in the upper part of its far places, 0.61 to 0.99
+  from below. Two neighboring tracks, members 17 and 22, rank at 0.992 and 0.989, upper tails of 0.009 and
+  0.011. They are 2 of the 16 tracks read, of 84 in the family, on a statistic chosen after the result; the
+  registered statistic takes the largest score over all 84 members, ranks it among places, and gives 0.239.
+  hypothesis: the high ranks are the excess of the ring table, which appears in both time directions; the
+  midpoint statistic has no time-reversed run to test that.
+- inferred: the far places include the contaminated rows, whose scores are lower, so the ranks from below are
+  too large and the control errs toward not excluding.
 - Each track is a member's exact track and the body a Gaussian of the search's width. A body between members
   lies within 1 px of one (median 0.24 px); neither control measures that loss.
 
@@ -164,9 +173,9 @@ and its neighbors). The midpoint pixel is the track's own pixel:
 The peak remains the forward maximum of its sector 19 CCD with a chance expectation of 0.59 for a larger one, a
 score carried by the last third of the first orbit, a reversed maximum of its core 6.7 px away, and no detection
 in sector 20. By the registered rule the read excludes a body of 0.50 e/s at 12 of 16 and decides nothing below
-it, and the exploratory subtraction at the family's own place reads the same: 0.50 e/s is disfavored and 0.26
-e/s, the flux the sector 19 cutout assigns the peak, is not excluded. No evidence favors a body, and this
-cutout does not decide whether one of 0.26 e/s is there.
+it. The exploratory controls at the family's own place exclude no flux read: the subtraction is inconclusive at
+0.50 e/s by its stamped criteria and does not exclude 0.26 e/s, the flux the sector 19 cutout assigns the peak.
+No registered statistic favors a body, and this cutout does not decide whether one of 0.26 e/s is there.
 
 Not run: an injection between members; a read of this cutout with the bright pixels masked or a star model
 subtracted, which costs no download and would show whether the bright rows cause the differences between
