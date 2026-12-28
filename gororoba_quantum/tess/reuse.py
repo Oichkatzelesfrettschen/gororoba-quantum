@@ -6,7 +6,6 @@ A stored result is used only under the same code of this repository, array libra
 planted bodies. Stored maps come back read-only.
 """
 
-import ast
 import functools
 import hashlib
 import importlib.util
@@ -24,6 +23,7 @@ from typing import Any
 
 import numpy as np
 
+import module_files
 import parallel
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,41 +36,18 @@ def folder() -> Path | None:
     return Path(name).expanduser() if name else None
 
 
-def _origin(name: str) -> Path | None:
-    """The file of a module of this repository, or None for any other module."""
-    try:
-        spec = importlib.util.find_spec(name)
-    except (ImportError, ValueError, AttributeError):
-        return None
-    if spec is None or not spec.has_location or spec.origin is None:
-        return None
-    path = Path(spec.origin).resolve()
-    return path if path.is_relative_to(ROOT) and "site-packages" not in path.parts and path.is_file() else None
-
-
-def _read_with_imports(path: Path, package: str, seen: dict[str, bytes]) -> None:
-    """Collect a file and each file of this repository that its import statements name, at any depth."""
-    label = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
-    if label in seen:
-        return
-    seen[label] = path.read_bytes()
-    for node in ast.walk(ast.parse(seen[label])):
-        if isinstance(node, ast.Import):
-            wanted = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            base = importlib.util.resolve_name("." * node.level + (node.module or ""), package or None)
-            wanted = [base, *(f"{base}.{alias.name}" for alias in node.names)]
-        else:
-            continue
-        for name in wanted:
-            parts = name.split(".")
-            for depth in range(1, len(parts) + 1):
-                inner = ".".join(parts[:depth])
-                found = _origin(inner)
-                if found is None:
-                    break
-                is_package = found.name == "__init__.py"
-                _read_with_imports(found, inner if is_package else inner.rpartition(".")[0], seen)
+def _files(path: Path) -> list[Path]:
+    """A file and every file of this repository that its imports can run, at any depth."""
+    places = [place for place in (Path(entry).resolve() for entry in sys.path) if place.is_relative_to(ROOT)]
+    places = [place for place in places if "site-packages" not in place.parts]
+    seen: set[Path] = set()
+    waiting = [path.resolve()]
+    while waiting:
+        found = waiting.pop()
+        if found not in seen:
+            seen.add(found)
+            waiting += module_files.imported_files(found, places)
+    return sorted(seen)
 
 
 @functools.cache
@@ -81,11 +58,12 @@ def source(function: Callable[..., Any]) -> str:
     path = inspect.getsourcefile(function)
     if path is None:
         raise ValueError(f"no source file for {function!r}")
-    seen: dict[str, bytes] = {}
-    package = getattr(sys.modules.get(function.__module__), "__package__", None) or ""
-    _read_with_imports(Path(path).resolve(), package, seen)
+    root = ROOT.resolve()
+    seen = [
+        (str(f.relative_to(root)) if f.is_relative_to(root) else f.name, f.read_bytes()) for f in _files(Path(path))
+    ]
     versions = [(name, metadata.version(name)) for name in LIBRARIES if importlib.util.find_spec(name)]
-    plain = (sorted(seen.items()), sys.version, versions, function.__qualname__)
+    plain = (seen, sys.version, versions, function.__qualname__)
     return hashlib.sha256(repr(plain).encode()).hexdigest()
 
 
