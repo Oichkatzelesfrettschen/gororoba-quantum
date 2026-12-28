@@ -61,3 +61,19 @@ by slot. No parameter is fitted.
 - D1. The mean error product between meshes of one slot falls from 0.0028 to below 0.0014.
 - D2. As a control, the `t_out` values taken in reverse order of the modes leave it above 0.0014.
 - Falsifier of "output efficiency makes the slot error": D1 fails. If D2 fails too, the division acts for another reason.
+
+## Part E: does the division by `t_out` hold on other days?
+
+Part D rests on nine jobs of one day. The bdsc jobs of 2026-10-22 to 2026-10-24 also sent an empty mitigation list,
+and their superposition settings have an ideal share of 1/2 between output modes 0 and 12. Each job has its own
+`t_out`.
+
+Known before this part: a reader reported a mean error of +0.092 for one of these jobs (2026-10-22, 16:00 UTC), and
+its `t_out` predicts a shift of +0.025 only. The `t_out` values of all jobs were read. No other share was.
+
+Method: per job, the mean error over its meshes of the share of mode 0, the shift t0 / (t0 + t12) - 1/2 that `t_out`
+predicts, and the mean error after each count is divided by its `t_out`. No parameter is fitted before the comparison.
+
+- E1. Over the jobs the least-squares slope of the raw mean error on the predicted shift lies between 0.5 and 1.5.
+- E2. The division lowers the rms over jobs of the mean error by at least 30 percent.
+- Falsifier of "divide a `[]` job by `t_out` first" as a rule: E2 fails. It then stays a finding of one day.
