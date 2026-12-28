@@ -204,5 +204,5 @@
  "method": "Positive margin inside the half-pixel boundary. Arcseconds use the FITS plate scale.",
  "predictions_sha256": "453f87d2f3489e31b588149525a0658e56194b7e278f468858ce465982e5c04c",
  "scope": "Fixed ZTF position at the exposure midpoint. Geometry only. No flux or depth measurement.",
- "track_sha256": "410f70404278421d1d924fb3ec68c538b182d775b8d8371539fa5f067a31860a"
+ "track_sha256": "15fb33fb0bc1249ca3a59dbd1fd7fe5a865223bfce4ea5afffaf14ed374cb93f"
 }

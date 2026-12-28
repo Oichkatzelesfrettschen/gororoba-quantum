@@ -21,14 +21,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import blind_s19_ccd4_sdss as d  # noqa: E402  # isort: skip
 
+from tess import orbit_score  # noqa: E402  # isort: skip
+
 z, fit = d.z, d.fit
 SCALE = np.array([1, 1, 1, 1e-3, 1e-3, 1e-3])
 HALF, FINE = 5.0, 0.5
 TICKS = np.arange(-HALF, HALF + FINE / 2, FINE)
 # Index 15 of draw-2026-12-26T190001Z.json.
 SEED, STEPS = 1414, 60000
-# Cost of an orbit that puts an image outside its stamp: far above any other, and finite for the line searches.
-REFUSED = 1e9
+REFUSED = orbit_score.REFUSED
 
 
 def reference(cutouts):
@@ -73,7 +74,7 @@ def ztf_stamps(frames, old, best, ways):
         when = Time(times + 2457000.0, format="jd", scale="utc")
         base, change = moves(best, ways, when, d.site_of(when, "palomar"), project)
         tasks = [(store / "frames", r, path[i], z.season_code.HALF, corner, []) for i, r in enumerate(rows)]
-        maps = z.parallel.ordered_map(z.stack.frame_maps, tasks, min_items=2)
+        maps = z.stack.all_maps(tasks)
         for group in z.stack.nights_of(rows):
             have = [i for i in group if maps[i] is not None and maps[i][1][z.season_code.HALF, z.season_code.HALF] > 0]
             if not have:
@@ -154,22 +155,13 @@ def stamps(frames, old, cutouts, work, out):
 
 class Images:
     def __init__(self, held, use):
-        self.change = held["change"][use]
+        self.change = held["change"][use].astype(float)
         self.maps = [np.array([spline_filter(m, order=3) for m in held[k][use]]) for k in ("top", "weight")]
-        self.index = np.arange(use.sum())[:, None, None]
 
     def sums(self, q):
         """Each image's numerator and weight at the orbit's place, by cubic B-splines; None if one leaves its stamp."""
-        at = (self.change @ q)[:, ::-1] / FINE + HALF / FINE
-        low = np.floor(at).astype(int)
-        inside = ((low >= 1) & (low < len(TICKS) - 2)).all(1)
-        if not inside.all():
-            return None
-        t = at - low
-        w = np.stack([(1 - t) ** 3, 3 * t**3 - 6 * t**2 + 4, -3 * t**3 + 3 * t**2 + 3 * t + 1, t**3], -1) / 6
-        rows, cols = (low[:, k, None] + np.arange(-1, 3) for k in (0, 1))
-        both = w[:, 0, :, None] * w[:, 1, None, :]
-        return [(m[self.index, rows[:, :, None], cols[:, None, :]] * both).sum((1, 2)) for m in self.maps]
+        read = orbit_score.each_image(self.change, *self.maps, q, FINE)
+        return None if np.isnan(read).any() else read
 
     def cost(self, q):
         read = self.sums(q)

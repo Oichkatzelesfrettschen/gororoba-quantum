@@ -230,7 +230,7 @@ def season_map(work, rows, bodies, corner=None):
         (work / "frames", r, path[i], HALF, corner, [(tuple(path[i] + b), MAGNITUDE) for b in bodies])
         for i, r in enumerate(rows)
     ]
-    maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+    maps = stack.all_maps(tasks)
     top, weight, moment, used = np.zeros((2 * HALF + 1,) * 2), np.zeros((2 * HALF + 1,) * 2), 0.0, 0
     for group in stack.nights_of(rows):
         have = [i for i in group if maps[i] is not None and maps[i][2] > 0]
