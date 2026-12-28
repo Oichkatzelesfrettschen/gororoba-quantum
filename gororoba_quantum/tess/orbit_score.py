@@ -23,7 +23,7 @@ REFUSED = 1e9
 
 def reference(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
     """The score of each trial, one trial at a time."""
-    change, top, weight, trials = _checked(change, top, weight, trials, 2)
+    change, top, weight, trials = _checked(change, top, weight, trials, 2, step)
     middle, size = (top.shape[1] - 1) / 2, top.shape[1]
     index = np.arange(len(change))[:, None, None]
     out = np.empty(len(trials))
@@ -112,8 +112,10 @@ _compiled: Any = None if numba is None else numba.njit(parallel=True, cache=Fals
 _compiled_each: Any = None if numba is None else numba.njit(cache=False)(_each)
 
 
-def _checked(change: Any, top: Any, weight: Any, trials: Any, axes: int) -> list[Any]:
+def _checked(change: Any, top: Any, weight: Any, trials: Any, axes: int, step: float) -> list[Any]:
     """The arrays as C-ordered float64; a wrong shape would let the compiled loop read past an array."""
+    if not (math.isfinite(step) and step > 0):
+        raise ValueError("the step of a stamp must be a positive number")
     out = [np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, trials)]
     images, size = out[1].shape[0], out[1].shape[-1]
     if out[1].shape != (images, size, size) or out[2].shape != out[1].shape:
@@ -127,7 +129,7 @@ def _checked(change: Any, top: Any, weight: Any, trials: Any, axes: int) -> list
 
 def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads: int = 1) -> Any:
     """The score of each trial on the given number of threads."""
-    change, top, weight, trials = _checked(change, top, weight, trials, 2)
+    change, top, weight, trials = _checked(change, top, weight, trials, 2, step)
     if _compiled is None:
         return reference(change, top, weight, trials, step)
     before = numba.get_num_threads()
@@ -141,5 +143,5 @@ def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads:
 def each_image(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
     """Numerator and weight of every image at one trial's place, as two rows; NaN where the image's stamp ends."""
     work = _each if _compiled_each is None else _compiled_each
-    change, top, weight, q = _checked(change, top, weight, q, 1)
+    change, top, weight, q = _checked(change, top, weight, q, 1, step)
     return work(change, top, weight, q, step)

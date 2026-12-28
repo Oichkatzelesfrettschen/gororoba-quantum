@@ -85,6 +85,53 @@ def test_stored_maps_hold_no_file_open_and_a_failed_write_leaves_nothing(place, 
     require(not list((place / "store").rglob("*.part")))
 
 
+def test_the_key_holds_versions_paths_package_files_and_types(place, monkeypatch, tmp_path):
+    def fresh():
+        reuse.source.cache_clear()
+        return reuse.key(work, 1, [place / "a"])
+
+    first = fresh()
+    with monkeypatch.context() as patch:
+        patch.setattr(reuse.metadata, "version", lambda name: "0")
+        require(fresh() != first)
+    with monkeypatch.context() as patch:
+        patch.setattr(reuse.sys, "version", "0")
+        require(fresh() != first)
+    require(reuse.key(work, 1, [place / "none"]) != reuse.key(work, 1, [place / "x" / "none"]))
+    require(reuse._plain({1: "a"}) != reuse._plain({"1": "a"}))
+    pairs = [np.zeros(1, np.dtype([(name, "<f8")])) for name in "ab"]
+    require(reuse._plain(pairs[0]) != reuse._plain(pairs[1]))
+    monkeypatch.setattr(reuse, "ROOT", tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    (tmp_path / "store_pack").mkdir()
+    (tmp_path / "store_pack" / "__init__.py").write_text("SCALE = 1\n")
+    (tmp_path / "store_pack" / "maker.py").write_text("def make(task):\n    return None\n")
+    maker = importlib.import_module("store_pack.maker")
+    reuse.source.cache_clear()
+    before = reuse.key(maker.make, 1, [])
+    (tmp_path / "store_pack" / "__init__.py").write_text("SCALE = 2\n")
+    reuse.source.cache_clear()
+    require(reuse.key(maker.make, 1, []) != before)
+    reuse.source.cache_clear()
+
+
+def test_code_edited_after_the_start_and_files_of_another_layout_are_not_used(place, monkeypatch):
+    task = (place / "a", 2.0)
+    monkeypatch.setattr(reuse, "STARTED", 0)
+    reuse.maps(work, [task], files)
+    require(not (place / "store").exists())
+    monkeypatch.undo()
+    monkeypatch.setenv("GOROROBA_MAP_STORE", str(place / "store"))
+    kept = [np.array(reuse.maps(work, [task], files)[0][0])]
+    path = next((place / "store").rglob("*.npy"))
+    for wrong in (np.asfortranarray(np.arange(18.0).reshape(2, 3, 3)), np.zeros((1, 3, 3)), np.zeros(())):
+        np.save(path, wrong)
+        require(np.array_equal(reuse.maps(work, [task], files)[0][0], kept[0]))
+    with path.open("wb") as f:
+        np.lib.format.write_array(f, np.zeros((2, 3, 3)), version=(2, 0))
+    require(np.array_equal(reuse.maps(work, [task], files)[0][0], kept[0]))
+
+
 def calls(folder):
     return len((folder / "calls").read_text())
 
@@ -136,7 +183,11 @@ def test_a_place_that_is_no_number_or_on_the_edge_is_refused_and_a_wrong_shape_s
             slow = orbit_score.reference(change, top, weight, np.array([[value]]), 0.5)
         require(slow[0] == orbit_score.REFUSED)
         require(orbit_score.score(change, top, weight, np.array([[value]]), 0.5)[0] == orbit_score.REFUSED)
-        require(np.isnan(orbit_score._each(change, top, weight, np.array([value]), 0.5)).all())
+        for one in (orbit_score._each, orbit_score.each_image):
+            require(np.isnan(one(change, top, weight, np.array([value]), 0.5)).all())
+    for step in (0.0, -0.5, np.inf, np.nan):
+        with pytest.raises(ValueError):
+            orbit_score.score(change, top, weight, np.array([[0.0]]), step)
     with pytest.raises(ValueError):
         orbit_score.score(change, top[:, :, :15], weight[:, :, :15], np.array([[3.5]]), 0.5)
     with pytest.raises(ValueError):

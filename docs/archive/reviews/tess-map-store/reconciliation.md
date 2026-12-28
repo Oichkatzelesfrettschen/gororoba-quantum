@@ -9,7 +9,7 @@ other's report.
 | A new SciPy or Astropy leaves the key unchanged | both | fixed: the key holds the versions of NumPy, SciPy and Astropy |
 | A file swapped at equal size and time leaves the key unchanged | both | fixed: the inode and the time of its last change are in the key, with a test |
 | Two folders with equal file names share a file state | iceman | fixed: the key holds the path |
-| Code edited while a process runs is not seen | iceman | boundary: a running process also runs the code it loaded; the docstring says so |
+| Code edited while a process runs is not seen | iceman | fixed after the T3 read below: the store stays unused then |
 | Each stored map holds a file open | agy | fixed: the maps are read without an open file, with a test |
 | Stored maps are read-only | agy | boundary: stated in the docstring and tested |
 | A failed write leaves a partial file | agy | fixed, with a test |
@@ -18,7 +18,7 @@ other's report.
 | Stamps that are not square read past the array | agy | fixed: wrong shapes stop with an error, with a test |
 | Rounding decides a place within one unit in the last digit of the edge | agy | boundary: any hard edge has it, and the retained fits lie inside |
 | The solver stops too early on orbits below 1e-14 au | agy | fixed: the tolerance follows the size of the orbit, with a test |
-| Digits are lost over ten million periods | agy | fixed: whole periods are taken off first, tested at 1,000 periods |
+| Digits are lost over ten million periods | agy | fixed: whole periods are taken off first, tested at ten million periods |
 | No times at all stop the solver | agy | fixed, with a test |
 | The place is wrong by 1.3e-5 after 10.3 periods at eccentricity 0.99999 | iceman | refuted: the analytic place of REBOUND agrees to 2.5e-11, so the reader's numerical integration carried the error |
 | A single number as time stops the solver | iceman | boundary: every caller passes an array |
@@ -51,3 +51,22 @@ After the fixes the five-case fit and the place-error scan print the retained te
 | Orbit tables differ in some digits | 14 of 2,400 numbers of joint-orbits.tsv and 3 of 2,400 of revised-orbits.tsv, by at most 2.2e-12; the retained files stay, and no record pins their digests |
 | Rebuilt image stamps | the places move by at most 2e-6 arcsec, since the reference fit takes numerical derivatives of rounded places. The fit of the rebuilt stamps gives the same axes and errors; only the difference between chain halves changes, 0.11 to 0.02 sigma |
 | The suite host may lack Numba | it does, so the compiled form is tested on the build host alone |
+
+## T3 readers on head 7261a2406
+
+agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, each without the other's report.
+
+| Finding | Raised by | Disposition |
+|---|---|---|
+| survey-response/archive-support.json binds three changed scripts by digest, and three records bind that file | agy | fixed: the four records are refreshed; every other field is unchanged |
+| The key misses the initializer of the function's own package | both | fixed, with a test |
+| Code edited during a run can store an old map under the new key | deepseek | fixed: a run whose code changed after its start uses no store, with a test |
+| A file written by column, or of another shape, is read wrongly | both | fixed: refused and made again, with a test |
+| Versions, paths and package files had no test | deepseek | fixed: each is tested |
+| The keys 1 and "1", and record types that differ in field names alone, look the same | agy | fixed, with a test |
+| Every stored map is loaded twice | agy | fixed |
+| A step of zero, infinity or less is accepted | both | fixed, with a test |
+| The solver leaves 1e-6 beyond a billion periods and within 1e-10 of a parabola | both | boundary: stated in the docstring for the periods; near a parabola the rounding of the state itself decides the place |
+| A state that is no number runs 60 steps before it fails | agy | fixed: refused at once |
+| Threads that call score with different thread counts, and an image replaced while it is read | both, as suspicion | boundary: no caller does the first, and the archive images are written once |
+| The record names 1,000 periods where the test uses ten million | both | fixed |

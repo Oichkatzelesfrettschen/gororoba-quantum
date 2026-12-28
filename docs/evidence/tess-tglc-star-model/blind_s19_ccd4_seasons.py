@@ -90,10 +90,10 @@ def bracketed(r, k, radial, alpha, t):
 
 
 def kepler(place, velocity, dt):
-    """Places of a bound orbit after dt days, by universal variables."""
+    """Places of a bound orbit after dt days, by universal variables; to 1e-6 of its size within a billion periods."""
     r, k = np.linalg.norm(place), math.sqrt(GM)
     radial, alpha = place @ velocity / r, 2 / r - velocity @ velocity / GM
-    if alpha <= 0:
+    if not 0 < alpha < math.inf:
         raise ValueError("the orbit is not bound")
     # Whole periods are taken off, since over many of them the two large terms of the last line cancel.
     dt, period, size = np.asarray(dt, float), 2 * math.pi / (k * alpha**1.5), alpha**-0.5

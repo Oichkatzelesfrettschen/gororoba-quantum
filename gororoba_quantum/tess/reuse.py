@@ -16,6 +16,7 @@ import os
 import pickle
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Sequence
 from importlib import metadata
 from pathlib import Path
@@ -28,6 +29,7 @@ import parallel
 
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARIES = ("numpy", "scipy", "astropy")
+STARTED = time.time_ns()
 
 
 def folder() -> Path | None:
@@ -41,7 +43,7 @@ def _files(path: Path) -> list[Path]:
     places = [place for place in (Path(entry).resolve() for entry in sys.path) if place.is_relative_to(ROOT)]
     places = [place for place in places if "site-packages" not in place.parts]
     seen: set[Path] = set()
-    waiting = [path.resolve()]
+    waiting = [path.resolve(), *module_files.entry_files(path, places)]
     while waiting:
         found = waiting.pop()
         if found not in seen:
@@ -50,11 +52,17 @@ def _files(path: Path) -> list[Path]:
     return sorted(seen)
 
 
+def edited(function: Callable[..., Any]) -> bool:
+    """Whether a file the function runs changed after this process started, which may then run the older text."""
+    path = inspect.getsourcefile(function)
+    return path is None or any(f.stat().st_mtime_ns > STARTED for f in _files(Path(path)))
+
+
 @functools.cache
 def source(function: Callable[..., Any]) -> str:
     """Digest of the function's file, of the repository's files it imports, and of the versions it runs on.
 
-    Read once a process: code edited while a process runs belongs to the next one."""
+    Read once a process."""
     path = inspect.getsourcefile(function)
     if path is None:
         raise ValueError(f"no source file for {function!r}")
@@ -85,11 +93,11 @@ def key(function: Callable[..., Any], task: Any, files: Sequence[Path]) -> str:
 def _plain(value: Any) -> Any:
     """The value with arrays as bytes and mappings in key order, so that equal tasks pickle alike."""
     if isinstance(value, np.ndarray):
-        return ("array", value.dtype.str, value.shape, value.tobytes())
+        return ("array", repr(value.dtype.descr), value.shape, value.tobytes())
     if isinstance(value, np.generic):
         return _plain(np.asarray(value))
     if isinstance(value, dict):
-        return ("dict", [(str(k), _plain(value[k])) for k in sorted(value, key=str)])
+        return ("dict", sorted(((_plain(k), _plain(v)) for k, v in value.items()), key=repr))
     if isinstance(value, (list, tuple)):
         return (type(value).__name__, [_plain(v) for v in value])
     return (type(value).__name__, repr(value))
@@ -100,7 +108,9 @@ def _mapped(path: Path) -> Any:
     with path.open("rb") as f:
         if np.lib.format.read_magic(f) != (1, 0):
             raise ValueError(f"{path.name} is no file this module writes")
-        shape, _, dtype = np.lib.format.read_array_header_1_0(f)
+        shape, by_column, dtype = np.lib.format.read_array_header_1_0(f)
+        if by_column or len(shape) < 2 or shape[0] != 2:
+            raise ValueError(f"{path.name} is no file this module writes")
         start = f.tell()
         pages = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ, trackfd=False)
     return np.frombuffer(pages, dtype, count=math.prod(shape), offset=start).reshape(shape)
@@ -139,18 +149,19 @@ def _one(item: tuple[Callable[..., Any], Any, Path]) -> None:
 
 
 def maps(function: Callable[..., Any], tasks: Sequence[Any], files: Callable[[Any], Sequence[Path]]) -> list[Any]:
-    """[function(task) for task in tasks] for a function that returns None or two float32 maps and their mean weight."""
+    """[function(task) for task in tasks] for a function that returns None or two float32 maps and their mean weight.
+
+    The store stays unused when it is off, and when the code changed after the process started."""
     store = folder()
-    if store is None:
+    if store is None or edited(function):
         return parallel.ordered_map(function, tasks, min_items=2)
     names = [key(function, task, files(task)) for task in tasks]
     paths = [store / name[:2] / name for name in names]
-    missing = [(function, task, path) for task, path in zip(tasks, paths, strict=True) if not _load(path)[0]]
-    parallel.ordered_map(_one, missing, min_items=2)
-    out = []
-    for path in paths:
-        held, result = _load(path)
-        if not held:
-            raise OSError(f"the store lost {path.name} during the run")
-        out.append(result)
-    return out
+    found = [_load(path) for path in paths]
+    missing = [k for k, (held, _) in enumerate(found) if not held]
+    parallel.ordered_map(_one, [(function, tasks[k], paths[k]) for k in missing], min_items=2)
+    for k in missing:
+        found[k] = _load(paths[k])
+        if not found[k][0]:
+            raise OSError(f"the store lost {paths[k].name} during the run")
+    return [result for _, result in found]
