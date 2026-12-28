@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+import parallel
 from tess import linear_response
 
 
@@ -51,6 +52,12 @@ def forecast(values, errors, keys, rho):
     return float(fit["flux"][0]), float(grid[index])
 
 
+def evaluate(job):
+    values, errors, keys, rho, held, scale = job
+    estimates = forecast(values, errors, keys, rho)
+    return [float(np.mean(((held - v) / scale) ** 2)) for v in estimates]
+
+
 def run():
     season, band, refs, flux, err = data()
     test = season == 2025
@@ -58,15 +65,19 @@ def run():
     if not test.any() or not np.all(np.isfinite(flux) & np.isfinite(err) & (err > 0)):
         raise ValueError("invalid transfer data")
     report = {"joined": len(season), "test": int(test.sum()), "train": int(train.sum())}
+    jobs = []
+    targets = []
     for label in ("g", "r", "common"):
         use = train if label == "common" else train & (band == label)
         select = test if label == "common" else test & (band == label)
         entry = {"train": int(use.sum()), "test": int(select.sum()), "training_groups": len(np.unique(refs[use]))}
         if use.any() and select.any():
             for rho in (0.0, 0.1):
-                estimates = forecast(flux[use], err[use], refs[use], rho)
-                entry[str(rho)] = [float(np.mean(((flux[select] - v) / err[select]) ** 2)) for v in estimates]
+                jobs.append((flux[use], err[use], refs[use], rho, flux[select], err[select]))
+                targets.append((label, str(rho)))
         report[label] = entry
+    for (label, key), scores in zip(targets, parallel.ordered_map(evaluate, jobs, min_items=2), strict=True):
+        report[label][key] = scores
     return report
 
 

@@ -163,3 +163,10 @@ cecdbbbe88531f14b024b433207002a1e7bf74086598a733edab428f4149271c  Distant.txt
 The seven commands took 16, 8, 100, 2, 3, 4 and 1 seconds respectively
 in 2 GiB scopes with 600-second timeouts. Peak memory in KiB was
 363596, 546076, 449508, 186976, 200768, 2077608 and 31376.
+
+The crossed replay with the search implementation from aff86d69e gives
+byte-identical JSON. The 33 targeted tests also pass on that combination.
+The two-body control takes 22 to 28 ms after imports. Forecasting the
+season serially takes 152 to 163 ms. Dispatching its six independent
+fits through the process pool reproduces the same JSON within one second
+at 94380 KiB peak memory.
