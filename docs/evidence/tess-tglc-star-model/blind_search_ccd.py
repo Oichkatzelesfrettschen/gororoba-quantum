@@ -1622,13 +1622,21 @@ def projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, centre, bat
         yield from zip(block, np.rint(pixels - centre).astype(int), strict=True)
 
 
-def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None, batch_wcs=False):
+def east_velocity(direction, distance, arcsec_per_day):
+    """Residual tangential velocity at the injection epoch in au per day."""
+    east, _ = s19._tangent(direction)
+    return distance * np.deg2rad(arcsec_per_day / 3600.0) * east
+
+
+def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None, batch_wcs=False, *, grid7_rates=None):
     """The PreparedCore of core i, j for the modes that share preparation_key(mode): the cube with the mode's edits,
     its background, the matched filter, the score images and the distinct trial tracks."""
     import json
 
     from astropy.io import fits
 
+    if grid7_rates is not None and mode != "grid7":
+        raise ValueError("residual rates require grid7")
     check_field(binned)
     record = json.loads((Path(binned) / "bins.json").read_text())
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
@@ -1652,10 +1660,17 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None, batch
         per_flux = 1.0 / float(centre_kernel(grid).sum())
         unit = GRID7_UNIT_FLUX if mode == "grid7" else WD81_FLUX
         place = {"flux": flux_injections, "grid": grid_injections, "grid7": grid7_injections}[mode]
-        for col, row, factor, delta in place(c0, r0):
+        sites = place(c0, r0)
+        if grid7_rates is not None:
+            if set(grid7_rates) != {(x, y) for x, y, *_ in sites}:
+                raise ValueError("expected one residual rate per grid7 site")
+            if not all(np.isfinite(rate) for rate in grid7_rates.values()):
+                raise ValueError("nonfinite residual rate")
+        for col, row, factor, delta in sites:
             pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
-            track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
+            velocity = np.zeros(3) if grid7_rates is None else east_velocity(n_inj, delta, grid7_rates[col, row])
+            track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, velocity))
             cube = s19.inject(cube, grid, times, [track], factor * unit * per_flux)
     if mode == "inject":
         for col, row, factor, delta in injections(c0, r0):
