@@ -51,8 +51,8 @@ Unavailable or invalid fits return the raw estimate.
 
 The [calibration record](pixel_localization.json) supplies 41 blank maxima.
 An inclusive upper rank at most 0.05 requires beating the second largest.
-A qualifying blank at the target vetoes the site. Complete sites reuse
-the pooled maxima. When support changes, each control receives the
+A qualifying blank at the target vetoes the site. Complete sites with all 24 reference bins reuse
+the pooled maxima. With different support, each control receives the
 target mask and projected bank and must retain the same bins. The rank
 step is 1/42. Reusing backgrounds and masks limits the interpretation
 of these ranks as probabilities.
@@ -75,7 +75,7 @@ Five valid corrections exceed the limit. Only site 25 gains a hit against
 the previous rule. Omitting that site erases the gain. Relative to raw,
 site 19 gains two hits, site 12 loses two and site 14 loses one.
 At site 14 a correction of only 0.14274 pixel/day moves an error of
-0.44922 to 0.58425. Limiting the step cannot bound error relative to
+0.44922 to 0.58424. Limiting the step cannot bound error relative to
 an unknown truth. Holding the choices fixed and scoring at 0.50 gives
 131 raw and 132 limited hits. At 0.60 the counts are 138 and 136.
 The loss function changes which estimate wins.

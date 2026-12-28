@@ -65,6 +65,7 @@ MATCHED = {
     "guarded": "2e11742795960c5991f12229be0b6869c24a901b05d71abed771dcbd1b4e748b",
 }
 COHORTS = {"held": HELD, "guarded": GUARDED}
+POOLED_BINS = tuple(range(16, 40))
 RECORDS = {
     "held": "9d2377d05ebd6ca73218bd36bdedf1c5932fe72dae308a657ebbd7715d01c7f6",
     "guarded": "ea77d8f7ec179134d1f06be87ea686d610a33a38824c65dc7a7513cc9131a50d",
@@ -148,8 +149,7 @@ def process(job):
         require(not old["available"], "lost complete patch")
         return masked_site(meta, "unavailable")
     require(null == detect(baseline, times, binned), "zero score changed")
-    if old["available"] and old["bins"] == null["bins"]:
-        require(null["bins"] == list(range(16, 40)), "pooled control support")
+    if old["available"] and old["bins"] == null["bins"] == list(POOLED_BINS):
         require(null["huber"] == old["huber"], "full blank changed")
     else:
         controls = []
@@ -165,6 +165,7 @@ def process(job):
         path = sources[truth] + pt.PHASES[truth]
         frames = pt.plant(original, path[:-1], vc.BRIGHT, width)
         row = detect(px.combine(frames, labels, mask), times, binned)
+        require(row is not None, "changed paired support")
         row.update(truth=truth, width=width, outcome=px.classify(row, null, controls))
         rows.append(row)
         if row["outcome"] != "detected":
@@ -246,7 +247,7 @@ def replay(root, cohort, *, match_banks=False):
     mp.require(calinputs == record["inputs"], "calibration identity")
     selected = [i for i, r in enumerate(record["nulls"]) if r["available"] and i not in px.HELD]
     require(
-        len(selected) == 41 and all(record["nulls"][i]["bins"] == list(range(16, 40)) for i in selected), "control bins"
+        len(selected) == 41 and all(record["nulls"][i]["bins"] == list(POOLED_BINS) for i in selected), "control bins"
     )
     controls = [record["nulls"][i]["huber"]["score"] for i in selected]
     times, cubes, wcs, inputs, epochs, frames = mp.read_pixels(root, sites=sites, retain=tuple(range(len(sites))))

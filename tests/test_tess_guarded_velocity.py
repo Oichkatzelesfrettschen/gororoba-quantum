@@ -209,13 +209,13 @@ def test_observer_import_restores_path(monkeypatch):
         sys.modules.pop("blind_search_s19", None)
 
 
-@pytest.mark.parametrize("case", ["whole", "partial", "unavailable", "calibration_support"])
+@pytest.mark.parametrize("case", ["whole", "partial", "reduced", "unavailable", "calibration_support"])
 def test_site_decisions(case, monkeypatch):
-    bins = list(range(16, 40))
+    bins = list(range(16, 39 if case == "reduced" else 40))
     cube = np.zeros((56, 2, 2))
     bank = np.zeros((1, 56, 2))
     sources = np.zeros((2, 57, 2))
-    original = {"available": case == "whole", "bins": bins, "huber": {"score": 0.0}}
+    original = {"available": case in ("whole", "reduced"), "bins": bins, "huber": {"score": 0.0}}
     monkeypatch.setattr(gv.px, "detect", lambda *_: (original, None))
     monkeypatch.setattr(gv.pt, "plant", lambda frames, *_: frames)
     monkeypatch.setattr(gv.px, "combine", lambda frames, *_: frames)
@@ -233,7 +233,7 @@ def test_site_decisions(case, monkeypatch):
     result = gv.process(
         (0, gv.GUARDED[0], cube, cube, np.arange(56), np.arange(56), None, bank, sources, controls, {}, cals, True)
     )
-    if case in ("whole", "partial"):
+    if case in ("whole", "partial", "reduced"):
         require(result["controls"] == ([1.0] * 41 if case == "whole" else [2.0] * 41), "wrong controls")
         require([r["outcome"] for r in result["rows"]] == ["below_threshold"] * 4, "threshold")
     else:
@@ -268,3 +268,37 @@ def test_replay_cli(monkeypatch):
     sys.argv.append("--match-banks")
     with pytest.raises(ValueError, match="matched"):
         gv.main()
+
+
+@pytest.mark.parametrize("lost", [True, False])
+def test_paired_and_native_support(monkeypatch, lost):
+    bins = list(range(16, 40))
+    cube = np.zeros((56, 57, 57))
+    cube[16, 28, 28] = np.nan
+    times = np.arange(56)
+    bank = np.full((1, 112, 2), 28.0)
+    sources = np.full((2, 57, 2), 28.0)
+    blank = dict(available=True, bins=bins, huber=dict(score=0.0))
+    monkeypatch.setattr(gv.px, "detect", lambda *_: (blank, None))
+    monkeypatch.setattr(gv.pt, "plant", lambda frames, path, flux, width: frames + flux)
+    monkeypatch.setattr(gv.px, "combine", lambda frames, *_: frames)
+
+    def score(frames, *_):
+        if frames[0, 0, 0] == 0:
+            return blank
+        if lost:
+            return None
+        return dict(available=True, bins=bins, huber=dict(score=4.0), raw=dict(motion=0, offset=[0, 0]))
+
+    monkeypatch.setattr(gv, "detect", score)
+    monkeypatch.setattr(gv.vr, "fit_native", lambda *_: pytest.fail("masked fit"))
+    job = (0, gv.GUARDED[0], cube, cube, times, times, times, bank, sources, [1.0] * 41, {"common": 0.5}, [], True)
+    if lost:
+        with pytest.raises(ValueError, match="changed paired support"):
+            gv.process(job)
+    else:
+        rows = gv.process(job)["rows"]
+        require(
+            len(rows) == 4 and all(not r["native_supported"] and r["raw_error"] == r["issued_error"] for r in rows),
+            "raw fallback",
+        )
