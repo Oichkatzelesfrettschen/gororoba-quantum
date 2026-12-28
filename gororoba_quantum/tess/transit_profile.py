@@ -110,8 +110,8 @@ def fit(hours, flux, error, period, exposure, *, impact, scale, limb, dilution=0
     )
 
 
-def ephemeris(cycles, midpoints):
-    """Fit a linear clock at the mean cycle, with unweighted scatter across visits."""
+def ephemeris(cycles, midpoints, timing_errors=None):
+    """Fit a linear clock at the weighted mean cycle. Residuals set the variance scale."""
     c, t = (np.asarray(v, dtype=float) for v in (cycles, midpoints))
     if (
         c.ndim != 1
@@ -124,17 +124,28 @@ def ephemeris(cycles, midpoints):
         or np.any(np.diff(t) <= 0)
     ):
         raise ValueError("expected at least four ordered, distinct cycles and times")
-    x = c - c.mean()
-    leverage = 1 / len(c) + x**2 / (x @ x)
-    period = x @ (t - t.mean()) / (x @ x)
-    residual = (t - t.mean()) - period * x
-    scatter = np.linalg.norm(residual) / np.sqrt(len(t) - 2)
+    sigma = np.ones_like(c) if timing_errors is None else np.asarray(timing_errors, dtype=float)
+    if sigma.shape != c.shape or not np.isfinite(sigma).all() or np.any(sigma <= 0):
+        raise ValueError("expected one positive timing error per visit")
+    w = (sigma.min() / sigma) ** 2
+    center = np.average(c, weights=w)
+    epoch = np.average(t, weights=w)
+    x = c - center
+    information = w @ (x * x)
+    if information <= 0:
+        raise ValueError("insufficient weighted baseline")
+    leverage = w * (1 / w.sum() + x**2 / information)
+    if np.any(leverage >= 1):
+        raise ValueError("singular deleted fit")
+    period = (w * x) @ (t - epoch) / information
+    residual = (t - epoch) - period * x
+    scatter = np.sqrt(w @ (residual**2) / (len(t) - 2))
     return dict(
-        cycle=c.mean(),
-        epoch=t.mean(),
+        cycle=center,
+        epoch=epoch,
         period_days=period,
-        epoch_se_seconds=scatter * DAY / np.sqrt(len(t)),
-        period_se_seconds=scatter * DAY / np.linalg.norm(x),
+        epoch_se_seconds=scatter * DAY / np.sqrt(w.sum()),
+        period_se_seconds=scatter * DAY / np.sqrt(information),
         residual_seconds=(residual * DAY).tolist(),
         held_out_seconds=(DAY * residual / (1 - leverage)).tolist(),
     )

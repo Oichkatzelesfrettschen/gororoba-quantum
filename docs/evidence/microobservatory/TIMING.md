@@ -2,7 +2,8 @@
 
 Thirteen separate TESS visits recover the event seen on Cecilia. The first
 qualifying transit has a model depth of 2.609% and a center 1.04 seconds
-early against the reference clock. The full set spans 2.572% to 2.646%.
+early against the reference clock. Its 20-minute-block standard error is
+23.45 seconds. The offset falls inside that uncertainty. The full set spans 2.572% to 2.646%.
 The Cecilia fit gives 2.368%. Those depths include the stellar intensity
 profile. The [window contrast](README.md) measures a different average.
 The independent visits test recurrence. They share one TESS pipeline and
@@ -77,7 +78,7 @@ parity, subtract each frame's median on the union of stellar stamps, mask
 all three stamps in the training frame, learn the median additive residual
 per pixel and apply it to the opposite parity at fixed centroids. Every
 pixel has at least 60 training samples. Sky median absolute deviation stays
-at one count in both folds. The fitted depth changes by −0.0235 percentage
+at one count in both folds. Under this additive correction alone, depth changes by −0.0235 percentage
 points and the center by +15.5 seconds. Neighboring frames share sky
 conditions. The test leaves multiplicative response, unmasked stars and
 nonlinearity open. Matched flats, darks, shutter tests and a linearity
@@ -156,6 +157,22 @@ to Cecilia gives 2.15000702 days. A one-minute offset at one end moves
 that period by 60/832 = 0.072 seconds. The long baseline improves leverage
 while retaining the ground clock error. Neither fit establishes a period
 change or supports submission as a calibrated ephemeris.
+
+Weighting by inverse squared 20-minute-block timing errors moves the
+sector period by +0.94 seconds to 2.15000439 days. The weighted mean
+cycle is 1688.92657. The weighted residual sum of squares divided by
+11 degrees of freedom sets the variance scale. Dividing by the weighted
+sum of squared cycle deviations and taking a square root gives 2.33 seconds
+of formal period error. Uncertainty in the estimated weights remains
+outside that calculation. The difference between fits stays below one
+equal-weight standard error.
+
+For the long baseline, adding the independent endpoint variances and
+dividing their square root by 832 gives 0.248 seconds of conditional
+period error. A 30-second ground-clock shift separately moves the
+period by 0.036 seconds. This sensitivity test supplies no upper bound
+on the actual shutter error. The 0.102-second difference from the
+reference period lies inside the conditional uncertainty.
 
 | TESS assumption | Mean k | Visit SD of k | Mean a/R★ | Rp in Jupiter radii | Circular stellar density in kg/m³ |
 |---|---|---|---|---|---|

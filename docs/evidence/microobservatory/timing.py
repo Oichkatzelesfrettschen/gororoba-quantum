@@ -130,7 +130,10 @@ def main():
     results = ordered_map(solve, optical + tess, min_items=2)
     visits = results[len(optical) :]
     primary = [r for r in visits if r["model"] == "primary"]
-    clock = ephemeris([r["cycle"] for r in primary], [r["bjd_tdb"] for r in primary])
+    cycles = [r["cycle"] for r in primary]
+    times = [r["bjd_tdb"] for r in primary]
+    clock = ephemeris(cycles, times)
+    weighted = ephemeris(cycles, times, [r["cluster_se"]["20"][0] for r in primary])
     conditional = {}
     for model in ("geometry", "impact", "weak_limb", "primary"):
         subset = [r for r in visits if r["model"] == model]
@@ -154,6 +157,10 @@ def main():
                 tess=results[len(optical) :],
                 excluded_cycles=rejected,
                 sector_clock=clock,
+                weighted_clock=weighted,
+                bridge_se_seconds=np.hypot(clock["epoch_se_seconds"], ground_primary["cluster_se"]["20"][0] * 3600)
+                / gap,
+                bridge_clock_shift_seconds=30 / gap,
                 physical=conditional,
                 bridge_period_days=bridge,
             ),

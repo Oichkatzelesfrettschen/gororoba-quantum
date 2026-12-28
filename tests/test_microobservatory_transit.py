@@ -92,3 +92,15 @@ class Transit(unittest.TestCase):
         solar = physical(0.1, 215, 365.25, 1)
         self.assertAlmostEqual(solar["stellar_kg_m3"], 1408, delta=2)
         self.assertAlmostEqual(solar["jupiter_radii"], 0.973, delta=0.001)
+
+    def test_weighted_clock_deletion(self):
+        c = np.arange(7)
+        t = 30 + 2.1 * c + np.array([1, 2, 3, 0, -2, 0, 1]) / DAY
+        errors = np.arange(1, 8, dtype=float)
+        self.assertEqual(ephemeris(c, t), ephemeris(c, t, np.ones(7)))
+        result = ephemeris(c, t, errors)
+        keep = c != 2
+        slope, intercept = np.polyfit(c[keep], t[keep], 1, w=1 / errors[keep])
+        self.assertAlmostEqual(result["held_out_seconds"][2], (t[2] - intercept - 2 * slope) * DAY, places=6)
+        with self.assertRaises(ValueError):
+            ephemeris(c, t, errors - 1)
