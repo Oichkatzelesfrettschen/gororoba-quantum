@@ -43,8 +43,9 @@ The true slope is 15 percent per 1000 Angstrom. The solar-like shape of R3 is a 
 ## One public file
 
 (19) Fortuna from the second phase of the Small Main-belt Asteroid Spectroscopic Survey (Bus and Binzel), NASA Planetary
-Data System, DOI 10.26033/fj1d-vb37, listed by the US data catalog as US government public domain. The survey divided it
-by the solar analog HD 28099. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
+Data System, DOI 10.26033/fj1d-vb37. A web search summary reports that the US data catalog labels the data set US
+government public domain; the catalog entry does not load here, and the archive's resource page and bundle description
+state no license. The survey divided it by the solar analog HD 28099. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
 writes `public.json` with the file's sha256.
 
 | Quantity | Measured (`public.json`) | Prediction P1 |
@@ -54,12 +55,17 @@ writes `public.json` with the file's sha256.
 | slope | 0.75 +- 0.03 percent per 1000 Angstrom | -3 to 3 |
 
 P1 holds. The errors are formal: they assume independent points and the Gaussian and straight-line model. This is one
-spectrum against wide ranges, not an independent measurement of the asteroid. No public X-ray counts file is read (not
-run): the search found no example file with stated terms that carries its channel energies.
+spectrum against wide ranges, not an independent measurement of the asteroid. The survey resamples to 0.0025 micron at
+a resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by an unmeasured
+factor. No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel
+energies under stated terms.
 
 ## Limits
 
 - No response matrix, no grouping of channels and one line of fixed width.
+- Line energy, band depth and band center have coverage checks and no planted defect of their own.
+- A development look on seed value 0 (exploratory) refused every band fit, because the rank test compared columns of
+  very different size. The rank test was repaired before the recorded run.
 - The W statistic is biased where background channels hold almost no counts; the planted background region expects 10
   or more in every channel, so this record does not test that regime.
 - The reflectance errors are taken as given, and the normalization level's own error scales no quantity measured here.

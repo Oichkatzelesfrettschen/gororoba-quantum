@@ -65,3 +65,13 @@ Angstrom; the band window is 5500 to 9000 Angstrom with a starting center of 700
 Prediction P1: the band is found with center 6700 to 7400 Angstrom and depth 0.01 to 0.08, and the slope lies between
 -3 and +3 percent per 1000 Angstrom. A refusal or a value outside a range counts against it. The ranges are wide; this
 checks the reader and the measurement on one real spectrum and is no independent measurement of the asteroid.
+
+## Addendum: what the license statement rests on, after the download
+
+The statement above that the US data catalog lists the data set as US government public domain comes from a web search
+summary. The catalog entry itself does not load here, and the archive's resource page and bundle description state no
+license. The bundle description confirms the division by solar analogs and the scaling to 1 at 0.55 micron. The file
+stays outside the repository; only its sha256 and derived numbers are retained.
+
+No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel energies
+under stated terms.

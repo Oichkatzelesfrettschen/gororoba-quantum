@@ -185,22 +185,21 @@ def test_reflectance_metadata_is_required() -> None:
 def test_inputs_that_hold_no_measurement_are_refused() -> None:
     zeros = {**counts_arguments(), "counts": np.zeros(8, dtype=int), "background": np.zeros(8, dtype=int)}
     few = {key: value[:4] if np.ndim(value) else value for key, value in counts_arguments().items()}
-    for arguments in (zeros, few):
+    for reason, arguments in (("do not constrain", zeros), ("fewer than 6 channels", few)):
         line = counts.measure_line(counts.make_counts(**arguments), guess=0.4, sigma=0.1)
-        if not line.refusal or not np.isnan(line.flux):
-            raise AssertionError(line)
+        if reason not in line.refusal or not np.isnan(line.flux):
+            raise AssertionError((reason, line))
     row = record_types.planted_reflectance(TEST_SEED, 1)[0]
     record = record_types.reflectance_of(row)
-    refusals = (
-        reflectance.measure_slope(record, ((10000.0, 11000.0),)).refusal,
-        reflectance.measure_band(record, window=(4400.0, 4600.0), guess=4500.0).refusal,
-        reflectance.measure_band(record, window=(4400.0, 9200.0), guess=10000.0).refusal,
-        # A rise where the band was is no absorption.
-        reflectance.measure_band(
-            record_types.reflectance_of(2 * record_types.truth_reflectance().mean() - record_types.truth_reflectance()),
-            window=(6000.0, 8000.0),
-            guess=7000.0,
-        ).refusal,
-    )
-    if not all(refusals):
-        raise AssertionError(refusals)
+    # A rise where the band was is no absorption.
+    truth = record_types.truth_reflectance()
+    mirrored = record_types.reflectance_of(2 * truth.mean() - truth)
+    cases = {
+        "fewer than 3 points": reflectance.measure_slope(record, ((10000.0, 11000.0),)).refusal,
+        "fewer than 8 points": reflectance.measure_band(record, window=(4400.0, 4600.0), guess=4500.0).refusal,
+        "outside the window": reflectance.measure_band(record, window=(4400.0, 9200.0), guess=10000.0).refusal,
+        "no absorption": reflectance.measure_band(mirrored, window=(6000.0, 8000.0), guess=7000.0).refusal,
+    }
+    for reason, refusal in cases.items():
+        if reason not in refusal:
+            raise AssertionError((reason, refusal))
