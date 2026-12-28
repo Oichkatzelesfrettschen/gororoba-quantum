@@ -1,0 +1,108 @@
+{
+ "files": 380,
+ "pixels": 1455434,
+ "good_pixels_with_bit": {
+  "BADTRACE": 5794,
+  "BADFLAT": 9894,
+  "BADARC": 1056,
+  "MANYBADCOLUMNS": 79693,
+  "NEARBADPIXEL": 23560,
+  "LOWFLAT": 3803,
+  "FULLREJECT": 0,
+  "PARTIALREJECT": 0,
+  "SCATTEREDLIGHT": 517,
+  "NOSKY": 1,
+  "BRIGHTSKY": 83603,
+  "COMBINEREJ": 0,
+  "BADFLUXFACTOR": 9,
+  "BADSKYCHI": 316,
+  "REDMONSTER": 0
+ },
+ "files_under_2500": {
+  "any bit": 51,
+  "fatal": 0,
+  "fatal and BRIGHTSKY": 0
+ },
+ "median_good_pixels": {
+  "any bit": 3566.0,
+  "fatal": 3735.0,
+  "fatal and BRIGHTSKY": 3525.0
+ },
+ "sky_noise_over_error": {
+  "no bit": {
+   "pixels": 660668,
+   "robust_sigma": 0.83
+  },
+  "BADTRACE": {
+   "pixels": 4163,
+   "robust_sigma": 1.07
+  },
+  "BADFLAT": {
+   "pixels": 4873,
+   "robust_sigma": 1.17
+  },
+  "BADARC": {
+   "pixels": 1056,
+   "robust_sigma": 1.07
+  },
+  "MANYBADCOLUMNS": {
+   "pixels": 45481,
+   "robust_sigma": 1.1
+  },
+  "NEARBADPIXEL": {
+   "pixels": 14240,
+   "robust_sigma": 1.15
+  },
+  "SCATTEREDLIGHT": {
+   "pixels": 492,
+   "robust_sigma": 0.99
+  },
+  "BRIGHTSKY": {
+   "pixels": 58927,
+   "robust_sigma": 0.97
+  },
+  "BADSKYCHI": {
+   "pixels": 184,
+   "robust_sigma": 1.13
+  }
+ },
+ "recovery": {
+  "thresholds": {
+   "any bit": {
+    "STAR": 24.0,
+    "GALAXY": 27.3,
+    "QSO": 67.1
+   },
+   "fatal": {
+    "STAR": 24.0,
+    "GALAXY": 33.0,
+    "QSO": 82.3
+   },
+   "fatal and BRIGHTSKY": {
+    "STAR": 24.0,
+    "GALAXY": 27.6,
+    "QSO": 82.5
+   }
+  },
+  "right_class": {
+   "0.5": {
+    "spectra": 90,
+    "any bit": 13,
+    "fatal": 17,
+    "fatal and BRIGHTSKY": 16
+   },
+   "1.0": {
+    "spectra": 90,
+    "any bit": 29,
+    "fatal": 35,
+    "fatal and BRIGHTSKY": 35
+   },
+   "2.0": {
+    "spectra": 90,
+    "any bit": 70,
+    "fatal": 71,
+    "fatal and BRIGHTSKY": 70
+   }
+  }
+ }
+}

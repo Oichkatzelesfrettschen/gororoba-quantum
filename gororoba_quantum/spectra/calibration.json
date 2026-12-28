@@ -1,0 +1,127 @@
+{
+ "detect": {
+  "STAR": 24.0,
+  "GALAXY": 33.0,
+  "QSO": 82.3
+ },
+ "sky_fibers": 200,
+ "sky_fibers_classified": 4,
+ "unmeasured_kms": {
+  "STAR": 62.3,
+  "GALAXY": 18.4,
+  "QSO": 155.3
+ },
+ "scatter_kms": {
+  "STAR": 5.6,
+  "GALAXY": 5.4,
+  "QSO": 115.6
+ },
+ "scale": {
+  "STAR": 1.0,
+  "GALAXY": 1.0,
+  "QSO": 1.0
+ },
+ "floor_kms": {
+  "STAR": 0.0,
+  "GALAXY": 0.0,
+  "QSO": 0.0
+ },
+ "pairs": {
+  "STAR": {
+   "pairs": 0
+  },
+  "GALAXY": {
+   "pairs": 0
+  },
+  "QSO": {
+   "pairs": 0
+  }
+ },
+ "offsets": {
+  "spDR2-004": {
+   "kms": -105.17,
+   "error_kms": 5.09,
+   "spectra": 4
+  },
+  "spDR2-005": {
+   "kms": -33.87,
+   "error_kms": 4.47,
+   "spectra": 11
+  },
+  "spDR2-006": {
+   "kms": 126.34,
+   "error_kms": 3.77,
+   "spectra": 12
+  },
+  "spDR2-007": {
+   "kms": -40.75,
+   "error_kms": 2.5,
+   "spectra": 8
+  },
+  "spDR2-009": {
+   "kms": 9.39,
+   "error_kms": 4.08,
+   "spectra": 3
+  },
+  "spDR2-010": {
+   "kms": 48.87,
+   "error_kms": 1.83,
+   "spectra": 15
+  },
+  "spDR2-011": {
+   "kms": -45.62,
+   "error_kms": 3.32,
+   "spectra": 6
+  },
+  "spDR2-012": {
+   "kms": -4.86,
+   "error_kms": 2.92,
+   "spectra": 16
+  },
+  "spDR2-013": {
+   "kms": 22.36,
+   "error_kms": 2.5,
+   "spectra": 8
+  },
+  "spDR2-023": {
+   "kms": 21.23,
+   "error_kms": 1.46,
+   "spectra": 21
+  },
+  "spDR2-024": {
+   "kms": 17.58,
+   "error_kms": 8.44,
+   "spectra": 7
+  },
+  "spDR2-025": {
+   "kms": 12.11,
+   "error_kms": 2.24,
+   "spectra": 9
+  },
+  "spDR2-026": {
+   "kms": 14.67,
+   "error_kms": 2.54,
+   "spectra": 7
+  },
+  "spDR2-027": {
+   "kms": 12.43,
+   "error_kms": 3.87,
+   "spectra": 3
+  },
+  "spDR2-028": {
+   "kms": 27.61,
+   "error_kms": 2.11,
+   "spectra": 13
+  },
+  "spDR2-029": {
+   "kms": 105.38,
+   "error_kms": 31.62,
+   "spectra": 21
+  },
+  "spDR2-032": {
+   "kms": 192.75,
+   "error_kms": 86.01,
+   "spectra": 8
+  }
+ }
+}

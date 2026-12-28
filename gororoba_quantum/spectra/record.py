@@ -17,6 +17,13 @@ from specutils.utils.wcs_utils import air_to_vac, vac_to_air
 LOG_STEP = 1e-4  # dex per pixel of the SDSS spectra and templates
 MEDIA = ("vacuum", "air")
 C_KMS = 299792.458
+# SPPIXMASK bits (https://www.sdss4.org/dr17/algorithms/bitmasks/, first table) of a pixel without data in every
+# exposure. The other bits warn; the survey sets the inverse variance to zero where a condition is very bad.
+FATAL_BITS = {"NOPLUG": 0x1, "FULLREJECT": 0x40000, "NOSKY": 0x400000, "NODATA": 0x1000000, "COMBINEREJ": 0x2000000}
+# Bad sky residuals in any exposure, dropped with SKY_GROW neighbors as skymask.pro of the survey's idlspec2d does.
+SKY_RESIDUAL_BITS = {"BADSKYCHI": 0x8000000, "REDMONSTER": 0x10000000}
+SKY_GROW = 2
+MASK_RULES = ("fatal", "any")
 
 
 @dataclass(frozen=True)
@@ -76,14 +83,30 @@ def make_record(
     return Record(spectrum, medium, velocity_frame, resolving_power)
 
 
-def read_sdss(path: Path) -> Record:
-    """Read an SDSS `lite` file: vacuum wavelengths, heliocentric, resolution from the wdisp column."""
+def fatal_pixels(and_mask: np.ndarray, or_mask: np.ndarray) -> np.ndarray:
+    """Pixels to drop: a fatal bit in every exposure, or bad sky residuals in one, grown by SKY_GROW pixels."""
+    every, one = (np.asarray(mask, dtype=np.int64) for mask in (and_mask, or_mask))
+    residual = (one & sum(SKY_RESIDUAL_BITS.values())) != 0
+    grown = np.convolve(residual, np.ones(2 * SKY_GROW + 1), mode="same") > 0.5
+    return np.asarray(((every & sum(FATAL_BITS.values())) != 0) | grown, dtype=bool)
+
+
+def read_sdss(path: Path, mask: str = "fatal") -> Record:
+    """Read an SDSS `lite` file: vacuum wavelengths, heliocentric, resolution from the wdisp column.
+
+    `mask` is "fatal" (fatal_pixels) or "any", which drops each pixel with any and_mask bit, warnings among them."""
+    if mask not in MASK_RULES:
+        raise ValueError(f"mask rule {mask!r} is not one of {MASK_RULES}")
     with warnings.catch_warnings():
         # The SDSS flux unit string holds two slashes, which astropy reports on every file.
         warnings.filterwarnings("ignore", category=u.UnitsWarning)
         spectrum = Spectrum.read(path, format="SDSS-III/IV spec")
     with fits.open(path) as hdus:
-        wdisp = np.asarray(hdus[1].data["wdisp"], dtype=float)  # Gaussian sigma in pixels
+        table = hdus[1].data
+        wdisp = np.asarray(table["wdisp"], dtype=float)  # Gaussian sigma in pixels
+        # The specutils loader masks every pixel whose and_mask is not zero.
+        if mask == "fatal":
+            spectrum.mask = fatal_pixels(table["and_mask"], table["or_mask"])
     with np.errstate(divide="ignore"):
         power = np.where(wdisp > 0, 1.0 / (2.3548 * wdisp * LOG_STEP * np.log(10.0)), np.nan)
     return Record(spectrum, "vacuum", "heliocentric", power)

@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
+import dataclasses
+import importlib.util
+import sys
 from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
+from astropy.io import fits
 
 pytest.importorskip("specutils", reason="specutils is not installed; the analyzer's record layer needs it")
 
-from spectra.classify import UNDECIDED, classify  # noqa: E402
+from spectra import calibration  # noqa: E402
+from spectra.classify import UNDECIDED, classify, decide  # noqa: E402
 from spectra.continuum import continuum  # noqa: E402
 from spectra.lines import measure_lines  # noqa: E402
-from spectra.record import C_KMS, Record, convert_medium, doppler, make_record, relabel  # noqa: E402
-from spectra.redshift import Template, fit_template  # noqa: E402
+from spectra.record import C_KMS, Record, convert_medium, doppler, make_record, read_sdss, relabel  # noqa: E402
+from spectra.redshift import Fit, Template, fit_template  # noqa: E402
+
+EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-layers"
 
 # Fixed development seed: docs/evidence/anu_qrng/draw-2026-11-06T113431Z.json, index 2.
 TEST_SEED = 21750
@@ -199,3 +208,118 @@ def test_the_continuum_past_the_last_good_pixel_is_the_median_of_real_ones() -> 
     ratio = level[:, 619].std() / error[0, 619]
     if not 0.8 < ratio < 1.2 or np.isfinite(level[:, 640:]).any():
         raise AssertionError(ratio)
+
+
+def study() -> Any:
+    spec = importlib.util.spec_from_file_location("sky_and_repeats", EVIDENCE / "sky_and_repeats.py")
+    if spec is None or spec.loader is None:
+        raise AssertionError("sky_and_repeats.py is missing")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+WARNED, FATAL, RESIDUAL = 1000, 2000, 3000
+
+
+def lite_file(path: Path) -> Path:
+    """An SDSS `lite` file with one MANYBADCOLUMNS, one NOSKY and one BADSKYCHI pixel, each with a good variance."""
+    size = len(LOGLAM)
+    every, one = np.zeros(size, dtype=np.int32), np.zeros(size, dtype=np.int32)
+    every[WARNED], every[FATAL], one[RESIDUAL] = 0x10 | 0x800000, 0x400000, 0x8000000
+    names = {"flux": np.ones(size), "loglam": LOGLAM, "ivar": np.ones(size), "wdisp": np.ones(size)}
+    columns = [fits.Column(name=n, format="E" if n != "loglam" else "D", array=names[n]) for n in names]
+    # The survey's own order: flux, loglam, ivar.
+    columns[3:3] = [fits.Column(name=n, format="J", array=v) for n, v in (("and_mask", every), ("or_mask", one))]
+    primary = fits.PrimaryHDU()
+    cards = {"TELESCOP": "SDSS 2.5-M", "VERS2D": "v5", "FIBERID": 1, "BUNIT": "1E-17 erg/cm^2/s/Ang"}
+    primary.header.update(cards)
+    fits.HDUList([primary, fits.BinTableHDU.from_columns(columns)]).writeto(path)
+    return path
+
+
+def test_a_warning_keeps_its_pixel_and_a_fatal_bit_drops_it(tmp_path: Path) -> None:
+    path = lite_file(tmp_path / "spec-0001-50000-0001.fits")
+    dropped = np.flatnonzero(read_sdss(path).weight == 0)
+    if dropped.tolist() != [FATAL, *range(RESIDUAL - 2, RESIDUAL + 3)]:
+        raise AssertionError(dropped)
+    # The rule of the first study drops the warned pixel and never reads the or_mask.
+    if np.flatnonzero(read_sdss(path, "any").weight == 0).tolist() != [WARNED, FATAL]:
+        raise AssertionError("the any-bit rule changed")
+    with pytest.raises(ValueError, match="mask rule"):
+        read_sdss(path, "none")
+
+
+def fits_of(star: float, galaxy: float, qso: float) -> dict[str, Fit]:
+    return {k: Fit(k.lower(), k, d, 0.0, 1e-5) for k, d in (("STAR", star), ("GALAXY", galaxy), ("QSO", qso))}
+
+
+def test_a_threshold_holds_for_its_own_class() -> None:
+    limits = {"STAR": 60.0, "GALAXY": 30.0, "QSO": 90.0}
+    cases = [((50, 0, 0), UNDECIDED), ((0, 50, 0), "GALAXY"), ((0, 0, 80), UNDECIDED), ((60, 0, 0), "STAR")]
+    # The second class passes its own threshold here, and the best one does not.
+    cases.append(((58, 40, 0), UNDECIDED))
+    for deltas, label in cases:
+        if decide(fits_of(*deltas), detect=limits).label != label:
+            raise AssertionError((deltas, label))
+    if decide(fits_of(50, 0, 0), detect={**limits, "STAR": 30.0}).label != "STAR":
+        raise AssertionError("the threshold of the class is not read")
+
+
+def test_sky_thresholds_leave_the_stated_count_of_each_class() -> None:
+    sky = [fits_of(30 + k, 0, 0) for k in range(10)] + [fits_of(0, 0, 100 + 10 * k) for k in range(10)]
+    limits = study().thresholds(sky, above=2)
+    labels = [decide(best, detect=limits).label for best in sky]
+    if (labels.count("STAR"), labels.count("QSO")) != (2, 2) or limits["GALAXY"] != 24.0:
+        raise AssertionError((limits, labels))
+
+
+def model_of(
+    offsets: dict[str, tuple[float, float]], scale: float = 1.0, floor: float = 0.0
+) -> calibration.Calibration:
+    return calibration.Calibration({}, offsets, {"STAR": 50.0}, {"STAR": scale}, {"STAR": floor})
+
+
+def test_an_offset_of_the_wrong_sign_is_caught() -> None:
+    star = templates()[0]
+    zero_point, truth = 60.0, 150.0
+    # A template whose lines sit too blue reads every velocity too high by its zero point.
+    shifted = dataclasses.replace(star, loglam=star.loglam - np.log10(1 + zero_point / C_KMS))
+    fit = fit_template(observed(STAR_LINES, truth / C_KMS), shifted)
+
+    def miss(offset: float) -> float:
+        answer = calibration.stated(fit, model_of({"star": (offset, 1.0)}))
+        return abs(C_KMS * answer.z - truth) / answer.velocity_error
+
+    if miss(zero_point) > 4 or miss(-zero_point) < 20:
+        raise AssertionError((miss(zero_point), miss(-zero_point)))
+    unknown = calibration.stated(fit, model_of({}))
+    if unknown.z != fit.z or unknown.velocity_error < 50:
+        raise AssertionError("a template without an offset states no added error")
+
+
+def test_the_error_of_two_noise_draws_covers_their_difference() -> None:
+    star = templates()[0]
+    fitted = [fit_template(observed(STAR_LINES, 0.0003, draw=100 + k), star) for k in range(200)]
+    module, exact = study(), model_of({"star": (0.0, 30.0)})
+
+    def pairs_of(stretch: float) -> list[dict[str, Any]]:
+        moved = [dataclasses.replace(f, z=0.0003 + stretch * (f.z - 0.0003)) for f in fitted]
+        return [{"fits": list(two), "z": 0.0003} for two in zip(moved[::2], moved[1::2], strict=True)]
+
+    share = module.coverage(pairs_of(1.0), exact)["share_within_1"]
+    if not 0.55 <= share <= 0.80:
+        raise AssertionError(share)
+    # Differences three times as wide leave the window, and the fitted scale brings them back.
+    wide = pairs_of(3.0)
+    if module.coverage(wide, exact)["share_within_1"] > 0.45:
+        raise AssertionError("an error a third of the scatter passes")
+    scale, floor = module.fit_errors(wide, "STAR", exact)
+    share = module.coverage(wide, model_of({"star": (0.0, 30.0)}, scale, floor))["share_within_1"]
+    if not 0.55 <= share <= 0.80:
+        raise AssertionError((scale, floor, share))
+    # The offset error is common to one template and enters the difference of two.
+    other = [{**p, "fits": [p["fits"][0], dataclasses.replace(p["fits"][1], template="b")]} for p in pairs_of(1.0)]
+    if module.coverage(other, model_of({"star": (0.0, 30.0), "b": (0.0, 30.0)}))["median_error_kms"] < 40:
+        raise AssertionError("two templates share no offset, and its error is missing")
