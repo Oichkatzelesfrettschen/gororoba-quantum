@@ -185,8 +185,8 @@ class VariantTests(unittest.TestCase):
             return calls
 
         self.assertEqual(background_calls("V4"), [("clean", 3.0), ("column",), ("box", 7)])
-        self.assertEqual(b.BOX_SIZES, (5, 7, 9, 11, 13))
-        for size, half in ((5, 2), (7, 3), (9, 4), (11, 5), (13, 6)):
+        self.assertEqual(b.BOX_SIZES, (5, 7, 9, 11, 13, 17, 19, 21))
+        for size, half in ((5, 2), (7, 3), (9, 4), (11, 5), (13, 6), (17, 8), (19, 9), (21, 10)):
             self.assertEqual(background_calls(f"V4b{size}"), [("clean", 3.0), ("column",), ("box", half)], size)
 
     def test_window_medians_take_the_gpu_route_only_with_a_cuda_device(self) -> None:
@@ -247,6 +247,49 @@ class RankMarginTests(unittest.TestCase):
 class CcdOptionTests(unittest.TestCase):
     def tearDown(self) -> None:
         b.set_ccd(4)
+        b.set_camera(1)
+
+    def test_camera_is_one_to_four_and_one_by_default(self) -> None:
+        self.assertEqual(b.CAMERA, 1)
+        b.set_camera("3")
+        self.assertEqual(b.CAMERA, 3)
+        for bad in ("0", "5", "x", ""):
+            with self.assertRaises(SystemExit):
+                b.set_camera(bad)
+
+    def test_binned_directory_must_belong_to_the_selected_camera(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            b.set_camera(3)
+            with self.assertRaisesRegex(SystemExit, "camera 3 CCD 4"):
+                b.check_field(folder)  # a legacy directory counts as camera 1
+            Path(folder, "field.json").write_text(json.dumps({"sector": 19, "camera": 3, "ccd": 4}))
+            b.check_field(folder)
+            b.set_camera(1)
+            with self.assertRaisesRegex(SystemExit, "holds sector 19 camera 3 CCD 4, not camera 1 CCD 4"):
+                b.check_field(folder)
+
+    def test_the_frames_and_the_known_bodies_follow_the_camera(self) -> None:
+        b.set_camera(3)
+        b.set_ccd(2)
+        self.assertEqual(b.known_path().parent.name, "blind-s19-cam3-ccd2")
+        with tempfile.TemporaryDirectory() as folder:
+            for camera in (1, 3):
+                Path(folder, f"tess2019332135924-s0019-{camera}-2-0164-s_ffic.fits").write_bytes(b"")
+            seen: list[Path] = []
+
+            def frames(paths: list[Path], out: Path) -> str:
+                seen.extend(paths)
+                return "record"
+
+            with mock.patch.object(b, "bin_frames", side_effect=frames), mock.patch("builtins.print"):
+                b.bin_cmd(folder, folder)
+            self.assertEqual([p.name for p in seen], ["tess2019332135924-s0019-3-2-0164-s_ffic.fits"])
+            self.assertEqual(json.loads(Path(folder, "field.json").read_text()), {"sector": 19, "camera": 3, "ccd": 2})
+        with (
+            mock.patch.object(sys, "argv", ["x", "compare", "a", "b", "--camera", "3"]),
+            self.assertRaisesRegex(SystemExit, "camera 1"),
+        ):
+            b.main()
 
     def test_option_parsing(self) -> None:
         self.assertEqual(b.take_option(["a", "--ccd", "3", "b"], "--ccd"), ("3", ["a", "b"]))
@@ -287,11 +330,41 @@ def _row(core, rank, value, column, row, delta, shell=None):
     return "\t".join(map(str, cells + ([shell] if shell else []))) + "\n"
 
 
+class ConeBoxTests(unittest.TestCase):
+    """The box that splits a Gaia cone query: unchanged below a reach of 89 degrees, finite up to the pole."""
+
+    def test_a_cone_below_89_degrees_keeps_the_former_box(self) -> None:
+        radius = b.rfp.CONE_DEG
+        for ra, dec in ((100.0, 30.0), (20.0, -60.0), (200.0, 88.0)):
+            span = radius / np.cos(np.deg2rad(min(abs(dec) + radius, 89.0))) + 0.01
+            self.assertEqual(b.rfp.cone_box(ra, dec), (ra - span, ra + span, dec - radius - 0.01, dec + radius + 0.01))
+
+    def test_a_cone_that_reaches_past_89_degrees_takes_a_box_that_holds_its_rim(self) -> None:
+        ra, dec, radius = 83.62101659016729, 88.3436073242472, b.rfp.CONE_DEG
+        ra0, ra1, dec0, dec1 = b.rfp.cone_box(ra, dec)
+        self.assertLess(ra1 - ra, 24.0)
+        bearing = np.deg2rad(np.arange(0.0, 360.0, 0.25))
+        d, r = np.deg2rad(dec), np.deg2rad(radius)
+        rim_dec = np.arcsin(np.sin(d) * np.cos(r) + np.cos(d) * np.sin(r) * np.cos(bearing))
+        rim_ra = ra + np.rad2deg(
+            np.arctan2(np.sin(bearing) * np.sin(r) * np.cos(d), np.cos(r) - np.sin(d) * np.sin(rim_dec))
+        )
+        self.assertTrue(((rim_ra > ra0) & (rim_ra < ra1)).all())
+        self.assertTrue(((np.rad2deg(rim_dec) > dec0) & (np.rad2deg(rim_dec) < dec1)).all())
+        self.assertGreater(float(np.abs(rim_ra - ra).max()), ra1 - ra - 0.02)
+
+    def test_a_cone_that_holds_a_pole_or_crosses_the_origin_is_refused(self) -> None:
+        for ra, dec in ((100.0, 89.4), (100.0, -89.5), (5.0, 85.0), (355.0, 85.0), (30.0, 89.2)):
+            with self.subTest(ra=ra, dec=dec), self.assertRaisesRegex(ValueError, "origin or a pole"):
+                b.rfp.cone_box(ra, dec)
+
+
 class AdmitShellTests(unittest.TestCase):
     """admit3 on synthetic passes: reversed shell maxima set R_s, and a grid7 track meets its own shell's R_s."""
 
     reverse_shell = (6.0, 5.5, 5.0, 4.5)
     by_distance = {33.0: 7.0, 45.0: 5.2, 60.0: 5.2, 80.0: 5.2}
+    forward_value = 1.0
 
     def build(self, root: Path, shells: bool) -> tuple[Path, Path]:
         binned, out = root / "binned", root / "out"
@@ -307,7 +380,7 @@ class AdmitShellTests(unittest.TestCase):
                     core = f"{i},{j}"
                     plain, sheets = [], []
                     if mode == "forward":
-                        plain = [_row(core, 1, 1.0, 60, 60, 40.0)]
+                        plain = [_row(core, 1, self.forward_value, 60, 60, 40.0)]
                     elif mode == "reverse":
                         top = i == 0 and j == 0
                         values = self.reverse_shell if top else (1.0,) * 4
@@ -347,6 +420,22 @@ class AdmitShellTests(unittest.TestCase):
         self.assertEqual(len(rows) - 1, 256)
         with gzip.open(evidence / "peaks-shells-reverse.tsv.gz", "rt") as handle:
             self.assertEqual(handle.readline().rstrip("\n"), HEADER + "\tshell")
+
+    def test_a_census_without_a_body_admits_a_peak_with_no_nearest_body(self) -> None:
+        self.forward_value = 8.0
+        with tempfile.TemporaryDirectory() as folder:
+            census = Path(folder) / "known-bodies.tsv"
+            census.write_text(b.KNOWN.read_text().splitlines()[0] + "\n")
+            with mock.patch.object(b, "known_path", return_value=census):
+                text, evidence = self.run_admit(False)
+        rows = [line.split("\t") for line in (evidence / "admission.tsv").read_text().splitlines()]
+        named = [dict(zip(rows[0], row, strict=True)) for row in rows[1:]]
+        self.assertEqual(len(named), 64)
+        self.assertEqual(
+            {(r["nearest_known"], r["nearest_px"], r["identification"]) for r in named}, {("-", "inf", "new candidate")}
+        )
+        self.assertEqual((evidence / "known-bodies-recovered.tsv").read_text().count("\n"), 1)
+        self.assertIn("forward robust peaks above R: 64", text)
 
     def test_a_pass_without_shell_rows_scores_against_the_single_threshold(self) -> None:
         text, evidence = self.run_admit(False)

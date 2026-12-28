@@ -102,6 +102,7 @@ The checks were made on the same shots by code that is not retained, so they are
 The wrong readings of QB8 scatter by 0.028 and 0.030 between the coupler circuits, at a counting error near 0.007 (`result.json`). Circuits played one after the other show no correlation: −0.18 and −0.03, where
 32 independent circuits per job allow about 0.35 at two errors. The kernel circuits that both jobs repeat agree between them. This leaves two causes: a dependence on the pulses of each circuit, and a change in time faster than the
 spacing of the circuits. The coupler circuits run once each, so these data do not tell them apart; two copies of each circuit at separate places in one job would.
+A later test of the 64 repeated circuits speaks for the pulses and does not settle it, since those circuits feel an error less ([herald share](../iqm-garnet-herald-share/README.md)).
 
 ## Meaning for the kernel readings
 

@@ -1,0 +1,81 @@
+{
+ "eligible": 461,
+ "complete": 63,
+ "cohorts": [
+  {
+   "coverage": [
+    5,
+    7
+   ],
+   "calibration": 129,
+   "test": 112,
+   "floor": 0.007692307692307693,
+   "attainable": [
+    0.05,
+    0.01
+   ],
+   "median_error_nmgy": 1.8996549858635041,
+   "median_score": 0.13620761471067522,
+   "rates": [
+    {
+     "alpha": 0.05,
+     "zero": 8,
+     "plus_four": 91
+    },
+    {
+     "alpha": 0.01,
+     "zero": 4,
+     "plus_four": 6
+    }
+   ]
+  },
+  {
+   "coverage": [
+    8,
+    9
+   ],
+   "calibration": 83,
+   "test": 74,
+   "floor": 0.011904761904761904,
+   "attainable": [
+    0.05
+   ],
+   "median_error_nmgy": 1.5598364584458082,
+   "median_score": -0.12076109134155241,
+   "rates": [
+    {
+     "alpha": 0.05,
+     "zero": 4,
+     "plus_four": 4
+    }
+   ]
+  },
+  {
+   "coverage": [
+    10,
+    10
+   ],
+   "calibration": 30,
+   "test": 33,
+   "floor": 0.03225806451612903,
+   "attainable": [
+    0.05
+   ],
+   "median_error_nmgy": 1.4211316441870572,
+   "median_score": -0.21725265042394723,
+   "rates": [
+    {
+     "alpha": 0.05,
+     "zero": 0,
+     "plus_four": 0
+    }
+   ],
+   "retrospective_target": {
+    "score": 0.9726744422982593,
+    "flux_nmgy": 1.3822984294420542,
+    "rank": 0.12903225806451613
+   }
+  }
+ ],
+ "scope": "Within-count calibration. Different masks may sample different depths. Four formal errors added to measured tracks after aperture selection. Adjacent tracks share sky structure."
+}

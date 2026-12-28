@@ -1,0 +1,5 @@
+{
+ "timestamp_utc":"2026-12-27T23:11:42Z",
+ "first_attempt":"300.605 s, timeout exit 124 before the first comparison pass completed. The command did not write a result. Two workers had accrued 33 and 36 CPU seconds at 272 s wall. CPU pressure some averaged 66.62 percent over 10 s and 67.35 over 60 s. The Python resource tracker warned about five semaphore names on termination. All five names and both workers were absent at recheck.",
+ "retry":"One retry authorized after measured contention. Keep one 335-exposure read, frozen cases, thresholds, algorithms, two workers, single-thread numerical libraries and byte repeat from the same raw arrays. Add site progress and retain process accounting. Set a 300 second CPU limit per process and a 1200 second wall limit for the entire replay."
+}

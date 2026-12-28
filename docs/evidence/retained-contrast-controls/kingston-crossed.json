@@ -1,0 +1,178 @@
+{
+  "drift_eligibility": {
+    "published_windows": 1,
+    "reason": "shot-array order does not establish physical execution time or repeated time bins",
+    "spectral_analysis": "ineligible",
+    "tool": "pyGSTi stability analysis"
+  },
+  "fit": {
+    "conditional_intervals": [
+      [
+        10.1856495,
+        11.681501
+      ],
+      [
+        0.6106422,
+        1.428419
+      ],
+      [
+        0.0503895,
+        1.6147314
+      ],
+      [
+        -1.4493318,
+        -0.4534302
+      ]
+    ],
+    "fixed_effect_names": [
+      "intercept",
+      "echo",
+      "random_frames",
+      "echo_by_random_frames"
+    ],
+    "fixed_effects": [
+      10.9335753,
+      1.0195306,
+      0.8325605,
+      -0.951381
+    ],
+    "variance": {
+      "additional_residual": 0.2517704,
+      "frame": 0.0,
+      "placement_fixed": 0.6136805,
+      "placement_random": 0.0130514
+    },
+    "variance_profile_intervals_nominal": {
+      "additional_residual": [
+        0.1579426,
+        0.3873808
+      ],
+      "frame": [
+        0.0,
+        0.0508083
+      ],
+      "placement_fixed": [
+        0.1642266,
+        3.9444185
+      ],
+      "placement_random": [
+        0.0,
+        0.2061411
+      ]
+    }
+  },
+  "leave_one_placement_out": {
+    "0": {
+      "additional_residual": 0.2959641,
+      "frame": 0.0,
+      "placement_fixed": 0.4483361,
+      "placement_random": 0.0105637
+    },
+    "1": {
+      "additional_residual": 0.3302414,
+      "frame": 0.0,
+      "placement_fixed": 0.5989608,
+      "placement_random": 0.0123319
+    },
+    "2": {
+      "additional_residual": 0.1236502,
+      "frame": 0.0,
+      "placement_fixed": 0.6469943,
+      "placement_random": 0.0347119
+    },
+    "3": {
+      "additional_residual": 0.2593849,
+      "frame": 0.0,
+      "placement_fixed": 0.8086062,
+      "placement_random": 0.0214604
+    },
+    "4": {
+      "additional_residual": 0.171848,
+      "frame": 0.0,
+      "placement_fixed": 0.576993,
+      "placement_random": 0.0
+    }
+  },
+  "observations": 120,
+  "retained_placement_replay": {
+    "off fixed": {
+      "error_at_equal_shots": 0.24,
+      "errors": [
+        0.19,
+        0.2,
+        0.21,
+        0.35,
+        0.19
+      ],
+      "spread_at_equal_shots": 1.22,
+      "values": [
+        12.23,
+        11.59,
+        8.99,
+        10.71,
+        11.05
+      ]
+    },
+    "off random": {
+      "error_at_equal_shots": 0.23,
+      "errors": [
+        0.12,
+        0.13,
+        0.15,
+        0.23,
+        0.15
+      ],
+      "spread_at_equal_shots": 0.25,
+      "values": [
+        11.85,
+        11.95,
+        11.68,
+        11.74,
+        11.64
+      ]
+    },
+    "on fixed": {
+      "error_at_equal_shots": 0.21,
+      "errors": [
+        0.19,
+        0.19,
+        0.18,
+        0.29,
+        0.2
+      ],
+      "spread_at_equal_shots": 1.03,
+      "values": [
+        12.57,
+        12.77,
+        12.38,
+        11.76,
+        10.22
+      ]
+    },
+    "on random": {
+      "error_at_equal_shots": 0.2,
+      "errors": [
+        0.11,
+        0.12,
+        0.12,
+        0.2,
+        0.14
+      ],
+      "spread_at_equal_shots": 0.33,
+      "values": [
+        12.09,
+        11.95,
+        11.95,
+        11.82,
+        11.36
+      ]
+    }
+  },
+  "sampling_unit": "one packed shot vector per circuit acquisition",
+  "schema": "kernel-echo-frames-crossed-v1",
+  "source_sha256": {
+    "collect.json": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926",
+    "placements.json": "197e41ed7df23e0acfcaa903df09712636b6403e21d8724874e9781bd75d8c7c",
+    "raw/dcnlit9kg2os73eqv7ig/acquisition-index.json": "f2b5ca126b358f16752f962a2961b60d27d0799b1a151b15a061d472064f97d9"
+  }
+}

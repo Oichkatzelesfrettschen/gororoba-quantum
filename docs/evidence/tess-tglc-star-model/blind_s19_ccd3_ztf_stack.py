@@ -1,17 +1,18 @@
-"""Stack ZTF difference images along the ground track of a TESS sector 19 CCD 3 peak.
+"""Stack ZTF difference images along the ground track of a TESS sector 19 peak on CCD 3 or CCD 4.
 
-Usage: blind_s19_ccd3_ztf_stack.py STAGE FIELD WORK BINNED [options], with FIELD target (the core 5,7
-peak) or xv50 (2007 XV50, the control), WORK a scratch directory and BINNED the binned CCD 3 field (wcs.txt and
-time.npy). Stages:
+Usage: blind_s19_ccd3_ztf_stack.py STAGE FIELD WORK BINNED [options], with FIELD target (the CCD 3 core 5,7
+peak), xv50 (2007 XV50, the control) or ccd4 (the CCD 4 core 0,7 peak), WORK a scratch directory and BINNED the binned
+field of that CCD (wcs.txt and time.npy). Stages:
 
 frames   the metadata of the images that hold the reference orbit, forward and reversed; writes FIELD-frames.csv
 fetch    their difference images and difference PSFs, with sizes and sha256 in FIELD-manifest.tsv
 prepare  matched-filter maps of each night around the reference path; --reverse, --inject MAG
 search   the largest S over the family at each position; --reverse, --inject MAG; the target cell is withheld
          without --unblind
-verdict  thresholds, recovered injections and, once the target cell is open, the discovery standard's four tests
+verdict  thresholds, recovered injections and, once the target cell is open, the discovery standard's five tests
 
-The record is PREDICTIONS-blind-s19-ccd3-ztf-stack.md. Positions live in one gnomonic plane, in arcsec, about the
+The records are PREDICTIONS-blind-s19-ccd3-ztf-stack.md and, for ccd4, PREDICTIONS-blind-s19-ccd4-ztf-stack.md.
+Positions live in one gnomonic plane, in arcsec, about the
 peak's direction from TESS at T0. A reversed path keeps position and rate at T0 and changes the sign of the rest of the
 motion.
 """
@@ -61,15 +62,28 @@ CLIP, BLOCK = 4.0, 32
 USABLE = 33554432
 G_MINUS_R = 0.65
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json#0"
+SEED_CCD4 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#0"
+SEED_FAR = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#7"
+SEED_FAR7 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#9"
 MAGNITUDES = (21.0, 21.4, 21.8, 22.2)
 BODIES = 64
 IRSA = "https://irsa.ipac.caltech.edu/ibe/"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
-# V4 rank-1 peaks: raw column and row at the search's midpoint, distance (au), tangential velocity (au/day), core
+# Rank-1 peaks, V4 on CCD 3 and stage 3 (V2k30) on CCD 4: raw column and row at the search's midpoint, distance (au),
+# tangential velocity (au/day), core
 FIELDS = {
     "target": ((1433.0, 1998.0), 36.3, (3.846817e-03, 2.959090e-04), (5, 7)),
     "xv50": ((1988.0, 713.0), 48.315, (1.575420e-03, 9.846373e-04), (7, 2)),
+    "ccd4": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (0, 7)),
+    "far": ((1629.0, 1859.0), 77.812, (2.220953e-03, -1.269116e-03), (6, 7)),
+    "far7": ((1629.0, 1859.0), 85.594, (0.0, -6.980137e-04), (6, 7)),
 }
+# Trial distances of a family (least, largest, step) and the distance of its reference path, au
+DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0), "far7": (45.0, 130.0, 0.4, 85.0)}
+BLIND = ("target", "ccd4", "far", "far7")
+# Fields whose nights are weighted by the spread of S they show: 166 images of one night
+# read a spread of 5.4 where the model says 1 (hypothesis: the noise of the reference image they share does not fall)
+MEASURED = ("far", "far7")
 
 
 def get(url, timeout=300):
@@ -143,7 +157,8 @@ class Geometry:
         self.east, self.north = basis(self.n0)
         self.seen = self.plane(seen)
         self.tess0 = self.tess(np.array([T0]))[0]
-        self.reference = self.refit(D_REF, 0.0)[0]
+        self.near, self.far, self.step, middle = DISTANCES.get(field, (20.0, D_MAX, 0.1, D_REF))
+        self.reference = self.refit(middle, 0.0)[0]
 
     def tess(self, times):
         return np.stack([np.interp(times, self.table[0], self.table[1][:, k]) for k in range(3)], -1)
@@ -207,7 +222,7 @@ class Geometry:
 
     def family(self, times, reverse=False):
         """Refits that cover the family: any other lies within TOLERANCE of one of them after a small shift and rate."""
-        tasks = [(self, d) for d in np.arange(20.0, D_MAX + 0.01, 0.1)]
+        tasks = [(self, d) for d in np.arange(self.near, self.far + 0.01, self.step)]
         states = [s for row in parallel.ordered_map(members_at, tasks, min_items=2) for s in row]
         dt = times - T0
         design = np.stack([np.ones_like(dt), dt], 1)
@@ -422,11 +437,12 @@ def cells():
 def bodies_for(geo, magnitude):
     """64 random orbits of the family, one in each of 64 null cells: cell, offset at T0, rate offset, state."""
     index = MAGNITUDES.index(magnitude)
-    rng = np.random.default_rng([qrng_seeds.resolve(SEED, ROOT)[0], index])
+    seed = {"ccd4": SEED_CCD4, "far": SEED_FAR, "far7": SEED_FAR7}.get(geo.field, SEED)
+    rng = np.random.default_rng([qrng_seeds.resolve(seed, ROOT)[0], index])
     chosen = rng.permutation([k for k, c in enumerate(cells()) if c != (0.0, 0.0)])[:BODIES]
     out = []
     for k in chosen:
-        while (state := geo.member(rng.uniform(20.0, D_MAX), rng.uniform(-0.99, 0.99))) is None:
+        while (state := geo.member(rng.uniform(geo.near, geo.far), rng.uniform(-0.99, 0.99))) is None:
             pass
         while math.hypot(*(offset := rng.uniform(-RADIUS, RADIUS, 2))) > RADIUS:
             pass
@@ -446,6 +462,12 @@ def nights_of(rows):
         else:
             groups.append([i])
     return groups
+
+
+def spread_of(top, weight):
+    """Standard deviation of S over one map, by the middle 90 percent, so that a few bright residuals do not count."""
+    s = top[weight > 0] / np.sqrt(weight[weight > 0])
+    return float(np.subtract(*np.percentile(s, [95, 5])) / 3.29) if s.size else math.inf
 
 
 def prepare_stage(geo, args):
@@ -472,12 +494,15 @@ def prepare_stage(geo, args):
         w = np.array([maps[i][2] for i in have])
         middles.append(float((w * times[have]).sum() / w.sum()))
         # frames of one night move with the reference path between exposures
-        tops.append(sum(maps[i][0] for i in have))
-        weights.append(sum(maps[i][1] for i in have))
+        top, weight = (sum(maps[i][k] for i in have) for k in (0, 1))
+        if geo.field in MEASURED:
+            excess = max(spread_of(top, weight), 1.0) ** 2
+            top, weight = top / excess, weight / excess
+        tops.append(top)
+        weights.append(weight)
         kept.append((len(have), float(w.sum())))
-    np.savez(
-        geo.work / f"{tag(geo, args)}-maps.npz", top=np.stack(tops), weight=np.stack(weights), times=np.array(middles)
-    )
+    top, weight = np.stack(tops), np.stack(weights)
+    np.savez(geo.work / f"{tag(geo, args)}-maps.npz", top=top, weight=weight, times=np.array(middles))
     center = np.s_[half - 60 : half + 61, half - 60 : half + 61]
     total = float(np.median(sum(w[center] for w in weights)))
     print(f"{tag(geo, args)}: nights {len(kept)} images {sum(k[0] for k in kept)} of {len(rows)} half {half} arcsec")
@@ -580,7 +605,7 @@ def report(geo, args, best, argument, kept, rates):
     x, y = np.meshgrid(axis, axis)
     discs = [np.hypot(x - cx, y - cy) <= RADIUS for cx, cy in cells()]
     home = cells().index((0.0, 0.0))
-    withheld = geo.field == "target" and not args.reverse and not args.unblind
+    withheld = geo.field in BLIND and not args.reverse and not args.unblind
     if withheld:
         near = np.hypot(x, y) <= RADIUS + 12
         best, argument = np.where(near, -np.inf, best), np.where(near, -1, argument)
@@ -683,6 +708,15 @@ def along(geo, trial, store):
     return parts, tops.sum(0)
 
 
+def as_stacked(weights, nights, held):
+    """The images' weights with each night's sum brought to the weight the stack gives that night."""
+    out = np.array(weights, float)
+    for group, share in zip(nights, held, strict=True):
+        total = out[group].sum()
+        out[group] *= share / total if total > 0 else 0.0
+    return out
+
+
 def image_weights(geo, rows, trial):
     """Each image's own weight on one trial's track, zero where the image gives no map."""
     x, y, distance, radial, east, north = trial
@@ -691,7 +725,23 @@ def image_weights(geo, rows, trial):
     corner = (geo.n0, geo.east, geo.north)
     tasks = [(geo.work / "frames", r, path[i], 60, corner, []) for i, r in enumerate(rows)]
     maps = parallel.ordered_map(frame_maps, tasks, min_items=2)
-    return np.array([0.0 if m is None else float(m[1][60, 60]) for m in maps])
+    weights = np.array([0.0 if m is None else float(m[1][60, 60]) for m in maps])
+    if geo.field in MEASURED:
+        # the spread of each night's whole map, as prepare_stage divides by its square
+        full = [np.array([i for i in g if weights[i] > 0], int) for g in nights_of(rows)]
+        store = np.load(geo.work / f"{geo.field}-maps.npz")
+        half = store["weight"].shape[1] // 2
+        held = []
+        for group in full:
+            if not len(group):
+                held.append(0.0)
+                continue
+            k = int(np.argmin(np.abs(store["times"] - times[group].mean())))
+            place = path[group].mean(0) - geo.ground(geo.reference, store["times"][k : k + 1])[0]
+            i, j = (int(round(float(v))) + half for v in place[::-1])
+            held.append(float(store["weight"][k, i, j]))
+        weights = as_stacked(weights, full, held)
+    return weights
 
 
 def point_stamp(geo, rows, weights):
@@ -728,6 +778,16 @@ def verdict_stage(geo, args):
     else:
         print("reversed cells not run")
         bar_turned = None
+    limit = 1e-3
+    if geo.field in MEASURED:
+        # two tracks of one peak: the larger bar of both, and half the tail probability
+        limit /= len(MEASURED)
+        for other in set(MEASURED) - {geo.field}:
+            cells = read_cells(geo.work / f"{other}-cells.tsv")
+            bar = max(bar, *(v[0] for c, v in cells.items() if c != (0.0, 0.0)))
+            turned = read_cells(geo.work / f"{other}-reversed-cells.tsv").values()
+            bar_turned = max(bar_turned, *(v[0] for v in turned))
+        print(f"bars of both tracks: offset {bar:.3f}, reversed {bar_turned:.3f}")
     for m in MAGNITUDES:
         path = geo.work / f"{geo.field}-inject{m}-bodies.tsv"
         if path.exists():
@@ -747,7 +807,7 @@ def verdict_stage(geo, args):
     tests = {
         "above every offset cell": value > bar,
         "above every reversed cell": None if bar_turned is None else value > bar_turned,
-        "tail p at or below 0.001": chance <= 1e-3,
+        f"tail p at or below {limit:g}": chance <= limit,
         "both halves at 2.5": min(parts) >= 2.5,
         "point source": abs(wide / point - 1.0) <= 0.25,
     }

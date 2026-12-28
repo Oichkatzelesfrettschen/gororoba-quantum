@@ -914,7 +914,7 @@
     {
       "suite": "sources",
       "cwd": ".",
-      "cmd": "rc=0; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --exclude 'ibm-fez-actor-pilot/analyze[.]py$' --exclude 'a5-exceptional-fibers/working/' --exclude 'a5-exceptional-fibers/scratch-runs/' --exclude '^docs/evidence/a5-char0-transfer/kaggle/' --exclude '^docs/evidence/hardware-residuals/tuna-quandela/' --exclude '^docs/evidence/walk-control-scaffolding/' --exclude '^docs/evidence/vacuum_endpoint_information/' --exclude '^docs/evidence/tess-tglc-star-model/short-arc/' docs/verify_sources.py docs/check_verify_sources.py docs/evidence || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/ibm-fez-actor-pilot/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-exceptional-fibers/scratch-runs/analysis || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-char0-transfer/kaggle || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/tuna-quandela || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/walk-control-scaffolding || rc=1; MYPYPATH=docs/evidence/vacuum_endpoint_information \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/vacuum_endpoint_information || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/tess-tglc-star-model/short-arc || rc=1; exit $rc",
+      "cmd": "rc=0; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --exclude 'ibm-fez-actor-pilot/analyze[.]py$' --exclude 'hardware-residuals/ibm-lifetime/analyze[.]py$' --exclude 'a5-exceptional-fibers/working/' --exclude 'a5-exceptional-fibers/scratch-runs/' --exclude '^docs/evidence/a5-char0-transfer/kaggle/' --exclude '^docs/evidence/hardware-residuals/tuna-quandela/' --exclude '^docs/evidence/walk-control-scaffolding/' --exclude '^docs/evidence/vacuum_endpoint_information/' --exclude '^docs/evidence/tess-tglc-star-model/short-arc/' --exclude '^docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench[.]py$' docs/verify_sources.py docs/check_verify_sources.py docs/evidence || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/ibm-fez-actor-pilot/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/ibm-lifetime/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-exceptional-fibers/scratch-runs/analysis || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-char0-transfer/kaggle || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/tuna-quandela || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/walk-control-scaffolding || rc=1; MYPYPATH=docs/evidence/vacuum_endpoint_information \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/vacuum_endpoint_information || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/tess-tglc-star-model/short-arc || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --disable-error-code=var-annotated docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py || rc=1; exit $rc",
       "name": "sources-122",
       "seconds": 11.5
     },
@@ -4231,6 +4231,30 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_level2_case.py check results/iqm/cases/qb8-level-check-garnet",
+      "name": "core-iqm-level2-case",
+      "seconds": 15.0,
+      "replays": [
+        "results/iqm/cases/qb8-level-check-garnet/cases.json",
+        "results/iqm/cases/qb8-level-check-garnet/circuits",
+        "results/iqm/cases/qb8-level-check-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_gate_loss_case.py check results/iqm/cases/qb8-gate-loss-garnet",
+      "name": "core-iqm-gate-loss-case",
+      "seconds": 15.0,
+      "replays": [
+        "results/iqm/cases/qb8-gate-loss-garnet/cases.json",
+        "results/iqm/cases/qb8-gate-loss-garnet/circuits",
+        "results/iqm/cases/qb8-gate-loss-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
       "name": "core-iqm-link-check-case",
       "seconds": 1.2,
@@ -4273,6 +4297,57 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/label_shifts.json",
+      "name": "core-kernel-label-shifts-first-job",
+      "seconds": 12.0,
+      "replays": [
+        "results/live/2026-12-26T055754.280399Z/label_shifts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py --plan results/live/2026-12-27T025312.341724Z results/live/2026-12-26T055754.280399Z --check results/live/2026-12-27T025312.341724Z/simulation.json",
+      "name": "core-kernel-label-shifts-plan",
+      "seconds": 45.0,
+      "workers": 4,
+      "replays": [
+        "results/live/2026-12-27T025312.341724Z/simulation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py results/live/2026-12-27T044443.777443Z --check results/live/2026-12-27T044443.777443Z/label_shifts.json",
+      "name": "core-kernel-label-shifts-result",
+      "seconds": 12.0,
+      "replays": [
+        "results/live/2026-12-27T044443.777443Z/label_shifts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/sign_decode.py --check docs/evidence/a5-kernel-sign-decode/result.json && \"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/sign_decode.py --self-test",
+      "name": "core-a5-kernel-sign-vote",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/a5-kernel-sign-decode/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/garnet_vote.py --check docs/evidence/a5-kernel-sign-decode/garnet-vote.json",
+      "name": "core-a5-kernel-sign-vote-garnet",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/a5-kernel-sign-decode/garnet-vote.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,
@@ -4288,6 +4363,46 @@
       "seconds": 17.8,
       "replays": [
         "docs/evidence/iqm-garnet-center-dropout/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_level2_case.py analyze results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels --out results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json --replay",
+      "name": "core-iqm-level2-analysis",
+      "seconds": 5.0,
+      "replays": [
+        "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/shared_errors.py --check",
+      "name": "core-iqm-shared-errors",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-shared-errors/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-frame-angle/frame_angle.py --check",
+      "name": "core-kingston-frame-angle",
+      "seconds": 40.0,
+      "replays": [
+        "docs/evidence/kingston-frame-angle/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-herald-share/herald_share.py --check docs/evidence/iqm-garnet-herald-share/result.json",
+      "name": "core-iqm-herald-share",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-herald-share/result.json"
       ]
     },
     {
@@ -5516,6 +5631,26 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_pfaffian_higher.py --self-test && \"$PYTHON\" -B -W error -O scripts/stiefel_pfaffian_higher.py --self-test",
       "name": "core-693",
       "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/retained_contrasts.py --check docs/evidence/retained-contrast-controls/projection.json",
+      "name": "core-retained-contrast-projection",
+      "seconds": 1,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/projection.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_crossed.py --check docs/evidence/retained-contrast-controls/kingston-crossed.json",
+      "name": "core-kingston-crossed-placement",
+      "seconds": 180,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/kingston-crossed.json"
+      ]
     },
     {
       "suite": "core",
@@ -9612,6 +9747,25 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/solar_system_quantum_bounds.py --check docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json",
+      "name": "core-solar-system-quantum-bounds",
+      "seconds": 190,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -O -B -W error scripts/solar_system_quantum_bounds.py --self-test",
+      "name": "core-solar-system-quantum-bounds-self-test",
+      "seconds": 190,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_kernel_frames.py analyze results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b --out results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/analysis.json --replay",
       "name": "core-iqm-kernel-frames-analysis",
       "seconds": 4.3,
@@ -9637,6 +9791,47 @@
       "seconds": 2,
       "replays": [
         "docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
+      "name": "core-tess-gls-bins",
+      "seconds": 17,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_spacing_fresh.py --seed qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#0 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#1 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#2 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#3 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#4 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#5 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#6 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#7 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#8 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#9 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#10 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#11 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#12 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#13 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#14 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#15 --check results/research/cd-gram-spacing-fresh/result.json",
+      "name": "core-gram-spacing-fresh",
+      "seconds": 600,
+      "workers": "all",
+      "replays": [
+        "results/research/cd-gram-spacing-fresh/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_border_uncertainty.py --check docs/evidence/cd-gram-spacing-fresh/border-uncertainty.json",
+      "name": "core-gram-border-uncertainty",
+      "seconds": 180,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-spacing-fresh/border-uncertainty.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_sensitivity.py --check docs/evidence/cd-gram-spacing-fresh/kingston-sensitivity.json",
+      "name": "core-kingston-placement-sensitivity",
+      "seconds": 180,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-spacing-fresh/kingston-sensitivity.json"
       ]
     }
   ],

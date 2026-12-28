@@ -289,6 +289,7 @@ def _verify_isolation_contract() -> None:
             "selector_response_b",
             "grover4_depth",
             "kernel_echo_frames",
+            "kernel_label_shifts",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",

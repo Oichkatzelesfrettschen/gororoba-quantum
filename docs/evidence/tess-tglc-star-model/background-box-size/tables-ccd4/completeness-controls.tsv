@@ -1,0 +1,7 @@
+control	box_px	expected	found	holds
+C2	15	16 a cell of the whole lattice, the places of the first size, a forced read for each	16 to 16 in 4 factors and 4 distances	True
+C1	15	7.340, 63	7.340, 63	True
+C2	9	16 a cell of the whole lattice, the places of the first size, a forced read for each	16 to 16 in 4 factors and 4 distances	True
+C1	9	7.294, 87	7.294, 87	True
+C2	7	16 a cell of the whole lattice, the places of the first size, a forced read for each	16 to 16 in 4 factors and 4 distances	True
+C1	7	7.447, 82	7.447, 82	True

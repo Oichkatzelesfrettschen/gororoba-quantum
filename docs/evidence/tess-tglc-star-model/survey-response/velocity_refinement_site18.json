@@ -1,0 +1,5 @@
+{
+ "timestamp_utc":"2026-12-27T23:03:59Z",
+ "status":"Exploratory amendment after the older site 18 rank observation, before raw pixel reread in the refinement experiment.",
+ "sample":"position_transfer.json site 18 has four bright fitted fluxes below 2e-16 and rank one. Hold the selected seed and background pixels fixed, compare the unconstrained projected flux at the seed, true source and old terminal state, and isolate the unplanted background contribution. Report the whitened diagnostic separately. Do not pool these four cases into calibration or validation."
+}
