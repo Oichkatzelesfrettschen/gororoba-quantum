@@ -38,6 +38,11 @@ class Registration(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mo.aperture(self.image, self.xy, radius=invalid)
 
+    def test_clipped_sky(self):
+        self.image[31, 38] = 4095
+        with self.assertRaisesRegex(ValueError, "stamp"):
+            mo.measure(self.image, self.xy, 4095)
+
     def test_bad_geometry(self):
         for seeds in (self.xy - 25, self.xy[[0, 1, 1]], self.xy + 10):
             with self.assertRaises(ValueError):
@@ -81,6 +86,14 @@ class WindowTests(unittest.TestCase):
         self.flux[centers[:, 0, 0] == 120, 0] *= 0.99
         self.assertTrue(mo.contrasts(self.t, self.flux, self.edges)["passes_contrast"])
 
+    def test_reference_order(self):
+        self.flux[10:20] *= [0.9 * 0.908, 0.908, 1.0]
+        direct = mo.contrasts(self.t, self.flux, self.edges)
+        reverse = mo.contrasts(self.t, self.flux[:, [0, 2, 1]], self.edges)
+        self.assertTrue(direct["passes_contrast"])
+        self.assertTrue(reverse["passes_contrast"])
+        self.assertAlmostEqual(direct["fractional_drop"][3], reverse["fractional_drop"][3])
+
     def test_invalid_series(self):
         for t in (self.t * 0, self.t[::-1], self.t + 1):
             with self.assertRaises(ValueError):
@@ -91,14 +104,16 @@ class WindowTests(unittest.TestCase):
                 mo.contrasts(self.t, self.flux, self.edges)
 
 
-def frame(band="Clear"):
+def frame(band="Clear", *, peak=1500, minute=0, extra=False, **cards):
     image = np.full((500, 650), 300, dtype=np.int16)
-    image[31, 31] = 1500
+    image[31, 31] = peak
+    image[30, 65], image[68, 57] = 1700, 1200
     hdu = fits.PrimaryHDU(image)
     hdu.header.update(OBJECT="field", INSTRUME="Main", TELESCOP="test", FILTER=band, EXPTIME=60, IM_SCALE=5.21)
-    hdu.header["DATE-OBS"] = "2017-12-19T18:33:43.317-0700"
+    hdu.header["DATE-OBS"] = "2017-12-19T18:33:43.317-0700" if minute == 0 else f"2017-12-20T00:{minute:02d}:00Z"
+    hdu.header.update(cards)
     raw = BytesIO()
-    hdu.writeto(raw)
+    fits.HDUList([hdu, fits.ImageHDU()] if extra else [hdu]).writeto(raw)
     return raw.getvalue()
 
 
@@ -110,6 +125,48 @@ class InputTests(unittest.TestCase):
             mo.utc("2017-12-19T18:33:43")
         with self.assertRaisesRegex(ValueError, "mixed"):
             mo.reduce_frame(("x", frame("Red")), reference=image, identity=meta, seeds=[], ceiling=4095)
+
+    def test_invalid_fits(self):
+        for options in [
+            dict(extra=True),
+            dict(peak=-1),
+            dict(peak=4096),
+            dict(BSCALE=True),
+            dict(BZERO=False),
+            dict(BZERO=42),
+            dict(BSCALE=2),
+            dict(BLANK=-1),
+            dict(EXPTIME=True),
+            dict(IM_SCALE=0),
+        ]:
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                mo.read_image(frame(**options))
+        for image in (
+            np.ones(10, dtype=np.int16),
+            np.ones((500, 650), dtype=np.float32),
+            np.ones((500, 649), dtype=np.int16),
+        ):
+            raw = BytesIO()
+            fits.PrimaryHDU(image).writeto(raw)
+            with self.assertRaisesRegex(ValueError, "primary CCD"):
+                mo.read_image(raw.getvalue())
+
+    def test_replay(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "frames.zip"
+            with ZipFile(path, "w") as archive:
+                for i in range(1, 31):
+                    archive.writestr(f"{i:02}.fits", frame(minute=i, peak=1488 if 11 <= i <= 20 else 1500))
+            result = mo.analyze(
+                path,
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                [[31, 31], [65, 30], [57, 68]],
+                4095,
+                ["2017-12-20T00:" + edge + "Z" for edge in ("10:45", "11:00", "21:00", "21:15")],
+            )
+            self.assertEqual(result["accepted"], 30)
+            self.assertEqual(result["summary"]["window_counts"], [10, 10, 10])
+            self.assertAlmostEqual(result["summary"]["fractional_drop"][3], 0.01)
 
     def test_digest_and_empty_archive(self):
         with TemporaryDirectory() as temp:

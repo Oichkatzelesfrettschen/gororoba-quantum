@@ -61,6 +61,7 @@
       0.00973152354010972,
       0.008176804754205727
     ],
+    "directed_fractional_check": true,
     "passes_contrast": true,
     "support": {
       "inner_target_pixels": 673,
@@ -98,6 +99,7 @@
         0.009153402002874242,
         0.007674750778366833
       ],
+      "directed_fractional_check": true,
       "passes_contrast": true
     }
   },

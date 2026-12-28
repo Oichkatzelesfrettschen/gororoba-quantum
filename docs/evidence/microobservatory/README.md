@@ -122,7 +122,13 @@ weight is 0.49097. The entries below are descriptive percentages.
 | A / B | 0.265 | 0.295 | 0.973 |
 | Target / geometric reference | 2.129 | 2.084 | 0.818 |
 
-The registered sign and comparison checks pass. The last column measures
+The registered sign and comparison checks pass. The directed fractional
+check compares the smaller target drop with the absolute A/B drop.
+Reversing A and B maps a drop d to -d/(1-d). For a 10% smaller target drop
+and a 9.2% comparison drop, the reversal has magnitude 10.13% and changes
+the decision. The record keeps the original as `directed_fractional_check`.
+The additional `passes_contrast` uses min(-c_TA, -c_TB) > |c_AB|, which
+preserves the decision under reference reversal. Both pass here. The last column measures
 frame scatter with sample divisor n-1. Temporal correlation and shared-star
 noise prevent interpreting it as an uncertainty on c. Even a perfectly flat
 A/B permits a common change in A and B or a defect confined to the target.
@@ -140,7 +146,11 @@ Yet 635 also sample the inner target's own sky over the sequence.
 A claim of complete pixel isolation fails. At fixed centers in a model of
 source throughput after sky subtraction, a gain of 0.97871 on that target
 footprint can mimic the ensemble drop. A change to the raw pixels can also
-move sky estimates and centroids. The [synthetic control](../../../tests/test_microobservatory.py)
+move sky estimates and centroids. Contamination below 50% can still move a
+median. Changing one value in (1,2,3) to give (1,0,3) moves it from 2 to 1.
+Smooth vignetting along a curved path also needs a calibrated flat.
+The reference seeds define the same translated search boxes on every frame,
+including the first. Large rotations require a different registration model. The [synthetic control](../../../tests/test_microobservatory.py)
 demonstrates the degeneracy at the flux layer only. The observation supplies
 no measurement of such a gain defect.
 

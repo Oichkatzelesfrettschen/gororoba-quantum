@@ -17,8 +17,13 @@ from scipy.signal import fftconvolve
 from parallel import ordered_map
 from tess.archive_photometry import aperture, aperture_geometry
 
+CCD_WIDTH = 650
+CCD_HEIGHT = 500
+
 
 def utc(value):
+    if not isinstance(value, str):
+        raise ValueError("timestamp string required")
     stamp = datetime.fromisoformat(value)
     if stamp.tzinfo is None:
         raise ValueError("explicit UTC offset required")
@@ -28,18 +33,37 @@ def utc(value):
 def read_image(raw):
     with fits.open(BytesIO(raw), memmap=False) as hdus:
         h = hdus[0].header
-        if len(hdus) != 1 or (h["NAXIS"], h["NAXIS1"], h["NAXIS2"], h["BITPIX"]) != (2, 650, 500, 16):
+        expected = {"NAXIS": 2, "NAXIS1": CCD_WIDTH, "NAXIS2": CCD_HEIGHT, "BITPIX": 16}
+        if len(hdus) != 1 or any(type(h.get(k)) is not int or h[k] != v for k, v in expected.items()):
             raise ValueError("expected one 650 by 500 primary CCD frame")
+        for key in (
+            *expected,
+            "BSCALE",
+            "BZERO",
+            "BLANK",
+            "OBJECT",
+            "TELESCOP",
+            "INSTRUME",
+            "FILTER",
+            "EXPTIME",
+            "IM_SCALE",
+            "DATE-OBS",
+        ):
+            if key in h and h.count(key) != 1:
+                raise ValueError(f"duplicate FITS card {key}")
+        for key, default in (("BSCALE", 1), ("BZERO", 0), ("EXPTIME", None), ("IM_SCALE", None)):
+            if type(h.get(key, default)) not in (int, float):
+                raise ValueError(f"numeric FITS card required for {key}")
         if h.get("BSCALE", 1) != 1 or h.get("BZERO", 0) != 0 or "BLANK" in h:
             raise ValueError("expected original detector codes")
-        identity = tuple(h[k] for k in ("OBJECT", "TELESCOP", "INSTRUME", "FILTER"))
+        identity = tuple(h.get(k) for k in ("OBJECT", "TELESCOP", "INSTRUME", "FILTER"))
         exposure = float(h["EXPTIME"])
         scale = float(h["IM_SCALE"])
         if not all(isinstance(v, str) and v.strip() for v in identity) or not (
             0 < exposure <= 3600 and 0 < scale < 3600
         ):
             raise ValueError("invalid observation metadata")
-        start = utc(h["DATE-OBS"])
+        start = utc(h.get("DATE-OBS"))
         image = hdus[0].data.astype(float)
         if image.min() < 0 or image.max() > 4095:
             raise ValueError("expected unscaled 12-bit counts")
@@ -125,7 +149,7 @@ def detector_support(hours, centers, edges):
     target = inner[:, None] & (np.arange(3) == 0)
     xy = np.asarray(centers)[used].reshape(-1, 2)
     col, row, source, sky = aperture_geometry(xy)
-    pixel = 650 * row + col
+    pixel = CCD_WIDTH * row + col
     selected = target.reshape(-1, 1)
     core = np.unique(pixel[selected & source])
     return dict(
@@ -167,7 +191,8 @@ def contrasts(hours, flux, edges):
         constant_baseline_drop=flat.tolist(),
         baseline_log_scatter=residual[before | after].std(0, ddof=1).tolist(),
         log_residuals=residual.tolist(),
-        passes_contrast=bool(min(depth[:2]) > abs(depth[2])),
+        directed_fractional_check=bool(min(depth[:2]) > abs(depth[2])),
+        passes_contrast=bool(min(-delta[:2]) > abs(delta[2])),
     )
 
 
