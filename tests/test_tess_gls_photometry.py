@@ -267,6 +267,25 @@ def _gaussian_bins(n: int = 401, sigma: float = 1.0) -> np.ndarray:
 
 
 class TestHuberTrackAmplitude(unittest.TestCase):
+    def test_breakpoint_solver_agrees_with_iterative_fit(self) -> None:
+        noise = _gaussian_bins(n=51)
+        variances = np.geomspace(0.125, 16.0, noise.size)
+        amplitudes = 7.5 + noise * np.sqrt(variances)
+        amplitudes[3] += 40.0
+        amplitudes[8] = np.nan
+        variances[17] = 0.0
+        for limit in (1.345, 3.0):
+            with self.subTest(limit=limit):
+                expected = huber_track_amplitude(amplitudes, variances, c=limit)
+                actual = huber_track_amplitude(amplitudes, variances, c=limit, solver="breakpoints")
+                self.assertEqual(actual.n_valid, expected.n_valid)
+                np.testing.assert_allclose(
+                    [actual.amplitude, actual.standard_error, actual.snr],
+                    [expected.amplitude, expected.standard_error, expected.snr],
+                    rtol=1e-10,
+                    atol=1e-12,
+                )
+
     def test_gaussian_bins_match_the_ivw_mean(self) -> None:
         noise = _gaussian_bins()
         variances = np.full(noise.size, 4.0)

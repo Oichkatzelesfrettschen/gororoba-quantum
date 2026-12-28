@@ -21,12 +21,14 @@ from typing import Any
 
 import numpy as np
 from qiskit import qpy
-from qiskit.circuit import ControlFlowOp, Delay
+from qiskit.circuit import CircuitInstruction, Delay
+from qiskit.transpiler import PassManager
 from qiskit_aer import AerSimulator
 from qiskit_aer.backends.backend_utils import circuit_optypes
 from qiskit_aer.noise import NoiseModel
 from qiskit_aer.noise.errors.base_quantum_error import QuantumChannelInstruction
 from qiskit_aer.noise.noise_model import QuantumErrorLocation
+from qiskit_aer.noise.passes import RelaxationNoisePass
 
 import aer_identity
 import aer_resources
@@ -53,8 +55,8 @@ def is_dynamic(circuit: Any) -> bool:
     """
     measurement_seen = False
     for instruction in circuit.data:
-        name = instruction.operation.name
-        if isinstance(instruction.operation, ControlFlowOp) or name == "reset":
+        name = instruction.name
+        if name == "reset" or instruction.is_control_flow():
             return True
         if measurement_seen and name not in ("measure", "barrier", "delay"):
             return True
@@ -85,7 +87,7 @@ def requested_settings(args: Any = None) -> dict[str, Any]:
         "method": getattr(args, "local_compute_method", DYNAMIC_STATEVECTOR),
         "precision": "double",
         "shot_branching_sampling": False,
-        "parallel_experiments": 1,
+        "parallel_experiments": 0,
     }
 
 
@@ -109,7 +111,11 @@ def validate(policy: dict[str, Any], devices: tuple[str, ...] | None = None) -> 
         raise ValueError("shot branching fails noisy folded-circuit qualification and remains disabled")
     if policy["method"] not in QUALIFIED_METHODS:
         raise ValueError("local compute method differs from the qualified configurations")
-    for key in ("precision", "shot_branching_sampling", "parallel_experiments"):
+    # 0 runs the circuits of a CPU density-matrix batch side by side (circuit_slots); 1 replays the records that
+    # state one circuit at a time. Aer seeds a circuit by its position in the batch, so both give the same counts.
+    if type(policy["parallel_experiments"]) is not int or policy["parallel_experiments"] not in (0, 1):
+        raise ValueError("local compute parallel_experiments must be 0 or 1")
+    for key in ("precision", "shot_branching_sampling"):
         if type(policy[key]) is not type(defaults[key]) or policy[key] != defaults[key]:
             raise ValueError(f"local compute {key} differs from the qualified configuration")
     aer_identity.validate_contract(policy["aer_native"])
@@ -271,6 +277,40 @@ def circuit_qubits(circuits: list[Any]) -> frozenset[int]:
     )
 
 
+def _memoized_passes(model: Any) -> PassManager | None:
+    """The model's noise passes with one error object per distinct (operation, duration, qubits).
+
+    A LocalNoisePass asks its function for an error at every matching instruction. The relaxation error depends on
+    the instruction's name, duration and qubits alone, so equal delays share one QuantumError and one id, and the
+    noise model carries it once.
+    """
+    if not model._custom_noise_passes:
+        return None
+    passes = []
+    for noise_pass in model._custom_noise_passes:
+        if isinstance(noise_pass, RelaxationNoisePass):
+            noise_pass = copy.copy(noise_pass)
+            noise_pass._func = _memoized_error(noise_pass._func)
+        passes.append(noise_pass)
+    memoized = copy.copy(model)
+    memoized._custom_noise_passes = passes
+    return memoized._pass_manager()
+
+
+def _memoized_error(function: Any) -> Any:
+    known: dict[Any, Any] = {}
+
+    def error(operation: Any, qubits: Any) -> Any:
+        if not isinstance(operation, Delay):
+            return function(operation, qubits)
+        key = (operation.duration, operation.unit, tuple(qubits))
+        if key not in known:
+            known[key] = function(operation, qubits)
+        return known[key]
+
+    return error
+
+
 class _SerializedNoise:
     """Noise argument of cpp_execute_circuits carrying a retained serialization."""
 
@@ -332,10 +372,10 @@ class SerializedNoiseSimulator(AerSimulator):
         inserted at the same place, so the controller receives the restricted form of the stock input.
         """
         run_circuits = copy.copy(circuits)
-        passes = model._pass_manager()
+        passes = _memoized_passes(model)
         if passes is not None:
             indices = [index for index, types in enumerate(optypes) if Delay in types]
-            transpiled = passes.run([run_circuits[index] for index in indices])
+            transpiled = passes.run([run_circuits[index] for index in indices], num_processes=1)
             if not isinstance(transpiled, list):
                 transpiled = [transpiled]
             for index, circuit in zip(indices, transpiled, strict=True):
@@ -345,18 +385,16 @@ class SerializedNoiseSimulator(AerSimulator):
         for index, circuit in enumerate(run_circuits):
             if QuantumChannelInstruction not in optypes[index]:
                 continue
-            data = []
+            updated = circuit.copy_empty_like()
             for datum in circuit.data:
-                operation = datum.operation
+                operation = None if datum.is_standard_gate() else datum.operation
                 if isinstance(operation, QuantumChannelInstruction):
                     error = operation._quantum_error
-                    data.append((QuantumErrorLocation(error), datum.qubits, datum.clbits))
+                    updated._append(CircuitInstruction(QuantumErrorLocation(error), datum.qubits, datum.clbits))
                     if error.id not in model._default_quantum_errors and error.id not in added._default_quantum_errors:
                         added.add_all_qubit_quantum_error(error, error.id)
                 else:
-                    data.append((operation, datum.qubits, datum.clbits))
-            updated = circuit.copy()
-            updated.data = data
+                    updated._append(datum)
             run_circuits[index] = updated
             optypes[index].add(QuantumErrorLocation)
             optypes[index].discard(QuantumChannelInstruction)
@@ -374,6 +412,17 @@ class SerializedNoiseSimulator(AerSimulator):
         return super()._execute_circuits(aer_circuits, noise_model, config)
 
 
+def circuit_slots(policy: dict[str, Any], device: str, method: str, circuits: list[Any]) -> int:
+    """Circuits Aer simulates at once: up to the thread cap for a CPU density-matrix batch, else one.
+
+    A density matrix of a few qubits is too small to repay threads inside one circuit, so the batch is the
+    parallelism. A trajectory batch spreads its shots over the threads, and one GPU holds one state at a time.
+    """
+    if policy["parallel_experiments"] == 1 or device != "CPU" or method != "density_matrix":
+        return 1
+    return max(1, min(int(policy["threads"]), len(circuits)))
+
+
 def configure(simulator: Any, policy: dict[str, Any]) -> None:
     validate(policy)
     simulator.set_options(
@@ -381,7 +430,7 @@ def configure(simulator: Any, policy: dict[str, Any]) -> None:
         method="density_matrix" if policy["method"] == DYNAMIC_STATEVECTOR else policy["method"],
         precision=policy["precision"],
         max_parallel_threads=policy["threads"],
-        max_parallel_experiments=policy["parallel_experiments"],
+        max_parallel_experiments=1,
         max_parallel_shots=policy["threads"],
         max_memory_mb=policy["memory_mb"],
         shot_branching_enable=policy["shot_branching"],
@@ -489,7 +538,10 @@ def run(simulator: Any, circuits: list[Any], shots: int, seed: int) -> Any:
             # One GPU shot state at a time keeps execution within the two-state
             # admission floor; CPU batches parallelize shots across threads.
             simulator.set_options(
-                device=device, method=method, max_parallel_shots=1 if device == "GPU" else policy["threads"]
+                device=device,
+                method=method,
+                max_parallel_shots=1 if device == "GPU" else policy["threads"],
+                max_parallel_experiments=circuit_slots(policy, device, method, circuits),
             )
         if holding and device != "GPU":
             _GPU_LOCK.release()
@@ -589,6 +641,7 @@ def _verify() -> None:
         policy | {"aer_native": changed_identity},
         policy | {"shot_branching_sampling": 0},
         policy | {"parallel_experiments": True},
+        policy | {"parallel_experiments": 2},
         policy | {"mode": "hybrid"},
         policy | {"threads": 0},
         policy | {"memory_mb": True},

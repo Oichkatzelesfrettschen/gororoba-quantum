@@ -56,7 +56,7 @@ from typing import Any, NamedTuple, NoReturn
 import numpy as np
 import rustworkx as rx
 from qiskit import QuantumCircuit, qpy, transpile
-from qiskit.circuit import ControlFlowOp, Parameter, ParameterExpression
+from qiskit.circuit import Parameter, ParameterExpression
 from qiskit.converters import circuit_to_dag
 from qiskit.exceptions import QiskitError
 from qiskit.providers import BackendV2, Options
@@ -98,11 +98,12 @@ from diagnostic_experiments import (
 from experiment_optimizer import BudgetContract
 from experiments import (
     MIRROR_SUFFIX,
+    STANDALONE_CAMPAIGNS,
     Group,
     Member,
     all_experiment_groups,
     experiment_groups,
-    standalone_campaign_groups,
+    registered_names,
     tvd,
 )
 from packing import Replica
@@ -619,23 +620,34 @@ def _qargs(circuit: QuantumCircuit, instruction: Any) -> tuple[int, ...]:
     return tuple(circuit.find_bit(qubit).index for qubit in instruction.qubits)
 
 
+def _params(instruction: Any) -> list[Any]:
+    """The operation's parameters, read without building the gate where both reads agree.
+
+    CircuitInstruction.params equals operation.params for a standard gate; for a unitary gate it does not, so every
+    other instruction answers through its operation.
+    """
+    return list(instruction.params if instruction.is_standard_gate() else instruction.operation.params)
+
+
 def _ops(isa: QuantumCircuit) -> list[tuple[str, tuple[int, ...]]]:
     """Return every possible physical operation, including nested control-flow blocks."""
     operations: list[tuple[str, tuple[int, ...]]] = []
 
     def walk(circuit: QuantumCircuit, physical_qubits: tuple[int, ...]) -> None:
+        physical = dict(zip(circuit.qubits, physical_qubits, strict=True))
+        # CircuitInstruction.operation builds a Python gate object at each read of a natively stored gate;
+        # name, params and is_control_flow() read the same facts without one.
         for instruction in circuit.data:
-            local_indices = tuple(circuit.find_bit(qubit).index for qubit in instruction.qubits)
-            mapped = tuple(physical_qubits[index] for index in local_indices)
-            if isinstance(instruction.operation, ControlFlowOp):
+            mapped = tuple(physical[qubit] for qubit in instruction.qubits)
+            if instruction.is_control_flow():
                 for block in instruction.operation.blocks:
                     if block.num_qubits != len(mapped):
                         raise LiveRunError(
                             f"{isa.name}: control-flow block has {block.num_qubits} qubits, expected {len(mapped)}"
                         )
                     walk(block, mapped)
-            elif instruction.operation.name not in ("barrier", "delay"):
-                operations.append((instruction.operation.name, mapped))
+            elif instruction.name not in ("barrier", "delay"):
+                operations.append((instruction.name, mapped))
 
     walk(isa, tuple(range(isa.num_qubits)))
     return operations
@@ -647,8 +659,8 @@ def _source_operation_names(circuit: QuantumCircuit) -> set[str]:
 
     def walk(current: QuantumCircuit) -> None:
         for instruction in current.data:
-            names.add(instruction.operation.name)
-            if isinstance(instruction.operation, ControlFlowOp):
+            names.add(instruction.name)
+            if instruction.is_control_flow():
                 for block in instruction.operation.blocks:
                     walk(block)
 
@@ -683,7 +695,7 @@ def _interaction_width(circuit: QuantumCircuit) -> int:
         for instruction in current.data:
             local_indices = tuple(current.find_bit(qubit).index for qubit in instruction.qubits)
             mapped = tuple(parent_qubits[index] for index in local_indices)
-            if isinstance(instruction.operation, ControlFlowOp):
+            if instruction.is_control_flow():
                 for block in instruction.operation.blocks:
                     walk(block, mapped)
             elif len(mapped) > 1:
@@ -791,17 +803,29 @@ def group_admission_violations(group: Group, capabilities: BackendCapabilities) 
 def target_violations(isa: QuantumCircuit, target: Any) -> list[str]:
     """Return ISA instructions that the refreshed Target does not support on their physical qubits."""
     violations: list[str] = []
+    answers: dict[Any, bool] = {}
+
+    def supported(name: str, mapped: tuple[int, ...], params: Any) -> bool:
+        key = (name, mapped, tuple((type(value), value) for value in params))
+        try:
+            known = answers.get(key)
+        except TypeError:  # a control-flow block has no hash
+            return bool(target.instruction_supported(operation_name=name, qargs=mapped, parameters=params))
+        if known is None:
+            known = answers[key] = bool(
+                target.instruction_supported(operation_name=name, qargs=mapped, parameters=params)
+            )
+        return known
 
     def walk(circuit: QuantumCircuit, physical_qubits: tuple[int, ...]) -> None:
+        physical = dict(zip(circuit.qubits, physical_qubits, strict=True))
         for instruction in circuit.data:
-            operation = instruction.operation
-            local_indices = tuple(circuit.find_bit(qubit).index for qubit in instruction.qubits)
-            mapped = tuple(physical_qubits[index] for index in local_indices)
-            if operation.name != "barrier" and not target.instruction_supported(
-                operation_name=operation.name, qargs=mapped, parameters=operation.params
-            ):
-                violations.append(f"target lacks {operation.name}{mapped}")
-            if isinstance(operation, ControlFlowOp):
+            name = instruction.name
+            mapped = tuple(physical[qubit] for qubit in instruction.qubits)
+            if name != "barrier" and not supported(name, mapped, _params(instruction)):
+                violations.append(f"target lacks {name}{mapped}")
+            if instruction.is_control_flow():
+                operation = instruction.operation
                 for block in operation.blocks:
                     if block.num_qubits != len(mapped):
                         violations.append(
@@ -831,7 +855,7 @@ def _violations(isa: QuantumCircuit, snap: Snapshot) -> list[str]:
 def _excluded_operations(isa: QuantumCircuit, excluded_qubits: Any, excluded_edges: Any) -> list[str]:
     """Every excluded qubit and CZ edge isa touches."""
     bad = []
-    for name, qargs in _ops(isa):
+    for name, qargs in dict.fromkeys(_ops(isa)):
         bad += [f"qubit {q}" for q in qargs if q in excluded_qubits]
         if name == "cz" and (qargs in excluded_edges or tuple(reversed(qargs)) in excluded_edges):
             bad.append(f"edge {qargs}")
@@ -874,7 +898,7 @@ def fingerprint(isas: list[QuantumCircuit], target: Any, props: Any) -> dict[str
         ),
     }
     for isa in isas:
-        for name, qargs in _ops(isa):
+        for name, qargs in dict.fromkeys(_ops(isa)):
             for q in qargs:
                 qubit_properties = target.qubit_properties[q]
                 out[f"target:t1:{q}"] = qubit_properties.t1
@@ -907,10 +931,10 @@ def _delayed_qubits(isa: QuantumCircuit) -> set[int]:
     def walk(circuit: QuantumCircuit, physical_qubits: tuple[int, ...]) -> None:
         for instruction in circuit.data:
             mapped = tuple(physical_qubits[circuit.find_bit(qubit).index] for qubit in instruction.qubits)
-            if isinstance(instruction.operation, ControlFlowOp):
+            if instruction.is_control_flow():
                 for block in instruction.operation.blocks:
                     walk(block, mapped)
-            elif instruction.operation.name == "delay":
+            elif instruction.name == "delay":
                 qubits.update(mapped)
 
     walk(isa, tuple(range(isa.num_qubits)))
@@ -1057,7 +1081,7 @@ def check_target_matches_properties(isas: list[QuantumCircuit], target: Any, pro
     errors, durations, and T1/T2 from the Target.
     """
     for isa in isas:
-        for name, qargs in _ops(isa):
+        for name, qargs in dict.fromkeys(_ops(isa)):
             pairs: list[tuple[str, Any, float]] = []
             if name in CALIBRATED:
                 inst = target[name][qargs]
@@ -1363,7 +1387,7 @@ def tile_missing_edges(
         frozenset(isa.find_bit(qubit).index for qubit in instruction.qubits)
         for isa in isas
         for instruction in isa.data
-        if instruction.operation.name == "cz"
+        if instruction.name == "cz"
     }
     return [edge for edge in edges if frozenset((layout[edge[0]], layout[edge[1]])) not in driven]
 
@@ -1418,9 +1442,11 @@ def _gate_time_view(isa: QuantumCircuit) -> QuantumCircuit:
     Target does not report, so its duration is a lower bound for dynamic
     circuits.
     """
+    if not any(inst.is_control_flow() for inst in isa.data):
+        return isa
     out = isa.copy_empty_like()
     for inst in isa.data:
-        if isinstance(inst.operation, ControlFlowOp):
+        if inst.is_control_flow():
             body = inst.operation.blocks[0]
             for sub in body.data:
                 if sub.clbits:
@@ -1505,7 +1531,7 @@ def mirror_isa(isa: QuantumCircuit, backend: Any, name: str) -> QuantumCircuit:
         out.barrier(_physical(isa))
         out.compose(undo, inplace=True)
         for inst in isa.data:
-            if inst.operation.name == "measure":
+            if inst.name == "measure":
                 out.measure(isa.find_bit(inst.qubits[0]).index, isa.find_bit(inst.clbits[0]).index)
         return transpile(out, backend=backend, optimization_level=0, initial_layout=trivial)
 
@@ -1547,7 +1573,7 @@ def _replica_candidates(snap: Snapshot, isas: list[QuantumCircuit], floor: float
         from maximal_experiments import core_x_duration_dt
 
         act_isa = next(isa for isa in isas if isa.name == "spectator_wavefront_active")
-        driven = [act_isa.find_bit(inst.qubits[0]).index for inst in act_isa.data if inst.operation.name == "x"]
+        driven = [act_isa.find_bit(inst.qubits[0]).index for inst in act_isa.data if inst.name == "x"]
         if not driven:
             raise LiveRunError("the spectator active arm compiled without an X on its core")
         matched_x = (driven[0], core_x_duration_dt(target, driven[0]))
@@ -1597,10 +1623,9 @@ class PlacementJudge:
             if _is_dynamic(isa):
                 return
             for instruction in isa.data:
-                operation = instruction.operation
-                if operation.name == "barrier":
+                if instruction.name == "barrier":
                     continue
-                parameters = tuple(operation.params)
+                parameters = tuple(_params(instruction))
                 if any(
                     type(parameter) not in (bool, int, float, str)
                     or isinstance(parameter, float)
@@ -1609,10 +1634,10 @@ class PlacementJudge:
                 ):
                     return
                 qubits = tuple(isa.find_bit(qubit).index for qubit in instruction.qubits)
-                key = (operation.name, qubits, tuple((type(parameter), parameter) for parameter in parameters))
+                key = (instruction.name, qubits, tuple((type(parameter), parameter) for parameter in parameters))
                 if key not in seen:
                     seen.add(key)
-                    checks.append((operation.name, qubits, parameters))
+                    checks.append((instruction.name, qubits, parameters))
         operations = tuple(dict.fromkeys(operation for isa in self.isas for operation in _ops(isa)))
         object.__setattr__(self, "static_checks", tuple(checks))
         object.__setattr__(self, "static_operations", operations)
@@ -2490,7 +2515,7 @@ def select_candidates(
                     delay_dt = next(
                         int(instruction.operation.duration)
                         for instruction in group.members[1].circuit.data
-                        if instruction.operation.name == "delay"
+                        if instruction.name == "delay"
                     )
                     qc_act, qc_ctrl, qc_null = build_spectator_wavefront_circuits(
                         spectator_count=len(group.members[0].circuit.qubits) - 1,
@@ -2895,7 +2920,7 @@ def readout_factors(isa: QuantumCircuit, props: Any, symmetric: bool = False) ->
     """Per clbit, in clbit order, the inverse of its readout channel (readout_inverse)."""
     writer: dict[int, int] = {}
     for inst in isa.data:
-        if inst.operation.name == "measure":
+        if inst.name == "measure":
             writer[isa.find_bit(inst.clbits[0]).index] = isa.find_bit(inst.qubits[0]).index
     factors = []
     for clbit in range(isa.num_clbits):
@@ -4207,14 +4232,12 @@ def check_pin_required(campaigns: list[str], groups: list[Group], pin: dict | No
 
 
 def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[Choice], dict[str, Any]]:
-    # The ET adapter constructs its complete family. Building every unrelated
-    # standalone circuit before backend discovery consumes time and memory
-    # without contributing a candidate to this opt-in family.
-    available_groups = [] if getattr(args, "family", None) == "et-row" and not args.groups else all_experiment_groups()
-    known = {group.name for group in available_groups}
-    unknown = sorted(set(args.groups or []) - known)
+    # Only the named groups are built: every other registered circuit costs time and memory and gives the plan no
+    # candidate. A family builds its own circuits, and a run that names no group takes the default suite below.
+    available_groups = all_experiment_groups(args.groups) if args.groups else []
+    unknown = sorted(set(args.groups or []) - {group.name for group in available_groups})
     if unknown:
-        raise LiveRunError(f"unknown experiment groups {unknown}; known: {sorted(known)}")
+        raise LiveRunError(f"unknown experiment groups {unknown}; known: {sorted(registered_names())}")
     discovery = discover_snapshots(
         service,
         args.backends,
@@ -4265,8 +4288,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             groups = experiment_groups()
         else:
             groups = [group for group in available_groups if group.name in args.groups]
-            standalone = {group.name for group in standalone_campaign_groups()}
-            campaigns = sorted(group.name for group in groups if group.name in standalone)
+            campaigns = sorted(group.name for group in groups if group.name in STANDALONE_CAMPAIGNS)
             if campaigns and len(groups) > 1:
                 raise LiveRunError(f"{campaigns[0]} requires an isolated campaign; cannot co-run with other groups")
             idle_campaigns = sorted(set(campaigns) & IDLE_CAMPAIGNS)
@@ -6568,14 +6590,14 @@ _is_dynamic = local_compute.is_dynamic
 
 def _has_feed_forward(isa: QuantumCircuit) -> bool:
     """Whether classical control flow can make a measurement affect later quantum evolution."""
-    return any(isinstance(instruction.operation, ControlFlowOp) for instruction in isa.data)
+    return any(instruction.is_control_flow() for instruction in isa.data)
 
 
 def _control_flow_count(circuit: QuantumCircuit) -> int:
     """Recursive count of control-flow operations, nested blocks included."""
     total = 0
     for instruction in circuit.data:
-        if isinstance(instruction.operation, ControlFlowOp):
+        if instruction.is_control_flow():
             total += 1 + sum(_control_flow_count(block) for block in instruction.operation.blocks)
     return total
 
@@ -6584,7 +6606,7 @@ def _feed_forward_stages(circuit: QuantumCircuit) -> int:
     """Maximum feed-forward decisions along one execution path: each branch counts one plus its deepest block."""
     stages = 0
     for instruction in circuit.data:
-        if isinstance(instruction.operation, ControlFlowOp):
+        if instruction.is_control_flow():
             stages += 1 + max((_feed_forward_stages(block) for block in instruction.operation.blocks), default=0)
     return stages
 
@@ -7165,6 +7187,11 @@ def _verified_replica_ideals(
     return laws
 
 
+def _recorded_group_names(record: dict[str, Any]) -> set[str] | None:
+    """The groups a record holds, or None for a record that lists none."""
+    return {str(group["group"]) for group in record.get("groups", []) if "group" in group} or None
+
+
 def _archived_entries(record: dict[str, Any], isas: dict[str, QuantumCircuit]) -> dict[str, list[Entry]]:
     """Rebuild logical entries from archived fused PUBs and their component map.
 
@@ -7173,7 +7200,7 @@ def _archived_entries(record: dict[str, Any], isas: dict[str, QuantumCircuit]) -
     to the unrelabeled base qubits through the recorded placement, matches the digest the plan
     took from the named compiled body.
     """
-    known_groups = [*all_experiment_groups(), *record_groups(record)]
+    known_groups = [*all_experiment_groups(_recorded_group_names(record)), *record_groups(record)]
     weights = {m.name: m.weights for g in known_groups for m in g.members}
     declared_bodies = {(g.name, m.name): m.replica_bodies for g in known_groups for m in g.members}
     declared_ideals = {
@@ -7273,7 +7300,6 @@ def collect(service: QiskitRuntimeService, run_dir: Path, *, actor_record_sha256
         return
     _require_record_instance(service, record, f"{run_dir}: collect")
     qpy_bytes = _archive_bytes(run_dir)
-    groups = {g.name: g for g in [*all_experiment_groups(), *record_groups(record)]}
     if (
         record.get("experiment_digest") != experiment_digest()
         or record.get("schema_version") != RECORD_SCHEMA_VERSION
@@ -7288,6 +7314,7 @@ def collect(service: QiskitRuntimeService, run_dir: Path, *, actor_record_sha256
         )
     if "submission" not in record:
         raise LiveRunError(f"{run_dir} is a dry-run record with no submitted jobs to collect")
+    groups = {g.name: g for g in [*all_experiment_groups(_recorded_group_names(record)), *record_groups(record)]}
     submission = record["submission"]
     planned_jobs = submission.get("planned_jobs")
     if planned_jobs is not None:

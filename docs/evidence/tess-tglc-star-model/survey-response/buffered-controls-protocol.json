@@ -1,0 +1,20 @@
+{
+ "recorded_utc": "2026-12-27T23:04:47Z",
+ "baseline": "36d51f890647864174624bee5eb48e8c202196b3",
+ "scope": "Prospective sensitivity analysis on previously opened PS1 y images. The partial-tracks and outer-controls summaries informed this design. No target test.",
+ "inputs": {
+  "y-prediction.json": "a49c556f1a3be9169fea86c876c686b6345a1979f5ca840919c51bbabf04f5f7",
+  "y-recovery.json": "726450415013aedeb2242c4cc8fdcf7418ea14add9730575ffed0943257feb4d",
+  "y-inputs.json": "232743d5026d26a18b034a1877c6815821e7393df983ba40cf0d24523542533e"
+ },
+ "compared_claims": [
+  "The 8 arcsec spacing in partial_tracks.py can put 16 pixel sky annuli in contact. Require projected separation above 32 pixels in every exposure. Any failure invalidates the split.",
+  "The Student alternative in outer_controls.py knows its injected shift. Profile an unknown nonnegative amplitude independently for each unshifted and planted track. A noiseless constant plant on the grid must recover its amplitude with either model."
+ ],
+ "split": "Use the ten accepted epochs and original stellar zero points. Take offsets on a 12 arcsec grid spanning -264 to +264 on each axis. Learn median and 1.4826 MAD per exposure from at least 80 finite positions with east <= -24. Calibrate at east >= 24 and north >= 24. Test at east >= 24 and north <= -24. This leaves 48 arcsec between blocks. Keep the original mask for every plant.",
+ "score": "Profile a common amplitude over 0 to 64 nanomaggies in 0.5 steps. Use the maximum log likelihood relative to zero for independent Gaussian and Student t3 residuals at the same training scales. Include the zero boundary, break ties toward smaller amplitude and report upper boundary counts. Add 0, 3, 6 or 9 nanomaggies to every observed aperture in each test track after selection.",
+ "ranks": "Stratify by 5 to 7, 8 to 9 or 10 measured epochs. Compare each test score to unshifted calibration scores using (1 + count at least as high)/(1 + calibration count). At levels 0.05 and 0.01 pool only classes with attainable ranks and at least 20 tests. Report paired recoveries and fitted median amplitudes.",
+ "prediction": "At the pooled 5 percent cut the Student profile flags at most 10 percent of unshifted tracks and recovers more 6 nanomaggy plants than Gaussian. Either failure refutes transfer. Other cuts and strengths are descriptive.",
+ "limits": "Common images and zero points can correlate tracks despite separate annuli. Unshifted controls can contain real sky sources. Masks, source noise and centroid feedback remain fixed. Same coverage need not mean equal depth.",
+ "execution": "Use pinned CI Python 3.14.7 with NumPy 2.5.4, SciPy 1.18.1 and Astropy 8.0.3. Use two ordered workers among 12 available CPUs, one native thread per library, MALLOC_ARENA_MAX=2 and GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096. Each local run uses a 5 GiB resident cgroup with swap disabled and a 180 s timeout, 10 s kill grace. Deterministic float64, no solver or seed. Start from outer-controls measurement practice. Capture elapsed time, peak RSS and exit status in the session. A timeout or OOM invalidates the run. Write buffered-controls.json only on completion, replay against its bytes, then exit."
+}

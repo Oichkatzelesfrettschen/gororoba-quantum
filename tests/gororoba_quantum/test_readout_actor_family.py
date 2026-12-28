@@ -137,7 +137,9 @@ def environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Any:
     monkeypatch.setattr(live_run, "take_snapshot", lambda *args: snapshot)
     monkeypatch.setattr(live_run, "calibration_values", lambda circuits, target, props: {"fixture": props.fingerprint})
     monkeypatch.setattr(live_run, "_distribution", lambda *args: pytest.fail("dense probability allocation reached"))
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: pytest.fail("dense ideal construction reached"))
+    monkeypatch.setattr(
+        live_run, "all_experiment_groups", lambda names=None: pytest.fail("dense ideal construction reached")
+    )
     monkeypatch.setattr(family, "_approval_registry", lambda: tmp_path / "approval-registry", raising=False)
 
     def sampler(
@@ -918,7 +920,9 @@ def test_actor_marker_refuses_legacy_dispatch_without_anchor(
     if mutation == "schema_and_family":
         record["schema_version"] = 7
     live_run.write_json(run, record)
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: pytest.fail("legacy dense dispatch reached"))
+    monkeypatch.setattr(
+        live_run, "all_experiment_groups", lambda names=None: pytest.fail("legacy dense dispatch reached")
+    )
     with pytest.raises(live_run.LiveRunError, match="anchor"):
         live_run.collect(environment, run)
     with pytest.raises(adjudicate.AdjudicationError, match="SHA-256"):
@@ -1019,3 +1023,45 @@ def test_sparse_actor_retention_uses_external_anchor_without_current_source_reva
         result = audit.failed_row(job, run, Decimal("0.01"))
         if result["provenance"] != "failed_actor_collection" or result["raw_data_files"] != 0:
             raise AssertionError("failed actor retention must preserve status without synthesizing shots")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The admission rule reserves the whole ceiling sum before every batch "
+    "(https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/656).",
+)
+def test_actor_second_batch_is_admitted_after_the_first_charge_settles(
+    environment: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+    specification = case()
+    specification["allocations"] = [
+        dict(specification["allocations"][0], rep_delay_seconds=0.00003),
+        dict(specification["allocations"][1], rep_delay_seconds=0.00004),
+    ]
+    specification["max_total_execution_seconds"] = 10
+    approved = tmp_path / "approved"
+    record, archive = save_plan(approved, environment, specification)
+    if len(family._batches(specification)) != 2 or record["execution_contract"]["combined_ceiling_seconds"] != 10:
+        raise RuntimeError("the replay needs two batches with a 10 s combined ceiling")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "isa.qpy").write_bytes(archive)
+    # The start balance covers both ceilings and the reserve. Each sent job lowers it by exactly the
+    # settled charge that the job itself reports, with no concurrent account usage.
+    start = 11.0
+    charge = Job([], 0).usage()
+    environment.usage = lambda: {
+        "usage_remaining_seconds": start - charge * len(environment.sent),
+        "usage_limit_reached": False,
+    }
+    anchor = family.digest((approved / "record.json").read_bytes())
+    try:
+        submit_reviewed(live_run, environment, record, archive, run, approved, anchor)
+    except live_run.LiveRunError as error:
+        if len(environment.sent) != 1 or "below --min-remaining-seconds" not in str(error):
+            raise
+        raise AssertionError(f"admission stopped after 1 of 2 batches: {error}") from error
+    if len(environment.sent) != 2 or record["state"] != "submitted":
+        raise AssertionError("both batches must submit")

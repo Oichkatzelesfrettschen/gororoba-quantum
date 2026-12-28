@@ -8,8 +8,9 @@ noisy or measured distributions to each design's observable.
 
 from __future__ import annotations
 
+import importlib
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from typing import Any
 
@@ -500,14 +501,80 @@ def _hybrid_shor_mod15() -> Group:
     )
 
 
+def _spectrum(exemplar: tuple[int, int, int]) -> Callable[[], Group]:
+    return lambda: _associator_spectrum(*exemplar)
+
+
+DEFAULT_SUITE: dict[str, Callable[[], Group]] = {
+    "design_a": _design_a,
+    "zero_divisor_fringe": _zero_divisor_fringe,
+    **{f"design_c_{dim}_{i}_{j}": _spectrum((dim, i, j)) for dim, i, j in SPECTRUM_EXEMPLARS},
+    "folded_qpe_mod15": _folded_qpe_mod15,
+    "hybrid_shor_mod15": _hybrid_shor_mod15,
+}
+# Group name to the module and function that build it. A module is imported when one of its groups is built, so a run
+# of one campaign pays for that campaign alone.
+STANDALONE_CAMPAIGNS: dict[str, tuple[str, str]] = {
+    "spectator_wavefront_ramsey": ("maximal_experiments", "spectator_wavefront_ramsey_group"),
+    "qubit_baseline": ("qubit_baseline", "qubit_baseline_group"),
+    "crossed_tile_template": ("crossed_tile_template", "crossed_group"),
+    "conditional_ramsey": ("conditional_ramsey", "conditional_ramsey_group"),
+    "star_ramsey": ("star_ramsey", "star_ramsey_group"),
+    "scaffold_ab": ("diagnostic_controls", "scaffold_ab_group"),
+    "readout_delay": ("diagnostic_controls", "readout_delay_group"),
+    "coherence_probes": ("primorial_campaigns", "coherence_probe_group"),
+    "primorial_gap88": ("primorial_campaigns", "gap88_group"),
+    "qet_ladder": ("qet_ladder", "qet_ladder_group"),
+    "qet_frame_diagnostic": ("qet_ladder", "qet_frame_diagnostic_group"),
+    "qet_compensated_ladder": ("qet_ladder", "qet_compensated_ladder_group"),
+    "idle_penalty": ("idle_penalty", "idle_penalty_group"),
+    "idle_readout": ("idle_readout", "idle_readout_group"),
+    "pathion_kernel_map": ("pathion_kernel_map", "pathion_kernel_map_group"),
+    "pathion_kernel_map_orientation": ("pathion_kernel_map_orientation", "pathion_kernel_map_orientation_group"),
+    "pathion_kernel_map_orientation_merged": (
+        "pathion_kernel_map_orientation_merged",
+        "pathion_kernel_map_orientation_merged_group",
+    ),
+    "pathion_coset_map": ("pathion_coset_block", "pathion_coset_map_group"),
+    "pathion_complex_kernel_map": ("pathion_complex_kernel_map", "pathion_complex_kernel_map_group"),
+    "pathion_gram_moment": ("pathion_gram_moment", "pathion_gram_moment_group"),
+    "pathion_gram_moment_signs": ("pathion_gram_moment_tower", "pathion_gram_moment_signs_group"),
+    "pathion_gram_moment_tower": ("pathion_gram_moment_tower", "pathion_gram_moment_tower_group"),
+    "pathion_gram_moment_complex": ("pathion_gram_moment_tower", "pathion_gram_moment_complex_group"),
+    "pathion_gram_moment_basis": ("pathion_gram_moment_tower", "pathion_gram_moment_basis_group"),
+    "pathion_gram_transfer": ("pathion_gram_moment_tower", "pathion_gram_transfer_group"),
+    "pathion_gram_retention": ("gram_retention", "group"),
+    "pathion_gram_context": ("gram_context", "group"),
+    "pathion_gram_echo": ("gram_echo", "group"),
+    "selector_response_a": ("selector_response", "group"),
+    "selector_response_b": ("selector_response", "group"),
+    "grover4_depth": ("grover4_depth", "group"),
+    "kernel_echo_frames": ("kernel_echo_frames", "group"),
+    "kernel_label_shifts": ("kernel_label_shifts", "group"),
+    "kernel_phase_correction": ("kernel_phase_correction", "group"),
+    "pathion_parallel_coset": ("pathion_parallel_coset", "pathion_parallel_coset_group"),
+    "pathion_wide_coset": ("pathion_wide_coset", "pathion_wide_coset_group"),
+    "pathion_wide_coset_d32": ("pathion_wide_coset", "pathion_wide_coset_d32_group"),
+}
+
+
+def _build(name: str) -> Group:
+    """The registered group of that name; a builder that returns another name breaks the registry."""
+    if name in DEFAULT_SUITE:
+        group = DEFAULT_SUITE[name]()
+    else:
+        module, function = STANDALONE_CAMPAIGNS[name]
+        builder = getattr(importlib.import_module(module), function)
+        # One module serves both selector response blocks and takes the block's name.
+        group = builder(name) if module == "selector_response" else builder()
+    if group.name != name:
+        raise ValueError(f"the builder registered as {name} returns {group.name}")
+    return group
+
+
 def experiment_groups() -> list[Group]:
-    return [
-        _design_a(),
-        _zero_divisor_fringe(),
-        *(_associator_spectrum(dim, i, j) for dim, i, j in SPECTRUM_EXEMPLARS),
-        _folded_qpe_mod15(),
-        _hybrid_shor_mod15(),
-    ]
+    """The default suite."""
+    return [_build(name) for name in DEFAULT_SUITE]
 
 
 def standalone_campaign_groups() -> list[Group]:
@@ -516,80 +583,14 @@ def standalone_campaign_groups() -> list[Group]:
     They stay out of the default suite, so default replica placement is
     unchanged; plan() refuses to co-run a campaign with any other group.
     """
-    import grover4_depth
-    import kernel_echo_frames
-    import kernel_label_shifts
-    import kernel_phase_correction
-    import selector_response
-    from conditional_ramsey import conditional_ramsey_group
-    from crossed_tile_template import crossed_group
-    from diagnostic_controls import readout_delay_group, scaffold_ab_group
-    from gram_context import group as context_group
-    from gram_echo import group as echo_group
-    from gram_retention import group as retention_group
-    from idle_penalty import idle_penalty_group
-    from idle_readout import idle_readout_group
-    from maximal_experiments import spectator_wavefront_ramsey_group
-    from pathion_complex_kernel_map import pathion_complex_kernel_map_group
-    from pathion_coset_block import pathion_coset_map_group
-    from pathion_gram_moment import pathion_gram_moment_group
-    from pathion_gram_moment_tower import (
-        pathion_gram_moment_basis_group,
-        pathion_gram_moment_complex_group,
-        pathion_gram_moment_signs_group,
-        pathion_gram_moment_tower_group,
-        pathion_gram_transfer_group,
-    )
-    from pathion_kernel_map import pathion_kernel_map_group
-    from pathion_kernel_map_orientation import pathion_kernel_map_orientation_group
-    from pathion_kernel_map_orientation_merged import pathion_kernel_map_orientation_merged_group
-    from pathion_parallel_coset import pathion_parallel_coset_group
-    from pathion_wide_coset import pathion_wide_coset_d32_group, pathion_wide_coset_group
-    from primorial_campaigns import coherence_probe_group, gap88_group
-    from qet_ladder import qet_compensated_ladder_group, qet_frame_diagnostic_group, qet_ladder_group
-    from qubit_baseline import qubit_baseline_group
-    from star_ramsey import star_ramsey_group
-
-    return [
-        spectator_wavefront_ramsey_group(),
-        qubit_baseline_group(),
-        crossed_group(),
-        conditional_ramsey_group(),
-        star_ramsey_group(),
-        scaffold_ab_group(),
-        readout_delay_group(),
-        coherence_probe_group(),
-        gap88_group(),
-        qet_ladder_group(),
-        qet_frame_diagnostic_group(),
-        qet_compensated_ladder_group(),
-        idle_penalty_group(),
-        idle_readout_group(),
-        pathion_kernel_map_group(),
-        pathion_kernel_map_orientation_group(),
-        pathion_kernel_map_orientation_merged_group(),
-        pathion_coset_map_group(),
-        pathion_complex_kernel_map_group(),
-        pathion_gram_moment_group(),
-        pathion_gram_moment_signs_group(),
-        pathion_gram_moment_tower_group(),
-        pathion_gram_moment_complex_group(),
-        pathion_gram_moment_basis_group(),
-        pathion_gram_transfer_group(),
-        retention_group(),
-        context_group(),
-        echo_group(),
-        *(selector_response.group(f) for f in selector_response.FAMILIES),
-        grover4_depth.group(),
-        kernel_echo_frames.group(),
-        kernel_label_shifts.group(),
-        kernel_phase_correction.group(),
-        pathion_parallel_coset_group(),
-        pathion_wide_coset_group(),
-        pathion_wide_coset_d32_group(),
-    ]
+    return [_build(name) for name in STANDALONE_CAMPAIGNS]
 
 
-def all_experiment_groups() -> list[Group]:
-    """All registered experiment groups across default suites and standalone campaigns."""
-    return [*experiment_groups(), *standalone_campaign_groups()]
+def registered_names() -> tuple[str, ...]:
+    """Every registered group name, default suite first, without building a group."""
+    return (*DEFAULT_SUITE, *STANDALONE_CAMPAIGNS)
+
+
+def all_experiment_groups(names: Collection[str] | None = None) -> list[Group]:
+    """The registered groups, or those among names, in registry order; an unregistered name builds nothing."""
+    return [_build(name) for name in registered_names() if names is None or name in names]

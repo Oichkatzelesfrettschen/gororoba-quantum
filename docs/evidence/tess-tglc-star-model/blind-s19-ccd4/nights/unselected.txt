@@ -1,0 +1,6 @@
+all nights: body S 39.28; 80 orbits moved by 48 to 272 arcsec: mean 0.15, spread 0.94, least -1.45, largest 2.23
+long nights: 136
+  along: body 21.94, null cells spread 0.94, largest 1.86
+  first: body 9.23, null cells spread 0.96, largest 2.51
+  middle: body 11.80, null cells spread 0.92, largest 2.22
+  last: body 11.12, null cells spread 0.92, largest 2.72

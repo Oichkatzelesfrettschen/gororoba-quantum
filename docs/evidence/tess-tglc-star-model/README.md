@@ -4,6 +4,8 @@ The TESS moving-object pilot subtracts a star model from full-frame cutouts befo
 whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The routines the pilot calls now live in
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
+The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+
 ## Provenance
 
 - Source: tglc 0.8.1 sdist, sha256 `9879602a0fe017b4f3b562d63d31c9b99a2466c963ab7ddfe83295f5ad2b9c41`, MIT license, Copyright (c) 2022 Te Han. The license text is `gororoba_quantum/tess/LICENSE-tglc`.
@@ -492,6 +494,10 @@ describes the boundary tests and the limits of the comparison.
 [The seasons beside it](PREDICTIONS-blind-s19-ccd4-seasons.md) and [Pan-STARRS1 images of 2010 to 2014](PREDICTIONS-blind-s19-ccd4-ps1.md) test that body with [an orbit sampler](blind_s19_ccd4_seasons.py) and [a stack along its orbits](blind_s19_ccd4_ps1_stack.py), each predicted before its pixels were fetched. [Results](blind-s19-ccd4-seasons-results.md): both confirm it (S 24.66 against 5.05 and 19.82 against 5.58), [an integration beside the giant planets](blind_s19_ccd4_resonance.py) holds all 60 orbits of one narrow sample in Neptune's 3:2 resonance for 10 million years, and [stars of the same cutouts](ps1_star_calibration.py) bring the two surveys' brightness into agreement.
 
 [Its place in each season from 2021 to 2025](PREDICTIONS-blind-s19-ccd4-astrometry.md) is predicted before any image of those seasons is fetched, with [its code](blind_s19_ccd4_astrometry.py). [Results](blind-s19-ccd4-astrometry-results.md): the body stands in all five (S 9.9 to 15.7 against null maxima of 3.7 to 5.0) one orbit fits eight seasons, by two codes, and all 200 orbits drawn from it stay in the 3:2 resonance for 10 million years; two of seven tests, on the filters read apart and on the Pan-STARRS1 places, fail as written.
+
+[The body on single nights](PREDICTIONS-blind-s19-ccd4-nights.md) is predicted before its place on any night is read, with [its code](blind_s19_ccd4_nights.py). [Results](blind-s19-ccd4-nights-results.md): three of six nights exceed their null cells where five were predicted; over all 571 ZTF nights the orbit reads S 39.3 against 2.2 for the largest of 80 moved orbits, and 136 nights show it moving.
+
+[The body in SDSS images of 2005](PREDICTIONS-blind-s19-ccd4-sdss.md) and [one orbit from every image](PREDICTIONS-blind-s19-ccd4-joint-orbit.md) are predicted before each reading, with [their](blind_s19_ccd4_sdss.py) [code](blind_s19_ccd4_joint_orbit.py). [Results](blind-s19-ccd4-sdss-results.md): S 8.73 at the predicted place against 3.81 in 51 null places; a = 39.387 +- 0.002 au from 1,374 images; no satellite, probe or debris fits the distance, motion and brightness.
 
 [The CCD 4 core 6,7 peak near 80 au in ground-based ZTF images](PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md) fixes the same ZTF stack for the peak at raw (1629, 1859), before any image of its field is fetched. [Its results](blind-s19-ccd4-far-ztf-stack-results.md) read noise on both tracks the peak has, with 63 and 64 of 64 planted bodies recovered at r = 21.8.
 

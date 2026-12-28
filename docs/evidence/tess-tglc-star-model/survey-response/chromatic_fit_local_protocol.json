@@ -1,0 +1,8 @@
+{
+ "timestamp_utc":"2026-12-27T22:41:45Z",
+ "prior":"The first October catalog missed both target hulls. Preserve chromatic_fit.json and repeat the registered model with an independent PS1 field using the same October images. The stars are new, the detector data and model choice retrospective.",
+ "url":"https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/mean.csv?ra=85.15597&dec=39.45510&radius=0.065&nDetections.gte=10&pagesize=5000&columns=%5BraMean,decMean,gMeanPSFMag,rMeanPSFMag,gMeanKronMag,rMeanKronMag%5D",
+ "training":"Require both October frames to pass the prior stellar cuts for each common star. Use the intersection. Keep the August sample unchanged. In addition to the two original cross-validations, remove October stars with g-r in [0.52,0.92] from both filters before fitting. Compare supported paired green minus red errors against zero correction. Require at least five such supported pairs before interpreting that comparison.",
+ "prediction":"Predict that both October candidate positions now pass the detector, color, zenith and seeing gates and that the absolute modeled green minus red east offset is below 0.23 arcsec. A missing support condition refutes the coverage prediction and withholds the offset. A larger or equal absolute value refutes the second prediction. Predict lower paired east RMS after the band zenith fit than with no correction in the reserved color block. A tie or increase refutes this.",
+ "scope":"Original selection and flags from chromatic_fit_protocol.json. No independent green exposure, no inference about other seasons."
+}

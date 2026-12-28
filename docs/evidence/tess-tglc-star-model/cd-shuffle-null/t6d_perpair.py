@@ -36,7 +36,8 @@ def first_index_check(item: tuple[int, int]) -> tuple[int, int, list[str]]:
     s, left = tables(d)
     a = np.arange(d)
     k = np.arange(1, d)
-    total, bad, lines = 0, 0, []
+    total, bad = 0, 0
+    lines: list[str] = []
     for j in range(i + 1, d):
         c = s[i, a ^ i] * s[j, a ^ i] + s[j, a ^ j] * s[i, a ^ j]
         defect = int(np.count_nonzero(c))
