@@ -20,74 +20,93 @@ to about 20 percent, and a ZTF stack along that track pays trials for the orbits
 |---|---|---|
 | TESS shell bars, CCD 3 and CCD 4 | 6.05 to 7.17 and 6.38 to 7.27 | `blind-s19-ccd3/V4/thresholds.tsv`, `blind-s19-ccd4/V4/thresholds.tsv` |
 | Faint injected fluxes of the TESS grid | 0.55 to 0.85 of 0.91 e/s, so 0.50 to 0.77 e/s | `background-box-size/tables-ccd4/injections-grid7-b7.tsv` |
+| Of those 256 injections, recovered | 127 by the shell bars, 67 by the one bar over all shells; 181 at a local score of 6.0 (179 by the shell's score), 150 at 6.5, 201 at 5.5 | the same table |
 | ZTF stack, target cell against its nulls | 12.29 against 8.29 and 8.02 (CCD 3); 12.86 against 9.02 and 8.77 (CCD 4) | `blind-s19-ccd3/ztf-stack/target-cells.tsv`, `blind-s19-ccd4/ztf-stack/ccd4-cells.tsv` and the reversed tables |
 | ZTF recovery, 64 injections each | 64 at r 21.0, 21.4 and 21.8; 30 (CCD 3) and 27 (CCD 4) at 22.2 | the two results records |
-| Null cells of one place | mean 7.37, sd 0.31 (CCD 3 offset, 80 cells); mean 8.01, sd 0.30 (CCD 4 offset, 80 cells) | the cell tables |
-| Images and bytes of one place, 100 days: whole quadrants of difference images, compressed | 280 files, 1.08 GB (CCD 3); 336 files, 1.33 GB (CCD 4); median file 3.3 MB | `target-manifest.tsv`, `ccd4-manifest.tsv` |
+| Null cells of one place, offset and reversed together (161) | mean 7.31, sd 0.28 (CCD 3); mean 7.94, sd 0.30 (CCD 4) | the cell tables |
+| Offset against reversed cells within a place | means 0.12 (CCD 3) and 0.15 (CCD 4) apart; Kolmogorov distances 0.25 and 0.28, where 0.21 is the 5 percent value | the cell tables |
+| Files of one place, 100 days | 140 difference images of whole quadrants, 1.08 GB, median 7.6 MB, and 140 PSF files of 5.8 kB (CCD 3); 168, 1.33 GB, median 7.8 MB, and 168 (CCD 4) | `target-manifest.tsv`, `ccd4-manifest.tsv` |
 | Card time of one place with nulls and injections | about 30 minutes | exploratory, from the two runs |
 
 Exploratory counts, from the retained 7 px tables of CCD 4 and not yet recomputed under a fixed rule: a local
-score of 6.0 lists 142 forward places away from catalogued bodies and 173 reversed, and recovers 181 of the 256
-faint injections where the shell bars recover 67; 6.5 lists 15 places and recovers 150; 5.5 lists 996 and
-recovers 201.
+score of 6.0 lists 142 forward places away from catalogued bodies and 173 reversed; 6.5 lists 15 places; 5.5
+lists 996.
 
 ## The joint false-alarm rate
 
 Let N be the count of TESS places admitted on one CCD and p the probability that noise lifts the target cell
 of one place over its ZTF bar. With independent noise in the two instruments the expected count of false joint
-detections on the CCD is N p, and a family-wise rate of 0.05 needs p at or below 0.05 / N.
+detections on the CCD is N p, and a family-wise rate of 0.05 needs p at or below 0.05 / N. This is a two-stage
+screen with a Bonferroni bound over the admitted places.
 
-- **The rank bar alone does not pay for a lower TESS bar.** A target cell above all of its own 161 null cells
-  has p at most 1 / 162 = 0.0062. With N = 142 that is 0.88 expected false detections on a CCD; with N = 15 it
-  is 0.09.
+- **The rank bar alone does not pay for a lower TESS bar.** A target cell above all 80 of its offset cells has
+  p at most 1 / 81 = 0.012. The reversed cells do not tighten that bound, since offset and reversed cells
+  differ within a place and are kept as two nulls, as the discovery standard has them. With N = 142 that is
+  1.75 expected false detections on a CCD; with N = 15 it is 0.19.
 - **The null cells of two places are not exchangeable.** The offset cells of CCD 4 and CCD 3 differ by 0.65
   in their means and by a Kolmogorov distance of 0.76, where 0.21 is the 5 percent value for 80 against 80. A
   null pooled over places in raw S is therefore invalid; a pooled null needs each place's cells standardized
   by its own mean and scale.
-- **A fitted tail reaches the needed p at a small cost in depth, if the fit holds.** A Gumbel law fitted to one
-  place's null cells puts the bar for p = 0.05 / 142 near the place's mean plus 5.7 of its sd, about 9.7 on
-  CCD 4 and 9.1 on CCD 3, against rank bars of 9.02 and 8.29. Both retained detections pass (12.86 and 12.29).
-  Raising the bar from 9.02 to 9.7 costs 2.5 log10(9.7 / 9.02) = 0.08 mag of ZTF depth. The extrapolation runs
-  from 161 cells to a tail of 3.5e-4 and is the weakest term of this design.
-- **The two instruments are not fully independent.** A star residual or a galaxy on the track is in both. The
-  ZTF stack moves with the orbit over 100 days while a TESS peak spans 25, so a fixed source smears in the
-  stack; the standard's point-source and two-halves tests carry that case, and about half of the null cells
-  pass the width test, so it removes little noise.
+- **A fitted tail reaches the needed p at a small cost in depth, if the fit holds.** The code's tail, half
+  times an exponential with the mean excess of the upper half (`tail_probability`), puts the bar for p = 0.05 /
+  142 at 9.04 on CCD 3 and 9.94 on CCD 4 from all 161 cells, against rank bars of 8.29 and 9.02. A Gumbel law
+  fitted by moments puts it at mean + 5.75 sd, 8.92 and 9.65. Both retained detections pass either (12.29 and
+  12.86). The cost in ZTF depth is 2.5 log10 of the ratio of bars: 0.09 and 0.11 mag by the exponential tail,
+  0.08 and 0.07 by the Gumbel law. Either fit extrapolates from 161 cells to a tail of 3.5e-4, and the two
+  families differ by 0.1 to 0.3 in the bar; this is the weakest term of the design.
+- **The two instruments are not fully independent.** A star residual, a galaxy, or a ghost of a bright star on
+  the track is in both. The ZTF stack moves with the orbit over 100 days while a TESS peak spans 25, so a fixed
+  source smears in the stack; the standard's point-source and two-halves tests carry that case, and about half
+  of the null cells pass the width test, so it removes little noise. The TESS list is also selected: a place
+  admitted by a high noise peak carries no extra ZTF signal, but a place admitted by a subtraction residual
+  may.
 
 ## Depth of ZTF at a place, from image metadata
 
 Each image's `maglimit` gives its noise; for a steady source the stack's 5 sigma limit is
-1.25 log10 of the sum of 10^(0.8 maglimit) over the images, and the bar S_bar moves it by -2.5 log10(S_bar / 5).
+1.25 log10 of the sum of 10^(0.8 maglimit) over the images, the limit of a stack weighted by inverse variance,
+and the bar S_bar moves it by -2.5 log10(S_bar / 5).
 
-| Place | r images, g images | Stack 5 sigma, r and g | Both filters at g - r = 0.65 | At the place's rank bar | Measured |
+| Place | r images, g images | Stack 5 sigma, r and g | Both filters at g - r = 0.65 | At the place's rank bar | Measured recovery |
 |---|---|---|---|---|---|
-| CCD 3 | 52, 47 | 22.47, 22.70 | r 22.68 | r 22.13 | 30 of 64 at 22.2; the source at r 21.96 reads S = 12.29, which puts S = 8.29 at r 22.39 |
-| CCD 4 | 69, 55 | 22.57, 22.79 | r 22.77 | r 22.13 | 27 of 64 at 22.2; the source at r 22.04 reads S = 12.86, which puts S = 9.02 at r 22.42 |
+| CCD 3 | 52, 47 | 22.47, 22.70 | r 22.68 | r 22.13 | 64 of 64 at 21.8, 30 of 64 at 22.2 |
+| CCD 4 | 69, 55 | 22.57, 22.79 | r 22.77 | r 22.13 | 64 of 64 at 21.8, 27 of 64 at 22.2 |
 
-The predictor lands within 0.1 mag of the magnitude where half of the injections are recovered, and 0.3 mag
-short of the scaling from the detected sources. Two places calibrate it; a third, the control field of 2007
-XV50, is retained and untested here.
+The predictor lands within 0.1 mag of the magnitude where about half of the injections are recovered. Part of
+that agreement is a cancellation, so the predictor ranks places and certifies no depth:
+
+- it sums every forward frame (99 and 124), while 89 and 112 images lie on the two paths;
+- it assumes unit noise at `maglimit` and full flux, while injections return 90 to 95 percent of their flux
+  and the search's rounding costs about 15 percent of S;
+- it assumes g - r = 0.65, while the CCD 3 body has 1.0 +- 0.2.
+
+Two places calibrate it; a third, the control field of 2007 XV50, is retained and untested here.
 
 **Where ZTF binds.** On the scale of the CCD 3 record, 0.60 e/s in TESS reads V 21.8, so the faint grid of 0.50
 to 0.77 e/s spans V 22.0 to 21.5. One season of ZTF is complete at r 21.8 and half complete near r 22.2. With
 V - r of 0.2 to 0.4 for a distant body, ZTF is the deeper instrument across the faint grid and binds near
-0.3 e/s in TESS. A TESS bar near 6.0 is therefore inside what one season confirms; a peak of 0.26 e/s is not.
+0.3 e/s in TESS. That scale may read 0.2 to 0.4 mag bright, since JPL gives the body V 22.0 to 22.1; ZTF then
+binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on either scale; a peak of
+0.26 e/s is not.
 
 ## Cost of a place
 
-- **Bytes.** 1.1 to 1.3 GB a place: the two stacks read whole quadrants of difference images, compressed. Their
-  9 by 9 cells stand 72 arcsec apart, so a cutout that holds them and the rate margin is about 12 arcminutes
-  and 2 MB uncompressed, which saves little. A cutout of 7.5 arcminutes holds 3 by 3 cells and the same margin
-  at about 0.8 MB, 0.23 GB a place. The archive serves cutouts of science images, which the search of the
-  (2015 AB309) region used ([ab309_ztf_region.py](ab309_ztf_region.py)); whether it serves cutouts of
-  difference images is not verified, and science cutouts would need their own subtraction.
+- **Bytes.** 1.1 to 1.3 GB a place: the two stacks read whole quadrants of difference images, compressed
+  (median 7.6 to 7.8 MB), and their PSF files, which add under 1 MB.
+- **Geometry of a cutout.** By the code's constants (cells 72 px apart, a disc of 24 px, a rate margin of 96
+  px over 50 days), the 9 by 9 cells need about 856 px a side, 14.4 arcminutes and 2.9 MB uncompressed. 3 by 3
+  cells need about 424 px, so a cutout of 7.5 arcminutes at 0.8 MB holds them.
+- **Bytes with cutouts.** 0.41 to 0.49 GB a place at 14.4 arcminutes and 0.11 to 0.13 GB at 7.5. The archive
+  serves cutouts of science images, which the search of the (2015 AB309) region used
+  ([ab309_ztf_region.py](ab309_ztf_region.py)); whether it serves cutouts of difference images is not
+  verified, and science cutouts would need their own subtraction.
 - **Cells.** 3 by 3 cells give 8 offset and 9 reversed null cells, too few for a place's own tail; they give a
   mean and a scale (the scale to about 18 percent), and the tail then comes from all places pooled after
   standardizing.
 - **Injections.** A place without injections has no measured depth; the metadata predictor stands in, and a
   sample of places with injections checks it.
-- **Totals for one CCD.** 15 places (bar 6.5): 18 GB in quadrants or 3.5 GB in small cutouts. 142 places (bar
-  6.0): 170 GB or 33 GB.
+- **Totals for one CCD.** 15 places (bar 6.5): 18 GB in quadrants or 1.8 GB in small cutouts. 142 places (bar
+  6.0): 170 GB or 17 GB.
 
 ## Expected yield
 
@@ -100,28 +119,33 @@ judged by the depth it certifies, not by that count.
 
 Each is exploratory until a prediction record fixes it; none reads a new image.
 
-1. **Does the fitted tail hold?** On the retained cutouts of one place, compute more null cells (other offsets
-   and the reversed pass on a wider grid) and compare the empirical rate above mean + 3 sd and mean + 4 sd with
-   the Gumbel fit from the first 161. Against the design: an empirical rate more than three times the fitted
-   one.
+1. **Does a fitted tail hold?** On the retained quadrants of one place, compute at least 2,000 null cells
+   (offsets beyond the 9 by 9 grid, where the quadrants cover them) and count the cells above the bar that each
+   fit, made on the first 161, puts at p = 0.01 and at p = 0.001. Each fit expects 20 and 2. Against a fit:
+   more than 29 or fewer than 12 at 0.01, or more than 6 at 0.001 (the two-sided 5 percent and the upper 0.5
+   percent Poisson bounds). A fit that passes is the design's tail; if both fail, the empirical bar of the
+   2,000 cells stands in, and it reaches p = 0.05 / N only for N up to 5.
 2. **Does standardizing make places exchangeable?** Standardize the null cells of the three retained places by
-   each place's own mean and sd and compare the laws. Against a pooled null: a Kolmogorov distance above the 5
-   percent value between any two.
-3. **Do 17 cells suffice?** Draw 8 offset and 9 reversed cells from a place's 161 many times, standardize the
-   target cell by each draw, and read the spread of the result. Against the small cutout: a spread that moves
-   a retained detection below the bar for p = 0.05 / 142 in more than 1 of 100 draws.
+   each place's own mean and sd, offset and reversed cells apart, and compare the laws pair by pair at
+   0.05 / 3. Against a pooled null: any pair beyond that value. The test has little power in the far tail,
+   which check 1 carries.
+3. **Do 17 cells suffice?** For the 64 injections at r 22.2 of each place, count those above the bar for p =
+   0.05 / 142 set from all 161 cells, then from 8 offset and 9 reversed cells drawn many times. Against the
+   small cutout: a median count over the draws more than 10 of 64 below the full-grid count, or a 5th to 95th
+   percentile spread wider than 16 of 64.
 4. **Does the metadata predictor hold on the third place?** Predict the depth of the control field from its
-   frame table and compare with its measured S at the catalogued magnitude. Against the predictor: an error
-   above 0.3 mag.
+   frame table, with the color of 2007 XV50 in place of 0.65, and compare with its measured S at the
+   catalogued magnitude. Against the predictor: an error above 0.3 mag.
 5. **The admitted places under one rule.** Recount the forward and reversed places at 6.0 and 6.5 on both CCDs
-   with one committed rule for "away from catalogued bodies", and list them with their tracks.
+   with one committed score column (the local score or the shell's score) and one committed rule for "away
+   from catalogued bodies", and list them with their tracks.
 
 ## What a fetch approval would cover
 
 Two requests, in order, each with its own bound, both to the public ZTF archive at IRSA with no login.
 
 1. **Metadata.** One frame-table query per admitted place, a few hundred rows of text each, and one request
-   that shows whether the archive cuts a difference image. The tables give the depth of every place by the
+   that shows whether the archive cuts a difference image and its PSF file. The tables give the depth of every place by the
    predictor, and the places ZTF cannot reach are dropped before any image is asked for.
 2. **Images.** Cutouts along each remaining place's track, under a byte bound stated with the count of places
    and the cutout size chosen by checks 1 to 3.
