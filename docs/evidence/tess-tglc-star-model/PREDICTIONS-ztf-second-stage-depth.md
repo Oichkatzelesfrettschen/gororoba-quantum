@@ -61,7 +61,7 @@ Predictions:
 - **D-3 (bytes), withdrawn.** It set forward cutouts against quadrants of both senses, and the sizes that decide it
   were computed after it. On the first sizes it would have failed.
 
-## Second revision, 2026-12-28T18:55Z
+## Second revision, 2026-12-28T18:52Z
 
 Written after a second outside read. Sixteen tables had arrived; their sizes and row counts were seen, and no limit,
 reach or image count had been computed from one.
