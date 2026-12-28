@@ -30,11 +30,33 @@ The three class misses, none reported as "undecided":
 | star | 984, 52442, 417 | galaxy at z = -0.00004 | 25 |
 | quasar | 1459, 53117, 274 | galaxy at the reference redshift | 437 |
 
+## Fresh checks: empty sky, and one velocity offset a template
+
+`fresh_checks.py` read 290 files no earlier run had read, with the predictions committed first
+(`fresh-selection.json`, `fresh-checks.json`).
+
+| Item | Prediction | Result | Verdict |
+| --- | --- | --- | --- |
+| F, empty-sky fibers given a class | more than 4 of 200, probably 20 to 150 | 13 of 200: 9 quasar, 4 galaxy | holds, below the probable range |
+| G, star velocities with the template's offset taken off | difference halved, below 5 stated errors | 41.4 to 5.1 km/s; 7.0 to 1.4 errors (39 stars) | holds |
+| H, the same for galaxies | below 2 stated errors | 20.1 to 8.5 km/s; 2.5 to 0.8 errors (24 galaxies) | holds |
+
+- The threshold of 24 is right for independent noise and too low for real sky: it lets 6.5 percent of empty fibers
+  through where 0.5 percent was meant. A class with a chi-square gain under about 70, the 99th percentile of the
+  empty fibers, needs a second look.
+- The stated redshift errors were too small because each SDSS DR2 template carries its own velocity zero point, from
+  -42 to 127 km/s among the nine measured. With it removed, the statistical error is nearly right. The offsets are in
+  `fresh-checks.json`; the analyzer does not apply them. Of the fresh stars, 19 of the 58 classed right fit a
+  template with no measured offset.
+- Class was right for 58 of 60 fresh stars and 30 of 30 galaxies.
+- One sky fiber has no usable pixel, and the scan stopped with an error on it. The scan now leaves such a spectrum
+  "undecided". That is the one change to the analyzer after the predictions, and `held_out.json` is the same with it.
+
 ## Limits
 
 - The SDSS pipeline reads the same pixels, so A and B check the code and are no independent measurement.
 - Every spectrum comes from the legacy program with `zwarning = 0`, which leaves out the hard cases.
-- The redshift error is the statistical curvature of chi-square alone and is far too small. The median distance from
+- The redshift error is the statistical curvature of chi-square alone and leaves out the template offsets above. The median distance from
   the reference is 12 errors for stars and about 3.5 for galaxies and quasars. Median absolute velocity differences
   are 45 km/s (stars), 21 km/s (galaxies) and 112 km/s (quasars, largest 473 km/s).
 - E measures shifted minus unshifted velocity, so template zero points cancel; it is no test of absolute velocity.

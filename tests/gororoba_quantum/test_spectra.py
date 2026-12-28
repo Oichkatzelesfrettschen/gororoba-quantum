@@ -63,6 +63,13 @@ def test_noise_alone_is_undecided() -> None:
         raise AssertionError(labels)
 
 
+def test_a_dead_fiber_is_undecided() -> None:
+    record = observed(STAR_LINES, 0.0)
+    dead = make_record(np.log10(record.wavelength), record.flux, np.zeros(len(LOGLAM)))
+    if classify(dead, templates()).label != UNDECIDED:
+        raise AssertionError("a spectrum without one good pixel got a class")
+
+
 def velocity(record: Record) -> float:
     return fit_template(record, templates()[0]).velocity
 

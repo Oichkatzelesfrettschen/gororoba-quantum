@@ -97,7 +97,8 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     norm = cross(weight, model**2 * covered)
     pixels = cross((weight > 0).astype(float), covered)
 
-    enough = pixels >= MIN_COVERAGE * (weight > 0).sum()
+    # Rounding in the FFT leaves the pixel count a little off a whole number.
+    enough = (pixels > size + 0.5) & (pixels >= MIN_COVERAGE * (weight > 0).sum())
     delta = np.zeros(lag_count)
     if enough.any():
         solved = np.linalg.solve(gram[enough], np.stack([right[enough], mixed[enough]], axis=2))
