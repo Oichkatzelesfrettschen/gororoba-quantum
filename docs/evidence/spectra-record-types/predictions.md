@@ -52,3 +52,16 @@ per 1000 Angstrom, one Gaussian band with depth 0.05, center 7000 Angstrom and s
 
 One public X-ray counts file and one public reflectance file are optional. A source and a numeric expectation are named
 in an addendum, pushed before any download; a file not read is listed as not run.
+
+## Addendum: the public reflectance file, before its download
+
+Source: the second phase of the Small Main-belt Asteroid Spectroscopic Survey (SMASS II, Bus and Binzel), NASA
+Planetary Data System data set `urn:nasa:pds:gbo.ast.smass2.spectra`, DOI 10.26033/fj1d-vb37, listed by the US data
+catalog as US government public domain. Its spectra are divided by solar-analog stars and scaled to 1 at 5500
+Angstrom. The object is chosen from memory of the literature before any file is listed or read: (19) Fortuna, which is
+reported to carry the 7000 Angstrom band of hydrated silicates. Slope ranges are 4400 to 5500 and 8500 to 9200
+Angstrom; the band window is 5500 to 9000 Angstrom with a starting center of 7000.
+
+Prediction P1: the band is found with center 6700 to 7400 Angstrom and depth 0.01 to 0.08, and the slope lies between
+-3 and +3 percent per 1000 Angstrom. A refusal or a value outside a range counts against it. The ranges are wide; this
+checks the reader and the measurement on one real spectrum and is no independent measurement of the asteroid.
