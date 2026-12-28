@@ -37,12 +37,31 @@ def tile_member(archive, n, cam, ccd):
     return names[0]
 
 
-def bin_edges(t, ok):
-    """Three-hour bin label of each exposure, counted from the first accepted one."""
-    return np.floor((t - t[ok][0]) * 8)
+def bin_edges(t, ok, *, bin_minutes: float = 180.0):
+    """Cadence bin label of each exposure at width `bin_minutes` (default 180.0 = 3 hours), from first accepted."""
+    require(
+        not isinstance(bin_minutes, (bool, np.bool_))
+        and np.isfinite(bin_minutes)
+        and 0.0 < float(bin_minutes) <= 1440.0,
+        "invalid bin_minutes",
+    )
+    require(np.any(ok), "no accepted cadences")
+    bins_per_day = 1440.0 / float(bin_minutes)
+    return np.floor((t - t[ok][0]) * bins_per_day)
 
 
-def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=None, inject=None):
+def read_field(
+    archives,
+    n,
+    cam,
+    ccd,
+    *,
+    size=140,
+    row_offset=None,
+    crop_origin=None,
+    inject=None,
+    bin_minutes: float = 180.0,
+):
     """Align explicit tile archives. Return None for a crop outside the active detector.
 
     crop_origin=(left, bottom) places the crop at those one-based raw detector coordinates inside the tile mosaic:
@@ -106,7 +125,7 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=
         injected = inject(cube, t, cad, ok)
         require(injected.shape == cube.shape, "injection changed the cube geometry")
         cube = injected
-    edges = bin_edges(t, ok)
+    edges = bin_edges(t, ok, bin_minutes=bin_minutes)
     items = []
     for i in np.unique(edges[ok]):
         g = (edges == i) & ok
