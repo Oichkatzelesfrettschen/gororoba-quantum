@@ -82,7 +82,38 @@ def test_held_and_drawn_inclination():
         raise AssertionError("a narrow width must hold the inclination")
     if abs(loose["inc_deg"] - free["inc_deg"]) > 0.01 or abs(free["inc_deg"] - 60.0) < 5.0:
         raise AssertionError("a wide width must leave the free fit, which differs from the value given")
+    # Where a finite width balances the data, the slope of the misfit cost cancels that of the Gaussian term.
+    width, step = 0.02, 0.003
+    drawn = math.radians(tilt(width)["inc_deg"])
+    costs = [
+        sf.fit_disk(clean, mask, 1.0, east, north, inclination=(drawn + move, 0.0))["cost"] for move in (-step, step)
+    ]
+    slope, pull = (costs[1] - costs[0]) / (2 * step), (math.radians(60.0) - drawn) / width**2
+    if not pull > 0.5 or abs(slope - pull) > 0.01 * pull:
+        raise AssertionError(f"the misfit slope {slope:.3f} must balance the pull {pull:.3f} of the Gaussian term")
     if not held["cost"] > free["cost"]:
         raise AssertionError("a wrong held inclination must cost fit quality")
     if abs(wrap(held["pa_deg"] - math.degrees(1.0))) > 1.0:
         raise AssertionError("a wrong held inclination must leave the position angle of a clean disk")
+
+
+def test_robust_loss_and_the_bound_count():
+    sf = load_module()
+    east, north = sf.sky_offsets(sf.make_wcs(60), 60)
+    clean, _ = sf.disk_geometry(0.0, 1.0, math.radians(50.0), 200.0, 5.0, east, north)
+    mask = np.zeros_like(clean, dtype=bool)
+    spoiled = clean.copy()
+    spoiled[5:20, 5:20] += 1500.0
+    plain = sf.fit_disk(spoiled, mask, 1.0, east, north)
+    robust = sf.fit_disk(spoiled, mask, 1.0, east, north, robust=2.0)
+    away = [abs(wrap(fit["pa_deg"] - math.degrees(1.0))) for fit in (plain, robust)]
+    if not (away[0] > 10.0 and away[1] < 2.0):
+        raise AssertionError(f"a patch of extreme pixels must turn the plain fit alone, got {away}")
+    spec = importlib.util.spec_from_file_location("held_inclination", MODULE.with_name("held_inclination.py"))
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load held_inclination.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    fit = {"vsys": 0.0, "inc_deg": 85.0, "vmax": 999.992, "rturn": 25.0}
+    if module.bounds_met(fit, held=False) != ["inc", "vmax"] or module.bounds_met(fit, held=True) != ["vmax"]:
+        raise AssertionError("a fit just short of a wall counts, and a held inclination does not")

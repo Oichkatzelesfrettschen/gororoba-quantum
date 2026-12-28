@@ -7,7 +7,8 @@
 The free fits are those of real_record.json. Arms: `held` fixes the inclination at acos(b/a); `thick` fixes it at the
 value of a disk of intrinsic axis ratio 0.2; `drawn` adds one Gaussian term of 10 degrees about acos(b/a), with each
 velocity error widened by the noise area of the beam, since the pixels are not independent. `tilted` holds the
-inclination of the first 40 synthetic disks 10 degrees off the truth. No random number is drawn here.
+inclination of the first 40 synthetic disks 10 degrees off the truth. `robust` and `robust-held` add 10 km/s to each
+error in quadrature and count a pixel past 2 errors by its size, not its square. No random number is drawn here.
 Predictions: PREDICTION-held-inclination.md.
 """
 
@@ -25,7 +26,11 @@ import signed_field as sf
 import parallel
 
 HERE = Path(__file__).resolve().parent
-ARMS = ("held", "thick", "drawn")
+ARMS = ("held", "thick", "drawn", "robust", "robust-held")
+FLOOR_KMS, KNEE = 10.0, 2.0
+# Share of a parameter's range that counts as the bound: the solver stops at a relative change of 1e-6, short of the
+# wall, and its own flag asks for 1e-10.
+AT_WALL = 1e-5
 INTRINSIC_RATIO = 0.2
 WIDTH_DEG = 10.0
 TILT_DEG = 10.0
@@ -45,12 +50,12 @@ def noise_area(east: np.ndarray, north: np.ndarray) -> float:
     return math.sqrt(4.0 * math.pi) * sf.REAL_BEAM_FWHM * sf.FWHM_TO_SIGMA / pixel
 
 
-def bounds_met(fit: dict[str, Any]) -> list[str]:
+def bounds_met(fit: dict[str, Any], held: bool) -> list[str]:
     values = (fit["vsys"], 0.0, fit["inc_deg"], fit["vmax"], fit["rturn"])
     return [
         name
         for name, value, low, high in zip(NAMES, values, LOWER, UPPER, strict=True)
-        if name != "pa" and min(value - low, high - value) < 1e-6 * (high - low)
+        if name != "pa" and not (held and name == "inc") and min(value - low, high - value) < AT_WALL * (high - low)
     ]
 
 
@@ -59,19 +64,22 @@ def fit_galaxy(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
     maps = sf.read_maps(sf.MAPS_ROOT / entry["file"])
     degrees = thick_inclination(entry["ba"]) if arm == "thick" else entry["inc_deg"]
     width = math.radians(WIDTH_DEG) if arm == "drawn" else 0.0
+    robust = arm.startswith("robust")
     widen = noise_area(maps["east"], maps["north"]) if arm == "drawn" else 1.0
     out: dict[str, Any] = {"plateifu": entry["plateifu"], "inc_given_deg": degrees}
     for label in ("stellar", "gas"):
+        errors = maps[label + "_sigma"] * widen
         fit = sf.fit_disk(
             maps[label + "_v"],
             maps[label + "_mask"],
             sf.REAL_BEAM_FWHM,
             maps["east"],
             maps["north"],
-            sigma=maps[label + "_sigma"] * widen,
-            inclination=(math.radians(degrees), width),
+            sigma=np.hypot(errors, FLOOR_KMS) if robust else errors,
+            inclination=None if arm == "robust" else (math.radians(degrees), width),
+            robust=KNEE if robust else None,
         )
-        out[label] = {**fit, "bounds": bounds_met(fit)}
+        out[label] = {**fit, "bounds": bounds_met(fit, held=arm in ("held", "thick", "robust-held"))}
     out["pa_diff_deg"] = abs(sf.wrap_deg(out["stellar"]["pa_deg"] - out["gas"]["pa_deg"]))
     return out
 
@@ -106,7 +114,10 @@ def summarize(rows: list[dict[str, Any]], bounded: set[str]) -> dict[str, Any]:
         "of_the_free_fits_at_a_bound": [agree(first), len(first)],
         "of_the_others": [agree(rest), len(rest)],
         "median_pa_diff_deg": float(np.median([row["pa_diff_deg"] for row in rows])),
-        "galaxies_at_a_bound": sum(row["stellar"]["at_bound"] or row["gas"]["at_bound"] for row in rows),
+        "galaxies_the_solver_flags_at_a_bound": sum(
+            row["stellar"]["at_bound"] or row["gas"]["at_bound"] for row in rows
+        ),
+        "galaxies_at_a_bound": sum(bool(row["stellar"]["bounds"] or row["gas"]["bounds"]) for row in rows),
         "galaxies_with_an_unconverged_fit": sum(
             not (row["stellar"]["converged"] and row["gas"]["converged"]) for row in rows
         ),
@@ -123,6 +134,9 @@ def main() -> int:
     if [row["plateifu"] for row in free] != [entry["plateifu"] for entry in listing]:
         raise ValueError("real_record.json and real_galaxies.json list different galaxies")
     bounded = {row["plateifu"] for row in free if row["stellar"]["at_bound"] or row["gas"]["at_bound"]}
+    for row in free:
+        for label in ("stellar", "gas"):
+            row[label]["bounds"] = bounds_met(row[label], held=False)
     items = [(arm, entry) for arm in ARMS for entry in listing]
     fits = parallel.ordered_map(fit_galaxy, items, min_items=2)
     arms = {arm: fits[k * len(listing) : (k + 1) * len(listing)] for k, arm in enumerate(ARMS)}
@@ -135,7 +149,7 @@ def main() -> int:
             for row, old in zip(rows, free, strict=True)
             for label in ("stellar", "gas")
         ]
-        if arm != "drawn":  # its cost counts widened errors and the added term
+        if arm in ("held", "thick"):  # the other costs count other errors or terms
             summary[arm]["median_cost_over_free"] = float(np.median(ratio))
             summary[arm]["fits_better_than_free"] = sum(r < 1.0 - 1e-6 for r in ratio)
     errors = [row["pa_error_deg"] for row in tilted]

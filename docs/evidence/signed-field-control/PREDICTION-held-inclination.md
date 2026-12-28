@@ -22,3 +22,19 @@ A held fit cannot have a lower cost than the free fit of the same map. Where it 
 minimum; the script counts those.
 
 Assumed, not measured: an axis ratio gives the inclination to about 10 degrees, and the intrinsic ratio is 0.2 in `thick`.
+
+## Addendum: extreme pixels, before the robust fits of all 40
+
+The held fits are read, and a reviewer tried a robust fit on the nine galaxies that disagree with a held inclination:
+four of them came within 30 degrees. Those nine are known, so the count below is mostly exploratory; the other 31 are new to it.
+
+Two arms: errors with 10 km/s added in quadrature, and a loss that grows with the size and not the square of a misfit
+past 2 errors, with the inclination free (`robust`) and held (`robust-held`).
+
+| Item | Prediction | Counts against it |
+| --- | --- | --- |
+| R, all 40, robust and held | at least 34 agree | 33 or fewer |
+| S, the 31 that agree under `held` | at least 30 still agree | 29 or fewer, which would mean the loss trades galaxies and repairs none |
+
+The same review found that the solver flags a bound only within 1e-10 of it, while its fits stop up to 1e-5 of the range
+short. Item M counts a galaxy at a bound within 1e-5 of the range from here on, for the free fits too.

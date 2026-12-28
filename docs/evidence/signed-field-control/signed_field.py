@@ -149,13 +149,18 @@ def fit_from(
     north: np.ndarray,
     sigma: np.ndarray | None,
     inclination: tuple[float, float] | None,
+    robust: float | None,
     pa0: float,
 ) -> Any:
     """Least-squares fit from one starting position angle.
 
     `inclination` is a value and a width in radians: width zero holds the value, a positive width draws the fit toward
-    it as one Gaussian term, and None leaves the inclination free. The result always lists all five parameters.
+    it as one Gaussian term, and None leaves the inclination free. `robust` is the misfit, in errors, past which a
+    pixel counts by its size and no longer by its square; None keeps least squares. The result always lists all five
+    parameters.
     """
+    if inclination is not None and (inclination[1] < 0.0 or (robust is not None and inclination[1] > 0.0)):
+        raise ValueError("the width is zero or positive, and a drawn inclination takes least squares")
     kernel = beam_kernel(beam_fwhm)
     valid = ~mask
     obs = data[valid]
@@ -198,6 +203,8 @@ def fit_from(
         ftol=1e-6,
         gtol=1e-6,
         max_nfev=200,
+        loss="linear" if robust is None else "soft_l1",
+        f_scale=1.0 if robust is None else robust,
     )
     at_bound = np.zeros(5, dtype=int)
     at_bound[free] = fit.active_mask
@@ -217,10 +224,11 @@ def fit_disk(
     north: np.ndarray,
     sigma: np.ndarray | None = None,
     inclination: tuple[float, float] | None = None,
+    robust: float | None = None,
 ) -> dict[str, Any]:
     """The fit of least cost over the starting position angles."""
     angles = np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS))
-    start_at = partial(fit_from, data, mask, beam_fwhm, east, north, sigma, inclination)
+    start_at = partial(fit_from, data, mask, beam_fwhm, east, north, sigma, inclination, robust)
     fits = parallel.ordered_map(start_at, list(angles), min_items=2)
     best = min(fits, key=lambda fit: fit.cost)
     jac = best.jac
