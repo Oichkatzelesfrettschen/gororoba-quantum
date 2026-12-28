@@ -8,11 +8,13 @@ camera and CCD.  The images are opened data.
     reproduce --calib DIR --wide DIR --out OUT
     joint --wide DIR --binned DIR --out OUT
     localize --calib DIR --wide DIR --out OUT
+    explore --calib DIR --wide DIR --out OUT
     check --out OUT
 
-reproduce gives the three registered scores.  joint adds sector 19 (--binned holds the 3-hour binned camera 1
-CCD 3 cube).  localize maps each later sector over position offsets and calibrates the error with planted
-sources.  check recomputes the joint numbers and the localization verdicts from the retained tables.
+reproduce gives the three registered scores.  joint adds sector 19; --binned holds the 3-hour binned camera 1
+CCD 3 cube.  localize maps each later sector over position offsets and calibrates the error with planted
+sources.  explore reads the fitted peaks bin by bin.  check recomputes the joint numbers and the localization
+verdicts from the retained tables.
 """
 
 from __future__ import annotations
@@ -450,7 +452,6 @@ class Filter:
     def __call__(self, cube: np.ndarray) -> np.ndarray:
         import blind_s19_ccd3_cross_score as cs
         import blind_s19_cross_search as xs
-        import blind_search_ccd as ccd
 
         from tess.blind_search import matched_filter, score_images
 
@@ -474,6 +475,7 @@ def pixel_variance(residual: np.ndarray) -> np.ndarray:
     """blind_search_ccd.pixel_variance with np.median for the pixels finite in every bin, which np.nanmedian
     reads one at a time."""
     import blind_search_ccd as ccd
+
     from tess.blind_search import MAD_TO_SIGMA
 
     flat = residual.reshape(len(residual), -1)
@@ -642,6 +644,55 @@ def split_at(sector: Sector, images: np.ndarray, position: np.ndarray, scale: fl
     }
 
 
+def profile_at(sector: Sector, images: np.ndarray, position: np.ndarray, scale: float) -> dict[str, float]:
+    """One position of a map bin by bin: raw score, the halves about the longest gap, the share of the numerator
+    in the five largest bins and the share of bins with a positive numerator."""
+    bins = map_support(sector, images, np.zeros(2), position[None])
+    uw = sample(images, sector.track, bins, position[None])
+    gap = int(np.diff(sector.times).argmax()) + 1
+    u = uw[0, :, 0]
+    return {
+        "score": float(scores(uw, scale)[0]),
+        "half1": float(scores(uw[:, bins < gap], scale)[0]),
+        "half2": float(scores(uw[:, bins >= gap], scale)[0]),
+        "bins": len(bins),
+        "top5_numerator_share": float(np.sort(u)[-5:].sum() / u.sum()),
+        "positive_bin_share": float((u[uw[0, :, 1] > 0] > 0).mean()),
+    }
+
+
+def explore_cmd(calib: Path, wide: Path, out: Path) -> None:
+    """Exploratory, after the verdicts: the profile of each fitted peak, and the sky offset of the sector 59
+    peak read in sector 73, whose track the same orbit fit gives."""
+    reading = json.loads((out / "localize.json").read_text())["sectors"]
+    scale = kappa()
+    sectors = {59: load_strip(calib, wide, 59), 73: load_strip(calib, wide, 73), 86: load_86(calib)}
+    images = {number: fields(s.cube, s.times) for number, s in sectors.items()}
+    record: dict[str, Any] = {}
+    for number, sector in sectors.items():
+        position = np.array(reading[str(number)]["position"])
+        record[str(number)] = {
+            "at_peak": profile_at(sector, images[number], position, scale),
+            "on_track": profile_at(sector, images[number], np.zeros(2), scale),
+        }
+    sky59, sky73 = sectors[59].sky, sectors[73].sky
+    if sky59 is None or sky73 is None:
+        raise ValueError("a sector lacks its pixel to sky matrix")
+    pixels = np.linalg.solve(sky73, sky59 @ np.array(reading["59"]["position"]))
+    (registered,) = [r for r in read_rows(out / "reproduce.tsv") if r["sector"] == "73"]
+    mean, sd = float(registered["control_mean"]), float(registered["control_sd"])
+    near = pixels + GRID[np.linalg.norm(GRID, axis=1) <= 1.0]
+    bins = map_support(sectors[73], images[73], np.zeros(2), near)
+    values = (scores(sample(images[73], sectors[73].track, bins, np.vstack([pixels, near])), scale) - mean) / sd
+    record["sector59_offset_in_73"] = {
+        "pixels": [float(v) for v in pixels],
+        "z": float(values[0]),
+        "max_z_within_1px": float(values[1:].max()),
+    }
+    write_json(out / "explore.json", record)
+    print(json.dumps(record, indent=1))
+
+
 def check_cmd(out: Path, evidence: Path = HERE / "blind-s19-ccd3") -> None:
     """Recompute the joint numbers and each sector's verdict from the retained tables."""
     stored = json.loads((out / "joint.json").read_text())
@@ -690,6 +741,7 @@ def main(argv: list[str] | None = None) -> None:
         ("reproduce", ("calib", "wide", "out")),
         ("joint", ("wide", "binned", "out")),
         ("localize", ("calib", "wide", "out")),
+        ("explore", ("calib", "wide", "out")),
         ("check", ("out",)),
     ):
         one = commands.add_parser(command)
@@ -702,6 +754,8 @@ def main(argv: list[str] | None = None) -> None:
         joint_cmd(args.wide, args.binned, args.out)
     elif args.command == "localize":
         localize_cmd(args.calib, args.wide, args.out)
+    elif args.command == "explore":
+        explore_cmd(args.calib, args.wide, args.out)
     else:
         check_cmd(args.out)
 
