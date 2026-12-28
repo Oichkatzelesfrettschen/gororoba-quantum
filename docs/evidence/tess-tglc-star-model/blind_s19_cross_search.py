@@ -17,6 +17,8 @@ forced DIR            the forced read of a family that stays one bundle of track
                       forced-places.tsv and forced.tsv.
 inject1 DIR FLUX N    N injections of FLUX e/s, one track in one copy of the cube each, at N places displaced from
                       the family's own, each read like forced at its place; FLUX 0 reads the places uninjected.
+                      With --own every injection lies at the family's own place, on the pixels as they are, and the
+                      table is injections1-own-FLUX.tsv.
 
 SEED is qrng:<draw>#<index> (or repro:<integer> for a retained run) and seeds the random-track null; the output names
 carry the draw index.
@@ -581,19 +583,28 @@ def forced_cmd(directory: Path) -> None:
     (out / "forced-places.tsv").write_text("".join(rows))
 
 
-def inject1_cmd(directory: Path, flux: float, count: int) -> None:
+def inject_places(count: int, own: bool) -> tuple[tuple[int, int], ...]:
+    """The first count places of INJECT_PLACES, or the family's own place count times."""
+    return ((0, 0),) * count if own else INJECT_PLACES[:count]
+
+
+def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False) -> None:
     """Power of the forced read: flux e/s along one member's track moved to one of INJECT_PLACES, in its own copy
     of the cube, read as forced_cmd reads the family's place; count evenly spaced members take the first count
-    places. Flux 0 reads the same places without an injection, forward and time reversed."""
+    places. Flux 0 reads the same places without an injection, forward and time reversed. With own, each track
+    stays at the family's own place and adds to the pixels as they are: the reach of the read at that place, given
+    the score the place already has."""
     if not 1 <= count <= len(INJECT_PLACES):
         raise SystemExit(f"inject1 takes 1 to {len(INJECT_PLACES)} injections")
+    if own and not flux:
+        raise SystemExit("inject1 --own takes a flux above 0; forced reads the place without one")
     data = load_dir(directory)
     finite = np.nonzero(np.isfinite(data["pixels"]).all(axis=(1, 2)))[0]
     picks = finite[np.linspace(0, len(finite) - 1, count).round().astype(int)]
     lines = ["member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"]
     hits = reverse_hits = 0
     plain = None if flux else (bundle_places(data, data["cube"]), bundle_places(data, data["cube"], reverse=True))
-    for m, (dx, dy) in zip(picks, INJECT_PLACES, strict=False):
+    for m, (dx, dy) in zip(picks, inject_places(count, own), strict=True):
         p_reverse = float("nan")
         if plain is None:
             track = data["pixels"][m] + np.array([dx, dy], dtype=data["pixels"].dtype)
@@ -606,7 +617,8 @@ def inject1_cmd(directory: Path, flux: float, count: int) -> None:
         hit = bool(np.isfinite(p) and p <= ALPHA)
         hits += hit
         lines.append(f"{m}\t{dx}\t{dy}\t{score:.4f}\t{p:.6f}\t{places}\t{p_reverse:.6f}\t{int(hit)}\n")
-    (Path(directory) / f"injections1-{flux:g}.tsv").write_text("".join(lines))
+    name = f"injections1-own-{flux:g}.tsv" if own else f"injections1-{flux:g}.tsv"
+    (Path(directory) / name).write_text("".join(lines))
     print(f"flux {flux:g} e/s: {hits} of {len(picks)} at p <= {ALPHA}")
     if plain is not None:
         print(f"reversed, no injection: {reverse_hits} of {len(picks)} at p <= {ALPHA}")
@@ -739,6 +751,7 @@ def main() -> None:
     h.add_argument("dir", type=Path)
     h.add_argument("flux", type=float)
     h.add_argument("count", type=int)
+    h.add_argument("--own", action="store_true")
     a = parser.parse_args()
     if a.cmd == "search":
         search_cmd(a.dir)
@@ -751,7 +764,7 @@ def main() -> None:
     elif a.cmd == "forced":
         forced_cmd(a.dir)
     elif a.cmd == "inject1":
-        inject1_cmd(a.dir, a.flux, a.count)
+        inject1_cmd(a.dir, a.flux, a.count, a.own)
     else:
         inject_cmd(a.dir, a.flux, a.count)
 

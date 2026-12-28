@@ -382,6 +382,13 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertEqual((score, places), (1.0, 0))
         self.assertTrue(np.isnan(p))
 
+    def test_own_place_injections_stay_at_the_family_place(self) -> None:
+        self.assertEqual(cs.inject_places(3, own=True), ((0, 0), (0, 0), (0, 0)))
+        self.assertEqual(cs.inject_places(3, own=False), cs.INJECT_PLACES[:3])
+        self.assertEqual(cs.inject_places(16, own=False), cs.INJECT_PLACES)
+        with self.assertRaisesRegex(SystemExit, "--own takes a flux above 0"):
+            cs.inject1_cmd(Path("unread"), 0.0, 16, own=True)
+
     def test_the_injected_places_are_distinct_and_inside_the_offset_square(self) -> None:
         self.assertEqual(len(set(cs.INJECT_PLACES)), 16)
         for dx, dy in cs.INJECT_PLACES:
