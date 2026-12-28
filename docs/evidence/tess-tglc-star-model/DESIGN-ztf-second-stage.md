@@ -49,17 +49,22 @@ screen with a Bonferroni bound over the admitted places.
   by its own mean and scale.
 - **A fitted tail reaches the needed p at a small cost in depth, if the fit holds.** The code's tail, half
   times an exponential with the mean excess of the upper half (`tail_probability`), puts the bar for p = 0.05 /
-  142 at 9.04 on CCD 3 and 9.94 on CCD 4 from all 161 cells, against rank bars of 8.29 and 9.02. A Gumbel law
-  fitted by moments puts it at mean + 5.75 sd, 8.92 and 9.65. Both retained detections pass either (12.29 and
-  12.86). The cost in ZTF depth is 2.5 log10 of the ratio of bars: 0.09 and 0.11 mag by the exponential tail,
-  0.08 and 0.07 by the Gumbel law. Either fit extrapolates from 161 cells to a tail of 3.5e-4, and the two
-  families differ by 0.1 to 0.3 in the bar; this is the weakest term of the design.
+  142 at 9.11 on CCD 3 and 9.96 on CCD 4 from all 161 cells (the 80 offset cells and the 81 reversed), against
+  rank bars of 8.29 and 9.02. A Gumbel law fitted by moments puts it at mean + 5.75 sd, 8.92 and 9.65. Both
+  retained detections pass either (12.29 and 12.86). The cost in ZTF depth is 2.5 log10 of the ratio of bars:
+  0.10 and 0.11 mag by the exponential tail, 0.08 and 0.07 by the Gumbel law. Either fit extrapolates from 161
+  cells to a tail of 3.5e-4, and the two families differ by 0.2 to 0.3 in the bar; this is the weakest term of
+  the design.
 - **The two instruments are not fully independent.** A star residual, a galaxy, or a ghost of a bright star on
   the track is in both. The ZTF stack moves with the orbit over 100 days while a TESS peak spans 25, so a fixed
   source smears in the stack; the standard's point-source and two-halves tests carry that case, and about half
   of the null cells pass the width test, so it removes little noise. The TESS list is also selected: a place
   admitted by a high noise peak carries no extra ZTF signal, but a place admitted by a subtraction residual
-  may.
+  may. N p therefore counts the independent part alone; the full count is the sum over places of the chance
+  that the stack passes given that TESS admitted the place. The offset cells share the place's sky, so they
+  bound noise of the stack better than a coincidence with a star or a ghost. The stack's prediction record
+  must split the admitted places by a TESS-side flag fixed in advance (a catalogued star or galaxy above a
+  stated brightness within a stated distance of the track) and report the two classes apart.
 
 ## Depth of ZTF at a place, from image metadata
 
@@ -93,9 +98,11 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
 
 - **Bytes.** 1.1 to 1.3 GB a place: the two stacks read whole quadrants of difference images, compressed
   (median 7.6 to 7.8 MB), and their PSF files, which add under 1 MB.
-- **Geometry of a cutout.** By the code's constants (cells 72 px apart, a disc of 24 px, a rate margin of 96
-  px over 50 days), the 9 by 9 cells need about 856 px a side, 14.4 arcminutes and 2.9 MB uncompressed. 3 by 3
-  cells need about 424 px, so a cutout of 7.5 arcminutes at 0.8 MB holds them.
+- **Geometry of a cutout.** One cutout per image, centered on the reference track at that image's time. By
+  the code's constants the map's half-width is 320 px for 9 by 9 cells (4 cells of 72 px, a disc of 24 px and
+  8 px), and the rates move a sample by up to 96 px over 50 days; with 20 px for the PSF that is about 856 px
+  a side, 14.4 arcminutes and 2.9 MB uncompressed. 3 by 3 cells need about 424 px, so a cutout of 7.5
+  arcminutes at 0.8 MB holds them.
 - **Bytes with cutouts.** 0.41 to 0.49 GB a place at 14.4 arcminutes and 0.11 to 0.13 GB at 7.5. The archive
   serves cutouts of science images, which the search of the (2015 AB309) region used
   ([ab309_ztf_region.py](ab309_ztf_region.py)); whether it serves cutouts of difference images is not
