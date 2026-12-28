@@ -66,10 +66,10 @@ def track_tables() -> dict[str, str]:
     return tables
 
 
-def captured(function, *args) -> str:
+def captured(function, *args, **kwargs) -> str:
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        function(*args)
+        function(*args, **kwargs)
     return out.getvalue()
 
 
@@ -136,7 +136,7 @@ def check(study: Path) -> list[str]:
     for table, sources in SCORES.items():
         used |= set(sources)
         published = rows((study / table).read_text())
-        replayed = rows(captured(gls.robust, [str(by_source[s]) for s in sources]))
+        replayed = rows(captured(gls.robust, [str(by_source[s]) for s in sources], huber_solver="breakpoints"))
         for row, source in zip(replayed[1:], sources, strict=True):
             row[0] = source
         if replayed != published:

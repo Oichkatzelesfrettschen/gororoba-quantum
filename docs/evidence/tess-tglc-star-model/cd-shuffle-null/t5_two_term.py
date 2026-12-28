@@ -39,7 +39,7 @@ def main() -> None:
     nonzero = {(i, j) for i, j in pairs if np.any(Ls[i] @ Ls[j].T + Ls[j] @ Ls[i].T)}
     print("corpus rows", len(corpus), "pairs", len(pairs), "C != 0:", len(nonzero), "pairs in corpus:", len(in_zd))
     print("C != 0, not in corpus:", sorted(nonzero - in_zd), "| in corpus, C == 0:", sorted(in_zd - nonzero))
-    spectra = {True: set(), False: set()}
+    spectra: dict[bool, set[tuple[float, ...]]] = {True: set(), False: set()}
     for (i, j), evs in zip(pairs, parallel.ordered_map(pair_spectra, pairs), strict=True):
         spectra[(i, j) in nonzero].update(evs)
     print("A A^T eigenvalue sets, zero-divisor pairs (both t):", sorted(spectra[True]))

@@ -28,3 +28,33 @@ tables carry no bin times, so `time` is held to its digest, length and order alo
 
 A different null or estimator can be scored from these arrays without another cutout run: a permutation of time bins, a
 forward-minus-reverse contrast or a multitaper estimate.
+
+
+## Direct robust score replay
+
+The table replay opts into the breakpoint solver for the robust score.
+For a fixed MAD scale, each clipped residual changes slope only where
+it enters or exits the Huber core. Integrating the slope across the
+sorted boundaries gives the location from one interval. The solver
+checks its score residual and uses the iterative implementation when
+the direct calculation cannot qualify a root. Both paths use the same
+variance mask, initial weighted-median scale and sandwich error.
+
+The retained 23-array benchmark compared 2,061 robust track calls.
+The greatest absolute S/N difference was 1.48 × 10⁻¹². Both paths
+preserved all 20 published tables. The direct prototype rejected
+all 12 calibration mutants and took 0.569 seconds median versus
+0.872 for the iterative replay at one worker and one BLAS thread.
+These warm timings exclude archive acquisition and pixel photometry.
+
+The Walsh replay also retains the read-only sequency maps for small
+dyadic lengths. Maps depend only on transform length. Larger maps
+use the direct calculation to bound retained memory. The score and
+control masks use the same natural-order indices.
+
+The scoring-only entry point defers stellar-fit imports and the SciPy
+rank statistic until a subcommand needs them. With direct Huber scoring
+and the Walsh cache in both arms, three fresh-process timings give
+1.081 seconds for eager imports and 0.715 seconds for deferred imports,
+at the respective medians. The retained-score replay and the separate
+rank diagnostic both pass.

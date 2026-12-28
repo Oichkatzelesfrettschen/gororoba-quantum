@@ -1,0 +1,108 @@
+{
+ "classes": [
+  {
+   "coverage": [
+    5,
+    7
+   ],
+   "calibration": 383,
+   "test": 423,
+   "minimum_rank": 0.0026041666666666665,
+   "largest_positive_share": 0.5768560347666901,
+   "gaussian": [
+    {
+     "alpha": 0.05,
+     "zero": 18,
+     "positive": 378
+    },
+    {
+     "alpha": 0.01,
+     "zero": 5,
+     "positive": 7
+    }
+   ],
+   "student": [
+    {
+     "alpha": 0.05,
+     "zero": 12,
+     "positive": 412
+    },
+    {
+     "alpha": 0.01,
+     "zero": 2,
+     "positive": 364
+    }
+   ]
+  },
+  {
+   "coverage": [
+    8,
+    9
+   ],
+   "calibration": 313,
+   "test": 301,
+   "minimum_rank": 0.0031847133757961785,
+   "largest_positive_share": 0.9855401877606379,
+   "gaussian": [
+    {
+     "alpha": 0.05,
+     "zero": 24,
+     "positive": 279
+    },
+    {
+     "alpha": 0.01,
+     "zero": 5,
+     "positive": 6
+    }
+   ],
+   "student": [
+    {
+     "alpha": 0.05,
+     "zero": 19,
+     "positive": 298
+    },
+    {
+     "alpha": 0.01,
+     "zero": 3,
+     "positive": 284
+    }
+   ]
+  },
+  {
+   "coverage": [
+    10,
+    10
+   ],
+   "calibration": 52,
+   "test": 55,
+   "minimum_rank": 0.018867924528301886,
+   "largest_positive_share": 0.3034412068551764,
+   "gaussian": [
+    {
+     "alpha": 0.05,
+     "zero": 1,
+     "positive": 1
+    }
+   ],
+   "student": [
+    {
+     "alpha": 0.05,
+     "zero": 4,
+     "positive": 55
+    }
+   ]
+  }
+ ],
+ "pooled_at_five_percent": {
+  "gaussian": {
+   "test": 779,
+   "zero": 43,
+   "positive": 658
+  },
+  "student": {
+   "test": 779,
+   "zero": 35,
+   "positive": 765
+  }
+ }
+}

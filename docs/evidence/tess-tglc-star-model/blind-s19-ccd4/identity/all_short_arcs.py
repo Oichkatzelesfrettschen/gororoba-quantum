@@ -28,7 +28,7 @@ def jd(y, m, d):
 
 rows = []
 nm = []
-bad = collections.Counter()
+bad: collections.Counter[str] = collections.Counter()
 for line in gzip.open(sys.argv[3], "rt", errors="replace"):
     try:
         a = float(line[92:103])
