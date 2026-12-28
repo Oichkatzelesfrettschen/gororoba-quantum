@@ -2,8 +2,8 @@
 
 Each image holds a numerator and a weight on a square grid, as cubic B-spline coefficients. A trial q moves the place in
 image i by
-change[i] @ q arcsec. The score is -max(T, 0)^2 / 2W with T and W summed over the images; an image whose place
-leaves its stamp adds nothing.
+change[i] @ q arcsec. The score is -max(T, 0)^2 / 2W with T and W summed over the images; an orbit that
+puts an image outside its stamp is refused, since dropping the image could lower the cost of a wrong orbit.
 """
 
 import contextlib
@@ -17,6 +17,9 @@ numba: Any = None
 with contextlib.suppress(ImportError):
     numba = importlib.import_module("numba")
 
+# Cost of a refused orbit: far above any other, and finite for line searches.
+REFUSED = 1e9
+
 
 def reference(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
     """The score of each trial, one trial at a time."""
@@ -27,11 +30,13 @@ def reference(change: Any, top: Any, weight: Any, trials: Any, step: float) -> A
         at = (change @ q)[:, ::-1] / step + middle
         low = np.floor(at).astype(int)
         inside = ((low >= 1) & (low < size - 2)).all(1)
-        low = np.clip(low, 1, size - 3)
+        if not inside.all():
+            out[k] = REFUSED
+            continue
         t = at - low
         w = np.stack([(1 - t) ** 3, 3 * t**3 - 6 * t**2 + 4, -3 * t**3 + 3 * t**2 + 3 * t + 1, t**3], -1) / 6
         rows, cols = (low[:, a, None] + np.arange(-1, 3) for a in (0, 1))
-        both = w[:, 0, :, None] * w[:, 1, None, :] * inside[:, None, None]
+        both = w[:, 0, :, None] * w[:, 1, None, :]
         a, b = (float((m[index, rows[:, :, None], cols[:, None, :]] * both).sum()) for m in (top, weight))
         out[k] = -(max(a, 0.0) ** 2) / max(b, 1e-9) / 2
     return out
@@ -44,6 +49,7 @@ def _loop(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
     for m in prange(len(trials)):
         a = 0.0
         b = 0.0
+        seen = True
         for i in range(change.shape[0]):
             x = 0.0
             y = 0.0
@@ -55,7 +61,8 @@ def _loop(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
             ix = int(math.floor(x))
             iy = int(math.floor(y))
             if ix < 1 or iy < 1 or ix >= size - 2 or iy >= size - 2:
-                continue
+                seen = False
+                break
             s = x - ix
             t = y - iy
             across = ((1 - s) ** 3, 3 * s**3 - 6 * s * s + 4, -3 * s**3 + 3 * s * s + 3 * s + 1, s**3)
@@ -67,7 +74,7 @@ def _loop(change: Any, top: Any, weight: Any, trials: Any, step: float) -> Any:
                     b += w * weight[i, iy + r - 1, ix + c - 1]
         a /= 36
         b /= 36
-        out[m] = -(max(a, 0.0) ** 2) / max(b, 1e-9) / 2
+        out[m] = -(max(a, 0.0) ** 2) / max(b, 1e-9) / 2 if seen else REFUSED
     return out
 
 
@@ -86,6 +93,7 @@ def _each(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
         ix = int(math.floor(x))
         iy = int(math.floor(y))
         if ix < 1 or iy < 1 or ix >= size - 2 or iy >= size - 2:
+            out[:, i] = np.nan
             continue
         s = x - ix
         t = y - iy
@@ -118,7 +126,7 @@ def score(change: Any, top: Any, weight: Any, trials: Any, step: float, threads:
 
 
 def each_image(change: Any, top: Any, weight: Any, q: Any, step: float) -> Any:
-    """Numerator and weight of every image at one trial's place, as two rows; C-ordered float64 is not copied."""
+    """Numerator and weight of every image at one trial's place, as two rows; NaN where the image's stamp ends."""
     work = _each if _compiled_each is None else _compiled_each
     change, top, weight, q = (np.ascontiguousarray(v, dtype=np.float64) for v in (change, top, weight, q))
     return work(change, top, weight, q, step)

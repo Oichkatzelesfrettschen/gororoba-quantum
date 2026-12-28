@@ -1,0 +1,384 @@
+{
+ "protocol_sha256": "509e562fc2c8b08345b89438f1502347f5892d6ca9c0a0df47fd11d5a39766af",
+ "minimum_separation_pixels": 47.952428635231044,
+ "training_per_epoch": [
+  628,
+  731,
+  726,
+  677,
+  677,
+  582,
+  585,
+  728,
+  673,
+  726
+ ],
+ "calibration_sites": 441,
+ "test_sites": 441,
+ "added_nmgy": [
+  0,
+  3,
+  6,
+  9
+ ],
+ "classes": [
+  {
+   "coverage": [
+    5,
+    7
+   ],
+   "calibration": 220,
+   "test": 239,
+   "minimum_rank": 0.004524886877828055,
+   "gaussian": {
+    "calibration_upper": 1,
+    "test_upper": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "median_fit_nmgy": [
+     0.0,
+     3.0,
+     6.0,
+     9.0
+    ]
+   },
+   "student": {
+    "calibration_upper": 0,
+    "test_upper": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "median_fit_nmgy": [
+     0.0,
+     3.0,
+     6.0,
+     9.0
+    ]
+   },
+   "rates": [
+    {
+     "alpha": 0.05,
+     "counts": [
+      {
+       "gaussian": 8,
+       "student": 14,
+       "both": 0,
+       "gaussian_only": 8,
+       "student_only": 14
+      },
+      {
+       "gaussian": 17,
+       "student": 108,
+       "both": 10,
+       "gaussian_only": 7,
+       "student_only": 98
+      },
+      {
+       "gaussian": 94,
+       "student": 222,
+       "both": 93,
+       "gaussian_only": 1,
+       "student_only": 129
+      },
+      {
+       "gaussian": 207,
+       "student": 238,
+       "both": 207,
+       "gaussian_only": 0,
+       "student_only": 31
+      }
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "counts": [
+      {
+       "gaussian": 1,
+       "student": 1,
+       "both": 0,
+       "gaussian_only": 1,
+       "student_only": 1
+      },
+      {
+       "gaussian": 1,
+       "student": 54,
+       "both": 0,
+       "gaussian_only": 1,
+       "student_only": 54
+      },
+      {
+       "gaussian": 1,
+       "student": 174,
+       "both": 1,
+       "gaussian_only": 0,
+       "student_only": 173
+      },
+      {
+       "gaussian": 1,
+       "student": 228,
+       "both": 1,
+       "gaussian_only": 0,
+       "student_only": 227
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coverage": [
+    8,
+    9
+   ],
+   "calibration": 156,
+   "test": 144,
+   "minimum_rank": 0.006369426751592357,
+   "gaussian": {
+    "calibration_upper": 0,
+    "test_upper": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "median_fit_nmgy": [
+     0.0,
+     3.0,
+     6.0,
+     9.0
+    ]
+   },
+   "student": {
+    "calibration_upper": 0,
+    "test_upper": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "median_fit_nmgy": [
+     0.0,
+     3.0,
+     6.0,
+     9.0
+    ]
+   },
+   "rates": [
+    {
+     "alpha": 0.05,
+     "counts": [
+      {
+       "gaussian": 8,
+       "student": 5,
+       "both": 1,
+       "gaussian_only": 7,
+       "student_only": 4
+      },
+      {
+       "gaussian": 37,
+       "student": 85,
+       "both": 33,
+       "gaussian_only": 4,
+       "student_only": 52
+      },
+      {
+       "gaussian": 123,
+       "student": 141,
+       "both": 122,
+       "gaussian_only": 1,
+       "student_only": 19
+      },
+      {
+       "gaussian": 144,
+       "student": 144,
+       "both": 144,
+       "gaussian_only": 0,
+       "student_only": 0
+      }
+     ]
+    },
+    {
+     "alpha": 0.01,
+     "counts": [
+      {
+       "gaussian": 2,
+       "student": 2,
+       "both": 0,
+       "gaussian_only": 2,
+       "student_only": 2
+      },
+      {
+       "gaussian": 2,
+       "student": 68,
+       "both": 0,
+       "gaussian_only": 2,
+       "student_only": 68
+      },
+      {
+       "gaussian": 3,
+       "student": 137,
+       "both": 3,
+       "gaussian_only": 0,
+       "student_only": 134
+      },
+      {
+       "gaussian": 3,
+       "student": 144,
+       "both": 3,
+       "gaussian_only": 0,
+       "student_only": 141
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coverage": [
+    10,
+    10
+   ],
+   "calibration": 28,
+   "test": 32,
+   "minimum_rank": 0.034482758620689655,
+   "gaussian": {
+    "calibration_upper": 0,
+    "test_upper": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "median_fit_nmgy": [
+     0.5,
+     3.5,
+     6.5,
+     9.5
+    ]
+   },
+   "student": {
+    "calibration_upper": 0,
+    "test_upper": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "median_fit_nmgy": [
+     0.5,
+     3.5,
+     6.5,
+     9.5
+    ]
+   },
+   "rates": [
+    {
+     "alpha": 0.05,
+     "counts": [
+      {
+       "gaussian": 2,
+       "student": 1,
+       "both": 0,
+       "gaussian_only": 2,
+       "student_only": 1
+      },
+      {
+       "gaussian": 4,
+       "student": 22,
+       "both": 4,
+       "gaussian_only": 0,
+       "student_only": 18
+      },
+      {
+       "gaussian": 24,
+       "student": 31,
+       "both": 24,
+       "gaussian_only": 0,
+       "student_only": 7
+      },
+      {
+       "gaussian": 31,
+       "student": 32,
+       "both": 31,
+       "gaussian_only": 0,
+       "student_only": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "pooled": [
+  {
+   "alpha": 0.05,
+   "test": 415,
+   "counts": [
+    {
+     "gaussian": 18,
+     "student": 20,
+     "both": 1,
+     "gaussian_only": 17,
+     "student_only": 19
+    },
+    {
+     "gaussian": 58,
+     "student": 215,
+     "both": 47,
+     "gaussian_only": 11,
+     "student_only": 168
+    },
+    {
+     "gaussian": 241,
+     "student": 394,
+     "both": 239,
+     "gaussian_only": 2,
+     "student_only": 155
+    },
+    {
+     "gaussian": 382,
+     "student": 414,
+     "both": 382,
+     "gaussian_only": 0,
+     "student_only": 32
+    }
+   ]
+  },
+  {
+   "alpha": 0.01,
+   "test": 383,
+   "counts": [
+    {
+     "gaussian": 3,
+     "student": 3,
+     "both": 0,
+     "gaussian_only": 3,
+     "student_only": 3
+    },
+    {
+     "gaussian": 3,
+     "student": 122,
+     "both": 0,
+     "gaussian_only": 3,
+     "student_only": 122
+    },
+    {
+     "gaussian": 4,
+     "student": 311,
+     "both": 4,
+     "gaussian_only": 0,
+     "student_only": 307
+    },
+    {
+     "gaussian": 4,
+     "student": 372,
+     "both": 4,
+     "gaussian_only": 0,
+     "student_only": 368
+    }
+   ]
+  }
+ ]
+}

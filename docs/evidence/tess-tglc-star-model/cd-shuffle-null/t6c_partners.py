@@ -35,7 +35,8 @@ def first_index_partners(item):
 def main() -> None:
     for n in range(4, 8):
         d = 1 << n
-        total, per = 0, Counter()
+        total = 0
+        per: Counter[int] = Counter()
         for ms in parallel.ordered_map(first_index_partners, [(d, i) for i in range(1, d)]):
             per.update(ms)
             total += 2 * sum(ms)

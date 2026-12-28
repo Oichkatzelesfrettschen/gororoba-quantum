@@ -87,3 +87,41 @@ The reader found the order of the commits, the seven verdicts, the second fitter
 | The held-still sums use linear interpolation and count masked nights | accepted: cubic, a middle image, 136 nights; the sums move by 0.05 |
 | The limit of 20 percent on variability depends on the errors | accepted, both cases stated |
 | The search disc multiplies the false alarms | accepted, stated |
+
+## Read of the whole program (paid Go model GLM 5.4, head c196a69a5)
+
+| Finding | Disposition |
+|---|---|
+| 1. A brightness change of 22 percent is not supported as the cause of the extra scatter | accepted and withdrawn. Fluxes of all 1,316 images are now kept. The excess is a correlation within nights that 5 of 80 empty places match |
+| 2. The orbit's error reports the prior of 0.10 arcsec, and would be 0.0056 au at 0.50 | refuted by measurement. The images favor 0.05 arcsec. With a shift for every season, as idea I5 asks, 0.50 gives 0.0019 au, and the full chain of the revised fit gives 0.0017 at 0.50 |
+| 2. The SDSS prediction missed at 0.8 percent, not 6 | refuted: that count leaves out the measured peak's own error of 0.14 arcsec. With it the chance is 7 percent |
+| 3. The null count of N-2 averages over the wrong axis | refuted: the prediction counts nights for each null cell, as the body's nights are counted. 4 readings over 80 cells are 0.05 |
+| 4. The tail factor compares with a Gaussian of unit width | accepted, both stated |
+| 5. The Pan-STARRS1 flux is not low once calibrated on stars | accepted: 1.29 +- 0.16 against 1.36 +- 0.03. The open gap closes |
+| 6. The SDSS null places may see less of the image | refuted: 50 of 51 see at least 0.8 of the body's share. That the test is blind for this study alone is already stated |
+| 7. No satellite, probe or debris can be the body | agrees. The motion line is a second argument and the distance line carries it. The script needs Python 3.14, which is the pinned one |
+| 8. The null tails were counted after division by their own spread | accepted as a flaw of the argument. By the whole map's spread 4.9 percent lie beyond 2, standard deviation 1.04, so the tails stay normal |
+| 9. The motion test cannot be recomputed from what is kept | accepted: long-nights.tsv holds the sums of all 136 nights and gives the four values again; night-spreads.tsv holds both spreads of all 571 nights |
+| 10. The spread of 80 cells is a fair noise estimate | agrees |
+
+## Advisor (head b49309d72)
+
+| Finding | Disposition |
+|---|---|
+| The new records came from another branch's faster code | fixed: this branch's own code gives every file again, byte for byte |
+| The refutation at 0.50 arcsec rests on an approximation | fixed: the full chain gives 0.0017 au there (revised-fit-wide.txt) |
+| The 136 nights of the motion test were still not kept | fixed: long-nights.tsv holds all 136, night-spreads.tsv both spreads |
+
+## Hosted Codex round (head 09144da31)
+
+| Finding | Disposition |
+|---|---|
+| The cases of the orbit fit run one after another | fixed: they go through `parallel.ordered_map`, with the random numbers drawn beforehand in the same order |
+| An orbit that pushes an image off its stamp drops that image, which can lower the cost | fixed: such an orbit is refused, with a test. All six files of fits and orbits stay byte for byte the same, so no kept orbit had done it |
+
+## Read of the fixes (agy `gemini-4-neon-low`, head acf4b3360)
+
+| Finding | Disposition |
+|---|---|
+| The curvature of place_errors.py could cross the refusal without a word | fixed: it stops with an error there. The run passes and its output is unchanged |
+| Order of the random draws, chain start, other callers, the test on the old code | no defect found |

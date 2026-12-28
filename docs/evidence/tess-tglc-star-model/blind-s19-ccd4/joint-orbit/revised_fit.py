@@ -1,6 +1,7 @@
 """The all-image orbit with a flux for each survey and room for errors of the images' own places.
 
     revised_fit.py STAMPS OUT
+    revised_fit.py STAMPS OUT WIDTH...    all images under other prior widths, arcsec, and nothing written
 
 Revised after review and so exploratory: the registered fit is blind_s19_ccd4_joint_orbit.py. Six numbers of the orbit
 are joined by eight place errors in arcsec, each with a Gaussian prior of PRIOR: a drift of the ZTF places across every
@@ -50,7 +51,10 @@ class Fit:
         self.size = change.shape[-1]
 
     def cost(self, q):
-        top, weight = self.images.sums(q)
+        read = self.images.sums(q)
+        if read is None:
+            return j.REFUSED
+        top, weight = read
         gain = sum(max(top[on].sum(), 0.0) ** 2 / max(weight[on].sum(), 1e-9) for on in self.on)
         return -gain / 2 + float((q[6:] ** 2).sum()) / 2
 
@@ -73,7 +77,8 @@ def chain(fit, rng):
 
 
 def one(task):
-    path, number, name = task
+    global PRIOR
+    path, number, name, PRIOR = task
     held = dict(np.load(path))
     names, time = held["name"], held["time"]
     group = np.array([n.split("-")[0] for n in names])
@@ -123,10 +128,13 @@ CASES = (
 
 
 if __name__ == "__main__":
-    tasks = [(sys.argv[1], k, name) for k, name in enumerate(CASES)]
-    for text, states in j.z.parallel.ordered_map(one, tasks, min_items=2):
-        print(text)
-        if states is not None:
+    wide = [float(v) for v in sys.argv[3:]]
+    tasks = [(sys.argv[1], k, name, PRIOR) for k, name in enumerate(CASES)]
+    if wide:
+        tasks = [(sys.argv[1], 0, CASES[0], v) for v in wide]
+    for task, (text, states) in zip(tasks, j.z.parallel.ordered_map(one, tasks, min_items=2), strict=True):
+        print(f"width {task[-1]:.2f} arcsec, {text}" if wide else text)
+        if states is not None and not wide:
             head = "x\ty\tz\tvx\tvy\tvz"
             np.savetxt(
                 Path(sys.argv[2]) / "revised-orbits.tsv", states, fmt="%.12g", delimiter="\t", header=head, comments=""

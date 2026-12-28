@@ -251,5 +251,5 @@ else:
                     from_, "star model", round(time.time() - s0), "s", "masked", round(float(m.mean()), 4), flush=True
                 )
                 ccd.release_gpu()
-            measure(f"sector {k}", u, "star model", *res, times, pos, tr, pl)
+            measure(f"sector {k}", u, "star model", res[0], res[1], times, pos, tr, pl)
             ccd.release_gpu()

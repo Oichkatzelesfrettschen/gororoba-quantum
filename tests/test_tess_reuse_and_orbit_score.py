@@ -70,7 +70,10 @@ def test_compiled_scores_equal_the_numpy_form():
     top, weight = np.sin(angle * 0.7) + 0.4, 2 + np.cos(angle * 0.3)
     change = np.cos(np.arange(30 * 2 * 6).reshape(30, 2, 6))
     trials = np.sin(np.arange(40 * 6).reshape(40, 6)) * np.linspace(0, 4, 40)[:, None]
+    refused = np.array([(np.abs(change @ q) >= 4.5).any() for q in trials])
+    require(0 < refused.sum() < 40)
     slow = orbit_score.reference(change, top, weight, trials, 0.5)
+    require(np.array_equal(slow == orbit_score.REFUSED, refused))
     for threads in (1, 2):
         require(np.allclose(orbit_score.score(change, top, weight, trials, 0.5, threads), slow, rtol=1e-10, atol=1e-12))
     a, b = orbit_score.each_image(change, top, weight, trials[3], 0.5)

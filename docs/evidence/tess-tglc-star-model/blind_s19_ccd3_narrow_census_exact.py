@@ -4,6 +4,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
@@ -36,7 +37,7 @@ def hashes(flat):
 
 family, space, world, dev = cs.prepare(root, famdir, log=lambda *a: None)
 frame = world.frame
-store = {key: ([], []) for key in world.skies}
+store: dict[str, tuple[list[np.ndarray], list[np.ndarray]]] = {key: ([], []) for key in world.skies}
 members, untested, started = 0, {key: 0 for key in world.skies}, time.time()
 for s, a, b in family.chunks(1 << 17):
     if limit is not None and members >= limit:
@@ -67,7 +68,12 @@ for s, a, b in family.chunks(1 << 17):
             h1, h2 = hashes(flat)
             store[key][0].append(h1.cpu().numpy())
             store[key][1].append(h2.cpu().numpy())
-result = {"members": members, "seconds_tracks": round(time.time() - started, 1), "untested": untested, "strips": {}}
+result: dict[str, Any] = {
+    "members": members,
+    "seconds_tracks": round(time.time() - started, 1),
+    "untested": untested,
+    "strips": {},
+}
 joint = []
 for key, (a1, a2) in store.items():
     h1, h2 = np.concatenate(a1), np.concatenate(a2)

@@ -4,6 +4,8 @@ The TESS moving-object pilot subtracts a star model from full-frame cutouts befo
 whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The routines the pilot calls now live in
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
+The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+
 ## Provenance
 
 - Source: tglc 0.8.1 sdist, sha256 `9879602a0fe017b4f3b562d63d31c9b99a2466c963ab7ddfe83295f5ad2b9c41`, MIT license, Copyright (c) 2022 Te Han. The license text is `gororoba_quantum/tess/LICENSE-tglc`.

@@ -1,0 +1,4352 @@
+{
+ "scope": "Historical camera holdout and disjoint sky strips. Unique IRSA field matches are reference candidates. The subtraction headers do not identify their exact provenance. Positions share images.",
+ "reference_sha256": "1c8fb9e13993457b0085a9c24efb6f0032b3a7286f9d4cb027bd07457f925287",
+ "detectors": {
+  "training": "1/3 and 1/4",
+  "held": "3/2",
+  "box": 15,
+  "training_cores": 128,
+  "held_cores": 64,
+  "empirical_floor": 0.007751937984496124,
+  "at_one_percent": 0,
+  "upper_95_binomial": 0.04572970233076244,
+  "modeled_threshold": 7.257020509463608,
+  "above_modeled": 0,
+  "held_ranks": [
+   0.29457364341085274,
+   0.17829457364341086,
+   0.7286821705426356,
+   0.9457364341085271,
+   0.5581395348837209,
+   0.7131782945736435,
+   0.9767441860465116,
+   0.9147286821705426,
+   0.8992248062015504,
+   0.8837209302325582,
+   0.9689922480620154,
+   1.0,
+   0.9922480620155039,
+   0.9767441860465116,
+   0.9534883720930233,
+   0.8837209302325582,
+   0.9457364341085271,
+   0.14728682170542637,
+   0.9689922480620154,
+   0.7131782945736435,
+   0.6356589147286822,
+   0.7829457364341085,
+   0.37209302325581395,
+   0.2248062015503876,
+   0.7286821705426356,
+   0.9457364341085271,
+   0.3643410852713178,
+   0.06976744186046512,
+   0.8992248062015504,
+   0.7751937984496124,
+   0.24806201550387597,
+   0.7906976744186046,
+   0.5503875968992248,
+   0.06201550387596899,
+   0.9302325581395349,
+   0.5271317829457365,
+   0.7209302325581395,
+   1.0,
+   0.7131782945736435,
+   0.5503875968992248,
+   0.05426356589147287,
+   0.5891472868217055,
+   0.5503875968992248,
+   0.29457364341085274,
+   0.9224806201550387,
+   0.7829457364341085,
+   0.8449612403100775,
+   0.7209302325581395,
+   0.3333333333333333,
+   0.6201550387596899,
+   0.2248062015503876,
+   0.3023255813953488,
+   0.6201550387596899,
+   0.29457364341085274,
+   0.5271317829457365,
+   0.9302325581395349,
+   0.34108527131782945,
+   0.14728682170542637,
+   0.5193798449612403,
+   0.14728682170542637,
+   0.24806201550387597,
+   0.5891472868217055,
+   0.6434108527131783,
+   0.8992248062015504
+  ]
+ },
+ "multi": 203,
+ "shared": 59,
+ "median_absolute_variance_error": {
+  "diagonal": 0.1536834693323168,
+  "grouped": 0.13285800212588583
+ },
+ "shared_error": {
+  "diagonal": 0.18383518243940067,
+  "grouped": 0.13550803682748258
+ },
+ "rank": {
+  "maximum": 4.837708596648759,
+  "nights": 275,
+  "controls": 119,
+  "complete": 21,
+  "known_ge": 18,
+  "lower": 0.15833333333333333,
+  "upper": 0.8583333333333333
+ },
+ "rows": [
+  {
+   "btjd": 2414.986956,
+   "images": 5,
+   "reference_candidates": [
+    703120223,
+    703120223,
+    703120223,
+    703120223,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0734869216594236,
+   "grouped": 1.4082366177129195,
+   "observed": 1.4581966880513273
+  },
+  {
+   "btjd": 2415.9885280000003,
+   "images": 5,
+   "reference_candidates": [
+    703120223,
+    703120223,
+    703120223,
+    703120223,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0531435272401886,
+   "grouped": 1.2201455608597325,
+   "observed": 1.058205003632733
+  },
+  {
+   "btjd": 2427.9824238,
+   "images": 5,
+   "reference_candidates": [
+    703120223,
+    703120223,
+    703120223,
+    703120223,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.156384075976832,
+   "grouped": 1.057107351725234,
+   "observed": 1.0709101880682579
+  },
+  {
+   "btjd": 2428.9813194000003,
+   "images": 5,
+   "reference_candidates": [
+    703120223,
+    703120223,
+    703120223,
+    703120223,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2477885905012565,
+   "grouped": 1.898877793632477,
+   "observed": 1.4564625480859248
+  },
+  {
+   "btjd": 2429.9819768,
+   "images": 5,
+   "reference_candidates": [
+    703120223,
+    703120223,
+    703120223,
+    703120223,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3008727972788612,
+   "grouped": 2.145066872706881,
+   "observed": 1.8806807628648992
+  },
+  {
+   "btjd": 2430.9835278,
+   "images": 5,
+   "reference_candidates": [
+    703120223,
+    703120223,
+    703120223,
+    703120223,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.06830500529143,
+   "grouped": 1.1330887907406793,
+   "observed": 1.6784784324745605
+  },
+  {
+   "btjd": 2446.9242825,
+   "images": 2,
+   "reference_candidates": [
+    703120223,
+    703120123
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.995199159522704,
+   "grouped": 0.9951991595227042,
+   "observed": 1.0977526485206555
+  },
+  {
+   "btjd": 2449.946771,
+   "images": 1,
+   "reference_candidates": [
+    703120123
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0478855305843675,
+   "grouped": 1.0478855305843675,
+   "observed": 0.9162985994970068
+  },
+  {
+   "btjd": 2471.9718285,
+   "images": 2,
+   "reference_candidates": [
+    703120218,
+    703120118
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2472.9685535,
+   "images": 2,
+   "reference_candidates": [
+    703120118,
+    703120218
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2473.9768115,
+   "images": 2,
+   "reference_candidates": [
+    703120218,
+    703120118
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2474.933044,
+   "images": 1,
+   "reference_candidates": [
+    703120118
+   ],
+   "status": "measured",
+   "west": 100,
+   "east": 119,
+   "diagonal": 2.2972558560996656,
+   "grouped": 2.2972558560996656,
+   "observed": 1.7439212361324388
+  },
+  {
+   "btjd": 2475.9875,
+   "images": 1,
+   "reference_candidates": [
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0589507285252688,
+   "grouped": 1.0589507285252688,
+   "observed": 1.6311067080800856
+  },
+  {
+   "btjd": 2476.96511,
+   "images": 2,
+   "reference_candidates": [
+    703120218,
+    703120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3040427506130265,
+   "grouped": 1.3040427506130268,
+   "observed": 1.3671342864083762
+  },
+  {
+   "btjd": 2477.89592,
+   "images": 2,
+   "reference_candidates": [
+    703120118,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0500171793365214,
+   "grouped": 1.0500171793365214,
+   "observed": 1.4132469991646868
+  },
+  {
+   "btjd": 2478.98397,
+   "images": 2,
+   "reference_candidates": [
+    703120118,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.322472356879713,
+   "grouped": 1.322472356879713,
+   "observed": 1.0374166947144463
+  },
+  {
+   "btjd": 2479.963831,
+   "images": 2,
+   "reference_candidates": [
+    703120218,
+    703120118
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.348604242930449,
+   "grouped": 1.348604242930449,
+   "observed": 1.0262842562121668
+  },
+  {
+   "btjd": 2480.923472,
+   "images": 1,
+   "reference_candidates": [
+    703120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1094896387598272,
+   "grouped": 1.1094896387598272,
+   "observed": 0.9801468585268654
+  },
+  {
+   "btjd": 2487.9170830000003,
+   "images": 2,
+   "reference_candidates": [
+    703120218,
+    703120118
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 0.8189410942877405,
+   "grouped": 0.8189410942877405,
+   "observed": 0.7719379268570058
+  },
+  {
+   "btjd": 2489.9092245,
+   "images": 2,
+   "reference_candidates": [
+    703120118,
+    703120218
+   ],
+   "status": "measured",
+   "west": 91,
+   "east": 90,
+   "diagonal": 1.6856387065756226,
+   "grouped": 1.685638706575623,
+   "observed": 1.21557555305812
+  },
+  {
+   "btjd": 2517.9423495,
+   "images": 2,
+   "reference_candidates": [
+    703120220,
+    703120120
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.7018233903183182,
+   "grouped": 1.7018233903183182,
+   "observed": 1.8776520497725282
+  },
+  {
+   "btjd": 2523.783183,
+   "images": 1,
+   "reference_candidates": [
+    703120220
+   ],
+   "status": "measured",
+   "west": 117,
+   "east": 119,
+   "diagonal": 1.6921091019157044,
+   "grouped": 1.6921091019157044,
+   "observed": 1.4747177737846104
+  },
+  {
+   "btjd": 2525.870544,
+   "images": 1,
+   "reference_candidates": [
+    703120220
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.213805539894157,
+   "grouped": 1.213805539894157,
+   "observed": 1.6106110129423745
+  },
+  {
+   "btjd": 2530.857072,
+   "images": 2,
+   "reference_candidates": [
+    703120120,
+    703120220
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.8129315649952225,
+   "grouped": 1.8129315649952227,
+   "observed": 1.1395724774539746
+  },
+  {
+   "btjd": 2532.9156655,
+   "images": 2,
+   "reference_candidates": [
+    703120120,
+    703120220
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.329575945288201,
+   "grouped": 1.3295759452882017,
+   "observed": 2.0380553045603906
+  },
+  {
+   "btjd": 2538.813021,
+   "images": 2,
+   "reference_candidates": [
+    703120220,
+    703120120
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.2329120472882305,
+   "grouped": 1.2329120472882305,
+   "observed": 1.181134161868649
+  },
+  {
+   "btjd": 2542.761036,
+   "images": 2,
+   "reference_candidates": [
+    703120220,
+    703120120
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3142027442442052,
+   "grouped": 1.3142027442442048,
+   "observed": 1.0093577856858884
+  },
+  {
+   "btjd": 2623.737558,
+   "images": 2,
+   "reference_candidates": [
+    703120127,
+    703120227
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2701624138652048,
+   "grouped": 1.270162413865205,
+   "observed": 1.3880512579133466
+  },
+  {
+   "btjd": 2625.6651444999998,
+   "images": 2,
+   "reference_candidates": [
+    703120227,
+    703120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5626409936049177,
+   "grouped": 1.562640993604918,
+   "observed": 1.5362575096164313
+  },
+  {
+   "btjd": 2628.6522395,
+   "images": 2,
+   "reference_candidates": [
+    703120227,
+    703120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4801339543461856,
+   "grouped": 1.4801339543461858,
+   "observed": 1.122196076476657
+  },
+  {
+   "btjd": 2630.644526,
+   "images": 1,
+   "reference_candidates": [
+    703120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 2.011412635901343,
+   "grouped": 2.011412635901343,
+   "observed": 1.1989006913451934
+  },
+  {
+   "btjd": 2636.6614065,
+   "images": 2,
+   "reference_candidates": [
+    703120227,
+    703120127
+   ],
+   "status": "measured",
+   "west": 110,
+   "east": 119,
+   "diagonal": 1.819373216323937,
+   "grouped": 1.8193732163239364,
+   "observed": 1.6583628118955365
+  },
+  {
+   "btjd": 2640.7048325,
+   "images": 2,
+   "reference_candidates": [
+    703120127,
+    703120227
+   ],
+   "status": "measured",
+   "west": 113,
+   "east": 119,
+   "diagonal": 1.4000876416340238,
+   "grouped": 1.4000876416340238,
+   "observed": 1.4654961899080239
+  },
+  {
+   "btjd": 2672.667141,
+   "images": 2,
+   "reference_candidates": [
+    703120127,
+    703120227
+   ],
+   "status": "measured",
+   "west": 116,
+   "east": 119,
+   "diagonal": 1.67112415812037,
+   "grouped": 1.6711241581203697,
+   "observed": 1.1905389615714954
+  },
+  {
+   "btjd": 2674.679456,
+   "images": 2,
+   "reference_candidates": [
+    703120127,
+    703120227
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.7275915707488385,
+   "grouped": 1.7275915707488378,
+   "observed": 1.4106936772518521
+  },
+  {
+   "btjd": 2687.687986,
+   "images": 1,
+   "reference_candidates": [
+    703120122
+   ],
+   "status": "measured",
+   "west": 102,
+   "east": 119,
+   "diagonal": 1.1605637577979664,
+   "grouped": 1.1605637577979664,
+   "observed": 1.1765766000535427
+  },
+  {
+   "btjd": 2693.6582338,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1587179625166992,
+   "grouped": 1.6409293619954668,
+   "observed": 1.1940851628761517
+  },
+  {
+   "btjd": 2694.6561229999998,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 100,
+   "diagonal": 0.999739821485064,
+   "grouped": 1.1151175796976354,
+   "observed": 1.3002132406095004
+  },
+  {
+   "btjd": 2696.657153,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.084184272583457,
+   "grouped": 1.2912952383524514,
+   "observed": 1.621900172565343
+  },
+  {
+   "btjd": 2697.6587615999997,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1529223426495971,
+   "grouped": 1.6577786019143985,
+   "observed": 1.502938372876904
+  },
+  {
+   "btjd": 2701.6511438,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.0415657782083996,
+   "grouped": 1.2335269662292856,
+   "observed": 1.2174387261845978
+  },
+  {
+   "btjd": 2702.651801,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 110,
+   "east": 119,
+   "diagonal": 1.1275673038236493,
+   "grouped": 1.1302473824682957,
+   "observed": 0.9542788486663444
+  },
+  {
+   "btjd": 2703.6519930000004,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9508357246811926,
+   "grouped": 1.2249028256233845,
+   "observed": 0.9123865811223643
+  },
+  {
+   "btjd": 2707.6559376,
+   "images": 5,
+   "reference_candidates": [
+    703120222,
+    703120222,
+    703120222,
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3747063655537521,
+   "grouped": 2.1195184903917923,
+   "observed": 1.6570380929733666
+  },
+  {
+   "btjd": 2709.656603,
+   "images": 2,
+   "reference_candidates": [
+    703120222,
+    703120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0187798285513832,
+   "grouped": 1.0875597419094243,
+   "observed": 1.204832541275346
+  },
+  {
+   "btjd": 2778.9866528,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9977646533660717,
+   "grouped": 1.1034667088543573,
+   "observed": 1.1512275339112277
+  },
+  {
+   "btjd": 2779.9865972,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2783.9900085,
+   "images": 4,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2784.9908496,
+   "images": 5,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219,
+    703120219
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4235224437947869,
+   "grouped": 1.6643721212508091,
+   "observed": 1.7971331674717588
+  },
+  {
+   "btjd": 2786.9921827999997,
+   "images": 5,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219,
+    703120219
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.6204987883114816,
+   "grouped": 1.5910128552918306,
+   "observed": 1.6040972505268043
+  },
+  {
+   "btjd": 2787.993264,
+   "images": 4,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219
+   ],
+   "status": "measured",
+   "west": 111,
+   "east": 112,
+   "diagonal": 1.6139155093346613,
+   "grouped": 1.7856730478133493,
+   "observed": 2.18153540605212
+  },
+  {
+   "btjd": 2793.9890371,
+   "images": 10,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219,
+    703120219,
+    704120230,
+    704120230,
+    704120230,
+    704120230,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5973491804478184,
+   "grouped": 2.7952493829971483,
+   "observed": 1.6456383223888613
+  },
+  {
+   "btjd": 2796.9854882,
+   "images": 5,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219,
+    703120219
+   ],
+   "status": "measured",
+   "west": 108,
+   "east": 119,
+   "diagonal": 1.575457762710011,
+   "grouped": 2.545744031285807,
+   "observed": 2.3571166362873646
+  },
+  {
+   "btjd": 2797.9852106,
+   "images": 5,
+   "reference_candidates": [
+    703120219,
+    703120219,
+    703120219,
+    703120219,
+    703120219
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5706555626828889,
+   "grouped": 2.2203967612652233,
+   "observed": 2.336227463891605
+  },
+  {
+   "btjd": 2800.9884695,
+   "images": 4,
+   "reference_candidates": [
+    704120230,
+    704120230,
+    704120230,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5477183555365497,
+   "grouped": 2.5635041806246774,
+   "observed": 2.3387563326710454
+  },
+  {
+   "btjd": 2801.9866530000004,
+   "images": 5,
+   "reference_candidates": [
+    704120230,
+    704120230,
+    704120230,
+    704120230,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3832339264273734,
+   "grouped": 2.1459496759184495,
+   "observed": 1.8877932593526277
+  },
+  {
+   "btjd": 2802.988632,
+   "images": 5,
+   "reference_candidates": [
+    704120230,
+    704120230,
+    704120230,
+    704120230,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4411374811390587,
+   "grouped": 1.6058114719460466,
+   "observed": 1.462794428823694
+  },
+  {
+   "btjd": 2803.9892686,
+   "images": 5,
+   "reference_candidates": [
+    704120230,
+    704120230,
+    704120230,
+    704120230,
+    704120230
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.4628247258585312,
+   "grouped": 2.0953961088514066,
+   "observed": 1.9068990533625148
+  },
+  {
+   "btjd": 2823.956875,
+   "images": 1,
+   "reference_candidates": [
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0642045245663914,
+   "grouped": 1.0642045245663914,
+   "observed": 0.9445277519440439
+  },
+  {
+   "btjd": 2826.953484,
+   "images": 1,
+   "reference_candidates": [
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.075675738272335,
+   "grouped": 1.075675738272335,
+   "observed": 1.3188297374142548
+  },
+  {
+   "btjd": 2829.97941,
+   "images": 2,
+   "reference_candidates": [
+    704120230,
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.325946359294638,
+   "grouped": 1.3259463592946379,
+   "observed": 1.212706227471728
+  },
+  {
+   "btjd": 2842.971036,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2844.9700115,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2847.9740855,
+   "images": 2,
+   "reference_candidates": [
+    704120230,
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4347718649429455,
+   "grouped": 1.4347718649429455,
+   "observed": 1.6890778399809379
+  },
+  {
+   "btjd": 2849.982274,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3171176729959333,
+   "grouped": 1.3171176729959333,
+   "observed": 1.7296005350722559
+  },
+  {
+   "btjd": 2851.9779744999996,
+   "images": 2,
+   "reference_candidates": [
+    704120230,
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4988549348804976,
+   "grouped": 1.4988549348804971,
+   "observed": 1.4493646795779644
+  },
+  {
+   "btjd": 2854.935382,
+   "images": 1,
+   "reference_candidates": [
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2571846238347983,
+   "grouped": 1.2571846238347983,
+   "observed": 1.5338850613740307
+  },
+  {
+   "btjd": 2856.9578705000004,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "measured",
+   "west": 99,
+   "east": 117,
+   "diagonal": 1.2571617669134199,
+   "grouped": 1.2571617669134196,
+   "observed": 1.340359999254845
+  },
+  {
+   "btjd": 2858.9734900000003,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2860.9824074999997,
+   "images": 2,
+   "reference_candidates": [
+    704120230,
+    704120130
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2863.9413885,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2865.887986,
+   "images": 1,
+   "reference_candidates": [
+    704120230
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2869.946343,
+   "images": 1,
+   "reference_candidates": [
+    1702120163
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 2.830474686221621,
+   "grouped": 2.830474686221621,
+   "observed": 2.168853594476782
+  },
+  {
+   "btjd": 2870.933681,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.6072171685387255,
+   "grouped": 1.6072171685387255,
+   "observed": 1.4504886288912178
+  },
+  {
+   "btjd": 2872.935,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3941526726573787,
+   "grouped": 1.3941526726573787,
+   "observed": 1.1625702172275407
+  },
+  {
+   "btjd": 2873.966609,
+   "images": 1,
+   "reference_candidates": [
+    704120229
+   ],
+   "status": "measured",
+   "west": 90,
+   "east": 90,
+   "diagonal": 1.4165650015946818,
+   "grouped": 1.4165650015946818,
+   "observed": 1.1175011837564885
+  },
+  {
+   "btjd": 2874.908322,
+   "images": 1,
+   "reference_candidates": [
+    1702120163
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 118,
+   "diagonal": 1.1675268996862023,
+   "grouped": 1.1675268996862023,
+   "observed": 1.0929245676954247
+  },
+  {
+   "btjd": 2876.9288134999997,
+   "images": 2,
+   "reference_candidates": [
+    704120229,
+    704120129
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2884797364052787,
+   "grouped": 1.288479736405279,
+   "observed": 0.8351482336989404
+  },
+  {
+   "btjd": 2878.9089440000002,
+   "images": 4,
+   "reference_candidates": [
+    703120216,
+    704120129,
+    703120116,
+    704120229
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2879.912488,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9662705480018042,
+   "grouped": 0.9662705480018042,
+   "observed": 1.2283586624899991
+  },
+  {
+   "btjd": 2880.897126,
+   "images": 3,
+   "reference_candidates": [
+    703120216,
+    704120129,
+    704120229
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3145086213122783,
+   "grouped": 1.3145086213122783,
+   "observed": 1.0313363913347835
+  },
+  {
+   "btjd": 2881.924688,
+   "images": 1,
+   "reference_candidates": [
+    1702120163
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.970363449818287,
+   "grouped": 0.970363449818287,
+   "observed": 1.1422012534342527
+  },
+  {
+   "btjd": 2882.9156945,
+   "images": 2,
+   "reference_candidates": [
+    703120216,
+    704120229
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4612542899592904,
+   "grouped": 1.4612542899592904,
+   "observed": 1.4043391523418476
+  },
+  {
+   "btjd": 2883.867824,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.127443434827826,
+   "grouped": 1.127443434827826,
+   "observed": 1.0908922691397684
+  },
+  {
+   "btjd": 2887.8627375,
+   "images": 2,
+   "reference_candidates": [
+    704120129,
+    703120116
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8544509702252446,
+   "grouped": 0.8544509702252451,
+   "observed": 1.105239671596915
+  },
+  {
+   "btjd": 2889.8256018,
+   "images": 5,
+   "reference_candidates": [
+    703120116,
+    704120129,
+    1702120263,
+    703120216,
+    704120229
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9817566156626752,
+   "grouped": 0.9817566156626754,
+   "observed": 1.1051857590076821
+  },
+  {
+   "btjd": 2896.8659435,
+   "images": 4,
+   "reference_candidates": [
+    703120216,
+    704120229,
+    703120116,
+    704120129
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 0.902272938903311,
+   "grouped": 0.902272938903311,
+   "observed": 1.1812834417416203
+  },
+  {
+   "btjd": 2898.8657435,
+   "images": 4,
+   "reference_candidates": [
+    703120116,
+    703120216,
+    704120229,
+    704120129
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.3368819614849217,
+   "grouped": 1.3368819614849219,
+   "observed": 1.3921111515887095
+  },
+  {
+   "btjd": 2900.840631,
+   "images": 2,
+   "reference_candidates": [
+    703120116,
+    704120229
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.5697612092042745,
+   "grouped": 1.5697612092042748,
+   "observed": 4.906812332596131
+  },
+  {
+   "btjd": 2901.915394,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1719947804997637,
+   "grouped": 1.1719947804997637,
+   "observed": 1.4319524288495946
+  },
+  {
+   "btjd": 2902.89335675,
+   "images": 4,
+   "reference_candidates": [
+    704120229,
+    703120216,
+    703120116,
+    704120129
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8734599897478958,
+   "grouped": 0.873459989747896,
+   "observed": 1.4151356452126695
+  },
+  {
+   "btjd": 2903.831713,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.333275689394591,
+   "grouped": 1.333275689394591,
+   "observed": 1.088112864501973
+  },
+  {
+   "btjd": 2904.8779717499997,
+   "images": 4,
+   "reference_candidates": [
+    703120216,
+    1702120263,
+    704120129,
+    703120116
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1973864616044456,
+   "grouped": 1.1973864616044456,
+   "observed": 1.2323922567593881
+  },
+  {
+   "btjd": 2906.8361992,
+   "images": 5,
+   "reference_candidates": [
+    703120116,
+    1702120263,
+    704120129,
+    703120216,
+    704120229
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1798549001331191,
+   "grouped": 1.179854900133119,
+   "observed": 1.1961602203775459
+  },
+  {
+   "btjd": 2908.819526,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.6419561570587557,
+   "grouped": 0.6419561570587557,
+   "observed": 0.8634026299833969
+  },
+  {
+   "btjd": 2909.84754925,
+   "images": 4,
+   "reference_candidates": [
+    703120116,
+    704120129,
+    704120229,
+    703120216
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.430174113807357,
+   "grouped": 1.4301741138073565,
+   "observed": 2.085839459642215
+  },
+  {
+   "btjd": 2913.8126625,
+   "images": 2,
+   "reference_candidates": [
+    703120216,
+    703120116
+   ],
+   "status": "measured",
+   "west": 116,
+   "east": 119,
+   "diagonal": 0.9648866884527578,
+   "grouped": 0.9648866884527578,
+   "observed": 1.4092990221241173
+  },
+  {
+   "btjd": 2928.7765335,
+   "images": 2,
+   "reference_candidates": [
+    703120117,
+    703120217
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1107113858100144,
+   "grouped": 1.1107113858100144,
+   "observed": 1.3883291249673166
+  },
+  {
+   "btjd": 2930.7667765,
+   "images": 2,
+   "reference_candidates": [
+    1701120151,
+    1702120162
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.0134559549509892,
+   "grouped": 1.0134559549509892,
+   "observed": 0.8814145406852375
+  },
+  {
+   "btjd": 2933.768646,
+   "images": 1,
+   "reference_candidates": [
+    1702120262
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0171969810042014,
+   "grouped": 1.0171969810042014,
+   "observed": 1.2627094400477683
+  },
+  {
+   "btjd": 2934.7563655000004,
+   "images": 2,
+   "reference_candidates": [
+    703120117,
+    703120217
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.3564974161576695,
+   "grouped": 1.3564974161576702,
+   "observed": 1.410914199864181
+  },
+  {
+   "btjd": 2936.7846525,
+   "images": 2,
+   "reference_candidates": [
+    703120217,
+    703120117
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 116,
+   "diagonal": 1.658547978524315,
+   "grouped": 1.6585479785243147,
+   "observed": 1.4697740264329322
+  },
+  {
+   "btjd": 2937.729468,
+   "images": 1,
+   "reference_candidates": [
+    1702120262
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.09663471830553,
+   "grouped": 1.09663471830553,
+   "observed": 1.1806680138948298
+  },
+  {
+   "btjd": 2940.7935185,
+   "images": 2,
+   "reference_candidates": [
+    703120117,
+    703120217
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.15525750320491,
+   "grouped": 1.1552575032049095,
+   "observed": 1.3979568005534015
+  },
+  {
+   "btjd": 2967.696632,
+   "images": 1,
+   "reference_candidates": [
+    703120123
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2969.6806425,
+   "images": 2,
+   "reference_candidates": [
+    703120223,
+    703120123
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 113,
+   "diagonal": 1.4944467934612202,
+   "grouped": 1.4944467934612204,
+   "observed": 1.021765725153549
+  },
+  {
+   "btjd": 2972.750978,
+   "images": 2,
+   "reference_candidates": [
+    703120123,
+    703120223
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 2978.660926,
+   "images": 1,
+   "reference_candidates": [
+    703120123
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0336560684251985,
+   "grouped": 1.0336560684251985,
+   "observed": 1.12541845543066
+  },
+  {
+   "btjd": 2980.7475464999998,
+   "images": 2,
+   "reference_candidates": [
+    703120123,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3553127987649856,
+   "grouped": 1.3553127987649853,
+   "observed": 1.5282898075719604
+  },
+  {
+   "btjd": 2983.649375,
+   "images": 2,
+   "reference_candidates": [
+    703120123,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3332070856822806,
+   "grouped": 1.333207085682281,
+   "observed": 1.2728312489357005
+  },
+  {
+   "btjd": 2985.689346,
+   "images": 2,
+   "reference_candidates": [
+    703120223,
+    703120123
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.175775788184697,
+   "grouped": 1.175775788184697,
+   "observed": 1.7911339593352018
+  },
+  {
+   "btjd": 2994.7410305000003,
+   "images": 2,
+   "reference_candidates": [
+    703120223,
+    703120123
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3013.715434,
+   "images": 2,
+   "reference_candidates": [
+    703120223,
+    703120123
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3020.6951795,
+   "images": 2,
+   "reference_candidates": [
+    703120123,
+    703120223
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3032.681626,
+   "images": 2,
+   "reference_candidates": [
+    703120123,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 114,
+   "diagonal": 0.9887970602573883,
+   "grouped": 0.9887970602573882,
+   "observed": 1.0711565775401914
+  },
+  {
+   "btjd": 3044.6681305,
+   "images": 2,
+   "reference_candidates": [
+    703120123,
+    703120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.186555638465574,
+   "grouped": 1.1865556384655742,
+   "observed": 0.9565520525612804
+  },
+  {
+   "btjd": 3058.6551088,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 116,
+   "east": 119,
+   "diagonal": 1.0250120326391705,
+   "grouped": 1.2785155106909896,
+   "observed": 1.1318693864052187
+  },
+  {
+   "btjd": 3059.6559537999997,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9934979346510294,
+   "grouped": 0.9784666810007482,
+   "observed": 1.0344190362725512
+  },
+  {
+   "btjd": 3061.6598812499997,
+   "images": 4,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2365430842717173,
+   "grouped": 1.561618760350693,
+   "observed": 1.4738785133769654
+  },
+  {
+   "btjd": 3062.658609,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1128756873702983,
+   "grouped": 1.4338203458037238,
+   "observed": 1.403302246659243
+  },
+  {
+   "btjd": 3063.6591179999996,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2822534584649035,
+   "grouped": 1.5080554517730698,
+   "observed": 1.1476175562698876
+  },
+  {
+   "btjd": 3067.6528184999997,
+   "images": 2,
+   "reference_candidates": [
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0323021339267284,
+   "grouped": 0.9837861204351036,
+   "observed": 0.8425286828037257
+  },
+  {
+   "btjd": 3073.6564374,
+   "images": 5,
+   "reference_candidates": [
+    703120218,
+    703120218,
+    703120218,
+    703120218,
+    703120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.025471995515047,
+   "grouped": 1.047185377876322,
+   "observed": 0.9355603647541283
+  },
+  {
+   "btjd": 3150.9903675,
+   "images": 4,
+   "reference_candidates": [
+    704120231,
+    704120231,
+    704120231,
+    704120231
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.230189849811182,
+   "grouped": 1.3519896229413455,
+   "observed": 1.1687841633254354
+  },
+  {
+   "btjd": 3151.9918104,
+   "images": 5,
+   "reference_candidates": [
+    704120231,
+    704120231,
+    704120231,
+    704120231,
+    704120231
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3571273484305448,
+   "grouped": 1.61027643583617,
+   "observed": 1.9844317939086205
+  },
+  {
+   "btjd": 3152.9925604000005,
+   "images": 5,
+   "reference_candidates": [
+    704120231,
+    704120231,
+    704120231,
+    704120231,
+    704120231
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2492791009614066,
+   "grouped": 1.6872646956652886,
+   "observed": 1.2902302529664182
+  },
+  {
+   "btjd": 3153.9918728,
+   "images": 5,
+   "reference_candidates": [
+    704120231,
+    704120231,
+    704120231,
+    704120231,
+    704120231
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3164.9873542,
+   "images": 5,
+   "reference_candidates": [
+    704120226,
+    704120226,
+    704120226,
+    704120226,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0591082609736542,
+   "grouped": 1.2480505712195387,
+   "observed": 1.0562907302430935
+  },
+  {
+   "btjd": 3165.988637,
+   "images": 4,
+   "reference_candidates": [
+    704120226,
+    704120226,
+    704120226,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0776801554239177,
+   "grouped": 1.3460174502595097,
+   "observed": 1.9652931247687844
+  },
+  {
+   "btjd": 3168.987521,
+   "images": 5,
+   "reference_candidates": [
+    704120226,
+    704120226,
+    704120226,
+    704120226,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.2300788507859715,
+   "grouped": 2.0040357626406218,
+   "observed": 1.6184343049922962
+  },
+  {
+   "btjd": 3200.9762035,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3202.958889,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 109,
+   "east": 119,
+   "diagonal": 1.1940884234591553,
+   "grouped": 1.1940884234591562,
+   "observed": 1.2766326991073451
+  },
+  {
+   "btjd": 3204.928056,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2290116690814779,
+   "grouped": 1.2290116690814779,
+   "observed": 1.2885030717932837
+  },
+  {
+   "btjd": 3206.976424,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2267872657235428,
+   "grouped": 1.2267872657235428,
+   "observed": 1.3655626012975604
+  },
+  {
+   "btjd": 3212.9418575,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3921785617648894,
+   "grouped": 1.392178561764889,
+   "observed": 1.4534892251150056
+  },
+  {
+   "btjd": 3215.9528765,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3995119747746856,
+   "grouped": 1.3995119747746858,
+   "observed": 1.1191257141811422
+  },
+  {
+   "btjd": 3216.929526,
+   "images": 1,
+   "reference_candidates": [
+    1702120159
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9227169835074052,
+   "grouped": 0.9227169835074052,
+   "observed": 1.1028558357672076
+  },
+  {
+   "btjd": 3217.930289,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3919492090323367,
+   "grouped": 1.3919492090323367,
+   "observed": 0.8700803928454048
+  },
+  {
+   "btjd": 3224.920191,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9735427028023402,
+   "grouped": 0.9735427028023402,
+   "observed": 0.981711248823938
+  },
+  {
+   "btjd": 3229.9632235,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8207701060474197,
+   "grouped": 0.8207701060474197,
+   "observed": 0.8139574636482091
+  },
+  {
+   "btjd": 3232.9169789999996,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4317356407076296,
+   "grouped": 1.4317356407076296,
+   "observed": 1.3107996233193915
+  },
+  {
+   "btjd": 3234.942546,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3126361306662935,
+   "grouped": 1.3126361306662935,
+   "observed": 1.3766658221934382
+  },
+  {
+   "btjd": 3236.8814525,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5038102769582093,
+   "grouped": 1.5038102769582098,
+   "observed": 1.458003086484743
+  },
+  {
+   "btjd": 3238.948183,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1844527217602872,
+   "grouped": 1.1844527217602878,
+   "observed": 1.2989229897027545
+  },
+  {
+   "btjd": 3241.9384145000004,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0757420020990012,
+   "grouped": 1.0757420020990007,
+   "observed": 1.6777389444129263
+  },
+  {
+   "btjd": 3244.878912,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3245.88235,
+   "images": 1,
+   "reference_candidates": [
+    1702120159
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9009890250263336,
+   "grouped": 0.9009890250263336,
+   "observed": 0.9420805274390788
+  },
+  {
+   "btjd": 3246.912795,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3251.8882985,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 113,
+   "diagonal": 1.523939393066763,
+   "grouped": 1.5239393930667637,
+   "observed": 1.676981696066398
+  },
+  {
+   "btjd": 3253.9056945,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 115,
+   "diagonal": 1.2697730965145289,
+   "grouped": 1.2697730965145289,
+   "observed": 1.430681488789641
+  },
+  {
+   "btjd": 3254.861979,
+   "images": 1,
+   "reference_candidates": [
+    1702120159
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9050931403705896,
+   "grouped": 0.9050931403705896,
+   "observed": 0.957669058666362
+  },
+  {
+   "btjd": 3257.9469445,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9197313587876143,
+   "grouped": 0.9197313587876143,
+   "observed": 1.208758953497813
+  },
+  {
+   "btjd": 3258.847026,
+   "images": 1,
+   "reference_candidates": [
+    1702120159
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.719321221948828,
+   "grouped": 0.719321221948828,
+   "observed": 0.9205886374658313
+  },
+  {
+   "btjd": 3259.925791,
+   "images": 3,
+   "reference_candidates": [
+    1702120159,
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.1520837369993233,
+   "grouped": 1.1520837369993235,
+   "observed": 1.280176202758779
+  },
+  {
+   "btjd": 3261.9587325,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 103,
+   "east": 114,
+   "diagonal": 1.54511218494696,
+   "grouped": 1.5451121849469598,
+   "observed": 1.2763901966477014
+  },
+  {
+   "btjd": 3263.896285,
+   "images": 1,
+   "reference_candidates": [
+    1702120159
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 0.9360113738993886,
+   "grouped": 0.9360113738993886,
+   "observed": 1.033561877701153
+  },
+  {
+   "btjd": 3289.791238,
+   "images": 1,
+   "reference_candidates": [
+    1702120158
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2219960016329878,
+   "grouped": 1.2219960016329878,
+   "observed": 0.9939650409778625
+  },
+  {
+   "btjd": 3295.8691725,
+   "images": 2,
+   "reference_candidates": [
+    704120228,
+    704120128
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3314.7349594999996,
+   "images": 2,
+   "reference_candidates": [
+    704120231,
+    1702120158
+   ],
+   "status": "measured",
+   "west": 90,
+   "east": 93,
+   "diagonal": 1.3863403221397106,
+   "grouped": 1.3863403221397108,
+   "observed": 1.1575890693309145
+  },
+  {
+   "btjd": 3321.777245,
+   "images": 1,
+   "reference_candidates": [
+    704120130
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3323.7639875,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "measured",
+   "west": 87,
+   "east": 94,
+   "diagonal": 1.2100523546028328,
+   "grouped": 1.2100523546028332,
+   "observed": 1.218736139094805
+  },
+  {
+   "btjd": 3324.702384,
+   "images": 1,
+   "reference_candidates": [
+    1702120163
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 109,
+   "diagonal": 0.9762544773792629,
+   "grouped": 0.9762544773792629,
+   "observed": 0.817313249985558
+  },
+  {
+   "btjd": 3325.7661303333334,
+   "images": 3,
+   "reference_candidates": [
+    1702120263,
+    704120130,
+    704120230
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3327.7845023333334,
+   "images": 3,
+   "reference_candidates": [
+    704120230,
+    1702120163,
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.273613277738836,
+   "grouped": 1.273613277738836,
+   "observed": 1.5681021783031457
+  },
+  {
+   "btjd": 3335.805694,
+   "images": 1,
+   "reference_candidates": [
+    1702120163
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1655541926312594,
+   "grouped": 1.1655541926312594,
+   "observed": 1.0471197619678514
+  },
+  {
+   "btjd": 3336.7876505000004,
+   "images": 4,
+   "reference_candidates": [
+    704120130,
+    703120119,
+    703120219,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.278476468021695,
+   "grouped": 1.278476468021695,
+   "observed": 1.82722821862926
+  },
+  {
+   "btjd": 3338.759514,
+   "images": 1,
+   "reference_candidates": [
+    1702120263
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 0.865483768694796,
+   "grouped": 0.865483768694796,
+   "observed": 0.9748199800597044
+  },
+  {
+   "btjd": 3340.77977725,
+   "images": 4,
+   "reference_candidates": [
+    704120130,
+    703120119,
+    703120219,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 116,
+   "diagonal": 1.175306945918576,
+   "grouped": 1.175306945918576,
+   "observed": 1.3746334620575265
+  },
+  {
+   "btjd": 3351.690804,
+   "images": 2,
+   "reference_candidates": [
+    703120219,
+    703120119
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0912381318306987,
+   "grouped": 1.091238131830699,
+   "observed": 0.9614459050737031
+  },
+  {
+   "btjd": 3352.7121875000003,
+   "images": 2,
+   "reference_candidates": [
+    704120130,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.6111472791534616,
+   "grouped": 1.611147279153461,
+   "observed": 1.4897572972989261
+  },
+  {
+   "btjd": 3353.7428415,
+   "images": 2,
+   "reference_candidates": [
+    703120119,
+    703120219
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.120068261479357,
+   "grouped": 1.120068261479357,
+   "observed": 1.8578021395852007
+  },
+  {
+   "btjd": 3354.87419,
+   "images": 1,
+   "reference_candidates": [
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1604290357931706,
+   "grouped": 1.1604290357931706,
+   "observed": 0.9967095251580634
+  },
+  {
+   "btjd": 3355.696696,
+   "images": 2,
+   "reference_candidates": [
+    703120219,
+    703120119
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5380949331578413,
+   "grouped": 1.5380949331578413,
+   "observed": 1.3748545099513694
+  },
+  {
+   "btjd": 3357.7685880000004,
+   "images": 3,
+   "reference_candidates": [
+    704120230,
+    703120119,
+    703120219
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.4352727002893741,
+   "grouped": 1.4352727002893741,
+   "observed": 1.400172367352157
+  },
+  {
+   "btjd": 3368.7731080000003,
+   "images": 2,
+   "reference_candidates": [
+    704120230,
+    703120219
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.6855279745703684,
+   "grouped": 1.685527974570368,
+   "observed": 1.4057219947226693
+  },
+  {
+   "btjd": 3374.685648,
+   "images": 1,
+   "reference_candidates": [
+    703120119
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3388406656275056,
+   "grouped": 1.3388406656275056,
+   "observed": 1.1358228228277991
+  },
+  {
+   "btjd": 3378.676817,
+   "images": 2,
+   "reference_candidates": [
+    704120230,
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5081651576657833,
+   "grouped": 1.508165157665783,
+   "observed": 1.1010565789581526
+  },
+  {
+   "btjd": 3388.720999333333,
+   "images": 3,
+   "reference_candidates": [
+    704120230,
+    703120219,
+    703120119
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2627679698806908,
+   "grouped": 1.2627679698806913,
+   "observed": 1.247578676027422
+  },
+  {
+   "btjd": 3390.6696385,
+   "images": 4,
+   "reference_candidates": [
+    703120219,
+    704120230,
+    703120119,
+    704120130
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5442233969808068,
+   "grouped": 1.5442233969808064,
+   "observed": 1.6508104009630542
+  },
+  {
+   "btjd": 3392.6699539999995,
+   "images": 3,
+   "reference_candidates": [
+    703120219,
+    704120230,
+    703120119
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0656938429918847,
+   "grouped": 1.065693842991885,
+   "observed": 0.9240859057865004
+  },
+  {
+   "btjd": 3397.7358305,
+   "images": 4,
+   "reference_candidates": [
+    704120130,
+    703120119,
+    704120230,
+    703120219
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.241048582548802,
+   "grouped": 1.241048582548802,
+   "observed": 1.2517164619594332
+  },
+  {
+   "btjd": 3403.672588666667,
+   "images": 3,
+   "reference_candidates": [
+    703120119,
+    704120130,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.687323394475666,
+   "grouped": 1.6873233944756656,
+   "observed": 1.3034227679635997
+  },
+  {
+   "btjd": 3407.71880225,
+   "images": 4,
+   "reference_candidates": [
+    704120130,
+    703120119,
+    703120219,
+    704120230
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.958399694550365,
+   "grouped": 0.958399694550365,
+   "observed": 1.1290802475373058
+  },
+  {
+   "btjd": 3438.658861666667,
+   "images": 3,
+   "reference_candidates": [
+    1702120241,
+    1702120241,
+    1702120241
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0230842433348624,
+   "grouped": 1.2647522469209747,
+   "observed": 0.8705280844183392
+  },
+  {
+   "btjd": 3439.6601506666666,
+   "images": 3,
+   "reference_candidates": [
+    704120231,
+    704120231,
+    704120231
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3514.9905556666668,
+   "images": 3,
+   "reference_candidates": [
+    1702120237,
+    1702120237,
+    1702120237
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0872894010399605,
+   "grouped": 1.0979693670177235,
+   "observed": 1.0175270540963097
+  },
+  {
+   "btjd": 3518.988549333333,
+   "images": 3,
+   "reference_candidates": [
+    1702120237,
+    1702120237,
+    1702120237
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0528840959600974,
+   "grouped": 0.9930831685189212,
+   "observed": 0.9856281780296492
+  },
+  {
+   "btjd": 3519.991466,
+   "images": 3,
+   "reference_candidates": [
+    1702120237,
+    1702120237,
+    1702120237
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9424780029354658,
+   "grouped": 0.9662844352502443,
+   "observed": 1.2074587280718245
+  },
+  {
+   "btjd": 3520.9872956666663,
+   "images": 3,
+   "reference_candidates": [
+    1702120237,
+    1702120237,
+    1702120237
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9990306583569257,
+   "grouped": 0.9292343573166024,
+   "observed": 1.3867287237151396
+  },
+  {
+   "btjd": 3521.9874999999997,
+   "images": 3,
+   "reference_candidates": [
+    1702120237,
+    1702120237,
+    1702120237
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 0.9880954758704726,
+   "grouped": 0.9362349061850832,
+   "observed": 1.4659607722957737
+  },
+  {
+   "btjd": 3554.9746875,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.306293348440969,
+   "grouped": 1.3062933484409693,
+   "observed": 1.4497601968823066
+  },
+  {
+   "btjd": 3557.970405,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 85,
+   "diagonal": 1.0512554182317282,
+   "grouped": 1.0512554182317286,
+   "observed": 1.6656707522401546
+  },
+  {
+   "btjd": 3559.910104,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 81,
+   "east": 119,
+   "diagonal": 1.298964211225051,
+   "grouped": 1.298964211225051,
+   "observed": 1.3203871321050076
+  },
+  {
+   "btjd": 3562.958478,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1756917388059331,
+   "grouped": 1.1756917388059331,
+   "observed": 1.0856851492902497
+  },
+  {
+   "btjd": 3565.965232,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.706172043573696,
+   "grouped": 1.706172043573696,
+   "observed": 1.4281831131321803
+  },
+  {
+   "btjd": 3568.90735,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.319541851229793,
+   "grouped": 1.319541851229793,
+   "observed": 0.9800925908020656
+  },
+  {
+   "btjd": 3571.908542,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.225250089696302,
+   "grouped": 1.225250089696302,
+   "observed": 1.0236067163660758
+  },
+  {
+   "btjd": 3574.966528,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 0.9511164320486155,
+   "grouped": 0.9511164320486155,
+   "observed": 0.8231608844299854
+  },
+  {
+   "btjd": 3591.9585245,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0379747583266008,
+   "grouped": 1.037974758326601,
+   "observed": 1.179118354274027
+  },
+  {
+   "btjd": 3594.9876274999997,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.238830255890877,
+   "grouped": 1.2388302558908773,
+   "observed": 1.257869185702341
+  },
+  {
+   "btjd": 3596.011192,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3504447913927875,
+   "grouped": 1.3504447913927875,
+   "observed": 1.399699824222004
+  },
+  {
+   "btjd": 3597.9594505,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.473786891423743,
+   "grouped": 1.4737868914237424,
+   "observed": 1.5560091726598613
+  },
+  {
+   "btjd": 3599.8967015,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2295360779642857,
+   "grouped": 1.2295360779642868,
+   "observed": 1.314601270996987
+  },
+  {
+   "btjd": 3602.868692,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9751241315415843,
+   "grouped": 0.9751241315415843,
+   "observed": 1.1074091448283705
+  },
+  {
+   "btjd": 3606.9244795,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.2631252377461042,
+   "grouped": 1.263125237746104,
+   "observed": 1.161683075426301
+  },
+  {
+   "btjd": 3608.9534665,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4545579512082865,
+   "grouped": 1.4545579512082862,
+   "observed": 1.2856274502949883
+  },
+  {
+   "btjd": 3616.925052,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.326052476422765,
+   "grouped": 1.326052476422765,
+   "observed": 1.5574660527691766
+  },
+  {
+   "btjd": 3619.909201,
+   "images": 1,
+   "reference_candidates": [
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2781801145380933,
+   "grouped": 1.2781801145380933,
+   "observed": 0.8286556266059667
+  },
+  {
+   "btjd": 3621.9061285,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0446999938380046,
+   "grouped": 1.0446999938380046,
+   "observed": 1.2432196368410278
+  },
+  {
+   "btjd": 3623.936221,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9623672076183698,
+   "grouped": 0.9623672076183692,
+   "observed": 1.3467181906587842
+  },
+  {
+   "btjd": 3625.889306,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3163562657067684,
+   "grouped": 1.3163562657067682,
+   "observed": 1.327847496092835
+  },
+  {
+   "btjd": 3627.782523,
+   "images": 1,
+   "reference_candidates": [
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2247979206032396,
+   "grouped": 1.2247979206032396,
+   "observed": 1.2006883327581412
+  },
+  {
+   "btjd": 3634.9050405,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1085686594968576,
+   "grouped": 1.1085686594968576,
+   "observed": 1.0753319220524042
+  },
+  {
+   "btjd": 3650.8968635,
+   "images": 2,
+   "reference_candidates": [
+    704120127,
+    704120227
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3652.7298029999997,
+   "images": 3,
+   "reference_candidates": [
+    704120227,
+    704120227,
+    704120127
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3653.7735709999997,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8418547919178863,
+   "grouped": 0.8418547919178861,
+   "observed": 0.9947408160463523
+  },
+  {
+   "btjd": 3658.787512,
+   "images": 1,
+   "reference_candidates": [
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.939323538942854,
+   "grouped": 0.939323538942854,
+   "observed": 0.9363365581814528
+  },
+  {
+   "btjd": 3661.7290160000002,
+   "images": 2,
+   "reference_candidates": [
+    704120127,
+    704120227
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.052219873600368,
+   "grouped": 1.0522198736003678,
+   "observed": 1.0828120889653228
+  },
+  {
+   "btjd": 3663.8582754999998,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.0087596550801632,
+   "grouped": 1.008759655080163,
+   "observed": 1.338068181435092
+  },
+  {
+   "btjd": 3665.893067,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3805520953383523,
+   "grouped": 1.3805520953383523,
+   "observed": 1.1218461345576065
+  },
+  {
+   "btjd": 3667.843669,
+   "images": 1,
+   "reference_candidates": [
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.092472521282499,
+   "grouped": 1.092472521282499,
+   "observed": 0.8791393687604185
+  },
+  {
+   "btjd": 3673.801065,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.6098034985983802,
+   "grouped": 1.6098034985983807,
+   "observed": 1.302410560604065
+  },
+  {
+   "btjd": 3675.771042,
+   "images": 1,
+   "reference_candidates": [
+    704120227
+   ],
+   "status": "measured",
+   "west": 117,
+   "east": 119,
+   "diagonal": 1.197543544620755,
+   "grouped": 1.197543544620755,
+   "observed": 1.0927356850651375
+  },
+  {
+   "btjd": 3677.7950115000003,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3679.7205325,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 98,
+   "diagonal": 1.2622723397255908,
+   "grouped": 1.262272339725591,
+   "observed": 1.1437056647758421
+  },
+  {
+   "btjd": 3681.74224,
+   "images": 2,
+   "reference_candidates": [
+    704120127,
+    704120227
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9139332751108926,
+   "grouped": 0.913933275110893,
+   "observed": 1.320179423158034
+  },
+  {
+   "btjd": 3683.7780325000003,
+   "images": 2,
+   "reference_candidates": [
+    704120227,
+    704120127
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2439968233949918,
+   "grouped": 1.2439968233949912,
+   "observed": 1.4192241858423182
+  },
+  {
+   "btjd": 3688.821713,
+   "images": 1,
+   "reference_candidates": [
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8956582370992365,
+   "grouped": 0.8956582370992365,
+   "observed": 1.1487543020259852
+  },
+  {
+   "btjd": 3690.837998,
+   "images": 1,
+   "reference_candidates": [
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9402848149615666,
+   "grouped": 0.9402848149615666,
+   "observed": 1.357582429521066
+  },
+  {
+   "btjd": 3692.774792,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2593182717444011,
+   "grouped": 1.2593182717444011,
+   "observed": 1.331307507940122
+  },
+  {
+   "btjd": 3694.774838,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3363513259822775,
+   "grouped": 1.3363513259822775,
+   "observed": 1.0878327423790135
+  },
+  {
+   "btjd": 3706.7605495,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 114,
+   "east": 119,
+   "diagonal": 1.484125594954016,
+   "grouped": 1.484125594954016,
+   "observed": 1.3930087801043798
+  },
+  {
+   "btjd": 3717.863229,
+   "images": 1,
+   "reference_candidates": [
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1532883164522199,
+   "grouped": 1.1532883164522199,
+   "observed": 0.9762512543904627
+  },
+  {
+   "btjd": 3726.8354455,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1319307060357742,
+   "grouped": 1.1319307060357742,
+   "observed": 1.1791284132035824
+  },
+  {
+   "btjd": 3728.7317249999996,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.13993729914394,
+   "grouped": 1.1399372991439396,
+   "observed": 1.1768772097326252
+  },
+  {
+   "btjd": 3730.7320545000002,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9363476624474704,
+   "grouped": 0.9363476624474708,
+   "observed": 0.9088651045518273
+  },
+  {
+   "btjd": 3732.6992305,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.6812813636328616,
+   "grouped": 1.6812813636328605,
+   "observed": 1.123311859448945
+  },
+  {
+   "btjd": 3734.640289,
+   "images": 1,
+   "reference_candidates": [
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8730631591768613,
+   "grouped": 0.8730631591768613,
+   "observed": 0.9804382336676035
+  },
+  {
+   "btjd": 3736.851157,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "measured",
+   "west": 117,
+   "east": 119,
+   "diagonal": 1.0905382451913468,
+   "grouped": 1.0905382451913468,
+   "observed": 0.9565859534955939
+  },
+  {
+   "btjd": 3743.6827605,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.1188897563743907,
+   "grouped": 1.118889756374391,
+   "observed": 1.3020940130029304
+  },
+  {
+   "btjd": 3753.6779165,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2618278620082821,
+   "grouped": 1.2618278620082828,
+   "observed": 1.2377086656879703
+  },
+  {
+   "btjd": 3755.760718,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8654498775406216,
+   "grouped": 0.8654498775406216,
+   "observed": 0.8130200841695954
+  },
+  {
+   "btjd": 3757.6705094999998,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.6891459257512127,
+   "grouped": 1.6891459257512131,
+   "observed": 1.349342059056972
+  },
+  {
+   "btjd": 3759.6730559999996,
+   "images": 2,
+   "reference_candidates": [
+    704120126,
+    704120226
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0854979924311217,
+   "grouped": 1.0854979924311217,
+   "observed": 0.9618280270473014
+  },
+  {
+   "btjd": 3761.7230555,
+   "images": 2,
+   "reference_candidates": [
+    704120226,
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1589403715388105,
+   "grouped": 1.158940371538811,
+   "observed": 1.7711585948939614
+  },
+  {
+   "btjd": 3770.740787,
+   "images": 1,
+   "reference_candidates": [
+    704120126
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4255964597774018,
+   "grouped": 1.4255964597774018,
+   "observed": 0.775132294655849
+  },
+  {
+   "btjd": 3772.738507,
+   "images": 1,
+   "reference_candidates": [
+    704120126
+   ],
+   "status": "measured",
+   "west": 112,
+   "east": 112,
+   "diagonal": 0.9205695870534496,
+   "grouped": 0.9205695870534496,
+   "observed": 0.702094843854011
+  },
+  {
+   "btjd": 3775.664641,
+   "images": 1,
+   "reference_candidates": [
+    704120226
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3878.9975640000002,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9251954643657799,
+   "grouped": 0.8948331859615037,
+   "observed": 0.9442658687277119
+  },
+  {
+   "btjd": 3879.995162,
+   "images": 1,
+   "reference_candidates": [
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8042483498164942,
+   "grouped": 0.8042483498164942,
+   "observed": 1.2429776448535623
+  },
+  {
+   "btjd": 3880.996887,
+   "images": 1,
+   "reference_candidates": [
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8836782264027491,
+   "grouped": 0.8836782264027491,
+   "observed": 0.9642188945281489
+  },
+  {
+   "btjd": 3882.0004225000002,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9320073148139181,
+   "grouped": 0.9572803166725321,
+   "observed": 1.210446608236737
+  },
+  {
+   "btjd": 3882.998044,
+   "images": 1,
+   "reference_candidates": [
+    704120204
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0037893256583448,
+   "grouped": 1.0037893256583448,
+   "observed": 1.0945493370466932
+  },
+  {
+   "btjd": 3883.998229,
+   "images": 1,
+   "reference_candidates": [
+    704120204
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.1107302569523,
+   "grouped": 1.1107302569523,
+   "observed": 0.9203236587011995
+  },
+  {
+   "btjd": 3885.0002375,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 118,
+   "east": 119,
+   "diagonal": 1.2269667280194705,
+   "grouped": 1.2437718770915587,
+   "observed": 0.8790662420790167
+  },
+  {
+   "btjd": 3885.998449,
+   "images": 1,
+   "reference_candidates": [
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0530363109965115,
+   "grouped": 1.0530363109965115,
+   "observed": 1.1902559950190574
+  },
+  {
+   "btjd": 3887.000764,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1927215224417511,
+   "grouped": 1.5579088177603697,
+   "observed": 1.2020517544684088
+  },
+  {
+   "btjd": 3888.001418,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 117,
+   "east": 119,
+   "diagonal": 0.983229180609238,
+   "grouped": 1.062038240259252,
+   "observed": 0.9589469508215281
+  },
+  {
+   "btjd": 3889.0012325,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9566308083091161,
+   "grouped": 1.0801702401291946,
+   "observed": 1.1499045188882109
+  },
+  {
+   "btjd": 3890.00169,
+   "images": 2,
+   "reference_candidates": [
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9950226951368737,
+   "grouped": 0.9865083442775308,
+   "observed": 1.3891454620539279
+  },
+  {
+   "btjd": 3892.004976666667,
+   "images": 3,
+   "reference_candidates": [
+    1702120233,
+    1702120233,
+    1702120233
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 0.9415422873211153,
+   "grouped": 0.8878353702516978,
+   "observed": 1.0814751230235482
+  },
+  {
+   "btjd": 3896.9965083333336,
+   "images": 3,
+   "reference_candidates": [
+    1702120232,
+    1702120232,
+    1702120232
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3897.997006333333,
+   "images": 3,
+   "reference_candidates": [
+    1702120232,
+    1702120232,
+    1702120232
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0813215523683009,
+   "grouped": 1.2480799332343495,
+   "observed": 4.332735524372307
+  },
+  {
+   "btjd": 3898.9977779999995,
+   "images": 3,
+   "reference_candidates": [
+    1702120232,
+    1702120232,
+    1702120232
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.6051600455454496,
+   "grouped": 2.7596028860940485,
+   "observed": 1.0793233048155808
+  },
+  {
+   "btjd": 3900.997008,
+   "images": 4,
+   "reference_candidates": [
+    1702120232,
+    1703120245,
+    1702120232,
+    1702120232
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3901.997708333334,
+   "images": 6,
+   "reference_candidates": [
+    1702120232,
+    1703120245,
+    1702120232,
+    1703120245,
+    1702120232,
+    1703120245
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 118,
+   "diagonal": 0.9685449641844065,
+   "grouped": 1.0848927250534381,
+   "observed": 1.0385932650927974
+  },
+  {
+   "btjd": 3902.998767333333,
+   "images": 6,
+   "reference_candidates": [
+    1702120232,
+    1703120245,
+    1702120232,
+    1703120245,
+    1702120232,
+    1703120245
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 118,
+   "diagonal": 1.0239803285833375,
+   "grouped": 1.1735021418738605,
+   "observed": 1.2706185102730503
+  },
+  {
+   "btjd": 3906.001265666667,
+   "images": 3,
+   "reference_candidates": [
+    1703120245,
+    1703120245,
+    1703120245
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 104,
+   "diagonal": 1.0843873223103635,
+   "grouped": 1.2197589074068373,
+   "observed": 1.1448574445699333
+  },
+  {
+   "btjd": 3909.001211666667,
+   "images": 3,
+   "reference_candidates": [
+    1703120245,
+    1703120245,
+    1703120245
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 3929.917413,
+   "images": 2,
+   "reference_candidates": [
+    704120218,
+    704120118
+   ],
+   "status": "measured",
+   "west": 91,
+   "east": 89,
+   "diagonal": 0.865568990044194,
+   "grouped": 0.8655689900441943,
+   "observed": 1.1886080106055483
+  },
+  {
+   "btjd": 3934.987824,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 117,
+   "east": 119,
+   "diagonal": 1.0603373519394468,
+   "grouped": 1.060337351939447,
+   "observed": 1.2500554463333478
+  },
+  {
+   "btjd": 3939.910069,
+   "images": 1,
+   "reference_candidates": [
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.7406685109112637,
+   "grouped": 0.7406685109112637,
+   "observed": 0.8424107149586182
+  },
+  {
+   "btjd": 3942.9686285,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.417388160579715,
+   "grouped": 1.4173881605797154,
+   "observed": 1.399394300175715
+  },
+  {
+   "btjd": 3948.9601275,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0401895940305983,
+   "grouped": 1.0401895940305985,
+   "observed": 1.2734971767985779
+  },
+  {
+   "btjd": 3950.9609605,
+   "images": 2,
+   "reference_candidates": [
+    704120218,
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.129854630561196,
+   "grouped": 1.1298546305611958,
+   "observed": 1.1260795202491098
+  },
+  {
+   "btjd": 3952.934624,
+   "images": 2,
+   "reference_candidates": [
+    704120218,
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1096576679982815,
+   "grouped": 1.1096576679982815,
+   "observed": 0.884496756962347
+  },
+  {
+   "btjd": 3954.8686285,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5191979575152517,
+   "grouped": 1.5191979575152517,
+   "observed": 0.9466556791446595
+  },
+  {
+   "btjd": 3956.8854570000003,
+   "images": 2,
+   "reference_candidates": [
+    704120218,
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.103199914005773,
+   "grouped": 1.1031999140057736,
+   "observed": 0.9811332020311367
+  },
+  {
+   "btjd": 3961.9098265000002,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0653857763248435,
+   "grouped": 1.0653857763248433,
+   "observed": 0.9793190959127265
+  },
+  {
+   "btjd": 3966.8876044999997,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3326733432135676,
+   "grouped": 1.332673343213567,
+   "observed": 1.309019482872116
+  },
+  {
+   "btjd": 3968.9265800000003,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2331552398850318,
+   "grouped": 1.2331552398850318,
+   "observed": 1.2823617069187454
+  },
+  {
+   "btjd": 3970.865394,
+   "images": 1,
+   "reference_candidates": [
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0907883267365026,
+   "grouped": 1.0907883267365026,
+   "observed": 1.0142131368401721
+  },
+  {
+   "btjd": 3973.9089525,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.2323045023356851,
+   "grouped": 1.232304502335685,
+   "observed": 1.152130506326305
+  },
+  {
+   "btjd": 3975.8797805,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.2661930134249395,
+   "grouped": 1.2661930134249395,
+   "observed": 0.8919748838834195
+  },
+  {
+   "btjd": 3977.9275694999997,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.0479549344921988,
+   "grouped": 1.0479549344921988,
+   "observed": 0.924178685845298
+  },
+  {
+   "btjd": 3979.902674,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.489933167130439,
+   "grouped": 1.489933167130439,
+   "observed": 1.5174008794826515
+  },
+  {
+   "btjd": 3981.859456,
+   "images": 1,
+   "reference_candidates": [
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.495338924565663,
+   "grouped": 1.495338924565663,
+   "observed": 1.1227078493241172
+  },
+  {
+   "btjd": 3983.888403,
+   "images": 1,
+   "reference_candidates": [
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0580113846089296,
+   "grouped": 1.0580113846089296,
+   "observed": 0.9826307783721316
+  },
+  {
+   "btjd": 3985.8841955,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.2101844279291976,
+   "grouped": 1.2960554062951852,
+   "observed": 1.0397878311276891
+  },
+  {
+   "btjd": 3989.8926794999998,
+   "images": 2,
+   "reference_candidates": [
+    704120118,
+    704120218
+   ],
+   "status": "measured",
+   "west": 115,
+   "east": 119,
+   "diagonal": 1.1130064810986364,
+   "grouped": 1.1130064810986369,
+   "observed": 1.345428719314289
+  },
+  {
+   "btjd": 3999.915336,
+   "images": 1,
+   "reference_candidates": [
+    704120218
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3262316028963352,
+   "grouped": 1.3262316028963352,
+   "observed": 1.6314257332262718
+  },
+  {
+   "btjd": 4004.881626,
+   "images": 2,
+   "reference_candidates": [
+    704120218,
+    704120118
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9714456342688879,
+   "grouped": 0.9714456342688879,
+   "observed": 1.0489084214748317
+  },
+  {
+   "btjd": 4016.801782,
+   "images": 1,
+   "reference_candidates": [
+    704120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.415908986961774,
+   "grouped": 1.415908986961774,
+   "observed": 0.8805513158176094
+  },
+  {
+   "btjd": 4020.8037910000003,
+   "images": 2,
+   "reference_candidates": [
+    704120223,
+    704120123
+   ],
+   "status": "measured",
+   "west": 104,
+   "east": 103,
+   "diagonal": 1.0083976020306014,
+   "grouped": 1.0083976020306018,
+   "observed": 1.2821149608917666
+  },
+  {
+   "btjd": 4024.8120025,
+   "images": 2,
+   "reference_candidates": [
+    704120123,
+    704120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.4486594047457908,
+   "grouped": 1.448659404745791,
+   "observed": 1.1380492860164113
+  },
+  {
+   "btjd": 4026.819375,
+   "images": 1,
+   "reference_candidates": [
+    704120223
+   ],
+   "status": "measured",
+   "west": 101,
+   "east": 119,
+   "diagonal": 1.7480132339933052,
+   "grouped": 1.7480132339933052,
+   "observed": 1.6581190460924022
+  },
+  {
+   "btjd": 4029.7685185,
+   "images": 2,
+   "reference_candidates": [
+    704120123,
+    704120223
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.3186670912284635,
+   "grouped": 1.3186670912284635,
+   "observed": 1.0704423433311767
+  },
+  {
+   "btjd": 4031.8296005,
+   "images": 2,
+   "reference_candidates": [
+    704120123,
+    704120223
+   ],
+   "status": "measured",
+   "west": 117,
+   "east": 119,
+   "diagonal": 1.5042823032052992,
+   "grouped": 1.5042823032052988,
+   "observed": 1.528787093431129
+  },
+  {
+   "btjd": 4037.8348095,
+   "images": 2,
+   "reference_candidates": [
+    704120223,
+    704120123
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.8469821438100668,
+   "grouped": 0.8469821438100664,
+   "observed": 3.63698431021157
+  },
+  {
+   "btjd": 4051.745139,
+   "images": 1,
+   "reference_candidates": [
+    704120122
+   ],
+   "status": "insufficient support"
+  },
+  {
+   "btjd": 4053.789109,
+   "images": 1,
+   "reference_candidates": [
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.5755281878694638,
+   "grouped": 1.5755281878694638,
+   "observed": 1.1701471018734844
+  },
+  {
+   "btjd": 4055.7696935000004,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 117,
+   "diagonal": 1.193051701058013,
+   "grouped": 1.1930517010580128,
+   "observed": 0.8938467658588695
+  },
+  {
+   "btjd": 4057.7745489999998,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.060727115410735,
+   "grouped": 1.0607271154107347,
+   "observed": 0.8845472253116743
+  },
+  {
+   "btjd": 4059.759502,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.1236639271796076,
+   "grouped": 1.1236639271796074,
+   "observed": 1.1577536131068236
+  },
+  {
+   "btjd": 4061.7209085,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0310443718856916,
+   "grouped": 1.0310443718856912,
+   "observed": 0.8940618765338194
+  },
+  {
+   "btjd": 4071.6814990000003,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.962875647137205,
+   "grouped": 0.962875647137205,
+   "observed": 0.9095263721736218
+  },
+  {
+   "btjd": 4073.761823,
+   "images": 2,
+   "reference_candidates": [
+    704120222,
+    704120122
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 0.9536792088267569,
+   "grouped": 0.9536792088267569,
+   "observed": 1.0843229967140426
+  },
+  {
+   "btjd": 4075.7166319999997,
+   "images": 2,
+   "reference_candidates": [
+    704120122,
+    704120222
+   ],
+   "status": "measured",
+   "west": 119,
+   "east": 119,
+   "diagonal": 1.0744695743771404,
+   "grouped": 1.0744695743771404,
+   "observed": 1.3137997139176014
+  }
+ ]
+}

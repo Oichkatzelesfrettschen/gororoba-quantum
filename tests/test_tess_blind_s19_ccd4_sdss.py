@@ -68,3 +68,16 @@ def test_joint_fit_recovers_a_shift_shared_by_all_images(codes):
     found = joint.minimize(images.cost, np.zeros(6), method="Powell")
     require(found.x[:2] == pytest.approx(truth[:2], abs=0.02))
     require(images.cost(truth) == pytest.approx(-(40.0**2) / 40 / 2, rel=5e-3))
+
+
+def test_an_orbit_that_pushes_an_image_off_its_stamp_is_refused(codes):
+    _, joint = codes
+    ticks = len(joint.TICKS)
+    change = np.zeros((2, 2, 6))
+    change[1, 0, 0] = 1.0
+    top = np.stack([np.full((ticks, ticks), 10.0), np.full((ticks, ticks), -10.0)])
+    images = joint.Images({"change": change, "top": top, "weight": np.ones_like(top)}, np.ones(2, bool))
+    require(images.cost(np.zeros(6)) == pytest.approx(0.0, abs=1e-9))
+    require(images.cost(np.array([4.0, 0, 0, 0, 0, 0])) == pytest.approx(0.0, abs=1e-9))
+    # Dropping the image that disagrees would lower the cost to -50.
+    require(images.cost(np.array([6.0, 0, 0, 0, 0, 0])) == joint.REFUSED)
