@@ -2,6 +2,7 @@
 
 Usage: ztf_second_stage_depth.py size
        ztf_second_stage_depth.py control BINNED WORK
+       ztf_second_stage_depth.py stacked CCD BINNED WORK
        ztf_second_stage_depth.py STAGE CCD BINNED WORK [--places=N]
 
 CCD is ccd3 or ccd4, BINNED the binned field of that CCD (wcs.txt and time.npy) and WORK a scratch directory that
@@ -12,7 +13,9 @@ box      for each forward place of ztf-second-stage/places-CCD-forward.tsv, the 
          ztf-second-stage/box-CCD.tsv
 control  how close the best track of each cell of the 2007 XV50 field comes to the body at the time of an image; writes
          ztf-second-stage/control-cells.tsv; BINNED is the field of CCD 3
-size     the cutout sizes those displacements need, from tracked tables alone; prints a summary of both CCDs
+stacked  the bytes of cutouts at the two stacked places, from their tracked frame tables, both senses; printed. BINNED
+         is the field of CCD and WORK as below
+size     the cutout sizes those displacements need, from tracked tables alone; printed for both CCDs
 query    one frame-table query a place, over its box, to the public archive at IRSA; writes WORK/CCD-NNN.csv
 depth    the images that hold the path, the predicted limit and the reach; writes ztf-second-stage/depth-CCD.tsv
 
@@ -139,6 +142,28 @@ def control_stage(binned: Path, work: Path) -> None:
     write(TABLES / "control-cells.tsv", out)
 
 
+def stacked_stage(ccd: str, binned: Path, work: Path) -> None:
+    """Each image at its own date and the family's own displacement, for the place of the CCD that was stacked."""
+    field = checks.STACKS[ccd].rsplit("/", 1)[1]
+    frames = checks.read(HERE / f"{checks.STACKS[ccd]}-frames.csv", ",")
+    geo = stack.Geometry(field, work, binned)
+    single = fitted = images = 0
+    for sense in ("forward", "reversed"):
+        times = np.array([float(r["btjd"]) for r in frames if r[sense] == "1"])
+        reverse = sense == "reversed"
+        spread = np.abs(geo.family(times, reverse)[2] - geo.ground(geo.reference, times, reverse)).max((0, 2))
+        images += len(times)
+        single += len(times) * bytes_of(cutout_side(float(spread.max())))
+        fitted += sum(
+            bytes_of(cutout_side(float(s), abs(float(t) - stack.T0))) for s, t in zip(spread, times, strict=True)
+        )
+        print(f"{ccd} {sense}: {len(times)} images, displacement up to {spread.max():.1f} arcsec")
+    manifest = checks.read(HERE / f"{checks.STACKS[ccd]}-manifest.tsv")
+    whole = [int(r["bytes"]) for r in manifest if r["url"].endswith("scimrefdiffimg.fits.fz")]
+    print(f"{ccd}: {images} cutouts, one size {single / 1e9:.2f} GB, by date {fitted / 1e9:.2f} GB; ", end="")
+    print(f"{len(whole)} quadrants {sum(whole) / 1e9:.2f} GB")
+
+
 def size_stage() -> None:
     """Megabytes an image, uncompressed: one size for the whole place, and a size fitted to each image's date."""
     for ccd in checks.KNOWN:
@@ -151,7 +176,7 @@ def size_stage() -> None:
             fitted.append(sum(bytes_of(s) for s in sides) / len(sides) / 1e6)
         for name, values in (("displacement, arcsec", largest), ("one size, MB", single), ("fitted size, MB", fitted)):
             low, middle, high = np.percentile(values, [0, 50, 100])
-            print(f"{ccd} {name}: least {low:.1f}, median {middle:.1f}, most {high:.1f} over {len(values)} places")
+            print(f"{ccd} {name}: least {low:.1f}, median {middle:.1f}, mean {np.mean(values):.2f}, most {high:.1f}")
 
 
 def query_stage(ccd: str, work: Path, count: int) -> None:
@@ -171,11 +196,23 @@ def query_stage(ccd: str, work: Path, count: int) -> None:
         time.sleep(PAUSE_S)
 
 
+def control_sets(ccd: str, kept: list[dict[str, str]], geo: Any) -> str:
+    """D-1: the images of the CCD's first place, from the new table and from the tracked table of its earlier stack."""
+    stem = checks.STACKS["ccd3"] if ccd == "ccd3" else checks.FAR["far"]
+    old = held(checks.read(HERE / f"{stem}-frames.csv", ","), geo)
+    new_set, old_set = ({(r["filefracday"], r["ccdid"], r["qid"]) for r in rows} for rows in (kept, old))
+    alone = f"new alone {len(new_set - old_set)}, tracked alone {len(old_set - new_set)}"
+    return f"{len(new_set)} images, tracked {len(old_set)}, {alone}"
+
+
 def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path) -> None:
     out, reach = [], 0
     for row, b in zip(places, checks.read(TABLES / f"box-{ccd}.tsv"), strict=True):
         body = (work / f"{ccd}-{int(b['place']):03d}.csv").read_bytes()
-        kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geometry(row, work, binned))
+        geo = geometry(row, work, binned)
+        kept = held(list(csv.DictReader(io.StringIO(body.decode()))), geo)
+        if b["place"] == "0":
+            print(f"{ccd} control: {control_sets(ccd, kept, geo)}")
         red, green = (sum(r["filtercode"] == f for r in kept) for f in ("zr", "zg"))
         nights = [math.floor(float(r["obsjd"]) - checks.NOON) for r in kept]
         joined = checks.joined_limit(kept)
@@ -198,8 +235,8 @@ def depth_stage(places: list[dict[str, str]], ccd: str, binned: Path, work: Path
                 "in_reach": int(at_bar >= REACH_R),
                 "displacement_arcsec": f"{spread.max():.1f}",
                 "cutout_px": side,
-                "cutout_mb": f"{len(kept) * bytes_of(side) / 1e6:.0f}",
-                "fitted_cutouts_mb": f"{sum(bytes_of(s) for s in fitted) / 1e6:.0f}",
+                "forward_cutouts_mb": f"{len(kept) * bytes_of(side) / 1e6:.0f}",
+                "forward_fitted_mb": f"{sum(bytes_of(s) for s in fitted) / 1e6:.0f}",
                 "table_rows": body.count(b"\n") - 1,
                 "table_sha256": hashlib.sha256(body).hexdigest(),
             }
@@ -214,6 +251,9 @@ def main(argv: list[str]) -> int:
         return 0
     if len(argv) == 3 and argv[0] == "control":
         control_stage(Path(argv[1]), Path(argv[2]))
+        return 0
+    if len(argv) == 4 and argv[0] == "stacked" and argv[1] in checks.KNOWN:
+        stacked_stage(argv[1], Path(argv[2]), Path(argv[3]))
         return 0
     options = [a for a in argv if a.startswith("--places=")]
     words = [a for a in argv if not a.startswith("--")]

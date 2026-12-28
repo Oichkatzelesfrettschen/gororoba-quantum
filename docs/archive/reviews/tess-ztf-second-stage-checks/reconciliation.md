@@ -38,3 +38,15 @@ reviewed worktree itself was unchanged.
 | Images near a quadrant's edge count in full | boundary: the four stacks were held against the predictor with the same rule; stated in the record |
 | Stale sentences in the README, the design and the results | survives: fixed |
 | Check 4's figures could pass for a measurement | survives: labeled a sensitivity |
+
+## Advisor seat, first try (on `e6590fbd2`)
+
+A fresh session called the Advisor, which timed out without a ruling. The session's own reading, recomputed here:
+
+| Finding | Disposition |
+|---|---|
+| The byte table priced the CCD 3 body at the median displacement | survives: both rows recomputed at their own displacements and dates; one size costs more than quadrants, by date saves 11 and 26 percent |
+| The stack divides a night by its spread for two fields alone | survives: noted in the predictions |
+| D-2 states no basis for 95 | survives: the margin is stated; the number stays |
+| D-1 fails on a set of images and the code compared none | survives: `control_sets` |
+| The cap is untested between 8 and 165 images a night | survives: stated |

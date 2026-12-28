@@ -126,15 +126,16 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
   retained quadrant exactly. One size for a whole place takes a median of 5.2 MB an image; a size fitted to each
   image's date, since the family spreads away from T0, takes 3.4 MB, against 7.6 to 7.8 MB for a compressed
   quadrant. The reversed track needs its own cutouts, 207 and 239 in all at the two stacked places against 140
-  and 168 quadrants. One size then costs 1.1 to 1.2 GB a place, nearly as much as the quadrants, and the fitted size
-  0.7 to 0.8 GB. The stack's code reads one size.
+  and 168 quadrants. At their own displacements and dates one size costs 1.72 and 1.60 GB, more than the quadrants'
+  1.08 and 1.33 GB, and the fitted size 0.96 and 0.99 GB. The stack's code reads one size.
 - **Cells.** 9 by 9 cells give 80 offset and 81 reversed null cells. 5 by 5 give 24 and 25, enough for the pooled
   rank bar by count, and fail check 3 as registered; 3 by 3 give 8 and 9, too few. None gives a place its own tail.
 - **Injections.** A place without injections has no measured depth; the metadata predictor stands in, and a
   sample of places with injections checks it.
-- **Totals for both CCDs, both senses, 9 by 9 cells, cutouts fitted by date.** 13 places (bar 6.5): 10 GB. 119
-  places (bar 6.0): about 90 GB, against about 140 GB in quadrants. A field with a crowded night costs more: the
-  stack at (1629, 1859) read 289 quadrants, 2.17 GB.
+- **Totals for both CCDs, both senses, 9 by 9 cells, cutouts fitted by date.** At 207 to 239 cutouts a place and 3.5
+  to 4.6 MB each: 9 to 14 GB for the 13 places at bar 6.5, and 86 to 131 GB for the 119 at bar 6.0, against about 16
+  and 140 GB in quadrants. A field with a crowded night costs more: the stack at (1629, 1859) read 289 quadrants,
+  2.17 GB. Quadrants are the simpler request unless most places turn out far and quiet.
 
 ## Expected yield
 

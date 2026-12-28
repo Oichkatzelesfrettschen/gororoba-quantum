@@ -41,7 +41,8 @@ exploratory: no prediction record fixed them.
 | (1629, 1859), 85.6 au | 264 | 23.86 | 22.80 | 22.79 |
 
   At the last two 166 images share one night, whose spread of S was measured at 5.45 times its model. One night,
-  both filters together, now weighs as six images at most, 166 / 5.45^2 = 5.6. The cap rests on that one night.
+  both filters together, now weighs as six images at most, 166 / 5.45^2 = 5.6. The cap rests on that one night: the
+  other two stacks have at most 7 and 6 images in a night, so nights of 8 to 165 images are untested.
 - **Check 5 shows no excess of bodies.** The forward lists hold 119 places and the reversed lists 156. The rule
   drops peaks within 5 px of a catalogued body from both. No list is cut short at 6.0: in every core and shell the
   lowest retained row is below it. The first place of CCD 3 (7.66) is the body the earlier stack confirmed, and the
@@ -68,17 +69,19 @@ to 60 au takes a family of 0.65 to 1.45 times its trial distance; the default en
 of 10 of 27 such places by more than 10 arcsec. The size by date is a mean over 41 even dates, and a real season is
 uneven.
 
-**A cutout of one size saves little over a quadrant once the reversed track is counted:** nothing at the first place
-below and 7 percent at the second. The two tracks part by up
-to half a degree, so an image on both needs two cutouts and one quadrant:
+**At the two stacked places a cutout of one size costs more than a quadrant.** The forward and reversed tracks part by
+up to half a degree, so an image on both needs two cutouts and one quadrant. The table takes each image of the
+tracked frame lists at its own date and each family's own displacement in both senses (stage `stacked`):
 
-| Place | Cutouts, forward and reversed | One size | By date | Quadrants, retained |
-|---|---|---|---|---|
-| CCD 3 body | 99 + 108 | 1.08 GB | 0.70 GB | 140 images, 1.08 GB |
-| CCD 4 body | 124 + 115 | 1.24 GB | 0.81 GB | 168 images, 1.33 GB |
+| Place | Cutouts, forward and reversed | Displacement, forward and reversed | One size | By date | Quadrants, retained |
+|---|---|---|---|---|---|
+| CCD 3 body, 36.3 au | 99 + 108 | 217, 225 arcsec | 1.72 GB | 0.96 GB | 140 images, 1.08 GB |
+| CCD 4 body, 33 au | 124 + 115 | 148, 152 arcsec | 1.60 GB | 0.99 GB | 168 images, 1.33 GB |
 
-By date a cutout saves 35 to 39 percent. The table uses the median sizes above and takes the reversed family to
-spread as the forward one does. At 10 of the 119 places one cutout of one size is larger than a quadrant's 7.7 MB.
+By date a cutout saves 11 and 26 percent. Both bodies are nearer than most admitted places, whose families spread
+less: the mean size by date over the 119 is 3.5 MB an image, against 4.6 and 4.1 MB here. An earlier form of this table
+priced both bodies at the median displacement and claimed 35 to 39 percent. At 10 of the 119 places one cutout of one
+size is larger than a quadrant's 7.7 MB.
 
 **The archive cuts difference images.** One request for 101.2 arcsec of an image the CCD 3 stack used returned 69,120
 bytes, 101 by 101 pixels, and every pixel equals the retained quadrant's. The PSF file has the pinned sha256.

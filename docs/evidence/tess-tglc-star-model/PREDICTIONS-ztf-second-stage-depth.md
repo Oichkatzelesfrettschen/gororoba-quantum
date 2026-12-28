@@ -77,3 +77,15 @@ reach or image count had been computed from one.
 - **D-2 stays at 95 of 119,** now at the bar of 10.4, and is the one prediction left. Images that the path crosses near
   an edge count in full, here and on the four stacks the predictor was held against. The count at 10.2 is reported
   beside it.
+
+## Note of 2026-12-28T20:51Z
+
+No number changes. 55 of the 119 tables had arrived, and still no limit, reach or image count had been computed from
+one.
+
+- The reason given for a cap on a whole night was too wide. The stack divides a night by its spread only for the two
+  fields named in its `MEASURED` list, the two at (1629, 1859). A stack of the new places needs the same rule; the cap
+  assumes it has it.
+- D-1 compares sets of images, and stage `depth` prints the images that either table holds alone.
+- 95 of 119 is a judgment: the four stacks reach r 22.68 to 22.80 where 22.60 is needed, a margin of 0.08 to 0.20 mag,
+  and a place loses 0.08 mag with 14 percent of its images. A fifth of the places may lie on fewer.
