@@ -93,7 +93,9 @@
   "convention": {
    "closed_form_kms": 81.8959834043732,
    "difference_kms": 81.9141430402251,
-   "midpoint_error_kms": 5.395756314797991
+   "midpoint_error_in_closed_form_kms": 0.1783684789723306,
+   "midpoint_error_kms": 5.395756314797991,
+   "planted_closed_form_kms": 82.02302696085742
   },
   "frame": {
    "closed_form_kms": -20.0,

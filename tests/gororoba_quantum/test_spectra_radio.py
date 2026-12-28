@@ -76,6 +76,49 @@ def test_a_swapped_frame_moves_the_velocity_by_the_solar_motion() -> None:
     back = record.in_frame("lsrk").in_frame("barycentric")
     if not np.allclose(back.velocity, record.velocity, atol=1e-6):
         raise AssertionError("a frame change and its inverse differ")
+    # Toward the LSRK apex a velocity rises by 20 km/s, scaled by 1 - v/c under the radio convention.
+    moved = record.in_frame("lsrk").velocity - record.velocity
+    if not np.allclose(moved, 20.0 * (1.0 - record.velocity / 299792.458), rtol=0.0, atol=0.2):
+        raise AssertionError((moved.min(), moved.max()))
+
+
+def test_the_width_of_a_nearly_noiseless_gaussian_is_its_full_width_at_half_maximum() -> None:
+    velocity = planted.axis()
+    values = planted.signal("gaussian", velocity) + 0.01 * planted.noise(TEST_SEED, 1, False)[0]
+    measured = measure_line(line(values), planted.WINDOW)
+    planted_width = 2.0 * 64.0 * np.sqrt(2.0 * np.log(2.0))
+    if abs(measured.width - planted_width) > planted.STEP:
+        raise AssertionError((measured, planted_width))
+
+
+def test_a_flank_that_rises_outward_takes_the_two_bracketing_channels() -> None:
+    velocity = planted.axis()
+    first = int(np.argmin(np.abs(velocity - 1600.0)))
+    shape = np.zeros(len(velocity))
+    shape[first - 30 : first - 3] = 10.0
+    shape[first - 3 : first] = 1.6  # a dip inside the line, low inward of the last channel above half peak
+    shape[first] = 5.1
+    shape[first + 1 : first + 8] = 4.9
+    measured = measure_line(line(shape + 1e-4 * planted.noise(TEST_SEED, 1, False)[0]), planted.WINDOW)
+    right = measured.midpoint + 0.5 * measured.width
+    if not abs(right - (velocity[first] + 0.5 * planted.STEP)) < 0.1:
+        raise AssertionError((measured, right))
+
+
+def test_the_flux_error_counts_two_baseline_parameters() -> None:
+    velocity = planted.axis()
+    record = line(noisy())
+    values = np.asarray(record.flux.value)
+    inside = (velocity >= planted.WINDOW[0]) & (velocity <= planted.WINDOW[1])
+    design = np.stack([np.ones(len(velocity)), velocity - velocity.mean()], axis=1)
+    free = design[~inside]
+    fit = np.linalg.lstsq(free, values[~inside], rcond=None)[0]
+    sigma = np.sqrt(np.sum((values[~inside] - free @ fit) ** 2) / (len(free) - 2))
+    total = design[inside].sum(axis=0)
+    spread = inside.sum() + total @ np.linalg.solve(free.T @ free, total)
+    stated = measure_line(record, planted.WINDOW, correlated=False).flux_error
+    if not np.isclose(stated, sigma * planted.STEP * np.sqrt(spread), rtol=1e-9):
+        raise AssertionError((stated, sigma, spread))
 
 
 def test_convention_frame_and_direction_are_required() -> None:
@@ -130,6 +173,11 @@ def test_a_masked_channel_in_the_window_is_interpolated() -> None:
     values[np.argmin(np.abs(planted.axis() - 1500.0))] = np.nan
     masked = measure_line(line(values), planted.WINDOW)
     if masked.refusal or abs(masked.flux - full.flux) > 0.5 * full.flux_error:
+        raise AssertionError((masked, full))
+    # A linear baseline makes interpolation equal to a channel that holds the mean of its two neighbors.
+    at_line = np.argmin(np.abs(planted.axis() - 1500.0))
+    values[at_line] = 0.5 * (values[at_line - 1] + values[at_line + 1])
+    if not np.isclose(masked.flux, measure_line(line(values), planted.WINDOW).flux, rtol=1e-6):
         raise AssertionError((masked, full))
     # The planted defect: the same channel left in as a spike moves the flux past the bound.
     values[np.argmin(np.abs(planted.axis() - 1500.0))] = 1000.0

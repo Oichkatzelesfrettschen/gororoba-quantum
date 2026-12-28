@@ -85,7 +85,7 @@ def arm(profile: str, rows: np.ndarray, estimate: bool) -> dict[str, Any]:
     for name, value in true.items():
         measured = np.array([getattr(line, name) for line in lines])
         stated = np.array([getattr(line, f"{name}_error") for line in lines])
-        # A refused draw counts as not covered.
+        # A refused quantity is NaN and counts as not covered; a width refusal leaves flux and centroid measured.
         out[f"{name}_coverage"] = float(np.mean(np.abs(measured - value) <= stated))
         out[f"{name}_scatter"] = float(np.nanstd(measured - value))
         out[f"{name}_median_error"] = float(np.nanmedian(stated))
@@ -128,6 +128,11 @@ def swaps() -> dict[str, Any]:
         "difference_kms": difference,
         "closed_form_kms": found["optical"].midpoint * found["radio"].midpoint / wide,
         "midpoint_error_kms": found["optical"].midpoint_error,
+        # The same form at the planted velocity, and its change for one midpoint error.
+        "planted_closed_form_kms": 5000.0**2 / (wide + 5000.0),
+        "midpoint_error_in_closed_form_kms": found["optical"].midpoint_error
+        * (found["optical"].midpoint + found["radio"].midpoint)
+        / wide,
     }
 
     # Frame: the same numbers declared LSRK and declared barycentric, each converted to barycentric.

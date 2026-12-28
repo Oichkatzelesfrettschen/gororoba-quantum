@@ -9,7 +9,8 @@ logarithmic wavelength grid.
 noise autocorrelation to lag 8, which widens every error. It returns integrated flux, centroid, midpoint and width of
 the 50 percent crossings, each with an error, or a reason for refusal. Errors cover noise only.
 
-[predictions.md](predictions.md) fixes the items before the data. Commit `b62529be0` produced `planted.json`.
+[predictions.md](predictions.md) fixes the items before the data. Commit `b62529be0` holds the script that first wrote
+`planted.json`; a later change adds the two keys of the 2a readings and leaves every earlier value unchanged.
 
 ## Planted lines
 
@@ -29,19 +30,28 @@ stated error. Evidence class: simulated.
 Items 1a, 1b and 1c hold. The factor is bounded below by 1, so the white arm's median of 1.00 shows little by itself;
 its coverage is the test. Flux and centroid are linear in the channels and both profiles share the window and the noise
 rows, so their equal coverage for the two profiles is one test, not two. The double horn's midpoint scatter (4.9 km/s) exceeds its median stated error (2.7 km/s)
-while coverage holds: a minority of draws err by much more than stated. A refused draw counts as not covered
-(5 double-horn correlated draws). A first look with value 0 of the seed draw and 200 draws was exploratory.
+while coverage holds: a minority of draws err by much more than stated. A refused quantity counts as not covered. A
+width refusal leaves flux and centroid measured, so that draw still enters their coverage; only its midpoint counts as
+uncovered (5 double-horn correlated draws and 2 double-horn white draws). A first look with value 0 of the seed draw
+and 200 draws was exploratory.
+
+Width carries no prediction. The Gaussian median width is 141.9 km/s correlated and 137.0 km/s white, below the planted
+full width at half maximum of 150.7 km/s. hypothesis: the largest noisy channel overstates the peak and so raises the
+half-peak level.
 
 ## Swapped declarations
 
 | Swap | Difference | Closed form | Stated midpoint error | Verdict |
 | --- | --- | --- | --- | --- |
-| optical read for radio at 5000 km/s | 81.91 km/s | 81.90 km/s | 5.4 km/s | 2a holds |
+| optical read for radio at 5000 km/s | 81.91 km/s | 81.90 km/s at measured midpoints; 82.02 km/s at planted velocity | 5.4 km/s | 2a holds at measured midpoints, misses at planted velocity |
 | LSRK read for barycentric, RA 271, Dec +30 | -19.90 km/s | -20 km/s | 5.5 km/s | 2b holds |
 
-The 2a closed form is v_opt v_rad / c at the two measured midpoints, off by 0.018 km/s. At the planted 5000 km/s
-the closed form is 5000^2 / (c + 5000) = 82.02 km/s, 0.11 km/s from the measured difference and outside the 0.1 km/s
-bound under that reading; the measured midpoint carries noise of 5.4 km/s.
+Item 2a asks for more than 3 midpoint errors, which holds, and for agreement with v_opt v_rad / c within 0.1 km/s. The
+prediction writes "about 82 km/s at v_opt = 5000 km/s" and does not say which velocities enter the form. The script
+evaluates it at the two measured midpoints, where the difference is off by 0.018 km/s; this is close to the identity
+between the two conventions at one frequency. At the planted velocity the form is 82.02 km/s, the difference is off by
+0.11 km/s, and 2a misses. The second reading is computed after the record. The 0.1 km/s bound does not separate noise
+from error under it: one midpoint error moves the closed form by 0.18 km/s.
 
 The frame difference is 0.10 km/s short of 20 because a frame change scales the frequency, and the radio velocity of
 the line is 1500 km/s.
@@ -62,6 +72,9 @@ Source statements on convention and frame:
 - The VizieR table of Northern HIPASS (VIII/89) was read for its columns, which name no convention. Optical and
   barycentric are inferred from the survey pages. A radio-convention value would differ by about 4 km/s, inside the
   13.2 km/s allowed.
+
+The prediction states the ALFALFA convention and frame before the measurement. The paper itself, the source of these
+quotes, is read after it.
 
 The addendum calls the served spectrum unsmoothed. The request has `smooth=off`, and the download link the server
 returns carries `hann=1`; with `smooth=on` it carries `hann=3`, so 1 is the unsmoothed width. `observed.py` was written after the file header, its first channels and its last three were
