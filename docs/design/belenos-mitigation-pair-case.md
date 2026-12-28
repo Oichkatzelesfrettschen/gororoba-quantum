@@ -137,7 +137,7 @@ its 2026-11-27 baseline because the five processor fields returned and the serve
 
 ## Procedure
 
-On the owner's approval, from the worktree, with the environment of the Quandela procedure `A` the quoted approval and
+On the owner's approval, from the worktree, with the environment of the Quandela procedure, `A` the quoted approval and
 `T` a scratch directory:
 
 ```sh
