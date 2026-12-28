@@ -1,0 +1,16 @@
+{
+ "mode": "sector",
+ "candidate": "cam3-ccd2-0,7",
+ "members": 675,
+ "bins": 201,
+ "window": {
+  "row0": 5,
+  "column0": 64,
+  "rows": 77,
+  "columns": 126
+ },
+ "largest_spread_in_one_bin_px": [
+  3.430419921875,
+  9.0804443359375
+ ]
+}

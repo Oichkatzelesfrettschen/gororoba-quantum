@@ -1,0 +1,681 @@
+{
+ "schema": "kingston-frame-angle-echo-v1",
+ "run": "2026-12-26T055754.280399Z",
+ "collect_sha256": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926",
+ "placements": {
+  "center 71": {
+   "qubit_of_wire": [
+    71,
+    58,
+    70,
+    72,
+    51,
+    69
+   ],
+   "echo on": {
+    "variance_of_the_shifts": 0.0059,
+    "identity_variance": 0.0107,
+    "identity_r2": -0.148,
+    "best_on_all_random": [
+     "sx on wire 0",
+     0.02
+    ],
+    "fit": {
+     "r2_left_out": -0.073,
+     "chosen": [
+      [
+       "ZZ at CZ 2-5",
+       0.08
+      ],
+      [
+       "sx on wire 0",
+       0.02
+      ],
+      [
+       "Z on the first at CZ 0-1",
+       -0.06
+      ],
+      [
+       "sx on wire 0",
+       0.02
+      ]
+     ],
+     "agree": [
+      "sx on wire 0",
+      2
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.111,
+     "chosen": [
+      [
+       "ZZ at CZ 0-3",
+       -0.06
+      ],
+      [
+       "ZZ at CZ 0-3",
+       -0.06
+      ],
+      [
+       "sx on wire 2",
+       0.02
+      ],
+      [
+       "ZZ at CZ 2-5",
+       0.1
+      ]
+     ],
+     "agree": [
+      "ZZ at CZ 0-3",
+      2
+     ]
+    },
+    "carries_one_angle": false
+   },
+   "echo off": {
+    "variance_of_the_shifts": 0.0148,
+    "identity_variance": 0.0199,
+    "identity_r2": -0.102,
+    "best_on_all_random": [
+     "sx on wire 0",
+     0.02
+    ],
+    "fit": {
+     "r2_left_out": 0.132,
+     "chosen": [
+      [
+       "sx on wire 0",
+       0.02
+      ],
+      [
+       "sx on wire 0",
+       0.02
+      ],
+      [
+       "sx on wire 0",
+       0.02
+      ],
+      [
+       "sx on wire 0",
+       0.02
+      ]
+     ],
+     "agree": [
+      "sx on wire 0",
+      4
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.066,
+     "chosen": [
+      [
+       "Z on the first at CZ 0-3",
+       -0.06
+      ],
+      [
+       "Z on the first at CZ 2-5",
+       0.1
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.08
+      ],
+      [
+       "sx on wire 2",
+       0.02
+      ]
+     ],
+     "agree": [
+      "Z on the first at CZ 0-3",
+      2
+     ]
+    },
+    "carries_one_angle": false
+   }
+  },
+  "center 105": {
+   "qubit_of_wire": [
+    105,
+    106,
+    117,
+    104,
+    107,
+    125
+   ],
+   "echo on": {
+    "variance_of_the_shifts": 0.0116,
+    "identity_variance": 0.0249,
+    "identity_r2": 0.125,
+    "best_on_all_random": [
+     "ZZ at CZ 2-5",
+     0.12
+    ],
+    "fit": {
+     "r2_left_out": -0.01,
+     "chosen": [
+      [
+       "ZZ at CZ 2-5",
+       0.12
+      ],
+      [
+       "ZZ at CZ 2-5",
+       0.14
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       0.08
+      ],
+      [
+       "ZZ at CZ 2-5",
+       0.12
+      ]
+     ],
+     "agree": [
+      "ZZ at CZ 2-5",
+      3
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.092,
+     "chosen": [
+      [
+       "ZZ at CZ 2-5",
+       -0.1
+      ],
+      [
+       "Z on the second at CZ 1-4",
+       -0.04
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       0.06
+      ],
+      [
+       "ZZ at CZ 2-5",
+       0.1
+      ]
+     ],
+     "agree": [
+      "ZZ at CZ 2-5",
+      2
+     ]
+    },
+    "carries_one_angle": false,
+    "physical_coupler_of_best": [
+     117,
+     125
+    ]
+   },
+   "echo off": {
+    "variance_of_the_shifts": 0.0339,
+    "identity_variance": 0.0596,
+    "identity_r2": 0.149,
+    "best_on_all_random": [
+     "Z on the second at CZ 1-4",
+     0.06
+    ],
+    "fit": {
+     "r2_left_out": -0.022,
+     "chosen": [
+      [
+       "Z on the second at CZ 1-4",
+       0.08
+      ],
+      [
+       "Z on the second at CZ 1-4",
+       0.06
+      ],
+      [
+       "Z on the second at CZ 1-4",
+       -0.06
+      ],
+      [
+       "Z on the second at CZ 0-1",
+       -0.06
+      ]
+     ],
+     "agree": [
+      "Z on the second at CZ 1-4",
+      3
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.046,
+     "chosen": [
+      [
+       "Z on the second at CZ 0-2",
+       0.04
+      ],
+      [
+       "Z on the second at CZ 0-2",
+       -0.06
+      ],
+      [
+       "Z on the second at CZ 0-2",
+       0.04
+      ],
+      [
+       "Z on the first at CZ 2-5",
+       -0.12
+      ]
+     ],
+     "agree": [
+      "Z on the second at CZ 0-2",
+      3
+     ]
+    },
+    "carries_one_angle": false,
+    "physical_coupler_of_best": [
+     106,
+     107
+    ]
+   }
+  },
+  "center 93": {
+   "qubit_of_wire": [
+    93,
+    94,
+    92,
+    79,
+    95,
+    91
+   ],
+   "echo on": {
+    "variance_of_the_shifts": 0.0041,
+    "identity_variance": 0.0129,
+    "identity_r2": -0.036,
+    "best_on_all_random": [
+     "Z on the first at CZ 0-3",
+     0.06
+    ],
+    "fit": {
+     "r2_left_out": -0.22,
+     "chosen": [
+      [
+       "sx on wire 4",
+       0.02
+      ],
+      [
+       "Z on the second at CZ 2-5",
+       0.12
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       0.06
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       0.06
+      ]
+     ],
+     "agree": [
+      "Z on the first at CZ 0-3",
+      2
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.122,
+     "chosen": [
+      [
+       "ZZ at CZ 0-3",
+       -0.08
+      ],
+      [
+       "ZZ at CZ 0-3",
+       0.08
+      ],
+      [
+       "ZZ at CZ 0-2",
+       -0.06
+      ],
+      [
+       "ZZ at CZ 0-3",
+       0.08
+      ]
+     ],
+     "agree": [
+      "ZZ at CZ 0-3",
+      3
+     ]
+    },
+    "carries_one_angle": false,
+    "physical_coupler_of_best": [
+     93,
+     79
+    ]
+   },
+   "echo off": {
+    "variance_of_the_shifts": 0.1063,
+    "identity_variance": 0.6938,
+    "identity_r2": -0.041,
+    "best_on_all_random": [
+     "sx on wire 3",
+     0.08
+    ],
+    "fit": {
+     "r2_left_out": 0.007,
+     "chosen": [
+      [
+       "sx on wire 3",
+       0.08
+      ],
+      [
+       "Z on the first at CZ 2-5",
+       0.18
+      ],
+      [
+       "sx on wire 3",
+       -0.06
+      ],
+      [
+       "sx on wire 3",
+       0.08
+      ]
+     ],
+     "agree": [
+      "sx on wire 3",
+      3
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.008,
+     "chosen": [
+      [
+       "Z on the first at CZ 0-3",
+       -0.1
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.1
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.1
+      ],
+      [
+       "sx on wire 3",
+       -0.06
+      ]
+     ],
+     "agree": [
+      "Z on the first at CZ 0-3",
+      3
+     ]
+    },
+    "carries_one_angle": false
+   }
+  },
+  "center 129": {
+   "qubit_of_wire": [
+    129,
+    118,
+    128,
+    130,
+    109,
+    127
+   ],
+   "echo on": {
+    "variance_of_the_shifts": 0.0502,
+    "identity_variance": 0.0587,
+    "identity_r2": -0.132,
+    "best_on_all_random": [
+     "ZZ at CZ 2-5",
+     -0.16
+    ],
+    "fit": {
+     "r2_left_out": -0.105,
+     "chosen": [
+      [
+       "ZZ at CZ 0-3",
+       0.1
+      ],
+      [
+       "ZZ at CZ 0-1",
+       -0.06
+      ],
+      [
+       "ZZ at CZ 0-1",
+       0.06
+      ],
+      [
+       "ZZ at CZ 2-5",
+       0.16
+      ]
+     ],
+     "agree": [
+      "ZZ at CZ 0-1",
+      2
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.093,
+     "chosen": [
+      [
+       "Z on the second at CZ 0-1",
+       0.06
+      ],
+      [
+       "Z on the second at CZ 1-4",
+       0.06
+      ],
+      [
+       "Z on the first at CZ 0-1",
+       -0.06
+      ],
+      [
+       "sx on wire 0",
+       0.02
+      ]
+     ],
+     "agree": [
+      "Z on the second at CZ 0-1",
+      1
+     ]
+    },
+    "carries_one_angle": false,
+    "physical_coupler_of_best": [
+     128,
+     127
+    ]
+   },
+   "echo off": {
+    "variance_of_the_shifts": 0.0786,
+    "identity_variance": 0.1932,
+    "identity_r2": -0.083,
+    "best_on_all_random": [
+     "Z on the first at CZ 0-3",
+     -0.12
+    ],
+    "fit": {
+     "r2_left_out": 0.069,
+     "chosen": [
+      [
+       "Z on the first at CZ 0-3",
+       -0.1
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.12
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.12
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.12
+      ]
+     ],
+     "agree": [
+      "Z on the first at CZ 0-3",
+      4
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.035,
+     "chosen": [
+      [
+       "sx on wire 2",
+       0.04
+      ],
+      [
+       "sx on wire 2",
+       0.04
+      ],
+      [
+       "Z on the first at CZ 0-3",
+       -0.08
+      ],
+      [
+       "sx on wire 2",
+       0.04
+      ]
+     ],
+     "agree": [
+      "sx on wire 2",
+      3
+     ]
+    },
+    "carries_one_angle": false,
+    "physical_coupler_of_best": [
+     129,
+     130
+    ]
+   }
+  },
+  "center 143": {
+   "qubit_of_wire": [
+    143,
+    142,
+    144,
+    136,
+    141,
+    145
+   ],
+   "echo on": {
+    "variance_of_the_shifts": 0.0283,
+    "identity_variance": 0.0379,
+    "identity_r2": 0.005,
+    "best_on_all_random": [
+     "Z on the second at CZ 0-3",
+     0.1
+    ],
+    "fit": {
+     "r2_left_out": -0.067,
+     "chosen": [
+      [
+       "Z on the second at CZ 0-3",
+       0.1
+      ],
+      [
+       "Z on the second at CZ 0-3",
+       -0.12
+      ],
+      [
+       "ZZ at CZ 2-5",
+       -0.1
+      ],
+      [
+       "Z on the second at CZ 2-5",
+       -0.1
+      ]
+     ],
+     "agree": [
+      "Z on the second at CZ 0-3",
+      2
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.043,
+     "chosen": [
+      [
+       "Z on the first at CZ 0-3",
+       -0.06
+      ],
+      [
+       "ZZ at CZ 0-3",
+       -0.08
+      ],
+      [
+       "ZZ at CZ 0-3",
+       -0.08
+      ],
+      [
+       "Z on the first at CZ 2-5",
+       -0.1
+      ]
+     ],
+     "agree": [
+      "ZZ at CZ 0-3",
+      2
+     ]
+    },
+    "carries_one_angle": false,
+    "physical_coupler_of_best": [
+     143,
+     136
+    ]
+   },
+   "echo off": {
+    "variance_of_the_shifts": 0.0313,
+    "identity_variance": 0.0205,
+    "identity_r2": 0.01,
+    "best_on_all_random": [
+     "sx on wire 3",
+     0.06
+    ],
+    "fit": {
+     "r2_left_out": -0.107,
+     "chosen": [
+      [
+       "Z on the second at CZ 0-1",
+       -0.06
+      ],
+      [
+       "sx on wire 3",
+       0.06
+      ],
+      [
+       "sx on wire 1",
+       -0.02
+      ],
+      [
+       "sx on wire 3",
+       -0.06
+      ]
+     ],
+     "agree": [
+      "sx on wire 3",
+      2
+     ]
+    },
+    "control": {
+     "r2_left_out": -0.033,
+     "chosen": [
+      [
+       "Z on the first at CZ 2-5",
+       0.12
+      ],
+      [
+       "Z on the first at CZ 2-5",
+       0.14
+      ],
+      [
+       "ZZ at CZ 0-3",
+       -0.06
+      ],
+      [
+       "sx on wire 2",
+       0.02
+      ]
+     ],
+     "agree": [
+      "Z on the first at CZ 2-5",
+      2
+     ]
+    },
+    "carries_one_angle": false
+   }
+  }
+ }
+}

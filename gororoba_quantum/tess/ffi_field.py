@@ -52,9 +52,10 @@ def bin_frames(
     *,
     columns: tuple[int, int] = SCIENCE_COLUMNS,
     rows: tuple[int, int] = SCIENCE_ROWS,
+    bin_minutes: float = 180.0,
 ) -> dict[str, object]:
     """Write OUT/flux.npy (bins, rows, columns, float32), OUT/saturated.npy, OUT/time.npy, OUT/wcs.txt and
-    OUT/bins.json for the science pixels of PATHS, each bin the mean of its QUALITY 0 frames."""
+    OUT/bins.json for the science pixels of PATHS, each bin the mean of its QUALITY 0 frames over `bin_minutes`."""
     records = [frame_record(p) for p in paths]
     order = np.argsort([r[0] for r in records], kind="stable")
     paths = [paths[i] for i in order]
@@ -63,7 +64,7 @@ def bin_frames(
     require(np.unique(t).size == t.size, "repeated frame times")
     ok = (quality == 0) & np.isfinite(t)
     require(ok.any(), "no accepted cadences")
-    edges = bin_edges(t, ok)
+    edges = bin_edges(t, ok, bin_minutes=bin_minutes)
     labels = np.unique(edges[ok])
     ny, nx = rows[1] - rows[0] + 1, columns[1] - columns[0] + 1
     out.mkdir(parents=True, exist_ok=True)
@@ -96,6 +97,8 @@ def bin_frames(
         "columns": list(columns),
         "rows": list(rows),
         "reference": Path(reference).name,
+        # Records pin the bytes of bins.json at the default width, so only another width enters the file.
+        **({} if bin_minutes == 180.0 else {"bin_minutes": float(bin_minutes)}),
     }
     (out / "bins.json").write_text(json.dumps(record, indent=1) + "\n")
     return record

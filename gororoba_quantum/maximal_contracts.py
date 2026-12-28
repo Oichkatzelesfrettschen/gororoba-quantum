@@ -290,6 +290,7 @@ def _verify_isolation_contract() -> None:
             "grover4_depth",
             "kernel_echo_frames",
             "kernel_label_shifts",
+            "kernel_phase_correction",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",

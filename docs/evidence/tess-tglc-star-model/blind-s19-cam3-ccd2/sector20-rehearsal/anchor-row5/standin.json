@@ -1,0 +1,16 @@
+{
+ "mode": "anchor",
+ "candidate": "cam3-ccd2-0,7",
+ "members": 126,
+ "bins": 201,
+ "window": {
+  "row0": 5,
+  "column0": 64,
+  "rows": 77,
+  "columns": 126
+ },
+ "largest_spread_in_one_bin_px": [
+  0.7117462158203125,
+  1.4376373291015625
+ ]
+}
