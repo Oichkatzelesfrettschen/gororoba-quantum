@@ -1,9 +1,9 @@
 """Small-body reflectance spectra: slope and one absorption band.
 
-A record holds object flux over solar-analog flux against wavelength, scaled to 1 at a stated normalization
-wavelength. The analog is required metadata, since a spectrum without the division keeps the solar slope. The slope
-is percent per 1000 Angstrom of the fitted value at the normalization wavelength: 100 * 1000 * b / a for the straight
-line a + b (wavelength - normalization wavelength).
+A record holds object flux over solar-analog flux against wavelength, scaled so that its inverse-variance weighted
+mean within 100 Angstrom of a stated normalization wavelength is 1. The analog is required metadata, since a spectrum
+without the division keeps the solar slope. The slope is percent per 1000 Angstrom of the fitted value at the
+normalization wavelength: 100 * 1000 * b / a for the straight line a + b (wavelength - normalization wavelength).
 """
 
 from __future__ import annotations
@@ -22,13 +22,17 @@ SLOPE_UNIT = "percent per 1000 Angstrom"
 
 @dataclass(frozen=True)
 class Reflectance:
-    """Reflectance and its error, scaled to 1 at `norm_wavelength` (Angstrom)."""
+    """Reflectance and its error, scaled by the weighted mean near `norm_wavelength` (Angstrom).
+
+    `dropped` counts the input points left out for a non-finite value or an error that is not positive.
+    """
 
     wavelength: np.ndarray  # Angstrom
     reflectance: np.ndarray
     error: np.ndarray
     norm_wavelength: float
     solar_analog: str
+    dropped: int = 0
 
     def __post_init__(self) -> None:
         shape = self.wavelength.shape
@@ -55,6 +59,7 @@ def make_reflectance(
     values, errors = np.asarray(reflectance, dtype=float), np.asarray(error, dtype=float)
     norm = float(norm_wavelength.to_value(u.AA))
     good = np.isfinite(values) & np.isfinite(errors) & (errors > 0)
+    dropped = int(len(good) - good.sum())
     wave, values, errors = wave[good], values[good], errors[good]
     near = np.abs(wave - norm) <= NORM_HALF_WIDTH
     if not near.any():
@@ -62,7 +67,7 @@ def make_reflectance(
     level = float(np.average(values[near], weights=errors[near] ** -2))
     if not level > 0:
         raise ValueError("the reflectance at the normalization wavelength is not positive")
-    return Reflectance(wave, values / level, errors / level, norm, solar_analog)
+    return Reflectance(wave, values / level, errors / level, norm, solar_analog, dropped)
 
 
 def from_fluxes(

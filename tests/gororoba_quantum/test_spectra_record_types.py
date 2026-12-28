@@ -20,6 +20,7 @@ import record_types  # noqa: E402
 # docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json, index 2.
 TEST_SEED = 9082
 BAND = (0.55, 0.80)
+RATIO = (0.85, 1.15)  # median stated error over the scatter of the estimates
 
 
 def inside_band(value: float) -> bool:
@@ -40,6 +41,37 @@ def test_line_energy_and_flux_errors_cover(counts_result: dict[str, Any]) -> Non
     good = counts_result["w"]
     if not (inside_band(good["energy_coverage"]) and inside_band(good["flux_coverage"])):
         raise AssertionError(good)
+
+
+def error_ratios(counts_out: dict[str, Any], reflectance_out: dict[str, Any]) -> dict[str, float]:
+    """Median stated error over the scatter of the measured values, for each measured quantity."""
+    line, band, slope = counts_out["w"], reflectance_out["band"], reflectance_out["slope"]
+    out = {name: line[f"{name}_median_error"] / line[f"{name}_spread"] for name in ("energy", "flux")}
+    out |= {name: band[f"{name}_median_error"] / band[f"{name}_spread"] for name in ("depth", "center")}
+    out["slope"] = slope["median_error"] / slope["spread"]
+    return out
+
+
+@pytest.mark.parametrize("name", ("flux", "depth", "center", "slope"))
+def test_stated_errors_match_the_scatter_of_the_estimates(
+    name: str, counts_result: dict[str, Any], reflectance_result: dict[str, Any]
+) -> None:
+    ratio = error_ratios(counts_result, reflectance_result)[name]
+    if not RATIO[0] <= ratio <= RATIO[1]:
+        raise AssertionError((name, ratio))
+    # The planted defects: errors stated a quarter too large or a fifth too small leave the range.
+    for factor in (1.25, 0.8):
+        if RATIO[0] <= factor * ratio <= RATIO[1]:
+            raise AssertionError((name, factor, ratio))
+
+
+@pytest.mark.xfail(strict=True, reason="prediction E1 fails: the stated line-energy error runs small on these draws")
+def test_the_stated_energy_error_matches_the_scatter(
+    counts_result: dict[str, Any], reflectance_result: dict[str, Any]
+) -> None:
+    ratio = error_ratios(counts_result, reflectance_result)["energy"]
+    if not RATIO[0] <= ratio <= RATIO[1]:
+        raise AssertionError(ratio)
 
 
 def test_a_wrong_background_scale_is_caught(counts_result: dict[str, Any]) -> None:
@@ -180,6 +212,21 @@ def test_reflectance_metadata_is_required() -> None:
             reflectance.make_reflectance(**{**arguments, name: value})
     with pytest.raises(ValueError):
         reflectance.make_reflectance(**{**arguments, "norm_wavelength": None})
+
+
+def test_points_left_out_are_counted() -> None:
+    wave = np.arange(5000.0, 6001.0, 100.0)
+    values, errors = np.ones(len(wave)), np.full(len(wave), 0.01)
+    values[1], errors[2], errors[3] = np.nan, 0.0, np.inf
+    record = reflectance.make_reflectance(
+        wavelength=wave * u.AA,
+        reflectance=values,
+        error=errors,
+        norm_wavelength=5500.0 * u.AA,
+        solar_analog="planted",
+    )
+    if record.dropped != 3 or len(record.wavelength) != len(wave) - 3:
+        raise AssertionError(record)
 
 
 def test_inputs_that_hold_no_measurement_are_refused() -> None:

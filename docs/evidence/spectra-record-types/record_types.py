@@ -99,6 +99,7 @@ def counts_arm(lines: list[counts.CountLine]) -> dict[str, Any]:
         out[f"{name}_coverage"] = coverage(values, errors, truth)
         out[f"{name}_bias"] = float(np.nanmean(values) - truth)
         out[f"{name}_median_error"] = float(np.nanmedian(errors))
+        out[f"{name}_spread"] = float(np.nanstd(values, ddof=1))
     out["continuum_relative_bias"] = float(np.nanmean([line.continuum(ENERGY) for line in lines]) / CONTINUUM - 1.0)
     return out
 
@@ -159,6 +160,7 @@ def slope_arm(slopes: list[reflectance.Slope]) -> dict[str, Any]:
         "coverage": coverage(values, errors, SLOPE),
         "mean": float(np.nanmean(values)),
         "median_error": float(np.nanmedian(errors)),
+        "spread": float(np.nanstd(values, ddof=1)),
         "refused": sum(bool(s.refusal) for s in slopes),
     }
 
@@ -173,6 +175,7 @@ def reflectance_record(seed: int, trials: int) -> dict[str, Any]:
         band[f"{name}_coverage"] = coverage(values, errors, truth)
         band[f"{name}_bias"] = float(np.nanmean(values) - truth)
         band[f"{name}_median_error"] = float(np.nanmedian(errors))
+        band[f"{name}_spread"] = float(np.nanstd(values, ddof=1))
     return {
         "slope": slope_arm(ordered_map(partial(fit_slope, norm=NORM, divide=True), rows)),
         "slope_wrong_norm": slope_arm(ordered_map(partial(fit_slope, norm=WRONG_NORM, divide=True), rows)),

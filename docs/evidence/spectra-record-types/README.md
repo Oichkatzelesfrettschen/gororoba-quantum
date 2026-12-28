@@ -24,7 +24,8 @@ and the fit holds fixed, over a linear continuum.
 | C2 scale declared twice the planted one: flux coverage, flux bias | 0.014, -6.9e-3 counts/s | below 0.55, below -3e-3 | held |
 | C3 continuum bias at 6.4 keV: Gaussian chi-square, W statistic | -25.8 percent, -0.4 percent | below -10, within 5 | held |
 
-The wrong background scale also refuses 43 of 500 fits (`counts.w_wrong_scale.refused`).
+The wrong background scale also refuses 43 of 500 fits (`counts.w_wrong_scale.refused`). A bias averages the fits
+that are not refused; a coverage counts a refused fit as not covered.
 
 ## Reflectance
 
@@ -40,12 +41,33 @@ absorption times a straight continuum, fitted together.
 
 The true slope is 15 percent per 1000 Angstrom. The solar-like shape of R3 is a 5772 K Planck curve, a stand-in.
 
+## Stated errors against scatter
+
+The median stated error over the standard deviation of the measured values (`*_median_error` over `*_spread`, or
+`median_error` over `spread`, in `record.json`). The tests compute the same ratios on 200 draws of seed value 2.
+
+| Quantity | Record, 500 trials | Tests, 200 trials |
+| --- | --- | --- |
+| line energy | 0.87 | 0.849 |
+| line flux | 0.98 | 1.030 |
+| band depth | 1.02 | 0.954 |
+| band center | 1.02 | 0.992 |
+| slope | 1.00 | 1.056 |
+
+E1 predicts 0.85 to 1.15 and fails for line energy in the tests: the stated energy error runs 13 to 15 percent small.
+E2 predicts that errors times 1.25 or 0.8 leave the range. It fails for line energy, where a factor 1.25 stays inside,
+and holds for the other four. A test keeps the energy case as an expected failure. The cause is not examined.
+
 ## One public file
 
 (19) Fortuna from the second phase of the Small Main-belt Asteroid Spectroscopic Survey (Bus and Binzel), NASA Planetary
-Data System, DOI 10.26033/fj1d-vb37. A web search summary reports that the US data catalog labels the data set US
+Data System, DOI
+10.26033/fj1d-vb37 (the archive's citation). A web search summary reports that the US data catalog labels the data set US
 government public domain; the catalog entry does not load here, and the archive's resource page and bundle description
-state no license. The survey divided it by the solar analog HD 28099. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
+state no license. The survey divided it by the solar analog HD 28099, as
+the row for this spectrum in the bundle's parameter table (`ccd_spectra_param_table_tab`, sha256
+`62b5ea59d52e41bfd7d6d7faba014557608ce3ca6f4cc4835cb48b3d9816eb71`) states; the bundle description names it
+Hyades 64. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
 writes `public.json` with the file's sha256.
 
 | Quantity | Measured (`public.json`) | Prediction P1 |
@@ -55,8 +77,8 @@ writes `public.json` with the file's sha256.
 | slope | 0.75 +- 0.03 percent per 1000 Angstrom | -3 to 3 |
 
 P1 holds. The errors are formal: they assume independent points and the Gaussian and straight-line model. This is one
-spectrum against wide ranges, not an independent measurement of the asteroid. The survey resamples to 0.0025 micron at
-a resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by an unmeasured
+spectrum against wide ranges, not an independent measurement of the asteroid. The bundle description states a step of 0.0025 micron and a
+resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by an unmeasured
 factor. No public X-ray counts file is read (not run): three web searches find no file that carries counts with channel
 energies under stated terms.
 
@@ -65,8 +87,14 @@ energies under stated terms.
 - No response matrix, no grouping of channels and one line of fixed width.
 - Line energy, band depth and band center have coverage checks and no planted defect of their own.
 - A development look on seed value 0 (exploratory) refused every band fit, because the rank test compared columns of
-  very different size. The rank test was repaired before the recorded run.
+  very different size. The rank test was repaired before the recorded run. The code and the record share one commit,
+  so the history does not show that order. The look draws seed value 0, the record seed value 1.
 - The W statistic is biased where background channels hold almost no counts; the planted background region expects 10
   or more in every channel, so this record does not test that regime.
+- Tests reach these refusals: unconstrained line, fewer than 6 channels, fewer than 3 points, fewer than 8 points,
+  guess outside the window and no absorption. No test reaches the others: a fit that does not converge, an energy or
+  band at the edge of its range, a statistic without a minimum, an unconstrained band and a slope line that is not
+  positive.
+- A record counts the input points it leaves out (`dropped`); the public file loses none (`public.json`).
 - The reflectance errors are taken as given, and the normalization level's own error scales no quantity measured here.
 - One band, assumed Gaussian; the slope ranges are the caller's and leave the band out.

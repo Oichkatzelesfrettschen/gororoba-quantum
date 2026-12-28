@@ -42,6 +42,7 @@ def main() -> int:
     result = {
         "file_sha256": hashlib.sha256(args.file.read_bytes()).hexdigest(),
         "points": len(record.wavelength),
+        "dropped": record.dropped,
         "solar_analog": record.solar_analog,
         "slope": asdict(reflectance.measure_slope(record, SLOPE_RANGES)),
         "band": asdict(reflectance.measure_band(record, window=BAND_WINDOW, guess=BAND_GUESS)),
