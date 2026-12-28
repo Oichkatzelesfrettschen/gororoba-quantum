@@ -18,6 +18,7 @@ hold each constant to the two commands in both directions.
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import shlex
@@ -352,6 +353,65 @@ def test_a_named_source_imports_a_sibling_that_neither_command_names() -> None:
     _same(sibling in evidence_scripts() - gate_sources() - types_lane_docs_scripts(), True)
     if not re.search(r"^import boost_family\b", (ROOT / probe).read_text(encoding="utf-8"), re.MULTILINE):
         raise AssertionError(f"{probe} no longer imports boost_family; name another instance or drop the sentence")
+
+
+def imported_modules(text: str, package: str = "gororoba_quantum") -> tuple[set[str], set[str]]:
+    """(bare, qualified): the top-level names a source imports, and the names it imports through the package, as
+    `package.NAME` or as `from package import NAME`."""
+    bare: set[str] = set()
+    qualified: set[str] = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Import):
+            modules = [alias.name.split(".") for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            modules = [node.module.split(".")]
+            if modules[0] == [package]:
+                qualified.update(alias.name for alias in node.names)
+        else:
+            continue
+        for parts in modules:
+            if parts[0] != package:
+                bare.add(parts[0])
+            elif len(parts) > 1:
+                qualified.add(parts[1])
+    return bare, qualified
+
+
+def modules_imported_under_two_names(texts: dict[str, str], package: set[str]) -> dict[str, tuple[str, str]]:
+    """Package modules that one source imports bare and another through the package, each with one such source."""
+    bare: dict[str, str] = {}
+    qualified: dict[str, str] = {}
+    for source in sorted(texts):
+        plain, through = imported_modules(texts[source])
+        for name in plain & package:
+            bare.setdefault(name, source)
+        for name in through & package:
+            qualified.setdefault(name, source)
+    return {name: (bare[name], qualified[name]) for name in sorted(bare.keys() & qualified.keys())}
+
+
+def test_no_gate_source_imports_a_package_module_under_a_second_name() -> None:
+    """mypy stops a pass that reads one file as two modules: gororoba_quantum/parallel.py is `parallel` to a source
+    that puts the package directory on its path and `gororoba_quantum.parallel` to one that imports it through the
+    package, and the gate's sources take the first form."""
+    package = {path.stem for path in (ROOT / "gororoba_quantum").glob("*.py")} - {"__init__"}
+    package |= {path.parent.name for path in (ROOT / "gororoba_quantum").glob("*/*.py")}
+    texts = {source: (ROOT / source).read_text(encoding="utf-8") for source in gate_sources()}
+    _same(modules_imported_under_two_names(texts, package), {})
+    bare = {"a.py": "import parallel\n"}
+    for second in (
+        "def f():\n    from gororoba_quantum.parallel import ordered_map\n",
+        "from gororoba_quantum import parallel as p\n",
+        "import gororoba_quantum.parallel\n",
+        "from gororoba_quantum.parallel.inner import x\n",
+    ):
+        _same(modules_imported_under_two_names(bare | {"b.py": second}, {"parallel"}), {"parallel": ("a.py", "b.py")})
+    for second in (
+        '"""\nfrom gororoba_quantum.parallel import ordered_map\n"""\n',
+        "from gororoba_quantum import other\n",
+        "from . import parallel\n",
+    ):
+        _same(modules_imported_under_two_names(bare | {"b.py": second}, {"parallel"}), {})
 
 
 def test_the_excludes_are_the_ones_this_reader_parses() -> None:

@@ -15,7 +15,8 @@ PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md (wide), each with its amendments
   null-merge FAMILY --seed=SEED --shards=N
       merge the N shards of a null into the single-pass files, by maximum per realization
   inject ROOT FAMILY --seed=SEED FLUX N
-      N off-lattice test orbits carrying FLUX e/s, each in its own copy of the strips, scored like the data
+      N off-lattice test orbits carrying FLUX e/s, each in its own copy of the strips, scored like the data.
+      The all-epoch scan writes injections-pixel-*.tsv and preserves the earlier lattice-window tables.
   score ROOT FAMILY --seed=SEED
       the observed J of every member and its p-value against the null of SEED
 
@@ -43,6 +44,7 @@ statistic is the largest J over the family.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import sys
@@ -1672,8 +1674,14 @@ def data_row(out: Path, slab: int, row: int):
 def shape_interval(famdir: Path, record: str, tag: str):
     """Central 95 percent of the stamp widths of the recovered power injections, per sector."""
     widths: dict[int, list] = {59: [], 73: []}
-    for flux, level in POWER.get(record, ()):
-        path = famdir / f"injections-{flux:g}-{tag}.tsv"
+    orbits: dict[int, set[int]] = {59: set(), 73: set()}
+    power = POWER.get(record, ())
+    corrected = any((famdir / f"injections-pixel-{flux:g}-{tag}.tsv").exists() for flux, _ in power)
+    prefix = "injections-pixel" if corrected else "injections"
+    for flux, level in power:
+        path = famdir / f"{prefix}-{flux:g}-{tag}.tsv"
+        if corrected and not path.exists():
+            return {59: None, 73: None}
         if not path.exists():
             continue
         head, *rows = [r.split("\t") for r in path.read_text().splitlines()]
@@ -1684,8 +1692,9 @@ def shape_interval(famdir: Path, record: str, tag: str):
                     w = float(d[f"sigma{s}"])
                     if math.isfinite(w):
                         widths[s].append(w)
+                        orbits[s].add(int(d["orbit"]))
     return {
-        s: (float(np.quantile(w, 0.025)), float(np.quantile(w, 0.975))) if len(w) >= 2 else None
+        s: (float(np.quantile(w, 0.025)), float(np.quantile(w, 0.975))) if len(orbits[s]) >= 2 else None
         for s, w in widths.items()
     }
 
@@ -1757,6 +1766,59 @@ def score_cmd(root: Path, famdir: Path, ref: str):
     return result
 
 
+def near_mask(sky, body, tracks, radius):
+    """A missing body epoch imposes no constraint. Every covered epoch must pass."""
+    cover = sky.on_strip(body[None])[0]
+    if not cover.any():
+        return np.zeros(len(tracks), bool)
+    gaps = np.linalg.norm(tracks[:, cover] - body[cover], axis=2)
+    return (gaps <= radius).all(axis=1)
+
+
+def injection_candidates(world, params, orbits, keys, device, chunk=CHUNK):
+    """Scan the slab once for bodies on the same strips. InjectTrial checks all epochs of each survivor.
+
+    Include the first and last bins to preserve the tracker's interpolation nodes. A subset of covered epochs
+    gives necessary conditions only. Retain a body with no sampled coverage until the full check.
+    """
+    probes = []
+    for key in keys.values():
+        sky = world.skies[key]
+        if not len(sky.times) or not np.isfinite(sky.times).all() or np.any(np.diff(sky.times) <= 0):
+            raise ValueError("expected nonempty, increasing strip epochs")
+        bins = np.unique(np.linspace(0, len(sky.times) - 1, 4).round().astype(int))
+        sample = copy.copy(sky)
+        sample.times, sample.tess, sample.tracker = sky.times[bins], sky.tess[bins], None
+        bodies = sky.track(world.frame, orbits, device)[:, bins]
+        probes.append((sample, bodies, sky.on_strip(bodies)))
+    hits: list[list] = [[] for _ in orbits]
+    for start in range(0, len(params), chunk):
+        block = np.array(params[start : start + chunk])
+        keep = np.ones((len(orbits), len(block)), bool)
+        for sample, bodies, covered in probes:
+            tracks = sample.track(world.frame, block, device)
+            for j, body in enumerate(bodies):
+                if covered[j].any():
+                    keep[j] &= near_mask(sample, body, tracks, NEAR_PX + 1e-7)
+        for row, mask in zip(hits, keep, strict=True):
+            row.append(start + np.flatnonzero(mask))
+    return [np.concatenate(row) if row else np.empty(0, np.int64) for row in hits]
+
+
+def injection_neighborhoods(world, slabs, orbits, keys, device):
+    """Collect candidates on both injected strips across all slabs, in family order."""
+    expected = {sec: world.space.strips[sec].index(key) + 1 for sec, key in keys.items()}
+    groups: list[list] = [[] for _ in orbits]
+    for slab in slabs:
+        rows = injection_candidates(world, slab["params"], orbits, keys, device)
+        for group, pos in zip(groups, rows, strict=True):
+            packed = slab["codes"][pos]
+            codes = unpack_codes(packed)
+            same = (codes[59] == expected[59]) & (codes[73] == expected[73])
+            group.append((slab["params"][pos[same]], packed[same]))
+    return [(np.concatenate([p for p, _ in g]), np.concatenate([c for _, c in g])) for g in groups]
+
+
 class InjectTrial:
     """One injection trial of inject_cmd: the orbit's strips carrying the injected source, scored with the lattice
     members near the orbit. A module-level class so that parallel.ordered_map pickles it; the trials share no state."""
@@ -1776,9 +1838,7 @@ class InjectTrial:
         if len(P):
             for k in keys.values():
                 t = world.skies[k].track(frame, P, device)
-                cover = world.skies[k].on_strip(tracks[k][None])[0]
-                gap = np.linalg.norm(t - tracks[k][None], axis=2)
-                near &= np.max(np.where(cover[None], gap, 0.0), axis=1) <= NEAR_PX
+                near &= near_mask(world.skies[k], tracks[k], t, NEAR_PX)
         P, packed = P[near], packed[near]
         if not len(P):
             return f"{i}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t0\tnan\tnan\n"
@@ -1821,31 +1881,33 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
     usable = np.flatnonzero((codes > 0).all(axis=1))
     usable = usable[np.argsort(test[usable, 0])]
     picks = usable[np.linspace(0, len(usable) - 1, min(count, len(usable))).round().astype(int)]
-    by_slab = {s["slab"]: s for s in family.slabs}
     shifts59, shifts73 = [tuple(o[:2]) for o in offsets] + [(0, 0)], [tuple(o[2:]) for o in offsets] + [(0, 0)]
     tasks: list = []
     entries: list = []
+    groups: dict[tuple, list] = {}
     for i in picks:
         orbit = test[i : i + 1]
-        s = by_slab.get(int(frame.slab_of(orbit[0, 0])))
-        if s is None:
-            # A slab without members offers the orbit no candidate, so the trial is a non-recovery.
+        if not family.slabs or int(frame.slab_of(orbit[0, 0])) not in range(len(space.slabs)):
+            # Keep every injection in the denominator, even on an empty family.
             entries.append(f"{int(i)}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t0\tnan\tnan\n")
             continue
         entries.append(len(tasks))
         keys = {sec: space.strips[sec][int(codes[i, j]) - 1] for j, sec in enumerate((59, 73))}
-        pos, found = neighbor_candidates(
-            s["lat"], frame.unit_from_params(s["slab"], orbit), np.asarray(s["keys"]), radius=2
-        )
-        pos = np.unique(pos[found])
-        tasks.append((int(i), orbit, keys, np.asarray(s["params"][pos]), np.asarray(s["codes"][pos])))
+        groups.setdefault(tuple(keys.values()), []).append((len(tasks), int(i)))
+        tasks.append(None)
+    for pair, group in groups.items():
+        keys = dict(zip((59, 73), pair, strict=True))
+        ids = [i for _, i in group]
+        rows = injection_neighborhoods(world, family.slabs, test[ids], keys, device)
+        for (slot, i), (params, packed) in zip(group, rows, strict=True):
+            tasks[slot] = (i, test[i : i + 1], keys, params, packed)
     trial = InjectTrial(world, flux, maxima, shifts59, shifts73, MODES, device)
     # The torch path keeps one device context, so it stays serial; the numpy path spreads the independent trials.
     scored = parallel.ordered_map(trial, tasks) if device is None else [trial(task) for task in tasks]
     results = [e if isinstance(e, str) else scored[e] for e in entries]
     for row in results:
         log(row.rstrip())
-    (famdir / f"injections-{flux:g}-{tag}.tsv").write_text(
+    (famdir / f"injections-pixel-{flux:g}-{tag}.tsv").write_text(
         "".join(["orbit\td_au\tJ\tp\tS59\tS73\tnear\tsigma59\tsigma73\n", *results])
     )
 

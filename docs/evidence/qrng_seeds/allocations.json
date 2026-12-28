@@ -5016,6 +5016,20 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 15,
    "reason": "Markov chain of the CCD 4 body's orbit on all images"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/background-box-size/spatial-phase.md",
+   "value": 94,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
+   "index": 1,
+   "reason": "Whole-detector spatial phase controls on two sector 19 fields."
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/background-box-size/spatial-phase.md",
+   "value": 34424,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
+   "index": 2,
+   "reason": "Whole-detector replication on sector 19 camera 1 CCD 3."
   }
  ],
  "owned": [
