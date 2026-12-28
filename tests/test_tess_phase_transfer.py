@@ -1,4 +1,4 @@
-"""Recount velocity and whole-path outcomes from the paired measurements."""
+"""Recount velocity and path over contributing epochs outcomes from the paired measurements."""
 
 import json
 import math
@@ -30,6 +30,9 @@ def error(value):
 def check_paths(row, counts):
     path = row["path"]
     bins = row["bins"]
+    full = math.isclose(error(path["filled"]), 1.0, rel_tol=0, abs_tol=1e-12)
+    require(path["top_saturated"] is full and (not full or path["saturated"] > 0), "winner saturation")
+    require(0 <= path["distinct"] <= path["saturated"] and bool(path["distinct"]) == bool(path["saturated"]), "paths")
     require(len(bins) >= 12 and sorted(set(bins)) == bins and 0 <= bins[0] <= bins[-1] < len(counts), "bins")
     require(path["bins"] == len(bins) and path["epochs"] == sum(counts[k] for k in bins), "epochs")
     for key in METHODS:
@@ -45,6 +48,7 @@ def check_paths(row, counts):
     previous = issued = raw
     if fit.get("valid"):
         previous = error(fit["error"])
+        require(all(map(math.isfinite, fit["parameters"][:4])), "parameters")
         change = math.hypot(*fit["parameters"][2:4])
         require(math.isclose(change, row["correction"], rel_tol=1e-14), "correction")
         if change <= LIMIT:
@@ -60,6 +64,7 @@ def recount(data, phases):
     require(len(counts) == 56 and sum(counts) == 335, "frames")
     totals = Counter()
     decisions = {}
+    pooled = None
     for i, (site, center) in enumerate(zip(data["sites"], phase.centers(), strict=True)):
         require(site["site"] == i and tuple(site["center"]) == center and site["zero"], "center")
         rows = site["rows"]
@@ -73,6 +78,10 @@ def recount(data, phases):
             continue
         controls = site["controls"]
         require(len(controls) == 41 and all(map(math.isfinite, controls)), "controls")
+        if site["whole"]["available"] and site["whole"]["bins"] == site["null"]["bins"] == list(range(16, 40)):
+            if pooled is None:
+                pooled = controls
+            require(controls == pooled and len(set(controls)) == 41, "pooled controls")
 
         def rank(value, controls=controls):
             require(math.isfinite(value), "score")
@@ -95,6 +104,7 @@ def recount(data, phases):
             totals["joint"] += row["within"] and path["issued"]["trajectory"]
             decisions[i, row["truth"], row["width"]] = row["within"]
         totals["perfect"] += all(r["within"] for r in rows)
+    require(pooled is not None, "missing pooled controls")
     return totals, decisions
 
 
@@ -200,7 +210,7 @@ def test_clipping_with_equal_weights():
     matched = list(range(n)), f, weights, bank[:, :n]
     row = gv.peaks(matched)
     row.update(raw_error=0.0, issued_error=0.0)
-    paths = phase.path_audit(matched, row, bank, bank[0], np.arange(n + 1), np.arange(n), False)
+    paths = phase.path_audit(matched, row, bank, bank[0], np.r_[np.arange(n), 0], np.arange(n), False)
     require(paths["top_saturated"] and paths["distinct"] >= 2 and paths["filled"] == 1, "saturated paths")
     require(paths["unbounded"]["max_error_px"] == 0 and paths["raw"]["trajectory"], "unclipped")
 
@@ -218,5 +228,61 @@ def test_unclipped_peak_preserves_frame_scaling():
     matched = list(range(n)), f, np.ones_like(f), bank[:, :n]
     row = gv.peaks(matched)
     row.update(raw_error=0.0, issued_error=0.0)
-    paths = phase.path_audit(matched, row, bank, bank[0], np.arange(n + 1), np.arange(n), False)
+    paths = phase.path_audit(matched, row, bank, bank[0], np.r_[np.arange(n), 0], np.arange(n), False)
     require(not paths["raw"]["trajectory"] and paths["unbounded"]["max_error_px"] == 0, "frame scaling")
+
+
+def test_exchanged_saturation_flags():
+    """Exchanging two winner flags can preserve every aggregate count."""
+    data = load("fixed")
+    first, second = (
+        next(r["path"] for r in data["sites"][site]["rows"] if r["truth"] == motion and r["width"] == 0.8)
+        for site, motion in ((1, 1), (2, 0))
+    )
+    require(not first["top_saturated"] and second["top_saturated"], "fixture")
+    first["top_saturated"], second["top_saturated"] = True, False
+    with pytest.raises(ValueError, match="winner saturation"):
+        recount(data, PHASES)
+
+
+def test_fitted_path_on_native_epochs():
+    """A reference offset survives even when the endpoint velocity error vanishes."""
+    bins = list(range(0, 24, 2))
+    y, x = np.indices((25, 25))
+    f = np.broadcast_to(((x + y) % 5).astype(float), (12, 25, 25)).copy()
+    f[:, 12, 12] = 200
+    w = np.broadcast_to(np.arange(1.0, 13.0)[:, None, None], f.shape)
+    f.setflags(write=False)
+    matched = bins, f, w, np.full((1, 12, 2), 12.0)
+    row = gv.peaks(matched)
+    dt = np.r_[np.linspace(-2.0, 2.0, 49), 0.0]
+    live = np.flatnonzero(np.isin(np.arange(49) // 2, bins))
+    bank = np.column_stack((12 + dt, 12 - dt))[None]
+    truth = bank[0] + np.array([0.5, 0.0]) + dt[:, None] * np.array([0.25, 0.0])
+    truth[2] += 10
+    row.update(raw_error=0.25, issued_error=0.0, fit={"parameters": [0.5, 0.375, 0.25, 0.0]})
+    result = phase.path_audit(matched, row, bank, truth, dt, live, True)
+    require(result["top_saturated"] and result["filled"] == pytest.approx(1.0), "weighted ceiling")
+    require(result["raw"]["reference_error_px"] == 0.5, "reference")
+    require(result["issued"]["reference_error_px"] == 0.375, "fitted reference")
+    require(result["issued"]["max_error_px"] == pytest.approx(0.375), "fitted maximum")
+    with pytest.raises(ValueError, match="native epochs"):
+        phase.path_audit(matched, row, bank, truth, dt, live[::-1], True)
+    with pytest.raises(ValueError, match="native epochs"):
+        phase.path_audit(matched, row, bank, truth, dt + 10, live, True)
+    row["huber"]["score"] *= 0.5
+    with pytest.raises(ValueError, match="peak score"):
+        phase.path_audit(matched, row, bank, truth, dt, live, True)
+
+
+@pytest.mark.parametrize("bad", [((0, 0),), ((1,), (2,)), ((0, 0), (0, np.nan))])
+def test_phase_shape_before_image_read(bad):
+    with pytest.raises(ValueError, match="phase offsets"):
+        gv.run_schedule(None, phase.centers(), guarded=True, phases=bad)
+
+
+def test_pooled_scores():
+    data = load("fixed")
+    data["sites"][1]["controls"][0] += 0.01
+    with pytest.raises(ValueError, match="pooled controls"):
+        recount(data, PHASES)

@@ -194,7 +194,9 @@ def process(job, *, phases=pt.PHASES, audit=None):
     binned = bank[:, : len(times)]
     mask = ~np.isfinite(cube)
     old = px.detect(cube, times, binned)[0]
-    paths = sources + np.asarray(phases)[:, None, :]
+    offsets = np.asarray(phases, dtype=float)
+    require(offsets.shape == (len(sources), 2) and np.isfinite(offsets).all(), "phase offsets")
+    paths = sources + offsets[:, None, :]
     zero = pt.plant(original, paths[0, :-1], 0.0, pt.WIDTHS[0])
     baseline = px.combine(zero, labels, mask)
     mp.require(np.array_equal(baseline, cube, equal_nan=True), "zero flux mismatch")
@@ -275,6 +277,11 @@ def replay(root, cohort, *, match_banks=False):
 
 
 def run_schedule(root, sites, *, guarded, match_banks=False, phases=pt.PHASES, audit=None):
+    offsets = np.asarray(phases, dtype=float)
+    require(offsets.shape == (len(pt.MOTIONS), 2) and np.isfinite(offsets).all(), "phase offsets")
+    for i, (x, y) in enumerate(sites):
+        for u, v in (*px.SITES, *sites[:i]):
+            require(abs(x - u) > 2 * mp.HALF or abs(y - v) > 2 * (mp.HALF + mp.BLEED_HALF), "overlap")
     record = json.loads(
         frozen("pixel_localization.json", "19aceeefacf1ebb7d569d7d0e2e76a87cc0e516454bedf1f0b3922d6313bf06a")
     )

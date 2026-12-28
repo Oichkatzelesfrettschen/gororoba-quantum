@@ -1,4 +1,4 @@
-# How subpixel phase affects TESS trajectory recovery
+# Bright TESS trajectory recovery on Sector 19 camera 1 CCD 4
 
 Both assignments of subpixel phase recover 130 of 144 scheduled velocities.
 The same total hides six changed decisions. Requiring both velocity and
@@ -88,6 +88,26 @@ miss those gains on these images. The
 [earlier faint experiment](INDEPENDENT_CONTROLS.md) also limits transfer
 to faint sources. These conditional comparisons leave the false-alarm
 rate of a different detector and survey population completeness open.
+
+## Where do the alternatives lose accuracy?
+
+Among the gains without full saturation, the clipped winner reaches
+90.28% to 99.98% of its own ceiling in the original assignment and
+94.10% to 99.99% in the exchange. That ratio also depends on the
+weights. It does not measure the fraction of bins that clip.
+
+Dropping frame scaling from the unclipped filter recovers seven paths
+and loses three in the original assignment. The exchange gains one
+and loses one. Both original clipping losses at sites 20 and 26 pass
+with the raw filter. The issued paths recover all seven misses in the original assignment
+and the single miss in the exchange. Compared with raw paths,
+the issued paths lose one at site 21 and preserve the other decisions.
+
+The guarded fit loses two original and three exchanged velocity hits
+relative to the raw filter and gains zero. The guard bounds the magnitude
+of a correction. It cannot guarantee that the correction points toward
+the true motion. The four trials per site share pixels. A population
+claim requires separate sites and observing conditions.
 
 ## Reproduction
 
