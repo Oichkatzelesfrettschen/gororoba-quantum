@@ -78,7 +78,13 @@ When every bin clips positive, the score equals 1.345 times the sum of
 square roots of the weights divided by the square root of their sum.
 Brightness information above the clip disappears at fixed weights.
 Different weight distributions can still yield distinct scores.
-The two original-assignment losses occur at sites 20 and 26. The
+The two original-assignment losses occur at sites 20 and 26.
+
+A retrospective split tests whether full saturation alone flags the
+benefit. In 26 of 52 original gains and 37 of 70 exchanged gains,
+the winning clipped path falls short of the positive clip in at least
+one bin. Restricting the second pass to fully saturated winners would
+miss those gains on these images. The
 [earlier faint experiment](INDEPENDENT_CONTROLS.md) also limits transfer
 to faint sources. These conditional comparisons leave the false-alarm
 rate of a different detector and survey population completeness open.

@@ -86,7 +86,9 @@ def recount(data, phases):
             path = row["path"]
             for method in METHODS:
                 totals[method] += path[method]["trajectory"]
-            totals["gain"] += path["unbounded"]["trajectory"] and not path["robust"]["trajectory"]
+            gain = path["unbounded"]["trajectory"] and not path["robust"]["trajectory"]
+            totals["gain"] += gain
+            totals["gain_without_full_clip"] += gain and not path["top_saturated"]
             totals["loss"] += path["robust"]["trajectory"] and not path["unbounded"]["trajectory"]
             totals["velocity"] += row["within"]
             totals["raw_velocity"] += row["raw_error"] <= LIMIT
@@ -116,14 +118,32 @@ def test_exchange():
     require(
         a
         == Counter(
-            **common, robust=79, unbounded=129, raw=133, issued=132, gain=52, loss=2, joint=129, raw_velocity=132
+            **common,
+            robust=79,
+            unbounded=129,
+            raw=133,
+            issued=132,
+            gain=52,
+            gain_without_full_clip=26,
+            loss=2,
+            joint=129,
+            raw_velocity=132,
         ),
         "fixed",
     )
     require(
         b
         == Counter(
-            **common, robust=65, unbounded=135, raw=135, issued=135, gain=70, loss=0, joint=130, raw_velocity=133
+            **common,
+            robust=65,
+            unbounded=135,
+            raw=135,
+            issued=135,
+            gain=70,
+            gain_without_full_clip=37,
+            loss=0,
+            joint=130,
+            raw_velocity=133,
         ),
         "swapped",
     )
