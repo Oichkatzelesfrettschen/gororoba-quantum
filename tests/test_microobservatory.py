@@ -92,6 +92,8 @@ class WindowTests(unittest.TestCase):
         reverse = mo.contrasts(self.t, self.flux[:, [0, 2, 1]], self.edges)
         self.assertTrue(direct["passes_contrast"])
         self.assertTrue(reverse["passes_contrast"])
+        self.assertTrue(direct["directed_fractional_check"])
+        self.assertFalse(reverse["directed_fractional_check"])
         self.assertAlmostEqual(direct["fractional_drop"][3], reverse["fractional_drop"][3])
 
     def test_invalid_series(self):
