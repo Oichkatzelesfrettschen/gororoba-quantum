@@ -292,7 +292,9 @@ def _memoized_passes(model: Any) -> PassManager | None:
             noise_pass = copy.copy(noise_pass)
             noise_pass._func = _memoized_error(noise_pass._func)
         passes.append(noise_pass)
-    return PassManager(passes)
+    memoized = copy.copy(model)
+    memoized._custom_noise_passes = passes
+    return memoized._pass_manager()
 
 
 def _memoized_error(function: Any) -> Any:
