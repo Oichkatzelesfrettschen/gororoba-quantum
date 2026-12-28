@@ -90,6 +90,18 @@ class Transit(unittest.TestCase):
         with self.assertRaises(ValueError):
             occulted(x, k, (0.9, 0.2))
 
+    def test_partial_overlap_against_two_circular_segments(self):
+        k = 0.15
+        z = np.linspace(0.851, 1.149, 299)
+        x = (1 + z * z - k * k) / (2 * z)
+        y = (z - x) / k
+
+        def segment(distance):
+            return np.arccos(distance) - distance * np.sqrt(1 - distance * distance)
+
+        expected = (segment(x) + k * k * segment(y)) / np.pi
+        np.testing.assert_allclose(occulted(z, k, (0, 0)), expected, atol=1e-10, rtol=0)
+
     def test_geometry_and_dilution(self):
         t = np.array([-1.5, 0, 1.5, 24])
         args = (t, 0.15, 6, 0.1, 2, 120, (0.4, 0.2))

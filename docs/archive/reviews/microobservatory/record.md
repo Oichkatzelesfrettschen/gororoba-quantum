@@ -131,3 +131,71 @@ Beam at 2154b336e reproduces the first transit and the period across
 | Shared clock inputs limit the independent check. | Confirmed. A 30-second shift moves the long-baseline period by 0.036 seconds. The conditional endpoint error gives 0.248 seconds. The 1.04-second first TESS offset lies within its 23.45-second standard error. |
 | The sky control leaves multiplicative response open. | Boundary. The analysis explicitly limits the procedure to an additive correction. The matched dark and flat requirements remain in force for calibrated 2017 photometry. |
 | Visit errors differ. | Confirmed. Inverse variance weighting moves the sector period by 0.94 seconds. Equal weights reproduce the original clock. A direct weighted deletion matches the leverage calculation. |
+
+## Transit computation and compiler dispatch
+
+The T3 brief covers numerical reuse, import validation and process
+launches. It asks each reader to challenge the quadrature and import
+boundaries, the registry's independent check, the scope of compiler
+measurements and the published clock comparison. It requires a
+recalculation, source location, counterexample and repair for material
+findings. Both readers receive public sources only.
+
+The initial assessment at a41cd0588 confirms the order of the binary64
+products. It treats the prior and changed JSON as an equality test,
+keeps timing conditional on a stable source tree and rejects a claim
+of a reliable wall-time improvement from three pairs. The original
+code fails the cache, deferred-import and single-scan tests. The static
+review compares the code with the paired runs and retained measurements.
+
+Gemini 4 Neon high reads a41cd0588 and returns fix first. It recovers
+the +5.07 second difference and both replay medians. The acting
+reviewer checks each finding against the source.
+
+| Finding | Disposition |
+|---|---|
+| N1. The in-basis batch pays startup costs. Aer checks the input and the probe never exercises SABRE. | Fixed in 0e680adae. Each of 20 compiled outputs must contain the expected CX expansion of SWAP. Aer checks a compiled output. The worker file drops the untested SABRE option. The trial measures dispatch during basis translation. |
+| N2. Wall-time spread exceeds the precision suggested by the table. One register trial and missing samples weaken the comparison. | Fixed in 0e680adae. The runbook rounds medians, lists paired samples and adds three register pairs. The CPU speedup in the model leaves end-to-end wall time uncertain. |
+| N3. Eager constants imports and omission of the generation check can evade the tests. | Fixed in 0e680adae. A fresh interpreter checks both package roots. A noncanonical prior mapping must fail before writing. Injecting an eager Astropy constants import and removing the generation projection check independently fail their respective tests. |
+| N4. A direct Gauss control and a NumPy Boolean probe strengthen the cache test. | Fixed in 0e680adae. Both transformed arrays match a fresh rule exactly. The Boolean order raises. Five profile orders also match the uncached implementation during the paired run. |
+
+The second brief adds the dispositions and the angular separation
+calculation in 8b61ba99f. The free Iceman route lacks a high variant
+and reports a usage limit at default effort.
+The free Big Pickle route gives the same two responses. The model
+catalog lists zero input and output prices for the public review routes.
+The review excludes paid fallbacks.
+
+The Linux run passes 32 focused tests with ten subtests and 64 register
+tests. Pinned Ruff format and lint and mypy pass. The register regenerates
+366 rows with identical mappings, pins and observed versions. The only
+JSON changes are five roles and the generator digest.
+
+A direct comparison with the uncached integrator uses 1,001 uniformly
+spaced separations from 0 to 1.3 plus 0, k, 1 − k and 1 + k at k = 0.15
+and limb coefficients (0.4, 0.2). Orders 4, 16, 32, 64, 128, 6, 8,
+10, 12, 14, 18, 20 and 4 give identical bytes on both paths. The cache
+retains eight entries and misses on the final 4 after eviction.
+The [clock and field checks](../../../evidence/microobservatory/TIMING.md)
+identify the known transit and bound the comparison-star separations.
+Astropy places both the adopted and catalog positions in Andromeda.
+Their separation is 0.0285 arcseconds.
+
+The Iceman contributor reader times out without a verdict. Beam
+contributor at high effort reads 0e680adae and returns proceed. Its
+separation ranges and the 0.01361 second serial median match the
+measurements. That median covers compilation of 20 circuits. The
+one-shot simulator check runs outside the timer.
+
+Beam requests an independent partial-overlap control. The existing
+uniform-disk test covers complete overlap and contact, while the
+higher-order check shares the integration code. The new test sums two
+circular segments at 299 separations from 0.851 to 1.149. The common
+chord sits at x = (1 + z² − k²)/(2z) from the stellar center and
+y = (z − x)/k in planet radii from the planet center. A segment of
+a unit disk has area acos(x) − x√(1 − x²). Weighting the second
+segment by k² and dividing the sum by π gives the uniform loss.
+At k = 0.15 the maximum absolute difference is 6.29e-14 against a
+preselected 1e-10 limit. The final focused count rises to 33 tests
+with ten subtests. Limb darkening still needs a separate check,
+provided by the batman comparison in the timing analysis.
