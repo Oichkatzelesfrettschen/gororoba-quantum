@@ -63,7 +63,7 @@ each path and the family's largest displacement at 41 dates.
 The sizes take the 9 by 9 grid, the 40 px that `frame_maps` reads around its map, and a tilt of 3.4 degrees between
 the map and the detector (the quadrants of the tracked frame tables lie up to 3.32 degrees off north). A place at 41
 to 60 au takes a family of 0.65 to 1.45 times its trial distance; the default end at 60 au had cut the displacement
-of 11 of 27 such places by more than 10 arcsec. The size by date is a mean over 41 even dates, and a real season is
+of 10 of 27 such places by more than 10 arcsec. The size by date is a mean over 41 even dates, and a real season is
 uneven.
 
 **A cutout of one size saves nothing over a quadrant once the reversed track is counted.** The two tracks part by up
