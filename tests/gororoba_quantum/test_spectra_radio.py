@@ -106,6 +106,20 @@ def test_each_convention_reads_its_own_velocity(convention: str) -> None:
         raise AssertionError((convention, record.velocity[:3]))
 
 
+def test_a_velocity_gives_the_frequency_of_its_convention_by_hand() -> None:
+    beta = 30_000.0 / LIGHT
+    rest = HI_REST.to_value(u.MHz)
+    by_hand = {
+        "radio": rest * (1.0 - beta),
+        "optical": rest / (1.0 + beta),
+        "relativistic": rest * float(np.sqrt((1.0 - beta) / (1.0 + beta))),
+    }
+    for convention, expected in by_hand.items():
+        found = frequency_of(30_000.0 * KMS, HI_REST, convention).to_value(u.MHz)
+        if not np.isclose(found, expected, rtol=1e-12):
+            raise AssertionError((convention, found, expected))
+
+
 def test_the_lsrd_and_heliocentric_frames_move_by_the_solar_motion() -> None:
     record = line(noisy())
     target = SkyCoord(ra=271.0 * u.deg, dec=30.0 * u.deg)

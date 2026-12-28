@@ -61,5 +61,25 @@ opencode, deepseek-v4.1-flash at high effort, on the head that answers the first
 | The flag count leaves out 200 development sky fibers | Fixed |
 | A negative object flux error is accepted | Fixed, with a refusal test |
 | Two sky-residual bits do drop a pixel | Boundary: they are bits of the record's sky group, as the README's rule states |
-| Several tests accept some wrong code | Boundary: the retained tables are replayed against the same code, and those listed are single-case tests; no wrong result was shown |
+| `test_the_pull_width_is_one`: the factor loop follows from the width, and 200 draws admit an error 15 percent off | Boundary: the README calls W3 arithmetic; the retained 500-draw record holds 0.90 to 1.10 |
+| `test_a_fit_that_predicts_a_negative_count_is_refused` passes a rule that refuses 39 of 40 fits | Boundary: the retained record pins the number refused |
+| `test_the_scale_and_the_floor_are_recovered_in_each_class` plants one scale and floor in all classes | Boundary: the retained calibration, whose classes differ, is replayed |
+| `test_a_file_is_read_scanned_and_classified` counts the dropped pixels and not which | Boundary: a separate test pins the indices |
+| The masked-edge test covers the lower edge, flux and centroid, and white noise | Boundary: midpoint, width and correlated noise at an edge are untested |
+| The convention test reads the record's own frequency | Fixed: a new test sets all three conventions against frequencies worked by hand |
+| The white-noise test admits a factor of 0.9 to 1.15, and any larger one for correlated noise | Boundary: the retained record pins the correlated factor |
+| The analog-error test has one constant ratio | Boundary: the formula is point by point |
+| The negative-continuum test has a continuum negative throughout | Boundary: a continuum that changes sign is untested |
+| `test_a_flagged_fiber_and_a_shared_position_leave_the_calibration` pins the star threshold alone | Boundary: the replay pins all three |
+| The rate limit is tested at 5 and 6 of 1,000 | Boundary: that brackets the limit |
 | Repeat pairs measure repeatability and not absolute accuracy | Boundary: the README says so |
+
+## Last reader (the Advisor)
+
+| Ruling | Result |
+| --- | --- |
+| The pull-request text said that a fatal flag alone drops a pixel | Fixed there: two sky-residual bits drop one too, as the README says |
+| Tests outside the three spectra files were not run | Every test file that names spectra now passes |
+| Check the relativistic convention against a hand value | Done, above |
+| List each test finding | Done, above |
+| Search for digests of the rewritten files | Done; see the commit that adds this table |
