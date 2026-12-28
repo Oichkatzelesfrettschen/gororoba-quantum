@@ -804,6 +804,7 @@ differs from it only in the `cd_core.py` digest.
 | [simulation-cost-levers.md](runbooks/simulation-cost-levers.md) | planner, ghost replay and package costs |
 | [compute-flags.md](runbooks/compute-flags.md) | pre-run flag review: memory caps, threads and solver options for Singular and msolve |
 | [quantum-run-performance.md](runbooks/quantum-run-performance.md) | the Python that plans, simulates and records an IBM run: cost of each function, the setting to use under load, and what remains open |
+| [python-style-and-libraries.md](runbooks/python-style-and-libraries.md) | how Python here gets its speed: the parts of the dry-run speedup, ten style rules, and what to import, set and record for each library |
 | [library-flags.md](runbooks/library-flags.md) | per-library flags: BLAS threads, Aer, JAX, torch, sympy, FLINT, cvxpy and executable options, verified against the installed packages |
 
 ### Packages and tools
