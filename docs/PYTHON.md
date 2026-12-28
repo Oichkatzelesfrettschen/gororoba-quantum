@@ -196,6 +196,21 @@ many also run under `-O`, so a check raises explicitly instead of using
 `assert`.
 
 
+## TESS execution profiles
+
+The [signed search measurements](evidence/tess-tglc-star-model/background-box-size/velocity/SIGNED.md)
+separate projection, frame reads and device scoring. Set the process
+limit before importing NumPy. Start with three workers for these
+three detector files and one OpenMP and OpenBLAS thread per worker.
+Keep the native SIMD and BLAS dispatch. Measure a serial control on
+the same files and compare the complete outputs. Use a single device
+owner for fused scoring. Its gathers and reductions do not call Qiskit.
+
+For the CCD 4 orbit fit, import the external REBOUND package before
+adding the repository module directory. A spawned process inherits
+the parent search path and can resolve the local `rebound.py` first.
+Check for `rebound.Simulation` in each worker before starting a fit.
+
 ## Inventory reconciliation
 
 Source: package metadata and imports read on the compute workstation and the build host on 2026-11-28 (single reads), and PyPI `Requires-Dist` and `Requires-Python` fields read the same day. Versions stay in the manifests; this section names packages and the conflicts between manifests.
