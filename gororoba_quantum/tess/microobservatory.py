@@ -15,7 +15,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.signal import fftconvolve
 
 from parallel import ordered_map
-from tess.archive_photometry import aperture
+from tess.archive_photometry import aperture, aperture_geometry
 
 
 def utc(value):
@@ -90,8 +90,7 @@ def measure(image, seeds, ceiling):
         raise ValueError("inconsistent centroid")
     if np.min(np.linalg.norm(xy - np.roll(xy, 1, axis=0), axis=1)) <= 16:
         raise ValueError("overlapping stamps")
-    y, x = np.mgrid[-8:9, -8:9]
-    col, row = np.rint(xy).astype(int).T[:, :, None] + np.stack([x.ravel(), y.ravel()])[:, None, :]
+    col, row, _, _ = aperture_geometry(xy)
     stamp = image[row, col]
     if not np.isfinite(stamp).all() or stamp.max() >= ceiling:
         raise ValueError("invalid or clipped stamp")
@@ -111,7 +110,8 @@ def reduce_frame(member, *, reference, identity, seeds, ceiling):
         shift, score = translation(pattern(image), reference)
         result.update(shift=shift.tolist(), score=score)
         xy, flux = measure(image, seeds + shift, ceiling)
-        result.update(xy=xy.tolist(), flux=flux.tolist())
+        wide, _ = aperture(image, xy, radius=4.5)
+        result.update(xy=xy.tolist(), flux=flux.tolist(), wide_flux=wide.tolist())
     except ValueError as exc:
         result["rejection"] = str(exc)
     return result
@@ -124,11 +124,8 @@ def detector_support(hours, centers, edges):
     inner = (t[used] >= edges[1]) & (t[used] < edges[2])
     target = inner[:, None] & (np.arange(3) == 0)
     xy = np.asarray(centers)[used].reshape(-1, 2)
-    y, x = np.mgrid[-8:9, -8:9]
-    col, row = np.rint(xy).astype(int).T[:, :, None] + np.stack([x.ravel(), y.ravel()])[:, None, :]
-    r2 = (col - xy[:, :1]) ** 2 + (row - xy[:, 1:]) ** 2
+    col, row, source, sky = aperture_geometry(xy)
     pixel = 650 * row + col
-    source, sky = r2 <= 9, (r2 >= 25) & (r2 <= 64)
     selected = target.reshape(-1, 1)
     core = np.unique(pixel[selected & source])
     return dict(
@@ -203,6 +200,14 @@ def analyze(path, digest, seeds, ceiling, boundaries):
     edges = [(utc(v) - times[0]).total_seconds() / 3600 for v in boundaries]
     summary = contrasts(hours, [r["flux"] for r in good], edges)
     summary["support"] = detector_support(hours, [r["xy"] for r in good], edges)
+    wide_flux = np.asarray([r["wide_flux"] for r in good])
+    if np.all(wide_flux > 0):
+        wide = contrasts(hours, wide_flux, edges)
+        for r, values in zip(good, wide.pop("log_residuals"), strict=True):
+            r["wide_log_residuals"] = values
+        summary["wide_aperture"] = wide
+    else:
+        summary["wide_aperture"] = {"unavailable": "nonpositive flux on primary support"}
     residuals = summary.pop("log_residuals")
     for r, values in zip(good, residuals, strict=True):
         r["log_residuals"] = values

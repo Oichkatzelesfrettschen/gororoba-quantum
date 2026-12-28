@@ -7,19 +7,25 @@ from pathlib import Path
 import numpy as np
 
 
-def aperture(data, xy, border=0):
-    """Sum finite complete radius-three apertures. Require at least half of each local sky annulus."""
+def aperture_geometry(xy, radius=3):
+    """Select pixel centers in a source disk and a disjoint five-to-eight pixel sky annulus."""
+    if not 0 < radius < 5:
+        raise ValueError("source radius must be positive and inside the sky annulus")
     if not np.isfinite(xy).all():
         raise ValueError("nonfinite projection")
     y, x = np.mgrid[-8:9, -8:9]
     col = np.rint(xy[:, 0]).astype(int)[:, None] + x.ravel()
     row = np.rint(xy[:, 1]).astype(int)[:, None] + y.ravel()
     r2 = (col - xy[:, :1]) ** 2 + (row - xy[:, 1:]) ** 2
+    return col, row, r2 <= radius**2, (r2 >= 25) & (r2 <= 64)
+
+
+def aperture(data, xy, border=0, *, radius=3):
+    """Sum complete apertures, requiring at least half of each local sky annulus."""
+    col, row, source, ring = aperture_geometry(xy, radius)
     valid = (col >= border) & (col < data.shape[1] - border) & (row >= border) & (row < data.shape[0] - border)
     samples = data[np.where(valid, row, 0), np.where(valid, col, 0)].astype(float)
     valid &= np.isfinite(samples)
-    source = r2 <= 9
-    ring = (r2 >= 25) & (r2 <= 64)
     count = (ring & valid).sum(axis=1)
     keep = (~source | valid).all(axis=1) & (2 * count >= ring.sum(axis=1))
     flux = np.full(len(xy), np.nan)

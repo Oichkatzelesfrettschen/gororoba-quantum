@@ -29,6 +29,15 @@ class Registration(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "core"):
                 mo.measure(self.image, self.xy, 4095)
 
+    def test_wings_and_sky_separation(self):
+        self.image[31, 35] += 400
+        core, _ = mo.aperture(self.image, self.xy)
+        wide, _ = mo.aperture(self.image, self.xy, radius=4.5)
+        np.testing.assert_equal(wide - core, [400, 0, 0])
+        for invalid in (0, -1, 5, np.nan):
+            with self.assertRaises(ValueError):
+                mo.aperture(self.image, self.xy, radius=invalid)
+
     def test_bad_geometry(self):
         for seeds in (self.xy - 25, self.xy[[0, 1, 1]], self.xy + 10):
             with self.assertRaises(ValueError):

@@ -25,7 +25,9 @@ neutral hydrogen near 1420 MHz. The optical image axes here both measure positio
 The [CfA overview](https://mo-www.cfa.harvard.edu/OWN/pdf/MicroObservatory_Overview.pdf)
 describes five six-inch reflectors, sites in Massachusetts, Arizona and Chile,
 and 650 by 500 pixel images. The [target menu](https://mo-www.cfa.harvard.edu/cgi-bin/OWN/Own.pl)
-sets actual availability. Choose a listed object, camera, recommended exposure
+lists the Crab Nebula, Rosette, Delta Cephei and SS Cygni among its choices.
+Menu presence alone does not establish visibility at a particular site and time.
+Choose a listed object, camera, recommended exposure
 and filter. A submitted email request enters the overnight queue. Weather and
 target visibility limit delivery. Save FITS promptly. The overview gives three
 weeks and the [directory description](https://mo-www.cfa.harvard.edu/OWN/) gives
@@ -83,7 +85,7 @@ a timing publication.
 Registration uses linear cross-correlation on the smoothed, clipped field.
 The 0.25 peak minimum and 0.9 rival fraction are sample-specific quality cuts.
 A nine-pixel-wide patch refines each center. A 17 by 17 stamp tests clipping.
-A failed star rejects the triplet. Inspect the shifts and centroid tracks for
+A failed star rejects the triplet. Failure in the reference frame stops the run. Inspect the shifts and centroid tracks for
 rotation, confusion or hot pixels before interpreting the residuals.
 The algorithm assumes isolated stars and translation. It performs neither
 flat-field nor dark-frame calibration. Verify those separately on new inputs.
@@ -95,7 +97,7 @@ F = sum(counts) - N median(sky), with sky radii 5 through 8 pixels.
 A residual sky error e enters as -Ne. For an ideal source
 F_i = g(t) q_i(t) S_i(t), log(F_T/F_A) cancels common throughput g.
 Color extinction, blending, position-dependent sensitivity and aperture
-losses enter the star-specific q. A common additive offset survives.
+losses enter the star-specific q. An unremoved additive offset generally survives.
 Five magnitudes span a factor 100, so the coefficient is -5/log10(100) = -2.5.
 For natural logs it is -2.5/ln(10), about -1.086.
 
@@ -141,6 +143,26 @@ footprint can mimic the ensemble drop. A change to the raw pixels can also
 move sky estimates and centroids. The [synthetic control](../../../tests/test_microobservatory.py)
 demonstrates the degeneracy at the flux layer only. The observation supplies
 no measurement of such a gain defect.
+
+### Aperture sensitivity
+
+The 05:06:42 UTC exposure has the lowest primary target log residual
+(-0.07332). A post hoc measurement widens all three disks to 4.5 pixels at
+the same centers, holding the sky annuli and frame set fixed. The target
+counts rise from 5694 to 6307. The preceding and following wide counts
+are 6326 and 6268. The wide log residual is -0.02085. Differential
+aperture loss can explain much of this excursion. A tracking cause remains
+unverified. The wider ensemble drop is 2.171% and A/B changes by 0.399%.
+The wider aperture recovers more light but increases the comparison
+contrast. Both estimates use the same photons.
+
+Keep the primary estimate. Omitting each exposure in turn and calling
+`contrasts` again gives an ensemble drop range of 1.999% to 2.178%.
+This is an influence diagnostic, not a confidence interval. The record's
+`wide_flux`, `wide_log_residuals` and `wide_aperture` fields carry the
+second calculation. The support counts refer to the primary disks.
+The replay uses Python 3.14.10, NumPy 2.5.5, SciPy 1.18.1 and Astropy
+8.0.3. A second replay with the pinned NumPy 2.5.4 produces byte-identical JSON.
 
 ## Roadmap and acceptance tests
 
