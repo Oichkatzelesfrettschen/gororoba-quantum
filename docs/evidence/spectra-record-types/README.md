@@ -44,19 +44,21 @@ The true slope is 15 percent per 1000 Angstrom. The solar-like shape of R3 is a 
 ## Stated errors against scatter
 
 The median stated error over the standard deviation of the measured values (`*_median_error` over `*_spread`, or
-`median_error` over `spread`, in `record.json`). The tests compute the same ratios on 200 draws of seed value 2.
+`median_error` over `spread`, in `record.json`), over 500 trials.
 
-| Quantity | Record, 500 trials | Tests, 200 trials |
-| --- | --- | --- |
-| line energy | 0.87 | 0.849 |
-| line flux | 0.98 | 1.030 |
-| band depth | 1.02 | 0.954 |
-| band center | 1.02 | 0.992 |
-| slope | 1.00 | 1.056 |
+| Quantity | Ratio |
+| --- | --- |
+| line energy | 0.87 |
+| line flux | 0.98 |
+| band depth | 1.02 |
+| band center | 1.02 |
+| slope | 1.00 |
 
-E1 predicts 0.85 to 1.15 and fails for line energy in the tests: the stated energy error runs 13 to 15 percent small.
-E2 predicts that errors times 1.25 or 0.8 leave the range. It fails for line energy, where a factor 1.25 stays inside,
-and holds for the other four. A test keeps the energy case as an expected failure. The cause is not examined.
+E1 predicts 0.85 to 1.15 and fails for line energy on the 200 draws of the tests, where
+`test_the_stated_energy_error_matches_the_scatter` is an expected failure. The energy ratio does not separate stated
+errors that run small from a few estimates far from the truth that widen the standard deviation. E2 predicts that
+errors times 1.25 or 0.8 leave the range. It fails for line energy, where a factor 1.25 stays inside, and holds for the
+other four.
 
 ## One public file
 
@@ -64,7 +66,7 @@ and holds for the other four. A test keeps the energy case as an expected failur
 Data System, DOI 10.26033/fj1d-vb37 (the archive's citation). A web search summary reports that the US data catalog
 labels the data set US government public domain; the catalog entry does not load here, and the archive's resource page
 and bundle description state no license. The survey divided it by the solar analog
-HD 28099, as the row for this spectrum in the bundle's parameter table (`ccd_spectra_param_table_tab`, sha256
+HD 28099, as the row for this spectrum in the bundle's parameter table (sha256
 `62b5ea59d52e41bfd7d6d7faba014557608ce3ca6f4cc4835cb48b3d9816eb71`) states; the bundle description names it
 Hyades 64. `public_reflectance.py` reads the downloaded file, which stays outside the repository, and
 writes `public.json` with the file's sha256.

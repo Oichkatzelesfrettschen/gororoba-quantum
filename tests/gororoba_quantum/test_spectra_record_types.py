@@ -65,7 +65,9 @@ def test_stated_errors_match_the_scatter_of_the_estimates(
             raise AssertionError((name, factor, ratio))
 
 
-@pytest.mark.xfail(strict=True, reason="prediction E1 fails: the stated line-energy error runs small on these draws")
+@pytest.mark.xfail(
+    strict=True, reason="prediction E1 fails: the line-energy ratio falls below the range on these draws"
+)
 def test_the_stated_energy_error_matches_the_scatter(
     counts_result: dict[str, Any], reflectance_result: dict[str, Any]
 ) -> None:
