@@ -795,6 +795,22 @@
             }
           ],
           "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
+        },
+        {
+          "result": "Revalidated: main adds a label-shift campaign to live_run.py and leaves the measurement-sequence path unchanged; tests/test_msq_envelope.py passes over the current file; the hosted review is not repeated.",
+          "observed_at": "2026-12-28T01:20:58+00:00",
+          "revision": "815a63915f5ae6c51110cf5f5c88bbfe596ebdfa",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/live_run.py",
+              "sha256": "cc0c8bd186a8d673219d090fc1db046dfd8c9498a15a42d9bf80da165b11fabe"
+            },
+            {
+              "ref": "results/live/2026-10-29T195407.901803Z/record.json",
+              "sha256": "f46f8b03150a1fb3cb40f63617e1102eb5b2491096ebdfe48a816ebb3c5f3921"
+            }
+          ],
+          "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
         }
       ]
     },
