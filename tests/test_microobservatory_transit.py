@@ -1,5 +1,8 @@
 """Calibrated CCD regions, UTC conversion and independent transit controls."""
 
+import os
+import subprocess
+import sys
 import unittest
 from datetime import UTC, datetime, timedelta
 
@@ -41,6 +44,38 @@ class Detector(unittest.TestCase):
 
 
 class Transit(unittest.TestCase):
+    def test_profile_imports_only_numeric_stack(self):
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                "import sys; from tess.transit_profile import profile; "
+                "profile(0, .15, 6, .1, 2, 120, (.4, .2)); "
+                "sys.exit(bool({'scipy.optimize', 'astropy.coordinates'} & sys.modules.keys()))",
+            ],
+            env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+            check=True,
+        )
+
+    def test_quadrature_order_and_reuse(self):
+        from tess.transit_profile import _quadrature
+
+        _quadrature.cache_clear()
+        z = np.linspace(0, 1.2, 101)
+        args = (z, 0.15, (0.4, 0.2))
+        expected = occulted(*args)
+        occulted(*args, order=64)
+        np.testing.assert_array_equal(expected, occulted(*args, order=np.int64(32)))
+        self.assertEqual(_quadrature.cache_info().misses, 2)
+        self.assertEqual(_quadrature.cache_info().hits, 1)
+        for values in _quadrature(32):
+            with self.assertRaises(ValueError):
+                values[0] = 0
+        for order in (0, -1, 1.5, True):
+            with self.assertRaises((TypeError, ValueError)):
+                occulted(*args, order=order)
+
     def test_uniform_disk_and_contacts(self):
         k = 0.15
         z = np.array([0, 0.05, 0.15, 0.5, 1 - k, 1 + k, 1.2])

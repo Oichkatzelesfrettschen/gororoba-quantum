@@ -43,11 +43,12 @@ ROLES = {
     "hyprat": "Exact rational CD coefficients, generalized signs, annihilators and regular representations.",
     "python-flint": "Exact rational/modular matrix rank and kernel certificates; defines no CD table.",
     "pyadic": "Finite-field and finite-precision p-adic coefficients; a separate arithmetic experiment.",
-    "numpy": "Arrays, paired-channel probabilities and FFT reference arithmetic.",
-    "scipy": "Matrix exponentiation, linear algebra, integration and uncertainty estimates.",
+    "astropy": "FITS images and light curves, observer coordinates, barycentric time and physical constants.",
+    "numpy": "Arrays, paired-channel probabilities, FFT reference arithmetic and transit quadrature.",
+    "scipy": "Matrix exponentiation, linear algebra, integration, bounded transit fits and uncertainty estimates.",
     "sympy": "Exact operator identities and symbolic certificates.",
-    "qiskit": "Circuits, native synthesis, topology placement and operator verification.",
-    "qiskit-aer": "Ideal/noise circuit simulation; provider/routing approval rules apply to submitted jobs.",
+    "qiskit": "Circuits, transpiler process control, native synthesis, topology placement and operator verification.",
+    "qiskit-aer": "Ideal and noisy simulation, CPU statevectors. Submitted jobs require provider and routing approval.",
     "qiskit-ibm-runtime": "IBM execution and result collection through the approved-record runner.",
     "perceval-quandela": "Photonic meshes, local SLOS/Naive checks and approved Quandela execution.",
     "exqalibur": "Compiled photonic simulator and mesh backend; preserve binary distribution constraints.",
@@ -598,7 +599,7 @@ def inventory(prior: dict[str, Any] | None = None) -> dict[str, Any]:
                 "qualification": "admit only the documented API and declared convention; installation is not a run",
             }
         )
-    return {
+    record: dict[str, Any] = {
         "schema": "hypercomplex-library-inventory-v1",
         "coverage_counts": {
             "distributions": len(rows),
@@ -623,6 +624,8 @@ def inventory(prior: dict[str, Any] | None = None) -> dict[str, Any]:
             "and algebra-candidate notes, plus retained provider PyPI records"
         ),
     }
+    check_import_projection(record, roots, local_modules)
+    return record
 
 
 def markdown(record: dict[str, Any]) -> str:
@@ -716,7 +719,6 @@ def main() -> int:
         )
     check_inventory_denominator(record, ROOT)
     check_execution_coverage(record, ROOT)
-    check_import_coverage(record, ROOT)
     arguments.out.mkdir(parents=True, exist_ok=True)
     (arguments.out / "libraries.json").write_text(json.dumps(record, indent=1) + "\n")
     (arguments.out / "libraries.md").write_text(markdown(record))

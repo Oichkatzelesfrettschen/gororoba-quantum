@@ -9,6 +9,28 @@ profile. The [window contrast](README.md) measures a different average.
 The independent visits test recurrence. They share one TESS pipeline and
 cannot validate Cecilia's gain or absolute clock.
 
+## Identification and prior observations
+
+HAT-P-32 b is a known hot Jupiter in the Milky Way, in the direction of
+[Andromeda](https://exo.mast.stsci.edu/exomast_planet.html?planet=HAT-P-32b).
+The [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/overview/HAT-P-32)
+places its host at 02h 04m 10.26s, +46° 41′ 16.26″, about 289 pc
+(943 light-years) away. Lowercase b denotes the planet. Uppercase B
+denotes the companion star.
+
+[Hartman et al. (2011)](https://arxiv.org/abs/1106.1212) report the
+discovery and a period of 2.150008 days. [Fowler et al., page 4](https://arxiv.org/pdf/2007.13381#page=4)
+include December 20, 2017 among 43 MicroObservatory transits. Their
+epoch 1042 and cycle 857 here identify the same event with different
+cycle origins. Both centers use BJD TDB. Subtracting their printed
+2458107.7118 from 2458107.7118586265 and multiplying by 86,400 gives
+about +5 seconds. Their last printed decimal spans 8.64 seconds and
+their quoted uncertainty of 0.0014 days equals 121 seconds. This
+agreement identifies the event. It cannot establish five-second clock
+accuracy or independent observations of that night. The TESS visits
+test recurrence at a known period. They add evidence about model
+sensitivity and timing precision without establishing a new planet.
+
 ## Inputs and replay
 
 Use the [sample archive and environment](README.md#replay-and-audit).
