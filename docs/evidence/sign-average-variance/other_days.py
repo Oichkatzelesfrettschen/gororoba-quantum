@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -29,10 +30,15 @@ def job(run):
     first, second = (t_out[mode] for mode in PAIR)
     if "iterations" not in results:  # a job that failed at the provider
         return None
-    raw, divided = [], []
+    raw, divided, meshes = [], [], []
     for setting, entry in zip(manifest["settings"], results["iterations"], strict=True):
         if not entry.get("counts") or setting["ideal_selected_E0"] != 0.5:
             continue
+        lit = tuple(k for k, value in enumerate(setting["column"]) if abs(complex(*value)) > 1e-9)
+        bound = entry["iteration"]
+        if lit != PAIR or any(bound[k] != setting[k] for k in ("circuit_params", "compilation_seed")):
+            raise ValueError(f"{run.name}: a setting has other modes or another iteration")
+        meshes.append(entry["result_fields"]["computed_circuit"])
         a = b = 0
         for outcome, count in entry["counts"].items():
             clicks = [int(v) for v in outcome.strip("|>").split(",")]
@@ -46,6 +52,7 @@ def job(run):
     return {
         "job": run.name[:18],
         "meshes": len(raw),
+        "mesh_set": hashlib.sha256("".join(sorted(meshes)).encode()).hexdigest()[:8],
         "predicted_shift": round(first / (first + second) - 0.5, 4),
         "raw": round(sum(raw) / len(raw), 4),
         "divided": round(sum(divided) / len(divided), 4),
@@ -59,8 +66,11 @@ def main():
     runs = sorted(p for p in RUNS.glob("*-qpu_belenos-bdsc_*") if "qualification" not in p.name)
     rows = [r for r in map(job, runs) if r]
     fit, r = slope([(row["predicted_shift"], row["raw"]) for row in rows])
+    share = 0.5 + sum(row["raw"] for row in rows) / len(rows)
     record = {
         "jobs": rows,
+        "mesh_sets": len({row["mesh_set"] for row in rows}),
+        "ratio_of_the_modes": round(share / (1 - share), 2),
         "slope": round(fit, 2),
         "correlation": round(r, 2),
         "rms_raw": round(rms([row["raw"] for row in rows]), 4),

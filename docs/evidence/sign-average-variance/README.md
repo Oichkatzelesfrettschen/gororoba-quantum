@@ -16,7 +16,7 @@ are one group average, and no map carries a channel of one program to a covarian
 
 | Program | Diagonal, in the mean | Off the diagonal, in the spread | Status |
 |---|---|---|---|
-| A_5 | the norm of a | the nullity of L_a, for two-term operands | proved below |
+| A_5 | the norm of a | the nullity of L_a, for operands e_i +- e_j | proved below |
 | IBM | errors that no frame removes, share 0.025 | coherent error at first order, share 0.975 | measured, [job of 2026-12-27](../../../results/live/2026-12-27T044443.777443Z/RESULT.md) |
 | TESS | variance of single bins, 0.17 to 0.23 | correlation of bins along a track, 0.77 to 0.83 | computed here, exploratory |
 | Belenos | error that all meshes of a block share, 0.31 +- 0.11, largely tied to the output modes | error that a new mesh redraws | computed here, exploratory |
@@ -38,10 +38,12 @@ an automorphism e_p -> chi(p) e_p, which carries the all-ones vector to any othe
   as every basis state. Neither input family separates nullity 0 from nullity 16. The basis half is on record
   ([photonic checks](../a5-photonic-crosschecks/README.md), [shuffle
   null](../tess-tglc-star-model/cd-shuffle-null/README.md)); a search of docs/ for the Walsh half found none.
-- Graph states do see it. A state with random CZ phases on n qubits has the four-point averages of random signs on the
-  pairs that S joins, so its variance is 16 N too: 0 failures over all 120 pairs of dimension 16 and all 496 of
-  dimension 32, each over every graph. A device test of a two-term kernel that does not know the kernel can use such
-  states. Z frames on |+> cannot show a kernel; a prepared kernel vector does, and needs the kernel in advance.
+- Graph states do see it. Over all states with CZ phases the variance is 16 N too, checked for every operand e_i +-
+  e_j of dimensions 16 and 32 over every graph (1,232 operands, 0 failures). The four-point averages match those of
+  random signs, but a two-point average is 1 on pairs of basis states with at most one excitation each, so a proof for
+  all dimensions needs S to miss those pairs, which is open. A device test of a two-term kernel that does not know the
+  kernel can use such states. Z frames on |+> cannot show a kernel; a prepared kernel vector does, and needs the
+  kernel in advance.
 - Finite check: 0 of 248 Walsh vectors fail at dimensions 8 to 128. On a sign table with random signs all 248 fail, so
   the law belongs to the Cayley-Dickson signs. That check ran after the variance of zero was seen.
 
@@ -56,8 +58,9 @@ addition.
 
 - A4 failed: among the 16 four-term operands tried, equal variance goes with equal nullity (256, 768 and 1792 for 4, 8
   and 16). The factor 16 is lost there. Two operands outside those 16 break the pattern: e_1+e_2+e_3+e_10 in dimension
-  16 has variance 128 with nullity 0, and e_1+e_10+e_20+e_31 in dimension 32 has 1024 with 12. So the spread reads the
-  nullity of two-term operands only, and the hardware cases with four terms cannot use it.
+  16 has variance 128 with nullity 0, and e_1+e_10+e_20+e_31 in dimension 32 has 1024 with 12. Unequal weights break
+  it too: e_1 + 2 e_10 has variance 256 with nullity 0. So the spread reads the nullity of operands e_i +- e_j only,
+  and the hardware cases with four terms cannot use it.
 
 ## Result 2: TESS offset tracks scatter because bins correlate
 
@@ -74,10 +77,12 @@ addition.
 - A sign-flip null of any orthogonal family reads the third column, so it understates the scatter of these tracks by a
   factor of 2.1 to 2.4. The scores on record divide by the scatter of the offset tracks, which holds both parts, so
   none of them changes. The docstring of `walsh_hadamard_null_calibration` already limits it to independent bins.
-- Pairs of bins at most one day apart hold 0.89 to 1.19 of the full scatter. A null that permutes blocks of bins
-  therefore needs blocks longer than a day, 8 bins. This reading was chosen after the shares were seen.
-- On record before: a lag-one correlation of 0.60 per pixel, and a larger spread for slow tracks ([track
-  scale](../tess-tglc-star-model/track-scale/RESULT.md)). New here: the share of it in forced photometry.
+- Pairs of bins at most one day apart, each bin with itself included, hold 0.89 to 1.19 of the full scatter. A null
+  that permutes blocks of bins therefore needs blocks longer than a day, 8 bins. This reading was chosen after the
+  shares were seen.
+- On record before: a lag-one correlation of 0.60 per pixel, and a larger spread for slow tracks ([detection
+  budget](../tess-tglc-star-model/detection-budget.md), [track scale](../tess-tglc-star-model/track-scale/RESULT.md)).
+  New here: the share of it in forced photometry.
 - hypothesis: the day is the time a track takes to cross the residual of one star. Falsifier: it does not shorten in
   proportion to the speed of the track.
 
@@ -98,23 +103,25 @@ so their counts are raw.
 | each mode divided by its `t_out` | 0.0008 +- 0.0005 | 0.0007 +- 0.0008 | 0.058 |
 | divided by `t_out` in reversed mode order | 0.0065 +- 0.0026 | -0.0006 +- 0.0013 | 0.096 |
 
-- D1 and D2 hold. The transmission of the output modes, read at submission, takes off about 70 percent of the shared
-  error with no fitted number. Over 28 slots the raw error follows the predicted one with slope 0.80 +- 0.15 and
-  correlation 0.71.
+- D1 and D2 hold on the pooled blocks, and the two readings of `t_out` disagree. For the 10 blocks under the later
+  reading the shared part falls from 0.0023 to 0.0000; for the 4 blocks of the first job it falls from 0.0041 to
+  0.0029 only, 28 percent. The pooled 70 percent describes neither. Over 28 slots the raw error follows the predicted
+  one with slope 0.80 +- 0.15 and correlation 0.71.
 - The spread over meshes within a slot stays (0.053 raw, 0.054 divided). New seeds average that part out, and more
   seeds never touch the other.
-- Part E tests the division on 16 jobs of 2026-10-22 to 2026-10-24, 16 meshes each, for the share between modes 0 and
-  12. E2 holds: the rms error of the job means falls from 0.097 to 0.047. E1 fails: the slope on the predicted shift
-  is 0.06, not near 1.
+- Part E tests the division on 16 jobs of 2026-10-22 to 2026-10-24, for the share between modes 0 and 12. They rerun
+  two fixed sets of 16 meshes, so they repeat in time and not over meshes. E2 holds: the rms error of the job means
+  falls from 0.097 to 0.047. E1 fails: the slope on the predicted shift is 0.06, not near 1.
 - The raw error stays between 0.092 and 0.104 in all 16 jobs, while the shift that `t_out` predicts moves between
   0.025 and 0.094. The error of this pair is steady and the calibration reading is not. The division has the right
   sign and adds the scatter of the reading.
-- Part E reads one pair of modes, and a fixed error of the chip would look the same there as a fixed efficiency.
+- Part E reads one pair of modes and two mesh sets, so a fixed error of the chip or of the compiled circuits would
+  look the same as a fixed efficiency. The contrast in time does not depend on that choice.
 - hypothesis: a ratio of the two modes measured once from counts (1.48 here) corrects later jobs better than the
   `t_out` of the day. Falsifier: on jobs of another week the fixed ratio leaves a larger rms error than the division.
-- The [per-seed claim](../quandela/noise-model/README.md) keeps its spread. The "placement component" it leaves open
-  is largely this one. The comparison of packed and swapped layouts in that case has not been scored again with the
-  division.
+- The [per-seed claim](../quandela/noise-model/README.md) keeps its spread. The placement component that the
+  [case](../../design/belenos-mode-swap-interleaved-case.md) leaves open may be this one. The comparison of packed and
+  swapped layouts in that case has not been scored again with the division.
 - Limits of part D: one day (2026-10-31) and two readings of `t_out`. The fourteen blocks share slots, so the errors
   are likely too small. On 2026-10-23 the plan record missed most of a change of the modes 16 to 23
   ([residuals](../hardware-residuals/tuna-quandela/REPORT.md)), so the division is as good as the calibration is
@@ -124,15 +131,17 @@ so their counts are raw.
 
 Exploratory: a reader of this record found it in the retained arrays, and `gap_bins.py` replays it.
 
-| Score arrays | Offset median, all bins | Without the ten bins after each gap | Without any other ten bins in a row |
+| Score arrays | Offset median, all bins | Without the ten bins after the gap | Without any other ten bins in a row |
 |---|---:|---:|---:|
 | 2010 WD81, sector 59 | -12.71 | 0.85 | -13.91 to -12.17 |
 | sector 59, four background samples a side | -13.11 | 0.80 | -15.15 to -13.05 |
 | sector 19 | -0.56 | -0.42 | -1.05 to -0.19 |
-| sector 73 | -0.97 | -1.15 | -1.29 to -0.37 |
+| sector 73 | -0.97 | -1.11 | -1.26 to -0.47 |
 | ED138, sector 39 | -1.37 | -1.44 | -1.71 to -0.66 |
 | ED138, sector 66 | -0.71 | 0.34 | -1.27 to 0.21 |
 
+- Only bins that hold data count. ED138 in sector 66 also moves just past its control range, by 1.05, against 13.56 in
+  sector 59.
 - The scatter of the sector 59 offset tracks falls from 12.33 to 3.40 with the same cut. The rule of four background
   samples ([its results](../tess-tglc-star-model/gls-gap-results.md)) keeps these bins: background lags run from 1.5
   to 5 days on each side, so they reach across the gap of 1.44 days and take the left side from before it.

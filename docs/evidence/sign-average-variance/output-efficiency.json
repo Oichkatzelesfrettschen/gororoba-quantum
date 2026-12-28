@@ -10,6 +10,18 @@
    "shared_part": 0.00093,
    "error": 0.00093
   },
+  "same_slot_by_reading": [
+   {
+    "blocks": 4,
+    "shared_part": 0.00405,
+    "error": 0.00161
+   },
+   {
+    "blocks": 10,
+    "shared_part": 0.00231,
+    "error": 0.00082
+   }
+  ],
   "mean_error": 0.026,
   "rms_error": 0.0731
  },
@@ -24,6 +36,18 @@
    "shared_part": 0.00073,
    "error": 0.00079
   },
+  "same_slot_by_reading": [
+   {
+    "blocks": 4,
+    "shared_part": 0.00292,
+    "error": 0.00088
+   },
+   {
+    "blocks": 10,
+    "shared_part": -1e-05,
+    "error": 0.00019
+   }
+  ],
   "mean_error": 0.0117,
   "rms_error": 0.0577
  },
@@ -38,6 +62,18 @@
    "shared_part": -0.00061,
    "error": 0.00129
   },
+  "same_slot_by_reading": [
+   {
+    "blocks": 4,
+    "shared_part": 0.00663,
+    "error": 0.0023
+   },
+   {
+    "blocks": 10,
+    "shared_part": 0.00644,
+    "error": 0.00357
+   }
+  ],
   "mean_error": 0.0283,
   "rms_error": 0.0956
  },

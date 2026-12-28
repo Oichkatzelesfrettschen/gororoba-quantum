@@ -16,7 +16,7 @@ from seed_average import RUNS, swap  # noqa: E402
 
 def halves(order):
     """Error of the share of each half block, by block, layout and mesh; order picks how t_out meets the modes."""
-    pooled = defaultdict(lambda: [0.0, 0.0])
+    pooled, reading = defaultdict(lambda: [0.0, 0.0]), {}
     for run in swap.load_runs(sorted(RUNS.glob("*-qpu_belenos-belenos_mode_swap_interleaved-job-*"))):
         manifest, plan = run["manifest"], json.loads((run["run"] / "submission.json").read_text())
         if manifest["mitigations"] != []:
@@ -33,6 +33,8 @@ def halves(order):
                 if block["p_algebra"] != "1/2":
                     continue
                 low, roles = block["offset"], block["roles"]
+                if reading.setdefault((json.dumps(block["m"]), block["t"]), t_out) != t_out:
+                    raise ValueError("a block spans two readings of t_out")
                 cell = pooled[(json.dumps(block["m"]), block["t"]), setting["layout"], mesh]
                 for modes, count in clicks:
                     window = modes[low : low + len(roles)]
@@ -44,7 +46,15 @@ def halves(order):
     rows = defaultdict(list)
     for (key, layout, mesh), (hit, total) in sorted(pooled.items()):
         rows[key].append((layout, mesh, hit / total - 0.5))
-    return rows
+    return rows, reading
+
+
+def by_reading(rows, reading):
+    """The part of same-slot meshes for the blocks of each reading of t_out."""
+    groups = defaultdict(dict)
+    for key, block in rows.items():
+        groups[json.dumps(reading[key])][key] = block
+    return [seed_average.by_slot(groups[k])["same_slot"] for k in sorted(groups, key=lambda k: len(groups[k]))]
 
 
 def slope(points):
@@ -83,14 +93,15 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     record, blocks = {}, {order: halves(order) for order in ("none", "t_out", "reversed")}
-    for order, rows in blocks.items():
+    for order, (rows, reading) in blocks.items():
         errors = [e for block in rows.values() for _, _, e in block]
         record[order] = {
             **seed_average.by_slot(rows),
+            "same_slot_by_reading": by_reading(rows, reading),
             "mean_error": round(sum(errors) / len(errors), 4),
             "rms_error": round((sum(e * e for e in errors) / len(errors)) ** 0.5, 4),
         }
-    record["slot_error_on_t_out"] = predicted(blocks["none"], blocks["t_out"])
+    record["slot_error_on_t_out"] = predicted(blocks["none"][0], blocks["t_out"][0])
     text = json.dumps(record, indent=1) + "\n"
     path = HERE / "output-efficiency.json"
     if args.check:

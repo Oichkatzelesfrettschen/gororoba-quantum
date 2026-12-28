@@ -44,6 +44,20 @@
    16
   ]
  },
+ "operands_outside_the_law": {
+  "e1+e2+e3+e10 in 16": {
+   "variance": 128,
+   "nullity": 0
+  },
+  "e1+e10+e20+e31 in 32": {
+   "variance": 1024,
+   "nullity": 12
+  },
+  "e1+2e10 in 16": {
+   "variance": 256,
+   "nullity": 0
+  }
+ },
  "walsh_vectors_without_the_norm_law": {
   "8": {
    "cayley_dickson": 0,
@@ -69,12 +83,12 @@
  "cz_phases": {
   "16": {
    "graph_states": 64,
-   "operands": 120,
+   "operands": 240,
    "failures": 0
   },
   "32": {
    "graph_states": 1024,
-   "operands": 496,
+   "operands": 992,
    "failures": 0
   }
  },

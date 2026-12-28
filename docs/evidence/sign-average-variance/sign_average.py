@@ -15,10 +15,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import cd_core  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 BINS = ROOT / "docs/evidence/tess-tglc-star-model/gls-bins"
 FIELDS = ("tno2-19", "tno2-59", "tno2-73", "ed138-39", "ed138-66")
 BLOCK = 14
+NORM_DIMS = (8, 16, 32, 64, 128)
 
 
 def signs(dim):
@@ -56,13 +58,15 @@ def walsh(dim):
     return np.array([[(-1) ** bin(i & j).count("1") for j in range(dim)] for i in range(dim)], dtype=np.int64)
 
 
-def two_term(dim):
+def two_term_part(item):
+    """Counts over both signs of e_i + s e_j for the pairs of one i."""
+    dim, i = item
     table, h = signs(dim), walsh(dim)
     checked = failures = blind = nonzero = walsh_differs = 0
     enumerated = None
     if dim <= 16:
         enumerated = 1 - 2 * ((np.arange(2**dim)[:, None] >> np.arange(dim)) & 1)
-    for (i, j), s in product(combinations(range(dim), 2), (1, -1)):
+    for j, s in product(range(i + 1, dim), (1, -1)):
         lmat = left(table, {i: 1, j: s})
         off = lmat.T @ lmat - 2 * np.eye(dim, dtype=np.int64)
         nullity = dim - rank(lmat)
@@ -78,10 +82,16 @@ def two_term(dim):
         nonzero += nullity > 0
         walsh_differs += bool(nullity > 0 and spread != 16 * nullity)
         blind += bool(nullity > 0 and spread == 0)
+    return checked, int(failures), int(nonzero), walsh_differs, blind
+
+
+def two_term(dim):
+    parts = ordered_map(two_term_part, [(dim, i) for i in range(dim - 1)])
+    checked, failures, nonzero, walsh_differs, blind = (sum(column) for column in zip(*parts, strict=True))
     return {
         "operands": checked,
         "failures": failures,
-        "enumerated_all_sign_vectors": enumerated is not None,
+        "enumerated_all_sign_vectors": dim <= 16,
         "with_kernel": nonzero,
         "walsh_variance_differs_from_16N": walsh_differs,
         "walsh_variance_zero": blind,
@@ -96,10 +106,10 @@ def random_table(dim):
     return table
 
 
-def norm_failures(table):
+def norm_failures(item):
     """Walsh vectors h whose map a -> a h is no multiple of an isometry."""
-    dim, k = len(table), np.arange(len(table))
-    failures = 0
+    dim, table = item[0], item[1](item[0])
+    k, failures = np.arange(dim), 0
     for h in walsh(dim):
         right = np.zeros((dim, dim), dtype=np.int64)
         for i in range(dim):
@@ -108,19 +118,32 @@ def norm_failures(table):
     return failures
 
 
-def cz_phases(bits, pairs):
-    """Operands whose mean or variance over all graph-state sign vectors differs from 2 dim and 16 N."""
+def cz_part(item):
+    """Operands e_i + s e_j of one i whose mean or variance over all graph states differs from 2 dim and 16 N."""
+    bits, i = item
     dim = 2**bits
     x = (np.arange(dim)[:, None] >> np.arange(bits)) & 1
-    edges = np.array([x[:, i] * x[:, j] for i, j in combinations(range(bits), 2)])
+    edges = np.array([x[:, p] * x[:, q] for p, q in combinations(range(bits), 2)])
     chosen = (np.arange(2 ** len(edges))[:, None] >> np.arange(len(edges))) & 1
     h, table = 1 - 2 * ((chosen @ edges) % 2), signs(dim)
     failures = 0
-    for i, j in pairs:
-        lmat = left(table, {i: 1, j: 1})
+    for j, s in product(range(i + 1, dim), (1, -1)):
+        lmat = left(table, {i: 1, j: s})
         values = ((h @ lmat.T) ** 2).sum(axis=1)
         failures += not (values.mean() == 2 * dim and values.var() == 16 * (dim - rank(lmat)))
-    return {"graph_states": len(h), "operands": len(pairs), "failures": failures}
+    return len(h), 2 * (dim - 1 - i), failures
+
+
+def cz_phases(bits):
+    parts = ordered_map(cz_part, [(bits, i) for i in range(2**bits - 1)])
+    return {"graph_states": parts[0][0], "operands": sum(p[1] for p in parts), "failures": sum(p[2] for p in parts)}
+
+
+def variance_and_nullity(dim, operand):
+    lmat = left(signs(dim), operand)
+    gram = lmat.T @ lmat
+    off = gram - np.diag(np.diag(gram))
+    return {"variance": int(2 * (off**2).sum()), "nullity": dim - rank(lmat)}
 
 
 def four_term():
@@ -199,17 +222,20 @@ def main():
     if args.self_test:
         self_test()
         return
+    norms = ordered_map(norm_failures, [(d, table) for table in (signs, random_table) for d in NORM_DIMS])
     record = {
         "two_term": {str(d): two_term(d) for d in (8, 16, 32, 64)},
         "four_term_nullities_by_variance": four_term(),
+        "operands_outside_the_law": {
+            "e1+e2+e3+e10 in 16": variance_and_nullity(16, {1: 1, 2: 1, 3: 1, 10: 1}),
+            "e1+e10+e20+e31 in 32": variance_and_nullity(32, {1: 1, 10: 1, 20: 1, 31: 1}),
+            "e1+2e10 in 16": variance_and_nullity(16, {1: 1, 10: 2}),
+        },
         "walsh_vectors_without_the_norm_law": {
-            str(d): {"cayley_dickson": norm_failures(signs(d)), "random_table": norm_failures(random_table(d))}
-            for d in (8, 16, 32, 64, 128)
+            str(d): {"cayley_dickson": plain, "random_table": random}
+            for d, plain, random in zip(NORM_DIMS, norms[: len(NORM_DIMS)], norms[len(NORM_DIMS) :], strict=True)
         },
-        "cz_phases": {
-            "16": cz_phases(4, list(combinations(range(16), 2))),
-            "32": cz_phases(5, list(combinations(range(32), 2))),
-        },
+        "cz_phases": {"16": cz_phases(4), "32": cz_phases(5)},
         "tess": {f: tess(f) for f in FIELDS},
     }
     text = json.dumps(record, indent=1) + "\n"

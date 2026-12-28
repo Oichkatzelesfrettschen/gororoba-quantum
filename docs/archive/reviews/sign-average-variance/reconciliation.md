@@ -46,6 +46,24 @@ finding below was checked against the data or the cited file before it was given
 | Advisor: an all-dark outcome contradicts the zero-state count of the mitigation-pair study | Refuted: that study counts listed outcomes with a count of 0, not the all-dark outcome |
 | Advisor: scope of the kernel test, four-term counterexamples, gap rule read from source, unscripted share, proof digest | Fixed: all five in the record |
 
+## Second pass, on the finished change
+
+agy (gemini-4-neon-high) read the change at 35f5efd39, reran each script and gave "fix first".
+
+| Finding | Disposition |
+|---|---|
+| Serial loops over independent operands take 25 s | Fixed: `ordered_map` over the first index |
+| The sector 73 cut removed bins without data, and two gaps met a one-window control | Fixed: bins without data are dropped first, and each gap has its own cut |
+| Division by `t_out` removes 28 percent under one of its two readings | Fixed: `same_slot_by_reading` in the record, and the text states both |
+| The error bars of 14 blocks ignore shared slots | Boundary: stated as likely too small; clustered by slot the reader finds the fall at about 2 standard errors |
+| The 16 jobs rerun two mesh sets | Fixed: counted in the record and stated as the limit of part E |
+| `other_days.py` pairs settings by position and trusts the mode pair | Fixed: circuit, seed and lit modes are checked for each setting |
+| A 17th job with an empty list, 2026-10-21, is left out | Boundary: part E names 2026-10-22 to 2026-10-24; the reader finds a raw error of 0.096 there, in line with the rest |
+| Two citations name the wrong file; three numbers have no script | Fixed: both links, and the numbers are in the JSON records |
+| The proof commit differs from the pin of this repository | Refuted: a citation names its own commit and digest, and that commit is on main of gororoba-math |
+| Unequal weights break the variance law; the graph-state law is unproved in general; the sign s = -1 was not run | Fixed: scope, open step and both signs |
+| ED138 sector 39 reads 0.73 without partly empty bins | Boundary: inside its error of 0.07 |
+
 ## State of the run
 
 The agy launcher reported a changed tree. The change was in the shared git configuration, written by other sessions;
