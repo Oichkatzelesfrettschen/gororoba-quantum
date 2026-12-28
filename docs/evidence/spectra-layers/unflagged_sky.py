@@ -8,6 +8,7 @@ The rules are in the addendum of predictions-sky-and-repeats.md.
   calibrate           the candidate thresholds: unflagged-calibration.json
   select              fresh catalog rows and the flag counts of the catalog: unflagged-rows.tsv, unflagged-counts.json
   fetch --data D      the fresh files
+  fresh-facts --data D  the same facts of the fresh files: fresh-facts.tsv
   scan --data D       the best fit of each class for each fresh file: fits-unflagged.tsv
   evaluate            the fresh test under the first and the candidate thresholds: unflagged-sky.json
   ship                copy the candidate to gororoba_quantum/spectra/calibration.json if the test passed
@@ -56,6 +57,7 @@ FACTS, CANDIDATE, ROWS, COUNTS, FITS, RESULT = (
         "unflagged-sky.json",
     )
 )
+FRESH_FACTS = HERE / "fresh-facts.tsv"
 MASKS = ("and_mask", "or_mask")
 BADSKYFIBER = 1 << 7  # SPPIXMASK: "Sky fiber shows extreme residuals"
 SAME_PLACE_ARCSEC = 2.0
@@ -82,9 +84,14 @@ def read_table(path: Path, numbers: tuple[str, ...]) -> list[Row]:
         return [row | {k: int(row[k]) for k in numbers} for row in csv.DictReader(text, delimiter="\t")]
 
 
-def facts() -> dict[Key, Row]:
+def facts(path: Path = FACTS) -> dict[Key, Row]:
     numbers = ("plate", "mjd", "fiber", "sky", "bad_every", "bad_any")
-    return {study.key(r): r for r in read_table(FACTS, numbers)}
+    return {study.key(r): r for r in read_table(path, numbers)}
+
+
+def write_facts(path: Path, data: Path, rows: list[Row]) -> None:
+    found = parallel.ordered_map(partial(fact_row, data), rows, min_items=2)
+    study.write_table(path, tuple(found[0]), found)
 
 
 def sphere(rows: list[Row]) -> np.ndarray:
@@ -295,14 +302,14 @@ def write_json(path: Path, record: Row) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    actions = ("facts", "calibrate", "select", "fetch", "scan", "evaluate", "ship")
+    actions = ("facts", "calibrate", "select", "fetch", "fresh-facts", "scan", "evaluate", "ship")
     parser.add_argument("action", choices=actions)
     parser.add_argument("--data", type=Path)
     args = parser.parse_args()
     if args.action == "facts":
-        earlier = study.catalog("calibration") + study.catalog("test")
-        rows = parallel.ordered_map(partial(fact_row, args.data), earlier, min_items=2)
-        study.write_table(FACTS, tuple(rows[0]), rows)
+        write_facts(FACTS, args.data, study.catalog("calibration") + study.catalog("test"))
+    elif args.action == "fresh-facts":
+        write_facts(FRESH_FACTS, args.data, fresh_rows())
     elif args.action == "calibrate":
         write_json(
             CANDIDATE, calibrate(study.fitted("calibration"), facts(), json.loads(study.CALIBRATION.read_text()))

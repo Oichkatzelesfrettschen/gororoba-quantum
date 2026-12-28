@@ -36,7 +36,9 @@ costs a science spectrum its class.
 **Rule.** A fiber with the bit in any exposure leaves the calibration, whatever its spectrum looks like. So does the one calibration fiber at the
 position of a test fiber. The rest of the rule is that of the third run, 2 fibers for each class, on 3992 fibers. The rule was
 pushed at `9b65bf1d7` and the fresh catalog rows at `3a1cef887`, before any fresh file was read. The
-thresholds without flagged fibers and their count on the first test were known by then. Items Q to U hold.
+thresholds without flagged fibers and their count on the first test were known by then. The commit of the answers, `845289fa7`, adds descriptive
+counts to the script (the counts at a threshold of 24, the expected count, the chance of none and the repeat pairs under the new thresholds) and changes no
+rule. Items Q to U hold.
 
 | Item | Prediction | Result | Verdict |
 | --- | --- | --- | --- |
@@ -95,7 +97,8 @@ In the 380 files read earlier ([mask-development.json](mask-development.json)):
   measure what their errors say; pixels without a flag read 0.83;
 - BRIGHTSKY pixels read 0.97. Dropping them recovers no more classes (16, 35 and 70 of 90 faint test spectra at three
   signal levels, against 17, 35 and 71 with them) and costs a file 191.5 pixels in the median, so they stay;
-- of the 26 bits that the table names, 11 set no good pixel in these files, BADSKYFIBER among them, so they were not tested here.
+- the file counts the good pixels of each of the 26 bits that the table names. A bit with a count of 0 there, as BADSKYFIBER, was not tested on
+  these files.
 
 **First thresholds.** The gain in chi-square that a class needed is 163.3 for a star, 178.9 for a galaxy and 213.5 for a quasar
 ([sky-calibration.json](sky-calibration.json)). Each leaves its class to 2 of 4000 calibration fibers. They lie far above
@@ -290,7 +293,8 @@ STUDY=docs/evidence/spectra-layers/unflagged_sky.py
 ```
 
 `file-facts.tsv` gives the position and photometric object of every earlier file, science and offset sets among them, so a test can show from the
-tables alone that no science object serves two sets. `calibrate` and `evaluate` read `file-facts.tsv` and `fits-unflagged.tsv`.
+tables alone that no science object serves two sets; 13 science files name no object, and there the position decides. `fresh-facts.tsv`, from the action
+`fresh-facts`, does the same for the fresh files. `calibrate` and `evaluate` read `file-facts.tsv` and `fits-unflagged.tsv`.
 
 The first run used Python 3.14.7, specutils 2.5.0, astropy 8.0.3, NumPy 2.5.4 and SciPy 1.18.1. The downloads take about
 21 MB.

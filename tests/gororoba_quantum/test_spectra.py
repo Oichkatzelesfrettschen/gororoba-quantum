@@ -496,6 +496,14 @@ def test_no_object_or_position_serves_two_sets() -> None:
         raise AssertionError("a fresh sky fiber lies on a plate read before")
     if any(module.study.key(r) in known or r["object"] in objects for r in fresh if r["class"] != "SKY"):
         raise AssertionError("a fresh spectrum or object was read before")
+    # 13 earlier science files name no object, so positions decide for them.
+    placed = module.facts(module.FRESH_FACTS)
+    if set(placed) != {module.study.key(r) for r in fresh}:
+        raise AssertionError("fresh-facts.tsv lists other files")
+    for is_sky in (0, 1):
+        sides = [[r for r in table.values() if r["sky"] == is_sky] for table in (placed, known)]
+        if any(module.near_any(*sides)) or not all(module.near_any(sides[0], sides[1] + sides[0][:1])[:1]):
+            raise AssertionError("a fresh file shares a position with an earlier one")
 
 
 def test_the_retained_fits_replay_the_calibration_and_the_verdicts() -> None:
