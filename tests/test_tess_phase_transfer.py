@@ -286,3 +286,46 @@ def test_pooled_scores():
     data["sites"][1]["controls"][0] += 0.01
     with pytest.raises(ValueError, match="pooled controls"):
         recount(data, PHASES)
+
+
+@pytest.mark.parametrize("outcome", ["detected", "below_threshold", "unplanted_alarm"])
+def test_audit_uses_native_bank_only_after_selection(monkeypatch, outcome):
+    """The bank starts with bin centers and ends with native positions and the reference."""
+    bins = list(range(12))
+    y, x = np.indices((25, 25))
+    f = np.broadcast_to(((x + y) % 5).astype(float), (12, 25, 25)).copy()
+    f[:, 12, 12] = 200
+    matched = bins, f, np.ones_like(f), np.full((1, 12, 2), 12.0)
+    monkeypatch.setattr(gv, "filtered", lambda *_: matched)
+    monkeypatch.setattr(gv.pt, "plant", lambda frames, *_: frames)
+    monkeypatch.setattr(gv.px, "combine", lambda frames, *_: frames[::2])
+    labels = np.repeat(bins, 2)
+    dt = np.r_[np.linspace(-1, 1, len(labels)), 0.0]
+    native = np.column_stack((28 + dt, 28 - dt))
+    bank = np.concatenate((np.full((12, 2), 12.0), native))[None]
+    frames = np.zeros((len(labels), 57, 57))
+    mask = np.ones((12, 57, 57), dtype=bool)
+    blank = dict(available=True, bins=bins, huber=dict(score=20 if outcome == "unplanted_alarm" else 0))
+    controls = [10.0 if outcome == "below_threshold" else 1.0] * 41
+    row = gv.measure_trial(
+        frames,
+        labels,
+        mask,
+        bins,
+        bank,
+        native[None],
+        blank,
+        controls,
+        dt,
+        {"common": LIMIT},
+        True,
+        phase.path_audit,
+        (0, 0.8),
+    )
+    require(row["outcome"] == outcome, "selection")
+    if outcome == "detected":
+        path = row["path"]
+        require(path["epochs"] == 24 and not row["native_supported"], "masked native support")
+        require(path["issued"]["max_error_px"] == path["issued"]["reference_error_px"] == 0, "native slice")
+    else:
+        require("path" not in row, "vetoed trial")
