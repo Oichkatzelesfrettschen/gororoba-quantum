@@ -62,3 +62,14 @@ its motion in proportion to its sky rate, so it needs a time error of offset / n
 ## Limits
 
 The season places share one reference orbit and one catalog. The kernel is round. Injected bodies are constant in brightness.
+
+## Addendum, 2026-12-28, after the places and the fits were read
+
+Departures of the code from the record. No prediction above changes.
+
+- A season's place takes the exact-time track of the exposure nearest the weighted mean time, not of that time itself.
+- A filter with no exposure of 3 stars or more takes the median width of the other filters (in the control only).
+- Fitters A and B differ in motion, planets, light time and telescope places. They share the residual, start, least squares, covariance and
+  element conversion, so "two fitters" covers the first four only.
+- Added after the opening and tied to no prediction: `plate.tsv`, the JPL elements, the daily-track time-error models, the control's chi-square
+  and the joint fit with an error floor.

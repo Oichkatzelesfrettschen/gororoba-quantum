@@ -4,8 +4,9 @@
 
 WORK holds mpc.tsv of po175_orbit_data.py; OUT holds places.tsv of po175_orbit_stack.py and receives the tables.
 Fitter A moves the body with the leapfrog and planet places of blind_s19_ccd4_astrometry.integrate; fitter B with
-REBOUND through second_fit.system and second_fit.places. Each has its own residual, start and solution. They share the
-table of observations, scipy's least squares and astropy's place of the Earth. The record is PREDICTIONS-po175-orbit.md.
+REBOUND through second_fit.system and second_fit.places. They differ in the motion, the planets, the light time and
+the code that places the telescopes. They share this file's residual, start, least squares, covariance and element
+conversion, the table of observations and astropy's place of the Earth. The record is PREDICTIONS-po175-orbit.md.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ import numpy as np
 from astropy.coordinates import EarthLocation, get_body_barycentric
 from astropy.time import Time
 from scipy.interpolate import CubicSpline
-from scipy.optimize import least_squares
+from scipy.optimize import brentq, least_squares
 from scipy.stats import chi2
 
 # before any import that puts gororoba_quantum on the path, which holds a rebound.py of its own
@@ -33,6 +34,8 @@ sys.path.insert(0, str(HERE / "blind-s19-ccd4" / "astrometry"))
 import blind_s19_ccd4_astrometry as a  # noqa: E402
 import blind_s19_ccd4_ps1_stack as q  # noqa: E402
 import second_fit as b  # noqa: E402
+
+import parallel  # noqa: E402
 
 AS = 180.0 * 3600.0 / math.pi
 FLOOR, UNREPORTED = 0.10, 0.30  # arcsec, the weights the record fixes for the published places
@@ -235,6 +238,75 @@ def timing(offset, sigma, rate):
     )
 
 
+def fit_one(task):
+    """One fitter on one set of observations, with its elements and their errors."""
+    fitter, obs = task
+    result = fit(fitter, obs)
+    result["elements"], result["errors"] = element_errors(fitter, result)
+    return result
+
+
+def control_floor(rows):
+    """The error floor, added in quadrature, at which the control's offsets give chi-square equal to their number."""
+    offset = np.array([float(r[f"offset_{axis}"]) for r in rows for axis in ("east", "north")])
+    sigma = np.array([float(r[f"sigma_{axis}"]) for r in rows for axis in ("east", "north")])
+
+    def excess(floor):
+        return float((offset**2 / (sigma**2 + floor**2)).sum()) - len(offset)
+
+    return float((offset**2 / sigma**2).sum()), len(offset), float(brentq(excess, 0.0, 1.0)) if excess(0.0) > 0 else 0.0
+
+
+def derived(out, results, ztf, ps1, jpl):
+    """What the results derive from the tables: changes, colors, the control, and after the opening a floor."""
+    rows: list[dict[str, str]] = []
+
+    def put(name, value, digits=4):
+        rows.append({"name": name, "value": f"{value:.{digits}g}"})
+
+    one, two = results["A", "ZTF"], results["A", "ZTF+PS1"]
+    for k, name in enumerate(ELEMENTS):
+        change = two["elements"][k] - one["elements"][k]
+        put(f"{name} change", change)
+        put(f"{name} change over ZTF error", change / one["errors"][k])
+        put(f"{name} error ratio", one["errors"][k] / two["errors"][k])
+        put(f"{name} JPL less ZTF over ZTF error", (jpl[name] - one["elements"][k]) / one["errors"][k])
+        for data in ("ZTF", "ZTF+PS1"):
+            gap = results["A", data]["elements"][k] - results["B", data]["elements"][k]
+            put(f"{name} A less B over error, {data}", gap / min(results[f, data]["errors"][k] for f in FITTERS))
+    mags = {r["band"]: (float(r["magnitude"]), float(r["error"])) for r in table(out / "photometry.tsv")}
+    for blue, red in (("g", "r"), ("r", "i"), ("i", "z")):
+        put(f"{blue}-{red}", mags[blue][0] - mags[red][0])
+        put(f"{blue}-{red} error", math.hypot(mags[blue][1], mags[red][1]))
+    control = [r for r in table(out / "places.tsv") if r["body"] == "xv50" and r["sigma_east"] != "nan"]
+    for label, chosen in (("all seasons", control), ("2010 to 2014", [r for r in control if r["season"] != "2009"])):
+        for axis in ("east", "north"):
+            put(f"control mean {axis}, {label}", float(np.mean([float(r[f"offset_{axis}"]) for r in chosen])))
+        value, count, floor = control_floor(chosen)
+        put(f"control chi-square, {label}", value)
+        put(f"control values, {label}", count)
+        put(f"control floor arcsec, {label}", floor)
+    later = [r for r in control if r["season"] != "2009"]
+    worst = max(later, key=lambda r: abs(float(r["offset_east"]) / float(r["sigma_east"])))
+    share = (float(worst["offset_east"]) / float(worst["sigma_east"])) ** 2
+    put("control largest term, season", float(worst["season"]))
+    put("control largest term, chi-square", share)
+    floor = control_floor(later)[2]
+    wide = [{**o, "se": math.hypot(o["se"], floor), "sn": math.hypot(o["sn"], floor)} for o in ps1]
+    loose = fit_one(("A", ztf + wide))
+    put("floored joint chi-square", loose["chi2"])
+    for k, name in enumerate(ELEMENTS):
+        put(f"{name} floored joint value", loose["elements"][k], 10)
+        put(f"{name} floored error ratio", one["errors"][k] / loose["errors"][k])
+    exposures = [r for r in table(out / "exposures.tsv") if r["body"] == "po175"]
+    for axis in ("east", "north"):
+        put(f"exact less daily track {axis}", -float(np.mean([float(r[f"spline_{axis}"]) for r in exposures])))
+    write(out / "derived.tsv", rows)
+    for r in rows:
+        if "control" in r["name"] or "floored" in r["name"]:
+            print(r["name"], r["value"])
+
+
 def main(work, out):
     ztf, ps1 = published(work / "mpc.tsv"), stacked(out / "places.tsv")
     if {o["station"] for o in ztf} != {"I41"}:
@@ -243,49 +315,50 @@ def main(work, out):
     write(out / "inputs.tsv", table(work / "inputs.tsv"))
     data = {"ZTF": ztf, "ZTF+PS1": ztf + ps1}
     orbit_rows, fit_rows, residual_rows, results = [], [], [], {}
-    for fitter in FITTERS:
-        for name, obs in data.items():
-            result = results[fitter, name] = fit(fitter, obs)
-            value, error = element_errors(fitter, result)
-            result["elements"], result["errors"] = value, error
-            dof = 2 * len(obs) - 6
-            part = {
-                d: float(
-                    ((result["residual"] / np.array([[o["se"], o["sn"]] for o in obs])) ** 2)[
-                        [o["data"] == d for o in obs]
-                    ].sum()
-                )
-                for d in ("ZTF", "PS1")
-            }
-            fit_rows.append(
-                {
-                    "fitter": fitter,
-                    "data": name,
-                    "places": len(obs),
-                    "chi2": f"{result['chi2']:.2f}",
-                    "dof": dof,
-                    "p": f"{chi2.sf(result['chi2'], dof):.3g}",
-                    "chi2_ZTF": f"{part['ZTF']:.2f}",
-                    "chi2_PS1": f"{part['PS1']:.2f}",
-                }
+    tasks = [(fitter, name) for fitter in FITTERS for name in data]
+    solved = parallel.ordered_map(fit_one, [(fitter, data[name]) for fitter, name in tasks], min_items=2)
+    for (fitter, name), result in zip(tasks, solved, strict=True):
+        obs = data[name]
+        results[fitter, name] = result
+        value, error = result["elements"], result["errors"]
+        dof = 2 * len(obs) - 6
+        part = {
+            d: float(
+                ((result["residual"] / np.array([[o["se"], o["sn"]] for o in obs])) ** 2)[
+                    [o["data"] == d for o in obs]
+                ].sum()
             )
-            orbit_rows += [
-                {"fitter": fitter, "data": name, "element": e, "value": f"{v:.7f}", "error": f"{s:.3g}"}
-                for e, v, s in zip(ELEMENTS, value, error, strict=True)
-            ]
-            residual_rows += [
-                {
-                    "fitter": fitter,
-                    "data": name,
-                    "source": o["data"],
-                    "mjd": f"{o['mjd']:.6f}",
-                    "east": f"{r[0]:.3f}",
-                    "north": f"{r[1]:.3f}",
-                    "sigma_east": f"{o['se']:.3f}",
-                    "sigma_north": f"{o['sn']:.3f}",
-                }
-                for o, r in zip(obs, result["residual"], strict=True)
-            ]
+            for d in ("ZTF", "PS1")
+        }
+        fit_rows.append(
+            {
+                "fitter": fitter,
+                "data": name,
+                "places": len(obs),
+                "chi2": f"{result['chi2']:.2f}",
+                "dof": dof,
+                "p": f"{chi2.sf(result['chi2'], dof):.3g}",
+                "chi2_ZTF": f"{part['ZTF']:.2f}",
+                "chi2_PS1": f"{part['PS1']:.2f}",
+            }
+        )
+        orbit_rows += [
+            {"fitter": fitter, "data": name, "element": e, "value": f"{v:.7f}", "error": f"{s:.3g}"}
+            for e, v, s in zip(ELEMENTS, value, error, strict=True)
+        ]
+        residual_rows += [
+            {
+                "fitter": fitter,
+                "data": name,
+                "source": o["data"],
+                "mjd": f"{o['mjd']:.6f}",
+                "east": f"{r[0]:.3f}",
+                "north": f"{r[1]:.3f}",
+                "sigma_east": f"{o['se']:.3f}",
+                "sigma_north": f"{o['sn']:.3f}",
+            }
+            for o, r in zip(obs, result["residual"], strict=True)
+        ]
     jpl = json.loads((work / "jpl-elements.json").read_text())
     orbit_rows += [
         {"fitter": "JPL", "data": "published", "element": e, "value": f"{jpl[e]:.7f}", "error": ""} for e in ELEMENTS
@@ -393,6 +466,7 @@ def main(work, out):
             sa, sb = results["A", name]["errors"][k], results["B", name]["errors"][k]
             one, two = results["A", name]["elements"][k], results["B", name]["elements"][k]
             print(f"  {e}: A {one:.7f} +- {sa:.2g}  B {two:.7f} +- {sb:.2g}  (A-B)/sigma {gap[k] / min(sa, sb):.3f}")
+    derived(out, results, ztf, ps1, jpl)
     print("A check by a.seasons.elements:", np.round(a.seasons.elements(results["A", "ZTF+PS1"]["state"]), 6).tolist())
 
 

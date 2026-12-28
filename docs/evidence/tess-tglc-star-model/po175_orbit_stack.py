@@ -301,9 +301,9 @@ def seasons_of(entries):
     return {y: [i for i, e in enumerate(entries) if e["season"] == y] for y in sorted({e["season"] for e in entries})}
 
 
-def measure(entries, maps, chosen, center):
+def measure(entries, maps, chosen, center, stacked=None):
     """One season's peak about center, with each exposure's numerator and weight there."""
-    top, weight = season_stack(entries, maps, chosen)
+    top, weight = stacked or season_stack(entries, maps, chosen)
     s, east, north, at = peak(top, weight, center)
     tops = np.array([maps[i][0][at] for i in chosen], float)
     weights = np.array([maps[i][1][at] for i in chosen], float)
@@ -313,6 +313,14 @@ def measure(entries, maps, chosen, center):
         / 2.3548
     )
     return {"S": s, "east": east, "north": north, "tops": tops, "weights": weights, "share": share, "sigma": sigma}
+
+
+def season_trials(task):
+    """The peaks about every planted body's cell in one season's stack."""
+    entries, maps, cells = task
+    chosen = list(range(len(entries)))
+    stacked = season_stack(entries, maps, chosen)
+    return [measure(entries, maps, chosen, cell, stacked) for cell in cells]
 
 
 def planted(entries, years, index):
@@ -436,48 +444,61 @@ def finish(rows, k):
     return rows
 
 
+def carried(places, mjd):
+    """Gaia places moved by their proper motion from 2016.0 to the date."""
+    ra, dec, pmra, pmdec = (np.array(places[k], float) for k in ("ra", "dec", "pmra", "pmdec"))
+    years = (mjd - 57388.5) / 365.25
+    return ra + pmra * years / 3.6e6 / np.cos(np.radians(dec)), dec + pmdec * years / 3.6e6
+
+
+def plate_row(task):
+    """Stars of one warp and its stacked image fitted on their raw pixels, each less its Gaia place."""
+    store, row, gaia = task
+    yy, xx = np.mgrid[-7:8, -7:8].astype(float)
+    ra, dec = carried(gaia, float(row["mjd"]))
+    g = np.array(gaia["phot_g_mean_mag"], float)
+    found: dict[str, list[tuple[float, float]]] = {"warp pixels": [], "stack pixels": []}
+    for kind, (_, name) in zip(found, ps1.cutouts(row), strict=True):
+        data, header = ps1.read_image(store / name)
+        wcs = header_wcs(header)
+        x, y = wcs.all_world2pix(ra, dec, 0)
+        for k in np.flatnonzero((g > 15.5) & (g < 18.5)):
+            i, j = round(float(y[k])), round(float(x[k]))
+            if not (10 <= i < data.shape[0] - 10 and 10 <= j < data.shape[1] - 10):
+                continue
+            stamp = data[i - 7 : i + 8, j - 7 : j + 8]
+            if not np.isfinite(stamp).all() or stamp[4:11, 4:11].max() <= np.median(stamp):
+                continue
+
+            def misfit(p, stamp=stamp):
+                bell = p[0] * np.exp(-((xx - p[1]) ** 2 + (yy - p[2]) ** 2) / (2 * p[3] ** 2))
+                return (p[4] + bell - stamp).ravel()
+
+            start = (stamp.max() - np.median(stamp), x[k] - j, y[k] - i, 2.0, np.median(stamp))
+            p = least_squares(misfit, start, x_scale="jac").x
+            if abs(p[1] - start[1]) > 3 or abs(p[2] - start[2]) > 3 or not 0.8 < abs(p[3]) < 5:
+                continue
+            at_ra, at_dec = wcs.all_pix2world(j + p[1], i + p[2], 0)
+            found[kind].append(sky_offset(float(at_ra), float(at_dec), ra[k], dec[k]))
+    return found
+
+
 def plate_check(cutouts, work, body):
-    """After the opening: where the image offset lives. Stars fitted on the raw pixels of warp and stacked image, and
-    the Pan-STARRS1 DR2 catalog places, each less Gaia (arcsec)."""
+    """After the opening: where the image offset lives. Stars on the raw pixels of warp and stacked image, and the
+    Pan-STARRS1 DR2 catalog places, each less Gaia (arcsec)."""
     gaia = json.loads((work / f"{body}-gaia.json").read_text())
     tables = json.loads((work / f"{body}-ps1.json").read_text())
+    tasks = [
+        (cutouts / "cutouts", r, gaia[f"{float(r['ra']):.3f}_{float(r['dec']):.3f}"])
+        for r in ps1.load_rows(cutouts, body)
+    ]
     found: dict[str, list[tuple[float, float]]] = {"warp pixels": [], "stack pixels": [], "DR2 catalog": []}
-    yy, xx = np.mgrid[-7:8, -7:8].astype(float)
-
-    def carried(key, mjd):
-        ra, dec, pmra, pmdec = (np.array(gaia[key][k], float) for k in ("ra", "dec", "pmra", "pmdec"))
-        years = (mjd - 57388.5) / 365.25
-        return ra + pmra * years / 3.6e6 / np.cos(np.radians(dec)), dec + pmdec * years / 3.6e6
-
-    for row in ps1.load_rows(cutouts, body):
-        key = f"{float(row['ra']):.3f}_{float(row['dec']):.3f}"
-        ra, dec = carried(key, float(row["mjd"]))
-        g = np.array(gaia[key]["phot_g_mean_mag"], float)
-        for kind, (_, name) in zip(("warp pixels", "stack pixels"), ps1.cutouts(row), strict=True):
-            data, header = ps1.read_image(cutouts / "cutouts" / name)
-            wcs = header_wcs(header)
-            x, y = wcs.all_world2pix(ra, dec, 0)
-            for k in np.flatnonzero((g > 15.5) & (g < 18.5)):
-                i, j = round(float(y[k])), round(float(x[k]))
-                if not (10 <= i < data.shape[0] - 10 and 10 <= j < data.shape[1] - 10):
-                    continue
-                stamp = data[i - 7 : i + 8, j - 7 : j + 8]
-                if not np.isfinite(stamp).all() or stamp[4:11, 4:11].max() <= np.median(stamp):
-                    continue
-
-                def misfit(p, stamp=stamp):
-                    bell = p[0] * np.exp(-((xx - p[1]) ** 2 + (yy - p[2]) ** 2) / (2 * p[3] ** 2))
-                    return (p[4] + bell - stamp).ravel()
-
-                start = (stamp.max() - np.median(stamp), x[k] - j, y[k] - i, 2.0, np.median(stamp))
-                p = least_squares(misfit, start, x_scale="jac").x
-                if abs(p[1] - start[1]) > 3 or abs(p[2] - start[2]) > 3 or not 0.8 < abs(p[3]) < 5:
-                    continue
-                at_ra, at_dec = wcs.all_pix2world(j + p[1], i + p[2], 0)
-                found[kind].append(sky_offset(float(at_ra), float(at_dec), ra[k], dec[k]))
+    for part in parallel.ordered_map(plate_row, tasks, min_items=2):
+        for kind, values in part.items():
+            found[kind] += values
     seen: set[tuple[float, float]] = set()
     for key, table in tables.items():
-        ra, dec = carried(key, 56000.0)  # about the middle of the survey
+        ra, dec = carried(gaia[key], 56000.0)  # about the middle of the survey
         for a, d in zip(table["raMean"], table["decMean"], strict=True):
             if (a, d) in seen or not len(ra):
                 continue
@@ -510,9 +531,11 @@ def main(cutouts, work, out):
     for name, index in (("calibrate", CALIBRATE), ("test", TEST)):
         planted_at = planted(entries, years, index)
         maps = injected_maps(store, entries, planted_at)
-        for year, chosen in years.items():
-            for k, (cell, at) in enumerate(zip(*planted_at[year], strict=True)):
-                m = measure(entries, maps, chosen, cell)
+        tasks = [
+            ([entries[i] for i in chosen], [maps[i] for i in chosen], planted_at[y][0]) for y, chosen in years.items()
+        ]
+        for year, found_in in zip(years, parallel.ordered_map(season_trials, tasks, min_items=2), strict=True):
+            for k, (at, m) in enumerate(zip(planted_at[year][1], found_in, strict=True)):
                 sets[name, year, k] = m
                 trials.append(
                     {
