@@ -47,3 +47,125 @@ waiting period. The [EXOTIC release data](https://github.com/rzellem/EXOTIC_samp
 allow offline analysis directly. Fowler et al. ([2007.13381v2](https://arxiv.org/abs/2007.13381v2))
 report 43 complete transits and a pulsating field star. That finding motivates
 a comparison check. It does not identify either selected comparison as variable.
+
+## Replay and audit
+
+Download [the tagged ZIP](https://codeload.github.com/rzellem/EXOTIC_sampledata/zip/refs/tags/1.0.0)
+as sample.zip. Run from the repository root with the scientific dependencies in
+[requirements.txt](../../../requirements.txt). The [predictions](PREDICTIONS.md)
+precede the window calculation. The [frame record](cecilia.json) contains
+derived measurements and input digests. Compare numerical outputs within
+floating-point tolerance and counts exactly.
+
+```sh
+export PYTHON=${PYTHON:-python3} PYTHONPATH=gororoba_quantum
+export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
+export GOROROBA_WORKERS=2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+"$PYTHON" -B -W error -m unittest discover -s tests -p test_microobservatory.py
+"$PYTHON" -B -W error -m tess.microobservatory sample.zip \
+  4e4f8747dbfedbebaa6dcb81a8009202e8941d0f20e6e972ea12f9fb01c22152 \
+  --xy 424 286 465 183 512 263 --ceiling 4095 \
+  --utc 2017-12-20T03:00Z 2017-12-20T04:00Z 2017-12-20T06:00Z 2017-12-20T07:00Z
+```
+
+[The reader](../../../gororoba_quantum/tess/microobservatory.py) accepts a local
+ZIP with 30 to 300 distinct .fit or .fits members. The first name in lexical
+order anchors the seeds. Use a single instrument, object, exposure, filter
+and scale. Metadata lists these in object, telescope, camera, band, seconds,
+arcseconds per pixel order. The reader requires unscaled 16-bit storage
+with codes in [0,4095]. The largest code is a conservative rejection
+threshold. A measured nonlinearity limit can require a lower ceiling.
+DATE-OBS plus half EXPTIME gives a nominal UTC midpoint after the explicit
+offset conversion. The clock accuracy and shutter delay remain uncalibrated.
+These times lack the barycentric correction and time-scale conversion for
+a timing publication.
+
+Registration uses linear cross-correlation on the smoothed, clipped field.
+The 0.25 peak minimum and 0.9 rival fraction are sample-specific quality cuts.
+A nine-pixel-wide patch refines each center. A 17 by 17 stamp tests clipping.
+A failed star rejects the triplet. Inspect the shifts and centroid tracks for
+rotation, confusion or hot pixels before interpreting the residuals.
+The algorithm assumes isolated stars and translation. It performs neither
+flat-field nor dark-frame calibration. Verify those separately on new inputs.
+
+## What the coefficients measure
+
+For a radius-three disk with N pixel centers, the estimate is
+F = sum(counts) - N median(sky), with sky radii 5 through 8 pixels.
+A residual sky error e enters as -Ne. For an ideal source
+F_i = g(t) q_i(t) S_i(t), log(F_T/F_A) cancels common throughput g.
+Color extinction, blending, position-dependent sensitivity and aperture
+losses enter the star-specific q. A common additive offset survives.
+Five magnitudes span a factor 100, so the coefficient is -5/log10(100) = -2.5.
+For natural logs it is -2.5/ln(10), about -1.086.
+
+For each log ratio y, let L and R denote the two outside windows and I the
+inner window. With bars denoting means, w = (t̄_I - t̄_L)/(t̄_R - t̄_L).
+The contrast c = ȳ_I - (1-w)ȳ_L - wȳ_R annihilates a constant and a linear
+drift exactly. Fractional drop is 1 - exp(c). Arithmetic on log ratios
+gives equal weights to A and B in the geometric reference. At every time,
+y_TA - y_TB = -y_AB. The same identity holds for c. Two target estimates
+and one comparison contrast therefore contain only two independent coordinates.
+
+### One known event
+
+The Cecilia sample has 142 accepted frames and zero rejects. The 29, 40 and
+33 selected frames leave 40 shoulder frames for inspection. The interpolation
+weight is 0.49097. The entries below are descriptive percentages.
+
+| Ratio | Linear baseline drop | Constant baseline drop | Outside log scatter times 100 |
+|---|---:|---:|---:|
+| Target / A | 1.999 | 1.939 | 0.953 |
+| Target / B | 2.259 | 2.229 | 0.950 |
+| A / B | 0.265 | 0.295 | 0.973 |
+| Target / geometric reference | 2.129 | 2.084 | 0.818 |
+
+The registered sign and comparison checks pass. The last column measures
+frame scatter with sample divisor n-1. Temporal correlation and shared-star
+noise prevent interpreting it as an uncertainty on c. Even a perfectly flat
+A/B permits a common change in A and B or a defect confined to the target.
+A fully interior opaque disk crossing a uniform star blocks
+πRp²/(πRstar²). A radius ratio 0.1 then gives 1%. Limb darkening, partial
+coverage, exposure averaging and contaminating light change the mapping.
+The window statistic alone gives neither a radius nor a fitted midtime.
+
+### Detector motion limits attribution
+
+The shift ends at (-273,18) pixels. An exploratory support check after the
+window comparison counts 673 distinct inner target core pixels. Zero appear
+in the other cores or their sky annuli across the three selected windows.
+Yet 635 also sample the inner target's own sky over the sequence.
+A claim of complete pixel isolation fails. At fixed centers in a model of
+source throughput after sky subtraction, a gain of 0.97871 on that target
+footprint can mimic the ensemble drop. A change to the raw pixels can also
+move sky estimates and centroids. The [synthetic control](../../../tests/test_microobservatory.py)
+demonstrates the degeneracy at the flux layer only. The observation supplies
+no measurement of such a gain defect.
+
+## Roadmap and acceptance tests
+
+1. **Detector response.** Bind bias, dark, linearity and flat exposures to the
+   same camera configuration. Inject constant sources along measured paths
+   before centroiding. Compare recovered contrast with control paths that
+   cross the same pixels outside transit. A repeatable position effect
+   comparable with the dip blocks astrophysical attribution.
+2. **Comparison stability.** With detector calibration, select additional
+   isolated stars by brightness and color outside the event. Freeze choices
+   before opening a held-out night. Rotate each reference into the target role.
+   Retain misses and measure block scatter at transit duration. A comparable
+   control dip invalidates that night's depth estimate.
+3. **Timing.** With verified shutter convention, location and coordinates,
+   convert midpoints to BJD_TDB and compare with an independent conversion.
+   Integrate a limb-darkened model over each exposure. Compare to
+   [EXOTIC](https://github.com/rzellem/EXOTIC) on identical frames and masks.
+   Test coverage with blind shifted injections and withhold timing when the
+   residuals exceed a predeclared uncertainty budget.
+4. **Independent nights.** Hold out entire nights and telescope identities.
+   Predict future events with T(E) = T0 + EP. Propagate variance as
+   V(T0) + 2E Cov(T0,P) + E² V(P). Compare observed residuals against
+   predictions made before the holdout. Count reused frames once.
+5. **Other products.** For a variable star, keep the same filter and test
+   period aliases against the observed cadence on separate nights. For
+   RGB, check alignment on unused stars. For angular sizes, verify pixel
+   scale on catalog pairs and report distance and boundary errors separately.
+   Each product needs its own calibration and evidence before release.
