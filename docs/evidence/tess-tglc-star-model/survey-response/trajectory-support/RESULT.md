@@ -1,0 +1,158 @@
+# Bright trajectories and missing pixels in Sector 19
+
+On the [second grid](repeat.json), 242 and 244 of 256 scheduled paths
+meet the position and velocity limits. Both assignments pass 90% on
+this CCD. Three blank alarms remove twelve trials per assignment.
+At site 47 the second motion falls below threshold at both widths
+only in the fixed assignment (ranks 3/42 and 4/42 versus 2/42 twice).
+Every detected path passes. The second grid has 61 perfect represented
+sites in each assignment and 60 and 61 perfect scheduled sites of 64.
+These are bright, local, synthetic sources on previously examined images.
+
+## What changed the tail?
+
+The [original fixed](../phase-fixed.json) and [exchanged](../phase-swapped.json)
+assignments each have 30 of 34 represented sites within the velocity limit.
+The minimum is 31. The guard compares the size of a fitted correction
+to the tolerated error. A correction from a poor seed can exceed the
+limit and still land near the truth. Across the two schedules the guard
+rejects seven valid fits that correct a miss. Five accepted corrections
+spoil a passing seed. The schedules share pixels.
+
+Keep the robust detector and its raw seed. Use all 56 bin means to
+estimate a continuous path. Center each pixel in time, remove row and
+column medians, then subtract its temporal median. Pixels missing in any
+bin contribute zero to the spatial medians and stay out of the fit.
+Divide residuals by temporal median absolute deviation times 1.4826,
+floored at the median scale over complete pixels. Fit within seven
+pixels of the seed path. The model has a two-coordinate displacement,
+a linear velocity correction, Gaussian flux and width. SciPy minimizes
+soft L1 loss at scale two with an analytic Jacobian and at most 40
+evaluations. A failed or boundary fit returns the raw path. Flux and
+width are nuisance parameters. The measured allocation of error across
+epochs does not calibrate a confidence ellipse.
+
+At the original component bounds the longer fit still misses three
+development trials. In a diagnostic on sites 21 (swapped, motion zero,
+width 1) and 33 (fixed, motion zero, both widths) extending position
+alone to ±3.5 pixels leaves the x velocity correction at −1.5 pixels/day.
+Extending velocity alone to ±3 permits interior corrections of −1.586,
+−1.573 and −1.575. The selected fit extends both bounds. The improvement
+also includes the longer time baseline, new nuisance model and loss.
+
+Score the original supporting native epochs, plus a separate reference
+point. Joint success requires detection, reference and maximum epoch
+error at most 1.5 pixels, and endpoint velocity error at most
+0.5568412831362575 pixels/day. A represented site has at least one
+detection. Every detected velocity there must pass. For a scheduled
+site count all four trials. Each phase changes the two motions'
+subpixel offsets by exchange. The table gives median and nearest-rank
+95th percentile of each detected path's maximum epoch error in pixels.
+The guarded column uses the earlier fit on the indicated support.
+
+| Grid | Phase | Raw | Guarded | Continuous | Joint / scheduled |
+|---|---|---|---|---|---|
+| [Development](development.json) | fixed | .623 / 1.126 | .154 / 1.184 | .048 / .169 | 136/144 |
+| Development | swapped | .548 / 1.055 | .154 / 1.219 | .043 / .133 | 136/144 |
+| [Transfer](transfer.json) | fixed | .625 / 1.113 | .155 / 1.101 | .052 / .175 | 244/256 |
+| Transfer | swapped | .554 / 1.374 | .190 / 1.071 | .050 / .152 | 244/256 |
+| Second | fixed | .919 / 1.204 | .142 / 1.135 | .060 / .166 | 242/256 |
+| Second | swapped | .690 / 1.444 | .147 / 1.353 | .061 / .165 | 244/256 |
+
+## What changed coverage?
+
+The initial transfer recovers 224/256 in each phase. Six sites fail
+the whole-window mask and two trigger blank alarms. Even flawless
+localization leaves the result seven hits below 231. The first transfer
+therefore becomes development data for the footprint rule.
+
+Only sites with insufficient geometric support take the alternate
+branch. It omits the surrounding spatial median box. A bin qualifies
+when every motion and translation retains at least half of the squared
+Gaussian kernel on supported pixels. This measures geometric support,
+not inverse variance. Keep at least 12 bins. Apply the same detector,
+geometry and extra mask to each of 41 controls. Require identical bin
+membership. Retain the inclusive rank and blank veto at 0.05. The
+unplanted control at the injection site is available in a paired
+experiment only. A blind survey cannot consult an empty copy of its sky.
+
+| Transfer site | Whole bins | Footprint bins | Outcome |
+|---|---:|---:|---|
+| 7 | 5 | 24 | recovered |
+| 14 | 0 | 5 | unavailable |
+| 15 | 5 | 24 | recovered |
+| 47 | 0 | 23 | recovered |
+| 54 | 0 | 24 | recovered |
+| 62 | 8 | 24 | recovered |
+
+This recovers five sites. The second grid uses the first 64 positions
+of the 300 blank study positions, in raster order. Those blanks had
+already been selected for screening. The positive trials transfer the
+revised rule on the same detector, with one additional supported site.
+The [remaining 236](blanks.json) complete the blank sample. On the
+original support 13 of 286 calibrated positions flag. The alternate
+branch adds 11 clear positions and leaves three unavailable. The combined
+13/297 measures local alarms. Eleven controls alone cannot resolve 5%.
+The shared 41 control scores at complete sites yield steps of 1/42.
+Even disjoint patches share exposures. The number of independent empty
+whole-detector searches here is zero. With independent representative
+fields and zero false alarms, the 95% upper limit is 1 − 0.05^(1/n).
+A limit below 1% needs at least 299 such fields.
+
+## Where does a completeness number fail?
+
+[Rice and Laughlin, section 4.7](https://doi.org/10.3847/PSJ/abc42c)
+vary brightness and path length with zero vertical shift and count
+ambiguous preexisting maxima. The paired blanks here veto such alarms.
+The local experiments add two projected velocity components. They use
+335 calibrated exposures before binning and background subtraction,
+fixed observed masks, no extra photon draw and two Gaussian widths.
+They omit upstream detector response and a global search for the center.
+
+The [first grid](population.json) crosses 16 sites on two low detector
+rows with 35, 46 and 58 au, east fractions ±0.18 and north fractions
+±0.31 of escape speed, two widths and four fluxes. Phase alternates
+by site. The [spread grid](spread.json) chooses 16 evenly spaced ranks
+of the 236 remaining blank locations and crosses both assignments at
+every site. All 16 qualify, one by the footprint rule. Each cell gives
+detections and joint hits per scheduled flux.
+
+| Electrons/s | Low rows / 384 | Spread / 768 |
+|---:|---:|---:|
+| 3.64 | 29 / 12 | 359 / 236 |
+| 7.28 | 213 / 182 | 640 / 603 |
+| 14.56 | 362 / 356 | 763 / 754 |
+| 29.12 | 384 / 384 | 768 / 768 |
+
+Faint spread sites range from 0 to 47 joint hits in 48. Changing phase
+switches 125 of 1,536 paired decisions across fluxes (73 fixed only,
+52 swapped only). The distance counts are 311, 309 and 314 of 512 on
+the low rows and 792, 788 and 781 of 1,024 on the spread grid. The
+prediction that off-bank 46 au ranks last fails to transfer. Speed
+scales with distance. The two grids change both site selection and
+phase coverage. A population average needs survey weights, real source
+profiles, detector diversity, linking and orbit identification.
+
+## Replay
+
+Run at the repository root with the pinned interpreter. DATA holds
+ffi/ and stage2/19/tess-vectors.json. The first 432 of 1,155 frames
+supply the 56 bins. Each chunk records the exposure and pixel digests.
+The [tests](../../../../../tests/test_tess_trajectory_support.py)
+recount ranks and injected phases. Reference comparisons allow 0.0001
+pixel for the inverse WCS iteration. At first-grid site 9, changing the
+projection batch changes the reference by about seven millionths of a
+pixel. Tightening the inverse tolerance to 1e-10 removes that difference.
+The replay preserves the original coordinate solver.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+. ./packaging/trajectory-support.conf
+cd gororoba_quantum
+for name in development transfer repeat population spread blanks
+do
+    "$PYTHON" -B -W error -m tess.trajectory_support "$name" --data "$DATA" |
+        cmp - "../docs/evidence/tess-tglc-star-model/survey-response/trajectory-support/$name.json"
+done
+```
