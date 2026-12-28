@@ -3,6 +3,7 @@
 import json
 import resource
 import time
+from pathlib import Path
 
 import numpy as np
 from qiskit import QuantumCircuit
@@ -39,6 +40,25 @@ def evaluate(sim, items):
     return np.column_stack([np.asarray(result.get_statevector(j)) for j in range(len(items))]) * np.sqrt(512)
 
 
+def sky_check(sim, signs):
+    data = json.loads(Path("night_blocks.json").read_text())
+    x = np.asarray(data["blocks"])
+    index = data["center"]
+    norms = np.linalg.norm(x, axis=0)
+    if x.shape != (9, 273) or not 0 <= index < x.shape[1] or not np.all(np.isfinite(norms) & (norms > 0)):
+        raise ValueError("invalid night blocks")
+    expected = signs @ x
+    observed = evaluate(sim, [circuit(col) for col in (x / norms).T]) * norms
+    np.testing.assert_allclose(observed, expected, rtol=0, atol=1e-12)
+
+    def ranks(scores):
+        return [int((v >= v[0]).sum()) for v in (scores[:, index], scores.max(axis=1))]
+
+    if ranks(observed.real) != ranks(expected):
+        raise ValueError("unstable ranks")
+    return dict(count=observed.size, error=float(abs(observed - expected).max()), ranks=ranks(observed.real))
+
+
 def run():
     x = np.sin(np.arange(1, 145).reshape(9, 16) * 0.43)
     x /= np.linalg.norm(x, axis=0)
@@ -73,6 +93,7 @@ def run():
     print(
         json.dumps(
             dict(
+                sky=sky_check(two, signs),
                 ms=timing,
                 median_ms={k: float(np.median(v)) for k, v in timing.items()},
                 error=errors,

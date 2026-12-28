@@ -1,4 +1,7 @@
 {
+  "assignments": 512,
+  "fixed_at_least": 3,
+  "maximum_at_least": 13,
   "counts": {
     "dec": [
       8,

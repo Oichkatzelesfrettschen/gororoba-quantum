@@ -55,6 +55,7 @@ refine.py	sky	repository	source	module
 signs.py	json	CPython	3.14.7	module
 signs.py	resource	CPython	3.14.7	module
 signs.py	time	CPython	3.14.7	module
+signs.py	pathlib	CPython	3.14.7	Path
 signs.py	numpy	numpy	2.5.4	module
 signs.py	qiskit	qiskit	2.6.2	QuantumCircuit
 signs.py	qiskit_aer	qiskit-aer	0.18.2	AerSimulator
@@ -67,3 +68,4 @@ visits.py	numpy	numpy	2.5.4	module
 visits.py	sky	repository	source	module
 visits.py	astropy.utils	astropy	8.0.3	iers
 visits.py	parallel	repository	source	module
+visits.py	tess.detector_controls	repository	source	sign_maxima

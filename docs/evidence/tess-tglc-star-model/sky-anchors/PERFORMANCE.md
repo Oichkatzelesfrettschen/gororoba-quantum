@@ -71,8 +71,8 @@ on that system and do not establish a speedup.
 | [depth.py](depth.py) | 4.041 | Map three cubes over two workers. Slice each cube once and reflect by reversed array views. |
 | [census.py](census.py) | 45.074 | Stream 20,000-row blocks in groups of eight. Factor repeated dates and rotate orbital bases once. Restrict the expensive sky projection to the cone. |
 | [refine.py](refine.py) | 1.327 | Interpolate arrays onto one common time grid. Check identities, uncertainty and simultaneous self-match. |
-| [visits.py](visits.py) | 5.104 | Filter each exposure once. Reuse sufficient statistics for displaced tracks and night omissions. |
-| [signs.py](signs.py) | 1.308 | Separate simulator startup and circuit construction from the warm kernel comparison. |
+| [visits.py](visits.py) | 3.746 | Filter each exposure once. Reuse sufficient statistics for displaced tracks and night omissions. |
+| [signs.py](signs.py) | 1.001 | Separate simulator startup and circuit construction from the warm kernel comparison. |
 
 ## Offline Qiskit check
 
@@ -85,10 +85,24 @@ measurement, routing or random inputs. Set the Aer experiment and
 thread limits to one or two. A limit need not equal actual concurrency.
 
 [Five warm rounds](signs.json) alternate order after warmup. Median
-serial calls take 8.719 ms. One batch takes 4.530 ms at one thread
-and 4.444 ms at two. The small difference between batches falls
+serial calls take 6.377 ms. One batch takes 3.668 ms at one thread
+and 3.693 ms at two. The small difference between batches falls
 within run variation. Multiplying a precomputed sign matrix takes
-0.00553 ms. These kernel times exclude sign-table and circuit
+0.00402 ms. These kernel times exclude sign-table and circuit
 construction. All 8,192 amplitudes agree within 1.38e-15, while
 reversing bit order gives maximum error 5.527. Keep the NumPy
 reduction for the sky search. The circuit verifies arithmetic only.
+
+A second batch loads all 273 [observed columns](night_blocks.json)
+after normalization and restores their norms after simulation.
+The largest discrepancy across 139,776 values is 3.59e-15.
+Both calculations give inclusive counts 3 and 13. Recheck the saved
+columns alone without the raw images from the repository root.
+
+~~~sh
+PYTHON=${PYTHON:-python3}
+export PYTHONPATH="$PWD/gororoba_quantum:$PWD"
+cd docs/evidence/tess-tglc-star-model/sky-anchors
+. ./profile.env
+"$PYTHON" -W error signs.py
+~~~

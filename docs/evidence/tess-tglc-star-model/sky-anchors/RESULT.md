@@ -121,6 +121,23 @@ and lack a mover mask. Spatial ranks do not give independent false-alarm
 trials. The red stack supplies neither a green-band chromatic test nor
 a precise independent position for submission.
 
+### What changes when the position is free?
+
+After opening the stack, keep weights fixed and multiply each of the
+[nine nightly contributions](night_blocks.json) by ±1 simultaneously
+over the 273 complete positions. Each entry is the nightly adjusted
+numerator divided by the square root of that column's total adjusted
+weight. Columns follow row-major grid order after the exposure cut.
+The center index starts at zero. Include ties and the original signs.
+
+Only 3 of 512 sums at the fixed prediction reach the observed value.
+For the maximum over all translations, 13 of 512 reach the observed
+maximum. Thus the two conditional ranks straddle 1%. An interpretation
+as a randomization test requires invariance under independent night
+sign changes. Shared references or persistent residuals can break it.
+The counts probe sensitivity to choosing a location after seeing the
+images. They cannot qualify the detector search.
+
 ## Which way does the disk point?
 
 For receding position angle θ east of north and inclination i, both

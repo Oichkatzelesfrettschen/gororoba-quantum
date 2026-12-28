@@ -10,6 +10,7 @@ import sky
 from astropy.utils import iers
 
 import parallel
+from tess.detector_controls import sign_maxima
 
 
 def inventory():
@@ -92,6 +93,15 @@ def run():
     complete = np.array([m[1][index] > 0 for m in maps]).all(0)
     if not complete[mid] or complete.sum() < 100:
         raise ValueError("insufficient full exposure support")
+    blocks = np.asarray(grids)[:, complete] / np.sqrt(q[complete])
+    center = int(complete[:mid].sum())
+    if len(blocks) != 9 or not np.isclose(blocks[:, center].sum(), home, rtol=0, atol=1e-12):
+        raise ValueError("inconsistent night support")
+    fixed = sign_maxima(blocks[:, center : center + 1])
+    maxima = sign_maxima(blocks)
+    with Path("night_blocks.json").open("x") as f:
+        json.dump(dict(center=center, blocks=blocks.tolist()), f, allow_nan=False)
+        f.write("\n")
     omit = (a[mid] - np.asarray(grids)[:, mid]) / np.sqrt(q[mid] - np.asarray(weights)[:, mid])
     inner = np.s_[half - 2 : half + 3, half - 2 : half + 3]
     fine = central[0] / np.sqrt(central[1])
@@ -103,6 +113,9 @@ def run():
     if len(score) < 100:
         raise ValueError("insufficient control tracks")
     return dict(
+        assignments=len(maxima),
+        fixed_at_least=int((fixed >= fixed[0]).sum()),
+        maximum_at_least=int((maxima >= maxima[0]).sum()),
         counts=counts,
         images=len(rows),
         night_scores=night_scores,
