@@ -641,7 +641,7 @@ def bright_mask(cube: np.ndarray, threshold: float, grow: int) -> np.ndarray:
     """The pixels whose median over the bins with data exceeds threshold e/s, grown by grow px (Chebyshev)."""
     from scipy.ndimage import maximum_filter
 
-    some = np.isfinite(cube).any(axis=0)
+    some = (~np.isnan(cube)).any(axis=0)
     median = np.full(cube.shape[1:], -np.inf)
     median[some] = np.nanmedian(cube[:, some], axis=0)
     bright = median > threshold
@@ -745,11 +745,15 @@ def clear_cmd(directory: Path, count: int) -> None:
 
 
 def read_places(path: Path) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
-    """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row."""
+    """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row. A table
+    that names a place twice is refused, as clear_cmd writes one when a pick keeps its registered place."""
     rows = [line.split("\t") for line in Path(path).read_text().splitlines()[1:]]
     if not rows:
         raise SystemExit(f"{path} holds no place")
-    return np.array([int(row[0]) for row in rows]), tuple((int(row[1]), int(row[2])) for row in rows)
+    places = tuple((int(row[1]), int(row[2])) for row in rows)
+    if len(set(places)) != len(places):
+        raise SystemExit(f"{path} names a place twice")
+    return np.array([int(row[0]) for row in rows]), places
 
 
 def low_counts(ranks: list[float]) -> tuple[int, int]:

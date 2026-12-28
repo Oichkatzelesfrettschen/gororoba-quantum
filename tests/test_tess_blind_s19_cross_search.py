@@ -407,6 +407,8 @@ class BundlePlacesTest(unittest.TestCase):
         cube[:, 0, 0] = 10.0
         self.assertFalse(cs.bright_mask(cube, 10.0, 1).any())
         self.assertEqual(np.argwhere(cs.bright_mask(cube, 9.0, 1)).tolist(), [[0, 0], [0, 1], [1, 0], [1, 1]])
+        cube[:, 3, 3] = np.inf
+        self.assertTrue(cs.bright_mask(cube, 9.0, 0)[3, 3])
         for threshold, grow in ((0.0, 1), (5.0, -1)):
             with self.assertRaisesRegex(SystemExit, "threshold above 0"):
                 cs.mask_cmd(Path("unread"), Path("unwritten"), threshold, grow)
@@ -445,6 +447,9 @@ class BundlePlacesTest(unittest.TestCase):
             self.assertEqual((members.tolist(), places), ([7], ((16, -2),)))
             table.write_text("member\tdx\tdy\n")
             with self.assertRaisesRegex(SystemExit, "holds no place"):
+                cs.read_places(table)
+            table.write_text("member\tdx\tdy\n3\t16\t0\n9\t16\t0\n")
+            with self.assertRaisesRegex(SystemExit, "names a place twice"):
                 cs.read_places(table)
         with self.assertRaisesRegex(SystemExit, "not both"):
             cs.inject1_cmd(Path("unread"), 0.3, 16, own=True, table=Path("unread"))
