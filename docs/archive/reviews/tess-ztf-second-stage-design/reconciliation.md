@@ -24,7 +24,19 @@ Each finding carries a disposition: survives (with the fix), refuted (with the e
 | N p counts the independent part alone when TESS selection correlates with residuals | survives: stated, with a class split the stack's prediction record must fix |
 | The cutout geometry had an unnamed padding and left fixed against per-image cutouts open | survives: one cutout per image on the reference track; the terms are named |
 
+## Last reviewer (on `dc2d2dbb6`)
+
+| Finding | Disposition |
+|---|---|
+| The named terms of the cutout sum to 872 px and 440 px, not 856 and 424 | survives: fixed, with 14.7 arcminutes and 0.43 to 0.51 GB |
+| Check 1's count of 2,000 cells is not known to exist, and neighboring cells share pixels | survives: the count is left to the computation, the error comes from a block jackknife, and the check is unread below 500 cells |
+| The pull request text overstated what the readers recomputed | survives: corrected |
+| No test ran on the branch | survives: the test of the module that names this directory ran |
+| The tail bars pool two nulls that differ | survives: stated as an assumption |
+| Check 3 should use the 3 by 3 blocks a small cutout holds | survives: rewritten |
+| No README sentence | survives: added |
+
 ## Read state
 
-The second seat of the free pair did not answer (its high variant had no route). No outside reader read the
-commit that resolves the second reader's findings.
+The second seat of the free pair did not answer (its high variant had no route). No outside reader other than
+the hosted round read the commits that resolve the second reader's and the last reviewer's findings.

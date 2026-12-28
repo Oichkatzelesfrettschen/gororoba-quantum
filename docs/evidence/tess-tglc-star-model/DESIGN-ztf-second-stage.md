@@ -54,7 +54,8 @@ screen with a Bonferroni bound over the admitted places.
   retained detections pass either (12.29 and 12.86). The cost in ZTF depth is 2.5 log10 of the ratio of bars:
   0.10 and 0.11 mag by the exponential tail, 0.08 and 0.07 by the Gumbel law. Either fit extrapolates from 161
   cells to a tail of 3.5e-4, and the two families differ by 0.2 to 0.3 in the bar; this is the weakest term of
-  the design.
+  the design. Pooling the offset and reversed cells for these fits is an assumption, since the two differ by
+  0.12 to 0.15 in their means.
 - **The two instruments are not fully independent.** A star residual, a galaxy, or a ghost of a bright star on
   the track is in both. The ZTF stack moves with the orbit over 100 days while a TESS peak spans 25, so a fixed
   source smears in the stack; the standard's point-source and two-halves tests carry that case, and about half
@@ -100,10 +101,10 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
   (median 7.6 to 7.8 MB), and their PSF files, which add under 1 MB.
 - **Geometry of a cutout.** One cutout per image, centered on the reference track at that image's time. By
   the code's constants the map's half-width is 320 px for 9 by 9 cells (4 cells of 72 px, a disc of 24 px and
-  8 px), and the rates move a sample by up to 96 px over 50 days; with 20 px for the PSF that is about 856 px
-  a side, 14.4 arcminutes and 2.9 MB uncompressed. 3 by 3 cells need about 424 px, so a cutout of 7.5
-  arcminutes at 0.8 MB holds them.
-- **Bytes with cutouts.** 0.41 to 0.49 GB a place at 14.4 arcminutes and 0.11 to 0.13 GB at 7.5. The archive
+  8 px), and the rates move a sample by up to 96 px over 50 days; with 20 px for the PSF that is 872 px a
+  side, 14.7 arcminutes and 3.0 MB uncompressed. 3 by 3 cells need 440 px (half-width 104 px), so a cutout of
+  7.5 arcminutes at 0.8 MB holds them.
+- **Bytes with cutouts.** 0.43 to 0.51 GB a place at 14.7 arcminutes and 0.11 to 0.13 GB at 7.5. The archive
   serves cutouts of science images, which the search of the (2015 AB309) region used
   ([ab309_ztf_region.py](ab309_ztf_region.py)); whether it serves cutouts of difference images is not
   verified, and science cutouts would need their own subtraction.
@@ -126,20 +127,23 @@ judged by the depth it certifies, not by that count.
 
 Each is exploratory until a prediction record fixes it; none reads a new image.
 
-1. **Does a fitted tail hold?** On the retained quadrants of one place, compute at least 2,000 null cells
-   (offsets beyond the 9 by 9 grid, where the quadrants cover them) and count the cells above the bar that each
-   fit, made on the first 161, puts at p = 0.01 and at p = 0.001. Each fit expects 20 and 2. Against a fit:
-   more than 29 or fewer than 12 at 0.01, or more than 6 at 0.001 (the two-sided 5 percent and the upper 0.5
-   percent Poisson bounds). A fit that passes is the design's tail; if both fail, the empirical bar of the
-   2,000 cells stands in, and by rank it reaches p = 0.05 / N only for N up to 100.
+1. **Does a fitted tail hold?** On the retained quadrants of one place, compute every offset cell of the 72 px
+   grid that the target's images also cover; the tracked tables do not give that count M, since it needs the
+   track on each image, and the 9 by 9 grid used 81 of them. Count the cells above the bar that each fit, made
+   on the first 161, puts at p = 0.01, where a fit expects 0.01 M. Neighboring cells share pixels away from
+   the middle of the window, so the count's error comes from a jackknife over blocks of 3 by 3 cells and not
+   from a Poisson law. Against a fit: an expected count more than two such errors from the count found. The
+   check is unread below M = 500. A fit that passes is the design's tail; if both fail, the empirical bar of
+   the M cells stands in, and by rank it reaches p = 0.05 / N only for N up to M / 20.
 2. **Does standardizing make places exchangeable?** Standardize the null cells of the three retained places by
    each place's own mean and sd, offset and reversed cells apart, and compare the laws pair by pair at
    0.05 / 3. Against a pooled null: any pair beyond that value. The test has little power in the far tail,
    which check 1 carries.
-3. **Do 17 cells suffice?** For the 64 injections at r 22.2 of each place, count those above the bar for p =
-   0.05 / 142 set from all 161 cells, then from 8 offset and 9 reversed cells drawn many times. Against the
-   small cutout: a median count over the draws more than 10 of 64 below the full-grid count, or a 5th to 95th
-   percentile spread wider than 16 of 64.
+3. **Do 17 cells suffice?** A small cutout holds the target cell's eight neighbors. For each of the nine 3 by
+   3 blocks of a retained grid, set the bar for p = 0.05 / 142 from the block's eight outer offset cells and
+   its nine reversed cells, and count the 64 injections at r 22.2 above it; compare with the count above the
+   bar set from all 161 cells. Against the small cutout: a median count over the blocks more than 10 of 64
+   below the full-grid count, or a range over the blocks wider than 16 of 64.
 4. **Does the metadata predictor hold on the third place?** Predict the depth of the control field from its
    frame table, with the color of 2007 XV50 in place of 0.65, and compare with its measured S at the
    catalogued magnitude. Against the predictor: an error above 0.3 mag.
