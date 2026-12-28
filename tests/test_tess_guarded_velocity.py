@@ -180,3 +180,19 @@ def test_time_median(n):
         expected = np.nanmedian(sample, axis=0)
         got = _time_median(sample)
         require(got.tobytes() == expected.tobytes() and before == sample.tobytes(), "median drift")
+
+
+def test_observer_import_restores_path(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    before = sys.path.copy()
+    monkeypatch.delitem(sys.modules, "blind_search_s19", raising=False)
+    try:
+        require(callable(gv.load_search().tess_positions) and sys.path == before, "observer path leak")
+        sys.modules["blind_search_s19"] = SimpleNamespace(__file__=__file__)
+        with pytest.raises(ValueError, match="unexpected observer"):
+            gv.load_search()
+        require(sys.path == before, "failed import leaked path")
+    finally:
+        sys.modules.pop("blind_search_s19", None)

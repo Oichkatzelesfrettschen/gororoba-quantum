@@ -137,6 +137,7 @@ def process(job):
         return dict(**meta, outcome="unavailable")
     require(null == detect(baseline, times, binned), "zero score changed")
     if old["available"] and old["bins"] == null["bins"]:
+        require(null["bins"] == list(range(16, 40)), "pooled control support")
         require(null["huber"] == old["huber"], "full blank changed")
     else:
         controls = []
@@ -208,6 +209,18 @@ def matched_scores(cals, times, wcs, xyz, selected, record, banks):
     return np.asarray(columns).T.tolist()
 
 
+def load_search():
+    """Restore import precedence even if the observer script inserts additional paths."""
+    before = sys.path.copy()
+    try:
+        sys.path.insert(0, str(mp.EVIDENCE))
+        search = importlib.import_module("blind_search_s19")
+        require(Path(search.__file__).resolve() == mp.EVIDENCE / "blind_search_s19.py", "unexpected observer module")
+        return search
+    finally:
+        sys.path[:] = before
+
+
 def replay(root, cohort, *, match_banks=False):
     check_spacing()
     sites = COHORTS[cohort]
@@ -220,16 +233,15 @@ def replay(root, cohort, *, match_banks=False):
     _, cals, _, calinputs = mp.read_pixels(root, sites=px.SITES)
     mp.require(calinputs == record["inputs"], "calibration identity")
     selected = [i for i, r in enumerate(record["nulls"]) if r["available"] and i not in px.HELD]
+    require(
+        len(selected) == 41 and all(record["nulls"][i]["bins"] == list(range(16, 40)) for i in selected), "control bins"
+    )
     controls = [record["nulls"][i]["huber"]["score"] for i in selected]
     times, cubes, wcs, inputs, epochs, frames = mp.read_pixels(root, sites=sites, retain=tuple(range(len(sites))))
     labels = np.repeat(np.arange(len(times)), [b["count"] for b in inputs["bins"]])
     t0 = (times[0] + times[-1]) / 2
     all_times = np.r_[times, epochs, t0]
-    sys.path.insert(0, str(mp.EVIDENCE))
-    try:
-        search = importlib.import_module("blind_search_s19")
-    finally:
-        sys.path.pop(0)
+    search = load_search()
     require(
         hashlib.sha256((root / "stage2/19/tess-vectors.json").read_bytes()).hexdigest() == record["vectors_sha256"],
         "vectors",

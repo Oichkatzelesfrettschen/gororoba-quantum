@@ -116,7 +116,9 @@ under each target's projected bank. It first recovers the original
 maxima on their own banks, then reuses each control's score and weight
 images. The original complete sites search 150, 175 or 200 distinct
 rounded paths. Every one of the 32 complete sites per schedule changes
-its control vector. All 288 classifications and all issued hit decisions
+its control vector. The blank rank changes at 14 and 15 complete sites,
+respectively. The second-highest score moves from 4.14193 to at most
+4.20591 and 4.17707, respectively. All 288 classifications and all issued hit decisions
 stay the same. This refutes the prediction of a changed eligibility
 decision on the second grid. The test holds the backgrounds fixed.
 It leaves sensitivity to the choice of backgrounds open.
