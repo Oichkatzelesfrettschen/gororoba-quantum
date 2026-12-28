@@ -45,13 +45,13 @@ an automorphism e_p -> chi(p) e_p, which carries the all-ones vector to any othe
   kernel can use such states. Z frames on |+> cannot show a kernel; a prepared kernel vector does, and needs the
   kernel in advance.
 - Finite check: 0 of 248 Walsh vectors fail at dimensions 8 to 128. On a sign table with random signs all 248 fail, so
-  the law belongs to the Cayley-Dickson signs. That check ran after the variance of zero was seen.
+  the law is no property of every sign table. That check ran after the variance of zero was seen.
 
 **For a two-term operand e_i + s e_j the spread over random signs reads the nullity: the variance is 16 N.** Write
-L_a^T L_a = 2 I + S. Both terms are signed permutations, so S joins k to k XOR i XOR j with entry 0 or 2 s, and S^2 is
-4 on the aligned coordinates and 0 elsewhere. Each aligned pair gives eigenvalues 2 and -2, hence one kernel vector.
-So trace(S^2) = 8 N. All 5,320 operands of dimensions 8 to 64 agree by exact rank, and those of dimensions 8 and 16
-also by all sign vectors. The count of aligned pairs and trace(S^2) = 8 N are theorems of gororoba-math already
+L_a^T L_a = 2 I + S. Both terms are signed permutations, so S joins k to k XOR i XOR j with entry 0, 2 or -2, and S^2
+is 4 on the aligned coordinates and 0 elsewhere. Each aligned pair gives eigenvalues 2 and -2, hence one kernel
+vector. So trace(S^2) = 8 N. All 5,320 operands of dimensions 8 to 64 agree by exact rank, and those of dimensions 8
+and 16 also by all sign vectors. The count of aligned pairs and trace(S^2) = 8 N are theorems of gororoba-math already
 (`Tower.sum_sq_anticommEntry_eq_finrank`, lean/GororobaMath/CayleyDickson/AnticommutatorNullity.lean at fc9b2143e,
 sha256 ef7afcab2ef5a072d1d7145c0aa758ac63bd434e235a71832d1cdfe9bbb7e8ad); the reading as a spread over inputs is the
 addition.
@@ -59,8 +59,8 @@ addition.
 - A4 failed: among the 16 four-term operands tried, equal variance goes with equal nullity (256, 768 and 1792 for 4, 8
   and 16). The factor 16 is lost there. Two operands outside those 16 break the pattern: e_1+e_2+e_3+e_10 in dimension
   16 has variance 128 with nullity 0, and e_1+e_10+e_20+e_31 in dimension 32 has 1024 with 12. Unequal weights break
-  it too: e_1 + 2 e_10 has variance 256 with nullity 0. So the spread reads the nullity of operands e_i +- e_j only,
-  and the hardware cases with four terms cannot use it.
+  it too: e_1 + 2 e_10 has variance 256 with nullity 0. So the reading of the nullity is claimed for operands e_i +-
+  e_j alone, and the hardware cases with four terms cannot use it.
 
 ## Result 2: TESS offset tracks scatter because bins correlate
 
@@ -72,6 +72,8 @@ addition.
 | ED138, sector 39 | 4.10 | 1.98 | 0.77 | 0.07 |
 | ED138, sector 66 | 5.39 | 2.30 | 0.82 | 0.03 |
 
+- The share counts covariance over the 84 tracks, so an offset common to all bins of a track counts as fully as a
+  short run of correlated bins. It says nothing about the distance in time; the one-day reading below does.
 - B1 holds and B2 fails: the share is near 0.8 in all five fields. Sector 59 is larger in size because of ten bins
   (Result 4).
 - A sign-flip null of any orthogonal family reads the third column, so it understates the scatter of these tracks by a
@@ -105,25 +107,28 @@ so their counts are raw.
 
 - D1 and D2 hold on the pooled blocks, and the two readings of `t_out` disagree. For the 10 blocks under the later
   reading the shared part falls from 0.0023 to 0.0000; for the 4 blocks of the first job it falls from 0.0041 to
-  0.0029 only, 28 percent. The pooled 70 percent describes neither. Over 28 slots the raw error follows the predicted
-  one with slope 0.80 +- 0.15 and correlation 0.71.
+  0.0029 only, 28 percent. The pooled 70 percent describes neither. The fall in those 4 blocks is 0.0011 +- 0.0010, so
+  it does not differ from none. The two groups also differ in blocks, jobs and shots, so the reading of `t_out` is not
+  shown to be the cause. Over 28 pairs of block and layout, on six output slots, the raw error follows the part that
+  the division takes off with slope 0.80 +- 0.15 and correlation 0.71.
 - The spread over meshes within a slot stays (0.053 raw, 0.054 divided). New seeds average that part out, and more
   seeds never touch the other.
 - Part E tests the division on 16 jobs of 2026-10-22 to 2026-10-24, for the share between modes 0 and 12. They rerun
   two fixed sets of 16 meshes, so they repeat in time and not over meshes. E2 holds: the rms error of the job means
   falls from 0.097 to 0.047. E1 fails: the slope on the predicted shift is 0.06, not near 1.
-- The raw error stays between 0.092 and 0.104 in all 16 jobs, while the shift that `t_out` predicts moves between
-  0.025 and 0.094. The error of this pair is steady and the calibration reading is not. The division has the right
+- The raw error stays between 0.0915 and 0.1042 in all 16 jobs, while the shift that `t_out` predicts moves between
+  0.0254 and 0.0939. The error of this pair is steady and the calibration reading is not. The division has the right
   sign and adds the scatter of the reading.
 - Part E reads one pair of modes and two mesh sets, so a fixed error of the chip or of the compiled circuits would
   look the same as a fixed efficiency. The contrast in time does not depend on that choice.
-- hypothesis: a ratio of the two modes measured once from counts (1.48 here) corrects later jobs better than the
-  `t_out` of the day. Falsifier: on jobs of another week the fixed ratio leaves a larger rms error than the division.
+- hypothesis: a ratio of the two modes measured once from counts (1.48 is the mean of these jobs) corrects later jobs
+  better than the `t_out` of the day. Falsifier: on jobs of another week the fixed ratio leaves a larger rms error
+  than the division.
 - The [per-seed claim](../quandela/noise-model/README.md) keeps its spread. The placement component that the
   [case](../../design/belenos-mode-swap-interleaved-case.md) leaves open may be this one. The comparison of packed and
   swapped layouts in that case has not been scored again with the division.
 - Limits of part D: one day (2026-10-31) and two readings of `t_out`. The fourteen blocks share slots, so the errors
-  are likely too small. On 2026-10-23 the plan record missed most of a change of the modes 16 to 23
+  are likely too small. In other jobs, of 2026-10-23, the plan record missed most of a change of the modes 16 to 23
   ([residuals](../hardware-residuals/tuna-quandela/REPORT.md)), so the division is as good as the calibration is
   fresh.
 
@@ -131,7 +136,7 @@ so their counts are raw.
 
 Exploratory: a reader of this record found it in the retained arrays, and `gap_bins.py` replays it.
 
-| Score arrays | Offset median, all bins | Without the ten bins after the gap | Without any other ten bins in a row |
+| Score arrays | Offset median, all bins | Without the ten bins after the gap | Without ten bins elsewhere, no overlap |
 |---|---:|---:|---:|
 | 2010 WD81, sector 59 | -12.71 | 0.85 | -13.91 to -12.17 |
 | sector 59, four background samples a side | -13.11 | 0.80 | -15.15 to -13.05 |
@@ -140,8 +145,9 @@ Exploratory: a reader of this record found it in the retained arrays, and `gap_b
 | ED138, sector 39 | -1.37 | -1.44 | -1.71 to -0.66 |
 | ED138, sector 66 | -0.71 | 0.34 | -1.27 to 0.21 |
 
-- Only bins that hold data count. ED138 in sector 66 also moves just past its control range, by 1.05, against 13.56 in
-  sector 59.
+- Only bins that hold data count, and a control window shares no bin with the ten after the gap. ED138 in sector 66
+  ends at 0.34, just above its control range, and a window that overlaps the ten reaches 0.62, so nothing is read from
+  it.
 - The scatter of the sector 59 offset tracks falls from 12.33 to 3.40 with the same cut. The rule of four background
   samples ([its results](../tess-tglc-star-model/gls-gap-results.md)) keeps these bins: background lags run from 1.5
   to 5 days on each side, so they reach across the gap of 1.44 days and take the left side from before it.
