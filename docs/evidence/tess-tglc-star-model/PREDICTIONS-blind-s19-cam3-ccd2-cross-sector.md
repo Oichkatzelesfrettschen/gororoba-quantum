@@ -1,13 +1,20 @@
 # Prediction record: the camera 3 CCD 2 forward peak in TESS sector 20
 
-Written before any sector 20 pixel is requested. The peak is the forward maximum of the blind search of sector 19
-camera 3 CCD 2 at raw column 213, row 1966, trial distance 77.812 au, tangential heliocentric velocity
-(-3.172789e-04, 6.345577e-04) au/day east and north. It stands above the reversed maximum of that CCD at the four
-background box sizes read (score 6.994 at 15 px; [background-box-size/RESULT.md](background-box-size/RESULT.md),
-[admission-b15.tsv](background-box-size/tables-cam3-ccd2/admission-b15.tsv)),
-and the census of catalogued bodies is empty at its place
-([blind-s19-cam3-ccd2/known-bodies.tsv](blind-s19-cam3-ccd2/known-bodies.tsv)). The chance expectation of a larger
-forward peak on that CCD is 0.59 at 15 px, so the prior of a body is low.
+Written before any sector 20 pixel is requested. Revised once, also before any request, after the first outside
+reader showed that the first method (a family search against five null draws) does not fit a family that stays one
+bundle of tracks; the first text is in this file's history.
+
+The peak is the forward maximum of the blind search of sector 19 camera 3 CCD 2 at raw column 213, row 1966,
+trial distance 77.812 au, tangential heliocentric velocity (-3.172789e-04, 6.345577e-04) au/day east and north. It
+stands above the reversed maximum of that CCD at the four background box sizes read (score 6.994 at 15 px;
+[background-box-size/RESULT.md](background-box-size/RESULT.md),
+[admission-b15.tsv](background-box-size/tables-cam3-ccd2/admission-b15.tsv)), and the census of catalogued bodies
+is empty at its place ([blind-s19-cam3-ccd2/known-bodies.tsv](blind-s19-cam3-ccd2/known-bodies.tsv)). Three
+retained facts keep the prior of a body low: the chance expectation of a larger forward peak on that CCD is 0.59 at
+15 px; the last third of the first orbit carries the score (share 0.304 against a 95th percentile of 0.228,
+[segment-share-peaks.tsv](orbit-split-contrast/tables/segment-share-peaks.tsv)); and the reversed maximum of the
+peak's core, 6.29, lies 6.7 px away at (216, 1960)
+([reverse-core-maxima-b15.tsv](background-box-size/tables-cam3-ccd2/reverse-core-maxima-b15.tsv)).
 
 ## Family and footprint
 
@@ -15,10 +22,11 @@ The 25-day arc fixes the sky rate against TESS and leaves the distance open: at 
 parallax, and the curvature that separates 78 au from 104 au is under one pixel over the sector. The family
 therefore keeps the peak's mean sky rate against TESS over the sector 19 bins at every distance (the tangential
 velocity at distance d is (d / d0) v + (1 - d / d0) w, with w the mean velocity of TESS, 0.0174 au/day), with
-offsets of half a grid step on each axis and every bound radial velocity. Under that rule a bound orbit exists
-from 67.21 to 89.80 au (`blind_s19_cross_data.py bound`, a scan from 38.9 to 155.6 au in steps of 0.058 au, one
-contiguous interval), and the family spans 67.3 to 89.7 au. An unbound body, or a bound one outside that interval,
-is outside this read.
+offsets of half a grid step on each axis and every bound radial velocity. Under that rule every tangential offset
+of the family is bound from 67.21 to 89.80 au, and the family spans 67.3 to 89.7 au; some offset is bound from
+65.46 to 92.07 au (`blind_s19_cross_data.py bound`, a scan from 38.9 to 155.6 au in steps of 0.058 au). Outside
+this read: the two slices between those intervals, an unbound body, and a body whose sector 19 rate differs from
+the peak's by more than half a grid step.
 
 | Sector | Camera, CCD | Grid points on the CCD | Columns, rows over the sector (one-based) |
 |---|---|---|---|
@@ -28,52 +36,73 @@ is outside this read.
 The rows come from `blind_s19_cross_data.py extent` (625 rows of a five-point grid on each axis of the family's
 unit cube, daily times over each sector, tess-point 0.9.5.post1). The sector 20 cutout is the box of columns 1738 to
 1799 and rows 1877 to 1889 with 32 pixels of margin: columns 1706 to 1831, rows 1845 to 1921, 126 by 77 pixels,
-taken in one TESScut request. A family member whose track leaves the returned tile counts as unread, and the
-result states the share of members read at every bin.
+taken in one TESScut request. Sector 20 follows sector 19 directly, so the family stays one bundle: every member
+crosses the same 60 columns within a few pixels of the others. The result states the share of members with a
+track on the cutout at every bin; the others are unread.
 
 ## Expected signal
 
-At 80 au the faint injections of that CCD at 15 px give median peak scores of 8.72 at 0.50 e/s, 9.32 at 0.59,
-10.17 at 0.68 and 9.93 at 0.77 e/s (16 injections each, factors 0.55 to 0.85 of 0.91 e/s;
-[injections-grid7-b15.tsv](background-box-size/tables-cam3-ccd2/injections-grid7-b15.tsv)), and 13 of the 16 at
-0.50 e/s exceed the peak's 6.994. The peak therefore reads as a body fainter than 0.50 e/s: about 0.40 e/s by
-proportion to the 0.50 e/s median. A peak selected as the maximum of its CCD carries a positive noise draw (the
-matched-copy flux of WD81 ran 1.57 times its photometric flux in the sector 19 camera 1 study), so the de-biased
-reading is about 0.26 e/s. The read measures its own power at 0.50, 0.40 and 0.26 e/s.
+The sector 19 search ran the star-model pipeline on the whole CCD; the cutout read runs the stage 3 background and
+a Gaussian kernel of sigma 0.8 px on calibrated pixels, a less sensitive detector. Two scales place the peak's
+flux:
+
+- The CCD pipeline's injections at 80 au and 15 px give median peak scores of 8.72 at 0.50 e/s, 9.32 at 0.59,
+  10.17 at 0.68 and 9.93 at 0.77 e/s (16 each;
+  [injections-grid7-b15.tsv](background-box-size/tables-cam3-ccd2/injections-grid7-b15.tsv)), and 13 of the 16 at
+  0.50 e/s exceed the peak's 6.994: about 0.40 e/s by proportion. A peak selected as the maximum of its CCD
+  carries a positive noise draw (the matched-copy flux of WD81 ran 1.57 times its photometric flux in the sector 19
+  camera 1 study), which gives about 0.26 e/s.
+- The cutout read of the rehearsal below scores 2.0 to 2.2 without a source, 3.7 at 0.26 e/s, 4.9 at 0.40, 5.8 at
+  0.50 and 7.7 at 0.72 e/s (medians of 16), and reads the peak's own sector 19 place at 3.78, rank p 0.006 among
+  2,280 places. That place was selected on the same pixels, so the reading calibrates the detector and tests
+  nothing; it matches an injection of 0.26 e/s.
 
 ## Method
 
-- Data: one TESScut cutout of the box above, QUALITY 0 frames binned to 3 hours, background, matched filter
-  (Gaussian kernel of sigma 0.8 px), Huber score and random-path normalization as in
-  `blind_s19_cross_search.py search`, the scorer of the
+- Data: one TESScut cutout of the box above, QUALITY 0 frames binned to 3 hours, background, matched filter, Huber
+  score and random-path normalization as `blind_s19_cross_search.py` applies them, the scorer of the
   [camera 1 CCD 4 record](PREDICTIONS-blind-s19-candidate-cross-sector.md).
 - Trials: the dense family of `blind_s19_cross_data.py family --candidate=cam3-ccd2-0,7`, in which a neighboring
-  member lies within 1 px at every sector 20 bin; each trial is a member's integer shift sequence about its
-  midpoint pixel, searched over the family's midpoint pixels dilated by 2 px.
-- Statistic F: the largest forward score of those trials.
-- Null draws, five: the largest score of the same trials in the time-reversed cube (R20), and the largest forward
-  and reversed scores of the same trials moved by -20 and by +20 rows (`blind_s19_cross_data.py shifted`), places
-  of the same cutout that the family's own tracks do not cross. The rank of F among the five gives
-  p = (1 + number of draws at or above F) / 6. The five draws share one cutout and one background fit, so they
-  are exchangeable with F under the null only as far as the cutout is uniform; a star brighter than G 8 within
-  10 px of one place and not another is reported with the result.
-- Power: `blind_s19_cross_search.py inject` at 0.50, 0.40 and 0.26 e/s, 16 family tracks each, evenly spaced over the
-  usable members; an injection counts as recovered when the largest score of the whole search within 2 px of its
-  midpoint exceeds R20. The injection tracks are chosen by rank, so the power takes no random seed.
+  member lies within 1 px at every sector 20 bin.
+- Statistic (`blind_s19_cross_search.py forced`): S is the largest forced score over the family's members at the
+  family's own place. A member's forced score is the normalized robust score of its integer shift sequence, the
+  largest over the 3 by 3 pixels about its midpoint pixel.
+- Null: the same statistic with the whole bundle moved by every integer offset up to 24 px on each axis, outside
+  an exclusion of 5 px plus the range of the members' midpoint pixels (Chebyshev). The rank is
+  p = (1 + places at or above S) / (1 + places with a score). The read takes no random draw. hypothesis: the
+  family's place is exchangeable with the other places of the cutout under the null; the places share one
+  background fit and one normalization, and neighboring places share pixels, so p is the rank of one place among
+  correlated places of the same cutout.
+- Control: the same statistic and rank on the time-reversed cube, p_rev. A place that ranks high in both
+  directions holds structure that does not move with the family.
+- Power (`blind_s19_cross_search.py inject1`): 16 injections at each of 0.26, 0.40 and 0.50 e/s, and the same 16
+  places read without injection. Each injection is one track in its own copy of the cube: the track of one of 16
+  members evenly spaced by rank in the family file, moved to one of 16 places 16 px from the family's place, read
+  by the same statistic and rank about that place. It counts as recovered at p at or below 0.01. The family file
+  orders members by distance and holds its companion members at one end of the radial-velocity range, so the 16
+  do not sample radial velocity evenly.
+- Rehearsal (exploratory, sector 19 pixels only, run before this revision): the read on two 77 by 126 stand-ins
+  cut from the sector 19 cutout of camera 3 CCD 2 (its rows 5 to 81 and 85 to 161, at least 12 rows from the
+  peak's row 173), the family's sector 19 tracks moved to their centers. Without injection the places read p 0.63 and 0.19 forward, 0.46 and 0.59
+  reversed, and 0 and 1 of 16 displaced places reach p at or below 0.01. Recovered: 6 and 9 of 16 at 0.26 e/s, 15
+  and 16 at 0.40, 16 and 16 at 0.50 and at 0.72 e/s. The sector 19 family is a single trial on those stand-ins,
+  and sector 20 is another CCD, so the rates carry over as an expectation only.
 
 ## Predictions
 
-- Z-1 (power): at least 12 of 16 injections at 0.40 e/s exceed R20, at least as many at 0.50 e/s, and between 2
-  and 14 of 16 at 0.26 e/s. The family holds far fewer trials than a whole CCD, so R20 is expected below the
-  sector 19 threshold of that CCD, 6.825. Against it: fewer than 12 of 16 at
-  0.40 e/s, in which case the cutout cannot test a body of the peak's measured flux and the outcome is undecided
-  whatever F reads.
-- Z-2 (the peak): F does not exceed all five null draws (p above 1/6). This is the noise prediction.
-- Outcomes, fixed here:
-  - chance: F is at or below R20 and Z-1 holds at 0.40 e/s. The result then states the recovery rate at each flux
-    as the bound on a body of the bound family.
-  - undecided: Z-1 fails at 0.40 e/s; or F exceeds R20 and does not exceed all five draws.
-  - survives: F exceeds all five null draws (p = 1/6). One further sector at this score does not name a body: under
-    the null it happens once in six. A surviving peak goes to the sectors that the family census lists next
-    (25, 26, 40 and later), where the family is narrower in distance because the sector 20 position selects it.
+- Z-1 (power): at least 12 of 16 recovered at 0.40 e/s and at 0.50 e/s, between 3 and 13 of 16 at 0.26 e/s, and
+  at most 2 of 16 places at p at or below 0.01 without injection. Against it: fewer than 12 of 16 at 0.40 e/s, in
+  which case the cutout tests no body fainter than 0.50 e/s.
+- Z-2 (the peak): p above 0.01. This is the noise prediction, from the three priors above.
+- Outcomes, the first that applies:
+  1. unread: the family's place has no score, or 3 or more of the 16 uninjected places reach p at or below 0.01
+     (the rank is then not calibrated on this cutout).
+  2. structure: p and p_rev are both at or below 0.01.
+  3. survives: p is at or below 0.01 and p_rev is above it. One sector at one chance in a hundred does not name a
+     body; a surviving peak goes to the sectors that the family census lists next (25, 26, 40 and later) and to
+     the star-model read of the whole sector 20 CCD.
+  4. not seen: p is above 0.01. The result then states the recovery rate at each flux: a body at a flux recovered
+     in at least 12 of 16 is excluded at that rate, and at a flux recovered less often the read is undecided. At
+     the rehearsal's rates a peak that is not seen excludes a body of 0.40 e/s and leaves one of 0.26 e/s, the
+     flux the cutout read assigns the peak, open at about one chance in two.
 - No outcome is reported outside the repository.

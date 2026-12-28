@@ -6,13 +6,13 @@ Usage:
   blind_s19_cross_data.py rerun ROOT BINNED   rebuild the family beside family.npz and compare the bytes
   blind_s19_cross_data.py trial ROOT BINNED N build a family of about N members and print its density, writing nothing
   blind_s19_cross_data.py check ROOT BINNED   verify the interface files, the density and the sector 19 frame check
-  blind_s19_cross_data.py bound ROOT BINNED   print the distances at which every tangential offset stays bound
+  blind_s19_cross_data.py bound ROOT BINNED   print the distances at which every tangential offset stays bound, and
+                                              those at which some offset does
   blind_s19_cross_data.py extent ROOT BINNED SECTOR START STOP  print the family's detector box in SECTOR (BTJD span)
-  blind_s19_cross_data.py shifted ROOT KEY ROWS  write ROOT/KEY-rows<ROWS>, the family of KEY moved by ROWS rows
 
---candidate=NAME selects a row of CANDIDATES for family, rerun, trial, check and bound: ccd4-0,7 (the default, the
-stage 3 candidate of camera 1 CCD 4 at raw column 117, row 1901, 33 au) or cam3-ccd2-0,7 (the forward peak of camera
-3 CCD 2 at column 213, row 1966, 77.812 au). BINNED is the binned sector 19 field of the candidate's CCD.
+--candidate=NAME selects a row of CANDIDATES for family, rerun, trial, check, bound and extent: ccd4-0,7 (the
+default, the stage 3 candidate of camera 1 CCD 4 at raw column 117, row 1901, 33 au) or cam3-ccd2-0,7 (the forward
+peak of camera 3 CCD 2 at column 213, row 1966, 77.812 au). BINNED is the binned sector 19 field of the candidate's CCD.
 
 KEY is SECTOR-CAMERA-CCD: 59-1-4, 73-1-4, 73-1-3 and 20-3-4 (TESScut), or 19-1-4 and 19-3-2 (the sector 19
 calibrated frames in ROOT/../s19-ccd14/ffi and ROOT/../s19-ccd32/ffi). Each cutout box is the family's extent in
@@ -670,15 +670,19 @@ class Frame:
             vt = (c.v_east + a * step)[:, None] * self.east + (c.v_north + b * step)[:, None] * self.north
         return r0, vt + params[:, 3:4] * self.n0[None, :]
 
-    def bound_distances(self, lo, hi, count=2001):
+    def bound_distances(self, lo, hi, count=2001, every=True):
         """The distances of an even grid on [lo, hi] at which the tangential speed stays under the escape speed at
-        every corner of the offset square, so that the family holds bound members there."""
+        every corner of the offset square, so that each tangential offset of the family holds bound members there.
+        The squared speed is convex in the offsets, so the corners decide the square. With every false: the
+        distances at which some offset of a 21 by 21 grid on the square is bound."""
         delta = np.linspace(lo, hi, count)
-        ok = np.ones(count, bool)
-        for a in (-OFFSET_HALF, OFFSET_HALF):
-            for b in (-OFFSET_HALF, OFFSET_HALF):
+        offsets = (-OFFSET_HALF, OFFSET_HALF) if every else np.linspace(-OFFSET_HALF, OFFSET_HALF, 21)
+        ok = np.full(count, every)
+        for a in offsets:
+            for b in offsets:
                 r0, vt = self.states(np.stack([delta, np.full(count, a), np.full(count, b), np.zeros(count)], axis=1))
-                ok &= np.sum(vt * vt, axis=1) < 2.0 * GM_SUN / np.linalg.norm(r0, axis=1)
+                bound = np.sum(vt * vt, axis=1) < 2.0 * GM_SUN / np.linalg.norm(r0, axis=1)
+                ok = ok & bound if every else ok | bound
         return delta[ok]
 
     def params_from_unit(self, c):
@@ -1076,11 +1080,13 @@ def bound_cmd(root, binned, candidate):
     frame, _, _ = setup(root, binned, candidate, keys=(candidate.anchor,))
     lo, hi = 0.5 * candidate.delta_au, 2.0 * candidate.delta_au
     bound = frame.bound_distances(lo, hi)
+    some = frame.bound_distances(lo, hi, every=False)
     step = (hi - lo) / 2000
     report = {
         "scanned_au": [lo, hi],
         "step_au": step,
         "bound_au": [float(bound.min()), float(bound.max())] if len(bound) else None,
+        "some_offset_bound_au": [float(some.min()), float(some.max())] if len(some) else None,
         "contiguous": bool(len(bound) and np.all(np.diff(bound) < 1.5 * step)),
         "tess_mean_velocity_east_north_au_day": [frame.tess_east, frame.tess_north],
         "distance_range": list(candidate.distance_range),
@@ -1115,25 +1121,6 @@ def extent_cmd(root, binned, candidate, sector, start, stop):
         }
     print(json.dumps(report, indent=1))
     return report
-
-
-def shifted_cmd(root, key, rows):
-    """Write ROOT/KEY-rows<ROWS> for a read of the same trials at another place of the cutout: links to the cube,
-    times, WCS and origin of ROOT/KEY, and its family with every track moved by ROWS rows. A moved position that
-    leaves the cutout is NaN, as family.npz marks a position off the cutout."""
-    source, out = root / key, root / f"{key}-rows{rows:+d}"
-    out.mkdir()
-    for name in ("cube.npy", "time.npy", "wcs.txt", "origin.json"):
-        (out / name).symlink_to(Path("..") / key / name)
-    held = np.load(source / "family.npz")
-    pixels = held["pixels"].copy()
-    pixels[..., 1] += np.float32(rows)
-    high = np.load(source / "cube.npy", mmap_mode="r").shape[1]
-    pixels[~((pixels[..., 1] >= 0) & (pixels[..., 1] <= high - 1))] = np.nan
-    save_npz(out / "family.npz", params=held["params"], pixels=pixels, member=held["member"])
-    whole = int(np.isfinite(pixels[..., 1]).all(axis=1).sum())
-    print(out.name, whole, "of", len(pixels), "members keep every bin of the source")
-    return out
 
 
 def check_cmd(root, binned, candidate):
@@ -1200,9 +1187,11 @@ def check_cmd(root, binned, candidate):
 
 
 if __name__ == "__main__":
-    flags = {a.split("=", 1)[0]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
+    options = [a for a in sys.argv[1:] if a.startswith("--")]
+    flags = dict(a.split("=", 1) for a in options if "=" in a)
     argv = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if len(argv) < 2 or set(flags) - {"--candidate"} or flags.get("--candidate", DEFAULT_CANDIDATE) not in CANDIDATES:
+    known = len(flags) == len(options) and not set(flags) - {"--candidate"}
+    if len(argv) < 2 or not known or flags.get("--candidate", DEFAULT_CANDIDATE) not in CANDIDATES:
         raise SystemExit(__doc__)
     chosen = CANDIDATES[flags.get("--candidate", DEFAULT_CANDIDATE)]
     command, base = argv[0], Path(argv[1])
@@ -1221,8 +1210,6 @@ if __name__ == "__main__":
         check_cmd(base, Path(argv[2]), chosen)
     elif command == "bound" and len(argv) == 3:
         bound_cmd(base, Path(argv[2]), chosen)
-    elif command == "shifted" and len(argv) == 4 and not flags:
-        shifted_cmd(base, argv[2], int(argv[3]))
     elif command == "extent" and len(argv) == 6:
         extent_cmd(base, Path(argv[2]), chosen, int(argv[3]), float(argv[4]), float(argv[5]))
     else:

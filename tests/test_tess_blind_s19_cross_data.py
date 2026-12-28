@@ -136,11 +136,21 @@ class ScaledRateTest(unittest.TestCase):
         self.wide = cd.CANDIDATES["cam3-ccd2-0,7"]
 
     def test_scaled_members_share_the_sector_19_track_and_unscaled_ones_leave_it(self) -> None:
-        distances = [self.wide.delta_au, self.wide.distance_range[1]]
         scaled, table = synthetic_frame(self.directory, self.wide)
         fixed, _ = synthetic_frame(self.directory, self.wide._replace(scale_rate=False))
-        self.assertLess(worst_separation_px(scaled, table, distances), 0.75)
-        self.assertGreater(worst_separation_px(fixed, table, distances), 2.5)
+        for end in self.wide.distance_range:
+            distances = [self.wide.delta_au, end]
+            self.assertLess(worst_separation_px(scaled, table, distances), 0.75)
+            self.assertGreater(worst_separation_px(fixed, table, distances), 2.5)
+
+    def test_the_scaled_rate_uses_the_mean_velocity_of_tess_and_no_other(self) -> None:
+        scaled, table = synthetic_frame(self.directory, self.wide)
+        distances = [self.wide.delta_au, self.wide.distance_range[1]]
+        kept = worst_separation_px(scaled, table, distances)
+        east, north = scaled.tess_east, scaled.tess_north
+        for factor in (0.85, 1.15):
+            scaled.tess_east, scaled.tess_north = factor * east, factor * north
+            self.assertGreater(worst_separation_px(scaled, table, distances), 2.0 * kept)
 
     def test_the_peak_distance_takes_the_peak_velocity_under_either_rule(self) -> None:
         params = np.array([[self.wide.delta_au, 0.0, 0.0, 0.0]])
@@ -153,6 +163,9 @@ class ScaledRateTest(unittest.TestCase):
         d0 = self.wide.delta_au
         bound = frame.bound_distances(0.5 * d0, 2.0 * d0)
         self.assertTrue(0.5 * d0 < bound.min() < d0 < bound.max() < 2.0 * d0)
+        some = frame.bound_distances(0.5 * d0, 2.0 * d0, every=False)
+        self.assertTrue(some.min() < bound.min() and bound.max() < some.max())
+        self.assertTrue(set(bound) <= set(some))
         for distance, sign in ((float(bound.min()), -1.0), (float(bound.max()), 1.0)):
             for inside in (True, False):
                 d = distance - sign * 0.2 if inside else distance + sign * 0.2
@@ -284,33 +297,6 @@ class OneRequestTest(unittest.TestCase):
         self.assertEqual((fetch["requests"], fetch["download_bytes"]), (1, 1234))
         self.assertLess(fetch["wcs_fit_max_residual_px"], 0.01)
         np.testing.assert_allclose(times, 1842.5 + (np.arange(3) + 0.5) / 8.0)
-
-
-class ShiftedFamilyTest(unittest.TestCase):
-    def test_a_shifted_family_moves_rows_alone_and_marks_what_leaves_the_cutout(self) -> None:
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as scratch:
-            root = Path(scratch)
-            source = root / "20-3-4"
-            source.mkdir()
-            np.save(source / "cube.npy", np.zeros((2, 10, 6), np.float32))
-            np.save(source / "time.npy", np.array([1.0, 2.0]))
-            (source / "wcs.txt").write_text("header")
-            (source / "origin.json").write_text("{}")
-            pixels = np.array([[[1.0, 2.0], [1.5, 2.5]], [[4.0, 6.0], [4.0, 7.5]]], np.float32)
-            params = np.arange(8.0).reshape(2, 4)
-            cd.save_npz(source / "family.npz", params=params, pixels=pixels, member=np.array([3, 9]))
-            out = cd.shifted_cmd(root, "20-3-4", 3)
-            self.assertEqual(out.name, "20-3-4-rows+3")
-            moved = np.load(out / "family.npz")
-            np.testing.assert_array_equal(moved["params"], params)
-            np.testing.assert_array_equal(moved["member"], np.array([3, 9]))
-            np.testing.assert_array_equal(moved["pixels"][0], pixels[0] + np.array([0.0, 3.0], np.float32))
-            np.testing.assert_array_equal(moved["pixels"][1, 0], np.array([4.0, 9.0], np.float32))
-            self.assertTrue(np.isnan(moved["pixels"][1, 1]).all())
-            self.assertEqual(np.load(out / "cube.npy").shape, (2, 10, 6))
-            self.assertEqual((out / "wcs.txt").read_text(), "header")
 
 
 if __name__ == "__main__":

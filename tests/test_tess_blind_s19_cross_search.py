@@ -242,3 +242,53 @@ class LoadDirTest(unittest.TestCase):
         self.assertEqual(data["pixels"].shape, (2, 17, 2))
         self.assertEqual(int(np.argmax(np.diff(data["times"]))) + 1, 8)
         np.testing.assert_array_equal(data["pixels"][0, 8:, 1], np.arange(11, 20, dtype=np.float32))
+
+
+class BundlePlacesTest(unittest.TestCase):
+    def test_the_score_of_a_place_is_the_largest_member_score_there(self) -> None:
+        shape = (20, 30)
+        first = np.full(shape, -np.inf)
+        first[10, 15], first[12, 15] = 2.0, 5.0
+        second = np.full(shape, -np.inf)
+        second[11, 16] = 3.0
+        best = cs.bundle_best([(first, [[15, 10]]), (second, [[16, 11], [16, 11]])], shape, reach=3)
+        self.assertEqual(best.shape, (7, 7))
+        self.assertEqual(best[3, 3], 3.0)
+        self.assertEqual(best[5, 3], 5.0)
+        self.assertTrue(np.isnan(best[3, 4]))
+
+    def test_a_place_that_leaves_the_frame_has_no_score(self) -> None:
+        best = cs.bundle_best([(np.zeros((6, 6)), [[1, 1]])], (6, 6), reach=3)
+        self.assertTrue(np.isnan(best[3, 1]))
+        self.assertEqual(best[3, 2], 0.0)
+        self.assertTrue(np.isnan(cs.bundle_best([(np.zeros((6, 6)), [[-5, 2]])], (6, 6), reach=3)).all())
+
+    def test_the_exclusion_grows_with_the_bundle(self) -> None:
+        reference = np.array([[10.2, 20.0], [13.6, 21.4], [np.nan, np.nan]])
+        usable = np.array([True, True, False])
+        self.assertEqual(cs.bundle_exclusion(reference, usable), cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF + 4)
+        self.assertEqual(cs.bundle_exclusion(reference[:1], usable[:1]), cs.RANDOM_EXCLUDE_PX + 2 * cs.FORCED_HALF)
+
+    def test_a_place_ranks_among_the_places_outside_its_exclusion(self) -> None:
+        best = np.zeros((9, 9))
+        best[4, 4], best[4, 5], best[0, 0], best[8, 8] = 5.0, 9.0, 7.0, np.nan
+        score, p, places = cs.place_p_value(best, (0, 0), 1)
+        self.assertEqual((score, places), (5.0, 71))
+        self.assertAlmostEqual(p, 2 / 72)
+        score, p, places = cs.place_p_value(best, (-4, -4), 1)
+        self.assertEqual((score, places), (7.0, 76))
+        self.assertAlmostEqual(p, 2 / 77)
+
+    def test_a_place_without_a_score_or_without_other_places_has_no_p_value(self) -> None:
+        best = np.zeros((9, 9))
+        best[4, 4] = np.nan
+        self.assertTrue(np.isnan(cs.place_p_value(best, (0, 0), 1)[1]))
+        score, p, places = cs.place_p_value(np.ones((3, 3)), (0, 0), 5)
+        self.assertEqual((score, places), (1.0, 0))
+        self.assertTrue(np.isnan(p))
+
+    def test_the_injected_places_are_distinct_and_inside_the_offset_square(self) -> None:
+        self.assertEqual(len(set(cs.INJECT_PLACES)), 16)
+        for dx, dy in cs.INJECT_PLACES:
+            self.assertEqual(max(abs(dx), abs(dy)), 16)
+            self.assertLessEqual(max(abs(dx), abs(dy)), cs.RANDOM_OFFSET_PX)
