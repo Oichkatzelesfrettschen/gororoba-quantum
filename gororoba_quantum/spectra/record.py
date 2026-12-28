@@ -35,7 +35,8 @@ class Record:
             raise ValueError("the record needs an inverse-variance uncertainty")
         grid = np.log10(self.wavelength)
         # The scan and the line windows count pixels, so a small error of each step must not add up along the spectrum.
-        if not np.allclose(grid - grid[0], LOG_STEP * np.arange(len(grid)), rtol=0.0, atol=0.05 * LOG_STEP):
+        drift = grid - LOG_STEP * np.arange(len(grid))
+        if len(grid) < 2 or not np.ptp(drift) <= 0.05 * LOG_STEP:
             raise ValueError("the wavelength grid is not uniform at 1e-4 dex")
 
     @property

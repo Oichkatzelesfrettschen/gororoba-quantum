@@ -12,6 +12,8 @@ MEDIAN_ERROR = 1.2533  # standard error of a Gaussian median over that of the me
 
 def continuum(record: Record, window: int = WINDOW) -> tuple[np.ndarray, np.ndarray]:
     """Continuum and its error per pixel; NaN where the window holds under a tenth of good pixels."""
+    if window % 2 == 0:
+        raise ValueError("the window needs an odd number of pixels")
     weight = record.weight
     good = weight > 0
     half = window // 2

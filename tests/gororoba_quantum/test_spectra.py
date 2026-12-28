@@ -183,8 +183,12 @@ def test_a_shifted_pixel_carries_the_variance_of_its_interpolation() -> None:
 
 def test_a_grid_whose_small_errors_add_up_is_refused() -> None:
     drifting = LOGLAM[0] + 1.04e-4 * np.arange(len(LOGLAM))
-    with pytest.raises(ValueError, match="not uniform"):
-        make_record(drifting, np.full(len(LOGLAM), 10.0), np.ones(len(LOGLAM)))
+    apart = LOGLAM.copy()
+    apart[20] += 4e-6
+    apart[50] -= 4e-6
+    for grid in (drifting, apart, LOGLAM[:1]):
+        with pytest.raises(ValueError, match="not uniform"):
+            make_record(grid, np.full(len(grid), 10.0), np.ones(len(grid)))
 
 
 def test_the_continuum_past_the_last_good_pixel_is_the_median_of_real_ones() -> None:

@@ -73,3 +73,14 @@ agy `gemini-4-neon-high` and `opencode-go/deepseek-v4.1-flash` at high effort, e
 | Past the last good pixel the continuum repeats that pixel and understates its error | fixed: the median takes good pixels alone, with a test; this also settles the masked gap named above |
 
 The first fix of the resampling also settles the 0.001 margin beside a masked pixel, named above.
+
+## Read of those repairs (agy `gemini-helium-medium`, head b55059b43)
+
+| Finding | Disposition |
+|---|---|
+| Two pixels can sit 0.1 pixel off their counted distance, since each is compared with the first alone | fixed: the whole spread of the drift stays within 0.05 pixel, with a test |
+| A record of one pixel shifts to no weight with a warning | fixed: such a record is refused, with a test |
+| An even window is widened by one | fixed: refused |
+| The median's error is too small by 138 times where a tenth of the pixels have 10,000 times less noise | boundary: the formula holds for many pixels of like noise, 0.97 to 1.02 in the reader's test |
+| Values within 1e-6 of an end count as inside | agree: that is the rounding of a round trip |
+| Disk fits and new tests | confirmed by the reader's own runs |
