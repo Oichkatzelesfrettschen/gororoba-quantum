@@ -46,8 +46,18 @@ The scorer of `a8f958713`, the last commit that changes code, rewrites the first
 `forced-places.tsv`, `forced-members.txt`, `forced-outcome.txt`, `injections1-0.tsv` and `injections1-0.26.tsv`
 byte for byte from the pinned unmasked cutout, and writes the same mask, masked cube and table of clear places.
 
+## Last reviewer (on `1bf9b0643`) and the hosted round (on `bd26d5004`)
+
+| Finding | Disposition |
+|---|---|
+| The sweep of the mode count ran on the unmasked stand-in, which does not test a claim about a masked cube | survives: its numbers are withdrawn from this record; the sweep belongs to the next read's record |
+| No byte check backs "the registered path is unchanged" | survives: run at the last code commit, six tables identical |
+| Two provenance sentences of the runs are loose | survives: corrected |
+| Hosted round: `read_places` accepts a row that the clear column marks 0 | survives: refused, with a test; the tracked table holds sixteen clear rows |
+
 ## Read state of the final head
 
-No outside reader read the commits after `a8f958713`, which change the results record's wording, add this
-record and no code. The first results reader's run ended with the tree check's exit 5 on branch tracking
-entries of a concurrent session; its reviewed tree was unchanged and the run was not repeated.
+No outside reader other than the hosted round read the commits after `a8f958713`: wording of the results
+record, this record, a merge of main, a type repair of two other scripts that the docs type gate needed, and the
+fix of the hosted round's finding. The first results reader's run ended with the tree check's exit 5 on branch
+tracking entries of a concurrent session; its reviewed tree was unchanged and the run was not repeated.
