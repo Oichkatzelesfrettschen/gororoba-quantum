@@ -170,3 +170,10 @@ The two-body control takes 22 to 28 ms after imports. Forecasting the
 season serially takes 152 to 163 ms. Dispatching its six independent
 fits through the process pool reproduces the same JSON within one second
 at 94380 KiB peak memory.
+
+At e79e3196e the signed-field producer maps the starting angles over a
+worker pool and the search partitions finite temporal samples directly.
+Both the disk and the crossed JSON records reproduce byte for byte using
+these two updated modules. All 33 tests pass with the updated search.
+The disk driver accepts either recorded producer digest. Use a trusted
+export with the map files inside the input root.

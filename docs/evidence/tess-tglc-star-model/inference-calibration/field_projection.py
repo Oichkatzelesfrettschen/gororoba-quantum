@@ -107,10 +107,10 @@ def real(item):
 
 def run(root):
     source = root / "docs/evidence/signed-field-control"
-    if (
-        hashlib.sha256((source / "signed_field.py").read_bytes()).hexdigest()
-        != "928f7d281ce0fd7d51cf9c0528287ff532bf1da1befe5c6eacf8d06b0213a19c"
-    ):
+    if hashlib.sha256((source / "signed_field.py").read_bytes()).hexdigest() not in {
+        "928f7d281ce0fd7d51cf9c0528287ff532bf1da1befe5c6eacf8d06b0213a19c",
+        "81be9323b1f0b4fc576674f9b1cdbdc431e2a938987de66e8b9495998de907f7",
+    }:
         raise ValueError("signed field producer differs")
     f = importlib.import_module("signed_field")
     if Path(f.__file__).resolve() != (source / "signed_field.py").resolve():
