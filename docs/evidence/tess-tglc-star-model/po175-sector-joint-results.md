@@ -13,7 +13,7 @@ Numbers come from [blind-s19-ccd3/po175-sector/](blind-s19-ccd3/po175-sector/) u
   its place, the largest reversed core maximum of the detector (7.167), gives 4.17 and passes the same growth rule, as
   do 27 of the 64 reversed core maxima.  The growth is therefore no evidence for the body.
 - What survives is narrower: under the V4 background the sector 19 value (7.66) exceeds the largest of 64 reversed core
-  maxima by 0.49, which is 0.31 in D.  That is one background and one reversed search.  Two of the other three
+  maxima by 0.49, which is 0.32 in D.  That is one background and one reversed search.  Two of the other three
   backgrounds put the same forward peak below their own largest reversed maximum (V4k3 7.25 against 7.83, V4k10 7.15
   against 8.21).
 - The registered map rule localizes the body in sectors 59 and 86 and not in sector 73.

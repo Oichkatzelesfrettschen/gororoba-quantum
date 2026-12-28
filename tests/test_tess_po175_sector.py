@@ -148,6 +148,33 @@ class FalseLocalizationTest(unittest.TestCase):
         )
 
 
+class OrbitDistanceTest(unittest.TestCase):
+    def test_hand_computed_distances_with_and_without_a_sky_matrix(self) -> None:
+        localize = {
+            "59": {"position": [1.0, 2.0], "radius_px": 0.5},
+            "86": {"offset_px": 3.0, "radius_px": 0.5},
+        }
+        geometry = {"59": {"sky": [[2.0, 1.0], [0.0, 3.0]], "arcsec_per_px": 10.0}, "86": {"arcsec_per_px": 10.0}}
+        epochs = {
+            "59": {"fits": {"f": {"covariance": [[4.0, 1.0], [1.0, 2.0]], "jpl_less_orbit": [1.0, -1.0]}}},
+            "86": {"fits": {"f": {"covariance": [[4.0, 0.0], [0.0, 1.0]], "jpl_less_orbit": [3.0, 4.0]}}},
+        }
+        found = ps.orbit_distances(localize, geometry, epochs)
+        # sky @ position = (4, 6), plus the shift (5, 5); the inverse covariance is [[2, -1], [-1, 4]] / 7.
+        one = found["59"]["fits"]["f"]
+        np.testing.assert_allclose(one["offset_east_north"], [5.0, 5.0])
+        np.testing.assert_allclose(
+            [one["sigma"], one["offset_arcsec"], one["offset_in_position_radii"]],
+            [np.sqrt(100 / 7), np.sqrt(50), np.sqrt(2)],
+        )
+        # 3 px at 10 arcsec, less a shift of 5, over the major axis of 2.
+        two = found["86"]["fits"]["f"]
+        np.testing.assert_allclose(
+            [two["major_arcsec"], two["minor_arcsec"], two["sigma_at_least"], two["offset_in_position_radii"]],
+            [2.0, 1.0, 12.5, 5.0],
+        )
+
+
 class JointTest(unittest.TestCase):
     def test_maximized_controls_shrink_the_margin(self) -> None:
         draws = np.arange(64 * 8, dtype=float).reshape(64, 8)

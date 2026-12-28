@@ -337,10 +337,14 @@ def joint_record(out: Path, evidence: Path) -> dict[str, Any]:
         "detector": float(primary.max()),
         "unselected_controls": float(primary.max()),
     }
+    # The one version added after the reading: both choices, the core and the background, as one constant.
+    both = np.full(64, over_four.max())
+    noisy = {name: joint_row((z, z59, z73), c59, c73, versions[name][1]) for name, z in noise.items()}
+    noisy["backgrounds_detector"] = joint_row((float(over_four.max()), z59, z73), c59, c73, both)
     return {
-        "noise_maximum": {name: joint_row((z, z59, z73), c59, c73, versions[name][1]) for name, z in noise.items()},
+        "noise_maximum": noisy,
         "noise_in_core_controls": noise_reading((forward[PRIMARY], z59, z73), c59, c73, primary),
-        "backgrounds_detector": joint_row((max(forward.values()), z59, z73), c59, c73, np.full(64, over_four.max())),
+        "backgrounds_detector": joint_row((max(forward.values()), z59, z73), c59, c73, both),
         "z": {"59": z59, "73": z73, "19_jpl": z19_jpl},
         "forward_core_5_7": forward,
         "reversed_maxima": {

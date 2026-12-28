@@ -68,7 +68,8 @@ def main(tables: Path, out: Path) -> None:
     data = {"ZTF": published, "ZTF+PS1": published + orbit.stacked(tables / "places.tsv")}
     jpl = {r["element"]: float(r["value"]) for r in orbit.table(tables / "orbit.tsv") if r["fitter"] == "JPL"}
     state = state_of(jpl)
-    results = {(fitter, name): orbit.fit(fitter, data[name]) for fitter, name in FITS}
+    solved = orbit.parallel.ordered_map(orbit.fit_one, [(fitter, data[name]) for fitter, name in FITS], min_items=2)
+    results = {(fitter, name): result for (fitter, name), result in zip(FITS, solved, strict=True)}
     geometry = json.loads((out / "geometry.json").read_text())["sectors"]
     localize = json.loads((out / "localize.json").read_text())["sectors"]
     epochs: dict[str, Any] = {}
