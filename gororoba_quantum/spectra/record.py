@@ -17,8 +17,9 @@ from specutils.utils.wcs_utils import air_to_vac, vac_to_air
 LOG_STEP = 1e-4  # dex per pixel of the SDSS spectra and templates
 MEDIA = ("vacuum", "air")
 C_KMS = 299792.458
-# SPPIXMASK bits (https://www.sdss4.org/dr17/algorithms/bitmasks/, first table) of a pixel without data in every
-# exposure. The other bits warn; the survey sets the inverse variance to zero where a condition is very bad.
+# SPPIXMASK bits (https://www.sdss4.org/dr17/algorithms/bitmasks/) of a pixel without data in every exposure. The other
+# bits warn; the survey sets the inverse variance to zero where a condition is very bad. BADSKYFIBER, bit 7, judges a
+# sky fiber as a whole and keeps its pixels here; the thresholds do not hold for a fiber that carries it.
 FATAL_BITS = {"NOPLUG": 0x1, "FULLREJECT": 0x40000, "NOSKY": 0x400000, "NODATA": 0x1000000, "COMBINEREJ": 0x2000000}
 # Bad sky residuals in any exposure, dropped with SKY_GROW neighbors as skymask.pro of the survey's idlspec2d does.
 SKY_RESIDUAL_BITS = {"BADSKYCHI": 0x8000000, "REDMONSTER": 0x10000000}

@@ -3,19 +3,69 @@
 `gororoba_quantum/spectra/` reads one spectrum and answers in layers: record (`record.py`), continuum with error
 (`continuum.py`), signed redshift by template scan (`redshift.py`), line table with error and null rate
 (`lines.py`) and class or "undecided" (`classify.py`). `calibration.py` turns a fit into the redshift and error to
-report. Three runs measure it, each on files no earlier run had read:
+report. Four runs measure it, each on files no earlier run had read:
 
 | Run | Question | Rules | Answers |
 | --- | --- | --- | --- |
 | held-out set | class and redshift of bright, clean spectra | [predictions.md](predictions.md), [selection.json](selection.json) | [held_out.json](held_out.json) |
 | fresh checks | real sky, one offset a template | addendum there, [fresh-selection.json](fresh-selection.json) | [fresh-checks.json](fresh-checks.json) |
 | sky and repeats | good pixels, thresholds, low signal, errors | [predictions-sky-and-repeats.md](predictions-sky-and-repeats.md), [catalog-rows.tsv](catalog-rows.tsv) | [sky-and-repeats.json](sky-and-repeats.json) |
+| flagged sky | thresholds without the sky fibers that the survey flags | last addendum there, [unflagged-rows.tsv](unflagged-rows.tsv) | [unflagged-sky.json](unflagged-sky.json) |
 
 The first two ran with a mask that drops every flagged pixel, one threshold of 24 and the bare scan error.
 `scripts/spectra_sdss.py` passes that mask and threshold by name, so both records stay those of the earlier rules. The third run
-measures the present analyzer.
+set the mask and errors of the present analyzer, and the fourth its thresholds.
+
+## Thresholds without flagged sky fibers
+
+The analyzer needs a gain in chi-square of 48.8 for a star, 136.7 for a galaxy and 154.5 for a quasar
+(`gororoba_quantum/spectra/calibration.json`, a copy of [unflagged-calibration.json](unflagged-calibration.json)). The third run had set 163.3, 178.9 and
+213.5 on 4000 sky fibers, 7 of which carry the survey's flag for a bad sky fiber.
+
+**What the flag means.** BADSKYFIBER, bit 7 of the pixel masks, reads "Sky fiber shows extreme residuals" in the survey's
+[bit table](https://www.sdss4.org/dr17/algorithms/bitmasks/). [extract_object.pro](https://github.com/sdss/idlspec2d/blob/master/pro/spec2d/extract_object.pro)
+sets it for fibers of its sky list alone, when the median squared residual after sky subtraction exceeds twice the variance, and then
+subtracts the sky again without them. That is the present master branch; the version that reduced these plates was not read. The flag
+says that the survey refused the fiber as sky. It does not say whether a source, scattered light or a fault is the reason.
+
+**How often.** In the DR17 catalog 85 of 62,127 legacy sky fibers carry it in any exposure, 44 in every exposure, and none of 1,170,513 other
+legacy spectra does ([unflagged-counts.json](unflagged-counts.json)). That column agrees with the pixels of all 8,780 files read before
+([file-facts.tsv](file-facts.tsv)): 7 of 4000 calibration fibers, 0 of the first 1000 test fibers, 0 of 3,580 science files. The flag therefore never
+costs a science spectrum its class.
+
+**Rule.** A fiber with the bit in any exposure leaves the calibration, whatever its spectrum looks like. So does the one calibration fiber at the
+position of a test fiber. The rest of the rule is that of the third run, 2 fibers for each class, on 3992 fibers. The rule was
+pushed at `9b65bf1d7` and the fresh catalog rows at `3a1cef887`, before any fresh file was read. The
+thresholds without flagged fibers and their count on the first test were known by then. Items Q to U hold.
+
+| Item | Prediction | Result | Verdict |
+| --- | --- | --- | --- |
+| Q, legacy sky fibers with the flag | 0.05 to 0.3 percent, no other fiber, catalog and files agree | 0.14 percent, 0 others, 0 files differ | holds |
+| R, fresh sky fibers given a class | at most 0.005 of those without the flag and of all | 0 of 1098, and 0 of 1100 with the 2 flagged ones | holds, so the thresholds are in use |
+| S, fresh low signal, class right, of 100 | at least 92 stars, 89 galaxies, 80 quasars | 97, 94, 86 | holds |
+| T, fresh low signal, another class | at most 3, 3 and 12 | 1, 1, 10 | holds |
+| U, right classes gained over the first thresholds, of 300 | at least 8 | 13 | holds |
+
+What the exclusion does to the false rate, with each set counted without and with its flagged fibers:
+
+| Sky fibers | First thresholds, without flagged | First, all | New, without flagged | New, all |
+| --- | --- | --- | --- | --- |
+| calibration, which sets the thresholds | 4 of 3993 | 6 of 4000 | 6 of 3993 | 9 of 4000 |
+| first test, known before the rule | 2 of 1000 | 2 of 1000 | 5 of 1000 | 5 of 1000 |
+| fresh test | 0 of 1098 | 0 of 1100 | 0 of 1098 | 0 of 1100 |
+
+- Three of the 7 flagged calibration fibers get a class under the new thresholds, so the thresholds say little about a fiber that carries the flag.
+- The first test sits on the limit of 5 in 1000 and the fresh test far below it; about 2.5 were expected there, and a count of 0 has a
+  chance of 11 percent. The fresh fibers are as noisy as the calibration ones: at a threshold of 24, 112 of 1100 would get a class, against
+  403 of 4000. Their largest gain is 141.0, against 2074.2. So R shows no excess of false answers, and does not measure a rate near zero.
+- The fresh fibers come from 36 plates, all that were left without a file read. At 24, one plate holds 9 of its 112, so fibers of a plate are not
+  independent, and the test is weaker than 1100 separate fibers.
+- On the fresh low-signal files the first thresholds name 92 stars, 88 galaxies and 84 quasars right. The gain costs one more quasar called a star.
+- The scale, floor and offsets of the stated error stay those of the third run, whose repeat pairs tested them.
 
 ## Good pixels, empty sky, low signal and repeat observations
+
+This run used the first thresholds, kept in [sky-calibration.json](sky-calibration.json).
 
 `sky_and_repeats.py` holds the rules. The predictions and the code were pushed at `acaafd14d`, the catalog rows at `4d2cbe18e`
 and the calibration at `7de1e7043`, each before the next set of files was read. The test files were read once. The commit of their answers, `54e369dce`, also
@@ -25,7 +75,7 @@ Items I, J, K, M, N and P hold; L and O fail.
 | Item | Prediction | Result | Verdict |
 | --- | --- | --- | --- |
 | I, files under 2,500 good pixels | from 8 to 20 percent to at most 1 percent | from 296 to 0 of 2700 | holds |
-| J, test sky fibers given a class | at most 5 of 1000 | 2 of 1000 | holds |
+| J, test sky fibers given a class | at most 5 of 1000 | 2 of 1000; 2 of 999 without the one at a calibration fiber's position | holds |
 | K, ordinary signal, class right, of 100 | at least 85 stars, 95 galaxies, 80 quasars, redshift for as many | 94, 100, 99; redshift 94, 100, 97 | holds |
 | L, low signal, class right, of 100 | 30 to 80 stars, 40 to 90 galaxies, 20 to 70 quasars; at most 5 of each given another class | 86, 90, 85; another class 0, 0, 6 | fails: more stars and quasars right than predicted, and one wrong class too many for quasars |
 | M, star pairs within one combined error | 55 to 80 percent | 67.5 percent (131 of 194) | holds |
@@ -44,12 +94,13 @@ In the 380 files read earlier ([mask-development.json](mask-development.json)):
 - the noise of sky pixels with MANYBADCOLUMNS, BADTRACE, BADARC, BADFLAT or NEARBADPIXEL is 1.07 to 1.17 stated errors, so they
   measure what their errors say; pixels without a flag read 0.83;
 - BRIGHTSKY pixels read 0.97. Dropping them recovers no more classes (16, 35 and 70 of 90 faint test spectra at three
-  signal levels, against 17, 35 and 71 with them) and costs 210 pixels in the median file, so they stay.
+  signal levels, against 17, 35 and 71 with them) and costs a file 191.5 pixels in the median, so they stay;
+- of the 26 bits that the table names, 11 set no good pixel in these files, BADSKYFIBER among them, so they were not tested here.
 
-**Thresholds.** The gain in chi-square that a class needs is 163.3 for a star, 178.9 for a galaxy and 213.5 for a quasar
-(`gororoba_quantum/spectra/calibration.json`). Each leaves its class to 2 of 4000 calibration fibers. They lie far above
+**First thresholds.** The gain in chi-square that a class needed is 163.3 for a star, 178.9 for a galaxy and 213.5 for a quasar
+([sky-calibration.json](sky-calibration.json)). Each leaves its class to 2 of 4000 calibration fibers. They lie far above
 the 24 of independent noise because some sky fibers hold real light: the strongest calibration fiber, 1835-54563-12, gains 2074 as a galaxy at z = 0.1045
-(`fits-calibration.tsv`), though the catalog lists no object within 10 arcsec. No such fiber was taken out. At a threshold of 24, 112 of
+(`fits-calibration.tsv`), though the catalog lists no object within 10 arcsec. It carries the survey's flag for a bad sky fiber, which this run did not read. No such fiber was taken out. At a threshold of 24, 112 of
 the 1000 test fibers would get a class. The two that got one are 2646-54479-602, a galaxy at 0.757 with a gain of 525, and
 879-52365-325, a quasar at 1.744 with 220. The catalog rule dropped 386 of 6250 fibers for a source and 18 for missing imaging
 ([selection-counts.json](selection-counts.json)).
@@ -83,7 +134,9 @@ offset. The scale and floor come from the calibration pairs.
   test the offsets too, and are few; quasars fail there.
 - Six star pairs of 200 are left out of the share: three with an undecided member and three with another class. Every galaxy and
   quasar pair counts.
-- The tails are wider than a normal law: 87 percent of star pairs lie within two errors, where 95 are expected.
+- The tails are wider than a normal law, and widest for quasars: 87 percent of star pairs, 88 of galaxy pairs and 79 of quasar pairs lie within
+  two errors, where 95 are expected.
+- Under the new thresholds 197 star pairs count, and 133 of them lie within one error; the galaxy and quasar counts are unchanged. These pairs were read before.
 - Against the survey's redshift, 40 percent of ordinary quasars lie within one stated error, and 72 percent of
   ordinary stars. Two spectra of one quasar share its mismatch with the template, so repeats miss that part, and the stated quasar error is
   too small as an absolute error.
@@ -162,7 +215,7 @@ threshold and errors.
 - E measures shifted minus unshifted velocity, so template zero points cancel; it is no test of absolute velocity.
   The two spectra of a pair share one noise realization, and the 0 km/s point of each star is zero to rounding (3e-10 km/s) by construction.
   The shift results were computed again after the variance of an interpolated flux was corrected.
-- The thresholds hold for sky fibers of the legacy program and its plates. They count real uncatalogued light as a false
+- The thresholds hold for sky fibers of the legacy program and its plates that carry no BADSKYFIBER flag. They count real uncatalogued light as a false
   answer, so they are strict: a class refused for a small gain may still be right.
 - C uses independent Gaussian noise from the inverse variances: no sky residuals and no correlated noise.
 - The galaxy and quasar template headers carry no vacuum flag; the analyzer takes them as vacuum, and the galaxy
@@ -187,15 +240,15 @@ NumPy and SciPy supply the FFT correlation, filters and linear algebra. Hand-wri
 
 Line wavelengths (`lines.tsv`) are the vacuum values of the SDSS DR17 `SPZLINE` table.
 
-## Other objects in the record layer
+## Other objects
 
-| Object | Holds today | Why | Next step |
+| Object | Holds today | How | Next step |
 | --- | --- | --- | --- |
 | Optical f_lambda with inverse variance (SDSS legacy) | yes | the tested case | run BOSS spectra, not tried here |
 | Optical surveys on a linear wavelength grid | after resampling | the record demands 1e-4 dex | move the grid check into the redshift layer |
-| Reflectance of small bodies | no | flux unit is fixed to f_lambda, and the ratio to a solar analog is not recorded | a dimensionless flux with the analog named |
-| X-ray | no | counts with a response matrix and Poisson errors | a counts record carrying the mission response files |
-| Radio lines | no | frequency axis, rest frequency and LSRK frame | a spectral axis through `astropy.coordinates.SpectralCoord` |
+| Reflectance of small bodies | yes, in a record of its own | `reflectance.py` names the solar analog and the normalization wavelength ([record types](../spectra-record-types/README.md)) | see the limits there |
+| X-ray | counts by channel, without an instrument response | `counts.py` fits a line and a continuum with the W and Cash statistics ([record types](../spectra-record-types/README.md)) | read the response files of a mission |
+| Radio lines | yes, in a record of its own | `radio.py` requires rest frequency, velocity convention and frame ([radio lines](../spectra-radio/README.md)) | see the limits there |
 | Pulsars | no | time series and folded profiles, not spectra | a separate time-domain record |
 
 ## Rerun
@@ -223,6 +276,21 @@ done
 
 `calibrate` and `evaluate` read `fits-calibration.tsv` and `fits-test.tsv` alone; a test replays both. `mask_development.py` writes
 `mask-development.json`.
+
+The run without flagged fibers needs those files for `facts` and 1,400 fresh ones:
+
+```sh
+STUDY=docs/evidence/spectra-layers/unflagged_sky.py
+"$PYTHON" "$STUDY" facts --data "$DATA"
+"$PYTHON" "$STUDY" calibrate
+"$PYTHON" "$STUDY" fetch --data "$DATA"
+"$PYTHON" "$STUDY" scan --data "$DATA"
+"$PYTHON" "$STUDY" evaluate
+"$PYTHON" "$STUDY" ship
+```
+
+`file-facts.tsv` gives the position and photometric object of every earlier file, science and offset sets among them, so a test can show from the
+tables alone that no science object serves two sets. `calibrate` and `evaluate` read `file-facts.tsv` and `fits-unflagged.tsv`.
 
 The first run used Python 3.14.7, specutils 2.5.0, astropy 8.0.3, NumPy 2.5.4 and SciPy 1.18.1. The downloads take about
 21 MB.

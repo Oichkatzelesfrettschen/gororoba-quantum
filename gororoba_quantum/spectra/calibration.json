@@ -1,10 +1,12 @@
 {
  "detect": {
-  "STAR": 163.3,
-  "GALAXY": 178.9,
-  "QSO": 213.5
+  "STAR": 48.8,
+  "GALAXY": 136.7,
+  "QSO": 154.5
  },
- "sky_fibers": 4000,
+ "sky_fibers": 3992,
+ "sky_fibers_flagged": 7,
+ "sky_fibers_at_a_test_position": 1,
  "sky_fibers_classified": 6,
  "unmeasured_kms": {
   "STAR": 94.0,
@@ -168,5 +170,10 @@
    "error_kms": 29.7,
    "spectra": 25
   }
+ },
+ "pairs_detect": {
+  "STAR": 163.3,
+  "GALAXY": 178.9,
+  "QSO": 213.5
  }
 }

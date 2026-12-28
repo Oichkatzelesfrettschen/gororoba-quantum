@@ -1,7 +1,8 @@
 """Calibration layer: class thresholds, template velocity offsets and the stated redshift error.
 
-`calibration.json` is written by docs/evidence/spectra-layers/sky_and_repeats.py. An offset is the measured minus the
-reference velocity, so the stated redshift is the measured one with the offset taken off.
+`calibration.json` is written by docs/evidence/spectra-layers/unflagged_sky.py: the thresholds hold for sky fibers
+without the survey's BADSKYFIBER flag, and the rest comes from sky_and_repeats.py there. An offset is the measured minus
+the reference velocity, so the stated redshift is the measured one with the offset taken off.
 """
 
 from __future__ import annotations

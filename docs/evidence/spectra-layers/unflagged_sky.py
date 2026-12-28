@@ -30,6 +30,7 @@ from pathlib import Path
 import numpy as np
 from astropy.io import fits
 from scipy.spatial import cKDTree
+from scipy.stats import nbinom
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -235,6 +236,13 @@ def false_rate(rows: list[Row], detect: dict[str, float]) -> Row:
     return out
 
 
+def at_24(rows: list[Row]) -> Row:
+    """Sky fibers given a class at the threshold of independent noise, and the largest gain of any class."""
+    given = Counter(r["plate"] for r in rows if decide(r["best"], detect=study.GAUSSIAN_DETECT).label != UNDECIDED)
+    out: Row = {"fibers": len(rows), "classified": given.total(), "most_on_one_plate": max(given.values(), default=0)}
+    return out | {"largest_gain": max(f.delta for r in rows for f in r["best"].values())}
+
+
 def evaluate(rows: list[Row], earlier: list[Row], known: dict[Key, Row], before: Row, candidate: Row) -> Row:
     sky = [r for r in rows if r["set"] == "sky_fresh"]
     old = [r | known[study.key(r)] for r in earlier if r["class"] == "SKY"]
@@ -251,12 +259,24 @@ def evaluate(rows: list[Row], earlier: list[Row], known: dict[Key, Row], before:
     }
     out["fresh_sky"] = {"plates": len({r["plate"] for r in sky})}
     out["fresh_sky"]["chance_over_limit_before_the_run"] = study.chance_over_limit(candidate["sky_fibers"], len(sky))
+    wins = len(study.KINDS) * (study.SKY_ABOVE + 1)
+    share = candidate["sky_fibers"] / (candidate["sky_fibers"] + len(sky))
+    out["fresh_sky"]["expected"] = round(float(nbinom.mean(wins, share)), 2)
+    out["fresh_sky"]["chance_of_none"] = round(float(nbinom.pmf(0, wins, share)), 3)
     out["fresh_sky"] |= {name: false_rate(sky, m["detect"]) for name, m in models.items()}
     apart = [r for r, s in zip(tested, near_any(tested, used), strict=True) if not s]
     out["explored"] = {
         "calibration fibers": {name: false_rate(used, m["detect"]) for name, m in models.items()},
         "first test fibers": {name: false_rate(tested, m["detect"]) for name, m in models.items()},
         "first test fibers away from calibration": {name: false_rate(apart, m["detect"]) for name, m in models.items()},
+    }
+    # Descriptive: whether these plates are as noisy as the calibration ones, and how far fibers of a plate agree.
+    out["fresh_sky"]["at_24"], out["explored"]["calibration fibers at 24"] = at_24(sky), at_24(used)
+    # Lower thresholds admit fainter pairs, which the scale and floor were not fitted on.
+    model = calibration.parse(candidate)
+    out["explored"]["test pairs, candidate"] = {
+        kind: {k: v for k, v in study.judge_pairs(earlier, kind, model).items() if k in ("pairs", "used", "stated")}
+        for kind in study.KINDS
     }
     out["low_signal"] = {}
     for name, group in (("fresh", rows), ("explored", earlier)):

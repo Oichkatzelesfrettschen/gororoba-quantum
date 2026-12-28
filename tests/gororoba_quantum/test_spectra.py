@@ -220,32 +220,42 @@ def test_the_continuum_past_the_last_good_pixel_is_the_median_of_real_ones() -> 
         raise AssertionError(ratio)
 
 
-def study() -> Any:
-    spec = importlib.util.spec_from_file_location("sky_and_repeats", EVIDENCE / "sky_and_repeats.py")
+def study(name: str = "sky_and_repeats") -> Any:
+    spec = importlib.util.spec_from_file_location(name, EVIDENCE / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise AssertionError("sky_and_repeats.py is missing")
+        raise AssertionError(f"{name}.py is missing")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
 
-WARNED, FATAL, RESIDUAL = 1000, 2000, 3000
+BAD_SKY, WARNED, FATAL, RESIDUAL = 500, 1000, 2000, 3000
 
 
-def lite_file(path: Path) -> Path:
-    """An SDSS `lite` file with one MANYBADCOLUMNS, one NOSKY and one BADSKYCHI pixel, each with a good variance."""
+def lite_file(path: Path, flux: np.ndarray | None = None) -> Path:
+    """An SDSS `lite` file with one MANYBADCOLUMNS, one NOSKY and one BADSKYCHI pixel, each with a good variance, and
+    three BADSKYFIBER pixels, one of them flagged in every exposure."""
     size = len(LOGLAM)
     every, one = np.zeros(size, dtype=np.int32), np.zeros(size, dtype=np.int32)
     every[WARNED], every[FATAL], one[RESIDUAL] = 0x10 | 0x800000, 0x400000, 0x8000000
-    names = {"flux": np.ones(size), "loglam": LOGLAM, "ivar": np.ones(size), "wdisp": np.ones(size)}
+    every[BAD_SKY], one[BAD_SKY : BAD_SKY + 3] = 0x80, 0x80
+    names = {
+        "flux": np.ones(size) if flux is None else flux,
+        "loglam": LOGLAM,
+        "ivar": np.ones(size),
+        "wdisp": np.ones(size),
+    }
     columns = [fits.Column(name=n, format="E" if n != "loglam" else "D", array=names[n]) for n in names]
     # The survey's own order: flux, loglam, ivar.
     columns[3:3] = [fits.Column(name=n, format="J", array=v) for n, v in (("and_mask", every), ("or_mask", one))]
     primary = fits.PrimaryHDU()
     cards = {"TELESCOP": "SDSS 2.5-M", "VERS2D": "v5", "FIBERID": 1, "BUNIT": "1E-17 erg/cm^2/s/Ang"}
     primary.header.update(cards)
-    fits.HDUList([primary, fits.BinTableHDU.from_columns(columns)]).writeto(path)
+    place = {"PLUG_RA": ("D", 120.5), "PLUG_DEC": ("D", 44.25), "BESTOBJID": ("19A", "1237651192427249785")}
+    line = [fits.Column(name=n, format=f, array=np.array([v])) for n, (f, v) in place.items()]
+    tables = [fits.BinTableHDU.from_columns(c) for c in (columns, line)]
+    fits.HDUList([primary, *tables]).writeto(path)
     return path
 
 
@@ -255,7 +265,7 @@ def test_a_warning_keeps_its_pixel_and_a_fatal_bit_drops_it(tmp_path: Path) -> N
     if dropped.tolist() != [FATAL, *range(RESIDUAL - 2, RESIDUAL + 3)]:
         raise AssertionError(dropped)
     # The rule of the first study drops the warned pixel and never reads the or_mask.
-    if np.flatnonzero(read_sdss(path, "any").weight == 0).tolist() != [WARNED, FATAL]:
+    if np.flatnonzero(read_sdss(path, "any").weight == 0).tolist() != [BAD_SKY, WARNED, FATAL]:
         raise AssertionError("the any-bit rule changed")
     with pytest.raises(ValueError, match="mask rule"):
         read_sdss(path, "none")
@@ -263,8 +273,9 @@ def test_a_warning_keeps_its_pixel_and_a_fatal_bit_drops_it(tmp_path: Path) -> N
 
 def test_each_mask_bit_keeps_or_drops_its_pixel() -> None:
     # Binary digits of the SPPIXMASK table, https://www.sdss4.org/dr17/algorithms/bitmasks/; digit d sits at pixel 10 d.
-    flags = np.zeros(300, dtype=np.int32)
-    flags[::10][:29] = 1 << np.arange(29)
+    # Digits 13 to 15 and 29 to 31 have no name there, and digit 31 is the sign of the file's 32-bit integer.
+    flags = np.zeros(320, dtype=np.int32)
+    flags[::10] = (1 << np.arange(32, dtype=np.uint32)).astype(np.uint32).view(np.int32)
     clear = np.zeros_like(flags)
     # NOPLUG, FULLREJECT, NOSKY, NODATA and COMBINEREJ count in every exposure, BADSKYCHI and REDMONSTER in any one.
     if np.flatnonzero(fatal_pixels(flags, clear)).tolist() != [0, 180, 220, 240, 250]:
@@ -321,6 +332,18 @@ def test_an_offset_of_the_wrong_sign_is_caught() -> None:
         raise AssertionError("a template without an offset states no added error")
 
 
+def test_an_offset_is_a_factor_on_one_plus_z() -> None:
+    offset, truth = 60.0, 1.0
+    measured = Fit("q", "QSO", 500.0, (1 + truth) * (1 + offset / C_KMS) - 1, 1e-4)
+    model = calibration.Calibration({}, {"q": (offset, 1.0)}, {"QSO": 0.0}, {"QSO": 1.0}, {"QSO": 0.0})
+    # Taking the offset off as a plain difference of redshifts would leave half of it, 30 km/s, at redshift 1.
+    left = [
+        C_KMS * (z - truth) / (1 + truth) for z in (calibration.stated(measured, model).z, measured.z - offset / C_KMS)
+    ]
+    if abs(left[0]) > 1e-6 or abs(left[1]) < 25:
+        raise AssertionError(left)
+
+
 def test_the_stated_error_adds_scale_floor_and_offset_error_in_quadrature() -> None:
     # Scan error 1.5 km/s, scale 2 and floor 4 give 5; an offset error of 12 gives 13.
     model = model_of({"a": (0.0, 12.0), "b": (0.0, 12.0)}, scale=2.0, floor=4.0)
@@ -357,11 +380,129 @@ def test_the_error_of_two_noise_draws_covers_their_difference() -> None:
         raise AssertionError("two templates share no offset, and its error is missing")
 
 
+@pytest.mark.parametrize(("draw", "kind"), [(21, "STAR"), (22, "GALAXY"), (23, "QSO")])
+def test_the_scale_and_the_floor_are_recovered_in_each_class(draw: int, kind: str) -> None:
+    scale, floor = 2.0, 20.0
+    generator = np.random.default_rng([TEST_SEED, draw])
+    error = np.repeat([[2.0], [60.0]], 1000, axis=0) * np.ones(2)  # half of the pairs show the floor, half the scale
+    velocity = generator.standard_normal(error.shape) * np.hypot(scale * error, floor)
+    used = [
+        {
+            "fits": [Fit("t", kind, 500.0, float(v) / C_KMS, float(e) / C_KMS) for v, e in zip(*two, strict=True)],
+            "z": 0.0,
+        }
+        for two in zip(velocity, error, strict=True)
+    ]
+    found = study().fit_errors(used, kind, calibration.Calibration({}, {"t": (0.0, 1.0)}, {kind: 0.0}, {}, {}))
+    # The likelihood gives a tenth of the pairs a wider law, so normal pairs read a few percent low.
+    if not (0.85 * scale <= found[0] <= 1.1 * scale and 0.8 * floor <= found[1] <= 1.15 * floor):
+        raise AssertionError(found)
+
+
+def test_a_file_is_read_scanned_and_classified(tmp_path: Path) -> None:
+    row = {"plate": 1, "mjd": 50000, "fiber": 1}
+    (tmp_path / "lite").mkdir()
+    module = study("unflagged_sky")
+    star = observed(STAR_LINES, 0.0006).flux
+
+    def scanned(flux: np.ndarray) -> tuple[Any, dict[str, Fit]]:
+        path = tmp_path / "lite" / "spec-0001-50000-0001.fits"
+        path.unlink(missing_ok=True)
+        lite_file(path, flux)
+        line = module.scan_one(tmp_path, templates(), row)
+        return line, module.study.best_of(line)
+
+    line, best = scanned(star)
+    if decide(best).label != "STAR" or abs(best["STAR"].z - 0.0006) > 1e-4:
+        raise AssertionError(best)
+    if (line["bad_every"], line["bad_any"], line["good"]) != (1, 3, len(LOGLAM) - 6):
+        raise AssertionError(line)
+    if scanned(star[::-1])[1]["STAR"].delta > 0.5 * best["STAR"].delta:
+        raise AssertionError("a reversed file fits as well")
+
+
+def test_a_flagged_fiber_and_a_shared_position_leave_the_calibration() -> None:
+    module = study("unflagged_sky")
+    place = {"dec": "10.0", "sky": 1, "bad_every": 0, "bad_any": 0}
+    rows = [
+        {"set": "sky_calibration", "plate": 1, "mjd": 1, "fiber": k, "best": fits_of(30 + k, 0, 0)} for k in range(20)
+    ]
+    known = {(1, 1, k): place | {"set": "sky_calibration", "ra": f"{k}.0"} for k in range(20)}
+    known[2, 1, 1] = place | {"set": "sky_test", "ra": "19.0001"}  # 0.35 arcsec from fiber 19
+    known[2, 1, 2] = place | {"set": "sky_test", "ra": "17.001"}  # 3.5 arcsec from fiber 17
+    known[1, 1, 18] |= {"bad_any": 5}
+    before = {"detect": {"STAR": 99.0}, "sky_fibers": 20, "scale": {"STAR": 1.7}}
+    record = module.calibrate(rows, known, before)
+    # Gains 48 and 49 leave, so 45 is the third largest; with them it would be 47.
+    if record["detect"]["STAR"] != 45.1 or record["sky_fibers"] != 18 or record["scale"] != {"STAR": 1.7}:
+        raise AssertionError(record)
+
+
+def test_the_false_rate_counts_flagged_fibers_apart() -> None:
+    module = study("unflagged_sky")
+    sky = [{"plate": 1, "mjd": 1, "fiber": k, "best": fits_of(30, 0, 0), "bad_any": 0} for k in range(1000)]
+    for k in range(5):
+        sky[k]["best"] = fits_of(60, 0, 0)
+    limits = {"STAR": 50.0, "GALAXY": 50.0, "QSO": 50.0}
+    if not all(module.false_rate(sky, limits)[k]["passes"] for k in ("unflagged", "all")):
+        raise AssertionError("5 of 1000 is refused")
+    extra = [{**sky[0], "fiber": 1000, "bad_any": 9}]
+    found = module.false_rate(sky + extra, limits)
+    if (found["unflagged"]["classified"], found["all"]["classified"]) != (5, 6) or found["all"]["passes"]:
+        raise AssertionError(found)
+
+
+def test_the_retained_fresh_test_replays_and_admits_the_thresholds_in_use() -> None:
+    module = study("unflagged_sky")
+    known, earlier = module.facts(), module.study.fitted("calibration")
+    before, candidate, result = (
+        json.loads(p.read_text(encoding="utf-8")) for p in (module.study.CALIBRATION, module.CANDIDATE, module.RESULT)
+    )
+    if module.calibrate(earlier, known, before) != candidate:
+        raise AssertionError("the retained tables do not give the candidate thresholds")
+    fresh = module.fitted()
+    if module.evaluate(fresh, earlier + module.study.fitted("test"), known, before, candidate) != result:
+        raise AssertionError("fits-unflagged.tsv does not give unflagged-sky.json")
+    in_use = json.loads(calibration.PATH.read_text(encoding="utf-8"))
+    if in_use != (candidate if result["ship"] else before):
+        raise AssertionError("the analyzer uses thresholds that the fresh test did not admit")
+    # With the flagged fibers left in, the thresholds of the first calibration come back.
+    unmarked = {k: {**r, "bad_any": 0} for k, r in known.items()}
+    if module.calibrate(earlier, unmarked, before)["detect"] != before["detect"]:
+        raise AssertionError("the flag does not carry the change")
+
+
+def test_no_object_or_position_serves_two_sets() -> None:
+    module = study("unflagged_sky")
+    known, fresh = module.facts(), module.fresh_rows()
+    sky = {name: [r for r in known.values() if r["set"] == name] for name in ("sky_calibration", "sky_test")}
+    science: dict[str, list[Any]] = {}
+    for row in known.values():
+        if not row["sky"]:
+            science.setdefault(row["set"], []).append(row)
+
+    def shared(sets: dict[str, list[Any]]) -> int:
+        names = list(sets)
+        return sum(sum(module.near_any(sets[a], sets[b])) for i, a in enumerate(names) for b in names[i + 1 :])
+
+    if shared(science):
+        raise AssertionError("two science sets share a position")
+    moved = {**science, "planted": [{**science["offsets"][0]}]}
+    if shared(moved) != 1 or shared(sky) != 1:  # the one pair of sky fibers that the new calibration drops
+        raise AssertionError((shared(moved), shared(sky)))
+    plates = {k[0] for k in known}
+    objects = {r["object"] for r in known.values() if not r["sky"]}
+    if any(r["plate"] in plates for r in fresh if r["class"] == "SKY"):
+        raise AssertionError("a fresh sky fiber lies on a plate read before")
+    if any(module.study.key(r) in known or r["object"] in objects for r in fresh if r["class"] != "SKY"):
+        raise AssertionError("a fresh spectrum or object was read before")
+
+
 def test_the_retained_fits_replay_the_calibration_and_the_verdicts() -> None:
     module = study()
-    record = json.loads(calibration.PATH.read_text(encoding="utf-8"))
+    record = json.loads(module.CALIBRATION.read_text(encoding="utf-8"))
     if module.calibrate(module.fitted("calibration")) != record:
-        raise AssertionError("fits-calibration.tsv does not give the calibration of the analyzer")
+        raise AssertionError("fits-calibration.tsv does not give the first calibration")
     rows = module.fitted("test")
     result = json.loads((EVIDENCE / "sky-and-repeats.json").read_text(encoding="utf-8"))
     if module.evaluate(rows, record) != result:
