@@ -309,3 +309,25 @@ def test_spread_reversal():
         ]
         remaining = [sum(by_site) - x for x in by_site]
         require((min(remaining), max(remaining)) == limits, "delete one site")
+
+
+def test_inclusive_footprint(monkeypatch):
+    t = np.arange(13, dtype=float)
+    cube = np.ones((13, 57, 57))
+    bank = np.full((2, len(t), 2), 28.0)
+    coverage = np.full_like(cube, np.nextafter(0.5, 1.0))
+    coverage[0, 28, 28] = np.nextafter(0.5, 0.0)
+    coverage[1] = 0.5
+    monkeypatch.setattr(ts.mp.blind, "clean_cube", lambda *a, **kw: (cube, cube))
+    monkeypatch.setattr(ts, "correlate", lambda *a, **kw: coverage)
+    require(ts.footprint_support(cube, t, bank)[3] == list(range(1, 13)), "inclusive support")
+    coverage[1, 28, 28] = coverage[0, 28, 28]
+    require(ts.footprint(cube, t, bank) is None, "eleven bins")
+
+
+def test_faint_losses():
+    detected = [r for s in records("spread") for r in s["rows"] if r["flux"] == 3.64 and "audit" in r]
+    require(sum(r["rank"] == 2 / 42 for r in detected) == 302, "rank margin")
+    fits = [r["audit"]["wide"] for r in detected]
+    outcomes = Counter((p["trajectory"], p["velocity_error_px_day"] <= ts.LIMIT) for p in fits)
+    require(outcomes == {(False, False): 104, (False, True): 7, (True, False): 12, (True, True): 236}, "losses")

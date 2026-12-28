@@ -131,7 +131,8 @@ of the 236 remaining blank locations and crosses both assignments at
 every site. All 16 qualify, one by the footprint rule. Each cell gives
 threshold crossings and joint hits per scheduled flux. At 3.64 on the
 spread grid, 302 of 359 crossings have rank 2/42, one control from
-failure. Of the 359, 111 fail the trajectory criterion. Only the 236
+failure. Of the 359, 104 fail both the path and velocity limits. Seven fail
+only the path limit and twelve fail only velocity. Only the 236
 joint hits count toward recovery.
 
 | Electrons/s | Low rows / 384 | Spread / 768 |
