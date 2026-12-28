@@ -1,4 +1,6 @@
-1316 images; 127 long nights: along 21.88, first 9.20, middle 12.17, last 11.43
+1316 images; 571 nights
+long nights: 136: along 21.94, first 9.23, middle 11.80, last 11.12
+  with the body covered in two or more images: 127: along 21.88, first 9.20, middle 12.03, last 11.35
 nights of 3 or more images: 160, pairs of images 1071
   mean product of a pair: body 0.124 +- 0.031, null cells 0.052, spread of one cell 0.052, as high 5
   mean square pull of one image: 0.961

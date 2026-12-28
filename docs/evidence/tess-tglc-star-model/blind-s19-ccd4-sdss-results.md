@@ -54,7 +54,7 @@ The eccentricity is 0.10770 +- 0.00002. No place error differs from zero by more
 | 0.20 | 39.3866 +- 0.0017 | 0.002 |
 | 0.50 | 39.3866 +- 0.0019 | under 0.001 |
 
-Even 0.50 arcsec leaves the error under 0.002 au, so 0.0015 stands. A drift that differs from season to season is not in this model.
+Even 0.50 arcsec leaves the error under 0.002 au. The full chain of the revised fit agrees: 39.3871 +- 0.0016 at 0.20 and 39.3878 +- 0.0017 at 0.50 ([wider priors](blind-s19-ccd4/joint-orbit/revised-fit-wide.txt)). So 0.0015 stands. A drift that differs from season to season is not in this model.
 
 ## Can it be a satellite or another human-made object?
 
