@@ -1,0 +1,182 @@
+"""Recount both velocity schedules independently of the fitter and detector."""
+
+import json
+import math
+from collections import Counter
+from itertools import product
+from statistics import median
+
+import numpy as np
+import pytest
+
+from tess import guarded_velocity as gv
+from tess.field_reader import require
+
+
+def recount(record, cohort):
+    radius = 0.5568412831362575
+    sites = gv.COHORTS[cohort]
+    require(record["limit"] == radius and record["scheduled"] == 144 and len(record["sites"]) == 36, "schedule")
+    counts = Counter()
+    paired = {}
+    errors = []
+    raw_errors = []
+    for i, (site, center) in enumerate(zip(record["sites"], sites, strict=True)):
+        require(site["site"] == i and tuple(site["center"]) == center and site["zero"], "site")
+        controls = site["controls"]
+        bins = site["null"]["bins"]
+        require(len(controls) == 41 and all(map(math.isfinite, controls)), "controls")
+        require(len(bins) >= 12 and sorted(set(bins)) == bins and min(bins) >= 0 and max(bins) < 56, "bins")
+        counts["whole"] += int(site["whole"]["available"])
+
+        def rank(row, controls=controls, bins=bins):
+            require(row["available"] and row["bins"] == bins and math.isfinite(row["huber"]["score"]), "support")
+            return (1 + sum(c >= row["huber"]["score"] for c in controls)) / 42
+
+        blank = rank(site["null"])
+        require(blank == site["blank_tail"], "blank rank")
+        rows = site["rows"]
+        require([(r["truth"], r["width"]) for r in rows] == list(product(range(2), (0.8, 1.0))), "row identity")
+        hits = []
+        for row in rows:
+            p = rank(row)
+            outcome = "unplanted_alarm" if blank <= 0.05 else "below_threshold" if p > 0.05 else "detected"
+            require(p == row["rank_tail"] and outcome == row["outcome"], "classification")
+            counts[outcome] += 1
+            if outcome != "detected":
+                require("issued_error" not in row, "unissued")
+                continue
+            raw = row["raw_error"]
+            fit = row.get("fit", {})
+            require(row["native_supported"] == bool(fit), "fit support")
+            previous = fit["error"] if fit.get("valid") else raw
+            issued = previous
+            require(0 <= raw < math.inf and 0 <= previous < math.inf, "invalid error")
+            if cohort == "guarded":
+                require(previous == row["previous_error"], "previous error")
+                if fit.get("valid"):
+                    norm = math.hypot(*fit["parameters"][2:4])
+                    require(math.isclose(norm, row["correction"], rel_tol=1e-14), "correction")
+                    if norm > radius:
+                        issued = raw
+                        counts["switch"] += 1
+            inside = issued <= radius
+            require(issued == row["issued_error"] and row["within"] is inside, "issued")
+            hits.append(inside)
+            counts["raw"] += int(raw <= radius)
+            counts["prior"] += int(previous <= radius)
+            counts["issued"] += int(inside)
+            errors.append(issued)
+            raw_errors.append(raw)
+            if inside != (previous <= radius):
+                paired[i] = paired.get(i, 0) + int(inside) - int(previous <= radius)
+        counts["represented"] += int(bool(hits))
+        counts["perfect"] += int(bool(hits) and all(hits))
+        counts["all_four"] += int(sum(hits) == 4)
+    return counts, paired, median(errors), median(raw_errors)
+
+
+def load(cohort):
+    return json.loads(gv.frozen(f"velocity_{cohort}.json", gv.RECORDS[cohort]))
+
+
+def test_recovery():
+    gv.check_spacing()
+    counts, _, _, _ = recount(load("held"), "held")
+    require(
+        counts
+        == Counter(
+            whole=32,
+            unplanted_alarm=12,
+            detected=132,
+            raw=132,
+            prior=127,
+            issued=127,
+            represented=33,
+            perfect=28,
+            all_four=28,
+        ),
+        "first cohort",
+    )
+    counts, paired, issued, raw = recount(load("guarded"), "guarded")
+    require(
+        counts
+        == Counter(
+            whole=32,
+            unplanted_alarm=4,
+            below_threshold=2,
+            detected=138,
+            raw=136,
+            prior=134,
+            issued=135,
+            represented=35,
+            perfect=33,
+            all_four=32,
+            switch=5,
+        ),
+        "second cohort",
+    )
+    require(paired == {25: 1} and issued < raw, "paired comparisons")
+
+
+@pytest.mark.parametrize("field", ["width", "bins", "within", "issued_error", "outcome", "rank_tail"])
+def test_damaged_row(field):
+    data = load("guarded")
+    data["sites"][0]["rows"][0][field] = None
+    with pytest.raises(ValueError):
+        recount(data, "guarded")
+
+
+def test_reject_empty():
+    data = load("held")
+    data["sites"] = []
+    with pytest.raises(ValueError, match="schedule"):
+        recount(data, "held")
+
+
+def test_correction_boundary():
+    fit = {"valid": True, "parameters": [0, 0, 3, 4, 1, 1]}
+    require(gv.choose_fit(fit, 5, True) == (True, 5.0), "inclusive")
+    require(gv.choose_fit(fit, 4, True) == (False, 5.0), "correction rejected")
+    require(gv.choose_fit(fit, 4, False) == (True, 5.0), "original rule")
+    require(gv.choose_fit({"valid": False}, 5, True) == (False, None), "invalid fit")
+    require(gv.choose_fit({}, 5, True) == (False, None), "missing rectangle")
+
+
+def test_support_of_all_paths():
+    valid = np.ones((4, 57, 57), bool)
+    valid[0, 0, 0] = False
+    valid[1, 28 + 14, 30 + 14] = False
+    valid[2, 28, 30 + 15] = False
+    bank = np.full((2, 4, 2), 28.0)
+    bank[1, :, 0] = 30
+    bank[1, 3, 0] = 43
+    require(gv.support(valid, bank) == [0, 2], "footprint")
+    # Rounding 28.5 after removing the seven-pixel border selects 29.
+    bank[1, 2, 0] = 28.5
+    valid[2, 28, 43] = False
+    require(gv.support(valid, bank) == [0], "half pixel")
+    with pytest.raises(ValueError, match="invalid bank"):
+        gv.support(valid, bank[:0])
+
+
+@pytest.mark.parametrize("n", [1, 2, 7, 8, 40, 601])
+def test_time_median(n):
+    from tess.blind_search import _time_median
+
+    panel = np.cos(np.arange(n * 30, dtype=float)).reshape(n, 5, 6).transpose(0, 2, 1)
+    cases = [panel, panel[::-1]]
+    for value in (0.0, -0.0, np.inf, np.nan):
+        changed = panel.copy()
+        changed[0, 1, 2] = value
+        if n > 1 or not np.isnan(value):
+            cases.append(changed)
+    if n > 1:
+        missing = panel.copy()
+        missing[0] = np.nan
+        cases.append(missing)
+    for sample in cases:
+        before = sample.tobytes()
+        expected = np.nanmedian(sample, axis=0)
+        got = _time_median(sample)
+        require(got.tobytes() == expected.tobytes() and before == sample.tobytes(), "median drift")

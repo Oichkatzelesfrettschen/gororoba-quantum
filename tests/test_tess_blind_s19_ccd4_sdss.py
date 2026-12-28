@@ -1,7 +1,9 @@
 """The SDSS reading and the all-image orbit fit of the CCD 4 body, on made-up images."""
 
+import importlib
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -16,18 +18,50 @@ def require(condition):
 
 @pytest.fixture(scope="module")
 def codes():
-    """The two scripts; gororoba_quantum holds a module named rebound too, so the package's name is freed again."""
-    before = sys.modules.pop("rebound", None)
+    """Keep the astronomy package separate from the repository's rebound.py helper."""
+    pytest.importorskip("astropy")
+    pytest.importorskip("scipy")
     path = list(sys.path)
-    sys.path.insert(0, str(HERE))
+    helper = HERE.parents[2] / "gororoba_quantum"
+    chain = {"blind_s19_ccd4_joint_orbit", "blind_s19_ccd4_sdss", "human_made", "second_fit"}
+
+    def detach():
+        names = [n for n in sys.modules.copy() if n in chain or n == "rebound" or n.startswith("rebound.")]
+        return {n: sys.modules.pop(n) for n in names}
+
+    before = detach()
     try:
-        joint = pytest.importorskip("blind_s19_ccd4_joint_orbit", exc_type=ImportError)
+        sys.path[:] = [str(HERE), *(p for p in path if Path(p).resolve() != helper)]
+        if callable(getattr(before.get("rebound"), "Simulation", None)):
+            sys.modules.update({n: m for n, m in before.items() if n not in chain})
+        try:
+            engine = importlib.import_module("rebound")
+        except ModuleNotFoundError as exc:
+            if exc.name != "rebound":
+                raise
+            # Image scoring only reads human_made.fit at import. Leave integration unavailable.
+            sys.modules["human_made"] = SimpleNamespace(fit=None)
+            engine = None
+        joint = importlib.import_module("blind_s19_ccd4_joint_orbit")
+        if engine is None:
+            require(joint.fit is None)
+        else:
+            require(joint.fit.rebound is engine and callable(getattr(engine, "Simulation", None)))
         yield joint.d, joint
     finally:
         sys.path[:] = path
-        sys.modules.pop("rebound", None)
-        if before is not None:
-            sys.modules["rebound"] = before
+        detach()
+        sys.modules.update(before)
+
+
+def test_joint_orbit_integrates_a_massless_body(codes):
+    _, joint = codes
+    if joint.fit is None:
+        pytest.skip("astronomy REBOUND is unavailable")
+    sim = joint.fit.system([40.0, 0.0, 0.0, 0.0, 0.0027, 0.0])
+    sim.integrate(1.0)
+    require(sim.N == 6 and sim.N_active == 5)
+    require(39.9 < sim.particles[5].x < 40.1)
 
 
 def scene(shape=(300, 60), noise=1.0):
