@@ -22,6 +22,18 @@ The two covariance lanes share per-exposure observations, weights,
 guard paths, and the source response. The response comes from injecting
 a finite source into independent donor images, repeating the median
 reduction, and applying the same matched aperture to the difference.
+That finite difference measures the donor response at 10.4 electrons/s.
+It supplies an empirical template for every flux and placement in the
+search. The reduction and guard covariance are fitted again on each
+injected science tile.
+
+For a trajectory, let `z` be the vector of normalized aperture scores,
+`q` the donor response multiplied by the square-root precision per
+exposure, and `C` the regularized guard covariance. Both lanes compute
+`zᵀ C⁻¹ q / sqrt(qᵀ C⁻¹ q)`. The diagonal lane uses only the diagonal of
+`C`, so the pair measures the effect of including temporal correlations
+in this score and its separate cutoff.
+
 Each covariance lane uses the same empirical covariance diagonal.
 The full lane scales every estimated off-diagonal entry by 0.25. A
 recovery requires the best track within two pixels RMS of the plant
@@ -29,6 +41,9 @@ to score strictly above the sector cutoff and every competing track
 outside that radius, including tracks on the other tiles.
 
 ## Opened comparisons
+
+The [opened-cohort protocol](OPENED-PROTOCOL.md) defines the matched
+comparison and identifies the calibration, donor, and comparison roles.
 
 | Cohort | Score | Unplanted sectors flagged | Recovery at 10.4 electrons/s |
 |---|---|---:|---:|
@@ -44,11 +59,22 @@ respectively. Exchangeability gives a one-sided rank bound of 1/20
 and 1/27 with strict exceedance. This bound concerns a new sector
 drawn from the calibration population. The 10-minute full score
 loses all 17 discordant recoveries relative to the diagonal score.
-The 200-second comparison gains 34 and loses one. The signs persist
-when the response donors are swapped. Raising the 200-second full
-cutoff on the same opened comparison to 8.036912 gives 53/108 with
-zero observed flags. This value is retrospective there and frozen
-before the sector 111 score test. [Donor and threshold checks](donor-and-threshold.json).
+The 200-second comparison gains 34 and loses one. With alternate
+donors and recalibrated cutoffs, full and diagonal recover 14/72
+and 28/72 at 10 minutes, and 58/108 and 40/108 at 200 seconds.
+The alternate full lane flags zero 10-minute sectors and one
+200-second sector. Raising the original 200-second full cutoff on
+the same opened comparison to 8.036912 gives 53/108 with zero observed
+flags. This value is retrospective there and frozen before the sector
+111 score test. [Donor and threshold checks](donor-and-threshold.json).
+
+The 10-minute full score loses to the diagonal score in five sectors
+and ties in one. At 200 seconds the nominal full score beats the
+diagonal score in all nine sectors. At the stricter cutoff it beats
+the median in seven sectors, ties in one, and loses in one. Holding
+the cutoff fixed and omitting any one of the nine leaves a gain of
+8 to 14 recoveries over the median. This diagnostic locates the gain
+across the opened cohort. The cutoff was chosen on that same cohort.
 
 ## Sector 111 with the frozen decisions
 
@@ -67,9 +93,14 @@ The nominal full-covariance decision also recovers that control.
 The public archive listed sector 111 when the protocol was frozen.
 The checked prefixes for sectors 112 to 114 were empty. Sector 111
 has 48 quality-zero 200-second exposures, with the times binding
-the shorter arc. Its original full-arc score exits on support before
-calculating a detection score. The short-arc run changes the minimum
-span and retains the archived pixels, geometry, source, and cutoffs.
+the shorter arc. A metadata-only recheck on December 28, 2026 lists
+8,228 camera 1 CCD 4 files with 19.465 days between the first and last
+filename timestamps. The original full-arc score exits on support
+before calculating a detection score. The short-arc run changes the
+minimum span and retains the archived pixels, geometry, source, and
+cutoffs. The frozen scripts measure the admission span from exposure
+starts. The receipt and the full-arc replication rule use midpoints.
+The two sector 111 spans agree to the reported precision.
 The same bank displacement corresponds to a faster angular speed
 on a shorter arc. The reused placements give one sector-level
 sample. At 10.4 electrons/s, every miss in the two opened cohorts
@@ -106,15 +137,19 @@ From this directory, run `python3 -I -W error check.py`. The checker
 reconstructs the four cutoff decisions from the 38 sector 111
 injections and unplanted maxima. It checks denominators, cutoff and
 competitor losses, and the independent binomial reference bounds in
-the earlier matched comparisons and the short arc. It also checks
-the full-arc and short-arc source difference and verifies both
-archived detector cubes against their manifests.
+the earlier matched comparisons and the short arc. It checks the
+frozen receipt identities, the source difference between the full
+and short arcs, and both archived detector cubes against their
+manifests. The numerical replay below recomputes the archived scores
+from pixels.
 
 The [sector 111 result](sector111.json), [sector 111 manifest](s111.json),
 and [sector 58 donor manifest](s058.json) retain the unrounded values.
 The compressed calibration and test records keep their uncompressed
-SHA-256 identities. The source archive preserves the actual replay
-modules. The pixel replay uses Python 3.14.10, NumPy 2.5.5, SciPy
+SHA-256 identities. The source archive preserves the experiment
+and detector modules. Shared imports, including `parallel.py`, come
+from the pinned repository checkout. The pixel replay uses Python
+3.14.10, NumPy 2.5.5, SciPy
 1.18.1, Astropy 8.0.3, and the `gororoba_quantum` modules at
 `c0c67d19546b1ff0da4256623c4c09baf8b2ae9f`. Use a checkout at that
 commit and set `TESS_REPLAY_MODULES` to its `gororoba_quantum`
@@ -123,6 +158,10 @@ directory before running the commands below.
 ```sh
 set -eu
 PYTHON=${PYTHON:-python3}
+test "$(git -C "$TESS_REPLAY_MODULES" rev-parse HEAD)" = c0c67d19546b1ff0da4256623c4c09baf8b2ae9f
+git -C "$TESS_REPLAY_MODULES" diff --quiet HEAD -- .
+printf '%s  %s\n' 90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48 \
+    "$TESS_REPLAY_MODULES/parallel.py" | sha256sum -c -
 record=$(pwd -P)
 replay_dir=$(mktemp -d)
 unzip -q replay-sources.zip -d "$replay_dir"

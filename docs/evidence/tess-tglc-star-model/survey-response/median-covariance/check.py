@@ -16,6 +16,24 @@ ROOT = Path(__file__).resolve().parent
 FLUXES = (2.6, 5.2, 10.4, 26.0, 100.0)
 MOTIONS = ((-12, 0), (0, 12), (12, 12))
 MODES = ("median", "finite-diagonal", "finite-covariance")
+FROZEN_FILES = (
+    "OPENED-PROTOCOL.md",
+    "PROTOCOL.md",
+    "SHORT-ARC.md",
+    "calibration200.json.gz",
+    "calibration600.json.gz",
+    "donor-and-threshold.json",
+    "protocol-time.txt",
+    "replay-sources.zip",
+    "sector111.json",
+    "short-arc-time.txt",
+    "test200.json.gz",
+    "test600.json.gz",
+)
+FROZEN_ENTRY_POINTS = {
+    "prospective.py": "293ada9cccbe8db5c15e3946d04def072c3d300e68bc74ff9c586e234b1aca8f",
+    "short_arc.py": "afb7466ddbe9ea5e5b99ed731d5c425ed5f39cd3f787aafbda558fa1663a0f1a",
+}
 
 
 def require(condition: bool, message: str) -> None:
@@ -148,6 +166,8 @@ def check_pixels(sector: int, expected_manifest: str) -> float:
 
 
 def check_sources(calibration: dict[str, Any]) -> None:
+    frozen_sources = calibration["sources"]
+    require(digest(read_bytes("OPENED-PROTOCOL.md")) == frozen_sources["PROTOCOL.md"], "opened protocol differs")
     with ZipFile(ROOT / "replay-sources.zip") as source:
         entries = source.namelist()
         require(
@@ -157,7 +177,9 @@ def check_sources(calibration: dict[str, Any]) -> None:
         )
         for path in ("finite.py", "detector.py", "replay.py", "score.py", "median_experiment.py"):
             name = "experiment.py" if path == "median_experiment.py" else path
-            require(digest(source.read(path)) == calibration["sources"][name], "frozen source differs")
+            require(digest(source.read(path)) == frozen_sources[name], f"frozen source differs: {path}")
+        for name, expected in FROZEN_ENTRY_POINTS.items():
+            require(digest(source.read(name)) == expected, f"frozen entry point differs: {name}")
         whole = source.read("prospective.py")
         partial = source.read("short_arc.py")
         require(
@@ -166,16 +188,24 @@ def check_sources(calibration: dict[str, Any]) -> None:
         )
 
 
+def check_frozen_files() -> None:
+    lines = (ROOT / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    require(len(lines) == len(FROZEN_FILES), "incomplete frozen receipt manifest")
+    for name, line in zip(FROZEN_FILES, lines, strict=True):
+        require(line == f"{digest((ROOT / name).read_bytes())}  {name}", f"frozen receipt differs: {name}")
+
+
 def main() -> None:
     short = read("sector111.json")
     train200 = [56, 57, 60, 61, 63, 64, 67, 68, 70, 71, 74, 75, 77, 78, 80, 81, 83, 84, 87, 88, 90, 91, 94, 95, 97, 98]
-    check_opened(
+    cal600 = check_opened(
         "600",
         [28, 29, 31, 32, 33, 35, 36, 37, 40, 41, 42, 46, 47, 48, 50, 51, 52, 54, 55],
         [30, 34, 38, 45, 49, 53],
         27,
     )
     cal = check_opened("200", train200, [101, 102, 103, 105, 106, 107, 108, 109, 110], 58)
+    require(cal["sources"] == cal600["sources"], "opened cadence comparisons use different sources")
     require(short["training_sha256"] == digest(read_bytes("calibration200.json.gz")), "sector 111 changes calibration")
     require(short["opened_sha256"] == digest(read_bytes("test200.json.gz")), "sector 111 changes prior diagnostic")
     opened = read("test200.json.gz")["records"]
@@ -192,11 +222,14 @@ def main() -> None:
     check_case_grid([row])
     check_sources(cal)
     require(set(short["summary"]) == set(short["cutoffs"]), "sector 111 score lanes differ")
+    counts = {}
     for label, cutoff in short["cutoffs"].items():
         model = "finite-covariance" if label.endswith("-strict") else label
         flags, recovery = check_summary([row], model, cutoff, short["summary"][label])
-        faint = recovery["10.4"]
-        print(f"{label}: {faint['recovered']}/{faint['n']} at 10.4 electrons/s; {len(flags)}/1 flags")
+        counts[label] = recovery["10.4"], len(flags)
+    check_frozen_files()
+    for label, (faint, flags) in counts.items():
+        print(f"{label}: {faint['recovered']}/{faint['n']} at 10.4 electrons/s; {flags}/1 flags")
 
 
 if __name__ == "__main__":
