@@ -1,0 +1,286 @@
+{
+ "rule": "DAPall selection rows with nsa_elpetro_ba in [cos 65, cos 35] deg, dapqual 0, SPX-MILESHC-MASTARSSP MAPS file present locally; sorted by plateifu; first 40. Inclination = acos(nsa_elpetro_ba) (thin-disk approximation).",
+ "maps_root": "gororoba-open/data/external/manga (read-only)",
+ "galaxies": [
+  {
+   "plateifu": "10001-12702",
+   "ba": 0.5981150269508362,
+   "inc_deg": 53.26498465461845,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-12702-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-12705",
+   "ba": 0.5411279797554016,
+   "inc_deg": 57.239541627687565,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-12705-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-1901",
+   "ba": 0.5324680209159851,
+   "inc_deg": 57.827638779016056,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-1901-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-3703",
+   "ba": 0.6105279922485352,
+   "inc_deg": 52.372309959964014,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-3703-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-6102",
+   "ba": 0.5810750126838684,
+   "inc_deg": 54.47381112361617,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-6102-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-6104",
+   "ba": 0.6305739879608154,
+   "inc_deg": 50.90751696665214,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-6104-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-9101",
+   "ba": 0.7469459772109985,
+   "inc_deg": 41.67348297143279,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-9101-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10001-9102",
+   "ba": 0.81905597448349,
+   "inc_deg": 35.00959547131136,
+   "dapqual": "0",
+   "file": "maps_cache/manga-10001-9102-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-12701",
+   "ba": 0.7733880281448364,
+   "inc_deg": 39.34088662978239,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-12701-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-12702",
+   "ba": 0.4967989921569824,
+   "inc_deg": 60.211551968456845,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-12702-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-12704",
+   "ba": 0.6526229977607727,
+   "inc_deg": 49.26034215963715,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-12704-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-1902",
+   "ba": 0.6981260180473328,
+   "inc_deg": 45.723153139143655,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-1902-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-6102",
+   "ba": 0.6238899827003479,
+   "inc_deg": 51.399238565558115,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-6102-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-6104",
+   "ba": 0.6915130019187927,
+   "inc_deg": 46.250004272291996,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-6104-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10213-9101",
+   "ba": 0.5869370102882385,
+   "inc_deg": 54.06005089994451,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10213-9101-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10214-12704",
+   "ba": 0.8030380010604858,
+   "inc_deg": 36.578802712977826,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10214-12704-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10214-12705",
+   "ba": 0.6001110076904297,
+   "inc_deg": 53.12215160019871,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10214-12705-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10214-3702",
+   "ba": 0.6795110106468201,
+   "inc_deg": 47.194556501546856,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10214-3702-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10214-6101",
+   "ba": 0.5558379888534546,
+   "inc_deg": 56.2315472145731,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10214-6101-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10214-6104",
+   "ba": 0.43417099118232727,
+   "inc_deg": 64.26744551359596,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10214-6104-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10214-9102",
+   "ba": 0.7611669898033142,
+   "inc_deg": 40.43281458271714,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10214-9102-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-12701",
+   "ba": 0.5326820015907288,
+   "inc_deg": 57.813153383615536,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-12701-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-12702",
+   "ba": 0.8068940043449402,
+   "inc_deg": 36.20643215243558,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-12702-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-1902",
+   "ba": 0.6849319934844971,
+   "inc_deg": 46.76974094301867,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-1902-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-3701",
+   "ba": 0.779246985912323,
+   "inc_deg": 38.808318243780356,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-3701-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-3703",
+   "ba": 0.5546410083770752,
+   "inc_deg": 56.314008109250636,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-3703-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-6101",
+   "ba": 0.6193090081214905,
+   "inc_deg": 51.734307873319075,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-6101-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-6102",
+   "ba": 0.7095739841461182,
+   "inc_deg": 44.79973592716249,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-6102-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10215-6103",
+   "ba": 0.727878987789154,
+   "inc_deg": 43.2911244157824,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10215-6103-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-12701",
+   "ba": 0.4451160132884979,
+   "inc_deg": 63.569238499460305,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-12701-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-12704",
+   "ba": 0.6880509853363037,
+   "inc_deg": 46.52397519747821,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-12704-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-1901",
+   "ba": 0.6961359977722168,
+   "inc_deg": 45.88218918825384,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-1901-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-1902",
+   "ba": 0.7318339943885803,
+   "inc_deg": 42.95963458043386,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-1902-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-6101",
+   "ba": 0.807977020740509,
+   "inc_deg": 36.10125084548791,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-6101-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-6102",
+   "ba": 0.6609699726104736,
+   "inc_deg": 48.626109568053046,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-6102-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10216-6103",
+   "ba": 0.6156579852104187,
+   "inc_deg": 52.00025376370354,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10216-6103-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10217-12701",
+   "ba": 0.7846900224685669,
+   "inc_deg": 38.3079817856363,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10217-12701-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10217-1902",
+   "ba": 0.6911919713020325,
+   "inc_deg": 46.27546205906214,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10217-1902-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10217-3701",
+   "ba": 0.7478690147399902,
+   "inc_deg": 41.59387898213521,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10217-3701-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  },
+  {
+   "plateifu": "10217-3702",
+   "ba": 0.6312170028686523,
+   "inc_deg": 50.86003201807357,
+   "dapqual": "0",
+   "file": "maps_cache_c/manga-10217-3702-MAPS-SPX-MILESHC-MASTARSSP.fits.gz"
+  }
+ ]
+}
