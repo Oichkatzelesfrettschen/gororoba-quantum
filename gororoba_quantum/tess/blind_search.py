@@ -139,6 +139,30 @@ def matched_filter(
 
 def score_images(f: np.ndarray, w: np.ndarray, c: float = HUBER_C) -> np.ndarray:
     """Per-bin Huber score images psi(z / s) sqrt(W), with z = F / sqrt(W) and s the 1.4826 MAD of z over the frame."""
+    return _score_and_scale(f, w, c)[0]
+
+
+def weighted_score_images(
+    f: np.ndarray, w: np.ndarray, c: float = HUBER_C
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Frame-adjusted clipped numerator, plain numerator and precision for the same stack and null."""
+    if f.shape != w.shape or f.ndim != 3:
+        raise ValueError("expected two cubes of one shape")
+    valid = (w > 0) & np.isfinite(w) & np.isfinite(f)
+    w = np.where(valid, w, 0.0)
+    f = np.where(valid, f, 0.0)
+    # A supported weight must survive the stack's float32 conversion and the null's root floor.
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        u, inverse = _score_and_scale(f, w, c)
+        precision = inverse**2
+        clipped, plain, weight = u * inverse, f * precision, w * precision
+    cap = float(np.finfo(np.float32).max) / max(1, len(f))
+    live = (weight >= 1e-30) & (weight <= cap) & (np.abs(clipped) <= cap) & (np.abs(plain) <= cap)
+    return np.where(live, clipped, 0.0), np.where(live, plain, 0.0), np.where(live, weight, 0.0)
+
+
+def _score_and_scale(f: np.ndarray, w: np.ndarray, c: float) -> tuple[np.ndarray, np.ndarray]:
+    inverse = np.zeros((len(f), 1, 1), dtype=np.float64)
     u = np.zeros(f.shape, dtype=np.float64)
     for index in range(f.shape[0]):
         ok = w[index] > 0
@@ -150,7 +174,8 @@ def score_images(f: np.ndarray, w: np.ndarray, c: float = HUBER_C) -> np.ndarray
         if not (math.isfinite(scale) and scale > 0):
             continue
         u[index][ok] = np.clip(z / scale, -c, c) * root
-    return u
+        inverse[index] = 1.0 / scale
+    return u, inverse
 
 
 def shift_sum(images: np.ndarray, dx: Sequence[int] | np.ndarray, dy: Sequence[int] | np.ndarray) -> np.ndarray:
@@ -187,12 +212,16 @@ def apparent_radec(
     delta_au: float,
     v_au_day: np.ndarray,
 ) -> np.ndarray:
-    """ICRF (ra, dec) in degrees seen from TESS of a body at delta_au along n0 at t0 moving at v_au_day."""
+    """Apparent ICRF degrees in time order for a velocity (3,) or a batch (N, 3)."""
     n = np.asarray(n0, dtype=np.float64) / np.linalg.norm(n0)
-    p = delta_au * n + np.outer(np.asarray(times) - t0, v_au_day) - (np.asarray(tess_xyz) - np.asarray(tess_xyz0))
-    ra = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360.0
-    dec = np.degrees(np.arcsin(p[:, 2] / np.linalg.norm(p, axis=1)))
-    return np.stack([ra, dec], axis=1)
+    v = np.asarray(v_au_day)
+    if v.ndim not in (1, 2) or v.shape[-1] != 3:
+        raise ValueError("expected three components per velocity")
+    motion = (np.asarray(times) - t0)[:, None] * v[..., None, :]
+    p = delta_au * n + motion - (np.asarray(tess_xyz) - np.asarray(tess_xyz0))
+    ra = np.degrees(np.arctan2(p[..., 1], p[..., 0])) % 360.0
+    dec = np.degrees(np.arcsin(p[..., 2] / np.linalg.norm(p, axis=-1)))
+    return np.stack([ra, dec], axis=-1)
 
 
 def escape_speed_au_day(heliocentric_au: float) -> float:

@@ -42,6 +42,38 @@ def _kernel() -> np.ndarray:
     return k / k.sum()
 
 
+class FrameWeights(unittest.TestCase):
+    def test_clipped_and_plain_normalizations(self):
+        frame = np.arange(-4.0, 5.0).reshape(3, 3)
+        f = np.stack([frame, 4 * frame, frame * 0])
+        w = np.ones_like(f)
+        u, plain, precision = blind_search.weighted_score_images(f, w)
+        scale = 2 * blind_search.MAD_TO_SIGMA
+        np.testing.assert_allclose(u[0], score_images(f, w)[0] / scale)
+        np.testing.assert_allclose(u[1] * 4, u[0])
+        np.testing.assert_allclose(plain[1] * 4, plain[0])
+        np.testing.assert_allclose(precision[1] * 16, precision[0])
+        np.testing.assert_allclose(precision[0], scale**-2)
+        for image in (u, plain, precision):
+            np.testing.assert_array_equal(image[2], 0)
+
+    def test_extreme_precision_cannot_count_as_support(self):
+        f = np.arange(-4.0, 5.0).reshape(1, 3, 3) * np.array([1e-200, 1e-20, 1e20, 1e200])[:, None, None]
+        for arr in blind_search.weighted_score_images(f, np.ones_like(f)):
+            np.testing.assert_array_equal(arr, 0)
+
+    def test_nonfinite_inputs_lose_support(self):
+        f = np.arange(9.0).reshape(1, 3, 3)
+        w = np.ones_like(f)
+        w[0, 0] = (np.nan, 0, np.inf)
+        f[0, 1, 1] = np.nan
+        u, plain, precision = blind_search.weighted_score_images(f, w)
+        self.assertEqual(np.count_nonzero(precision), 5)
+        for image in (u, plain, precision):
+            self.assertTrue(np.isfinite(image).all())
+            np.testing.assert_array_equal(image[precision == 0], 0)
+
+
 class TestHuberKappa(unittest.TestCase):
     def test_matches_numerical_integration(self) -> None:
         z = np.linspace(-12, 12, 240_001)
