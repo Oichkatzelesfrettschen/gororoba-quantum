@@ -58,3 +58,14 @@ change the recorded 288 trial outcomes.
 | F13 | confirmed | Losing a planted detection caused an attribute error. The new regression requires an explicit changed-support error. | Fixed in ee31ab459. |
 | F14 | confirmed | All frozen native rectangles have support. A synthetic mask now verifies the raw fallback and refuses a fit call. | Covered in ee31ab459. |
 | F15 | confirmed | The retained site 14 error 0.584244736 rounds to 0.58424. | Corrected in ee31ab459. |
+| F16 | confirmed | The hosted review of 77dccfcff finds a serial calibration loop. Three dispatch cases fail on that version. The revised tests check distinct ordered scores and a control with missing support. | Fixed in 0329910df. |
+
+The correction routes the 41 transferred control scores, four planted
+trials and repeated bank maxima through the ordered map. A site worker
+keeps one nested slot. With two workers, both schedules reproduce their
+frozen digests under both bank choices on the combined source tree
+6598f75eb726ebaddf668b965d977a9b3aa8daa1. All 36 focused tests pass on
+CPython 3.14.7 and 3.14.10. The largest setup times in three serial
+measurements on the frozen frame times are 30.5 ms for 41 control banks,
+59.0 ms for 36 target banks and 14.5 ms for 36 source projections,
+rounded upward to 0.1 ms.
