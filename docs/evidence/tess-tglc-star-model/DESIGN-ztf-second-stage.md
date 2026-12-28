@@ -124,7 +124,7 @@ Each is exploratory until a prediction record fixes it; none reads a new image.
    fit, made on the first 161, puts at p = 0.01 and at p = 0.001. Each fit expects 20 and 2. Against a fit:
    more than 29 or fewer than 12 at 0.01, or more than 6 at 0.001 (the two-sided 5 percent and the upper 0.5
    percent Poisson bounds). A fit that passes is the design's tail; if both fail, the empirical bar of the
-   2,000 cells stands in, and it reaches p = 0.05 / N only for N up to 5.
+   2,000 cells stands in, and by rank it reaches p = 0.05 / N only for N up to 100.
 2. **Does standardizing make places exchangeable?** Standardize the null cells of the three retained places by
    each place's own mean and sd, offset and reversed cells apart, and compare the laws pair by pair at
    0.05 / 3. Against a pooled null: any pair beyond that value. The test has little power in the far tail,
@@ -145,8 +145,8 @@ Each is exploratory until a prediction record fixes it; none reads a new image.
 Two requests, in order, each with its own bound, both to the public ZTF archive at IRSA with no login.
 
 1. **Metadata.** One frame-table query per admitted place, a few hundred rows of text each, and one request
-   that shows whether the archive cuts a difference image and its PSF file. The tables give the depth of every place by the
-   predictor, and the places ZTF cannot reach are dropped before any image is asked for.
+   that shows whether the archive cuts a difference image and its PSF file. The tables give the depth of every
+   place by the predictor, and the places ZTF cannot reach are dropped before any image is asked for.
 2. **Images.** Cutouts along each remaining place's track, under a byte bound stated with the count of places
    and the cutout size chosen by checks 1 to 3.
 
