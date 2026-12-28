@@ -96,5 +96,5 @@ The import now leaves the package's directory out, a test holds it, and the sect
 | Finding | Disposition |
 | --- | --- |
 | Replays of retained records run in the nightly workflow | Fixed: they carry the audit marker, gate `core-tess-po175-sector` runs the check, and a synthetic test covers the comparison |
-| The three sectors are filtered one after another | Fixed: one pool item a sector; reproduce, peaks, explore and localize rewrite every retained table byte for byte |
+| The three sectors are filtered one after another | Fixed: one pool item a sector; reproduce, peaks, explore and localize rewrite each table they produce byte for byte |
 | A sector without a calibration stops the coverage by flux | Fixed: counts stay and the coverage is absent, with a test |
