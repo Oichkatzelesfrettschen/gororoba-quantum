@@ -64,6 +64,16 @@ class InferenceCalibration(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ic.innovations(t_bad, 1, 0.5)
 
+    def test_spatial_precision_after_constant_removal(self):
+        covariance = np.array([[2.0, 0.6, 0.2], [0.6, 1.0, 0.1], [0.2, 0.1, 3.0]])
+        white = np.linalg.solve(np.linalg.cholesky(covariance), np.eye(3))
+        np.testing.assert_allclose(white @ covariance @ white.T, np.eye(3), atol=1e-14)
+        precision = np.linalg.inv(covariance)
+        target = precision - np.outer(precision.sum(0), precision.sum(0)) / precision.sum()
+        transform = ic.contrast(white)
+        np.testing.assert_allclose(transform.T @ transform, target, atol=1e-14)
+        self.assertFalse(np.allclose(ic.contrast(np.eye(3)), target))
+
     def test_moving_path_and_zero_flux(self):
         t = np.linspace(0, 2, 15)
         path = np.column_stack((2 + 2 * t, 5 - t))
@@ -76,6 +86,16 @@ class InferenceCalibration(unittest.TestCase):
         fit, stats = ic.motion_fit(image + noise + background, path, t, 1 / 7, 0.8, spatial)
         self.assertTrue(stats["valid"])
         np.testing.assert_allclose(p, fit, atol=1e-5)
+        # Profile both nuisance axes directly in the dense precision metric.
+        inv = np.linalg.inv(spatial)
+        metric = inv - np.outer(inv.sum(0), inv.sum(0)) / inv.sum()
+        temporal = ic.innovations(t, 1 / 7, 0.8)
+        weight = temporal.T @ temporal
+        weight -= np.outer(weight.sum(0), weight.sum(0)) / weight.sum()
+        j = px.source_model(fit, x, y, t - t.mean(), derivative=True)
+        applied = (weight @ j.T.reshape(6, len(t), 81) @ metric).reshape(6, -1)
+        expected = np.linalg.inv(applied @ j) * stats["residual_variance"]
+        np.testing.assert_allclose(stats["covariance"], expected, rtol=1e-8, atol=1e-20)
         _, empty = ic.motion_fit(np.zeros_like(image), path, t, 1 / 7, 0.8, spatial)
         self.assertIsNone(empty["covariance"])
 
