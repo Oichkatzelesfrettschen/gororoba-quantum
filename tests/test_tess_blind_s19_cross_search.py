@@ -402,6 +402,53 @@ class BundlePlacesTest(unittest.TestCase):
         self.assertTrue(grown[1:4, 2:5].all())
         self.assertFalse(cs.bright_mask(cube, 100.0, 2).any())
 
+    def test_bright_mask_is_strict_at_the_threshold_and_grows_into_the_frame_alone(self) -> None:
+        cube = np.ones((2, 4, 4))
+        cube[:, 0, 0] = 10.0
+        self.assertFalse(cs.bright_mask(cube, 10.0, 1).any())
+        self.assertEqual(np.argwhere(cs.bright_mask(cube, 9.0, 1)).tolist(), [[0, 0], [0, 1], [1, 0], [1, 1]])
+        for threshold, grow in ((0.0, 1), (5.0, -1)):
+            with self.assertRaisesRegex(SystemExit, "threshold above 0"):
+                cs.mask_cmd(Path("unread"), Path("unwritten"), threshold, grow)
+
+    def test_masked_bins_counts_the_patch_and_the_frame(self) -> None:
+        mask = np.zeros((9, 12), dtype=bool)
+        mask[4, 6] = True
+        track = np.array([[2.0, 4.0], [4.0, 4.0], [5.2, 4.0], [9.0, 4.0]])
+        self.assertEqual(cs.masked_bins(track, mask, (0, 0)), 1)
+        self.assertEqual(cs.masked_bins(track, mask, (0, 2)), 0)
+        self.assertEqual(cs.masked_bins(track, mask, (1, 1)), 2)
+        self.assertEqual(cs.masked_bins(track, mask, (2, 0)), 3)
+        self.assertEqual(cs.masked_bins(track, mask, (0, -4)), 4)
+        self.assertEqual(len(cs.ring_places()), 128)
+        self.assertTrue(set(cs.INJECT_PLACES) <= set(cs.ring_places()))
+
+    def test_clear_places_moves_a_pick_to_the_nearest_free_place_of_the_ring(self) -> None:
+        mask = np.zeros((80, 130), dtype=bool)
+        tracks = np.zeros((2, 3, 2))
+        tracks[:, :, 0] = 60.0
+        tracks[:, :, 1] = 40.0
+        picks = np.array([0, 1])
+        self.assertEqual(cs.clear_places(tracks, mask, picks), [(16, 0, 0, 1), (-16, 0, 0, 1)])
+        mask[40, 76] = True
+        self.assertEqual(cs.clear_places(tracks, mask, picks)[0], (16, -2, 3, 1))
+        mask[:] = True
+        self.assertEqual(cs.clear_places(tracks, mask, picks), [(16, 0, 3, 0), (-16, 0, 3, 0)])
+
+    def test_read_places_returns_the_members_and_places_of_a_clear_table(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / "clear-places.tsv"
+            table.write_text(
+                "member\tdx\tdy\tregistered_dx\tregistered_dy\tmasked_bins_registered\tclear\n7\t16\t-2\t16\t0\t3\t1\n"
+            )
+            members, places = cs.read_places(table)
+            self.assertEqual((members.tolist(), places), ([7], ((16, -2),)))
+            table.write_text("member\tdx\tdy\n")
+            with self.assertRaisesRegex(SystemExit, "holds no place"):
+                cs.read_places(table)
+        with self.assertRaisesRegex(SystemExit, "not both"):
+            cs.inject1_cmd(Path("unread"), 0.3, 16, own=True, places=Path("unread"))
+
     def test_mask_writes_a_copy_once_and_refuses_a_whole_mask(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "in"
