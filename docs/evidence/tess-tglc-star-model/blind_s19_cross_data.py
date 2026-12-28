@@ -8,6 +8,7 @@ Usage:
   blind_s19_cross_data.py check ROOT BINNED   verify the interface files, the density and the sector 19 frame check
   blind_s19_cross_data.py bound ROOT BINNED   print the distances at which every tangential offset stays bound
   blind_s19_cross_data.py extent ROOT BINNED SECTOR START STOP  print the family's detector box in SECTOR (BTJD span)
+  blind_s19_cross_data.py shifted ROOT KEY ROWS  write ROOT/KEY-rows<ROWS>, the family of KEY moved by ROWS rows
 
 --candidate=NAME selects a row of CANDIDATES for family, rerun, trial, check and bound: ccd4-0,7 (the default, the
 stage 3 candidate of camera 1 CCD 4 at raw column 117, row 1901, 33 au) or cam3-ccd2-0,7 (the forward peak of camera
@@ -1116,6 +1117,25 @@ def extent_cmd(root, binned, candidate, sector, start, stop):
     return report
 
 
+def shifted_cmd(root, key, rows):
+    """Write ROOT/KEY-rows<ROWS> for a read of the same trials at another place of the cutout: links to the cube,
+    times, WCS and origin of ROOT/KEY, and its family with every track moved by ROWS rows. A moved position that
+    leaves the cutout is NaN, as family.npz marks a position off the cutout."""
+    source, out = root / key, root / f"{key}-rows{rows:+d}"
+    out.mkdir()
+    for name in ("cube.npy", "time.npy", "wcs.txt", "origin.json"):
+        (out / name).symlink_to(Path("..") / key / name)
+    held = np.load(source / "family.npz")
+    pixels = held["pixels"].copy()
+    pixels[..., 1] += np.float32(rows)
+    high = np.load(source / "cube.npy", mmap_mode="r").shape[1]
+    pixels[~((pixels[..., 1] >= 0) & (pixels[..., 1] <= high - 1))] = np.nan
+    save_npz(out / "family.npz", params=held["params"], pixels=pixels, member=held["member"])
+    whole = int(np.isfinite(pixels[..., 1]).all(axis=1).sum())
+    print(out.name, whole, "of", len(pixels), "members keep every bin of the source")
+    return out
+
+
 def check_cmd(root, binned, candidate):
     frame, skies, records = setup(root, binned, candidate)
     anchor = candidate.anchor
@@ -1201,6 +1221,8 @@ if __name__ == "__main__":
         check_cmd(base, Path(argv[2]), chosen)
     elif command == "bound" and len(argv) == 3:
         bound_cmd(base, Path(argv[2]), chosen)
+    elif command == "shifted" and len(argv) == 4 and not flags:
+        shifted_cmd(base, argv[2], int(argv[3]))
     elif command == "extent" and len(argv) == 6:
         extent_cmd(base, Path(argv[2]), chosen, int(argv[3]), float(argv[4]), float(argv[5]))
     else:

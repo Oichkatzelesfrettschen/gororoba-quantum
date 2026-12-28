@@ -235,5 +235,32 @@ class OneRequestTest(unittest.TestCase):
         np.testing.assert_allclose(times, 1842.5 + (np.arange(3) + 0.5) / 8.0)
 
 
+class ShiftedFamilyTest(unittest.TestCase):
+    def test_a_shifted_family_moves_rows_alone_and_marks_what_leaves_the_cutout(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            source = root / "20-3-4"
+            source.mkdir()
+            np.save(source / "cube.npy", np.zeros((2, 10, 6), np.float32))
+            np.save(source / "time.npy", np.array([1.0, 2.0]))
+            (source / "wcs.txt").write_text("header")
+            (source / "origin.json").write_text("{}")
+            pixels = np.array([[[1.0, 2.0], [1.5, 2.5]], [[4.0, 6.0], [4.0, 7.5]]], np.float32)
+            params = np.arange(8.0).reshape(2, 4)
+            cd.save_npz(source / "family.npz", params=params, pixels=pixels, member=np.array([3, 9]))
+            out = cd.shifted_cmd(root, "20-3-4", 3)
+            self.assertEqual(out.name, "20-3-4-rows+3")
+            moved = np.load(out / "family.npz")
+            np.testing.assert_array_equal(moved["params"], params)
+            np.testing.assert_array_equal(moved["member"], np.array([3, 9]))
+            np.testing.assert_array_equal(moved["pixels"][0], pixels[0] + np.array([0.0, 3.0], np.float32))
+            np.testing.assert_array_equal(moved["pixels"][1, 0], np.array([4.0, 9.0], np.float32))
+            self.assertTrue(np.isnan(moved["pixels"][1, 1]).all())
+            self.assertEqual(np.load(out / "cube.npy").shape, (2, 10, 6))
+            self.assertEqual((out / "wcs.txt").read_text(), "header")
+
+
 if __name__ == "__main__":
     unittest.main()
