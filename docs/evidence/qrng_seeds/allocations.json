@@ -2376,6 +2376,13 @@
    "index": 0
   },
   {
+   "path": "tests/test_tess_po175_orbit.py",
+   "name": "default_rng",
+   "value": 57552,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T174545Z.json",
+   "index": 3
+  },
+  {
    "path": "tests/test_tess_po175_ps1_stack.py",
    "name": "default_rng",
    "value": 45750,

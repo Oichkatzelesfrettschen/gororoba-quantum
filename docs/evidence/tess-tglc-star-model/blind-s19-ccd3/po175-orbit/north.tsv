@@ -1,0 +1,6 @@
+season	alias_north	gaia_north	offset_north	sigma_north	daily_track_offset_north	ztf_orbit_less_jpl_north	ztf_orbit_error_north	joint_residual_north	rate_north	hours_needed
+2010	0.191	0.177	0.071	0.048	0.439	-0.120	0.287	0.008	-0.456	-0.96
+2011	0.211	0.161	-0.077	0.057	0.295	-0.105	0.229	-0.063	-0.073	-4.04
+2012	0.158	0.154	0.188	0.121	0.500	-0.095	0.204	0.188	-1.112	-0.45
+2013	0.232	0.150	-0.072	0.081	0.310	-0.079	0.156	0.004	-0.560	-0.55
+2014	0.212	0.205	-0.091	0.091	0.326	-0.068	0.129	-0.010	-0.877	-0.37
