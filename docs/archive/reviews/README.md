@@ -543,4 +543,5 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Matched Kingston epochs](kingston-matched-epochs/record.md) | Archived circuit identity, paired scheduling, and executor timing admission |
 | [TESS GLS replay cost](tess-gls-replay-cost/record.md) | Bounded Walsh reuse, Huber invariants and rank-command startup |
 | [TESS Huber breakpoints](tess-huber-breakpoints/record.md) | Checked direct robust scoring and loaded replay costs |
+| [TESS trajectory recovery](tess-phase-transfer/reconciliation.md) and [brief](tess-phase-transfer/brief.md) | Detector clipping, frame scale, subpixel phase and native path errors |
 | [docs-evidence-script-types/reconciliation.md](docs-evidence-script-types/reconciliation.md) | agy Neon high, a free OpenCode reader on the resolved head, the Advisor and one hosted Codex round on the type annotations of sixteen evidence scripts and the pinned bench script's own gate invocation |
