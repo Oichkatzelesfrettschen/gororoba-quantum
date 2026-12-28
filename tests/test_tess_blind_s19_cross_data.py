@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -184,6 +185,56 @@ class OneRequestTest(unittest.TestCase):
         self.assertIn("y=77&x=126", seen[0])
         self.assertIn("sector=20", seen[0])
         self.assertIn("y=84&x=84", seen[1])
+
+    def test_a_default_tile_records_no_size_and_a_sized_tile_records_its_own(self) -> None:
+        import tempfile
+        import zipfile
+        from unittest import mock
+
+        from astropy.io import fits
+
+        shapes = {"59-1-4": (84, 84), "20-3-4": (126, 77)}
+        made: list[str] = []
+
+        def archive(url: str, path: Path) -> tuple[str, int]:
+            key = "20-3-4" if "sector=20" in url else "59-1-4"
+            sector, camera, ccd = cd.TARGETS[key][:3]
+            member = path.with_suffix(".fits")
+            header = fits.Header({"SECTOR": sector, "CAMERA": camera, "CCD": ccd})
+            fits.PrimaryHDU(header=header).writeto(member)
+            with zipfile.ZipFile(path, "w") as z:
+                z.write(member, f"{key}.fits")
+            member.unlink()
+            made.append(key)
+            return "0" * 64, path.stat().st_size
+
+        def binned(member: Path) -> dict[str, object]:
+            wide, high = shapes[member.stem]
+            return {
+                "mean": np.zeros((2, high, wide), np.float32),
+                "cadence": np.zeros(2, np.int64),
+                "t_first": 0.0,
+                "frames": 2,
+                "accepted": 2,
+                "corner": [1, 1],
+                "wcs": "",
+            }
+
+        with (
+            tempfile.TemporaryDirectory() as scratch,
+            mock.patch.object(cd, "download", archive),
+            mock.patch.object(cd, "bin_tile", binned),
+            mock.patch.object(cd, "trash", lambda path: Path(path).unlink()),
+        ):
+            root = Path(scratch)
+            default = cd.fetch_tile((root, "59-1-4", 10.0, 80.0, 1, 1))
+            sized = cd.fetch_tile((root, "20-3-4", 10.0, 80.0, 1706, 1845, 126, 77))
+            kept = json.loads((root / "_tiles" / "59-1-4" / "c1r1.json").read_text())
+        self.assertEqual(made, ["59-1-4", "20-3-4"])
+        self.assertNotIn("size", default)
+        self.assertNotIn("size", kept)
+        self.assertGreater(default["archive_bytes"], 0)
+        self.assertEqual(sized["size"], [126, 77])
 
     def test_one_request_makes_the_cutout_even_when_its_corner_is_a_pixel_off(self) -> None:
         import json

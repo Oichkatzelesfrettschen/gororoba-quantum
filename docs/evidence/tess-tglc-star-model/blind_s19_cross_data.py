@@ -189,7 +189,7 @@ def fetch_tile(item):
     url = f"{TESSCUT}?{urllib.parse.urlencode(query)}"
     started = time.time()
     archive = stem.with_suffix(".zip")
-    sha, size = download(url, archive)
+    sha, archive_bytes = download(url, archive)
     with zipfile.ZipFile(archive) as z:
         names = []
         for name in z.namelist():
@@ -205,7 +205,7 @@ def fetch_tile(item):
         "request": query,
         "url": url,
         "archive_sha256": sha,
-        "archive_bytes": size,
+        "archive_bytes": archive_bytes,
         "member": names[0],
         "t_first": result["t_first"],
         "frames": result["frames"],
