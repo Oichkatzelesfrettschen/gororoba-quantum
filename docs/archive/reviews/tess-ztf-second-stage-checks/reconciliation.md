@@ -1,3 +1,26 @@
 # Reconciliation: checks 2 to 5 of the ZTF second stage
 
-Pending the first reader.
+## First reader (agy, Gemini Neon high, on `619f1a19e`)
+
+Each finding was recomputed from the tracked tables before it changed anything.
+
+| Finding | Disposition |
+|---|---|
+| A pool standardized with its own cells passes noise too often | survives: exact rates for normal cells are in `checks.txt` (0.45 and 0.11 against 0.05); the design leaves each cell out |
+| The standard error assumed normal cells | survives: it now takes the cells' own skew and kurtosis, 1.7 to 1.8 percent at 80 cells |
+| The 6 to 7 percent range for 80 cells came from overlapping blocks | survives: withdrawn |
+| The predictor reads 1.1 mag deep at the far orbits, where 166 of 264 images share a night | survives: a night weighs as six images at most, from the measured spread; the predictions were revised before a depth was computed |
+| The first place of CCD 4 was already stacked and read as noise | survives: stated, and used as a second control |
+| Cutout bytes counted the forward track alone against quadrants of both | survives: both senses counted; one size saves nothing; prediction D-3 withdrawn |
+| The family was cut at 60 au for places just below it | survives: 27 families rebuilt with a range relative to the trial distance |
+| The control at 36.3 au need not give the image count of a path at 39 au | survives: 98 images against 99; the control is restated |
+| The cutout left out the tilt of the quadrants | survives: 3.4 degrees added |
+| Two places of CCD 4 are sidelobes of 2003 VS2 | survives: named in the results; the rule, fixed before the count, stays |
+| The control field keeps more cells on 2007 XV50 | survives: tracks rebuilt, seven cells dropped; the distances rise to 0.128 and 0.137 |
+| `truncated` read every statistic and passed over a missing pair | survives: fixed, with a test |
+| Lines of the design that the results overtook; `size` asked for a work directory | survives: fixed |
+| The reversed pair of check 2 took 0.05 / 3 | boundary: 0.148 lies below the 0.05 value, 0.213, as well |
+| A TESS-side flag for fixed sources is not computed | boundary: the design asks it of the stack's own prediction record |
+
+The run's exit status was 5: other sessions added worktrees and branches to the shared repository while it ran. The
+reviewed worktree itself was unchanged.

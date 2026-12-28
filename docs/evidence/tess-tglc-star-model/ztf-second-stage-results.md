@@ -8,7 +8,7 @@ exploratory: no prediction record fixed them.
 
 | Check | Outcome |
 |---|---|
-| 2. Does standardizing make places exchangeable? | Not refuted: distances 0.075, 0.120 and 0.120 (offset) and 0.148 (reversed), against 0.243 to 0.245 |
+| 2. Does standardizing make places exchangeable? | Not refuted: distances 0.075, 0.137 and 0.128 (offset) and 0.148 (reversed), against 0.243 to 0.250 |
 | 3. Do 24 cells fix a place's bar? | Fails on both CCDs: the bars of the 25 blocks range over 12.7 and 11.4 percent of their median, against 10; the recovery floor holds (64 of 64 at r 21.4; at least 62 and 58 of 64 at r 21.8) |
 | 4. Does the depth predictor hold on the third place? | Unread as registered: no tracked table holds the color of 2007 XV50 |
 | 5. The admitted places under one rule | At 6.0: 70 forward and 77 reversed (CCD 3), 49 and 79 (CCD 4). At 6.5: 9 and 7, 4 and 12 |
@@ -17,19 +17,37 @@ exploratory: no prediction record fixed them.
 
 - **Check 2** has little power. The value 0.245 is for two samples with known moments; standardizing by fitted
   moments makes the true value smaller, so a distance of 0.148 is weaker support than it looks. Three places cannot
-  show that a hundred are alike.
-- **Check 3 closes the 5 by 5 cutout, not the pooled bar.** A bar at mean + 5.75 sd has a standard error of sd
-  times the root of 1 / n + 5.75^2 / (2 (n - 1)) for n independent normal cells: 2.7 to 3.0 percent of the bar at
-  24 cells and 1.4 to 1.6 percent at 80. The observed ranges are about four of the 24-cell errors. By the same
-  ratio 80 cells would range over 6 to 7 percent; that is an inference, since one grid gives one 9 by 9 block and
-  neighboring cells share pixels.
+  show that a hundred are alike. Seven cells of the control field are dropped: their best tracks come within 3 arcsec
+  of 2007 XV50 at the time of an image. A first run dropped the brightest alone and read 0.120 twice.
+- **A pool must leave each cell out of its own scale.** A cell that enters its place's mean and sd is held down by
+  them, and the target cell is not. For normal cells and a nominal 0.05 over 119 places, such a pool expects 0.45
+  false passes at 24 cells a place and 0.11 at 80. Leaving the cell out restores 0.05.
+- **Check 3 closes the 5 by 5 cutout as registered, and its question changes.** The standard error of a bar at mean +
+  5.75 sd, from the cells' own skew and kurtosis, is 3.2 to 3.3 percent of the bar at 24 cells and 1.7 to 1.8 at 80.
+  A pool that leaves each cell out carries that error in its tail, so an unsteady bar costs depth and not validity.
+  In an exploratory simulation with Gumbel cells and 119 places the bar stands at 7.7 sd over the mean at 24 cells
+  and 6.1 at 80, about 0.05 mag of ZTF depth. Whether that buys a smaller cutout is a question for a new record.
 - **Check 4** with an assumed g - r of 0.45 to 0.85 puts the body at r 21.07 to 20.94 from S 28.55, so V - r would
   be 0.30 to 0.43 at JPL's V of 21.37. A measured color decides it.
+- **The predictor fails without a cap on a night.** The four stacks with injections test it apart from check 4:
+
+| Stack | Images | Limit without cap | Limit with cap | 5 sigma from the injections at r 21.8 |
+|---|---|---|---|---|
+| CCD 3 body | 99 | 22.68 | 22.68 | 22.71 |
+| CCD 4 body | 124 | 22.77 | 22.77 | 22.79 |
+| (1629, 1859), 77.8 au | 264 | 23.86 | 22.81 | 22.76 |
+| (1629, 1859), 85.6 au | 264 | 23.86 | 22.81 | 22.79 |
+
+  At the last two 166 images share one night, whose spread of S was measured at 5.45 times its model. One night and
+  filter now weighs as six images at most, 166 / 5.45^2 = 5.6. The cap rests on that one night.
 - **Check 5 shows no excess of bodies.** The forward lists hold 119 places and the reversed lists 156. The rule
   drops peaks within 5 px of a catalogued body from both. No list is cut short at 6.0: in every core and shell the
-  lowest retained row is below it. The first place of CCD 3 (7.66) is the body the earlier stack confirmed.
-- **Of the 119 places, 36 have a trial distance of 60 au or less,** the reach of the stack's default family; the
-  other 83 need its far family of 45 to 130 au.
+  lowest retained row is below it. The first place of CCD 3 (7.66) is the body the earlier stack confirmed, and the
+  first of CCD 4 (6.63) is the place an earlier stack read as noise. Two more of CCD 4, at (731, 717) and (724, 709),
+  lie 5.2 and 6.9 px from 2003 VS2, whose own peak scores 12.63: they are its sidelobes. The rule was fixed before
+  the count and stays, so 46 places of CCD 4 are unread by ZTF and free of a named cause.
+- **Of the 119 places, 36 have a trial distance of 60 au or less.** The other 83 need a far family; the stack's
+  code has one of 45 to 130 au.
 
 ## Size of a cutout
 
@@ -39,21 +57,32 @@ each path and the family's largest displacement at 41 dates.
 
 | CCD | Places | Displacement, least, median, most | One size, median | Size by date, median |
 |---|---|---|---|---|
-| 3 | 70 | 10.9, 75.6, 349.7 arcsec | 4.7 MB an image | 3.1 MB |
-| 4 | 49 | 15.2, 70.6, 316.5 arcsec | 4.6 MB | 3.1 MB |
+| 3 | 70 | 10.9, 78.5, 349.7 arcsec | 5.2 MB an image | 3.4 MB |
+| 4 | 49 | 15.2, 74.5, 316.5 arcsec | 5.2 MB | 3.4 MB |
 
-A compressed quadrant is 7.6 to 7.8 MB at the median. The family is near the reference at T0 and spreads away from
-it, so a size by date saves a third over one size. The gain over quadrants is a factor of 2.5, not the 3 that the
-design's lower bound gave. The stack's code reads one size and would need the option.
+The sizes take the 9 by 9 grid, the 40 px that `frame_maps` reads around its map, and a tilt of 3.4 degrees between
+the map and the detector (the quadrants of the tracked frame tables lie up to 3.32 degrees off north). A place at 41
+to 60 au takes a family of 0.65 to 1.45 times its trial distance; the default end at 60 au had cut the displacement
+of 11 of 27 such places by more than 10 arcsec. The size by date is a mean over 41 even dates, and a real season is
+uneven.
+
+**A cutout of one size saves nothing over a quadrant once the reversed track is counted.** The two tracks part by up
+to half a degree, so an image on both needs two cutouts and one quadrant:
+
+| Place | Cutouts, forward and reversed | One size | By date | Quadrants, retained |
+|---|---|---|---|---|
+| CCD 3 body | 99 + 108 | 1.08 GB | 0.70 GB | 140 images, 1.08 GB |
+| CCD 4 body | 124 + 115 | 1.24 GB | 0.81 GB | 168 images, 1.33 GB |
+
+By date a cutout saves 35 to 39 percent. The table uses the median sizes above and takes the reversed family to
+spread as the forward one does. At 10 of the 119 places one cutout of one size is larger than a quadrant's 7.7 MB.
 
 **The archive cuts difference images.** One request for 101.2 arcsec of an image the CCD 3 stack used returned 69,120
 bytes, 101 by 101 pixels, and every pixel equals the retained quadrant's. The PSF file has the pinned sha256.
 
 ## Open
 
-- The reach of one season at the 119 places, under
-  [PREDICTIONS-ztf-second-stage-depth.md](PREDICTIONS-ztf-second-stage-depth.md). The archive's table service
-  returned a proxy error to the first query of 2026-12-28, and no frame table has been read. Its prediction D-3
-  (cutouts cost at least as much as quadrants) will fail if the image counts match: the sizes above were computed
-  after it was committed.
+- The reach of one season at the 119 places, under the revised
+  [PREDICTIONS-ztf-second-stage-depth.md](PREDICTIONS-ztf-second-stage-depth.md). The archive's table service failed on
+  the first queries of 2026-12-28 and answers slowly since; no limit has been computed from a new table.
 - Check 1, which reads retained quadrants on a card.
