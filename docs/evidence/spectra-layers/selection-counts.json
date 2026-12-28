@@ -1,0 +1,54 @@
+{
+ "pairs_STAR": {
+  "objects": 11007,
+  "taken": 400,
+  "taken_on_one_plate": 0
+ },
+ "pairs_GALAXY": {
+  "objects": 57280,
+  "taken": 400,
+  "taken_on_one_plate": 0
+ },
+ "pairs_QSO": {
+  "objects": 7335,
+  "taken": 300,
+  "taken_on_one_plate": 0
+ },
+ "science_STAR_ordinary": 1061,
+ "science_STAR_low": 3318,
+ "science_GALAXY_ordinary": 8044,
+ "science_GALAXY_low": 3272,
+ "science_QSO_ordinary": 719,
+ "science_QSO_low": 458,
+ "sky_calibration": {
+  "asked": 5000,
+  "clear": 4676,
+  "source": 311,
+  "no imaging": 13
+ },
+ "sky_test": {
+  "asked": 1250,
+  "clear": 1170,
+  "source": 75,
+  "no imaging": 5
+ },
+ "rows": {
+  "pair_calibration STAR": 400,
+  "pair_test STAR": 400,
+  "pair_calibration GALAXY": 400,
+  "pair_test GALAXY": 400,
+  "pair_calibration QSO": 300,
+  "pair_test QSO": 300,
+  "offsets STAR ordinary": 400,
+  "science STAR ordinary": 100,
+  "science STAR low": 100,
+  "offsets GALAXY ordinary": 100,
+  "science GALAXY ordinary": 100,
+  "science GALAXY low": 100,
+  "offsets QSO ordinary": 100,
+  "science QSO ordinary": 100,
+  "science QSO low": 100,
+  "sky_calibration SKY": 4000,
+  "sky_test SKY": 1000
+ }
+}
