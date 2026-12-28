@@ -118,3 +118,57 @@ PennyLane, mitiq, pymatching and pauli-prop have no import in the code that prod
 - The deduplicated checks and the uncopied static circuit have no test of their own against the old path.
 - `execution_pubs` fuses the same circuits seven times in a run. This is the largest known repeat.
 - The side-by-side setting has no sweep between 2 and 12 threads.
+
+## Kingston circuit archives and IBM imports
+
+[Signed replay settings](../evidence/kingston-matched-epochs/signed.sh)
+apply before Python starts. A single process reads each digest-checked
+QPY archive once. The two angle arms share one search for the 41 CZ
+locations. Copy each source and insert a fresh `CircuitInstruction`
+with an `RZGate` at each location in descending order. Earlier indices
+stay valid. Keep the zero angle as an explicit virtual Z instruction in the reference.
+Loading the clock functions alone leaves the Qiskit stack unloaded.
+
+On a Linux x86-64 CPU with the pinned interpreter, three alternating
+pairs of the original 124-template export at base `3be451f9f` and
+the revised export give median process CPU times of 4.359 and 2.384 s.
+Median elapsed times are 7.594 and 3.689 s. Peak RSS is 801,536 and
+802,000 KiB. Each run uses a fresh process, one worker, the thread
+settings above and `--reference-qpy` with a fresh file. Compare both
+the complete JSON and QPY with `cmp`. All six exports match.
+CPU time includes input verification and serialization. Wall time
+depends on machine load. The original profile records 390,528 calls
+to `QuantumCircuit.append` from rebuilding the arms.
+
+Each row times one import in a separate process with `-B -W error`
+and the same thread settings. Start `time.perf_counter()` after loading
+`importlib.metadata`, `sys`, `time` and `resource`. Stop after
+`__import__(name)`. Read peak process KiB from `resource.getrusage`.
+Filesystem caches can be warm. Rows include transitive imports and
+cannot be added. Package roots alone can defer their submodules.
+
+| Import | Seconds | Peak KiB | Work that needs it |
+|---|---:|---:|---|
+| kingston_matched_epochs | 0.0276 | 23116 | Clock checks and plan definitions |
+| hypercomplex_libraries | 0.0220 | 23096 | AST inventory and package roles |
+| qiskit | 0.2684 | 90192 | Circuit construction and transpilation |
+| qiskit.qpy | 0.2169 | 90176 | Archive load and dump |
+| qiskit_aer | 0.3154 | 101376 | Local simulation |
+| qiskit_ibm_runtime | 0.9697 | 191360 | Service and job records |
+| qiskit_ibm_runtime.executor_sampler | 0.8403 | 191872 | Client-side Sampler |
+| ibm_quantum_schemas | 0.0001 | 17476 | Package root only, excludes payload validation |
+| ibm_cloud_sdk_core | 0.1041 | 42756 | IBM Cloud SDK core |
+| ibm_platform_services | 0.1306 | 55180 | Platform clients |
+| pydantic | 0.0173 | 23024 | Model validation |
+| samplomatic | 0.2267 | 92824 | Twirling templates |
+| qiskit_mitigation | 0.4210 | 131288 | Mitigation methods |
+| rustworkx | 0.0020 | 20972 | Layout graph |
+| numpy | 0.0356 | 32876 | Count arrays |
+| scipy.stats | 0.3769 | 102736 | Binomial tails |
+| live_run | 1.1969 | 229976 | Live planner and collection |
+
+The Runtime import loads Aer, Samplomatic, IBM Quantum schemas,
+Pydantic and mitigation in the measured environment. Keep those
+imports outside the offline clock path. Recheck installed options
+with [the offline inventory](../../scripts/ibm_runtime_options_inventory.py)
+after changing a pin. The probes construct neither a service nor a job.

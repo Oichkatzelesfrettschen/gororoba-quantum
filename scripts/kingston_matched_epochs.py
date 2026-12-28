@@ -14,24 +14,30 @@ from collections import Counter
 from datetime import datetime
 from itertools import pairwise
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
-from qiskit import QuantumCircuit, qpy
+if TYPE_CHECKING:
+    from qiskit import QuantumCircuit
 
+from parallel import ordered_map
 from run_archive import open_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 ECHO = "2026-12-26T055754.280399Z"
 ANGLE = "2026-12-27T044443.777443Z"
+PROBE = "2026-12-27T224405.674268Z"
 ARCHIVES = {
+    PROBE: "e2c6d0e15cbf9fd2132cac09f3b99030f5819af487f8d46c7ea8df0b6f0d4667",
     ECHO: "0e9f9fbe3abec5ee42b8000522daf1341e66d599b0ef6d21ecc7896694f574c7",
     ANGLE: "89feb68a5f6df8e0bb547172145093b3a3088e09165ab1c3b0f70a94e0320688",
 }
 RECORDS = {
+    PROBE: "b009394409719fca4afbabed735838b32d828fc288240f40fe80374662d605ef",
     ECHO: "58631918b768798b037e2d3c091effe6ae40c062a6aa5d3c97a564dfe2c279c2",
     ANGLE: "701531194615190d9802c048aebe3550a5730dcd7c49dbdf23d99a33ca5debfe",
 }
 TIMINGS = {
+    PROBE: "d6bbbb925c5cd7d67f50f71843a219ce2b1a8178f75577e0189ebfe8e9477bf4",
     ECHO: "69de9bf4d195482f0fcf5d342da28f85be8274d280fcc3ab7604c062a35081b0",
     ANGLE: "4eece628cd19b6e79ec99a425fa28f947a9d7aeeb270461499af2ad2bd85a8c1",
 }
@@ -42,6 +48,9 @@ MIN_EPOCHS = 6
 SHOTS = 512
 PUBS_PER_EPOCH = 124
 ROTATION_STRIDE = 7
+SIGNED_WIDTH = 138
+TARGET_LAYOUT = [53, 39, 54, 52, 33, 55]
+SIGNED_SCHEMA = "kingston-signed-windows-v2"
 
 
 class Publication(NamedTuple):
@@ -53,23 +62,48 @@ class Publication(NamedTuple):
 
 
 def corrections(source: QuantumCircuit, angle: float) -> QuantumCircuit:
+    return _insert(source, angle, _locations(source))
+
+
+def _insert(source: QuantumCircuit, angle: float, positions: list[int]) -> QuantumCircuit:
     """Insert one virtual Z before each archived physical CZ on the target pair."""
     if not math.isfinite(angle):
         raise ValueError("correction angle must be finite")
-    result = source.copy_empty_like()
-    targets = 0
-    for instruction in source.data:
-        wires = tuple(source.find_bit(bit).index for bit in instruction.qubits)
-        if instruction.operation.name == "cz" and frozenset(wires) == COUPLER:
-            result.rz(angle, 53)
-            targets += 1
-        result.append(instruction.operation, wires, tuple(source.find_bit(bit).index for bit in instruction.clbits))
-    if targets != 41 or len(result.data) != len(source.data) + targets:
-        raise ValueError(f"{source.name}: expected 41 correction locations")
+    from qiskit.circuit import CircuitInstruction
+    from qiskit.circuit.library import RZGate
+
+    result = source.copy()
+    for i in reversed(positions):
+        result.data.insert(i, CircuitInstruction(RZGate(angle), (result.qubits[53],)))
     return result
 
 
+def _locations(source: QuantumCircuit) -> list[int]:
+    if source.num_qubits <= 53:
+        raise ValueError(f"{source.name}: expected 41 correction locations")
+    first, second = source.qubits[53], source.qubits[39]
+    positions = [
+        i for i, op in enumerate(source.data) if op.name == "cz" and op.qubits in ((first, second), (second, first))
+    ]
+    if len(positions) != 41:
+        raise ValueError(f"{source.name}: expected 41 correction locations")
+    return positions
+
+
+def angle_pair(item: tuple[str, str, QuantumCircuit]) -> tuple[Publication, Publication]:
+    pair, member, circuit = item
+    positions = _locations(circuit)
+    return (
+        Publication("angle", pair, "control", member, _insert(circuit, 0.0, positions)),
+        Publication("angle", pair, "corrected", member, _insert(circuit, CORRECTION, positions)),
+    )
+
+
 def source_data(root: Path, key: str) -> tuple[dict[str, QuantumCircuit], dict[str, Any]]:
+    from qiskit import qpy
+
+    if key not in RECORDS:
+        raise ValueError("unknown Kingston archive")
     run = root / "results/live" / key
     record_bytes = (run / "record.json").read_bytes()
     if hashlib.sha256(record_bytes).hexdigest() != RECORDS[key]:
@@ -139,17 +173,12 @@ def selected(root: Path) -> tuple[list[tuple[Publication, Publication]], list[di
                         Publication("echo", pair, "on", second, echo[second]),
                     )
                 )
+    items = []
     for sign in ("minus", "plus"):
         for form_index in range(12):
-            pair = f"{sign}-f{form_index}"
             member = f"e1pie26-{sign}-on-f{form_index}-c0"
-            circuit = angle[member]
-            pairs.append(
-                (
-                    Publication("angle", pair, "control", member, corrections(circuit, 0.0)),
-                    Publication("angle", pair, "corrected", member, corrections(circuit, CORRECTION)),
-                )
-            )
+            items.append((f"{sign}-f{form_index}", member, angle[member]))
+    pairs.extend(ordered_map(angle_pair, items))
     for family, bank in (("echo", echo), ("angle", angle)):
         first, second = "read-0-c0", "read-1-c0"
         pairs.append(
@@ -161,7 +190,35 @@ def selected(root: Path) -> tuple[list[tuple[Publication, Publication]], list[di
     return pairs, [echo_evidence, angle_evidence]
 
 
-def manifest(pairs: list[tuple[Publication, Publication]], sources: list[dict[str, Any]]) -> dict[str, Any]:
+def signed_pairs(root: Path) -> tuple[list[tuple[Publication, Publication]], list[dict[str, Any]]]:
+    pairs, sources = selected(root)
+    probe, evidence = source_data(root, PROBE)
+    if sources[1]["placements"][-1] != TARGET_LAYOUT or evidence["placements"][2] != TARGET_LAYOUT:
+        raise ValueError("angle and signed probe require the full target layout")
+    for bit in (0, 1):
+        for depth in (0, 4, 16):
+            pair = f"b{bit}-n{depth}"
+            arms = []
+            for axis in "xy":
+                member = f"direct-{pair}-{axis}"
+                circuit = probe[member]
+                edge = {circuit.qubits[53], circuit.qubits[39]}
+                if sum(op.name == "cz" and set(op.qubits) == edge for op in circuit.data) != depth:
+                    raise ValueError(f"{member}: signed probe depth differs")
+                arms.append(Publication("probe", pair, axis, member, circuit))
+            pairs.append((arms[0], arms[1]))
+    pairs.append(
+        (
+            Publication("probe", "readout", "0", "read-0-c0", probe["read-0-c0"]),
+            Publication("probe", "readout", "1", "read-1-c0", probe["read-1-c0"]),
+        )
+    )
+    return pairs, [*sources, evidence]
+
+
+def manifest(
+    pairs: list[tuple[Publication, Publication]], sources: list[dict[str, Any]], *, signed: bool = False
+) -> dict[str, Any]:
     pubs: list[dict[str, Any]] = []
     for epoch in range(EPOCHS):
         for position in range(len(pairs)):
@@ -184,13 +241,24 @@ def manifest(pairs: list[tuple[Publication, Publication]], sources: list[dict[st
                     }
                 )
     counts = Counter(row["family"] for row in pubs if row["epoch"] == 0)
-    if (
-        len(pubs) != EPOCHS * PUBS_PER_EPOCH
-        or len(pubs) != len({row["pub_name"] for row in pubs})
-        or counts != {"echo": 74, "angle": 50}
-    ):
+    width = SIGNED_WIDTH if signed else PUBS_PER_EPOCH
+    expected = {"echo": 74, "angle": 50}
+    if signed:
+        expected["probe"] = 14
+    if len(pubs) != EPOCHS * width or len(pubs) != len({row["pub_name"] for row in pubs}) or counts != expected:
         raise ValueError("the proposed block has missing or duplicated publications")
     shots = len(pubs) * SHOTS
+    if signed:
+        return {
+            "schema": SIGNED_SCHEMA,
+            "binding_state": "offline_template",
+            "target_layout": TARGET_LAYOUT.copy(),
+            "correction_radians": CORRECTION,
+            "sources": sources,
+            "templates": width,
+            "shots": shots,
+            "pubs": pubs,
+        }
     # The higher of the two observed elapsed-seconds/exposure ratios prices the shot loops.
     per_exposure = max(22.916 / (104 * 4096), 15.767 / (78 * 4096))
     return {
@@ -313,15 +381,72 @@ def paired_line(epochs: list[dict[str, Any]], contrasts: dict[int, float]) -> di
     return {"elapsed_seconds": elapsed, "slope_per_second": slope, "change_across_observed_span": slope * elapsed}
 
 
+def signed_windows(plan: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Check normalized clocks against the locally rebuilt plan. The caller authenticates the jobs."""
+    import re
+
+    if plan["schema"] != SIGNED_SCHEMA or len(plan["pubs"]) != EPOCHS * SIGNED_WIDTH or len(jobs) != EPOCHS:
+        raise ValueError("expected the signed design and all eight jobs")
+    seen: set[str] = set()
+    epochs = []
+    previous = None
+    calibration = moment(jobs[0]["calibration"])
+    widths = []
+    total = 0
+    for i, job in enumerate(jobs):
+        job_id = job["job_id"]
+        if not isinstance(job_id, str) or not re.fullmatch("[a-z0-9]{20}", job_id) or job_id in seen:
+            raise ValueError("invalid or repeated job identity")
+        seen.add(job_id)
+        if (
+            job["backend"] != "ibm_kingston"
+            or moment(job["calibration"]) != calibration
+            or type(job["epoch"]) is not int
+            or job["epoch"] != i
+            or type(job["shots"]) is not int
+            or job["shots"] != SHOTS
+            or job["rep_delay"] != 0.00002
+        ):
+            raise ValueError("job differs from the signed exposure")
+        block = plan["pubs"][i * SIGNED_WIDTH : (i + 1) * SIGNED_WIDTH]
+        if job["pub_names"] != [p["pub_name"] for p in block]:
+            raise ValueError("job program order differs")
+        metrics = job["metrics"]
+        charge = metrics["usage"]["qpu_charge_time_seconds"]
+        if metrics["usage"]["status"] != "complete" or type(charge) is not int or not 1 <= charge <= 10:
+            raise ValueError("unsettled or out-of-budget charge")
+        total += charge
+        stamps = metrics["timestamps"]
+        created, running, finished = (moment(stamps[k]) for k in ("created", "running", "finished"))
+        chunks = job["executor"]["chunk_timing"]
+        if len(chunks) != 1:
+            raise ValueError("expected one complete executor chunk per job")
+        start, stop = whole_pub_windows(chunks, SIGNED_WIDTH)[0]
+        if not (calibration <= created <= running <= start < stop <= finished) or (previous and previous > created):
+            raise ValueError("inconsistent or overlapping job clocks")
+        previous = finished
+        widths.append((stop - start).total_seconds())
+        epochs.append({"epoch": i, "start": start.isoformat(), "stop": stop.isoformat()})
+    span = paired_line(epochs, dict.fromkeys(range(EPOCHS), 0.0))["elapsed_seconds"]
+    if span < 60 or min(widths) < SIGNED_WIDTH * SHOTS * 20 / 1_000_000 or max(widths) > min(10, span / 10):
+        raise ValueError("duration or midpoint span outside the design")
+    return {"timing_status": "structure_only", "epochs": epochs, "span_seconds": span, "charge_seconds": total}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="checkout holding the pinned archives")
     parser.add_argument("--reference-qpy", type=Path, help="write the unique offline reference templates")
+    parser.add_argument(
+        "--signed", action="store_true", help="include signed probes and require eight job receipts for timing"
+    )
     parser.add_argument("--timing", type=Path, help="JSON with executor metadata and recorded publication names")
     args = parser.parse_args()
-    pairs, sources = selected(args.root)
-    plan = manifest(pairs, sources)
+    pairs, sources = signed_pairs(args.root) if args.signed else selected(args.root)
+    plan = manifest(pairs, sources, signed=args.signed)
     if args.reference_qpy:
+        from qiskit import qpy
+
         programs = []
         for pair in pairs:
             for item in pair:
@@ -332,7 +457,10 @@ def main() -> None:
         plan["reference_qpy_sha256"] = hashlib.sha256(args.reference_qpy.read_bytes()).hexdigest()
     if args.timing:
         binding = json.loads(args.timing.read_bytes())
-        plan["time_audit"] = timed_epochs(plan, binding["executor"], binding["pub_names"])
+        if args.signed:
+            plan["time_audit"] = signed_windows(plan, binding["jobs"])
+        else:
+            plan["time_audit"] = timed_epochs(plan, binding["executor"], binding["pub_names"])
     print(json.dumps(plan, indent=2, allow_nan=False))
 
 

@@ -98,3 +98,47 @@ pair-order balance, scalar membership, timing overlap, and rejection of a
 missing template. A fresh compile, signed phase witness, calibrated
 decision thresholds, and case-specific approval remain acquisition
 requirements.
+
+## Signed reference and clock checks
+
+Run from the repository root with the pinned interpreter and an unused
+output path. The [replay configuration](signed.sh) sets thread counts
+before imports. It constructs circuits offline and has no submission path.
+
+```sh
+sh docs/evidence/kingston-matched-epochs/signed.sh --reference-qpy signed.qpy > signed.json
+```
+
+The signed design adds X and Y measurements at 0, 4 and 16 CZ gates
+for each prepared partner bit, plus all-zero and all-one readouts.
+Each block has 74 echo, 50 angle and 14 probe programs. Eight blocks
+of 138 scalar publications at 512 shots require 565,248 shots.
+The probe uses the third layout and the angle comparison uses the
+fourth. Both have wire order 53, 39, 54, 52, 33, 55. The five echo
+layouts exclude that edge. A temporal association cannot identify
+the edge as the cause of a change on those layouts.
+
+The optional `--timing FILE` reads a JSON object with eight ordered
+`jobs`. Each supplies an integer `epoch` from 0 through 7, a distinct
+20-character lowercase alphanumeric `job_id`, `backend` ibm_kingston,
+a common timezone-aware `calibration`, integer `shots` 512, `rep_delay`
+0.00002 seconds and the block's ordered `pub_names`. The normalized
+`executor.chunk_timing` uses local scalar indices 0 through 137.
+The `metrics` object supplies timestamps for creation, running and
+completion, and a settled integer charge from 1 to 10 seconds.
+
+The proposed sequential design requires one complete executor chunk
+per job inside its running interval. Each job finishes before the next
+starts. Each chunk covers at least the nominal repetition delays and
+at most 10 seconds and one tenth of the first-to-last midpoint span.
+The span must reach 60 seconds. These design choices bound the
+observation window. They do not establish a physical drift time scale.
+
+The result `structure_only` checks clock consistency. A fabricated
+receipt can satisfy it. Acquisition still requires independent provider
+retrieval, equality of submitted and returned inputs, recovery tags,
+calibration values, measured registers, counts and digest-bound archives.
+Evaluate visibility and the signed interval separately in each block.
+A pooled phase can hide a sign reversal. The 0, 4, 16 depths identify
+a linear phase only modulo π/2 per CZ. Any signed interpretation
+requires an independently justified branch.

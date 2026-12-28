@@ -14,10 +14,12 @@ from kingston_matched_epochs import (
     EPOCHS,
     MIN_EPOCHS,
     PUBS_PER_EPOCH,
+    SIGNED_WIDTH,
     Publication,
     corrections,
     manifest,
     paired_line,
+    signed_windows,
     source_data,
     timed_epochs,
 )
@@ -139,3 +141,78 @@ def test_archive_record_digest_precedes_path_binding(tmp_path: Path) -> None:
     (run / "record.json").write_text('{"submission": {"jobs": [{"job_id": "../../other"}]}}')
     with pytest.raises(ValueError, match="retained record digest differs"):
         source_data(tmp_path, ECHO)
+
+
+def test_signed_clocks_require_sequential_full_jobs() -> None:
+    circuit = QuantumCircuit(1)
+    pairs = [
+        (
+            Publication(family, str(i), "a", "member", circuit),
+            Publication(family, str(i), "b", "member", circuit),
+        )
+        for family, count in (("echo", 37), ("angle", 25), ("probe", 7))
+        for i in range(count)
+    ]
+    plan = manifest(pairs, [], signed=True)
+    assert plan["shots"] == 565248
+    base = datetime(2026, 1, 1, tzinfo=UTC)
+    jobs: list[dict[str, Any]] = []
+    for i in range(EPOCHS):
+        start = base + timedelta(seconds=10 * i)
+        clocks = [(start + timedelta(seconds=n)).isoformat() for n in range(6)]
+        jobs.append(
+            {
+                "job_id": f"{i:020d}",
+                "epoch": i,
+                "shots": 512,
+                "rep_delay": 0.00002,
+                "backend": "ibm_kingston",
+                "calibration": base.isoformat(),
+                "pub_names": [p["pub_name"] for p in plan["pubs"] if p["epoch"] == i],
+                "metrics": {
+                    "usage": {"status": "complete", "qpu_charge_time_seconds": 5},
+                    "timestamps": {"created": clocks[0], "running": clocks[1], "finished": clocks[5]},
+                },
+                "executor": {
+                    "chunk_timing": [
+                        {
+                            "start": clocks[2],
+                            "stop": clocks[5],
+                            "parts": [{"idx_item": j, "size": 1} for j in range(SIGNED_WIDTH)],
+                        }
+                    ]
+                },
+            }
+        )
+    result = signed_windows(plan, jobs)
+    assert (result["timing_status"], result["span_seconds"], result["charge_seconds"]) == ("structure_only", 70, 40)
+    for field, bad in [
+        ("job_id", " "),
+        ("job_id", jobs[0]["job_id"]),
+        ("epoch", True),
+        ("shots", 512.0),
+        ("calibration", clocks[0]),
+        ("pub_names", jobs[0]["pub_names"]),
+    ]:
+        with pytest.raises(ValueError):
+            signed_windows(plan, [jobs[0], jobs[1] | {field: bad}, *jobs[2:]])
+    for key, value in (("status", "pending"), ("qpu_charge_time_seconds", 11)):
+        broken = deepcopy(jobs)
+        broken[0]["metrics"]["usage"][key] = value
+        with pytest.raises(ValueError, match="charge"):
+            signed_windows(plan, broken)
+    for seconds in (0.000001, 8):
+        broken = deepcopy(jobs)
+        stop = (base + timedelta(seconds=2 + seconds)).isoformat()
+        broken[0]["executor"]["chunk_timing"][0]["stop"] = stop
+        broken[0]["metrics"]["timestamps"]["finished"] = stop
+        with pytest.raises(ValueError, match="duration"):
+            signed_windows(plan, broken)
+    for key in ("metrics", "executor"):
+        broken = deepcopy(jobs)
+        broken[0][key], broken[1][key] = broken[1][key], broken[0][key]
+        with pytest.raises(ValueError, match="clocks"):
+            signed_windows(plan, broken)
+    jobs[0]["executor"]["chunk_timing"][0]["parts"].pop()
+    with pytest.raises(ValueError, match="omits"):
+        signed_windows(plan, jobs)
