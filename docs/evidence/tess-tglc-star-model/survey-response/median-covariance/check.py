@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import hashlib
 import json
@@ -196,7 +197,45 @@ def check_frozen_files() -> None:
         require(line == f"{digest((ROOT / name).read_bytes())}  {name}", f"frozen receipt differs: {name}")
 
 
+def same_values(reference: Any, replay: Any) -> bool:
+    if type(reference) is not type(replay):
+        return False
+    if isinstance(reference, dict):
+        return reference.keys() == replay.keys() and all(
+            same_values(value, replay[key]) for key, value in reference.items()
+        )
+    if isinstance(reference, list):
+        return len(reference) == len(replay) and all(same_values(a, b) for a, b in zip(reference, replay, strict=True))
+    if isinstance(reference, float):
+        return math.isclose(reference, replay, rel_tol=1e-12, abs_tol=1e-13)
+    return bool(reference == replay)
+
+
+def check_replay(short: dict[str, Any], replay_path: Path) -> None:
+    replay = json.loads(replay_path.read_bytes())
+    require(short["cutoffs"] == replay["cutoffs"], "pixel replay changed a cutoff")
+    require(same_values(short, replay), "pixel replay differs beyond the numerical tolerance")
+    reference, observed = short["record"], replay["record"]
+    for label, cutoff in short["cutoffs"].items():
+        mode = "finite-covariance" if label.endswith("-strict") else label
+        require(
+            (max_score(reference, mode) > cutoff) == (max_score(observed, mode) > cutoff), "pixel replay changed a flag"
+        )
+        for a, b in zip(reference["plants"], observed["plants"], strict=True):
+            near, far = a["lanes"][mode]["near"], a["lanes"][mode]["far"]
+            replay_near, replay_far = b["lanes"][mode]["near"], b["lanes"][mode]["far"]
+            require(
+                (near <= cutoff, near > max(cutoff, far))
+                == (replay_near <= cutoff, replay_near > max(cutoff, replay_far)),
+                f"pixel replay changed a {label} plant decision",
+            )
+    print("Pixel replay agrees within tolerance with identical plant and flag decisions.")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-replay", type=Path, help="compare a recomputed sector 111 result")
+    args = parser.parse_args()
     short = read("sector111.json")
     train200 = [56, 57, 60, 61, 63, 64, 67, 68, 70, 71, 74, 75, 77, 78, 80, 81, 83, 84, 87, 88, 90, 91, 94, 95, 97, 98]
     cal600 = check_opened(
@@ -231,6 +270,8 @@ def main() -> None:
     check_frozen_files()
     for label, (faint, flag_count) in counts.items():
         print(f"{label}: {faint['recovered']}/{faint['n']} at 10.4 electrons/s; {flag_count}/1 flags")
+    if args.compare_replay is not None:
+        check_replay(short, args.compare_replay)
 
 
 if __name__ == "__main__":

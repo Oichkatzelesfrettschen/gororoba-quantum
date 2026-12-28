@@ -162,25 +162,32 @@ PYTHON=${PYTHON:-python3}
 "$PYTHON" -I -W error check.py
 record=$(pwd -P)
 replay_dir=$(mktemp -d)
+experiment_dir="$replay_dir/docs/evidence/tess-tglc-star-model"
 replay_commit=c0c67d19546b1ff0da4256623c4c09baf8b2ae9f
 git -C "$TESS_REPLAY_REPO" archive "$replay_commit" gororoba_quantum > "$replay_dir/shared.tar"
 tar -xf "$replay_dir/shared.tar" -C "$replay_dir"
 printf '%s  %s\n' 90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48 \
     "$replay_dir/gororoba_quantum/parallel.py" | sha256sum -c -
-unzip -q replay-sources.zip -d "$replay_dir"
-mkdir "$replay_dir/fresh" "$replay_dir/donor" "$replay_dir/prior"
-cp s111.json s111.npz "$replay_dir/fresh/"
-cp s058.json s058.npz "$replay_dir/donor/"
+mkdir -p "$experiment_dir/fresh" "$experiment_dir/donor" "$experiment_dir/prior"
+unzip -q replay-sources.zip -d "$experiment_dir"
+cp s111.json s111.npz "$experiment_dir/fresh/"
+cp s058.json s058.npz "$experiment_dir/donor/"
 for item in calibration200 test200; do
-    gzip -cd "$item.json.gz" > "$replay_dir/prior/$item.json"
+    gzip -cd "$item.json.gz" > "$experiment_dir/prior/$item.json"
 done
-cd "$replay_dir"
+cd "$experiment_dir"
 PYTHONPATH="$replay_dir/gororoba_quantum" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     "$PYTHON" -B -W error short_arc.py evaluate . prior donor
-cmp "$record/sector111.json" result.json
+if cmp -s "$record/sector111.json" result.json; then
+    printf '%s\n' 'Pixel replay matches the archived bytes.'
+else
+    "$PYTHON" -I -W error "$record/check.py" --compare-replay result.json
+fi
 ```
 
-The last command compares the replay in the recorded numerical
-environment. A different numerical library or CPU can change low
-floating-point bits. Verify the scientific decisions separately
-before treating a byte difference as a change in recovery.
+The extraction preserves the reader's repository-relative import
+layout. A different numerical library or CPU can change low
+floating-point bits. The numerical comparison allows relative
+tolerance `1e-12` and absolute tolerance `1e-13` for floating-point
+values. It checks exact cutoffs, counts, and per-plant and per-sector
+decisions separately.
