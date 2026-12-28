@@ -103,3 +103,18 @@ The reader found the order of the commits, the seven verdicts, the second fitter
 | 8. The null tails were counted after division by their own spread | accepted as a flaw of the argument. By the whole map's spread 4.9 percent lie beyond 2, standard deviation 1.04, so the tails stay normal |
 | 9. The motion test cannot be recomputed from what is kept | accepted: long-nights.tsv holds the sums of all 136 nights and gives the four values again; night-spreads.tsv holds both spreads of all 571 nights |
 | 10. The spread of 80 cells is a fair noise estimate | agrees |
+
+## Advisor (head b49309d72)
+
+| Finding | Disposition |
+|---|---|
+| The new records came from another branch's faster code | fixed: this branch's own code gives every file again, byte for byte |
+| The refutation at 0.50 arcsec rests on an approximation | fixed: the full chain gives 0.0017 au there (revised-fit-wide.txt) |
+| The 136 nights of the motion test were still not kept | fixed: long-nights.tsv holds all 136, night-spreads.tsv both spreads |
+
+## Hosted Codex round (head 09144da31)
+
+| Finding | Disposition |
+|---|---|
+| The cases of the orbit fit run one after another | fixed: they go through `parallel.ordered_map`, with the random numbers drawn beforehand in the same order |
+| An orbit that pushes an image off its stamp drops that image, which can lower the cost | fixed: such an orbit is refused, with a test. All six files of fits and orbits stay byte for byte the same, so no kept orbit had done it |

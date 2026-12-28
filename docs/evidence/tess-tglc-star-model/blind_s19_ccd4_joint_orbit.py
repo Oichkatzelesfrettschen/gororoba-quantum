@@ -27,6 +27,8 @@ HALF, FINE = 5.0, 0.5
 TICKS = np.arange(-HALF, HALF + FINE / 2, FINE)
 # Index 15 of draw-2026-12-26T190001Z.json.
 SEED, STEPS = 1414, 60000
+# Cost of an orbit that puts an image outside its stamp: far above any other, and finite for the line searches.
+REFUSED = 1e9
 
 
 def reference(cutouts):
@@ -157,37 +159,41 @@ class Images:
         self.index = np.arange(use.sum())[:, None, None]
 
     def sums(self, q):
-        """Numerator and weight of every image at the orbit's place, by cubic B-splines; none outside a stamp."""
+        """Each image's numerator and weight at the orbit's place, by cubic B-splines; None if one leaves its stamp."""
         at = (self.change @ q)[:, ::-1] / FINE + HALF / FINE
         low = np.floor(at).astype(int)
         inside = ((low >= 1) & (low < len(TICKS) - 2)).all(1)
-        low = np.clip(low, 1, len(TICKS) - 3)
+        if not inside.all():
+            return None
         t = at - low
         w = np.stack([(1 - t) ** 3, 3 * t**3 - 6 * t**2 + 4, -3 * t**3 + 3 * t**2 + 3 * t + 1, t**3], -1) / 6
         rows, cols = (low[:, k, None] + np.arange(-1, 3) for k in (0, 1))
-        both = w[:, 0, :, None] * w[:, 1, None, :] * inside[:, None, None]
+        both = w[:, 0, :, None] * w[:, 1, None, :]
         return [(m[self.index, rows[:, :, None], cols[:, None, :]] * both).sum((1, 2)) for m in self.maps]
 
     def cost(self, q):
-        top, weight = (v.sum() for v in self.sums(q))
+        read = self.sums(q)
+        if read is None:
+            return REFUSED
+        top, weight = (v.sum() for v in read)
         return -(max(top, 0.0) ** 2) / max(weight, 1e-9) / 2
 
 
-def explore(images, rng):
+def explore(images, draws):
     found = minimize(
         images.cost, np.zeros(6), method="Nelder-Mead", options={"maxiter": 6000, "xatol": 1e-3, "fatol": 1e-4}
     )
     found = minimize(images.cost, found.x, method="Powell")
     here, value, kept = found.x.copy(), found.fun, []
     cov = np.eye(6) * 0.05
-    for step in range(STEPS):
+    for step, (kick, luck) in enumerate(draws):
         if step in (2000, 5000, 10000, 15000):
             cov = np.cov(np.array(kept[len(kept) // 2 :]).T) * 2.38**2 / 6 + np.eye(6) * 1e-8
         if step % 500 == 0:
             root = np.linalg.cholesky(cov)
-        new = here + root @ rng.standard_normal(6)
+        new = here + root @ kick
         cost = images.cost(new)
-        if math.log(rng.random()) < value - cost:
+        if math.log(luck) < value - cost:
             here, value = new, cost
         kept.append(here.copy())
     return found, np.array(kept[20000:])
@@ -199,6 +205,13 @@ def numbers(q, held):
     return state, [float(v) for v in z.seasons.elements(state)[:2]]
 
 
+def fitted(task):
+    path, use, draws = task
+    images = Images(dict(np.load(path)), use)
+    found, chain = explore(images, draws)
+    return found, chain, images.cost(np.zeros(6)), images.sums(found.x)
+
+
 def report(path, out):
     held = dict(np.load(path))
     names = held["name"]
@@ -207,15 +220,16 @@ def report(path, out):
     halves = np.arange(len(names)) % 2 == 0
     cases = {"all images": np.ones(len(names), bool), "without SDSS": group != "sdss", "ZTF alone": group == "ztf"}
     cases |= {"every other image, first": halves, "every other image, second": ~halves}
-    for name, use in cases.items():
-        images = Images(held, use)
-        found, chain = explore(images, rng)
+    # Drawn in the order of the cases before any starts, so that the workers' schedule cannot change a number.
+    tasks = [(path, use, [(rng.standard_normal(6), rng.random()) for _ in range(STEPS)]) for use in cases.values()]
+    fits = z.parallel.ordered_map(fitted, tasks, min_items=2)
+    for (name, use), (found, chain, start, (top, weight)) in zip(cases.items(), fits, strict=True):
         table = np.array([numbers(q, held)[1] for q in chain[::40]])
         a, e = numbers(found.x, held)[1]
         halfway = len(table) // 2
         drift = abs(table[:halfway, 0].mean() - table[halfway:, 0].mean()) / table[:, 0].std()
         print(
-            f"{name}: {use.sum()} images, S {math.sqrt(-2 * images.cost(np.zeros(6))):.2f} on the season orbit,",
+            f"{name}: {use.sum()} images, S {math.sqrt(-2 * start):.2f} on the season orbit,",
             end=" ",
         )
         print(f"{math.sqrt(-2 * found.fun):.2f} at best")
@@ -230,7 +244,6 @@ def report(path, out):
             np.savetxt(
                 out / "joint-orbits.tsv", states, fmt="%.12g", delimiter="\t", header="x\ty\tz\tvx\tvy\tvz", comments=""
             )
-            top, weight = images.sums(found.x)
             for survey in ("ztf", "ps1", "sdss"):
                 on = group == survey
                 flux, error = top[on].sum() / weight[on].sum(), weight[on].sum() ** -0.5

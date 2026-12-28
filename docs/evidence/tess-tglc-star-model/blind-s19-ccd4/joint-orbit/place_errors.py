@@ -45,7 +45,10 @@ def one(task):
     size = change.shape[-1]
 
     def cost(q):
-        top, weight = images.sums(q)
+        read = images.sums(q)
+        if read is None:
+            return j.REFUSED
+        top, weight = read
         gain = sum(max(top[o].sum(), 0.0) ** 2 / max(weight[o].sum(), 1e-9) for o in on)
         return -gain / 2 + float((q[6:] ** 2).sum()) / 2
 

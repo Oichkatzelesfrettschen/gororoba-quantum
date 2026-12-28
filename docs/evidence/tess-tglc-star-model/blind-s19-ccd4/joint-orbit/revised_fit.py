@@ -51,7 +51,10 @@ class Fit:
         self.size = change.shape[-1]
 
     def cost(self, q):
-        top, weight = self.images.sums(q)
+        read = self.images.sums(q)
+        if read is None:
+            return j.REFUSED
+        top, weight = read
         gain = sum(max(top[on].sum(), 0.0) ** 2 / max(weight[on].sum(), 1e-9) for on in self.on)
         return -gain / 2 + float((q[6:] ** 2).sum()) / 2
 
