@@ -39,3 +39,16 @@ after that commit.
 - A quasar redshift near a line confusion (one strong line in the window) can
   miss by more than the B window.
 - Galaxies with strong narrow lines and quasars can lie within `T_margin`.
+
+## Addendum: sky fibers and template offsets, before any of these files is fetched
+
+`fresh_checks.py` lists 200 empty-sky fibers, 60 stars and 30 galaxies that no earlier run read
+(`fresh-selection.json`), from catalog rows alone. Code, thresholds and templates stay as they are.
+
+| Item | Prediction | Counts against it |
+| --- | --- | --- |
+| F, sky fibers given a class | more than 4 of 200, and probably 20 to 150: item C used independent noise, and sky fibers hold line residuals and correlated noise | 4 or fewer, which would show that independent noise was a fair test |
+| G, one velocity offset a template, read from the held-out set, taken off the fresh stars | the median velocity difference falls by at least half, and the median distance falls below 5 stated errors | a fall of less than half, which would refuse offsets of the templates as the main cause |
+| H, the same for the fresh galaxies | the median distance falls below 2 stated errors | 2 or more |
+
+The offsets came out of a look at the held-out answers, so that look is exploratory and G and H are its test.
