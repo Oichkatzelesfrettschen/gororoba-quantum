@@ -154,6 +154,40 @@ including the first. Large rotations require a different registration model. The
 demonstrates the degeneracy at the flux layer only. The observation supplies
 no measurement of such a gain defect.
 
+### A static detector can pass the comparison check
+
+Run the [pixel control](response_control.py) with the replay environment.
+
+```sh
+"$PYTHON" -B -W error docs/evidence/microobservatory/response_control.py
+```
+
+This post hoc stress test places three constant Gaussian profiles on the
+rounded tracks, with width one pixel, peaks of 1000, 900 and 800 counts
+and uniform sky of 300 counts. Integer centers yield a 680-pixel union
+for the inner target disks, different from the 673 measured at subpixel
+centers. Set the response there to 0.99 throughout the entire night.
+This deliberately chooses the patch from the event window and holds the
+track fixed. It tests susceptibility after registration. It provides
+neither a false-alarm rate nor evidence for a particular camera defect.
+
+| Simulated gain model | Fixed centers | Refined centers | A/B drop |
+|---|---:|---:|---:|
+| Uniform | 0% | 0% | 0% |
+| Sources alone | 0.998% | 0.998% | 0% |
+| Sources and sky | 2.312% | 2.577% | 0% |
+
+For a source with total F over N pixels and sky S per pixel, a local gain
+g and an unaffected sky estimate give g(F+NS)-NS. The fractional loss
+is (1-g)(1+NS/F). Here N=29, F=6212 and NS=8700. A 1% defect therefore
+predicts about 2.40% loss in the ideal isolated case. The discrete model
+rounds counts and lets the patch touch the sky annulus. With centroid
+refinement the disk contains 26 or 27 pixels in 42 of 142 frames instead
+of 29 throughout. Moving the binary boundary changes the recovered flux.
+The reference ratio stays flat through both effects. An independent flat
+and paths revisiting the same pixels give information that an additional
+reference elsewhere on the chip cannot supply.
+
 ### Aperture sensitivity
 
 The 05:06:42 UTC exposure has the lowest primary target log residual
