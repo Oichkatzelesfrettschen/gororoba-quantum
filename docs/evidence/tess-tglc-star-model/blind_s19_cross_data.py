@@ -1,4 +1,4 @@
-"""Cross-sector cutouts and dense orbit-family tracks for the stage 3 sector 19 candidate.
+"""Cross-sector cutouts and dense orbit-family tracks for a sector 19 peak of the blind search.
 
 Usage:
   blind_s19_cross_data.py fetch ROOT KEY      write ROOT/KEY/{cube.npy,time.npy,wcs.txt,origin.json,provenance.json}
@@ -6,19 +6,33 @@ Usage:
   blind_s19_cross_data.py rerun ROOT BINNED   rebuild the family beside family.npz and compare the bytes
   blind_s19_cross_data.py trial ROOT BINNED N build a family of about N members and print its density, writing nothing
   blind_s19_cross_data.py check ROOT BINNED   verify the interface files, the density and the sector 19 frame check
+  blind_s19_cross_data.py bound ROOT BINNED   print the distances at which every tangential offset stays bound, and
+                                              those at which some offset does
+  blind_s19_cross_data.py extent ROOT BINNED SECTOR START STOP  print the family's detector box in SECTOR (BTJD span)
 
-KEY is SECTOR-CAMERA-CCD: 59-1-4, 73-1-4, 73-1-3 (TESScut) or 19-1-4 (the sector 19 calibrated frames in
-ROOT/../s19-ccd14/ffi). Each cutout box is the family's extent in blind-s19-candidate/family-samples.tsv plus a 32 pixel
-margin on every side (none for 19-1-4), clipped to the science area (columns 45 to 2092, rows 1 to 2048, one-based).
+--candidate=NAME selects a row of CANDIDATES for family, rerun, trial, check, bound and extent: ccd4-0,7 (the
+default, the stage 3 candidate of camera 1 CCD 4 at raw column 117, row 1901, 33 au) or cam3-ccd2-0,7 (the forward
+peak of camera 3 CCD 2 at column 213, row 1966, 77.812 au). BINNED is the binned sector 19 field of the candidate's CCD.
+
+KEY is SECTOR-CAMERA-CCD: 59-1-4, 73-1-4, 73-1-3 and 20-3-4 (TESScut), or 19-1-4 and 19-3-2 (the sector 19
+calibrated frames in ROOT/../s19-ccd14/ffi and ROOT/../s19-ccd32/ffi). Each cutout box is the family's extent in
+family-samples.tsv of blind_s19_candidate_family.py plus a 32 pixel
+margin on every side (none for a sector 19 key), clipped to the science area (columns 45 to 2092, rows 1 to 2048,
+one-based). 20-3-4 is one TESScut request of the whole box (ONE_REQUEST), and its cutout is the tile that request
+returns, with the tile's own corner as origin.
 cube.npy holds the three-hour means of the QUALITY 0 frames (bins counted from the first accepted frame, as
 tess.ffi_field.bin_frames does), time.npy the nominal bin centers in BTJD, and origin.json the one-based CCD column and
-row of cutout pixel (0, 0). A TESScut cutout is 84 pixels square at most per request; the tiles overlap by 6 pixels
-and are stitched by the corner each tile's header records, and the cutout WCS is one TAN-SIP fit to the tiles' own WCS.
+row of cutout pixel (0, 0). TESScut limits a cutout to 10,000 pixels of area per request (AREA_LIMIT_PX); the tiles
+are 84 pixels square, overlap by 6 pixels and are stitched by the corner each tile's header records, and the cutout
+WCS is one TAN-SIP fit to the tiles' own WCS.
 family.npz holds params (members, 4) = (distance au, offset east, offset north in grid steps, radial velocity au/day)
 and pixels (members, bins, 2), the 0-based cutout (x, y) of each member at every bin. The members are
 those of blind_s19_candidate_family.py made dense: their heliocentric two-body tracks start at the sector 19 candidate
 pixel at t0, the midpoint of the sector 19 bins, and a lattice in the principal directions of the tracks' response to
 the four parameters spaces them so that, in each later-sector cutout, another member lies within 1 pixel at every bin.
+A candidate with scale_rate set spans distances beyond half a grid step: its tangential velocity at distance d is
+(d / d0) v + (1 - d / d0) w, with v the peak's velocity at its distance d0 and w the mean velocity of TESS over the
+sector 19 bins, so that every distance keeps the peak's mean sky rate against TESS over sector 19.
 """
 
 import hashlib
@@ -33,6 +47,7 @@ import urllib.request
 import warnings
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 from astropy.coordinates import SkyCoord
@@ -47,6 +62,9 @@ TESSCUT = "https://mast.stsci.edu/tesscut/api/v0.1/astrocut"
 SCIENCE_COLUMNS = (45, 2092)
 SCIENCE_ROWS = (1, 2048)
 MARGIN = 32
+# The cutout area one TESScut request serves; a larger request is answered with status 400 (TESScut API
+# documentation, "The service applies a cutout area limit of 10,000 pixels").
+AREA_LIMIT_PX = 10_000
 TILE = 84
 OVERLAP = 6
 BINS_PER_DAY = 8
@@ -55,7 +73,13 @@ TARGETS = {
     "73-1-4": (73, 1, 4, (46, 369), (1450, 1556), MARGIN),
     "73-1-3": (73, 1, 3, (1942, 2092), (1498, 1575), MARGIN),
     "19-1-4": (19, 1, 4, (45, 301), (1793, 2048), 0),
+    "20-3-4": (20, 3, 4, (1738, 1799), (1877, 1889), MARGIN),
+    "19-3-2": (19, 3, 2, (86, 341), (1793, 2048), 0),
 }
+# A key fetched as one TESScut request of its whole box, with no tiles and no request for a gap.
+ONE_REQUEST = frozenset({"20-3-4"})
+# Sector 19 key: the scratch directory beside ROOT that holds its calibrated frames and binned field, and their host.
+S19_FRAMES = {"19-1-4": ("s19-ccd14", "the workstation"), "19-3-2": ("s19-ccd32", "the build host")}
 
 
 def target_box(key):
@@ -156,7 +180,8 @@ def bin_tile(path):
 
 def fetch_tile(item):
     """Request, download, bin, hash and trash one TESScut tile; resumable through its npz in the tile directory."""
-    root, key, ra, dec, col, row = item
+    root, key, ra, dec, col, row, *size = item
+    nx, ny = size or (TILE, TILE)
     sector, camera, ccd, _, _ = target_box(key)
     tiles = root / "_tiles" / key
     tiles.mkdir(parents=True, exist_ok=True)
@@ -164,11 +189,11 @@ def fetch_tile(item):
     done = stem.with_suffix(".json")
     if done.exists():
         return json.loads(done.read_text())
-    query = {"ra": f"{ra:.9f}", "dec": f"{dec:.9f}", "y": TILE, "x": TILE, "units": "px", "sector": sector}
+    query = {"ra": f"{ra:.9f}", "dec": f"{dec:.9f}", "y": ny, "x": nx, "units": "px", "sector": sector}
     url = f"{TESSCUT}?{urllib.parse.urlencode(query)}"
     started = time.time()
     archive = stem.with_suffix(".zip")
-    sha, size = download(url, archive)
+    sha, archive_bytes = download(url, archive)
     with zipfile.ZipFile(archive) as z:
         names = []
         for name in z.namelist():
@@ -184,7 +209,7 @@ def fetch_tile(item):
         "request": query,
         "url": url,
         "archive_sha256": sha,
-        "archive_bytes": size,
+        "archive_bytes": archive_bytes,
         "member": names[0],
         "t_first": result["t_first"],
         "frames": result["frames"],
@@ -193,6 +218,8 @@ def fetch_tile(item):
         "wcs": result["wcs"],
         "seconds": round(time.time() - started, 1),
     }
+    if size:
+        meta["size"] = [int(result["mean"].shape[2]), int(result["mean"].shape[1])]
     trash(member_path)
     trash(archive)
     done.write_text(json.dumps(meta))
@@ -219,7 +246,8 @@ def fit_cutout_wcs(tile_metas, col0, row0, ncols, nrows):
             best, margin = None, -1.0
             for meta, w in zip(tile_metas, wcs_list, strict=True):
                 x, y = gx + col0 - meta["corner"][0], gy + row0 - meta["corner"][1]
-                m = min(x, y, TILE - 1 - x, TILE - 1 - y)
+                wide, high = meta.get("size", (TILE, TILE))
+                m = min(x, y, wide - 1 - x, high - 1 - y)
                 if m > margin:
                     best, margin = (meta, w, x, y), m
             if best is None or margin < 0:
@@ -263,6 +291,8 @@ def fetch_cmd(root, key):
     out.mkdir(parents=True, exist_ok=True)
     if sector == 19:
         return fetch_s19(root, key)
+    if key in ONE_REQUEST:
+        return fetch_one(root, key)
     items = []
     for col in tile_starts(c0, c1):
         for row in tile_starts(r0, r1):
@@ -311,6 +341,45 @@ def fetch_cmd(root, key):
     print(key, cubes.shape, residual, provenance["fetch"]["download_bytes"], provenance["fetch"]["seconds"])
 
 
+def fetch_one(root, key):
+    """The cutout of KEY from one TESScut request of its whole box. The tile the service returns is the cutout: its
+    recorded corner is the origin, so a corner a pixel off the requested one moves the box and asks for no more."""
+    sector, camera, ccd, (c0, c1), (r0, r1) = target_box(key)
+    out = root / key
+    ncols, nrows = c1 - c0 + 1, r1 - r0 + 1
+    if ncols * nrows > AREA_LIMIT_PX:
+        raise SystemExit(f"{key}: {ncols} by {nrows} px exceeds the {AREA_LIMIT_PX} px a TESScut request serves")
+    ra, dec = pixel_center_sky(sector, camera, ccd, c0 + ncols // 2, r0 + nrows // 2)
+    started = time.time()
+    meta = fetch_tile((root, key, ra, dec, c0, r0, ncols, nrows))
+    cube = np.load(root / "_tiles" / key / f"c{c0}r{r0}.npz")["mean"]
+    bins, high, wide = cube.shape
+    if (wide, high) != (ncols, nrows):
+        raise SystemExit(f"{key}: the service returned {wide} by {high} px for a request of {ncols} by {nrows}")
+    corner = (int(meta["corner"][0]), int(meta["corner"][1]))
+    fitted, residual = fit_cutout_wcs([meta], corner[0], corner[1], wide, high)
+    times = meta["t_first"] + (np.arange(bins) + 0.5) / BINS_PER_DAY
+    write_cutout(out, cube, times, fitted, corner, sector, camera, ccd)
+    provenance = {
+        "fetch": {
+            "service": TESSCUT,
+            "requests": 1,
+            "requested_box": {"column0": c0, "row0": r0, "columns": ncols, "rows": nrows},
+            "tiles": [{k: v for k, v in meta.items() if k != "wcs"}],
+            "wcs_fit_max_residual_px": residual,
+            "frames": meta["frames"],
+            "accepted": meta["accepted"],
+            "bins": int(bins),
+            "bins_with_data": int(np.isfinite(cube).any(axis=(1, 2)).sum()),
+            "download_bytes": int(meta["archive_bytes"]),
+            "seconds": round(time.time() - started, 1),
+            "cube_sha256": sha256_file(out / "cube.npy"),
+        }
+    }
+    update_provenance(out, provenance)
+    print(key, cube.shape, corner, residual, provenance["fetch"]["download_bytes"], provenance["fetch"]["seconds"])
+
+
 def write_cutout(out, cube, times, wcs, origin, sector, camera, ccd):
     np.save(out / "cube.npy", cube)
     np.save(out / "time.npy", np.asarray(times, np.float64))
@@ -338,7 +407,8 @@ def _bin_s19(item):
 
 def fetch_s19(root, key):
     sector, camera, ccd, (c0, c1), (r0, r1) = target_box(key)
-    ffi = root.parent / "s19-ccd14" / "ffi"
+    scratch, host = S19_FRAMES[key]
+    ffi = root.parent / scratch / "ffi"
     paths = sorted(ffi.glob(f"tess*-s{sector:04}-{camera}-{ccd}-*_ffic.fits"))
     started = time.time()
     records = []
@@ -359,7 +429,7 @@ def fetch_s19(root, key):
     for b, mean in zip(nonempty, means, strict=True):
         cube[b] = mean
     times = t[ok][0] + (np.arange(bins) + 0.5) / BINS_PER_DAY
-    reference = (root.parent / "s19-ccd14" / "binned" / "wcs.txt").read_text()
+    reference = (root.parent / scratch / "binned" / "wcs.txt").read_text()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", FITSFixedWarning)
         full = WCS(fits.Header.fromstring(reference))
@@ -371,7 +441,7 @@ def fetch_s19(root, key):
         out,
         {
             "fetch": {
-                "source": "calibrated full-frame images of sector 19 camera 1 CCD 4 on the workstation",
+                "source": f"calibrated full-frame images of sector 19 camera {camera} CCD {ccd} on {host}",
                 "frames": len(paths),
                 "accepted": int(ok.sum()),
                 "bins": bins,
@@ -380,7 +450,7 @@ def fetch_s19(root, key):
                 "frame_sizes_sha256": hashlib.sha256(
                     "\n".join(str(p.stat().st_size) for p in paths).encode()
                 ).hexdigest(),
-                "wcs_source": "scratch s19-ccd14 binned/wcs.txt, sliced to the cutout",
+                "wcs_source": f"scratch {scratch} binned/wcs.txt, sliced to the cutout",
                 "seconds": round(time.time() - started, 1),
                 "cube_sha256": sha256_file(out / "cube.npy"),
             }
@@ -390,12 +460,6 @@ def fetch_s19(root, key):
 
 
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
-LATER = ("59-1-4", "73-1-4", "73-1-3")
-ALL_KEYS = (*LATER, "19-1-4")
-CANDIDATE = (117.0, 1901.0)
-DELTA_AU = 33.0
-V_EAST, V_NORTH = 3.498489e-03, 1.345573e-04
-DISTANCE_RANGE = (31.5, 34.65)
 OFFSET_HALF = 0.5
 GM_SUN = 2.9591220828559115e-04
 ARCSEC_PER_RAD = 180.0 * 3600.0 / math.pi
@@ -406,6 +470,57 @@ LATTICE_SAFETY = 0.7
 CHUNK = 20000
 MEMBER_TARGET = 1_500_000
 COMPANION_PX = 0.9
+
+
+class Candidate(NamedTuple):
+    """A sector 19 peak of the blind search and the cutouts that follow its orbit family."""
+
+    anchor: str  # the sector 19 cutout
+    later: tuple[str, ...]  # the cutouts of later sectors
+    lattice: tuple[str, ...]  # the later cutouts whose track response spaces the lattice
+    pixel: tuple[float, float]  # raw one-based column and row at t0
+    delta_au: float
+    v_east: float  # tangential heliocentric ICRF velocity at delta_au, au/day
+    v_north: float
+    distance_range: tuple[float, float]
+    scale_rate: bool  # every distance keeps the peak's mean sky rate against TESS over sector 19
+
+    @property
+    def keys(self):
+        return (*self.later, self.anchor)
+
+    @property
+    def unit_check(self):
+        """The row of the unit cube at the peak's own distance, zero offsets and zero radial velocity."""
+        lo, hi = self.distance_range
+        return np.array([[(self.delta_au - 0.5 * (lo + hi)) / (0.5 * (hi - lo)), 0, 0, 0]])
+
+
+DEFAULT_CANDIDATE = "ccd4-0,7"
+CANDIDATES = {
+    "ccd4-0,7": Candidate(
+        "19-1-4",
+        ("59-1-4", "73-1-4", "73-1-3"),
+        ("59-1-4", "73-1-4"),
+        (117.0, 1901.0),
+        33.0,
+        3.498489e-03,
+        1.345573e-04,
+        (31.5, 34.65),
+        False,
+    ),
+    "cam3-ccd2-0,7": Candidate(
+        "19-3-2",
+        ("20-3-4",),
+        ("20-3-4",),
+        (213.0, 1966.0),
+        77.812,
+        -3.172789e-04,
+        6.345577e-04,
+        (67.3, 89.7),
+        True,
+    ),
+}
 
 
 def load_wcs(directory):
@@ -530,29 +645,56 @@ def kepler(r0, v0, dt):
 class Frame:
     """The sector 19 anchor of the family: t0, the unit line of sight n0, its tangent basis, TESS at t0, the span."""
 
-    def __init__(self, binned, wcs19, origin19, table19):
+    def __init__(self, binned, wcs19, origin19, table19, candidate):
+        self.candidate = candidate
+        self.times_path = str(binned / "time.npy")
         times = np.load(binned / "time.npy")
         self.t0 = 0.5 * float(times[0] + times[-1])
         self.span = float(times[-1] - times[0])
-        ra0, dec0 = wcs19.all_pix2world([[CANDIDATE[0] - origin19[0], CANDIDATE[1] - origin19[1]]], 0)[0]
+        column, row = candidate.pixel
+        ra0, dec0 = wcs19.all_pix2world([[column - origin19[0], row - origin19[1]]], 0)[0]
         ra, dec = np.radians(ra0), np.radians(dec0)
         self.n0 = np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
         east = np.cross([0.0, 0.0, 1.0], self.n0)
         self.east = east / np.linalg.norm(east)
         self.north = np.cross(self.n0, self.east)
         self.tess0 = tess_at(table19, np.array([self.t0]))[0]
+        # The mean velocity of TESS over the sector 19 bins: the least-squares slope of its position against time.
+        mean_velocity = np.polyfit(times - self.t0, tess_at(table19, times), 1)[0]
+        self.tess_east, self.tess_north = float(mean_velocity @ self.east), float(mean_velocity @ self.north)
 
     def states(self, params):
         """Heliocentric position and velocity (members, 3) of (distance, offset east, offset north, vr) rows."""
+        c = self.candidate
         delta, a, b = params[:, 0], params[:, 1], params[:, 2]
         r0 = self.tess0[None, :] + delta[:, None] * self.n0[None, :]
         step = (PIXEL_ARCSEC / ARCSEC_PER_RAD) * delta / self.span
-        vt = (V_EAST + a * step)[:, None] * self.east + (V_NORTH + b * step)[:, None] * self.north
+        if c.scale_rate:
+            ratio = delta / c.delta_au
+            v_east = self.tess_east + (c.v_east - self.tess_east) * ratio
+            v_north = self.tess_north + (c.v_north - self.tess_north) * ratio
+            vt = (v_east + a * step)[:, None] * self.east + (v_north + b * step)[:, None] * self.north
+        else:
+            vt = (c.v_east + a * step)[:, None] * self.east + (c.v_north + b * step)[:, None] * self.north
         return r0, vt + params[:, 3:4] * self.n0[None, :]
+
+    def bound_distances(self, lo, hi, count=2001, every=True):
+        """The distances of an even grid on [lo, hi] at which the tangential speed stays under the escape speed at
+        every corner of the offset square, so that each tangential offset of the family holds bound members there.
+        The squared speed is convex in the offsets, so the corners decide the square. With every false: the
+        distances at which some offset of a 21 by 21 grid on the square is bound."""
+        delta = np.linspace(lo, hi, count)
+        offsets = np.array((-OFFSET_HALF, OFFSET_HALF)) if every else np.linspace(-OFFSET_HALF, OFFSET_HALF, 21)
+        a, b = (grid.ravel() for grid in np.meshgrid(offsets, offsets, indexing="ij"))
+        rows = np.stack([np.tile(delta, len(a)), np.repeat(a, count), np.repeat(b, count)], axis=1)
+        r0, vt = self.states(np.concatenate([rows, np.zeros((len(rows), 1))], axis=1))
+        bound = (np.sum(vt * vt, axis=1) < 2.0 * GM_SUN / np.linalg.norm(r0, axis=1)).reshape(len(a), count)
+        return delta[bound.all(axis=0) if every else bound.any(axis=0)]
 
     def params_from_unit(self, c):
         """Rows of the unit cube [-1, 1]^4 (distance, east, north, radial fraction) to physical parameters."""
-        delta = 0.5 * (DISTANCE_RANGE[0] + DISTANCE_RANGE[1]) + 0.5 * (DISTANCE_RANGE[1] - DISTANCE_RANGE[0]) * c[:, 0]
+        lo, hi = self.candidate.distance_range
+        delta = 0.5 * (lo + hi) + 0.5 * (hi - lo) * c[:, 0]
         a, b = OFFSET_HALF * c[:, 1], OFFSET_HALF * c[:, 2]
         base = np.stack([delta, a, b, np.zeros_like(delta)], axis=1)
         r0, vt = self.states(base)
@@ -606,25 +748,23 @@ def tracks(frame, skies, params):
     return out
 
 
-def setup(root, binned):
-    """Frame (sector 19 anchor) and Sky for every key; Horizons tables are cached under ROOT/_horizons."""
+def setup(root, binned, candidate, keys=None):
+    """Frame (sector 19 anchor) and Sky for every key of CANDIDATE, or for KEYS of them; Horizons tables are cached
+    under ROOT/_horizons."""
+    keys = candidate.keys if keys is None else keys
     cache = root / "_horizons"
     cache.mkdir(exist_ok=True)
     tables, records = {}, {}
-    for sector in (19, 59, 73):
-        keys = [k for k in ALL_KEYS if k.startswith(f"{sector}-")]
-        times = np.concatenate([np.load(root / k / "time.npy") for k in keys])
+    for sector in sorted({int(k.split("-")[0]) for k in keys}):
+        held = [k for k in keys if k.startswith(f"{sector}-")]
+        times = np.concatenate([np.load(root / k / "time.npy") for k in held])
         jd, vec, record = horizons_table(cache, f"tess-s{sector}", float(times.min()) - 1.0, float(times.max()) + 1.0)
         tables[sector], records[sector] = (jd, vec), record
-    origin19 = json.loads((root / "19-1-4" / "origin.json").read_text())
-    frame = Frame(binned, load_wcs(root / "19-1-4"), (origin19["column0"], origin19["row0"]), tables[19])
-    skies = {k: Sky(root, k, tables[int(k.split("-")[0])]) for k in ALL_KEYS}
+    anchor = candidate.anchor
+    origin19 = json.loads((root / anchor / "origin.json").read_text())
+    frame = Frame(binned, load_wcs(root / anchor), (origin19["column0"], origin19["row0"]), tables[19], candidate)
+    skies = {k: Sky(root, k, tables[int(k.split("-")[0])]) for k in keys}
     return frame, skies, records
-
-
-UNIT_CHECK = np.array(
-    [[(DELTA_AU - 0.5 * sum(DISTANCE_RANGE)) / (0.5 * (DISTANCE_RANGE[1] - DISTANCE_RANGE[0])), 0, 0, 0]]
-)
 
 
 def generators(frame, skies):
@@ -633,7 +773,7 @@ def generators(frame, skies):
     base points (the center and the cube's half-width corners)."""
     h = 0.01
     signs = np.array(np.meshgrid(*[[-0.5, 0.5]] * 4, indexing="ij")).reshape(4, -1).T
-    bases = np.vstack([UNIT_CHECK, signs])
+    bases = np.vstack([frame.candidate.unit_check, signs])
     probes = []
     for base in bases:
         for k in range(4):
@@ -642,7 +782,7 @@ def generators(frame, skies):
                 c[k] += s * h
                 probes.append(c)
     params = frame.params_from_unit(np.array(probes))
-    both = tracks(frame, [skies[k] for k in ("59-1-4", "73-1-4")], params)
+    both = tracks(frame, [skies[k] for k in frame.candidate.lattice], params)
     flat = np.concatenate([t.reshape(len(t), -1, 2) for t in both], axis=1).astype(np.float64)
     flat = flat.reshape(len(bases), 4, 2, *flat.shape[1:])
     jac = (flat[:, :, 1] - flat[:, :, 0]) / (2.0 * h)
@@ -799,9 +939,10 @@ def covering_quantiles(frame, later, xy, anchors):
     }
 
 
-def build_family(root, binned, log):
-    frame, skies, records = setup(root, binned)
-    later = [skies[k] for k in LATER]
+def build_family(root, binned, log, candidate):
+    frame, skies, records = setup(root, binned, candidate)
+    start = candidate.unit_check[0]
+    later = [skies[k] for k in candidate.later]
     gen, sing, steps = generators(frame, skies)
     log("singular values", sing, "unit steps", steps)
     # The fine direction (the weakest response) keeps the 1 pixel step; the others coarsen by one factor, chosen so
@@ -809,9 +950,9 @@ def build_family(root, binned, log):
     full_count = 2.0**4 / abs(float(np.linalg.det(gen)))
     coarsen = max(1.0, (full_count / (0.65 * MEMBER_TARGET)) ** (1.0 / 3.0))
     gen = gen * np.array([coarsen, coarsen, coarsen, 1.0])[None, :]
-    members, lo, hi = lattice_points(gen, UNIT_CHECK[0])
+    members, lo, hi = lattice_points(gen, start)
     log("full lattice estimate", full_count, "coarsen", coarsen, "lattice", len(members), "box", lo, hi)
-    counts = [len(skies[k].times) for k in LATER]
+    counts = [len(skies[k].times) for k in candidate.later]
     anchors = [np.unique(np.linspace(0, c - 1, 4).astype(int)) for c in counts]
     started = time.time()
     xy = tracks(frame, later, frame.params_from_unit(members))
@@ -866,7 +1007,7 @@ def build_family(root, binned, log):
         "coarsen": coarsen,
         "full_one_pixel_lattice_members": full_count,
         "generators": gen.tolist(),
-        "start": UNIT_CHECK[0].tolist(),
+        "start": start.tolist(),
         "covering": covering,
     }
     return frame, skies, records, members, xy, ok, rounds, geometry
@@ -882,18 +1023,18 @@ def save_npz(path, **arrays):
                 np.lib.format.write_array(f, np.ascontiguousarray(array), allow_pickle=False)
 
 
-def family_cmd(root, binned, out_name="family.npz"):
+def family_cmd(root, binned, candidate, out_name="family.npz"):
     started = time.time()
 
     def log(*args):
         print(*args, flush=True)
 
-    frame, skies, records, members, xy, ok, rounds, geometry = build_family(root, binned, log)
+    frame, skies, records, members, xy, ok, rounds, geometry = build_family(root, binned, log, candidate)
     params = frame.params_from_unit(members)
-    tracks_by_key = dict(zip(LATER, xy, strict=True))
-    (tracks_by_key["19-1-4"],) = tracks(frame, [skies["19-1-4"]], params)
+    tracks_by_key = dict(zip(candidate.later, xy, strict=True))
+    (tracks_by_key[candidate.anchor],) = tracks(frame, [skies[candidate.anchor]], params)
     stats, digests = {}, {}
-    for key in ALL_KEYS:
+    for key in candidate.keys:
         sky = skies[key]
         track = tracks_by_key[key]
         on = sky.on_cutout(track)
@@ -905,7 +1046,7 @@ def family_cmd(root, binned, out_name="family.npz"):
         stats[key] = {"members": int(present.sum()), "bins": len(sky.times), "bytes": path.stat().st_size}
         del pixels
     if out_name == "family.npz":
-        for key in ALL_KEYS:
+        for key in candidate.keys:
             update_provenance(
                 root / key,
                 {
@@ -927,22 +1068,72 @@ def family_cmd(root, binned, out_name="family.npz"):
     return digests
 
 
-def rerun_cmd(root, binned):
+def rerun_cmd(root, binned, candidate):
     """Rebuild the family into family-rerun.npz and compare each file with family.npz byte for byte."""
-    digests = family_cmd(root, binned, "family-rerun.npz")
+    digests = family_cmd(root, binned, candidate, "family-rerun.npz")
     same = {}
-    for key in ALL_KEYS:
+    for key in candidate.keys:
         rerun = root / key / "family-rerun.npz"
         same[key] = sha256_file(root / key / "family.npz") == digests[key]
         trash(rerun)
-    update_provenance(root / "19-1-4", {"family_rerun_identical": same})
+    update_provenance(root / candidate.anchor, {"family_rerun_identical": same})
     print("rerun identical", same)
 
 
-def check_cmd(root, binned):
-    frame, skies, records = setup(root, binned)
+def bound_cmd(root, binned, candidate):
+    """Print the distances, from 0.5 to 2 times the peak's, at which the family holds bound members; it reads the
+    sector 19 cutout alone."""
+    frame, _, _ = setup(root, binned, candidate, keys=(candidate.anchor,))
+    lo, hi = 0.5 * candidate.delta_au, 2.0 * candidate.delta_au
+    bound = frame.bound_distances(lo, hi)
+    some = frame.bound_distances(lo, hi, every=False)
+    step = (hi - lo) / 2000
+    report = {
+        "scanned_au": [lo, hi],
+        "step_au": step,
+        "bound_au": [float(bound.min()), float(bound.max())] if len(bound) else None,
+        "some_offset_bound_au": [float(some.min()), float(some.max())] if len(some) else None,
+        "contiguous": bool(len(bound) and np.all(np.diff(bound) < 1.5 * step)),
+        "tess_mean_velocity_east_north_au_day": [frame.tess_east, frame.tess_north],
+        "distance_range": list(candidate.distance_range),
+    }
+    print(json.dumps(report, indent=1))
+    return report
+
+
+def extent_cmd(root, binned, candidate, sector, start, stop):
+    """Print the one-based detector box that the family covers in SECTOR on each CCD between START and STOP (BTJD),
+    by tess-point at daily times, over the 625 rows of a five-point grid on each axis of the unit cube (its corners
+    included). It reads the sector 19 cutout alone, and so sizes a row of TARGETS before any request."""
+    from tess_stars2px import tess_stars2px_function_entry
+
+    frame, _, _ = setup(root, binned, candidate, keys=(candidate.anchor,))
+    times = np.linspace(start, stop, math.ceil(stop - start) + 1)
+    jd, vec, _ = horizons_table(root / "_horizons", f"tess-s{sector}-extent", start - 1.0, stop + 1.0)
+    grid = np.array(np.meshgrid(*[np.linspace(-1.0, 1.0, 5)] * 4, indexing="ij")).reshape(4, -1).T
+    r0, v0 = frame.states(frame.params_from_unit(grid))
+    path = kepler(r0, v0, times - frame.t0) - tess_at((jd, vec), times)[None, :, :]
+    ra = np.degrees(np.arctan2(path[..., 1], path[..., 0])) % 360.0
+    dec = np.degrees(np.arcsin(path[..., 2] / np.linalg.norm(path, axis=2)))
+    found = tess_stars2px_function_entry(np.arange(ra.size), ra.ravel(), dec.ravel(), trySector=sector)
+    camera, ccd, column, row = (np.asarray(found[k]) for k in (4, 5, 6, 7))
+    report = {"sector": sector, "btjd": [float(times[0]), float(times[-1])], "points": int(ra.size), "boxes": {}}
+    for cam, chip in sorted({(int(a), int(b)) for a, b in zip(camera, ccd, strict=True) if a > 0}):
+        held = (camera == cam) & (ccd == chip)
+        report["boxes"][f"{sector}-{cam}-{chip}"] = {
+            "points": int(held.sum()),
+            "columns": [float(column[held].min()), float(column[held].max())],
+            "rows": [float(row[held].min()), float(row[held].max())],
+        }
+    print(json.dumps(report, indent=1))
+    return report
+
+
+def check_cmd(root, binned, candidate):
+    frame, skies, records = setup(root, binned, candidate)
+    anchor = candidate.anchor
     report = {}
-    for key in ALL_KEYS:
+    for key in candidate.keys:
         d = root / key
         cube, times = np.load(d / "cube.npy", mmap_mode="r"), np.load(d / "time.npy")
         origin = json.loads((d / "origin.json").read_text())
@@ -955,12 +1146,12 @@ def check_cmd(root, binned):
             "origin": origin,
             "files": sorted(p.name for p in d.iterdir()),
         }
-    z19 = np.load(root / "19-1-4" / "family.npz")
-    index = int(np.argmin(np.abs(z19["params"] - np.array([DELTA_AU, 0.0, 0.0, 0.0])).sum(axis=1)))
-    sky = skies["19-1-4"]
+    z19 = np.load(root / anchor / "family.npz")
+    index = int(np.argmin(np.abs(z19["params"] - np.array([candidate.delta_au, 0.0, 0.0, 0.0])).sum(axis=1)))
+    sky = skies[anchor]
     b = int(np.argmin(np.abs(sky.times - frame.t0)))
-    o = report["19-1-4"]["origin"]
-    expected = np.array([CANDIDATE[0] - o["column0"], CANDIDATE[1] - o["row0"]])
+    o = report[anchor]["origin"]
+    expected = np.array([candidate.pixel[0] - o["column0"], candidate.pixel[1] - o["row0"]])
     got = z19["pixels"][index, b]
     report["frame_check"] = {
         "member_params": z19["params"][index].tolist(),
@@ -975,7 +1166,7 @@ def check_cmd(root, binned):
 
     probe = frame.params_from_unit(np.array([[0.0, 0.3, -0.2, 0.5], [-0.8, -0.4, 0.4, -0.7], [0.9, 0.1, 0.9, 0.2]]))
     worst = 0.0
-    for key in LATER:
+    for key in candidate.later:
         s = skies[key]
         ours = s.track(frame, probe)
         r0, v0 = frame.states(probe)
@@ -1002,21 +1193,30 @@ def check_cmd(root, binned):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    options = [a for a in sys.argv[1:] if a.startswith("--")]
+    flags = dict(a.split("=", 1) for a in options if "=" in a)
+    argv = [a for a in sys.argv[1:] if not a.startswith("--")]
+    known = len(flags) == len(options) and not set(flags) - {"--candidate"}
+    if len(argv) < 2 or not known or flags.get("--candidate", DEFAULT_CANDIDATE) not in CANDIDATES:
         raise SystemExit(__doc__)
-    command, base = sys.argv[1], Path(sys.argv[2])
-    if command == "fetch" and len(sys.argv) == 4:
-        fetch_cmd(base, sys.argv[3])
-    elif command == "family" and len(sys.argv) == 4:
-        family_cmd(base, Path(sys.argv[3]))
-    elif command == "trial" and len(sys.argv) == 5:
-        MEMBER_TARGET = int(sys.argv[4])
+    chosen = CANDIDATES[flags.get("--candidate", DEFAULT_CANDIDATE)]
+    command, base = argv[0], Path(argv[1])
+    if command == "fetch" and len(argv) == 3 and not flags:
+        fetch_cmd(base, argv[2])
+    elif command == "family" and len(argv) == 3:
+        family_cmd(base, Path(argv[2]), chosen)
+    elif command == "trial" and len(argv) == 4:
+        MEMBER_TARGET = int(argv[3])
         started = time.time()
-        built = build_family(base, Path(sys.argv[3]), print)
+        built = build_family(base, Path(argv[2]), print, chosen)
         print("members", len(built[3]), "passing", int(built[5].sum()), "seconds", round(time.time() - started, 1))
-    elif command == "rerun" and len(sys.argv) == 4:
-        rerun_cmd(base, Path(sys.argv[3]))
-    elif command == "check" and len(sys.argv) == 4:
-        check_cmd(base, Path(sys.argv[3]))
+    elif command == "rerun" and len(argv) == 3:
+        rerun_cmd(base, Path(argv[2]), chosen)
+    elif command == "check" and len(argv) == 3:
+        check_cmd(base, Path(argv[2]), chosen)
+    elif command == "bound" and len(argv) == 3:
+        bound_cmd(base, Path(argv[2]), chosen)
+    elif command == "extent" and len(argv) == 6:
+        extent_cmd(base, Path(argv[2]), chosen, int(argv[3]), float(argv[4]), float(argv[5]))
     else:
         raise SystemExit(__doc__)
