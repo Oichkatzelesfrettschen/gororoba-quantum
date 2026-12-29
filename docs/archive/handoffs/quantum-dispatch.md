@@ -1,7 +1,7 @@
 # Quantum dispatch
 
 Retired on 2026-12-29: this coordination snapshot no longer describes current
-work, and the [plan records](../../state/plans/) carry open tasks.
+work, and the [open plan records](../../state/plans/open/) carry open tasks.
 
 Coordinate quantum research and run (01a130eb-8212-77e3-9f4b-cfc273001a21)
 owns dispatch and state transitions. Design a single-run reality ripple
