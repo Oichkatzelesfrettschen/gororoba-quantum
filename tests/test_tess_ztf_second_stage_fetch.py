@@ -1,0 +1,73 @@
+"""Tests of the cutout fetcher: the ceiling, the manifest that resumes a store, absent files and the size by date."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+import urllib.error
+from email.message import Message
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
+
+import ztf_second_stage_fetch as zf  # noqa: E402
+
+FITS = b"SIMPLE  =" + b" " * 91
+
+
+class Fetch(unittest.TestCase):
+    def setUp(self) -> None:
+        held = tempfile.TemporaryDirectory()
+        self.addCleanup(held.cleanup)
+        self.store = Path(held.name)
+
+    def one(self, budget: zf.Budget, name: str, most: int = 100) -> str:
+        return zf.fetch_one((budget, self.store, "ccd3-001", (name, f"https://example.invalid/{name}", most)))
+
+    def test_no_request_starts_that_could_pass_the_ceiling(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv", ceiling=250)
+        with mock.patch.object(zf.stack, "get", return_value=FITS) as get:
+            self.assertEqual([self.one(budget, n) for n in "ab"], ["new", "new"])
+            with self.assertRaises(SystemExit):
+                self.one(budget, "c")
+        self.assertEqual((get.call_count, budget.spent), (2, 200))
+
+    def test_a_second_run_counts_what_is_held_and_asks_for_nothing(self) -> None:
+        with mock.patch.object(zf.stack, "get", return_value=FITS):
+            self.one(zf.Budget(self.store / "manifest.tsv"), "a")
+        again = zf.Budget(self.store / "manifest.tsv")
+        with mock.patch.object(zf.stack, "get") as get:
+            self.assertEqual(self.one(again, "a"), "held")
+        self.assertEqual((get.call_count, again.spent), (0, 100))
+
+    def test_an_absent_file_is_recorded_and_a_wrong_answer_ends_the_run(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv")
+        gone = urllib.error.HTTPError("", 404, "", Message(), None)
+        with mock.patch.object(zf.stack, "get", side_effect=gone):
+            self.assertEqual(self.one(budget, "a"), "absent")
+        self.assertEqual(zf.Budget(self.store / "manifest.tsv").known["ccd3-001/a"]["bytes"], "0")
+        for body in (b"<html>", FITS + b"more"):
+            with mock.patch.object(zf.stack, "get", return_value=body), self.assertRaises(SystemExit):
+                self.one(budget, "b")
+
+    def test_a_cutout_grows_with_the_date_and_the_family(self) -> None:
+        path = np.zeros((3, 2))
+        family = np.stack([path, path + np.array([[0.0], [0.0], [50.0]])])
+        geo = SimpleNamespace(
+            reference=None, ground=lambda *_: path, family=lambda _: (None, None, family), radec=lambda xy: xy.T
+        )
+        rows = [{"btjd": str(zf.stack.T0 + d)} for d in (0.0, 40.0, 40.0)]
+        with mock.patch.object(zf.stack, "names", return_value=("f/", ["image", "psf"])):
+            sizes = [size for name, _, size in zf.requests(geo, rows) if name == "image"]
+        self.assertLess(sizes[0], sizes[1])
+        self.assertLess(sizes[1], sizes[2])
+
+
+if __name__ == "__main__":
+    unittest.main()
