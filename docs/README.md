@@ -750,7 +750,7 @@ differs from it only in the `cd_core.py` digest.
 | [runbooks/generated-views.md](runbooks/generated-views.md) | the plan, research-state and reading-copy views that render on demand, their commands and why none is committed |
 | [runbooks/classical-compute-pool.md](runbooks/classical-compute-pool.md) | free classical capacity per substrate (build host, Kaggle, GitHub Actions, Azure trial), what pooling across machines buys, tool installs per substrate, measured memory of the A_5 Rees eliminations |
 | [runbooks/critical-peer-review.md](runbooks/critical-peer-review.md) | reviewer checklist for quantum-hardware results: preregistration, multiplicity, effect size, dependent correlations, drift, provenance, simulation boundary and claim wording |
-| [QUANTUM_DISPATCH.md](../plans/QUANTUM_DISPATCH.md) | quantum dispatch plan |
+| [quantum-dispatch.md](archive/handoffs/quantum-dispatch.md) | quantum dispatch plan, retired |
 | [coherence-case-science-review.md](../plans/reviews/coherence-case-science-review.md) | coherence-window case, science review |
 | [coherence-case-submission-review.md](../plans/reviews/coherence-case-submission-review.md) | coherence-window case, submission-path review |
 | [qpu_run_economy.md](notes/qpu_run_economy.md) | information per billed second |
