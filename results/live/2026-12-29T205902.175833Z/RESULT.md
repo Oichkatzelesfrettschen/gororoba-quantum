@@ -48,17 +48,41 @@ Errors are 0.001 rad, from shots alone. The planted angle returns within 0.0013 
 - **No correction by rz(-z_gate) at 151-138 follows yet**, against the table of the case, since the angle for a single gate
   lies anywhere from 0.04 to 0.19 rad.
 
+## What the readings that the rule did not use say
+
+All read after the verdict, and the first two after the phases and lengths had been seen
+([unused.py](../../../docs/evidence/kingston-cz-phase/unused.py), [split.py](../../../docs/evidence/kingston-cz-phase/split.py),
+[predictions](../../../docs/evidence/kingston-cz-phase/PREDICTION_unused.md)). Three of the numbers were computed a second time by separate code.
+
+- **No miscount of whole turns explains 151-138.** Split into a part of every gate and a part that comes once, the turn has
+  0.59 ± 0.03 and 0.38 ± 0.03 rad that come once. A wrong turn at 4 or at 16 moves that part by 2 pi/3 or a multiple, so
+  no count brings it to zero. At 53-52 it is 0.09 at 3 errors in both states of 52; elsewhere within 2.5 errors of zero.
+- **No single gate, repeated, makes it, whatever its error.** The best rotation about any axis, applied 4 and 16 times to a
+  qubit apart from all else, misses x and y at 151-138 by a chi squared of 97 and 104, with five free numbers for four readings. At
+  53-39 it is 0, at 53-52 about 6. This refutes the hypothesis of an error that does not commute with the cz, as long as
+  every gate is the same and the qubit is isolated.
+- **The signal is not lost there.** The length after 16 cz over that after 4 is 1.01 and 1.02, in the range of the others (0.95 to
+  1.05). All couplers lose 0.02 to 0.08 of it once, a wait of 1.28 us without a gate as much. That loss has no name.
+- **Shots dropped for the neighbor.** Prediction refuted: with the neighbor in 1 their share rises by more than 0.01 at five couplers. The
+  wait does the same at four of them, as a decay of the neighbor would. **109-110 stands out:** 0.017 more after 16 cz than after the
+  longer wait, 6 errors. Nothing of the kind at 151-138. The phase of the dropped shots differs nowhere, with few shots to tell.
+- **Neighbors beside the gate** stay in 0 (largest change 0.009, 3 errors, one of 72). They were never in a
+  superposition, so a phase on them would not show.
+- **No drift:** the circuits of 151-138 lie at places 3 to 36 of 44, and nothing follows the order.
+- **At rest** 53 is 19.5 ± 3 kHz off, 151 and 109 within 5 kHz. The job of 2026-12-27 played no wait, so whether 53 moved when
+  the phase of 53-39 went cannot be told.
+
 ## Open: why the first gates turn more
 
-A line through the two points gives 0.04 rad for a late gate and 0.4 to 0.6 rad that the first gates add once. Two points cannot
-test it. Hypotheses, none tested:
+A line through the two points gives 0.04 rad for a late gate. What stays, untested:
 
 - the pulse of the coupler settles over the first gates of a row;
-- an error that does not commute with the cz, whose turn swings with the number of gates;
-- a shift of the frequency that starts with the gates and fades.
+- a shift of the frequency that starts with the gates and fades;
+- an exchange with something outside the qubit, such as a defect or a third level.
 
-The job of 2026-12-27 shows equal angles at 53-39 (within one error), so the method does not make the effect. **Next check:** the same
-coupler with 2, 4, 6, 8, 12, 16 and 24 cz, and 4 cz apart by a wait. It needs a case and an approval of its own.
+**Next check:** the counts 1, 2, 3, 4, 5, 7, 10 and 16 with the third axis, seven gates apart by a wait, qubit 138 in the superposition, and
+gates of the neighbors at the same time. 4 and 16 alone are blind to a pattern that repeats every 2, 3, 4, 6 or 12 gates. It
+needs a case and an approval of its own.
 
 ## Limits
 
