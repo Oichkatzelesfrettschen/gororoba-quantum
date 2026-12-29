@@ -242,7 +242,7 @@ Require a remaining-time debit at least as large as the settled charge.
 A lagging debit or simultaneous rolling credit can stop the case.
 Check actual initialization and delay, measurement level, scheduler
 timing and calibration at job start and both chunk endpoints. Wait
-15 seconds after settlement before the next refresh. Seven such waits
+15 seconds after the immediate quota check before refreshing the next target. Seven such waits
 provide 105 seconds of pacing outside the QPU charge estimate.
 After eight settlements, record timing eligibility separately. A gap
 failure withholds time inference. Only the successful final wrapper
@@ -276,3 +276,12 @@ Ambiguous or inconsistent branches withhold the interval. A passing
 diagnostic still withholds physical sign and persistence pending
 readout-bias qualification. An incomplete series cannot measure the
 specified time contrast.
+
+Runtime 0.51.0 drops scheduler and stretch settings when decoding
+executor inputs. The runner checks the v2.0 options on the SDK's job
+response before decoding that same response into circuits. A schema
+change stops the series. The [review record](../../archive/reviews/kingston-series/record.md)
+lists receipt mutations and limits. Final release verifies the
+completion digest, archived file hashes, metrics, control evidence
+and debit in each window. A changed or missing record keeps the
+reservation in place.

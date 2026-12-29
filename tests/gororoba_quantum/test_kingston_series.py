@@ -138,6 +138,7 @@ def test_per_window_counts() -> None:
         "tamper",
         "concurrent",
         "lag",
+        "busy",
     ],
 )
 def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
@@ -165,7 +166,7 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
 
     def pending(limit: int, pending: bool, instance: str) -> list[Any]:
         _expect(limit == 1 and pending and instance == "unit-test", "wrong instance query")
-        return [object()] if fault == "concurrent" and events else []
+        return [object()] if fault == "busy" or (fault == "concurrent" and events) else []
 
     service = NS(active_instance=lambda: "unit-test", usage=usage, jobs=pending)
     target = dict(
@@ -231,8 +232,18 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
             marker.write_text(json.dumps({"run": run.name}))
         events.append("settled")
         mid = start + timedelta(seconds=5 * len(events))
+        axes = {f"b{b}-n{d}": {"x": 1.0, "y": 0.0} for b in (0, 1) for d in (0, 1, 4, 16)}
+        kept = {key: {"x": 512, "y": 512} for key in axes}
         return dict(
-            charge=11 if fault == "overspend" else 5, finished=mid.isoformat(), midpoint=mid.isoformat(), width=3.0
+            minimum_correct=512,
+            conditional_axes=axes,
+            kept=kept,
+            conditional_phase=[kw.phase_diagnostic(axes, kept, b) for b in (0, 1)],
+            physical_sign="withheld pending readout bias qualification",
+            charge=11 if fault == "overspend" else 5,
+            finished=mid.isoformat(),
+            midpoint=mid.isoformat(),
+            width=3.0,
         )
 
     monkeypatch.setattr(series, "receipt", settle)
@@ -241,7 +252,24 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
     if fault == "none":
         series.execute(service, {}, plan, record, run, args)
         _expect(marker.exists(), "early release")
+        monkeypatch.setattr(series, "audit_archive", lambda task: True)
+        monkeypatch.setattr(series.parallel, "ordered_map", lambda fn, seq: [fn(item) for item in seq])
         series.check_record(run)
+        original = (run / "record.json").read_bytes()
+        for field in ("debit", "controls", "commitment"):
+            altered = json.loads(original)
+            first = altered["submission"]["jobs"][0]
+            if field == "debit":
+                first["after"]["remaining"] = 140
+            elif field == "controls":
+                first["receipt"].pop("conditional_phase")
+            else:
+                first["tags"] = []
+            (run / "record.json").write_text(json.dumps(altered))
+            with pytest.raises((kw.Refusal, KeyError)):
+                series.release(run)
+            _expect(marker.exists(), "released altered record")
+        (run / "record.json").write_bytes(original)
         series.release(run)
         _expect(events == ["send", "settled"] * 8 and not marker.exists(), "wrong order")
         _expect(record["submission"]["complete"] and record["submission"]["charge_seconds"] == 40, "wrong charge")
@@ -250,7 +278,7 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
         with pytest.raises((kw.Refusal, TimeoutError)):
             series.execute(service, {}, plan, record, run, args)
         _expect(
-            events.count("send") == int(fault not in {"replay", "prior", "changed", "plan", "uppercase"}),
+            events.count("send") == int(fault not in {"replay", "prior", "changed", "plan", "uppercase", "busy"}),
             "unexpected send count",
         )
         if events:
@@ -302,7 +330,7 @@ def test_support_and_item() -> None:
     _expect(not series.compare_item((item, q)), "changed item")
 
 
-def test_receipt(tmp_path: Path) -> None:
+def test_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import numpy as np
     from qiskit import QuantumCircuit
     from qiskit.primitives.containers import BitArray
@@ -327,7 +355,7 @@ def test_receipt(tmp_path: Path) -> None:
         timestamps=dict(created=start, running=start, finished=stop),
     )
     opts = dict(
-        execution=dict(scheduler_timing=True, rep_delay=kw.DELAY, init_qubits=True),
+        execution=dict(scheduler_timing=True, stretch_values=False, rep_delay=kw.DELAY, init_qubits=True),
         dynamical_decoupling=dict(enable=False),
         twirling=dict(enable_gates=False, enable_measure=False),
         environment=dict(job_tags=tags),
@@ -393,12 +421,15 @@ def test_receipt(tmp_path: Path) -> None:
         inputs=dict(quantum_program=program, options=NS(execution=execution, experimental={})),
     )
     service = NS(job=lambda ident: job)
+    monkeypatch.setattr(series, "executor_inputs", lambda j: j.inputs)
 
     def read() -> dict[str, Any]:
         return series.receipt(service, tmp_path, entry, circuits, block, sources, dict(calibration=start), None)
 
     _expect(read()["minimum_correct"] == 512 and entry["final_charge"] == "4.0", "classified receipt")
     _expect(len(entry["raw"]["files"]) == 143, "incomplete archive")
+    entry["receipt"] = dict(charge=4)
+    _expect(series.audit_archive((tmp_path, entry)), "raw archive")
     execution.rep_delay = 0.1
     with pytest.raises(kw.Refusal, match="executor settings"):
         read()
@@ -414,6 +445,9 @@ def test_receipt(tmp_path: Path) -> None:
     program.items.reverse()
     with pytest.raises(kw.Refusal, match="order"):
         read()
+    (tmp_path / entry["raw"]["directory"] / "result_metadata.json").write_text("{}")
+    with pytest.raises(kw.Refusal, match="raw digest"):
+        series.audit_archive((tmp_path, entry))
 
 
 def test_wrapped_sign() -> None:
@@ -423,3 +457,23 @@ def test_wrapped_sign() -> None:
     axes = {f"b0-n{d}": dict(x=math.cos(a), y=math.sin(a)) for d, a in zip([0, 1, 4, 16], angles, strict=True)}
     result = kw.phase_diagnostic(axes, {k: dict(x=512, y=512) for k in axes}, 0)
     _expect(result["status"] == "wrapped interval", "wrapped sign")
+
+
+def test_wire_options() -> None:
+    from contextlib import nullcontext
+
+    opts = dict(init_qubits=True, rep_delay=kw.DELAY, scheduler_timing=True, stretch_values=False)
+    params = dict(schema_version="v2.0", options=opts)
+    response = NS(
+        raise_for_status=lambda: None, json=lambda **kwargs: {"id": "fake", "params": {} if kwargs else params}
+    )
+    adapter = NS(
+        session=NS(get=lambda *args, **kwargs: nullcontext(response)), get_url=lambda name: name, _HEADER_JSON_ACCEPT={}
+    )
+    job = NS(job_id=lambda: "fake", _api_client=NS(_api=NS(program_job=lambda ident: adapter)))
+    _expect(series.executor_inputs(job) == {}, "valid wire options")
+    for name in ["scheduler_timing", "stretch_values", "init_qubits"]:
+        opts[name] = not opts[name]
+        with pytest.raises(kw.Refusal, match="wire settings"):
+            series.executor_inputs(job)
+        opts[name] = not opts[name]

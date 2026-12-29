@@ -218,6 +218,7 @@ def check_program(program: Any, circuits: list[Any], tags: list[str]) -> None:
         and opts["twirling"]["enable_measure"] is False
         and opts["max_execution_time"] == LIMIT
         and execution["scheduler_timing"] is True
+        and execution["stretch_values"] is False
         and execution["rep_delay"] == DELAY
         and execution["init_qubits"] is True
         and opts["dynamical_decoupling"]["enable"] is False
@@ -301,6 +302,29 @@ def held_lock() -> Path:
     return lock_dir
 
 
+def executor_inputs(job: Any) -> dict[str, Any]:
+    """Read the SDK job response once, before RuntimeDecoder drops two execution options."""
+    from qiskit_ibm_runtime import RuntimeDecoder
+
+    adapter = job._api_client._api.program_job(job.job_id())
+    with adapter.session.get(adapter.get_url("self"), params={}, headers=adapter._HEADER_JSON_ACCEPT) as response:
+        response.raise_for_status()
+        wire = response.json()
+        params = wire["params"]
+        require(wire["id"] == job.job_id() and params["schema_version"] == "v2.0", "executor schema")
+        options = params["options"]
+        require(
+            options["scheduler_timing"] is True
+            and options["stretch_values"] is False
+            and options["init_qubits"] is True
+            and options["rep_delay"] == DELAY
+            and not options.get("experimental"),
+            "wire settings",
+        )
+        decoded: dict[str, Any] = response.json(cls=RuntimeDecoder)["params"]
+        return decoded
+
+
 def receipt(
     service: Any,
     run: Path,
@@ -346,7 +370,7 @@ def receipt(
             and live.same_calibration_instant(props.last_update_date.isoformat(), target["calibration"]),
             "execution calibration",
         )
-    inputs = job.inputs
+    inputs = executor_inputs(job)
     executor = inputs["options"]
     actual = executor.execution
     require(
@@ -474,6 +498,12 @@ def execute(
     submission["complete"] = True
     record["state"] = "submitted"
     checkpoint()
+    live.consume_approval(
+        lock_dir,
+        run.name,
+        f"kingston-complete-{args.reviewed_sha256}.json",
+        {"record_sha256": sha((run / "record.json").read_bytes())},
+    )
 
 
 def timing(windows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -501,7 +531,75 @@ def release(run: Path) -> None:
         and held["instance"] == record["binding"]["target"]["instance_sha256_12"],
         "reservation mismatch",
     )
-    marker.rename(lock_dir / f"kingston-settled-{digest}.json")
+    saved = json.loads((lock_dir / f"kingston-complete-{digest}.json").read_bytes())
+    require(
+        saved["run"] == run.name and saved["record_sha256"] == sha((run / "record.json").read_bytes()),
+        "changed completion",
+    )
+    settled = lock_dir / f"kingston-settled-{digest}.json"
+    require(not settled.exists() and not settled.is_symlink(), "existing settlement")
+    marker.rename(settled)
+
+
+def audit_archive(task: tuple[Path, dict[str, Any]]) -> bool:
+    run, entry = task
+    ident = entry["job_id"]
+    require(re.fullmatch("[a-z0-9]{20}", ident), "archive identity")
+    directory = run / "raw" / ident
+    require(not (run / "raw").is_symlink() and not directory.is_symlink(), "archive path")
+
+    def read(name: str) -> bytes:
+        file = directory / name
+        require(not file.is_symlink() and file.is_file(), "missing archive")
+        return file.read_bytes()
+
+    index = json.loads(read("index.json"))
+    acquisition = json.loads(read("acquisition-index.json"))
+    raw = entry["raw"]
+    files = raw["files"]
+    require(
+        index["job_id"] == ident
+        and raw["directory"] == f"raw/{ident}"
+        and files == index["files"]
+        and acquisition == {"job_id": ident, "files": files},
+        "archive index",
+    )
+    names = {"result_metadata.json", *(f"pub_{i:02d}.json" for i in range(WIDTH))}
+    require(files.keys() == names and all(sha(read(name)) == files[name] for name in names), "raw digest")
+    latest = entry["metrics"]
+    require(
+        latest == index["metrics_latest"] and re.fullmatch(r"job_metrics(?:[.][0-9]+)?[.]json", latest), "metrics name"
+    )
+    hashes = dict(zip(index["metrics"], index["metrics_sha256"], strict=True))
+    data = read(latest)
+    require(sha(data) == hashes[latest], "metrics digest")
+    billed = json.loads(data)["usage"]
+    charge = entry["receipt"]["charge"]
+    require(
+        billed["status"] == "complete"
+        and billed["qpu_charge_time_seconds"] == charge == Decimal(entry["final_charge"]),
+        "charge evidence",
+    )
+    return True
+
+
+def audit_controls(receipt: dict[str, Any]) -> None:
+    require(
+        461 <= receipt["minimum_correct"] <= SHOTS
+        and receipt["physical_sign"] == "withheld pending readout bias qualification",
+        "control evidence",
+    )
+    axes = receipt["conditional_axes"]
+    retained = receipt["kept"]
+    for bit in (0, 1):
+        for depth in (0, 1, 4, 16):
+            key = f"b{bit}-n{depth}"
+            require(
+                all(384 <= retained[key][a] <= SHOTS and -1 <= axes[key][a] <= 1 for a in "xy")
+                and math.hypot(axes[key]["x"], axes[key]["y"]) >= 0.65,
+                "axis evidence",
+            )
+    require(receipt["conditional_phase"] == [kw.phase_diagnostic(axes, retained, b) for b in (0, 1)], "phase evidence")
 
 
 def check_record(run: Path) -> None:
@@ -531,6 +629,8 @@ def check_record(run: Path) -> None:
         require(entry["epoch"] == i and entry["state"] == "settled", "order")
         require(kw.reserve(charges, entry["budget"]["remaining"]) == entry["budget"]["reserved"], "reservation")
         charges.append(entry["receipt"]["charge"])
+        require(entry["after"]["remaining"] <= entry["budget"]["remaining"] - charges[-1], "unreflected debit")
+        audit_controls(entry["receipt"])
         require(kw.reserve(charges, entry["after"]["remaining"]) == entry["after"]["reserved"], "settlement")
     if not complete:
         current = jobs[-1]
@@ -541,6 +641,11 @@ def check_record(run: Path) -> None:
             "current admission",
         )
     if complete:
+        require(
+            len({j["job_id"] for j in jobs}) == WINDOWS
+            and all(parallel.ordered_map(audit_archive, [(run, j) for j in jobs])),
+            "receipt archive",
+        )
         require(
             sub["billing_settled"] is True
             and sum(charges) == sub["charge_seconds"]
