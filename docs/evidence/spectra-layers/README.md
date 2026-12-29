@@ -252,7 +252,7 @@ Line wavelengths (`lines.tsv`) are the vacuum values of the SDSS DR17 `SPZLINE` 
 | Optical f_lambda with inverse variance (SDSS legacy) | yes | the tested case | run BOSS spectra, not tried here |
 | Optical surveys on a linear wavelength grid | after resampling | the record demands 1e-4 dex | move the grid check into the redshift layer |
 | Reflectance of small bodies | yes, in a record of its own | `reflectance.py` names the solar analog and the normalization wavelength ([record types](../spectra-record-types/README.md)) | see the limits there |
-| X-ray | counts by channel, without an instrument response | `counts.py` fits a line and a continuum with the W and Cash statistics ([record types](../spectra-record-types/README.md)) | read the response files of a mission |
+| X-ray | counts by channel, read from OGIP files; the response gives the channel energies alone | `ogip.py` reads the files, `counts.py` fits a line and a continuum with the W and Cash statistics ([record types](../spectra-record-types/README.md)) | fold the model through the response |
 | Radio lines | yes, in a record of its own | `radio.py` requires rest frequency, velocity convention and frame ([radio lines](../spectra-radio/README.md)) | see the limits there |
 | Pulsars | no | time series and folded profiles, not spectra | a separate time-domain record |
 

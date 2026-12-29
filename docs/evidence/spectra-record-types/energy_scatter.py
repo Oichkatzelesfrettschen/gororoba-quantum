@@ -27,8 +27,8 @@ from scipy.optimize import brentq, least_squares
 from parallel import ordered_map
 from spectra import counts
 
-DRAW = "SEED_DRAW"
-SEEDS = (0, 0)
+DRAW = "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json"
+SEEDS = (57585, 21714)
 TRIALS = {"base": 4000, "long": 2000}
 LONG = 4.0
 RANGE = (0.90, 1.10)
