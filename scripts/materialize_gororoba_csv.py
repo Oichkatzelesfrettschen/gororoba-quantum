@@ -2,8 +2,8 @@
 
 Each TOML record under ROOT/registry/data/project_csv names its CSV in
 `source_csv`, pins the bytes in `source_sha256` and `source_size_bytes`, and
-stores the content as `original_header` plus `rows`. csv.writer reproduces
-those bytes in one of the renderings of DIALECTS (LF or CRLF lines, rows
+stores the content as `original_header` plus `rows`. csv.writer quoting
+reproduces those bytes in one of the renderings of DIALECTS (LF or CRLF lines, rows
 shorter than the header, a first line that is no header, quotes around each
 cell that holds a space); a record whose source held other quoting, or whose
 rows changed after its pin, reproduces none and fails. A CSV is written only when every
@@ -41,9 +41,9 @@ CSV_PREFIX = "data/csv/"
 
 
 # The renderings a record's bytes are compared with, in order: line terminator, trailing empty cells dropped from each
-# row (a source whose rows are shorter than the header), and an empty header that stood for no line. A rendering is
-# The fourth field quotes each cell that holds a space, beside the cells csv.writer quotes. A rendering is
-# returned only when its sha256 and size equal the record's pins, so the order decides nothing between two matches.
+# row (a source whose rows are shorter than the header), an empty header that stood for no line, and quotes around
+# each cell that holds a space, beside the cells csv.writer quotes. A rendering is returned only when its sha256 and
+# size equal the record's pins, so the order decides nothing between two matches.
 DIALECTS = (
     ("\n", False, False, False),
     ("\r\n", False, False, False),
@@ -207,9 +207,12 @@ def write_all(root: Path, files: dict[str, bytes]) -> None:
     """Stage every file under one temporary directory of root/data/csv at its own relative path, then rename.
 
     Every destination is checked before the first write, and a subdirectory of data/csv is created after every file
-    is staged. A second process that replaces a directory of this checkout with a link between the check and a
+    is staged; a run with no file creates nothing. A second process that replaces a directory of this checkout with a
+    link between the check and a
     rename is outside what this guards.
     """
+    if not files:
+        return
     refusals = [reason for reason in (blocked(root, source) for source in sorted(files)) if reason]
     if refusals:
         raise MaterializeError("\n".join(refusals))
@@ -367,6 +370,13 @@ def self_test() -> int:
                 raise AssertionError(f"wrote through a {name}")
             _check(sorted(str(p.relative_to(base)) for p in base.rglob("*")) == before, name)
             _check(list(outside.iterdir()) == [], name)
+
+        # A run with no file creates no directory, through a link or otherwise.
+        empty = root / "empty"
+        empty.mkdir()
+        (empty / "data").symlink_to(outside, target_is_directory=True)
+        write_all(empty, {})
+        _check(list(outside.iterdir()) == [])
 
         # A record that reproduces no pinned bytes leaves no subdirectory behind.
         (nested / REGISTRY / "d.toml").write_text(_record("data/csv/new/z.csv", ["x"], [["y"]], sha="0" * 64))
