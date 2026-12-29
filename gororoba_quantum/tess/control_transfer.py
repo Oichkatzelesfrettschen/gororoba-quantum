@@ -67,15 +67,22 @@ def run(root):
     data = (ROOT / "spread.json").read_bytes()
     require(hashlib.sha256(data).hexdigest() == SPREAD, "spread inputs")
     (group,) = json.loads(data)
-    # The shared background at original site 24 occupies zero-based slot 18 after the held controls leave.
     jobs = []
     for job, meta in ts.load(root, group["positions"], ts.MOTIONS):
         require(meta == group["inputs"], "pixel identity")
-        site = group["results"][job[0]]
-        controls = site["controls"].copy()
-        controls.pop(18)
-        jobs.append((job, site, controls))
-    return [row for batch in parallel.ordered_map(extra_fits, jobs, min_items=2) for row in batch]
+        jobs.append((job, group["results"][job[0]]))
+
+    def refit(slot):
+        work = []
+        for job, site in jobs:
+            controls = site["controls"].copy()
+            controls.pop(slot)
+            work.append((job, site, controls))
+        return [row for batch in parallel.ordered_map(extra_fits, work, min_items=2) for row in batch]
+
+    result = refit(18)
+    require(result == refit(29), "omission changes fitted paths")
+    return result
 
 
 if __name__ == "__main__":

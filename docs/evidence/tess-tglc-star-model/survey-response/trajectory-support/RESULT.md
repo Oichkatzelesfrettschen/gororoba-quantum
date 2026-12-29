@@ -224,7 +224,8 @@ Mixing 70% core and 30% twice as wide gives a ratio to core alone of
 The inverse square root gives a test flux multiplier of about 1.333.
 The [pixel experiment](../../../../../gororoba_quantum/tess/profile_transfer.py)
 holds the broad-profile detection seed fixed. It changes the fitted
-profile and the injected flux separately. The prediction favors the
+profile and the injected flux separately. In this frozen-seed simulation,
+the prediction favors the
 flux intervention over shape alone in the count of improved site maxima.
 
 | Injection flux | Fitted shape | Median site maximum (px) | Improved sites vs first row | Outside radius | Median path maximum (px) |
@@ -279,7 +280,9 @@ sites. Removing either admits the same 113 additional detections.
 Each of the other 39 deletions preserves admissions and blank flags.
 This measures the worst single deletion on these samples.
 The [omission replay](omission.json)
-records site, row index and the recomputed fit after removing 24 only.
+records site, row index and the recomputed fit after removing 24.
+A separate refit after removing 36 must reproduce every row, including
+the rank, fitted parameters and trajectory errors.
 The replay checks each score against its original value. Of 58, 50,
 five and zero new admissions in increasing flux order, 39, 41, five
 and zero meet the joint limits. At 3.64 the sensitivity result

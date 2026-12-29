@@ -399,6 +399,10 @@ def test_shared_background_control():
     spread, blanks, repeat = grid("spread"), grid("blanks"), grid("repeat")
     blocks = records("spread")
     controls = blocks[0]["controls"]
+    nulls = json.loads((ROOT.parent / "pixel_localization.json").read_bytes())["nulls"]
+    ids = [i for i, r in enumerate(nulls) if r["available"] and i not in ts.px.HELD]
+    require([ids[18], ids[29]] == [24, 36], "calibration identity")
+    require(controls == [nulls[i]["huber"]["score"] for i in ids], "ordered controls")
     held = [p for p, _ in spread + repeat]
     train = ct.disjoint_scores(blanks, held, controls)
     require(len(train) == 183, "split")
@@ -446,3 +450,14 @@ def test_shared_background_control():
             all(row[key] == original[key] for key in ("name", "motion", "width", "flux", "site", "score")), "identity"
         )
     require([sum(joint(r) for _, _, r in extra if r["flux"] == f) for f in ts.FLUX] == [39, 41, 5, 0], "extra recovery")
+
+
+def test_both_omissions_must_reproduce_the_same_fit(monkeypatch):
+    from tess import control_transfer as ct
+
+    inputs = json.loads((ROOT / "spread.json").read_bytes())[0]["inputs"]
+    monkeypatch.setattr(ts, "load", lambda *_: [((0,), inputs)])
+    monkeypatch.setattr(ct.parallel, "ordered_map", lambda fn, jobs, **_: list(map(fn, jobs)))
+    monkeypatch.setattr(ct, "extra_fits", lambda pair: [pair[2]])
+    with pytest.raises(ValueError, match="omission changes"):
+        ct.run(None)
