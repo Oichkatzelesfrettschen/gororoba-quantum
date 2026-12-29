@@ -40,9 +40,16 @@ import ztf_second_stage_depth as depth  # noqa: E402
 CEILING = 70_000_000_000
 PSF_BYTES, PSF_MARK = 6000, "diffimgpsf"
 REACH_OUT = 1.45  # a TESS peak fixes a distance to about 20 percent; the near families end at this factor too
-TRIES = 10
+TRIES = 4
 WAIT_S = 5.0
-CONNECTIONS = 4
+# The archive serves few requests of one client at a time. Some hang for minutes, and while they do it answers the
+# client's others with 503 within 0.1 s. Measured 2026-12-29: 33 of 36 probes were refused beside four connections of
+# this tool, whatever name the client gave, and none of 20 answered once those had stopped. So few are opened, a hung
+# file gives its place up at once and is asked for again after all others, and one file never ends the others.
+CONNECTIONS = 2
+CUT_S = 45
+PASSES = 6
+REST_S = 60.0
 # measured over 2,300 requests: three or more in one second draw HTTP 503. Below that a slower pace gains nothing: 2 to
 # 4 percent are refused at 1.0 a second and 8 to 20 at 0.35, in spells of the server's own
 START_S, FASTEST_S, SLOWEST_S, GROUP_S = 0.9, 0.7, 1.2, 5.0
@@ -102,6 +109,11 @@ class Budget:
             with self.manifest.with_name("attempts.tsv").open("a") as handle:
                 handle.write(f"{began:.2f}\t{kind}\t{reason}\t{time.time() - began:.2f}\n")
 
+    def drop(self, most: int) -> None:
+        """Give back the bytes of a file that did not arrive."""
+        with self.lock:
+            self.asked -= most
+
     def settle(self, most: int, row: dict[str, str]) -> None:
         with self.lock:
             self.asked -= most
@@ -137,7 +149,8 @@ def requests(geo: Any, rows: list[dict[str, str]]) -> list[tuple[str, str, int]]
 
 
 def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
-    """held, copied, new or absent; a file the archive lacks is a line of the manifest with no bytes."""
+    """held, copied, new, absent or late: an absent file is one the archive lacks, a line of the manifest with no bytes,
+    and a late one did not arrive in this pass."""
     budget, folder, place, (name, url, most) = task
     label = f"{place}/{name}"
     if label in budget.known:
@@ -161,7 +174,7 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
         budget.pace.wait()
         began = time.time()
         try:
-            body, digest = stack.get(url, timeout=60), ""
+            body, digest = stack.get(url, timeout=CUT_S), ""
             reason = "200" if body else "empty"
         except urllib.error.HTTPError as error:
             body, digest = b"", "absent"
@@ -170,6 +183,8 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
         except OSError as error:
             reason = type(error).__name__
         budget.note(began, "psf" if most == PSF_BYTES else "cutout", reason)
+        if "Timeout" in reason or "timed out" in reason:
+            break
         if reason not in ("200", "404"):
             time.sleep(WAIT_S * attempt + 2.0)
             continue
@@ -183,7 +198,25 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
         row = {"place": place, "file": label, "bytes": str(len(body)), "url": url}
         budget.settle(most, {**row, "sha256": digest or hashlib.sha256(body).hexdigest()})
         return digest or "new"
-    raise SystemExit(f"{label} did not arrive: {reason}")
+    budget.drop(most)
+    return "late"
+
+
+def fetch_all(
+    budget: Budget, folder: Path, label: str, wanted: list[tuple[str, str, int]]
+) -> tuple[list[str], list[tuple[str, str, int]]]:
+    """Every file in up to PASSES passes, each over what the pass before left: the states, and what is still late."""
+    states: list[str] = []
+    for k in range(PASSES):
+        if k:
+            time.sleep(REST_S)
+        with concurrent.futures.ThreadPoolExecutor(CONNECTIONS) as pool:
+            got = list(pool.map(fetch_one, [(budget, folder, label, w) for w in wanted]))
+        states += [s for s in got if s != "late"]
+        wanted = [w for w, s in zip(wanted, got, strict=True) if s == "late"]
+        if not wanted:
+            break
+    return states, wanted
 
 
 def prepare(ccd: str, number: int, binned: Path, tables: Path, store: Path) -> tuple[str, Path, Any, list[Any]]:
@@ -224,8 +257,10 @@ def main(argv: list[str]) -> int:
         return 0
     budget = Budget(store / "manifest.tsv")
     began = time.time()
-    with concurrent.futures.ThreadPoolExecutor(CONNECTIONS) as pool:
-        states = list(pool.map(fetch_one, [(budget, folder / "frames", label, w) for w in wanted]))
+    states, left = fetch_all(budget, folder / "frames", label, wanted)
+    if left:
+        print(f"{label}: {len(left)} of {len(wanted)} files did not arrive, the first {left[0][0]}", flush=True)
+        return 1
     got = sum(int(r["bytes"]) for r in budget.known.values() if r["place"] == label)
     counts = ", ".join(f"{states.count(s)} {s}" for s in ("new", "copied", "held", "absent"))
     print(f"{label}: {counts}; {got / 1e6:.1f} MB, {got / most:.2f} of the most, {time.time() - began:.0f} s", end="; ")

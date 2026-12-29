@@ -62,11 +62,41 @@ class Fetch(unittest.TestCase):
         busy = urllib.error.HTTPError("", 503, "", Message(), None)
         self.addCleanup(busy.close)
         with (
-            mock.patch.object(zf.stack, "get", side_effect=[busy, TimeoutError(), FITS]),
+            mock.patch.object(zf.stack, "get", side_effect=[busy, FITS]),
             mock.patch.object(zf.time, "sleep"),
         ):
             self.assertEqual(self.one(budget, "a"), "new")
-        self.assertEqual(budget.retried, {"503": 1, "TimeoutError": 1})
+        self.assertEqual(budget.retried, {"503": 1})
+
+    def test_a_hung_file_gives_way_to_the_others_and_comes_in_the_next_pass(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv")
+        asked: list[str] = []
+
+        def answer(url: str, timeout: float) -> bytes:
+            asked.append(url[-1])
+            if asked == ["a"]:
+                raise TimeoutError
+            return FITS
+
+        wanted = [(n, f"https://example.invalid/{n}", 100) for n in "abc"]
+        with (
+            mock.patch.object(zf.stack, "get", side_effect=answer),
+            mock.patch.object(zf.time, "sleep"),
+            mock.patch.object(zf, "CONNECTIONS", 1),
+        ):
+            states, left = zf.fetch_all(budget, self.store, "ccd3-001", wanted)
+        self.assertEqual((asked, states, left), (["a", "b", "c", "a"], ["new"] * 3, []))
+        self.assertEqual((budget.asked, budget.spent), (0, 300))
+
+    def test_files_that_never_arrive_are_named_and_hold_no_bytes_of_the_ceiling(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv", ceiling=100)
+        with (
+            mock.patch.object(zf.stack, "get", side_effect=TimeoutError) as get,
+            mock.patch.object(zf.time, "sleep"),
+        ):
+            wanted = [("a", "https://example.invalid/a", 100)]
+            self.assertEqual(zf.fetch_all(budget, self.store, "ccd3-001", wanted), ([], wanted))
+        self.assertEqual((get.call_count, budget.asked, budget.known), (zf.PASSES, 0, {}))
 
     def test_an_empty_answer_is_asked_for_again_and_a_missing_file_ends_the_run(self) -> None:
         budget = zf.Budget(self.store / "manifest.tsv")
