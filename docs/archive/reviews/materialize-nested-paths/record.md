@@ -63,6 +63,12 @@ code is sound, with two checks before the hosted round, both made.
 The merge waits on the owner: the scheduled workflow of this repository
 reads red, and this change repairs none of it.
 
+## Hosted round
+
+Codex reads bc20eaba0, the head with every fix above, and reports no
+finding. The two commits after it merge `main` and repair the index
+line of this record.
+
 ## Checks
 
 - `--self-test`, also under `-O`: ok. Thirteen mutants of the new code
@@ -74,8 +80,10 @@ reads red, and this change repairs none of it.
 
 ## Limits
 
-- The default run still exits 1 on five records reworded after their
-  pin and on one record of gororoba-open `main`; their repair belongs to
-  the registry.
+- The default run still exits 1 on six records of gororoba-open `main`
+  whose rows were reworded after their pin, five of them present at the
+  fetch pin. The sixth renders one comment line with the repository's
+  new name where the pinned bytes hold the old one. Their repair belongs
+  to the registry.
 - A second process that swaps a directory for a link between the check
   and a rename is outside the guard.
