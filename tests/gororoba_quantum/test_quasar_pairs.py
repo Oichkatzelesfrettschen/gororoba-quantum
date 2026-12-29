@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -152,3 +153,27 @@ def test_select_and_fetch_call_the_gate_before_any_read(action: str, monkeypatch
     wanted = "refused \\[\\]" if action == "select" else "refused \\['quasar-pairs-rows.tsv'\\]"
     with pytest.raises(SystemExit, match=wanted):
         study_errors.select() if action == "select" else study_errors.fetch(Path("unused"))
+
+
+def test_the_fresh_pairs_choose_the_error_in_use() -> None:
+    record = json.loads(study_errors.RESULT.read_text())
+    require(study_errors.evaluate() == record)
+    require(study_errors.choice(record["models"]) == "constant")
+    fit = Fit("spDR2-029", "QSO", 500.0, 2.0, 3e-4)
+    used, model = calibration.stated(fit), study_errors.old_model()
+    asked = study_errors.stated_by("constant", fit, 1.0, model)
+    require(used.z == asked.z)
+    require(used.random == pytest.approx(asked.random) and used.common == pytest.approx(asked.common))
+    # The present error, and one without the scatter against the template, are smaller.
+    require(used.velocity_error > 1.1 * calibration.stated(fit, model).velocity_error)
+
+
+def test_the_adoption_rule_follows_each_item() -> None:
+    cell = {"n": 100, "within_1": 68}
+    good = {"all": cell, "one_template": cell, "one_template_low_misfit": cell, "log_likelihood_mixture": -10.0}
+    low = good | {"all": {"n": 100, "within_1": 58}}
+    models = {"new": good, "constant": good | {"log_likelihood_mixture": -12.0}, "old": low}
+    require(study_errors.choice(models) == "new")
+    require(study_errors.choice(models | {"constant": good | {"log_likelihood_mixture": -9.0}}) == "constant")
+    require(study_errors.choice(models | {"old": good}) == "constant")
+    require(study_errors.choice(models | {"new": low, "constant": low}) == "old")

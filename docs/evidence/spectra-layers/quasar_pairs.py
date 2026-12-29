@@ -7,6 +7,7 @@
   fetch --data D      the fresh `lite` files into D
   scan --data D       the best fit of each class and its misfit for each fresh file: quasar-pairs-fits.tsv
   evaluate            the fresh test: quasar-pairs.json
+  ship                the analyzer's calibration.json: unflagged-calibration.json with the quasar error the test chose
 
 develop and evaluate take --out FILE to write their record and --check FILE to compare with a written one. evaluate
 reads the retained tables alone. select and fetch refuse unless this file and the predictions are committed and
@@ -649,6 +650,43 @@ def evaluate() -> Row:
     return {"pairs": fate, "models": judge(used, model)}
 
 
+def choice(models: Row) -> str:
+    """The error model that the rule of the prediction file takes: items V, X, AA, AD and AF for `new`, V and X for
+    `constant`, else the present one."""
+
+    def share(name: str, group: str) -> float:
+        cell = models[name][group]
+        return float(cell["within_1"] / cell["n"])
+
+    def windows(name: str) -> bool:
+        return 0.61 <= share(name, "all") <= 0.76 and 0.62 <= share(name, "one_template") <= 0.78
+
+    gains = share("new", "all") - share("old", "all") >= 0.05
+    ahead = models["new"]["log_likelihood_mixture"] > models["constant"]["log_likelihood_mixture"]
+    even = 0.52 <= share("new", "one_template_low_misfit") <= 0.76
+    if windows("new") and gains and ahead and even:
+        return "new"
+    return "constant" if windows("constant") else "old"
+
+
+def adopted(record: Row, models: Row) -> Row:
+    """The calibration record with the quasar error that the fresh pairs chose."""
+    chosen = choice(models)
+    if chosen == "new":
+        raise SystemExit("the analyzer has no misfit term")
+    if chosen == "old":
+        return record
+    scale, floor = record["scale"] | {"QSO": CONSTANT_SCALE}, record["floor_kms"] | {"QSO": 0.0}
+    return record | {"scale": scale, "floor_kms": floor, "mismatch_kms": {"QSO": MISMATCH_KMS}}
+
+
+def ship() -> None:
+    if evaluate() != json.loads(RESULT.read_text()):
+        raise SystemExit("the retained evaluation is not what the retained fits give")
+    record = adopted(json.loads(QSO_DETECT_RECORD.read_text()), json.loads(RESULT.read_text())["models"])
+    calibration.PATH.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")
+
+
 def emit(record: Row, out: Path | None, check: Path | None) -> None:
     text = json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n"
     if check is not None:
@@ -663,7 +701,7 @@ def emit(record: Row, out: Path | None, check: Path | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("develop", "select", "fetch", "scan", "evaluate"))
+    parser.add_argument("action", choices=("develop", "select", "fetch", "scan", "evaluate", "ship"))
     parser.add_argument("--data", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", type=Path)
@@ -680,6 +718,8 @@ def main() -> None:
         fetch(args.data)
     elif args.action == "scan":
         scan_all(args.data)
+    elif args.action == "ship":
+        ship()
     else:
         emit(evaluate(), args.out or (None if args.check else RESULT), args.check)
 

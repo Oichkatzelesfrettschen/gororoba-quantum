@@ -479,7 +479,9 @@ def test_the_retained_fresh_test_replays_and_admits_the_thresholds_in_use() -> N
     if module.evaluate(fresh, earlier + module.study.fitted("test"), known, before, candidate) != result:
         raise AssertionError("fits-unflagged.tsv does not give unflagged-sky.json")
     in_use = json.loads(calibration.PATH.read_text(encoding="utf-8"))
-    if in_use != (candidate if result["ship"] else before):
+    errors = study("quasar_pairs")
+    pairs = json.loads(errors.RESULT.read_text(encoding="utf-8"))
+    if in_use != errors.adopted(candidate if result["ship"] else before, pairs["models"]):
         raise AssertionError("the analyzer uses thresholds that the fresh test did not admit")
     # With the flagged fibers left in, the thresholds of the first calibration come back.
     unmarked = {k: {**r, "bad_any": 0} for k, r in known.items()}
