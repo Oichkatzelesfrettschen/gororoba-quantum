@@ -50,3 +50,9 @@ Each finding was recomputed before it changed anything.
 | The counts had no replay in the tree | survives: `held-ccd3.tsv.gz`, `held-ccd4.tsv.gz` and `reach --check`, in the gate |
 | The prices by date assume cutouts no code has read | survives: prediction C-1 replays the body's stack at those sizes from retained images, and holds |
 | What a request to the owner has to state | outside the change: carried to the question |
+
+## Hosted round (Codex, on `a16b7de31`)
+
+| Finding | Disposition |
+|---|---|
+| The leave-one-out scale ran a serial loop of over 100 ms at each cut | survives: a closed form gives the same values to 6e-15 in 2 ms; the slope beside it had the same defect and is fixed; the whole reading takes under 20 ms |
