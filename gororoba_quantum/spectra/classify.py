@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 
 import parallel
+from spectra import calibration
 from spectra.record import Record, vacuum_record
 from spectra.redshift import Fit, Template, fit_template
 
 UNDECIDED = "undecided"
-T_DETECT = 24.0  # minimum chi-square improvement: 5 of 1000 development noise spectra are classified (calibration.json)
 T_MARGIN = 9.0  # minimum improvement of the best class over the second
 
 
@@ -21,6 +21,11 @@ class Verdict:
     reason: str
     best: Fit | None  # None when the label is undecided for lack of any detection
     margin: float
+
+    @property
+    def redshift(self) -> calibration.Stated | None:
+        """The redshift to report: template offset taken off, with the calibrated error."""
+        return None if self.best is None else calibration.stated(self.best)
 
 
 def best_by_class(record: Record, templates: Sequence[Template]) -> dict[str, Fit]:
@@ -33,12 +38,20 @@ def best_by_class(record: Record, templates: Sequence[Template]) -> dict[str, Fi
     return best
 
 
-def decide(best: dict[str, Fit], detect: float = T_DETECT, margin: float = T_MARGIN) -> Verdict:
+def decide(
+    best: dict[str, Fit], detect: float | Mapping[str, float] | None = None, margin: float = T_MARGIN
+) -> Verdict:
+    """The class of the largest improvement, held against the threshold of that class alone.
+
+    `detect` is one threshold a class or one number for all; without it the calibrated ones apply. A best class under
+    its own threshold leaves the spectrum undecided, also when the second class passes a lower one."""
+    limits = calibration.load().detect if detect is None else detect
     ranked = sorted(best.values(), key=lambda fit: fit.delta, reverse=True)
     top = ranked[0]
     lead = top.delta - (ranked[1].delta if len(ranked) > 1 else 0.0)
-    if top.delta < detect:
-        return Verdict(UNDECIDED, f"no template improves chi-square by {detect}", None, lead)
+    limit = limits[top.kind] if isinstance(limits, Mapping) else limits
+    if top.delta < limit:
+        return Verdict(UNDECIDED, f"the best class, {top.kind}, improves chi-square by less than {limit}", None, lead)
     if lead < margin:
         return Verdict(UNDECIDED, f"two classes within {margin} in chi-square", top, lead)
     return Verdict(top.kind, "best template fit", top, lead)

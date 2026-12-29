@@ -1,0 +1,46 @@
+{
+ "catalogs": {
+  "alfalfa": {
+   "allowed": 2.0553335422911845,
+   "difference": -1.729709050174506,
+   "flux": 50.86,
+   "holds": true,
+   "independent": true,
+   "sigma": 1.0,
+   "velocity": 1104.0,
+   "width": 52.0
+  },
+  "northern_hipass": {
+   "allowed": 13.208497112467686,
+   "difference": -2.4297090501745515,
+   "flux": 55.6,
+   "holds": true,
+   "independent": false,
+   "sigma": 6.6,
+   "velocity": 1104.7,
+   "width": 58.6
+  }
+ },
+ "channels": 276,
+ "forced_1_flux_error": 0.5281778668396412,
+ "forced_1_midpoint_error": 0.23493729083423365,
+ "line": {
+  "centroid": 1102.2894957262206,
+  "centroid_error": 0.4266127284388576,
+  "flux": 45.051559991395656,
+  "flux_error": 0.6244611156611842,
+  "midpoint": 1102.2702909498255,
+  "midpoint_error": 0.23685225883830408,
+  "noise_factor": 1.182293228979198,
+  "refusal": "",
+  "width": 56.78997541669969,
+  "width_error": 0.5947903714769748,
+  "width_refusal": ""
+ },
+ "sha256": "3c9b9715c92452f254cddaf2890cdaeb5b7ae2f9e508a0d8cdf7d9a72f90591e",
+ "url": "https://www.parkes.atnf.csiro.au/cgi-bin/multi/release/download.cgi?cubename=/var/www/vhosts/www.parkes.atnf.csiro.au/htdocs/research/multibeam/release/MULTI_3_HIDE/PUBLIC/H394_abcde_luther.FELO.imbin.vrd&hann=1&coord=02%3A49%3A06.4000%2C02%3A08%3A27.0000&xrange=1362.6%2C1426.5&xaxis=frequency&datasource=hipass&type=ascii",
+ "window_kms": [
+  1047.8,
+  1167.3
+ ]
+}
