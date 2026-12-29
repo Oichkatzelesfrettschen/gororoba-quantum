@@ -9866,6 +9866,27 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/spectra-radio/planted.py --check docs/evidence/spectra-radio/planted.json",
+      "name": "core-spectra-radio-planted",
+      "seconds": 4,
+      "replays": [
+        "docs/evidence/spectra-radio/planted.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/spectra-record-types/record_types.py --check docs/evidence/spectra-record-types/record.json && \"$PYTHON\" -B -W error docs/evidence/spectra-record-types/record_types.py --pull --check docs/evidence/spectra-record-types/pull.json",
+      "name": "core-spectra-record-types",
+      "seconds": 14,
+      "replays": [
+        "docs/evidence/spectra-record-types/record.json",
+        "docs/evidence/spectra-record-types/pull.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
       "name": "core-tess-gls-bins",
       "seconds": 17,

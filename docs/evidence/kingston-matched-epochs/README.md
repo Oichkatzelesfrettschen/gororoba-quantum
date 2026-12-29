@@ -98,3 +98,99 @@ pair-order balance, scalar membership, timing overlap, and rejection of a
 missing template. A fresh compile, signed phase witness, calibrated
 decision thresholds, and case-specific approval remain acquisition
 requirements.
+
+## Signed reference and clock checks
+
+Run from the repository root with the pinned interpreter and an unused
+output path. The [replay configuration](signed.sh) sets thread counts
+before imports. It constructs circuits offline and has no submission path.
+
+```sh
+sh docs/evidence/kingston-matched-epochs/signed.sh --reference-qpy signed.qpy > signed.json
+```
+
+The signed design adds X and Y measurements at 0, 4 and 16 CZ gates
+for each prepared partner bit, plus all-zero and all-one readouts.
+Each block has 74 echo, 50 angle and 14 probe programs. Eight blocks
+of 138 scalar publications at 512 shots require 565,248 shots.
+The signed order rotates pairs by 0, 7, 14, 21, 21, 14, 7 and 0 positions.
+Each pair has the same input position in blocks equidistant from
+the middle. Its arm order reverses at every step. This cancels the
+linear association of pair position with block index. Irregular clock
+spacing and the actual hardware schedule can still confound time.
+The probe uses the third layout and the angle comparison uses the
+fourth. Both have wire order 53, 39, 54, 52, 33, 55. The five echo
+layouts exclude that edge. A temporal association cannot identify
+the edge as the cause of a change on those layouts.
+
+The optional `--timing FILE` reads a JSON object with eight ordered
+`jobs`. Each supplies an integer `epoch` from 0 through 7, a distinct
+20-character lowercase alphanumeric `job_id`, `backend` ibm_kingston,
+a common timezone-aware `calibration`, integer `shots` 512, `rep_delay`
+0.00002 seconds and the block's ordered `pub_names`. The normalized
+`executor.chunk_timing` uses local scalar indices 0 through 137.
+The `metrics` object supplies timestamps for creation, running and
+completion, and a settled integer charge from 2 to 10 seconds within the running
+interval rounded up. The upper limit proposes a per-job execution
+budget. The lower limit screens implausibly small receipts under the
+planned shot loop. A new schedule requires a fresh check of both limits.
+
+The proposed sequential design requires one complete executor chunk
+per job inside its running interval. Each job finishes before the next
+starts. The final completion must fall within two hours of calibration.
+A midpoint gap cannot exceed half the span. Each chunk covers at least
+2.55 seconds (the planning estimate of 2.556 rounded down) and
+at most 10 seconds and one tenth of the first-to-last midpoint span.
+The span must reach 60 seconds. These design choices bound the
+observation window. They do not establish a physical drift time scale.
+
+The result `structure_only` checks clock consistency. A fabricated
+receipt can satisfy it. Acquisition still requires independent provider
+retrieval, equality of submitted and returned inputs, recovery tags,
+calibration values, measured registers, counts and digest-bound archives.
+Evaluate visibility and the signed interval separately in each block.
+A pooled phase can hide a sign reversal. The 0, 4, 16 depths identify
+a linear phase only modulo π/2 per CZ. Any signed interpretation
+requires an independently justified branch.
+
+The signed manifest maps each six-bit register to physical qubits in
+classical bit order for its own family. The direct probes check the
+partner preparation, X and Y rotations, CZ depths and barriers against
+that layout. The correction acts before each target CZ on wire 53
+alone. The other angle placements measure simultaneous changes under
+unchanged instructions. They cannot test an active correction on
+another edge. Detuning and spectator coupling remain alternatives
+to a gate error.
+
+At the planning snapshot the summed instruction and repetition delays
+give 20.445 seconds for the eight blocks. This excludes job overhead.
+One chunk per job, a maximum gap and the calibration age are proposed
+restrictions on the study. Other legitimate provider records can fail
+them. The ordinal position of a part inside a chunk gives no execution
+time. Its index identifies the program.
+
+A visibility floor alone cannot settle the sign. For a conditional
+95% family of 96 independent-shot axis means with equal retained
+counts n and magnitude V, the angular bound is
+`asin(2 sqrt(log(192/0.05)/n) / V)`. Even at zero residual the
+shared-reference unwrap needs eight times this bound below π.
+At V = 0.65 this fails at both 384 and 512 kept shots. Even with
+512 kept, the margin is about −0.069 rad. Pooled precision cannot
+rescue an unresolved window. A depth-one check could distinguish
+the π/2 aliases after removing the ideal partner sign, but changes
+the exposure and needs its own validation.
+
+An ideal statevector check gives the same X and Y means to within
+4 × 10⁻¹⁵ at −0.14 and −0.14 + π/2 rad per CZ for both partner bits
+at the three reference depths. At depth one the complex means differ
+by √2 after multiplication by the ideal partner sign. A signed device
+claim also needs a bound on asymmetric readout bias for each block.
+
+The offline Runtime 0.51.0 Sampler preparation check runs each block
+independently with 512 shots, scheduler timing, a 20 microsecond
+repetition delay and a 10 second execution option. Each block retains
+138 circuits in order. A scalar item has shape `()` with argument shape
+`(0,)`. The postprocessor retains the circuit metadata. This check
+establishes client encoding only. The live runner groups equal-shot
+static programs together. It cannot guarantee eight sequential
+settled jobs under a shared reservation for this design.

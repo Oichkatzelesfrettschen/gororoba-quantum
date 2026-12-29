@@ -282,3 +282,22 @@ def test_reconstruction_dispatch(monkeypatch, tmp_path):
     result = recovery.extract(field, tmp_path, tmp_path)
     check.assertEqual([row[:6] for row in result], [[field, *site, rates[site[:2]]] for site in sites[:2]])
     check.assertEqual((b.CAMERA, b.CCD, b.GRID7_FACTORS), old)
+
+
+def test_reverse_blank_veto(monkeypatch):
+    rows = {i: dict(dx="0", dy="0", p="1", p_reverse="1", recovered="0") for i in range(16)}
+    monkeypatch.setattr(mask, "read", lambda path: rows)
+    path = Path("injections1-0.tsv")
+    for key in ("p", "p_reverse"):
+        for i in range(3):
+            rows[i][key] = "0.01"
+            rows[i]["recovered"] = str(int(key == "p"))
+            if i < 2:
+                mask.outcomes(path, rows, True, blank=True)
+        with pytest.raises(ValueError, match="blank"):
+            mask.outcomes(path, rows, True, blank=True)
+        for row in rows.values():
+            row.update(p="1", p_reverse="1", recovered="0")
+    rows[0]["p_reverse"] = "nan"
+    with pytest.raises(ValueError, match="rank"):
+        mask.outcomes(path, rows, True, blank=True)

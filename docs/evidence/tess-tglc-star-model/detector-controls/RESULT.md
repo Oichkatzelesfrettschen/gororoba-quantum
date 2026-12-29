@@ -195,7 +195,15 @@ cannot establish the target's proposed 0.23 arcsecond shift.
 [DR24 section 2](https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest)
 lists a public single-exposure cutoff of October 22, 2025 in the
 January 21, 2026 edition. IBE and TAP searches for 2026 visits timed
-out. Coverage after that cutoff remains unknown. An unopened target
+out. The [retained visits](../blind-s19-ccd4/astrometry/astrometry-frames.csv)
+include 46 later exposures through February 4, 2026. The
+[season records](../survey-response/held-seasons.json) already score 45 of
+them over 26 nights, including nine nights in January and February 2026.
+A [separate later sample](../sky-anchors/RESULT.md#an-additional-season-for-the-ccd-4-target)
+adds twelve red images from August 8 to September 2 on nine different
+nights. The [individual night scores](../sky-anchors/visits.json) peak
+at 2.630. The stack scores 3.977 and ranks first at the prediction
+among 273 positions covered in each exposure. An unopened target
 epoch with different orientation and an independent observatory remains
 necessary. Nothing was submitted to the Minor Planet Center.
 

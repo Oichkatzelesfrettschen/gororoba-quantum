@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 import parallel  # noqa: E402
-from spectra.classify import T_DETECT, UNDECIDED, best_by_class, decide  # noqa: E402
+from spectra.classify import UNDECIDED, best_by_class, decide  # noqa: E402
 from spectra.record import LOG_STEP, Record, doppler, make_record, read_sdss  # noqa: E402
 from spectra.redshift import Fit, Template, fit_template, load_templates  # noqa: E402
 
@@ -32,6 +32,10 @@ SPECTRUM_URL = "https://data.sdss.org/sas/dr17/sdss/spectro/redux/26/spectra/lit
 # docs/evidence/anu_qrng/draw-2026-11-06T113431Z.json, indices 0 and 1.
 CALIBRATION_SEED = 55884
 DECISION_SEED = 52009
+# The first study's threshold and mask, kept so that its records replay: 5 of 1000 development noise spectra are
+# classified at 24 (calibration.json). The analyzer's own thresholds come from empty sky (spectra/calibration.json).
+FIRST_DETECT = 24.0
+FIRST_MASK = "any"
 CALIBRATION_DRAWS = 1000
 NOISE_DRAWS = 200
 SHIFTS_KMS = np.linspace(-500.0, 500.0, 11)
@@ -63,7 +67,7 @@ def fetch(data: Path, split: str) -> None:
 
 
 def read(data: Path, row: dict) -> Record:
-    return read_sdss(data / "lite" / file_name(row))
+    return read_sdss(data / "lite" / file_name(row), mask=FIRST_MASK)
 
 
 def plain(fit: Fit) -> dict:
@@ -76,7 +80,7 @@ def analyze(data: Path, templates: list[Template], row: dict) -> dict:
     return {**row, "best": {kind: plain(fit) for kind, fit in best.items()}, "verdict": verdict_of(best)}
 
 
-def verdict_of(best: dict, detect: float = T_DETECT) -> dict:
+def verdict_of(best: dict, detect: float = FIRST_DETECT) -> dict:
     verdict = decide(best, detect=detect)
     fit = verdict.best
     return {
@@ -157,7 +161,7 @@ def main() -> None:
     templates = load_templates(args.data / "templates")
     split = "development" if args.action == "develop" else "held_out"
     results = parallel.ordered_map(partial(analyze, args.data, templates), rows(split), min_items=2)
-    record: dict = {"split": split, "T_detect": T_DETECT, **summarize(results), "spectra": results}
+    record: dict = {"split": split, "T_detect": FIRST_DETECT, **summarize(results), "spectra": results}
     stars = [row for row in rows(split) if row["class"] == "STAR"]
     record["E_injections"] = [
         item
@@ -172,14 +176,14 @@ def main() -> None:
     if args.action == "develop":
         sample = noise(args.data, templates, CALIBRATION_SEED, split, args.noise_draws)
         record["calibrated_T_detect"] = threshold_from(sample)
-        record["noise_classified_at_T_detect"] = sum(decide(b).label != UNDECIDED for b in sample)
+        record["noise_classified_at_T_detect"] = sum(decide(b, detect=FIRST_DETECT).label != UNDECIDED for b in sample)
         record["noise_draws"] = len(sample)
-        if record["calibrated_T_detect"] != T_DETECT:
-            raise SystemExit(f"the calibration gives {record['calibrated_T_detect']}, and the code uses {T_DETECT}")
+        if record["calibrated_T_detect"] != FIRST_DETECT:
+            raise SystemExit(f"the calibration gives {record['calibrated_T_detect']}, and the code uses {FIRST_DETECT}")
     else:
         sample = noise(args.data, templates, DECISION_SEED, split, NOISE_DRAWS)
         record["C_noise_draws"] = len(sample)
-        record["C_noise_classified"] = sum(decide(b).label != UNDECIDED for b in sample)
+        record["C_noise_classified"] = sum(decide(b, detect=FIRST_DETECT).label != UNDECIDED for b in sample)
     record["seeds"] = "fixed development seeds 55884 (calibration) and 52009 (item C), ANU draw indices 0 and 1"
     record["log_step"] = LOG_STEP
     if args.out:

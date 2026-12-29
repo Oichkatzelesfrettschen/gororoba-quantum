@@ -1202,7 +1202,7 @@
     "IQM retained environment": "3.28.0"
    },
    "observed_host_version": "3.24.4",
-   "role": "SDK/environment infrastructure: Core library used by SDKs for IBM Cloud Services",
+   "role": "ibm_cloud_sdk_core supplies shared IBM Cloud SDK service and authentication clients.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1215,7 +1215,7 @@
     "IQM retained environment": "0.77.1"
    },
    "observed_host_version": "0.77.1",
-   "role": "SDK/environment infrastructure: Python client library for IBM Cloud Platform Services",
+   "role": "ibm_platform_services supplies IBM Cloud resource and account service clients.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1230,7 +1230,7 @@
     "scripts/kaggle_run.py:171:PIN_GROUPS": "0.13.20261016"
    },
    "observed_host_version": "0.12.20260921",
-   "role": "Runtime task and option schema conformance.",
+   "role": "ibm_quantum_schemas models for Runtime task payloads and circuit encoding.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:180",
     "docs/notes/qiskit-ecosystem.md:92"
@@ -3373,7 +3373,7 @@
     "IQM retained environment": "2.12.5"
    },
    "observed_host_version": "2.14.3",
-   "role": "SDK/environment infrastructure: Data validation using Python type hints",
+   "role": "Runtime option and IBM Quantum payload model validation.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3840,7 +3840,7 @@
     "IQM retained environment": "2.1.2"
    },
    "observed_host_version": "2.5.2",
-   "role": "Circuits, native synthesis, topology placement and operator verification.",
+   "role": "QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, transpile for layout and synthesis, and quantum_info for operator checks.",
    "documentation_mentions": [
     "docs/notes/iqm/pypi/qiskit.json",
     "docs/notes/qiskit-ecosystem.md:175",
@@ -4178,7 +4178,7 @@
     "IQM retained environment": "0.17.2"
    },
    "observed_host_version": "0.17.2",
-   "role": "Ideal/noise circuit simulation; provider/routing approval rules apply to submitted jobs.",
+   "role": "AerSimulator for local ideal and noise runs. Provider approval applies to submitted jobs.",
    "documentation_mentions": [
     "docs/notes/iqm/pypi/qiskit-aer.json",
     "docs/notes/qiskit-ecosystem.md:176",
@@ -4498,7 +4498,7 @@
     "IQM retained environment": "0.43.1"
    },
    "observed_host_version": "0.50.0",
-   "role": "IBM execution and result collection through the approved-record runner.",
+   "role": "QiskitRuntimeService for IBM reads and executor_sampler.Sampler for approved jobs.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:178",
     "docs/notes/qiskit-ecosystem.md:90"
@@ -5051,7 +5051,7 @@
     "scripts/kaggle_run.py:170:PIN_GROUPS": "0.21.0"
    },
    "observed_host_version": "0.21.0",
-   "role": "Runtime circuit preparation; dynamic-circuit restrictions remain binding.",
+   "role": "Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:179",
     "docs/notes/qiskit-ecosystem.md:91"
@@ -5090,7 +5090,7 @@
     "IQM retained environment": "1.18.1"
    },
    "observed_host_version": "1.18.1",
-   "role": "Matrix exponentiation, linear algebra, integration and uncertainty estimates.",
+   "role": "Matrix exponentials, linear algebra, integration and uncertainty (scipy.stats.binom.sf for tails).",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -6070,7 +6070,7 @@
   "scripts/kaggle_run.py": "84bf68bd00f413c2ca97d2af12bb5bae90376dac4799a4303b502914f6c58bdd",
   "docs/notes/kaggle/recipes/aer-gpu-cu13-runtime-pins.txt": "91341759b26f68f39d0764b256139b147f538e39824de48eb3acc0ea828da1d2",
   "docs/state/hypercomplex-libraries/solver-role-grounding.json": "391c884cce2ee0ce4f468aa3739a233f1ee7cc8642fcc1207aa8fc2bbcd7aeed",
-  "scripts/hypercomplex_libraries.py": "fc0c0e323a1e289d113a19c5ca21bb1f999d35dc2078011186012c401036906b",
+  "scripts/hypercomplex_libraries.py": "b854711030eddbd49063012703c421f510d58c8de9abd2c640ef8503e897291d",
   "docs/notes/quandela/python-stack.md": "e9ccf726ac8f136c9be0fb570fc4442846d50809620eb91726543d2ea43d4571",
   "docs/notes/kaggle/recipes/build_aer_gpu_cu13_wheel.sh": "3253fac412585aa0321ab568e78140b6139289c4be9f8bd16f27f62d7da2151e",
   "docs/notes/iqm/python-stack-versions.json": "295941539dd0065d5ece5eb164df8131d38157e2e1ba8d9f5d95a7db5ef74062"
