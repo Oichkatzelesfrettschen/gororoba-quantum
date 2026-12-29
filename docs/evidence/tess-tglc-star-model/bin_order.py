@@ -3,6 +3,8 @@
 Every number comes from the inverse-variance share of a bin in the S/N of its track, c = a w / sqrt(sum w), whose sum
 over the bins of a track is the S/N of that track. No random number enters: the sign null is enumerated, and the
 exchange null is a convolution on a grid whose rounding bounds each tail probability from above.
+
+A bin that a track does not hold has share 0 and stays out of every median over tracks.
 """
 
 from __future__ import annotations
@@ -24,6 +26,18 @@ from parallel import ordered_map  # noqa: E402
 
 BINS = HERE / "gls-bins"
 OUT = HERE / "bin-order"
+VARIANTS = (
+    "tno2-19-gls-gap",
+    "tno2-59-gls-gap",
+    "tno2-73-gls-gap",
+    "ed138-39-gls-gap",
+    "ed138-66-gls-gap",
+    "tno2-19-gls-tmax3",
+    "tno2-59-gls-tmax3",
+    "tno2-73-gls-tmax3",
+    "ed138-39-gls-tmax3",
+    "ed138-66-gls-tmax3",
+)
 SPENT = ("tno2-19-gls", "tno2-59-gls", "tno2-73-gls", "ed138-39-gls", "ed138-66-gls")
 HELDOUT = ("ed138-12-gls", "ed138-104-gls")
 OFFSETS = slice(1, 85)
@@ -34,6 +48,7 @@ LEVEL = 0.05
 STEP = 0.005
 FLOOR = 1e-12
 LOW_BITS = 16
+FUZZ = 1e-9
 
 
 def require(condition: bool, message: str) -> None:
@@ -41,19 +56,33 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def shares(name: str) -> tuple[np.ndarray, np.ndarray]:
-    """Share of each bin in the S/N of each track, and the bin times; bins that no offset track holds are dropped."""
-    with np.load(BINS / f"{name}.npz") as data:
-        amplitude, variance, time = data["amplitudes"], data["variances"], data["time"]
+def shares_of(
+    amplitude: np.ndarray, variance: np.ndarray, time: np.ndarray, name: str
+) -> tuple[np.ndarray, np.ndarray]:
+    """Share of each bin in the S/N of each track (NaN where the track holds no bin), and the times of the kept bins."""
     require(amplitude.shape[0] == 86 and amplitude.shape == variance.shape, f"{name}: expected 86 tracks")
-    require(bool(np.all(np.diff(time) > 0)), f"{name}: the bin times are not increasing")
+    require(len(time) > 0 and bool(np.all(np.diff(time) > 0)), f"{name}: the bin times are not increasing")
     good = np.isfinite(amplitude) & np.isfinite(variance) & (variance > 0)
     held = good[OFFSETS].any(axis=0)
     amplitude, variance, good, time = amplitude[:, held], variance[:, held], good[:, held], time[held]
     weight = np.where(good, 1 / np.where(good, variance, 1), 0)
     total = weight.sum(axis=1, keepdims=True)
     require(bool(np.all(total > 0)), f"{name}: a track holds no bin")
-    return np.where(good, amplitude, 0) * weight / np.sqrt(total), time
+    return np.where(good, np.where(good, amplitude, 0) * weight / np.sqrt(total), np.nan), time
+
+
+def shares(name: str) -> tuple[np.ndarray, np.ndarray]:
+    with np.load(BINS / f"{name}.npz") as data:
+        return shares_of(data["amplitudes"], data["variances"], data["time"], name)
+
+
+def filled(share: np.ndarray) -> np.ndarray:
+    return np.nan_to_num(share, nan=0.0)
+
+
+def level(share: np.ndarray) -> np.ndarray:
+    """Median of the offset tracks that hold each bin."""
+    return np.nanmedian(share[OFFSETS], axis=0)
 
 
 def segments(time: np.ndarray) -> list[tuple[int, int]]:
@@ -71,7 +100,7 @@ def blocks(time: np.ndarray, length: int) -> list[np.ndarray]:
 
 
 def block_sums(share: np.ndarray, parts: list[np.ndarray]) -> np.ndarray:
-    return np.stack([share[:, part].sum(axis=1) for part in parts], axis=1)
+    return np.stack([filled(share)[:, part].sum(axis=1) for part in parts], axis=1)
 
 
 def sign_tails(sums: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -81,8 +110,9 @@ def sign_tails(sums: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     low = min(count, LOW_BITS)
     grid = np.array(list(itertools.product((1.0, -1.0), repeat=low)))
     partial = grid @ sums[:, :low].T
-    total = sums.sum(axis=1)
-    slack = 1e-9 * np.abs(sums).sum(axis=1)
+    # The first sign vector is all plus, so the track's own sum takes the rounding of every other one.
+    total = partial[0] + np.ones(count - low) @ sums[:, low:].T
+    slack = 1e-12 * np.abs(sums).sum(axis=1)
     upper = np.zeros(len(sums))
     two = np.zeros(len(sums))
     for rest in itertools.product((1.0, -1.0), repeat=count - low):
@@ -90,11 +120,6 @@ def sign_tails(sums: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         upper += (value >= total - slack).sum(axis=0)
         two += (np.abs(value) >= np.abs(total) - slack).sum(axis=0)
     return upper / 2.0**count, two / 2.0**count
-
-
-def _tail(spectrum: np.ndarray, size: int, at: int, upper: bool) -> float:
-    mass = np.clip(np.fft.irfft(spectrum, size), 0, None)
-    return float(mass[at:].sum() if upper else mass[: at + 1].sum())
 
 
 def exchange_tails(pool: np.ndarray, rows: np.ndarray, own: list[int | None]) -> list[dict[str, float]]:
@@ -106,33 +131,42 @@ def exchange_tails(pool: np.ndarray, rows: np.ndarray, own: list[int | None]) ->
     tracks, count = pool.shape
     base = pool.min(axis=0)
     cells = (pool - base) / STEP
-    size = 1 << int(np.ceil(np.log2(np.ceil(cells.max(axis=0)).sum() + count + 2)))
+    aim = (rows - base) / STEP
+    size = 1 << int(np.ceil(np.log2(np.ceil(cells.max(axis=0) + 1).sum() + count + 2)))
     frequency = -2j * np.pi * np.arange(size // 2 + 1) / size
-    left = np.array([tracks if skip is None else tracks - 1 for skip in own])[:, None]
-    tails = {}
-    for name, index in (("upper", np.ceil(cells - 1e-9)), ("lower", np.floor(cells + 1e-9))):
+    left = np.array([tracks if skip is None else tracks - 1 for skip in own])
+    require(bool(np.all(left > 0)), "the pool is empty once the own track is left out")
+    # FUZZ moves a value that floating point puts on a cell boundary toward the tail, never away from it.
+    sides = {
+        "upper": (np.ceil(cells + FUZZ), np.floor(aim - FUZZ).sum(axis=1)),
+        "lower": (np.floor(cells - FUZZ) + 1, np.ceil(aim + FUZZ).sum(axis=1) + count),
+    }
+    tails: dict[str, list[float]] = {}
+    for name, (index, at) in sides.items():
         spectra = np.ones((len(rows), size // 2 + 1), complex)
         for block in range(count):
             phases = np.exp(np.outer(index[:, block], frequency))
             every = phases.sum(axis=0)
             for k, skip in enumerate(own):
                 spectra[k] *= (every if skip is None else every - phases[skip]) / left[k]
-        target = (rows.sum(axis=1) - base.sum()) / STEP
-        at = np.ceil(target - 1e-9) if name == "upper" else np.floor(target + 1e-9)
-        tails[name] = [
-            max(_tail(spectrum, size, int(min(max(a, 0), size - 1)), name == "upper") if a >= 0 else 0.0, FLOOR)
-            for spectrum, a in zip(spectra, at, strict=True)
-        ]
+        tails[name] = []
+        for spectrum, a in zip(spectra, at, strict=True):
+            mass = np.clip(np.fft.irfft(spectrum, size), 0, None)
+            cut = int(min(max(a, -1), size))
+            tail = mass[max(cut, 0) :].sum() if name == "upper" else mass[: cut + 1].sum()
+            tails[name].append(min(max(float(tail), FLOOR), 1.0))
     out = []
     for k, (row, skip) in enumerate(zip(rows, own, strict=True)):
         keep = np.ones(tracks, bool)
         if skip is not None:
             keep[skip] = False
         mean, spread = pool[keep].mean(axis=0).sum(), np.sqrt(pool[keep].var(axis=0).sum())
+        require(spread > 0, "the pool has no spread")
         out.append(
             {
                 "z": float((row.sum() - mean) / spread),
-                "upper": min(tails["upper"][k], 1.0),
+                "upper": tails["upper"][k],
+                "lower": tails["lower"][k],
                 "two": min(2 * min(tails["upper"][k], tails["lower"][k]), 1.0),
             }
         )
@@ -140,7 +174,7 @@ def exchange_tails(pool: np.ndarray, rows: np.ndarray, own: list[int | None]) ->
 
 
 def rounded(value: float, digits: int = 2) -> float:
-    return round(float(value), digits)
+    return round(float(value), digits) + 0.0
 
 
 def probability(value: float) -> float:
@@ -148,11 +182,11 @@ def probability(value: float) -> float:
 
 
 def centered(share: np.ndarray) -> np.ndarray:
-    """Each bin less the median of the offset tracks in that bin; an offset track is left out of its own median."""
+    """Each held bin less the median of the offset tracks that hold it; an offset track is left out of its own."""
     offsets = share[OFFSETS]
-    out = share - np.median(offsets, axis=0)
+    out = share - level(share)
     for k in range(len(offsets)):
-        out[k + 1] = offsets[k] - np.median(np.delete(offsets, k, axis=0), axis=0)
+        out[k + 1] = offsets[k] - np.nanmedian(np.delete(offsets, k, axis=0), axis=0)
     return out
 
 
@@ -208,91 +242,132 @@ def edge_bins(time: np.ndarray) -> np.ndarray:
     return near
 
 
+def leading(share: np.ndarray) -> tuple[np.ndarray, float]:
+    """First right singular vector of the offset shares, its largest entry positive, and its share of the squares."""
+    _, singular, rows = np.linalg.svd(filled(share)[OFFSETS], full_matrices=False)
+    profile = rows[0] * np.sign(rows[0][np.argmax(np.abs(rows[0]))])
+    return profile, float(singular[0] ** 2 / (singular**2).sum())
+
+
+def scatter(total: np.ndarray) -> float:
+    return float(1.4826 * np.median(np.abs(total - np.median(total))))
+
+
 def component(share: np.ndarray, time: np.ndarray) -> dict[str, Any]:
     """Leading singular component of the offset shares, and the scores after it is taken out of every track."""
-    offsets = share[OFFSETS]
-    _, singular, rows = np.linalg.svd(offsets, full_matrices=False)
-    profile = rows[0]
+    full = filled(share)
+    profile, part = leading(share)
     largest = np.sort(np.argsort(-np.abs(profile), kind="stable")[:WIDTH])
     near = edge_bins(time)
-    rest = share - np.outer(share @ profile, profile)
-    total, left = offsets.sum(axis=1), rest[OFFSETS].sum(axis=1)
+    rest = full - np.outer(full @ profile, profile)
+    total, left = full[OFFSETS].sum(axis=1), rest[OFFSETS].sum(axis=1)
     return {
-        "share_of_squares": rounded(singular[0] ** 2 / (singular**2).sum(), 3),
+        "share_of_squares": rounded(part, 3),
         "largest_bins": [int(k) for k in largest],
         "largest_bins_near_an_edge": int(near[largest].sum()),
         "fraction_of_bins_near_an_edge": rounded(near.mean(), 3),
         "offset_median": [rounded(np.median(total)), rounded(np.median(left))],
-        "offset_scatter": [
-            rounded(1.4826 * np.median(np.abs(total - np.median(total)))),
-            rounded(1.4826 * np.median(np.abs(left - np.median(left)))),
-        ],
-        "forward": [rounded(calibrated(total, share[FORWARD].sum())), rounded(calibrated(left, rest[FORWARD].sum()))],
-        "reverse": [rounded(calibrated(total, share[REVERSE].sum())), rounded(calibrated(left, rest[REVERSE].sum()))],
+        "offset_scatter": [rounded(scatter(total)), rounded(scatter(left))],
+        "forward": [rounded(calibrated(total, full[FORWARD].sum())), rounded(calibrated(left, rest[FORWARD].sum()))],
+        "reverse": [rounded(calibrated(total, full[REVERSE].sum())), rounded(calibrated(left, rest[REVERSE].sum()))],
     }
 
 
 def windows(share: np.ndarray, time: np.ndarray) -> list[dict[str, Any]]:
-    """Sum of the per-bin offset medians over the WIDTH bins after each gap, against windows that share no such bin."""
-    level = np.median(share[OFFSETS], axis=0)
-    after = [lo for lo, _ in segments(time)[1:]]
+    """Sum of the per-bin offset medians over the WIDTH bins after each gap, against windows that share no such bin.
+
+    A segment shorter than WIDTH lets the window run into the next one, so the part inside the segment is given too.
+    """
+    middle, full = level(share), filled(share)
+    parts = segments(time)
+    after = [lo for lo, _ in parts[1:]]
     clear = [k for k in range(len(time) - WIDTH + 1) if all(k + WIDTH <= gap or k >= gap + WIDTH for gap in after)]
-    control = [float(level[k : k + WIDTH].sum()) for k in clear]
+    require(bool(clear) or not after, "no control window is clear of the gaps")
+    control = [float(middle[k : k + WIDTH].sum()) for k in clear]
     out = []
-    for gap in after:
+    for gap, end in parts[1:]:
         keep = np.ones(len(time), bool)
         keep[gap : gap + WIDTH] = False
+        inside = slice(gap, min(gap + WIDTH, end))
         out.append(
             {
                 "gap_days": rounded(time[gap] - time[gap - 1]),
-                "common_part": rounded(level[gap : gap + WIDTH].sum()),
+                "common_part": rounded(middle[gap : gap + WIDTH].sum()),
+                "bins_inside_the_segment": inside.stop - inside.start,
+                "common_part_inside_the_segment": rounded(middle[inside].sum()),
                 "control_range": [rounded(min(control)), rounded(max(control))],
-                "offset_median_without": rounded(np.median(share[OFFSETS][:, keep].sum(axis=1))),
+                "offset_median_without": rounded(np.median(full[OFFSETS][:, keep].sum(axis=1))),
             }
         )
     return out
 
 
+def single_bin(share: np.ndarray) -> float:
+    return scatter_over_null(block_sums(centered(share), [np.array([k]) for k in range(share.shape[1])]))
+
+
 def field(name: str) -> dict[str, Any]:
     share, time = shares(name)
-    single = block_sums(centered(share), [np.array([k]) for k in range(len(time))])
     return {
         "bins": len(time),
         "segments": [hi - lo for lo, hi in segments(time)],
-        "single_bin_scatter_over_null": rounded(scatter_over_null(single)),
+        "single_bin_scatter_over_null": rounded(single_bin(share)),
         "nulls": {str(length): nulls(share, time, length) for length in LENGTHS},
         "component": component(share, time),
-        "common_part": rounded(np.median(share[OFFSETS], axis=0).sum()),
+        "common_part": rounded(level(share).sum()),
         "windows": windows(share, time),
     }
+
+
+def from_an_edge(time: np.ndarray, k: int) -> int:
+    return int(min(min(abs(lo - k), abs(hi - 1 - k)) for lo, hi in segments(time)))
 
 
 def edges(name: str) -> dict[str, Any]:
     """Split of each track's S/N into the edge bins and the rest. Written after the held-out run; exploratory."""
     share, time = shares(name)
-    near = edge_bins(time)
-    offsets = share[OFFSETS]
+    full, near = filled(share), edge_bins(time)
+    offsets = full[OFFSETS]
     inside, outside = offsets[:, near].sum(axis=1), offsets[:, ~near].sum(axis=1)
-    top = int(np.argmax(np.abs(share[FORWARD])))
-    starts = np.array([lo for lo, _ in segments(time)])
-    ends = np.array([hi - 1 for _, hi in segments(time)])
+    profile, _ = leading(share)
+    loading = full @ profile
+    squares = (offsets**2).sum(axis=0)
+    top, heavy = int(np.argmax(np.abs(full[FORWARD]))), int(np.argmax(squares))
+    runs = [int(near[k : k + WIDTH].sum()) for k in range(len(time) - WIDTH + 1)]
+    kept = np.arange(len(time)) != heavy
+    fewer = nulls(share[:, kept], time[kept], LENGTHS[0])
     return {
         "fraction_of_bins": rounded(near.mean(), 3),
+        "runs_with_seven_edge_bins": rounded(float(np.mean([r >= 7 for r in runs])), 3),
+        "component_squares_in_edge_bins": rounded((profile[near] ** 2).sum(), 3),
+        "loading": {
+            "forward": rounded(loading[FORWARD]),
+            "offset_mean": rounded(loading[OFFSETS].mean()),
+            "offset_spread": rounded(loading[OFFSETS].std()),
+        },
         "offset_variance": {
             "edge": rounded(inside.var()),
             "rest": rounded(outside.var()),
             "all": rounded(offsets.sum(axis=1).var()),
         },
-        "forward": {"edge": rounded(share[FORWARD, near].sum()), "rest": rounded(share[FORWARD, ~near].sum())},
-        "reverse": {"edge": rounded(share[REVERSE, near].sum()), "rest": rounded(share[REVERSE, ~near].sum())},
-        "largest_forward_bin": {
-            "share": rounded(share[FORWARD, top]),
-            "bins_from_an_edge": int(min(np.abs(starts - top).min(), np.abs(ends - top).min())),
+        "forward": {"edge": rounded(full[FORWARD, near].sum()), "rest": rounded(full[FORWARD, ~near].sum())},
+        "reverse": {"edge": rounded(full[REVERSE, near].sum()), "rest": rounded(full[REVERSE, ~near].sum())},
+        "largest_forward_bin": {"share": rounded(full[FORWARD, top]), "bins_from_an_edge": from_an_edge(time, top)},
+        "heaviest_offset_bin": {
+            "share_of_offset_squares": rounded(squares[heavy] / squares.sum(), 3),
+            "bins_from_an_edge": from_an_edge(time, heavy),
+            "forward_share": rounded(full[FORWARD, heavy]),
+            "without_it": {
+                "single_bin_scatter_over_null": rounded(single_bin(share[:, kept])),
+                "sign_forward_z": fewer["sign"]["forward"]["z"],
+                "contrast_z": fewer["contrast"]["z"],
+                "pairs_below_level": fewer["contrast"]["pairs_below_level"],
+            },
         },
         "score_from_the_rest": {
-            "offset_scatter": rounded(1.4826 * np.median(np.abs(outside - np.median(outside)))),
-            "forward": rounded(calibrated(outside, share[FORWARD, ~near].sum())),
-            "reverse": rounded(calibrated(outside, share[REVERSE, ~near].sum())),
+            "offset_scatter": rounded(scatter(outside)),
+            "forward": rounded(calibrated(outside, full[FORWARD, ~near].sum())),
+            "reverse": rounded(calibrated(outside, full[REVERSE, ~near].sum())),
         },
     }
 
@@ -307,39 +382,85 @@ def pseudo(track: int, count: int) -> np.ndarray:
     return np.array([int.from_bytes(w, "big") >> 3 for w in words]) / 2.0**53 - 0.5
 
 
+def listed_tails(pool: np.ndarray, row: np.ndarray, slack: float) -> tuple[float, float]:
+    """Upper and lower tail of a row's sum over every composite of a small pool, the threshold moved by slack."""
+    sums = np.array(
+        [
+            sum(pool[i, b] for b, i in enumerate(pick))
+            for pick in itertools.product(range(len(pool)), repeat=pool.shape[1])
+        ]
+    )
+    return float(np.mean(sums >= row.sum() - slack)), float(np.mean(sums <= row.sum() + slack))
+
+
 def self_test() -> None:
-    sums = np.array([[1.0, 1.0, 1.0], [0.5, -2.0, 0.25], [3.0, -1.0, 0.5]])
+    sums = np.array([[1.0, 1.0, 1.0], [0.5, -2.0, 0.25], [3.0, -1.0, 0.5], [1.0, 1.0, 0.5e-9]])
     upper, two = sign_tails(sums)
     for row, a, b in zip(sums, upper, two, strict=True):
         values = [float(np.dot(s, row)) for s in itertools.product((1, -1), repeat=3)]
         require(a == sum(v >= row.sum() for v in values) / 8, "sign tail differs from the listed sign vectors")
         require(b == sum(abs(v) >= abs(row.sum()) for v in values) / 8, "two-sided sign tail differs")
     require(upper[0] == 0.125 and two[0] == 0.25, "three equal blocks must give 1/8 and 1/4")
-    wide = np.ones((1, LOW_BITS + 3))
-    require(sign_tails(wide)[0][0] == 2.0 ** -(LOW_BITS + 3), "the split enumeration loses sign vectors")
+    require(upper[3] == 0.125 and two[3] == 0.25, "a block of 5e-10 beside two of 1 is no tie")
+    wide = np.vstack([np.ones(LOW_BITS + 2), pseudo(7, LOW_BITS + 2), np.abs(pseudo(8, LOW_BITS + 2))])
+    upper, two = sign_tails(wide)
+    every = np.array(list(itertools.product((1.0, -1.0), repeat=LOW_BITS + 2))) @ wide.T
+    require(upper[0] == 2.0 ** -(LOW_BITS + 2), "the split enumeration loses sign vectors")
+    for k in (1, 2):
+        total = np.sort(every[:, k])
+        gaps = np.diff(total)
+        require(gaps[gaps > 0].min() > 1e-9, "the pseudo rows hold a near tie, so they test nothing")
+        require(upper[k] == np.mean(every[:, k] >= wide[k].sum() - 1e-12), "the split sign tail differs from the list")
+        require(
+            two[k] == np.mean(np.abs(every[:, k]) >= abs(wide[k].sum()) - 1e-12), "the split two-sided tail differs"
+        )
 
-    pool = np.array([[0.0, 1.0], [0.5, -1.0], [2.0, 0.25]])
-    row = np.array([[2.0, 0.25]])
-    listed = [pool[i, 0] + pool[j, 1] for i in range(3) for j in range(3)]
-    tail = exchange_tails(pool, row, [None])[0]
-    require(abs(tail["upper"] - sum(v >= 2.25 for v in listed) / 9) < 1e-9, "exchange tail differs from 9 composites")
-    left = [pool[i, 0] + pool[j, 1] for i in range(2) for j in range(2)]
-    tail = exchange_tails(pool, row, [2])[0]
-    require(abs(tail["upper"] - sum(v >= 2.25 for v in left) / 4) < 1e-9 + FLOOR, "the own track is not left out")
-    shifted = exchange_tails(pool + 0.0012, row + 0.0012, [None])[0]
-    require(shifted["upper"] >= sum(v >= 2.25 for v in listed) / 9 - 1e-9, "an off-grid tail falls below the truth")
+    pool = np.stack([pseudo(20 + track, 3) * 4 for track in range(4)])
+    rows = np.vstack([pool[1], pool.min(axis=0) - 1.0, pool.max(axis=0) + 1.0, pool[2] * 0.3])
+    for row, own in ((0, None), (0, 1), (3, None), (3, 2)):
+        tail = exchange_tails(pool, rows[[row]], [own])[0]
+        rest = pool if own is None else np.delete(pool, own, axis=0)
+        exact = listed_tails(rest, rows[row], 0.0)
+        loose = listed_tails(rest, rows[row], (2 * pool.shape[1] + 2) * STEP)
+        require(exact[0] - 1e-9 <= tail["upper"] <= loose[0] + 1e-9, "the upper exchange tail leaves its bracket")
+        require(exact[1] - 1e-9 <= tail["lower"] <= loose[1] + 1e-9, "the lower exchange tail leaves its bracket")
+        require(
+            tail["two"] == min(2 * min(tail["upper"], tail["lower"]), 1.0),
+            "the two-sided tail is not twice the smaller",
+        )
+        spread = np.sqrt(rest.var(axis=0).sum())
+        require(abs(tail["z"] - (rows[row].sum() - rest.mean(axis=0).sum()) / spread) < 1e-12, "the exchange z differs")
+    below, above = exchange_tails(pool, rows[[1, 2]], [None, None])
+    require(
+        below["upper"] == 1.0 and below["lower"] == FLOOR, "a row below every composite must have an upper tail of 1"
+    )
+    require(
+        above["upper"] == FLOOR and above["lower"] == 1.0, "a row above every composite must have a lower tail of 1"
+    )
+    tiny = 0.6e-9 * STEP
+    near = np.array([[0.0, 0.0], [tiny, tiny], [tiny, tiny]])
+    require(
+        exchange_tails(near, near[[1]], [None])[0]["upper"] >= 4 / 9 - 1e-9, "values beside a cell boundary fall below"
+    )
+    grid = np.array([[0.0, 1.0], [0.5, -1.0], [2.0, 0.25]])
+    tail = exchange_tails(grid, grid[[2]], [2])[0]
+    require(tail["upper"] == FLOOR, "the own track is not left out")
+    require(exchange_tails(grid, grid[[2]], [None])[0]["upper"] >= 1 / 9 - 1e-9, "the own composite is lost")
 
     time = np.r_[np.arange(40) * 0.125, 7 + np.arange(21) * 0.125, 12 + np.arange(5) * 0.125]
     for length in LENGTHS:
         parts = blocks(time, length)
         require(sorted(np.concatenate(parts).tolist()) == list(range(66)), "blocks do not cover each bin once")
-        require(all(np.all(np.diff(time[p]) < GAP_DAYS) for p in parts), "a block straddles a gap")
+        require(all(np.all(np.diff(time[p]) <= GAP_DAYS) for p in parts), "a block straddles a gap")
         require(min(len(p) for p in parts) == 5, "the short segment is one block")
-    require([lo for lo, _ in segments(time)] == [0, 40, 61], "the segments start elsewhere")
+        require(max(len(p) for p in parts) < 2 * length, "a block holds two lengths")
+    require(segments(time) == [(0, 40), (40, 61), (61, 66)], "the segments start or end elsewhere")
+    require(int(edge_bins(time).sum()) == 24 + 21 + 5, "the edge bins of three segments are miscounted")
 
-    # Known-bad and known-good: bins that are sums of 8 neighbors fool single-bin signs and not blocks of 8.
+    # Known-bad and known-good: bins that are sums of 8 neighbors fool single-bin signs and not blocks of 16.
     count = 160
     noise = np.stack([np.convolve(pseudo(track, count + 7), np.ones(8), "valid") for track in range(86)])
+    noise[[FORWARD, REVERSE]] += 50.0
     grid = np.arange(count) * 0.125
     single = scatter_over_null(block_sums(noise, [np.array([k]) for k in range(count)]))
     block = scatter_over_null(block_sums(noise, blocks(grid, 16)))
@@ -349,6 +470,23 @@ def self_test() -> None:
     require(np.allclose(noise[:, order].sum(axis=1), noise.sum(axis=1)), "a permutation of bins changed a track sum")
     spread = scatter_over_null(block_sums(noise[:, order], blocks(grid, 16)))
     require(spread > 1.5, f"blocks of shuffled bins must understate again, ratio {spread:.2f}")
+
+    # A bin that a track lacks has no share and enters no median; a bin that no offset track holds is dropped.
+    amplitude = np.stack([pseudo(300 + track, 30) for track in range(86)]) + 3.0
+    variance = np.ones_like(amplitude)
+    variance[5, 4] = np.nan
+    variance[OFFSETS, 9] = np.nan
+    share, kept = shares_of(amplitude, variance, np.arange(30) * 0.125, "self-test")
+    require(share.shape == (86, 29) and len(kept) == 29, "the bin that no offset track holds stays")
+    require(bool(np.isnan(share[5, 4])) and int(np.isnan(share).sum()) == 1, "the missing bin is not marked")
+    require(level(share)[4] == np.median(np.delete(share[OFFSETS, 4], 4)), "the missing bin enters the median")
+    require(block_sums(centered(share), [np.array([4])])[5, 0] == 0.0, "the missing bin gains a centered value")
+    planted = share.copy()
+    planted[OFFSETS, :10] += np.outer(pseudo(77, 84) * 40, np.linspace(1.0, 0.1, 10))
+    found = component(planted, kept)
+    require(found["largest_bins"] == list(range(10)), "the planted edge component is not found")
+    require(found["share_of_squares"] > 0.9 and found["largest_bins_near_an_edge"] == 10, "the planted share is lost")
+    require(found["offset_scatter"][1] < 0.5 * found["offset_scatter"][0], "removing the planted component keeps it")
     print("bin_order self-test: passed")
 
 
@@ -364,7 +502,7 @@ def main() -> int:
     require(args.fields is not None, "name spent, heldout or edges")
     path = OUT / f"{args.fields}.json"
     if args.fields == "edges":
-        text = record((*SPENT, *HELDOUT), edges)
+        text = record((*SPENT, *HELDOUT, *VARIANTS), edges)
     else:
         text = record(SPENT if args.fields == "spent" else HELDOUT)
     if args.check:

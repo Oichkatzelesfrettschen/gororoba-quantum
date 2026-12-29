@@ -27,7 +27,7 @@
      "offsets_below_level": 5,
      "forward": {
       "z": 3.94,
-      "p": 1.8e-06
+      "p": 1.9e-06
      },
      "reverse": {
       "z": -1.2,
@@ -111,6 +111,8 @@
    {
     "gap_days": 1.15,
     "common_part": -0.98,
+    "bins_inside_the_segment": 8,
+    "common_part_inside_the_segment": -0.7,
     "control_range": [
      -0.31,
      1.35
@@ -120,6 +122,8 @@
    {
     "gap_days": 3.56,
     "common_part": -1.02,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": -1.02,
     "control_range": [
      -0.31,
      1.35
@@ -239,6 +243,8 @@
    {
     "gap_days": 2.44,
     "common_part": -0.02,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": -0.02,
     "control_range": [
      -0.34,
      0.33

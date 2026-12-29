@@ -26,7 +26,7 @@
      "offsets_below_level": 5,
      "forward": {
       "z": 3.99,
-      "p": 0.0093
+      "p": 0.0094
      },
      "reverse": {
       "z": -0.09,
@@ -110,6 +110,8 @@
    {
     "gap_days": 1.58,
     "common_part": -0.03,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": -0.03,
     "control_range": [
      -0.18,
      0.11
@@ -131,7 +133,7 @@
     "sign": {
      "scatter_over_null": 1.04,
      "scatter_over_null_uncentered": 0.76,
-     "offsets_below_level": 5,
+     "offsets_below_level": 6,
      "forward": {
       "z": 2.19,
       "p": 4.8e-07
@@ -224,11 +226,13 @@
     1.23
    ]
   },
-  "common_part": -12.09,
+  "common_part": -12.06,
   "windows": [
    {
     "gap_days": 1.44,
     "common_part": -12.71,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": -12.71,
     "control_range": [
      -0.12,
      0.24
@@ -264,7 +268,7 @@
      "offsets_below_level": 5,
      "forward": {
       "z": 3.24,
-      "p": 0.002
+      "p": 0.0021
      },
      "reverse": {
       "z": -0.45,
@@ -300,7 +304,7 @@
      },
      "reverse": {
       "z": -0.4,
-      "p": 0.7
+      "p": 0.71
      }
     },
     "contrast": {
@@ -348,6 +352,8 @@
    {
     "gap_days": 9.63,
     "common_part": 0.19,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": 0.19,
     "control_range": [
      -0.46,
      0.15
@@ -362,21 +368,21 @@
    74,
    69
   ],
-  "single_bin_scatter_over_null": 2.05,
+  "single_bin_scatter_over_null": 2.06,
   "nulls": {
    "8": {
     "blocks": 17,
     "sign": {
      "scatter_over_null": 1.01,
      "scatter_over_null_uncentered": 0.95,
-     "offsets_below_level": 5,
+     "offsets_below_level": 4,
      "forward": {
       "z": 3.32,
       "p": 2.3e-05
      },
      "reverse": {
-      "z": -1.56,
-      "p": 0.94
+      "z": -1.51,
+      "p": 0.93
      }
     },
     "exchange": {
@@ -407,7 +413,7 @@
       "p": 0.0039
      },
      "reverse": {
-      "z": -2.02,
+      "z": -2.03,
       "p": 0.98
      }
     },
@@ -462,13 +468,15 @@
     -1.35
    ]
   },
-  "common_part": -1.76,
+  "common_part": -1.84,
   "windows": [
    {
     "gap_days": 1.07,
     "common_part": 0.0,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": 0.0,
     "control_range": [
-     -1.24,
+     -1.32,
      0.12
     ],
     "offset_median_without": -1.39
@@ -506,7 +514,7 @@
      },
      "reverse": {
       "z": 0.53,
-      "p": 0.28
+      "p": 0.29
      }
     },
     "contrast": {
@@ -586,6 +594,8 @@
    {
     "gap_days": 2.93,
     "common_part": -0.53,
+    "bins_inside_the_segment": 10,
+    "common_part_inside_the_segment": -0.53,
     "control_range": [
      -0.4,
      0.24
