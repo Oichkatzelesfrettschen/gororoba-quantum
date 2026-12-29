@@ -14,7 +14,7 @@
   "response": {
     "results": {
       "A": {
-        "error": "Post \"https://prometheus.qi2.qutech.support/api/v1/query\": dial tcp 131.180.205.138:443: i/o timeout",
+        "error": "Post \"https://prometheus.qi2.qutech.support/api/v1/query\": dial tcp address-withheld:443: i/o timeout",
         "errorSource": "downstream",
         "status": 502,
         "frames": []

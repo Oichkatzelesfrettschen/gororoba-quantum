@@ -8,12 +8,12 @@
   },
   "mcp_is_error": true,
   "mcp_text": [
-    "Error executing tool qi_performance_query: qi_performance_query: panel 11 of tuna-17: every query failed: Post \"https://prometheus.qi2.qutech.support/api/v1/query\": dial tcp 131.180.205.138:443: i/o timeout"
+    "Error executing tool qi_performance_query: qi_performance_query: panel 11 of tuna-17: every query failed: Post \"https://prometheus.qi2.qutech.support/api/v1/query\": dial tcp address-withheld:443: i/o timeout"
   ],
   "direct_dns": {
     "queried_host": "prometheus.qi2.qutech.support",
     "canonical_name": "qi.monitoring.qutech.tudelft.nl",
-    "ipv4": "131.180.205.138"
+    "ipv4": "address-withheld"
   },
   "direct_tcp_probe": {
     "command": "curl --head --connect-timeout 5 --max-time 10 https://prometheus.qi2.qutech.support/",

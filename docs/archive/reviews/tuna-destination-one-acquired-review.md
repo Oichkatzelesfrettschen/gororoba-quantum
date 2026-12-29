@@ -94,7 +94,7 @@ The retained records support only timestamped observations:
 - `/metadata/backend/7` returned HTTP 404.
 - The observed OpenAPI contained 53 paths and zero metadata routes.
 - One bounded quantum-job log request timed out after ten seconds.
-- Grafana and a local direct probe both failed before HTTP while connecting to `131.180.205.138:443`.
+- Grafana and a local direct probe both failed before HTTP while connecting to `address-withheld:443`.
 - The remote Prometheus version remains unmeasured.
 
 The prose handles those boundaries correctly (`docs/notes/quantum_inspire/destination-response-upstream-request.md:12-50`). A single timeout establishes failure of that request, not permanent route absence. A 404 and route inventory establish the served surface at the recorded time, not provider-side retention policy. Benchmarking status between the rotated and final jobs establishes context only; it does not prove recalibration or configuration change (`docs/evidence/tuna-projector-geometry/nominal-one-destination-response.md:31-38`).
