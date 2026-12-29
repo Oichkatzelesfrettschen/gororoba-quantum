@@ -1,0 +1,601 @@
+{
+ "crop": {
+  "59-1-4": {
+   "disjoint_control_sets": {
+    "maps": 19,
+    "passes": 1
+   },
+   "expected_if_exchangeable": 0.03763864042933811,
+   "nonedge_peak_at_published_z": {
+    "blocks": 17,
+    "bootstrap_95": [
+     0.0,
+     0.011627906976744186
+    ],
+    "effective_maps": 430.0,
+    "maps": 430,
+    "passes": 2,
+    "share": 0.004651162790697674,
+    "wilson_all_maps_95": [
+     0.0012764446586970768,
+     0.01679803545671067
+    ],
+    "wilson_effective_95": [
+     0.0012764446586970768,
+     0.01679803545671067
+    ]
+   },
+   "off_edge_share": 0.6116279069767442,
+   "primary": {
+    "blocks": 17,
+    "bootstrap_95": [
+     0.02563953488372093,
+     0.053993658923236376
+    ],
+    "effective_maps": 430.0,
+    "maps": 430,
+    "passes": 17,
+    "share": 0.03953488372093023,
+    "wilson_all_maps_95": [
+     0.024827876900368976,
+     0.062396287713953724
+    ],
+    "wilson_effective_95": [
+     0.024827876900368976,
+     0.062396287713953724
+    ]
+   },
+   "secondary": {
+    "blocks": 17,
+    "bootstrap_95": [
+     0.02072538860103627,
+     0.04883968332508658
+    ],
+    "effective_maps": 430.0,
+    "maps": 430,
+    "passes": 15,
+    "share": 0.03488372093023256,
+    "wilson_all_maps_95": [
+     0.021252035263193893,
+     0.05675217141794014
+    ],
+    "wilson_effective_95": [
+     0.021252035263193893,
+     0.05675217141794014
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 22,
+    "limit_share": 0.13636363636363635,
+    "peaks": 263,
+    "share": 0.011406844106463879
+   }
+  },
+  "73-1-3": {
+   "disjoint_control_sets": {
+    "maps": 17,
+    "passes": 1
+   },
+   "expected_if_exchangeable": 0.039333862014274384,
+   "nonedge_peak_at_published_z": {
+    "blocks": 15,
+    "bootstrap_95": [
+     0.0,
+     0.03468208092485549
+    ],
+    "effective_maps": 194.0,
+    "maps": 194,
+    "passes": 3,
+    "share": 0.015463917525773196,
+    "wilson_all_maps_95": [
+     0.005272823185712136,
+     0.044471345096091464
+    ],
+    "wilson_effective_95": [
+     0.005272823185712136,
+     0.044471345096091464
+    ]
+   },
+   "off_edge_share": 0.6391752577319587,
+   "primary": {
+    "blocks": 15,
+    "bootstrap_95": [
+     0.01694915254237288,
+     0.055283361250697896
+    ],
+    "effective_maps": 194.0,
+    "maps": 194,
+    "passes": 7,
+    "share": 0.03608247422680412,
+    "wilson_all_maps_95": [
+     0.017586306678513033,
+     0.07259427997427764
+    ],
+    "wilson_effective_95": [
+     0.017586306678513033,
+     0.07259427997427764
+    ]
+   },
+   "secondary": {
+    "blocks": 15,
+    "bootstrap_95": [
+     0.02789611551239458,
+     0.0761904761904762
+    ],
+    "effective_maps": 194.0,
+    "maps": 194,
+    "passes": 10,
+    "share": 0.05154639175257732,
+    "wilson_all_maps_95": [
+     0.028236780000983702,
+     0.09227112043004727
+    ],
+    "wilson_effective_95": [
+     0.028236780000983702,
+     0.09227112043004727
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 10,
+    "limit_share": 0.1,
+    "peaks": 124,
+    "share": 0.008064516129032258
+   }
+  }
+ },
+ "crop_against_strip": {
+  "59-1-4": {
+   "both_pass": 2,
+   "crop_passes": 17,
+   "maps": 430,
+   "median_abs_zmax_difference": 0.436134,
+   "strip_passes": 15
+  },
+  "73-1-3": {
+   "both_pass": 1,
+   "crop_passes": 7,
+   "maps": 194,
+   "median_abs_zmax_difference": 0.48371350000000013,
+   "strip_passes": 4
+  }
+ },
+ "null": {
+  "59-1-3": {
+   "disjoint_control_sets": {
+    "maps": 5,
+    "passes": 0
+   },
+   "expected_if_exchangeable": 0.037995337995338,
+   "nonedge_peak_at_published_z": {
+    "blocks": 10,
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "effective_maps": 10.0,
+    "maps": 264,
+    "passes": 0,
+    "share": 0.0,
+    "wilson_all_maps_95": [
+     0.0,
+     0.01434228605835731
+    ],
+    "wilson_effective_95": [
+     0.0,
+     0.2775327998628892
+    ]
+   },
+   "off_edge_share": 0.6174242424242424,
+   "primary": {
+    "blocks": 10,
+    "bootstrap_95": [
+     0.010416666666666666,
+     0.05555555555555555
+    ],
+    "effective_maps": 205.4907799690938,
+    "maps": 264,
+    "passes": 8,
+    "share": 0.030303030303030304,
+    "wilson_all_maps_95": [
+     0.015433415974845485,
+     0.058645701231490155
+    ],
+    "wilson_effective_95": [
+     0.014152819294793926,
+     0.06369207253694932
+    ]
+   },
+   "secondary": {
+    "blocks": 10,
+    "bootstrap_95": [
+     0.007246376811594203,
+     0.05072966988727856
+    ],
+    "effective_maps": 205.93742371997348,
+    "maps": 264,
+    "passes": 7,
+    "share": 0.026515151515151516,
+    "wilson_all_maps_95": [
+     0.01290208030649001,
+     0.053709933006348354
+    ],
+    "wilson_effective_95": [
+     0.011779469201832996,
+     0.058591688404950465
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 20,
+    "limit_share": 0.0,
+    "peaks": 163,
+    "share": 0.0
+   }
+  },
+  "59-1-4": {
+   "disjoint_control_sets": {
+    "maps": 19,
+    "passes": 2
+   },
+   "expected_if_exchangeable": 0.034900284900284906,
+   "nonedge_peak_at_published_z": {
+    "blocks": 17,
+    "bootstrap_95": [
+     0.0,
+     0.007390077061893376
+    ],
+    "effective_maps": 432.0,
+    "maps": 432,
+    "passes": 1,
+    "share": 0.0023148148148148147,
+    "wilson_all_maps_95": [
+     0.00040873859005564894,
+     0.012993976324904542
+    ],
+    "wilson_effective_95": [
+     0.00040873859005564894,
+     0.012993976324904542
+    ]
+   },
+   "off_edge_share": 0.5671296296296297,
+   "primary": {
+    "blocks": 17,
+    "bootstrap_95": [
+     0.01714810924369748,
+     0.05721975230231817
+    ],
+    "effective_maps": 326.7733216494152,
+    "maps": 432,
+    "passes": 15,
+    "share": 0.034722222222222224,
+    "wilson_all_maps_95": [
+     0.02115312712491233,
+     0.056493131935120226
+    ],
+    "wilson_effective_95": [
+     0.019667164009319206,
+     0.060589534025094406
+    ]
+   },
+   "secondary": {
+    "blocks": 17,
+    "bootstrap_95": [
+     0.007008530754183873,
+     0.027112541073384424
+    ],
+    "effective_maps": 432.0,
+    "maps": 432,
+    "passes": 7,
+    "share": 0.016203703703703703,
+    "wilson_all_maps_95": [
+     0.00787075711408784,
+     0.03306490529161764
+    ],
+    "wilson_effective_95": [
+     0.00787075711408784,
+     0.03306490529161764
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 25,
+    "limit_share": 0.08,
+    "peaks": 245,
+    "share": 0.0163265306122449
+   }
+  },
+  "73-1-3": {
+   "disjoint_control_sets": {
+    "maps": 39,
+    "passes": 1
+   },
+   "expected_if_exchangeable": 0.03449785198994894,
+   "nonedge_peak_at_published_z": {
+    "blocks": 16,
+    "bootstrap_95": [
+     0.0,
+     0.0064379411127450745
+    ],
+    "effective_maps": 949.0,
+    "maps": 949,
+    "passes": 3,
+    "share": 0.003161222339304531,
+    "wilson_all_maps_95": [
+     0.0010756706949764452,
+     0.009252866890777462
+    ],
+    "wilson_effective_95": [
+     0.0010756706949764452,
+     0.009252866890777462
+    ]
+   },
+   "off_edge_share": 0.5605900948366702,
+   "primary": {
+    "blocks": 16,
+    "bootstrap_95": [
+     0.01585600512145172,
+     0.02594664794664794
+    ],
+    "effective_maps": 949.0,
+    "maps": 949,
+    "passes": 20,
+    "share": 0.02107481559536354,
+    "wilson_all_maps_95": [
+     0.013683500187329268,
+     0.032327783657262785
+    ],
+    "wilson_effective_95": [
+     0.013683500187329268,
+     0.032327783657262785
+    ]
+   },
+   "secondary": {
+    "blocks": 16,
+    "bootstrap_95": [
+     0.014671977861102978,
+     0.027311642322544155
+    ],
+    "effective_maps": 949.0,
+    "maps": 949,
+    "passes": 20,
+    "share": 0.02107481559536354,
+    "wilson_all_maps_95": [
+     0.013683500187329268,
+     0.032327783657262785
+    ],
+    "wilson_effective_95": [
+     0.013683500187329268,
+     0.032327783657262785
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 66,
+    "limit_share": 0.0,
+    "peaks": 532,
+    "share": 0.007518796992481203
+   }
+  },
+  "73-1-4": {
+   "disjoint_control_sets": {
+    "maps": 27,
+    "passes": 0
+   },
+   "expected_if_exchangeable": 0.034046426945835234,
+   "nonedge_peak_at_published_z": {
+    "blocks": 16,
+    "bootstrap_95": [
+     0.0019230769230769232,
+     0.008875739644970414
+    ],
+    "effective_maps": 1014.0,
+    "maps": 1014,
+    "passes": 5,
+    "share": 0.004930966469428008,
+    "wilson_all_maps_95": [
+     0.002107998178201575,
+     0.011490837574403072
+    ],
+    "wilson_effective_95": [
+     0.002107998178201575,
+     0.011490837574403072
+    ]
+   },
+   "off_edge_share": 0.5532544378698225,
+   "primary": {
+    "blocks": 16,
+    "bootstrap_95": [
+     0.01730769230769231,
+     0.041346153846153845
+    ],
+    "effective_maps": 759.6908921265066,
+    "maps": 1014,
+    "passes": 29,
+    "share": 0.028599605522682446,
+    "wilson_all_maps_95": [
+     0.019985619788092122,
+     0.04077183736279438
+    ],
+    "wilson_effective_95": [
+     0.018913142809931276,
+     0.043029456518057424
+    ]
+   },
+   "secondary": {
+    "blocks": 16,
+    "bootstrap_95": [
+     0.025,
+     0.0459455128205128
+    ],
+    "effective_maps": 1014.0,
+    "maps": 1014,
+    "passes": 36,
+    "share": 0.03550295857988166,
+    "wilson_all_maps_95": [
+     0.025753477784727037,
+     0.04875857727399167
+    ],
+    "wilson_effective_95": [
+     0.025753477784727037,
+     0.04875857727399167
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 55,
+    "limit_share": 0.05454545454545454,
+    "peaks": 561,
+    "share": 0.0106951871657754
+   }
+  },
+  "sector59": {
+   "disjoint_control_sets": {
+    "maps": 24,
+    "passes": 2
+   },
+   "expected_if_exchangeable": 0.036074270557029185,
+   "nonedge_peak_at_published_z": {
+    "blocks": 27,
+    "bootstrap_95": [
+     0.0,
+     0.004519102244845638
+    ],
+    "effective_maps": 696.0,
+    "maps": 696,
+    "passes": 1,
+    "share": 0.0014367816091954023,
+    "wilson_all_maps_95": [
+     0.00025367227407745423,
+     0.008093159350527342
+    ],
+    "wilson_effective_95": [
+     0.00025367227407745423,
+     0.008093159350527342
+    ]
+   },
+   "off_edge_share": 0.5862068965517242,
+   "primary": {
+    "blocks": 27,
+    "bootstrap_95": [
+     0.01927896974490805,
+     0.04867526440751132
+    ],
+    "effective_maps": 554.8538202254807,
+    "maps": 696,
+    "passes": 23,
+    "share": 0.033045977011494254,
+    "wilson_all_maps_95": [
+     0.02211962442349876,
+     0.04909858963412823
+    ],
+    "wilson_effective_95": [
+     0.021090357724769013,
+     0.05142293085300656
+    ]
+   },
+   "secondary": {
+    "blocks": 27,
+    "bootstrap_95": [
+     0.010479041916167664,
+     0.03125212874659399
+    ],
+    "effective_maps": 696.0,
+    "maps": 696,
+    "passes": 14,
+    "share": 0.020114942528735632,
+    "wilson_all_maps_95": [
+     0.012019216549627842,
+     0.03347888651267188
+    ],
+    "wilson_effective_95": [
+     0.012019216549627842,
+     0.03347888651267188
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 45,
+    "limit_share": 0.044444444444444446,
+    "peaks": 408,
+    "share": 0.00980392156862745
+   }
+  },
+  "sector73": {
+   "disjoint_control_sets": {
+    "maps": 66,
+    "passes": 1
+   },
+   "expected_if_exchangeable": 0.03426466554332066,
+   "nonedge_peak_at_published_z": {
+    "blocks": 32,
+    "bootstrap_95": [
+     0.0019841023915763627,
+     0.00665983606557377
+    ],
+    "effective_maps": 1963.0,
+    "maps": 1963,
+    "passes": 8,
+    "share": 0.004075394803871625,
+    "wilson_all_maps_95": [
+     0.0020665023313538923,
+     0.008021478441936772
+    ],
+    "wilson_effective_95": [
+     0.0020665023313538923,
+     0.008021478441936772
+    ]
+   },
+   "off_edge_share": 0.5568008150789607,
+   "primary": {
+    "blocks": 32,
+    "bootstrap_95": [
+     0.01849861665004985,
+     0.032274863731136506
+    ],
+    "effective_maps": 1963.0,
+    "maps": 1963,
+    "passes": 49,
+    "share": 0.024961793173713703,
+    "wilson_all_maps_95": [
+     0.01893280059117139,
+     0.032846390031420855
+    ],
+    "wilson_effective_95": [
+     0.01893280059117139,
+     0.032846390031420855
+    ]
+   },
+   "secondary": {
+    "blocks": 32,
+    "bootstrap_95": [
+     0.022076903590478425,
+     0.035264773377014724
+    ],
+    "effective_maps": 1963.0,
+    "maps": 1963,
+    "passes": 56,
+    "share": 0.028527763627101375,
+    "wilson_all_maps_95": [
+     0.02203399979506899,
+     0.03686320226520889
+    ],
+    "wilson_effective_95": [
+     0.02203399979506899,
+     0.03686320226520889
+    ]
+   },
+   "shoulder_at_null_peaks": {
+    "limit_peaks": 121,
+    "limit_share": 0.024793388429752067,
+    "peaks": 1093,
+    "share": 0.009149130832570906
+   }
+  }
+ },
+ "published_z": 4.483384237192215,
+ "sector86": "not run: wider86-bins.npz holds a cut of bins around the registered track and its controls, not a strip, so it holds no pixel for a center that reads none of the target's",
+ "seed": 40718,
+ "seed_source": {
+  "experiment": "po175-map-null",
+  "flag": "--seed",
+  "script": "docs/evidence/tess-tglc-star-model/po175_map_null.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json#2"
+  ]
+ }
+}
