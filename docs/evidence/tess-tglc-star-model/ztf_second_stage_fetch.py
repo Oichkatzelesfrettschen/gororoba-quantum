@@ -85,6 +85,15 @@ class Budget:
                 raise SystemExit(f"{self.spent} bytes held and {self.asked + most} asked for would pass {self.ceiling}")
             self.asked += most
 
+    def note(self, began: float, kind: str, reason: str) -> None:
+        """One attempt: its start, its kind, its answer and its seconds; a refusal slows the pace of all."""
+        self.pace.answered(reason != "503")
+        with self.lock:
+            if reason not in ("200", "404"):
+                self.retried[reason] += 1
+            with self.manifest.with_name("attempts.tsv").open("a") as handle:
+                handle.write(f"{began:.2f}\t{kind}\t{reason}\t{time.time() - began:.2f}\n")
+
     def settle(self, most: int, row: dict[str, str]) -> None:
         with self.lock:
             self.asked -= most
@@ -129,20 +138,18 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
     reason = ""
     for attempt in range(TRIES):
         budget.pace.wait()
+        began = time.time()
         try:
             body, digest = stack.get(url, timeout=60), ""
-            budget.pace.answered(True)
+            reason = "200"
         except urllib.error.HTTPError as error:
-            if error.code != 404:
-                reason = f"HTTP {error.code}"
-                budget.retried[reason] += 1
-                budget.pace.answered(False)
-                time.sleep(WAIT_S * attempt + 2.0)
-                continue
             body, digest = b"", "absent"
+            reason = str(error.code)
+            error.close()
         except OSError as error:
-            reason = repr(error)
-            budget.retried[type(error).__name__] += 1
+            reason = type(error).__name__
+        budget.note(began, "psf" if most == PSF_BYTES else "cutout", reason)
+        if reason not in ("200", "404"):
             time.sleep(WAIT_S * attempt + 2.0)
             continue
         if body and not body.startswith(b"SIMPLE  ="):

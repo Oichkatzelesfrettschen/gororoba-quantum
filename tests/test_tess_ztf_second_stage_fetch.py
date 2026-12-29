@@ -66,7 +66,7 @@ class Fetch(unittest.TestCase):
             mock.patch.object(zf.time, "sleep"),
         ):
             self.assertEqual(self.one(budget, "a"), "new")
-        self.assertEqual(budget.retried, {"HTTP 503": 1, "TimeoutError": 1})
+        self.assertEqual(budget.retried, {"503": 1, "TimeoutError": 1})
 
     def test_the_pace_spaces_requests_and_follows_the_answers(self) -> None:
         clock = [100.0]
