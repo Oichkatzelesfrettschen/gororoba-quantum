@@ -61,5 +61,9 @@ The Advisor read the head that resolved the second reader.
 | "Vector lanes" is an inference; the FFT functions were not imported by name | Fixed |
 | The planted runs of the filter drop span a merge of main | Boundary: the merge touched `tess/blind_search.py`; after it, one source planted alone reads z 3.2812 against the recorded 3.2814 of all 19, and the target replays exactly |
 
+After the hosted request, ten Haiku agents checked the new text against the records and ran follow-up computations. Four statements changed: the wording of
+the H-alpha cut, the file that holds the quasar error, the FFT length counts (now all 182 lengths), and the chance maximum, whose
+independent count is now measured. Findings that misread a source were refuted against it.
+
 The first reader's wrapper reported a changed tree. The change was a branch entry that another session wrote to the shared git configuration;
 the reviewed files were unchanged.

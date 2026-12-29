@@ -63,7 +63,7 @@ quadrature for the part that spectra with one template share.
 ## Thresholds without flagged sky fibers
 
 The analyzer needs a gain in chi-square of 48.8 for a star, 136.7 for a galaxy and 154.5 for a quasar
-(`gororoba_quantum/spectra/calibration.json`, [unflagged-calibration.json](unflagged-calibration.json) with the quasar error above). The third run had set 163.3, 178.9 and
+(`gororoba_quantum/spectra/calibration.json`, which holds the thresholds of [unflagged-calibration.json](unflagged-calibration.json) and the quasar error above). The third run had set 163.3, 178.9 and
 213.5 on 4000 sky fibers, 7 of which carry the survey's flag for a bad sky fiber.
 
 **What the flag means.** BADSKYFIBER, bit 7 of the pixel masks, reads "Sky fiber shows extreme residuals" in the survey's

@@ -107,7 +107,8 @@ median lies below their root mean square. `energy_scatter.py` tests this on fres
 
 The stated errors are right on average at these exposures, and the code keeps them. They are not right for every draw. In the
 quarter of draws with the smallest stated errors the root mean square is 0.93 of their scatter, and in the quarter with the largest 1.08 (`quarters_of_stated_error`). At four times the exposure the quarters read 0.97 to 1.02. The error from the profile of the statistic reads 1.07 of the scatter at the planted exposure, and
-one of its 4000 values does not exist and is left out; S4 compares medians and does not test that tail. The median lies within 15 percent of the scatter on these
+one of its 4000 values does not exist and is left out; S4 compares medians and does not test that tail. Without the six draws whose profile error exceeds 1.5
+times the stated one, the ratio is 1.04; in the missing draw the statistic does not rise by one within eight stated errors (exploratory). The median lies within 15 percent of the scatter on these
 draws, but the expected value sits near that line, and a new seed can fall on either side. E1 stays failed on its own draws. At half the exposure the
 root-mean-square ratio is 0.88 (exploratory), so a fainter line states too small an error.
 

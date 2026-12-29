@@ -121,7 +121,7 @@ that one ordered rotation cannot follow. Spaxels with H-alpha below three times 
 
 - Two of five items hold (10214-12704 and 10217-1902) and three fail. No galaxy is called T.
 - In 10213-6102, 10214-12704 and 10217-1902 the disagreement of the tanh fits rests on gas velocities at spaxels where
-  H-alpha is not detected: 85, 99 and 93 percent of the spaxels they used. The stars of 10213-6102 and 10217-1902 turn in
+  H-alpha lies below three times its error: 85, 99 and 93 percent of the spaxels they used. The stars of 10213-6102 and 10217-1902 turn in
   good order (odd share 0.997 and 0.970).
 - A deeper H-alpha cube decides the three undecided galaxies.
 - 10214-12704 is D on the stars alone, which the prediction calls weak evidence: 7 of 32 agreeing galaxies fail that way.

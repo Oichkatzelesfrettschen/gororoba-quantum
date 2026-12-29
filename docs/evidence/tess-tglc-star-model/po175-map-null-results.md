@@ -70,8 +70,9 @@ The peak reads z 4.48 at 1.0, 4.0 px. No flag fires on it.
 | moving object | undecided | it needs every other cause rejected |
 
 - **The rejection of a chance maximum does not stand on its own.** It counts all 430 maps as independent, a figure taken from the passes of
-  the rank rule. Neighboring maps share sky and controls, and the count was not measured for their heights. The same formula with
-  95 percent of the maps gives an upper end of 0.051, and one more map at 4.48 has the same effect. We read this cause as open: the peak is a rare maximum, about one map in 200.
+  the rank rule. Neighboring maps share sky and controls. For the heights at 4.48, 4.0 and 3.5 in sector 59 the block bootstrap also finds no fewer than
+  430 independent maps, with slabs of 120, 240 and 480 px (exploratory). The margin is still one map: 3 at 4.48 would move the
+  cause to undecided, and the crop maps of both sectors together (5 of 624) give an upper end of 0.055. We read this cause as open: the peak is a rare maximum, about one map in 200.
 - The rule rejects static structure when one of its three flags has a caught control. Only a ridge along y is tested in fact.
 - Four cause plants are missed. `star`, `jitter` and `static` do not fire their own flags on the real strip, though they did on synthetic
   noise. The filter takes out the constant part of the planted stars, so `star` and `jitter` leave the same score, 0.52. The `outside` plant fires its flag, but the
