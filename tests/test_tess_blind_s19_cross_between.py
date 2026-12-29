@@ -57,6 +57,10 @@ class BetweenTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cb.grid_of(Path(held))
 
+    def test_the_retained_summary_follows_from_its_tables(self) -> None:
+        out = Path(cb.__file__).parent / "blind-s19-cam3-ccd2/between-members"
+        self.assertEqual(cb.report(out), (out / "summary.txt").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

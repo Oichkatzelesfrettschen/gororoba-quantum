@@ -2,18 +2,21 @@
 
   blind_s19_cross_between.py between DIR OUT FLUX --seed qrng:<draw>#<index>
   blind_s19_cross_between.py midpoint DIR OUT
+  blind_s19_cross_between.py report OUT [--check]
 
 DIR is a stand-in of blind_s19_cross_standin.py. Its members stand on a regular grid of four orbit terms. `between`
 draws 16 points inside that grid, lays each body on the track interpolated between the 16 corners of its cell, and
 injects it at one of the places of blind_s19_cross_search.py; a second copy of the cube takes the same flux at the
 same place on the member nearest to that track. Both are read as the forced read does. `midpoint` ranks the midpoint
 score of 16 members, without flux, among the same track's far places, forward and time reversed: at the family's own
-place and, for member k, at place k. The record is PREDICTIONS-blind-s19-cross-between.md.
+place and, for member k, at place k. `report` sums the retained tables of OUT into summary.txt, or compares them with
+it. The record is PREDICTIONS-blind-s19-cross-between.md.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import itertools
 import json
 import sys
@@ -27,6 +30,10 @@ import blind_s19_cross_search as cross  # noqa: E402
 import blind_s19_cross_standin as standin  # noqa: E402
 
 import qrng_seeds  # noqa: E402
+
+PEAK_ROWS = "anchor-row135"
+STANDINS = ("anchor-row5", "anchor-row85", PEAK_ROWS, "sector20-row5", "sector20-row85", "sector20-dense-row85")
+FLUXES = (0.26, 0.4, 0.5)
 
 
 def grid_of(directory: Path) -> tuple[int, ...]:
@@ -95,6 +102,43 @@ def midpoint_cmd(directory: Path, out: Path) -> None:
     print(f"{directory.name}: written")
 
 
+def report(out: Path) -> str:
+    def rows(path: Path) -> list[dict[str, str]]:
+        with path.open() as handle:
+            return list(csv.DictReader(handle, delimiter="\t"))
+
+    lines, pairs, inside = [], [0, 0], 0
+    for name in STANDINS:
+        if name == PEAK_ROWS:
+            continue
+        ratios, gaps, counts = [], [], []
+        for flux in FLUXES:
+            held = rows(out / f"{name}-between-{flux:g}.tsv")
+            ratios += [float(r["score_between"]) / float(r["score_member"]) for r in held]
+            gaps += [float(r["gap_px"]) for r in held]
+            found = [sum(float(r[k]) <= cross.ALPHA for r in held) for k in ("p_between", "p_member")]
+            pairs = [a + b for a, b in zip(pairs, found, strict=True)]
+            counts.append(f"{flux:.2f} e/s {found[0]} and {found[1]}")
+        lines.append(
+            f"{name}: score ratio {np.median(ratios):.4f} ({min(ratios):.3f} to {max(ratios):.3f}), "
+            f"gap {np.median(gaps):.3f} px (largest {max(gaps):.3f}); of 16 between and on members: {', '.join(counts)}"
+        )
+    lines.append(f"all pairs: {pairs[0]} and {pairs[1]} at p at or below {cross.ALPHA}")
+    for way in ("forward", "reverse"):
+        low = total = 0
+        for name in STANDINS:
+            held = [r for r in rows(out / f"{name}-midpoint.tsv") if r["direction"] == way]
+            own = [float(r["p_low"]) for r in held if r["dx"] == r["dy"] == "0"]
+            moved = [float(r["p_low"]) for r in held if (r["dx"], r["dy"]) != ("0", "0")]
+            middle = float(np.median(own))
+            inside += 0.05 <= middle <= 0.95
+            low, total = low + sum(p <= 0.05 for p in moved), total + len(moved)
+            lines.append(f"{way} {name}: own place, median rank {middle:.3f} ({min(own):.3f} to {max(own):.3f})")
+        lines.append(f"{way}: {low} of {total} displaced ranks at or below 0.05")
+    lines.append(f"own-place medians between 0.05 and 0.95: {inside} of {2 * len(STANDINS)}")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -105,7 +149,18 @@ def main() -> None:
         if name == "between":
             s.add_argument("flux", type=float)
             qrng_seeds.add_seed_argument(s, "--seed", required=True, help="qrng:<draw>#<index> of the 16 points")
+    r = sub.add_parser("report")
+    r.add_argument("out", type=Path)
+    r.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.cmd == "report":
+        text = report(args.out)
+        if not args.check:
+            (args.out / "summary.txt").write_text(text)
+        elif (args.out / "summary.txt").read_text() != text:
+            raise SystemExit("summary.txt differs from its recomputation")
+        print(text, end="")
+        return
     if args.cmd == "midpoint":
         midpoint_cmd(args.dir, args.out)
         return
