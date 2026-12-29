@@ -341,6 +341,8 @@ See [Kingston circuit archives and IBM imports](runbooks/python-style-and-librar
 
 The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and exploratory preparation timings.
 
+[Template scans, count files and moving-source maps](runbooks/python-style-and-libraries.md#template-scans-count-files-and-moving-source-maps) covers repeated FFTs, image gathers, FITS files and slow archives, with the cases where a faster form changes the last bits.
+
 Climb in this order and stop at the first rung that meets the budget.
 
 1. **Measure.** `py-spy record` for Python stacks, `perf` for native code,

@@ -1,14 +1,15 @@
 """Calibration layer: class thresholds, template velocity offsets and the stated redshift error.
 
-`calibration.json` is written by docs/evidence/spectra-layers/unflagged_sky.py: the thresholds hold for sky fibers
-without the survey's BADSKYFIBER flag, and the rest comes from sky_and_repeats.py there. An offset is the measured minus
+`calibration.json` is written by docs/evidence/spectra-layers/quasar_pairs.py ship: the thresholds of unflagged_sky.py
+hold for sky fibers without the survey's BADSKYFIBER flag, the quasar error is that of quasar_pairs.py, and the rest
+comes from sky_and_repeats.py there. An offset is the measured minus
 the reference velocity, so the stated redshift is the measured one with the offset taken off.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,6 +28,7 @@ class Calibration:
     unmeasured: dict[str, float]  # class: error added for a template without a measured offset, km/s
     scale: dict[str, float]  # class: factor on the statistical error
     floor: dict[str, float]  # class: error added in quadrature, km/s
+    mismatch: dict[str, float] = field(default_factory=dict)  # class: scatter of an object against its template, km/s
 
 
 @dataclass(frozen=True)
@@ -49,7 +51,14 @@ class Stated:
 
 def parse(record: dict) -> Calibration:
     offsets = {name: (row["kms"], row["error_kms"]) for name, row in record["offsets"].items()}
-    return Calibration(record["detect"], offsets, record["unmeasured_kms"], record["scale"], record["floor_kms"])
+    return Calibration(
+        record["detect"],
+        offsets,
+        record["unmeasured_kms"],
+        record["scale"],
+        record["floor_kms"],
+        record.get("mismatch_kms", {}),
+    )
 
 
 @lru_cache(maxsize=1)
@@ -63,7 +72,8 @@ def stated(fit: Fit, calibration: Calibration | None = None) -> Stated:
     offset, common = used.offsets.get(fit.template, (0.0, used.unmeasured[fit.kind]))
     statistical = C_KMS * fit.z_error / (1 + fit.z)
     random = float(np.hypot(used.scale[fit.kind] * statistical, used.floor[fit.kind]))
-    return Stated((1 + fit.z) / (1 + offset / C_KMS) - 1, random, common)
+    shared = float(np.hypot(common, used.mismatch.get(fit.kind, 0.0)))
+    return Stated((1 + fit.z) / (1 + offset / C_KMS) - 1, random, shared)
 
 
 def pair_difference(

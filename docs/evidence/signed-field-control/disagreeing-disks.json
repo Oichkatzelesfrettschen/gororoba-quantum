@@ -1,0 +1,446 @@
+{
+ "galaxies": [
+  {
+   "axis_difference_deg": 32.0,
+   "combined_spread_deg": 20.223748416156685,
+   "gas": {
+    "amplitude_kms": 211.243190233699,
+    "beams": 5.224653589525504,
+    "entered": 0.4527027027027027,
+    "extreme_place": {
+     "centroid_pa_deg": 304.4533110306791,
+     "median_radius_arcsec": 4.035724212347843
+    },
+    "extreme_share": 0.02027027027027027,
+    "failed": [],
+    "median_dispersion_kms": 152.4027274230852,
+    "odd_share": 0.7623773134109586,
+    "pa_deg": 17.0,
+    "pixels": 148,
+    "residual_ratio": 0.39652884607103006,
+    "scatter_kms": 83.76401846373176,
+    "share_dispersion_past_250_kms": 0.35135135135135137,
+    "short": [
+     "beams",
+     "annuli"
+    ],
+    "splits_deg": {
+     "annulus_0": 357.0,
+     "annulus_1": null,
+     "annulus_2": null,
+     "even": 9.0,
+     "inner": 9.0,
+     "odd": 17.0,
+     "outer": null
+    },
+    "spread_deg": 20.0,
+    "twist_deg": null,
+    "vsys_kms": -19.901790151424937,
+    "without_signal_cut": {
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "twist"
+     ],
+     "pa_deg": 196.0,
+     "pixels": 965,
+     "short": []
+    }
+   },
+   "plateifu": "10213-6102",
+   "stellar": {
+    "amplitude_kms": 194.46133967303481,
+    "beams": 21.322234919414893,
+    "entered": 0.9172185430463576,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [],
+    "median_dispersion_kms": 162.71356964111328,
+    "odd_share": 0.9972093653161824,
+    "pa_deg": 345.0,
+    "pixels": 604,
+    "residual_ratio": 0.041407145900509784,
+    "scatter_kms": 8.052089063849944,
+    "share_dispersion_past_250_kms": 0.0016556291390728477,
+    "short": [],
+    "splits_deg": {
+     "annulus_0": 345.0,
+     "annulus_1": 345.0,
+     "annulus_2": 348.0,
+     "even": 345.0,
+     "inner": 345.0,
+     "odd": 345.0,
+     "outer": 345.0
+    },
+    "spread_deg": 3.0,
+    "twist_deg": 3.0,
+    "vsys_kms": 25.096959548844033,
+    "without_signal_cut": {
+     "failed": [],
+     "pa_deg": 346.0,
+     "pixels": 990,
+     "short": []
+    }
+   },
+   "verdict": "undecided",
+   "why": [
+    "gas:beams",
+    "gas:annuli"
+   ],
+   "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+  },
+  {
+   "axis_difference_deg": null,
+   "combined_spread_deg": null,
+   "gas": {
+    "beams": 0.6354310000243392,
+    "failed": [],
+    "median_dispersion_kms": 0.0,
+    "pa_deg": null,
+    "pixels": 18,
+    "share_dispersion_past_250_kms": 0.05555555555555555,
+    "short": [
+     "beams"
+    ],
+    "without_signal_cut": {
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "twist"
+     ],
+     "pa_deg": 5.0,
+     "pixels": 2502,
+     "short": []
+    }
+   },
+   "plateifu": "10214-12704",
+   "stellar": {
+    "amplitude_kms": 50.868359648921576,
+    "beams": 43.774135557232256,
+    "entered": 0.7975806451612903,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [
+     "odd_share",
+     "twist"
+    ],
+    "median_dispersion_kms": 286.88951110839844,
+    "odd_share": 0.6304665965135846,
+    "pa_deg": 98.0,
+    "pixels": 1240,
+    "residual_ratio": 0.4628649575491613,
+    "scatter_kms": 23.545181129493553,
+    "share_dispersion_past_250_kms": 0.8774193548387097,
+    "short": [],
+    "splits_deg": {
+     "annulus_0": 130.0,
+     "annulus_1": 98.0,
+     "annulus_2": 220.0,
+     "even": 98.0,
+     "inner": 99.0,
+     "odd": 99.0,
+     "outer": 96.0
+    },
+    "spread_deg": 122.0,
+    "twist_deg": 122.0,
+    "vsys_kms": 15.633293318955166,
+    "without_signal_cut": {
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "twist"
+     ],
+     "pa_deg": 274.0,
+     "pixels": 2596,
+     "short": []
+    }
+   },
+   "verdict": "D",
+   "why": [
+    "stellar:odd_share",
+    "stellar:twist"
+   ]
+  },
+  {
+   "axis_difference_deg": 92.0,
+   "combined_spread_deg": 16.15549442140351,
+   "gas": {
+    "amplitude_kms": 34.934767723046626,
+    "beams": 13.308748467437074,
+    "entered": 0.8196286472148541,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [
+     "odd_share",
+     "residual_ratio"
+    ],
+    "median_dispersion_kms": 89.8665264639804,
+    "odd_share": 0.5537669948669579,
+    "pa_deg": 343.0,
+    "pixels": 377,
+    "residual_ratio": 0.5304223317045218,
+    "scatter_kms": 18.53018095321426,
+    "share_dispersion_past_250_kms": 0.005305039787798408,
+    "short": [],
+    "splits_deg": {
+     "annulus_0": 358.0,
+     "annulus_1": 344.0,
+     "annulus_2": 343.0,
+     "even": 343.0,
+     "inner": 350.0,
+     "odd": 348.0,
+     "outer": 343.0
+    },
+    "spread_deg": 15.0,
+    "twist_deg": 15.0,
+    "vsys_kms": -15.613526164685767,
+    "without_signal_cut": {
+     "failed": [
+      "odd_share",
+      "residual_ratio"
+     ],
+     "pa_deg": 343.0,
+     "pixels": 377,
+     "short": []
+    }
+   },
+   "plateifu": "10215-1902",
+   "stellar": {
+    "amplitude_kms": 85.31617946730684,
+    "beams": 9.28435237914045,
+    "entered": 0.9315589353612167,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [],
+    "median_dispersion_kms": 66.27498626708984,
+    "odd_share": 0.9782216860267229,
+    "pa_deg": 251.0,
+    "pixels": 263,
+    "residual_ratio": 0.05272629850008962,
+    "scatter_kms": 4.498406345480437,
+    "share_dispersion_past_250_kms": 0.0,
+    "short": [],
+    "splits_deg": {
+     "annulus_0": 252.0,
+     "annulus_1": 245.0,
+     "annulus_2": 254.0,
+     "even": 251.0,
+     "inner": 250.0,
+     "odd": 251.0,
+     "outer": 253.0
+    },
+    "spread_deg": 6.0,
+    "twist_deg": 9.0,
+    "vsys_kms": -18.77716277158137,
+    "without_signal_cut": {
+     "failed": [
+      "odd_share"
+     ],
+     "pa_deg": 250.0,
+     "pixels": 377,
+     "short": []
+    }
+   },
+   "verdict": "D",
+   "why": [
+    "gas:odd_share",
+    "gas:residual_ratio"
+   ]
+  },
+  {
+   "axis_difference_deg": 35.0,
+   "combined_spread_deg": 179.6941846582688,
+   "gas": {
+    "amplitude_kms": 43.39649917651771,
+    "beams": 12.920429786175427,
+    "entered": 0.24863387978142076,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [
+     "odd_share",
+     "residual_ratio"
+    ],
+    "median_dispersion_kms": 85.51083759143154,
+    "odd_share": 0.5334651529068959,
+    "pa_deg": 35.0,
+    "pixels": 366,
+    "residual_ratio": 0.8761995730872588,
+    "scatter_kms": 38.023994051946396,
+    "share_dispersion_past_250_kms": 0.05737704918032787,
+    "short": [
+     "entered",
+     "annuli"
+    ],
+    "splits_deg": {
+     "annulus_0": 4.0,
+     "annulus_1": null,
+     "annulus_2": null,
+     "even": 218.0,
+     "inner": 35.0,
+     "odd": 6.0,
+     "outer": null
+    },
+    "spread_deg": 177.0,
+    "twist_deg": null,
+    "vsys_kms": -161.95111060107953,
+    "without_signal_cut": {
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "twist"
+     ],
+     "pa_deg": 344.0,
+     "pixels": 739,
+     "short": []
+    }
+   },
+   "plateifu": "10215-6101",
+   "stellar": {
+    "amplitude_kms": 150.1558188837614,
+    "beams": 16.90952422835527,
+    "entered": 0.4196242171189979,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [],
+    "median_dispersion_kms": 141.11004638671875,
+    "odd_share": 0.9593998894412802,
+    "pa_deg": 0.0,
+    "pixels": 479,
+    "residual_ratio": 0.17202512996620264,
+    "scatter_kms": 25.830574258660643,
+    "share_dispersion_past_250_kms": 0.018789144050104383,
+    "short": [],
+    "splits_deg": {
+     "annulus_0": 6.0,
+     "annulus_1": 27.0,
+     "annulus_2": 31.0,
+     "even": 28.0,
+     "inner": 0.0,
+     "odd": 0.0,
+     "outer": 31.0
+    },
+    "spread_deg": 31.0,
+    "twist_deg": 25.0,
+    "vsys_kms": -10.494260603790835,
+    "without_signal_cut": {
+     "failed": [],
+     "pa_deg": 28.0,
+     "pixels": 750,
+     "short": []
+    }
+   },
+   "verdict": "undecided",
+   "why": [
+    "gas:entered",
+    "gas:annuli",
+    "gas:odd_share",
+    "gas:residual_ratio"
+   ],
+   "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+  },
+  {
+   "axis_difference_deg": null,
+   "combined_spread_deg": null,
+   "gas": {
+    "beams": 0.9178452749670579,
+    "failed": [],
+    "median_dispersion_kms": 272.3543873434663,
+    "pa_deg": null,
+    "pixels": 26,
+    "share_dispersion_past_250_kms": 0.5384615384615384,
+    "short": [
+     "beams"
+    ],
+    "without_signal_cut": {
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "extreme_share",
+      "twist"
+     ],
+     "pa_deg": 313.0,
+     "pixels": 363,
+     "short": []
+    }
+   },
+   "plateifu": "10217-1902",
+   "stellar": {
+    "amplitude_kms": 82.28602760986624,
+    "beams": 11.155350264984241,
+    "entered": 0.8955696202531646,
+    "extreme_place": null,
+    "extreme_share": 0.0,
+    "failed": [],
+    "median_dispersion_kms": 160.05745697021484,
+    "odd_share": 0.9699185166784159,
+    "pa_deg": 213.0,
+    "pixels": 316,
+    "residual_ratio": 0.09502384600785635,
+    "scatter_kms": 7.8191348161981455,
+    "share_dispersion_past_250_kms": 0.0,
+    "short": [],
+    "splits_deg": {
+     "annulus_0": 212.0,
+     "annulus_1": 214.0,
+     "annulus_2": 217.0,
+     "even": 213.0,
+     "inner": 212.0,
+     "odd": 213.0,
+     "outer": 215.0
+    },
+    "spread_deg": 4.0,
+    "twist_deg": 5.0,
+    "vsys_kms": 18.404083788416177,
+    "without_signal_cut": {
+     "failed": [],
+     "pa_deg": 215.0,
+     "pixels": 377,
+     "short": []
+    }
+   },
+   "verdict": "undecided",
+   "why": [
+    "gas:beams"
+   ],
+   "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+  }
+ ],
+ "summary": {
+  "10213-6102": {
+   "verdict": "undecided",
+   "why": [
+    "gas:beams",
+    "gas:annuli"
+   ]
+  },
+  "10214-12704": {
+   "verdict": "D",
+   "why": [
+    "stellar:odd_share",
+    "stellar:twist"
+   ]
+  },
+  "10215-1902": {
+   "verdict": "D",
+   "why": [
+    "gas:odd_share",
+    "gas:residual_ratio"
+   ]
+  },
+  "10215-6101": {
+   "verdict": "undecided",
+   "why": [
+    "gas:entered",
+    "gas:annuli",
+    "gas:odd_share",
+    "gas:residual_ratio"
+   ]
+  },
+  "10217-1902": {
+   "verdict": "undecided",
+   "why": [
+    "gas:beams"
+   ]
+  }
+ }
+}
