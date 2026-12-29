@@ -308,7 +308,8 @@ def place(tno2: Path, folder: Path) -> dict[str, Any]:
         (target / "ephem.json").write_text(ff.moved_table(body, sky))
         tf.plan(folder)
         _, probe_corner, probe_wcs = tf.ccd_member(target / "probe.zip", SECTOR, ccd)
-        got = ff.detector(probe_wcs, probe_corner, *tf.ephemeris(target / "ephem.json"), t)
+        moved_times, moved = tf.ephemeris(target / "ephem.json")
+        got = ff.detector(probe_wcs, probe_corner, moved_times, moved, t)
         miss = got - aim
         if np.abs(miss).max() <= ff.TOLERANCE:
             break
@@ -363,8 +364,7 @@ def field(folder: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray,
 def scan(folder: Path, target: Path) -> None:
     require(not target.exists(), f"{target} exists")
     a, t, xy, _, left, grid = field(folder)
-    arrays = scanned(a, t, xy, grid, left)
-    np.savez_compressed(target, **arrays)
+    np.savez_compressed(target, allow_pickle=False, **scanned(a, t, xy, grid, left))
 
 
 def remedies(folder: Path, target: Path) -> None:
@@ -416,10 +416,12 @@ def self_test() -> None:
     def band(c: float) -> float:
         return 2.0 if 973 <= c < 985 else -1.0 if 961 <= c < 973 or 985 <= c < 997 else 0.0
 
-    got = verdicts(table(band), shifts, columns)
-    require((got["SS-2"], got["SS-3"], got["SS-4"]) == ("band", "holds", "holds"), "a band is no band")
-    got = verdicts(table(lambda c: -1.0), shifts, columns)
-    require((got["SS-2"], got["SS-3"], got["SS-4"]) == ("scatter", "fails", "fails"), "scattered light is no scatter")
+    read = verdicts(table(band), shifts, columns)
+    require((read["SS-2"], read["SS-3"], read["SS-4"]) == ("band", "holds", "holds"), "a band is no band")
+    read = verdicts(table(lambda c: -1.0), shifts, columns)
+    require(
+        (read["SS-2"], read["SS-3"], read["SS-4"]) == ("scatter", "fails", "fails"), "scattered light is no scatter"
+    )
     require(verdicts(table(lambda c: band(c) - 0.3), shifts, columns)["SS-2"] == "mixed", "a mixture is not mixed")
     one_side = verdicts(table(lambda c: band(c) - (0.6 if c > 996 else 0.0)), shifts, columns)
     require(one_side["SS-2"] == "mixed", "a bias on one side alone reads as a band")
