@@ -1,0 +1,76 @@
+{
+ "10215-6101": [
+  {
+   "axis_deg": 320.0,
+   "interval_half_deg": 5.0,
+   "k_kms": 60.0,
+   "limit_kms": 60.0,
+   "rotation_gain": 9325.210139269255,
+   "tracer": "halpha",
+   "v0_kms": -60.0
+  },
+  {
+   "axis_deg": 0.0,
+   "interval_half_deg": 5.0,
+   "k_kms": 30.0,
+   "limit_kms": 100.0,
+   "rotation_gain": 626.8683401151493,
+   "tracer": "halpha",
+   "v0_kms": -100.0
+  },
+  {
+   "axis_deg": 105.0,
+   "interval_half_deg": 10.0,
+   "k_kms": 80.0,
+   "limit_kms": 300.0,
+   "rotation_gain": 678.7334448422162,
+   "tracer": "halpha",
+   "v0_kms": -180.0
+  },
+  {
+   "axis_deg": 105.0,
+   "interval_half_deg": 10.0,
+   "k_kms": 80.0,
+   "limit_kms": 600.0,
+   "rotation_gain": 678.7334448422162,
+   "tracer": "halpha",
+   "v0_kms": -180.0
+  },
+  {
+   "axis_deg": 245.0,
+   "interval_half_deg": 25.0,
+   "k_kms": 80.0,
+   "limit_kms": 60.0,
+   "rotation_gain": 112.26534023726936,
+   "tracer": "oiii",
+   "v0_kms": -60.0
+  },
+  {
+   "axis_deg": 220.0,
+   "interval_half_deg": 25.0,
+   "k_kms": 50.0,
+   "limit_kms": 100.0,
+   "rotation_gain": 12.334739182053227,
+   "tracer": "oiii",
+   "v0_kms": -100.0
+  },
+  {
+   "axis_deg": 115.0,
+   "interval_half_deg": 5.0,
+   "k_kms": 210.0,
+   "limit_kms": 300.0,
+   "rotation_gain": 36.143644493569354,
+   "tracer": "oiii",
+   "v0_kms": -300.0
+  },
+  {
+   "axis_deg": 115.0,
+   "interval_half_deg": 5.0,
+   "k_kms": 230.0,
+   "limit_kms": 600.0,
+   "rotation_gain": 36.92485974061151,
+   "tracer": "oiii",
+   "v0_kms": -320.0
+  }
+ ]
+}

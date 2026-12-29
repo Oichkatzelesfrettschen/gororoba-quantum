@@ -3,6 +3,7 @@
 High maxima of source-free maps are compared with planted sources of like height, and the sector 59 peak with both.
 
     read --calib CALIB --wide WIDE --out OUT --strip NAME    readings of every map, bare and planted; shape-NAME.tsv.gz
+    stars --calib CALIB --wide WIDE --out OUT                the blur of real stars on 59-1-4; star-blur.json
     judge --out OUT                                          shape.json from the retained tables
     check --out OUT                                          the recorded shape.json from the retained tables
 """
@@ -34,6 +35,7 @@ SHAPE_AXIS = np.arange(-2.0, 2.01, 0.25)
 SHAPE_RADIUS = 1.75
 SEGMENTS = 6
 NEAR_PEAK = (4.2, 4.8)
+STAR_FLUX = (300.0, 6000.0)
 SECTORS = ("59-1-4", "73-1-3", "86-1-4")
 FEATURES = ("drift_px", "drift_gain", "fade", "bin_dispersion", "segment_dispersion", "shape_misfit", "shape_width")
 
@@ -147,6 +149,37 @@ def read_cmd(calib: Path, wide: Path, out: Path, name: str) -> None:
     print(f"{name}: {len(items)} maps, {time.perf_counter() - start:.0f} s", flush=True)
 
 
+def star_blur(image: np.ndarray) -> dict[str, float]:
+    """Sigma and light share of a round Gaussian fitted to the isolated, unsaturated stars of a median image."""
+    from scipy.optimize import least_squares
+
+    y, x = np.mgrid[-3:4, -3:4]
+    found = []
+    for j in range(6, image.shape[0] - 6):
+        for i in range(6, image.shape[1] - 6):
+            patch = image[j - 5 : j + 6, i - 5 : i + 6]
+            top = image[j, i] - np.median(patch)
+            if image[j, i] != patch.max() or not STAR_FLUX[0] < top < STAR_FLUX[1]:
+                continue
+            ring = patch.copy()
+            ring[2:9, 2:9] = -np.inf
+            if ring.max() - np.median(patch) > 0.05 * top:
+                continue
+            core = image[j - 3 : j + 4, i - 3 : i + 4]
+
+            def misfit(p: np.ndarray, core: np.ndarray = core, top: float = top) -> np.ndarray:
+                model = p[4] + p[0] * np.exp(-((x - p[1]) ** 2 + (y - p[2]) ** 2) / (2 * p[3] ** 2))
+                return np.asarray((model - core).ravel() / top)
+
+            start = (np.ptp(core), 0.0, 0.0, 0.8, core.min())
+            fit = least_squares(misfit, start, x_scale=(top, 1.0, 1.0, 1.0, top)).x
+            light = (patch - np.median(np.concatenate([patch[0], patch[-1]]))).sum()
+            found.append((abs(fit[3]), fit[0] * 2 * np.pi * fit[3] ** 2 / light))
+    table = np.array(found)
+    middle = np.median(table, 0)
+    return {"stars": len(table), "sigma_px": float(middle[0]), "light_in_core": float(middle[1])}
+
+
 def area(chance: np.ndarray, planted: np.ndarray) -> float:
     """The chance that a planted source reads above a chance maximum, ties counted half."""
     apart = planted[None] - chance[:, None]
@@ -241,7 +274,7 @@ def combined(out: Path) -> dict[str, Any] | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("read", "judge", "check"))
+    parser.add_argument("command", choices=("read", "stars", "judge", "check"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--calib", type=Path)
     parser.add_argument("--wide", type=Path)
@@ -249,6 +282,11 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "read":
         read_cmd(args.calib, args.wide, args.out, args.strip)
+        return
+    if args.command == "stars":
+        image = np.nanmedian(mn.load(args.calib, args.wide, "59-1-4").cube(), 0)
+        ps.write_json(args.out / "star-blur.json", star_blur(image))
+        print((args.out / "star-blur.json").read_text())
         return
     found = mn.finite(judge(args.out))
     if args.command == "judge":

@@ -15,7 +15,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `held_inclination.py`, `PREDICTION-held-inclination.md`, `held_record.json`: the same galaxies with the inclination held.
 - `kinematic_axis.py`, `PREDICTION-disagreeing-disks.md`, `axis-calibration.json`, `disagreeing-disks.json`: the axis without a disk model, and the five galaxies that agree under no fit.
 - `line_cut.py`, `PREDICTION-line-cut.md`, `line-cut-open.json`, `line-cut-short.json`: the gas verdict when any strong line carries the detection, and the depth it needs.
-- `side_spectra.py`, `PREDICTION-side-spectra.md`, `side-spectra-{halpha,oiii}-{controls,short}.json`: the gas axis from summed spectra of the public cubes.
+- `side_spectra.py`, `PREDICTION-side-spectra.md`, `side-spectra-{halpha,oiii}-{controls,short}.json`, `side-spectra-systemic.json`, `side-spectra-channels.json`, `cubes-sha256.txt`: the gas axis from summed spectra of the public cubes.
 - `archive_search.py`, `archive-search.json`: the search for deeper cubes of three galaxies, with a control per archive.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
@@ -149,8 +149,8 @@ position it is known to cover; an answer counts only when the control returns ro
 query). Zero rows for all three: ESO raw data (MUSE, SINFONI, KMOS, VIMOS, FLAMES, ERIS, X-shooter), Gemini through CADC (GMOS,
 NIFS, GNIRS), CFHT through CADC (SITELLE, OASIS), Keck (KCWI, OSIRIS) and SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS). MAST lists
 the MaNGA cubes alone for 10213-6102 and 10215-6101 and timed out for 10217-1902. MaNGA observed each galaxy on one plate, so no repeat adds depth. Not
-searched: the GTC, Calar Alto and ING archives, whose services gave no usable answer, and CDS. OpenAlex finds no work that names one of
-the three.
+searched: the GTC, Calar Alto and ING archives, whose services gave no usable answer, and CDS. A control shows that the archive answers, and
+covers only the instruments present at its own place: VIMOS, FLAMES and ERIS at ESO, GMOS-S, OASIS, TIGER and PFS returned no row there either.
 
 **A detection in any strong line changes no verdict.** The DAP gives all lines of a spaxel one velocity, so the H-alpha cut
 tests one line while the velocity rests on all. `line_cut.py` keeps a spaxel when H-alpha, [N II] 6585 or [O III] 5008
@@ -166,6 +166,8 @@ reaches three times its error ([PREDICTION-line-cut.md](PREDICTION-line-cut.md),
 
 **Summed spectra keep the light the cut throws away, and still decide none.** `side_spectra.py` takes the starlight off the public cubes, sums the rest in eight wedges and fits one rotation to all of
 them ([PREDICTION-side-spectra.md](PREDICTION-side-spectra.md), with its amendments). On 8 of 8 control galaxies the axis lies within 13 degrees of the map gas axis, in H-alpha and in [O III] alike.
+The full rule is stricter than that comparison: it gives D to 6 of 8 controls in [O III] and to none in H-alpha, where 7 fits miss the limit of 2 in chi-square per channel, since a Gaussian does not describe very bright lines, and the stars of the eighth fail their checks. That limit was added after
+the three spectra had been seen, so an H-alpha verdict of "undecided" says little by itself. The reasons below stand without it.
 
 | Galaxy | H-alpha and [N II] | [O III] | What the spectra show |
 | --- | --- | --- | --- |
@@ -173,10 +175,11 @@ them ([PREDICTION-side-spectra.md](PREDICTION-side-spectra.md), with its amendme
 | 10215-6101 | undecided, the fit fails (3.8 per channel) | T by the rule, not used | the gas shines on one side; the axis follows the systemic velocity assumed |
 | 10217-1902 | undecided, the speed stops at 400 km/s | no rotation (gain 2.3) | a faint line without a direction |
 
-- **10213-6102: night sky in place of gas.** Its excess lies at 6973 and 6981 Å, where the noise is 1.4 and 1.7 times the usual, and is as strong in the outer spaxels as in the inner ones. Of its 148 spaxels above the H-alpha cut 58 percent have their
-  velocity on such a channel, against 30 percent of the channels. The prediction asked for more than twice that share and fails by a hair (W-7). [O III] shows no line in any wedge. The gas axis of the maps, 17 degrees, is no evidence of rotating gas.
-- **10215-6101: the T of [O III] is no measurement.** Its systemic velocity stops at the end of its range (-300 km/s), a case the rule guards for the speed and not for the center. With the center held to 60, 100 or 600 km/s of the stars the axis reads 245, 220 or 115
-  degrees, and 320, 0 or 105 in H-alpha (exploratory). W-9 fails by the letter.
+- **10213-6102: night sky in place of gas.** Its excess lies at 6973 and 6981 Å, where the noise is 1.4 and 1.7 times the usual, and is as strong in the outer spaxels as in the inner ones. At the wavelength of the stars' own H-alpha, 6987 to 6990 Å, neither shows an
+  excess (`side-spectra-channels.json`). [O III] shows no line in any wedge. W-7 fails: 58 percent of its 148 spaxels lie on channels with raised noise, against 30 percent of the channels, less than the factor of two predicted. That count is a poor test, since the light of bright gas raises the noise as well, and three controls
+  exceed the factor. The gas axis of the maps, 17 degrees, is no evidence of rotating gas.
+- **10215-6101: the T of [O III] is no measurement.** Nor would the T that H-alpha gives without the limit on chi-square. Gas on one side cannot separate its systemic velocity from its rotation. With the center held to 60, 100 or 600 km/s of the stars the axis reads 245, 220 or 115
+  degrees, and 320, 0 or 105 in H-alpha (`side-spectra-systemic.json`, exploratory). The two lines agree on 105 to 115 degrees only when the gas moves 180 to 320 km/s against the stars as a whole. The rule guards the end of the range for the speed and not for the center. W-9 fails by the letter.
 - **Where the gas of 10215-6101 is bright it moves with the stars** (exploratory): -100 and -120 km/s in the wedges at 90 and 135 degrees, against -78 and -109 for the stars. In the wedge at 45 degrees it reads -220 in H-alpha and -280 in [O III], against +245 for the stars. That wedge is
   the place to look for a second stream.
 

@@ -10,7 +10,7 @@ passes 214 of 4,000 maps (5.4 percent, 4.7 to 6.1). The sector 86 pass of 2018 P
 ## Why a separate run was needed
 
 The two tiles kept from the earlier reading are one box of 128 by 64 px around the track. No map in it avoids the pixels of the target. The strip of
-CCD 1-4 that holds the track was streamed from the TESS archive (213 by 248 px, 11,207 frames, 7,378 of them accepted), and 527 centers remain
+CCD 1-4 that holds the track was streamed from the TESS archive (2,048 by 248 px in 213 time bins from 11,207 frames, 7,378 of them accepted), and 527 centers remain
 once every center is dropped whose map or controls read a raw pixel of the target map.
 
 - **The strip repeats the retained reading.** The target box cut from it gives z 3.487085 against 3.487118, the same peak place, 2 controls reached and 111 bins.
@@ -38,6 +38,9 @@ the map inside the edge limit times 4/65. The controls of sector 86 lie 2 to 8 p
 | sectors 59 and 73 | 0.034 to 0.041 | 0.040 and 0.036 | 0.31 to 0.32 | 0.31 (30 of 96) |
 | sector 86 | 0.039 to 0.051 | 0.061 | 0.79 to 0.80 | 0.625 |
 
+- With no rim the share of maps that pass with no control above is a ratio of two areas: the part of the core that no control map holds, 48 px², over the union of all 65 maps, 1,204 px². The heights drop out.
+- **The one place the geometry misses is the edge of the core.** White noise passes 30 of 214 times at 3 px or more from the center in y, where the geometry allows hardly any. The rule checks the bins at the map centers alone, so
+  controls to the east read 100 to 104 bins where the target reads 111, and a crowded point can beat them. That moves the share with no control above from 0.79 to 0.66.
 - The two geometry figures of a row differ in the rim, 0.5 and 0 px, by which a maximum just outside a map still raises its border.
 - **Exchangeable ranks do not describe sector 86.** They give 4/65 times the share off the edge, 0.037, below the measured interval, and a quarter of the passes
   with no control above, where 20 of 32 are measured. In the crowded layout one higher point enters about ten controls at once and ends the pass, so
@@ -47,6 +50,7 @@ the map inside the edge limit times 4/65. The controls of sector 86 lie 2 to 8 p
 
 ## Limits
 
+- No map reads a pixel of the target map, yet 22 of the 527 filter boxes overlap the box of the target, so target pixels enter their 30 background modes. Without the 22 the rate is 30 of 505, 5.9 percent.
 - One CCD and one track shape. The 527 maps share pixels among themselves; the block bootstrap over 17 blocks gives 4.6 to 7.7 percent, narrower than the
   plain count, so the wider plain interval is reported.
 - "Source-free" means that no map reads the target. An unknown body in one of them would raise the rate.
