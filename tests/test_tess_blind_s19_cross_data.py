@@ -331,6 +331,73 @@ class OneRequestTest(unittest.TestCase):
 
 
 class StandInTest(unittest.TestCase):
+    def test_retained_projection_changes_the_pixels_but_preserves_the_bundle(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        import blind_s19_cross_standin as s
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            key = s.CANDIDATES[s.DEFAULT_CANDIDATE].anchor
+            directory = root / key
+            directory.mkdir()
+            cube = np.arange(2 * 80 * 140).reshape(2, 80, 140)
+            np.save(directory / "cube.npy", cube)
+            np.save(directory / "time.npy", [1.0, 2.0])
+            (directory / "origin.json").write_text('{"column0":7,"row0":5}')
+            params = np.array([[40.0, 1, 2, 3], [44.0, 4, 5, 6]])
+            path = directory / "family.npz"
+
+            def save(ids):
+                np.savez(path, member=ids, params=params)
+                family = {
+                    "master_members": 10,
+                    "t0_btjd": 1.5,
+                    "span_days": 1.0,
+                    "sha256": {key: cd.sha256_file(path)},
+                    "per_directory": {key: {"members": 2}},
+                }
+                (directory / "provenance.json").write_text(json.dumps({"family": family}))
+
+            save([9, 9])
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                s.retained_family(directory, 1.5, 1.0)
+            save([10, 0])
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                s.retained_family(directory, 1.5, 1.0)
+            save([9, 3])
+            with self.assertRaisesRegex(ValueError, "epoch"):
+                s.retained_family(directory, 1.25, 1.0)
+            xy = np.array([[[69.0, 4], [70, 5]], [[70, 4], [71, 5]]])
+            with (
+                mock.patch.object(s, "setup", return_value=(mock.Mock(t0=1.5, span=1.0), {key: None}, None)),
+                mock.patch.object(s, "tracks", return_value=(xy,)),
+                mock.patch.object(s, "horizons_table", return_value=(None, None, None)),
+                mock.patch.object(s, "sector_tracks", return_value=xy) as project,
+            ):
+                out = root / "run"
+                args = ["sector", tmp, tmp, str(out), "1", "20", "10", "12", "--retained"]
+                for extra in ("--retained", "--grid=1,1,1,1", "--column-offset=8", "--column-offset=-8"):
+                    with self.assertRaises(SystemExit):
+                        s.main([*args, extra])
+                with mock.patch.object(s, "setup", return_value=(mock.Mock(t0=1.5, span=2.0), {key: None}, None)):
+                    with self.assertRaisesRegex(ValueError, "span"):
+                        s.main([*args, "--column-offset=2"])
+                project.assert_not_called()
+                s.main([*args, "--column-offset=2"])
+                np.testing.assert_array_equal(project.call_args.args[1], params)
+                np.testing.assert_array_equal(np.load(out / "cube.npy"), cube[:, 1:78, 9:135])
+                self.assertEqual(json.loads((out / "origin.json").read_text()), {"column0": 16, "row0": 6})
+                with np.load(out / "family.npz") as z:
+                    np.testing.assert_array_equal(z["member"], [9, 3])
+                    np.testing.assert_array_equal(z["pixels"], s.centered(xy))
+                with self.assertRaises(FileExistsError):
+                    s.main(args)
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "family"):
+                    s.retained_family(directory, 1.5, 1.0)
+
     def test_a_stand_in_family_is_moved_as_one_to_the_window_center(self) -> None:
         import blind_s19_cross_standin as standin
 

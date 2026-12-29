@@ -23,6 +23,7 @@ inject1 DIR FLUX N    N injections of FLUX e/s, one track in one copy of the cub
                       the table is injections1-STEM-FLUX.tsv for the file's stem.
 clear DIR N           clear-places.tsv of a masked DIR: for each of N evenly spaced members the nearest place of the
                       registered ring where its track meets no masked pixel.
+                      With --assign, maximize the number of distinct clear places jointly and write assigned-places.tsv.
 mask DIR OUT T G      a copy of DIR at OUT with every pixel whose median over the bins exceeds T e/s, grown by G px,
                       empty in every bin; forced, inject1 and subtract read OUT like any cutout directory.
 subtract DIR FLUX N   FLUX e/s subtracted along each of N member tracks at the family's own place; the track's score
@@ -722,7 +723,37 @@ def clear_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> lis
     return rows
 
 
-def clear_cmd(directory: Path, count: int) -> None:
+def assigned_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Maximize distinct clear ring placements, then minimize total Chebyshev movement.
+
+    One dilation tests all nine pixels of each patch. The constant border rejects
+    patches crossing the edge. An occupied edge costs more than all possible moves.
+    Equal optima may differ between SciPy versions. Replay the saved table for the same offsets.
+    """
+    from scipy.ndimage import maximum_filter
+    from scipy.optimize import linear_sum_assignment
+
+    n = len(picks)
+    if not 1 <= n <= len(INJECT_PLACES) or len(np.unique(picks)) != n or not np.isfinite(pixels[picks]).all():
+        raise ValueError("assignment needs distinct finite tracks by index")
+    ring = np.array(ring_places())
+    registered = np.array(INJECT_PLACES[:n])
+    distance = np.max(np.abs(registered[:, None] - ring), axis=2)
+    blocked = maximum_filter(mask, size=3, mode="constant", cval=True)
+    ny, nx = mask.shape
+    x, y = (np.rint(pixels[picks]).astype(int)[:, None] + ring[None, :, None]).transpose(3, 0, 1, 2)
+    lost = blocked[y.clip(0, ny - 1), x.clip(0, nx - 1)].sum(axis=2)
+    rows, cols = linear_sum_assignment(distance + (lost > 0) * (n * distance.max() + 1))
+    original = lost[np.arange(n), distance.argmin(axis=1)]
+    result = []
+    for i, j in zip(rows, cols, strict=True):
+        ok = lost[i, j] == 0
+        dx, dy = ring[j]
+        result.append((int(dx), int(dy), int(original[i]), int(ok)))
+    return result
+
+
+def clear_cmd(directory: Path, count: int, assign: bool = False) -> None:
     """clear-places.tsv of a masked cutout directory: for each of count evenly spaced members the place of
     clear_places, beside its registered place and the bins that place loses to the mask; and the bins the family's
     members lose at the family's own place."""
@@ -732,10 +763,11 @@ def clear_cmd(directory: Path, count: int) -> None:
     mask = ~np.isfinite(data["cube"]).any(axis=0)
     picks = spaced_members(data, count)
     lines = ["member\tdx\tdy\tregistered_dx\tregistered_dy\tmasked_bins_registered\tclear\n"]
-    rows = clear_places(data["pixels"], mask, picks)
+    rows = (assigned_places if assign else clear_places)(data["pixels"], mask, picks)
     for m, (dx0, dy0), (dx, dy, lost, clear) in zip(picks, INJECT_PLACES, rows, strict=False):
         lines.append(f"{m}\t{dx}\t{dy}\t{dx0}\t{dy0}\t{lost}\t{clear}\n")
-    (Path(directory) / "clear-places.tsv").write_text("".join(lines))
+    name = "assigned-places.tsv" if assign else "clear-places.tsv"
+    (Path(directory) / name).write_text("".join(lines))
     finite = np.nonzero(np.isfinite(data["pixels"]).all(axis=(1, 2)))[0]
     own = sorted(masked_bins(data["pixels"][m], mask, (0, 0)) for m in finite)
     bins = data["cube"].shape[0]
@@ -744,21 +776,40 @@ def clear_cmd(directory: Path, count: int) -> None:
     print(f"own place, masked bins per member: least {own[0]}, median {own[len(own) // 2]}, most {own[-1]}")
 
 
-def read_places(path: Path) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
+def read_places(path: Path, data: dict | None = None) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
     """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row. A table
-    is refused when it names a place twice or when its clear column marks a row 0, the registered place that
-    clear_cmd keeps for a member with no clear place on the ring."""
+    must have distinct finite member indices, distinct ring places and explicit clear flags.
+    At injection, check every flagged place against the current cube and tracks."""
     lines = Path(path).read_text().splitlines()
     rows = [line.split("\t") for line in lines[1:]]
     if not rows:
         raise SystemExit(f"{path} holds no place")
     header = lines[0].split("\t")
-    if "clear" in header and any(row[header.index("clear")] != "1" for row in rows):
+    short = ["member", "dx", "dy", "clear"]
+    full = short[:3] + ["registered_dx", "registered_dy", "masked_bins_registered", "clear"]
+    if header not in (short, full) or any(len(row) != len(header) for row in rows):
+        raise SystemExit(f"{path} needs a clear table header and matching rows")
+    if any(row[-1] != "1" for row in rows):
         raise SystemExit(f"{path} holds a place that is not clear")
-    places = tuple((int(row[1]), int(row[2])) for row in rows)
+    try:
+        places = tuple((int(row[1]), int(row[2])) for row in rows)
+        picks = np.array([int(row[0]) for row in rows], dtype=np.int64)
+    except (ValueError, OverflowError) as error:
+        raise SystemExit(f"{path} has an invalid member or place") from error
     if len(set(places)) != len(places):
         raise SystemExit(f"{path} names a place twice")
-    return np.array([int(row[0]) for row in rows]), places
+    if not set(places).issubset(ring_places()):
+        raise SystemExit(f"{path} names a place outside the injection ring")
+    if (picks < 0).any() or len(np.unique(picks)) != len(picks):
+        raise SystemExit(f"{path} names a repeated or negative member")
+    if data is not None:
+        pixels = data["pixels"]
+        if (picks >= len(pixels)).any() or not np.isfinite(pixels[picks]).all():
+            raise SystemExit(f"{path} names an invalid member")
+        mask = ~np.isfinite(data["cube"]).any(axis=0)
+        if any(masked_bins(pixels[m], mask, p) for m, p in zip(picks, places, strict=True)):
+            raise SystemExit(f"{path} marks a masked place as clear")
+    return picks, places
 
 
 def low_counts(ranks: list[float]) -> tuple[int, int]:
@@ -820,7 +871,7 @@ def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, tab
     if table is None:
         picks, at = spaced_members(data, count), inject_places(count, own)
     else:
-        picks, at = read_places(table)
+        picks, at = read_places(table, data)
         if len(picks) != count:
             raise SystemExit(f"{table} holds {len(picks)} places, not {count}")
     lines = ["member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"]
@@ -977,6 +1028,7 @@ def main() -> None:
     h.add_argument("--own", action="store_true")
     h.add_argument("--places", type=Path)
     h = sub.add_parser("clear")
+    h.add_argument("--assign", action="store_true")
     h.add_argument("dir", type=Path)
     h.add_argument("count", type=int)
     h = sub.add_parser("mask")
@@ -1002,7 +1054,7 @@ def main() -> None:
     elif a.cmd == "inject1":
         inject1_cmd(a.dir, a.flux, a.count, a.own, a.places)
     elif a.cmd == "clear":
-        clear_cmd(a.dir, a.count)
+        clear_cmd(a.dir, a.count, a.assign)
     elif a.cmd == "mask":
         mask_cmd(a.dir, a.out, a.threshold, a.grow)
     elif a.cmd == "subtract":
