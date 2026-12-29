@@ -424,6 +424,11 @@ class BundlePlacesTest(unittest.TestCase):
         mask[24, 8] = True
         rows = cs.assigned_places(tracks, mask, picks)
         self.assertEqual(sum(row[-1] for row in rows), 1)
+        self.assertEqual(len({row[:2] for row in rows}), 2)
+        mask[24, 40] = True
+        rows = cs.assigned_places(tracks, mask, picks)
+        self.assertEqual(rows[1][:2], (16, 0))
+        self.assertNotEqual(rows[0][:2], rows[1][:2])
         with self.assertRaises(ValueError):
             cs.assigned_places(tracks, mask, np.zeros(2, dtype=int))
 
@@ -474,6 +479,19 @@ class BundlePlacesTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "member|masked"):
                     cs.inject1_cmd(Path(tmp), 0.26, 1, table=path)
 
+    def test_table_requires_a_clear_flag_unique_members_and_ring_sites(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / "places.tsv"
+            for text in (
+                "member\tdx\tdy\n0\t16\t0\n",
+                "0\t16\t0\t1\n1\t16\t1\t1\n",
+                "member\tdx\tdy\tclear\n1\t0\t0\t1\n",
+                "member\tdx\tdy\tclear\n1\t16\t0\t1\n1\t16\t1\t1\n",
+            ):
+                table.write_text(text)
+                with self.assertRaises(SystemExit):
+                    cs.read_places(table)
+
     def test_read_places_returns_the_members_and_places_of_a_clear_table(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             table = Path(tmp) / "clear-places.tsv"
@@ -485,7 +503,7 @@ class BundlePlacesTest(unittest.TestCase):
             table.write_text("member\tdx\tdy\n")
             with self.assertRaisesRegex(SystemExit, "holds no place"):
                 cs.read_places(table)
-            table.write_text("member\tdx\tdy\n3\t16\t0\n9\t16\t0\n")
+            table.write_text("member\tdx\tdy\tclear\n3\t16\t0\t1\n9\t16\t0\t1\n")
             with self.assertRaisesRegex(SystemExit, "names a place twice"):
                 cs.read_places(table)
             table.write_text("member\tdx\tdy\tclear\n3\t16\t0\t1\n9\t16\t8\t0\n")

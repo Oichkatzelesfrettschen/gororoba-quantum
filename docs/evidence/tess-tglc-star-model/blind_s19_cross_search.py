@@ -728,7 +728,7 @@ def assigned_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> 
 
     One dilation tests all nine pixels of each patch. The constant border rejects
     patches crossing the edge. An occupied edge costs more than all possible moves.
-    Ties use SciPy's assignment on the fixed ring and member order.
+    Equal optima may differ between SciPy versions. Replay the saved table for the same offsets.
     """
     from scipy.ndimage import maximum_filter
     from scipy.optimize import linear_sum_assignment
@@ -748,7 +748,7 @@ def assigned_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> 
     result = []
     for i, j in zip(rows, cols, strict=True):
         ok = lost[i, j] == 0
-        dx, dy = ring[j] if ok else registered[i]
+        dx, dy = ring[j]
         result.append((int(dx), int(dy), int(original[i]), int(ok)))
     return result
 
@@ -778,27 +778,37 @@ def clear_cmd(directory: Path, count: int, assign: bool = False) -> None:
 
 def read_places(path: Path, data: dict | None = None) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
     """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row. A table
-    is refused when it names a place twice or when its clear column marks a row 0, the registered place that
-    clear_cmd keeps for a member with no clear place on the ring."""
+    must have distinct finite member indices, distinct ring places and explicit clear flags.
+    At injection, check every flagged place against the current cube and tracks."""
     lines = Path(path).read_text().splitlines()
     rows = [line.split("\t") for line in lines[1:]]
     if not rows:
         raise SystemExit(f"{path} holds no place")
     header = lines[0].split("\t")
-    if "clear" in header and any(row[header.index("clear")] != "1" for row in rows):
+    short = ["member", "dx", "dy", "clear"]
+    full = short[:3] + ["registered_dx", "registered_dy", "masked_bins_registered", "clear"]
+    if header not in (short, full) or any(len(row) != len(header) for row in rows):
+        raise SystemExit(f"{path} needs a clear table header and matching rows")
+    if any(row[-1] != "1" for row in rows):
         raise SystemExit(f"{path} holds a place that is not clear")
-    places = tuple((int(row[1]), int(row[2])) for row in rows)
+    try:
+        places = tuple((int(row[1]), int(row[2])) for row in rows)
+        picks = np.array([int(row[0]) for row in rows], dtype=np.int64)
+    except (ValueError, OverflowError) as error:
+        raise SystemExit(f"{path} has an invalid member or place") from error
     if len(set(places)) != len(places):
         raise SystemExit(f"{path} names a place twice")
-    picks = np.array([int(row[0]) for row in rows])
+    if not set(places).issubset(ring_places()):
+        raise SystemExit(f"{path} names a place outside the injection ring")
+    if (picks < 0).any() or len(np.unique(picks)) != len(picks):
+        raise SystemExit(f"{path} names a repeated or negative member")
     if data is not None:
         pixels = data["pixels"]
-        if (picks < 0).any() or (picks >= len(pixels)).any() or not np.isfinite(pixels[picks]).all():
+        if (picks >= len(pixels)).any() or not np.isfinite(pixels[picks]).all():
             raise SystemExit(f"{path} names an invalid member")
-        if "clear" in header:
-            mask = ~np.isfinite(data["cube"]).any(axis=0)
-            if any(masked_bins(pixels[m], mask, p) for m, p in zip(picks, places, strict=True)):
-                raise SystemExit(f"{path} marks a masked place as clear")
+        mask = ~np.isfinite(data["cube"]).any(axis=0)
+        if any(masked_bins(pixels[m], mask, p) for m, p in zip(picks, places, strict=True)):
+            raise SystemExit(f"{path} marks a masked place as clear")
     return picks, places
 
 

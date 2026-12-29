@@ -28,3 +28,15 @@ primary rule. Each comparison reuses the same sector 19 data.
 
 This rehearsal tests noise and recovery on an existing cutout.
 The independent decision on another sector requires a separate design.
+
+## Interpretation after the rehearsal
+
+The existing rule at c3ca575af is the default greedy command
+`clear DIR 16`, which writes clear-places.tsv. Fewer than sixteen
+clear placements leave the primary prediction undecided. The later
+`clear DIR 16 --assign` writes assigned-places.tsv. Its results are
+exploratory and cannot satisfy the primary rule. Equal-cost optima
+may differ across solver versions. Preserve the table, input directory
+and SciPy version together for replay. The member field indexes rows
+of the local family. The member array in family.npz maps those rows
+to original IDs.
