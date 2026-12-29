@@ -46,3 +46,10 @@ No disposition is reversed.
 | The status of `check` is missing | survives: it returned the retained text on `35b9f3402`; the head since adds commands and an option that is off, and gives the same sets and the same links on a sample |
 | The mutations were not replayed | survives: see the first table |
 | The records do not support sector 20 as a target for linking | survives: it goes into the question on the next download |
+
+## Hosted round (Codex, on `6d6294566`)
+
+| Finding | Disposition |
+|---|---|
+| A displaced place without a rank counts as one that is not low | survives: `report` refuses a table with a value that is not finite, with a test; the retained tables hold none |
+| The score split fits its tracks one after another | survives: the four runs go through `parallel.ordered_map`; the table is the same |

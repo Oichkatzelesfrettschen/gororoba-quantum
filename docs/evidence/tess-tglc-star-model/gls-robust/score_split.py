@@ -18,6 +18,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+import parallel  # noqa: E402
 from tess.gls_photometry import huber_track_amplitude, ivw_matched_amplitude  # noqa: E402
 
 RUNS = ("ed138-12-gls", "ed138-39-gls", "ed138-66-gls", "ed138-104-gls")
@@ -44,6 +45,18 @@ def line(name: str, amplitudes: np.ndarray, variances: np.ndarray) -> str:
     return "\t".join([name, *(f"{x:.3f}" for x in (*whole, *flux))])
 
 
+def both(run: str) -> list[str]:
+    """The line of a run with every bin, and the one without its heaviest."""
+    with np.load(HERE.parent / "gls-bins" / f"{run}.npz") as held:
+        amplitudes, variances = held["amplitudes"], held["variances"]
+    share = np.nan_to_num(amplitudes[0] / variances[0], nan=0.0, posinf=0.0, neginf=0.0)
+    heavy = int(share.argmax())
+    without = amplitudes.copy()
+    without[:, heavy] = np.nan
+    name = f"{run}\twithout {heavy} ({share[heavy] / share.sum():.3f} of the sum)"
+    return [line(f"{run}\tall", amplitudes, variances), line(name, without, variances)]
+
+
 def table() -> str:
     head = [
         "run",
@@ -56,17 +69,7 @@ def table() -> str:
         "signal_part",
         "scatter_part",
     ]
-    lines = ["\t".join(head)]
-    for run in RUNS:
-        with np.load(HERE.parent / "gls-bins" / f"{run}.npz") as held:
-            amplitudes, variances = held["amplitudes"], held["variances"]
-        lines.append(line(f"{run}\tall", amplitudes, variances))
-        share = np.nan_to_num(amplitudes[0] / variances[0], nan=0.0, posinf=0.0, neginf=0.0)
-        heavy = int(share.argmax())
-        without = amplitudes.copy()
-        without[:, heavy] = np.nan
-        lines.append(line(f"{run}\twithout {heavy} ({share[heavy] / share.sum():.3f} of the sum)", without, variances))
-    return "\n".join(lines) + "\n"
+    return "\n".join(["\t".join(head), *(x for pair in parallel.ordered_map(both, RUNS) for x in pair)]) + "\n"
 
 
 def main(argv: list[str]) -> int:

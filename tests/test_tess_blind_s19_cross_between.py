@@ -107,6 +107,19 @@ class BetweenTest(unittest.TestCase):
             np.testing.assert_allclose(row[5:7], (track[0] + place) * 2, atol=1e-4)
             np.testing.assert_allclose(row[7:9], (family[member][0] + place) * 2, atol=1e-4)
 
+    def test_a_report_refuses_a_place_without_a_rank(self) -> None:
+        held = Path(cb.__file__).parent / "blind-s19-cam3-ccd2/between-members"
+        with tempfile.TemporaryDirectory() as name:
+            for path in held.glob("*.tsv"):
+                (Path(name) / path.name).write_text(path.read_text())
+            broken = Path(name) / "sector20-row5-midpoint.tsv"
+            lines = broken.read_text().splitlines()
+            cells = lines[2].split("\t")
+            cells[4:] = ["nan", "nan", "0"]
+            broken.write_text("\n".join([*lines[:2], "\t".join(cells), *lines[3:]]) + "\n")
+            with self.assertRaises(ValueError):
+                cb.report(Path(name))
+
     def test_the_retained_summary_follows_from_its_tables(self) -> None:
         out = Path(cb.__file__).parent / "blind-s19-cam3-ccd2/between-members"
         self.assertEqual(cb.report(out), (out / "summary.txt").read_text())

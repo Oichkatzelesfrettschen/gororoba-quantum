@@ -105,7 +105,11 @@ def midpoint_cmd(directory: Path, out: Path) -> None:
 def report(out: Path) -> str:
     def rows(path: Path) -> list[dict[str, str]]:
         with path.open() as handle:
-            return list(csv.DictReader(handle, delimiter="\t"))
+            held = list(csv.DictReader(handle, delimiter="\t"))
+        # a place without coverage or without a null has no rank, and would count as one that is not low
+        if not held or not all(np.isfinite(float(v)) for r in held for k, v in r.items() if k != "direction"):
+            raise ValueError(f"{path.name} holds a read without a value")
+        return held
 
     lines, pairs, inside = [], [0, 0], 0
     for name in STANDINS:
