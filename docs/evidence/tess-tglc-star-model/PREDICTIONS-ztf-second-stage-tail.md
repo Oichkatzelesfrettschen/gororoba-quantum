@@ -55,4 +55,9 @@ T-2 stands as first written. The tiles run as the first grid did, each with the 
 T-1b holds: the 71 shared cells differ by 0.017 in the mean, sd 0.156, at most 0.357, and the body reads 12.27.
 
 T-2 holds, for the exponential at the edge of its range. Of 573 covered cells 3 lie above the exponential bar and 7 above
-the Gumbel's, where 5.7 are expected, with jackknife errors of 1.7 and 2.9. Neither fit is refuted.
+the Gumbel's, where 5.7 are expected, with jackknife errors of 1.7 and 2.9. Neither fit is refuted. The limits of the rule and
+of these cells are in [the results](ztf-second-stage-results.md).
+
+Two remarks on the text above, which stays as written. The first control has 71 shared null cells and an sd of 0.149 once
+the target's own cell is left out, as `tail.txt` counts it. T-1b is no independent test: its limits were set after the
+first control was read, on the same images and mostly the same cells.

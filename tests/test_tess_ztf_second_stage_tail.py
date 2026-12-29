@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -43,6 +44,23 @@ class Tail(unittest.TestCase):
         self.assertEqual(states(40), {"refuted"})
         self.assertEqual(states(0), {"refuted"})
         self.assertEqual(states(4, 400), {"unread"})
+
+    def test_a_moved_grid_reads_the_sky_its_cells_are_labeled_with(self) -> None:
+        moved = zt.Moved.__new__(zt.Moved)
+        moved.shift = np.array((zt.stack.CELL * zt.SIDE, 0.0))
+        with mock.patch.object(zt.stack.Geometry, "ground", lambda *_: np.zeros((2, 2))):
+            path = moved.ground(None, np.zeros(2))
+        # the center of tile (1, 0) is the cell SIDE steps east of the target
+        self.assertEqual(list(zt.span(1))[zt.stack.CELLS], zt.SIDE)
+        self.assertEqual(path.tolist(), [[zt.stack.CELL * zt.SIDE, 0.0]] * 2)
+
+    def test_a_cell_is_left_out_of_its_own_scale(self) -> None:
+        kept = {
+            (i, j): 7.0 + 0.1 * ((i + j) % 2) for t, u in ((0, 0), *zt.TILES) for i in zt.span(t) for j in zt.span(u)
+        }
+        kept[0, 0] = 9.0
+        line = zt.own_scale(kept, FIRST)[-1]
+        self.assertIn("1 above the exponential bar, 1 above the gumbel bar", line)
 
 
 if __name__ == "__main__":

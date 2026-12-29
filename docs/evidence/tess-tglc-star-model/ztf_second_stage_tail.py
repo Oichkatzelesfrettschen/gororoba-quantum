@@ -47,6 +47,7 @@ COVERED = 0.5
 LEVEL = 0.01
 LEAST = 500
 BODY_S = 10.4
+CUTS = (0.3, 0.4)
 CONTROLS = {"east": (1, 0), "north": (0, 1)}
 
 
@@ -168,9 +169,33 @@ def read_stage(rows: list[dict[str, str]]) -> str:
     for name, some in groups.items():
         mean, sd = statistics.mean(some), statistics.stdev(some)
         lines.append(f"coverage {name}: {len(some)} cells, mean {mean:.3f}, sd {sd:.3f}")
+    for cut in CUTS:
+        lines += [
+            f"exploratory, cells covered at {cut}",
+            *verdict({k: v for k, v in score.items() if share[k] >= cut}, first),
+        ]
+    lines += ["exploratory, both fits on the 80 offset cells alone", *verdict(kept, first[:80])]
+    lines += own_scale(kept, first)
     top = sorted(kept.values())[-(len(kept) // 100) :]
     lines.append(f"rank bar at {LEVEL} of all covered cells: {top[0]:.3f}; highest cell {top[-1]:.3f}")
     return "\n".join(lines) + "\n"
+
+
+def own_scale(kept: dict[tuple[int, int], float], first: list[float]) -> list[str]:
+    """Exploratory: each cell on the scale of its tile's other cells, against the two bars on the scale of the first."""
+    lines, over = ["exploratory, by tile: cells, mean, sd"], dict.fromkeys(bars(first), 0)
+    middle, spread = statistics.mean(first), statistics.stdev(first)
+    for tile in ((0, 0), *TILES):
+        some = [v for (i, j), v in kept.items() if i in span(tile[0]) and j in span(tile[1])]
+        lines.append(f"  {tile}: {len(some)}, {statistics.mean(some):.2f}, {statistics.stdev(some):.2f}")
+        for k, v in enumerate(some):
+            rest = some[:k] + some[k + 1 :]
+            scaled = (v - statistics.mean(rest)) / statistics.stdev(rest)
+            for name, bar in bars(first).items():
+                over[name] += scaled > (bar - middle) / spread
+    counts = ", ".join(f"{count} above the {name} bar" for name, count in over.items())
+    lines.append(f"  each cell on the scale of its own tile without itself: {counts}, of {len(kept)}")
+    return lines
 
 
 def table(rows: list[dict[str, str]]) -> str:
