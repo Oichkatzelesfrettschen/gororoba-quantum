@@ -28,6 +28,14 @@ def test_a_small_drop_among_large_ones_is_source_like_and_few_maps_decide_nothin
     np.testing.assert_equal(drop.verdict(2.0, narrow[:19], wide), "undecided: too few maps")
 
 
+def test_a_drop_is_the_crop_reading_less_the_strip_reading(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(drop, "z_at", lambda images, track, center, peak, scale: center[0] + peak[1])
+    row = {"cx": 1, "cy": 2, "gx": 0.5, "gy": 0.25, "crop_z": 4.0}
+    images = null.as_images(np.zeros((1, 2, 2, 2), dtype=np.float32))
+    (read,) = drop.with_strip([row], images, np.zeros((1, 2)), 1.0)
+    np.testing.assert_equal((read["strip_z"], read["drop"]), (1.25, 2.75))
+
+
 def test_z_at_the_maximum_is_the_z_of_the_rule() -> None:
     phase = np.modf(np.arange(12 * 90 * 90) * null.ps.RECURRENCE[0])[0].reshape(12, 90, 90)
     images = null.as_images(np.stack([phase - 0.5, np.ones_like(phase)], axis=-1).astype(np.float32))

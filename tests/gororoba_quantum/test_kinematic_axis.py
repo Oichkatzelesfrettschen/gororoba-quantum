@@ -83,6 +83,35 @@ def test_noise_and_wild_pixels_fail_the_order_checks(scene):
         raise AssertionError(f"a block of wild pixels must fail the extreme share and have a place, got {spoiled}")
 
 
+GOOD = {"beams": 9.0, "entered": 0.9, "twist_deg": 5.0, "odd_share": 0.9, "residual_ratio": 0.1}
+GOOD |= {"amplitude_kms": 90.0, "extreme_share": 0.0}
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "failed", "short"),
+    [
+        ("beams", 7.9, [], ["beams"]),
+        ("entered", 0.29, [], ["entered"]),
+        ("twist_deg", None, [], ["annuli"]),
+        ("twist_deg", 30.1, ["twist"], []),
+        ("odd_share", 0.74, ["odd_share"], []),
+        ("residual_ratio", 0.51, ["residual_ratio"], []),
+        ("amplitude_kms", 19.9, ["amplitude"], []),
+        ("extreme_share", 0.051, ["extreme_share"], []),
+    ],
+)
+def test_each_check_alone_fails_or_shortens_a_field(key, value, failed, short):
+    if ka.order_checks(GOOD) != ([], []) or ka.order_checks(GOOD | {key: value}) != (failed, short):
+        raise AssertionError(f"{key} = {value} must give failed {failed} and short {short}")
+
+
+def test_a_straight_gradient_passes_as_rotation(scene):
+    _, east, _, _, rng = scene
+    found = measure(scene, 10.0 * east + rng.normal(0.0, 3.0, east.shape))
+    if found["failed"] or ka.turn_between(found["pa_deg"], 90.0) > 3.0:
+        raise AssertionError(f"the axis cannot tell a gradient from rotation, a stated limit; got {found}")
+
+
 def test_no_verdict_t_unless_both_fields_pass():
     def field(pa, spread=2.0, failed=(), short=()):
         return {"pa_deg": pa, "spread_deg": spread, "failed": list(failed), "short": list(short)}

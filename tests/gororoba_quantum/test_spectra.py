@@ -14,16 +14,18 @@ from typing import Any
 import numpy as np
 import pytest
 from astropy.io import fits
+from scipy.signal import correlate, correlation_lags
 
 pytest.importorskip("specutils", reason="specutils is not installed; the analyzer's record layer needs it")
 
 import parallel  # noqa: E402
-from spectra import calibration  # noqa: E402
+from spectra import calibration, redshift  # noqa: E402
 from spectra.classify import UNDECIDED, classify, decide  # noqa: E402
 from spectra.continuum import continuum  # noqa: E402
 from spectra.lines import measure_lines  # noqa: E402
 from spectra.record import (  # noqa: E402
     C_KMS,
+    LOG_STEP,
     Record,
     convert_medium,
     doppler,
@@ -81,6 +83,53 @@ def test_class_and_redshift_are_recovered(kind: str, lines: Sequence[tuple[float
         raise AssertionError(verdict)
     if abs(verdict.best.z - z) > 3e-4 * (1 + z):
         raise AssertionError((verdict.best.z, z))
+
+
+def scan_by_correlate(record: Record, template: Template) -> np.ndarray:
+    """The gains of `scan` with one scipy.signal.correlate call for each product, as the retained records had them."""
+    weight, flux = record.weight, np.where(record.weight > 0, record.flux, 0.0)
+    start = np.log10(record.wavelength)[0]
+    first = int(np.ceil((template.loglam[0] - start) / LOG_STEP))
+    last = int(np.floor((template.loglam[-1] - start) / LOG_STEP))
+    model = np.interp(start + LOG_STEP * np.arange(first, last + 1), template.loglam, np.nan_to_num(template.flux))
+    covered = (model != 0.0).astype(float)
+    model = model / (np.sqrt(np.mean(model**2)) or 1.0)
+    lags = correlation_lags(len(flux), len(model)) - first
+    keep = np.isin(lags, redshift.scan(record, template)[0])
+    basis = np.polynomial.legendre.legvander(np.linspace(-1.0, 1.0, len(flux)), redshift.DEGREE).T
+
+    def cross(data: np.ndarray, shape: np.ndarray) -> np.ndarray:
+        return np.asarray(correlate(data, shape, mode="full", method="fft"))[keep]
+
+    gram = np.stack([np.stack([cross(weight * a * b, covered) for b in basis], 1) for a in basis], 1)
+    for row, column in zip(*np.tril_indices(len(basis), -1), strict=True):
+        gram[:, row, column] = gram[:, column, row]
+    right = np.stack([cross(weight * b * flux, covered) for b in basis], 1)
+    mixed = np.stack([cross(weight * b, model * covered) for b in basis], 1)
+    pixels = cross((weight > 0).astype(float), covered)
+    enough = (pixels > redshift.MIN_PIXELS - 0.5) & (pixels >= redshift.MIN_COVERAGE * (weight > 0).sum())
+    solved = np.linalg.solve(gram[enough], np.stack([right[enough], mixed[enough]], axis=2))
+    top = cross(weight * flux, model * covered)[enough] - np.einsum("ij,ij->i", mixed[enough], solved[:, :, 0])
+    norm = cross(weight, model**2 * covered)[enough]
+    below = norm - np.einsum("ij,ij->i", mixed[enough], solved[:, :, 1])
+    usable = (top > 0) & (below > 1e-9 * np.abs(norm))
+    gains = np.zeros(int(keep.sum()))
+    gains[enough] = np.where(usable, top**2 / np.where(usable, below, 1.0), 0.0)
+    return gains
+
+
+def test_reused_transforms_keep_every_bit_of_the_scan() -> None:
+    record = observed(QSO_LINES, 1.3)
+    for template in templates():
+        if redshift.scan(record, template)[1].tobytes() != scan_by_correlate(record, template).tobytes():
+            raise AssertionError(template.name)
+
+
+def test_a_template_between_two_grid_points_is_refused() -> None:
+    record = observed(QSO_LINES, 1.3)
+    at = LOGLAM[0] + LOG_STEP * np.array([0.3, 0.6])
+    with pytest.raises(ValueError, match="covers no grid point"):
+        redshift.scan(record, Template("short", "QSO", at, np.ones(2)))
 
 
 def test_noise_alone_is_undecided() -> None:

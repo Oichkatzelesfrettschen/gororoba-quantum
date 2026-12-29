@@ -149,6 +149,9 @@ class RuleTest(unittest.TestCase):
         self.assertLess(read["effective_maps"], 60)
         width = read["wilson_effective_95"][1] - read["wilson_effective_95"][0]
         self.assertGreater(width, 1.5 * np.subtract(*read["wilson_all_maps_95"][::-1]))
+        # Passes spread more evenly than chance would leave count as no more than the maps there are.
+        even = [{"strip": "s", "cx": 24 * k, "hit": float(k % 5 == 0)} for k in range(203)]
+        self.assertEqual(mn.interval(even, "hit", VALUES[1])["effective_maps"], 203)
 
 
 @pytest.mark.audit

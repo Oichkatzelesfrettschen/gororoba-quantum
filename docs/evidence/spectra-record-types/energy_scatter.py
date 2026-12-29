@@ -104,6 +104,14 @@ def ratios(energy: np.ndarray, error: np.ndarray) -> dict[str, float]:
     }
 
 
+def quarters(energy: np.ndarray, error: np.ndarray) -> list[float]:
+    """The root-mean-square ratio in each quarter of the draws, from the smallest stated errors to the largest."""
+    keep = np.isfinite(energy) & np.isfinite(error)
+    energy, error = energy[keep], error[keep]
+    parts = np.array_split(np.argsort(error, kind="stable"), 4)
+    return [ratios(energy[part], error[part])["rms_over_spread"] for part in parts]
+
+
 def arm(seed: int, trials: int, factor: float) -> dict[str, Any]:
     work = partial(measure, exposure=rt.EXPOSURE * factor)
     energy, stated, profile = np.array(ordered_map(work, planted(seed, trials, factor), min_items=2)).T
@@ -112,6 +120,7 @@ def arm(seed: int, trials: int, factor: float) -> dict[str, Any]:
         "refused": int(np.isnan(energy).sum()),
         "stated": ratios(energy, stated),
         "profile": ratios(energy, profile),
+        "quarters_of_stated_error": quarters(energy, stated),
         "planted": {str(f): ratios(energy, f * stated)["rms_over_spread"] for f in rt.FACTORS},
     }
 

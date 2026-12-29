@@ -85,6 +85,16 @@ def test_files_that_would_move_the_scale_are_refused(tmp_path: Path) -> None:
 def test_files_that_are_no_plain_counts_are_refused(tmp_path: Path) -> None:
     good = write_pha(tmp_path / "good", np.arange(10), 100.0, 2.0)
     bounds = write_bounds(tmp_path / "r", 10)
+    with pytest.raises(ValueError, match="not Poisson"):
+        ogip.read_ogip(
+            write_pha(tmp_path / "z", np.arange(10), 100.0, 2.0, POISSERR=0), good, bounds, low=5.0, high=6.1, group=2
+        )
+    plain = write_pha(
+        tmp_path / "k", np.arange(10), 100.0, 2.0, POISSERR=True, CORRFILE="NONE", QUALITY=0, HDUCLAS2="BKG"
+    )
+    np.testing.assert_array_equal(
+        ogip.read_ogip(good, plain, bounds, low=5.0, high=6.1, group=2).counts, [1, 5, 9, 13, 17]
+    )
     skipped = np.array([0, 1, 3, 4, 5, 6, 7, 8, 9, 10])
     bad = {
         "background subtracted": write_pha(tmp_path / "n", np.arange(10), 100.0, 2.0, HDUCLAS2="NET"),
@@ -106,7 +116,8 @@ def test_a_bad_channel_counts_only_inside_the_energy_range(tmp_path: Path) -> No
     good = write_pha(tmp_path / "good", np.arange(10), 100.0, 2.0)
     bounds = write_bounds(tmp_path / "r", 10)
     np.testing.assert_array_equal(ogip.read_ogip(marked, good, bounds, low=5.15, high=5.45, group=1).counts, [2, 3])
-    for source, behind in ((marked, good), (good, marked)):
+    whole = write_pha(tmp_path / "w", np.arange(10), 100.0, 2.0, QUALITY=5)
+    for source, behind in ((marked, good), (good, marked), (whole, good)):
         with pytest.raises(ValueError, match="marked bad"):
             ogip.read_ogip(source, behind, bounds, low=5.05, high=5.45, group=1)
 
@@ -127,6 +138,10 @@ def test_right_errors_that_differ_give_a_median_ratio_below_one() -> None:
     np.testing.assert_allclose(found["rms_over_spread"], 1.0, atol=1e-3)
     np.testing.assert_allclose(found["median_over_spread"], 1.0 / np.sqrt(11.0 / 3.0), atol=1e-3)
     np.testing.assert_array_less(energy_scatter.ratios(energy, 0.8 * error)["rms_over_spread"], energy_scatter.RANGE[0])
+    np.testing.assert_allclose(energy_scatter.quarters(energy, error), 1.0, atol=2e-3)
+    # Errors all stated as 2 are too large where the scatter is 1 and too small where it is 3.
+    wrong = energy_scatter.quarters(energy[np.argsort(error, kind="stable")], np.linspace(1.99, 2.01, len(energy)))
+    np.testing.assert_allclose([wrong[0], wrong[3]], [2.0, 2.0 / 3.0], atol=2e-2)
 
 
 def test_the_profile_error_meets_the_curvature_error_at_many_counts() -> None:

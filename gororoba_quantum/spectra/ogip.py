@@ -50,7 +50,7 @@ def channel_counts(path: Path) -> tuple[np.ndarray, np.ndarray, float, float, np
     header, table = spectrum_table(path)
     if str(header.get("HDUCLAS2", "TOTAL")).strip().upper() == "NET":
         raise ValueError(f"{path.name} has its background subtracted")
-    if header.get("POISSERR", True) is False:
+    if not header.get("POISSERR", True):
         raise ValueError(f"{path.name} states errors that are not Poisson")
     if str(header.get("CORRFILE", "NONE")).strip().upper() not in ("NONE", ""):
         raise ValueError(f"{path.name} names a correction file")

@@ -185,6 +185,14 @@ def test_the_adoption_rule_follows_each_item() -> None:
         require(study_errors.choice(models | {"new": low, "constant": broken}) == "old")
 
 
+def test_the_shared_term_falls_only_when_both_models_fail() -> None:
+    models = json.loads(study_errors.RESULT.read_text())["models"]
+    record = json.loads(study_errors.QSO_DETECT_RECORD.read_text())
+    for name in ("new", "constant"):
+        changed = models | {name: models[name] | {"two_templates": {"n": 39, "within_1": 0}}}
+        require(study_errors.adopted(record, changed)["mismatch_kms"] == {"QSO": study_errors.MISMATCH_KMS})
+
+
 @pytest.mark.parametrize(("inside", "count", "kept"), [(23, 39, 97.1), (0, 39, 0.0), (39, 39, 0.0), (0, 29, 97.1)])
 def test_the_pairs_of_two_templates_decide_the_shared_term(inside: int, count: int, kept: float) -> None:
     models = json.loads(study_errors.RESULT.read_text())["models"]
