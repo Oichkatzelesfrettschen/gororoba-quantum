@@ -213,6 +213,12 @@ def write_all(root: Path, files: dict[str, bytes]) -> None:
     if not files:
         return
     refusals = [f"{source!r} is not a file below {CSV_PREFIX}" for source in sorted(files) if not confined(source)]
+    refusals += [
+        f"{source!r} is a file and a directory of {other!r}"
+        for source in sorted(files)
+        for other in sorted(files)
+        if other.startswith(source + "/")
+    ]
     refusals += [reason for reason in (blocked(root, source) for source in sorted(files)) if reason]
     if refusals:
         raise MaterializeError("\n".join(refusals))
@@ -382,6 +388,14 @@ def self_test() -> int:
             else:
                 raise AssertionError(f"wrote {source!r}")
             _check(list(direct.iterdir()) == [] and list(outside.iterdir()) == [], source)
+
+        try:
+            write_all(direct, {"data/csv/a": b"x\n", "data/csv/a/x.csv": b"y\n"})
+        except MaterializeError as error:
+            _check("a file and a directory" in str(error), error)
+        else:
+            raise AssertionError("wrote a path as a file and as a directory")
+        _check(list(direct.iterdir()) == [])
 
         # A run with no file creates no directory, through a link or otherwise.
         empty = root / "empty"

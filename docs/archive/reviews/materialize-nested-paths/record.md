@@ -47,9 +47,25 @@ the counts, the dialect on both registries and the ten mutants.
 | `write_all()` trusted its caller for the spelling rule: a direct call with a parent step or an absolute path wrote outside `data/csv` | Fixed. `write_all()` refuses a key that `confined()` refuses, before any write; the self-test calls it with three such keys. |
 | The docstring still named `csv.writer` quoting for every rendering | Fixed. |
 
+## Advisor ruling
+
+The Advisor reads 79334d196, the head after the last fix. Ruling: the
+code is sound, with two checks before the hosted round, both made.
+
+- A real write: over an export of gororoba-open `main`, `--only` with the
+  30 nested stems and the one space-quoted file exits 0 and writes 31
+  files; each equals its pin, and the 30 that gororoba-open tracks equal
+  the tracked bytes.
+- Two keys of which one is a directory of the other raised a raw
+  `FileExistsError`. Fixed: `write_all()` refuses the pair in one line
+  before any write, with a test.
+
+The merge waits on the owner: the scheduled workflow of this repository
+reads red, and this change repairs none of it.
+
 ## Checks
 
-- `--self-test`, also under `-O`: ok. Twelve mutants of the new code
+- `--self-test`, also under `-O`: ok. Thirteen mutants of the new code
   each fail it.
 - gororoba-open registry at the fetch pin: 63 failure lines before, 5
   after; at its `main`: 64 before, 6 after. Every `source_csv` of both
