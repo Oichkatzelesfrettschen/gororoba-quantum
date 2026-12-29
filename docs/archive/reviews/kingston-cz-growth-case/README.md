@@ -20,3 +20,16 @@ with a loss of its own along each axis, and with a free start angle the chi squa
 | The partner has no wait | fixed: 4 circuits |
 | z behind the gaps, the two other couplers with their neighbor in 1, a planted angle with a cz | stated as limits |
 | The step "7 T(1)" carries seven times the error of one reading | stands: 0.16 rad against ways of 0.3 or more; the simulation holds it |
+
+## opencode, Iceman contributor (free), on 7b3632056
+
+It confirmed the same two statements of the result and the half turn at odd counts, and asked for changes in the case.
+
+| Finding | Disposition |
+|---|---|
+| A shift spent within 10 to 20 dt evades "fades" and reads "lasts" | the verdict stands: such a turn does not come back after a rest, which is what "lasts" says. The text claimed more, that the effect outlives 1.2 us, and is corrected; the limit is stated |
+| "equal" hides two angles, one for each state of 138 | the text is corrected: one rz takes off the mean, and the record gives both |
+| The admission check does not compare the seeds, the model shots and the largest number of replicas | stands: it compares every compiled gate and placement, and the planner refuses another exposure |
+| Only the longer gap enters the verdict | stands: the shorter one is reported |
+| The fit has no proof of its minimum | stands: a missed one gives "open", and the planted cases find theirs |
+| No tail after several gates, no drift control beyond the random order | stated or accepted; one job cannot hold them all |

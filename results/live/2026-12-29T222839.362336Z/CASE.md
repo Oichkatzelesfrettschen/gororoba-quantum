@@ -1,6 +1,7 @@
 # Case: how the turn of qubit 151 grows with the number of cz
 
-**Not approved, nothing sent.** Follows the [job of 2026-12-29](../2026-12-29T205902.175833Z/RESULT.md), in which 4 cz of qubits 151
+**Not approved, nothing sent.** Two outside readers reviewed it
+([record](../../../docs/archive/reviews/kingston-cz-growth-case/README.md)). Follows the [job of 2026-12-29](../2026-12-29T205902.175833Z/RESULT.md), in which 4 cz of qubits 151
 and 138 turned qubit 151 by 0.76 and 0.57 rad (138 in 0 and in 1) and 16 by 1.27 and 1.14.
 
 ## Question
@@ -38,11 +39,11 @@ every difference from 1 to 6.
 |---|---|---|
 | void | planted angle more than 0.1 rad off, or a prepared bit read right in less than 0.90 | nothing |
 | fades | after one cz the center turns on by at least 0.15 rad during a wait of 300 or 2100 dt | the turn is a shift of the frequency that outlasts the gate; an rz after the gate cannot take it off |
-| equal | one turn about z, repeated, fits x, y, z of the row (chi squared at most 60 for 26 readings) | the effect of 2026-12-29 is gone; the phase can be taken off by one rz |
+| equal | one turn about z, repeated, fits x, y, z of the row (chi squared at most 60 for 26 readings) | the effect of 2026-12-29 is gone; one rz takes off the mean of the two angles, with 138 in 0 and in 1, and their difference is a ZZ phase that it leaves |
 | one gate | one rotation about any axis, repeated, fits | a steady error that tips the qubit; the earlier exclusion was wrong or the error is new |
 | void | a mean along x and y shorter than 0.1 | nothing |
 | recovers | after a rest of 300 dt behind each gate, T is at least half of the way from T(7) to 7 T(1) | every rested gate turns like a first one: in a kernel circuit the size to take off is T(1) |
-| lasts | at most a fifth of the way | the effect outlives 1.2 us; the size depends on how many gates came before |
+| lasts | at most a fifth of the way | a rest of 1.2 us does not bring back the turn of the first gates; the size depends on how many gates came before |
 | open | else, or where the states differ, T(7) and 7 T(1) lie within 0.3 rad, or whole turns leave two answers | the curve is reported |
 
 **Reported beside it:** the curve by count, z, the part that comes once, the partner, the busy arm, the other two stars.
@@ -78,7 +79,9 @@ It is now a number of the fit.
 ## Limits
 
 - One job reads one calibration. The phase of 53-39 went from -0.14 to -0.01 rad in two days, so a second date needs a second job.
-- "recovers" and "lasts" name a behavior, not a device mechanism.
+- "recovers" and "lasts" name a behavior, not a device mechanism. A shift that starts once and is spent inside the first gate
+  reads "lasts".
+- Leakage is seen only as lost length or a wrong reading of 138.
 - The model of one gate holds the qubit apart from all else. An exchange with a defect can imitate a settling pulse.
 - A shift that fades and adds less than 0.15 rad after one gate can still lift the reading of the gaps, seven times over.
 - z is not read behind the gaps, and the two other couplers are read at 16 cz with their neighbor in 0 only.
