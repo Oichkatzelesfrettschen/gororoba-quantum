@@ -11,7 +11,8 @@ The rules are in the addendum of predictions-sky-and-repeats.md.
   fresh-facts --data D  the same facts of the fresh files: fresh-facts.tsv
   scan --data D       the best fit of each class for each fresh file: fits-unflagged.tsv
   evaluate            the fresh test under the first and the candidate thresholds: unflagged-sky.json
-  ship                copy the candidate to gororoba_quantum/spectra/calibration.json if the test passed
+  ship                copy the candidate to gororoba_quantum/spectra/calibration.json if the test passed;
+                      quasar_pairs.py ship then sets the quasar error
 
 calibrate and evaluate read the retained tables alone.
 """

@@ -1,0 +1,198 @@
+{
+ "models": {
+  "constant": {
+   "against_the_survey_one_spectrum": {
+    "n": 790,
+    "share_within_1": 0.682,
+    "share_within_2": 0.856,
+    "within_1": 539,
+    "within_2": 676
+   },
+   "all": {
+    "n": 395,
+    "share_within_1": 0.623,
+    "share_within_2": 0.858,
+    "within_1": 246,
+    "within_2": 339
+   },
+   "log_likelihood_gauss": -3137.5,
+   "log_likelihood_mixture": -2402.3,
+   "median_error_kms": 80.1,
+   "one_template": {
+    "n": 356,
+    "share_within_1": 0.626,
+    "share_within_2": 0.86,
+    "within_1": 223,
+    "within_2": 306
+   },
+   "one_template_high_misfit": {
+    "n": 202,
+    "share_within_1": 0.609,
+    "share_within_2": 0.827,
+    "within_1": 123,
+    "within_2": 167
+   },
+   "one_template_low_misfit": {
+    "n": 154,
+    "share_within_1": 0.649,
+    "share_within_2": 0.903,
+    "within_1": 100,
+    "within_2": 139
+   },
+   "two_templates": {
+    "n": 39,
+    "share_within_1": 0.59,
+    "share_within_2": 0.846,
+    "within_1": 23,
+    "within_2": 33
+   }
+  },
+  "inflated": {
+   "against_the_survey_one_spectrum": {
+    "n": 790,
+    "share_within_1": 0.432,
+    "share_within_2": 0.625,
+    "within_1": 341,
+    "within_2": 494
+   },
+   "all": {
+    "n": 395,
+    "share_within_1": 0.641,
+    "share_within_2": 0.856,
+    "within_1": 253,
+    "within_2": 338
+   },
+   "log_likelihood_gauss": -3279.1,
+   "log_likelihood_mixture": -2414.1,
+   "median_error_kms": 85.4,
+   "one_template": {
+    "n": 356,
+    "share_within_1": 0.663,
+    "share_within_2": 0.879,
+    "within_1": 236,
+    "within_2": 313
+   },
+   "one_template_high_misfit": {
+    "n": 202,
+    "share_within_1": 0.639,
+    "share_within_2": 0.851,
+    "within_1": 129,
+    "within_2": 172
+   },
+   "one_template_low_misfit": {
+    "n": 154,
+    "share_within_1": 0.695,
+    "share_within_2": 0.916,
+    "within_1": 107,
+    "within_2": 141
+   },
+   "two_templates": {
+    "n": 39,
+    "share_within_1": 0.436,
+    "share_within_2": 0.641,
+    "within_1": 17,
+    "within_2": 25
+   }
+  },
+  "new": {
+   "against_the_survey_one_spectrum": {
+    "n": 790,
+    "share_within_1": 0.676,
+    "share_within_2": 0.856,
+    "within_1": 534,
+    "within_2": 676
+   },
+   "all": {
+    "n": 395,
+    "share_within_1": 0.63,
+    "share_within_2": 0.868,
+    "within_1": 249,
+    "within_2": 343
+   },
+   "log_likelihood_gauss": -2989.2,
+   "log_likelihood_mixture": -2403.5,
+   "median_error_kms": 79.4,
+   "one_template": {
+    "n": 356,
+    "share_within_1": 0.635,
+    "share_within_2": 0.871,
+    "within_1": 226,
+    "within_2": 310
+   },
+   "one_template_high_misfit": {
+    "n": 202,
+    "share_within_1": 0.644,
+    "share_within_2": 0.856,
+    "within_1": 130,
+    "within_2": 173
+   },
+   "one_template_low_misfit": {
+    "n": 154,
+    "share_within_1": 0.623,
+    "share_within_2": 0.89,
+    "within_1": 96,
+    "within_2": 137
+   },
+   "two_templates": {
+    "n": 39,
+    "share_within_1": 0.59,
+    "share_within_2": 0.846,
+    "within_1": 23,
+    "within_2": 33
+   }
+  },
+  "old": {
+   "against_the_survey_one_spectrum": {
+    "n": 790,
+    "share_within_1": 0.358,
+    "share_within_2": 0.562,
+    "within_1": 283,
+    "within_2": 444
+   },
+   "all": {
+    "n": 395,
+    "share_within_1": 0.565,
+    "share_within_2": 0.795,
+    "within_1": 223,
+    "within_2": 314
+   },
+   "log_likelihood_gauss": -3709.6,
+   "log_likelihood_mixture": -2430.7,
+   "median_error_kms": 65.9,
+   "one_template": {
+    "n": 356,
+    "share_within_1": 0.587,
+    "share_within_2": 0.82,
+    "within_1": 209,
+    "within_2": 292
+   },
+   "one_template_high_misfit": {
+    "n": 202,
+    "share_within_1": 0.564,
+    "share_within_2": 0.782,
+    "within_1": 114,
+    "within_2": 158
+   },
+   "one_template_low_misfit": {
+    "n": 154,
+    "share_within_1": 0.617,
+    "share_within_2": 0.87,
+    "within_1": 95,
+    "within_2": 134
+   },
+   "two_templates": {
+    "n": 39,
+    "share_within_1": 0.359,
+    "share_within_2": 0.564,
+    "within_1": 14,
+    "within_2": 22
+   }
+  }
+ },
+ "pairs": {
+  "another_class": 3,
+  "pairs": 400,
+  "undecided_member": 2,
+  "used": 395
+ }
+}

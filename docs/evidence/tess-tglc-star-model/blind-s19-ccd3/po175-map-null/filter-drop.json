@@ -1,0 +1,28 @@
+{
+ "noise": {
+  "largest_drop": 4.268094,
+  "limit_drop": 3.9252683999999998,
+  "maps": 40,
+  "median_crop_z": 3.739468,
+  "median_drop": 2.3157285
+ },
+ "noise_at_or_past_the_peak": 25,
+ "noise_from_z_3.75": {
+  "largest_drop": 4.268094,
+  "limit_drop": 3.9342349500000005,
+  "maps": 19,
+  "median_crop_z": 4.12812,
+  "median_drop": 2.52241
+ },
+ "peak_drop": 1.8848560405867167,
+ "planted": {
+  "largest_drop": 5.140644,
+  "limit_drop": 4.8130127499999995,
+  "maps": 32,
+  "median_crop_z": 5.3022469999999995,
+  "median_drop": 2.669974,
+  "placed": 38
+ },
+ "planted_at_or_past_the_peak": 26,
+ "verdict": "undecided"
+}

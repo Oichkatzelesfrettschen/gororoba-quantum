@@ -13,6 +13,7 @@ rule: the arm with the wrong background scale changes, and no verdict changes.
 ```sh
 "$PYTHON" docs/evidence/spectra-record-types/record_types.py --check docs/evidence/spectra-record-types/record.json
 "$PYTHON" docs/evidence/spectra-record-types/record_types.py --pull --check docs/evidence/spectra-record-types/pull.json
+"$PYTHON" docs/evidence/spectra-record-types/energy_scatter.py --check docs/evidence/spectra-record-types/energy-scatter.json
 ```
 
 ## Counts
@@ -86,8 +87,30 @@ W3 follows by arithmetic from a width inside its range, so it restates W1 and W2
 
 On this seed the line-energy ratio of E1 is 0.845, below 0.85 again. With the spread taken as 1.4826 times the median
 absolute deviation it is 0.92 (`energy_ratios`, no prediction). The pull width, 1.03, lies in the range of W1. The ratio
-divides a median error by a standard deviation over draws whose errors differ. hypothesis: draws with a low fitted flux
-state a large energy error and widen the standard deviation.
+divides a median error by a standard deviation over draws whose errors differ, and the next section tests that cause.
+
+## Why the line-energy ratio is below one
+
+If each draw states its own right error, the variance of the energies is the mean of the squared errors, so the root mean
+square of the errors is the number to hold against the scatter. The stated energy errors vary by 35 to 38 percent, and their
+median lies below their root mean square. `energy_scatter.py` tests this on fresh draws against
+[predictions](predictions-energy-and-file.md) committed before the draws existed (`energy-scatter.json`).
+
+| Item | Measured | Prediction | Verdict |
+| --- | --- | --- | --- |
+| S1 root mean square of the errors over the scatter, 4000 draws and 2000 at four times the exposure | 1.017, 0.988 | 0.95 to 1.05 | held |
+| S2 median error over the scatter | 0.882 | 0.82 to 0.90 | held |
+| S3 the same at four times the exposure | 0.962 | 0.94 to 1.03, at least 0.06 above S2 | held |
+| S4 error from the profile of the statistic, less the stated one, median ratios | 0.012 | at most 0.03 | held |
+| S5 coverage | 0.677, 0.679 | 0.64 to 0.71 | held |
+| S6 errors times 1.25 and 0.8: root-mean-square ratio | 1.27 and 0.81; 1.23 and 0.79 | outside 0.90 to 1.10 | held |
+
+The stated errors are right on average at these exposures, and the code keeps them. They are not right for every draw. In the
+quarter of draws with the smallest stated errors the root mean square is 0.93 of their scatter, and in the quarter with the largest 1.08 (`quarters_of_stated_error`). At four times the exposure the quarters read 0.97 to 1.02. The error from the profile of the statistic reads 1.07 of the scatter at the planted exposure, and
+one of its 4000 values does not exist and is left out; S4 compares medians and does not test that tail. Without the six draws whose profile error exceeds 1.5
+times the stated one, the ratio is 1.04; in the missing draw the statistic does not rise by one within eight stated errors (exploratory). The median lies within 15 percent of the scatter on these
+draws, but the expected value sits near that line, and a new seed can fall on either side. E1 stays failed on its own draws. At half the exposure the
+root-mean-square ratio is 0.88 (exploratory), so a fainter line states too small an error.
 
 ## One public file
 
@@ -109,13 +132,37 @@ writes `public.json` with the file's sha256.
 P1 holds. The errors are formal: they assume independent points and the Gaussian and straight-line model. This is one
 spectrum against wide ranges, not an independent measurement of the asteroid. The bundle description states a step of
 0.0025 micron and a resolution near 0.007 micron, so neighboring points are correlated and the errors are too small by
-an unmeasured factor. No public X-ray counts file is read (not run): three web searches find no file that carries
-counts with channel
-energies under stated terms.
+an unmeasured factor.
+
+## One public X-ray file
+
+The Circinus galaxy, XMM-Newton observation 0111240101, pn camera. `gororoba_quantum/spectra/ogip.py` reads the source, background and
+response files of the OGIP standard and hands channel counts, energy bounds, exposure and background scale to the
+counts record. It refuses files whose channels differ or skip, spectra that are rates or have the background subtracted, a correction file, a bad channel
+in the energy range and a missing scaling. The source file marks channels 0 to 60 as bad, far below the range used here. `public_counts.py`
+checks the sha256 of the three files, which stay outside the repository, and writes `public-counts.json`.
+
+| Quantity | Measured | Published |
+| --- | --- | --- |
+| iron K-alpha energy, rest frame | 6.3984 +- 0.0008 keV (counting error) | 6.400 +- 0.001 keV ([Arevalo et al. 2014](https://arxiv.org/abs/1406.3345)) |
+
+| Item | Measured | Prediction | Verdict |
+| --- | --- | --- | --- |
+| F1 background scale | 0.7093 | 0.7093 | held |
+| F2 miss against both errors and the 10 eV energy scale | -1.6 eV, inside | inside | held |
+| F3 the same against the two counting errors alone | outside | outside | held |
+| F4 energies declared 50 eV high | miss of 48 eV, outside | F2 fails | held |
+| F5 groups of 2 and 8 channels, narrower window | energy moves by 0.03, 0.16 and 0.77 eV | under 5 eV each | held |
+| F6 statistic over degrees of freedom | 152.9 / 65 = 2.35 | above 1.5 | held |
+
+The line comes from 41,231 source counts and 974 background counts. The value agrees with the published one inside the energy scale, not inside the
+counting errors, and a statistic of 2.35 a degree of freedom says that one Gaussian on a straight line is not the full
+shape. The published value comes from the same exposure, so this checks the reader and the fit, not the galaxy. The 9 eV redshift is below what
+the energy scale can show. The archive's policy page states a one-year proprietary period; the opened pages carry no license text.
 
 ## Limits
 
-- No response matrix, no grouping of channels and one line of fixed width.
+- No response matrix enters a fit, no grouping of channels and one line of fixed width.
 - A fit whose lowest channel rate lies within the Hessian step (0.1 of a parameter error) of zero takes its errors
   across the floor of the statistic. The rule refuses only a rate that is not positive.
 - A development look on seed value 0 (exploratory) refused every band fit, because the rank test compared columns of

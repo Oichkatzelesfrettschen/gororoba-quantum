@@ -2444,6 +2444,20 @@
    "value": 26418,
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
    "index": 60
+  },
+  {
+   "path": "docs/evidence/spectra-record-types/energy_scatter.py",
+   "name": "SEEDS",
+   "value": 57585,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
+   "index": 0
+  },
+  {
+   "path": "docs/evidence/spectra-record-types/energy_scatter.py",
+   "name": "SEEDS",
+   "value": 21714,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
+   "index": 1
   }
  ],
  "runtime": [
@@ -5130,6 +5144,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 3,
    "reason": "orbits between the members of the real sector 20 family"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-map-null/rate.json",
+   "value": 40718,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
+   "index": 2,
+   "reason": "block bootstrap of the PO175 map rule on source-free maps"
   }
  ],
  "owned": [

@@ -246,7 +246,7 @@ def test_spread():
     pairs = Counter((joint(a), joint(b)) for s in sites for a, b in zip(s["rows"][:96], s["rows"][96:], strict=True))
     require(pairs == {(True, True): 1118, (False, False): 293, (True, False): 73, (False, True): 52}, "paired phases")
     physical = Counter()
-    crossing = different_seed = 0
+    crossing = unequal_pairs = 0
     for site in sites:
         for a, b in zip(site["rows"][:96], site["rows"][96:], strict=True):
             require((a["name"], b["name"]) == ("fixed", "swapped"), "order")
@@ -257,8 +257,8 @@ def test_spread():
                 if "audit" not in a or "audit" not in b:
                     crossing += 1
                 elif any(a["raw"][key] != b["raw"][key] for key in ("motion", "offset")):
-                    different_seed += 1
-    require((crossing, different_seed) == (65, 42), "threshold and seed")
+                    unequal_pairs += 1
+    require((crossing, unequal_pairs) == (65, 42), "threshold and seed")
     require(physical == {(True, True): 1118, (False, False): 293, (True, False): 44, (False, True): 81}, "offsets")
     require(sum(r["audit"]["wide"]["trajectory"] and not joint(r) for r in rows if "audit" in r) == 14, "speed")
 
