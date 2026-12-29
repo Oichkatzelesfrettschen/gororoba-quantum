@@ -5177,7 +5177,7 @@
    "reason": "block bootstrap of the PO175 map rule on source-free maps"
   },
   {
-   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector86-null/synthetic86.tsv.gz",
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector86-null/synthetic86.json",
    "value": 50965,
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
    "index": 0,

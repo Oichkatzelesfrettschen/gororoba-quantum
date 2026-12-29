@@ -183,13 +183,20 @@ class Noise:
         return {"strip": "noise", "cx": index * mn.BLOCK_PX, "cy": 0, **replay(self.box, cube, self.scale)}
 
 
-def synthetic_cmd(calib: Path, out: Path, maps: int, seed: int) -> None:
+def seeded(experiment: str, seed: int, source: str) -> dict[str, Any]:
+    import qrng_seeds
+
+    script = "docs/evidence/tess-tglc-star-model/po175_sector86_null.py"
+    return {"seed": seed, "seed_source": qrng_seeds.seed_record(script, "--seed", experiment, source)}
+
+
+def synthetic_cmd(calib: Path, out: Path, maps: int, seed: int, source: str) -> None:
     import parallel
 
     box, _, _ = load_box(calib)
     rows = parallel.ordered_map(Noise(box, seed, ps.kappa()), range(maps), min_items=2)
     mn.write_rows(out / "synthetic86.tsv.gz", rows)
-    print(json.dumps(summary(rows), indent=1))
+    ps.write_json(out / "synthetic86.json", {**seeded("po175-sector86-noise", seed, source), **summary(rows)})
 
 
 def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -311,16 +318,11 @@ def null_cmd(calib: Path, directory: Path, out: Path) -> None:
 
 
 def rate_record(out: Path, seed: int, source: str) -> dict[str, Any]:
-    import qrng_seeds
-
     rows, noise = mn.read_table(out / "null86.tsv.gz"), mn.read_table(out / "synthetic86.tsv.gz")
     passed = [r for r in rows if r["passes"]]
     alone = sum(int(r["reached"]) == 0 for r in passed)
     return {
-        "seed": seed,
-        "seed_source": qrng_seeds.seed_record(
-            "docs/evidence/tess-tglc-star-model/po175_sector86_null.py", "--seed", "po175-sector86-null", source
-        ),
+        **seeded("po175-sector86-null", seed, source),
         "null": {**summary(rows), "interval": mn.interval(rows, "passes", seed)},
         "synthetic": {**summary(noise), "wilson_95": mn.wilson(summary(noise)["pass_rate"], len(noise))},
         "geometry": geometry(),
@@ -360,7 +362,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "geometry":
         print(json.dumps(geometry(), indent=1))
     elif args.command == "synthetic":
-        synthetic_cmd(args.calib, args.out, args.maps, args.seed)
+        synthetic_cmd(args.calib, args.out, args.maps, args.seed, args.seed_source)
     elif args.command == "gate":
         gate_cmd(args.calib, args.strip, args.out)
     elif args.command == "null":
