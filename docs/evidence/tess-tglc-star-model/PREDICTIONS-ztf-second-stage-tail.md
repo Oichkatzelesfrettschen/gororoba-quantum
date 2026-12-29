@@ -49,3 +49,10 @@ Recorded before the run that tests it:
   between 12.0 and 12.8. Beyond any of these no tile runs.
 
 T-2 stands as first written. The tiles run as the first grid did, each with the block phase its crop gives it.
+
+## Outcome, 2026-12-29T00:28Z
+
+T-1b holds: the 71 shared cells differ by 0.017 in the mean, sd 0.156, at most 0.357, and the body reads 12.27.
+
+T-2 holds, for the exponential at the edge of its range. Of 573 covered cells 3 lie above the exponential bar and 7 above
+the Gumbel's, where 5.7 are expected, with jackknife errors of 1.7 and 2.9. Neither fit is refuted.

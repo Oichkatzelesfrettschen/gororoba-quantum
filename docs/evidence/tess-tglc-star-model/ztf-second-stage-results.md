@@ -1,13 +1,15 @@
-# Checks 2 to 5 of the ZTF second stage, and the size of a cutout
+# The checks of the ZTF second stage, the size of a cutout and the reach of one season
 
 The checks are those of [DESIGN-ztf-second-stage.md](DESIGN-ztf-second-stage.md). They read tracked tables alone;
 [ztf_second_stage_checks.py](ztf_second_stage_checks.py) writes them to
 [ztf-second-stage/checks.txt](ztf-second-stage/checks.txt) and `--check` compares. The rules of checks 2 and 3 were
-in the design before they ran. Check 5's rule was committed with the script before its first count. All four stay
-exploratory: no prediction record fixed them.
+in the design before they ran. Check 5's rule was committed with the script before its first count. These four stay
+exploratory: no prediction record fixed them. Check 1 reads retained images under
+[PREDICTIONS-ztf-second-stage-tail.md](PREDICTIONS-ztf-second-stage-tail.md).
 
 | Check | Outcome |
 |---|---|
+| 1. Is a fitted tail refuted at p = 0.01? | Neither: 3 of 573 null cells above the exponential bar of 8.266 and 7 above the Gumbel bar of 8.184, against 5.7 expected |
 | 2. Does standardizing make places exchangeable? | Not refuted: distances 0.075, 0.137 and 0.128 (offset) and 0.148 (reversed), against 0.243 to 0.250 |
 | 3. Do 24 cells fix a place's bar? | Fails on both CCDs: the bars of the 25 blocks range over 12.7 and 11.4 percent of their median, against 10; the recovery floor holds (64 of 64 at r 21.4; at least 62 and 58 of 64 at r 21.8) |
 | 4. Does the depth predictor hold on the third place? | Unread as registered: no tracked table holds the color of 2007 XV50 |
@@ -15,6 +17,15 @@ exploratory: no prediction record fixed them.
 
 ## What each outcome carries
 
+- **Check 1** leaves both fits standing and gives neither a bar. The jackknife errors are 1.7 and 2.9 cells, so a fit
+  that is wrong by a factor of two in p could pass too. For independent cells the rule refutes a true fit at 2 cells or
+  fewer, in about 8 percent of cases, and the exponential's 3 cells are the lowest count that passes. The highest covered cell reads 8.46,
+  under the bars of 8.9 to 9.1 that the fits put at 0.05 / 142 and far under the body's 12.29. A rank bar over the 573
+  cells is 8.25 at p = 0.01. One place carries all of this; the cells of a second one were not computed.
+- **S depends on where the noise blocks fall.** The stack measures noise in blocks of 32 pixels counted from each crop's
+  corner, so the same cell on a grid moved by 72 arcsec reads differently, by 0.15 (sd) over 71 cells and by 0.36 at
+  most, on each of two moves. With the corners pinned the difference of fixed tracks is 0.000 (exploratory, script not
+  retained). The margin of a target over its bar carries that error.
 - **Check 2** has little power. The value 0.245 is for two samples with known moments; standardizing by fitted
   moments makes the true value smaller, so a distance of 0.148 is weaker support than it looks. Three places cannot
   show that a hundred are alike. Seven cells of the control field are dropped: their best tracks come within 3 arcsec
@@ -124,4 +135,4 @@ One frame-table query a place, for all 119, under
 ## Open
 
 - The images of the places in reach, which need the owner's approval under a byte bound.
-- Check 1, which reads retained quadrants on a card.
+- Check 4, which needs a measured color of 2007 XV50.

@@ -1,0 +1,16 @@
+control moved east: 71 shared cells, difference mean -0.022, sd 0.149, largest 0.358; body cell 12.360
+control moved north: 71 shared cells, difference mean 0.017, sd 0.156, largest 0.357; body cell 12.269
+cells covered at 0.5: 573, of them 493 outside the first grid
+all covered cells, the registered count
+  exponential: bar 8.266, 3 cells above, 5.7 expected, jackknife error 1.71: not refuted
+  gumbel: bar 8.184, 7 cells above, 5.7 expected, jackknife error 2.92: not refuted
+the cells outside the first grid, which no fit has seen
+  exponential: bar 8.266, 2 cells above, 4.9 expected, jackknife error 1.41: unread
+  gumbel: bar 8.184, 6 cells above, 4.9 expected, jackknife error 2.76: unread
+cells at 10.4 or more: none
+all covered cells without them
+  exponential: bar 8.266, 3 cells above, 5.7 expected, jackknife error 1.71: not refuted
+  gumbel: bar 8.184, 7 cells above, 5.7 expected, jackknife error 2.92: not refuted
+coverage 0.8 or more: 105 cells, mean 7.362, sd 0.318
+coverage 0.5 to 0.8: 468 cells, mean 7.233, sd 0.346
+rank bar at 0.01 of all covered cells: 8.251; highest cell 8.461

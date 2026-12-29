@@ -33,8 +33,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 import blind_s19_ccd3_ztf_stack as stack  # noqa: E402
 import ztf_second_stage_checks as checks  # noqa: E402
+
+import parallel  # noqa: E402
 
 TABLES = HERE / "ztf-second-stage"
 STEM = HERE / checks.STACKS["ccd3"]
@@ -59,16 +62,18 @@ class Moved(stack.Geometry):
         return path
 
 
-def coverage(geo: Any, rows: list[dict[str, str]], shifts: list[tuple[float, float]]) -> list[float]:
-    times = np.array([float(r["btjd"]) for r in rows])
-    path = geo.ground(geo.reference, times)
+def share_of(task: tuple[Any, np.ndarray, list[dict[str, str]], tuple[float, float]]) -> float:
+    """The share of the stack's weight whose image holds the path moved by one shift."""
+    geo, path, rows, shift = task
     weight = np.array([10 ** (0.8 * float(r["maglimit"])) for r in rows])
-    out = []
-    for shift in shifts:
-        ra, dec = geo.radec(path + np.array(shift))
-        held = [stack.inside(float(a), float(d), r) for a, d, r in zip(ra, dec, rows, strict=True)]
-        out.append(float(weight[np.array(held)].sum() / weight.sum()))
-    return out
+    ra, dec = geo.radec(path + np.array(shift))
+    held = [stack.inside(float(a), float(d), r) for a, d, r in zip(ra, dec, rows, strict=True)]
+    return float(weight[np.array(held)].sum() / weight.sum())
+
+
+def coverage(geo: Any, rows: list[dict[str, str]], shifts: list[tuple[float, float]]) -> list[float]:
+    path = geo.ground(geo.reference, np.array([float(r["btjd"]) for r in rows]))
+    return parallel.ordered_map(share_of, [(geo, path, rows, shift) for shift in shifts])
 
 
 def cover_stage(binned: Path, work: Path) -> None:
