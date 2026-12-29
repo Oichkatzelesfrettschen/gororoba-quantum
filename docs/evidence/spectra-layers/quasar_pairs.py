@@ -428,7 +428,8 @@ def develop(data: Path) -> Row:
     every = np.arange(len(pairs))
     out: Row = {"pairs": len(pairs), "two_templates": int(table.two.sum())}
     out["half_width_factor_of_the_law"] = round(half_width_factor(), 4)
-    out["candidates"] = {name: cross_validate(table, name) for name in CANDIDATES}
+    checked = parallel.ordered_map(partial(cross_validate, table), list(CANDIDATES), min_items=2)
+    out["candidates"] = dict(zip(CANDIDATES, checked, strict=True))
     held = {name: cell.pop("held_out_mixture_by_pair") for name, cell in out["candidates"].items()}
     out["held_out_misfit_over_constant"] = paired(held["M5_misfit"] - held["M1_constant"])
     out["spectra_with_template_spread_under_1_kms"] = round(float(np.mean(table.x["spread"] < 1.0)), 3)
