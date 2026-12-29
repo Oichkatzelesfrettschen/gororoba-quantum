@@ -89,8 +89,17 @@ def edge():
         if not pairs[0] or pairs[0][1] is None:
             raise ValueError("unsupported target")
         idx, score = pairs[0]
-        if choose(train[0], -test[0])[0] != idx:
-            raise ValueError("test band influences selection")
+        leaks = 0
+        for a, b, pair in zip(train, test, pairs, strict=True):
+            expected = None if pair is None else (pair[0], None if pair[1] is None else -pair[1])
+            if choose(a, -b) != expected:
+                raise ValueError("test band influences selection or fails to reverse")
+            # Positive control for leakage on the same common support.
+            plus, minus = choose(a + b, b), choose(a - b, -b)
+            if plus and minus and plus[0] != minus[0]:
+                leaks += 1
+        if not leaks:
+            raise ValueError("sign test misses the joint-band selector")
         null = [p[1] for p in pairs[1:] if p and p[1] is not None]
         missing = len(offsets) - 1 - len(null)
         if not null:

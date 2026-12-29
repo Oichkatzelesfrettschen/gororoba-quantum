@@ -23,7 +23,10 @@ lose zero pixels from this additional support check.
 Each offset repeats the complete selection rule, including
 the maximum over the original draw grid for the two transfer rows.
 Hold the second image out of that maximum. A sign reversal of the
-second score leaves the selected index unchanged. Require over a tenth
+second score leaves the selected index unchanged and negates each
+supported test score. Adding the test score to the selector changes
+at least one index under reversal in each direction. The check
+covers the draw selection after both surfaces exist. Require over a tenth
 of peak information independently in each scored band.
 
 | Rule | Score | Largest displaced | Supported / missing of 53 |
