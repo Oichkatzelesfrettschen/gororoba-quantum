@@ -10,7 +10,7 @@ random number.
 
 The records were written again after a reader of the first version found three defects in the script: an exchange
 tail that could fall below the truth beside a cell boundary or below the pool, a tolerance of the sign tail wide
-enough to count sign vectors short of the track's sum, and bins that a track lacks entering medians as zeros. In
+enough to count sign vectors short of the track's sum, and bins that a track lacks entering medians as zeros. A second reader found two stale values in this page and a chance rate that counted runs across gaps. In
 `heldout.json` one printed value moved (the exchange p of sector 12, from 1.8e-6 to 1.9e-6) and each window gained
 its part inside the segment. In `spent.json` the sign false alarms moved from 5 to 6 in sector 59 and from 5 to 4
 in ED138 sector 39, with five tail values in the last digit. No verdict changed.
@@ -57,7 +57,8 @@ under the sign null (median 5) and 4 to 9 of 84 under the exchange null (median 
 104. Single-bin signs understate the offset scatter 1.62 to 2.39 times; blocks of 8 bins bring the ratio to 0.93 to
 1.20.
 
-The counts carry the level, and the assumptions behind the nulls do not hold exactly. The sign null takes block
+The sign tails list every sign vector, and a sum within 1e-12 of the L1 norm of the track's sum counts as reaching
+it. The counts carry the level, and the assumptions behind the nulls do not hold exactly. The sign null takes block
 sums as symmetric about zero and the exchange null takes blocks as independent. The reader measured correlations of
 up to 0.56 between the blocks of a field across its tracks and skewed block sums (reader's figures, not replayed
 here). The pairs (k, k + 42) of the contrast share pixels with their neighbors.
@@ -81,7 +82,7 @@ fields.
 | score without the leading component | 9.70 | 3.91 | 5.74 | 19, 73, 59 |
 | score from the bins away from an edge | 11.83 | 7.79 | 6.72 | 19, 59, 73 |
 
-The forward scores keep their order under both block nulls. The exchange p is 0.0093, 0.011 and 0.0020: the block
+The forward scores keep their order under both block nulls. The exchange p is 0.0094, 0.011 and 0.0021: the block
 distributions of the offset tracks have heavy tails, so p falls more slowly than z suggests.
 
 ## Reading
@@ -94,25 +95,26 @@ contrast z 3.57 and the contrast false alarms 5 of 42, each inside its predicted
 its p stays near the floor because nearly every block is positive. The forward track loads the leading component at
 25.94 against a spread of 2.97 over the offset tracks. This answers the question that
 [gls-robust-results.md](gls-robust-results.md) leaves open under RB-5b: the Huber score (13.17) lies below the
-inverse-variance score (15.62) because it holds that bin down (the reader finds a Huber weight of 0.0079 for it, not
-replayed here).
+inverse-variance score (15.62) because it holds that bin down (two readers find a Huber weight of 0.0079 for it, and
+13.99 against 13.46 for the two scores without the bin; neither is replayed here).
 
 A first reading, that the bin has fewer than four background samples on one side, is refuted: 28 bin times lie 1.5 to
 5.0 days before it and 21 after it. Its S/N is 207.6 on the forward track and reaches 153.8 on the offset tracks
-(median magnitude 9.7), so the residual of that bin is large across the patch. hypothesis: a residual of the whole
+(median magnitude 9.7; `edges.json`, `bin_snr`), so the residual of that bin is large across the patch. hypothesis: a residual of the whole
 frame at the end of the orbit. Falsifier: the star-subtracted frames at that time show no excess over their
 neighbors; the test needs the cutouts.
 
 **The offset scatter sits at the segment edges.** In all seven fields the leading singular component of the offset
 shares lies beside the start or the end of a segment: 0.949 to 1.000 of its squares fall in the bins within 12 of an
 edge, which are 27 to 46 percent of the bins. It is a run of about ten bins in six fields and one bin in sector 104
-(0.96 of the squares, by the reader's count). The count that EC-1 fixed is the weaker reading: 8, 10, 10, 10 and 9
-of the 10 largest bins in the spent fields, 10 and 7 in the held-out ones, where a run of ten bins holds seven edge
-bins by chance at 0.36 of the positions in sector 12 and 0.21 in sector 104. The edge bins hold 0.78 to 1.05 of the
+(0.96 of the squares). The count that EC-1 fixed is the weaker reading: 8, 10, 10, 10 and 9
+of the 10 largest bins in the spent fields, 10 and 7 in the held-out ones, where a run of ten bins inside one
+segment holds seven edge bins by chance at 0.25 of the positions in sector 12 and 0.16 in sector 104. The edge bins hold 0.78 to 1.05 of the
 variance of the offset S/N (above 1 in sector 12, where the sums of edge bins and of the rest correlate negatively);
 the variance of the remaining bins is 1.37 to 5.94 against 16.8 to 183.7 for all bins. The four-sample rule and the
 3.0 day lag limit leave it in place: the edge bins hold 0.77 to 0.96 and 0.62 to 0.92 of the variance in the ten
-runs under those settings, and sector 59 keeps its component. Sector 59 is the case where the loadings of that component have a mean far from zero (the offset
+runs under those settings, and sector 59 keeps its component. One component is the largest part and not the whole:
+without it the edge bins still hold 0.36 to 0.89 of the variance that remains. Sector 59 is the case where the loadings of that component have a mean far from zero (the offset
 median moves from -12.71 to -0.02 without it). In the other six fields the loadings average near zero and the
 component widens the scatter alone.
 
@@ -142,7 +144,7 @@ days, so neither tests the hypothesis; a run with a shorter minimum lag does.
 - Sectors 12 and 104 had published scores and track tables before this record, and an outside reader had computed
   per-bin medians of both. The thresholds used none of the reader's numbers.
 - EC-1 holds at its limit in sector 104 (7 of 10), where one bin holds the component and the other largest bins
-  carry almost none of it. Random runs of ten bins pass EC-1 in both sectors at about 0.08 (0.36 times 0.21). The
+  carry almost none of it. Random runs of ten bins pass EC-1 in both sectors at about 0.04 (0.25 times 0.16). The
   share of the component's squares in edge bins was defined after the run.
 - A loading has the sign of its singular vector; the script takes the profile's largest entry as positive. The
   prediction record quotes -4.96 for sector 59 under the same convention.
