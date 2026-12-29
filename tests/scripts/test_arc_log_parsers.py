@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -57,6 +58,50 @@ def _log(prime: int, slug: str) -> str:
 def test_polynomial_parser_refuses_a_truncated_term(text: str) -> None:
     with pytest.raises(ValueError, match="not a term"):
         N.parse(text, ["a", "b"], 32009)
+
+
+@pytest.mark.parametrize("rel", sorted(N.INPUT_SHA256))
+def test_slice_input_cut_at_a_term_boundary_is_refused(
+    rel: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = (N.ROOT / rel).read_text()
+    cut = max(text.rstrip().rfind("+"), text.rstrip().rfind("-"))
+    short = text[:cut]
+    if not rel.endswith(".sing"):
+        # Without the digest the shorter list parses: its last entry is a well-formed polynomial.
+        last = N.ideal_list(short)[-1]
+        names = sorted(set(re.findall(r"[A-Za-z]\w*(?:\(\d+\))?", last)))
+        _check(len(N.parse(last, names, 32009)) > 0)
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True)
+    target.write_text(short)
+    monkeypatch.setattr(N, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="differs from its pinned bytes"):
+        N.retained(target)
+    target.write_text(text)
+    _check(N.retained(target) == text)
+
+
+def test_slice_input_without_a_pinned_digest_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "list.txt").write_text("y(1)^2")
+    monkeypatch.setattr(N, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="has no pinned digest"):
+        N.retained(tmp_path / "list.txt")
+
+
+def test_every_slice_reads_its_inputs_through_the_digest_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    read: list[str] = []
+    real = N.retained
+
+    def spy(path: Path) -> str:
+        read.append(path.resolve().relative_to(N.ROOT.resolve()).as_posix())
+        return real(path)
+
+    monkeypatch.setattr(N, "retained", spy)
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: pytest.fail(f"unchecked read of {self}"))
+    for fiber, prime in SLICES:
+        N.Slice(fiber, prime)
+    _check(sorted(set(read)) == sorted(N.INPUT_SHA256))
 
 
 @pytest.mark.parametrize("fiber,prime", SLICES)
