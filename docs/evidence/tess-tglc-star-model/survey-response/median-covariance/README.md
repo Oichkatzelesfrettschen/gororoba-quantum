@@ -181,8 +181,7 @@ same bank displacement spans a different angular rate on the longer arc.
 
 MAST's observation dates provide the prescreen. S3 serves calibrated
 bytes from STScI. The mission schedule provides a date to look for a
-release. TESScut can discover a footprint. The Canadian Astronomy
-Data Centre TAP index provides a second discovery query. Resolve a
+release. TESScut can discover a footprint. The CADC TAP index provides a second discovery query. Resolve a
 calibrated observation's publisher identifier through its DataLink
 service to recover the MAST FITS URL. On sector 88 product
 `tess2025030231931-s0088-1-1-0285-s_ffic.fits`, MAST portal, MAST API,
