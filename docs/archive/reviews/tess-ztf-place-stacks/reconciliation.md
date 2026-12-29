@@ -24,7 +24,7 @@
 | A target's own coverage is unchecked | boundary: images are chosen by holding the target's path, and the weight floor is set at its center |
 | Two places can hold the same null cell | boundary: it widens the error of the bar and does not move it; stated |
 | A copied PSF file passes the ceiling's check; a truncated file counts as held | survives: both repaired |
-| The mask is found by value and not decoded | boundary: the cutout service drops the integer; the `masks` table audits every cutout before the targets open |
+| The mask is found by value and not decoded | boundary: the cutout service drops the integer; the `masks` table audits every cutout before the targets open, with a measure of its own since the last reviewer |
 | `noise_map` on negative zero | refuted: no score depends on the sign of a zero |
 | Star and galaxy flags are not reported apart; the help names the wrong folder | survives: both repaired |
 | S-4's sentence on the reversed list cannot fail | boundary: it is the reason for the prediction, not its test |
@@ -32,3 +32,18 @@
 | Empty pools and groups raise instead of refusing | survives: an empty pool refuses, an empty group prints as such |
 | Two counts have no tracked source | survives: one gets a table, the other says so |
 | The card test uses 21 rates and the search 501 | refuted: the search uses 77, and both take sums seven at a time; the replay of the tracked body matches at 77 |
+
+## Last reviewer (the Advisor, from a fresh session with a packet, on `0813ebb5e`): proceed after fixes
+
+| Finding | Disposition |
+|---|---|
+| The audit of masks finds the band with the rule it audits, so it cannot fail, and `open` does not read it | survives, and is the best finding of the review: the pixels left within 1.0 of the least value are now counted apart from that rule, at most 4 in 4,450 cutouts; a place above 50 stays closed; a test holds a band 0.6 wide |
+| The error of the count beside the targets assumes independent cells | survives: the error is the spread over places, and the record dates the change after the first look |
+| The record still said that this count was not looked at | survives: 20 of 200, stated |
+| Rules set with passing values in view are guards and not tests | survives: stated |
+| S-5's limits assume 97 targets | survives: they shrink in proportion |
+| Sidelobes of a bright target can reach the cells beside it | survives: stated |
+| `open` does not check the lists it takes its places from | survives: added |
+| Coverage counts footprints and no masked pixel | survives: stated |
+| One uncovered target would end `open` with no table | survives: it is written as uncovered |
+| Two slopes on coverage stand in two files | survives: both dated by their cells |

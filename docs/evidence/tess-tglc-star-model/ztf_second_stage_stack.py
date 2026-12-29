@@ -270,8 +270,9 @@ def home(geo: Any) -> dict[str, str]:
     x, y = np.meshgrid(*2 * [np.arange(2 * HOME) - HOME])
     best = np.where(np.hypot(x, y) <= stack.RADIUS, best, -np.inf)
     at, count = int(best.argmax()), len(rates)
+    names = ("largest_S", "x", "y", "distance_au", "radial_au_day", "rate_east", "rate_north")
     if not np.isfinite(best.flat[at]):
-        raise ValueError(f"{geo.work.name}: the images do not cover the target's cell")
+        return dict.fromkeys(names, "-") | {"largest_S": "uncovered"}
     code = int(argument.flat[at])
     state = kept[code // count**2]
     trial = (rates[code % count], rates[code // count % count])

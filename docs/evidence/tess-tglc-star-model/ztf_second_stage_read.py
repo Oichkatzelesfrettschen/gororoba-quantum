@@ -10,7 +10,8 @@ Usage: ztf_second_stage_read.py flags BINNED3 BINNED4 TABLES
 
 flags   the brightest star and galaxy near each place's TESS track, from Gaia DR3 and the 2MASS extended sources at
         IRSA; writes ztf-second-stage/places-flags.tsv. TABLES holds ccd3 and ccd4, each with its tess-vectors.json
-masks   the band of masked pixels of every cutout, by place; writes ztf-second-stage/places-masks.tsv
+masks   the band of masked pixels of every cutout, by place, and the pixels that crowd at the least value left once
+        it is masked; writes ztf-second-stage/places-masks.tsv
 nulls   every null cell of every place with its coverage, from STORE, less the cells near another place's target;
         writes ztf-second-stage/places-nulls.tsv.gz
 sample  the places that take injections, printed for ztf_second_stage_stack.py
@@ -65,6 +66,10 @@ COVERED, WELL_COVERED = 0.5, 0.8
 SLOPE_ERRORS = 3.0  # a slope of the scores on coverage past so many standard errors keeps the well covered cells alone
 CELLS = 60  # a place with fewer covered null cells has too few of its own to scale its target by
 RING, RING_ERRORS = 110.0, 3.0  # the eight cells about a target must pass the pool's 0.1 bar as often as the others do
+LOW, STRAY = (
+    50,
+    9,
+)  # pixels of a masked cutout within 1.0 of its least, or of its tenth least, that betray a band missed
 CLEAR = 60.0  # arcsec at T0 from another place's target to the middle of a null cell: two discs of 24 and 12 more
 EVERY = 12  # one place in so many takes injections, in order of depth
 CROWD, CROWDED = 7, 5  # cells of a place over the pool's 1 percent bar that make its null unlike; most such places
@@ -85,22 +90,20 @@ class Nulls:
     over: dict[str, int]  # cells of a place over the pool's bar at 0.01
     thin: list[str]  # places with too few cells
     unlike: list[str]  # places with too many cells over that bar
+    unmasked: list[str]  # places with a cutout whose masked pixels were missed
     ring: tuple[int, int]  # cells beside a target over the pool's bar at 0.1, and all of them
+    ring_errors: float  # their excess over the other cells of the same places, in standard errors
 
     @property
     def closed(self) -> set[str]:
-        return {*self.thin, *self.unlike}
-
-    @property
-    def ring_errors(self) -> float:
-        """The excess of the ring over a tenth of its cells, in standard errors of a count of independent cells."""
-        over, count = self.ring
-        return (over - 0.1 * count) / math.sqrt(0.09 * count)
+        return {*self.thin, *self.unlike, *self.unmasked}
 
     def refusal(self) -> str:
         """Why no target is read, or nothing."""
         if len(self.unlike) > CROWDED:
             return f"{len(self.unlike)} places have a null unlike the others'"
+        if not self.ring[1]:
+            return "no cell beside a target is covered"
         if abs(self.ring_errors) > RING_ERRORS:
             return f"the cells beside the targets stand {self.ring_errors:+.1f} standard errors off the others"
         return ""
@@ -163,9 +166,25 @@ def slope_errors(pairs: list[tuple[float, float]]) -> float:
     return r * math.sqrt((len(x) - 2) / (1 - r * r))
 
 
+def ring_excess(places: list[list[tuple[bool, bool]]]) -> float:
+    """How far the cells beside the targets pass a bar more often than the others of their places, in standard errors.
+
+    Each place gives [beside, over] of its cells. The error comes from the spread over places, since neighboring cells
+    share pixels and are no independent draws."""
+    excess = []
+    for cells in places:
+        beside, others = ([over for ring, over in cells if ring == want] for want in (True, False))
+        if beside and others:
+            excess.append(sum(beside) - len(beside) * sum(others) / len(others))
+    if len(excess) < 2 or np.ptp(excess) == 0:
+        return 0.0 if not any(excess) else math.inf
+    return float(np.sum(excess) / (np.std(excess, ddof=1) * math.sqrt(len(excess))))
+
+
 def judged() -> Nulls:
-    """The pool under the record's rules: coverage, cells a place, and places unlike the others."""
-    cells, least, errors = read_nulls(), COVERED, 0.0
+    """The pool under the record's rules: masks, coverage, cells a place, and places unlike the others."""
+    unmasked = [r["place"] for r in checks.read(MASKS) if int(r["most_low"]) > LOW]
+    cells, least, errors = {p: some for p, some in read_nulls().items() if p not in unmasked}, COVERED, 0.0
     for least in (COVERED, WELL_COVERED):
         kept = {p: [cell for cell in some if cell[0] >= least] for p, some in cells.items()}
         kept = {p: some for p, some in kept.items() if len(some) >= CELLS}
@@ -179,7 +198,8 @@ def judged() -> Nulls:
                 break
     pool = [z for _, z in pairs]
     one, tenth = level_bar(pool, 0.01), level_bar(pool, 0.1)
-    ring = [z > tenth for cell, z in pairs if cell[2]]
+    beside = [[(cell[2], z > tenth) for cell, z in zip(kept[p], scaled[p], strict=True)] for p in kept]
+    ring = [over for some in beside for near, over in some if near]
     over = {p: sum(z > one for z in some) for p, some in scaled.items()}
     return Nulls(
         least,
@@ -187,9 +207,11 @@ def judged() -> Nulls:
         {p: [cell[1] for cell in some] for p, some in kept.items()},
         pool,
         over,
-        [p for p in new_places() if p not in kept],
+        [p for p in new_places() if p not in kept and p not in unmasked],
         [p for p, n in over.items() if n >= CROWD],
+        unmasked,
         (sum(ring), len(ring)),
+        ring_excess(beside),
     )
 
 
@@ -283,16 +305,29 @@ def stacked(frames: Path, row: dict[str, str]) -> bool:
     return all((frames / name).exists() for name in stack.names(row)[1])
 
 
-def band_of(path: Path) -> tuple[float, float, float]:
-    """Width of the band of masked pixels of a cutout, the gap above it and the share it fills; no band is no share."""
+def low_left(data: np.ndarray) -> int:
+    """The pixels that crowd within 1.0 of the least value, or of the tenth least, whichever holds more.
+
+    It knows nothing of the rule that finds the band. A band that rule missed leaves hundreds here; the second start
+    looks past a few stray pixels below such a band."""
+    seen = data[np.isfinite(data)]
+    if len(seen) <= STRAY:
+        return 0
+    ranked = np.partition(seen, (0, STRAY))
+    return max(int(((seen >= start) & (seen <= start + 1.0)).sum()) for start in (ranked[0], ranked[STRAY]))
+
+
+def band_of(path: Path) -> tuple[float, float, float, int]:
+    """Width of the band of masked pixels of a cutout, the gap above it, the share it fills, and low_left without it."""
     with stack.fits.open(path) as hdus:
         data = next(np.array(h.data) for h in hdus if h.data is not None and h.data.ndim == 2)
-    masked = np.isnan(driver.without_fill(data)) & np.isfinite(data)
+    after = driver.without_fill(data)
+    masked, left = np.isnan(after) & np.isfinite(data), low_left(after)
     if not masked.any():
-        return 0.0, math.inf, 0.0
+        return 0.0, math.inf, 0.0, left
     band = data[masked]
     gap = math.inf if masked.all() else float(np.nanmin(data[~masked]) - band.max())
-    return float(np.ptp(band)), gap, float(masked.mean())
+    return float(np.ptp(band)), gap, float(masked.mean()), left
 
 
 def masks_stage(store: Path) -> None:
@@ -303,9 +338,8 @@ def masks_stage(store: Path) -> None:
         with_band = [b for b in bands if b[2]]
         widest, least = max((b[0] for b in with_band), default=0.0), min((b[1] for b in with_band), default=math.inf)
         entry = {"place": label, "images": len(images), "with_band": len(with_band), "widest": f"{widest:.4f}"}
-        out.append(
-            {**entry, "least_gap": f"{least:.3f}", "most_masked": f"{max((b[2] for b in bands), default=0):.3f}"}
-        )
+        share, left = max((b[2] for b in bands), default=0.0), max((b[3] for b in bands), default=0)
+        out.append({**entry, "least_gap": f"{least:.3f}", "most_masked": f"{share:.3f}", "most_low": left})
     depth.write(MASKS, out)
     held, total = (sum(int(str(r[k])) for r in out) for k in ("with_band", "images"))
     print(f"{held} of {total} cutouts carry a band")
@@ -339,7 +373,8 @@ def committed(paths: list[Path]) -> list[str]:
 
 
 def open_stage(binned: dict[str, Path], store: Path) -> None:
-    if missing := committed([RECORD, FLAGS, MASKS, NULLS, FOUND, Path(__file__).resolve(), *CODE]):
+    lists = [TABLES / name.format(ccd) for ccd in checks.KNOWN for name in ("depth-{}.tsv", "places-{}-forward.tsv")]
+    if missing := committed([RECORD, FLAGS, MASKS, NULLS, FOUND, *lists, Path(__file__).resolve(), *CODE]):
         raise SystemExit(f"the target cells stay closed: {', '.join(missing)} not committed as it stands")
     nulls = judged()
     labels, out = [label for label in new_places() if label not in nulls.closed], []
@@ -380,6 +415,7 @@ def report_text() -> str:
     lines = [
         f"{len(places)} places, {len(everything)} null cells covered at {nulls.least}",
         f"slope of the scores on coverage: {nulls.errors:+.1f} standard errors",
+        f"places with a missed band of masked pixels: {', '.join(nulls.unmasked) or 'none'}",
         f"places with fewer than {CELLS} such cells: {', '.join(nulls.thin) or 'none'}",
         f"pooled bar at {FAMILY} / {len(places)}: {bar:.2f} sd over a place's mean; at 0.01: {one:.2f}",
         f"highest pooled cells: {', '.join(f'{z:.2f}' for z in sorted(everything)[:-7:-1])}",
@@ -413,14 +449,19 @@ def report_text() -> str:
         lines.append(f"  within {DEPTH_MAG} mag: {agree} of {len(half_of)}")
     if TARGETS.exists():
         flags = {r["place"]: r for r in checks.read(FLAGS)}
-        rows = []
+        rows, bare = [], []
         for r in checks.read(TARGETS):
+            if r["largest_S"] == "uncovered":
+                bare.append(r["place"])
+                continue
             some = pool[r["place"]]
             z = (float(r["largest_S"]) - statistics.fmean(some)) / statistics.stdev(some)
             rows.append((z, r, share(everything, z)))
         rows.sort(key=lambda t: -t[0])
         passed = [t for t in rows if t[2] <= level]
-        lines.append(f"target cells open: {len(rows)}; over the bar: {len(passed)}")
+        lines.append(
+            f"target cells open: {len(rows)}; over the bar: {len(passed)}; uncovered: {', '.join(bare) or 'none'}"
+        )
         tenth = level_bar(everything, 0.1)
         high = sum(t[0] > tenth for t in rows)
         lines.append(f"  over the pool's bar at 0.1: {high}, where {0.1 * len(rows):.1f} are expected of noise")

@@ -66,23 +66,36 @@ against the catalogued bodies follow under a further record.
 An outside reader attacked this record while the images arrived. Null cells of 20 places had been searched; no target
 cell had. The bar and the predictions stay; these rules are added, and the reader enforces them.
 
-- **Fewer targets.** The level stays 0.05 / 97 when places stay closed, and S-4 and S-5 count the targets read.
+- **Fewer targets.** The level stays 0.05 / 97 when places stay closed. S-4 and S-5 count the targets read, and the
+  limits of S-5 shrink in proportion, rounded outward: for n targets, 4 n / 97 down and 17 n / 97 up.
 - **Shared sky.** Five pairs of places, not one, stand within reach of each other's cells at the epoch of the search,
   and a family that spans both distances can follow the other place's target. A null cell whose middle lies within 60
   arcsec of another place's target leaves the pool. Such cells of three places had been computed, and the log prints
   the median and the largest S of a place without saying which cell it is. Null cells that two such places both hold
   stay: a cell counted twice widens the error of the bar and does not move it.
 - **Few cells.** A place with fewer than 60 covered null cells is unread and leaves the pool. The fewest so far is 77.
-- **Coverage.** A target is covered in full and its null cells from one half up. If the scaled scores rise or fall with
-  coverage by more than 3 standard errors, the pool keeps the cells covered at 0.8 or more. In the 1,595 cells so far
-  the slope is 1.5 standard errors.
-- **Cells beside the targets** (added 2026-12-29T04:46Z, after a second reader). The bar holds its joint rate when places have
-  unlike tails, since the sum over places is what the pool counts; it fails when the null cells of a place share
-  something their target lacks. The nearest look at that without a target is the eight cells around each one. They are
-  to lie over the pool's bar at 0.1 as often as a tenth of them, within 3 standard errors; otherwise no target is
-  read. Not yet looked at.
+- **Coverage.** A target is covered in full and its null cells from one half up. If the scaled scores rise or fall
+  with coverage by more than 3 standard errors, the pool keeps the cells covered at 0.8 or more. In the 1,595 cells of
+  20 places the slope is 1.5 standard errors, and in the 1,991 of 25 it is 1.3.
+- **Cells beside the targets** (added 2026-12-29T04:46Z, after a second reader). The bar holds its joint rate when
+  places have unlike tails, since the sum over places is what the pool counts; it fails when the null cells of a place
+  share something their target lacks. The nearest look at that without a target is the eight cells around each one.
+  They are to lie over the pool's bar at 0.1 as often as a tenth of them, within 3 standard errors; otherwise no
+  target is read. The first look, at 200 such cells of 25 places minutes after this rule was committed, finds 20 over
+  the bar. Changed after that look, on the last reviewer's word: the count is held against the other cells of the same
+  places, and its error is the spread over places, since neighboring cells share pixels and a binomial error assumes
+  that they do not.
 - **Closed places.** `open` itself now stops when more than 5 places are unlike the others, leaves such places and
   those with few cells closed, and wants the code committed as well as the tables.
+- **Missed masks.** The table of bands is made by the rule it is to judge. Its last column is not: it counts the
+  pixels of a cutout, once masked, that lie within 1.0 of the least value or of the tenth least. In 4,450 cutouts the
+  count is never above 4, and a missed band leaves hundreds. A place with a cutout above 50 leaves the pool and stays
+  closed.
+- **What these rules are.** The rules on cells, coverage and masks were set with passing values in view. They guard
+  the reading and test nothing. Coverage counts the footprints of the images, for targets and null cells alike, and
+  not their masked pixels.
+- **A trace of the target** can reach the log before `open`: a bright body's sidelobes may raise the cells beside it,
+  which the count above and the largest S of a place then show. No score of a target is computed.
 - **The target's grid** was 36 arcsec in half-width and is 40. The cut of 36 is an odd number of weight blocks, and a
   first index halfway between two blocks then rounded to another block than in the whole search.
 - **What a failure means.** S-1: a bar below 4.5 or above 7.5 refutes the design's Gumbel law and not the pass, which
