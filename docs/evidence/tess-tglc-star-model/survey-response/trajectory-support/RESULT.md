@@ -269,10 +269,17 @@ previously inspected fields further limit transfer. The
 [block calibration](../../bin-order-results.md) tests a different
 statistic on later sectors. Neither supplies a whole-search error rate.
 
-A second check removes background 24 (slot 18) or 36 (slot 29)
-from each original list of 41. Both permit the same 113 additional
-detections on the full spread grid. The [omission replay](omission.json)
-records site, row index and the recomputed fit after removing 24.
+A second check omits each of 41 backgrounds in turn. Calibration
+keeps the same ordered image IDs when masks change the scores. At
+5%, at most one control can equal or exceed a passing score under
+both denominators (42 and 41). A new admission therefore needs
+exactly two such controls and the removal of either one. Backgrounds
+24 and 36 (zero-based slots 18 and 29) rank highest on all 16 spread
+sites. Removing either admits the same 113 additional detections.
+Each of the other 39 deletions preserves admissions and blank flags.
+This measures the worst single deletion on these samples.
+The [omission replay](omission.json)
+records site, row index and the recomputed fit after removing 24 only.
 The replay checks each score against its original value. Of 58, 50,
 five and zero new admissions in increasing flux order, 39, 41, five
 and zero meet the joint limits. At 3.64 the sensitivity result

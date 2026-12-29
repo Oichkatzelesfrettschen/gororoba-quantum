@@ -559,7 +559,7 @@ register already covers their import roots.
 |---|---|
 | tess/blind_search.py | An absolute deviation often equals positive zero. NumPy partitions complete series including these zeros. Keep nanmedian for negative zero and irregular missingness. Test input bytes and output signs. |
 | blind_s19_ccd3_cross_score.py | Stamp widths need residual and variance alone. Call strip_background directly and skip the discarded SciPy correlations and clipped image. |
-| test_tess_blind_s19_ccd3_cross_score.py | Generate the same 20 seed values once. Map two groups through parallel.ordered_map. Pytest sets one inner slot. Check all 19 finite nulls per draw. Compare the first rank with full classification and retain the separate injected-source test. |
+| test_tess_blind_s19_ccd3_cross_score.py | Generate the same 20 seed values once. Map two groups through parallel.ordered_map. Pytest sets one inner slot. Check all 19 finite nulls per draw. Compare every rank with full classification and retain the separate injected-source test. |
 | tess/profile_transfer.py and tess/control_transfer.py | argparse, pathlib, hashlib and json check the archived inputs. NumPy handles exposure support. Reuse the geometry per patch and map patches in order. Refit only newly admitted paths in the omission test. |
 | tess/trajectory_support.py and test_tess_trajectory_support.py | A second Gaussian shares the six parameters. Check all Jacobian columns by finite differences and integrate the independent squared derivative on a grid. |
 
@@ -569,8 +569,8 @@ trials alternate order using draw 2026-12-21T200802Z indices 5 and 6
 as in ScoreTest. All score fields and null array bytes match. Median
 CPU changes from 20.66 (20.20–29.74) to 17.23 (17.01–19.39) seconds,
 wall from 24.90 (20.48–34.34) to 21.08 (18.40–21.48). Concurrent
-load varies. The shorter rank audit also avoids a second background
-calculation on 19 draws. It no longer checks their stamp classification.
+load varies. The full rank audit retains stamp classification on all
+20 draws. It checks each rank against a separate inclusive count.
 
 For an optional circuit comparison use the worker settings file before
 import and keep QISKIT_PARALLEL false in the replay subshell. Qiskit
@@ -580,3 +580,41 @@ ms (0.504–4.139) for positional binding and 0.643 ms (0.549–1.451)
 for a parameter dictionary with flat_input enabled. All state vectors
 agree within 1e-13. Keep positional binding for that single parameter.
 This measures neither hardware nor a search acceleration.
+
+### Reproducing the accelerator coverage
+
+The 91 TESS files need a pinned Python environment plus optional
+packages. A child interpreter must resolve astronomy REBOUND before
+any local module of the same name. Put a directory containing only
+sitecustomize.py on PYTHONPATH. In that file append the directories
+of the optional distributions to sys.path after the pins, including
+SEP, REBOUND 4.6.0, ASSIST 1.2.3, PyTorch 2.16.0 with CUDA and Triton
+3.9.0. Use the same Python ABI. Compatible distribution packages
+can supply those directories without a system install. Verify their
+digests before extraction. Keep the package source tree off PYTHONPATH.
+
+For a WSL run set DRIVER_DIR to the directory containing libcuda.so.1,
+ASSEMBLER to the CUDA toolkit ptxas executable and CACHE to an empty
+private cache directory. Use a shell with an eight GiB memory cap.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+. ./packaging/trajectory-support.conf
+export PYTHONPATH="${OPTIONAL_BOOTSTRAP:?}"
+export TRITON_LIBCUDA_PATH="${DRIVER_DIR:?}" TRITON_PTXAS_PATH="${ASSEMBLER:?}"
+export TRITON_CACHE_DIR="${CACHE:?}" CUDA_VISIBLE_DEVICES=0 GOROROBA_GPU_GIB=2
+export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
+"$PYTHON" -W error -c 'import torch, triton, rebound, assist, sep
+if not torch.cuda.is_available():
+    raise SystemExit("CUDA unavailable")
+print(torch.cuda.get_device_name(), torch.__version__, triton.__version__)'
+"$PYTHON" -W error -m pytest -n 3 --dist loadfile -q --durations=12 tests/test_tess*.py
+```
+
+On a laptop RTX 4090 with CUDA 13.5 the seven device checks cover
+fused shell scoring, casting, partial sums, launch geometry and
+three window median cases. Without Triton all seven skip. Check
+the skip count and the device name before comparing runtimes.
+This suite checks numerical behavior. Its wall time includes CPU
+tests and gives no estimate of GPU speedup on a survey.

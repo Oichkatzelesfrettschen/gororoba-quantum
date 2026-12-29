@@ -458,7 +458,7 @@ def noise_ranks(batch):
         world = World(SPACE4)
         ref = DRAW + "#6"
         tag = cs.parse_seed(ref)[2]
-        for i, noise in batch:
+        for noise in batch:
             with tempfile.TemporaryDirectory() as tmp:
                 root, binned, out = write_world(Path(tmp), world, noise)
                 cs.family_cmd(root, binned, "test", out, log=lambda *a: None, fetch=False, samples=1500, orbits=20)
@@ -473,8 +473,8 @@ def noise_ranks(batch):
                     or not np.isfinite(maxima).all()
                 ):
                     raise ValueError("incomplete pure noise trial")
-                p = cs.p_value(observed, maxima)
-                if i == 0 and cs.score_cmd(root, out, ref)["p"] != p:
+                p = (1 + int(np.count_nonzero(maxima >= observed))) / (1 + len(maxima))
+                if cs.score_cmd(root, out, ref)["p"] != p:
                     raise ValueError("joint rank differs from the full score")
                 ps.append(p)
     return ps
@@ -554,7 +554,7 @@ class ScoreTest(unittest.TestCase):
         import parallel
 
         ref = cs.qrng_seeds.resolve(DRAW + "#5")[0]
-        trials = list(enumerate(map(int, np.random.SeedSequence(ref).generate_state(32)[:20])))
+        trials = list(map(int, np.random.SeedSequence(ref).generate_state(32)[:20]))
         groups = parallel.ordered_map(noise_ranks, [trials[:10], trials[10:]], min_items=2)
         ps = groups[0] + groups[1]
         self.assertEqual(len(ps), 20)
@@ -955,3 +955,15 @@ def test_absolute_deviations_use_partition_without_mutating_samples():
         actual = blind_search._time_median(panel)
     if actual.tobytes() != expected.tobytes() or before != panel.tobytes():
         raise AssertionError("median or input drift")
+
+
+def test_negative_zero_keeps_reference_partition():
+    from tess import blind_search
+
+    panel = np.array([-1.0, -0.0, 0.0, 0.0, 1.0, np.nan])[:, None, None]
+    expected = np.nanmedian(panel, axis=0)
+    with unittest.mock.patch.object(np, "nanmedian", wraps=np.nanmedian) as reference:
+        actual = blind_search._time_median(panel)
+    reference.assert_called_once_with(panel, axis=0)
+    if actual.tobytes() != expected.tobytes():
+        raise AssertionError("signed zero drift")

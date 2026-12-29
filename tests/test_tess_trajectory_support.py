@@ -421,21 +421,25 @@ def test_shared_background_control():
         )
 
     extra = json.loads((ROOT / "omission.json").read_bytes())
-    for slot in (18, 29):
-        admitted = []
-        flags = 0
-        for _, site in repeat + blanks:
-            if "controls" in site:
-                reduced = [x for k, x in enumerate(site["controls"]) if k != slot]
-                flags += ts.mp.tail(site["null"]["score"], reduced) <= 0.05
-        require(flags == 25, "blank sensitivity")
-        for i, s in enumerate(blocks):
-            reduced = [x for k, x in enumerate(s["controls"]) if k != slot]
-            require(ts.mp.tail(s["null"]["score"], reduced) > 0.05, "veto")
-            for k, r in enumerate(s["rows"]):
-                if "audit" not in r and ts.mp.tail(r["score"], reduced) <= 0.05:
-                    admitted.append([i, k])
-        require(admitted == [item[:2] for item in extra], "new admissions")
+
+    def deletions(site, scores):
+        higher = np.asarray(site["controls"]) >= np.asarray(scores)[:, None]
+        require(higher.shape == (len(scores), 41), "control count")
+        return higher.sum(axis=1, keepdims=True) - higher <= 1
+
+    extreme = np.isin(np.arange(41), [18, 29])
+    flags = [deletions(s, [s["null"]["score"]])[0] for _, s in repeat + blanks if "controls" in s]
+    require(len(flags) == 297, "blank coverage")
+    np.testing.assert_array_equal(np.sum(flags, axis=0), np.where(extreme, 25, 13))
+    admitted = []
+    for i, site in enumerate(blocks):
+        require(set(np.argsort(site["controls"])[-2:]) == {18, 29}, "top scores")
+        require(not deletions(site, [site["null"]["score"]]).any(), "veto")
+        passing = deletions(site, [r["score"] for r in site["rows"]])
+        new = passing & np.array(["audit" not in r for r in site["rows"]])[:, None]
+        np.testing.assert_array_equal(new, new[:, 18:19] & extreme)
+        admitted.extend([i, k] for k in np.flatnonzero(new[:, 18]))
+    require(admitted == [item[:2] for item in extra], "new admissions")
     for i, k, row in extra:
         original = blocks[i]["rows"][k]
         require(
