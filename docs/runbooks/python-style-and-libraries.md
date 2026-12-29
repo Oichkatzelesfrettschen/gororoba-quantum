@@ -492,3 +492,23 @@ three candidates use more memory. Run order and load can confound
 the difference. The comparison omits service calls,
 queuing, actual execution, and receipt handling. It measures the
 probe change alone, before the later admission checks.
+
+The follow-up uses the same workload with equal numbers of AB and
+BA pairs. A uses the series module from a5e9db48f. B uses 2aafd9c5c
+and releases the QPY bytes after compilation. Both use the same
+supporting modules, thread limits and FakeKingston snapshot.
+
+| Order | Control seconds | Candidate seconds | Control peak KiB | Candidate peak KiB |
+|---|---:|---:|---:|---:|
+| AB | 37.309 | 22.926 | 1,009,488 | 1,077,600 |
+| BA | 35.549 | 22.826 | 1,009,516 | 1,229,360 |
+| BA | 34.954 | 22.850 | 1,009,404 | 1,077,548 |
+| AB | 33.895 | 20.708 | 1,009,428 | 1,077,536 |
+
+All 72 fingerprints match the earlier comparison. Each process
+reports the same sum of compiled durations. The median falls from
+35.251 to 22.838 seconds (35.2%). Median peak RSS rises by
+68,116 KiB (6.7%). Pair two reaches 1,229,360 KiB. Releasing the
+buffer leaves a memory penalty. These pairs measure preparation
+under shared load. They establish neither a cause for the peak
+nor a change in provider latency.

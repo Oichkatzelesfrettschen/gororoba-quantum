@@ -260,8 +260,9 @@ exit 4 or 5, never retry. Under the same account lock, reconcile each
 attempt by exact run and batch tags, returned inputs, raw data and
 final usage. Retain the evidence. Leave an ambiguous reservation in
 place. After reconciliation an operator can archive the marker under
-a unique name. Keep every consumption marker. A new acquisition needs
-its own case.
+a unique name. Keep every consumption marker. The case checker rejects attempts interrupted after
+dispatch. It cannot resume them. Use the bound client versions for
+release. A new acquisition needs its own case.
 
 The [window checks](../../../gororoba_quantum/kingston_windows.py)
 use the worst single assignment cell's eight-window probability of
@@ -289,9 +290,11 @@ Runtime 0.51.0 drops scheduler and stretch settings when decoding
 executor inputs. The runner checks the v2.0 options on the SDK's job
 response before decoding that same response into circuits. A schema
 change stops the series. The [review record](../../archive/reviews/kingston-series/record.md)
-lists receipt mutations and limits. Final release verifies the
-completion digest, archived file hashes, reconstructed chunk clocks, control evidence
-and debit in each window. A changed or missing record keeps the
+lists receipt mutations and limits. The [support and timing review](../../archive/reviews/kingston-series/support.md)
+covers both expired plans and the later client changes. Final release
+verifies the completion digest, archived file hashes, the final metrics
+digest, reconstructed chunk clocks, control evidence and debit in
+each window. A changed or missing record keeps the
 reservation in place.
 
 The assignment screen substitutes calibration point estimates for error
