@@ -52,13 +52,14 @@ class TestFullArcAdmission(unittest.TestCase):
 
     def test_observation_rejects_malformed_records(self) -> None:
         row = mast_row(112, 5000.0, 5026.0)
-        for reply in (
+        replies: tuple[object, ...] = (
             [],
             {"status": "COMPLETE", "paging": None, "data": [row]},
             {"status": "COMPLETE", "paging": {"rowsFiltered": True}, "data": [row]},
             {"status": "COMPLETE", "paging": {"rowsFiltered": 1}, "data": [None]},
             {"status": "COMPLETE", "paging": {"rowsFiltered": 1}, "data": [{**row, "t_min": False}]},
-        ):
+        )
+        for reply in replies:
             with self.subTest(reply=reply), self.assertRaises(ValueError):
                 RUNNER.observation_row(reply, "tess-s0112-1-4")
 

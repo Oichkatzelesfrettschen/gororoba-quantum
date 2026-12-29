@@ -21,7 +21,7 @@ from functools import partial
 from http.client import HTTPException
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, TypeGuard
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
@@ -93,7 +93,7 @@ def observation(sector: int) -> dict[str, Any] | None:
     return observation_row(json.loads(raw), obs_id)
 
 
-def real_value(value: object) -> bool:
+def real_value(value: object) -> TypeGuard[int | float]:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return False
     try:
