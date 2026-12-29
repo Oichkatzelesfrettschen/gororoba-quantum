@@ -39,3 +39,14 @@ The repairs lowered the chance of a full answer from one job to about a half, so
 | "Not level 2" still appears for values a little above 0; a half and half mix gets it in 0.4 of the runs | confirmed: the condition stood in the text and not in the code | added, with a test |
 | A level 2 that reads as 1 less often than level 1 can exceed the pattern and is then downgraded | confirmed | compared with the larger of the pattern and its expected value |
 | Schedules, bits, weights, the reading of two run directories and the submit checks | held | none |
+
+## Result and code: hosted Codex round on b02d2c8d7
+
+| Finding | Verdict | Change |
+|---|---|---|
+| The claim gives a covariance contrast as a share of the shots | confirmed: the plain share of both wrong, flip less stay with the leaf held, is 0.0117 before the wait is taken off and 0.0106 after | the claim and the result name the statistic; plain shares added; the verdict is unchanged |
+| The simulation tests seed from a literal 11 | confirmed | a new QRNG value for all tests of the file, allocated |
+| The reusable analysis stands in the case script | confirmed | moved to `gororoba_quantum/iqm_idle_neighbor.py`; the analysis file and the case rebuild byte for byte |
+| Independent simulated trials run one after another | confirmed | run through `parallel.py`, with the planted causes passed to the worker |
+
+The case still calls the retained 0.0044 a share. It keeps its text as sent, and the result carries the correction.
