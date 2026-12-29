@@ -144,7 +144,7 @@ galaxies, would test it.
 
 ## The three galaxies short of H-alpha (measured)
 
-**No deeper cube in the archives searched.** `archive_search.py` asks each archive within 0.02 degrees of each galaxy, and at a control
+**No deeper cube found, for the instruments a control confirms.** `archive_search.py` asks each archive within 0.02 degrees of each galaxy, and at a control
 position it is known to cover; an answer counts only when the control returns rows (`archive-search.json`, 2026-12-29, with every
 query). Zero rows for all three: ESO raw data (MUSE, SINFONI, KMOS, VIMOS, FLAMES, ERIS, X-shooter), Gemini through CADC (GMOS,
 NIFS, GNIRS), CFHT through CADC (SITELLE, OASIS), Keck (KCWI, OSIRIS) and SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS). MAST lists
@@ -164,7 +164,7 @@ reaches three times its error ([PREDICTION-line-cut.md](PREDICTION-line-cut.md),
 | L-4, 10213-6102 keeps more spaxels and is no T | 156 for 148, 5.5 beams, undecided | holds |
 | L-5, 10215-6101 is no T | 451 for 366, 27 percent with all mirror points for 25, undecided | holds |
 
-**Summed spectra keep the light the cut throws away, and still decide none.** `side_spectra.py` takes the starlight off the public cubes, sums the rest in eight wedges and fits one rotation to all of
+**Summed spectra keep the light the cut throws away. One reads T by the rule, for a reason that does not hold, so all three stay open.** `side_spectra.py` takes the starlight off the public cubes, sums the rest in eight wedges and fits one rotation to all of
 them ([PREDICTION-side-spectra.md](PREDICTION-side-spectra.md), with its amendments). On 8 of 8 control galaxies the axis lies within 13 degrees of the map gas axis, in H-alpha and in [O III] alike.
 The full rule is stricter than that comparison: it gives D to 6 of 8 controls in [O III] and to none in H-alpha, where 7 fits miss the limit of 2 in chi-square per channel, since a Gaussian does not describe very bright lines, and the stars of the eighth fail their checks. That limit was added after
 the three spectra had been seen, so an H-alpha verdict of "undecided" says little by itself. The reasons below stand without it.

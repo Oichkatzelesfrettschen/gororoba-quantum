@@ -38,7 +38,7 @@ the map inside the edge limit times 4/65. The controls of sector 86 lie 2 to 8 p
 | sectors 59 and 73 | 0.034 to 0.041 | 0.040 and 0.036 | 0.31 to 0.32 | 0.31 (30 of 96) |
 | sector 86 | 0.039 to 0.051 | 0.061 | 0.79 to 0.80 | 0.625 |
 
-- With no rim the share of maps that pass with no control above is a ratio of two areas: the part of the core that no control map holds, 48 px², over the union of all 65 maps, 1,204 px². The heights drop out.
+- With no rim the chance that a map passes with no control above, 0.040, is a ratio of two areas: the part of the core that no control map holds, 48 px², over the union of all 65 maps, 1,204 px². The heights drop out. Over the whole rate of 0.051 it is the 0.79 of the table.
 - **The one place the geometry misses is the edge of the core.** White noise passes 30 of 214 times at 3 px or more from the center in y, where the geometry allows hardly any. The rule checks the bins at the map centers alone, so
   controls to the east read 100 to 104 bins where the target reads 111, and a crowded point can beat them. That moves the share with no control above from 0.79 to 0.66.
 - The two geometry figures of a row differ in the rim, 0.5 and 0 px, by which a maximum just outside a map still raises its border.

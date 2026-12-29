@@ -1,0 +1,54 @@
+{
+ "seed": 25231,
+ "seed_source": {
+  "script": "docs/evidence/tess-tglc-star-model/po175_ztf_sector59.py",
+  "flag": "--seed",
+  "experiment": "po175-ztf-parallax",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json#3"
+  ]
+ },
+ "trial_distances": 5,
+ "ends_au": [
+  35.7,
+  55.3
+ ],
+ "null_quartiles": [
+  5.6075557470321655,
+  5.852105379104614,
+  6.111135959625244
+ ],
+ "bar": 6.7544684410095215,
+ "control": 9.673778533935547,
+ "planted": {
+  "21.7": {
+   "35.7": {
+    "planted": 30,
+    "above_the_bar": 30,
+    "median_S": 9.590050220489502
+   },
+   "55.3": {
+    "planted": 30,
+    "above_the_bar": 30,
+    "median_S": 9.643383502960205
+   }
+  },
+  "21.3": {
+   "35.7": {
+    "planted": 30,
+    "above_the_bar": 30,
+    "median_S": 13.5145583152771
+   },
+   "55.3": {
+    "planted": 30,
+    "above_the_bar": 30,
+    "median_S": 12.885693550109863
+   }
+  }
+ },
+ "target": {
+  "S": 5.432683944702148,
+  "au": 35.7,
+  "cells_at_or_above": 71
+ }
+}

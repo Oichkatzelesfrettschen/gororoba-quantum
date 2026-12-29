@@ -16,6 +16,8 @@ import po175_peak_shape as shape  # noqa: E402
 import po175_sector as ps  # noqa: E402
 import po175_ztf_sector59 as ztf  # noqa: E402
 
+EVIDENCE = ROOT / "docs" / "evidence" / "tess-tglc-star-model"
+
 
 def steady(drift: float, width: float = 1.3, off: tuple[int, int] = (0, 0)) -> tuple[mn.Images, np.ndarray, np.ndarray]:
     """Noiseless filtered images of a source that drifts from the track by drift px at either end."""
@@ -126,6 +128,16 @@ class StackTest(unittest.TestCase):
         self.assertEqual(self.verdict(5.5), "no body to r 22.1")
         self.assertEqual(self.verdict(5.5, control=5.5), "no reading: the control is missed")
         self.assertEqual(self.verdict(5.5, planted=5.0), "no reading: too shallow")
+
+    def test_the_search_over_distance_reaches_both_ends(self) -> None:
+        # Bodies at 55 au leave the path of 39 au by 3 arcsec, and one trial distance lost 18 of 30 of them.
+        out = EVIDENCE / "blind-s19-ccd3/po175-ztf-sector59"
+        one, every = (json.loads((out / f"{n}.json").read_text()) for n in ("parallax", "every-distance"))
+        near, far = (f"{au:.1f}" for au in every["ends_au"])
+        self.assertLess(one["by_distance_au"][far]["above_the_bar"], 15)
+        for au in (near, far):
+            self.assertGreaterEqual(every["planted"]["21.7"][au]["above_the_bar"], 27)
+        self.assertLess(every["target"]["S"], every["bar"])
 
     def test_the_target_waits_for_the_null_and_the_planted_bodies(self) -> None:
         with tempfile.TemporaryDirectory() as name, self.assertRaises(ValueError):
