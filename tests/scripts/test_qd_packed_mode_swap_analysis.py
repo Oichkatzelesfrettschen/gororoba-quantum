@@ -81,6 +81,7 @@ def test_series_with_different_blocks_is_refused() -> None:
         analysis.decide(packed, swapped)
 
 
+@pytest.mark.audit
 def test_retained_hardware_runs_replay_the_registered_comparison() -> None:
     report = analysis.decide(
         analysis.collect("qpu_belenos/box_kite_photonic_packed"),

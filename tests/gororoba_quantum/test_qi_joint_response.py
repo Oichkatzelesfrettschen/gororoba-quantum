@@ -28,6 +28,7 @@ def _batches(prepared: str) -> dict[str, str]:
     return {arm: f"prepared-{prepared}-{arm}" for arm in LAYOUT.arms}
 
 
+@pytest.mark.audit
 @pytest.mark.parametrize("case", sorted(RUNS))
 def test_retained_run_replays_through_the_explicit_layout(case: str) -> None:
     """The library reproduces the pinned producer's joint tables and contrasts from the retained bytes."""

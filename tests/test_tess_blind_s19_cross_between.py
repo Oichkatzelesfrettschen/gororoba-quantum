@@ -11,6 +11,7 @@ from typing import Any
 from unittest import mock
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
@@ -122,6 +123,7 @@ class BetweenTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cb.report(Path(name))
 
+    @pytest.mark.audit
     def test_the_retained_summary_follows_from_its_tables(self) -> None:
         out = Path(cb.__file__).parent / "blind-s19-cam3-ccd2/between-members"
         self.assertEqual(cb.report(out), (out / "summary.txt").read_text())

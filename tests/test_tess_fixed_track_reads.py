@@ -13,6 +13,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/background-box-size"))
 import fixed_track_reads as ftr  # noqa: E402
@@ -548,6 +550,7 @@ class Level(unittest.TestCase):
 
 
 class Retained(unittest.TestCase):
+    @pytest.mark.audit
     def test_retained_summaries_are_the_recomputation(self) -> None:
         for name, text in ftr.summaries(TABLES).items():
             self.assertEqual((TABLES / name).read_text(), text, name)
@@ -1011,6 +1014,7 @@ class RecordTwelve(unittest.TestCase):
             "0,0\t310\t5\t60.0\t5.6000\n",
         )
 
+    @pytest.mark.audit
     def test_the_retained_reads_of_the_second_ccd_are_the_recomputation(self) -> None:
         tracks = ftr.read(SECOND / "fixed-tracks.tsv")
         columns = ("core", "column", "row", "delta_au", "snr_b7")

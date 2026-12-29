@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/evidence/tess-tglc-star-model"
 sys.path.insert(0, str(EVIDENCE))
@@ -32,6 +34,7 @@ class ResidencyConditions(unittest.TestCase):
     def test_the_retained_profiles_meet_both_conditions(self):
         self.assertEqual(self.verdict(self.data), 0)
 
+    @pytest.mark.audit
     def test_the_csv_files_give_the_retained_counters(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             out = Path(d) / "out.json"

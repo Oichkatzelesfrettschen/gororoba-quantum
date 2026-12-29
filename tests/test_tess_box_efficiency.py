@@ -37,5 +37,6 @@ def test_the_deviance_of_a_cell(eff: ModuleType) -> None:
     close(got, [0.0, 32 * np.log(2), 32 * np.log(2)], atol=1e-12)
 
 
+@pytest.mark.audit
 def test_the_retained_table(eff: ModuleType) -> None:
     equal(eff.table(), (SOURCE.parent / "efficiency.tsv").read_text())
