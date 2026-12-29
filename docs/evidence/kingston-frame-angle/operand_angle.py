@@ -76,7 +76,7 @@ def layouts(run: str) -> dict[int, list[int]]:
 
 
 def star(pairs: set[tuple[int, int]]) -> dict[int, int]:
-    """Wire of the program -> wire of the model, whose couplers are first.COUPLERS: a center, two legs of two, a leaf."""
+    """Wire of the program -> wire of the model, with first.COUPLERS: a center, two legs of two, a leaf."""
     near: dict[int, list[int]] = collections.defaultdict(list)
     for a, b in pairs:
         near[a].append(b)

@@ -52,12 +52,46 @@ is -0.22 to -0.01; without it, -0.11 to 0.13. The prediction, at most one of fiv
 is found in every draw of the simulation (`power_echo.json`); a phase much smaller than that was not drawn, and each
 random frame of that job ran once.
 
+## The same search on the jobs of 2026-11-30, without random frames
+
+These jobs do not use qubit 53, so they cannot test its phase. They hold five operands in two arms, and
+[`operand_angle.py`](operand_angle.py) lets the operands take the part of the frames: it chooses an angle on four
+operands and scores it on the fifth, on three jobs together. The chosen angle then has to predict a fourth job with
+another compiled program. The [prediction](PREDICTION_operand.md) was committed before the script read the counts; the
+jobs had been read before, so the search is exploratory.
+
+**Result: no placement carries one angle, and the prediction of one or two of eight is refuted**
+([`result_operand.json`](result_operand.json)).
+
+| Placement, by center | Variance of the shifts | R2 on operands left out | R2 on the other program |
+|---|---:|---:|---:|
+| 151 | 0.244 | **0.50** | 0.297 |
+| 129 | 0.151 | 0.21 | 0.10 |
+| 67 | 0.024 | 0.20 | 0.04 |
+| 143 | 0.050 | 0.15 | 0.06 |
+| 33 | 0.694 | 0.14 | -0.40 |
+| 73 | 0.017 | 0.14 | 0.12 |
+| 91 | 0.042 | 0.08 | 0.22 |
+| 105 | not read: mean contrast 0.148, below the least of 0.15 | | |
+
+- **151 misses by the last condition.** A Z phase of 0.12 rad on qubit 151 at each CZ with 138 is chosen in all five
+  folds, and no turn of the labels reaches its R2. On the other program it gives 0.297 where the rule asks for 0.3. The
+  rule stands; the angle is a lead for a direct reading by repeated gates, as at 53, and no finding.
+- **A second angle adds little.** With the first held fixed, the second raises R2 on operands left out by at most 0.07,
+  where the rule asks for 0.1.
+- The jobs with twirled gates do not follow the angle at 151: their shifts are far smaller than the phase predicts.
+  That agrees with a fixed error of a gate and does not name one.
+- The label profiles of these jobs repeat, and fixed errors of the gates are the likely cause. One or two fixed angles
+  of the kinds tried do not explain them on these placements. Errors in the waits and angles of other kinds stay open.
+
 ## Replay
 
 ```sh
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle.py --check
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --check
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --simulate --check
+"$PYTHON" docs/evidence/kingston-frame-angle/operand_angle.py --check
+"$PYTHON" docs/evidence/kingston-frame-angle/operand_angle.py --simulate --check
 ```
 
 ## Does the order of the two qubits matter?

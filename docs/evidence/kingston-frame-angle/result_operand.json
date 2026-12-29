@@ -1,0 +1,595 @@
+{
+ "schema": "kingston-operand-angle-v1",
+ "collect_sha256": {
+  "2026-11-30T190902.960695Z": "0670ae0f0cadd507aebbb8a86e6aff43ca81a787ef9e2fe00a479ef0ecc84c97",
+  "2026-11-30T191025.779596Z": "d2c7763ac64b87d7ec5e8020069a9cb1e053eaf2f6c1279be38d4a8e5c96be0b",
+  "2026-11-30T191603.857846Z": "e81de42b98f33441396792357ac7e86a66dc45665cc3035a6a0d2cc3ccfc3260",
+  "2026-11-30T014017.250890Z": "e0e8f2fdd06cc2520942c27ec8ddc2efc044eb4b7698454a8d6ee3df826a88b5",
+  "2026-11-30T191214.401663Z": "9d284d9cf113ad9df92612c8d5227c705ac01242f3d0c3ac1235d8fb07267e5a",
+  "2026-11-30T191420.408613Z": "5d7e74b505b9515d1c5279258ddc50be69101d8a3a2044e2086285ec1956efd4"
+ },
+ "carry_one_angle": [],
+ "placements": {
+  "center 105": {
+   "qubit_of_model_wire": [
+    105,
+    106,
+    117,
+    104,
+    107,
+    125
+   ],
+   "mean_contrast": 0.148,
+   "skipped": "mean contrast below the least"
+  },
+  "center 67": {
+   "qubit_of_model_wire": [
+    67,
+    57,
+    68,
+    66,
+    47,
+    69
+   ],
+   "mean_contrast": 0.474,
+   "variance_of_the_shifts": 0.0235,
+   "variance_of_the_shots": 0.0026,
+   "one_angle": {
+    "r2_left_out": 0.202,
+    "chosen": [
+     [
+      "sx on wire 2",
+      -0.08
+     ],
+     [
+      "sx on wire 2",
+      -0.08
+     ],
+     [
+      "sx on wire 2",
+      -0.08
+     ],
+     [
+      "sx on wire 2",
+      -0.08
+     ],
+     [
+      "sx on wire 2",
+      -0.08
+     ]
+    ],
+    "agree": 5,
+    "turns_that_reach_it": 0,
+    "largest_turn": 0.122,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "sx on wire 2",
+    -0.08,
+    {
+     "qubit": 68
+    }
+   ],
+   "r2_transfer": 0.042,
+   "r2_twirled": -1.164,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.24,
+    "second": [
+     [
+      "sx on wire 5",
+      -0.04
+     ],
+     [
+      "sx on wire 5",
+      -0.04
+     ],
+     [
+      "sx on wire 0",
+      -0.02
+     ],
+     [
+      "sx on wire 5",
+      -0.04
+     ],
+     [
+      "sx on wire 5",
+      -0.04
+     ]
+    ],
+    "agree": 4,
+    "adds": false
+   }
+  },
+  "center 151": {
+   "qubit_of_model_wire": [
+    151,
+    150,
+    152,
+    138,
+    149,
+    153
+   ],
+   "mean_contrast": 0.346,
+   "variance_of_the_shifts": 0.2438,
+   "variance_of_the_shots": 0.0062,
+   "one_angle": {
+    "r2_left_out": 0.502,
+    "chosen": [
+     [
+      "Z on the first at CZ 0-3",
+      0.12
+     ],
+     [
+      "Z on the first at CZ 0-3",
+      0.12
+     ],
+     [
+      "Z on the first at CZ 0-3",
+      0.12
+     ],
+     [
+      "Z on the first at CZ 0-3",
+      0.12
+     ],
+     [
+      "Z on the first at CZ 0-3",
+      0.12
+     ]
+    ],
+    "agree": 5,
+    "turns_that_reach_it": 0,
+    "largest_turn": 0.264,
+    "holds_in_search": true
+   },
+   "chosen_on_all": [
+    "Z on the first at CZ 0-3",
+    0.12,
+    {
+     "coupler": [
+      151,
+      138
+     ],
+     "qubit": 151
+    }
+   ],
+   "r2_transfer": 0.297,
+   "r2_twirled": -33.841,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.576,
+    "second": [
+     [
+      "Z on the first at CZ 1-4",
+      -0.06
+     ],
+     [
+      "Z on the first at CZ 1-4",
+      -0.06
+     ],
+     [
+      "Z on the first at CZ 1-4",
+      -0.04
+     ],
+     [
+      "Z on the first at CZ 1-4",
+      -0.06
+     ],
+     [
+      "Z on the first at CZ 1-4",
+      -0.06
+     ]
+    ],
+    "agree": 5,
+    "adds": false
+   }
+  },
+  "center 73": {
+   "qubit_of_model_wire": [
+    73,
+    72,
+    74,
+    79,
+    71,
+    75
+   ],
+   "mean_contrast": 0.495,
+   "variance_of_the_shifts": 0.0168,
+   "variance_of_the_shots": 0.0022,
+   "one_angle": {
+    "r2_left_out": 0.135,
+    "chosen": [
+     [
+      "sx on wire 1",
+      -0.08
+     ],
+     [
+      "sx on wire 3",
+      0.14
+     ],
+     [
+      "sx on wire 3",
+      0.14
+     ],
+     [
+      "sx on wire 3",
+      0.14
+     ],
+     [
+      "sx on wire 3",
+      0.14
+     ]
+    ],
+    "agree": 4,
+    "turns_that_reach_it": 0,
+    "largest_turn": 0.117,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "sx on wire 3",
+    0.14,
+    {
+     "qubit": 79
+    }
+   ],
+   "r2_transfer": 0.124,
+   "r2_twirled": -0.788,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.153,
+    "second": [
+     [
+      "Z on the second at CZ 1-4",
+      0.04
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      0.04
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      0.04
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      0.02
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      0.04
+     ]
+    ],
+    "agree": 5,
+    "adds": false
+   }
+  },
+  "center 91": {
+   "qubit_of_model_wire": [
+    91,
+    90,
+    98,
+    92,
+    89,
+    111
+   ],
+   "mean_contrast": 0.422,
+   "variance_of_the_shifts": 0.0424,
+   "variance_of_the_shots": 0.0037,
+   "one_angle": {
+    "r2_left_out": 0.075,
+    "chosen": [
+     [
+      "sx on wire 4",
+      -0.08
+     ],
+     [
+      "sx on wire 3",
+      0.16
+     ],
+     [
+      "sx on wire 3",
+      0.16
+     ],
+     [
+      "sx on wire 3",
+      0.16
+     ],
+     [
+      "sx on wire 3",
+      0.16
+     ]
+    ],
+    "agree": 4,
+    "turns_that_reach_it": 5,
+    "largest_turn": 0.122,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "sx on wire 3",
+    0.16,
+    {
+     "qubit": 92
+    }
+   ],
+   "r2_transfer": 0.221,
+   "r2_twirled": -1.662,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.119,
+    "second": [
+     [
+      "Z on the second at CZ 2-5",
+      0.1
+     ],
+     [
+      "Z on the first at CZ 0-3",
+      0.02
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      0.02
+     ],
+     [
+      "Z on the first at CZ 0-3",
+      0.04
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      0.02
+     ]
+    ],
+    "agree": 2,
+    "adds": false
+   }
+  },
+  "center 33": {
+   "qubit_of_model_wire": [
+    33,
+    32,
+    34,
+    39,
+    31,
+    35
+   ],
+   "mean_contrast": 0.278,
+   "variance_of_the_shifts": 0.694,
+   "variance_of_the_shots": 0.0115,
+   "one_angle": {
+    "r2_left_out": 0.143,
+    "chosen": [
+     [
+      "Z on the second at CZ 0-1",
+      -0.08
+     ],
+     [
+      "Z on the second at CZ 0-1",
+      -0.08
+     ],
+     [
+      "Z on the second at CZ 0-1",
+      -0.08
+     ],
+     [
+      "Z on the second at CZ 0-1",
+      -0.08
+     ],
+     [
+      "Z on the second at CZ 0-1",
+      -0.08
+     ]
+    ],
+    "agree": 5,
+    "turns_that_reach_it": 1,
+    "largest_turn": 0.162,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "Z on the second at CZ 0-1",
+    -0.08,
+    {
+     "coupler": [
+      33,
+      32
+     ],
+     "qubit": 32
+    }
+   ],
+   "r2_transfer": -0.399,
+   "r2_twirled": -0.568,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.177,
+    "second": [
+     [
+      "ZZ at CZ 0-1",
+      -0.04
+     ],
+     [
+      "ZZ at CZ 0-1",
+      -0.04
+     ],
+     [
+      "ZZ at CZ 0-1",
+      -0.04
+     ],
+     [
+      "ZZ at CZ 0-1",
+      -0.04
+     ],
+     [
+      "ZZ at CZ 0-1",
+      -0.04
+     ]
+    ],
+    "agree": 5,
+    "adds": false
+   }
+  },
+  "center 129": {
+   "qubit_of_model_wire": [
+    129,
+    118,
+    128,
+    130,
+    109,
+    127
+   ],
+   "mean_contrast": 0.371,
+   "variance_of_the_shifts": 0.1507,
+   "variance_of_the_shots": 0.0059,
+   "one_angle": {
+    "r2_left_out": 0.208,
+    "chosen": [
+     [
+      "Z on the first at CZ 0-2",
+      -0.1
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.1
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.1
+     ],
+     [
+      "Z on the first at CZ 0-2",
+      -0.1
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.1
+     ]
+    ],
+    "agree": 3,
+    "turns_that_reach_it": 2,
+    "largest_turn": 0.228,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "ZZ at CZ 0-3",
+    0.1,
+    {
+     "coupler": [
+      129,
+      130
+     ],
+     "qubit": null
+    }
+   ],
+   "r2_transfer": 0.098,
+   "r2_twirled": -6.829,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.24,
+    "second": [
+     [
+      "sx on wire 5",
+      -0.04
+     ],
+     [
+      "sx on wire 3",
+      0.06
+     ],
+     [
+      "Z on the second at CZ 1-4",
+      -0.08
+     ],
+     [
+      "sx on wire 5",
+      -0.04
+     ],
+     [
+      "Z on the first at CZ 1-4",
+      -0.06
+     ]
+    ],
+    "agree": 2,
+    "adds": false
+   }
+  },
+  "center 143": {
+   "qubit_of_model_wire": [
+    143,
+    142,
+    144,
+    136,
+    141,
+    145
+   ],
+   "mean_contrast": 0.42,
+   "variance_of_the_shifts": 0.0503,
+   "variance_of_the_shots": 0.0037,
+   "one_angle": {
+    "r2_left_out": 0.154,
+    "chosen": [
+     [
+      "Z on the first at CZ 0-2",
+      0.06
+     ],
+     [
+      "Z on the first at CZ 0-2",
+      0.08
+     ],
+     [
+      "Z on the first at CZ 0-2",
+      0.06
+     ],
+     [
+      "Z on the first at CZ 0-2",
+      0.06
+     ],
+     [
+      "Z on the first at CZ 0-2",
+      0.06
+     ]
+    ],
+    "agree": 5,
+    "turns_that_reach_it": 1,
+    "largest_turn": 0.279,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "Z on the first at CZ 0-2",
+    0.06,
+    {
+     "coupler": [
+      143,
+      144
+     ],
+     "qubit": 143
+    }
+   ],
+   "r2_transfer": 0.057,
+   "r2_twirled": -0.256,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.123,
+    "second": [
+     [
+      "sx on wire 2",
+      -0.06
+     ],
+     [
+      "sx on wire 1",
+      -0.04
+     ],
+     [
+      "sx on wire 2",
+      -0.06
+     ],
+     [
+      "sx on wire 2",
+      -0.04
+     ],
+     [
+      "ZZ at CZ 0-2",
+      0.02
+     ]
+    ],
+    "agree": 3,
+    "adds": false
+   }
+  }
+ }
+}
