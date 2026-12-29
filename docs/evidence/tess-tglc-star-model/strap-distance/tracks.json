@@ -1,0 +1,399 @@
+{
+ "bias": 0.5,
+ "distance": 7.5,
+ "fields": {
+  "ed138-104-gls": {
+   "along": [
+    0.7833,
+    -0.6216
+   ],
+   "ccd": 3,
+   "columns_per_bin": 0.3092,
+   "science_columns": [
+    1299.86,
+    1350.27
+   ],
+   "sector": 104,
+   "square": [
+    1299,
+    1394
+   ]
+  },
+  "ed138-12-gls": {
+   "along": [
+    -0.9991,
+    0.04356
+   ],
+   "ccd": 2,
+   "columns_per_bin": -0.5263,
+   "science_columns": [
+    1891.78,
+    1827.58
+   ],
+   "sector": 12,
+   "square": [
+    1844,
+    1365
+   ]
+  },
+  "ed138-39-gls": {
+   "along": [
+    -0.9996,
+    0.02777
+   ],
+   "ccd": 2,
+   "columns_per_bin": -0.4106,
+   "science_columns": [
+    1318.23,
+    1259.92
+   ],
+   "sector": 39,
+   "square": [
+    1262,
+    1494
+   ]
+  },
+  "ed138-66-gls": {
+   "along": [
+    -0.9993,
+    0.03717
+   ],
+   "ccd": 2,
+   "columns_per_bin": -0.449,
+   "science_columns": [
+    680.631,
+    617.321
+   ],
+   "sector": 66,
+   "square": [
+    617,
+    1858
+   ]
+  },
+  "tno2-19-gls": {
+   "along": [
+    -1.0,
+    -0.009333
+   ],
+   "ccd": 4,
+   "columns_per_bin": -0.3519,
+   "science_columns": [
+    415.561,
+    357.855
+   ],
+   "sector": 19,
+   "square": [
+    361,
+    1664
+   ]
+  },
+  "tno2-59-gls": {
+   "along": [
+    -1.0,
+    0.005942
+   ],
+   "ccd": 4,
+   "columns_per_bin": -0.3607,
+   "science_columns": [
+    1000.14,
+    937.373
+   ],
+   "sector": 59,
+   "square": [
+    943,
+    1362
+   ]
+  },
+  "tno2-73-gls": {
+   "along": [
+    -1.0,
+    -0.007606
+   ],
+   "ccd": 3,
+   "columns_per_bin": -0.572,
+   "science_columns": [
+    1549.05,
+    1485.56
+   ],
+   "sector": 73,
+   "square": [
+    1492,
+    1366
+   ]
+  }
+ },
+ "windows": [
+  {
+   "bias": false,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": false,
+   "common_part": -0.03,
+   "control_range": [
+    -0.18,
+    0.11
+   ],
+   "field": "tno2-19-gls",
+   "first_bin": 84,
+   "gap_days": 1.58,
+   "least_distance": 39.59,
+   "nearest_layer": "M2",
+   "nearest_strap": 342,
+   "science_columns": [
+    384.502,
+    381.587
+   ],
+   "square_row": 71.233,
+   "strap_distance": [
+    42.5,
+    42.25,
+    41.92,
+    41.59,
+    41.26,
+    40.93,
+    40.59,
+    40.26,
+    39.92,
+    39.59
+   ]
+  },
+  {
+   "bias": true,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": false,
+   "common_part": -12.71,
+   "control_range": [
+    -0.12,
+    0.24
+   ],
+   "field": "tno2-59-gls",
+   "first_bin": 85,
+   "gap_days": 1.44,
+   "least_distance": 5.147,
+   "nearest_layer": "M2",
+   "nearest_strap": 973,
+   "science_columns": [
+    967.853,
+    965.043
+   ],
+   "square_row": 70.593,
+   "strap_distance": [
+    5.147,
+    5.367,
+    5.684,
+    6.002,
+    6.324,
+    6.646,
+    6.972,
+    7.298,
+    7.628,
+    7.957
+   ]
+  },
+  {
+   "bias": false,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": false,
+   "common_part": 0.19,
+   "control_range": [
+    -0.46,
+    0.15
+   ],
+   "field": "tno2-73-gls",
+   "first_bin": 86,
+   "gap_days": 9.63,
+   "least_distance": 29.98,
+   "nearest_layer": "M1",
+   "nearest_strap": 1524,
+   "science_columns": [
+    1494.02,
+    1490.96
+   ],
+   "square_row": 70.089,
+   "strap_distance": [
+    29.98,
+    30.32,
+    30.66,
+    31.0,
+    31.34,
+    31.68,
+    31.98,
+    31.64,
+    31.3,
+    30.96
+   ]
+  },
+  {
+   "bias": false,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": true,
+   "common_part": 0.0,
+   "control_range": [
+    -1.32,
+    0.12
+   ],
+   "field": "ed138-39-gls",
+   "first_bin": 74,
+   "gap_days": 1.07,
+   "least_distance": 36.35,
+   "nearest_layer": "M2",
+   "nearest_strap": 1323,
+   "science_columns": [
+    1286.65,
+    1283.08
+   ],
+   "square_row": 70.236,
+   "strap_distance": [
+    36.35,
+    36.6,
+    37.03,
+    37.45,
+    37.87,
+    38.29,
+    38.7,
+    39.11,
+    39.52,
+    39.92
+   ]
+  },
+  {
+   "bias": true,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": true,
+   "common_part": -0.53,
+   "control_range": [
+    -0.4,
+    0.24
+   ],
+   "field": "ed138-66-gls",
+   "first_bin": 60,
+   "gap_days": 2.93,
+   "least_distance": 23.63,
+   "nearest_layer": "M2 sensor",
+   "nearest_strap": 673,
+   "science_columns": [
+    649.371,
+    646.062
+   ],
+   "square_row": 70.604,
+   "strap_distance": [
+    23.63,
+    23.86,
+    24.24,
+    24.62,
+    25.01,
+    25.39,
+    25.77,
+    26.16,
+    26.55,
+    26.94
+   ]
+  },
+  {
+   "bias": true,
+   "bins": 10,
+   "bins_inside_the_segment": 8,
+   "blind": true,
+   "common_part": -0.98,
+   "control_range": [
+    -0.31,
+    1.35
+   ],
+   "field": "ed138-12-gls",
+   "first_bin": 61,
+   "gap_days": 1.15,
+   "least_distance": 5.239,
+   "nearest_layer": "M2",
+   "nearest_strap": 1844,
+   "science_columns": [
+    1863.8,
+    1849.24
+   ],
+   "square_row": 70.839,
+   "strap_distance": [
+    19.8,
+    19.41,
+    19.07,
+    18.62,
+    18.14,
+    17.76,
+    17.35,
+    17.05,
+    5.542,
+    5.239
+   ]
+  },
+  {
+   "bias": true,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": true,
+   "common_part": -1.02,
+   "control_range": [
+    -0.31,
+    1.35
+   ],
+   "field": "ed138-12-gls",
+   "first_bin": 69,
+   "gap_days": 3.56,
+   "least_distance": 2.006,
+   "nearest_layer": "M2",
+   "nearest_strap": 1844,
+   "science_columns": [
+    1849.54,
+    1846.01
+   ],
+   "square_row": 71.982,
+   "strap_distance": [
+    5.542,
+    5.239,
+    4.835,
+    4.431,
+    4.027,
+    3.623,
+    3.219,
+    2.815,
+    2.411,
+    2.006
+   ]
+  },
+  {
+   "bias": false,
+   "bins": 10,
+   "bins_inside_the_segment": 10,
+   "blind": true,
+   "common_part": -0.02,
+   "control_range": [
+    -0.34,
+    0.33
+   ],
+   "field": "ed138-104-gls",
+   "first_bin": 88,
+   "gap_days": 2.44,
+   "least_distance": 0.07967,
+   "nearest_layer": "M2",
+   "nearest_strap": 1331,
+   "science_columns": [
+    1329.12,
+    1331.47
+   ],
+   "square_row": 67.1,
+   "strap_distance": [
+    1.125,
+    1.27,
+    1.457,
+    1.181,
+    0.907,
+    0.6309,
+    0.3558,
+    0.07967,
+    0.1974,
+    0.4726
+   ]
+  }
+ ]
+}

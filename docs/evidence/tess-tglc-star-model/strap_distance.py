@@ -2,8 +2,8 @@
 
 A strap column answers scattered light more strongly than its neighbors, and the GLS patch of a bin is 11 columns
 wide, so a strap column enters the fit of a track only while the track lies within a few columns of it. The
-offset tracks are displaced along the normal to the motion, which is a row to within one part in a hundred in the
-seven retained fields, so all of them share the columns of the forward track. The first subcommand reads tile
+offset tracks are displaced along the normal to the motion, so they share the columns of the forward track where
+the motion follows a row; the record gives the direction of each field. The first subcommand reads tile
 headers and ephemerides, no flux: it places the track on the detector at the kept bins of each after-gap window of
 bin_order.py and gives its distance from the nearest listed strap column. The table of strap columns is Table A.3
 of the TESS Instrument Handbook, whose columns count from 1 inside the imaging area; its entry 874 between 973 and
