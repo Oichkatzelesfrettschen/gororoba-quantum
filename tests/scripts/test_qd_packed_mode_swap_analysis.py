@@ -81,6 +81,23 @@ def test_series_with_different_blocks_is_refused() -> None:
         analysis.decide(packed, swapped)
 
 
+def test_a_residual_that_changes_sign_with_the_series_is_mixed() -> None:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        packed = synthesize("box_kite_photonic_packed", root, lambda index, slot: block_residual(index))
+        swapped = synthesize("box_kite_photonic_packed_swapped", root, lambda index, slot: -block_residual(index))
+        report = analysis.decide(analysis.collect(packed), analysis.collect(swapped))
+    require(report["verdict"] == "mixed" and report["block_predictor"][0] < -0.99, report)
+
+
+def test_a_hardware_series_names_its_runs_in_job_order() -> None:
+    for family in ("box_kite_photonic_packed", "box_kite_photonic_packed_swapped"):
+        names = [run.name for run in analysis.series_jobs(f"qpu_belenos/{family}")]
+        require([name[-6:] for name in names] == [f"job-{k:02d}" for k in range(len(names))], names)
+        require(all(f"-qpu_belenos-{family}-job-" in name for name in names), names)
+
+
+@pytest.mark.audit
 def test_retained_hardware_runs_replay_the_registered_comparison() -> None:
     report = analysis.decide(
         analysis.collect("qpu_belenos/box_kite_photonic_packed"),

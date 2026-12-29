@@ -613,7 +613,8 @@ class Retained(unittest.TestCase):
             # A check compares and leaves the summary it read in place.
             self.assertEqual((copy / "ring-median-summary.tsv").read_text(), changed)
 
-    def test_score_writes_what_check_accepts_and_an_unknown_command_prints_the_usage(self) -> None:
+    @pytest.mark.audit
+    def test_score_writes_the_retained_summaries_and_check_accepts_them(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             for name in INPUTS:
                 shutil.copyfile(TABLES / name, Path(folder) / name)
@@ -631,6 +632,8 @@ class Retained(unittest.TestCase):
             self.assertEqual(
                 (Path(folder) / "ring-median-summary.tsv").read_text(), (TABLES / "ring-median-summary.tsv").read_text()
             )
+
+    def test_level_prints_its_table_and_an_unknown_command_prints_the_usage(self) -> None:
         with mock.patch.object(sys, "argv", ["fixed_track_reads.py", "level"]), mock.patch("builtins.print") as printed:
             ftr.main()
         printed.assert_called_once_with(ftr.level_table(), end="")
