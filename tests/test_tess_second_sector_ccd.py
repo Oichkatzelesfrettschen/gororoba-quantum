@@ -1,0 +1,135 @@
+"""The band reader against bin_frames, the join of bands, and the rule of the depth check (second_sector_ccd)."""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+from astropy.io import fits
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs" / "evidence" / "tess-tglc-star-model"))
+import second_sector_ccd as second  # noqa: E402
+import tess_ffi_strips as strips  # noqa: E402
+
+from tess.ffi_field import bin_frames  # noqa: E402
+
+COLUMNS, ROWS = (3, 14), (1, 12)
+TIMES = [0.0, 0.05, 0.1, 0.40, 0.42, 0.44]
+QUALITY = [0, 0, 2048, 0, 0, 0]
+
+
+def archive(folder: Path) -> dict[str, Path]:
+    """Six small images: one is flagged, one pixel saturates in one image, and no two pixels are alike."""
+    header = fits.Header()
+    header["CTYPE1"], header["CTYPE2"] = "RA---TAN", "DEC--TAN"
+    header["CRPIX1"], header["CRPIX2"], header["CRVAL1"], header["CRVAL2"] = 8.0, 6.0, 80.0, 25.0
+    header["CDELT1"], header["CDELT2"] = -0.0058, 0.0058
+    out = {}
+    for k, (t, q) in enumerate(zip(TIMES, QUALITY, strict=True)):
+        image = (np.arange(12 * 16).reshape(12, 16) * 0.37 + 11.3 * k + 1.0).astype(np.float32)
+        if k == 4:
+            image[7, 5] = 9.0e4
+        hdu = fits.ImageHDU(image, header=header.copy())
+        hdu.header["TSTART"], hdu.header["TSTOP"], hdu.header["DQUALITY"] = t - 0.01, t + 0.01, q
+        path = folder / f"image{k}.fits"
+        fits.HDUList([fits.PrimaryHDU(), hdu]).writeto(path)
+        out[path.name] = path
+    return out
+
+
+class BandTest(unittest.TestCase):
+    def setUp(self) -> None:
+        held = tempfile.TemporaryDirectory()
+        self.addCleanup(held.cleanup)
+        self.folder = Path(held.name)
+        self.images = archive(self.folder)
+        self.out = self.folder / "out"
+        self.reads = 0
+        for name, value in (("SCIENCE_COLUMNS", COLUMNS), ("SCIENCE_ROWS", ROWS)):
+            patch = mock.patch.object(second, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def fetch(self, url: str, start: int, end: int, attempts: int = 5) -> bytes:
+        self.reads += 1
+        return self.images[url.rsplit("/", 1)[1]].read_bytes()[start : end + 1]
+
+    def frames(self) -> None:
+        with (
+            mock.patch.object(strips, "list_keys", return_value=sorted(self.images, reverse=True)),
+            mock.patch.object(strips, "read_range", self.fetch),
+        ):
+            second.frames_cmd(self.out, 2)
+
+    def test_joined_bands_equal_the_whole_images_binned_at_once(self) -> None:
+        self.frames()
+        for band in ((1, 5), (6, 12)):
+            second.band_cmd(self.out, *band, 2, self.fetch)
+        second.join_cmd(self.out, self.folder / "joined")
+        bin_frames(list(self.images.values()), self.folder / "whole", columns=COLUMNS, rows=ROWS)
+        for name in ("flux.npy", "saturated.npy", "time.npy"):
+            whole, joined = (np.load(self.folder / d / name) for d in ("whole", "joined"))
+            np.testing.assert_array_equal(whole, joined)
+        self.assertTrue(np.load(self.folder / "joined" / "saturated.npy").any())
+        for name in ("bins.json", "wcs.txt"):
+            self.assertEqual((self.folder / "whole" / name).read_text(), (self.folder / "joined" / name).read_text())
+
+    def test_a_finished_bin_is_not_read_again(self) -> None:
+        self.frames()
+        second.band_cmd(self.out, 1, 5, 1, self.fetch)
+        (self.out / "band-1-5" / "parts" / "b001.npz").unlink()
+        self.reads = 0
+        second.band_cmd(self.out, 1, 5, 1, self.fetch)
+        self.assertEqual(self.reads, 3)
+
+    def test_bands_with_a_gap_do_not_join(self) -> None:
+        self.frames()
+        for band in ((1, 5), (7, 12)):
+            second.band_cmd(self.out, *band, 1, self.fetch)
+        with self.assertRaises(SystemExit):
+            second.join_cmd(self.out, self.folder / "joined")
+
+    def test_a_flagged_image_keeps_its_row_and_enters_no_bin(self) -> None:
+        self.frames()
+        with gzip.open(self.out / "frames.tsv.gz", "rt") as handle:
+            self.assertEqual(len(list(csv.DictReader(handle, delimiter="\t"))), 6)
+        keys, _, _, label = second.frames(self.out)
+        self.assertNotIn("image2.fits", keys)
+        self.assertEqual(label.tolist(), [0, 0, 1, 1, 1])
+        self.assertEqual(json.loads((self.out / "frames.json").read_text())["accepted"], 5)
+
+
+class RuleTest(unittest.TestCase):
+    def test_the_first_two_bodies_decide_when_they_agree(self) -> None:
+        self.assertEqual(second.verdict([12.0, 9.0], 1), "read the CCD")
+        self.assertEqual(second.verdict([7.2, 3.0], 1), "stop")
+
+    def test_a_split_reads_the_third(self) -> None:
+        self.assertEqual(second.verdict([12.0, 3.0], 1), "read the next body")
+        self.assertEqual(second.verdict([12.0, 3.0, 8.0], 0), "read the CCD")
+        self.assertEqual(second.verdict([12.0, 3.0, 7.2], 0), "stop")
+
+    def test_joined_tiles_take_each_pixel_from_the_nearer_tile(self) -> None:
+        width = 2 * second.STEP + second.TILE
+        whole = np.arange(width, dtype=float)
+        tiles = [np.tile(whole[k * second.STEP :][: second.TILE] + 1000 * k, (1, 2, 1)) for k in range(3)]
+        got = second.joined(tiles)[0, 0]
+        middles = [k * second.STEP + (second.TILE - 1) / 2 for k in range(3)]
+        nearest = np.argmin(np.abs(whole[:, None] - middles), axis=1)
+        np.testing.assert_array_equal(got, whole + 1000 * nearest)
+
+    def test_tiles_stay_on_the_science_pixels(self) -> None:
+        self.assertEqual(second.columns_of(3, 60.0, 45, 2092)[0], 45)
+        self.assertEqual(second.columns_of(3, 2090.0, 45, 2092)[-1] + second.TILE - 1, 2092)
+
+
+if __name__ == "__main__":
+    unittest.main()
