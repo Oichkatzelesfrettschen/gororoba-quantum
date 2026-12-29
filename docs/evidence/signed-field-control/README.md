@@ -133,7 +133,8 @@ approaches at up to about 135 km/s on one side of the center and stays within ab
 the reflection center moved 3 arcsec east and 1 arcsec south, the best of 81 centers tried, the odd share is 0.95, the residual
 ratio 0.17 and the axis 326 degrees, 75 from the stars', with 38 percent of the spaxels entering. The move leaves out more than half of the
 field, the flat side above all, so it proves no displaced center. hypothesis: the gas of 10215-1902 turns apart from its stars about a center displaced
-by about one beam. Rival: a one-sided flow, which gives the same readings; a planted one passes the checks after such a move.
+by about one beam. Rival: a one-sided flow, which gives the same readings: ten planted ones, flat on one side of the
+center, pass every order check at the assumed center and at the best moved one, as ten displaced disks do (exploratory).
 These files give all emission lines of a spaxel one common velocity, so another line in them is no second tracer; single-line fits to the data
 cube would be. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
 galaxies, would test it.
