@@ -40,9 +40,38 @@ class RotationTest(unittest.TestCase):
         self.assertLess(found["rotation_gain"], side.DETECT)
         self.assertGreater(found["interval_half_deg"], 60.0)
 
+    def test_gas_on_one_side_is_marked(self) -> None:
+        speed, found, errors = spectra(90.0, 120.0, 20.0)
+        self.assertTrue(side.rotation(speed, found, errors)["both_sides"])
+        found[[0, 4, 5, 6, 7]] = 0.3
+        self.assertFalse(side.rotation(speed, found, errors)["both_sides"])
+
+    def test_the_starlight_is_taken_off_under_the_lines(self) -> None:
+        # The DAP flags the line channels of STELLAR_MASK; the summed spectrum of pure starlight is zero there too.
+        from tempfile import TemporaryDirectory
+
+        from astropy.io import fits
+
+        wave = side.HALPHA * 1.05 * (1.0 + np.arange(-2600.0, 2600.0, 69.0) / side.C_KMS)
+        shape = (len(wave), 12, 12)
+        mask = np.zeros(shape, np.int16)
+        mask[15:60] = 32
+        data = {"FLUX": np.full(shape, 7.0), "IVAR": np.ones(shape), "STELLAR": np.full(shape, 7.0)}
+        hdus = [fits.ImageHDU(v, name=k) for k, v in data.items()]
+        north, east = np.indices((12, 12)) - 5.5
+        with TemporaryDirectory() as name:
+            path = Path(name) / "cube.fits"
+            extra = [fits.ImageHDU(wave, name="WAVE"), fits.ImageHDU(mask, name="STELLAR_MASK")]
+            fits.HDUList([fits.PrimaryHDU(), *hdus, *extra]).writeto(path)
+            _, found, _ = side.wedge_spectra(path, east, north, 0.05)
+        self.assertEqual(float(np.abs(found).max()), 0.0)
+
     def test_the_verdicts(self) -> None:
         stars = {"pa_deg": 350.0, "spread_deg": 10.0, "short": [], "failed": []}
         gas = {"axis_deg": 90.0, "interval_half_deg": 10.0, "rotation_gain": 80.0, "k_kms": 100.0}
+        gas |= {"chi2": 600.0, "channels": 600, "both_sides": True}
+        self.assertEqual(side.decide({**gas, "chi2": 14000.0}, stars)["verdict"], "undecided")
+        self.assertEqual(side.decide({**gas, "both_sides": False}, stars)["verdict"], "undecided")
         self.assertEqual(side.decide({**gas, "k_kms": 400.0}, stars)["verdict"], "undecided")
         self.assertEqual(side.decide(gas, stars)["verdict"], "T")
         self.assertEqual(side.decide({**gas, "axis_deg": 355.0}, stars)["verdict"], "D")

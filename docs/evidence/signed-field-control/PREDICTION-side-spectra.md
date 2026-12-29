@@ -39,3 +39,19 @@ This is a second method with its own rule. It does not replace the verdict by th
 - **The interval is at least one step of the axis grid,** 5 degrees; bright controls read 0 before.
 
 W-1 is counted on the eight valid controls. W-2 to W-4 stay.
+
+## Amendment: a fault in the first run of the three galaxies
+
+The first run gave T for 10215-6101 and 10217-1902 and no rotation for 10213-6102. All three verdicts are void. The DAP flags the channels of the emission lines in STELLAR_MASK, since its starlight fit
+leaves them out, while its model holds there. The script read the flag as "no model" and left the starlight in just those channels. The fits showed it: chi-square 23 to 53 per channel, and for two galaxies
+a systemic velocity of -240 km/s. The eight controls agreed all the same, because their lines outshine the step, so W-1 did not test the faint case.
+
+- **Repair.** The model is taken off in every channel. The controls run again.
+- **Two checks are added, and both can only turn a verdict into undecided.** The fit must reach a chi-square of 2 or less per channel. Emission must be detected (chi-square 9) within 60 degrees of both ends of the axis:
+  gas on one side leaves v0 and K cos(angle - axis) with the same effect.
+- **No longer blind.** The faulty verdicts and a plot of the wedge spectra of the three were seen before this amendment. In the plot the gas of 10215-6101 fills the wedges at 90, 135 and 180 degrees and hardly any other.
+
+| ID | Predicted for the repaired run | Against it |
+|---|---|---|
+| W-5 | the eight controls stay within 15 degrees of the map gas axis | any outside |
+| W-6 | none of the three gives a T | any T |

@@ -7,9 +7,9 @@
   both need MANGA_MAPS_ROOT, the held MaNGA directory
 
 The starlight model of the DAP is taken off every spaxel. The rest is summed with inverse-variance weights in eight
-wedges of 45 degrees. One model fits all eight spectra around H-alpha and [N II]: the line center of a wedge at angle a is
-v0 + K cos(a - axis), the width is shared, and each wedge has its own line fluxes and continuum. The likelihood over the
-axis gives its interval. Prediction: PREDICTION-side-spectra.md.
+wedges of 45 degrees. One model fits all eight spectra around H-alpha and [N II]: the line center of a wedge at angle a
+is v0 + K cos(a - axis), the width is shared, and each wedge has its own line fluxes and continuum. The likelihood over
+the axis gives its interval. Prediction: PREDICTION-side-spectra.md.
 """
 
 from __future__ import annotations
@@ -39,6 +39,9 @@ SPEEDS = np.arange(0.0, 401.0, 10.0)
 CENTERS = np.arange(-300.0, 301.0, 20.0)
 WIDTHS = (60.0, 90.0, 130.0, 190.0, 270.0)
 DETECT = 25.0  # chi-square gained by the rotation, two parameters
+WEDGE_DETECT = 9.0  # chi-square gained by the lines of one wedge
+SIDE_DEG = 60.0  # emission within this angle of either end of the axis
+FIT_MAX = 2.0  # chi-square per channel of a fit that describes the spectra
 INTERVAL = 3.84
 CONTROLS = 8
 
@@ -54,10 +57,11 @@ def wedge_spectra(
         speed = C_KMS * (wave / (1.0 + z) / HALPHA - 1.0)
         near = np.abs(speed) <= WINDOW_KMS
         flux, ivar, stars = (hdul[k].data[near].astype(float) for k in ("FLUX", "IVAR", "STELLAR"))
-        modeled = hdul["STELLAR_MASK"].data[near] == 0
+        # STELLAR_MASK flags the channels of the emission lines, which the starlight fit left out; the model holds there.
+        # A spaxel without a fit has a model of zero.
     speed = speed[near]
     good = (ivar > 0) & np.isfinite(flux)
-    rest = np.where(good, flux - np.where(modeled, stars, 0.0), 0.0)
+    rest = np.where(good, flux - np.where(np.isfinite(stars), stars, 0.0), 0.0)
     radius = np.hypot(east, north)
     covered = good.mean(0) > 0.9
     weight = np.where(covered & (radius >= CENTER_CUT), np.median(ivar, 0), 0.0)
@@ -112,10 +116,10 @@ def rotation(speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray) -> dict
     best: dict[str, Any] = {"chi2": np.inf}
     profile = np.full(len(AXES), np.inf)
     still = np.inf
-    free = np.inf
+    free = np.full(WEDGES, np.inf)
     for width in WIDTHS:
         trials, table = loss_table(speed, spectra, errors, width)
-        free = min(free, float(table.min(1).sum()))
+        free = np.minimum(free, table.min(1))
         for i, axis in enumerate(AXES):
             lean = np.cos(np.radians(angles - axis))
             place = CENTERS[:, None, None] + SPEEDS[None, :, None] * lean
@@ -128,13 +132,23 @@ def rotation(speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray) -> dict
                 a, b = np.unravel_index(int(np.argmin(chi2)), chi2.shape)
                 best = {"chi2": low, "axis_deg": float(axis), "v0_kms": float(CENTERS[a]), "k_kms": float(SPEEDS[b])}
                 best["width_kms"] = width
+    bare = []
+    for spectrum, error in zip(spectra, errors, strict=True):
+        design = np.stack([np.ones_like(speed), speed / WINDOW_KMS], 1) / error[:, None]
+        solved, *_ = np.linalg.lstsq(design, spectrum / error, rcond=None)
+        bare.append(float(((spectrum / error - design @ solved) ** 2).sum()))
+    lines = np.array(bare) - free
+    apart = np.array([ka.turn_between(a, best["axis_deg"]) for a in angles])
+    shining = lines >= WEDGE_DETECT
     inside = AXES[profile <= best["chi2"] + INTERVAL]
     away = np.array([ka.turn_between(a, best["axis_deg"]) for a in inside])
     return {
         **best,
         "channels": int(speed.size) * WEDGES,
         "rotation_gain": still - best["chi2"],
-        "gain_of_free_velocities": best["chi2"] - free,
+        "gain_of_free_velocities": best["chi2"] - float(free.sum()),
+        "line_gain_by_wedge": [round(float(v), 2) for v in lines],
+        "both_sides": bool((shining & (apart <= SIDE_DEG)).any() and (shining & (apart >= 180.0 - SIDE_DEG)).any()),
         "interval_half_deg": max(float(away.max()), float(AXES[1])),
         "profile": [round(float(p - best["chi2"]), 3) for p in profile],
     }
@@ -145,10 +159,14 @@ def decide(gas: dict[str, Any], stars: dict[str, Any]) -> dict[str, Any]:
     apart = ka.turn_between(gas["axis_deg"], stars["pa_deg"])
     margin = float(np.hypot(gas["interval_half_deg"], stars["spread_deg"] or 0.0))
     out = {"axis_difference_deg": apart, "margin_deg": margin}
+    if gas["chi2"] / gas["channels"] > FIT_MAX:
+        return {**out, "verdict": "undecided", "why": "the fit does not describe the spectra"}
     if gas["k_kms"] >= SPEEDS[-1]:
         return {**out, "verdict": "undecided", "why": "the speed of the fit stops at the end of its range"}
     if gas["rotation_gain"] < DETECT:
         return {**out, "verdict": "undecided", "why": "no rotation of the gas is detected"}
+    if not gas["both_sides"]:
+        return {**out, "verdict": "undecided", "why": "the gas shines on one side of its axis"}
     if stars["short"] or stars["failed"]:
         return {**out, "verdict": "undecided", "why": "the stellar field fails its own checks"}
     if apart - margin >= ka.APART_DEG:
