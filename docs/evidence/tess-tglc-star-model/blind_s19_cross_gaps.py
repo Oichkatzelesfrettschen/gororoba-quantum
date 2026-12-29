@@ -36,7 +36,7 @@ import qrng_seeds  # noqa: E402
 
 CANDIDATE, KEY = "cam3-ccd2-0,7", "20-3-4"
 STANDINS = ("sector20-row5", "sector20-row85", "sector20-dense-row85")
-FLUXES = (0.26, 0.4, 0.5)
+FLUXES = (0.26, 0.4, 0.5, 0.6, 0.7, 0.8)
 THIN_FLUX = 0.5
 GAPS = (0.0, 0.25, 0.5, 0.75, 1.0)
 ORBITS, BODIES = 3000, 48

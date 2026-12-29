@@ -1,0 +1,11 @@
+median (5 and 95 percent) throughout
+tracks: 3000 orbits, gap 0.243 (0.092 to 0.396) px, largest 1.052
+tracks: response over that of the nearest member 1.001 (0.953 to 1.053), least 0.904
+bodies, 0.26 e/s: score between over score on the member 0.994 (0.935 to 1.069), summed scores 0.997, found 9 between and 6 on members of 48
+bodies, 0.40 e/s: score between over score on the member 0.991 (0.944 to 1.092), summed scores 1.000, found 23 between and 23 on members of 48
+bodies, 0.50 e/s: score between over score on the member 0.992 (0.946 to 1.101), summed scores 1.001, found 31 between and 32 on members of 48
+thinned to 0.00 px: nearest 0.000 (0.000 to 0.000) px, score over the full family's 1.000 (1.000 to 1.000), from the tracks 1.000 (1.000 to 1.000), formula at that gap 1.000 (1.000 to 1.000), found 41 of 48
+thinned to 0.25 px: nearest 0.280 (0.250 to 0.374) px, score over the full family's 0.999 (0.997 to 1.003), from the tracks 1.000 (0.998 to 1.000), formula at that gap 0.970 (0.947 to 0.976), found 41 of 48
+thinned to 0.50 px: nearest 0.509 (0.500 to 0.538) px, score over the full family's 0.997 (0.991 to 1.003), from the tracks 0.998 (0.995 to 1.000), formula at that gap 0.904 (0.893 to 0.907), found 41 of 48
+thinned to 0.75 px: nearest 0.755 (0.750 to 0.782) px, score over the full family's 0.998 (0.968 to 1.003), from the tracks 0.994 (0.989 to 1.000), formula at that gap 0.800 (0.788 to 0.803), found 41 of 48
+thinned to 1.00 px: nearest 1.002 (1.000 to 1.023) px, score over the full family's 0.996 (0.924 to 1.001), from the tracks 0.988 (0.983 to 0.995), formula at that gap 0.676 (0.664 to 0.677), found 40 of 48

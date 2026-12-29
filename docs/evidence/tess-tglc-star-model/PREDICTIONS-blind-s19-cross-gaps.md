@@ -47,3 +47,18 @@ of at least 0.97. Otherwise it is divided by that ratio.
 - The cutout has been read at these places without and with injections. The statements compare two injected arms, and no read of
   the family's own place is made.
 - The thinned arm removes a ball about each body, which is harsher than a loose family with the same nearest gap.
+
+## Second record: the flux that the read recovers
+
+Recorded 2026-12-29T12:20Z, after the runs above were read and before any injection above 0.50 e/s.
+
+The cutout's record excludes a body at a flux that 12 of 16 injections recover, and found 12 of 16 at 0.50 e/s on members'
+tracks. The 48 orbits above are recovered 31 times at 0.50 e/s and 23 times at 0.40, below that three in four. The same 48
+orbits at the same places are therefore injected at 0.60, 0.70 and 0.80 e/s (`bodies`).
+
+| Id | Statement | Refuted by |
+|---|---|---|
+| GL-5 | At 0.70 e/s at least 36 of the 48 orbits are recovered at p at or below 0.01 | 35 or fewer |
+
+The flux limit of the read becomes the least of the injected fluxes from which on at least 36 of 48 are recovered. The 48 share 16
+places, three to a place, so they weigh as fewer than 48.
