@@ -69,7 +69,8 @@ part inside the segment is -0.70.
   another threshold, a strap without excess, a low level scored, and a pattern where no strap is listed. Twenty-seven
   one-line mutants of the script (each threshold moved, `all` for `any`, the median for one bin or one column,
   the window shifted by a bin, the collateral offset by one) each fail it; the list is in the review record.
-  `tests/test_tess_strap_distance.py` runs the self-test and the three replays in the tests lane.
+  `tests/test_tess_strap_distance.py` runs the self-test in the tests lane and the three replays under the audit
+  mark, on demand.
 - The ED138 inputs were read in place on the workstation; their digests were not checked in this run.
 
 ## Exploratory, below the committed level

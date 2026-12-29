@@ -25,7 +25,7 @@ columns holds against the sector 59 records, with -0.66 left at 7.96 columns.
 | # | Finding | Disposition |
 |---|---|---|
 | 1 | The self-test accepts the least bin for the median over bins, the mean and 24 columns for the level, `>=` for `>` in the clear mask, and inclusive limits | Fixed: a bin at zero among three, a level stepped at column 12, one bright level column, a column exactly four from a strap, and shares 0.0001 either side of 0.02 and 0.15. With those, 27 mutants fail: the 17 above and the least and the largest bin, 24 level columns, the mean level, `>=` in the mask, the neighborhood at 0, `VISIBLE` (0.021, 0.15) and (0.02, 0.149), `QUIET` 0.011, the science check removed. Kept: an inclusive against a strict limit differs on one float value and has no case |
-| 2 | The lint and types lanes do not list the script, and no gate runs its self-test or replays | Fixed: the lint lane lists it, and `tests/test_tess_strap_distance.py` runs the self-test and the three replays in the tests lane. Kept: the script carries no annotations and stays out of the types lane, like `post_gap_patches.py` beside it |
+| 2 | The lint and types lanes do not list the script, and no gate runs its self-test or replays | Fixed: the lint lane lists it, and `tests/test_tess_strap_distance.py` runs the self-test in the tests lane and the replays under the audit mark. Kept: the script carries no annotations and stays out of the types lane, like `post_gap_patches.py` beside it |
 | 3 | `PATTERN` changed after 0cf3c484d, from columns of the profile (34, ...) to columns of the square (74, ...) | Recorded here: the two name the same six columns of a profile that starts at column 40, the prediction states the square columns, and the verdict of SD-3 is the same under both |
 | 4 | `placement` omits the reader's science-pixel check; `frame` omits the digest, camera and CCD checks of sector 39 | Fixed: the science-pixel check. Kept: the digests, as the results say |
 | 5 | The 486 of the prediction is not explained by the sensor columns; three windows give one in 84 | Fixed: the results state the two printed figures and the corrected ones |
@@ -90,3 +90,9 @@ Confirmed by the reader: the fixed bytes of the fresh-field record and script, e
 the two arrays, the rules as applied, the placement and the read strips, the quarter multiples of the efficiency
 table with no other consumer of its column, the producer of the bound record against its gate, and that a damaged
 verdict record fails the replay test.
+
+## Hosted Codex round on 7e8e9963e
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | P1: the replays of the retained verdict records are unmarked, so the nightly tests lane would run historical replays, which the repository guide keeps on demand | Fixed: the three replay tests carry the audit mark, which the tests lane deselects and the on-demand audit gate runs; the two synthetic self-tests stay in the lane |

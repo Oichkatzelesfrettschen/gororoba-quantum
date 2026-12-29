@@ -1,4 +1,4 @@
-"""The strap distance and fresh field studies: their self-tests and the replay of the retained verdict records."""
+"""The strap distance and fresh field studies: their self-tests, and the replay of their records on demand."""
 
 import importlib.util
 import json
@@ -42,12 +42,14 @@ def test_the_self_test(study: ModuleType) -> None:
     study.self_test()
 
 
+@pytest.mark.audit
 def test_the_distance_verdicts_replay(study: ModuleType) -> None:
     got = study.score(json.loads((RECORDS / "tracks.json").read_text()))
     equal(text(got), (RECORDS / "sd-1.json").read_text())
     equal((got["SD-1a"], got["SD-1b"]), ("fails", "fails"))
 
 
+@pytest.mark.audit
 @pytest.mark.parametrize(("columns", "record", "key"), [("columns-73", "sd-2", "SD-2"), ("columns-19", "sd-3", "SD-3")])
 def test_the_raw_share_verdicts_replay(study: ModuleType, columns: str, record: str, key: str) -> None:
     got = study.raw_share(json.loads((RECORDS / f"{columns}.json").read_text()))
@@ -59,6 +61,7 @@ def test_the_fresh_field_self_test(fields: ModuleType) -> None:
     fields.self_test()
 
 
+@pytest.mark.audit
 def test_the_fresh_field_verdicts_replay(fields: ModuleType) -> None:
     import numpy as np
 
