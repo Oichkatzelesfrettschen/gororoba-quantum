@@ -267,8 +267,38 @@ def field(name: str) -> dict[str, Any]:
     }
 
 
-def record(names: tuple[str, ...]) -> str:
-    return json.dumps(dict(zip(names, ordered_map(field, list(names), min_items=1), strict=True)), indent=1) + "\n"
+def edges(name: str) -> dict[str, Any]:
+    """Split of each track's S/N into the edge bins and the rest. Written after the held-out run; exploratory."""
+    share, time = shares(name)
+    near = edge_bins(time)
+    offsets = share[OFFSETS]
+    inside, outside = offsets[:, near].sum(axis=1), offsets[:, ~near].sum(axis=1)
+    top = int(np.argmax(np.abs(share[FORWARD])))
+    starts = np.array([lo for lo, _ in segments(time)])
+    ends = np.array([hi - 1 for _, hi in segments(time)])
+    return {
+        "fraction_of_bins": rounded(near.mean(), 3),
+        "offset_variance": {
+            "edge": rounded(inside.var()),
+            "rest": rounded(outside.var()),
+            "all": rounded(offsets.sum(axis=1).var()),
+        },
+        "forward": {"edge": rounded(share[FORWARD, near].sum()), "rest": rounded(share[FORWARD, ~near].sum())},
+        "reverse": {"edge": rounded(share[REVERSE, near].sum()), "rest": rounded(share[REVERSE, ~near].sum())},
+        "largest_forward_bin": {
+            "share": rounded(share[FORWARD, top]),
+            "bins_from_an_edge": int(min(np.abs(starts - top).min(), np.abs(ends - top).min())),
+        },
+        "score_from_the_rest": {
+            "offset_scatter": rounded(1.4826 * np.median(np.abs(outside - np.median(outside)))),
+            "forward": rounded(calibrated(outside, share[FORWARD, ~near].sum())),
+            "reverse": rounded(calibrated(outside, share[REVERSE, ~near].sum())),
+        },
+    }
+
+
+def record(names: tuple[str, ...], item: Any = field) -> str:
+    return json.dumps(dict(zip(names, ordered_map(item, list(names), min_items=1), strict=True)), indent=1) + "\n"
 
 
 def pseudo(track: int, count: int) -> np.ndarray:
@@ -324,16 +354,19 @@ def self_test() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("fields", nargs="?", choices=("spent", "heldout"))
+    parser.add_argument("fields", nargs="?", choices=("spent", "heldout", "edges"))
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
         return 0
-    require(args.fields is not None, "name spent or heldout")
+    require(args.fields is not None, "name spent, heldout or edges")
     path = OUT / f"{args.fields}.json"
-    text = record(SPENT if args.fields == "spent" else HELDOUT)
+    if args.fields == "edges":
+        text = record((*SPENT, *HELDOUT), edges)
+    else:
+        text = record(SPENT if args.fields == "spent" else HELDOUT)
     if args.check:
         if path.read_text() != text:
             sys.exit(f"{path.name} differs from the replay")

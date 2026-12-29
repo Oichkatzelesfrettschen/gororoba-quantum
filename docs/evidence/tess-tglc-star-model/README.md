@@ -468,6 +468,9 @@ describes the boundary tests and the limits of the comparison.
 
 [Bin-order predictions](PREDICTIONS-bin-order.md) fix three nulls that keep the order of the bins and the leading
 component of the offset tracks before ED138 sectors 12 and 104 are read; [bin_order.py](bin_order.py) scores them.
+[Bin-order results](bin-order-results.md): blocks of 8 bins hold the offset scatter that single-bin signs understate
+1.6 to 2.4 times, the bins within 1.5 days of a segment edge hold 0.78 to 1.05 of the offset variance, and one
+pre-gap bin carries 25.8 of the 72.2 raw S/N of ED138 in sector 104.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
