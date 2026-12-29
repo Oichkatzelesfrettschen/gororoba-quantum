@@ -175,10 +175,17 @@ same bank displacement spans a different angular rate on the longer arc.
 
 MAST's observation dates provide the prescreen. S3 serves calibrated
 bytes from STScI. The mission schedule provides a date to look for a
-release. TESScut can discover a footprint or supply a separate
-transport comparison once its frames match the frozen support.
+release. TESScut can discover a footprint. The Canadian Astronomy
+Data Centre TAP index provides a second discovery query. Resolve a
+calibrated observation's publisher identifier through its DataLink
+service to recover the MAST FITS URL. On sector 88 product
+`tess2025030231931-s0088-1-1-0285-s_ffic.fits`, MAST portal, MAST API,
+and S3 range requests return identical bytes for the first 2,880-byte
+header block and for image bytes 1000000 through 1004095. These routes
+supply the same exposure.
 [MAST observation API](https://mast.stsci.edu/api/v0/MastApiTutorial.html) ·
-[STScI public S3 archive](https://registry.opendata.aws/tess/) ·
+[STScI public S3 prefix listing](https://stpubdata.s3.amazonaws.com/?list-type=2&prefix=tess%2Fpublic%2Fffi%2Fs0112%2F&max-keys=1) ·
+[CADC TAP](https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus) ·
 [Mission schedule](https://tess.mit.edu/observations/) ·
 [TESScut](https://mast.stsci.edu/tesscut/)
 
