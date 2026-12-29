@@ -66,3 +66,15 @@ The planted bodies share the distance of 2018 PO175 (39.1 au), so a fault from p
 | ID | Predicted | Against it |
 |---|---|---|
 | Z-4 | 57 or more of 60 exceed the largest offset cell | fewer: the reading then holds for bodies near 39 au alone |
+
+### Outcome of Z-4 and the search over distance
+
+Z-4 fails. All 30 bodies at 35.7 au are recovered and 12 of 30 at 55.3 au, where the shift of 3 arcsec smears the stack. The first reading holds near 39 au alone.
+
+The whole test therefore runs again with five trial distances between the ends, equal in 1/distance. The offset cells, the control, the planted bodies (the same 60, at r 21.7 and 21.3) and the target take the same search, so the bar pays for the added
+trials. The target cell was read before at one distance (5.05), so this is a wider look and not a blind one.
+
+| ID | Predicted | Against it |
+|---|---|---|
+| Z-5 | 27 or more of 30 planted bodies of r 21.7 above the new bar at either end | fewer at one end: the limit there is r 21.3 or none |
+| Z-6 | the target stays at or below the new bar | above it: a follow-up |

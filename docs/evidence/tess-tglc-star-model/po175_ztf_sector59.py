@@ -9,6 +9,7 @@ these dates is known without an orbit. 2018 PO175 lies in the same images and is
     null --out OUT --work WORK                   the largest S of the offset cells and of the control; cells.tsv
     inject --out OUT --work WORK --seed REF      planted bodies in the offset cells; injections.tsv
     parallax --out OUT --work WORK --seed REF    planted bodies at the nearest and farthest distance; parallax.json
+    distance --out OUT --work WORK --seed REF    the whole test searched over distance too; every-distance.json
     target --out OUT --work WORK                 the target cell; target.json, once cells and injections are kept
     judge --out OUT                              verdict.json
     check --out OUT                              verdict.json from the retained tables
@@ -49,6 +50,7 @@ CONTROL_CLEAR = 60.0  # arcsec: offset cells this near the control or its image 
 P_LIMIT = 1e-3
 PEAK_Z = 4.483
 PARALLAX_R = 21.7
+DISTANCES = 5  # trials between the ends, at most 1.1 arcsec apart
 ZERO_POINT = 20.44  # TESS magnitude of 1 e-/s (TESS Instrument Handbook)
 R_MINUS_T = (0.35, 0.75)  # distant bodies, neutral to very red
 COLUMNS = "obsjd,field,ccdid,qid,filtercode,maglimit,seeing,infobits,filefracday,imgtypecode,exptime"
@@ -272,8 +274,9 @@ def disc(center: Any) -> np.ndarray:
 
 
 def scan_row(task: Any) -> tuple[np.ndarray, np.ndarray]:
-    """The largest S of each cell over place, east rate and bend at one north rate."""
-    top, weight, times, points, vy = task
+    """The largest S of each cell over place, east rate and bend at one north rate.  sway is the parallax of a trial
+    distance on each night."""
+    top, weight, times, points, vy, sway = task
     dt = times - T0
     rates = RATE_STEP * np.arange(-round(RATE / RATE_STEP), round(RATE / RATE_STEP) + 1)
     bends = np.arange(-BEND, BEND + 0.1, BEND_STEP)
@@ -281,10 +284,10 @@ def scan_row(task: Any) -> tuple[np.ndarray, np.ndarray]:
     best = np.full(len(points), -np.inf)
     trial = np.zeros((len(points), 5))
     floor = 0.25 * float(np.median(weight[:, HALF - 60 : HALF + 61, HALF - 60 : HALF + 61], (1, 2)).sum())
-    dy = np.rint(vy * dt).astype(int)
+    dy = np.rint(vy * dt + sway[:, 1]).astype(int)
     for vx in rates:
         for bend in bends:
-            dx = np.rint(vx * dt + bend * (dt / BEND_DAYS) ** 2).astype(int)
+            dx = np.rint(vx * dt + bend * (dt / BEND_DAYS) ** 2 + sway[:, 0]).astype(int)
             a = np.zeros(x.shape, np.float32)
             b = np.zeros(x.shape, np.float32)
             for k in range(len(times)):
@@ -299,12 +302,15 @@ def scan_row(task: Any) -> tuple[np.ndarray, np.ndarray]:
     return best, trial
 
 
-def scan(maps: tuple[np.ndarray, np.ndarray, np.ndarray], centers: list[Any]) -> tuple[np.ndarray, np.ndarray]:
+def scan(
+    maps: tuple[np.ndarray, np.ndarray, np.ndarray], centers: list[Any], sway: np.ndarray | None = None
+) -> tuple[np.ndarray, np.ndarray]:
     top, weight, times = maps
     points = np.stack([disc(c) for c in centers])
+    still = np.zeros((len(times), 2)) if sway is None else sway
     rates = RATE_STEP * np.arange(-round(RATE / RATE_STEP), round(RATE / RATE_STEP) + 1)
     with ThreadPoolExecutor(6) as pool:
-        found = list(pool.map(scan_row, [(top, weight, times, points, vy) for vy in rates]))
+        found = list(pool.map(scan_row, [(top, weight, times, points, vy, still) for vy in rates]))
     best = np.stack([f[0] for f in found])
     at = best.argmax(0)
     return best.max(0), np.stack([found[i][1][c] for c, i in enumerate(at)])
@@ -435,6 +441,53 @@ def parallax_cmd(out: Path, work: Path, seed: int, source: str) -> None:
     print(json.dumps(record, indent=1))
 
 
+def every_distance(out: Path, work: Path, maps: Any, centers: list[Any]) -> tuple[np.ndarray, np.ndarray]:
+    """The largest S of each cell over the trial distances too, and the distance that gives it."""
+    path = Path59(out, work)
+    near, far = bound_distances(work)
+    trials = 1.0 / np.linspace(1.0 / near, 1.0 / far, DISTANCES)
+    read = np.stack([scan(maps, centers, parallax(path, work, maps[2], float(au)))[0] for au in trials])
+    return read.max(0), trials[read.argmax(0)]
+
+
+def distance_cmd(out: Path, work: Path, seed: int, source: str) -> None:
+    """The null, the control, the planted bodies and then the target, searched over place, motion and distance."""
+    offset = Path59(out, work).offset
+    away = cells(offset)[1:]
+    bare = night_maps(out, work, [])
+    null, _ = every_distance(out, work, bare, [*away, tuple(-offset)])
+    bar = float(null[:-1].max())
+    ends = bound_distances(work)
+    planted_at = {}
+    for r in (PARALLAX_R, MAGNITUDES[0]):
+        planted = planted_bodies(seed, MAGNITUDES.index(r), offset)
+        for k, body in enumerate(planted):
+            body["au"] = ends[k % 2]
+        read, _ = every_distance(out, work, night_maps(out, work, planted), [(b["cx"], b["cy"]) for b in planted])
+        planted_at[f"{r}"] = {
+            f"{au:.1f}": {
+                "planted": sum(b["au"] == au for b in planted),
+                "above_the_bar": sum(bool(s > bar) for b, s in zip(planted, read, strict=True) if b["au"] == au),
+                "median_S": float(np.median([s for b, s in zip(planted, read, strict=True) if b["au"] == au])),
+            }
+            for au in ends
+        }
+    found, au = every_distance(out, work, bare, [(0.0, 0.0)])
+    record = {
+        "seed": seed,
+        "seed_source": qrng_seeds.seed_record(SCRIPT, "--seed", "po175-ztf-parallax", source),
+        "trial_distances": DISTANCES,
+        "ends_au": list(ends),
+        "null_quartiles": np.quantile(null[:-1], [0.25, 0.5, 0.75]).tolist(),
+        "bar": bar,
+        "control": float(null[-1]),
+        "planted": planted_at,
+        "target": {"S": float(found[0]), "au": float(au[0]), "cells_at_or_above": int((null[:-1] >= found[0]).sum())},
+    }
+    (out / "every-distance.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps(record, indent=1))
+
+
 def brightness() -> dict[str, Any]:
     """r of a body that makes the peak, from the plants that reach its height and the light the plants leave out."""
     import gzip
@@ -505,7 +558,7 @@ def judge(out: Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    stages = ("place", "frames", "fetch", "null", "inject", "parallax", "target", "judge", "check")
+    stages = ("place", "frames", "fetch", "null", "inject", "parallax", "distance", "target", "judge", "check")
     parser.add_argument("stage", choices=stages)
     parser.add_argument("--out", type=Path, required=True)
     for name in ("--work", "--calib", "--wide"):
@@ -518,8 +571,8 @@ def main() -> None:
         {"frames": frames_cmd, "fetch": fetch_cmd, "null": null_cmd, "target": target_cmd}[args.stage](
             args.out, args.work
         )
-    elif args.stage in ("inject", "parallax"):
-        run = {"inject": inject_cmd, "parallax": parallax_cmd}[args.stage]
+    elif args.stage in ("inject", "parallax", "distance"):
+        run = {"inject": inject_cmd, "parallax": parallax_cmd, "distance": distance_cmd}[args.stage]
         run(args.out, args.work, args.seed, args.seed_source)
     else:
         found = judge(args.out)
