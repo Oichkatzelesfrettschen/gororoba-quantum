@@ -129,6 +129,19 @@ class StackTest(unittest.TestCase):
         self.assertEqual(self.verdict(5.5, control=5.5), "no reading: the control is missed")
         self.assertEqual(self.verdict(5.5, planted=5.0), "no reading: too shallow")
 
+    def test_the_scan_follows_the_sway_of_a_distance(self) -> None:
+        times = np.linspace(ztf.START, ztf.STOP, 9)
+        sway = np.stack([3.0 * np.cos(times), 3.0 * np.sin(times)], -1)
+        size = 2 * ztf.HALF + 1
+        top = np.zeros((9, size, size), np.float32)
+        for k, place in enumerate(np.rint(np.array([72.0, -72.0]) + sway).astype(int) + ztf.HALF):
+            top[k, place[1], place[0]] = 4.0
+        maps = (top, np.ones_like(top), times)
+        with mock.patch.multiple(ztf, RATE=0.0, BEND=0.0):
+            read = [ztf.scan(maps, [(72.0, -72.0)], s)[0][0] for s in (sway, None, -sway)]
+        self.assertAlmostEqual(read[0], 12.0, places=4)
+        self.assertLess(max(read[1:]), 8.0)
+
     def test_the_search_over_distance_reaches_both_ends(self) -> None:
         # Bodies at 55 au leave the path of 39 au by 3 arcsec, and one trial distance lost 18 of 30 of them.
         out = EVIDENCE / "blind-s19-ccd3/po175-ztf-sector59"

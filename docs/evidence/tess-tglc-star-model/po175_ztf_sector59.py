@@ -10,6 +10,7 @@ these dates is known without an orbit. 2018 PO175 lies in the same images and is
     inject --out OUT --work WORK --seed REF      planted bodies in the offset cells; injections.tsv
     parallax --out OUT --work WORK --seed REF    planted bodies at the nearest and farthest distance; parallax.json
     distance --out OUT --work WORK --seed REF    the whole test searched over distance too; every-distance.json
+    between --out OUT --work WORK --seed REF     parallax against Horizons, bodies between the trials; between.json
     target --out OUT --work WORK                 the target cell; target.json, once cells and injections are kept
     judge --out OUT                              verdict.json
     check --out OUT                              verdict.json from the retained tables
@@ -488,6 +489,70 @@ def distance_cmd(out: Path, work: Path, seed: int, source: str) -> None:
     print(json.dumps(record, indent=1))
 
 
+def between_cmd(out: Path, work: Path, seed: int, source: str) -> None:
+    """The sign and scale of the parallax against places Horizons gives from TESS and from Palomar, and planted bodies
+    halfway between the trial distances, where the search over distance is weakest."""
+    path = Path59(out, work)
+    seen = []
+    for center, name in (("500@-95", "seen-from-tess"), ("I41@399", "seen-from-palomar")):
+        store = work / f"{name}.json"
+        if not store.exists():
+            query = {
+                "format": "json",
+                "COMMAND": f"'DES={BODY};'",
+                "OBJ_DATA": "NO",
+                "MAKE_EPHEM": "YES",
+                "EPHEM_TYPE": "OBSERVER",
+                "CENTER": f"'{center}'",
+                "QUANTITIES": "'1'",
+                "ANG_FORMAT": "DEG",
+                "EXTRA_PREC": "YES",
+                "CSV_FORMAT": "YES",
+                "CAL_FORMAT": "JD",
+                "TIME_TYPE": "TT",
+                "START_TIME": f"'JD{2457000 + START}'",
+                "STOP_TIME": f"'JD{2457000 + STOP}'",
+                "STEP_SIZE": "'12h'",
+            }
+            store.write_bytes(zs.get(f"{zs.HORIZONS}?{urllib.parse.urlencode(query)}"))
+        table = json.loads(store.read_text())["result"].split("$$SOE")[1].split("$$EOE")[0]
+        cells_of = [[c.strip() for c in line.split(",")] for line in table.strip().splitlines()]
+        n = zs.unit(*np.array([[float(c[3]), float(c[4])] for c in cells_of]).T)
+        depth = n @ path.n0
+        seen.append(np.stack([n @ path.east / depth, n @ path.north / depth], -1) * zs.AS)
+    times = np.array([float(c[0]) - 2457000 for c in cells_of])
+    apart, distance, _ = baseline(work, times)
+    ours = np.stack([apart @ path.east, apart @ path.north], -1) / distance * zs.AS
+    theirs = seen[1] - seen[0]
+    near, far = bound_distances(work)
+    trials = np.linspace(1.0 / near, 1.0 / far, DISTANCES)
+    middles = [round(float(v), 1) for v in 2.0 / (trials[1:] + trials[:-1])]
+    planted = planted_bodies(seed, MAGNITUDES.index(PARALLAX_R), path.offset)
+    for k, body in enumerate(planted):
+        body["au"] = middles[k % len(middles)]
+    read, _ = every_distance(out, work, night_maps(out, work, planted), [(b["cx"], b["cy"]) for b in planted])
+    bar = float(json.loads((out / "every-distance.json").read_text())["bar"])
+    record = {
+        "seed": seed,
+        "seed_source": qrng_seeds.seed_record(SCRIPT, "--seed", "po175-ztf-between", source),
+        "anchor": {
+            "epochs": len(times),
+            "largest_shift_arcsec": float(np.hypot(*theirs.T).max()),
+            "largest_difference_arcsec": float(np.hypot(*(ours - theirs).T).max()),
+        },
+        "r": PARALLAX_R,
+        "between_the_trials": {
+            f"{au:.1f}": {
+                "planted": sum(b["au"] == au for b in planted),
+                "above_the_bar": sum(bool(s > bar) for b, s in zip(planted, read, strict=True) if b["au"] == au),
+            }
+            for au in middles
+        },
+    }
+    (out / "between.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps(record, indent=1))
+
+
 def brightness() -> dict[str, Any]:
     """r of a body that makes the peak, from the plants that reach its height and the light the plants leave out."""
     import gzip
@@ -558,7 +623,19 @@ def judge(out: Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    stages = ("place", "frames", "fetch", "null", "inject", "parallax", "distance", "target", "judge", "check")
+    stages = (
+        "place",
+        "frames",
+        "fetch",
+        "null",
+        "inject",
+        "parallax",
+        "distance",
+        "between",
+        "target",
+        "judge",
+        "check",
+    )
     parser.add_argument("stage", choices=stages)
     parser.add_argument("--out", type=Path, required=True)
     for name in ("--work", "--calib", "--wide"):
@@ -571,9 +648,9 @@ def main() -> None:
         {"frames": frames_cmd, "fetch": fetch_cmd, "null": null_cmd, "target": target_cmd}[args.stage](
             args.out, args.work
         )
-    elif args.stage in ("inject", "parallax", "distance"):
-        run = {"inject": inject_cmd, "parallax": parallax_cmd, "distance": distance_cmd}[args.stage]
-        run(args.out, args.work, args.seed, args.seed_source)
+    elif args.stage in ("inject", "parallax", "distance", "between"):
+        runs = {"inject": inject_cmd, "parallax": parallax_cmd, "distance": distance_cmd, "between": between_cmd}
+        runs[args.stage](args.out, args.work, args.seed, args.seed_source)
     else:
         found = judge(args.out)
         stored = args.out / "verdict.json"

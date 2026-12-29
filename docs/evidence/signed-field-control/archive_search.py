@@ -1,6 +1,7 @@
 """Search public archives for integral-field spectra of the galaxies whose H-alpha is too shallow.
 
     archive_search.py --drpall FILE --out archive-search.json
+    archive_search.py --retry --out archive-search.json          asks again what failed, with its control
 
 Each archive is asked for every target, and for a control position it is known to cover. An archive counts as searched
 for a target when the target's query and the control's query both succeed and the control returns rows; a failed
@@ -213,9 +214,29 @@ def visits(drpall: Path) -> dict[str, list[dict[str, Any]]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--drpall", type=Path, required=True)
+    parser.add_argument("--drpall", type=Path)
+    parser.add_argument("--retry", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.retry:
+        record = json.loads(args.out.read_text())
+        for name, held in record["archives"].items():
+            query, count, control = ARCHIVES[name]
+            for target in [t for t, done in held["searched"].items() if not done]:
+                known, answer = ask(query, count, *control), ask(query, count, *TARGETS[target][1:])
+                valid = known["status"] == answer["status"] == "read" and known["rows"] > 0
+                held.setdefault("retries", {})[target] = {"control": known, "answer": answer}
+                held["searched"][target] = valid
+                print(
+                    name,
+                    target,
+                    known.get("rows", known.get("error")),
+                    answer.get("by_instrument", answer.get("error")),
+                )
+        args.out.write_text(json.dumps(record, indent=1) + "\n")
+        return
+    if args.drpall is None:
+        parser.error("--drpall is needed for a full search")
     archives = {}
     for name, (query, count, control) in ARCHIVES.items():
         known = ask(query, count, *control)

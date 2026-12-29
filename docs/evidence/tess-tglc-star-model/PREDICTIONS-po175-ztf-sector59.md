@@ -78,3 +78,11 @@ trials. The target cell was read before at one distance (5.05), so this is a wid
 |---|---|---|
 | Z-5 | 27 or more of 30 planted bodies of r 21.7 above the new bar at either end | fewer at one end: the limit there is r 21.3 or none |
 | Z-6 | the target stays at or below the new bar | above it: a follow-up |
+
+Z-5 and Z-6 hold (30 of 30 at either end; the target reads 5.43 against a bar of 6.75). Both the planting and the search use one function for the parallax, and the planted bodies stand on trial distances. Two checks remove that dependence, with 60 bodies halfway between the trials
+(seed index 4).
+
+| ID | Predicted | Against it |
+|---|---|---|
+| Z-7 | the function agrees with the places of 2018 PO175 that Horizons gives from TESS and from Palomar within 0.1 arcsec | a larger difference, or the opposite sign |
+| Z-8 | 57 or more of the 60 bodies of r 21.7 exceed the bar | fewer: the trials stand too far apart |

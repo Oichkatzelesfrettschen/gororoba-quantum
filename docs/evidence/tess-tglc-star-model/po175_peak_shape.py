@@ -63,6 +63,8 @@ def readings(
         return np.asarray((u.sum(1) / np.sqrt(kappa * w.sum(1)) - mean) / sd)
 
     u, w = (v[0] for v in pixels(track, np.zeros((1, 1, 2))))
+    if not (w > 0).all():
+        raise ValueError("a bin of the map carries no weight at the point")
     height = float(score(u[None], w[None])[0])
     middle = float((w * times[bins]).sum() / w.sum())
     lever = (times[bins] - middle) / float(np.abs(times[bins] - middle).max())

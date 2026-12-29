@@ -5209,7 +5209,14 @@
    "value": 25231,
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
    "index": 3,
-   "reason": "planted bodies at other distances in ZTF images at the place of the sector 59 peak"
+   "reason": "planted bodies at other distances in ZTF images at the place of the sector 59 peak; every-distance.json plants the same bodies again by design"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-ztf-sector59/between.json",
+   "value": 11330,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 4,
+   "reason": "planted bodies between the trial distances in ZTF images at the place of the sector 59 peak"
   }
  ],
  "owned": [
