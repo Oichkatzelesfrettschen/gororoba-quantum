@@ -1,0 +1,105 @@
+# Predictions: a strap band or scattered light behind the after-gap offset bias of sector 59, and a remedy
+
+Written before [strap_or_scatter.py](strap_or_scatter.py) reads any pixel. The record of the runs is
+`strap-or-scatter-results.md`.
+
+## Question
+
+Two squares of TESS sector 59, camera 1, CCD 4 hold a negative offset bias in the ten bins after the orbit gap
+([post-gap-fresh-fields-results.md](post-gap-fresh-fields-results.md)). Both keep the same detector columns, so two
+readings predict them alike:
+
+- **Band.** The listed strap columns 973 to 982 answer the high background of the orbit's start more strongly than
+  their neighbors. The bias exists where a patch holds part of that band.
+- **Scatter.** The background after the gap covers this part of the CCD, and its shape inside a patch, or a variance
+  that the fit understates there, gives the bias at any column.
+
+## The test inside one square
+
+Field 1 of [PREDICTIONS-post-gap-fresh-fields.md](PREDICTIONS-post-gap-fresh-fields.md) spans science columns 900 to
+1038, and its track lies at 967.85 at the first bin after the gap. Moving the path by a whole number of columns inside
+that square changes the column alone: the rows, the frames, the background samples and the subpixel phase stay. The
+scan takes 126 positions, 60 columns down to 65 columns up, and fits the 84 offset tracks in the ten bins after the gap
+and in the ten bins from 20 to 29 after it.
+
+At equal pixel weights the amplitude of a bin is a sum of patch values with weights that add to zero (the fit has a free
+level). Let c(x) be a pattern of columns and q(x) the sum of the weights over the rows of a patch column. The amplitude
+at position u is the sum over x of q(x - u) c(x), and a whole-column move leaves q as it is. The sum over all u is then
+the sum of q times the sum of c, which is zero when the pattern lies inside the scan. A smooth surface that crosses the
+scan has no such cancellation. This is an identity of the fit at equal weights; the retained fit weights pixels by their
+variance, which differs on the band, so it holds there only in part.
+
+## Known before
+
+- Field 1 has an offset median of -17.02, of which the ten bins hold 0.986. Its reverse track scores positive where it
+  rides onto columns 971.5 to 973. No raw flux and no column profile of field 1 has been read.
+- The read square, 160 rows above: raw level 1030 at the first bin after the gap; the strap columns stand 0.073 to 0.077
+  of the level above a line through their neighbors; tracks whose patch center reaches column 67 of the square carry the
+  bias, and tracks one column lower carry an eighth of it.
+- Nothing is known of a track between columns 900 and 960 or above 985 in either square.
+
+## Statistics
+
+- **Window score W(u).** For each offset track, the inverse-variance S/N of its ten bins; W is the median over the 84
+  tracks. W(0) is the score at the path itself.
+- **Far positions.** Those whose patch centers stay 15 columns or more from every listed strap column in all ten bins:
+  below column 958 and above column 999. A patch reaches 5 columns, and the band of the read square 2 more.
+- **Equal-weight amplitude E(u).** The median over the tracks of the summed equal-weight amplitudes of the ten bins.
+
+## Predictions
+
+| Id | Field | Prediction (the band reading) | What counts against it |
+|---|---|---|---|
+| SS-1 | 1 | `strap_distance.py raw` on the column profile: the listed columns stand 0.02 to 0.15 of the level above the line, at a level of 50 or more | a share outside that range; both readings allow the share, so SS-1 alone separates nothing |
+| SS-2 | 1 | the median of W over the far positions, over W(0), is 0.2 or less in magnitude on each side | "scatter" when both sides hold 0.5 or more; "mixed" between |
+| SS-3 | 1 | the largest W lies where the patch centers meet columns 973 to 982, and is at least the magnitude of W(0) | a largest W elsewhere, or a smaller one |
+| SS-4 | 1 | the mean of E over the scan is 0.1 or less of its largest magnitude | a larger mean: a part of the bias crosses the whole scan |
+| SS-5 | far | a field moved by 936 columns and -160 rows (science column 1903.85, 59 columns from any listed one) has an offset median under 3 in magnitude, if its raw level at the first bin after the gap is 300 or more | a magnitude of 3 or more; under a level of 300 there is no test |
+
+The far field overlaps neither the read pixels nor the 13 listed fields that stay unread. That is why it lies so far:
+on the rows of field 1 the gaps between listed squares are 116 and 82 columns, less than a square of 140. The cost is
+that its scattered light may differ from field 1's, which the level condition covers in part. SS-2 carries no such cost.
+
+## Remedy
+
+Three remedies are scored on one unread field: the first of fields 2 to 14, in the order of the earlier list, that passes
+the screen of 3 without a remedy.
+
+- **drop**: leave out the ten bins after the gap.
+- **columns**: take the median of each column of each frame from that column, over all 140 rows, before the fit.
+- **mask**: leave out the listed strap columns.
+
+A source of 0.91 e/s, the flux the search measured for 2010 WD81, is planted along each of the 84 offset tracks in turn,
+in the star-subtracted frames before the remedy.
+
+| Id | Prediction for "columns" | What counts against it |
+|---|---|---|
+| RM-1 | the offset median falls under 3 in magnitude and to a quarter or less of its value | either clause |
+| RM-2 | the source adds 0.9 or more of the S/N it adds without a remedy, and 0.9 or more of the flux | either clause |
+
+"drop" and "mask" are reported beside it with no prediction. If none of the fields passes the screen, RM-1 and RM-2 have
+no test. The planted source meets the remedy and the fit; it does not meet the star model, which every variant shares.
+
+## Order
+
+1. Scan and remedies on the read square, as a control on known data, with no verdict.
+2. SS-1 to SS-4 on field 1, whose tiles are on the workstation.
+3. SS-5: place, fetch and fit the far field.
+4. RM-1 and RM-2: place, fetch and fit fields 2, 3, ... until one passes.
+
+A change to a statistic after step 1 is recorded here as a dated addition before step 2.
+
+## Run
+
+```sh
+cd docs/evidence/tess-tglc-star-model
+"$PYTHON" -B strap_or_scatter.py --self-test
+"$PYTHON" -B strap_or_scatter.py scan FOLDER scan-01.npz
+"$PYTHON" -B strap_or_scatter.py verdict scan-01.npz --out strap-or-scatter/scan-01.json
+"$PYTHON" -B strap_or_scatter.py place TNO2 FAR; ... fetch FAR; ... cone FAR; ... remedies FAR remedies-far.npz
+"$PYTHON" -B strap_or_scatter.py far remedies-far.npz columns-far.json --out strap-or-scatter/far.json
+"$PYTHON" -B strap_or_scatter.py score remedies-KK.npz --out strap-or-scatter/remedies-KK.json
+```
+
+`FOLDER` holds `59/` and `cones/`. The column profiles come from `post_gap_patches.py columns FOLDER 59 JSON`. Each
+field takes four tiles of 1.5 GB; the ceiling is five new fields and one hour on 8 workers.

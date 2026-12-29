@@ -493,6 +493,10 @@ share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a
 [Fresh field results](post-gap-fresh-fields-results.md): the first field, 160 rows from the read square on the same
 columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
 
+[Strap or scatter predictions](PREDICTIONS-strap-or-scatter.md) fix a scan of that bias across the columns of one
+square, a field 59 columns from every listed column and three remedies with a planted source, before
+[strap_or_scatter.py](strap_or_scatter.py) reads a pixel.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
