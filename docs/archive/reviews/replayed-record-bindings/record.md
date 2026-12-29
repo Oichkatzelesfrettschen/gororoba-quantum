@@ -35,6 +35,16 @@ from the rebind script, which write the eight bound files and no other;
 the class of the text and TSV records; and the bytes of
 `displaced-reading.json` with its runner-image receipt.
 
+## Advisor ruling
+
+The Advisor reads 60d4051a1 with both passes. Ruling: sound; both
+passes stand, and the exemption of the spectra records follows the
+precedent of `docs/evidence/cd-random-defect-spectral/record.json`.
+Two record fixes precede the hosted round, both made here: the claim
+that the image returns the retained bytes rests on the receipts, since
+a clean tree also follows a producer that failed; and the claim about
+the aarch64 lane is withdrawn, since its log shows no gate run.
+
 ## Validation
 
 - `python ci/runner_image_records.py check`: exit 0.
@@ -43,9 +53,12 @@ the class of the text and TSV records; and the bytes of
 - `pytest tests/ci`: 4 failed, 316 passed at 1f8c9c87f; 5 failed, 315
   passed on `main`. The four fail on `main` too: three
   seed-provenance tests and the OpenBLAS core report.
-- `ci/runner_image_records.py write` for each of the eight bound
-  records: the tree stays clean, so the runner image returns the
-  retained bytes (measured, x86-64).
+- The receipts of `ci/runner_image_records.py write`: each of the
+  eight bound paths holds a receipt at the ledger's image digest whose
+  sha256 is the ledger's and the retained file's, 8 of 8 (measured,
+  x86-64).
+- aarch64: not run. The arm lane of the scheduled run runs the test
+  suite, and its log shows none of the five gates.
 - `shellcheck -S error ci/runner_image_rebind.sh`: exit 0.
 - `sh ci/runner_image_rebind.sh` whole: not run; it rewrites every
   bound record.
