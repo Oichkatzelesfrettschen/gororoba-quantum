@@ -5,9 +5,9 @@ Each TOML record under ROOT/registry/data/project_csv names its CSV in
 stores the content as `original_header` plus `rows`. Those bytes are
 reproduced by one of the renderings of DIALECTS (LF or CRLF lines, rows
 shorter than the header, a first line that is no header, quotes around each
-cell that holds a space); a record whose source held other quoting, or whose
-rows changed after its pin, reproduces none and fails. A CSV is written only when every
-record naming it yields identical bytes whose sha256 and size equal the pins;
+cell that holds a space, comment lines as they stand); a record whose source
+held other quoting, or whose rows changed after its pin, reproduces none and
+fails. A CSV is written only when every record naming it yields identical bytes whose sha256 and size equal the pins;
 files are staged in a temporary directory inside the target, at the path each
 holds below data/csv, and renamed, so a mismatch leaves ROOT/data/csv
 unchanged. `--only NAME...` limits the run to
@@ -26,6 +26,7 @@ import argparse
 import csv
 import hashlib
 import io
+import json
 import re
 import sys
 import tempfile
@@ -41,15 +42,17 @@ CSV_PREFIX = "data/csv/"
 
 
 # The renderings a record's bytes are compared with, in order: line terminator, trailing empty cells dropped from each
-# row (a source whose rows are shorter than the header), an empty header that stood for no line, and quotes around
-# each cell that holds a space, beside the cells csv.writer quotes. A rendering is returned only when its sha256 and
+# row (a source whose rows are shorter than the header), an empty header that stood for no line, quotes around
+# each cell that holds a space, beside the cells csv.writer quotes, and a line of one cell that begins with "#" written
+# without quoting. A rendering is returned only when its sha256 and
 # size equal the record's pins, so the order decides nothing between two matches.
 DIALECTS = (
-    ("\n", False, False, False),
-    ("\r\n", False, False, False),
-    ("\n", True, False, False),
-    ("\n", True, True, False),
-    ("\n", False, False, True),
+    ("\n", False, False, False, False),
+    ("\r\n", False, False, False, False),
+    ("\n", True, False, False, False),
+    ("\n", True, True, False, False),
+    ("\n", False, False, True, False),
+    ("\n", True, False, False, True),
 )
 
 # One component of a source_csv below data/csv. A leading letter or digit excludes ".", ".." and the staging
@@ -62,13 +65,23 @@ class MaterializeError(Exception):
 
 
 def encode(
-    header: list[str], rows: list[list[str]], terminator: str, *, ragged: bool, headless: bool, spaced: bool = False
+    header: list[str],
+    rows: list[list[str]],
+    terminator: str,
+    *,
+    ragged: bool,
+    headless: bool,
+    spaced: bool = False,
+    comments: bool = False,
 ) -> bytes:
     """header and rows as csv.writer bytes in one dialect of DIALECTS."""
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer, lineterminator=terminator)
 
     def emit(cells: list[str]) -> None:
+        if comments and len(cells) == 1 and cells[0].startswith("#"):
+            buffer.write(cells[0] + terminator)
+            return
         if not spaced or not any(" " in cell for cell in cells):
             writer.writerow(cells)
             return
@@ -126,8 +139,8 @@ def render(record: dict[str, object], label: str) -> tuple[str, bytes]:
     if not isinstance(sha256, str) or not isinstance(size, int) or isinstance(size, bool):
         raise MaterializeError(f"{label}: source_sha256 or source_size_bytes missing")
     plain = ""
-    for terminator, ragged, headless, spaced in DIALECTS:
-        data = encode(header, rows, terminator, ragged=ragged, headless=headless, spaced=spaced)
+    for terminator, ragged, headless, spaced, comments in DIALECTS:
+        data = encode(header, rows, terminator, ragged=ragged, headless=headless, spaced=spaced, comments=comments)
         digest = hashlib.sha256(data).hexdigest()
         plain = plain or digest
         if digest != sha256:
@@ -253,10 +266,10 @@ def _record(
         f'source_csv = "{source}"',
         f'source_sha256 = "{digest}"',
         f"source_size_bytes = {len(data)}",
-        "original_header = [" + ", ".join(f'"{h}"' for h in header) + "]",
+        f"original_header = {json.dumps(header)}",
     ]
     if with_rows:
-        lines.append("rows = [" + ", ".join("[" + ", ".join(f'"{c}"' for c in r) + "]" for r in rows) + "]")
+        lines.append(f"rows = {json.dumps(rows)}")
     return "\n".join(lines) + "\n"
 
 
@@ -421,6 +434,12 @@ def self_test() -> int:
             ),
             "headless": ([], [["# note", ""], ["a", "b"], ["1", "2"]], b"# note\na,b\n1,2\n"),
             "spaced": (["a", "b c"], [["1", "x y"], ["p,q", "r s"]], b'a,"b c"\n1,"x y"\n"p,q","r s"\n'),
+            # A comment line keeps its quote marks; a comment row of two cells and a cell that is no comment are quoted.
+            "comments": (
+                ['# a "b"'],
+                [['# c "d", e', ""], ['# f "g"', "1"], ['h "i"', ""]],
+                b'# a "b"\n# c "d", e\n"# f ""g""",1\n"h ""i"""\n',
+            ),
         }
         dialects = root / "dialects"
         (dialects / REGISTRY).mkdir(parents=True)
@@ -430,13 +449,16 @@ def self_test() -> int:
             )
         files = collect(dialects, None)
         _check({Path(s).stem: data for s, data in files.items()} == {n: v[2] for n, v in sources.items()}, files)
-        for name, dialect in zip(("plain", "crlf", "blank", "headless", "spaced"), DIALECTS, strict=True):
+        for name, dialect in zip(("plain", "crlf", "blank", "headless", "spaced", "comments"), DIALECTS, strict=True):
             head, body, pinned = sources[name]
             matches = [
-                d for d in DIALECTS if encode(head, body, d[0], ragged=d[1], headless=d[2], spaced=d[3]) == pinned
+                d
+                for d in DIALECTS
+                if encode(head, body, d[0], ragged=d[1], headless=d[2], spaced=d[3], comments=d[4]) == pinned
             ]
-            # Without a space in any cell the spaced rendering is the plain one.
-            expected = [dialect, DIALECTS[4]] if name == "plain" else [dialect]
+            # Without a space in any cell the spaced rendering is the plain one, and without a comment line that holds a
+            # quote or a comma the comments rendering is the ragged one.
+            expected = [dialect, *{"plain": DIALECTS[4:5], "blank": DIALECTS[5:]}.get(name, ())]
             _check(matches == expected, (name, matches))
         _expect_failure(dialects, ["plain", "absent"], "no record for")
 
