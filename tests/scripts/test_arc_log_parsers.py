@@ -1,0 +1,86 @@
+"""The arc log parsers refuse truncated input and keep the values of every retained input.
+
+The expected digests are sha256 of the parsed values that the parsers of commit e0fb705a1, which skip unmatched text,
+give on the retained files.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+A5 = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "a5-exceptional-fibers"
+sys.path.insert(0, str(A5 / "arcs-x"))
+
+import xarc_certify as C  # noqa: E402
+import xarc_common as K  # noqa: E402
+
+_SPEC = importlib.util.spec_from_file_location("arcs_num", A5 / "structure" / "arcs-iso-w8" / "arcs_num.py")
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError("arcs_num.py cannot be loaded")
+N = importlib.util.module_from_spec(_SPEC)
+sys.modules[_SPEC.name] = N
+_SPEC.loader.exec_module(N)
+
+SLICES = {
+    ("iso", 32009): "69d19a99df7f4e7810d6ff1b05836f101411c35d3474c864652abe5b3df12070",
+    ("iso", 32029): "05d4d5434df505bd62233445e52f9e85c945d7d928be9003d44d800c3c0f2ab7",
+    ("w8", 32009): "cb11d1e86074a1e5470489ed61f0fba848348328261164214e2a3395618fcf8f",
+    ("w8", 32029): "3e7e74f4e2bb50f22bb80c453f4b40debf4bc457b40b0ff25dfdfa5a769c55e3",
+}
+LOGS = {
+    (32009, "xp-nm"): "76828568308ccc368b44eaabc2e3a9710277bb00c7cb076236a2b79bbd475410",
+    (32009, "xm-np"): "623d1e8309904d1f8ef628a35c9d88e6e818cdd58320af857700270debd37991",
+    (32029, "xp-nm"): "698ae7a88d43c504433ee4d218cc19e2fe4beaad51615cb5c5af042826d77a42",
+    (32029, "xm-np"): "5bedb8aed9f104cb2be755b577f952b5932e82d67fd3e28928a64e99835133a2",
+}
+
+
+def _check(condition: bool) -> None:
+    if not condition:
+        raise AssertionError
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(repr(value).encode()).hexdigest()
+
+
+def _log(prime: int, slug: str) -> str:
+    return (K.prime_dir("logs", prime) / f"{slug}_limit.log").read_text()
+
+
+@pytest.mark.parametrize("text", ["a*b+", "a*b^", "a*b-", "a*b*", "a*", "a+-b", "a**b", "+"])
+def test_polynomial_parser_refuses_a_truncated_term(text: str) -> None:
+    with pytest.raises(ValueError, match="not a term"):
+        N.parse(text, ["a", "b"], 32009)
+
+
+@pytest.mark.parametrize("fiber,prime", SLICES)
+def test_retained_slice_inputs_keep_their_parsed_values(fiber: str, prime: int) -> None:
+    s = N.Slice(fiber, prime)
+    _check(_digest((s.vars, s.J, s.G, s.eps, s.K2, sorted(s.tests.items()))) == SLICES[fiber, prime])
+
+
+@pytest.mark.parametrize("prime,slug", LOGS)
+def test_retained_limit_logs_keep_their_parsed_values(prime: int, slug: str) -> None:
+    out = C.parse_limit_text(_log(prime, slug))
+    _check(_digest([(j, [str(e) for e in out[j]]) for j in sorted(out)]) == LOGS[prime, slug])
+
+
+@pytest.mark.parametrize("prime,slug", LOGS)
+def test_limit_log_cut_at_a_term_boundary_is_refused(prime: int, slug: str) -> None:
+    text = _log(prime, slug)
+    cut = text[: max(text.rfind("+"), text.rfind("-"))]
+    with pytest.raises(ValueError, match="newline"):
+        C.parse_limit_text(cut)
+
+
+@pytest.mark.parametrize("tail", ["+", "-", "*", "^", "+W*", "+W^"])
+def test_limit_log_term_line_must_match_whole(tail: str) -> None:
+    text = _log(32009, "xp-nm").removesuffix("\n") + tail + "\n"
+    with pytest.raises(ValueError, match="not a coefficient"):
+        C.parse_limit_text(text)

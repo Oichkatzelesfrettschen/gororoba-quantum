@@ -24,7 +24,8 @@ ROOT = HERE.parents[4]
 sys.path.insert(0, str(HERE))
 from arcs_scan import FIBERS, ROOTS  # noqa: E402  # type: ignore[import-not-found]
 
-TERM = re.compile(r"([+-]?)(\d*)\*?((?:[A-Za-z]\w*(?:\(\d+\))?(?:\^\d+)?\*?)*)")
+FACTOR = r"(?:\d+|[A-Za-z]\w*(?:\(\d+\))?(?:\^\d+)?)"
+TERM = re.compile(rf"[+-]?{FACTOR}(?:\*{FACTOR})*")
 
 
 def parse(text: str, names: list[str], p: int) -> list[tuple[int, tuple[int, ...]]]:
@@ -32,15 +33,15 @@ def parse(text: str, names: list[str], p: int) -> list[tuple[int, tuple[int, ...
     idx = {n: k for k, n in enumerate(names)}
     out: list[tuple[int, tuple[int, ...]]] = []
     text = text.replace(" ", "").replace("\n", "")
-    for m in re.finditer(r"[+-]?[^+-]+", text):
-        tok = m.group(0)
+    # Every character belongs to one term, so a sign or operator with nothing after it stays in its piece.
+    for tok in re.split(r"(?<=.)(?=[+-])", text) if text else []:
+        if not TERM.fullmatch(tok):
+            raise ValueError(f"not a term: {tok[-80:]!r}")
         sign = -1 if tok.startswith("-") else 1
         tok = tok.lstrip("+-")
         coef = 1
         exps = [0] * len(names)
         for f in tok.split("*"):
-            if not f:
-                continue
             if f.isdigit():
                 coef = coef * int(f) % p
                 continue
