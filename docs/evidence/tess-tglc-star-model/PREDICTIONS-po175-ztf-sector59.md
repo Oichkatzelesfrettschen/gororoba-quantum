@@ -55,3 +55,14 @@ for stage in frames fetch null; do "$PYTHON" $S/po175_ztf_sector59.py $stage --o
 "$PYTHON" $S/po175_ztf_sector59.py judge --out $OUT
 "$PYTHON" $S/po175_ztf_sector59.py check --out $OUT
 ```
+
+## Amendment after the target was read: bodies at another distance
+
+The planted bodies share the distance of 2018 PO175 (39.1 au), so a fault from parallax would cancel in them. A reviewer asked for the test. TESS and Palomar stand up to 0.0025 au apart, and TESS moves about the Earth in
+13.7 days, so a body at another distance leaves the fixed offset. Near opposition a bound body shows the motion of 2018 PO175 only between 35.7 and 55.3 au. There the shift reaches 1.0 and 3.2 arcsec.
+
+60 bodies of r 21.7 are planted with that shift, in turn at the two ends, seed index 3 of the same draw.
+
+| ID | Predicted | Against it |
+|---|---|---|
+| Z-4 | 57 or more of 60 exceed the largest offset cell | fewer: the reading then holds for bodies near 39 au alone |

@@ -8,6 +8,7 @@ these dates is known without an orbit. 2018 PO175 lies in the same images and is
     fetch --out OUT --work WORK                  their difference images and PSFs; manifest.tsv
     null --out OUT --work WORK                   the largest S of the offset cells and of the control; cells.tsv
     inject --out OUT --work WORK --seed REF      planted bodies in the offset cells; injections.tsv
+    parallax --out OUT --work WORK --seed REF    planted bodies at the nearest and farthest distance; parallax.json
     target --out OUT --work WORK                 the target cell; target.json, once cells and injections are kept
     judge --out OUT                              verdict.json
     check --out OUT                              verdict.json from the retained tables
@@ -32,6 +33,7 @@ import blind_s19_ccd3_ztf_stack as zs  # noqa: E402
 
 import qrng_seeds  # noqa: E402
 
+SCRIPT = "docs/evidence/tess-tglc-star-model/po175_ztf_sector59.py"
 BODY = "2018 PO175"
 T0 = 2923.2  # JD - 2457000, the middle of sector 59
 START, STOP = 2900.0, 2947.0
@@ -45,6 +47,10 @@ MAGNITUDES = (21.3, 21.7, 22.1)
 BODIES = 60
 CONTROL_CLEAR = 60.0  # arcsec: offset cells this near the control or its image are left out
 P_LIMIT = 1e-3
+PEAK_Z = 4.483
+PARALLAX_R = 21.7
+ZERO_POINT = 20.44  # TESS magnitude of 1 e-/s (TESS Instrument Handbook)
+R_MINUS_T = (0.35, 0.75)  # distant bodies, neutral to very red
 COLUMNS = "obsjd,field,ccdid,qid,filtercode,maglimit,seeing,infobits,filefracday,imgtypecode,exptime"
 
 
@@ -126,6 +132,42 @@ def place_cmd(calib: Path, wide: Path, out: Path) -> None:
     print(record)
 
 
+def baseline(work: Path, times: np.ndarray) -> tuple[np.ndarray, float, float]:
+    """TESS less Palomar in au (ICRF) at the times, and the distance and tangential speed of the body at T0."""
+
+    def vectors(command: str, center: str, name: str) -> tuple[np.ndarray, np.ndarray]:
+        path = work / f"{name}.json"
+        if not path.exists():
+            query = {
+                "format": "json",
+                "COMMAND": f"'{command}'",
+                "OBJ_DATA": "NO",
+                "MAKE_EPHEM": "YES",
+                "EPHEM_TYPE": "VECTORS",
+                "CENTER": f"'{center}'",
+                "REF_PLANE": "FRAME",
+                "VEC_TABLE": "2",
+                "OUT_UNITS": "AU-D",
+                "CSV_FORMAT": "YES",
+                "START_TIME": f"'JD{2457000 + START - 1}'",
+                "STOP_TIME": f"'JD{2457000 + STOP + 1}'",
+                "STEP_SIZE": "'1h'",
+            }
+            path.write_bytes(zs.get(f"{zs.HORIZONS}?{urllib.parse.urlencode(query)}"))
+        body = json.loads(path.read_text())["result"].split("$$SOE")[1].split("$$EOE")[0]
+        rows = [r.split(",") for r in body.strip().splitlines()]
+        return np.array([float(r[0]) - 2457000 for r in rows]), np.array([[float(v) for v in r[2:8]] for r in rows])
+
+    at, tess = vectors("-95", "I41@399", "tess-from-palomar")
+    when, body = vectors(f"DES={BODY};", "500@10", "body-from-sun")
+    _, sight = vectors(f"DES={BODY};", "I41@399", "body-from-palomar")
+    k = int(np.argmin(np.abs(when - T0)))
+    line = sight[k, :3] / np.linalg.norm(sight[k, :3])
+    speed = body[k, 3:] - (body[k, 3:] @ line) * line
+    apart = np.stack([np.interp(times, at, tess[:, c]) for c in range(3)], -1)
+    return apart, float(np.linalg.norm(sight[k, :3])), float(np.linalg.norm(speed))
+
+
 def load_frames(out: Path) -> list[dict[str, str]]:
     with (out / "frames.csv").open() as f:
         return list(csv.DictReader(f))
@@ -177,17 +219,13 @@ def night_maps(out: Path, work: Path, planted: list[Any]) -> tuple[np.ndarray, n
     rows = load_frames(out)
     times = np.array([float(r["btjd"]) for r in rows])
     centers = path(times)
-    tasks = [
-        (
-            work / "frames",
-            r,
-            centers[i],
-            HALF,
-            path.corner,
-            [(centers[i] + drift(b, times[i]), b["r"]) for b in planted],
-        )
-        for i, r in enumerate(rows)
-    ]
+    shift = {b["au"]: parallax(path, work, times, b["au"]) for b in planted if "au" in b}
+    still = np.zeros((len(times), 2))
+    tasks = []
+    for i, r in enumerate(rows):
+        moved = [centers[i] + drift(b, times[i]) + shift.get(b.get("au", 0.0), still)[i] for b in planted]
+        bodies = [(place, b["r"]) for place, b in zip(moved, planted, strict=True)]
+        tasks.append((work / "frames", r, centers[i], HALF, path.corner, bodies))
     maps = list(parallel.ordered_map(zs.frame_maps, tasks, min_items=2))
     tops, weights, middles = [], [], []
     for group in zs.nights_of(rows):
@@ -202,6 +240,14 @@ def night_maps(out: Path, work: Path, planted: list[Any]) -> tuple[np.ndarray, n
         w = np.array([maps[i][2] for i in have])
         middles.append(float((w * times[have]).sum() / w.sum()))
     return np.stack(tops), np.stack(weights), np.array(middles)
+
+
+def parallax(path: Path59, work: Path, times: np.ndarray, au: float) -> np.ndarray:
+    """Arcsec from the path of a body at this distance that TESS sees on the path of the peak: Palomar sees it moved by
+    the baseline over its distance, and the path holds the same shift for the distance of 2018 PO175."""
+    apart, distance, _ = baseline(work, times)
+    across = np.stack([apart @ path.east, apart @ path.north], -1)
+    return np.asarray(across * (1.0 / au - 1.0 / distance) * zs.AS)
 
 
 def drift(body: dict[str, float], times: Any) -> np.ndarray:
@@ -344,9 +390,74 @@ def inject_cmd(out: Path, work: Path, seed: int, source: str) -> None:
         rows += [{k: round(v, 4) for k, v in {**b, "S": float(s)}.items()} for b, s in zip(planted, best, strict=True)]
         print(MAGNITUDES[index], np.quantile(best, [0.05, 0.5, 0.95]).round(2), flush=True)
     write_table(out / "injections.tsv", rows)
-    script = "docs/evidence/tess-tglc-star-model/po175_ztf_sector59.py"
-    record = {"seed": seed, "seed_source": qrng_seeds.seed_record(script, "--seed", "po175-ztf-sector59", source)}
+    record = {"seed": seed, "seed_source": qrng_seeds.seed_record(SCRIPT, "--seed", "po175-ztf-sector59", source)}
     (out / "injections.json").write_text(json.dumps(record, indent=1) + "\n")
+
+
+def bound_distances(work: Path) -> tuple[float, float]:
+    """The nearest and farthest distance at which a bound body can show the motion of 2018 PO175 near opposition.
+
+    The motion on the sky is the Earth's speed less the body's over the distance, along one line.  The body's speed
+    runs from the escape speed with the Earth to the escape speed against it."""
+    _, distance, speed = baseline(work, np.array([T0]))
+    earth = 0.0172021
+    motion = (earth - speed) / distance
+    found = [d for d in np.arange(10.0, 200.0, 0.1) if abs(earth - motion * d) <= earth * np.sqrt(2.0 / (d + 1.0))]
+    return round(float(min(found)), 1), round(float(max(found)), 1)
+
+
+def parallax_cmd(out: Path, work: Path, seed: int, source: str) -> None:
+    path = Path59(out, work)
+    times = np.array([float(r["btjd"]) for r in load_frames(out)])
+    ends = bound_distances(work)
+    planted = planted_bodies(seed, MAGNITUDES.index(PARALLAX_R), path.offset)
+    for k, body in enumerate(planted):
+        body["au"] = ends[k % 2]
+    best, _ = scan(night_maps(out, work, planted), [(b["cx"], b["cy"]) for b in planted])
+    bar = max(r["S"] for r in read_table(out / "cells.tsv") if r["cell"] == "offset")
+    by_distance = {}
+    for au in ends:
+        read = [float(s) for b, s in zip(planted, best, strict=True) if b["au"] == au]
+        by_distance[f"{au:.1f}"] = {
+            "largest_shift_arcsec": float(np.hypot(*parallax(path, work, times, au).T).max()),
+            "planted": len(read),
+            "above_the_bar": sum(s > bar for s in read),
+            "median_S": float(np.median(read)),
+        }
+    record = {
+        "seed": seed,
+        "seed_source": qrng_seeds.seed_record(SCRIPT, "--seed", "po175-ztf-parallax", source),
+        "r": PARALLAX_R,
+        "distance_of_2018_PO175_au": baseline(work, np.array([T0]))[1],
+        "by_distance_au": by_distance,
+    }
+    (out / "parallax.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps(record, indent=1))
+
+
+def brightness() -> dict[str, Any]:
+    """r of a body that makes the peak, from the plants that reach its height and the light the plants leave out."""
+    import gzip
+
+    records = HERE / "blind-s19-ccd3"
+    with gzip.open(records / "po175-peak-controls/plants.tsv.gz", "rt", newline="") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    before = {(r["cx"], r["cy"], r["side"]): float(r["z"]) for r in rows if r["cause"] == "none"}
+    pairs = [(before[r["cx"], r["cy"], r["side"]], float(r["flux"])) for r in rows if r["cause"] == "moving"]
+    start, flux_needed = np.array(pairs).T
+    flux = float(np.polyfit(start, flux_needed, 1)[1])
+    core = float(json.loads((records / "po175-peak-shape/star-blur.json").read_text())["light_in_core"])
+    bright, faint = (ZERO_POINT - 2.5 * float(np.log10(f)) for f in (flux / core, flux))
+    low = 2.5 * float(np.log10(PEAK_Z / (PEAK_Z - 2.0)))
+    limits = [bright + R_MINUS_T[0], faint + R_MINUS_T[1]]
+    record: dict[str, Any] = {
+        "flux_on_a_site_of_zero_score": flux,
+        "light_in_the_core_of_a_star": core,
+        "tess_magnitude": [bright, faint],
+        "r": limits,
+        "r_at_two_standard_errors_less": [v + low for v in limits],
+    }
+    return {k: np.round(v, 4).tolist() for k, v in record.items()}
 
 
 def target_cmd(out: Path, work: Path) -> None:
@@ -388,12 +499,13 @@ def judge(out: Path) -> dict[str, Any]:
         "tail_probability": p,
         "recovered": found,
         "verdict": verdict,
+        "brightness_of_the_peak": brightness(),
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    stages = ("place", "frames", "fetch", "null", "inject", "target", "judge", "check")
+    stages = ("place", "frames", "fetch", "null", "inject", "parallax", "target", "judge", "check")
     parser.add_argument("stage", choices=stages)
     parser.add_argument("--out", type=Path, required=True)
     for name in ("--work", "--calib", "--wide"):
@@ -406,8 +518,9 @@ def main() -> None:
         {"frames": frames_cmd, "fetch": fetch_cmd, "null": null_cmd, "target": target_cmd}[args.stage](
             args.out, args.work
         )
-    elif args.stage == "inject":
-        inject_cmd(args.out, args.work, args.seed, args.seed_source)
+    elif args.stage in ("inject", "parallax"):
+        run = {"inject": inject_cmd, "parallax": parallax_cmd}[args.stage]
+        run(args.out, args.work, args.seed, args.seed_source)
     else:
         found = judge(args.out)
         stored = args.out / "verdict.json"
