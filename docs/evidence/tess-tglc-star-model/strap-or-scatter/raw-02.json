@@ -1,0 +1,126 @@
+{
+ "SD-2": "holds",
+ "bins": {
+  "0": {
+   "clear_scatter": 0.004155,
+   "level": 1010.0,
+   "share": 0.07381,
+   "side": "both"
+  },
+  "1": {
+   "clear_scatter": 9.669e-17,
+   "level": 1080.0,
+   "share": 0.07407,
+   "side": "both"
+  },
+  "12": {
+   "clear_scatter": 0.001922,
+   "level": 70.7,
+   "share": 0.0743,
+   "side": "both"
+  },
+  "15": {
+   "clear_scatter": null,
+   "level": 43.6,
+   "share": null,
+   "side": "both"
+  },
+  "2": {
+   "clear_scatter": 0.0006944,
+   "level": 923.0,
+   "share": 0.07724,
+   "side": "both"
+  },
+  "20": {
+   "clear_scatter": null,
+   "level": 22.1,
+   "share": null,
+   "side": "both"
+  },
+  "25": {
+   "clear_scatter": null,
+   "level": 10.6,
+   "share": null,
+   "side": "both"
+  },
+  "3": {
+   "clear_scatter": 0.001065,
+   "level": 689.0,
+   "share": 0.07798,
+   "side": "both"
+  },
+  "30": {
+   "clear_scatter": null,
+   "level": 3.61,
+   "share": null,
+   "side": "both"
+  },
+  "4": {
+   "clear_scatter": 0.001183,
+   "level": 469.0,
+   "share": 0.07771,
+   "side": "both"
+  },
+  "5": {
+   "clear_scatter": 0.001382,
+   "level": 384.0,
+   "share": 0.0783,
+   "side": "both"
+  },
+  "6": {
+   "clear_scatter": 0.001503,
+   "level": 305.0,
+   "share": 0.07897,
+   "side": "both"
+  },
+  "7": {
+   "clear_scatter": 0.001568,
+   "level": 243.0,
+   "share": 0.07562,
+   "side": "both"
+  },
+  "8": {
+   "clear_scatter": 0.001813,
+   "level": 187.0,
+   "share": 0.07681,
+   "side": "both"
+  },
+  "9": {
+   "clear_scatter": 0.002516,
+   "level": 154.0,
+   "share": 0.07393,
+   "side": "both"
+  }
+ },
+ "high_bins": 11,
+ "layers": [
+  "M2"
+ ],
+ "listed_columns": [
+  74,
+  75,
+  78,
+  79,
+  82,
+  83
+ ],
+ "listed_science_columns": [
+  845,
+  846,
+  849,
+  850,
+  853,
+  854
+ ],
+ "median_share": 0.07681,
+ "scored_columns": [
+  74,
+  75,
+  78,
+  79,
+  82,
+  83
+ ],
+ "sector": 59,
+ "skipped_bins": []
+}

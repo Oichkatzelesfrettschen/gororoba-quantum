@@ -494,8 +494,11 @@ share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a
 columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
 
 [Strap or scatter predictions](PREDICTIONS-strap-or-scatter.md) fix a scan of that bias across the columns of one
-square, a field 59 columns from every listed column and three remedies with a planted source, before
-[strap_or_scatter.py](strap_or_scatter.py) reads a pixel.
+square, a field 52 columns from every listed column and three remedies with a planted source, before
+[strap_or_scatter.py](strap_or_scatter.py) reads a pixel. [Strap or scatter results](strap-or-scatter-results.md): the
+bias follows the listed columns with one profile on three strap groups and is absent 52 columns away; its sign at a
+given path is not fixed (field 2 refutes that clause), and leaving out the ten bins after the gap removes bias and
+scatter for 0.036 of a planted source's S/N.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 

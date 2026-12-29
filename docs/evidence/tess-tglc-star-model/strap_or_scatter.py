@@ -26,6 +26,9 @@ A field folder holds 59/ and cones/ in the layout of tno2_forced_recovery.py. No
                                level from the column profile of post_gap_patches.py
   score NPZ [--out JSON | --check JSON]
                                the bias each remedy removes and the signal it costs
+  tracks NPZ [--out JSON | --check JSON]
+                               the ten bins after the gap without a remedy: S/N of each offset track, medians per bin
+                               and the correlation between tracks some places apart
   --self-test
 """
 
@@ -154,7 +157,7 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     require(bool(np.isfinite(np.r_[score, equal]).all()), "a scan position has no score")
     start = float(score[list(shifts).index(0)])
     centers = columns[:, window].reshape(-1)[None, :] + shifts[:, None]
-    distance = np.array([min(sd.strap_distance(c)[0] for c in row) for row in centers])
+    distance = np.abs(centers[:, :, None] - np.array(sorted(sd.STRAPS))).min(axis=(1, 2))
     far = {
         "below": (distance >= FAR) & (centers.max(axis=1) < group[0]),
         "above": (distance >= FAR) & (centers.min(axis=1) > group[1]),
@@ -340,6 +343,24 @@ def far_verdict(tables: np.ndarray, time: np.ndarray, profile: dict[str, Any]) -
         "offset_scatter": rows["none"]["offset_scatter"],
         "offset_median_without_ten_bins": rows["drop"]["offset_median"],
         "SS-5": verdict,
+    }
+
+
+def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
+    """The window after the gap on each offset track, in the order of the offsets."""
+    amplitude, variance = np.moveaxis(tables[1:85, 0, 0], -1, 0)
+    start = int(np.argmax(np.diff(time))) + 1
+    window = slice(start, start + len(WINDOW))
+    each = amplitude[:, window] / np.sqrt(variance[:, window])
+    total = np.nansum(amplitude[:, window] / variance[:, window], axis=1)
+    score = total / np.sqrt(np.nansum(1 / variance[:, window], axis=1))
+    r = sd.rounded
+    return {
+        "window_score": [r(float(v)) for v in score],
+        "bin_medians": [r(float(v)) for v in np.nanmedian(each, axis=0)],
+        "correlation_by_tracks_apart": {
+            str(k): r(float(np.corrcoef(score[:-k], score[k:])[0, 1])) for k in (1, 2, 4, 8)
+        },
     }
 
 
@@ -555,7 +576,7 @@ def main() -> None:
         (scan if command == "scan" else remedies)(*paths)
     elif command == "match" and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
         ff.emit(band_match(*(json.loads(p.read_text()) for p in paths[:2])), args[2:])
-    elif command in ("verdict", "score", "far") and args:
+    elif command in ("verdict", "score", "far", "tracks") and args:
         count = 2 if command == "far" else 1
         tail = args[count:]
         require(not tail or (len(tail) == 2 and tail[0] in ("--out", "--check")), "usage")
@@ -564,6 +585,8 @@ def main() -> None:
                 record = verdicts(data["fits"], data["shifts"], data["columns"])
             elif command == "score":
                 record = remedy_verdicts(data["tables"], data["time"])
+            elif command == "tracks":
+                record = track_windows(data["tables"], data["time"])
             else:
                 record = far_verdict(data["tables"], data["time"], json.loads(paths[1].read_text()))
         ff.emit(record, tail)

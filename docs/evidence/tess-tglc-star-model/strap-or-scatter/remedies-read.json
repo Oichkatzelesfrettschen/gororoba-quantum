@@ -1,0 +1,44 @@
+{
+ "RM-1": "holds",
+ "RM-2": "holds",
+ "RM-3": "holds",
+ "flux": 0.91,
+ "passes": true,
+ "remedies": {
+  "columns": {
+   "bias_left": 0.07025,
+   "bins": 170,
+   "offset_median": -0.921,
+   "offset_scatter": 9.061,
+   "snr_kept": 1.02,
+   "source_flux_share": 0.9842,
+   "source_snr": 15.0
+  },
+  "drop": {
+   "bias_left": -0.06124,
+   "bins": 160,
+   "offset_median": 0.8028,
+   "offset_scatter": 2.93,
+   "snr_kept": 0.9619,
+   "source_flux_share": 1.0,
+   "source_snr": 14.15
+  },
+  "mask": {
+   "bias_left": 0.8589,
+   "bins": 152,
+   "offset_median": -11.26,
+   "offset_scatter": 12.25,
+   "snr_kept": 0.9789,
+   "source_flux_share": 1.001,
+   "source_snr": 14.4
+  },
+  "none": {
+   "bins": 170,
+   "offset_median": -13.11,
+   "offset_scatter": 13.42,
+   "source_flux_share": 1.001,
+   "source_snr": 14.71
+  }
+ },
+ "screen": 3.0
+}
