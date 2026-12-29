@@ -36,9 +36,9 @@ class Now:
         Now.most = max(Now.most, Now.open)
         zs.maps_of(task[0], task[1]).touch()
 
-        def result() -> float:
+        def result() -> tuple[float, list[object]]:
             Now.open -= 1
-            return 0.0
+            return 0.0, [task[0]]
 
         return SimpleNamespace(result=result)
 
@@ -53,23 +53,36 @@ class Driver(unittest.TestCase):
         with self.assertRaises(ValueError):
             first[0][0] = 9.0
 
-    def test_a_family_is_computed_once_for_each_geometry_and_set_of_times(self) -> None:
-        plain = mock.Mock(side_effect=lambda *a: a)
-        family = zs.family_once(plain)
-        one, other, times = object(), object(), np.array([1.0, 2.0])
-        for geo, reverse in ((one, False), (one, False), (one, True), (other, False)):
-            self.assertIs(family(geo, times, reverse)[0], geo)
-        family(one, times + 1.0)
-        self.assertEqual(plain.call_count, 4)
+    def test_the_family_has_the_orbits_and_paths_of_the_stack_from_refits_made_once(self) -> None:
+        class Place(zs.stack.Geometry):
+            def __init__(self, work: str) -> None:
+                self.field, self.work, self.near, self.far, self.step = "place", work, 30.0, 40.0, 0.5
 
-    def test_a_freed_geometry_never_lends_its_family_to_the_next(self) -> None:
-        class Place:
-            pass
+            def ground(self, state: tuple[float, float], times: np.ndarray, _: bool = False) -> np.ndarray:
+                bend = 40.0 / state[0] + state[1]
+                return np.stack([bend * times, 0.01 * bend * (times - 1828.0) ** 2], -1)
 
-        family = zs.family_once(lambda *_: [])
-        # each place is freed before the next is made, so CPython gives most of them one id
-        found = [family(Place(), np.array([1.0])) for _ in range(50)]
-        self.assertEqual(len({id(f) for f in found}), 50)
+        times = np.linspace(1780.0, 1876.0, 15)
+        refits = mock.Mock(side_effect=lambda tasks: [[(d, f) for f in (0.0, 0.02, 0.9)] for _, d in tasks])
+        with mock.patch.object(zs.parallel, "ordered_map", lambda _, tasks, **__: refits(tasks)):
+            plain = zs.stack.Geometry.family(Place("a"), times)
+            with zs.once():
+                for _ in range(2):
+                    found = Place("a").family(times)
+                    self.assertEqual(found[:2], plain[:2])
+                    np.testing.assert_array_equal(found[2], plain[2])
+                self.assertEqual(refits.call_count, 2)
+                Place("b").family(times)
+                self.assertEqual(refits.call_count, 3)
+            self.assertEqual(zs.REFITS, {})
+        self.assertTrue(1 < len(plain[1]) < len(plain[0]))
+
+    def test_the_noise_map_has_the_bits_of_the_stack(self) -> None:
+        y, x = np.mgrid[:200, :171]
+        data = np.sin(1.7 * x + 0.2 * y) * (3.0 + np.cos(0.31 * y))
+        data[:40], data[70:90, 60:75], data[100:101, ::3] = np.nan, np.nan, np.nan
+        for ours, theirs in zip(zs.noise_map(data), zs.stack.noise_map(data), strict=True):
+            np.testing.assert_array_equal(ours, theirs)
 
     def test_masked_pixels_decoded_as_data_are_found_again(self) -> None:
         y, x = np.mgrid[:80, :90]
@@ -110,6 +123,19 @@ class Driver(unittest.TestCase):
         self.assertFalse(zs.options().unblind or zs.options(21.4).unblind)
         self.assertEqual((zs.stack.scan, zs.stack.all_maps, zs.stack.MEASURED, zs.stack.BLIND), before)
 
+    def test_the_maps_of_a_job_go_with_their_shared_memory(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(zs, "SHARED", Path(name) / "shm"):
+            maps = zs.maps_of(("ccd3-001", 21.4), Path(name))
+            maps.parent.mkdir()
+            for shared in (False, True):
+                if shared:
+                    zs.SHARED.mkdir()
+                zs.in_memory(maps)
+                maps.write_bytes(b"maps")
+                self.assertEqual(maps.is_symlink(), shared)
+                zs.drop(maps)
+                self.assertEqual([p.name for p in Path(name).rglob("*maps*")], [])
+
     def test_the_preparer_stays_one_job_ahead_and_leaves_no_maps(self) -> None:
         labels = [f"ccd3-{k:03d}" for k in range(1, 5)]
         jobs: list[zs.Job] = [(label, m) for label in labels for m in (None, 21.4)]
@@ -122,7 +148,8 @@ class Driver(unittest.TestCase):
                 zs.output(job, store).touch()
             searched: list[zs.Job] = []
 
-            def search(job: zs.Job, *_: object) -> float:
+            def search(job: zs.Job, _: object, __: object, refits: list[object]) -> float:
+                self.assertEqual(refits, [job])
                 self.assertTrue(zs.maps_of(job, store).exists())
                 searched.append(job)
                 return 0.0

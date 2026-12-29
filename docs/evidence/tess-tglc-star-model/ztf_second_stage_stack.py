@@ -11,8 +11,8 @@ replay  the body of CCD 3 from its retained images in WORK, a folder with frames
         tess-vectors.json, against the tracked ztf-second-stage/tail-dated.tsv
 
 The arithmetic is that of blind_s19_ccd3_ztf_stack.py. Four things around it differ, and none changes a number: the
-search is orbit_scan.scan, the position of the Earth and the orbit family are computed once for each set of times, each
-image's map reaches as far as its cutout, and pixels the archive masked, which its cutouts return as numbers, are masked
+search is orbit_scan.scan, the orbit family is covered by orbit_family.cover from refits made once a place, each image's
+map reaches as far as its cutout, and pixels the archive masked, which its cutouts return as numbers, are masked
 again. Two rules differ for a place: every night is divided by the spread its own map shows where that is above 1, and
 the cell of the target is withheld.
 """
@@ -40,11 +40,14 @@ import ztf_second_stage_depth as depth  # noqa: E402
 import ztf_second_stage_fetch as fetch  # noqa: E402
 import ztf_second_stage_tail as tail  # noqa: E402
 
-from tess import orbit_scan, reuse  # noqa: E402
+import parallel  # noqa: E402
+from tess import orbit_family, orbit_scan, reuse  # noqa: E402
 
 BODIES = (21.4, 21.8, 22.2)
 FILL_WIDTH, FILL_GAP = 0.51, 4.49
 HOME = 36  # half-width in arcsec of the grid that holds the target's disc of 24, a whole number of weight blocks
+
+SHARED = Path("/dev/shm")  # noqa: S108
 
 Job = tuple[str, float | None]
 
@@ -64,28 +67,59 @@ def once_a_time(function: Any) -> Any:
     return cached
 
 
-def family_once(plain: Any) -> Any:
-    """Geometry.family, computed once for each geometry and set of times: the maps and their sizes both ask for it."""
-    # the geometry is held with its result, since the id of a freed one can return as the id of the next place
-    held: dict[tuple[int, bool, bytes], tuple[Any, Any]] = {}
+# the refits of each geometry, by its field and folder; the process that makes the maps hands them to the search
+REFITS: dict[tuple[str, str], list[Any]] = {}
 
-    def family(self: Any, times: np.ndarray, reverse: bool = False) -> Any:
-        key = (id(self), reverse, np.asarray(times).tobytes())
-        if key not in held:
-            held[key] = self, plain(self, times, reverse)
-        return held[key][1]
 
-    return family
+def family(self: Any, times: np.ndarray, reverse: bool = False) -> Any:
+    """Geometry.family with its refits made once a place and its cover compiled; the same orbits and paths."""
+    key = (self.field, str(self.work))
+    if key not in REFITS:
+        tasks = [(self, d) for d in np.arange(self.near, self.far + 0.01, self.step)]
+        REFITS[key] = [s for row in parallel.ordered_map(stack.members_at, tasks, min_items=2) for s in row]
+    states = REFITS[key]
+    paths = np.stack([self.ground(s, times, reverse) for s in states])
+    # the bounds of Geometry.family: 1 arcsec of shift, 4 arcsec of rate over the half-window
+    kept = orbit_family.cover(paths, np.asarray(times) - stack.T0, 1.0, 4.0 / stack.WINDOW, stack.TOLERANCE)
+    return states, [states[k] for k in kept], paths[kept]
 
 
 @contextmanager
 def once() -> Iterator[None]:
-    """The position of the Earth and the orbit families held, for as long as the geometries inside are."""
+    """The position of the Earth held for each set of times, the refits for each place; dropped at the end."""
     with (
         mock.patch.object(stack, "palomar", once_a_time(stack.palomar)),
-        mock.patch.object(stack.Geometry, "family", family_once(stack.Geometry.family)),
+        mock.patch.object(stack.Geometry, "family", family),
     ):
-        yield
+        try:
+            yield
+        finally:
+            REFITS.clear()
+
+
+def noise_map(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """noise_map of the stack, its medians read from sorted blocks and not one block at a time; the same bits."""
+    size = stack.BLOCK
+    ny, nx = (s // size * size for s in data.shape)
+    cut = data[:ny, :nx].reshape(ny // size, size, nx // size, size).swapaxes(1, 2)
+    blocks = cut.reshape(ny // size, nx // size, -1)
+    count = (~np.isnan(blocks)).sum(2)
+
+    def middle_of(values: np.ndarray) -> np.ndarray:
+        ranked = np.sort(values, 2)  # NaN goes last
+        low, high = (
+            np.take_along_axis(ranked, k[..., None], 2)[..., 0] for k in (np.maximum(count - 1, 0) // 2, count // 2)
+        )
+        return np.where(count > 0, (low + high) / 2, np.nan)
+
+    middle = middle_of(blocks)
+    scatter = 1.4826 * middle_of(np.abs(blocks - middle[..., None]))
+    with np.errstate(invalid="ignore"):
+        scatter[~np.isfinite(scatter) | (scatter <= 0) | (np.isfinite(blocks).mean(2) < 0.5)] = np.inf
+    middle[~np.isfinite(middle)] = 0.0
+    y = np.minimum(np.arange(data.shape[0]) // size, ny // size - 1)
+    x = np.minimum(np.arange(data.shape[1]) // size, nx // size - 1)
+    return middle[np.ix_(y, x)], scatter[np.ix_(y, x)]
 
 
 def scan(top: Any, weight: Any, times: Any, offsets: Any, rates: Any) -> tuple[np.ndarray, np.ndarray]:
@@ -120,7 +154,7 @@ def cutout_maps(task: Any) -> Any:
                     h.data = without_fill(h.data)
             yield hdus
 
-    with mock.patch.object(stack.fits, "open", restored):
+    with mock.patch.object(stack.fits, "open", restored), mock.patch.object(stack, "noise_map", noise_map):
         return stack.frame_maps(task)
 
 
@@ -164,35 +198,50 @@ def output(job: Job, store: Path) -> Path:
     return store / job[0] / name.replace("maps.npz", "cells.tsv" if job[1] is None else "bodies.tsv")
 
 
-def prepare(task: tuple[Job, Path, dict[str, Path]]) -> float:
-    """The nightly maps of one job, in a process of their own; the seconds they took."""
+def in_memory(maps: Path) -> None:
+    """Point the maps file at shared memory where the host has it: it holds up to 0.8 GB and lives for a minute."""
+    maps.unlink(missing_ok=True)
+    if SHARED.is_dir():
+        maps.symlink_to(SHARED / f"{maps.parent.name}-{maps.name}")
+
+
+def drop(maps: Path) -> None:
+    maps.resolve().unlink()
+    maps.unlink(missing_ok=True)
+
+
+def prepare(task: tuple[Job, Path, dict[str, Path]]) -> tuple[float, list[Any]]:
+    """The nightly maps of one job, in a process of their own; the seconds they took and the refits of the place."""
     (label, magnitude), store, binned = task
     began = time.time()
+    in_memory(maps_of((label, magnitude), store))
     with once():
         geo = geometry(label, store, binned)
         with stage(geo, store / label):
             stack.prepare_stage(geo, options(magnitude))
-    return time.time() - began
+        return time.time() - began, REFITS[geo.field, str(geo.work)]
 
 
-def prepared(jobs: list[Job], store: Path, binned: dict[str, Path]) -> Iterator[tuple[Job, float]]:
-    """Each job once its maps stand, the next one's in the making; the maps go when the caller asks for the next."""
+def prepared(jobs: list[Job], store: Path, binned: dict[str, Path]) -> Iterator[tuple[Job, float, list[Any]]]:
+    """Each job once its maps stand, with its seconds and refits, the next one's in the making; the maps go when the
+    caller asks for the next."""
     context = multiprocessing.get_context("spawn")
     with concurrent.futures.ProcessPoolExecutor(1, mp_context=context) as pool:
-        # one job ahead and no more, since the maps of a place take up to 600 MB of disk
+        # one job ahead and no more, since the maps of a place take up to 0.8 GB of shared memory
         ahead = [pool.submit(prepare, (job, store, binned)) for job in jobs[:1]]
         for k, job in enumerate(jobs):
-            spent = ahead.pop().result()
+            spent, refits = ahead.pop().result()
             ahead += [pool.submit(prepare, (following, store, binned)) for following in jobs[k + 1 : k + 2]]
-            yield job, spent
-            maps_of(job, store).unlink()
+            yield job, spent, refits
+            drop(maps_of(job, store))
 
 
-def search(job: Job, store: Path, binned: dict[str, Path]) -> float:
+def search(job: Job, store: Path, binned: dict[str, Path], refits: list[Any]) -> float:
     label, magnitude = job
     began = time.time()
     with once():
         geo = geometry(label, store, binned)
+        REFITS[geo.field, str(geo.work)] = refits
         with stage(geo, store / label):
             stack.search_stage(geo, options(magnitude))
     return time.time() - began
@@ -200,10 +249,9 @@ def search(job: Job, store: Path, binned: dict[str, Path]) -> float:
 
 def search_stage(jobs: list[Job], store: Path, binned: dict[str, Path]) -> None:
     waiting = [job for job in jobs if not output(job, store).exists()]
-    for job, spent in prepared(waiting, store, binned):
-        print(
-            f"{job[0]} {job[1] or 'nulls'}: maps {spent:.0f} s, search {search(job, store, binned):.0f} s", flush=True
-        )
+    for job, spent, refits in prepared(waiting, store, binned):
+        took = search(job, store, binned, refits)
+        print(f"{job[0]} {job[1] or 'nulls'}: maps {spent:.0f} s, search {took:.0f} s", flush=True)
 
 
 def home(geo: Any) -> dict[str, str]:

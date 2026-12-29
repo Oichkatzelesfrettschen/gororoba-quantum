@@ -41,7 +41,7 @@ PSF_BYTES = 6000
 REACH_OUT = 1.45  # a TESS peak fixes a distance to about 20 percent; the near families end at this factor too
 TRIES = 8
 WAIT_S = 15.0
-CONNECTIONS = 4  # the archive states no limit; a notebook of its own runs ten cutout requests at once
+CONNECTIONS = 8  # the archive states no limit; a notebook of its own runs ten cutout requests at once
 
 
 class Budget:

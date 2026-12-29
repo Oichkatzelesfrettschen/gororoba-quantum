@@ -214,9 +214,11 @@ def open_stage(binned: dict[str, Path], store: Path) -> None:
     if missing := committed([RECORD, FLAGS, NULLS, FOUND]):
         raise SystemExit(f"the target cells stay closed: {', '.join(missing)} not committed as it stands")
     out = []
-    for (label, _), _ in driver.prepared([(label, None) for label in new_places()], store, binned):
+    for (label, _), _, refits in driver.prepared([(label, None) for label in new_places()], store, binned):
         with driver.once():
-            out.append({"place": label, **driver.home(driver.geometry(label, store, binned))})
+            geo = driver.geometry(label, store, binned)
+            driver.REFITS[geo.field, str(geo.work)] = refits
+            out.append({"place": label, **driver.home(geo)})
     depth.write(TARGETS, out)
     print(f"{len(out)} target cells open")
 
