@@ -38,20 +38,20 @@ import ztf_second_stage_checks as checks  # noqa: E402
 import ztf_second_stage_depth as depth  # noqa: E402
 
 CEILING = 70_000_000_000
-PSF_BYTES = 6000
+PSF_BYTES, PSF_MARK = 6000, "diffimgpsf"
 REACH_OUT = 1.45  # a TESS peak fixes a distance to about 20 percent; the near families end at this factor too
 TRIES = 10
 WAIT_S = 5.0
 CONNECTIONS = 4
-# the archive limits requests a second and says no number: past it, it answers HTTP 503 at once
-FASTEST_S, SLOWEST_S = 0.2, 2.0
+# the archive limits requests a second and says no number: past about one it answers HTTP 503 at once
+START_S, FASTEST_S, SLOWEST_S, GROUP_S = 0.9, 0.3, 3.0, 5.0
 
 
 class Pace:
     """One request at a time from all connections, at an interval that a refusal lengthens and an answer shortens."""
 
     def __init__(self) -> None:
-        self.interval, self.due, self.lock = SLOWEST_S / 4, 0.0, threading.Lock()
+        self.interval, self.due, self.eased, self.lock = START_S, 0.0, 0.0, threading.Lock()
 
     def wait(self) -> None:
         with self.lock:
@@ -62,7 +62,12 @@ class Pace:
 
     def answered(self, served: bool) -> None:
         with self.lock:
-            change = 0.98 if served else 1.5
+            change = 0.997
+            if not served:
+                # refusals come in groups, and one group slows the pace once
+                now = time.monotonic()
+                change = 1.2 if now - self.eased > GROUP_S else 1.0
+                self.eased = now if change > 1.0 else self.eased
             self.interval = min(max(self.interval * change, FASTEST_S), SLOWEST_S)
 
 
@@ -74,6 +79,8 @@ class Budget:
         rows = checks.read(manifest) if manifest.exists() else []
         self.known = {r["file"]: r for r in rows}
         self.spent = sum(int(r["bytes"]) for r in rows)
+        # places share images, and the PSF file of an image is the same at each
+        self.shared = {r["file"].partition("/")[2]: r for r in rows if PSF_MARK in r["file"] and int(r["bytes"])}
         self.asked, self.pace = 0, Pace()
         self.retried: collections.Counter[str] = collections.Counter()
         if not rows:
@@ -129,11 +136,18 @@ def requests(geo: Any, rows: list[dict[str, str]]) -> list[tuple[str, str, int]]
 
 
 def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
-    """held, new or absent; a file the archive lacks is a line of the manifest with no bytes."""
+    """held, copied, new or absent; a file the archive lacks is a line of the manifest with no bytes."""
     budget, folder, place, (name, url, most) = task
     label = f"{place}/{name}"
     if label in budget.known:
         return "absent" if budget.known[label]["sha256"] == "absent" else "held"
+    if name in budget.shared:
+        row = budget.shared[name]
+        body = (folder.parents[1] / row["file"].replace("/", "/frames/")).read_bytes()
+        if hashlib.sha256(body).hexdigest() == row["sha256"]:
+            (folder / name).write_bytes(body)
+            budget.settle(0, {**row, "place": place, "file": label})
+            return "copied"
     budget.ask(most)
     reason = ""
     for attempt in range(TRIES):
@@ -206,7 +220,7 @@ def main(argv: list[str]) -> int:
     with concurrent.futures.ThreadPoolExecutor(CONNECTIONS) as pool:
         states = list(pool.map(fetch_one, [(budget, folder / "frames", label, w) for w in wanted]))
     got = sum(int(r["bytes"]) for r in budget.known.values() if r["place"] == label)
-    counts = ", ".join(f"{states.count(s)} {s}" for s in ("new", "held", "absent"))
+    counts = ", ".join(f"{states.count(s)} {s}" for s in ("new", "copied", "held", "absent"))
     print(f"{label}: {counts}; {got / 1e6:.1f} MB, {got / most:.2f} of the most, {time.time() - began:.0f} s", end="; ")
     print(f"{1 / budget.pace.interval:.1f} requests a second at the end", end="; ")
     print("retries " + (", ".join(f"{n} {r}" for r, n in budget.retried.items()) or "none"), end="; ")

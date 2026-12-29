@@ -68,6 +68,21 @@ class Fetch(unittest.TestCase):
             self.assertEqual(self.one(budget, "a"), "new")
         self.assertEqual(budget.retried, {"503": 1, "TimeoutError": 1})
 
+    def test_a_psf_file_another_place_holds_is_copied_and_not_asked_for(self) -> None:
+        name = "ztf_1_diffimgpsf.fits"
+        for place in ("ccd3-001", "ccd3-002"):
+            (self.store / place / "frames").mkdir(parents=True)
+        frames = self.store / "ccd3-001" / "frames"
+        with mock.patch.object(zf.stack, "get", return_value=FITS) as get:
+            first = zf.Budget(self.store / "manifest.tsv")
+            zf.fetch_one((first, frames, "ccd3-001", (name, "https://example.invalid/p", zf.PSF_BYTES)))
+            again = zf.Budget(self.store / "manifest.tsv")
+            other = self.store / "ccd3-002" / "frames"
+            task = (again, other, "ccd3-002", (name, "https://example.invalid/p", zf.PSF_BYTES))
+            self.assertEqual(zf.fetch_one(task), "copied")
+        self.assertEqual((get.call_count, (other / name).read_bytes(), again.spent), (1, FITS, 200))
+        self.assertIn(f"ccd3-002/{name}", zf.Budget(self.store / "manifest.tsv").known)
+
     def test_the_pace_spaces_requests_and_follows_the_answers(self) -> None:
         clock = [100.0]
         slept: list[float] = []
@@ -78,16 +93,19 @@ class Fetch(unittest.TestCase):
         ):
             for _ in range(3):
                 pace.wait()
-            self.assertEqual(slept, [0.0, 0.5, 1.0])
+            for wait, due in zip(slept, (0.0, zf.START_S, 2 * zf.START_S), strict=True):
+                self.assertAlmostEqual(wait, due)
             clock[0] = 200.0
             pace.wait()
             self.assertEqual(slept[-1], 0.0)
-        for _ in range(9):
-            pace.answered(False)
-        self.assertEqual(pace.interval, zf.SLOWEST_S)
-        pace.answered(True)
-        self.assertLess(pace.interval, zf.SLOWEST_S)
-        for _ in range(400):
+            for _ in range(4):
+                pace.answered(False)
+            self.assertAlmostEqual(pace.interval, 1.2 * zf.START_S)
+            for _ in range(9):
+                clock[0] += 6.0
+                pace.answered(False)
+            self.assertEqual(pace.interval, zf.SLOWEST_S)
+        for _ in range(900):
             pace.answered(True)
         self.assertEqual(pace.interval, zf.FASTEST_S)
 
