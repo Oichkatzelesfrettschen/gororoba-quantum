@@ -112,3 +112,16 @@ def test_limit_log_refuses_a_foreign_line_ending_or_a_padded_integer(ending: str
     changed = text + ending if ending != " 08\n" else text[: text.rfind(":") + 1] + ending
     with pytest.raises(ValueError, match="not a coefficient"):
         C.parse_limit_text(changed)
+
+
+def test_limit_log_blocks_come_in_order_after_the_preamble() -> None:
+    text = _log(32009, "xp-nm")
+    lines = text.split("\n")
+    heads = [k for k, line in enumerate(lines) if C.LIMIT_HEAD.fullmatch(line)]
+    _check(len(heads) == 3)
+    swapped = lines[: heads[0]] + lines[heads[1] : heads[2]] + lines[heads[0] : heads[1]] + lines[heads[2] :]
+    _check(sorted(swapped) == sorted(lines))
+    with pytest.raises(ValueError, match="out of order"):
+        C.parse_limit_text("\n".join(swapped))
+    with pytest.raises(ValueError, match="precedes the first block"):
+        C.parse_limit_text(lines[heads[0] + 1] + "\n" + text)

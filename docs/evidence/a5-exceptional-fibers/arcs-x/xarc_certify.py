@@ -74,10 +74,16 @@ def parse_limit_text(text: str) -> dict[int, list[sympy.Expr]]:
             cur = int(head.group(1))
             if cur in out:
                 raise ValueError(f"limit log repeats the block G {cur}")
+            if cur != len(out) + 1:
+                raise ValueError(f"limit log block G {cur} is out of order")
             out[cur] = []
             continue
-        if cur is not None:
-            term = LIMIT_TERM.fullmatch(line)
+        term = LIMIT_TERM.fullmatch(line)
+        if cur is None:
+            # The lines before the first block are Singular's own preamble; a coefficient there belongs to no block.
+            if term is not None:
+                raise ValueError(f"limit log coefficient precedes the first block: {line[-80:]!r}")
+        else:
             if term is None:
                 raise ValueError(f"limit log line is not a coefficient: {line[-80:]!r}")
             if int(term.group(1)) != len(out[cur]):
