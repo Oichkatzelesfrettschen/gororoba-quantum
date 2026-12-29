@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
-from scipy import fft
+from scipy.fft import irfft, next_fast_len, rfft
 from scipy.signal import correlation_lags
 
 from spectra.record import C_KMS, LOG_STEP, Record
@@ -86,12 +86,12 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     # One transform for each distinct input. Rows are transformed one at a time, since a stacked transform of the same
     # rows differs in the last bits at some lengths.
     count = len(flux) + len(model) - 1
-    length = fft.next_fast_len(count, real=True)
+    length = next_fast_len(count, real=True)
 
     def cross(data: np.ndarray, shape: np.ndarray) -> np.ndarray:
-        return np.asarray(fft.irfft(data * shape, length)[:count][keep])
+        return np.asarray(irfft(data * shape, length)[:count][keep])
 
-    footprint, linear, square = (fft.rfft(s[::-1], length) for s in (covered, model * covered, model**2 * covered))
+    footprint, linear, square = (rfft(s[::-1], length) for s in (covered, model * covered, model**2 * covered))
     x = np.linspace(-1.0, 1.0, len(flux))
     basis = np.polynomial.legendre.legvander(x, DEGREE).T
     size = len(basis)
@@ -101,17 +101,17 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     mixed = np.empty((lag_count, size))
     for row in range(size):
         for column in range(row, size):
-            moment = fft.rfft(weight * basis[row] * basis[column], length)
+            moment = rfft(weight * basis[row] * basis[column], length)
             gram[:, row, column] = gram[:, column, row] = cross(moment, footprint)
             if row == 0:  # basis[0] is one
                 mixed[:, column] = cross(moment, linear)
             if column == 0:
                 norm = cross(moment, square)
-        signal = fft.rfft(weight * basis[row] * flux, length)
+        signal = rfft(weight * basis[row] * flux, length)
         right[:, row] = cross(signal, footprint)
         if row == 0:
             projection = cross(signal, linear)
-    pixels = cross(fft.rfft((weight > 0).astype(float), length), footprint)
+    pixels = cross(rfft((weight > 0).astype(float), length), footprint)
 
     # Rounding in the FFT leaves the pixel count a little off a whole number.
     enough = (pixels > MIN_PIXELS - 0.5) & (pixels >= MIN_COVERAGE * (weight > 0).sum())

@@ -676,9 +676,10 @@ def adopted(record: Row, models: Row) -> Row:
         raise SystemExit("the analyzer has no misfit term")
     if chosen == "old":
         return record
-    # Item Y: with 30 pairs or more of two templates, a share outside 0.40 to 0.80 leaves the 97.1 km/s out.
+    # Item Y: with 30 pairs or more of two templates and both shares outside 0.40 to 0.80, 97.1 km/s is not measured.
     two = [models[name]["two_templates"] for name in ("new", "constant")]
-    failed = all(c["n"] >= 30 and not 0.40 <= c["within_1"] / c["n"] <= 0.80 for c in two)
+    if all(c["n"] >= 30 and not 0.40 <= c["within_1"] / c["n"] <= 0.80 for c in two):
+        raise SystemExit("item Y fails: the error of two templates stays open, and no tested model leaves it out")
     scale, floor = record["scale"] | {"QSO": CONSTANT_SCALE}, record["floor_kms"] | {"QSO": 0.0}
     cell = models["constant"]["all"]
     pairs = record["pairs"] | {"QSO": {"source": RESULT.name, **cell}}
@@ -686,7 +687,7 @@ def adopted(record: Row, models: Row) -> Row:
         "scale": scale,
         "floor_kms": floor,
         "pairs": pairs,
-        "mismatch_kms": {"QSO": 0.0 if failed else MISMATCH_KMS},
+        "mismatch_kms": {"QSO": MISMATCH_KMS},
     }
 
 

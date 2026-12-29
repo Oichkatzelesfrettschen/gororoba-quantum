@@ -180,12 +180,13 @@ def axis_of_field(
     center = {name: np.zeros(len(angles)) for name in subsets}
     sense = {name: np.zeros(len(angles)) for name in subsets}
     entered = np.zeros(len(angles))
+    # The mirror through the center does not depend on the trial angle.
+    point, point_ok = look_up(values, weights, frame, -e, -n)
     for i, angle in enumerate(angles):
         sin, cos = math.sin(math.radians(angle)), math.cos(math.radians(angle))
         x, y = e * sin + n * cos, e * cos - n * sin
         major, major_ok = look_up(values, weights, frame, x * sin - y * cos, x * cos + y * sin)
         minor, minor_ok = look_up(values, weights, frame, -x * sin + y * cos, -x * cos - y * sin)
-        point, point_ok = look_up(values, weights, frame, -e, -n)
         full = major_ok & minor_ok & point_ok
         entered[i] = float(np.mean(full))
         model = (v + major - minor - point) / 4.0
@@ -217,7 +218,6 @@ def axis_of_field(
     x, y = e * sin + n * cos, e * cos - n * sin
     major, major_ok = look_up(values, weights, frame, x * sin - y * cos, x * cos + y * sin)
     minor, minor_ok = look_up(values, weights, frame, -x * sin + y * cos, -x * cos - y * sin)
-    point, point_ok = look_up(values, weights, frame, -e, -n)
     full = major_ok & minor_ok & point_ok
     model = (v + major - minor - point) / 4.0
     amplitude = float(np.percentile(np.abs(model[full]), 90.0))
