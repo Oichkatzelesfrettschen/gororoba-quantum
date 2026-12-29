@@ -1,4 +1,6 @@
-"""Distance of a forced track from the strap columns of its CCD after each data gap, against PREDICTIONS-strap-distance.md.
+"""Distance of a forced track from the strap columns of its CCD after each data gap.
+
+The predictions are those of PREDICTIONS-strap-distance.md.
 
 A strap column answers scattered light more strongly than its neighbors, and the GLS patch of a bin is 11 columns
 wide, so a strap column enters the fit of a track only while the track lies within a few columns of it. The
@@ -72,7 +74,7 @@ HIGH_LEVEL = 50.0
 NEIGHBORHOOD = 4
 VISIBLE = (0.02, 0.15)
 QUIET = 0.01
-PATTERN = (34, 35, 38, 39, 42, 43)
+PATTERN = (74, 75, 78, 79, 82, 83)
 
 
 def require(condition, message):
@@ -84,6 +86,11 @@ def rounded(value, digits=4):
     return float(f"{float(value):.{digits}g}")
 
 
+def has_bias(common, controls):
+    """A common part outside its control range and BIAS or more in magnitude."""
+    return bool(not controls[0] <= common <= controls[1] and abs(common) >= BIAS)
+
+
 def strap_distance(column):
     """Distance in columns from a science column to the nearest listed strap column, and that column."""
     nearest = min(STRAPS, key=lambda c: (abs(c - column), c))
@@ -91,7 +98,7 @@ def strap_distance(column):
 
 
 def science_column(left, u):
-    """One-based science column of the zero-based square column u, the square starting at one-based FFI column left."""
+    """One-based science column of the zero-based square column u; left is the square's one-based FFI column."""
     return left + u - COLLATERAL
 
 
@@ -101,6 +108,7 @@ def placement(corners, size, crop_origin=None):
     low = corners.min(axis=0)
     offsets = corners - low
     width, height = offsets.max(axis=0) + TILE
+    require(max(width, height) <= 2 * TILE, "disconnected tile geometry")
     require(min(width, height) >= size, "the tiles are smaller than the crop")
     x0, y0 = (width - size) // 2, (height - size) // 2
     if crop_origin is not None:
@@ -148,11 +156,11 @@ def frame(kind, n, tno2, controls):
                 from sector39 import INPUTS
 
                 archives = [Path(k) for k in sorted(INPUTS) if k.endswith(".zip")]
-                with zipfile.ZipFile(archives[0]) as z:
-                    members = [zipfile.ZipFile(a).namelist()[0] for a in archives]
-                corners, wcs = tile_frame(
-                    archives, members, lambda h: [int(h["1CRV5P"]), int(h["2CRV5P"])]
-                )
+                members = []
+                for archive in archives:
+                    with zipfile.ZipFile(archive) as z:
+                        members.append(z.namelist()[0])
+                corners, wcs = tile_frame(archives, members, lambda h: [int(h["1CRV5P"]), int(h["2CRV5P"])])
                 ccd = 2
                 shift = tuple(int(c - o - SECTOR_39_TRIM) for c, o in zip(corners[0], SECTOR_39_ORIGIN, strict=True))
                 corner = tuple(o + SECTOR_39_TRIM for o in SECTOR_39_ORIGIN)
@@ -180,8 +188,6 @@ def window_rows(name, left, xy, time, share):
         columns = [science_column(left, u) for u in xy[bins, 0]]
         distances = [strap_distance(c) for c in columns]
         least = min(distances)
-        low, high = window["control_range"]
-        outside = not low <= window["common_part"] <= high
         out.append(
             {
                 "field": name,
@@ -192,7 +198,7 @@ def window_rows(name, left, xy, time, share):
                 "gap_days": window["gap_days"],
                 "common_part": window["common_part"],
                 "control_range": window["control_range"],
-                "bias": bool(outside and abs(window["common_part"]) >= BIAS),
+                "bias": has_bias(window["common_part"], window["control_range"]),
                 "science_columns": [rounded(columns[0], 6), rounded(columns[-1], 6)],
                 "square_row": rounded(float(np.median(xy[bins, 1])), 5),
                 "strap_distance": [rounded(d) for d, _ in distances],
@@ -229,14 +235,19 @@ def position(tno2, controls, name, t):
     kind, n = FIELDS[name]
     corner, _, wcs, times, pos = frame(kind, n, tno2, controls)
     u, v = along_track(wcs, times, pos, np.array([t]))[0]
-    return {"field": name, "time": t, "square": [rounded(u, 6), rounded(v, 6)], "science_column": rounded(science_column(corner[0], u), 7)}
+    column = rounded(science_column(corner[0], u), 7)
+    return {"field": name, "time": t, "square": [rounded(u, 6), rounded(v, 6)], "science_column": column}
 
 
 def score(record):
-    """SD-1: every blind window with a bias lies within DISTANCE of a strap column, every blind one without lies beyond."""
+    """SD-1: each blind window with a bias lies within DISTANCE of a strap column, each without lies beyond."""
     require(record["distance"] == DISTANCE and record["bias"] == BIAS, "the record was made under other thresholds")
     blind = [w for w in record["windows"] if w["blind"]]
     require(bool(blind), "no blind window")
+    require(
+        all(w["bias"] == has_bias(w["common_part"], w["control_range"]) for w in record["windows"]),
+        "a window's bias differs from its common part and controls",
+    )
     near = lambda w: w["least_distance"] <= DISTANCE  # noqa: E731
     biased = [w for w in blind if w["bias"]]
     plain = [w for w in blind if not w["bias"]]
@@ -251,7 +262,9 @@ def score(record):
         "plain_near": [label(w) for w in plain if near(w)],
         "plain_far": [label(w) for w in plain if not near(w)],
         "least_distance": {label(w): w["least_distance"] for w in record["windows"]},
-        "known_before": {label(w): [w["common_part"], w["least_distance"]] for w in record["windows"] if not w["blind"]},
+        "known_before": {
+            label(w): [w["common_part"], w["least_distance"]] for w in record["windows"] if not w["blind"]
+        },
     }
 
 
@@ -278,13 +291,15 @@ def raw_share(profile):
     clear = np.array([strap_distance(c)[0] > NEIGHBORHOOD for c in science])
     require(clear[LEVEL_COLUMNS].all(), "a strap column lies among the level columns")
     require(int(clear.sum()) >= 20, "under 20 columns are clear of the straps")
-    columns = listed or list(PATTERN)
-    rows = {}
+    columns = listed or [c - first for c in PATTERN]
+    require(all(0 <= k < count for k in columns), "the pattern columns lie outside the profile")
+    rows, skipped = {}, []
     for key, entry in bins.items():
         if int(key) < 0 or "raw_columns" not in entry:
             continue
         values = entry["raw_columns"]
         if not np.isfinite(values).all():
+            skipped.append(key)
             continue
         level = float(np.median(values[LEVEL_COLUMNS]))
         rest = detrended(values, clear)
@@ -310,6 +325,7 @@ def raw_share(profile):
         "scored_columns": [first + k for k in columns],
         "bins": rows,
         "high_bins": len(high),
+        "skipped_bins": skipped,
         "median_share": None if median is None else rounded(median),
         clause: verdict,
     }
@@ -335,68 +351,126 @@ def self_test():
         raise ValueError("a crop outside the tiles was accepted")
 
     def window(field, common, low, high, distance, blind=True):
-        outside = not low <= common <= high
-        return {"field": field, "first_bin": 5, "blind": blind, "common_part": common, "least_distance": distance,
-                "bias": outside and abs(common) >= BIAS}  # fmt: skip
+        return {
+            "field": field,
+            "first_bin": 5,
+            "blind": blind,
+            "common_part": common,
+            "control_range": [low, high],
+            "least_distance": distance,
+            "bias": has_bias(common, (low, high)),
+        }
 
     def record(*windows):
         return {"distance": DISTANCE, "bias": BIAS, "windows": list(windows)}
 
-    fair = score(record(window("a", -1.0, -0.3, 0.3, 4.0), window("b", 0.1, -0.3, 0.3, 30.0)))
+    def refused(build, message):
+        try:
+            build()
+        except ValueError:
+            return
+        raise ValueError(message)
+
+    near, far = window("a", -1.0, -0.3, 0.3, 4.0), window("a2", -1.0, -0.3, 0.3, 30.0)
+    calm, close = window("b", 0.1, -0.3, 0.3, 30.0), window("b2", 0.1, -0.3, 0.3, 2.0)
+    fair = score(record(near, calm))
     require(fair["SD-1a"] == "holds" and fair["SD-1b"] == "holds", "a near bias and a far quiet window do not hold")
+    mixed = score(record(near, far, calm, close))
+    require(mixed["SD-1a"] == "fails" and mixed["SD-1b"] == "fails", "one window of two decides a clause")
+    require(mixed["biased_far"] == ["a2 bin 5"] and mixed["plain_near"] == ["b2 bin 5"], "the windows are mislabeled")
     require(score(record(window("a", -1.0, -0.3, 0.3, 7.6)))["SD-1a"] == "fails", "a bias beyond the distance holds")
     require(score(record(window("a", -1.0, -0.3, 0.3, 7.5)))["SD-1a"] == "holds", "the distance limit is exclusive")
-    require(score(record(window("b", 0.1, -0.3, 0.3, 2.0)))["SD-1b"] == "fails", "a quiet window near a strap holds")
-    require(score(record(window("b", 0.1, -0.3, 0.3, 2.0)))["SD-1a"] == "no test", "no bias window is not a no test")
-    # Outside its controls by less than BIAS: no bias.
-    require(score(record(window("c", 0.19, -0.46, 0.15, 2.0)))["SD-1b"] == "fails", "a small excursion counts as a bias")
-    require(score(record(window("c", -0.6, -0.9, 0.1, 30.0)))["SD-1b"] == "holds", "a part inside its controls is a bias")
-    try:
-        score(record(window("a", -1.0, -0.3, 0.3, 4.0, blind=False)))
-    except ValueError:
-        pass
-    else:
-        raise ValueError("a record without a blind window was scored")
-    try:
-        score({"distance": 10.0, "bias": BIAS, "windows": [window("a", -1.0, -0.3, 0.3, 4.0)]})
-    except ValueError:
-        pass
-    else:
-        raise ValueError("a record under another distance was scored")
+    require(score(record(close))["SD-1b"] == "fails", "a quiet window near a strap holds")
+    require(score(record(close))["SD-1a"] == "no test", "a record with no bias window scores SD-1a")
+    require(score(record(near))["SD-1b"] == "no test", "a record with no quiet window scores SD-1b")
+    # Outside its controls by less than BIAS, or inside them at any size: no bias.
+    require(score(record(window("c", 0.19, -0.46, 0.15, 2.0)))["SD-1b"] == "fails", "a small excursion is a bias")
+    require(
+        score(record(window("c", -0.6, -0.9, 0.1, 30.0)))["SD-1b"] == "holds", "a part inside its controls is a bias"
+    )
+    require(has_bias(-0.5, (-0.4, 0.2)) and not has_bias(-0.49, (-0.4, 0.2)), "the bias limit sits elsewhere")
+    refused(lambda: score(record(window("a", -1.0, -0.3, 0.3, 4.0, blind=False))), "no blind window was scored")
+    refused(lambda: score(record(near) | {"distance": 10.0}), "a record under another distance was scored")
+    refused(lambda: score(record(near | {"bias": False})), "a bias that contradicts its common part was scored")
 
-    def profile(left, level, excess, slope=0.0, sector=73, side=None, pattern=()):
+    # Three segments of 20 bins; the offset tracks hold -0.2 in each of the ten bins after the first gap.
+    time = np.concatenate([np.arange(20) * 0.125 + start for start in (0.0, 5.0, 10.0)])
+    share = np.zeros((86, 60))
+    share[bin_order.OFFSETS, 20:30] = -0.2
+    xy = np.stack([100.0 - 0.3 * np.arange(60), np.full(60, 70.0)], axis=1)
+    first, second = window_rows("tno2-59-gls", 943, xy, time, share)
+    expected = [strap_distance(science_column(943, 100.0 - 0.3 * k))[0] for k in range(20, 30)]
+    require(first["first_bin"] == 20 and first["bins"] == 10 and second["first_bin"] == 40, "a window starts elsewhere")
+    require(abs(first["common_part"] + 2.0) < 1e-9 and first["bias"] and not first["blind"], "the first window differs")
+    require(second["common_part"] == 0 and not second["bias"], "a window takes another window's common part")
+    require(
+        abs(first["least_distance"] - min(expected)) < 1e-3 and first["nearest_strap"] == 982,
+        "the least distance is taken over other bins than the window's",
+    )
+    require(min(expected) == expected[-1] and expected[-1] > strap_distance(science_column(943, 91.0))[0], "control")
+    require(first["science_columns"] == [993.0, 990.3], "the window's columns are those of other bins")
+
+    def profile(left, levels, excess, slope=0.0, sector=73, side=None, pattern=(), wing=0.0, spike=None):
         science = [science_column(left, 40 + k) for k in range(61)]
-        values = [level + slope * k for k in range(61)]
-        for k, c in enumerate(science):
-            if c in STRAPS or k in pattern:
-                values[k] += excess * level
-        entry = {"raw_columns": values} | ({"raw_side": side} if side else {})
-        return {"sector": sector, "square": [left, 1366], "first_column": 40,
-                "bins": {"-1": {"raw_columns": [9e9] * 61}, "0": entry, "3": entry}}  # fmt: skip
+        bins = {"-1": {"raw_columns": [9e9] * 61}}
+        for key, level in levels.items():
+            share = excess[key] if isinstance(excess, dict) else excess
+            values = [level + slope * k for k in range(61)]
+            for k, c in enumerate(science):
+                if c in STRAPS or 40 + k in pattern:
+                    values[k] += share * level
+                elif strap_distance(c)[0] <= 4:
+                    values[k] += wing * level
+            if spike is not None:
+                values[spike] += 0.5 * level
+            bins[key] = {"raw_columns": values} | ({"raw_side": side} if side else {})
+        return {"sector": sector, "square": [left, 1366], "first_column": 40, "bins": bins}
 
-    seen = raw_share(profile(1492, 400.0, 0.08, slope=0.5, side="right"))
-    require(seen["listed_columns"] == [76, 77, 80, 81, 84, 85] and seen["layers"] == ["M1"], "the listed columns differ")
+    two = {"0": 400.0, "3": 400.0}
+    seen = raw_share(profile(1492, two, 0.08, slope=0.5, side="right"))
+    require(
+        seen["listed_columns"] == [76, 77, 80, 81, 84, 85] and seen["layers"] == ["M1"], "the listed columns differ"
+    )
     require(seen["SD-2"] == "holds" and abs(seen["median_share"] - 0.08) < 0.004, "an 8 percent strap is not seen")
     require(seen["high_bins"] == 2 and seen["bins"]["0"]["side"] == "right", "a bin before the gap is scored")
-    require(raw_share(profile(1492, 400.0, 0.0, slope=0.5))["SD-2"] == "fails", "a strap without excess holds")
-    require(raw_share(profile(1492, 400.0, 0.3))["SD-2"] == "fails", "a strap three times the band holds")
-    require(raw_share(profile(1492, 30.0, 0.08))["SD-2"] == "no test", "a low level is scored")
+    require(raw_share(profile(1492, two, 0.0, slope=0.5))["SD-2"] == "fails", "a strap without excess holds")
+    for share, verdict in ((0.015, "fails"), (0.021, "holds"), (0.149, "holds"), (0.16, "fails")):
+        require(
+            raw_share(profile(1492, two, share))["SD-2"] == verdict, f"a strap at {share} of the level is not {verdict}"
+        )
+    require(raw_share(profile(1492, {"0": 49.0}, 0.08))["SD-2"] == "no test", "a level under 50 is scored")
+    require(raw_share(profile(1492, {"0": 50.0}, 0.08))["SD-2"] == "holds", "a level of 50 is not scored")
+    # The statistic is the median over the scored bins and, in a bin, over the scored columns.
+    three = {"0": 400.0, "3": 400.0, "5": 400.0}
+    uneven = raw_share(profile(1492, three, {"0": 0.08, "3": 0.3, "5": 0.08}))
+    require(uneven["SD-2"] == "holds" and abs(uneven["median_share"] - 0.08) < 0.004, "one bin decides the sector")
+    spiked = raw_share(profile(1492, two, 0.08, spike=36))
+    require(abs(spiked["median_share"] - 0.08) < 0.004, "one column decides a bin")
     # A slope alone: the line takes it, where the level of the first 25 columns would read it as a share.
-    require(abs(raw_share(profile(1492, 400.0, 0.05, slope=2.0))["median_share"] - 0.05) < 0.004, "the slope enters")
-    plain = raw_share(profile(361, 400.0, 0.08, slope=0.5, sector=19))
+    require(abs(raw_share(profile(1492, two, 0.05, slope=2.0))["median_share"] - 0.05) < 0.004, "the slope enters")
+    # A wing on the columns beside the straps stays out of the line.
+    require(
+        abs(raw_share(profile(1492, two, 0.08, wing=0.04))["median_share"] - 0.08) < 0.004, "the wing enters the line"
+    )
+    plain = raw_share(profile(361, two, 0.08, slope=0.5, sector=19))
     require(plain["listed_columns"] == [] and plain["SD-3"] == "holds", "a field without straps shows a pattern")
     require(plain["scored_columns"] == [74, 75, 78, 79, 82, 83], "the pattern columns differ")
+    for share, verdict in ((0.012, "fails"), (0.008, "holds"), (-0.012, "fails"), (-0.008, "holds")):
+        got = raw_share(profile(361, two, share, sector=19, pattern=PATTERN))["SD-3"]
+        require(got == verdict, f"a pattern of {share} of the level where no strap is listed is not {verdict}")
     require(
-        raw_share(profile(361, 400.0, 0.08, sector=19, pattern=PATTERN))["SD-3"] == "fails",
-        "a pattern where no strap is listed holds",
+        raw_share(profile(361, {"0": 30.0}, 0.08, sector=19, pattern=PATTERN))["SD-3"] == "no test",
+        "a low level is scored",
     )
-    require(raw_share(profile(361, 30.0, 0.08, sector=19, pattern=PATTERN))["SD-3"] == "no test", "a low level is scored")
-    try:
-        raw_share(profile(77 + 44 - 45, 400.0, 0.08))
-    except ValueError:
-        pass
-    else:
-        raise ValueError("a strap among the level columns was accepted")
+    holed = profile(1492, two, 0.08)
+    holed["bins"]["3"]["raw_columns"][7] = float("nan")
+    require(
+        raw_share(holed)["skipped_bins"] == ["3"] and raw_share(holed)["high_bins"] == 1, "a bin with a gap is scored"
+    )
+    refused(lambda: raw_share(profile(77 + 44 - 45, two, 0.08)), "a strap among the level columns was accepted")
+    refused(
+        lambda: raw_share(profile(1492, two, 0.08) | {"first_column": 80}), "a pattern outside the profile was accepted"
+    )
     print("self-test passed")
 
 

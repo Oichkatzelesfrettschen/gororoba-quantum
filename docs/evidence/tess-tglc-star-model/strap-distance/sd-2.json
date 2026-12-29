@@ -121,5 +121,6 @@
   84,
   85
  ],
- "sector": 73
+ "sector": 73,
+ "skipped_bins": []
 }

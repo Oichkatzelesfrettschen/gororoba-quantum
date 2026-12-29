@@ -33,22 +33,24 @@ with [strap-distance/sd-3.json](strap-distance/sd-3.json).
 | ED138 sector 104 | -0.02 | -0.34 to 0.33 | no | 1329.1 to 1331.5 | 0.08 | 1331 | yes |
 
 The first window of sector 12 holds 8 bins of its segment and 2 of the next. Its least distance of 5.24 comes
-from those 2 bins; over its own 8 bins the track lies 19.8 to 17.3 columns from column 1844, and the common part
-inside the segment is -0.70.
+from those 2 bins; over its own 8 bins the track lies 19.8 to 17.05 columns from column 1844, and the common
+part inside the segment is -0.70.
 
 ## What the verdicts show
 
 - **The distance rule fails on the blind windows.** Two of the three ED138 windows with a bias lie beside a listed
-  column by the recorded statistic and one lies 23.6 columns from the nearest. Two of three agree by chance near
-  one time in seven (three draws at 0.24), and the first window of sector 12 is near only through two bins of the
-  next segment, so one window in three lies beside a listed column over its own bins. The ED138 common parts
+  column by the recorded statistic and one lies 23.6 columns from the nearest. The two windows of sector 12 are
+  one draw: the first is near only through the two bins it shares with the second. A column drawn at random lies
+  within 7.5 of a listed column with probability 468 of 2048, or 0.23 (the prediction record's 486 and 0.24
+  count the eight sensor columns wrongly), so one near draw and one far draw is what chance gives. The ED138
+  common parts
   (-0.53 to -1.02) therefore have another cause than a strap column inside the patch, or are fluctuations of
   their controls: -0.53 stands against controls that reach -0.40.
 - **A track on a listed column shows no bias in sector 104.** Read after the fact, two conditions of the reading
   are absent there, and neither was part of the prediction: the track of sector 104 moves along the unit vector
-  (0.78, -0.62), so its offset tracks, displaced along the normal, lie on different columns (the other six fields
-  move along a row to within 0.05 of a radian), and the background level of that window is unread. SD-1b fails
-  as recorded.
+  (0.78, -0.62), so its offset tracks, displaced by up to 48 pixels along the normal, lie up to 30 columns from
+  the forward track (2.1 columns in sector 12, under 0.5 in the 2010 WD81 sectors), and the background level of
+  that window is unread. SD-1b fails as recorded.
 - **The raw-flux clauses found no bin to score.** Neither sector reaches a level of 50 after its gap, against 1030
   in sector 59. The reading therefore keeps one sector of raw-flux support.
 - **Sector 73 does not stand against the reading.** [post-gap-carrier-results.md](post-gap-carrier-results.md)
@@ -63,7 +65,9 @@ inside the segment is -0.70.
   of `tno2_forced_recovery.py` gives at the first bin after the largest gap of sectors 19, 59 and 73 (384.50,
   967.85, 1498.43).
 - `strap_distance.py --self-test` rejects a bias beyond the distance, a quiet window near a strap, a record under
-  another threshold, a strap without excess, a low level scored, and a pattern where no strap is listed.
+  another threshold, a strap without excess, a low level scored, and a pattern where no strap is listed. Seventeen
+  one-line mutants of the script (each threshold moved, `all` for `any`, the median for one bin or one column,
+  the window shifted by a bin, the collateral offset by one) each fail it; the list is in the review record.
 - The ED138 inputs were read in place on the workstation; their digests were not checked in this run.
 
 ## Exploratory, below the committed level
@@ -72,7 +76,7 @@ Read after the verdicts, with the statistic of SD-2 and SD-3 at levels the predi
 
 | Sector | Bins 0 to 5: level | Share of the scored columns | Scatter of the clear columns over the level |
 |---|---|---|---|
-| 73, listed M1 group | 17.0 to 3.5 | 0.036 to 0.054 | 0.013 to 0.050 |
+| 73, listed M1 group | 17.0 to 3.5 | 0.035 to 0.054 | 0.013 to 0.050 |
 | 19, pattern columns, no strap | 12.5 to 7.7 | -0.006 to 0.005 | 0.009 to 0.019 |
 | 59, listed M2 group (calibration) | 1110 to 422 | 0.073 to 0.077 | 0.001 to 0.003 |
 
