@@ -4039,6 +4039,14 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 924,
+   "value": 11749,
+   "script": "docs/evidence/kingston-frame-angle/operand_angle.py",
+   "flag": "SEED",
+   "experiment": "kingston-operand-angle-power"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 908,
    "value": 12535,
    "script": "scripts/iqm_loss_setting_case.py",
