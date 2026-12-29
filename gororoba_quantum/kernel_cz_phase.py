@@ -146,7 +146,18 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
         if circuit is None or member not in source:
             found.append(f"{member} is absent from the compiled circuits or the case")
             continue
+        outside = {circuit.find_bit(q).index for s in circuit.data if s.operation.name != "barrier" for q in s.qubits}
+        if outside - {q for layout in layouts for q in layout}:
+            found.append(f"{member}: a qubit outside the placements plays")
+        read = {
+            circuit.find_bit(s.qubits[0]).index: circuit.find_bit(s.clbits[0]).index
+            for s in circuit.data
+            if s.operation.name == "measure"
+        }
         for layout in layouts:
+            bits = [read.get(q, -1) for q in layout]
+            if bits[0] < 0 or bits != list(range(bits[0], bits[0] + WIRES)):
+                found.append(f"{member}: {layout} is read into the bits {bits}")
             found += [
                 f"{member}: qubit {qubit} plays other gates than wire {wire} of the case"
                 for wire, qubit in enumerate(layout)

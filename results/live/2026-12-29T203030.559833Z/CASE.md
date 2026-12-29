@@ -1,6 +1,7 @@
 # Does the cz of qubits 151 and 138 turn qubit 151 by 0.12 rad?
 
-Written on 2026-12-29. Not approved, nothing sent.
+Written on 2026-12-29. Not approved, nothing sent. Two outside readers reviewed it before any shot
+([record](../../../docs/archive/reviews/kingston-cz-phase-case/README.md)).
 
 ## Question
 
@@ -38,11 +39,12 @@ circuits. The planner may give the neighbors any wires; the analysis goes by the
 ## Reading, fixed before the run
 
 `scripts/kernel_cz_phase_rule.py`. z_gate is the Z phase of qubit 151 at one cz with 138, less the turn of the wait for
-the same time. The first that applies:
+the same time, and zz_gate the ZZ phase. The readout of the center is taken off by the two readout circuits. The first that applies:
 
 | Verdict | Condition | What it changes |
 |---|---|---|
-| void | the planted angle comes back more than 0.01 rad off at any center, a mean is shorter than 0.1, or a qubit of the star at 151 reads a prepared bit right in less than 0.90 of the shots | nothing |
+| void | at 151 the planted angle comes back more than 0.01 rad off, a mean is shorter than 0.1, 4 cz turn by more than 2.6 rad, or a qubit of the star reads a prepared bit right in less than 0.90 of the shots | nothing |
+| mixed | z_gate or zz_gate at least 0.06 rad in size, and zz_gate more than half of z_gate | the cz errs by more than a Z phase, for example by turning too far; an rz takes off a part, and no correction by rz is proposed |
 | found | z_gate at least 0.06 rad | the search finds real phases on operands too; a correction by rz(-z_gate) is worth a kernel job |
 | other sign | z_gate at most -0.06 rad | a phase is there and not the one of the lead |
 | absent | z_gate within 0.03 rad of zero | the lead is closed for the present calibration |
@@ -52,16 +54,16 @@ the same time. The first that applies:
 
 ## Prediction
 
-The lead and the calibration disagree, and the job decides between them.
-
 1. The lead predicts **found**, at 0.12 rad.
-2. The stated error predicts **absent**: a phase alone may be at most 0.087 rad at an error of 0.0015, and the gate has been
-   calibrated again since 2026-11-30. **This is the prediction of the case**, held at about two to one.
+2. **The prediction of the case is that the lead does not hold: z_gate is at most 0.087 rad in size.** That is the largest Z phase
+   that the stated error of 0.0015 leaves room for, and the gate has been calibrated again since 2026-11-30. The
+   prediction fails at 0.09 or more. It is weak: at 53 the stated error was too small by half, and a phase of 0.06 to
+   0.087 rad would read "found" and still keep it.
 3. The planted angle returns within 0.003 rad at all three centers.
 4. 109-108 reads within 0.02 rad of zero, as on 2026-12-27.
 
 At 53-39 the stated error fell from 0.0046 to 0.0012 since the phase was read. If that error counts the phase, it is
-gone: at most 0.08 rad. No verdict rests on it.
+gone: at most 0.08 rad. The same weakness applies. No verdict rests on it.
 
 ## What the verdict cannot say
 
@@ -73,6 +75,11 @@ gone: at most 0.08 rad. No verdict rests on it.
 - A phase of qubit 138 is not read: the center alone is in a superposition. The search chose 151 over 138.
 - The wait is a rest of all four qubits. A frequency that shifts only during the gate is part of z_gate, as it should be:
   an rz removes both.
+- **The planted angle is a turn of the frame, not a pulse.** It tests the sign, the size and the whole turns of the reading,
+  not the gate. It stands on one neighbor in 0 with 16 cz.
+- An error that changes its sign from one cz to the next cancels in 4 and in 16 and reads absent.
+- Leakage and an influence of the three stars on each other are not modeled. The centers lie far apart, and leakage
+  shortens the mean, which is reported.
 - One job and one calibration.
 
 ## Power
@@ -80,13 +87,16 @@ gone: at most 0.08 rad. No verdict rests on it.
 [simulation.json](../../../docs/evidence/kingston-cz-phase/simulation.json), 400 draws for each row, with loss, readout
 and shot noise. The scatter of z_gate is 0.001 rad, and the stated error agrees with it.
 
-| Planted | Verdict in all draws |
+| Planted | Verdict, in all draws unless a share is given |
 |---|---|
 | +0.12, also with 20 kHz and a ZZ of 0.02, or three times the loss | found |
-| none; 50 kHz; 30 kHz by a neighbor in 1; the phase at the two other couplers; ZZ of 0.12 alone | absent |
+| +0.12 with the center read wrong in 0.09 and 0.01 of the shots | found in 0.993, else void |
+| none; 50 kHz; 30 kHz by a neighbor in 1; the phase at the two other couplers alone | absent |
+| ZZ of 0.12 alone; a cz that turns too far by 0.24 | mixed |
+| a cz that turns too far by 0.12, at the edge of the rule | mixed in 0.77, small in 0.23 |
 | +0.045 | small |
 | -0.12 | other sign |
-| the planted angle played at 0.8 of its size | void |
+| +0.8, beyond the count of whole turns; the planted angle played at 0.8 of its size | void |
 
 The tests plant the phase in the gates and take the laws from Qiskit's state vector, a route apart from this simulation.
 
@@ -95,11 +105,15 @@ The tests plant the phase in the gates and take the laws from Qiskit's state vec
 **7.9 s** by the constants that met the charges of 30 earlier jobs, and 15 s at most by the execution ceiling. The account
 has 283 of its 600 s left in the rolling period (read 2026-12-29T20:09Z). IBM's plan is free of charge.
 
+A job for the verdict alone needs 20 circuits and about 4.5 s. The other 24 circuits read eight more couplers, 53-39 among
+them, which says whether a phase of this kind is rare on this machine and whether that of 53 outlasted two calibrations.
+
 ## Void and stop
 
 - `scripts/kernel_echo_frames_check.py --family kernel_cz_phase` refuses another family, set of circuits, device, delay,
   ceiling or center, a qubit that reads a prepared bit wrong in more than 0.08 of the shots, a gate of another
-  duration, and a compiled qubit that plays other gates than its wire in the case. A refusal sends nothing.
+  duration, replicas elsewhere than the template, a compiled qubit that plays other gates than its wire in the case, a
+  gate outside the placements, and a qubit read into another bit. A refusal sends nothing.
 - The analysis refuses incomplete custody, a second job and other placements.
 - One job, one attempt. A refusal or an uncertain send stops the case.
 

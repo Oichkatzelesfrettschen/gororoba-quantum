@@ -49,7 +49,7 @@ def test_the_reading_returns_a_phase_planted_in_the_gates(center: float, wire: i
         require(abs(read["z_gate"] - want) < 1e-4 and abs(read["zz_gate"]) < 1e-4, f"{qubit}: {read}")
     require(abs(found["planted_off"]) < 1e-4 and found["least_assignment"] == 1.0, str(found))
     verdict = "absent" if center == 0 else "found" if center > 0 else "other sign"
-    require(rule.verdict([found]) == verdict, str(found))
+    require(rule.verdict(found) == verdict, str(found))
 
 
 def test_a_frequency_is_taken_off_and_the_guards_void() -> None:
@@ -58,14 +58,33 @@ def test_a_frequency_is_taken_off_and_the_guards_void() -> None:
     found = rule.site(counts, LAYOUT)
     read = found["couplers"]["138"]
     require(read["z_raw"] > 0.015 and abs(read["z_gate"]) < 0.006 and abs(read["zz_gate"]) < 0.006, str(read))
-    require(rule.verdict([found]) == "absent", str(found))
+    require(rule.verdict(found) == "absent", str(found))
+    opposite, even = np.zeros(16), np.zeros(16)
+    opposite[1], even[:2] = 4096, 2048  # the center turned by half a turn after 4 cz
     bad = {
         "no planted angle": {**counts, **{f"planted-w1-b0-n16-{a}": counts[f"gate-w1-b0-n16-{a}"] for a in "xy"}},
+        "too large a turn": {**counts, "gate-w1-b0-n4-x": opposite, "gate-w1-b0-n4-y": even},
         "no length": {**counts, **{f"gate-w1-b1-n16-{a}": np.full(16, 256) for a in "xy"}},
         "readout": {**counts, "read-1-c0": np.full(16, 256)},
     }
     for label, changed in bad.items():
-        require(rule.verdict([rule.site(changed, LAYOUT)]) == "void", label)
+        require(rule.verdict(rule.site(changed, LAYOUT)) == "void", label)
+
+
+def test_a_cz_that_turns_too_far_reads_mixed_and_not_found() -> None:
+    """A phase on 11 alone, planted as cp after each cz: half of it is a Z phase of the center, half a ZZ phase."""
+    counts = {}
+    for source in family.design():
+        out = QuantumCircuit(4, 4, name=source.name)
+        for step in source.data:
+            out.append(step.operation, step.qubits, step.clbits)
+            if step.operation.name == "cz":
+                out.cp(0.24, *step.qubits)
+        counts[source.name] = np.rint(1e7 * family.law(out))
+    found = rule.site(counts, LAYOUT)
+    read = found["couplers"]["138"]
+    require(abs(read["z_gate"] - 0.12) < 1e-4 and abs(read["zz_gate"] + 0.12) < 1e-4, str(read))
+    require(rule.verdict(found) == "mixed", str(found))
 
 
 def test_the_sites_are_those_of_the_case_in_any_order_of_their_neighbors() -> None:
@@ -83,11 +102,21 @@ def test_the_compiled_check_refuses_another_gate_angle_or_coupler() -> None:
         for source in family.design():
             circuit = QuantumCircuit(156, 12, name=source.name)
             for layout in layouts:
-                circuit.compose(source, qubits=layout, clbits=range(4), inplace=True)
+                first = 4 * layouts.index(layout)
+                circuit.compose(source, qubits=layout, clbits=range(first, first + 4), inplace=True)
             if source.name == "gate-w1-b0-n16-x" and change == "gate":
                 del circuit.data[next(n for n, s in enumerate(circuit.data) if s.operation.name == "cz")]
             if source.name == "planted-w1-b0-n16-x" and change == "angle":
                 circuit.rz(0.01, 151)
+            if source.name == "zero-w0-b0-n0-x" and change == "spectator":
+                circuit.x(0)
+            if source.name == "zero-w0-b0-n0-x" and change == "bits":
+                at = [n for n, s in enumerate(circuit.data) if s.operation.name == "measure"][:2]
+                first, second = (circuit.data[n] for n in at)
+                circuit.data[at[0]] = first.replace(clbits=second.clbits)
+                circuit.data[at[1]] = second.replace(clbits=first.clbits)
+            if source.name == "zero-w0-b0-n0-x" and change == "unread":
+                del circuit.data[next(n for n, s in enumerate(circuit.data) if s.operation.name == "measure")]
             out.append(circuit)
         return out
 
@@ -96,7 +125,7 @@ def test_the_compiled_check_refuses_another_gate_angle_or_coupler() -> None:
         "execution_pubs": [{"name": c.name, "components": [{"member": c.name}]} for c in family.design()],
     }
     require(family.compiled_failures(record, compiled()) == [], "the circuits of the case")
-    for change in ("gate", "angle"):
+    for change in ("gate", "angle", "spectator", "bits", "unread"):
         require(bool(family.compiled_failures(record, compiled(change))), f"another {change}")
 
 

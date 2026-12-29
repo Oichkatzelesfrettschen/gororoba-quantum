@@ -5157,6 +5157,27 @@
   },
   {
    "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 14238,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 961,
+   "reason": "ORDER_SEED of gororoba_quantum/kernel_cz_phase.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 49234,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 962,
+   "reason": "SIM_SEED of scripts/kernel_cz_phase_rule.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 24037,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 963,
+   "reason": "SEED of tests/test_kernel_cz_phase.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
    "value": 31402,
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
    "index": 0,

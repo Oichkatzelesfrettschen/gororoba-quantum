@@ -74,6 +74,11 @@ def failures(
         found.append(f"circuits of {len(times)} lengths")
     assignments = groups[0]["tile_template"]["assignments"]
     layouts = [row["initial_layout"] for row in assignments]
+    # The analysis reads the replicas, this check the assignments of the template.
+    if [row["initial_layout"] for row in groups[0].get("replicas", assignments)] != layouts:
+        found.append("the replicas lie elsewhere than the template")
+    if policy.get("pub_shots"):
+        found.append("some circuits have their own number of shots")
     if not all(row["template_on_couplers"] for row in assignments):
         found.append("a placement lies off the couplers")
     placed = sorted(q for layout in layouts for q in layout)
