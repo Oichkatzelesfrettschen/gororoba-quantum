@@ -3,12 +3,14 @@
 import json
 import math
 from collections import Counter
-from itertools import product
+from fractions import Fraction
+from itertools import combinations, product
 
 import numpy as np
 import pytest
 from scipy.optimize import least_squares
 
+import parallel
 from tess import trajectory_support as ts
 from tess.field_reader import require
 
@@ -243,6 +245,22 @@ def test_spread():
     require(Counter(r["motion"] // 4 for r in rows if joint(r)) == {0: 792, 1: 788, 2: 781}, "distance")
     pairs = Counter((joint(a), joint(b)) for s in sites for a, b in zip(s["rows"][:96], s["rows"][96:], strict=True))
     require(pairs == {(True, True): 1118, (False, False): 293, (True, False): 73, (False, True): 52}, "paired phases")
+    physical = Counter()
+    crossing = different_seed = 0
+    for site in sites:
+        for a, b in zip(site["rows"][:96], site["rows"][96:], strict=True):
+            require((a["name"], b["name"]) == ("fixed", "swapped"), "order")
+            if site["site"] % 2:
+                a, b = b, a
+            physical[joint(a), joint(b)] += 1
+            if joint(a) != joint(b):
+                if "audit" not in a or "audit" not in b:
+                    crossing += 1
+                elif any(a["raw"][key] != b["raw"][key] for key in ("motion", "offset")):
+                    different_seed += 1
+    require((crossing, different_seed) == (65, 42), "threshold and seed")
+    require(physical == {(True, True): 1118, (False, False): 293, (True, False): 44, (False, True): 81}, "offsets")
+    require(sum(r["audit"]["wide"]["trajectory"] and not joint(r) for r in rows if "audit" in r) == 14, "speed")
 
 
 def test_development_replays_original_peaks():
@@ -389,6 +407,74 @@ def test_profile_transfer():
     np.testing.assert_array_equal((matrix < matrix[:, :1]).sum(axis=0), [0, 34, 61, 61])
 
 
+def check_transfer_split(case):
+    from tess import control_transfer as ct
+
+    # Enumerate all label orders. Compare the maximum of direct CDF differences
+    # and the number of validation labels before each calibration label.
+    m, n = case
+    scores = [float(i) for i in range(m + n)]
+    splits = []
+    for indices in combinations(range(m + n), m):
+        a = [x for i, x in enumerate(scores) if i in indices]
+        b = [x for x in scores if x not in a]
+        distance = max(abs(Fraction(sum(x <= t for x in a), m) - Fraction(sum(x <= t for x in b), n)) for t in scores)
+        splits.append((a, b, distance))
+    for a, b, distance in splits:
+        tail = Fraction(sum(d >= distance for _, _, d in splits), len(splits))
+        require(ct.rank_scan(a, b) == (distance, tail), "scan")
+    for k in range(1, m + 1):
+        hist = Counter(sum(x > a[-k] for x in b) for a, b, _ in splits)
+        expected = tuple(Fraction(hist[j], len(splits)) for j in range(n + 1))
+        for a, b, _ in splits:
+            result = ct.rank_transfer(a, b, Fraction(k, m + 1))
+            flags = sum(x > a[-k] for x in b)
+            require((result.rank, result.cutoff, result.flags) == (k, a[-k], flags), "cut")
+            require(result.mass == expected, "label counts")
+    return len(splits)
+
+
+def test_transfer_reference():
+    cases = list(product(range(1, 6), repeat=2))
+    sizes = parallel.ordered_map(check_transfer_split, cases, min_items=2)
+    require(sizes == [math.comb(m + n, m) for m, n in cases], "complete reference grid")
+
+
+def test_budget():
+    from tess import control_transfer as ct
+
+    limit = Fraction(1, 20)
+    require(ct.zero_flag_budget(1, Fraction(1, 2), Fraction(2, 5)) == 2, "nonunit numerator")
+    require(ct.zero_flag_budget(183, Fraction(5, 100), limit) == 71, "ninth calibration score")
+    require(ct.zero_flag_budget(183, Fraction(1, 100), limit) == 19 * 183, "largest calibration score")
+    for m in range(1, 6):
+        for k in range(1, m + 1):
+            level = Fraction(k, m + 1)
+            n = ct.zero_flag_budget(m, level, limit)
+            for size in (n - 1, n):
+                training = [float(i) for i in range(m)]
+                validation = [float(m + i) for i in range(size)]
+                p = ct.rank_transfer(training, validation, level).mass[0]
+                require((p <= limit) == (size == n), "minimum")
+    for count, prob in ((0, limit), (True, limit), (1, 0.0), (1, Fraction(0)), (1, Fraction(1))):
+        with pytest.raises(ValueError):
+            ct.zero_flag_budget(count, Fraction(1, 2), prob)
+
+
+def test_invalid_transfer():
+    from tess import control_transfer as ct
+
+    for bad in ([], [math.inf], [math.nan], [None], [True], [0.0], [1.0, 1.0]):
+        for a, b in ((bad, [0.0]), ([0.0], bad)):
+            with pytest.raises(ValueError):
+                ct.rank_transfer(a, b, Fraction(1, 2))
+            with pytest.raises(ValueError):
+                ct.rank_scan(a, b)
+    for level in (Fraction(0), Fraction(1), Fraction(1, 3), 0.5):
+        with pytest.raises(ValueError):
+            ct.rank_transfer([0.0], [1.0], level)
+
+
 def test_shared_background_control():
     from tess import control_transfer as ct
 
@@ -410,13 +496,30 @@ def test_shared_background_control():
         ct.disjoint_scores(blanks * 2, held, controls)
     with pytest.raises(ValueError, match="resolution"):
         ct.disjoint_scores(blanks[:50], held, controls)
+    require(len(ct.disjoint_scores(blanks[:50], held, controls, level=Fraction(1, 20))) >= 19, "coarser split")
     x, y = held[0]
     with pytest.raises(ValueError, match="overlapping"):
         ct.disjoint_scores([((x + 1, y), blocks[0])], held, controls)
+    with pytest.raises(ValueError, match="overlapping"):
+        ct.disjoint_scores(blanks, held + [(x + 1, y)], controls)
+    (x, y), block = next((p, s) for p, s in blanks if p not in held and s.get("controls") == controls)
+    with pytest.raises(ValueError, match="overlapping"):
+        ct.disjoint_scores([*blanks, ((x + 1, y), block)], held, controls)
     validation = [s for _, s in repeat if s.get("controls") == controls]
     require(len(validation) == 55, "validation")
+    scores = [s["null"]["score"] for s in validation]
+    distance, tail = ct.rank_scan(train, scores)
+    require(distance == Fraction(1276, 183 * 55) and abs(float(tail) - 0.4590256344523219) < 1e-14, "pooled scan")
     for level, flags, counts in [(1, 0, [99, 438, 618, 660]), (5, 3, [202, 508, 656, 672])]:
-        cut = sorted(train, reverse=True)[level * (len(train) + 1) // 100 - 1]
+        result = ct.rank_transfer(train, scores, Fraction(level, 100))
+        cut = result.cutoff
+        require(cut == sorted(train, reverse=True)[level * (len(train) + 1) // 100 - 1], "rank")
+        require(result.flags == flags, "flags")
+        require(sum(result.mass) == 1 and len(result.mass) == 56, "total")
+        if level == 1:
+            require(result.mass[0] == Fraction(183, 238), "maximum")
+        else:
+            require(abs(float(result.mass[3]) - 0.196465) < 1e-6, "three flags")
         require(sum(s["null"]["score"] > cut for s in validation) == flags, "alarms")
         measured = [r for s in blocks if s["controls"] == controls and s["null"]["score"] <= cut for r in s["rows"]]
         require(len(measured) == 14 * 192 and all("audit" in r for r in measured if r["score"] > cut), "support")

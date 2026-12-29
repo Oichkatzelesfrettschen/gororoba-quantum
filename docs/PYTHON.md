@@ -622,3 +622,38 @@ three window median cases. Without Triton all seven skip. Check
 the skip count and the device name before comparing runtimes.
 This suite checks numerical behavior. Its wall time includes CPU
 tests and gives no estimate of GPU speedup on a survey.
+
+### Exact transfer on retained TESS scores
+
+[The rank calculation](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md#how-much-does-a-quiet-evaluation-batch-tell-us)
+uses standard-library integer arithmetic. In tess/control_transfer.py,
+math.comb counts label choices, fractions.Fraction preserves exact
+level boundaries, dataclasses keeps one immutable result and
+itertools.combinations visits each unordered footprint pair once.
+The trajectory support test enumerates labels independently with
+itertools and compares direct empirical distributions. It keeps the
+continuous reference separate from the tied-score detection rule.
+
+On x86-64 Linux with pinned Python 3.14.7 and trajectory-support.conf,
+five batches of ten warm replays take 3.43 to 3.44 ms per replay.
+Each replay checks the 183 retained training and 80 reserved locations,
+scans the 183 and 55 scores, and computes the two distributions and
+both zero-flag budgets at a 5% probability limit. Input decoding and
+imports precede timing. A single row of n+1 integer path counts serves
+the m by n scan. Its left and upper dependencies serialize updates.
+Keep the small calculation on one CPU thread. Measure again for larger
+batches as both the grid and the integer widths grow.
+
+A repeat under concurrent test load gives 3.62 to 3.64 ms. An untimed
+call counter confirms 34,453 disjointness checks per replay. The
+benchmark uses the spread, repeat and blank lists and the common control
+array from test_shared_background_control. Time five batches with
+timeit.repeat, number=10. Within each call rebuild the training set
+using disjoint_scores, run rank_scan once and run rank_transfer and
+zero_flag_budget for each of the two levels. Multiply each batch time
+in seconds by 100 to report milliseconds per replay.
+
+The separate exhaustive test dispatches 25 independent sample-size
+pairs through parallel.ordered_map. Each worker enumerates every label
+order at one pair of sizes. The returned counts must match C(m+n,m)
+in input order. The warm benchmark above excludes that test.
