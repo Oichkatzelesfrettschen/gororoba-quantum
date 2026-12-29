@@ -1,0 +1,5 @@
+run	inverse_variance	huber	huber_signal_alone	huber_scatter_alone	ratio	ratio_signal	ratio_scatter
+ed138-12-gls	4.565	6.681	2.333	13.072	1.464	0.511	2.864
+ed138-39-gls	10.076	14.718	7.872	18.840	1.461	0.781	1.870
+ed138-66-gls	8.631	13.695	6.306	18.744	1.587	0.731	2.172
+ed138-104-gls	15.623	13.168	7.270	28.297	0.843	0.465	1.811

@@ -51,10 +51,13 @@ at c = 1.345 has 95 percent efficiency, which raises its standard error by sqrt(
 alone explains under 3 of the 16 percent. A tested and refuted hypothesis: a bright source clips its own bins. The
 fraction of bins with |x| > c on the forward track is 0.207 in sector 104 against an offset median of 0.226 (90th
 percentile 0.262), and 0.122, 0.224 and 0.246 in sectors 12, 39 and 66 against offset medians of 0.244, 0.238 and
-0.236 (`gls_forced_recovery.py clipfrac` on the retained `gls.npz`). The loss
-therefore sits in the calibration step: sector 104's IVW offset scatter (4.63) shrinks under Huber by a smaller
-factor (to 2.56) than its forward S/N does. Which bins drive that remains open; the next check is the per-bin share
-of the forward S/N under each estimator. The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs and sector 12), and
+0.236 (`gls_forced_recovery.py clipfrac` on the retained `gls.npz`). Sector 104's IVW offset scatter (4.63) shrinks
+under Huber by a smaller factor (to 2.56) than its forward S/N does. [The two parts of the score](gls-robust/score-split.tsv)
+(`gls-robust/score_split.py`) place the loss in the signal: with the Huber signal over the IVW scatter the score is 7.27,
+0.465 of IVW, and with the IVW signal over the Huber scatter it is 28.30, 1.811 of IVW. The whole ratio, 0.843, is the
+product of the two, so the changes do not add (-0.535 and +0.811 against -0.157). Sectors 12, 39 and 66 split the same way,
+0.51 to 0.78 and 1.87 to 2.86, and gain because their scatter falls by more than their signal. One bin of sector 104
+carries much of the lost signal ([bin order](bin-order-results.md)). The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs and sector 12), and
 loses up to 16 percent where they are not. A per-field choice between the estimators would need its own prediction,
 since selecting the larger score after the fact inflates it.
 

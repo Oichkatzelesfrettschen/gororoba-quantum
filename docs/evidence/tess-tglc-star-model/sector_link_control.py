@@ -14,12 +14,10 @@ from __future__ import annotations
 import csv
 import gzip
 import json
-import math
 import sys
 import time
 import urllib.parse
 import urllib.request
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -167,7 +165,12 @@ def planted_errors(source: Path, sky: Any, sector: sector_link.Sector) -> list[d
         true = trial_motion(line, np.array([float(r["delta_au"])]), np.zeros((1, 2)), sector)[0]
         speed = np.array([[float(best["v_east_au_day"]), float(best["v_north_au_day"])]])
         read = trial_motion(line, np.array([float(best["delta_au"])]), speed, sector)[0]
-        entry = {"column": r["column"], "row": r["row"], "planted_au": r["delta_au"], "score": best["value"]}
+        entry: dict[str, Any] = {
+            "column": r["column"],
+            "row": r["row"],
+            "planted_au": r["delta_au"],
+            "score": best["value"],
+        }
         entry |= {"d_column": int(best["column"]) - int(r["column"]), "d_row": int(best["row"]) - int(r["row"])}
         out.append({**entry, "d_east": f"{read[0] - true[0]:.3f}", "d_north": f"{read[1] - true[1]:.3f}"})
     return out
@@ -277,7 +280,8 @@ def run() -> tuple[str, list[dict[str, Any]]]:
             print(rows[-2], rows[-1], flush=True)
     for r in rows:
         text.append(
-            f"19 to {r['sector']}, {r['pairs']}, {r['scatter']} scatter: {r['linked']} of {r['count']} linked, {r['share']}"
+            f"19 to {r['sector']}, {r['pairs']}, {r['scatter']} scatter: "
+            f"{r['linked']} of {r['count']} linked, {r['share']}"
         )
     return "\n".join(text) + "\n", rows
 
