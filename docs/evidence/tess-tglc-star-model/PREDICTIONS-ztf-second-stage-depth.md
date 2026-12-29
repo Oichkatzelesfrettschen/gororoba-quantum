@@ -101,6 +101,17 @@ place of each CCD with the tracked frame tables of their earlier stacks.
 - `depth` prints the count under each rule this record has held: the bar 10.4 and 10.2 with the cap, and 9.96 without.
   It exits 1 when the images of a control differ.
 
+## Cutouts sized by date, 2026-12-29T01:01Z
+
+Written before the run. The prices in gigabytes take a cutout sized by the date of its image, and the stack's code reads one
+size. Stage `dated` of [ztf_second_stage_tail.py](ztf_second_stage_tail.py) stacks the first grid of the CCD 3 body again from
+the retained images and lets each image's map see no more pixels than such a cutout holds. No image is requested.
+
+- **C-1.** Over the 80 null cells the new S differs from the tracked one by an sd of at most 0.20, by at most 0.6 in any cell
+  and by at most 0.06 in the mean, and the body reads 12.0 to 12.8 (tracked: 12.29). The limits are those of T-1b: a smaller
+  crop moves the 32 px noise blocks, and nothing else should change. Against: any limit passed. The prices by date would
+  then lose their support, and a request takes the size of one cutout for the whole place, about twice as many bytes.
+
 ## Outcome, 2026-12-28T23:58Z
 
 D-1 holds: both controls give the images of their tracked tables. D-2 holds: 99 of 119 places are in reach at the bar of

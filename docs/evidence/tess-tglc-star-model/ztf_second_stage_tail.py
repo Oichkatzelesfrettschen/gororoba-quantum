@@ -3,6 +3,7 @@
 Usage: ztf_second_stage_tail.py cover BINNED WORK
        ztf_second_stage_tail.py tile I J BINNED WORK
        ztf_second_stage_tail.py control east|north BINNED WORK
+       ztf_second_stage_tail.py dated BINNED WORK
        ztf_second_stage_tail.py read WORK [--check]
 
 BINNED is the binned field of CCD 3 and WORK a scratch directory that holds tess-vectors.json, target-frames.csv (the
@@ -13,6 +14,8 @@ cover    the share of the stack's weight whose image holds each cell of the 72 a
 tile     the 9 by 9 cells about the target moved by (9 I, 9 J) cells: the stack's own maps and search; writes WORK/I_J/
 control  the same for a move of one cell, most of whose cells the tracked table already holds; writes
          ztf-second-stage/tail-control-east.tsv or tail-control-north.tsv
+dated    the first grid again with each image's map no wider than a cutout sized by its date would hold; writes
+         ztf-second-stage/tail-dated.tsv. The record is PREDICTIONS-ztf-second-stage-depth.md
 read     the counts and the verdict; writes ztf-second-stage/tail-cells.tsv and tail.txt; with --check, compares
          tail.txt with what the retained cells give
 
@@ -48,7 +51,7 @@ LEVEL = 0.01
 LEAST = 500
 BODY_S = 10.4
 CUTS = (0.4, 0.3)
-CONTROLS = {"east": (1, 0), "north": (0, 1)}
+CONTROLS = {"east": (1, 0), "north": (0, 1), "dated": (0, 0)}
 
 
 class Moved(stack.Geometry):
@@ -101,6 +104,38 @@ def stack_moved(shift: tuple[float, float], folder: Path, binned: Path, work: Pa
     if not (folder / "target-maps.npz").exists():
         stack.prepare_stage(geo, options)
     stack.search_stage(geo, options)
+
+
+def dated_maps(geo: Any, whole: Any, tasks: list[Any]) -> list[Any]:
+    """The stack's maps, each read from no more pixels than ztf_second_stage_depth.cutout_side gives its date."""
+    times = np.array([float(row["btjd"]) for _, row, *_ in tasks])
+    spread = np.abs(geo.family(times)[2] - geo.ground(geo.reference, times)).max((0, 2))
+    halves = [int(stack.HALF + stack.RATE * abs(t - stack.T0) + s + 12) for t, s in zip(times, spread, strict=True)]
+    small = [(store, row, center, h, *rest) for (store, row, center, _, *rest), h in zip(tasks, halves, strict=True)]
+    out: list[Any] = []
+    for found, h, (_, _, _, half, *_) in zip(whole(small), halves, tasks, strict=True):
+        if found is None:
+            out.append(None)
+            continue
+        top, weight = (np.pad(m, half - h) for m in found[:2])
+        out.append((top, weight, float(weight.mean())))
+    print(f"half-widths {min(halves)} to {max(halves)} arcsec where the stack reads {tasks[0][3]}")
+    return out
+
+
+def dated_stage(binned: Path, work: Path) -> None:
+    folder, whole = work / "dated", stack.all_maps
+    folder.mkdir(exist_ok=True)
+    # a map left by an earlier run may hold whole crops
+    (folder / "target-maps.npz").unlink(missing_ok=True)
+    geo = Moved((0.0, 0.0), work, binned)
+    stack.all_maps = lambda tasks: dated_maps(geo, whole, tasks)
+    try:
+        stack_moved((0.0, 0.0), folder, binned, work)
+    finally:
+        stack.all_maps = whole
+    (TABLES / "tail-dated.tsv").write_text((folder / "target-cells.tsv").read_text())
+    print(control("dated"))
 
 
 def bars(first: list[float]) -> dict[str, float]:
@@ -157,7 +192,7 @@ def read_stage(rows: list[dict[str, str]]) -> str:
     score = {(int(r["cell_i"]), int(r["cell_j"])): float(r["largest_S"]) for r in rows}
     kept = {k: v for k, v in score.items() if share[k] >= COVERED}
     new = {k: v for k, v in kept.items() if max(abs(k[0]), abs(k[1])) > stack.CELLS}
-    lines = [control(name) for name in CONTROLS]
+    lines = [control(name) for name in CONTROLS if table_of(name).exists()]
     lines.append(f"cells covered at {COVERED}: {len(kept)}, of them {len(new)} outside the first grid")
     lines += ["all covered cells, the registered count", *verdict(kept, first)]
     lines += ["the cells outside the first grid, which no fit has seen", *verdict(new, first)]
@@ -227,13 +262,18 @@ def table(rows: list[dict[str, str]]) -> str:
     return "\n".join(["\t".join(rows[0]), *("\t".join(r.values()) for r in rows)]) + "\n"
 
 
+def table_of(name: str) -> Path:
+    return TABLES / ("tail-dated.tsv" if name == "dated" else f"tail-control-{name}.tsv")
+
+
 def control(name: str) -> str:
-    """A grid moved by one cell against the tracked one: their 71 shared null cells, and the body one cell back."""
+    """A grid moved by one cell, or cut by date, against the tracked one: their shared null cells, and the body."""
     i, j = (checks.STEP * k for k in CONTROLS[name])
-    old, new = (checks.null_cells(p) for p in (Path(f"{STEM}-cells.tsv"), TABLES / f"tail-control-{name}.tsv"))
+    old, new = (checks.null_cells(p) for p in (Path(f"{STEM}-cells.tsv"), table_of(name)))
     gaps = [v - old[x + i, y + j] for (x, y), v in new.items() if (x + i, y + j) in old and (x + i, y + j) != (0, 0)]
     spread = f"mean {statistics.mean(gaps):.3f}, sd {statistics.stdev(gaps):.3f}, largest {max(map(abs, gaps)):.3f}"
-    return f"control moved {name}: {len(gaps)} shared cells, difference {spread}; body cell {new[-i, -j]:.3f}"
+    label = "cut by date" if name == "dated" else f"moved {name}"
+    return f"control {label}: {len(gaps)} shared cells, difference {spread}; body cell {new[-i, -j]:.3f}"
 
 
 def main(argv: list[str]) -> int:
@@ -242,13 +282,15 @@ def main(argv: list[str]) -> int:
     elif len(argv) == 5 and argv[0] == "tile" and (int(argv[1]), int(argv[2])) in TILES:
         i, j, work = int(argv[1]), int(argv[2]), Path(argv[4])
         stack_moved((stack.CELL * SIDE * i, stack.CELL * SIDE * j), work / f"{i}_{j}", Path(argv[3]), work)
-    elif len(argv) == 4 and argv[0] == "control" and argv[1] in CONTROLS:
+    elif len(argv) == 4 and argv[0] == "control" and argv[1] in ("east", "north"):
         name, work = argv[1], Path(argv[3])
         i, j = CONTROLS[name]
         stack_moved((stack.CELL * i, stack.CELL * j), work / f"control-{name}", Path(argv[2]), work)
         found = (work / f"control-{name}" / "target-cells.tsv").read_text()
         (TABLES / f"tail-control-{name}.tsv").write_text(found)
         print(control(name))
+    elif len(argv) == 3 and argv[0] == "dated":
+        dated_stage(Path(argv[1]), Path(argv[2]))
     elif argv == ["read", "--check"]:
         with (TABLES / "tail-cells.tsv").open() as handle:
             rows = list(csv.DictReader(handle, delimiter="\t"))
