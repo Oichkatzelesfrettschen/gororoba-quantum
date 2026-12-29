@@ -32,8 +32,8 @@
    "at_peak": -0.017331191299915474,
    "like_the_peak": 0,
    "median_reading": 0.379579,
-   "no_flag": 2,
-   "reach_the_height": 35,
+   "no_flag": 3,
+   "reach_the_height": 39,
    "reading": "corr_gradient",
    "sites": 150,
    "verdict": "rejected",
@@ -58,24 +58,24 @@
   },
   "row": {
    "at_peak": 2.5,
-   "like_the_peak": 2,
-   "median_reading": 7.0,
-   "no_flag": 2,
-   "reach_the_height": 7,
+   "like_the_peak": 26,
+   "median_reading": 1.0,
+   "no_flag": 13,
+   "reach_the_height": 31,
    "reading": "row_width_px",
    "sites": 150,
-   "verdict": "rejected",
+   "verdict": "undecided",
    "wilson_95": [
-    0.0036641291512270503,
-    0.04730690870036751
+    0.1211206322638728,
+    0.24185992738993722
    ]
   },
   "star": {
    "at_peak": -0.003188815659791034,
    "like_the_peak": 0,
-   "median_reading": 0.394466,
-   "no_flag": 1,
-   "reach_the_height": 40,
+   "median_reading": 0.385224,
+   "no_flag": 2,
+   "reach_the_height": 42,
    "reading": "corr_flux",
    "sites": 150,
    "verdict": "rejected",
@@ -184,7 +184,7 @@
  "verdicts": {
   "outside_structure": "rejected",
   "star_residual": "rejected",
-  "static_structure": "rejected"
+  "static_structure": "undecided"
  },
  "z": 4.483384237192215
 }
