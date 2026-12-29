@@ -466,6 +466,12 @@ describes the boundary tests and the limits of the comparison.
 
 [Per-bin amplitudes](gls-bins/README.md) hold the arrays behind the GLS, window, robust, flux and gap tables, with a replay of each table.
 
+[Bin-order predictions](PREDICTIONS-bin-order.md) fix three nulls that keep the order of the bins and the leading
+component of the offset tracks before ED138 sectors 12 and 104 are read; [bin_order.py](bin_order.py) scores them.
+[Bin-order results](bin-order-results.md): blocks of 8 bins hold the offset scatter that single-bin signs understate
+1.6 to 2.4 times, the bins within 1.5 days of a segment edge hold 0.78 to 1.05 of the offset variance, and one
+pre-gap bin carries 25.8 of the 72.2 raw S/N of ED138 in sector 104.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
