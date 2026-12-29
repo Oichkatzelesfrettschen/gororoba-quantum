@@ -5,6 +5,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+from dataclasses import dataclass
+from fractions import Fraction
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -18,17 +22,103 @@ ROOT = ts.px.PROTOCOL.parent / "trajectory-support"
 SPREAD = "7bae375e029ef47f6f48ee5d663f941063513e2dfb770b060fb316071793fd52"
 
 
+@dataclass(frozen=True)
+class RankTransfer:
+    """Count flags per held batch under one empirical cutoff learned from disjoint controls."""
+
+    cutoff: float
+    rank: int
+    flags: int
+    mass: tuple[Fraction, ...]
+
+
+def _scores(values):
+    scores = tuple(values)
+    require(scores and all(type(x) is float and math.isfinite(x) for x in scores), "finite float scores")
+    return scores
+
+
+def _split(training, validation):
+    train, test = _scores(training), _scores(validation)
+    require(len(set(train + test)) == len(train) + len(test), "continuous reference requires distinct scores")
+    return train, test
+
+
+def _rank(m: int, level: Fraction) -> int:
+    require(isinstance(level, Fraction) and 0 < level < 1, "exact fractional level in (0, 1)")
+    k = math.floor(level * (m + 1))
+    require(k > 0, "insufficient rank resolution")
+    return k
+
+
+def zero_flag_budget(m: int, level: Fraction, limit: Fraction) -> int:
+    """Smallest validation batch with P(zero flags) <= limit under the continuous rank reference."""
+    require(type(m) is int and m > 0, "positive calibration count")
+    require(isinstance(limit, Fraction) and 0 < limit < 1, "exact probability limit in (0, 1)")
+    k = _rank(m, level)
+    # All first k labels must be calibration labels. The denominator grows strictly with n.
+    target = math.comb(m, k) * limit.denominator
+
+    def enough(n):
+        return math.comb(m + n, k) * limit.numerator >= target
+
+    lo, hi = 0, 1
+    while not enough(hi):
+        lo, hi = hi, 2 * hi
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if enough(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def rank_transfer(training, validation, level: Fraction) -> RankTransfer:
+    """Measure strict exceedances and their exact reference mass under continuous exchangeability."""
+    train, test = _split(training, validation)
+    m, n = len(train), len(test)
+    k = _rank(m, level)
+    cut = sorted(train, reverse=True)[k - 1]
+    # The kth training label follows k-1 training labels and j evaluation labels.
+    total = math.comb(m + n, n)
+    mass = tuple(Fraction(math.comb(k + j - 1, j) * math.comb(m + n - k - j, n - j), total) for j in range(n + 1))
+    return RankTransfer(cut, k, sum(x > cut for x in test), mass)
+
+
+def rank_scan(training, validation) -> tuple[Fraction, Fraction]:
+    """Return the two-sided empirical CDF distance and inclusive exact permutation tail."""
+    train, test = _split(training, validation)
+    m, n = len(train), len(test)
+    members = set(train)
+    gap = peak = 0
+    for score in sorted(train + test):
+        gap += n if score in members else -m
+        peak = max(peak, abs(gap))
+
+    # At (i,j), count prefixes strictly inside the observed band. Each last label
+    # extends a prefix from the previous row or from the current row on the left.
+    paths = [1] + [0] * n
+    for i in range(m + 1):
+        for j in range(n + 1):
+            if abs(i * n - j * m) >= peak:
+                paths[j] = 0
+            elif j:
+                paths[j] += paths[j - 1]
+    total = math.comb(m + n, n)
+    return Fraction(peak, m * n), Fraction(total - paths[n], total)
+
+
 def disjoint_scores(training, held, controls):
     """Use each common-support patch once. Exclude every evaluation site from the calibration set."""
+    training, held = tuple(training), tuple(held)
     positions = [p for p, _ in training]
-    require(len(set(positions)) == len(positions) and len(set(held)) == len(held), "duplicate position")
     excluded = set(held)
-    scores = []
-    for point, site in training:
-        if point in excluded or site.get("controls") != controls:
-            continue
-        require(all(ts.disjoint(point, other) for other in held), "overlapping support")
-        scores.append(site["null"]["score"])
+    require(len(set(positions)) == len(positions) and len(excluded) == len(held), "duplicate position")
+    kept = [(p, s) for p, s in training if p not in excluded and s.get("controls") == controls]
+    points = list(held) + [p for p, _ in kept]
+    require(all(ts.disjoint(p, q) for p, q in combinations(points, 2)), "overlapping support")
+    scores = [site["null"]["score"] for _, site in kept]
     require(len(scores) >= 99 and np.isfinite(scores).all(), "insufficient tail resolution")
     return scores
 
