@@ -1,6 +1,7 @@
 # Does the cz of qubits 151 and 138 turn qubit 151 by 0.12 rad?
 
-Written on 2026-12-29. Not approved, nothing sent. Two outside readers reviewed it before any shot
+Written on 2026-12-29. Sent on that day on the owner's approval ("Send it (Recommended)"). [Result](../2026-12-29T205902.175833Z/RESULT.md):
+found, and the angle is not the same at every cz. Two outside readers reviewed it before any shot
 ([record](../../../docs/archive/reviews/kingston-cz-phase-case/README.md)).
 
 ## Question
