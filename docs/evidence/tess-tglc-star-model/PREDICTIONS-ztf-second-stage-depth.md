@@ -115,4 +115,4 @@ the retained images and lets each image's map see no more pixels than such a cut
 ## Outcome, 2026-12-28T23:58Z
 
 D-1 holds: both controls give the images of their tracked tables. D-2 holds: 99 of 119 places are in reach at the bar of
-10.4 with the cap, 101 at 10.2 and 108 under the first rule. [The results](ztf-second-stage-results.md) hold the rest.
+10.4 with the cap, 101 at 10.2 and 108 under the first rule. The images behind the counts are in `held-ccd3.tsv.gz` and `held-ccd4.tsv.gz`. [The results](ztf-second-stage-results.md) hold the rest.

@@ -17,7 +17,7 @@ exploratory: no prediction record fixed them. Check 1 reads retained images unde
 
 ## What each outcome carries
 
-- **Check 1** leaves both fits standing and gives neither a bar. It is a weak check, for four reasons.
+- **Check 1** leaves both fits standing and gives neither a bar. It is a weak check, for five reasons.
   - For independent cells the rule refutes a tail twice as heavy as the fit in about a third of cases, and a true fit in
     8 percent, nearly all of them from below. Its error grows with the hits it counts and with their clustering, so 2
     hits in one block would pass and 2 apart would not.
@@ -26,21 +26,23 @@ exploratory: no prediction record fixed them. Check 1 reads retained images unde
   - The verdict rests on the 81 reversed cells in the fits, which run lower than the offset cells. Fits on the 80 offset
     cells alone set bars of 8.48 and 8.34, and with 0 and 1 cells above them the rule refutes both: they are too high, the
     safe side for a bar.
+  - The counts are soft. S moves by 0.15 with the noise blocks, 2 of the exponential's 3 hits lie within 0.04 of its bar
+    and 2 cells within 0.02 under it, so the count could be 1 to 5.
   - One place carries all of this; the cells of a second one were not computed.
 
-  The highest covered cell reads 8.46, under the bars of 8.9 to 9.1 that the fits put at 0.05 / 142 and far under the
-  body's 12.29. A rank bar over the 573 cells is 8.25 at p = 0.01.
+  By rank the 573 cells support this much: none reaches 8.47. That is under the bars of 8.9 to 9.1 that the fits put at
+  0.05 / 142 and far under the body's 12.29. A rank bar over the 573 cells is 8.25 at p = 0.01.
 - **The null level changes over the sky of one place** (exploratory, in [tail.txt](ztf-second-stage/tail.txt)). The ten
   tiles of 11 arcmin have means from 7.11 to 7.65. Between tiles the means of 3 by 3 blocks vary 5.1 times as much as
   within them (9 and 58 degrees of freedom, p below 0.001 if blocks were independent). So a place's nulls have to come
   from the sky next to it, as the 9 by 9 grid's do.
-- **On the scale of its own tile, no cut in coverage changes the tail** (exploratory). The registered cut of 0.5 was fixed
+- **The high cells at thin coverage sit in tiles that read high** (exploratory). The registered cut of 0.5 was fixed
   before any score, and on the scale of the first grid it matters: with cells down to 0.3 the Gumbel fit is refuted, 21 of
   737 above its bar where 7.4 are expected. Scaled by the other cells of its own tile, 3 and 6 cells pass the two bars
-  at every cut, of 573 as of all 809. The excess belongs to tiles that read high, above all the one at (-1, -1). An
-  earlier form of this text gave it to coverage. Two things may raise such a tile and are not told apart: its sky, and
-  the search's weight floor, a quarter of the weight at the center of each grid; four tiles have centers covered
-  below half.
+  at every cut, of 573 as of all 809. Inside tiles S does not rise as coverage falls: its slope on coverage is 0.33 with an
+  error of 0.20 above the cut, and 0.39 with 0.11 over all cells, for cells taken as independent. So the excess is one of
+  whole tiles, above all the one at (-1, -1), which is also among the thinnest. Its sky and the search's weight floor, a
+  quarter of the weight at the center of each grid, are not told apart; four tiles have centers covered below half.
 - **S depends on where the noise blocks fall.** The stack measures noise in blocks of 32 pixels counted from each crop's
   corner, so the same cell on a grid moved by 72 arcsec reads differently, by 0.15 (sd) over 71 cells and by 0.36 at
   most, on each of two moves. With the corners pinned the difference of fixed tracks is 0.000 (exploratory, script not
@@ -142,23 +144,28 @@ One frame-table query a place, for all 119, under
   trial distance: 52 r and 46 g, and 221 r and 43 g, none alone on either side.
 - **D-2 holds:** 99 of 119 against 95, and 97 of the 117 whose answer was not known before. The design closes the line
   below 60, so it stays open.
-- **The margin is no wider than the predictor's error.** The predictor lands within 0.05 mag of the injections on four
-  stacks. Moved by that much, the count is 93 or 106 (exploratory). The line stays open either way; the forecast of 95
-  would not.
-- **The cap now carries weight it was not tested for.** 80 places have a night of more than six images, and the cap
-  rests on one night of 166. The fullest night holds 8 to 165 images at 51 places, 166 or 168 at 3, and 202 or 203 at 7.
+- **The margin over 95 is no wider than the predictor's error, and the line stays open far beyond it.** The predictor lands
+  within 0.05 mag of the injections on four stacks, of which two share their images and set the cap. Moved by 0.05 mag
+  the count is 93 or 106 (exploratory).
+- **The cap on a night does not carry the count** (exploratory). It rests on one night of 166 images, while the fullest
+  night holds 8 to 165 images at 51 places, 166 or 168 at 3, and 202 or 203 at 7. With every night of more than six
+  images left out altogether, 93 of the 119 places are still in reach.
 - In reach means that a body of r 21.8 on the track should pass the bar. It says nothing of a body being there.
 
-What the images would cost, for the forward tracks alone:
+What the images would cost, for the forward tracks alone. New places leave out the first of each CCD, which were stacked
+before. [reach.txt](ztf-second-stage/reach.txt) holds these figures and the counts above; `ztf_second_stage_depth.py reach
+--check` replays them from the depth tables and the images that hold each path (`held-ccd3.tsv.gz`, `held-ccd4.tsv.gz`).
 
 | Places in reach | Images | Cutouts sized by date | Cutouts of one size | Whole quadrants, each once |
 |---|---|---|---|---|
 | All 99 | 17,805 | 64.8 GB | 102.4 GB | 15,577, 120 GB |
-| The 27 at 60 au or less | 4,568 | 18.2 GB | 34.9 GB | 4,489, 35 GB |
+| The 97 new | 17,443 | 63.5 GB | 100.0 GB | 15,240, 117 GB |
+| The 26 new at 60 au or less | 4,470 | 17.7 GB | 33.9 GB | 4,391, 34 GB |
 
-The first two sizes are sums over the depth tables; the quadrants were counted once from the frame tables, which stay
-outside the tree, at 7.7 MB each. Few quadrants serve two places. The reversed tracks would about double each figure.
-They are not needed for a rank bar pooled over the places, whose offset cells number 80 each.
+Quadrants count 7.7 MB each, and few serve two places. The reversed tracks would about double each figure. They are not
+needed for a rank bar pooled over the places, whose offset cells number 80 each. Of the 26, two on CCD 3 at (1559, 86) and
+(1552, 85) lie 7 TESS pixels apart, so their grids share sky and one may be a sidelobe of the other. The two sidelobes of
+2003 VS2 are out of reach and in none of these rows.
 
 ## Open
 

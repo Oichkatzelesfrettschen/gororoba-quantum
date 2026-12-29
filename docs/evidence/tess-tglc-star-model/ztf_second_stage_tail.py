@@ -216,7 +216,8 @@ def read_stage(rows: list[dict[str, str]]) -> str:
         lines.append(f"  {tile}: {len(values)}, {statistics.mean(values):.2f}, {statistics.stdev(values):.2f}")
     lines += [f"  {tile_spread(kept)}", "exploratory, each cell on the scale of its own tile without itself"]
     for cut in (COVERED, *CUTS, 0.0):
-        lines.append(f"  covered at {cut}: {own_scale({k: v for k, v in score.items() if share[k] >= cut}, first)}")
+        some_cells = {k: v for k, v in score.items() if share[k] >= cut}
+        lines.append(f"  covered at {cut}: {own_scale(some_cells, first)}; {coverage_slope(some_cells, share)}")
     top = sorted(kept.values())[-(len(kept) // 100) :]
     lines.append(f"rank bar at {LEVEL} of all covered cells: {top[0]:.3f}; highest cell {top[-1]:.3f}")
     return "\n".join(lines) + "\n"
@@ -256,6 +257,21 @@ def tile_spread(cells: dict[tuple[int, int], float]) -> str:
     between = sum(len(g) * (statistics.mean(g) - grand) ** 2 for g in groups) / (len(groups) - 1)
     within = sum((v - statistics.mean(g)) ** 2 for g in groups for v in g) / (count - len(groups))
     return f"variance ratio of the tile means {between / within:.2f} at {len(groups) - 1} and {count - len(groups)}"
+
+
+def coverage_slope(cells: dict[tuple[int, int], float], share: dict[tuple[int, int], float]) -> str:
+    """Exploratory: the slope of S on coverage inside tiles; its error takes the cells as independent."""
+    x: list[float] = []
+    y: list[float] = []
+    tiles = by_tile(cells)
+    for tile in tiles.values():
+        some = [share[k] for k in tile]
+        x += [s - statistics.mean(some) for s in some]
+        y += [v - statistics.mean(tile.values()) for v in tile.values()]
+    square = sum(a * a for a in x)
+    slope = sum(a * b for a, b in zip(x, y, strict=True)) / square
+    rest = sum((b - slope * a) ** 2 for a, b in zip(x, y, strict=True)) / (len(x) - len(tiles) - 1)
+    return f"slope of S on coverage inside tiles {slope:.2f}, error {math.sqrt(rest / square):.2f}"
 
 
 def table(rows: list[dict[str, str]]) -> str:

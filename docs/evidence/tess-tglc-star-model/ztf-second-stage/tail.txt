@@ -35,8 +35,8 @@ exploratory, by tile: covered cells, mean, sd
   (1, -1): 27, 7.21, 0.38
   variance ratio of the tile means 5.10 at 9 and 58
 exploratory, each cell on the scale of its own tile without itself
-  covered at 0.5: 3 above the exponential bar, 6 above the gumbel bar, of 573
-  covered at 0.4: 3 above the exponential bar, 6 above the gumbel bar, of 682
-  covered at 0.3: 3 above the exponential bar, 6 above the gumbel bar, of 737
-  covered at 0.0: 3 above the exponential bar, 6 above the gumbel bar, of 809
+  covered at 0.5: 3 above the exponential bar, 6 above the gumbel bar, of 573; slope of S on coverage inside tiles 0.33, error 0.20
+  covered at 0.4: 3 above the exponential bar, 6 above the gumbel bar, of 682; slope of S on coverage inside tiles 0.13, error 0.14
+  covered at 0.3: 3 above the exponential bar, 6 above the gumbel bar, of 737; slope of S on coverage inside tiles 0.12, error 0.13
+  covered at 0.0: 3 above the exponential bar, 6 above the gumbel bar, of 809; slope of S on coverage inside tiles 0.39, error 0.11
 rank bar at 0.01 of all covered cells: 8.251; highest cell 8.461

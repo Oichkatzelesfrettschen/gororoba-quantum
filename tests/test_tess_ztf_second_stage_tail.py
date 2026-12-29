@@ -29,6 +29,20 @@ class Tail(unittest.TestCase):
         self.assertEqual(sum(scattered.values()), sum(clustered.values()))
         self.assertGreater(zt.block_error(clustered), 2.5 * zt.block_error(scattered))
 
+    def test_two_hits_in_one_block_err_more_than_two_apart(self) -> None:
+        one, apart = ({k: int(k in hits) for k in GRID} for hits in ({(0, 0), (1, 1)}, {(0, 0), (9, 9)}))
+        self.assertAlmostEqual(zt.block_error(one), 2.0, places=6)
+        self.assertAlmostEqual(zt.block_error(apart), 2**0.5, delta=0.02)
+        # against 5.73 expected cells the rule takes 1.87: one block passes and two apart refute
+        self.assertLess(5.73 - 2, 2 * zt.block_error(one))
+        self.assertGreater(5.73 - 2, 2 * zt.block_error(apart))
+
+    def test_the_slope_inside_tiles_leaves_out_what_a_tile_shares(self) -> None:
+        cells = [(i, j) for t, u in ((0, 0), (1, 0)) for i in zt.span(t) for j in zt.span(u)]
+        share = {k: 0.5 + 0.01 * k[1] - 0.3 * (k[0] > zt.stack.CELLS) for k in cells}
+        scores = {k: 7.0 + 2.0 * share[k] + 5.0 * (k[0] > zt.stack.CELLS) for k in cells}
+        self.assertIn("inside tiles 2.00, error 0.00", zt.coverage_slope(scores, share))
+
     def test_the_bars_are_the_quantiles_of_their_laws(self) -> None:
         p = (np.arange(200000) + 0.5) / 200000
         gumbel, laplace = -np.log(-np.log(p)), np.sign(p - 0.5) * -np.log(1 - 2 * np.abs(p - 0.5))
