@@ -15,6 +15,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `held_inclination.py`, `PREDICTION-held-inclination.md`, `held_record.json`: the same galaxies with the inclination held.
 - `kinematic_axis.py`, `PREDICTION-disagreeing-disks.md`, `axis-calibration.json`, `disagreeing-disks.json`: the axis without a disk model, and the five galaxies that agree under no fit.
 - `line_cut.py`, `PREDICTION-line-cut.md`, `line-cut-open.json`, `line-cut-short.json`: the gas verdict when any strong line carries the detection, and the depth it needs.
+- `side_spectra.py`, `PREDICTION-side-spectra.md`, `side-spectra-{halpha,oiii}-{controls,short}.json`: the gas axis from summed spectra of the public cubes.
 - `archive_search.py`, `archive-search.json`: the search for deeper cubes of three galaxies, with a control per archive.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
@@ -163,13 +164,29 @@ reaches three times its error ([PREDICTION-line-cut.md](PREDICTION-line-cut.md),
 | L-4, 10213-6102 keeps more spaxels and is no T | 156 for 148, 5.5 beams, undecided | holds |
 | L-5, 10215-6101 is no T | 451 for 366, 27 percent with all mirror points for 25, undecided | holds |
 
+**Summed spectra keep the light the cut throws away, and still decide none.** `side_spectra.py` takes the starlight off the public cubes, sums the rest in eight wedges and fits one rotation to all of
+them ([PREDICTION-side-spectra.md](PREDICTION-side-spectra.md), with its amendments). On 8 of 8 control galaxies the axis lies within 13 degrees of the map gas axis, in H-alpha and in [O III] alike.
+
+| Galaxy | H-alpha and [N II] | [O III] | What the spectra show |
+| --- | --- | --- | --- |
+| 10213-6102 | no rotation (chi-square gain 0.3) | no line, gain 3.5 | the H-alpha of the maps is mostly night sky, see below |
+| 10215-6101 | undecided, the fit fails (3.8 per channel) | T by the rule, not used | the gas shines on one side; the axis follows the systemic velocity assumed |
+| 10217-1902 | undecided, the speed stops at 400 km/s | no rotation (gain 2.3) | a faint line without a direction |
+
+- **10213-6102: night sky in place of gas.** Its excess lies at 6973 and 6981 Å, where the noise is 1.4 and 1.7 times the usual, and is as strong in the outer spaxels as in the inner ones. Of its 148 spaxels above the H-alpha cut 58 percent have their
+  velocity on such a channel, against 30 percent of the channels. The prediction asked for more than twice that share and fails by a hair (W-7). [O III] shows no line in any wedge. The gas axis of the maps, 17 degrees, is no evidence of rotating gas.
+- **10215-6101: the T of [O III] is no measurement.** Its systemic velocity stops at the end of its range (-300 km/s), a case the rule guards for the speed and not for the center. With the center held to 60, 100 or 600 km/s of the stars the axis reads 245, 220 or 115
+  degrees, and 320, 0 or 105 in H-alpha (exploratory). W-9 fails by the letter.
+- **Where the gas of 10215-6101 is bright it moves with the stars** (exploratory): -100 and -120 km/s in the wedges at 90 and 135 degrees, against -78 and -109 for the stars. In the wedge at 45 degrees it reads -220 in H-alpha and -280 in [O III], against +245 for the stars. That wedge is
+  the place to look for a second stream.
+
 **The depth that would decide them (a calculation).** A cut on H-alpha at 3 / f stands for data f times deeper, if the faint fluxes are
-real. The gas field stops being short of data at these exposures:
+real. For 10213-6102 they are not, so its row is void as an exposure time. The gas field stops being short of data at these exposures:
 
 | Galaxy | MaNGA exposure | Least factor | Observation that decides it |
 | --- | --- | --- | --- |
 | 10215-6101 | 3.0 h | 2.25 | an integral-field cube of H-alpha near 7120 Å with 6.8 h at MaNGA's depth per hour |
-| 10213-6102 | 2.3 h | 6.25 | the same near 6988 Å with 14 h |
+| 10213-6102 | 2.3 h | 6.25, void | first a detection: a cube with sky lines resolved at 6973 and 6981 Å, or [O II] 3728 |
 | 10217-1902 | 3.0 h | none up to 36 | first a detection: H-alpha reaches three times its error in 26 of 363 spaxels, and most of the field holds no measurable line |
 
 - The disagreement of 10213-6102 shrinks where H-alpha is detected: the axes lie 32 degrees apart on its 148 spaxels, against 147 in the
@@ -201,6 +218,7 @@ MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/s
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/kinematic_axis.py --unseal --check docs/evidence/signed-field-control/disagreeing-disks.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_cut.py open --out <record>
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_cut.py short --out <record>
+MANGA_MAPS_ROOT=<held MaNGA directory> $PYTHON docs/evidence/signed-field-control/side_spectra.py <controls|short> --tracer <halpha|oiii> --cubes <DAP cubes> --out <record>
 $PYTHON docs/evidence/signed-field-control/archive_search.py --drpall <drpall-v3_1_1.fits> --out <record>
-sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py tests/gororoba_quantum/test_line_cut.py
+sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py tests/gororoba_quantum/test_line_cut.py tests/gororoba_quantum/test_side_spectra.py
 ```
