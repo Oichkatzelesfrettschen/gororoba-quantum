@@ -12,8 +12,12 @@ tested, and a link alone is no detection.
 **These counts replace those of a first run, whose solver was at fault.** The first run linked 0.909 of the pairs of
 sectors 19 and 20 and failed SL-1. Its solver walked to the orbit of least chi-square, which over 27 days is often one
 that the limits refuse, and then reported no orbit although allowed ones lay beside it under the level. The fault was
-found by a grid search after those counts were read, and separately by a reviewer. The repair was judged against a
-denser search, not against the predictions. The first counts are in [first-run](first-run/links.txt).
+found by a grid search after those counts were read, and separately by a reviewer. The repair followed with SL-1 in view.
+It was tried first on every eleventh sector 20 pair, where a plain grid found no link that it missed; then came the
+counts below, and then the denser search. It also widens the radial speeds searched toward the Sun. The limits on an
+orbit are unchanged, and a pair counts as linked only on an allowed orbit found under the level, so a fault of the
+search can lower a count and cannot raise it. That makes SL-1 safe, and it makes the counts of chance links in SL-3 lower
+bounds. The first counts are in [first-run](first-run/links.txt).
 
 | Sector 19 with | Scatter, arcsec a day | Same body, of 9,690 | Two bodies, of 1,406 | Two false peaks, of 62,500 |
 |---|---:|---:|---:|---:|
@@ -42,13 +46,18 @@ Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with
 - **A denser search.** [dense.txt](dense.txt) (`sector_link_control.py dense`) links a sample of pairs again from twice
   the starting distances, with three times the radial speeds and three times the steps. Of 2,499 pairs the same number links in
   each of the six sets, and no chi-square under 10 falls by more than 0.1. In 17 pairs of false peaks the denser search
-  finds an allowed orbit where the solver reports none, each far above the level. Both searches share their code.
+  finds an allowed orbit where the solver reports none, none of them under 10. Both searches share their code.
+- **A plain grid.** [grid.txt](grid.txt) (`sector_link_control.py grid`) shares the motions and the limits with the solver
+  and none of its search. It links 0 of the 289 same-body pairs of sector 20 that the solver leaves out, and all 313
+  sampled same-body pairs that link. Of samples of 122, 406 and 406 pairs of false peaks without a link it links
+  0, 0, 0. None of about 400 still allows some 0.7 percent missed at 95 percent confidence, which is
+  more than the rate of chance links itself, so the chance counts of the years-long pairs stay lower bounds.
 - **Other pairings of the errors.** With the second error 1 or 37 places down the list in place of 7, sector 20 links
   0.974 in both, and sectors 59 and 73 at least 0.997.
 - **False lists where bodies would be.** The two false lists share one patch of sky, while the bodies move on by a median of
   5.5 degrees of longitude to sector 59 and 7.1 to sector 73. With the second list moved on by that much and one entry
-  for each pixel, 15 and 33 of 44,308 pairs link, 3.4e-4 and 7.4e-4. The second is nearly twice the rate of the table
-  and still under the bound of SL-3.
+  for each pixel, 15 and 33 of 44,308 pairs link, 3.4e-4 and 7.4e-4. The second is nearly twice the rate of the table.
+  The bound of SL-3 would be 44 of these pairs, and a count of 33 does not exclude a rate at that bound.
 
 ## Reading
 
@@ -66,7 +75,8 @@ Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with
 
 ## Limits
 
-- **The 38 bodies cannot be seen in sector 20.** They lie 5 to 18 degrees from the ecliptic, and the TESS pointing
+- **The 38 bodies cannot be seen in sector 20.** (The detector counts, latitudes and the 42 percent below were computed
+  apart with the TESS pointing model and the solutions of the fields, and no command here retains them.) They lie 5 to 18 degrees from the ecliptic, and the TESS pointing
   model puts none of them on a detector there, against 28 in sector 19, 17 in sector 59 and 24 in sector 73. The
   sector 20 row tests the solver on a 27-day arc. It does not test a field that both sectors see, such as camera 3 CCD 2
   of sector 19, which lies 53 to 66 degrees from the ecliptic.

@@ -579,7 +579,7 @@ separates the null and injection checks from the recovery decision.
 
 [The two-sector linker](sector-linking/RESULT.md) ([predictions](sector-linking/PREDICTIONS.md), [solver](../../../gororoba_quantum/tess/sector_link.py), [control](sector_link_control.py)) joins two detections by Lambert's problem and judges them by their motions: all pairs of 38 catalogued bodies over three and four years and 97 percent over 27 days at the published scatter, with 16 to 25 chance links in 62,500 pairs of false peaks; a first run read 91 percent through a fault of the solver.
 
-[The detection efficiency](background-box-size/RESULT-efficiency.md) ([prediction](background-box-size/PREDICTION-efficiency.md), [fit](background-box-size/efficiency.py)) gives the recovered share of three sector 19 CCDs as a logistic in magnitude: half recovery at 20.7 to 21.3 in the TESS band and widths of 0.12 to 0.17 magnitude.
+[The detection efficiency](background-box-size/RESULT-efficiency.md) ([prediction](background-box-size/PREDICTION-efficiency.md), [fit](background-box-size/efficiency.py)) gives the recovered share of three sector 19 CCDs as a logistic in magnitude: half recovery at 20.7 to 21.3 in the TESS band, both ends at or beyond the edge of the injected range, and widths of 0.12 to 0.17 magnitude.
 
 [The short-arc search](short-arc/README.md) ([predictions](short-arc/PREDICTIONS.md)) recovers catalogued asteroids in 3-day stacks of the star-subtracted cubes, with a rule that merges duplicate tracks; every result so far is exploratory.
 

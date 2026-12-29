@@ -76,6 +76,7 @@ def table() -> str:
         "width_error",
         "deviance_14",
         "one_magnitude_law",
+        "largest_cell_residual",
     ]
     distances = [33, 45, 60, 80]
     lines = ["\t".join(head + [f"found_less_fit_{d}_au" for d in distances])]
@@ -90,7 +91,9 @@ def table() -> str:
         total = deviance(found, tried, p).sum()
         values = [middle + unit, np.sqrt(slope @ cov @ slope), width, np.sqrt(cov[1, 1]) / fit[1] ** 2]
         text = [field, f"{tried.sum():.0f}", f"{found.sum():.0f}", *(f"{v:.3f}" for v in values), f"{total:.1f}"]
-        text += ["yes" if total < LIMIT else "no", *(f"{(found - tried * p)[d == x].sum():+.1f}" for x in distances)]
+        left = found - tried * p
+        text += ["yes" if total < LIMIT else "no", f"{left[np.abs(left).argmax()]:+.1f}"]
+        text += [f"{left[d == x].sum():+.1f}" for x in distances]
         lines.append("\t".join(text))
     return "\n".join(lines) + "\n"
 

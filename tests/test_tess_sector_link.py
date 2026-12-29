@@ -72,8 +72,19 @@ def test_the_steps_match_a_numerical_integration(peri: float, bend: float, tilt:
     close(b[0], done.y[3:, -1], atol=1e-12)
 
 
-@pytest.mark.parametrize("other", control.PAIRS)
-def test_the_motions_match_the_horizons_tracks(other: str) -> None:
+def test_a_straight_line_on_the_plane_of_the_middle_gives_its_own_rate() -> None:
+    sector = sector_link.Sector(np.array([-12.0, -5.0, 0.0, 6.0, 12.0]), np.zeros((5, 3)))
+    base = np.array([0.36, 0.48, 0.8])
+    east, north = sector_link.frame(base)
+    track = base + sector.times[:, None] * (0.01 * east - 0.02 * north)
+    track = track / np.linalg.norm(track, axis=-1, keepdims=True)
+    close(sector_link.motion(track, sector), np.array([0.01, -0.02]) * sector_link.AS)
+
+
+# arcsec a day; without the light time the first is 0.0016, and without the mass of the planets the others are 0.0035
+# and 0.0043
+@pytest.mark.parametrize(("other", "least"), [("20", 0.0001), ("59", 0.003), ("73", 0.0035)])
+def test_the_motions_match_the_horizons_tracks(other: str, least: float) -> None:
     # the retained tracks hold the distances, so the model has no free number left
     held = json.loads(gzip.decompress(control.TRACKS.read_bytes()))["tracks"]
     names, lines, rates = control.known()
@@ -84,7 +95,12 @@ def test_the_motions_match_the_horizons_tracks(other: str) -> None:
     shift = (u.sum(1) @ (both[1].observer[2] - both[0].observer[2])) / 2
     speed = (far[:, 1] - far[:, 0] + shift) / (both[1].times[2] - both[0].times[2])
     got = sector_link.motions(np.stack([1 / far[:, 0], speed], 1), u, both)
-    close(got, np.concatenate([rates[:, 0], rates[:, k]], 1), atol=0.01)
+    close(got, np.concatenate([rates[:, 0], rates[:, k]], 1), atol=least)
+
+    # the starts hold radial speeds, without which a body near the bound speed lies 34 arcsec a day from them
+    fast = np.array([[1 / 30.0, -0.9 * np.sqrt(2 * sector_link.GM / 30.0)]] * 5)
+    measured = sector_link.motions(fast, u[:5], both)
+    equal(bool((sector_link.reach(u[:5], measured, both) < 20).all()), True)
 
 
 @pytest.mark.parametrize("pair", [5980, 7080])
@@ -109,6 +125,15 @@ def test_an_allowed_orbit_beside_a_refused_minimum_is_found(pair: int) -> None:
     equal(chi[0] < 0.5, True)
     r, v, *_ = sector_link.orbit(x, u[None], both)
     equal(bool(sector_link.allowed(r, v)[0]), True)
+
+
+@pytest.mark.parametrize("shift", [control.SHIFT, *control.OTHER_SHIFTS])
+def test_the_second_sector_takes_the_error_so_many_places_down_the_list(shift: int) -> None:
+    errors, (_, _, rates) = control.planted(), control.known()
+    got = control.same_body("59", shift)[1].reshape(len(rates), len(errors), 4)
+    close(got[3, 10], np.concatenate([rates[3, 0] + errors[10, 2:], rates[3, 2] + errors[10 + shift, 2:]]))
+    still = control.same_body("59", shift, motion=False)[1].reshape(len(rates), len(errors), 4)
+    close(still[3, 10], np.concatenate([rates[3, 0], rates[3, 2]]))
 
 
 @pytest.mark.parametrize("peri", [15.5, 38.0, 300.0])

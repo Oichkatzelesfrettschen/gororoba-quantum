@@ -56,8 +56,10 @@ the score](gls-robust/score-split.tsv) (`gls-robust/score_split.py`), in one flu
 the signal and 1.361 for the scatter; their product is the whole ratio, 0.844, and as changes they do not add up (-0.380
 and +0.361 against -0.156). In sectors 12, 39 and 66 the signal keeps 0.97 to 1.06 and the scatter alone gains. The
 signal part of sector 104 is no loss of source flux: the last bin before the orbit gap holds 0.357 of the weighted sum
-of the plain estimate and raises it ([bin order](bin-order-results.md)). Without that bin the signal part is 0.948, and
-the published kind of score reads 13.99 for Huber against 13.46.
+of the plain estimate and raises it ([bin order](bin-order-results.md)). Without that bin the signal part is 0.948 and the scatter part falls
+to 0.982, so the ratio is 0.931 in this unit (15.92 against 17.10); the published kind of score, on the S/N, turns to
+13.99 for Huber against 13.46. The bin accounts for the whole loss on the S/N and for just over half of it in flux. The
+two kinds also differ elsewhere: 1.306 and 1.474 here in sectors 39 and 66, against 1.461 and 1.587 published.
 The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs
 and sector 12), and reads 16 percent lower in sector 104, where one bin of the source's own track lifts the plain score.
 A per-field choice between the estimators would need its own prediction,

@@ -31,11 +31,14 @@ here. The midpoint rank is fair in both time directions on five of the six stand
   loss of the formula under Limits.
 - Both arms of a pair share pixels, place and flux, so their equal counts are expected at such gaps. They say nothing
   about how often a body is found: that rate depends on the place and the flux, as the rehearsal showed.
-- The low ranks of the subtraction control on the sector 20 cutout do not come from an unfair rank.
+- BM-3 finds no unfair rank within its band. Its counts, 7 and 9, both lie above the 4.8 expected, and a band of 0 to 15
+  does not exclude an excess of about twofold. The low ranks of the subtraction control on the sector 20 cutout are
+  therefore not shown to come from the rank, and a small part of them is not excluded.
 
 ## Limits
 
-- The real sector 20 family is no regular grid, and a body there can lie up to 1 px from a member (median 0.24). The
-  loss at those distances is the formula's, 2 percent at 0.24 px and 32 percent at 1 px, and is not measured here.
+- The real sector 20 family is no regular grid, and a body there can lie up to 1 px from a member (median 0.24,
+  [cutout results](blind-s19-cam3-ccd2-cross-sector-results.md)). The loss at those distances is that of a matched filter
+  of sigma 0.8 px, 1 - exp(-d^2 / 2.56): 2 percent at 0.24 px and 32 percent at 1 px, and is not measured here.
 - The stand-ins are two regions of one CCD read with three bundles, so the counts are correlated and BM-3 tests about
   two fields, not 96 places.

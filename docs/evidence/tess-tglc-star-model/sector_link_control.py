@@ -5,6 +5,7 @@
   sector_link_control.py run                link and write sector-linking/links.tsv and links.txt
   sector_link_control.py check              the same, compared with the retained files
   sector_link_control.py dense              compare the links of a sample with a denser search, and write dense.txt
+  sector_link_control.py grid               search the pairs without a link on a plain grid, and write grid.txt
   sector_link_control.py parts              link every eleventh same-body pair with one part of the test left out in
                                             turn, and write parts.txt
 
@@ -386,11 +387,60 @@ def parts() -> str:
     return "\n".join(text) + "\n"
 
 
+def gridded(task: tuple[np.ndarray, np.ndarray, str]) -> float:
+    """Least chi-square of an allowed orbit of one pair on 300 distances by 121 radial speeds, then on 41 by 41 about
+    the best. It shares the motions and the limits with the solver, and none of its search."""
+    line, rate, other = task
+    both, best, at = (sectors()["19"], sectors()[other]), np.inf, np.zeros(2)
+    inverse, share = np.linspace(1 / sector_link.FAR, 1 / sector_link.NEAR, 300), np.linspace(-1.0, 1.0, 121)
+    wide = np.array([inverse[1] - inverse[0], share[1] - share[0]])
+    for _ in range(2):
+        a, f = (v.ravel() for v in np.meshgrid(inverse, share, indexing="ij"))
+        x = np.stack([a, f * np.sqrt(2 * sector_link.GM * a)], 1)
+        u = np.broadcast_to(line, (len(x), 2, 3))
+        with np.errstate(all="ignore"):
+            miss = (sector_link.motions(x, u, both) - rate) / HAN
+            r, v, *_ = sector_link.orbit(x, u, both)
+            chi = np.where(sector_link.allowed(r, v), (miss * miss).sum(-1), np.inf)
+        chi = np.where(np.isfinite(chi), chi, np.inf)
+        if chi.min() < best:
+            best, at = float(chi.min()), np.array([a[chi.argmin()], f[chi.argmin()]])
+        if not np.isfinite(best):
+            break
+        inverse, share = (at[j] + 1.5 * wide[j] * np.linspace(-1, 1, 41) for j in (0, 1))
+        inverse = np.clip(inverse, 1 / sector_link.FAR, 1 / sector_link.NEAR)
+    return best
+
+
+def grid() -> str:
+    """The pairs that do not link, against the plain grid: every same-body pair of sector 20 and an even sample of about
+    400 false pairs in reach; and about 100 same-body pairs that do link, to show what the grid finds."""
+    text = []
+    for other in PAIRS:
+        sets, both = pair_sets(other)[0], (sectors()["19"], sectors()[other])
+        for kind, stride in (("same body", 1 if other == "20" else 23), ("two false peaks", 7)):
+            u, v = (s[::stride] for s in sets[kind])
+            chi = link_all(u, v, other) / HAN**2
+            with np.errstate(all="ignore"):
+                near = sector_link.reach(u, v, both) < REACH
+            linked_, missed = np.flatnonzero(chi < LEVEL), np.flatnonzero(near & (chi >= LEVEL))
+            choices = {"with a link": linked_[:: max(1, len(linked_) // 100)]}
+            choices["without"] = missed if kind == "same body" else missed[:: max(1, len(missed) // 400)]
+            for name, pick in choices.items():
+                tasks = [(u[k], v[k], other) for k in pick]
+                least = np.array(parallel.ordered_map(gridded, tasks, min_items=2)) if tasks else np.zeros(0)
+                text.append(f"19 to {other}, {kind} {name}: the grid links {(least < LEVEL).sum()} of {len(least)}")
+                print(text[-1], flush=True)
+    return "\n".join(text) + "\n"
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["inputs"] and len(argv) == 3:
         inputs({"ccd3": Path(argv[1]), "ccd4": Path(argv[2])})
     elif argv == ["dense"]:
         (OUT / "dense.txt").write_text(dense())
+    elif argv == ["grid"]:
+        (OUT / "grid.txt").write_text(grid())
     elif argv == ["parts"]:
         (OUT / "parts.txt").write_text(parts())
     elif argv in (["run"], ["check"]):
