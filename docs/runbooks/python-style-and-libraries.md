@@ -197,3 +197,192 @@ Pydantic and mitigation in the measured environment. Keep those
 imports outside the offline clock path. Recheck installed options
 with [the offline inventory](../../scripts/ibm_runtime_options_inventory.py)
 after changing a pin. The probes construct neither a service nor a job.
+
+## Transit and compiler measurements
+
+The two workloads spend CPU time in different places. The optical model
+uses NumPy arrays. The compiler trial measures process startup for
+small circuits. Neither workload needs a provider account.
+
+| File | Import and operation | Reuse and boundary |
+|---|---|---|
+| `tess/transit_profile.py` | NumPy builds the Gauss rule. `operator.index` converts integer orders to a Python integer. `functools.lru_cache` retains eight orders per process. | For node x and weight w, store read-only arrays 1 + sin(πx/2) and w cos(πx/2). The interval and occulted arcs still depend on each separation. Keep the division by two after interval multiplication. |
+| Same module, clock and fit | Astropy units, coordinates, time and IERS load inside `barycentric`. Constants load inside `physical`. SciPy supplies `least_squares` inside `fit`. | Profile-only callers avoid both stacks. Clock conversion uses the built-in ephemeris with IERS downloads disabled. A missing dependency surfaces at its first use. |
+| `tests/test_microobservatory_transit.py` | `subprocess`, `sys` and `os` start a fresh interpreter on the test search path. NumPy checks exact equality. | The child isolates import state. Switching 32, 64, 32 tests order separation and reuse. Writes to either array must fail. |
+| `scripts/hypercomplex_libraries.py` | `ast` finds static imports. `importlib.metadata` associates roots with distributions. `parallel.ordered_map` parses the runtime files. | One scan produces both the mapping and its validation. Installed versions, declared pins and unresolved roots stay separate. Dynamic imports need separate inspection. |
+| `tests/scripts/test_hypercomplex_libraries.py` | The registry module and pytest's monkeypatch supply two successive source snapshots. | Regeneration reads once. A later check must reject an added dependency. |
+| Compiler trial below | Qiskit builds and transpiles. Aer loads after the timer and checks a CPU statevector. | The settings file controls compiler dispatch. Aer and native libraries have separate thread limits. |
+
+### Optical replay
+
+Measurements use CPython 3.14.10 on Linux under WSL with the
+[replay inputs and pins](../evidence/microobservatory/TIMING.md#inputs-and-replay),
+NumPy 2.5.4, a 150% CPU quota, 1600 MiB memory cap, two workers and one OpenBLAS
+and OpenMP thread each. Alternate the original tree at `3be451f9f` and
+the changed tree, reversing their order on the second pair. Times are
+medians in seconds. Process CPU excludes child processes in the first
+two rows. The shell measures the replay including its children.
+
+| Work | Pairs | Original | Changed |
+|---|---:|---:|---:|
+| 100 warm profile calls, CPU | 7 | 0.071 | 0.039 |
+| Fresh import, CPU | 7 | 0.99 | 0.21 |
+| Full replay, user plus system CPU | 3 | 6.8 | 6.4 |
+| Full replay, wall | 3 | 5.2 | 4.9 |
+
+Use `time.process_time()` around the import in a fresh interpreter,
+then separately around 100 calls after a warm-up. The call is
+`profile(np.linspace(-3.5, 3.5, 210), .15, 6.05, .12, 2.150008197, 120, (.4, .2))`
+with the grid built once. Profiling the original shows 100 calls to
+`leggauss` for one order. Orders 4, 16, 32, 64 and 128 give identical
+arrays across trees. The import loads 182 modules versus 1,049 originally.
+Run the linked timing command under shell `time`. The wall pairs in
+original/changed order are 5.402/5.572, 5.151/4.947 and 5.162/4.206.
+One pair reverses the gain. The repeated full fits reproduce
+`timing.json` byte for byte. The separate dark replay reproduces
+`darks.json`. Exact equality applies to the tested environment.
+
+For the 366-distribution register the initial single trial takes
+8.326 then 3.623 user CPU seconds. Three additional pairs on a fixed
+tracked snapshot give median 5.9 then 3.4 seconds. Start each trial
+with the original register and switch only the generator. Check each
+output against the corresponding retained JSON. The scan-count
+regression test measures the mechanism directly.
+
+The samples below give seconds in pair order, rounded for display.
+The replay CPU entries sum shell user and system times. The register
+entries give user CPU alone.
+
+```json
+{
+  "profile": [[0.08103,0.03862],[0.07980,0.03855],[0.07108,0.03874],[0.06882,0.03920],[0.07756,0.04257],[0.06981,0.03937],[0.07074,0.03938]],
+  "import": [[1.03844,0.20753],[0.91325,0.24031],[0.99407,0.31206],[1.85589,0.47805],[1.27806,0.14271],[0.70236,0.15967],[0.66384,0.14888]],
+  "replay_cpu": [[7.120,7.148],[6.801,6.370],[6.766,5.457]],
+  "register": [[6.252,3.288],[5.857,3.369],[5.685,3.468]]
+}
+```
+
+Run both commands on the same tracked tree with the existing register in place.
+
+```sh
+out=docs/state/hypercomplex-libraries
+"$PYTHON" scripts/hypercomplex_libraries.py --out "$out"
+"$PYTHON" scripts/hypercomplex_libraries.py --out "$out" --check
+```
+
+### Small Qiskit batches
+
+Use the [worker file](../../packaging/qiskit-worker.conf) inside a
+subshell for small compiles when another layer already supplies the
+workers. `QISKIT_SETTINGS` selects a file in place of the user's usual
+settings. An explicit process count supersedes the configured count.
+The separate parallel switch still controls dispatch. Set the variables
+before import. A spawned process imports the entry module again, so
+the main guard keeps setup and timing in the parent. An unguarded trial
+repeats setup in children and contributes no timing here.
+
+The CPU trial uses Qiskit 2.6.2 and Aer 0.18.2 in a separate binary-wheel
+directory with NumPy 2.5.4, SciPy 1.18.1 and rustworkx 0.18.1. Install
+with `uv pip install --target sdk --only-binary :all:` followed by those
+exact distribution pins (`qiskit-aer` supplies `qiskit_aer`). Prepend
+that directory to PYTHONPATH only in the test shell. A missing wheel
+stops installation. Keep CPU and GPU Aer wheels in separate environments.
+
+An initial in-basis X and CX trial measures dispatch overhead and
+simulates the input. The stronger check below requires each SWAP to
+lower to three CX gates. Aer evaluates the first compiled result and
+all 20 must equal the expected circuit. Five pairs give median wall
+times of 1.5 seconds with dispatch enabled and 0.014 seconds with it
+disabled. The pool/single samples in seconds are 1.430/0.01414,
+1.525/0.01450, 1.396/0.01217, 1.618/0.01224 and 1.664/0.01361.
+
+Both requests specify two processes. The timer includes process startup
+inside transpilation and excludes the parent imports and simulation.
+This measures small-batch overhead under basis translation. Routing,
+SABRE thread behavior and larger batches need separate trials.
+
+Save as `probe.py` in a disposable checkout and run the shell block there
+with Python assertions enabled.
+
+```python
+import multiprocessing as mp
+import sys
+from time import perf_counter
+
+
+def main():
+    mp.get_start_method()
+    from qiskit import QuantumCircuit, transpile
+    from qiskit.utils.parallel import default_num_processes, should_run_in_parallel
+
+    expected = (2, True) if sys.argv[1] == "pool" else (1, False)
+    assert (default_num_processes(), should_run_in_parallel(2)) == expected
+    qc = QuantumCircuit(2)
+    qc.x(0)
+    qc.swap(0, 1)
+    qc.cx(1, 0)
+    expected_circuit = QuantumCircuit(2)
+    expected_circuit.x(0)
+    expected_circuit.cx(0, 1)
+    expected_circuit.cx(1, 0)
+    expected_circuit.cx(0, 1)
+    expected_circuit.cx(1, 0)
+    start = perf_counter()
+    out = transpile([qc] * 20, basis_gates=["x", "cx"], optimization_level=0, num_processes=2)
+    elapsed = perf_counter() - start
+    assert len(out) == 20 and all(c == expected_circuit for c in out)
+    from qiskit_aer import AerSimulator
+
+    backend = AerSimulator(method="statevector", device="CPU", max_parallel_threads=1)
+    compiled = out[0]
+    compiled.save_statevector()
+    assert backend.run(compiled, shots=1).result().get_statevector().data.tolist() == [0, 0, 0, 1]
+    print(sys.argv[1], elapsed)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```sh
+set -eu
+export PYTHON=${PYTHON:-python3} GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export QISKIT_SETTINGS="$PWD/packaging/qiskit-worker.conf"
+unset QISKIT_IGNORE_USER_SETTINGS QISKIT_NUM_PROCS QISKIT_PARALLEL
+for kind in pool single single pool pool single single pool pool single; do
+    if [ "$kind" = pool ]; then
+        QISKIT_NUM_PROCS=2 QISKIT_PARALLEL=TRUE "$PYTHON" -B -W error probe.py pool
+    else
+        "$PYTHON" -B -W error probe.py single
+    fi
+done
+```
+
+## Sequential Kingston client
+
+Use CPython 3.14.7, Qiskit 2.6.2 and IBM Runtime 0.51.0. Set
+`GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`,
+`GOROROBA_WORKERS=1`, `QISKIT_NUM_PROCS=1`, `QISKIT_PARALLEL=FALSE`
+and one thread each for Rayon, OpenBLAS and OpenMP before startup.
+Keep provider objects in the controlling process. The independent
+circuit maps use `parallel.ordered_map`. A live series waits for
+settlement between jobs.
+
+| Module | Import and execution boundary |
+|---|---|
+| `kingston_series.py` | Standard library hashing and file locks bind the dry records. QPY loads the 142 unique templates once. The transpiler checks each template at level zero with identity layout, routing disabled and one process. The calibration probe collapses duplicate static operations by name, physical operands and typed parameters. Only the original circuits enter Sampler preparation. |
+| `ibm_account.py`, `live_run.py`, `qpu_planning.py` | The default Runtime service supplies the live target, instance and usage. Check a single refreshed set of target and property values. Runtime's executor sampler prepares scalar items. Compare ordered circuit data and registers directly and check the postprocessor options against the result. |
+| `kingston_windows.py` | The clock and budget functions use the standard library. SciPy 1.18.1 evaluates the vector of asymmetric binomial tails. NumPy 2.5.4 reads the six low bits of each classified shot and selects the partner before calculating the quadratures. |
+| `test_kingston_series.py`, `test_approved_run.py` | Import BitArray only in classified fixtures. Use synthetic service and shell fixtures for interrupted sends and account contention. |
+
+An exploratory Linux x86-64 single-worker profile charges 19.104 s to
+284 graph comparisons for one compile and one prepared block. Keep
+graph comparison for compilation. Check item order directly after
+preparation. The full eight-window read-only command in the
+[acquisition protocol](../evidence/kingston-matched-epochs/README.md#four-depth-sequential-acquisition)
+takes 150.69 s before the changes and 48.10 s after them on the same
+calibration. Peak RSS rises from 990,588 to 1,276,744 KiB. The target
+fingerprints match. These single observations include service latency. A repeat of the
+ordered comparison during concurrent disk scans takes 145.06 s with
+the same target fingerprint. The single pair cannot establish a speedup.

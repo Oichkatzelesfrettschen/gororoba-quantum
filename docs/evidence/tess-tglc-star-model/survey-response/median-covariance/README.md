@@ -134,6 +134,66 @@ upper bound below 5%. With one unplanted sector and zero flags, the
 upper bound is 95%. Treat a smaller cohort as a transfer test and
 report its observed flag count and the independence assumption.
 
+### Screen and run a full arc
+
+Run [the admission driver](full_arc.py) from this directory. Register
+the sector and record its previous uses before running the fresh
+comparison. The driver excludes sectors through 111 and the special
+sector 1751. The dated cohort record establishes freshness beyond
+those exclusions.
+It first queries the calibrated Camera 1 CCD 4 observation in MAST
+and records its coverage. On sufficient coverage, STScI's public S3
+archive provides the file list and FITS header ranges. For complete
+standard headers the range reads stop at the image data boundary.
+The driver trusts the versioned archive key to identify the same
+object throughout the run. It checks sector cards when present,
+because some public SPOC files omit them. The frozen ranks select
+144 headers and then 48 quality-zero frames. Selected frames must
+have the registered cadence and midpoint span, a 2136 by 2078
+native float32 image, unit scaling, zero offset and electrons/s.
+
+```sh
+PYTHON=${PYTHON:-python3}
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 timeout 180 \
+    "$PYTHON" -I -B -W error full_arc.py 112 --out sector112-screen
+```
+
+Use a new output directory for each attempt. `admission.json` carries
+the exact cutoffs, the MAST observation or its absence, and the S3
+listing digest, sampled header keys and admitted frame timing when
+available. Exit 3 marks an archive or header-support rejection.
+Exit 1 marks a failed operation. Exit 0 completes the requested stage.
+To run the score, repeat with a new output directory and `--score`.
+The driver verifies the inputs again, writes the admission receipt,
+then retrieves the admitted pixel strips. `products/` appears after
+the cube, its receipt and `result.json` are complete. The score path
+verifies the pinned imports, source archive and sector 58 donor
+before acquiring candidate pixels. The result binds the admission
+and records the driver, replay-source and shared-module identities.
+
+For an expanded sector 111 diagnostic, pass `111 --expanded-111` in
+place of `112`. It follows the same full-arc admission rule. The receipt
+reports which old and new selections share a cadence, which shared
+cadences use different processing versions, and which cadences are new
+to the selected sample. Treat the result as an opened-sector diagnostic
+even if the two 48-frame selections share few or zero cadences. The
+same bank displacement spans a different angular rate on the longer arc.
+
+MAST's observation dates provide the prescreen. S3 serves calibrated
+bytes from STScI. The mission schedule provides a date to look for a
+release. TESScut can discover a footprint. The CADC TAP index provides a second discovery query. Resolve a
+calibrated observation's publisher identifier through its DataLink
+service to recover the MAST FITS URL. On sector 88 product
+`tess2025030231931-s0088-1-1-0285-s_ffic.fits`, MAST portal, MAST API,
+and S3 range requests return identical bytes for the first 2,880-byte
+header block and for image bytes 1000000 through 1004095. These routes
+supply the same exposure.
+[MAST observation API](https://mast.stsci.edu/api/v0/MastApiTutorial.html) ·
+[STScI public S3 prefix listing](https://stpubdata.s3.amazonaws.com/?list-type=2&prefix=tess%2Fpublic%2Fffi%2Fs0112%2F&max-keys=1) ·
+[CADC TAP](https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus) ·
+[Mission schedule](https://tess.mit.edu/observations/) ·
+[TESScut](https://mast.stsci.edu/tesscut/)
+
 ## Verify and replay
 
 From this directory, run `python3 -I -W error check.py`. The checker

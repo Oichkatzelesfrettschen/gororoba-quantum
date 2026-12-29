@@ -3,12 +3,14 @@
 import json
 import math
 from collections import Counter
-from itertools import product
+from fractions import Fraction
+from itertools import combinations, product
 
 import numpy as np
 import pytest
 from scipy.optimize import least_squares
 
+import parallel
 from tess import trajectory_support as ts
 from tess.field_reader import require
 
@@ -28,7 +30,8 @@ def test_bins_preserve_bits():
             ts.intervals(np.array(bad), 3)
 
 
-def test_wide_fit(monkeypatch):
+@pytest.mark.parametrize("wings", [False, True])
+def test_wide_fit(monkeypatch, wings):
     t = np.linspace(-3, 3, 56)
     y, x = np.indices((31, 31))
     seed = np.column_stack([15 + 1.5 * t, 15 + 0.3 * t])
@@ -44,7 +47,7 @@ def test_wide_fit(monkeypatch):
         return least_squares(fun, initial, jac=jac, **kwargs)
 
     monkeypatch.setattr(ts, "least_squares", checked)
-    result = ts.refine(cube, seed, t)
+    result = ts.refine(cube, seed, t, wings=wings)
     require(result is not None, "fit")
     np.testing.assert_allclose(result[:4], [0.4, -0.1, 1.58, 0.1], atol=0.06)
     monkeypatch.setattr(ts, "DELTA", np.zeros(6))
@@ -242,6 +245,22 @@ def test_spread():
     require(Counter(r["motion"] // 4 for r in rows if joint(r)) == {0: 792, 1: 788, 2: 781}, "distance")
     pairs = Counter((joint(a), joint(b)) for s in sites for a, b in zip(s["rows"][:96], s["rows"][96:], strict=True))
     require(pairs == {(True, True): 1118, (False, False): 293, (True, False): 73, (False, True): 52}, "paired phases")
+    physical = Counter()
+    crossing = different_seed = 0
+    for site in sites:
+        for a, b in zip(site["rows"][:96], site["rows"][96:], strict=True):
+            require((a["name"], b["name"]) == ("fixed", "swapped"), "order")
+            if site["site"] % 2:
+                a, b = b, a
+            physical[joint(a), joint(b)] += 1
+            if joint(a) != joint(b):
+                if "audit" not in a or "audit" not in b:
+                    crossing += 1
+                elif any(a["raw"][key] != b["raw"][key] for key in ("motion", "offset")):
+                    different_seed += 1
+    require((crossing, different_seed) == (65, 42), "threshold and seed")
+    require(physical == {(True, True): 1118, (False, False): 293, (True, False): 44, (False, True): 81}, "offsets")
+    require(sum(r["audit"]["wide"]["trajectory"] and not joint(r) for r in rows if "audit" in r) == 14, "speed")
 
 
 def test_development_replays_original_peaks():
@@ -352,3 +371,196 @@ def test_spread_dispatch(monkeypatch):
     site = ts.trial(job, controls=[], images=[frames] * 41, kind="spread")
     check_site(site, "spread")
     require(sizes == [41, 192], "control and injection dispatch")
+
+
+def test_profile_transfer():
+    from tess import profile_transfer as profile
+
+    # Numerically integrate the squared x derivative independently of the Gaussian overlap formula.
+    y, x = np.mgrid[-14:14:0.1, -14:14:0.1]
+    core = x * np.exp(-0.5 * (x * x + y * y))
+    wing = x * np.exp(-0.125 * (x * x + y * y)) / 16
+    np.testing.assert_allclose(
+        np.sum((0.7 * core + 0.3 * wing) ** 2) / np.sum(core**2), profile.INFORMATION, atol=1e-12, rtol=0
+    )
+    data = json.loads((ROOT / "profile.json").read_bytes())
+    peaks = []
+    for site, comparison in zip(records("wings"), data, strict=True):
+        require(site["site"] == comparison["site"], "order")
+        detected = [row for row in site["rows"] if row["outcome"] == "detected"]
+        for row, (name, j, width, outcomes) in zip(detected, comparison["rows"], strict=True):
+            require([name, j, width] == [row["name"], row["motion"], row["width"]], "pair")
+            audit = row["audit"]["wide"]
+            expected = max(audit["max_error_px"], audit["reference_error_px"])
+            require(outcomes[0] == [expected, row["par"][4] / row["flux"]], "original")
+            require(len(outcomes) == 4 and all(0 <= r < math.inf and 0 < f < math.inf for r, f in outcomes), "fit")
+        if detected:
+            peaks.append(np.max([r[3] for r in comparison["rows"]], axis=0)[:, 0])
+    radius = max(
+        max(r["audit"]["wide"][key] for key in ("reference_error_px", "max_error_px"))
+        for s in records("development")
+        for r in s["rows"]
+        if r["outcome"] == "detected"
+    )
+    matrix = np.array(peaks)
+    np.testing.assert_array_equal((matrix > radius).sum(axis=0), [13, 12, 5, 4])
+    np.testing.assert_array_equal((matrix < matrix[:, :1]).sum(axis=0), [0, 34, 61, 61])
+
+
+def check_transfer_split(case):
+    from tess import control_transfer as ct
+
+    # Enumerate all label orders. Compare the maximum of direct CDF differences
+    # and the number of validation labels before each calibration label.
+    m, n = case
+    scores = [float(i) for i in range(m + n)]
+    splits = []
+    for indices in combinations(range(m + n), m):
+        a = [x for i, x in enumerate(scores) if i in indices]
+        b = [x for x in scores if x not in a]
+        distance = max(abs(Fraction(sum(x <= t for x in a), m) - Fraction(sum(x <= t for x in b), n)) for t in scores)
+        splits.append((a, b, distance))
+    for a, b, distance in splits:
+        tail = Fraction(sum(d >= distance for _, _, d in splits), len(splits))
+        require(ct.rank_scan(a, b) == (distance, tail), "scan")
+    for k in range(1, m + 1):
+        hist = Counter(sum(x > a[-k] for x in b) for a, b, _ in splits)
+        expected = tuple(Fraction(hist[j], len(splits)) for j in range(n + 1))
+        for a, b, _ in splits:
+            result = ct.rank_transfer(a, b, Fraction(k, m + 1))
+            flags = sum(x > a[-k] for x in b)
+            require((result.rank, result.cutoff, result.flags) == (k, a[-k], flags), "cut")
+            require(result.mass == expected, "label counts")
+    return len(splits)
+
+
+def test_transfer_reference():
+    cases = list(product(range(1, 6), repeat=2))
+    sizes = parallel.ordered_map(check_transfer_split, cases, min_items=2)
+    require(sizes == [math.comb(m + n, m) for m, n in cases], "complete reference grid")
+
+
+def test_budget():
+    from tess import control_transfer as ct
+
+    limit = Fraction(1, 20)
+    require(ct.zero_flag_budget(1, Fraction(1, 2), Fraction(2, 5)) == 2, "nonunit numerator")
+    require(ct.zero_flag_budget(183, Fraction(5, 100), limit) == 71, "ninth calibration score")
+    require(ct.zero_flag_budget(183, Fraction(1, 100), limit) == 19 * 183, "largest calibration score")
+    for m in range(1, 6):
+        for k in range(1, m + 1):
+            level = Fraction(k, m + 1)
+            n = ct.zero_flag_budget(m, level, limit)
+            for size in (n - 1, n):
+                training = [float(i) for i in range(m)]
+                validation = [float(m + i) for i in range(size)]
+                p = ct.rank_transfer(training, validation, level).mass[0]
+                require((p <= limit) == (size == n), "minimum")
+    for count, prob in ((0, limit), (True, limit), (1, 0.0), (1, Fraction(0)), (1, Fraction(1))):
+        with pytest.raises(ValueError):
+            ct.zero_flag_budget(count, Fraction(1, 2), prob)
+
+
+def test_invalid_transfer():
+    from tess import control_transfer as ct
+
+    for bad in ([], [math.inf], [math.nan], [None], [True], [0.0], [1.0, 1.0]):
+        for a, b in ((bad, [0.0]), ([0.0], bad)):
+            with pytest.raises(ValueError):
+                ct.rank_transfer(a, b, Fraction(1, 2))
+            with pytest.raises(ValueError):
+                ct.rank_scan(a, b)
+    for level in (Fraction(0), Fraction(1), Fraction(1, 3), 0.5):
+        with pytest.raises(ValueError):
+            ct.rank_transfer([0.0], [1.0], level)
+
+
+def test_shared_background_control():
+    from tess import control_transfer as ct
+
+    def grid(name):
+        groups = json.loads((ROOT / f"{name}.json").read_bytes())
+        return [(tuple(p), s) for g in groups for p, s in zip(g["positions"], g["results"], strict=True)]
+
+    spread, blanks, repeat = grid("spread"), grid("blanks"), grid("repeat")
+    blocks = records("spread")
+    controls = blocks[0]["controls"]
+    nulls = json.loads((ROOT.parent / "pixel_localization.json").read_bytes())["nulls"]
+    ids = [i for i, r in enumerate(nulls) if r["available"] and i not in ts.px.HELD]
+    require([ids[18], ids[29]] == [24, 36], "calibration identity")
+    require(controls == [nulls[i]["huber"]["score"] for i in ids], "ordered controls")
+    held = [p for p, _ in spread + repeat]
+    train = ct.disjoint_scores(blanks, held, controls)
+    require(len(train) == 183, "split")
+    with pytest.raises(ValueError, match="duplicate"):
+        ct.disjoint_scores(blanks * 2, held, controls)
+    with pytest.raises(ValueError, match="resolution"):
+        ct.disjoint_scores(blanks[:50], held, controls)
+    require(len(ct.disjoint_scores(blanks[:50], held, controls, level=Fraction(1, 20))) >= 19, "coarser split")
+    x, y = held[0]
+    with pytest.raises(ValueError, match="overlapping"):
+        ct.disjoint_scores([((x + 1, y), blocks[0])], held, controls)
+    with pytest.raises(ValueError, match="overlapping"):
+        ct.disjoint_scores(blanks, held + [(x + 1, y)], controls)
+    (x, y), block = next((p, s) for p, s in blanks if p not in held and s.get("controls") == controls)
+    with pytest.raises(ValueError, match="overlapping"):
+        ct.disjoint_scores([*blanks, ((x + 1, y), block)], held, controls)
+    validation = [s for _, s in repeat if s.get("controls") == controls]
+    require(len(validation) == 55, "validation")
+    scores = [s["null"]["score"] for s in validation]
+    distance, tail = ct.rank_scan(train, scores)
+    require(distance == Fraction(1276, 183 * 55) and abs(float(tail) - 0.4590256344523219) < 1e-14, "pooled scan")
+    for level, flags, counts in [(1, 0, [99, 438, 618, 660]), (5, 3, [202, 508, 656, 672])]:
+        result = ct.rank_transfer(train, scores, Fraction(level, 100))
+        cut = result.cutoff
+        require(cut == sorted(train, reverse=True)[level * (len(train) + 1) // 100 - 1], "rank")
+        require(result.flags == flags, "flags")
+        require(sum(result.mass) == 1 and len(result.mass) == 56, "total")
+        if level == 1:
+            require(result.mass[0] == Fraction(183, 238), "maximum")
+        else:
+            require(abs(float(result.mass[3]) - 0.196465) < 1e-6, "three flags")
+        require(sum(s["null"]["score"] > cut for s in validation) == flags, "alarms")
+        measured = [r for s in blocks if s["controls"] == controls and s["null"]["score"] <= cut for r in s["rows"]]
+        require(len(measured) == 14 * 192 and all("audit" in r for r in measured if r["score"] > cut), "support")
+        require(
+            [sum(joint(r) for r in measured if r["flux"] == f and r["score"] > cut) for f in ts.FLUX] == counts, "joint"
+        )
+
+    extra = json.loads((ROOT / "omission.json").read_bytes())
+
+    def deletions(site, scores):
+        higher = np.asarray(site["controls"]) >= np.asarray(scores)[:, None]
+        require(higher.shape == (len(scores), 41), "control count")
+        return higher.sum(axis=1, keepdims=True) - higher <= 1
+
+    extreme = np.isin(np.arange(41), [18, 29])
+    flags = [deletions(s, [s["null"]["score"]])[0] for _, s in repeat + blanks if "controls" in s]
+    require(len(flags) == 297, "blank coverage")
+    np.testing.assert_array_equal(np.sum(flags, axis=0), np.where(extreme, 25, 13))
+    admitted = []
+    for i, site in enumerate(blocks):
+        require(set(np.argsort(site["controls"])[-2:]) == {18, 29}, "top scores")
+        require(not deletions(site, [site["null"]["score"]]).any(), "veto")
+        passing = deletions(site, [r["score"] for r in site["rows"]])
+        new = passing & np.array(["audit" not in r for r in site["rows"]])[:, None]
+        np.testing.assert_array_equal(new, new[:, 18:19] & extreme)
+        admitted.extend([i, k] for k in np.flatnonzero(new[:, 18]))
+    require(admitted == [item[:2] for item in extra], "new admissions")
+    for i, k, row in extra:
+        original = blocks[i]["rows"][k]
+        require(
+            all(row[key] == original[key] for key in ("name", "motion", "width", "flux", "site", "score")), "identity"
+        )
+    require([sum(joint(r) for _, _, r in extra if r["flux"] == f) for f in ts.FLUX] == [39, 41, 5, 0], "extra recovery")
+
+
+def test_both_omissions_must_reproduce_the_same_fit(monkeypatch):
+    from tess import control_transfer as ct
+
+    inputs = json.loads((ROOT / "spread.json").read_bytes())[0]["inputs"]
+    monkeypatch.setattr(ts, "load", lambda *_: [((0,), inputs)])
+    monkeypatch.setattr(ct.parallel, "ordered_map", lambda fn, jobs, **_: list(map(fn, jobs)))
+    monkeypatch.setattr(ct, "extra_fits", lambda pair: [pair[2]])
+    with pytest.raises(ValueError, match="omission changes"):
+        ct.run(None)

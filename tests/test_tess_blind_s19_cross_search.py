@@ -413,6 +413,40 @@ class BundlePlacesTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "threshold above 0"):
                 cs.mask_cmd(Path("unread"), Path("unwritten"), threshold, grow)
 
+    def test_assignment_reserves_the_only_clear_place_of_a_later_track(self) -> None:
+        tracks = np.stack([line(24, 24, 0), line(24, 75, 0)])
+        mask = np.ones((100, 50), dtype=bool)
+        for x, y in [(40, 24), (8, 24), (40, 75)]:
+            mask[y - 1 : y + 2, x - 1 : x + 2] = False
+        picks = np.arange(2)
+        self.assertEqual(cs.clear_places(tracks, mask, picks)[1][-1], 0)
+        self.assertEqual(cs.assigned_places(tracks, mask, picks), [(-16, 0, 0, 1), (16, 0, 12, 1)])
+        mask[24, 8] = True
+        rows = cs.assigned_places(tracks, mask, picks)
+        self.assertEqual(sum(row[-1] for row in rows), 1)
+        self.assertEqual(len({row[:2] for row in rows}), 2)
+        mask[24, 40] = True
+        rows = cs.assigned_places(tracks, mask, picks)
+        self.assertEqual(rows[1][:2], (16, 0))
+        self.assertNotEqual(rows[0][:2], rows[1][:2])
+        mask[:] = True
+        self.assertEqual(cs.assigned_places(tracks, mask, picks), [(16, 0, 12, 0), (-16, 0, 12, 0)])
+        with self.assertRaises(ValueError):
+            cs.assigned_places(tracks, mask, np.zeros(2, dtype=int))
+
+    def test_assignment_respects_rounded_patches_and_edges(self) -> None:
+        tracks = np.stack([line(16.5, 15.5, 0), line(17, 16, 0)])
+        mask = np.zeros((33, 34), dtype=bool)
+        mask[14, 3] = True
+        picks = np.arange(2)
+        rows = cs.assigned_places(tracks, mask, picks)
+        for i, (dx, dy, lost, ok) in enumerate(rows):
+            self.assertEqual(lost, cs.masked_bins(tracks[i], mask, cs.INJECT_PLACES[i]))
+            self.assertEqual(ok, 1)
+            self.assertEqual(cs.masked_bins(tracks[i], mask, (dx, dy)), 0)
+        self.assertEqual(rows[0][:2], (16, 0))
+        self.assertEqual(rows[1][:2], (-16, 0))
+
     def test_masked_bins_counts_the_patch_and_the_frame(self) -> None:
         mask = np.zeros((9, 12), dtype=bool)
         mask[4, 6] = True
@@ -437,6 +471,29 @@ class BundlePlacesTest(unittest.TestCase):
         mask[:] = True
         self.assertEqual(cs.clear_places(tracks, mask, picks), [(16, 0, 3, 0), (-16, 0, 3, 0)])
 
+    def test_injection_checks_table_against_the_current_tracks_and_mask(self) -> None:
+        data = {"cube": np.ones((2, 60, 60)), "pixels": np.full((2, 2, 2), 30.0)}
+        data["cube"][:, 30, 46] = np.nan
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "load_dir", return_value=data):
+            path = Path(tmp) / "assigned.tsv"
+            for member in (-1, 0, 2):
+                path.write_text(f"member\tdx\tdy\tclear\n{member}\t16\t0\t1\n")
+                with self.assertRaisesRegex(SystemExit, "member|masked"):
+                    cs.inject1_cmd(Path(tmp), 0.26, 1, table=path)
+
+    def test_table_requires_a_clear_flag_unique_members_and_ring_sites(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / "places.tsv"
+            for text in (
+                "member\tdx\tdy\n0\t16\t0\n",
+                "0\t16\t0\t1\n1\t16\t1\t1\n",
+                "member\tdx\tdy\tclear\n1\t0\t0\t1\n",
+                "member\tdx\tdy\tclear\n1\t16\t0\t1\n1\t16\t1\t1\n",
+            ):
+                table.write_text(text)
+                with self.assertRaises(SystemExit):
+                    cs.read_places(table)
+
     def test_read_places_returns_the_members_and_places_of_a_clear_table(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             table = Path(tmp) / "clear-places.tsv"
@@ -448,7 +505,7 @@ class BundlePlacesTest(unittest.TestCase):
             table.write_text("member\tdx\tdy\n")
             with self.assertRaisesRegex(SystemExit, "holds no place"):
                 cs.read_places(table)
-            table.write_text("member\tdx\tdy\n3\t16\t0\n9\t16\t0\n")
+            table.write_text("member\tdx\tdy\tclear\n3\t16\t0\t1\n9\t16\t0\t1\n")
             with self.assertRaisesRegex(SystemExit, "names a place twice"):
                 cs.read_places(table)
             table.write_text("member\tdx\tdy\tclear\n3\t16\t0\t1\n9\t16\t8\t0\n")

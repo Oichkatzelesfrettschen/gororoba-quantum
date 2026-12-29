@@ -9,6 +9,64 @@ profile. The [window contrast](README.md) measures a different average.
 The independent visits test recurrence. They share one TESS pipeline and
 cannot validate Cecilia's gain or absolute clock.
 
+## Identification and prior observations
+
+HAT-P-32 b is a known hot Jupiter in the Milky Way, in the direction of
+[Andromeda](https://exo.mast.stsci.edu/exomast_planet.html?planet=HAT-P-32b).
+The [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/overview/HAT-P-32)
+places its host at 02h 04m 10.26s, +46° 41′ 16.26″, about 289 pc
+(943 light-years) away. Lowercase b denotes the planet. Uppercase B
+denotes the companion star.
+
+[Hartman et al. (2011)](https://arxiv.org/abs/1106.1212) report the
+discovery and a period of 2.150008 days. [Fowler et al., page 4](https://arxiv.org/pdf/2007.13381#page=4)
+include December 20, 2017 among 43 MicroObservatory transits. Their
+epoch 1042 and cycle 857 here identify the same event with different
+cycle origins. Both centers use BJD TDB. Subtracting their printed
+2458107.7118 from 2458107.7118586265 and multiplying by 86,400 gives
+about +5 seconds. Their last printed decimal spans 8.64 seconds and
+their quoted uncertainty of 0.0014 days equals 121 seconds. This
+agreement identifies the event. It cannot establish five-second clock
+accuracy or independent observations of that night. The TESS visits
+test recurrence at a known period. They add evidence about model
+sensitivity and timing precision without establishing a new planet.
+
+### A pulsating star in the same field
+
+[Fowler et al., page 8](https://arxiv.org/pdf/2007.13381#page=8)
+identify a variable at J020549.64+470040.9. Its great-circle distance
+from the target is 25.80 arcminutes. The angular separation alone
+tests whether either comparison could be that star, even when the
+camera rotation is unknown. Across all 142 frames the target-to-A
+range is 9.703–9.714 arcminutes and target-to-B is 8.050–8.064.
+Even increasing the header scale by 20% as a stress test leaves
+the maximum below 11.66 arcminutes. The farthest target-reference pair
+would need at least 13.83 arcseconds per pixel to match the variable.
+This excludes that identification given the target assignment and
+an approximately uniform 5.21 arcsecond scale. The geometry leaves
+other sources of variability open.
+
+Run from the repository root in the replay environment.
+
+```sh
+"$PYTHON" -B -W error - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+from astropy.coordinates import SkyCoord
+
+record = json.loads(Path("docs/evidence/microobservatory/cecilia.json").read_text())
+xy = np.array([frame["xy"] for frame in record["frames"]])
+assert xy.shape == (142, 3, 2)
+pixels = np.linalg.norm(xy[:, 1:] - xy[:, :1], axis=2)
+distance = pixels * record["metadata"][5] / 60
+target = SkyCoord(31.0427614, 46.6878512, unit="deg")
+sep = target.separation(SkyCoord("02h05m49.64s +47d00m40.9s")).arcmin
+print(sep, distance.min(axis=0), distance.max(axis=0), 60 * sep / pixels.max())
+assert 1.2 * distance.max() < sep
+PY
+```
+
 ## Inputs and replay
 
 Use the [sample archive and environment](README.md#replay-and-audit).

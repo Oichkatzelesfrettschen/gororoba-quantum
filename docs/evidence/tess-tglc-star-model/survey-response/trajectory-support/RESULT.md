@@ -204,3 +204,190 @@ with separate arithmetic. It shares the projection code and does not
 rerun detection. The guard totals come from the original phase files.
 
 The [review record](../../../../archive/reviews/trajectory-support/reconciliation.md) separates the arithmetic checks from independent sky evidence.
+
+## What costs precision at fixed detection?
+
+The repeat grid has 486 detections paired across the ordinary and
+[broad](wings.json) profiles. The maximum radial error, including the
+reference epoch, grows in 485 pairs. Only 83 seeds change. Among the 403
+unchanged seeds, 402 errors still grow. The 34 development sites give
+a largest within-site maximum of 0.224570 pixel. Five of 61 transfer,
+four of 61 repeat and thirteen of 61 broad sites exceed that radius.
+This is a retrospective stress threshold on detected paths.
+
+For a unit-integral circular Gaussian of width a, the integral of its
+x derivative times that for width b is 1 / (2π (a² + b²)²). Under
+continuous sampling with uniform independent background noise,
+information about x scales with this integral times flux squared.
+Mixing 70% core and 30% twice as wide gives a ratio to core alone of
+0.7² + 2 × 0.7 × 0.3 × 4/25 + 0.3²/16 = 0.562825.
+The inverse square root gives a test flux multiplier of about 1.333.
+The [pixel experiment](../../../../../gororoba_quantum/tess/profile_transfer.py)
+holds the broad-profile detection seed fixed. It changes the fitted
+profile and the injected flux separately. In this frozen-seed simulation,
+the prediction favors the
+flux intervention over shape alone in the count of improved site maxima.
+
+| Injection flux | Fitted shape | Median site maximum (px) | Improved sites vs first row | Outside radius | Median path maximum (px) |
+|---|---|---:|---:|---:|---:|
+| Original | Core | 0.16174 | 0 | 13 | 0.08392 |
+| Original | Mixture | 0.15891 | 34 | 12 | 0.08313 |
+| Scaled | Core | 0.12699 | 61 | 5 | 0.06538 |
+| Scaled | Mixture | 0.12333 | 61 | 4 | 0.06434 |
+
+The [paired results](profile.json) keep each site, phase, motion and
+width. Each row ends with four pairs in table order, maximum error
+and fitted flux divided by injected flux. A null ratio denotes a fit
+failure and retains the raw seed. All 1,944 fits succeed. The injected
+profile is normalized on a finite footprint at each exposure. The fit
+uses continuous normalization at bin centers. The calculation isolates
+sensitivity to flux at frozen seeds. Pixel sampling, sky subtraction,
+robust weights, masking and absence of added source shot noise limit
+the physical interpretation. A brighter simulation does not recover
+precision from an existing exposure.
+
+## What changes with independent patch coordinates?
+
+Use the exact 41-score array at spread site zero as the common support
+selector. Among 236 [blank](blanks.json) patches, 197 have that array.
+Excluding every spread position leaves 183 calibration patches. Check
+disjoint footprints against the repeat and spread sites. Rank a score
+by one plus the number of calibration scores at least that large,
+divided by 184. Apply the same rule to the blank veto and detection.
+The 1% and 5% cuts require scores strictly above 4.787643 and 4.218265
+respectively, rounded here. The predicted 5% cut lies between 3.9 and 4.4.
+
+| Local level | Flags on 55 repeat blanks | Joint hits at 3.64 | 7.28 | 14.56 | 29.12 |
+|---|---:|---:|---:|---:|---:|
+| 1% | 0 | 99 | 438 | 618 | 660 |
+| 5% | 3 | 202 | 508 | 656 | 672 |
+
+Every column of joint hits uses 672 trials on the 14 matching spread
+sites. Nine repeat and two spread sites have other support. Even under
+independent Bernoulli sampling, zero in 55 gives a one-sided 95%
+upper bound of 1 − 0.05^(1/55), about 5.30%. Shared exposures and
+previously inspected fields further limit transfer. The
+[block calibration](../../bin-order-results.md) tests a different
+statistic on later sectors. Neither supplies a whole-search error rate.
+
+A second check omits each of 41 backgrounds in turn. Calibration
+keeps the same ordered image IDs when masks change the scores. At
+5%, at most one control can equal or exceed a passing score under
+both denominators (42 and 41). A new admission therefore needs
+exactly two such controls and the removal of either one. Backgrounds
+24 and 36 (zero-based slots 18 and 29) rank highest on all 16 spread
+sites. Removing either admits the same 113 additional detections.
+Each of the other 39 deletions preserves admissions and blank flags.
+This measures the worst single deletion on these samples.
+The [omission replay](omission.json)
+records site, row index and the recomputed fit after removing 24.
+A separate refit after removing 36 must reproduce every row, including
+the rank, fitted parameters and trajectory errors.
+The replay checks each score against its original value. Of 58, 50,
+five and zero new admissions in increasing flux order, 39, 41, five
+and zero meet the joint limits. At 3.64 the sensitivity result
+therefore moves from 236 to 275 of 768. Blank alarms move from 13 to
+25 of 297 supported positions. Keep the original calibration for
+the original claim. Both comparisons reuse examined backgrounds.
+
+Run the following commands in the replay shell above from gororoba_quantum.
+The [tests](../../../../../tests/test_tess_trajectory_support.py)
+check both interventions and the disjoint calibration from retained data.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+records=../docs/evidence/tess-tglc-star-model/survey-response/trajectory-support
+"$PYTHON" -B -W error -m tess.profile_transfer --data "$DATA" | cmp - "$records/profile.json"
+"$PYTHON" -B -W error -m tess.control_transfer --data "$DATA" | cmp - "$records/omission.json"
+```
+
+The [calibration review](../../../../archive/reviews/score-calibration/reconciliation.md)
+records the full noise classification checks and both omission replays.
+
+## How much does a quiet evaluation batch tell us?
+
+Zero of 55 above the 1% cutoff occurs with probability **183/238**
+under a continuous exchangeable reference. The cutoff is the maximum
+of 183 training scores. Zero flags means that the largest pooled score
+comes from training. This probability averages over the training sample.
+For an externally fixed threshold with independent 1% risks the probability
+is 0.99^55, or 57.54%. The two calculations answer different questions.
+
+The [transfer analyzer](../../../../../gororoba_quantum/tess/control_transfer.py)
+accepts finite distinct Python float scores and an exact fractional
+level α. Ties, missing scores and unattainable ranks stop the continuous
+calculation. The original conservative rank still counts ties against
+the source. Check every pair of retained training and reserved evaluation
+footprints, including pairs on the same side of the split. The original
+grid passes. A one-pixel separation within either side exposes the
+gap in the earlier split check.
+
+Sort m training and n evaluation scores from high to low. Write
+k = floor((m+1)α). The kth training score sets the strict cutoff.
+For j flags, k−1 training labels and j evaluation labels precede that
+score. The remaining labels fill the suffix. With C denoting a binomial
+coefficient, the probability mass under exchangeability is
+
+    P(J=j) = C(k+j−1,j) C(m+n−k−j,n−j) / C(m+n,n).
+
+This is the finite batch law for [split conformal coverage](https://arxiv.org/abs/2303.02770)
+expressed in exceedances (Theorem 1, page 3). The m+1 gaps among training labels give
+E[J] = nk/(m+1). At 5%, k = 9 and the mean is 2.690. The probability
+of exactly three flags is 0.196465. This point mass is descriptive.
+Both levels reuse the same labels.
+
+For zero flags all first k labels must come from training. Thus
+P(J=0) = C(m,k)/C(m+n,k). Holding m at 183, the smallest n making
+this probability at most 5% is **3,477** at the 1% setting and **71**
+at the 5% setting. When k = 1 the probability falls as m/(m+n).
+The [independent field budget](../../survey-transfer/RESULT.md)
+of 299 instead bounds a fixed common 1% risk after zero events with
+one-sided 95% confidence. Neither budget counts more tracks in one
+image as independent field searches.
+
+An exploratory two-sample Kolmogorov–Smirnov scan checks all score
+thresholds together. At pooled prefix counts i and j the signed gap
+times mn is i × n − j × m. Count label paths
+strictly inside the observed maximum absolute gap by adding the two
+predecessor counts at each grid point. The complement includes equality.
+The 238 distinct scores give distance 116/915 and exact two-sided tail
+0.459026. Exhaustive label permutations for both sample sizes one
+through five check the scan and every attainable flag distribution.
+The scan has limited power for rare extremes. Spatial separation leaves
+shared exposures and detector conditions in place. Exchangeability
+remains an assumption.
+
+## Which physical offset recovers more trajectories?
+
+On [the spread grid](spread.json) the fixed assignment wins 73 pairs
+and loses 52. Its physical offset alternates by site. Align each pair
+by actual position A = (0.31, −0.19) or B = (−0.14, 0.43) pixels
+before comparing the [injections](../../../../../gororoba_quantum/tess/trajectory_support.py).
+
+| Joint recovery on 1,536 matched trials | B passes | B misses |
+|---|---:|---:|
+| A passes | 1,118 | 44 |
+| A misses | 81 | 293 |
+
+B leads by 37 even though the fixed assignment leads by 21.
+A successful path alone overcounts 14 rows across both offsets.
+Require the velocity limit too. Of 125 switches, 65 cross the detection
+threshold. Both offsets detect in 60. The two seeds differ in 42 of
+these 60. Cross the two seeds on the same pixels before assigning
+causality. A survey average still needs a distribution over offsets,
+detectors, speeds and missed footprints, followed through linking
+and orbit identification.
+
+Run the [retained split and offset tests](../../../../../tests/test_tess_trajectory_support.py)
+from the repository root with the pinned interpreter.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+. ./packaging/trajectory-support.conf
+"$PYTHON" -B -W error -m pytest -q tests/test_tess_trajectory_support.py
+```
+
+The [rank transfer review](../../../../archive/reviews/rank-transfer/reconciliation.md)
+records the count, timing and overlap challenges.
