@@ -170,7 +170,9 @@ def scan(
     half, size, coarse, ticks, nights = side // 2, 2 * grid.half, grid.coarse, p.lag.shape[1], len(times)
     wide, small, shorter = size + 2 * p.reach, (size + 2 * p.reach) // coarse, size // coarse
     group_sums, roots, best_of = _kernels(next(c for c in CHUNKS if count % c == 0))
-    maps, load = (torch.as_tensor(m, device=device) for m in (top, weight))
+    if size % coarse or (np.diff(rates) <= 0).any() or len(offsets) * count**2 > np.iinfo(np.int32).max:
+        raise ValueError("the grid is no whole number of blocks, the rates do not rise, or the trials pass 32 bits")
+    maps, load = (torch.as_tensor(m.astype(np.float32, copy=False), device=device) for m in (top, weight))
     pooled = torch.nn.functional.avg_pool2d(load[:, None, : 2 * half, : 2 * half], coarse)[:, 0].contiguous()
     least = 0.25 * float(load[:, half - 60 : half + 61, half - 60 : half + 61].mean((1, 2)).sum())
     tables = len(p.groups) * ticks
@@ -195,7 +197,8 @@ def scan(
         shift = offsets[c][:, :, None] + p.lag[:, None, :] + half - grid.half - p.reach  # [night, axis, tick]
         x, y = (np.rint(shift[:, k]) for k in (0, 1))
         xs, ys = (np.rint(shift[:, k] / coarse) for k in (0, 1))
-        if min(x.min(), y.min()) < 0 or max(x.max(), y.max()) + wide > side:
+        low, high = min(m.min() for m in (x, y, xs, ys)), max(x.max(), y.max())
+        if low < 0 or high + wide > side or max(xs.max(), ys.max()) + small > pooled.shape[1]:
             raise ValueError(f"orbit {c} leaves the maps, whose margin is {start} cells")
         packed = np.concatenate([x.ravel(), xs.ravel(), y.T.ravel(), ys.T.ravel()]).astype(np.int32)
         ix, jx, iy, jy = torch.as_tensor(packed).pin_memory().to(device, non_blocking=True).split(nights * ticks)

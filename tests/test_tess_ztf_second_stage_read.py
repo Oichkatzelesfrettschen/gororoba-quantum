@@ -42,6 +42,8 @@ class Reading(unittest.TestCase):
     def test_half_is_read_between_magnitudes_and_not_beyond_them(self) -> None:
         self.assertAlmostEqual(zr.half_found({21.4: 1.0, 21.8: 0.75, 22.2: 0.25}) or 0.0, 22.0)
         self.assertIsNone(zr.half_found({21.4: 1.0, 21.8: 0.9, 22.2: 0.6}))
+        self.assertAlmostEqual(zr.half_found({21.4: 1.0, 21.8: 0.9, 22.2: 0.5}) or 0.0, 22.2)
+        self.assertIsNone(zr.half_found({21.4: 0.5, 21.8: 0.5}))
 
     def test_depths_agree_within_the_margin_or_when_both_lie_past_the_last_magnitude(self) -> None:
         self.assertTrue(zr.depth_agrees((22.0, 0.2), 22.15))
@@ -70,6 +72,64 @@ class Reading(unittest.TestCase):
         ):
             zr.open_stage({}, Path())
         prepared.assert_not_called()
+
+    def test_the_targets_stay_closed_when_the_pool_is_refuted_and_a_place_of_its_own_kind_does(self) -> None:
+        def nulls(unlike: list[str]) -> zr.Nulls:
+            return zr.Nulls(0.5, 0.0, {}, [], {}, ["ccd3-001"], unlike)
+
+        labels = [f"ccd3-{k:03d}" for k in range(1, 9)]
+        asked: list[str] = []
+
+        def prepared(jobs: list[zr.driver.Job], *_: object) -> list[object]:
+            asked.extend(label for label, _ in jobs)
+            return []
+
+        with (
+            mock.patch.object(zr, "committed", return_value=[]) as committed,
+            mock.patch.object(zr, "new_places", lambda: labels),
+            mock.patch.object(zr.driver, "prepared", prepared),
+            mock.patch.object(zr.depth, "write"),
+        ):
+            with mock.patch.object(zr, "judged", lambda: nulls(labels[2:8])), self.assertRaises(SystemExit):
+                zr.open_stage({}, Path())
+            self.assertEqual(asked, [])
+            with mock.patch.object(zr, "judged", lambda: nulls(labels[2:7])):
+                zr.open_stage({}, Path())
+        self.assertEqual(asked, ["ccd3-002", "ccd3-008"])
+        named = {path.name for path in committed.call_args.args[0]}
+        self.assertLessEqual({"ztf_second_stage_read.py", "ztf_second_stage_stack.py", "orbit_scan.py"}, named)
+
+    def test_a_null_cell_near_the_target_of_another_place_is_left_out(self) -> None:
+        def place(x: float, y: float) -> SimpleNamespace:
+            return SimpleNamespace(
+                n0=np.array([0.0, 0.0, 1.0]),
+                reference=None,
+                ground=lambda *_: np.array([[x, y]]),
+                radec=lambda xy: (xy[:, 0], xy[:, 1]),
+                plane=lambda sky: sky[:, :2],
+            )
+
+        with mock.patch.object(zr.stack, "unit", lambda ra, dec: np.stack([ra, dec, np.ones_like(ra)], -1)):
+            near = zr.targets_near(place(100.0, 50.0), [place(208.0, 118.0), place(900.0, 0.0)])
+        np.testing.assert_allclose(near, [[108.0, 68.0], [800.0, -50.0]])
+        cells = [(x, y) for x in (72.0, 144.0, 216.0) for y in (0.0, 72.0, 144.0)]
+        self.assertEqual([c for c in cells if zr.is_near(c, near)], [(72.0, 72.0), (144.0, 72.0)])
+
+    def test_a_slope_on_coverage_keeps_the_well_covered_cells_and_a_thin_place_has_no_null(self) -> None:
+        waves = [0.3 * ((37 * j) % 80) / 80 for j in range(80)]
+        even = {p: [(0.5 + 0.5 * ((11 * j) % 80) / 79, 7.0 + w) for j, w in enumerate(waves)] for p in ("a", "b", "c")}
+        even["d"] = even["a"][:59]
+        with mock.patch.object(zr, "new_places", lambda: list("abcd")):
+            with mock.patch.object(zr, "read_nulls", lambda: even):
+                nulls = zr.judged()
+            self.assertEqual((nulls.least, nulls.thin, len(nulls.pool)), (0.5, ["d"], 240))
+            steep = {
+                p: [(0.7 if j < 15 else 0.9, s + (j >= 15)) for j, (_, s) in enumerate(v)] for p, v in even.items()
+            }
+            with mock.patch.object(zr, "read_nulls", lambda: steep):
+                nulls = zr.judged()
+            self.assertGreater(nulls.errors, 3.0)
+            self.assertEqual((nulls.least, nulls.thin, len(nulls.pool)), (0.8, ["d"], 195))
 
     def test_a_file_counts_as_committed_only_as_head_holds_it(self) -> None:
         tracked = zr.TABLES / "checks.txt"

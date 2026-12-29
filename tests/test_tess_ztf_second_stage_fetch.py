@@ -68,6 +68,18 @@ class Fetch(unittest.TestCase):
             self.assertEqual(self.one(budget, "a"), "new")
         self.assertEqual(budget.retried, {"503": 1, "TimeoutError": 1})
 
+    def test_an_empty_answer_is_asked_for_again_and_a_missing_file_ends_the_run(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv")
+        with (
+            mock.patch.object(zf.stack, "get", side_effect=[b"", FITS]),
+            mock.patch.object(zf.time, "sleep"),
+        ):
+            self.assertEqual(self.one(budget, "a"), "new")
+        self.assertEqual((budget.retried, budget.pace.interval), ({"empty": 1}, 1.2 * zf.START_S * 0.997))
+        next(self.store.rglob("a")).unlink()
+        with self.assertRaises(SystemExit):
+            self.one(budget, "a")
+
     def test_a_psf_file_another_place_holds_is_copied_and_not_asked_for(self) -> None:
         name = "ztf_1_diffimgpsf.fits"
         for place in ("ccd3-001", "ccd3-002"):

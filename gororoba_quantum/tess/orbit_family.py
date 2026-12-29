@@ -58,10 +58,10 @@ def cover(paths: np.ndarray, days: np.ndarray, offset: float, rate: float, toler
     """The indices of the orbits kept, in order; paths is [orbit, time, axis] in arcsec, days the times from the epoch.
 
     offset and rate bound the shift in arcsec and the rate in arcsec a day that the search takes up by itself."""
-    if paths.ndim != 3 or paths.shape[1:] != (len(days), 2):
+    if paths.ndim != 3 or not len(days) or paths.shape[1:] != (len(days), 2):
         raise ValueError(f"paths {paths.shape} do not fit {len(days)} times and two axes")
     solve = np.linalg.pinv(np.stack([np.ones_like(days), days], 1))
     kept: np.ndarray = _compiled(
-        np.ascontiguousarray(paths), np.ascontiguousarray(solve), days, offset, rate, tolerance
+        np.ascontiguousarray(paths, np.float64), np.ascontiguousarray(solve), days, offset, rate, tolerance
     )
     return kept

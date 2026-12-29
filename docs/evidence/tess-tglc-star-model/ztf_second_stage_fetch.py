@@ -94,7 +94,7 @@ class Budget:
 
     def note(self, began: float, kind: str, reason: str) -> None:
         """One attempt: its start, its kind, its answer and its seconds; a refusal slows the pace of all."""
-        self.pace.answered(reason != "503")
+        self.pace.answered(reason in ("200", "404"))
         with self.lock:
             if reason not in ("200", "404"):
                 self.retried[reason] += 1
@@ -140,7 +140,11 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
     budget, folder, place, (name, url, most) = task
     label = f"{place}/{name}"
     if label in budget.known:
-        return "absent" if budget.known[label]["sha256"] == "absent" else "held"
+        if budget.known[label]["sha256"] == "absent":
+            return "absent"
+        if not (folder / name).exists():
+            raise SystemExit(f"{label} stands in the manifest and not in the store")
+        return "held"
     if name in budget.shared:
         row = budget.shared[name]
         body = (folder.parents[1] / row["file"].replace("/", "/frames/")).read_bytes()
@@ -155,7 +159,7 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
         began = time.time()
         try:
             body, digest = stack.get(url, timeout=60), ""
-            reason = "200"
+            reason = "200" if body else "empty"
         except urllib.error.HTTPError as error:
             body, digest = b"", "absent"
             reason = str(error.code)

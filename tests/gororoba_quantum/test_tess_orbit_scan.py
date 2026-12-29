@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import sys
 import unittest
 from pathlib import Path
@@ -76,6 +77,38 @@ class Scan(unittest.TestCase):
         self.assertFalse(np.isfinite(best).all())
         np.testing.assert_array_equal(found[0], best)
         np.testing.assert_array_equal(found[1], argument)
+
+    @unittest.skipUnless(has_card(), "no CUDA card on this host")
+    def test_a_grid_cut_by_an_even_number_of_blocks_has_the_bits_of_the_whole_one(self) -> None:
+        # single nights on the reference path itself put the first index of the weight halfway between two blocks
+        times, offsets = np.array([52.0, 75.0, 100.0, 126.0]), np.zeros((1, 4, 2))
+        differ = 0
+        for half in range(93, 97):
+            y, x = np.mgrid[-half : half + 1, -half : half + 1]
+            top = np.stack([np.sin(1.7 * x + k) * np.cos(2.3 * y - k) for k in range(4)]).astype(np.float32)
+            weight = np.stack([1.0 + (x > 0) + (y > 3 * k) for k in range(4)]).astype(np.float32)
+            whole = orbit_scan.scan(top, weight, times, offsets, RATES, GRID)
+            for cut, same in ((8, True), (4, False)):
+                part = orbit_scan.scan(top, weight, times, offsets, RATES, dataclasses.replace(GRID, half=32 - cut))
+                for a, b in zip(whole, part, strict=True):
+                    if same:
+                        np.testing.assert_array_equal(a[cut:-cut, cut:-cut], b)
+                    else:
+                        differ += int((a[cut:-cut, cut:-cut] != b).sum())
+        self.assertGreater(differ, 0)
+
+    @unittest.skipUnless(has_card(), "no CUDA card on this host")
+    def test_it_refuses_what_its_indices_cannot_hold(self) -> None:
+        field = np.ones((len(TIMES), 187, 187), np.float32)
+        for rates, grid, count in (
+            (RATES[::-1], GRID, 1),
+            (RATES, dataclasses.replace(GRID, half=33), 1),
+            (RATES, GRID, 2**31 // len(RATES) ** 2 + 1),
+            (RATES, dataclasses.replace(GRID, half=44), 1),
+        ):
+            offsets = np.broadcast_to(np.zeros(2), (count, len(TIMES), 2))
+            with self.assertRaises(ValueError):
+                orbit_scan.scan(field, field, TIMES, offsets, rates, grid)
 
 
 if __name__ == "__main__":

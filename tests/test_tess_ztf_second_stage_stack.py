@@ -109,10 +109,24 @@ class Driver(unittest.TestCase):
     def test_an_image_without_masked_pixels_or_with_nan_is_left_alone(self) -> None:
         whole = np.linspace(-50.0, 50.0, 900).reshape(30, 30)
         self.assertIs(zs.without_fill(whole), whole)
-        self.assertIs(zs.without_fill(np.zeros((4, 4))).any(), np.False_)
         quadrant = np.where(whole < -40.0, np.nan, whole)
         quadrant[29, 29] = -900.0
         self.assertIs(zs.without_fill(quadrant), quadrant)
+
+    def test_the_band_is_found_at_its_width_and_gap_and_an_image_of_the_band_alone_is_all_masked(self) -> None:
+        dither = 0.5 * np.modf(np.arange(900).reshape(30, 30) * 0.618)[0]
+        sky = 20.0 * np.sin(np.arange(900).reshape(30, 30))
+        band = np.zeros((30, 30), bool)
+        band[:12] = True
+        for gap, found in ((4.5, True), (4.0, False)):
+            image = np.where(band, sky[~band].min() - gap - 0.5 + dither, sky)
+            masked = np.isnan(zs.without_fill(image))
+            np.testing.assert_array_equal(masked, band if found else np.zeros_like(band))
+        self.assertTrue(np.isnan(zs.without_fill(dither - 900.0)).all())
+
+    def test_the_target_grid_holds_its_disc_and_keeps_the_rounding_of_the_whole_one(self) -> None:
+        self.assertEqual((zs.stack.HALF - zs.HOME) % (2 * zs.stack.COARSE), 0)
+        self.assertGreaterEqual(zs.HOME, zs.stack.RADIUS + 12)
 
     def test_the_stage_withholds_the_place_and_restores_the_stack(self) -> None:
         before = (zs.stack.scan, zs.stack.all_maps, zs.stack.MEASURED, zs.stack.BLIND)

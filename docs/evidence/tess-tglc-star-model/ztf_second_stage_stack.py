@@ -45,7 +45,9 @@ from tess import orbit_family, orbit_scan, reuse  # noqa: E402
 
 BODIES = (21.4, 21.8, 22.2)
 FILL_WIDTH, FILL_GAP = 0.51, 4.49
-HOME = 36  # half-width in arcsec of the grid that holds the target's disc of 24, a whole number of weight blocks
+# half-width in arcsec of the grid that holds the target's disc of 24; an even number of weight blocks inside the whole
+# grid's 320, so that an index halfway between two blocks rounds to the same one in both
+HOME = 40
 
 SHARED = Path("/dev/shm")  # noqa: S108
 
@@ -137,7 +139,8 @@ def without_fill(data: np.ndarray) -> np.ndarray:
     if np.isnan(data).any():
         return data
     band = data <= data.min() + FILL_WIDTH
-    if band.all() or data[~band].min() - data[band].max() < FILL_GAP:
+    # an image no wider than the band holds no sky
+    if not band.all() and data[~band].min() - data[band].max() < FILL_GAP:
         return data
     return np.where(band, np.nan, data)
 

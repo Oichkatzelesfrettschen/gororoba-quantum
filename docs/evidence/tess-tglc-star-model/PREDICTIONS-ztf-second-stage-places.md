@@ -59,7 +59,30 @@ against the catalogued bodies follow under a further record.
 - The flag was counted. Exploratory: 48 of the 97 tracks pass a star of the flag's brightness, where the same tracks
   shifted by 400 to 1,400 arcsec give 45.7. The admitted peaks do not gather near bright stars.
 - Two of the places on CCD 3, at (1559, 86) and (1552, 85), lie 7 TESS pixels apart, so some of their null cells share
-  sky.
+  sky. Four more pairs do; see the rules tightened after a review.
+
+## Rules tightened after a review, 2026-12-29T04:24Z
+
+An outside reader attacked this record while the images arrived. Null cells of 20 places had been searched; no target
+cell had. The bar and the predictions stay; these rules are added, and the reader enforces them.
+
+- **Shared sky.** Five pairs of places, not one, stand within reach of each other's cells at the epoch of the search,
+  and a family that spans both distances can follow the other place's target. A null cell whose middle lies within 60
+  arcsec of another place's target leaves the pool. Such cells of three places had been computed, and the log prints
+  the median and the largest S of a place without saying which cell it is.
+- **Few cells.** A place with fewer than 60 covered null cells is unread and leaves the pool. The fewest so far is 77.
+- **Coverage.** A target is covered in full and its null cells from one half up. If the scaled scores rise or fall with
+  coverage by more than 3 standard errors, the pool keeps the cells covered at 0.8 or more. In the 1,595 cells so far
+  the slope is 1.5 standard errors.
+- **Closed places.** `open` itself now stops when more than 5 places are unlike the others, leaves such places and
+  those with few cells closed, and wants the code committed as well as the tables.
+- **The target's grid** was 36 arcsec in half-width and is 40. The cut of 36 is an odd number of weight blocks, and a
+  first index halfway between two blocks then rounded to another block than in the whole search.
+- **What a failure means.** S-1: a bar below 4.5 or above 7.5 refutes the design's Gumbel law and not the pass, which
+  counts cells. S-3: the depth of this stage is then the one the injections give, at nine places, and the limits from
+  metadata are withdrawn for the others.
+- **Injections share a seed.** The nine places take the same registered draw of cells, offsets and rates, in different
+  images. The nine depths test nine fields and one set of tracks.
 
 ## Masked pixels in the cutouts, 2026-12-29T02:43Z
 
@@ -75,4 +98,5 @@ gives 15. No target cell was computed. The predictions and the rule stay as they
   2,112 carry such a band, of up to 71 percent of the image.
 - **After it** the three places give an expected S of 14.6, 15.9 and 24.6 and null medians of 6.16, 6.57 and 6.96.
 
-The cutout probe of 101 pixels had compared equal to its quadrant because it held no masked pixel.
+The cutout probe of 101 pixels had compared equal to its quadrant because it held no masked pixel. A later audit of
+3,851 cutouts finds the band in 3,848, never wider than 0.5001, and no masked pixel in the other three.
