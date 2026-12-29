@@ -36,8 +36,12 @@ with a gap of 1.44 days.
 
 ## Checks
 
-- The script of the prediction's commit reran the read square before the record: 155 s, and the retained
-  `gls-gap` array of sector 59 byte for byte (sha256 3f39de92...).
+- Before the record, `gls_forced_recovery.py tno2` at 47f4828e3 reran the read square: 155 s, and the retained
+  `gls-gap` array of sector 59 byte for byte (sha256 3f39de92...). That script, `tno2_forced_recovery.py` and
+  the package under `gororoba_quantum/` are the same files at c07b25c88, whose `gls` subcommand calls them.
+- The read pixels of this CCD are the square at (943, 1362) and two strips of the cross-sector search, FFI rows
+  1490 to 1627 over columns 1208 to 1726 and rows 1492 to 1739 over all columns. The record gives the second
+  alone; field 1 ends at row 1341, below both.
 - `post_gap_fresh_fields.py --self-test` passes, and 22 one-line mutants of the screen, the share, the freshness
   rule and the moved table each fail it ([review record](../../archive/reviews/strap-distance/reconciliation.md)).
 - `screen ... --check` and `share ... --check` reproduce both verdict records from the retained
@@ -52,8 +56,10 @@ with a gap of 1.44 days.
 - **The decay after the gap repeats bin for bin.** The offset medians of the ten bins after the gap are -3.53,
   -3.39, -2.64, -1.86, -1.20, -1.00, -0.68, -0.57, -0.37, -0.23 in field 1 and -3.12, -3.02, -2.45, -1.62, -1.08,
   -0.94, -0.61, -0.53, -0.30, -0.11 in the read square (`gls-bins/tno2-59-gls-gap.npz`). Two squares with other
-  stars, 160 rows apart on the same columns, give one profile, which is what a cause that follows the columns and
-  the time since the gap predicts, and what a cause in the stars of one square does not.
+  stars, 160 rows apart on the same columns, give one profile, which a cause in the stars of one square does not
+  predict. A cause that follows the columns predicts it, and so does scattered light that covers this part of the
+  CCD after the gap whatever the column: the two squares share their columns, so they do not tell those apart. A
+  field on the same rows far from every listed column would.
 - **The reverse track scores +38.35.** Its bins 88 to 92 hold +5.7 to +6.5 each and its first bins after the gap
   hold -4.9. hypothesis: the reverse track moves toward higher columns, from about 969.7 at the gap to about 971.5
   to 973 at bins 88 to 92 (from the linear path of the forward track, not from its own positions), so it rides
@@ -68,6 +74,9 @@ with a gap of 1.44 days.
 - The remedy to test on unread fields is one that drops or models the bins after the gap, or takes a column
   profile away, each with an injected source to measure the signal it costs. Fields 2 to 14 of the prediction
   remain unread for that test and for the other strap groups.
+- The list of 14 holds no field far from a listed column. That control, and the raw column profile of field 1
+  (`post_gap_patches.py columns` on tiles already fetched), each under a prediction of its own, separate a strap
+  band from scattered light across the CCD.
 
 ## Replay
 
