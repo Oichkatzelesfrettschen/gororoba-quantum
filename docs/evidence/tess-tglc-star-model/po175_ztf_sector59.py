@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "gororoba_quantum")]
 import blind_s19_ccd3_ztf_stack as zs  # noqa: E402
+import qrng_seeds  # noqa: E402
 
 BODY = "2018 PO175"
 T0 = 2923.2  # JD - 2457000, the middle of sector 59
@@ -340,8 +341,6 @@ def inject_cmd(out: Path, work: Path, seed: int, source: str) -> None:
         rows += [{k: round(v, 4) for k, v in {**b, "S": float(s)}.items()} for b, s in zip(planted, best, strict=True)]
         print(MAGNITUDES[index], np.quantile(best, [0.05, 0.5, 0.95]).round(2), flush=True)
     write_table(out / "injections.tsv", rows)
-    import qrng_seeds
-
     script = "docs/evidence/tess-tglc-star-model/po175_ztf_sector59.py"
     record = {"seed": seed, "seed_source": qrng_seeds.seed_record(script, "--seed", "po175-ztf-sector59", source)}
     (out / "injections.json").write_text(json.dumps(record, indent=1) + "\n")
@@ -396,7 +395,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     for name in ("--work", "--calib", "--wide"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--seed")
+    qrng_seeds.add_seed_argument(parser, "--seed", help="qrng:<draw>#<index>, for inject")
     args = parser.parse_args()
     if args.stage == "place":
         place_cmd(args.calib, args.wide, args.out)
@@ -405,9 +404,7 @@ def main() -> None:
             args.out, args.work
         )
     elif args.stage == "inject":
-        import qrng_seeds
-
-        inject_cmd(args.out, args.work, qrng_seeds.resolve(args.seed, ROOT)[0], args.seed)
+        inject_cmd(args.out, args.work, args.seed, args.seed_source)
     else:
         found = judge(args.out)
         stored = args.out / "verdict.json"
