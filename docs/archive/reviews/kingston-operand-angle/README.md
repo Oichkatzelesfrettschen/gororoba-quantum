@@ -36,3 +36,10 @@ asked for changes.
 | The job without an echo is not mentioned | stated as left out |
 | The record is not bound to the runner image; the power record has no gate | the record is bound; the power record is replayed by hand, as that of the echo search |
 | A frequency shift during the gate reads the same as the phase | stated |
+
+## Hosted Codex round, on fc0e7d83b
+
+| Finding | Disposition |
+|---|---|
+| None of seven does not refute a prediction for eight placements while the eighth is declared unreadable | confirmed; the README calls the prediction unresolved |
+| The placements ran one after another | they run through `parallel.ordered_map`; the record keeps its bytes |

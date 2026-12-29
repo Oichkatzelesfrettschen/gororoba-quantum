@@ -61,9 +61,9 @@ earlier, in another calibration. The [prediction](PREDICTION_operand.md) was com
 counts; the jobs had been read before, so the search is exploratory. The
 [review record](../../archive/reviews/kingston-operand-angle/README.md) lists what readers found.
 
-**Result: none of the seven placements that the rule reads carries one angle, and the prediction of one or two of eight
-is refuted** ([`result_operand.json`](result_operand.json)). The eighth, 105, is left out for its low contrast; its
-numbers would fail too.
+**Result: none of the seven placements that the rule reads carries one angle. The prediction of one or two of eight stays
+unresolved** ([`result_operand.json`](result_operand.json)). The eighth, 105, is left out for its low contrast, and it
+could be the one. Its numbers do not point that way, but the rule lets them decide nothing.
 
 | Placement, by center | Variance of the shifts | R2 on operands left out | R2 on the earlier job |
 |---|---:|---:|---:|

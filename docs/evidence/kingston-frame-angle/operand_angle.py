@@ -340,7 +340,8 @@ def record() -> dict[str, Any]:
     centers = list(layouts(SEARCH[0]))
     if any(layouts(run)[c] != layouts(SEARCH[0])[c] for run in (*SEARCH, *TWIRLED, TRANSFER) for c in centers):
         raise ValueError("the jobs use different placements")
-    out = {f"center {c}": placement(c) for c in centers}
+    rows = parallel.ordered_map(placement, centers, min_items=1)
+    out = {f"center {c}": row for c, row in zip(centers, rows, strict=True)}
     runs = {
         r: hashlib.sha256((LIVE / r / "collect.json").read_bytes()).hexdigest() for r in (*SEARCH, TRANSFER, *TWIRLED)
     }
