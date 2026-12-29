@@ -6,7 +6,7 @@ Each finding was recomputed before it changed anything.
 
 | Finding | Disposition |
 |---|---|
-| S falls with coverage above the cut, by 0.13, and the tile means span 0.54 | survives: both stated; `tail.txt` holds the counts at cuts of 0.3 and 0.4, the tile means and a count on each tile's own scale |
+| S falls with coverage above the cut, by 0.13, and the tile means span 0.54 | survives for the tiles: `tail.txt` holds their means and the counts at cuts of 0.3 and 0.4; the dependence on coverage was stated and then withdrawn, see the second reader |
 | Fits on the offset cells alone set bars that 0 and 1 cells pass | survives: in `tail.txt` and the results; they err on the safe side |
 | The verdict counts the 80 cells the fits were made on, and the unseen 493 are unread | survives: stated; the design registers the count over all covered cells |
 | The weight floor follows the center of each grid | survives: stated as an untested contribution and as a need of the pooled stack |
@@ -23,3 +23,17 @@ Each finding was recomputed before it changed anything.
 | The rank bar takes the fifth highest cell and should take the sixth | refuted: a score just above the fifth has p = 5 / 574 = 0.0087, one above the sixth 6 / 574 = 0.0105 |
 | The README says five checks precede a fetch, and frame tables were read before | survives: a request for images |
 | Tests miss the shift, the unequal blocks and the depth tables | survives for the shift and the scale, now tested; boundary for the depth tables, whose frame tables stay outside the tree and are bound by sha256 |
+
+## Second reader (`opencode-go/deepseek-v4.1-flash`, high, on `6c4d3d755`)
+
+| Finding | Disposition |
+|---|---|
+| The dependence on coverage is an effect of the tiles: on each tile's own scale 3 and 6 cells pass at every cut | survives, and is the best finding of the review: recomputed, now in `tail.txt`, and the text is rewritten |
+| Offset-only fits are refuted, so the verdict rests on pooling the reversed cells | survives: stated as one of four weaknesses; the registered fit stays |
+| The analysis of variance at p = 0.01 does not reproduce | survives: its blocks crossed the edges of tiles; aligned blocks give a ratio of 5.1 at 9 and 58, now computed by the script |
+| Three hits are not the lowest count that passes, since 2 in one block pass | survives: the claim is replaced by the rule's dependence on clustering |
+| Three places with nights of 166 to 168 images were left out | survives: added |
+| T-1b brackets what the first control showed | survives: the record already calls it no independent test |
+| Four tile centers are covered below half, not three | survives |
+| D-1's sentence lost its condition on the path | survives: restored |
+| The night cap, sizes by date, the far family, the floor and the contamination flag come before a fetch | boundary: listed as open work of the stack that would read the images |

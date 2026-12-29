@@ -47,7 +47,7 @@ COVERED = 0.5
 LEVEL = 0.01
 LEAST = 500
 BODY_S = 10.4
-CUTS = (0.3, 0.4)
+CUTS = (0.4, 0.3)
 CONTROLS = {"east": (1, 0), "north": (0, 1)}
 
 
@@ -175,27 +175,52 @@ def read_stage(rows: list[dict[str, str]]) -> str:
             *verdict({k: v for k, v in score.items() if share[k] >= cut}, first),
         ]
     lines += ["exploratory, both fits on the 80 offset cells alone", *verdict(kept, first[:80])]
-    lines += own_scale(kept, first)
+    lines.append("exploratory, by tile: covered cells, mean, sd")
+    for tile, members in by_tile(kept).items():
+        values = list(members.values())
+        lines.append(f"  {tile}: {len(values)}, {statistics.mean(values):.2f}, {statistics.stdev(values):.2f}")
+    lines += [f"  {tile_spread(kept)}", "exploratory, each cell on the scale of its own tile without itself"]
+    for cut in (COVERED, *CUTS, 0.0):
+        lines.append(f"  covered at {cut}: {own_scale({k: v for k, v in score.items() if share[k] >= cut}, first)}")
     top = sorted(kept.values())[-(len(kept) // 100) :]
     lines.append(f"rank bar at {LEVEL} of all covered cells: {top[0]:.3f}; highest cell {top[-1]:.3f}")
     return "\n".join(lines) + "\n"
 
 
-def own_scale(kept: dict[tuple[int, int], float], first: list[float]) -> list[str]:
+def by_tile(cells: dict[tuple[int, int], float]) -> dict[tuple[int, int], dict[tuple[int, int], float]]:
+    out: dict[tuple[int, int], dict[tuple[int, int], float]] = {}
+    for (i, j), v in cells.items():
+        out.setdefault(((i + stack.CELLS) // SIDE, (j + stack.CELLS) // SIDE), {})[i, j] = v
+    return out
+
+
+def own_scale(cells: dict[tuple[int, int], float], first: list[float]) -> str:
     """Exploratory: each cell on the scale of its tile's other cells, against the two bars on the scale of the first."""
-    lines, over = ["exploratory, by tile: cells, mean, sd"], dict.fromkeys(bars(first), 0)
     middle, spread = statistics.mean(first), statistics.stdev(first)
-    for tile in ((0, 0), *TILES):
-        some = [v for (i, j), v in kept.items() if i in span(tile[0]) and j in span(tile[1])]
-        lines.append(f"  {tile}: {len(some)}, {statistics.mean(some):.2f}, {statistics.stdev(some):.2f}")
+    scaled_bars = {name: (bar - middle) / spread for name, bar in bars(first).items()}
+    over = dict.fromkeys(scaled_bars, 0)
+    for some in (list(tile.values()) for tile in by_tile(cells).values()):
         for k, v in enumerate(some):
             rest = some[:k] + some[k + 1 :]
             scaled = (v - statistics.mean(rest)) / statistics.stdev(rest)
-            for name, bar in bars(first).items():
-                over[name] += scaled > (bar - middle) / spread
-    counts = ", ".join(f"{count} above the {name} bar" for name, count in over.items())
-    lines.append(f"  each cell on the scale of its own tile without itself: {counts}, of {len(kept)}")
-    return lines
+            for name, bar in scaled_bars.items():
+                over[name] += scaled > bar
+    return ", ".join(f"{count} above the {name} bar" for name, count in over.items()) + f", of {len(cells)}"
+
+
+def tile_spread(cells: dict[tuple[int, int], float]) -> str:
+    """Exploratory: the variance ratio of the tiles' means, whose units are the means of 3 by 3 blocks inside a tile."""
+    groups = []
+    for tile in by_tile(cells).values():
+        blocks: dict[tuple[int, int], list[float]] = {}
+        for (i, j), v in tile.items():
+            blocks.setdefault(((i + stack.CELLS) // 3, (j + stack.CELLS) // 3), []).append(v)
+        groups.append([statistics.mean(b) for b in blocks.values()])
+    count = sum(map(len, groups))
+    grand = sum(map(sum, groups)) / count
+    between = sum(len(g) * (statistics.mean(g) - grand) ** 2 for g in groups) / (len(groups) - 1)
+    within = sum((v - statistics.mean(g)) ** 2 for g in groups for v in g) / (count - len(groups))
+    return f"variance ratio of the tile means {between / within:.2f} at {len(groups) - 1} and {count - len(groups)}"
 
 
 def table(rows: list[dict[str, str]]) -> str:

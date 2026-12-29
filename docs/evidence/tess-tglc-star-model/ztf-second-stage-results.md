@@ -17,24 +17,30 @@ exploratory: no prediction record fixed them. Check 1 reads retained images unde
 
 ## What each outcome carries
 
-- **Check 1** leaves both fits standing and gives neither a bar. The rule is weak: for independent cells it refutes a
-  tail twice as heavy as the fit in about a third of cases, and a true fit in 8 percent, nearly all of them from
-  below. The exponential's 3 cells are the lowest count that passes. The 573 cells include the 80 offset cells that
-  both fits were made on, as the design counts them; the 493 others hold 2 and 6 cells above the bars and are too few
-  for a reading. Fits on those 80 offset cells alone set higher bars, 8.48 and 8.34, with 0 and 1 cells above: they
-  err on the safe side. The highest covered cell reads 8.46, under the bars of 8.9 to 9.1 that the fits put at 0.05 /
-  142 and far under the body's 12.29. A rank bar over the 573 cells is 8.25 at p = 0.01. One place carries all of
-  this; the cells of a second one were not computed.
-- **The verdict holds for well-covered cells alone** (exploratory, in [tail.txt](ztf-second-stage/tail.txt)). The cut of
-  0.5 in coverage was fixed before any score. With cells down to 0.3 the Gumbel fit is refuted, 21 of 737 above its bar
-  where 7.4 are expected; the sd of S is 0.49 for cells covered below 0.5 and 0.35 above. Above the cut
-  coverage still counts: S averages 7.36 in the 105 cells covered at 0.8 or more and 7.23 in the 468 others. The
-  search's weight floor may add to this (not tested), since it is a quarter of the weight at the center of each grid and
-  three tiles have thinly covered centers. A pool of null cells needs the same cut and one floor.
-- **The null level changes over the sky of one place** (exploratory). The ten tiles of 11 arcmin have means from 7.11 to
-  7.65. An analysis of variance over blocks of 3 by 3 cells gives p = 0.01 for equal means, computed once and not
-  retained. Scaled by the other cells of its own tile, 3 and 6 of the 573 cells pass the two bars, against 5.7. So a
-  place's nulls have to come from the sky next to it, as the 9 by 9 grid's do.
+- **Check 1** leaves both fits standing and gives neither a bar. It is a weak check, for four reasons.
+  - For independent cells the rule refutes a tail twice as heavy as the fit in about a third of cases, and a true fit in
+    8 percent, nearly all of them from below. Its error grows with the hits it counts and with their clustering, so 2
+    hits in one block would pass and 2 apart would not.
+  - The 573 cells include the 80 offset cells that both fits were made on, as the design counts them. The 493 others
+    hold 2 and 6 cells above the bars and are too few for a reading.
+  - The verdict rests on the 81 reversed cells in the fits, which run lower than the offset cells. Fits on the 80 offset
+    cells alone set bars of 8.48 and 8.34, and with 0 and 1 cells above them the rule refutes both: they are too high, the
+    safe side for a bar.
+  - One place carries all of this; the cells of a second one were not computed.
+
+  The highest covered cell reads 8.46, under the bars of 8.9 to 9.1 that the fits put at 0.05 / 142 and far under the
+  body's 12.29. A rank bar over the 573 cells is 8.25 at p = 0.01.
+- **The null level changes over the sky of one place** (exploratory, in [tail.txt](ztf-second-stage/tail.txt)). The ten
+  tiles of 11 arcmin have means from 7.11 to 7.65. Between tiles the means of 3 by 3 blocks vary 5.1 times as much as
+  within them (9 and 58 degrees of freedom, p below 0.001 if blocks were independent). So a place's nulls have to come
+  from the sky next to it, as the 9 by 9 grid's do.
+- **On the scale of its own tile, no cut in coverage changes the tail** (exploratory). The registered cut of 0.5 was fixed
+  before any score, and on the scale of the first grid it matters: with cells down to 0.3 the Gumbel fit is refuted, 21 of
+  737 above its bar where 7.4 are expected. Scaled by the other cells of its own tile, 3 and 6 cells pass the two bars
+  at every cut, of 573 as of all 809. The excess belongs to tiles that read high, above all the one at (-1, -1). An
+  earlier form of this text gave it to coverage. Two things may raise such a tile and are not told apart: its sky, and
+  the search's weight floor, a quarter of the weight at the center of each grid; four tiles have centers covered
+  below half.
 - **S depends on where the noise blocks fall.** The stack measures noise in blocks of 32 pixels counted from each crop's
   corner, so the same cell on a grid moved by 72 arcsec reads differently, by 0.15 (sd) over 71 cells and by 0.36 at
   most, on each of two moves. With the corners pinned the difference of fixed tracks is 0.000 (exploratory, script not
@@ -132,15 +138,15 @@ One frame-table query a place, for all 119, under
 | The first rule: bar 9.96, no cap | 63 | 45 | 108 |
 | Trial distance of 60 au or less, in reach | | | 27 of 36 |
 
-- **D-1 holds.** Both control places return the images of their tracked tables: 52 r and 46 g, and 221 r and 43 g,
-  none alone on either side.
+- **D-1 holds.** Both control places return the images of their tracked tables that hold the path at the place's own
+  trial distance: 52 r and 46 g, and 221 r and 43 g, none alone on either side.
 - **D-2 holds:** 99 of 119 against 95, and 97 of the 117 whose answer was not known before. The design closes the line
   below 60, so it stays open.
 - **The margin is no wider than the predictor's error.** The predictor lands within 0.05 mag of the injections on four
   stacks. Moved by that much, the count is 93 or 106 (exploratory). The line stays open either way; the forecast of 95
   would not.
-- **The cap now carries weight it was not tested for.** 80 places have a night of more than six images. The cap rests
-  on a night of 166; 51 places have their fullest night between 8 and 165 images and 7 at 202 or 203.
+- **The cap now carries weight it was not tested for.** 80 places have a night of more than six images, and the cap
+  rests on one night of 166. The fullest night holds 8 to 165 images at 51 places, 166 or 168 at 3, and 202 or 203 at 7.
 - In reach means that a body of r 21.8 on the track should pass the bar. It says nothing of a body being there.
 
 What the images would cost, for the forward tracks alone:

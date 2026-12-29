@@ -13,16 +13,16 @@ all covered cells without them
   gumbel: bar 8.184, 7 cells above, 5.7 expected, jackknife error 2.92: not refuted
 coverage 0.8 or more: 105 cells, mean 7.362, sd 0.318
 coverage 0.5 to 0.8: 468 cells, mean 7.233, sd 0.346
-exploratory, cells covered at 0.3
-  exponential: bar 8.266, 12 cells above, 7.4 expected, jackknife error 4.33: not refuted
-  gumbel: bar 8.184, 21 cells above, 7.4 expected, jackknife error 6.41: refuted
 exploratory, cells covered at 0.4
   exponential: bar 8.266, 9 cells above, 6.8 expected, jackknife error 3.20: not refuted
   gumbel: bar 8.184, 16 cells above, 6.8 expected, jackknife error 5.06: not refuted
+exploratory, cells covered at 0.3
+  exponential: bar 8.266, 12 cells above, 7.4 expected, jackknife error 4.33: not refuted
+  gumbel: bar 8.184, 21 cells above, 7.4 expected, jackknife error 6.41: refuted
 exploratory, both fits on the 80 offset cells alone
   exponential: bar 8.480, 0 cells above, 5.7 expected, jackknife error 0.00: refuted
   gumbel: bar 8.337, 1 cells above, 5.7 expected, jackknife error 1.00: refuted
-exploratory, by tile: cells, mean, sd
+exploratory, by tile: covered cells, mean, sd
   (0, 0): 80, 7.37, 0.31
   (-1, 0): 81, 7.32, 0.31
   (1, 0): 81, 7.14, 0.25
@@ -33,5 +33,10 @@ exploratory, by tile: cells, mean, sd
   (-1, -1): 27, 7.65, 0.39
   (0, -1): 30, 7.46, 0.29
   (1, -1): 27, 7.21, 0.38
-  each cell on the scale of its own tile without itself: 3 above the exponential bar, 6 above the gumbel bar, of 573
+  variance ratio of the tile means 5.10 at 9 and 58
+exploratory, each cell on the scale of its own tile without itself
+  covered at 0.5: 3 above the exponential bar, 6 above the gumbel bar, of 573
+  covered at 0.4: 3 above the exponential bar, 6 above the gumbel bar, of 682
+  covered at 0.3: 3 above the exponential bar, 6 above the gumbel bar, of 737
+  covered at 0.0: 3 above the exponential bar, 6 above the gumbel bar, of 809
 rank bar at 0.01 of all covered cells: 8.251; highest cell 8.461

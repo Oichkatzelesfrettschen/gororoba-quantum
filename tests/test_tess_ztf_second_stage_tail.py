@@ -59,8 +59,19 @@ class Tail(unittest.TestCase):
             (i, j): 7.0 + 0.1 * ((i + j) % 2) for t, u in ((0, 0), *zt.TILES) for i in zt.span(t) for j in zt.span(u)
         }
         kept[0, 0] = 9.0
-        line = zt.own_scale(kept, FIRST)[-1]
-        self.assertIn("1 above the exponential bar, 1 above the gumbel bar", line)
+        self.assertIn("1 above the exponential bar, 1 above the gumbel bar", zt.own_scale(kept, FIRST))
+
+    def test_the_variance_ratio_sees_a_raised_tile_alone(self) -> None:
+        flat = {
+            (i, j): 7.0 + 0.1 * ((j + 4) // 3 % 3)
+            for t, u in ((0, 0), *zt.TILES)
+            for i in zt.span(t)
+            for j in zt.span(u)
+        }
+        raised = {k: v + (k[0] > zt.stack.CELLS) for k, v in flat.items()}
+        ratio = [float(zt.tile_spread(cells).split()[6]) for cells in (flat, raised)]
+        self.assertLess(ratio[0], 0.01)
+        self.assertGreater(ratio[1], 50.0)
 
 
 if __name__ == "__main__":
