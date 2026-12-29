@@ -100,3 +100,8 @@ place of each CCD with the tracked frame tables of their earlier stacks.
 - The four bars, mean + 6.1 sd of each stack's offset cells, are now lines of `checks.txt`: 9.26, 9.81, 10.21, 10.40.
 - `depth` prints the count under each rule this record has held: the bar 10.4 and 10.2 with the cap, and 9.96 without.
   It exits 1 when the images of a control differ.
+
+## Outcome, 2026-12-28T23:58Z
+
+D-1 holds: both controls give the images of their tracked tables. D-2 holds: 99 of 119 places are in reach at the bar of
+10.4 with the cap, 101 at 10.2 and 108 under the first rule. [The results](ztf-second-stage-results.md) hold the rest.

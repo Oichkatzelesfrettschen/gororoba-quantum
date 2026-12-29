@@ -95,9 +95,33 @@ the table does not count, and the far family ends at 130 au, which clips the dis
 **The archive cuts difference images.** One request for 101.2 arcsec of an image the CCD 3 stack used returned 69,120
 bytes, 101 by 101 pixels, and every pixel equals the retained quadrant's. The PSF file has the pinned sha256.
 
+## Reach of one season
+
+One frame-table query a place, for all 119, under
+[PREDICTIONS-ztf-second-stage-depth.md](PREDICTIONS-ztf-second-stage-depth.md). The tables are
+`depth-ccd3.tsv` and `depth-ccd4.tsv` in [ztf-second-stage](ztf-second-stage).
+
+| | CCD 3 | CCD 4 | Both |
+|---|---|---|---|
+| Places in reach at r 21.8, bar 10.4, six images a night | 58 of 70 | 41 of 49 | 99 of 119 |
+| The same at the bar of 10.2 | 59 | 42 | 101 |
+| The first rule: bar 9.96, no cap | 63 | 45 | 108 |
+| Trial distance of 60 au or less, in reach | | | 27 of 36 |
+| Forward cutouts of the places in reach, sized by date | | | 64.8 GB |
+| The same for the 27 | | | 18.2 GB |
+
+- **D-1 holds.** Both control places return the images of their tracked tables: 52 r and 46 g, and 221 r and 43 g,
+  none alone on either side.
+- **D-2 holds:** 99 of 119 against 95, and 97 of the 117 whose answer was not known before. The design closes the line
+  below 60, so it stays open.
+- **The margin is no wider than the predictor's error.** The predictor lands within 0.05 mag of the injections on four
+  stacks. Moved by that much, the count is 94 or 106 (exploratory). The line stays open either way; the forecast of 95
+  would not.
+- **The cap now carries weight it was not tested for.** 80 places have a night of more than six images, and 51 one of 8
+  to 165, the range where the cap rests on no stack.
+- In reach means that a body of r 21.8 on the track should pass the bar. It says nothing of a body being there.
+
 ## Open
 
-- The reach of one season at the 119 places, under the revised
-  [PREDICTIONS-ztf-second-stage-depth.md](PREDICTIONS-ztf-second-stage-depth.md). The archive's table service failed on
-  the first queries of 2026-12-28 and answers slowly since; no limit has been computed from a new table.
+- The images of the places in reach, which need the owner's approval under a byte bound.
 - Check 1, which reads retained quadrants on a card.
