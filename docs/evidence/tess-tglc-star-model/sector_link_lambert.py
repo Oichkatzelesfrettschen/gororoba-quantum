@@ -70,6 +70,59 @@ def apart(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.asarray(np.linalg.norm(a - b, axis=-1) / np.linalg.norm(b, axis=-1))
 
 
+def integrated(task: tuple[np.ndarray, np.ndarray, float]) -> np.ndarray:
+    """The place on an orbit after an arc by numerical integration, which neither solver uses."""
+    from scipy.integrate import solve_ivp
+
+    r, v, arc = task
+
+    def pull(_: float, y: np.ndarray) -> np.ndarray:
+        return np.r_[y[3:], -sector_link.GM * y[:3] / np.linalg.norm(y[:3]) ** 3]
+
+    end: np.ndarray = solve_ivp(pull, (0.0, arc), np.r_[r, v], method="DOP853", rtol=1e-13, atol=1e-16).y[:3, -1]
+    return end
+
+
+def at_best(task: tuple[np.ndarray, np.ndarray, str]) -> np.ndarray:
+    """Chi-square by both solvers at the orbit that the linker finds with its own; NaN for a pair without one."""
+    lines, rates, other = task
+    both = (control.sectors()["19"], control.sectors()[other])
+    out = []
+    with np.errstate(all="ignore"):
+        chi, x = sector_link.link(lines, rates, control.HAN, both, control.LEVEL)
+        for solver in (OWN, adam):
+            sector_link.lambert = solver
+            miss = (sector_link.motions(x, lines, both) - rates) / control.HAN
+            out.append(np.where(np.isfinite(chi), (miss * miss).sum(-1), np.nan))
+    sector_link.lambert = OWN
+    return np.stack(out, 1)
+
+
+def after() -> list[str]:
+    """Two checks added once the first table was read: which solver holds the orbit, and whether both agree where the
+    linker ends."""
+    text = []
+    r, v = limits()
+    for arc in ARCS:
+        end = np.array(parallel.ordered_map(integrated, [(a, b, arc) for a, b in zip(r, v, strict=True)]))
+        dt = np.full(len(r), arc)
+        turn = np.degrees(np.arctan2(np.linalg.norm(np.cross(r, end), axis=1), (r * end).sum(1)))
+        for name, solver in (("the linker's", OWN), ("ADAM Core's", adam)):
+            off = apart(solver(r, end, dt), v)
+            far = off > 1e-6
+            last = f", their arcs at most {turn[far].max():.5f} degrees" if far.any() else ""
+            head = f"added: integrated limit orbits, {arc:.0f} days, {name} velocity"
+            text.append(f"{head}, {far.sum()} above 1e-6{last}\t{len(r)}\t{off.max():.1e}")
+    for other in control.PAIRS:
+        u, m = (s[::STRIDE] for s in control.pair_sets(other)[0]["same body"])
+        tasks = [(u[i : i + 20], m[i : i + 20], other) for i in range(0, len(u), 20)]
+        chi = np.concatenate(parallel.ordered_map(at_best, tasks, min_items=2)).T
+        held = np.isfinite(chi[0])
+        gap = np.abs(chi[0] - chi[1])[held].max()
+        text.append(f"added: sector {other}, same body, chi-square at the linker's orbit\t{held.sum()}\t{gap:.1e}")
+    return text
+
+
 def linked(task: tuple[np.ndarray, np.ndarray, str, bool]) -> np.ndarray:
     """Chi-square of each pair with one of the two solvers."""
     lines, rates, other, own = task
@@ -123,11 +176,11 @@ def table() -> str:
             tasks = [(u[i : i + 20], m[i : i + 20], other, own) for own in (True, False) for i in range(0, len(u), 20)]
             chi = np.concatenate(parallel.ordered_map(linked, tasks, min_items=2)).reshape(2, -1)
             ours, theirs = chi < control.LEVEL
-            low = (chi < 10).any(0)
-            most = f"{np.abs(chi[0] - chi[1])[low].max():.1e}" if low.any() else "none"
+            low = chi[:, (chi < 10).any(0)]
+            most = f"{np.abs(low[0] - low[1]).max():.1e}" if low.size else "none"
             name = f"links, sector {other}, {kind}"
             text.append(f"{name}: {ours.sum()} and {theirs.sum()}, {(ours != theirs).sum()} differ\t{len(u)}\t{most}")
-    return "\n".join(text) + "\n"
+    return "\n".join(text + after()) + "\n"
 
 
 def main(argv: list[str]) -> int:
