@@ -4041,16 +4041,16 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 910,
-   "value": 36416,
+   "index": 921,
+   "value": 27695,
    "script": "scripts/iqm_idle_neighbor_case.py",
    "flag": "SEED",
    "experiment": "idle-neighbor-level2-garnet"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 911,
-   "value": 30889,
+   "index": 922,
+   "value": 57636,
    "script": "scripts/iqm_idle_neighbor_case.py",
    "flag": "PLAN_SEED",
    "experiment": "idle-neighbor-level2-garnet"

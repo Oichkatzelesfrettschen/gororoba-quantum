@@ -68,7 +68,7 @@ SIGMAS = 3.0
 LEAST_SWAP = 0.65  # least share that the half turn 12 moves
 MOST_CREDITS, OVERRUN = 9.0, 1.5
 DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json"
-SEED, PLAN_SEED = f"{DRAW}#910", f"{DRAW}#911"
+SEED, PLAN_SEED = f"{DRAW}#921", f"{DRAW}#922"
 TRIALS = 400
 QUESTION = (
     "After one CZ of the center of a Garnet star with one leaf, does the center sit in level 2 in the shots in which a "

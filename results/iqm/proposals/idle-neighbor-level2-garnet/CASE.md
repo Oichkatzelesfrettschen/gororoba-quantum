@@ -44,12 +44,12 @@ Share of 400 simulated jobs with the planted verdict, at m = 0.78:
 
 | Planted | Quiet | Shared errors that vary by 0.0015 between circuits |
 |---|---:|---:|
-| level 2, 0.006 of the shots | 1.00 | 0.99 |
-| level 2, 0.004 of the shots | 0.98 | 0.75 |
-| level 2, 0.002 of the shots | 0.47 | 0.07 |
+| level 2, 0.006 of the shots | 1.00 | 1.00 |
+| level 2, 0.004 of the shots | 0.98 | 0.79 |
+| level 2, 0.002 of the shots | 0.47 | 0.06 |
 | a pulse that fails, 0.006 of the shots | 1.00 | 1.00 |
-| a pulse that fails, 0.004 of the shots | 1.00 | 0.97 |
-| a pulse that fails, 0.002 of the shots | 0.86 | 0.34 |
+| a pulse that fails, 0.004 of the shots | 1.00 | 0.98 |
+| a pulse that fails, 0.002 of the shots | 0.85 | 0.30 |
 
 No simulated job named the other cause. Without a cause at most 0.0025 of the jobs get as far as "undecided" and none a cause.
 
