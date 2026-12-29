@@ -52,3 +52,18 @@ for strip in 59-1-4 59-1-3 73-1-3; do "$PYTHON" $S/po175_peak_shape.py read --ca
 "$PYTHON" $S/po175_peak_shape.py judge --out $OUT
 "$PYTHON" $S/po175_peak_shape.py check --out $OUT
 ```
+
+## Amendment after the first run and its review
+
+The first run gave areas of 0.26 for the bin scatter and 0.24 for the width, and called both evidence beyond the height. A reviewer showed that the first is an artifact: the scatter was divided by the square of the controls' spread, and a cut on z selects maps
+whose spread is small. The readings are redone on the same maps. This is a repair and no fresh test.
+
+- The two dispersions carry no spread of the controls. Scores have the controls' mean taken off.
+- Each planted source is paired once.
+- Every map is planted, half with the filter's blur (sigma 0.80 px) and half with the blur of real stars. The median core of 54 isolated stars on 59-1-4 has sigma 0.69 px, and the Gaussian core holds 79 percent of their light.
+
+| ID | Predicted | Against it |
+|---|---|---|
+| H-4 | both dispersions fall inside the band of no difference, at either blur | either outside |
+| H-5 | the width still lies outside the band, and plants with the blur of stars are no wider than those at 0.80 px | inside the band; or wider |
+| H-6 | the peak is at least as wide as 95 percent of the plants of z 4.2 to 4.8, at either blur | narrower than that |

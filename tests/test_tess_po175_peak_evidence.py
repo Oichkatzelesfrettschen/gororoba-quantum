@@ -39,7 +39,7 @@ def steady(drift: float, width: float = 1.3, off: tuple[int, int] = (0, 0)) -> t
 class ReadingTest(unittest.TestCase):
     def test_a_steady_source_on_the_track(self) -> None:
         images, track, times = steady(0.0)
-        found = shape.readings(images, track, times, np.zeros(2), np.arange(len(track)), 1.0)
+        found = shape.readings(images, track, times, np.zeros(2), np.arange(len(track)), (0.0, 1.0))
         # Half a pixel at the ends rounds to the same pixels, so it ties.
         self.assertLessEqual(found["drift_px"], 0.5)
         self.assertEqual(found["drift_gain"], 0.0)
@@ -49,7 +49,7 @@ class ReadingTest(unittest.TestCase):
 
     def test_a_drifting_source_is_found_at_its_drift(self) -> None:
         images, track, times = steady(3.0)
-        found = shape.readings(images, track, times, np.zeros(2), np.arange(len(track)), 1.0)
+        found = shape.readings(images, track, times, np.zeros(2), np.arange(len(track)), (0.0, 1.0))
         self.assertAlmostEqual(found["drift_px"], 3.0, delta=0.75)
         self.assertGreater(found["drift_gain"], 0.0)
 
@@ -57,9 +57,28 @@ class ReadingTest(unittest.TestCase):
         images, track, times = steady(0.0)
         dark = images.flat.reshape(images.shape).copy()
         dark[40:] = 1j
-        found = shape.readings(mn.Images(dark.reshape(-1), images.shape), track, times, np.zeros(2), np.arange(80), 1.0)
+        found = shape.readings(
+            mn.Images(dark.reshape(-1), images.shape), track, times, np.zeros(2), np.arange(80), (0.0, 1.0)
+        )
         self.assertGreater(found["segment_dispersion"], 1.0)
         self.assertGreater(found["bin_dispersion"], 0.1 / ps.kappa())
+
+    def test_the_dispersions_do_not_follow_the_spread_of_the_controls(self) -> None:
+        # A high z selects maps with a small spread, so a reading divided by it would differ by selection alone.
+        images, track, times = steady(3.0)
+        first, second = (
+            shape.readings(images, track, times, np.zeros(2), np.arange(len(track)), (0.0, sd)) for sd in (1.0, 0.5)
+        )
+        for name in ("bin_dispersion", "segment_dispersion", "shape_width", "drift_px"):
+            self.assertEqual(first[name], second[name])
+        self.assertAlmostEqual(second["height"], 2 * first["height"])
+
+    def test_pairs_use_each_planted_source_once(self) -> None:
+        planted = [{"zmax": z} for z in (3.5, 3.9, 4.0, 5.0)]
+        found = shape.paired([{"zmax": z} for z in (3.9, 3.95, 4.1)], planted)
+        self.assertEqual(sorted(p["zmax"] for p in found), [3.5, 3.9, 4.0])
+        with self.assertRaises(ValueError):
+            shape.paired([{"zmax": 4.0}] * 5, planted)
 
     def test_the_area_counts_ties_half(self) -> None:
         self.assertEqual(shape.area(np.array([1.0, 2.0]), np.array([1.0, 2.0])), 0.5)

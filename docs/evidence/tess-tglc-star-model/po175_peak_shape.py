@@ -26,20 +26,29 @@ import po175_sector as ps  # noqa: E402
 
 LEAST_Z = 3.5
 PLANT_FLUX = 0.55  # e/s: heights of 3.5 to 4.5 are common to plants and chance maxima
-PLANT_EVERY = 2
+# Sigma of the planted blur in px: the filter's own, and the median core of 54 isolated stars on 59-1-4.
+BLURS = (0.80, 0.69)
 END_AXIS = np.arange(-4.0, 4.01, 0.5)  # px of drift at either end of the sector
 FADE_RING = 2.0
 SHAPE_AXIS = np.arange(-2.0, 2.01, 0.25)
 SHAPE_RADIUS = 1.75
 SEGMENTS = 6
+NEAR_PEAK = (4.2, 4.8)
 SECTORS = ("59-1-4", "73-1-3", "86-1-4")
 FEATURES = ("drift_px", "drift_gain", "fade", "bin_dispersion", "segment_dispersion", "shape_misfit", "shape_width")
 
 
 def readings(
-    images: mn.Images, track: np.ndarray, times: np.ndarray, at: np.ndarray, bins: np.ndarray, sd: float
+    images: mn.Images,
+    track: np.ndarray,
+    times: np.ndarray,
+    at: np.ndarray,
+    bins: np.ndarray,
+    controls: tuple[float, float],
 ) -> dict[str, float]:
-    """The readings of the point at on the bins of its map.  Scores are divided by the spread sd of the controls."""
+    """The readings of the point at on the bins of its map.  Scores are z against the mean and spread of the controls;
+    the two dispersions carry no spread, since a high z selects maps whose spread is small."""
+    mean, sd = controls
     kappa = ps.kappa()
 
     def pixels(path: np.ndarray, shifts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -49,7 +58,7 @@ def readings(
         return values.real.astype(float), values.imag.astype(float)
 
     def score(u: np.ndarray, w: np.ndarray) -> np.ndarray:
-        return np.asarray(u.sum(1) / np.sqrt(kappa * w.sum(1)) / sd)
+        return np.asarray((u.sum(1) / np.sqrt(kappa * w.sum(1)) - mean) / sd)
 
     u, w = (v[0] for v in pixels(track, np.zeros((1, 1, 2))))
     height = float(score(u[None], w[None])[0])
@@ -60,11 +69,10 @@ def readings(
     best = int(np.argmax(fading))
     ring = np.abs(np.hypot(*ends.T) - FADE_RING) < 0.26
     amplitude = u.sum() / w.sum()
-    spread = kappa * sd**2
-    steady = float(((u - amplitude * w) ** 2 / w).sum() / spread / (len(bins) - 1))
+    steady = float(((u - amplitude * w) ** 2 / w).sum() / kappa / (len(bins) - 1))
     blocks = np.array_split(np.arange(len(bins)), SEGMENTS)
     parts = [(u[b].sum(), w[b].sum()) for b in blocks]
-    segments = sum((a - amplitude * b) ** 2 / b for a, b in parts) / spread / (SEGMENTS - 1)
+    segments = sum((a - amplitude * b) ** 2 / b for a, b in parts) / kappa / (SEGMENTS - 1)
     shifts = np.stack(np.meshgrid(SHAPE_AXIS, SHAPE_AXIS), -1).reshape(-1, 2)
     shape = score(*pixels(track, shifts[:, None]))
     near = np.hypot(*shifts.T) <= SHAPE_RADIUS
@@ -91,17 +99,20 @@ class Reader:
     strip: mn.Strip
 
     def __call__(self, item: tuple[int, int, float, float, int]) -> list[dict[str, Any]]:
+        import blind_s19_cross_search as xs
+
         cx, cy, mean, sd, index = item
         work = mn.CropCenter(self.strip, np.zeros(0), ps.kappa())
         cube = self.strip.cube(work.box((cx, cy)))
         track, times = self.strip.track - self.strip.crop[:2], self.strip.times
         filtered = ps.Filter(cube, times)
         rows = []
-        for flux in (0.0, PLANT_FLUX) if index % PLANT_EVERY == 0 and (cx, cy) != (0, 0) else (0.0,):
-            here = cube
+        for flux in (0.0, PLANT_FLUX) if (cx, cy) != (0, 0) else (0.0,):
+            here, blur = cube, 0.0
             if flux:
+                blur = BLURS[index % len(BLURS)]
                 shift = ps.placement(index + 1)[1]
-                here = mn.plant(cube, track + shift, np.full(len(track), flux))
+                here = xs.gaussian_inject(cube, (track + shift)[None], flux, blur)
             images = mn.as_images(np.ascontiguousarray(filtered(here), dtype=np.float32))
             if (cx, cy) == (0, 0):
                 # the target's own controls; the null tables hold those of every other center
@@ -112,9 +123,9 @@ class Reader:
             z = (raw - mean) / sd
             peak = ps.fit_peak(z)
             on_track = float(z[int(np.argmin(np.hypot(*ps.GRID.T)))])
-            row = {"strip": self.strip.name, "cx": cx, "cy": cy, "flux": flux, "zmax": peak["zmax"]}
+            row = {"strip": self.strip.name, "cx": cx, "cy": cy, "flux": flux, "blur": blur, "zmax": peak["zmax"]}
             row |= {"gx": peak["peak"][0], "gy": peak["peak"][1], "edge": int(peak["edge"]), "on_track": on_track}
-            found = readings(images, track, times, np.array(peak["peak"]), bins, sd)
+            found = readings(images, track, times, np.array(peak["peak"]), bins, (mean, sd))
             rows.append({**row, **{k: round(v, 6) for k, v in found.items()}})
         return rows
 
@@ -143,9 +154,14 @@ def area(chance: np.ndarray, planted: np.ndarray) -> float:
 
 
 def paired(chance: list[dict[str, Any]], planted: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """For each chance maximum the planted source nearest in height."""
-    heights = np.array([p["zmax"] for p in planted])
-    return [planted[int(np.argmin(np.abs(heights - c["zmax"])))] for c in chance]
+    """For each chance maximum, from the highest down, the planted source nearest in height that no other has taken."""
+    if len(planted) < len(chance):
+        raise ValueError("too few planted sources to pair one to one")
+    free = list(planted)
+    found: dict[int, dict[str, Any]] = {}
+    for k in sorted(range(len(chance)), key=lambda i: -chance[i]["zmax"]):
+        found[k] = free.pop(int(np.argmin([abs(p["zmax"] - chance[k]["zmax"]) for p in free])))
+    return [found[k] for k in range(len(chance))]
 
 
 def judge(out: Path) -> dict[str, Any]:
@@ -154,28 +170,39 @@ def judge(out: Path) -> dict[str, Any]:
         raise SystemExit("no table")
     peak = next(r for r in rows if r["strip"] == "59-1-4" and (r["cx"], r["cy"]) == (0.0, 0.0))
     kept = [r for r in rows if r is not peak and r["edge"] == 0 and r["zmax"] >= LEAST_Z]
-    chance, planted = ([r for r in kept if (r["flux"] > 0) == p] for p in (False, True))
-    twins = paired(chance, planted)
-    features = {}
-    for name in FEATURES:
-        a, b = (np.array([r[name] for r in s]) for s in (chance, twins))
-        features[name] = {
-            "chance_median": float(np.median(a)),
-            "planted_median": float(np.median(b)),
-            "area_under_curve": area(a, b),
-            "at_peak": peak[name],
-            "peak_rank_among_chance": float((a <= peak[name]).mean()),
-            "peak_rank_among_planted": float((b <= peak[name]).mean()),
-        }
+    chance = [r for r in kept if r["flux"] == 0]
     # Half the width of a 95 percent interval of the area for two samples of this size without any difference.
     n = len(chance)
     band = 1.96 * float(np.sqrt((2 * n + 1) / (12 * n * n)))
+    by_blur = {}
+    for blur in BLURS:
+        planted = [r for r in kept if r["flux"] > 0 and r["blur"] == blur]
+        twins = paired(chance, planted)
+        features = {}
+        for name in FEATURES:
+            a, b = (np.array([r[name] for r in s]) for s in (chance, twins))
+            features[name] = {
+                "chance_median": float(np.median(a)),
+                "planted_median": float(np.median(b)),
+                "area_under_curve": area(a, b),
+                "at_peak": peak[name],
+                "peak_rank_among_chance": float((a <= peak[name]).mean()),
+                "peak_rank_among_planted": float((b <= peak[name]).mean()),
+            }
+        near = [r for r in planted if NEAR_PEAK[0] <= r["zmax"] < NEAR_PEAK[1]]
+        by_blur[f"{blur:.2f}"] = {
+            "planted_maxima": len(planted),
+            "median_height": [float(np.median([r["zmax"] for r in s])) for s in (chance, twins)],
+            "features": features,
+            "as_high_as_the_peak": {
+                "planted": len(near),
+                "rank_of_the_peak": {k: float(np.mean([r[k] <= peak[k] for r in near])) for k in FEATURES},
+            },
+        }
     return {
         "chance_maxima": n,
-        "planted_maxima": len(planted),
-        "median_height": [float(np.median([r["zmax"] for r in s])) for s in (chance, twins)],
         "no_difference_band": [0.5 - band, 0.5 + band],
-        "features": features,
+        "by_blur": by_blur,
         "sectors_combined": combined(out),
     }
 
