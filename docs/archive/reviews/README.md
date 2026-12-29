@@ -546,6 +546,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [seed-repeated-ones/reconciliation.md](seed-repeated-ones/reconciliation.md) | agy Helium medium, two free OpenCode readers on the same head, then the Advisor, on a test seed moved into the seed ledger (PR 1524) |
 | [rice-laughlin-forced/reconciliation.md](rice-laughlin-forced/reconciliation.md) | agy Neon high on the first read, an OpenCode free reader on the resolved head, then the Advisor, on the forced reads at the eleven sector 19 places of Rice and Laughlin 2020 and their positive control at 2010 WD81 |
 | [Source pointers and seed scan](stale-source-pointers/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on the probe source path, the fetch pin of the companion repository and the starred-range seed scan |
+| [Registry CSV dialects](materialize-csv-dialects/record.md) | agy Helium medium, one free OpenCode reader on the resolved head, then the Advisor, on the four renderings of the registry CSV writer and its one error for every failing record |
 | [Matched Kingston epochs](kingston-matched-epochs/record.md) | Archived circuit identity, paired scheduling, and executor timing admission |
 | [TESS GLS replay cost](tess-gls-replay-cost/record.md) | Bounded Walsh reuse, Huber invariants and rank-command startup |
 | [TESS Huber breakpoints](tess-huber-breakpoints/record.md) | Checked direct robust scoring and loaded replay costs |
