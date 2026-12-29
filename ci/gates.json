@@ -9839,10 +9839,11 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_checks.py --check",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_checks.py --check && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_depth.py reach --check",
       "name": "core-tess-ztf-second-stage",
-      "seconds": 3,
+      "seconds": 4,
       "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/reach.txt",
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/checks.txt",
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/places-ccd3-forward.tsv",
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/places-ccd3-reverse.tsv",
@@ -9861,6 +9862,16 @@
         "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/localize.json",
         "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/displaced-reading.json",
         "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector/orbit-distance.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_tail.py read --check",
+      "name": "core-tess-ztf-second-stage-tail",
+      "seconds": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/tail.txt"
       ]
     },
     {
