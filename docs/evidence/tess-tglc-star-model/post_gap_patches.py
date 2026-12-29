@@ -229,41 +229,45 @@ def track(path, a, t, grid):
     return out
 
 
-def frame_rows(a, t, xy, grid):
-    """Per bin: the surface of the square's frame less its background median, and its amplitude on the forward track."""
-    rows = np.full((len(t), len(FRAME_FIELDS)), np.nan)
+def frame_row(index, a, t, xy, grid):
+    """One bin: the surface of the square's frame less its background median, and its amplitude on the forward track."""
+    row = np.full(len(FRAME_FIELDS), np.nan)
+    use, left = temporal_window(t, index, t_min_days=WINDOWS[0][1], t_max_days=gfr.T_MAX)
+    if not left.any() or left.all():
+        return row
     yy, xx = np.indices(a.shape[1:], dtype=float)
     cx, cy = (a.shape[2] - 1) / 2, (a.shape[1] - 1) / 2
     terms = surface_terms(xx - cx, yy - cy)
-    py, px = np.indices((11, 11))
-    for index in range(len(t)):
-        use, left = temporal_window(t, index, t_min_days=WINDOWS[0][1], t_max_days=gfr.T_MAX)
-        if not left.any() or left.all():
-            continue
-        frames = a[use]
-        seen = np.isfinite(frames).sum(axis=0) >= 2 * MIN_SIDE_SAMPLES
-        med, mad = (np.full(a.shape[1:], np.nan) for _ in range(2))
-        med[seen] = np.nanmedian(frames[:, seen], axis=0)
-        mad[seen] = MAD_TO_SIGMA * np.nanmedian(np.abs(frames[:, seen] - med[seen]), axis=0)
-        difference = a[index] - med
-        ok = np.isfinite(difference) & (mad > 0)
-        if int(ok.sum()) < MIN_FRAME_PIXELS:
-            continue
-        variance = np.maximum(mad[ok] ** 2, VARIANCE_FLOOR * float(np.median(mad[ok] ** 2)))
-        coefficients = weighted_surface(terms[ok], difference[ok], variance)
-        rms = float(np.sqrt(np.mean((difference[ok] - terms[ok] @ coefficients) ** 2 / variance)))
-        amplitude = np.nan
-        u, v = xy[index]
-        i, j = round(float(u)), round(float(v))
-        if 5 <= i < a.shape[2] - 5 and 5 <= j < a.shape[1] - 5:
-            x, y = px + i - 5 - u, py + j - 5 - v
-            kernel = sampled_kernel(grid, x, y)
-            if kernel is not None:
-                surface = surface_terms(x + u - cx, y + v - cy) @ coefficients
-                fit = gls_patch_amplitude(kernel, surface, np.ones((11, 11)))
-                amplitude = np.nan if fit is None else fit.amplitude
-        rows[index] = [*coefficients, rms, int(ok.sum()), amplitude]
-    return rows
+    frames = a[use]
+    seen = np.isfinite(frames).sum(axis=0) >= 2 * MIN_SIDE_SAMPLES
+    med, mad = (np.full(a.shape[1:], np.nan) for _ in range(2))
+    med[seen] = np.nanmedian(frames[:, seen], axis=0)
+    mad[seen] = MAD_TO_SIGMA * np.nanmedian(np.abs(frames[:, seen] - med[seen]), axis=0)
+    difference = a[index] - med
+    ok = np.isfinite(difference) & (mad > 0)
+    if int(ok.sum()) < MIN_FRAME_PIXELS:
+        return row
+    variance = np.maximum(mad[ok] ** 2, VARIANCE_FLOOR * float(np.median(mad[ok] ** 2)))
+    coefficients = weighted_surface(terms[ok], difference[ok], variance)
+    rms = float(np.sqrt(np.mean((difference[ok] - terms[ok] @ coefficients) ** 2 / variance)))
+    amplitude = np.nan
+    u, v = xy[index]
+    i, j = round(float(u)), round(float(v))
+    if 5 <= i < a.shape[2] - 5 and 5 <= j < a.shape[1] - 5:
+        py, px = np.indices((11, 11))
+        x, y = px + i - 5 - u, py + j - 5 - v
+        kernel = sampled_kernel(grid, x, y)
+        if kernel is not None:
+            surface = surface_terms(x + u - cx, y + v - cy) @ coefficients
+            fit = gls_patch_amplitude(kernel, surface, np.ones((11, 11)))
+            amplitude = np.nan if fit is None else fit.amplitude
+    row[:] = [*coefficients, rms, int(ok.sum()), amplitude]
+    return row
+
+
+def frame_rows(a, t, xy, grid):
+    """Per bin, through the process pool: the row of frame_row."""
+    return np.stack(parallel.ordered_map(partial(frame_row, a=a, t=t, xy=xy, grid=grid), range(len(t))))
 
 
 def replay(tables, retained):
@@ -341,47 +345,49 @@ def column_amplitude(profile, u, v, grid, variance=None):
 SIDES = ("both", "left", "right")
 
 
-def column_profile(a, t, xy, grid, raw=None):
-    """Per profile bin: the track position, each column's median over the rows of the offset tracks, their amplitude.
+def profile_bin(step, a, t, xy, grid, raw):
+    """One profile bin: the track position, each column's median over the rows of the offset tracks, their amplitude.
 
     Per background side: the amplitude of the column medians under equal weights and under the column medians of the
-    pixel variances.
+    pixel variances. With the raw flux, the same medians of the raw frame less its background median.
     """
-    first = gap_bin(t)
     lo, hi = PROFILE_COLUMNS
     reach = int(np.ceil(np.abs(gfr.OFFSETS).max()))
-    bins = {}
-    for step in PROFILE_BINS:
-        index = first + step
-        u, v = xy[index]
-        row = round(float(v))
-        rows = (max(row - reach, 0), min(row + reach + 1, a.shape[1]))
-        entry = {"track": [rounded(u), rounded(v)], "equal_amplitude": {}, "weighted_amplitude": {}}
-        for side in SIDES:
-            pair = background_difference(a, t, index, side)
-            require(side != "both" or pair is not None, f"bin {step} has no two-sided background")
-            if pair is None:
-                entry["equal_amplitude"][side] = entry["weighted_amplitude"][side] = None
-                continue
-            medians, variances = (band_medians(part, rows, 0) for part in pair)
-            entry["equal_amplitude"][side] = rounded(column_amplitude(medians, u, v, grid))
-            entry["weighted_amplitude"][side] = rounded(column_amplitude(medians, u, v, grid, variances))
-            if side == "both":
-                entry["column_amplitude"] = entry["equal_amplitude"][side]
-                entry["columns"] = [rounded(value, 3) for value in medians[lo:hi]]
-                entry["column_variance"] = [rounded(value, 3) for value in variances[lo:hi]]
-                entry["rows"] = [rounded(value, 3) for value in band_medians(pair[0], (lo, hi), 1)[lo:hi]]
-        if raw is not None:
-            unmodeled = background_difference(raw, t, index)
-            require(unmodeled is not None, f"bin {step} has no two-sided background in the raw flux")
-            entry["raw_columns"] = [rounded(value, 3) for value in band_medians(unmodeled[0], rows, 0)[lo:hi]]
-        bins[str(step)] = entry
+    index = gap_bin(t) + step
+    u, v = xy[index]
+    row = round(float(v))
+    rows = (max(row - reach, 0), min(row + reach + 1, a.shape[1]))
+    entry = {"track": [rounded(u), rounded(v)], "equal_amplitude": {}, "weighted_amplitude": {}}
+    for side in SIDES:
+        pair = background_difference(a, t, index, side)
+        require(side != "both" or pair is not None, f"bin {step} has no two-sided background")
+        if pair is None:
+            entry["equal_amplitude"][side] = entry["weighted_amplitude"][side] = None
+            continue
+        medians, variances = (band_medians(part, rows, 0) for part in pair)
+        entry["equal_amplitude"][side] = rounded(column_amplitude(medians, u, v, grid))
+        entry["weighted_amplitude"][side] = rounded(column_amplitude(medians, u, v, grid, variances))
+        if side == "both":
+            entry["column_amplitude"] = entry["equal_amplitude"][side]
+            entry["columns"] = [rounded(value, 3) for value in medians[lo:hi]]
+            entry["column_variance"] = [rounded(value, 3) for value in variances[lo:hi]]
+            entry["rows"] = [rounded(value, 3) for value in band_medians(pair[0], (lo, hi), 1)[lo:hi]]
+    if raw is not None:
+        unmodeled = background_difference(raw, t, index)
+        require(unmodeled is not None, f"bin {step} has no two-sided background in the raw flux")
+        entry["raw_columns"] = [rounded(value, 3) for value in band_medians(unmodeled[0], rows, 0)[lo:hi]]
+    return entry
+
+
+def column_profile(a, t, xy, grid, raw=None):
+    """The profile bins about the gap, through the process pool."""
+    entries = parallel.ordered_map(partial(profile_bin, a=a, t=t, xy=xy, grid=grid, raw=raw), PROFILE_BINS)
     along = xy[-1] - xy[0]
     return {
-        "gap_bin": first,
-        "first_column": lo,
+        "gap_bin": gap_bin(t),
+        "first_column": PROFILE_COLUMNS[0],
         "along": [rounded(v) for v in along / np.linalg.norm(along)],
-        "bins": bins,
+        "bins": {str(step): entry for step, entry in zip(PROFILE_BINS, entries, strict=True)},
     }
 
 
@@ -445,7 +451,11 @@ def measure(out, n, dest):
 
 
 def support(tables, time):
-    """Per window, over the offset tracks in the scored bins: fitted share of the first window's fits, and samples."""
+    """Per window, over the offset tracks in the scored bins: fitted share of the first window's fits, and samples.
+
+    core_gain is the median over track and bin pairs of the window's core samples, before and after the bin
+    together, less those of the first window on the same pair.
+    """
     first = gap_bin(time)
     bins = slice(first + EARLY[0], first + EARLY[1])
     field = {name: k for k, name in enumerate(FIELDS)}
@@ -453,9 +463,11 @@ def support(tables, time):
     fitted = np.isfinite(block[..., 0])
     out = {}
     for number, (name, _, _) in enumerate(WINDOWS):
-        out[name] = {"fitted_share": rounded(fitted[number].sum() / fitted[0].sum())} | {
-            key: middle(block[number, ..., field[key]]) for key in FIELDS[11:]
-        }
+        samples = block[..., field["core_before"]] + block[..., field["core_after"]]
+        out[name] = {
+            "fitted_share": rounded(fitted[number].sum() / fitted[0].sum()),
+            "core_gain": middle(samples[number] - samples[0]),
+        } | {key: middle(block[number, ..., field[key]]) for key in FIELDS[11:]}
     return out
 
 
@@ -620,12 +632,7 @@ def verdicts(record):
             row["fitted_share"] is not None and row["fitted_share"] >= POWER and row["share_of_standard"] is not None
         )
         if name == "both-0.5" and powered:
-            gained = [
-                row[key] - windows["both-1.5"][key]
-                for key in ("core_before", "core_after")
-                if row[key] is not None and windows["both-1.5"][key] is not None
-            ]
-            powered = len(gained) == 2 and sum(gained) >= ADDED_SAMPLES
+            powered = row["core_gain"] is not None and row["core_gain"] >= ADDED_SAMPLES
         out[f"PG-1 {name}"] = (
             "no test" if not powered else "holds" if inside(row["share_of_standard"], PERSIST) else "fails"
         )
@@ -682,6 +689,7 @@ def column_share(record, profile, amplitudes, offsets):
         )
         measured = record["windows"][window]["early"]
         sums[side] = sum(weighted[key] for key in early)
+        covered = all(weighted[key] is not None for key in outside)
         beyond = {key: weighted[key] for key in outside if weighted[key] is not None and abs(weighted[key]) > CW_QUIET}
         sides[side] = {
             "weighted": [weighted[key] for key in ten],
@@ -692,7 +700,8 @@ def column_share(record, profile, amplitudes, offsets):
             "ratio_clause": "holds" if inside(sums[side] / measured, CW_RATIO) else "fails",
             "largest_outside": rounded(max(abs(weighted[key]) for key in outside if weighted[key] is not None)),
             "outside_beyond": beyond,
-            "quiet_clause": "fails" if beyond else "holds",
+            "outside_missing": [key for key in outside if weighted[key] is None],
+            "quiet_clause": "fails" if beyond else "holds" if covered else "no test",
         }
     order = abs(sums["left"]) > abs(sums["both"]) > abs(sums["right"])
     clauses = [sides[side][key] for side in sides for key in ("ratio_clause", "quiet_clause")]
@@ -721,7 +730,7 @@ def column_share(record, profile, amplitudes, offsets):
         "raw_flux": raw,
         "sides": sides,
         "order_clause": "holds" if order else "fails",
-        "CW-1": "holds" if order and set(clauses) == {"holds"} else "fails",
+        "CW-1": "fails" if not order or "fails" in clauses else "holds" if set(clauses) == {"holds"} else "no test",
         "later_side_mirror": {
             "weighted": rounded(sum(bins[key]["weighted_amplitude"]["right"] for key in mirror)),
             "table": record["windows"]["right-1.5"]["mirror"],
@@ -975,6 +984,7 @@ def self_test():
         frame=0.8,
         tau=0.3,
         late=0.0,
+        uneven=False,
     ):
         tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
         field = {name: k for k, name in enumerate(FIELDS)}
@@ -996,6 +1006,10 @@ def self_test():
             block[..., 7:11] = 0.0
             block[..., field["valid_pixels"]] = 121
             block[..., 12:] = 20.0 + (gained / 2 if number == 1 else 0.0)
+            if uneven and number < 2:
+                # Earlier counts of 4, 4, 8 against 4, 8, 8 by track: the medians differ by 4, the paired gain by 0.
+                cycle = np.array([[4.0, 4.0, 8.0], [4.0, 8.0, 8.0]])[number]
+                block[..., field["core_before"]] = np.resize(cycle, 86)[:, None]
             if number:
                 drop = round(84 * (1 - fitted[number - 1]))
                 block[1 : 1 + drop, 60:64] = np.nan
@@ -1030,11 +1044,12 @@ def self_test():
     require(table((0.6, 1.0, 1.0))["PG-1 both-0.5"] == "fails", "a share of 0.6 lies inside the band from 0.7")
     require(table((0.95, 1.0, 1.45))["PG-1 right-1.5"] == "fails", "a share of 1.45 lies inside the band to 1.4")
     require(table((0.95, 1.0, 1.0), gained=4.0)["PG-1 both-0.5"] == "holds", "a gain of four samples is not scored")
+    require(
+        table((0.95, 1.0, 1.0), gained=0.0, uneven=True)["PG-1 both-0.5"] == "no test",
+        "medians that differ by four pass for a paired gain of zero",
+    )
     empty = {
-        "windows": {
-            name: {"fitted_share": 1.0, "share_of_standard": None, "core_before": 20.0, "core_after": 24.0}
-            for name, _, _ in WINDOWS
-        },
+        "windows": {name: {"fitted_share": 1.0, "share_of_standard": None, "core_gain": 6.0} for name, _, _ in WINDOWS},
         "shares": dict.fromkeys(("smooth", "level_form", "frame_surface", "smooth_later", "mirror", "later")),
         "standard": {"kernel_leak": 0.1, "smooth_time_constant_days": None},
     }
@@ -1059,7 +1074,7 @@ def self_test():
         table((0.95, 1.0, 1.0), late=0.5)["PG-3 smooth surface"] == "no test", "a surface in the later bins is scored"
     )
 
-    def scored(scale=0.9, stray=0.0):
+    def scored(scale=0.9, stray=0.0, blank=False):
         tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
         shape = np.zeros(120)
         shape[60:70] = -np.exp(-np.arange(10) * 0.125 / 0.3)
@@ -1075,11 +1090,11 @@ def self_test():
         for key, k in steps.items():
             weights = {side: scale * size * shape[60 + k] for side, size in zip(SIDES, (1.0, 1.8, 0.7), strict=True)}
             if k == -10:
-                weights["right"] += stray
+                weights["right"] = None if blank else weights["right"] + stray
             entries[key] = {
                 "track": [50.4 - 0.1 * k, 60.0],
                 "weighted_amplitude": weights,
-                "equal_amplitude": {side: 2.0 * value for side, value in weights.items()},
+                "equal_amplitude": {side: None if value is None else 2.0 * value for side, value in weights.items()},
                 "columns": [0.1 * k] * 38 + [-0.3 * k] + [0.0] * 22,
                 "raw_columns": [100.0] * 38 + [108.0] + [100.0] * 22,
             }
@@ -1100,6 +1115,11 @@ def self_test():
         and stirred["sides"]["right"]["quiet_clause"] == "fails"
         and stirred["sides"]["left"]["quiet_clause"] == "holds",
         "a later-side profile of 5 outside the ten bins holds",
+    )
+    unseen = scored(blank=True)
+    require(
+        unseen["sides"]["right"]["quiet_clause"] == "no test" and unseen["CW-1"] == "no test",
+        "a control bin without a profile counts as quiet",
     )
     require(fair["level_to_column_78_correlation"] == -1.0, "the level and the pair column do not anticorrelate")
     require(

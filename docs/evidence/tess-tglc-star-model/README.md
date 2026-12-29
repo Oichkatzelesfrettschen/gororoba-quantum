@@ -475,8 +475,8 @@ pre-gap bin carries 25.8 of the 72.2 raw S/N of ED138 in sector 104.
 [Post-gap carrier predictions](PREDICTIONS-post-gap-carrier.md) name what carries the offset excess after the orbit
 gap of sector 59 before [post_gap_patches.py](post_gap_patches.py) writes its per-bin patch tables under four
 background windows. [Post-gap carrier results](post-gap-carrier-results.md): the excess is in the frames after the
-gap and stays at 0.81 and 0.73 of standard under a 0.5 day lag and a later-side background, and no field-wide
-surface carries it. Exploratory, after the table was read: three pairs of columns that brighten after the gap lie
+gap and stays at 0.81 and 0.73 of standard under a 0.5 day lag and a later-side background, and the quadratic
+surface fitted to the whole square carries none of it. Exploratory, after the table was read: three pairs of columns that brighten after the gap lie
 beside the track at 8 to 10 percent of the raw background level, the offset tracks share their columns, and their
 medians under the fit's weights give 0.78 to 1.03 of the excess in three windows; the prediction of that share
 fails one clause, for the bins before the gap under a later-side background.

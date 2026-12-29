@@ -8,8 +8,10 @@ first window replays the retained `59/gls-gap` array with a relative difference 
 Table: [patches-59.npz](post-gap-carrier/patches-59.npz) (sha256
 be25ab98b9410dd60eb8a313f17a4844cb1b06c159f952f61c71378f8fdef05e); statistics:
 [sector-59.json](post-gap-carrier/sector-59.json). After the read, `verdicts()` changed to return "no test" where a
-scored quantity is missing, and the read gained its `reported` key; every scored key of `sector-59.json` is
-unchanged.
+scored quantity is missing and to take the sample gain of PG-1 as the median of the paired gains (`core_gain`, 4.0)
+where it took the difference of two medians (also 4.0), and the read gained its `reported` key; every verdict and
+every earlier key of `sector-59.json` is unchanged. PG-5 tests the quadratic surface of the square and no
+higher-order one.
 
 Evidence classes: the verdict table is measured on retained cutouts against a prior prediction. Everything after it
 was written after the table was read: its numbers are measured, and each reading of them is exploratory. The

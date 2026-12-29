@@ -183,6 +183,7 @@
    "equal_ratio": 2.821,
    "largest_outside": 0.8571,
    "outside_beyond": {},
+   "outside_missing": [],
    "quiet_clause": "holds",
    "ratio": 0.8917,
    "ratio_clause": "holds",
@@ -205,6 +206,7 @@
    "equal_ratio": 1.595,
    "largest_outside": 1.888,
    "outside_beyond": {},
+   "outside_missing": [],
    "quiet_clause": "holds",
    "ratio": 0.7845,
    "ratio_clause": "holds",
@@ -234,6 +236,7 @@
     "-3": -15.21,
     "-4": -21.53
    },
+   "outside_missing": [],
    "quiet_clause": "fails",
    "ratio": 1.032,
    "ratio_clause": "holds",
