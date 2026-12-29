@@ -1,0 +1,18 @@
+{
+ "schema": "anu-qrng-draw-v1",
+ "source": "https://api.quantumnumbers.anu.edu.au?length=8&type=uint16",
+ "retrieved_utc": "2026-12-29T193521Z",
+ "raw": "{\"success\": true, \"type\": \"uint16\", \"length\": \"8\", \"data\": [50965, 6770, 44305, 25231, 11330, 23380, 7314, 9831]}",
+ "raw_sha256": "2079d901ec30688bf5900f64446d47541324ef0b1e70143b10fef5226313da7e",
+ "type": "uint16",
+ "values": [
+  50965,
+  6770,
+  44305,
+  25231,
+  11330,
+  23380,
+  7314,
+  9831
+ ]
+}
