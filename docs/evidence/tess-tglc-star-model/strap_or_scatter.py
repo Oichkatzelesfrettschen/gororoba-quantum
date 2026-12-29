@@ -296,8 +296,11 @@ def spread(values: np.ndarray) -> np.ndarray:
 
 
 def error_ratios(offsets: np.ndarray, least: float = 1.0) -> np.ndarray:
-    """Per bin, the scatter over the given offset tracks of the amplitude over its formal error, LEAST or more."""
-    ratio = np.ones(offsets.shape[1])
+    """Per bin, the scatter over the given offset tracks of the amplitude over its formal error, LEAST or more.
+
+    A bin with a fit on fewer than LEAST_TRACKS of them has no ratio.
+    """
+    ratio = np.full(offsets.shape[1], np.nan)
     held = np.isfinite(offsets[..., 0]).sum(axis=0) >= LEAST_TRACKS
     ratio[held] = np.maximum(least, spread(offsets[:, held, 0] / np.sqrt(offsets[:, held, 1])))
     return ratio
@@ -312,8 +315,8 @@ def scaled(tables: np.ndarray) -> np.ndarray:
     out = tables[:, 0].copy()
     sides = (slice(1, 43), slice(43, 85))
     for own, other in (sides, sides[::-1]):
-        out[own, ..., 1] *= error_ratios(tables[other, 0, 0]) ** 2
-    out[[0, 85], ..., 1] *= error_ratios(tables[1:85, 0, 0]) ** 2
+        out[own, ..., 1] *= np.nan_to_num(error_ratios(tables[other, 0, 0]), nan=1.0) ** 2
+    out[[0, 85], ..., 1] *= np.nan_to_num(error_ratios(tables[1:85, 0, 0]), nan=1.0) ** 2
     return out
 
 
@@ -431,7 +434,7 @@ def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
         return float(np.corrcoef(first, second)[0, 1])
 
     r = sd.rounded
-    low, usual = float(ratio[window].min()), float(np.median(ratio[outside]))
+    low, usual = float(ratio[window].min()), float(np.nanmedian(ratio[outside]))
     return {
         "SS-8": "holds" if low >= UNDERSTATED and USUAL[0] <= usual <= USUAL[1] else "fails",
         "error_ratio": [r(float(v)) for v in ratio[window]],
