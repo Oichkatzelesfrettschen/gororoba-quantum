@@ -143,6 +143,26 @@ test. Field 3 lies below columns 1195 to 1204.
 
 SS-7 says that a strap group carries one profile of the bias. It leaves the sign at the path open, which SS-6 got wrong.
 
+## Addition after fields 1 to 3, 2026-12-29T23:48Z
+
+Fields 1, 2 and 3 and the first far field are read, SS-7 and RM-1 to RM-3 hold on field 3, and the first reader of the
+change found what the statistics above had missed: in the ten bins after the gap the scatter of the 84 offset tracks is
+4 to 85 times the formal error in every square, the far field among them, and 0.98 to 1.04 times it in the other bins.
+The strap columns give the offsets their common sign, and an error understated over the area gives them their scatter.
+
+That names a remedy without a window set by hand. **scaled**: each bin's error is multiplied by the scatter of the
+offset tracks over their formal error in that bin, 1 at the least; a track above the path takes the ratios of the tracks
+below it, and the reverse. On the four squares read so far the source stands 6.2 to 8.7 offset scatters out with it,
+3.2 to 6.7 under "drop" and 0.4 to 3.2 without a remedy. Those figures chose the rule, so an unread field tests it.
+Field 4 is the next of the list and no byte of it has been fetched.
+
+| Id | Field | Prediction | What counts against it |
+|---|---|---|---|
+| RM-4 | 4 | under "scaled" the offset median is under 3 in magnitude, and the S/N of the planted source over the offset scatter is at least that under "drop" and at least twice that without a remedy | any clause |
+| SS-8 | 4 | the scatter over the formal error is 3 or more in each of the ten bins, and its median over the other bins is 0.9 to 1.1 | either clause |
+
+RM-1 to RM-3 keep field 3 as their test. The screen of field 4 is reported.
+
 ## Run
 
 ```sh
@@ -155,5 +175,5 @@ cd docs/evidence/tess-tglc-star-model
 "$PYTHON" -B strap_or_scatter.py score remedies-KK.npz --out strap-or-scatter/remedies-KK.json
 ```
 
-`FOLDER` holds `59/` and `cones/`. The column profiles come from `post_gap_patches.py columns FOLDER 59 JSON`. Each
+`FOLDER` holds `59/` and `cones/`. `match` takes the column profile of the second field, and `tracks` scores SS-8. The column profiles come from `post_gap_patches.py columns FOLDER 59 JSON`. Each
 field takes four tiles of 1.5 GB; the ceiling is three far fields, five listed fields and two hours on 8 workers.

@@ -17,8 +17,9 @@ A field folder holds 59/ and cones/ in the layout of tno2_forced_recovery.py. No
   scan FOLDER NPZ              amplitude, variance and equal-weight amplitude per position, offset track and bin
   verdict NPZ [--out JSON | --check JSON]
                                the scan statistics and their verdicts
-  match JSON JSON [--out JSON | --check JSON]
-                               two verdict records laid over each other by the distance to their strap groups
+  match JSON JSON COLUMNS [--out JSON | --check JSON]
+                               two verdict records laid over each other by the distance to their strap groups; the
+                               column profile is that of the second field
   remedies FOLDER NPZ          the track tables without a remedy, with each column's median taken from each frame,
                                and with the listed columns masked, each without and with a source on each track
   far NPZ COLUMNS [--out JSON | --check JSON]
@@ -73,6 +74,8 @@ FLUX = 0.91  # e/s, the flux the search measured for 2010 WD81
 REMOVED, KEPT, QUIETER = 0.25, 0.9, 0.5
 # Columns from the first strap column of a group over which two scans are compared, and the least moves that put the
 # two groups apart.
+TWICE, LEAST_TRACKS = 2.0, 20
+UNDERSTATED, USUAL = 3.0, (0.9, 1.1)
 BAND_COLUMNS, APART = np.arange(-4.0, 15.5), 20
 ALIKE, SLOPES = 0.9, (0.7, 1.3)
 
@@ -184,7 +187,11 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
         "far_range": {name: [r(float(score[side].min())), r(float(score[side].max()))] for name, side in far.items()},
         "control_range": [r(float(np.nanmin(quiet))), r(float(np.nanmax(quiet)))],
         "SS-2": reading,
-        "peak": {"score": r(float(score[peak])), "center_column": r(float(centers[peak, 0]), 6)},
+        "peak": {
+            "score": r(float(score[peak])),
+            "center_column": r(float(centers[peak, 0]), 6),
+            "columns": [r(float(centers[peak].min()), 6), r(float(centers[peak].max()), 6)],
+        },
         "SS-3": "holds" if on_group and score[peak] >= abs(start) else "fails",
         "equal_weight_mean_over_largest": r(mean),
         "SS-4": "holds" if abs(mean) <= ZERO_SUM else "fails",
@@ -195,8 +202,17 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     }
 
 
-def band_match(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
-    """The window scores of two scans by distance from their strap groups, against the scans laid apart."""
+def background(profile: dict[str, Any]) -> float:
+    """Raw level at the first bin after the gap, from a column profile."""
+    return float(np.median(profile["bins"]["0"]["raw_columns"][sd.LEVEL_COLUMNS]))
+
+
+def band_match(first: dict[str, Any], second: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
+    """The window scores of two scans by distance from their strap groups, against the scans laid apart.
+
+    A position stands for its first center, that of the first offset track in the first bin; the centers of the window
+    reach 3.8 columns lower. profile is the column profile of the second field.
+    """
 
     def curve(record: dict[str, Any], at: np.ndarray) -> np.ndarray:
         rows = np.array(sorted((v[0] - record["strap_group"][0], v[1]) for v in record["positions"].values())).T
@@ -204,11 +220,13 @@ def band_match(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
         return np.interp(at, *rows)
 
     def alike(move: int) -> float:
-        return float(np.corrcoef(base, curve(second, BAND_COLUMNS + move))[0, 1])
+        moved = curve(second, BAND_COLUMNS + move)
+        return float(np.corrcoef(base, moved)[0, 1]) if np.ptp(moved) > 0 else 0.0
 
     base, other = curve(first, BAND_COLUMNS), curve(second, BAND_COLUMNS)
     apart = {move: alike(move) for move in range(-45, 41) if abs(move) >= APART}
     slope, aligned = float(base @ other / (base @ base)), alike(0)
+    level = background(profile)
     holds = aligned >= ALIKE and SLOPES[0] <= slope <= SLOPES[1] and aligned > max(apart.values())
     r = sd.rounded
     return {
@@ -216,7 +234,8 @@ def band_match(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
         "correlation": r(aligned),
         "slope": r(slope),
         "largest_correlation_apart": r(max(apart.values())),
-        "SS-7": "holds" if holds else "fails",
+        "level_after_gap": r(level),
+        "SS-7": "no test" if level < LEVEL else "holds" if holds else "fails",
     }
 
 
@@ -271,31 +290,66 @@ def score(amplitude: np.ndarray, variance: np.ndarray, keep: np.ndarray) -> tupl
     return summed / np.sqrt(total), summed / total
 
 
+def spread(values: np.ndarray) -> np.ndarray:
+    """1.4826 times the median distance from the median, over the first axis."""
+    return 1.4826 * np.nanmedian(np.abs(values - np.nanmedian(values, axis=0)), axis=0)
+
+
+def error_ratios(offsets: np.ndarray, least: float = 1.0) -> np.ndarray:
+    """Per bin, the scatter over the given offset tracks of the amplitude over its formal error, LEAST or more."""
+    ratio = np.ones(offsets.shape[1])
+    held = np.isfinite(offsets[..., 0]).sum(axis=0) >= LEAST_TRACKS
+    ratio[held] = np.maximum(least, spread(offsets[:, held, 0] / np.sqrt(offsets[:, held, 1])))
+    return ratio
+
+
+def scaled(tables: np.ndarray) -> np.ndarray:
+    """The tables without a remedy, with each bin's error raised to what the offset tracks across the path show.
+
+    A track above the path takes the ratios of the tracks below it and the reverse, so no track sets its own weight;
+    the two sides lie 16 rows or more apart and share no patch pixel. The forward and reverse tracks take all 84.
+    """
+    out = tables[:, 0].copy()
+    sides = (slice(1, 43), slice(43, 85))
+    for own, other in (sides, sides[::-1]):
+        out[own, ..., 1] *= error_ratios(tables[other, 0, 0]) ** 2
+    out[[0, 85], ..., 1] *= error_ratios(tables[1:85, 0, 0]) ** 2
+    return out
+
+
 def remedy_scores(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
-    """Per remedy: the offset median and scatter, and the S/N and flux that a planted source adds to its own track."""
+    """Per remedy: the offset median and scatter, and the S/N and flux that a planted source adds to its own track.
+
+    source_over_scatter is that S/N over the offset scatter: what the source stands out by where the scatter of the
+    offset tracks, not the formal error, is the noise.
+    """
     gap = int(np.argmax(np.diff(time))) + 1
     everything = np.ones(len(time), bool)
     dropped = everything.copy()
     dropped[gap : gap + bin_order.WIDTH] = False
-    offsets = tables[1:85]
     out: dict[str, Any] = {}
     r = sd.rounded
-    for name, number, keep in (
-        ("none", 0, everything),
-        ("drop", 0, dropped),
-        ("columns", 1, everything),
-        ("mask", 2, everything),
+    for name, table, keep in (
+        ("none", tables[:, 0], everything),
+        ("drop", tables[:, 0], dropped),
+        ("columns", tables[:, 1], everything),
+        ("mask", tables[:, 2], everything),
+        ("scaled", scaled(tables), everything),
     ):
-        (bare, flux), (planted, more) = (
-            score(offsets[:, number, source, :, 0], offsets[:, number, source, :, 1], keep) for source in (0, 1)
+        (each, flux), (planted, more) = (
+            score(table[:, source, :, 0], table[:, source, :, 1], keep) for source in (0, 1)
         )
-        median = float(np.median(bare))
+        bare = each[1:85]
+        scatter, gain = float(spread(bare)), float(np.median(planted[1:85] - bare))
         out[name] = {
-            "offset_median": r(median),
-            "offset_scatter": r(1.4826 * float(np.median(np.abs(bare - median)))),
-            "source_snr": r(float(np.median(planted - bare))),
-            "source_flux_share": r(float(np.median((more - flux) / FLUX))),
-            "bins": int(np.median(np.isfinite(offsets[:, number, 0, :, 0][:, keep]).sum(axis=1))),
+            "offset_median": r(float(np.median(bare))),
+            "offset_scatter": r(scatter),
+            "source_snr": r(gain),
+            "source_over_scatter": r(gain / scatter) if scatter > 0 else None,
+            "source_flux_share": r(float(np.median((more - flux)[1:85] / FLUX))),
+            "bins": int(np.median(np.isfinite(table[1:85, 0, :, 0][:, keep]).sum(axis=1))),
+            "forward": r(float(each[0])),
+            "reverse": r(float(each[85])),
         }
     return out
 
@@ -305,7 +359,7 @@ def remedy_verdicts(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
     before = rows["none"]
     passes = abs(before["offset_median"]) >= SCREEN
     record: dict[str, Any] = {"remedies": rows, "flux": FLUX, "screen": SCREEN, "passes": passes}
-    for name in ("drop", "columns", "mask"):
+    for name in ("drop", "columns", "mask", "scaled"):
         after = rows[name]
         after["bias_left"] = sd.rounded(after["offset_median"] / before["offset_median"])
         after["snr_kept"] = sd.rounded(after["source_snr"] / before["source_snr"])
@@ -324,12 +378,22 @@ def remedy_verdicts(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
         record |= {
             name: "holds" if held else "fails" for name, held in (("RM-1", removed), ("RM-2", kept), ("RM-3", quieter))
         }
+    contrast = {name: rows[name]["source_over_scatter"] for name in ("none", "drop", "scaled")}
+    if None in contrast.values():
+        record["RM-4"] = "no test"
+    else:
+        held = (
+            abs(rows["scaled"]["offset_median"]) < SCREEN
+            and contrast["scaled"] >= contrast["drop"]
+            and contrast["scaled"] >= TWICE * contrast["none"]
+        )
+        record["RM-4"] = "holds" if held else "fails"
     return record
 
 
 def far_verdict(tables: np.ndarray, time: np.ndarray, profile: dict[str, Any]) -> dict[str, Any]:
     """The offset median of the far field, scored where its background after the gap is high enough."""
-    level = float(np.median(profile["bins"]["0"]["raw_columns"][sd.LEVEL_COLUMNS]))
+    level = background(profile)
     rows = remedy_scores(tables, time)
     median = rows["none"]["offset_median"]
     if level < LEVEL:
@@ -354,13 +418,29 @@ def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
     each = amplitude[:, window] / np.sqrt(variance[:, window])
     total = np.nansum(amplitude[:, window] / variance[:, window], axis=1)
     score = total / np.sqrt(np.nansum(1 / variance[:, window], axis=1))
+    ratio = error_ratios(tables[1:85, 0, 0], 0.0)
+    outside = np.ones(len(time), bool)
+    outside[window] = False
+    masked = tables[1:85, 2, 0, window, 0]
+    shared = np.isfinite(masked) & np.isfinite(amplitude[:, window])
+    half = len(score) // 2
+
+    def alike(k: int) -> float:
+        # Tracks 42 and 43 lie 16 rows apart, on the two sides of the path, so pairs stay on one side.
+        first, second = np.r_[score[: half - k], score[half:-k]], np.r_[score[k:half], score[half + k :]]
+        return float(np.corrcoef(first, second)[0, 1])
+
     r = sd.rounded
+    low, usual = float(ratio[window].min()), float(np.median(ratio[outside]))
     return {
+        "SS-8": "holds" if low >= UNDERSTATED and USUAL[0] <= usual <= USUAL[1] else "fails",
+        "error_ratio": [r(float(v)) for v in ratio[window]],
+        "error_ratio_outside": r(usual),
+        "weight_share": r(float(np.nanmedian(np.nansum(1 / variance[:, window], 1) / np.nansum(1 / variance, 1)))),
+        "changed_by_mask": r(float(np.mean(masked[shared] != amplitude[:, window][shared]))),
         "window_score": [r(float(v)) for v in score],
         "bin_medians": [r(float(v)) for v in np.nanmedian(each, axis=0)],
-        "correlation_by_tracks_apart": {
-            str(k): r(float(np.corrcoef(score[:-k], score[k:])[0, 1])) for k in (1, 2, 4, 8)
-        },
+        "correlation_by_tracks_apart": {str(k): r(alike(k)) for k in (1, 2, 4, 8)},
     }
 
 
@@ -514,11 +594,15 @@ def self_test() -> None:
         return size * (peaks + 0.05 * np.sin(1.3 * c))
 
     one = verdicts(table(humps), shifts, columns)
+    bright = {"bins": {"0": {"raw_columns": [400.0] * 61}}}
     require(
-        band_match(one, verdicts(table(lambda c: humps(c, 1.2) + 0.1), shifts, columns))["SS-7"] == "holds", "match"
+        band_match(one, verdicts(table(lambda c: humps(c, 1.2) + 0.1), shifts, columns), bright)["SS-7"] == "holds",
+        "match",
     )
     for other in (lambda c: humps(c, 2.0), lambda c: -humps(c), lambda c: humps(c - 3)):
-        require(band_match(one, verdicts(table(other), shifts, columns))["SS-7"] == "fails", "another band matches")
+        require(
+            band_match(one, verdicts(table(other), shifts, columns), bright)["SS-7"] == "fails", "another band matches"
+        )
 
     # Remedies: the column median removes the band, keeps a planted source, and leaves other cubes alone.
     a, t, path, grid = synthetic("band")
@@ -574,8 +658,8 @@ def main() -> None:
         (tf.cone if command == "cone" else tf.fetch)(paths[0], [SECTOR])
     elif command in ("scan", "remedies") and len(args) == 2:
         (scan if command == "scan" else remedies)(*paths)
-    elif command == "match" and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
-        ff.emit(band_match(*(json.loads(p.read_text()) for p in paths[:2])), args[2:])
+    elif command == "match" and len(args) in (3, 5) and (len(args) == 3 or args[3] in ("--out", "--check")):
+        ff.emit(band_match(*(json.loads(p.read_text()) for p in paths[:3])), args[3:])
     elif command in ("verdict", "score", "far", "tracks") and args:
         count = 2 if command == "far" else 1
         tail = args[count:]
