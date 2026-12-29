@@ -23,6 +23,7 @@ inject1 DIR FLUX N    N injections of FLUX e/s, one track in one copy of the cub
                       the table is injections1-STEM-FLUX.tsv for the file's stem.
 clear DIR N           clear-places.tsv of a masked DIR: for each of N evenly spaced members the nearest place of the
                       registered ring where its track meets no masked pixel.
+                      With --assign, maximize the number of distinct clear places jointly and write assigned-places.tsv.
 mask DIR OUT T G      a copy of DIR at OUT with every pixel whose median over the bins exceeds T e/s, grown by G px,
                       empty in every bin; forced, inject1 and subtract read OUT like any cutout directory.
 subtract DIR FLUX N   FLUX e/s subtracted along each of N member tracks at the family's own place; the track's score
@@ -722,7 +723,37 @@ def clear_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> lis
     return rows
 
 
-def clear_cmd(directory: Path, count: int) -> None:
+def assigned_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Maximize distinct clear ring placements, then minimize total Chebyshev movement.
+
+    One dilation tests all nine pixels of each patch. The constant border rejects
+    patches crossing the edge. An occupied edge costs more than all possible moves.
+    Ties use SciPy's assignment on the fixed ring and member order.
+    """
+    from scipy.ndimage import maximum_filter
+    from scipy.optimize import linear_sum_assignment
+
+    n = len(picks)
+    if not 1 <= n <= len(INJECT_PLACES) or len(np.unique(picks)) != n or not np.isfinite(pixels[picks]).all():
+        raise ValueError("assignment needs distinct finite tracks by index")
+    ring = np.array(ring_places())
+    registered = np.array(INJECT_PLACES[:n])
+    distance = np.max(np.abs(registered[:, None] - ring), axis=2)
+    blocked = maximum_filter(mask, size=3, mode="constant", cval=True)
+    ny, nx = mask.shape
+    x, y = (np.rint(pixels[picks]).astype(int)[:, None] + ring[None, :, None]).transpose(3, 0, 1, 2)
+    lost = blocked[y.clip(0, ny - 1), x.clip(0, nx - 1)].sum(axis=2)
+    rows, cols = linear_sum_assignment(np.where(lost, n * distance.max() + 1, distance))
+    original = lost[np.arange(n), distance.argmin(axis=1)]
+    result = []
+    for i, j in zip(rows, cols, strict=True):
+        ok = lost[i, j] == 0
+        dx, dy = ring[j] if ok else registered[i]
+        result.append((int(dx), int(dy), int(original[i]), int(ok)))
+    return result
+
+
+def clear_cmd(directory: Path, count: int, assign: bool = False) -> None:
     """clear-places.tsv of a masked cutout directory: for each of count evenly spaced members the place of
     clear_places, beside its registered place and the bins that place loses to the mask; and the bins the family's
     members lose at the family's own place."""
@@ -732,10 +763,11 @@ def clear_cmd(directory: Path, count: int) -> None:
     mask = ~np.isfinite(data["cube"]).any(axis=0)
     picks = spaced_members(data, count)
     lines = ["member\tdx\tdy\tregistered_dx\tregistered_dy\tmasked_bins_registered\tclear\n"]
-    rows = clear_places(data["pixels"], mask, picks)
+    rows = (assigned_places if assign else clear_places)(data["pixels"], mask, picks)
     for m, (dx0, dy0), (dx, dy, lost, clear) in zip(picks, INJECT_PLACES, rows, strict=False):
         lines.append(f"{m}\t{dx}\t{dy}\t{dx0}\t{dy0}\t{lost}\t{clear}\n")
-    (Path(directory) / "clear-places.tsv").write_text("".join(lines))
+    name = "assigned-places.tsv" if assign else "clear-places.tsv"
+    (Path(directory) / name).write_text("".join(lines))
     finite = np.nonzero(np.isfinite(data["pixels"]).all(axis=(1, 2)))[0]
     own = sorted(masked_bins(data["pixels"][m], mask, (0, 0)) for m in finite)
     bins = data["cube"].shape[0]
@@ -977,6 +1009,7 @@ def main() -> None:
     h.add_argument("--own", action="store_true")
     h.add_argument("--places", type=Path)
     h = sub.add_parser("clear")
+    h.add_argument("--assign", action="store_true")
     h.add_argument("dir", type=Path)
     h.add_argument("count", type=int)
     h = sub.add_parser("mask")
@@ -1002,7 +1035,7 @@ def main() -> None:
     elif a.cmd == "inject1":
         inject1_cmd(a.dir, a.flux, a.count, a.own, a.places)
     elif a.cmd == "clear":
-        clear_cmd(a.dir, a.count)
+        clear_cmd(a.dir, a.count, a.assign)
     elif a.cmd == "mask":
         mask_cmd(a.dir, a.out, a.threshold, a.grow)
     elif a.cmd == "subtract":

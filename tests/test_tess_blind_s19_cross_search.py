@@ -413,6 +413,33 @@ class BundlePlacesTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "threshold above 0"):
                 cs.mask_cmd(Path("unread"), Path("unwritten"), threshold, grow)
 
+    def test_assignment_reserves_the_only_clear_place_of_a_later_track(self) -> None:
+        tracks = np.stack([line(24, 24, 0), line(24, 75, 0)])
+        mask = np.ones((100, 50), dtype=bool)
+        for x, y in [(40, 24), (8, 24), (40, 75)]:
+            mask[y - 1 : y + 2, x - 1 : x + 2] = False
+        picks = np.arange(2)
+        self.assertEqual(cs.clear_places(tracks, mask, picks)[1][-1], 0)
+        self.assertEqual(cs.assigned_places(tracks, mask, picks), [(-16, 0, 0, 1), (16, 0, 12, 1)])
+        mask[24, 8] = True
+        rows = cs.assigned_places(tracks, mask, picks)
+        self.assertEqual(sum(row[-1] for row in rows), 1)
+        with self.assertRaises(ValueError):
+            cs.assigned_places(tracks, mask, np.zeros(2, dtype=int))
+
+    def test_assignment_respects_rounded_patches_and_edges(self) -> None:
+        tracks = np.stack([line(16.5, 15.5, 0), line(17, 16, 0)])
+        mask = np.zeros((33, 34), dtype=bool)
+        mask[14, 3] = True
+        picks = np.arange(2)
+        rows = cs.assigned_places(tracks, mask, picks)
+        for i, (dx, dy, lost, ok) in enumerate(rows):
+            self.assertEqual(lost, cs.masked_bins(tracks[i], mask, cs.INJECT_PLACES[i]))
+            self.assertEqual(ok, 1)
+            self.assertEqual(cs.masked_bins(tracks[i], mask, (dx, dy)), 0)
+        self.assertEqual(rows[0][:2], (16, 0))
+        self.assertEqual(rows[1][:2], (-16, 0))
+
     def test_masked_bins_counts_the_patch_and_the_frame(self) -> None:
         mask = np.zeros((9, 12), dtype=bool)
         mask[4, 6] = True
