@@ -234,9 +234,23 @@ class OrbitStateTest(unittest.TestCase):
             "swapped = o.orbit.elements(o.state_of(e | dict(node_deg=190.3, peri_deg=325.9)))\n"
             "assert abs(swapped[3] - 190.3) < 1e-6 and abs(o.orbit.elements(s)[3] - 325.9) < 1e-6\n"
         )
-        probe = subprocess.run([sys.executable, "-c", "import rebound"], check=False, capture_output=True, cwd=EVIDENCE)
-        if probe.returncode != 0:
-            self.skipTest("rebound is not installed")
+        # The probe reads the package as the fit does, without the rebound.py of gororoba_quantum on its path. A
+        # package that is absent skips; one that is present and fails to load fails the test.
+        probe = (
+            "import sys\n"
+            "from pathlib import Path\n"
+            f"own = Path({str(EVIDENCE.parents[2] / 'gororoba_quantum')!r}).resolve()\n"
+            "sys.path[:] = [p for p in sys.path if Path(p).resolve() != own]\n"
+            "try:\n"
+            "    import rebound\n"
+            "except ModuleNotFoundError as error:\n"
+            "    sys.exit(77 if error.name == 'rebound' else 1)\n"
+            "sys.exit(0 if callable(getattr(rebound, 'Simulation', None)) else 77)\n"
+        )
+        found = subprocess.run([sys.executable, "-c", probe], check=False, cwd=EVIDENCE)
+        if found.returncode == 77:
+            self.skipTest("astronomy REBOUND is not installed")
+        self.assertEqual(found.returncode, 0, "the installed rebound fails to load")
         subprocess.run([sys.executable, "-c", code], check=True, cwd=EVIDENCE)
 
 
