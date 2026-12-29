@@ -103,7 +103,7 @@ frame less its background median over the rows the offset tracks span (`columns`
   of bins 0 to 9 holds the band's wing on one side of its annulus.
 - The offset tracks split by the column their patch is centered on, and the amplitude steps with it. In bin 1 the
   52 tracks whose patch is centered on column 69 have a median of -28.70 and the 32 centered on column 68 have
-  -14.05; in bin 5, 29 tracks on column 68 have -9.83 and 55 on column 67 have -5.21; in bin 8, 32 tracks on column
+  -14.05; in bin 5, 29 tracks on column 68 have -9.84 and 55 on column 67 have -5.21; in bin 8, 32 tracks on column
   67 have -4.62 and 52 on column 66 have -0.57 (`tracks_by_center_column`; the center is the rounded track column
   less 0.007584 times the offset). A patch reaches 5 columns, so the step falls where a band column leaves the
   patch.
@@ -128,8 +128,8 @@ frame less its background median over the rows the offset tracks span (`columns`
 
 - The whole field stands 1030 above its background at the first bin after the gap and decays to 174 by bin 9 and
   to 4 by bin 30: the background of the orbit's start. The pair columns stand a further 0.08 to 0.10 of that level
-  above it in bins 0 to 15, and the columns between the pairs half as much (`raw_flux`; the stored medians have
-  three digits).
+  above it in bins 0 to 15 (column 78: 0.078 to 0.104), and the columns between the pairs about half as much
+  (`raw_flux`; the stored medians have three digits).
 - The band is therefore in the detector's response to the background and not a product of the star model. The star
   model's per-frame background takes out the level, to the -6 of the residual frames, and leaves the columns.
 
@@ -158,25 +158,38 @@ side.
   written without exempting what the table already showed: the later-side window reads -43.02 over the four bins
   before the gap, and the weighted profile gives -50.5 there. Before the gap the track stands on the band columns,
   and a background of later frames holds the bright frames among its samples.
-- The column variances of bin 0 are 0.18 to 0.37 on the band columns against 0.06 beside them (`column_variance`),
-  so the fit gives the band a sixth to a third of the weight of its neighbors.
+- The column variances of bin 0 are 0.23 to 0.37 on the six pair columns and 0.08 to 0.21 on the six between and
+  beside them, against 0.05 to 0.07 on the five columns to either side of the twelve (`column_variance`), so the
+  fit gives a pair column a seventh to a third of the weight of a column outside the band.
 - The column medians under the fit's weights therefore give 0.78 to 1.03 of the measured common part in all three
   windows, with its sign, its decay over ten bins and its dependence on the background side. The column variance is
   a median over rows and omits each track's stars.
 
 ### The band matches a strap triplet
 
-hypothesis: the band is three pairs of detector strap columns under scattered light at the start of the orbit; a
-response that is a fixed share of the background level fits that reading.
 The square's zero-based column c is the one-based FFI column 943 + c ([tno2_forced_recovery.py](tno2_forced_recovery.py),
 `plan`), and the science columns start 44 columns in, so the bright pairs are science columns 973 and 974, 977 and
-978, 981 and 982 of camera 1 CCD 4 ([tno2-forced-recovery.md](tno2-forced-recovery.md) names the camera). The strap
-list of TESSreduce (`tessreduce/tess_straps.csv` of its repository, fetched 2026-12-29; the pipeline of
-Ridden-Harper et al., arXiv:2111.15006, whose record was resolved and whose text was not opened) holds
-973, 977, 978, 981 and 982 and, between 973 and 977, an out-of-order 874 that reads as 974; its nearest other
-triplets are 845 to 854 and 1067 to 1076. The list's indexing convention is not stated in the file or the README;
-a one-based science column gives the exact match and a zero-based one a shift of one column. The handbook that
-defines the straps was not opened.
+978, 981 and 982 of camera 1 CCD 4 ([tno2-forced-recovery.md](tno2-forced-recovery.md) names the camera).
+
+- Documented: Table A.3 of the TESS Instrument Handbook (Vanderspek et al., version 0.1 of 6 December 2018, section
+  A.4; sha256 of the PDF 29161feccd4c9fedefc5c0aeedc113062ee7c94006331a001115727fc78cf92f, read 2026-12-29) lists
+  the strap columns "counted from 1 and measured within the imaging area", and among them 973, 874, 977, 978, 981 and
+  982, of signals IA1, IA2 and IA3 on metal layer M2. The 874 sits between 973 and 977 and reads as 974: the
+  neighboring triplets are 845 to 854 and 1067 to 1076. The strap list of TESSreduce (`tessreduce/tess_straps.csv`)
+  repeats the table with the same 874, and its `cat_mask.py` places a column at the list value less the cutout's
+  FFI column plus 44, the same mapping.
+- Documented: section 6.6.1 of the handbook says the straps reflect near-infrared light back into the silicon and
+  so raise the effective quantum efficiency over their columns, by 4 percent for the temperature straps and by
+  "closer to 8 - 10%" for the current-return straps at 1 micron, and that they are "plainly visible" in frames with
+  scattered light. Ridden-Harper et al. (arXiv:2111.15006, section 3.3) describe the same response as
+  multiplicative, find it "around 2%, peaking at ~6%" under extreme scattered light, and mask four columns to either
+  side of a strap.
+- Measured here: column 78 of the square stands 0.078 to 0.104 of the raw background level above it in bins 0 to
+  15, inside the handbook's 8 to 10 percent and above the 6 percent of the TESSreduce paper, and the six columns
+  between and beside the pairs stand about half as high.
+
+The identification of the band with the IA strap triplet at science columns 973 to 982 rests on those three lines.
+It stays exploratory in this record, since the profile was written after the table was read.
 
 ## Consequences (exploratory)
 
@@ -200,6 +213,13 @@ defines the straps was not opened.
 - One sector. The other fields with a common part after a gap (ED138 sectors 12 and 66, 2010 WD81 sector 73) are
   unread at the frame level; the distance of each track from a listed strap triplet at its orbit starts is the
   cheapest test of the reading, from the ephemeris and the list alone.
+- The retained plans of 2010 WD81 (digests in [tno2-forced-inputs.tsv](tno2-forced-inputs.tsv)) give the track's
+  science columns: 350.5 to 423.3 in sector 19 (CCD 4), where the nearest listed straps end at 342 and begin at 461,
+  and 1476.8 to 1559.6 in sector 73 (CCD 3), which holds the M1 triplet 1524 to 1533. Sector 19 has no offset bias,
+  as a track clear of the straps predicts after the fact. hypothesis: the frames of sector 73 show that triplet
+  after an orbit gap at the handbook's share for its strap type, and the offset tracks carry a common part in the
+  bins where the track lies within 10 columns of it while the background is high; a profile of sector 73 with the
+  prediction committed first tests it.
 - Across the 84 offset tracks of bin 0 the amplitude and the logarithm of its variance correlate at -0.43 (a
   reader's figure, replayed from the table): tracks over brighter stars weight the annulus more. The column
   variance of CW-1 omits that term.
@@ -210,8 +230,11 @@ defines the straps was not opened.
   amplitude there comes from the rise of columns 70 to 72 toward the band. The level of the other columns and
   column 78 correlate at -0.99 over the 22 profile bins (`level_to_column_78_correlation`), so the residual profile
   cannot tell the bright pairs and their wing apart; the raw flux shows the level and the band as one response.
-- The share of the band that survives in a detection score (the forward track less the offset median, over the
-  offset scatter) is unmeasured.
+- The forward track less the offset median, over the offset scatter, is -0.9 and -1.1 in bins 0 and 1 and +0.9 to
+  +3.0 in bins 2 to 9; the ten values sum to 10.8, or 3.4 after division by the square root of ten
+  (`forward_less_offset_median` over `reported.offset_scatter`). The bins are correlated and the sum is no
+  significance, but the band leaves a positive residual of that size in the forward track of sector 59. The share
+  that reaches a calibrated score is unmeasured.
 - The whole-square surface of PG-5 drops the pixels whose background samples have zero spread or too few samples
   (32 of 19600 in the scored bins), where the patch fit floors a zero spread.
 - The verdicts compare values rounded to four digits; the sample gain of PG-1 sits on its threshold of 4.
