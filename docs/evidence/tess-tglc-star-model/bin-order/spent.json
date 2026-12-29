@@ -1,0 +1,597 @@
+{
+ "tno2-19-gls": {
+  "bins": 165,
+  "segments": [
+   84,
+   81
+  ],
+  "single_bin_scatter_over_null": 2.1,
+  "nulls": {
+   "8": {
+    "blocks": 20,
+    "sign": {
+     "scatter_over_null": 1.08,
+     "scatter_over_null_uncentered": 1.08,
+     "offsets_below_level": 9,
+     "forward": {
+      "z": 3.79,
+      "p": 1.9e-06
+     },
+     "reverse": {
+      "z": -0.16,
+      "p": 0.56
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 3.99,
+      "p": 0.0093
+     },
+     "reverse": {
+      "z": -0.09,
+      "p": 0.51
+     }
+    },
+    "contrast": {
+     "z": 3.7,
+     "p": 4.8e-06,
+     "pairs_below_level": 3
+    }
+   },
+   "16": {
+    "blocks": 10,
+    "sign": {
+     "scatter_over_null": 1.05,
+     "scatter_over_null_uncentered": 1.05,
+     "offsets_below_level": 8,
+     "forward": {
+      "z": 2.85,
+      "p": 0.00098
+     },
+     "reverse": {
+      "z": -0.19,
+      "p": 0.56
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 3.85,
+      "p": 0.011
+     },
+     "reverse": {
+      "z": -0.09,
+      "p": 0.5
+     }
+    },
+    "contrast": {
+     "z": 2.78,
+     "p": 0.00098,
+     "pairs_below_level": 2
+    }
+   }
+  },
+  "component": {
+   "share_of_squares": 0.684,
+   "largest_bins": [
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    114,
+    125
+   ],
+   "largest_bins_near_an_edge": 8,
+   "fraction_of_bins_near_an_edge": 0.291,
+   "offset_median": [
+    -0.56,
+    -0.46
+   ],
+   "offset_scatter": [
+    3.92,
+    2.22
+   ],
+   "forward": [
+    5.17,
+    9.7
+   ],
+   "reverse": [
+    0.04,
+    -0.44
+   ]
+  },
+  "common_part": -0.2,
+  "windows": [
+   {
+    "gap_days": 1.58,
+    "common_part": -0.03,
+    "control_range": [
+     -0.18,
+     0.11
+    ],
+    "offset_median_without": -0.41
+   }
+  ]
+ },
+ "tno2-59-gls": {
+  "bins": 175,
+  "segments": [
+   85,
+   90
+  ],
+  "single_bin_scatter_over_null": 2.39,
+  "nulls": {
+   "8": {
+    "blocks": 21,
+    "sign": {
+     "scatter_over_null": 1.04,
+     "scatter_over_null_uncentered": 0.76,
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 2.19,
+      "p": 4.8e-07
+     },
+     "reverse": {
+      "z": 1.03,
+      "p": 0.22
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 6,
+     "forward": {
+      "z": 2.25,
+      "p": 0.011
+     },
+     "reverse": {
+      "z": 0.73,
+      "p": 0.23
+     }
+    },
+    "contrast": {
+     "z": 2.88,
+     "p": 0.00063,
+     "pairs_below_level": 4
+    }
+   },
+   "16": {
+    "blocks": 10,
+    "sign": {
+     "scatter_over_null": 0.99,
+     "scatter_over_null_uncentered": 0.74,
+     "offsets_below_level": 2,
+     "forward": {
+      "z": 1.93,
+      "p": 0.00098
+     },
+     "reverse": {
+      "z": 0.82,
+      "p": 0.42
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 2.14,
+      "p": 0.016
+     },
+     "reverse": {
+      "z": 0.7,
+      "p": 0.25
+     }
+    },
+    "contrast": {
+     "z": 2.54,
+     "p": 0.00098,
+     "pairs_below_level": 4
+    }
+   }
+  },
+  "component": {
+   "share_of_squares": 0.867,
+   "largest_bins": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94
+   ],
+   "largest_bins_near_an_edge": 10,
+   "fraction_of_bins_near_an_edge": 0.274,
+   "offset_median": [
+    -12.71,
+    -0.02
+   ],
+   "offset_scatter": [
+    12.33,
+    5.04
+   ],
+   "forward": [
+    2.49,
+    3.91
+   ],
+   "reverse": [
+    0.89,
+    1.23
+   ]
+  },
+  "common_part": -12.09,
+  "windows": [
+   {
+    "gap_days": 1.44,
+    "common_part": -12.71,
+    "control_range": [
+     -0.12,
+     0.24
+    ],
+    "offset_median_without": 0.79
+   }
+  ]
+ },
+ "tno2-73-gls": {
+  "bins": 112,
+  "segments": [
+   86,
+   26
+  ],
+  "single_bin_scatter_over_null": 2.26,
+  "nulls": {
+   "8": {
+    "blocks": 13,
+    "sign": {
+     "scatter_over_null": 1.06,
+     "scatter_over_null_uncentered": 1.05,
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 2.32,
+      "p": 0.0055
+     },
+     "reverse": {
+      "z": -0.32,
+      "p": 0.5
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 3.24,
+      "p": 0.002
+     },
+     "reverse": {
+      "z": -0.45,
+      "p": 0.7
+     }
+    },
+    "contrast": {
+     "z": 2.75,
+     "p": 0.00049,
+     "pairs_below_level": 3
+    }
+   },
+   "16": {
+    "blocks": 6,
+    "sign": {
+     "scatter_over_null": 0.94,
+     "scatter_over_null_uncentered": 0.94,
+     "offsets_below_level": 2,
+     "forward": {
+      "z": 1.7,
+      "p": 0.031
+     },
+     "reverse": {
+      "z": -0.32,
+      "p": 0.56
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 3,
+     "forward": {
+      "z": 2.88,
+      "p": 0.0065
+     },
+     "reverse": {
+      "z": -0.4,
+      "p": 0.7
+     }
+    },
+    "contrast": {
+     "z": 2.14,
+     "p": 0.016,
+     "pairs_below_level": 1
+    }
+   }
+  },
+  "component": {
+   "share_of_squares": 0.337,
+   "largest_bins": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "largest_bins_near_an_edge": 10,
+   "fraction_of_bins_near_an_edge": 0.429,
+   "offset_median": [
+    -0.97,
+    -0.98
+   ],
+   "offset_scatter": [
+    4.2,
+    2.88
+   ],
+   "forward": [
+    3.36,
+    5.74
+   ],
+   "reverse": [
+    -0.48,
+    1.2
+   ]
+  },
+  "common_part": -1.3,
+  "windows": [
+   {
+    "gap_days": 9.63,
+    "common_part": 0.19,
+    "control_range": [
+     -0.46,
+     0.15
+    ],
+    "offset_median_without": -1.03
+   }
+  ]
+ },
+ "ed138-39-gls": {
+  "bins": 143,
+  "segments": [
+   74,
+   69
+  ],
+  "single_bin_scatter_over_null": 2.05,
+  "nulls": {
+   "8": {
+    "blocks": 17,
+    "sign": {
+     "scatter_over_null": 1.01,
+     "scatter_over_null_uncentered": 0.95,
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 3.32,
+      "p": 2.3e-05
+     },
+     "reverse": {
+      "z": -1.56,
+      "p": 0.94
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 4,
+     "forward": {
+      "z": 7.96,
+      "p": 1e-12
+     },
+     "reverse": {
+      "z": -0.84,
+      "p": 0.81
+     }
+    },
+    "contrast": {
+     "z": 3.28,
+     "p": 1.5e-05,
+     "pairs_below_level": 2
+    }
+   },
+   "16": {
+    "blocks": 8,
+    "sign": {
+     "scatter_over_null": 0.94,
+     "scatter_over_null_uncentered": 0.89,
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 2.44,
+      "p": 0.0039
+     },
+     "reverse": {
+      "z": -2.02,
+      "p": 0.98
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 3,
+     "forward": {
+      "z": 7.43,
+      "p": 1e-12
+     },
+     "reverse": {
+      "z": -0.78,
+      "p": 0.81
+     }
+    },
+    "contrast": {
+     "z": 2.45,
+     "p": 0.0039,
+     "pairs_below_level": 3
+    }
+   }
+  },
+  "component": {
+   "share_of_squares": 0.347,
+   "largest_bins": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "largest_bins_near_an_edge": 10,
+   "fraction_of_bins_near_an_edge": 0.336,
+   "offset_median": [
+    -1.37,
+    -0.72
+   ],
+   "offset_scatter": [
+    3.14,
+    2.65
+   ],
+   "forward": [
+    10.08,
+    11.33
+   ],
+   "reverse": [
+    -1.2,
+    -1.35
+   ]
+  },
+  "common_part": -1.76,
+  "windows": [
+   {
+    "gap_days": 1.07,
+    "common_part": 0.0,
+    "control_range": [
+     -1.24,
+     0.12
+    ],
+    "offset_median_without": -1.39
+   }
+  ]
+ },
+ "ed138-66-gls": {
+  "bins": 142,
+  "segments": [
+   60,
+   82
+  ],
+  "single_bin_scatter_over_null": 2.33,
+  "nulls": {
+   "8": {
+    "blocks": 17,
+    "sign": {
+     "scatter_over_null": 1.2,
+     "scatter_over_null_uncentered": 1.18,
+     "offsets_below_level": 5,
+     "forward": {
+      "z": 3.1,
+      "p": 0.0003
+     },
+     "reverse": {
+      "z": 0.93,
+      "p": 0.19
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 9,
+     "forward": {
+      "z": 9.91,
+      "p": 1e-12
+     },
+     "reverse": {
+      "z": 0.53,
+      "p": 0.28
+     }
+    },
+    "contrast": {
+     "z": 2.96,
+     "p": 0.00067,
+     "pairs_below_level": 3
+    }
+   },
+   "16": {
+    "blocks": 8,
+    "sign": {
+     "scatter_over_null": 1.05,
+     "scatter_over_null_uncentered": 1.05,
+     "offsets_below_level": 3,
+     "forward": {
+      "z": 2.19,
+      "p": 0.0078
+     },
+     "reverse": {
+      "z": 0.93,
+      "p": 0.22
+     }
+    },
+    "exchange": {
+     "offsets_below_level": 6,
+     "forward": {
+      "z": 8.66,
+      "p": 1e-12
+     },
+     "reverse": {
+      "z": 0.47,
+      "p": 0.3
+     }
+    },
+    "contrast": {
+     "z": 2.17,
+     "p": 0.012,
+     "pairs_below_level": 4
+    }
+   }
+  },
+  "component": {
+   "share_of_squares": 0.304,
+   "largest_bins": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+   ],
+   "largest_bins_near_an_edge": 9,
+   "fraction_of_bins_near_an_edge": 0.338,
+   "offset_median": [
+    -0.71,
+    -0.49
+   ],
+   "offset_scatter": [
+    5.19,
+    3.39
+   ],
+   "forward": [
+    8.63,
+    13.41
+   ],
+   "reverse": [
+    0.58,
+    0.29
+   ]
+  },
+  "common_part": -0.78,
+  "windows": [
+   {
+    "gap_days": 2.93,
+    "common_part": -0.53,
+    "control_range": [
+     -0.4,
+     0.24
+    ],
+    "offset_median_without": 0.33
+   }
+  ]
+ }
+}
