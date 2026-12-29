@@ -1,0 +1,1207 @@
+{
+ "calibration_set": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+ "cost": {
+  "adopted": {
+   "expected_credits": 4.5,
+   "max_credits": 5.0
+  }
+ },
+ "decision": {
+  "absent_below": 0.002,
+  "least_share_moved_by_the_turn_12": 0.65,
+  "sigmas": 3.0
+ },
+ "expected": {
+  "QB8": "the pulse on the leaf during the gate; level 2"
+ },
+ "expected_runtime": 7.156,
+ "plan": {
+  "planted": {
+   "a center detuned by 10 MHz by the pulse": [
+    {
+     "early": {
+      "detuned 10": 0.0045
+     },
+     "overlap": {
+      "detuned 10": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; level 2 or a detuned center"
+   ],
+   "a center detuned by 20 MHz by the pulse": [
+    {
+     "early": {
+      "detuned 20": 0.0045
+     },
+     "overlap": {
+      "detuned 20": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; level 2 or a detuned center"
+   ],
+   "a center detuned by 30 MHz by the pulse": [
+    {
+     "early": {
+      "detuned 30": 0.0045
+     },
+     "overlap": {
+      "detuned 30": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; level 2 or a detuned center"
+   ],
+   "both turns fail by the pulse": [
+    {
+     "early": {
+      "both turns fail": 0.0045
+     },
+     "overlap": {
+      "both turns fail": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; not level 2"
+   ],
+   "level 2 by the pulse": [
+    {
+     "early": {
+      "center in 2": 0.0045
+     },
+     "overlap": {
+      "center in 2": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; level 2"
+   ],
+   "level 2 by the pulse, beside a center in 0": [
+    {
+     "early": {
+      "center in 0": 0.003,
+      "center in 2": 0.0045
+     },
+     "overlap": {
+      "center in 0": 0.003,
+      "center in 2": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; level 2"
+   ],
+   "level 2 by the pulse, half of it by the wait": [
+    {
+     "early": {
+      "center in 2": 0.0045
+     },
+     "held": {
+      "center in 2": 0.00225
+     },
+     "overlap": {
+      "center in 2": 0.0045
+     }
+    },
+    "a waiting leaf, and more with the pulse; level 2"
+   ],
+   "level 2 by the wait": [
+    {
+     "early": {
+      "center in 2": 0.0045
+     },
+     "held": {
+      "center in 2": 0.0045
+     },
+     "overlap": {
+      "center in 2": 0.0045
+     }
+    },
+    "a waiting leaf; level 2"
+   ],
+   "nothing": [
+    {},
+    "the pattern does not recur; not asked"
+   ],
+   "the first turn fails by the pulse": [
+    {
+     "early": {
+      "first turn fails": 0.0045
+     },
+     "overlap": {
+      "first turn fails": 0.0045
+     }
+    },
+    "the pulse on the leaf during the gate; not level 2"
+   ],
+   "the first turn fails right after the gate": [
+    {
+     "early": {
+      "first turn fails": 0.0045
+     }
+    },
+    "the reading right after the gate; not asked"
+   ]
+  },
+  "rows": {
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.0725,
+    "misleading": 0.0125,
+    "verdicts": {
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0725,
+     "undecided; level 2": 0.0075,
+     "undecided; level 2 or a detuned center": 0.3825,
+     "undecided; not asked": 0.5325
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.2775,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.2775,
+     "undecided; level 2 or a detuned center": 0.55,
+     "undecided; not asked": 0.1725
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.01,
+    "misleading": 0.0375,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.01,
+     "undecided; level 2": 0.035,
+     "undecided; level 2 or a detuned center": 0.19,
+     "undecided; not asked": 0.7625
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.0875,
+    "misleading": 0.0125,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0875,
+     "undecided; level 2": 0.0075,
+     "undecided; level 2 or a detuned center": 0.47,
+     "undecided; not asked": 0.43
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.05,
+    "misleading": 0.055,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "a waiting leaf; level 2": 0.005,
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.05,
+     "undecided; level 2": 0.045,
+     "undecided; level 2 or a detuned center": 0.2775,
+     "undecided; not asked": 0.6175
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.275,
+    "misleading": 0.0075,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.275,
+     "undecided; level 2": 0.0075,
+     "undecided; level 2 or a detuned center": 0.56,
+     "undecided; not asked": 0.1575
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.0075,
+    "misleading": 0.0475,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.005,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0075,
+     "undecided; level 2": 0.0425,
+     "undecided; level 2 or a detuned center": 0.24,
+     "undecided; not asked": 0.705
+    }
+   },
+   "a center detuned by 10 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.105,
+    "misleading": 0.035,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.105,
+     "undecided; level 2": 0.0275,
+     "undecided; level 2 or a detuned center": 0.46,
+     "undecided; not asked": 0.4
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.385,
+    "misleading": 0.0575,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.03,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.385,
+     "undecided; level 2": 0.025,
+     "undecided; level 2 or a detuned center": 0.4825,
+     "undecided; not asked": 0.075
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.8325,
+    "misleading": 0.035,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.0275,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.8325,
+     "undecided; level 2": 0.0075,
+     "undecided; level 2 or a detuned center": 0.1325
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.155,
+    "misleading": 0.065,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.015,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.155,
+     "undecided; level 2": 0.0475,
+     "undecided; level 2 or a detuned center": 0.53,
+     "undecided; not asked": 0.245,
+     "undecided; undecided": 0.005
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.51,
+    "misleading": 0.085,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.01,
+     "the pulse on the leaf during the gate; level 2": 0.045,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.51,
+     "undecided; level 2": 0.03,
+     "undecided; level 2 or a detuned center": 0.395,
+     "undecided; not asked": 0.01
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.43,
+    "misleading": 0.08,
+    "verdicts": {
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.035,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.43,
+     "undecided; level 2": 0.0425,
+     "undecided; level 2 or a detuned center": 0.43,
+     "undecided; not asked": 0.0575,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.8425,
+    "misleading": 0.0575,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.04,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.8425,
+     "undecided; level 2": 0.015,
+     "undecided; level 2 or a detuned center": 0.1
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1775,
+    "misleading": 0.05,
+    "verdicts": {
+     "a waiting leaf; level 2 or a detuned center": 0.0075,
+     "the pulse on the leaf during the gate; level 2": 0.015,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.1775,
+     "the pulse on the leaf during the gate; undecided": 0.005,
+     "undecided; level 2": 0.0275,
+     "undecided; level 2 or a detuned center": 0.525,
+     "undecided; not asked": 0.235,
+     "undecided; undecided": 0.0075
+    }
+   },
+   "a center detuned by 20 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.505,
+    "misleading": 0.065,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0075,
+     "the pulse on the leaf during the gate; level 2": 0.025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.505,
+     "undecided; level 2": 0.0325,
+     "undecided; level 2 or a detuned center": 0.3975,
+     "undecided; not asked": 0.0325
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.0325,
+    "misleading": 0.005,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; not level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0325,
+     "the pulse on the leaf during the gate; not level 2": 0.0075,
+     "the pulse on the leaf during the gate; undecided": 0.4325,
+     "undecided; level 2 or a detuned center": 0.015,
+     "undecided; not asked": 0.03,
+     "undecided; not level 2": 0.0075,
+     "undecided; undecided": 0.47
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.175,
+    "misleading": 0.01,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; undecided": 0.005,
+     "the pulse on the leaf during the gate; level 2": 0.005,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.175,
+     "the pulse on the leaf during the gate; not level 2": 0.0075,
+     "the pulse on the leaf during the gate; undecided": 0.72,
+     "undecided; level 2 or a detuned center": 0.0275,
+     "undecided; undecided": 0.06
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.0025,
+    "misleading": 0.0175,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; not level 2": 0.0025,
+     "a waiting leaf, and more with the pulse; undecided": 0.005,
+     "a waiting leaf; undecided": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; not level 2": 0.0075,
+     "the pulse on the leaf during the gate; undecided": 0.16,
+     "undecided; level 2": 0.0075,
+     "undecided; level 2 or a detuned center": 0.035,
+     "undecided; not asked": 0.195,
+     "undecided; not level 2": 0.0175,
+     "undecided; undecided": 0.565
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.045,
+    "misleading": 0.0075,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; undecided": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.005,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.045,
+     "the pulse on the leaf during the gate; not level 2": 0.0075,
+     "the pulse on the leaf during the gate; undecided": 0.5075,
+     "undecided; level 2 or a detuned center": 0.02,
+     "undecided; not asked": 0.015,
+     "undecided; not level 2": 0.005,
+     "undecided; undecided": 0.3925
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.0025,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; not level 2": 0.055,
+     "the pulse on the leaf during the gate; undecided": 0.43,
+     "undecided; level 2 or a detuned center": 0.0175,
+     "undecided; not asked": 0.0225,
+     "undecided; not level 2": 0.0725,
+     "undecided; undecided": 0.4
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.0325,
+    "misleading": 0.0025,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0325,
+     "the pulse on the leaf during the gate; not level 2": 0.0975,
+     "the pulse on the leaf during the gate; undecided": 0.7825,
+     "undecided; level 2 or a detuned center": 0.0025,
+     "undecided; not level 2": 0.0025,
+     "undecided; undecided": 0.08
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.005,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.005,
+     "the pulse on the leaf during the gate; not level 2": 0.0275,
+     "the pulse on the leaf during the gate; undecided": 0.1675,
+     "undecided; level 2 or a detuned center": 0.0075,
+     "undecided; not asked": 0.2275,
+     "undecided; not level 2": 0.0925,
+     "undecided; undecided": 0.4725
+    }
+   },
+   "a center detuned by 30 MHz by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.0125,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0125,
+     "the pulse on the leaf during the gate; not level 2": 0.0725,
+     "the pulse on the leaf during the gate; undecided": 0.5525,
+     "undecided; not asked": 0.01,
+     "undecided; not level 2": 0.0425,
+     "undecided; undecided": 0.31
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.355,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; not level 2": 0.0025,
+     "the pulse on the leaf during the gate; not level 2": 0.355,
+     "the pulse on the leaf during the gate; undecided": 0.135,
+     "undecided; not asked": 0.0225,
+     "undecided; not level 2": 0.3525,
+     "undecided; undecided": 0.1325
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.9,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.9,
+     "the pulse on the leaf during the gate; undecided": 0.025,
+     "undecided; not level 2": 0.075
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.0925,
+    "misleading": 0.0125,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; not level 2": 0.0075,
+     "a waiting leaf; not level 2": 0.005,
+     "the pulse on the leaf during the gate; not level 2": 0.0925,
+     "the pulse on the leaf during the gate; undecided": 0.1125,
+     "undecided; not asked": 0.275,
+     "undecided; not level 2": 0.22,
+     "undecided; undecided": 0.2875
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.5025,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.5025,
+     "the pulse on the leaf during the gate; undecided": 0.115,
+     "undecided; not asked": 0.015,
+     "undecided; not level 2": 0.31,
+     "undecided; undecided": 0.0575
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.3625,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.3625,
+     "the pulse on the leaf during the gate; undecided": 0.19,
+     "undecided; not asked": 0.0225,
+     "undecided; not level 2": 0.2825,
+     "undecided; undecided": 0.1425
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.7375,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.7375,
+     "the pulse on the leaf during the gate; undecided": 0.2075,
+     "undecided; not asked": 0.0025,
+     "undecided; not level 2": 0.0475,
+     "undecided; undecided": 0.005
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1275,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.1275,
+     "the pulse on the leaf during the gate; undecided": 0.085,
+     "undecided; not asked": 0.2075,
+     "undecided; not level 2": 0.3275,
+     "undecided; undecided": 0.2525
+    }
+   },
+   "both turns fail by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.4425,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.4425,
+     "the pulse on the leaf during the gate; undecided": 0.16,
+     "undecided; not asked": 0.025,
+     "undecided; not level 2": 0.2875,
+     "undecided; undecided": 0.085
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.2775,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.2775,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0125,
+     "the pulse on the leaf during the gate; undecided": 0.2425,
+     "undecided; level 2": 0.22,
+     "undecided; level 2 or a detuned center": 0.0125,
+     "undecided; not asked": 0.0375,
+     "undecided; undecided": 0.1975
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.8275,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.8275,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.02,
+     "the pulse on the leaf during the gate; undecided": 0.09,
+     "undecided; level 2": 0.055,
+     "undecided; undecided": 0.0075
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.085,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.085,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.02,
+     "the pulse on the leaf during the gate; undecided": 0.1575,
+     "undecided; level 2": 0.19,
+     "undecided; level 2 or a detuned center": 0.0225,
+     "undecided; not asked": 0.16,
+     "undecided; undecided": 0.3625
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.5225,
+    "misleading": 0.01,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0075,
+     "a waiting leaf, and more with the pulse; undecided": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.5225,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0075,
+     "the pulse on the leaf during the gate; undecided": 0.175,
+     "undecided; level 2": 0.185,
+     "undecided; not asked": 0.02,
+     "undecided; undecided": 0.08
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.0525,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.0525,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.03,
+     "the pulse on the leaf during the gate; undecided": 0.025,
+     "undecided; level 2": 0.215,
+     "undecided; level 2 or a detuned center": 0.145,
+     "undecided; not asked": 0.4275,
+     "undecided; undecided": 0.1025
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.385,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.385,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.025,
+     "the pulse on the leaf during the gate; undecided": 0.0075,
+     "undecided; level 2": 0.455,
+     "undecided; level 2 or a detuned center": 0.04,
+     "undecided; not asked": 0.0825,
+     "undecided; undecided": 0.005
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.01,
+    "misleading": 0.0075,
+    "verdicts": {
+     "a waiting leaf; undecided": 0.0075,
+     "the pulse on the leaf during the gate; level 2": 0.01,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0125,
+     "the pulse on the leaf during the gate; undecided": 0.0175,
+     "undecided; level 2": 0.07,
+     "undecided; level 2 or a detuned center": 0.0575,
+     "undecided; not asked": 0.68,
+     "undecided; undecided": 0.145
+    }
+   },
+   "level 2 by the pulse, beside a center in 0; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.1475,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.1475,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.035,
+     "the pulse on the leaf during the gate; undecided": 0.005,
+     "undecided; level 2": 0.395,
+     "undecided; level 2 or a detuned center": 0.0925,
+     "undecided; not asked": 0.2975,
+     "undecided; undecided": 0.0275
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.035,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.035,
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0075,
+     "a waiting leaf, and more with the pulse; undecided": 0.04,
+     "a waiting leaf; level 2": 0.1775,
+     "a waiting leaf; undecided": 0.1225,
+     "undecided; level 2": 0.3775,
+     "undecided; level 2 or a detuned center": 0.005,
+     "undecided; undecided": 0.235
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.585,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.585,
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.01,
+     "a waiting leaf, and more with the pulse; undecided": 0.0275,
+     "a waiting leaf; level 2": 0.155,
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "a waiting leaf; undecided": 0.005,
+     "the pulse on the leaf during the gate; level 2": 0.0025,
+     "undecided; level 2": 0.205,
+     "undecided; undecided": 0.0075
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.0025,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "a waiting leaf; level 2": 0.0625,
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "a waiting leaf; undecided": 0.11,
+     "undecided; level 2": 0.255,
+     "undecided; level 2 or a detuned center": 0.025,
+     "undecided; not asked": 0.095,
+     "undecided; undecided": 0.4475
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.125,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.125,
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0075,
+     "a waiting leaf, and more with the pulse; undecided": 0.055,
+     "a waiting leaf; level 2": 0.165,
+     "a waiting leaf; level 2 or a detuned center": 0.005,
+     "a waiting leaf; undecided": 0.0675,
+     "undecided; level 2": 0.4525,
+     "undecided; undecided": 0.1225
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.0,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.065,
+     "a waiting leaf; level 2 or a detuned center": 0.0125,
+     "a waiting leaf; undecided": 0.03,
+     "undecided; level 2": 0.395,
+     "undecided; level 2 or a detuned center": 0.08,
+     "undecided; not asked": 0.2875,
+     "undecided; undecided": 0.13
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.02,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.02,
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0025,
+     "a waiting leaf; level 2": 0.2625,
+     "a waiting leaf; level 2 or a detuned center": 0.0075,
+     "a waiting leaf; undecided": 0.01,
+     "undecided; level 2": 0.65,
+     "undecided; level 2 or a detuned center": 0.025,
+     "undecided; not asked": 0.0175,
+     "undecided; undecided": 0.005
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.0,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.025,
+     "a waiting leaf; level 2 or a detuned center": 0.01,
+     "a waiting leaf; undecided": 0.035,
+     "undecided; level 2": 0.14,
+     "undecided; level 2 or a detuned center": 0.08,
+     "undecided; not asked": 0.55,
+     "undecided; not level 2": 0.0025,
+     "undecided; undecided": 0.1575
+    }
+   },
+   "level 2 by the pulse, half of it by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.0,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.125,
+     "a waiting leaf; level 2 or a detuned center": 0.015,
+     "a waiting leaf; undecided": 0.01,
+     "undecided; level 2": 0.51,
+     "undecided; level 2 or a detuned center": 0.1025,
+     "undecided; not asked": 0.2,
+     "undecided; undecided": 0.0375
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.4625,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.4625,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; undecided": 0.2625,
+     "undecided; level 2": 0.13,
+     "undecided; undecided": 0.14
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.89,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.89,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0175,
+     "the pulse on the leaf during the gate; undecided": 0.0725,
+     "undecided; level 2": 0.0175,
+     "undecided; level 2 or a detuned center": 0.0025
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1125,
+    "misleading": 0.005,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.0025,
+     "a waiting leaf; undecided": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.1125,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.01,
+     "the pulse on the leaf during the gate; undecided": 0.1775,
+     "undecided; level 2": 0.165,
+     "undecided; level 2 or a detuned center": 0.01,
+     "undecided; not asked": 0.14,
+     "undecided; undecided": 0.38
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.5825,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; level 2": 0.5825,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.0125,
+     "the pulse on the leaf during the gate; undecided": 0.145,
+     "undecided; level 2": 0.195,
+     "undecided; level 2 or a detuned center": 0.005,
+     "undecided; not asked": 0.0025,
+     "undecided; undecided": 0.0575
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.065,
+    "misleading": 0.005,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; undecided": 0.005,
+     "the pulse on the leaf during the gate; level 2": 0.065,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.025,
+     "the pulse on the leaf during the gate; undecided": 0.0325,
+     "undecided; level 2": 0.3825,
+     "undecided; level 2 or a detuned center": 0.1025,
+     "undecided; not asked": 0.2325,
+     "undecided; undecided": 0.155
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.5225,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.5225,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.015,
+     "the pulse on the leaf during the gate; undecided": 0.0025,
+     "undecided; level 2": 0.4175,
+     "undecided; level 2 or a detuned center": 0.005,
+     "undecided; not asked": 0.0275,
+     "undecided; undecided": 0.0075
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.0175,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.0175,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.005,
+     "the pulse on the leaf during the gate; undecided": 0.01,
+     "undecided; level 2": 0.12,
+     "undecided; level 2 or a detuned center": 0.0775,
+     "undecided; not asked": 0.5725,
+     "undecided; undecided": 0.195
+    }
+   },
+   "level 2 by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.12,
+    "misleading": 0.015,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "a waiting leaf, and more with the pulse; level 2 or a detuned center": 0.0025,
+     "a waiting leaf; level 2": 0.0075,
+     "a waiting leaf; level 2 or a detuned center": 0.0025,
+     "the pulse on the leaf during the gate; level 2": 0.12,
+     "the pulse on the leaf during the gate; level 2 or a detuned center": 0.04,
+     "the pulse on the leaf during the gate; undecided": 0.0125,
+     "undecided; level 2": 0.48,
+     "undecided; level 2 or a detuned center": 0.08,
+     "undecided; not asked": 0.2125,
+     "undecided; undecided": 0.04
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.5575,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; level 2": 0.0025,
+     "a waiting leaf; level 2": 0.5575,
+     "a waiting leaf; level 2 or a detuned center": 0.0075,
+     "a waiting leaf; undecided": 0.4,
+     "undecided; level 2": 0.02,
+     "undecided; not asked": 0.0075,
+     "undecided; undecided": 0.005
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.915,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.915,
+     "a waiting leaf; level 2 or a detuned center": 0.0125,
+     "a waiting leaf; undecided": 0.0725
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.25,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.25,
+     "a waiting leaf; level 2 or a detuned center": 0.0075,
+     "a waiting leaf; undecided": 0.46,
+     "undecided; level 2": 0.045,
+     "undecided; level 2 or a detuned center": 0.0025,
+     "undecided; not asked": 0.13,
+     "undecided; undecided": 0.105
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.7325,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.7325,
+     "a waiting leaf; level 2 or a detuned center": 0.0175,
+     "a waiting leaf; undecided": 0.22,
+     "undecided; level 2": 0.0225,
+     "undecided; not asked": 0.0025,
+     "undecided; undecided": 0.005
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.295,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.295,
+     "a waiting leaf; level 2 or a detuned center": 0.0525,
+     "a waiting leaf; undecided": 0.0875,
+     "undecided; level 2": 0.1475,
+     "undecided; level 2 or a detuned center": 0.065,
+     "undecided; not asked": 0.29,
+     "undecided; undecided": 0.0625
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.83,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.83,
+     "a waiting leaf; level 2 or a detuned center": 0.0325,
+     "a waiting leaf; undecided": 0.0075,
+     "undecided; level 2": 0.1025,
+     "undecided; level 2 or a detuned center": 0.0025,
+     "undecided; not asked": 0.025
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.07,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.07,
+     "a waiting leaf; level 2 or a detuned center": 0.0425,
+     "a waiting leaf; undecided": 0.1075,
+     "undecided; level 2": 0.065,
+     "undecided; level 2 or a detuned center": 0.035,
+     "undecided; not asked": 0.585,
+     "undecided; undecided": 0.095
+    }
+   },
+   "level 2 by the wait; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.525,
+    "misleading": 0.0,
+    "verdicts": {
+     "a waiting leaf; level 2": 0.525,
+     "a waiting leaf; level 2 or a detuned center": 0.065,
+     "a waiting leaf; undecided": 0.0425,
+     "undecided; level 2": 0.1425,
+     "undecided; level 2 or a detuned center": 0.0325,
+     "undecided; not asked": 0.18,
+     "undecided; undecided": 0.0125
+    }
+   },
+   "nothing; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.3425,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.3425,
+     "undecided; not asked": 0.655,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "nothing; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.8175,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.8175,
+     "undecided; not asked": 0.1825
+    }
+   },
+   "nothing; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1175,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.1175,
+     "undecided; not asked": 0.8825
+    }
+   },
+   "nothing; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.3375,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.3375,
+     "undecided; not asked": 0.66,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "nothing; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.32,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.32,
+     "undecided; not asked": 0.6775,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "nothing; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.8475,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.8475,
+     "undecided; not asked": 0.15,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "nothing; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.095,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.095,
+     "undecided; not asked": 0.9025,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "nothing; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.3225,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pattern does not recur; not asked": 0.3225,
+     "undecided; not asked": 0.6775
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.3625,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.3625,
+     "the pulse on the leaf during the gate; undecided": 0.14,
+     "undecided; not asked": 0.0225,
+     "undecided; not level 2": 0.3325,
+     "undecided; undecided": 0.1425
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.8875,
+    "misleading": 0.0025,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; not level 2": 0.0025,
+     "the pulse on the leaf during the gate; not level 2": 0.8875,
+     "the pulse on the leaf during the gate; undecided": 0.0225,
+     "undecided; not level 2": 0.085,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1125,
+    "misleading": 0.005,
+    "verdicts": {
+     "a waiting leaf, and more with the pulse; not level 2": 0.0025,
+     "a waiting leaf; not level 2": 0.0025,
+     "the pulse on the leaf during the gate; not level 2": 0.1125,
+     "the pulse on the leaf during the gate; undecided": 0.0925,
+     "undecided; not asked": 0.2175,
+     "undecided; not level 2": 0.305,
+     "undecided; undecided": 0.2675
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.505,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.505,
+     "the pulse on the leaf during the gate; undecided": 0.09,
+     "undecided; not asked": 0.0125,
+     "undecided; not level 2": 0.345,
+     "undecided; undecided": 0.0475
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.3075,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.3075,
+     "the pulse on the leaf during the gate; undecided": 0.1825,
+     "undecided; not asked": 0.0325,
+     "undecided; not level 2": 0.3425,
+     "undecided; undecided": 0.135
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.755,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.755,
+     "the pulse on the leaf during the gate; undecided": 0.14,
+     "undecided; not level 2": 0.065,
+     "undecided; undecided": 0.04
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1075,
+    "misleading": 0.0075,
+    "verdicts": {
+     "a waiting leaf; not level 2": 0.0075,
+     "the pulse on the leaf during the gate; not level 2": 0.1075,
+     "the pulse on the leaf during the gate; undecided": 0.0775,
+     "undecided; not asked": 0.225,
+     "undecided; not level 2": 0.3225,
+     "undecided; undecided": 0.26
+    }
+   },
+   "the first turn fails by the pulse; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.3675,
+    "misleading": 0.0,
+    "verdicts": {
+     "the pulse on the leaf during the gate; not level 2": 0.3675,
+     "the pulse on the leaf during the gate; undecided": 0.165,
+     "undecided; not asked": 0.0175,
+     "undecided; not level 2": 0.33,
+     "undecided; undecided": 0.12
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 1": {
+    "as planted": 0.56,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.56,
+     "undecided; not asked": 0.44
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0006, jobs 2": {
+    "as planted": 0.95,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.95,
+     "undecided; not asked": 0.0475,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1675,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.1675,
+     "undecided; not asked": 0.8325
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.78, level 2 reads 1 in 0.93, shared errors 0.0015, jobs 2": {
+    "as planted": 0.6175,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.6175,
+     "undecided; not asked": 0.38,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 1": {
+    "as planted": 0.5175,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.5175,
+     "undecided; not asked": 0.48,
+     "undecided; undecided": 0.0025
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0006, jobs 2": {
+    "as planted": 0.94,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.94,
+     "undecided; not asked": 0.06
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 1": {
+    "as planted": 0.1775,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.1775,
+     "undecided; not asked": 0.815,
+     "undecided; undecided": 0.0075
+    }
+   },
+   "the first turn fails right after the gate; turn 12 moves 0.9, level 2 reads 1 in 0.75, shared errors 0.0015, jobs 2": {
+    "as planted": 0.615,
+    "misleading": 0.0,
+    "verdicts": {
+     "the reading right after the gate; not asked": 0.615,
+     "undecided; not asked": 0.385
+    }
+   }
+  },
+  "trials": 400
+ },
+ "seed_source": {
+  "experiment": "idle-neighbor-level2-garnet",
+  "flag": "SEED",
+  "script": "scripts/iqm_idle_neighbor_case.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#921"
+  ]
+ },
+ "stars": [
+  [
+   "QB13",
+   "QB3",
+   "QB8",
+   "QB9"
+  ],
+  [
+   "QB11",
+   "QB17",
+   "QB16",
+   "QB20"
+  ]
+ ]
+}

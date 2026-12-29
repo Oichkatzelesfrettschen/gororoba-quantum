@@ -1,0 +1,813 @@
+{
+ "case": "idle-neighbor-level2-garnet",
+ "jobs": [
+  {
+   "circuits": [
+    {
+     "file": "circuits/overlap-second-r3-c0.json",
+     "sha256": "10fa023f5424258f739170a7342b1647850b3188249c3030e52757e259f80ad1"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c0.json",
+     "sha256": "ba23806501bcedc79decf1fe6601d394d1628305fdcf4ab1443a16148c57acaf"
+    },
+    {
+     "file": "circuits/held-flip-r0-c0.json",
+     "sha256": "d0700f8b379e96a768a0544f65a368b12c7266178f8f3349b44768321acae76b"
+    },
+    {
+     "file": "circuits/early-flip-r1-c0.json",
+     "sha256": "2d0d0bfa9a3523348788e0c986befb5d12b0a9e3e71380bf39fd8f090a51bed1"
+    },
+    {
+     "file": "circuits/held-stay-r0-c0.json",
+     "sha256": "00aaaa377249bfae03ea3676ccc4705ec22b8534fe9fb3138ddd07f4b3a2da26"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c0.json",
+     "sha256": "fd5764eed76d3952657296430786ea9d274896fff9ebbb97af7c163999256694"
+    },
+    {
+     "file": "circuits/held-flip-r1-c0.json",
+     "sha256": "1b24a1f3def89652f0bb2a574916750a7c6a935a8ab03582862ef4ba5208ca1f"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c0.json",
+     "sha256": "a3a63f0cbdb4936cebd191f8cdcfe8121516e91c532fb20c22db8b2ae8ad29af"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c0.json",
+     "sha256": "c9fcedde2edbe5703bb78fd5aafb036acace09c10106ab6ed0449269c2c65609"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c0.json",
+     "sha256": "e6db9edfff9a1ea4b535621d903ba78575756e43a85321cf35ae58862e2263cd"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c0.json",
+     "sha256": "170c2e5f235b60a978131f9985c406552f8662f6220b8c850af110bf8d3db191"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c0.json",
+     "sha256": "492645721c6317af0896581dcd267d1f5697efc3b3a737c802bc36d78d11510a"
+    },
+    {
+     "file": "circuits/wait-second-r0-c0.json",
+     "sha256": "cfc5bc9c200ca063fcf93397ac72a40b673dd210c71045ccd967993a2d66f500"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c0.json",
+     "sha256": "0ae3bc9cecbd9ccb490f08413cc09cfcc110fc3aa47305e66c24067539a044ce"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c0.json",
+     "sha256": "d3ad8736057a889c4b6586cd79b4d25dad266e7ab24c792c20d1c85bce46f2d5"
+    },
+    {
+     "file": "circuits/early-stay-r0-c0.json",
+     "sha256": "d90a4a11d60b36320c8534f18aeac16ba8270a55044a2a4bf23b326570cc9ad4"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c0.json",
+     "sha256": "3dba22af80874ef542a014f05a6424f391c98bf0ef901a0a3c30c8fdf3a822c6"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c0.json",
+     "sha256": "c1b553bccbc194c80288fdf27327fa6d185a17caaafa4370be97e4299ee96fed"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c0.json",
+     "sha256": "3e1bd62d6e5b4dc775939ecfea99e9bf7a53b4eea2de2c4a8080c0af9bdc77a0"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c0.json",
+     "sha256": "211ef5a9903ca30f4e1f99007783d1a7ed6c5b5639dcbdd9ddd69c1779ca4220"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c0.json",
+     "sha256": "256a8432fb5a270bf539e564d8047165f48b45b158a159ea8368ead64b8fc25a"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c0.json",
+     "sha256": "c23c332b5ee3065ffc9c529f93208c272d171faea064045bfe1f44561fc0eb53"
+    },
+    {
+     "file": "circuits/early-flip-r0-c0.json",
+     "sha256": "9e442d06a600d9c92cb006702182d21ba52146fedd9608b62da3e08e19ee522f"
+    },
+    {
+     "file": "circuits/held-flip-r2-c0.json",
+     "sha256": "8a67474423e0391eef793b0a957b304be1460b7e6cd4664c7a35e81cbad1e588"
+    },
+    {
+     "file": "circuits/held-flip-r2-c1.json",
+     "sha256": "ef1ca03909e9126a1c7b50f671bbf65319963bf1244eee072e58bc6b72f9ed76"
+    },
+    {
+     "file": "circuits/early-flip-r0-c1.json",
+     "sha256": "ba827cd2b4faa99c2b464a0495bb2dd5b2d5ceaa57a87c796026c97cb71b4129"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c1.json",
+     "sha256": "eb095d52cea18a39a7df5af7427ae7d3ba34a942a5b704edeb7c20c8dd5d40e4"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c1.json",
+     "sha256": "ed488d5f2d6fbfcc5a0fd1643e8b682c617df24d7e8bb28d5b58b82777de346b"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c1.json",
+     "sha256": "a33228be951251f522f66df0ba001bb00c2280727ffd37b9caa4a19c973fe72f"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c1.json",
+     "sha256": "7b449a3eecd21ba4c19204f26b4121037b44cdcd660de6175f3dc7c8af761af6"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c1.json",
+     "sha256": "425ec0bb18b55777106ee1690bad39ef7a5cf5d603e812c187c0ed7595ec2985"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c1.json",
+     "sha256": "a32d1084902b7b918e0d410065ab3c3b4775ba1fd5d7285eb8a1ab3ba362979c"
+    },
+    {
+     "file": "circuits/early-stay-r0-c1.json",
+     "sha256": "92c895864d46bc39b79eb0026346f95f64e505854e7c390b893fbb5dcada9fe2"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c1.json",
+     "sha256": "6c2f709109cce23e6e3c1d1df4f72e346dbb14bfa7884232c7bebd61257ae3a1"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c1.json",
+     "sha256": "2ca72531cb90716482903a300cc15abe962bcfcf0e15bccb51057fd55ba3d48f"
+    },
+    {
+     "file": "circuits/wait-second-r0-c1.json",
+     "sha256": "e0295fc64241ecbee5e5725f98087d283510f467f8868c2f8202d52cd77fbe65"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c1.json",
+     "sha256": "131ef180c399847a73d8140dd156090e6af3a883d208a741640b0d68631c58aa"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c1.json",
+     "sha256": "a94beefaeb68efde4faf6140ee77e33c60f0fed0bd9936c447bf80f8540ad508"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c1.json",
+     "sha256": "3a68a23aaf0a145a1b13ca740daa986921bedeefd44b7af6f80b0302de277676"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c1.json",
+     "sha256": "fe2e094536f6005047a04c0660be3bd74431fefb4b25dd3c234a6a92edf0ca49"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c1.json",
+     "sha256": "d2cb89f8cbe46879f8583bed693c419fbf190b834a806fdaedd931ba66cecb4a"
+    },
+    {
+     "file": "circuits/held-flip-r1-c1.json",
+     "sha256": "669808a9be72c59bf57a64373cd80f9aab177a6076cb3dbcbd7fc8e2affccac6"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c1.json",
+     "sha256": "d3bd57acc920a0dab0f6d4a582f0e1e445e8e3f0718b025f0b3fe659d19e7a0e"
+    },
+    {
+     "file": "circuits/held-stay-r0-c1.json",
+     "sha256": "9a84d3a87e1518348fc9fa2ef8a913ac1de94a81c885156cf809f440ad021bf9"
+    },
+    {
+     "file": "circuits/early-flip-r1-c1.json",
+     "sha256": "813c1f2f56f503a5ffc4a529a06dbdc6679076a6cb74360025af7ba52ca65a75"
+    },
+    {
+     "file": "circuits/held-flip-r0-c1.json",
+     "sha256": "b1d28255fcd58727c777ec6ad6004d3783177bef358cb47d2ac82f0cfa1047ff"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c1.json",
+     "sha256": "3a71c13b3c607a500be243e3866f59900d1ace72d9cf19e194dc004575dc59c6"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c1.json",
+     "sha256": "d77f5551f5068714264f03ae9562bfe4d62aed1502bfec03574aea2e6be144ed"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c2.json",
+     "sha256": "05dff8225e1580c1362d0c0a396a78a382a71fe075ddb72cfc044d3c873b845f"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c2.json",
+     "sha256": "422655536a38e79019155d7a1c5f853b6367b58d5d72416beba7f38a047992b4"
+    },
+    {
+     "file": "circuits/held-flip-r0-c2.json",
+     "sha256": "a63b4272c7e5dd5ad993c344abf9964989d31e478aad2bc13dc5df918e1f76c1"
+    },
+    {
+     "file": "circuits/early-flip-r1-c2.json",
+     "sha256": "2eac6a91e1f2f545c13f4d91094ff8b514febac1c8b2634be03afeda21b79e22"
+    },
+    {
+     "file": "circuits/held-stay-r0-c2.json",
+     "sha256": "16863d7c55108e293537ba4cb3074ecbd0f711594b00708c662e0c8fc8569589"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c2.json",
+     "sha256": "fcd060e8754e2567c0ee8461151beb0b58476c35eb306078139e9ad3a7183ba0"
+    },
+    {
+     "file": "circuits/held-flip-r1-c2.json",
+     "sha256": "f4ab1df14a7526621d5fc8c14a19fdd4dfe9966817cf8538f8f9a6983d2cc3a7"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c2.json",
+     "sha256": "38791ef3267c080ba02f5ee7823741b64fc5d7b942170eb8feca45a40afe843b"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c2.json",
+     "sha256": "7a5e87d8d185b4428fb95df15d8f074faceb9cdebc03e2d9dab06d37c5846760"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c2.json",
+     "sha256": "074aeebcb10dfc1838f1357f8d5c11027bd2f342c7e75b35c86dd95d0afb9d48"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c2.json",
+     "sha256": "efc62a14ee794036010fcfb04502f0c3828dba45ccac893378f34ce31b021b0c"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c2.json",
+     "sha256": "c1328fae5655799f4904382ce5b2394e06788c4b5f66e71099e31e98ec873d88"
+    },
+    {
+     "file": "circuits/wait-second-r0-c2.json",
+     "sha256": "239c386def79ca9454ca450927dc61661446bfe0f400cc58da5e4cf3d8c248a2"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c2.json",
+     "sha256": "6509a96ebd5915fd680b33630a3b57daa2de0b9f691b2a666ee125a2250e8f92"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c2.json",
+     "sha256": "cda310f7b16d64a262400dcaf6fdaa5c2856fba4b3bcd32b20f61989d1d7b81a"
+    },
+    {
+     "file": "circuits/early-stay-r0-c2.json",
+     "sha256": "ed63379af7bfde7655db74caa362181abf6cbedfb5866f606102fd16429ce09f"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c2.json",
+     "sha256": "746eba1f4e6077cccbf630664f666cec29231abf4baa2fca288a8d501bdce6b7"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c2.json",
+     "sha256": "b43ac9f4ce7e5e31b74d18fdb04b23486cbc251ffece6b116ba297262cc7f9ab"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c2.json",
+     "sha256": "81bf1b975ced1432e40c1dbbc1be59172c331b4f387e7350bb6e32ae3dd1d412"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c2.json",
+     "sha256": "350f47a17c52a82b6458bfe28593ef27ac247aa85e9d7146ff211ae9b3e27a4c"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c2.json",
+     "sha256": "2461c35c68e310aab95d56dfbb970253a8dc8aa770a61c8d4f62bd24e93215c2"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c2.json",
+     "sha256": "fc91e5b91b4b43af6448b3e3c46fbed5cfdbbfc15d99fff71e2c5ed6832d1edf"
+    },
+    {
+     "file": "circuits/early-flip-r0-c2.json",
+     "sha256": "d8a9cb20ac0fe99104b888c02cdccb29f026595bd0756f34fa642b748b2a5fb7"
+    },
+    {
+     "file": "circuits/held-flip-r2-c2.json",
+     "sha256": "e02f82150645f5341c2aab1d2fea75b3b49bef3353eb46e5feb4e7a56656fbde"
+    },
+    {
+     "file": "circuits/held-flip-r2-c3.json",
+     "sha256": "a46c8129798422d3c544fe182571b814c45feef817fe8d3d77f57b7aeb7036cb"
+    },
+    {
+     "file": "circuits/early-flip-r0-c3.json",
+     "sha256": "bdf5c8176e2e101a9fa1f9d9c3b11b43a2309aa44fe90d025553b1e41e695d01"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c3.json",
+     "sha256": "4674d62bfc9a84fade7fc749cd735b9d37e9e8b2a0b952d6281a6f46374a269b"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c3.json",
+     "sha256": "c41e62a8cb98457d241bf754f9e4c2be84e3242d0e490a12ffc02dc327a5630a"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c3.json",
+     "sha256": "e9e3731967f7a497720395036c6062b6e2612a0585ad54f8fac7eec596e99823"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c3.json",
+     "sha256": "8d56decf1c11e8afb5fed36eb3df48ad0fb013c56a02bdf44babe9e923208feb"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c3.json",
+     "sha256": "50184a7078a0dc983d69a2bc26db3af0c157dc30922af82775359b4c54a069fd"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c3.json",
+     "sha256": "fba788c2c49a416cd5f4c191195b685dde7e035fbe84ed37ee9de755396c7fc2"
+    },
+    {
+     "file": "circuits/early-stay-r0-c3.json",
+     "sha256": "1def6f7935a1c38964b27eaf87a7734695077d9683b6bb594179d7b9eb446578"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c3.json",
+     "sha256": "2a686232dd9702f793e0651959b1e58421a79bb8e6b466a282fff3b830b6580b"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c3.json",
+     "sha256": "0b63995014a997885734f28e7495f0c73e80c420c2d91dbc161970347db29322"
+    },
+    {
+     "file": "circuits/wait-second-r0-c3.json",
+     "sha256": "d3c50d5086c874fe4d735c328c7430e0cc5d6ed42d6d89f13af85997046bd169"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c3.json",
+     "sha256": "53b78e65d7487211a96e6afdd436ba95136275814f1a4cd7bdf871448b34e437"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c3.json",
+     "sha256": "813e1661a5e2529f5c3ca0dec43b134f201548648f40314af80ff783d34e8e4e"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c3.json",
+     "sha256": "adfdf8512b78a2680465e96cded3c46997e14709a7faf8dfca8ec6064fdf1767"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c3.json",
+     "sha256": "e233fe19fc7c855ee18f8837e4eddcc83c9f520460fbd090fec6f36ca76045a9"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c3.json",
+     "sha256": "1a9fa2ff0e3247fb9582f68f7b1dd8d4de7514e035f040280a3bfa16ec936140"
+    },
+    {
+     "file": "circuits/held-flip-r1-c3.json",
+     "sha256": "7a37f59d0afcd2e29ec6f381fc7629561b1bd14527f03ce67fe551222fe566eb"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c3.json",
+     "sha256": "9681a5bfbeb2584e822aa8213b332a54ba522a069534017a2df88d112cd60c3b"
+    },
+    {
+     "file": "circuits/held-stay-r0-c3.json",
+     "sha256": "962031fba19b430416b7e0c4659dfa0a805acc6a4daee575e7d9db9f7c673197"
+    },
+    {
+     "file": "circuits/early-flip-r1-c3.json",
+     "sha256": "4c524a875deb4ae86ca7d0f1a413e3a359d21288c836e9048a2782c1a594c486"
+    },
+    {
+     "file": "circuits/held-flip-r0-c3.json",
+     "sha256": "f125f48cccbc62023576be661cceac7d89ad45c209998857c875a4a6833bbf53"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c3.json",
+     "sha256": "c74a0a11a5b0235b8a3029affb3b1d2d36751dddc8473240ff2eda3c45bdb9a4"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c3.json",
+     "sha256": "46499fad5206cd77a9078461322c4a1b8c2104f4d3c7ca5f63f06df8c2f5379c"
+    }
+   ],
+   "expected_seconds": 6.719,
+   "job": "neighbor-a",
+   "max_credits": {
+    "garnet": 5.0
+   },
+   "options": {
+    "active_reset_cycles": 1,
+    "calibration_set_id": {
+     "garnet": "e8bdd568-22ac-49fd-90a5-e096d220be55"
+    },
+    "heralding_mode": "zeros"
+   },
+   "shots": 5000
+  },
+  {
+   "circuits": [
+    {
+     "file": "circuits/early-flip-r0-c0.json",
+     "sha256": "9e442d06a600d9c92cb006702182d21ba52146fedd9608b62da3e08e19ee522f"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c0.json",
+     "sha256": "c9fcedde2edbe5703bb78fd5aafb036acace09c10106ab6ed0449269c2c65609"
+    },
+    {
+     "file": "circuits/held-stay-r0-c0.json",
+     "sha256": "00aaaa377249bfae03ea3676ccc4705ec22b8534fe9fb3138ddd07f4b3a2da26"
+    },
+    {
+     "file": "circuits/early-flip-r1-c0.json",
+     "sha256": "2d0d0bfa9a3523348788e0c986befb5d12b0a9e3e71380bf39fd8f090a51bed1"
+    },
+    {
+     "file": "circuits/early-stay-r0-c0.json",
+     "sha256": "d90a4a11d60b36320c8534f18aeac16ba8270a55044a2a4bf23b326570cc9ad4"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c0.json",
+     "sha256": "ba23806501bcedc79decf1fe6601d394d1628305fdcf4ab1443a16148c57acaf"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c0.json",
+     "sha256": "d3ad8736057a889c4b6586cd79b4d25dad266e7ab24c792c20d1c85bce46f2d5"
+    },
+    {
+     "file": "circuits/held-flip-r0-c0.json",
+     "sha256": "d0700f8b379e96a768a0544f65a368b12c7266178f8f3349b44768321acae76b"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c0.json",
+     "sha256": "256a8432fb5a270bf539e564d8047165f48b45b158a159ea8368ead64b8fc25a"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c0.json",
+     "sha256": "3e1bd62d6e5b4dc775939ecfea99e9bf7a53b4eea2de2c4a8080c0af9bdc77a0"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c0.json",
+     "sha256": "211ef5a9903ca30f4e1f99007783d1a7ed6c5b5639dcbdd9ddd69c1779ca4220"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c0.json",
+     "sha256": "c23c332b5ee3065ffc9c529f93208c272d171faea064045bfe1f44561fc0eb53"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c0.json",
+     "sha256": "fd5764eed76d3952657296430786ea9d274896fff9ebbb97af7c163999256694"
+    },
+    {
+     "file": "circuits/wait-second-r0-c0.json",
+     "sha256": "cfc5bc9c200ca063fcf93397ac72a40b673dd210c71045ccd967993a2d66f500"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c0.json",
+     "sha256": "170c2e5f235b60a978131f9985c406552f8662f6220b8c850af110bf8d3db191"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c0.json",
+     "sha256": "3dba22af80874ef542a014f05a6424f391c98bf0ef901a0a3c30c8fdf3a822c6"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c0.json",
+     "sha256": "10fa023f5424258f739170a7342b1647850b3188249c3030e52757e259f80ad1"
+    },
+    {
+     "file": "circuits/held-flip-r1-c0.json",
+     "sha256": "1b24a1f3def89652f0bb2a574916750a7c6a935a8ab03582862ef4ba5208ca1f"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c0.json",
+     "sha256": "492645721c6317af0896581dcd267d1f5697efc3b3a737c802bc36d78d11510a"
+    },
+    {
+     "file": "circuits/held-flip-r2-c0.json",
+     "sha256": "8a67474423e0391eef793b0a957b304be1460b7e6cd4664c7a35e81cbad1e588"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c0.json",
+     "sha256": "e6db9edfff9a1ea4b535621d903ba78575756e43a85321cf35ae58862e2263cd"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c0.json",
+     "sha256": "c1b553bccbc194c80288fdf27327fa6d185a17caaafa4370be97e4299ee96fed"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c0.json",
+     "sha256": "a3a63f0cbdb4936cebd191f8cdcfe8121516e91c532fb20c22db8b2ae8ad29af"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c0.json",
+     "sha256": "0ae3bc9cecbd9ccb490f08413cc09cfcc110fc3aa47305e66c24067539a044ce"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c1.json",
+     "sha256": "2ca72531cb90716482903a300cc15abe962bcfcf0e15bccb51057fd55ba3d48f"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c1.json",
+     "sha256": "d2cb89f8cbe46879f8583bed693c419fbf190b834a806fdaedd931ba66cecb4a"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c1.json",
+     "sha256": "425ec0bb18b55777106ee1690bad39ef7a5cf5d603e812c187c0ed7595ec2985"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c1.json",
+     "sha256": "3a68a23aaf0a145a1b13ca740daa986921bedeefd44b7af6f80b0302de277676"
+    },
+    {
+     "file": "circuits/held-flip-r2-c1.json",
+     "sha256": "ef1ca03909e9126a1c7b50f671bbf65319963bf1244eee072e58bc6b72f9ed76"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c1.json",
+     "sha256": "131ef180c399847a73d8140dd156090e6af3a883d208a741640b0d68631c58aa"
+    },
+    {
+     "file": "circuits/held-flip-r1-c1.json",
+     "sha256": "669808a9be72c59bf57a64373cd80f9aab177a6076cb3dbcbd7fc8e2affccac6"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c1.json",
+     "sha256": "d77f5551f5068714264f03ae9562bfe4d62aed1502bfec03574aea2e6be144ed"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c1.json",
+     "sha256": "a32d1084902b7b918e0d410065ab3c3b4775ba1fd5d7285eb8a1ab3ba362979c"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c1.json",
+     "sha256": "a94beefaeb68efde4faf6140ee77e33c60f0fed0bd9936c447bf80f8540ad508"
+    },
+    {
+     "file": "circuits/wait-second-r0-c1.json",
+     "sha256": "e0295fc64241ecbee5e5725f98087d283510f467f8868c2f8202d52cd77fbe65"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c1.json",
+     "sha256": "d3bd57acc920a0dab0f6d4a582f0e1e445e8e3f0718b025f0b3fe659d19e7a0e"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c1.json",
+     "sha256": "eb095d52cea18a39a7df5af7427ae7d3ba34a942a5b704edeb7c20c8dd5d40e4"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c1.json",
+     "sha256": "a33228be951251f522f66df0ba001bb00c2280727ffd37b9caa4a19c973fe72f"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c1.json",
+     "sha256": "7b449a3eecd21ba4c19204f26b4121037b44cdcd660de6175f3dc7c8af761af6"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c1.json",
+     "sha256": "ed488d5f2d6fbfcc5a0fd1643e8b682c617df24d7e8bb28d5b58b82777de346b"
+    },
+    {
+     "file": "circuits/held-flip-r0-c1.json",
+     "sha256": "b1d28255fcd58727c777ec6ad6004d3783177bef358cb47d2ac82f0cfa1047ff"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c1.json",
+     "sha256": "6c2f709109cce23e6e3c1d1df4f72e346dbb14bfa7884232c7bebd61257ae3a1"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c1.json",
+     "sha256": "3a71c13b3c607a500be243e3866f59900d1ace72d9cf19e194dc004575dc59c6"
+    },
+    {
+     "file": "circuits/early-stay-r0-c1.json",
+     "sha256": "92c895864d46bc39b79eb0026346f95f64e505854e7c390b893fbb5dcada9fe2"
+    },
+    {
+     "file": "circuits/early-flip-r1-c1.json",
+     "sha256": "813c1f2f56f503a5ffc4a529a06dbdc6679076a6cb74360025af7ba52ca65a75"
+    },
+    {
+     "file": "circuits/held-stay-r0-c1.json",
+     "sha256": "9a84d3a87e1518348fc9fa2ef8a913ac1de94a81c885156cf809f440ad021bf9"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c1.json",
+     "sha256": "fe2e094536f6005047a04c0660be3bd74431fefb4b25dd3c234a6a92edf0ca49"
+    },
+    {
+     "file": "circuits/early-flip-r0-c1.json",
+     "sha256": "ba827cd2b4faa99c2b464a0495bb2dd5b2d5ceaa57a87c796026c97cb71b4129"
+    },
+    {
+     "file": "circuits/early-flip-r0-c2.json",
+     "sha256": "d8a9cb20ac0fe99104b888c02cdccb29f026595bd0756f34fa642b748b2a5fb7"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c2.json",
+     "sha256": "7a5e87d8d185b4428fb95df15d8f074faceb9cdebc03e2d9dab06d37c5846760"
+    },
+    {
+     "file": "circuits/held-stay-r0-c2.json",
+     "sha256": "16863d7c55108e293537ba4cb3074ecbd0f711594b00708c662e0c8fc8569589"
+    },
+    {
+     "file": "circuits/early-flip-r1-c2.json",
+     "sha256": "2eac6a91e1f2f545c13f4d91094ff8b514febac1c8b2634be03afeda21b79e22"
+    },
+    {
+     "file": "circuits/early-stay-r0-c2.json",
+     "sha256": "ed63379af7bfde7655db74caa362181abf6cbedfb5866f606102fd16429ce09f"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c2.json",
+     "sha256": "422655536a38e79019155d7a1c5f853b6367b58d5d72416beba7f38a047992b4"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c2.json",
+     "sha256": "cda310f7b16d64a262400dcaf6fdaa5c2856fba4b3bcd32b20f61989d1d7b81a"
+    },
+    {
+     "file": "circuits/held-flip-r0-c2.json",
+     "sha256": "a63b4272c7e5dd5ad993c344abf9964989d31e478aad2bc13dc5df918e1f76c1"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c2.json",
+     "sha256": "2461c35c68e310aab95d56dfbb970253a8dc8aa770a61c8d4f62bd24e93215c2"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c2.json",
+     "sha256": "81bf1b975ced1432e40c1dbbc1be59172c331b4f387e7350bb6e32ae3dd1d412"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c2.json",
+     "sha256": "350f47a17c52a82b6458bfe28593ef27ac247aa85e9d7146ff211ae9b3e27a4c"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c2.json",
+     "sha256": "fc91e5b91b4b43af6448b3e3c46fbed5cfdbbfc15d99fff71e2c5ed6832d1edf"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c2.json",
+     "sha256": "fcd060e8754e2567c0ee8461151beb0b58476c35eb306078139e9ad3a7183ba0"
+    },
+    {
+     "file": "circuits/wait-second-r0-c2.json",
+     "sha256": "239c386def79ca9454ca450927dc61661446bfe0f400cc58da5e4cf3d8c248a2"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c2.json",
+     "sha256": "efc62a14ee794036010fcfb04502f0c3828dba45ccac893378f34ce31b021b0c"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c2.json",
+     "sha256": "746eba1f4e6077cccbf630664f666cec29231abf4baa2fca288a8d501bdce6b7"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c2.json",
+     "sha256": "05dff8225e1580c1362d0c0a396a78a382a71fe075ddb72cfc044d3c873b845f"
+    },
+    {
+     "file": "circuits/held-flip-r1-c2.json",
+     "sha256": "f4ab1df14a7526621d5fc8c14a19fdd4dfe9966817cf8538f8f9a6983d2cc3a7"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c2.json",
+     "sha256": "c1328fae5655799f4904382ce5b2394e06788c4b5f66e71099e31e98ec873d88"
+    },
+    {
+     "file": "circuits/held-flip-r2-c2.json",
+     "sha256": "e02f82150645f5341c2aab1d2fea75b3b49bef3353eb46e5feb4e7a56656fbde"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c2.json",
+     "sha256": "074aeebcb10dfc1838f1357f8d5c11027bd2f342c7e75b35c86dd95d0afb9d48"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c2.json",
+     "sha256": "b43ac9f4ce7e5e31b74d18fdb04b23486cbc251ffece6b116ba297262cc7f9ab"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c2.json",
+     "sha256": "38791ef3267c080ba02f5ee7823741b64fc5d7b942170eb8feca45a40afe843b"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c2.json",
+     "sha256": "6509a96ebd5915fd680b33630a3b57daa2de0b9f691b2a666ee125a2250e8f92"
+    },
+    {
+     "file": "circuits/overlap-twice-r0-c3.json",
+     "sha256": "0b63995014a997885734f28e7495f0c73e80c420c2d91dbc161970347db29322"
+    },
+    {
+     "file": "circuits/wait-twice-r0-c3.json",
+     "sha256": "1a9fa2ff0e3247fb9582f68f7b1dd8d4de7514e035f040280a3bfa16ec936140"
+    },
+    {
+     "file": "circuits/overlap-second-r0-c3.json",
+     "sha256": "50184a7078a0dc983d69a2bc26db3af0c157dc30922af82775359b4c54a069fd"
+    },
+    {
+     "file": "circuits/overlap-second-r1-c3.json",
+     "sha256": "adfdf8512b78a2680465e96cded3c46997e14709a7faf8dfca8ec6064fdf1767"
+    },
+    {
+     "file": "circuits/held-flip-r2-c3.json",
+     "sha256": "a46c8129798422d3c544fe182571b814c45feef817fe8d3d77f57b7aeb7036cb"
+    },
+    {
+     "file": "circuits/overlap-twice-r1-c3.json",
+     "sha256": "53b78e65d7487211a96e6afdd436ba95136275814f1a4cd7bdf871448b34e437"
+    },
+    {
+     "file": "circuits/held-flip-r1-c3.json",
+     "sha256": "7a37f59d0afcd2e29ec6f381fc7629561b1bd14527f03ce67fe551222fe566eb"
+    },
+    {
+     "file": "circuits/overlap-second-r3-c3.json",
+     "sha256": "46499fad5206cd77a9078461322c4a1b8c2104f4d3c7ca5f63f06df8c2f5379c"
+    },
+    {
+     "file": "circuits/overlap-flip-r3-c3.json",
+     "sha256": "fba788c2c49a416cd5f4c191195b685dde7e035fbe84ed37ee9de755396c7fc2"
+    },
+    {
+     "file": "circuits/overlap-stay-r1-c3.json",
+     "sha256": "813e1661a5e2529f5c3ca0dec43b134f201548648f40314af80ff783d34e8e4e"
+    },
+    {
+     "file": "circuits/wait-second-r0-c3.json",
+     "sha256": "d3c50d5086c874fe4d735c328c7430e0cc5d6ed42d6d89f13af85997046bd169"
+    },
+    {
+     "file": "circuits/wait-lift-r0-c3.json",
+     "sha256": "9681a5bfbeb2584e822aa8213b332a54ba522a069534017a2df88d112cd60c3b"
+    },
+    {
+     "file": "circuits/wait-stay-r0-c3.json",
+     "sha256": "4674d62bfc9a84fade7fc749cd735b9d37e9e8b2a0b952d6281a6f46374a269b"
+    },
+    {
+     "file": "circuits/overlap-stay-r0-c3.json",
+     "sha256": "e9e3731967f7a497720395036c6062b6e2612a0585ad54f8fac7eec596e99823"
+    },
+    {
+     "file": "circuits/overlap-flip-r2-c3.json",
+     "sha256": "8d56decf1c11e8afb5fed36eb3df48ad0fb013c56a02bdf44babe9e923208feb"
+    },
+    {
+     "file": "circuits/wait-flip-r0-c3.json",
+     "sha256": "c41e62a8cb98457d241bf754f9e4c2be84e3242d0e490a12ffc02dc327a5630a"
+    },
+    {
+     "file": "circuits/held-flip-r0-c3.json",
+     "sha256": "f125f48cccbc62023576be661cceac7d89ad45c209998857c875a4a6833bbf53"
+    },
+    {
+     "file": "circuits/overlap-second-r2-c3.json",
+     "sha256": "2a686232dd9702f793e0651959b1e58421a79bb8e6b466a282fff3b830b6580b"
+    },
+    {
+     "file": "circuits/overlap-flip-r0-c3.json",
+     "sha256": "c74a0a11a5b0235b8a3029affb3b1d2d36751dddc8473240ff2eda3c45bdb9a4"
+    },
+    {
+     "file": "circuits/early-stay-r0-c3.json",
+     "sha256": "1def6f7935a1c38964b27eaf87a7734695077d9683b6bb594179d7b9eb446578"
+    },
+    {
+     "file": "circuits/early-flip-r1-c3.json",
+     "sha256": "4c524a875deb4ae86ca7d0f1a413e3a359d21288c836e9048a2782c1a594c486"
+    },
+    {
+     "file": "circuits/held-stay-r0-c3.json",
+     "sha256": "962031fba19b430416b7e0c4659dfa0a805acc6a4daee575e7d9db9f7c673197"
+    },
+    {
+     "file": "circuits/overlap-flip-r1-c3.json",
+     "sha256": "e233fe19fc7c855ee18f8837e4eddcc83c9f520460fbd090fec6f36ca76045a9"
+    },
+    {
+     "file": "circuits/early-flip-r0-c3.json",
+     "sha256": "bdf5c8176e2e101a9fa1f9d9c3b11b43a2309aa44fe90d025553b1e41e695d01"
+    }
+   ],
+   "expected_seconds": 6.719,
+   "job": "neighbor-b",
+   "max_credits": {
+    "garnet": 5.0
+   },
+   "options": {
+    "active_reset_cycles": 1,
+    "calibration_set_id": {
+     "garnet": "e8bdd568-22ac-49fd-90a5-e096d220be55"
+    },
+    "heralding_mode": "zeros"
+   },
+   "shots": 5000
+  }
+ ],
+ "prediction_sha256": "d70db1726d2f8376afba4673352a4e236fc689aba58a11a4744958c4e3a05992",
+ "qcs": [
+  "garnet"
+ ],
+ "question": "When the center of a Garnet star and a leaf that no gate touches go wrong together, is the center in level 2, and does it need the pulse that turns the leaf back during the gate?",
+ "schema": "iqm-circuit-case-v1"
+}

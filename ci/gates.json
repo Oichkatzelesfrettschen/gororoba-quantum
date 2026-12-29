@@ -4441,6 +4441,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_idle_neighbor_case.py analyze results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b | cmp - results/iqm/idle_neighbor_analysis.json",
+      "name": "core-iqm-idle-neighbor-result",
+      "seconds": 15.0,
+      "replays": [
+        "results/iqm/idle_neighbor_analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-level2-by-end/level2_by_end.py --check docs/evidence/iqm-garnet-level2-by-end/result.json",
       "name": "core-iqm-level2-by-end",
       "seconds": 6.0,
