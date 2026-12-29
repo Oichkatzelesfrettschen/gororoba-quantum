@@ -463,7 +463,7 @@ equality there.
 The pre-send process reads distribution metadata through
 `importlib.metadata`. It checks the interpreter, the seven planning
 packages, IBM Cloud SDK core and platform services, IBM Quantum schemas,
-Samplomatic and Qiskit mitigation. It streams the QPY file through
+Samplomatic, Qiskit mitigation, Pydantic, Requests and urllib3. It streams the QPY file through
 `hashlib.file_digest`. A planned or partially submitted series requires
 matching versions and remaining calibration time. Completed receipts
 retain their acquisition clocks. The wrapper treats Python warnings as
@@ -488,6 +488,7 @@ no circuits.
 | 3 | 33.285 | 36.543 | 1,009,140 | 1,089,024 |
 
 The median falls by 33.6%. Pair three reverses the timing and all
-three candidates use more memory. The comparison omits service calls,
+three candidates use more memory. Run order and load can confound
+the difference. The comparison omits service calls,
 queuing, actual execution, and receipt handling. It measures the
 probe change alone, before the later admission checks.

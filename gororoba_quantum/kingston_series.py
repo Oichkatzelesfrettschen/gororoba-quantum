@@ -124,6 +124,9 @@ def client_versions() -> dict[str, str]:
         "ibm-quantum-schemas",
         "samplomatic",
         "qiskit-mitigation",
+        "pydantic",
+        "requests",
+        "urllib3",
     )
     return {"python": sys.version.split()[0], **{pkg: version(pkg) for pkg in packages}}
 
@@ -132,6 +135,7 @@ def source_hashes() -> dict[str, str]:
     paths = [
         Path(__file__),
         ROOT / "scripts/approved_run.sh",
+        ROOT / "packaging/kingston-client.conf",
         *(
             ROOT / "gororoba_quantum" / f"{name}.py"
             for name in ("ibm_account", "live_run", "kingston_windows", "parallel", "qpu_planning")
@@ -167,10 +171,12 @@ def support(bank: dict[str, Any]) -> Any:
     return probe
 
 
-def require_current(calibration: str, remaining: int) -> None:
+def require_current(calibration: str, remaining: int, shot_loop_seconds: float = 0.0) -> None:
     """Even zero queue delay must leave room for every remaining window and pause."""
     require(1 <= remaining <= WINDOWS, "window count")
-    minimum = remaining * kw.MIN_WIDTH + (remaining - 1) * POLICY["minimum_idle_seconds"]
+    require(math.isfinite(shot_loop_seconds) and shot_loop_seconds >= 0, "invalid scheduled duration")
+    window = max(kw.MIN_WIDTH, shot_loop_seconds / WINDOWS)
+    minimum = remaining * window + (remaining - 1) * POLICY["minimum_idle_seconds"]
     age = datetime.now(UTC) - kw.instant(calibration)
     require(timedelta(0) <= age < timedelta(seconds=7200 - minimum), "expired calibration or insufficient time")
 
@@ -186,8 +192,11 @@ def fresh(
     require_current(snap.calibration, remaining)
     target = snap.backend.target
     config = snap.backend.configuration()
+    ceiling = getattr(config, "max_experiments", None)
     require(
-        WIDTH * SHOTS <= live.MAX_JOB_EXECUTIONS and not qpu_planning.shot_ceiling_violations(snap.backend, SHOTS),
+        WIDTH * SHOTS <= live.MAX_JOB_EXECUTIONS
+        and (ceiling is None or ceiling >= WIDTH)
+        and not qpu_planning.shot_ceiling_violations(snap.backend, SHOTS),
         "backend capacity",
     )
     require(qpu_planning.repetition_delay(snap.backend, DELAY) == DELAY, "unsupported repetition delay")
@@ -432,8 +441,14 @@ def receipt(
         "result metadata",
     )
     require(all((live.scheduled_duration(r)[0] or 0) > 0 for r in result), "scheduler timing")
+    entry["options_sha256"] = sha(json.dumps(metadata["options"], sort_keys=True).encode())
     counts = kw.check_counts(block, sources, result)
     return window | counts
+
+
+def check_balance(before: dict[str, Any], after: dict[str, Any], charge: int = 0) -> None:
+    """Require continuity between quota reads, including the idle interval."""
+    require(Decimal(str(after["remaining"])) == Decimal(str(before["remaining"])) - charge, "unmatched debit")
 
 
 def execute(
@@ -465,6 +480,7 @@ def execute(
     windows: list[dict[str, Any]] = []
     charges: list[int] = []
 
+    balance = record["budget"]
     reservation: dict[str, Any] = {}
 
     def check_reservation() -> None:
@@ -478,6 +494,7 @@ def execute(
         entry: dict[str, Any] = {"epoch": i, "tags": tags, "state": "checking", "names": [r["pub_name"] for r in block]}
         submission["jobs"].append(entry)
         if i:
+            require_current(target["calibration"], WINDOWS - i, binding["shot_loop_seconds"])
             time.sleep(POLICY["minimum_idle_seconds"])
         snapshot, current = fresh(service, plan, bank, WINDOWS - i)
         require(
@@ -488,16 +505,19 @@ def execute(
         entry["snapshot_at"] = snapshot.fetched_at
         require(held_lock() == lock_dir and source_hashes() == binding["source"], "lost lock or changed implementation")
         entry["budget"] = quota(service, target["instance_sha256_12"], charges)
-        require_current(target["calibration"], WINDOWS - i)
+        check_balance(balance, entry["budget"])
+        require_current(target["calibration"], WINDOWS - i, binding["shot_loop_seconds"])
         checkpoint()
         live.pre_send_check(args, record, run, f"window-{i}", None, checkpoint)
         require(held_lock() == lock_dir and source_hashes() == binding["source"], "lock or implementation changed")
-        require_current(target["calibration"], WINDOWS - i)
+        require_current(target["calibration"], WINDOWS - i, binding["shot_loop_seconds"])
         entry["budget"] = quota(service, target["instance_sha256_12"], charges)
-        require_current(target["calibration"], WINDOWS - i)
+        check_balance(balance, entry["budget"])
+        require_current(target["calibration"], WINDOWS - i, binding["shot_loop_seconds"])
         if i == 0:
             verify_approval(owner, args.reviewed_sha256, binding)
             verify_approval(dry, args.approved_record_sha256, binding)
+            require_current(target["calibration"], WINDOWS, binding["shot_loop_seconds"])
             record["approval_consumed"] = live.consume_approval(dry, run.name)
             live.consume_approval(owner, run.name)
             live.consume_approval(lock_dir, run.name, f"kingston-{args.reviewed_sha256}.json")
@@ -510,7 +530,7 @@ def execute(
         check_reservation()
         entry["state"] = "attempted"
         checkpoint()
-        require_current(target["calibration"], WINDOWS - i)
+        require_current(target["calibration"], WINDOWS - i, binding["shot_loop_seconds"])
         job_id = sampler.run(circuits).job_id()
         require(
             isinstance(job_id, str)
@@ -530,7 +550,8 @@ def execute(
         entry.update(receipt=evidence, state="settled")
         checkpoint()
         entry["after"] = quota(service, target["instance_sha256_12"], charges)
-        require(entry["after"]["remaining"] == entry["budget"]["remaining"] - evidence["charge"], "unmatched charge")
+        check_balance(entry["budget"], entry["after"], evidence["charge"])
+        balance = entry["after"]
         checkpoint()
     check_reservation()
     submission["billing_settled"] = True
@@ -605,8 +626,20 @@ def audit_archive(task: tuple[Path, dict[str, Any], str, str | None]) -> bool:
         and acquisition == {"job_id": ident, "files": files},
         "archive index",
     )
-    names = {"result_metadata.json", *(f"pub_{i:02d}.json" for i in range(WIDTH))}
-    require(files.keys() == names and all(sha(read(name)) == files[name] for name in names), "raw digest")
+    names = {f"pub_{i:02d}.json" for i in range(WIDTH)}
+    payload = read("result_metadata.json")
+    require(
+        files.keys() == names | {"result_metadata.json"}
+        and sha(payload) == files["result_metadata.json"]
+        and all(sha(read(name)) == files[name] for name in names),
+        "raw digest",
+    )
+    metadata = json.loads(payload)
+    require(
+        metadata["shots"] == SHOTS
+        and sha(json.dumps(metadata["options"], sort_keys=True).encode()) == entry["options_sha256"],
+        "archived settings",
+    )
     latest = entry["metrics"]
     require(
         latest == index["metrics_latest"] and re.fullmatch(r"job_metrics(?:[.][0-9]+)?[.]json", latest), "metrics name"
@@ -617,7 +650,7 @@ def audit_archive(task: tuple[Path, dict[str, Any], str, str | None]) -> bool:
     receipt = entry["receipt"]
     charge = receipt["charge"]
     require(charge == Decimal(entry["final_charge"]), "charge evidence")
-    window = kw.window(json.loads(data), json.loads(read("result_metadata.json")), calibration, previous, charge)
+    window = kw.window(json.loads(data), metadata, calibration, previous, charge)
     require(all(receipt[key] == value for key, value in window.items()), "archived timing")
     return True
 
@@ -651,10 +684,9 @@ def check_record(run: Path) -> None:
     require(binding["target"]["health"]["lower"] <= binding["target"]["health"]["upper"] <= 0.05, "readout")
     kw.reserve([], record["budget"]["remaining"])
     calibration = binding["target"]["calibration"]
-    if record["state"] != "submitted":
-        require(binding["dependencies"] == client_versions(), "changed dependencies")
+    require(binding["dependencies"] == client_versions(), "changed dependencies")
     if record["state"] == "planned":
-        require_current(calibration, WINDOWS)
+        require_current(calibration, WINDOWS, binding["shot_loop_seconds"])
         require("submission" not in record, "spent plan")
         return
     sub = record["submission"]
@@ -668,16 +700,21 @@ def check_record(run: Path) -> None:
         )
     settled = jobs if complete else jobs[:-1]
     charges: list[int] = []
+    balance = record["budget"]
+    require(len({j["job_id"] for j in settled}) == len(settled), "duplicate job")
     for i, entry in enumerate(settled):
+        check_balance(balance, entry["budget"])
         require(entry["epoch"] == i and entry["state"] == "settled", "order")
         require(kw.reserve(charges, entry["budget"]["remaining"]) == entry["budget"]["reserved"], "reservation")
         charges.append(entry["receipt"]["charge"])
-        require(entry["after"]["remaining"] == entry["budget"]["remaining"] - charges[-1], "unmatched debit")
+        check_balance(entry["budget"], entry["after"], charges[-1])
+        balance = entry["after"]
         audit_controls(entry["receipt"])
         require(kw.reserve(charges, entry["after"]["remaining"]) == entry["after"]["reserved"], "settlement")
     if not complete:
-        require_current(calibration, WINDOWS - len(charges))
+        require_current(calibration, WINDOWS - len(charges), binding["shot_loop_seconds"])
         current = jobs[-1]
+        check_balance(balance, current["budget"])
         require(
             current["epoch"] == len(charges)
             and kw.reserve(charges, current["budget"]["remaining"]) == current["budget"]["reserved"]
@@ -686,8 +723,7 @@ def check_record(run: Path) -> None:
         )
     if complete:
         require(
-            len({j["job_id"] for j in jobs}) == WINDOWS
-            and all(
+            all(
                 parallel.ordered_map(
                     audit_archive,
                     [
@@ -752,6 +788,7 @@ def main(argv: list[str] | None = None) -> int:
             "snapshot_at": snap.fetched_at,
         }
         live._replace_atomically(run / "reference.qpy", lambda handle: handle.write(data), "wb")
+        data = b""  # Release the QPY buffer before preparing the first window.
         live._write_once_atomically(run / "plan.json", (args.kingston_series / "plan.json").read_text())
         require(sha((run / "plan.json").read_bytes()) == PLAN, "changed plan")
         live.write_json(run, record)
@@ -778,7 +815,7 @@ def main(argv: list[str] | None = None) -> int:
                     snap.backend,
                     live._recovery_tags(run.name, BACKEND, "static", i, WINDOWS, block, binding["qpy_sha256"]),
                 )
-            require_current(target["calibration"], WINDOWS)
+            require_current(target["calibration"], WINDOWS, binding["shot_loop_seconds"])
             record["state"] = "planned"
             live.write_json(run, record)
         return 0

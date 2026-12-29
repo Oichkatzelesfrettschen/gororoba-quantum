@@ -139,6 +139,7 @@ def test_per_window_counts() -> None:
         "concurrent",
         "lag",
         "extra",
+        "drain",
         "busy",
         "expired",
     ],
@@ -168,7 +169,7 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
             usage_limit_seconds=600,
             usage_limit_reached=False,
             usage_remaining_seconds=129
-            if fault == "quota" and events
+            if fault == "quota" and events or fault == "drain" and reads == 4
             else 140 - (0 if fault == "lag" else events.count("settled") * (6 if fault == "extra" else 5)),
         )
 
@@ -189,6 +190,7 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
         target=target,
         source=series.source_hashes(),
         dependencies=series.client_versions(),
+        shot_loop_seconds=20.810596352,
         qpy_sha256=series.sha(b"templates"),
     )
     for folder in (dry, owner, run):
@@ -306,6 +308,16 @@ def test_phase_branches() -> None:
             axes[f"b0-n{depth}"] = {"x": magnitude * math.cos(theta), "y": magnitude * math.sin(theta)}
         return kw.phase_diagnostic(axes, {k: dict(x=n, y=n) for k in axes}, 0)
 
+    def nonlinear(depth: int) -> dict[str, float]:
+        theta = -0.01 * depth - math.pi * depth**2 / 96
+        return {"x": 0.92 * math.cos(theta), "y": 0.92 * math.sin(theta)}
+
+    axes = {f"b0-n{d}": nonlinear(d) for d in (0, 1, 4, 16)}
+    alias = kw.phase_diagnostic(axes, {key: dict(x=512, y=512) for key in axes}, 0)
+    _expect(
+        alias["status"] == "conditional only" and alias["radians_per_cz"] + alias["radius"] < -0.07,
+        "nonlinear alias must stay conditional",
+    )
     for theta in (-0.14, -0.14 + math.pi / 2, 0.14):
         _expect(abs(measure(theta)["radians_per_cz"] - theta) < 1e-12, "failed slope recovery")
         _expect("radians_per_cz" not in measure(theta, offset=math.pi), "long residual")
@@ -446,6 +458,8 @@ def test_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         series.audit_archive((tmp_path, entry | {"receipt": entry["receipt"] | {"width": 3.5}}, start, None))
     with pytest.raises(kw.Refusal, match="chronology"):
         series.audit_archive((tmp_path, entry, start, stop))
+    with pytest.raises(kw.Refusal, match="archived settings"):
+        series.audit_archive((tmp_path, entry | {"options_sha256": ""}, start, None))
     execution.rep_delay = 0.1
     with pytest.raises(kw.Refusal, match="executor settings"):
         read()
@@ -501,7 +515,7 @@ def test_refresh_reuses_only_static_support(monkeypatch: pytest.MonkeyPatch) -> 
 
     probe = object()
     bank = series.CircuitBank({}, probe)
-    versions = iter([1, 2, 3, 4])
+    versions = iter([1, 2, 3, 4, 5])
     config = NS(rep_delay_range=[0, 0.001])
     seen: list[int] = []
 
@@ -534,6 +548,10 @@ def test_refresh_reuses_only_static_support(monkeypatch: pytest.MonkeyPatch) -> 
     with pytest.raises(kw.Refusal, match="excluded"):
         series.fresh(None, {"sources": []}, bank)
     _expect(seen == [1, 2, 3], "missing support check")
+    config.max_experiments = 100
+    with pytest.raises(kw.Refusal, match="capacity"):
+        series.fresh(None, {"sources": []}, bank)
+    config.max_experiments = 142
     monkeypatch.setattr(live, "MAX_JOB_EXECUTIONS", 72703)
     with pytest.raises(kw.Refusal, match="capacity"):
         series.fresh(None, {"sources": []}, bank)
@@ -542,6 +560,11 @@ def test_refresh_reuses_only_static_support(monkeypatch: pytest.MonkeyPatch) -> 
 def test_remaining_time_and_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     now = datetime(2026, 1, 1, tzinfo=UTC)
     monkeypatch.setattr(series, "datetime", NS(now=lambda tz: now))
+    with pytest.raises(kw.Refusal, match="insufficient time"):
+        series.require_current((now - timedelta(seconds=7197.399)).isoformat(), 1, 20.810596352)
+    series.check_balance({"remaining": 128.2}, {"remaining": 126.2}, 2)
+    with pytest.raises(kw.Refusal, match="debit"):
+        series.check_balance({"remaining": 128.2}, {"remaining": 126.19}, 2)
     for remaining, floor in [(8, 125.8), (2, 20.2), (1, 2.6)]:
         cutoff = now - timedelta(hours=2) + timedelta(seconds=floor)
         with pytest.raises(kw.Refusal, match="insufficient time"):
@@ -559,6 +582,7 @@ def test_remaining_time_and_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         plan_sha256=series.PLAN,
         qpy_sha256=series.sha(b"bank"),
         dependencies=series.client_versions(),
+        shot_loop_seconds=20.810596352,
         target=target,
     )
     record = dict(state="planned", budget={"remaining": 140}, binding=binding)

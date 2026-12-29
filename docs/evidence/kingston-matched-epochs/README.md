@@ -238,18 +238,20 @@ The first attempt spends both approvals and creates a persistent
 the recovery tags before each send and the identifier on acceptance.
 Read back each job independently, preserve the raw register strings
 and metrics, verify the final bill and health, then refresh quota.
-Require a remaining-time debit equal to the settled charge. Stop on
-an extra debit. Equal outside usage can mask a delayed charge, so
+Require a remaining-time debit equal to the settled charge. Compare
+decimal seconds. Require a steady balance between jobs and during
+each pair of admission reads. Equal outside usage can mask a delayed charge, so
 the account must remain idle apart from the series.
 A lagging debit or simultaneous rolling credit can stop the case.
 Check actual initialization and delay, measurement level, scheduler
 timing and calibration at job start and both chunk endpoints. Wait
 15 seconds after the immediate quota check before refreshing the next target. Seven such waits
 provide 105 seconds of pacing outside the QPU charge estimate.
-Require strictly more than `2.60 n + 15 (n - 1)` seconds of calibration
-life before each send for the remaining n windows, including that send.
-The first window needs 125.8 seconds. This lower bound excludes queue
-and client time. A later calibration change still stops the series.
+For n remaining windows including the next send, require strictly
+more than `w n + 15 (n - 1)` seconds of calibration life. Use the larger
+of 2.60 seconds and the compiled shot loop per window for w. At the
+floor the first send needs 125.8 seconds. This lower bound excludes
+queue and client time. A later calibration change still stops the series.
 After eight settlements, record timing eligibility separately. A gap
 failure withholds time inference. Only the successful final wrapper
 check releases a settled reservation.
