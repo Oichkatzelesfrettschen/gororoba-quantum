@@ -93,7 +93,9 @@ def table() -> str:
         text = [field, f"{tried.sum():.0f}", f"{found.sum():.0f}", *(f"{v:.3f}" for v in values), f"{total:.1f}"]
         left = found - tried * p
         text += ["yes" if total < LIMIT else "no", f"{left[np.abs(left).argmax()]:+.1f}"]
-        text += [f"{left[d == x].sum():+.1f}" for x in distances]
+        # The fit's first equation sets the summed residual to zero and the fitted share depends on flux alone, so
+        # the residual of a distance is its count less a quarter of the total: two decimals hold it exactly.
+        text += [f"{left[d == x].sum():+.2f}" for x in distances]
         lines.append("\t".join(text))
     return "\n".join(lines) + "\n"
 
