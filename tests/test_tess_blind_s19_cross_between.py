@@ -19,6 +19,7 @@ import blind_s19_cross_between as cb  # noqa: E402
 import blind_s19_cross_standin as standin  # noqa: E402
 
 COUNTS = (3, 2, 2, 2)
+DRAW = ROOT / "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json"
 
 
 def linear_family() -> np.ndarray:
@@ -95,10 +96,11 @@ class BetweenTest(unittest.TestCase):
             case = Path(name) / "case"
             case.mkdir()
             (case / "standin.json").write_text(json.dumps({"mode": "anchor", "members": 24, "grid": COUNTS}))
-            cb.between_cmd(case, Path(name), 2.0, 10456, "a retained draw")
+            seed = json.loads(DRAW.read_text())["values"][2]
+            cb.between_cmd(case, Path(name), 2.0, seed, "a retained draw")
             text = (Path(name) / "case-between-2.tsv").read_text().splitlines()[1:]
         self.assertEqual(len(text), len(cb.cross.INJECT_PLACES))
-        points = np.random.default_rng(10456).uniform(size=(len(text), 4))
+        points = np.random.default_rng(seed).uniform(size=(len(text), 4))
         for line, place, point in zip(text, cb.cross.INJECT_PLACES, points, strict=True):
             row = [float(x) for x in line.split("\t")]
             track = cb.between_track(family, COUNTS, point)

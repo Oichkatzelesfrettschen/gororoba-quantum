@@ -5123,6 +5123,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 2,
    "reason": "points between the members of the sector 20 stand-in grids"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-cross-gaps.md",
+   "value": 36741,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 3,
+   "reason": "orbits between the members of the real sector 20 family"
   }
  ],
  "owned": [
