@@ -4043,6 +4043,22 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 910,
    "value": 36416,
+   "script": "scripts/iqm_idle_neighbor_case.py",
+   "flag": "SEED",
+   "experiment": "idle-neighbor-level2-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 911,
+   "value": 30889,
+   "script": "scripts/iqm_idle_neighbor_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "idle-neighbor-level2-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 910,
+   "value": 36416,
    "script": "tests/test_belenos_tuna_next_power.py",
    "flag": "DRAW",
    "experiment": "belenos-tuna-next-power-test"

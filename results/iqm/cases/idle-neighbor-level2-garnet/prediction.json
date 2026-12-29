@@ -1,0 +1,161 @@
+{
+ "calibration_set": "e8bdd568-22ac-49fd-90a5-e096d220be55",
+ "cost": {
+  "adopted": {
+   "expected_credits": 4.5,
+   "max_credits": 8.0
+  }
+ },
+ "decision": {
+  "least_share_moved_by_the_turn_12": 0.65,
+  "sigmas": 3.0
+ },
+ "expected": {
+  "QB8": "level 2"
+ },
+ "expected_runtime": 7.818,
+ "plan": {
+  "trials": 400,
+  "verdicts": {
+   "a pulse that fails in 0.002 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "a pulse that fails": 0.865,
+    "the pattern does not recur": 0.0475,
+    "undecided": 0.0875
+   },
+   "a pulse that fails in 0.002 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "a pulse that fails": 0.34,
+    "the pattern does not recur": 0.5,
+    "undecided": 0.16
+   },
+   "a pulse that fails in 0.002 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "a pulse that fails": 0.91,
+    "the pattern does not recur": 0.045,
+    "undecided": 0.045
+   },
+   "a pulse that fails in 0.002 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "a pulse that fails": 0.275,
+    "the pattern does not recur": 0.495,
+    "undecided": 0.23
+   },
+   "a pulse that fails in 0.004 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "a pulse that fails": 1.0
+   },
+   "a pulse that fails in 0.004 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "a pulse that fails": 0.9725,
+    "the pattern does not recur": 0.025,
+    "undecided": 0.0025
+   },
+   "a pulse that fails in 0.004 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "a pulse that fails": 1.0
+   },
+   "a pulse that fails in 0.004 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "a pulse that fails": 0.9775,
+    "the pattern does not recur": 0.02,
+    "undecided": 0.0025
+   },
+   "a pulse that fails in 0.006 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "a pulse that fails": 1.0
+   },
+   "a pulse that fails in 0.006 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "a pulse that fails": 1.0
+   },
+   "a pulse that fails in 0.006 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "a pulse that fails": 1.0
+   },
+   "a pulse that fails in 0.006 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "a pulse that fails": 1.0
+   },
+   "level 2 in 0.002 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "level 2": 0.475,
+    "the pattern does not recur": 0.07,
+    "undecided": 0.455
+   },
+   "level 2 in 0.002 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "level 2": 0.07,
+    "the pattern does not recur": 0.465,
+    "undecided": 0.4625,
+    "void: the readings part without a gate": 0.0025
+   },
+   "level 2 in 0.002 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "level 2": 0.8375,
+    "the pattern does not recur": 0.0775,
+    "undecided": 0.085
+   },
+   "level 2 in 0.002 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "level 2": 0.17,
+    "the pattern does not recur": 0.55,
+    "undecided": 0.28
+   },
+   "level 2 in 0.004 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "level 2": 0.985,
+    "undecided": 0.015
+   },
+   "level 2 in 0.004 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "level 2": 0.7475,
+    "the pattern does not recur": 0.02,
+    "undecided": 0.2325
+   },
+   "level 2 in 0.004 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "level 2": 1.0
+   },
+   "level 2 in 0.004 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "level 2": 0.97,
+    "the pattern does not recur": 0.015,
+    "undecided": 0.0125,
+    "void: the readings part without a gate": 0.0025
+   },
+   "level 2 in 0.006 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "level 2": 1.0
+   },
+   "level 2 in 0.006 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "level 2": 0.9875,
+    "undecided": 0.0125
+   },
+   "level 2 in 0.006 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "level 2": 1.0
+   },
+   "level 2 in 0.006 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "level 2": 0.9975,
+    "void: the readings part without a gate": 0.0025
+   },
+   "neither in 0.0 of the shots, turn 12 moves 0.78, shared errors 0.0": {
+    "the pattern does not recur": 0.9975,
+    "void: the readings part without a gate": 0.0025
+   },
+   "neither in 0.0 of the shots, turn 12 moves 0.78, shared errors 0.0015": {
+    "the pattern does not recur": 0.99,
+    "undecided": 0.0025,
+    "void: the readings part without a gate": 0.0075
+   },
+   "neither in 0.0 of the shots, turn 12 moves 0.9, shared errors 0.0": {
+    "the pattern does not recur": 1.0
+   },
+   "neither in 0.0 of the shots, turn 12 moves 0.9, shared errors 0.0015": {
+    "the pattern does not recur": 0.9975,
+    "void: the readings part without a gate": 0.0025
+   }
+  }
+ },
+ "seed_source": {
+  "experiment": "idle-neighbor-level2-garnet",
+  "flag": "SEED",
+  "script": "scripts/iqm_idle_neighbor_case.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#910"
+  ]
+ },
+ "stars": [
+  [
+   "QB13",
+   "QB3",
+   "QB8",
+   "QB9"
+  ],
+  [
+   "QB15",
+   "QB17",
+   "QB16",
+   "QB20"
+  ]
+ ]
+}
