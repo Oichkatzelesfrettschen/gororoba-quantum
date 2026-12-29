@@ -358,3 +358,31 @@ for kind in pool single single pool pool single single pool pool single; do
     fi
 done
 ```
+
+## Sequential Kingston client
+
+Use CPython 3.14.7, Qiskit 2.6.2 and IBM Runtime 0.51.0. Set
+`GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`,
+`GOROROBA_WORKERS=1`, `QISKIT_NUM_PROCS=1`, `QISKIT_PARALLEL=FALSE`
+and one thread each for Rayon, OpenBLAS and OpenMP before startup.
+Keep provider objects in the controlling process. The independent
+circuit maps use `parallel.ordered_map`. A live series waits for
+settlement between jobs.
+
+| Module | Import and execution boundary |
+|---|---|
+| `kingston_series.py` | Standard library hashing and file locks bind the dry records. QPY loads the 142 unique templates once. The transpiler checks each template at level zero with identity layout, routing disabled and one process. The calibration probe collapses duplicate static operations by name, physical operands and typed parameters. Only the original circuits enter Sampler preparation. |
+| `ibm_account.py`, `live_run.py`, `qpu_planning.py` | The default Runtime service supplies the live target, instance and usage. Check a single refreshed set of target and property values. Runtime's executor sampler prepares scalar items. Compare ordered circuit data and registers directly and check the postprocessor options against the result. |
+| `kingston_windows.py` | The clock and budget functions use the standard library. SciPy 1.18.1 evaluates the vector of asymmetric binomial tails. NumPy 2.5.4 reads the six low bits of each classified shot and selects the partner before calculating the quadratures. |
+| `test_kingston_series.py`, `test_approved_run.py` | Import BitArray only in classified fixtures. Use synthetic service and shell fixtures for interrupted sends and account contention. |
+
+An exploratory Linux x86-64 single-worker profile charges 19.104 s to
+284 graph comparisons for one compile and one prepared block. Keep
+graph comparison for compilation. Check item order directly after
+preparation. The full eight-window read-only command in the
+[acquisition protocol](../evidence/kingston-matched-epochs/README.md#four-depth-sequential-acquisition)
+takes 150.69 s before the changes and 48.10 s after them on the same
+calibration. Peak RSS rises from 990,588 to 1,276,744 KiB. The target
+fingerprints match. These single observations include service latency. A repeat of the
+ordered comparison during concurrent disk scans takes 145.06 s with
+the same target fingerprint. The single pair cannot establish a speedup.
