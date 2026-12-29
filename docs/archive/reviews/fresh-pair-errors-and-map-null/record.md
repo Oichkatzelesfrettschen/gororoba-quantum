@@ -46,3 +46,20 @@ Two local readers read the change in turn, the second on the head that resolved 
 
 A check that followed the second reader found one more error of ours: the disk record named [O III] in the MaNGA files as a second tracer.
 Those files give all lines of a spaxel one velocity (largest difference 0.0 km/s over 376 spaxels). The sentence is corrected.
+
+## Last reader
+
+The Advisor read the head that resolved the second reader.
+
+| Finding | Disposition |
+|---|---|
+| The measured rule was not shown to equal the registered one at the target | Refuted by replay: at offset zero it reads 4.483384 at (1.0, 4.0) with 0 of 64 controls reached in sector 59, and 3.184364 at (0.5, 0.0) with 24 reached in sector 73, as published |
+| The fresh fits came from the scan before the transforms were reused | Refuted by replay: a new scan of all fresh files gives the same bytes, and so does the held-out evaluation |
+| With item Y failed, the rule would ship a model that no run tested | Fixed: it stops |
+| The flux explanation of the quarters is in no record | Fixed: removed |
+| The disjoint control sets stand only in the record | Fixed: 1 of 19 and 1 of 17 stand beside the rate |
+| "Vector lanes" is an inference; the FFT functions were not imported by name | Fixed |
+| The planted runs of the filter drop span a merge of main | Boundary: the merge touched `tess/blind_search.py`; after it, one source planted alone reads z 3.2812 against the recorded 3.2814 of all 19, and the target replays exactly |
+
+The first reader's wrapper reported a changed tree. The change was a branch entry that another session wrote to the shared git configuration;
+the reviewed files were unchanged.

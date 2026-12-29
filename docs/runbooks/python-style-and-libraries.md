@@ -382,8 +382,8 @@ The first two rows are medians of five alternating runs with one BLAS thread, on
 
   ```python
   count = len(a) + len(b) - 1
-  length = fft.next_fast_len(count, real=True)
-  full = fft.irfft(fft.rfft(a, length) * fft.rfft(b[::-1], length), length)[:count]
+  length = next_fast_len(count, real=True)
+  full = irfft(rfft(a, length) * rfft(b[::-1], length), length)[:count]
   ```
 
   This gives the bits of `correlate(a, b, mode="full", method="fft")` for real 1-D input of two values or more.

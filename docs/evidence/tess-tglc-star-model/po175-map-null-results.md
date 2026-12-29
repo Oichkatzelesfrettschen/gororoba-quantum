@@ -13,7 +13,8 @@ map, other static structure, a chance maximum and a moving object stay open.
 ## The pass rate
 
 Maps that touch the target's pixels are left out. Centers lie 24 px apart, so that no two of these maps read a common raw pixel in one bin.
-Their control maps do overlap, so a block bootstrap measures the dependence. It finds less spread than independent maps
+On the subset whose control maps are disjoint as well, the crop rule passes 1 of 19 in sector 59 and
+1 of 17 in sector 73, too few to narrow the rate. For the rest the control maps do overlap, so a block bootstrap measures the dependence. It finds less spread than independent maps
 would give in the crop rows and in 73-1-3, since neighbors compete in the same rank test. The interval then takes the plain count of maps, which is the wider choice.
 
 | Strip | Filter | Maps | Passes | Rate, percent | 95 percent interval | 4/65 times the share off the edge |
