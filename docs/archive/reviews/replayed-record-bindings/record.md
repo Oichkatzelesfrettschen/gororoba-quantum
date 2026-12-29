@@ -24,6 +24,17 @@ the set its gate declares. The dispositions refer to 4cf45e539.
 | N4, the four `places-*.tsv` files copy text cells and `reach.txt` prints scaled integers, so an exemption describes their bytes more closely than a binding | Kept bound. Row selection and the counts follow computed distances and limits (smallest margin 0.0022 mag), each file rewrites byte for byte in the image in under a minute, and a binding is the stricter of the two declarations the rule admits. |
 | N5, outside the claims: the three spectra records compute through astropy, which `ARITHMETIC_PINS` does not hold, though the rule adds a pin that a bound producer imports for arithmetic | Fixed by declaring them exempt. Their `--check` compares floats within 1e-6 (`planted.json`) and 1e-4 (`record.json`, `pull.json`), so a byte binding would pin what the check tolerates, under a digest without that pin. Adding astropy to the pins moves the digest and rewrites every bound record, which this change leaves alone. |
 
+## Second independent pass
+
+DeepSeek V4.1 Flash high reads 98a4978ec, the head that resolves the
+first pass, with the table above. Its worktree remains clean. It
+reports no finding on seven claims: the 14 records on `main`; every
+digest; the six exemption reasons against `check_cmd`,
+`check_localize` and both `same` functions; the three producers run
+from the rebind script, which write the eight bound files and no other;
+the class of the text and TSV records; and the bytes of
+`displaced-reading.json` with its runner-image receipt.
+
 ## Validation
 
 - `python ci/runner_image_records.py check`: exit 0.
