@@ -75,12 +75,8 @@ mypy_path = "gororoba_quantum"
 ignore_missing_imports = true
 warn_unused_ignores = true
 
-# mypy 2.5 joins the literal start value of sum(), a None or a wider union into types that 2.4 read as Any. These
-# modules are bound by sha256 in retained records and keep their bytes, so each carries the codes 2.5 reports in it.
-[[tool.mypy.overrides]]
-module = "cataldo_stability_continuation"
-disable_error_code = ["arg-type", "index"]
-
+# mypy 2.5 infers narrower types than 2.4 in these modules, most often from the start value 0 of sum(). Each module is
+# bound by sha256 in retained records and keeps its bytes, so its entry lists the codes 2.5 reports in it.
 [[tool.mypy.overrides]]
 module = [
     "ascella_pathion_mesh_persistence",
@@ -106,16 +102,11 @@ module = "coherence_probes"
 disable_error_code = ["index"]
 
 [[tool.mypy.overrides]]
-module = "qpu_planning_contracts"
-disable_error_code = ["misc"]
-
-[[tool.mypy.overrides]]
 module = [
     "cd_repeated_roots",
     "four_support_rank",
     "iso_nm_germ_equality",
     "rank_sector_contracts",
-    "test_msq_envelope",
 ]
 disable_error_code = ["union-attr"]
 
