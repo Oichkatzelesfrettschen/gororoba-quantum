@@ -1,0 +1,650 @@
+"""Per-bin patch tables of 2010 WD81 under four background windows, against PREDICTIONS-post-gap-carrier.md.
+
+A bin's patch is the star-subtracted frame less the per-pixel median of its background frames, the frames 1.5 to
+5.0 days from the bin on both sides. The GLS amplitude is linear in the patch with weights that sum to zero, so a
+level and, under symmetric weights, a slope leave it unchanged, and the lowest smooth term it reads is a curvature.
+Each window keeps the fit of gls_matched_patch and changes the background alone: both sides from 1.5 days (the
+retained gls-gap table, replayed), both sides from 0.5 days, the earlier side alone, the later side alone. Per bin
+and track the table holds the amplitude and variance, the annulus and core medians of the patch, the response h to
+a unit core, the amplitude of a quadratic surface fitted to the annulus pixels and continued over the core, the
+same for a unit point source (the share of a compact source that the continued surface keeps), the medians of the
+frame and of the background median, and the finite background samples before and after the bin. A second table
+gives, per bin, the quadratic surface of the whole square's frame less its background median and the amplitude
+that surface has at the forward position under equal pixel weights. No random draw enters.
+
+Subcommands:
+  measure OUT SECTOR DEST  2010 WD81 in OUT/SECTOR (the tno2_forced_recovery.py layout) -> DEST/patches-SECTOR.npz;
+                           stops unless the first window replays OUT/SECTOR/gls-gap.npz, and prints that replay and
+                           the support counts only
+  read NPZ [--out JSON | --check JSON]
+                           the statistics and verdicts of the predictions
+  --self-test              the window, surface and verdict functions on synthetic input
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from functools import partial
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import map_coordinates
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
+
+import annulus_residual as ar  # noqa: E402
+import gls_forced_recovery as gfr  # noqa: E402
+
+import parallel  # noqa: E402
+from tess.gls_photometry import MIN_SIDE_SAMPLES, VARIANCE_FLOOR, gls_matched_patch, gls_patch_amplitude  # noqa: E402
+from tess.primitives import MAD_TO_SIGMA, MIN_APERTURE_PIXELS, temporal_exclusion_slice, temporal_window  # noqa: E402
+
+# Name, least background lag in days, side of the bin the background frames come from.
+WINDOWS = (("both-1.5", 1.5, "both"), ("both-0.5", 0.5, "both"), ("left-1.5", 1.5, "left"), ("right-1.5", 1.5, "right"))
+FIELDS = (
+    "amplitude",
+    "variance",
+    "annulus_median",
+    "core_median",
+    "response_h",
+    "smooth_amplitude",
+    "kernel_leak",
+    "frame_annulus",
+    "frame_core",
+    "background_annulus",
+    "background_core",
+    "valid_pixels",
+    "core_before",
+    "core_after",
+    "annulus_before",
+    "annulus_after",
+)
+FRAME_FIELDS = (
+    "level",
+    "slope_x",
+    "slope_y",
+    "curve_xx",
+    "curve_xy",
+    "curve_yy",
+    "residual_rms",
+    "pixels",
+    "amplitude",
+)
+# Annulus pixels a six-term surface needs, five for each term.
+MIN_ANNULUS = 30
+# Pixels of the square a frame surface needs.
+MIN_FRAME_PIXELS = 1000
+OFFSET_TRACKS = slice(1, 85)
+# Bins from the first one after the largest time gap: the scored window, the ten-bin window, a mirror before the
+# gap and two control windows.
+EARLY, TEN, MIRROR, LATER, BEFORE = (0, 4), (0, 10), (-4, 0), (20, 30), (-30, -20)
+# Bands of PREDICTIONS-post-gap-carrier.md.
+PERSIST = (0.7, 1.4)
+POWER = 0.5
+ADDED_SAMPLES = 4
+SMOOTH = (0.6, 1.4)
+STRUCTURED = 0.3
+LEAK = 0.3
+LEVEL = 0.3
+FRAME = (0.3, 3.0)
+QUIET = 0.1
+TAU = (0.2, 0.5)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def window_patch(a, t, index, path, i, j, t_min, side):
+    """The patch of gls_matched_patch with its background from both sides of the bin, or from one.
+
+    Returns the patch, the pixel variances, the frame's own pixels, the background median, and each pixel's finite
+    background samples before and after the bin; None where the window gives no fit.
+    """
+    _, left = temporal_window(t, index, t_min_days=t_min, t_max_days=gfr.T_MAX)
+    if side == "both":
+        if not left.any() or left.all():
+            return None
+    elif not (left if side == "left" else ~left).any():
+        return None
+    data, around, left = temporal_exclusion_slice(
+        a,
+        t,
+        index,
+        path,
+        i,
+        j,
+        t_min_days=t_min,
+        t_max_days=gfr.T_MAX,
+        exclusion_radius_px=ar.CORE_PX,
+        dtype=np.float64,
+    )
+    before = np.isfinite(around[left]).sum(axis=0)
+    after = np.isfinite(around[~left]).sum(axis=0)
+    enough = {
+        "both": (before >= MIN_SIDE_SAMPLES) & (after >= MIN_SIDE_SAMPLES),
+        "left": before >= MIN_SIDE_SAMPLES,
+        "right": after >= MIN_SIDE_SAMPLES,
+    }[side]
+    valid = np.isfinite(data) & enough
+    if not valid.all() and int(valid.sum()) < MIN_APERTURE_PIXELS:
+        return None
+    samples = (around if side == "both" else around[left if side == "left" else ~left])[:, valid]
+    med = np.nanmedian(samples, axis=0)
+    mad = MAD_TO_SIGMA * np.nanmedian(np.abs(samples - med[None, :]), axis=0)
+    positive = mad[mad > 0]
+    if positive.size == 0:
+        return None
+    patch, pixel_var, level = (np.full(data.shape, np.nan) for _ in range(3))
+    patch[valid] = data[valid] - med
+    level[valid] = med
+    pixel_var[valid] = np.maximum(mad * mad, VARIANCE_FLOOR * float(np.median(positive * positive)))
+    return patch, pixel_var, data, level, before, after
+
+
+def surface_terms(x, y):
+    return np.stack([np.ones_like(x), x, y, x * x, x * y, y * y], axis=-1)
+
+
+def weighted_surface(terms, values, variance):
+    """Coefficients of the inverse-variance least-squares quadratic surface through values."""
+    root = 1.0 / np.sqrt(variance)
+    return np.linalg.lstsq(terms * root[:, None], values * root, rcond=None)[0]
+
+
+def smooth_amplitude(kernel, patch, pixel_var, core, x, y):
+    """GLS amplitude of the quadratic surface fitted to the annulus pixels and continued over the core."""
+    valid = np.isfinite(patch)
+    ring = valid & ~core
+    if int(ring.sum()) < MIN_ANNULUS:
+        return np.nan
+    terms = surface_terms(x, y)
+    surface = np.where(valid, terms @ weighted_surface(terms[ring], patch[ring], pixel_var[ring]), np.nan)
+    fit = gls_patch_amplitude(kernel, surface, pixel_var)
+    return np.nan if fit is None else fit.amplitude
+
+
+def bin_row(kernel, core, x, y, patch, pixel_var, data, level, before, after):
+    stats = ar.bin_statistics(kernel, patch, pixel_var, core)
+    if stats is None:
+        return None
+    valid = np.isfinite(patch)
+    ring, disk = valid & ~core, valid & core
+    return [
+        *stats,
+        smooth_amplitude(kernel, patch, pixel_var, core, x, y),
+        smooth_amplitude(kernel, np.where(valid, kernel, np.nan), pixel_var, core, x, y),
+        float(np.median(data[ring])),
+        float(np.median(data[disk])),
+        float(np.median(level[ring])),
+        float(np.median(level[disk])),
+        int(valid.sum()),
+        float(np.median(before[disk])),
+        float(np.median(after[disk])),
+        float(np.median(before[ring])),
+        float(np.median(after[ring])),
+    ]
+
+
+def sampled_kernel(grid, x, y):
+    """The ePSF grid on pixels at (x, y) from the source, scaled to unit sum; None without positive response."""
+    kernel = map_coordinates(grid, [11 + 2 * y, 11 + 2 * x], order=1)
+    response = float(kernel.sum())
+    return kernel / response if response > 0 else None
+
+
+def track(path, a, t, grid):
+    """Every window's per-bin rows of one track, NaN marking a bin without a fit."""
+    out = np.full((len(WINDOWS), len(t), len(FIELDS)), np.nan)
+    yy, xx = np.indices((11, 11))
+    for index, (u, v) in enumerate(path):
+        i, j = round(float(u)), round(float(v))
+        if not (5 <= i < a.shape[2] - 5 and 5 <= j < a.shape[1] - 5):
+            continue
+        x, y = xx + i - 5 - u, yy + j - 5 - v
+        kernel = sampled_kernel(grid, x, y)
+        if kernel is None:
+            continue
+        core = x**2 + y**2 <= ar.CORE_PX**2
+        for number, (_, t_min, side) in enumerate(WINDOWS):
+            cleaned = window_patch(a, t, index, path, i, j, t_min, side)
+            if cleaned is None:
+                continue
+            row = bin_row(kernel, core, x, y, *cleaned)
+            if row is not None:
+                out[number, index] = row
+    return out
+
+
+def frame_rows(a, t, xy, grid):
+    """Per bin: the surface of the square's frame less its background median, and its amplitude on the forward track."""
+    rows = np.full((len(t), len(FRAME_FIELDS)), np.nan)
+    yy, xx = np.indices(a.shape[1:], dtype=float)
+    cx, cy = (a.shape[2] - 1) / 2, (a.shape[1] - 1) / 2
+    terms = surface_terms(xx - cx, yy - cy)
+    py, px = np.indices((11, 11))
+    for index in range(len(t)):
+        use, left = temporal_window(t, index, t_min_days=WINDOWS[0][1], t_max_days=gfr.T_MAX)
+        if not left.any() or left.all():
+            continue
+        frames = a[use]
+        seen = np.isfinite(frames).sum(axis=0) >= 2 * MIN_SIDE_SAMPLES
+        med, mad = (np.full(a.shape[1:], np.nan) for _ in range(2))
+        med[seen] = np.nanmedian(frames[:, seen], axis=0)
+        mad[seen] = MAD_TO_SIGMA * np.nanmedian(np.abs(frames[:, seen] - med[seen]), axis=0)
+        difference = a[index] - med
+        ok = np.isfinite(difference) & (mad > 0)
+        if int(ok.sum()) < MIN_FRAME_PIXELS:
+            continue
+        variance = np.maximum(mad[ok] ** 2, VARIANCE_FLOOR * float(np.median(mad[ok] ** 2)))
+        coefficients = weighted_surface(terms[ok], difference[ok], variance)
+        rms = float(np.sqrt(np.mean((difference[ok] - terms[ok] @ coefficients) ** 2 / variance)))
+        amplitude = np.nan
+        u, v = xy[index]
+        i, j = round(float(u)), round(float(v))
+        if 5 <= i < a.shape[2] - 5 and 5 <= j < a.shape[1] - 5:
+            x, y = px + i - 5 - u, py + j - 5 - v
+            kernel = sampled_kernel(grid, x, y)
+            if kernel is not None:
+                surface = surface_terms(x + u - cx, y + v - cy) @ coefficients
+                fit = gls_patch_amplitude(kernel, surface, np.ones((11, 11)))
+                amplitude = np.nan if fit is None else fit.amplitude
+        rows[index] = [*coefficients, rms, int(ok.sum()), amplitude]
+    return rows
+
+
+def replay(tables, retained):
+    """Largest relative difference of the first window from the retained table; stops beyond REPLAY_RTOL."""
+    worst = {}
+    for column, name in ((0, "amplitudes"), (1, "variances")):
+        new, old = tables[0, :, :, column], retained[name]
+        require(new.shape == old.shape, f"{name}: shape differs from the retained table")
+        require(np.array_equal(np.isfinite(new), np.isfinite(old)), f"{name}: fitted bins differ")
+        ok = np.isfinite(old)
+        scale = np.maximum(np.abs(old[ok]), np.abs(old[ok]).mean())
+        worst[name] = float(np.max(np.abs(new[ok] - old[ok]) / scale))
+        require(worst[name] <= ar.REPLAY_RTOL, f"{name}: replay differs by {worst[name]:.3g}")
+    return worst
+
+
+def gap_bin(time):
+    return int(np.argmax(np.diff(time))) + 1
+
+
+def measure(out, n, dest):
+    import tno2_forced_recovery as tf
+
+    target = dest / f"patches-{n}.npz"
+    require(not target.exists(), f"{target} exists")
+    folder = out / str(n)
+    src = tf.source(out, n)
+    require(src is not None, f"sector {n}: square leaves the science pixels")
+    times, pos = tf.ephemeris(folder / "ephem.json")
+    t = src.time
+    a, grid = gfr.residual(src)
+    xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
+    rev = src.wcs.all_world2pix(np.stack([np.interp(t[0] + t[-1] - t, times, c) for c in pos.T], 1), 0)
+    along = xy[-1] - xy[0]
+    normal = np.array([-along[1], along[0]]) / np.linalg.norm(along)
+    curves = [xy + o * normal for o in gfr.OFFSETS] + [rev]
+    tables = np.stack(parallel.ordered_map(partial(track, a=a, t=t, grid=grid), curves), axis=1)
+    with np.load(folder / "gls-gap.npz") as retained:
+        require(np.array_equal(retained["time"], t), "the bin times differ from the retained table")
+        for name, worst in replay(tables, retained).items():
+            print(f"sector {n} replay {name}: largest relative difference {worst:.3g}")
+    frames = frame_rows(a, t, xy, grid)
+    partial_file = dest / f"patches-{n}.partial.npz"
+    np.savez_compressed(
+        partial_file,
+        tables=tables,
+        frames=frames,
+        time=t,
+        windows=np.array([w[0] for w in WINDOWS]),
+        fields=np.array(FIELDS),
+        frame_fields=np.array(FRAME_FIELDS),
+        offsets=np.r_[gfr.OFFSETS, 0.0],
+    )
+    partial_file.replace(target)
+    for name, row in support(tables, t).items():
+        print(f"sector {n} support {name}: {json.dumps(row)}")
+
+
+def support(tables, time):
+    """Per window, over the offset tracks in the scored bins: fitted share of the first window's fits, and samples."""
+    first = gap_bin(time)
+    bins = slice(first + EARLY[0], first + EARLY[1])
+    field = {name: k for k, name in enumerate(FIELDS)}
+    block = tables[:, OFFSET_TRACKS, bins]
+    fitted = np.isfinite(block[..., 0])
+    out = {}
+    for number, (name, _, _) in enumerate(WINDOWS):
+        out[name] = {"fitted_share": rounded(fitted[number].sum() / fitted[0].sum())} | {
+            key: middle(block[number, ..., field[key]]) for key in FIELDS[11:]
+        }
+    return out
+
+
+def rounded(value, digits=4):
+    value = float(value)
+    return float(f"{value:.{digits}g}") + 0.0 if np.isfinite(value) else None
+
+
+def middle(values):
+    values = np.asarray(values, dtype=float)
+    values = values[np.isfinite(values)]
+    return rounded(np.median(values)) if values.size else None
+
+
+def across_tracks(values):
+    """Median over tracks of each bin, NaN where no track holds the bin."""
+    out = np.full(values.shape[1], np.nan)
+    held = np.isfinite(values).any(axis=0)
+    out[held] = np.nanmedian(values[:, held], axis=0)
+    return out
+
+
+def time_constant(time, profile):
+    """Days of the exponential through bins one to nine of a ten-bin profile of one sign; None otherwise."""
+    lag, values = time[1:] - time[0], profile[1:]
+    if not (np.isfinite(values).all() and (np.all(values < 0) or np.all(values > 0))):
+        return None
+    slope = float(np.polyfit(lag, np.log(np.abs(values)), 1)[0])
+    return rounded(-1.0 / slope, 3) if slope < 0 else None
+
+
+def inside(value, band):
+    return value is not None and band[0] <= value <= band[1]
+
+
+def statistics(tables, frames, time):
+    require(tables.shape[0] == len(WINDOWS) and tables.shape[3] == len(FIELDS), "the table has another layout")
+    first = gap_bin(time)
+    require(first + BEFORE[0] >= 0 and first + LATER[1] <= len(time), "a window leaves the sector")
+    field = {name: k for k, name in enumerate(FIELDS)}
+    offsets = tables[:, OFFSET_TRACKS]
+
+    def cut(span):
+        return slice(first + span[0], first + span[1])
+
+    def bins(number, name):
+        return across_tracks(offsets[number, :, :, field[name]])
+
+    def total(values, span):
+        part = values[cut(span)]
+        return float(part.sum()) if np.isfinite(part).all() else float("nan")
+
+    def ratio(numerator, denominator):
+        return (
+            rounded(numerator / denominator)
+            if np.isfinite(numerator) and denominator not in (0.0,) and np.isfinite(denominator)
+            else None
+        )
+
+    amplitude = bins(0, "amplitude")
+    smooth = bins(0, "smooth_amplitude")
+    level_form = across_tracks(
+        offsets[0, :, :, field["response_h"]]
+        * (offsets[0, :, :, field["core_median"]] - offsets[0, :, :, field["annulus_median"]])
+    )
+    snr = across_tracks(offsets[0, :, :, field["amplitude"]] / np.sqrt(offsets[0, :, :, field["variance"]]))
+    scale = total(amplitude, EARLY)
+    require(np.isfinite(scale) and scale != 0, "the standard window has no amplitude in the scored bins")
+    ten = cut(TEN)
+    standard = {
+        "amplitude": [rounded(v) for v in amplitude[ten]],
+        "snr": [rounded(v) for v in snr[ten]],
+        "smooth_amplitude": [rounded(v) for v in smooth[ten]],
+        "level_form": [rounded(v) for v in level_form[ten]],
+        "kernel_leak": middle(offsets[0, :, cut(EARLY), field["kernel_leak"]]),
+        "time_constant_days": time_constant(time[ten], amplitude[ten]),
+        "smooth_time_constant_days": time_constant(time[ten], smooth[ten]),
+    } | {name: [rounded(v) for v in bins(0, name)[ten]] for name in FIELDS[7:11]}
+    sums = {
+        label: {
+            "amplitude": rounded(total(amplitude, span)),
+            "smooth_amplitude": rounded(total(smooth, span)),
+            "level_form": rounded(total(level_form, span)),
+        }
+        for label, span in (("early", EARLY), ("mirror", MIRROR), ("later", LATER), ("before", BEFORE))
+    }
+    held = support(tables, time)
+    windows = {}
+    for number, (name, _, _) in enumerate(WINDOWS):
+        values = bins(number, "amplitude")
+        windows[name] = held[name] | {
+            "amplitude": [rounded(v) for v in values[ten]],
+            "early": rounded(total(values, EARLY)),
+            "mirror": rounded(total(values, MIRROR)),
+            "later": rounded(total(values, LATER)),
+            "share_of_standard": ratio(total(values, EARLY), scale),
+        }
+    surface = frames[:, FRAME_FIELDS.index("amplitude")]
+    frame = {
+        "amplitude": [rounded(v) for v in surface[ten]],
+        "curvature": [rounded(v) for v in (frames[:, 3] + frames[:, 5])[ten]],
+        "residual_rms": [rounded(v) for v in frames[ten, 6]],
+        "early": rounded(total(surface, EARLY)),
+        "later": rounded(total(surface, LATER)),
+    }
+    shares = {
+        "smooth": ratio(total(smooth, EARLY), scale),
+        "level_form": ratio(total(level_form, EARLY), scale),
+        "frame_surface": ratio(total(surface, EARLY), scale),
+        "smooth_later": ratio(total(smooth, LATER), scale),
+        "mirror": ratio(total(amplitude, MIRROR), scale),
+        "later": ratio(total(amplitude, LATER), scale),
+    }
+    record = {
+        "bins": len(time),
+        "gap_bin": first,
+        "gap_days": rounded(np.diff(time).max()),
+        "standard": standard,
+        "sums": sums,
+        "windows": windows,
+        "frame": frame,
+        "shares": shares,
+    }
+    record["verdicts"] = verdicts(record)
+    return record
+
+
+def verdicts(record):
+    windows, shares, standard = record["windows"], record["shares"], record["standard"]
+    out = {}
+    for name in ("both-0.5", "left-1.5", "right-1.5"):
+        row = windows[name]
+        powered = row["fitted_share"] is not None and row["fitted_share"] >= POWER
+        if name == "both-0.5" and powered:
+            gained = [
+                row[key] - windows["both-1.5"][key] for key in ("core_before", "core_after") if row[key] is not None
+            ]
+            powered = len(gained) == 2 and sum(gained) >= ADDED_SAMPLES
+        out[f"PG-1 {name}"] = (
+            "no test" if not powered else "holds" if inside(row["share_of_standard"], PERSIST) else "fails"
+        )
+    quiet = all(shares[key] is not None and abs(shares[key]) <= QUIET for key in ("mirror", "later"))
+    out["PG-2 mirror and later bins"] = "holds" if quiet else "fails"
+    leak = standard["kernel_leak"]
+    if leak is None or abs(leak) > LEAK or shares["smooth_later"] is None or abs(shares["smooth_later"]) > QUIET:
+        out["PG-3 smooth surface"] = "no test"
+    elif inside(shares["smooth"], SMOOTH):
+        out["PG-3 smooth surface"] = "holds"
+    elif shares["smooth"] is not None and shares["smooth"] <= STRUCTURED:
+        out["PG-3 smooth surface"] = "fails: structured"
+    else:
+        out["PG-3 smooth surface"] = "fails: mixed"
+    out["PG-4 level form"] = "holds" if shares["level_form"] is not None and shares["level_form"] > LEVEL else "fails"
+    out["PG-5 frame surface"] = "holds" if inside(shares["frame_surface"], FRAME) else "fails"
+    if out["PG-3 smooth surface"] != "holds":
+        out["PG-6 time constant"] = "not scored"
+    else:
+        out["PG-6 time constant"] = "holds" if inside(standard["smooth_time_constant_days"], TAU) else "fails"
+    return out
+
+
+def read(path):
+    with np.load(path) as data:
+        require(tuple(data["fields"]) == FIELDS and tuple(data["frame_fields"]) == FRAME_FIELDS, "the fields differ")
+        require(tuple(data["windows"]) == tuple(w[0] for w in WINDOWS), "the windows differ")
+        return statistics(data["tables"], data["frames"], data["time"])
+
+
+def noise(seed, shape):
+    """Deterministic values in (-1, 1) without a random generator."""
+    index = np.arange(int(np.prod(shape)), dtype=float) + 1.0
+    return (np.modf(np.sin(index * 12.9898 + seed * 78.233) * 43758.5453)[0]).reshape(shape)
+
+
+def self_test():
+    time = np.r_[np.arange(60) * 0.125, 60 * 0.125 + 1.44 + np.arange(60) * 0.125]
+    cube = 0.2 * noise(1, (120, 40, 40))
+    cube[:, 7, 9] = np.nan
+    path = np.stack([12.3 + 0.12 * np.arange(120), 20.6 + 0.01 * np.arange(120)], axis=1)
+    for index in (5, 40, 59, 60, 61, 70, 119):
+        i, j = round(path[index, 0]), round(path[index, 1])
+        ours = window_patch(cube, time, index, path, i, j, 1.5, "both")
+        theirs = gls_matched_patch(cube, time, index, path, i, j, t_max_days=gfr.T_MAX)
+        require((ours is None) == (theirs is None), "the two-sided window fits where gls_matched_patch does not")
+        if ours is not None:
+            require(
+                np.array_equal(ours[0], theirs[0], equal_nan=True), "the two-sided patch differs from gls_matched_patch"
+            )
+            require(
+                np.array_equal(ours[1], theirs[1], equal_nan=True),
+                "the two-sided variance differs from gls_matched_patch",
+            )
+    stepped = cube.copy()
+    stepped[60:] += 5.0
+    i, j = round(path[62, 0]), round(path[62, 1])
+    sides = {
+        side: float(np.nanmedian(window_patch(stepped, time, 62, path, i, j, 1.5, side)[0]))
+        for side in ("both", "left", "right")
+    }
+    require(abs(sides["left"] - 5.0) < 0.2, "a background from before the step misses the step")
+    require(abs(sides["right"]) < 0.2, "a background from after the step keeps the step")
+    require(0.2 < sides["both"] < 4.8, "a two-sided median of equal halves sits outside the step")
+    require(
+        window_patch(stepped, time, 0, path, round(path[0, 0]), round(path[0, 1]), 1.5, "left") is None,
+        "a bin without earlier frames has a left window",
+    )
+
+    yy, xx = np.indices((11, 11))
+    x, y = xx - 5.2, yy - 4.9
+    kernel = np.exp(-(x**2 + y**2) / 1.2)
+    kernel /= kernel.sum()
+    core = x**2 + y**2 <= ar.CORE_PX**2
+    var = 1.0 + 0.3 * np.abs(noise(2, (11, 11)))
+    bowl = 0.4 + 0.02 * x - 0.01 * y + 0.03 * x * x + 0.01 * x * y + 0.02 * y * y
+    direct = gls_patch_amplitude(kernel, bowl, var).amplitude
+    require(abs(direct) > 0.05, "control: the bowl has no amplitude")
+    require(
+        abs(smooth_amplitude(kernel, bowl, var, core, x, y) - direct) < 1e-9,
+        "the continued surface misses a quadratic patch",
+    )
+    leak = smooth_amplitude(kernel, kernel, var, core, x, y)
+    require(abs(leak) < LEAK, f"the continued surface keeps {leak:.3f} of a point source")
+    both = smooth_amplitude(kernel, bowl + 0.7 * kernel, var, core, x, y)
+    require(abs(both - (direct + 0.7 * leak)) < 1e-9, "the continued surface is not linear in the patch")
+    holed = np.where(noise(3, (11, 11)) > 0.9, np.nan, bowl)
+    require(
+        np.isnan(smooth_amplitude(kernel, np.where(core, bowl, np.nan), var, core, x, y)),
+        "a patch without an annulus has a surface",
+    )
+    require(
+        np.isfinite(smooth_amplitude(kernel, holed, np.where(np.isfinite(holed), var, np.nan), core, x, y)),
+        "a patch with holes has no surface",
+    )
+
+    grid = np.zeros((23, 23))
+    gy, gx = np.indices((23, 23)) - 11
+    grid[:] = np.exp(-(gx**2 + gy**2) / 4.8)
+    sy, sx = np.indices((40, 40), dtype=float)
+    planted = cube.copy()
+    planted[70] += 0.004 * (sx - 19.5) ** 2 + 0.002 * (sy - 19.5) ** 2
+    rows = frame_rows(planted, time, path, grid)
+    require(
+        abs(rows[70, 3] - 0.004) < 4e-4 and abs(rows[70, 5] - 0.002) < 4e-4, "the frame surface misses a planted bowl"
+    )
+    require(abs(rows[40, 3]) < 4e-4 and abs(rows[40, 5]) < 4e-4, "control: a frame without a bowl has a curvature")
+    require(rows[70, 8] < -5 * abs(rows[40, 8]) and rows[70, 8] < 0, "a convex bowl does not give a negative amplitude")
+    require(np.isnan(rows[0]).all(), "a bin without earlier frames has a frame surface")
+
+    def table(shares, fitted=(1.0, 1.0, 1.0), smooth=0.9, leak=0.1, level=0.5, gained=6.0):
+        tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
+        field = {name: k for k, name in enumerate(FIELDS)}
+        profile = np.zeros(120)
+        profile[60:70] = -np.exp(-np.arange(10) * 0.125 / 0.3)
+        for number, share in enumerate((1.0, *shares)):
+            block = tables[number]
+            block[..., field["amplitude"]] = share * profile + 1e-4 * noise(4, (86, 120))
+            block[..., field["variance"]] = 1e-4
+            block[..., field["smooth_amplitude"]] = smooth * profile
+            block[..., field["kernel_leak"]] = leak
+            block[..., field["response_h"]] = 1.0
+            block[..., field["core_median"]] = level * profile
+            block[..., field["annulus_median"]] = 0.0
+            block[..., 7:11] = 0.0
+            block[..., field["valid_pixels"]] = 121
+            block[..., 12:] = 20.0 + (gained / 2 if number == 1 else 0.0)
+            if number:
+                drop = round(84 * (1 - fitted[number - 1]))
+                block[1 : 1 + drop, 60:64] = np.nan
+        frames = np.zeros((120, len(FRAME_FIELDS)))
+        frames[:, 8] = 0.8 * profile
+        return statistics(tables, frames, time)["verdicts"]
+
+    good = table((0.95, 1.0, 1.05))
+    require(set(good.values()) == {"holds"}, f"a table that meets every band does not hold: {good}")
+    require(table((0.3, 1.0, 1.0))["PG-1 both-0.5"] == "fails", "a window that loses the excess passes")
+    require(
+        table((0.95, 1.0, 1.0), fitted=(1.0, 0.25, 1.0))["PG-1 left-1.5"] == "no test",
+        "a window with a quarter of the fits is scored",
+    )
+    require(
+        table((0.95, 1.0, 1.0), gained=2.0)["PG-1 both-0.5"] == "no test", "a window that gains two samples is scored"
+    )
+    require(
+        table((0.95, 1.0, 1.0), smooth=0.1)["PG-3 smooth surface"] == "fails: structured",
+        "a structured excess passes as smooth",
+    )
+    require(
+        table((0.95, 1.0, 1.0), smooth=0.45)["PG-3 smooth surface"] == "fails: mixed", "a mixed excess is not named"
+    )
+    require(table((0.95, 1.0, 1.0), leak=0.5)["PG-3 smooth surface"] == "no test", "a leaking surface is scored")
+    require(
+        table((0.95, 1.0, 1.0), smooth=0.1)["PG-6 time constant"] == "not scored",
+        "a time constant is scored without a smooth surface",
+    )
+    require(table((0.95, 1.0, 1.0), level=0.1)["PG-4 level form"] == "fails", "a level form of a tenth passes")
+    print("post_gap_patches self-test: passed")
+
+
+def main():
+    command, *args = sys.argv[1:] or [""]
+    if command == "--self-test" and not args:
+        self_test()
+    elif command == "measure" and len(args) == 3:
+        measure(Path(args[0]).resolve(), int(args[1]), Path(args[2]).resolve())
+    elif command == "read" and len(args) in (1, 3) and (len(args) == 1 or args[1] in ("--out", "--check")):
+        text = json.dumps(read(Path(args[0])), indent=1, sort_keys=True) + "\n"
+        if len(args) == 1:
+            print(text, end="")
+        elif args[1] == "--out":
+            target = Path(args[2])
+            require(not target.exists(), f"{target} exists")
+            target.write_text(text)
+        else:
+            require(Path(args[2]).read_text() == text, f"{args[2]} differs from the table")
+            print(f"{Path(args[2]).name} reproduced")
+    else:
+        raise SystemExit(
+            "usage: post_gap_patches.py measure OUT SECTOR DEST | read NPZ [--out JSON | --check JSON] | --self-test"
+        )
+
+
+if __name__ == "__main__":
+    main()
