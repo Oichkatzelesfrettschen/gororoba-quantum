@@ -77,5 +77,12 @@ def test_a_fetch_pin_that_names_an_absent_commit_fails(tmp_path: Path) -> None:
     script, source, _pinned = world(tmp_path)
     (script.parent / "open_gororoba.fetch-pin").write_text("1" * 40 + "\n", encoding="utf-8")
     result = fetch(tmp_path, script, source)
-    if result.returncode == 0:
-        raise AssertionError(result.stdout)
+    # Status 2 is the script's refusal of a malformed pin; an absent commit fails in git instead.
+    if result.returncode in {0, 2} or "1" * 40 not in result.stderr:
+        raise AssertionError((result.returncode, result.stderr))
+
+
+def test_the_committed_fetch_pin_is_one_full_commit_id() -> None:
+    text = (SCRIPT.parent / "open_gororoba.fetch-pin").read_text(encoding="ascii")
+    if len(text) != 41 or text[-1] != "\n" or set(text[:-1]) - set("0123456789abcdef"):
+        raise AssertionError(text)

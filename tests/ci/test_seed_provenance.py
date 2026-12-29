@@ -385,6 +385,8 @@ def test_a_tuple_or_list_of_a_range_of_seeds_is_accounted_value_by_value() -> No
     [
         ("A_SEEDS = (*range(3), 7)\n", [0, 1, 2, 7]),
         ("A_SEEDS = [*range(2, 5)]\n", [2, 3, 4]),
+        ("N = 3\nA_SEEDS = (*range(N),)\n", [0, 1, 2]),
+        ("A_SEEDS = (*reversed(range(2)), 5)\n", [0, 1, 5]),
     ],
 )
 def test_a_starred_literal_range_of_seeds_is_accounted_value_by_value(source: str, values: list[int]) -> None:
