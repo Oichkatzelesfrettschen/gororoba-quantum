@@ -146,13 +146,14 @@ def collect(root: Path, only: list[str] | None) -> dict[str, bytes]:
             continue
         out[source] = data
         owner.setdefault(source, label)
-    if failures:
-        raise MaterializeError("\n".join(failures))
     if only is not None:
-        found = {Path(source).stem for source in out}
+        # A name whose record failed above has its own line; a name no record carries gets this one.
+        found = {PurePosixPath(dataset["source_csv"]).stem for dataset in datasets if dataset is not None}
         missing = sorted(set(only) - found)
         if missing:
-            raise MaterializeError(f"no record for {missing}")
+            failures.append(f"no record for {missing}")
+    if failures:
+        raise MaterializeError("\n".join(failures))
     return out
 
 
@@ -289,6 +290,12 @@ def self_test() -> int:
         )
         (late / REGISTRY / "e.toml").write_text(size)
         _expect_failure(late, ["b"], "source_sha256 or source_size_bytes missing")
+        try:
+            collect(late, ["a", "absent"])
+        except MaterializeError as error:
+            _check([line.split(":")[0] for line in str(error).splitlines()] == ["a.toml", "no record for ['absent']"])
+        else:
+            raise AssertionError("accepted a failing record beside a name no record carries")
 
         many = root / "many"
         (many / REGISTRY).mkdir(parents=True)
@@ -328,7 +335,8 @@ def main(argv: list[str]) -> int:
         files = collect(args.root, args.only)
         write_all(args.root, files)
     except MaterializeError as error:
-        print(f"materialize_gororoba_csv: {error}", file=sys.stderr)
+        for line in str(error).splitlines():
+            print(f"materialize_gororoba_csv: {line}", file=sys.stderr)
         return 1
     for source in sorted(files):
         print(f"wrote {source} ({len(files[source])} bytes)")
