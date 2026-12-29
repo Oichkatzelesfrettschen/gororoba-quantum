@@ -278,16 +278,30 @@ PROFILE_BINS = (-30, -20, -10, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12,
 PROFILE_COLUMNS = (40, 101)
 
 
-def background_difference(a, t, index):
-    """The frame less the per-pixel median of its two-sided background frames; None without both sides."""
+def background_difference(a, t, index, side="both"):
+    """The frame less the per-pixel median of its background frames, and the pixel variances of those frames.
+
+    The background comes from both sides of the bin or from one; None where the side holds no frame. The variance
+    floor is VARIANCE_FLOOR of the median over the square, where window_patch takes the median over its patch.
+    """
     use, left = temporal_window(t, index, t_min_days=WINDOWS[0][1], t_max_days=gfr.T_MAX)
-    if not left.any() or left.all():
-        return None
-    frames = a[use]
-    seen = np.isfinite(frames).sum(axis=0) >= 2 * MIN_SIDE_SAMPLES
-    med = np.full(a.shape[1:], np.nan)
+    if side == "both":
+        if not left.any() or left.all():
+            return None
+        frames, least = a[use], 2 * MIN_SIDE_SAMPLES
+    else:
+        keep = left if side == "left" else ~left
+        if not keep.any():
+            return None
+        frames, least = a[use][keep], MIN_SIDE_SAMPLES
+    seen = np.isfinite(frames).sum(axis=0) >= least
+    med, variance = (np.full(a.shape[1:], np.nan) for _ in range(2))
     med[seen] = np.nanmedian(frames[:, seen], axis=0)
-    return a[index] - med
+    mad = MAD_TO_SIGMA * np.nanmedian(np.abs(frames[:, seen] - med[seen]), axis=0)
+    positive = mad[mad > 0]
+    if positive.size:
+        variance[seen] = np.maximum(mad * mad, VARIANCE_FLOOR * float(np.median(positive * positive)))
+    return a[index] - med, variance
 
 
 def band_medians(difference, rows, axis):
@@ -299,39 +313,58 @@ def band_medians(difference, rows, axis):
     return out
 
 
-def column_amplitude(profile, u, v, grid):
-    """Amplitude, under equal pixel weights at (u, v), of a patch that repeats the column medians down its rows."""
+def column_amplitude(profile, u, v, grid, variance=None):
+    """Amplitude at (u, v) of a patch that repeats the column medians down its rows.
+
+    The pixel weights are equal, or the inverse of a column variance repeated down the rows.
+    """
     i, j = round(float(u)), round(float(v))
     if not 5 <= i < len(profile) - 5:
         return np.nan
     yy, xx = np.indices((11, 11))
     kernel = sampled_kernel(grid, xx + i - 5 - u, yy + j - 5 - v)
     patch = np.tile(profile[i - 5 : i + 6], (11, 1))
-    if kernel is None or not np.isfinite(patch).all():
+    weights = np.ones((11, 11)) if variance is None else np.tile(variance[i - 5 : i + 6], (11, 1))
+    if kernel is None or not (np.isfinite(patch).all() and np.isfinite(weights).all()):
         return np.nan
-    fit = gls_patch_amplitude(kernel, patch, np.ones((11, 11)))
+    fit = gls_patch_amplitude(kernel, patch, weights)
     return np.nan if fit is None else fit.amplitude
 
 
+SIDES = ("both", "left", "right")
+
+
 def column_profile(a, t, xy, grid):
-    """Per profile bin: the track position, each column's median over the rows of the offset tracks, their amplitude."""
+    """Per profile bin: the track position, each column's median over the rows of the offset tracks, their amplitude.
+
+    Per background side: the amplitude of the column medians under equal weights and under the column medians of the
+    pixel variances.
+    """
     first = gap_bin(t)
     lo, hi = PROFILE_COLUMNS
     reach = int(np.ceil(np.abs(gfr.OFFSETS).max()))
     bins = {}
     for step in PROFILE_BINS:
         index = first + step
-        difference = background_difference(a, t, index)
-        require(difference is not None, f"bin {step} has no two-sided background")
-        row = round(float(xy[index, 1]))
+        u, v = xy[index]
+        row = round(float(v))
         rows = (max(row - reach, 0), min(row + reach + 1, a.shape[1]))
-        medians = band_medians(difference, rows, 0)
-        bins[str(step)] = {
-            "track": [rounded(v) for v in xy[index]],
-            "column_amplitude": rounded(column_amplitude(medians, xy[index, 0], xy[index, 1], grid)),
-            "columns": [rounded(v, 3) for v in medians[lo:hi]],
-            "rows": [rounded(v, 3) for v in band_medians(difference, (lo, hi), 1)[lo:hi]],
-        }
+        entry = {"track": [rounded(u), rounded(v)], "equal_amplitude": {}, "weighted_amplitude": {}}
+        for side in SIDES:
+            pair = background_difference(a, t, index, side)
+            require(side != "both" or pair is not None, f"bin {step} has no two-sided background")
+            if pair is None:
+                entry["equal_amplitude"][side] = entry["weighted_amplitude"][side] = None
+                continue
+            medians, variances = (band_medians(part, rows, 0) for part in pair)
+            entry["equal_amplitude"][side] = rounded(column_amplitude(medians, u, v, grid))
+            entry["weighted_amplitude"][side] = rounded(column_amplitude(medians, u, v, grid, variances))
+            if side == "both":
+                entry["column_amplitude"] = entry["equal_amplitude"][side]
+                entry["columns"] = [rounded(value, 3) for value in medians[lo:hi]]
+                entry["column_variance"] = [rounded(value, 3) for value in variances[lo:hi]]
+                entry["rows"] = [rounded(value, 3) for value in band_medians(pair[0], (lo, hi), 1)[lo:hi]]
+        bins[str(step)] = entry
     along = xy[-1] - xy[0]
     return {
         "gap_bin": first,
@@ -523,7 +556,34 @@ def statistics(tables, frames, time):
         "mirror": ratio(total(amplitude, MIRROR), scale),
         "later": ratio(total(amplitude, LATER), scale),
     }
+    amplitudes, variances = tables[0, :, :, field["amplitude"]], tables[0, :, :, field["variance"]]
+    spread = across_tracks(np.abs(amplitudes[OFFSET_TRACKS] - amplitude[None, :]))
+    reported = {
+        name: {
+            "amplitude": [rounded(v) for v in amplitudes[number, ten]],
+            "snr": [rounded(v) for v in (amplitudes[number] / np.sqrt(variances[number]))[ten]],
+        }
+        for name, number in (("forward", 0), ("reverse", tables.shape[1] - 1))
+    } | {
+        "offset_scatter": [rounded(MAD_TO_SIGMA * v) for v in spread[ten]],
+        "windows": {
+            name: {
+                "core_less_annulus": rounded(
+                    total(
+                        across_tracks(
+                            offsets[number, :, :, field["core_median"]] - offsets[number, :, :, field["annulus_median"]]
+                        ),
+                        EARLY,
+                    )
+                ),
+                "smooth_amplitude": rounded(total(bins(number, "smooth_amplitude"), EARLY)),
+                "variance": rounded(total(bins(number, "variance"), EARLY)),
+            }
+            for number, (name, _, _) in enumerate(WINDOWS)
+        },
+    }
     record = {
+        "reported": reported,
         "bins": len(time),
         "gap_bin": first,
         "gap_days": rounded(np.diff(time).max()),
@@ -545,7 +605,9 @@ def verdicts(record):
         powered = row["fitted_share"] is not None and row["fitted_share"] >= POWER
         if name == "both-0.5" and powered:
             gained = [
-                row[key] - windows["both-1.5"][key] for key in ("core_before", "core_after") if row[key] is not None
+                row[key] - windows["both-1.5"][key]
+                for key in ("core_before", "core_after")
+                if row[key] is not None and windows["both-1.5"][key] is not None
             ]
             powered = len(gained) == 2 and sum(gained) >= ADDED_SAMPLES
         out[f"PG-1 {name}"] = (
@@ -617,6 +679,27 @@ def self_test():
         "a bin without earlier frames has a left window",
     )
 
+    loud = cube.copy()
+    loud[72:] *= 10.0
+    quiet_var = float(np.nanmedian(window_patch(loud, time, 62, path, i, j, 1.5, "left")[1]))
+    loud_var = float(np.nanmedian(window_patch(loud, time, 62, path, i, j, 1.5, "right")[1]))
+    require(quiet_var < 0.1 and loud_var > 1.0, "a one-sided window takes its variance from the other side")
+    lag = time - time[100]
+    earlier = int(((-lag >= 1.5) & (-lag <= gfr.T_MAX)).sum())
+    later = int(((lag >= 1.5) & (lag <= gfr.T_MAX)).sum())
+    counts = window_patch(cube, time, 100, path, round(path[100, 0]), round(path[100, 1]), 1.5, "both")
+    require(earlier - later >= 10, "control: the bin has like counts of frames on its two sides")
+    require(
+        abs(int(counts[4].max()) - earlier) <= 1 and abs(int(counts[5].max()) - later) <= 1,
+        "the sample counts before and after the bin are exchanged or miscounted",
+    )
+    i, j = round(path[116, 0]), round(path[116, 1])
+    require(
+        window_patch(cube, time, 116, path, i, j, 1.5, "left") is not None
+        and window_patch(cube, time, 116, path, i, j, 1.5, "right") is None,
+        "a bin with earlier frames alone fits on the wrong side",
+    )
+
     yy, xx = np.indices((11, 11))
     x, y = xx - 5.2, yy - 4.9
     kernel = np.exp(-(x**2 + y**2) / 1.2)
@@ -629,6 +712,19 @@ def self_test():
     require(
         abs(smooth_amplitude(kernel, bowl, var, core, x, y) - direct) < 1e-9,
         "the continued surface misses a quadratic patch",
+    )
+    truth = np.array([0.4, 0.02, -0.01, 0.03, 0.01, 0.02])
+    spiked, loud = bowl.copy().ravel(), np.ones(121)
+    spiked[7] += 50.0
+    loud[7] = 1e12
+    terms = surface_terms(x, y).reshape(121, 6)
+    require(
+        np.abs(weighted_surface(terms, spiked, loud) - truth).max() < 1e-3,
+        "the surface fit ignores the pixel variances",
+    )
+    require(
+        np.abs(weighted_surface(terms, spiked, np.ones(121)) - truth).max() > 1e-2,
+        "control: the spike leaves an equal-weight surface in place",
     )
     leak = smooth_amplitude(kernel, kernel, var, core, x, y)
     require(abs(leak) < LEAK, f"the continued surface keeps {leak:.3f} of a point source")
@@ -657,11 +753,25 @@ def self_test():
     require(abs(rows[40, 3]) < 4e-4 and abs(rows[40, 5]) < 4e-4, "control: a frame without a bowl has a curvature")
     require(rows[70, 8] < -5 * abs(rows[40, 8]) and rows[70, 8] < 0, "a convex bowl does not give a negative amplitude")
     require(np.isnan(rows[0]).all(), "a bin without earlier frames has a frame surface")
+    require(rows[40, 7] == 40 * 40 - 1, "the frame surface counts other pixels than the finite ones")
+    require(0.3 < rows[40, 6] < 3.0, "the residual of a noise frame is far from one standard deviation")
+    u, v = path[70]
+    py, px = np.indices((11, 11))
+    lx, ly = px + round(u) - 5 - u, py + round(v) - 5 - v
+    there = surface_terms(lx + u - 19.5, ly + v - 19.5) @ rows[70, :6]
+    expected = gls_patch_amplitude(sampled_kernel(grid, lx, ly), there, np.ones((11, 11))).amplitude
+    require(abs(rows[70, 8] - expected) < 1e-9 * abs(expected), "the frame amplitude is not that of its surface")
 
     banded = 0.2 * noise(5, (120, 140, 120))
     banded[60:70, :, 64:67] += 3.0
     banded[60:70, 70:72, :] -= 2.0
     banded[60:70, :, 57:59] += 3.0
+    # The offset tracks span rows 13 to 109: a band on rows 30 to 89 holds most of them and under half of all rows.
+    banded[60:70, 30:90, 80:82] += 4.0
+    # Columns that vary among the later frames alone: a later-side background gives them a large variance.
+    swing = 6.0 * np.cos(2.4 * np.arange(48))[:, None, None]
+    banded[72:, :, 57:59] += swing
+    banded[72:, :, 64:67] += swing
     profile = column_profile(banded, time, path + 40.0, grid)
     after, quiet = profile["bins"]["0"], profile["bins"]["-10"]
     require(profile["first_column"] == 40 and len(after["columns"]) == 61, "the column profile has another span")
@@ -678,7 +788,42 @@ def self_test():
         "control: a quiet bin has a column amplitude",
     )
 
-    def table(shares, fitted=(1.0, 1.0, 1.0), smooth=0.9, leak=0.1, level=0.5, gained=6.0):
+    require(all(abs(after["columns"][k] - 4.0) < 0.3 for k in (40, 41)), "the column medians span other rows")
+    equal, weighted = after["equal_amplitude"], after["weighted_amplitude"]
+    require(equal["both"] == after["column_amplitude"], "the two-sided equal amplitude has two values")
+    require(
+        abs(weighted["right"]) < 0.2 * abs(equal["right"]), "a varying band keeps its weight under a later background"
+    )
+    require(abs(weighted["left"]) > 0.8 * abs(equal["left"]), "a band quiet before the bin loses its weight")
+    require(profile["bins"]["-30"]["equal_amplitude"]["both"] is not None, "control: an early bin has no profile")
+    ramp = np.arange(120.0)
+    slope = column_amplitude(ramp, 50.4, 60.0, grid)
+    lx, ly = px + 50 - 5 - 50.4, py + 0.0
+    direct = gls_patch_amplitude(sampled_kernel(grid, lx, ly - 5), np.tile(ramp[45:56], (11, 1)), np.ones((11, 11)))
+    require(abs(slope) > 1e-3, "a ramp across columns has no amplitude beside its center")
+    require(abs(slope - direct.amplitude) < 1e-9, "the column amplitude is not that of the repeated columns")
+    require(
+        abs(
+            gls_patch_amplitude(
+                sampled_kernel(grid, lx, ly - 5), np.tile(ramp[45:56], (11, 1)).T, np.ones((11, 11))
+            ).amplitude
+        )
+        < 1e-9,
+        "control: a ramp down the rows has an amplitude at a centered row",
+    )
+
+    def table(
+        shares,
+        fitted=(1.0, 1.0, 1.0),
+        smooth=0.9,
+        leak=0.1,
+        level=0.5,
+        gained=6.0,
+        stray=0.0,
+        frame=0.8,
+        tau=0.3,
+        late=0.0,
+    ):
         tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
         field = {name: k for k, name in enumerate(FIELDS)}
         profile = np.zeros(120)
@@ -687,7 +832,11 @@ def self_test():
             block = tables[number]
             block[..., field["amplitude"]] = share * profile + 1e-4 * noise(4, (86, 120))
             block[..., field["variance"]] = 1e-4
-            block[..., field["smooth_amplitude"]] = smooth * profile
+            slow = np.zeros(120)
+            slow[60:70] = -np.exp(-np.arange(10) * 0.125 / tau)
+            slow[80:90] = late * profile[60:70]
+            block[..., field["smooth_amplitude"]] = smooth * slow
+            block[:, 56:60, field["amplitude"]] += stray * profile[60:64]
             block[..., field["kernel_leak"]] = leak
             block[..., field["response_h"]] = 1.0
             block[..., field["core_median"]] = level * profile
@@ -699,7 +848,7 @@ def self_test():
                 drop = round(84 * (1 - fitted[number - 1]))
                 block[1 : 1 + drop, 60:64] = np.nan
         frames = np.zeros((120, len(FRAME_FIELDS)))
-        frames[:, 8] = 0.8 * profile
+        frames[:, 8] = frame * profile
         return statistics(tables, frames, time)["verdicts"]
 
     good = table((0.95, 1.0, 1.05))
@@ -725,6 +874,22 @@ def self_test():
         "a time constant is scored without a smooth surface",
     )
     require(table((0.95, 1.0, 1.0), level=0.1)["PG-4 level form"] == "fails", "a level form of a tenth passes")
+    require(table((0.95, 1.8, 1.0))["PG-1 left-1.5"] == "fails", "a window that nearly doubles the excess passes")
+    require(
+        table((0.95, 1.0, 1.0), smooth=1.7)["PG-3 smooth surface"] == "fails: mixed", "a surface above its band holds"
+    )
+    require(
+        table((0.95, 1.0, 1.0), stray=0.5)["PG-2 mirror and later bins"] == "fails", "an excess before the gap passes"
+    )
+    require(table((0.95, 1.0, 1.0), frame=0.1)["PG-5 frame surface"] == "fails", "a frame surface of a tenth holds")
+    require(table((0.95, 1.0, 1.0), frame=5.0)["PG-5 frame surface"] == "fails", "a frame surface of five times holds")
+    require(
+        table((0.95, 1.0, 1.0), tau=1.0)["PG-3 smooth surface"] == "holds", "control: a slow surface leaves its band"
+    )
+    require(table((0.95, 1.0, 1.0), tau=1.0)["PG-6 time constant"] == "fails", "a time constant of a day holds")
+    require(
+        table((0.95, 1.0, 1.0), late=0.5)["PG-3 smooth surface"] == "no test", "a surface in the later bins is scored"
+    )
     print("post_gap_patches self-test: passed")
 
 

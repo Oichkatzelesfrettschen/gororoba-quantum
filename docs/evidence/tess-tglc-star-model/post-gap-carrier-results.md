@@ -73,9 +73,17 @@ background median over the rows the offset tracks span.
 - A patch that repeats the column medians down its rows has an amplitude of -87.4, -91.1, -28.5 and -23.5 in bins 0
   to 3 under equal pixel weights, 2.82 of S(A), and between -0.82 and +0.61 in the twelve profile bins outside 0 to
   9. The columns alone give more than the measured excess, with its sign and its decay.
-- hypothesis: the fit's inverse-variance weights account for the factor of 2.82, since the band columns vary among
-  the background frames and so carry less weight. The table holds no pixel weights; a column amplitude under each
-  bin's own weights tests it.
+- Prediction CW-1, recorded before the weighted profile runs: the fit's inverse-variance weights account for the
+  factor of 2.82 and for the spread between the windows, since the band columns vary among the background frames
+  after the gap and so carry less weight there. For each background side (both, earlier, later), W is the sum over
+  bins 0 to 3 of the amplitude of the column medians under the column medians of the pixel variances of that side.
+  Predicted: W / S(A) of the same window (`both-1.5`, `left-1.5`, `right-1.5`: -81.73, -144.3, -59.62) lies in 0.7
+  to 1.4 for each side, |W| is largest for the earlier side and least for the later side, and the weighted
+  amplitude stays within 2 of zero in each of the twelve profile bins outside 0 to 9. Counts against: a ratio outside
+  0.7 to 1.4, another order, or a profile bin outside 0 to 9 beyond 2. The weight-free sums of core median less
+  annulus median (-7.15, -7.25, -7.52, -7.06 over the four windows) were read first and prompt the prediction; the
+  per-column variances are unread. The column variance is a median over rows and omits each track's stars, which
+  bounds how close the ratio can come to 1.
 - hypothesis: the band is the detector's strap columns under scattered light at the start of the orbit. The pattern
   (column-wise, pairs at a fixed spacing, bright only while the background is high) matches the description of
   straps in the TESS Instrument Handbook as cited by the TESSreduce paper (arXiv:2111.15006; neither page was
