@@ -1,11 +1,9 @@
 """Exposure-averaged circular transits with quadratic limb darkening and local baselines."""
 
+from functools import lru_cache
+from operator import index
+
 import numpy as np
-from astropy import units as u
-from astropy.coordinates import EarthLocation, SkyCoord, solar_system_ephemeris
-from astropy.time import Time
-from astropy.utils import iers
-from scipy.optimize import least_squares
 
 DAY = 86400.0
 
@@ -18,11 +16,27 @@ def barycentric(midpoints, ra, dec, longitude, latitude, elevation):
         0 <= ra < 360 and abs(dec) <= 90 and abs(longitude) <= 180 and abs(latitude) <= 90 and np.isfinite(elevation)
     ):
         raise ValueError("invalid target or site")
+    from astropy import units as u
+    from astropy.coordinates import EarthLocation, SkyCoord, solar_system_ephemeris
+    from astropy.time import Time
+    from astropy.utils import iers
+
     location = EarthLocation.from_geodetic(longitude * u.deg, latitude * u.deg, elevation * u.m)
     target = SkyCoord(ra, dec, unit="deg", frame="icrs")
     with iers.conf.set_temp("auto_download", False), solar_system_ephemeris.set("builtin"):
         times = Time(midpoints, scale="utc", location=location)
         return (times.tdb + times.light_travel_time(target, kind="barycentric")).jd
+
+
+@lru_cache(maxsize=8)
+def _quadrature(order: int) -> tuple[np.ndarray, np.ndarray]:
+    """Only the integration order determines the transformed nodes and weights."""
+    x, weights = np.polynomial.legendre.leggauss(order)
+    angle = x * np.pi / 2
+    nodes = 1 + np.sin(angle)
+    factors = weights * np.cos(angle)
+    nodes.flags.writeable = factors.flags.writeable = False
+    return nodes, factors
 
 
 def occulted(z, k, limb, order=32):
@@ -36,14 +50,15 @@ def occulted(z, k, limb, order=32):
     full = np.maximum(k - z, 0) ** 2
     core = (1 - a - b) * full + (2 / 3) * (a + 2 * b) * (1 - (1 - full) ** 1.5) - b * (full - full**2 / 2)
     # The sine substitution removes the square-root singularity at each tangency.
-    x, weights = np.polynomial.legendre.leggauss(order)
-    angle = x * np.pi / 2
-    r = lo[..., None] + (hi - lo)[..., None] * (1 + np.sin(angle)) / 2
+    if isinstance(order, (bool, np.bool_)) or index(order) < 1:
+        raise ValueError("expected a positive integer quadrature order")
+    nodes, factors = _quadrature(index(order))
+    r = lo[..., None] + (hi - lo)[..., None] * nodes / 2
     mu = np.sqrt(np.maximum(0, 1 - r * r))
     intensity = 1 - a * (1 - mu) - b * (1 - mu) ** 2
     cos_phi = (r * r + z[..., None] ** 2 - k * k) / np.maximum(2 * r * z[..., None], 1e-100)
     arc = np.arccos(np.clip(cos_phi, -1, 1))
-    partial = (hi - lo) / 2 * np.sum(weights * np.cos(angle) * r * intensity * arc, axis=-1)
+    partial = (hi - lo) / 2 * np.sum(factors * r * intensity * arc, axis=-1)
     return (core + partial) / (1 - a / 3 - b / 6)
 
 
@@ -83,6 +98,8 @@ def fit(hours, flux, error, period, exposure, *, impact, scale, limb, dilution=0
     def residual(p):
         shape = profile(t - p[0], p[1], p[-1] if free_scale else scale, impact, period, exposure, limb, dilution)
         return (shape * (design @ p[2 : 3 + degree]) * norm - y) / sigma
+
+    from scipy.optimize import least_squares
 
     out = least_squares(residual, initial, bounds=(lower, upper), x_scale="jac")
     if not out.success or np.any(out.active_mask) or np.linalg.matrix_rank(out.jac) < len(initial):
