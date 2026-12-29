@@ -536,7 +536,7 @@ The [endpoint information replay](evidence/vacuum_endpoint_information/README.md
 records matched-shot precision, same-shot covariance and the four/seven/nine
 product-Pauli setting distinctions. Its finite ideal-readout results leave
 hardware fidelity and charged-time gains as separate measurement gates.
-The [historical dispatch ledger](../plans/QUANTUM_DISPATCH.md) records owners,
+The [historical dispatch ledger](archive/handoffs/quantum-dispatch.md) records owners,
 dependencies, research scope and the human-supplied execution gates.
 
 The [kernel attachment proof](notes/annihilator_kernel_limits.md) and its
