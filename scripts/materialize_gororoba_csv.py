@@ -5,9 +5,10 @@ Each TOML record under ROOT/registry/data/project_csv names its CSV in
 stores the content as `original_header` plus `rows`. Those bytes are
 reproduced by one of the renderings of DIALECTS (LF or CRLF lines, rows
 shorter than the header, a first line that is no header, quotes around each
-cell that holds a space, comment lines as they stand); a record whose source
-held other quoting, or whose rows changed after its pin, reproduces none and
-fails. A CSV is written only when every record naming it yields identical bytes whose sha256 and size equal the pins;
+cell that holds a space, a line of one cell that begins with "#" as it
+stands); a record whose source held other quoting, or whose rows changed
+after its pin, reproduces none and fails. A CSV is written only when every
+record naming it yields identical bytes whose sha256 and size equal the pins;
 files are staged in a temporary directory inside the target, at the path each
 holds below data/csv, and renamed, so a mismatch leaves ROOT/data/csv
 unchanged. `--only NAME...` limits the run to
@@ -74,7 +75,7 @@ def encode(
     spaced: bool = False,
     comments: bool = False,
 ) -> bytes:
-    """header and rows as csv.writer bytes in one dialect of DIALECTS."""
+    """header and rows as the bytes of one dialect of DIALECTS: csv.writer's, but for a comment line it leaves whole."""
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer, lineterminator=terminator)
 
@@ -261,15 +262,20 @@ def _record(
     """A record of rows whose pins are those of pinned, or of the plain rendering when pinned is None."""
     data = pinned if pinned is not None else encode(header, rows, "\n", ragged=False, headless=False)
     digest = sha if sha is not None else hashlib.sha256(data).hexdigest()
+
+    def toml(value: object) -> str:
+        # TOML reads a JSON string but for two forms: it refuses a surrogate pair and a raw DEL.
+        return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
+
     lines = [
         "[dataset]",
         f'source_csv = "{source}"',
         f'source_sha256 = "{digest}"',
         f"source_size_bytes = {len(data)}",
-        f"original_header = {json.dumps(header, ensure_ascii=False)}",
+        f"original_header = {toml(header)}",
     ]
     if with_rows:
-        lines.append(f"rows = {json.dumps(rows, ensure_ascii=False)}")
+        lines.append(f"rows = {toml(rows)}")
     return "\n".join(lines) + "\n"
 
 
@@ -438,6 +444,8 @@ def self_test() -> int:
                 [["1", "x y"], ["p,q", "r s"], ['# "z"']],
                 b'a,"b c"\n1,"x y"\n"p,q","r s"\n"# ""z"""\n',
             ),
+            # Cells that a record can hold only in one escaped or one raw form.
+            "characters": (["a"], [["\U00010000"], ["\x7f"], ["\\"]], "a\n\U00010000\n\x7f\n\\\n".encode()),
             # A comment line keeps its quote marks; a comment row of two cells and other text are quoted.
             "comments": (
                 ['# a "b"'],

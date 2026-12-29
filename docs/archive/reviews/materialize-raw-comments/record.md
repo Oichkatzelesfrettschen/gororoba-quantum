@@ -20,10 +20,31 @@ meaning of every earlier case.
 
 ## Hosted round
 
-The round was requested while the head was still 4b1efabcf, before the
-fixes above were pushed. The commit after it changes self-test cases,
-one comment and the fixture writer, and leaves `encode()` and
-`render()` as they were.
+Codex reads 4b1efabcf and reports no finding. The round was requested
+before the fixes above were pushed. The commits after it change self-test
+cases, comments, docstrings and the fixture writer, and leave the code of
+`encode()` and `render()` as it was.
+
+## Advisor
+
+The Advisor reads be5dc7b45 with the findings above and rules the change
+sound. It asks for no code change.
+
+## Second independent pass
+
+Mistral 5 Flash (vibe, thinking max) reads be5dc7b45 and confirms the five
+claims, with these findings:
+
+| Finding | Disposition |
+|---|---|
+| The module docstring says "comment lines as they stand"; a row of two cells that begins with `#` is quoted | Fixed. It names a line of one cell. |
+| The docstring of `encode()` says csv.writer writes every line | Fixed. |
+| No self-test case holds a character above U+FFFF, so a return to escaped output passes | Fixed by a case; that mutant fails. |
+| The fixture writer leaves U+007F raw, which TOML refuses | Fixed, with a case; the mutant without the escape fails. |
+| The two mutants joined to `ragged` and to the absence of `headless` survive | No change, for the reason above. |
+
+It also finds that three records of gororoba-open (PC-0003, PC-0004 and
+PC-0005) match the new rendering alone.
 
 ## Checks
 
