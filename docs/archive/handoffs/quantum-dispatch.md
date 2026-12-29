@@ -1,12 +1,15 @@
 # Quantum dispatch
 
+Retired on 2026-12-29: this coordination snapshot no longer describes current
+work, and the [open plan records](../../state/plans/open/) carry open tasks.
+
 Coordinate quantum research and run (01a130eb-8212-77e3-9f4b-cfc273001a21)
 owns dispatch and state transitions. Design a single-run reality ripple
 (01a12e3f-d8ab-79d1-a8e8-71a741fa0e7f) remains the sole QPU executor.
 Milestones, blockers, scope/resource changes and final handbacks route centrally;
 technical exchanges remain auxiliary.
 
-[quantum_dispatch.json](quantum_dispatch.json) retains the supplied UTC snapshot
+[quantum_dispatch.json](../../../plans/quantum_dispatch.json) retains the supplied UTC snapshot
 plus central updates. The documents record human-supplied gates and grant zero
 independent submission authority. Central continues until bounded goals close or explicit
 external/user gates receive disposition.

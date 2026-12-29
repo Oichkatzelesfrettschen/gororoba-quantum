@@ -13,6 +13,7 @@ lower coefficients vanish identically.
     $PYTHON docs/evidence/a5-exceptional-fibers/structure/arcs-iso-w8/arcs_num.py FIBER PRIME
 """
 
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -24,7 +25,52 @@ ROOT = HERE.parents[4]
 sys.path.insert(0, str(HERE))
 from arcs_scan import FIBERS, ROOTS  # noqa: E402  # type: ignore[import-not-found]
 
-TERM = re.compile(r"([+-]?)(\d*)\*?((?:[A-Za-z]\w*(?:\(\d+\))?(?:\^\d+)?\*?)*)")
+# sha256 of every input a Slice reads. The generator and relation lists end without a terminator, so a list cut at a
+# term boundary is a well-formed shorter list; the digest of the whole file is what refuses it.
+INPUT_SHA256 = {
+    "docs/evidence/a5-exceptional-fibers/structure/w8-kp/quotient.txt": (
+        "dd18bea7fe2ab5ebe5132f4e4884b896d46cbd83f285d3563abc765694d079c9"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/build/inputs/p32009-r10754/iso-nm.sing": (
+        "1f1757d55751f1e3b34605d78fc818e3b457349b7069a17240d0a5ff44713170"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/build/inputs/p32009-r10754/w8-nm.sing": (
+        "585a946d2d75073e4a90f697417017f2c13f432556c89088aaabfb9dff02a760"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/build/inputs/p32029-r9115/iso-nm.sing": (
+        "28c3c473369c6edab4fb131098d00465e55d3dd7970e8554985f005d443bf4e6"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/build/inputs/p32029-r9115/w8-nm.sing": (
+        "20d00f15fd8f35c9bc5f0e4a998508244e4eba8662c0c20fbf8690e1bff384dc"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/distribute/out/a5-iso-d4/iso_p1/d2/gens.txt": (
+        "c2c190a626630a7a6463ad0d4a152b41c81a50cf789edea70bf73f8a0b284f22"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/distribute/out/a5-p2-iso/iso_p2/d2/gens.txt": (
+        "170e5f4ff66dbb2108af20e224943c1920b8c0978d340afb9f7ba627130f99ba"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/distribute/out/a5-p2-iso/iso_p2/d2/relations-d2.rel": (
+        "fd3cd56049cacb8250e00c15228907f440322de2a53b2d14dc86cc534c910fee"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/distribute/out/a5-p2-w8/w8_p2/d2/gens.txt": (
+        "f0f60640c84af6e066fa1f17b73c07f5516eae6632252678294dcce944bc1c99"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/distribute/out/a5-p2-w8/w8_p2/d2/relations-upto-d2.rel": (
+        "ed601263b5da77273c0f7751d03a8a5e4ae6219c1e75da8576bb1155598fd40c"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/distribute/out/a5-w8-receipt-p1/w8_p1/d2/gens.txt": (
+        "c2d5f4d6bd8d60aeb7cffd7127d18debf1dbd45f7d625d85c5a3ab689a9e41ae"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/runs/s3/iso_k2.rel": (
+        "53852d5c62b4a7333929abdef66a26db3b9f02f4dc1fd412e9a6e719418b38c5"
+    ),
+    "docs/evidence/a5-exceptional-fibers/working/runs/w8_a2/w8_k2.rel": (
+        "31feaac8cace8050dfbd42ead4cdc3fb669382d0253f687429d2f1583f2e8df2"
+    ),
+}
+
+FACTOR = r"(?:\d+|[A-Za-z]\w*(?:\(\d+\))?(?:\^\d+)?)"
+TERM = re.compile(rf"[+-]?{FACTOR}(?:\*{FACTOR})*")
 
 
 def parse(text: str, names: list[str], p: int) -> list[tuple[int, tuple[int, ...]]]:
@@ -32,15 +78,15 @@ def parse(text: str, names: list[str], p: int) -> list[tuple[int, tuple[int, ...
     idx = {n: k for k, n in enumerate(names)}
     out: list[tuple[int, tuple[int, ...]]] = []
     text = text.replace(" ", "").replace("\n", "")
-    for m in re.finditer(r"[+-]?[^+-]+", text):
-        tok = m.group(0)
+    # Every character belongs to one term, so a sign or operator with nothing after it stays in its piece.
+    for tok in re.split(r"(?<=.)(?=[+-])", text) if text else []:
+        if not TERM.fullmatch(tok):
+            raise ValueError(f"not a term: {tok[-80:]!r}")
         sign = -1 if tok.startswith("-") else 1
         tok = tok.lstrip("+-")
         coef = 1
         exps = [0] * len(names)
         for f in tok.split("*"):
-            if not f:
-                continue
             if f.isdigit():
                 coef = coef * int(f) % p
                 continue
@@ -50,6 +96,21 @@ def parse(text: str, names: list[str], p: int) -> list[tuple[int, tuple[int, ...
             exps[idx[base]] += int(e or 1)
         out.append((sign * coef % p, tuple(exps)))
     return out
+
+
+def retained(path: Path) -> str:
+    """The text of an input file whose bytes carry the digest INPUT_SHA256 holds for its path under ROOT.
+
+    The path is taken as written, so a link or a ".." that leads to another pinned file meets the digest of the path
+    it was reached by and fails.
+    """
+    rel = path.relative_to(ROOT).as_posix()
+    if rel not in INPUT_SHA256:
+        raise ValueError(f"{rel} has no pinned digest")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != INPUT_SHA256[rel]:
+        raise ValueError(f"{rel} differs from its pinned bytes")
+    return data.decode()
 
 
 def ideal_list(text: str) -> list[str]:
@@ -167,13 +228,13 @@ class Slice:
     def __init__(self, fiber: str, p: int) -> None:
         f = FIBERS[fiber]
         self.fiber, self.p, self.i = fiber, p, ROOTS[p]
-        hdr = (ROOT / f["header"][p]).read_text()
+        hdr = retained(ROOT / f["header"][p])
         self.vars = re.search(r"ring r=\d+,\((.*?)\)", hdr).group(1).split(",")  # type: ignore[union-attr]
         jtxt = re.search(r"ideal J=(.*?);", hdr, re.S).group(1)  # type: ignore[union-attr]
         gtxt = re.search(r"ideal G=(.*?);", hdr, re.S).group(1)  # type: ignore[union-attr]
         self.J = parse(jtxt, self.vars, p)
         self.G = [parse(g, self.vars, p) for g in ideal_list(gtxt)]
-        run = [parse(g, self.vars, p) for g in ideal_list((ROOT / f["gens"][p]).read_text())]
+        run = [parse(g, self.vars, p) for g in ideal_list(retained(ROOT / f["gens"][p]))]
         self.eps = []
         for g, h in zip(self.G, run, strict=True):
             sg, sh = sorted(g), sorted(h)
@@ -184,14 +245,14 @@ class Slice:
             else:
                 raise ValueError("run generator is not +-G")
         ynames = [f"y({k})" for k in range(1, len(self.G) + 1)]
-        self.K2 = [parse(r, ynames, p) for r in ideal_list((ROOT / f["k2"][p]).read_text())]
+        self.K2 = [parse(r, ynames, p) for r in ideal_list(retained(ROOT / f["k2"][p]))]
         self.tests: dict[str, list[list[tuple[int, tuple[int, ...]]]]] = {}
         r = ROOTS[p]
         if fiber == "w8":
             lam = f"y(22),y(19)+y(21),y(18),y(13)-y(23),y(11)+{r}*y(23),y(8)+y(24),y(4)+y(12)-y(24),y(3),y(2)+{r}*y(24)"
             self.tests["Lam"] = [parse(x, ynames, p) for x in ideal_list(lam)]
             if p == 32009:
-                q = (HERE.parent / "w8-kp" / "quotient.txt").read_text()
+                q = retained(HERE.parent / "w8-kp" / "quotient.txt")
                 self.tests["Q"] = [parse(x, ynames, p) for x in ideal_list(q)]
 
     def arc(self, coeffs: dict[str, list[int | tuple[str, int]]], params: list[str], vals: list[int], n: int) -> dict:

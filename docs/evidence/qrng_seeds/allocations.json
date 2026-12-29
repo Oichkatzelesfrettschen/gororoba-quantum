@@ -5132,6 +5132,20 @@
    "reason": "split of the Pan-STARRS1 stars into a calibration half and a check half"
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-cross-between-results.md",
+   "value": 10456,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 2,
+   "reason": "points between the members of the sector 20 stand-in grids"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-cross-gaps.md",
+   "value": 36741,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 3,
+   "reason": "orbits between the members of the real sector 20 family"
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-map-null/rate.json",
    "value": 40718,
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
