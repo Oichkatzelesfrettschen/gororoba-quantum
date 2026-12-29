@@ -562,9 +562,7 @@ def test_two_certain_shares_that_differ_give_a_signed_infinite_z() -> None:
         raise AssertionError("equal certain shares or an empty count must stay undefined")
 
 
-def test_reanalysis_in_any_run_order_keeps_the_retained_bytes_and_refuses_a_different_record(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def analyzed_copies(tmp_path: Path) -> list[Path]:
     source = sorted(ROOT.glob("results/quandela/runs/*-qpu_belenos-belenos_mode_swap_interleaved-job-*"))
     runs = []
     for run in source:
@@ -573,10 +571,22 @@ def test_reanalysis_in_any_run_order_keeps_the_retained_bytes_and_refuses_a_diff
         for name in ("cases.json", "results.json", "analysis.json"):
             (copy_dir / name).write_bytes((run / name).read_bytes())
         runs.append(copy_dir)
+    return runs
+
+
+@pytest.mark.audit
+def test_reanalysis_in_any_run_order_keeps_the_retained_bytes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    runs = analyzed_copies(tmp_path)
     retained = {run: (run / "analysis.json").read_bytes() for run in runs}
     monkeypatch.setattr(sys, "argv", ["belenos_mode_swap_interleaved.py", "--analyze", *map(str, reversed(runs))])
     if case.main() != 0 or any((run / "analysis.json").read_bytes() != data for run, data in retained.items()):
         raise AssertionError("a reordered reanalysis changed the retained bytes")
+
+
+def test_a_reanalysis_refuses_a_different_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    runs = analyzed_copies(tmp_path)
+    retained = {run: (run / "analysis.json").read_bytes() for run in runs}
+    monkeypatch.setattr(sys, "argv", ["belenos_mode_swap_interleaved.py", "--analyze", *map(str, runs)])
     (runs[1] / "analysis.json").write_text("{}\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="holds a different analysis"):
         case.main()

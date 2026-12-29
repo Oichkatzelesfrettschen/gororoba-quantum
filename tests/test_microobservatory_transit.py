@@ -54,7 +54,7 @@ class Transit(unittest.TestCase):
                 "profile(0, .15, 6, .1, 2, 120, (.4, .2)); "
                 "sys.exit(bool({'scipy', 'astropy'} & sys.modules.keys()))",
             ],
-            env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+            env={**os.environ, "PYTHONPATH": os.pathsep.join(dict.fromkeys(sys.path))},
             check=True,
         )
 

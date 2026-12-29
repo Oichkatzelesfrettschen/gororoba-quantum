@@ -1289,7 +1289,8 @@ def test_pair_analysis_equals_the_two_block_analysis_and_a_half_alone_evaluates_
         rehearsal.pair_inputs(run_a, run_b)
 
 
-def test_the_retained_job_02_replay_record_replays_and_a_run_is_not_its_own_repeat() -> None:
+@pytest.mark.audit
+def test_the_retained_job_02_replay_record_replays() -> None:
     runs = ROOT / "results/quandela/runs"
     run = runs / "2026-10-31T035736Z-qpu_belenos-teleportation_rehearsal-job-02"
     repeat = runs / "2026-10-31T042633Z-qpu_belenos-teleportation_rehearsal-job-02-replay"
@@ -1298,8 +1299,6 @@ def test_the_retained_job_02_replay_record_replays_and_a_run_is_not_its_own_repe
     record = json.loads((repeat / rehearsal.REPLAY_ANALYSIS).read_text(encoding="utf-8"))
     if record["meshes"] != {"compared": 6, "identical": 6}:
         raise AssertionError(record["meshes"])
-    with pytest.raises(ValueError, match="are one job"):
-        rehearsal.replay_record(run, run)
 
 
 def replay_copies(tmp_path: Path, name: str) -> tuple[Path, Path]:
@@ -1314,6 +1313,20 @@ def replay_copies(tmp_path: Path, name: str) -> tuple[Path, Path]:
     submission["job_id"] = f"{submission['job_id']}-repeat"
     (repeat / "submission.json").write_text(json.dumps(submission), encoding="utf-8")
     return run, repeat
+
+
+def test_a_replay_analysis_is_written_and_read_back_and_a_run_is_not_its_own_repeat(tmp_path: Path) -> None:
+    run, repeat = replay_copies(tmp_path, "2026-10-31T035736Z-qpu_belenos-teleportation_rehearsal-job-02")
+    if rehearsal.analyze_replay(run, repeat) != 0 or rehearsal.analyze_replay(run, repeat, replay=True) != 0:
+        raise AssertionError("a written replay analysis does not read back")
+    target = repeat / rehearsal.REPLAY_ANALYSIS
+    record = json.loads(target.read_text(encoding="utf-8"))
+    record["meshes"]["identical"] -= 1
+    target.write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(ValueError):
+        rehearsal.analyze_replay(run, repeat, replay=True)
+    with pytest.raises(ValueError, match="are one job"):
+        rehearsal.replay_record(run, run)
 
 
 def test_replay_meshes_compare_only_settings_whose_runs_both_echo_a_circuit(tmp_path: Path) -> None:
@@ -1335,7 +1348,8 @@ def test_replay_refuses_a_run_that_carries_an_input_in_two_blocks(tmp_path: Path
         rehearsal.replay_record(run, repeat)
 
 
-def test_analysis_writers_keep_a_retained_record_and_refuse_a_departing_one(tmp_path: Path) -> None:
+def pair_copies(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """Copies of job-02, its repeat and job-03 with their retained analyses."""
     runs = ROOT / "results/quandela/runs"
     names = (
         "2026-10-31T035736Z-qpu_belenos-teleportation_rehearsal-job-02",
@@ -1348,13 +1362,34 @@ def test_analysis_writers_keep_a_retained_record_and_refuse_a_departing_one(tmp_
             if file.is_file():
                 (tmp_path / name / file.name).write_bytes(file.read_bytes())
     job_02, replay, job_03 = (tmp_path / name for name in names)
+    return job_02, replay, job_03
+
+
+def test_analysis_writers_keep_their_own_record_and_refuse_a_departing_one(tmp_path: Path) -> None:
+    job_02, replay, job_03 = pair_copies(tmp_path)
+    for target, write in (
+        (job_03 / rehearsal.PAIR_ANALYSIS, lambda: rehearsal.analyze_pair(job_02, job_03)),
+        (job_02 / "analysis.json", lambda: rehearsal.analyze(job_02)),
+    ):
+        target.unlink()
+        if write() != 0:
+            raise AssertionError(f"{target.name} was not written")
+        first = target.read_bytes()
+        if write() != 0 or target.read_bytes() != first:
+            raise AssertionError(f"a second analysis changed {target.name}")
+    held = (job_03 / rehearsal.PAIR_ANALYSIS).read_bytes()
+    with pytest.raises(ValueError):
+        rehearsal.analyze_pair(replay, job_03)
+    if (job_03 / rehearsal.PAIR_ANALYSIS).read_bytes() != held:
+        raise AssertionError("a departing pair analysis replaced the record")
+
+
+@pytest.mark.audit
+def test_the_retained_pair_and_run_analyses_replay(tmp_path: Path) -> None:
+    job_02, _, job_03 = pair_copies(tmp_path)
     retained = (job_03 / rehearsal.PAIR_ANALYSIS).read_bytes()
     if rehearsal.analyze_pair(job_02, job_03) != 0 or (job_03 / rehearsal.PAIR_ANALYSIS).read_bytes() != retained:
         raise AssertionError("a matching reanalysis rewrote the retained pair record")
-    with pytest.raises(ValueError):
-        rehearsal.analyze_pair(replay, job_03)
-    if (job_03 / rehearsal.PAIR_ANALYSIS).read_bytes() != retained:
-        raise AssertionError("a departing pair analysis replaced the retained record")
     before = (job_02 / "analysis.json").read_bytes()
     if rehearsal.analyze(job_02) != 0 or (job_02 / "analysis.json").read_bytes() != before:
         raise AssertionError("a matching reanalysis rewrote the retained run record")
