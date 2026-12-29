@@ -84,3 +84,31 @@ def test_limit_log_term_line_must_match_whole(tail: str) -> None:
     text = _log(32009, "xp-nm").removesuffix("\n") + tail + "\n"
     with pytest.raises(ValueError, match="not a coefficient"):
         C.parse_limit_text(text)
+
+
+@pytest.mark.parametrize("prime,slug", LOGS)
+def test_limit_log_cut_after_a_whole_line_is_refused(prime: int, slug: str) -> None:
+    text = _log(prime, slug)
+    with pytest.raises(ValueError, match="incomplete"):
+        C.parse_limit_text(text[: text.rstrip("\n").rfind("\n") + 1])
+
+
+def test_limit_log_coefficients_come_once_and_in_order() -> None:
+    text = _log(32009, "xp-nm")
+    lines = text.split("\n")
+    first = next(k for k, line in enumerate(lines) if line.lstrip().startswith("s^ 3 :"))
+    for bad, message in (("s^ 0 :", "out of order"), ("s^ 9 :", "not a coefficient")):
+        changed = [line.replace("s^ 3 :", bad) if k == first else line for k, line in enumerate(lines)]
+        with pytest.raises(ValueError, match=message):
+            C.parse_limit_text("\n".join(changed))
+    head = next(k for k, line in enumerate(lines) if C.LIMIT_HEAD.fullmatch(line))
+    with pytest.raises(ValueError, match="repeats the block"):
+        C.parse_limit_text(text + "\n".join(lines[head : head + 5]) + "\n")
+
+
+@pytest.mark.parametrize("ending", ["\r\n", "\x0c\n", " 08\n"])
+def test_limit_log_refuses_a_foreign_line_ending_or_a_padded_integer(ending: str) -> None:
+    text = _log(32009, "xp-nm").removesuffix("\n")
+    changed = text + ending if ending != " 08\n" else text[: text.rfind(":") + 1] + ending
+    with pytest.raises(ValueError, match="not a coefficient"):
+        C.parse_limit_text(changed)
