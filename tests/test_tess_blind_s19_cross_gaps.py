@@ -65,6 +65,39 @@ def test_the_thinned_read_leaves_out_the_members_within_the_gap(tmp_path: Path, 
         np.testing.assert_allclose(float(row[5]), far[far >= float(row[3]) - 1e-12].min(), atol=1e-9)
 
 
+def test_the_shifted_read_leaves_out_every_pixel_step_and_the_tail_takes_the_loose_orbits(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    family = np.zeros((99, 4, 2)) + 0.05 * np.arange(99)[:, None, None] * np.array([1.0, 0.0])
+    data = {"cube": np.zeros(1), "times": np.arange(4.0), "pixels": family}
+    monkeypatch.setattr(cg, "load", lambda _: data)
+    monkeypatch.setattr(cg.cross, "gaussian_inject", lambda *_: np.ones(1))
+
+    class Counted:
+        def __init__(self, _: Any, cube: np.ndarray) -> None:
+            self.base = 100 * float(cube[0])
+
+        def read(self, keep: np.ndarray, _: Any) -> tuple[float, float]:
+            return self.base + keep.sum(), 0.5
+
+    monkeypatch.setattr(cg, "score_maps", Counted)
+    cg.shifted_cmd(Path("case"), tmp_path, 0.5)
+    rows = [[float(c) for c in r.split("\t")] for r in (tmp_path / "case-shifted-0.5.tsv").read_text().splitlines()[1:]]
+    equal(len({r[0] for r in rows}), 16)
+    for r in rows:
+        away = np.min([np.abs(0.05 * (np.arange(99) - r[0]) + s) for s in (-1, 0, 1)], axis=0)
+        left = int((away >= r[3] - 1e-12).sum())
+        equal([r[4], r[7], r[9]], [left, 100 + left, left])
+
+    drawn = np.stack([family[0] + (0.0, d) for d in (0.1, 0.5, 0.9)])
+    monkeypatch.setattr(cg, "envelope", lambda *_: (data, drawn))
+    monkeypatch.setattr(cg, "read", lambda _, body, *__: (body[0, 1], 0.5))
+    for tail, wanted in ((True, [0.5, 0.9]), (False, [0.1, 0.5, 0.9])):
+        cg.bodies_cmd(Path(), Path(), tmp_path, 0.5, 0, tail)
+        lines = (tmp_path / f"envelope-{'tail' if tail else 'bodies'}-0.5.tsv").read_text().splitlines()[1:]
+        equal([float(t.split("\t")[4]) for t in lines], wanted)
+
+
 def test_one_set_of_maps_reads_any_part_of_the_family(monkeypatch: Any) -> None:
     size = (60, 60)
     maps = [(np.full(size, 1.0), [0]), (np.full(size, 3.0), [1, 2])]
