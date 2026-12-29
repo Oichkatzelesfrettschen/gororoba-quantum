@@ -38,7 +38,7 @@ NULLS = HERE / "blind-s19-ccd3" / "po175-map-null"
 TARGET, NEIGHBOR = "59-1-4", "59-1-3"
 # The planted map reads the peak's z within this.
 Z_TOLERANCE = 0.05
-MAX_STEPS = 8
+REFINE_STEPS = 60
 # A cause that stays below the peak at this many times the flux of the brighter registered plant cannot reach it.
 MAX_FLUX = 256 * ps.FLUXES[1]
 # The step of the additive recurrence that orders the candidate maps; it draws no seed.
@@ -189,31 +189,22 @@ class Planted:
     def solve(
         self, read: Any, cube: np.ndarray, pattern: np.ndarray, paths: list[np.ndarray], start: float
     ) -> dict[str, Any]:
-        """The flux at which the read point has the peak's z, by doubling and then false position."""
-        low, low_z = 0.0, start
-        high, high_z = None, np.nan
-        flux = ps.FLUXES[0] * max(self.goal - start, 0.5) / 4.0
-        reading: dict[str, Any] = {}
-        for step in range(1, MAX_STEPS + 20):
+        """The reading of one cause at the flux that gives the peak's height, or at the flux nearest to it."""
+        readings: dict[float, dict[str, Any]] = {}
+
+        def height(flux: float) -> float:
             planted = cube
             for path in paths:
                 planted = mn.plant(planted, path, flux * pattern)
-            reading, _ = read(planted)
-            done = abs(reading["z"] - self.goal) <= Z_TOLERANCE
-            if done or (high is not None and step > MAX_STEPS) or (high is None and flux >= MAX_FLUX):
-                fired = mn.flags(reading, self.limits)
-                out = {"flux": float(flux), "steps": step, "reached": int(done), "quiet": int(not any(fired.values()))}
-                return {**out, "flags": names(fired), **reading}
-            if reading["z"] < self.goal:
-                low, low_z = flux, reading["z"]
-            else:
-                high, high_z = flux, reading["z"]
-            if high is None:
-                flux = min(2.0 * flux, MAX_FLUX)
-            else:
-                share = (self.goal - low_z) / (high_z - low_z)
-                flux = low + (high - low) * float(np.clip(share, 0.1, 0.9))
-        raise RuntimeError("the flux search did not end")
+            readings[flux] = read(planted)[0]
+            return float(readings[flux]["z"])
+
+        first = ps.FLUXES[0] * max(self.goal - start, 0.5) / 4.0
+        flux, reached = find_flux(height, first, start, self.goal)
+        reading = readings[flux]
+        fired = mn.flags(reading, self.limits)
+        out = {"flux": flux, "steps": len(readings), "reached": int(reached), "quiet": int(not any(fired.values()))}
+        return {**out, "flags": names(fired), **reading}
 
 
 def names(fired: dict[str, bool | None]) -> str:
@@ -267,6 +258,44 @@ def as_quiet(value: float, at_peak: float, side: str) -> bool:
     if not np.isfinite(value):
         return True
     return value <= at_peak if side == "high" else value >= at_peak
+
+
+def find_flux(height: Any, first: float, start: float, goal: float) -> tuple[float, bool]:
+    """The flux where height(flux) lies within Z_TOLERANCE of goal, and whether one exists up to MAX_FLUX.
+
+    The scan doubles from first.  Without a crossing it also reads the two fluxes a factor sqrt(2) beside the highest
+    point, since z falls again once the filter takes a bright plant for background.  A crossing is then closed by
+    false position with a share held in 0.1 to 0.9, for at most REFINE_STEPS steps."""
+    if start >= goal - Z_TOLERANCE:
+        raise ValueError("the read point has the height before any plant")
+    scan = [(0.0, start)]
+    flux = first
+    while scan[-1][1] < goal - Z_TOLERANCE and scan[-1][0] < MAX_FLUX:
+        scan.append((flux, height(flux)))
+        flux = min(2.0 * flux, MAX_FLUX)
+    if scan[-1][1] < goal - Z_TOLERANCE:
+        top = max(scan[1:], key=lambda s: s[1])[0]
+        for beside in (top / np.sqrt(2.0), min(top * np.sqrt(2.0), MAX_FLUX)):
+            if all(beside != f for f, _ in scan):
+                scan.append((float(beside), height(float(beside))))
+    scan.sort()
+    over = next((i for i, (_, z) in enumerate(scan) if z >= goal - Z_TOLERANCE), None)
+    if over is None:
+        return max(scan[1:], key=lambda s: s[1])[0], False
+    (low, low_z), (high, high_z) = scan[over - 1], scan[over]
+    if abs(high_z - goal) <= Z_TOLERANCE:
+        return high, True
+    for _ in range(REFINE_STEPS):
+        middle = low + (high - low) * float(np.clip((goal - low_z) / (high_z - low_z), 0.1, 0.9))
+        z = height(middle)
+        if abs(z - goal) <= Z_TOLERANCE:
+            return middle, True
+        if z < goal:
+            low, low_z = middle, z
+        else:
+            high, high_z = middle, z
+    # A step in z holds the height inside it; the site counts as reached and is read just above the step.
+    return high, True
 
 
 def weigh(rows: list[dict[str, Any]], at_peak: dict[str, Any], cause: str) -> dict[str, Any]:

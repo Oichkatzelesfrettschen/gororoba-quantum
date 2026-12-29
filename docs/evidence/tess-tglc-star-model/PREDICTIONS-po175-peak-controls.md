@@ -89,3 +89,22 @@ S=docs/evidence/tess-tglc-star-model
 "$PYTHON" $S/po175_peak_controls.py judge --out "$OUT"
 "$PYTHON" $S/po175_peak_controls.py check --out "$OUT"
 ```
+
+## Addendum: sites the flux search gave up (written after the first run, before the second)
+
+The first run rejects every cause. Its flux search breaks the rule above: the step limit was already spent when a crossing
+appeared at the last doubling, so 23 row, 2 jitter and 1 star sites whose z passes 4.48 were counted as sites where the cause cannot make
+the peak. Of the 7 row sites that were closed, 2 are like the peak, and 2 of 150 is the most the rule allows. The commit
+"planted causes of the sector 59 peak, first run" keeps the tables.
+
+The rule, sites, plants, limits and tolerance stay. The search now closes every crossing. Without one it also reads the fluxes a factor of the
+square root of two beside the highest point, since z falls again for bright sparse plants.
+
+| ID | Predicted for the second run | Against it |
+|---|---|---|
+| K-11 | row, and with it static structure, becomes undecided: 3 or more of 150 sites are like the peak | 2 or fewer |
+| K-12 | star and jitter stay rejected | either becomes undecided |
+| K-13 | the verdicts of outside, static and column stay, since every site of theirs was closed | any changes |
+
+Read in the first run and not predicted: the peak's width along x, 2.5 px, equals the largest of the 150 moving sources (97.5th
+percentile 2.25 px), so K-7 fails in its second part; K-10 fails with 6.0 chance maxima per body.

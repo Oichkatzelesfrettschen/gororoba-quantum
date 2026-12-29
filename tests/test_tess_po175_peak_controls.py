@@ -65,6 +65,35 @@ class PlantTest(unittest.TestCase):
         self.assertGreater(np.ptp(order[:20]), 700)
 
 
+class FluxTest(unittest.TestCase):
+    goal = 4.483
+
+    def test_a_late_crossing_is_closed_and_not_given_up(self) -> None:
+        # Flat until the last doubling: the crossing appears only at the largest flux.
+        for jump in (90.0, 200.0, 300.0):
+            flux, reached = pc.find_flux(lambda f, at=jump: 1.0 if f < at else 1.0 + (f - at) / 5, 0.8, 0.5, self.goal)
+            self.assertTrue(reached)
+            self.assertAlmostEqual(1.0 + (flux - jump) / 5, self.goal, delta=pc.Z_TOLERANCE)
+
+    def test_a_height_between_two_doublings_is_found(self) -> None:
+        def hump(flux: float) -> float:
+            return 4.8 - 6 * abs(np.log2(flux / 0.8) - 3.5)
+
+        flux, reached = pc.find_flux(hump, 0.8, 0.0, self.goal)
+        self.assertTrue(reached)
+        self.assertAlmostEqual(hump(flux), self.goal, delta=pc.Z_TOLERANCE)
+
+    def test_a_step_across_the_height_counts_as_reached(self) -> None:
+        flux, reached = pc.find_flux(lambda f: 1.0 if f < 7.0 else 9.0, 0.8, 0.0, self.goal)
+        self.assertTrue(reached)
+        self.assertAlmostEqual(flux, 7.0, places=3)
+
+    def test_a_cause_without_the_height_returns_its_highest_flux(self) -> None:
+        flux, reached = pc.find_flux(lambda f: 3.0 - abs(np.log2(f / 3.2)), 0.8, 0.0, self.goal)
+        self.assertFalse(reached)
+        self.assertAlmostEqual(flux, 3.2)
+
+
 def rows(values: list[float], reached: list[int]) -> list[dict[str, float | str]]:
     return [{"cause": "star", "corr_flux": v, "reached": r, "quiet": 0} for v, r in zip(values, reached, strict=True)]
 
