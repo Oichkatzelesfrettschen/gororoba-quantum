@@ -1,0 +1,19 @@
+sector	pairs	scatter	count	linked	share
+20	same body	published	9690	8811	9.09e-01
+20	same body	own	9690	5618	5.80e-01
+20	two bodies	published	1406	0	0.00e+00
+20	two bodies	own	1406	0	0.00e+00
+20	two false peaks	published	62500	0	0.00e+00
+20	two false peaks	own	62500	0	0.00e+00
+59	same body	published	9690	9690	1.00e+00
+59	same body	own	9690	8367	8.63e-01
+59	two bodies	published	1406	0	0.00e+00
+59	two bodies	own	1406	0	0.00e+00
+59	two false peaks	published	62500	16	2.56e-04
+59	two false peaks	own	62500	2	3.20e-05
+73	same body	published	9690	9690	1.00e+00
+73	same body	own	9690	8357	8.62e-01
+73	two bodies	published	1406	2	1.42e-03
+73	two bodies	own	1406	0	0.00e+00
+73	two false peaks	published	62500	22	3.52e-04
+73	two false peaks	own	62500	2	3.20e-05
