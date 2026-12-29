@@ -142,7 +142,8 @@ galaxies, would test it.
 
 - The axis of `kinematic_axis.py` belongs to any field that changes sign across the center. A straight velocity gradient without rotation passes every check,
   so T would mean that the two gradients point apart, whatever drives them.
-- A smooth warp evenly spread about the stars' angle is called D by its agreeing axis and not by the twist check (7 of 40).
+- A smooth warp evenly spread about the stars' angle is called D by its agreeing axis; the twist check
+  finds 7 of 40. A warp to one side is called T on 6 of 40 disks of MaNGA's size.
 - The on-sky axes are read as east and north from SPX_SKYCOO; the stellar and gas fields share those axes, so D cannot detect a mirrored axis convention. It is equally blind to a sign flip of both velocities: D shows that stars and
   gas turn the same way, and says nothing about the absolute sign.
 - In 15 of the 40 galaxies a free fit stops at a bound of the inclination, speed or turnover radius, as the solver reports it.
