@@ -160,7 +160,7 @@ side.
   and a background of later frames holds the bright frames among its samples.
 - The column variances of bin 0 are 0.23 to 0.37 on the six pair columns and 0.08 to 0.21 on the six between and
   beside them, against 0.05 to 0.07 on the five columns to either side of the twelve (`column_variance`), so the
-  fit gives a pair column a seventh to a third of the weight of a column outside the band.
+  fit gives a pair column an eighth to a third of the weight of a column outside the band.
 - The column medians under the fit's weights therefore give 0.78 to 1.03 of the measured common part in all three
   windows, with its sign, its decay over ten bins and its dependence on the background side. The column variance is
   a median over rows and omits each track's stars.
@@ -217,7 +217,7 @@ It stays exploratory in this record, since the profile was written after the tab
   science columns: 350.5 to 423.3 in sector 19 (CCD 4), where the nearest listed straps end at 342 and begin at 461,
   and 1476.8 to 1559.6 in sector 73 (CCD 3), which holds the M1 triplet 1524 to 1533. Sector 19 has no offset bias,
   as a track clear of the straps predicts after the fact. hypothesis: the frames of sector 73 show that triplet
-  after an orbit gap at the handbook's share for its strap type, and the offset tracks carry a common part in the
+  after an orbit gap (the handbook gives no separate share for layer M1), and the offset tracks carry a common part in the
   bins where the track lies within 10 columns of it while the background is high; a profile of sector 73 with the
   prediction committed first tests it.
 - Across the 84 offset tracks of bin 0 the amplitude and the logarithm of its variance correlate at -0.43 (a
