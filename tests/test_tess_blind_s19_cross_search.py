@@ -429,6 +429,8 @@ class BundlePlacesTest(unittest.TestCase):
         rows = cs.assigned_places(tracks, mask, picks)
         self.assertEqual(rows[1][:2], (16, 0))
         self.assertNotEqual(rows[0][:2], rows[1][:2])
+        mask[:] = True
+        self.assertEqual(cs.assigned_places(tracks, mask, picks), [(16, 0, 12, 0), (-16, 0, 12, 0)])
         with self.assertRaises(ValueError):
             cs.assigned_places(tracks, mask, np.zeros(2, dtype=int))
 

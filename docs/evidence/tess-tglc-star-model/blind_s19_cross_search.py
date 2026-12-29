@@ -743,7 +743,7 @@ def assigned_places(pixels: np.ndarray, mask: np.ndarray, picks: np.ndarray) -> 
     ny, nx = mask.shape
     x, y = (np.rint(pixels[picks]).astype(int)[:, None] + ring[None, :, None]).transpose(3, 0, 1, 2)
     lost = blocked[y.clip(0, ny - 1), x.clip(0, nx - 1)].sum(axis=2)
-    rows, cols = linear_sum_assignment(np.where(lost, n * distance.max() + 1, distance))
+    rows, cols = linear_sum_assignment(distance + (lost > 0) * (n * distance.max() + 1))
     original = lost[np.arange(n), distance.argmin(axis=1)]
     result = []
     for i, j in zip(rows, cols, strict=True):
