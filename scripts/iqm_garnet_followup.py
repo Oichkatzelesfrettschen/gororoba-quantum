@@ -447,7 +447,7 @@ def grover_arms() -> list[Arm]:
         {"name": c["name"], "circuit": c, "path": path, "marked": None, "k": None}
         for c in (readout_circuit("".join(b), path, "ro") for b in itertools.product("01", repeat=3))
     ]
-    out = (
+    out: list[dict[str, Any]] = (
         blocks[0]
         + readout[:4]
         + reversed_first

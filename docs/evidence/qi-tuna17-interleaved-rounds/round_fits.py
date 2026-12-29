@@ -96,7 +96,7 @@ class QubitRounds:
             started = batch.get("started", {}).get(role[2])
             if started:
                 starts.setdefault(index, []).append(started)
-        rounds = {
+        rounds: dict[str, dict[str, Any]] = {
             str(k): round_fit(v) | {"first_start": min(starts.get(k, [""])), "last_start": max(starts.get(k, [""]))}
             for k, v in sorted(by_round.items())
         }
