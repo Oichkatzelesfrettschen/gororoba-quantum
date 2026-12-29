@@ -122,7 +122,9 @@ arcsec in `box-ccd3.tsv`: there the reference orbit
 is at its own 36.3 au, here at the stack's 39 au, nearer the middle of the family. An earlier form of this table
 priced both bodies at the median displacement and claimed 35 to 39 percent. At 10 of the 119 places one cutout of one
 size is larger than a quadrant's 7.7 MB. Two limits: near T0 the two tracks meet and one cutout could serve both, which
-the table does not count, and the far family ends at 130 au, which clips the displacement of a place beyond 90 au.
+the table does not count, and the far family ends at 130 au. Carried on to 1.45 times the trial distance it gains one
+orbit at two of the 37 places beyond 90 au and at most 3.2 arcsec, since the near end sets the displacement (counted
+once; no tracked table holds it).
 
 **The archive cuts difference images.** One request for 101.2 arcsec of an image the CCD 3 stack used returned 69,120
 bytes, 101 by 101 pixels, and every pixel equals the retained quadrant's. The PSF file has the pinned sha256.
