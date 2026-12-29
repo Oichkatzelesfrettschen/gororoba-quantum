@@ -9941,7 +9941,7 @@
     {
       "cmd": "\"$PYTHON\" verify.py",
       "cwd": "gororoba_quantum",
-      "reason": "needs the gororoba-open checkout that ci/open_gororoba.pin pins and ci/fetch_open_gororoba.sh fetches; no workflow runs it"
+      "reason": "needs the gororoba-open checkout that ci/open_gororoba.fetch-pin names and ci/fetch_open_gororoba.sh fetches; no workflow runs it"
     },
     {
       "cmd": "ROCQ=\"${ROCQ:-rocq}\" sh docs/evidence/c881_exhaustive/replay_rocq.sh",

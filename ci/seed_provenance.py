@@ -8,7 +8,7 @@ integer literal in a seed position:
 - a keyword argument, a function parameter default, a dict entry or an
   assignment whose name is a seed name (``seed``, ``*_seed``, ``seed_*``,
   ``random_state``; a ``*seeds`` name assigned a tuple or list contributes each
-  element);
+  element, and a starred ``range(...)`` element each of its values when its bounds resolve);
 - the first argument of a generator constructor or seeding call
   (``default_rng``, ``seed``, ``Random``, ``RandomState``, ``SeedSequence``,
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
@@ -379,7 +379,10 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     yield name, value
                 elif seeds_name(name) and isinstance(node.value, ast.Tuple | ast.List):
                     for element in node.value.elts:
-                        if (value := integer(element)) is not None:
+                        if isinstance(element, ast.Starred):
+                            if (bounds := range_bounds(element.value, constants)) is not None:
+                                yield from ((name, value) for value in range(*bounds))
+                        elif (value := integer(element)) is not None:
                             yield name, value
                 elif seeds_name(name) and range_call(node.value) is not None:
                     # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index

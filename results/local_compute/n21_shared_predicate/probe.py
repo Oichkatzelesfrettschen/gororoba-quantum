@@ -20,7 +20,7 @@ SOURCE_FILES = (
     "gororoba_quantum/affine_residual.py",
     "gororoba_quantum/boolean_anf.py",
     "gororoba_quantum/parallel.py",
-    "gororoba_quantum/order_finding.py",
+    "gororoba_quantum/factoring/order_finding.py",
     "gororoba_quantum/qpe_diagnostics.py",
     "requirements.txt",
 )
