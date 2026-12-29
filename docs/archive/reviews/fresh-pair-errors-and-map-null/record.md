@@ -65,5 +65,13 @@ After the hosted request, ten Haiku agents checked the new text against the reco
 the H-alpha cut, the file that holds the quasar error, the FFT length counts (now all 182 lengths), and the chance maximum, whose
 independent count is now measured. Findings that misread a source were refuted against it.
 
+## Hosted round
+
+Codex read `2258c5040` and made one finding.
+
+| Finding | Disposition |
+|---|---|
+| `develop` validates its seven independent candidate models in series, against the rule for CPU-bound items | Fixed in `be1b38b67`: they map through `parallel.ordered_map`; 8.6 s on six workers against 17.9 s in series, and the record keeps its bytes |
+
 The first reader's wrapper reported a changed tree. The change was a branch entry that another session wrote to the shared git configuration;
 the reviewed files were unchanged.
