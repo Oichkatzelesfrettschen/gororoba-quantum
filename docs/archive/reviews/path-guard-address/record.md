@@ -46,8 +46,9 @@ finds 21 more replays. The filter can miss a comparison hidden in a helper of an
 The lane (`not audit`, contract suites aside) ran whole on a host at a load of 66 to 114 on 12 threads: 12839 pass and 54
 fail, 52 of them on the call-time budget and one on a time limit of 60 s for node. The last is a defect of main:
 `test_profile_imports_only_numeric_stack` passes `sys.path` as one variable, and a worker that has loaded many test
-modules holds enough repeated entries to pass the 128 KiB limit of one string. Repeated entries reproduce the failure,
-and the test now drops them. The rerun of the 54 on an idle host is recorded below.
+modules holds enough repeated entries to pass the 128 KiB limit of one string. Its version on main passes with a
+string of 119184 bytes and fails with that error at 138984, of which 483 bytes are distinct; the version that drops
+repeats passes there. That the worker of the lane crossed the limit by repeats is inferred from this. The rerun of the 54 on an idle host is recorded below.
 
 ## Collection against main
 
