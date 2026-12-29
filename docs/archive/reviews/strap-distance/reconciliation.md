@@ -77,3 +77,16 @@ that file pass.
 | 5 | The bin-for-bin repeat is also what scattered light across the CCD predicts | Fixed: the results say so and name the control that separates the two |
 | 6 | The ledger row of the study drops fields 2 to 14, the remedies and a control far from the straps when it closes | Carried: a successor row in the work ledger holds them |
 | 7 | Whether the handbook digest needs a registry entry | Checked: `docs/verify_sources.py` verifies the entries of its registry and does not ask one of a PDF that an evidence page cites by digest; the citation is on main and its gate passes |
+
+## opencode-go iceman-contributor-free on 582da2066, "proceed"
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | "98 percent of the offset tracks" is 82 of 84 | Fixed: the results give the count |
+| 2 | The share 1 - W/M is unstable near a median of zero; the stronger fact is the median of -0.23 without the ten bins | Kept: the screen holds the median at 3 or more before the share is scored, and the results give both numbers |
+| 3 | One field on the columns of the read square does not separate a strap band from scattered light; the raw profile, a control far from the straps, another group and another sector are missing | Carried: the results state it, and the successor row of the work ledger holds each |
+
+Confirmed by the reader: the fixed bytes of the fresh-field record and script, every number of the results against
+the two arrays, the rules as applied, the placement and the read strips, the quarter multiples of the efficiency
+table with no other consumer of its column, the producer of the bound record against its gate, and that a damaged
+verdict record fails the replay test.

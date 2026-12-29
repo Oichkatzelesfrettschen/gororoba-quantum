@@ -24,7 +24,7 @@ with a gap of 1.44 days.
 
 ## What the verdicts show
 
-- **A second field of the sector has the bias.** 98 percent of the offset tracks score below zero, and their
+- **A second field of the sector has the bias.** 82 of the 84 offset tracks score below zero, and their
   median of -17.02 stands against -13.11 in the read square under the same settings and -1.37 to 0.59 in the six
   other retained fields (under the `gls` settings). The forward track, which follows no body here, scores -15.48, as an offset track does.
 - **The bins after the gap hold it.** Without the ten bins after the gap the offset median is -0.23. The summed
