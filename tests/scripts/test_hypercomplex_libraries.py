@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import hypercomplex_libraries as registry
 import pytest
 from hypercomplex_libraries import (
     ROOT,
@@ -260,6 +261,38 @@ def test_import_mapping_rejects_noncanonical_or_undeclared_distributions(
     record["import_root_distributions"]["numpy"] = ["NumPy"] if field == "noncanonical" else ["not-a-row"]
     with pytest.raises(ValueError, match="inventory import distribution mapping is not normalized"):
         check_import_coverage(record, root)
+
+
+def test_regeneration_rejects_noncanonical_prior_mapping(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    prior = retained_inventory()
+    prior["import_root_distributions"]["numpy"] = ["NumPy"]
+    path = tmp_path / "libraries.json"
+    path.write_text(json.dumps(prior))
+    monkeypatch.setattr(registry, "tracked_imports", lambda root: ({"example.py": ["numpy"]}, set()))
+    monkeypatch.setattr(sys, "argv", ["hypercomplex_libraries.py", "--out", str(tmp_path)])
+    with pytest.raises(ValueError, match="inventory import distribution mapping is not normalized"):
+        main()
+    if json.loads(path.read_text()) != prior:
+        raise AssertionError("invalid regeneration replaced the prior mapping")
+
+
+def test_regeneration_and_check_each_scan_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    scans: list[Path] = []
+
+    def scan(root: Path) -> tuple[dict[str, list[str]], set[str]]:
+        scans.append(root)
+        return {"example.py": ["numpy" if len(scans) == 1 else "new_dependency"]}, set()
+
+    monkeypatch.setattr(registry, "tracked_imports", scan)
+    args = ["hypercomplex_libraries.py", "--out", str(tmp_path)]
+    monkeypatch.setattr(sys, "argv", args)
+    if main() or scans != [ROOT]:
+        raise AssertionError("regeneration must validate its own import snapshot")
+    monkeypatch.setattr(sys, "argv", [*args, "--check"])
+    with pytest.raises(ValueError, match="inventory import distribution mapping coverage differs"):
+        main()
+    if scans != [ROOT, ROOT]:
+        raise AssertionError("check must read the live tree once")
 
 
 def test_regeneration_under_a_narrower_interpreter_keeps_the_retained_role() -> None:

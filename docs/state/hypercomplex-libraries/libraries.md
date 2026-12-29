@@ -24,7 +24,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | anyio | 4.15.1 | SDK/environment infrastructure: High-level concurrency and networking framework on top of asyncio or Trio |
 | ast-serialize | 0.12.1 | SDK/environment infrastructure: Python bindings for mypy AST serialization |
 | asteval | 1.0.10 | SDK/environment infrastructure: Safe, minimalistic evaluator of python expression using ast module |
-| astropy | 8.0.3 | SDK/environment infrastructure: Astronomy and astrophysics core library |
+| astropy | 8.0.3 | FITS images and light curves, observer coordinates, barycentric time and physical constants. |
 | asttokens | 3.0.2 | SDK/environment infrastructure: Annotate AST trees with source code positions |
 | attrs | 26.1.0 | SDK/environment infrastructure: Classes Without Boilerplate |
 | autograd | separate/unobserved | SDK/environment infrastructure: Efficiently computes derivatives of NumPy code. |
@@ -161,7 +161,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | networkx | 3.7 | Graph inspection and independent topology controls. |
 | numba | 0.68.0 | Compiled numeric kernels; compilation speed does not change the arithmetic contract. |
 | numga | separate/unobserved | Documented algebra candidate: geometric algebra Cl(p,q,r) including degenerate metrics, NumPy, JAX, PyTorch. Decision: **skip**: three Clifford packages already qualified; revisit if a degenerate metric is needed |
-| numpy | 2.5.4 | Arrays, paired-channel probabilities and FFT reference arithmetic. |
+| numpy | 2.5.4 | Arrays, paired-channel probabilities, FFT reference arithmetic and transit quadrature. |
 | numpy-quaternion | 2024.0.13 | Vectorized quaternion fields and products. |
 | numpy-typing-compat | separate/unobserved | SDK/environment infrastructure: Static typing compatibility layer for older versions of NumPy |
 | nvidia-cublas | separate/unobserved | Pinned CUDA 13 dense GPU linear algebra used by the simulator runtime stack; shared infrastructure. |
@@ -255,7 +255,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qbraid-core | separate/unobserved | Python library with core abstractions for software development in the qBraid ecosystem. |
 | qdldl | 0.1.9.post1 | SDK/environment infrastructure: QDLDL, a free LDL factorization routine. |
 | qi-compute-api-client | separate/unobserved | Typed Quantum Inspire compute API transport beneath the guarded runner. |
-| qiskit | 2.5.2 | QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, transpile for layout and synthesis, and quantum_info for operator checks. |
+| qiskit | 2.5.2 | QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, transpile for process control, layout and synthesis, and quantum_info for operator checks. |
 | qiskit-addon-aqc-tensor | separate/unobserved | Documented ecosystem candidate: skip: approximate quantum compilation with tensor networks; quimb and cotengra already cover contraction |
 | qiskit-addon-cutting | separate/unobserved | Documented ecosystem candidate: skip: circuits stay within 14 qubits, so wire cutting has no use |
 | qiskit-addon-dice-solver | separate/unobserved | Documented ecosystem candidate: skip: chemistry HPC solvers |
@@ -267,7 +267,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qiskit-addon-sqd | separate/unobserved | Documented ecosystem candidate: skip: chemistry configuration recovery, pulls pyscf (not installed) |
 | qiskit-addon-sqd-hpc | separate/unobserved | Documented ecosystem candidate: skip: chemistry HPC solvers |
 | qiskit-addon-utils | 0.4.0 | Supported circuit interchange and utility operations. |
-| qiskit-aer | 0.17.2 | AerSimulator for local ideal and noise runs. Provider approval applies to submitted jobs. |
+| qiskit-aer | 0.17.2 | AerSimulator for local ideal and noisy runs, including CPU statevectors. Submitted jobs require provider and routing approval. |
 | qiskit-aer-gpu | separate/unobserved | CUDA 12 Aer alternative remains unused: retained ecosystem audit records release 0.15.1 without a Python 3.13 wheel; do not coinstall qiskit_aer owners. |
 | qiskit-aer-gpu-cu11 | separate/unobserved | CUDA 11 Aer wheel for the isolated Kaggle GPU path; exclusively owns qiskit_aer and shares the CPU/CUDA 13 Aer engine. |
 | qiskit-aer-gpu-cu13 | separate/unobserved | Repository-built CUDA 13 Aer wheel for qualified Kaggle GPU simulation; exclusively owns qiskit_aer in that environment and shares the Aer engine, not an independent witness. |
@@ -320,7 +320,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | sagemath | 10.10 | Exact derivations, Clifford and Albert references through certified convention maps. |
 | samplomatic | 0.21.0 | Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex. |
 | scikit-build | 0.19.1 | SDK/environment infrastructure: Environment support dependency |
-| scipy | 1.18.1 | Matrix exponentials, linear algebra, integration and uncertainty (scipy.stats.binom.sf for tails). |
+| scipy | 1.18.1 | Matrix exponentials, linear algebra, integration, bounded transit fits and uncertainty (scipy.stats.binom.sf for tails). |
 | scipy-stubs | separate/unobserved | SDK/environment infrastructure: The official type stubs for SciPy |
 | scmver | 1.10 | A package version manager based on SCM tags |
 | scs | 3.3.1 | First-order splitting conic solver supporting PSD tomography through CVXPY; qualify convergence, constraint residuals and tolerances for the actual fit. |

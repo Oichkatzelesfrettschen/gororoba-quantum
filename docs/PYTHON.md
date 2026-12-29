@@ -45,6 +45,12 @@ computes the files that import each distribution from an AST scan of `gororoba_q
 `scripts/`, `ci/` and `kaggle_kernel/` at check time and fails an import root that the
 mapping does not cover, so a new distribution enters the register in the same change.
 
+Regeneration validates the same syntax trees it uses to build the mapping.
+A separate `--check` scans the live tracked sources again. Keep the tree
+stable during generation and check again after edits. The
+[transit and compiler measurements](runbooks/python-style-and-libraries.md#transit-and-compiler-measurements)
+map imports to individual operations and show when to select the
+[worker configuration](../packaging/qiskit-worker.conf).
 
 The manifest scan uses tracked `*requirements*.txt` files outside hidden
 directories. Two records stay outside that denominator.
