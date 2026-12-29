@@ -422,7 +422,8 @@ read 0.88 of the scatter where the root mean square read 1.02 ([measurement](../
 
 ## Sequential Kingston client
 
-Use CPython 3.14.7, Qiskit 2.6.2 and IBM Runtime 0.51.0. Set
+Use CPython 3.14.7, Qiskit 2.6.2 and IBM Runtime 0.51.0. From the root,
+run `. ./packaging/kingston-client.conf` before starting Python. It sets
 `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`,
 `GOROROBA_WORKERS=1`, `QISKIT_NUM_PROCS=1`, `QISKIT_PARALLEL=FALSE`
 and one thread each for Rayon, OpenBLAS and OpenMP before startup.
@@ -432,7 +433,7 @@ settlement between jobs.
 
 | Module | Import and execution boundary |
 |---|---|
-| `kingston_series.py` | Standard library hashing and file locks bind the dry records. QPY loads the 142 unique templates once. The transpiler checks each template at level zero with identity layout, routing disabled and one process. The calibration probe collapses duplicate static operations by name, physical operands and typed parameters. Only the original circuits enter Sampler preparation. |
+| `kingston_series.py` | Standard library hashing and file locks bind the dry records. QPY loads the 142 unique templates once. The transpiler checks each template at level zero with identity layout, routing disabled and one process. The calibration probe collapses duplicate static operations by name, physical operands and typed parameters. One read-only mapping binds this probe to the bank. Only copies of the original templates enter Sampler preparation. |
 | `ibm_account.py`, `live_run.py`, `qpu_planning.py` | The default Runtime service supplies the live target, instance and usage. Check a single refreshed set of target and property values. Runtime's executor sampler prepares scalar items. Compare ordered circuit data and registers directly and check the postprocessor options against the result. |
 | `kingston_windows.py` | The clock and budget functions use the standard library. SciPy 1.18.1 evaluates the vector of asymmetric binomial tails. NumPy 2.5.4 reads the six low bits of each classified shot and selects the partner before calculating the quadratures. |
 | `test_kingston_series.py`, `test_approved_run.py` | Import BitArray only in classified fixtures. Use synthetic service and shell fixtures for interrupted sends and account contention. |
@@ -447,3 +448,46 @@ calibration. Peak RSS rises from 990,588 to 1,276,744 KiB. The target
 fingerprints match. These single observations include service latency. A repeat of the
 ordered comparison during concurrent disk scans takes 145.06 s with
 the same target fingerprint. The single pair cannot establish a speedup.
+
+### Static support and fresh IBM checks
+
+The calibration probe scans 1,073,256 instructions on 142 templates
+with 156 wires each. Its 5,088 distinct operations depend only on the
+verified QPY bank. Each target read repeats the exclusion, calibration
+and assignment checks. Each SDK preparation keeps the complete circuit
+order and validates all scalar items. Strict instruction order between
+the original circuit and its recompilation fails on all 142 of these
+templates because independent gates can change order. Keep graph
+equality there.
+
+The pre-send process reads distribution metadata through
+`importlib.metadata`. It checks the interpreter, the seven planning
+packages, IBM Cloud SDK core and platform services, IBM Quantum schemas,
+Samplomatic and Qiskit mitigation. It streams the QPY file through
+`hashlib.file_digest`. A planned or partially submitted series requires
+matching versions and remaining calibration time. Completed receipts
+retain their acquisition clocks. The wrapper treats Python warnings as
+errors on this route.
+
+The offline comparison uses separate Linux x86-64 processes on one
+Zen 4 workstation, one worker, the versions above and the same private
+four-depth bank. Load QPY, construct Runtime's FakeKingston, compile
+142 templates, check target properties and extract calibration values
+nine times, and prepare eight blocks with the client-side Sampler.
+The control rebuilds support on every check. The candidate builds it
+during load. The order is AB, AB, BA with A the control. Elapsed time
+runs from the client import through preparation. Peak RSS comes from
+`getrusage`. All 54 calibration fingerprints agree across 782 values.
+Each compile gives the same sum of durations. The local backend runs
+no circuits.
+
+| Pair | Control seconds | Candidate seconds | Control peak KiB | Candidate peak KiB |
+|---|---:|---:|---:|---:|
+| 1 | 34.453 | 22.864 | 1,009,136 | 1,090,340 |
+| 2 | 42.835 | 22.872 | 1,009,156 | 1,087,240 |
+| 3 | 33.285 | 36.543 | 1,009,140 | 1,089,024 |
+
+The median falls by 33.6%. Pair three reverses the timing and all
+three candidates use more memory. The comparison omits service calls,
+queueing, actual execution, and receipt handling. It measures the
+probe change alone, before the later admission checks.
