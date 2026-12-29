@@ -211,3 +211,29 @@ done
 "$PYTHON" $S/po175_map_null.py peak --calib "$CALIB" --wide "$WIDE" --work "$WORK" --out "$OUT"
 "$PYTHON" $S/po175_map_null.py check --out "$OUT"
 ```
+
+## Addendum: the drop between two filters
+
+Written after the runs above and before any reading it names. What is known: the peak reads z 4.483 with the registered crop
+filter and 2.599 at the same point with the whole-strip filter, a drop of 1.88. That is outside the 3.0 to 5.5 predicted for the
+strip value. Of the planted controls four are missed, so the star causes stay undecided, and 2 of 430 source-free maps reach 4.48.
+
+Mechanism. The two filters estimate their background from different pixels, so their noise differs in part. A maximum picked for
+its height under one filter is high partly by that filter's own noise, and falls under the other. A source adds the same flux to both.
+
+[po175_filter_drop.py](po175_filter_drop.py) measures both arms on strip 59-1-4. Noise: every source-free crop map with a non-edge
+maximum of z 3.5 or more (40 maps, counted before this text). Source: the 19 centers that share no control map, each with one source of 0.68 e/s
+at one of two offsets, 38 maps, kept where the non-edge maximum reaches 3.5. The largest value is read under the crop filter and then
+at the same point under the strip filter, as the peak was.
+
+Rule. The peak is noise-like if its drop lies past the 97.5th percentile of the source arm and not past that of the noise arm; source-like if
+the reverse; undecided otherwise, or with fewer than 20 maps in an arm.
+
+| Item | Prediction | Against it |
+| --- | --- | --- |
+| D-1 | median drop of the source arm within 0.5 of 0 | outside |
+| D-2 | median drop of the noise arm 0.7 to 2.0 | outside |
+| D-3 | the peak is noise-like | any other verdict |
+
+A noise-like verdict says that the peak falls as chance maxima of these maps do. It does not name what made the excess under the crop
+filter, and a source much fainter than 0.68 e/s lifted by noise would fall in the same way.
