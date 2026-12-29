@@ -68,6 +68,29 @@ class Fetch(unittest.TestCase):
             self.assertEqual(self.one(budget, "a"), "new")
         self.assertEqual(budget.retried, {"HTTP 503": 1, "TimeoutError": 1})
 
+    def test_the_pace_spaces_requests_and_follows_the_answers(self) -> None:
+        clock = [100.0]
+        slept: list[float] = []
+        pace = zf.Pace()
+        with (
+            mock.patch.object(zf.time, "monotonic", lambda: clock[0]),
+            mock.patch.object(zf.time, "sleep", slept.append),
+        ):
+            for _ in range(3):
+                pace.wait()
+            self.assertEqual(slept, [0.0, 0.5, 1.0])
+            clock[0] = 200.0
+            pace.wait()
+            self.assertEqual(slept[-1], 0.0)
+        for _ in range(9):
+            pace.answered(False)
+        self.assertEqual(pace.interval, zf.SLOWEST_S)
+        pace.answered(True)
+        self.assertLess(pace.interval, zf.SLOWEST_S)
+        for _ in range(400):
+            pace.answered(True)
+        self.assertEqual(pace.interval, zf.FASTEST_S)
+
     def test_a_cutout_grows_with_the_date_and_the_family(self) -> None:
         path = np.zeros((3, 2))
         family = np.stack([path, path + np.array([[0.0], [0.0], [50.0]])])

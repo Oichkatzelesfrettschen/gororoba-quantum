@@ -40,9 +40,30 @@ import ztf_second_stage_depth as depth  # noqa: E402
 CEILING = 70_000_000_000
 PSF_BYTES = 6000
 REACH_OUT = 1.45  # a TESS peak fixes a distance to about 20 percent; the near families end at this factor too
-TRIES = 8
-WAIT_S = 15.0
-CONNECTIONS = 4  # the archive states no limit; at 8 it answered HTTP 503 to some files for minutes
+TRIES = 10
+WAIT_S = 5.0
+CONNECTIONS = 4
+# the archive limits requests a second and says no number: past it, it answers HTTP 503 at once
+FASTEST_S, SLOWEST_S = 0.2, 2.0
+
+
+class Pace:
+    """One request at a time from all connections, at an interval that a refusal lengthens and an answer shortens."""
+
+    def __init__(self) -> None:
+        self.interval, self.due, self.lock = SLOWEST_S / 4, 0.0, threading.Lock()
+
+    def wait(self) -> None:
+        with self.lock:
+            now = time.monotonic()
+            start = max(self.due, now)
+            self.due = start + self.interval
+        time.sleep(start - now)
+
+    def answered(self, served: bool) -> None:
+        with self.lock:
+            change = 0.98 if served else 1.5
+            self.interval = min(max(self.interval * change, FASTEST_S), SLOWEST_S)
 
 
 class Budget:
@@ -53,7 +74,7 @@ class Budget:
         rows = checks.read(manifest) if manifest.exists() else []
         self.known = {r["file"]: r for r in rows}
         self.spent = sum(int(r["bytes"]) for r in rows)
-        self.asked = 0
+        self.asked, self.pace = 0, Pace()
         self.retried: collections.Counter[str] = collections.Counter()
         if not rows:
             manifest.write_text("place\tfile\tbytes\tsha256\turl\n")
@@ -107,12 +128,15 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
     budget.ask(most)
     reason = ""
     for attempt in range(TRIES):
+        budget.pace.wait()
         try:
             body, digest = stack.get(url, timeout=60), ""
+            budget.pace.answered(True)
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 reason = f"HTTP {error.code}"
                 budget.retried[reason] += 1
+                budget.pace.answered(False)
                 time.sleep(WAIT_S * attempt + 2.0)
                 continue
             body, digest = b"", "absent"
@@ -177,6 +201,7 @@ def main(argv: list[str]) -> int:
     got = sum(int(r["bytes"]) for r in budget.known.values() if r["place"] == label)
     counts = ", ".join(f"{states.count(s)} {s}" for s in ("new", "held", "absent"))
     print(f"{label}: {counts}; {got / 1e6:.1f} MB, {got / most:.2f} of the most, {time.time() - began:.0f} s", end="; ")
+    print(f"{1 / budget.pace.interval:.1f} requests a second at the end", end="; ")
     print("retries " + (", ".join(f"{n} {r}" for r, n in budget.retried.items()) or "none"), end="; ")
     print(f"store: {budget.spent / 1e9:.3f} GB of {CEILING / 1e9:.0f}", flush=True)
     return 0
