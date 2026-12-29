@@ -4,6 +4,7 @@
                                                   network and the wcs.txt of both CCDs of sector 19 camera 1
   sector_link_control.py run                link and write sector-linking/links.tsv and links.txt
   sector_link_control.py check              the same, compared with the retained files
+  sector_link_control.py dense              compare the links of a sample with a denser search, and write dense.txt
 
 The record is sector-linking/PREDICTIONS.md. Nothing here draws a random number: the errors of a detection are those
 the search made on its own planted bodies, taken in turn.
@@ -39,8 +40,10 @@ HAN = 0.05 * PIXEL  # arcsec a day, the scatter of the published test
 LEVEL = 4.0
 NEAR_PX, PLANT_SCORE = 2.0, 5.5
 SHIFT = 7  # the error of the second sector is that of a planted body so many places down the list
+OTHER_SHIFTS = (1, 37)
 TOP = 250
 EVEN = 1.1673039782614187 ** -np.arange(1.0, 5.0)  # the steps of an even spread in four dimensions
+DENSE = sector_link.Search((14.0, 17.0, 20.0, 25.0, 31.0, 38.0, 47.0, 60.0, 80.0, 120.0, 250.0, 600.0), 61, 121)
 REACH = 150.0  # arcsec a day; a pair farther than this from every start is not fitted
 
 
@@ -176,22 +179,24 @@ def planted_errors(source: Path, sky: Any, sector: sector_link.Sector) -> list[d
     return out
 
 
-def linked(task: tuple[np.ndarray, np.ndarray, str]) -> np.ndarray:
+def linked(task: tuple[np.ndarray, np.ndarray, str, sector_link.Search]) -> np.ndarray:
     """Chi-square at one arcsec a day of each pair, infinite where the ladder is out of reach."""
-    lines, rates, other = task
+    lines, rates, other, search = task
     held = sectors()
     both = (held["19"], held[other])
     out = np.full(len(lines), np.inf)
     with np.errstate(all="ignore"):
         near = np.flatnonzero(sector_link.reach(lines, rates, both) < REACH)
         if len(near):
-            out[near] = sector_link.link(lines[near], rates[near], 1.0, both)[0]
+            out[near] = sector_link.link(lines[near], rates[near], HAN, both, LEVEL, search)[0] * HAN**2
     return out
 
 
-def link_all(lines: np.ndarray, rates: np.ndarray, other: str) -> np.ndarray:
-    size = 100
-    tasks = [(lines[i : i + size], rates[i : i + size], other) for i in range(0, len(lines), size)]
+def link_all(
+    lines: np.ndarray, rates: np.ndarray, other: str, search: sector_link.Search = sector_link.SEARCH
+) -> np.ndarray:
+    size = 100 if search == sector_link.SEARCH else 8
+    tasks = [(lines[i : i + size], rates[i : i + size], other, search) for i in range(0, len(lines), size)]
     return np.concatenate(parallel.ordered_map(linked, tasks, min_items=2))
 
 
@@ -200,6 +205,19 @@ def moved(line: np.ndarray, off: np.ndarray) -> np.ndarray:
     east, north = sector_link.frame(line)
     out = line + (off[..., :1] * east + off[..., 1:] * north) / sector_link.AS
     return np.asarray(out / np.linalg.norm(out, axis=-1, keepdims=True))
+
+
+def turned(line: np.ndarray, angle: float) -> np.ndarray:
+    """Directions turned about the pole of the ecliptic by an angle in radians, eastward."""
+    pole = sector_link.POLE
+    along = (line @ pole)[:, None] * pole
+    return np.asarray(line * np.cos(angle) + np.cross(pole, line) * np.sin(angle) + along * (1 - np.cos(angle)))
+
+
+def longitude(line: np.ndarray) -> np.ndarray:
+    """Ecliptic longitude in radians."""
+    across = np.cross(sector_link.POLE, [1.0, 0.0, 0.0])
+    return np.asarray(np.arctan2(line @ across, line[..., 0]))
 
 
 def known() -> tuple[list[str], np.ndarray, np.ndarray]:
@@ -217,66 +235,85 @@ def known() -> tuple[list[str], np.ndarray, np.ndarray]:
     return [n for n, g in zip(tracks, good, strict=True) if g], middle[good], rates[good]
 
 
-def run() -> tuple[str, list[dict[str, Any]]]:
+def planted() -> np.ndarray:
+    """The errors of the search, [body, (column, row, east, north)]."""
+    return np.array([[float(r[k]) for k in ("d_column", "d_row", "d_east", "d_north")] for r in table(ERRORS)])
+
+
+def pair_sets(other: str) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], float]:
+    """The sets of pairs of sector 19 with another: directions and motions; and how far the bodies move, in radians."""
     names, lines, rates = known()
-    errors = np.array([[float(r[k]) for k in ("d_column", "d_row", "d_east", "d_north")] for r in table(ERRORS)])
-    own = float(np.sqrt((errors[:, 2:] ** 2).mean()))
-    text = [f"{len(names)} bodies with an allowed orbit; {len(errors)} errors, {own:.3f} arcsec a day a component"]
-    held = sectors()
+    errors, held = planted(), sectors()
     peaks = {c: [r for r in table(PEAKS) if r["ccd"] == c] for c in ("ccd3", "ccd4")}
 
-    def false_list(ccd: str, sector: sector_link.Sector) -> tuple[np.ndarray, np.ndarray]:
+    def false_list(ccd: str, sector: sector_link.Sector, angle: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+        """Places and motions of a list; with an angle, one entry a pixel, turned by it along the ecliptic."""
         got = peaks[ccd]
+        if angle:
+            got = list({(r["column"], r["row"]): r for r in reversed(got)}.values())
         line = unit(*(np.array([float(r[k]) for r in got]) for k in ("ra_deg", "dec_deg")))
+        line = turned(line, angle) if angle else line
         speed = np.array([[float(r[k]) for k in ("v_east_au_day", "v_north_au_day")] for r in got])
         return line, trial_motion(line, np.array([float(r["delta_au"]) for r in got]), speed, sector)
 
+    def crossed(front: tuple[np.ndarray, np.ndarray], back: tuple[np.ndarray, np.ndarray]) -> tuple[Any, Any]:
+        p, q = (v.ravel() for v in np.meshgrid(np.arange(len(front[0])), np.arange(len(back[0])), indexing="ij"))
+        return np.stack([front[0][p], back[0][q]], 1), np.concatenate([front[1][p], back[1][q]], 1)
+
+    n, m = len(names), len(errors)
+    i, e = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(m), indexing="ij"))
+    # a planted body sits on a whole pixel and a real one anywhere in it: an even spread of places in the pixel
+    within = np.mod(np.arange(len(i))[:, None] * EVEN, 1.0) - 0.5
+
+    def same_body(k: int, shift: int) -> tuple[np.ndarray, np.ndarray]:
+        first, second = errors[e], errors[(e + shift) % m]
+        places = (
+            moved(lines[i, 0], (first[:, :2] + within[:, :2]) * PIXEL),
+            moved(lines[i, k], (second[:, :2] + within[:, 2:]) * PIXEL),
+        )
+        motions = np.concatenate([rates[i, 0] + first[:, 2:], rates[i, k] + second[:, 2:]], 1)
+        return np.stack(places, 1), motions
+
+    k = list(MIDDLE).index(other)
+    a, b = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(n), indexing="ij"))
+    a, b = a[a != b], b[a != b]
+    step = longitude(lines[:, k]) - longitude(lines[:, 0])
+    onward = float(np.median(np.mod(step + np.pi, 2 * np.pi) - np.pi))
+    sets = {
+        "same body": same_body(k, SHIFT),
+        "two bodies": (np.stack([lines[a, 0], lines[b, k]], 1), np.concatenate([rates[a, 0], rates[b, k]], 1)),
+        "two false peaks": crossed(false_list("ccd3", held["19"]), false_list("ccd4", held[other])),
+    }
+    # added after the first run: other pairings of the errors, and false lists without repeated pixels, the second
+    # moved on by the median motion of the bodies, which puts more of its pairs on forward orbits
+    sets |= {f"same body, errors {shift} apart": same_body(k, shift) for shift in OTHER_SHIFTS}
+    sets["two false peaks, moved on"] = crossed(
+        false_list("ccd3", held["19"], 1e-12), false_list("ccd4", held[other], onward)
+    )
+    return sets, onward
+
+
+def run() -> tuple[str, list[dict[str, Any]]]:
+    names, errors = known()[0], planted()
+    n, m = len(names), len(errors)
+    own = float(np.sqrt((errors[:, 2:] ** 2).mean()))
+    text = [f"{n} bodies with an allowed orbit; {m} errors, {own:.3f} arcsec a day a component"]
     rows: list[dict[str, Any]] = []
     for other in PAIRS:
-        k = list(MIDDLE).index(other)
-        n, m = len(names), len(errors)
-        i, e = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(m), indexing="ij"))
-        first, second = errors[e], errors[(e + SHIFT) % m]
-        # a planted body sits on a whole pixel and a real one anywhere in it: an even spread of places in the pixel
-        within = np.mod(np.arange(len(i))[:, None] * EVEN, 1.0) - 0.5
-        true_lines = np.stack(
-            [
-                moved(lines[i, 0], (first[:, :2] + within[:, :2]) * PIXEL),
-                moved(lines[i, k], (second[:, :2] + within[:, 2:]) * PIXEL),
-            ],
-            1,
-        )
-        true_rates = np.concatenate([rates[i, 0] + first[:, 2:], rates[i, k] + second[:, 2:]], 1)
-        a, b = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(n), indexing="ij"))
-        a, b = a[a != b], b[a != b]
-        front, back = false_list("ccd3", held["19"]), false_list("ccd4", held[other])
-        p, q = (v.ravel() for v in np.meshgrid(np.arange(len(front[0])), np.arange(len(back[0])), indexing="ij"))
-        sets = {
-            "same body": (true_lines, true_rates),
-            "two bodies": (np.stack([lines[a, 0], lines[b, k]], 1), np.concatenate([rates[a, 0], rates[b, k]], 1)),
-            "two false peaks": (np.stack([front[0][p], back[0][q]], 1), np.concatenate([front[1][p], back[1][q]], 1)),
-        }
+        sets, onward = pair_sets(other)
+        text.append(f"sector {other}: the bodies move {np.degrees(onward):.2f} degrees in longitude, the median")
         for kind, (u, v) in sets.items():
             chi = link_all(u, v, other)
             for name, sigma in (("published", HAN), ("own", own)):
                 hits = int((chi / sigma**2 < LEVEL).sum())
-                rows.append(
-                    {
-                        "sector": other,
-                        "pairs": kind,
-                        "scatter": name,
-                        "count": len(chi),
-                        "linked": hits,
-                        "share": f"{hits / len(chi):.2e}",
-                    }
-                )
+                share = f"{hits / len(chi):.2e}"
+                row = {"sector": other, "pairs": kind, "scatter": name, "count": len(chi), "linked": hits}
+                rows.append({**row, "share": share})
             if kind == "same body":
                 missed = (chi / HAN**2 >= LEVEL).reshape(n, m).sum(1)
                 worst = sorted(zip(missed, names, strict=True), reverse=True)[:3]
-                text.append(
-                    f"sector {other}: bodies missed most at the published scatter: "
-                    + ", ".join(f"{x} {w}/{m}" for w, x in worst)
-                )
+                listed = ", ".join(f"{x} {w}/{m}" for w, x in worst)
+                text.append(f"sector {other}: bodies missed most at the published scatter: {listed}")
             print(rows[-2], rows[-1], flush=True)
     for r in rows:
         text.append(
@@ -286,9 +323,38 @@ def run() -> tuple[str, list[dict[str, Any]]]:
     return "\n".join(text) + "\n", rows
 
 
+def dense() -> str:
+    """Every 23rd same-body pair, and of every seventh pair of false peaks in reach the 300 of least chi-square and an
+    even sample of those without an allowed orbit, each linked twice."""
+    text = []
+    for other in PAIRS:
+        sets = pair_sets(other)[0]
+        for kind, stride in (("same body", 23), ("two false peaks", 7)):
+            u, v = (s[::stride] for s in sets[kind])
+            chi = link_all(u, v, other) / HAN**2
+            if kind == "two false peaks":
+                with np.errstate(all="ignore"):
+                    near = sector_link.reach(u, v, (sectors()["19"], sectors()[other])) < REACH
+                order = np.lexsort((np.arange(len(chi)), chi))
+                none = np.flatnonzero(near & ~np.isfinite(chi))
+                pick = np.r_[order[np.isfinite(chi[order])][:300], none[:: max(1, len(none) // 250)]]
+                u, v, chi = u[pick], v[pick], chi[pick]
+            fine = link_all(u, v, other, DENSE) / HAN**2
+            lower, found = (fine < chi - 0.1) & (fine < 10), np.isfinite(fine) & ~np.isfinite(chi)
+            text.append(
+                f"19 to {other}, {kind}: {len(chi)} pairs, linked {(chi < LEVEL).sum()} and {(fine < LEVEL).sum()} "
+                f"in the denser search, which is lower by over 0.1 below 10 in {lower.sum()} "
+                f"and finds an allowed orbit where there was none in {found.sum()}"
+            )
+            print(text[-1], flush=True)
+    return "\n".join(text) + "\n"
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["inputs"] and len(argv) == 3:
         inputs({"ccd3": Path(argv[1]), "ccd4": Path(argv[2])})
+    elif argv == ["dense"]:
+        (OUT / "dense.txt").write_text(dense())
     elif argv in (["run"], ["check"]):
         text, rows = run()
         if argv == ["check"]:

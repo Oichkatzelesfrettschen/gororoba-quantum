@@ -1,6 +1,9 @@
 """The two-sector linker: its orbit steps, its limits and its retained control."""
 
 import csv
+import gzip
+import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -8,8 +11,12 @@ import pytest
 from gororoba_quantum.tess import sector_link
 from numpy.testing import assert_allclose as close
 from numpy.testing import assert_equal as equal
+from scipy.integrate import solve_ivp
 
 RECORD = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model/sector-linking"
+sys.path.insert(0, str(RECORD.parent))
+
+import sector_link_control as control  # noqa: E402
 
 
 def state(peri: float, bend: float, tilt: float) -> tuple[np.ndarray, np.ndarray]:
@@ -52,36 +59,90 @@ def test_the_limits_of_an_allowed_orbit(peri: float, bend: float, tilt: float, g
     equal(bool(sector_link.allowed(*state(peri, bend, tilt))[0]), good)
 
 
-def test_a_body_links_with_itself_and_its_orbit_comes_back() -> None:
+@pytest.mark.parametrize(("peri", "bend", "tilt"), [(15.5, 0.0, 0.0), (30.0, 0.5, 40.0), (60.0, 0.85, 59.0)])
+def test_the_steps_match_a_numerical_integration(peri: float, bend: float, tilt: float) -> None:
+    r, v = state(peri, bend, tilt)
+
+    def pull(_: float, y: np.ndarray) -> np.ndarray:
+        return np.r_[y[3:], -sector_link.GM * y[:3] / np.linalg.norm(y[:3]) ** 3]
+
+    done = solve_ivp(pull, (0.0, 1470.0), np.r_[r[0], v[0]], method="DOP853", rtol=1e-12, atol=1e-14)
+    a, b = sector_link.propagate(r, v, np.array([1470.0]))
+    close(a[0], done.y[:3, -1], atol=1e-9)
+    close(b[0], done.y[3:, -1], atol=1e-12)
+
+
+@pytest.mark.parametrize("other", control.PAIRS)
+def test_the_motions_match_the_horizons_tracks(other: str) -> None:
+    # the retained tracks hold the distances, so the model has no free number left
+    held = json.loads(gzip.decompress(control.TRACKS.read_bytes()))["tracks"]
+    names, lines, rates = control.known()
+    k = list(control.MIDDLE).index(other)
+    far = np.array([[held[n][5 * j + 2][2] for j in (0, k)] for n in names])
+    both = (control.sectors()["19"], control.sectors()[other])
+    u = np.stack([lines[:, 0], lines[:, k]], 1)
+    shift = (u.sum(1) @ (both[1].observer[2] - both[0].observer[2])) / 2
+    speed = (far[:, 1] - far[:, 0] + shift) / (both[1].times[2] - both[0].times[2])
+    got = sector_link.motions(np.stack([1 / far[:, 0], speed], 1), u, both)
+    close(got, np.concatenate([rates[:, 0], rates[:, k]], 1), atol=0.01)
+
+
+@pytest.mark.parametrize("pair", [5980, 7080])
+def test_an_allowed_orbit_beside_a_refused_minimum_is_found(pair: int) -> None:
+    # 27 days apart the least chi-square belongs to an orbit the limits refuse, and an allowed one lies under the level
+    names, lines, rates = control.known()
+    errors = np.array(
+        [[float(r[c]) for c in ("d_column", "d_row", "d_east", "d_north")] for r in control.table(control.ERRORS)]
+    )
+    i, e = divmod(pair, len(errors))
+    first, second = errors[e], errors[(e + control.SHIFT) % len(errors)]
+    within = np.mod(pair * control.EVEN, 1.0) - 0.5
+    u = np.stack(
+        [
+            control.moved(lines[i, 0], (first[:2] + within[:2]) * control.PIXEL),
+            control.moved(lines[i, 1], (second[:2] + within[2:]) * control.PIXEL),
+        ]
+    )
+    m = np.r_[rates[i, 0] + first[2:], rates[i, 1] + second[2:]]
+    both = (control.sectors()["19"], control.sectors()["20"])
+    chi, x = sector_link.link(u[None], m[None], control.HAN, both)
+    equal(chi[0] < 0.5, True)
+    r, v, *_ = sector_link.orbit(x, u[None], both)
+    equal(bool(sector_link.allowed(r, v)[0]), True)
+
+
+@pytest.mark.parametrize("peri", [15.5, 38.0, 300.0])
+def test_a_body_links_with_itself_and_its_orbit_comes_back(peri: float) -> None:
     def sector(middle: float) -> sector_link.Sector:
         times = middle + np.array([-12.0, -6.0, 0.0, 6.0, 12.0])
         turn = 2 * np.pi * times / 365.25
         return sector_link.Sector(times, np.stack([np.cos(turn), 0.917 * np.sin(turn), 0.398 * np.sin(turn)], -1))
 
     both = (sector(0.0), sector(1095.0))
-    r, v = state(38.0, 0.12, 8.0)
-    lines, rates = [], []
+    r, v = state(peri, 0.12, 8.0)
+    lines, rates, away = [], [], np.array([peri])
     for s in both:
-        away = np.array([38.0])
         for _ in range(6):
             place, speed = sector_link.propagate(r, v, np.array([s.times[2]]) - away / sector_link.LIGHT)
             away = np.linalg.norm(place - s.observer[2], axis=-1)
         track = sector_link.seen(place, speed, s, away)
-        lines.append(track[0, 2])
+        lines.append((track[0, 2], away[0]))
         rates.append(sector_link.motion(track, s)[0])
-        if s is both[0]:
-            first = away[0]
-    u, m = np.stack(lines)[None], np.concatenate(rates)[None]
+    u, m = np.stack([a for a, _ in lines])[None], np.concatenate(rates)[None]
     chi, x = sector_link.link(u, m, 1.0, both)
     close(chi[0], 0.0, atol=1e-6)
-    close(1 / x[0, 0], first, atol=1e-3)
+    close(1 / x[0, 0], lines[0][1], rtol=1e-3)
+    off = m + [[0.0, 1.0, 0.0, -1.0]]
+    close(sector_link.link(u, off, 2.0, both)[0], sector_link.link(u, off, 1.0, both)[0] / 4, rtol=1e-3)
     equal(sector_link.link(u, m + [[0, 40.0, 0, -40.0]], 1.0, both)[0][0] > 100, True)
+    equal(sector_link.reach(u, m, both)[0] < control.REACH, True)
+    equal(sector_link.reach(u, m + 1000.0, both)[0] > control.REACH, True)
 
 
 def test_the_retained_counts_follow_from_their_shares() -> None:
     with (RECORD / "links.tsv").open() as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
-    equal(len(rows), 18)
+    equal(len(rows), 36)
     for row in rows:
         equal(row["share"], f"{int(row['linked']) / int(row['count']):.2e}")
     equal({int(r["count"]) for r in rows if r["pairs"] == "two false peaks"}, {62500})

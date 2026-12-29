@@ -1,22 +1,43 @@
 38 bodies with an allowed orbit; 255 errors, 0.564 arcsec a day a component
-sector 20: bodies missed most at the published scatter: 143991 (2003 YO179) 111/255, 19521 Chaos (1998 WH24) 98/255, (2010 WD81) 98/255
+sector 20: the bodies move -0.62 degrees in longitude, the median
+sector 20: bodies missed most at the published scatter: (2010 WD81) 12/255, 181855 (1998 WT31) 11/255, (2019 BX15) 11/255
+sector 59: the bodies move 5.51 degrees in longitude, the median
 sector 59: bodies missed most at the published scatter: 84922 (2003 VS2) 0/255, 78799 Xewioso (2002 XW93) 0/255, 757460 (2003 UP292) 0/255
+sector 73: the bodies move 7.06 degrees in longitude, the median
 sector 73: bodies missed most at the published scatter: 84922 (2003 VS2) 0/255, 78799 Xewioso (2002 XW93) 0/255, 757460 (2003 UP292) 0/255
-19 to 20, same body, published scatter: 8811 of 9690 linked, 9.09e-01
-19 to 20, same body, own scatter: 5618 of 9690 linked, 5.80e-01
+19 to 20, same body, published scatter: 9401 of 9690 linked, 9.70e-01
+19 to 20, same body, own scatter: 6073 of 9690 linked, 6.27e-01
 19 to 20, two bodies, published scatter: 0 of 1406 linked, 0.00e+00
 19 to 20, two bodies, own scatter: 0 of 1406 linked, 0.00e+00
 19 to 20, two false peaks, published scatter: 0 of 62500 linked, 0.00e+00
 19 to 20, two false peaks, own scatter: 0 of 62500 linked, 0.00e+00
+19 to 20, same body, errors 1 apart, published scatter: 9436 of 9690 linked, 9.74e-01
+19 to 20, same body, errors 1 apart, own scatter: 6122 of 9690 linked, 6.32e-01
+19 to 20, same body, errors 37 apart, published scatter: 9434 of 9690 linked, 9.74e-01
+19 to 20, same body, errors 37 apart, own scatter: 6184 of 9690 linked, 6.38e-01
+19 to 20, two false peaks, moved on, published scatter: 0 of 44308 linked, 0.00e+00
+19 to 20, two false peaks, moved on, own scatter: 0 of 44308 linked, 0.00e+00
 19 to 59, same body, published scatter: 9690 of 9690 linked, 1.00e+00
-19 to 59, same body, own scatter: 8367 of 9690 linked, 8.63e-01
+19 to 59, same body, own scatter: 8370 of 9690 linked, 8.64e-01
 19 to 59, two bodies, published scatter: 0 of 1406 linked, 0.00e+00
 19 to 59, two bodies, own scatter: 0 of 1406 linked, 0.00e+00
 19 to 59, two false peaks, published scatter: 16 of 62500 linked, 2.56e-04
 19 to 59, two false peaks, own scatter: 2 of 62500 linked, 3.20e-05
+19 to 59, same body, errors 1 apart, published scatter: 9659 of 9690 linked, 9.97e-01
+19 to 59, same body, errors 1 apart, own scatter: 8373 of 9690 linked, 8.64e-01
+19 to 59, same body, errors 37 apart, published scatter: 9684 of 9690 linked, 9.99e-01
+19 to 59, same body, errors 37 apart, own scatter: 8362 of 9690 linked, 8.63e-01
+19 to 59, two false peaks, moved on, published scatter: 15 of 44308 linked, 3.39e-04
+19 to 59, two false peaks, moved on, own scatter: 3 of 44308 linked, 6.77e-05
 19 to 73, same body, published scatter: 9690 of 9690 linked, 1.00e+00
-19 to 73, same body, own scatter: 8357 of 9690 linked, 8.62e-01
+19 to 73, same body, own scatter: 8358 of 9690 linked, 8.63e-01
 19 to 73, two bodies, published scatter: 2 of 1406 linked, 1.42e-03
 19 to 73, two bodies, own scatter: 0 of 1406 linked, 0.00e+00
-19 to 73, two false peaks, published scatter: 22 of 62500 linked, 3.52e-04
-19 to 73, two false peaks, own scatter: 2 of 62500 linked, 3.20e-05
+19 to 73, two false peaks, published scatter: 25 of 62500 linked, 4.00e-04
+19 to 73, two false peaks, own scatter: 3 of 62500 linked, 4.80e-05
+19 to 73, same body, errors 1 apart, published scatter: 9658 of 9690 linked, 9.97e-01
+19 to 73, same body, errors 1 apart, own scatter: 8389 of 9690 linked, 8.66e-01
+19 to 73, same body, errors 37 apart, published scatter: 9688 of 9690 linked, 1.00e+00
+19 to 73, same body, errors 37 apart, own scatter: 8355 of 9690 linked, 8.62e-01
+19 to 73, two false peaks, moved on, published scatter: 33 of 44308 linked, 7.45e-04
+19 to 73, two false peaks, moved on, own scatter: 7 of 44308 linked, 1.58e-04

@@ -7,8 +7,9 @@ completeness.tsv at 15 by 15 pixels, 16 injections for each of four fluxes at ea
 those of largest likelihood, their errors come from its second derivatives, and the deviance of the 16 cells about
 the fit, on 14 degrees of freedom, says whether magnitude alone describes them. The record is PREDICTION-efficiency.md.
 
-Magnitudes come from the flux unit of the lattice, 0.91 e/s, in two ways: the TESS band, 20.44 for 1 e/s (TESS
-Instrument Handbook), and V, on which 2010 WD81 has 21.271 and gave the unit. The V scale holds for its color only.
+The magnitude is that of the injected flux in the TESS band, 20.44 for 1 e/s (TESS Instrument Handbook), with the flux
+unit of the lattice, 0.91 e/s. No V scale is given: 0.91 e/s is what the search measured for 2010 WD81, and copies of a
+body come back with 0.66 to 0.90 of their injected flux, so the V of that body does not belong to an injected 0.91 e/s.
 Writes efficiency.tsv beside this file.
 """
 
@@ -22,7 +23,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 FOLDERS = {"camera 1 CCD 3": "tables", "camera 1 CCD 4": "tables-ccd4", "camera 3 CCD 2": "tables-cam3-ccd2"}
-UNIT, BAND_ZERO, WD81_V = 0.91, 20.44, 21.271
+UNIT, BAND_ZERO = 0.91, 20.44
 LIMIT = 29.141  # chi-square of 14 degrees of freedom at 1 percent
 
 
@@ -70,7 +71,6 @@ def table() -> str:
         "tried",
         "found",
         "m50_band",
-        "m50_V",
         "m50_error",
         "width",
         "width_error",
@@ -86,9 +86,9 @@ def table() -> str:
         p = share(fit, m)
         middle, width = fit[0] / fit[1], 1 / fit[1]
         slope = np.array([1 / fit[1], -fit[0] / fit[1] ** 2])
-        unit = np.array([BAND_ZERO, WD81_V + 2.5 * np.log10(UNIT)]) - 2.5 * np.log10(UNIT)
+        unit = BAND_ZERO - 2.5 * np.log10(UNIT)
         total = deviance(found, tried, p).sum()
-        values = [*(middle + unit), np.sqrt(slope @ cov @ slope), width, np.sqrt(cov[1, 1]) / fit[1] ** 2]
+        values = [middle + unit, np.sqrt(slope @ cov @ slope), width, np.sqrt(cov[1, 1]) / fit[1] ** 2]
         text = [field, f"{tried.sum():.0f}", f"{found.sum():.0f}", *(f"{v:.3f}" for v in values), f"{total:.1f}"]
         text += ["yes" if total < LIMIT else "no", *(f"{(found - tried * p)[d == x].sum():+.1f}" for x in distances)]
         lines.append("\t".join(text))

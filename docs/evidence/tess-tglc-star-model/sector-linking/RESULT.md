@@ -1,45 +1,76 @@
 # Linking two sectors by one orbit: result
 
-[Predictions](PREDICTIONS.md), [counts](links.tsv), [text](links.txt), `sector_link_control.py run` (28 minutes on five
-loaded cores). The solver is `gororoba_quantum/tess/sector_link.py`.
+[Predictions](PREDICTIONS.md), [counts](links.tsv), [text](links.txt), `sector_link_control.py run`. The solver is
+`gororoba_quantum/tess/sector_link.py`.
 
-Between sectors three and four years apart the linker joins every pair of the same body and 1 false pair in 3,000 to
-4,000. Between sectors 19 and 20, 27 days apart, it joins 91 percent and no false pair. The rule of the record asks for
-95 percent in each sector pair, so **the linker does not pass as a whole**.
+The linker joins 97 percent of the same-body pairs over 27 days and all of them over three and four years, with at most
+1 chance link in 2,500 pairs of false peaks. SL-1 and SL-3 hold, so by the rule of the record it is usable for a second
+sector.
+
+**These counts replace those of a first run, whose solver was at fault.** The first run linked 0.909 of the pairs of
+sectors 19 and 20 and failed SL-1. Its solver walked to the orbit of least chi-square, which over 27 days is often one
+that the limits refuse, and then reported no orbit although allowed ones lay beside it under the level. The fault was
+found by a grid search after those counts were read, and separately by a reviewer. The repair was judged against a
+denser search, not against the predictions. The first counts are in [first-run](first-run/links.txt).
 
 | Sector 19 with | Scatter, arcsec a day | Same body, of 9,690 | Two bodies, of 1,406 | Two false peaks, of 62,500 |
 |---|---:|---:|---:|---:|
-| 20 | 1.05 | 8,811 (0.909) | 0 | 0 |
+| 20 | 1.05 | 9,401 (0.970) | 0 | 0 |
 | 59 | 1.05 | 9,690 (1.000) | 0 | 16 (2.6e-4) |
-| 73 | 1.05 | 9,690 (1.000) | 2 | 22 (3.5e-4) |
-| 20 | 0.56 | 5,618 (0.580) | 0 | 0 |
-| 59 | 0.56 | 8,367 (0.863) | 0 | 2 (3.2e-5) |
-| 73 | 0.56 | 8,357 (0.862) | 0 | 2 (3.2e-5) |
+| 73 | 1.05 | 9,690 (1.000) | 2 | 25 (4.0e-4) |
+| 20 | 0.56 | 6,073 (0.627) | 0 | 0 |
+| 59 | 0.56 | 8,370 (0.864) | 0 | 2 (3.2e-5) |
+| 73 | 0.56 | 8,358 (0.863) | 0 | 3 (4.8e-5) |
 
-| Id | Verdict |
-|---|---|
-| SL-1, 95 percent of the same-body pairs link at the published scatter | refuted by sector 20, 0.909; sectors 59 and 73 read 1.000 |
-| SL-2, 75 to 92 percent link at the scatter of this search | refuted by sector 20, 0.580; sectors 59 and 73 read 0.86, as normal errors give |
-| SL-3, at most 1 false pair in 1,000 links in sectors 59 and 73 | holds, 16 and 22 of 62,500 |
-| SL-4, more false pairs link with sector 20 than with sector 59 | refuted, 0 against 16 |
+| Id | Verdict | First run |
+|---|---|---|
+| SL-1, 95 percent of the same-body pairs link at the published scatter | holds, 0.970, 1.000 and 1.000 | refuted, 0.909 |
+| SL-2, 75 to 92 percent link at the scatter of this search | refuted by sector 20, 0.627; sectors 59 and 73 read 0.86 | the same, 0.580 |
+| SL-3, at most 1 false pair in 1,000 links in sectors 59 and 73 | holds, 16 and 25 of 62,500 | holds, 16 and 22 |
+| SL-4, more false pairs link with sector 20 than with sector 59 | refuted, 0 against 16 | the same |
 
 Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with a control detection, 1.0e-4, and 10 in
 13,038 pairs of different known objects, 7.7e-4.
 
+## Checks added after the first run
+
+- **A denser search.** [dense.txt](dense.txt) (`sector_link_control.py dense`) links a sample of pairs again from twice
+  the starting distances, with three times the radial speeds and three times the steps. Of 2,499 pairs the same number links in
+  each of the six sets, and no chi-square under 10 falls by more than 0.1. In 17 pairs of false peaks the denser search
+  finds an allowed orbit where the solver reports none, each far above the level. Both searches share their code; a
+  reviewer's own grid over the limits links 0.969 of every fifth sector 20 pair.
+- **Other pairings of the errors.** With the second error 1 or 37 places down the list in place of 7, sector 20 links
+  0.974 in both, and sectors 59 and 73 at least 0.997.
+- **False lists where bodies would be.** The two false lists share one patch of sky, while the bodies move on by a median of
+  5.5 degrees of longitude to sector 59 and 7.1 to sector 73. With the second list moved on by that much and one entry
+  for each pixel, 15 and 33 of 44,308 pairs link, 3.4e-4 and 7.4e-4. The second is nearly twice the rate of the table
+  and still under the bound of SL-3.
+
 ## Reading
 
-- The two shortfalls are those of the 27-day pair. An exploratory repeat on every eleventh pair (881) links 0.899 as
-  run, 0.927 without errors of place and 0.998 without errors of motion, so the motion errors carry the loss.
+- Over 27 days the loss at 0.56 arcsec a day comes from the errors of motion and of place together. An exploratory
+  repeat on every eleventh pair (881) links 0.636 as run, 0.764 without errors of place and 0.984 without errors of
+  motion. The 0.764 is what three free residuals give under a chi-square of 4 (0.74), against 0.86 for two.
+  hypothesis: so short an arc hardly measures the radial speed, so the limits fix it and one fitted number is lost.
 - SL-4 expected a short arc to constrain less. It constrains more: two places 27 days apart fix the motion between
   them, and two unrelated peaks of a wide field are seldom that close.
-- Two lists of 250 false peaks give 16 to 22 chance links over years at the published scatter, and 2 at 0.56. A blind
-  link between two such lists needs a third sector or a stack along the orbit before it counts as a body.
+- Two lists of 250 false peaks give 16 to 33 chance links over years at the published scatter, and 2 to 7 at 0.56. A
+  blind link between two such lists needs a third sector or a stack along the orbit before it counts as a body.
 
 ## Limits
 
-- A false list of the second sector is that of another CCD of sector 19, placed on the first field, with its trial
-  distances and velocities read at the later date. A search of that date has other false peaks.
+- **The 38 bodies cannot be seen in sector 20.** They lie 5 to 18 degrees from the ecliptic, and the TESS pointing
+  model puts none of them on a detector there, against 28 in sector 19, 17 in sector 59 and 24 in sector 73. The
+  sector 20 row tests the solver on a 27-day arc. It does not test a field that both sectors see, such as camera 3 CCD 2
+  of sector 19, which lies 53 to 66 degrees from the ecliptic.
+- The inclination limit of 60 degrees refuses every orbit through a place beyond 60 degrees of latitude, 42 percent of
+  that field.
+- A false list of the second sector is that of another CCD of sector 19, with its trial distances and velocities read
+  at the later date. A search of that date has other false peaks.
 - The 9,690 pairs of a set repeat 38 bodies and 255 errors, so they are not independent trials.
-- The errors belong to planted bodies of 0.91 e/s and more in one CCD. The share for fainter ones is not measured.
-- The solver agrees with a separate integration of 24 orbits to 4e-13 in place. A second Lambert code has not been
-  compared.
+- The errors belong to bodies planted on whole pixels at 0.91 e/s and more in one CCD, most of them well above the
+  threshold. Fainter bodies have larger errors, and the share for them is not measured.
+- Errors of column and row are added as east and north, without the turn of the detector.
+- The search covers 13.5 to 1,000 au at the first sector.
+- The tests compare the steps of the solver with a numerical integration and its motions with the Horizons tracks. A
+  second Lambert code has not been compared.

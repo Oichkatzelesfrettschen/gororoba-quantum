@@ -8,11 +8,15 @@ freedom remain. The method is that of Han et al. 2026 (arXiv 2611.18452, section
 Places are barycentric, in au and equatorial axes, and times are in days. An orbit is a two-body one about the
 barycenter with the mass of the Sun and planets. The light leaves a body its distance over the speed of light before it
 is seen.
+
+The search covers distances of 13.5 to 1,000 au at the first sector and arcs that are a small part of a turn. Directions
+at the celestial poles have no east, and orbits far inside 15 au overflow the series, so both give NaN and no link.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import numpy as np
 
@@ -35,6 +39,17 @@ class Sector:
     @property
     def middle(self) -> int:
         return len(self.times) // 2
+
+
+class Search(NamedTuple):
+    """Where `link` looks: starting distances in au, radial speeds over the bound range, and steps of distance."""
+
+    starts: tuple[float, ...] = STARTS
+    speeds: int = 21
+    steps: int = 41
+
+
+SEARCH = Search()
 
 
 def stumpff(z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -155,55 +170,87 @@ def ladder() -> np.ndarray:
 
 
 def link(
-    u: np.ndarray, measured: np.ndarray, sigma: float, sectors: tuple[Sector, Sector]
+    u: np.ndarray,
+    measured: np.ndarray,
+    sigma: float,
+    sectors: tuple[Sector, Sector],
+    limit: float = 4.0,
+    search: Search = SEARCH,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Least chi-square of an allowed orbit for each pair, infinite where none is found, and its [1 / distance, speed].
 
-    u is [pair, sector, axis], measured [pair, 4] in arcsec a day. Each radial speed of a fixed ladder gets its own
-    best distance; the best of those start the fit of both."""
+    u is [pair, sector, axis], measured [pair, 4] in arcsec a day. Over a short arc the orbit of least chi-square is
+    often one the limits refuse, while allowed ones lie beside it under the level. So each of a row of radial speeds
+    gets its own best distance, the distances about it that can stay under twice the root of the limit are all tried,
+    and finer grids about the best allowed one follow."""
 
     def chi(x: np.ndarray, lines: np.ndarray, rates: np.ndarray) -> np.ndarray:
         return (motions(x, lines, sectors) - rates) / sigma
 
     def bounded(x: np.ndarray) -> np.ndarray:
-        dt = sectors[1].times[sectors[1].middle] - sectors[0].times[sectors[0].middle]
         inverse = np.clip(x[..., 0], 1.0 / FAR, 1.0 / NEAR)
         # the heliocentric distance is an au more or less, which the margin of 5 percent covers
-        speed = 1.05 * np.sqrt(2.0 * GM * inverse)
-        return np.stack([inverse, np.clip(x[..., 1], np.maximum(-speed, (NEAR - 1.0 / inverse) / dt), speed)], -1)
+        fastest = 1.05 * np.sqrt(2.0 * GM * inverse)
+        return np.stack([inverse, np.clip(x[..., 1], -fastest, fastest)], -1)
 
     n = len(u)
-    start = ladder()
-    x = np.broadcast_to(start, (n, *start.shape)).copy()
-    lines, rates = (
-        np.broadcast_to(u[:, None], (n, len(start), 2, 3)),
-        np.broadcast_to(measured[:, None], (n, len(start), 4)),
-    )
-    x = bounded(x)
     best, where = np.full(n, np.inf), np.full((n, 2), np.nan)
 
-    def keep(x: np.ndarray, miss: np.ndarray) -> None:
+    def keep(x: np.ndarray) -> np.ndarray:
+        """Try starts [pair, start, 2] and hold the best allowed one; returns their misfits."""
+        shape = (n, x.shape[1])
+        lines = np.broadcast_to(u[:, None], (*shape, 2, 3))
+        miss = chi(x, lines, np.broadcast_to(measured[:, None], (*shape, 4)))
         r, v, *_ = orbit(x, lines, sectors)
         score = np.where(allowed(r, v), (miss * miss).sum(-1), np.inf)
+        score = np.where(np.isfinite(score), score, np.inf)
         at = score.argmin(1)
         low = score[np.arange(n), at]
         better = low < best
         best[better], where[better] = low[better], x[np.arange(n), at][better]
+        return miss
 
-    step = np.array([1e-6, 1e-7])
-    for both in (False,) * 4 + (True,) * 6:
-        miss = chi(x, lines, rates)
-        keep(x, miss)
-        slopes = np.stack([(chi(x + step * e, lines, rates) - miss) / step[k] for k, e in enumerate(np.eye(2))], -1)
-        if both:
-            normal = np.einsum("...ki,...kj->...ij", slopes, slopes)
-            scale = np.sqrt(np.einsum("...ii->...i", normal)) + 1e-300
-            normal = normal / (scale[..., None] * scale[..., None, :]) + 1e-9 * np.eye(2)
-            pull = np.einsum("...ki,...k->...i", slopes, miss) / scale
-            move = np.linalg.solve(normal, pull[..., None])[..., 0] / scale
-        else:
-            move = np.zeros_like(x)
-            move[..., 0] = (slopes[..., 0] * miss).sum(-1) / (slopes[..., 0] ** 2).sum(-1)
+    # one best distance for each distance of the ladder and each speed, by Newton steps in the inverse distance
+    share = np.linspace(-1.0, 1.0, search.speeds)
+    start = np.array([(1.0 / d, f * np.sqrt(2.0 * GM / d)) for d in search.starts for f in share])
+    x = bounded(np.broadcast_to(start, (n, *start.shape)).copy())
+    step = np.array([1e-6, 0.0])
+    for _ in range(5):
+        miss = keep(x)
+        slope = (keep(x + step) - miss) / step[0]
+        steep = np.maximum((slope * slope).sum(-1), 1e-300)
+        move = np.zeros_like(x)
+        move[..., 0] = (slope * miss).sum(-1) / steep
         x = bounded(x - np.nan_to_num(move))
-    keep(x, chi(x, lines, rates))
+    # the best start of each speed, and the distances about it that can hold an allowed orbit under the limit
+    miss = keep(x)
+    cost = np.nan_to_num((miss * miss).sum(-1), nan=np.inf).reshape(n, len(search.starts), search.speeds)
+    pick = cost.argmin(1)
+    grid = x.reshape(n, len(search.starts), search.speeds, 2)
+    line = np.take_along_axis(grid, pick[:, None, :, None], axis=1)[:, 0]
+    width = np.take_along_axis(np.sqrt(steep).reshape(cost.shape), pick[:, None], axis=1)[:, 0]
+    spread = np.minimum(2.0 * np.sqrt(limit) / width, 0.02)
+    across = np.linspace(-1.0, 1.0, search.steps)
+    near = np.repeat(line[:, :, None], search.steps, axis=2)
+    near[..., 0] += spread[..., None] * across
+    keep(bounded(near.reshape(n, -1, 2)))
+    # finer grids about the best allowed orbit
+    size = np.stack([np.median(spread, axis=1) * (across[1] - across[0]), 0.001 * np.ones(n)], -1)
+    size[:, 1] = np.nan_to_num(np.sqrt(2.0 * GM * where[:, 0]), nan=0.0) * (share[1] - share[0])
+    offsets = np.stack(np.meshgrid(np.linspace(-1, 1, 9), np.linspace(-1, 1, 9), indexing="ij"), -1).reshape(-1, 2)
+    for _ in range(5):
+        center = np.where(np.isfinite(where), where, 1.0 / FAR)
+        keep(bounded(center[:, None] + size[:, None] * offsets))
+        size = size * 0.4
+    # Newton steps in both from there, which end at the least misfit where that orbit is allowed
+    x = np.where(np.isfinite(where), where, 1.0 / FAR)[:, None]
+    for _ in range(6):
+        miss = keep(x)
+        slopes = np.stack([(keep(x + d) - miss) / d.sum() for d in np.diag([1e-6, 1e-7])], -1)
+        normal = np.einsum("...ki,...kj->...ij", slopes, slopes)
+        scale = np.sqrt(np.einsum("...ii->...i", normal)) + 1e-300
+        normal = normal / (scale[..., None] * scale[..., None, :]) + 1e-9 * np.eye(2)
+        pull = np.einsum("...ki,...k->...i", slopes, miss) / scale
+        x = bounded(x - np.nan_to_num(np.linalg.solve(normal, pull[..., None])[..., 0] / scale))
+    keep(x)
     return best, where
