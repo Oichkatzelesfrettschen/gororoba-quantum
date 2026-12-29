@@ -557,3 +557,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Sources gate module pairs](sources-gate-module-pairs/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on three scripts moved to a mypy process of their own and the REBOUND probe of the orbit state test |
 | [Core shard step limit](core-shard-step-limit/record.md) | agy Helium medium, DeepSeek V4.1 Flash high on the resolved head, on the 12-minute step limit of the two shards of the scheduled workflow |
 | [Replayed record bindings](replayed-record-bindings/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on eight TESS records bound to the runner image and six TESS and spectra records declared exempt |
+| [Idle-neighbor record binding](idle-neighbor-record-binding/record.md) | agy Neon high, DeepSeek V4.1 Flash high, on one IQM analysis record bound to the runner image |

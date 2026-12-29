@@ -55,6 +55,8 @@ bind core-637 '"$PYTHON" -B -W error scripts/iqm_signed_probe.py analyze results
 
 bind core-641 '"$PYTHON" -B -W error scripts/iqm_cancellation_probe.py analyze results/iqm/runs/2026-10-23T073147Z-garnet-kernel-cancellation-probe-cancellation --out results/iqm/kernel_cancellation_probe_analysis-runner-image.json'
 
+bind core-iqm-idle-neighbor-result '"$PYTHON" -B -W error scripts/iqm_idle_neighbor_case.py analyze results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b > results/iqm/idle_neighbor_analysis.json'
+
 bind core-684 '"$PYTHON" -B -W error scripts/iqm_idle_schedule_probe.py analyze results/iqm/runs/2026-10-25T003916Z-garnet-idle-schedule-train-readout-probe --out results/iqm/idle_schedule_probe_analysis-runner-image.json'
 
 bind core-643 '"$PYTHON" -B -W error scripts/iqm_signed_resolve.py analyze results/iqm/runs/2026-10-23T073222Z-garnet-signed-kernel-null-retest-probe-0 results/iqm/runs/2026-10-23T073227Z-garnet-signed-kernel-null-retest-calibrate --out results/iqm/signed_kernel_null_retest_analysis.json'
@@ -158,8 +160,6 @@ sector.write_json(out / \"displaced-reading.json\", {\"sectors\": sector.displac
 "'
 
 # The campaign `--out` writes a fresh directory and refuses different bytes under an existing one.
-bind core-iqm-idle-neighbor-result '"$PYTHON" -B -W error scripts/iqm_idle_neighbor_case.py analyze results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b > results/iqm/idle_neighbor_analysis.json'
-
 bind core-quantum-experiment-cases "PYTHONHASHSEED=0 \"\$PYTHON\" -B -W error scripts/experiment_cases.py --out $successor --tuna-shots 1575 --qx-shots 1575 --photonic-samples 1575 --photonic-shots 3150 --execution-seconds 300 --photonic-credits 1.00315"
 
 # `add` binds every record or none: it refuses a path set that leaves a bound record out, so the retired
