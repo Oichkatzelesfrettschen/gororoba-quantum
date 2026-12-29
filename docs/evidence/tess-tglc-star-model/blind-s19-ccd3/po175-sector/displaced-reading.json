@@ -1,0 +1,31 @@
+{
+ "sectors": {
+  "59": {
+   "edge": 30,
+   "maps": 64,
+   "neighbors_max": 8,
+   "neighbors_median": 5.0,
+   "neighbors_min": 3,
+   "overlap_target": 4,
+   "pass_both": 2
+  },
+  "73": {
+   "edge": 26,
+   "maps": 64,
+   "neighbors_max": 8,
+   "neighbors_median": 5.0,
+   "neighbors_min": 3,
+   "overlap_target": 4,
+   "pass_both": 3
+  },
+  "86": {
+   "edge": 32,
+   "maps": 64,
+   "neighbors_max": 27,
+   "neighbors_median": 18.0,
+   "neighbors_min": 11,
+   "overlap_target": 16,
+   "pass_both": 2
+  }
+ }
+}

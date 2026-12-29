@@ -1,0 +1,18 @@
+{
+ "schema": "anu-qrng-draw-v1",
+ "source": "https://api.quantumnumbers.anu.edu.au?length=8&type=uint16",
+ "retrieved_utc": "2026-12-28T174545Z",
+ "raw": "{\"success\": true, \"type\": \"uint16\", \"length\": \"8\", \"data\": [5593, 36581, 10745, 57552, 60677, 32319, 46697, 1292]}",
+ "raw_sha256": "2757630eb500c27d16a00956dfac4addfe0041d659c989fdd1827cdc974d6a94",
+ "type": "uint16",
+ "values": [
+  5593,
+  36581,
+  10745,
+  57552,
+  60677,
+  32319,
+  46697,
+  1292
+ ]
+}

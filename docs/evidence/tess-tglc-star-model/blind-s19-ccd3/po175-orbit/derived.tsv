@@ -1,0 +1,120 @@
+name	value
+a_au change	0.002806
+a_au change over ZTF error	1.004
+a_au error ratio	1.309
+a_au JPL less ZTF over ZTF error	0.2806
+a_au A less B over error, ZTF	-0.003228
+a_au A less B over error, ZTF+PS1	-0.004566
+e change	0.0001346
+e change over ZTF error	1.687
+e error ratio	5.134
+e JPL less ZTF over ZTF error	0.2028
+e A less B over error, ZTF	-0.003911
+e A less B over error, ZTF+PS1	0.01788
+i_deg change	-4.719e-05
+i_deg change over ZTF error	-0.6847
+i_deg error ratio	4.668
+i_deg JPL less ZTF over ZTF error	0.6834
+i_deg A less B over error, ZTF	-0.001607
+i_deg A less B over error, ZTF+PS1	-0.01992
+node_deg change	0.0004764
+node_deg change over ZTF error	0.7242
+node_deg error ratio	3.429
+node_deg JPL less ZTF over ZTF error	-0.6267
+node_deg A less B over error, ZTF	0.001779
+node_deg A less B over error, ZTF+PS1	0.01539
+peri_deg change	-0.004501
+peri_deg change over ZTF error	-0.178
+peri_deg error ratio	1.298
+peri_deg JPL less ZTF over ZTF error	-0.2023
+peri_deg A less B over error, ZTF	0.00225
+peri_deg A less B over error, ZTF+PS1	0.008252
+anomaly_deg change	0.01878
+anomaly_deg change over ZTF error	0.7541
+anomaly_deg error ratio	1.263
+anomaly_deg JPL less ZTF over ZTF error	0.2826
+anomaly_deg A less B over error, ZTF	-0.003616
+anomaly_deg A less B over error, ZTF+PS1	-0.006378
+q_au change	-0.003073
+q_au change over ZTF error	-0.9621
+q_au error ratio	2.03
+q_au JPL less ZTF over ZTF error	0.008966
+q_au A less B over error, ZTF	0.001528
+q_au A less B over error, ZTF+PS1	-0.01283
+g-r	1.138
+g-r error	0.2765
+r-i	0.281
+r-i error	0.1751
+i-z	0.408
+i-z error	0.1479
+control mean east, all seasons	0.003167
+control mean north, all seasons	0.1575
+control chi-square, all seasons	29.62
+control values, all seasons	12
+control floor arcsec, all seasons	0.1653
+control mean east, 2010 to 2014	-0.0034
+control mean north, 2010 to 2014	0.0224
+control chi-square, 2010 to 2014	9.741
+control values, 2010 to 2014	10
+control floor arcsec, 2010 to 2014	0
+control largest term, season	2012
+control largest term, chi-square	1.252
+floored joint chi-square	93.18
+a_au floored joint value	41.39677113
+a_au floored error ratio	1.309
+e floored joint value	0.1093838665
+e floored error ratio	5.134
+i_deg floored joint value	17.75645105
+i_deg floored error ratio	4.668
+node_deg floored joint value	325.9220781
+node_deg floored error ratio	3.429
+peri_deg floored joint value	190.3392144
+peri_deg floored error ratio	1.298
+anomaly_deg floored joint value	289.3550413
+anomaly_deg floored error ratio	1.263
+q_au floored joint value	36.86863225
+q_au floored error ratio	2.03
+exact less daily track east	-0.08493
+exact less daily track north	0.2037
+a_au night-weighted error ratio	1.572
+e night-weighted error ratio	6.078
+i_deg night-weighted error ratio	6.277
+node_deg night-weighted error ratio	3.89
+peri_deg night-weighted error ratio	1.524
+anomaly_deg night-weighted error ratio	1.502
+q_au night-weighted error ratio	2.389
+night-weighted ZTF major axis 2010.0	2.042
+night-weighted ZTF minor axis 2010.0	0.3059
+ZTF nights	20
+ZTF pairs within a night	32
+ZTF residual correlation within a night, east	-0.2942
+ZTF residual correlation within a night, north	-0.2977
+a_au first-run floor error ratio	1.19
+e first-run floor error ratio	4.542
+i_deg first-run floor error ratio	3.348
+node_deg first-run floor error ratio	2.787
+peri_deg first-run floor error ratio	1.18
+anomaly_deg first-run floor error ratio	1.148
+q_au first-run floor error ratio	1.843
+a_au first-run factor error ratio	1.302
+e first-run factor error ratio	5.094
+i_deg first-run factor error ratio	4.599
+node_deg first-run factor error ratio	3.401
+peri_deg first-run factor error ratio	1.291
+anomaly_deg first-run factor error ratio	1.256
+q_au first-run factor error ratio	2.019
+epoch-corrected joint chi-square	94.13
+a_au epoch-corrected change over joint error	0.1212
+a_au epoch-corrected error ratio	1.309
+e epoch-corrected change over joint error	0.188
+e epoch-corrected error ratio	5.134
+i_deg epoch-corrected change over joint error	-0.2605
+i_deg epoch-corrected error ratio	4.668
+node_deg epoch-corrected change over joint error	0.2166
+node_deg epoch-corrected error ratio	3.429
+peri_deg epoch-corrected change over joint error	-0.1103
+peri_deg epoch-corrected error ratio	1.298
+anomaly_deg epoch-corrected change over joint error	0.1188
+anomaly_deg epoch-corrected error ratio	1.263
+q_au epoch-corrected change over joint error	0.06958
+q_au epoch-corrected error ratio	2.03
