@@ -1,6 +1,6 @@
 # Does a pulse on a neighbor during a gate send QB8 to level 2?
 
-Status: proposal. No job is approved. Each job waits for the owner's approval of the digest of `cases.json`.
+Status: run on 2026-12-29 with the owner's approval; see [the result](RESULT.md).
 
 ## Where the question comes from
 

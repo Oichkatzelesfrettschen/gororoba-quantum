@@ -18,3 +18,5 @@ Errors are the spread between the cells. For QB16 with QB20 the trains without g
 - **One leaf of each star stands out**, so the cause is not common to all neighbors.
 
 Two mechanisms give the gap: the center sits in level 2 while the leaf fell to 0, or the last pulse of the center fails when the leaf fell. The shots do not part them. The [case](../../../results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md) does.
+
+**Tested on 2026-12-29:** the pattern recurs on QB8 and is larger when QB9 stays in 1 through the gate ([result](../../../results/iqm/proposals/idle-neighbor-level2-garnet/RESULT.md)).

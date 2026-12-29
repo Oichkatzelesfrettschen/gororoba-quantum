@@ -1,0 +1,18 @@
+{
+ "approval": "Send both jobs (Recommended)",
+ "body_sha256": "7ee826125437c1244b2fcef7c7d6c73d48a6d690f24370d25c1c52efeaa3fac4",
+ "cases_sha256": "bd10cf459b47d2ab63a1907f6dc33bda7d833a21b16523ffda111c403154ef7a",
+ "credit_before": {
+  "currentBalance": "7.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 6.719,
+ "job": "neighbor-b",
+ "job_id": "01a2c088-e0ca-753c-918b-3309405da0ba",
+ "max_credits": 5.0,
+ "price_per_second": 0.5,
+ "qc": "garnet",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-29T06:42:05Z",
+ "wire_sha256": "9172dba08884f88eef42e9c87e48d804917f99a33863984afd3d196fe0617f1e"
+}
