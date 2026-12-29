@@ -266,10 +266,10 @@ def _record(
         f'source_csv = "{source}"',
         f'source_sha256 = "{digest}"',
         f"source_size_bytes = {len(data)}",
-        f"original_header = {json.dumps(header)}",
+        f"original_header = {json.dumps(header, ensure_ascii=False)}",
     ]
     if with_rows:
-        lines.append(f"rows = {json.dumps(rows)}")
+        lines.append(f"rows = {json.dumps(rows, ensure_ascii=False)}")
     return "\n".join(lines) + "\n"
 
 
@@ -433,12 +433,16 @@ def self_test() -> int:
                 b"a,b,c\n# note\n1,,3\n4,5\n",
             ),
             "headless": ([], [["# note", ""], ["a", "b"], ["1", "2"]], b"# note\na,b\n1,2\n"),
-            "spaced": (["a", "b c"], [["1", "x y"], ["p,q", "r s"]], b'a,"b c"\n1,"x y"\n"p,q","r s"\n'),
-            # A comment line keeps its quote marks; a comment row of two cells and a cell that is no comment are quoted.
+            "spaced": (
+                ["a", "b c"],
+                [["1", "x y"], ["p,q", "r s"], ['# "z"']],
+                b'a,"b c"\n1,"x y"\n"p,q","r s"\n"# ""z"""\n',
+            ),
+            # A comment line keeps its quote marks; a comment row of two cells and other text are quoted.
             "comments": (
                 ['# a "b"'],
-                [['# c "d", e', ""], ['# f "g"', "1"], ['h "i"', ""]],
-                b'# a "b"\n# c "d", e\n"# f ""g""",1\n"h ""i"""\n',
+                [['# c "d", e', ""], ['# f "g"', "1"], ['h "i"', ""], [' # "j"', ""]],
+                b'# a "b"\n# c "d", e\n"# f ""g""",1\n"h ""i"""\n" # ""j"""\n',
             ),
         }
         dialects = root / "dialects"
@@ -457,7 +461,7 @@ def self_test() -> int:
                 if encode(head, body, d[0], ragged=d[1], headless=d[2], spaced=d[3], comments=d[4]) == pinned
             ]
             # Without a space in any cell the spaced rendering is the plain one, and without a comment line that holds a
-            # quote or a comma the comments rendering is the ragged one.
+            # quote, a comma or a line break the comments rendering is the ragged one.
             expected = [dialect, *{"plain": DIALECTS[4:5], "blank": DIALECTS[5:]}.get(name, ())]
             _check(matches == expected, (name, matches))
         _expect_failure(dialects, ["plain", "absent"], "no record for")
