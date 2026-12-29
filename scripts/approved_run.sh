@@ -79,6 +79,7 @@ fi
 runner=live_run.py
 if [ "$1" = --kingston-series ]; then
     [ -n "$check" ] || usage
+    export PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=error
     runner=kingston_series.py
     attempts=1
 fi

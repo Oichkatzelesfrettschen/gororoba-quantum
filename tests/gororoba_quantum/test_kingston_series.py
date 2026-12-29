@@ -138,7 +138,10 @@ def test_per_window_counts() -> None:
         "tamper",
         "concurrent",
         "lag",
+        "extra",
+        "drain",
         "busy",
+        "expired",
     ],
 )
 def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
@@ -154,14 +157,20 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
     events: list[str] = []
     marker = ledger / "ibm-kingston-reserved.json"
 
+    reads = 0
+
     def usage() -> dict[str, Any]:
+        nonlocal reads
+        reads += 1
+        if fault == "expired" and reads == 2:
+            monkeypatch.setattr(series, "datetime", NS(now=lambda tz: start + timedelta(hours=2)))
         return dict(
             instance_id="unit-test",
             usage_limit_seconds=600,
             usage_limit_reached=False,
             usage_remaining_seconds=129
-            if fault == "quota" and events
-            else 140 - (0 if fault == "lag" else events.count("settled") * 5),
+            if fault == "quota" and events or fault == "drain" and reads == 4
+            else 140 - (0 if fault == "lag" else events.count("settled") * (6 if fault == "extra" else 5)),
         )
 
     def pending(limit: int, pending: bool, instance: str) -> list[Any]:
@@ -175,11 +184,13 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
         health={"lower": 0.02, "upper": 0.03},
     )
     monkeypatch.setattr(series, "PLAN", series.sha(b"manifest"))
-    binding = dict(
+    binding: dict[str, Any] = dict(
         policy=series.POLICY,
         plan_sha256=series.PLAN,
         target=target,
         source=series.source_hashes(),
+        dependencies=series.client_versions(),
+        shot_loop_seconds=20.810596352,
         qpy_sha256=series.sha(b"templates"),
     )
     for folder in (dry, owner, run):
@@ -249,8 +260,9 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
     monkeypatch.setattr(series, "receipt", settle)
     record: dict[str, Any] = dict(binding=binding, budget={"remaining": 140})
     plan = {"pubs": [{"pub_name": str(j)} for j in range(1136)], "sources": []}
+    bank = series.CircuitBank({}, object())
     if fault == "none":
-        series.execute(service, {}, plan, record, run, args)
+        series.execute(service, bank, plan, record, run, args)
         _expect(marker.exists(), "early release")
         monkeypatch.setattr(series, "audit_archive", lambda task: True)
         monkeypatch.setattr(series.parallel, "ordered_map", lambda fn, seq: [fn(item) for item in seq])
@@ -276,9 +288,10 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
         _expect(len({r["tags"][-1] for r in record["submission"]["jobs"]}) == 8, "reused tags")
     else:
         with pytest.raises((kw.Refusal, TimeoutError)):
-            series.execute(service, {}, plan, record, run, args)
+            series.execute(service, bank, plan, record, run, args)
         _expect(
-            events.count("send") == int(fault not in {"replay", "prior", "changed", "plan", "uppercase", "busy"}),
+            events.count("send")
+            == int(fault not in {"replay", "prior", "changed", "plan", "uppercase", "busy", "expired"}),
             "unexpected send count",
         )
         if events:
@@ -295,6 +308,16 @@ def test_phase_branches() -> None:
             axes[f"b0-n{depth}"] = {"x": magnitude * math.cos(theta), "y": magnitude * math.sin(theta)}
         return kw.phase_diagnostic(axes, {k: dict(x=n, y=n) for k in axes}, 0)
 
+    def nonlinear(depth: int) -> dict[str, float]:
+        theta = -0.01 * depth - math.pi * depth**2 / 96
+        return {"x": 0.92 * math.cos(theta), "y": 0.92 * math.sin(theta)}
+
+    axes = {f"b0-n{d}": nonlinear(d) for d in (0, 1, 4, 16)}
+    alias = kw.phase_diagnostic(axes, {key: dict(x=512, y=512) for key in axes}, 0)
+    _expect(
+        alias["status"] == "conditional only" and alias["radians_per_cz"] + alias["radius"] < -0.07,
+        "nonlinear alias must stay conditional",
+    )
     for theta in (-0.14, -0.14 + math.pi / 2, 0.14):
         _expect(abs(measure(theta)["radians_per_cz"] - theta) < 1e-12, "failed slope recovery")
         _expect("radians_per_cz" not in measure(theta, offset=math.pi), "long residual")
@@ -426,10 +449,17 @@ def test_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def read() -> dict[str, Any]:
         return series.receipt(service, tmp_path, entry, circuits, block, sources, dict(calibration=start), None)
 
-    _expect(read()["minimum_correct"] == 512 and entry["final_charge"] == "4.0", "classified receipt")
+    evidence = read()
+    _expect(evidence["minimum_correct"] == 512 and entry["final_charge"] == "4.0", "classified receipt")
     _expect(len(entry["raw"]["files"]) == 143, "incomplete archive")
-    entry["receipt"] = dict(charge=4)
-    _expect(series.audit_archive((tmp_path, entry)), "raw archive")
+    entry["receipt"] = evidence
+    _expect(series.audit_archive((tmp_path, entry, start, None)), "raw archive")
+    with pytest.raises(kw.Refusal, match="archived timing"):
+        series.audit_archive((tmp_path, entry | {"receipt": entry["receipt"] | {"width": 3.5}}, start, None))
+    with pytest.raises(kw.Refusal, match="chronology"):
+        series.audit_archive((tmp_path, entry, start, stop))
+    with pytest.raises(kw.Refusal, match="archived settings"):
+        series.audit_archive((tmp_path, entry | {"options_sha256": ""}, start, None))
     execution.rep_delay = 0.1
     with pytest.raises(kw.Refusal, match="executor settings"):
         read()
@@ -445,9 +475,17 @@ def test_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     program.items.reverse()
     with pytest.raises(kw.Refusal, match="order"):
         read()
-    (tmp_path / entry["raw"]["directory"] / "result_metadata.json").write_text("{}")
+    directory = tmp_path / entry["raw"]["directory"]
+    changed = json.dumps(metrics | {"extra": 1}).encode()
+    (directory / entry["metrics"]).write_bytes(changed)
+    index = json.loads((directory / "index.json").read_bytes())
+    index["metrics_sha256"][index["metrics"].index(entry["metrics"])] = series.sha(changed)
+    (directory / "index.json").write_text(json.dumps(index))
+    with pytest.raises(kw.Refusal, match="metrics digest"):
+        series.audit_archive((tmp_path, entry, start, None))
+    (directory / "result_metadata.json").write_text("{}")
     with pytest.raises(kw.Refusal, match="raw digest"):
-        series.audit_archive((tmp_path, entry))
+        series.audit_archive((tmp_path, entry, start, None))
 
 
 def test_wrapped_sign() -> None:
@@ -477,3 +515,113 @@ def test_wire_options() -> None:
         with pytest.raises(kw.Refusal, match="wire settings"):
             series.executor_inputs(job)
         opts[name] = not opts[name]
+
+
+def test_refresh_reuses_only_static_support(monkeypatch: pytest.MonkeyPatch) -> None:
+    import live_run as live
+    import qpu_planning
+
+    probe = object()
+    bank = series.CircuitBank({}, probe)
+    versions = iter([1, 2, 3, 4, 5])
+    config = NS(rep_delay_range=[0, 0.001])
+    seen: list[int] = []
+
+    def snapshot(*args: Any) -> Any:
+        version = next(versions)
+        backend = NS(name=kw.BACKEND, target=version, configuration=lambda: config)
+        return NS(
+            operational=True,
+            status_msg="active",
+            backend=backend,
+            properties=version,
+            calibration=datetime.now(UTC).isoformat(),
+        )
+
+    def violations(q: Any, snap: Any) -> list[str]:
+        _expect(q is probe, "rebuilt static probe")
+        seen.append(snap.properties)
+        return ["excluded"] if snap.properties == 3 else []
+
+    monkeypatch.setattr(live, "take_snapshot", snapshot)
+    monkeypatch.setattr(live, "compiled_violations", violations)
+    monkeypatch.setattr(live, "check_target_matches_properties", lambda *args: None)
+    monkeypatch.setattr(live, "calibration_values", lambda circuits, target, props: [target, props])
+    monkeypatch.setattr(live, "_instance_hash", lambda service: "test")
+    monkeypatch.setattr(kw, "screen", lambda props, sources: {"version": props})
+    monkeypatch.setattr(qpu_planning, "repetition_delay", lambda backend, delay: delay)
+    for version in (1, 2):
+        _, target = series.fresh(None, {"sources": []}, bank)
+        _expect(target["values"] == [version, version] and target["health"]["version"] == version, "cached target")
+    with pytest.raises(kw.Refusal, match="excluded"):
+        series.fresh(None, {"sources": []}, bank)
+    _expect(seen == [1, 2, 3], "missing support check")
+    config.max_experiments = 100
+    with pytest.raises(kw.Refusal, match="capacity"):
+        series.fresh(None, {"sources": []}, bank)
+    config.max_experiments = 142
+    monkeypatch.setattr(live, "MAX_JOB_EXECUTIONS", 72703)
+    with pytest.raises(kw.Refusal, match="capacity"):
+        series.fresh(None, {"sources": []}, bank)
+
+
+def test_compiled_horizon(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    calibration = (now - timedelta(seconds=7074.195)).isoformat()
+    monkeypatch.setattr(series, "datetime", NS(now=lambda tz: now))
+    series.require_current(calibration, kw.WINDOWS)
+    backend = NS(name=kw.BACKEND, target=object())
+    service = NS(backends=lambda: [backend])
+    bank = series.CircuitBank({}, object())
+    monkeypatch.setattr(series, "fresh", lambda *args: (NS(backend=backend), {"calibration": calibration}))
+    monkeypatch.setattr(series.parallel, "ordered_map", lambda fn, seq: [0.002240712])
+    with pytest.raises(kw.Refusal, match="insufficient time"):
+        series.make_plan(service, {"reference_qpy_sha256": "test"}, bank)
+
+
+def test_remaining_time_and_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(series, "datetime", NS(now=lambda tz: now))
+    with pytest.raises(kw.Refusal, match="insufficient time"):
+        series.require_current((now - timedelta(seconds=7197.399)).isoformat(), 1, 20.810596352)
+    series.check_balance({"remaining": 128.2}, {"remaining": 126.2}, 2)
+    with pytest.raises(kw.Refusal, match="debit"):
+        series.check_balance({"remaining": 128.2}, {"remaining": 126.19}, 2)
+    for remaining, floor in [(8, 125.8), (2, 20.2), (1, 2.6)]:
+        cutoff = now - timedelta(hours=2) + timedelta(seconds=floor)
+        with pytest.raises(kw.Refusal, match="insufficient time"):
+            series.require_current(cutoff.isoformat(), remaining)
+        series.require_current((cutoff + timedelta(microseconds=1)).isoformat(), remaining)
+    with pytest.raises(kw.Refusal):
+        series.require_current((now + timedelta(seconds=1)).isoformat(), 8)
+    monkeypatch.setattr(series, "PLAN", series.sha(b"manifest"))
+    (tmp_path / "plan.json").write_bytes(b"manifest")
+    (tmp_path / "reference.qpy").write_bytes(b"bank")
+    target = dict(calibration=now.isoformat(), health=dict(lower=0.03, upper=0.04))
+    binding: dict[str, Any] = dict(
+        policy=series.POLICY,
+        source=series.source_hashes(),
+        plan_sha256=series.PLAN,
+        qpy_sha256=series.sha(b"bank"),
+        dependencies=series.client_versions(),
+        shot_loop_seconds=20.810596352,
+        target=target,
+    )
+    record = dict(state="planned", budget={"remaining": 140}, binding=binding)
+    path = tmp_path / "record.json"
+    path.write_text(json.dumps(record))
+    series.check_record(tmp_path)
+    for state in ("attempted", "accepted", "settled"):
+        submission = dict(complete=False, jobs=[dict(state=state)])
+        path.write_text(json.dumps(record | dict(state="partially_submitted", submission=submission)))
+        with pytest.raises(kw.Refusal, match="unexpected state"):
+            series.check_record(tmp_path)
+    pin = binding["dependencies"].pop("ibm-quantum-schemas")
+    path.write_text(json.dumps(record))
+    with pytest.raises(kw.Refusal, match="dependencies"):
+        series.check_record(tmp_path)
+    binding["dependencies"]["ibm-quantum-schemas"] = pin
+    target["calibration"] = (now - timedelta(hours=2)).isoformat()
+    path.write_text(json.dumps(record))
+    with pytest.raises(kw.Refusal, match="expired"):
+        series.check_record(tmp_path)
