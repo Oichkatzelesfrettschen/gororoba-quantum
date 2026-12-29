@@ -5116,6 +5116,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T174545Z.json",
    "index": 2,
    "reason": "split of the Pan-STARRS1 stars into a calibration half and a check half"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-cross-between-results.md",
+   "value": 10456,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 2,
+   "reason": "points between the members of the sector 20 stand-in grids"
   }
  ],
  "owned": [
