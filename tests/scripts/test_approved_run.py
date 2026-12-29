@@ -238,3 +238,21 @@ def test_series_requires_check_and_refuses_without_retry(tmp_path: Path) -> None
     _expect(failed.returncode == 2 and not calls, "unchecked series")
     refused, calls = _run(tmp_path, "--check", "true", "--", "--kingston-series", "design", refusals=1)
     _expect(refused.returncode == 3 and len(calls) == 2, "repeated series")
+
+
+def test_dangling_reservation(tmp_path: Path) -> None:
+    lock = tmp_path / "locks"
+    lock.mkdir()
+    (lock / "ibm-kingston-reserved.json").symlink_to("missing")
+    done, calls = _run(tmp_path, "--", "--groups", "g")
+    _expect(done.returncode == 6 and not calls, "dangling reservation")
+
+
+def test_release_only_after_check(tmp_path: Path) -> None:
+    done, calls = _run(tmp_path, "--check", 'test "$RUN" != run2', "--", "--kingston-series", "design")
+    _expect(done.returncode == 5 and len(calls) == 2, "released on failed audit")
+
+
+def test_series_release_after_success(tmp_path: Path) -> None:
+    done, calls = _run(tmp_path, "--check", "true", "--", "--kingston-series", "design")
+    _expect(done.returncode == 0 and calls[-1] == "--release-settled", "missing final settlement")

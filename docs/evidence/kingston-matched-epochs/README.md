@@ -205,7 +205,7 @@ and 18 probe programs, all at 512 shots. Total exposure is 581,632 shots.
 Five echo placements measure changes in their own contrasts. Only the
 53–39 replica supplies the primary signed probe.
 
-From the repository root, with the [pinned interpreter and thread limits](../../runbooks/python-style-and-libraries.md#kingston-circuit-archives-and-ibm-imports),
+From the repository root, with the [pinned interpreter and thread limits](../../runbooks/python-style-and-libraries.md#sequential-kingston-client),
 prepare a read-only record using the default account.
 
 ```sh
@@ -224,7 +224,8 @@ private input and output directories. The wrapper creates a second
 binding record. The fresh plan must match both records in calibration,
 used target values, circuit bank, exposure, code and dependencies.
 
-One account lock spans the series. Before sending, reserve ten seconds
+One account lock spans the series. Refuse queued or running jobs on
+the active instance at every quota read. Before sending, reserve ten seconds
 for every outstanding window and keep sixty seconds free. Require at
 least 140 seconds initially. Each settled charge plus the prior charges
 and outstanding ceilings must fit eighty seconds. A service charge
@@ -237,6 +238,15 @@ The first attempt spends both approvals and creates a persistent
 the recovery tags before each send and the identifier on acceptance.
 Read back each job independently, preserve the raw register strings
 and metrics, verify the final bill and health, then refresh quota.
+Require a remaining-time debit at least as large as the settled charge.
+A lagging debit or simultaneous rolling credit can stop the case.
+Check actual initialization and delay, measurement level, scheduler
+timing and calibration at job start and both chunk endpoints. Wait
+15 seconds after settlement before the next refresh. Seven such waits
+provide 105 seconds of pacing outside the QPU charge estimate.
+After eight settlements, record timing eligibility separately. A gap
+failure withholds time inference. Only the successful final wrapper
+check releases a settled reservation.
 A failed or interrupted series leaves the reservation in place. On
 exit 4 or 5, never retry. Under the same account lock, reconcile each
 attempt by exact run and batch tags, returned inputs, raw data and
@@ -248,8 +258,8 @@ its own case.
 The [window checks](../../../gororoba_quantum/kingston_windows.py)
 use the worst single assignment cell's eight-window probability of
 missing 461 correct shots under fixed independent errors. Above 5%
-the plan stops. The union bound across all 144 cells is reported
-separately. Measured controls must all pass in every window. Require
+the plan stops. The four-depth case also requires the union bound
+across all 144 cells and eight windows to stay at or below 5%. Measured controls must all pass in every window. Require
 one complete scalar chunk per job, each lasting 2.60 to 10 seconds,
 chronological job lifetimes and calibration age at most two hours.
 The midpoint span must reach 60 seconds, each width at most a tenth

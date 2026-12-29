@@ -383,4 +383,6 @@ preparation. The full eight-window read-only command in the
 [acquisition protocol](../evidence/kingston-matched-epochs/README.md#four-depth-sequential-acquisition)
 takes 150.69 s before the changes and 48.10 s after them on the same
 calibration. Peak RSS rises from 990,588 to 1,276,744 KiB. The target
-fingerprints match. These single observations include service latency.
+fingerprints match. These single observations include service latency. A repeat of the
+ordered comparison during concurrent disk scans takes 145.06 s with
+the same target fingerprint. The single pair cannot establish a speedup.

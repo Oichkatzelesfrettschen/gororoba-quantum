@@ -65,6 +65,8 @@ def test_clock_and_settlement() -> None:
         previous = receipts[-1]["finished"] if receipts else None
         receipts.append(kw.window(metrics, meta, at(0), previous, 5))
     _expect(kw.span(receipts) == 70, "wrong midpoint span")
+    wide = [row | {"width": 7.1} for row in receipts]
+    _expect(not series.timing(wide)["eligible"], "unqualified timing")
     with pytest.raises(kw.Refusal):
         kw.span(receipts[:-1])
     with pytest.raises(kw.Refusal):
@@ -84,19 +86,37 @@ def test_per_window_counts() -> None:
     def result(n: int) -> Any:
         return NS(data={"c": BitArray(np.full((512, 1), n, dtype=np.uint8), 6)})
 
-    sources = [dict(registers={"c": [53, 39, 54, 52, 33, 55]})] * 3
+    sources = [dict(registers={str(i): [i] * 6 for i in range(n)}) for n in (5, 4, 3)]
+    sources[2]["registers"]["2"] = [53, 39, 54, 52, 33, 55]
     block = [dict(family="probe", pair=f"b{b}-n{d}", arm=a) for b in [0, 1] for d in [0, 1, 4, 16] for a in "xy"]
-    results = [result(2 * int(row["pair"][1])) for row in block]
-    block.extend([dict(family="echo", pair="readout", arm="0")] * 126)
-    results.extend([result(0)] * 126)
+    block.extend([dict(family="echo", pair="science", arm="off")] * 120)
+    block.extend(dict(family=f, pair="readout", arm=str(bit)) for f in ["echo", "angle", "probe"] for bit in (0, 1))
+    results = []
+    for row in block:
+        count = {"echo": 5, "angle": 4, "probe": 3}[row["family"]]
+        value = 2 * int(row["pair"][1]) if row["pair"].startswith("b") else 63 * int(row["arm"] == "1")
+        results.append(NS(data={str(i): result(value).data["c"] for i in range(count)}))
     evidence = kw.check_counts(block, sources, results)
     _expect(evidence["conditional_axes"]["b1-n1"]["x"] == -1, "missing odd CZ correction")
+    for index, update, reason in [
+        (0, block[1], "duplicate"),
+        (-6, dict(pair="science"), "coverage"),
+        (-1, dict(arm="2"), "identity"),
+    ]:
+        bad = block.copy()
+        bad[index] = block[index] | update
+        with pytest.raises(kw.Refusal, match=reason):
+            kw.check_counts(bad, sources, results)
+    results[-1].data["0"].array[:, 0] = 0
     with pytest.raises(kw.Refusal, match="assignment"):
-        kw.check_counts(block, sources, results[:-1] + [result(4)])
+        kw.check_counts(block, sources, results)
+    results[-1].data["0"].array[:, 0] = 63
+    results[0].data["2"].array[:, 0] = 2
     with pytest.raises(kw.Refusal, match="partner"):
-        kw.check_counts(block, sources, [result(2), *results[1:]])
+        kw.check_counts(block, sources, results)
     for r in results[:2]:
-        r.data["c"].array[:256, 0] = 1
+        r.data["2"].array[:, 0] = 0
+        r.data["2"].array[:256, 0] = 1
     with pytest.raises(kw.Refusal, match="visibility"):
         kw.check_counts(block, sources, results)
 
@@ -116,11 +136,14 @@ def test_per_window_counts() -> None:
         "plan",
         "uppercase",
         "tamper",
+        "concurrent",
+        "lag",
     ],
 )
 def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     import live_run as live
 
+    monkeypatch.setattr(series.time, "sleep", lambda seconds: None)
     ledger = tmp_path / "ledger"
     ledger.mkdir()
     run = tmp_path / "series"
@@ -135,17 +158,31 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
             instance_id="unit-test",
             usage_limit_seconds=600,
             usage_limit_reached=False,
-            usage_remaining_seconds=129 if fault == "quota" and events else 140,
+            usage_remaining_seconds=129
+            if fault == "quota" and events
+            else 140 - (0 if fault == "lag" else events.count("settled") * 5),
         )
 
-    service = NS(active_instance=lambda: "unit-test", usage=usage)
+    def pending(limit: int, pending: bool, instance: str) -> list[Any]:
+        _expect(limit == 1 and pending and instance == "unit-test", "wrong instance query")
+        return [object()] if fault == "concurrent" and events else []
+
+    service = NS(active_instance=lambda: "unit-test", usage=usage, jobs=pending)
     target = dict(
-        instance_sha256_12=live._instance_hash(service), calibration=start.isoformat(), health={"lower": 0.02}
+        instance_sha256_12=live._instance_hash(service),
+        calibration=start.isoformat(),
+        health={"lower": 0.02, "upper": 0.03},
     )
     monkeypatch.setattr(series, "PLAN", series.sha(b"manifest"))
-    binding = dict(target=target, source=series.source_hashes(), qpy_sha256=series.sha(b"templates"))
-    for folder in (dry, owner):
-        folder.mkdir()
+    binding = dict(
+        policy=series.POLICY,
+        plan_sha256=series.PLAN,
+        target=target,
+        source=series.source_hashes(),
+        qpy_sha256=series.sha(b"templates"),
+    )
+    for folder in (dry, owner, run):
+        folder.mkdir(exist_ok=True)
         (folder / "plan.json").write_bytes(b"manifest")
         (folder / "reference.qpy").write_bytes(b"templates")
         (folder / "record.json").write_text(json.dumps(dict(state="planned", binding=binding, started=folder.name)))
@@ -199,10 +236,13 @@ def test_serial_dispatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault:
         )
 
     monkeypatch.setattr(series, "receipt", settle)
-    record: dict[str, Any] = dict(binding=binding)
+    record: dict[str, Any] = dict(binding=binding, budget={"remaining": 140})
     plan = {"pubs": [{"pub_name": str(j)} for j in range(1136)], "sources": []}
     if fault == "none":
         series.execute(service, {}, plan, record, run, args)
+        _expect(marker.exists(), "early release")
+        series.check_record(run)
+        series.release(run)
         _expect(events == ["send", "settled"] * 8 and not marker.exists(), "wrong order")
         _expect(record["submission"]["complete"] and record["submission"]["charge_seconds"] == 40, "wrong charge")
         _expect(len({r["tags"][-1] for r in record["submission"]["jobs"]}) == 8, "reused tags")
@@ -318,7 +358,14 @@ def test_receipt(tmp_path: Path) -> None:
                     pair, arm, value = f"b{bit}-n{depth}", "xy"[i % 2], 2 * bit
             block.append(dict(pub_name=q.name, family=family, pair=pair, arm=arm))
             data = {name: BitArray(np.full((512, 1), value, dtype=np.uint8), 6) for name in regs}
-            result.append(NS(data=data, metadata=dict(circuit_metadata=q.metadata)))
+            result.append(
+                NS(
+                    data=data,
+                    metadata=dict(
+                        circuit_metadata=q.metadata, compilation={"scheduler_timing": {"circuit_duration": 100}}
+                    ),
+                )
+            )
     post = dict(
         options=opts,
         shots=512,
@@ -326,25 +373,53 @@ def test_receipt(tmp_path: Path) -> None:
         meas_type="classified",
         circuits_metadata=[q.metadata for q in circuits],
     )
-    program = NS(passthrough_data=dict(post_processor=post), items=[CircuitItem(q) for q in circuits], shots=512)
+    program = NS(
+        meas_level="classified",
+        passthrough_data=dict(post_processor=post),
+        items=[CircuitItem(q) for q in circuits],
+        shots=512,
+    )
+    execution = NS(init_qubits=True, rep_delay=kw.DELAY, stretch_values=False)
+    backend = NS(name=kw.BACKEND, properties=lambda refresh, datetime: NS(last_update_date=t))
     job = NS(
         job_id=lambda: entry["job_id"],
-        backend=lambda: NS(name=kw.BACKEND),
+        backend=lambda: backend,
         tags=tags,
         result=lambda timeout: result,
         status=lambda: "DONE",
         properties=lambda: NS(last_update_date=t),
         metrics=lambda: metrics,
-        usage=lambda partial: 4,
-        inputs=dict(quantum_program=program),
+        usage=lambda partial: 4.0,
+        inputs=dict(quantum_program=program, options=NS(execution=execution, experimental={})),
     )
     service = NS(job=lambda ident: job)
 
     def read() -> dict[str, Any]:
         return series.receipt(service, tmp_path, entry, circuits, block, sources, dict(calibration=start), None)
 
-    _expect(read()["minimum_correct"] == 512 and entry["final_charge"] == "4", "classified receipt")
+    _expect(read()["minimum_correct"] == 512 and entry["final_charge"] == "4.0", "classified receipt")
     _expect(len(entry["raw"]["files"]) == 143, "incomplete archive")
+    execution.rep_delay = 0.1
+    with pytest.raises(kw.Refusal, match="executor settings"):
+        read()
+    execution.rep_delay = kw.DELAY
+    program.meas_level = "kerneled"
+    with pytest.raises(kw.Refusal, match="measurement level"):
+        read()
+    program.meas_level = "classified"
+    backend.properties = lambda refresh, datetime: NS(last_update_date=datetime)
+    with pytest.raises(kw.Refusal, match="execution calibration"):
+        read()
+    backend.properties = lambda refresh, datetime: NS(last_update_date=t)
     program.items.reverse()
     with pytest.raises(kw.Refusal, match="order"):
         read()
+
+
+def test_wrapped_sign() -> None:
+    import math
+
+    angles = [0.0, 2.61, 4 * 3.13, 16 * 3.13 + 1.0]
+    axes = {f"b0-n{d}": dict(x=math.cos(a), y=math.sin(a)) for d, a in zip([0, 1, 4, 16], angles, strict=True)}
+    result = kw.phase_diagnostic(axes, {k: dict(x=512, y=512) for k in axes}, 0)
+    _expect(result["status"] == "wrapped interval", "wrapped sign")

@@ -62,6 +62,8 @@ done
 key=$(printf '%s' "${GOROROBA_IBM_ACCOUNT:-}" | sha256sum | cut -c1-16)
 lock_dir=${GOROROBA_IBM_LOCK_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/gororoba-quantum}
 mkdir -p "$lock_dir"
+lock_dir=$(cd "$lock_dir" && pwd -P)
+export GOROROBA_IBM_LOCK_DIR="$lock_dir"
 exec 9> "$lock_dir/ibm-submit-$key.lock"
 locked=0
 flock -n 9 || locked=$?
@@ -70,7 +72,7 @@ case $locked in
 1) echo "approved_run: another runner holds this account's submit lock; nothing sent"; exit 6 ;;
 *) echo "approved_run: flock failed (exit $locked); nothing sent"; exit 1 ;;
 esac
-if [ -z "${GOROROBA_IBM_ACCOUNT:-}" ] && [ -e "$lock_dir/ibm-kingston-reserved.json" ]; then
+if [ -z "${GOROROBA_IBM_ACCOUNT:-}" ] && { [ -e "$lock_dir/ibm-kingston-reserved.json" ] || [ -L "$lock_dir/ibm-kingston-reserved.json" ]; }; then
     echo "approved_run: reconcile the outstanding Kingston reservation before any further send"
     exit 6
 fi
@@ -121,6 +123,9 @@ while [ "$attempt" -le "$attempts" ]; do
 				tail -n 3 "$log/check-submitted.log"
 				echo "approved_run: the submitted record $submitted fails the check after the send"
 				exit 5
+			fi
+			if [ "$runner" = kingston_series.py ]; then
+				RUN=$submitted "$PYTHON" "$runner" --release-settled || exit 5
 			fi
 			exit 0
 		fi

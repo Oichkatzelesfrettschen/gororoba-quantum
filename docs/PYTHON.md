@@ -548,4 +548,4 @@ comparison. On a new CPU or notebook, record cold import, warm wall
 and process time, native pool counts, memory ceiling, simultaneous load
 and the byte comparison before adopting any setting.
 
-The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the per-module Runtime, Qiskit, SciPy and NumPy boundaries, thread limits and measured costs.
+The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and exploratory preparation timings.

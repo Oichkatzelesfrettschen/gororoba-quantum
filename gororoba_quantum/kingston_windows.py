@@ -125,9 +125,16 @@ def check_counts(block: list[dict[str, Any]], sources: list[dict[str, Any]], res
     require(len(block) == len(results) == WIDTH, "result width")
     axes: dict[str, dict[str, float]] = {}
     retained: dict[str, dict[str, int]] = {}
+    controls: set[tuple[str, str]] = set()
+    cells = 0
     minimum = SHOTS
     for row, result in zip(block, results, strict=True):
         regs = layouts[row["family"]]["registers"]
+        if row["pair"] == "readout":
+            key = (row["family"], row["arm"])
+            require(row["arm"] in {"0", "1"} and key not in controls, "assignment identity")
+            controls.add(key)
+            cells += 6 * len(regs)
         require(set(result.data) == set(regs), "register names")
         for name, path in regs.items():
             bits = result.data[name]
@@ -138,6 +145,7 @@ def check_counts(block: list[dict[str, Any]], sources: list[dict[str, Any]], res
                 minimum = min(minimum, int(min(correct)))
                 require(minimum >= 461, "assignment failure")
             elif row["family"] == "probe" and path[:2] == [53, 39]:
+                require(row["arm"] in {"x", "y"} and row["arm"] not in axes.get(row["pair"], {}), "duplicate axis")
                 bit = int(row["pair"][1])
                 data = bits.array[:, 0]
                 kept = data[((data >> 1) & 1) == bit]
@@ -145,6 +153,7 @@ def check_counts(block: list[dict[str, Any]], sources: list[dict[str, Any]], res
                 retained.setdefault(row["pair"], {})[row["arm"]] = len(kept)
                 sign = -1 if bit and row["pair"].endswith("-n1") else 1
                 axes.setdefault(row["pair"], {})[row["arm"]] = sign * (1 - 2 * float((kept & 1).mean()))
+    require(len(controls) == 6 and cells == 144, "assignment coverage")
     require(len(axes) == 8 and all(math.hypot(a["x"], a["y"]) >= 0.65 for a in axes.values()), "probe visibility")
     return {
         "minimum_correct": minimum,
@@ -177,8 +186,8 @@ def phase_diagnostic(axes: dict[str, dict[str, float]], kept: dict[str, dict[str
     bound = 3 * u + 4 * w + t
     if abs(residual) > bound or abs(residual) + bound >= math.pi:
         return {"status": "inconsistent or ambiguous long branch"}
-    center = math.remainder(compatible[0] + residual / 16, math.tau)
+    center = compatible[0] + residual / 16
     error = (u + t) / 16
-    if abs(center) + error >= math.pi:
+    if abs(center) + error >= math.pi or abs(center - short) > u + v + error:
         return {"status": "wrapped interval"}
     return {"status": "conditional only", "radians_per_cz": center, "radius": error}
