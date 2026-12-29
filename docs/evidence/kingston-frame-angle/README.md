@@ -61,8 +61,9 @@ earlier, in another calibration. The [prediction](PREDICTION_operand.md) was com
 counts; the jobs had been read before, so the search is exploratory. The
 [review record](../../archive/reviews/kingston-operand-angle/README.md) lists what readers found.
 
-**Result: no placement carries one angle under the rule, and the prediction of one or two of eight is refuted**
-([`result_operand.json`](result_operand.json)).
+**Result: none of the seven placements that the rule reads carries one angle, and the prediction of one or two of eight
+is refuted** ([`result_operand.json`](result_operand.json)). The eighth, 105, is left out for its low contrast; its
+numbers would fail too.
 
 | Placement, by center | Variance of the shifts | R2 on operands left out | R2 on the earlier job |
 |---|---:|---:|---:|
@@ -73,7 +74,7 @@ counts; the jobs had been read before, so the search is exploratory. The
 | 33 | 0.694 | 0.14 | -0.40 |
 | 73 | 0.017 | 0.14 | 0.12 |
 | 91 | 0.042 | 0.08 | 0.22 |
-| 105 | not read: mean contrast 0.148, below the least of 0.15 | | |
+| 105, below the least contrast (0.148 of 0.15) | 0.074 | 0.12 | 0.02 |
 
 - **151 misses by the last condition alone.** A Z phase of 0.12 rad on qubit 151 at each CZ with 138 is chosen in all
   five folds, and no turn of the labels reaches its R2. On the earlier job it gives 0.297 where the rule asks for 0.3.
@@ -95,7 +96,11 @@ Limits:
   one, and the rule named a gate angle for it. The rule named none here, so the verdict stands; a later positive
   needs the choice across units as well.
 - The model holds no error of a wait and none of the echo pulses, which the service adds after compilation.
-- The profiles of these jobs repeat, and their cause stays open except for the lead at 151.
+- A shift of the frequency of qubit 151 during that gate reads the same as the phase.
+- One of the three jobs twirled its readout; at 151 it gives the same R2 as the first (0.56 and 0.55). Readout errors
+  are not in the model. A reader applied the calibrated ones to the ideal laws: they explain none of the shifts at 151.
+- Jobs of that day without an echo are left out, since the model holds no phase of a wait.
+- The profiles of these jobs repeat, and their cause stays open.
 
 ## Replay
 

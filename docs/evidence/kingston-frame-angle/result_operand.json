@@ -20,7 +20,100 @@
     125
    ],
    "mean_contrast": 0.148,
-   "skipped": "mean contrast below the least"
+   "skipped": "mean contrast below the least; the readings decide nothing",
+   "variance_of_the_shifts": 0.0744,
+   "variance_of_the_shots": 0.0344,
+   "one_angle": {
+    "r2_left_out": 0.12,
+    "chosen": [
+     [
+      "ZZ at CZ 0-3",
+      0.08
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.08
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.08
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.08
+     ],
+     [
+      "ZZ at CZ 0-3",
+      0.08
+     ]
+    ],
+    "agree": 5,
+    "turns_that_reach_it": 2,
+    "largest_turn": 0.154,
+    "holds_in_search": false
+   },
+   "chosen_on_all": [
+    "ZZ at CZ 0-3",
+    0.08,
+    {
+     "coupler": [
+      105,
+      104
+     ],
+     "qubit": null
+    }
+   ],
+   "r2_transfer": 0.023,
+   "transfer_prediction_differs_by": 0.0,
+   "r2_twirled": -0.033,
+   "variance_twirled": 0.092,
+   "carries_one_angle": false,
+   "two_angles": {
+    "r2_left_out": 0.078,
+    "second": [
+     [
+      "Z on the first at CZ 2-5",
+      0.02
+     ],
+     [
+      "sx on wire 3",
+      -0.06
+     ],
+     [
+      "sx on wire 3",
+      -0.06
+     ],
+     [
+      "sx on wire 3",
+      -0.06
+     ],
+     [
+      "ZZ at CZ 0-1",
+      -0.02
+     ]
+    ],
+    "agree": 3,
+    "adds": false
+   },
+   "after_the_verdict": {
+    "r2_by_job": {
+     "2026-11-30T190902.960695Z": 0.112,
+     "2026-11-30T191025.779596Z": 0.119,
+     "2026-11-30T191603.857846Z": 0.097
+    },
+    "chosen_on_the_other_units": {
+     "scored on units 1 and 26": [
+      "Z on the second at CZ 2-5",
+      -0.12,
+      -3.41
+     ],
+     "scored on units 1 and 3": [
+      "ZZ at CZ 0-3",
+      0.08,
+      -0.013
+     ]
+    }
+   }
   },
   "center 67": {
    "qubit_of_model_wire": [

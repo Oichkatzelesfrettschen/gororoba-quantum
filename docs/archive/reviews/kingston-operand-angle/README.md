@@ -18,3 +18,21 @@ asked for changes.
 | The operands of one pair of units predict those of the other pair at 151 | recomputed and added as a reading after the verdict |
 
 Its fits of other error models (pulse errors of the echo, two phases on one coupler) are not retained here.
+
+## Second reader: opencode, DeepSeek V4.1 Flash high, on d014298e7
+
+It compared the raw shots of all six jobs with the retained counts (no difference), checked the dispositions above and
+asked for changes.
+
+| Finding | Disposition |
+|---|---|
+| Placement 105 is left out, yet the text counted it as a null result | the text says seven placements read; the numbers of 105 are recorded and decide nothing (R2 0.12 and 0.02) |
+| One job of the search twirled its readout, which no text said | stated in the script and the README |
+| The noiseless check accepts a program with every rz reversed | true and harmless: such a program is the complex conjugate and has the same law. The sign of an angle follows from the rz convention, which `first.shifts` and qiskit share, and the programs are read as compiled |
+| Agreement of folds counts the angle and its sign, not its size | the rule fixed the angle alone before the counts were read; the docstring now says so. No verdict depends on it |
+| The power draws use the wires of 105, another coupler than 151, and no error that operands share | stands as a limit of the power record |
+| Readout errors are missing from the limits; the calibrated ones explain nothing at 151 | limit added, with the reader's number as the reader's |
+| "Except for the lead at 151" claimed a cause | removed |
+| The job without an echo is not mentioned | stated as left out |
+| The record is not bound to the runner image; the power record has no gate | the record is bound; the power record is replayed by hand, as that of the echo search |
+| A frequency shift during the gate reads the same as the phase | stated |

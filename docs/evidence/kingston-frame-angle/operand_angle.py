@@ -4,16 +4,18 @@ The jobs of 2026-11-30 hold five operands in two arms on eight placements. A fix
 shift of each of the 32 labels in every one of these ten circuits, so operands take the part that frames have in
 frame_angle.py: the angle and its size are chosen on four operands and scored on the fifth, five times over.
 
-- SEARCH: three jobs with an echo, gates not twirled, one compiled program. Their counts are added.
+- SEARCH: three jobs with an echo, gates not twirled, one compiled program. Their counts are added; the
+  second of them twirled its readout.
 - TRANSFER: a job 17 hours earlier, in another calibration, with an echo, gates not twirled and another compiled
   program. The angle chosen on all ten circuits of SEARCH is scored there without a new choice. Where both programs
   predict the same shifts for that angle (transfer_prediction_differs_by near 0), this tests the calibration alone.
 - TWIRLED: two jobs with the gates twirled, which turns a fixed phase of a gate into a random sign. Reported alone.
 
 The control turns the labels of the measured shifts by 1 to 31 places. A placement carries one angle if R2 on the
-operands left out is at least R2_LEAST, at least four of five folds choose the same angle, at most ROLLS_MOST of the 31
-turns reach that R2, and R2 on TRANSFER is at least R2_LEAST. A second angle is chosen with the first held fixed; it
-adds if R2 on the operands left out grows by GAIN_LEAST and four of five folds agree on it.
+operands left out is at least R2_LEAST, at least four of five folds choose the same angle with the same sign, at
+most ROLLS_MOST of the 31 turns reach that R2, and R2 on TRANSFER is at least R2_LEAST. A second angle is chosen
+with the first held fixed; it adds if R2 on the operands left out grows by GAIN_LEAST and four of five folds agree
+on it.
 
 The turns break an error that follows one bit of the label, so they do not exclude such an error when all operands share
 it. "after_the_verdict" holds readings added once the verdict was known: the angle by job, and an angle chosen on the
@@ -298,7 +300,7 @@ def placement(center: int) -> dict[str, Any]:
     qubits = list(wires.pop())
     head = {"qubit_of_model_wire": qubits, "mean_contrast": round(level, 3)}
     if level < LEAST_CONTRAST:
-        return {**head, "skipped": "mean contrast below the least"}
+        head["skipped"] = "mean contrast below the least; the readings decide nothing"
     seen = {k: shifted(*v) for k, v in found.items()}
     laws = tables(SEARCH[0], center)
     fit = one_angle(laws, seen)
@@ -321,7 +323,7 @@ def placement(center: int) -> dict[str, Any]:
         "transfer_prediction_differs_by": round(max(float(abs(laws[k][pick] - other[k][pick]).max()) for k in KEYS), 6),
         "r2_twirled": digits(r2({k: laws[k][pick] for k in KEYS}, random)),
         "variance_twirled": round(float(np.mean([((s - 1) ** 2).mean() - v for s, v in random.values()])), 4),
-        "carries_one_angle": fit["holds_in_search"] and onward >= R2_LEAST,
+        "carries_one_angle": "skipped" not in head and fit["holds_in_search"] and onward >= R2_LEAST,
         "two_angles": {
             "r2_left_out": digits(both),
             "second": [spelled(p) for p in second],
