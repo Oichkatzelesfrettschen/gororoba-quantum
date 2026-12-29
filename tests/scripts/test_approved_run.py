@@ -223,3 +223,18 @@ def test_a_failing_flock_sends_nothing_and_exits_1(tmp_path: Path) -> None:
         ["sh", str(SCRIPT), "--", "--groups", "g"], cwd=tmp_path, env=env, capture_output=True, text=True, check=False
     )
     _expect(done.returncode == 1 and "flock failed (exit 66)" in done.stdout, f"{done.returncode} {done.stdout}")
+
+
+def test_kingston_reservation_blocks_other_default_account_runs(tmp_path: Path) -> None:
+    lock = tmp_path / "locks"
+    lock.mkdir()
+    (lock / "ibm-kingston-reserved.json").write_text("{}")
+    done, calls = _run(tmp_path, "--", "--groups", "g")
+    _expect(done.returncode == 6 and not calls, "a pending charge must survive a process exit")
+
+
+def test_series_requires_check_and_refuses_without_retry(tmp_path: Path) -> None:
+    failed, calls = _run(tmp_path, "--", "--kingston-series", "design")
+    _expect(failed.returncode == 2 and not calls, "unchecked series")
+    refused, calls = _run(tmp_path, "--check", "true", "--", "--kingston-series", "design", refusals=1)
+    _expect(refused.returncode == 3 and len(calls) == 2, "repeated series")

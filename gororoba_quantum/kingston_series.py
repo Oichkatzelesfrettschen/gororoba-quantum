@@ -1,0 +1,563 @@
+"""Sequential four-depth Kingston acquisition through the approved-run account lock."""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import hashlib
+import io
+import json
+import logging
+import math
+import os
+import re
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import ibm_account
+import kingston_windows as kw
+import parallel
+from kingston_windows import BACKEND, CAP, DELAY, LIMIT, RESERVE, SHOTS, WIDTH, WINDOWS, Refusal, require
+
+PLAN = "14b23ced717c42d9e8e7983662327563b360fbdfa00edf31f4614ff3d00c6490"
+ROOT = Path(__file__).resolve().parents[1]
+POLICY = dict(
+    backend=BACKEND,
+    shots=SHOTS,
+    windows=WINDOWS,
+    width=WIDTH,
+    max_execution_seconds=LIMIT,
+    max_total_execution_seconds=CAP,
+    reserve_seconds=RESERVE,
+    rep_delay=DELAY,
+    scheduler_timing=True,
+    twirl=False,
+    dd=False,
+    init_qubits=True,
+)
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def reference(folder: Path) -> tuple[dict[str, Any], dict[str, Any], bytes]:
+    from qiskit import qpy
+
+    raw = (folder / "plan.json").read_bytes()
+    require(sha(raw) == PLAN, "four-depth plan digest")
+    plan = json.loads(raw)
+    data = (folder / "reference.qpy").read_bytes()
+    require(sha(data) == plan["reference_qpy_sha256"], "four-depth QPY digest")
+    circuits = qpy.load(io.BytesIO(data))
+    bank = {q.name: q for q in circuits}
+    require(len(circuits) == len(bank) == WIDTH and plan["shots"] == WINDOWS * WIDTH * SHOTS, "exposure")
+    for block in blocks(plan):
+        require({row["template_id"] for row in block} == bank.keys(), "circuit membership")
+    return plan, bank, data
+
+
+def blocks(plan: dict[str, Any]) -> list[list[dict[str, Any]]]:
+    rows = plan["pubs"]
+    require(len(rows) == WINDOWS * WIDTH, "incomplete series")
+    return [rows[i : i + WIDTH] for i in range(0, len(rows), WIDTH)]
+
+
+def compile_one(task: tuple[Any, Any]) -> float:
+    from qiskit import transpile
+
+    import live_run as live
+
+    circuit, target = task
+    compiled = transpile(
+        circuit,
+        target=target,
+        initial_layout=list(range(circuit.num_qubits)),
+        routing_method="none",
+        optimization_level=0,
+        num_processes=1,
+    )
+    require(
+        compiled == circuit and compiled.cregs == circuit.cregs and compiled.clbits == circuit.clbits,
+        "fresh compile differs",
+    )
+    duration = float(live.duration_s(compiled, target))
+    require(math.isfinite(duration) and duration > 0, "missing duration")
+    return duration
+
+
+def source_hashes() -> dict[str, str]:
+    paths = [
+        Path(__file__),
+        ROOT / "scripts/approved_run.sh",
+        *(
+            ROOT / "gororoba_quantum" / f"{name}.py"
+            for name in ("ibm_account", "live_run", "kingston_windows", "parallel", "qpu_planning")
+        ),
+    ]
+    return {p.name: sha(p.read_bytes()) for p in paths}
+
+
+def operations(circuit: Any) -> dict[Any, Any]:
+    """Collect distinct static instructions with the same key as live.target_violations."""
+    import live_run as live
+
+    wires = {q: i for i, q in enumerate(circuit.qubits)}
+    seen = {}
+    for op in circuit.data:
+        require(not op.is_control_flow(), "nonstatic circuit")
+        if op.name != "barrier":
+            args = tuple(wires[q] for q in op.qubits)
+            params = tuple((type(v), v) for v in live._params(op))
+            seen[(op.name, args, params)] = op
+    return seen
+
+
+def support(bank: dict[str, Any]) -> Any:
+    from qiskit import QuantumCircuit
+
+    merged: dict[Any, Any] = {}
+    for group in parallel.ordered_map(operations, list(bank.values())):
+        merged.update(group)
+    probe = QuantumCircuit(max(q.num_qubits for q in bank.values()), 1)
+    for (_, args, _), op in merged.items():
+        probe.append(op.operation, list(args), [0] if op.name == "measure" else [])
+    return probe
+
+
+def fresh(service: Any, plan: dict[str, Any], bank: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
+    import live_run as live
+    import qpu_planning
+
+    snap = live.take_snapshot(service, BACKEND, (0, 1, 2, 3, 4, 16))
+    require(snap.operational and snap.backend.name == BACKEND, "backend unavailable")
+    require(0 <= (datetime.now(UTC) - kw.instant(snap.calibration)).total_seconds() < 7200, "stale target")
+    target = snap.backend.target
+    config = snap.backend.configuration()
+    require(
+        (config.max_experiments is None or config.max_experiments >= WIDTH)
+        and not qpu_planning.shot_ceiling_violations(snap.backend, SHOTS),
+        "backend capacity",
+    )
+    require(qpu_planning.repetition_delay(snap.backend, DELAY) == DELAY, "unsupported repetition delay")
+    health = kw.screen(snap.properties, plan["sources"])
+    circuits = [support(bank)]
+    require(not any(live.compiled_violations(q, snap) for q in circuits), "excluded instruction or wire")
+    live.check_target_matches_properties(circuits, target, snap.properties, "Kingston")
+    values = live.calibration_values(circuits, target, snap.properties)
+    return snap, {
+        "instance_sha256_12": live._instance_hash(service),
+        "calibration": snap.calibration,
+        "values": values,
+        "health": health,
+        "delay_range": list(config.rep_delay_range),
+    }
+
+
+def quota(service: Any, instance: str, charges: list[int]) -> dict[str, Any]:
+    import live_run as live
+
+    usage = service.usage()
+    require(
+        live._instance_hash(service) == instance
+        and usage["instance_id"] == service.active_instance()
+        and usage["usage_limit_seconds"] == 600
+        and usage["usage_limit_reached"] is False,
+        "instance or quota",
+    )
+    remaining = usage["usage_remaining_seconds"]
+    return {"remaining": remaining, "reserved": kw.reserve(charges, remaining), "settled": sum(charges)}
+
+
+def sampler_for(backend: Any, tags: list[str]) -> Any:
+    import live_run as live
+
+    sampler = live.configure_sampler(backend, "static", False, None, tags, SHOTS, LIMIT, rep_delay=DELAY)
+    sampler.options.twirling.enable_gates = False
+    sampler.options.twirling.enable_measure = False
+    sampler.options.dynamical_decoupling.enable = False
+    sampler.options.execution.init_qubits = True
+    return sampler
+
+
+def compare_item(task: tuple[Any, Any]) -> bool:
+    item, circuit = task
+    return bool(
+        type(item).__name__ == "CircuitItem"
+        and item.shape == ()
+        and item.circuit_arguments.shape == (0,)
+        and item.circuit.name == circuit.name
+        and item.circuit.global_phase == circuit.global_phase
+        and item.circuit.qubits == circuit.qubits
+        and item.circuit.clbits == circuit.clbits
+        and item.circuit.data == circuit.data
+        and item.circuit.cregs == circuit.cregs
+    )
+
+
+def check_program(program: Any, circuits: list[Any], tags: list[str]) -> None:
+    post = program.passthrough_data["post_processor"]
+    opts = post["options"]
+    execution = opts["execution"]
+    require(
+        len(program.items) == len(circuits) == WIDTH and program.shots == post["shots"] == SHOTS, "provider exposure"
+    )
+    require(
+        post["twirling"] is False
+        and post["meas_type"] == "classified"
+        and opts["twirling"]["enable_gates"] is False
+        and opts["twirling"]["enable_measure"] is False
+        and opts["max_execution_time"] == LIMIT
+        and execution["scheduler_timing"] is True
+        and execution["rep_delay"] == DELAY
+        and execution["init_qubits"] is True
+        and opts["dynamical_decoupling"]["enable"] is False
+        and opts["environment"]["job_tags"] == tags,
+        "provider options",
+    )
+    require(post["circuits_metadata"] == [q.metadata for q in circuits], "provider metadata")
+    require(
+        all(parallel.ordered_map(compare_item, list(zip(program.items, circuits, strict=True)))),
+        "provider circuit order",
+    )
+
+
+def prepare_block(
+    bank: dict[str, Any], block: list[dict[str, Any]], backend: Any, tags: list[str]
+) -> tuple[Any, list[Any]]:
+    from qiskit_ibm_runtime.executor_sampler.prepare import prepare
+
+    sampler = sampler_for(backend, tags)
+    circuits = [bank[row["template_id"]].copy(name=row["pub_name"]) for row in block]
+    program, options = prepare(circuits, sampler.options, backend=backend)
+    require(
+        options.max_execution_time == LIMIT
+        and options.execution.rep_delay == DELAY
+        and options.execution.scheduler_timing is True
+        and options.environment.job_tags == tags,
+        "executor options",
+    )
+    check_program(program, circuits, tags)
+    return sampler, circuits
+
+
+def make_plan(service: Any, plan: dict[str, Any], bank: dict[str, Any]) -> tuple[Any, dict[str, Any]]:
+    import live_run as live
+
+    require(BACKEND in {b.name for b in service.backends()}, "Kingston not accessible")
+    snap, target = fresh(service, plan, bank)
+    durations = parallel.ordered_map(compile_one, [(q, snap.backend.target) for q in bank.values()])
+    seconds = (sum(durations) + WIDTH * DELAY) * SHOTS
+    require(2.60 <= seconds < LIMIT, "shot loop outside envelope")
+    binding = {
+        "policy": POLICY,
+        "plan_sha256": PLAN,
+        "qpy_sha256": plan["reference_qpy_sha256"],
+        "source": source_hashes(),
+        "dependencies": live.dependency_versions(),
+        "target": target,
+        "shot_loop_seconds": round(seconds * WINDOWS, 9),
+    }
+    return snap, binding
+
+
+def verify_approval(directory: Path, digest: str, binding: dict[str, Any]) -> None:
+    import live_run as live
+
+    require(re.fullmatch("[a-f0-9]{64}", digest), "noncanonical digest")
+    require(sha((directory / "plan.json").read_bytes()) == PLAN, "approved manifest changed")
+    planned, errors = live._read_approved(directory, digest)
+    require(not errors and planned is not None and planned["binding"] == binding, "approved plan changed")
+    require(not (directory / live.APPROVAL_CONSUMED_FILE).exists(), "spent approval")
+    require(sha((directory / "reference.qpy").read_bytes()) == binding["qpy_sha256"], "approved QPY changed")
+
+
+def held_lock() -> Path:
+    """Require the inherited descriptor of the default account wrapper."""
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "gororoba-quantum"
+    lock_dir = Path(os.environ.get("GOROROBA_IBM_LOCK_DIR") or state).resolve()
+    lock = lock_dir / f"ibm-submit-{sha(b'')[:16]}.lock"
+    require(
+        not ibm_account.account_name() and not lock.is_symlink() and os.path.samestat(lock.stat(), os.fstat(9)),
+        "approved runner lock",
+    )
+    with lock.open("rb") as probe:
+        try:
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            pass
+        else:
+            raise Refusal("wrapper lock absent")
+    fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return lock_dir
+
+
+def receipt(
+    service: Any,
+    run: Path,
+    entry: dict[str, Any],
+    circuits: list[Any],
+    block: list[dict[str, Any]],
+    sources: list[dict[str, Any]],
+    target: dict[str, Any],
+    previous: str | None,
+) -> dict[str, Any]:
+    import live_run as live
+
+    job = service.job(entry["job_id"])
+    require(
+        job.job_id() == entry["job_id"] and job.backend().name == BACKEND and sorted(job.tags) == sorted(entry["tags"]),
+        "job identity",
+    )
+    result = job.result(timeout=600)
+    require(str(job.status()) == "DONE", "nonterminal or failed job")
+    raw = live.write_raw_result(run, entry["job_id"], job, result, [r["pub_name"] for r in block])
+    entry["raw"] = raw
+    usage = live.wait_for_usage(job, WIDTH, SHOTS)
+    require(usage["usage_status"] == "final" and usage["job_status"] == "DONE", "unsettled job")
+    entry["final_charge"] = usage["qpu_charge_time_seconds"]
+    charge = int(usage["qpu_charge_time_seconds"])
+    metrics = job.metrics()
+    live.snapshot_metrics(run, entry["job_id"], job)
+    metadata = live._jsonable(result.metadata)
+    window = kw.window(metrics, metadata, target["calibration"], previous, charge)
+    require(
+        live.same_calibration_instant(job.properties().last_update_date.isoformat(), target["calibration"]),
+        "execution calibration",
+    )
+    program = job.inputs["quantum_program"]
+    check_program(program, circuits, entry["tags"])
+    options = program.passthrough_data["post_processor"]["options"]
+    require(metadata["shots"] == SHOTS and metadata["options"] == live._jsonable(options), "result options")
+    require(
+        all(r.metadata["circuit_metadata"] == q.metadata for r, q in zip(result, circuits, strict=True)),
+        "result metadata",
+    )
+    counts = kw.check_counts(block, sources, result)
+    return window | counts
+
+
+def execute(
+    service: Any, bank: dict[str, Any], plan: dict[str, Any], record: dict[str, Any], run: Path, args: Any
+) -> None:
+    import live_run as live
+
+    lock_dir = held_lock()
+    binding = record["binding"]
+    target = binding["target"]
+    owner = args.reviewed_record
+    dry = args.approved_record
+    verify_approval(owner, args.reviewed_sha256, binding)
+    verify_approval(dry, args.approved_record_sha256, binding)
+    require(
+        args.reviewed_sha256 != args.approved_record_sha256 and owner.resolve() != dry.resolve(),
+        "independent reviewed record required",
+    )
+    marker = lock_dir / "ibm-kingston-reserved.json"
+    require(not marker.exists(), "outstanding Kingston reservation")
+    submission: dict[str, Any] = {
+        "complete": False,
+        "jobs": [],
+        "reviewed_sha256": args.reviewed_sha256,
+        "approved_sha256": args.approved_record_sha256,
+    }
+    record["submission"] = submission
+    record["state"] = "submitting"
+    windows: list[dict[str, Any]] = []
+    charges: list[int] = []
+
+    reservation: dict[str, Any] = {}
+
+    def check_reservation() -> None:
+        require(not marker.is_symlink() and json.loads(marker.read_bytes()) == reservation, "lost reservation")
+
+    def checkpoint() -> None:
+        live.write_json(run, record)
+
+    for i, block in enumerate(blocks(plan)):
+        tags = live._recovery_tags(run.name, BACKEND, "static", i, WINDOWS, block, binding["qpy_sha256"])
+        entry: dict[str, Any] = {"epoch": i, "tags": tags, "state": "checking", "names": [r["pub_name"] for r in block]}
+        submission["jobs"].append(entry)
+        checkpoint()
+        live.pre_send_check(args, record, run, f"window-{i}", None, checkpoint)
+        snapshot, current = fresh(service, plan, bank)
+        require(current == target and current["health"]["lower"] <= 0.05, "calibration or readout changed")
+        sampler, circuits = prepare_block(bank, block, snapshot.backend, tags)
+        entry["snapshot_at"] = snapshot.fetched_at
+        require(held_lock() == lock_dir and source_hashes() == binding["source"], "lost lock or changed implementation")
+        entry["budget"] = quota(service, target["instance_sha256_12"], charges)
+        require(
+            0 <= (datetime.now(UTC) - kw.instant(target["calibration"])).total_seconds() < 7200, "expired calibration"
+        )
+        if i == 0:
+            verify_approval(owner, args.reviewed_sha256, binding)
+            verify_approval(dry, args.approved_record_sha256, binding)
+            record["approval_consumed"] = live.consume_approval(dry, run.name)
+            live.consume_approval(owner, run.name)
+            live.consume_approval(lock_dir, run.name, f"kingston-{args.reviewed_sha256}.json")
+            reservation = live.consume_approval(
+                lock_dir,
+                run.name,
+                marker.name,
+                {"reserved": CAP, "reviewed": args.reviewed_sha256, "instance": target["instance_sha256_12"]},
+            )
+        check_reservation()
+        entry["state"] = "attempted"
+        checkpoint()
+        job_id = sampler.run(circuits).job_id()
+        require(
+            isinstance(job_id, str)
+            and re.fullmatch("[a-z0-9]{20}", job_id)
+            and all(e.get("job_id") != job_id for e in submission["jobs"]),
+            "invalid job identity",
+        )
+        entry.update(job_id=job_id, state="accepted")
+        record["state"] = "partially_submitted"
+        checkpoint()
+        evidence = receipt(
+            service, run, entry, circuits, block, plan["sources"], target, windows[-1]["finished"] if windows else None
+        )
+        check_reservation()
+        windows.append(evidence)
+        charges.append(evidence["charge"])
+        entry.update(receipt=evidence, state="settled")
+        checkpoint()
+        entry["after"] = quota(service, target["instance_sha256_12"], charges)
+        checkpoint()
+    check_reservation()
+    submission["span_seconds"] = kw.span(windows)
+    submission["charge_seconds"] = sum(charges)
+    submission["complete"] = True
+    record["state"] = "submitted"
+    checkpoint()
+    marker.rename(lock_dir / f"kingston-settled-{args.reviewed_sha256}.json")
+
+
+def check_record(run: Path) -> None:
+    """Audit the dry record, each prefix before dispatch, and the final settlement."""
+    record = json.loads((run / "record.json").read_bytes())
+    binding = record["binding"]
+    require(binding["policy"] == POLICY and binding["source"] == source_hashes(), "policy or source")
+    require(sha((run / "plan.json").read_bytes()) == binding["plan_sha256"] == PLAN, "manifest")
+    require(sha((run / "reference.qpy").read_bytes()) == binding["qpy_sha256"], "archive")
+    require(binding["target"]["health"]["lower"] <= 0.05, "readout")
+    kw.reserve([], record["budget"]["remaining"])
+    if record["state"] == "planned":
+        require("submission" not in record, "spent plan")
+        return
+    sub = record["submission"]
+    jobs = sub["jobs"]
+    complete = record["state"] == "submitted"
+    require(1 <= len(jobs) <= WINDOWS and sub["complete"] is complete, "series size")
+    if not complete:
+        require(
+            record["state"] in {"submitting", "partially_submitted"} and jobs[-1]["state"] == "checking",
+            "unexpected state",
+        )
+    settled = jobs if complete else jobs[:-1]
+    charges: list[int] = []
+    for i, entry in enumerate(settled):
+        require(entry["epoch"] == i and entry["state"] == "settled", "order")
+        require(kw.reserve(charges, entry["budget"]["remaining"]) == entry["budget"]["reserved"], "reservation")
+        charges.append(entry["receipt"]["charge"])
+        require(kw.reserve(charges, entry["after"]["remaining"]) == entry["after"]["reserved"], "settlement")
+    if complete:
+        require(
+            sum(charges) == sub["charge_seconds"] and kw.span([j["receipt"] for j in jobs]) == sub["span_seconds"],
+            "final totals",
+        )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--kingston-series", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--reviewed-record", type=Path)
+    parser.add_argument("--reviewed-sha256")
+    parser.add_argument("--submit", action="store_true")
+    parser.add_argument("--approved-record", type=Path)
+    parser.add_argument("--approved-record-sha256")
+    parser.add_argument("--pre-send-check")
+    for name, value in (
+        ("max-execution-seconds", LIMIT),
+        ("max-total-execution-seconds", CAP),
+        ("reserve-seconds", RESERVE),
+    ):
+        parser.add_argument("--" + name, type=int, choices=[value], required=True)
+    args = parser.parse_args(argv)
+    if bool(args.reviewed_record) != bool(args.reviewed_sha256):
+        parser.error("the reviewed record and digest travel together")
+    if args.submit:
+        if not all((args.reviewed_record, args.approved_record, args.approved_record_sha256, args.pre_send_check)):
+            parser.error("submission requires reviewed and binding records, digests and a pre-send check")
+    elif args.approved_record or args.approved_record_sha256 or args.pre_send_check:
+        parser.error("submission-only flags on dry run")
+    logging.disable(logging.CRITICAL)
+    try:
+        require(not ibm_account.account_name(), "default account only")
+        if args.submit:
+            held_lock()
+        import live_run as live
+
+        plan, bank, data = reference(args.kingston_series)
+        service = ibm_account.open_service()
+        snap, binding = make_plan(service, plan, bank)
+        target = binding["target"]
+        budget = quota(service, target["instance_sha256_12"], [])
+        run = args.out / datetime.now(UTC).strftime("%Y-%m-%dT%H%M%S.%fZ")
+        run.mkdir(parents=True, exist_ok=False, mode=0o700)
+        record = {
+            "started": run.name,
+            "state": "checking",
+            "binding": binding,
+            "budget": budget,
+            "snapshot_at": snap.fetched_at,
+        }
+        live._replace_atomically(run / "reference.qpy", lambda handle: handle.write(data), "wb")
+        live._write_once_atomically(run / "plan.json", (args.kingston_series / "plan.json").read_text())
+        require(sha((run / "plan.json").read_bytes()) == PLAN, "changed plan")
+        live.write_json(run, record)
+        require(target["health"]["lower"] <= 0.05, "readout risk exceeds five percent")
+        if args.reviewed_record:
+            verify_approval(args.reviewed_record, args.reviewed_sha256, binding)
+        if args.submit:
+            try:
+                execute(service, bank, plan, record, run, args)
+            except Exception as error:
+                record["failure"] = str(error) if isinstance(error, Refusal) else type(error).__name__
+                record["state"] = (
+                    "interrupted"
+                    if (args.approved_record / live.APPROVAL_CONSUMED_FILE).exists()
+                    else "approval_required"
+                )
+                live.write_json(run, record)
+                raise
+        else:
+            for i, block in enumerate(blocks(plan)):
+                prepare_block(
+                    bank,
+                    block,
+                    snap.backend,
+                    live._recovery_tags(run.name, BACKEND, "static", i, WINDOWS, block, binding["qpy_sha256"]),
+                )
+            require(
+                0 <= (datetime.now(UTC) - kw.instant(target["calibration"])).total_seconds() < 7200,
+                "expired calibration",
+            )
+            record["state"] = "planned"
+            live.write_json(run, record)
+        return 0
+    except Refusal as error:
+        print(f"Kingston withheld: {error}", file=sys.stderr)
+    except Exception as error:
+        print(f"Kingston stopped: {type(error).__name__}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--check-case"]:
+        check_record(Path(os.environ["RUN"]))
+    else:
+        sys.exit(main())

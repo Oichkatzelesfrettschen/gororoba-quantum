@@ -1,4 +1,6 @@
 #!/bin/sh
+# --kingston-series selects the dedicated sequential runner for one attempt. An unresolved reservation blocks
+# later default-account wrapper invocations until the operator reconciles the accepted jobs and their charges.
 # Binding dry run and --submit of an approved case in one invocation: plan on the calibration in force now, run
 # the case's mechanical checks on that plan, and submit it at once with the identical flags.
 #
@@ -68,6 +70,16 @@ case $locked in
 1) echo "approved_run: another runner holds this account's submit lock; nothing sent"; exit 6 ;;
 *) echo "approved_run: flock failed (exit $locked); nothing sent"; exit 1 ;;
 esac
+if [ -z "${GOROROBA_IBM_ACCOUNT:-}" ] && [ -e "$lock_dir/ibm-kingston-reserved.json" ]; then
+    echo "approved_run: reconcile the outstanding Kingston reservation before any further send"
+    exit 6
+fi
+runner=live_run.py
+if [ "$1" = --kingston-series ]; then
+    [ -n "$check" ] || usage
+    runner=kingston_series.py
+    attempts=1
+fi
 root=$(pwd)
 [ -n "$log" ] || log=$(mktemp -d)
 mkdir -p "$log"
@@ -76,7 +88,7 @@ cd "$root/gororoba_quantum"
 
 attempt=1
 while [ "$attempt" -le "$attempts" ]; do
-	"$PYTHON" live_run.py "$@" > "$log/dry-$attempt.log" 2>&1 || {
+	"$PYTHON" "$runner" "$@" > "$log/dry-$attempt.log" 2>&1 || {
 		tail -n 3 "$log/dry-$attempt.log"
 		echo "approved_run: dry run failed (attempt $attempt)"
 		exit 1
@@ -92,7 +104,7 @@ while [ "$attempt" -le "$attempts" ]; do
 	fi
 	sha=$(sha256sum "$run/record.json" | cut -c1-64)
 	status=0
-	"$PYTHON" live_run.py "$@" --submit --approved-record "$run" --approved-record-sha256 "$sha" \
+	"$PYTHON" "$runner" "$@" --submit --approved-record "$run" --approved-record-sha256 "$sha" \
 		${check:+--pre-send-check "$check"} \
 		> "$log/submit-$attempt.log" 2>&1 || status=$?
 	consumed=
