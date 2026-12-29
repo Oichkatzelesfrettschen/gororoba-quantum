@@ -291,6 +291,7 @@ def _verify_isolation_contract() -> None:
             "kernel_echo_frames",
             "kernel_label_shifts",
             "kernel_phase_correction",
+            "kernel_cz_phase",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",

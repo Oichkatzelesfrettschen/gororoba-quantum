@@ -1,0 +1,105 @@
+"""The repeated cz circuits and their readings (scripts/kernel_cz_phase_rule.py)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from qiskit import QuantumCircuit
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_cz_phase_rule as rule  # noqa: E402
+
+import kernel_cz_phase as family  # noqa: E402
+import qrng_seeds  # noqa: E402
+
+SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#963"
+LAYOUT = [151, 138, 150, 152]
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def with_fault(circuit: QuantumCircuit, center: float, neighbor: float, wire: int) -> QuantumCircuit:
+    """rz on both qubits at each cz of the center with wire, planted in the gates and not in the model of drawn."""
+    out = QuantumCircuit(circuit.num_qubits, circuit.num_clbits, name=circuit.name)
+    for step in circuit.data:
+        out.append(step.operation, step.qubits, step.clbits)
+        if step.operation.name == "cz" and circuit.find_bit(step.qubits[1]).index == wire:
+            out.rz(center, 0)
+            out.rz(neighbor, wire)
+    return out
+
+
+@pytest.mark.parametrize(("center", "wire"), [(0.12, 1), (0.12, 2), (-0.14, 1), (0.19, 3), (0.0, 1)])
+def test_the_reading_returns_a_phase_planted_in_the_gates(center: float, wire: int) -> None:
+    """The laws come from Qiskit's state vector, a route apart from the simulation of the rule."""
+    counts = {c.name: np.rint(1e7 * family.law(with_fault(c, center, 0.3, wire))) for c in family.design()}
+    layout = [151, *np.roll([138, 150, 152], wire - 1).tolist()]  # the subject coupler stands on wire
+    found = rule.site(counts, layout)
+    for qubit, read in found["couplers"].items():
+        want = center if qubit == "138" else 0.0
+        require(abs(read["z_gate"] - want) < 1e-4 and abs(read["zz_gate"]) < 1e-4, f"{qubit}: {read}")
+    require(abs(found["planted_off"]) < 1e-4 and found["least_assignment"] == 1.0, str(found))
+    verdict = "absent" if center == 0 else "found" if center > 0 else "other sign"
+    require(rule.verdict([found]) == verdict, str(found))
+
+
+def test_a_frequency_is_taken_off_and_the_guards_void() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    counts = rule.drawn(rule.Fault(rate=50 * rule.KHZ, neighbor=-20 * rule.KHZ), 20, draws)
+    found = rule.site(counts, LAYOUT)
+    read = found["couplers"]["138"]
+    require(read["z_raw"] > 0.015 and abs(read["z_gate"]) < 0.006 and abs(read["zz_gate"]) < 0.006, str(read))
+    require(rule.verdict([found]) == "absent", str(found))
+    bad = {
+        "no planted angle": {**counts, **{f"planted-w1-b0-n16-{a}": counts[f"gate-w1-b0-n16-{a}"] for a in "xy"}},
+        "no length": {**counts, **{f"gate-w1-b1-n16-{a}": np.full(16, 256) for a in "xy"}},
+        "readout": {**counts, "read-1-c0": np.full(16, 256)},
+    }
+    for label, changed in bad.items():
+        require(rule.verdict([rule.site(changed, LAYOUT)]) == "void", label)
+
+
+def test_the_sites_are_those_of_the_case_in_any_order_of_their_neighbors() -> None:
+    layouts = [[109, 118, 108, 110], [151, 138, 150, 152], [53, 54, 39, 52]]
+    require(family.placed(layouts) == [1, 2, 0], str(family.placed(layouts)))
+    require(family.placed(layouts[:2]) is None, "a site missing")
+    require(family.placed([[109, 118, 108, 110], [150, 138, 151, 152], [53, 54, 39, 52]]) is None, "another center")
+
+
+def test_the_compiled_check_refuses_another_gate_angle_or_coupler() -> None:
+    layouts = [[center, *near] for center, near in family.SITES.items()]
+
+    def compiled(change: str = "") -> list[QuantumCircuit]:
+        out = []
+        for source in family.design():
+            circuit = QuantumCircuit(156, 12, name=source.name)
+            for layout in layouts:
+                circuit.compose(source, qubits=layout, clbits=range(4), inplace=True)
+            if source.name == "gate-w1-b0-n16-x" and change == "gate":
+                del circuit.data[next(n for n, s in enumerate(circuit.data) if s.operation.name == "cz")]
+            if source.name == "planted-w1-b0-n16-x" and change == "angle":
+                circuit.rz(0.01, 151)
+            out.append(circuit)
+        return out
+
+    record: dict[str, Any] = {
+        "groups": [{"tile_template": {"assignments": [{"initial_layout": x} for x in layouts]}}],
+        "execution_pubs": [{"name": c.name, "components": [{"member": c.name}]} for c in family.design()],
+    }
+    require(family.compiled_failures(record, compiled()) == [], "the circuits of the case")
+    for change in ("gate", "angle"):
+        require(bool(family.compiled_failures(record, compiled(change))), f"another {change}")
+
+
+def test_the_simulation_record_is_recomputed() -> None:
+    path = ROOT / "docs/evidence/kingston-cz-phase/simulation.json"
+    require(json.loads(path.read_text(encoding="utf-8")) == rule.simulate(), "simulation.json differs")

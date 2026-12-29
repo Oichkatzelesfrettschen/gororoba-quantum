@@ -146,6 +146,7 @@ TILE_TEMPLATES: dict[str, tuple[tuple[int, int], ...]] = {
     "kernel_echo_frames": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
     "kernel_label_shifts": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
     "kernel_phase_correction": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
+    "kernel_cz_phase": ((0, 1), (0, 2), (0, 3)),
 }
 OPT_LEVEL = 3
 SEED_TRANSPILER = 20261010
@@ -261,6 +262,7 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "kernel_echo_frames.py",
     "kernel_label_shifts.py",
     "kernel_phase_correction.py",
+    "kernel_cz_phase.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -4345,6 +4347,13 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     raise LiveRunError(
                         "The phase correction circuits run alone on ibm_kingston at their fixed exposure, without --dd"
                     )
+            if "kernel_cz_phase" in campaigns:
+                import kernel_cz_phase
+
+                if len(campaigns) != 1 or not kernel_cz_phase.exposure_holds(args):
+                    raise LiveRunError(
+                        "The repeated cz circuits run alone on ibm_kingston at their fixed exposure, without --dd"
+                    )
             if any(c in campaigns for c in ("pathion_gram_context", "pathion_gram_echo")):
                 import gram_context
 
@@ -4492,6 +4501,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             "kernel_echo_frames",
             "kernel_label_shifts",
             "kernel_phase_correction",
+            "kernel_cz_phase",
         )
         for choice in choices
     ):

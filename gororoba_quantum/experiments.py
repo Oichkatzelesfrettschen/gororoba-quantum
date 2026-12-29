@@ -552,6 +552,7 @@ STANDALONE_CAMPAIGNS: dict[str, tuple[str, str]] = {
     "kernel_echo_frames": ("kernel_echo_frames", "group"),
     "kernel_label_shifts": ("kernel_label_shifts", "group"),
     "kernel_phase_correction": ("kernel_phase_correction", "group"),
+    "kernel_cz_phase": ("kernel_cz_phase", "group"),
     "pathion_parallel_coset": ("pathion_parallel_coset", "pathion_parallel_coset_group"),
     "pathion_wide_coset": ("pathion_wide_coset", "pathion_wide_coset_group"),
     "pathion_wide_coset_d32": ("pathion_wide_coset", "pathion_wide_coset_d32_group"),

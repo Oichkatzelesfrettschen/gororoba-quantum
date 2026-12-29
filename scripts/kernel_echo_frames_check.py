@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_echo_frames_rule as rule  # noqa: E402
 
+import kernel_cz_phase  # noqa: E402
 import kernel_echo_frames  # noqa: E402
 import kernel_label_shifts  # noqa: E402
 import kernel_phase_correction  # noqa: E402
@@ -33,7 +34,9 @@ import run_archive  # noqa: E402
 OPENING_SECONDS, SHOT_SECONDS = 2.1, 9.2e-6
 WRONG = 0.08  # greatest calibrated share of wrong readings of a bit; the rule excludes a placement at 0.10
 Gate = tuple[str, tuple[int, ...]]
-FAMILIES: dict[str, Any] = {m.FAMILY: m for m in (kernel_echo_frames, kernel_label_shifts, kernel_phase_correction)}
+FAMILIES: dict[str, Any] = {
+    m.FAMILY: m for m in (kernel_echo_frames, kernel_label_shifts, kernel_phase_correction, kernel_cz_phase)
+}
 
 
 def failures(
@@ -67,7 +70,7 @@ def failures(
         for pub in record["execution_pubs"]
         if not pub["components"][0]["member"].startswith((family.READ, *getattr(family, "UNTIMED", ())))
     }
-    if len(times) != 1:
+    if len(times) > 1 or (not times and set(getattr(family, "KINDS", ())) != set(getattr(family, "UNTIMED", ()))):
         found.append(f"circuits of {len(times)} lengths")
     assignments = groups[0]["tile_template"]["assignments"]
     layouts = [row["initial_layout"] for row in assignments]
@@ -97,7 +100,11 @@ def failures(
         played: list[tuple[str, tuple[int, ...], int]] = [
             (name, (q,), family.SX_DT) for name in ("sx", "x") for q in layout
         ]
-        played += [("cz", (layout[a], layout[b]), family.CZ_DT) for a, b in family.EDGES]
+        lengths = getattr(family, "CZ_LENGTHS", {})
+        played += [
+            ("cz", (layout[a], layout[b]), lengths.get(frozenset((layout[a], layout[b])), family.CZ_DT))
+            for a, b in family.EDGES
+        ]
         found += [
             f"{name} on {qubits} takes {length.get((name, qubits))} dt, not {want}"
             for name, qubits, want in played
