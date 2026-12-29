@@ -56,6 +56,10 @@ def pass_shares(offsets: np.ndarray, rim: float = 0.0, step: float = 0.25) -> np
     px^2) passes when the multiplicities of the higher ones add up to at most 3; integrating over l and over the
     places the edge limit allows leaves no free parameter.  rim widens every map by the distance over which a maximum
     outside still raises the border value.
+
+    Two higher maxima in one control map count twice here and once in the rule, so each share is a lower bound of the
+    Poisson model.  For 64 controls without overlap the exact share is the core's part of the map over 65 at every
+    count; the sum falls short of it by 2.3 percent.
     """
     half = ps.MAP_HALF + rim
     reach = float(np.abs(offsets).max()) + half

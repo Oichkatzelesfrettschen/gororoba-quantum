@@ -5175,6 +5175,20 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
    "index": 2,
    "reason": "block bootstrap of the PO175 map rule on source-free maps"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector86-null/synthetic86.tsv.gz",
+   "value": 50965,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 0,
+   "reason": "white-noise boxes under the sector 86 map rule"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector86-null/rate86.json",
+   "value": 6770,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 1,
+   "reason": "block bootstrap of the sector 86 map rule on source-free maps"
   }
  ],
  "owned": [

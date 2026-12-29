@@ -1,0 +1,110 @@
+{
+ "geometry": {
+  "sector 86, rim 0.0": {
+   "pass_rate": 0.05055877753672554,
+   "share_of_passes_with_no_control_above": 0.7885300539806591
+  },
+  "sector 86, rim 0.5": {
+   "pass_rate": 0.038657165074004456,
+   "share_of_passes_with_no_control_above": 0.7977927331759259
+  },
+  "sector 86, rim 1.0": {
+   "pass_rate": 0.028518431810386533,
+   "share_of_passes_with_no_control_above": 0.8060930253840922
+  },
+  "sectors 59 and 73, rim 0.0": {
+   "pass_rate": 0.04098442629284957,
+   "share_of_passes_with_no_control_above": 0.31096349570001763
+  },
+  "sectors 59 and 73, rim 0.5": {
+   "pass_rate": 0.03433490903668894,
+   "share_of_passes_with_no_control_above": 0.3213410195673789
+  },
+  "sectors 59 and 73, rim 1.0": {
+   "pass_rate": 0.028954007825538912,
+   "share_of_passes_with_no_control_above": 0.31493331443529426
+  }
+ },
+ "null": {
+  "filtered_by_gram": 1,
+  "interval": {
+   "blocks": 17,
+   "bootstrap_95": [
+    0.04626202958801744,
+    0.07676359025944089
+   ],
+   "effective_maps": 527.0,
+   "maps": 527,
+   "passes": 32,
+   "share": 0.06072106261859583,
+   "wilson_all_maps_95": [
+    0.043336986007955436,
+    0.08446286401018224
+   ],
+   "wilson_effective_95": [
+    0.043336986007955436,
+    0.08446286401018224
+   ]
+  },
+  "maps": 527,
+  "median_zmax": 2.757958,
+  "off_edge_share": 0.5958254269449715,
+  "pass_rate": 0.06072106261859583,
+  "passes": 32,
+  "passes_by_controls_above": [
+   20,
+   3,
+   3,
+   6
+  ]
+ },
+ "null_maps_off_edge_reaching_target_z": 37,
+ "seed": 6770,
+ "seed_source": {
+  "experiment": "po175-sector86-null",
+  "flag": "--seed",
+  "script": "docs/evidence/tess-tglc-star-model/po175_sector86_null.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json#1"
+  ]
+ },
+ "share_of_passes_with_no_control_above": {
+  "share": 0.625,
+  "wilson_95": [
+   0.4525440735307745,
+   0.7706611269054578
+  ]
+ },
+ "synthetic": {
+  "filtered_by_gram": 0,
+  "maps": 4000,
+  "median_zmax": 2.8920255,
+  "off_edge_share": 0.5900000000000001,
+  "pass_rate": 0.0535,
+  "passes": 214,
+  "passes_by_controls_above": [
+   142,
+   10,
+   29,
+   33
+  ],
+  "wilson_95": [
+   0.046945013402466845,
+   0.06091176945523659
+  ]
+ },
+ "target": {
+  "bins": 111,
+  "by_gram": 0,
+  "edge": 0,
+  "gx": -0.75,
+  "gy": -1.25,
+  "mean": 0.6741960017002387,
+  "on_track": 1.9961883407814467,
+  "passes": 1,
+  "reached": 2,
+  "registered_bins": 111,
+  "sd": 0.6631772223007409,
+  "zmax": 3.4871179059069877
+ }
+}
