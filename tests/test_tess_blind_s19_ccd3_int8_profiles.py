@@ -2,6 +2,7 @@
 
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import sys
@@ -46,7 +47,8 @@ class ResidencyConditions(unittest.TestCase):
             self.assertEqual(profiles.main([d, str(Path(d) / "out.json")]), 0)
             got = json.loads((Path(d) / "out.json").read_text(encoding="utf-8"))
             for name, profile in self.data.items():
-                self.assertEqual({**got[name], "csv_sha256": profile["csv_sha256"]}, profile)
+                digest = hashlib.sha256((Path(d) / f"p{name}.csv").read_bytes()).hexdigest()
+                self.assertEqual(got[name], {**profile, "csv_sha256": digest})
             again = Path(d) / "p1500-2048.csv"
             again.write_text(again.read_text(encoding="utf-8") + lines[-1] + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "appears twice"):

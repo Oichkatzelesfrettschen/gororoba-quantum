@@ -32,17 +32,22 @@ def test_the_split_of_a_known_null(module: ModuleType) -> None:
 
 
 def test_a_table_of_a_known_run(module: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # every track is a constant plus one pattern of bins, so both estimates give the same score, 21 over 31.13
+    # a pattern of bins on every track, and one bin that is high on the track and on half of the offsets: the Huber
+    # estimate clips it; the values come from a separate bisection of the Huber equation
     tracks = np.r_[63.5, np.arange(1.0, 85.0), 0.0]
     amplitudes = tracks[:, None] + np.array([-2.0, -1.0, 0.0, 3.0, 0.5, -0.5])
+    amplitudes[0, 3] += 60
+    amplitudes[43:85, 3] += 30
     (tmp_path / "gls-bins").mkdir()
     np.savez(tmp_path / "gls-bins/one.npz", amplitudes=amplitudes, variances=np.ones_like(amplitudes))
     monkeypatch.setattr(module, "HERE", tmp_path / "gls-robust")
     monkeypatch.setattr(module, "RUNS", ("one",))
     head, whole, without = (line.split("\t") for line in module.table().splitlines())
     equal(head[:2], ["run", "bins"])
-    equal(whole, ["one", "all", "0.674", "0.674", "0.674", "0.674", "1.000", "1.000", "1.000"])
-    equal(without, ["one", "without 3 (0.175 of the sum)", *whole[2:]])
+    equal(whole, ["one", "all", "0.818", "0.674", "0.818", "0.674", "0.825", "0.737", "1.119"])
+    equal(
+        without, ["one", "without 3 (0.287 of the sum)", "0.674", "0.674", "0.674", "0.674", "1.000", "1.000", "1.000"]
+    )
 
 
 @pytest.mark.audit

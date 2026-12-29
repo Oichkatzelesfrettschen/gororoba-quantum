@@ -50,11 +50,11 @@ def test_a_table_of_known_counts(eff: ModuleType, tmp_path: Path, monkeypatch: p
     (tmp_path / "one/completeness.tsv").write_text("\n".join([head, *rows]) + "\n")
     monkeypatch.setattr(eff, "HERE", tmp_path)
     monkeypatch.setattr(eff, "FOLDERS", {"a field": "one"})
-    names, values = (line.split("\t") for line in eff.table().splitlines())
-    row = dict(zip(names, values, strict=True))
-    held = [row[k] for k in ("field", "tried", "found", "m50_band", "one_magnitude_law")]
-    equal(held, ["a field", "256", "128", "20.542", "yes"])
-    equal([abs(float(row[f"found_less_fit_{d}_au"])) for d in (33, 45, 60, 80)], [0.0] * 4)
+    _, values = (line.split("\t") for line in eff.table().splitlines())
+    # the width solves sum of m (found - 16 share) = 0, and the errors follow from the information at it
+    equal(values[:9], ["a field", "256", "128", "20.542", "0.092", "0.522", "0.059", "0.7", "yes"])
+    equal(abs(float(values[9])), 0.4)
+    equal([abs(float(v)) for v in values[10:]], [0.0] * 4)
     (tmp_path / "one/completeness.tsv").write_text("\n".join([head, *rows[1:]]) + "\n")
     with pytest.raises(ValueError, match="lattice of 16"):
         eff.table()
