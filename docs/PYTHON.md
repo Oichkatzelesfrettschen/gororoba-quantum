@@ -5,6 +5,8 @@
 The [TESS trajectory replay](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md)
 uses the [process and import settings](#trajectory-replay-and-offline-circuit-construction) below.
 
+The [survey transfer replay](evidence/tess-tglc-star-model/survey-transfer/RESULT.md) checks position transfer, disk depth and block choices. Its [import register](evidence/tess-tglc-star-model/survey-transfer/imports.tsv) separates the CPU simulator from the image workers.
+
 The [sky calibration profile and per-file import register](evidence/tess-tglc-star-model/sky-anchors/PERFORMANCE.md) bind the [Gaia, orbit and later-visit checks](evidence/tess-tglc-star-model/sky-anchors/RESULT.md) to the pinned interpreter.
 
 Start every task from its row. Retained records and approved case bytes stay on their pinned interpreters; `gq-max` is exploratory, unpinned, and enters no retained record.
