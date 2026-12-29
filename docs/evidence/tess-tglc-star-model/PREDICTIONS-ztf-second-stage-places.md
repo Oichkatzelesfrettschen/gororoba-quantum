@@ -13,7 +13,7 @@ those of [DESIGN-ztf-second-stage.md](DESIGN-ztf-second-stage.md); this record f
 - [ztf_second_stage_stack.py](ztf_second_stage_stack.py) runs the stack's own arithmetic. On the body of CCD 3 it
   gives every cell of the tracked table. Each night is divided by the spread its own map shows where that is above 1.
 - The family of a place beyond 90 au runs to 1.45 times its trial distance. Against an end at 130 au that adds one
-  orbit at two of 37 places and at most 3.2 arcsec of displacement.
+  orbit at two of 37 places and at most 3.2 arcsec of displacement (counted once; no tracked table holds it).
 - Each grid's weight floor is a quarter of the weight at its own center, one floor for the target and its nulls.
 
 ## Rule
@@ -66,14 +66,21 @@ against the catalogued bodies follow under a further record.
 An outside reader attacked this record while the images arrived. Null cells of 20 places had been searched; no target
 cell had. The bar and the predictions stay; these rules are added, and the reader enforces them.
 
+- **Fewer targets.** The level stays 0.05 / 97 when places stay closed, and S-4 and S-5 count the targets read.
 - **Shared sky.** Five pairs of places, not one, stand within reach of each other's cells at the epoch of the search,
   and a family that spans both distances can follow the other place's target. A null cell whose middle lies within 60
   arcsec of another place's target leaves the pool. Such cells of three places had been computed, and the log prints
-  the median and the largest S of a place without saying which cell it is.
+  the median and the largest S of a place without saying which cell it is. Null cells that two such places both hold
+  stay: a cell counted twice widens the error of the bar and does not move it.
 - **Few cells.** A place with fewer than 60 covered null cells is unread and leaves the pool. The fewest so far is 77.
 - **Coverage.** A target is covered in full and its null cells from one half up. If the scaled scores rise or fall with
   coverage by more than 3 standard errors, the pool keeps the cells covered at 0.8 or more. In the 1,595 cells so far
   the slope is 1.5 standard errors.
+- **Cells beside the targets** (added 2026-12-29T04:46Z, after a second reader). The bar holds its joint rate when places have
+  unlike tails, since the sum over places is what the pool counts; it fails when the null cells of a place share
+  something their target lacks. The nearest look at that without a target is the eight cells around each one. They are
+  to lie over the pool's bar at 0.1 as often as a tenth of them, within 3 standard errors; otherwise no target is
+  read. Not yet looked at.
 - **Closed places.** `open` itself now stops when more than 5 places are unlike the others, leaves such places and
   those with few cells closed, and wants the code committed as well as the tables.
 - **The target's grid** was 36 arcsec in half-width and is 40. The cut of 36 is an odd number of weight blocks, and a
@@ -99,4 +106,5 @@ gives 15. No target cell was computed. The predictions and the rule stay as they
 - **After it** the three places give an expected S of 14.6, 15.9 and 24.6 and null medians of 6.16, 6.57 and 6.96.
 
 The cutout probe of 101 pixels had compared equal to its quadrant because it held no masked pixel. A later audit of
-3,851 cutouts finds the band in 3,848, never wider than 0.5001, and no masked pixel in the other three.
+3,851 cutouts finds the band in 3,848, never wider than 0.5001, and no masked pixel in the other three;
+`ztf_second_stage_read.py masks` repeats it on every place before the targets open.

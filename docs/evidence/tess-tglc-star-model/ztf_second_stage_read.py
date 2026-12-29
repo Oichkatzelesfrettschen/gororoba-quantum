@@ -1,6 +1,7 @@
 """Read the ZTF stacks of the admitted TESS places: flags, pooled null, depth, and the target cells last.
 
 Usage: ztf_second_stage_read.py flags BINNED3 BINNED4 TABLES
+       ztf_second_stage_read.py masks STORE
        ztf_second_stage_read.py nulls BINNED3 BINNED4 STORE
        ztf_second_stage_read.py bodies STORE
        ztf_second_stage_read.py sample
@@ -8,7 +9,8 @@ Usage: ztf_second_stage_read.py flags BINNED3 BINNED4 TABLES
        ztf_second_stage_read.py report [--check]
 
 flags   the brightest star and galaxy near each place's TESS track, from Gaia DR3 and the 2MASS extended sources at
-        IRSA; writes ztf-second-stage/places-flags.tsv. TABLES holds tess-vectors.json
+        IRSA; writes ztf-second-stage/places-flags.tsv. TABLES holds ccd3 and ccd4, each with its tess-vectors.json
+masks   the band of masked pixels of every cutout, by place; writes ztf-second-stage/places-masks.tsv
 nulls   every null cell of every place with its coverage, from STORE, less the cells near another place's target;
         writes ztf-second-stage/places-nulls.tsv.gz
 sample  the places that take injections, printed for ztf_second_stage_stack.py
@@ -47,10 +49,11 @@ import ztf_second_stage_depth as depth  # noqa: E402
 import ztf_second_stage_stack as driver  # noqa: E402
 import ztf_second_stage_tail as tail  # noqa: E402
 
+import parallel  # noqa: E402
 from tess import orbit_family, orbit_scan  # noqa: E402
 
 TABLES = depth.TABLES
-FLAGS, NULLS = TABLES / "places-flags.tsv", TABLES / "places-nulls.tsv.gz"
+FLAGS, NULLS, MASKS = (TABLES / f"places-{n}" for n in ("flags.tsv", "nulls.tsv.gz", "masks.tsv"))
 FOUND, TARGETS = TABLES / "places-bodies.tsv", TABLES / "places-targets.tsv"
 RECORD = HERE / "PREDICTIONS-ztf-second-stage-places.md"
 CODE = [Path(str(m.__file__)) for m in (stack, checks, depth, driver, driver.fetch, tail, orbit_family, orbit_scan)]
@@ -61,13 +64,14 @@ FAMILY = 0.05
 COVERED, WELL_COVERED = 0.5, 0.8
 SLOPE_ERRORS = 3.0  # a slope of the scores on coverage past so many standard errors keeps the well covered cells alone
 CELLS = 60  # a place with fewer covered null cells has too few of its own to scale its target by
+RING, RING_ERRORS = 110.0, 3.0  # the eight cells about a target must pass the pool's 0.1 bar as often as the others do
 CLEAR = 60.0  # arcsec at T0 from another place's target to the middle of a null cell: two discs of 24 and 12 more
 EVERY = 12  # one place in so many takes injections, in order of depth
 CROWD, CROWDED = 7, 5  # cells of a place over the pool's 1 percent bar that make its null unlike; most such places
 DEPTH_MAG = 0.2
 TRIES, WAIT_S = 6, 20.0
 
-Pool = dict[str, list[tuple[float, float]]]  # coverage and score of each null cell of a place
+Pool = dict[str, list[tuple[float, float, bool]]]  # each null cell's coverage and score, and whether it is in the ring
 
 
 @dataclass(frozen=True)
@@ -81,10 +85,25 @@ class Nulls:
     over: dict[str, int]  # cells of a place over the pool's bar at 0.01
     thin: list[str]  # places with too few cells
     unlike: list[str]  # places with too many cells over that bar
+    ring: tuple[int, int]  # cells beside a target over the pool's bar at 0.1, and all of them
 
     @property
     def closed(self) -> set[str]:
         return {*self.thin, *self.unlike}
+
+    @property
+    def ring_errors(self) -> float:
+        """The excess of the ring over a tenth of its cells, in standard errors of a count of independent cells."""
+        over, count = self.ring
+        return (over - 0.1 * count) / math.sqrt(0.09 * count)
+
+    def refusal(self) -> str:
+        """Why no target is read, or nothing."""
+        if len(self.unlike) > CROWDED:
+            return f"{len(self.unlike)} places have a null unlike the others'"
+        if abs(self.ring_errors) > RING_ERRORS:
+            return f"the cells beside the targets stand {self.ring_errors:+.1f} standard errors off the others"
+        return ""
 
 
 def new_places() -> list[str]:
@@ -103,8 +122,11 @@ def row_of(label: str, table: str) -> dict[str, str]:
 
 def without_each(values: list[float]) -> list[float]:
     """Each value on the scale of the others of its place: less their mean, over their standard deviation."""
-    rests = [values[:k] + values[k + 1 :] for k in range(len(values))]
-    return [(v - statistics.fmean(rest)) / statistics.stdev(rest) for v, rest in zip(values, rests, strict=True)]
+    held = np.array(values)
+    n = len(held)
+    rest = np.broadcast_to(held, (n, n))[~np.eye(n, dtype=bool)].reshape(n, n - 1)
+    out: list[float] = ((held - rest.mean(1)) / rest.std(1, ddof=1)).tolist()
+    return out
 
 
 def level_bar(pool: list[float], level: float) -> float:
@@ -127,7 +149,8 @@ def read_nulls() -> Pool:
     with gzip.open(NULLS, "rt") as handle:
         for r in csv.DictReader(handle, delimiter="\t"):
             if float(r["coverage"]) >= COVERED:
-                out.setdefault(r["place"], []).append((float(r["coverage"]), float(r["largest_S"])))
+                ring = math.hypot(float(r["cell_x"]), float(r["cell_y"])) <= RING
+                out.setdefault(r["place"], []).append((float(r["coverage"]), float(r["largest_S"]), ring))
     return out
 
 
@@ -144,24 +167,29 @@ def judged() -> Nulls:
     """The pool under the record's rules: coverage, cells a place, and places unlike the others."""
     cells, least, errors = read_nulls(), COVERED, 0.0
     for least in (COVERED, WELL_COVERED):
-        kept = {p: [(c, s) for c, s in some if c >= least] for p, some in cells.items()}
+        kept = {p: [cell for cell in some if cell[0] >= least] for p, some in cells.items()}
         kept = {p: some for p, some in kept.items() if len(some) >= CELLS}
-        scaled = {p: without_each([s for _, s in some]) for p, some in kept.items()}
+        scaled = {p: without_each([cell[1] for cell in some]) for p, some in kept.items()}
+        pairs = [(cell, z) for p in kept for cell, z in zip(kept[p], scaled[p], strict=True)]
+        if not pairs:
+            raise SystemExit(f"no place has {CELLS} null cells covered at {least}")
         if least == COVERED:
-            errors = slope_errors([(c, z) for p in kept for (c, _), z in zip(kept[p], scaled[p], strict=True)])
+            errors = slope_errors([(cell[0], z) for cell, z in pairs])
             if abs(errors) <= SLOPE_ERRORS:
                 break
-    pool = [z for some in scaled.values() for z in some]
-    one = level_bar(pool, 0.01)
+    pool = [z for _, z in pairs]
+    one, tenth = level_bar(pool, 0.01), level_bar(pool, 0.1)
+    ring = [z > tenth for cell, z in pairs if cell[2]]
     over = {p: sum(z > one for z in some) for p, some in scaled.items()}
     return Nulls(
         least,
         errors,
-        {p: [s for _, s in some] for p, some in kept.items()},
+        {p: [cell[1] for cell in some] for p, some in kept.items()},
         pool,
         over,
         [p for p in new_places() if p not in kept],
         [p for p, n in over.items() if n >= CROWD],
+        (sum(ring), len(ring)),
     )
 
 
@@ -236,7 +264,7 @@ def nulls_stage(binned: dict[str, Path], store: Path) -> None:
         cells = [r for r in checks.read(folder / "place-cells.tsv") if (r["cell_x"], r["cell_y"]) != ("0", "0")]
         clear = [r for r in cells if not is_near((float(r["cell_x"]), float(r["cell_y"])), near)]
         dropped, cells = dropped + len(cells) - len(clear), clear
-        rows = [r for r in checks.read(folder / "place-frames.csv", ",") if (folder / "frames" / image_of(r)).exists()]
+        rows = [r for r in checks.read(folder / "place-frames.csv", ",") if stacked(folder / "frames", r)]
         covered = tail.coverage(geo, rows, [(float(r["cell_x"]), float(r["cell_y"])) for r in cells])
         for r, c in zip(cells, covered, strict=True):
             if r["largest_S"] != "uncovered":
@@ -250,9 +278,37 @@ def is_near(cell: tuple[float, float], targets: np.ndarray) -> bool:
     return bool((np.hypot(*(targets - cell).T) <= CLEAR).any())
 
 
-def image_of(row: dict[str, str]) -> str:
-    name: str = stack.names(row)[1][0]
-    return name
+def stacked(frames: Path, row: dict[str, str]) -> bool:
+    """Whether the stack reads this image: it needs the PSF file as well."""
+    return all((frames / name).exists() for name in stack.names(row)[1])
+
+
+def band_of(path: Path) -> tuple[float, float, float]:
+    """Width of the band of masked pixels of a cutout, the gap above it and the share it fills; no band is no share."""
+    with stack.fits.open(path) as hdus:
+        data = next(np.array(h.data) for h in hdus if h.data is not None and h.data.ndim == 2)
+    masked = np.isnan(driver.without_fill(data)) & np.isfinite(data)
+    if not masked.any():
+        return 0.0, math.inf, 0.0
+    band = data[masked]
+    gap = math.inf if masked.all() else float(np.nanmin(data[~masked]) - band.max())
+    return float(np.ptp(band)), gap, float(masked.mean())
+
+
+def masks_stage(store: Path) -> None:
+    out = []
+    for label in new_places():
+        images = [n for n in sorted((store / label / "frames").glob("*scimrefdiffimg*")) if n.suffix != ".part"]
+        bands = parallel.ordered_map(band_of, images)
+        with_band = [b for b in bands if b[2]]
+        widest, least = max((b[0] for b in with_band), default=0.0), min((b[1] for b in with_band), default=math.inf)
+        entry = {"place": label, "images": len(images), "with_band": len(with_band), "widest": f"{widest:.4f}"}
+        out.append(
+            {**entry, "least_gap": f"{least:.3f}", "most_masked": f"{max((b[2] for b in bands), default=0):.3f}"}
+        )
+    depth.write(MASKS, out)
+    held, total = (sum(int(str(r[k])) for r in out) for k in ("with_band", "images"))
+    print(f"{held} of {total} cutouts carry a band")
 
 
 def sample() -> list[str]:
@@ -266,7 +322,7 @@ def bodies_stage(store: Path) -> None:
     for label in sample():
         for magnitude in driver.BODIES:
             rows = checks.read(driver.output((label, magnitude), store))
-            scores = " ".join(f"{float(r['largest_S']):.2f}" for r in rows)
+            scores = " ".join(r["largest_S"] for r in rows)
             out.append({"place": label, "r": magnitude, "largest_S": scores})
     depth.write(FOUND, out)
     print(f"{len(out)} sets of bodies")
@@ -283,12 +339,12 @@ def committed(paths: list[Path]) -> list[str]:
 
 
 def open_stage(binned: dict[str, Path], store: Path) -> None:
-    if missing := committed([RECORD, FLAGS, NULLS, FOUND, Path(__file__).resolve(), *CODE]):
+    if missing := committed([RECORD, FLAGS, MASKS, NULLS, FOUND, Path(__file__).resolve(), *CODE]):
         raise SystemExit(f"the target cells stay closed: {', '.join(missing)} not committed as it stands")
     nulls = judged()
-    if len(nulls.unlike) > CROWDED:
-        raise SystemExit(f"the target cells stay closed: {len(nulls.unlike)} places have a null unlike the others'")
     labels, out = [label for label in new_places() if label not in nulls.closed], []
+    if why := nulls.refusal():
+        raise SystemExit(f"the target cells stay closed: {why}")
     for (label, _), _, refits in driver.prepared([(label, None) for label in labels], store, binned):
         with driver.once():
             geo = driver.geometry(label, store, binned)
@@ -332,6 +388,9 @@ def report_text() -> str:
         f"most cells of a place over the bar at 0.01: {max(nulls.over.values())}; places with {CROWD} or more: "
     )
     lines[-1] += ", ".join(nulls.unlike) or "none"
+    beside = f"{nulls.ring[0]} of {nulls.ring[1]} over the bar at 0.1, {nulls.ring_errors:+.1f} standard errors off"
+    lines.append(f"cells beside a target: {beside}")
+    lines.append(f"targets: {nulls.refusal() or 'may be opened'}")
     raw = {p: statistics.fmean(v) + bar * statistics.stdev(v) for p, v in pool.items()}
     low, middle, high = min(raw.values()), statistics.median(raw.values()), max(raw.values())
     lines.append(f"bar in S: least {low:.2f}, median {middle:.2f}, most {high:.2f}")
@@ -353,7 +412,7 @@ def report_text() -> str:
         agree = sum(map(depth_agrees, half_of.values(), limit_of.values(), strict=True))
         lines.append(f"  within {DEPTH_MAG} mag: {agree} of {len(half_of)}")
     if TARGETS.exists():
-        flagged = {r["place"]: r["flagged"] == "1" for r in checks.read(FLAGS)}
+        flags = {r["place"]: r for r in checks.read(FLAGS)}
         rows = []
         for r in checks.read(TARGETS):
             some = pool[r["place"]]
@@ -365,10 +424,14 @@ def report_text() -> str:
         tenth = level_bar(everything, 0.1)
         high = sum(t[0] > tenth for t in rows)
         lines.append(f"  over the pool's bar at 0.1: {high}, where {0.1 * len(rows):.1f} are expected of noise")
-        for name, want in (("no star or galaxy near", False), ("star or galaxy near", True)):
-            group = [t for t in rows if flagged[t[1]["place"]] == want]
-            count = sum(t in passed for t in group)
-            lines.append(f"  {name}: {len(group)} places, {count} over the bar, highest {group[0][0]:.2f}")
+        groups = {
+            "no star or galaxy near": [t for t in rows if flags[t[1]["place"]]["flagged"] == "0"],
+            "star near": [t for t in rows if flags[t[1]["place"]]["star_G"] != "-"],
+            "galaxy near": [t for t in rows if flags[t[1]["place"]]["galaxy_K"] != "-"],
+        }
+        for name, group in groups.items():
+            highest = f", highest {group[0][0]:.2f}" if group else ""
+            lines.append(f"  {name}: {len(group)} places, {sum(t in passed for t in group)} over the bar{highest}")
         lines.append("the ten highest: place, S, sd over the place's mean, share of the pool, distance in au")
         lines += [f"  {r['place']} {r['largest_S']} {z:.2f} {p:.1e} {r['distance_au']}" for z, r, p in rows[:10]]
     return "\n".join(lines) + "\n"
@@ -377,8 +440,8 @@ def report_text() -> str:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["sample"] and len(argv) == 1:
         print(*sample())
-    elif argv[:1] == ["bodies"] and len(argv) == 2:
-        bodies_stage(Path(argv[1]))
+    elif argv[:1] in (["bodies"], ["masks"]) and len(argv) == 2:
+        (bodies_stage if argv[0] == "bodies" else masks_stage)(Path(argv[1]))
     elif argv[:1] == ["report"] and argv[1:] in ([], ["--check"]):
         text, path = report_text(), TABLES / "places.txt"
         if argv[1:]:

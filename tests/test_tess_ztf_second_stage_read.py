@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import statistics
 import sys
 import tempfile
@@ -75,7 +76,7 @@ class Reading(unittest.TestCase):
 
     def test_the_targets_stay_closed_when_the_pool_is_refuted_and_a_place_of_its_own_kind_does(self) -> None:
         def nulls(unlike: list[str]) -> zr.Nulls:
-            return zr.Nulls(0.5, 0.0, {}, [], {}, ["ccd3-001"], unlike)
+            return zr.Nulls(0.5, 0.0, {}, [], {}, ["ccd3-001"], unlike, (10, 100))
 
         labels = [f"ccd3-{k:03d}" for k in range(1, 9)]
         asked: list[str] = []
@@ -99,6 +100,33 @@ class Reading(unittest.TestCase):
         named = {path.name for path in committed.call_args.args[0]}
         self.assertLessEqual({"ztf_second_stage_read.py", "ztf_second_stage_stack.py", "orbit_scan.py"}, named)
 
+    def test_the_band_of_an_image_is_read_with_its_gap_and_share(self) -> None:
+        data = np.linspace(0.0, 90.0, 400).reshape(20, 20)
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "cutout.fits"
+            zr.stack.fits.PrimaryHDU(data).writeto(path)
+            self.assertEqual(zr.band_of(path), (0.0, math.inf, 0.0))
+            data[:5] = np.linspace(-10.0, -9.5, 100).reshape(5, 20)
+            zr.stack.fits.PrimaryHDU(data).writeto(path, overwrite=True)
+            width, gap, share = zr.band_of(path)
+        self.assertAlmostEqual(width, 0.5)
+        self.assertAlmostEqual(gap, data[5, 0] + 9.5)
+        self.assertEqual(share, 0.25)
+
+    def test_an_image_without_its_psf_file_is_not_counted_as_stacked(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(zr.stack, "names", lambda _: ("", ("a", "b"))):
+            found = []
+            for file in ("a", "b"):
+                (Path(name) / file).touch()
+                found.append(zr.stacked(Path(name), {}))
+        self.assertEqual(found, [False, True])
+
+    def test_cells_beside_a_target_that_stand_off_the_others_close_every_target(self) -> None:
+        def nulls(over: int) -> zr.Nulls:
+            return zr.Nulls(0.5, 0.0, {}, [], {}, [], [], (over, 776))
+
+        self.assertEqual([bool(nulls(n).refusal()) for n in (52, 53, 102, 103)], [True, False, False, True])
+
     def test_a_null_cell_near_the_target_of_another_place_is_left_out(self) -> None:
         def place(x: float, y: float) -> SimpleNamespace:
             return SimpleNamespace(
@@ -117,14 +145,18 @@ class Reading(unittest.TestCase):
 
     def test_a_slope_on_coverage_keeps_the_well_covered_cells_and_a_thin_place_has_no_null(self) -> None:
         waves = [0.3 * ((37 * j) % 80) / 80 for j in range(80)]
-        even = {p: [(0.5 + 0.5 * ((11 * j) % 80) / 79, 7.0 + w) for j, w in enumerate(waves)] for p in ("a", "b", "c")}
+        even = {
+            p: [(0.5 + 0.5 * ((11 * j) % 80) / 79, 7.0 + w, j < 8) for j, w in enumerate(waves)]
+            for p in ("a", "b", "c")
+        }
         even["d"] = even["a"][:59]
         with mock.patch.object(zr, "new_places", lambda: list("abcd")):
             with mock.patch.object(zr, "read_nulls", lambda: even):
                 nulls = zr.judged()
             self.assertEqual((nulls.least, nulls.thin, len(nulls.pool)), (0.5, ["d"], 240))
             steep = {
-                p: [(0.7 if j < 15 else 0.9, s + (j >= 15)) for j, (_, s) in enumerate(v)] for p, v in even.items()
+                p: [(0.7 if j < 15 else 0.9, s + (j >= 15), ring) for j, (_, s, ring) in enumerate(v)]
+                for p, v in even.items()
             }
             with mock.patch.object(zr, "read_nulls", lambda: steep):
                 nulls = zr.judged()
@@ -155,7 +187,8 @@ class Reading(unittest.TestCase):
             text = "place\tcell_x\tcell_y\tcoverage\tlargest_S\n"
             text += "".join(f"{p}\t72\t0\t{1.0 if k % 80 else 0.4}\t{s:.3f}\n" for k, (p, s) in enumerate(cells))
             files["NULLS"].write_bytes(zr.gzip.compress(text.encode()))
-            files["FLAGS"].write_text("place\tflagged\n" + "".join(f"{p}\t{int(p < 'ccd3-020')}\n" for p in labels))
+            rows = "".join(f"{p}\t{'11' if p < 'ccd3-020' else '-'}\t-\t{int(p < 'ccd3-020')}\n" for p in labels)
+            files["FLAGS"].write_text("place\tstar_G\tgalaxy_K\tflagged\n" + rows)
             scores = {p: "12.0" if p == "ccd3-030" else "7.1" for p in labels}
             body = "".join(f"{p}\t{s}\t40\n" for p, s in scores.items())
             files["TARGETS"].write_text("place\tlargest_S\tdistance_au\n" + body)
@@ -164,7 +197,8 @@ class Reading(unittest.TestCase):
         self.assertIn("40 places, 3160 null cells covered at 0.5", report)
         self.assertIn("target cells open: 40; over the bar: 1", report)
         self.assertIn("no star or galaxy near: 21 places, 1 over the bar", report)
-        self.assertIn("  star or galaxy near: 19 places, 0 over the bar", report)
+        self.assertIn("  star near: 19 places, 0 over the bar", report)
+        self.assertIn("  galaxy near: 0 places, 0 over the bar\n", report)
 
 
 if __name__ == "__main__":

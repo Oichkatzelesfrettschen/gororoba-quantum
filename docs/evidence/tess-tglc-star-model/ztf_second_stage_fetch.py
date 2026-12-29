@@ -142,15 +142,17 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
     if label in budget.known:
         if budget.known[label]["sha256"] == "absent":
             return "absent"
-        if not (folder / name).exists():
-            raise SystemExit(f"{label} stands in the manifest and not in the store")
+        path, size = folder / name, int(budget.known[label]["bytes"])
+        if not path.exists() or path.stat().st_size != size:
+            raise SystemExit(f"{label} stands in the manifest with {size} bytes and not so in the store")
         return "held"
     if name in budget.shared:
         row = budget.shared[name]
         body = (folder.parents[1] / row["file"].replace("/", "/frames/")).read_bytes()
         if hashlib.sha256(body).hexdigest() == row["sha256"]:
+            budget.ask(len(body))
             (folder / name).write_bytes(body)
-            budget.settle(0, {**row, "place": place, "file": label})
+            budget.settle(len(body), {**row, "place": place, "file": label})
             return "copied"
     budget.ask(most)
     reason = ""
