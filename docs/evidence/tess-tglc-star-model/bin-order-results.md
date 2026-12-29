@@ -1,7 +1,9 @@
 # Results: block nulls hold their level, and the offset scatter sits at the segment edges
 
 Scored against [PREDICTIONS-bin-order.md](PREDICTIONS-bin-order.md), committed with [bin_order.py](bin_order.py) at
-d09dcb203 (2026-12-29, 02:04 UTC) before `bin_order.py heldout` read ED138 sectors 12 and 104. Records:
+d09dcb203 (2026-12-29, 02:04 UTC) before `bin_order.py heldout` read ED138 sectors 12 and 104. The first
+`spent.json` is the file of d09dcb203 and the first `heldout.json` that of 005acd3b6; the calibration table of the
+prediction quotes the first `spent.json`. Records:
 [bin-order/spent.json](bin-order/spent.json) (five spent fields, exploratory),
 [bin-order/heldout.json](bin-order/heldout.json) (the two sectors) and
 [bin-order/edges.json](bin-order/edges.json) (the seven fields and ten runs of the spent fields under other
@@ -68,8 +70,13 @@ scored here; the permutation statement covers the inverse-variance and Huber sco
 
 The sign null and the contrast do not rank detections. A source enters its own null variance, z is bounded by the
 square root of the block count, and their z stays between 2.1 and 3.8 for scores from 2.5 to 15.6. Their p reads
-how many blocks agree in sign. The exchange null ranks: its z is 0.77 to 1.15 of the published score in all seven
-fields.
+how many blocks agree in sign.
+
+The exchange z restates the published calibration and adds no evidence on the forward track. Both subtract a
+center of the 84 offset sums from the track's sum; the published score divides by the scatter of those sums and the
+exchange z by the root of their summed block variances. Their ratio, 0.77 to 1.15 in the seven fields, measures the
+covariance between blocks of the offset tracks, and BO-2 tested that ratio. The new quantity of the exchange null is
+its tail p.
 
 ## Order of the 2010 WD81 scores (spent fields, exploratory)
 
@@ -82,7 +89,8 @@ fields.
 | score without the leading component | 9.70 | 3.91 | 5.74 | 19, 73, 59 |
 | score from the bins away from an edge | 11.83 | 7.79 | 6.72 | 19, 59, 73 |
 
-The forward scores keep their order under both block nulls. The exchange p is 0.0094, 0.011 and 0.0021: the block
+The forward scores keep their order (19, 73, 59) under the sign null and the exchange null. Under the contrast
+sectors 59 and 73 change places (2.88 against 2.75), as they do under the Huber estimate. The exchange p is 0.0094, 0.011 and 0.0021: the block
 distributions of the offset tracks have heavy tails, so p falls more slowly than z suggests.
 
 ## Reading
@@ -98,8 +106,9 @@ its p stays near the floor because nearly every block is positive. The forward t
 inverse-variance score (15.62) because it holds that bin down (two readers find a Huber weight of 0.0079 for it, and
 13.99 against 13.46 for the two scores without the bin; neither is replayed here).
 
-A first reading, that the bin has fewer than four background samples on one side, is refuted: 28 bin times lie 1.5 to
-5.0 days before it and 21 after it. Its S/N is 207.6 on the forward track and reaches 153.8 on the offset tracks
+A first reading, that the bin has fewer than four background samples on one side, is contradicted: 28 bin times lie
+1.5 to 5.0 days before it and 21 after it. Bin times are not valid background samples of each pixel, so a `gls-gap`
+run of sector 104 is the test. Its S/N is 207.6 on the forward track and reaches 153.8 on the offset tracks
 (median magnitude 9.7; `edges.json`, `bin_snr`), so the residual of that bin is large across the patch. hypothesis: a residual of the whole
 frame at the end of the orbit. Falsifier: the star-subtracted frames at that time show no excess over their
 neighbors; the test needs the cutouts.
@@ -118,11 +127,13 @@ without it the edge bins still hold 0.36 to 0.89 of the variance that remains. S
 median moves from -12.71 to -0.02 without it). In the other six fields the loadings average near zero and the
 component widens the scatter alone.
 
-**After a gap the common part is negative where it is not zero.** It reads -12.71 (sector 59), -0.53 (ED138 66),
--0.98 and -1.02 (ED138 12) and within 0.2 of zero in the other four fields. EC-3 predicted none in the held-out
+**After a gap the common part leaves its control range in four fields of seven.** It reads -12.71 (sector 59),
+-0.53 (ED138 66), -0.98 and -1.02 (ED138 12) and +0.19 against controls of -0.46 to 0.15 (sector 73); it stays
+inside the controls in sectors 19, 39 and 104. EC-3 predicted none in the held-out
 sectors and fails by 0.02 on its size limit, at the second gap. The first window of sector 12 follows a segment of 8
-bins and takes 2 bins of the next; inside its segment it reads -0.70. The failure supports the gap-distance reading
-on a sector whose bins were unread, at a twelfth of the size of sector 59.
+bins and takes 2 bins of the next; inside its segment it reads -0.70. Read after the run, the failure of EC-3 agrees
+with the gap-distance reading on a sector whose bins were unread, at a twelfth of the size of sector 59; a failed
+prediction is no test of the reading it now seems to favor.
 
 **Scores from the bins away from an edge** (written after the run, exploratory): 11.83, 7.79 and 6.72 for 2010 WD81
 in sectors 19, 59 and 73, against 5.17, 2.49 and 3.36 from all bins and 9.89, 5.89 and 5.42 under Huber. Han et
@@ -138,6 +149,13 @@ times one loading per track, which is the form of a cotrending basis vector over
 additions here are its place at the segment edges and its mean loading as the bias of sector 59 (-4.96 against a
 spread of 4.96, with the profile's largest entry taken positive). Both settings above keep the minimum lag of 1.5
 days, so neither tests the hypothesis; a run with a shorter minimum lag does.
+
+A second explanation fits EC-1 as well. An edge bin lies within 12 bins of an edge, which is the minimum lag of 1.5
+days, so its background on that side comes from across the gap or does not exist. The heaviest offset bin has 2, 3,
+9 and 6 bin times in the lags on one side in sector 73 and in ED138 sectors 39, 66 and 12 (28 on the other), and 28
+and 28, 28 and 28, and 28 and 21 in sectors 19, 59 and 104 (`edges.json`, `bin_times_in_the_lags`). The edge excess
+can therefore be a one-sided background of the fit, a transient of the instrument, or both by field, and EC-1 does
+not separate them.
 
 ## Limits
 
@@ -168,6 +186,9 @@ days, so neither tests the hypothesis; a run with a shorter minimum lag does.
 "$PYTHON" -B docs/evidence/tess-tglc-star-model/bin_order.py heldout --check
 "$PYTHON" -B docs/evidence/tess-tglc-star-model/bin_order.py edges --check
 ```
+
+Review record: [reconciliation](../../archive/reviews/bin-order/reconciliation.md) and its
+[brief](../../archive/reviews/bin-order/brief.md).
 
 Evidence class: measured on retained arrays; the held-out sectors scored against a committed prediction, the rest
 exploratory.
