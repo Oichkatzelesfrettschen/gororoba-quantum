@@ -129,6 +129,20 @@ screen therefore asks the question that SS-1 to SS-5 leave open.
 |---|---|---|---|
 | SS-6 | 2 | the offset median is -3 or lower, and the same scan inside its square reads "band" by SS-2 with its largest W on columns 845 to 854 (SS-3), if the raw level at the first bin after the gap is 300 or more | any clause; under a level of 300 there is no test. A field without the bias there leaves a feature of columns 973 to 982 alone |
 
+## Addition after fields 1 and 2, 2026-12-29T22:59Z
+
+Fields 1 and 2 and the first far field are read. SS-1 to SS-5 hold and SS-6 fails: the offset median of field 2 is
++2.50. No pixel of field 3 is read; its tiles are being fetched. The scans of fields 1 and 2, laid over each other by
+the distance to the first column of their strap groups, correlate at 0.976 over columns -4 to 15 with a slope of 0.95,
+and at 0.68 at most with the groups 20 columns or more apart. The rule below was chosen on that pair, so field 3 is its
+test. Field 3 lies below columns 1195 to 1204.
+
+| Id | Field | Prediction | What counts against it |
+|---|---|---|---|
+| SS-7 | 3 | `match` of the scans of fields 1 and 3: a correlation of 0.9 or more, above every value with the groups 20 columns or more apart, and a slope of 0.7 to 1.3, if the raw level at the first bin after the gap is 300 or more | any clause; under a level of 300 there is no test |
+
+SS-7 says that a strap group carries one profile of the bias. It leaves the sign at the path open, which SS-6 got wrong.
+
 ## Run
 
 ```sh

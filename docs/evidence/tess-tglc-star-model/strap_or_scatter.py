@@ -17,6 +17,8 @@ A field folder holds 59/ and cones/ in the layout of tno2_forced_recovery.py. No
   scan FOLDER NPZ              amplitude, variance and equal-weight amplitude per position, offset track and bin
   verdict NPZ [--out JSON | --check JSON]
                                the scan statistics and their verdicts
+  match JSON JSON [--out JSON | --check JSON]
+                               two verdict records laid over each other by the distance to their strap groups
   remedies FOLDER NPZ          the track tables without a remedy, with each column's median taken from each frame,
                                and with the listed columns masked, each without and with a source on each track
   far NPZ COLUMNS [--out JSON | --check JSON]
@@ -66,6 +68,10 @@ SCREEN = ff.SCREEN
 REMEDIES = ("none", "columns", "mask")
 FLUX = 0.91  # e/s, the flux the search measured for 2010 WD81
 REMOVED, KEPT, QUIETER = 0.25, 0.9, 0.5
+# Columns from the first strap column of a group over which two scans are compared, and the least moves that put the
+# two groups apart.
+BAND_COLUMNS, APART = np.arange(-4.0, 15.5), 20
+ALIKE, SLOPES = 0.9, (0.7, 1.3)
 
 
 def require(condition: bool, message: str) -> None:
@@ -183,6 +189,31 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
             str(int(s)): [r(float(c), 6), r(float(w)), r(float(e)), r(float(q)) if np.isfinite(q) else None]
             for s, c, w, e, q in zip(shifts, centers[:, 0], score, equal, quiet, strict=True)
         },
+    }
+
+
+def band_match(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
+    """The window scores of two scans by distance from their strap groups, against the scans laid apart."""
+
+    def curve(record: dict[str, Any], at: np.ndarray) -> np.ndarray:
+        rows = np.array(sorted((v[0] - record["strap_group"][0], v[1]) for v in record["positions"].values())).T
+        require(bool(rows[0, 0] <= at[0] and rows[0, -1] >= at[-1]), "a scan does not reach the columns compared")
+        return np.interp(at, *rows)
+
+    def alike(move: int) -> float:
+        return float(np.corrcoef(base, curve(second, BAND_COLUMNS + move))[0, 1])
+
+    base, other = curve(first, BAND_COLUMNS), curve(second, BAND_COLUMNS)
+    apart = {move: alike(move) for move in range(-45, 41) if abs(move) >= APART}
+    slope, aligned = float(base @ other / (base @ base)), alike(0)
+    holds = aligned >= ALIKE and SLOPES[0] <= slope <= SLOPES[1] and aligned > max(apart.values())
+    r = sd.rounded
+    return {
+        "strap_groups": [first["strap_group"], second["strap_group"]],
+        "correlation": r(aligned),
+        "slope": r(slope),
+        "largest_correlation_apart": r(max(apart.values())),
+        "SS-7": "holds" if holds else "fails",
     }
 
 
@@ -455,6 +486,19 @@ def self_test() -> None:
     one_side = verdicts(table(lambda c: band(c) - (0.6 if c > 996 else 0.0)), shifts, columns)
     require(one_side["SS-2"] == "mixed", "a bias on one side alone reads as a band")
 
+    # Two scans of one band match at any level near one; another shape or a band of twice the size does not.
+    def humps(c: float, size: float = 1.0) -> float:
+        d = c - 973
+        peaks = 3 * np.exp(-((d - 2.4) ** 2) / 4) + 2 * np.exp(-((d - 9.4) ** 2) / 4) - np.exp(-((d - 14) ** 2))
+        return size * (peaks + 0.05 * np.sin(1.3 * c))
+
+    one = verdicts(table(humps), shifts, columns)
+    require(
+        band_match(one, verdicts(table(lambda c: humps(c, 1.2) + 0.1), shifts, columns))["SS-7"] == "holds", "match"
+    )
+    for other in (lambda c: humps(c, 2.0), lambda c: -humps(c), lambda c: humps(c - 3)):
+        require(band_match(one, verdicts(table(other), shifts, columns))["SS-7"] == "fails", "another band matches")
+
     # Remedies: the column median removes the band, keeps a planted source, and leaves other cubes alone.
     a, t, path, grid = synthetic("band")
     path = path + (6, 0)
@@ -509,6 +553,8 @@ def main() -> None:
         (tf.cone if command == "cone" else tf.fetch)(paths[0], [SECTOR])
     elif command in ("scan", "remedies") and len(args) == 2:
         (scan if command == "scan" else remedies)(*paths)
+    elif command == "match" and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
+        ff.emit(band_match(*(json.loads(p.read_text()) for p in paths[:2])), args[2:])
     elif command in ("verdict", "score", "far") and args:
         count = 2 if command == "far" else 1
         tail = args[count:]
