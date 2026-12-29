@@ -11,6 +11,7 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -90,18 +91,45 @@ def test_slice_input_without_a_pinned_digest_is_refused(tmp_path: Path, monkeypa
 
 
 def test_every_slice_reads_its_inputs_through_the_digest_check(monkeypatch: pytest.MonkeyPatch) -> None:
-    read: list[str] = []
-    real = N.retained
+    checked: list[Path] = []
+    opened: list[Path] = []
+    real, path_open = N.retained, Path.open
 
     def spy(path: Path) -> str:
-        read.append(path.resolve().relative_to(N.ROOT.resolve()).as_posix())
+        checked.append(path)
         return real(path)
 
+    def count(self: Path, *args: Any, **kwargs: Any) -> Any:
+        opened.append(self)
+        return path_open(self, *args, **kwargs)
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        pytest.fail(f"unchecked open of {args[0]}")
+
     monkeypatch.setattr(N, "retained", spy)
-    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: pytest.fail(f"unchecked read of {self}"))
+    # Path.read_text and Path.read_bytes go through Path.open; the module-level name shadows the builtin open.
+    monkeypatch.setattr(Path, "open", count)
+    monkeypatch.setattr(N, "open", refuse, raising=False)
     for fiber, prime in SLICES:
         N.Slice(fiber, prime)
-    _check(sorted(set(read)) == sorted(N.INPUT_SHA256))
+    # Each file opened is the one read of a digest check, and the checks cover the table.
+    _check(opened == checked)
+    _check(sorted({p.relative_to(N.ROOT).as_posix() for p in checked}) == sorted(N.INPUT_SHA256))
+
+
+def test_a_link_or_parent_step_to_another_pinned_input_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    quotient, relation = sorted(N.INPUT_SHA256)[0], next(r for r in sorted(N.INPUT_SHA256) if r.endswith("w8_k2.rel"))
+    for rel in (quotient, relation):
+        (tmp_path / rel).parent.mkdir(parents=True)
+    (tmp_path / relation).write_bytes((N.ROOT / relation).read_bytes())
+    (tmp_path / quotient).symlink_to(tmp_path / relation)
+    monkeypatch.setattr(N, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="differs from its pinned bytes"):
+        N.retained(tmp_path / quotient)
+    with pytest.raises(ValueError, match="has no pinned digest"):
+        N.retained((tmp_path / quotient).parent / ".." / ".." / Path(relation).relative_to(Path(quotient).parents[2]))
 
 
 @pytest.mark.parametrize("fiber,prime", SLICES)

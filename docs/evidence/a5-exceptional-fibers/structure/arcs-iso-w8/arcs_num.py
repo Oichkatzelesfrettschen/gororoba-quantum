@@ -99,8 +99,12 @@ def parse(text: str, names: list[str], p: int) -> list[tuple[int, tuple[int, ...
 
 
 def retained(path: Path) -> str:
-    """The text of an input file whose bytes carry the digest INPUT_SHA256 holds for its path under ROOT."""
-    rel = path.resolve().relative_to(ROOT.resolve()).as_posix()
+    """The text of an input file whose bytes carry the digest INPUT_SHA256 holds for its path under ROOT.
+
+    The path is taken as written, so a link or a ".." that leads to another pinned file meets the digest of the path
+    it was reached by and fails.
+    """
+    rel = path.relative_to(ROOT).as_posix()
     if rel not in INPUT_SHA256:
         raise ValueError(f"{rel} has no pinned digest")
     data = path.read_bytes()
