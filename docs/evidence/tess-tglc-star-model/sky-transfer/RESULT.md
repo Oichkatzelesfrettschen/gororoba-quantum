@@ -46,6 +46,11 @@ only the modes gives 5.659, refuting the prediction that refitting
 the modes accounts for half the increase. The last arm freezes modes,
 variance and normalization but repeats initial cleaning. These rows
 use upper tails throughout. The mechanism suffices on this example.
+Draw 39 illustrates sensitivity to the nuisance fits. Its positive
+upper fraction changes from 7/1,313 on refit to 16/1,313 with blank
+modes, variance and normalization. Its reflected fraction on refit
+remains 22/1,313. A blind two-sided search must calibrate both signs
+together against empty realizations of the complete selection.
 Separating the gains from astronomical flux needs a calibrated model
 of the response to both signs.
 
@@ -88,6 +93,10 @@ Their magnitudes measure algorithm response, with a separate
 scale-free verdict from the binary rank indicator. Its corresponding
 four coefficients are 0, 1, 0 and 0 because every mode switch changes
 the verdict in the same direction and every other switch preserves it.
+For example, changing only normalization on the blank with original
+modes adds 4.259 score units (0001 minus 0000). With masked modes
+it adds 3.098 (0101 minus 0100). The interaction is −1.162 before
+rounding. These four cells hold cleaned pixels and variance fixed.
 Changing cleaned pixels alone raises the mean score by 0.136.
 Normalization raises the absolute score most. Only switching modes
 changes the 1% rank verdict in every combination for all three draws.
@@ -124,7 +133,8 @@ The [separate annulus](annulus.jsonl) uses radii (2.1, 3] degrees,
 J < 13 neighbors through 3.1 degrees and −0.2 ≤ J−K ≤ 1.2.
 All 46 positions have support in the eight bins. Stars recur.
 The 95th percentile uses the 44th ordered error. It hides a 2.584 px
-miss for star index 1 in bin 47. The [association trace](association.jsonl)
+miss for star index 1 in bin 47. At 46 positions the 99th percentile
+equals the maximum. Both reach 2.584 px in that bin. The [association trace](association.jsonl)
 gives bin, fixed catalog position, predicted position, selected peak
 and fitted offset. The peak switches from (547, 871) in seven bins
 to (548, 873) in bin 47. Stamp validity cannot guarantee identity.
@@ -160,7 +170,8 @@ unwrapped right ascension and declination and project to detector
 pixels. Require active support, maximum quadrature three-sigma
 components below five arcseconds and maximum change below 0.25 pixel
 on doubling the interpolation step. [Twenty-seven qualify](movers.json).
-Nine remain unconstrained by the error cut. The 5.040 arcsecond bound
+All nine rejected tracks reach or exceed the five-arcsecond cut.
+Their true crossings remain uncertain. The 5.040 arcsecond bound
 for 2019 UL10 also accompanies a 0.414 pixel interpolation change.
 The coarse filter can miss crossings because even the ten known tracks
 have coarse errors above two pixels. Among the 27 accepted tracks,
@@ -198,6 +209,12 @@ a new supported epoch and a separate observatory prediction.
 ## Recount and scope
 
 Run from the repository root with Python 3.14.7.
+Keep the [Gaia comparison table](../sky-anchors/core.json) beside the
+measurement directory in its original location. The separate local
+CPU replay archive sky-transfer-archive.tar.gz has SHA-256
+`869b7ad32ff857a41c38f6b86d7def207897516a834989f1ea58da2b2acc03c5`.
+It contains the inputs and acquisition scripts. The recount uses the
+repository alone.
 
 ~~~sh
 PYTHON=${PYTHON:-python3}
