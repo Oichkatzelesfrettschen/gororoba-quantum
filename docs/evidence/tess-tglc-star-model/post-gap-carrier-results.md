@@ -181,12 +181,13 @@ The square's zero-based column c is the one-based FFI column 943 + c ([tno2_forc
 - Documented: section 6.6.1 of the handbook says the straps reflect near-infrared light back into the silicon and
   so raise the effective quantum efficiency over their columns, by 4 percent for the temperature straps and by
   "closer to 8 - 10%" for the current-return straps at 1 micron, and that they are "plainly visible" in frames with
-  scattered light. Ridden-Harper et al. (arXiv:2111.15006, section 3.3) describe the same response as
-  multiplicative, find it "around 2%, peaking at ~6%" under extreme scattered light, and mask four columns to either
-  side of a strap.
+  scattered light. Ridden-Harper et al. (arXiv:2111.15006, HTML version 1, read 2026-12-29) describe the same
+  response as multiplicative (section 3), find it "around 2%, peaking at ~6%" under extreme scattered light (section
+  3.3), and mask four columns to either side of a strap (section 3.1).
 - Measured here: column 78 of the square stands 0.078 to 0.104 of the raw background level above it in bins 0 to
-  15, inside the handbook's 8 to 10 percent and above the 6 percent of the TESSreduce paper, and the six columns
-  between and beside the pairs stand about half as high.
+  15, comparable to the handbook's 8 to 10 percent, which holds at 1 micron while the share here is over the whole
+  bandpass, and above the 6 percent of the TESSreduce paper; the six columns between and beside the pairs stand
+  about half as high.
 
 The identification of the band with the IA strap triplet at science columns 973 to 982 rests on those three lines.
 It stays exploratory in this record, since the profile was written after the table was read.
@@ -214,9 +215,10 @@ It stays exploratory in this record, since the profile was written after the tab
   unread at the frame level; the distance of each track from a listed strap triplet at its orbit starts is the
   cheapest test of the reading, from the ephemeris and the list alone.
 - The retained plans of 2010 WD81 (digests in [tno2-forced-inputs.tsv](tno2-forced-inputs.tsv)) give the track's
-  science columns: 350.5 to 423.3 in sector 19 (CCD 4), where the nearest listed straps end at 342 and begin at 461,
-  and 1476.8 to 1559.6 in sector 73 (CCD 3), which holds the M1 triplet 1524 to 1533. Sector 19 has no offset bias,
-  as a track clear of the straps predicts after the fact. hypothesis: the frames of sector 73 show that triplet
+  science columns: 350.5 to 423.3 in sector 19 (CCD 4), whose low end lies 8.5 columns from the strap at 342 and
+  whose high end 37.7 from the one at 461, and 1476.8 to 1559.6 in sector 73 (CCD 3), which holds the M1 triplet
+  1524 to 1533. Sector 19 has no offset bias and no strap inside its track; the track column at each orbit start,
+  which the comparison needs, is not computed here. hypothesis: the frames of sector 73 show that triplet
   after an orbit gap (the handbook gives no separate share for layer M1), and the offset tracks carry a common part in the
   bins where the track lies within 10 columns of it while the background is high; a profile of sector 73 with the
   prediction committed first tests it.

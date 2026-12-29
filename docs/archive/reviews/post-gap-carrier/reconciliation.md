@@ -65,6 +65,21 @@ tier T3 (over 300 changed lines). Each finding was checked against the source or
 | 3 | The sample gain of PG-1 subtracts two medians where the prediction asks a median gain | Fixed in 0396813c8: `core_gain` is the median of the paired gains (4.0, the same verdict), with the reader's counterexample as a self-test case |
 | 4 | "No field-wide surface carries it" exceeds what PG-5 tests | Fixed in 0396813c8: the README and the results name the fitted quadratic |
 
+## Follow-up: the handbook sources (a prose change to the results)
+
+Three recomputations of every number in the merged results against the JSON files (Haiku agents, one per part)
+found two misstatements, both corrected: the column variances of the weighted profile, and a median printed as
+-9.83 for -9.835. One reported mismatch was refuted: the earlier sample gain of PG-1 is (27.5 - 27.5) + (32 - 28) =
+4.0, as the results say.
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| 1 | agy (gemini-helium-medium) on e99ec1e41, "proceed" | The handbook gives no share for layer M1 | Fixed in ada455a91 |
+| 2 | agy | "A seventh to a third" is nearer an eighth to a third | Fixed in ada455a91 |
+| 3 | agy | The TESSreduce quotes were not supplied as local sources | Fixed: the paper's HTML, `cat_mask.py` and the list were downloaded and the quoted strings found; sections corrected to 3, 3.1 and 3.3 |
+| 4 | The Advisor | Sector 19's track ends 8.5 columns from a strap, inside the radius used for sector 73 | Fixed: the distances are stated and the orbit-start columns named as not computed |
+| 5 | The Advisor | The handbook's 8 to 10 percent holds at 1 micron | Fixed: "comparable to", with the bandpass named |
+
 ## Checks on the head
 
     "$PYTHON" -B docs/evidence/tess-tglc-star-model/post_gap_patches.py --self-test                      passed
