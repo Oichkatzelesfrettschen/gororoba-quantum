@@ -195,7 +195,8 @@ The rules are the addendum of the record.
 ## Open
 
 - A localization rule needs a measured false-localization rate, from maps without a source that do not overlap, or a
-  second-epoch agreement requirement.  Either needs its own record.
+  second-epoch agreement requirement.  The rate is measured since: 4.0 percent in sector 59 and 3.6 in sector 73
+  ([po175-map-null-results.md](po175-map-null-results.md)), where the sector 59 peak is read again and stays open.
 - The choice of the body by its sector 19 peak stays outside every control here.
 - The joint score needs a null of whole-detector searches over the four backgrounds, scored on one scale, on data that
   no search has read.  None is run here.
