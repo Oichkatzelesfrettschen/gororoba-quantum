@@ -1,4 +1,5 @@
 """Exact projective counts by support size. Run with gororoba_quantum on PYTHONPATH."""
+
 from collections import Counter
 from itertools import combinations, product
 
@@ -32,6 +33,8 @@ def matrix(signs: tuple[int, ...], coeff: tuple[int, ...]) -> list[list[int]]:
 
 
 def run(n: int, width: int) -> None:
+    if width not in (2, 3):
+        raise ValueError("use the separate four-coordinate reduction for width four")
     table = [[cd_sign(n, i, j) for j in range(n)] for i in range(n)]
     size = 1 << (width - 1)
     groups: Counter[tuple[tuple[int, ...], ...]] = Counter()
@@ -45,8 +48,9 @@ def run(n: int, width: int) -> None:
         for base in range(n):
             if any(base ^ v < base for v in offsets[1:]):
                 continue
-            blocks.append(tuple(table[a][base ^ v] * table[i][base ^ v ^ a ^ i]
-                                for a in support[1:] for v in offsets))
+            blocks.append(
+                tuple(table[a][base ^ v] * table[i][base ^ v ^ a ^ i] for a in support[1:] for v in offsets)
+            )
         key = tuple(sorted(blocks))
         groups[key] += 1
         samples.setdefault(key, support)
@@ -58,7 +62,7 @@ def run(n: int, width: int) -> None:
             for key, weight in groups.items():
                 d = sum(cache[b] for b in key)
                 counts[d] += weight
-                if coeff == (1,) * (width - 1) or (p == 5 and coeff == (2,) * (width - 1)):
+                if coeff == (1,) * (width - 1) or (p == 5 and coeff in ((2,) * (width - 1), (2, 3))):
                     rows = [[0] * n for _ in range(n)]
                     for a, t in zip(samples[key], (1, *coeff), strict=True):
                         for j in range(n):
@@ -68,6 +72,7 @@ def run(n: int, width: int) -> None:
         print(n, width, p, len(groups), sorted(counts.items()))
 
 
-for dimension in (16, 32, 64):
-    for terms in (2, 3):
-        run(dimension, terms)
+if __name__ == "__main__":
+    for dimension in (16, 32, 64):
+        for terms in (2, 3):
+            run(dimension, terms)

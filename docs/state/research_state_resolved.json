@@ -10587,7 +10587,7 @@
       "evidence": [
         {
           "path": "docs/evidence/cd-projective-supports/replay.py",
-          "sha256": "c247193c8208aaabc7f2abce43184e76ea1e49a65b6fc157af860bcf9351c485"
+          "sha256": "764f971791db49e260e8d97ea4e366d6e054cda9670f5484a1716cfb6d4b6795"
         },
         {
           "path": "docs/evidence/cd-projective-supports/result.txt",
@@ -10603,6 +10603,46 @@
         "cd_core signed XOR basis over an odd prime field, first coefficient one."
       ],
       "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
+    },
+    {
+      "id": "cd-four-coordinate-blocks",
+      "statement": "On four distinct coordinates, normalized left multiplication has four-dimensional blocks for zero index XOR and eight-dimensional blocks otherwise. Binary character sign orbits have the respective block sizes.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "Written reduction for exact support four. The finite histograms are examples, without a machine-checked census claim.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-projective-supports/four.py",
+          "sha256": "64c56b0b740c7492d6dc3816d4f36334af9f9b002d1ebb9cfbf7957c6af8b631"
+        },
+        {
+          "path": "docs/evidence/cd-projective-supports/four.txt",
+          "sha256": "57ab5c1870f0c9562451a2fed4040f7b66d611b8ecb023e4b09ae1134710e54b"
+        },
+        {
+          "path": "docs/evidence/cd-projective-supports/control.py",
+          "sha256": "84c9629df6d6a745ff3797770a24bf63f7de836ffed340b1d14cdbe401a49f2c"
+        },
+        {
+          "path": "docs/evidence/cd-projective-supports/replay.py",
+          "sha256": "764f971791db49e260e8d97ea4e366d6e054cda9670f5484a1716cfb6d4b6795"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-projective-supports/README.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core signed XOR basis over an odd prime field, first coefficient one."
+      ],
+      "depends_on": [
+        "cd-projective-support-blocks"
+      ],
       "supersedes": [],
       "superseded_by": null,
       "proof_origin": "repository-written"

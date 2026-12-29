@@ -1,4 +1,4 @@
-# Projective points on two and three coordinates
+# Projective points on two through four coordinates
 
 Run from the repository root with Python 3.11 or newer.
 
@@ -28,7 +28,7 @@ therefore have size two or four. Nullities add, so sorting the blocks
 and sharing identical block ranks across supports preserves the census.
 [Replay](replay.py) uses transposed blocks and compares with full matrices
 at all-one coefficients for every block list and prime, also at all twos
-after the leading one for p=5. Both paths share elimination and cd_core.
+after the leading one and at the mixed tail (2,3) for triples at p=5. Both paths share elimination and cd_core.
 
 For pairs each cycle with weight product s contributes determinant
 1-s t^2 after normalization. At a root its unit diagonal gives nullity
@@ -41,6 +41,59 @@ when -1 becomes a square.
 In dimension 16 over F_5, 1 + e_1 + e_10 has rank 14. Direct full matrix
 elimination with SymPy over GF(5) also gave 14. The 2016 exact support-three
 points with nullity two in this row preclude extending divisibility by four
-to all odd fields. The census says nothing about higher supports or a
+to all odd fields. The pair and triple census says nothing about higher supports or a
 limiting spectral law. The reduction is a written argument, with no Lean
 or Rocq verification claimed.
+
+## Four coordinates
+
+The [four-coordinate replay](four.py) uses NumPy. From the repository root:
+
+```sh
+d=docs/evidence/cd-projective-supports
+export PYTHONPATH=gororoba_quantum
+out=$(mktemp)
+python -B -W error "$d/four.py" > "$out" && diff -u "$d/four.txt" "$out"
+python -B -W error "$d/control.py"
+```
+
+For sorted distinct indices i,a,b,c the differences a XOR i and b XOR i
+are independent. The third difference is their sum precisely when
+i XOR a XOR b XOR c is zero. The translation span has size four then
+and eight otherwise. Each triple determines a unique fourth index
+in the dependent case and each resulting set is counted four times.
+Thus there are binomial(n,3)/4 dependent supports. Each coset is a
+block by the same normalization as above.
+
+Within a block, conjugating by a diagonal sign matrix multiplies each
+edge by the product of its endpoint signs. Set the root sign to one
+and choose each child sign to make its edge from its parent positive.
+The parent clears the lowest set bit. This preserves rank and allows
+identical signed blocks to share an elimination. Separately, conjugation
+by a binary character of the translation span flips the coefficient
+of each shift by the character on that shift. The signs on independent
+generators can be chosen freely. In the dependent case the third sign
+is the product of the first two, so the third coefficient must still
+range over all nonzero residues after restricting the first two to
+1 through (p-1)/2. Since all coefficients are nonzero in odd characteristic
+each orbit has exactly the block size. The weighted counts use integers
+below 2^53 even in the intermediate floating-point histogram sums.
+
+In [four.txt](four.txt), each header gives dimension, block size, unique
+signed blocks after conjugation, distinct block multisets and support count.
+Each following row gives dimension, block size, prime and (nullity,count)
+pairs. Summing both sizes gives binomial(n,4) times (p-1)^3 per field.
+There are 2,030,238,496 points across all rows, counted by orbit weights.
+
+| Dimension | Four-block supports | Eight-block supports | Singular F3 | Singular F5 | Singular F7 | Singular F11 | Singular F13 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 140 | 1680 | 3444 | 59220 | 90412 | 264740 | 551460 |
+| 32 | 1240 | 34720 | 127764 | 1533108 | 2434492 | 7333828 | 16163684 |
+| 64 | 10416 | 624960 | 3153444 | 31562628 | 55000428 | 169811028 | 352083444 |
+
+The [control](control.py) enumerates all 14,560 full 16D matrices over F3
+without sign reduction or block grouping, comparing each stratum separately.
+For every larger prime the replay checks (1,1,2,3) on the first, middle
+and last sorted block patterns of both sizes per dimension against full
+matrices. These checks share cd_core but use scalar elimination. The
+histograms are computed examples, with no inference to larger supports.
