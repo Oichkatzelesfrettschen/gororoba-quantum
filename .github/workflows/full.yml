@@ -114,12 +114,12 @@ jobs:
           path: ${{ runner.temp }}/pytest-report.xml
           if-no-files-found: ignore
 
-  # The same tests and contract suites on arm64: Linux with OpenBLAS and macOS with Accelerate, two numeric
-  # identities apart from the x64 runners (docs/design/native-numeric-replay.md). A test whose result depends on
-  # the platform carries a strict expected failure from tests/platform_expectations.py. The arm jobs run no runner
-  # profile: their cores do not slow when all four are busy (single-copy calibration 1.10 s, four copies 1.13 s on
-  # ubuntu-26.04-arm, against 1.6 to 1.9 times slower on the x64 runners), so the x64 reference would loosen their
-  # budget by up to twice while their suite runs as fast as the fastest x64 runner.
+  # The same tests and contract suites on arm64 Linux with OpenBLAS, a numeric identity apart from the x64
+  # runners (docs/design/native-numeric-replay.md). A test whose result depends on
+  # the platform carries a strict expected failure from tests/platform_expectations.py. The arm job runs no runner
+  # profile: its cores do not slow when all four are busy (single-copy calibration 1.10 s, four copies 1.13 s on
+  # ubuntu-26.04-arm, against 1.6 to 1.9 times slower on the x64 runners), so the x64 reference would loosen its
+  # budget by up to twice while its suite runs as fast as the fastest x64 runner.
   arm:
     name: arm (whole suite)
     runs-on: ubuntu-26.04-arm
