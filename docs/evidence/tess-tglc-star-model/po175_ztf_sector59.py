@@ -293,6 +293,8 @@ def entry(name: str, center: Any, s: float, trial: np.ndarray) -> dict[str, Any]
 
 
 def null_cmd(out: Path, work: Path) -> None:
+    if not (out / "manifest.tsv").exists():
+        raise ValueError("the fetch has not ended, so images may be missing")
     offset = Path59(out, work).offset
     maps = night_maps(out, work, [])
     away = cells(offset)[1:]

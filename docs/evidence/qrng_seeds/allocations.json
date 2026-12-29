@@ -5189,6 +5189,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
    "index": 1,
    "reason": "block bootstrap of the sector 86 map rule on source-free maps"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-ztf-sector59/injections.json",
+   "value": 44305,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 2,
+   "reason": "planted bodies in ZTF images at the place of the sector 59 peak"
   }
  ],
  "owned": [
