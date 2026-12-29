@@ -5,6 +5,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
 The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+The [sky transfer controls](sky-transfer/RESULT.md) test signed searches, frame registration and catalog screening.
 The [median covariance trial](survey-response/median-covariance/README.md) holds the reduction fixed and tests frozen cutoffs on sector 111.
 
 ## Provenance
@@ -480,6 +481,18 @@ surface fitted to the whole square carries none of it. Exploratory, after the ta
 beside the track at 8 to 10 percent of the raw background level, the offset tracks share their columns, and their
 medians under the fit's weights give 0.78 to 1.03 of the excess in three windows; the prediction of that share
 fails one clause, for the bins before the gap under a later-side background.
+
+[Strap distance predictions](PREDICTIONS-strap-distance.md) state what the strap-column reading of that excess
+predicts before [strap_distance.py](strap_distance.py) places the ED138 tracks on the detector and the raw
+profiles of sectors 19 and 73 are read. [Strap distance results](strap-distance-results.md): the distance rule
+fails on the ED138 windows (a bias 23.6 columns from every listed column, and none on a track 0.08 columns from
+one), and neither sector reaches the background level the raw-flux clauses ask, so the reading keeps sector 59 as
+its one sector.
+
+[Fresh field predictions](PREDICTIONS-post-gap-fresh-fields.md) fix 14 unread fields of sector 59, a screen and a
+share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a pixel.
+[Fresh field results](post-gap-fresh-fields-results.md): the first field, 160 rows from the read square on the same
+columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 

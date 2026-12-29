@@ -304,6 +304,7 @@ def _float_sheets(order: int) -> dict[str, Any]:
     }
 
 
+@pytest.mark.audit
 def test_independent_float_integrator_reproduces_the_record(forced_pool: Any) -> None:
     """NumPy floats on global rules in other coordinates, sharing no code with the script.
 

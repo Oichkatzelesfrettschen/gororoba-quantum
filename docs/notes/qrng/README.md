@@ -105,3 +105,6 @@ export PYTHON="${PYTHON:-python3}"
 
 `tests/scripts/test_qrng_adapters.py` runs every adapter's self-test and
 `check` in the pull-request `tests` job.
+
+Seeds that code names by draw and index, without a literal or a run record, are listed in
+[code-references](../../evidence/qrng_seeds/code-references.md).

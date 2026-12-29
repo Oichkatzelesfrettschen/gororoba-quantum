@@ -1,0 +1,26 @@
+{
+ "FF-2": "holds",
+ "band": [
+  0.8,
+  1.2
+ ],
+ "bins": 170,
+ "bins_after_gaps": 10,
+ "gaps": 1,
+ "offset_median": -17.02,
+ "offset_median_without": -0.2318,
+ "share": 0.9864,
+ "windows": [
+  {
+   "bins_inside_the_segment": 10,
+   "common_part": -15.46,
+   "common_part_inside_the_segment": -15.46,
+   "control_range": [
+    -0.65,
+    0.23
+   ],
+   "gap_days": 1.44,
+   "offset_median_without": -0.23
+  }
+ ]
+}
