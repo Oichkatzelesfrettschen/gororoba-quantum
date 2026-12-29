@@ -84,6 +84,18 @@ def responses(data: dict, bodies: np.ndarray, pixels: np.ndarray | None = None) 
     return np.concatenate(parallel.ordered_map(_response, items, min_items=4))
 
 
+def _nearest(item: tuple[np.ndarray, np.ndarray]) -> list[tuple[int, float]]:
+    bodies, pixels = item
+    held = [gaps(pixels, body) for body in bodies]
+    return [(int(g.argmin()), float(g.min())) for g in held]
+
+
+def nearest(pixels: np.ndarray, bodies: np.ndarray) -> list[tuple[int, float]]:
+    """The nearest member of each body and its gap."""
+    items = [(bodies[k : k + 250], pixels) for k in range(0, len(bodies), 250)]
+    return [n for part in parallel.ordered_map(_nearest, items, min_items=4) for n in part]
+
+
 def shifted_gaps(pixels: np.ndarray, track: np.ndarray) -> np.ndarray:
     """The gaps of every member after the one of the 3 x 3 pixel steps that brings it nearest to a track."""
     return np.min([gaps(pixels + s, track) for s in STEPS], axis=0)
@@ -123,19 +135,19 @@ def tracks_cmd(root: Path, binned: Path, out: Path, seed: int) -> None:
     data, drawn = envelope(root, binned, seed)
     pixels, path = data["pixels"], member_paths(data, data["pixels"])
     on_member, rows = responses(data, pixels), []
-    for body, own in zip(drawn, responses(data, drawn), strict=True):
-        gap = gaps(pixels, body)
-        m = int(gap.argmin())
+    for body, own, (m, gap) in zip(drawn, responses(data, drawn), nearest(pixels, drawn), strict=True):
         shares = (own, on_member[m], kept(body - pixels[m]), kept(body - path[m]))
-        rows.append((f"{gap[m]:.3f}", m, *(f"{s:.4f}" for s in shares)))
+        rows.append((f"{gap:.3f}", m, *(f"{s:.4f}" for s in shares)))
     head = "gap_px\tmember\tresponse\tresponse_member\tresponse_unrounded\tresponse_nearest_path"
     table(out / "envelope-tracks.tsv", head, rows)
 
 
 def bodies_cmd(root: Path, binned: Path, out: Path, flux: float, seed: int, tail: bool = False) -> None:
     data, drawn = envelope(root, binned, seed)
-    loose = np.array([gaps(data["pixels"], body).min() >= TAIL_PX for body in drawn])
-    drawn = drawn[loose] if tail else drawn[:BODIES]
+    if tail:
+        drawn = drawn[[gap >= TAIL_PX for _, gap in nearest(data["pixels"], drawn)]]
+    else:
+        drawn = drawn[:BODIES]
     rows = []
     for k, body in enumerate(drawn):
         place = cross.INJECT_PLACES[k % len(cross.INJECT_PLACES)]
@@ -238,7 +250,8 @@ def report(out: Path) -> str:
             f"the unrounded nearest member {np.median(s['response_unrounded']):.3f}, "
             f"a body on a member {np.median(s['response_member']):.3f}, and over that "
             f"the path of the nearest member {np.median(s['response_nearest_path'] / s['response_member']):.3f} "
-            f"and the whole read {np.median(s['response'] / s['response_member']):.3f} (medians of {pick.sum()})"
+            f"and the whole read {np.median(s['response'] / s['response_member']):.3f} (medians of {pick.sum()}), "
+            f"{s['response'].sum() / s['response_member'].sum():.3f} as a ratio of sums"
         )
     for flux in FLUXES:
         b = rows(f"envelope-bodies-{flux:g}.tsv", BODIES)
@@ -265,6 +278,16 @@ def report(out: Path) -> str:
             f"{name}: gap {spread(b['gap_px'])} px, summed gain between over on members {between / member:.3f}, "
             f"found {found[0]} and {found[1]} of {count}, "
             f"rate over places {np.mean(rates):.2f} with a standard error of {error:.2f}"
+        )
+        agree = ((b["p_between"] <= cross.ALPHA) == (b["p_member"] <= cross.ALPHA)).sum()
+        above, below = ([v for (_, y), v in at.items() if side * y >= 8] for side in (1, -1))
+        none = [f"({x:.0f}, {y:.0f})" for (x, y), v in at.items() if not any(v)]
+        whole = sum(all(v) for v in at.values())
+        lines.append(
+            f"{name}: pairs that agree {agree}, places that recover all {whole} of {len(at)}, "
+            f"none {', '.join(none) or 'at no place'}; "
+            f"rows above the family's place {sum(map(sum, above))} of {sum(map(len, above))}, "
+            f"below {sum(map(sum, below))} of {sum(map(len, below))}"
         )
     for arm in ("thinned", "shifted"):
         held = [rows(f"{n}-{arm}-{THIN_FLUX:g}.tsv", len(GAPS) * len(cross.INJECT_PLACES)) for n in STANDINS]

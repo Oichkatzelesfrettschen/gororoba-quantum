@@ -3,11 +3,14 @@
 [Predictions](PREDICTIONS-blind-s19-cross-gaps.md) in three records, [tables](blind-s19-cam3-ccd2/family-gaps/),
 [summary](blind-s19-cam3-ccd2/family-gaps/summary.txt), `blind_s19_cross_gaps.py report OUT --check`.
 
-A body between the 84 orbits of the family scores as one on them, out to the largest gap of 1.05 px, so the flux limit of the
-sector 20 read needs no correction for the gaps. It needs one for its sample. The rule asks for three in four recovered. The read
-finds 31 of 48 orbits at 0.50 e/s and 39 at 0.60, which passes the bare count by less than the spread among the 16 places. At
-0.70 e/s it finds 45 and passes by three standard errors. The read therefore excludes a body of 0.70 e/s, where the
-earlier record said 0.50. All seven predictions hold.
+A body between the 84 orbits of the family scores as one on them, in the median and in the sum over the bodies. That includes the 34
+loosest of 3,000 orbits, 0.51 to 1.05 px from any member, two of them beyond 0.9 px. A single orbit can lose up to a tenth and
+another gain as much. The flux limit of the sector 20 read therefore needs no correction for the gaps.
+
+It needs one for its sample. The read finds 31 of 48 orbits at 0.50 e/s, 39 at 0.60 and 45 at 0.70, and the rule asks for three
+in four. The rule as recorded here before the last three fluxes returns 0.60 e/s. At that flux the margin is smaller than the
+spread among the 16 places, so this result rests the exclusion on 0.70 e/s, a stricter choice made after the counts were known:
+45 of 48, and all three orbits at 15 of the 16 places. The earlier record said 0.50. All seven predictions hold.
 
 A gain is the score of a body less the score of its place without one.
 
@@ -42,7 +45,8 @@ A stand-in from sector 19 with the members near each body removed, 0.50 e/s, 48 
 | GL-7, summed gain at least 0.90 with each member and its pixel steps within 1 px removed | holds, 0.934 |
 
 GL-2 is weak alone: both arms share place, noise and threshold, and 138 of the 144 pairs agree because the place passes or fails
-both. The gains carry the statement. In a harsher family, with no member or pixel step of one within 1 px, the loss is 7
+both. The gains carry the statement. GL-5 could hardly fail either, since 23 and
+31 at 0.40 and 0.50 e/s were known. In a harsher family, with no member or pixel step of one within 1 px, the loss is 7
 percent, where the formula gives 32.
 
 GL-5 was recorded after GL-1 to GL-4 were read, and GL-6 and GL-7 after a reviewer found GL-3 weak: a member removed there can
@@ -68,6 +72,7 @@ members has this loss in it. The pixel steps and the other sequences add one per
 
 ## Limits
 
+- The place at (16, 16) recovers none of its three orbits at any flux up to 0.80 e/s, so nothing is excluded there.
 - The 48 orbits share 16 places of one cutout, and the place decides more than the orbit: at 0.50 e/s eight places recover all
   three orbits and three recover none. The rule was written for 12 of 16 on members' tracks, and its use on 48 drawn orbits was
   chosen after the count at 0.50 e/s was known.

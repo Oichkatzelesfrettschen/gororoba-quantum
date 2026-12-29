@@ -7,7 +7,7 @@ The 16 points come from seed 10456, index 2 of `docs/evidence/anu_qrng/draw-2026
 
 On stand-ins whose members lie within 0.13 px of each track drawn between them, the read loses nothing measurable for a
 body between members. The real sector 20 family is looser, with a median of 0.24 px and up to 1 px in the worst bin, and is
-[measured apart](blind-s19-cross-gaps-results.md): it loses nothing either. The midpoint rank is fair in both time directions on five of the six stand-ins. All four predictions hold.
+[measured apart](blind-s19-cross-gaps-results.md): it loses nothing in the sum over bodies either. The midpoint rank is fair in both time directions on five of the six stand-ins. All four predictions hold.
 
 | Stand-in | Median gap, px | Score between over score on the member, median (range) | Found of 16, between and on members: 0.26, 0.40, 0.50 e/s |
 |---|---:|---:|---|
@@ -40,6 +40,6 @@ body between members. The real sector 20 family is looser, with a median of 0.24
   [cutout results](blind-s19-cam3-ccd2-cross-sector-results.md)). Those are distances in the worst bin, while the 0.13 px here is a
   root mean square over the bins. An earlier form of this record compared the two and gave the loss at 1 px as 32 percent
   by a formula for a steady offset. [Injections](blind-s19-cross-gaps-results.md) on the 34 loosest of 3,000 orbits, up to 1.05 px from a
-  member, show none.
+  member, show none in their sum.
 - The stand-ins are two regions of one CCD read with three bundles, so the counts are correlated and BM-3 tests about
   two fields, not 96 places.

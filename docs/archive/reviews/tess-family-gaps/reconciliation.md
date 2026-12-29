@@ -23,3 +23,16 @@
 | The new test fails on a rounding boundary and has no step in y | survives: the members lie on a slant off the boundaries |
 | The older result contradicts its correction | survives: its opening is rewritten |
 | 1.014 in the prediction and 1.020 in the result | refuted: the first is a ratio of sums and the second a median |
+
+## Last reviewer (the Advisor, from a fresh session with a packet, on `6a8b9710a`): proceed after fixes
+
+No disposition is reversed.
+
+| Finding | Disposition |
+|---|---|
+| The second record's own rule returns 0.60 e/s, and the stricter criterion came after the counts; GL-5 could hardly fail | survives: both stated in the result and the corrected record |
+| The odds factors of the older record rest on the 16 injections alone | survives: 1.2, 1.9 and 2.8 from the 48 stand beside them |
+| "Scores as one, out to 1.05 px" is wider than the data | survives: narrowed to the median and the sum, with the count beyond 0.9 px, in all five places |
+| The exclusion is stronger by places, and (16, 16) recovers nothing at any flux | survives: 15 of 16 places stated, and the exception under Limits |
+| Four figures are not in the summary | survives: the report prints them |
+| Two loops over 3,000 orbits are serial | survives: `parallel.ordered_map` |

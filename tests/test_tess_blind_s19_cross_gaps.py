@@ -138,6 +138,9 @@ def test_the_report_gives_gains_and_the_spread_over_places(tmp_path: Path) -> No
     rows = "".join(row.format(*places[k % 16], 0.001 if k % 16 < 4 else 0.5) for k in range(48))
     head = "dx\tdy\tmember\tgap_px\tscore_between\tp_between\tscore_member\tp_member\n"
     (tmp_path / "envelope-bodies-0.5.tsv").write_text(head + rows)
-    (line,) = [t for t in cg.report(tmp_path).splitlines() if t.startswith("bodies-0.5:")]
+    line, places_line = [t for t in cg.report(tmp_path).splitlines() if t.startswith("bodies-0.5:")]
     wanted = "summed gain between over on members 0.500, found 12 and 48 of 48, rate over places 0.25"
     equal(wanted in line and line.endswith("a standard error of 0.11"), True)
+    # those four are (16, 0), (-16, 0), (0, 16) and (0, -16): one place above the family's own and one below
+    equal("agree 12, places that recover all 4 of 16, none (16, 16)" in places_line, True)
+    equal(places_line.endswith("rows above the family's place 3 of 21, below 3 of 21"), True)
