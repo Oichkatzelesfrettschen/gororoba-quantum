@@ -641,3 +641,12 @@ imports precede timing. A single row of n+1 integer path counts serves
 the m by n scan. Its left and upper dependencies serialize updates.
 Keep the small calculation on one CPU thread. Measure again for larger
 batches as both the grid and the integer widths grow.
+
+A repeat under concurrent test load gives 3.62 to 3.64 ms. An untimed
+call counter confirms 34,453 disjointness checks per replay. The
+benchmark uses the spread, repeat and blank lists and the common control
+array from test_shared_background_control. Time five batches with
+timeit.repeat, number=10. Within each call rebuild the training set
+using disjoint_scores, run rank_scan once and run rank_transfer and
+zero_flag_budget for each of the two levels. Multiply each batch time
+in seconds by 100 to report milliseconds per replay.

@@ -109,7 +109,7 @@ def rank_scan(training, validation) -> tuple[Fraction, Fraction]:
     return Fraction(peak, m * n), Fraction(total - paths[n], total)
 
 
-def disjoint_scores(training, held, controls):
+def disjoint_scores(training, held, controls, *, level: Fraction = Fraction(1, 100)):
     """Use each common-support patch once. Exclude every evaluation site from the calibration set."""
     training, held = tuple(training), tuple(held)
     positions = [p for p, _ in training]
@@ -119,7 +119,8 @@ def disjoint_scores(training, held, controls):
     points = list(held) + [p for p, _ in kept]
     require(all(ts.disjoint(p, q) for p, q in combinations(points, 2)), "overlapping support")
     scores = [site["null"]["score"] for _, site in kept]
-    require(len(scores) >= 99 and np.isfinite(scores).all(), "insufficient tail resolution")
+    _rank(len(scores), level)
+    require(np.isfinite(scores).all(), "nonfinite training score")
     return scores
 
 

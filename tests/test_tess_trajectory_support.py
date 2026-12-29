@@ -426,16 +426,19 @@ def test_transfer_reference():
             require(ct.rank_scan(a, b) == (distance, tail), "scan")
         for k in range(1, m + 1):
             hist = Counter(sum(x > a[-k] for x in b) for a, b, _ in splits)
-            a, b, _ = splits[0]
-            result = ct.rank_transfer(a, b, Fraction(k, m + 1))
-            require((result.rank, result.cutoff, result.flags) == (k, a[-k], n), "cut")
-            require(result.mass == tuple(Fraction(hist[j], len(splits)) for j in range(n + 1)), "label counts")
+            expected = tuple(Fraction(hist[j], len(splits)) for j in range(n + 1))
+            for a, b, _ in splits:
+                result = ct.rank_transfer(a, b, Fraction(k, m + 1))
+                flags = sum(x > a[-k] for x in b)
+                require((result.rank, result.cutoff, result.flags) == (k, a[-k], flags), "cut")
+                require(result.mass == expected, "label counts")
 
 
 def test_budget():
     from tess import control_transfer as ct
 
     limit = Fraction(1, 20)
+    require(ct.zero_flag_budget(1, Fraction(1, 2), Fraction(2, 5)) == 2, "nonunit numerator")
     require(ct.zero_flag_budget(183, Fraction(5, 100), limit) == 71, "ninth calibration score")
     require(ct.zero_flag_budget(183, Fraction(1, 100), limit) == 19 * 183, "largest calibration score")
     for m in range(1, 6):
@@ -487,6 +490,7 @@ def test_shared_background_control():
         ct.disjoint_scores(blanks * 2, held, controls)
     with pytest.raises(ValueError, match="resolution"):
         ct.disjoint_scores(blanks[:50], held, controls)
+    require(len(ct.disjoint_scores(blanks[:50], held, controls, level=Fraction(1, 20))) >= 19, "coarser split")
     x, y = held[0]
     with pytest.raises(ValueError, match="overlapping"):
         ct.disjoint_scores([((x + 1, y), blocks[0])], held, controls)
