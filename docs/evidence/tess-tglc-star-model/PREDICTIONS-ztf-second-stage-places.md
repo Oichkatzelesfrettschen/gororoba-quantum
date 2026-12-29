@@ -60,3 +60,19 @@ against the catalogued bodies follow under a further record.
   shifted by 400 to 1,400 arcsec give 45.7. The admitted peaks do not gather near bright stars.
 - Two of the places on CCD 3, at (1559, 86) and (1552, 85), lie 7 TESS pixels apart, so some of their null cells share
   sky.
+
+## Masked pixels in the cutouts, 2026-12-29T02:43Z
+
+The null cells of the first three places (12, 25 and 30 of CCD 3) were searched under the record above and gave
+nonsense: median S of 4.36, 5.21 and 10.90, and an expected S at r 21.8 of 170, 92 and 49 where the CCD 3 body's field
+gives 15. No target cell was computed. The predictions and the rule stay as they are; the input changes.
+
+- **Cause.** A quadrant codes a masked pixel as the integer -2147483647. The cutout service scales that integer like
+  data, so masked pixels come back as numbers 0.5 wide in spread, and a block of them passes for a block of almost no
+  noise.
+- **Repair.** The band lies 4.5 or more below every true pixel of the quadrant, and the driver masks it again. On 100
+  retained quadrants decoded the same wrong way it recovers the mask pixel for pixel. Of the 2,114 cutouts then held,
+  2,112 carry such a band, of up to 71 percent of the image.
+- **After it** the three places give an expected S of 14.6, 15.9 and 24.6 and null medians of 6.16, 6.57 and 6.96.
+
+The cutout probe of 101 pixels had compared equal to its quadrant because it held no masked pixel.

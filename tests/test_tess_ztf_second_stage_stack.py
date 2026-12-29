@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
+from astropy.io import fits
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
@@ -68,6 +70,36 @@ class Driver(unittest.TestCase):
         # each place is freed before the next is made, so CPython gives most of them one id
         found = [family(Place(), np.array([1.0])) for _ in range(50)]
         self.assertEqual(len({id(f) for f in found}), 50)
+
+    def test_masked_pixels_decoded_as_data_are_found_again(self) -> None:
+        y, x = np.mgrid[:80, :90]
+        true = (40.0 * np.sin(1.3 * x) * np.cos(0.7 * y)).astype(np.float32)
+        true[:9], true[30:33, 40:44], true[70, 5] = np.nan, np.nan, np.nan
+        buffer = io.BytesIO()
+        fits.HDUList(
+            [fits.PrimaryHDU(), fits.CompImageHDU(true, quantize_level=-0.5, quantize_method=1, tile_shape=(80, 90))]
+        ).writeto(buffer)
+        buffer.seek(0)
+        with fits.open(buffer, disable_image_compression=True) as raw:
+            # with another null integer in the header the masked pixels decode as the cutout service decodes them
+            for holder in (raw[1].header, raw[1].columns):
+                if isinstance(holder, fits.Header) and "ZBLANK" in holder:
+                    holder["ZBLANK"] = 2147483647
+            wrong = io.BytesIO()
+            raw.writeto(wrong)
+        wrong.seek(0)
+        with fits.open(wrong) as hdus:
+            read = np.array(hdus[1].data)
+        self.assertTrue(np.isfinite(read).all())
+        np.testing.assert_array_equal(np.isnan(zs.without_fill(read)), np.isnan(true))
+
+    def test_an_image_without_masked_pixels_or_with_nan_is_left_alone(self) -> None:
+        whole = np.linspace(-50.0, 50.0, 900).reshape(30, 30)
+        self.assertIs(zs.without_fill(whole), whole)
+        self.assertIs(zs.without_fill(np.zeros((4, 4))).any(), np.False_)
+        quadrant = np.where(whole < -40.0, np.nan, whole)
+        quadrant[29, 29] = -900.0
+        self.assertIs(zs.without_fill(quadrant), quadrant)
 
     def test_the_stage_withholds_the_place_and_restores_the_stack(self) -> None:
         before = (zs.stack.scan, zs.stack.all_maps, zs.stack.MEASURED, zs.stack.BLIND)

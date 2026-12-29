@@ -10,10 +10,11 @@ bodies  the same with 64 injected bodies in the null cells, once at each magnitu
 replay  the body of CCD 3 from its retained images in WORK, a folder with frames, target-frames.csv and
         tess-vectors.json, against the tracked ztf-second-stage/tail-dated.tsv
 
-The arithmetic is that of blind_s19_ccd3_ztf_stack.py. Three things around it differ, and none changes a number: the
-search is orbit_scan.scan, the position of the Earth and the orbit family are computed once for each set of times, and
-each image's map reaches as far as its cutout. Two rules differ for a place: every night is divided by the spread its
-own map shows where that is above 1, and the cell of the target is withheld.
+The arithmetic is that of blind_s19_ccd3_ztf_stack.py. Four things around it differ, and none changes a number: the
+search is orbit_scan.scan, the position of the Earth and the orbit family are computed once for each set of times, each
+image's map reaches as far as its cutout, and pixels the archive masked, which its cutouts return as numbers, are masked
+again. Two rules differ for a place: every night is divided by the spread its own map shows where that is above 1, and
+the cell of the target is withheld.
 """
 
 from __future__ import annotations
@@ -39,9 +40,10 @@ import ztf_second_stage_depth as depth  # noqa: E402
 import ztf_second_stage_fetch as fetch  # noqa: E402
 import ztf_second_stage_tail as tail  # noqa: E402
 
-from tess import orbit_scan  # noqa: E402
+from tess import orbit_scan, reuse  # noqa: E402
 
 BODIES = (21.4, 21.8, 22.2)
+FILL_WIDTH, FILL_GAP = 0.51, 4.49
 HOME = 36  # half-width in arcsec of the grid that holds the target's disc of 24, a whole number of weight blocks
 
 Job = tuple[str, float | None]
@@ -91,13 +93,48 @@ def scan(top: Any, weight: Any, times: Any, offsets: Any, rates: Any) -> tuple[n
     return orbit_scan.scan(top, weight, times, offsets, rates, grid)
 
 
+def without_fill(data: np.ndarray) -> np.ndarray:
+    """The pixels of a cutout, those the archive masked set to NaN; an image that holds NaN is returned as it is.
+
+    A quadrant codes a masked pixel as one integer, ten steps of its scale of 0.5 below the least pixel. The cutout
+    service scales that integer as if it were data, so masked pixels fill a band 0.5 wide with 4.5 or more free above
+    it. On 100 quadrants decoded the same way the band is the mask, pixel for pixel. A lone lowest pixel with such a gap
+    above it is masked too: it lies far outside the clip of the maps."""
+    if np.isnan(data).any():
+        return data
+    band = data <= data.min() + FILL_WIDTH
+    if band.all() or data[~band].min() - data[band].max() < FILL_GAP:
+        return data
+    return np.where(band, np.nan, data)
+
+
+def cutout_maps(task: Any) -> Any:
+    """frame_maps of the stack with the masked pixels of a cutout restored; it runs in the workers of the pool."""
+    plain = stack.fits.open
+
+    @contextmanager
+    def restored(path: Path) -> Iterator[Any]:
+        with plain(path) as hdus:
+            for h in hdus:
+                if h.data is not None and h.data.ndim == 2:
+                    h.data = without_fill(h.data)
+            yield hdus
+
+    with mock.patch.object(stack.fits, "open", restored):
+        return stack.frame_maps(task)
+
+
+def cutouts(tasks: list[Any]) -> list[Any]:
+    found: list[Any] = reuse.maps(cutout_maps, tasks, stack.map_files)
+    return found
+
+
 @contextmanager
 def stage(geo: Any, folder: Path) -> Iterator[None]:
     """The stack's module with the search, the maps by date and the rules of a place; restored at the end."""
-    whole = stack.all_maps
     changes = {
         "scan": scan,
-        "all_maps": lambda tasks: tail.dated_maps(geo, whole, tasks),
+        "all_maps": lambda tasks: tail.dated_maps(geo, cutouts, tasks),
         "MEASURED": (*stack.MEASURED, "place"),
         "BLIND": (*stack.BLIND, "place"),
     }
