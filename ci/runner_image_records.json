@@ -22,6 +22,7 @@
   "docs/evidence/iqm-garnet-level2-by-end/result.json": "251d3f27b7660743b5ed12f1d34966a262af681085c05bf1c2ea47d8649344c0",
   "docs/evidence/iqm-garnet-shared-errors/result.json": "31cc376f2670db87ef8b40c5405588f01bea85abb925445cd9669846bb14655e",
   "docs/evidence/kingston-frame-angle/result.json": "260dbfe03280cd38e6cbcf4047deeaa5a6508b461d7d85f6275c39b1ff208748",
+  "docs/evidence/kingston-frame-angle/result_operand.json": "cea654382e798f04d5a0294d2eda1a9df41a285570033e8afcdaabfb6ab616ae",
   "docs/evidence/linear_conjugation/noise.json": "dcc1a50436339a5edf980b7df3f01fb45d0c8f01c18d9fa24f321cec746feada",
   "docs/evidence/linear_conjugation/search.json": "910f86c8f0631fa59e560d49ff479fb4aacce65765bf7b2f2b2b84e0a9058df3",
   "docs/evidence/measurement_sequence/envelope-run-exploratory.json": "8392c87cab4e7a83f4d65adb79a10e43ae9baa4e04dac2c4942c8bd982544551",
