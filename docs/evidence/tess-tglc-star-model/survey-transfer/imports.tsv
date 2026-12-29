@@ -25,7 +25,7 @@ green.py	blind_s19_ccd4_joint_orbit	repository	source	module
 green.py	numpy	numpy	2.5.4	module
 green.py	astropy.io	astropy	8.0.3	fits
 green.py	astropy.wcs	astropy	8.0.3	WCS
-green.py	scipy.ndimage	scipy	1.18.1	gaussian_filter,map_coordinates,spline_filter
+green.py	scipy.ndimage	scipy	1.18.1	gaussian_filter,map_coordinates,minimum_filter,spline_filter
 green.py	scipy.optimize	scipy	1.18.1	minimize
 green.py	parallel	repository	source	module
 imports.py	ast	CPython	3.14.7	module

@@ -40,21 +40,27 @@ def winding(image, logr):
     )
 
 
-def disk(row):
+def disk(task):
+    row, geometry = task
     key = row["plateifu"]
     path = Path(key.split("-")[0] + ".fits")
     cube, h = fits.getdata(path, header=True)
     if h["BANDS"] != "grz" or cube.shape != (3, 220, 220) or not np.isfinite(cube).all():
         raise ValueError("unexpected image")
     world = WCS(h, naxis=2, fix=False).celestial
-    theta, inc = np.deg2rad([row["gas"]["pa_deg"], row["gas"]["inc_deg"]])
+    axis = row["stellar" if geometry == "stellar" else "gas"]
+    tilt = row["inc_from_ba_deg"] if geometry == "axis_ratio" else axis["inc_deg"]
+    theta, inc = np.deg2rad([axis["pa_deg"], tilt])
     ra, dec = world.wcs.crval
 
-    def sample(logr):
+    def sample(logr, mirror=False):
         r = np.exp(logr[:, None])
         u, v = r * np.cos(PHI), r * np.sin(PHI) * np.cos(inc)
-        east = u * np.sin(theta) + v * np.cos(theta)
-        north = u * np.cos(theta) - v * np.sin(theta)
+        angle = -theta if mirror else theta
+        east = u * np.sin(angle) + v * np.cos(angle)
+        north = u * np.cos(angle) - v * np.sin(angle)
+        if mirror:
+            east = -east
         x, y = world.all_world2pix(ra + east / (3600 * np.cos(np.radians(dec))), dec + north / 3600, 0)
         if np.any((np.array([x, y]) < 1) | (np.array([x, y]) > 218)):
             raise ValueError("missing pixels")
@@ -64,10 +70,12 @@ def disk(row):
     for lo, hi in ((3, 10), (6, 18)):
         logr = np.linspace(np.log(lo), np.log(hi), 48)
         bands = sample(logr)
+        reversed_sky = sample(logr, mirror=True)
+        np.testing.assert_allclose(reversed_sky, bands[:, :, (-np.arange(len(PHI))) % len(PHI)], rtol=0, atol=1e-7)
         results = {}
-        for name, img in zip("grz", bands, strict=True):
+        for name, img, reverse in zip("grz", bands, reversed_sky, strict=True):
             fit = winding(img, logr)
-            reflected = winding(img[:, (-np.arange(len(PHI))) % len(PHI)], logr)
+            reflected = winding(reverse, logr)
             if abs(fit["asymmetry"] + reflected["asymmetry"]) > 1e-10:
                 raise ValueError("reflection failed")
             results[name] = fit
@@ -81,20 +89,54 @@ def disk(row):
             colors = 2.5 * np.log10(a[:, good] / b[:, good])
             results["g_minus_z"] = float(np.median(colors[2] - colors[0]))
             results["g_minus_r"] = float(np.median(colors[1] - colors[0]))
+        plus, minus = bands[:, :, 1:64][:, :, side], bands[:, :, 65:128][:, :, side]
+        valid = (plus > 0).all(0) & (minus > 0).all(0)
+        paired = []
+        for j, keep in enumerate(valid):
+            if keep.any():
+                ratio = 2.5 * np.log10(plus[:, j, keep] / minus[:, j, keep])
+                paired.append(np.median(ratio[1:] - ratio[0], axis=1))
+        if not paired:
+            raise ValueError("no paired colors")
+        gr, gz = np.median(paired, axis=0)
+        results["paired"] = dict(rings=len(paired), pairs=int(valid.sum()), g_minus_z=float(gz), g_minus_r=float(gr))
         output[str(lo)] = results
-    return key, output
+    if geometry != "gas":
+        output = {
+            radius: {
+                "g_minus_z": values.get("g_minus_z"),
+                "g_minus_r": values.get("g_minus_r"),
+                "paired": values["paired"],
+                "positive_rings": values["positive_rings"],
+                "signed_pitch": [float(np.sign(values[b]["asymmetry"]) * values[b]["pitch"]) for b in "grz"],
+            }
+            for radius, values in output.items()
+        }
+    return key, geometry, output
 
 
 if __name__ == "__main__":
     logr = np.linspace(np.log(3), np.log(10), 48)
     for sign in (1, -1):
-        pattern = np.cos(2 * (PHI - sign * logr[:, None] / np.tan(np.radians(22.0))))
-        probe = winding(pattern, logr)
-        if sign * probe["asymmetry"] <= 0 or probe["pitch"] != 22:
-            raise ValueError("wrong sign control")
+        theta, inc = np.deg2rad([37.0, 54.0])
+        major = np.cos(PHI)
+        minor = np.sin(PHI) * np.cos(inc)
+        east = major * np.sin(theta) + minor * np.cos(theta)
+        north = major * np.cos(theta) - minor * np.sin(theta)
+        for parity in (1, -1):
+            x, pa = parity * east, parity * theta
+            phase = np.arctan2((x * np.cos(pa) - north * np.sin(pa)) / np.cos(inc), x * np.sin(pa) + north * np.cos(pa))
+            pattern = np.cos(2 * (phase - sign * logr[:, None] / np.tan(np.radians(22.0))))
+            probe = winding(pattern, logr)
+            if parity * sign * probe["asymmetry"] <= 0 or probe["pitch"] != 22:
+                raise ValueError("wrong sign control")
     keep = {"10213-1902", "10215-1902", "10217-1902"}
     data = json.loads((ROOT / "signed-field-control/real_record.json").read_text())["galaxies"]
     selected = [r for r in data if r["plateifu"] in keep]
     if len(selected) != 3 or {r["plateifu"] for r in selected} != keep:
         raise ValueError("changed disks")
-    print(json.dumps(dict(parallel.ordered_map(disk, selected, min_items=2)), indent=2, allow_nan=False))
+    tasks = [(row, model) for row in selected for model in ("gas", "stellar", "axis_ratio")]
+    records: dict[str, dict] = {}
+    for key, model, result in parallel.ordered_map(disk, tasks, min_items=2):
+        records.setdefault(key, {})[model] = result
+    print(json.dumps(records, indent=2, allow_nan=False))

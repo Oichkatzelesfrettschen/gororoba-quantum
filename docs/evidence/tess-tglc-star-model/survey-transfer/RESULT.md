@@ -17,8 +17,10 @@ test requires a fresh epoch.
 [Green measurements](green.json) use [the image analysis](green.py).
 With a stellar template p, pixel values d, and inverse variance w on
 unmasked pixels, A = Σ w p d, Q = Σ w p² and S = A / √Q.
-A positive template scaling cancels. Static screening uses deep PS1
-images. Each offset repeats the complete selection rule, including
+A positive template scaling cancels. Static screening uses deep PS1 images.
+Require full finite 21 by 21 footprints for interpolation. Both bands
+lose zero pixels from this additional support check.
+Each offset repeats the complete selection rule, including
 the maximum over the original draw grid for the two transfer rows.
 Hold the second image out of that maximum. A sign reversal of the
 second score leaves the selected index unchanged. Require over a tenth
@@ -45,14 +47,14 @@ and exposure list predate the split and can carry green information.
 For the six displacement coordinates q, the image shift is J q.
 Fit r alone by maximizing Σ max(A,0)²/(2Q), with A and Q summed
 separately for each instrument. This follows by profiling a nonnegative
-flux F in F A − F² Q/2. Powell starts at the reference. Its gains
+flux F in F A − F² Q/2. Powell starts at the reference. Mixed interpolation gains
 over zero are 1.07, 1.54 and 4.50. These local optima lack a global
 uniqueness or error guarantee.
 
 Cubic interpolation of information produces negative weights, including
 one red weight in both PS1 training fits in the exploratory run. Linear
 interpolation of both surfaces leaves all three optimizers at the grid
-knot q = 0. The replay uses a cubic numerator and bilinear information
+knot q = 0. The sensitivity test uses a cubic numerator and bilinear information
 for training, dropping zero weight. It retains cubic green diagnostics
 and withholds scores on negative weights. The comparison below uses
 bilinear evaluation on the positive intersection for all three shifts.
@@ -65,7 +67,7 @@ grid. Each cell gives west, zero and east scores.
 | Add PS1, 885 | 16.83, 17.46, 17.25 | 5.35, 5.84, 5.59 | 4.67, 4.08, 3.25 |
 | Add SDSS, 886 | 16.87, 17.46, 17.26 | 5.28, 5.80, 5.74 | 5.73, 5.24, 4.62 |
 
-All nine central scores are positive. SDSS switches from east to west
+All nine mixed-fit central scores are positive. SDSS switches from east to west
 when PS1 enters training. ZTF always favors zero. A global color offset
 fails the transfer check. A score difference alone supplies neither
 a position uncertainty nor a refraction coefficient. Use the
@@ -73,6 +75,32 @@ a position uncertainty nor a refraction coefficient. Use the
 Additional winter IRSA queries yield a header-only result and timeouts.
 They establish neither absence nor recovery. The archive census stays
 incomplete.
+
+**Matched interpolation changes the inference.** Fit and evaluate with
+bilinear interpolation for both surfaces. The optimizer stays at zero
+on each training set. At the three mixed optima the matched objective
+instead changes by −6.80, −10.17 and −11.33. The mixed gains fail
+to transfer even within the same red data. At the common knot the
+west, zero and east scores are 16.94, 17.58 and 17.18 for ZTF,
+5.47, 6.00 and 5.75 for PS1 and 4.73, 4.11 and 3.09 for SDSS.
+The disagreement survives. The change in preferred SDSS direction
+with training set belongs to the mixed interpolation only. Neither
+surface measures a subpixel displacement reliably here. Refit the
+native image pixels before interpreting that difference physically.
+
+### Archive completeness
+
+The four [stored windows](../sky-anchors/visits.json) contain 183
+metadata rows. Of these, 33 fall on the predicted footprint and
+17 remain after the earlier exposure keys are removed. The quality
+cut leaves twelve, all red. A live check of the IRSA TAP science table
+returns the stored green exposure 20240909487454 in field 704,
+CCD 6, quadrant 3. That positive control already belongs to
+[the astrometry table](../blind-s19-ccd4/astrometry/astrometry-frames.csv).
+A separate green query for fields 704, 705, 1703 and 1704 from
+September 3 through December 28, 2026 with image centers between
+91° and 96° in right ascension and 37° and 41° in declination
+times out at 125 seconds. The control validates one key only.
 
 ## Which disk pole survives?
 
@@ -121,6 +149,39 @@ also opposes the continuum sign. The other two disks change winding
 sign across bands or radii. Zero disks pass the original rule. Retain
 both poles per galaxy. Independent foreground absorption against
 sources of known depth could break the symmetry.
+
+### Which coefficient moves both indicators?
+
+An exploratory change of geometry keeps the same center, pixels and
+radial ranges (3 to 10 and 6 to 18 arcseconds). The gas axis, stellar
+axis and inclination from the axis ratio come from the
+[retained fits](../../signed-field-control/real_record.json).
+The stellar variant uses both stellar angles. The axis-ratio variant
+changes only the gas inclination. Signed pitch encodes the sign of the
+peak contrast on the original grid. The color is 2.5 log10 of the
+positive-to-negative side flux ratio in z divided by the same ratio
+in g. Use opposite sectors with |sin φ| > 0.5 and positive median
+fluxes in all bands.
+
+For 10213 the gas and stellar position angles differ by only 0.77°.
+At fixed gas position angle, lowering i from 67.48° to 45.72° raises
+the minor-axis sampling coefficient cos i from 0.383 to about 0.698.
+All three inner pitches move from the boundary to −33°. Outer g−z
+moves from −0.071 to +0.020 mag while g−r stays negative. With
+the stellar orientation the inner pitches are −29°, −30° and −28°
+and outer g−z is +0.014. Winding and reddening depend on the same
+projection through the sampled pixels. Counting them as independent
+depth evidence can reward a common geometry error. Both alternative
+views still hit the boundary in the outer red bands. Neither assigns
+a pole. Test the tilt independently before interpreting the inner ridge.
+
+A paired estimator computes each color on positive opposite pixels
+in all bands, then takes medians within rings and across rings.
+For 10217 with gas geometry, g−z changes from +0.0119 to −0.0006
+inside and from −0.0240 to +0.0137 outside. Across 18 geometry and
+aperture combinations seven reverse at least one color sign. The
+reused images make this a sensitivity count. Neither sign has a
+calibrated significance.
 
 ## What qualifies a survey?
 
@@ -210,6 +271,25 @@ whole-survey maxima. A fixed sample size avoids optional stopping.
    analogy for background trials only. Neither supplies TESS photons
    or an independent astronomical calibration sample.
 
+## What existing software adds
+
+[Parallel 2DFFT](https://github.com/treuthardt/P2DFFT) reports modes
+zero through six against inner radius. [Spirality](https://github.com/DeannaShields/Spirality)
+uses pitch templates and a separate arm count. A stronger morphological
+test compares those methods after varying the center, inclination and
+bar exclusion. A mode switch or stationary peak vetoes a trailing-arm
+interpretation. Both reuse the images. Agreement cannot establish which
+side lies in front. Neither implementation runs in the replay.
+
+The [method inventory](../prior-search-methods.md) distinguishes search,
+background and dynamics software. The inspected PyPI metadata for
+[ADAM Core 0.9.0](https://pypi.org/project/adam-core/0.9.0/) admits
+Python 3.14. The geometric replay uses 0.8.0. The
+[tess-asteroids 1.5.1](https://pypi.org/project/tess-asteroids/1.5.1/)
+range ends below 3.13. Keep a comparison environment separate from
+the pinned replay. A second implementation tests numerical behavior.
+A separate exposure tests physical prediction.
+
 ## Replay and performance
 
 Set RAW to the absolute directory matching [the eight input digests](inputs.sha256).
@@ -237,7 +317,7 @@ columns with a 12-pixel halo, then reuses the full array for percentiles.
 A separable Gaussian with radius ten replaces the full convolution.
 Both SDSS transfer scores match the sequential check. The image fits
 and three disk measurements use ordered worker pools. One run takes
-15.02 s for green, 1.04 s for disk and 0.48 s for family including
+15.02 s for green, 1.04 s for disk and 0.48 s for family on the original gas-only and mixed-fit replay including
 interpreter startup and the job wrapper.
 
 [The CPU benchmark](bench.py) compares all 273 columns. Put the

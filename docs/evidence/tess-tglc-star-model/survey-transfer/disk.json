@@ -1,182 +1,428 @@
 {
   "10213-1902": {
-    "3": {
-      "g": {
-        "wide_pitch": 85.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9975753769248542,
-        "asymmetry": -0.052731868581316066,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2621667094652465
+    "gas": {
+      "3": {
+        "g": {
+          "wide_pitch": 85.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9975753769248542,
+          "asymmetry": -0.052731868581316066,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2621667094652465
+        },
+        "r": {
+          "wide_pitch": 82.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9947626244281899,
+          "asymmetry": -0.08064327610686592,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2187334720210117
+        },
+        "z": {
+          "wide_pitch": 82.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9942563766409146,
+          "asymmetry": -0.08567307110693408,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2151408637790824
+        },
+        "positive_rings": 48,
+        "g_minus_z": -0.05096021294593811,
+        "g_minus_r": -0.05800739675760269,
+        "paired": {
+          "rings": 48,
+          "pairs": 2064,
+          "g_minus_z": -0.053536999970674515,
+          "g_minus_r": -0.05317138135433197
+        }
       },
-      "r": {
-        "wide_pitch": 82.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9947626244281899,
-        "asymmetry": -0.08064327610686592,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2187334720210117
-      },
-      "z": {
-        "wide_pitch": 82.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9942563766409146,
-        "asymmetry": -0.08567307110693408,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2151408637790824
-      },
-      "positive_rings": 48,
-      "g_minus_z": -0.05096021294593811,
-      "g_minus_r": -0.05800739675760269
+      "6": {
+        "g": {
+          "wide_pitch": 61.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9438870924093447,
+          "asymmetry": -0.22108217496419127,
+          "pitch": 45.0,
+          "stationary_over_peak": 0.9792068956931539
+        },
+        "r": {
+          "wide_pitch": 68.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9676433716777026,
+          "asymmetry": -0.17290157714726576,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.0369343462223453
+        },
+        "z": {
+          "wide_pitch": 72.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9784066484502909,
+          "asymmetry": -0.14242509089592947,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.0709515448399032
+        },
+        "positive_rings": 48,
+        "g_minus_z": -0.07142435014247894,
+        "g_minus_r": -0.06366827338933945,
+        "paired": {
+          "rings": 48,
+          "pairs": 2064,
+          "g_minus_z": -0.0200498104095459,
+          "g_minus_r": -0.019801169633865356
+        }
+      }
     },
-    "6": {
-      "g": {
-        "wide_pitch": 61.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9438870924093447,
-        "asymmetry": -0.22108217496419127,
-        "pitch": 45.0,
-        "stationary_over_peak": 0.9792068956931539
+    "stellar": {
+      "3": {
+        "g_minus_z": -0.07537716627120972,
+        "g_minus_r": -0.05584055557847023,
+        "paired": {
+          "rings": 48,
+          "pairs": 2064,
+          "g_minus_z": -0.03553144261240959,
+          "g_minus_r": -0.04739882051944733
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -29.0,
+          -30.0,
+          -28.0
+        ]
       },
-      "r": {
-        "wide_pitch": 68.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9676433716777026,
-        "asymmetry": -0.17290157714726576,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.0369343462223453
+      "6": {
+        "g_minus_z": 0.013556784018874168,
+        "g_minus_r": -0.032697778195142746,
+        "paired": {
+          "rings": 48,
+          "pairs": 2001,
+          "g_minus_z": 0.03866177797317505,
+          "g_minus_r": 0.012190723791718483
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -43.0,
+          -45.0,
+          -45.0
+        ]
+      }
+    },
+    "axis_ratio": {
+      "3": {
+        "g_minus_z": -0.07369477301836014,
+        "g_minus_r": -0.06305120885372162,
+        "paired": {
+          "rings": 48,
+          "pairs": 2064,
+          "g_minus_z": -0.03150139003992081,
+          "g_minus_r": -0.05213674530386925
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -33.0,
+          -33.0,
+          -33.0
+        ]
       },
-      "z": {
-        "wide_pitch": 72.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9784066484502909,
-        "asymmetry": -0.14242509089592947,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.0709515448399032
-      },
-      "positive_rings": 48,
-      "g_minus_z": -0.07142435014247894,
-      "g_minus_r": -0.06366827338933945
+      "6": {
+        "g_minus_z": 0.020170483738183975,
+        "g_minus_r": -0.043048057705163956,
+        "paired": {
+          "rings": 48,
+          "pairs": 2003,
+          "g_minus_z": 0.04468393325805664,
+          "g_minus_r": 0.0028153806924819946
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -42.0,
+          -45.0,
+          -45.0
+        ]
+      }
     }
   },
   "10215-1902": {
-    "3": {
-      "g": {
-        "wide_pitch": 89.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 1.0000316303888765,
-        "asymmetry": 0.0017236009202811725,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2504488602130954
+    "gas": {
+      "3": {
+        "g": {
+          "wide_pitch": 89.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 1.0000316303888765,
+          "asymmetry": 0.0017236009202811725,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2504488602130954
+        },
+        "r": {
+          "wide_pitch": 89.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9999216598179673,
+          "asymmetry": -0.008399650934298983,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.250443981628178
+        },
+        "z": {
+          "wide_pitch": 85.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 0.9983837051752564,
+          "asymmetry": 0.03891738964113727,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2011175633275326
+        },
+        "positive_rings": 48,
+        "g_minus_z": -0.04586329311132431,
+        "g_minus_r": -0.045895688235759735,
+        "paired": {
+          "rings": 48,
+          "pairs": 1767,
+          "g_minus_z": -0.03244555741548538,
+          "g_minus_r": -0.03218381106853485
+        }
       },
-      "r": {
-        "wide_pitch": 89.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9999216598179673,
-        "asymmetry": -0.008399650934298983,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.250443981628178
-      },
-      "z": {
-        "wide_pitch": 85.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 0.9983837051752564,
-        "asymmetry": 0.03891738964113727,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2011175633275326
-      },
-      "positive_rings": 48,
-      "g_minus_z": -0.04586329311132431,
-      "g_minus_r": -0.045895688235759735
+      "6": {
+        "g": {
+          "wide_pitch": 56.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 0.9178505474302706,
+          "asymmetry": 0.23118082186924455,
+          "pitch": 45.0,
+          "stationary_over_peak": 0.9356700381155564
+        },
+        "r": {
+          "wide_pitch": 57.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 0.9216226217124202,
+          "asymmetry": 0.22724816081309798,
+          "pitch": 45.0,
+          "stationary_over_peak": 0.9425332261242868
+        },
+        "z": {
+          "wide_pitch": 59.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 0.9313000770410188,
+          "asymmetry": 0.23090325118042324,
+          "pitch": 45.0,
+          "stationary_over_peak": 0.9638728413376578
+        },
+        "positive_rings": 39,
+        "g_minus_z": -0.24176473915576935,
+        "g_minus_r": -0.16311942040920258,
+        "paired": {
+          "rings": 46,
+          "pairs": 767,
+          "g_minus_z": -0.08411151170730591,
+          "g_minus_r": -0.08521009981632233
+        }
+      }
     },
-    "6": {
-      "g": {
-        "wide_pitch": 56.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 0.9178505474302706,
-        "asymmetry": 0.23118082186924455,
-        "pitch": 45.0,
-        "stationary_over_peak": 0.9356700381155564
+    "stellar": {
+      "3": {
+        "g_minus_z": 0.04387834668159485,
+        "g_minus_r": -0.06151454523205757,
+        "paired": {
+          "rings": 48,
+          "pairs": 2056,
+          "g_minus_z": 0.08178011327981949,
+          "g_minus_r": -0.0738641619682312
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          45.0,
+          45.0,
+          45.0
+        ]
       },
-      "r": {
-        "wide_pitch": 57.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 0.9216226217124202,
-        "asymmetry": 0.22724816081309798,
-        "pitch": 45.0,
-        "stationary_over_peak": 0.9425332261242868
+      "6": {
+        "g_minus_z": 0.07569906115531921,
+        "g_minus_r": -0.09559374302625656,
+        "paired": {
+          "rings": 48,
+          "pairs": 1548,
+          "g_minus_z": 0.10188283771276474,
+          "g_minus_r": -0.055785223841667175
+        },
+        "positive_rings": 46,
+        "signed_pitch": [
+          -45.0,
+          -45.0,
+          -45.0
+        ]
+      }
+    },
+    "axis_ratio": {
+      "3": {
+        "g_minus_z": -0.09364808350801468,
+        "g_minus_r": -0.03700822591781616,
+        "paired": {
+          "rings": 48,
+          "pairs": 1846,
+          "g_minus_z": -0.035195693373680115,
+          "g_minus_r": -0.037498071789741516
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -45.0,
+          -45.0,
+          45.0
+        ]
       },
-      "z": {
-        "wide_pitch": 59.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 0.9313000770410188,
-        "asymmetry": 0.23090325118042324,
-        "pitch": 45.0,
-        "stationary_over_peak": 0.9638728413376578
-      },
-      "positive_rings": 39,
-      "g_minus_z": -0.24176473915576935,
-      "g_minus_r": -0.16311942040920258
+      "6": {
+        "g_minus_z": -0.1657935380935669,
+        "g_minus_r": -0.03965488076210022,
+        "paired": {
+          "rings": 48,
+          "pairs": 1007,
+          "g_minus_z": -0.05518398433923721,
+          "g_minus_r": -0.06367896497249603
+        },
+        "positive_rings": 45,
+        "signed_pitch": [
+          45.0,
+          45.0,
+          45.0
+        ]
+      }
     }
   },
   "10217-1902": {
-    "3": {
-      "g": {
-        "wide_pitch": 89.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 1.0000604720716346,
-        "asymmetry": 0.0008539007707212542,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.297327461714815
+    "gas": {
+      "3": {
+        "g": {
+          "wide_pitch": 89.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 1.0000604720716346,
+          "asymmetry": 0.0008539007707212542,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.297327461714815
+        },
+        "r": {
+          "wide_pitch": 89.0,
+          "wide_sign": 1,
+          "stationary_over_wide": 1.0000644935819112,
+          "asymmetry": 0.00040325263928100237,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.298292422400953
+        },
+        "z": {
+          "wide_pitch": 89.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9999136987288629,
+          "asymmetry": -0.01102778887121083,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2837788287504794
+        },
+        "positive_rings": 48,
+        "g_minus_z": 0.011913612484931946,
+        "g_minus_r": 0.031535595655441284,
+        "paired": {
+          "rings": 48,
+          "pairs": 2061,
+          "g_minus_z": -0.0005797240883111954,
+          "g_minus_r": 0.014353912323713303
+        }
       },
-      "r": {
-        "wide_pitch": 89.0,
-        "wide_sign": 1,
-        "stationary_over_wide": 1.0000644935819112,
-        "asymmetry": 0.00040325263928100237,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.298292422400953
-      },
-      "z": {
-        "wide_pitch": 89.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9999136987288629,
-        "asymmetry": -0.01102778887121083,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2837788287504794
-      },
-      "positive_rings": 48,
-      "g_minus_z": 0.011913612484931946,
-      "g_minus_r": 0.031535595655441284
+      "6": {
+        "g": {
+          "wide_pitch": 89.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9999585608098743,
+          "asymmetry": -0.006631864084523893,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2299896819551244
+        },
+        "r": {
+          "wide_pitch": 89.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9999501433703971,
+          "asymmetry": -0.007139430314580189,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.2291663999011007
+        },
+        "z": {
+          "wide_pitch": 88.0,
+          "wide_sign": -1,
+          "stationary_over_wide": 0.9998180418191441,
+          "asymmetry": -0.013381724243486793,
+          "pitch": 45.0,
+          "stationary_over_peak": 1.218181148865326
+        },
+        "positive_rings": 48,
+        "g_minus_z": -0.023984935134649277,
+        "g_minus_r": 0.06702779978513718,
+        "paired": {
+          "rings": 48,
+          "pairs": 1839,
+          "g_minus_z": 0.013686303049325943,
+          "g_minus_r": 0.02819615602493286
+        }
+      }
     },
-    "6": {
-      "g": {
-        "wide_pitch": 89.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9999585608098743,
-        "asymmetry": -0.006631864084523893,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2299896819551244
+    "stellar": {
+      "3": {
+        "g_minus_z": 0.001810900866985321,
+        "g_minus_r": 0.010477632284164429,
+        "paired": {
+          "rings": 48,
+          "pairs": 2064,
+          "g_minus_z": -0.009736843407154083,
+          "g_minus_r": 0.024793311953544617
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          45.0,
+          45.0,
+          45.0
+        ]
       },
-      "r": {
-        "wide_pitch": 89.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9999501433703971,
-        "asymmetry": -0.007139430314580189,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.2291663999011007
+      "6": {
+        "g_minus_z": -0.03054889664053917,
+        "g_minus_r": -0.008668631315231323,
+        "paired": {
+          "rings": 48,
+          "pairs": 1916,
+          "g_minus_z": -0.07045531272888184,
+          "g_minus_r": -0.013962898403406143
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          45.0,
+          45.0,
+          45.0
+        ]
+      }
+    },
+    "axis_ratio": {
+      "3": {
+        "g_minus_z": 0.01863899827003479,
+        "g_minus_r": 0.008380269631743431,
+        "paired": {
+          "rings": 48,
+          "pairs": 2041,
+          "g_minus_z": -0.002096543088555336,
+          "g_minus_r": 0.019512169063091278
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -45.0,
+          -45.0,
+          -45.0
+        ]
       },
-      "z": {
-        "wide_pitch": 88.0,
-        "wide_sign": -1,
-        "stationary_over_wide": 0.9998180418191441,
-        "asymmetry": -0.013381724243486793,
-        "pitch": 45.0,
-        "stationary_over_peak": 1.218181148865326
-      },
-      "positive_rings": 48,
-      "g_minus_z": -0.023984935134649277,
-      "g_minus_r": 0.06702779978513718
+      "6": {
+        "g_minus_z": -0.04589039087295532,
+        "g_minus_r": 0.00968276709318161,
+        "paired": {
+          "rings": 48,
+          "pairs": 1568,
+          "g_minus_z": -0.04196631908416748,
+          "g_minus_r": -0.017696723341941833
+        },
+        "positive_rings": 48,
+        "signed_pitch": [
+          -45.0,
+          -45.0,
+          -45.0
+        ]
+      }
     }
   }
 }

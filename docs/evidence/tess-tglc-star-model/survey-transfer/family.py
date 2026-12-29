@@ -74,6 +74,7 @@ def measure(blocks, center, labels):
     signs = 1.0 - 2.0 * ((np.arange(1 << n)[:, None] >> np.arange(n - 1, -1, -1)) & 1)
     scores = signs @ x
     np.testing.assert_allclose(scores[0], blocks.sum(0), rtol=0, atol=1e-12)
+    np.testing.assert_allclose(scores.var(axis=0), (x * x).sum(0), rtol=0, atol=1e-12)
     alternate = packed(x)
     np.testing.assert_allclose(alternate, scores, rtol=0, atol=1e-12)
     if n > 1 and np.max(abs(signs[:, ::-1] @ x - scores)) < 0.1:
@@ -102,6 +103,8 @@ def upper(n, flags):
 
 
 def required(flags, target):
+    if not 0 < target < 1 or not isinstance(flags, int) or flags < 0:
+        raise ValueError("invalid trial budget")
     lo = flags
     hi = max(1, 2 * lo)
     while upper(hi, flags) > target:

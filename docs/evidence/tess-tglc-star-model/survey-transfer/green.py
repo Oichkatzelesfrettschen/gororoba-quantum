@@ -7,7 +7,7 @@ import blind_s19_ccd4_joint_orbit as joint
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
-from scipy.ndimage import gaussian_filter, map_coordinates, spline_filter
+from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter, spline_filter
 from scipy.optimize import minimize
 
 import parallel
@@ -44,13 +44,16 @@ def maps(band):
     low, sky, high = np.nanpercentile(deep, [16, 50, 84], overwrite_input=True)
     del deep
     grain = (high - low) / 2
+    full = minimum_filter(np.isfinite(cut), size=21, mode="constant", cval=0)
     cut = np.nan_to_num(cut - sky, copy=False)
     smooth = gaussian_filter(cut, 2.4, radius=10, mode="constant") / (grain * norm)
     screen = map_coordinates(smooth, [py, px - x0], order=1, cval=np.nan)
+    covered = map_coordinates(full.astype(float), [py, px - x0], order=1, cval=0.0) >= 1.0 - 1e-14
+    missing = int((~covered).sum())
     value = data[:, :60] - middle
-    good = (screen <= sdss.STATIC) & (np.abs(value) < sdss.CLIP * noise)
+    good = covered & (screen <= sdss.STATIC) & (np.abs(value) < sdss.CLIP * noise)
     unit = 10 ** (-0.4 * (sdss.MAGNITUDE[band] - 22.5))
-    return (*sdss.layers((value, good, psf / psf.sum(), unit, noise, wcs, sigma)), wcs)
+    return (*sdss.layers((value, good, psf / psf.sum(), unit, noise, wcs, sigma)), wcs, missing)
 
 
 def choose(train, test):
@@ -72,7 +75,7 @@ def edge():
     )
 
     def surface(k):
-        top, weight, wcs = grids[k]
+        top, weight, wcs, _ = grids[k]
         coords = np.vstack((spots[k], spots[2:] + (spots[k] - spots[0])))
         x, y = wcs.all_world2pix(coords, 0).T
         at = np.broadcast_arrays(y + offsets[:, None], x)
@@ -115,7 +118,13 @@ def edge():
             at_least=int((null >= scores[0]).sum()),
         )
 
-    return dict(frozen_r=frozen(red), frozen_g=frozen(green), r_to_g=evaluate(red, green), g_to_r=evaluate(green, red))
+    return dict(
+        incomplete_ps1_rg=[g[3] for g in grids],
+        frozen_r=frozen(red),
+        frozen_g=frozen(green),
+        r_to_g=evaluate(red, green),
+        g_to_r=evaluate(green, red),
+    )
 
 
 def linear(data, test, shift):
@@ -149,22 +158,35 @@ def orbit(sites):
     masks = [group[use] == s for s in sites]
     cubic = np.stack([spline_filter(m, order=3) for m in top_grid])
 
-    def objective(q):
+    def objective(q, mixed):
         at = change @ q / joint.FINE + len(joint.TICKS) // 2
         if np.any((at < 0) | (at > len(joint.TICKS) - 1)):
             return joint.REFUSED
         coords = [np.arange(len(at)), at[:, 1], at[:, 0]]
-        top = joint.orbit_score.each_image(change, cubic, cubic, q, joint.FINE)[0]
+        top = (
+            joint.orbit_score.each_image(change, cubic, cubic, q, joint.FINE)[0]
+            if mixed
+            else map_coordinates(top_grid, coords, order=1)
+        )
         weight = map_coordinates(weight_grid, coords, order=1)
         top = np.where(weight > 0, top, 0.0)
         if any(weight[m].sum() <= 0 for m in masks):
             return joint.REFUSED
         return -0.5 * sum(max(top[m].sum(), 0.0) ** 2 / weight[m].sum() for m in masks)
 
-    result = minimize(objective, np.zeros(6), method="Powell", options={"maxiter": 200, "xtol": 1e-6, "ftol": 1e-9})
-    if not result.success or not np.isfinite(result.fun) or result.fun >= 0:
-        raise ValueError("red fit failure")
+    def solve(mixed):
+        result = minimize(
+            objective, np.zeros(6), args=(mixed,), method="Powell", options={"maxiter": 200, "xtol": 1e-6, "ftol": 1e-9}
+        )
+        if not result.success or not np.isfinite(result.fun) or result.fun >= 0:
+            raise ValueError("red fit failure")
+        return result
+
+    matched = solve(False)
+    result = solve(True)
     q = result.x
+    baseline = objective(np.zeros(6), False)
+    matched_green = {}
     rows = {}
     subset = {
         **data,
@@ -174,6 +196,7 @@ def orbit(sites):
         test = (group == name) & (band == "g")
         read = joint.Images(subset, test)
         shift = data["change"][test] @ q
+        matched_green[name] = linear(data, test, data["change"][test] @ matched.x)
         row = dict(linear=linear(data, test, shift), images=int(test.sum()), max_component=float(np.abs(shift).max()))
         for label, east in (("zero", 0.0), ("west", -0.23), ("east", 0.23)):
             values = read.sums(np.r_[q, east, 0.0])
@@ -190,7 +213,17 @@ def orbit(sites):
             )
         rows[name] = row
     return dict(
-        gain=float(objective(np.zeros(6)) - result.fun), train=sites, images=int(use.sum()), q=q.tolist(), test=rows
+        matched=dict(
+            gain=float(baseline - matched.fun),
+            q=matched.x.tolist(),
+            green=matched_green,
+            gain_at_mixed=float(baseline - objective(q, False)),
+        ),
+        gain=float(objective(np.zeros(6), True) - result.fun),
+        train=sites,
+        images=int(use.sum()),
+        q=q.tolist(),
+        test=rows,
     )
 
 
