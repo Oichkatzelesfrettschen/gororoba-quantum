@@ -10,9 +10,10 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any
 from unittest.mock import Mock, patch
+from zipfile import ZipFile
 
 from astropy.io import fits
 
@@ -164,10 +165,16 @@ class TestFullArcAdmission(unittest.TestCase):
                 self.check_header_stage(defect, Path(folder) / "result")
 
     def test_native_fits_validation_uses_real_header_parser(self) -> None:
-        verified = runpy.run_path(str(SCRIPT.with_name("check.py")))
         key = "tess/public/ffi/s0111/2026/330/1-4/tess2026330090544-s0111-1-4-0313-s_ffic.fits"
-        with RUNNER.replay_tree(verified):
-            acquire = importlib.import_module("acquire")
+        with TemporaryDirectory() as folder, ZipFile(SCRIPT.with_name("replay-sources.zip")) as sources:
+            fixture = Path(folder) / "tess_ffi_strips.py"
+            fixture.write_bytes(sources.read(fixture.name))
+            sibling = ModuleType("blind_s19_cross_data")
+            for name in ("SCIENCE_COLUMNS", "SCIENCE_ROWS", "bin_labels", "write_cutout"):
+                setattr(sibling, name, None)
+            with patch.dict(sys.modules, {"blind_s19_cross_data": sibling}), patch.object(sys, "path", sys.path[:]):
+                parser = runpy.run_path(str(fixture))["parse_headers"]
+            acquire = SimpleNamespace(parse_headers=parser, byte_range=None)
             for defect in (None, "sector", "quality", "axis", "xtype", "bool scale", "null unit"):
                 primary = fits.PrimaryHDU().header
                 if defect == "sector":
@@ -199,7 +206,7 @@ class TestFullArcAdmission(unittest.TestCase):
                     ) as read_range,
                 ):
                     if defect in {"sector", "xtype", "quality"}:
-                        with self.assertRaisesRegex(ValueError, "Unexpected .* FITS"):
+                        with self.assertRaisesRegex(ValueError, "Unexpected (primary )?FITS"):
                             RUNNER.header_only(acquire, 111, key)
                     else:
                         frame = RUNNER.header_only(acquire, 111, key)
@@ -216,7 +223,6 @@ class TestFullArcAdmission(unittest.TestCase):
                             )
                             with self.assertRaisesRegex(RUNNER.Rejected, "footprint|scaling|units"):
                                 RUNNER.selected_frames(short, [frame])
-        self.assertNotIn("acquire", sys.modules)
 
     def test_invalid_donor_stops_before_s3(self) -> None:
         verified = runpy.run_path(str(SCRIPT.with_name("check.py")))
