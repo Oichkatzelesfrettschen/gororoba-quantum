@@ -36,15 +36,20 @@ def ecliptic() -> np.ndarray:
 
 
 def adam(r1: np.ndarray, r2: np.ndarray, dt: np.ndarray) -> np.ndarray:
-    """ADAM Core's velocity at r1, in the call of sector_link.lambert; NaN where the input is not finite."""
+    """ADAM Core's velocity at r1, in the call of sector_link.lambert; NaN where the input is not finite. ADAM Core
+    takes the sense of motion, so each arc gets the sense that goes the short way round, as the linker's step does."""
     solve = importlib.import_module("adam_core.dynamics.lambert").solve_lambert
     turn, shape = ecliptic(), np.broadcast_shapes(r1.shape, r2.shape)
     a, b = (np.broadcast_to(r, shape).reshape(-1, 3) @ turn.T for r in (r1, r2))
     t = np.broadcast_to(dt, shape[:-1]).reshape(-1)
     good = np.isfinite(a).all(1) & np.isfinite(b).all(1) & np.isfinite(t) & (t > 0)
     out = np.full(a.shape, np.nan)
-    if good.any():
-        out[good] = solve(np.ascontiguousarray(a[good]), np.ascontiguousarray(b[good]), t[good], mu=sector_link.GM)[0]
+    onward = np.cross(a, b)[:, 2] >= 0
+    for sense in (True, False):
+        pick = good & (onward == sense)
+        if pick.any():
+            ends = (np.ascontiguousarray(r[pick]) for r in (a, b))
+            out[pick] = solve(*ends, t[pick], mu=sector_link.GM, prograde=sense)[0]
     return (out @ turn).reshape(shape)
 
 
@@ -84,17 +89,20 @@ def integrated(task: tuple[np.ndarray, np.ndarray, float]) -> np.ndarray:
 
 
 def at_best(task: tuple[np.ndarray, np.ndarray, str]) -> np.ndarray:
-    """Chi-square by both solvers at the orbit that the linker finds with its own; NaN for a pair without one."""
+    """Chi-square by both solvers at the orbit that the linker finds with its own, infinite where refused."""
     lines, rates, other = task
     both = (control.sectors()["19"], control.sectors()[other])
     out = []
     with np.errstate(all="ignore"):
-        chi, x = sector_link.link(lines, rates, control.HAN, both, control.LEVEL)
-        for solver in (OWN, adam):
-            sector_link.lambert = solver
-            miss = (sector_link.motions(x, lines, both) - rates) / control.HAN
-            out.append(np.where(np.isfinite(chi), (miss * miss).sum(-1), np.nan))
-    sector_link.lambert = OWN
+        x = sector_link.link(lines, rates, control.HAN, both, control.LEVEL)[1]
+        try:
+            for solver in (OWN, adam):
+                sector_link.lambert = solver
+                miss = (sector_link.motions(x, lines, both) - rates) / control.HAN
+                good = sector_link.allowed(*sector_link.orbit(x, lines, both)[:2])
+                out.append(np.where(good, (miss * miss).sum(-1), np.inf))
+        finally:
+            sector_link.lambert = OWN
     return np.stack(out, 1)
 
 
@@ -106,20 +114,23 @@ def after() -> list[str]:
     for arc in ARCS:
         end = np.array(parallel.ordered_map(integrated, [(a, b, arc) for a, b in zip(r, v, strict=True)]))
         dt = np.full(len(r), arc)
-        turn = np.degrees(np.arctan2(np.linalg.norm(np.cross(r, end), axis=1), (r * end).sum(1)))
+        near = np.maximum(np.linalg.norm(r, axis=1), np.linalg.norm(end, axis=1)) <= sector_link.FAR
         for name, solver in (("the linker's", OWN), ("ADAM Core's", adam)):
             off = apart(solver(r, end, dt), v)
-            far = off > 1e-6
-            last = f", their arcs at most {turn[far].max():.5f} degrees" if far.any() else ""
-            head = f"added: integrated limit orbits, {arc:.0f} days, {name} velocity"
-            text.append(f"{head}, {far.sum()} above 1e-6{last}\t{len(r)}\t{off.max():.1e}")
+            for place, pick in (("within 1,000 au", near), ("beyond", ~near)):
+                head = f"added: integrated limit orbits {place}, {arc:.0f} days, {name} velocity"
+                text.append(f"{head}, {(off[pick] > 1e-8).sum()} above 1e-8\t{pick.sum()}\t{off[pick].max():.1e}")
+        end = sector_link.propagate(r, -v, dt)[0]
+        back = apart(adam(r, end, dt), OWN(r, end, dt))[near]
+        text.append(f"added: those within 1,000 au run backward, {arc:.0f} days\t{near.sum()}\t{back.max():.1e}")
     for other in control.PAIRS:
         u, m = (s[::STRIDE] for s in control.pair_sets(other)[0]["same body"])
         tasks = [(u[i : i + 20], m[i : i + 20], other) for i in range(0, len(u), 20)]
         chi = np.concatenate(parallel.ordered_map(at_best, tasks, min_items=2)).T
-        held = np.isfinite(chi[0])
-        gap = np.abs(chi[0] - chi[1])[held].max()
-        text.append(f"added: sector {other}, same body, chi-square at the linker's orbit\t{held.sum()}\t{gap:.1e}")
+        held = np.isfinite(chi)
+        gap = np.abs(chi[0] - chi[1])[held.all(0)].max()
+        head = f"added: sector {other}, same body, chi-square at the linker's orbit"
+        text.append(f"{head}, {(chi < control.LEVEL).sum(1).tolist()} link\t{held.sum(1).tolist()}\t{gap:.1e}")
     return text
 
 
@@ -152,7 +163,7 @@ def bodies(other: str) -> list[str]:
     finally:
         sector_link.lambert = OWN
     return [
-        f"bodies, sector {other}, velocity\t{len(x)}\t{apart(v1, second).max():.1e}",
+        f"bodies, sector {other}, velocity\t{len(x)}\t{apart(second, v1).max():.1e}",
         f"bodies, sector {other}, motion in arcsec a day\t{len(x)}\t{np.abs(ours - theirs).max():.1e}",
     ]
 
@@ -167,7 +178,7 @@ def table() -> str:
         dt = np.full(len(r), arc)
         end = sector_link.propagate(r, v, dt)[0]
         a, b = OWN(r, end, dt), adam(r, end, dt)
-        text.append(f"limit orbits, {arc:.0f} days, velocity\t{allowed.sum()}\t{apart(a, b)[allowed].max():.1e}")
+        text.append(f"limit orbits, {arc:.0f} days, velocity\t{allowed.sum()}\t{apart(b, a)[allowed].max():.1e}")
         text.append(f"limit orbits, {arc:.0f} days, ADAM Core and the orbit\t{len(r)}\t{apart(b, v).max():.1e}")
     for other in control.PAIRS:
         sets: Any = control.pair_sets(other)[0]
@@ -176,7 +187,7 @@ def table() -> str:
             tasks = [(u[i : i + 20], m[i : i + 20], other, own) for own in (True, False) for i in range(0, len(u), 20)]
             chi = np.concatenate(parallel.ordered_map(linked, tasks, min_items=2)).reshape(2, -1)
             ours, theirs = chi < control.LEVEL
-            low = chi[:, (chi < 10).any(0)]
+            low = chi[:, (chi < 10).any(0) & np.isfinite(chi).all(0)]
             most = f"{np.abs(low[0] - low[1]).max():.1e}" if low.size else "none"
             name = f"links, sector {other}, {kind}"
             text.append(f"{name}: {ours.sum()} and {theirs.sum()}, {(ours != theirs).sum()} differ\t{len(u)}\t{most}")

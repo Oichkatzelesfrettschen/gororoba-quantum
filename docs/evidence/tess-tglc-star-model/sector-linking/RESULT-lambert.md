@@ -2,31 +2,42 @@
 
 [Prediction](PREDICTIONS-lambert.md), [table](lambert.tsv), `sector_link_lambert.py` with adam-core 0.9.0.
 
-The linker's solver holds. On the 38 catalogued bodies both codes give the same orbit, and the motions differ by at most
-2.2e-9 arcsec a day, where the search errs by 0.56. The two codes part on 27-day arcs, and there an integration of the
-known orbits sides with the linker.
+The linker's solver holds. On the 38 catalogued bodies, at their Horizons distances, both codes give the same orbit, and
+the motions differ by at most 2.2e-9 arcsec a day, where the search errs by 0.56. Inside the linker both join the same
+pairs. On 27-day arcs far from the Sun the codes differ by more than was predicted, and an integration of the known orbits,
+added after the first table, sides with the linker.
 
 | Id | Verdict |
 |---|---|
 | LB-1, the 38 bodies: velocities within 1e-8, motions within 1e-4 arcsec a day | holds, 2.1e-10 and 2.2e-9 |
-| LB-2, the limit orbits: velocities within 1e-8 | refuted: 0.72 of the velocity over 27 days and 2.0e-8 over 1,095; 2.9e-9 over 1,470 |
-| LB-3, both solvers link the same pairs | refuted: over 27 days the linker joins 410 of 422 same-body pairs with its own solver and 408 with ADAM Core's; the other five sets agree |
+| LB-2, the limit orbits: velocities within 1e-8 | refuted: 2.6 times the velocity over 27 days and 2.0e-8 over 1,095; 2.9e-9 over 1,470 |
+| LB-3, both solvers link the same pairs, and no chi-square under 10 differs by over 0.001 | holds once the call of ADAM Core is right: the same links in all six sets, and 1.1e-4 at most; the first run failed it |
 
-## Which code is off
+**The first run called ADAM Core wrongly.** Its [table](lambert-first.tsv) shows two of 422 pairs of sectors 19 and 20 that link
+with the linker's solver alone. ADAM Core takes the sense of motion as an input, and the script always gave prograde. The
+search of the linker also tries places whose short way round is retrograde, and there ADAM Core returned the long way about the
+Sun, at far larger speeds. The script now gives each arc the sense of its short way. A reviewer found
+this; the first reading had laid it to rounding in ADAM Core. That table also gives the largest difference over the velocity of
+ADAM Core, 0.72, where this one takes the velocity of the linker, 2.6.
 
-The rows marked "added" were run after the first table was read.
+## Which code is off in LB-2
 
-- The 216 limit orbits are known, so their velocity is too. With end points from a numerical integration that neither
-  code uses, the linker's velocity is within 9.2e-10 of it on every arc. ADAM Core's is within 2.2e-8 over the long arcs.
-  Over 27 days it is wrong by more than 1e-6 on six orbits. These are one shape at six orientations: 300 au at
-  perihelion, eccentricity 0.899, seen at aphelion near 5,600 au, where the body turns by 0.00002 degrees about the Sun in
-  27 days. The search of the linker ends at 1,000 au.
-- At the orbits that the linker finds with its own solver, both codes give the same chi-square, within 5.8e-9 on all
-  1,266 pairs. That includes the two pairs that ADAM Core loses, so their links are real by both codes. hypothesis: the
-  larger rounding of ADAM Core on short arcs misleads the search, which takes differences over small steps.
+The rows marked "added" were run after the first table was read. The limit orbits are known, so their velocity is too, and
+their end points come from a numerical integration that neither code uses.
+
+- The linker's velocity is within 2.1e-11 on the 210 orbits inside 1,000 au, where its search ends, and within 9.2e-10
+  on the six beyond.
+- ADAM Core's is off by more than 1e-8 on 40 orbits over 27 days: 34 inside 1,000 au, by 3.7e-7 at most, and the six
+  beyond, by up to 2.6 times the velocity. Those six are one shape at six orientations, near 5,600 au. Over the long arcs it
+  is within 1.8e-10 inside 1,000 au.
+- An error of 3.7e-7 changes no link. At the orbits that the linker finds, both codes give an allowed orbit and the same
+  chi-square within 5.8e-9 on all 1,266 same-body pairs.
 
 ## Limits
 
 - Both codes get the same places, times and mass. The place of TESS (Horizons), the light time and the two-body model are
   not tested here; the comparison with the Horizons tracks in the tests covers them.
-- Only the Lambert solver of ADAM Core is used, not its orbit determination or its covariances.
+- Only the velocity at the first place comes from ADAM Core. The velocity at the second and the track across each sector
+  come from the linker's own propagator in both cases.
+- The false pairs are 386 a sector pair with 0, 1 and 1 links, too few to compare a chance rate.
+- The limit orbits start at 15 au, while the search begins at 13.5 au from TESS.

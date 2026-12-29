@@ -100,9 +100,13 @@ def test_the_motions_match_the_horizons_tracks(other: str, least: float) -> None
 
 @pytest.mark.parametrize("arc", second_code.ARCS)
 def test_the_lambert_step_gives_the_known_orbits_at_the_limits(arc: float) -> None:
-    r, v = (x[::7] for x in second_code.limits())
+    r, v = second_code.limits()
+    near = np.linalg.norm(r, axis=1) < sector_link.FAR
+    r, v = r[near][::7], v[near][::7]
+    # half of them run backward, since the search also tries places whose short way round is retrograde
+    v[1::2] *= -1
     end = np.array([second_code.integrated((a, b, arc)) for a, b in zip(r, v, strict=True)])
-    equal(bool((second_code.apart(sector_link.lambert(r, end, np.full(len(r), arc)), v) < 1e-8).all()), True)
+    equal(bool((second_code.apart(sector_link.lambert(r, end, np.full(len(r), arc)), v) < 1e-10).all()), True)
 
 
 @pytest.mark.parametrize("pair", [5980, 7080])
