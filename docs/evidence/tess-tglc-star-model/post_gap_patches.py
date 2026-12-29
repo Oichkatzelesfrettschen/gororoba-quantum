@@ -18,6 +18,8 @@ Subcommands:
                            the support counts only
   read NPZ [--out JSON | --check JSON]
                            the statistics and verdicts of the predictions
+  columns OUT SECTOR JSON  exploratory, after the table was read: per bin, the median over the rows of the offset
+                           tracks of each column of the frame less its background median
   --self-test              the window, surface and verdict functions on synthetic input
 """
 
@@ -269,6 +271,73 @@ def replay(tables, retained):
         worst[name] = float(np.max(np.abs(new[ok] - old[ok]) / scale))
         require(worst[name] <= ar.REPLAY_RTOL, f"{name}: replay differs by {worst[name]:.3g}")
     return worst
+
+
+# Bins from the first one after the gap, and the columns of the square, of the column profile.
+PROFILE_BINS = (-30, -20, -10, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15, 20, 25, 30)
+PROFILE_COLUMNS = (40, 101)
+
+
+def background_difference(a, t, index):
+    """The frame less the per-pixel median of its two-sided background frames; None without both sides."""
+    use, left = temporal_window(t, index, t_min_days=WINDOWS[0][1], t_max_days=gfr.T_MAX)
+    if not left.any() or left.all():
+        return None
+    frames = a[use]
+    seen = np.isfinite(frames).sum(axis=0) >= 2 * MIN_SIDE_SAMPLES
+    med = np.full(a.shape[1:], np.nan)
+    med[seen] = np.nanmedian(frames[:, seen], axis=0)
+    return a[index] - med
+
+
+def band_medians(difference, rows, axis):
+    """Median of each column (axis 0) or row (axis 1) of the difference over the given rows or columns."""
+    part = difference[rows[0] : rows[1]] if axis == 0 else difference[:, rows[0] : rows[1]]
+    out = np.full(part.shape[1 - axis], np.nan)
+    held = np.isfinite(part).any(axis=axis)
+    out[held] = np.nanmedian(part[:, held] if axis == 0 else part[held], axis=axis)
+    return out
+
+
+def column_profile(a, t, xy):
+    """Per profile bin: the track position and the column medians over the rows that the offset tracks span."""
+    first = gap_bin(t)
+    lo, hi = PROFILE_COLUMNS
+    reach = int(np.ceil(np.abs(gfr.OFFSETS).max()))
+    bins = {}
+    for step in PROFILE_BINS:
+        index = first + step
+        difference = background_difference(a, t, index)
+        require(difference is not None, f"bin {step} has no two-sided background")
+        row = round(float(xy[index, 1]))
+        rows = (max(row - reach, 0), min(row + reach + 1, a.shape[1]))
+        bins[str(step)] = {
+            "track": [rounded(v) for v in xy[index]],
+            "columns": [rounded(v, 3) for v in band_medians(difference, rows, 0)[lo:hi]],
+            "rows": [rounded(v, 3) for v in band_medians(difference, (lo, hi), 1)[lo:hi]],
+        }
+    along = xy[-1] - xy[0]
+    return {
+        "gap_bin": first,
+        "first_column": lo,
+        "along": [rounded(v) for v in along / np.linalg.norm(along)],
+        "bins": bins,
+    }
+
+
+def columns(out, n, target):
+    import tno2_forced_recovery as tf
+
+    require(not target.exists(), f"{target} exists")
+    src = tf.source(out, n)
+    require(src is not None, f"sector {n}: square leaves the science pixels")
+    times, pos = tf.ephemeris(out / str(n) / "ephem.json")
+    t = src.time
+    a, _ = gfr.residual(src)
+    xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
+    plan = json.loads((out / str(n) / "plan.json").read_text())
+    record = {"sector": n, "ccd": plan["ccd"], "square": plan["square"]} | column_profile(a, t, xy)
+    target.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
 
 
 def gap_bin(time):
@@ -573,6 +642,19 @@ def self_test():
     require(rows[70, 8] < -5 * abs(rows[40, 8]) and rows[70, 8] < 0, "a convex bowl does not give a negative amplitude")
     require(np.isnan(rows[0]).all(), "a bin without earlier frames has a frame surface")
 
+    banded = 0.2 * noise(5, (120, 140, 120))
+    banded[60:70, :, 64:67] += 3.0
+    banded[60:70, 70:72, :] -= 2.0
+    profile = column_profile(banded, time, path + 40.0)
+    after, quiet = profile["bins"]["0"], profile["bins"]["-10"]
+    require(profile["first_column"] == 40 and len(after["columns"]) == 61, "the column profile has another span")
+    require(all(abs(after["columns"][k] - 3.0) < 0.3 for k in (24, 25, 26)), "the column profile misses a planted band")
+    require(
+        abs(after["columns"][20]) < 0.3 and abs(quiet["columns"][25]) < 0.3,
+        "control: the band leaves its columns or bins",
+    )
+    require(all(abs(after["rows"][k] + 2.0) < 0.3 for k in (30, 31)), "the row profile misses a planted band")
+
     def table(shares, fitted=(1.0, 1.0, 1.0), smooth=0.9, leak=0.1, level=0.5, gained=6.0):
         tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
         field = {name: k for k, name in enumerate(FIELDS)}
@@ -629,6 +711,8 @@ def main():
         self_test()
     elif command == "measure" and len(args) == 3:
         measure(Path(args[0]).resolve(), int(args[1]), Path(args[2]).resolve())
+    elif command == "columns" and len(args) == 3:
+        columns(Path(args[0]).resolve(), int(args[1]), Path(args[2]).resolve())
     elif command == "read" and len(args) in (1, 3) and (len(args) == 1 or args[1] in ("--out", "--check")):
         text = json.dumps(read(Path(args[0])), indent=1, sort_keys=True) + "\n"
         if len(args) == 1:
@@ -642,7 +726,8 @@ def main():
             print(f"{Path(args[2]).name} reproduced")
     else:
         raise SystemExit(
-            "usage: post_gap_patches.py measure OUT SECTOR DEST | read NPZ [--out JSON | --check JSON] | --self-test"
+            "usage: post_gap_patches.py measure OUT SECTOR DEST | read NPZ [--out JSON | --check JSON]"
+            " | columns OUT SECTOR JSON | --self-test"
         )
 
 
