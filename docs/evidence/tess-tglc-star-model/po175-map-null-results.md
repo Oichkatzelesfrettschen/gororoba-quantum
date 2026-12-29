@@ -7,13 +7,14 @@ which at most 3 of 64 displaced control maps reach ([po175-sector-joint-results.
 
 **Answers.** The registered rule passes a source-free map 4.0 percent of the time in sector 59 (95 percent interval 2.5 to 6.2) and 3.6 percent
 in sector 73 (1.8 to 7.3). Sector 86 is not run: only a cut of its bins is kept. The origin of the sector 59 peak stays open.
-Scattered light, the orbit gap, a single time segment and a static ridge are rejected. A star residual, structure from outside the
-map and a moving object stay undecided.
+Scattered light, the orbit gap, a single time segment and a ridge along y are rejected. A star residual, structure from outside the
+map, other static structure, a chance maximum and a moving object stay open.
 
 ## The pass rate
 
 Maps that touch the target's pixels are left out. Centers lie 24 px apart, so that no two of these maps read a common raw pixel in one bin.
-Their control maps do overlap, so a block bootstrap measures the dependence.
+Their control maps do overlap, so a block bootstrap measures the dependence. It finds less spread than independent maps
+would give in the crop rows and in 73-1-3, since neighbors compete in the same rank test. The interval then takes the plain count of maps, which is the wider choice.
 
 | Strip | Filter | Maps | Passes | Rate, percent | 95 percent interval | 4/65 times the share off the edge |
 |---|---|---:|---:|---:|---|---:|
@@ -38,7 +39,7 @@ Their control maps do overlap, so a block bootstrap measures the dependence.
 | N-3 | bootstrap intervals of the two CCDs overlap | 0.017 to 0.057 and 0.010 to 0.056; 0.016 to 0.026 and 0.017 to 0.041 | holds |
 | N-4 | 0.015 to 0.07 | 0.040 | holds |
 | N-5 | 0.005 to 0.09 | 0.036 | holds |
-| N-6 | 0.50 to 0.70 off the edge | 0.55 to 0.62 | holds |
+| N-6 | 0.50 to 0.70 off the edge | 0.55 to 0.62 strip, 0.61 and 0.64 crop | holds |
 | N-7 | 0.01 to 0.12 against the published maxima | 0.016 to 0.052 | holds |
 | N-8 | 0.002 to 0.04 of sector 59 maps with a non-edge z of 4.48 or more | 0.0047 crop, 0.0023 strip; 0.0014 with the neighbor CCD | holds on the target CCD; fails on both CCDs pooled |
 | N-9 | median difference of z between filters 0.1 to 0.8 | 0.44, 0.48 | holds |
@@ -58,19 +59,23 @@ The peak reads z 4.48 at 1.0, 4.0 px. No flag fires on it.
 | length of the ridge along x and y, px | 2.5, 3.25 | 6 | y yes, x no |
 | a higher point just outside the map | none | | no |
 
-| Cause | Verdict | Why |
+| Cause | Verdict by the rule | Why |
 |---|---|---|
-| scattered light, gap bins, one segment, static structure | rejected | the flag stays quiet and its planted control is caught (for static structure, the ridge along y) |
+| scattered light, gap bins, one segment | rejected | the flag stays quiet and its planted control is caught |
+| static structure | rejected, on one flag of three | the ridge along y is quiet and its control is caught; the reversed track and the ridge along x are quiet, but their control is missed |
 | star residual | undecided | both flags stay quiet, but neither planted control is caught |
 | structure from outside the map | undecided | the same |
 | chance maximum | rejected, by a hair | 2 of 430 source-free maps reach 4.48; the upper end of the chance in three sectors is 0.0496, and the rule rejects under 0.05 |
 | moving object | undecided | it needs every other cause rejected |
 
-- One more source-free map at 4.48 would have moved the chance maximum to undecided. Read that rejection as a rare
-  maximum, about one map in 200, and as no proof of a source.
-- The controls fail for a known reason in part. They sit on one source-free map chosen for its median height, and the gradient and shoulder flags
-  already fire on it without a plant, so the `jitter` and `outside` plants cannot count as caught. The `star` and `static` plants do not fire their own flags at all. They passed on
-  synthetic noise and fail on the real strip.
+- **The rejection of a chance maximum does not stand on its own.** It counts all 430 maps as independent, a figure taken from the passes of
+  the rank rule. The heights of neighboring maps are positively correlated (0.13 between neighbors, by one reader's computation). At 95 percent of the maps
+  the upper end is 0.051, and one more map at 4.48 has the same effect. We read this cause as open: the peak is a rare maximum, about one map in 200.
+- The rule rejects static structure when one of its three flags has a caught control. Only a ridge along y is tested in fact.
+- Four cause plants are missed. `star`, `jitter` and `static` do not fire their own flags on the real strip, though they did on synthetic
+  noise. The filter takes out the constant part of the planted stars, so `star` and `jitter` leave the same score, 0.52. The `outside` plant fires its flag, but the
+  unplanted map fires it too.
+- The `moving` plant fires the light flags, so a light flag that fires would not have proved scattered light. Here it is quiet.
 
 | ID | Predicted | Measured | Verdict |
 |---|---|---|---|
@@ -92,7 +97,8 @@ and a chance maximum should fall.
 | planted sources of 0.68 e/s | 32 of 38 | 5.30 | 2.67 | 4.81 |
 
 D-1, a source drop within 0.5 of zero, fails. D-2, a noise drop of 0.7 to 2.0, fails. D-3, noise-like, fails: the verdict is
-undecided. Planted sources lose half of their z as well, so the premise was wrong. The whole-strip filter is about half as sensitive to a source on
+undecided. Planted sources lose half of their z as well, so the premise was wrong.
+The 19 sources of one offset share one filtered strip. One of them planted alone reads the same there, 3.281 (exploratory). The whole-strip filter is about half as sensitive to a source on
 this track, and the drop says nothing about what the peak is. The strip rates above are rates of a less sensitive statistic with
 the same rank rule.
 

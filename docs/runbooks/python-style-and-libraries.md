@@ -387,12 +387,11 @@ The first two rows are medians of five alternating runs with one BLAS thread, on
   ```
 
   This gives the bits of `correlate(a, b, mode="full", method="fft")` for real 1-D input.
-- Keep the transforms in local variables of one scan. A cache across scans needs the length in its key, since the length follows
-  the template.
+- Keep the transforms in local variables of one scan; the length follows the template, so another template needs new ones.
 - Transform rows one at a time where bytes count. `rfft` of eight stacked rows differs in the last bits from eight
-  single transforms at 35 of 109 fast lengths from 256 to 30,000 (4e-16 of the largest value at one of them): 7,680 and 6,400 differ, 12,960 does
+  single transforms at 35 of 109 fast lengths sampled from 256 to 30,000 (4e-16 of the largest value at one of them): 7,680 and 6,400 differ, 12,960 does
   not. Stacking is about a fifth faster than single rows in the scan above, so take it for new records that no older bytes bind.
-- `workers=2` changed no bit at 60 lengths. The default is one worker; leave it there inside `ordered_map`.
+- `workers=2` changed no bit at 60 lengths. The default is one worker.
 - `numpy.fft` and `scipy.fft` are two libraries: single real transforms agree in every bit at 48 of those 109 lengths. Name the one a
   record used.
 

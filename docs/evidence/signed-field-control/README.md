@@ -131,13 +131,17 @@ that one ordered rotation cannot follow. Spaxels with H-alpha below three times 
 Exploratory, after the verdicts and outside the retained scripts: the gas of 10215-1902 is smooth and lopsided. It
 approaches at up to about 135 km/s on one side of the center and stays within about 40 km/s of zero on the other. With
 the reflection center moved 3 arcsec east and 1 arcsec south, the best of 81 centers tried, the odd share is 0.95, the residual
-ratio 0.17 and the axis 326 degrees, 75 from the stars', with 38 percent of the spaxels entering. The same move
-reaches 0.86 in 10215-6101. hypothesis: the gas of 10215-1902 does turn apart from its stars, about a center displaced
-by about one beam. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
+ratio 0.17 and the axis 326 degrees, 75 from the stars', with 38 percent of the spaxels entering. The move leaves out more than half of the
+field, the flat side above all, so it proves no displaced center. hypothesis: the gas of 10215-1902 turns apart from its stars about a center displaced
+by about one beam. Rival: a one-sided flow, which gives the same readings; a planted one passes the checks after such a move.
+The velocities of [O III] and the center of the H-alpha light in the same files would help to tell them apart. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
 galaxies, would test it.
 
 ## Limits
 
+- The axis of `kinematic_axis.py` belongs to any field that changes sign across the center. A straight velocity gradient without rotation passes every check,
+  so T would mean that the two gradients point apart, whatever drives them.
+- A smooth warp evenly spread about the stars' angle is called D by its agreeing axis and not by the twist check (7 of 40).
 - The on-sky axes are read as east and north from SPX_SKYCOO; the stellar and gas fields share those axes, so D cannot detect a mirrored axis convention. It is equally blind to a sign flip of both velocities: D shows that stars and
   gas turn the same way, and says nothing about the absolute sign.
 - In 15 of the 40 galaxies a free fit stops at a bound of the inclination, speed or turnover radius, as the solver reports it.

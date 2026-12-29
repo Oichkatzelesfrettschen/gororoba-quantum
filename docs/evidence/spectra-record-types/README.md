@@ -105,7 +105,10 @@ median lies below their root mean square. `energy_scatter.py` tests this on fres
 | S5 coverage | 0.677, 0.679 | 0.64 to 0.71 | held |
 | S6 errors times 1.25 and 0.8: root-mean-square ratio | 1.27 and 0.81; 1.23 and 0.79 | outside 0.90 to 1.10 | held |
 
-The stated errors are right at these exposures and the code keeps them. The median lies within 15 percent of the scatter on these
+The stated errors are right on average at these exposures, and the code keeps them. They are not right for every draw. In the
+quarter of draws with the smallest stated errors the root mean square is 0.93 of their scatter, and in the quarter with the largest 1.08: a
+draw that fits too high a flux states too small an error. The error from the profile of the statistic reads 1.07 of the scatter at the planted exposure, and
+one of its 4000 values does not exist and is left out. The median lies within 15 percent of the scatter on these
 draws, but the expected value sits near that line, and a new seed can fall on either side. E1 stays failed on its own draws. At half the exposure the
 root-mean-square ratio is 0.88 (exploratory), so a fainter line states too small an error.
 
@@ -135,7 +138,8 @@ an unmeasured factor.
 
 The Circinus galaxy, XMM-Newton observation 0111240101, pn camera. `gororoba_quantum/spectra/ogip.py` reads the source, background and
 response files of the OGIP standard and hands channel counts, energy bounds, exposure and background scale to the
-counts record. It refuses files whose channels differ, whose spectra are rates, or whose scaling is missing. `public_counts.py`
+counts record. It refuses files whose channels differ or skip, spectra that are rates or have the background subtracted, a correction file, a bad channel
+in the energy range and a missing scaling. The source file marks channels 0 to 60 as bad, far below the range used here. `public_counts.py`
 checks the sha256 of the three files, which stay outside the repository, and writes `public-counts.json`.
 
 | Quantity | Measured | Published |
