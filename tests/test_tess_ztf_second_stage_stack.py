@@ -29,14 +29,14 @@ class Now:
 
     def __exit__(self, *_: object) -> None: ...
 
-    def submit(self, function: object, task: tuple[str, object, object]) -> SimpleNamespace:
+    def submit(self, function: object, task: tuple[zs.Job, Path, object]) -> SimpleNamespace:
         Now.open += 1
         Now.most = max(Now.most, Now.open)
-        (Path(str(task[1])) / task[0] / "place-maps.npz").touch()
+        zs.maps_of(task[0], task[1]).touch()
 
-        def result() -> tuple[str, float]:
+        def result() -> float:
             Now.open -= 1
-            return task[0], 0.0
+            return 0.0
 
         return SimpleNamespace(result=result)
 
@@ -75,29 +75,33 @@ class Driver(unittest.TestCase):
             self.assertIn("place", zs.stack.BLIND)
             self.assertIn("place", zs.stack.MEASURED)
             self.assertIs(zs.stack.scan, zs.scan)
-        self.assertFalse(zs.OPTIONS.unblind)
+        self.assertFalse(zs.options().unblind or zs.options(21.4).unblind)
         self.assertEqual((zs.stack.scan, zs.stack.all_maps, zs.stack.MEASURED, zs.stack.BLIND), before)
 
-    def test_the_preparer_stays_one_place_ahead_and_leaves_no_maps(self) -> None:
-        labels = [f"ccd3-{k:03d}" for k in range(1, 6)]
+    def test_the_preparer_stays_one_job_ahead_and_leaves_no_maps(self) -> None:
+        labels = [f"ccd3-{k:03d}" for k in range(1, 5)]
+        jobs: list[zs.Job] = [(label, m) for label in labels for m in (None, 21.4)]
         with tempfile.TemporaryDirectory() as name:
             store = Path(name)
             for label in labels:
                 (store / label).mkdir()
-            (store / labels[1] / "place-cells.tsv").touch()
-            searched: list[str] = []
+            done = [jobs[2], jobs[5]]
+            for job in done:
+                zs.output(job, store).touch()
+            searched: list[zs.Job] = []
 
-            def search(label: str, *_: object) -> float:
-                searched.append(label)
+            def search(job: zs.Job, *_: object) -> float:
+                self.assertTrue(zs.maps_of(job, store).exists())
+                searched.append(job)
                 return 0.0
 
             with (
                 mock.patch.object(zs.concurrent.futures, "ProcessPoolExecutor", Now),
                 mock.patch.object(zs, "search", search),
             ):
-                zs.nulls_stage(labels, store, {})
-            self.assertEqual(searched, [labels[0], *labels[2:]])
-            self.assertEqual(list(store.glob("*/place-maps.npz")), [])
+                zs.search_stage(jobs, store, {})
+            self.assertEqual(searched, [job for job in jobs if job not in done])
+            self.assertEqual(list(store.glob("*/*-maps.npz")), [])
         self.assertEqual((Now.open, Now.most), (0, 1))
 
 

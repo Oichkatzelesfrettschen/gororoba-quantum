@@ -68,6 +68,12 @@ class Fetch(unittest.TestCase):
         self.assertLess(sizes[0], sizes[1])
         self.assertLess(sizes[1], sizes[2])
 
+    def test_the_far_family_ends_past_the_trial_distance_and_the_near_one_stays(self) -> None:
+        for distance, far, want in (("103.568", 130.0, 1.45 * 103.568), ("70.0", 130.0, 130.0), ("50.0", 72.5, 72.5)):
+            with mock.patch.object(zf.depth, "geometry", return_value=SimpleNamespace(far=far)):
+                got = zf.geometry({"delta_au": distance}, self.store, self.store).far
+            self.assertAlmostEqual(got, want)
+
 
 if __name__ == "__main__":
     unittest.main()

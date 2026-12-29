@@ -1,10 +1,12 @@
 """Stack the fetched ZTF cutouts of admitted TESS places, the card on one place while the processor prepares the next.
 
 Usage: ztf_second_stage_stack.py nulls BINNED3 BINNED4 STORE CCD-NNN...
+       ztf_second_stage_stack.py bodies BINNED3 BINNED4 STORE CCD-NNN...
        ztf_second_stage_stack.py replay BINNED3 WORK
 
 nulls   the maps and the search of each place, from STORE/CCD-NNN as ztf_second_stage_fetch.py leaves it; writes its
         place-cells.tsv and place-best.npz there. The target's cell stays withheld: its score is written nowhere
+bodies  the same with 64 injected bodies in the null cells, once at each magnitude of BODIES; place-injectM-bodies.tsv
 replay  the body of CCD 3 from its retained images in WORK, a folder with frames, target-frames.csv and
         tess-vectors.json, against the tracked ztf-second-stage/tail-dated.tsv
 
@@ -34,11 +36,15 @@ sys.path.insert(0, str(HERE))
 import blind_s19_ccd3_ztf_stack as stack  # noqa: E402
 import ztf_second_stage_checks as checks  # noqa: E402
 import ztf_second_stage_depth as depth  # noqa: E402
+import ztf_second_stage_fetch as fetch  # noqa: E402
 import ztf_second_stage_tail as tail  # noqa: E402
 
 from tess import orbit_scan  # noqa: E402
 
-OPTIONS = argparse.Namespace(reverse=False, inject=None, unblind=False)
+BODIES = (21.4, 21.8, 22.2)
+HOME = 36  # half-width in arcsec of the grid that holds the target's disc of 24, a whole number of weight blocks
+
+Job = tuple[str, float | None]
 
 
 def once_a_time(function: Any) -> Any:
@@ -101,46 +107,95 @@ def stage(geo: Any, folder: Path) -> Iterator[None]:
         yield
 
 
+def options(magnitude: float | None = None, unblind: bool = False) -> argparse.Namespace:
+    return argparse.Namespace(reverse=False, inject=magnitude, unblind=unblind)
+
+
 def geometry(label: str, store: Path, binned: dict[str, Path]) -> Any:
     ccd, number = label.split("-")
     row = checks.read(depth.TABLES / f"places-{ccd}-forward.tsv")[int(number)]
-    return depth.geometry(row, store / label, binned[ccd])
+    return fetch.geometry(row, store / label, binned[ccd])
 
 
-def prepare(task: tuple[str, Path, dict[str, Path]]) -> tuple[str, float]:
-    """The nightly maps of one place, in a process of their own."""
-    label, store, binned = task
-    began, folder = time.time(), store / label
+def maps_of(job: Job, store: Path) -> Path:
+    return store / job[0] / f"place{'' if job[1] is None else f'-inject{job[1]}'}-maps.npz"
+
+
+def output(job: Job, store: Path) -> Path:
+    """The last file the search of a job writes that this module reads; its presence ends the job."""
+    name = maps_of(job, store).name
+    return store / job[0] / name.replace("maps.npz", "cells.tsv" if job[1] is None else "bodies.tsv")
+
+
+def prepare(task: tuple[Job, Path, dict[str, Path]]) -> float:
+    """The nightly maps of one job, in a process of their own; the seconds they took."""
+    (label, magnitude), store, binned = task
+    began = time.time()
     with once():
         geo = geometry(label, store, binned)
-        with stage(geo, folder):
-            stack.prepare_stage(geo, OPTIONS)
-    return label, time.time() - began
-
-
-def search(label: str, store: Path, binned: dict[str, Path]) -> float:
-    began = time.time()
-    geo = geometry(label, store, binned)
-    with stage(geo, store / label):
-        stack.search_stage(geo, OPTIONS)
+        with stage(geo, store / label):
+            stack.prepare_stage(geo, options(magnitude))
     return time.time() - began
 
 
-def nulls_stage(labels: list[str], store: Path, binned: dict[str, Path]) -> None:
-    waiting = [label for label in labels if not (store / label / "place-cells.tsv").exists()]
+def prepared(jobs: list[Job], store: Path, binned: dict[str, Path]) -> Iterator[tuple[Job, float]]:
+    """Each job once its maps stand, the next one's in the making; the maps go when the caller asks for the next."""
     context = multiprocessing.get_context("spawn")
-    with (
-        concurrent.futures.ProcessPoolExecutor(1, mp_context=context) as pool,
-        once(),
-    ):
-        # one place ahead of the card and no more, since the maps of a place take up to 600 MB of disk
-        ahead = [pool.submit(prepare, (label, store, binned)) for label in waiting[:1]]
-        for following in [*waiting[1:], None]:
-            label, spent = ahead.pop().result()
-            if following is not None:
-                ahead.append(pool.submit(prepare, (following, store, binned)))
-            print(f"{label}: maps {spent:.0f} s, search {search(label, store, binned):.0f} s", flush=True)
-            (store / label / "place-maps.npz").unlink()
+    with concurrent.futures.ProcessPoolExecutor(1, mp_context=context) as pool:
+        # one job ahead and no more, since the maps of a place take up to 600 MB of disk
+        ahead = [pool.submit(prepare, (job, store, binned)) for job in jobs[:1]]
+        for k, job in enumerate(jobs):
+            spent = ahead.pop().result()
+            ahead += [pool.submit(prepare, (following, store, binned)) for following in jobs[k + 1 : k + 2]]
+            yield job, spent
+            maps_of(job, store).unlink()
+
+
+def search(job: Job, store: Path, binned: dict[str, Path]) -> float:
+    label, magnitude = job
+    began = time.time()
+    with once():
+        geo = geometry(label, store, binned)
+        with stage(geo, store / label):
+            stack.search_stage(geo, options(magnitude))
+    return time.time() - began
+
+
+def search_stage(jobs: list[Job], store: Path, binned: dict[str, Path]) -> None:
+    waiting = [job for job in jobs if not output(job, store).exists()]
+    for job, spent in prepared(waiting, store, binned):
+        print(
+            f"{job[0]} {job[1] or 'nulls'}: maps {spent:.0f} s, search {search(job, store, binned):.0f} s", flush=True
+        )
+
+
+def home(geo: Any) -> dict[str, str]:
+    """The largest S in the disc of the target's cell and the trial that gave it, from the maps on disk.
+
+    The grid is cut to the disc, so nothing else is searched; its scores have the bits of the whole search."""
+    held = np.load(geo.work / f"{geo.field}-maps.npz")
+    times, rates = held["times"], stack.rate_axis()
+    _, kept, paths = geo.family(times)
+    grid = orbit_scan.Grid(HOME, stack.WINDOW, stack.T0, stack.GROUP_DAYS, stack.GROUP_RATE, stack.COARSE)
+    offsets = paths - geo.ground(geo.reference, times)
+    best, argument = orbit_scan.scan(held["top"], held["weight"], times, offsets, rates, grid)
+    x, y = np.meshgrid(*2 * [np.arange(2 * HOME) - HOME])
+    best = np.where(np.hypot(x, y) <= stack.RADIUS, best, -np.inf)
+    at, count = int(best.argmax()), len(rates)
+    if not np.isfinite(best.flat[at]):
+        raise ValueError(f"{geo.work.name}: the images do not cover the target's cell")
+    code = int(argument.flat[at])
+    state = kept[code // count**2]
+    trial = (rates[code % count], rates[code // count % count])
+    return {
+        "largest_S": f"{best.flat[at]:.3f}",
+        "x": str(x.flat[at]),
+        "y": str(y.flat[at]),
+        "distance_au": f"{state[4]:.2f}",
+        "radial_au_day": f"{state[5]:.6f}",
+        "rate_east": f"{trial[0]:.2f}",
+        "rate_north": f"{trial[1]:.2f}",
+    }
 
 
 def replay_stage(binned: Path, work: Path) -> int:
@@ -149,15 +204,17 @@ def replay_stage(binned: Path, work: Path) -> int:
     for name in ("tess-vectors.json", "target-frames.csv", "frames"):
         if not (folder / name).exists():
             (folder / name).symlink_to((work / name).resolve())
-    options = argparse.Namespace(reverse=False, inject=None, unblind=True)
     began = time.time()
     with once():
         geo = tail.Moved((0.0, 0.0), folder, binned)
         with stage(geo, folder):
-            stack.prepare_stage(geo, options)
+            stack.prepare_stage(geo, options(unblind=True))
             maps = time.time() - began
-            stack.search_stage(geo, options)
+            stack.search_stage(geo, options(unblind=True))
+            alone = home(geo)
     same = (folder / "target-cells.tsv").read_text() == (tail.TABLES / "tail-dated.tsv").read_text()
+    whole = next(r for r in checks.read(folder / "target-cells.tsv") if (r["cell_x"], r["cell_y"]) == ("0", "0"))
+    same &= alone == {k: whole[k] for k in alone}
     verdict = "every cell, score and orbit is the tracked one" if same else "NOT the tracked table"
     print(f"{verdict}; maps {maps:.0f} s, all {time.time() - began:.0f} s")
     return int(not same)
@@ -166,9 +223,10 @@ def replay_stage(binned: Path, work: Path) -> int:
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[0] == "replay":
         return replay_stage(Path(argv[1]), Path(argv[2]))
-    if len(argv) < 5 or argv[0] != "nulls":
+    if len(argv) < 5 or argv[0] not in ("nulls", "bodies"):
         raise SystemExit(__doc__)
-    nulls_stage(argv[4:], Path(argv[3]), {"ccd3": Path(argv[1]), "ccd4": Path(argv[2])})
+    jobs = [(label, m) for label in argv[4:] for m in ((None,) if argv[0] == "nulls" else BODIES)]
+    search_stage(jobs, Path(argv[3]), {"ccd3": Path(argv[1]), "ccd4": Path(argv[2])})
     return 0
 
 

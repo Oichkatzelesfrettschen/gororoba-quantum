@@ -38,7 +38,7 @@ import ztf_second_stage_depth as depth  # noqa: E402
 
 CEILING = 70_000_000_000
 PSF_BYTES = 6000
-CLIPPED_AU = 90.0  # beyond it the far family's end at 130 au cuts 1.45 times the trial distance
+REACH_OUT = 1.45  # a TESS peak fixes a distance to about 20 percent; the near families end at this factor too
 TRIES = 8
 WAIT_S = 15.0
 CONNECTIONS = 4  # the archive states no limit; a notebook of its own runs ten cutout requests at once
@@ -69,6 +69,15 @@ class Budget:
             self.known[row["file"]] = row
             with self.manifest.open("a") as handle:
                 handle.write("\t".join(row[k] for k in ("place", "file", "bytes", "sha256", "url")) + "\n")
+
+
+def geometry(row: dict[str, str], work: Path, binned: Path) -> Any:
+    """The geometry of the depth tables, its far family carried on past 130 au where the trial distance asks for it.
+
+    Of the 37 places beyond 90 au this adds one orbit at two, and at most 3.2 arcsec of displacement."""
+    geo = depth.geometry(row, work, binned)
+    geo.far = max(geo.far, REACH_OUT * float(row["delta_au"]))
+    return geo
 
 
 def requests(geo: Any, rows: list[dict[str, str]]) -> list[tuple[str, str, int]]:
@@ -127,8 +136,6 @@ def prepare(ccd: str, number: int, binned: Path, tables: Path, store: Path) -> t
     reach = checks.read(depth.TABLES / f"depth-{ccd}.tsv")[number]
     if number == 0 or reach["in_reach"] != "1":
         raise SystemExit(f"{ccd} place {number} is no new place in reach, and the owner's word covers those alone")
-    if float(row["delta_au"]) > CLIPPED_AU:
-        raise SystemExit(f"{ccd} place {number} lies beyond {CLIPPED_AU} au, where the family is cut short")
     body = (tables / f"{ccd}-{number:03d}.csv").read_bytes()
     if hashlib.sha256(body).hexdigest() != reach["table_sha256"]:
         raise SystemExit(f"{ccd} place {number}: the frame table is not the one the reach was read from")
@@ -137,7 +144,7 @@ def prepare(ccd: str, number: int, binned: Path, tables: Path, store: Path) -> t
     (folder / "frames").mkdir(parents=True, exist_ok=True)
     if not (folder / "tess-vectors.json").exists():
         (folder / "tess-vectors.json").symlink_to((tables / "tess-vectors.json").resolve())
-    geo = depth.geometry(row, folder, binned)
+    geo = geometry(row, folder, binned)
     rows = depth.held(list(csv.DictReader(io.StringIO(body.decode()))), geo)
     for r in rows:
         r["btjd"] = f"{float(r['obsjd']) - 2457000.0 + 0.5 * float(r['exptime']) / 86400.0:.6f}"
