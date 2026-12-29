@@ -47,3 +47,14 @@
 | Coverage counts footprints and no masked pixel | survives: stated |
 | One uncovered target would end `open` with no table | survives: it is written as uncovered |
 | Two slopes on coverage stand in two files | survives: both dated by their cells |
+
+## Hosted round (Codex, on `548fc4a40`)
+
+| Finding | Disposition |
+|---|---|
+| A place without an audit of its masks, or with one of no image, counts as clean | survives: it is closed and leaves the pool |
+| The paths of a family run in a serial loop | survives: one table computation with the bits of the loop, equal at 27 places; a pool of processes is slower |
+| A pool too small for the level lets the targets open | survives: `open` refuses below 1,939 cells |
+
+Two changes came after this round and no reader saw them: the three repairs above, and a steady pace of requests, since
+the log of 2,300 requests shows that a slower one is refused no less.

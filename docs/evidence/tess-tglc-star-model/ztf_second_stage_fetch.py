@@ -43,8 +43,9 @@ REACH_OUT = 1.45  # a TESS peak fixes a distance to about 20 percent; the near f
 TRIES = 10
 WAIT_S = 5.0
 CONNECTIONS = 4
-# the archive limits requests a second and says no number: past about one it answers HTTP 503 at once
-START_S, FASTEST_S, SLOWEST_S, GROUP_S = 0.9, 0.3, 3.0, 5.0
+# measured over 2,300 requests: three or more in one second draw HTTP 503. Below that a slower pace gains nothing: 2 to
+# 4 percent are refused at 1.0 a second and 8 to 20 at 0.35, in spells of the server's own
+START_S, FASTEST_S, SLOWEST_S, GROUP_S = 0.9, 0.7, 1.2, 5.0
 
 
 class Pace:

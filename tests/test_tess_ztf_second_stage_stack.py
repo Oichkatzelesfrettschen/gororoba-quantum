@@ -58,8 +58,9 @@ class Driver(unittest.TestCase):
             def __init__(self, work: str) -> None:
                 self.field, self.work, self.near, self.far, self.step = "place", work, 30.0, 40.0, 0.5
 
-            def ground(self, state: tuple[float, float], times: np.ndarray, _: bool = False) -> np.ndarray:
-                bend = 40.0 / state[0] + state[1]
+            def ground(self, state: object, times: np.ndarray, _: bool = False) -> np.ndarray:
+                distance, tilt = np.moveaxis(np.asarray(state), -1, 0)
+                bend = (40.0 / distance + tilt)[..., None]
                 return np.stack([bend * times, 0.01 * bend * (times - 1828.0) ** 2], -1)
 
         times = np.linspace(1780.0, 1876.0, 15)
@@ -76,6 +77,21 @@ class Driver(unittest.TestCase):
                 self.assertEqual(refits.call_count, 3)
             self.assertEqual(zs.REFITS, {})
         self.assertTrue(1 < len(plain[1]) < len(plain[0]))
+
+    def test_a_table_of_orbits_has_the_path_of_each_orbit_to_the_bit(self) -> None:
+        geo = zs.stack.Geometry.__new__(zs.stack.Geometry)
+        geo.n0, geo.east = np.array([0.6, 0.64, 0.48]), np.array([-0.7298, 0.6837, 0.0])
+        geo.n0 /= np.linalg.norm(geo.n0)
+        geo.north, geo.tess0 = np.cross(geo.n0, geo.east), np.array([0.31, 0.87, 0.37])
+        times = np.linspace(1779.0, 1878.0, 61)
+        observer = np.stack([np.cos(times / 58.0), np.sin(times / 58.0), 0.4 * np.sin(times / 58.0)], -1)
+        k = np.arange(80)
+        waves = [np.sin(1.3 * k) * s for s in (9.0, 7.0, 3e-3, 2e-3)]
+        states = np.stack([*waves, 30.0 + 1.1 * k, 4e-4 * np.cos(k)], -1)
+        many = zs.path(geo, states, times, observer)
+        for one, state in zip(many, states, strict=True):
+            np.testing.assert_array_equal(one, zs.stack.Geometry.path(geo, state, times, observer))
+            np.testing.assert_array_equal(one, zs.path(geo, state, times, observer))
 
     def test_the_noise_map_has_the_bits_of_the_stack(self) -> None:
         y, x = np.mgrid[:200, :171]

@@ -90,7 +90,7 @@ class Nulls:
     over: dict[str, int]  # cells of a place over the pool's bar at 0.01
     thin: list[str]  # places with too few cells
     unlike: list[str]  # places with too many cells over that bar
-    unmasked: list[str]  # places with a cutout whose masked pixels were missed
+    unmasked: list[str]  # places with a cutout whose masked pixels were missed, or with no audit of their cutouts
     ring: tuple[int, int]  # cells beside a target over the pool's bar at 0.1, and all of them
     ring_errors: float  # their excess over the other cells of the same places, in standard errors
 
@@ -100,6 +100,10 @@ class Nulls:
 
     def refusal(self) -> str:
         """Why no target is read, or nothing."""
+        try:
+            level_bar(self.pool, FAMILY / len(new_places()))
+        except ValueError as error:
+            return f"no target could pass: {error}"
         if len(self.unlike) > CROWDED:
             return f"{len(self.unlike)} places have a null unlike the others'"
         if not self.ring[1]:
@@ -183,8 +187,9 @@ def ring_excess(places: list[list[tuple[bool, bool]]]) -> float:
 
 def judged() -> Nulls:
     """The pool under the record's rules: masks, coverage, cells a place, and places unlike the others."""
-    unmasked = [r["place"] for r in checks.read(MASKS) if int(r["most_low"]) > LOW]
-    cells, least, errors = {p: some for p, some in read_nulls().items() if p not in unmasked}, COVERED, 0.0
+    audited = {r["place"] for r in checks.read(MASKS) if int(r["images"]) and int(r["most_low"]) <= LOW}
+    unmasked = [p for p in new_places() if p not in audited]
+    cells, least, errors = {p: some for p, some in read_nulls().items() if p in audited}, COVERED, 0.0
     for least in (COVERED, WELL_COVERED):
         kept = {p: [cell for cell in some if cell[0] >= least] for p, some in cells.items()}
         kept = {p: some for p, some in kept.items() if len(some) >= CELLS}
@@ -415,7 +420,7 @@ def report_text() -> str:
     lines = [
         f"{len(places)} places, {len(everything)} null cells covered at {nulls.least}",
         f"slope of the scores on coverage: {nulls.errors:+.1f} standard errors",
-        f"places with a missed band of masked pixels: {', '.join(nulls.unmasked) or 'none'}",
+        f"places with a missed band of masked pixels or no audit: {', '.join(nulls.unmasked) or 'none'}",
         f"places with fewer than {CELLS} such cells: {', '.join(nulls.thin) or 'none'}",
         f"pooled bar at {FAMILY} / {len(places)}: {bar:.2f} sd over a place's mean; at 0.01: {one:.2f}",
         f"highest pooled cells: {', '.join(f'{z:.2f}' for z in sorted(everything)[:-7:-1])}",
