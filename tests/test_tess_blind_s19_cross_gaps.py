@@ -51,3 +51,15 @@ def test_the_thinned_read_leaves_out_the_members_within_the_gap(tmp_path: Path, 
         far = np.abs(0.1 * np.arange(30) - 0.1 * int(row[0]))
         equal(int(row[4]), int((far >= float(row[3]) - 1e-12).sum()))
         equal(float(row[7]), float(row[4]))
+
+
+def test_the_retained_summary_follows_from_its_tables_and_a_missing_value_is_refused(tmp_path: Path) -> None:
+    held = ROOT / "docs/evidence/tess-tglc-star-model/blind-s19-cam3-ccd2/family-gaps"
+    equal(cg.report(held), (held / "summary.txt").read_text())
+    for path in held.glob("*.tsv"):
+        (tmp_path / path.name).write_text(path.read_text())
+    broken = tmp_path / "envelope-bodies-0.5.tsv"
+    lines = broken.read_text().splitlines()
+    broken.write_text("\n".join([lines[0], lines[1].rsplit("\t", 1)[0] + "\tnan", *lines[2:]]) + "\n")
+    with pytest.raises(ValueError, match="does not hold"):
+        cg.report(tmp_path)

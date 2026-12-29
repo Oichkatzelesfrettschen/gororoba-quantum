@@ -8,6 +8,9 @@ and 5 of 16 at 0.26 e/s, the flux the cutout read assigns the peak: by the recor
 body of 0.50 e/s at 12 of 16 for the tracks injected and is undecided below it. Two exploratory controls at the
 family's own place, made after the read, exclude no flux read and leave that statement as it is.
 
+**Corrected by a later run:** on [48 orbits drawn from the family](blind-s19-cross-gaps-results.md) the same places recover
+31 at 0.50 e/s, under the rule's three in four, and 39 at 0.60. The limit is 0.60 e/s, and the 12 of 16 below are a small sample.
+
 ## Runs
 
 - Record: merged at `9aac686af` on 2026-12-28T04:10Z, before the request.
@@ -153,7 +156,8 @@ and its neighbors). The midpoint pixel is the track's own pixel:
 - inferred: the far places include the contaminated rows, whose scores are lower, so the ranks from below are
   too large and the control errs toward not excluding.
 - Each track is a member's exact track and the body a Gaussian of the search's width. A body between members
-  lies within 1 px of one (median 0.24 px); neither control measures that loss.
+  lies within 1 px of one (median 0.24 px); neither control measures that loss. [A later run](blind-s19-cross-gaps-results.md)
+  does and finds none.
 
 ## Differences from the rehearsal
 
@@ -172,12 +176,12 @@ and its neighbors). The midpoint pixel is the track's own pixel:
 
 The peak remains the forward maximum of its sector 19 CCD with a chance expectation of 0.59 for a larger one, a
 score carried by the last third of the first orbit, a reversed maximum of its core 6.7 px away, and no detection
-in sector 20. By the registered rule the read excludes a body of 0.50 e/s at 12 of 16 and decides nothing below
-it. The exploratory controls at the family's own place exclude no flux read: the subtraction is inconclusive at
+in sector 20. By the registered rule and the larger sample the read excludes a body of 0.60 e/s, for the orbits and places
+injected, and decides nothing below it. The exploratory controls at the family's own place exclude no flux read: the subtraction is inconclusive at
 0.50 e/s by its stamped criteria and does not exclude 0.26 e/s, the flux the sector 19 cutout assigns the peak.
 No registered statistic favors a body, and this cutout does not decide whether one of 0.26 e/s is there.
 
-Not run: an injection between members; a read of this cutout with the bright pixels masked or a star model
+Not run: a read of this cutout with the bright pixels masked or a star model
 subtracted, which costs no download and would show whether the bright rows cause the differences between
 places and how far the reach improves; and the star-model pipeline on the whole sector 20 CCD, which the
 prediction record names as the read expected to test 0.26 e/s.
