@@ -56,6 +56,15 @@ tier T3 (over 300 changed lines). Each finding was checked against the source or
 | 6 | The citation's author and the list's indexing | Author resolved through OpenAlex; the indexing stays open and is stated |
 | 7 | Full digests of the table and the profile | Fixed |
 
+## Hosted round: Codex on 9a4faf883, four threads
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `frame_rows` and `column_profile` loop serially over independent bins | Fixed in 0396813c8: both map through `parallel.ordered_map`; the reruns of `measure` and `columns` at that commit give an identical table and the same profile digest |
+| 2 | A control bin without a profile counts as quiet in CW-1 | Fixed in 0396813c8: the quiet clause reads "no test" without full coverage, with a self-test case; the retained profile covers every bin |
+| 3 | The sample gain of PG-1 subtracts two medians where the prediction asks a median gain | Fixed in 0396813c8: `core_gain` is the median of the paired gains (4.0, the same verdict), with the reader's counterexample as a self-test case |
+| 4 | "No field-wide surface carries it" exceeds what PG-5 tests | Fixed in 0396813c8: the README and the results name the fitted quadratic |
+
 ## Checks on the head
 
     "$PYTHON" -B docs/evidence/tess-tglc-star-model/post_gap_patches.py --self-test                      passed
@@ -65,4 +74,4 @@ tier T3 (over 300 changed lines). Each finding was checked against the source or
     ci/check_us_spelling.py origin/main                                                                 passed
 
 The `measure` and `columns` runs need the cutouts on the compute workstation and were run there at the commits the
-results name.
+results name, and again at 0396813c8 with identical output.
