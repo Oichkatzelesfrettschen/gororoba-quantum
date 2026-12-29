@@ -145,6 +145,8 @@ def selected_frames(acquire: Any, sampled: list[Frame]) -> tuple[list[Frame], fl
             or exposure <= 0
         ):
             raise Rejected(f"Invalid cadence or timing for {frame.key}")
+        if (header.get("BSCALE", 1), header.get("BZERO", 0)) != (1, 0):
+            raise Rejected(f"Unsupported FITS image scaling for {frame.key}")
         unit = header.get("BUNIT", "").strip().lower()
         if unit not in {"electrons/s", "electron/s", "e-/s"}:
             raise Rejected(f"Unexpected detector units for {frame.key}")

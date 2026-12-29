@@ -98,11 +98,13 @@ class TestFullArcAdmission(unittest.TestCase):
             bad_cadence = defect == "late cadence" and key == selected_keys[-1]
             bad_quality = defect == "late quality" and i >= 45
             bad_shape = defect == "wrong footprint" and key == selected_keys[-1]
+            bad_scaling = defect == "non-unit scale" and key == selected_keys[-1]
             header = {
                 "TSTART": start,
                 "TSTOP": start + (600 if bad_cadence else 200) / 86400,
                 "EXPOSURE": 0.0018,
                 "BUNIT": "electrons/s",
+                "BSCALE": 2 if bad_scaling else 1,
                 "NAXIS1": 1700 if bad_shape else 2136,
                 "NAXIS2": 2078,
             }
@@ -141,7 +143,7 @@ class TestFullArcAdmission(unittest.TestCase):
         )
 
     def test_header_stage_seals_before_scoring(self) -> None:
-        for defect in (None, "short", "late quality", "late cadence", "wrong footprint"):
+        for defect in (None, "short", "late quality", "late cadence", "wrong footprint", "non-unit scale"):
             with self.subTest(defect=defect), TemporaryDirectory() as folder:
                 self.check_header_stage(defect, Path(folder) / "result")
 
