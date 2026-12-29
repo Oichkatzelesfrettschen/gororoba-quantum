@@ -477,8 +477,9 @@ gap of sector 59 before [post_gap_patches.py](post_gap_patches.py) writes its pe
 background windows. [Post-gap carrier results](post-gap-carrier-results.md): the excess is in the frames after the
 gap and stays at 0.81 and 0.73 of standard under a 0.5 day lag and a later-side background, and no field-wide
 surface carries it. Exploratory, after the table was read: three pairs of columns that brighten after the gap lie
-beside the track, the offset tracks share their columns, and their medians under the fit's weights give 0.78 to
-1.03 of the excess in three windows.
+beside the track at 8 to 10 percent of the raw background level, the offset tracks share their columns, and their
+medians under the fit's weights give 0.78 to 1.03 of the excess in three windows; the prediction of that share
+fails one clause, for the bins before the gap under a later-side background.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 

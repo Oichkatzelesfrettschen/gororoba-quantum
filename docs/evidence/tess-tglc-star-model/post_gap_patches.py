@@ -707,7 +707,18 @@ def column_share(record, profile, amplitudes, offsets):
             str(c): [int((column == c).sum()), middle(values[column == c])] for c in sorted(set(column.tolist()))
         }
     forward, standard = record["reported"]["forward"]["amplitude"], record["standard"]["amplitude"]
+    raw = {}
+    for key in bins:
+        if "raw_columns" in bins[key]:
+            field = float(np.median(bins[key]["raw_columns"][LEVEL_COLUMNS]))
+            excess = bins[key]["raw_columns"][PAIR_COLUMN] - field
+            raw[key] = {
+                "level": rounded(field),
+                "column_78_less_level": rounded(excess),
+                "share": rounded(excess / field),
+            }
     return {
+        "raw_flux": raw,
         "sides": sides,
         "order_clause": "holds" if order else "fails",
         "CW-1": "holds" if order and set(clauses) == {"holds"} else "fails",
@@ -1070,6 +1081,7 @@ def self_test():
                 "weighted_amplitude": weights,
                 "equal_amplitude": {side: 2.0 * value for side, value in weights.items()},
                 "columns": [0.1 * k] * 38 + [-0.3 * k] + [0.0] * 22,
+                "raw_columns": [100.0] * 38 + [108.0] + [100.0] * 22,
             }
         profile = {"gap_bin": 60, "along": [-1.0, 0.01], "bins": entries}
         offsets = np.r_[0.0, np.linspace(-48, 48, 84), 0.0]
@@ -1090,6 +1102,10 @@ def self_test():
         "a later-side profile of 5 outside the ten bins holds",
     )
     require(fair["level_to_column_78_correlation"] == -1.0, "the level and the pair column do not anticorrelate")
+    require(
+        fair["raw_flux"]["0"] == {"level": 100.0, "column_78_less_level": 8.0, "share": 0.08},
+        "the raw share is not the pair column over the level",
+    )
     # In bin 9 the track column is 49.5: the 42 tracks of negative offset center on column 50, the others on 49.
     require(
         fair["tracks_by_center_column"]["9"] == {"49": [42, rounded(-np.exp(-9 * 0.125 / 0.3))], "50": [42, -2.0]},

@@ -5,8 +5,11 @@ Scored against [PREDICTIONS-post-gap-carrier.md](PREDICTIONS-post-gap-carrier.md
 commit on the compute workstation (04:18 to 04:20 UTC, 8 workers, peak 5.6 GB under a 16 GB cap) on the retained
 sector 59 inputs of 2010 WD81, each matching its sha256 in [tno2-forced-inputs.tsv](tno2-forced-inputs.tsv). The
 first window replays the retained `59/gls-gap` array with a relative difference of 0 in amplitudes and variances.
-Table: [patches-59.npz](post-gap-carrier/patches-59.npz) (sha256 be25ab98b941...); statistics:
-[sector-59.json](post-gap-carrier/sector-59.json).
+Table: [patches-59.npz](post-gap-carrier/patches-59.npz) (sha256
+be25ab98b9410dd60eb8a313f17a4844cb1b06c159f952f61c71378f8fdef05e); statistics:
+[sector-59.json](post-gap-carrier/sector-59.json). After the read, `verdicts()` changed to return "no test" where a
+scored quantity is missing, and the read gained its `reported` key; every scored key of `sector-59.json` is
+unchanged.
 
 Evidence classes: the verdict table is measured on retained cutouts against a prior prediction. Everything after it
 was written after the table was read: its numbers are measured, and each reading of them is exploratory. The
@@ -36,8 +39,8 @@ Every window fits all the track and bin pairs that the standard window fits, so 
 
 Two properties of the one-sided windows go beyond the prediction's text, which says they change the background
 frames alone. They accept a pixel with 4 samples on their one side where the standard window asks 4 on each side, so
-they fit 15866 and 15780 track and bin pairs against 14490 (finite amplitudes of `patches-59.npz`). And each window takes its pixel variances from its own
-frames, so the fit's weights change with the window.
+they fit 15866 and 15780 track and bin pairs against 14490 (finite amplitudes of `patches-59.npz`). And each window
+takes its pixel variances from its own frames, so the fit's weights change with the window.
 
 ## What the table shows (numbers measured, readings exploratory)
 
@@ -54,6 +57,11 @@ frames, so the fit's weights change with the window.
   amplitude over positions is the field mean times a zero weight sum, and it lets a surface over the whole square
   alone give a common part. The square's quadratic surface carries -0.007 of the excess. The surface fitted to each
   annulus gives 1.63 of it, more than the excess itself.
+- Step 1 argues that the excess frames are at most 10 of 56 background samples, which a median passes over. That
+  holds for a two-sided window alone: with the earlier side alone the bins 20 to 29 read +40.56 (their earlier
+  frames include bins 0 to 9), and with the later side alone the four bins before the gap read -43.02.
+- The square's surface is anisotropic: its curvature across columns is -0.0016 in bin 0 and along them +0.0002
+  (`frames` of the table, fields `curve_xx` and `curve_yy`), which the summed curvature of `sector-59.json` hides.
 - The forward track reads -40.0 and -43.2 in bins 0 and 1 and +2.0 and +1.4 in bins 2 and 3 (S/N -22.9, -24.2, +1.2,
   +0.9). The reverse track, which crosses the same columns in the other direction, reads -107.8, -172.2 and -121.8 in
   bins 0 to 2, -6.9 in bin 3 and +13.4 to +66.2 in bins 4 to 9 (`reported.forward`, `reported.reverse`).
@@ -67,8 +75,11 @@ days; unit vector -1.000, 0.008), so the 84
 offset tracks of a bin lie on one column line, 0.36 columns to either side of the forward track, and their patches
 share their columns. The stationarity that step 2 assumes fails for that reason: the offset positions sample one
 line, and a field that varies by column and is flat along it gives all of them the same amplitude.
-[columns-59.json](post-gap-carrier/columns-59.json) gives, per bin, the median of each column of the frame less its
-background median over the rows the offset tracks span (`columns`, from column 40 of the square).
+[columns-59.json](post-gap-carrier/columns-59.json) (sha256
+69a6c857a92b59138a7162c1413aba5bf965ec7430ea8274e5720803d7f1dd20) gives, per bin, the median of each column of the
+frame less its background median over the rows the offset tracks span (`columns`, from column 40 of the square).
+[column-share-59.json](post-gap-carrier/column-share-59.json) holds every derived number of this part
+(`post_gap_patches.py share`).
 
 | Bin | Track column | Columns 73 to 84 of the square | Median of columns 40 to 64 |
 |---|---|---|---|
@@ -91,14 +102,34 @@ background median over the rows the offset tracks span (`columns`, from column 4
 - The offset tracks split by the column their patch is centered on, and the amplitude steps with it. In bin 1 the
   52 tracks whose patch is centered on column 69 have a median of -28.70 and the 32 centered on column 68 have
   -14.05; in bin 5, 29 tracks on column 68 have -9.83 and 55 on column 67 have -5.21; in bin 8, 32 tracks on column
-  67 have -4.62 and 52 on column 66 have -0.57 (the center is the rounded track column of `columns-59.json` less
-  0.007584 times the offset of `patches-59.npz`). A patch reaches 5 columns, so the step falls where a band column
-  leaves the patch.
+  67 have -4.62 and 52 on column 66 have -0.57 (`tracks_by_center_column`; the center is the rounded track column
+  less 0.007584 times the offset). A patch reaches 5 columns, so the step falls where a band column leaves the
+  patch.
 - The reverse track enters the band from the other side: negative while the band lies in its wing (bins 0 to 2),
   positive once the band lies on its core (bins 4 to 9).
 - A patch that repeats the column medians down its rows has an amplitude of -87.4, -91.1, -28.5 and -23.5 in bins 0
   to 3 under equal pixel weights, 2.82 of S(A), and between -0.82 and +0.61 in the twelve profile bins outside 0 to
   9 (`column_amplitude`).
+
+### The band is in the raw flux, at 8 to 10 percent of the background level
+
+`raw_columns` gives the same medians for the cutout flux before the star model, less its own background median.
+
+| Bin | Level of columns 40 to 64 | Column 78 less the level | Share |
+|---|---|---|---|
+| -10 | 9.85 | 1.05 | 0.107 |
+| 0 | 1030 | 80 | 0.078 |
+| 3 | 735 | 63 | 0.086 |
+| 9 | 174 | 17 | 0.098 |
+| 15 | 51.1 | 5.3 | 0.104 |
+| 30 | 3.97 | 0.05 | 0.013 |
+
+- The whole field stands 1030 above its background at the first bin after the gap and decays to 174 by bin 9 and
+  to 4 by bin 30: the background of the orbit's start. The pair columns stand a further 0.08 to 0.10 of that level
+  above it in bins 0 to 15, and the columns between the pairs half as much (`raw_flux`; the stored medians have
+  three digits).
+- The band is therefore in the detector's response to the background and not a product of the star model. The star
+  model's per-frame background takes out the level, to the -6 of the residual frames, and leaves the columns.
 
 ### CW-1: the pixel weights account for the factor and for the windows
 
@@ -106,8 +137,9 @@ Recorded at e8944fafa (2026-12-29, 04:53 UTC) before the weighted profile ran at
 side (both, earlier, later), W is the sum over bins 0 to 3 of the amplitude of the column medians under the column
 medians of the pixel variances of that side (`weighted_amplitude`). Predicted: W / S(A) of the same window in 0.7 to
 1.4 for each side; |W| largest for the earlier side and least for the later side; the weighted amplitude within 2
-of zero in each of the twelve profile bins outside 0 to 9. The weight-free sums above were read first and prompt
-the prediction; the per-column variances were unread.
+of zero in each of the twelve profile bins outside 0 to 9. Two things read first prompt the prediction: the
+weight-free sums above, and a reader's model in which variances raised 2, 5 and 10 times on the band columns gave
+the three window sums. The per-column variances of the frames were unread.
 
 | Side | W | S(A) of the window | W / S(A) | Equal weights / S(A) | Ratio clause |
 |---|---|---|---|---|---|
@@ -118,7 +150,7 @@ the prediction; the per-column variances were unread.
 CW-1 as recorded fails: its ratio clause and its order clause hold, and its quiet-bin clause fails for the later
 side.
 
-- The order holds: 113.2, 72.9, 61.5.
+- The order holds: 113.2, 72.9, 61.5 (`sides`, `order_clause`).
 - The quiet-bin clause holds for the two-sided and the earlier side (largest 0.86 and 1.89) and fails for the later
   side, which reads -26.2, -34.4, -21.5, -15.2, -8.9 and -4.9 in bins -20, -10, -4, -3, -2 and -1. The clause was
   written without exempting what the table already showed: the later-side window reads -43.02 over the four bins
@@ -132,11 +164,13 @@ side.
 
 ### The band matches a strap triplet
 
-hypothesis: the band is three pairs of detector strap columns under scattered light at the start of the orbit.
+hypothesis: the band is three pairs of detector strap columns under scattered light at the start of the orbit; a
+response that is a fixed share of the background level fits that reading.
 The square's zero-based column c is the one-based FFI column 943 + c ([tno2_forced_recovery.py](tno2_forced_recovery.py),
 `plan`), and the science columns start 44 columns in, so the bright pairs are science columns 973 and 974, 977 and
 978, 981 and 982 of camera 1 CCD 4 ([tno2-forced-recovery.md](tno2-forced-recovery.md) names the camera). The strap
-list of TESSreduce (`tessreduce/tess_straps.csv`, fetched 2026-12-29; Ridden-Harper et al., arXiv:2111.15006) holds
+list of TESSreduce (`tessreduce/tess_straps.csv` of its repository, fetched 2026-12-29; the pipeline of
+Ridden-Harper et al., arXiv:2111.15006, whose record was resolved and whose text was not opened) holds
 973, 977, 978, 981 and 982 and, between 973 and 977, an out-of-order 874 that reads as 974; its nearest other
 triplets are 845 to 854 and 1067 to 1076. The list's indexing convention is not stated in the file or the README;
 a one-based science column gives the exact match and a zero-based one a shift of one column. The handbook that
@@ -145,7 +179,8 @@ defines the straps was not opened.
 ## Consequences (exploratory)
 
 - The offset tracks share the forward track's columns only within 0.36 columns, and the forward track differs from
-  the offset median by -13.9, -19.2, +19.7 and +15.3 in bins 0 to 3 while the offset scatter is 9.5 to 16.9. The
+  the offset median by -13.9, -19.2, +19.7 and +15.3 in bins 0 to 3 (`forward_less_offset_median`) while the offset
+  scatter is 9.5 to 16.9. The
   offset median removes part of the band from the forward track and leaves a residual of the size of the scatter.
 - The smooth share of PG-3 cannot separate a smooth surface from a band of columns: a quadratic fitted to an annulus
   that holds a bright band on one side is convex and continues negative over the core. Its verdict of "mixed" is
@@ -161,14 +196,18 @@ defines the straps was not opened.
 ## Limits
 
 - One sector. The other fields with a common part after a gap (ED138 sectors 12 and 66, 2010 WD81 sector 73) are
-  unread at the frame level.
+  unread at the frame level; the distance of each track from a listed strap triplet at its orbit starts is the
+  cheapest test of the reading, from the ephemeris and the list alone.
+- Across the 84 offset tracks of bin 0 the amplitude and the logarithm of its variance correlate at -0.43 (a
+  reader's figure, replayed from the table): tracks over brighter stars weight the annulus more. The column
+  variance of CW-1 omits that term.
 - The column profile, the strap reading and both remedies came after the table was read; CW-1 alone has a prior
   record, and one clause of it fails.
 - The profile is a median over rows, so the band's variation along a column is unread.
 - In bins 4 to 9 the patch of the forward position spans columns 61 to 72 and holds none of the twelve columns; the
   amplitude there comes from the rise of columns 70 to 72 toward the band. The level of the other columns and
-  column 78 correlate at -0.99 over the 22 profile bins, so the profile cannot tell the bright pairs, their wing and
-  a field-wide response apart.
+  column 78 correlate at -0.99 over the 22 profile bins (`level_to_column_78_correlation`), so the residual profile
+  cannot tell the bright pairs and their wing apart; the raw flux shows the level and the band as one response.
 - The share of the band that survives in a detection score (the forward track less the offset median, over the
   offset scatter) is unmeasured.
 - The whole-square surface of PG-5 drops the pixels whose background samples have zero spread or too few samples
@@ -181,3 +220,5 @@ defines the straps was not opened.
     "$PYTHON" -B post_gap_patches.py read post-gap-carrier/patches-59.npz --check post-gap-carrier/sector-59.json
     "$PYTHON" -B post_gap_patches.py measure OUT 59 DEST      (compute workstation, 8 workers, 148 s)
     "$PYTHON" -B post_gap_patches.py columns OUT 59 JSON      (compute workstation, 8 workers, about 150 s)
+    "$PYTHON" -B post_gap_patches.py share post-gap-carrier/patches-59.npz post-gap-carrier/columns-59.json \
+        --check post-gap-carrier/column-share-59.json
