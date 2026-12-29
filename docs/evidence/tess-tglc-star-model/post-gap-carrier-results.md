@@ -217,11 +217,14 @@ It stays exploratory in this record, since the profile was written after the tab
 - The retained plans of 2010 WD81 (digests in [tno2-forced-inputs.tsv](tno2-forced-inputs.tsv)) give the track's
   science columns: 350.5 to 423.3 in sector 19 (CCD 4), whose low end lies 8.5 columns from the strap at 342 and
   whose high end 37.7 from the one at 461, and 1476.8 to 1559.6 in sector 73 (CCD 3), which holds the M1 triplet
-  1524 to 1533. Sector 19 has no offset bias and no strap inside its track; the track column at each orbit start,
-  which the comparison needs, is not computed here. hypothesis: the frames of sector 73 show that triplet
-  after an orbit gap (the handbook gives no separate share for layer M1), and the offset tracks carry a common part in the
-  bins where the track lies within 10 columns of it while the background is high; a profile of sector 73 with the
-  prediction committed first tests it.
+  1524 to 1533. After a gap the common part of sector 19 stays inside its controls and that of sector 73 reads +0.19
+  against controls of -0.46 to 0.15 ([bin-order-results.md](bin-order-results.md)): sector 19 agrees with a track
+  that holds no strap, and sector 73 shows a part 60 times smaller than sector 59's -12.71 on a track that crosses a
+  triplet. The track column at each orbit start, which the comparison needs, is not computed here. hypothesis: the
+  common part scales with the background level at the orbit start times the strap response, so sector 73 has a low
+  background there or a weaker response on layer M1 (the handbook gives no separate share for that layer); a
+  profile of sector 73 with the prediction committed first tests it, and a bright triplet under a high background
+  with no common part refutes the strap reading.
 - Across the 84 offset tracks of bin 0 the amplitude and the logarithm of its variance correlate at -0.43 (a
   reader's figure, replayed from the table): tracks over brighter stars weight the annulus more. The column
   variance of CW-1 omits that term.

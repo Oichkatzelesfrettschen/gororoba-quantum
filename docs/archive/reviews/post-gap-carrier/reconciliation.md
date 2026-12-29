@@ -79,6 +79,11 @@ found two misstatements, both corrected: the column variances of the weighted pr
 | 3 | agy | The TESSreduce quotes were not supplied as local sources | Fixed: the paper's HTML, `cat_mask.py` and the list were downloaded and the quoted strings found; sections corrected to 3, 3.1 and 3.3 |
 | 4 | The Advisor | Sector 19's track ends 8.5 columns from a strap, inside the radius used for sector 73 | Fixed: the distances are stated and the orbit-start columns named as not computed |
 | 5 | The Advisor | The handbook's 8 to 10 percent holds at 1 micron | Fixed: "comparable to", with the bandpass named |
+| 6 | opencode (iceman-free) on ada455a91, "proceed" | "Sector 19 has no offset bias" has no source in the change | Fixed: the after-gap common parts of sectors 19 and 73 are cited from bin-order-results.md, and the small part of sector 73 is stated against the hypothesis |
+| 7 | opencode | The handbook gives shares by strap type, not by layer | Kept: the sentence says the handbook gives no separate share for layer M1 |
+| 8 | A sweep for stale text | Three records still call the cause of the sector 59 bias open | Fixed: one pointer sentence in each |
+
+The free pair returned one report: the first seat's variant had no route and its fallback ran.
 
 ## Checks on the head
 
