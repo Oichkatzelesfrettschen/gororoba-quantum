@@ -559,3 +559,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Replayed record bindings](replayed-record-bindings/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on eight TESS records bound to the runner image and six TESS and spectra records declared exempt |
 | [Withheld host address](withheld-host-address/record.md) | agy Helium medium, then Iceman contributor, on the address of a monitoring endpoint withheld in nine files while the digests that cite them stay |
 | [Materializer nested paths](materialize-nested-paths/record.md) | a red-team read of five options for the subdirectory rule with the Advisor ruling on each, then agy Helium medium and Iceman contributor on the change, with four findings fixed |
+| [Web addresses in the path guard, and replays on demand](path-guard-address/record.md) | The host rule of the guard, and which tests replay a whole record |
