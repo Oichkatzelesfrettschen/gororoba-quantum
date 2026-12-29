@@ -15,9 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_idle_neighbor_case as case  # noqa: E402
 
+import iqm_idle_neighbor as idle  # noqa: E402
+import parallel  # noqa: E402
+import qrng_seeds  # noqa: E402
+
 STARS = (("QB13", "QB3", "QB8", "QB9"), ("QB11", "QB17", "QB16", "QB20"))
 Bits = list[int]
-SEEDS = case.qrng_seeds.resolve(case.PLAN_SEED)[0]
+SEEDS = qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#923")[0]
 
 
 def played(steps: list[dict[str, Any]], patch: tuple[str, ...], center: int | None = None, fails: bool = False) -> Bits:
@@ -29,11 +33,11 @@ def played(steps: list[dict[str, Any]], patch: tuple[str, ...], center: int | No
             continue
         if step["name"] in ("cz", "delay"):
             after = True
-            level[patch[case.CENTER]] = level[patch[case.CENTER]] if center is None else center
+            level[patch[idle.CENTER]] = level[patch[idle.CENTER]] if center is None else center
             continue
         (qubit,) = step["locus"]
         pair = (1, 2) if step["name"] == "prx_12" else (0, 1)
-        if fails and after and qubit == patch[case.CENTER] and pair == (0, 1):
+        if fails and after and qubit == patch[idle.CENTER] and pair == (0, 1):
             fails = False
         elif level[qubit] in pair:
             level[qubit] = pair[1 - pair.index(level[qubit])]
@@ -54,7 +58,7 @@ def starts(steps: list[dict[str, Any]], patch: tuple[str, ...]) -> list[tuple[st
 @pytest.mark.parametrize("cell", case.cells())
 def test_the_ideal_bits_are_those_of_the_steps(cell: tuple[str, str]) -> None:
     for patch, copy in itertools.product(STARS, range(case.COPIES)):
-        if played(case.steps_of(patch, *cell, copy), patch) != case.ideal(cell[1]):
+        if played(case.steps_of(patch, *cell, copy), patch) != idle.ideal(cell[1]):
             raise AssertionError(cell)
 
 
@@ -63,8 +67,8 @@ def test_the_untouched_leaf_turns_back_when_the_timing_says(timing: str) -> None
     patch = STARS[0]
     rows = starts(case.steps_of(patch, timing, "flip", 0), patch)
     gate = next(row for row in rows if row[0] in ("cz", "delay"))
-    leaf = [row for row in rows if row[1] == (patch[case.SUSPECT],)][-1]
-    reading = [row for row in rows if row[1] == (patch[case.CENTER],)][-1]
+    leaf = [row for row in rows if row[1] == (patch[idle.SUSPECT],)][-1]
+    reading = [row for row in rows if row[1] == (patch[idle.CENTER],)][-1]
     during = leaf[2] < gate[3]
     if during != (timing in ("early", "overlap")) or (reading[2] == gate[3]) != (timing == "early"):
         raise AssertionError((timing, gate, leaf, reading))
@@ -80,13 +84,13 @@ def test_the_untouched_leaf_turns_back_when_the_timing_says(timing: str) -> None
     ],
 )
 def test_the_readings_tell_the_causes_apart(kind: str, in_two: bool, in_zero: bool, failing: bool) -> None:
-    steps, right = case.steps_of(STARS[0], "held", kind, 0), case.ideal(kind)[case.CENTER]
+    steps, right = case.steps_of(STARS[0], "held", kind, 0), idle.ideal(kind)[idle.CENTER]
     for bits, wrong in (
         (played(steps, STARS[0], center=2), in_two),
         (played(steps, STARS[0], center=0), in_zero),
         (played(steps, STARS[0], fails=True), failing),
     ):
-        if (bits[case.CENTER] != right) != wrong:
+        if (bits[idle.CENTER] != right) != wrong:
             raise AssertionError((kind, bits, right))
 
 
@@ -123,14 +127,20 @@ def test_the_blocks_reverse_and_no_gate_touches_a_suspect() -> None:
         place[name[: -len("-c0")]] += n
     if len(set(place.values())) != 1:
         raise AssertionError("a circuit stands off the mean position")
-    suspects = {patch[case.SUSPECT] for patch in STARS}
+    suspects = {patch[idle.SUSPECT] for patch in STARS}
     if any(step["name"] == "cz" and suspects & set(step["locus"]) for row in rows for step in row["instructions"]):
         raise AssertionError("a gate touches a suspect")
 
 
+def verdicts(causes: case.Causes, jobs: int, trials: int, test: int) -> list[str]:
+    """Verdicts on independent simulated stars; test keeps the draws of two tests apart."""
+    items = [(causes, 0.85, 0.93, 0.0, jobs, (SEEDS, test, t)) for t in range(trials)]
+    return parallel.ordered_map(case.planned, items, min_items=2)
+
+
 @pytest.mark.parametrize("name", [n for n in case.PLANTED if "detuned" not in n and "half" not in n])
 def test_a_planted_cause_is_found(name: str) -> None:
-    seen = collections.Counter(case.planned((name, 0.85, 0.93, 0.0, 4, (11, t))) for t in range(7))
+    seen = collections.Counter(verdicts(case.PLANTED[name][0], 4, 7, [*case.PLANTED].index(name)))
     if seen.most_common(1)[0][0] != case.PLANTED[name][1]:
         raise AssertionError((name, seen))
 
@@ -138,21 +148,22 @@ def test_a_planted_cause_is_found(name: str) -> None:
 @pytest.mark.parametrize("shift", [10, 20])
 def test_a_detuned_center_is_not_named_level_2(shift: int) -> None:
     name = f"a center detuned by {shift} MHz by the pulse"
-    made = [case.planned((name, 0.85, 0.93, 0.0, 4, (11, t))) for t in range(7)]
+    made = verdicts(case.PLANTED[name][0], 4, 7, [*case.PLANTED].index(name))
     if sum(m.endswith("; level 2") for m in made) > 1:
         raise AssertionError(made)
 
 
-def test_not_level_2_needs_a_value_that_is_not_above_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_not_level_2_needs_a_value_that_is_not_above_zero() -> None:
     half = {t: {"center in 2": case.FULL / 2, "first turn fails": case.FULL / 2} for t in ("early", "overlap")}
-    monkeypatch.setitem(case.PLANTED, "half and half", (half, ""))
-    made = [case.planned(("half and half", 0.85, 0.93, 0.0, 2, (11, t))) for t in range(20)]
+    made = verdicts(half, 2, 20, len(case.PLANTED))
     if sum(m.endswith("; not level 2") for m in made) > 2:
         raise AssertionError(collections.Counter(made))
 
 
 def test_a_weak_turn_is_void() -> None:
-    if not case.planned(("level 2 by the wait", 0.5, 0.93, 0.0, 2, (11,))).startswith("void"):
+    if not case.planned(
+        (case.PLANTED["level 2 by the wait"][0], 0.5, 0.93, 0.0, 2, (SEEDS, len(case.PLANTED) + 1))
+    ).startswith("void"):
         raise AssertionError("a turn that moves half was accepted")
 
 
@@ -165,9 +176,9 @@ def test_the_optics_make_the_contrasts_exact(moved: float, two: float) -> None:
 
     def wrong(cause: str, kind: str) -> float:
         ones = float(case.turned(cause, kind, moved, 0.0) @ reads)
-        return 1 - ones if case.ideal(kind)[case.CENTER] else ones
+        return 1 - ones if idle.ideal(kind)[idle.CENTER] else ones
 
-    seen = case.optics({("wait", kind): wrong("sound", kind) for kind in case.GRID["wait"]})
+    seen = idle.optics({("wait", kind): wrong("sound", kind) for kind in case.GRID["wait"]})
     if not np.allclose([seen["moved"], seen["reads_one"]], [moved, two]):
         raise AssertionError(seen)
 
@@ -197,4 +208,6 @@ def test_a_wrong_name_counts_as_misleading_and_an_open_one_does_not() -> None:
 
 def test_shots_of_a_wrong_shape_are_refused() -> None:
     with pytest.raises(Exception, match="eight bits"):
-        case.read_shots(["held-flip-r0-c0"], [{"m": np.zeros((5, 4), dtype=int)}], [list(p) for p in STARS])
+        idle.read_shots(
+            ["held-flip-r0-c0"], [{"m": np.zeros((5, 4), dtype=int)}], [list(p) for p in STARS], case.cells()
+        )

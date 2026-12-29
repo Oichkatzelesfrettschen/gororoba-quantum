@@ -4057,6 +4057,14 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 923,
+   "value": 64016,
+   "script": "tests/test_iqm_idle_neighbor_case.py",
+   "flag": "SEEDS",
+   "experiment": "idle-neighbor-level2-garnet-test"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 910,
    "value": 36416,
    "script": "tests/test_belenos_tuna_next_power.py",
