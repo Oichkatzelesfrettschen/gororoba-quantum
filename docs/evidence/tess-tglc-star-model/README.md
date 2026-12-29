@@ -488,6 +488,11 @@ fails on the ED138 windows (a bias 23.6 columns from every listed column, and no
 one), and neither sector reaches the background level the raw-flux clauses ask, so the reading keeps sector 59 as
 its one sector.
 
+[Fresh field predictions](PREDICTIONS-post-gap-fresh-fields.md) fix 14 unread fields of sector 59, a screen and a
+share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a pixel.
+[Fresh field results](post-gap-fresh-fields-results.md): the first field, 160 rows from the read square on the same
+columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.

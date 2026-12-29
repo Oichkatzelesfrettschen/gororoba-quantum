@@ -57,3 +57,15 @@ def test_the_raw_share_verdicts_replay(study: ModuleType, columns: str, record: 
 
 def test_the_fresh_field_self_test(fields: ModuleType) -> None:
     fields.self_test()
+
+
+def test_the_fresh_field_verdicts_replay(fields: ModuleType) -> None:
+    import numpy as np
+
+    records = FOLDER / "post-gap-fresh-fields"
+    screen = fields.screen((records / "gls-01.tsv").read_text())
+    equal(text(screen), (records / "screen-01.json").read_text())
+    with np.load(records / "gls-01.npz") as data:
+        share = fields.share(data["amplitudes"], data["variances"], data["time"])
+    equal(text(share), (records / "share-01.json").read_text())
+    equal((screen["passes"], share["FF-2"]), (True, "holds"))

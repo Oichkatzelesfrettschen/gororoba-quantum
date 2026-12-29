@@ -40,3 +40,21 @@ the unchanged record of a two-sided bin.
 The tests lane of the first head failed `tests/test_tess_box_efficiency.py::test_the_retained_table` on one host and
 passed on another. Each residual by distance in that table is a count less a quarter of the total (39.5, 15.75,
 57.75), so one decimal rounds a tie. The generator writes two decimals; the test passes on both hosts.
+
+## agy (gemini-helium-medium) on the staged fresh-field prediction, before its commit, "fix first"
+
+The reader saw [PREDICTIONS-post-gap-fresh-fields.md](../../../evidence/tess-tglc-star-model/PREDICTIONS-post-gap-fresh-fields.md)
+and [post_gap_fresh_fields.py](../../../evidence/tess-tglc-star-model/post_gap_fresh_fields.py) staged; every fix
+below entered the commit that fixed the record's bytes (c07b25c88), before any pixel of a field was fetched.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `place` reuses the probe cutout of its first round, so a large first miss leaves later rounds on a WCS far from its tangent point | Fixed: each further round renames the probe and fetches one at the corrected midpoint |
+| 2 | A share over 1.2 does not mean the bias lies elsewhere; a low background is not the reading's one way out when FF-1 fails | Fixed: the outcome lines state both sides of the band and three ways a failed FF-1 could arise |
+| 3 | A positive median that passes, and a field that cannot be placed, have no rule; the worker count is missing from the commands | Fixed: a sign rule, a skip rule and the worker count |
+| 4 | The self-test accepts eight mutants of `fresh`, `moved_table`, `screen` and `share` | Fixed: squares above the strip and beside the read square, positions to nine decimals, a positive median, the scatter, two gaps, a table without a gap. 22 mutants fail |
+| 5 | `place` does not assert the strap distance or the layer | Fixed: the realized column lies below the aimed M2 group within the tolerance, or the field fails |
+| 6 | The retained sector 59 inputs carry no digest check in `place`; the replay of the retained array needs the workstation | Kept: the replay ran on the workstation before the record and wrote the retained array byte for byte |
+
+Confirmed by the reader: the two shares and medians of the read square, the 14 places, their freshness and the
+5.147 columns of each.
