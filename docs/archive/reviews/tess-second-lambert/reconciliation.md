@@ -23,3 +23,20 @@
 | Some numbers are not in the table; "3.7e-7 changes no link" is not measured | survives: the sources are named and the sentence is removed |
 | On unbound trial arcs ADAM Core can miss the second place by 2 percent | survives: measured on the starts of the linker, 35 of 1,499 over 27 days and none over years |
 | The grid of limit orbits stops at a perihelion of 300 au | survives as a limit; the reader's own 32 orbits at 500 and 800 au give the linker 1.4e-11 at most |
+
+The two mutations were replayed on the repaired tests: with 7 steps one of the three limit cases fails, and with a step that
+gives no velocity on unbound arcs the link test fails. The 1.4e-11 is the reader's figure and has no retained table.
+
+## Last reviewer (the Advisor, from a fresh session with a packet, on `ac5ed2998`): proceed after fixes
+
+No disposition is reversed.
+
+| Finding | Disposition |
+|---|---|
+| LB-3 is graded "holds" on the sample that refuted it | survives: graded refuted as run; LB-4, committed before its run in `af6264b10`, tests 2,418 other pairs and holds |
+| "Holds" is wider than the evidence, since the linker's own propagator judges the unbound arcs | survives: the numerical integration now judges them, 1.6e-12 of the arc at most |
+| Three summaries narrow the refutation of LB-2 | survives: the 34 orbits inside 1,000 au and the 1,095 days are named |
+| "ADAM Core is off" holds only as called | survives: the settings are stated, and a tolerance of 1e-14 leaves 39 of the 40 |
+| The sample of the trial arcs is not given | survives: stated |
+| Mutation results and the reader's own figure are not marked | survives: above |
+| Swapping the solver inside pool tasks needs processes | refuted: the pool uses processes, and a serial run restores the solver |

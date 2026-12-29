@@ -90,5 +90,5 @@ Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with
 - Errors of column and row are added as east and north, without the turn of the detector.
 - The search covers 13.5 to 1,000 au at the first sector.
 - The tests compare the steps of the solver with a numerical integration and its motions with the Horizons tracks. A
-  [second Lambert code](RESULT-lambert.md) gives the same orbits on the 38 bodies and the same links on a sample; it differs on distant 27-day arcs, where
-  an integration sides with this solver.
+  [second Lambert code](RESULT-lambert.md) gives the same orbits on the 38 bodies and the same links on two samples. At
+  the limits it differs on some orbits, mostly over 27 days, and an integration sides with this solver.

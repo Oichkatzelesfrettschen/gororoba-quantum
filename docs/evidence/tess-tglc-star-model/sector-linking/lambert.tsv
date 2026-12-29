@@ -21,29 +21,41 @@ added: integrated limit orbits within 1,000 au, 27 days, the linker's velocity, 
 added: integrated limit orbits beyond, 27 days, the linker's velocity, 0 above 1e-8	6	9.2e-10
 added: integrated limit orbits within 1,000 au, 27 days, ADAM Core's velocity, 34 above 1e-8	210	3.7e-07
 added: integrated limit orbits beyond, 27 days, ADAM Core's velocity, 6 above 1e-8	6	2.6e+00
+added: integrated limit orbits within 1,000 au, 27 days, ADAM Core's at a tolerance of 1e-14 and 200 steps, velocity, 33 above 1e-8	210	3.1e-07
+added: integrated limit orbits beyond, 27 days, ADAM Core's at a tolerance of 1e-14 and 200 steps, velocity, 6 above 1e-8	6	1.2e+00
 added: those within 1,000 au run backward, 27 days	210	3.7e-07
 added: integrated limit orbits within 1,000 au, 1095 days, the linker's velocity, 0 above 1e-8	210	8.8e-13
 added: integrated limit orbits beyond, 1095 days, the linker's velocity, 0 above 1e-8	6	2.3e-11
 added: integrated limit orbits within 1,000 au, 1095 days, ADAM Core's velocity, 0 above 1e-8	210	6.0e-11
 added: integrated limit orbits beyond, 1095 days, ADAM Core's velocity, 5 above 1e-8	6	2.2e-08
+added: integrated limit orbits within 1,000 au, 1095 days, ADAM Core's at a tolerance of 1e-14 and 200 steps, velocity, 0 above 1e-8	210	2.5e-10
+added: integrated limit orbits beyond, 1095 days, ADAM Core's at a tolerance of 1e-14 and 200 steps, velocity, 4 above 1e-8	6	1.2e-08
 added: those within 1,000 au run backward, 1095 days	210	6.0e-11
 added: integrated limit orbits within 1,000 au, 1470 days, the linker's velocity, 0 above 1e-8	210	4.3e-13
 added: integrated limit orbits beyond, 1470 days, the linker's velocity, 0 above 1e-8	6	8.5e-12
 added: integrated limit orbits within 1,000 au, 1470 days, ADAM Core's velocity, 0 above 1e-8	210	1.8e-10
 added: integrated limit orbits beyond, 1470 days, ADAM Core's velocity, 0 above 1e-8	6	3.9e-09
+added: integrated limit orbits within 1,000 au, 1470 days, ADAM Core's at a tolerance of 1e-14 and 200 steps, velocity, 0 above 1e-8	210	8.3e-11
+added: integrated limit orbits beyond, 1470 days, ADAM Core's at a tolerance of 1e-14 and 200 steps, velocity, 0 above 1e-8	6	3.5e-09
 added: those within 1,000 au run backward, 1470 days	210	1.5e-10
-added: starts of the linker, sector 20, bound, miss of the linker's arc, 0 above 1e-6	307	3.6e-15
-added: starts of the linker, sector 20, unbound, miss of the linker's arc, 0 above 1e-6	1499	2.3e-14
+added: starts of the linker, sector 20, bound, miss of the linker's arc, 0 above 1e-6	307	1.6e-12
+added: starts of the linker, sector 20, unbound, miss of the linker's arc, 0 above 1e-6	1499	1.4e-13
 added: starts of the linker, sector 20, bound, miss of ADAM Core's arc, 0 above 1e-6	307	3.3e-10
 added: starts of the linker, sector 20, unbound, miss of ADAM Core's arc, 35 above 1e-6	1499	1.6e-02
 added: sector 20, same body, chi-square at the linker's orbit, [410, 410] link	[422, 422]	5.8e-09
-added: starts of the linker, sector 59, bound, miss of the linker's arc, 0 above 1e-6	487	2.4e-15
-added: starts of the linker, sector 59, unbound, miss of the linker's arc, 0 above 1e-6	1319	2.4e-15
+added: starts of the linker, sector 59, bound, miss of the linker's arc, 0 above 1e-6	487	6.1e-14
+added: starts of the linker, sector 59, unbound, miss of the linker's arc, 0 above 1e-6	1319	6.6e-14
 added: starts of the linker, sector 59, bound, miss of ADAM Core's arc, 0 above 1e-6	487	3.2e-13
-added: starts of the linker, sector 59, unbound, miss of ADAM Core's arc, 0 above 1e-6	1319	1.5e-14
+added: starts of the linker, sector 59, unbound, miss of ADAM Core's arc, 0 above 1e-6	1319	6.8e-14
 added: sector 59, same body, chi-square at the linker's orbit, [422, 422] link	[422, 422]	3.9e-12
-added: starts of the linker, sector 73, bound, miss of the linker's arc, 0 above 1e-6	493	2.1e-15
-added: starts of the linker, sector 73, unbound, miss of the linker's arc, 0 above 1e-6	1313	1.9e-15
-added: starts of the linker, sector 73, bound, miss of ADAM Core's arc, 0 above 1e-6	493	1.5e-13
-added: starts of the linker, sector 73, unbound, miss of ADAM Core's arc, 0 above 1e-6	1313	1.3e-14
+added: starts of the linker, sector 73, bound, miss of the linker's arc, 0 above 1e-6	493	1.1e-13
+added: starts of the linker, sector 73, unbound, miss of the linker's arc, 0 above 1e-6	1313	8.9e-14
+added: starts of the linker, sector 73, bound, miss of ADAM Core's arc, 0 above 1e-6	493	1.4e-13
+added: starts of the linker, sector 73, unbound, miss of ADAM Core's arc, 0 above 1e-6	1313	9.3e-14
 added: sector 73, same body, chi-square at the linker's orbit, [422, 422] link	[422, 422]	5.3e-12
+second sample: links, sector 20, same body: 408 and 408, 0 differ	421	7.9e-05
+second sample: links, sector 20, two false peaks, moved on: 0 and 0, 0 differ	385	none
+second sample: links, sector 59, same body: 421 and 421, 0 differ	421	1.2e-11
+second sample: links, sector 59, two false peaks, moved on: 0 and 0, 0 differ	385	2.2e-11
+second sample: links, sector 73, same body: 421 and 421, 0 differ	421	5.1e-12
+second sample: links, sector 73, two false peaks, moved on: 1 and 1, 0 differ	385	2.5e-12
