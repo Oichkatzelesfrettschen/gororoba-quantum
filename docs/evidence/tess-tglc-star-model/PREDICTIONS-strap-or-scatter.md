@@ -120,6 +120,15 @@ is added for the unread field:
 |---|---|---|
 | RM-3 | the offset median falls under 3 in magnitude, the offset scatter is half or less of the one under "columns", and the source keeps 0.9 or more of its S/N | any clause |
 
+## Addition for another strap group, before fields 1 and 2 are read
+
+Each listed field puts its track 5.15 columns below another listed M2 group; field 2 lies below columns 845 to 854. Its
+screen therefore asks the question that SS-1 to SS-5 leave open.
+
+| Id | Field | Prediction (straps) | What counts against it |
+|---|---|---|---|
+| SS-6 | 2 | the offset median is -3 or lower, and the same scan inside its square reads "band" by SS-2 with its largest W on columns 845 to 854 (SS-3), if the raw level at the first bin after the gap is 300 or more | any clause; under a level of 300 there is no test. A field without the bias there leaves a feature of columns 973 to 982 alone |
+
 ## Run
 
 ```sh

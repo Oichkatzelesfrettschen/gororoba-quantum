@@ -58,7 +58,6 @@ OFFSETS = gfr.OFFSETS[gfr.OFFSETS != 0]
 # A position is far when its patch centers stay FAR columns or more from every listed strap column.
 FAR = 15.0
 BAND, SCATTER = 0.2, 0.5
-STRAP_GROUP = (973, 982)
 ZERO_SUM = 0.1
 # Free squares near field 1, in the order of use: columns and rows by which the read path moves.
 FAR_MOVES = ((160, -20), (-176, -20), (160, -300))
@@ -133,8 +132,16 @@ def middle(values: np.ndarray) -> np.ndarray:
     return out
 
 
+def strap_group(columns: np.ndarray) -> tuple[int, int]:
+    """First and last column of the M2 group above the path: three pairs, whose first columns lie 4 apart."""
+    first = min(c for c in sd.STRAPS if c > columns.max())
+    require(sd.STRAPS[first] == "M2" and first + 9 in sd.STRAPS, f"no M2 group starts at column {first}")
+    return first, first + 9
+
+
 def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[str, Any]:
     window, control = slice(0, len(WINDOW)), slice(len(WINDOW), None)
+    group = strap_group(columns[:, window])
     score, equal = middle(track_scores(fits[:, :, window])), middle(fits[:, :, window, 2].astype(float).sum(axis=-1))
     quiet = middle(track_scores(fits[:, :, control]))
     # The path drifts to lower columns, so the control bins leave the square at the lowest moves; no verdict uses them.
@@ -143,8 +150,8 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     centers = columns[:, window].reshape(-1)[None, :] + shifts[:, None]
     distance = np.array([min(sd.strap_distance(c)[0] for c in row) for row in centers])
     far = {
-        "below": (distance >= FAR) & (centers.max(axis=1) < STRAP_GROUP[0]),
-        "above": (distance >= FAR) & (centers.min(axis=1) > STRAP_GROUP[1]),
+        "below": (distance >= FAR) & (centers.max(axis=1) < group[0]),
+        "above": (distance >= FAR) & (centers.min(axis=1) > group[1]),
     }
     require(all(int(side.sum()) >= 10 for side in far.values()), "a side holds under ten far positions")
     share = {name: float(np.median(score[side])) / start for name, side in far.items()}
@@ -153,7 +160,7 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     else:
         reading = "scatter" if min(share.values()) >= SCATTER else "mixed"
     peak = int(np.argmax(score))
-    on_group = bool(centers[peak].min() <= STRAP_GROUP[1] and centers[peak].max() >= STRAP_GROUP[0])
+    on_group = bool(centers[peak].min() <= group[1] and centers[peak].max() >= group[0])
     # The sum over the scan is zero track by track, and a median over the tracks is not linear.
     each = fits[:, :, window, 2].astype(float).sum(axis=-1)
     each = each[:, np.isfinite(each).all(axis=0)]
@@ -161,6 +168,7 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     mean = float(np.median(each.mean(axis=0) / np.abs(each).max(axis=0)))
     r = sd.rounded
     return {
+        "strap_group": list(group),
         "score_at_the_path": r(start),
         "far_share": {name: r(v) for name, v in share.items()},
         "far_positions": {name: int(side.sum()) for name, side in far.items()},
@@ -418,6 +426,11 @@ def self_test() -> None:
         level = float(got.mean() / np.abs(got).max())
         require(float(np.abs(got).max()) > 5, f"{kind}: no signal after the gap")
         require(least <= abs(level) <= most, f"{kind}: scan mean {level:.3f}")
+
+    require(strap_group(np.array([967.85])) == (973, 982), "the group of field 1")
+    for number, (columns_moved, _) in enumerate(ff.FIELDS, start=1):
+        first = strap_group(np.array([967.85 + columns_moved]))[0]
+        require(abs(first - 973 - columns_moved) < 1, f"listed field {number} lies below another group: {first}")
 
     # The verdict functions on scores of a known form.
     shifts, columns = np.array(SHIFTS), np.tile(967.85 - 0.33 * np.arange(20), (84, 1))
