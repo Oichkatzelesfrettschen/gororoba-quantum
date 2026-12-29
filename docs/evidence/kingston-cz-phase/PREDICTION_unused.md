@@ -12,3 +12,16 @@ Written before these quantities were computed. The job itself had been read, wit
 | Order in the job | residuals of the same quantity show no trend with the place in the job | a rank correlation that fewer than 1 in 100 shuffles reach |
 
 Five readings on nine couplers make chance findings likely: a single one between 2 and 3 errors counts as none.
+
+## Added later on 2026-12-29: a part of each gate and a part that comes once
+
+Another session of the owner proposed to split every reading into b n + a, with b = (r16 - r4)/12 and a = (4 r4 - r16)/3 for a
+reading r that is 0 without a cz. For identical gates on a qubit apart from all else a phase has a = 0. The phases at 4 and 16 and the lengths
+had been read by then; their split is arithmetic. A miscount of whole turns moves a by 2 pi/3 and nothing less.
+
+| Reading | Prediction, before it was computed | Counts against it |
+|---|---|---|
+| Loss that comes once, from the logarithm of the length | not larger at 151-138 than at the other couplers, by 3 errors | larger |
+| Dropped shots that come once, neighbor in 1 | zero within 3 errors at every coupler, since a decay grows with time | more than 3 errors |
+| Center phase of the dropped shots against the kept ones after 16 cz | neighbor in 0: as the kept, since they are misread. Neighbor in 1: no test, too few shots | a difference of more than 3 errors |
+| Whole turns at 151-138 | no count of whole turns brings a to zero in either state of 138 | one that does, within 3 errors |
