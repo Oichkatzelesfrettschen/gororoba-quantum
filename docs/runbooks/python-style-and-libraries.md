@@ -386,7 +386,7 @@ The first two rows are medians of five alternating runs with one BLAS thread, on
   full = fft.irfft(fft.rfft(a, length) * fft.rfft(b[::-1], length), length)[:count]
   ```
 
-  This gives the bits of `correlate(a, b, mode="full", method="fft")` for real 1-D input.
+  This gives the bits of `correlate(a, b, mode="full", method="fft")` for real 1-D input of two values or more.
 - Keep the transforms in local variables of one scan; the length follows the template, so another template needs new ones.
 - Transform rows one at a time where bytes count. `rfft` of eight stacked rows differs in the last bits from eight
   single transforms at 35 of 109 fast lengths sampled from 256 to 30,000 (4e-16 of the largest value at one of them): 7,680 and 6,400 differ, 12,960 does
@@ -417,7 +417,7 @@ The first two rows are medians of five alternating runs with one BLAS thread, on
 
 ### Errors against scatter
 
-Compare a scatter with the root mean square of the stated errors. The median error is smaller whenever the errors differ from draw to draw; it
+Compare a scatter with the root mean square of the stated errors. The median error is smaller when the errors spread to the high side, as errors of faint lines do; it
 read 0.88 of the scatter where the root mean square read 1.02 ([measurement](../evidence/spectra-record-types/README.md#why-the-line-energy-ratio-is-below-one)).
 
 ## Sequential Kingston client

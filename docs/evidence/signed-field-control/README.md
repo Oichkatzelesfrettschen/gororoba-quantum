@@ -134,7 +134,8 @@ the reflection center moved 3 arcsec east and 1 arcsec south, the best of 81 cen
 ratio 0.17 and the axis 326 degrees, 75 from the stars', with 38 percent of the spaxels entering. The move leaves out more than half of the
 field, the flat side above all, so it proves no displaced center. hypothesis: the gas of 10215-1902 turns apart from its stars about a center displaced
 by about one beam. Rival: a one-sided flow, which gives the same readings; a planted one passes the checks after such a move.
-The velocities of [O III] and the center of the H-alpha light in the same files would help to tell them apart. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
+These files give all emission lines of a spaxel one common velocity, so another line in them is no second tracer; single-line fits to the data
+cube would be. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
 galaxies, would test it.
 
 ## Limits

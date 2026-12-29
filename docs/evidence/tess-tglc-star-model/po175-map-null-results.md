@@ -69,8 +69,8 @@ The peak reads z 4.48 at 1.0, 4.0 px. No flag fires on it.
 | moving object | undecided | it needs every other cause rejected |
 
 - **The rejection of a chance maximum does not stand on its own.** It counts all 430 maps as independent, a figure taken from the passes of
-  the rank rule. The heights of neighboring maps are positively correlated (0.13 between neighbors, by one reader's computation). At 95 percent of the maps
-  the upper end is 0.051, and one more map at 4.48 has the same effect. We read this cause as open: the peak is a rare maximum, about one map in 200.
+  the rank rule. Neighboring maps share sky and controls, and the count was not measured for their heights. The same formula with
+  95 percent of the maps gives an upper end of 0.051, and one more map at 4.48 has the same effect. We read this cause as open: the peak is a rare maximum, about one map in 200.
 - The rule rejects static structure when one of its three flags has a caught control. Only a ridge along y is tested in fact.
 - Four cause plants are missed. `star`, `jitter` and `static` do not fire their own flags on the real strip, though they did on synthetic
   noise. The filter takes out the constant part of the planted stars, so `star` and `jitter` leave the same score, 0.52. The `outside` plant fires its flag, but the
@@ -112,6 +112,7 @@ the same rank rule.
 
 ## Limits
 
+- Every row takes the same resampling draws, so the errors of the rows are not independent of each other.
 - One track shape per sector is used, that of the body, at other places on two CCDs.
 - The 30 temporal modes and the scale of each frame are shared by all maps of one filtered image, whatever their distance.
 - The rate holds for the registered rule and these two sectors.
