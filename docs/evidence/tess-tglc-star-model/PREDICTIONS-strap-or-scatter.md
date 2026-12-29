@@ -90,7 +90,7 @@ in the star-subtracted frames before the remedy.
 | RM-1 | the offset median falls under 3 in magnitude and to a quarter or less of its value | either clause |
 | RM-2 | the source adds 0.9 or more of the S/N it adds without a remedy, and 0.9 or more of the flux | either clause |
 
-"drop" and "mask" are reported beside it with no prediction. The run stops at the first field that passes and after five
+"drop" and "mask" are reported beside it. The run stops at the first field that passes and after five
 fields at the latest. Each field read also gives a screen of the earlier list, and its row goes into the results. If none
 of the five passes, RM-1 and RM-2 have no test, the signal each remedy costs is reported from the first of them, and the
 question of the bias stays open. The planted source meets the remedy and the fit; it does not meet the star model, which every variant shares.
@@ -103,6 +103,22 @@ question of the bias stays open. The planted source meets the remedy and the fit
 4. RM-1 and RM-2: place, fetch and fit fields 2, 3, ... until one passes.
 
 A change to a statistic after step 1 is recorded here as a dated addition before step 2.
+
+## Addition after the control, 2026-12-29T21:28Z
+
+Step 1 is done; no pixel of field 1's profile, of a far field or of a listed field is read. On the read square:
+
+- The control bins 20 to 29 leave the square at the lowest positions (moves of -55 and below), since the path drifts to
+  lower columns. They enter no verdict, so the script asks a score of the window bins alone.
+- Without a remedy the offset median is -13.11 and the scatter of the 84 offset tracks 13.42. "columns" gives -0.92 and
+  9.06, "drop" 0.80 and 2.93, "mask" -11.26 and 12.25. The source keeps 1.02, 0.96 and 0.98 of its S/N.
+
+So the median of a column removes the net bias and leaves most of the scatter, which RM-1 does not see. One prediction
+is added for the unread field:
+
+| Id | Prediction for "drop" | What counts against it |
+|---|---|---|
+| RM-3 | the offset median falls under 3 in magnitude, the offset scatter is half or less of the one under "columns", and the source keeps 0.9 or more of its S/N | any clause |
 
 ## Run
 

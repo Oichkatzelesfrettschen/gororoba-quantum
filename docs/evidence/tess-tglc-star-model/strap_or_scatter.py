@@ -66,7 +66,7 @@ LEVEL = 300.0
 SCREEN = ff.SCREEN
 REMEDIES = ("none", "columns", "mask")
 FLUX = 0.91  # e/s, the flux the search measured for 2010 WD81
-REMOVED, KEPT = 0.25, 0.9
+REMOVED, KEPT, QUIETER = 0.25, 0.9, 0.5
 
 
 def require(condition: bool, message: str) -> None:
@@ -137,7 +137,8 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     window, control = slice(0, len(WINDOW)), slice(len(WINDOW), None)
     score, equal = middle(track_scores(fits[:, :, window])), middle(fits[:, :, window, 2].astype(float).sum(axis=-1))
     quiet = middle(track_scores(fits[:, :, control]))
-    require(bool(np.isfinite(np.r_[score, equal, quiet]).all()), "a scan position has no score")
+    # The path drifts to lower columns, so the control bins leave the square at the lowest moves; no verdict uses them.
+    require(bool(np.isfinite(np.r_[score, equal]).all()), "a scan position has no score")
     start = float(score[list(shifts).index(0)])
     centers = columns[:, window].reshape(-1)[None, :] + shifts[:, None]
     distance = np.array([min(sd.strap_distance(c)[0] for c in row) for row in centers])
@@ -164,14 +165,14 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
         "far_share": {name: r(v) for name, v in share.items()},
         "far_positions": {name: int(side.sum()) for name, side in far.items()},
         "far_range": {name: [r(float(score[side].min())), r(float(score[side].max()))] for name, side in far.items()},
-        "control_range": [r(float(quiet.min())), r(float(quiet.max()))],
+        "control_range": [r(float(np.nanmin(quiet))), r(float(np.nanmax(quiet)))],
         "SS-2": reading,
         "peak": {"score": r(float(score[peak])), "center_column": r(float(centers[peak, 0]), 6)},
         "SS-3": "holds" if on_group and score[peak] >= abs(start) else "fails",
         "equal_weight_mean_over_largest": r(mean),
         "SS-4": "holds" if abs(mean) <= ZERO_SUM else "fails",
         "positions": {
-            str(int(s)): [r(float(c), 6), r(float(w)), r(float(e)), r(float(q))]
+            str(int(s)): [r(float(c), 6), r(float(w)), r(float(e)), r(float(q)) if np.isfinite(q) else None]
             for s, c, w, e, q in zip(shifts, centers[:, 0], score, equal, quiet, strict=True)
         },
     }
@@ -268,11 +269,19 @@ def remedy_verdicts(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
         after["snr_kept"] = sd.rounded(after["source_snr"] / before["source_snr"])
     after = rows["columns"]
     if not passes:
-        record |= {"RM-1": "no test", "RM-2": "no test"}
+        record |= {"RM-1": "no test", "RM-2": "no test", "RM-3": "no test"}
     else:
         removed = abs(after["offset_median"]) < SCREEN and abs(after["bias_left"]) <= REMOVED
         kept = after["snr_kept"] >= KEPT and after["source_flux_share"] >= KEPT * before["source_flux_share"]
-        record |= {"RM-1": "holds" if removed else "fails", "RM-2": "holds" if kept else "fails"}
+        drop = rows["drop"]
+        quieter = (
+            abs(drop["offset_median"]) < SCREEN
+            and drop["offset_scatter"] <= QUIETER * after["offset_scatter"]
+            and drop["snr_kept"] >= KEPT
+        )
+        record |= {
+            name: "holds" if held else "fails" for name, held in (("RM-1", removed), ("RM-2", kept), ("RM-3", quieter))
+        }
     return record
 
 
@@ -442,20 +451,27 @@ def self_test() -> None:
     require(bool(np.nanmax(np.abs(tables[:, 1, 0, 24:28, 0])) < 1.5), "the column median leaves the band")
     gain = np.nanmedian(tables[:, 1, 1, :, 0] - tables[:, 1, 0, :, 0])
     require(0.8 * FLUX < gain < 1.1 * FLUX, f"the column median leaves {gain:.3f} of a source of {FLUX}")
-    full = np.zeros((86, 3, 2, 48, 2))
+    t = np.r_[np.arange(60) * 0.25, 20 + np.arange(60) * 0.25]
+    full = np.zeros((86, 3, 2, 120, 2))
     full[..., 1] = 1.0
     full[:, :, 1, :, 0] = FLUX
-    full[:, 0, :, 24:34, 0] -= 6.0
+    full[:, 0, :, 60:70, 0] -= 6.0
     rows = remedy_verdicts(full, t)
     require((rows["RM-1"], rows["RM-2"]) == ("holds", "holds"), f"a removed bias fails: {rows}")
+    uneven = full.copy()
+    uneven[1:85, 1, :, 60:70, 0] += np.linspace(-3, 3, 84)[:, None, None]
+    require(remedy_verdicts(uneven, t)["RM-3"] == "holds", "dropped bins are no quieter than an uneven remedy")
+    alike = full.copy()
+    alike[1:85, :2, :, 80:90, 0] += np.linspace(-3, 3, 84)[:, None, None, None]
+    require(remedy_verdicts(alike, t)["RM-3"] == "fails", "two remedies of one scatter differ")
     worse = full.copy()
-    worse[:, 1, :, 24:34, 0] -= 3.5
+    worse[:, 1, :, 60:70, 0] -= 3.5
     require(remedy_verdicts(worse, t)["RM-1"] == "fails", "a bias that stays holds")
     lost = full.copy()
     lost[:, 1, 1, :, 0] = 0.8 * FLUX
     require(remedy_verdicts(lost, t)["RM-2"] == "fails", "a lost source holds")
     calm = full.copy()
-    calm[:, 0, :, 24:34, 0] += 5.9
+    calm[:, 0, :, 60:70, 0] += 5.9
     require(remedy_verdicts(calm, t)["RM-1"] == "no test", "a field without a bias tests a remedy")
     profile = {"bins": {"0": {"raw_columns": [400.0] * 61}}}
     require(
