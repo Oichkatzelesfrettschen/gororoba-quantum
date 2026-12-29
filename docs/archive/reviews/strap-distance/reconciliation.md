@@ -96,3 +96,21 @@ verdict record fails the replay test.
 | # | Finding | Disposition |
 |---|---|---|
 | 1 | P1: the replays of the retained verdict records are unmarked, so the nightly tests lane would run historical replays, which the repository guide keeps on demand | Fixed: the three replay tests carry the audit mark, which the tests lane deselects and the on-demand audit gate runs; the two synthetic self-tests stay in the lane |
+
+## Two further readers on 30bea5b56, at the owner's request
+
+opencode-go deepseek-v4.1-flash (high) and vibe on mistral-5-0-flash (max), both "fix first". The free DeepSeek
+row of OpenCode refused with its usage limit reached.
+
+| # | Finding | Readers | Disposition |
+|---|---|---|---|
+| 1 | The reverse track of the read square holds +0.60 to +1.16 in bins 88 to 92, where the results say +1.0 to +1.2; of field 1's first bins after the gap one holds -4.9 and the other -3.6 | both | Fixed |
+| 2 | The freshness rule of the script omits the strip at rows 1490 to 1627, columns 1208 to 1726: a square at (1208, 1352) passes it. No listed field reaches above row 1341 | both | Recorded in the results: the script keeps the bytes of its commit, no field is exposed, and a later list needs a successor |
+| 3 | The share 0.986 is a difference of medians; the summed bin medians give 0.91 and the median window sum 0.92, and the text set -15.46 beside 0.986 as if they were one measure | DeepSeek | Fixed: the results give the three and say which the record scores |
+| 4 | The score weights bins by inverse variance, so an understated variance after the gap would put the bias in that window in every field of the sector | vibe | Fixed: the results state it as an open reading with the control that separates it |
+| 5 | The field is a 160 row move on the same columns, the offset tracks lie on those columns, and the placement is checked at one bin | DeepSeek | Fixed: the results say each |
+| 6 | The ten per-bin values sum to -15.47 against a window sum of -15.46 | vibe | Kept: each figure ties at its own rounding |
+
+Confirmed by both: the fixed bytes of the record and script, every other number against the arrays, the rules as
+applied, the unread pixels of field 1, the efficiency derivation, the bound record against its gate, and the audit
+marks with a damaged record failing its replay.

@@ -27,12 +27,20 @@ with a gap of 1.44 days.
 - **A second field of the sector has the bias.** 82 of the 84 offset tracks score below zero, and their
   median of -17.02 stands against -13.11 in the read square under the same settings and -1.37 to 0.59 in the six
   other retained fields (under the `gls` settings). The forward track, which follows no body here, scores -15.48, as an offset track does.
-- **The bins after the gap hold it.** Without the ten bins after the gap the offset median is -0.23. The summed
-  bin medians of that window are -15.46 against control windows of -0.65 to 0.23.
+- **The bins after the gap hold it.** Without the ten bins after the gap the offset median is -0.23, zero within
+  its error (a scatter of 10.06 over 84 tracks). The share of the record, 0.986, is that difference of two
+  medians over the whole median. Two other measures of the same window agree with the band and differ from it,
+  since medians do not add: the summed bin medians are -15.46 (0.91 of the median; control windows -0.65 to 0.23),
+  and the median over tracks of the window sum is -15.62 (0.92).
 - **What the test covers.** One field, chosen 5.15 columns below the strap group of the read square, in the same
   sector, CCD and orbit gap. The share now rests on two fields of one sector that share their columns and their
   scattered light. A field far from every listed column, another strap group and another sector are untested, and
-  the background level of field 1 is unread.
+  the background level of field 1 is unread. Because the motion follows a row, the 84 offset tracks lie on the
+  same columns at other rows, so their median is one line of columns read 84 times.
+- **A reading inside the method stays open.** The score weights each bin by the inverse of its variance. If the
+  fit understates the variance of the bins after the gap, where the background is high and falling, those bins
+  take too large a share in any field of the sector, whatever its columns. That reading and scattered light both
+  predict the bias in a field far from every listed column; a column band predicts none there.
 
 ## Checks
 
@@ -41,7 +49,10 @@ with a gap of 1.44 days.
   the package under `gororoba_quantum/` are the same files at c07b25c88, whose `gls` subcommand calls them.
 - The read pixels of this CCD are the square at (943, 1362) and two strips of the cross-sector search, FFI rows
   1490 to 1627 over columns 1208 to 1726 and rows 1492 to 1739 over all columns. The record gives the second
-  alone; field 1 ends at row 1341, below both.
+  alone, and so does the freshness rule of the script: a square in columns 1208 to 1726 whose top rows are 1490
+  or 1491 would pass it wrongly. None of the 14 fields reaches above row 1341, so none is exposed; the script
+  keeps its bytes, and a later list of fields needs a successor with both strips.
+- `place` checks the track at the first bin after the gap alone; the move is one shift of the whole path.
 - `post_gap_fresh_fields.py --self-test` passes, and 22 one-line mutants of the screen, the share, the freshness
   rule and the moved table each fail it ([review record](../../archive/reviews/strap-distance/reconciliation.md)).
 - `screen ... --check` and `share ... --check` reproduce both verdict records from the retained
@@ -60,11 +71,11 @@ with a gap of 1.44 days.
   predict. A cause that follows the columns predicts it, and so does scattered light that covers this part of the
   CCD after the gap whatever the column: the two squares share their columns, so they do not tell those apart. A
   field on the same rows far from every listed column would.
-- **The reverse track scores +38.35.** Its bins 88 to 92 hold +5.7 to +6.5 each and its first bins after the gap
-  hold -4.9. hypothesis: the reverse track moves toward higher columns, from about 969.7 at the gap to about 971.5
+- **The reverse track scores +38.35.** Its bins 88 to 92 hold +5.7 to +6.5 each and its first two bins after
+  the gap hold -3.6 and -4.9. hypothesis: the reverse track moves toward higher columns, from about 969.7 at the gap to about 971.5
   to 973 at bins 88 to 92 (from the linear path of the forward track, not from its own positions), so it rides
   onto the bright band, where a track scores positive while tracks beside it score negative. The reverse track of
-  the read square holds +1.0 to +1.2 in the same bins. One track in each square; the positions of the reverse
+  the read square holds +0.6 to +1.2 in the same bins. One track in each square; the positions of the reverse
   track and the raw profile of field 1 would test it.
 
 ## Consequences
