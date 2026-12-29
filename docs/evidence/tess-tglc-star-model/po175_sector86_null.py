@@ -129,9 +129,19 @@ def registered_bins(box: Box, images: np.ndarray) -> np.ndarray:
     return bins[(weight > 0).all(0)]
 
 
-def replay(box: Box, cube: np.ndarray, scale: float) -> dict[str, Any]:
-    """The registered rule on one box: the target reading, its controls and its verdict."""
-    images = ps.fields(cube, box.times)
+def filtered(cube: np.ndarray, times: np.ndarray) -> tuple[np.ndarray, int]:
+    """The registered filter, and 1 when its SVD did not converge.  The background modes are then the eigenvectors of
+    the bin-by-bin Gram matrix (po175_sector.Filter), which span the same space."""
+    try:
+        return ps.fields(cube, times), 0
+    except np.linalg.LinAlgError:
+        return ps.Filter(cube, times)(cube), 1
+
+
+def replay(box: Box, cube: np.ndarray, scale: float, gram: bool = False) -> dict[str, Any]:
+    """The registered rule on one box: the target reading, its controls and its verdict.  gram forces the second route
+    of filtered."""
+    images, by_gram = (ps.Filter(cube, box.times)(cube), 1) if gram else filtered(cube, box.times)
     sector = ps.Sector(SECTOR, cube, box.times, box.track, registered_bins(box, images), OFFSETS_86, None)
     scored = ps.reproduce(sector, images, scale)
     mean, sd = scored["control_mean"], scored["control_sd"]
@@ -151,6 +161,7 @@ def replay(box: Box, cube: np.ndarray, scale: float) -> dict[str, Any]:
         "passes": int(ps.passes(fit["edge"], count)),
         "registered_bins": len(sector.bins),
         "bins": bins,
+        "by_gram": by_gram,
     }
 
 
@@ -187,6 +198,7 @@ def summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "off_edge_share": 1 - float(np.mean([r["edge"] for r in rows])),
         "passes_by_controls_above": [sum(int(r["reached"]) == k for r in passed) for k in range(ps.MAX_REACHED + 1)],
         "median_zmax": float(np.median([r["zmax"] for r in rows])),
+        "filtered_by_gram": int(sum(r.get("by_gram", 0) for r in rows)),
     }
 
 
@@ -237,6 +249,7 @@ def gate_cmd(calib: Path, directory: Path, out: Path) -> None:
         "published_zmax": published["zmax"],
         "retained_box": retained,
         "strip_box": cut,
+        "strip_box_by_gram": replay(box, ours, scale, gram=True),
         "pixel_difference": {"median": float(np.median(change)), "p99": float(np.quantile(change, 0.99))},
         "bin_time_difference_days": float(np.abs(np.load(directory / "time.npy")[strip.live] - box.times).max()),
         "peak_moved_px": apart,
