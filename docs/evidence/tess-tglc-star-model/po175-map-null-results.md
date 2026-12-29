@@ -6,7 +6,7 @@ The rules and predictions are in [PREDICTIONS-po175-map-null.md](PREDICTIONS-po1
 which at most 3 of 64 displaced control maps reach ([po175-sector-joint-results.md](po175-sector-joint-results.md)).
 
 **Answers.** The registered rule passes a source-free map 4.0 percent of the time in sector 59 (95 percent interval 2.5 to 6.2) and 3.6 percent
-in sector 73 (1.8 to 7.3). Sector 86 was run later on a new strip and gives 6.1 percent ([po175-sector86-null-results.md](po175-sector86-null-results.md)). The origin of the sector 59 peak stays open.
+in sector 73 (1.8 to 7.3). Sector 86 was run later on a new strip and gives 6.1 percent ([po175-sector86-null-results.md](po175-sector86-null-results.md)). The origin of the sector 59 peak stayed open here and is taken up in [po175-peak-controls-results.md](po175-peak-controls-results.md).
 Scattered light, the orbit gap, a single time segment and a ridge along y are rejected. A star residual, structure from outside the
 map, other static structure, a chance maximum and a moving object stay open.
 

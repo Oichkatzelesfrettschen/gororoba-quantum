@@ -1,0 +1,101 @@
+{
+ "chance_maxima": 52,
+ "features": {
+  "bin_dispersion": {
+   "area_under_curve": 0.2640532544378698,
+   "at_peak": 1.853748,
+   "chance_median": 1.8963839999999998,
+   "peak_rank_among_chance": 0.46153846153846156,
+   "peak_rank_among_planted": 0.7884615384615384,
+   "planted_median": 1.590499
+  },
+  "drift_gain": {
+   "area_under_curve": 0.47781065088757396,
+   "at_peak": 0.128405,
+   "chance_median": 0.0116005,
+   "peak_rank_among_chance": 0.6153846153846154,
+   "peak_rank_among_planted": 0.7884615384615384,
+   "planted_median": 0.057509
+  },
+  "drift_px": {
+   "area_under_curve": 0.49019970414201186,
+   "at_peak": 1.0,
+   "chance_median": 0.5,
+   "peak_rank_among_chance": 0.8076923076923077,
+   "peak_rank_among_planted": 0.9807692307692307,
+   "planted_median": 0.5
+  },
+  "fade": {
+   "area_under_curve": 0.5625,
+   "at_peak": 0.397081,
+   "chance_median": 0.5593,
+   "peak_rank_among_chance": 0.07692307692307693,
+   "peak_rank_among_planted": 0.0,
+   "planted_median": 0.567598
+  },
+  "segment_dispersion": {
+   "area_under_curve": 0.45599112426035504,
+   "at_peak": 1.390084,
+   "chance_median": 1.334246,
+   "peak_rank_among_chance": 0.5384615384615384,
+   "peak_rank_among_planted": 0.5961538461538461,
+   "planted_median": 1.1825125
+  },
+  "shape_misfit": {
+   "area_under_curve": 0.6083579881656804,
+   "at_peak": 0.12368,
+   "chance_median": 0.189082,
+   "peak_rank_among_chance": 0.0,
+   "peak_rank_among_planted": 0.0,
+   "planted_median": 0.23105
+  },
+  "shape_width": {
+   "area_under_curve": 0.24075443786982248,
+   "at_peak": 1.3,
+   "chance_median": 1.05,
+   "peak_rank_among_chance": 0.8846153846153846,
+   "peak_rank_among_planted": 1.0,
+   "planted_median": 0.85
+  }
+ },
+ "median_height": [
+  3.7394670000000003,
+  3.740424
+ ],
+ "no_difference_band": [
+  0.38850465024158415,
+  0.6114953497584158
+ ],
+ "planted_maxima": 214,
+ "sectors_combined": {
+  "alone": [
+   0.011627906976744186,
+   0.0,
+   0.026565464895635674
+  ],
+  "combined_z": 4.294959974878666,
+  "maps": [
+   430,
+   194,
+   527
+  ],
+  "null_mean": [
+   0.03191639069767441,
+   -0.03764981443298969,
+   -0.015842275142314993
+  ],
+  "null_spread": [
+   1.0716197674328187,
+   1.0850695531284897,
+   0.9717356604134575
+  ],
+  "on_track": [
+   2.656497978162926,
+   2.7864025740202263,
+   1.9961883407814467
+  ],
+  "share": 3.0230419945799062e-05,
+  "triples": 43962340,
+  "triples_at_or_above": 1329
+ }
+}
