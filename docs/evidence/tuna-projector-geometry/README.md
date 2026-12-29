@@ -42,7 +42,7 @@ The follow-up `datasource-connectivity.json` records the 15:52:45 UTC observatio
 Grafana's public `/api/health` returned HTTP 200, database `ok`, version 13.1.1,
 and commit `e784b7782a43822971f896b3377dc736346a9c66`. The public dashboard definition
 assigns both panel 3 (T1) and panel 11 (readout error) to the Prometheus datasource
-`prometheus-qi2-monitoring`. DNS resolves its hostname to 131.180.205.138.
+`prometheus-qi2-monitoring`. DNS resolves its hostname to address-withheld.
 A direct HTTPS request to Prometheus's documented `/-/ready` endpoint timed out
 establishing a connection after six seconds.
 
