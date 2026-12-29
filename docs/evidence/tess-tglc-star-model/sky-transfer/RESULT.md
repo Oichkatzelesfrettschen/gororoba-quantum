@@ -25,8 +25,29 @@ reverses its fitted mean before division by the positive scale.
 
 The last miss is draw 39 at 22/1,313. The reflected blank gives
 1,238/1,313. At −0.70 draw 36 gives both a positive maximum with
-lower rank 1 and a deficit with upper rank 1/1,313. Taking a single
-winner discards information about the opposite tail.
+lower-tail fraction 1,313/1,313 and a deficit with upper-tail
+fraction 1/1,313. Taking a single winner discards information about
+the opposite tail. After subtracting 0.70, the positive maximum rises
+above the blank on 39/48 draws and reaches a lower-tail fraction of
+one on 22/48.
+
+[The fixed projection control](overshoot.jsonl) holds the blank
+cleaned residual R, variance and normalization fixed. For subtracted
+template p and projection P = UUᵀ, compare (I−P)R − p with
+(I−P)(R − p). The difference is Pp on shared support. Subtracting
+light before projection can therefore *add* light elsewhere in the
+residual. The maximum is nonlinear. Its change measures the effect
+of that intervention on the search, not a linear flux coefficient.
+
+On draw 38 the blank positive maximum is 3.163. Direct subtraction
+after projection gives 0.285. Projecting the same decrement gives
+6.276. Repeating all cleaning on modified data gives 5.624. Freezing
+only the modes gives 5.659, refuting the prediction that refitting
+the modes accounts for half the increase. The last arm freezes modes,
+variance and normalization but repeats initial cleaning. These rows
+use upper tails throughout. The mechanism suffices on this example.
+Separating the gains from astronomical flux needs a calibrated model
+of the response to both signs.
 
 [Predictions and amendments](predictions.txt) fix the groups at each
 step. The first three are indices 4, 20 and 36. The next pilot adds
@@ -61,6 +82,12 @@ on the unplanted sky to obtain the gain.
 
 Each coefficient averages the marginal change over all 24 switch
 orders and three draws. The telescoping sum checks the decomposition.
+The coefficients describe the implemented score in each arm.
+Crossed scales mix nuisance fits and lack a common noise unit.
+Their magnitudes measure algorithm response, with a separate
+scale-free verdict from the binary rank indicator. Its corresponding
+four coefficients are 0, 1, 0 and 0 because every mode switch changes
+the verdict in the same direction and every other switch preserves it.
 Changing cleaned pixels alone raises the mean score by 0.136.
 Normalization raises the absolute score most. Only switching modes
 changes the 1% rank verdict in every combination for all three draws.
@@ -68,7 +95,9 @@ The [frozen check](fixed.jsonl) fits modes on unplanted skies and
 uses original blank variance and normalization throughout. Applying
 either support to the same original residual recovers all three at
 1/1,777 with masked modes, zero with original modes. The blank stays
-below threshold. These three selected failures identify a mechanism
+below threshold. Refitting on the planted input matters even without
+a verdict change. Draw 36 with all original factors gives 2.722
+versus 2.934 with nuisance fits frozen. These three selected failures identify a mechanism
 on one site. Transfer needs new sites and pre-subtraction empirical
 stellar profiles.
 
@@ -94,6 +123,13 @@ and the 95th percentiles span 1.374–1.440 px.
 The [separate annulus](annulus.jsonl) uses radii (2.1, 3] degrees,
 J < 13 neighbors through 3.1 degrees and −0.2 ≤ J−K ≤ 1.2.
 All 46 positions have support in the eight bins. Stars recur.
+The 95th percentile uses the 44th ordered error. It hides a 2.584 px
+miss for star index 1 in bin 47. The [association trace](association.jsonl)
+gives bin, fixed catalog position, predicted position, selected peak
+and fitted offset. The peak switches from (547, 871) in seven bins
+to (548, 873) in bin 47. Stamp validity cannot guarantee identity.
+The annulus extends beyond the two-degree Gaia query. Gaia neighbor
+distances there refer only to that truncated list.
 Freeze the bin 11 affine slopes and harmonic phase correction.
 Update only the two intercepts by the coordinate medians of corrected
 centroid minus predicted position on the training tiles in each bin.
@@ -104,6 +140,11 @@ centroid minus predicted position on the training tiles in each bin.
 | Translation update | 0.047–0.058 | 0.179–0.223 |
 | Per-bin refit | 0.048–0.051 | 0.166–0.216 |
 
+The update applies to bin 11 too, adding (−0.0088, +0.0053) px.
+In the center, translated medians span 0.050–0.057 px and frozen
+medians reach 0.265 px. The annulus full-fit median residual vector
+in bin 11 is (+0.0116, −0.0191) px versus (−0.0078, −0.0035) on Gaia.
+Both reference epoch and spatial selection differ.
 The two parameters restore the median criterion on these selected
 stars. Association, epoch, crowding and color still limit transfer to
 a faint moving source or an absolute reference frame.
@@ -119,14 +160,18 @@ unwrapped right ascension and declination and project to detector
 pixels. Require active support, maximum quadrature three-sigma
 components below five arcseconds and maximum change below 0.25 pixel
 on doubling the interpolation step. [Twenty-seven qualify](movers.json).
-Nine have large formal errors. Only 2016 FO192 still approaches a
-reference within two pixels. At bin 38, direct positions for it and
+Nine remain unconstrained by the error cut. The 5.040 arcsecond bound
+for 2019 UL10 also accompanies a 0.414 pixel interpolation change.
+The coarse filter can miss crossings because even the ten known tracks
+have coarse errors above two pixels. Among the 27 accepted tracks,
+only 2016 FO192 still approaches a reference within two pixels. At bin 38, direct positions for it and
 2010 VE253 give 1.0146 pixels, 1.0542 after adding both local formal
 radii. These omit plate systematics and measure sky projection.
 
 [The forward peak screen](veto.txt) over 12,800 retained robust peaks
 in 64 cores flags 22 with 11 tracks and 153 with 38. Of the 131
-additional flags, 129 have one encounter. Each of the other two has
+additional flags, 129 have one encounter. Five more listed
+encounters already fall under the original exclusions. Each of the other two has
 one bin per body. [Eight translations](shifted.txt) of the new tracks
 by ten pixels along one or both axes flag 140–162 after the original
 exclusions. Edge support can change. These shared-data controls give
@@ -143,7 +188,9 @@ green/all-filter row counts. IRSA IBE ztf/products/sci returns the
 [known green key](held.csv). The autumn, late and winter CSV pairs
 cover (94.06, 38.50), (93.35, 38.85), (92.7, 39) degrees with SIZE
 1.4, 2.8, 3.0 respectively and upper dates excluded. Each returns
-headers only. A grid check of the median orbit leaves uncertainty
+headers only. These exported headers lack query echoes. The last
+window extends past the December 29, 2026 query, so it cannot test
+future exposures or release lag. A grid check of the median orbit leaves uncertainty
 and archive completeness open. [SDSS recovery](../survey-transfer/RESULT.md)
 uses previously opened images. Fresh green astrometry still requires
 a new supported epoch and a separate observatory prediction.
@@ -159,7 +206,8 @@ sha256sum -c records.sha256
 "$PYTHON" -W error check_transfer.py | diff -u summary.txt -
 ~~~
 
-[The recount](check_transfer.py) uses only json for arrays, math for
+[The recount](check_transfer.py) uses csv for archive rows, ast for the
+detector header literal, json for arrays, math for
 finite scores, itertools for grids and permutations, pathlib for
 records and statistics for means. It checks the retained measurements.
 Image generation requires the separate acquisition and computation
@@ -173,12 +221,20 @@ The search uses an injected Gaussian of width 0.8 pixel and empirical
 normalization from the same 24 trial paths per arm.
 
 In even and odd the columns are draw, flux, score, tail fraction and
-control count. Reflect and rest0/rest1 pair original and reflected
+control count. Positive flux uses the upper tail and negative flux
+uses the lower tail. On the 49 by 49 grid the exclusion square of
+radius 16 leaves 49² − 33² = 1,312 controls at the center. At (16,16)
+the grid boundary clips the exclusion to 25 by 25, leaving 1,776.
+These placements sample different backgrounds. Reflect and rest0/rest1 pair original and reflected
 triples. The fraction includes one for the target in numerator and
 denominator and counts ties against the target. The cutoff is 0.01.
 The fixed rows give draw, support bit, mode bit and triple.
 [Original endpoint rows](endpoints.jsonl) retain arm, draw, offset,
-path type and triple before auxiliary diagnostics. Shifted rows give
+path type, triple, optional time-reversed triple, blank maximum,
+response at the planted winner, selection penalty, tie count and
+blank spread among ties. The twelve home rows in effects give flux,
+draw, original (0) or masked (1) arm and triple. Both arms recover
+the three pilot draws at +0.26 and +0.70. Shifted rows give
 x and y, flagged peaks, single encounters, peaks with a repeated body
 and maximum count per body and peak.
 

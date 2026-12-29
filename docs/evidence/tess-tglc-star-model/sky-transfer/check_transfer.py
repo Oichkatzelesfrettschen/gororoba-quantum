@@ -1,5 +1,7 @@
 """Recount conditional ranks, crossed score changes and external calibration on retained measurements."""
 
+import ast
+import csv
 import json
 import math
 from itertools import permutations, product
@@ -55,14 +57,15 @@ def signed(arms, reflected):
         "add_then_max": [
             sum(hit(original[i, 0.26], 1312) for i in ids) for ids in (PILOT, sorted(set(range(48)) - set(PILOT)))
         ],
+        "above_blank": sum(original[i, -0.7][0] > reflected[0][2][0] for i in range(48)),
+        "lower_tail_one": sum(original[i, -0.7][1] == 1 for i in range(48)),
         "low_max": [sum(hit(original[i, f], 1312) for i in range(48)) for f in (-0.26, -0.7)],
         "reflected_blank": reverse[None, 0],
         "reflect_then_max": [[sum(reverse[i, f] for i in ids) for ids in (FIRST, rest)] for f in (-0.26, -0.7)],
     }
 
 
-def factors():
-    effects = rows("effects")
+def factors(effects):
     require([r[:2] for r in effects[:4]] == [["cross", i] for i in [None, *PILOT]], "factor draws")
     require([tuple(r[:4]) for r in effects[4:]] == list(product(["home"], [0.26, 0.70], PILOT, [0, 1])), "home draws")
     require(all(hit(r[4], 1312) for r in effects[4:]), "home pilot")
@@ -108,10 +111,43 @@ def factors():
         )
 
 
+def references(name, runs, baseline):
+    require([r["bin"] for r in runs] == BINS, "plate dates")
+    for r in runs:
+        b = r["bin"]
+        if b in baseline:
+            target = baseline[b]
+            gaia = r["gaia"]
+            require(gaia["n"] == target["total"] and gaia["supported"] == target["supported"], "Gaia support")
+            for k in ("raw", "corrected"):
+                require(all(abs(a - v) < 1e-9 for a, v in zip(gaia[k], target[k], strict=True)), "Gaia quantiles")
+        out = r["other"]["outliers"]
+        if name == "registration":
+            require(
+                r["other"]["supported"] == 35
+                and [x[0] for x in out] == [3, 30]
+                and out[0][1] is None
+                and out[1][1] > 1,
+                "central failures",
+            )
+        elif b == 47:
+            require(len(out) == 1 and out[0][0] == 1 and out[0][1] > 2.58, "tail omission")
+        else:
+            require(not out, "unexpected association")
+
+
 def plate():
+    baseline = {x["bin"]: x["frozen"] for x in json.loads((ROOT.parent / "sky-anchors/core.json").read_text())}
+    require(set(baseline) == {11, 177}, "Gaia dates")
+    assoc = rows("association")
+    require(
+        [r[0] for r in assoc] == BINS and all(r[3] == ([548, 873] if r[0] == 47 else [547, 871]) for r in assoc),
+        "peak switch",
+    )
     for name in ("registration", "annulus"):
         runs = rows(name)
-        require([r["bin"] for r in runs] == BINS, "plate dates")
+        references(name, runs, baseline)
+        reject(references, name, runs[:-1], baseline)
         for r in runs:
             for key in ("other", "translated", "frozen", "shift"):
                 row = r[key]
@@ -127,6 +163,63 @@ def plate():
                 "median and p95 ranges",
                 [(min(x), max(x)) for x in zip(*(r[key]["corrected"] for r in runs), strict=True)],
             )
+
+
+def detector(lines):
+    prefix, raw = lines[0].split(" leaders ")
+    require(prefix == "peaks 12800 threshold 13.3091", "detector size")
+    leaders = ast.literal_eval(raw)
+    require(
+        [x["bins"] for x in leaders] == [{"2010WD81": 190}, {"84922": 190}]
+        and all(x["veto"] and x["score"] > 13.3091 for x in leaders),
+        "leader identity",
+    )
+    for line, (n, total) in zip(lines[1:4], [(10, 22), (11, 22), (38, 153)], strict=True):
+        require(line == f"bank {n} veto {total} clear maximum 13.0924 newly vetoed {total - 22}", "veto count")
+
+
+def archive(name, lines):
+    header = (
+        "in_row_id,in_ra,in_dec,obsjd,field,ccdid,qid,filefracday,filtercode,seeing,infobits,"
+        "maglimit,imgtypecode,exptime,ra1,dec1,ra2,dec2,ra3,dec3,ra4,dec4"
+    )
+    require(lines and lines[0] == header, "archive header")
+    if name == "held":
+        (row,) = csv.DictReader(lines)
+        require(
+            [row[k] for k in ("filefracday", "field", "ccdid", "qid", "filtercode")]
+            == ["20240909487454", "704", "6", "3", "zg"]
+            and abs(float(row["obsjd"]) - 2460562.9874653) < 1e-7,
+            "control exposure",
+        )
+    else:
+        require(len(lines) == 1, "new frames")
+
+
+def coverage():
+    windows = ["autumn", "late", "winter"]
+    dates = [2461286.5, 2461330.5, 2461371.5, 2461404.5]
+    samples = (ROOT / "geometry.txt").read_text().splitlines()
+    for name, start, end, line in zip(windows, dates[:-1], dates[1:], samples, strict=True):
+        key, a, b, count, margin, counts = line.split(maxsplit=5)
+        require(
+            (key, float(a), float(b), int(count)) == (name, start, end, 8 * (end - start) + 1)
+            and 0 < float(margin) < 2
+            and json.loads(counts) == [0, 0],
+            "window coverage",
+        )
+    for label in ["held", *windows, *("all-" + s for s in windows)]:
+        lines = (ROOT / (label + ".csv")).read_text().splitlines()
+        archive(label, lines)
+        reject(archive, label, ["wrong", *lines[1:]])
+
+
+def reject(fn, *args):
+    try:
+        fn(*args)
+    except ValueError:
+        return
+    raise ValueError("mutation survives")
 
 
 def movers():
@@ -146,7 +239,10 @@ def movers():
     shifts = [list(map(int, r.split())) for r in (ROOT / "shifted.txt").read_text().splitlines()]
     require([tuple(r[:2]) for r in shifts] == list(product((-10, 0, 10), repeat=2)), "displacements")
     flags = {}
-    for line in (ROOT / "veto.txt").read_text().splitlines()[4:]:
+    lines = (ROOT / "veto.txt").read_text().splitlines()
+    detector(lines)
+    reject(detector, lines[:3])
+    for line in lines[4:]:
         core, rank, _, body, n, old = line.split()
         require(body in added and int(n) > 0 and old in ("True", "False"), "veto row")
         if old == "False":
@@ -179,6 +275,15 @@ def run():
     arms = [rows("even"), rows("odd")]
     reflected = rows("reflect") + rows("rest0") + rows("rest1")
     print(signed(arms, reflected))
+    panel = rows("overshoot")
+    require(panel[0][0] == "blank" and panel[0][1][0] == reflected[0][2][0], "overshoot blank")
+    trials = ["direct", "projected", "refit", "freeze_modes", "freeze_all"]
+    require([tuple(r[:2]) for r in panel[1:]] == list(product([38, 36, 39], trials)), "overshoot order")
+    for i, arm, read in panel[1:]:
+        hit(read, 1312)
+        if arm == "refit":
+            require(read[0] == next(x[2][0] for x in reflected if x[:2] == [i, -0.7]), "refit score")
+    require(panel[1][2][0] <= panel[0][1][0] and panel[2][2][0] > panel[0][1][0] + 1, "projection response")
     for malformed in (
         reflected[:-1],
         [reflected[1], *reflected[1:]],
@@ -189,7 +294,10 @@ def run():
         except ValueError:
             continue
         raise ValueError("mutation survives")
-    factors()
+    effects = rows("effects")
+    factors(effects)
+    reject(factors, effects[:-1])
+    coverage()
     plate()
     movers()
 

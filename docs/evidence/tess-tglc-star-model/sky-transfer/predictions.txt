@@ -29,3 +29,7 @@ After 45/45 positive hits and 0/45 low ranks at both negative fluxes, test sign 
 Recheck dates using full UTC JD and exact headers and known key. Verify output ranks, trial identities, training checks, track sets, detector counts and placebo controls. Truncation, duplicate rows and changed headers must fail validation.
 Tue Dec 29 21:19:18 UTC 2026
 The nine reflected tests give 9/9 at -0.70 and 0/9 at -0.26. Freeze the same procedure for the remaining 39, predicting at least 32/39 and at most 7/39 respectively. Compare signed and original scores for every row. The same cutout supplies every test.
+Tue Dec 29 21:34:16 UTC 2026
+Neon review follow-up. Draw 38 at -0.70, compare blank with full refit, with only the modes frozen and with modes, variance and null all frozen. Check draw 36 and miss 39. Predict modes alone remove at least half the positive overshoot in 38. Reject this explanation on that draw if they remove less. Diagnose bin 47 annulus outlier by comparing nearest eligible peaks at fixed location across all eight bins.
+Tue Dec 29 21:35:47 UTC 2026
+Draw 38 refutes mode refitting as necessary. Freeze blank variance, normalization and cleaned residual. Add a negative template immediately after projection versus before the fixed temporal projection. Predict the direct arm stays at or below blank and projection of that same plant raises draw 38 by at least 1.0 score unit. Inspect 36 and 39 as well. Median cleaning stays frozen in both new arms.

@@ -1,4 +1,4 @@
-{'add_then_max': [3, 45], 'low_max': [0, 0], 'reflected_blank': False, 'reflect_then_max': [[0, 0], [9, 38]]}
+{'add_then_max': [3, 45], 'above_blank': 39, 'lower_tail_one': 22, 'low_max': [0, 0], 'reflected_blank': False, 'reflect_then_max': [[0, 0], [9, 38]]}
 score total 2.4317607988398753 support alone 0.13641672263688776 order means [-0.031668118818453626, -1.6363829192465094, -0.04115076124904212, 4.14096259815388]
 gain total 1.8164373034359986 support alone 0.30787396676464507 order means [0.07396524243434092, 1.1028676975760656, 0.13152861822073156, 0.5080757452048604]
 registration other median and p95 ranges [(0.04631171245342363, 0.054848221212954955), (1.373735166546469, 1.4404488802917081)]

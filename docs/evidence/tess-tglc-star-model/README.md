@@ -5,6 +5,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
 The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+The [sky transfer controls](sky-transfer/RESULT.md) test signed searches, frame registration and catalog screening.
 The [median covariance trial](survey-response/median-covariance/README.md) holds the reduction fixed and tests frozen cutoffs on sector 111.
 
 ## Provenance
