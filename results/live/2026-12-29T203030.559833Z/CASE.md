@@ -77,6 +77,8 @@ gone: at most 0.08 rad. The same weakness applies. No verdict rests on it.
   an rz removes both.
 - **The planted angle is a turn of the frame, not a pulse.** It tests the sign, the size and the whole turns of the reading,
   not the gate. It stands on one neighbor in 0 with 16 cz.
+- An even number of cz that did nothing would read absent. The compiled circuits are checked for every cz, and no reading
+  of the shots shows that they acted.
 - An error that changes its sign from one cz to the next cancels in 4 and in 16 and reads absent.
 - Leakage and an influence of the three stars on each other are not modeled. The centers lie far apart, and leakage
   shortens the mean, which is reported.

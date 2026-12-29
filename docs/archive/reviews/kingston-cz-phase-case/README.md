@@ -31,3 +31,15 @@ changes.
 | Above 0.785 rad per cz the sign turns over | fixed: void when 4 cz turn by more than 2.6 rad |
 | The check does not hold the seeds of the plan | stands: the command of the case holds them, and another seed cannot move the placements or gates past the compiled check |
 | No control of the influence between the stars, none for an error that alternates its sign | stated as limits |
+
+## opencode, Iceman contributor (free), second pass on 6caa87c8d
+
+It ran each fix and found them all in force, tried 14 more changes of the plan, all refused, and asked for no change
+before the send.
+
+| Finding | Disposition |
+|---|---|
+| Without any cz the readings are the same as with an ideal one, and the planted angle still returns | stated as a limit; the check of the compiled circuits counts every cz, before the send and on the submitted record |
+| No fault of the sx pulse in the simulation | the first reader ran one: pulses too long by 0.05 to 0.20 rad leave z_gate at 0 and stay within the tolerance of the planted angle |
+| The planted angle stands on one neighbor in one state; a failure at 53 or 109 does not void 151 | stated; the record holds the planted angle of each star, and the result has to name one that fails |
+| A phase of 0.64 rad per cz can read void | stands, on the safe side |
