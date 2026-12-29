@@ -10501,6 +10501,47 @@
       "superseded_by": null
     },
     {
+      "id": "iqm-garnet-idle-neighbor-waiting-is-enough",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IQM Garnet jobs 01a2c088-ae76-73a0-8902-a94034c2d9a5 and 01a2c088-e0ca-753c-918b-3309405da0ba of 2026-12-29, read together by a rule fixed before the send, QB8 and the leaf QB9 that its CZ with QB13 does not touch have correlated errors also when QB9 stays in 1 through the gate. The statistic is the covariance of the two errors with QB8 turned before its reading less that without the turn, less the same difference after a wait in place of the gate; it is no share of the shots. It is 0.0087 (error 0.0009) with QB9 in 1 through the gate and 0.0040 (0.0007) when QB9 is turned back during it. This refutes the prediction that the pulse on QB9 is the cause. Whether QB8 is then in level 2 reads undecided. On QB16 with QB20 the pattern does not reach 3 errors.",
+      "boundary": "One evening, one calibration set, one gate leaf for each star. Errors that center and leaf share only when the gate runs and that differ between the readings are not excluded. That the effect is larger with the leaf waiting was not part of the rule.",
+      "documents": [
+        "results/iqm/proposals/idle-neighbor-level2-garnet/RESULT.md",
+        "results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/idle_neighbor_analysis.json",
+          "sha256": "7f6da7cf636c6b27179f3ce57a182a0c699f2b0034928cf9f4512c73e4285311"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a/raw/measurements.json",
+          "sha256": "8d144d2f234260849ab7d2bc688d81ba4d0c99eedf8fbab1aa90a8a7ca006c49"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b/raw/measurements.json",
+          "sha256": "b131fb57d9bf0561de52ee93ec6b8a7fb36e935e44035cb4214cde9e02deb7a8"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a/prediction.json",
+          "sha256": "d70db1726d2f8376afba4673352a4e236fc689aba58a11a4744958c4e3a05992"
+        }
+      ],
+      "gates": {
+        "core-iqm-idle-neighbor-result": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-idle-neighbor-a",
+        "iqm-garnet-idle-neighbor-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "iqm-garnet-pulses-beside-a-gate-undecided",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",

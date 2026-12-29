@@ -1,0 +1,320 @@
+{
+ "schema": "iqm-idle-neighbor-v1",
+ "runs": [
+  "2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a",
+  "2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b"
+ ],
+ "missing": [],
+ "billed_seconds": {
+  "neighbor-a": 6.0,
+  "neighbor-b": 6.0
+ },
+ "stars": {
+  "QB8": {
+   "suspect": "QB9",
+   "verdict": "a waiting leaf; undecided",
+   "scatter_over_shots": 1.104,
+   "readings_after_a_wait": {
+    "moved": 0.89,
+    "reads_one": 0.773,
+    "even": 0.143,
+    "ratio": 0.816
+   },
+   "pattern": {
+    "early": [
+     0.00487,
+     0.00075
+    ],
+    "overlap": [
+     0.00402,
+     0.00069
+    ],
+    "held": [
+     0.00866,
+     0.00088
+    ]
+   },
+   "level 2": [
+    0.00106,
+    0.00055
+   ],
+   "level 2 expected": 0.00328,
+   "first pulse": [
+    0.00128,
+    0.00071
+   ],
+   "cells": {
+    "overlap-second": {
+     "suspect": [
+      0.00093,
+      0.00025
+     ],
+     "other": 8e-05,
+     "leaf of the gate": 0.00261,
+     "wrong_center": 0.2825
+    },
+    "overlap-flip": {
+     "suspect": [
+      0.00244,
+      0.00027
+     ],
+     "other": 0.00034,
+     "leaf of the gate": 0.00349,
+     "wrong_center": 0.3325
+    },
+    "held-flip": {
+     "suspect": [
+      0.00642,
+      0.00044
+     ],
+     "other": -0.00061,
+     "leaf of the gate": 0.00426,
+     "wrong_center": 0.336
+    },
+    "early-flip": {
+     "suspect": [
+      0.00309,
+      0.00035
+     ],
+     "other": 0.00022,
+     "leaf of the gate": 0.00697,
+     "wrong_center": 0.2058
+    },
+    "held-stay": {
+     "suspect": [
+      -0.00139,
+      0.00048
+     ],
+     "other": 0.001,
+     "leaf of the gate": 0.00097,
+     "wrong_center": 0.1913
+    },
+    "wait-lift": {
+     "suspect": [
+      -0.00133,
+      0.00038
+     ],
+     "other": -0.00074,
+     "leaf of the gate": -0.00045,
+     "wrong_center": 0.2253
+    },
+    "wait-twice": {
+     "suspect": [
+      0.00028,
+      0.00042
+     ],
+     "other": 0.0009,
+     "leaf of the gate": -0.00056,
+     "wrong_center": 0.2359
+    },
+    "overlap-stay": {
+     "suspect": [
+      -0.00072,
+      0.00025
+     ],
+     "other": -0.0001,
+     "leaf of the gate": -0.0007,
+     "wrong_center": 0.203
+    },
+    "overlap-twice": {
+     "suspect": [
+      0.00053,
+      0.00032
+     ],
+     "other": -0.00022,
+     "leaf of the gate": 0.00061,
+     "wrong_center": 0.2078
+    },
+    "wait-second": {
+     "suspect": [
+      -0.00027,
+      0.00049
+     ],
+     "other": -0.00116,
+     "leaf of the gate": -0.00019,
+     "wrong_center": 0.2708
+    },
+    "early-stay": {
+     "suspect": [
+      -0.00093,
+      0.00032
+     ],
+     "other": 0.00025,
+     "leaf of the gate": 0.00043,
+     "wrong_center": 0.2032
+    },
+    "wait-flip": {
+     "suspect": [
+      -0.00055,
+      0.00042
+     ],
+     "other": -0.00035,
+     "leaf of the gate": 0.00011,
+     "wrong_center": 0.375
+    },
+    "wait-stay": {
+     "suspect": [
+      0.0003,
+      0.0004
+     ],
+     "other": 0.00038,
+     "leaf of the gate": -0.00047,
+     "wrong_center": 0.2119
+    }
+   }
+  },
+  "QB16": {
+   "suspect": "QB20",
+   "verdict": "undecided; not asked",
+   "scatter_over_shots": 1.163,
+   "readings_after_a_wait": {
+    "moved": 0.984,
+    "reads_one": 0.853,
+    "even": 0.017,
+    "ratio": 0.968
+   },
+   "pattern": {
+    "early": [
+     -8e-05,
+     0.00068
+    ],
+    "overlap": [
+     0.00131,
+     0.0006
+    ],
+    "held": [
+     0.00029,
+     0.00066
+    ]
+   },
+   "level 2": [
+    0.00132,
+    0.00082
+   ],
+   "level 2 expected": 0.00127,
+   "first pulse": [
+    -0.00075,
+    0.00066
+   ],
+   "cells": {
+    "overlap-second": {
+     "suspect": [
+      -0.00173,
+      0.00033
+     ],
+     "other": -6e-05,
+     "leaf of the gate": 0.00077,
+     "wrong_center": 0.138
+    },
+    "overlap-flip": {
+     "suspect": [
+      0.00288,
+      0.00026
+     ],
+     "other": 0.00025,
+     "leaf of the gate": 0.00103,
+     "wrong_center": 0.1146
+    },
+    "held-flip": {
+     "suspect": [
+      0.00217,
+      0.00028
+     ],
+     "other": 0.00014,
+     "leaf of the gate": 0.00165,
+     "wrong_center": 0.1126
+    },
+    "early-flip": {
+     "suspect": [
+      0.00185,
+      0.00027
+     ],
+     "other": 0.00012,
+     "leaf of the gate": 0.00133,
+     "wrong_center": 0.0877
+    },
+    "held-stay": {
+     "suspect": [
+      0.00039,
+      0.00036
+     ],
+     "other": 0.00032,
+     "leaf of the gate": 4e-05,
+     "wrong_center": 0.1353
+    },
+    "wait-lift": {
+     "suspect": [
+      -0.00251,
+      0.0007
+     ],
+     "other": -0.00044,
+     "leaf of the gate": 0.00033,
+     "wrong_center": 0.1473
+    },
+    "wait-twice": {
+     "suspect": [
+      0.00073,
+      0.00044
+     ],
+     "other": 0.0002,
+     "leaf of the gate": 0.00054,
+     "wrong_center": 0.1493
+    },
+    "overlap-stay": {
+     "suspect": [
+      8e-05,
+      0.00026
+     ],
+     "other": 1e-05,
+     "leaf of the gate": -0.00026,
+     "wrong_center": 0.1441
+    },
+    "overlap-twice": {
+     "suspect": [
+      0.00027,
+      0.00029
+     ],
+     "other": -0.00029,
+     "leaf of the gate": -0.00038,
+     "wrong_center": 0.1518
+    },
+    "wait-second": {
+     "suspect": [
+      -0.00305,
+      0.00075
+     ],
+     "other": 0.00011,
+     "leaf of the gate": 9e-05,
+     "wrong_center": 0.1595
+    },
+    "early-stay": {
+     "suspect": [
+      0.00045,
+      0.0004
+     ],
+     "other": 4e-05,
+     "leaf of the gate": -4e-05,
+     "wrong_center": 0.1369
+    },
+    "wait-flip": {
+     "suspect": [
+      0.00127,
+      0.00036
+     ],
+     "other": 3e-05,
+     "leaf of the gate": 0.00031,
+     "wrong_center": 0.1125
+    },
+    "wait-stay": {
+     "suspect": [
+      -0.00022,
+      0.00031
+     ],
+     "other": 2e-05,
+     "leaf of the gate": 0.0001,
+     "wrong_center": 0.1469
+    }
+   }
+  }
+ }
+}
