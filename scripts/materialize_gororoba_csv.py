@@ -2,8 +2,11 @@
 
 Each TOML record under ROOT/registry/data/project_csv names its CSV in
 `source_csv`, pins the bytes in `source_sha256` and `source_size_bytes`, and
-stores the content as `original_header` plus `rows`. csv.writer with
-lineterminator "\\n" reproduces those bytes. A CSV is written only when every
+stores the content as `original_header` plus `rows`. csv.writer reproduces
+those bytes in one of the renderings of DIALECTS (LF or CRLF lines, rows
+shorter than the header, a first line that is no header); a record whose
+source held other quoting, or whose rows changed after its pin, reproduces
+none and fails. A CSV is written only when every
 record naming it yields identical bytes whose sha256 and size equal the pins;
 files are staged in a temporary directory beside the target and renamed, so a
 mismatch leaves ROOT/data/csv unchanged. `--only NAME...` limits the run to
@@ -33,8 +36,28 @@ REGISTRY = Path("registry/data/project_csv")
 CSV_PREFIX = "data/csv/"
 
 
+# The renderings a record's bytes are compared with, in order: line terminator, trailing empty cells dropped from each
+# row (a source whose rows are shorter than the header), and an empty header that stood for no line. A rendering is
+# returned only when its sha256 and size equal the record's pins, so the order decides nothing between two matches.
+DIALECTS = (("\n", False, False), ("\r\n", False, False), ("\n", True, False), ("\n", True, True))
+
+
 class MaterializeError(Exception):
     """A record whose rows cannot reproduce its pinned bytes."""
+
+
+def encode(header: list[str], rows: list[list[str]], terminator: str, *, ragged: bool, headless: bool) -> bytes:
+    """header and rows as csv.writer bytes in one dialect of DIALECTS."""
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator=terminator)
+    if header or not headless:
+        writer.writerow(header)
+    for row in rows:
+        cells = list(row)
+        while ragged and cells and cells[-1] == "":
+            cells.pop()
+        writer.writerow(cells)
+    return buffer.getvalue().encode("utf-8")
 
 
 def confined(source: str) -> bool:
@@ -72,28 +95,33 @@ def render(record: dict[str, object], label: str) -> tuple[str, bytes]:
         raise MaterializeError(f"{label}: source_csv {source!r} is not a file directly under {CSV_PREFIX}")
     if not isinstance(header, list) or not isinstance(rows, list):
         raise MaterializeError(f"{label}: original_header or rows missing")
-    if not isinstance(sha256, str) or not isinstance(size, int):
+    if not isinstance(sha256, str) or not isinstance(size, int) or isinstance(size, bool):
         raise MaterializeError(f"{label}: source_sha256 or source_size_bytes missing")
-    buffer = io.StringIO(newline="")
-    writer = csv.writer(buffer, lineterminator="\n")
-    writer.writerow(header)
-    writer.writerows(rows)
-    data = buffer.getvalue().encode("utf-8")
-    digest = hashlib.sha256(data).hexdigest()
-    if digest != sha256:
-        raise MaterializeError(f"{label}: rows give sha256 {digest}, pinned {sha256}")
-    if len(data) != size:
-        raise MaterializeError(f"{label}: rows give {len(data)} bytes, pinned {size}")
-    return source, data
+    plain = ""
+    for terminator, ragged, headless in DIALECTS:
+        data = encode(header, rows, terminator, ragged=ragged, headless=headless)
+        digest = hashlib.sha256(data).hexdigest()
+        plain = plain or digest
+        if digest != sha256:
+            continue
+        if len(data) != size:
+            raise MaterializeError(f"{label}: rows give {len(data)} bytes, pinned {size}")
+        return source, data
+    raise MaterializeError(f"{label}: rows give sha256 {plain}, pinned {sha256}, in none of {len(DIALECTS)} dialects")
 
 
 def collect(root: Path, only: list[str] | None) -> dict[str, bytes]:
-    """The bytes of every selected CSV, keyed by source_csv, agreeing across records."""
+    """The bytes of every selected CSV, keyed by source_csv, agreeing across records.
+
+    A run reads every selected record before it fails, so its error holds one line for each record that reproduces no
+    pinned bytes, lacks its rows or disagrees with an earlier record.
+    """
     registry = root / REGISTRY
     if not registry.is_dir():
         raise MaterializeError(f"{registry} is not a directory")
     out: dict[str, bytes] = {}
     owner: dict[str, str] = {}
+    failures: list[str] = []
     paths = sorted(registry.rglob("*.toml"))
     selection = tuple(only) if only is not None else None
     datasets = parallel.ordered_map(load, [(str(path), selection) for path in paths])
@@ -105,18 +133,27 @@ def collect(root: Path, only: list[str] | None) -> dict[str, bytes]:
         if "rows" not in dataset:
             if only is None:
                 continue
-            raise MaterializeError(f"{path.name}: record of {source} has no rows")
+            failures.append(f"{path.name}: record of {source} has no rows")
+            continue
         label = path.name
-        source, data = render(record, label)
+        try:
+            source, data = render(record, label)
+        except MaterializeError as error:
+            failures.append(str(error))
+            continue
         if source in out and out[source] != data:
-            raise MaterializeError(f"{label} and {owner[source]} disagree on {source}")
+            failures.append(f"{label} and {owner[source]} disagree on {source}")
+            continue
         out[source] = data
         owner.setdefault(source, label)
     if only is not None:
-        found = {Path(source).stem for source in out}
+        # A name whose record failed above has its own line; a name no record carries gets this one.
+        found = {PurePosixPath(dataset["source_csv"]).stem for dataset in datasets if dataset is not None}
         missing = sorted(set(only) - found)
         if missing:
-            raise MaterializeError(f"no record for {missing}")
+            failures.append(f"no record for {missing}")
+    if failures:
+        raise MaterializeError("\n".join(failures))
     return out
 
 
@@ -135,13 +172,16 @@ def write_all(root: Path, files: dict[str, bytes]) -> None:
 
 
 def _record(
-    source: str, header: list[str], rows: list[list[str]], *, sha: str | None = None, with_rows: bool = True
+    source: str,
+    header: list[str],
+    rows: list[list[str]],
+    *,
+    sha: str | None = None,
+    with_rows: bool = True,
+    pinned: bytes | None = None,
 ) -> str:
-    buffer = io.StringIO(newline="")
-    writer = csv.writer(buffer, lineterminator="\n")
-    writer.writerow(header)
-    writer.writerows(rows)
-    data = buffer.getvalue().encode("utf-8")
+    """A record of rows whose pins are those of pinned, or of the plain rendering when pinned is None."""
+    data = pinned if pinned is not None else encode(header, rows, "\n", ragged=False, headless=False)
     digest = sha if sha is not None else hashlib.sha256(data).hexdigest()
     lines = [
         "[dataset]",
@@ -206,6 +246,72 @@ def self_test() -> int:
         _expect_failure(escape, None, "not a file directly under")
         _check(not (root / "escaped.csv").exists() and not (escape / "escaped.csv").exists())
 
+        sources = {
+            # Each source below is reproduced by one entry of DIALECTS alone, in the order of DIALECTS.
+            "plain": (["a", "b"], [["1", ""]], b"a,b\n1,\n"),
+            "crlf": (header, rows, b",1,e1\r\n1,1,e1\r\ne1,e1,-1\r\n"),
+            "blank": ([], [["1", ""], ["2", "3"]], b"\n1\n2,3\n"),
+            "ragged": (
+                ["a", "b", "c"],
+                [["# note", "", ""], ["1", "", "3"], ["4", "5", ""]],
+                b"a,b,c\n# note\n1,,3\n4,5\n",
+            ),
+            "headless": ([], [["# note", ""], ["a", "b"], ["1", "2"]], b"# note\na,b\n1,2\n"),
+        }
+        dialects = root / "dialects"
+        (dialects / REGISTRY).mkdir(parents=True)
+        for name, (head, body, pinned) in sources.items():
+            (dialects / REGISTRY / f"{name}.toml").write_text(
+                _record(f"data/csv/{name}.csv", head, body, pinned=pinned)
+            )
+        files = collect(dialects, None)
+        _check({Path(s).stem: data for s, data in files.items()} == {n: v[2] for n, v in sources.items()}, files)
+        for name, dialect in zip(("plain", "crlf", "blank", "headless"), DIALECTS, strict=True):
+            head, body, pinned = sources[name]
+            matches = [d for d in DIALECTS if encode(head, body, d[0], ragged=d[1], headless=d[2]) == pinned]
+            _check(matches == [dialect], (name, matches))
+        _expect_failure(dialects, ["plain", "absent"], "no record for")
+
+        late = root / "late"
+        (late / REGISTRY).mkdir(parents=True)
+        (late / REGISTRY / "a.toml").write_text(_record("data/csv/a.csv", ["x"], [["y"]], pinned=b"x\nz\n"))
+        (late / REGISTRY / "b.toml").write_text(_record("data/csv/t.csv", header, rows))
+        (late / REGISTRY / "c.toml").write_text(_record("data/csv/t.csv", header, [["z", "z", "z"]]))
+        (late / REGISTRY / "d.toml").write_text(_record("data/csv/n.csv", ["x"], [["y"]], with_rows=False))
+        try:
+            collect(late, ["a", "t", "n"])
+        except MaterializeError as error:
+            lines = str(error).splitlines()
+            _check([line.split(":")[0].split(" ")[0] for line in lines] == ["a.toml", "c.toml", "d.toml"], lines)
+        else:
+            raise AssertionError("accepted a failing record, a disagreement and a record without rows")
+        size = _record("data/csv/b.csv", [], [[]], pinned=b"\n").replace(
+            "source_size_bytes = 1", "source_size_bytes = true"
+        )
+        (late / REGISTRY / "e.toml").write_text(size)
+        _expect_failure(late, ["b"], "source_sha256 or source_size_bytes missing")
+        try:
+            collect(late, ["a", "absent"])
+        except MaterializeError as error:
+            _check([line.split(":")[0] for line in str(error).splitlines()] == ["a.toml", "no record for ['absent']"])
+        else:
+            raise AssertionError("accepted a failing record beside a name no record carries")
+
+        many = root / "many"
+        (many / REGISTRY).mkdir(parents=True)
+        (many / REGISTRY / "good.toml").write_text(_record("data/csv/good.csv", header, rows))
+        for name, pinned in (("quoted", b'x\n"y"\n'), ("edited", b"x\nz\n")):
+            (many / REGISTRY / f"{name}.toml").write_text(
+                _record(f"data/csv/{name}.csv", ["x"], [["y"]], pinned=pinned)
+            )
+        try:
+            collect(many, None)
+        except MaterializeError as error:
+            _check(sorted(line.split(":")[0] for line in str(error).splitlines()) == ["edited.toml", "quoted.toml"])
+        else:
+            raise AssertionError("accepted records whose bytes no dialect reproduces")
+        _check(collect(many, ["good"]) == {"data/csv/good.csv": b",1,e1\n1,1,e1\ne1,e1,-1\n"})
+
         dup = root / "dup"
         (dup / REGISTRY).mkdir(parents=True)
         (dup / REGISTRY / "x.toml").write_text(_record("data/csv/t.csv", header, rows))
@@ -229,7 +335,8 @@ def main(argv: list[str]) -> int:
         files = collect(args.root, args.only)
         write_all(args.root, files)
     except MaterializeError as error:
-        print(f"materialize_gororoba_csv: {error}", file=sys.stderr)
+        for line in str(error).splitlines():
+            print(f"materialize_gororoba_csv: {line}", file=sys.stderr)
         return 1
     for source in sorted(files):
         print(f"wrote {source} ({len(files[source])} bytes)")
