@@ -489,5 +489,5 @@ no circuits.
 
 The median falls by 33.6%. Pair three reverses the timing and all
 three candidates use more memory. The comparison omits service calls,
-queueing, actual execution, and receipt handling. It measures the
+queuing, actual execution, and receipt handling. It measures the
 probe change alone, before the later admission checks.
