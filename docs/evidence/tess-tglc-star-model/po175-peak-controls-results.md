@@ -4,7 +4,7 @@ The peak (z 4.48) stands 87 arcsec from the orbit of 2018 PO175 and passes the m
 [planted causes](PREDICTIONS-po175-peak-controls.md), [velocity, time and shape](PREDICTIONS-po175-peak-shape.md) and [ZTF images of the same dates](PREDICTIONS-po175-ztf-sector59.md).
 
 **Answer.** No body of the brightness of the peak stands there. ZTF images of the same weeks recover 60 of 60 planted bodies at r 21.7 and read noise at the place. A star residual and structure from outside the map are rejected. A chance maximum
-is the one ordinary account left, a rare one: about one map in 300 reads as high.
+is the one ordinary account left, though a rare one: about one map in 300 reads as high, and the 5 percent rule of the record rejects it.
 
 | Cause | Verdict | Evidence |
 |---|---|---|
@@ -12,11 +12,11 @@ is the one ordinary account left, a rare one: about one map in 300 reads as high
 | star residual | rejected by the rule | on 0 of 150 sites does a star, jitter or few-stars plant look like the peak |
 | structure from outside the map | rejected | 0 of 150 |
 | other static structure | undecided by the rule | structure bright at both passes 1 of 150, a bar along y 2 of 150, a bar along x 26 of 150 |
-| chance maximum | rare, and what remains | 2 of 602 source-free maps reach 4.48; over three sectors 1.0 percent, upper end 3.6 percent |
+| chance maximum | rejected by the 5 percent rule, and still what remains | 2 of 602 source-free maps reach 4.48; over three sectors 1.0 percent, upper end 3.6 percent |
 
 ## ZTF images of the same dates
 
-A body behind the peak moves with 2018 PO175 and stands at a fixed offset from it, 11.5 arcsec east and 86.3 north. The difference images of 17 nights (39 images, BTJD 2900 to 2947) stack along that path with no orbit to fit.
+A body behind the peak moves with 2018 PO175 and stands at a fixed offset from it, 11.5 arcsec east and 86.3 north. The difference images of 17 nights (39 images, BTJD 2900.8 to 2936.8) stack along that path with no orbit to fit.
 
 | Cell | Largest S |
 |---|---:|
@@ -27,7 +27,10 @@ A body behind the peak moves with 2018 PO175 and stands at a fixed offset from i
 | r 21.7 | median 9.6, 60 above |
 | r 22.1 | median 7.1, 36 above |
 
-- The peak's flux gives r 21.1 to 21.3. At two standard errors less flux a body has r 21.8 to 21.95, between the brightness where all planted bodies are found and the one where 60 percent are. Such a body stays possible, and its TESS peak would then owe half of its height to noise.
+- **How bright a body would be.** On a site with a score of zero a source needs 0.72 e/s to reach the height; the plants of the sector record scale to 0.80 to 0.83. That is TESS magnitude 20.64 to 20.80. Stars on this CCD hold 74 percent of their light in the core that the plants imitate, which makes a real source up to 0.33 mag brighter. Distant bodies are
+  0.35 to 0.75 mag fainter in r, the reddest included. Together r lies between 20.7 and 21.55. The prediction gave the narrower 21.1 to 21.3.
+- **A fainter body stays possible.** At two standard errors less flux r is 21.3 to 22.2, and at 22.1 the stack finds 60 percent of the planted bodies. The TESS peak would then owe half of its height to noise.
+- The planted bodies have g - r = 0.65. 2018 PO175 has 1.14 with an error of 0.28, for which the stack is about 0.12 mag shallower.
 - Z-1, Z-2 and Z-3 hold.
 - One image failed to arrive (HTTP 503) and a first null ran on 38 images. It was fetched, and the null, the control and the planted bodies were run again on all 39 before the target cell was opened.
 
@@ -45,7 +48,9 @@ A body behind the peak moves with 2018 PO175 and stands at a fixed offset from i
 | bar along y | 150 | 2 | 0.004 to 0.047 | rejected, at the limit |
 | bar along x | 31 | 26 | 0.121 to 0.242 | undecided |
 
-- **A star plant rarely makes a peak at all.** On 108 of 150 sites no flux does, since the background filter takes the plant out. The rejection of star and jitter rests on that as well as on the reading: among the sites that reach the height alone, 0 of 42 and 0 of 39 leave an upper end of 0.08 and 0.09.
+- **A star plant rarely makes a peak at all.** On 108 of 150 sites no flux does, since the background filter takes a bright plant out. The rejection of star and jitter rests on that as well as on the reading: among the sites that reach the height alone, 0 of 42 and 0 of 39 leave an upper end of 0.08 and 0.09, which would not reject them.
+- **The site rule prefers places with a negative score.** Three flags need a positive score, so 135 of 261 sites below zero read quiet and 40 of 259 above. On the 44 planted sites above zero star and jitter reach the height on 22 and 20, again none like the peak.
+- **Few stars cannot reach it by construction.** The filter clips each bin at 1.345 of its noise, so 21 bright bins of 171 give a raw score of at most 2.56, about z 3.4.
 - **The bar along x needs an unlikely source.** The 26 sites like the peak take 208 to 348 e/s for each of its sources, about 300 times the flux of a moving source with the same peak. The rule sets no limit on flux, so the verdict stays undecided.
 - **A fault in the first run.** Its flux search gave up 26 sites whose z had passed the height at the last doubling, and rejected static structure for that reason. The addendum of the prediction records it. The search now closes every crossing, and the verdict changed as predicted (K-11).
 
@@ -65,37 +70,48 @@ K-10 bounds the bodies from above, by known bodies at perihelion brightness and 
 
 ## What velocity, time and shape add
 
-A map keeps one number. The record argued that in Gaussian noise that number holds everything, so that the fading with velocity, the share of each time bin and the blur cannot tell a source from a chance maximum of the same height. **The data refute it for two of seven readings.**
+A map keeps one number. In Gaussian noise that number holds everything a steady source of known motion can show, so the fading with velocity, the share of each time bin and the blur could not tell a source from a chance maximum of the same height. The test pairs 52 chance maxima one to one with planted sources of like height, planted with the blur of
+the filter (0.80 px) and with that of real stars (0.69 px).
 
-| Reading | Median, 52 chance maxima | Median, planted sources of like height | Area (0.39 to 0.61 without a difference) | The peak |
-|---|---:|---:|---:|---:|
-| drift where the score is highest, px | 0.5 | 0.5 | 0.49 | 1.0 |
-| z gained by it | 0.01 | 0.06 | 0.48 | 0.13 |
-| height lost at 2 px of drift | 0.56 | 0.57 | 0.56 | 0.40 |
-| scatter of the time bins | 1.90 | 1.59 | **0.26** | 1.85 |
-| scatter of six segments | 1.33 | 1.18 | 0.46 | 1.39 |
-| misfit of a Gaussian blur | 0.19 | 0.23 | 0.61 | 0.12 |
-| width of the blur, px | 1.05 | 0.85 | **0.24** | 1.3 |
+| Reading | Median, chance | Median, planted at 0.69 px | Area at 0.69 px | Area at 0.80 px | The peak |
+|---|---:|---:|---:|---:|---:|
+| drift where the score is highest, px | 0.5 | 0.0 | 0.42 | 0.48 | 1.0 |
+| z gained by it | 0.01 | 0.00 | 0.45 | 0.48 | 0.13 |
+| height lost at 2 px of drift | 0.58 | 0.62 | 0.62 | 0.51 | 0.42 |
+| scatter of the time bins | 0.89 | 0.93 | 0.60 | 0.57 | 0.91 |
+| scatter of six segments | 0.60 | 0.66 | 0.53 | 0.55 | 0.69 |
+| misfit of a Gaussian blur | 0.19 | 0.23 | 0.64 | 0.60 | 0.13 |
+| width of the blur, px | 1.00 | 0.80 | **0.19** | **0.29** | 1.25 |
 
-- **Width and bin scatter carry evidence that the height does not.** Chance maxima are wider than sources and sit where the bins scatter more. The second is partly a property of the place: hypothesis, a noisier patch of sky makes more high maxima.
-- **Velocity adds nothing here.** The peak is highest within 1 px of the assumed motion at the ends of the sector, and so are chance maxima.
-- **The peak is no point source by its shape.** It is wider than all 54 planted sources of z 4.2 to 4.8 and fades less than 98 percent of them (exploratory: the bins of height were chosen after the run). This agrees with the ZTF reading.
-- H-1 fails for two readings. H-2 fails: the peak lies inside both samples on three of seven. H-3 fails, since its misfit is as rare as its height.
+An area of 0.39 to 0.61 is no difference.
+
+- **The width of the blur carries evidence that the height does not.** Chance maxima are broader than sources at either blur, so the noise of these maps is not that of independent pixels. With the blur of stars the fading and the misfit, which measure the same thing, leave the band by a little as well.
+- **Velocity and time bins add nothing to the height.** This is what the argument predicts.
+- **The peak is broader than a point source.** It is as wide as or wider than all 57 planted sources of its height (z 4.2 to 4.8) at 0.69 px and all 54 at 0.80 px (H-6). Among chance maxima it stands at the 88th percentile. This agrees with ZTF and does not rest on it.
+- **A first run overstated this.** It divided the scatter of the bins by the square of the controls' spread. A cut on z selects maps with a small spread, so the scatter seemed to separate the two (0.26). A review found it. The repaired readings use the same maps, so they are a repair and no fresh test.
+
+| ID | Predicted | Verdict |
+|---|---|---|
+| H-1 | all seven areas between 0.35 and 0.65 | fails, on the width |
+| H-2 | the peak inside the central 95 percent of both samples on six or seven readings | fails |
+| H-3 | the height is the one rare quantity | fails: the blur fits a Gaussian better than any of the 52 chance maxima |
+| H-4 | both scatters inside the band | holds |
+| H-5 | the width outside it, and star-like plants no wider | holds |
+| H-6 | the peak at least as wide as 95 percent of plants of its height | holds |
 
 ## The three sectors together
 
-At its own place 2018 PO175 reads z 2.66, 2.79 and 2.00 in sectors 59, 73 and 86. The sum over the square root of three is 4.29. Of 43,962,340 triples of source-free maps 1,329 reach it, a share of 3.0e-5 (J-1 and J-2 hold). The single sectors reach their values with chances of
-0.012, less than 0.005 and 0.027. The combined score uses the place the orbit gives and no map rule, so the displaced peak of sector 59 does not enter.
+At its own place 2018 PO175 reads z 2.66, 2.79 and 2.00 in sectors 59, 73 and 86. The sum over the square root of three is 4.29. Of 43,962,340 triples of source-free maps 1,329 reach it, a share of 3.0e-5 (J-1 and J-2 hold). The single sectors reach their values on
+5 of 430, 0 of 194 and 14 of 527 maps. The combined score uses the place the orbit gives and no map rule, so the displaced peak of sector 59 does not enter.
 
 ## What these runs did not ask
 
-- Whether width and bin scatter, added to the height in one score fixed in advance, lower the false-pass rate of the map rule. The two areas say they can. It needs new source-free maps.
-- Whether maxima cluster in noisy patches, so that a local noise estimate would remove the excess scatter.
+- Whether the width of the blur, added to the height in one score fixed in advance, lowers the false-pass rate of the map rule. The areas say it can. It needs new source-free maps.
 - What makes the largest null maximum, z 5.57 at the center (624, 24) of 59-1-4. "Source-free" is an assumption there.
 
 ## Limits
 
-- The ZTF search covers motions within 2.9 arcsec per day of that of 2018 PO175 on each axis and 14 arcsec about the place.
-- The 150 sites share sky and controls, so their intervals are somewhat narrow. Two causes stand at the limit of 2 of 150.
+- The ZTF search covers motions within 2.9 arcsec per day of that of 2018 PO175 on each axis and 14 arcsec about the place. A body much nearer than 30 au moves otherwise.
+- The 150 sites share sky and controls, so their intervals are somewhat narrow. Two causes stand at the limit of 2 of 150. The 602 maps of the chance count share sky as well.
 - A cause that gives half of the height, with noise for the rest, is not planted.
 - The triples reuse 1,151 maps, so their share has the precision of those maps and not of 44 million trials.

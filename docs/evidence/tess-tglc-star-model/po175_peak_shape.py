@@ -27,7 +27,7 @@ import po175_sector as ps  # noqa: E402
 
 LEAST_Z = 3.5
 PLANT_FLUX = 0.55  # e/s: heights of 3.5 to 4.5 are common to plants and chance maxima
-# Sigma of the planted blur in px: the filter's own, and the median core of 54 isolated stars on 59-1-4.
+# Sigma of the planted blur in px: the filter's own, and about that of the stars on 59-1-4 (star-blur.json: 0.71).
 BLURS = (0.80, 0.69)
 END_AXIS = np.arange(-4.0, 4.01, 0.5)  # px of drift at either end of the sector
 FADE_RING = 2.0

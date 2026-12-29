@@ -60,7 +60,7 @@ whose spread is small. The readings are redone on the same maps. This is a repai
 
 - The two dispersions carry no spread of the controls. Scores have the controls' mean taken off.
 - Each planted source is paired once.
-- Every map is planted, half with the filter's blur (sigma 0.80 px) and half with the blur of real stars. The median core of 54 isolated stars on 59-1-4 has sigma 0.69 px, and the Gaussian core holds 79 percent of their light.
+- Every map is planted, half with the filter's blur (sigma 0.80 px) and half with the blur of real stars. The median core of 54 isolated stars on 59-1-4 has sigma 0.69 px, and the Gaussian core holds 79 percent of their light. (The recorded fit, star-blur.json, gives 0.71 px and 74 percent.)
 
 | ID | Predicted | Against it |
 |---|---|---|
