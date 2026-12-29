@@ -83,6 +83,8 @@ found two misstatements, both corrected: the column variances of the weighted pr
 | 7 | opencode | The handbook gives shares by strap type, not by layer | Kept: the sentence says the handbook gives no separate share for layer M1 |
 | 8 | A sweep for stale text | Three records still call the cause of the sector 59 bias open | Fixed: one pointer sentence in each |
 
+| 9 | Codex hosted round on 889b546a8, one thread | The pointer in detector-falsification.md says the tables refute a field-wide surface; PG-5 fits a quadratic only | Fixed: narrowed to the quadratic surface, with higher orders named as untested; thread resolved |
+
 The free pair returned one report: the first seat's variant had no route and its fallback ran.
 
 ## Checks on the head
