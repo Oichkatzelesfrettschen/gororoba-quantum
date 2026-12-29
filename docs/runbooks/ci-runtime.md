@@ -519,6 +519,15 @@ cancelled after its checkout; the final head passed every job in run
 With the shards, the slowest pytest step was 256 s, on an EPYC 7763
 (calibration 1.06 s, budget factor 1.92), against the 8-minute limit.
 
+By 2026-12-29 the core shard outgrew that limit on the same processor
+model, with 6952 tests in the run that timed out: it took 219 s on an EPYC 9V45 (calibration
+0.49 s) and 312 s on an EPYC 9V74 (0.80 s), and on an EPYC 7763 (1.04 s)
+it reached 99 percent of its tests 467 s after its workers started, where
+the step limit ended it. Progress was linear, with a largest gap of 50 s
+between two progress lines. The step limit of the two shards is 12
+minutes and the job limit 16. A core shard that nears 10 minutes on that
+model is the point to add a third shard.
+
 On the x64 runners one copy per CPU runs 1.6 to 1.9 times slower than a
 single copy (four vCPUs on SMT siblings), and the single-copy calibration
 still tracks the suite. The arm runners do not slow under load (1.10 s and

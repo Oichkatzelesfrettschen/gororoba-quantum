@@ -1,0 +1,35 @@
+median (5 and 95 percent) throughout
+tracks: 3000 orbits, gap 0.243 (0.092 to 0.396) px, largest 1.052
+tracks: response over that of the nearest member 1.001 (0.953 to 1.053), least 0.904
+tracks, all: formula at the gap 0.977, the unrounded nearest member 0.988, a body on a member 0.888, and over that the path of the nearest member 0.991 and the whole read 1.001 (medians of 3000), 1.001 as a ratio of sums
+tracks, at least 0.5 px: formula at the gap 0.862, the unrounded nearest member 0.929, a body on a member 0.896, and over that the path of the nearest member 1.020 and the whole read 1.020 (medians of 34), 1.014 as a ratio of sums
+bodies, 0.26 e/s: score between over score on the member 0.994 (0.935 to 1.069), summed scores 0.997
+bodies, 0.40 e/s: score between over score on the member 0.991 (0.944 to 1.092), summed scores 1.000
+bodies, 0.50 e/s: score between over score on the member 0.992 (0.946 to 1.101), summed scores 1.001
+bodies, 0.60 e/s: score between over score on the member 0.998 (0.946 to 1.123), summed scores 1.004
+bodies, 0.70 e/s: score between over score on the member 1.002 (0.942 to 1.114), summed scores 1.004
+bodies, 0.80 e/s: score between over score on the member 0.999 (0.950 to 1.107), summed scores 1.007
+bodies-0.26: gap 0.220 (0.111 to 0.377) px, summed gain between over on members 0.990, found 9 and 6 of 48, rate over places 0.19 with a standard error of 0.08
+bodies-0.26: pairs that agree 43, places that recover all 1 of 16, none (16, 0), (0, 16), (16, 16), (16, -16), (-16, 16), (-16, -16), (-16, 8), (-16, -8), (8, 16), (-8, 16), (-8, -16); rows above the family's place 1 of 21, below 6 of 21
+bodies-0.4: gap 0.220 (0.111 to 0.377) px, summed gain between over on members 1.001, found 23 and 23 of 48, rate over places 0.48 with a standard error of 0.12
+bodies-0.4: pairs that agree 48, places that recover all 6 of 16, none (16, 16), (16, -16), (-16, 16), (-16, -16), (-16, 8), (8, 16), (-8, 16); rows above the family's place 5 of 21, below 13 of 21
+bodies-0.5: gap 0.220 (0.111 to 0.377) px, summed gain between over on members 1.001, found 31 and 32 of 48, rate over places 0.65 with a standard error of 0.10
+bodies-0.5: pairs that agree 47, places that recover all 8 of 16, none (16, 16), (-16, 16), (-16, -16); rows above the family's place 11 of 21, below 14 of 21
+bodies-0.6: gap 0.220 (0.111 to 0.377) px, summed gain between over on members 1.006, found 39 and 40 of 48, rate over places 0.81 with a standard error of 0.09
+bodies-0.6: pairs that agree 47, places that recover all 11 of 16, none (16, 16), (-16, 16); rows above the family's place 13 of 21, below 20 of 21
+bodies-0.7: gap 0.220 (0.111 to 0.377) px, summed gain between over on members 1.006, found 45 and 44 of 48, rate over places 0.94 with a standard error of 0.06
+bodies-0.7: pairs that agree 47, places that recover all 15 of 16, none (16, 16); rows above the family's place 18 of 21, below 21 of 21
+bodies-0.8: gap 0.220 (0.111 to 0.377) px, summed gain between over on members 1.010, found 45 and 45 of 48, rate over places 0.94 with a standard error of 0.06
+bodies-0.8: pairs that agree 48, places that recover all 15 of 16, none (16, 16); rows above the family's place 18 of 21, below 21 of 21
+tail-0.5: gap 0.615 (0.511 to 0.892) px, summed gain between over on members 1.033, found 24 and 25 of 34, rate over places 0.69 with a standard error of 0.11
+tail-0.5: pairs that agree 31, places that recover all 10 of 16, none (16, 16), (-16, 16), (-16, 8), (-8, 16); rows above the family's place 6 of 14, below 12 of 14
+thinned to 0.00 px: nearest 0.000 (0.000 to 0.000) px, score over the full family's 1.000 (1.000 to 1.000), from the tracks 1.000 (1.000 to 1.000), formula at that gap 1.000 (1.000 to 1.000), found 41 of 48
+thinned to 0.25 px: nearest 0.280 (0.250 to 0.374) px, score over the full family's 0.999 (0.997 to 1.003), from the tracks 1.000 (0.998 to 1.000), formula at that gap 0.970 (0.947 to 0.976), found 41 of 48
+thinned to 0.50 px: nearest 0.509 (0.500 to 0.538) px, score over the full family's 0.997 (0.991 to 1.003), from the tracks 0.998 (0.995 to 1.000), formula at that gap 0.904 (0.893 to 0.907), found 41 of 48
+thinned to 0.75 px: nearest 0.755 (0.750 to 0.782) px, score over the full family's 0.998 (0.968 to 1.003), from the tracks 0.994 (0.989 to 1.000), formula at that gap 0.800 (0.788 to 0.803), found 41 of 48
+thinned to 1.00 px: nearest 1.002 (1.000 to 1.023) px, score over the full family's 0.996 (0.924 to 1.001), from the tracks 0.988 (0.983 to 0.995), formula at that gap 0.676 (0.664 to 0.677), found 40 of 48
+shifted to 0.00 px: nearest 0.000 (0.000 to 0.000) px, score over the full family's 1.000 (1.000 to 1.000), from the tracks 1.000 (1.000 to 1.000), formula at that gap 1.000 (1.000 to 1.000), found 43 of 48, summed gain over the full family's 1.000
+shifted to 0.25 px: nearest 0.272 (0.250 to 0.332) px, score over the full family's 1.000 (1.000 to 1.000), from the tracks 1.000 (0.998 to 1.000), formula at that gap 0.972 (0.958 to 0.976), found 43 of 48, summed gain over the full family's 1.000
+shifted to 0.50 px: nearest 0.506 (0.500 to 0.510) px, score over the full family's 1.000 (0.996 to 1.000), from the tracks 0.997 (0.994 to 1.000), formula at that gap 0.905 (0.903 to 0.907), found 43 of 48, summed gain over the full family's 0.999
+shifted to 0.75 px: nearest 0.750 (0.750 to 0.758) px, score over the full family's 1.000 (0.948 to 1.000), from the tracks 0.990 (0.984 to 0.995), formula at that gap 0.803 (0.799 to 0.803), found 43 of 48, summed gain over the full family's 0.986
+shifted to 1.00 px: nearest 1.003 (1.000 to 1.013) px, score over the full family's 0.958 (0.872 to 1.000), from the tracks 0.961 (0.946 to 0.975), formula at that gap 0.675 (0.670 to 0.677), found 39 of 48, summed gain over the full family's 0.934

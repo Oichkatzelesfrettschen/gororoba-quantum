@@ -194,3 +194,94 @@ repetition delay and a 10 second execution option. Each block retains
 establishes client encoding only. The live runner groups equal-shot
 static programs together. It cannot guarantee eight sequential
 settled jobs under a shared reservation for this design.
+
+## Four-depth sequential acquisition
+
+The separate [series runner](../../../gororoba_quantum/kingston_series.py)
+binds one manifest and its QPY bank by digest. The input directory stays
+with the private acquisition case. Each of eight windows adds four
+one-CZ programs to the 138-program design. Each has 74 echo, 50 angle
+and 18 probe programs, all at 512 shots. Total exposure is 581,632 shots.
+Five echo placements measure changes in their own contrasts. Only the
+53–39 replica supplies the primary signed probe.
+
+From the repository root, with the [pinned interpreter and thread limits](../../runbooks/python-style-and-libraries.md#sequential-kingston-client),
+prepare a read-only record using the default account.
+
+```sh
+"$PYTHON" -B -W error gororoba_quantum/kingston_series.py \
+  --kingston-series "$DESIGN" --out "$PRIVATE_OUTPUT" \
+  --max-execution-seconds 10 --max-total-execution-seconds 80 --reserve-seconds 60
+```
+
+A submission requires a separate approved written case. Use
+`scripts/approved_run.sh` with the same arguments, `--kingston-series`
+first, adding `--reviewed-record` and `--reviewed-sha256` for the exact
+approved dry directory and lowercase record digest. The wrapper check
+is `"$PYTHON" -B -W error kingston_series.py --check-case` from
+`gororoba_quantum/` with RUN supplied by the wrapper. Use absolute
+private input and output directories. The wrapper creates a second
+binding record. The fresh plan must match both records in calibration,
+used target values, circuit bank, exposure, code and dependencies.
+
+One account lock spans the series. Refuse queued or running jobs on
+the active instance at every quota read. Before sending, reserve ten seconds
+for every outstanding window and keep sixty seconds free. Require at
+least 140 seconds initially. Each settled charge plus the prior charges
+and outstanding ceilings must fit eighty seconds. A service charge
+above the requested limit stops later jobs. The client cannot reverse
+a charge or exclude other hosts, aliases, lock directories or clients
+that bypass the wrapper.
+
+The first attempt spends both approvals and creates a persistent
+`ibm-kingston-reserved.json` in the lock directory. The record stores
+the recovery tags before each send and the identifier on acceptance.
+Read back each job independently, preserve the raw register strings
+and metrics, verify the final bill and health, then refresh quota.
+Require a remaining-time debit at least as large as the settled charge.
+A lagging debit or simultaneous rolling credit can stop the case.
+Check actual initialization and delay, measurement level, scheduler
+timing and calibration at job start and both chunk endpoints. Wait
+15 seconds after the immediate quota check before refreshing the next target. Seven such waits
+provide 105 seconds of pacing outside the QPU charge estimate.
+After eight settlements, record timing eligibility separately. A gap
+failure withholds time inference. Only the successful final wrapper
+check releases a settled reservation.
+A failed or interrupted series leaves the reservation in place. On
+exit 4 or 5, never retry. Under the same account lock, reconcile each
+attempt by exact run and batch tags, returned inputs, raw data and
+final usage. Retain the evidence. Leave an ambiguous reservation in
+place. After reconciliation an operator can archive the marker under
+a unique name. Keep every consumption marker. A new acquisition needs
+its own case.
+
+The [window checks](../../../gororoba_quantum/kingston_windows.py)
+use the worst single assignment cell's eight-window probability of
+missing 461 correct shots under fixed independent errors. Above 5%
+the plan stops. The four-depth case also requires the union bound
+across all 144 cells and eight windows to stay at or below 5%. Measured controls must all pass in every window. Require
+one complete scalar chunk per job, each lasting 2.60 to 10 seconds,
+chronological job lifetimes and calibration age at most two hours.
+The midpoint span must reach 60 seconds, each width at most a tenth
+of that span and each gap at most half of it.
+
+Retain at least 384 partner shots per axis and magnitude at least
+0.65 per vector. Remove the ideal sign (−1)^(bit × depth). For 128
+conditional axes the independent bounded-shot radius per axis is
+`sqrt(2 log(256/0.05)/kept)`. Combine each pair in quadrature and
+take the arcsine after dividing by the measured magnitude. For angular
+errors a0, a1, a4 and a16, the shared baseline gives a branch tolerance
+of a1 + (3a0 + a4)/4 and a long residual tolerance of 3a0 + 4a4 + a16.
+Ambiguous or inconsistent branches withhold the interval. A passing
+diagnostic still withholds physical sign and persistence pending
+readout-bias qualification. An incomplete series cannot measure the
+specified time contrast.
+
+Runtime 0.51.0 drops scheduler and stretch settings when decoding
+executor inputs. The runner checks the v2.0 options on the SDK's job
+response before decoding that same response into circuits. A schema
+change stops the series. The [review record](../../archive/reviews/kingston-series/record.md)
+lists receipt mutations and limits. Final release verifies the
+completion digest, archived file hashes, metrics, control evidence
+and debit in each window. A changed or missing record keeps the
+reservation in place.
