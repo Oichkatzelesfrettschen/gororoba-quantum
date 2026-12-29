@@ -54,7 +54,7 @@ The revalidation measured these SHA256 values for the three Markdown files:
 | File | SHA256 |
 | --- | --- |
 | Design | `96eeb473ad50cb1e6f7eaa51407d16d532e06bbbdc72f699760120b5010be948` |
-| Evidence overview | `9b0782599fb991cd60481058aac588f9a3796a8576edac2bb1569b84024d851c` |
+| Evidence overview | `432fa77e89441faa871e9267966669e1177d33d482648e48075362f50b82e954` |
 | QX report | `881195d241e6f188efdafb1c59fed1226ff0c3f4bcd6b07c80b78f95e2048b96` |
 
 The original receipt-bound source observations and QX evidence retain these
@@ -62,7 +62,7 @@ hashes:
 
 | Artifact | SHA256 |
 | --- | --- |
-| [Datasource connectivity](datasource-connectivity.json) | `e75c730b90283ec24d6829365e7fc28190299c7324f2defa7ee593d470b2831d` |
+| [Datasource connectivity](datasource-connectivity.json) | `19f695aac7392c69881481b23c1b326ae0e3ada0124f909da3ca07a50be44f09` |
 | [Usage observation](usage-observation.json) | `bb32387fb3fd779f565c421b70ad557fecb0b3c26755d8c65b7a2327c700626c` |
 | [QX conformance](../../../results/quantum_inspire/runs/2026-10-27T162203Z-projector-geometry-qx/conformance.json) | `ceb6efcf570c43a6e772254716119fa8f555d20279832acd5a9d5968ffbc9c62` |
 | [QX results](../../../results/quantum_inspire/runs/2026-10-27T162203Z-projector-geometry-qx/results.json) | `a0929b26fa2899f2386ee99eccf1226db30c8cd4731dca4de752e1fabf62d3c4` |
