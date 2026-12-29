@@ -367,7 +367,7 @@ def judge(out: Path) -> dict[str, Any]:
     bar = float(null.max())
     found = {str(m): float(np.mean([r["S"] > bar for r in planted if r["r"] == m])) for m in MAGNITUDES}
     deep = [m for m in MAGNITUDES if found[str(m)] >= 0.95]
-    p = zs.tail_probability(null, target["S"])
+    p = min(zs.tail_probability(null, target["S"]), 1.0)  # the fitted tail starts at the median
     if control <= bar:
         verdict = "no reading: the control is missed"
     elif target["S"] > bar and p <= P_LIMIT and min(target["halves"]) >= 2.5:
