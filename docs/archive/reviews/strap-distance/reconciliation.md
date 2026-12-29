@@ -9,7 +9,7 @@ Tier T3. The prediction file keeps the bytes of 0cf3c484d; a miscount in it is c
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | `ruff format` and `ruff check` fail on strap_distance.py (long lines, an unused name, zip handles left open); the lint lane does not list the file | Fixed: formatted, the handles closed in a `with` |
+| 1 | `ruff format` and `ruff check` fail on strap_distance.py (long lines, an unused name, zip handles left open); the lint lane does not list the file | Fixed: formatted, the handles closed in a `with`, and the file listed in the lint lane of `ci/pr_checks.sh` |
 | 2 | The self-test accepts `any` for `all` in both clauses of `score`, a dropped `abs`, a neighborhood of 0, the maximum for the median over bins, one column for the median over columns, and moved thresholds; `window_rows` is untested; `score` trusts the stored bias | Fixed: cases with two windows per clause, negative and near-limit shares, uneven bins, a spiked column, a wing, the level at its limit, a synthetic field through `window_rows`, and `score` recomputes the bias. Seventeen mutants fail the self-test: the six named, `HIGH_LEVEL` 35, `QUIET` 0.07, `VISIBLE` (0.01, 0.25), `DISTANCE` 7.7, `BIAS` 0.45, the window one bin late, the first distance for the least, the collateral offset by one, a bin before the gap scored, the band without its upper limit, the level limit exclusive |
 | 3 | Two figures do not tie: 17.3 for 17.05, 0.036 for 0.035 | Fixed |
 | 4 | 468 of 2048 columns lie within 7.5 of a listed column, where the prediction says 486; the two windows of sector 12 share two bins and are one draw | Fixed in the results; the prediction keeps its bytes |
@@ -19,3 +19,24 @@ Tier T3. The prediction file keeps the bytes of 0cf3c484d; a miscount in it is c
 Confirmed by the reader: the prediction file is unchanged since 0cf3c484d and the constants match it; `STRAPS`
 equals the 116 entries of Table A.3; `window_rows` matches the windows of `bin_order.py`; the derivation of 7.5
 columns holds against the sector 59 records, with -0.66 left at 7.96 columns.
+
+## opencode-go deepseek-v4.1-flash (high) on 5a83e79c8, "fix first"
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The self-test accepts the least bin for the median over bins, the mean and 24 columns for the level, `>=` for `>` in the clear mask, and inclusive limits | Fixed: a bin at zero among three, a level stepped at column 12, one bright level column, a column exactly four from a strap, and shares 0.0001 either side of 0.02 and 0.15. With those, 27 mutants fail: the 17 above and the least and the largest bin, 24 level columns, the mean level, `>=` in the mask, the neighborhood at 0, `VISIBLE` (0.021, 0.15) and (0.02, 0.149), `QUIET` 0.011, the science check removed. Kept: an inclusive against a strict limit differs on one float value and has no case |
+| 2 | The lint and types lanes do not list the script, and no gate runs its self-test or replays | Fixed: the lint lane lists it, and `tests/test_tess_strap_distance.py` runs the self-test and the three replays in the tests lane. Kept: the script carries no annotations and stays out of the types lane, like `post_gap_patches.py` beside it |
+| 3 | `PATTERN` changed after 0cf3c484d, from columns of the profile (34, ...) to columns of the square (74, ...) | Recorded here: the two name the same six columns of a profile that starts at column 40, the prediction states the square columns, and the verdict of SD-3 is the same under both |
+| 4 | `placement` omits the reader's science-pixel check; `frame` omits the digest, camera and CCD checks of sector 39 | Fixed: the science-pixel check. Kept: the digests, as the results say |
+| 5 | The 486 of the prediction is not explained by the sensor columns; three windows give one in 84 | Fixed: the results state the two printed figures and the corrected ones |
+| 6 | At a distance of exactly 7.5 the rounding of the patch center decides whether the wing is inside | Kept: no scored window lies at the tie (the nearest are 5.24 and 23.63) |
+
+Confirmed by the reader: the bytes of the prediction and its thresholds, the 116 strap columns, the pairing of
+windows and common parts, every figure of the results against the records, the labels of the post hoc readings, and
+the unchanged record of a two-sided bin.
+
+## Joined commit
+
+The tests lane of the first head failed `tests/test_tess_box_efficiency.py::test_the_retained_table` on one host and
+passed on another. Each residual by distance in that table is a count less a quarter of the total (39.5, 15.75,
+57.75), so one decimal rounds a tie. The generator writes two decimals; the test passes on both hosts.

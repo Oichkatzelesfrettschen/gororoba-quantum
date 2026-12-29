@@ -40,6 +40,8 @@ sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
 
 import bin_order  # noqa: E402
 
+from tess.primitives import on_science_pixels  # noqa: E402
+
 # Table A.3: each strap group holds three pairs of adjacent columns four columns apart.
 PAIRS = (0, 1, 4, 5, 8, 9)
 M2_GROUPS = (77, 205, 333, 461, 589, 717, 845, 973, 1067, 1195, 1323, 1451, 1579, 1707, 1835, 1963)
@@ -114,7 +116,9 @@ def placement(corners, size, crop_origin=None):
     if crop_origin is not None:
         x0, y0 = crop_origin[0] - int(low[0]), crop_origin[1] - int(low[1])
         require(0 <= x0 <= width - size and 0 <= y0 <= height - size, "crop origin outside the tiles")
-    return (int(low[0] + x0), int(low[1] + y0)), (int(offsets[0][0] - x0), int(offsets[0][1] - y0))
+    left, bottom = int(low[0] + x0), int(low[1] + y0)
+    require(on_science_pixels(left, bottom, size), "the square leaves the science pixels")
+    return (left, bottom), (int(offsets[0][0] - x0), int(offsets[0][1] - y0))
 
 
 def tile_frame(archives, members, corner_of):
@@ -471,6 +475,27 @@ def self_test():
     refused(
         lambda: raw_share(profile(1492, two, 0.08) | {"first_column": 80}), "a pattern outside the profile was accepted"
     )
+    # The sector statistic is the median over bins, where the least or the largest bin would decide otherwise.
+    low = raw_share(profile(1492, three, {"0": 0.08, "3": 0.0, "5": 0.08}))
+    require(low["SD-2"] == "holds" and abs(low["median_share"] - 0.08) < 0.004, "the least bin decides the sector")
+    # The level is the median of the first 25 columns: 12 at 400 and 13 at 440 give 440, and 24 columns give 420.
+    stepped = profile(1492, {"0": 400.0}, 0.0)
+    stepped["bins"]["0"]["raw_columns"][12:25] = [440.0] * 13
+    require(raw_share(stepped)["bins"]["0"]["level"] == 440.0, "the level is taken over other columns")
+    bright = profile(1492, {"0": 400.0}, 0.08)
+    bright["bins"]["0"]["raw_columns"][3] = 9e5
+    require(raw_share(bright)["bins"]["0"]["level"] == 400.0, "one bright column moves the level")
+    # A column exactly NEIGHBORHOOD from a strap stays out of the line; the next one enters it.
+    edge = profile(1492, two, 0.08)
+    at_four = [k for k in range(61) if strap_distance(science_column(1492, 40 + k))[0] == 4]
+    require(len(at_four) >= 2, "control: no column lies four from a strap")
+    for entry in (edge["bins"]["0"], edge["bins"]["3"]):
+        for k in at_four:
+            entry["raw_columns"][k] += 4000.0
+    require(abs(raw_share(edge)["median_share"] - 0.08) < 0.004, "a column four from a strap enters the line")
+    for share, verdict in ((0.0199, "fails"), (0.0201, "holds"), (0.1499, "holds"), (0.1501, "fails")):
+        require(raw_share(profile(1492, two, share))["SD-2"] == verdict, f"the band limit near {share} sits elsewhere")
+    refused(lambda: placement([[1, 1], [85, 1], [1, 85], [85, 85]], 140), "a square off the science pixels")
     print("self-test passed")
 
 

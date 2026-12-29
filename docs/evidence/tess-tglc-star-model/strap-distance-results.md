@@ -41,11 +41,12 @@ part inside the segment is -0.70.
 - **The distance rule fails on the blind windows.** Two of the three ED138 windows with a bias lie beside a listed
   column by the recorded statistic and one lies 23.6 columns from the nearest. The two windows of sector 12 are
   one draw: the first is near only through the two bins it shares with the second. A column drawn at random lies
-  within 7.5 of a listed column with probability 468 of 2048, or 0.23 (the prediction record's 486 and 0.24
-  count the eight sensor columns wrongly), so one near draw and one far draw is what chance gives. The ED138
-  common parts
-  (-0.53 to -1.02) therefore have another cause than a strap column inside the patch, or are fluctuations of
-  their controls: -0.53 stands against controls that reach -0.40.
+  within 7.5 of a listed column with probability 468 of 2048, or 0.23 (the prediction record prints 486 and
+  0.24, and one time in 70 for three windows where 0.23 gives one in 84), so one near draw and one far draw is
+  what chance gives. The common part of sector 66 (-0.53, against controls that reach -0.40) has another cause
+  than a strap column inside the patch, or is a fluctuation of its controls. The second window of sector 12
+  (-1.02, 2.01 columns from column 1844) stays undecided: the reading allows it and chance gives it one time
+  in four.
 - **A track on a listed column shows no bias in sector 104.** Read after the fact, two conditions of the reading
   are absent there, and neither was part of the prediction: the track of sector 104 moves along the unit vector
   (0.78, -0.62), so its offset tracks, displaced by up to 48 pixels along the normal, lie up to 30 columns from
@@ -65,9 +66,10 @@ part inside the segment is -0.70.
   of `tno2_forced_recovery.py` gives at the first bin after the largest gap of sectors 19, 59 and 73 (384.50,
   967.85, 1498.43).
 - `strap_distance.py --self-test` rejects a bias beyond the distance, a quiet window near a strap, a record under
-  another threshold, a strap without excess, a low level scored, and a pattern where no strap is listed. Seventeen
+  another threshold, a strap without excess, a low level scored, and a pattern where no strap is listed. Twenty-seven
   one-line mutants of the script (each threshold moved, `all` for `any`, the median for one bin or one column,
   the window shifted by a bin, the collateral offset by one) each fail it; the list is in the review record.
+  `tests/test_tess_strap_distance.py` runs the self-test and the three replays in the tests lane.
 - The ED138 inputs were read in place on the workstation; their digests were not checked in this run.
 
 ## Exploratory, below the committed level
