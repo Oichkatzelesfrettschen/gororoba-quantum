@@ -1,4 +1,4 @@
-"""The strap distance study: its self-test and the replay of its three retained verdict records."""
+"""The strap distance and fresh field studies: their self-tests and the replay of the retained verdict records."""
 
 import importlib.util
 import json
@@ -24,6 +24,16 @@ def study() -> ModuleType:
     return module
 
 
+@pytest.fixture(scope="module")
+def fields(study: ModuleType) -> ModuleType:
+    spec = importlib.util.spec_from_file_location("post_gap_fresh_fields", FOLDER / "post_gap_fresh_fields.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("post_gap_fresh_fields.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def text(record: object) -> str:
     return json.dumps(record, indent=1, sort_keys=True) + "\n"
 
@@ -43,3 +53,7 @@ def test_the_raw_share_verdicts_replay(study: ModuleType, columns: str, record: 
     got = study.raw_share(json.loads((RECORDS / f"{columns}.json").read_text()))
     equal(text(got), (RECORDS / f"{record}.json").read_text())
     equal(got[key], "no test")
+
+
+def test_the_fresh_field_self_test(fields: ModuleType) -> None:
+    fields.self_test()
