@@ -380,6 +380,25 @@ def test_a_tuple_or_list_of_a_range_of_seeds_is_accounted_value_by_value() -> No
             raise AssertionError((wrapper, keys))
 
 
+@pytest.mark.parametrize(
+    ("source", "values"),
+    [
+        ("A_SEEDS = (*range(3), 7)\n", [0, 1, 2, 7]),
+        ("A_SEEDS = [*range(2, 5)]\n", [2, 3, 4]),
+    ],
+)
+def test_a_starred_literal_range_of_seeds_is_accounted_value_by_value(source: str, values: list[int]) -> None:
+    if keys_of(source) != [("probe.py", "A_SEEDS", value) for value in values]:
+        raise AssertionError(keys_of(source))
+
+
+def test_a_starred_range_with_a_name_argument_follows_the_run_time_boundary() -> None:
+    if keys_of("def f(n):\n    point_seeds = (*range(n),)\n    return point_seeds\n"):
+        raise AssertionError("a starred run-time bound yielded a literal")
+    with pytest.raises(seed_provenance.SeedError, match="the module rebinds"):
+        keys_of("N = 3\nN = 4\nA_SEEDS = (*range(N),)\n")
+
+
 def test_a_loop_over_a_range_of_seeds_is_accounted_value_by_value() -> None:
     keys, _flags = seed_provenance.text_literals(
         "probe.py", "import random\nfor seed in range(3):\n    random.Random(seed)\n"

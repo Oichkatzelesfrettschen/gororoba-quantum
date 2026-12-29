@@ -140,7 +140,8 @@ main, or an entry of docs/evidence/qrng_seeds/allocations.json naming a
 registered source's draw that no case manifest owns and the index holding that
 value. A `range(...)` assigned to a seeds-named name, bare or wrapped in `tuple`,
 `list`, `reversed` or `sorted` without keywords, counts each of its values when its arguments are
-integers the scan resolves. So does a `for` loop or comprehension whose
+integers the scan resolves. A starred `*range(...)` element of a tuple or list so assigned counts each of its values
+when its arguments are integer literals. So does a `for` loop or comprehension whose
 seed-named target, bare, the second element of a tuple target over a
 positional `enumerate`, or an element of a tuple target over a keyword-free
 `zip` whose every argument is such a range (counted to the
