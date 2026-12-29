@@ -234,6 +234,9 @@ class OrbitStateTest(unittest.TestCase):
             "swapped = o.orbit.elements(o.state_of(e | dict(node_deg=190.3, peri_deg=325.9)))\n"
             "assert abs(swapped[3] - 190.3) < 1e-6 and abs(o.orbit.elements(s)[3] - 325.9) < 1e-6\n"
         )
+        probe = subprocess.run([sys.executable, "-c", "import rebound"], check=False, capture_output=True, cwd=EVIDENCE)
+        if probe.returncode != 0:
+            self.skipTest("rebound is not installed")
         subprocess.run([sys.executable, "-c", code], check=True, cwd=EVIDENCE)
 
 
