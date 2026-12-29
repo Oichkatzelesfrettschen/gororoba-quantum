@@ -48,5 +48,5 @@ Each finding was recomputed before it changed anything.
 | Two of the four calibration stacks share their images; the count without crowded nights was missing | survives: 93 of 119 with every night of more than six images left out |
 | The figures for new places were not in the record | survives: in the table and `reach.txt`; two near places share sky, stated |
 | The counts had no replay in the tree | survives: `held-ccd3.tsv.gz`, `held-ccd4.tsv.gz` and `reach --check`, in the gate |
-| The prices by date assume cutouts no code has read | survives: prediction C-1 replays the body's stack at those sizes from retained images |
+| The prices by date assume cutouts no code has read | survives: prediction C-1 replays the body's stack at those sizes from retained images, and holds |
 | What a request to the owner has to state | outside the change: carried to the question |

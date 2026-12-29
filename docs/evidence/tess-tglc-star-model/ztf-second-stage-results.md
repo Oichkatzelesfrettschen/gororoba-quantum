@@ -162,6 +162,11 @@ before. [reach.txt](ztf-second-stage/reach.txt) holds these figures and the coun
 | The 97 new | 17,443 | 63.5 GB | 100.0 GB | 15,240, 117 GB |
 | The 26 new at 60 au or less | 4,470 | 17.7 GB | 33.9 GB | 4,391, 34 GB |
 
+A stack of cutouts sized by date reads as one of whole quadrants does. With each map of the CCD 3 body held to such a
+cutout, on the retained images, its 80 null cells move by 0.15 (sd) and at most 0.36, the error of the noise blocks, and
+the body reads 12.48 against 12.29 (prediction C-1, [tail-dated.tsv](ztf-second-stage/tail-dated.tsv)). One body tests
+this, and a cutout's file size rests on one probe of 101 pixels.
+
 Quadrants count 7.7 MB each, and few serve two places. The reversed tracks would about double each figure. They are not
 needed for a rank bar pooled over the places, whose offset cells number 80 each. Of the 26, two on CCD 3 at (1559, 86) and
 (1552, 85) lie 7 TESS pixels apart, so their grids share sky and one may be a sidelobe of the other. The two sidelobes of
@@ -170,7 +175,7 @@ needed for a rank bar pooled over the places, whose offset cells number 80 each.
 ## Open
 
 - The images of the places in reach, which need the owner's approval under a byte bound. Before a stack reads them its
-  code has to take cutouts sized by date, divide every crowded night by its measured spread (the code does so for two
+  code has to open cutouts sized by date in place of quadrants, divide every crowded night by its measured spread (the code does so for two
   fields by name), extend the far family beyond 130 au for places beyond 90 au, and use one weight floor. Its
   prediction record has to split the places by the star and galaxy flag the design asks for. Of 552 difference images
   an earlier list named, 4 were absent from the archive.

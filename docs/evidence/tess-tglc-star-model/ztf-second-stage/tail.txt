@@ -1,5 +1,6 @@
 control moved east: 71 shared cells, difference mean -0.022, sd 0.149, largest 0.358; body cell 12.360
 control moved north: 71 shared cells, difference mean 0.017, sd 0.156, largest 0.357; body cell 12.269
+control cut by date: 80 shared cells, difference mean -0.011, sd 0.152, largest 0.356; body cell 12.477
 cells covered at 0.5: 573, of them 493 outside the first grid
 all covered cells, the registered count
   exponential: bar 8.266, 3 cells above, 5.7 expected, jackknife error 1.71: not refuted

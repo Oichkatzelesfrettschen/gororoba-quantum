@@ -116,3 +116,6 @@ the retained images and lets each image's map see no more pixels than such a cut
 
 D-1 holds: both controls give the images of their tracked tables. D-2 holds: 99 of 119 places are in reach at the bar of
 10.4 with the cap, 101 at 10.2 and 108 under the first rule. The images behind the counts are in `held-ccd3.tsv.gz` and `held-ccd4.tsv.gz`. [The results](ztf-second-stage-results.md) hold the rest.
+
+C-1 holds, read at 2026-12-29T01:19Z: over the 80 null cells the difference has mean -0.011, sd 0.152 and largest 0.356, and
+the body reads 12.48. The maps reached 334 to 643 arcsec from the path, where the stack reads 645 throughout.
