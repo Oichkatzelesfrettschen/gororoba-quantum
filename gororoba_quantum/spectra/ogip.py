@@ -1,8 +1,10 @@
 """Read an X-ray source spectrum, its background and the channel energies from OGIP FITS files into a count record.
 
 The background scale is the ratio of exposure times area (BACKSCAL) of source over background, channel by channel in
-the files and required here to be one number. AREASCAL other than one, a rate in place of counts, a channel that the
-energy table does not hold and a missing keyword are refused, since each would move the scale without a sign of it.
+the files and required here to be one number. AREASCAL other than one, a rate or a background-subtracted spectrum in
+place of counts, a correction file, a channel marked bad inside the energy range, channels that do not follow each
+other, a channel that the energy table does not hold and a missing keyword are refused, since each would move the
+result without a sign of it. The file's own GROUPING is advice for a fit and is not applied.
 Energies are nominal channel energies from the EBOUNDS table; no response matrix is applied.
 """
 
@@ -21,7 +23,10 @@ def spectrum_table(path: Path) -> tuple[Any, Any]:
     """Header and table of the SPECTRUM extension of a PHA file."""
     with fits.open(path, memmap=False) as hdus:
         hdu = hdus["SPECTRUM"]
-        return hdu.header.copy(), np.array(hdu.data)
+        table = np.array(hdu.data)
+        # FITS column names ignore case, NumPy field names do not.
+        table.dtype.names = tuple(name.upper() for name in table.dtype.names or ())
+        return hdu.header.copy(), table
 
 
 def quantity(header: Any, table: Any, name: str) -> float:
@@ -40,18 +45,29 @@ def quantity(header: Any, table: Any, name: str) -> float:
     return value
 
 
-def channel_counts(path: Path) -> tuple[np.ndarray, np.ndarray, float, float]:
-    """Channels, whole counts, exposure and BACKSCAL of one PHA file."""
+def channel_counts(path: Path) -> tuple[np.ndarray, np.ndarray, float, float, np.ndarray]:
+    """Channels, whole counts, exposure, BACKSCAL and the bad channels of one PHA file."""
     header, table = spectrum_table(path)
+    if str(header.get("HDUCLAS2", "TOTAL")).strip().upper() == "NET":
+        raise ValueError(f"{path.name} has its background subtracted")
+    if header.get("POISSERR", True) is False:
+        raise ValueError(f"{path.name} states errors that are not Poisson")
+    if str(header.get("CORRFILE", "NONE")).strip().upper() not in ("NONE", ""):
+        raise ValueError(f"{path.name} names a correction file")
     if "COUNTS" not in (table.dtype.names or ()):
         raise ValueError(f"{path.name} holds no counts")
     values = np.asarray(table["COUNTS"], dtype=float)
-    if np.any(values != np.rint(values)) or np.any(values < 0):
+    if not np.isfinite(values).all() or np.any(values != np.rint(values)) or np.any(values < 0):
         raise ValueError(f"{path.name} holds values that are no counts")
     if quantity(header, table, "AREASCAL") != 1.0:
         raise ValueError(f"{path.name} has an AREASCAL other than one")
     channel = np.asarray(table["CHANNEL"], dtype=int)
-    return channel, values.astype(int), quantity(header, table, "EXPOSURE"), quantity(header, table, "BACKSCAL")
+    if np.any(np.diff(channel) != 1):
+        raise ValueError(f"the channels of {path.name} do not follow each other")
+    flag = table["QUALITY"] if "QUALITY" in table.dtype.names else header.get("QUALITY", 0)
+    bad = np.broadcast_to(np.asarray(flag) != 0, channel.shape)
+    exposure, area = quantity(header, table, "EXPOSURE"), quantity(header, table, "BACKSCAL")
+    return channel, values.astype(int), exposure, area, bad
 
 
 def channel_energies(path: Path) -> dict[int, tuple[float, float]]:
@@ -73,8 +89,8 @@ def read_ogip(source: Path, background: Path, response: Path, *, low: float, hig
     Channels left over at the upper end, fewer than `group`, are dropped."""
     if group < 1:
         raise ValueError("a group needs one channel or more")
-    channel, on, exposure, area = channel_counts(source)
-    behind, off, exposure_behind, area_behind = channel_counts(background)
+    channel, on, exposure, area, bad = channel_counts(source)
+    behind, off, exposure_behind, area_behind, bad_behind = channel_counts(background)
     if not np.array_equal(channel, behind):
         raise ValueError("source and background list different channels")
     bounds = channel_energies(response)
@@ -86,8 +102,10 @@ def read_ogip(source: Path, background: Path, response: Path, *, low: float, hig
     inside = inside[: len(inside) // group * group]
     if len(inside) == 0:
         raise ValueError("no channel lies in the energy range")
-    if np.any(np.diff(inside) != 1):
+    if np.any(np.diff(inside) != 1) or not np.allclose(edges[inside[:-1], 1], edges[inside[1:], 0], rtol=1e-5):
         raise ValueError("the channels of the energy range are not in a row")
+    if np.any((bad | bad_behind)[inside]):
+        raise ValueError("a channel of the energy range is marked bad")
     runs = inside.reshape(-1, group)
     return CountSpectrum(
         on[runs].sum(1),

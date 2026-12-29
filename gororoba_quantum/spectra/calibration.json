@@ -52,16 +52,12 @@
    "median_error_kms": 14.2
   },
   "QSO": {
-   "pairs": 150,
-   "used": 145,
-   "undecided_member": 2,
-   "another_class": 3,
-   "within_1": 93,
-   "within_2": 128,
-   "share_within_1": 0.641,
-   "share_within_2": 0.883,
-   "median_abs_kms": 50.2,
-   "median_error_kms": 70.3
+   "source": "quasar-pairs.json",
+   "n": 395,
+   "share_within_1": 0.623,
+   "share_within_2": 0.858,
+   "within_1": 246,
+   "within_2": 339
   }
  },
  "offsets": {

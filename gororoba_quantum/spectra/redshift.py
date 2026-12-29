@@ -71,6 +71,8 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     start = loglam[0]
     first = int(np.ceil((template.loglam[0] - start) / LOG_STEP))
     last = int(np.floor((template.loglam[-1] - start) / LOG_STEP))
+    if last < first:
+        raise ValueError(f"template {template.name} covers no grid point")
     grid = start + LOG_STEP * np.arange(first, last + 1)
     model = np.interp(grid, template.loglam, np.nan_to_num(template.flux))
     covered = (model != 0.0).astype(float)

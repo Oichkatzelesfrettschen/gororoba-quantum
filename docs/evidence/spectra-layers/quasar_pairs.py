@@ -652,7 +652,7 @@ def evaluate() -> Row:
 
 def choice(models: Row) -> str:
     """The error model that the rule of the prediction file takes: items V, X, AA, AD and AF for `new`, V and X for
-    `constant`, else the present one."""
+    `constant`, else the present one. The rule was written before the pairs were read, this function after."""
 
     def share(name: str, group: str) -> float:
         cell = models[name][group]
@@ -676,8 +676,18 @@ def adopted(record: Row, models: Row) -> Row:
         raise SystemExit("the analyzer has no misfit term")
     if chosen == "old":
         return record
+    # Item Y: with 30 pairs or more of two templates, a share outside 0.40 to 0.80 leaves the 97.1 km/s out.
+    two = [models[name]["two_templates"] for name in ("new", "constant")]
+    failed = all(c["n"] >= 30 and not 0.40 <= c["within_1"] / c["n"] <= 0.80 for c in two)
     scale, floor = record["scale"] | {"QSO": CONSTANT_SCALE}, record["floor_kms"] | {"QSO": 0.0}
-    return record | {"scale": scale, "floor_kms": floor, "mismatch_kms": {"QSO": MISMATCH_KMS}}
+    cell = models["constant"]["all"]
+    pairs = record["pairs"] | {"QSO": {"source": RESULT.name, **cell}}
+    return record | {
+        "scale": scale,
+        "floor_kms": floor,
+        "pairs": pairs,
+        "mismatch_kms": {"QSO": 0.0 if failed else MISMATCH_KMS},
+    }
 
 
 def ship() -> None:
