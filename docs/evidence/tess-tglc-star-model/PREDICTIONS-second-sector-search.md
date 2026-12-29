@@ -71,3 +71,29 @@ SS-8 repeats on a CCD that no read has touched what was seen after the fact on C
 - XV50 moves from row 98 to row 15, near the edge of the CCD. Filter and background have fewer pixels there.
 - The lists hold bright false peaks near stars. The reversed list has the same stars, so it shares that weakness.
 - The chance count holds for lists of 250. It grows with the product of the lengths.
+
+## Addendum: the balance of the two orbits
+
+Recorded 2026-12-29T21:32Z, while the reversed pass runs and before any list of sector 45 is read. SS-1 to SS-8 stand as they were.
+
+A peak's plain score T is made of the scores T1 and T2 of the two TESS orbits, with w the weight of the first:
+T = sqrt(w) T1 + sqrt(1 - w) T2. The other combination, sqrt(1 - w) T1 - sqrt(w) T2, is near zero for a steady source, and
+in pure noise it does not depend on T. Divided by T over the normalized score it is called B here. It tests the noise
+scale of the search apart from the height of the peaks.
+
+Exploratory, from the retained lists of sector 19, normalized score, 12,800 peaks a pass and CCD:
+
+| List of CCD 3 | Mean of B | Standard deviation of B |
+|---|---:|---:|
+| reversed, all | +0.04 | 0.98 |
+| reversed, 250 highest | +0.02 | 1.09 |
+| forward, all | -0.07 | 0.99 |
+| forward, 250 highest | -0.05 | 1.07 |
+
+B is 0.59 for XV50, -0.21 for 2010 WD81, -1.32 for Chaos, 0.18 for VS2, 0.82 for 2003 UP292 and -1.32 for 2018 RW137.
+The false peaks are as balanced as the bodies, so B does not sort one from the other, and no cut on it is planned.
+
+| Id | Statement | Refuted by |
+|---|---|---|
+| SS-9 | The standard deviation of B over all reversed peaks of sector 45 lies in 0.90 to 1.10 | a value outside, which would put the noise scale in doubt |
+| SS-10 | B of VS2, Chaos and XV50 lies within 3 of zero | any outside |
