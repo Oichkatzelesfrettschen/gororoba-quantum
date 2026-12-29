@@ -23,7 +23,11 @@ Subcommands:
   columns OUT SECTOR JSON  exploratory, after the table was read: per bin, the median over the rows of the offset
                            tracks of each column of the frame less its background median, and the amplitude of
                            those medians under equal weights and under the column variances of each background side
-  --self-test              the window, surface and verdict functions on synthetic input
+                           (CW-1 of post-gap-carrier-results.md), and the same medians of the raw flux
+  share NPZ COLUMNS [--out JSON | --check JSON]
+                           CW-1 scored from the table and the column profile, with the split of the offset tracks
+                           by the column their patch is centered on
+  --self-test              the window, surface, profile and verdict functions on synthetic input
 """
 
 from __future__ import annotations
@@ -337,7 +341,7 @@ def column_amplitude(profile, u, v, grid, variance=None):
 SIDES = ("both", "left", "right")
 
 
-def column_profile(a, t, xy, grid):
+def column_profile(a, t, xy, grid, raw=None):
     """Per profile bin: the track position, each column's median over the rows of the offset tracks, their amplitude.
 
     Per background side: the amplitude of the column medians under equal weights and under the column medians of the
@@ -367,6 +371,10 @@ def column_profile(a, t, xy, grid):
                 entry["columns"] = [rounded(value, 3) for value in medians[lo:hi]]
                 entry["column_variance"] = [rounded(value, 3) for value in variances[lo:hi]]
                 entry["rows"] = [rounded(value, 3) for value in band_medians(pair[0], (lo, hi), 1)[lo:hi]]
+        if raw is not None:
+            unmodeled = background_difference(raw, t, index)
+            require(unmodeled is not None, f"bin {step} has no two-sided background in the raw flux")
+            entry["raw_columns"] = [rounded(value, 3) for value in band_medians(unmodeled[0], rows, 0)[lo:hi]]
         bins[str(step)] = entry
     along = xy[-1] - xy[0]
     return {
@@ -388,7 +396,9 @@ def columns(out, n, target):
     a, grid = gfr.residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
     plan = json.loads((out / str(n) / "plan.json").read_text())
-    record = {"sector": n, "ccd": plan["ccd"], "square": plan["square"]} | column_profile(a, t, xy, grid)
+    raw = np.asarray(src.flux, dtype=float).copy()
+    raw[src.pixel_mask] = np.nan
+    record = {"sector": n, "ccd": plan["ccd"], "square": plan["square"]} | column_profile(a, t, xy, grid, raw)
     target.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
 
 
@@ -646,6 +656,77 @@ def verdicts(record):
     else:
         out["PG-6 time constant"] = "holds" if inside(standard["smooth_time_constant_days"], TAU) else "fails"
     return out
+
+
+# CW-1 of post-gap-carrier-results.md: the bands of the weighted column profile.
+CW_RATIO = (0.7, 1.4)
+CW_QUIET = 2.0
+CW_WINDOW = {"both": "both-1.5", "left": "left-1.5", "right": "right-1.5"}
+LEVEL_COLUMNS = slice(0, 25)
+PAIR_COLUMN = 38
+
+
+def column_share(record, profile, amplitudes, offsets):
+    """CW-1 from the statistics of the table, the column profile, and the standard amplitudes of the tracks."""
+    first = record["gap_bin"]
+    require(profile["gap_bin"] == first, "the profile and the table differ in their gap bin")
+    bins = profile["bins"]
+    early, ten = [str(k) for k in range(*EARLY)], [str(k) for k in range(*TEN)]
+    outside = [key for key in bins if key not in ten]
+    sides, sums = {}, {}
+    for side, window in CW_WINDOW.items():
+        weighted = {key: bins[key]["weighted_amplitude"][side] for key in bins}
+        equal = {key: bins[key]["equal_amplitude"][side] for key in bins}
+        require(
+            all(weighted[key] is not None and equal[key] is not None for key in ten), f"{side}: a bin lacks a profile"
+        )
+        measured = record["windows"][window]["early"]
+        sums[side] = sum(weighted[key] for key in early)
+        beyond = {key: weighted[key] for key in outside if weighted[key] is not None and abs(weighted[key]) > CW_QUIET}
+        sides[side] = {
+            "weighted": [weighted[key] for key in ten],
+            "weighted_sum": rounded(sums[side]),
+            "window_sum": measured,
+            "ratio": rounded(sums[side] / measured),
+            "equal_ratio": rounded(sum(equal[key] for key in early) / measured),
+            "ratio_clause": "holds" if inside(sums[side] / measured, CW_RATIO) else "fails",
+            "largest_outside": rounded(max(abs(weighted[key]) for key in outside if weighted[key] is not None)),
+            "outside_beyond": beyond,
+            "quiet_clause": "fails" if beyond else "holds",
+        }
+    order = abs(sums["left"]) > abs(sums["both"]) > abs(sums["right"])
+    clauses = [sides[side][key] for side in sides for key in ("ratio_clause", "quiet_clause")]
+    mirror = [str(k) for k in range(*MIRROR)]
+    level = [float(np.median(bins[key]["columns"][LEVEL_COLUMNS])) for key in bins]
+    pair = [bins[key]["columns"][PAIR_COLUMN] for key in bins]
+    centers = {}
+    for key in ten:
+        column = np.round(bins[key]["track"][0] - profile["along"][1] * offsets[OFFSET_TRACKS]).astype(int)
+        values = amplitudes[OFFSET_TRACKS, first + int(key)]
+        centers[key] = {
+            str(c): [int((column == c).sum()), middle(values[column == c])] for c in sorted(set(column.tolist()))
+        }
+    forward, standard = record["reported"]["forward"]["amplitude"], record["standard"]["amplitude"]
+    return {
+        "sides": sides,
+        "order_clause": "holds" if order else "fails",
+        "CW-1": "holds" if order and set(clauses) == {"holds"} else "fails",
+        "later_side_mirror": {
+            "weighted": rounded(sum(bins[key]["weighted_amplitude"]["right"] for key in mirror)),
+            "table": record["windows"]["right-1.5"]["mirror"],
+        },
+        "level_of_columns_40_to_64": {key: rounded(value) for key, value in zip(bins, level, strict=True)},
+        "column_78": dict(zip(bins, pair, strict=True)),
+        "level_to_column_78_correlation": rounded(np.corrcoef(level, pair)[0, 1]),
+        "tracks_by_center_column": centers,
+        "forward_less_offset_median": [rounded(f - m) for f, m in zip(forward, standard, strict=True)],
+    }
+
+
+def share(path, columns_path):
+    profile = json.loads(Path(columns_path).read_text())
+    with np.load(path) as data:
+        return column_share(read(path), profile, data["tables"][0, :, :, 0], data["offsets"])
 
 
 def read(path):
@@ -966,6 +1047,54 @@ def self_test():
     require(
         table((0.95, 1.0, 1.0), late=0.5)["PG-3 smooth surface"] == "no test", "a surface in the later bins is scored"
     )
+
+    def scored(scale=0.9, stray=0.0):
+        tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
+        shape = np.zeros(120)
+        shape[60:70] = -np.exp(-np.arange(10) * 0.125 / 0.3)
+        sizes = (1.0, 0.8, 1.8, 0.7)
+        for number, size in enumerate(sizes):
+            tables[number, :, :, 0] = size * shape
+            tables[number, :, :, 1] = 1e-4
+            tables[number, :, :, 2:] = 0.0
+        tables[0, 1:43, 69, 0] = -2.0
+        record = statistics(tables, np.zeros((120, len(FRAME_FIELDS))), time)
+        steps = {str(k): k for k in (-10, -4, -3, -2, -1, *range(10), 20)}
+        entries = {}
+        for key, k in steps.items():
+            weights = {side: scale * size * shape[60 + k] for side, size in zip(SIDES, (1.0, 1.8, 0.7), strict=True)}
+            if k == -10:
+                weights["right"] += stray
+            entries[key] = {
+                "track": [50.4 - 0.1 * k, 60.0],
+                "weighted_amplitude": weights,
+                "equal_amplitude": {side: 2.0 * value for side, value in weights.items()},
+                "columns": [0.1 * k] * 38 + [-0.3 * k] + [0.0] * 22,
+            }
+        profile = {"gap_bin": 60, "along": [-1.0, 0.01], "bins": entries}
+        offsets = np.r_[0.0, np.linspace(-48, 48, 84), 0.0]
+        return column_share(record, profile, tables[0, :, :, 0], offsets)
+
+    fair = scored()
+    require(fair["CW-1"] == "holds", f"a profile at 0.9 of the excess fails: {fair['sides']}")
+    require(
+        abs(fair["sides"]["left"]["ratio"] - 0.9) < 1e-3 and abs(fair["sides"]["both"]["equal_ratio"] - 1.8) < 2e-3,
+        "the ratios are not those of the profile",
+    )
+    require(scored(scale=0.5)["CW-1"] == "fails", "a profile at half the excess holds")
+    stirred = scored(stray=-5.0)
+    require(
+        stirred["CW-1"] == "fails"
+        and stirred["sides"]["right"]["quiet_clause"] == "fails"
+        and stirred["sides"]["left"]["quiet_clause"] == "holds",
+        "a later-side profile of 5 outside the ten bins holds",
+    )
+    require(fair["level_to_column_78_correlation"] == -1.0, "the level and the pair column do not anticorrelate")
+    # In bin 9 the track column is 49.5: the 42 tracks of negative offset center on column 50, the others on 49.
+    require(
+        fair["tracks_by_center_column"]["9"] == {"49": [42, rounded(-np.exp(-9 * 0.125 / 0.3))], "50": [42, -2.0]},
+        f"the tracks split by another column: {fair['tracks_by_center_column']['9']}",
+    )
     print("post_gap_patches self-test: passed")
 
 
@@ -977,6 +1106,17 @@ def main():
         measure(Path(args[0]).resolve(), int(args[1]), Path(args[2]).resolve())
     elif command == "columns" and len(args) == 3:
         columns(Path(args[0]).resolve(), int(args[1]), Path(args[2]).resolve())
+    elif command == "share" and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
+        record = share(Path(args[0]), Path(args[1]))
+        text = json.dumps(record, indent=1, sort_keys=True) + "\n"
+        if len(args) == 2:
+            print(text, end="")
+        elif args[2] == "--out":
+            require(not Path(args[3]).exists(), f"{args[3]} exists")
+            Path(args[3]).write_text(text)
+        else:
+            require(Path(args[3]).read_text() == text, f"{args[3]} differs from the table and the profile")
+            print(f"{Path(args[3]).name} reproduced")
     elif command == "read" and len(args) in (1, 3) and (len(args) == 1 or args[1] in ("--out", "--check")):
         text = json.dumps(read(Path(args[0])), indent=1, sort_keys=True) + "\n"
         if len(args) == 1:
@@ -991,7 +1131,7 @@ def main():
     else:
         raise SystemExit(
             "usage: post_gap_patches.py measure OUT SECTOR DEST | read NPZ [--out JSON | --check JSON]"
-            " | columns OUT SECTOR JSON | --self-test"
+            " | columns OUT SECTOR JSON | share NPZ COLUMNS [--out JSON | --check JSON] | --self-test"
         )
 
 
