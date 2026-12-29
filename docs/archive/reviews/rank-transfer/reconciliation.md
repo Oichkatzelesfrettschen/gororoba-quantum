@@ -66,3 +66,12 @@ subtests with CUDA and Triton. The revised e3c077285 passes all 26
 focused tests. The independent full arc addition on main at 5c26e6b48
 passes nine tests and 20 subtests separately. Neither a test run nor
 a local rank scan supplies independent survey calibration.
+
+## Hosted review
+
+The reviewer measures 130 to 133 ms for the serial enumeration
+in isolation. The production timing covers a different calculation.
+The test now maps independent sample-size pairs through the common
+process pool and checks all returned label counts in order.
+One and three workers return identical counts for 912 label orders
+across the 25 cases. Each case checks its own exact masses and tails.

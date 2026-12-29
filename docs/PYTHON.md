@@ -650,3 +650,8 @@ timeit.repeat, number=10. Within each call rebuild the training set
 using disjoint_scores, run rank_scan once and run rank_transfer and
 zero_flag_budget for each of the two levels. Multiply each batch time
 in seconds by 100 to report milliseconds per replay.
+
+The separate exhaustive test dispatches 25 independent sample-size
+pairs through parallel.ordered_map. Each worker enumerates every label
+order at one pair of sizes. The returned counts must match C(m+n,m)
+in input order. The warm benchmark above excludes that test.

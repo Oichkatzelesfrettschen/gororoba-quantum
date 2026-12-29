@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from scipy.optimize import least_squares
 
+import parallel
 from tess import trajectory_support as ts
 from tess.field_reader import require
 
@@ -406,32 +407,37 @@ def test_profile_transfer():
     np.testing.assert_array_equal((matrix < matrix[:, :1]).sum(axis=0), [0, 34, 61, 61])
 
 
-def test_transfer_reference():
+def check_transfer_split(case):
     from tess import control_transfer as ct
 
     # Enumerate all label orders. Compare the maximum of direct CDF differences
     # and the number of validation labels before each calibration label.
-    for m, n in product(range(1, 6), repeat=2):
-        scores = [float(i) for i in range(m + n)]
-        splits = []
-        for indices in combinations(range(m + n), m):
-            a = [x for i, x in enumerate(scores) if i in indices]
-            b = [x for x in scores if x not in a]
-            distance = max(
-                abs(Fraction(sum(x <= t for x in a), m) - Fraction(sum(x <= t for x in b), n)) for t in scores
-            )
-            splits.append((a, b, distance))
-        for a, b, distance in splits:
-            tail = Fraction(sum(d >= distance for _, _, d in splits), len(splits))
-            require(ct.rank_scan(a, b) == (distance, tail), "scan")
-        for k in range(1, m + 1):
-            hist = Counter(sum(x > a[-k] for x in b) for a, b, _ in splits)
-            expected = tuple(Fraction(hist[j], len(splits)) for j in range(n + 1))
-            for a, b, _ in splits:
-                result = ct.rank_transfer(a, b, Fraction(k, m + 1))
-                flags = sum(x > a[-k] for x in b)
-                require((result.rank, result.cutoff, result.flags) == (k, a[-k], flags), "cut")
-                require(result.mass == expected, "label counts")
+    m, n = case
+    scores = [float(i) for i in range(m + n)]
+    splits = []
+    for indices in combinations(range(m + n), m):
+        a = [x for i, x in enumerate(scores) if i in indices]
+        b = [x for x in scores if x not in a]
+        distance = max(abs(Fraction(sum(x <= t for x in a), m) - Fraction(sum(x <= t for x in b), n)) for t in scores)
+        splits.append((a, b, distance))
+    for a, b, distance in splits:
+        tail = Fraction(sum(d >= distance for _, _, d in splits), len(splits))
+        require(ct.rank_scan(a, b) == (distance, tail), "scan")
+    for k in range(1, m + 1):
+        hist = Counter(sum(x > a[-k] for x in b) for a, b, _ in splits)
+        expected = tuple(Fraction(hist[j], len(splits)) for j in range(n + 1))
+        for a, b, _ in splits:
+            result = ct.rank_transfer(a, b, Fraction(k, m + 1))
+            flags = sum(x > a[-k] for x in b)
+            require((result.rank, result.cutoff, result.flags) == (k, a[-k], flags), "cut")
+            require(result.mass == expected, "label counts")
+    return len(splits)
+
+
+def test_transfer_reference():
+    cases = list(product(range(1, 6), repeat=2))
+    sizes = parallel.ordered_map(check_transfer_split, cases, min_items=2)
+    require(sizes == [math.comb(m + n, m) for m, n in cases], "complete reference grid")
 
 
 def test_budget():
