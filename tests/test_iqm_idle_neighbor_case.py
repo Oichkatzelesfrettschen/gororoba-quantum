@@ -17,6 +17,7 @@ import iqm_idle_neighbor_case as case  # noqa: E402
 
 STARS = (("QB13", "QB3", "QB8", "QB9"), ("QB11", "QB17", "QB16", "QB20"))
 Bits = list[int]
+SEEDS = case.qrng_seeds.resolve(case.PLAN_SEED)[0]
 
 
 def played(steps: list[dict[str, Any]], patch: tuple[str, ...], center: int | None = None, fails: bool = False) -> Bits:
@@ -96,7 +97,7 @@ def test_no_coherence_survives_the_copies() -> None:
         out[low : low + 2, low : low + 2] = [[c, s * np.exp(-1j * phase)], [s * np.exp(1j * phase), c]]
         return out
 
-    gen = np.random.default_rng(3)
+    gen = np.random.default_rng(SEEDS)
     state = gen.normal(size=(3, 3)) + 1j * gen.normal(size=(3, 3))
     state = state @ state.conj().T
     for kind in ("flip", "second", "lift"):
@@ -113,7 +114,7 @@ def test_no_coherence_survives_the_copies() -> None:
 
 
 def test_the_blocks_reverse_and_no_gate_touches_a_suspect() -> None:
-    rows = case.circuits(STARS, np.random.default_rng(7))
+    rows = case.circuits(STARS, np.random.default_rng(SEEDS))
     names = [row["name"] for row in rows]
     if len(rows) != 96 or len(set(names)) != 96:
         raise AssertionError(len(rows))
@@ -140,6 +141,14 @@ def test_a_detuned_center_is_not_named_level_2(shift: int) -> None:
     made = [case.planned((name, 0.85, 0.93, 0.0, 4, (11, t))) for t in range(7)]
     if sum(m.endswith("; level 2") for m in made) > 1:
         raise AssertionError(made)
+
+
+def test_not_level_2_needs_a_value_that_is_not_above_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+    half = {t: {"center in 2": case.FULL / 2, "first turn fails": case.FULL / 2} for t in ("early", "overlap")}
+    monkeypatch.setitem(case.PLANTED, "half and half", (half, ""))
+    made = [case.planned(("half and half", 0.85, 0.93, 0.0, 2, (11, t))) for t in range(20)]
+    if sum(m.endswith("; not level 2") for m in made) > 2:
+        raise AssertionError(collections.Counter(made))
 
 
 def test_a_weak_turn_is_void() -> None:

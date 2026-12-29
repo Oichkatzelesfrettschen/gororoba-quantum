@@ -45,7 +45,7 @@ C is the covariance of the errors of the center and of the untouched leaf in a c
 
 | Verdict on the mechanism | Condition in overlap |
 |---|---|
-| level 2 | level 2 above 0 by 3 errors, first pulse below 2 of its errors and below the pattern by 3, and level 2 not above the pattern |
+| level 2 | level 2 above 0 by 3 errors, first pulse below 2 of its errors and below the pattern by 3, and level 2 not above the larger of the pattern and its expected value by 3 |
 | level 2 or a detuned center | above 0, but one of the others fails |
 | not level 2 | below its expected value by 3 errors and not above 0 |
 
@@ -67,8 +67,8 @@ Share of 400 simulated runs with the whole verdict as planted, at the retained s
 | level 2 by the wait | 0.56 | 0.92 | 0.73 |
 | level 2 by the pulse, half of it by the wait | 0.04 | 0.58 | 0.13 |
 | level 2 by the pulse, beside a center in 0 | 0.28 | 0.83 | 0.52 |
-| the first turn fails by the pulse | 0.36 | 0.90 | 0.51 |
-| both turns fail by the pulse | 0.36 | 0.91 | 0.52 |
+| the first turn fails by the pulse | 0.36 | 0.89 | 0.51 |
+| both turns fail by the pulse | 0.35 | 0.90 | 0.50 |
 | the first turn fails right after the gate | 0.56 | 0.95 | 0.62 |
 | nothing | 0.34 | 0.82 | 0.34 |
 

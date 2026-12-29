@@ -201,9 +201,9 @@ def assess(rows: dict[Cell, list[Array]]) -> dict[str, Any]:
             # A detuned center lets both turns fail in part: it shows in twice, or in second beyond the pattern.
             first = of((1.0, "overlap", pulse))
             clean = first[0] < CLEAN * first[1] and above(of((1.0, "overlap", pattern), (-1.0, "overlap", pulse)))
-            beyond = above(of((1.0, "overlap", level), (-1.0, "overlap", pattern)))
+            beyond = above(of((1.0, "overlap", level), (-max(1.0, seen["ratio"]), "overlap", pattern)))
             mechanism = "level 2" if clean and not beyond else "level 2 or a detuned center"
-        elif above(of((seen["ratio"], "overlap", pattern), (-1.0, "overlap", level))):
+        elif two <= 0 and above(of((seen["ratio"], "overlap", pattern), (-1.0, "overlap", level))):
             mechanism = "not level 2"
     usable = seen["moved"] >= LEAST_SWAP
     return {

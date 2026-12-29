@@ -20,7 +20,7 @@ Subject: [the proposal](../../../../results/iqm/proposals/idle-neighbor-level2-g
 | Finding | Verdict | Change |
 |---|---|---|
 | Plain level 2 is named for a center detuned by about 20 MHz (agy) | confirmed | first pulse below 2 errors; 0.04 to 0.09 is left and stated |
-| "Not level 2" uses too small an error and appears above 0 (both) | confirmed | errors of the whole contrasts; the condition added |
+| "Not level 2" uses too small an error and appears above 0 (both) | confirmed | errors of the whole contrasts; the condition added in the final form |
 | Errors shared by center and leaf add to the level contrast (agy) | confirmed | the values after a wait are taken off |
 | Such errors that come only with the gate and differ by reading fake a cause (both) | confirmed; no circuit of this job removes them | a limit |
 | The weights assume that level 2 reads like level 1 (both) | confirmed | weights from the wait circuits, tested for four readings of level 2 |
@@ -31,3 +31,11 @@ Subject: [the proposal](../../../../results/iqm/proposals/idle-neighbor-level2-g
 | The files changed while it read (OpenCode) | confirmed: the repair was under way | the final form is committed as one |
 
 The repairs lowered the chance of a full answer from one job to about a half, so the case became two jobs that are read together. Scatter between circuits was then measured in the retained job: 0.00104 against 0.00097 from the shots.
+
+## Final form: agy (Neon high)
+
+| Finding | Verdict | Change |
+|---|---|---|
+| "Not level 2" still appears for values a little above 0; a half and half mix gets it in 0.4 of the runs | confirmed: the condition stood in the text and not in the code | added, with a test |
+| A level 2 that reads as 1 less often than level 1 can exceed the pattern and is then downgraded | confirmed | compared with the larger of the pattern and its expected value |
+| Schedules, bits, weights, the reading of two run directories and the submit checks | held | none |
