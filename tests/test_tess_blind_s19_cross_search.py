@@ -464,6 +464,16 @@ class BundlePlacesTest(unittest.TestCase):
         mask[:] = True
         self.assertEqual(cs.clear_places(tracks, mask, picks), [(16, 0, 3, 0), (-16, 0, 3, 0)])
 
+    def test_injection_checks_table_against_the_current_tracks_and_mask(self) -> None:
+        data = {"cube": np.ones((2, 60, 60)), "pixels": np.full((2, 2, 2), 30.0)}
+        data["cube"][:, 30, 46] = np.nan
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "load_dir", return_value=data):
+            path = Path(tmp) / "assigned.tsv"
+            for member in (-1, 0, 2):
+                path.write_text(f"member\tdx\tdy\tclear\n{member}\t16\t0\t1\n")
+                with self.assertRaisesRegex(SystemExit, "member|masked"):
+                    cs.inject1_cmd(Path(tmp), 0.26, 1, table=path)
+
     def test_read_places_returns_the_members_and_places_of_a_clear_table(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             table = Path(tmp) / "clear-places.tsv"

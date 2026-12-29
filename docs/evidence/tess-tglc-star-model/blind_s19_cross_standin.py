@@ -96,6 +96,7 @@ def retained_family(directory: Path, t0: float) -> tuple[np.ndarray, np.ndarray,
         or member.shape != (count,)
         or member.dtype.kind not in "iu"
         or (member < 0).any()
+        or (member >= record["master_members"]).any()
         or len(np.unique(member)) != count
         or not np.isfinite(params).all()
         or (params[:, 0] <= 0).any()

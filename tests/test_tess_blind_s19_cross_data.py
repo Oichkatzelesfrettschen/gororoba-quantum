@@ -351,10 +351,18 @@ class StandInTest(unittest.TestCase):
 
             def save(ids):
                 np.savez(path, member=ids, params=params)
-                family = {"t0_btjd": 1.5, "sha256": {key: cd.sha256_file(path)}, "per_directory": {key: {"members": 2}}}
+                family = {
+                    "master_members": 10,
+                    "t0_btjd": 1.5,
+                    "sha256": {key: cd.sha256_file(path)},
+                    "per_directory": {key: {"members": 2}},
+                }
                 (directory / "provenance.json").write_text(json.dumps({"family": family}))
 
             save([9, 9])
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                s.retained_family(directory, 1.5)
+            save([10, 0])
             with self.assertRaisesRegex(ValueError, "invalid"):
                 s.retained_family(directory, 1.5)
             save([9, 3])

@@ -776,7 +776,7 @@ def clear_cmd(directory: Path, count: int, assign: bool = False) -> None:
     print(f"own place, masked bins per member: least {own[0]}, median {own[len(own) // 2]}, most {own[-1]}")
 
 
-def read_places(path: Path) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
+def read_places(path: Path, data: dict | None = None) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
     """(members, places) of a table written by clear_cmd: the member and the place (dx, dy) of each row. A table
     is refused when it names a place twice or when its clear column marks a row 0, the registered place that
     clear_cmd keeps for a member with no clear place on the ring."""
@@ -790,7 +790,16 @@ def read_places(path: Path) -> tuple[np.ndarray, tuple[tuple[int, int], ...]]:
     places = tuple((int(row[1]), int(row[2])) for row in rows)
     if len(set(places)) != len(places):
         raise SystemExit(f"{path} names a place twice")
-    return np.array([int(row[0]) for row in rows]), places
+    picks = np.array([int(row[0]) for row in rows])
+    if data is not None:
+        pixels = data["pixels"]
+        if (picks < 0).any() or (picks >= len(pixels)).any() or not np.isfinite(pixels[picks]).all():
+            raise SystemExit(f"{path} names an invalid member")
+        if "clear" in header:
+            mask = ~np.isfinite(data["cube"]).any(axis=0)
+            if any(masked_bins(pixels[m], mask, p) for m, p in zip(picks, places, strict=True)):
+                raise SystemExit(f"{path} marks a masked place as clear")
+    return picks, places
 
 
 def low_counts(ranks: list[float]) -> tuple[int, int]:
@@ -852,7 +861,7 @@ def inject1_cmd(directory: Path, flux: float, count: int, own: bool = False, tab
     if table is None:
         picks, at = spaced_members(data, count), inject_places(count, own)
     else:
-        picks, at = read_places(table)
+        picks, at = read_places(table, data)
         if len(picks) != count:
             raise SystemExit(f"{table} holds {len(picks)} places, not {count}")
     lines = ["member\tdx\tdy\tscore\tp\tplaces\tp_reverse\trecovered\n"]
