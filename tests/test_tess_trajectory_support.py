@@ -263,7 +263,6 @@ def test_spread():
     require(sum(r["audit"]["wide"]["trajectory"] and not joint(r) for r in rows if "audit" in r) == 14, "speed")
 
 
-@pytest.mark.audit
 def test_development_replays_original_peaks():
     sites = records("development")
     for phase in ("fixed", "swapped"):

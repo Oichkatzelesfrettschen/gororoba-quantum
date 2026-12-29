@@ -123,6 +123,28 @@ class BetweenTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cb.report(Path(name))
 
+    def test_a_report_counts_the_reads_of_its_tables(self) -> None:
+        between = "score_between\tscore_member\tgap_px\tp_between\tp_member\n" + "4.5\t5\t0.25\t0.001\t0.9\n" * 3
+        midpoint = "direction\tdx\tdy\tp_low\n" + "".join(
+            f"{way}\t0\t0\t{own}\n{way}\t1\t0\t0.04\n{way}\t0\t1\t0.9\n"
+            for way, own in (("forward", 0.5), ("reverse", 0.99))
+        )
+        with tempfile.TemporaryDirectory() as name:
+            for case in cb.STANDINS:
+                (Path(name) / f"{case}-midpoint.tsv").write_text(midpoint)
+                for flux in cb.FLUXES:
+                    (Path(name) / f"{case}-between-{flux:g}.tsv").write_text(between)
+            text = cb.report(Path(name))
+        cases, reads = len(cb.STANDINS), 3 * len(cb.FLUXES) * (len(cb.STANDINS) - 1)
+        self.assertEqual(text.count("score ratio 0.9000 (0.900 to 0.900), gap 0.250 px (largest 0.250)"), cases - 1)
+        for line in (
+            f"all pairs: {reads} and 0 at p at or below {cb.cross.ALPHA}",
+            f"forward: {cases} of {2 * cases} displaced ranks at or below 0.05",
+            f"reverse {next(iter(cb.STANDINS))}: own place, median rank 0.990 (0.990 to 0.990)",
+            f"own-place medians between 0.05 and 0.95: {cases} of {2 * cases}",
+        ):
+            self.assertIn(line, text.splitlines())
+
     @pytest.mark.audit
     def test_the_retained_summary_follows_from_its_tables(self) -> None:
         out = Path(cb.__file__).parent / "blind-s19-cam3-ccd2/between-members"

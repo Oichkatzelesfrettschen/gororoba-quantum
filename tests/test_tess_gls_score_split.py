@@ -31,6 +31,20 @@ def test_the_split_of_a_known_null(module: ModuleType) -> None:
     close(both, [1 / 1.4826, 1 / 1.4826, 1.0, 0.5, 2.0])
 
 
+def test_a_table_of_a_known_run(module: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # every track is a constant plus one pattern of bins, so both estimates give the same score, 21 over 31.13
+    tracks = np.r_[63.5, np.arange(1.0, 85.0), 0.0]
+    amplitudes = tracks[:, None] + np.array([-2.0, -1.0, 0.0, 3.0, 0.5, -0.5])
+    (tmp_path / "gls-bins").mkdir()
+    np.savez(tmp_path / "gls-bins/one.npz", amplitudes=amplitudes, variances=np.ones_like(amplitudes))
+    monkeypatch.setattr(module, "HERE", tmp_path / "gls-robust")
+    monkeypatch.setattr(module, "RUNS", ("one",))
+    head, whole, without = (line.split("\t") for line in module.table().splitlines())
+    equal(head[:2], ["run", "bins"])
+    equal(whole, ["one", "all", "0.674", "0.674", "0.674", "0.674", "1.000", "1.000", "1.000"])
+    equal(without, ["one", "without 3 (0.175 of the sum)", *whole[2:]])
+
+
 @pytest.mark.audit
 def test_the_retained_table(module: ModuleType) -> None:
     equal(module.table(), (SOURCE.parent / "score-split.tsv").read_text())

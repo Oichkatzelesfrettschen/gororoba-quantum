@@ -12,7 +12,6 @@ RUN = ROOT / "results/quandela/runs/2026-10-30T010726Z-sim_ascella-ascella_prede
 EVIDENCE = ROOT / "docs/evidence/ascella-predecessor-admission/simulator-qualification.json"
 
 
-@pytest.mark.audit
 def test_the_retained_qualification_reproduces_its_evidence() -> None:
     if simulator.describe_run(RUN) != json.loads(EVIDENCE.read_text(encoding="utf-8")):
         raise AssertionError("the retained simulator run no longer reproduces simulator-qualification.json")

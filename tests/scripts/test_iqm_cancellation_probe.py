@@ -63,7 +63,6 @@ def test_merged_trains_exceed_the_linearity_cutoff() -> None:
         raise AssertionError(f"trains that ignore their pulse count fit with chi2 {chi2}")
 
 
-@pytest.mark.audit
 def test_retained_garnet_analysis_replays() -> None:
     import iqm_cancellation_probe as probe
 

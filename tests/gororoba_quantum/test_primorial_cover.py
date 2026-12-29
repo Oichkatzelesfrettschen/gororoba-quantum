@@ -9,7 +9,6 @@ import math
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 import primorial_cover as pc
 import primorial_tomography as tomography
@@ -18,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "docs/evidence/primorial_cover/certificates.json"
 
 
-@pytest.mark.audit
 def test_retained_certificates_reproduce() -> None:
     if RECORD.read_text(encoding="utf-8") != pc.render(pc.certificates()):
         raise AssertionError(f"{RECORD} departs from primorial_cover.certificates()")

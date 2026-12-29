@@ -37,6 +37,29 @@ def test_the_deviance_of_a_cell(eff: ModuleType) -> None:
     close(got, [0.0, 32 * np.log(2), 32 * np.log(2)], atol=1e-12)
 
 
+def test_a_table_of_known_counts(eff: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # shares 15/16, 12/16, 4/16 and 1/16 at -1.5, -0.5, 0.5 and 1.5 magnitudes: half recovery at the injected unit
+    head = "box_px\tfactor_of_0.91_e_s\tdelta_au\tinjections\tlisted"
+    cells = [
+        (10 ** (-0.4 * m), d, n) for m, n in ((-1.5, 15), (-0.5, 12), (0.5, 4), (1.5, 1)) for d in (33, 45, 60, 80)
+    ]
+    rows = [f"15\t{f!r}\t{d}\t16\t{n}" for f, d, n in cells]
+    # another box and the sums over a flux or a distance stay out of the fit
+    rows += ["21\t1.0\t33\t16\t16", "15\tall\t33\t64\t64", "15\t1.0\tall\t64\t64"]
+    (tmp_path / "one").mkdir()
+    (tmp_path / "one/completeness.tsv").write_text("\n".join([head, *rows]) + "\n")
+    monkeypatch.setattr(eff, "HERE", tmp_path)
+    monkeypatch.setattr(eff, "FOLDERS", {"a field": "one"})
+    names, values = (line.split("\t") for line in eff.table().splitlines())
+    row = dict(zip(names, values, strict=True))
+    held = [row[k] for k in ("field", "tried", "found", "m50_band", "one_magnitude_law")]
+    equal(held, ["a field", "256", "128", "20.542", "yes"])
+    equal([abs(float(row[f"found_less_fit_{d}_au"])) for d in (33, 45, 60, 80)], [0.0] * 4)
+    (tmp_path / "one/completeness.tsv").write_text("\n".join([head, *rows[1:]]) + "\n")
+    with pytest.raises(ValueError, match="lattice of 16"):
+        eff.table()
+
+
 @pytest.mark.audit
 def test_the_retained_table(eff: ModuleType) -> None:
     equal(eff.table(), (SOURCE.parent / "efficiency.tsv").read_text())

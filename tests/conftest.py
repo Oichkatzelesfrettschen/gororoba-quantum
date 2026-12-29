@@ -53,19 +53,6 @@ def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
 EXPECTED = _platform_expectations()
 
 
-# Tests that replay a retained record in full, in files whose bytes a retained record binds by sha256: the audit mark
-# comes from here, since a decorator would change those bytes.
-TUNA = "tests/scripts/test_qi_tuna"
-BOUND_REPLAYS = frozenset(
-    {
-        f"{TUNA}_destination_prefix.py::test_retained_deadline_prefix_replays",
-        f"{TUNA}_joint_algebra.py::test_retained_package_analysis_is_exact_and_exclusive",
-        f"{TUNA}_joint_response.py::test_all_retained_parities_distances_and_uncertainty_replay_independently",
-        f"{TUNA}_joint_response.py::test_retained_replay_checks_exact_bytes_and_refuses_overwrite",
-        f"{TUNA}_qualification.py::test_retained_hardware_refusal_replays",
-    }
-)
-
 # 32 workers on a 32-thread host slowed the two tglc fit_cube timing tests from 2 s to 32 s against a 10 s budget
 # through CPU contention alone; 8 workers keep a timing test's own cores free.
 AUTO_WORKER_CAP = 8
@@ -77,8 +64,7 @@ def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, and each of
-    BOUND_REPLAYS as an audit test.
+    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure.
 
     The hook runs before -k and -m deselect anything, so a listed ID whose file was collected but which names no
     collected test (renamed, removed or mistyped) stops the session instead of losing its marker in silence. A run
@@ -86,16 +72,13 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     collected = {item.nodeid for item in items}
     if not any("::" in str(argument) for argument in config.args):
         files = {nodeid.partition("::")[0] for nodeid in collected}
-        for source, names in (("platform_expectations.py", EXPECTED), ("conftest.py", BOUND_REPLAYS)):
-            stale = sorted(n for n in names if n.partition("::")[0] in files and n not in collected)
-            if stale:
-                raise pytest.UsageError(f"tests/{source} names tests that do not exist: {stale}")
+        stale = sorted(n for n in EXPECTED if n.partition("::")[0] in files and n not in collected)
+        if stale:
+            raise pytest.UsageError(f"tests/platform_expectations.py names tests that do not exist: {stale}")
     for item in items:
         expected = EXPECTED.get(item.nodeid)
         if expected is not None and PLATFORM in expected[0]:
             item.add_marker(pytest.mark.xfail(strict=True, reason=f"{PLATFORM}: {expected[1]}"))
-        if item.nodeid in BOUND_REPLAYS:
-            item.add_marker(pytest.mark.audit)
 
 
 def pytest_configure(config: pytest.Config) -> None:

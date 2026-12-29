@@ -34,6 +34,24 @@ class ResidencyConditions(unittest.TestCase):
     def test_the_retained_profiles_meet_both_conditions(self):
         self.assertEqual(self.verdict(self.data), 0)
 
+    def test_csv_files_give_the_counters_they_hold(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            for name, profile in self.data.items():
+                lines = ["==PROF== a line of the tool", '"ID","Kernel Name","Metric Name","Metric Unit","Metric Value"']
+                lines += [
+                    f'"0","{profile["kernel"]}","{metric}","{entry["unit"]}","{entry["value"]:,}"'
+                    for metric, entry in profile["metrics"].items()
+                ]
+                (Path(d) / f"p{name}.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            self.assertEqual(profiles.main([d, str(Path(d) / "out.json")]), 0)
+            got = json.loads((Path(d) / "out.json").read_text(encoding="utf-8"))
+            for name, profile in self.data.items():
+                self.assertEqual({**got[name], "csv_sha256": profile["csv_sha256"]}, profile)
+            again = Path(d) / "p1500-2048.csv"
+            again.write_text(again.read_text(encoding="utf-8") + lines[-1] + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "appears twice"):
+                profiles.read_profile(again)
+
     @pytest.mark.audit
     def test_the_csv_files_give_the_retained_counters(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
