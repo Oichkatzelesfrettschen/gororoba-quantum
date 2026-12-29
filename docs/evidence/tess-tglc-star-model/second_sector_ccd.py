@@ -6,6 +6,7 @@
                                                   -> OUT/band-FIRST-LAST/, in the layout of tess.ffi_field.bin_frames
   second_sector_ccd.py join OUT BINNED            the bands of OUT, which must cover every row once, as one field
   second_sector_ccd.py tracks OUT                 the bodies and TESS from JPL Horizons at the bin times
+  second_sector_ccd.py cones OUT NAME...          the Gaia stars of the three tiles of each body, with retries
   second_sector_ccd.py score OUT NAME...          star model on the band of each body, then its forced score
                                                   -> OUT/depth.json
   second_sector_ccd.py calibrate OUT WORK3 WORK4  the same scorer on the retained residual images of sector 19
@@ -227,7 +228,7 @@ def track_of(command: str, times: np.ndarray) -> dict[str, Any]:
     rows = horizons(command, "500@-95", np.append(times, 0.5 * (times[0] + times[-1])))
     if len(rows) != len(times) + 1:
         raise SystemExit(f"{command}: {len(rows)} rows for {len(times) + 1} times")
-    return {"sky": [[float(r[3]), float(r[4])] for r in rows], "V": float(rows[-1][-6]), "au": float(rows[-1][-3])}
+    return {"sky": [[float(r[3]), float(r[4])] for r in rows], "V": float(rows[-1][5]), "au": float(rows[-1][7])}
 
 
 def tracks_cmd(out: Path) -> None:
@@ -300,6 +301,41 @@ def forced(
     return out
 
 
+def tiles_of(out: Path, name: str) -> tuple[list[tuple[str, int]], int]:
+    """The tags and first columns of the three tiles of a body, and their first row."""
+    from astropy.io import fits
+
+    frame = frame_wcs(fits.Header.fromstring((out / "wcs.txt").read_text()))
+    sky = np.array(json.loads((out / "tracks.json").read_text())[name]["sky"])
+    bottom = BODIES[name][1]
+    lefts = columns_of(SIDE, float(frame.all_world2pix(sky[-1:], 1)[0, 0]), *SCIENCE_COLUMNS)
+    return [(f"c{left}-r{bottom}", left) for left in lefts], bottom
+
+
+def cones_cmd(out: Path, names: list[str], tries: int = 20, pause: float = 60.0) -> None:
+    """The star catalog answers 503 at times. Every answer is kept, so a further try asks only for what is missing."""
+    import remote_field_photometry as rfp
+    from astropy.io import fits
+
+    frame = frame_wcs(fits.Header.fromstring((out / "wcs.txt").read_text()))
+    (out / "cones" / "queries").mkdir(parents=True, exist_ok=True)
+    for name in names:
+        tiles, bottom = tiles_of(out, name)
+        for tag, left in tiles:
+            if (out / "cones" / f"{tag}-full.csv").exists():
+                continue
+            ra, dec = frame.all_pix2world([[left + (TILE - 1) / 2, bottom + (TILE - 1) / 2]], 1)[0]
+            for k in range(tries):
+                try:
+                    print(tag, rfp.assemble_cone(out / "cones", tag, float(ra), float(dec))[0], "stars", flush=True)
+                    break
+                except OSError as error:
+                    print(tag, "try", k + 1, error, flush=True)
+                    if k == tries - 1:
+                        raise
+                    time.sleep(pause)
+
+
 def score_cmd(out: Path, names: list[str]) -> None:
     import blind_search_ccd as ccd
     import remote_field_photometry as rfp
@@ -312,20 +348,13 @@ def score_cmd(out: Path, names: list[str]) -> None:
     path = out / "depth.json"
     done = json.loads(path.read_text()) if path.exists() else {}
     frame = frame_wcs(fits.Header.fromstring((out / "wcs.txt").read_text()))
-    (out / "cones" / "queries").mkdir(parents=True, exist_ok=True)
     for name in names:
-        bottom = BODIES[name][1]
+        tiles, bottom = tiles_of(out, name)
         band = out / f"band-{bottom}-{bottom + TILE - 1}"
         sky = np.array(held[name]["sky"])
-        column = float(frame.all_world2pix(sky[-1:], 1)[0, 0])
-        lefts = columns_of(SIDE, column, *SCIENCE_COLUMNS)
         pieces, grids = [], []
-        for left in lefts:
+        for tag, left in tiles:
             field, crop = square(band, left, bottom, TILE)
-            ra, dec = crop.all_pix2world([[(TILE - 1) / 2, (TILE - 1) / 2]], 0)[0]
-            tag = f"c{left}-r{bottom}"
-            if not (out / "cones" / f"{tag}-full.csv").exists():
-                rfp.assemble_cone(out / "cones", tag, float(ra), float(dec))
             catalog = Table.read(out / "cones" / f"{tag}-full.csv", format="ascii.csv")
             catalog.rename_column("designation", "DESIGNATION")
             residual, grid = ccd.gpu_residual(rfp.built_source(catalog, field, crop, SECTOR))
@@ -337,7 +366,13 @@ def score_cmd(out: Path, names: list[str]) -> None:
             "V": held[name]["V"],
             "au": held[name]["au"],
             **forced(
-                joined(pieces), times, crop_of(frame, lefts[0], bottom), sky, (out, SECTOR), grids[1], NULL_TRACK_SEED
+                joined(pieces),
+                times,
+                crop_of(frame, tiles[0][1], bottom),
+                sky,
+                (out, SECTOR),
+                grids[1],
+                NULL_TRACK_SEED,
             ),
         }
         path.write_text(json.dumps(done, indent=1) + "\n")
@@ -424,6 +459,8 @@ def main() -> None:
         join_cmd(Path(args[0]), Path(args[1]))
     elif command == "tracks" and len(args) == 1:
         tracks_cmd(Path(args[0]))
+    elif command == "cones" and len(args) >= 2 and set(args[1:]) <= set(BODIES):
+        cones_cmd(Path(args[0]), args[1:])
     elif command == "score" and len(args) >= 2 and set(args[1:]) <= set(BODIES):
         score_cmd(Path(args[0]), args[1:])
     elif command == "calibrate" and len(args) == 3:

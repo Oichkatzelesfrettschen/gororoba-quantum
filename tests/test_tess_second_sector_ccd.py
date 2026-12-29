@@ -108,6 +108,12 @@ class BandTest(unittest.TestCase):
 
 
 class RuleTest(unittest.TestCase):
+    def test_the_magnitude_and_distance_come_from_their_own_columns(self) -> None:
+        row = ["2459540.7", "", "", "82.1", "32.6", "19.716", "n.a.", "35.916", "-3.2", ""]
+        with mock.patch.object(second, "horizons", return_value=[row, row, row]):
+            track = second.track_of("84922;", np.array([1.0, 2.0]))
+        self.assertEqual((track["V"], track["au"], track["sky"][0]), (19.716, 35.916, [82.1, 32.6]))
+
     def test_the_first_two_bodies_decide_when_they_agree(self) -> None:
         self.assertEqual(second.verdict([12.0, 9.0], 1), "read the CCD")
         self.assertEqual(second.verdict([7.2, 3.0], 1), "stop")
