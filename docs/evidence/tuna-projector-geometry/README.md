@@ -44,8 +44,8 @@ and commit `e784b7782a43822971f896b3377dc736346a9c66`. The public dashboard defi
 assigns both panel 3 (T1) and panel 11 (readout error) to the Prometheus datasource
 `prometheus-qi2-monitoring`. DNS resolves its hostname to address-withheld.
 The records of this directory withhold that address; a digest that a verification
-record or a plan receipt cites for one of them names the bytes at commit
-`c55e29c40`, before the address left.
+record or a plan receipt cites for one of them names the bytes of an earlier
+commit, none later than `c55e29c40`, where the address still stood.
 A direct HTTPS request to Prometheus's documented `/-/ready` endpoint timed out
 establishing a connection after six seconds.
 

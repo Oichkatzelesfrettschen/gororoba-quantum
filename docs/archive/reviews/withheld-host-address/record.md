@@ -15,8 +15,8 @@ change moved those 38 citations to the new bytes;
 plan records, since a receipt whose bytes change counts as added. A
 receipt and a verification record attest the bytes they observed, so
 the second form restores every citation and changes the nine files by
-the token alone. The cited digests name the bytes at `c55e29c40`, which
-the evidence README states. A successor file would leave the address in
+the token alone. The cited digests name bytes of earlier commits, none later than
+`c55e29c40`, which the evidence README states. A successor file would leave the address in
 its predecessor, and these records are retained observations with no
 generator, so the edit is in place.
 
@@ -43,6 +43,20 @@ Iceman contributor (free) reads the same head with those results.
 |---|---|
 | The edit in place leaves seven records citing digests that the head no longer holds, against the rule that a pinned file keeps its bytes | No change. The owner's ruling removes the address from every tracked file, which no byte-preserving route does; the README names the commit of the cited bytes. |
 
+## Hosted round
+
+Codex reads 7a33d7ff7 and opens one thread.
+
+| Finding | Disposition |
+|---|---|
+| The README sentence placed every cited digest at `c55e29c40`, and an older plan receipt cites an earlier digest of the README | Fixed. The sentence names earlier commits, none later than `c55e29c40`. |
+
+## Advisor ruling
+
+The Advisor reads 054bbe831. Ruling: sound on its route; the kept
+digests stand, and the second reader's finding is a true rule conflict
+that the owner's ruling decides.
+
 ## Checks
 
 - `git grep` of the address at the head: no file; 144 tracked
@@ -51,9 +65,8 @@ Iceman contributor (free) reads the same head with those results.
   exit 0.
 - `sh ci/pr_checks.sh lint` and `types` under the pin interpreter:
   exit 0.
-- `ci/runner_image_records.py check` exits 1 at the head and on
-  `origin/main` alike, for one unbound record that this change does
-  not touch.
+- `tests/ci` at the head and on `origin/main`: 1 failed, 319 passed on
+  both, the same seed-provenance test.
 
 ## Limits
 
