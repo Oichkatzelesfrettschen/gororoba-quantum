@@ -137,15 +137,20 @@ report its observed flag count and the independence assumption.
 ### Screen and run a full arc
 
 Run [the admission driver](full_arc.py) from this directory. Register
-the sector and confirm its unopened status in the observing-group
-ledger before running the fresh comparison. The driver excludes the
-historical roster through sector 111 and the short special sector 1751.
+the sector and record its previous uses before running the fresh
+comparison. The driver excludes sectors through 111 and the special
+sector 1751. The dated cohort record establishes freshness beyond
+those exclusions.
 It first queries the calibrated Camera 1 CCD 4 observation in MAST
 and records its coverage. On sufficient coverage, STScI's public S3
-archive provides the file list and FITS header ranges. Header reads
-end at the image data boundary. The frozen ranks select 144 headers
-and then 48 quality-zero frames. The selected frames must match the
-cadence, footprint, units and 20-day midpoint requirement.
+archive provides the file list and FITS header ranges. For complete
+standard headers the range reads stop at the image data boundary.
+The driver trusts the versioned archive key to identify the same
+object throughout the run. It checks sector cards when present,
+because some public SPOC files omit them. The frozen ranks select
+144 headers and then 48 quality-zero frames. Selected frames must
+have the registered cadence and midpoint span, a 2136 by 2078
+native float32 image, unit scaling, zero offset and electrons/s.
 
 ```sh
 PYTHON=${PYTHON:-python3}
@@ -161,9 +166,10 @@ Exit 1 marks a failed operation. Exit 0 completes the requested stage.
 To run the score, repeat with a new output directory and `--score`.
 The driver verifies the inputs again, writes the admission receipt,
 then retrieves the admitted pixel strips. `products/` appears after
-the cube, its receipt and `result.json` are complete. The result binds
-the admission record by digest and uses the pinned shared imports,
-archived scorer, sector 58 donor and all four frozen cutoffs.
+the cube, its receipt and `result.json` are complete. The score path
+verifies the pinned imports, source archive and sector 58 donor
+before acquiring candidate pixels. The result binds the admission
+and records the driver, replay-source and shared-module identities.
 
 For an expanded sector 111 diagnostic, pass `111 --expanded-111` in
 place of `112`. It follows the same full-arc admission rule. The receipt

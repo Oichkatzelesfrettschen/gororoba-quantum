@@ -5,12 +5,16 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import runpy
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+from astropy.io import fits
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
@@ -44,6 +48,18 @@ class TestFullArcAdmission(unittest.TestCase):
             RUNNER.observation_row({**answer, "paging": {"rowsFiltered": 2}}, "tess-s0112-1-4")
         with self.assertRaisesRegex(ValueError, "different observation or product"):
             RUNNER.observation_row(answer, "tess-s0113-1-4")
+
+    def test_observation_rejects_malformed_records(self) -> None:
+        row = mast_row(112, 5000.0, 5026.0)
+        for reply in (
+            [],
+            {"status": "COMPLETE", "paging": None, "data": [row]},
+            {"status": "COMPLETE", "paging": {"rowsFiltered": True}, "data": [row]},
+            {"status": "COMPLETE", "paging": {"rowsFiltered": 1}, "data": [None]},
+            {"status": "COMPLETE", "paging": {"rowsFiltered": 1}, "data": [{**row, "t_min": False}]},
+        ):
+            with self.subTest(reply=reply), self.assertRaises(ValueError):
+                RUNNER.observation_row(reply, "tess-s0112-1-4")
 
     def test_opened_sector_refuses_fresh_mode(self) -> None:
         with TemporaryDirectory() as folder, patch.object(RUNNER, "observation") as query:
@@ -147,26 +163,73 @@ class TestFullArcAdmission(unittest.TestCase):
             with self.subTest(defect=defect), TemporaryDirectory() as folder:
                 self.check_header_stage(defect, Path(folder) / "result")
 
-    def test_header_reads_end_before_pixel_blocks(self) -> None:
-        reads = []
-
-        def byte_range(key: str, offset: int, length: int) -> bytes:
-            reads.append((offset, length))
-            return bytes(length)
-
-        def parse_headers(raw: bytes) -> tuple[dict[str, int], int] | None:
-            if len(raw) < 8640:
-                return None
-            return {"CAMERA": 1, "CCD": 4, "DQUALITY": 0}, 8640
-
-        adapter = SimpleNamespace(parse_headers=parse_headers, byte_range=byte_range)
+    def test_native_fits_validation_uses_real_header_parser(self) -> None:
+        verified = runpy.run_path(str(SCRIPT.with_name("check.py")))
         key = "tess/public/ffi/s0111/2026/330/1-4/tess2026330090544-s0111-1-4-0313-s_ffic.fits"
-        with self.assertRaisesRegex(ValueError, "Unexpected S3 key"):
-            RUNNER.header_only(adapter, 112, key)
-        self.assertEqual(reads, [])
-        frame = RUNNER.header_only(adapter, 111, key)
-        self.assertEqual(reads, [(0, 2880), (2880, 2880), (5760, 2880)])
-        self.assertEqual(frame.offset, 8640)
+        with RUNNER.replay_tree(verified):
+            acquire = importlib.import_module("acquire")
+            for defect in (None, "sector", "quality", "axis", "xtype", "bool scale", "null unit"):
+                primary = fits.PrimaryHDU().header
+                if defect == "sector":
+                    primary["SECTOR"] = 112
+                image = fits.Header(
+                    {
+                        "XTENSION": "BINTABLE" if defect == "xtype" else "IMAGE",
+                        "BITPIX": -32,
+                        "NAXIS": 2,
+                        "NAXIS1": 2136.0 if defect == "axis" else 2136,
+                        "NAXIS2": 2078,
+                        "PCOUNT": 0,
+                        "GCOUNT": 1,
+                        "CAMERA": 1,
+                        "CCD": 4,
+                        "DQUALITY": 0.5 if defect == "quality" else 0,
+                        "BSCALE": True if defect == "bool scale" else 1,
+                        "BUNIT": None if defect == "null unit" else "electrons/s",
+                        "TSTART": 5000.0,
+                        "TSTOP": 5000.0 + 200 / 86400,
+                        "EXPOSURE": 0.0018,
+                    }
+                )
+                data = (primary.tostring() + image.tostring()).encode("ascii")
+                with (
+                    self.subTest(defect=defect),
+                    patch.object(
+                        acquire, "byte_range", side_effect=lambda _, z, n, data=data: data[z : z + n]
+                    ) as read_range,
+                ):
+                    if defect in {"sector", "xtype", "quality"}:
+                        with self.assertRaisesRegex(ValueError, "Unexpected .* FITS"):
+                            RUNNER.header_only(acquire, 111, key)
+                    else:
+                        frame = RUNNER.header_only(acquire, 111, key)
+                        self.assertEqual(frame.offset, 5760)
+                        self.assertEqual([call.args[1] for call in read_range.call_args_list], [0, 2880])
+                        if defect is not None:
+                            short = SimpleNamespace(
+                                HEADER_SAMPLE=1,
+                                FRAMES=1,
+                                midpoint_ranks=lambda *_: [0],
+                                COLUMNS=(896,),
+                                ROW=1536,
+                                SIZE=64,
+                            )
+                            with self.assertRaisesRegex(RUNNER.Rejected, "footprint|scaling|units"):
+                                RUNNER.selected_frames(short, [frame])
+        self.assertNotIn("acquire", sys.modules)
+
+    def test_invalid_donor_stops_before_s3(self) -> None:
+        verified = runpy.run_path(str(SCRIPT.with_name("check.py")))
+        with (
+            TemporaryDirectory() as folder,
+            patch.object(RUNNER.runpy, "run_path", return_value=verified),
+            patch.dict(verified, check_pixels=Mock(side_effect=ValueError("donor differs"))),
+            patch.object(RUNNER, "observation", return_value=mast_row(112, 5000, 5030)),
+            patch.object(RUNNER, "unpack") as unpack,
+        ):
+            with self.assertRaisesRegex(ValueError, "donor differs"):
+                RUNNER.run(112, False, Path(folder) / "fresh", True)
+            unpack.assert_not_called()
 
     def test_changed_admission_receipt_stops_before_band_reads(self) -> None:
         with TemporaryDirectory() as folder:
