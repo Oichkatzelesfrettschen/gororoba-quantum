@@ -45,8 +45,6 @@ own prediction, separates a level that differs in the heavy bins from a skew of 
 
 The cause of the sector 59 offset bias stays open. Hypothesis: it sits in a minority of bins that the Huber estimate
 down-weights (offset median -0.25 against -12.71 under the inverse-variance mean in the earlier retained bins). A
-test names those bins' property (variance, gap distance or core excess) before reading it. The later patch tables
-of sector 59 ([post-gap-carrier-results.md](post-gap-carrier-results.md)) trace the bias, as an exploratory finding,
-to a band of strap columns beside the track after each orbit gap.
+test names those bins' property (variance, gap distance or core excess) before reading it.
 
 Evidence class: measured on retained inputs, scored against a committed prediction.

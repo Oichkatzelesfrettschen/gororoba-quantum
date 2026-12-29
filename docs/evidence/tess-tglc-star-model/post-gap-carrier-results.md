@@ -174,8 +174,8 @@ The square's zero-based column c is the one-based FFI column 943 + c ([tno2_forc
 - Documented: Table A.3 of the TESS Instrument Handbook (Vanderspek et al., version 0.1 of 6 December 2018, section
   A.4; sha256 of the PDF 29161feccd4c9fedefc5c0aeedc113062ee7c94006331a001115727fc78cf92f, read 2026-12-29) lists
   the strap columns "counted from 1 and measured within the imaging area", and among them 973, 874, 977, 978, 981 and
-  982, of signals IA1, IA2 and IA3 on metal layer M2. The 874 sits between 973 and 977 and reads as 974: the
-  neighboring triplets are 845 to 854 and 1067 to 1076. The strap list of TESSreduce (`tessreduce/tess_straps.csv`)
+  982, of signals IA1, IA2 and IA3 on metal layer M2. The 874 sits between 973 and 977, and the neighboring
+  triplets are 845 to 854 and 1067 to 1076; inference: it is a misprint of 974. The strap list of TESSreduce (`tessreduce/tess_straps.csv`)
   repeats the table with the same 874, and its `cat_mask.py` places a column at the list value less the cutout's
   FFI column plus 44, the same mapping.
 - Documented: section 6.6.1 of the handbook says the straps reflect near-infrared light back into the silicon and
@@ -219,7 +219,7 @@ It stays exploratory in this record, since the profile was written after the tab
   whose high end 37.7 from the one at 461, and 1476.8 to 1559.6 in sector 73 (CCD 3), which holds the M1 triplet
   1524 to 1533. After a gap the common part of sector 19 stays inside its controls and that of sector 73 reads +0.19
   against controls of -0.46 to 0.15 ([bin-order-results.md](bin-order-results.md)): sector 19 agrees with a track
-  that holds no strap, and sector 73 shows a part 60 times smaller than sector 59's -12.71 on a track that crosses a
+  that holds no strap, and sector 73 shows a part 67 times smaller than sector 59's -12.71 on a track that crosses a
   triplet. The track column at each orbit start, which the comparison needs, is not computed here. hypothesis: the
   common part scales with the background level at the orbit start times the strap response, so sector 73 has a low
   background there or a weaker response on layer M1 (the handbook gives no separate share for that layer); a
