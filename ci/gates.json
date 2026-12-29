@@ -9853,6 +9853,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_tail.py read --check",
+      "name": "core-tess-ztf-second-stage-tail",
+      "seconds": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/tail.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
       "name": "core-tess-gls-bins",
       "seconds": 17,
