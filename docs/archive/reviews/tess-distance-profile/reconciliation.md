@@ -29,3 +29,12 @@ Python files. The repaired assignment reproduces all 16 saved offsets.
 The greedy table remains incomplete. A clear offset concerns the
 rounded 3 by 3 patch. It does not imply full signal transmission
 through the wider filter or independent noise at neighboring sites.
+
+The hosted review of cab11ff4b identifies two omissions. Equal
+midpoints can hide unequal time spans. The velocity conversion in
+Frame.states divides by the span. A test with spans of one and two
+days reproduces the silent projection. The span check now rejects
+the mismatch before projection. All 84 saved rows and IDs agree on
+the measured span of 24.968998172259944 days. The TESS evidence index
+now links the prediction, brief and reconciliation. Each link resolves
+to a nonempty file.

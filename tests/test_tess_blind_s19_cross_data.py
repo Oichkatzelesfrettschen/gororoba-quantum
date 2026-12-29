@@ -354,6 +354,7 @@ class StandInTest(unittest.TestCase):
                 family = {
                     "master_members": 10,
                     "t0_btjd": 1.5,
+                    "span_days": 1.0,
                     "sha256": {key: cd.sha256_file(path)},
                     "per_directory": {key: {"members": 2}},
                 }
@@ -361,16 +362,16 @@ class StandInTest(unittest.TestCase):
 
             save([9, 9])
             with self.assertRaisesRegex(ValueError, "invalid"):
-                s.retained_family(directory, 1.5)
+                s.retained_family(directory, 1.5, 1.0)
             save([10, 0])
             with self.assertRaisesRegex(ValueError, "invalid"):
-                s.retained_family(directory, 1.5)
+                s.retained_family(directory, 1.5, 1.0)
             save([9, 3])
             with self.assertRaisesRegex(ValueError, "epoch"):
-                s.retained_family(directory, 1.25)
+                s.retained_family(directory, 1.25, 1.0)
             xy = np.array([[[69.0, 4], [70, 5]], [[70, 4], [71, 5]]])
             with (
-                mock.patch.object(s, "setup", return_value=(mock.Mock(t0=1.5), {key: None}, None)),
+                mock.patch.object(s, "setup", return_value=(mock.Mock(t0=1.5, span=1.0), {key: None}, None)),
                 mock.patch.object(s, "tracks", return_value=(xy,)),
                 mock.patch.object(s, "horizons_table", return_value=(None, None, None)),
                 mock.patch.object(s, "sector_tracks", return_value=xy) as project,
@@ -380,6 +381,10 @@ class StandInTest(unittest.TestCase):
                 for extra in ("--retained", "--grid=1,1,1,1", "--column-offset=8", "--column-offset=-8"):
                     with self.assertRaises(SystemExit):
                         s.main([*args, extra])
+                with mock.patch.object(s, "setup", return_value=(mock.Mock(t0=1.5, span=2.0), {key: None}, None)):
+                    with self.assertRaisesRegex(ValueError, "span"):
+                        s.main([*args, "--column-offset=2"])
+                project.assert_not_called()
                 s.main([*args, "--column-offset=2"])
                 np.testing.assert_array_equal(project.call_args.args[1], params)
                 np.testing.assert_array_equal(np.load(out / "cube.npy"), cube[:, 1:78, 9:135])
@@ -391,7 +396,7 @@ class StandInTest(unittest.TestCase):
                     s.main(args)
                 path.write_bytes(b"changed")
                 with self.assertRaisesRegex(ValueError, "family"):
-                    s.retained_family(directory, 1.5)
+                    s.retained_family(directory, 1.5, 1.0)
 
     def test_a_stand_in_family_is_moved_as_one_to_the_window_center(self) -> None:
         import blind_s19_cross_standin as standin

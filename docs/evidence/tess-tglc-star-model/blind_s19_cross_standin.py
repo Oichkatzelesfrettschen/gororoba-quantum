@@ -80,13 +80,15 @@ def sector_tracks(frame, params: np.ndarray, table, sector: int, days: np.ndarra
     return interpolate_tracks(daily, days, at)
 
 
-def retained_family(directory: Path, t0: float) -> tuple[np.ndarray, np.ndarray, str]:
-    """Bind the parameter rows to the saved anchor and its midpoint."""
+def retained_family(directory: Path, t0: float, span: float) -> tuple[np.ndarray, np.ndarray, str]:
+    """Bind the parameter rows to the saved anchor, midpoint and time span."""
     record = json.loads((directory / "provenance.json").read_text())["family"]
     path = directory / "family.npz"
     digest = sha256_file(path)
     if record["sha256"][directory.name] != digest or record["t0_btjd"] != t0:
         raise ValueError("anchor family or epoch changed")
+    if record["span_days"] != span or not np.isfinite(span) or span <= 0:
+        raise ValueError("anchor span changed or invalid")
     with np.load(path) as z:
         params, member = z["params"], z["member"]
     count = record["per_directory"][directory.name]["members"]
@@ -144,7 +146,7 @@ def main(argv: list[str]) -> None:
             raise SystemExit(f"the sector 19 bins span {at[-1] - start:.2f} d, past STOP")
         jd, vec, _ = horizons_table(root / "_horizons", f"tess-s{sector}-extent", start - 1.0, stop + 1.0)
         if retained:
-            params, member, digest = retained_family(root / candidate.anchor, frame.t0)
+            params, member, digest = retained_family(root / candidate.anchor, frame.t0, frame.span)
         else:
             params = frame.params_from_unit(unit_grid(counts or SECTOR_GRID))
         xy = sector_tracks(frame, params, (jd, vec), sector, days, at)
