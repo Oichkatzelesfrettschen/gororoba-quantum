@@ -7,6 +7,7 @@ was turned back to 0 while the gate ran. Three timings part what the pulse and t
   early     as in the retained circuits: the leaf turns back during the gate, the center is read at once
   overlap   the leaf turns back during the gate, the center is read after all leaves have turned
   held      the leaf stays in 1 through the gate, and the center is read after all leaves have turned
+  wait      as held, with a pause in place of the gate; its values are taken off the others
 
 Readings of a center in level 1, and in which of them a shot is wrong whose leaf fell:
 
@@ -52,22 +53,23 @@ Step = dict[str, Any]
 Cell = tuple[str, str]  # timing, reading
 CASE = "idle-neighbor-level2-garnet"
 CASE_DIR = ROOT / "results/iqm/cases" / CASE
-JOB = "neighbor"
+JOBS = ("neighbor-a", "neighbor-b")  # the same circuits in two orders, always read together
 GATE_LEAF, OTHER, CENTER, SUSPECT = range(4)  # positions in a patch
 SECOND = ("QB11", "QB17", "QB16", "QB20")  # the second star of the job of 2026-12-28
-SHOTS, COPIES, KEPT = 5500, 4, 0.55  # KEPT: share of the shots that the zeros herald kept on 2026-12-28
-# timing -> circuits a block by reading; wait is held with a pause in place of the gate, and lift the turn 12 alone
+SHOTS, COPIES, KEPT = 5000, 4, 0.55  # KEPT: share of the shots that the zeros herald kept on 2026-12-28
+# timing -> circuits a block by reading; lift is the turn 12 alone
 GRID: dict[str, dict[str, int]] = {
-    "early": {"stay": 2, "flip": 2, "twice": 2, "second": 3},
-    "held": {"stay": 2, "flip": 2, "twice": 1, "second": 2},
-    "overlap": {"stay": 1, "flip": 2},
+    "early": {"stay": 1, "flip": 2},
+    "overlap": {"stay": 2, "flip": 4, "twice": 2, "second": 4},
+    "held": {"stay": 1, "flip": 3},
     "wait": {"stay": 1, "flip": 1, "twice": 1, "second": 1, "lift": 1},
 }
-READ = ("early", "held")  # timings with a verdict on the mechanism
+CLEAN = 2.0  # errors of the first pulse from which level 2 is no longer named alone
 SIGMAS = 3.0
 LEAST_SWAP = 0.65  # least share that the half turn 12 moves
 LEAST = 0.002  # the pattern does not recur if early lies below; the retained one is 0.0044 on QB8
-MOST_CREDITS, OVERRUN = 9.0, 1.5
+MOST_CREDITS = 5.0  # for each job; the balance is 10
+OVERRUN = 1.25  # the paid jobs of 2026-12-25 to 2026-12-28 took 0.65 to 0.84 of the expected runtime
 DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json"
 SEED, PLAN_SEED = f"{DRAW}#921", f"{DRAW}#922"
 TRIALS = 400
@@ -107,12 +109,12 @@ def cells() -> list[Cell]:
     return [(timing, kind) for timing, kinds in GRID.items() for kind in kinds]
 
 
-def circuits(stars: tuple[tuple[str, ...], ...], seed: int) -> list[Step]:
-    """Names TIMING-READING-rREPEAT-cCOPY."""
+def circuits(stars: tuple[tuple[str, ...], ...], draws: np.random.Generator) -> list[Step]:
+    """The circuits of one job in their order, named TIMING-READING-rREPEAT-cCOPY."""
     names = [f"{timing}-{kind}-r{r}" for timing, kind in cells() for r in range(GRID[timing][kind])]
     if len(names) * COPIES > base.MAX_CIRCUITS:
         raise ValueError(f"{len(names) * COPIES} circuits, more than {base.MAX_CIRCUITS}")
-    order = [names[n] for n in np.random.default_rng(seed).permutation(len(names))]
+    order = [names[n] for n in draws.permutation(len(names))]
     qubits = tuple(q for patch in stars for q in patch)
     out = []
     for copy in range(COPIES):
@@ -131,151 +133,207 @@ def together(wrong: Array) -> Array:
     return np.array([*terms.mean(0), terms[:, 0].std() / math.sqrt(len(wrong)), wrong[:, CENTER].mean()])
 
 
-def swap_share(wrong: dict[Cell, float]) -> float:
-    """Share of level 1 that the turn 12 moves. A shot that it leaves behind reads as level 1 after lift and as level 0
-    after second, and one that it moves reads alike in both, so what level 2 reads drops out."""
-    ones = {kind: 1 - wrong["wait", kind] if kind != "flip" else wrong["wait", kind] for kind in GRID["wait"]}
-    return 1 - (ones["lift"] - ones["second"]) / (ones["stay"] - ones["flip"])
+def optics(wrong: dict[Cell, float]) -> dict[str, float]:
+    """What the readings after a wait tell of the turn 12 and of level 2, from the shares of ones of the center.
+
+    lift gives m r2 + (1 - m) r1 and second m r2 + (1 - m) r0, with r0, r1 and r2 the shares of ones of the levels."""
+    r1, r0 = 1 - wrong["wait", "stay"], wrong["wait", "flip"]
+    second, lift = 1 - wrong["wait", "second"], 1 - wrong["wait", "lift"]
+    moved = 1 - (lift - second) / (r1 - r0)
+    r2 = (lift - (1 - moved) * r1) / moved if moved > 0.1 else r1
+    even = (r1 - second) / (r1 - r0)  # weight of stay at which a center in 0 leaves the contrast of level 2
+    pattern = 2 * r2 - r1 - r0
+    level = (2 * moved - 1) * (r2 - r0) + even * (r1 - r2)
+    return {"moved": moved, "reads_one": r2, "even": even, "ratio": level / pattern if pattern > 0.1 else 0.0}
 
 
 def assess(rows: dict[Cell, list[Array]]) -> dict[str, Any]:
     """The verdicts on one star from together() of every circuit, by cell."""
     mean = {cell: np.mean(row, axis=0) for cell, row in rows.items()}
-    spread = float(np.mean([np.var([v[0] for v in row], ddof=1) for row in rows.values()]))
+    # The scatter of the circuits over that of their shots, from all cells; in the retained job it is 1.07.
+    scatter = sum(float(np.var([v[0] for v in row], ddof=1)) * (len(row) - 1) for row in rows.values())
+    expected = sum(float(np.mean([v[3] ** 2 for v in row])) * (len(row) - 1) for row in rows.values())
+    excess = max(1.0, math.sqrt(scatter / expected))
 
     def error(cell: Cell) -> float:
-        own = [v[0] for v in rows[cell]]
-        shots = float(np.mean([v[3] ** 2 for v in rows[cell]]))
-        # Few circuits give a poor spread of their own, so the greatest of three counts.
-        return math.sqrt(max(shots, spread, float(np.var(own, ddof=1))) / len(own))
+        return excess * math.sqrt(float(np.mean([v[3] ** 2 for v in rows[cell]])) / len(rows[cell]))
 
-    def of(timing: str, weights: dict[str, float]) -> tuple[float, float]:
-        value = sum(w * float(mean[timing, kind][0]) for kind, w in weights.items())
-        return value, math.sqrt(sum((w * error((timing, kind))) ** 2 for kind, w in weights.items()))
+    def of(*parts: tuple[float, str, dict[str, float]]) -> tuple[float, float]:
+        """A sum of contrasts, each less its value after a wait, and its error."""
+        total: dict[Cell, float] = collections.defaultdict(float)
+        for factor, timing, weights in parts:
+            for kind, w in weights.items():
+                total[timing, kind] += factor * w
+                total["wait", kind] -= factor * w
+        value = sum(w * float(mean[cell][0]) for cell, w in total.items())
+        return value, math.sqrt(sum((w * error(cell)) ** 2 for cell, w in total.items()))
 
-    moved = swap_share({cell: float(v[4]) for cell, v in mean.items()})
-    # A center in 0 is right in second, where a sound shot is wrong in 1 - moved; that much of stay evens it out.
-    in_two = {"second": 1.0, "stay": 1.0 - moved}
-    contrasts: dict[str, dict[str, float]] = {
-        "pattern": {"flip": 1.0, "stay": -1.0},
-        "level 2": in_two,
-        "first pulse": {"twice": 1.0, "stay": -1.0},
-    }
-    quiet = {name: of("wait", weights) for name, weights in contrasts.items()}
-    out: dict[str, Any] = {
-        "share_moved_by_the_turn_12": round(moved, 3),
-        "after a wait": {name: [round(v, 5), round(e, 5)] for name, (v, e) in quiet.items()},
-        "timings": {},
-    }
-    usable = moved >= LEAST_SWAP and all(abs(v) <= SIGMAS * e for v, e in quiet.values())
-    first, error_of_first = of("early", contrasts["pattern"])
-    for timing in ("early", "overlap", "held"):
-        pattern, error_of_pattern = of(timing, contrasts["pattern"])
-        recurs = "yes" if pattern > SIGMAS * error_of_pattern else "undecided"
-        if recurs != "yes":
-            gone = first - pattern > SIGMAS * math.hypot(error_of_first, error_of_pattern)
-            if gone if timing != "early" else pattern + SIGMAS * error_of_pattern < LEAST:
-                recurs = "no"
-        row: dict[str, Any] = {"pattern": [round(pattern, 5), round(error_of_pattern, 5)], "recurs": recurs}
-        if timing in READ:
-            level, error_of_level = of(timing, in_two)
-            pulse, error_of_pulse = of(timing, contrasts["first pulse"])
-            expected = (2 * moved - 1) * pattern
-            state = "undecided"
-            if recurs != "yes":
-                state = "not asked"
-            elif level > SIGMAS * error_of_level:
-                # A detuned center lets both pulses fail in part: it shows in twice, and in second above the pattern.
-                clean = pulse + SIGMAS * error_of_pulse < pattern
-                bounded = level - SIGMAS * error_of_level < pattern
-                state = "level 2" if clean and bounded else "level 2 or a detuned center"
-            elif level + SIGMAS * error_of_level < expected:
-                state = "not level 2"
-            row |= {
-                "level 2": [round(level, 5), round(error_of_level, 5)],
-                "level 2 expected": round(expected, 5),
-                "first pulse": [round(pulse, 5), round(error_of_pulse, 5)],
-                "mechanism": state,
-            }
-        out["timings"][timing] = row
-    out["verdict"] = verdict(out["timings"]) if usable else "void: a weak turn 12 or a pattern after a wait"
-    out["cells"] = {
-        "-".join(cell): {
-            "suspect": [round(float(v[0]), 5), round(error(cell), 5)],
-            "other": round(float(v[1]), 5),
-            "leaf of the gate": round(float(v[2]), 5),
-            "wrong_center": round(float(v[4]), 4),
-        }
-        for cell, v in mean.items()
-    }
-    return out
+    def above(found: tuple[float, float]) -> bool:
+        return found[0] > SIGMAS * found[1]
 
+    seen = optics({cell: float(v[4]) for cell, v in mean.items()})
+    pattern = {"flip": 1.0, "stay": -1.0}
+    level = {"second": 1.0, "stay": seen["even"]}
+    pulse = {"twice": 1.0, "stay": -1.0}
+    found = {timing: of((1.0, timing, pattern)) for timing in ("early", "overlap", "held")}
+    recurs = {timing: above(v) for timing, v in found.items()}
 
-def verdict(timings: dict[str, dict[str, Any]]) -> str:
-    early, overlap, held = (timings[t]["recurs"] for t in ("early", "overlap", "held"))
-    if early != "yes":
-        return "the pattern does not recur" if early == "no" else "undecided"
-    if held == "yes":
-        cause = "a waiting leaf is enough"
-    elif held == "no":
-        cause = {
-            "yes": "the pulse on the leaf during the gate",
-            "no": "the pulses on the leaves during the reading of the center",
-        }.get(overlap, "a pulse on the leaf")
+    def under_half(timing: str, of_timing: str) -> bool:
+        return above(of((0.5, of_timing, pattern), (-1.0, timing, pattern)))
+
+    if recurs["overlap"]:
+        cause = "undecided"
+        if under_half("held", "overlap"):
+            cause = "the pulse on the leaf during the gate"
+        elif recurs["held"]:
+            more = above(of((1.0, "overlap", pattern), (-1.0, "held", pattern)))
+            cause = "a waiting leaf" + (", and more with the pulse" if more else "")
+    elif recurs["early"]:
+        cause = "the reading right after the gate" if under_half("overlap", "early") else "undecided"
     else:
-        cause = "cause undecided"
-    return f"{cause}; {timings['early']['mechanism']}"
+        gone = all(v + SIGMAS * e < LEAST for v, e in (found["early"], found["overlap"]))
+        cause = "the pattern does not recur" if gone else "undecided"
+    two, two_error = of((1.0, "overlap", level))
+    mechanism = "not asked"
+    if recurs["overlap"]:
+        mechanism = "undecided"
+        if above((two, two_error)):
+            # A detuned center lets both turns fail in part: it shows in twice, or in second beyond the pattern.
+            first = of((1.0, "overlap", pulse))
+            clean = first[0] < CLEAN * first[1] and above(of((1.0, "overlap", pattern), (-1.0, "overlap", pulse)))
+            beyond = above(of((1.0, "overlap", level), (-1.0, "overlap", pattern)))
+            mechanism = "level 2" if clean and not beyond else "level 2 or a detuned center"
+        elif above(of((seen["ratio"], "overlap", pattern), (-1.0, "overlap", level))):
+            mechanism = "not level 2"
+    usable = seen["moved"] >= LEAST_SWAP
+    return {
+        "verdict": f"{cause}; {mechanism}" if usable else "void: the turn 12 moves too little",
+        "scatter_over_shots": round(excess, 3),
+        "readings_after_a_wait": {k: round(v, 3) for k, v in seen.items()},
+        "pattern": {timing: [round(v, 5), round(e, 5)] for timing, (v, e) in found.items()},
+        "level 2": [round(two, 5), round(two_error, 5)],
+        "level 2 expected": round(seen["ratio"] * found["overlap"][0], 5),
+        "first pulse": [round(v, 5) for v in of((1.0, "overlap", pulse))],
+        "cells": {
+            "-".join(cell): {
+                "suspect": [round(float(v[0]), 5), round(error(cell), 5)],
+                "other": round(float(v[1]), 5),
+                "leaf of the gate": round(float(v[2]), 5),
+                "wrong_center": round(float(v[4]), 4),
+            }
+            for cell, v in mean.items()
+        },
+    }
 
 
-# In a share of the shots the suspect falls, and the center goes to 2, to 0, or its first turn 01 fails.
-WRONG = {  # chance of a wrong reading for a turn 12 that moves m
-    "level 2": lambda m: {"stay": 0.0, "flip": 1.0, "twice": 0.0, "second": m, "lift": 0.0},
-    "center in 0": lambda _: {"stay": 1.0, "flip": 1.0, "twice": 1.0, "second": 0.0, "lift": 1.0},
-    "a pulse that fails": lambda _: {"stay": 0.0, "flip": 1.0, "twice": 1.0, "second": 0.0, "lift": 0.0},
-}
-NORMAL = {"stay": 0.15, "flip": 0.03, "twice": 0.16, "second": 0.08, "lift": 0.08}  # wrong share of a sound shot
-# planted: share of each cause, the timings that hold it, and the verdict it should give
-PLANTED: dict[str, tuple[dict[str, float], tuple[str, ...], str]] = {
-    "nothing": ({}, (), "the pattern does not recur"),
+READS = (0.03, 0.87)  # shares of ones of levels 0 and 1 of QB8
+CAUSES = ("center in 2", "center in 0", "first turn fails", "both turns fail", "detuned")
+
+
+def turned(cause: str, kind: str, moved: float, shift: float) -> Array:
+    """Shares of the levels 0, 1 and 2 at the readout, for a shot of a cause (or a sound one)."""
+    fails = {"first turn fails": 1, "both turns fail": 2}.get(cause, 0)
+    p = np.eye(3)[{"center in 2": 2, "center in 0": 0}.get(cause, 1)]
+    names = {"stay": "", "flip": "a", "twice": "aa", "second": "ba", "lift": "b"}[kind]
+    if cause == "detuned":  # square pulses on a center shifted by shift MHz in both transitions
+        mean = np.zeros(3)
+        for copy in range(COPIES):
+            state = np.array([0, 1, 0], dtype=complex)
+            for name in names:
+                low, seconds = (0, 16e-9) if name == "a" else (1, 40e-9)
+                angle = math.pi if name == "a" else 2 * math.asin(math.sqrt(moved))
+                phase = (copy % 2) * math.pi if name == "a" else copy * math.pi / 2
+                h = np.diag(2 * math.pi * shift * 1e6 * seconds * np.arange(3)).astype(complex)
+                h[low, low + 1] = angle / 2 * np.exp(-1j * phase)
+                h[low + 1, low] = np.conj(h[low, low + 1])
+                values, vectors = np.linalg.eigh(h)
+                state = vectors @ (np.exp(-1j * values) * (vectors.conj().T @ state))
+            mean += np.abs(state) ** 2 / COPIES
+        return mean
+    for name in names:
+        if name == "b":
+            p = np.array([p[0], (1 - moved) * p[1] + moved * p[2], (1 - moved) * p[2] + moved * p[1]])
+        elif fails:
+            fails -= 1
+        else:
+            p = p[[1, 0, 2]]
+    return p
+
+
+# planted: share of the shots with the suspect fallen, by timing and cause, and the verdict it should give
+Plant = tuple[dict[str, dict[str, float]], str]
+FULL = 0.0045
+PLANTED: dict[str, Plant] = {
+    "nothing": ({}, "the pattern does not recur; not asked"),
     "level 2 by the pulse": (
-        {"level 2": 0.0045},
-        ("early", "overlap"),
+        {t: {"center in 2": FULL} for t in ("early", "overlap")},
         "the pulse on the leaf during the gate; level 2",
     ),
-    "level 2 by the wait": ({"level 2": 0.0045}, ("early", "overlap", "held"), "a waiting leaf is enough; level 2"),
-    "a failing pulse of the center": (
-        {"a pulse that fails": 0.0045},
-        ("early",),
-        "the pulses on the leaves during the reading of the center; not level 2",
+    "level 2 by the wait": (
+        {t: {"center in 2": FULL} for t in ("early", "overlap", "held")},
+        "a waiting leaf; level 2",
+    ),
+    "level 2 by the pulse, half of it by the wait": (
+        {"early": {"center in 2": FULL}, "overlap": {"center in 2": FULL}, "held": {"center in 2": FULL / 2}},
+        "a waiting leaf, and more with the pulse; level 2",
     ),
     "level 2 by the pulse, beside a center in 0": (
-        {"level 2": 0.0045, "center in 0": 0.003},
-        ("early", "overlap"),
+        {t: {"center in 2": FULL, "center in 0": 0.003} for t in ("early", "overlap")},
         "the pulse on the leaf during the gate; level 2",
     ),
+    "the first turn fails by the pulse": (
+        {t: {"first turn fails": FULL} for t in ("early", "overlap")},
+        "the pulse on the leaf during the gate; not level 2",
+    ),
+    "both turns fail by the pulse": (
+        {t: {"both turns fail": FULL} for t in ("early", "overlap")},
+        "the pulse on the leaf during the gate; not level 2",
+    ),
+    "the first turn fails right after the gate": (
+        {"early": {"first turn fails": FULL}},
+        "the reading right after the gate; not asked",
+    ),
+    **{
+        f"a center detuned by {shift} MHz by the pulse": (
+            {t: {f"detuned {shift}": FULL} for t in ("early", "overlap")},
+            "the pulse on the leaf during the gate; level 2 or a detuned center",
+        )
+        for shift in (10, 20, 30)
+    },
 }
 
 
-def planned(item: tuple[str, float, float, float, tuple[int, ...]]) -> str:
-    """The verdict of one simulated star. The shares are scaled by size and vary by a fifth between circuits, and errors
-    that center and suspect share scatter the covariance of each."""
-    name, size, moved, scatter, seed = item
-    causes, timings, _ = PLANTED[name]
+def share_of(cause: str, share: float) -> float:
+    """A detuned center flips in part; its share is raised to the pattern of a full failure, up to all fallen leaves."""
+    if not cause.startswith("detuned"):
+        return share
+    left = turned("detuned", "flip", 0.8, float(cause.split()[1]))[1]
+    return min(share / max(float(left), 0.1), 0.03)
+
+
+def planned(item: tuple[str, float, float, float, int, tuple[int, ...]]) -> str:
+    """The verdict on one simulated star. moved is the share of the turn 12, reads_two the share of ones of level 2. The
+    shares vary by a fifth between circuits, and errors that center and suspect share scatter each covariance."""
+    name, moved, reads_two, scatter, jobs, seed = item
     draws, kept = np.random.default_rng(seed), int(SHOTS * KEPT)
+    reads = np.array([*READS, reads_two])
     rows: dict[Cell, list[Array]] = collections.defaultdict(list)
     for timing, kind in cells():
-        for _ in range(GRID[timing][kind] * COPIES):
-            left = (1 - moved) if kind == "second" else 0.0
-            center = draws.random(kept) < NORMAL[kind] + 0.85 * left + draws.normal(0, 0.01)
+        bit = ideal(kind)[CENTER]
+
+        def wrong_share(cause: str, bit: int = bit, kind: str = kind) -> float:
+            base_name, _, shift = cause.partition(" ") if cause.startswith("detuned") else (cause, "", "0")
+            ones = float(turned(base_name, kind, moved, float(shift)) @ reads)
+            return 1 - ones if bit else ones
+
+        causes = PLANTED[name][0].get(timing, {})
+        for _ in range(GRID[timing][kind] * COPIES * jobs):
+            center = draws.random(kept) < wrong_share("sound") + draws.normal(0, 0.01)
             suspect = draws.random(kept) < 0.013
             for cause, share in causes.items():
-                if timing in timings:
-                    struck = draws.random(kept) < max(share * size * draws.normal(1, 0.2), 0)
-                    hit = draws.random(kept) < WRONG[cause](moved)[kind]
-                    center = np.where(
-                        struck, np.where(hit, draws.random(kept) < 0.9, draws.random(kept) < 0.07), center
-                    )
-                    suspect |= struck
+                struck = draws.random(kept) < max(share_of(cause, share) * draws.normal(1, 0.2), 0)
+                center = np.where(struck, draws.random(kept) < wrong_share(cause), center)
+                suspect |= struck
             shared = draws.random(kept) < abs(draws.normal(0, scatter))
             wrong = np.zeros((kept, 4))
             wrong[:, CENTER], wrong[:, SUSPECT] = center | shared, suspect | shared
@@ -283,25 +341,41 @@ def planned(item: tuple[str, float, float, float, tuple[int, ...]]) -> str:
     return str(assess(rows)["verdict"])
 
 
+def misleads(made: str, planted: str) -> bool:
+    """Whether a verdict names a cause or a mechanism other than the planted one; undecided and void do not. That a
+    detuned center is not in level 2 is true."""
+    if made.startswith("void"):
+        return False
+    open_ends = ("undecided", "not asked")
+    (cause, mechanism), (true_cause, true_mechanism) = made.split("; "), planted.split("; ")
+    wrong_cause = cause not in open_ends and not cause.startswith(true_cause) and not true_cause.startswith(cause)
+    allowed = {"level 2": ("level 2 or a detuned center",), "level 2 or a detuned center": ("not level 2",)}.get(
+        true_mechanism, ()
+    )
+    return wrong_cause or mechanism not in (*open_ends, true_mechanism, *allowed)
+
+
 def plan() -> dict[str, Any]:
     entropy = qrng_seeds.resolve(PLAN_SEED)[0]
     settings = [
-        (name, size, moved, scatter)
+        (name, moved, reads_two, scatter, jobs)
         for name in PLANTED
-        for size in ((1.0,) if name == "nothing" else (1.0, 0.6))
-        for moved in (0.78, 0.9)
-        for scatter in (0.0, 0.0015)
+        for moved, reads_two in ((0.78, 0.93), (0.9, 0.75))
+        for scatter in (0.0006, 0.0015)
+        for jobs in (1, 2)
     ]
     items = [(*row, (entropy, n, t)) for n, row in enumerate(settings) for t in range(TRIALS)]
     made = parallel.ordered_map(planned, items)
     out = {}
-    for n, (name, size, moved, scatter) in enumerate(settings):
+    for n, (name, moved, reads_two, scatter, jobs) in enumerate(settings):
         seen = collections.Counter(made[n * TRIALS : (n + 1) * TRIALS])
-        out[f"{name}, size {size}, turn 12 moves {moved}, shared errors {scatter}"] = {
-            "as planted": round(seen[PLANTED[name][2]] / TRIALS, 4),
+        truth = PLANTED[name][1]
+        out[f"{name}; turn 12 moves {moved}, level 2 reads 1 in {reads_two}, shared errors {scatter}, jobs {jobs}"] = {
+            "as planted": round(seen[truth] / TRIALS, 4),
+            "misleading": round(sum(v for k, v in seen.items() if misleads(k, truth)) / TRIALS, 4),
             "verdicts": {k: round(v / TRIALS, 4) for k, v in seen.most_common()},
         }
-    return {"trials": TRIALS, "planted": {k: [v[0], v[2]] for k, v in PLANTED.items()}, "rows": out}
+    return {"trials": TRIALS, "planted": {k: [*v] for k, v in PLANTED.items()}, "rows": out}
 
 
 def as_priced(circuit: Step) -> Step:
@@ -327,28 +401,33 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     if missing := [patch[CENTER] for patch in stars if [patch[CENTER]] not in loci]:
         raise ValueError(f"no prx_12 on {missing} in this calibration set")
     price = float(base.sizing.load_inputs()["price_garnet"])
-    rows = circuits(stars, qrng_seeds.resolve(SEED)[0])
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    orders = {job: circuits(stars, draws) for job in JOBS}
+    rows = orders[JOBS[0]]
     sized = base.size_job([as_priced(c) for c in rows], SHOTS)["adopted"]
     runtime, expected = sized["expected_runtime_seconds"], round(sized["expected_execution_seconds"], 3)
-    credits = float(sized["max_credits"])
-    if max(credits, ceiling_credits(expected, price)) > MOST_CREDITS:
-        raise ValueError(f"the ceiling of the job, {credits} credits, is above {MOST_CREDITS}")
+    credits = MOST_CREDITS
+    if ceiling_credits(expected, price) > credits:
+        raise ValueError(f"a job may bill {ceiling_credits(expected, price)} credits, more than {credits}")
     if OVERRUN * runtime > ceiling_seconds(credits, price) - base.CANCEL_MARGIN:
         raise ValueError(f"an overrun of {OVERRUN} times {runtime:.2f} s reaches the cancel threshold")
-    files, listed = dict[str, str](), []
-    for circuit in rows:
-        file = f"circuits/{circuit['name']}.json"
-        files[file] = dump(circuit)
-        listed.append({"file": file, "sha256": sha256(files[file].encode())})
+    files = {f"circuits/{circuit['name']}.json": dump(circuit) for circuit in rows}
+    listed = {
+        job: [
+            {"file": file, "sha256": sha256(files[file].encode())}
+            for file in (f"circuits/{circuit['name']}.json" for circuit in order)
+        ]
+        for job, order in orders.items()
+    }
     prediction = {
         "calibration_set": calibration.set_id,
         "stars": [list(patch) for patch in stars],
         "expected_runtime": round(runtime, 3),
-        "expected": {"QB8": "the pulse on the leaf during the gate; level 2"},
+        "expected": {"QB8": PLANTED["level 2 by the pulse"][1]},
         "seed_source": qrng_seeds.seed_record("scripts/iqm_idle_neighbor_case.py", "SEED", CASE, SEED),
         "decision": {"sigmas": SIGMAS, "least_share_moved_by_the_turn_12": LEAST_SWAP, "absent_below": LEAST},
         "plan": plan(),
-        "cost": {"adopted": {"max_credits": credits, "expected_credits": ceiling_credits(expected, price)}},
+        "cost": {"adopted": {"max_credits": credits, "expected_credits": ceiling_credits(expected, price)}},  # a job
     }
     files["prediction.json"] = dump(prediction)
     files["cases.json"] = dump(
@@ -360,13 +439,14 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
             "qcs": ["garnet"],  # the mock calibrates no prx_12
             "jobs": [
                 {
-                    "job": JOB,
-                    "circuits": listed,
+                    "job": job,
+                    "circuits": listed[job],
                     "shots": SHOTS,
                     "options": {**base.OPTIONS, "calibration_set_id": {"garnet": calibration.set_id}},
                     "expected_seconds": expected,
                     "max_credits": {"garnet": credits},
                 }
+                for job in JOBS
             ],
         }
     )
@@ -391,22 +471,33 @@ def read_shots(names: list[str], shots: list[Any], stars: list[list[str]]) -> di
     return {patch[CENTER]: {"suspect": patch[SUSPECT], **assess(rows[n])} for n, patch in enumerate(stars)}
 
 
-def analyze(run_dir: Path, case_dir: Path) -> dict[str, Any]:
-    run = iqm_records.read_run(run_dir)
-    if run.submission["qc"] != "garnet" or run.results["status"] != "completed":
-        raise iqm_records.RecordError(f"{run_dir.name}: not a completed Garnet run")
-    for file in ("cases.json", "prediction.json"):
-        if (run_dir / file).read_bytes() != (case_dir / file).read_bytes():
-            raise iqm_records.RecordError(f"{run_dir.name}/{file} differs from the case")
-    if run.job["compilation"]["calibration_set_id"] != run.row["options"]["calibration_set_id"]["garnet"]:
-        raise iqm_records.RecordError(f"{run_dir.name}: the job ran on another calibration set")
-    prediction = json.loads((run_dir / "prediction.json").read_text(encoding="utf-8"))
-    names = [Path(row["file"]).stem for row in run.row["circuits"]]
+def analyze(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
+    """Both jobs together; one alone only if the other did not complete, by the same rule."""
+    names: list[str] = []
+    shots: list[Any] = []
+    billed = {}
+    for run_dir in run_dirs:
+        run = iqm_records.read_run(run_dir)
+        if run.submission["qc"] != "garnet" or run.results["status"] != "completed":
+            raise iqm_records.RecordError(f"{run_dir.name}: not a completed Garnet run")
+        for file in ("cases.json", "prediction.json"):
+            if (run_dir / file).read_bytes() != (case_dir / file).read_bytes():
+                raise iqm_records.RecordError(f"{run_dir.name}/{file} differs from the case")
+        if run.job["compilation"]["calibration_set_id"] != run.row["options"]["calibration_set_id"]["garnet"]:
+            raise iqm_records.RecordError(f"{run_dir.name}: the job ran on another calibration set")
+        job = str(run.row["job"])
+        if job in billed:
+            raise iqm_records.RecordError(f"{job} is given twice")
+        billed[job] = run.billed_seconds
+        names += [Path(row["file"]).stem for row in run.row["circuits"]]
+        shots += run.completed_measurements()
+    stars = json.loads((case_dir / "prediction.json").read_text(encoding="utf-8"))["stars"]
     return {
         "schema": "iqm-idle-neighbor-v1",
-        "run": run_dir.name,
-        "billed_seconds": run.billed_seconds,
-        "stars": read_shots(names, run.completed_measurements(), prediction["stars"]),
+        "runs": [run_dir.name for run_dir in run_dirs],
+        "missing": [job for job in JOBS if job not in billed],
+        "billed_seconds": billed,
+        "stars": read_shots(names, shots, stars),
     }
 
 
@@ -420,7 +511,7 @@ def main() -> int:
     group.add_argument("--live", action="store_true")
     sub.add_parser("check").add_argument("directory", type=Path)
     reader = sub.add_parser("analyze")
-    reader.add_argument("run_dir", type=Path)
+    reader.add_argument("run_dirs", type=Path, nargs="+")
     reader.add_argument("--case-dir", type=Path, default=CASE_DIR)
     reader.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -429,7 +520,7 @@ def main() -> int:
     elif args.command == "check":
         base.check(args.directory, build_from)
     else:
-        text = json.dumps(analyze(args.run_dir, args.case_dir), indent=1) + "\n"
+        text = json.dumps(analyze(args.run_dirs, args.case_dir), indent=1) + "\n"
         if args.out:
             args.out.write_text(text, encoding="utf-8")
         else:

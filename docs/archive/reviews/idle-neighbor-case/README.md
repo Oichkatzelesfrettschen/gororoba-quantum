@@ -1,0 +1,33 @@
+# Review of the Garnet case on a leaf that no gate touches
+
+Subject: [the proposal](../../../../results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md), 2026-12-28. Every point was checked against the code, the retained shots or a simulation.
+
+## First form: agy (Neon high)
+
+| Finding | Verdict | Change |
+|---|---|---|
+| Without barriers the untouched leaf turns back during the first gate, also in the retained job, where its errors do not grow with the gates | confirmed on the retained circuits and shots | three timings of the pulse; the two evidence texts corrected |
+| A detuned center feigns level 2 | confirmed | an own verdict; rate stated |
+| A center in 0 biases the test, second against twice | confirmed | second is weighed against stay |
+| If both turns 01 fail, twice reads right | confirmed | planted, and a limit |
+| The wait circuits are checked and not taken off | confirmed | taken off every contrast |
+| Three copies leave a drift and one coherence | confirmed | four copies, tested |
+| The share of the turn 12 depends on what level 2 reads; no check of the coupler; another gate leaf for QB16 | confirmed | read from the turn 12 alone; coupler checked; the star of 2026-12-28 pinned |
+| The turn 12 is priced as 16 ns | confirmed | priced as 40 ns |
+
+## Second form: agy (Neon high) and OpenCode (DeepSeek v4.1 Flash high)
+
+| Finding | Verdict | Change |
+|---|---|---|
+| Plain level 2 is named for a center detuned by about 20 MHz (agy) | confirmed | first pulse below 2 errors; 0.04 to 0.09 is left and stated |
+| "Not level 2" uses too small an error and appears above 0 (both) | confirmed | errors of the whole contrasts; the condition added |
+| Errors shared by center and leaf add to the level contrast (agy) | confirmed | the values after a wait are taken off |
+| Such errors that come only with the gate and differ by reading fake a cause (both) | confirmed; no circuit of this job removes them | a limit |
+| The weights assume that level 2 reads like level 1 (both) | confirmed | weights from the wait circuits, tested for four readings of level 2 |
+| A cause of half strength in one timing is called absent (both) | confirmed | absent means below half by 3 errors; a mixed verdict added |
+| The mechanism is read in early, where the pulse of the gate leaf overlaps it; circuits of held are unused (agy) | confirmed | read in overlap; circuits moved |
+| "Not level 2" with both turns failing means not shown (OpenCode) | confirmed | stated |
+| Level 2 decays during a pulse and shifts m by 0.002; a center in 0 before the reading raises m (agy) | confirmed, small beside the limit of 0.65 | none |
+| The files changed while it read (OpenCode) | confirmed: the repair was under way | the final form is committed as one |
+
+The repairs lowered the chance of a full answer from one job to about a half, so the case became two jobs that are read together. Scatter between circuits was then measured in the retained job: 0.00104 against 0.00097 from the shots.

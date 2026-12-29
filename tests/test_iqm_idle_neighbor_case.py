@@ -113,7 +113,7 @@ def test_no_coherence_survives_the_copies() -> None:
 
 
 def test_the_blocks_reverse_and_no_gate_touches_a_suspect() -> None:
-    rows = case.circuits(STARS, 7)
+    rows = case.circuits(STARS, np.random.default_rng(7))
     names = [row["name"] for row in rows]
     if len(rows) != 96 or len(set(names)) != 96:
         raise AssertionError(len(rows))
@@ -127,16 +127,63 @@ def test_the_blocks_reverse_and_no_gate_touches_a_suspect() -> None:
         raise AssertionError("a gate touches a suspect")
 
 
-@pytest.mark.parametrize("name", list(case.PLANTED))
+@pytest.mark.parametrize("name", [n for n in case.PLANTED if "detuned" not in n and "half" not in n])
 def test_a_planted_cause_is_found(name: str) -> None:
-    seen = collections.Counter(case.planned((name, 1.4, 0.85, 0.0, (11, t))) for t in range(7))
-    if seen.most_common(1)[0][0] != case.PLANTED[name][2]:
+    seen = collections.Counter(case.planned((name, 0.85, 0.93, 0.0, 4, (11, t))) for t in range(7))
+    if seen.most_common(1)[0][0] != case.PLANTED[name][1]:
         raise AssertionError((name, seen))
 
 
+@pytest.mark.parametrize("shift", [10, 20])
+def test_a_detuned_center_is_not_named_level_2(shift: int) -> None:
+    name = f"a center detuned by {shift} MHz by the pulse"
+    made = [case.planned((name, 0.85, 0.93, 0.0, 4, (11, t))) for t in range(7)]
+    if sum(m.endswith("; level 2") for m in made) > 1:
+        raise AssertionError(made)
+
+
 def test_a_weak_turn_is_void() -> None:
-    if not case.planned(("level 2 by the wait", 1.0, 0.5, 0.0, (11,))).startswith("void"):
+    if not case.planned(("level 2 by the wait", 0.5, 0.93, 0.0, 2, (11,))).startswith("void"):
         raise AssertionError("a turn that moves half was accepted")
+
+
+@pytest.mark.parametrize("moved", [0.7, 0.95])
+@pytest.mark.parametrize("two", [0.6, 0.75, 0.93, 1.0])
+def test_the_optics_make_the_contrasts_exact(moved: float, two: float) -> None:
+    """For any reading of level 2, a center in 0 adds nothing to the level contrast and level 2 adds ratio times the
+    pattern, both against a center in 1."""
+    reads = np.array([*case.READS, two])
+
+    def wrong(cause: str, kind: str) -> float:
+        ones = float(case.turned(cause, kind, moved, 0.0) @ reads)
+        return 1 - ones if case.ideal(kind)[case.CENTER] else ones
+
+    seen = case.optics({("wait", kind): wrong("sound", kind) for kind in case.GRID["wait"]})
+    if not np.allclose([seen["moved"], seen["reads_one"]], [moved, two]):
+        raise AssertionError(seen)
+
+    def level(cause: str) -> float:
+        more = {kind: wrong(cause, kind) - wrong("sound", kind) for kind in ("stay", "second")}
+        return more["second"] + seen["even"] * more["stay"]
+
+    pattern = sum(
+        sign * (wrong("center in 2", kind) - wrong("sound", kind)) for kind, sign in (("flip", 1), ("stay", -1))
+    )
+    if not np.allclose([level("center in 0"), level("center in 2")], [0.0, seen["ratio"] * pattern]):
+        raise AssertionError((level("center in 0"), level("center in 2"), pattern))
+
+
+def test_a_wrong_name_counts_as_misleading_and_an_open_one_does_not() -> None:
+    truth = case.PLANTED["level 2 by the pulse"][1]
+    for made, wrong in (
+        (truth, False),
+        ("undecided; level 2", False),
+        ("void: the turn 12 moves too little", False),
+        ("a waiting leaf; level 2", True),
+        ("the pulse on the leaf during the gate; not level 2", True),
+    ):
+        if case.misleads(made, truth) != wrong:
+            raise AssertionError(made)
 
 
 def test_shots_of_a_wrong_shape_are_refused() -> None:
