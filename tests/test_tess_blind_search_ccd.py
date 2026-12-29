@@ -497,6 +497,92 @@ class RankMarginTests(unittest.TestCase):
         self.assertEqual((margin > 1).tolist(), [True, False, True])
 
 
+class SectorOptionTests(unittest.TestCase):
+    """The field of sector 45 in sector-45/: the frame header, and TESS and the bin times at five times."""
+
+    def tearDown(self) -> None:
+        b.set_sector(19)
+        b.set_ccd(4)
+
+    def reach(self, i: int, j: int) -> np.ndarray:
+        """The farthest a path of the search goes from the middle of core i, j: columns and rows."""
+        from astropy.io import fits
+
+        folder = b.HERE / "sector-45"
+        held = json.loads((folder / "field.json").read_text())
+        times, tess = np.array(held["times"]), np.array(held["tess"])
+        frame = b.frame_wcs(fits.Header.fromstring((folder / "wcs.txt").read_text()))
+        middle = np.array([44 + (i + 0.5) * b.CORE - 0.5, (j + 0.5) * b.CORE - 0.5])
+        n0 = b._unit(*frame.all_pix2world(middle[None], 0)[0])
+        most = np.zeros(2)
+        for delta in b.distance_grid()[:2]:
+            speeds = b.velocity_grid(n0, delta, times[-1] - times[0])
+            rim = speeds[np.linalg.norm(speeds, axis=1) > 0.9 * np.linalg.norm(speeds, axis=1).max()]
+            for _, path in b.projected_tracks(frame, times, tess, times[2], tess[2], n0, delta, rim, middle, True):
+                most = np.maximum(most, np.abs(path).max(0))
+        return most
+
+    def test_sector_19_keeps_the_margins_and_seeds_of_its_retained_passes(self) -> None:
+        self.assertEqual((b.SECTOR, b.MARGIN_COLUMNS, b.MARGIN_ROWS), (19, 80, 24))
+        self.assertEqual(b.core_geometry(3, 4, 2048, 2048), (768, 1024, 688, 1104, 1000, 1304))
+        self.assertEqual(b.null_track_seed(), 31426)
+        b.set_ccd(3)
+        self.assertEqual(b.null_track_seed(), 50013)
+
+    def test_no_path_of_sector_45_leaves_the_cut_of_its_core(self) -> None:
+        filter_reach = 5
+        b.set_sector(45)
+        for core in ((0, 0), (3, 4), (7, 0), (0, 7), (7, 7)):
+            columns, rows = self.reach(*core)
+            self.assertLessEqual(columns + filter_reach, b.MARGIN_COLUMNS, core)
+            self.assertLessEqual(rows + filter_reach, b.MARGIN_ROWS, core)
+        # the margins of sector 19, as they stand or turned, would cut the longest paths
+        columns, rows = self.reach(0, 0)
+        self.assertGreater(rows, 80)
+        self.assertGreater(columns, 24)
+
+    def test_sector_45_has_its_own_seed_bodies_and_field(self) -> None:
+        b.set_sector("45")
+        with self.assertRaises(SystemExit):
+            b.null_track_seed()  # CCD 4 of sector 45 has no recorded draw
+        b.set_ccd(3)
+        self.assertEqual(b.null_track_seed(), 17310)
+        self.assertEqual(b.known_path().parent.name, "sector-45")
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(SystemExit):
+                b.check_field(folder)
+            Path(folder, "field.json").write_text(json.dumps({"sector": 19, "camera": 1, "ccd": 3}))
+            with self.assertRaisesRegex(SystemExit, "not sector 45 camera 1 CCD 3"):
+                b.check_field(folder)
+        with self.assertRaises(SystemExit):
+            b.set_sector(44)
+
+
+class GaiaServiceTests(unittest.TestCase):
+    def test_a_query_names_the_copy_it_asks(self) -> None:
+        import remote_field_selection as selection
+
+        self.addCleanup(selection.set_gaia_service, "esa")
+        asked = []
+
+        def answer(request, timeout):
+            asked.append((request.full_url, request.data.decode()))
+            return contextlib.nullcontext(io.BytesIO(b"count_all\n1\n"))
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch("urllib.request.urlopen", side_effect=answer):
+            (Path(folder) / "queries").mkdir()
+            query = "SELECT COUNT(*) FROM gaiadr3.gaia_source"
+            selection.tap((Path(folder), "a", query))
+            selection.set_gaia_service("irsa")
+            selection.tap((Path(folder), "b", query))
+            saved = [(Path(folder) / "queries" / f"{n}.adql").read_text() for n in "ab"]
+        self.assertEqual(saved, [query, "SELECT COUNT(*) FROM gaia_dr3_source"])
+        self.assertIn("gea.esac.esa.int", asked[0][0])
+        self.assertIn("irsa.ipac.caltech.edu", asked[1][0])
+        with self.assertRaises(SystemExit):
+            selection.set_gaia_service("elsewhere")
+
+
 class CcdOptionTests(unittest.TestCase):
     def tearDown(self) -> None:
         b.set_ccd(4)

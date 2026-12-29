@@ -2,6 +2,10 @@
 from TESS at t0, and their detector pixels.
 
   known_bodies_ccd.py CCD OUTDIR [--sb-ident FILE] [--horizons-cache DIR] [--ffi DIR] [--max-requests N]
+                                 [--wcs FILE --t0 BTJD --date "YYYY-MM-DD HH:MM:SS"]
+
+--wcs, --t0 and --date go together and take another field: the frame header of its search, its middle time and the UT of
+that time.
 
 OUTDIR receives known-bodies.tsv (the columns of blind-s19-ccd/known-bodies.tsv) and sb-ident.json.gz (the sb_ident
 answers). The sky of the CCD is its science-pixel outline through the WCS of the reference frame of its binned field
@@ -81,6 +85,12 @@ def reference_wcs(ffi):
     with fits.open(reference, memmap=True) as h, warnings.catch_warnings():
         warnings.simplefilter("ignore", FITSFixedWarning)
         return WCS(h[1].header), reference.name
+
+
+def frame_wcs(header):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FITSFixedWarning)
+        return WCS(header)
 
 
 def outline(wcs, per_edge=65):
@@ -200,6 +210,7 @@ def horizons(cmd, cache, requests):
 def main(argv):
     args = list(argv)
     options = {"--sb-ident": None, "--horizons-cache": None, "--ffi": None, "--max-requests": "60"}
+    options |= {"--wcs": None, "--t0": None, "--date": None}
     for key in options:
         if key in args:
             i = args.index(key)
@@ -212,7 +223,15 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(options["--horizons-cache"]) if options["--horizons-cache"] else out / "horizons"
     requests = Requests(int(options["--max-requests"]))
-    wcs, reference = reference_wcs(ffi)
+    other = [options[k] for k in ("--wcs", "--t0", "--date")]
+    if any(other):
+        global OBS_TIME, T0_JD_TDB
+        if not all(other):
+            raise SystemExit("--wcs, --t0 and --date go together")
+        OBS_TIME, T0_JD_TDB = options["--date"], 2457000.0 + float(options["--t0"])
+        wcs, reference = frame_wcs(fits.Header.fromstring(Path(options["--wcs"]).read_text())), options["--date"]
+    else:
+        wcs, reference = reference_wcs(ffi)
     ra, dec = outline(wcs)
     ra_centres = centres(float(ra.min()), float(ra.max()), RA_HALF)
     dec_centres = centres(float(dec.min()), float(dec.max()), DEC_HALF)

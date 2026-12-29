@@ -1,6 +1,7 @@
 """Sector 19 blind search, stage 2: one whole CCD (camera 1, CCD 4 by default) from its calibrated full-frame images.
 
-Options, anywhere after the command: --ccd N selects CCD 1 to 4 and --camera N camera 1 to 4 for every command (bin
+Options, anywhere after the command: --sector N selects sector 19 (the default) or 45, with its margins and its null
+seed; --ccd N selects CCD 1 to 4 and --camera N camera 1 to 4 for every command (bin
 writes BINNED/field.json, and every command that reads BINNED refuses a directory of another camera or CCD; compare
 reads the stage 1 tiles, which are of camera 1); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
@@ -17,6 +18,7 @@ Subcommands, run on the compute workstation from the repository's Python environ
   compare BINNED TNO2_OUT         the binned square at the stage 1 crop origin against read_field of its TESScut tiles
   tiles BINNED OUT                the grid of 140-pixel star-model tiles over the science pixels -> OUT/tiles.json
   cones OUT K...                  the Gaia DR3 cone of each tile K (remote_field_photometry.assemble_cone) -> OUT/cones/
+                                  from ESA or, with --gaia irsa, from the copy at IRSA
   residual BINNED OUT K...        star-subtracted cube of each tile K (the stage 1 star model) -> OUT/tiles/tK.npz
   gresidual BINNED OUT K...       the same cube with each frame's least squares solved on the GPU
   gcompare BINNED OUT K...        the GPU cube of tile K against its retained CPU cube
@@ -91,6 +93,11 @@ CORE = 256
 # 143 columns, so a core needs 72 columns of track on either side and few rows.
 MARGIN_COLUMNS = 80
 MARGIN_ROWS = 24
+# The margins of a core by sector, (columns, rows). In sector 45 the detector is turned and the reflex motion runs along
+# rows: the paths of the search reach 96 rows and 32 columns from the middle of their core, and the filter 5 px more.
+# The paths of sector 19 reach 97 columns there, so its margin of 80 drops the ends of 4 to 13 percent of them near a
+# core's edge; it stays, since the retained passes used it.
+MARGINS = {19: (80, 24), 45: (40, 104)}
 MIN_SIDE_SAMPLES = 4
 VARIANCE_FLOOR = 0.1
 PEAKS_PER_CORE = 200
@@ -107,6 +114,9 @@ NOISE_SEED = 47287
 # The CCD 3 passes take their empirical null from ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json,
 # index 0 (PREDICTIONS-blind-s19-ccd3-variants.md); CCD 4 keeps NULL_TRACK_SEED, which its retained passes used.
 CCD3_NULL_TRACK_SEED = 50013
+# Sector 45 camera 1 CCD 3 (PREDICTIONS-second-sector.md): index 4 of
+# docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json.
+S45_NULL_TRACK_SEED = 17310
 # The empirical null of a pixel needs this many supported trial-track scores pooled in its box; fewer leave it NaN.
 NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
@@ -186,6 +196,24 @@ def apply_order_control(u, f, w, mode):
     return np.where(keep, u, 0.0), np.where(keep, f, 0.0), np.where(keep, w, 0.0)
 
 
+def set_sector(value):
+    """Select the sector every command works on, with the margins of its cores: 19 (the default) or 45."""
+    global SECTOR, MARGIN_COLUMNS, MARGIN_ROWS
+    if str(value) not in {str(s) for s in MARGINS}:
+        raise SystemExit(f"--sector takes one of {sorted(MARGINS)}, not {value!r}")
+    SECTOR = int(value)
+    MARGIN_COLUMNS, MARGIN_ROWS = MARGINS[SECTOR]
+
+
+def null_track_seed():
+    """The seed of the empirical null of the selected field. A field of sector 45 without a recorded draw is refused."""
+    if SECTOR == 19:
+        return CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED
+    if (SECTOR, CAMERA, CCD) != (45, 1, 3):
+        raise SystemExit(f"no null seed is recorded for sector {SECTOR} camera {CAMERA} CCD {CCD}")
+    return S45_NULL_TRACK_SEED
+
+
 def set_ccd(value):
     """Select the CCD every command works on: an integer 1 to 4 (CCD 4 is the default)."""
     global CCD
@@ -215,16 +243,17 @@ def check_field(binned):
 
     path = _field_record(binned)
     if not path.exists():
-        if (CAMERA, CCD) != (1, 4):
+        if (SECTOR, CAMERA, CCD) != (19, 1, 4):
             raise SystemExit(
-                f"{binned}: no field.json, so the directory is not known to hold camera {CAMERA} CCD {CCD}"
+                f"{binned}: no field.json, so the directory is not known to hold "
+                f"sector {SECTOR} camera {CAMERA} CCD {CCD}"
             )
         return
     held = json.loads(path.read_text())
     if (held["sector"], held["camera"], held["ccd"]) != (SECTOR, CAMERA, CCD):
         raise SystemExit(
             f"{binned} holds sector {held['sector']} camera {held['camera']} CCD {held['ccd']}, "
-            f"not camera {CAMERA} CCD {CCD}"
+            f"not {'' if held['sector'] == SECTOR else f'sector {SECTOR} '}camera {CAMERA} CCD {CCD}"
         )
 
 
@@ -1758,7 +1787,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
             prep.window,
             huber_kappa(),
             s19.MIN_COVERAGE * len(prep.times),
-            seed=CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED,
+            seed=null_track_seed(),
         )
         maps["snr"] = (maps["robust"] - null_mean) / null_scale
         maps["shell_snr"] = (maps["shell_robust"] - null_mean) / null_scale
@@ -1980,7 +2009,10 @@ KA2 = ("(2018 RW137)", "143991 (2003 YO179)")
 
 def known_path():
     """The catalogued bodies of the selected CCD: the retained camera 1 CCD 4 table, blind-s19-ccdN/known-bodies.tsv
-    for another CCD of camera 1, or blind-s19-camM-ccdN/known-bodies.tsv for another camera."""
+    for another CCD of camera 1, or blind-s19-camM-ccdN/known-bodies.tsv for another camera;
+    sector-45/known-bodies.tsv for sector 45."""
+    if SECTOR != 19:
+        return HERE / f"sector-{SECTOR}" / "known-bodies.tsv"
     if CAMERA != 1:
         return HERE / f"blind-s19-cam{CAMERA}-ccd{CCD}" / "known-bodies.tsv"
     return KNOWN if CCD == 4 else HERE / f"blind-s19-ccd{CCD}" / "known-bodies.tsv"
@@ -2262,6 +2294,8 @@ def take_option(args, name, flag=False):
 
 def main():
     command, *args = sys.argv[1:] or ["-"]
+    sector, args = take_option(args, "--sector")
+    gaia, args = take_option(args, "--gaia")
     ccd, args = take_option(args, "--ccd")
     camera, args = take_option(args, "--camera")
     variant, args = take_option(args, "--variant")
@@ -2272,6 +2306,16 @@ def main():
         raise SystemExit("--batch-wcs applies to search and search3")
     if prefetch and command not in ("search", "search3"):
         raise SystemExit("--prefetch applies to search and search3")
+    if gaia is not None:
+        import remote_field_selection
+
+        if command != "cones":
+            raise SystemExit("--gaia applies to cones")
+        remote_field_selection.set_gaia_service(gaia)
+    if sector is not None:
+        set_sector(sector)
+        if command == "compare" and SECTOR != 19:
+            raise SystemExit("compare reads the stage 1 tiles of sector 19")
     if ccd is not None:
         set_ccd(ccd)
     if camera is not None:
