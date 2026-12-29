@@ -301,3 +301,6 @@ records=../docs/evidence/tess-tglc-star-model/survey-response/trajectory-support
 "$PYTHON" -B -W error -m tess.profile_transfer --data "$DATA" | cmp - "$records/profile.json"
 "$PYTHON" -B -W error -m tess.control_transfer --data "$DATA" | cmp - "$records/omission.json"
 ```
+
+The [calibration review](../../../../archive/reviews/score-calibration/reconciliation.md)
+records the full noise classification checks and both omission replays.
