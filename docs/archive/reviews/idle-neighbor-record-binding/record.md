@@ -28,6 +28,14 @@ placement finding. It notes that an open change of another branch
 carries the same binding after `core-641`; the head now holds those
 exact lines, so the two merge without a second producer.
 
+## Advisor ruling
+
+The Advisor reads 3a4dac7a3. Ruling: sound. The change stands apart
+from the larger open change that carries the same lines because the
+test is red on `main` and the scheduled workflow reads it. A trial
+merge of the two heads has no conflict and holds one producer and one
+ledger line.
+
 ## Checks
 
 - `ci/runner_image_records.py write` with the producer: exit 0, one
