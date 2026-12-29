@@ -20,6 +20,12 @@ the evidence README states. A successor file would leave the address in
 its predecessor, and these records are retained observations with no
 generator, so the edit is in place.
 
+The owner's ruling named a successor or regenerate path for a
+digest-bound file, and its approval counted 11 digest refreshes in the
+plan records. This change makes neither: no route that keeps the bytes
+removes the address, and a refreshed receipt would claim bytes its
+revision never held, so the change does less than was approved.
+
 ## First independent pass
 
 Gemini Helium medium reads 1c44017ce and reports no finding on six
