@@ -244,6 +244,19 @@ def known() -> tuple[list[str], np.ndarray, np.ndarray]:
     return [n for n, g in zip(tracks, good, strict=True) if g], middle[good], rates[good]
 
 
+def true_orbit(other: str) -> np.ndarray:
+    """The linker's two numbers for each body of known(), [1 / distance, radial speed], from the Horizons distances."""
+    tracks = json.loads(gzip.decompress(TRACKS.read_bytes()))["tracks"]
+    names, lines, _ = known()
+    k, middle = list(MIDDLE).index(other), len(STEPS) // 2
+    far = np.array([[tracks[n][len(STEPS) * j + middle][2] for j in (0, k)] for n in names])
+    first, second = sectors()["19"], sectors()[other]
+    moved_ = second.observer[middle] - first.observer[middle]
+    shift = (lines[:, 0] + lines[:, k]) @ moved_ / 2
+    speed = (far[:, 1] - far[:, 0] + shift) / (second.times[middle] - first.times[middle])
+    return np.stack([1 / far[:, 0], speed], 1)
+
+
 def planted() -> np.ndarray:
     """The errors of the search, [body, (column, row, east, north)]."""
     return np.array([[float(r[k]) for k in ("d_column", "d_row", "d_east", "d_north")] for r in table(ERRORS)])

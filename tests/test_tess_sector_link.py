@@ -1,8 +1,6 @@
 """The two-sector linker: its orbit steps, its limits and its retained control."""
 
 import csv
-import gzip
-import json
 import sys
 from pathlib import Path
 
@@ -17,6 +15,7 @@ RECORD = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-mod
 sys.path.insert(0, str(RECORD.parent))
 
 import sector_link_control as control  # noqa: E402
+import sector_link_lambert as second_code  # noqa: E402
 
 
 def state(peri: float, bend: float, tilt: float) -> tuple[np.ndarray, np.ndarray]:
@@ -86,21 +85,38 @@ def test_a_straight_line_on_the_plane_of_the_middle_gives_its_own_rate() -> None
 @pytest.mark.parametrize(("other", "least"), [("20", 0.0001), ("59", 0.003), ("73", 0.0035)])
 def test_the_motions_match_the_horizons_tracks(other: str, least: float) -> None:
     # the retained tracks hold the distances, so the model has no free number left
-    held = json.loads(gzip.decompress(control.TRACKS.read_bytes()))["tracks"]
-    names, lines, rates = control.known()
+    _, lines, rates = control.known()
     k = list(control.MIDDLE).index(other)
-    far = np.array([[held[n][5 * j + 2][2] for j in (0, k)] for n in names])
     both = (control.sectors()["19"], control.sectors()[other])
     u = np.stack([lines[:, 0], lines[:, k]], 1)
-    shift = (u.sum(1) @ (both[1].observer[2] - both[0].observer[2])) / 2
-    speed = (far[:, 1] - far[:, 0] + shift) / (both[1].times[2] - both[0].times[2])
-    got = sector_link.motions(np.stack([1 / far[:, 0], speed], 1), u, both)
+    got = sector_link.motions(control.true_orbit(other), u, both)
     close(got, np.concatenate([rates[:, 0], rates[:, k]], 1), atol=least)
 
     # the starts hold radial speeds, without which a body near the bound speed lies 34 arcsec a day from them
     fast = np.array([[1 / 30.0, -0.9 * np.sqrt(2 * sector_link.GM / 30.0)]] * 5)
     measured = sector_link.motions(fast, u[:5], both)
     equal(bool((sector_link.reach(u[:5], measured, both) < 20).all()), True)
+
+
+@pytest.mark.parametrize("arc", second_code.ARCS)
+def test_the_lambert_step_gives_the_known_orbits_at_the_limits(arc: float) -> None:
+    r, v = second_code.limits()
+    near = np.linalg.norm(r, axis=1) < sector_link.FAR
+    r, v = r[near][::7], v[near][::7]
+    # half of them run backward, since the search also tries places whose short way round is retrograde
+    v[1::2] *= -1
+    end = np.array([second_code.integrated((a, b, arc)) for a, b in zip(r, v, strict=True)])
+    equal(bool((second_code.apart(sector_link.lambert(r, end, np.full(len(r), arc)), v) < 1e-10).all()), True)
+
+
+def test_pairs_whose_search_crosses_unbound_arcs_still_link() -> None:
+    # sampled same-body pairs of sector 20 that a step without unbound orbits loses
+    picks = 23 * np.array([114, 167, 298, 309, 331])
+    lines, rates = control.same_body("20")
+    both = (control.sectors()["19"], control.sectors()["20"])
+    with np.errstate(all="ignore"):
+        chi, _ = sector_link.link(lines[picks], rates[picks], control.HAN, both)
+    equal(bool((chi < control.LEVEL).all()), True)
 
 
 @pytest.mark.parametrize("pair", [5980, 7080])
