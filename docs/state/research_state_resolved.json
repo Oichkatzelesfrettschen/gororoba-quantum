@@ -10501,6 +10501,58 @@
       "superseded_by": null
     },
     {
+      "id": "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcq1uaaqamls73fnaun0 of 2026-12-29, 16 CZ of qubits 151 and 138 of ibm_kingston in a row turn qubit 151 by a mean Z phase of 0.0770 rad a gate, with an error of 0.001 from shots alone, where the rule fixed before the run asks for at least 0.06. Read after that verdict, the turns after 4 and after 16 CZ are 0.76 and 1.27 rad with qubit 138 in 0, and 0.57 and 1.14 with it in 1, so 0.59 and 0.38 rad come once and not with every gate, 20 and 13 standard errors from zero and known up to 2 pi/3. No single rotation about any axis, repeated on an isolated qubit with even loss, gives the readings at 4 and 16.",
+      "boundary": "One job, one calibration, two gate counts, and the third axis was not read. The unequal angles were found after the verdict. Their cause is open: a pulse that settles, a frequency shift that fades and an exchange with something outside the qubit all remain. That repeated gates with several counts find such errors is known practice.",
+      "documents": [
+        "results/live/2026-12-29T205902.175833Z/RESULT.md",
+        "results/live/2026-12-29T203030.559833Z/CASE.md",
+        "docs/evidence/kingston-cz-phase/PREDICTION_unused.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-29T205902.175833Z/collect.json",
+          "sha256": "729224b8009d6bc79a2988d1fedfed793d4b2985a9a936f9107af00f0cddad72"
+        },
+        {
+          "path": "results/live/2026-12-29T205902.175833Z/cz_phase.json",
+          "sha256": "dbebcbcc2b9ba3d2071fe6187630dc7bdc6c09a9c45e058c4cb23b72c66e7c47"
+        },
+        {
+          "path": "results/live/2026-12-29T203030.559833Z/CASE.md",
+          "sha256": "4dc2cf456cfa9a6e7663980b58b626e3836d733a27a4f6db8e755e4f2494b554"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/linearity.json",
+          "sha256": "4de529461d589530439bb2051f33b80a167aef50d6e462a322e9c4ce15f57429"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/split.json",
+          "sha256": "190a544979ad6ed9d190b0c6e96696920f067d2c60c84fab7ad42ede706cf929"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/unused.json",
+          "sha256": "7d0d68c8d5955ff814b28395741e32fbe139a4d5a0e54efca0d8cfb3ce9813e6"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-phase-result": "replay",
+        "core-kingston-cz-linearity": "replay",
+        "core-kingston-cz-split": "replay",
+        "core-kingston-cz-unused-readings": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-cz-phase-151"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "iqm-garnet-idle-neighbor-waiting-is-enough",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",

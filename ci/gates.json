@@ -4371,6 +4371,46 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_phase_rule.py results/live/2026-12-29T205902.175833Z --check results/live/2026-12-29T205902.175833Z/cz_phase.json",
+      "name": "core-kernel-cz-phase-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2026-12-29T205902.175833Z/cz_phase.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/linearity.py --check",
+      "name": "core-kingston-cz-linearity",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/linearity.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/split.py --check",
+      "name": "core-kingston-cz-split",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/split.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/unused.py --check",
+      "name": "core-kingston-cz-unused-readings",
+      "seconds": 60.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/unused.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,
