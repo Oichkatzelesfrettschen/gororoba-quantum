@@ -35,7 +35,7 @@ Confirmed by the reader: the bytes of the prediction and its thresholds, the 116
 windows and common parts, every figure of the results against the records, the labels of the post hoc readings, and
 the unchanged record of a two-sided bin.
 
-## Joined commit
+## Joined commits
 
 The tests lane of the first head failed `tests/test_tess_box_efficiency.py::test_the_retained_table` on one host and
 passed on another. Each residual by distance in that table is a count less a quarter of the total (39.5, 15.75,
@@ -58,3 +58,22 @@ below entered the commit that fixed the record's bytes (c07b25c88), before any p
 
 Confirmed by the reader: the two shares and medians of the read square, the 14 places, their freshness and the
 5.147 columns of each.
+
+After main gained another change, `tests/ci/test_runner_image_records.py` failed on it for one record:
+`results/iqm/idle_neighbor_analysis.json`, which the gate `core-iqm-idle-neighbor-result` replays with `cmp`, was
+neither bound nor exempt. `ci/runner_image_records.py write` reran its producer in the runner image (21 s) and the
+file came back byte for byte (sha256 7f6da7cf...), `add` bound it under the unchanged image digest, and
+`ci/runner_image_rebind.sh` gains the producer. `ci/runner_image_records.py check` exits 0 and the 13 tests of
+that file pass.
+
+## Advisor on c36447eef
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The tests lane of main stays red on a record of another change, so the order of landing matters | Fixed: main is merged into the branch, and the one record left unbound there is bound here (above) |
+| 2 | No outside reader saw the scored fresh-field results, the new test or the efficiency commit | Fixed: the reader below |
+| 3 | The control replay ran `gls_forced_recovery.py tno2` at 47f4828e3, where the results say the script of the prediction's commit | Fixed: the results name the commit, and the pipeline files are the same at both (`git diff 47f4828e3 c07b25c88` over them is empty) |
+| 4 | A second read strip of the CCD starts at row 1490, where the record says 1492 | Fixed in the results; no field reaches above row 1341, and the record keeps its bytes |
+| 5 | The bin-for-bin repeat is also what scattered light across the CCD predicts | Fixed: the results say so and name the control that separates the two |
+| 6 | The ledger row of the study drops fields 2 to 14, the remedies and a control far from the straps when it closes | Carried: a successor row in the work ledger holds them |
+| 7 | Whether the handbook digest needs a registry entry | Checked: `docs/verify_sources.py` verifies the entries of its registry and does not ask one of a PDF that an evidence page cites by digest; the citation is on main and its gate passes |
