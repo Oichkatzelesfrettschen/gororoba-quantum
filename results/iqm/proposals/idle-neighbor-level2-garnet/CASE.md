@@ -1,69 +1,82 @@
-# Does a gate send QB8 to level 2 through a neighbor that only waits?
+# Does a pulse on a neighbor during a gate send QB8 to level 2?
 
 Status: proposal. No job is approved. The job waits for the owner's approval of the digest of `cases.json`.
 
 ## Where the question comes from
 
-After gates of QB8 with QB13, QB8 and the waiting leaf QB9 read wrong together in 0.0044 of the shots when QB8 should end in 0 and hardly when it should end in 1 ([record](../../../../docs/evidence/iqm-garnet-idle-leaf/README.md)). Level 2 explains it: 11 of QB8 and QB9 turns to 2 and 0, and the last pulse moves 0 and 1 alone. A last pulse that fails when QB9 fell explains it as well. The retained shots play one half turn or none and cannot part the two.
+After gates of QB8 with QB13, QB8 and the untouched leaf QB9 read wrong together in 0.0044 of the shots when QB8 should end in 0 and hardly when it should end in 1 ([record](../../../../docs/evidence/iqm-garnet-idle-leaf/README.md)). The chip plays each pulse as early as it can, so in those circuits the half turn that brings QB9 back to 0 ran **during the first gate**. QB9 did not wait through the gates.
 
-It matters for every circuit in which a neighbor of a working qubit waits in 1.
+Open are the timing (does the pulse during the gate do it, or is a leaf that waits in 1 enough?) and the mechanism (is QB8 in level 2, or did its last pulse fail?). The first tells a compiler what to avoid.
 
 ## Design
 
-One job of 96 circuits, 5,500 shots each, in three blocks, the second reversed (`scripts/iqm_idle_neighbor_case.py`). Two stars play at the same time: QB13, QB3, QB8, QB9 around QB8, and QB15, QB17, QB16, QB20 around QB16. All four qubits go to 1, the center plays one CZ with one leaf, the leaves return to 0, and the center is read in four ways:
+One job of 96 circuits, 5,500 shots each, in four blocks, each second one reversed (`scripts/iqm_idle_neighbor_case.py`). Two stars play at the same time: QB13, QB3, QB8, QB9 around QB8, and QB11, QB17, QB16, QB20 around QB16, as on 2026-12-28. All four qubits go to 1, the center plays one CZ with one leaf, the leaves return to 0 and the center is read.
 
-| Reading | Pulses on the center | Level 2 while the leaf fell | A pulse that fails while the leaf fell |
-|---|---|---|---|
-| stay | none | right | right |
-| flip | half turn 01 | wrong | wrong |
-| twice | two half turns 01 | right | **wrong** |
-| second | half turn 12, then 01 | **wrong** | right |
+| Timing | The untouched leaf turns back | The center is read |
+|---|---|---|
+| early | during the gate | at once, as in the retained circuits |
+| overlap | during the gate | after all leaves have turned |
+| held | after the gate | after all leaves have turned |
+| wait | as held, with a pause in place of the gate | after all leaves have turned |
 
-17 of the 32 circuits of a block play this. The others wait in place of the gate (6), play four gates (3), or change one setting before the gate: the leaf of the gate in 0, the third leaf in 0, the center in 0 (2 each). They carry no verdict.
+| Reading | Pulses on the center | Center in 2 | Center in 0 | Its first turn 01 fails |
+|---|---|---|---|---|
+| stay | none | right | wrong | right |
+| flip | half turn 01 | wrong | wrong | wrong |
+| twice | two half turns 01 | right | wrong | wrong |
+| second | half turn 12, then 01 | wrong | right | right |
 
 ## Rule, for each star
 
-C is the covariance of the errors of the center and of the waiting leaf in a circuit. Its error is the largest of the shot error, the spread within the cell and the mean spread of all cells.
+C is the covariance of the errors of the center and of the untouched leaf in a circuit. Its error is the largest of the shot error, the spread within the cell and the mean spread of all cells. m is the share that the turn 12 moves, read in the job from a turn 12 alone and one followed by a turn 01, so that what level 2 reads drops out.
 
-1. **Void** if the turn 12 moves less than 0.65, or if second and twice part by more than 3 errors after a wait without a gate.
-2. **The pattern does not recur** if flip less stay is below 3 errors.
-3. **Level 2** if second less twice is above 0 by 3 errors; **a pulse that fails** if it is below 0 by 3 errors.
-4. Undecided otherwise.
+- **Pattern** = C(flip) − C(stay). It recurs above 3 errors. In overlap and held it is absent if it does not recur and lies below that of early by 3 errors.
+- **Level 2** = C(second) + (1 − m) C(stay). A center in 0 adds nothing to it, level 2 adds 2 m − 1 times the pattern.
+- **First pulse** = C(twice) − C(stay), zero for a center in 2.
+
+| Verdict on the timing | Condition |
+|---|---|
+| a waiting leaf is enough | recurs in held |
+| the pulse on the leaf during the gate | recurs in overlap, absent in held |
+| the pulses on the leaves during the reading of the center | absent in both |
+
+| Verdict on the mechanism | Condition in early |
+|---|---|
+| level 2 | level 2 above 0 by 3 errors, first pulse below the pattern by 3 of its errors, and level 2 not above the pattern |
+| level 2 or a detuned center | above 0, but one of the other two fails |
+| not level 2 | below its expected value by 3 errors and not above 0 |
+
+Void if the turn 12 moves less than 0.65 or any of the three contrasts stands 3 errors from 0 after a wait.
 
 ## Prediction
 
-**On QB8: level 2.** Second less twice is then (2 m − 1) times flip less stay, with m the share that the turn 12 moves; m was 0.78 on 2026-12-27, which gives 0.56. A pulse that fails gives −1 times.
+**On QB8: the pulse on the leaf during the gate, and level 2.** One gate gave as much as sixteen, which a leaf that turns back in the first gate explains and a leaf that waits does not.
 
-**What counts against it.** The verdict "a pulse that fails". If the pattern does not recur, the retained gap was a matter of its day or calibration set.
-
-QB16 carries no prediction.
+**What counts against it.** A pattern in held refutes the timing. "Not level 2" refutes the mechanism. QB16 carries no prediction.
 
 ## Power
 
-Share of 400 simulated jobs with the planted verdict, at m = 0.78:
+Share of 400 simulated jobs with the whole verdict as planted, at the retained size (0.0045 of the shots) and m = 0.78:
 
-| Planted | Quiet | Shared errors that vary by 0.0015 between circuits |
-|---|---:|---:|
-| level 2, 0.006 of the shots | 1.00 | 1.00 |
-| level 2, 0.004 of the shots | 0.98 | 0.79 |
-| level 2, 0.002 of the shots | 0.47 | 0.06 |
-| a pulse that fails, 0.006 of the shots | 1.00 | 1.00 |
-| a pulse that fails, 0.004 of the shots | 1.00 | 0.98 |
-| a pulse that fails, 0.002 of the shots | 0.85 | 0.30 |
+| Planted | Quiet | Shared errors that vary by 0.0015 between circuits | 0.6 of the size, quiet |
+|---|---:|---:|---:|
+| level 2 by the pulse | 0.98 | 0.75 | 0.44 |
+| level 2 by the wait | 0.99 | 0.93 | 0.61 |
+| a failing pulse of the center | 0.99 | 0.68 | 0.72 |
+| level 2 by the pulse, beside a center in 0 | 0.89 | 0.72 | 0.23 |
 
-No simulated job named the other cause. Without a cause at most 0.0025 of the jobs get as far as "undecided" and none a cause.
+Most of the rest leaves one part undecided. With level 2 by the pulse planted, a waiting leaf is named in 0.00 and "not level 2" in 0.01 of the jobs. At 0.6 of the size, near what QB16 showed, the job is likely to leave something open.
 
 ## Limits
 
-- **If both causes act, the sign names the larger one**, weighted by 0.56 for level 2. The size against the expectation then shows a mixture.
-- A turn 12 that fails when the leaf fell, with a sound turn 01, would read as level 2 in second. It leaves flip right, so the pattern would not recur.
-- The verdict is one day, one calibration set and one gate leaf for each star.
-- Whether the leaf fell because the center rose or for another reason is not observed; the two errors come together, and that is all.
-- With the waiting leaf in 0 the pattern cannot show, since a leaf in 0 has nothing to lose. The job does not test that remedy.
+- A center that is detuned while the leaf is fallen can feign level 2. An outside reader computed it for shifts of 10 to 25 MHz. It then shows in twice, which the rule reads; a shift for which it does not show there is not excluded.
+- If both turns 01 fail, twice reads right. Second stays right as well, so the verdict is "not level 2" and not a wrong name.
+- One day, one calibration set, one gate leaf for each star.
+- The start times come from the measured rule that this chip plays pulses as early as it can, and from the errors of QB9, which do not grow with the number of gates. The service does not report them.
 
 ## Cost and guards
 
-- Expected 7.8 s of runtime or 4.5 credits, ceiling 8 of the 10 credits that expire on 2027-01-01T00:00Z.
-- The builder refuses a set in which a center reads with a contrast below 0.80 or a leaf below 0.85, or in which a center has no turn 12. On the present set QB8 has 0.83.
-- The free mock has no turn 12 and refuses these circuits. The path ran with that pulse on 2026-12-27.
+- Expected 7.8 s of runtime or 4.5 credits, ceiling 8 of the 10 credits that expire on 2027-01-01T00:00Z. An overrun up to 1.9 times fits.
+- The builder refuses a set without the two stars, with a contrast below 0.80 at a center or 0.85 at a leaf, or without a turn 12 on a center.
+- The free mock has no turn 12 and refuses these circuits. That pulse ran on this chip on 2026-12-27, and barriers on 2026-11-21.
 - One submission. No repeat without a new approval.
