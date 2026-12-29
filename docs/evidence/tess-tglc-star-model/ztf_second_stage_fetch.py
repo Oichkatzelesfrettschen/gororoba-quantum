@@ -45,9 +45,10 @@ WAIT_S = 5.0
 # The archive serves few requests of one client at a time. Some hang for minutes, and while they do it answers the
 # client's others with 503 within 0.1 s. Measured 2026-12-29: 33 of 36 probes were refused beside four connections of
 # this tool, whatever name the client gave, and none of 20 answered once those had stopped. So few are opened, a hung
-# file gives its place up at once and is asked for again after all others, and one file never ends the others.
+# file gives its place up at once and is asked for again after all others, and one file never ends the others. A hung
+# request connects within 0.02 s and gets no first byte, so the wait is at the archive and not on the way.
 CONNECTIONS = 2
-CUT_S = 45
+CUT_S = 15  # of 1,974 files served in the nine hours with hung requests, 13 took longer
 PASSES = 6
 REST_S = 60.0
 # measured over 2,300 requests: three or more in one second draw HTTP 503. Below that a slower pace gains nothing: 2 to
