@@ -299,8 +299,22 @@ def band_medians(difference, rows, axis):
     return out
 
 
-def column_profile(a, t, xy):
-    """Per profile bin: the track position and the column medians over the rows that the offset tracks span."""
+def column_amplitude(profile, u, v, grid):
+    """Amplitude, under equal pixel weights at (u, v), of a patch that repeats the column medians down its rows."""
+    i, j = round(float(u)), round(float(v))
+    if not 5 <= i < len(profile) - 5:
+        return np.nan
+    yy, xx = np.indices((11, 11))
+    kernel = sampled_kernel(grid, xx + i - 5 - u, yy + j - 5 - v)
+    patch = np.tile(profile[i - 5 : i + 6], (11, 1))
+    if kernel is None or not np.isfinite(patch).all():
+        return np.nan
+    fit = gls_patch_amplitude(kernel, patch, np.ones((11, 11)))
+    return np.nan if fit is None else fit.amplitude
+
+
+def column_profile(a, t, xy, grid):
+    """Per profile bin: the track position, each column's median over the rows of the offset tracks, their amplitude."""
     first = gap_bin(t)
     lo, hi = PROFILE_COLUMNS
     reach = int(np.ceil(np.abs(gfr.OFFSETS).max()))
@@ -311,9 +325,11 @@ def column_profile(a, t, xy):
         require(difference is not None, f"bin {step} has no two-sided background")
         row = round(float(xy[index, 1]))
         rows = (max(row - reach, 0), min(row + reach + 1, a.shape[1]))
+        medians = band_medians(difference, rows, 0)
         bins[str(step)] = {
             "track": [rounded(v) for v in xy[index]],
-            "columns": [rounded(v, 3) for v in band_medians(difference, rows, 0)[lo:hi]],
+            "column_amplitude": rounded(column_amplitude(medians, xy[index, 0], xy[index, 1], grid)),
+            "columns": [rounded(v, 3) for v in medians[lo:hi]],
             "rows": [rounded(v, 3) for v in band_medians(difference, (lo, hi), 1)[lo:hi]],
         }
     along = xy[-1] - xy[0]
@@ -333,10 +349,10 @@ def columns(out, n, target):
     require(src is not None, f"sector {n}: square leaves the science pixels")
     times, pos = tf.ephemeris(out / str(n) / "ephem.json")
     t = src.time
-    a, _ = gfr.residual(src)
+    a, grid = gfr.residual(src)
     xy = src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0)
     plan = json.loads((out / str(n) / "plan.json").read_text())
-    record = {"sector": n, "ccd": plan["ccd"], "square": plan["square"]} | column_profile(a, t, xy)
+    record = {"sector": n, "ccd": plan["ccd"], "square": plan["square"]} | column_profile(a, t, xy, grid)
     target.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
 
 
@@ -645,7 +661,8 @@ def self_test():
     banded = 0.2 * noise(5, (120, 140, 120))
     banded[60:70, :, 64:67] += 3.0
     banded[60:70, 70:72, :] -= 2.0
-    profile = column_profile(banded, time, path + 40.0)
+    banded[60:70, :, 57:59] += 3.0
+    profile = column_profile(banded, time, path + 40.0, grid)
     after, quiet = profile["bins"]["0"], profile["bins"]["-10"]
     require(profile["first_column"] == 40 and len(after["columns"]) == 61, "the column profile has another span")
     require(all(abs(after["columns"][k] - 3.0) < 0.3 for k in (24, 25, 26)), "the column profile misses a planted band")
@@ -654,6 +671,12 @@ def self_test():
         "control: the band leaves its columns or bins",
     )
     require(all(abs(after["rows"][k] + 2.0) < 0.3 for k in (30, 31)), "the row profile misses a planted band")
+    # The track of bin 0 sits near column 59.5: a band on columns 57 and 58 lies on the wing of its patch.
+    require(after["column_amplitude"] < -0.3, "a band beside the track does not lower the amplitude")
+    require(
+        abs(quiet["column_amplitude"]) < 0.2 * abs(after["column_amplitude"]),
+        "control: a quiet bin has a column amplitude",
+    )
 
     def table(shares, fitted=(1.0, 1.0, 1.0), smooth=0.9, leak=0.1, level=0.5, gained=6.0):
         tables = np.full((4, 86, 120, len(FIELDS)), np.nan)
