@@ -14,6 +14,8 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `synthetic_record.json`, `real_record.json`: the retained records.
 - `held_inclination.py`, `PREDICTION-held-inclination.md`, `held_record.json`: the same galaxies with the inclination held.
 - `kinematic_axis.py`, `PREDICTION-disagreeing-disks.md`, `axis-calibration.json`, `disagreeing-disks.json`: the axis without a disk model, and the five galaxies that agree under no fit.
+- `line_cut.py`, `PREDICTION-line-cut.md`, `line-cut-open.json`, `line-cut-short.json`: the gas verdict when any strong line carries the detection, and the depth it needs.
+- `archive_search.py`, `archive-search.json`: the search for deeper cubes of three galaxies, with a control per archive.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
 
@@ -123,7 +125,7 @@ that one ordered rotation cannot follow. Spaxels with H-alpha below three times 
 - In 10213-6102, 10214-12704 and 10217-1902 the disagreement of the tanh fits rests on gas velocities at spaxels where
   H-alpha lies below three times its error: 85, 99 and 93 percent of the spaxels they used. The stars of 10213-6102 and 10217-1902 turn in
   good order (odd share 0.997 and 0.970).
-- A deeper H-alpha cube decides the three undecided galaxies.
+- A deeper H-alpha cube decides the three undecided galaxies. The next section states how deep, and that no searched archive holds one.
 - 10214-12704 is D on the stars alone, which the prediction calls weak evidence: 7 of 32 agreeing galaxies fail that way.
 - Control C1 holds: the stellar axes are 345, 251 and 213 degrees against 345, 253 and 211. C3 holds: without the signal
   cut the four passing fields, all stellar, turn by 1, 1, 28 and 2 degrees. C2 and C4 read galaxies called T, and there are none.
@@ -138,6 +140,41 @@ center, pass every order check at the assumed center and at the best moved one, 
 These files give all emission lines of a spaxel one common velocity, so another line in them is no second tracer; single-line fits to the data
 cube would be. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
 galaxies, would test it.
+
+## The three galaxies short of H-alpha (measured)
+
+**No deeper cube in the archives searched.** `archive_search.py` asks each archive within 0.02 degrees of each galaxy, and at a control
+position it is known to cover; an answer counts only when the control returns rows (`archive-search.json`, 2026-12-29, with every
+query). Zero rows for all three: ESO raw data (MUSE, SINFONI, KMOS, VIMOS, FLAMES, ERIS, X-shooter), Gemini through CADC (GMOS,
+NIFS, GNIRS), CFHT through CADC (SITELLE, OASIS), Keck (KCWI, OSIRIS) and SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS). MAST lists
+the MaNGA cubes alone for 10213-6102 and 10215-6101 and timed out for 10217-1902. MaNGA observed each galaxy on one plate, so no repeat adds depth. Not
+searched: the GTC, Calar Alto and ING archives, whose services gave no usable answer, and CDS. OpenAlex finds no work that names one of
+the three.
+
+**A detection in any strong line changes no verdict.** The DAP gives all lines of a spaxel one velocity, so the H-alpha cut
+tests one line while the velocity rests on all. `line_cut.py` keeps a spaxel when H-alpha, [N II] 6585 or [O III] 5008
+reaches three times its error ([PREDICTION-line-cut.md](PREDICTION-line-cut.md), `line-cut-open.json`, `line-cut-short.json`).
+
+| Item | Result | Verdict |
+| --- | --- | --- |
+| L-1, no T on the 35 open galaxies | 0 T | holds (read before the file was committed) |
+| L-2, at most 4 of 35 verdicts change | 2, both from undecided to D | holds (the same) |
+| L-3, 10217-1902 stays undecided | 73 spaxels for 26, 2.6 beams | holds |
+| L-4, 10213-6102 keeps more spaxels and is no T | 156 for 148, 5.5 beams, undecided | holds |
+| L-5, 10215-6101 is no T | 451 for 366, 27 percent with all mirror points for 25, undecided | holds |
+
+**The depth that would decide them (a calculation).** A cut on H-alpha at 3 / f stands for data f times deeper, if the faint fluxes are
+real. The gas field stops being short of data at these exposures:
+
+| Galaxy | MaNGA exposure | Least factor | Observation that decides it |
+| --- | --- | --- | --- |
+| 10215-6101 | 3.0 h | 2.25 | an integral-field cube of H-alpha near 7120 Å with 6.8 h at MaNGA's depth per hour |
+| 10213-6102 | 2.3 h | 6.25 | the same near 6988 Å with 14 h |
+| 10217-1902 | 3.0 h | none up to 36 | first a detection: H-alpha reaches three times its error in 26 of 363 spaxels, and most of the field holds no measurable line |
+
+- The disagreement of 10213-6102 shrinks where H-alpha is detected: the axes lie 32 degrees apart on its 148 spaxels, against 147 in the
+  held tanh fit, which used all 965.
+- The verdicts that the lowered cut gives (D at every depth with enough data) come from noisy velocities, so they predict nothing about a deeper cube.
 
 ## Limits
 
@@ -162,5 +199,8 @@ MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/s
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/held_inclination.py --out docs/evidence/signed-field-control/held_record.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/kinematic_axis.py --check docs/evidence/signed-field-control/axis-calibration.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/kinematic_axis.py --unseal --check docs/evidence/signed-field-control/disagreeing-disks.json
-sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_cut.py open --out <record>
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_cut.py short --out <record>
+$PYTHON docs/evidence/signed-field-control/archive_search.py --drpall <drpall-v3_1_1.fits> --out <record>
+sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py tests/gororoba_quantum/test_line_cut.py
 ```
