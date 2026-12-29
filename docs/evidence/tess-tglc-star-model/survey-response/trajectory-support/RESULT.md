@@ -388,3 +388,6 @@ PYTHON=${PYTHON:-python3}
 . ./packaging/trajectory-support.conf
 "$PYTHON" -B -W error -m pytest -q tests/test_tess_trajectory_support.py
 ```
+
+The [rank transfer review](../../../../archive/reviews/rank-transfer/reconciliation.md)
+records the count, timing and overlap challenges.
