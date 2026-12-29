@@ -135,6 +135,21 @@ bind core-cataldo-outer-tail-riccati-replay '"$PYTHON" -B -W error docs/evidence
 bind core-cataldo-tangential-sweep-replay '"$PYTHON" -B -W error docs/evidence/cataldo-tangential-response/tangential_sweep.py --out docs/evidence/cataldo-tangential-response/tangential-sweep-replay.json'
 bind core-cataldo-threshold-wronskian-replay '"$PYTHON" -B -W error docs/evidence/cataldo-stability-continuation/threshold_wronskian.py --out docs/evidence/cataldo-stability-continuation/threshold-wronskian-replay.json'
 
+bind core-tess-ztf-second-stage '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_checks.py && "$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_depth.py reach'
+
+# The write form of the tail reads a directory of images; tail.txt itself follows from the retained cells alone.
+bind core-tess-ztf-second-stage-tail '"$PYTHON" -B -W error -c "
+import csv, sys
+sys.path.insert(0, \"docs/evidence/tess-tglc-star-model\")
+import ztf_second_stage_tail as tail
+with (tail.TABLES / \"tail-cells.tsv\").open() as handle:
+    rows = list(csv.DictReader(handle, delimiter=\"\t\"))
+(tail.TABLES / \"tail.txt\").write_text(tail.read_stage(rows))
+"'
+
+bind core-spectra-radio-planted '"$PYTHON" -B -W error docs/evidence/spectra-radio/planted.py --out docs/evidence/spectra-radio/planted.json'
+bind core-spectra-record-types '"$PYTHON" -B -W error docs/evidence/spectra-record-types/record_types.py --out docs/evidence/spectra-record-types/record.json && "$PYTHON" -B -W error docs/evidence/spectra-record-types/record_types.py --pull --out docs/evidence/spectra-record-types/pull.json'
+
 # The campaign `--out` writes a fresh directory and refuses different bytes under an existing one.
 bind core-quantum-experiment-cases "PYTHONHASHSEED=0 \"\$PYTHON\" -B -W error scripts/experiment_cases.py --out $successor --tuna-shots 1575 --qx-shots 1575 --photonic-samples 1575 --photonic-shots 3150 --execution-seconds 300 --photonic-credits 1.00315"
 
