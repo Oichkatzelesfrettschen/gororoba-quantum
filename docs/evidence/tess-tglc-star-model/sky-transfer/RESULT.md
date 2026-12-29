@@ -262,3 +262,22 @@ These reuses add zero such trials. Likewise the [two disk poles](../sky-anchors/
 remain indistinguishable by line-of-sight rotation. A foreground tracer
 with independently known depth between the candidate planes tests
 their sign. More projected velocities leave that symmetry intact.
+
+## Serial recount timing
+
+The complete supported input consists of all retained rows, including
+the 24 switch orders on four factors, all 48 paths, both stellar
+samples, 36 tracks, detector and archive controls and mutation checks.
+On a Linux x86-64 CPU with CPython 3.14.7, seven single calls to
+`run()` take 18.5, 10.7, 12.8, 7.12, 7.90, 8.27 and 8.41 ms.
+The maximum of 18.5 ms falls below the 100 ms serial-loop limit.
+The measurement includes reading the tables and capturing the printed
+summary in memory. It excludes interpreter startup and module imports.
+It applies to the recount alone. Repeat from the repository root.
+
+~~~sh
+PYTHON=${PYTHON:-python3}
+. docs/evidence/tess-tglc-star-model/survey-transfer/profile.env
+cd docs/evidence/tess-tglc-star-model/sky-transfer
+"$PYTHON" -W error -m timeit -n 1 -r 7 -v -s 'import check_transfer as c, contextlib, io' 'with contextlib.redirect_stdout(io.StringIO()): c.run()'
+~~~
