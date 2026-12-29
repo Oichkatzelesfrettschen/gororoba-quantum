@@ -21,3 +21,15 @@ uses ADAM Core 0.8.0 on two bodies over an arc of one sector ([orbit check](../i
 
 A difference in the motion of a body above the error of the search, 0.56 arcsec a day, would show the linker wrong. Both
 solvers receive the same places, so the test says nothing about TESS's position, the light time or the two-body model.
+
+## Second sample
+
+Recorded 2026-12-29T11:20Z, after the first table was read and before any pair below was linked with ADAM Core.
+
+LB-3 failed in the first run because the script gave ADAM Core the wrong sense of motion on retrograde arcs, and it was
+repaired with that result in view. The repaired call is therefore tested on other pairs: every 23rd same-body pair from the
+12th on and every 115th displaced false pair from the 58th on, in the three sector pairs.
+
+| Id | Statement | Refuted by |
+|---|---|---|
+| LB-4 | Both solvers link the same pairs of the second sample, and no chi-square under 10 differs by more than 0.001 | one pair that links with one alone, or a larger difference |

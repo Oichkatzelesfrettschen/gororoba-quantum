@@ -35,7 +35,7 @@ def ecliptic() -> np.ndarray:
     return np.stack([x, np.cross(sector_link.POLE, x), sector_link.POLE])
 
 
-def adam(r1: np.ndarray, r2: np.ndarray, dt: np.ndarray) -> np.ndarray:
+def adam(r1: np.ndarray, r2: np.ndarray, dt: np.ndarray, **settings: Any) -> np.ndarray:
     """ADAM Core's velocity at r1, in the call of sector_link.lambert; NaN where the input is not finite. ADAM Core
     takes the sense of motion, so each arc gets the sense that goes the short way round, as the linker's step does."""
     solve = importlib.import_module("adam_core.dynamics.lambert").solve_lambert
@@ -49,7 +49,7 @@ def adam(r1: np.ndarray, r2: np.ndarray, dt: np.ndarray) -> np.ndarray:
         pick = good & (onward == sense)
         if pick.any():
             ends = (np.ascontiguousarray(r[pick]) for r in (a, b))
-            out[pick] = solve(*ends, t[pick], mu=sector_link.GM, prograde=sense)[0]
+            out[pick] = solve(*ends, t[pick], mu=sector_link.GM, prograde=sense, **settings)[0]
     return (out @ turn).reshape(shape)
 
 
@@ -118,7 +118,9 @@ def trial_arcs(other: str) -> list[str]:
     bound = (own * own).sum(-1) < 2 * sector_link.GM / np.linalg.norm(r1, axis=-1)
     text = []
     for name, v in (("the linker's", own), ("ADAM Core's", adam(r1, r2, gone))):
-        miss = np.linalg.norm(sector_link.propagate(r1, v, gone)[0] - r2, axis=-1) / np.linalg.norm(r2 - r1, axis=-1)
+        tasks = list(zip(r1.reshape(-1, 3), v.reshape(-1, 3), gone.reshape(-1), strict=True))
+        end = np.array(parallel.ordered_map(integrated, tasks)).reshape(r2.shape)
+        miss = np.linalg.norm(end - r2, axis=-1) / np.linalg.norm(r2 - r1, axis=-1)
         for kind, pick in (("bound", bound), ("unbound", ~bound)):
             if pick.any():
                 head = f"added: starts of the linker, sector {other}, {kind}, miss of {name} arc"
@@ -135,8 +137,13 @@ def after() -> list[str]:
         end = np.array(parallel.ordered_map(integrated, [(a, b, arc) for a, b in zip(r, v, strict=True)]))
         dt = np.full(len(r), arc)
         near = np.maximum(np.linalg.norm(r, axis=1), np.linalg.norm(end, axis=1)) <= sector_link.FAR
-        for name, solver in (("the linker's", OWN), ("ADAM Core's", adam)):
-            off = apart(solver(r, end, dt), v)
+        tight = adam(r, end, dt, tol=1e-14, max_iter=200)
+        for name, got in (
+            ("the linker's", OWN(r, end, dt)),
+            ("ADAM Core's", adam(r, end, dt)),
+            ("ADAM Core's at a tolerance of 1e-14 and 200 steps,", tight),
+        ):
+            off = apart(got, v)
             for place, pick in (("within 1,000 au", near), ("beyond", ~near)):
                 head = f"added: integrated limit orbits {place}, {arc:.0f} days, {name} velocity"
                 text.append(f"{head}, {(off[pick] > 1e-8).sum()} above 1e-8\t{pick.sum()}\t{off[pick].max():.1e}")
@@ -189,6 +196,27 @@ def bodies(other: str) -> list[str]:
     ]
 
 
+def links(mark: str, body: int, false: int) -> list[str]:
+    """What both solvers link of every 23rd same-body pair and every 115th false pair, from the two places given on."""
+    text = []
+    for other in control.PAIRS:
+        sets: Any = control.pair_sets(other)[0]
+        for kind, (start, stride) in (
+            ("same body", (body, STRIDE)),
+            ("two false peaks, moved on", (false, 5 * STRIDE)),
+        ):
+            u, m = (s[start::stride] for s in sets[kind])
+            tasks = [(u[i : i + 20], m[i : i + 20], other, own) for own in (True, False) for i in range(0, len(u), 20)]
+            chi = np.concatenate(parallel.ordered_map(linked, tasks, min_items=2)).reshape(2, -1)
+            ours, theirs = chi < control.LEVEL
+            # a pair that has an orbit with one solver alone counts as an infinite difference
+            low = chi[:, (chi < 10).any(0)]
+            most = f"{np.abs(low[0] - low[1]).max():.1e}" if low.size else "none"
+            name = f"{mark}links, sector {other}, {kind}"
+            text.append(f"{name}: {ours.sum()} and {theirs.sum()}, {(ours != theirs).sum()} differ\t{len(u)}\t{most}")
+    return text
+
+
 def table() -> str:
     text = ["case\tcount\tlargest_difference"]
     for other in control.PAIRS:
@@ -201,19 +229,8 @@ def table() -> str:
         a, b = OWN(r, end, dt), adam(r, end, dt)
         text.append(f"limit orbits, {arc:.0f} days, velocity\t{allowed.sum()}\t{apart(b, a)[allowed].max():.1e}")
         text.append(f"limit orbits, {arc:.0f} days, ADAM Core and the orbit\t{len(r)}\t{apart(b, v).max():.1e}")
-    for other in control.PAIRS:
-        sets: Any = control.pair_sets(other)[0]
-        for kind, stride in (("same body", STRIDE), ("two false peaks, moved on", 5 * STRIDE)):
-            u, m = (s[::stride] for s in sets[kind])
-            tasks = [(u[i : i + 20], m[i : i + 20], other, own) for own in (True, False) for i in range(0, len(u), 20)]
-            chi = np.concatenate(parallel.ordered_map(linked, tasks, min_items=2)).reshape(2, -1)
-            ours, theirs = chi < control.LEVEL
-            # a pair that has an orbit with one solver alone counts as an infinite difference
-            low = chi[:, (chi < 10).any(0)]
-            most = f"{np.abs(low[0] - low[1]).max():.1e}" if low.size else "none"
-            name = f"links, sector {other}, {kind}"
-            text.append(f"{name}: {ours.sum()} and {theirs.sum()}, {(ours != theirs).sum()} differ\t{len(u)}\t{most}")
-    return "\n".join(text + after()) + "\n"
+    text += links("", 0, 0)
+    return "\n".join(text + after() + links("second sample: ", 11, 57)) + "\n"
 
 
 def main(argv: list[str]) -> int:
