@@ -17,6 +17,7 @@ The owner's word is for the new places in reach, forward tracks alone. Nothing h
 
 from __future__ import annotations
 
+import collections
 import concurrent.futures
 import csv
 import hashlib
@@ -53,6 +54,7 @@ class Budget:
         self.known = {r["file"]: r for r in rows}
         self.spent = sum(int(r["bytes"]) for r in rows)
         self.asked = 0
+        self.retried: collections.Counter[str] = collections.Counter()
         if not rows:
             manifest.write_text("place\tfile\tbytes\tsha256\turl\n")
 
@@ -106,16 +108,18 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
     reason = ""
     for attempt in range(TRIES):
         try:
-            body, digest = stack.get(url, timeout=120), ""
+            body, digest = stack.get(url, timeout=60), ""
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 reason = f"HTTP {error.code}"
-                time.sleep(WAIT_S * (attempt + 1))
+                budget.retried[reason] += 1
+                time.sleep(WAIT_S * attempt + 2.0)
                 continue
             body, digest = b"", "absent"
         except OSError as error:
             reason = repr(error)
-            time.sleep(WAIT_S * (attempt + 1))
+            budget.retried[type(error).__name__] += 1
+            time.sleep(WAIT_S * attempt + 2.0)
             continue
         if body and not body.startswith(b"SIMPLE  ="):
             raise SystemExit(f"{label}: the answer is no FITS file: {body[:80]!r}")
@@ -173,6 +177,7 @@ def main(argv: list[str]) -> int:
     got = sum(int(r["bytes"]) for r in budget.known.values() if r["place"] == label)
     counts = ", ".join(f"{states.count(s)} {s}" for s in ("new", "held", "absent"))
     print(f"{label}: {counts}; {got / 1e6:.1f} MB, {got / most:.2f} of the most, {time.time() - began:.0f} s", end="; ")
+    print("retries " + (", ".join(f"{n} {r}" for r, n in budget.retried.items()) or "none"), end="; ")
     print(f"store: {budget.spent / 1e9:.3f} GB of {CEILING / 1e9:.0f}", flush=True)
     return 0
 

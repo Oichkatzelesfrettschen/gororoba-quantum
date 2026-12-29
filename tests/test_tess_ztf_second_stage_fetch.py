@@ -49,12 +49,24 @@ class Fetch(unittest.TestCase):
     def test_an_absent_file_is_recorded_and_a_wrong_answer_ends_the_run(self) -> None:
         budget = zf.Budget(self.store / "manifest.tsv")
         gone = urllib.error.HTTPError("", 404, "", Message(), None)
+        self.addCleanup(gone.close)
         with mock.patch.object(zf.stack, "get", side_effect=gone):
             self.assertEqual(self.one(budget, "a"), "absent")
         self.assertEqual(zf.Budget(self.store / "manifest.tsv").known["ccd3-001/a"]["bytes"], "0")
         for body in (b"<html>", FITS + b"more"):
             with mock.patch.object(zf.stack, "get", return_value=body), self.assertRaises(SystemExit):
                 self.one(budget, "b")
+
+    def test_a_retry_is_counted_by_its_reason_and_the_file_still_arrives(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv")
+        busy = urllib.error.HTTPError("", 503, "", Message(), None)
+        self.addCleanup(busy.close)
+        with (
+            mock.patch.object(zf.stack, "get", side_effect=[busy, TimeoutError(), FITS]),
+            mock.patch.object(zf.time, "sleep"),
+        ):
+            self.assertEqual(self.one(budget, "a"), "new")
+        self.assertEqual(budget.retried, {"HTTP 503": 1, "TimeoutError": 1})
 
     def test_a_cutout_grows_with_the_date_and_the_family(self) -> None:
         path = np.zeros((3, 2))
