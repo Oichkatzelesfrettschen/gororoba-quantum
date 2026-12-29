@@ -56,14 +56,15 @@ random frame of that job ran once.
 
 These jobs do not use qubit 53, so they cannot test its phase. They hold five operands in two arms, and
 [`operand_angle.py`](operand_angle.py) lets the operands take the part of the frames: it chooses an angle on four
-operands and scores it on the fifth, on three jobs together. The chosen angle then has to predict a fourth job with
-another compiled program. The [prediction](PREDICTION_operand.md) was committed before the script read the counts; the
-jobs had been read before, so the search is exploratory.
+operands and scores it on the fifth, on three jobs together. The chosen angle then has to predict a job 17 hours
+earlier, in another calibration. The [prediction](PREDICTION_operand.md) was committed before the script read the
+counts; the jobs had been read before, so the search is exploratory. The
+[review record](../../archive/reviews/kingston-operand-angle/README.md) lists what readers found.
 
-**Result: no placement carries one angle, and the prediction of one or two of eight is refuted**
+**Result: no placement carries one angle under the rule, and the prediction of one or two of eight is refuted**
 ([`result_operand.json`](result_operand.json)).
 
-| Placement, by center | Variance of the shifts | R2 on operands left out | R2 on the other program |
+| Placement, by center | Variance of the shifts | R2 on operands left out | R2 on the earlier job |
 |---|---:|---:|---:|
 | 151 | 0.244 | **0.50** | 0.297 |
 | 129 | 0.151 | 0.21 | 0.10 |
@@ -74,15 +75,27 @@ jobs had been read before, so the search is exploratory.
 | 91 | 0.042 | 0.08 | 0.22 |
 | 105 | not read: mean contrast 0.148, below the least of 0.15 | | |
 
-- **151 misses by the last condition.** A Z phase of 0.12 rad on qubit 151 at each CZ with 138 is chosen in all five
-  folds, and no turn of the labels reaches its R2. On the other program it gives 0.297 where the rule asks for 0.3. The
-  rule stands; the angle is a lead for a direct reading by repeated gates, as at 53, and no finding.
-- **A second angle adds little.** With the first held fixed, the second raises R2 on operands left out by at most 0.07,
-  where the rule asks for 0.1.
-- The jobs with twirled gates do not follow the angle at 151: their shifts are far smaller than the phase predicts.
-  That agrees with a fixed error of a gate and does not name one.
-- The label profiles of these jobs repeat, and fixed errors of the gates are the likely cause. One or two fixed angles
-  of the kinds tried do not explain them on these placements. Errors in the waits and angles of other kinds stay open.
+- **151 misses by the last condition alone.** A Z phase of 0.12 rad on qubit 151 at each CZ with 138 is chosen in all
+  five folds, and no turn of the labels reaches its R2. On the earlier job it gives 0.297 where the rule asks for 0.3.
+- **151 is a lead.** Read after the verdict: the operands on units 1 and 3 and those on units 1 and 26 each choose this
+  same phase, and each choice predicts the other operands (R2 0.47 and 0.59). On no other placement does such a choice
+  reach 0.13. A direct reading by repeated gates, as at 53, would test it; no job has.
+- **The earlier job tests less than the prediction says.** It holds another compiled program, but on five of the seven
+  placements read, 151 among them, both programs predict the same shifts for the chosen angle. There it tests whether
+  the angle outlasts a calibration, and no second circuit. Only 67 and 143 test both.
+- **A second angle adds less than the rule asks.** It is chosen with the first held fixed and raises R2 on operands left
+  out by at most 0.074, against 0.1. Two angles fitted together were not tried here.
+- **Twirled gates** lower the variance of the shifts at 151 from 0.244 to 0.006, as they would for a fixed phase of a
+  gate. Twirling also breaks up phases of the waits, so this does not tell the two apart. At 33 a variance of 0.25
+  stays, and that placement loses its contrast during the evening.
+
+Limits:
+
+- The turns of the labels do not exclude an error that follows one bit of the label in all operands: a reader planted
+  one, and the rule named a gate angle for it. The rule named none here, so the verdict stands; a later positive
+  needs the choice across units as well.
+- The model holds no error of a wait and none of the echo pulses, which the service adds after compilation.
+- The profiles of these jobs repeat, and their cause stays open except for the lead at 151.
 
 ## Replay
 

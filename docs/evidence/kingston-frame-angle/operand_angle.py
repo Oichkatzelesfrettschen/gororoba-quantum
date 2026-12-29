@@ -5,14 +5,19 @@ shift of each of the 32 labels in every one of these ten circuits, so operands t
 frame_angle.py: the angle and its size are chosen on four operands and scored on the fifth, five times over.
 
 - SEARCH: three jobs with an echo, gates not twirled, one compiled program. Their counts are added.
-- TRANSFER: an earlier job of that day with an echo, gates not twirled and another compiled program. The angle chosen
-  on all ten circuits of SEARCH is scored there without a new choice.
+- TRANSFER: a job 17 hours earlier, in another calibration, with an echo, gates not twirled and another compiled
+  program. The angle chosen on all ten circuits of SEARCH is scored there without a new choice. Where both programs
+  predict the same shifts for that angle (transfer_prediction_differs_by near 0), this tests the calibration alone.
 - TWIRLED: two jobs with the gates twirled, which turns a fixed phase of a gate into a random sign. Reported alone.
 
 The control turns the labels of the measured shifts by 1 to 31 places. A placement carries one angle if R2 on the
 operands left out is at least R2_LEAST, at least four of five folds choose the same angle, at most ROLLS_MOST of the 31
 turns reach that R2, and R2 on TRANSFER is at least R2_LEAST. A second angle is chosen with the first held fixed; it
 adds if R2 on the operands left out grows by GAIN_LEAST and four of five folds agree on it.
+
+The turns break an error that follows one bit of the label, so they do not exclude such an error when all operands share
+it. "after_the_verdict" holds readings added once the verdict was known: the angle by job, and an angle chosen on the
+operands of one pair of units and scored on the other pair.
 
 --simulate draws jobs of this design, with and without a planted phase, and reads no shots.
 
@@ -32,7 +37,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from qiskit import qpy
+from qiskit import QuantumCircuit, qpy
+from qiskit.quantum_info import Statevector
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -112,6 +118,9 @@ def programs(run: str) -> dict[tuple[int, str, str], tuple[Program, list[int]]]:
     out = {}
     ideals = {m["name"]: np.array([float(v) for v in m["ideal"]]) for m in group["members"]}
     wanted = [n for n in names if not n.endswith("_isolated")]
+    executed = json.loads((LIVE / run / "collect.json").read_text(encoding="utf-8"))[1]["executed"]
+    if [executed[n]["pub"] for n in wanted] != [c.name for c in packed]:
+        raise ValueError(f"{run}: the circuits are not in the order of the members")
     for name, circuit in zip(wanted, packed, strict=True):
         _, operand, arm = name.split("_")
         gates: dict[int, list[tuple[str, tuple[int, ...], float]]] = collections.defaultdict(list)
@@ -140,9 +149,21 @@ def programs(run: str) -> dict[tuple[int, str, str], tuple[Program, list[int]]]:
     return out
 
 
+def noiseless(program: Program) -> Array:
+    """The law of a program by register value, simulated apart from frame_angle.py."""
+    gates, bits, _ = program
+    circuit = QuantumCircuit(first.WIRES)
+    for kind, wires, angle in gates:
+        getattr(circuit, kind)(*([angle] if kind == "rz" else []), *wires)
+    order = [wire for wire, _ in sorted(bits.items(), key=lambda p: p[1])]
+    return np.asarray(Statevector(circuit).probabilities(order))
+
+
 def table(item: tuple[Program, tuple[int, float] | None]) -> Array:
     """Shifts by name, size and label, with a further fixed angle if one is given."""
     program, held = item
+    if held is None and not np.allclose(noiseless(program), program[2], rtol=0, atol=1e-9):
+        raise ValueError("a program does not give its ideal law")
     angles = np.zeros((len(ROWS), len(first.NAMES)))
     for row, (name, size) in enumerate(ROWS):
         angles[row, name] = size
@@ -155,7 +176,7 @@ def table(item: tuple[Program, tuple[int, float] | None]) -> Array:
 def tables(run: str, center: int, held: tuple[int, float] | None = None) -> dict[Key, Array]:
     items = [(programs(run)[(center, *key)][0], held) for key in KEYS]
     out = dict(zip(KEYS, parallel.ordered_map(table, items, min_items=1), strict=True))
-    if held is None and max(float(abs(t[:, ZERO] - 1).max()) for t in out.values()) > 1e-9:
+    if held is None and not all(np.allclose(t[:, ZERO], 1, rtol=0, atol=1e-9) for t in out.values()):
         raise ValueError(f"{run}, center {center}: the circuits without an extra angle shift a label")
     return out
 
@@ -180,7 +201,10 @@ def counts(runs: tuple[str, ...], center: int) -> dict[Key, tuple[Array, Array]]
             total += np.rint(np.array(entry["measured"][name])[list(layouts(run)).index(center)] * SHOTS)
         if abs(total.sum() - SHOTS * len(runs)) > LABELS * len(runs):
             raise ValueError(f"{name}: {total.sum()} counts")
-        ideal = next(np.array([float(v) for v in m["ideal"]]) for m in job(runs[0])["members"] if m["name"] == name)
+        laws = {tuple(m["ideal"]) for run in runs for m in job(run)["members"] if m["name"] == name}
+        if len(laws) != 1:
+            raise ValueError(f"{name}: the jobs state different ideal laws")
+        ideal = np.array([float(v) for v in laws.pop()])
         up = ideal[:LABELS] > ideal[LABELS:]
         zero, one = total[:LABELS], total[LABELS:]
         out[(operand, arm)] = np.where(up, zero, one), np.where(up, one, zero)
@@ -190,7 +214,7 @@ def counts(runs: tuple[str, ...], center: int) -> dict[Key, tuple[Array, Array]]
 def r2(predicted: dict[Key, Array], seen: Seen) -> float:
     missed = sum(float(((predicted[k] - s) ** 2).mean()) - shots for k, (s, shots) in seen.items())
     total = sum(float(((s - 1) ** 2).mean()) - shots for s, shots in seen.values())
-    return round(1 - missed / total, 3) if total > 0 else float("-inf")
+    return 1 - missed / total if total > 0 else float("-inf")
 
 
 def errors_of(laws: dict[Key, Array], seen: Seen) -> dict[Key, Array]:
@@ -213,12 +237,19 @@ def folds(laws: dict[str, dict[Key, Array]], seen: Seen) -> tuple[float, list[tu
     return r2(predicted, seen), picks
 
 
+def digits(value: float) -> float:
+    if not math.isfinite(value):
+        raise ValueError("no variance beyond the shots, so R2 has no value")
+    return round(value, 3)
+
+
 def spelled(pick: tuple[int, int]) -> list[Any]:
     return [first.NAMES[pick[0]], first.GRID[pick[1]]]
 
 
 def agreed(picks: list[tuple[int, int]]) -> int:
-    return collections.Counter(name for name, _ in picks).most_common(1)[0][1]
+    """Folds that choose one angle with one sign."""
+    return collections.Counter((name, size > ZERO) for name, size in picks).most_common(1)[0][1]
 
 
 def one_angle(laws: dict[Key, Array], seen: Seen) -> dict[str, Any]:
@@ -227,11 +258,11 @@ def one_angle(laws: dict[Key, Array], seen: Seen) -> dict[str, Any]:
     turned = [folds(same, {k: (np.roll(s, n), v) for k, (s, v) in seen.items()})[0] for n in range(1, LABELS)]
     reach = sum(t >= value for t in turned)
     return {
-        "r2_left_out": value,
+        "r2_left_out": digits(value),
         "chosen": picks,
         "agree": agreed(picks),
         "turns_that_reach_it": reach,
-        "largest_turn": max(turned),
+        "largest_turn": digits(max(turned)),
         "holds_in_search": value >= R2_LEAST and agreed(picks) >= 4 and reach <= ROLLS_MOST,
     }
 
@@ -244,10 +275,27 @@ def physical(pick: tuple[int, int], qubits: list[int]) -> dict[str, Any]:
     return {"coupler": [a, b], "qubit": {"ZZ at CZ": None, "Z on the first at CZ": a}.get(kind, b)}
 
 
+def afterwards(center: int, laws: dict[Key, Array], seen: Seen, pick: tuple[int, int]) -> dict[str, Any]:
+    by_job = {}
+    for run in SEARCH:
+        one = {k: shifted(*v) for k, v in counts((run,), center).items()}
+        by_job[run] = digits(r2({k: laws[k][pick] for k in KEYS}, one))
+    errors, across = errors_of(laws, seen), {}
+    for title, there in {"units 1 and 26": True, "units 1 and 3": False}.items():
+        scored = [k for k in KEYS if k[0].endswith("26") == there]
+        choice = least({k: e for k, e in errors.items() if k not in scored}, None)
+        value = r2({k: laws[k][choice] for k in scored}, {k: seen[k] for k in scored})
+        across[f"scored on {title}"] = [*spelled(choice), digits(value)]
+    return {"r2_by_job": by_job, "chosen_on_the_other_units": across}
+
+
 def placement(center: int) -> dict[str, Any]:
     found = counts(SEARCH, center)
     level = float(np.mean([((r - w) / (r + w)).mean() for r, w in found.values()]))
-    qubits = programs(SEARCH[0])[(center, *KEYS[0])][1]
+    wires = {tuple(programs(run)[(center, *key)][1]) for run in (SEARCH[0], TRANSFER) for key in KEYS}
+    if len(wires) != 1:
+        raise ValueError(f"center {center}: the circuits use the wires differently")
+    qubits = list(wires.pop())
     head = {"qubit_of_model_wire": qubits, "mean_contrast": round(level, 3)}
     if level < LEAST_CONTRAST:
         return {**head, "skipped": "mean contrast below the least"}
@@ -260,6 +308,7 @@ def placement(center: int) -> dict[str, Any]:
     random = {k: shifted(*v) for k, v in counts(TWIRLED, center).items()}
     onward = r2({k: other[k][pick] for k in KEYS}, kept)
     held = {p: tables(SEARCH[0], center, (p[0], first.GRID[p[1]])) for p in set(fit["chosen"])}
+    single = folds(dict.fromkeys(OPERANDS, laws), seen)[0]
     both, second = folds({o: held[p] for o, p in zip(OPERANDS, fit["chosen"], strict=True)}, seen)
     variance = float(np.mean([((s - 1) ** 2).mean() - v for s, v in seen.values()]))
     return {
@@ -268,15 +317,18 @@ def placement(center: int) -> dict[str, Any]:
         "variance_of_the_shots": round(float(np.mean([v for _, v in seen.values()])), 4),
         "one_angle": {**fit, "chosen": [spelled(p) for p in fit["chosen"]]},
         "chosen_on_all": [*spelled(pick), physical(pick, qubits)],
-        "r2_transfer": onward,
-        "r2_twirled": r2({k: laws[k][pick] for k in KEYS}, random),
+        "r2_transfer": digits(onward),
+        "transfer_prediction_differs_by": round(max(float(abs(laws[k][pick] - other[k][pick]).max()) for k in KEYS), 6),
+        "r2_twirled": digits(r2({k: laws[k][pick] for k in KEYS}, random)),
+        "variance_twirled": round(float(np.mean([((s - 1) ** 2).mean() - v for s, v in random.values()])), 4),
         "carries_one_angle": fit["holds_in_search"] and onward >= R2_LEAST,
         "two_angles": {
-            "r2_left_out": both,
+            "r2_left_out": digits(both),
             "second": [spelled(p) for p in second],
             "agree": agreed(second),
-            "adds": both - fit["r2_left_out"] >= GAIN_LEAST and agreed(second) >= 4,
+            "adds": both - single >= GAIN_LEAST and agreed(second) >= 4,
         },
+        "after_the_verdict": afterwards(center, laws, seen, pick),
     }
 
 
