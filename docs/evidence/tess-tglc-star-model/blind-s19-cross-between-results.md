@@ -39,6 +39,7 @@ body between members. The real sector 20 family is looser, with a median of 0.24
 - The real sector 20 family is no regular grid, and a body there can lie up to 1 px from a member (median 0.24,
   [cutout results](blind-s19-cam3-ccd2-cross-sector-results.md)). Those are distances in the worst bin, while the 0.13 px here is a
   root mean square over the bins. An earlier form of this record compared the two and gave the loss at 1 px as 32 percent
-  by a formula for a steady offset. [Injections](blind-s19-cross-gaps-results.md) on the 34 loosest of 3,000 orbits show none.
+  by a formula for a steady offset. [Injections](blind-s19-cross-gaps-results.md) on the 34 loosest of 3,000 orbits, up to 1.05 px from a
+  member, show none.
 - The stand-ins are two regions of one CCD read with three bundles, so the counts are correlated and BM-3 tests about
   two fields, not 96 places.

@@ -4,13 +4,12 @@ The peak is not seen in sector 20. The forced read of
 [the prediction record](PREDICTIONS-blind-s19-cam3-ccd2-cross-sector.md) ranks the family's place at p 0.24
 forward and 0.35 time reversed among 1,312 places, both predictions of the record hold, and its fourth outcome
 applies. At the 16 registered places the cutout recovers 12 of 16 injections at 0.50 e/s, 10 of 16 at 0.40 e/s
-and 5 of 16 at 0.26 e/s, the flux the cutout read assigns the peak: by the record's rule the read excludes a
-body of 0.50 e/s at 12 of 16 for the tracks injected and is undecided below it. Two exploratory controls at the
-family's own place, made after the read, exclude no flux read and leave that statement as it is.
+and 5 of 16 at 0.26 e/s, the flux the cutout read assigns the peak. Two exploratory controls at the family's own place,
+made after the read, exclude no flux read.
 
-**Corrected by a later run:** on [48 orbits drawn from the family](blind-s19-cross-gaps-results.md) the same places recover
-31 at 0.50 e/s, under the rule's three in four, 39 at 0.60 and 45 at 0.70. The limit by the rule is 0.60 e/s, near its edge for
-16 places, and the 12 of 16 below are a small sample.
+**Flux limit, corrected by a later run.** This record first took 12 of 16 at 0.50 e/s as an exclusion by its rule. On
+[48 orbits drawn from the family](blind-s19-cross-gaps-results.md) the same places recover 31 at 0.50 e/s, 39 at 0.60 and 45
+at 0.70. The read excludes a body of 0.70 e/s, for the orbits and places injected; 0.60 passes by the bare count alone.
 
 ## Runs
 
@@ -178,8 +177,8 @@ and its neighbors). The midpoint pixel is the track's own pixel:
 
 The peak remains the forward maximum of its sector 19 CCD with a chance expectation of 0.59 for a larger one, a
 score carried by the last third of the first orbit, a reversed maximum of its core 6.7 px away, and no detection
-in sector 20. By the registered rule and the larger sample the read excludes a body of 0.60 e/s, for the orbits and places
-injected, and decides nothing below it. The exploratory controls at the family's own place exclude no flux read: the subtraction is inconclusive at
+in sector 20. The read excludes a body of 0.70 e/s, for the orbits and places injected, and decides nothing at
+0.50 e/s and below. The exploratory controls at the family's own place exclude no flux read: the subtraction is inconclusive at
 0.50 e/s by its stamped criteria and does not exclude 0.26 e/s, the flux the sector 19 cutout assigns the peak.
 No registered statistic favors a body, and this cutout does not decide whether one of 0.26 e/s is there.
 

@@ -3,10 +3,11 @@
 [Predictions](PREDICTIONS-blind-s19-cross-gaps.md) in three records, [tables](blind-s19-cam3-ccd2/family-gaps/),
 [summary](blind-s19-cam3-ccd2/family-gaps/summary.txt), `blind_s19_cross_gaps.py report OUT --check`.
 
-A body between the 84 orbits of the family scores as one on them, out to the largest gap of 1.05 px. The flux limit of the
-sector 20 read needs no correction for the gaps. It needs one for its sample: by its own rule, three in four recovered, it
-stands at 0.60 e/s and not at 0.50. The spread among the 16 places leaves 0.60 near the edge, and 0.70 e/s clears the rule
-by three standard errors. All seven predictions hold.
+A body between the 84 orbits of the family scores as one on them, out to the largest gap of 1.05 px, so the flux limit of the
+sector 20 read needs no correction for the gaps. It needs one for its sample. The rule asks for three in four recovered. The read
+finds 31 of 48 orbits at 0.50 e/s and 39 at 0.60, which passes the bare count by less than the spread among the 16 places. At
+0.70 e/s it finds 45 and passes by three standard errors. The read therefore excludes a body of 0.70 e/s, where the
+earlier record said 0.50. All seven predictions hold.
 
 A gain is the score of a body less the score of its place without one.
 
@@ -40,20 +41,30 @@ A stand-in from sector 19 with the members near each body removed, 0.50 e/s, 48 
 | GL-6, summed gain of the 34 loosest orbits at least 0.93 of that on members | holds, 1.033 |
 | GL-7, summed gain at least 0.90 with each member and its pixel steps within 1 px removed | holds, 0.934 |
 
+GL-2 is weak alone: both arms share place, noise and threshold, and 138 of the 144 pairs agree because the place passes or fails
+both. The gains carry the statement. In a harsher family, with no member or pixel step of one within 1 px, the loss is 7
+percent, where the formula gives 32.
+
 GL-5 was recorded after GL-1 to GL-4 were read, and GL-6 and GL-7 after a reviewer found GL-3 weak: a member removed there can
 leave a near copy one pixel aside, and a ratio of scores hides a loss under the score of the empty place.
 
 ## Why the formula overstates the loss
 
-The formula exp(-d^2 / 2.56) takes the distance d of the worst bin for the whole track. From the tracks of the 3,000 orbits:
+The formula exp(-d^2 / 2.56) takes the distance d of the worst bin for the whole track and a member that is followed exactly. The
+medians from the tracks alone:
 
-- **Whole track against worst bin.** Over all bins the drawn orbits keep 0.988 of the score of a perfect match, where the
-  formula at their gap gives 0.977. For the 34 loosest these are 0.929 and 0.862, in the median.
-- **Whole pixels.** The read stacks whole pixels, so a body on a member already keeps 0.888 of a perfect match. A body between
-  members is often as close to that stepped path as the member is. The path of the nearest member alone gives the drawn orbits 0.991 of
-  what it gives the member, and the 34 loosest 1.020.
-- **Nine pixel steps and the other shift sequences** add the rest, to 1.001. They matter little in the family and more in the
-  thinned stand-ins.
+| Step | 3,000 orbits | The 34 loosest |
+|---|---:|---:|
+| Formula at the gap | 0.977 | 0.862 |
+| All bins in place of the worst | 0.988 | 0.929 |
+| The whole pixels of the nearest member's path, over what they keep of a body on that member | 0.991 | 1.020 |
+| With the nine pixel steps and the other shift sequences | 1.001 | 1.020 |
+
+The prediction's 1.014 for the 34 is the ratio of the sums, not the median.
+
+The read stacks whole pixels, so a body on a member already keeps only 0.888 of a perfect match (0.896 for the members nearest the
+34). A body between members is often as close to that stepped path as the member is, and the flux limit from injections on
+members has this loss in it. The pixel steps and the other sequences add one percent over all orbits and none for the 34.
 
 ## Limits
 
