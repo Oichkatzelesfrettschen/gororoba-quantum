@@ -147,8 +147,15 @@ with (tail.TABLES / \"tail-cells.tsv\").open() as handle:
 (tail.TABLES / \"tail.txt\").write_text(tail.read_stage(rows))
 "'
 
-bind core-spectra-radio-planted '"$PYTHON" -B -W error docs/evidence/spectra-radio/planted.py --out docs/evidence/spectra-radio/planted.json'
-bind core-spectra-record-types '"$PYTHON" -B -W error docs/evidence/spectra-record-types/record_types.py --out docs/evidence/spectra-record-types/record.json && "$PYTHON" -B -W error docs/evidence/spectra-record-types/record_types.py --pull --out docs/evidence/spectra-record-types/pull.json'
+# displaced-reading.json follows from the retained peak table alone; the peaks command that writes it reads images.
+bind core-tess-po175-sector '"$PYTHON" -B -W error -c "
+import sys
+from pathlib import Path
+sys.path.insert(0, \"docs/evidence/tess-tglc-star-model\")
+import po175_sector as sector
+out = Path(\"docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector\")
+sector.write_json(out / \"displaced-reading.json\", {\"sectors\": sector.displaced_reading(sector.read_rows(out / \"displaced-peaks.tsv\"))})
+"'
 
 # The campaign `--out` writes a fresh directory and refuses different bytes under an existing one.
 bind core-quantum-experiment-cases "PYTHONHASHSEED=0 \"\$PYTHON\" -B -W error scripts/experiment_cases.py --out $successor --tuna-shots 1575 --qx-shots 1575 --photonic-samples 1575 --photonic-shots 3150 --execution-seconds 300 --photonic-credits 1.00315"
