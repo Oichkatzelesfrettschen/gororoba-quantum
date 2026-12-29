@@ -379,7 +379,7 @@ each night; `sh ci/pr_checks.sh tests PATH` runs it locally before a push. The r
 - Cases that differ in kind are `pytest.mark.parametrize` rows of one test;
   a numeric sweep belongs in an audit test.
 - The job summary lists the 25 slowest tests. Hosted pytest time at about
-  2 minutes is the point to shrink or mark tests, well inside the 8-minute
+  2 minutes is the point to shrink or mark tests, well inside the 12-minute
   step timeout; the PR job adds no coverage or other plugin.
 The behavioral-suite gates select by path and ignore the marker, so they run
 every marked test they name; like every gate of ci/gates.json they run on demand.

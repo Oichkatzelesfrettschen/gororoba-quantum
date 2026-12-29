@@ -19,7 +19,7 @@ jobs:
   x64:
     name: x64 (${{ matrix.shard }})
     runs-on: ubuntu-26.04
-    timeout-minutes: 12
+    timeout-minutes: 16
     strategy:
       fail-fast: false
       matrix:
@@ -56,10 +56,11 @@ jobs:
       # took 2.1 s and saved 6.2 s of the 232 s tests/scripts run in one job (pull request 1007).
       - name: Precompile bytecode
         run: '"$PYTHON" -m compileall -q -j 0 gororoba_quantum scripts ci tests > /dev/null'
-      # The whole suite took 242 to 346 s on 4-CPU runners and 483 s on the slowest (pull request 1007); the shards
-      # take about 60 and 40 percent of that (the core shard 256 s on an EPYC 7763), inside the limit.
+      # The core shard took 219 s on an EPYC 9V45, 312 s on an EPYC 9V74 and reached 99 percent of its tests 467 s
+      # after its workers started on an EPYC 7763 (calibrations 0.49, 0.80 and 1.04 s of ci/runner_profile.py; runs of
+      # 2026-12-28 and 2026-12-29), where the former limit of 8 minutes ended it. The limit holds half as much again.
       - name: pytest
-        timeout-minutes: 8
+        timeout-minutes: 12
         env:
           TEST_REPORT: ${{ runner.temp }}/pytest-report.xml
           TEST_SHARD: ${{ matrix.shard }}
