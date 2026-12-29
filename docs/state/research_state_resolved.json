@@ -10576,6 +10576,36 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "cd-projective-support-blocks",
+      "statement": "For two or three distinct basis indices, normalizing left multiplication by the first basis permutation splits the pencil into blocks of size two or four respectively. The nullity is the sum of the block nullities.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "Only the block reduction. The accompanying prime-field histograms are computational examples. No claim of kernel verification or divisibility by four over odd fields.",
+      "evidence": [
+        {
+          "path": "docs/evidence/cd-projective-supports/replay.py",
+          "sha256": "c247193c8208aaabc7f2abce43184e76ea1e49a65b6fc157af860bcf9351c485"
+        },
+        {
+          "path": "docs/evidence/cd-projective-supports/result.txt",
+          "sha256": "c6c82f8ddd95df0409fb560e065dc95e586b3ad1d7f5d07c07cf5ddd75b7b855"
+        }
+      ],
+      "documents": [
+        "docs/evidence/cd-projective-supports/README.md"
+      ],
+      "gates": {},
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core signed XOR basis over an odd prime field, first coefficient one."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
     }
   ]
 }
