@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "gororoba_quantum")]
 import blind_s19_ccd3_ztf_stack as zs  # noqa: E402
+
 import qrng_seeds  # noqa: E402
 
 BODY = "2018 PO175"
