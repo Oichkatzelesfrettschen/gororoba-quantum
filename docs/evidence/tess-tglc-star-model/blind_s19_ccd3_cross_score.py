@@ -1740,7 +1740,7 @@ def score_cmd(root: Path, famdir: Path, ref: str):
     for sector in (59, 73):
         key = space.strips[sector][int(codes[sector][0]) - 1]
         strip = world.strips[key]
-        _, residual, variance = strip_products(strip.cube(), strip.sky.times, MODES, device)
+        residual, variance = strip_background(strip.cube(), strip.sky.times, MODES, device)
         track = strip.sky.track(world.frame, P, device)[0]
         widths[sector] = stamp_width(residual, variance, track)
         iv = interval[sector]
