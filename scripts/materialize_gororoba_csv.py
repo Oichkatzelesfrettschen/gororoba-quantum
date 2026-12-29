@@ -4,16 +4,19 @@ Each TOML record under ROOT/registry/data/project_csv names its CSV in
 `source_csv`, pins the bytes in `source_sha256` and `source_size_bytes`, and
 stores the content as `original_header` plus `rows`. csv.writer reproduces
 those bytes in one of the renderings of DIALECTS (LF or CRLF lines, rows
-shorter than the header, a first line that is no header); a record whose
-source held other quoting, or whose rows changed after its pin, reproduces
-none and fails. A CSV is written only when every
+shorter than the header, a first line that is no header, quotes around each
+cell that holds a space); a record whose source held other quoting, or whose
+rows changed after its pin, reproduces none and fails. A CSV is written only when every
 record naming it yields identical bytes whose sha256 and size equal the pins;
-files are staged in a temporary directory beside the target and renamed, so a
-mismatch leaves ROOT/data/csv unchanged. `--only NAME...` limits the run to
+files are staged in a temporary directory inside the target, at the path each
+holds below data/csv, and renamed, so a mismatch leaves ROOT/data/csv
+unchanged. `--only NAME...` limits the run to
 CSVs whose file stem equals a NAME; the default covers every record that
 carries `rows`. Records are parsed through parallel.ordered_map, in sorted
-path order, and a `source_csv` must name a file directly inside data/csv, so
-no record writes outside it.
+path order. A `source_csv` names a file below data/csv through components
+of letters, digits, `.`, `_` and `-` that begin with a letter or digit, and
+a component of that path that is a symbolic link or no directory ends the run
+before a write, so no record writes outside data/csv.
 
     materialize_gororoba_csv.py ROOT [--only NAME...]
     materialize_gororoba_csv.py --self-test
@@ -23,6 +26,7 @@ import argparse
 import csv
 import hashlib
 import io
+import re
 import sys
 import tempfile
 import tomllib
@@ -38,32 +42,56 @@ CSV_PREFIX = "data/csv/"
 
 # The renderings a record's bytes are compared with, in order: line terminator, trailing empty cells dropped from each
 # row (a source whose rows are shorter than the header), and an empty header that stood for no line. A rendering is
+# The fourth field quotes each cell that holds a space, beside the cells csv.writer quotes. A rendering is
 # returned only when its sha256 and size equal the record's pins, so the order decides nothing between two matches.
-DIALECTS = (("\n", False, False), ("\r\n", False, False), ("\n", True, False), ("\n", True, True))
+DIALECTS = (
+    ("\n", False, False, False),
+    ("\r\n", False, False, False),
+    ("\n", True, False, False),
+    ("\n", True, True, False),
+    ("\n", False, False, True),
+)
+
+# One component of a source_csv below data/csv. A leading letter or digit excludes ".", ".." and the staging
+# directory; the class excludes a separator, a backslash, a control character and a space.
+COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 
 
 class MaterializeError(Exception):
     """A record whose rows cannot reproduce its pinned bytes."""
 
 
-def encode(header: list[str], rows: list[list[str]], terminator: str, *, ragged: bool, headless: bool) -> bytes:
+def encode(
+    header: list[str], rows: list[list[str]], terminator: str, *, ragged: bool, headless: bool, spaced: bool = False
+) -> bytes:
     """header and rows as csv.writer bytes in one dialect of DIALECTS."""
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer, lineterminator=terminator)
+
+    def emit(cells: list[str]) -> None:
+        if not spaced or not any(" " in cell for cell in cells):
+            writer.writerow(cells)
+            return
+        # csv.writer quotes a cell that holds the delimiter, a quote or a line break; a space joins that set here.
+        quoted = [
+            '"' + cell.replace('"', '""') + '"' if any(mark in cell for mark in ' ,"\r\n') else cell for cell in cells
+        ]
+        buffer.write(",".join(quoted) + terminator)
+
     if header or not headless:
-        writer.writerow(header)
+        emit(header)
     for row in rows:
         cells = list(row)
         while ragged and cells and cells[-1] == "":
             cells.pop()
-        writer.writerow(cells)
+        emit(cells)
     return buffer.getvalue().encode("utf-8")
 
 
 def confined(source: str) -> bool:
-    """source names one file directly inside data/csv: no '..', no absolute path, no subdirectory."""
-    parts = PurePosixPath(source).parts
-    return len(parts) == 3 and parts[:2] == ("data", "csv") and parts[2] not in ("..", ".")
+    """source names one file below data/csv by its spelling alone: every component fits COMPONENT."""
+    parts = source.split("/")
+    return len(parts) >= 3 and parts[:2] == ["data", "csv"] and all(COMPONENT.match(part) for part in parts[2:])
 
 
 def load(item: tuple[str, tuple[str, ...] | None]) -> dict[str, Any] | None:
@@ -92,14 +120,14 @@ def render(record: dict[str, object], label: str) -> tuple[str, bytes]:
     sha256 = dataset.get("source_sha256")
     size = dataset.get("source_size_bytes")
     if not isinstance(source, str) or not confined(source):
-        raise MaterializeError(f"{label}: source_csv {source!r} is not a file directly under {CSV_PREFIX}")
+        raise MaterializeError(f"{label}: source_csv {source!r} is not a file below {CSV_PREFIX}")
     if not isinstance(header, list) or not isinstance(rows, list):
         raise MaterializeError(f"{label}: original_header or rows missing")
     if not isinstance(sha256, str) or not isinstance(size, int) or isinstance(size, bool):
         raise MaterializeError(f"{label}: source_sha256 or source_size_bytes missing")
     plain = ""
-    for terminator, ragged, headless in DIALECTS:
-        data = encode(header, rows, terminator, ragged=ragged, headless=headless)
+    for terminator, ragged, headless, spaced in DIALECTS:
+        data = encode(header, rows, terminator, ragged=ragged, headless=headless, spaced=spaced)
         digest = hashlib.sha256(data).hexdigest()
         plain = plain or digest
         if digest != sha256:
@@ -157,17 +185,45 @@ def collect(root: Path, only: list[str] | None) -> dict[str, bytes]:
     return out
 
 
+def blocked(root: Path, source: str) -> str | None:
+    """Why the path of source under root cannot take a file: the first component that is a link or the wrong kind."""
+    parts = source.split("/")
+    current = root
+    for index, part in enumerate(parts):
+        current = current / part
+        final = index == len(parts) - 1
+        if current.is_symlink():
+            return f"{source}: {'/'.join(parts[: index + 1])} is a symbolic link"
+        if not current.exists():
+            return None
+        if final and not current.is_file():
+            return f"{source}: the path holds something other than a file"
+        if not final and not current.is_dir():
+            return f"{source}: {'/'.join(parts[: index + 1])} is not a directory"
+    return None
+
+
 def write_all(root: Path, files: dict[str, bytes]) -> None:
-    """Stage every file in one temporary directory under root/data/csv, then rename."""
+    """Stage every file under one temporary directory of root/data/csv at its own relative path, then rename.
+
+    Every destination is checked before the first write, and a subdirectory of data/csv is created after every file
+    is staged. A second process that replaces a directory of this checkout with a link between the check and a
+    rename is outside what this guards.
+    """
+    refusals = [reason for reason in (blocked(root, source) for source in sorted(files)) if reason]
+    if refusals:
+        raise MaterializeError("\n".join(refusals))
     target = root / "data" / "csv"
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target, prefix=".stage-") as tmp:
         staged = []
         for source, data in sorted(files.items()):
-            stage = Path(tmp) / Path(source).name
+            stage = Path(tmp).joinpath(*source.split("/")[2:])
+            stage.parent.mkdir(parents=True, exist_ok=True)
             stage.write_bytes(data)
             staged.append((stage, root / source))
         for stage, dest in staged:
+            dest.parent.mkdir(parents=True, exist_ok=True)
             stage.replace(dest)
 
 
@@ -243,11 +299,82 @@ def self_test() -> int:
         escape = root / "escape"
         (escape / REGISTRY).mkdir(parents=True)
         (escape / REGISTRY / "x.toml").write_text(_record("data/csv/../../escaped.csv", header, rows))
-        _expect_failure(escape, None, "not a file directly under")
+        _expect_failure(escape, None, "not a file below")
         _check(not (root / "escaped.csv").exists() and not (escape / "escaped.csv").exists())
+        for source, admitted in (
+            ("data/csv/t.csv", True),
+            ("data/csv/a/t.csv", True),
+            ("data/csv/a/b/t.csv", True),
+            ("data/csv", False),
+            ("data/csv/", False),
+            ("data/csv//t.csv", False),
+            ("data/csv/./t.csv", False),
+            ("data/csv/a/../t.csv", False),
+            ("data/csv/a/../../t.csv", False),
+            ("/data/csv/t.csv", False),
+            ("data/csvx/t.csv", False),
+            ("data/csv/a\\t.csv", False),
+            ("data/csv/a\nb.csv", False),
+            ("data/csv/a\x00.csv", False),
+            ("data/csv/a b.csv", False),
+            ("data/csv/.stage-x/t.csv", False),
+            ("data/csv/-t.csv", False),
+            ("data/csv/t.csv\n", False),
+        ):
+            _check(confined(source) is admitted, (source, admitted))
+
+        # Two files of one name in two subdirectories keep their own bytes, and an earlier file is replaced.
+        nested = root / "nested"
+        (nested / REGISTRY).mkdir(parents=True)
+        (nested / REGISTRY / "a.toml").write_text(_record("data/csv/a/x.csv", ["x"], [["a"]]))
+        (nested / REGISTRY / "b.toml").write_text(_record("data/csv/b/x.csv", ["x"], [["b"]]))
+        (nested / REGISTRY / "c.toml").write_text(_record("data/csv/a/deep/y.csv", ["x"], [["c"]]))
+        (nested / "data/csv/a").mkdir(parents=True)
+        (nested / "data/csv/a/x.csv").write_bytes(b"old\n")
+        files = collect(nested, None)
+        write_all(nested, files)
+        written = {str(p.relative_to(nested)): p.read_bytes() for p in (nested / "data/csv").rglob("*") if p.is_file()}
+        _check(
+            written
+            == {"data/csv/a/x.csv": b"x\na\n", "data/csv/b/x.csv": b"x\nb\n", "data/csv/a/deep/y.csv": b"x\nc\n"},
+            written,
+        )
+
+        # A link or a file where a directory belongs ends the run before any write, inside data/csv and outside.
+        outside = root / "outside"
+        outside.mkdir()
+        for name, plant in (
+            ("link", lambda base: (base / "data/csv/a").symlink_to(outside, target_is_directory=True)),
+            ("file", lambda base: (base / "data/csv/a").write_bytes(b"kept\n")),
+            ("directory", lambda base: (base / "data/csv/a/x.csv").mkdir(parents=True)),
+            (
+                "final",
+                lambda base: ((base / "data/csv/b").mkdir(), (base / "data/csv/b/x.csv").symlink_to(outside / "x")),
+            ),
+            ("top", lambda base: ((base / "data/csv").rmdir(), (base / "data/csv").symlink_to(outside))),
+        ):
+            base = root / f"refuse-{name}"
+            (base / "data/csv").mkdir(parents=True)
+            plant(base)
+            before = sorted(str(p.relative_to(base)) for p in base.rglob("*"))
+            try:
+                write_all(base, files)
+            except MaterializeError as error:
+                _check(
+                    any(why in str(error) for why in ("symbolic link", "not a directory", "other than a file")), error
+                )
+            else:
+                raise AssertionError(f"wrote through a {name}")
+            _check(sorted(str(p.relative_to(base)) for p in base.rglob("*")) == before, name)
+            _check(list(outside.iterdir()) == [], name)
+
+        # A record that reproduces no pinned bytes leaves no subdirectory behind.
+        (nested / REGISTRY / "d.toml").write_text(_record("data/csv/new/z.csv", ["x"], [["y"]], sha="0" * 64))
+        _expect_failure(nested, None, "pinned")
+        _check(not (nested / "data/csv/new").exists())
 
         sources = {
-            # Each source below is reproduced by one entry of DIALECTS alone, in the order of DIALECTS.
+            # Each source below is reproduced by one entry of DIALECTS, in the order of DIALECTS; "ragged" by the third.
             "plain": (["a", "b"], [["1", ""]], b"a,b\n1,\n"),
             "crlf": (header, rows, b",1,e1\r\n1,1,e1\r\ne1,e1,-1\r\n"),
             "blank": ([], [["1", ""], ["2", "3"]], b"\n1\n2,3\n"),
@@ -257,6 +384,7 @@ def self_test() -> int:
                 b"a,b,c\n# note\n1,,3\n4,5\n",
             ),
             "headless": ([], [["# note", ""], ["a", "b"], ["1", "2"]], b"# note\na,b\n1,2\n"),
+            "spaced": (["a", "b c"], [["1", "x y"], ["p,q", "r s"]], b'a,"b c"\n1,"x y"\n"p,q","r s"\n'),
         }
         dialects = root / "dialects"
         (dialects / REGISTRY).mkdir(parents=True)
@@ -266,10 +394,14 @@ def self_test() -> int:
             )
         files = collect(dialects, None)
         _check({Path(s).stem: data for s, data in files.items()} == {n: v[2] for n, v in sources.items()}, files)
-        for name, dialect in zip(("plain", "crlf", "blank", "headless"), DIALECTS, strict=True):
+        for name, dialect in zip(("plain", "crlf", "blank", "headless", "spaced"), DIALECTS, strict=True):
             head, body, pinned = sources[name]
-            matches = [d for d in DIALECTS if encode(head, body, d[0], ragged=d[1], headless=d[2]) == pinned]
-            _check(matches == [dialect], (name, matches))
+            matches = [
+                d for d in DIALECTS if encode(head, body, d[0], ragged=d[1], headless=d[2], spaced=d[3]) == pinned
+            ]
+            # Without a space in any cell the spaced rendering is the plain one.
+            expected = [dialect, DIALECTS[4]] if name == "plain" else [dialect]
+            _check(matches == expected, (name, matches))
         _expect_failure(dialects, ["plain", "absent"], "no record for")
 
         late = root / "late"
