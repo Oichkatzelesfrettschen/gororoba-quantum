@@ -2,8 +2,8 @@
 
 Each TOML record under ROOT/registry/data/project_csv names its CSV in
 `source_csv`, pins the bytes in `source_sha256` and `source_size_bytes`, and
-stores the content as `original_header` plus `rows`. csv.writer quoting
-reproduces those bytes in one of the renderings of DIALECTS (LF or CRLF lines, rows
+stores the content as `original_header` plus `rows`. Those bytes are
+reproduced by one of the renderings of DIALECTS (LF or CRLF lines, rows
 shorter than the header, a first line that is no header, quotes around each
 cell that holds a space); a record whose source held other quoting, or whose
 rows changed after its pin, reproduces none and fails. A CSV is written only when every
@@ -207,13 +207,13 @@ def write_all(root: Path, files: dict[str, bytes]) -> None:
     """Stage every file under one temporary directory of root/data/csv at its own relative path, then rename.
 
     Every destination is checked before the first write, and a subdirectory of data/csv is created after every file
-    is staged; a run with no file creates nothing. A second process that replaces a directory of this checkout with a
-    link between the check and a
-    rename is outside what this guards.
+    is staged; a run with no file creates nothing, and a key that confined() refuses ends the run. A second process
+    that replaces a directory of this checkout with a link between the check and a rename is outside what this guards.
     """
     if not files:
         return
-    refusals = [reason for reason in (blocked(root, source) for source in sorted(files)) if reason]
+    refusals = [f"{source!r} is not a file below {CSV_PREFIX}" for source in sorted(files) if not confined(source)]
+    refusals += [reason for reason in (blocked(root, source) for source in sorted(files)) if reason]
     if refusals:
         raise MaterializeError("\n".join(refusals))
     target = root / "data" / "csv"
@@ -370,6 +370,18 @@ def self_test() -> int:
                 raise AssertionError(f"wrote through a {name}")
             _check(sorted(str(p.relative_to(base)) for p in base.rglob("*")) == before, name)
             _check(list(outside.iterdir()) == [], name)
+
+        # A key that confined() refuses ends the run before a write, whoever calls.
+        direct = root / "direct"
+        direct.mkdir()
+        for source in ("data/csv/../../escaped.csv", str(outside / "absolute.csv"), "data/csv/ok.csv\n"):
+            try:
+                write_all(direct, {"data/csv/ok.csv": b"x\n", source: b"y\n"})
+            except MaterializeError as error:
+                _check("not a file below" in str(error), error)
+            else:
+                raise AssertionError(f"wrote {source!r}")
+            _check(list(direct.iterdir()) == [] and list(outside.iterdir()) == [], source)
 
         # A run with no file creates no directory, through a link or otherwise.
         empty = root / "empty"
