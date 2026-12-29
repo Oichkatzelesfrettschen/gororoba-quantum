@@ -53,7 +53,7 @@ def _time_median(samples: np.ndarray) -> np.ndarray:
         if not np.isfinite(panel).all():
             return np.nanmedian(samples, axis=0)
     # Tied zeros can have different signs under a different partition order.
-    if np.any(panel == 0):
+    if np.any((panel == 0) & np.signbit(panel)):
         return np.nanmedian(samples, axis=0)
     series = np.moveaxis(panel, 0, -1).copy(order="C")
     return np.median(series, axis=-1, overwrite_input=True)

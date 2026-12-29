@@ -204,3 +204,90 @@ with separate arithmetic. It shares the projection code and does not
 rerun detection. The guard totals come from the original phase files.
 
 The [review record](../../../../archive/reviews/trajectory-support/reconciliation.md) separates the arithmetic checks from independent sky evidence.
+
+## What costs precision at fixed detection?
+
+The repeat grid has 486 detections paired across the ordinary and
+[broad](wings.json) profiles. The maximum radial error, including the
+reference epoch, grows in 485 pairs. Only 83 seeds change. Among the 403
+unchanged seeds, 402 errors still grow. The 34 development sites give
+a largest within-site maximum of 0.224570 pixel. Five of 61 transfer,
+four of 61 repeat and thirteen of 61 broad sites exceed that radius.
+This is a retrospective stress threshold on detected paths.
+
+For a unit-integral circular Gaussian of width a, the integral of its
+x derivative times that for width b is 1 / (2π (a² + b²)²). Under
+continuous sampling with uniform independent background noise,
+information about x scales with this integral times flux squared.
+Mixing 70% core and 30% twice as wide gives a ratio to core alone of
+0.7² + 2 × 0.7 × 0.3 × 4/25 + 0.3²/16 = 0.562825.
+The inverse square root gives a test flux multiplier of about 1.333.
+The [pixel experiment](../../../../../gororoba_quantum/tess/profile_transfer.py)
+holds the broad-profile detection seed fixed. It changes the fitted
+profile and the injected flux separately. The prediction favors the
+flux intervention over shape alone in the count of improved site maxima.
+
+| Injection flux | Fitted shape | Median site maximum (px) | Improved sites vs first row | Outside radius | Median path maximum (px) |
+|---|---|---:|---:|---:|---:|
+| Original | Core | 0.16174 | 0 | 13 | 0.08392 |
+| Original | Mixture | 0.15891 | 34 | 12 | 0.08313 |
+| Scaled | Core | 0.12699 | 61 | 5 | 0.06538 |
+| Scaled | Mixture | 0.12333 | 61 | 4 | 0.06434 |
+
+The [paired results](profile.json) keep each site, phase, motion and
+width. Each row ends with four pairs in table order, maximum error
+and fitted flux divided by injected flux. A null ratio denotes a fit
+failure and retains the raw seed. All 1,944 fits succeed. The injected
+profile is normalized on a finite footprint at each exposure. The fit
+uses continuous normalization at bin centers. The calculation isolates
+sensitivity to flux at frozen seeds. Pixel sampling, sky subtraction,
+robust weights, masking and absence of added source shot noise limit
+the physical interpretation. A brighter simulation does not recover
+precision from an existing exposure.
+
+## What changes with independent patch coordinates?
+
+Use the exact 41-score array at spread site zero as the common support
+selector. Among 236 [blank](blanks.json) patches, 197 have that array.
+Excluding every spread position leaves 183 calibration patches. Check
+disjoint footprints against the repeat and spread sites. Rank a score
+by one plus the number of calibration scores at least that large,
+divided by 184. Apply the same rule to the blank veto and detection.
+The 1% and 5% cuts require scores strictly above 4.787643 and 4.218265
+respectively, rounded here. The predicted 5% cut lies between 3.9 and 4.4.
+
+| Local level | Flags on 55 repeat blanks | Joint hits at 3.64 | 7.28 | 14.56 | 29.12 |
+|---|---:|---:|---:|---:|---:|
+| 1% | 0 | 99 | 438 | 618 | 660 |
+| 5% | 3 | 202 | 508 | 656 | 672 |
+
+Every column of joint hits uses 672 trials on the 14 matching spread
+sites. Nine repeat and two spread sites have other support. Even under
+independent Bernoulli sampling, zero in 55 gives a one-sided 95%
+upper bound of 1 − 0.05^(1/55), about 5.30%. Shared exposures and
+previously inspected fields further limit transfer. The
+[block calibration](../../bin-order-results.md) tests a different
+statistic on later sectors. Neither supplies a whole-search error rate.
+
+A second check removes background 24 (slot 18) or 36 (slot 29)
+from each original list of 41. Both permit the same 113 additional
+detections on the full spread grid. The [omission replay](omission.json)
+records site, row index and the recomputed fit after removing 24.
+The replay checks each score against its original value. Of 58, 50,
+five and zero new admissions in increasing flux order, 39, 41, five
+and zero meet the joint limits. At 3.64 the sensitivity result
+therefore moves from 236 to 275 of 768. Blank alarms move from 13 to
+25 of 297 supported positions. Keep the original calibration for
+the original claim. Both comparisons reuse examined backgrounds.
+
+Run the following commands in the replay shell above from gororoba_quantum.
+The [tests](../../../../../tests/test_tess_trajectory_support.py)
+check both interventions and the disjoint calibration from retained data.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+records=../docs/evidence/tess-tglc-star-model/survey-response/trajectory-support
+"$PYTHON" -B -W error -m tess.profile_transfer --data "$DATA" | cmp - "$records/profile.json"
+"$PYTHON" -B -W error -m tess.control_transfer --data "$DATA" | cmp - "$records/omission.json"
+```

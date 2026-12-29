@@ -447,6 +447,39 @@ class SelectionTest(unittest.TestCase):
 DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json"
 
 
+def noise_ranks(batch):
+    """Recreate the synthetic geometry in spawned workers. Two groups bound simultaneous cubes."""
+    ps = []
+    with (
+        unittest.mock.patch.object(cs, "MODES", 4),
+        unittest.mock.patch.object(cs, "torch_device", lambda: None),
+        unittest.mock.patch.dict(cs.SPACES, test=SPACE4),
+    ):
+        world = World(SPACE4)
+        ref = DRAW + "#6"
+        tag = cs.parse_seed(ref)[2]
+        for i, noise in batch:
+            with tempfile.TemporaryDirectory() as tmp:
+                root, binned, out = write_world(Path(tmp), world, noise)
+                cs.family_cmd(root, binned, "test", out, log=lambda *a: None, fetch=False, samples=1500, orbits=20)
+                meta = cs.null_cmd(root, out, ref, count=19, log=lambda *a: None)
+                observed, member = meta["data"]["J"]
+                with np.load(cs.null_directory(out, tag) / "maxima.npz") as data:
+                    maxima = data["J"]
+                if (
+                    min(member) < 0
+                    or not np.isfinite(observed)
+                    or maxima.shape != (19,)
+                    or not np.isfinite(maxima).all()
+                ):
+                    raise ValueError("incomplete pure noise trial")
+                p = cs.p_value(observed, maxima)
+                if i == 0 and cs.score_cmd(root, out, ref)["p"] != p:
+                    raise ValueError("joint rank differs from the full score")
+                ps.append(p)
+    return ps
+
+
 class ScoreTest(unittest.TestCase):
     """End to end on a synthetic world, on the numpy path: injection recovery, uniform p under pure noise, exclusion."""
 
@@ -490,14 +523,14 @@ class ScoreTest(unittest.TestCase):
                 np.save(root / key / "cube.npy", cube)
             meta = cs.null_cmd(root, out, DRAW + "#4", count=40, log=lambda *a: None)
             score = cs.score_cmd(root, out, DRAW + "#4")
-            self.assertEqual(score["member"], [0, row] if meta["data"]["J"][1] == [0, row] else score["member"])
+            self.assertEqual(score["member"], meta["data"]["J"][1])
             found = np.asarray(s["params"][score["member"][1] : score["member"][1] + 1])
             for strip in world.strips.values():
                 a = strip.sky.track(world.frame, P)[0]
                 b = strip.sky.track(world.frame, found)[0]
                 self.assertLess(float(np.linalg.norm(a - b, axis=1).max()), 2.5)
             self.assertAlmostEqual(score["p"], 1.0 / 41.0)
-            self.assertGreater(meta["rejected_fraction"] + 1, 0)
+            self.assertEqual(meta["rejected_fraction"], meta["rejected_pairs"] / (40 + meta["rejected_pairs"]))
 
     def test_outcome_needs_999_finite_realizations_and_every_condition(self):
         pct, point = {59: 1.0, 73: 1.0}, {59: True, 73: True}
@@ -516,14 +549,15 @@ class ScoreTest(unittest.TestCase):
 
     @pytest.mark.audit
     def test_pure_noise_p_values_are_uniform(self):
-        ps = []
-        ref = cs.qrng_seeds.resolve(DRAW + "#5")[0]
-        for i in range(20):
-            with tempfile.TemporaryDirectory() as tmp:
-                root, binned, out = self.build(tmp, int(np.random.SeedSequence(ref).generate_state(32)[i]))
-                cs.null_cmd(root, out, DRAW + "#6", count=19, log=lambda *a: None)
-                ps.append(cs.score_cmd(root, out, DRAW + "#6")["p"])
         from scipy.stats import kstest
+
+        import parallel
+
+        ref = cs.qrng_seeds.resolve(DRAW + "#5")[0]
+        trials = list(enumerate(map(int, np.random.SeedSequence(ref).generate_state(32)[:20])))
+        groups = parallel.ordered_map(noise_ranks, [trials[:10], trials[10:]], min_items=2)
+        ps = groups[0] + groups[1]
+        self.assertEqual(len(ps), 20)
 
         # p takes the values k / 20; with 20 draws a Kolmogorov-Smirnov distance above 0.35 rejects
         # uniformity at about 1e-2.
@@ -907,3 +941,17 @@ def test_joint_members_across_slab_boundary():
         result = cs.injection_neighborhoods(world, slabs, group, {59: "a", 73: "c"}, None)
     np.testing.assert_array_equal(result[0][0][:, 0], [36.299, 36.301])
     np.testing.assert_array_equal(result[0][1], [5, 5])
+
+
+def test_absolute_deviations_use_partition_without_mutating_samples():
+    from tess import blind_search
+
+    panel = np.abs(np.arange(-36, 36, dtype=float)).reshape(6, 3, 4)
+    panel[:4, 0] = 0.0
+    panel[-1] = np.nan
+    before = panel.tobytes()
+    expected = np.nanmedian(panel, axis=0)
+    with unittest.mock.patch.object(np, "nanmedian", side_effect=AssertionError("finite deviations")):
+        actual = blind_search._time_median(panel)
+    if actual.tobytes() != expected.tobytes() or before != panel.tobytes():
+        raise AssertionError("median or input drift")

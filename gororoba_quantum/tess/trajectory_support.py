@@ -79,7 +79,7 @@ def sites():
     return test, tuple(x for x in choices if x not in test)
 
 
-def refine(cube, seed, t):
+def refine(cube, seed, t, *, wings=False):
     """Remove shared sky, then static pixels. Weight pixels by temporal scatter."""
     require(
         cube.ndim == 3
@@ -121,12 +121,16 @@ def refine(cube, seed, t):
         v = (ry - dy - vy * t[:, None]) / width
         s = u * u + v * v
         g = np.exp(-0.5 * s) / (2 * np.pi * width**2)
+        if wings:
+            # The outer Gaussian has twice the scale and one quarter the central density.
+            outer = 0.3 * np.exp(-0.125 * s) / (8 * np.pi * width**2)
+            g = 0.7 * g + outer
         p = flux * g
         if grad:
-            a, b = u * p / width, v * p / width
-            return np.column_stack(
-                [(q * inv).ravel() for q in (a, b, a * t[:, None], b * t[:, None], g, (s - 2) * p / width)]
-            )
+            slope = flux * (g - 0.75 * outer) if wings else p
+            a, b = u * slope / width, v * slope / width
+            dw = (s * slope - 2 * p) / width if wings else (s - 2) * p / width
+            return np.column_stack([(q * inv).ravel() for q in (a, b, a * t[:, None], b * t[:, None], g, dw)])
         return ((p - obs) * inv).ravel()
 
     start = np.array([0.0, 0.0, 0.0, 0.0, 1.0, 0.9])

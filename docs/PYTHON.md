@@ -547,3 +547,36 @@ uses neither a backend nor a random seed. No GPU timing enters the
 comparison. On a new CPU or notebook, record cold import, warm wall
 and process time, native pool counts, memory ceiling, simultaneous load
 and the byte comparison before adopting any setting.
+
+### Cross-sector scoring and profile calibration
+
+The [profile and control experiments](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md#what-costs-precision-at-fixed-detection)
+reuse the same process settings. NumPy 2.5.4, SciPy 1.18.1 and Astropy
+8.0.3 run on pinned CPython 3.14.7 on x86-64 Linux. The package
+register already covers their import roots.
+
+| Module | Cost and retained check |
+|---|---|
+| tess/blind_search.py | An absolute deviation often equals positive zero. NumPy partitions complete series including these zeros. Keep nanmedian for negative zero and irregular missingness. Test input bytes and output signs. |
+| blind_s19_ccd3_cross_score.py | Stamp widths need residual and variance alone. Call strip_background directly and skip the discarded SciPy correlations and clipped image. |
+| test_tess_blind_s19_ccd3_cross_score.py | Generate the same 20 seed values once. Map two groups through parallel.ordered_map. Pytest sets one inner slot. Check all 19 finite nulls per draw. Compare the first rank with full classification and retain the separate injected-source test. |
+| tess/profile_transfer.py and tess/control_transfer.py | argparse, pathlib, hashlib and json check the archived inputs. NumPy handles exposure support. Reuse the geometry per patch and map patches in order. Refit only newly admitted paths in the omission test. |
+| tess/trajectory_support.py and test_tess_trajectory_support.py | A second Gaussian shares the six parameters. Check all Jacobian columns by finite differences and integrate the independent squared derivative on a grid. |
+
+A single cProfile trace of the first pure-noise trial on 5d7ff1bee
+attributes 10.37 s of 21.51 s to temporal medians. Five paired full
+trials alternate order using draw 2026-12-21T200802Z indices 5 and 6
+as in ScoreTest. All score fields and null array bytes match. Median
+CPU changes from 20.66 (20.20–29.74) to 17.23 (17.01–19.39) seconds,
+wall from 24.90 (20.48–34.34) to 21.08 (18.40–21.48). Concurrent
+load varies. The shorter rank audit also avoids a second background
+calculation on 19 draws. It no longer checks their stamp classification.
+
+For an optional circuit comparison use the worker settings file before
+import and keep QISKIT_PARALLEL false in the replay subshell. Qiskit
+2.6.2 reports serial execution for two requested processes. On the
+same 64 circuits, ten alternating warm batches give median CPU 0.515
+ms (0.504–4.139) for positional binding and 0.643 ms (0.549–1.451)
+for a parameter dictionary with flat_input enabled. All state vectors
+agree within 1e-13. Keep positional binding for that single parameter.
+This measures neither hardware nor a search acceleration.

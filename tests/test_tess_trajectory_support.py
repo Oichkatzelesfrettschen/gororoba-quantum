@@ -28,7 +28,8 @@ def test_bins_preserve_bits():
             ts.intervals(np.array(bad), 3)
 
 
-def test_wide_fit(monkeypatch):
+@pytest.mark.parametrize("wings", [False, True])
+def test_wide_fit(monkeypatch, wings):
     t = np.linspace(-3, 3, 56)
     y, x = np.indices((31, 31))
     seed = np.column_stack([15 + 1.5 * t, 15 + 0.3 * t])
@@ -44,7 +45,7 @@ def test_wide_fit(monkeypatch):
         return least_squares(fun, initial, jac=jac, **kwargs)
 
     monkeypatch.setattr(ts, "least_squares", checked)
-    result = ts.refine(cube, seed, t)
+    result = ts.refine(cube, seed, t, wings=wings)
     require(result is not None, "fit")
     np.testing.assert_allclose(result[:4], [0.4, -0.1, 1.58, 0.1], atol=0.06)
     monkeypatch.setattr(ts, "DELTA", np.zeros(6))
@@ -352,3 +353,92 @@ def test_spread_dispatch(monkeypatch):
     site = ts.trial(job, controls=[], images=[frames] * 41, kind="spread")
     check_site(site, "spread")
     require(sizes == [41, 192], "control and injection dispatch")
+
+
+def test_profile_transfer():
+    from tess import profile_transfer as profile
+
+    # Numerically integrate the squared x derivative independently of the Gaussian overlap formula.
+    y, x = np.mgrid[-14:14:0.1, -14:14:0.1]
+    core = x * np.exp(-0.5 * (x * x + y * y))
+    wing = x * np.exp(-0.125 * (x * x + y * y)) / 16
+    np.testing.assert_allclose(
+        np.sum((0.7 * core + 0.3 * wing) ** 2) / np.sum(core**2), profile.INFORMATION, atol=1e-12, rtol=0
+    )
+    data = json.loads((ROOT / "profile.json").read_bytes())
+    peaks = []
+    for site, comparison in zip(records("wings"), data, strict=True):
+        require(site["site"] == comparison["site"], "order")
+        detected = [row for row in site["rows"] if row["outcome"] == "detected"]
+        for row, (name, j, width, outcomes) in zip(detected, comparison["rows"], strict=True):
+            require([name, j, width] == [row["name"], row["motion"], row["width"]], "pair")
+            audit = row["audit"]["wide"]
+            expected = max(audit["max_error_px"], audit["reference_error_px"])
+            require(outcomes[0] == [expected, row["par"][4] / row["flux"]], "original")
+            require(len(outcomes) == 4 and all(0 <= r < math.inf and 0 < f < math.inf for r, f in outcomes), "fit")
+        if detected:
+            peaks.append(np.max([r[3] for r in comparison["rows"]], axis=0)[:, 0])
+    radius = max(
+        max(r["audit"]["wide"][key] for key in ("reference_error_px", "max_error_px"))
+        for s in records("development")
+        for r in s["rows"]
+        if r["outcome"] == "detected"
+    )
+    matrix = np.array(peaks)
+    np.testing.assert_array_equal((matrix > radius).sum(axis=0), [13, 12, 5, 4])
+    np.testing.assert_array_equal((matrix < matrix[:, :1]).sum(axis=0), [0, 34, 61, 61])
+
+
+def test_shared_background_control():
+    from tess import control_transfer as ct
+
+    def grid(name):
+        groups = json.loads((ROOT / f"{name}.json").read_bytes())
+        return [(tuple(p), s) for g in groups for p, s in zip(g["positions"], g["results"], strict=True)]
+
+    spread, blanks, repeat = grid("spread"), grid("blanks"), grid("repeat")
+    blocks = records("spread")
+    controls = blocks[0]["controls"]
+    held = [p for p, _ in spread + repeat]
+    train = ct.disjoint_scores(blanks, held, controls)
+    require(len(train) == 183, "split")
+    with pytest.raises(ValueError, match="duplicate"):
+        ct.disjoint_scores(blanks * 2, held, controls)
+    with pytest.raises(ValueError, match="resolution"):
+        ct.disjoint_scores(blanks[:50], held, controls)
+    x, y = held[0]
+    with pytest.raises(ValueError, match="overlapping"):
+        ct.disjoint_scores([((x + 1, y), blocks[0])], held, controls)
+    validation = [s for _, s in repeat if s.get("controls") == controls]
+    require(len(validation) == 55, "validation")
+    for level, flags, counts in [(1, 0, [99, 438, 618, 660]), (5, 3, [202, 508, 656, 672])]:
+        cut = sorted(train, reverse=True)[level * (len(train) + 1) // 100 - 1]
+        require(sum(s["null"]["score"] > cut for s in validation) == flags, "alarms")
+        measured = [r for s in blocks if s["controls"] == controls and s["null"]["score"] <= cut for r in s["rows"]]
+        require(len(measured) == 14 * 192 and all("audit" in r for r in measured if r["score"] > cut), "support")
+        require(
+            [sum(joint(r) for r in measured if r["flux"] == f and r["score"] > cut) for f in ts.FLUX] == counts, "joint"
+        )
+
+    extra = json.loads((ROOT / "omission.json").read_bytes())
+    for slot in (18, 29):
+        admitted = []
+        flags = 0
+        for _, site in repeat + blanks:
+            if "controls" in site:
+                reduced = [x for k, x in enumerate(site["controls"]) if k != slot]
+                flags += ts.mp.tail(site["null"]["score"], reduced) <= 0.05
+        require(flags == 25, "blank sensitivity")
+        for i, s in enumerate(blocks):
+            reduced = [x for k, x in enumerate(s["controls"]) if k != slot]
+            require(ts.mp.tail(s["null"]["score"], reduced) > 0.05, "veto")
+            for k, r in enumerate(s["rows"]):
+                if "audit" not in r and ts.mp.tail(r["score"], reduced) <= 0.05:
+                    admitted.append([i, k])
+        require(admitted == [item[:2] for item in extra], "new admissions")
+    for i, k, row in extra:
+        original = blocks[i]["rows"][k]
+        require(
+            all(row[key] == original[key] for key in ("name", "motion", "width", "flux", "site", "score")), "identity"
+        )
+    require([sum(joint(r) for _, _, r in extra if r["flux"] == f) for f in ts.FLUX] == [39, 41, 5, 0], "extra recovery")
