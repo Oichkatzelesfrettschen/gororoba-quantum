@@ -1,6 +1,8 @@
 # Predictions: a strap band or scattered light behind the after-gap offset bias of sector 59, and a remedy
 
-Written before [strap_or_scatter.py](strap_or_scatter.py) reads any pixel. The record of the runs is
+Written before [strap_or_scatter.py](strap_or_scatter.py) reads any pixel, and amended before it as well: the first
+version (commit f8064c8d3) placed the far field at 936 columns, took the mean of SS-4 after the median over the tracks,
+and named no second far field. The record of the runs is
 `strap-or-scatter-results.md`.
 
 ## Question
@@ -44,7 +46,11 @@ variance, which differs on the band, so it holds there only in part.
   tracks. W(0) is the score at the path itself.
 - **Far positions.** Those whose patch centers stay 15 columns or more from every listed strap column in all ten bins:
   below column 958 and above column 999. A patch reaches 5 columns, and the band of the read square 2 more.
-- **Equal-weight amplitude E(u).** The median over the tracks of the summed equal-weight amplitudes of the ten bins.
+- **Equal-weight amplitude E(u).** For each track, the summed equal-weight amplitude of the ten bins. SS-4 takes the
+  mean over the scan of each track over that track's largest magnitude, and then the median over the tracks.
+
+From the ephemeris and the plate solution alone, the tracks of field 1 run along the rows: the 84 offset tracks meet
+the same columns to 0.4 (964.6 to 968.3 in the ten bins), so each far position is far for each track.
 
 ## Predictions
 
@@ -53,12 +59,19 @@ variance, which differs on the band, so it holds there only in part.
 | SS-1 | 1 | `strap_distance.py raw` on the column profile: the listed columns stand 0.02 to 0.15 of the level above the line, at a level of 50 or more | a share outside that range; both readings allow the share, so SS-1 alone separates nothing |
 | SS-2 | 1 | the median of W over the far positions, over W(0), is 0.2 or less in magnitude on each side | "scatter" when both sides hold 0.5 or more; "mixed" between |
 | SS-3 | 1 | the largest W lies where the patch centers meet columns 973 to 982, and is at least the magnitude of W(0) | a largest W elsewhere, or a smaller one |
-| SS-4 | 1 | the mean of E over the scan is 0.1 or less of its largest magnitude | a larger mean: a part of the bias crosses the whole scan |
-| SS-5 | far | a field moved by 936 columns and -160 rows (science column 1903.85, 59 columns from any listed one) has an offset median under 3 in magnitude, if its raw level at the first bin after the gap is 300 or more | a magnitude of 3 or more; under a level of 300 there is no test |
+| SS-4 | 1 | the mean of E over the scan is 0.1 or less of its largest magnitude, as the median over the tracks | a larger mean: a part of the bias crosses the whole scan |
+| SS-5 | far | the first far field below whose raw level at the first bin after the gap is 300 or more has an offset median under 3 in magnitude | a magnitude of 3 or more; with all three under a level of 300 there is no test |
 
-The far field overlaps neither the read pixels nor the 13 listed fields that stay unread. That is why it lies so far:
-on the rows of field 1 the gaps between listed squares are 116 and 82 columns, less than a square of 140. The cost is
-that its scattered light may differ from field 1's, which the level condition covers in part. SS-2 carries no such cost.
+The far fields are the read path moved by whole pixels, in this order: (160, -20), (-176, -20) and (160, -300) columns
+and rows. Their first bins after the gap lie at science columns 1128, 792 and 1128, 52, 53 and 52 columns from the
+nearest listed one. They are the nearest squares to field 1 that lie 50 columns from every listed column and overlap
+neither the read pixels nor the 13 listed fields that stay unread. The level is read before the offset median, and a
+field under the level is recorded and left.
+
+What SS-1 to SS-5 leave open: they part a cause fixed to the columns of this group from one that covers the area, which
+includes an understated variance of the bins after the gap. A column feature other than a strap (a bleed column, a
+charge trap) at the same columns would read as a band too, since both squares hold one strap group. Only another strap
+group, in the listed fields, tests the strap itself.
 
 ## Remedy
 
@@ -77,14 +90,16 @@ in the star-subtracted frames before the remedy.
 | RM-1 | the offset median falls under 3 in magnitude and to a quarter or less of its value | either clause |
 | RM-2 | the source adds 0.9 or more of the S/N it adds without a remedy, and 0.9 or more of the flux | either clause |
 
-"drop" and "mask" are reported beside it with no prediction. If none of the fields passes the screen, RM-1 and RM-2 have
-no test. The planted source meets the remedy and the fit; it does not meet the star model, which every variant shares.
+"drop" and "mask" are reported beside it with no prediction. The run stops at the first field that passes and after five
+fields at the latest. Each field read also gives a screen of the earlier list, and its row goes into the results. If none
+of the five passes, RM-1 and RM-2 have no test, the signal each remedy costs is reported from the first of them, and the
+question of the bias stays open. The planted source meets the remedy and the fit; it does not meet the star model, which every variant shares.
 
 ## Order
 
 1. Scan and remedies on the read square, as a control on known data, with no verdict.
 2. SS-1 to SS-4 on field 1, whose tiles are on the workstation.
-3. SS-5: place, fetch and fit the far field.
+3. SS-5: place, fetch and fit the far fields in order until one has the level.
 4. RM-1 and RM-2: place, fetch and fit fields 2, 3, ... until one passes.
 
 A change to a statistic after step 1 is recorded here as a dated addition before step 2.
@@ -96,10 +111,10 @@ cd docs/evidence/tess-tglc-star-model
 "$PYTHON" -B strap_or_scatter.py --self-test
 "$PYTHON" -B strap_or_scatter.py scan FOLDER scan-01.npz
 "$PYTHON" -B strap_or_scatter.py verdict scan-01.npz --out strap-or-scatter/scan-01.json
-"$PYTHON" -B strap_or_scatter.py place TNO2 FAR; ... fetch FAR; ... cone FAR; ... remedies FAR remedies-far.npz
+"$PYTHON" -B strap_or_scatter.py place TNO2 FAR 1; ... fetch FAR; ... cone FAR; ... remedies FAR remedies-far.npz
 "$PYTHON" -B strap_or_scatter.py far remedies-far.npz columns-far.json --out strap-or-scatter/far.json
 "$PYTHON" -B strap_or_scatter.py score remedies-KK.npz --out strap-or-scatter/remedies-KK.json
 ```
 
 `FOLDER` holds `59/` and `cones/`. The column profiles come from `post_gap_patches.py columns FOLDER 59 JSON`. Each
-field takes four tiles of 1.5 GB; the ceiling is five new fields and one hour on 8 workers.
+field takes four tiles of 1.5 GB; the ceiling is three far fields, five listed fields and two hours on 8 workers.

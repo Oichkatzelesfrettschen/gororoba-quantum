@@ -12,7 +12,7 @@ slope by the subpixel distance between the track and the center of its patch.
 
 A field folder holds 59/ and cones/ in the layout of tno2_forced_recovery.py. No random draw enters.
 
-  place TNO2 FOLDER            the far field: the moved ephemeris, the probe and the plan; reads headers and no flux
+  place TNO2 FOLDER N          far field N (1 to 3): the moved ephemeris, the probe and the plan; reads headers, no flux
   fetch FOLDER | cone FOLDER   its four TESScut tiles; its Gaia cone
   scan FOLDER NPZ              amplitude, variance and equal-weight amplitude per position, offset track and bin
   verdict NPZ [--out JSON | --check JSON]
@@ -60,7 +60,8 @@ FAR = 15.0
 BAND, SCATTER = 0.2, 0.5
 STRAP_GROUP = (973, 982)
 ZERO_SUM = 0.1
-FAR_MOVE = (936, -160)
+# Free squares near field 1, in the order of use: columns and rows by which the read path moves.
+FAR_MOVES = ((160, -20), (-176, -20), (160, -300))
 LEVEL = 300.0
 SCREEN = ff.SCREEN
 REMEDIES = ("none", "columns", "mask")
@@ -113,7 +114,7 @@ def scanned(a: np.ndarray, t: np.ndarray, xy: np.ndarray, grid: np.ndarray, left
     return {
         "fits": np.stack(parallel.ordered_map(work, SHIFTS, min_items=1)).astype(np.float32),
         "shifts": np.array(SHIFTS),
-        "columns": sd.science_column(left, xy[bins, 0]),
+        "columns": np.array([sd.science_column(left, (xy + o * normal(xy))[bins, 0]) for o in OFFSETS]),
         "time": t[bins],
     }
 
@@ -138,7 +139,7 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
     quiet = middle(track_scores(fits[:, :, control]))
     require(bool(np.isfinite(np.r_[score, equal, quiet]).all()), "a scan position has no score")
     start = float(score[list(shifts).index(0)])
-    centers = columns[window][None, :] + shifts[:, None]
+    centers = columns[:, window].reshape(-1)[None, :] + shifts[:, None]
     distance = np.array([min(sd.strap_distance(c)[0] for c in row) for row in centers])
     far = {
         "below": (distance >= FAR) & (centers.max(axis=1) < STRAP_GROUP[0]),
@@ -152,7 +153,11 @@ def verdicts(fits: np.ndarray, shifts: np.ndarray, columns: np.ndarray) -> dict[
         reading = "scatter" if min(share.values()) >= SCATTER else "mixed"
     peak = int(np.argmax(score))
     on_group = bool(centers[peak].min() <= STRAP_GROUP[1] and centers[peak].max() >= STRAP_GROUP[0])
-    mean = float(equal.mean() / np.abs(equal).max())
+    # The sum over the scan is zero track by track, and a median over the tracks is not linear.
+    each = fits[:, :, window, 2].astype(float).sum(axis=-1)
+    each = each[:, np.isfinite(each).all(axis=0)]
+    require(each.shape[1] * 2 >= fits.shape[1], "under half of the tracks have a fit at every position")
+    mean = float(np.median(each.mean(axis=0) / np.abs(each).max(axis=0)))
     r = sd.rounded
     return {
         "score_at_the_path": r(start),
@@ -290,8 +295,8 @@ def far_verdict(tables: np.ndarray, time: np.ndarray, profile: dict[str, Any]) -
     }
 
 
-def place(tno2: Path, folder: Path) -> dict[str, Any]:
-    """The far field: the read path moved by FAR_MOVE, checked for its strap distance and against the read pixels."""
+def place(tno2: Path, folder: Path, number: int) -> dict[str, Any]:
+    """Far field number: the read path moved, checked for its strap distance and against the read pixels."""
     import tno2_forced_recovery as tf
 
     target = folder / str(SECTOR)
@@ -299,11 +304,12 @@ def place(tno2: Path, folder: Path) -> dict[str, Any]:
     target.mkdir(parents=True, exist_ok=True)
     corner, ccd, wcs, times, pos = sd.frame("tno2", SECTOR, tno2, None)
     t = ff.gap_time()
-    shift = np.asarray(FAR_MOVE, float)
+    move = FAR_MOVES[number - 1]
+    shift = np.asarray(move, float)
     aim = ff.detector(wcs, corner, times, pos, t) + shift
     body = (tno2 / str(SECTOR) / "ephem.json").read_text()
     tf.SECTORS = {SECTOR: tf.SECTORS[SECTOR]}
-    for number in range(ff.ROUNDS):
+    for turn in range(ff.ROUNDS):
         sky = wcs.all_pix2world(wcs.all_world2pix(pos, 0) + shift, 0)
         (target / "ephem.json").write_text(ff.moved_table(body, sky))
         tf.plan(folder)
@@ -314,7 +320,7 @@ def place(tno2: Path, folder: Path) -> dict[str, Any]:
         if np.abs(miss).max() <= ff.TOLERANCE:
             break
         shift = shift - miss
-        (target / "probe.zip").rename(target / f"probe-round{number}.zip")
+        (target / "probe.zip").rename(target / f"probe-round{turn}.zip")
     else:
         raise ValueError(f"the far field lies {miss} from its place after {ff.ROUNDS} rounds")
     plan = json.loads((target / "plan.json").read_text())
@@ -323,7 +329,7 @@ def place(tno2: Path, folder: Path) -> dict[str, Any]:
     distance, strap = sd.strap_distance(column)
     require(distance >= 50, f"the far track lies {distance} columns from column {strap}")
     record = {
-        "moved_by": list(FAR_MOVE),
+        "moved_by": list(move),
         "square": plan["square"],
         "science_column_after_gap": sd.rounded(column, 6),
         "row_after_gap": sd.rounded(float(got[1]), 5),
@@ -390,10 +396,11 @@ def synthetic(kind: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray
 
 def self_test() -> None:
     require(len(OFFSETS) == 84 and SHIFTS[0] == -60 and SHIFTS[-1] == 65, "the scan holds other positions")
-    square = [ff.READ_SQUARE[0] + FAR_MOVE[0], ff.READ_SQUARE[1] + FAR_MOVE[1]]
-    require(unread(square) and not unread([943, 1202]) and not unread([943 - 256, 1202]), "the far square")
+    for move in FAR_MOVES:
+        square = [ff.READ_SQUARE[0] + move[0], ff.READ_SQUARE[1] + move[1]]
+        require(unread(square) and sd.strap_distance(967.85 + move[0])[0] > 50, f"the far square {move}")
+    require(not unread([943, 1202]) and not unread([943 - 256, 1202]), "a read or listed square is free")
     require(not unread([1300, 1488]) and not unread([1165 + 139, 1202]), "a read strip or a listed field is free")
-    require(sd.strap_distance(967.85 + FAR_MOVE[0])[0] > 59, "the far field lies near a strap")
 
     # At equal weights a band inside the scan adds to zero, and a curved surface that crosses it does not.
     for kind, least, most in (("band", 0.0, 0.1), ("curve", 0.2, 1.0)):
@@ -404,7 +411,7 @@ def self_test() -> None:
         require(least <= abs(level) <= most, f"{kind}: scan mean {level:.3f}")
 
     # The verdict functions on scores of a known form.
-    shifts, columns = np.array(SHIFTS), 967.85 - 0.33 * np.arange(20)
+    shifts, columns = np.array(SHIFTS), np.tile(967.85 - 0.33 * np.arange(20), (84, 1))
 
     def table(profile: Any) -> np.ndarray:
         fits = np.ones((len(shifts), 84, 20, 3), np.float32)
@@ -464,8 +471,8 @@ def main() -> None:
     paths = [Path(p).resolve() for p in args if not p.startswith("--")]
     if command == "--self-test" and not args:
         self_test()
-    elif command == "place" and len(args) == 2:
-        print(json.dumps(place(*paths), sort_keys=True))
+    elif command == "place" and len(args) == 3 and args[2] in ("1", "2", "3"):
+        print(json.dumps(place(paths[0], paths[1], int(args[2])), sort_keys=True))
     elif command in ("fetch", "cone") and len(args) == 1:
         import tno2_forced_recovery as tf
 
