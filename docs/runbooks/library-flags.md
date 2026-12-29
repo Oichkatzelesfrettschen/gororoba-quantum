@@ -118,6 +118,8 @@ what to record: [python-style-and-libraries.md](python-style-and-libraries.md).
 | `scipy.optimize.linprog(method=)` | `highs` is the default | `scipy/optimize/_linprog.py` | `highs` | n/a | verified |
 | `linprog(method='simplex')` | the installed 1.18.1 emits a DeprecationWarning that says removal in 1.11.0 and still runs | executed under `timeout` | never use | n/a | verified |
 | `scipy.optimize.minimize(method=)` | the repository uses `L-BFGS-B` 14 times, `Nelder-Mead` 5 and `bounded` 6 (scalar) | `grep` of `gororoba_quantum`, `scripts` | keep the method named in the call; pass `options={'maxiter'}` for long fits | iteration count against the bound | verified use |
+| `scipy.fft.rfft(..., workers=)` | threads over the rows of a stacked transform; default 1 | `scipy.fft.get_workers()` | 1 inside `parallel.py` workers | a length at which `workers=2` changes a bit; none of 60 did | measured on the host |
+| `scipy.fft.rfft` of stacked rows and float bits | vector lanes round differently from single rows at some lengths | [style runbook](python-style-and-libraries.md#fft-correlation) | single rows where older bytes bind the result | single and stacked rows equal at length 7,680 | measured on the host |
 | `scipy.linalg.expm`, `eigh`, `svd` | OpenBLAS-backed; no thread argument | `scipy.show_config()` | bound threads through `OPENBLAS_NUM_THREADS` | none | verified |
 
 ## JAX 0.9.0 and torch 2.14.1
