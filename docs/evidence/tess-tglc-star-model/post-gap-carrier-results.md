@@ -8,9 +8,9 @@ first window replays the retained `59/gls-gap` array with a relative difference 
 Table: [patches-59.npz](post-gap-carrier/patches-59.npz) (sha256 be25ab98b941...); statistics:
 [sector-59.json](post-gap-carrier/sector-59.json).
 
-Evidence classes: the verdicts are measured on retained cutouts against a prior prediction. Every statement from
-"The carrier" on is exploratory: the column profile was written after the table was read. One prediction, CW-1,
-precedes the one run that tests it.
+Evidence classes: the verdict table is measured on retained cutouts against a prior prediction. Everything after it
+was written after the table was read: its numbers are measured, and each reading of them is exploratory. The
+column profile is exploratory as a whole. One prediction, CW-1, precedes the one run that tests it.
 
 Amplitudes here use the unit-sum kernel of `gls-gap`. The prediction quotes the retained `gls` array, whose kernel
 is unnormalized, so its amplitudes (-36.6e-6 in the first bin) and these (-26.08) differ by the kernel sum; the bin
@@ -39,7 +39,7 @@ frames alone. They accept a pixel with 4 samples on their one side where the sta
 they fit 15866 and 15780 track and bin pairs against 14490 (finite amplitudes of `patches-59.npz`). And each window takes its pixel variances from its own
 frames, so the fit's weights change with the window.
 
-## What the table shows
+## What the table shows (numbers measured, readings exploratory)
 
 - The excess is in the frames after the gap, as step 1 of the derivation says: it survives a least lag of 0.5 days
   and a background taken after the bin alone.
@@ -62,8 +62,8 @@ frames, so the fit's weights change with the window.
 
 ## The carrier: a band of columns (exploratory)
 
-The object moves along a CCD row, at 2.5 pixels a day toward lower columns over bins 0 to 9 (unit vector -1.000,
-0.008; bins of 0.125 days), so the 84
+The object moves along a CCD row, at 2.59 pixels a day toward lower columns over bins 0 to 9 (2.81 columns in 1.087
+days; unit vector -1.000, 0.008), so the 84
 offset tracks of a bin lie on one column line, 0.36 columns to either side of the forward track, and their patches
 share their columns. The stationarity that step 2 assumes fails for that reason: the offset positions sample one
 line, and a field that varies by column and is flat along it gives all of them the same amplitude.
@@ -72,16 +72,20 @@ background median over the rows the offset tracks span (`columns`, from column 4
 
 | Bin | Track column | Columns 73 to 84 of the square | Median of columns 40 to 64 |
 |---|---|---|---|
-| -10 | 75.55 | 0.4, 0.6, 0.4, 0.1, 0.3, 0.6, 0.4, 0.1, 0.3, 0.5, 0.5, 0.2 | 0.10 |
+| -10 | 75.55 | 0.4, 0.6, 0.4, 0.1, 0.3, 0.6, 0.4, 0.1, 0.3, 0.5, 0.2, -0.1 | 0.10 |
 | 0 | 68.85 | 24.6, 68.9, 71.1, 31.0, 32.5, 71.5, 72.4, 31.8, 31.9, 69.7, 67.6, 22.7 | -6.0 |
 | 3 | 68.00 | 19.4, 48.7, 49.3, 23.2, 25.5, 51.0, 50.9, 24.1, 25.4, 49.6, ... | -4.7 |
 | 9 | 66.04 | 5.6, 11.3, 10.3, 5.0, 6.9, 11.8, 10.8, 5.2, 6.7, 11.5, ... | -1.3 |
 | 20 | 62.33 | 0.5, 1.2, 1.1, 0.6, 0.7, 1.2, 1.2, 0.6, 0.6, 1.1, ... | -0.04 |
 | 30 | 58.89 | -0.1, 0.0, 0.0, -0.1, -0.1, 0.1, 0.0, 0.0, 0.0, 0.0, ... | 0.13 |
 
-- Twelve columns brighten after the gap to between 23 and 72 against -6 elsewhere, in three pairs four columns
-  apart (columns 74 and 75, 78 and 79, 82 and 83 of the square), and fade with the excess: column 78 reads 71.5,
-  51.0, 11.8 and 1.2 at bins 0, 3, 9 and 20. Before the gap the same pairs stand 0.3 to 0.6 above the rest.
+- Twelve columns brighten after the gap against -6 elsewhere: six of them, in three pairs four columns apart
+  (columns 74 and 75, 78 and 79, 82 and 83 of the square), to between 67.6 and 72.4 in bin 0, and the six between
+  and beside them to between 22.7 and 32.5. They fade with the excess: column 78 reads 71.5, 51.0, 11.8 and 1.2 at
+  bins 0, 3, 9 and 20. At bin -10 columns 74, 75, 78, 79 and 82 read 0.41 to 0.64 against 0.10 for the median of
+  columns 40 to 64.
+- The level of the other columns moves with the band: the median of columns 40 to 64 is -6.0, -4.7 and -1.3 at bins
+  0, 3 and 9. A level leaves the amplitude unchanged, so the profile acts through its rise toward the band.
 - The object crosses those columns before the gap and stands 4 columns below their edge at the gap, so each patch
   of bins 0 to 9 holds the band's wing on one side of its annulus.
 - The offset tracks split by the column their patch is centered on, and the amplitude steps with it. In bin 1 the
@@ -105,11 +109,14 @@ medians of the pixel variances of that side (`weighted_amplitude`). Predicted: W
 of zero in each of the twelve profile bins outside 0 to 9. The weight-free sums above were read first and prompt
 the prediction; the per-column variances were unread.
 
-| Side | W | S(A) of the window | W / S(A) | Equal weights / S(A) | Verdict |
+| Side | W | S(A) of the window | W / S(A) | Equal weights / S(A) | Ratio clause |
 |---|---|---|---|---|---|
 | both | -72.88 | -81.73 | 0.89 | 2.82 | holds |
 | earlier | -113.2 | -144.3 | 0.78 | 1.59 | holds |
 | later | -61.52 | -59.62 | 1.03 | 3.89 | holds |
+
+CW-1 as recorded fails: its ratio clause and its order clause hold, and its quiet-bin clause fails for the later
+side.
 
 - The order holds: 113.2, 72.9, 61.5.
 - The quiet-bin clause holds for the two-sided and the earlier side (largest 0.86 and 1.89) and fails for the later
@@ -142,7 +149,8 @@ defines the straps was not opened.
   offset median removes part of the band from the forward track and leaves a residual of the size of the scatter.
 - The smooth share of PG-3 cannot separate a smooth surface from a band of columns: a quadratic fitted to an annulus
   that holds a bright band on one side is convex and continues negative over the core. Its verdict of "mixed" is
-  consistent with the band and does not test it.
+  consistent with the band and does not test it. The kernel leak bounds a source on the track alone, and a compact
+  source in the annulus enters the surface fit directly.
 - A one-sided background is no remedy: the earlier side raises the excess to 1.77 and the later side moves it into
   the bins before the gap.
 - hypothesis: a per-column median of the frame less its background, taken over rows away from the track and
@@ -157,8 +165,14 @@ defines the straps was not opened.
 - The column profile, the strap reading and both remedies came after the table was read; CW-1 alone has a prior
   record, and one clause of it fails.
 - The profile is a median over rows, so the band's variation along a column is unread.
-- The whole-square surface of PG-5 drops the 32 of 19600 pixels whose background samples have zero spread, where the
-  patch fit floors their variance.
+- In bins 4 to 9 the patch of the forward position spans columns 61 to 72 and holds none of the twelve columns; the
+  amplitude there comes from the rise of columns 70 to 72 toward the band. The level of the other columns and
+  column 78 correlate at -0.99 over the 22 profile bins, so the profile cannot tell the bright pairs, their wing and
+  a field-wide response apart.
+- The share of the band that survives in a detection score (the forward track less the offset median, over the
+  offset scatter) is unmeasured.
+- The whole-square surface of PG-5 drops the pixels whose background samples have zero spread or too few samples
+  (32 of 19600 in the scored bins), where the patch fit floors a zero spread.
 - The verdicts compare values rounded to four digits; the sample gain of PG-1 sits on its threshold of 4.
 
 ## Replay

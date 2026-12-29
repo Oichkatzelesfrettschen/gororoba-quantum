@@ -3,8 +3,10 @@
 A bin's patch is the star-subtracted frame less the per-pixel median of its background frames, the frames 1.5 to
 5.0 days from the bin on both sides. The GLS amplitude is linear in the patch with weights that sum to zero, so a
 level and, under symmetric weights, a slope leave it unchanged, and the lowest smooth term it reads is a curvature.
-Each window keeps the fit of gls_matched_patch and changes the background alone: both sides from 1.5 days (the
-retained gls-gap table, replayed), both sides from 0.5 days, the earlier side alone, the later side alone. Per bin
+Each window keeps the fit of gls_matched_patch and changes its background frames: both sides from 1.5 days (the
+retained gls-gap table, replayed), both sides from 0.5 days, the earlier side alone, the later side alone. The
+pixel variances come from the same frames, so the weights change with the window, and a one-sided window accepts a
+pixel with four finite samples on its one side where a two-sided window asks four on each. Per bin
 and track the table holds the amplitude and variance, the annulus and core medians of the patch, the response h to
 a unit core, the amplitude of a quadratic surface fitted to the annulus pixels and continued over the core, the
 same for a unit point source (the share of a compact source that the continued surface keeps), the medians of the
@@ -19,7 +21,8 @@ Subcommands:
   read NPZ [--out JSON | --check JSON]
                            the statistics and verdicts of the predictions
   columns OUT SECTOR JSON  exploratory, after the table was read: per bin, the median over the rows of the offset
-                           tracks of each column of the frame less its background median
+                           tracks of each column of the frame less its background median, and the amplitude of
+                           those medians under equal weights and under the column variances of each background side
   --self-test              the window, surface and verdict functions on synthetic input
 """
 
@@ -598,11 +601,14 @@ def statistics(tables, frames, time):
 
 
 def verdicts(record):
+    """The verdict of each prediction; "no test" where a power check fails or a scored quantity is missing."""
     windows, shares, standard = record["windows"], record["shares"], record["standard"]
     out = {}
     for name in ("both-0.5", "left-1.5", "right-1.5"):
         row = windows[name]
-        powered = row["fitted_share"] is not None and row["fitted_share"] >= POWER
+        powered = (
+            row["fitted_share"] is not None and row["fitted_share"] >= POWER and row["share_of_standard"] is not None
+        )
         if name == "both-0.5" and powered:
             gained = [
                 row[key] - windows["both-1.5"][key]
@@ -613,21 +619,30 @@ def verdicts(record):
         out[f"PG-1 {name}"] = (
             "no test" if not powered else "holds" if inside(row["share_of_standard"], PERSIST) else "fails"
         )
-    quiet = all(shares[key] is not None and abs(shares[key]) <= QUIET for key in ("mirror", "later"))
-    out["PG-2 mirror and later bins"] = "holds" if quiet else "fails"
-    leak = standard["kernel_leak"]
-    if leak is None or abs(leak) > LEAK or shares["smooth_later"] is None or abs(shares["smooth_later"]) > QUIET:
+
+    def scored(key, holds):
+        return "no test" if shares[key] is None else "holds" if holds(shares[key]) else "fails"
+
+    if shares["mirror"] is None or shares["later"] is None:
+        out["PG-2 mirror and later bins"] = "no test"
+    else:
+        quiet = all(abs(shares[key]) <= QUIET for key in ("mirror", "later"))
+        out["PG-2 mirror and later bins"] = "holds" if quiet else "fails"
+    leak, late = standard["kernel_leak"], shares["smooth_later"]
+    if leak is None or abs(leak) > LEAK or late is None or abs(late) > QUIET or shares["smooth"] is None:
         out["PG-3 smooth surface"] = "no test"
     elif inside(shares["smooth"], SMOOTH):
         out["PG-3 smooth surface"] = "holds"
-    elif shares["smooth"] is not None and shares["smooth"] <= STRUCTURED:
+    elif shares["smooth"] <= STRUCTURED:
         out["PG-3 smooth surface"] = "fails: structured"
     else:
         out["PG-3 smooth surface"] = "fails: mixed"
-    out["PG-4 level form"] = "holds" if shares["level_form"] is not None and shares["level_form"] > LEVEL else "fails"
-    out["PG-5 frame surface"] = "holds" if inside(shares["frame_surface"], FRAME) else "fails"
+    out["PG-4 level form"] = scored("level_form", lambda share: share > LEVEL)
+    out["PG-5 frame surface"] = scored("frame_surface", lambda share: inside(share, FRAME))
     if out["PG-3 smooth surface"] != "holds":
         out["PG-6 time constant"] = "not scored"
+    elif standard["smooth_time_constant_days"] is None:
+        out["PG-6 time constant"] = "no test"
     else:
         out["PG-6 time constant"] = "holds" if inside(standard["smooth_time_constant_days"], TAU) else "fails"
     return out
@@ -693,6 +708,18 @@ def self_test():
         abs(int(counts[4].max()) - earlier) <= 1 and abs(int(counts[5].max()) - later) <= 1,
         "the sample counts before and after the bin are exchanged or miscounted",
     )
+    i, j = round(path[62, 0]), round(path[62, 1])
+    levels = {
+        side: float(np.nanmedian(window_patch(stepped, time, 62, path, i, j, 1.5, side)[3])) for side in SIDES[1:]
+    }
+    require(abs(levels["left"]) < 0.2 and abs(levels["right"] - 5.0) < 0.2, "the level is not the background median")
+    sparse = cube.copy()
+    seen_before = np.flatnonzero((time[62] - time >= 1.5) & (time[62] - time <= gfr.T_MAX))
+    sparse[seen_before[3:], j - 4, i + 4] = np.nan
+    sparse[seen_before[4:], j - 4, i - 4] = np.nan
+    thin = window_patch(sparse, time, 62, path, i, j, 1.5, "left")[0]
+    require(np.isnan(thin[1, 9]), "a pixel with three samples on its one side is fitted")
+    require(np.isfinite(thin[1, 1]), "a pixel with four samples on its one side is dropped")
     i, j = round(path[116, 0]), round(path[116, 1])
     require(
         window_patch(cube, time, 116, path, i, j, 1.5, "left") is not None
@@ -726,6 +753,20 @@ def self_test():
         np.abs(weighted_surface(terms, spiked, np.ones(121)) - truth).max() > 1e-2,
         "control: the spike leaves an equal-weight surface in place",
     )
+    bumped = bowl.copy()
+    bumped[5, 5] += 5.0
+    require(core[5, 5], "control: the bumped pixel lies off the core")
+    require(
+        abs(smooth_amplitude(kernel, bumped, var, core, x, y) - direct) < 1e-9, "the surface fit reads the core pixels"
+    )
+    marred, harsh = bowl.copy(), var.copy()
+    marred[0, 0] += 50.0
+    harsh[0, 0] = 1e12
+    require(
+        abs(smooth_amplitude(kernel, marred, harsh, core, x, y) - gls_patch_amplitude(kernel, bowl, harsh).amplitude)
+        < 1e-6,
+        "the continued surface ignores the pixel variances",
+    )
     leak = smooth_amplitude(kernel, kernel, var, core, x, y)
     require(abs(leak) < LEAK, f"the continued surface keeps {leak:.3f} of a point source")
     both = smooth_amplitude(kernel, bowl + 0.7 * kernel, var, core, x, y)
@@ -745,13 +786,17 @@ def self_test():
     grid[:] = np.exp(-(gx**2 + gy**2) / 4.8)
     sy, sx = np.indices((40, 40), dtype=float)
     planted = cube.copy()
-    planted[70] += 0.004 * (sx - 19.5) ** 2 + 0.002 * (sy - 19.5) ** 2
+    planted[70] += 0.7 + 0.004 * (sx - 19.5) ** 2 + 0.002 * (sy - 19.5) ** 2
+    # A corner block that swings among the frames and spikes in the planted one: its variance takes it out of the fit.
+    planted[:, 1:5, 1:5] += 40.0 * np.cos(2.4 * np.arange(120))[:, None, None]
+    planted[70, 1:5, 1:5] = 900.0
     rows = frame_rows(planted, time, path, grid)
     require(
         abs(rows[70, 3] - 0.004) < 4e-4 and abs(rows[70, 5] - 0.002) < 4e-4, "the frame surface misses a planted bowl"
     )
     require(abs(rows[40, 3]) < 4e-4 and abs(rows[40, 5]) < 4e-4, "control: a frame without a bowl has a curvature")
     require(rows[70, 8] < -5 * abs(rows[40, 8]) and rows[70, 8] < 0, "a convex bowl does not give a negative amplitude")
+    require(abs(rows[70, 0] - 0.7) < 0.05, "the frame surface misses a planted level")
     require(np.isnan(rows[0]).all(), "a bin without earlier frames has a frame surface")
     require(rows[40, 7] == 40 * 40 - 1, "the frame surface counts other pixels than the finite ones")
     require(0.3 < rows[40, 6] < 3.0, "the residual of a noise frame is far from one standard deviation")
@@ -796,6 +841,12 @@ def self_test():
     )
     require(abs(weighted["left"]) > 0.8 * abs(equal["left"]), "a band quiet before the bin loses its weight")
     require(profile["bins"]["-30"]["equal_amplitude"]["both"] is not None, "control: an early bin has no profile")
+    spreads = after["column_variance"]
+    require(
+        min(spreads[17], spreads[18]) > 3.0 * spreads[20] and spreads[20] < 0.1,
+        "the column variance is not that of the background frames",
+    )
+    require(abs(spreads[17] - after["columns"][17]) > 1.0, "the column variance repeats the column median")
     ramp = np.arange(120.0)
     slope = column_amplitude(ramp, 50.4, 60.0, grid)
     lx, ly = px + 50 - 5 - 50.4, py + 0.0
@@ -810,6 +861,15 @@ def self_test():
         )
         < 1e-9,
         "control: a ramp down the rows has an amplitude at a centered row",
+    )
+
+    curved = ramp * ramp
+    high = gls_patch_amplitude(
+        sampled_kernel(grid, px + 51 - 5 - 50.6, ly - 5), np.tile(curved[46:57], (11, 1)), np.ones((11, 11))
+    )
+    require(
+        abs(column_amplitude(curved, 50.6, 60.0, grid) - high.amplitude) < 1e-9,
+        "the patch is not centered on the nearest column",
     )
 
     def table(
@@ -875,6 +935,22 @@ def self_test():
     )
     require(table((0.95, 1.0, 1.0), level=0.1)["PG-4 level form"] == "fails", "a level form of a tenth passes")
     require(table((0.95, 1.8, 1.0))["PG-1 left-1.5"] == "fails", "a window that nearly doubles the excess passes")
+    require(table((0.6, 1.0, 1.0))["PG-1 both-0.5"] == "fails", "a share of 0.6 lies inside the band from 0.7")
+    require(table((0.95, 1.0, 1.45))["PG-1 right-1.5"] == "fails", "a share of 1.45 lies inside the band to 1.4")
+    require(table((0.95, 1.0, 1.0), gained=4.0)["PG-1 both-0.5"] == "holds", "a gain of four samples is not scored")
+    empty = {
+        "windows": {
+            name: {"fitted_share": 1.0, "share_of_standard": None, "core_before": 20.0, "core_after": 24.0}
+            for name, _, _ in WINDOWS
+        },
+        "shares": dict.fromkeys(("smooth", "level_form", "frame_surface", "smooth_later", "mirror", "later")),
+        "standard": {"kernel_leak": 0.1, "smooth_time_constant_days": None},
+    }
+    missing = verdicts(empty)
+    require(
+        all(missing[key] == "no test" for key in missing if key != "PG-6 time constant"),
+        f"a record without its scored quantities has a verdict: {missing}",
+    )
     require(
         table((0.95, 1.0, 1.0), smooth=1.7)["PG-3 smooth surface"] == "fails: mixed", "a surface above its band holds"
     )
