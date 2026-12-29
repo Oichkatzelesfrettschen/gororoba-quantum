@@ -14,8 +14,8 @@ passes half the time. The magnitude is that of the injected flux, with 20.44 for
 - EF-1 holds: the widths are 0.12 to 0.17 magnitude. The bounds were wide, and the counts of CCD 3 known before the
   record already gave a width near 0.15.
 - EF-2 is refuted: the deviance of the 16 cells stays under 29.1 on all three CCDs, so the counts agree with magnitude
-  alone. With 16 injections a cell this test sees only large departures: the biggest is 6.7 fewer found than fitted, of
-  64, at 33 au on CCD 4.
+  alone. With 16 injections a cell this test has little power: the largest cell residual is 3.3 of 16, and the four
+  cells at 33 au on CCD 4 together hold 6.7 fewer than fitted, of 64. The counts do not show that distance has no effect.
 - EF-3 holds: CCD 4 reaches half recovery 0.33 magnitude brighter than CCD 3. The recovered share of CCD 4 was known.
 
 Limits:
@@ -25,6 +25,6 @@ Limits:
   readily than an injected one, by up to 0.3 magnitude if that whole factor applies.
 - Eight of the 64 injections at 33 au sit in column 85, where the read lacks a segment of the sector
   ([places](tables/completeness-places.tsv)). None of them is found on CCDs 3 and 4, which is part of the shortfall there.
-- On camera 3 CCD 2 the half-recovery magnitude lies fainter than every injected source, so it is read from the slope of
-  the fit beyond the data.
+- On camera 3 CCD 2 the half-recovery magnitude lies fainter than every injected source, and on CCD 4 0.01 magnitude
+  brighter than the brightest, so both are read from the slope of the fit at or beyond the edge of the data.
 - The injections move by parallax alone; bodies with their own motion are not covered.

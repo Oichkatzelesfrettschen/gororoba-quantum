@@ -3,9 +3,11 @@
 [Predictions](PREDICTIONS.md), [counts](links.tsv), [text](links.txt), `sector_link_control.py run`. The solver is
 `gororoba_quantum/tess/sector_link.py`.
 
-The linker joins 97 percent of the same-body pairs over 27 days and all of them over three and four years, with at most
-1 chance link in 2,500 pairs of false peaks. SL-1 and SL-3 hold, so by the rule of the record it is usable for a second
-sector.
+Judged with the published scatter of 1.05 arcsec a day, the linker joins 97 percent of the same-body pairs over 27 days
+and all of them over three and four years. Two lists of false peaks link by chance in 1 pair of 2,500 at most, and in 1 of
+1,300 when the second list lies where bodies move to. SL-1 and SL-3 hold, so by the rule of the record the linker is
+usable for a second sector. That is a verdict on the solver: it proposes pairs, no field that sector 20 sees was
+tested, and a link alone is no detection.
 
 **These counts replace those of a first run, whose solver was at fault.** The first run linked 0.909 of the pairs of
 sectors 19 and 20 and failed SL-1. Its solver walked to the orbit of least chi-square, which over 27 days is often one
@@ -29,6 +31,9 @@ denser search, not against the predictions. The first counts are in [first-run](
 | SL-3, at most 1 false pair in 1,000 links in sectors 59 and 73 | holds, 16 and 25 of 62,500 | holds, 16 and 22 |
 | SL-4, more false pairs link with sector 20 than with sector 59 | refuted, 0 against 16 | the same |
 
+Both scatters judge the same pairs with the same errors, which are those of this search, 0.56. The scatter 1.05 is the
+wider cut: it keeps more bodies and more chance links.
+
 Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with a control detection, 1.0e-4, and 10 in
 13,038 pairs of different known objects, 7.7e-4.
 
@@ -37,8 +42,7 @@ Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with
 - **A denser search.** [dense.txt](dense.txt) (`sector_link_control.py dense`) links a sample of pairs again from twice
   the starting distances, with three times the radial speeds and three times the steps. Of 2,499 pairs the same number links in
   each of the six sets, and no chi-square under 10 falls by more than 0.1. In 17 pairs of false peaks the denser search
-  finds an allowed orbit where the solver reports none, each far above the level. Both searches share their code; a
-  reviewer's own grid over the limits links 0.969 of every fifth sector 20 pair.
+  finds an allowed orbit where the solver reports none, each far above the level. Both searches share their code.
 - **Other pairings of the errors.** With the second error 1 or 37 places down the list in place of 7, sector 20 links
   0.974 in both, and sectors 59 and 73 at least 0.997.
 - **False lists where bodies would be.** The two false lists share one patch of sky, while the bodies move on by a median of
@@ -48,10 +52,13 @@ Han et al. (arXiv 2611.18452, section 2.4) report 18 links in 184,550 pairs with
 
 ## Reading
 
-- Over 27 days the loss at 0.56 arcsec a day comes from the errors of motion and of place together. An exploratory
-  repeat on every eleventh pair (881) links 0.636 as run, 0.764 without errors of place and 0.984 without errors of
-  motion. The 0.764 is what three free residuals give under a chi-square of 4 (0.74), against 0.86 for two.
-  hypothesis: so short an arc hardly measures the radial speed, so the limits fix it and one fitted number is lost.
+- Over 27 days the errors of motion and the unknown place within a pixel together cost the pairs. [parts.txt](parts.txt)
+  (`sector_link_control.py parts`, exploratory, 881 pairs) links 0.636 at 0.56 arcsec a day as run, 0.764 without the
+  spread in the pixel and 0.984 without errors of motion. A spread of a pixel in both sectors is an error of 0.32 arcsec
+  a day over 27 days and of 0.01 over three years, where leaving it out changes nothing.
+- A 27-day arc hardly measures the radial speed. With the orbit limits lifted, half of the fits run to the largest
+  speed the search allows, 1.05 of escape, and the share rises to 0.673 only. Over three and four years the median is
+  0.1 of escape with the limits or without.
 - SL-4 expected a short arc to constrain less. It constrains more: two places 27 days apart fix the motion between
   them, and two unrelated peaks of a wide field are seldom that close.
 - Two lists of 250 false peaks give 16 to 33 chance links over years at the published scatter, and 2 to 7 at 0.56. A

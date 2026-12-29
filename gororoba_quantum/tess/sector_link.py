@@ -42,11 +42,13 @@ class Sector:
 
 
 class Search(NamedTuple):
-    """Where `link` looks: starting distances in au, radial speeds over the bound range, and steps of distance."""
+    """Where `link` looks: starting distances in au, radial speeds over the bound range, steps of distance, and whether
+    the orbits outside the limits of `allowed` are passed over."""
 
     starts: tuple[float, ...] = STARTS
     speeds: int = 21
     steps: int = 41
+    limits: bool = True
 
 
 SEARCH = Search()
@@ -202,7 +204,7 @@ def link(
         lines = np.broadcast_to(u[:, None], (*shape, 2, 3))
         miss = chi(x, lines, np.broadcast_to(measured[:, None], (*shape, 4)))
         r, v, *_ = orbit(x, lines, sectors)
-        score = np.where(allowed(r, v), (miss * miss).sum(-1), np.inf)
+        score = np.where(allowed(r, v) if search.limits else True, (miss * miss).sum(-1), np.inf)
         score = np.where(np.isfinite(score), score, np.inf)
         at = score.argmin(1)
         low = score[np.arange(n), at]

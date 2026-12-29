@@ -5,6 +5,8 @@
   sector_link_control.py run                link and write sector-linking/links.tsv and links.txt
   sector_link_control.py check              the same, compared with the retained files
   sector_link_control.py dense              compare the links of a sample with a denser search, and write dense.txt
+  sector_link_control.py parts              link every eleventh same-body pair with one part of the test left out in
+                                            turn, and write parts.txt
 
 The record is sector-linking/PREDICTIONS.md. Nothing here draws a random number: the errors of a detection are those
 the search made on its own planted bodies, taken in turn.
@@ -192,6 +194,12 @@ def linked(task: tuple[np.ndarray, np.ndarray, str, sector_link.Search]) -> np.n
     return out
 
 
+def fitted(task: tuple[np.ndarray, np.ndarray, str, sector_link.Search]) -> tuple[np.ndarray, np.ndarray]:
+    lines, rates, other, search = task
+    with np.errstate(all="ignore"):
+        return sector_link.link(lines, rates, HAN, (sectors()["19"], sectors()[other]), LEVEL, search)
+
+
 def link_all(
     lines: np.ndarray, rates: np.ndarray, other: str, search: sector_link.Search = sector_link.SEARCH
 ) -> np.ndarray:
@@ -240,10 +248,28 @@ def planted() -> np.ndarray:
     return np.array([[float(r[k]) for k in ("d_column", "d_row", "d_east", "d_north")] for r in table(ERRORS)])
 
 
+def same_body(other: str, shift: int = SHIFT, spread: bool = True, motion: bool = True) -> tuple[Any, Any]:
+    """Each body with each error, the second sector taking the error some places down the list. A planted body sits on
+    a whole pixel and a real one anywhere in it, so an even spread of places in the pixel is added; `spread` and
+    `motion` leave out that and the errors of motion."""
+    names, lines, rates = known()
+    errors, k = planted(), list(MIDDLE).index(other)
+    n, m = len(names), len(errors)
+    i, e = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(m), indexing="ij"))
+    within = (np.mod(np.arange(len(i))[:, None] * EVEN, 1.0) - 0.5) * spread
+    first, second = errors[e], errors[(e + shift) % m]
+    places = (
+        moved(lines[i, 0], (first[:, :2] + within[:, :2]) * PIXEL),
+        moved(lines[i, k], (second[:, :2] + within[:, 2:]) * PIXEL),
+    )
+    motions = np.concatenate([rates[i, 0] + first[:, 2:] * motion, rates[i, k] + second[:, 2:] * motion], 1)
+    return np.stack(places, 1), motions
+
+
 def pair_sets(other: str) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], float]:
     """The sets of pairs of sector 19 with another: directions and motions; and how far the bodies move, in radians."""
     names, lines, rates = known()
-    errors, held = planted(), sectors()
+    held = sectors()
     peaks = {c: [r for r in table(PEAKS) if r["ccd"] == c] for c in ("ccd3", "ccd4")}
 
     def false_list(ccd: str, sector: sector_link.Sector, angle: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
@@ -260,33 +286,20 @@ def pair_sets(other: str) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], flo
         p, q = (v.ravel() for v in np.meshgrid(np.arange(len(front[0])), np.arange(len(back[0])), indexing="ij"))
         return np.stack([front[0][p], back[0][q]], 1), np.concatenate([front[1][p], back[1][q]], 1)
 
-    n, m = len(names), len(errors)
-    i, e = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(m), indexing="ij"))
-    # a planted body sits on a whole pixel and a real one anywhere in it: an even spread of places in the pixel
-    within = np.mod(np.arange(len(i))[:, None] * EVEN, 1.0) - 0.5
-
-    def same_body(k: int, shift: int) -> tuple[np.ndarray, np.ndarray]:
-        first, second = errors[e], errors[(e + shift) % m]
-        places = (
-            moved(lines[i, 0], (first[:, :2] + within[:, :2]) * PIXEL),
-            moved(lines[i, k], (second[:, :2] + within[:, 2:]) * PIXEL),
-        )
-        motions = np.concatenate([rates[i, 0] + first[:, 2:], rates[i, k] + second[:, 2:]], 1)
-        return np.stack(places, 1), motions
-
+    n = len(names)
     k = list(MIDDLE).index(other)
     a, b = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(n), indexing="ij"))
     a, b = a[a != b], b[a != b]
     step = longitude(lines[:, k]) - longitude(lines[:, 0])
     onward = float(np.median(np.mod(step + np.pi, 2 * np.pi) - np.pi))
     sets = {
-        "same body": same_body(k, SHIFT),
+        "same body": same_body(other),
         "two bodies": (np.stack([lines[a, 0], lines[b, k]], 1), np.concatenate([rates[a, 0], rates[b, k]], 1)),
         "two false peaks": crossed(false_list("ccd3", held["19"]), false_list("ccd4", held[other])),
     }
     # added after the first run: other pairings of the errors, and false lists without repeated pixels, the second
     # moved on by the median motion of the bodies, which puts more of its pairs on forward orbits
-    sets |= {f"same body, errors {shift} apart": same_body(k, shift) for shift in OTHER_SHIFTS}
+    sets |= {f"same body, errors {shift} apart": same_body(other, shift) for shift in OTHER_SHIFTS}
     sets["two false peaks, moved on"] = crossed(
         false_list("ccd3", held["19"], 1e-12), false_list("ccd4", held[other], onward)
     )
@@ -350,11 +363,36 @@ def dense() -> str:
     return "\n".join(text) + "\n"
 
 
+def parts() -> str:
+    """Every eleventh same-body pair: the share that links as the test runs and with one part left out, and the median
+    radial speed of the fits over the escape speed."""
+    own, text = float(np.sqrt((planted()[:, 2:] ** 2).mean())), []
+    free = sector_link.SEARCH._replace(limits=False)
+    for other in PAIRS:
+        for name, choice, search in (
+            ("as run", {}, sector_link.SEARCH),
+            ("no spread in the pixel", {"spread": False}, sector_link.SEARCH),
+            ("no errors of motion", {"motion": False}, sector_link.SEARCH),
+            ("no orbit limits", {}, free),
+        ):
+            u, v = (s[::11] for s in same_body(other, **choice))
+            tasks = [(u[i : i + 50], v[i : i + 50], other, search) for i in range(0, len(u), 50)]
+            found = parallel.ordered_map(fitted, tasks, min_items=2)
+            chi, x = np.concatenate([c for c, _ in found]), np.concatenate([y for _, y in found])
+            speed = np.nanmedian(np.abs(x[:, 1]) / np.sqrt(2 * sector_link.GM * x[:, 0]))
+            shares = [f"{(chi * HAN**2 / s**2 < LEVEL).mean():.3f} at {s:.2f}" for s in (HAN, own)]
+            text.append(f"19 to {other}, {name}: {len(chi)} pairs, {' and '.join(shares)}, median speed {speed:.2f}")
+            print(text[-1], flush=True)
+    return "\n".join(text) + "\n"
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["inputs"] and len(argv) == 3:
         inputs({"ccd3": Path(argv[1]), "ccd4": Path(argv[2])})
     elif argv == ["dense"]:
         (OUT / "dense.txt").write_text(dense())
+    elif argv == ["parts"]:
+        (OUT / "parts.txt").write_text(parts())
     elif argv in (["run"], ["check"]):
         text, rows = run()
         if argv == ["check"]:

@@ -146,3 +146,6 @@ def test_the_retained_counts_follow_from_their_shares() -> None:
     for row in rows:
         equal(row["share"], f"{int(row['linked']) / int(row['count']):.2e}")
     equal({int(r["count"]) for r in rows if r["pairs"] == "two false peaks"}, {62500})
+    for other in control.PAIRS:
+        held = {(r["pairs"], int(r["count"])) for r in rows if r["sector"] == other}
+        equal(held, {(kind, len(lines)) for kind, (lines, _) in control.pair_sets(other)[0].items()})

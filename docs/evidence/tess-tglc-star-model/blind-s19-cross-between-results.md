@@ -5,8 +5,9 @@
 
 The 16 points come from seed 10456, index 2 of `docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json`.
 
-The read loses nothing measurable for a body between its members, and the midpoint rank is fair in both time
-directions on five of the six stand-ins. All four predictions hold.
+On stand-ins whose members lie within 0.13 px of each track drawn between them, the read loses nothing measurable for a
+body between members. The real sector 20 family is looser, with a median of 0.24 px and up to 1 px, and is not measured
+here. The midpoint rank is fair in both time directions on five of the six stand-ins. All four predictions hold.
 
 | Stand-in | Median gap, px | Score between over score on the member, median (range) | Found of 16, between and on members: 0.26, 0.40, 0.50 e/s |
 |---|---:|---:|---|
@@ -26,7 +27,8 @@ directions on five of the six stand-ins. All four predictions hold.
 ## Reading
 
 - The grid of a stand-in is dense enough that an orbit between its members stays within 0.13 px of one of them, where
-  the matched filter loses under 1 percent. The flux limits of the sector 20 read need no correction for this.
+  the matched filter loses under 1 percent. At such gaps a flux limit needs no correction. The real family needs the
+  loss of the formula under Limits.
 - Both arms of a pair share pixels, place and flux, so their equal counts are expected at such gaps. They say nothing
   about how often a body is found: that rate depends on the place and the flux, as the rehearsal showed.
 - The low ranks of the subtraction control on the sector 20 cutout do not come from an unfair rank.
