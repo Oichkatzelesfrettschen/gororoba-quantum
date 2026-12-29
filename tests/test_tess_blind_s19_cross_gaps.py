@@ -27,10 +27,21 @@ def straight() -> dict[str, Any]:
 
 
 def test_the_gap_is_that_of_the_worst_bin() -> None:
+    member = straight()["pixels"][0]
+    near, far = member.copy(), member.copy()
+    near[[1, 3]] += [(0.1, 0.0), (0.3, 0.4)]
+    far += (1.2, 0.0)
+    np.testing.assert_allclose(cg.gaps(np.stack([near, far]), member), [0.5, 1.2])
+    # a step of one pixel brings the second within 0.2 px, and leaves the first where it is
+    np.testing.assert_allclose(cg.shifted_gaps(np.stack([near, far]), member), [0.5, 0.2])
+
+
+def test_members_that_share_their_shifts_keep_their_own_midpoints() -> None:
     data = straight()
-    track = data["pixels"][0].copy()
-    track[3] += (0.3, 0.4)
-    np.testing.assert_allclose(cg.gaps(data["pixels"], track), [0.5])
+    track = data["pixels"][0]
+    pixels = np.stack([track, track + (4.0, 0.0), track + (4.0, 0.0)])
+    np.testing.assert_allclose(cg.member_paths(data, pixels), pixels)
+    np.testing.assert_allclose(cg.responses(data, pixels[1:2] + (0.5, 0.0), pixels), [np.exp(-0.25 / 2.56)])
 
 
 def test_the_response_takes_up_a_steady_offset_of_one_pixel_and_no_more() -> None:
@@ -51,6 +62,20 @@ def test_the_thinned_read_leaves_out_the_members_within_the_gap(tmp_path: Path, 
         far = np.abs(0.1 * np.arange(30) - 0.1 * int(row[0]))
         equal(int(row[4]), int((far >= float(row[3]) - 1e-12).sum()))
         equal(float(row[7]), float(row[4]))
+        np.testing.assert_allclose(float(row[5]), far[far >= float(row[3]) - 1e-12].min(), atol=1e-9)
+
+
+def test_one_set_of_maps_reads_any_part_of_the_family(monkeypatch: Any) -> None:
+    size = (60, 60)
+    maps = [(np.full(size, 1.0), [0]), (np.full(size, 3.0), [1, 2])]
+    maps[1][0][30, 31] = 9.0
+    centers = np.array([[30, 30], [30, 30], [31, 30]])
+    monkeypatch.setattr(cg.cross, "trial_scores", lambda *_: (maps, None, [m for _, m in maps], centers, size))
+    monkeypatch.setattr(cg.cross, "forced_map", lambda z: z)
+    monkeypatch.setattr(cg.cross, "bundle_exclusion", lambda *_: 5)
+    held = cg.score_maps({}, np.zeros(1))
+    scores = [held.read(np.array(keep, dtype=bool), (0, 0))[0] for keep in ((1, 1, 1), (1, 1, 0), (1, 0, 0))]
+    equal(scores, [9.0, 3.0, 1.0])
 
 
 def test_the_retained_summary_follows_from_its_tables_and_a_missing_value_is_refused(tmp_path: Path) -> None:
@@ -63,3 +88,20 @@ def test_the_retained_summary_follows_from_its_tables_and_a_missing_value_is_ref
     broken.write_text("\n".join([lines[0], lines[1].rsplit("\t", 1)[0] + "\tnan", *lines[2:]]) + "\n")
     with pytest.raises(ValueError, match="does not hold"):
         cg.report(tmp_path)
+
+
+def test_the_report_gives_gains_and_the_spread_over_places(tmp_path: Path) -> None:
+    held = ROOT / "docs/evidence/tess-tglc-star-model/blind-s19-cam3-ccd2/family-gaps"
+    for path in held.glob("*.tsv"):
+        (tmp_path / path.name).write_text(path.read_text())
+    places = cg.cross.INJECT_PLACES
+    base = "".join(f"{x}\t{y}\t1.0\n" for x, y in places)
+    (tmp_path / "envelope-places.tsv").write_text("dx\tdy\tscore\n" + base)
+    # a body between members gains 1 where one on a member gains 2, and the first 4 of 16 places find it
+    row = "{}\t{}\t0\t0.200\t2.0\t{}\t3.0\t0.001\n"
+    rows = "".join(row.format(*places[k % 16], 0.001 if k % 16 < 4 else 0.5) for k in range(48))
+    head = "dx\tdy\tmember\tgap_px\tscore_between\tp_between\tscore_member\tp_member\n"
+    (tmp_path / "envelope-bodies-0.5.tsv").write_text(head + rows)
+    (line,) = [t for t in cg.report(tmp_path).splitlines() if t.startswith("bodies-0.5:")]
+    wanted = "summed gain between over on members 0.500, found 12 and 48 of 48, rate over places 0.25"
+    equal(wanted in line and line.endswith("a standard error of 0.11"), True)

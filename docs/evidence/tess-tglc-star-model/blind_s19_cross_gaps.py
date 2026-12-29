@@ -16,11 +16,12 @@ read. A trial that stands d px from a body of sigma 0.8 px keeps exp(-d^2 / 2.56
 over the bins, the largest over the family's shift sequences and the 3 x 3 pixels about each midpoint. `bodies` injects
 the first 48 of those orbits into the sector 20 cutout, three at each registered place, and beside each the nearest
 member's track at the same place and flux. `thinned` injects 16 members of a stand-in and reads each with the family
-that is left once every member within a gap of 0.25, 0.5, 0.75 or 1 px is removed. `bodies --tail` takes the drawn
-orbits at least 0.5 px from every member, and `places` reads the registered places without a body, so that a gain, the score a
-body adds, can be formed. `shifted` repeats `thinned` on 16 other members, removes a member if any of its 3 x 3 pixel
-steps lies within the gap, and keeps the normalization of the whole family. The record is
-PREDICTIONS-blind-s19-cross-gaps.md.
+that is left once every member within a gap of 0.25, 0.5, 0.75 or 1 px is removed.
+
+`bodies --tail` takes the drawn orbits at least 0.5 px from every member. `places` reads the registered places without
+a body, so that a gain, the score that a body adds, can be formed. `shifted` repeats `thinned` on 16 other members,
+removes a member if any of its 3 x 3 pixel steps lies within the gap, and keeps the normalization of the whole family.
+The record is PREDICTIONS-blind-s19-cross-gaps.md.
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ FLUXES = (0.26, 0.4, 0.5, 0.6, 0.7, 0.8)
 THIN_FLUX = 0.5
 GAPS = (0.0, 0.25, 0.5, 0.75, 1.0)
 ORBITS, BODIES = 3000, 48
-TAIL_PX = 0.5
+TAIL_PX, TAIL = 0.5, 34  # the drawn orbits at least TAIL_PX from every member, and their count under the record's seed
 STEPS = [np.array([x, y]) for x in (-1, 0, 1) for y in (-1, 0, 1)]
 
 
@@ -55,27 +56,30 @@ def gaps(pixels: np.ndarray, track: np.ndarray) -> np.ndarray:
     return np.linalg.norm(pixels - track, axis=2).max(axis=1)
 
 
-def paths(data: dict, pixels: np.ndarray) -> np.ndarray:
-    """The integer tracks that the read stacks: every shift sequence about every midpoint pixel of its members."""
+def member_paths(data: dict, pixels: np.ndarray) -> np.ndarray:
+    """The whole pixels that the read stacks for each member: its shifts about its midpoint pixel."""
     times = data["times"]
     shifts, members_of, reference, _ = cross.build_trials(pixels, times, times, 0.5 * (times[0] + times[-1]))
-    held = zip(shifts, members_of, strict=True)
-    return np.concatenate([np.unique(np.rint(reference[m]), axis=0)[:, None] + s for s, m in held])
+    out = np.full(pixels.shape, np.nan)
+    for shift, members in zip(shifts, members_of, strict=True):
+        out[members] = np.rint(reference[members])[:, None] + shift
+    return out
+
+
+def kept(off: np.ndarray) -> np.ndarray:
+    """The share of a perfect match that is left at these offsets (..., bins, 2) of a trial from a body."""
+    return np.exp(-(off**2).sum(axis=-1) / (4.0 * cross.SIGMA_PX**2)).mean(axis=-1)
 
 
 def _response(item: tuple[np.ndarray, np.ndarray]) -> list[float]:
     bodies, path = item
-    scale = 4.0 * cross.SIGMA_PX**2
-    out = []
-    for body in bodies:
-        off = body - path
-        out.append(max(np.exp(-((off - s) ** 2).sum(axis=2) / scale).mean(axis=1).max() for s in STEPS))
-    return out
+    return [max(kept(body - path - s).max() for s in STEPS) for body in bodies]
 
 
 def responses(data: dict, bodies: np.ndarray, pixels: np.ndarray | None = None) -> np.ndarray:
     """The share of its score that the read keeps for each body, from the tracks alone."""
-    path = paths(data, data["pixels"] if pixels is None else pixels)
+    every = member_paths(data, data["pixels"] if pixels is None else pixels)
+    path = np.unique(every[np.isfinite(every).all(axis=(1, 2))], axis=0)
     items = [(bodies[k : k + 100], path) for k in range(0, len(bodies), 100)]
     return np.concatenate(parallel.ordered_map(_response, items, min_items=4))
 
@@ -117,13 +121,15 @@ def table(path: Path, head: str, rows: list[tuple[Any, ...]]) -> None:
 
 def tracks_cmd(root: Path, binned: Path, out: Path, seed: int) -> None:
     data, drawn = envelope(root, binned, seed)
-    rows = []
+    pixels, path = data["pixels"], member_paths(data, data["pixels"])
+    on_member, rows = responses(data, pixels), []
     for body, own in zip(drawn, responses(data, drawn), strict=True):
-        gap = gaps(data["pixels"], body)
-        rows.append((f"{gap.min():.3f}", f"{own:.4f}", int(gap.argmin())))
-    on_member = responses(data, data["pixels"])
-    full = [(g, r, m, f"{on_member[m]:.4f}") for g, r, m in rows]
-    table(out / "envelope-tracks.tsv", "gap_px\tresponse\tmember\tresponse_member", full)
+        gap = gaps(pixels, body)
+        m = int(gap.argmin())
+        shares = (own, on_member[m], kept(body - pixels[m]), kept(body - path[m]))
+        rows.append((f"{gap[m]:.3f}", m, *(f"{s:.4f}" for s in shares)))
+    head = "gap_px\tmember\tresponse\tresponse_member\tresponse_unrounded\tresponse_nearest_path"
+    table(out / "envelope-tracks.tsv", head, rows)
 
 
 def bodies_cmd(root: Path, binned: Path, out: Path, flux: float, seed: int, tail: bool = False) -> None:
@@ -225,26 +231,57 @@ def report(out: Path) -> str:
         f"tracks: {ORBITS} orbits, gap {spread(t['gap_px'])} px, largest {t['gap_px'].max():.3f}",
         f"tracks: response over that of the nearest member {spread(ratio)}, least {ratio.min():.3f}",
     ]
+    for name, pick in (("all", t["gap_px"] > 0), (f"at least {TAIL_PX} px", t["gap_px"] >= TAIL_PX)):
+        s = {k: v[pick] for k, v in t.items()}
+        lines.append(
+            f"tracks, {name}: formula at the gap {np.median(np.exp(-(s['gap_px'] ** 2) / 2.56)):.3f}, "
+            f"the unrounded nearest member {np.median(s['response_unrounded']):.3f}, "
+            f"a body on a member {np.median(s['response_member']):.3f}, and over that "
+            f"the path of the nearest member {np.median(s['response_nearest_path'] / s['response_member']):.3f} "
+            f"and the whole read {np.median(s['response'] / s['response_member']):.3f} (medians of {pick.sum()})"
+        )
     for flux in FLUXES:
         b = rows(f"envelope-bodies-{flux:g}.tsv", BODIES)
-        found = [int((b[k] <= cross.ALPHA).sum()) for k in ("p_between", "p_member")]
         pairs = spread(b["score_between"] / b["score_member"])
         lines.append(
             f"bodies, {flux:.2f} e/s: score between over score on the member {pairs}, "
-            f"summed scores {b['score_between'].sum() / b['score_member'].sum():.3f}, "
-            f"found {found[0]} between and {found[1]} on members of {BODIES}"
+            f"summed scores {b['score_between'].sum() / b['score_member'].sum():.3f}"
         )
-    held = [rows(f"{n}-thinned-{THIN_FLUX:g}.tsv", len(GAPS) * len(cross.INJECT_PLACES)) for n in STANDINS]
-    joined = {k: np.concatenate([h[k] for h in held]).reshape(-1, len(GAPS)) for k in held[0]}
-    for j, least in enumerate(GAPS):
-        near = joined["nearest_px"][:, j]
+    plain = rows("envelope-places.tsv", len(cross.INJECT_PLACES))
+    without = dict(zip(zip(plain["dx"], plain["dy"], strict=True), plain["score"], strict=True))
+    for name, count in [(f"bodies-{f:g}", BODIES) for f in FLUXES] + [(f"tail-{THIN_FLUX:g}", TAIL)]:
+        b = rows(f"envelope-{name}.tsv", count)
+        base = np.array([without[k] for k in zip(b["dx"], b["dy"], strict=True)])
+        between, member = ((b[k] - base).sum() for k in ("score_between", "score_member"))
+        found = [int((b[k] <= cross.ALPHA).sum()) for k in ("p_between", "p_member")]
+        # three bodies share a place, so the spread among the places, not that among the bodies, is the error of a rate
+        ranks = zip(b["dx"], b["dy"], b["p_between"], strict=True)
+        at: dict[tuple[float, float], list[bool]] = {}
+        for x, y, p in ranks:
+            at.setdefault((x, y), []).append(bool(p <= cross.ALPHA))
+        rates = [np.mean(v) for v in at.values()]
+        error = np.std(rates, ddof=1) / len(rates) ** 0.5
         lines.append(
-            f"thinned to {least:.2f} px: nearest {spread(near)} px, "
-            f"score over the full family's {spread(joined['score'][:, j] / joined['score'][:, 0])}, "
-            f"from the tracks {spread(joined['response'][:, j] / joined['response'][:, 0])}, "
-            f"formula at that gap {spread(np.exp(-(near**2) / 2.56))}, "
-            f"found {(joined['p'][:, j] <= cross.ALPHA).sum()} of {len(near)}"
+            f"{name}: gap {spread(b['gap_px'])} px, summed gain between over on members {between / member:.3f}, "
+            f"found {found[0]} and {found[1]} of {count}, "
+            f"rate over places {np.mean(rates):.2f} with a standard error of {error:.2f}"
         )
+    for arm in ("thinned", "shifted"):
+        held = [rows(f"{n}-{arm}-{THIN_FLUX:g}.tsv", len(GAPS) * len(cross.INJECT_PLACES)) for n in STANDINS]
+        joined = {k: np.concatenate([h[k] for h in held]).reshape(-1, len(GAPS)) for k in held[0]}
+        for j, least in enumerate(GAPS):
+            near = joined["nearest_px"][:, j]
+            text = (
+                f"{arm} to {least:.2f} px: nearest {spread(near)} px, "
+                f"score over the full family's {spread(joined['score'][:, j] / joined['score'][:, 0])}, "
+                f"from the tracks {spread(joined['response'][:, j] / joined['response'][:, 0])}, "
+                f"formula at that gap {spread(np.exp(-(near**2) / 2.56))}, "
+                f"found {(joined['p'][:, j] <= cross.ALPHA).sum()} of {len(near)}"
+            )
+            if arm == "shifted":
+                gain = (joined["score"] - joined["score_without"]).sum(axis=0)
+                text += f", summed gain over the full family's {gain[j] / gain[0]:.3f}"
+            lines.append(text)
     return "\n".join(lines) + "\n"
 
 

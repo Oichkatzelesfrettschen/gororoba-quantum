@@ -108,7 +108,8 @@ Recovered of 16 at p at or below 0.01.
   is not tracked; `mask.json` holds the masked rows and totals alone.
 - No control separates the mask's action on the modes from its action on a track: a mask of the pixels outside
   the tracks' columns alone, or a mask applied after the modes are fitted, was not run.
-- The injections follow members' exact tracks; a body between members stays unmeasured. One mask was read.
+- The injections follow members' exact tracks; a body between members was measured on the unmasked
+  cutout alone, [without a loss](blind-s19-cross-gaps-results.md). One mask was read.
 
 ## State of the peak
 
