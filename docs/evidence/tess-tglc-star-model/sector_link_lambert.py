@@ -106,6 +106,26 @@ def at_best(task: tuple[np.ndarray, np.ndarray, str]) -> np.ndarray:
     return np.stack(out, 1)
 
 
+def trial_arcs(other: str) -> list[str]:
+    """How far each velocity ends from the second place, on the starts of the linker for every 230th same-body pair,
+    over the length of the arc."""
+    u = control.pair_sets(other)[0]["same body"][0][:: 10 * STRIDE]
+    both = (control.sectors()["19"], control.sectors()[other])
+    starts = sector_link.ladder()
+    x = np.broadcast_to(starts, (len(u), *starts.shape))
+    r1, own, r2, _, near, far = sector_link.orbit(x, np.broadcast_to(u[:, None], (*x.shape[:2], 2, 3)), both)
+    gone = both[1].times[both[1].middle] - both[0].times[both[0].middle] - (far - near) / sector_link.LIGHT
+    bound = (own * own).sum(-1) < 2 * sector_link.GM / np.linalg.norm(r1, axis=-1)
+    text = []
+    for name, v in (("the linker's", own), ("ADAM Core's", adam(r1, r2, gone))):
+        miss = np.linalg.norm(sector_link.propagate(r1, v, gone)[0] - r2, axis=-1) / np.linalg.norm(r2 - r1, axis=-1)
+        for kind, pick in (("bound", bound), ("unbound", ~bound)):
+            if pick.any():
+                head = f"added: starts of the linker, sector {other}, {kind}, miss of {name} arc"
+                text.append(f"{head}, {(miss[pick] > 1e-6).sum()} above 1e-6\t{pick.sum()}\t{miss[pick].max():.1e}")
+    return text
+
+
 def after() -> list[str]:
     """Two checks added once the first table was read: which solver holds the orbit, and whether both agree where the
     linker ends."""
@@ -124,6 +144,7 @@ def after() -> list[str]:
         back = apart(adam(r, end, dt), OWN(r, end, dt))[near]
         text.append(f"added: those within 1,000 au run backward, {arc:.0f} days\t{near.sum()}\t{back.max():.1e}")
     for other in control.PAIRS:
+        text += trial_arcs(other)
         u, m = (s[::STRIDE] for s in control.pair_sets(other)[0]["same body"])
         tasks = [(u[i : i + 20], m[i : i + 20], other) for i in range(0, len(u), 20)]
         chi = np.concatenate(parallel.ordered_map(at_best, tasks, min_items=2)).T
@@ -187,7 +208,8 @@ def table() -> str:
             tasks = [(u[i : i + 20], m[i : i + 20], other, own) for own in (True, False) for i in range(0, len(u), 20)]
             chi = np.concatenate(parallel.ordered_map(linked, tasks, min_items=2)).reshape(2, -1)
             ours, theirs = chi < control.LEVEL
-            low = chi[:, (chi < 10).any(0) & np.isfinite(chi).all(0)]
+            # a pair that has an orbit with one solver alone counts as an infinite difference
+            low = chi[:, (chi < 10).any(0)]
             most = f"{np.abs(low[0] - low[1]).max():.1e}" if low.size else "none"
             name = f"links, sector {other}, {kind}"
             text.append(f"{name}: {ours.sum()} and {theirs.sum()}, {(ours != theirs).sum()} differ\t{len(u)}\t{most}")

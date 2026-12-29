@@ -109,6 +109,16 @@ def test_the_lambert_step_gives_the_known_orbits_at_the_limits(arc: float) -> No
     equal(bool((second_code.apart(sector_link.lambert(r, end, np.full(len(r), arc)), v) < 1e-10).all()), True)
 
 
+def test_pairs_whose_search_crosses_unbound_arcs_still_link() -> None:
+    # sampled same-body pairs of sector 20 that a step without unbound orbits loses
+    picks = 23 * np.array([114, 167, 298, 309, 331])
+    lines, rates = control.same_body("20")
+    both = (control.sectors()["19"], control.sectors()["20"])
+    with np.errstate(all="ignore"):
+        chi, _ = sector_link.link(lines[picks], rates[picks], control.HAN, both)
+    equal(bool((chi < control.LEVEL).all()), True)
+
+
 @pytest.mark.parametrize("pair", [5980, 7080])
 def test_an_allowed_orbit_beside_a_refused_minimum_is_found(pair: int) -> None:
     # 27 days apart the least chi-square belongs to an orbit the limits refuse, and an allowed one lies under the level
