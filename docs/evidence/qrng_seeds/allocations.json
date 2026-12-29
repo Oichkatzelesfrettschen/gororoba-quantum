@@ -3995,7 +3995,11 @@
    "value": 23275,
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-transpiler",
-   "experiment": "2026-12-29T203030.559833Z"
+   "experiment": "2026-12-29T203030.559833Z",
+   "resubmissions": [
+    "2026-12-29T205827.444328Z"
+   ],
+   "envelope": "results/live/2026-12-29T203030.559833Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
@@ -4003,7 +4007,29 @@
    "value": 41876,
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-simulator",
-   "experiment": "2026-12-29T203030.559833Z"
+   "experiment": "2026-12-29T203030.559833Z",
+   "resubmissions": [
+    "2026-12-29T205827.444328Z"
+   ],
+   "envelope": "results/live/2026-12-29T203030.559833Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 971,
+   "value": 12561,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-29T222839.362336Z",
+   "envelope": "results/live/2026-12-29T222839.362336Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 972,
+   "value": 33294,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-29T222839.362336Z",
+   "envelope": "results/live/2026-12-29T222839.362336Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
@@ -5191,6 +5217,34 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 963,
    "reason": "SEED of tests/test_kernel_cz_phase.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 42465,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 966,
+   "reason": "SEED of docs/evidence/kingston-cz-phase/unused.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 7691,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 968,
+   "reason": "ORDER_SEED of gororoba_quantum/kernel_cz_growth.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 65270,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 969,
+   "reason": "SIM_SEED of scripts/kernel_cz_growth_rule.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 56849,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 970,
+   "reason": "SEED of tests/test_kernel_cz_growth.py, named there by draw and index, which the literal scan does not key"
   },
   {
    "path": "docs/evidence/qrng_seeds/code-references.md",

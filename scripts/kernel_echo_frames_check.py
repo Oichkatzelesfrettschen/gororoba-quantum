@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_echo_frames_rule as rule  # noqa: E402
 
+import kernel_cz_growth  # noqa: E402
 import kernel_cz_phase  # noqa: E402
 import kernel_echo_frames  # noqa: E402
 import kernel_label_shifts  # noqa: E402
@@ -35,7 +36,8 @@ OPENING_SECONDS, SHOT_SECONDS = 2.1, 9.2e-6
 WRONG = 0.08  # greatest calibrated share of wrong readings of a bit; the rule excludes a placement at 0.10
 Gate = tuple[str, tuple[int, ...]]
 FAMILIES: dict[str, Any] = {
-    m.FAMILY: m for m in (kernel_echo_frames, kernel_label_shifts, kernel_phase_correction, kernel_cz_phase)
+    m.FAMILY: m
+    for m in (kernel_echo_frames, kernel_label_shifts, kernel_phase_correction, kernel_cz_phase, kernel_cz_growth)
 }
 
 
@@ -75,7 +77,7 @@ def failures(
     assignments = groups[0]["tile_template"]["assignments"]
     layouts = [row["initial_layout"] for row in assignments]
     # The analysis reads the replicas, this check the assignments of the template.
-    if [row["initial_layout"] for row in groups[0].get("replicas", assignments)] != layouts:
+    if [row["initial_layout"] for row in groups[0].get("replicas", [])] != layouts:
         found.append("the replicas lie elsewhere than the template")
     if policy.get("pub_shots"):
         found.append("some circuits have their own number of shots")

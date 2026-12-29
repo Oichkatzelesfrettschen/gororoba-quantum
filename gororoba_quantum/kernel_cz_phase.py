@@ -128,18 +128,31 @@ def placed(layouts: Sequence[Sequence[int]]) -> list[int] | None:
     return [found[center][0] for center in SITES]
 
 
-def steps_of(circuit: QuantumCircuit, qubit: int) -> list[tuple[str, int, float]]:
-    """What one qubit plays: name, number of qubits, and the angle of an rz or the length of a delay."""
-    return [
-        (s.operation.name, len(s.qubits), round(float(s.operation.params[0]), 9) if s.operation.params else 0.0)
-        for s in circuit.data
-        if s.operation.name not in ("barrier", "measure") and qubit in {circuit.find_bit(q).index for q in s.qubits}
-    ]
+def steps_of(circuit: QuantumCircuit, wires: Sequence[int], wire: int) -> list[tuple[str, tuple[int, ...], float, str]]:
+    """What the qubit wires[wire] plays: name, partners by wire, angle or length, and unit; barriers once in a row."""
+    at = {q: n for n, q in enumerate(wires)}
+    steps: list[tuple[str, tuple[int, ...], float, str]] = []
+    for s in circuit.data:
+        touched = [circuit.find_bit(q).index for q in s.qubits]
+        if s.operation.name == "measure" or wires[wire] not in touched:
+            continue
+        if s.operation.name == "barrier":
+            step: tuple[str, tuple[int, ...], float, str] = ("barrier", (), 0.0, "")
+            if steps and steps[-1] == step:
+                continue
+        else:
+            partners = tuple(sorted(at.get(q, -1) for q in touched if q != wires[wire]))
+            size = round(float(s.operation.params[0]), 9) if s.operation.params else 0.0
+            step = (s.operation.name, partners, size, s.operation.unit if s.operation.name == "delay" else "")
+        steps.append(step)
+    return steps
 
 
-def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
-    """Every qubit of every placement plays, gate by gate, what the case writes for its wire."""
-    found, by_name, source = [], {c.name: c for c in compiled}, {c.name: c for c in design()}
+def played_otherwise(
+    record: dict[str, Any], compiled: Sequence[QuantumCircuit], case: Sequence[QuantumCircuit]
+) -> list[str]:
+    """Every qubit of every placement plays, gate by gate, what the case writes for its wire; no other qubit plays."""
+    found, by_name, source = [], {c.name: c for c in compiled}, {c.name: c for c in case}
     layouts = [row["initial_layout"] for row in record["groups"][0]["tile_template"]["assignments"]]
     for pub in record["execution_pubs"]:
         member, circuit = pub["components"][0]["member"], by_name.get(pub["name"])
@@ -156,14 +169,18 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
         }
         for layout in layouts:
             bits = [read.get(q, -1) for q in layout]
-            if bits[0] < 0 or bits != list(range(bits[0], bits[0] + WIRES)):
+            if bits[0] < 0 or bits != list(range(bits[0], bits[0] + len(layout))):
                 found.append(f"{member}: {layout} is read into the bits {bits}")
             found += [
                 f"{member}: qubit {qubit} plays other gates than wire {wire} of the case"
                 for wire, qubit in enumerate(layout)
-                if steps_of(circuit, qubit) != steps_of(source[member], wire)
+                if steps_of(circuit, layout, wire) != steps_of(source[member], range(len(layout)), wire)
             ]
     return found
+
+
+def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
+    return played_otherwise(record, compiled, design())
 
 
 def exposure_holds(args: Any) -> bool:

@@ -129,6 +129,17 @@ def test_the_compiled_check_refuses_another_gate_angle_or_coupler() -> None:
         require(bool(family.compiled_failures(record, compiled(change))), f"another {change}")
 
 
+def test_a_small_simulation_gives_each_case_its_verdict() -> None:
+    cases = rule.simulate(trials=3)["cases"]
+    for label, verdict in (
+        ("lead, +0.12", "found"),
+        ("no phase", "absent"),
+        ("a cz that turns too far by 0.24", "mixed"),
+    ):
+        require(cases[label]["verdicts"] == {verdict: 1.0}, f"{label}: {cases[label]}")
+
+
+@pytest.mark.audit
 def test_the_simulation_record_is_recomputed() -> None:
     path = ROOT / "docs/evidence/kingston-cz-phase/simulation.json"
     require(json.loads(path.read_text(encoding="utf-8")) == rule.simulate(), "simulation.json differs")
