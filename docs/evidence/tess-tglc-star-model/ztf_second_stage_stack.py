@@ -72,8 +72,8 @@ def once_a_time(function: Any) -> Any:
 def path(self: Any, state: Any, times: Any, observer: np.ndarray, plain: Any = stack.Geometry.path) -> np.ndarray:
     """Geometry.path for one orbit or a table of them, [orbit, time, axis]; the same arithmetic in the same order.
 
-    Least of nine runs on a Ryzen 5 5600X3D for 1,827 orbits at 323 times: 0.05 s, and 0.07 s one orbit at a time. A warm
-    pool of processes takes 0.4 s for 1,395 orbits, most of it spent on moving the arrays."""
+    Least of nine runs on a Ryzen 5 5600X3D for 1,827 orbits at 323 times: 0.05 s, and 0.07 s one orbit at a time. A
+    warm pool of processes takes 0.4 s for 1,395 orbits, most of it spent on moving the arrays."""
     if np.ndim(state) == 1:
         alone: np.ndarray = plain(self, state, times, observer)
         return alone
