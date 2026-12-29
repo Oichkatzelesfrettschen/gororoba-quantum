@@ -55,3 +55,17 @@ a systemic velocity of -240 km/s. The eight controls agreed all the same, becaus
 |---|---|---|
 | W-5 | the eight controls stay within 15 degrees of the map gas axis | any outside |
 | W-6 | none of the three gives a T | any T |
+
+## Amendment: night-sky lines, and [O III] as a second line
+
+Seen before this amendment: the repaired H-alpha run (W-5 and W-6 hold), and the spectra of the three around H-alpha summed over inner and outer spaxels. In 10213-6102 the excess lies at 6973 and 6981 Å, where the noise is raised 1.4 and
+1.7 times, and is as strong in the outer spaxels as in the inner ones. That is residual night-sky emission. No [O III] spectrum of the three was read; the count of spaxels with [O III] at three times its error is known
+(50 in 10217-1902).
+
+The script now counts, for each galaxy, the spaxels above the H-alpha cut whose velocity falls on a channel with noise raised by 15 percent or more. It also runs the same fit on [O III] 5008 and 4960.
+
+| ID | Predicted | Against it |
+|---|---|---|
+| W-7 | 40 percent or more of the H-alpha spaxels of 10213-6102 lie on sky lines, against the share of raised channels | less than 40 percent, or no more than twice the share of raised channels |
+| W-8 | [O III] gives the map gas axis within 15 degrees on 6 or more of 8 controls | fewer; the [O III] verdicts are then not used |
+| W-9 | [O III] leaves all three undecided | a T or a D |

@@ -30,6 +30,12 @@ SHORT = ("10213-6102", "10215-6101", "10217-1902")
 CUBE = "manga-{}-LOGCUBE-SPX-MILESHC-MASTARSSP.fits.gz"
 C_KMS = 299792.458
 HALPHA, NII, NII_WEAK = 6564.608, 6585.27, 6549.86  # vacuum, Angstrom
+OIII, OIII_WEAK = 5008.24, 4960.295
+# The first line sets the velocity scale; each group of lines shares one free flux at fixed ratios.
+TRACERS = {
+    "halpha": (((HALPHA, 1.0),), ((NII, 1.0), (NII_WEAK, 1.0 / 2.96))),
+    "oiii": (((OIII, 1.0), (OIII_WEAK, 1.0 / 2.98)),),
+}
 WEDGES = 8
 CENTER_CUT = 1.25  # arcsec, half the beam
 WINDOW_KMS = 2600.0
@@ -42,22 +48,24 @@ DETECT = 25.0  # chi-square gained by the rotation, two parameters
 WEDGE_DETECT = 9.0  # chi-square gained by the lines of one wedge
 SIDE_DEG = 60.0  # emission within this angle of either end of the axis
 FIT_MAX = 2.0  # chi-square per channel of a fit that describes the spectra
+SKY_WINDOW_KMS = 700.0
+SKY_NOISE = 1.15
 INTERVAL = 3.84
 CONTROLS = 8
 
 
 def wedge_spectra(
-    path: Path, east: np.ndarray, north: np.ndarray, z: float
+    path: Path, east: np.ndarray, north: np.ndarray, z: float, tracer: str = "halpha"
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Rest-frame velocity from H-alpha, summed line spectra and their errors by wedge."""
+    """Rest-frame velocity from the first line, summed line spectra and their errors by wedge."""
     from astropy.io import fits
 
     with fits.open(path, memmap=False) as hdul:
         wave = hdul["WAVE"].data.astype(float)
-        speed = C_KMS * (wave / (1.0 + z) / HALPHA - 1.0)
+        speed = C_KMS * (wave / (1.0 + z) / TRACERS[tracer][0][0][0] - 1.0)
         near = np.abs(speed) <= WINDOW_KMS
         flux, ivar, stars = (hdul[k].data[near].astype(float) for k in ("FLUX", "IVAR", "STELLAR"))
-        # STELLAR_MASK flags the channels of the emission lines, which the starlight fit left out; the model holds there.
+        # STELLAR_MASK flags the channels of the emission lines, left out of the starlight fit; the model holds there.
         # A spaxel without a fit has a model of zero.
     speed = speed[near]
     good = (ivar > 0) & np.isfinite(flux)
@@ -68,7 +76,9 @@ def wedge_spectra(
     angle = np.degrees(np.arctan2(east, north)) % 360.0
     wedge = (np.round(angle / (360.0 / WEDGES)).astype(int)) % WEDGES
     spectra, errors = [], []
-    quiet = np.min([np.abs(speed - C_KMS * (line / HALPHA - 1.0)) for line in (HALPHA, NII, NII_WEAK)], 0) > LINE_KMS
+    first = TRACERS[tracer][0][0][0]
+    lines = [line for group in TRACERS[tracer] for line, _ in group]
+    quiet = np.min([np.abs(speed - C_KMS * (line / first - 1.0)) for line in lines], 0) > LINE_KMS
     for k in range(WEDGES):
         w = np.where(wedge == k, weight, 0.0) * good
         total = w.sum((1, 2))
@@ -83,34 +93,34 @@ def wedge_spectra(
 
 
 def loss_table(
-    speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray, width: float
+    speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray, width: float, tracer: str = "halpha"
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Chi-square of every wedge at each trial velocity of its line, fluxes and continuum solved exactly."""
+    """Chi-square of every wedge at each trial velocity of its lines, fluxes and continuum solved exactly."""
+    from scipy.optimize import nnls
+
     trials = np.arange(CENTERS[0] - SPEEDS[-1], CENTERS[-1] + SPEEDS[-1] + 1.0, 10.0)
-    ratio = NII / HALPHA
-    weak = NII_WEAK / HALPHA
+    first = TRACERS[tracer][0][0][0]
     table = np.empty((WEDGES, len(trials)))
+    level = [np.ones_like(speed), speed / WINDOW_KMS]
     for j, v in enumerate(trials):
-        lines = [np.exp(-0.5 * ((speed - (C_KMS * (r - 1.0) + r * v)) / (r * width)) ** 2) for r in (1.0, ratio, weak)]
-        shapes = np.stack([lines[0], lines[1] + lines[2] / 2.96, np.ones_like(speed), speed / WINDOW_KMS], 1)
+        shapes = [
+            sum(
+                share
+                * np.exp(
+                    -0.5 * ((speed - (C_KMS * (line / first - 1.0) + line / first * v)) / (line / first * width)) ** 2
+                )
+                for line, share in group
+            )
+            for group in TRACERS[tracer]
+        ]
+        # Emission alone: the line fluxes are nonnegative and the continuum has either sign.
+        design = np.stack([*shapes, *level, *(-c for c in level)], 1)
         for k in range(WEDGES):
-            design = shapes / errors[k][:, None]
-            data = spectra[k] / errors[k]
-            solved, *_ = np.linalg.lstsq(design, data, rcond=None)
-            if (solved[:2] < 0).any():
-                # Emission alone: a negative line leaves the model.
-                keep = np.array([solved[0] > 0, solved[1] > 0, True, True])
-                part, *_ = np.linalg.lstsq(design[:, keep], data, rcond=None)
-                if (part[: int(keep[:2].sum())] < 0).any():
-                    keep[:2] = False
-                    part, *_ = np.linalg.lstsq(design[:, keep], data, rcond=None)
-                solved = np.zeros(4)
-                solved[keep] = part
-            table[k, j] = float(((data - design @ solved) ** 2).sum())
+            table[k, j] = nnls(design / errors[k][:, None], spectra[k] / errors[k])[1] ** 2
     return trials, table
 
 
-def rotation(speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray) -> dict[str, Any]:
+def rotation(speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray, tracer: str = "halpha") -> dict[str, Any]:
     """The axis of largest likelihood, its interval and the gain over a line without rotation."""
     angles = np.arange(WEDGES) * 360.0 / WEDGES
     best: dict[str, Any] = {"chi2": np.inf}
@@ -118,7 +128,7 @@ def rotation(speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray) -> dict
     still = np.inf
     free = np.full(WEDGES, np.inf)
     for width in WIDTHS:
-        trials, table = loss_table(speed, spectra, errors, width)
+        trials, table = loss_table(speed, spectra, errors, width, tracer)
         free = np.minimum(free, table.min(1))
         for i, axis in enumerate(AXES):
             lean = np.cos(np.radians(angles - axis))
@@ -176,17 +186,41 @@ def decide(gas: dict[str, Any], stars: dict[str, Any]) -> dict[str, Any]:
     return {**out, "verdict": "undecided", "why": "the interval holds 30 degrees"}
 
 
-def galaxy(item: tuple[dict[str, Any], Path, bool]) -> dict[str, Any]:
-    entry, cubes, unseal = item
+def sky_share(path: Path, maps: dict[str, Any], z: float) -> dict[str, float]:
+    """How many of the spaxels above the H-alpha cut have their line on a night-sky line, where the noise is raised."""
+    from astropy.io import fits
+
+    with fits.open(path, memmap=False) as hdul:
+        wave, ivar = hdul["WAVE"].data.astype(float), hdul["IVAR"].data.astype(float)
+    speed = C_KMS * (wave / (1.0 + z) / HALPHA - 1.0)
+    near = np.abs(speed) <= SKY_WINDOW_KMS
+    covered = (ivar > 0).mean(0) > 0.9
+    noise = np.median(1.0 / np.sqrt(np.where(ivar[near] > 0, ivar[near], np.nan))[:, covered], 1)
+    raised = noise > SKY_NOISE * np.median(noise)
+    velocity = maps["gas"]["velocity"][~maps["gas"]["mask"]]
+    velocity = velocity[np.abs(velocity) <= SKY_WINDOW_KMS]
+    on_sky = raised[np.argmin(np.abs(speed[near][None] - velocity[:, None]), 1)]
+    return {"spaxels": len(velocity), "on_sky_lines": float(on_sky.mean()), "channels_raised": float(raised.mean())}
+
+
+def galaxy(item: tuple[dict[str, Any], Path, bool, str]) -> dict[str, Any]:
+    entry, cubes, unseal, tracer = item
     name = entry["plateifu"]
     maps = ka.read_fields(name, entry["file"], unseal)
     where = (maps["east"], maps["north"], sf.REAL_BEAM_FWHM)
     fields = {
         k: ka.axis_of_field(maps[k]["velocity"], maps[k]["mask"], maps[k]["sigma"], *where) for k in ("stellar", "gas")
     }
-    gas = rotation(*wedge_spectra(cubes / CUBE.format(name), maps["east"], maps["north"], redshift(entry)))
+    path, z = cubes / CUBE.format(name), redshift(entry)
+    gas = rotation(*wedge_spectra(path, maps["east"], maps["north"], z, tracer), tracer)
     kept = {k: {key: f.get(key) for key in ("pa_deg", "spread_deg", "failed", "short")} for k, f in fields.items()}
-    found = {"plateifu": name, "map_axes": kept, "spectra": gas, **decide(gas, fields["stellar"])}
+    found = {
+        "plateifu": name,
+        "map_axes": kept,
+        "spectra": gas,
+        "sky": sky_share(path, maps, z),
+        **decide(gas, fields["stellar"]),
+    }
     if kept["gas"]["pa_deg"] is not None:
         found["from_map_gas_axis_deg"] = ka.turn_between(gas["axis_deg"], kept["gas"]["pa_deg"])
     return found
@@ -216,6 +250,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("group", choices=("controls", "short", "names"))
     parser.add_argument("--cubes", type=Path)
+    parser.add_argument("--tracer", choices=sorted(TRACERS), default="halpha")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     listed = json.loads((HERE / "real_galaxies.json").read_text())["galaxies"]
@@ -223,8 +258,10 @@ def main() -> None:
     if args.group == "names":
         print("\n".join(g["plateifu"] for g in chosen))
         return
-    rows = parallel.ordered_map(galaxy, [(g, args.cubes, args.group == "short") for g in chosen], min_items=2)
-    record = {"group": args.group, "galaxies": rows}
+    rows = parallel.ordered_map(
+        galaxy, [(g, args.cubes, args.group == "short", args.tracer) for g in chosen], min_items=2
+    )
+    record = {"group": args.group, "tracer": args.tracer, "galaxies": rows}
     args.out.write_text(json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     for r in rows:
         s = r["spectra"]
