@@ -165,9 +165,11 @@ installs it into a separate virtual environment; Singular reads stdin even for `
 from `/dev/null`); `GOROROBA_SINGULAR_REQUIRED=1` turns the skip into a failure. A gate that skips ends its output with a
 `skipped:` line and exits 77; `ci/run_gates.py` prints `SKIP`, counts it apart from the passes and lists the
 skipped names, and status 77 from a gate without `requires`, without that line, or under the caller's `REQUIRED`
-variable is a failure. A run that passes no gate and skips at least one exits 77 itself. `verify.py` checks the
-gororoba-open commit named in [ci/open_gororoba.pin](open_gororoba.pin) by hand:
-`ci/fetch_open_gororoba.sh` sparse-checks out the paths it is given, and
+variable is a failure. A run that passes no gate and skips at least one exits 77 itself. `verify.py` checks a
+gororoba-open checkout by hand. [ci/open_gororoba.fetch-pin](open_gororoba.fetch-pin) names the commit to check out:
+`ci/fetch_open_gororoba.sh` sparse-checks out the paths it is given at that commit.
+[ci/open_gororoba.pin](open_gororoba.pin) holds the historical source identity whose digest retained records bind;
+its bytes stay, and the fetch script does not read it.
 `scripts/materialize_gororoba_csv.py` rewrites the git-ignored `data/csv`
 files from the registry records, whose sha256 pins `verify.py` rechecks. A
 pin bump is a reviewed commit. A new contract lands as a test function
