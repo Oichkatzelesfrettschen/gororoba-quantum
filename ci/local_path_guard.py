@@ -2,7 +2,8 @@
 
 A path under /home/NAME/ or /Users/NAME/ names a person's machine and stays out of every commit (AGENTS.md, "Records"),
 as does the Claude scratch root under /tmp/claude-UID; placeholder names that documentation and runners use (user,
-runner, jovyan and the rest of PLACEHOLDERS) pass. trufflehog looks for credentials and never for paths, so this check
+runner, jovyan and the rest of PLACEHOLDERS) pass, and so does a home segment in the path of an http or https address,
+which names a directory of a public server. trufflehog looks for credentials and never for paths, so this check
 carries that rule.
 
 Usage:
@@ -34,6 +35,11 @@ PLACEHOLDERS = frozenset(
 )
 PATTERN = re.compile(r"/home/([A-Za-z_<][A-Za-z0-9._>-]*)/|/Users/([A-Za-z0-9._<>-]+)/|/tmp/claude-[0-9]+")
 GREP = r"/home/[A-Za-z_<][A-Za-z0-9._>-]*/|/Users/[A-Za-z0-9._<>-]+/|/tmp/claude-[0-9]+"  # coarse git grep pass
+# The path of a web address on a named host, where a home segment names a server's directory. The path ends at a space,
+# a quote, a bracket, a list separator, a colon, a query or a fragment. A loopback host serves a person's own machine.
+ADDRESS = re.compile(
+    r"(?i:https?)://(?!(?i:localhost|127\.|0\.0\.0\.0|\[))[^\s/\"'`<>()\[\]{}|,;:?#]+(?::[0-9]+)?/[^\s\"'`<>()\[\]{}|,;:?#]*"
+)
 SUFFIXES = ("*.md", "*.py", "*.sh", "*.yml", "*.yaml", "*.toml", "*.tsv")
 HEAD_BYTES = 8000  # how far git looks for a NUL before it calls a file binary
 GIT = ("git", "-c", "core.fsmonitor=false")  # git starts the command this setting names when it reads the index
@@ -44,12 +50,18 @@ FILE_MODES = ("100644", "100755", "120000")  # a link's blob is its target; a su
 
 
 def hits(text: str) -> Iterator[tuple[int, str]]:
-    """(line number, matched text) of every personal or scratch path in text."""
+    """(line number, matched text) of every personal or scratch path in text, home segments of web addresses aside."""
     for number, line in enumerate(text.split("\n"), start=1):
+        addresses: list[tuple[int, int]] | None = None
         for match in PATTERN.finditer(line):
             name = match.group(1) or match.group(2)
-            if name is not None and name in PLACEHOLDERS:
-                continue
+            if name is not None:
+                if name in PLACEHOLDERS:
+                    continue
+                if addresses is None:
+                    addresses = [found.span() for found in ADDRESS.finditer(line)]
+                if any(start < match.start() and match.end() <= end for start, end in addresses):
+                    continue
             yield number, match.group(0)
 
 

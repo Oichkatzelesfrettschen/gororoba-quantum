@@ -36,6 +36,52 @@ def test_personal_and_scratch_paths_are_flagged_and_placeholders_pass() -> None:
     _expect([n for n, _ in found] == [1, 2, 3, 4, 5, 6], f"wrong lines flagged: {found}")
 
 
+ADDRESS = f"https://archive.example.org{HOME}/alice/notes.pdf"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        ADDRESS,
+        f"title\t{ADDRESS}\tpublic",
+        f"[notes]({ADDRESS}) and '{ADDRESS}'",
+        f"HTTP://archive.example.org:8080/pub{MAC}/bob/x",
+    ],
+)
+def test_a_home_segment_of_a_web_address_passes(line: str) -> None:
+    _expect(list(guard.hits(line)) == [], f"address refused: {line}")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"{ADDRESS} {HOME}/erin/x",
+        f"{HOME}/erin/x {ADDRESS}",
+        f"{ADDRESS}\t{HOME}/erin/x",
+        f"'{ADDRESS}'{HOME}/erin/x",
+        f"[notes]({ADDRESS}){HOME}/erin/x",
+        f"{ADDRESS},{HOME}/erin/x",
+        f"https://archive.example.org:{HOME}/erin/x",
+        f"https://archive.example.org/view?file={HOME}/erin/x",
+        f"https://archive.example.org/view#{HOME}/erin/x",
+        f"file://{HOME}/erin/x",
+        f"https://{HOME}/erin/x",
+        f"http://localhost:8888/lab/tree{HOME}/erin/x",
+        f"http://127.0.0.1:8888/lab/tree{HOME}/erin/x",
+        f"http://[::1]:8888/lab/tree{HOME}/erin/x",
+    ],
+)
+def test_a_local_path_beside_or_behind_an_address_is_flagged(line: str) -> None:
+    found = [match for _, match in guard.hits(line)]
+    _expect(found == [f"{HOME}/erin/"], f"wrong findings: {found}")
+
+
+def test_a_scratch_path_in_an_address_is_flagged() -> None:
+    scratch = "/tmp/" + "claude-1000"
+    found = [match for _, match in guard.hits(f"https://archive.example.org{scratch}/x")]
+    _expect(found == [scratch], f"wrong findings: {found}")
+
+
 def test_tracked_source_text_holds_no_personal_path() -> None:
     found = list(guard.tracked())
     _expect(found == [], f"personal or scratch paths in tracked files: {found[:10]}")
@@ -100,6 +146,15 @@ def test_a_staged_path_is_found_however_the_file_presents_it(
 def test_clean_and_binary_files_pass(repository: Path, data: bytes, attribute: str) -> None:
     found = _staged(repository, data, attribute)
     _expect(found == [], f"false finding: {found}")
+
+
+def test_every_mode_reads_past_an_address_to_the_local_path(repository: Path) -> None:
+    (repository / "row.tsv").write_text(f"a\t{ADDRESS}\nb\t{ADDRESS}\t{HOME}/erin/x\n")
+    _git("add", "-A")
+    want = [f"row.tsv:2: {HOME}/erin/"]
+    for mode, found in (("staged", guard.staged()), ("tracked", guard.tracked()), ("files", guard.files(["row.tsv"]))):
+        got = list(found)
+        _expect(got == want, f"--{mode}: {got}")
 
 
 @pytest.mark.parametrize("setting", ["diff.planted.textconv", "diff.planted.command", "core.fsmonitor"])
