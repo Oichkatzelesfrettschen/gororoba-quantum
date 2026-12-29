@@ -3,7 +3,7 @@
 No image is fetched and no place is scored under this record. It derives the joint false-alarm rate of a TESS
 peak followed by a ZTF stack on its track, measures what the retained tables already say about depth and cost,
 and names the checks that run on retained data before a fetch is asked for. Every number below is recomputed
-from a tracked table unless it is marked exploratory. Checks 2 to 5 have run since:
+from a tracked table unless it is marked exploratory. Checks 1, 2, 3 and 5 and the metadata pass have run since:
 [results](ztf-second-stage-results.md).
 
 ## Mechanism
@@ -179,7 +179,7 @@ Each is exploratory until a prediction record fixes it; none reads a new image.
 
 Two requests, in order, each with its own bound, both to the public ZTF archive at IRSA with no login.
 
-1. **Metadata**, approved by the owner and begun on 2026-12-28. One frame-table query per admitted place, a few
+1. **Metadata**, approved by the owner and run on 2026-12-28: 99 of 119 places are in reach. One frame-table query per admitted place, a few
    hundred rows of text each, and one request that showed that the archive cuts a difference image. The tables
    give the depth of every place by the predictor, and the places ZTF cannot reach are dropped before any image
    is asked for.

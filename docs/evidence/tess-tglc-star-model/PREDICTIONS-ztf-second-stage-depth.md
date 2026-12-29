@@ -100,3 +100,22 @@ place of each CCD with the tracked frame tables of their earlier stacks.
 - The four bars, mean + 6.1 sd of each stack's offset cells, are now lines of `checks.txt`: 9.26, 9.81, 10.21, 10.40.
 - `depth` prints the count under each rule this record has held: the bar 10.4 and 10.2 with the cap, and 9.96 without.
   It exits 1 when the images of a control differ.
+
+## Cutouts sized by date, 2026-12-29T01:01Z
+
+Written before the run. The prices in gigabytes take a cutout sized by the date of its image, and the stack's code reads one
+size. Stage `dated` of [ztf_second_stage_tail.py](ztf_second_stage_tail.py) stacks the first grid of the CCD 3 body again from
+the retained images and lets each image's map see no more pixels than such a cutout holds. No image is requested.
+
+- **C-1.** Over the 80 null cells the new S differs from the tracked one by an sd of at most 0.20, by at most 0.6 in any cell
+  and by at most 0.06 in the mean, and the body reads 12.0 to 12.8 (tracked: 12.29). The limits are those of T-1b: a smaller
+  crop moves the 32 px noise blocks, and nothing else should change. Against: any limit passed. The prices by date would
+  then lose their support, and a request takes the size of one cutout for the whole place, about twice as many bytes.
+
+## Outcome, 2026-12-28T23:58Z
+
+D-1 holds: both controls give the images of their tracked tables. D-2 holds: 99 of 119 places are in reach at the bar of
+10.4 with the cap, 101 at 10.2 and 108 under the first rule. The images behind the counts are in `held-ccd3.tsv.gz` and `held-ccd4.tsv.gz`. [The results](ztf-second-stage-results.md) hold the rest.
+
+C-1 holds, read at 2026-12-29T01:19Z: over the 80 null cells the difference has mean -0.011, sd 0.152 and largest 0.356, and
+the body reads 12.48. The maps reached 334 to 643 arcsec from the path, where the stack reads 645 throughout.
