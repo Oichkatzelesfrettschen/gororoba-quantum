@@ -35,11 +35,13 @@ PLACEHOLDERS = frozenset(
 )
 PATTERN = re.compile(r"/home/([A-Za-z_<][A-Za-z0-9._>-]*)/|/Users/([A-Za-z0-9._<>-]+)/|/tmp/claude-[0-9]+")
 GREP = r"/home/[A-Za-z_<][A-Za-z0-9._>-]*/|/Users/[A-Za-z0-9._<>-]+/|/tmp/claude-[0-9]+"  # coarse git grep pass
-# The path of a web address on a named host, where a home segment names a server's directory. The path ends at a space,
-# a quote, a bracket, a list separator, a colon, a query or a fragment. A loopback host serves a person's own machine.
+# An http or https address on a dotted host name, and its path, where a home segment names a server's directory. It
+# fails closed: the path ends at a space, a quote, a bracket, a backslash, a list separator, a colon, a query or a
+# fragment, and a user name before the host, a numeric host, a bare host and a host of LOCAL_DOMAINS give no address.
 ADDRESS = re.compile(
-    r"(?i:https?)://(?!(?i:localhost|127\.|0\.0\.0\.0|\[))[^\s/\"'`<>()\[\]{}|,;:?#]+(?::[0-9]+)?/[^\s\"'`<>()\[\]{}|,;:?#]*"
+    r"(?i)(?<![\w+./-])https?://(?:[a-z0-9-]+\.)+([a-z][a-z0-9-]*)(?::[0-9]+)?(/[^\s\"'`<>()\[\]{}|\\,;:?#]*)"
 )
+LOCAL_DOMAINS = frozenset({"localhost", "localdomain", "local", "internal", "intranet", "lan", "home", "corp"})
 SUFFIXES = ("*.md", "*.py", "*.sh", "*.yml", "*.yaml", "*.toml", "*.tsv")
 HEAD_BYTES = 8000  # how far git looks for a NUL before it calls a file binary
 GIT = ("git", "-c", "core.fsmonitor=false")  # git starts the command this setting names when it reads the index
@@ -49,18 +51,26 @@ GREP_ROW = re.compile(rb"([^\0]+)\0(\d+)[:\0]([^\n]*)\n")
 FILE_MODES = ("100644", "100755", "120000")  # a link's blob is its target; a submodule and an absent side have no blob
 
 
+def address_paths(line: str) -> Iterator[tuple[int, int]]:
+    """The span of the path of each web address in a line, in order."""
+    for found in ADDRESS.finditer(line):
+        if found.group(1).lower() not in LOCAL_DOMAINS:
+            yield found.span(2)
+
+
 def hits(text: str) -> Iterator[tuple[int, str]]:
     """(line number, matched text) of every personal or scratch path in text, home segments of web addresses aside."""
     for number, line in enumerate(text.split("\n"), start=1):
-        addresses: list[tuple[int, int]] | None = None
+        paths = address_paths(line)
+        path: tuple[int, int] | None = (0, 0)
         for match in PATTERN.finditer(line):
             name = match.group(1) or match.group(2)
             if name is not None:
                 if name in PLACEHOLDERS:
                     continue
-                if addresses is None:
-                    addresses = [found.span() for found in ADDRESS.finditer(line)]
-                if any(start < match.start() and match.end() <= end for start, end in addresses):
+                while path is not None and path[1] < match.end():
+                    path = next(paths, None)
+                if path is not None and path[0] <= match.start():
                     continue
             yield number, match.group(0)
 
