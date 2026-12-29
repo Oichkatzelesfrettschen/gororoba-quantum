@@ -6,8 +6,8 @@
   side_spectra.py short --cubes DIR --out FILE       the three whose H-alpha is too shallow for the maps
   both need MANGA_MAPS_ROOT, the held MaNGA directory
 
-The starlight model of the DAP is taken off every spaxel. The rest is summed with inverse-variance weights in eight wedges
-of 45 degrees. One model fits all eight spectra around H-alpha and [N II]: the line center of a wedge at angle a is
+The starlight model of the DAP is taken off every spaxel. The rest is summed with inverse-variance weights in eight
+wedges of 45 degrees. One model fits all eight spectra around H-alpha and [N II]: the line center of a wedge at angle a is
 v0 + K cos(a - axis), the width is shared, and each wedge has its own line fluxes and continuum. The likelihood over the
 axis gives its interval. Prediction: PREDICTION-side-spectra.md.
 """
@@ -135,7 +135,7 @@ def rotation(speed: np.ndarray, spectra: np.ndarray, errors: np.ndarray) -> dict
         "channels": int(speed.size) * WEDGES,
         "rotation_gain": still - best["chi2"],
         "gain_of_free_velocities": best["chi2"] - free,
-        "interval_half_deg": float(away.max()),
+        "interval_half_deg": max(float(away.max()), float(AXES[1])),
         "profile": [round(float(p - best["chi2"]), 3) for p in profile],
     }
 
@@ -145,6 +145,8 @@ def decide(gas: dict[str, Any], stars: dict[str, Any]) -> dict[str, Any]:
     apart = ka.turn_between(gas["axis_deg"], stars["pa_deg"])
     margin = float(np.hypot(gas["interval_half_deg"], stars["spread_deg"] or 0.0))
     out = {"axis_difference_deg": apart, "margin_deg": margin}
+    if gas["k_kms"] >= SPEEDS[-1]:
+        return {**out, "verdict": "undecided", "why": "the speed of the fit stops at the end of its range"}
     if gas["rotation_gain"] < DETECT:
         return {**out, "verdict": "undecided", "why": "no rotation of the gas is detected"}
     if stars["short"] or stars["failed"]:
@@ -183,7 +185,11 @@ def control_names(listed: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The first CONTROLS open galaxies of the list whose maps give both axes and a D for agreement."""
     record = json.loads((HERE / "line-cut-open.json").read_text())["galaxies"]
     agree = {
-        r["plateifu"] for r in record if r["halpha_cut"]["verdict"] == "D" and not r["halpha_cut"]["gas"]["failed"]
+        r["plateifu"]
+        for r in record
+        if r["halpha_cut"]["verdict"] == "D"
+        and not r["halpha_cut"]["gas"]["failed"]
+        and r["halpha_cut"]["gas"]["pa_deg"] is not None
     }
     return [g for g in listed if g["plateifu"] in agree][:CONTROLS]
 

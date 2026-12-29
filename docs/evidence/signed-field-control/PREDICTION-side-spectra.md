@@ -29,3 +29,13 @@ The first eight open galaxies of the list whose maps give both axes and a D for 
 | W-4 | 10217-1902: no rotation detected, undecided | detected |
 
 This is a second method with its own rule. It does not replace the verdict by the rule of [PREDICTION-disagreeing-disks.md](PREDICTION-disagreeing-disks.md), which asks for deeper H-alpha maps.
+
+## Amendment after the first control run, before any spectrum of the three galaxies was read
+
+- **Two controls miss the stated condition.** The maps of 10213-12701 and 10213-6104 give no gas axis, so nothing can be compared. The code chose them because their stellar field alone settles the map verdict. The next
+  two galaxies of the list that give both axes take their place.
+- **What the first run read.** On the six valid controls the spectra give the map gas axis within 8 degrees (0 to 8), and no T.
+- **A fit at the end of its speed range is no detection.** 10213-12701 gains 45 in chi-square with K = 400 km/s, the largest speed tried. Such a fit now reads undecided. The gain of 25 stays the bar.
+- **The interval is at least one step of the axis grid,** 5 degrees; bright controls read 0 before.
+
+W-1 is counted on the eight valid controls. W-2 to W-4 stay.
