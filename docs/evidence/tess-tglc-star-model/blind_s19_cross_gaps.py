@@ -1,8 +1,10 @@
 """What the forced sector 20 read loses for a body between the members of its orbit family.
 
   blind_s19_cross_gaps.py tracks ROOT BINNED OUT --seed qrng:<draw>#<index>
-  blind_s19_cross_gaps.py bodies ROOT BINNED OUT FLUX --seed qrng:<draw>#<index>
+  blind_s19_cross_gaps.py bodies ROOT BINNED OUT FLUX [--tail] --seed qrng:<draw>#<index>
+  blind_s19_cross_gaps.py places ROOT OUT
   blind_s19_cross_gaps.py thinned DIR OUT FLUX
+  blind_s19_cross_gaps.py shifted DIR OUT FLUX
   blind_s19_cross_gaps.py report OUT [--check]
 
 ROOT is the directory of blind_s19_cross_data.py with the camera 3 CCD 2 cutouts, BINNED its binned sector 19 cube and
@@ -14,7 +16,10 @@ read. A trial that stands d px from a body of sigma 0.8 px keeps exp(-d^2 / 2.56
 over the bins, the largest over the family's shift sequences and the 3 x 3 pixels about each midpoint. `bodies` injects
 the first 48 of those orbits into the sector 20 cutout, three at each registered place, and beside each the nearest
 member's track at the same place and flux. `thinned` injects 16 members of a stand-in and reads each with the family
-that is left once every member within a gap of 0.25, 0.5, 0.75 or 1 px is removed. The record is
+that is left once every member within a gap of 0.25, 0.5, 0.75 or 1 px is removed. `bodies --tail` takes the drawn
+orbits at least 0.5 px from every member, and `places` reads the registered places without a body, so that a gain, the score a
+body adds, can be formed. `shifted` repeats `thinned` on 16 other members, removes a member if any of its 3 x 3 pixel
+steps lies within the gap, and keeps the normalization of the whole family. The record is
 PREDICTIONS-blind-s19-cross-gaps.md.
 """
 
@@ -24,7 +29,7 @@ import argparse
 import csv
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -32,6 +37,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
 import blind_s19_cross_search as cross  # noqa: E402
 
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 CANDIDATE, KEY = "cam3-ccd2-0,7", "20-3-4"
@@ -40,6 +46,8 @@ FLUXES = (0.26, 0.4, 0.5, 0.6, 0.7, 0.8)
 THIN_FLUX = 0.5
 GAPS = (0.0, 0.25, 0.5, 0.75, 1.0)
 ORBITS, BODIES = 3000, 48
+TAIL_PX = 0.5
+STEPS = [np.array([x, y]) for x in (-1, 0, 1) for y in (-1, 0, 1)]
 
 
 def gaps(pixels: np.ndarray, track: np.ndarray) -> np.ndarray:
@@ -47,19 +55,34 @@ def gaps(pixels: np.ndarray, track: np.ndarray) -> np.ndarray:
     return np.linalg.norm(pixels - track, axis=2).max(axis=1)
 
 
-def responses(data: dict, bodies: np.ndarray, pixels: np.ndarray | None = None) -> np.ndarray:
-    """The share of its score that the read keeps for each body, from the tracks alone."""
+def paths(data: dict, pixels: np.ndarray) -> np.ndarray:
+    """The integer tracks that the read stacks: every shift sequence about every midpoint pixel of its members."""
     times = data["times"]
-    pixels = data["pixels"] if pixels is None else pixels
     shifts, members_of, reference, _ = cross.build_trials(pixels, times, times, 0.5 * (times[0] + times[-1]))
-    path = np.stack([s + np.rint(reference[m[0]]) for s, m in zip(shifts, members_of, strict=True)])
-    steps = [np.array([x, y]) for x in (-1, 0, 1) for y in (-1, 0, 1)]
+    held = zip(shifts, members_of, strict=True)
+    return np.concatenate([np.unique(np.rint(reference[m]), axis=0)[:, None] + s for s, m in held])
+
+
+def _response(item: tuple[np.ndarray, np.ndarray]) -> list[float]:
+    bodies, path = item
     scale = 4.0 * cross.SIGMA_PX**2
     out = []
     for body in bodies:
         off = body - path
-        out.append(max(np.exp(-((off - s) ** 2).sum(axis=2) / scale).mean(axis=1).max() for s in steps))
-    return np.array(out)
+        out.append(max(np.exp(-((off - s) ** 2).sum(axis=2) / scale).mean(axis=1).max() for s in STEPS))
+    return out
+
+
+def responses(data: dict, bodies: np.ndarray, pixels: np.ndarray | None = None) -> np.ndarray:
+    """The share of its score that the read keeps for each body, from the tracks alone."""
+    path = paths(data, data["pixels"] if pixels is None else pixels)
+    items = [(bodies[k : k + 100], path) for k in range(0, len(bodies), 100)]
+    return np.concatenate(parallel.ordered_map(_response, items, min_items=4))
+
+
+def shifted_gaps(pixels: np.ndarray, track: np.ndarray) -> np.ndarray:
+    """The gaps of every member after the one of the 3 x 3 pixel steps that brings it nearest to a track."""
+    return np.min([gaps(pixels + s, track) for s in STEPS], axis=0)
 
 
 def load(directory: Path) -> dict:
@@ -103,17 +126,19 @@ def tracks_cmd(root: Path, binned: Path, out: Path, seed: int) -> None:
     table(out / "envelope-tracks.tsv", "gap_px\tresponse\tmember\tresponse_member", full)
 
 
-def bodies_cmd(root: Path, binned: Path, out: Path, flux: float, seed: int) -> None:
+def bodies_cmd(root: Path, binned: Path, out: Path, flux: float, seed: int, tail: bool = False) -> None:
     data, drawn = envelope(root, binned, seed)
+    loose = np.array([gaps(data["pixels"], body).min() >= TAIL_PX for body in drawn])
+    drawn = drawn[loose] if tail else drawn[:BODIES]
     rows = []
-    for k, body in enumerate(drawn[:BODIES]):
+    for k, body in enumerate(drawn):
         place = cross.INJECT_PLACES[k % len(cross.INJECT_PLACES)]
         gap = gaps(data["pixels"], body)
         member = int(gap.argmin())
         cells = ["{:.4f}\t{:.6f}".format(*read(data, b, place, flux)) for b in (body, data["pixels"][member])]
         rows.append((*place, member, f"{gap[member]:.3f}", *cells))
     head = "dx\tdy\tmember\tgap_px\tscore_between\tp_between\tscore_member\tp_member"
-    table(out / f"envelope-bodies-{flux:g}.tsv", head, rows)
+    table(out / f"envelope-{'tail' if tail else 'bodies'}-{flux:g}.tsv", head, rows)
 
 
 def thinned_cmd(directory: Path, out: Path, flux: float) -> None:
@@ -132,6 +157,52 @@ def thinned_cmd(directory: Path, out: Path, flux: float) -> None:
             rows.append((int(m), *place, least, len(left), *cells))
     head = "member\tdx\tdy\tleast_gap_px\tmembers_left\tnearest_px\tresponse\tscore\tp"
     table(out / f"{directory.name}-thinned-{flux:g}.tsv", head, rows)
+
+
+class Maps(NamedTuple):
+    """The forced score map of every shift sequence of one cube, under the normalization of the whole family."""
+
+    maps: list[tuple[np.ndarray, np.ndarray]]
+    centers: np.ndarray
+    exclude: int
+    shape: tuple[int, int]
+
+    def read(self, keep: np.ndarray, place: tuple[int, int]) -> tuple[float, float]:
+        """The score and the rank of a place among the members of keep."""
+        some = [(z, self.centers[m[keep[m]]]) for z, m in self.maps if keep[m].any()]
+        return cross.place_p_value(cross.bundle_best(some, self.shape), place, self.exclude)[:2]
+
+
+def score_maps(data: dict, cube: np.ndarray) -> Maps:
+    maps, shifts, members_of, centers, shape = cross.trial_scores(data, cube)
+    held = [(cross.forced_map(z), np.asarray(m)) for z, m in maps]
+    return Maps(held, centers, cross.bundle_exclusion(shifts, members_of, centers), shape)
+
+
+def places_cmd(root: Path, out: Path) -> None:
+    data = load(root / KEY)
+    maps, every = score_maps(data, data["cube"]), np.ones(len(data["pixels"]), dtype=bool)
+    rows = [(*place, f"{maps.read(every, place)[0]:.4f}") for place in cross.INJECT_PLACES]
+    table(out / "envelope-places.tsv", "dx\tdy\tscore", rows)
+
+
+def shifted_cmd(directory: Path, out: Path, flux: float) -> None:
+    data = load(directory)
+    count = len(cross.INJECT_PLACES)
+    picks = cross.spaced_members(data, 2 * count + 1)[1::2]
+    plain, rows = score_maps(data, data["cube"]), []
+    for m, place in zip(picks, cross.INJECT_PLACES, strict=True):
+        body = data["pixels"][m]
+        gap = shifted_gaps(data["pixels"], body)
+        maps = score_maps(data, cross.gaussian_inject(data["cube"], (body + np.array(place))[None], flux))
+        for least in GAPS:
+            keep = gap >= least
+            response = responses(data, body[None], data["pixels"][keep])[0]
+            score, p = maps.read(keep, place)
+            cells = (f"{gap[keep].min():.3f}", f"{response:.4f}", f"{score:.4f}", f"{p:.6f}")
+            rows.append((int(m), *place, least, int(keep.sum()), *cells, f"{plain.read(keep, place)[0]:.4f}"))
+    head = "member\tdx\tdy\tleast_gap_px\tmembers_left\tnearest_px\tresponse\tscore\tp\tscore_without"
+    table(out / f"{directory.name}-shifted-{flux:g}.tsv", head, rows)
 
 
 def report(out: Path) -> str:
@@ -186,11 +257,16 @@ def main() -> None:
             s.add_argument(part, type=Path)
         if name == "bodies":
             s.add_argument("flux", type=float)
+            s.add_argument("--tail", action="store_true", help="the drawn orbits at least 0.5 px from every member")
         qrng_seeds.add_seed_argument(s, "--seed", required=True, help="qrng:<draw>#<index> of the drawn orbits")
-    s = sub.add_parser("thinned")
-    s.add_argument("dir", type=Path)
+    s = sub.add_parser("places")
+    s.add_argument("root", type=Path)
     s.add_argument("out", type=Path)
-    s.add_argument("flux", type=float)
+    for name in ("thinned", "shifted"):
+        s = sub.add_parser(name)
+        s.add_argument("dir", type=Path)
+        s.add_argument("out", type=Path)
+        s.add_argument("flux", type=float)
     s = sub.add_parser("report")
     s.add_argument("out", type=Path)
     s.add_argument("--check", action="store_true")
@@ -204,12 +280,14 @@ def main() -> None:
         print(text, end="")
     elif args.cmd == "tracks":
         tracks_cmd(args.root, args.binned, args.out, args.seed)
+    elif args.cmd == "places":
+        places_cmd(args.root, args.out)
     elif args.flux <= 0:
         raise SystemExit(f"{args.cmd} takes a flux above 0")
     elif args.cmd == "bodies":
-        bodies_cmd(args.root, args.binned, args.out, args.flux, args.seed)
+        bodies_cmd(args.root, args.binned, args.out, args.flux, args.seed, args.tail)
     else:
-        thinned_cmd(args.dir, args.out, args.flux)
+        (thinned_cmd if args.cmd == "thinned" else shifted_cmd)(args.dir, args.out, args.flux)
 
 
 if __name__ == "__main__":

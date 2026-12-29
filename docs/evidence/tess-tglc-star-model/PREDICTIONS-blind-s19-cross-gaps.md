@@ -62,3 +62,26 @@ orbits at the same places are therefore injected at 0.60, 0.70 and 0.80 e/s (`bo
 
 The flux limit of the read becomes the least of the injected fluxes from which on at least 36 of 48 are recovered. The 48 share 16
 places, three to a place, so they weigh as fewer than 48.
+
+## Third record: the loosest orbits, and a thinning that no pixel step undoes
+
+Recorded 2026-12-29T12:37Z, after a reviewer read the runs above and before any injection named here.
+
+The reviewer found three weaknesses. None of the 48 orbits lies more than 0.424 px from a member. A member removed for a 1 px gap can leave
+a near copy one pixel aside, which the 3 x 3 pixels of the read take up. And a ratio of scores hides a loss under the
+score that a place has without a body. The answer is measured by gains, the score less that of the same place without a body,
+summed over the bodies:
+
+- `places`, and `bodies --tail` at 0.50 e/s: the 34 of the 3,000 orbits that lie at least 0.5 px from every member, each beside its
+  nearest member.
+- `shifted` at 0.50 e/s on the three stand-ins: 16 members not used before, and a member is removed when any of its 3 x 3 pixel
+  steps lies within the gap.
+
+Known before, from the tracks alone: the 34 orbits keep 1.014 of the response on their nearest members, where the formula gives
+0.86 in the median. With each member and its steps within 1 px removed, 0.961 to 0.972 of the response is left on the members
+used before, where the formula gives 0.68.
+
+| Id | Statement | Refuted by |
+|---|---|---|
+| GL-6 | The summed gain of the 34 loosest orbits is at least 0.93 of that on their nearest members | a lower share |
+| GL-7 | With each member and its steps within 1 px removed, the summed gain of the 48 bodies is at least 0.90 of the full family's | a lower share |
