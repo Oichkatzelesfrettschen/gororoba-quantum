@@ -475,7 +475,15 @@ def test_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     program.items.reverse()
     with pytest.raises(kw.Refusal, match="order"):
         read()
-    (tmp_path / entry["raw"]["directory"] / "result_metadata.json").write_text("{}")
+    directory = tmp_path / entry["raw"]["directory"]
+    changed = json.dumps(metrics | {"extra": 1}).encode()
+    (directory / entry["metrics"]).write_bytes(changed)
+    index = json.loads((directory / "index.json").read_bytes())
+    index["metrics_sha256"][index["metrics"].index(entry["metrics"])] = series.sha(changed)
+    (directory / "index.json").write_text(json.dumps(index))
+    with pytest.raises(kw.Refusal, match="metrics digest"):
+        series.audit_archive((tmp_path, entry, start, None))
+    (directory / "result_metadata.json").write_text("{}")
     with pytest.raises(kw.Refusal, match="raw digest"):
         series.audit_archive((tmp_path, entry, start, None))
 
@@ -557,6 +565,20 @@ def test_refresh_reuses_only_static_support(monkeypatch: pytest.MonkeyPatch) -> 
         series.fresh(None, {"sources": []}, bank)
 
 
+def test_compiled_horizon(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    calibration = (now - timedelta(seconds=7074.195)).isoformat()
+    monkeypatch.setattr(series, "datetime", NS(now=lambda tz: now))
+    series.require_current(calibration, kw.WINDOWS)
+    backend = NS(name=kw.BACKEND, target=object())
+    service = NS(backends=lambda: [backend])
+    bank = series.CircuitBank({}, object())
+    monkeypatch.setattr(series, "fresh", lambda *args: (NS(backend=backend), {"calibration": calibration}))
+    monkeypatch.setattr(series.parallel, "ordered_map", lambda fn, seq: [0.002240712])
+    with pytest.raises(kw.Refusal, match="insufficient time"):
+        series.make_plan(service, {"reference_qpy_sha256": "test"}, bank)
+
+
 def test_remaining_time_and_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     now = datetime(2026, 1, 1, tzinfo=UTC)
     monkeypatch.setattr(series, "datetime", NS(now=lambda tz: now))
@@ -589,6 +611,11 @@ def test_remaining_time_and_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     path = tmp_path / "record.json"
     path.write_text(json.dumps(record))
     series.check_record(tmp_path)
+    for state in ("attempted", "accepted", "settled"):
+        submission = dict(complete=False, jobs=[dict(state=state)])
+        path.write_text(json.dumps(record | dict(state="partially_submitted", submission=submission)))
+        with pytest.raises(kw.Refusal, match="unexpected state"):
+            series.check_record(tmp_path)
     pin = binding["dependencies"].pop("ibm-quantum-schemas")
     path.write_text(json.dumps(record))
     with pytest.raises(kw.Refusal, match="dependencies"):

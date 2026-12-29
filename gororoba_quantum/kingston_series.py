@@ -182,14 +182,14 @@ def require_current(calibration: str, remaining: int, shot_loop_seconds: float =
 
 
 def fresh(
-    service: Any, plan: dict[str, Any], bank: CircuitBank, remaining: int = WINDOWS
+    service: Any, plan: dict[str, Any], bank: CircuitBank, remaining: int = WINDOWS, shot_loop_seconds: float = 0.0
 ) -> tuple[Any, dict[str, Any]]:
     import live_run as live
     import qpu_planning
 
     snap = live.take_snapshot(service, BACKEND, (0, 1, 2, 3, 4, 16))
     require(snap.operational and snap.status_msg == "active" and snap.backend.name == BACKEND, "backend unavailable")
-    require_current(snap.calibration, remaining)
+    require_current(snap.calibration, remaining, shot_loop_seconds)
     target = snap.backend.target
     config = snap.backend.configuration()
     ceiling = getattr(config, "max_experiments", None)
@@ -311,6 +311,8 @@ def make_plan(service: Any, plan: dict[str, Any], bank: CircuitBank) -> tuple[An
     durations = parallel.ordered_map(partial(compile_one, target=snap.backend.target), list(bank.templates.values()))
     seconds = (sum(durations) + WIDTH * DELAY) * SHOTS
     require(kw.MIN_WIDTH <= seconds < LIMIT, "shot loop outside envelope")
+    shot_loop_seconds = round(seconds * WINDOWS, 9)
+    require_current(target["calibration"], WINDOWS, shot_loop_seconds)
     binding = {
         "policy": POLICY,
         "plan_sha256": PLAN,
@@ -318,7 +320,7 @@ def make_plan(service: Any, plan: dict[str, Any], bank: CircuitBank) -> tuple[An
         "source": source_hashes(),
         "dependencies": client_versions(),
         "target": target,
-        "shot_loop_seconds": round(seconds * WINDOWS, 9),
+        "shot_loop_seconds": shot_loop_seconds,
     }
     return snap, binding
 
@@ -408,7 +410,9 @@ def receipt(
     )
     charge = int(value)
     latest = live.snapshot_metrics(run, entry["job_id"], job)
-    metrics = json.loads((run / raw["directory"] / latest).read_bytes())
+    payload = (run / raw["directory"] / latest).read_bytes()
+    entry["metrics_sha256"] = sha(payload)
+    metrics = json.loads(payload)
     entry["metrics"] = latest
     metadata = live._jsonable(result.metadata)
     window = kw.window(metrics, metadata, target["calibration"], previous, charge)
@@ -496,7 +500,7 @@ def execute(
         if i:
             require_current(target["calibration"], WINDOWS - i, binding["shot_loop_seconds"])
             time.sleep(POLICY["minimum_idle_seconds"])
-        snapshot, current = fresh(service, plan, bank, WINDOWS - i)
+        snapshot, current = fresh(service, plan, bank, WINDOWS - i, binding["shot_loop_seconds"])
         require(
             current == target and current["health"]["lower"] <= current["health"]["upper"] <= 0.05,
             "calibration or readout changed",
@@ -646,7 +650,7 @@ def audit_archive(task: tuple[Path, dict[str, Any], str, str | None]) -> bool:
     )
     hashes = dict(zip(index["metrics"], index["metrics_sha256"], strict=True))
     data = read(latest)
-    require(sha(data) == hashes[latest], "metrics digest")
+    require(sha(data) == hashes[latest] == entry["metrics_sha256"], "metrics digest")
     receipt = entry["receipt"]
     charge = receipt["charge"]
     require(charge == Decimal(entry["final_charge"]), "charge evidence")
