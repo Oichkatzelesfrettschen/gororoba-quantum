@@ -23,7 +23,8 @@ Subcommands:
   columns OUT SECTOR JSON  exploratory, after the table was read: per bin, the median over the rows of the offset
                            tracks of each column of the frame less its background median, and the amplitude of
                            those medians under equal weights and under the column variances of each background side
-                           (CW-1 of post-gap-carrier-results.md), and the same medians of the raw flux
+                           (CW-1 of post-gap-carrier-results.md), and the same medians of the raw flux, from one
+                           background side where a gap leaves a bin no other
   share NPZ COLUMNS [--out JSON | --check JSON]
                            CW-1 scored from the table and the column profile, with the split of the offset tracks
                            by the column their patch is centered on
@@ -360,7 +361,6 @@ def profile_bin(step, a, t, xy, grid, raw):
     entry = {"track": [rounded(u), rounded(v)], "equal_amplitude": {}, "weighted_amplitude": {}}
     for side in SIDES:
         pair = background_difference(a, t, index, side)
-        require(side != "both" or pair is not None, f"bin {step} has no two-sided background")
         if pair is None:
             entry["equal_amplitude"][side] = entry["weighted_amplitude"][side] = None
             continue
@@ -373,9 +373,13 @@ def profile_bin(step, a, t, xy, grid, raw):
             entry["column_variance"] = [rounded(value, 3) for value in variances[lo:hi]]
             entry["rows"] = [rounded(value, 3) for value in band_medians(pair[0], (lo, hi), 1)[lo:hi]]
     if raw is not None:
-        unmodeled = background_difference(raw, t, index)
-        require(unmodeled is not None, f"bin {step} has no two-sided background in the raw flux")
+        # A gap longer than the largest background lag leaves the bins beside it one side of background frames.
+        held = [(side, background_difference(raw, t, index, side)) for side in ("both", "right", "left")]
+        side, unmodeled = next(((side, pair) for side, pair in held if pair is not None), (None, None))
+        require(unmodeled is not None, f"bin {step} has no background frame in the raw flux")
         entry["raw_columns"] = [rounded(value, 3) for value in band_medians(unmodeled[0], rows, 0)[lo:hi]]
+        if side != "both":
+            entry["raw_side"] = side
     return entry
 
 
@@ -942,6 +946,23 @@ def self_test():
     )
     require(abs(weighted["left"]) > 0.8 * abs(equal["left"]), "a band quiet before the bin loses its weight")
     require(profile["bins"]["-30"]["equal_amplitude"]["both"] is not None, "control: an early bin has no profile")
+    # A gap longer than the largest background lag: the bins beside it hold one side of background frames.
+    wide = np.r_[np.arange(60) * 0.125, 60 * 0.125 + 6.5 + np.arange(60) * 0.125]
+    lone = column_profile(banded, wide, path + 40.0, grid, raw=banded)
+    edge = lone["bins"]["0"]
+    require(
+        edge["equal_amplitude"]["both"] is None and "columns" not in edge,
+        "a bin with one background side has a two-sided profile",
+    )
+    require(
+        edge["raw_side"] == "right" and lone["bins"]["-1"]["raw_side"] == "left",
+        "the raw profile of a bin beside a long gap takes another side",
+    )
+    require(all(abs(edge["raw_columns"][k] - 4.0) < 0.3 for k in (40, 41)), "a one-sided raw profile misses a band")
+    require(
+        "raw_side" not in column_profile(banded, time, path + 40.0, grid, raw=banded)["bins"]["0"],
+        "a two-sided raw profile names a side",
+    )
     spreads = after["column_variance"]
     require(
         min(spreads[17], spreads[18]) > 3.0 * spreads[20] and spreads[20] < 0.1,

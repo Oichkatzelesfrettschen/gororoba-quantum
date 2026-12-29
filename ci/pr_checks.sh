@@ -109,6 +109,8 @@ lint)
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py"
 	checked_files="$checked_files docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/strap_distance.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/post_gap_fresh_fields.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
 	checked_files="$checked_files docs/evidence/quandela/seed_recurrence.py"
 	checked_files="$checked_files docs/evidence/quandela/noise-model/noise_model.py"
