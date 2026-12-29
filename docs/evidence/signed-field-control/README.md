@@ -13,6 +13,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `noise_area.py`, `fresh_disks.json`: the widened errors, and the 100 fresh disks that tested them.
 - `synthetic_record.json`, `real_record.json`: the retained records.
 - `held_inclination.py`, `PREDICTION-held-inclination.md`, `held_record.json`: the same galaxies with the inclination held.
+- `kinematic_axis.py`, `PREDICTION-disagreeing-disks.md`, `axis-calibration.json`, `disagreeing-disks.json`: the axis without a disk model, and the five galaxies that agree under no fit.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
 
@@ -92,8 +93,8 @@ threshold from 1e-5 to 1e-3, 8 at 1e-6 and 7 at 1e-7. The drawn arm also widens 
   counted by its size, four galaxies come into agreement and two leave it, so the damped fit is another choice and no plain
   repair. The loss alone gives 32 and the 10 km/s alone 31, as expected if extreme velocities turn the angles, by a margin
   of one galaxy.
-- Five galaxies agree under none of the eight fits: 10213-6102, 10214-12704, 10215-1902, 10215-6101 and 10217-1902. Whether
-  their gas turns apart from their stars or their fields defeat the disk model is open.
+- Five galaxies agree under none of the eight fits: 10213-6102, 10214-12704, 10215-1902, 10215-6101 and 10217-1902. The
+  section below asks why.
 - The median difference falls from 8.2 to 4.9 degrees when the inclination is held, which no item predicted.
 - On synthetic disks with noise and masked pixels, an inclination 10 degrees off leaves the angle alone (item P). That tests
   the geometry, and no extreme pixels or weak rotation.
@@ -101,6 +102,39 @@ threshold from 1e-5 to 1e-3, 8 at 1e-6 and 7 at 1e-7. The drawn arm also widens 
   at least one free fit had stopped in a local minimum.
 - The width of 10 degrees, the noise area, the 10 km/s, the 2 errors and the threshold of 1e-5 are assumptions. The free fits
   were known when the prediction was written, so this is a test on 40 known galaxies and no fresh sample.
+
+## The five galaxies that agree under no fit (measured)
+
+`kinematic_axis.py` reads the five without a disk model: it takes the axis about which a field is most nearly
+antisymmetric, and asks first whether the field has one ordered rotation at all
+([PREDICTION-disagreeing-disks.md](PREDICTION-disagreeing-disks.md), committed before the maps were read;
+`axis-calibration.json`, `disagreeing-disks.json`). T is gas that turns about another axis than the stars; D is a field
+that one ordered rotation cannot follow. Spaxels with H-alpha below three times its error are cut; the tanh fits kept them.
+
+| Galaxy | Gas spaxels kept | Predicted | Verdict | What decides it |
+| --- | --- | --- | --- | --- |
+| 10213-6102 | 148 of 965 | D | undecided | the gas covers 5.2 beams, and the rule needs 8 |
+| 10214-12704 | 18 of 2,502 | D | D, by the stars | stellar odd share 0.63, stellar axis moves 122 degrees over the radius, median dispersion 287 km/s |
+| 10215-1902 | 377 of 377 | T | D, by the gas | gas odd share 0.55 where 0.75 passes, residual ratio 0.53 where 0.5 passes |
+| 10215-6101 | 366 of 739 | D | undecided | 25 percent of the gas spaxels have all their mirror points, and the rule needs 30 |
+| 10217-1902 | 26 of 363 | undecided | undecided | the gas covers 0.9 beams |
+
+- Two of five items hold (10214-12704 and 10217-1902) and three fail. No galaxy is called T.
+- In 10213-6102, 10214-12704 and 10217-1902 the disagreement of the tanh fits rests on gas velocities at spaxels where
+  H-alpha is not detected: 85, 99 and 93 percent of the spaxels they used. The stars of 10213-6102 and 10217-1902 turn in
+  good order (odd share 0.997 and 0.970).
+- A deeper H-alpha cube decides the three undecided galaxies.
+- 10214-12704 is D on the stars alone, which the prediction calls weak evidence: 7 of 32 agreeing galaxies fail that way.
+- Control C1 holds: the stellar axes are 345, 251 and 213 degrees against 345, 253 and 211. C3 holds: without the signal
+  cut the four passing fields, all stellar, turn by 1, 1, 28 and 2 degrees. C2 and C4 read galaxies called T, and there are none.
+
+Exploratory, after the verdicts and outside the retained scripts: the gas of 10215-1902 is smooth and lopsided. It
+approaches at up to about 135 km/s on one side of the center and stays within about 40 km/s of zero on the other. With
+the reflection center moved 3 arcsec east and 1 arcsec south, the best of 81 centers tried, the odd share is 0.95, the residual
+ratio 0.17 and the axis 326 degrees, 75 from the stars', with 38 percent of the spaxels entering. The same move
+reaches 0.86 in 10215-6101. hypothesis: the gas of 10215-1902 does turn apart from its stars, about a center displaced
+by about one beam. A rule that fits the center, calibrated on displaced synthetic disks and predicted before it reads other
+galaxies, would test it.
 
 ## Limits
 
@@ -119,5 +153,7 @@ threshold from 1e-5 to 1e-3, 8 at 1e-6 and 7 at 1e-7. The drawn arm also widens 
 OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/signed_field.py --out docs/evidence/signed-field-control/synthetic_record.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/signed_field.py --real --out docs/evidence/signed-field-control/real_record.json
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/held_inclination.py --out docs/evidence/signed-field-control/held_record.json
-sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/kinematic_axis.py --check docs/evidence/signed-field-control/axis-calibration.json
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/kinematic_axis.py --unseal --check docs/evidence/signed-field-control/disagreeing-disks.json
+sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py
 ```
