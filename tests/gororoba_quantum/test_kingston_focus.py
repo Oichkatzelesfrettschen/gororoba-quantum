@@ -193,7 +193,7 @@ def test_archive_replay(tmp_path: Path) -> None:
         metrics_sha256=f.ks.sha((folder / "job_metrics.json").read_bytes()),
         options_sha256=f.ks.sha(json.dumps(options(tmp_path), sort_keys=True).encode()),
     )
-    expect(f.receipt_data(tmp_path, entry, calibration)["status"] == "negative")
+    expect(f.receipt_data(tmp_path, entry, calibration, 12.29)["status"] == "negative")
     scan = folder / "pub_01.json"
     row = json.loads(scan.read_bytes())
     schedule = row["metadata"]["compilation"]["scheduler_timing"]
@@ -208,12 +208,16 @@ def test_archive_replay(tmp_path: Path) -> None:
     first = folder / "pub_00.json"
     first.write_bytes(first.read_bytes().replace(k.ORDER[0].encode(), k.ORDER[1].encode(), 1))
     with pytest.raises(Refusal, match="digest"):
-        f.receipt_data(tmp_path, entry, calibration)
+        f.receipt_data(tmp_path, entry, calibration, 12.29)
     with pytest.raises(Refusal, match="occurrence"):
         f.decode((0, k.ORDER[0]), folder=folder, hashes={first.name: f.ks.sha(first.read_bytes())})
+    with pytest.raises(Refusal, match="settlement"):
+        f.verify_times(
+            dict(metrics, usage=dict(status="complete", qpu_charge_time_seconds=1)), meta, calibration, 1, 12.29
+        )
     parts[-1]["idx_item"] = 0
     with pytest.raises(Refusal, match="chunk"):
-        f.verify_times(metrics, meta, calibration, 15)
+        f.verify_times(metrics, meta, calibration, 15, 12.29)
     expect(k.analyze(synthetic(math.pi - 0.01))["status"] == "unresolved")
 
 
@@ -317,4 +321,42 @@ def test_archive_sign() -> None:
             bits *= np.uint8(63)
         data[name] = dict.fromkeys(k.REGS, bits)
     out = k.analyze(data)
+    expect(all(abs(r["active"] + 0.41) < 0.002 and abs(r["idle"]) < 0.002 for r in out["copies"][k.REGS[0]]))
     expect(out["status"] == "negative" and all(abs(r["rad"] + 0.41) < 0.002 for r in out["copies"][k.REGS[0]]))
+
+
+def test_completion_gap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    locks = tmp_path / "locks"
+    locks.mkdir()
+    run = tmp_path / "settlement"
+    run.mkdir()
+    digest = "c" * 64
+    tag = f.tags(run.name)
+    ident = "j" * 20
+    svc = NS(
+        backends=lambda: [], active_instance=lambda: "fixture", jobs=lambda **kw: [NS(tags=tag, job_id=lambda: ident)]
+    )
+    record = dict(
+        started=run.name,
+        reviewed=digest,
+        tags=tag,
+        state="submitted",
+        submission=dict(complete=True, job_id=ident),
+        binding=dict(
+            policy=f.POLICY,
+            source=f.sources(),
+            versions=f.ks.client_versions(),
+            target=dict(instance=f.live._instance_hash(svc)),
+        ),
+    )
+    f.live.write_json(run, record)
+    (run / "reference.qpy").write_bytes(k.archive())
+    f.live.consume_approval(locks, run.name, f"kingston-{digest}.json")
+    f.live.consume_approval(locks, run.name, f.MARKER, dict(reviewed=digest, tags=tag, reserved=f.LIMIT))
+    monkeypatch.setattr(f.ks, "held_lock", lambda: locks)
+    monkeypatch.setattr(f.ks.ibm_account, "open_service", lambda: svc)
+    events = []
+    monkeypatch.setattr(f, "check", lambda path: events.append("check"))
+    monkeypatch.setattr(f, "collect", lambda *args: events.append("collect"))
+    f.recover(run)
+    expect(events == ["check", "collect", "check"] and (locks / f"kingston-settled-{digest}.json").exists())

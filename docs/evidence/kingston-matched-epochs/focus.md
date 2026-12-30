@@ -5,6 +5,9 @@ with wire 66 prepared in zero. Does its departure from a constant rate
 differ between a train of CZ gates and a wait of equal duration?
 Two copies in one job test consistency inside one calibration.
 The experiment cannot measure persistence across calibrations.
+An ideal CZ leaves the prepared product state unchanged. The observed
+quantity is a single-qubit azimuth residual during CZ pulses. It gives
+neither an entangling phase nor a bound on a linear Z error.
 
 ## Circuit and observable
 
@@ -116,7 +119,8 @@ wrapper takes --kingston-focus first, --reviewed-record and
 A single attempt requests 540,672 shots, 20 µs repetition delay,
 a 25-second execution limit and 60 seconds in reserve. Require at
 least 85 seconds on the default Open Plan and an empty pending queue.
-A reservation blocks another default-account send on the same host
+A directory lock excludes simultaneous local aliases during dispatch.
+A reservation blocks all wrappers sharing that directory
 until verified settlement. Manual reconciliation follows an ambiguous
 send. The lock cannot exclude another host. Preserve the raw archive,
 job identity, actual charge and timestamps. The scheduler must place the two SX pulses on every observed wire

@@ -259,3 +259,20 @@ def test_release_only_after_check(tmp_path: Path, mode: str) -> None:
 def test_series_release_after_success(tmp_path: Path, mode: str) -> None:
     done, calls = _run(tmp_path, "--check", "true", "--", mode, "design")
     _expect(done.returncode == 0 and calls[-1] == "--release-settled", "missing final settlement")
+
+
+def test_recovery_scope(tmp_path: Path) -> None:
+    for path, account in (("relative", ""), (str(tmp_path), "alias")):
+        done, calls = _run(tmp_path, "--", "--recover-focus", path, account=account)
+        _expect(done.returncode == 2 and not calls, "invalid recovery")
+    lock = tmp_path / "locks"
+    fd = os.open(lock, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        done, calls = _run(tmp_path, "--", "--groups", "g", account="alias")
+        _expect(done.returncode == 6 and not calls, "in-flight alias")
+    finally:
+        os.close(fd)
+    (lock / "ibm-kingston-reserved.json").write_text("{}")
+    done, calls = _run(tmp_path, "--", "--groups", "g", account="alias")
+    _expect(done.returncode == 6 and not calls, "alias with outstanding reservation")

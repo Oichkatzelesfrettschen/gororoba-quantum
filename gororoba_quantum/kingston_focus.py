@@ -218,7 +218,7 @@ def decode(item_pair: tuple[int, str], *, folder: Path, hashes: dict[str, str]) 
     return name, duration, values
 
 
-def receipt_data(run: Path, entry: dict[str, Any], calibration: str) -> dict[str, Any]:
+def receipt_data(run: Path, entry: dict[str, Any], calibration: str, loop: float) -> dict[str, Any]:
     ident = entry["job_id"]
     require(re.fullmatch("[a-z0-9]{20}", ident), "job identity")
     folder = run / "raw" / ident
@@ -265,7 +265,7 @@ def receipt_data(run: Path, entry: dict[str, Any], calibration: str) -> dict[str
         and not opts["experimental"],
         "archived execution policy",
     )
-    verify_times(metrics, meta, calibration, entry["charge"])
+    verify_times(metrics, meta, calibration, entry["charge"], loop)
     rows = parallel.ordered_map(partial(decode, folder=folder, hashes=hashes), list(enumerate(kc.ORDER)))
     data = {name: values for name, _, values in rows}
     times = {name: duration for name, duration, _ in rows}
@@ -279,13 +279,13 @@ def receipt_data(run: Path, entry: dict[str, Any], calibration: str) -> dict[str
     return kc.analyze(data)
 
 
-def verify_times(metrics: dict[str, Any], meta: dict[str, Any], calibration: str, charge: int) -> None:
+def verify_times(metrics: dict[str, Any], meta: dict[str, Any], calibration: str, charge: int, loop: float) -> None:
     usage = metrics["usage"]
     require(
         usage["status"] == "complete"
         and type(usage["qpu_charge_time_seconds"]) in (int, float)
         and usage["qpu_charge_time_seconds"] == charge
-        and 1 <= charge <= LIMIT,
+        and 1 <= math.floor(loop) <= charge <= LIMIT,
         "settlement",
     )
     created, running, finished = (instant(metrics["timestamps"][k]) for k in ("created", "running", "finished"))
@@ -364,7 +364,7 @@ def collect(service: Any, run: Path, record: dict[str, Any], circuits: list[Any]
             and live.same_calibration_instant(props.last_update_date.isoformat(), target["calibration"]),
             "calibration",
         )
-    record["science"] = receipt_data(run, entry, target["calibration"])
+    record["science"] = receipt_data(run, entry, target["calibration"], record["binding"]["loop"])
 
 
 def verify_debit(record: dict[str, Any]) -> None:
@@ -394,6 +394,7 @@ def check(run: Path) -> None:
         "binding",
     )
     paired(b["durations"])
+    require(round((sum(b["durations"].values()) + kc.WIDTH * DELAY) * kc.SHOTS, 9) == b["loop"], "loop duration")
     require(
         RESERVE + LIMIT <= r["remaining"] <= 600 and 0 <= target["health"]["risk"] <= 0.05 and 0 < b["loop"] < LIMIT,
         "admission",
@@ -405,7 +406,7 @@ def check(run: Path) -> None:
     sub = r["submission"]
     require(r["state"] == "submitted" and sub["complete"] is True, "incomplete")
     verify_debit(r)
-    require(receipt_data(run, sub, target["calibration"]) == r["science"], "receipt replay")
+    require(receipt_data(run, sub, target["calibration"], b["loop"]) == r["science"], "receipt replay")
 
 
 def release(run: Path) -> None:
@@ -458,11 +459,11 @@ def execute(args: argparse.Namespace, service: Any, run: Path, r: dict[str, Any]
     live.consume_approval(dry, run.name)
     live.consume_approval(owner, run.name)
     live.consume_approval(locks, run.name, f"kingston-{r['reviewed']}.json")
+    r.update(state="attempting", submission=dict(complete=False))
+    live.write_json(run, r)
     reservation = live.consume_approval(
         locks, run.name, MARKER, dict(reviewed=r["reviewed"], tags=r["tags"], reserved=LIMIT)
     )
-    r.update(state="attempting", submission=dict(complete=False))
-    live.write_json(run, r)
     require(json.loads((locks / MARKER).read_bytes()) == reservation, "lost reservation")
     current(target["calibration"])
     ident = sampler.run(circuits).job_id()
@@ -511,8 +512,13 @@ def recover(run: Path) -> None:
         "reservation mismatch",
     )
     if r["state"] == "submitted":
-        release(run)
-        return
+        completion = locks / f"kingston-complete-{digest}.json"
+        if completion.exists() or completion.is_symlink():
+            release(run)
+            return
+        check(run)
+        r["state"] = "attempting"
+        r["submission"]["complete"] = False
     require(
         r["state"] == "attempting"
         and r["submission"]["complete"] is False
