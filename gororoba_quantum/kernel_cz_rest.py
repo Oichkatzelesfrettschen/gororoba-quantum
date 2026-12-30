@@ -20,8 +20,9 @@ along z where a gate about a tilted axis would show; its target neighbor, wire 3
   filler   the same without the cz of the target;
   planted  rz(PLANTED) on the center without a cz.
 
-Every circuit is sent twice, the second time in the reversed order: a drift that is linear in time moves all sums alike,
-and the difference of the two passes shows the rest.
+Every circuit is sent four times: in one order, twice in the reversed order, and in the first order again. A drift
+that is linear in time then moves all sums alike, a quadratic one by a sixteenth of what two mirrored passes leave, and
+the passes against each other show both.
 
 The centers are those of kernel_cz_growth: 151 with 138 and 109 with 118, the subjects; 53 with 52 and 67 with 66, where
 a rest added nothing.
@@ -70,9 +71,10 @@ from kernel_echo_frames import (  # noqa: E402, F401
 FAMILY = "kernel_cz_rest"
 CEILING_SECONDS = 20
 MANY = before.GAPPED
-SHOTS, PASSES = 2048, (0, 1)
+SHOTS, PASSES = 1024, (0, 1, 2, 3)
 RESTS, PAIRED = (70, 310), 310
 ARMS = {"plain": RESTS, "flip": RESTS, "early": (PAIRED,), "late": (PAIRED,)}
+LAST = ((0, 2), (1, 2), (1, 3), (0, 3))
 STILL = "still"
 FILL = (((0, 1), (2, 5)), ((0, 2), (1, 4)))
 KINDS = UNTIMED = ("row", *ARMS, *(STILL + arm for arm in ARMS), "filled", "filler", "planted")
@@ -101,7 +103,7 @@ def rested(out: QuantumCircuit, arm: str, rest: int) -> None:
 
 
 def sent_as(name: str, turn: int) -> str:
-    """Name of the copy of a circuit in one of the two passes."""
+    """Name of the copy of a circuit in one of the passes."""
     return f"{name}-p{turn}"
 
 
@@ -163,13 +165,13 @@ def rows() -> list[tuple[str, int, int, int, str]]:
 
 @functools.cache
 def design() -> tuple[QuantumCircuit, ...]:
-    """The design in sending order: one random order, then the same reversed, each beside its two readout circuits."""
+    """The design in sending order: a random order, twice its reverse, the first again, and readout at both ends."""
     sets = [(kind, bit, n, rest, axis) for kind, bit, n, rest, axes in rows() for axis in axes]
     order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(sets))
-    there, back = (
-        [probe(*sets[int(n)], copy) for n in o] for copy, o in zip(PASSES, (order, order[::-1]), strict=True)
-    )
-    return (base.readout(0, 0), base.readout(1, 0), *there, *back, base.readout(1, 1), base.readout(0, 1))
+    passes = zip(PASSES, (order, order[::-1], order[::-1], order), strict=True)
+    probes = [probe(*sets[int(n)], copy) for copy, turn in passes for n in turn]
+    first, last = ([base.readout(b, c) for b, c in ends] for ends in (((0, 0), (1, 0), (1, 1), (0, 1)), LAST))
+    return (*first, *probes, *last)
 
 
 def circuits() -> list[QuantumCircuit]:

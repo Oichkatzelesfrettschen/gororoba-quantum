@@ -12,7 +12,8 @@ there. The verdict of a coupler is the first that applies:
   void            the planted angle comes back more than TOLERANCE off, a qubit reads a prepared bit right in less than
                   ASSIGNED of the shots, the neighbor reads as prepared in fewer than LEAST_KEPT, or a mean along x
                   and y is shorter than LEAST_LENGTH;
-  drifts          gates(310) or waits(310) of a state differs by more than MOVED between the two passes;
+  drifts          gates(310) or waits(310) of a state differs by more than MOVED between two of the four passes and the
+                  other two, in any of the three ways to pair them;
   tips            the center leaves the plane of x and y by more than TIPPED: a gate turns it about a tilted axis, and
                   turns about z no longer add;
   pulses disturb  in one state the pair of pulses at the start or at the end of each wait, which reverses nothing,
@@ -61,10 +62,11 @@ import qrng_seeds  # noqa: E402
 Array = growth.Array
 TOLERANCE, LEAST_LENGTH, LEAST_KEPT = growth.TOLERANCE, growth.LEAST_LENGTH, growth.LEAST_KEPT
 ASSIGNED = first_rule.ASSIGNED
-LEAST = SHIFTED = 0.15  # rad, 5 errors of a state's sum of both parts and of the change by the pulses
+LEAST = SHIFTED = 0.15  # rad, 4 errors of a state's sum of both parts and of the change by the pulses
 SHORTENED = 0.2  # rad, for the pair at the start of a wait, which takes 0.07 from a shift that fades in 100 dt
-MOVED = 0.25  # rad, 5 errors of the difference of the passes in the part of the gates
-TIPPED = 0.25  # of a length of 1; a mean along z has an error of 0.02
+MOVED = 0.3  # rad, 5 errors of the part of the gates in two passes less that in the other two
+PAIRS = ((0, 1), (0, 2), (0, 3))  # each against the two passes that it leaves
+TIPPED = 0.2  # of a length of 1; a mean along z has an error of 0.02, and relaxation moves it by 0.03
 FEW, MOST = 0.3, 0.7
 FAST, SLOW = 0.8, 0.5
 INDEX = growth.INDEX
@@ -95,9 +97,16 @@ def least_kept(counts: dict[str, Array]) -> float:
 
 def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
     """The turns of a site with its neighbor in bit, or None where a mean has no length."""
-    zero, row = (growth.plane(counts, "row", bit, n) for n in (0, family.MANY))
-    base = growth.angle(row[0], zero[0])
-    lengths = [abs(zero[0]), abs(row[0])]
+    seen = {
+        (kind, rest): growth.plane(counts, kind, bit, repeats, rest)[0]
+        for kind, b, repeats, rest, _ in family.rows()
+        if b == bit and kind not in ("row", "planted")
+    }
+    zero, row = (growth.plane(counts, "row", bit, n)[0] for n in (0, family.MANY))
+    lengths = [abs(zero), abs(row), *map(abs, seen.values())]
+    if min(lengths) < LEAST_LENGTH:
+        return None
+    base = growth.angle(row, zero)
     turns: dict[str, dict[int, float]] = {}
     still: dict[str, dict[int, float]] = {}
     for arm, rests in family.ARMS.items():
@@ -105,19 +114,12 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
         # Turns are followed from rest to rest, the turn at rest by its time, which the pair of pulses reverses.
         near = turns["plain"].get(family.PAIRED, base) if arm in ("early", "late") else base
         for rest in rests:
-            bare = growth.plane(counts, family.STILL + arm, bit, 0, rest)[0]
-            full = growth.plane(counts, arm, bit, family.MANY, rest)[0]
-            lengths += [abs(bare), abs(full)]
+            bare, full = seen[family.STILL + arm, rest], seen[arm, rest]
             shorter = family.RESTS[0] if rest > family.RESTS[0] or arm != "plain" else rest
             rate = still["plain"].get(shorter, 0.0) / shorter
             guess = -rate * (rest - 2 * family.SX_DT) if arm == "flip" else rate * rest
-            still[arm][rest] = growth.angle(bare, zero[0], guess)
+            still[arm][rest] = growth.angle(bare, zero, guess)
             near = turns[arm][rest] = growth.angle(full / bare, 1.0, near)
-    filler = growth.plane(counts, "filler", bit, 0)[0]
-    filled = growth.plane(counts, "filled", bit, family.MANY)[0]
-    lengths += [abs(filler), abs(filled)]
-    if min(lengths) < LEAST_LENGTH:
-        return None
     rest = family.PAIRED
     tips = {"row": growth.mean(counts, "row", bit, family.MANY, 0, "z")[0]}
     tips |= {arm: growth.mean(counts, arm, bit, family.MANY, rest, "z")[0] for arm in ("plain", "flip")}
@@ -126,7 +128,7 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
         "gates": {r: (turns["plain"][r] + turns["flip"][r]) / 2 - base for r in family.RESTS},
         "waits": {r: (turns["plain"][r] - turns["flip"][r]) / 2 for r in family.RESTS},
         "pulses": {arm: turns[arm][rest] - turns["plain"][rest] for arm in ("early", "late")},
-        "filled_adds": growth.angle(filled / filler, 1.0, base) - base,
+        "filled_adds": growth.angle(seen["filled", 0] / seen["filler", 0], 1.0, base) - base,
         "at_rest": still,
         "along_z": tips,
         "least_length": min(lengths),
@@ -137,19 +139,24 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
     counts = pooled(sent)
     zero = growth.plane(counts, "row", 0, 0)[0]
     planted = growth.plane(counts, "planted", 0, 0)[0]
-    halves = [pooled(sent, (n,)) for n in family.PASSES]
+    rest = family.PAIRED
+    halves = [[pooled(sent, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
     states: dict[str, Any] = {}
     for bit in (0, 1):
-        found, one, two = (state(c, bit) for c in (counts, *halves))
-        states[str(bit)] = found
-        if found and one and two:
-            found["moved"] = {p: two[p][family.PAIRED] - one[p][family.PAIRED] for p in ("gates", "waits")}
-        else:
-            states[str(bit)] = None
+        states[str(bit)] = found = state(counts, bit)
+        if not found:
+            continue
+        found["moved"] = {}
+        for pair, both in zip(PAIRS, halves, strict=True):
+            one, two = (state(c, bit) for c in both)
+            if not (one and two):
+                states[str(bit)] = None
+                break
+            found["moved"] |= {f"{p} {pair[0]}{pair[1]}": two[p][rest] - one[p][rest] for p in ("gates", "waits")}
     return {
         "center": layout[0],
         "neighbor": layout[family.TARGET],
-        "planted_off": growth.angle(planted, zero) - family.PLANTED,
+        "planted_off": growth.angle(planted, zero) - family.PLANTED if min(abs(planted), abs(zero)) > 0 else math.pi,
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
         "least_kept": least_kept(counts),
         "neighbor_in": states,
@@ -232,6 +239,8 @@ class Fault(NamedTuple):
     )  # rad of a gate about x and y, by the state
     over: float = 0.0  # share by which a pulse on the center turns too far
     drift: float = 0.0  # rad per dt by which the offset rises over the job
+    bend: float = 0.0  # rad per dt by which it is greater at both ends than in the middle
+    stays: float = 250.0  # us in which the neighbor leaves 1, by 1/e
 
 
 T1, T2 = 250e-6 / first_rule.DT, 170e-6 / first_rule.DT  # near the medians of the machine
@@ -321,8 +330,10 @@ def laws_of(fault: Fault) -> dict[str, Array]:
         for axis in axes:
             for n in family.PASSES:
                 name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
-                seen = center(fault, kind, bit, repeats, rest, fault.offset + fault.drift * place[name])
-                held = math.exp(-family.MANY * (rest + GATE) / T1) if bit else 0.0
+                offset = fault.offset + fault.drift * place[name] + fault.bend * (2 * place[name]) ** 2
+                seen = center(fault, kind, bit, repeats, rest, offset)
+                time = family.MANY * (rest + GATE) * first_rule.DT * 1e6
+                held = math.exp(-time / fault.stays) if bit else 0.0
                 out[name] = law_of({0: (1 - seen["xyz".index(axis)]) / 2, family.TARGET: held})
     return out
 
@@ -361,7 +372,7 @@ CASES: dict[str, tuple[Fault, set[str]]] = {
         Fault(lost=0.0725, regain=20, shift=0.0657, sizes=((0, 1), (1, 0))),
         {"states differ"},
     ),
-    "a shift faded in 5 dt": (Fault(first=0.1, shift=0.0629, fade=5), {"pulses disturb"}),
+    "a shift faded in 5 dt": (Fault(first=0.1, shift=0.0629, fade=5), {"pulses disturb", "tips"}),
     "a pulse before a gate adds 0.05": (Fault(lost=0.0725, regain=20, pulse=0.05), {"pulses disturb"}),
     "gates, 0.31 rad, tilted as at 109, pulses 0.02 rad too far": (
         Fault(0.01, 0.0517, 20, offset=-8 * KHZ, tilts=((0.016, -0.009), (-0.126, 0.027)), over=0.0064),
@@ -372,11 +383,18 @@ CASES: dict[str, tuple[Fault, set[str]]] = {
         {"waits"},
     ),
     "no rest counts, tilted as at 67, 30 kHz": (Fault(0.007, offset=30 * KHZ, tilts=((0.24, 0), (0.24, 0))), {"tips"}),
+    "no rest counts, a tilt of 0.24 rad at 5 kHz": (
+        Fault(0.01, offset=5 * KHZ, tilts=((0.24, 0), (0.24, 0))),
+        {"tips", "nothing added"},
+    ),
     "the offset rises by 5 kHz over the job, gates 0.44 rad": (
         Fault(lost=0.0725, regain=20, drift=5 * KHZ),
         {"gates, fast"},
     ),
-    "the offset rises by 30 kHz over the job": (Fault(drift=30 * KHZ), {"drifts"}),
+    "the offset rises by 30 kHz over the job": (Fault(drift=30 * KHZ), {"nothing added", "drifts"}),
+    "the offset is 25 kHz greater at both ends of the job": (Fault(bend=25 * KHZ), {"nothing added", "drifts"}),
+    "the same, gates 0.44 rad": (Fault(lost=0.0725, regain=20, bend=25 * KHZ), {"gates, fast", "drifts"}),
+    "the neighbor leaves 1 in 15 us, as at 66": (Fault(lost=0.0725, regain=20, stays=15), {"void"}),
     "a planted angle played at 0.8 of its size": (Fault(scale=0.8), {"void"}),
 }
 LAYOUT = [151, 150, 152, 138, 149, 153]

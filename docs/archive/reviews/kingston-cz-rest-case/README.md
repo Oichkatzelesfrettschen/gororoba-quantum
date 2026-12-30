@@ -1,6 +1,6 @@
 # Review of the case of the rest behind a cz
 
-Record of the readers of the [case](../../../../results/live/2026-12-30T213302.027496Z/CASE.md) and its code, before any shot. The [brief](brief.md) names the claims.
+Record of the readers of the [case](../../../../results/live/2026-12-30T220331.854037Z/CASE.md) and its code, before any shot. The [brief](brief.md) names the claims.
 
 ## Own attack, before the first reader
 
@@ -19,10 +19,10 @@ It asked for changes in the case. Its falsifiers were run again here, on the new
 | Pulses that act with opposite signs in the two states cancelled in the mean, as did opposite effects | confirmed; fixed: each state is judged by itself |
 | An effect in one state alone read "states differ" in a quarter to half of the draws | confirmed by the division by nothing; fixed: only states with an effect count |
 | Gates and waits of opposite sign read "gates, fast" | confirmed; fixed: shares of the sizes, and "both" where the signs oppose |
-| "nothing added" came before "pulses disturb" and hid a drift | fixed: the order, a mirrored second pass and the verdict "drifts" |
+| "nothing added" came before "pulses disturb" and hid a drift | fixed: the order, mirrored passes and the verdict "drifts" |
 | The rest of 800 dt entered no verdict, cost 3.6 s, and could be miscounted by a whole turn from 36 kHz on | dropped |
 | Prediction for 67: its neighbor would void it | taken over |
-| The simulation held no relaxation, tilt, drift, or real length of a pulse, and only cases far from the bounds | fixed: 27 cases on the vector model; the bounds are nowhere claimed to be sharp |
+| The simulation held no relaxation, tilt, drift, or real length of a pulse, and only cases far from the bounds | fixed: the vector model and 31 cases; the bounds are nowhere claimed to be sharp |
 | A shift that fades in 25 dt reads "pulses disturb" always | stated as a limit; the bound at the start of the waits is 0.2 rad |
 | 0.7 and 0.8 for the ratio of 70 to 310 dt lie 2 errors apart | fixed: 0.5 and 0.8 |
 | The turn at rest was followed with a wrong slope in the flipped arm | fixed |
@@ -32,3 +32,37 @@ It asked for changes in the case. Its falsifiers were run again here, on the new
 | An x could stir the coupler, and early and late would undo it | stated as a limit |
 | Exchange with a defect reads "waits" | stands: that turn is made during the wait, and the rule names no mechanism |
 | No reading of 138, of the angle between the two, or of two cz alone | stated |
+
+## opencode, DeepSeek 4.1 Flash high, on a plan of two mirrored passes
+
+It rebuilt the vector model in its own code and agreed with it, confirmed the identity behind the two parts, and asked for changes.
+
+| Finding | Disposition |
+|---|---|
+| A frequency that is bent evenly about the middle of the job looks the same to both mirrored passes; 22 kHz read "gates, slow" with no sign of drift | confirmed by the symmetry; fixed: four passes, there, back, back, there, and three contrasts between them; two planted cases and a test |
+| A mean of no length divided by nothing before the check that voids it | fixed: lengths come first; a test |
+| The stated errors of the waits, the sum and the pulses were 15 to 30 percent small, the bounds 4 errors and not 5 | confirmed with 300 draws; restated |
+| The neighbor's loss seen at 66 stood in no planted case | fixed |
+| Relaxation lifts the center along z; at a lifetime of 20 us it alone would read "tips" | stated; the subjects have 190 and 258 us |
+| Circuits with and without cz differ by seven gate times; relaxation there, cz of 17 and 20 dt, medians for all sites | stated |
+| Transverse turns in a wait read "tips" or nothing | stated |
+| Predictions 1 and 5 repeat the earlier job; 0.6 for "void" at 67 is too low | taken over: repeats stand apart, 0.9 |
+| Prediction 3 has four outcomes | stands, split further: what 151 does is the open question |
+| 72 circuits were 148 as sent | stated: 296 now |
+| Drop filled and filler | stands: they ask whether a kernel circuit has such rests at all, for 1.1 s, and the planner needs a gate on every coupler |
+| Two cz with a rest between, or 1, 2 and 4 of them | not taken: one rested gate adds about 0.05 rad, under two errors of the parts; seven make it readable |
+| Read the neighbor's turn; a second calibration | stated as limits |
+
+## vibe, Mistral 5 Flash at the highest effort, on the same plan
+
+It found the identity, the model and the order of the checks sound, broke none of the readings with five faults of its own, and ended with "proceed".
+
+| Finding | Disposition |
+|---|---|
+| The table of the case put "waits" before the "both" of opposite signs, the code after it | fixed in the case |
+| The errors, as above, and 1.4 times as large at the least readout that the rule admits | restated |
+| A neighbor that decays during the circuit takes 0.04 to 0.2 rad from the part of the gates | refuted in size: such a shot reads 0 and is dropped; the misread rest is 0.002 of the kept shots, 0.003 rad. Stated |
+| 53-52 changed between two jobs, prediction 1 assumes it does not | taken over: probability 0.7, and the rule needs no earlier value |
+| Half of the pulse time goes to the gates only for an even turn | stated |
+| Division before the length check | fixed, as above |
+| "drifts" hides "tips", "tips" hides "pulses disturb" | stands: none of the three reads the parts |

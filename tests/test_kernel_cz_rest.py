@@ -107,17 +107,27 @@ def test_a_neighbor_that_reads_otherwise_voids_the_site() -> None:
     require(rule.verdict(rule.site(counts, rule.LAYOUT)) == "void", "no shot is kept")
 
 
-def test_the_second_pass_sends_the_circuits_in_the_reversed_order() -> None:
+def test_the_passes_run_there_twice_back_and_there_again() -> None:
     names = [c.name for c in family.design()]
-    there, back = ([n[:-3] for n in names if n.endswith(f"-p{copy}")] for copy in family.PASSES)
-    require(there == back[::-1] and len(set(there)) == len(there), "a mirrored order")
-    require(names == there_and_back(there), "readout stands at both ends")
+    turns = [[n[:-3] for n in names if n.endswith(f"-p{copy}")] for copy in family.PASSES]
+    require(turns[1] == turns[0][::-1] and turns[2:] == turns[1::-1], "the order of the passes")
+    require(
+        names[4:-4] == [family.sent_as(n, copy) for copy, turn in enumerate(turns) for n in turn], "no pass is mixed"
+    )
+    require(sorted(names[:4] + names[-4:]) == [f"{family.READ}-{b}-c{n}" for b in (0, 1) for n in range(4)], "readout")
 
 
-def there_and_back(names: list[str]) -> list[str]:
-    ends = [f"{family.READ}-{bit}-c" for bit in (0, 1)]
-    first, second = ([family.sent_as(n, copy) for n in o] for copy, o in enumerate((names, names[::-1])))
-    return [ends[0] + "0", ends[1] + "0", *first, *second, ends[1] + "1", ends[0] + "1"]
+def test_a_dead_center_voids_the_site() -> None:
+    laws = {c.name: np.full(len(rule.INDEX), 16.0) for c in family.design()}
+    require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "void", "a mean of no length")
+
+
+def test_a_bent_drift_moves_the_parts_by_little() -> None:
+    laws = rule.laws_of(rule.Fault(bend=20 * rule.KHZ))
+    found = rule.site({name: 1e6 * law for name, law in laws.items()}, rule.LAYOUT)
+    parts = [abs(s[p][family.PAIRED]) for s in found["neighbor_in"].values() for p in ("gates", "waits")]
+    require(max(parts) < 0.05, str(parts))
+    require(max(abs(v) for s in found["neighbor_in"].values() for v in s["moved"].values()) > 0.1, "the passes show it")
 
 
 def test_parts_of_opposite_sign_in_the_two_states_do_not_cancel() -> None:
