@@ -1,0 +1,97 @@
+# Results: scaling is not shown to stay the best outside the CCD that chose it
+
+Scored against [PREDICTIONS-bin-error-scaling.md](PREDICTIONS-bin-error-scaling.md), committed with
+[bin_error_scaling.py](bin_error_scaling.py) at 3263af82e (2026-12-30T18:20:21Z) and pushed before the run, which
+started at 18:20:38Z. Records: [bin-error-scaling/](bin-error-scaling/). Evidence class: measured on retained arrays,
+scored against a committed prediction; the last section is exploratory.
+
+## Verdict
+
+**Undecided.** All three fields read "tie", so no field separates scaling from the other treatments by the committed
+rule, and none shows another treatment beating it. The prediction said "holds": it fails.
+
+The contrast C = F sqrt(sum 1/var) / s is the S/N that a constant source adds to a track, over the offset scatter s.
+Each cell gives the offset median, the offset scatter in brackets and C over that of "none".
+
+| Treatment | 2010 WD81 sector 73 | ED138 sector 39 | ED138 sector 66 |
+|---|---|---|---|
+| none | -0.81 (3.85) 1 | -1.26 (2.63) 1 | -0.85 (5.32) 1 |
+| drop | -0.70 (3.97) 0.89 | -1.49 (3.16) 0.82 | 0.43 (3.76) 1.37 |
+| scaled | -0.88 (2.15) 1.51 | -0.30 (2.30) 0.95 | -0.37 (2.29) 1.66 |
+| shifted (control) | -0.84 (3.60) 0.96 | -0.80 (2.62) 0.86 | -0.01 (3.34) 1.19 |
+
+Log contrast ratios, with their jackknife standard errors:
+
+| Ratio | sector 73 | ED138 39 | ED138 66 |
+|---|---|---|---|
+| scaled / none | 0.41 +- 0.25 (tie) | -0.05 +- 0.31 (tie) | 0.51 +- 0.24 (wins) |
+| scaled / drop | 0.53 +- 0.25 (wins) | 0.16 +- 0.42 (tie) | 0.20 +- 0.27 (tie) |
+| scaled / shifted | 0.45 +- 0.22 (wins, at the bound) | 0.11 +- 0.31 (tie) | 0.33 +- 0.30 (tie) |
+| drop / none | -0.12 +- 0.11 (tie) | -0.20 +- 0.17 (tie) | 0.31 +- 0.20 (tie) |
+
+## Predictions
+
+| Prediction | sector 73 | ED138 39 | ED138 66 |
+|---|---|---|---|
+| scatter, drop | 3.97 in 3.0 to 4.3: holds | 3.16 outside 2.3 to 2.9: **fails** | 3.76 in 3.0 to 4.8: holds |
+| scatter, scaled | 2.15 in 1.2 to 2.4: holds | 2.30 outside 1.4 to 2.2: **fails** | 2.29 in 1.8 to 3.0: holds |
+| scatter, shifted | 3.60 in 3.0 to 5.0: holds | 2.62 in 2.0 to 3.2: holds | 3.34 outside 4.0 to 6.5: **fails** |
+| contrast, drop | 0.89 in 0.85 to 1.10: holds | 0.82 outside 0.90 to 1.15: **fails** | 1.37 in 1.05 to 1.7: holds |
+| contrast, scaled | 1.51 in 1.4 to 2.8: holds | 0.95 outside 1.05 to 1.7: **fails** | 1.66 in 1.5 to 2.8: holds |
+| contrast, shifted | 0.96 in 0.6 to 1.05: holds | 0.86 in 0.7 to 1.15: holds | 1.19 outside 0.6 to 1.05: **fails** |
+| field verdict | "best" predicted, "tie": **fails** | "tie": holds | "best" predicted, "tie": **fails** |
+| offset median under 2 | holds | holds | holds |
+
+## Reading
+
+- **The point estimates favor scaling over "drop" in all three fields, and over "none" in two.** In ED138 sector 39
+  its contrast is 0.95 of that of "none": the offset scatter falls to 0.88 and the raised errors cost the source a
+  factor of 0.83 in S/N. In sectors 73 and 66 the cost is 0.84 and 0.71 and the scatter falls to 0.56 and 0.43.
+- **The control does not reach scaling in any field**, and it beats it nowhere. Only in sector 73 is the difference
+  two standard errors. In sector 66 the control still cuts the scatter to 0.63, so part of that gain is open to the
+  reading that down-weighting of this size gives it.
+- **Sector 73 has something to gain despite its low background after the gap.** "drop" leaves its scatter where it was
+  and "scaled" cuts it to 0.56. This agrees with the published edge reading, that its excess sits at the sector start.
+  The contrast over "none" stays at 1.6 standard errors.
+- **Seven blocks resolve little.** A log ratio needs 0.45 to 0.84 to pass two standard errors in the comparisons with
+  "scaled", a contrast ratio of 1.6 to 2.3. The rule of the prediction record reads that as "tie", not as equality.
+  The 84 tracks of one field hold few independent readings; more fields, not more resampling, would decide this.
+
+## Exploratory: forward and reverse tracks of every gls-gap array
+
+[bin-error-scaling/rescore.json](bin-error-scaling/rescore.json) adds 2010 WD81 sectors 19 and 59. Each cell gives the
+S/N over the offset scatter, forward then reverse, without subtracting the offset median. The record also gives the
+score less that median, which under "none" is the published calibrated score.
+
+| Array | none | drop | scaled | shifted |
+|---|---|---|---|---|
+| 2010 WD81 sector 19 | 4.34, -0.19 | 4.19, -0.13 | 10.48, -0.79 | 5.03, -0.16 |
+| 2010 WD81 sector 59 | 1.19, -0.11 | 5.19, 0.33 | 7.34, -0.34 | 2.47, -0.11 |
+| 2010 WD81 sector 73 | 3.44, -0.22 | 2.70, -0.68 | 6.21, 0.85 | 3.14, -0.41 |
+| ED138 sector 39 | 11.46, -1.87 | 9.53, -1.60 | 10.69, -1.03 | 10.64, -1.47 |
+| ED138 sector 66 | 8.06, 0.53 | 12.34, 1.00 | 14.92, 1.33 | 9.94, 0.44 |
+
+These are scores of bodies whose orbits are known, on arrays that had been scored before, so none is a detection. The
+forward S/N of sector 73 is 13.35 under "scaled" against 13.26 under "none", while the depth of its offset tracks falls
+to 0.84; in ED138 sector 39 the two fall alike (0.82 and 0.83). hypothesis: in sector 73 the raised errors sit on bins
+that add little to the forward sum. A score ratio therefore mixes the noise with where the body's flux lies, and the
+contrast above is the statistic that carries the verdict.
+
+## Limits
+
+- Three fields, two bodies, one instrument. The offset tracks overlap in pixels.
+- The contrast is that of a source of the fit's own kernel with constant flux. It does not meet the star model.
+- Blocks of 12 are not all adjacent: the fourth straddles the forward track.
+- The rule was fixed before the run; no threshold moved after it.
+
+## Replay
+
+```sh
+cd docs/evidence/tess-tglc-star-model
+R=bin-error-scaling
+"$PYTHON" -B bin_error_scaling.py --self-test
+"$PYTHON" -B bin_error_scaling.py calibrate --check $R/calibrate.json
+for F in tno2-73-gls-gap ed138-39-gls-gap ed138-66-gls-gap; do "$PYTHON" -B bin_error_scaling.py field $F --check $R/$F.json; done
+"$PYTHON" -B bin_error_scaling.py overall $R --check $R/overall.json
+"$PYTHON" -B bin_error_scaling.py rescore --check $R/rescore.json
+```
