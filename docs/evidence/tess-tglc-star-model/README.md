@@ -606,3 +606,5 @@ separates the null and injection checks from the recovery decision.
 [The short-arc search](short-arc/README.md) ([predictions](short-arc/PREDICTIONS.md)) recovers catalogued asteroids in 3-day stacks of the star-subtracted cubes, with a rule that merges duplicate tracks; every result so far is exploratory.
 
 [The asteroid calibration set](asteroid-calibration/RESULT.md) ([predictions](asteroid-calibration/PREDICTIONS.md), [scorer](asteroid-calibration/asteroid_scores.py), [bodies](asteroid-calibration/asteroid-scores.tsv), [forced flux](../../../gororoba_quantum/tess/forced_track.py)) scores 4,157 catalogued asteroids of CCD 3 on their JPL Horizons tracks in an exploratory, post hoc run: the flux scale is 0.760 raw and 0.756 star-subtracted, and the paired z ratio of the two image sets has a standard error of 0.70 percent with the bodies of one core left out together.
+
+[Transit ranking experiment](censored-ranking.md) separates survey selection from a phase search.
