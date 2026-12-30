@@ -390,7 +390,8 @@ Gate core-615 runs
 imports the repository modules once. It deselects the `runner_image` mark alone, so it is the one runner of
 the audit-marked nodes that no other gate names. The marked tests rebuild bytes written in the runner
 image, where the libm rounds differently from another host; tests/platform_expectations.py lists them and
-gate core-runner-image-tests runs them inside the image; issue #291 carries the migration
+gate core-runner-image-tests runs them inside the image. That gate needs podman on PATH and declares no
+`requires`, so a host without podman fails it instead of skipping it. Issue #291 carries the migration
 plan and its falsifier, a planted mutant per moved contract. core-615 ignores the
 paths its sibling gates `core-behavior-NN` run, each a list of test modules or
 directories;
