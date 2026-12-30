@@ -24,3 +24,9 @@ on test labels and no inference of occurrence in real stars.
 Before running the additional crowding test, predict that a comparison
 aperture receiving 75 percent of the target dip will lower recovery at the
 clean whitening threshold. This arm deliberately violates the noise model.
+
+After the ranking run, before a second implementation check, predict that
+a full 96-dimensional whitening and a rotation of the three nuisance columns
+agree with the separable weights to 1e-9, that the opposite sign misses the
+correct phase of a noiseless deficit, and that a constant template is rejected.
+A fully missing epoch should have unit likelihood factor under a missed event.
