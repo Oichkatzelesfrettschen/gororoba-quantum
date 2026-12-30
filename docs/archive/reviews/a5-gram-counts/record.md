@@ -26,9 +26,9 @@ relative to [the record](../../../evidence/a5-zero-divisor-cohomology/README.md)
 
 Author checks cover exact replays and the chart and rank arguments above.
 The first two prediction commits are ed2e085 and 32f6940 for their
-respective experiments. Earlier counts are retrospective. This file records no
-independent reader, hosted review or owner verdict. The draft remains
-open for those passes.
+respective experiments. Earlier counts are retrospective. This file
+records no independent reader, hosted review or owner verdict. The draft
+remains open for those passes.
 
 ## Replay environments
 
