@@ -47,5 +47,73 @@
  "control_fresh_weights_on_the_other_job": [
   0.0287,
   0.0334
- ]
+ ],
+ "exploratory": {
+  "P1_each_setting_alone": {
+   "difference": 0.0026,
+   "error": 0.0029,
+   "reading": "undecided"
+  },
+  "P1_first_job": {
+   "difference": 0.0036,
+   "error": 0.0019,
+   "reading": "undecided"
+  },
+  "P1_second_job": {
+   "difference": 0.0033,
+   "error": 0.003,
+   "reading": "undecided"
+  },
+  "P1_october_jobs_after_the_first": {
+   "difference": 0.0035,
+   "error": 0.0019,
+   "reading": "undecided"
+  },
+  "P1_settings_of_500_clicks": {
+   "difference": 0.0045,
+   "error": 0.0018,
+   "reading": "refuted"
+  },
+  "P1_settings_of_1500_clicks": {
+   "difference": 0.0074,
+   "error": 0.0013,
+   "reading": "refuted"
+  },
+  "october_t_out_on_december": [
+   {
+    "relative": [
+     0.803,
+     1.159,
+     1.056,
+     1.017
+    ],
+    "rms_error": 0.0363
+   },
+   {
+    "relative": [
+     0.888,
+     1.108,
+     0.99,
+     1.027
+    ],
+    "rms_error": 0.0447
+   }
+  ],
+  "circuits_absent_from_the_fitted_job": {
+   "fit_on_first": {
+    "none": 0.0482,
+    "october_weights": 0.0401,
+    "t_out": 0.0355,
+    "fresh": 0.0293
+   },
+   "fit_on_second": {
+    "none": 0.0734,
+    "october_weights": 0.0533,
+    "t_out": 0.0477,
+    "fresh": 0.0347
+   }
+  },
+  "rms_of_settings_after_their_own_fit": 0.0359,
+  "rms_of_counting_alone": 0.0112
+ }
 }

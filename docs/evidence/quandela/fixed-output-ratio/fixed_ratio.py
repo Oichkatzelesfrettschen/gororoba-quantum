@@ -93,46 +93,84 @@ def rms(e):
 
 
 def difference(a, b):
-    """rms(a) - rms(b) with a jackknife error over the distinct circuits."""
+    """rms(a) - rms(b) with a jackknife error over the rows, and its reading by the rule of PREDICTION.md."""
     n = len(a)
     left = np.array([rms(np.delete(a, k, axis=0)) - rms(np.delete(b, k, axis=0)) for k in range(n)])
     error = math.sqrt((n - 1) / n * ((left - left.mean()) ** 2).sum())
-    return {"difference": round(rms(a) - rms(b), 4), "error": round(error, 4)}
+    gap = rms(a) - rms(b)
+    reading = "undecided" if abs(gap) < 2 * error else "holds" if gap < 0 else "refuted"
+    return {"difference": round(gap, 4), "error": round(error, 4), "reading": reading}
 
 
-def reading(d):
-    if abs(d["difference"]) < 2 * d["error"]:
-        return "undecided"
-    return "holds" if d["difference"] < 0 else "refuted"
+def exploratory(october, december, fixed, t_out, readings):
+    """Other choices, made after the result was read (review of 2026-12-30)."""
+    pooled = december[0] + december[1]
+
+    def gap(rows, weight=fixed):
+        return difference(errors(rows, weight), errors(rows, t_out))
+
+    single = [np.concatenate([errors([row], w) for row in pooled]) for w in (fixed, t_out)]
+    late = fit([row for rows in october[1:] for row in rows])
+    keys = [{tuple(np.round(p, 6)) for _, p, _ in rows} for rows in december]
+    disjoint = {}
+    for k, name in enumerate(("fit_on_first", "fit_on_second")):
+        rows = [row for row in december[1 - k] if tuple(np.round(row[1], 6)) not in keys[k]]
+        weights = {"none": np.ones(4), "october_weights": fixed, "t_out": t_out, "fresh": fit(december[k])}
+        disjoint[name] = {n: round(rms(errors(rows, w)), 4) for n, w in weights.items()}
+    clicks = np.array([c.sum() for _, _, c in pooled])
+    shot = np.array([p * (1 - p) for _, p, _ in pooled]) / clicks[:, None]
+    after = np.concatenate([errors([row], fit(pooled)) for row in pooled])
+    return {
+        "P1_each_setting_alone": difference(*single),
+        "P1_first_job": gap(december[0]),
+        "P1_second_job": gap(december[1]),
+        "P1_october_jobs_after_the_first": gap(pooled, late),
+        "P1_settings_of_500_clicks": gap([row for row in pooled if row[2].sum() >= 500]),
+        "P1_settings_of_1500_clicks": gap([row for row in pooled if row[2].sum() >= 1500]),
+        "october_t_out_on_december": [
+            {"relative": [round(float(x), 3) for x in relative(w)], "rms_error": round(rms(errors(pooled, w)), 4)}
+            for w in readings
+        ],
+        "circuits_absent_from_the_fitted_job": disjoint,
+        "rms_of_settings_after_their_own_fit": round(rms(after), 4),
+        "rms_of_counting_alone": round(float(np.sqrt(shot.mean())), 4),
+    }
+
+
+def relative(weight):
+    return weight / math.exp(np.log(weight).mean())
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    october = [row for run in sorted(RUNS.glob(FIT)) for row in usable(load(run)[0])]
+    runs = [load(run) for run in sorted(RUNS.glob(FIT))]
+    october = [usable(rows) for rows, _ in runs]
+    readings = [np.array(w) for w in dict.fromkeys(tuple(w) for _, w in runs)]
     tests = [load(run) for run in sorted(RUNS.glob(TEST))]
     if len(tests) != 2 or not np.array_equal(tests[0][1], tests[1][1]):
         raise ValueError("the test needs two jobs of one t_out reading")
     december = [usable(rows) for rows, _ in tests]
     pooled, t_out = december[0] + december[1], tests[0][1]
-    fixed = fit(october)
+    fixed = fit([row for rows in october for row in rows])
     kinds = {"none": np.ones(4), "t_out": t_out, "october_weights": fixed}
     found = {name: errors(pooled, weight) for name, weight in kinds.items()}
     p1 = difference(found["october_weights"], found["t_out"])
     p2 = difference(found["october_weights"], found["none"])
     control = [rms(errors(december[1 - k], fit(december[k]))) for k in (0, 1)]
-    relative = {name: w / math.exp(np.log(w).mean()) for name, w in {**kinds, "december_counts": fit(pooled)}.items()}
+    shown = {**kinds, "december_counts": fit(pooled)}
     record = {
         "schema": "belenos-fixed-output-ratio-v1",
-        "fit_settings": len(october),
+        "fit_settings": sum(map(len, october)),
         "test_settings": len(pooled),
         "test_circuits": len(found["none"]),
-        "weights_modes_16_to_19": {k: [round(float(x), 3) for x in v] for k, v in relative.items()},
+        "weights_modes_16_to_19": {k: [round(float(x), 3) for x in relative(v)] for k, v in shown.items()},
         "rms_error": {k: round(rms(e), 4) for k, e in found.items()},
-        "P1_october_less_t_out": {**p1, "reading": reading(p1)},
-        "P2_october_less_none": {**p2, "reading": reading(p2)},
+        "P1_october_less_t_out": p1,
+        "P2_october_less_none": p2,
         "control_fresh_weights_on_the_other_job": [round(x, 4) for x in control],
+        "exploratory": exploratory(october, december, fixed, t_out, readings),
     }
     text = json.dumps(record, indent=1) + "\n"
     path = HERE / "result.json"
