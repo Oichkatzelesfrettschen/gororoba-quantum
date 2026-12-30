@@ -69,8 +69,8 @@ The [ambient point counts](gram.md) have zero residual after subtraction.
 
 ## The A_6 cofactor beside the embedded A_5 space
 
-Let x in C^15 be the original coordinates, s the coordinate 16 and
-Q6=Q+s². Then, with the other new coordinates zero,
+In this section x in C^15 is the whole vector of original coordinates,
+s the coordinate 16 and Q6=Q+s². Then, with the other new coordinates zero,
 
     f_6(x,s,0) = ±Q6³ (Q6²−4Δ)².
 
@@ -84,7 +84,7 @@ imaginary in A_4. The doubling sends it under z=(x,s) to
 
 listed in the same order. Deleting the row and column of coordinate 16,
 the d₀ slot, leaves M=[[C,sI],[−sI,−C]]. The lower blocks commute, so
-det M=det(s²I−C²)=det(sI−C) det(sI+C). C is skew of odd order, so both
+det M=det(s²I−C²)=det(sI−C) det(sI+C). C is skew of odd size 15, so both
 factors equal χ(s). The maximal Pfaffian of M is ±s f_6
 ([cofactor polynomial](../stiefel-pfaffian-higher/README.md#statement-2-the-cofactor-polynomial-f_n-and-the-determinant-identity)),
 hence

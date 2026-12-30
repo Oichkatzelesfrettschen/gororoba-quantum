@@ -64,9 +64,24 @@ Exponentiating Σ_r N_r T^r/r gives
 
 By the [trace formula](https://stacks.math.columbia.edu/tag/03SJ)
 the alternating trace has zero residual after these Tate and quadratic
-Artin twists at every odd prime power. Cancellation leaves individual
-cohomology groups undetermined. Neither motivic splitting nor global
-automorphy follows. The [reciprocity verification status](https://math.mit.edu/~drew/gln/)
+Artin twists at every odd prime power. At a single prime, cancellation
+leaves individual cohomology groups undetermined.
+
+For all but finitely many primes the [Betti numbers](README.md#theorem)
+settle them. They hold there by comparison and generic base change. The
+factors above use up both totals, 15 even classes and one odd for P(G),
+16 and two for the union and 14 and none for P(Q) n P(G), so nothing
+cancels. On a proper variety the degree i carries weights at most i.
+With ε=±1 the quadratic sign of the count, this forces:
+
+| Space | Degree | Frobenius eigenvalues beside q^(i/2) once in each even degree i |
+|---|---:|---|
+| P(G) | 13 and 24 | εq⁶ and εq¹² |
+| P(Q) n P(G) | 14 | a second q⁷ |
+| P(Q) u P(G) | 13, 15, 24, 26 | εq⁶, q⁷, εq¹² and a second q¹³ |
+
+In the union q⁷ has weight 14, so it lies in degree 15 and leaves εq⁶
+for degree 13. Neither motivic splitting nor global automorphy follows. The [reciprocity verification status](https://math.mit.edu/~drew/gln/)
 is independent of this argument.
 
 ## W8 section and replay
