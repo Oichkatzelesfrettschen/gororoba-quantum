@@ -18,8 +18,9 @@ correction. The rule was committed before the counts were scored ([PREDICTION.md
   from the December counts.
 
 Correction of this record: an earlier version read P1 as refuted, 0.0040 +- 0.0018 over 20 circuits. It took settings of equal
-ideal shares for one circuit and so averaged two pairs of different circuits, whose errors partly cancel. The hosted review of the
-pull request found it. The rule counts each distinct circuit once, and a circuit is now known by its parameters.
+ideal shares for one circuit and so averaged two pairs of different circuits of the second job. In one pair, `energy_0_1` and
+`energy_1_1` with 131 and 260 clicks, the errors have opposite signs and partly cancel. The hosted review of the pull request
+found it. The rule counts each distinct circuit once, and a circuit is now known by its parameters.
 
 ## Other choices of the test
 
@@ -36,8 +37,8 @@ Exploratory: chosen after the first result was read, most of them at the request
 | settings of at least 1,500 clicks | 0.0072 +- 0.0013 | refuted |
 
 - The sign is the same in every row. The two cuts on clicks go against the October weights; they were chosen after the result, so
-  they are a lead and no verdict. The cut at 500 drops only two settings of 131 and 260 clicks, which carry much of the error of
-  the difference.
+  they are a lead and no verdict. The cut at 500 drops only `energy_0_1` and `energy_1_1`; without them the error of
+  the difference falls from 0.0035 to 0.0018.
 - `t_out` of another date can do as well as that of the day. The two readings of 2026-10-31, four hours apart, leave 0.0425 and
   0.0496 on the December jobs, on either side of 0.0450. Less these, the October weights read +0.0054 +- 0.0018 and
   -0.0017 +- 0.0022. The submission records no time at which `t_out` was measured.
