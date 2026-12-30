@@ -38,8 +38,10 @@ def counts_with(gate: float, wait: float, offset: float = 0.0, over: float = 0.0
         for step in source.data:
             circuit.append(step.operation, step.qubits, step.clbits)
             wires = [source.find_bit(q).index for q in step.qubits]
-            if step.operation.name == "cz":
+            if step.operation.name == "cz" and wires == [0, family.TARGET]:
                 circuit.rz(gate, 0)
+            if step.operation.name == "cz" and wires == [0, 1]:
+                circuit.rz(-0.05, 0)
             if step.operation.name == "delay" and 0 in wires:
                 circuit.rz((offset + (wait if gated else 0.0)) * step.operation.params[0], 0)
             if step.operation.name == "x" and wires == [0]:
@@ -59,11 +61,12 @@ def test_the_two_parts_come_back_from_the_state_vector() -> None:
             require(abs(state["gates"][rest] - 7 * 2e-4 * family.SX_DT) < 4e-3, f"{bit} {rest}: {state['gates']}")
         require(max(abs(v + 7 * 2e-4 * 2 * family.SX_DT) for v in state["pulses"].values()) < 4e-3, str(state))
         require(abs(state["seven_in_a_row"] - 0.7) < 4e-3, str(state["seven_in_a_row"]))
+        require(abs(state["filled_adds"]) < 4e-3, str(state["filled_adds"]))
     require(abs(found["planted_off"]) < 1e-3, str(found["planted_off"]))
 
 
 def test_every_wait_of_a_rest_takes_the_same_time_on_every_wire() -> None:
-    lengths: dict[tuple[int, int], set[int]] = {}
+    lengths: dict[tuple[bool, int, int], set[int]] = {}
     for circuit in family.design():
         if circuit.name.startswith(family.READ):
             continue
@@ -76,8 +79,8 @@ def test_every_wait_of_a_rest_takes_the_same_time_on_every_wire() -> None:
             size = step.operation.params[0] if step.operation.name == "delay" else TIMES.get(step.operation.name, 0)
             for w in wires:
                 clock[w] += int(size)
-        _, _, count, rest, _ = circuit.name.split("-")
-        lengths.setdefault((int(count[1:]), int(rest[1:])), set()).add(clock[0])
+        kind, _, count, rest, _ = circuit.name.split("-")
+        lengths.setdefault((kind.startswith("fill"), int(count[1:]), int(rest[1:])), set()).add(clock[0])
     require(all(len(v) == 1 for v in lengths.values()), str(lengths))
 
 

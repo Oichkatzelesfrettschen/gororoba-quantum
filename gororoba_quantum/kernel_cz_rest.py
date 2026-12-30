@@ -15,6 +15,9 @@ target neighbor, wire 3, stands in 0 or 1. The kinds of circuit are:
   early    310 dt with both pulses at the start of each wait: they reverse nothing, so a change is theirs;
   late     the same with both at the end, next to the following gate;
   still..  each of these four without the cz: the turn by the waits and the pulses at rest, taken off;
+  filled   7 cz, each followed by a cz with wire 1 and one with wire 2, while the other two play with their outer
+           qubits: whether time that other gates fill counts as a rest, as in a kernel circuit;
+  filler   the same without the cz of the target;
   planted  rz(PLANTED) on the center without a cz.
 
 The centers are those of kernel_cz_growth: 151 with 138 and 109 with 118, the subjects; 53 with 52 and 67 with 66, where
@@ -68,7 +71,8 @@ MANY = before.GAPPED
 RESTS, PAIRED = (70, 310, 800), 310
 ARMS = {"plain": RESTS, "flip": RESTS, "early": (PAIRED,), "late": (PAIRED,)}
 STILL = "still"
-KINDS = UNTIMED = ("row", *ARMS, *(STILL + arm for arm in ARMS), "planted")
+FILL = (((0, 1), (2, 5)), ((0, 2), (1, 4)))
+KINDS = UNTIMED = ("row", *ARMS, *(STILL + arm for arm in ARMS), "filled", "filler", "planted")
 ORDER_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#974"
 
 
@@ -115,6 +119,15 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str) -> QuantumCir
             if repeats:
                 out.cz(0, TARGET)
             rested(out, arm, rest)
+    elif kind in ("filled", "filler"):
+        for _ in range(MANY):
+            if repeats:
+                out.cz(0, TARGET)
+            for pairs in FILL:
+                out.barrier()
+                for pair in pairs:
+                    out.cz(*pair)
+            out.barrier()
     else:
         for _ in range(repeats):
             out.cz(0, TARGET)
@@ -128,8 +141,9 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str) -> QuantumCir
 
 
 def rows() -> list[tuple[str, int, int, int]]:
-    """Kind, bit, number of cz and wait of each pair of circuits along x and y; a still arm holds MANY waits."""
+    """Kind, bit, number of cz with the target and wait of each pair of circuits along x and y."""
     out = [("row", bit, n, 0) for bit in (0, 1) for n in (0, MANY)]
+    out += [(kind, bit, n, 0) for bit in (0, 1) for kind, n in (("filled", MANY), ("filler", 0))]
     for bit in (0, 1):
         for arm, rests in ARMS.items():
             out += [(kind, bit, n, rest) for rest in rests for kind, n in ((arm, MANY), (STILL + arm, 0))]

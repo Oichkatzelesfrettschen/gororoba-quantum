@@ -15,10 +15,10 @@
    }
   },
   "waits, 0.44 rad in all, faded in 100 dt": {
-   "right": 0.99,
+   "right": 0.985,
    "verdicts": {
-    "pulses disturb": 0.01,
-    "waits": 0.99
+    "pulses disturb": 0.015,
+    "waits": 0.985
    }
   },
   "waits, 0.31 rad in all, faded in 100 dt": {
@@ -46,10 +46,9 @@
    }
   },
   "gates, 0.31 rad in all, regained in 20 dt": {
-   "right": 0.995,
+   "right": 1.0,
    "verdicts": {
-    "gates": 0.005,
-    "gates, fast": 0.995
+    "gates, fast": 1.0
    }
   },
   "gates, 0.44 rad in all, regained in 200 dt": {
@@ -71,10 +70,10 @@
    }
   },
   "waits, 0.58 and 0.29 rad": {
-   "right": 0.995,
+   "right": 0.99,
    "verdicts": {
-    "pulses disturb": 0.005,
-    "waits": 0.995
+    "pulses disturb": 0.01,
+    "waits": 0.99
    }
   },
   "gates, 0.58 and 0.29 rad, regained in 20 dt": {

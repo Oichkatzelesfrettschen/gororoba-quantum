@@ -22,6 +22,9 @@ each a mean over the two states of the neighbor. The verdict of a coupler is the
   gates           the share is at most FEW, and gates(70) lies between;
   both            else.
 
+Beside the verdict stands filled_adds: what seven cz turn more when the gates of the other couplers fill the time
+between them, with the turn of those gates taken off.
+
 Usage: "$PYTHON" scripts/kernel_cz_rest_rule.py RUN [--out FILE | --check FILE]
        "$PYTHON" scripts/kernel_cz_rest_rule.py --simulate [--out FILE | --check FILE]
 """
@@ -97,6 +100,12 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
     out["gates"] = {r: (turns["plain"][r] + turns["flip"][r]) / 2 - base for r in family.RESTS}
     out["waits"] = {r: (turns["plain"][r] - turns["flip"][r]) / 2 for r in family.RESTS}
     out["pulses"] = {arm: turns[arm][family.PAIRED] - turns["plain"][family.PAIRED] for arm in ("early", "late")}
+    filler = growth.plane(counts, "filler", bit, 0)[0]
+    filled = growth.plane(counts, "filled", bit, family.MANY)[0]
+    lengths += [abs(filler), abs(filled)]
+    if min(lengths) < LEAST_LENGTH:
+        return None
+    out["filled_adds"] = growth.angle(filled / filler, 1.0, base) - base
     out["at_rest"] = still
     out["least_length"] = min(lengths)
     return out
@@ -227,6 +236,12 @@ def drawn(fault: Fault, draws: np.random.Generator) -> dict[str, Array]:
                     "late": (rest - 3 * pulse / 2, rest - pulse / 2),
                 }[arm]
                 turn += made(0, rest) - 2 * made(*middles)
+        elif kind in ("filled", "filler"):
+            time = 2 * family.CZ_DT
+            for n in range(repeats):
+                turn += fault.first - (lost * math.exp(-time / fault.regain) if n else 0.0) + fault.offset * gate
+                turn += shift * (1 - math.exp(-time / fault.fade))
+            turn += family.MANY * (0.03 + fault.offset * time)
         else:
             for n in range(repeats):
                 turn += fault.first - (lost if n else 0.0) + fault.offset * gate
