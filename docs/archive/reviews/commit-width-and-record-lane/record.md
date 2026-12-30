@@ -53,3 +53,9 @@ again and opened the code behind each row above. Each disposition holds.
 
 Over the last 20 merges of main, 19 pass the check and one names an
 unbound float record.
+
+## Advisor
+
+The Advisor read the diff of `ci/runner_image_records.py`, the hook, the
+workflow step and the documents on 2026-12-30, last of the local
+readers, and ruled that every row above holds.
