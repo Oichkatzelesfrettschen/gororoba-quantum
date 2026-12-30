@@ -1,0 +1,52 @@
+{
+ "bin_time_difference_days": 0.05467721230343159,
+ "passes_gate": true,
+ "peak_moved_px": 0.0,
+ "pixel_difference": {
+  "median": 5.651403341744299e-06,
+  "p99": 9.042245392265613e-05
+ },
+ "published_zmax": 3.4871179059069877,
+ "retained_box": {
+  "bins": 111,
+  "by_gram": 0,
+  "edge": 0,
+  "gx": -0.75,
+  "gy": -1.25,
+  "mean": 0.6741960017002387,
+  "on_track": 1.9961883407814467,
+  "passes": 1,
+  "reached": 2,
+  "registered_bins": 111,
+  "sd": 0.6631772223007409,
+  "zmax": 3.4871179059069877
+ },
+ "strip_box": {
+  "bins": 111,
+  "by_gram": 0,
+  "edge": 0,
+  "gx": -0.75,
+  "gy": -1.25,
+  "mean": 0.6742011121306952,
+  "on_track": 1.9959785521249844,
+  "passes": 1,
+  "reached": 2,
+  "registered_bins": 111,
+  "sd": 0.6631943360275904,
+  "zmax": 3.487084705318902
+ },
+ "strip_box_by_gram": {
+  "bins": 111,
+  "by_gram": 1,
+  "edge": 0,
+  "gx": -0.75,
+  "gy": -1.25,
+  "mean": 0.6742011120386939,
+  "on_track": 1.995978551423837,
+  "passes": 1,
+  "reached": 2,
+  "registered_bins": 111,
+  "sd": 0.6631943363066506,
+  "zmax": 3.4870847039903237
+ }
+}

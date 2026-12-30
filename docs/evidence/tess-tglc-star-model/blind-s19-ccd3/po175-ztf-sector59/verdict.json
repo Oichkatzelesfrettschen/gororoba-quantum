@@ -1,0 +1,36 @@
+{
+ "null_cells": 78,
+ "null_quartiles": [
+  5.336975,
+  5.56895,
+  5.7494000000000005
+ ],
+ "bar": 6.7545,
+ "control": 9.6738,
+ "target": 5.0534,
+ "target_coverage": 0.9411764705882353,
+ "null_cells_at_or_above_target": 76,
+ "tail_probability": 1.0,
+ "recovered": {
+  "21.3": 1.0,
+  "21.7": 1.0,
+  "22.1": 0.6
+ },
+ "verdict": "no body to r 21.7",
+ "brightness_of_the_peak": {
+  "flux_on_a_site_of_zero_score": 0.7165,
+  "light_in_the_core_of_a_star": 0.742,
+  "tess_magnitude": [
+   20.4779,
+   20.8019
+  ],
+  "r": [
+   20.8279,
+   21.5519
+  ],
+  "r_at_two_standard_errors_less": [
+   21.4693,
+   22.1934
+  ]
+ }
+}

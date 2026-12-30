@@ -1,0 +1,27 @@
+{
+ "seed": 25231,
+ "seed_source": {
+  "script": "docs/evidence/tess-tglc-star-model/po175_ztf_sector59.py",
+  "flag": "--seed",
+  "experiment": "po175-ztf-parallax",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json#3"
+  ]
+ },
+ "r": 21.7,
+ "distance_of_2018_PO175_au": 39.0985157278274,
+ "by_distance_au": {
+  "35.7": {
+   "largest_shift_arcsec": 0.992273612714284,
+   "planted": 30,
+   "above_the_bar": 30,
+   "median_S": 8.975746631622314
+  },
+  "55.3": {
+   "largest_shift_arcsec": 3.053796174028563,
+   "planted": 30,
+   "above_the_bar": 12,
+   "median_S": 6.710016250610352
+  }
+ }
+}

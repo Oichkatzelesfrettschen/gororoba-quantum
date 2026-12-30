@@ -1,0 +1,23 @@
+{
+ "filtered_by_gram": 0,
+ "maps": 4000,
+ "median_zmax": 2.8920255,
+ "off_edge_share": 0.5900000000000001,
+ "pass_rate": 0.0535,
+ "passes": 214,
+ "passes_by_controls_above": [
+  142,
+  10,
+  29,
+  33
+ ],
+ "seed": 50965,
+ "seed_source": {
+  "experiment": "po175-sector86-noise",
+  "flag": "--seed",
+  "script": "docs/evidence/tess-tglc-star-model/po175_sector86_null.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json#0"
+  ]
+ }
+}
