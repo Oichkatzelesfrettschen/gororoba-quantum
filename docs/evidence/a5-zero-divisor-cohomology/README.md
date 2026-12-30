@@ -131,3 +131,4 @@ The [exceptional component predictions](w8-predictions.md) concern two W8 models
 The [exceptional component counts](w8.md) include the common curve trace and its limits.
 
 The [intersection predictions](intersection-predictions.md) test the retained common embedding.
+The [gluing argument](intersection.md) computes the intersection and the union.

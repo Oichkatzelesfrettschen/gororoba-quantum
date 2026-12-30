@@ -41,3 +41,15 @@ point, boundary contraction and the connecting map before admission.
 | W8-2 | inference, hand proof | The chosen cuts carry genus-one H¹ twisted into degrees five and seven | w8.md, sections and cohomology | A nonzero connecting map or incorrect strict transform |
 | W8-3 | computed | Twelve fields agree on the curve trace and all seven extension recurrences hold | w8.txt lines 2–13 and w8.mjs | A direct count mismatch |
 | W8-4 | computed | At 5 and 7 projective image sets give both full and both cut totals | w8.mjs, images and w8.txt lines 2 and 5 | A different normalized image cardinality |
+
+## W8 intersection addendum
+
+Prediction 86fef9d precedes the embedded tests. The same ledger owner
+should check the common span, Thom restriction and independent open
+complement. This review is pending. Scope is the retained image models.
+
+| ID | Class and status | Claim | Evidence | Falsifier |
+| --- | --- | --- | --- | --- |
+| W8-5 | inference, hand proof | The reduced intersection is the cubic-zero boundary | intersection.md, Common coordinates | A boundary point outside the other component |
+| W8-6 | computed | The embedded sets coincide at both roots over 5 and 13 and the sign mutant moves points | intersection.txt lines 2–5 and intersection.mjs | An unmatched point or an unchanged mutant set |
+| W8-7 | inference, hand proof | Restriction from C20 is onto in even degrees and the union has zero odd cohomology | intersection.md, Counts and cohomology | A nonzero restriction cokernel or odd group |
