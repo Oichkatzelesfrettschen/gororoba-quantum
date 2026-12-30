@@ -151,3 +151,20 @@ It recomputes the numbers, changes one retained number under each new gate and f
 | A question of the checklist leaves out nulls and code, and some ask for a list and not for a number | fixed |
 | The share of the long wait is not bounded above 2310 dt | bounded; no number changes |
 | Error range and "three minutes" | fixed |
+
+## Advisor, Fable 5.2, last, on cb821f647
+
+Ruling: proceed after fixes. It confirms the repairs above and finds that the rests at 109-118 are described soundly, with an open cause.
+
+| Finding | Disposition |
+|---|---|
+| **"Outlasts a calibration" is not checked for the gate** | right, and more: none of the 352 cz entries and 156 sx entries differs between the two calibrations. The claim is renamed, the result, the guide and the checklist say so |
+| "Unequal" and the rule's verdict "uneven" are mixed | "unequal angles" throughout |
+| The shares carry no errors; "it does" goes beyond "open" | errors added, 0.14 and 0.21; reworded |
+| The binomial errors leave out the readout scale and are 3 to 6 percent low | fixed |
+| 67 with 66 in 0: a tilted rotation, repeated, fits | reworded |
+| 109-118: the rests leave a small turn of the other sign | both numbers given |
+| The preparing pulse is excluded only for effects that fade within 2170 dt | stated |
+| **The other stars end with 151 and so start later, 3 dt a gate** | confirmed in the raw schedule; stated as a limit, with a lesson and a question |
+| "Is known" without a source; the chi squared at 138 in 1 is no clear miss at a scatter of 1.5 | withdrawn; stated |
+| One line of the guide still cites the wrong record | fixed |

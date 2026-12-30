@@ -41,9 +41,10 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 
 - 3,554 circuits in 98 job folders pair with a planned length by name; for 26 circuits in 4 folders the records hold no planned length. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
 - 77 of the 98 folders play every circuit longer than planned by one number of dt, within 3; 12 of them hold a single circuit. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
-- On ibm_kingston that number is 2245 to 2248 dt in 58 of 72 folders: 33 dt, a reset of 1106 dt before the circuit, and 1106 dt for the readout behind it. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
+- On ibm_kingston that number is 2245 to 2248 dt in 58 of 72 folders. The schedule of a job shows its parts: 33 dt, a reset of 1106 dt before the circuit, and 1106 dt for the readout behind it. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json), [raw schedule](../../results/live/2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30/pub_00.json))
 - In the other 21 folders the number differs between circuits. The largest excess is 285,521 dt, in a circuit with 19 broadcasts of feed-forward, which the planned length does not count. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json), [raw schedule](../../results/live/2026-10-27T014354.701394Z/raw/dbg04idjm0ks73efj0j0/pub_24.json))
 - The planned length says nothing about when a pulse plays: at nine couplers the cz of a row play back to back, the first in the instant the pulse before it ends. ([2026-12-29](../../results/live/2026-12-29T205902.175833Z/RESULT.md))
+- Circuits side by side whose gates differ in length end together, so the shorter ones start later by the difference times the number of gates, 3 dt a gate in one job. Any effect of a neighbor or of the time since the reset then changes with the number of gates. ([raw schedule](../../results/live/2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30/pub_00.json))
 
 ## Blind spots by class
 
@@ -55,7 +56,7 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 - Depths 0, 4 and 16 give the same x and y for an angle and for that angle plus a quarter turn a gate; a reading after one gate tells them apart. ([kingston-matched-epochs](../evidence/kingston-matched-epochs/README.md))
 ### Waits before, between and after gates
 - The first gate of a row is also the first gate after the preparing pulse; a wait before the first gate separates the two. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
-- Gates in an unbroken row do not measure a gate that stands apart: at 109-118 of ibm_kingston a rest of 70 dt behind each cz takes the phase of the row away almost whole, and at 151-138 it adds 0.14 to 0.37 rad. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
+- Gates in an unbroken row need not measure a gate that stands apart: in one job of ibm_kingston, read after its verdict, a rest of 70 dt behind each of seven cz moves the turn from -0.30 to +0.05 rad at 109-118, and at 151-138 by 0.14 to 0.37 rad. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
 - The reading pulse follows the last gate at once in a row and not behind a wait; an effect of that contact reads as a frequency shift until a wait behind the last gate of a row is added. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Waits that are all multiples of 10 dt miss an exchange with a period of 10 or 20 dt; one wait of 33 dt shows it. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Without barriers IQM Garnet plays each pulse as early as it can, and an untouched leaf turns back during the first gate. ([iqm-garnet-idle-leaf](../evidence/iqm-garnet-idle-leaf/README.md))
@@ -68,9 +69,10 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 ### Third level
 - A readout of 0 or 1 shows no third level by itself, but two circuits that differ in the end state do: on Garnet the shared errors are 0.077 where the center ends in 0 and 0.011 where it ends in 1. ([iqm-garnet-level2-by-end](../evidence/iqm-garnet-level2-by-end/README.md))
 - An estimator that takes level 2 to read as level 1 carries a bias; solving both readings for three levels closes it. ([qb8-gate-loss-case](../archive/reviews/qb8-gate-loss-case/README.md))
-### Change between calibrations
+### Change between days and calibrations
 - The phase of 53-39 goes from -0.14 to -0.01 rad between 2026-12-27 and 2026-12-29, and 53-52 shows +0.09 rad. ([2026-12-29](../../results/live/2026-12-29T205902.175833Z/RESULT.md))
-- The phase of 53-52 changes its sign between two days, +0.09 and -0.03 rad a gate, while 151-138 and 109-118 keep theirs. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
+- The phase of 53-52 changes its sign within five hours, +0.09 and -0.03 rad a gate, while 151-138 and 109-118 keep theirs. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
+- A new time stamp of a calibration need not mean new gates: between two stamps five hours apart none of 352 cz entries and none of 156 sx entries of ibm_kingston differs, only readout values. Compare the entries. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
 - Turns of two jobs compare only when both have the turn at rest taken off; one column without it made three couplers of 53 look as if they moved alike. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - A calibration that changes during the shots of one circuit voids the job; the analysis reads the execution of every circuit. ([kernel-echo-frames](../archive/reviews/kernel-echo-frames/README.md))
 ### Order of shots

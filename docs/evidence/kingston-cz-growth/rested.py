@@ -29,6 +29,8 @@ import kernel_cz_growth as family  # noqa: E402
 
 RUN = ROOT / "results/live/2026-12-30T021736.623400Z"
 EARLIER = ROOT / "results/live/2026-12-29T205902.175833Z/cz_phase.json"
+SNAPSHOTS = ROOT / "docs/evidence/calibration/history/ibm_kingston"
+DATES = ("20261229T1238420800", "20261229T1814020800")  # in force for the two jobs
 OUT = Path(__file__).with_suffix(".json")
 N = family.GAPPED
 Array = np.ndarray
@@ -66,13 +68,8 @@ class State:
     def variance(self, name: tuple[str, int, int]) -> float:
         """Of one phase, from the binomial errors of x and y, each with its own size."""
         kind, count, rest = name
-        shots = []
-        for axis in "xy":
-            law = self.counts[family.name_of(kind, self.bit, count, rest, axis)]
-            shots.append(float(law[rule.INDEX >> family.TARGET & 1 == self.bit].sum()))
-        x, y = (rule.mean(self.counts, kind, self.bit, count, rest, axis)[0] for axis in "xy")
-        spread = [max(1 - v * v, 0.0) / n for v, n in ((x, shots[0]), (y, shots[1]))]
-        return (y * y * spread[0] + x * x * spread[1]) / (x * x + y * y) ** 2
+        (x, of_x), (y, of_y) = (rule.mean(self.counts, kind, self.bit, count, rest, axis) for axis in "xy")
+        return (y * y * of_x**2 + x * x * of_y**2) / (x * x + y * y) ** 2
 
     def error(self, weights: Weights) -> float:
         return math.sqrt(sum(w * w * self.variance(name) for name, w in weights.items() if w))
@@ -101,6 +98,16 @@ class State:
         many = rule.MANY
         weights = add((1, self.turn(many)), (-many / 4, self.turn(4)))
         return self.out(self.row[many] - many / 4 * self.row[4], weights)
+
+    def shares(self) -> dict[str, list[float]]:
+        """The part of the way from T(7) to 7 T(1) that each rest brings back."""
+        way, first = N * self.row[1] - self.row[N], add((N, self.turn(1)), (-1, self.turn(N)))
+        found = {}
+        for rest, turn in self.gap.items():
+            share = (turn - self.row[N]) / way
+            weights = add((1 / way, self.turn(N, rest, "gap")), (-1 / way, self.turn(N)), (-share / way, first))
+            found[str(rest)] = self.out(share, weights)
+        return found
 
     def steps(self) -> dict[str, list[float]]:
         row = {0: 0.0, **self.row}
@@ -166,7 +173,7 @@ class State:
         return {"chi2": round(2 * float(best.cost), 1), "degrees_of_freedom": len(seen) - 4}
 
 
-def two_calibrations(sites: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def two_jobs(sites: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The turns by 16 cz less those at rest, on 2026-12-29 and in this run, where both read them."""
     then = {}
     for s in json.loads(EARLIER.read_text(encoding="utf-8"))["sites"]:
@@ -186,6 +193,17 @@ def two_calibrations(sites: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def gates_that_changed() -> dict[str, int]:
+    """Published entries, gate length and error, that differ between the calibrations of the two jobs."""
+    old, new = (json.loads((SNAPSHOTS / f"{name}.json").read_text(encoding="utf-8"))["instructions"] for name in DATES)
+    found = {}
+    for gate in ("cz", "sx"):
+        then, now = ({tuple(e["qargs"]): e for e in one[gate]} for one in (old, new))
+        found[gate] = sum(then[k] != now[k] for k in then)
+        found[f"{gate}_entries"] = len(then)
+    return found
+
+
 def record() -> dict[str, Any]:
     retained = json.loads((RUN / "cz_growth.json").read_text(encoding="utf-8"))
     if retained != json.loads(json.dumps(rule.analyze(RUN))):
@@ -201,12 +219,16 @@ def record() -> dict[str, Any]:
         sites[f"{s['center']}-{s['target']}"] = {
             "verdict": s["verdict"],
             "neighbor_in": {
-                b: {"wait_adds": state.rests(), "turn_16_less_4_times_turn_4": state.bend()}
+                b: {
+                    "wait_adds": state.rests(),
+                    "turn_16_less_4_times_turn_4": state.bend(),
+                    "rivals_at_310_dt": state.rivals(),
+                }
                 | (
                     {
                         "a_gate_adds": state.steps(),
                         "second_gate_less_first": state.second_less_first(),
-                        "rivals_at_310_dt": state.rivals(),
+                        "share_of_the_way": state.shares(),
                         "one_rate": state.law(),
                     }
                     if s["center"] == 151
@@ -221,7 +243,8 @@ def record() -> dict[str, Any]:
         "run": RUN.name,
         "form": "turn in rad, its error, their ratio",
         "couplers": sites,
-        "turns_by_16_cz_less_those_at_rest": two_calibrations(retained["sites"]),
+        "published_gate_entries_that_changed_between_the_jobs": gates_that_changed(),
+        "turns_by_16_cz_less_those_at_rest": two_jobs(retained["sites"]),
     }
 
 

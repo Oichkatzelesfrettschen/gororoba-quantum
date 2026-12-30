@@ -39,6 +39,8 @@ Each question takes yes, no, a number or a short list, and asks for something in
 - Does the check before the send compare angles, order, delays with their unit, barriers, qubits and registers, and does a mutant of each fail it?
 - Are the thresholds and the prediction committed?
 - Does the analysis refuse a job whose calibration changed during its shots?
+- Which published entries of the gates in the plan changed since the job that this one follows? A new stamp alone does not count.
+- Do gates of circuits side by side differ in length, and by how many dt do their starts then slide apart with the number of gates?
 
 ## After collection
 
