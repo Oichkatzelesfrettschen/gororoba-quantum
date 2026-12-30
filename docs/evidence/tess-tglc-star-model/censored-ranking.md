@@ -434,3 +434,54 @@ from conditional recovery before integrating each exposure. Before fitting,
 check duplicate sky matches against both training surveys, freeze the
 crossmatch and feature versions, and report exclusions and zero exposures.
 No slope or detection improvement in TESS follows from this audit.
+
+### Four further survey checks
+
+The registered test and a narrower overlap fit both remain unrun. The
+following checks use the primary methods and public product descriptions.
+I found no verified small table joining every searched target, including
+misses, to host features and the detection probability of this same search.
+
+- [COUNTESS I, Table 1 and sections II and III](https://arxiv.org/html/2606.13789v1).
+  The machine-readable parent catalog of 391059 northern continuous viewing
+  zone stars includes TIC ID, temperature, gravity and iron abundance from
+  the Gaia DR3 and 2MASS analysis. Only 26114 have the searched light curves.
+  Match that subset and freeze the feature conversion to the DR4 scale.
+  The reported 0.85 to 124.72 days and 1.03 to 16.35 Earth radii refer to
+  the known-object comparison. Recovering 115 of 159 known objects conditions
+  on previous selection. I could not verify an injection grid including
+  the shared-event masks, two-stage detrending and vetting. This is the
+  strongest coverage lead, with the selection function still open.
+- [Cui et al., sections 2 to 4 and Data Availability](https://arxiv.org/html/2601.09492v1).
+  RAVEN searches 2097359 FGK targets selected at 3900 to 7300 K on the TIC
+  scale. The simulation pool of about 1.2 million has different quality cuts.
+  The analysis models observation including geometry, detection and validation
+  over 0.5 to 16 days and 2 to 20 Earth radii. The
+  [Zenodo usage example](https://zenodo.org/records/17804280) describes
+  `occurrence_rate_posteriors_10x10.h5` as 6960 draws on a 10 by 10 grid.
+  Those axes cannot identify individual stellar exposures. The binary was
+  not downloaded. Even with a target join, 16 to 25 days and the lower end
+  of the small band remain outside support.
+- [Gillis et al., Figures 5 and 7 and section IV](https://arxiv.org/html/2602.23364v1).
+  The 8134 mid-to-late M dwarfs yield 77 vetted candidates. The paper reports
+  machine-readable planetary parameters. Its six magnitude and rotation
+  sensitivity groups cover 0.2 to 30 days and 0.5 to 6.5 Earth radii.
+  Geometry enters separately. Group maps require membership, window and
+  stellar matches to support individual offsets. Neither the required dwarf
+  feature overlap nor the full 4 to 16 Earth-radius control is established.
+- [T16 Planet Hunt](https://doi.org/10.3847/1538-4365/ae5b6c),
+  [sections IV and VI](https://arxiv.org/html/2604.18579v1).
+  The Cycle 1 candidate list spans 0.5 to 27 days, with 411 single events
+  lacking fitted orbital parameters among 11554 candidates. A candidate
+  table and known-object recovery cannot provide the non-host exposures.
+  The authors defer full injection and reliability calibration.
+
+For a separate RAVEN pilot, freeze the intersection at 1 to 16 days and
+2 to 4 versus 4 to 16 Earth radii, assigning the boundary once. First obtain
+the searched TIC rows with both hits and misses, feature release keys and
+conditional recovery or end-to-end selection by target for that exact sample.
+Check whether geometry is already included before combining factors. A single
+population map cannot recover the association of exposure with the feature
+ranking. Swapping unequal exposures between two stars preserves their sum
+but changes the Poisson offsets paired to the two ranks. Fitting that map
+as if it described each target would leave the selection confounding intact.
