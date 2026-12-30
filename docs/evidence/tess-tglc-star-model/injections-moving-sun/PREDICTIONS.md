@@ -1,0 +1,41 @@
+# Predictions: injections drawn from a model that the search does not use
+
+Recorded on 2026-12-30, before any score of a body on a moving-Sun track. The control rows below exist already and are cited, not predicted.
+
+## Question
+
+The cross-sector searches of the TESS record hold the Sun at rest, and so did the bodies that were injected to measure their power
+([propagator models](../propagator-models/RESULT.md)). Such an injection cannot show a loss that comes from the model. Here the same bodies
+move about a Sun that the giant planets pull, and the unchanged search looks for them.
+
+## Method
+
+One script, [nbody_injections.py](nbody_injections.py). Each body starts from the state of its retained twin at the middle of sector 19. Its
+heliocentric path comes from REBOUND with the Sun and the four giant planets of DE440s; observer, pixel map, images, kernel, family, null
+offsets and seeds stay those of the retained runs. Each body is scored in two arms, Sun at rest and Sun moving, in its own copy of the images.
+
+- **CCD 3** (blind_s19_ccd3_cross_score.py, narrow family): the 16 retained orbits at 0.45, 0.68 and 0.91 e/s, and at 0, 1.5 and 2.5 e/s. The two larger values are
+  new, since at the retained ones at most 2 of 16 bodies pass and a loss would not show. A seventeenth body sits at box coordinates (-0.5567, 1, -1, -1):
+  the near, eastward edge at the inward escape limit, where the family misses a moving-Sun orbit by 2.3 pixels.
+- **CCD 4** (blind_s19_cross_search.py, dense family): the 16 retained members in sector 59 at 0, 0.36 and 0.72 e/s; then the sector 73 follow-up at 0.72 e/s on both
+  chips, read in two ways: at the member that shares the body's starting state, and at the best of the members within 1 pixel of the body's sector 59 track, with
+  p multiplied by their number, as the search does.
+
+"Passes" means p at most 0.01 (CCD 3 and the follow-up) or a score above the retained threshold 5.0046 (CCD 4, sector 59).
+
+## Predictions
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| I0 | Control: the arm with the Sun at rest gives the retained p, near count and pass flags of every row, scores within 0.01 | any row off |
+| I1 | False alarms: with no flux at most 1 of 16 bodies passes in each arm of each set | 2 or more |
+| I2 | CCD 3 at 2.5 e/s: the moving Sun costs at most 2 of the 16 passes; expected sign: a loss or none | a loss of 3 or more |
+| I3 | CCD 3 at 2.5 e/s: the median paired change of the joint score is at most 0.5 in size | above 0.5 |
+| I4 | CCD 3: the member nearest to a moving-Sun body lies within 0.6 pixel of it for all 16 orbits, and its distance differs from the body's by at most 1 percent more than for the twin; expected sign: outward | either missed |
+| I5 | The edge body with the moving Sun does not pass at 2.5 e/s, and its twin does | the body passes, or the twin does not |
+| I6 | CCD 4, sector 59 at 0.72 e/s: the count of passes changes by at most 2 from 11 of 16, the median score by at most 0.5 | either missed |
+| I7 | CCD 4, sector 73, read at the member of the same state: the median score of the moving-Sun bodies is below half of their twins' | half or more |
+| I8 | CCD 4, sector 73, read as the search reads: the count of passes changes by at most 3 of 16 on each chip | 4 or more |
+
+I2, I3, I5, I6 and I8 decide. If I2, I3, I6 or I8 fails, the cross-sector read is repeated with the barycentric model. A failed I0 stops the reading of the others.
+I7 tests that the model error is there at all: without it, agreement of the arms would say nothing.
