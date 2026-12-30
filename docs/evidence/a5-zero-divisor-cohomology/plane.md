@@ -33,7 +33,16 @@ Y²=X³−513X+4428. Then X=9x+3 and Y=27y give
 
     E: y²=x³+x²−6x+4.
 
-These rational changes are not used for reduction at 2 or 3.
+These changes invert 3, so they identify E over Q and not at p=3. The
+even-quartic form Y²=X(X²−2cX+c²−4ae)=X³+16X²−16X reaches E by
+X=4(x−1), Y=8y, which inverts 2 alone. Reduction at 3 rests on the
+integral models. The double cover w²=−2(a⁴+4a²+5), glued at infinity,
+is smooth and proper over Z[1/10], so its relative Jacobian is an
+elliptic curve there. The cubic E is one too, with discriminant 2^6·5.
+The two agree over Q. An abelian scheme is the Néron model of its
+generic fiber, so they agree over Z[1/10]. A genus-one curve over a
+finite field has a rational point (Lang), so the cover and E have equal
+counts at q=3 and q=9.
 The last equation has discriminant 320, c₄=304 and j=438976/5.
 This is the known non-CM curve [160.a1](https://www.lmfdb.org/EllipticCurve/Q/160/a/1)
 of conductor 160 with [newform 160.2.a.a](https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/160/2/a/a/).
