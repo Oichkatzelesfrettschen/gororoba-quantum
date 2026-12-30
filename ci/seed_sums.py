@@ -84,6 +84,7 @@ class SumError(Exception):
     """A seed expression without a row, or a row that differs from its source."""
 
 
+@functools.cache
 def seedy(name: str | None) -> bool:
     return name is not None and (provenance.seed_name(name) or provenance.seeds_name(name))
 
@@ -132,20 +133,31 @@ def takes_seed(module: str) -> bool:
     return any(seedy(name) for names in parameters(module).values() for name in names)
 
 
+def statements(node: ast.AST) -> Iterator[ast.stmt]:
+    """Every statement below a node; expressions, which hold none, are not walked."""
+    for block in ("body", "handlers", "cases", "orelse", "finalbody"):
+        for child in getattr(node, block, None) or []:
+            if isinstance(child, ast.stmt):
+                yield child
+            yield from statements(child)
+
+
 class Reader(ast.NodeVisitor):
     """Collects (function, text) of each arithmetic seed expression of one module."""
 
     def __init__(self, tree: ast.Module) -> None:
         self.found: set[tuple[str, str]] = set()
         self.function = "<module>"
-        self.bound: dict[str, list[ast.expr]] = {}
+        self.scope: ast.AST | None = None
+        self.bindings: dict[ast.AST, dict[str, list[ast.expr]]] = {}
         signatures: dict[str, list[list[str]]] = defaultdict(list)
-        for node in ast.walk(tree):
+        below = list(statements(tree))
+        for node in below:
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
                 signatures[node.name].append([a.arg for a in node.args.posonlyargs + node.args.args])
         self.signatures = {name: found[0] for name, found in signatures.items() if len(found) == 1}
         self.modules: dict[str, str] = {}
-        for node in ast.walk(tree):
+        for node in below:
             if isinstance(node, ast.ImportFrom) and node.module and not node.level:
                 known = parameters(node.module)
                 self.signatures |= {a.asname or a.name: known[a.name] for a in node.names if a.name in known}
@@ -161,21 +173,29 @@ class Reader(ast.NodeVisitor):
         if listed and isinstance(node, ast.List | ast.Tuple) and any(isinstance(e, ast.BinOp) for e in node.elts):
             self.found.add((self.function, ast.unparse(node)))
             return
-        if isinstance(node, ast.Name) and len(values := self.bound.get(node.id, [])) == 1:
+        if isinstance(node, ast.Name) and len(values := self.bound(node.id)) == 1:
             node = values[0]
         for expression in arithmetic(node):
             self.found.add((self.function, ast.unparse(expression)))
 
+    def bound(self, name: str) -> list[ast.expr]:
+        """What the enclosing function binds to a name; a name bound by a loop or in place counts as bound twice."""
+        if self.scope is None:
+            return []
+        if self.scope not in self.bindings:
+            table = self.bindings[self.scope] = defaultdict(list)
+            for child in statements(self.scope):
+                if isinstance(child, ast.Assign) and len(child.targets) == 1 and isinstance(child.targets[0], ast.Name):
+                    table[child.targets[0].id].append(child.value)
+                elif isinstance(child, ast.AugAssign | ast.For) and isinstance(child.target, ast.Name):
+                    table[child.target.id] += [child.target, child.target]
+        return self.bindings[self.scope].get(name, [])
+
     def function_scope(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        outer = self.function, self.bound
-        self.function, self.bound = node.name, defaultdict(list)
-        for child in ast.walk(node):
-            if isinstance(child, ast.Assign) and len(child.targets) == 1 and isinstance(child.targets[0], ast.Name):
-                self.bound[child.targets[0].id].append(child.value)
-            elif isinstance(child, ast.AugAssign | ast.For) and isinstance(child.target, ast.Name):
-                self.bound[child.target.id] += [child.target, child.target]
+        outer = self.function, self.scope
+        self.function, self.scope = node.name, node
         self.generic_visit(node)
-        self.function, self.bound = outer
+        self.function, self.scope = outer
 
     visit_FunctionDef = function_scope
     visit_AsyncFunctionDef = function_scope
