@@ -45,7 +45,7 @@ The two agree over Q. An abelian scheme is the Néron model of its
 generic fiber, so they agree over Z[1/10]. A genus-one curve over a
 finite field has a rational point (Lang), so the cover and E have equal
 counts at q=3 and q=9.
-The last equation has discriminant 320, c₄=304 and j=438976/5.
+The equation of E has discriminant 320, c₄=304 and j=438976/5.
 This is the known non-CM curve [160.a1](https://www.lmfdb.org/EllipticCurve/Q/160/a/1)
 of conductor 160 with [newform 160.2.a.a](https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/160/2/a/a/).
 The traces at 3, 7, 11, 13, 17 and 19 are −2, −2, −4, −6, 2 and 8
@@ -91,7 +91,8 @@ hence
 
     s² f_6² = s² (Q+s²)^6 (G+2Qs²+s⁴)^4.
 
-Cancel s² in the polynomial ring and note G+2Qs²+s⁴=Q6²−4Δ. At s=0 the
+Cancel s² in the polynomial ring and note G+2Qs²+s⁴=Q6²−4Δ. Both sides
+lie in Z[x,s], so the identity also holds modulo every prime. At s=0 the
 formula is ±Q³G², as in the restriction above. The falsifier is a point
 (x,s) where det M differs from the right side.
 
