@@ -28,9 +28,19 @@ class ReadingTest(unittest.TestCase):
     def test_the_errors_match_values_worked_by_hand(self) -> None:
         # 12 and 8 beams are 6 and 4 points: sqrt(11 / 288).
         self.assertAlmostEqual(lr.area_error((12.0, 8.0)), 0.195434, places=6)
-        # 14 beams are 7 points: atanh(rho) * 2.
-        got = lr.rising(RAMP + MIXED, RAMP, 14.0)
-        self.assertAlmostEqual(got["z"], 2.0 * np.arctanh(got["rho"]), places=9)
+        # 15 beams are 15 points for a correlation: atanh(rho) * sqrt(12).
+        got = lr.rising(RAMP + MIXED, RAMP, 15.0)
+        self.assertAlmostEqual(got["z"], np.sqrt(12.0) * np.arctanh(got["rho"]), places=9)
+
+    def test_points_per_beam_follow_from_the_shared_noise(self) -> None:
+        # Sums over a half-arcsec grid of the autocorrelation of beam-smoothed noise, and of its square.
+        step, s = 0.5, lr.sf.REAL_BEAM_FWHM / 2.354820045
+        x, y = np.meshgrid(np.arange(-40, 41) * step, np.arange(-40, 41) * step)
+        shared = np.exp(-(x**2 + y**2) / (4.0 * s**2))
+        per_spaxel = lr.beams_per_spaxel(-x, y)
+        self.assertAlmostEqual(per_spaxel, 0.0353017, places=6)
+        self.assertAlmostEqual(float(shared.sum()) * per_spaxel, lr.BEAMS_PER_POINT_REGIONS, places=5)
+        self.assertAlmostEqual(float((shared**2).sum()) * per_spaxel, lr.BEAMS_PER_POINT_CORRELATION, places=5)
 
     def test_a_split_that_no_separation_could_pass_gives_no_reading(self) -> None:
         apart = np.arange(300) < 100
@@ -75,7 +85,9 @@ class ReadingTest(unittest.TestCase):
                     "EW": np.zeros(flux.shape, int),
                 }
                 masks["SIGMA"][23, 0, 0] = masks["EW"][23, 0, 1] = masks["FLUX"][24, 1, 0] = 1
-                head = fits.Header({"C15": "Hb-4862", "C17": "OIII-5008", "C24": name, "C25": "NII-6585"})
+                head = fits.Header(
+                    {"C15": "Hb-4862", "C17": "OIII-5008", "C21": "OI-6302", "C24": name, "C25": "NII-6585"}
+                )
                 parts = [
                     fits.ImageHDU(flux, head, "EMLINE_GFLUX"),
                     fits.ImageHDU(np.ones(flux.shape), None, "EMLINE_GFLUX_IVAR"),

@@ -9,8 +9,8 @@
 
 Shocks raise the gas velocity spread and [N II]/H-alpha together. Two readings ask for that: the rank correlation of the
 two over the galaxy, and the same two quantities where the gas moves 100 km/s or more against the stars, compared with
-where it moves with them. Neighboring spaxels share noise over 4 pi s^2, two beam areas (noise_area.py), so every error
-counts one independent point per two beams.
+where it moves with them. Neighboring spaxels share a beam, so errors count independent points and not spaxels: one per
+beam for the correlation of two maps, one per two beams for the comparison of two regions (points_per_beam).
 Neither reading enters the T, D or undecided of kinematic_axis.py. Prediction: PREDICTION-line-ratios.md.
 """
 
@@ -30,12 +30,17 @@ from scipy.stats import rankdata
 import parallel
 
 HERE = Path(__file__).resolve().parent
-LINES = {"C15": "Hb-4862", "C17": "OIII-5008", "C24": "Ha-6564", "C25": "NII-6585"}
+LINES = {"C15": "Hb-4862", "C17": "OIII-5008", "C21": "OI-6302", "C24": "Ha-6564", "C25": "NII-6585"}
 APART_KMS = 100.0
+# Exploratory, chosen after the maps were seen: the approaching side of the gas.
+APPROACHING_KMS = -50.0
 # Beams a comparison needs: the galaxy-wide one takes the 8 of kinematic_axis.py, each side of the split two.
 SPLIT_BEAMS = 2.0
-# Noise smoothed by a Gaussian beam of width s is shared over 4 pi s^2, twice the beam's own area of 2 pi s^2.
-BEAMS_PER_POINT = 2.0
+# Noise smoothed by a Gaussian beam of width s has the autocorrelation exp(-r^2 / 4 s^2). The variance of a mean sums it
+# over the plane, 4 pi s^2 or two beam areas (noise_area.py). The variance of the correlation of two independent maps
+# sums the product of their autocorrelations (Bartlett), 2 pi s^2 or one beam area.
+BEAMS_PER_POINT_REGIONS = 2.0
+BEAMS_PER_POINT_CORRELATION = 1.0
 TWO_SIGMA = 1.96
 
 
@@ -47,17 +52,17 @@ def rank_correlation(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def rising(x: np.ndarray, y: np.ndarray, beams: float) -> dict[str, Any]:
-    """Whether y rises with x beyond two errors, with one independent point per two beams."""
+    """Whether y rises with x beyond two errors, with one independent point per beam."""
     if beams < ka.MIN_BEAMS:
         return {"beams": beams, "reading": "too few beams"}
     rho = rank_correlation(x, y)
-    z = math.atanh(min(max(rho, -0.999), 0.999)) * math.sqrt(beams / BEAMS_PER_POINT - 3.0)
+    z = math.atanh(min(max(rho, -0.999), 0.999)) * math.sqrt(beams / BEAMS_PER_POINT_CORRELATION - 3.0)
     return {"beams": beams, "rho": rho, "z": z, "reading": "rises" if z >= TWO_SIGMA else "does not rise"}
 
 
 def area_error(beams: tuple[float, float]) -> float:
     """The error of the rank-sum area for two samples of these sizes in beams."""
-    n, m = (b / BEAMS_PER_POINT for b in beams)
+    n, m = (b / BEAMS_PER_POINT_REGIONS for b in beams)
     return math.sqrt((n + m + 1.0) / (12.0 * n * m))
 
 
@@ -123,14 +128,22 @@ def read_lines(file: str) -> dict[str, dict[str, np.ndarray]]:
     return out
 
 
+def beams_per_spaxel(east: np.ndarray, north: np.ndarray) -> float:
+    pixel_area = 1.0 / abs(float(np.linalg.det(ka.pixel_frame(east, north)[:2])))
+    return pixel_area / (ka.BEAM_AREA_FACTOR * sf.REAL_BEAM_FWHM**2)
+
+
+def median_of(values: np.ndarray, where: np.ndarray) -> dict[str, Any]:
+    return {"spaxels": int(where.sum()), "median": float(np.median(values[where])) if where.any() else None}
+
+
 def galaxy(item: tuple[dict[str, Any], bool]) -> dict[str, Any]:
     entry, unseal = item
     maps = ka.read_fields(entry["plateifu"], entry["file"], unseal)
     lines = read_lines(entry["file"])
     ha, nii = lines["Ha-6564"], lines["NII-6585"]
     gas, stars = maps["gas"], maps["stellar"]
-    pixel_area = 1.0 / abs(float(np.linalg.det(ka.pixel_frame(maps["east"], maps["north"])[:2])))
-    per_beam = pixel_area / (ka.BEAM_AREA_FACTOR * sf.REAL_BEAM_FWHM**2)
+    per_beam = beams_per_spaxel(maps["east"], maps["north"])
     halpha = ~gas["mask"]
     use = halpha & (nii["snr"] >= ka.GAS_SNR) & ha["shape_ok"] & np.isfinite(gas["dispersion"])
     out: dict[str, Any] = {
@@ -148,20 +161,26 @@ def galaxy(item: tuple[dict[str, Any], bool]) -> dict[str, Any]:
     values = {"width_kms": width, "log_nii_ha": ratio, "halpha_snr": ha["snr"], "halpha_ew": ha["ew"]}
     four = use & (lines["Hb-4862"]["snr"] >= ka.GAS_SNR) & (lines["OIII-5008"]["snr"] >= ka.GAS_SNR)
     oiii = np.log10(np.where(four, lines["OIII-5008"]["flux"], 1.0) / np.where(four, lines["Hb-4862"]["flux"], 1.0))
+    oxygen = use & (lines["OI-6302"]["snr"] >= ka.GAS_SNR)
+    log_oi = np.log10(np.where(oxygen, lines["OI-6302"]["flux"], 1.0) / np.where(use, ha["flux"], 1.0))
+    approaching = gas["velocity"] < APPROACHING_KMS
     sides = {}
     for name, side in (("with_the_stars", paired & ~apart), ("against_the_stars", paired & apart)):
         sides[name] = {
             "spaxels": int(side.sum()),
             "halpha_light": float(ha["flux"][side].sum() / ha["flux"][use].sum()),
             "diagram": diagram(ratio[side & four], oiii[side & four]),
+            "log_oi_ha": median_of(log_oi, side & oxygen),
         }
     return {
         **out,
         "median_width_kms": float(np.median(width[use])),
         "median_log_nii_ha": float(np.median(ratio[use])),
         "median_halpha_ew": float(np.median(ha["ew"][use])),
-        "median_halpha_ew_of_all_halpha_spaxels": float(np.median(ha["ew"][halpha])),
+        "median_halpha_ew_of_all_halpha_spaxels": float(np.median(ha["ew"][halpha & ha["shape_ok"]])),
         "sides": sides,
+        "width_kms_of_approaching_gas": median_of(width, use & approaching),
+        "width_kms_of_other_gas": median_of(width, use & ~approaching),
         "diagram": diagram(ratio[four], oiii[four]),
         "galaxy_wide": rising(width[use], ratio[use], out["beams"]),
         "against_the_stars": split({k: v[paired] for k, v in values.items()}, apart[paired], per_beam),
