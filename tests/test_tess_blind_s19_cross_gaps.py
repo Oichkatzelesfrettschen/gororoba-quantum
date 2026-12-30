@@ -114,9 +114,14 @@ def test_one_set_of_maps_reads_any_part_of_the_family(monkeypatch: Any) -> None:
     equal(scores, [9.0, 3.0, 1.0])
 
 
-def test_the_retained_summary_follows_from_its_tables_and_a_missing_value_is_refused(tmp_path: Path) -> None:
+@pytest.mark.audit
+def test_the_retained_summary_follows_from_its_tables() -> None:
     held = ROOT / "docs/evidence/tess-tglc-star-model/blind-s19-cam3-ccd2/family-gaps"
     equal(cg.report(held), (held / "summary.txt").read_text())
+
+
+def test_a_table_with_a_missing_value_is_refused(tmp_path: Path) -> None:
+    held = ROOT / "docs/evidence/tess-tglc-star-model/blind-s19-cam3-ccd2/family-gaps"
     for path in held.glob("*.tsv"):
         (tmp_path / path.name).write_text(path.read_text())
     broken = tmp_path / "envelope-bodies-0.5.tsv"

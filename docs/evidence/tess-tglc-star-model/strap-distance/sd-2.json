@@ -1,0 +1,126 @@
+{
+ "SD-2": "no test",
+ "bins": {
+  "0": {
+   "clear_scatter": null,
+   "level": 17.0,
+   "share": null,
+   "side": "right"
+  },
+  "1": {
+   "clear_scatter": null,
+   "level": 14.4,
+   "share": null,
+   "side": "right"
+  },
+  "12": {
+   "clear_scatter": null,
+   "level": 2.25,
+   "share": null,
+   "side": "right"
+  },
+  "15": {
+   "clear_scatter": null,
+   "level": 1.89,
+   "share": null,
+   "side": "both"
+  },
+  "2": {
+   "clear_scatter": null,
+   "level": 8.73,
+   "share": null,
+   "side": "right"
+  },
+  "20": {
+   "clear_scatter": null,
+   "level": 1.11,
+   "share": null,
+   "side": "both"
+  },
+  "25": {
+   "clear_scatter": null,
+   "level": 0.167,
+   "share": null,
+   "side": "both"
+  },
+  "3": {
+   "clear_scatter": null,
+   "level": 5.16,
+   "share": null,
+   "side": "right"
+  },
+  "30": {
+   "clear_scatter": null,
+   "level": -2.29,
+   "share": null,
+   "side": "both"
+  },
+  "4": {
+   "clear_scatter": null,
+   "level": 3.75,
+   "share": null,
+   "side": "right"
+  },
+  "5": {
+   "clear_scatter": null,
+   "level": 3.54,
+   "share": null,
+   "side": "right"
+  },
+  "6": {
+   "clear_scatter": null,
+   "level": 3.25,
+   "share": null,
+   "side": "right"
+  },
+  "7": {
+   "clear_scatter": null,
+   "level": 3.06,
+   "share": null,
+   "side": "right"
+  },
+  "8": {
+   "clear_scatter": null,
+   "level": 2.89,
+   "share": null,
+   "side": "right"
+  },
+  "9": {
+   "clear_scatter": null,
+   "level": 2.68,
+   "share": null,
+   "side": "right"
+  }
+ },
+ "high_bins": 0,
+ "layers": [
+  "M1"
+ ],
+ "listed_columns": [
+  76,
+  77,
+  80,
+  81,
+  84,
+  85
+ ],
+ "listed_science_columns": [
+  1524,
+  1525,
+  1528,
+  1529,
+  1532,
+  1533
+ ],
+ "median_share": null,
+ "scored_columns": [
+  76,
+  77,
+  80,
+  81,
+  84,
+  85
+ ],
+ "sector": 73,
+ "skipped_bins": []
+}

@@ -476,7 +476,7 @@ def self_test() -> None:
     witness = np.zeros(DIM, dtype=np.int64)
     for i, s in ((1, 1), (10, 1), (18, 1), (25, -1)):
         witness[i] = s
-    gram = sum(witness[m] * basis_left(DIM)[m] for m in range(DIM))
+    gram: Any = sum(witness[m] * basis_left(DIM)[m] for m in range(DIM))
     m_a = gram.T @ gram
     direct = int(np.trace(m_a @ m_a))
     terms = monomials(DIM)

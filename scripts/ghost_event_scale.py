@@ -1134,7 +1134,7 @@ def record_laws() -> None:
                 "seconds": 0.25,
             }
             part["mean_tvd"] = [whole["mean_tvd"][j] for j in own]
-            sub = part | {"floors": []}
+            sub: dict[str, Any] = part | {"floors": []}
             for padded in PADDING:
                 if padded == pad:
                     at = point_of(part["points"][min(range(len(own)), key=lambda j: (part["mean_tvd"][j], j))])

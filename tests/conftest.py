@@ -52,6 +52,22 @@ def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
 
 EXPECTED = _platform_expectations()
 
+# Tests that replay a whole retained result, in files whose bytes a retained record binds by sha256: a decorator would
+# change those bytes, so the audit mark comes from here.
+TUNA = "tests/scripts/test_qi_tuna"
+BOUND_REPLAYS = frozenset(
+    {
+        f"{TUNA}_destination_prefix.py::test_retained_deadline_prefix_replays",
+        f"{TUNA}_early_label_maps.py::test_each_retained_map_score_matches_scalar_reconstruction",
+        f"{TUNA}_early_label_maps.py::test_record_replay_rejects_mutation_and_existing_output",
+        f"{TUNA}_joint_algebra.py::test_retained_package_analysis_is_exact_and_exclusive",
+        f"{TUNA}_joint_response.py::test_all_retained_parities_distances_and_uncertainty_replay_independently",
+        f"{TUNA}_joint_response.py::test_retained_replay_checks_exact_bytes_and_refuses_overwrite",
+        f"{TUNA}_qualification.py::test_retained_hardware_refusal_replays",
+        "tests/scripts/test_cataldo_growth_times.py::test_rows_of_the_printed_values_equal_the_record",
+    }
+)
+
 
 # 32 workers on a 32-thread host slowed the two tglc fit_cube timing tests from 2 s to 32 s against a 10 s budget
 # through CPU contention alone; 8 workers keep a timing test's own cores free.
@@ -64,21 +80,26 @@ def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure.
+    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, and each of
+    BOUND_REPLAYS as an audit test.
 
-    The hook runs before -k and -m deselect anything, so a listed ID whose file was collected but which names no
-    collected test (renamed, removed or mistyped) stops the session instead of losing its marker in silence. A run
-    that names single tests (an argument holding "::") collects part of a file and skips that check."""
+    The hook runs before -k and -m deselect anything, so a listed ID whose file is gone, or was collected without that
+    test (renamed, removed or mistyped), stops the session instead of losing its marker in silence. A file named with
+    a single test (an argument holding "::") is collected in part and skips the second check."""
     collected = {item.nodeid for item in items}
-    if not any("::" in str(argument) for argument in config.args):
-        files = {nodeid.partition("::")[0] for nodeid in collected}
-        stale = sorted(n for n in EXPECTED if n.partition("::")[0] in files and n not in collected)
+    partial = {Path(str(argument).partition("::")[0]).name for argument in config.args if "::" in str(argument)}
+    files = {name for nodeid in collected if Path(name := nodeid.partition("::")[0]).name not in partial}
+    for source, names in (("platform_expectations.py", EXPECTED), ("conftest.py", BOUND_REPLAYS)):
+        listed = {name: name.partition("::")[0] for name in names if name not in collected}
+        stale = sorted(name for name, file in listed.items() if file in files or not (ROOT / file).is_file())
         if stale:
-            raise pytest.UsageError(f"tests/platform_expectations.py names tests that do not exist: {stale}")
+            raise pytest.UsageError(f"tests/{source} names tests that do not exist: {stale}")
     for item in items:
         expected = EXPECTED.get(item.nodeid)
         if expected is not None and PLATFORM in expected[0]:
             item.add_marker(pytest.mark.xfail(strict=True, reason=f"{PLATFORM}: {expected[1]}"))
+        if item.nodeid in BOUND_REPLAYS:
+            item.add_marker(pytest.mark.audit)
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -86,42 +107,6 @@ def pytest_configure(config: pytest.Config) -> None:
     # caller's cap and the workers it spawns inherit the one-slot setting.
     os.environ["GOROROBA_WORKERS"] = "1"
     create_perceval_data_directory()
-    if hasattr(config, "workerinput") and config.getvalue("loadgroup"):
-        config.pluginmanager.register(LoadGroupNodeIds(), "gororoba-loadgroup-node-ids")
-
-
-class LoadGroupNodeIds:
-    """Carry each xdist_group name into the node ID that --dist loadgroup schedules by (issue 1011).
-
-    pytest-xdist 3.8.0 appends "@<group>" by assigning Item._nodeid on each worker, and LoadGroupScheduling keeps
-    the IDs sharing a suffix on one worker. From pytest 9.2.0 Node.nodeid returns str(Node._id), so that assignment
-    leaves the ID unchanged. This hook runs after xdist's and rebuilds the ID the same way when the suffix is
-    missing; under a pytest whose nodeid honors the assignment it finds the suffix present and changes nothing.
-    """
-
-    @pytest.hookimpl(trylast=True)
-    def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
-        for item in items:
-            names = loadgroup_names(item)
-            if names is None or item.nodeid.endswith(f"@{names}"):
-                continue
-            # A pytest whose nodeid honors xdist's assignment never reaches this import of a 9.2 module.
-            from _pytest.nodeid import NodeId
-
-            # The suffix joins the last name, params included, so NodeId.rest on the worker rebuilds the same
-            # string. The controller re-parses the reported string, so its -r summary of a parametrized grouped test
-            # shows a trailing "]" after the suffix, as any "@group" suffix does under pytest 9.2.
-            node_id: NodeId = item._id
-            last = node_id.names[-1] + ("" if node_id.params is None else f"[{node_id.params}]")
-            item._id = NodeId(path=node_id.path, names=(*node_id.names[:-1], f"{last}@{names}"))
-
-
-def loadgroup_names(item: pytest.Item) -> str | None:
-    """The suffix pytest-xdist 3.8.0 builds from an item's xdist_group marks (sorted names joined by "_"), or
-    None for an item with no mark; an empty group name still yields the bare "@" suffix xdist appends."""
-    marks = item.iter_markers("xdist_group")
-    names = {str(mark.args[0] if mark.args else mark.kwargs.get("name", "default")) for mark in marks}
-    return "_".join(sorted(names)) if names else None
 
 
 def create_perceval_data_directory() -> None:

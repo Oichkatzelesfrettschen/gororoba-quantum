@@ -1,9 +1,16 @@
 # Pre-commit hooks (`pre-commit install` once per clone; the hooks live in .git/hooks, shared by every worktree).
 # They mirror checks CI runs, so a failing commit stops locally instead of a follow-up commit. The ruff hook covers
 # exactly the files the lint lane covers: it reads code_dirs and checked_files from ci/pr_checks.sh.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:
+      - id: commit-body-width
+        name: commit body lines within 72 columns
+        entry: python3 -I ci/check_commit_message.py
+        language: system
+        stages: [commit-msg]
       - id: local-path-guard
         name: personal and scratch paths (ci/local_path_guard.py)
         entry: python3 ci/local_path_guard.py

@@ -1,0 +1,865 @@
+{
+ "changed": [],
+ "counts": {
+  "any_line_cut": {
+   "D": 0,
+   "T": 0,
+   "undecided": 3
+  },
+  "halpha_cut": {
+   "D": 0,
+   "T": 0,
+   "undecided": 3
+  }
+ },
+ "galaxies": [
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 32.0,
+    "combined_spread_deg": 14.317821063276353,
+    "gas": {
+     "beams": 5.507067297067423,
+     "entered": 0.42948717948717946,
+     "failed": [],
+     "odd_share": 0.7640214141188755,
+     "pa_deg": 17.0,
+     "pixels": 156,
+     "residual_ratio": 0.39652884607103006,
+     "short": [
+      "beams",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:beams",
+     "gas:annuli"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "by_depth": [
+    {
+     "axis_difference_deg": 32.0,
+     "combined_spread_deg": 20.223748416156685,
+     "depth": 1.0,
+     "exposure": 1.0,
+     "gas": {
+      "beams": 5.224653589525504,
+      "entered": 0.4527027027027027,
+      "failed": [],
+      "odd_share": 0.7623773134109586,
+      "pa_deg": 17.0,
+      "pixels": 148,
+      "residual_ratio": 0.39652884607103006,
+      "short": [
+       "beams",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams",
+      "gas:annuli"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 29.0,
+     "combined_spread_deg": 32.14031735997639,
+     "depth": 1.25,
+     "exposure": 1.5625,
+     "gas": {
+      "beams": 7.978187238059215,
+      "entered": 0.33185840707964603,
+      "failed": [
+       "odd_share"
+      ],
+      "odd_share": 0.6593214771496672,
+      "pa_deg": 14.0,
+      "pixels": 226,
+      "residual_ratio": 0.3994767076536524,
+      "short": [
+       "beams",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams",
+      "gas:annuli",
+      "gas:odd_share"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 3.0,
+     "combined_spread_deg": 8.54400374531753,
+     "depth": 1.5,
+     "exposure": 2.25,
+     "gas": {
+      "beams": 9.77857462363895,
+      "entered": 0.2851985559566787,
+      "failed": [
+       "odd_share",
+       "residual_ratio"
+      ],
+      "odd_share": 0.5996550893235854,
+      "pa_deg": 342.0,
+      "pixels": 277,
+      "residual_ratio": 0.5240874986477794,
+      "short": [
+       "entered",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:entered",
+      "gas:annuli",
+      "gas:odd_share",
+      "gas:residual_ratio"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 2.0,
+     "combined_spread_deg": 31.144823004794873,
+     "depth": 2.0,
+     "exposure": 4.0,
+     "gas": {
+      "beams": 14.191288803981434,
+      "entered": 0.2263681592039801,
+      "failed": [
+       "odd_share",
+       "residual_ratio"
+      ],
+      "odd_share": 0.43656409242291455,
+      "pa_deg": 343.0,
+      "pixels": 402,
+      "residual_ratio": 0.6207201329391345,
+      "short": [
+       "entered",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:entered",
+      "gas:annuli",
+      "gas:odd_share",
+      "gas:residual_ratio"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 13.0,
+     "combined_spread_deg": 179.02513789968157,
+     "depth": 2.5,
+     "exposure": 6.25,
+     "gas": {
+      "beams": 15.95637447611843,
+      "entered": 0.3274336283185841,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.471949258552562,
+      "pa_deg": 358.0,
+      "pixels": 452,
+      "residual_ratio": 0.6828282201224168,
+      "short": [],
+      "twist_deg": 162.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 13.0,
+     "combined_spread_deg": 165.0272704737008,
+     "depth": 3.0,
+     "exposure": 9.0,
+     "gas": {
+      "beams": 17.262537873499806,
+      "entered": 0.35787321063394684,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.4811160724891244,
+      "pa_deg": 358.0,
+      "pixels": 489,
+      "residual_ratio": 0.8430853120395622,
+      "short": [],
+      "twist_deg": 152.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 16.0,
+     "combined_spread_deg": 164.02743672934722,
+     "depth": 4.0,
+     "exposure": 16.0,
+     "gas": {
+      "beams": 19.062925259079538,
+      "entered": 0.4111111111111111,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.5066540811987682,
+      "pa_deg": 1.0,
+      "pixels": 540,
+      "residual_ratio": 0.8732069735481139,
+      "short": [],
+      "twist_deg": 137.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 16.0,
+     "combined_spread_deg": 165.0272704737008,
+     "depth": 6.0,
+     "exposure": 36.0,
+     "gas": {
+      "beams": 20.580898937117354,
+      "entered": 0.4391080617495712,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.514327347599403,
+      "pa_deg": 1.0,
+      "pixels": 583,
+      "residual_ratio": 0.9117921843592354,
+      "short": [],
+      "twist_deg": 164.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    }
+   ],
+   "gas_spaxels": 965,
+   "halpha_cut": {
+    "axis_difference_deg": 32.0,
+    "combined_spread_deg": 20.223748416156685,
+    "gas": {
+     "beams": 5.224653589525504,
+     "entered": 0.4527027027027027,
+     "failed": [],
+     "odd_share": 0.7623773134109586,
+     "pa_deg": 17.0,
+     "pixels": 148,
+     "residual_ratio": 0.39652884607103006,
+     "short": [
+      "beams",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:beams",
+     "gas:annuli"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "least_exposure_with_enough_data": 6.25,
+   "plateifu": "10213-6102",
+   "spaxels_by_line": {
+    "Ha-6564": 148,
+    "NII-6585": 64,
+    "OIII-5008": 54
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 149.0,
+    "combined_spread_deg": 182.64993840677855,
+    "gas": {
+     "beams": 15.921076047992125,
+     "entered": 0.270509977827051,
+     "failed": [
+      "odd_share"
+     ],
+     "odd_share": 0.5873952368327388,
+     "pa_deg": 211.0,
+     "pixels": 451,
+     "residual_ratio": 0.3914396853353468,
+     "short": [
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:entered",
+     "gas:annuli",
+     "gas:odd_share"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "by_depth": [
+    {
+     "axis_difference_deg": 35.0,
+     "combined_spread_deg": 179.6941846582688,
+     "depth": 1.0,
+     "exposure": 1.0,
+     "gas": {
+      "beams": 12.920429786175427,
+      "entered": 0.24863387978142076,
+      "failed": [
+       "odd_share",
+       "residual_ratio"
+      ],
+      "odd_share": 0.5334651529068959,
+      "pa_deg": 35.0,
+      "pixels": 366,
+      "residual_ratio": 0.8761995730872588,
+      "short": [
+       "entered",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:entered",
+      "gas:annuli",
+      "gas:odd_share",
+      "gas:residual_ratio"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 31.0,
+     "combined_spread_deg": 95.1892851112981,
+     "depth": 1.25,
+     "exposure": 1.5625,
+     "gas": {
+      "beams": 15.109136471265254,
+      "entered": 0.32009345794392524,
+      "failed": [
+       "odd_share",
+       "residual_ratio"
+      ],
+      "odd_share": 0.6256859396856166,
+      "pa_deg": 329.0,
+      "pixels": 428,
+      "residual_ratio": 0.7398913917392956,
+      "short": [
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:annuli",
+      "gas:odd_share",
+      "gas:residual_ratio"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 150.0,
+     "combined_spread_deg": 162.97545827516484,
+     "depth": 1.5,
+     "exposure": 2.25,
+     "gas": {
+      "beams": 16.76831734544625,
+      "entered": 0.3157894736842105,
+      "failed": [
+       "odd_share",
+       "twist"
+      ],
+      "odd_share": 0.6410837338512979,
+      "pa_deg": 210.0,
+      "pixels": 475,
+      "residual_ratio": 0.4728183878203498,
+      "short": [],
+      "twist_deg": 98.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 150.0,
+     "combined_spread_deg": 162.97545827516484,
+     "depth": 2.0,
+     "exposure": 4.0,
+     "gas": {
+      "beams": 19.627756724353926,
+      "entered": 0.35431654676258995,
+      "failed": [
+       "odd_share",
+       "twist"
+      ],
+      "odd_share": 0.6495683364987254,
+      "pa_deg": 210.0,
+      "pixels": 556,
+      "residual_ratio": 0.41703649285259964,
+      "short": [],
+      "twist_deg": 168.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 156.0,
+     "combined_spread_deg": 182.64993840677855,
+     "depth": 2.5,
+     "exposure": 6.25,
+     "gas": {
+      "beams": 21.004523832716885,
+      "entered": 0.40336134453781514,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.6519552846329628,
+      "pa_deg": 156.0,
+      "pixels": 595,
+      "residual_ratio": 0.68796044905764,
+      "short": [],
+      "twist_deg": 173.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 24.0,
+     "combined_spread_deg": 180.6792738528689,
+     "depth": 3.0,
+     "exposure": 9.0,
+     "gas": {
+      "beams": 21.745859967989244,
+      "entered": 0.4025974025974026,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.6639565365054767,
+      "pa_deg": 336.0,
+      "pixels": 616,
+      "residual_ratio": 0.7042040169780788,
+      "short": [],
+      "twist_deg": 127.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 16.0,
+     "combined_spread_deg": 172.80335644888382,
+     "depth": 4.0,
+     "exposure": 16.0,
+     "gas": {
+      "beams": 22.628402986170624,
+      "entered": 0.37285491419656785,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.6437834484733642,
+      "pa_deg": 344.0,
+      "pixels": 641,
+      "residual_ratio": 0.9561712538878282,
+      "short": [],
+      "twist_deg": 172.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    },
+    {
+     "axis_difference_deg": 24.0,
+     "combined_spread_deg": 182.64993840677855,
+     "depth": 6.0,
+     "exposure": 36.0,
+     "gas": {
+      "beams": 23.33443740071573,
+      "entered": 0.4175491679273828,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.6408941145457893,
+      "pa_deg": 336.0,
+      "pixels": 661,
+      "residual_ratio": 0.8108043336212248,
+      "short": [],
+      "twist_deg": 174.0
+     },
+     "verdict": "D",
+     "why": [
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ]
+    }
+   ],
+   "gas_spaxels": 739,
+   "halpha_cut": {
+    "axis_difference_deg": 35.0,
+    "combined_spread_deg": 179.6941846582688,
+    "gas": {
+     "beams": 12.920429786175427,
+     "entered": 0.24863387978142076,
+     "failed": [
+      "odd_share",
+      "residual_ratio"
+     ],
+     "odd_share": 0.5334651529068959,
+     "pa_deg": 35.0,
+     "pixels": 366,
+     "residual_ratio": 0.8761995730872588,
+     "short": [
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:entered",
+     "gas:annuli",
+     "gas:odd_share",
+     "gas:residual_ratio"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "least_exposure_with_enough_data": 2.25,
+   "plateifu": "10215-6101",
+   "spaxels_by_line": {
+    "Ha-6564": 366,
+    "NII-6585": 254,
+    "OIII-5008": 329
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 2.5770271181767397,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 73,
+     "residual_ratio": null,
+     "short": [
+      "entered"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:entered"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "by_depth": [
+    {
+     "axis_difference_deg": null,
+     "combined_spread_deg": null,
+     "depth": 1.0,
+     "exposure": 1.0,
+     "gas": {
+      "beams": 0.9178452749670579,
+      "entered": null,
+      "failed": [],
+      "odd_share": null,
+      "pa_deg": null,
+      "pixels": 26,
+      "residual_ratio": null,
+      "short": [
+       "beams"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": null,
+     "combined_spread_deg": null,
+     "depth": 1.25,
+     "exposure": 1.5625,
+     "gas": {
+      "beams": 1.8356905499341158,
+      "entered": null,
+      "failed": [],
+      "odd_share": null,
+      "pa_deg": null,
+      "pixels": 52,
+      "residual_ratio": null,
+      "short": [
+       "entered"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:entered"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": null,
+     "combined_spread_deg": null,
+     "depth": 1.5,
+     "exposure": 2.25,
+     "gas": {
+      "beams": 2.6123288595216265,
+      "entered": null,
+      "failed": [],
+      "odd_share": null,
+      "pa_deg": null,
+      "pixels": 74,
+      "residual_ratio": null,
+      "short": [
+       "entered"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:entered"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": null,
+     "combined_spread_deg": null,
+     "depth": 2.0,
+     "exposure": 4.0,
+     "gas": {
+      "beams": 4.130303737351761,
+      "entered": null,
+      "failed": [],
+      "odd_share": null,
+      "pa_deg": null,
+      "pixels": 117,
+      "residual_ratio": null,
+      "short": [
+       "entered"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:entered"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 96.0,
+     "combined_spread_deg": 4.123105625617661,
+     "depth": 2.5,
+     "exposure": 6.25,
+     "gas": {
+      "beams": 5.3658646844227995,
+      "entered": 0.21052631578947367,
+      "failed": [
+       "odd_share"
+      ],
+      "odd_share": 0.6015928600118204,
+      "pa_deg": 309.0,
+      "pixels": 152,
+      "residual_ratio": 0.34060960709191984,
+      "short": [
+       "beams",
+       "entered",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams",
+      "gas:entered",
+      "gas:annuli",
+      "gas:odd_share"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 37.0,
+     "combined_spread_deg": 56.142675390472796,
+     "depth": 3.0,
+     "exposure": 9.0,
+     "gas": {
+      "beams": 6.036597769975651,
+      "entered": 0.1695906432748538,
+      "failed": [
+       "odd_share"
+      ],
+      "odd_share": 0.6024888470327733,
+      "pa_deg": 250.0,
+      "pixels": 171,
+      "residual_ratio": 0.31186982503095845,
+      "short": [
+       "beams",
+       "entered",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams",
+      "gas:entered",
+      "gas:annuli",
+      "gas:odd_share"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 28.0,
+     "combined_spread_deg": 35.22782990761707,
+     "depth": 4.0,
+     "exposure": 16.0,
+     "gas": {
+      "beams": 6.777934338218274,
+      "entered": 0.1875,
+      "failed": [
+       "odd_share"
+      ],
+      "odd_share": 0.5629136305246006,
+      "pa_deg": 241.0,
+      "pixels": 192,
+      "residual_ratio": 0.3876989720496965,
+      "short": [
+       "beams",
+       "entered",
+       "annuli"
+      ],
+      "twist_deg": null
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams",
+      "gas:entered",
+      "gas:annuli",
+      "gas:odd_share"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    },
+    {
+     "axis_difference_deg": 28.0,
+     "combined_spread_deg": 84.09518416651456,
+     "depth": 6.0,
+     "exposure": 36.0,
+     "gas": {
+      "beams": 7.483969165116011,
+      "entered": 0.30660377358490565,
+      "failed": [
+       "odd_share",
+       "residual_ratio",
+       "twist"
+      ],
+      "odd_share": 0.5781228938486371,
+      "pa_deg": 241.0,
+      "pixels": 212,
+      "residual_ratio": 0.6223563944892867,
+      "short": [
+       "beams"
+      ],
+      "twist_deg": 77.0
+     },
+     "verdict": "undecided",
+     "why": [
+      "gas:beams",
+      "gas:odd_share",
+      "gas:residual_ratio",
+      "gas:twist"
+     ],
+     "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+    }
+   ],
+   "gas_spaxels": 363,
+   "halpha_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 0.9178452749670579,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 26,
+     "residual_ratio": null,
+     "short": [
+      "beams"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:beams"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "least_exposure_with_enough_data": null,
+   "plateifu": "10217-1902",
+   "spaxels_by_line": {
+    "Ha-6564": 26,
+    "NII-6585": 1,
+    "OIII-5008": 50
+   }
+  }
+ ],
+ "group": "short"
+}

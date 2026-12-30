@@ -308,7 +308,7 @@
     }
   ],
   "readout_panel_11": {
-    "error": "panel 11 of tuna-17: every query failed: Post \"https://prometheus.qi2.qutech.support/api/v1/query\": dial tcp 131.180.205.138:443: i/o timeout"
+    "error": "panel 11 of tuna-17: every query failed: Post \"https://prometheus.qi2.qutech.support/api/v1/query\": dial tcp address-withheld:443: i/o timeout"
   },
   "schema": "qi-readout-destination-monitoring-v1"
 }

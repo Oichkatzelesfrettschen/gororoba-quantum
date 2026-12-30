@@ -63,6 +63,15 @@ def test_merged_trains_exceed_the_linearity_cutoff() -> None:
         raise AssertionError(f"trains that ignore their pulse count fit with chi2 {chi2}")
 
 
+def test_the_garnet_run_resolves_the_zero_divisor_sign() -> None:
+    import iqm_cancellation_probe as probe
+
+    verdict = probe.analyze([RUN])["h1_zero_divisor_sign"]
+    if {str(key): value for key, value in verdict.items()} != {"0.1": "resolved", "0.3": "resolved"}:
+        raise AssertionError(f"the retained run reads H1 {verdict}")
+
+
+@pytest.mark.audit
 def test_retained_garnet_analysis_replays() -> None:
     import iqm_cancellation_probe as probe
 
@@ -75,9 +84,6 @@ def test_retained_garnet_analysis_replays() -> None:
         departures = _departures(json.loads(replayed), json.loads(retained), "")
         if departures:
             raise AssertionError(f"{ANALYSIS} departs from the replayed analysis at {departures[:5]}")
-    verdict = json.loads(replayed)
-    if verdict["h1_zero_divisor_sign"] != {"0.1": "resolved", "0.3": "resolved"}:
-        raise AssertionError(f"the retained run reads H1 {verdict['h1_zero_divisor_sign']}")
 
 
 def _departures(fresh: Any, kept: Any, path: str) -> list[str]:

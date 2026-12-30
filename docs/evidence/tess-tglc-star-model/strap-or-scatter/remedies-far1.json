@@ -1,0 +1,69 @@
+{
+ "RM-1": "no test",
+ "RM-2": "no test",
+ "RM-3": "no test",
+ "RM-4": "holds",
+ "flux": 0.91,
+ "passes": false,
+ "remedies": {
+  "columns": {
+   "bias_left": -2.417,
+   "bins": 170,
+   "forward": -4.162,
+   "offset_median": 1.327,
+   "offset_scatter": 4.181,
+   "reverse": 13.14,
+   "snr_kept": 0.9533,
+   "source_flux_share": 0.9783,
+   "source_over_scatter": 3.764,
+   "source_snr": 15.73
+  },
+  "drop": {
+   "bias_left": -0.2302,
+   "bins": 160,
+   "forward": 0.3193,
+   "offset_median": 0.1264,
+   "offset_scatter": 2.378,
+   "reverse": 2.027,
+   "snr_kept": 0.9679,
+   "source_flux_share": 1.0,
+   "source_over_scatter": 6.718,
+   "source_snr": 15.97
+  },
+  "mask": {
+   "bias_left": 1.0,
+   "bins": 170,
+   "forward": -5.522,
+   "offset_median": -0.549,
+   "offset_scatter": 5.206,
+   "reverse": 17.65,
+   "snr_kept": 1.0,
+   "source_flux_share": 1.0,
+   "source_over_scatter": 3.17,
+   "source_snr": 16.5
+  },
+  "none": {
+   "bins": 170,
+   "forward": -5.522,
+   "offset_median": -0.549,
+   "offset_scatter": 5.206,
+   "reverse": 17.65,
+   "source_flux_share": 1.0,
+   "source_over_scatter": 3.17,
+   "source_snr": 16.5
+  },
+  "scaled": {
+   "bias_left": -0.2541,
+   "bins": 170,
+   "forward": 0.703,
+   "offset_median": 0.1395,
+   "offset_scatter": 1.643,
+   "reverse": 1.235,
+   "snr_kept": 0.8648,
+   "source_flux_share": 1.0,
+   "source_over_scatter": 8.687,
+   "source_snr": 14.27
+  }
+ },
+ "screen": 3.0
+}

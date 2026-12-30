@@ -55,6 +55,8 @@ bind core-637 '"$PYTHON" -B -W error scripts/iqm_signed_probe.py analyze results
 
 bind core-641 '"$PYTHON" -B -W error scripts/iqm_cancellation_probe.py analyze results/iqm/runs/2026-10-23T073147Z-garnet-kernel-cancellation-probe-cancellation --out results/iqm/kernel_cancellation_probe_analysis-runner-image.json'
 
+bind core-iqm-idle-neighbor-result '"$PYTHON" -B -W error scripts/iqm_idle_neighbor_case.py analyze results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b > results/iqm/idle_neighbor_analysis.json'
+
 bind core-684 '"$PYTHON" -B -W error scripts/iqm_idle_schedule_probe.py analyze results/iqm/runs/2026-10-25T003916Z-garnet-idle-schedule-train-readout-probe --out results/iqm/idle_schedule_probe_analysis-runner-image.json'
 
 bind core-643 '"$PYTHON" -B -W error scripts/iqm_signed_resolve.py analyze results/iqm/runs/2026-10-23T073222Z-garnet-signed-kernel-null-retest-probe-0 results/iqm/runs/2026-10-23T073227Z-garnet-signed-kernel-null-retest-calibrate --out results/iqm/signed_kernel_null_retest_analysis.json'
@@ -146,6 +148,10 @@ with (tail.TABLES / \"tail-cells.tsv\").open() as handle:
     rows = list(csv.DictReader(handle, delimiter=\"\t\"))
 (tail.TABLES / \"tail.txt\").write_text(tail.read_stage(rows))
 "'
+
+bind core-tess-second-sector-leads '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/second_sector_leads.py report'
+bind core-tess-second-sector-search '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/second_sector_search_read.py report'
+bind core-tess-ztf-second-stage-places '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_read.py report'
 
 # displaced-reading.json follows from the retained peak table alone; the peaks command that writes it reads images.
 bind core-tess-po175-sector '"$PYTHON" -B -W error -c "

@@ -82,8 +82,7 @@ ci/gates.json. Run it after a numpy, qiskit, Singular or interpreter pin
 changes, when a producer script or its input changes, and after a source or
 the documents repositories move: `sh ci/pr_checks.sh gates [--gates NAME,...]`.
 A replay of a record that the runner-image ledger binds runs inside the
-runner image (`ci/runner_image.sh`, podman) for a record that the runner-image
-ledger binds, because those records are tied to the image's libm and Python
+runner image (`ci/runner_image.sh`, podman), because those records are tied to the image's libm and Python
 build. A replay sets the thread counts its record names and runs on the
 machine whose CPU the record's platform matches:
 - a record with no AVX-512 dispatch whose OpenBLAS core is Haswell, which
@@ -108,7 +107,7 @@ vendor alone.
 
 ## Pre-commit hooks
 
-`.pre-commit-config.yaml` lists the hooks. Install them once per clone with `pre-commit install --allow-missing-config`:
+`.pre-commit-config.yaml` lists the hooks. Run `pre-commit install --allow-missing-config` once per clone, and again for a new hook type:
 the hook lives in `.git/hooks` and every worktree shares it, including a branch cut before the config existed.
 trufflehog finds credentials and never paths, so `ci/local_path_guard.py` carries the rule that personal home-directory
 paths and the Claude scratch root stay out of commits. The unmarked test `tests/ci/test_local_path_guard.py` runs the
@@ -152,7 +151,7 @@ are literals and names, one of them a name an integer literal binds (by
 assignment, by unpacking a literal tuple or by a walrus) that is not such a
 constant (bound again anywhere, by a parameter, a branch or a
 `match` capture included, or bound inside a function), fails the scan; a bound
-computed at run time, a bare parameter's included, stays outside it. A unit-step
+computed at run time, a bare parameter's included, stays outside it, `derived` rows aside. A unit-step
 `range(start, NAME)` whose `NAME` is such a constant is keyed in
 ci/reproduction_seeds.json by one constant row with exactly the fields
 `path`, `name`, `constant` (`NAME`, equal to `stop`), `start`, `stop` and

@@ -1,6 +1,9 @@
 """Exact-version pins of the CI requirement files, and the interpreters and tools that satisfy them.
 
 A pin file lists one ``name==version`` per line; ``#`` starts a comment.
+``ci/requirements-ci.txt`` is the lock of ``ci/requirements-ci.in``, which states
+a minimum version for each tool and the reason of each exact one
+(``listing_problems``).
 ``mismatches`` imports nothing from the probed environment beyond
 importlib.metadata, in a ``-I`` subprocess of that interpreter, so a probe of
 a replay interpreter sees that interpreter's site-packages and not the
@@ -73,6 +76,61 @@ def read_pins(path: Path) -> dict[str, str]:
             raise ValueError(f"{path}: {requirement!r} is not an exact pin")
         pins[name.strip()] = version.strip()
     return pins
+
+
+REQUIREMENT = re.compile(r"([a-z0-9]+(?:-[a-z0-9]+)*)(>=|==)([0-9]+(?:\.[0-9]+)*)")
+REASON = "# Exact: "
+
+
+def stated(text: str, relations: str, problems: list[str]) -> dict[str, tuple[str, str, bool]]:
+    """Each distribution of text with its relation, version and whether a REASON comment covers it. Another relation,
+    a second line for one name, and a line in any other form join problems."""
+    found: dict[str, tuple[str, str, bool]] = {}
+    reason = after_exact = False
+    for line in map(str.strip, text.splitlines()):
+        if line.startswith("#"):
+            # A reason may run over several comment lines; a comment after an exact line starts afresh.
+            reason = (reason and not after_exact) or (line.startswith(REASON) and len(line) > len(REASON))
+            after_exact = False
+            continue
+        match = REQUIREMENT.fullmatch(line)
+        if match is None or match[2] not in relations.split():
+            if line:
+                problems.append(
+                    f"{line!r} is no name in lower case with {' or '.join(relations.split())} and a version"
+                )
+            reason = False
+            continue
+        name, relation, version = match.groups()
+        if name in found:
+            problems.append(f"{name} stands twice")
+        # One reason covers the run of exact lines below it; a minimum line ends the run.
+        after_exact = relation == "=="
+        reason = reason and after_exact
+        found[name] = (relation, version, reason)
+    return found
+
+
+def listing_problems(listing: str, lock: str) -> list[str]:
+    """Where a lock departs from its listing: a line outside the two forms, a repeated name, an exact line without a
+    reason, a version the listing does not admit, and a name one of the two lacks."""
+    problems: list[str] = []
+    wanted, held = stated(listing, ">= ==", problems), stated(lock, "==", problems)
+    for name, (relation, version, reason) in wanted.items():
+        if relation == "==" and not reason:
+            problems.append(f"{name}=={version} has no comment that opens with {REASON!r}")
+        if name not in held:
+            problems.append(f"the lock holds no {name}")
+            continue
+        lowest, locked = release(version), release(held[name][1])
+        if locked < lowest or (relation == "==" and locked != lowest):
+            problems.append(f"the lock holds {name} {held[name][1]} against {relation}{version}")
+    return problems + [f"the lock holds {name}, which the listing lacks" for name in sorted(held.keys() - wanted)]
+
+
+def release(version: str) -> tuple[int, ...]:
+    """The numbers of a version, less trailing zeros, which leave it equal."""
+    return tuple(map(int, re.sub(r"(\.0+)+$", "", version).split(".")))
 
 
 def pins_required(environment: Mapping[str, str]) -> bool:
@@ -293,9 +351,16 @@ def resolve_lane(lane: str, environment: Mapping[str, str], current: str, root: 
 
 
 def main(argv: list[str]) -> int:
-    """``pins.py lane LANE``: print the lane's interpreter, or its refusal on stderr with exit 2."""
+    """``pins.py lane LANE``: print the lane's interpreter, or its refusal on stderr with exit 2. ``pins.py lock``:
+    print where ci/requirements-ci.txt departs from ci/requirements-ci.in, with exit 1."""
+    if argv == ["lock"]:
+        texts = [(ROOT / "ci" / f"requirements-ci.{end}").read_text(encoding="utf-8") for end in ("in", "txt")]
+        problems = listing_problems(*texts)
+        for problem in problems:
+            print(f"ci/requirements-ci: {problem}", file=sys.stderr)
+        return 1 if problems else 0
     if len(argv) != 2 or argv[0] != "lane":
-        raise SystemExit("usage: pins.py lane lint|types|tests|contracts|gates")
+        raise SystemExit("usage: pins.py lock | lane lint|types|tests|contracts|gates")
     chosen, reason = resolve_lane(argv[1], os.environ, sys.executable)
     if chosen is None:
         print(f"pr_checks: {reason}", file=sys.stderr)

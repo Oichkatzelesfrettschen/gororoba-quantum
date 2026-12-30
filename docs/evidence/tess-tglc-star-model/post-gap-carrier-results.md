@@ -224,7 +224,10 @@ It stays exploratory in this record, since the profile was written after the tab
   common part scales with the background level at the orbit start times the strap response, so sector 73 has a low
   background there or a weaker response on layer M1 (the handbook gives no separate share for that layer); a
   profile of sector 73 with the prediction committed first tests it, and a bright triplet under a high background
-  with no common part refutes the strap reading.
+  with no common part refutes the strap reading. Read later ([strap-distance-results.md](strap-distance-results.md)):
+  the crossing is of the whole path; at the bins after its gap the track of sector 73 stands 30 columns from the
+  triplet, so distance alone predicts its small common part, and the level after that gap reaches 17, too low for
+  the committed test of the triplet in the raw flux.
 - Across the 84 offset tracks of bin 0 the amplitude and the logarithm of its variance correlate at -0.43 (a
   reader's figure, replayed from the table): tracks over brighter stars weight the annulus more. The column
   variance of CW-1 omits that term.

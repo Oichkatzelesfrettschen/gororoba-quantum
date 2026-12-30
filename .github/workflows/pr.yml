@@ -120,3 +120,6 @@ jobs:
           git rev-parse --quiet --verify 'HEAD^2' >/dev/null || { echo "HEAD is not the merge commit"; exit 2; }
           python3 -I ci/check_us_spelling.py --self-test
           python3 -I ci/check_us_spelling.py HEAD^1
+      # Reads the changed records from git objects; the nightly test reads every record of the tree.
+      - name: Each changed replay record is bound, exempt or free of floats
+        run: python3 -B ci/runner_image_records.py changed HEAD^1

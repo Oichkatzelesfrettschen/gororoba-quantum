@@ -96,6 +96,11 @@ def mean_setup() -> tuple[np.ndarray, np.ndarray, float]:
     return matrix, uniform, float(grid[np.abs(visible - 0.42).argmin()])
 
 
+def total(tables: list[Any]) -> Any:
+    """sum() of arrays, typed as an array: a list is never empty here."""
+    return sum(tables)
+
+
 def scan_arms() -> list[str]:
     return [arm for arm in rs.ARM_NAMES if arm != rs.RETAINED]
 
@@ -126,7 +131,7 @@ def single_world(item: tuple[tuple[str, Any, Any], float]) -> dict[str, Any]:
             ]
         )
         chi.append((((pred - c) / e) ** 2).sum(1))
-    fwd, mir, tot = sum(chi[:4]), sum(chi[4:]), sum(chi)
+    fwd, mir, tot = total(chi[:4]), total(chi[4:]), total(chi)
     j = int(fwd.argmin())
     k = int(tot.argmin())
     per = [float(x.min()) for x in chi]
@@ -167,7 +172,7 @@ def pair_world(item: tuple[tuple[str, Any, Any], tuple[str, Any, Any]]) -> dict[
         pred = np.stack([rs.selector_contrast(x) for x in seen], 1)
         chi.append((((pred - c) / e) ** 2).sum(1))
         visd.append(np.stack([rs.visibility(x) for x in seen], 1) - vm)
-    fwd, mir, tot = sum(chi[:4]), sum(chi[4:]), sum(chi)
+    fwd, mir, tot = total(chi[:4]), total(chi[4:]), total(chi)
     j = int(fwd.argmin())
     k = int(tot.argmin())
     return {
