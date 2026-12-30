@@ -249,8 +249,8 @@ def members_near_peak(
 
 def match_members(params_a: np.ndarray, params_b: np.ndarray) -> np.ndarray:
     """For each row of params_a the index of the equal row of params_b (-1 when absent)."""
-    index = {tuple(np.round(r, 9)): i for i, r in enumerate(params_b)}
-    return np.array([index.get(tuple(np.round(r, 9)), -1) for r in params_a], dtype=np.int64)
+    index = {tuple(row): i for i, row in enumerate(np.round(params_b, 9).tolist())}
+    return np.array([index.get(tuple(row), -1) for row in np.round(params_a, 9).tolist()], dtype=np.int64)
 
 
 def random_track_draws(seed: int, members: np.ndarray, count: int = RANDOM_TRACKS):
