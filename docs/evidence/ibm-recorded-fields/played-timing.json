@@ -884,7 +884,7 @@
   },
   {
    "job_folder": "2026-10-29T191606.826758Z/raw/dbhpmuene4hc73bdcdbg",
-   "backend": "",
+   "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 8,
    "longer_than_planned_dt": null,
@@ -892,7 +892,7 @@
   },
   {
    "job_folder": "2026-10-29T191606.826758Z/raw/dbhpmvene4hc73bdcdcg",
-   "backend": "",
+   "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 8,
    "longer_than_planned_dt": null,
@@ -900,7 +900,7 @@
   },
   {
    "job_folder": "2026-10-29T191606.826758Z/raw/dbhpn042d77s739d75rg",
-   "backend": "",
+   "backend": "ibm_fez",
    "circuits": 8,
    "unpaired": 8,
    "longer_than_planned_dt": null,

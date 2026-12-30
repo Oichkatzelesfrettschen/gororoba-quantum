@@ -27,13 +27,14 @@ def read(folder: str) -> dict[str, Any]:
     """One job: how many circuits play how many dt longer than planned, and where the reset ends."""
     path = LIVE / folder
     record = path.parents[1] / "record.json"
-    planned = {}
+    planned, backend = {}, ""
     if record.exists():
         pubs = json.loads(record.read_text(encoding="utf-8")).get("execution_pubs") or []
+        backend = next((pub["backend"] for pub in pubs if pub.get("backend")), "")
         planned = {pub["name"]: pub.get("target_gate_lower_bound_dt") for pub in pubs}
     longer: Counter[int] = Counter()
     resets: Counter[int] = Counter()
-    unpaired, backend = 0, ""
+    unpaired = 0
     for file in path.glob("pub_*.json"):
         pub = json.loads(file.read_text(encoding="utf-8"))
         if pub["pub_name"].startswith("ibm_"):
