@@ -559,4 +559,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Replayed record bindings](replayed-record-bindings/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on eight TESS records bound to the runner image and six TESS and spectra records declared exempt |
 | [Withheld host address](withheld-host-address/record.md) | agy Helium medium, then Iceman contributor, on the address of a monitoring endpoint withheld in nine files while the digests that cite them stay |
 | [Materializer nested paths](materialize-nested-paths/record.md) | a red-team read of five options for the subdirectory rule with the Advisor ruling on each, then agy Helium medium and Iceman contributor on the change, with four findings fixed |
-| [Materializer raw comments](materialize-raw-comments/record.md) | agy Helium medium on the sixth rendering: four surviving mutants closed, two equivalent |
+| [Materializer raw comments](materialize-raw-comments/record.md) | agy Helium medium, then the Advisor and Mistral 5 Flash, on the sixth rendering: four surviving mutants closed, two equivalent, and two escaped characters held |
