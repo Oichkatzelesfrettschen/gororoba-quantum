@@ -48,12 +48,11 @@ sector 19. No other catalogued body does.
 - **A forward peak above R without a catalogued body:** column 323, row 169, score 7.434, 77.8 au, both orbits over their
   bars, B 0.28. Chance gives 0.16 to 0.36 reversed peaks as high on this CCD, by the length of the tail that is fitted.
   That count takes reversed peaks to stand for forward ones, and the highest forward places lie somewhat nearer
-  bright stars than the reversed do (12.3 against 19.2 px, 20 places each). The path passes 1.3 px from a star of
-  G 8.9 (1.6 px in the bins with weight; an earlier reading by the ends of the path gave 1.8), as 22 percent of a sample of 200 other forward peaks do. XV50 has its peak 101 px away, and the two paths stay 87 px
+  bright stars than the reversed do (12.3 against 19.2 px, 20 places each). Read from its two ends the path passes 1.8 px from a star of G 8.9, as 22 percent of a sample of 200 other forward peaks do; bin by bin the least distance is 1.3 px. XV50 has its peak 101 px away, and the two paths stay 87 px
   or more apart, far beyond the 11 px of the filter.
 - **Sector 19 speaks against that peak and does not settle it.** It links to none of the 250 highest peaks of either list
   there. [All places its orbits allow](../one-sector-set/RESULT.md) cover 0.6 percent of CCD 4 and hold no peak above 5.35,
-  which 0.69 to 0.94 of bodies of the likely brightness would pass; 0.96 of the orbits lie on that CCD. A projection at the trial distance alone
+  which 0.37 to 0.94 of planted bodies would pass, by their brightness; 0.96 of the orbits lie on that CCD. A projection at the trial distance alone
   tells nothing: it puts the three bodies and 2003 UP292 144 to 1,375 px from their true places.
 - **A linked pair of forward peaks without a catalogued body:** (827, 446) on CCD 4 of sector 19, score 6.13, with (714, 978),
   score 5.84. Both lie under R. The three other pairings of the lists of CCD 4 and sector 45, which hold a reversed

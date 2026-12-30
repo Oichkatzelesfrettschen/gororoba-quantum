@@ -2,8 +2,9 @@
 
 The forward peaks (827, 446) of sector 19 CCD 4 and (714, 978) of sector 45 link by an orbit without a catalogued body
 ([sector 45](../sector-45/RESULT.md)). 120 retained ZTF images of the first place, from 49 nights, stacked along the
-orbits that could join the two show no source. A body bright enough to give the two peaks would have shown. The record
-is [PREDICTIONS-ztf-linked-pair-wide.md](../PREDICTIONS-ztf-linked-pair-wide.md), committed before any of its numbers;
+orbits that could join the two show no source. Planted bodies that could have given the two peaks show in 62 of 64
+cases at r 21.8 and in 59 at r 22.2. The record is
+[PREDICTIONS-ztf-linked-pair-wide.md](../PREDICTIONS-ztf-linked-pair-wide.md), committed before any of its numbers;
 the null and the first bodies were committed before the target was opened, and the second bodies were drawn after it.
 The numbers are in [reading.txt](reading.txt).
 
@@ -36,10 +37,10 @@ result.
 
 The [first run](RESULT-narrow.md) searched only orbits under the limit of the linker, a chi-square of 4, and planted
 its bodies on the same orbits. The best orbit of the pair stands at 2.14, and the true one lies above that by the
-errors of the motions, beyond 4 in 39 percent of cases. An outside reader found this. The orbits go to a chi-square of
-9 here, 4,435 tracks from 53.6 to 58.4 au, and the bar rises from 6.46 to 6.70. The bodies were drawn twice on the
-same null, since the [first draw](first-draw.tsv) had too small errors and counted 4 of 256 bodies found where the
-target is not looked for.
+errors of the motions, beyond 4 in 0.23 of cases and beyond 9 in 0.01 (the 39 percent of the record was a rougher
+estimate). An outside reader found this. The orbits go to a chi-square of 9 here, 4,435 tracks from 53.6 to 58.4 au,
+and the bar rises from 6.46 to 6.70. The bodies were drawn twice on the same null, since the [first
+draw](first-draw.tsv) had too small errors and counted 4 of 256 bodies found where the target is not looked for.
 
 ## Limits
 
@@ -47,9 +48,9 @@ target is not looked for.
   of this place. Its null cells may hold light of the body itself, which can only raise their largest.
 - Planted bodies and searched tracks come from the same two-body orbits and the same view from Palomar, so an error of
   these would not show in the count. The control bounds it: 2007 XV50 is a real body on real images over the same
-  season, and it keeps 0.97 of the S of the wide search.
-- The errors of place are those of planted bodies at rest, with a part of a pixel added. Moving bodies stand more than
-  24 arcsec off in 0 of 137 cases in sector 19, against 0.02 here.
+  season, and it scores 27.8 where the first stack, over many more orbits, had 28.6.
+- The errors of place are those of planted bodies at rest, with a part of a pixel added. Of the moving bodies 0 of 137
+  in sector 19 and 3 of 107 in sector 45 stand more than 24 arcsec off, against 4 of 256 here.
 - The filter weighs the g images for g - r of 0.65. The redder bodies measure what that costs up to 1.1 and nothing
   beyond.
 - More tracks cost some signal: 2007 XV50 falls from 29.9 to 27.8, since a kept track may lie up to 1.2 arcsec a shift

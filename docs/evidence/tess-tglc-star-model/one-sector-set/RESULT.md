@@ -23,8 +23,8 @@ reader found it, and every table was made again.
 - **The best peak there has a score of 5.35.** Bodies planted in both sectors pass that in sector 19 in 0.37 of cases
   at the faintest brightness and in 0.69, 0.76 and 0.94 at the three others ([numbers](../faint-motion/reading.txt)).
   A score of 7.4 in sector 45 comes from the faintest in 0.06 of cases and from each of the others in 0.23 to 0.26. So
-  sector 19 speaks against the peak and does not settle it. This takes the body to be as bright in both sectors and
-  does not ask whether its peak would link.
+  sector 19 speaks against the peak and does not settle it. This takes the body to be as bright in both sectors, does
+  not weigh that faint bodies outnumber bright ones, and does not ask whether its peak would link.
 - **A bright star may give a part of it.** The path passes a star of G 8.89. The bins within 3, 5 and 8 pixels of it
   hold 2.1 to 2.3 standard deviations more signal than a body of steady brightness would leave there, and without the
   last the score before the null is taken off falls from 9.47 to 7.42, where 8.46 is expected
@@ -53,24 +53,26 @@ speed ([record](../PREDICTIONS-moving-bodies.md)).
 | M-2 | at least 0.05 of planted pairs lose as much score as 2003 UP292 | 6.44 lost, as much for 0.21 to 0.22 | holds |
 | M-3 | at most 0.01 of them lose as much as the linked pair | 17.32 lost, as much for 0.009 to 0.016 | open |
 
-- **The miss is an ordinary one.** Of 19,591 pairs of planted faint bodies the linker refuses 0.16, and 0.07 have a
-  chi-square as large as the 7.59 of 2003 UP292. That count uses the errors of motion alone and was added after the
-  record, at the wish of a reader.
-- **On the two score surfaces it is more ordinary still.** The loss is what the two squared scores together drop from
-  their peaks to the best orbit through both places. One planted pair in five loses as much as 2003 UP292, and its
-  best orbit lies at 27.5 au, against 27.9 at JPL.
+- **As a loss of score the miss is an ordinary one,** by M-2. One planted pair in five loses as much as 2003 UP292.
+  The loss is what the two squared scores together drop from their peaks to the best orbit through both places, and
+  that orbit lies at 27.5 au here, against 27.9 at JPL.
+- **The linker would refuse 0.16 of the planted pairs,** and 0.07 miss as far as the 7.59 of 2003 UP292. This is
+  exploratory: it was added after the record, and it models the linker by the errors of motion alone, which gives 7.59
+  for 2003 UP292 too. Most refusals come from the errors of sector 45, 0.10 alone against 0.03 for those of sector 19,
+  where 2003 UP292 has its large one.
 - **That a linker on the surfaces would keep more bodies is an inference.** It is not built, and how many chance pairs
   it would let in is not measured.
 - **An error of 2.8 arcsec a day is rare in sector 19,** 0.007 at score 5.5 to 6.5, and less so in sector 45, 0.065,
   where the root mean square is 1.30 and above the scatter of the linker. The 0.033 of M-1 joins the two.
 - **The start of the trials at 30 au and faintness alone do not explain it,** by F-1 to F-3.
-- **The linked pair (827, 446) and (714, 978) is weakened by the same test and not struck.** One planted body of 143
-  has its peak beyond the surface, so the share is a range about the 0.01 of the rule. [The ZTF
-  stack](../ztf-linked-pair/RESULT.md) is the stronger evidence against the pair.
+- **The linked pair (827, 446) and (714, 978) is not struck by the same test.** One planted body of 143 has its peak
+  beyond the surface, so the share is a range about the 0.01 of the rule. To read that body would not settle it, since
+  137 and 143 bodies crossed do not resolve a share of 0.01. [The ZTF stack](../ztf-linked-pair/RESULT.md) is the
+  stronger evidence against the pair.
 
 An earlier comparison is withdrawn. [It](../PREDICTIONS-score-surface.md) read planted bodies at their true motions
 and the real pairs at their best orbits, which favors U-2, and its surfaces ended at 6 arcsec a day. U-1 holds. U-2 is
-replaced by M-2, and U-3 is between 0.0014 and 0.0124 against 0.01, open like M-3.
+replaced by M-2. U-3, at 0.0014 to 0.0124 against 0.01, is undecided on that reading and replaced by M-3.
 
 ## Limits
 

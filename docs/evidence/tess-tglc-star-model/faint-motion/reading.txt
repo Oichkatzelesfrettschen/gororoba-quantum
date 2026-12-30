@@ -47,9 +47,10 @@ both sectors: 849 bodies found of 1024
   score 7.5 to 9: 205 bodies, rms east 0.65 north 0.76 both 0.71, median of the larger 0.79, 0.000 off by 2.8 or more
   score 9 to 20: 44 bodies, rms east 0.63 north 0.67 both 0.65, median of the larger 0.74, 0.000 off by 2.8 or more
   score 5.5 to 7.5: rms 0.84 of 133 at 28 au, 0.94 of 361 beyond
-least chi-square of the planted pairs at 1.05 arcsec a day, on the orbits of two real pairs
-  757460 (2003 UP292): median 1.19, 0.1578 at 4 or more, which the linker refuses, 0.0701 at the 7.59 of 757460 (2003 UP292) or more
-  pair: median 1.29, 0.1704 at 4 or more, which the linker refuses, 0.0847 at the 7.59 of 757460 (2003 UP292) or more
+least chi-square of the planted pairs at 1.05 arcsec a day over the orbits of a real pair
+  757460 (2003 UP292): median 1.19, 0.1578 would be refused, 0.0701 at 7.59 or more
+    its own errors give 7.59, the linker 7.59; refused by the errors of sector 19 alone 0.0292, of sector 45 alone 0.0979
+  pair: median 1.29, 0.1704 would be refused, 0.0847 at 7.59 or more
 losses at the best orbit through both places, for pairs of planted bodies and for each real pair; 1 with a peak beyond the surface, whose pairs count from none to all
   757460 (2003 UP292): 6.44; planted median 3.83, 0.95 under 11.18, as large for 0.2132 to 0.2202 of 19591
   84922 (2003 VS2): 0.33; planted median 3.83, 0.95 under 11.30, as large for 0.9846 to 0.9916 of 19591

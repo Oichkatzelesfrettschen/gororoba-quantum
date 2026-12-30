@@ -37,9 +37,26 @@ Target: the change that follows the two leads of [sector 45](../../../evidence/t
 | The set is a linear solve on a grid (both) | Survives: the grid and the size of the error are stated |
 | The search picked the motion before the linker refused it (Mistral) | Survives: both acts are named |
 | 0.033 joins two unlike sectors (both) | Survives: 0.007 and 0.065 are given |
-| The refusal by the linker itself was not measured (DeepSeek) | Survives: 0.16 of planted pairs are refused and 0.07 miss as far; the cause is now called an ordinary loss |
+| The refusal by the linker itself was not measured (DeepSeek) | Survives: a model of it refuses 0.16 of planted pairs, and 0.07 miss as far |
 | The record of the set names other ranges than the code (DeepSeek) | Survives: the record keeps its words, and the result states the difference |
 | A part of planted.tsv passed, and missing vectors would call JPL (DeepSeek) | Survives: refused, with tests |
 | Four bodies, not three, stand beyond 24 arcsec (DeepSeek) | Survives: the text is corrected. The count stays 62, since the target would be found the same way |
-| Search and planting share their orbits and geometry (DeepSeek) | Boundary: 2007 XV50 is a real body on real images and keeps 0.97 of its S; stated |
+| Search and planting share their orbits and geometry (DeepSeek) | Boundary: 2007 XV50 is a real body on real images and scores 27.8 against 28.6 in its first stack; stated |
 | A planted pair does not have orbits through its own places (both) | Boundary: the method of the record; stated as a limit |
+
+## Last reviewer
+
+Ruling: proceed after fixes. The predictions were applied as written.
+
+| Finding | Disposition |
+|---|---|
+| The share of 22 percent belongs to the star distance of 1.8 px, not to 1.3 | Survives: both measures are named, each with its number |
+| sector-45/RESULT.md leaves out the faintest brightness, 0.37 | Survives: 0.37 to 0.94, with the missing weight of faint bodies stated |
+| The counts of far bodies and orbits stand in no table, and the draw may be cut short | Survives: drawn.tsv and three lines of the reading; the range of the draw cuts nothing, and beyond 9 lies 0.01 of the true orbits |
+| The count of refusals is a model, came after the record, and comes mostly from sector 45 | Survives: called exploratory, split by sector, and anchored: the errors of 2003 UP292 give 7.59 as the linker does |
+| 0.97 and 0.93 of the S of 2007 XV50 have different bases | Survives: the three scores are given with their searches |
+| "Would have shown" is wider than 62 and 59 of 64 | Survives: the counts stand in its place |
+| M-3 cannot be settled by reading one more body | Survives: stated |
+| U-3 is undecided on a withdrawn reading and not merely open | Survives: reworded |
+| Whole-file writes of two shared JSON files after merges | Refuted: against the merge base both only gain lines |
+| The kept surfaces may not have the reach the code assumes | Refuted: both are 25 by 25, as a reach of 12 needs |

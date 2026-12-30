@@ -50,6 +50,11 @@ class FitTest(unittest.TestCase):
     def test_an_orbit_that_turns_to_the_peaks_loses_nothing(self) -> None:
         self.assertAlmostEqual(self.fit(([2.0, 0.0], [0.0, -1.0]), [[0, 0, 0, 0], [2, 0, 0, -1]]), 0.0)
 
+    def test_the_model_of_the_linker_takes_the_nearest_orbit(self) -> None:
+        turns = np.array([[0.0, 0.0, 0.0, 0.0], [2.1, 0.0, 0.0, 0.0]])
+        chi = faint.least_chi(turns, np.array([[2.1, 2.1], [0.0, 0.0]]), np.array([[0.0, 1.05]]))
+        np.testing.assert_allclose(chi, [[5.0], [1.0]])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -227,21 +227,31 @@ def fitted(turns: np.ndarray) -> np.ndarray:
     return np.concatenate(out)
 
 
+def least_chi(turns: np.ndarray, first: np.ndarray, second: np.ndarray) -> np.ndarray:
+    """The least chi-square of every pair of errors of motion, [body, (east, north)] in each sector, over the orbits
+    whose motions differ from the true one by `turns`: a model of the linker, which refuses control.LEVEL and more."""
+    gaps = [((turns[None, :, k : k + 2] - s[:, None]) ** 2).sum(-1) for s, k in ((first, 0), (second, 2))]
+    return np.stack([(a + gaps[1]).min(1) for a in gaps[0]]) / control.HAN**2
+
+
 def refused() -> str:
-    """The least chi-square of each planted pair over the same orbits, as the linker takes it: one motion a peak and one
-    scatter. The surfaces do not enter, so no body is unread."""
     held = {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in NAMES}
     slips = [surfaces(s)[1] for s in NAMES]
-    text = [f"least chi-square of the planted pairs at {control.HAN:g} arcsec a day, on the orbits of two real pairs"]
+    (known,) = [r for r in control.table(one.OUT / "bodies.tsv") if r["body"] == one.FAINT]
+    own = np.array([[float(known[k]) for k in ("east19", "north19", "east45", "north45")]])
+    text = [f"least chi-square of the planted pairs at {control.HAN:g} arcsec a day over the orbits of a real pair"]
     for name in (one.FAINT, "pair"):
         turns = peak_trace.turns(name, held)
-        gaps = [((turns[None, :, k : k + 2] - s[:, None]) ** 2).sum(-1) for s, k in zip(slips, (0, 2), strict=True)]
-        chi = np.concatenate([(a + gaps[1]).min(1) for a in gaps[0]]) / control.HAN**2
-        (own,) = [float(r["chi_linker"]) for r in control.table(one.OUT / "bodies.tsv") if r["body"] == one.FAINT]
-        text.append(
-            f"  {name}: median {np.median(chi):.2f}, {np.mean(chi >= control.LEVEL):.4f} at {control.LEVEL:g} or more, "
-            f"which the linker refuses, {np.mean(chi >= own):.4f} at the {own:.2f} of {one.FAINT} or more"
-        )
+        chi, mark = least_chi(turns, *slips), float(known["chi_linker"])
+        line = f"  {name}: median {np.median(chi):.2f}, {np.mean(chi >= control.LEVEL):.4f} would be refused, "
+        text.append(line + f"{np.mean(chi >= mark):.4f} at {mark:.2f} or more")
+        if name == one.FAINT:
+            alone = [least_chi(turns, slips[0], np.zeros((1, 2))), least_chi(turns, np.zeros((1, 2)), slips[1])]
+            text.append(
+                f"    its own errors give {least_chi(turns, own[:, :2], own[:, 2:])[0, 0]:.2f}, the linker {mark:.2f}; "
+                f"refused by the errors of sector 19 alone {np.mean(alone[0] >= control.LEVEL):.4f}, of sector 45 "
+                f"alone {np.mean(alone[1] >= control.LEVEL):.4f}"
+            )
     return "\n".join(text) + "\n"
 
 

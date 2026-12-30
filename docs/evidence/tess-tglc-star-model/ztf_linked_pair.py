@@ -2,7 +2,7 @@
 
 Usage: ztf_linked_pair.py family BINNED STORE
        ztf_linked_pair.py control BINNED WORK
-       ztf_linked_pair.py nulls|bodies BINNED STORE
+       ztf_linked_pair.py nulls|bodies|draw BINNED STORE
        ztf_linked_pair.py open BINNED STORE
        ztf_linked_pair.py report [--check]
 
@@ -10,6 +10,7 @@ family   the orbits that join the pair within LIMIT, as tracks over the nights; 
 control  the same for 2007 XV50, which links to itself, on the maps its own stack left in WORK; BINNED is that of CCD 3
 nulls    the largest S of each null cell of place ccd4-029, whose cutouts are in STORE; the target stays withheld
 bodies   the same with 64 injected bodies on orbits of the pair, at each magnitude of BODIES
+draw     where these bodies stand and how far their orbits lie from the pair; no image is read
 open     the target cell; it stops unless the record, the code and the other tables are committed as they stand
 report   the reading of the tables; writes ztf-linked-pair/reading.txt, or with --check compares it
 
@@ -360,6 +361,48 @@ def bodies_stage(binned: Path, store: Path) -> None:
     commit("bodies.tsv", rows)
 
 
+def draw_stage(binned: Path, store: Path) -> None:
+    """Where the planted bodies stand and how far their orbits lie from the pair, which needs no image: drawn.tsv."""
+    both, rows = pair(PAIR), []
+    _, measured, held = both
+    gone = held[1].times[held[1].middle] - held[0].times[held[0].middle]
+    for magnitude in BODIES:
+        for k, (cell, offset, _, (r, v, near)) in enumerate(drawn(None, both, magnitude)):
+            first = sector_link.motion(sector_link.seen(r[None], v[None], held[0], np.array([near])), held[0])[0]
+            away = np.array([near])
+            for _ in range(3):
+                place, speed = sector_link.propagate(r[None], v[None], gone - (away - near) / sector_link.LIGHT)
+                away = np.linalg.norm(place - held[1].observer[held[1].middle], axis=-1)
+            second = sector_link.motion(sector_link.seen(place, speed, held[1], away), held[1])[0]
+            chi = (((np.concatenate([first, second]) - measured) / control.HAN) ** 2).sum()
+            entry = {"magnitude": magnitude, "color": COLORS[k % 2], "cell_x": f"{cell[0]:.0f}"}
+            entry |= {"cell_y": f"{cell[1]:.0f}", "offset": f"{np.hypot(*offset):.2f}", "chi_square": f"{chi:.3f}"}
+            rows.append(entry)
+    commit("drawn.tsv", rows)
+
+
+def draw_reading(bodies: list[dict[str, str]], bar: float) -> list[str]:
+    rows = control.table(OUT / "drawn.tsv")
+    if [(r["magnitude"], r["color"]) for r in rows] != [(r["magnitude"], r["color"]) for r in bodies]:
+        raise SystemExit("the draw is not that of the bodies")
+    far = [float(r["offset"]) > stack.RADIUS for r in rows]
+    lost = [float(r["largest_S"]) <= bar for r in bodies]
+    beyond = [float(r["chi_square"]) >= LIMIT for r in rows]
+    text = [
+        f"  of all {len(rows)} bodies {sum(far)} stand over {stack.RADIUS:g} arcsec from the place, "
+        f"{sum(a and b for a, b in zip(far, lost, strict=True))} of them lost",
+        f"  {sum(beyond)} of them have orbits at a chi-square of {LIMIT:g} or more, "
+        f"{sum(a and b for a, b in zip(beyond, lost, strict=True))} of these lost",
+    ]
+    for s in ("19", "45"):
+        found = [
+            r for r in control.table(FAINT / f"moving-{s}.tsv") if r["score"] != "-" and 5.5 <= float(r["score"]) < 6.5
+        ]
+        off = [np.hypot(float(r["d_column"]), float(r["d_row"])) * control.PIXEL > stack.RADIUS for r in found]
+        text.append(f"  of {len(off)} moving bodies of sector {s} at score 5.5 to 6.5 {sum(off)} stand as far off")
+    return text
+
+
 def control_stage(binned: Path, work: Path) -> None:
     """2007 XV50 along the orbits that join its own two peaks, on the maps of its first stack."""
     both = pair(XV50)
@@ -455,6 +498,7 @@ def reading() -> str:
             f"  r {m}: {sum(s > bar for s in found)} of {len(found)} bodies pass, {by[0]} of g - r {COLORS[0]} and "
             f"{by[1]} of {COLORS[1]}; median S {np.median(found):.2f}"
         )
+    text += draw_reading(bodies, bar)
     if not (OUT / "target.tsv").exists():
         return "\n".join([*text, "target withheld"]) + "\n"
     (target,) = control.table(OUT / "target.tsv")
@@ -507,7 +551,7 @@ def family_stage(binned: Path, store: Path) -> None:
 
 def main(argv: list[str]) -> int:
     stages = {"family": family_stage, "control": control_stage, "nulls": nulls_stage, "bodies": bodies_stage}
-    stages["open"] = open_stage
+    stages |= {"draw": draw_stage, "open": open_stage}
     if argv in (["report"], ["report", "--check"]):
         return report(len(argv) == 2)
     if len(argv) == 3 and argv[0] in stages:

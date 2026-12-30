@@ -4,4 +4,8 @@ the pair (827, 446) and (714, 978) at place ccd4-029: 164 covered null cells, me
   r 21.4: 64 of 64 bodies pass, 32 of g - r 0.65 and 32 of 1.1; median S 17.14
   r 21.8: 62 of 64 bodies pass, 32 of g - r 0.65 and 30 of 1.1; median S 12.03
   r 22.2: 59 of 64 bodies pass, 32 of g - r 0.65 and 27 of 1.1; median S 8.90
+  of all 256 bodies 4 stand over 24 arcsec from the place, 3 of them lost
+  3 of them have orbits at a chi-square of 9 or more, 0 of these lost
+  of 137 moving bodies of sector 19 at score 5.5 to 6.5 0 stand as far off
+  of 107 moving bodies of sector 45 at score 5.5 to 6.5 3 stand as far off
 target: S 5.752 at (4, 17) arcsec, 56.15 au; share of the null 0.103; does not pass at 0.01

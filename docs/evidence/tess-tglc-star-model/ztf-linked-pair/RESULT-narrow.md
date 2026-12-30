@@ -1,7 +1,7 @@
 # The first run: orbits under the limit of the linker
 
 Superseded by [RESULT.md](RESULT.md). The search and the planted bodies both kept to orbits with a chi-square under 4,
-which the true orbit of a real pair passes in 39 percent of cases, so the exclusion below holds on those orbits alone.
+which the true orbit of a real pair passes in 0.23 of cases, so the exclusion below holds on those orbits alone.
 
 The forward peaks (827, 446) of sector 19 CCD 4 and (714, 978) of sector 45 link by an orbit without a catalogued body
 ([sector 45](../sector-45/RESULT.md)). The retained ZTF images of the first place, stacked along every orbit that
