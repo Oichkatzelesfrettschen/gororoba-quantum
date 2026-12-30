@@ -5323,6 +5323,13 @@
    "reason": "planted bodies between the trial distances in ZTF images at the place of the sector 59 peak"
   },
   {
+   "path": "docs/evidence/a5-zero-divisor-cohomology/plane.md",
+   "value": 48456,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 510,
+   "reason": "random points of the A_6 cofactor check"
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
    "value": 46013,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
