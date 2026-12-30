@@ -86,7 +86,8 @@ Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `planefit`; input
 - I: 2 h fractional rms 0.98 to 2.10 percent. The flare pairs are two shared (sector 8), one moving (sector 45), one
   shared (sector 46) and 64 moving (sector 72).
 - Periodogram: no sector has a peak that is above every eligible control, below 12.5 d and under a false-alarm
-  probability of 1e-3.
+  probability of 1e-3. The peaks of I sectors 8 (0.093 against 0.079) and 46 (0.171 against 0.156) are above every
+  eligible control; both sit at the 13 d edge, and sector 8 has a false-alarm probability of 1.5e-2.
 - Dips: the deepest 6 h target excursion is deeper, in its own sigma, than that of every eligible control in F
   sector 98 (-82.9 against -74.7), I sector 8 (-4.7 against -3.3) and I sector 46 (-164.5 against -101.1).
 - Limits, where the target stays inside its controls: a 6 h dip deeper than the worst control excursion is absent
@@ -96,10 +97,11 @@ Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `planefit`; input
 
 The first pass ([tess-variability.tsv](tess-variability.tsv), `measure`) subtracted a flat sky median, took windows
 in samples and compared flare pairs by sector totals. Of its 58 pairs of I in sector 72, 57 follow a source that
-moves across the cutout, which its total for one control (141) did not separate from the star. Its six pairs of sector 45, of which the plane leaves one, moving,
+moves across the cutout, which its total for one control (141) did not separate from the star. Its six pairs of sector 45
 follow a background gradient after the data gap: they are seven cadences, TJD 2539.198-2539.240, at 521 to 610 e/s
 per pixel against a sector median of 187. Over the eleven cadences to TJD 2539.268, the target's median rises from
-40.8 to 59.1 e/s and that of one control from 0.8 to 11.8, a difference of 7.3 e/s. Its statement on periodogram
+40.8 to 59.1 e/s and that of one control from 0.8 to 11.8, a difference of 7.3 e/s. The plane leaves one of the six, the first, which the track rule classes as moving. The
+64 moving pairs of sector 72 lie at TJD 3271.524-3271.670, during the crossing. Its statement on periodogram
 peaks omitted I sector 8, 0.064 against a control maximum of 0.062 at a false-alarm probability of 0.35.
 
 [I] TESS shows no rotation period of F or I beyond the controls. It does not support the wider reading of no flare
@@ -145,7 +147,7 @@ The following reading is exploratory: it was made after the run and changes no t
 
 - F sector 98, TJD 3991.0-3991.3: the sky is 1060 to 1210 e/s per pixel, above the sector's 99th percentile (1040).
   The plane-subtracted target stays below zero during the flare pair, and the two controls in the target's column
-  fall by 170 to 180 e/s in the dip window. [I] Scattered light that a plane does not fit explains both.
+  fall by 172 and 184 e/s in the dip window. [I] Scattered light that a plane does not fit explains both.
 - I sector 46, TJD 2566.30: the excursion is 58 e/s on a star of 33 e/s, so it is not a dimming of the star. The sky
   is 1110 e/s per pixel against a 99th percentile of 950.
 - I sector 8, TJD 1535.13: 1.8 e/s, 3.9 percent of the star, under an ordinary sky 0.1 d from the edge of a data
@@ -170,7 +172,9 @@ The following reading is exploratory: it was made after the run and changes no t
 - The control apertures sample sky and faint stars, not stars of the target's brightness, so the excess-rms values
   bound intrinsic variability only to the extent that the noise floor scales with sky.
 - A dip depth limit scales the worst control excursion, in that control's sigma, to the target's noise.
-- The flare test follows a moving source in steps of at most 1.5 px a cadence, so it misses a faster one.
+- The flare test follows a moving source in steps of at most 1.5 px a cadence, so it misses a faster one. It follows
+  any chain of bright pixels, so a flare under residual scattered light that spreads 3 px reads as moving.
+- A flare pair needs two cadences, so a flare inside one 30-minute cadence (sectors 5 and 8) is not counted.
 - TESScut writes the time of the request into each archive, so a second fetch has other digests than
   [tess-inputs.tsv](tess-inputs.tsv). A fetch of 2026-12-30 gives the same [tess-variability.tsv](tess-variability.tsv), and
   [tess-variability-planefit.tsv](tess-variability-planefit.tsv) comes from that fetch.
