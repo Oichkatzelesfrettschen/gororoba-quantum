@@ -202,11 +202,16 @@ def test_a_collected_run_is_read_from_its_files(tmp_path: Path) -> None:
 def test_a_planted_control_of_no_length_voids_the_site() -> None:
     laws = {n: 1e6 * law for n, law in rule.laws_of(rule.CASES["no rest counts"][0]).items()}
     require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "nothing added", "the control holds")
+    zero, one = rule.growth.right_of(rule.pooled(laws), 0)
     for name, law in laws.items():
         if name.startswith("planted"):
-            # A hundredth of the length is left, in the right direction.
-            other = law.reshape(-1, 2)
-            laws[name] = (0.99 * other.mean(axis=1, keepdims=True) + 0.01 * other).ravel()
+            # A hundredth of the length is left in the right direction, once the readout is taken off.
+            part = 0.01 * (np.cos if "-x-" in name else np.sin)(family.PLANTED)
+            raw = part * (zero + one - 1) + zero - one
+            laws[name] = np.outer(law.reshape(-1, 2).sum(axis=1), [(1 + raw) / 2, (1 - raw) / 2]).ravel()
+    counts = rule.pooled(laws)
+    points = [rule.growth.plane(counts, kind, 0, 0)[0] for kind in ("planted", "row")]
+    require(abs(rule.growth.angle(*points) - family.PLANTED) < 0.01, "the direction holds")
     require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "void", "a direction out of noise")
 
 
