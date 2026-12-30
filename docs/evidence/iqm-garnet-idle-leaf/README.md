@@ -29,7 +29,7 @@ covariance from the held and overlap differences in the rounded cells should rec
 reported pattern within 0.000025 (five half-units in the last place). Omitting the wait
 should fail that bound in both cases. If either check fails, withhold the control.
 
-The control in commit 94b3278a3e01 passes. Held gives 0.00781 before subtracting the wait and
+The control specified in commit 94b3278a3e01 passes. Held gives 0.00781 before subtracting the wait and
 0.00866 after it. Overlap gives 0.00316 and 0.00401, within rounding of 0.00402.
 Dividing the reported contrasts by their reported errors gives 9.84 for held and 5.83 for overlap.
 The level 2 contrast, 0.00106 +- 0.00055, gives 1.93, and the first-pulse contrast gives 1.80. These ratios use the rounded

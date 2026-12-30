@@ -29,6 +29,20 @@ Iceman, Iceman contributor and Mistral 5 Flash answered "proceed" on 14898e3f1.
 | 5 | hypothesis: a joint fit could part leakage from an offset | Boundary: the page claims only that one contrast cannot |
 | 6 | hypotheses on the later bins and the wait-lift cell | Boundary: outside this change |
 
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read ecf518e71 and answered "fix first".
+It let all 12 dispositions stand.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the record has no map row | Fixed |
+| 2 | the second pass names no commit | Fixed: its fixes stand in 18d4f60a9 |
+| 3 | the ratio range is rounded past its lower end | Fixed: 4.45 to 27.96 |
+| 4 | commit 94b3278a3 specifies the controls and holds no runnable block | Fixed: "specified in" |
+| 5 | hypothesis: an offset shared by all contrasts leaves held and overlap above three errors | Boundary: a joint fit would test it, and the page claims nothing on it |
+
 ## Replay
 
 The Python block of the page prints the values of both tables and the ratio.

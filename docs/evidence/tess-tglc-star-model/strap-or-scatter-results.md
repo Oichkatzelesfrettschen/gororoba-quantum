@@ -154,13 +154,13 @@ Adding 1 to every amplitude at fixed variances should leave each dispersion unch
 that tolerance. Replacing every amplitude by 1 should give zero. Withhold the check if any bin
 is incomplete or any comparison fails.
 
-All three controls in commit 94b3278a3e01 pass. In each bin take the median amplitude
+All three controls specified in commit 94b3278a3e01 pass. In each bin take the median amplitude
 of the 84 unmasked offset tracks, subtract it from each amplitude, divide each absolute
 residual by its own formal standard error, then divide the median of those ratios by
 0.67448975 (the standard normal upper quartile). Bin zero follows the largest time gap.
 These are descriptive scales for correlated tracks. SS-8 uses a different statistic: it divides each amplitude by its own
 error before it takes the median, so a common shift does change it where the errors differ between tracks. Per field,
-the median over bins 0 to 9 of the largest error over the smallest is 4.5 to 28. Subtracting the bin median first leaves
+the median over bins 0 to 9 of the largest error over the smallest is 4.45 to 27.96. Subtracting the bin median first leaves
 the SS-8 scatter at 6.15 or more in every field.
 
 | Field | SS-8 scatter, median of bins 0-9 | After subtracting the bin median |
