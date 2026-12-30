@@ -147,10 +147,10 @@ galaxies, would test it.
 **No deeper cube found, for the instruments a control confirms.** `archive_search.py` asks each archive within 0.02 degrees of each galaxy, and at a control
 position it is known to cover; an answer counts only when the control returns rows (`archive-search.json`, 2026-12-29, with every
 query). Zero rows for all three: ESO raw data (MUSE, SINFONI, KMOS, VIMOS, FLAMES, ERIS, X-shooter), Gemini through CADC (GMOS,
-NIFS, GNIRS), CFHT through CADC (SITELLE, OASIS), Keck (KCWI, OSIRIS) and SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS). MAST lists
-the MaNGA cubes alone for 10213-6102 and 10215-6101 and timed out for 10217-1902. MaNGA observed each galaxy on one plate, so no repeat adds depth. Not
-searched: the GTC, Calar Alto and ING archives, whose services gave no usable answer, and CDS. A control shows that the archive answers, and
-covers only the instruments present at its own place: VIMOS, FLAMES and ERIS at ESO, GMOS-S, OASIS, TIGER and PFS returned no row there either.
+NIFS, GNIRS), CFHT through CADC (SITELLE, OASIS), Keck (KCWI, OSIRIS) and SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS), and the William Herschel Telescope (SAURON, INTEGRAL, OASIS, WEAVE). MAST lists
+the MaNGA cubes alone for 10213-6102 and 10215-6101 and timed out for 10217-1902, again on 2026-12-30. MaNGA observed each galaxy on one plate, so no repeat adds depth. Not
+searched: the northern archives of the GTC and Calar Alto, whose services gave no usable answer, and CDS. A control shows that the archive answers, and
+covers only the instruments present at its own place: VIMOS, FLAMES and ERIS at ESO, GMOS-S, OASIS, TIGER, PFS, INTEGRAL and WEAVE returned no row there either. A deeper cube in one of these stays possible.
 
 **A detection in any strong line changes no verdict.** The DAP gives all lines of a spaxel one velocity, so the H-alpha cut
 tests one line while the velocity rests on all. `line_cut.py` keeps a spaxel when H-alpha, [N II] 6585 or [O III] 5008

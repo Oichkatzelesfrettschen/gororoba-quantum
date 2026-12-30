@@ -50,7 +50,7 @@ the map inside the edge limit times 4/65. The controls of sector 86 lie 2 to 8 p
 
 ## Limits
 
-- No map reads a pixel of the target map, yet 22 of the 527 filter boxes overlap the box of the target, so target pixels enter their 30 background modes. Without the 22 the rate is 30 of 505, 5.9 percent.
+- No map reads a pixel of the target map, yet 22 of the 527 filter boxes overlap the box of the target, so target pixels enter their 30 background modes. Without the 22 the rate is 30 of 505, 5.9 percent (4.2 to 8.4), the figure for maps that share no pixel with the target in any step.
 - One CCD and one track shape. The 527 maps share pixels among themselves; the block bootstrap over 17 blocks gives 4.6 to 7.7 percent, narrower than the
   plain count, so the wider plain interval is reported.
 - "Source-free" means that no map reads the target. An unknown body in one of them would raise the rate.

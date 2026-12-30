@@ -416,6 +416,34 @@
     "10213-6102": true,
     "10215-6101": true,
     "10217-1902": false
+   },
+   "retries": {
+    "10217-1902": {
+     "control": {
+      "utc": "2026-12-30T00:18:01+00:00",
+      "url": "https://mast.stsci.edu/vo-tap/api/v0.1/caom/sync",
+      "fields": {
+       "REQUEST": "doQuery",
+       "LANG": "ADQL",
+       "FORMAT": "csv",
+       "QUERY": "select obs_collection, instrument_name, count(*) as n from ivoa.obscore where dataproduct_type = 'cube' and 1 = contains(point('ICRS', s_ra, s_dec), circle('ICRS', 122.675142, 42.277848, 0.02)) group by obs_collection, instrument_name"
+      },
+      "status": "failed",
+      "error": "HTTP Error 504: Gateway Time-out"
+     },
+     "answer": {
+      "utc": "2026-12-30T00:21:17+00:00",
+      "url": "https://mast.stsci.edu/vo-tap/api/v0.1/caom/sync",
+      "fields": {
+       "REQUEST": "doQuery",
+       "LANG": "ADQL",
+       "FORMAT": "csv",
+       "QUERY": "select obs_collection, instrument_name, count(*) as n from ivoa.obscore where dataproduct_type = 'cube' and 1 = contains(point('ICRS', s_ra, s_dec), circle('ICRS', 118.699365, 14.665422, 0.02)) group by obs_collection, instrument_name"
+      },
+      "status": "failed",
+      "error": "HTTP Error 504: Gateway Time-out"
+     }
+    }
    }
   },
   "SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS)": {
@@ -646,13 +674,141 @@
     "10215-6101": true,
     "10217-1902": true
    }
+  },
+  "ING WHT (SAURON, INTEGRAL, OASIS, WEAVE)": {
+   "searched": {
+    "10213-6102": true,
+    "10215-6101": true,
+    "10217-1902": true
+   },
+   "retries": {
+    "10213-6102": {
+     "control": {
+      "utc": "2026-12-30T00:22:23+00:00",
+      "url": "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults",
+      "fields": {
+       "objname": "",
+       "nightobs": "",
+       "instrument": "",
+       "waveband": "",
+       "pattref": "",
+       "runno": "",
+       "coordinates": "12 19 30.60 +14 52 39.72",
+       "radius": 1.2,
+       "telescope": "WHT"
+      },
+      "status": "read",
+      "rows": 79,
+      "by_instrument": {
+       "SAURON": 79
+      }
+     },
+     "answer": {
+      "utc": "2026-12-30T00:22:24+00:00",
+      "url": "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults",
+      "fields": {
+       "objname": "",
+       "nightobs": "",
+       "instrument": "",
+       "waveband": "",
+       "pattref": "",
+       "runno": "",
+       "coordinates": "08 10 42.03 +42 16 40.25",
+       "radius": 1.2,
+       "telescope": "WHT"
+      },
+      "status": "read",
+      "rows": 0,
+      "by_instrument": {}
+     }
+    },
+    "10215-6101": {
+     "control": {
+      "utc": "2026-12-30T00:22:24+00:00",
+      "url": "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults",
+      "fields": {
+       "objname": "",
+       "nightobs": "",
+       "instrument": "",
+       "waveband": "",
+       "pattref": "",
+       "runno": "",
+       "coordinates": "12 19 30.60 +14 52 39.72",
+       "radius": 1.2,
+       "telescope": "WHT"
+      },
+      "status": "read",
+      "rows": 79,
+      "by_instrument": {
+       "SAURON": 79
+      }
+     },
+     "answer": {
+      "utc": "2026-12-30T00:22:25+00:00",
+      "url": "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults",
+      "fields": {
+       "objname": "",
+       "nightobs": "",
+       "instrument": "",
+       "waveband": "",
+       "pattref": "",
+       "runno": "",
+       "coordinates": "08 13 00.83 +36 31 58.81",
+       "radius": 1.2,
+       "telescope": "WHT"
+      },
+      "status": "read",
+      "rows": 0,
+      "by_instrument": {}
+     }
+    },
+    "10217-1902": {
+     "control": {
+      "utc": "2026-12-30T00:22:26+00:00",
+      "url": "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults",
+      "fields": {
+       "objname": "",
+       "nightobs": "",
+       "instrument": "",
+       "waveband": "",
+       "pattref": "",
+       "runno": "",
+       "coordinates": "12 19 30.60 +14 52 39.72",
+       "radius": 1.2,
+       "telescope": "WHT"
+      },
+      "status": "read",
+      "rows": 79,
+      "by_instrument": {
+       "SAURON": 79
+      }
+     },
+     "answer": {
+      "utc": "2026-12-30T00:22:27+00:00",
+      "url": "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults",
+      "fields": {
+       "objname": "",
+       "nightobs": "",
+       "instrument": "",
+       "waveband": "",
+       "pattref": "",
+       "runno": "",
+       "coordinates": "07 54 47.85 +14 39 55.52",
+       "radius": 1.2,
+       "telescope": "WHT"
+      },
+      "status": "read",
+      "rows": 0,
+      "by_instrument": {}
+     }
+    }
+   }
   }
  },
  "not_searched": {
   "Gemini archive": "refuses this address range without a login; its holdings are read through CADC instead",
   "Calar Alto archive (PMAS, PPak)": "its form answers every scripted query with the empty form",
   "CDS SIMBAD and VizieR": "answer 404 to every query of the day",
-  "GTC archive (MEGARA)": "its search form answers with a server error",
-  "ING archive (WEAVE, SAURON, OASIS)": "the host refuses the connection"
+  "GTC archive (MEGARA)": "its search form answers with a server error"
  }
 }

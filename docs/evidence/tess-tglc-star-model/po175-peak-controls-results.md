@@ -28,9 +28,9 @@ A body behind the peak moves with 2018 PO175 and stands at a fixed offset from i
 | r 22.1 | median 7.1, 36 above |
 
 - **Distance.** TESS moves up to 0.0025 au from Palomar, so a body nearer or farther than 2018 PO175 (39.1 au) leaves the fixed offset by up to 3 arcsec. A bound body with the motion of the peak stands between 35.7 and 55.3 au. The stack at one distance recovers 30 of 30 bodies of r 21.7 at the near end and 12 of 30 at the far end, so Z-4 fails. Searched over five
-  distances it recovers 30 of 30 at both ends. The largest offset cell stays at 6.75 and the place of the peak reads 5.43, below 71 of 78 cells (Z-5 and Z-6 hold; `every-distance.json`). This search came after the target had been read once.
+  distances it recovers 30 of 30 at both ends. The largest offset cell stays at 6.75 and the place of the peak reads 5.43, below 71 of 78 cells (Z-5 and Z-6 hold; `every-distance.json`). Bodies halfway between the trial distances are recovered too, 60 of 60 (Z-8, `between.json`). The parallax used agrees within 0.08 arcsec with the places of 2018 PO175 that Horizons gives from TESS and from Palomar, which differ by up to 10.5 arcsec (Z-7). This search came after the target had been read once.
 - **How bright a body would be.** On a site with a score of zero a source needs 0.72 e/s to reach the height, TESS magnitude 20.80. Stars on this CCD hold 74 percent of their light in the core that the plants imitate, which makes a real source up to 0.32 mag brighter. Distant bodies are
-  0.35 to 0.75 mag fainter in r, the reddest included. Together r lies between 20.8 and 21.55 (`verdict.json`). The prediction gave the narrower 21.1 to 21.3.
+  0.35 to 0.75 mag fainter in r, the reddest included. Together r lies between 20.8 and 21.55 (`verdict.json`); the faint end leaves out the light outside the core, so it is a safe bound. The prediction gave the narrower 21.1 to 21.3.
 - **A fainter body stays possible.** At two standard errors less flux r is 21.5 to 22.2, and at 22.1 the stack finds 60 percent of the planted bodies. The TESS peak would then owe half of its height to noise.
 - The planted bodies have g - r = 0.65. 2018 PO175 has 1.14 with an error of 0.28, for which the stack is about 0.12 mag shallower.
 - Z-1, Z-2 and Z-3 hold.
@@ -89,7 +89,7 @@ An area of 0.39 to 0.61 is no difference; the registered limits were 0.35 and 0.
 
 - **The width of the blur carries evidence that the height does not.** Chance maxima are broader than sources at either blur, so the noise of these maps is not that of independent pixels. With the blur of stars the fading and the misfit, which measure the same thing, leave the band by a little as well.
 - **The time bins add nothing to the height, and velocity little.** This is what the argument predicts.
-- **The peak is broader than a point source of this blur.** It is as wide as or wider than all 57 planted sources of its height (z 4.2 to 4.8) at 0.69 px and all 54 at 0.80 px (H-6). Among chance maxima it stands at the 88th percentile. This agrees with ZTF and does not rest on it.
+- **The peak is broader than a point source of this blur that moves with 2018 PO175.** Its own best drift is 1 px, and a drifting source is not planted. It is as wide as or wider than all 57 planted sources of its height (z 4.2 to 4.8) at 0.69 px and all 54 at 0.80 px (H-6). Among chance maxima it stands at the 88th percentile. This agrees with ZTF and does not rest on it.
 - **A first run overstated this.** It divided the scatter of the bins by the square of the controls' spread. A cut on z selects maps with a small spread, so the scatter seemed to separate the two (0.26). A review found it. The repaired readings use the same maps, so they are a repair and no fresh test.
 
 | ID | Predicted | Verdict |

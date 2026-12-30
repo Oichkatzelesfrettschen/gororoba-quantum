@@ -29,6 +29,7 @@ SMOKA = "https://smoka.nao.ac.jp/fssearch"
 CADC = "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus/sync"
 ESO = "https://archive.eso.org/tap_obs/sync"
 KOA = "https://koa.ipac.caltech.edu/TAP/sync"
+ING = "http://casu.ast.cam.ac.uk/casuadc/ingarch/displayResults"
 MAST = "https://mast.stsci.edu/vo-tap/api/v0.1/caom/sync"
 Query = Callable[[float, float], tuple[str, dict[str, Any]]]
 Count = Callable[[str], dict[str, int]]
@@ -147,6 +148,25 @@ def smoka(ra: float, dec: float) -> tuple[str, dict[str, Any]]:
     }
 
 
+def ing(ra: float, dec: float) -> tuple[str, dict[str, Any]]:
+    from astropy.coordinates import SkyCoord
+
+    place = SkyCoord(ra, dec, unit="deg").to_string("hmsdms", sep=" ", precision=2)
+    empty = dict.fromkeys(("objname", "nightobs", "instrument", "waveband", "pattref", "runno"), "")
+    return ING, {**empty, "coordinates": place, "radius": 60 * RADIUS_DEG, "telescope": "WHT"}
+
+
+def ing_counts(text: str) -> dict[str, int]:
+    """Frames of the integral-field instruments; an answer cut at 1,000 rows is refused."""
+    total = re.search(r"Your query returned (\d+) results", text)
+    if total is None or int(total[1]) > 1000:
+        raise ValueError("the answer gives no complete table")
+    found: dict[str, int] = {}
+    for name in re.findall(r"WHT/[^<]*?(SAURON|INTEGRAL|OASIS|WEAVE|LIFU)", text):
+        found[name] = found.get(name, 0) + 1
+    return found
+
+
 # Archive: its query, the reader of its answer and a control position it covers.
 ARCHIVES: dict[str, tuple[Query, Count, tuple[float, float]]] = {
     "ESO raw (MUSE, SINFONI, KMOS, VIMOS, FLAMES, ERIS, X-shooter)": (eso, csv_counts, (53.401548, -36.140402)),
@@ -163,6 +183,7 @@ ARCHIVES: dict[str, tuple[Query, Count, tuple[float, float]]] = {
     "KOA KCWI": (koa("koa_kcwi"), koa_counts, (148.968458, 69.679703)),
     "KOA OSIRIS": (koa("koa_osiris"), koa_counts, (266.416817, -29.007825)),
     "MAST cubes (all collections)": (mast, votable_counts, (122.675142, 42.277848)),
+    "ING WHT (SAURON, INTEGRAL, OASIS, WEAVE)": (ing, ing_counts, (184.877500, 14.877700)),
     "SMOKA (KOOLS-IFU, Kyoto 3DII, FOCAS, PFS)": (smoka, smoka_counts, (182.635745, 39.405849)),
 }
 NOT_SEARCHED = {
@@ -170,7 +191,6 @@ NOT_SEARCHED = {
     "Calar Alto archive (PMAS, PPak)": "its form answers every scripted query with the empty form",
     "CDS SIMBAD and VizieR": "answer 404 to every query of the day",
     "GTC archive (MEGARA)": "its search form answers with a server error",
-    "ING archive (WEAVE, SAURON, OASIS)": "the host refuses the connection",
 }
 
 
@@ -220,8 +240,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.retry:
         record = json.loads(args.out.read_text())
-        for name, held in record["archives"].items():
-            query, count, control = ARCHIVES[name]
+        record["not_searched"] = NOT_SEARCHED
+        for name, (query, count, control) in ARCHIVES.items():
+            held = record["archives"].setdefault(name, {"searched": dict.fromkeys(TARGETS, False)})
             for target in [t for t, done in held["searched"].items() if not done]:
                 known, answer = ask(query, count, *control), ask(query, count, *TARGETS[target][1:])
                 valid = known["status"] == answer["status"] == "read" and known["rows"] > 0

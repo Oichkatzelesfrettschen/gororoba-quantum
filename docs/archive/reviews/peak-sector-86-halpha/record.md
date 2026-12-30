@@ -11,9 +11,11 @@ Gemini Neon high reads c3f36c7c4 and reruns the checks. Its worktree remains cle
 | Finding | Disposition and evidence |
 |---|---|
 | 1a, the scatter of the time bins is divided by the square of the controls' spread, so a cut on z alone separates the samples | Fixed in 5afe92f04, rerun in bebb58c54. The claim is withdrawn; the repaired area is 0.57 to 0.60, inside the band. A test holds the scatter free of the spread. |
+| 1b, a bin of zero weight divides by zero | Fixed in 1469722b8. The reading refuses such a map; the retained tables hold none. |
 | 1b, the controls' mean stays in the scores, and pairs reuse planted sources | Fixed in 5afe92f04. |
 | 1c, the real blur may be broader than the planted 0.80 px | Refuted. 54 isolated stars have a core of sigma 0.71 px (`star-blur.json`). Plants at 0.69 px are added, and the width separates more strongly there. |
 | 2a, the chi-square limit entered after the spectra were seen and fails 7 of 8 H-alpha controls | Fixed in b0f10858d. The README states it, and gives reasons that stand without the limit. |
+| 2a, the list of controls admits a D from failed stars | Boundary. The list was fixed before the fits; the README names the eighth control, whose stars fail. |
 | 2b, the T of 10215-6101 in [O III] is set aside | Fixed in b0f10858d. `side-spectra-systemic.json` records how the axis follows the systemic velocity allowed. |
 | 2c, the sky share also fires on bright controls | Fixed in b0f10858d. The README calls it a poor test and rests on `side-spectra-channels.json`. |
 | 3a, the site rule prefers scores below zero; 3b, unreachable sites count toward 150 | Boundary. The committed rule stands; the split by sign and the intervals over the reaching sites are stated. |
@@ -23,7 +25,8 @@ Gemini Neon high reads c3f36c7c4 and reruns the checks. Its worktree remains cle
 | 5a, parallax inside 30 au | Fixed after the second pass (finding 2 there). |
 | 5b, colors, flux and blur in the range of r | Fixed in bebb58c54 and 7aa4988b3: r 20.8 to 21.55, recorded in `verdict.json`. |
 | 5c, the manifest may list images the archive lacks | Fixed in b0f10858d. The stage refuses such a manifest; the retained one lists none. |
-| 6a, MAST timed out for 10217-1902 | Boundary, stated in the README. |
+| 6a, MAST timed out for 10217-1902 | Open and stated. Asked again on 2026-12-30, six attempts each on two runs: the target and the control both time out. |
+| 6b, northern archives were not searched | Fixed for ING, which answers now and lists no integral-field frame of the three (control 79 SAURON frames). GTC and Calar Alto still give no usable answer and stay named as not searched. |
 | 6b, a control covers only the instruments at its own place | Fixed in b0f10858d. |
 | 6c, a literature sentence without a record | Fixed in b0f10858d. The sentence is removed. |
 | 6d, a box in right ascension fails across 0 degrees | Boundary. Every target and control lies far from it. |
@@ -47,3 +50,25 @@ Verdict: fix first.
 | 9, remaining claims | Confirmed by the reader; no change asked. |
 | 10, criteria that moved after data were seen | Boundary. Each is dated in an amendment; the README states that H-alpha of 10215-6101 reads T without the chi-square limit. |
 | 11, summary of the sentences above | Fixed with findings 1, 4, 5, 6 and 7. |
+
+## Advisor ruling
+
+The Advisor reads 98fc74904 with both passes. Ruling: the three answers stand, and four items precede the hosted round.
+
+| Item | Disposition and evidence |
+|---|---|
+| The first table holds fewer rows than the report; the MAST timeout is a failed query | Fixed. Rows added above, and the failed query asked again. |
+| The pull-request text carries sentences the passes withdrew | Fixed in the text of the pull request. |
+| Planting and search share one parallax function, and bodies stand on trial distances | Fixed. The function agrees with Horizons places from TESS and Palomar within 0.08 of 10.5 arcsec, and 60 of 60 bodies between the trials are recovered (`between.json`, Z-7 and Z-8). A test on built input follows the sway. |
+| This record lacks the ruling, the validation and its row in the index | Fixed here. |
+| The sector 86 rate without the 22 overlapping boxes needs its interval | Fixed: 30 of 505, 4.2 to 8.4 percent. |
+| The faint end of r leaves out the core factor | Stated as the safe bound. |
+| The width claim holds for sources that move with 2018 PO175 | Fixed in the text. |
+| One seed feeds two records | Fixed. The ledger row names the reuse. |
+
+## Validation
+
+- The `check` commands of `po175_sector86_null.py`, `po175_peak_controls.py`, `po175_peak_shape.py` and `po175_ztf_sector59.py` on their retained directories: passed.
+- `pytest` on the five new test files and `tests/ci/test_seed_provenance.py`: passed.
+- ruff, mypy and the spelling check on the changed files: passed.
+- The full test suite and `ci/gates.json`: not run.
