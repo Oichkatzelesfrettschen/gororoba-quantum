@@ -47,8 +47,8 @@ remains undecided in the scope of the existing claim
 [the resolved registry](../../state/research_state_resolved.json), which binds both
 measurement files and the prediction by digest.
 
-Run in Bash from the repository root with PYTHON set. The offline replay on Python 3.12.16
-and NumPy 2.3.5 reproduces the two-job result byte for byte. The decimal check takes 15 ms.
+Run in Bash from the repository root with PYTHON set. The offline replay reproduces the
+two-job result byte for byte on Python 3.12.16 with NumPy 2.3.5 and on Python 3.14.7 with NumPy 2.5.4.
 
 ```bash
 set -e

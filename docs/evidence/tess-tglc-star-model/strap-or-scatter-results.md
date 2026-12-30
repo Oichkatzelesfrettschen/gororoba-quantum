@@ -175,8 +175,8 @@ detector structure, correlated errors and inaccurate variances remain possible.
 The binned tables cannot separate the frames within a bin or test another sector.
 The remedy comparison above remains confined to sector 59, camera 1, CCD 4.
 
-Run in Bash from the repository root with PYTHON set. The offline replay on Python 3.12.16
-and NumPy 2.3.5 checks the five retained inputs and all ten score and track records.
+Run in Bash from the repository root with PYTHON set. The offline replay checks the five
+retained inputs and all ten score and track records, on Python 3.12.16 with NumPy 2.3.5 and on Python 3.14.7 with NumPy 2.5.4.
 The worker count stays at one for the inline function.
 
 ```bash
