@@ -132,3 +132,32 @@ residual on held-out crossings, reverse and shift it, and report the omitted nor
 [Euclid Q2](https://arxiv.org/abs/2606.25883) offers separate crowded-field PSF controls outside
 this sightline. [DR1 galaxy lenses](https://pubs.euclid-ec.org/public/dr1/lines.pdf) do not supply
 matched stellar epochs. No Gaia or Euclid measurement enters these state loads.
+
+## Separate focused prediction, before the new computation
+
+Preserve the 128-row case and its 20-second model limit unchanged. This alternative replaces it
+entirely for planning. Its primary observable D is the same raw difference of sign-odd Y changes
+on the planted pair. Predict a larger positive wait response for selector 151. A negative result
+above threshold falsifies the direction. Use a two-sided screen and report both assignments.
+
+Use 16 primary rows. Reserve 256 shots each on 56 controls covering signed planted X and null Y
+at both waits, and signed prompt X for center, null and shift, on both mappings in both passes.
+Alternate edge order on successive blocks and reverse all rows on pass two. Compare primary
+allocations 256, 4096, 5120 and 6144 per row. Choose the largest passing 30 seconds including
+the five-second overhead stress and 0.5 standard RU, with at most 100000 total shots in one job.
+This budget allows about one additional order of magnitude of primary precision in variance
+without paying for a second job. Actual quota and price are unknown. Live ceiling remains zero.
+
+Under independent shots require |D| > 4/sqrt(N) and equal nonzero pass signs. Report the common
+response and the difference of phase changes from atan2(Y,X). Require agreement of sign and
+absolute phase difference above 0.04 rad as a veto against gain leakage. In each pass and mapping
+require both planted X > 0.8, absolute null < 0.18 in each measured quadrature, center X > 0.15,
+shift X < -0.75. Reject pass differences in D above 6/sqrt(N). Otherwise return unresolved
+when the effect fails the screen. This is conditional on shot independence and valid pairing.
+
+Predict over 85 percent marginal Gaussian screen power at a transferred +0.082 rad only on 151
+under the retained readout channel, and failure of that power target under within-row exchangeable
+correlation 0.001. Show common phase, half transfer, reverse and zero effects. Report uncertainty
+under independent rows with correlation 0, 0.0001 and 0.001. Require independent evidence of
+adequate power including drift before spending. A prospective resolution of the earlier physical
+effect requires its own experiment because neither the load nor the comparison is the same.
