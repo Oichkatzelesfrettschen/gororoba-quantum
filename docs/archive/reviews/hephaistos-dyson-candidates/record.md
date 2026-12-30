@@ -44,6 +44,8 @@ It let all 12 dispositions stand and reproduced the three tables from a fresh fe
 | 3 | the periodogram maximum over all controls passes the tests | Fixed: the bound parts 0.215 from 0.286 |
 | 4 | "0.1 to 13 d" is wider than the criterion of 12.5 d | Fixed |
 | 5 | J has an uncatalogued source, and the text says catalogued | Fixed |
+| 6 | hosted round: the estimators independent of the candidates stand in an evidence script | Fixed: tess.aperture_variability holds them, and the three tables replay byte for byte |
+| 7 | hosted round: a depth limit stands where the target dips below every eligible control | Fixed: the cells of F sector 98 and I sector 8 read "no limit", and a test covers both sides of the rule |
 
 ## Replays
 

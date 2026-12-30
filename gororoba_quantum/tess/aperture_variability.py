@@ -227,7 +227,7 @@ def measure_cube(t: np.ndarray, flux: np.ndarray, x: float, y: float) -> dict[st
         depth = abs(dip) * sigma / np.sqrt(3) / level
         worst_dip = round(dip, 2)
         excess_frac = round(float(np.sqrt(max(sigma**2 - floor**2, 0.0))) / level, 4)
-        limit = round(float(depth), 4) if depth <= 1 else "no limit"
+        limit = round(float(depth), 4) if target["dip"] >= dip and depth <= 1 else "no limit"
         power_max = round(max(c["power"] for c in eligible), 3)
     return {
         "cadences": len(t),

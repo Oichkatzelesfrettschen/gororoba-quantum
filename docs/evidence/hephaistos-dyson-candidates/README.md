@@ -197,7 +197,9 @@ The following reading is exploratory: it was made after the run and changes no t
   bound intrinsic variability only to the extent that the noise floor scales with sky.
 - The running median over single cadences takes 72 ms at 23,824 cadences, the largest sector (Ryzen 5 5600X3D, loaded),
   under the bound of 100 ms for a serial loop.
-- A dip depth limit scales the worst control excursion, in that control's sigma, to the target's noise.
+- A dip depth limit scales the worst control excursion, in that control's sigma, to the target's noise. The table
+  reads "no limit" when the target dips below every eligible control or the depth is above 1. The first of these
+  conditions was added on 2026-12-30, after the second pass's run; it changes the cells of F sector 98 and I sector 8.
 - The flare test follows a moving source in steps of at most 1.5 px a cadence, so it misses a faster one. It follows
   any chain of bright pixels, so a flare under residual scattered light that spreads 3 px reads as moving.
 - A flare pair needs two cadences, so a flare inside one 30-minute cadence (sectors 5 and 8) is not counted.

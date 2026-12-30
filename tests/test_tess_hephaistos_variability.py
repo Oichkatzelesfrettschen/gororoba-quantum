@@ -117,3 +117,18 @@ def test_flare_and_moving_source_are_told_apart_at_200_seconds() -> None:
     row = measure_cube(t, flux, 5.0, 5.0)
     _require(row["flare_pairs_moving"] > 10, row)
     _require(row["flare_pairs_unexplained"] == 5, row)
+
+
+def test_a_dip_below_every_control_gives_no_depth_limit() -> None:
+    t, flux = _cutout(16.0, 30.0)
+    flux += _source(1, 1, 60.0)
+    flux[(t >= 4.0) & (t < 4.25)] -= _source(5, 5, 10.0)
+    below = measure_cube(t, flux, 5.0, 5.0)
+    _require(below["dip_sigma"] < below["control_dip_min"], below)
+    _require(below["dip6h_depth_limit"] == "no limit", below)
+
+    # A deeper dip on a faint control puts the target inside its controls.
+    flux[(t >= 12.0) & (t < 12.25)] -= _source(1, 1, 40.0)
+    inside = measure_cube(t, flux, 5.0, 5.0)
+    _require(inside["dip_sigma"] > inside["control_dip_min"], inside)
+    _require(isinstance(inside["dip6h_depth_limit"], float) and 0 < inside["dip6h_depth_limit"] < 1, inside)
