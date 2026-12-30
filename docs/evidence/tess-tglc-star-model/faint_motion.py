@@ -229,12 +229,19 @@ def fitted(turns: np.ndarray) -> np.ndarray:
 
 def fair() -> str:
     held = {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in NAMES}
-    text = ["losses at the best orbit through both places, for pairs of planted bodies and for each real pair"]
+    beyond = [np.abs(surfaces(s)[1]).max(1) > WIDE for s in NAMES]
+    unread = (beyond[0][:, None] | beyond[1][None]).ravel()
+    text = [
+        "losses at the best orbit through both places, for pairs of planted bodies and for each real pair; "
+        f"{sum(b.sum() for b in beyond)} with a peak beyond the surface, whose pairs count from none to all"
+    ]
     for r in control.table(peak_trace.OUT / "joint.tsv"):
         loss = fitted(peak_trace.turns(r["name"], held))
+        large = loss >= float(r["loss"])
         text.append(
             f"  {r['name']}: {float(r['loss']):.2f}; planted median {np.median(loss):.2f}, 0.95 under "
-            f"{np.quantile(loss, 0.95):.2f}, as large for {np.mean(loss >= float(r['loss'])):.4f} of {len(loss)}"
+            f"{np.quantile(loss, 0.95):.2f}, as large for {np.mean(large & ~unread):.4f} to "
+            f"{np.mean(large | unread):.4f} of {len(loss)}"
         )
     return "\n".join(text) + "\n"
 

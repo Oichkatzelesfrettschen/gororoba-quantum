@@ -4,7 +4,8 @@ The forward peaks (827, 446) of sector 19 CCD 4 and (714, 978) of sector 45 link
 ([sector 45](../sector-45/RESULT.md)). 120 retained ZTF images of the first place, from 49 nights, stacked along the
 orbits that could join the two show no source. A body bright enough to give the two peaks would have shown. The record
 is [PREDICTIONS-ztf-linked-pair-wide.md](../PREDICTIONS-ztf-linked-pair-wide.md), committed before any of its numbers;
-the tables were committed before the target was opened. The numbers are in [reading.txt](reading.txt).
+the null and the first bodies were committed before the target was opened, and the second bodies were drawn after it.
+The numbers are in [reading.txt](reading.txt).
 
 | | Prediction | Result | |
 |---|---|---|---|

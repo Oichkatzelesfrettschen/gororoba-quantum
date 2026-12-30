@@ -9999,9 +9999,20 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/faint_motion.py report --check",
       "name": "core-tess-faint-motion",
-      "seconds": 3,
+      "seconds": 30,
       "replays": [
         "docs/evidence/tess-tglc-star-model/faint-motion/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/peak_trace.py joint --check",
+      "name": "core-tess-peak-trace",
+      "seconds": 15,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/peak-trace/joint.tsv",
+        "docs/evidence/tess-tglc-star-model/peak-trace/stars.tsv"
       ]
     },
     {
