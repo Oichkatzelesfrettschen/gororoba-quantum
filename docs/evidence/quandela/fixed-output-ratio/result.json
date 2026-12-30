@@ -87,7 +87,12 @@
      1.056,
      1.017
     ],
-    "rms_error": 0.0363
+    "rms_error": 0.0363,
+    "october_weights_less_this": {
+     "difference": 0.0067,
+     "error": 0.0016,
+     "reading": "refuted"
+    }
    },
    {
     "relative": [
@@ -96,7 +101,12 @@
      0.99,
      1.027
     ],
-    "rms_error": 0.0447
+    "rms_error": 0.0447,
+    "october_weights_less_this": {
+     "difference": -0.0017,
+     "error": 0.0015,
+     "reading": "undecided"
+    }
    }
   ],
   "circuits_absent_from_the_fitted_job": {

@@ -128,7 +128,11 @@ def exploratory(october, december, fixed, t_out, readings):
         "P1_settings_of_500_clicks": gap([row for row in pooled if row[2].sum() >= 500]),
         "P1_settings_of_1500_clicks": gap([row for row in pooled if row[2].sum() >= 1500]),
         "october_t_out_on_december": [
-            {"relative": [round(float(x), 3) for x in relative(w)], "rms_error": round(rms(errors(pooled, w)), 4)}
+            {
+                "relative": [round(float(x), 3) for x in relative(w)],
+                "rms_error": round(rms(errors(pooled, w)), 4),
+                "october_weights_less_this": difference(errors(pooled, fixed), errors(pooled, w)),
+            }
             for w in readings
         ],
         "circuits_absent_from_the_fitted_job": disjoint,

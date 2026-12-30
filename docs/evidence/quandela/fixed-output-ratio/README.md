@@ -30,9 +30,11 @@ Exploratory: chosen after the result, most of it at the request of an outside re
 | settings of at least 500 clicks | 0.0045 +- 0.0018 | refuted |
 | settings of at least 1,500 clicks | 0.0074 +- 0.0013 | refuted |
 
-- The sign is the same in every row; the size is not settled. None of them favors the fixed weights.
+- Against the `t_out` of the day the sign is the same in every row, and the size is not settled.
 - `t_out` of another date can do as well as that of the day. The two readings of 2026-10-31, four hours apart, leave 0.0363 and
-  0.0447 on the December jobs, on either side of 0.0389. The submission records no time at which `t_out` was measured.
+  0.0447 on the December jobs, on either side of 0.0389. Less these, the October weights read +0.0067 +- 0.0016 and
+  -0.0017 +- 0.0015: worse than the first and level with the second, which eight of the nine October jobs carried. The submission
+  records no time at which `t_out` was measured.
 - Fresh weights do best. Fitted on one December job and scored on the circuits that only the other holds, they leave 0.0293 and
   0.0347, against 0.0355 and 0.0477 for `t_out`.
 - Counting alone would give 0.011. A setting keeps 0.036 after the December counts' own fit, so most of what remains is neither
@@ -44,6 +46,10 @@ Exploratory: chosen after the result, most of it at the request of an outside re
   than the calibration, finds no support on these modes after six weeks.
 - Calibration settings inside the job help within one family of circuits. Whether such weights carry to another family is not
   tested: an error common to the December circuits would look the same as an efficiency.
+
+- hypothesis: mesh error alone makes the October weights lose. They are fitted on October meshes and carry part of those errors into
+  December, while `t_out` holds none. The gap is then no sign that an output efficiency drifted. A test needs both weights from
+  one set of circuits on both dates.
 
 ## Limits
 
