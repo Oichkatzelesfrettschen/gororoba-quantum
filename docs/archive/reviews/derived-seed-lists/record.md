@@ -49,3 +49,11 @@ again and ruled on each row above.
 | A docstring still says the bound is read at run time | Fixed. |
 | `[BASE + i ...] + [999]` and `sorted(...)` stay outside both scans | No change here. The work item for other sums covers them. |
 | The change to `ci/AGENTS.md` lines 82 to 84 is unrelated | No change. The file stands at its size limit, so the new words need room. |
+
+## Advisor
+
+The Advisor read the code on 2026-12-30, last of the local readers. It
+ruled that the rows hold and asked for one repair: the `types` job checks
+out `docs/` as Python files alone, so `--shrink` could not read the
+allocation ledger there. The hosted run of `903a950bd` failed so, and the
+run of `b5f216f8e` passes.
