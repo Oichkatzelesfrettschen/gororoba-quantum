@@ -212,7 +212,7 @@ galaxies as control in `line-ratios-open.json`). Shocks raise the width of the l
 
 - **The gas of 10215-6101 is lit mostly by young stars.** R-5 predicted old ones and fails. Where the gas moves with the stars it is bright (equivalent width 25 Å); where it moves 100 km/s or more against them it is faint (1.8 Å).
 - **No sign of a shock in 10215-6101, from a weak test.** The gas against the stars is a little wider (93 km/s for 77) and a little higher in [N II]/H-alpha (-0.35 for -0.41), each by about one error. The two sides hold 2.9 and 4.0 beams, so only a nearly complete separation (96 percent) could
-  have passed. The reading excludes a strong wind and no mild one.
+  have passed. The test rules out that near-complete separation and nothing milder.
 - **10215-1902 does not show the pattern of a wind across the galaxy.** Its gas is not lit by young stars alone, and is 1.24 times as wide as its stars. That leaves a displaced disk and a one-sided flow both open.
 - **The control.** The width rises with the ratio on 7 of the 29 control galaxies with enough beams, so that reading alone proves no shock. Only 2 of the 35 have enough gas against the stars for the second reading, and neither shows it: its false-alarm rate is hardly measured.
 
