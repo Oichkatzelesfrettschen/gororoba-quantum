@@ -93,9 +93,4 @@ but loses 580 and 28236 left points respectively. The union column
 uses inclusion–exclusion with the earlier component formulas. Initial
 Node 24.24.0 elapsed time was 2.29 seconds.
 
-Iso is a different degree-23 component (A5-446). A separate test would
-partition its 68 retained quadrics in P¹⁶ by first nonzero coordinate
-and certify each proposed elimination by substitution and inverse
-on its chart. One uncovered denominator-zero case or a discrepancy
-between the chart sum and an independent finite-field count would
-invalidate that stratification. No Iso count is inferred here.
+The [Iso paving](iso.md) separately handles the degree-23 component.

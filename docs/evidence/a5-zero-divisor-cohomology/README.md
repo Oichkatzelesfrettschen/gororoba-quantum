@@ -134,3 +134,4 @@ The [intersection predictions](intersection-predictions.md) test the retained co
 The [gluing argument](intersection.md) computes the intersection and the union.
 
 The [Iso predictions](iso-predictions.md) cover the degree-23 component.
+The [Iso paving](iso.md) gives the chart certificate and counts.

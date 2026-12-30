@@ -53,3 +53,16 @@ complement. This review is pending. Scope is the retained image models.
 | W8-5 | inference, hand proof | The reduced intersection is the cubic-zero boundary | intersection.md, Common coordinates | A boundary point outside the other component |
 | W8-6 | computed | The embedded sets coincide at both roots over 5 and 13 and the sign mutant moves points | intersection.txt lines 2–5 and intersection.mjs | An unmatched point or an unchanged mutant set |
 | W8-7 | inference, hand proof | Restriction from C20 is onto in even degrees and the union has zero odd cohomology | intersection.md, Counts and cohomology | A nonzero restriction cokernel or odd group |
+
+## Iso addendum
+
+Prediction 2a2eaf9 precedes the elimination. The candidate polynomial
+and two small counts are prior work. The ledger owner should verify
+the input digests, all square steps and the empty last branch. Independent
+review remains pending.
+
+| ID | Class and status | Claim | Evidence | Falsifier |
+| --- | --- | --- | --- | --- |
+| Iso-1 | inference with exact substitutions | The reduced 68-quadric model over fields containing i of characteristic other than two admits eight affine cells | iso.md and iso.txt lines 1–9 | A residual polynomial, invalid pivot or uncovered point |
+| Iso-2 | computed | Direct substitution succeeds over 5, 9, 13 and 25 and independent enumeration agrees at 5 and 9 | iso.mjs and iso.txt lines 10–14 | A missed or duplicate projective solution |
+| Iso-3 | inference, hand proof | Ordinary odd cohomology vanishes and the even Tate multiplicities are 1,1,2,3,1 | iso.md, Consequences | A failed closed filtration or different Betti number |
