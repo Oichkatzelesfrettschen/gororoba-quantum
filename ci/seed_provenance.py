@@ -22,8 +22,8 @@ integer literal in a seed position:
 A ``*seeds`` name assigned ``[CONSTANT + i for i in range(n)]``, bare or in ``tuple`` or ``list``, where CONSTANT is a
 module integer, takes a ``derived`` row in ci/reproduction_seeds.json: path, name, constant and records, each retained
 record with its count of circuits. The check requires a seed row for the constant, a ``base_seed`` equal to it in each
-record, and circuit i of the record to carry the constant plus i. The row accounts no literal, and --shrink reads the
-seed rows alone. Other sums of a constant and an index stay outside the scan.
+record, and circuit i of the record to carry the constant plus i. The row accounts no literal; --check
+and --shrink both hold it to the records. Other sums of a constant and an index stay outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -124,9 +124,6 @@ SHARDS = 8
 Key = tuple[str, str, int]
 CONSTANT_ROW_FIELDS = frozenset({"path", "name", "constant", "start", "stop", "count"})
 DERIVED_ROW_FIELDS = frozenset({"path", "name", "constant", "records"})
-# A file without both forms holds no derived list, which spares its parse.
-SEEDS_ASSIGNED = re.compile(r"seeds\b[^=]*=(?!=)", re.IGNORECASE)
-RANGE_LOOP = re.compile(r"\bfor\s+\w+\s+in\s+range\s*\(")
 
 
 class SeedError(ValueError):
@@ -401,10 +398,11 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                         yield from ((name, value) for value in range(*bounds))
 
 
-def derived_lists(tree: ast.AST) -> list[tuple[str, str, int]]:
-    """(name, constant, value) of each seeds-named assignment to a comprehension CONSTANT + i for i in range(n), where
-    CONSTANT is a module integer and n is read at run time, so the length of the list stands in the records alone."""
-    found: list[tuple[str, str]] = []
+def derived_lists(tree: ast.AST) -> list[tuple[str, str, int, int | None]]:
+    """(name, constant, value, bound) of each seeds-named assignment to a comprehension CONSTANT + i for i in range(n),
+    where CONSTANT is a module integer. The bound is n as a literal or a module integer, or None where n is read at run
+    time and the length of the list stands in the records alone."""
+    found: list[tuple[str, str, ast.expr]] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
             continue
@@ -426,19 +424,26 @@ def derived_lists(tree: ast.AST) -> list[tuple[str, str, int]]:
             sides = [side.id for side in (sum_.left, sum_.right) if isinstance(side, ast.Name)]
             if isinstance(loop.target, ast.Name) and len(sides) == 2 and sides.count(loop.target.id) == 1:
                 sides.remove(loop.target.id)
-                found.extend((name, sides[0]) for name in names)
+                found.extend((name, sides[0], loop.iter.args[0]) for name in names)
     constants = module_integers(tree) if found else {}
-    return [(name, constant, constants[constant]) for name, constant in found if constant in constants]
+
+    def bound(expression: ast.expr) -> int | None:
+        if isinstance(expression, ast.Name):
+            return constants.get(expression.id)
+        return expression.value if isinstance(expression, ast.Constant) and type(expression.value) is int else None
+
+    return [(name, start, constants[start], bound(stop)) for name, start, stop in found if start in constants]
 
 
 def derived_problems(
-    found: dict[tuple[str, str, str], int],
+    found: dict[tuple[str, str, str], tuple[int, set[int]]],
     rows: list[dict[str, Any]],
     accounted: set[tuple[str, str, int]],
     read: Callable[[str], str],
 ) -> list[str]:
     """Each derived list without a row, each row without a list or with other fields, a constant without a ledger row
-    of its own, and each record whose circuit seeds are not the constant plus the index of the circuit."""
+    of its own, each count that differs from a bound the source states, and each record whose circuit seeds are not the
+    constant plus the index of the circuit. found maps a list to the value of its constant and its stated bounds."""
     problems, seen = [], set()
     for row in rows:
         if set(row) != DERIVED_ROW_FIELDS or not row["records"]:
@@ -450,10 +455,13 @@ def derived_problems(
             problems.append(f"{label}: the derived row stands twice or its list left the file")
             continue
         seen.add(key)
-        base = found[key]
+        base, bounds = found[key]
         if (key[0], key[2], base) not in accounted:
             problems.append(f"{label}: no seed row accounts {key[2]} = {base}")
         for record, count in sorted(row["records"].items()):
+            if bounds - {count}:
+                problems.append(f"{record}: the row counts {count} circuits, the source {sorted(bounds)}")
+                continue
             data = json.loads(read(record))
             seeds = [circuit["seed"] for circuit in data["circuits"]]
             wanted = range(base, base + count) if type(count) is int and count > 0 else None
@@ -470,19 +478,34 @@ def derived_problems(
     return problems
 
 
-def derived_scan(relative: str) -> list[tuple[str, str, int]]:
+def derived_scan(relative: str) -> list[tuple[str, str, int, int | None]]:
     text = (ROOT / relative).read_text(encoding="utf-8")
-    return derived_lists(ast.parse(text)) if SEEDS_ASSIGNED.search(text) and RANGE_LOOP.search(text) else []
+    # Each form holds both words, whatever its layout, so a file without one is spared its parse.
+    return derived_lists(ast.parse(text)) if "range" in text and "seeds" in text.lower() else []
+
+
+def retained_text(relative: str) -> str:
+    """The file of the tree, or its blob at HEAD where a sparse checkout leaves it out."""
+    path = ROOT / relative
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{relative}"], capture_output=True, check=False)
+    if shown.returncode != 0:
+        raise SeedError(f"{relative}: a derived row names it, and HEAD holds no such file")
+    return shown.stdout.decode("utf-8")
 
 
 def check_derived() -> None:
     files = scanned_files()
     listed = zip(files, parallel.ordered_map(derived_scan, files), strict=True)
-    found = {(path, name, constant): value for path, items in listed for name, constant, value in items}
+    found: dict[tuple[str, str, str], tuple[int, set[int]]] = {}
+    for path, items in listed:
+        for name, constant, value, bound in items:
+            found.setdefault((path, name, constant), (value, set()))[1].update(set() if bound is None else {bound})
     rows = [*load(BASELINE, "seeds"), *load(ALLOCATIONS, "allocations")]
     accounted = {(row["path"], row["name"], row["value"]) for row in rows if {"path", "name", "value"} <= set(row)}
     derived = load(BASELINE, "derived")
-    if problems := derived_problems(found, derived, accounted, lambda path: (ROOT / path).read_text(encoding="utf-8")):
+    if problems := derived_problems(found, derived, accounted, retained_text):
         raise SeedError("\n".join(problems))
 
 
@@ -1506,6 +1529,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.shrink:
+            check_derived()
             return check_shrink()
         if args.runtime:
             return check_runtime_tree()

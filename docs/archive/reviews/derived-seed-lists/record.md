@@ -31,5 +31,21 @@ DeepSeek V4.1 Flash high (paid) and Mistral 5 Flash max read
 | A comprehension inside a larger expression, such as a sum of two lists or `sorted`, is read | both | Fixed. The value is the comprehension, bare or in `tuple` or `list`. |
 | A float `base_seed` and a count that is zero, negative or boolean pass | both | Fixed, with tests. |
 | A literal bound is admitted while the text says run time | both | Fixed in the text. Such a list needs a row as well. |
-| Nothing ties the bound in the source to the count in the row | DeepSeek | No change. The bound is the number of circuits, which the record alone holds. |
+| Nothing ties the bound in the source to the count in the row | DeepSeek | Fixed after the further reader: a bound that is a literal or a module integer has to equal the count. A bound read at run time is the number of circuits, which the record alone holds. |
 | A malformed row or a missing record ends in a traceback | both | No change. The check fails. |
+
+## Further reader
+
+DeepSeek V4.1 Flash high, the model of a second reader, read `832cd9972`
+again and ruled on each row above.
+
+| Finding | Disposition |
+|---|---|
+| The text search still skips parentheses around the target or `range` and a backslash before a line break | Fixed. A file with the words `range` and `seeds` is parsed, whatever its layout; tests hold both forms. The search takes 0.8 s. |
+| A row can count other than a bound the source states | Fixed, with a test. |
+| `--shrink`, the step of a pull request, does not hold derived rows to their records | Fixed. It runs the same check; a record outside a sparse checkout is read from HEAD. |
+| A shortened record passes beside a lowered count where the bound is read at run time | Accepted. Both edits stand in the diff, and the gate that byte-compares the record rejects the shortened one. |
+| A record left out of a row passes | Accepted. The script names its outputs at run time; the row states which records it binds. |
+| A docstring still says the bound is read at run time | Fixed. |
+| `[BASE + i ...] + [999]` and `sorted(...)` stay outside both scans | No change here. The work item for other sums covers them. |
+| The change to `ci/AGENTS.md` lines 82 to 84 is unrelated | No change. The file stands at its size limit, so the new words need room. |

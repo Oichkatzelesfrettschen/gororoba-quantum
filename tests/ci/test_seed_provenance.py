@@ -423,7 +423,10 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
         ("[BASE + i for i in range(n)]", True),
         ("tuple(i + BASE for i in range(len(n)))", True),
         ("[\n        BASE + i for i in range (n)\n    ]", True),
+        ("[BASE + i for (i) in (range)(n)]", True),
+        ("\\\n    [BASE + i for \\\n    i in range\\\n    (n)]", True),
         ("[BASE + i for i in range(n)] + [999]", False),
+        ("sorted([BASE + i for i in range(n)])", False),
         ("[BASE - i for i in range(n)]", False),
         ("[BASE + i for i in range(2, n)]", False),
         ("[BASE + i for i in reversed(range(n))]", False),
@@ -434,12 +437,27 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
 )
 def test_a_seed_list_from_a_constant_and_an_index_is_read(value: str, found: bool) -> None:
     source = f"BASE = 5\ndef f(n, other):\n    run_seeds = {value}\n"
-    if found and not (seed_provenance.SEEDS_ASSIGNED.search(source) and seed_provenance.RANGE_LOOP.search(source)):
-        raise AssertionError("the text search skips the form")
-    if seed_provenance.derived_lists(ast.parse(source)) != ([("run_seeds", "BASE", 5)] if found else []):
+    if seed_provenance.derived_lists(ast.parse(source)) != ([("run_seeds", "BASE", 5, None)] if found else []):
         raise AssertionError(source)
     if seed_provenance.derived_lists(ast.parse(source.replace("run_seeds", "totals"))):
         raise AssertionError("a name without seeds was read")
+
+
+def test_a_bound_the_source_states_binds_the_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = "BASE = 5\nN = 3\nrun_seeds = [BASE + i for (i) in range(N)]\nseeds = [BASE + i for i in range(4)]\n"
+    (tmp_path / "a.py").write_text(source)
+    monkeypatch.setattr(seed_provenance, "ROOT", tmp_path)
+    if seed_provenance.derived_scan("a.py") != [("run_seeds", "BASE", 5, 3), ("seeds", "BASE", 5, 4)]:
+        raise AssertionError(seed_provenance.derived_scan("a.py"))
+    record = '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}'
+    row = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 2}}
+    key = ("a.py", "seeds", "BASE")
+    counts = [
+        len(seed_provenance.derived_problems({key: (5, bounds)}, [row], {("a.py", "BASE", 5)}, lambda _: record))
+        for bounds in (set[int](), {2}, {4}, {2, 4})
+    ]
+    if counts != [0, 0, 1, 1]:
+        raise AssertionError(counts)
 
 
 def test_each_derived_seed_list_of_the_tree_holds_with_its_records() -> None:
@@ -452,7 +470,7 @@ def test_a_derived_list_holds_only_with_its_records() -> None:
 
     def problems(rows: list[dict[str, Any]], seeds: list[Any], base: float = 5, known: Any = accounted) -> list[str]:
         record = json.dumps({"base_seed": base, "circuits": [{"seed": seed} for seed in seeds]})
-        return seed_provenance.derived_problems({("a.py", "seeds", "BASE"): 5}, rows, known, lambda _: record)
+        return seed_provenance.derived_problems({("a.py", "seeds", "BASE"): (5, set())}, rows, known, lambda _: record)
 
     if problems([row], [5, 6, 7]):
         raise AssertionError(problems([row], [5, 6, 7]))
@@ -466,6 +484,8 @@ def test_a_derived_list_holds_only_with_its_records() -> None:
         problems([row], [5, 6, 7], base=6),
         problems([row], [5, 6, 7], base=5.0),
         problems([row | {"records": {"r.json": 0}}], []),
+        problems([row | {"records": {"r.json": -1}}], []),
+        problems([row | {"records": {"r.json": True}}], [5]),
         problems([row], [5, 6, 7], known=set()),
         problems([row | {"records": {}}], [5, 6, 7]),
         problems([row | {"note": "x"}], [5, 6, 7]),
