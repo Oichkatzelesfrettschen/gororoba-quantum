@@ -31,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[5]
 sys.path.insert(0, str(HERE.parent))
-from arcs_scan import FIBERS, ROOTS  # noqa: E402  # type: ignore[import-not-found]
+from arcs_scan import FIBERS, ROOTS  # noqa: E402
 
 # Two hand-chosen parameter points (b, c, V, A, B); a rank at any point bounds the generic rank from below.
 POINTS = ((2, 3, 5, 7, 11), (13, 4, 9, 6, 17))

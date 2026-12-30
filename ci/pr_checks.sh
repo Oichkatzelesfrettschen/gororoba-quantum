@@ -57,6 +57,7 @@ check=$1
 shift
 case $check in
 lint)
+	"$PYTHON" ci/pins.py lock
 	sh ci/check_agents_chain_size.sh --self-test
 	sh ci/check_agents_chain_size.sh
 	# The checked Python files outside the code directories: evidence replays and

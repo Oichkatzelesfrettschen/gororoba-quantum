@@ -251,9 +251,9 @@ def self_test() -> None:
     body = json.dumps({"result": "head\n$$SOE\n" + rows + "$$EOE\ntail"})
     moved = json.loads(moved_table(body, np.array([[11.123456789, 2.0], [12.0, -3.987654321]])))["result"]
     require(moved.startswith("head\n$$SOE\n") and moved.endswith("$$EOE\ntail"), "the table loses its frame")
-    rows = [r.split(",") for r in moved.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()]
-    require([r[0].strip() for r in rows] == ["2022-Nov-25 00:00", "2022-Nov-25 01:00"], "the times change")
-    got = [[float(r[3]), float(r[4])] for r in rows]
+    kept = [r.split(",") for r in moved.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()]
+    require([r[0].strip() for r in kept] == ["2022-Nov-25 00:00", "2022-Nov-25 01:00"], "the times change")
+    got = [[float(r[3]), float(r[4])] for r in kept]
     require(got == [[11.123456789, 2.0], [12.0, -3.987654321]], "the positions are not replaced to nine decimals")
     refused(lambda: moved_table(body, np.zeros((3, 2))), "a table of another length was written")
 
@@ -295,8 +295,8 @@ def self_test() -> None:
     spread = share(*arrays(-2.0, -8.0))
     require(spread["share"] == 0.2 and spread["FF-2"] == "fails", "a bias spread over the sector holds")
     for after, elsewhere, verdict in ((-7.95, -2.05, "fails"), (-8.05, -1.95, "holds"), (-12.05, 2.05, "fails")):
-        got = share(*arrays(after, elsewhere))
-        require(got["FF-2"] == verdict, f"a share of {got['share']} is not {verdict}")
+        scored = share(*arrays(after, elsewhere))
+        require(scored["FF-2"] == verdict, f"a share of {scored['share']} is not {verdict}")
     refused(lambda: share(*arrays(-2.0, 0.0)), "a field under the screen was scored")
     other = share(*arrays(10.0, 0.0))
     require(other["share"] == 1.0 and other["offset_median"] == 10.0, "a positive bias is not scored")

@@ -23,7 +23,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 sys.path.insert(0, str(HERE))
-from arcs_scan import FIBERS, ROOTS  # noqa: E402  # type: ignore[import-not-found]
+from arcs_scan import FIBERS, ROOTS  # noqa: E402
 
 # sha256 of every input a Slice reads. The generator and relation lists end without a terminator, so a list cut at a
 # term boundary is a well-formed shorter list; the digest of the whole file is what refuses it.

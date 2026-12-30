@@ -25,8 +25,12 @@ def main(argv=None) -> int:
     for _ in range(a.products):
         torch._int_mm(ai, bi)
         torch.cuda.synchronize()
-    print(torch.cuda.get_device_name(), torch.__version__, torch.version.cuda,
-          torch.cuda.get_device_properties(0).multi_processor_count)
+    print(
+        torch.cuda.get_device_name(),
+        torch.__version__,
+        torch.version.cuda,
+        torch.cuda.get_device_properties(0).multi_processor_count,
+    )
     return 0
 
 
