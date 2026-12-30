@@ -128,3 +128,4 @@ The [plane predictions](plane-predictions.md) concern a separate genus-one secti
 See the [normalization and Jacobian](plane.md) and the [review brief and ledger proposals](../../archive/reviews/a5-gram-counts/record.md).
 
 The [exceptional component predictions](w8-predictions.md) concern two W8 models.
+The [exceptional component counts](w8.md) include the common curve trace and its limits.

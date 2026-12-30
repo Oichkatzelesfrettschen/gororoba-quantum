@@ -28,3 +28,16 @@ The first two prediction commits are ed2e085 and 32f6940 for their
 respective experiments. Earlier counts are retrospective. The local
 review tools are absent. No independent reader, Advisor, hosted review
 or owner verdict is recorded. The draft remains open for those passes.
+
+## W8 exceptional component addendum
+
+Prediction f104a42 precedes these replays. The same reviewer and date
+apply. Independent readers should check the graph over the cubic base
+point, boundary contraction and the connecting map before admission.
+
+| ID | Class and status | Claim | Evidence | Falsifier |
+| --- | --- | --- | --- | --- |
+| W8-1 | inference, hand proof | The two uncut reduced models have zero odd cohomology for p>3 | w8.md, uncut models and cohomology | A missing stratum or odd group |
+| W8-2 | inference, hand proof | The chosen cuts carry genus-one H¹ twisted into degrees five and seven | w8.md, sections and cohomology | A nonzero connecting map or incorrect strict transform |
+| W8-3 | computed | Twelve fields agree on the curve trace and all seven extension recurrences hold | w8.txt lines 2–13 and w8.mjs | A direct count mismatch |
+| W8-4 | computed | At 5 and 7 projective image sets give both full and both cut totals | w8.mjs, images and w8.txt lines 2 and 5 | A different normalized image cardinality |
