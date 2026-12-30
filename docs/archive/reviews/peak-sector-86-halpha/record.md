@@ -66,6 +66,18 @@ The Advisor reads 98fc74904 with both passes. Ruling: the three answers stand, a
 | The width claim holds for sources that move with 2018 PO175 | Fixed in the text. |
 | One seed feeds two records | Fixed. The ledger row names the reuse. |
 
+## Hosted round
+
+Codex reads 6b63a1e6d and reports five findings, all confirmed.
+
+| Finding | Disposition and evidence |
+|---|---|
+| The flux search can step over a narrow maximum of z, and a missed site counts against the cause | Fixed in cc996319e. The search reads four fluxes per doubling and halves the intervals that could hide a maximum. The full run finds jitter on 40 sites for 39; star, few stars and the bar along x keep 42, 0 and 31, and every verdict stays (K-14, K-15). |
+| The errors of the summed spectra ignore the variance of each channel | Fixed in cc996319e, rerun in d4a773a04. No verdict changes (W-10, W-11). |
+| The fits over systemic velocities run one after another | Fixed in cc996319e through `parallel.py`. |
+| A target place without coverage would read as an exclusion | Fixed in cc996319e. The verdict needs 80 percent coverage; the target place has 94 percent. |
+| A test reads the retained JSON and not the search over distance | Fixed in cc996319e. The test plants bodies at both ends and runs the search. |
+
 ## Validation
 
 - The `check` commands of `po175_sector86_null.py`, `po175_peak_controls.py`, `po175_peak_shape.py` and `po175_ztf_sector59.py` on their retained directories: passed.

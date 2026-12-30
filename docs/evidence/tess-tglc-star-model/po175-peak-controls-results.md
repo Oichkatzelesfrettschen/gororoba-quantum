@@ -9,7 +9,7 @@ is the one ordinary account left, though a rare one: about one map in 300 reads 
 | Cause | Verdict | Evidence |
 |---|---|---|
 | a body as bright as the peak | rejected | ZTF: S 5.05 where the largest of 78 empty cells reads 6.75; a body of r 21.3 reads 13.8 |
-| star residual | rejected by the rule | on 0 of 150 sites does a star, jitter or few-stars plant look like the peak; on 108, 111 and 150 of them because no flux gives the height |
+| star residual | rejected by the rule | on 0 of 150 sites does a star, jitter or few-stars plant look like the peak; on 108, 110 and 150 of them because no flux gives the height |
 | structure from outside the map | rejected | 0 of 150 |
 | other static structure | undecided by the rule | structure bright at both passes 1 of 150, a bar along y 2 of 150, a bar along x 26 of 150 |
 | chance maximum | rejected by the 5 percent rule, and still what remains | 2 of 602 source-free maps reach 4.48; over three sectors 1.0 percent, upper end 3.6 percent |
@@ -43,18 +43,19 @@ A body behind the peak moves with 2018 PO175 and stands at a fixed offset from i
 | Cause | Sites that reach the height | Of these like the peak | Wilson interval over 150 | Verdict |
 |---|---:|---:|---|---|
 | star | 42 | 0 | 0 to 0.025 | rejected |
-| jitter | 39 | 0 | 0 to 0.025 | rejected |
+| jitter | 40 | 0 | 0 to 0.025 | rejected |
 | few stars | 0 | | 0 to 0.025 | rejected: no flux reaches the height |
 | outside | 150 | 0 | 0 to 0.025 | rejected |
 | static | 150 | 1 | 0.001 to 0.037 | rejected |
 | bar along y | 150 | 2 | 0.004 to 0.047 | rejected, at the limit |
 | bar along x | 31 | 26 | 0.121 to 0.242 | undecided |
 
-- **A star plant rarely makes a peak at all.** On 108 of 150 sites no flux does, since the background filter takes a bright plant out. The rejection of star and jitter rests on that as well as on the reading: among the sites that reach the height alone, 0 of 42 and 0 of 39 leave an upper end of 0.08 and 0.09, which would not reject them.
+- **A star plant rarely makes a peak at all.** On 108 of 150 sites no flux does, since the background filter takes a bright plant out. The rejection of star and jitter rests on that as well as on the reading: among the sites that reach the height alone, 0 of 42 and 0 of 40 leave an upper end of 0.08 and 0.09, which would not reject them.
 - **The site rule prefers places with a negative score.** Three flags need a positive score, so 135 of 261 sites below zero read quiet and 40 of 259 above. On the 44 planted sites above zero star and jitter reach the height on 22 and 20, again none like the peak.
 - **Few stars cannot reach it by construction.** The filter clips each bin at 1.345 of its noise, so 21 bright bins of 171 give a raw score of at most 2.56, about z 3.4.
 - **The bar along x needs an unlikely source.** The 26 sites like the peak take 208 to 348 e/s for each of its sources, about 300 times the flux of a moving source with the same peak. The rule sets no limit on flux, so the verdict stays undecided.
 - **A fault in the first run.** Its flux search gave up 26 sites whose z had passed the height at the last doubling, and rejected static structure for that reason. The addendum of the prediction records it. The search now closes every crossing, and the verdict changed as predicted (K-11).
+- **A crossing between two samples.** The second search could step over a narrow maximum of z. The third reads four fluxes per doubling and halves the intervals that could hide one, down to 2 percent in flux. It finds one jitter site more (40 for 39), again unlike the peak, and leaves star, few stars and the bar along x at 42, 0 and 31 (K-14, K-15).
 
 | ID | Predicted | Measured | Verdict |
 |---|---|---|---|
@@ -67,6 +68,8 @@ A body behind the peak moves with 2018 PO175 and stands at a fixed offset from i
 | K-9 | pass rate on 59-1-3 of 0.01 to 0.09 | 0.023 (4 of 172) | holds |
 | K-10 | 10 or more chance maxima for each unrelated body | 6.0 | fails |
 | K-11 to K-13 | row undecided; star, jitter, outside, static, column unchanged | as predicted | hold |
+| K-14 | star and jitter reach the height on at most 60 sites each, few stars on none | 42, 40 and 0 | holds |
+| K-15 | every verdict stays | all stay | holds |
 
 K-10 bounds the bodies from above, by known bodies at perihelion brightness and five times the mean density. Chance led by six to one before the ZTF images were read.
 
