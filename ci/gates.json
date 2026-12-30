@@ -9987,6 +9987,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_read.py report --check",
+      "name": "core-tess-ztf-second-stage-places",
+      "seconds": 2,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/places.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/spectra-radio/planted.py --check docs/evidence/spectra-radio/planted.json",
       "name": "core-spectra-radio-planted",
       "seconds": 4,
