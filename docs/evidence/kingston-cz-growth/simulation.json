@@ -68,9 +68,13 @@
    "lasts": 0.9,
    "open": 0.1
   },
+  "first gates 0.5, 0.7 kept, rested in 5000 dt, 0.3 missing from the shot before": {
+   "lasts": 0.325,
+   "open": 0.675
+  },
   "first gates 0.35, rested in 600 dt": {
-   "open": 0.425,
-   "recovers": 0.575
+   "open": 0.5,
+   "recovers": 0.5
   },
   "a planted angle played at 0.8 of its size": {
    "void": 1.0

@@ -20,8 +20,9 @@ reading holds if it holds in both. The verdict is the first that applies:
   void       a mean along x and y is shorter than LEAST_LENGTH, so that a turn has no value;
   uneven     T(n) follows no law b n + a (1 - k^n), one turn of every gate and one that dies away at one rate: chi
              squared above MOST_UNEVEN, in either state;
-  start      after a wait of 310 or of 2170 dt before the first of 7 cz they turn by at least LEAST_TAIL more or less
-             than T(7), in both states: the effect belongs to the pulse before the first gate;
+  start      after a wait of 310 or of 2170 dt before the first of 7 cz a part of at least LEAST_TAIL of the turn
+             that comes once is gone, in both states: the effect belongs to what ends at the first gate, the pulse
+             before it or the reset before that;
   recovers   with a wait of 310 dt behind each gate, 7 cz turn at least HALF of the way from T(7) to 7 T(1);
   lasts      they turn at most FIFTH of that way;
   open       else, where the two states differ, where T(7) and 7 T(1) lie closer than LEAST_WAY, or where a whole turn
@@ -357,7 +358,14 @@ def agree(values: list[float]) -> bool:
 
 
 def starts_with_the_pulse(states: list[dict[str, Any]]) -> bool:
-    return any(agree([s["wait_before_adds"][str(rest)] for s in states]) for rest in family.LEADS)
+    """Whether a wait before the first gate takes away from the turn that comes once, with one sign in both states.
+
+    A coupler that has not rested since the shot before gains by the wait instead."""
+    return any(
+        agree([s["wait_before_adds"][str(rest)] for s in states])
+        and all(s["wait_before_adds"][str(rest)] * s["uneven"]["dies_away"] < 0 for s in states)
+        for rest in family.LEADS
+    )
 
 
 def ends_with_the_pulse(states: list[dict[str, Any]]) -> bool:
@@ -376,7 +384,10 @@ def beside(subject: dict[str, Any]) -> list[str]:
         "a wait behind the last gate counts": agree([s["wait_behind_adds"] for s in states]),
         "turns on after one gate": all(s["after_one_gate"] != "still" for s in states),
         "one turn about z fits": all(s["one_gate"]["chi2_about_z"] <= MOST_CHI2 for s in states),
-        "a wait before the first gate counts": starts_with_the_pulse(states),
+        "a wait before the first gate takes away": starts_with_the_pulse(states),
+        "a wait before the first gate counts": any(
+            agree([s["wait_before_adds"][str(rest)] for s in states]) for rest in family.LEADS
+        ),
         "rested gates turn like first ones": None not in shares and min(shares) >= HALF,
         "rested gates turn like late ones": None not in shares and max(shares) <= FIFTH,
     }
@@ -452,6 +463,7 @@ class Fault(NamedTuple):
         0.0,
         100.0,
     )  # rad at the first gate from the pulse before it, and dt in which it fades
+    unrested: float = 0.0  # share of the extra that the gates of the shot before have left missing
     end: float = 0.0  # rad where the reading pulse follows the last cz at once
     scale: float = 1.0  # of the planted angle
 
@@ -486,6 +498,7 @@ def drawn(fault: Fault, cz_dt: int, draws: np.random.Generator) -> dict[str, Arr
 
         before = rest if kind == "lead" else 0
         vector = Rotation.from_rotvec([0, 0, fault.rate * before]).apply(vector)
+        rested = 1 - fault.unrested * math.exp(-before / fault.recovery)
         for gate in range(0 if kind in ("outer", "partner", *family.LEGS) else repeats):
             time = cz_dt + (rest if kind == "gap" or (kind == "after" and gate == repeats - 1) else 0)
             turn = fault.extra * rested + fault.rate * time + faded(clock, clock + time)
@@ -533,6 +546,9 @@ CASES = {
     "the same, rested in 5000 dt": Fault(each=(0, 0, 0.04), extra=0.35, recovery=5000),
     "first gates 0.2, 0.7 kept, rested in 100 dt": Fault(each=(0, 0, 0.04), extra=0.2, keep=0.7),
     "first gates 0.2, 0.7 kept, rested in 5000 dt": Fault(each=(0, 0, 0.04), extra=0.2, keep=0.7, recovery=5000),
+    "first gates 0.5, 0.7 kept, rested in 5000 dt, 0.3 missing from the shot before": Fault(
+        each=(0, 0, 0.04), extra=0.5, keep=0.7, recovery=5000, unrested=0.3
+    ),
     "first gates 0.35, rested in 600 dt": Fault(each=(0, 0, 0.04), extra=0.35, recovery=600),
     "a planted angle played at 0.8 of its size": Fault(scale=0.8),
 }

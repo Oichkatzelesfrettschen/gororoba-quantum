@@ -96,3 +96,17 @@ of `unused.py` ran one after another.
 | Busy neighbors stand in 0 | stated as a limit |
 | 40 draws cannot bound a false rate below 0.07 | stands |
 
+## agy, Gemini Neon high, last reading of the case of 138 circuits (bf806c4a1)
+
+It confirms the circuits against the case, the analysis of a collected run of this size, and the command: 22 changed plans, all that matter
+refused. True "recovers" and "lasts" faults that differ between the states of 138 gave no wrong verdict in 19 settings. It asked for repairs of the rule and the text;
+no circuit changes.
+
+| Finding | Disposition |
+|---|---|
+| **A coupler that rests slowly remembers the shot before; the long wait before the first gate then adds 0.15 to 0.18 rad, and "lasts" reads "start" in 14 of 20** | fixed: "start" asks that the wait takes away from the turn that comes once; a planted row and a test |
+| A transient of the reset, 8 dt before the pulse, reads "start" too | stated: the verdict names both |
+| Swings of 2 to 15 dt read "end" at some sizes; an effect of 0.20 rad of the reading pulse reads "fades" in 8 of 20 | stated as a limit; from 0.25 rad on it reads "end" in all |
+| The case leaves out the kept shots in "void" and what "one gate" changes; predictions 3 to 5 are not sharp | fixed |
+| A barrier of six qubits split into six passes the check | stands: the plan that is sent is the archived one, and its barriers are whole |
+

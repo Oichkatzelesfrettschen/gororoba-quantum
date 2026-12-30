@@ -40,15 +40,15 @@ every difference from 1 to 6.
 
 | Verdict | Condition, in both states of 138 | What it changes |
 |---|---|---|
-| void | planted angle more than 0.1 rad off, or a prepared bit read right in less than 0.90 | nothing |
+| void | planted angle more than 0.1 rad off, a prepared bit read right in less than 0.90, or fewer than 0.8 of the shots kept for 138 | nothing |
 | end | a wait behind the last cz changes the turn by one amount of at least 0.15 rad, after one cz at every wait and after seven | the effect belongs to the reading pulse, or to a ringing of each gate that ends within 33 dt; no first gate is special |
 | swings | after one cz the center turns on by at least 0.15 rad while it waits, and comes back by as much | an exchange with something outside the qubit; no rz takes it off |
 | fades | it turns on by as much and does not come back in the waits read | the turn is a shift of the frequency that outlasts the gate; an rz after the gate cannot take it off |
 | equal | one turn about z, repeated, fits x, y, z of the row (chi squared at most 60 for 26 readings) | the effect of 2026-12-29 is gone; one rz takes off the mean of the two angles, with 138 in 0 and in 1, and their difference is a ZZ phase that it leaves |
-| one gate | one rotation about any axis, repeated, fits | a steady error that tips the qubit; the earlier exclusion was wrong or the error is new |
+| one gate | one rotation about any axis, repeated, fits | a steady error that tips the qubit, which no single rz takes off; the earlier exclusion was wrong or the error is new |
 | void | a mean along x and y shorter than 0.1 | nothing |
 | uneven | in either state T(n) follows no law b n + a (1 - k^n), by a chi squared above 30 for 5 degrees of freedom | more than one gate angle and one effect that dies away at one rate; two rates also read so; the curve is the result |
-| start | a wait of 310 or of 2170 dt before the first of 7 cz changes their turn by at least 0.15 rad, with one sign in both states | the effect belongs to the pulse before the first gate, not to the row; every gate right behind a pulse has it |
+| start | a wait of 310 or of 2170 dt before the first of 7 cz takes at least 0.15 rad off the turn that comes once | the effect belongs to what ends at the first gate, not to the row: the pulse before it, or the reset 8 dt earlier, which these circuits do not tell apart |
 | recovers | after a rest of 310 dt behind each gate, T is at least half of the way from T(7) to 7 T(1) | every rested gate turns like a first one: in a kernel circuit the size to take off is T(1) |
 | lasts | at most a fifth of the way | a rest of 1.2 us does not bring back the turn of the first gates; the size depends on how many gates came before |
 | open | else, or where the states differ, T(7) and 7 T(1) lie within 0.3 rad, or whole turns leave two answers | the curve is reported |
@@ -61,9 +61,9 @@ A sign that an earlier verdict hides is listed under "signs". **Reported beside 
    follows, and the phase of 53-39 went in two days. So "equal" is as likely: held at even odds, and either answer counts, since
    the job reads the same coupler under a second calibration.
 2. No turn goes on after the gate: at most 0.1 rad in any wait, and a wait before the first or behind the last gate changes nothing by more. z stays within 0.15 at every count.
-3. 53 with 52 reads "equal", at 0.05 to 0.12 rad each if its phase has outlasted the calibration.
-4. The ZZ part read from 138 agrees with that read from 151 within 0.01 rad a gate.
-5. The planted angle returns within 0.05 rad.
+3. 53 with 52 reads "equal", at 0.05 to 0.12 rad each. A value near 0 counts against it and says that the calibration took the phase.
+4. The ZZ part read from 138 agrees with that read from 151 within 0.01 rad a gate, each as ((T(16) - T(4) with the other qubit in 1) - (the same with it in 0))/24.
+5. The planted angle returns within 0.05 rad at 151.
 6. 67 with 66 reads "equal", between -0.06 and 0.02 rad each.
 
 ## Power
@@ -86,7 +86,8 @@ It is now a number of the fit.
 | first gate 0.35 more, halved at each next, rested in 100 dt; also with 20 kHz; also 0.65 more | recovers, in all |
 | the same with 0.35, rested in 5000 dt | lasts, in all |
 | first gate 0.2 more, 0.7 kept: rested in 100 dt, in 5000 dt | recovers in 0.75; lasts in 0.9; else open |
-| first gate 0.35 more, rested in 600 dt, between the reach of the two gaps | recovers in 0.575, open in 0.425 |
+| first gate 0.5 more, 0.7 kept, rested in 5000 dt, with 0.3 of it missing from the shot before | open in 0.675, lasts in 0.325 |
+| first gate 0.35 more, rested in 600 dt, between the reach of the two gaps | recovers in 0.5, open in 0.5 |
 | planted angle played at 0.8 of its size | void, in all |
 
 "uneven" has no row: the swings are caught by the waits after one gate.
@@ -101,6 +102,9 @@ It is now a number of the fit.
 - A shift that fades and adds less than 0.15 rad after one gate can still lift the reading of the gaps, seven times over.
 - A slow effect is seen in part only: a shift of 0.3 to 0.6 rad that fades in 10,000 dt reads "equal", and an effect of the preparing pulse of 0.3 rad that fades in
   4000 dt reads "lasts". A swing whose period falls on the waits, as 330 dt, or is longer than all of them, reads "fades".
+  One of 2 to 15 dt can read "end" at some sizes, and an effect of the reading pulse reads "end" for sure from 0.25 rad on.
+- A coupler that rests in 5000 dt or more is not rested by the 5,600 dt between shots. A wait before the first gate then adds to the turn; the record shows it under
+  "signs", and the verdict is that of the row.
 - The turn at rest is read at two waits and taken as a line between them. An offset above 390 kHz would lose a whole turn; the centers were
   within 20 kHz on 2026-12-29.
 - Errors are those of the shots. Equal copies scattered by 0.90 of them on this machine on 2026-12-26; a scatter of 1.5 times would make

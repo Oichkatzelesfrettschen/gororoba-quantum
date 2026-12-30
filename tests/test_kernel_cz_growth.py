@@ -126,3 +126,10 @@ def test_two_states_that_turn_by_opposite_signs_do_not_agree() -> None:
     waited = subject["neighbor_in"]["1"]["wait_before_adds"]
     subject["neighbor_in"]["1"]["wait_before_adds"] = {rest: -turn for rest, turn in waited.items()}
     require(rule.verdict(subject) != "start", "opposite signs read as one effect")
+
+
+def test_a_coupler_that_remembers_the_shot_before_is_no_start() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    fault = rule.CASES["first gates 0.5, 0.7 kept, rested in 5000 dt, 0.3 missing from the shot before"]
+    read = {rule.verdict(rule.site(rule.drawn(fault, 20, draws), rule.LAYOUT)) for _ in range(5)}
+    require(read <= {"lasts", "open"}, str(read))
