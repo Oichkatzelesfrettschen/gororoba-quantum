@@ -141,4 +141,15 @@ A position in a scan record names the first offset track in the first bin; the w
 lower. The tiles stay on the workstation: [inputs.tsv](strap-or-scatter/inputs.tsv) gives the digests of the four
 new fields, [inputs.tsv](post-gap-fresh-fields/inputs.tsv) those of field 1. [runs.tsv](strap-or-scatter/runs.tsv) gives the commit and
 the UTC times of each run beside those of the commit that holds its prediction. The times come from the job logs of the
-workstation, and the retained tables carry none. 
+workstation, and the retained tables carry none.
+
+## Retrospective check for a common amplitude shift
+
+The five binned tables and the median-centered dispersion estimates were read before this note.
+Only the following implementation controls are prospective. For each of the ten bins after the
+gap and bins 20 through 49, sort the 84 amplitudes and average the two central values. Do the
+same with the absolute standardized residuals. This independent order-statistic calculation
+should match the median implementation to absolute tolerance 1e-10 after division by 0.67448975.
+Adding 1 to every amplitude at fixed variances should leave each dispersion unchanged within
+that tolerance. Replacing every amplitude by 1 should give zero. Withhold the check if any bin
+is incomplete or any comparison fails.

@@ -20,3 +20,11 @@ Errors are the spread between the cells. For QB16 with QB20 the trains without g
 Two mechanisms give the gap: the center sits in level 2 while the leaf fell to 0, or the last pulse of the center fails when the leaf fell. The shots do not part them. The [case](../../../results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md) does.
 
 **Tested on 2026-12-29:** the pattern recurs on QB8 and is larger when QB9 stays in 1 through the gate ([result](../../../results/iqm/proposals/idle-neighbor-level2-garnet/RESULT.md)).
+
+## Retrospective sensitivity of the level contrast
+
+The published two-job result and its rounded contrasts were known before this analysis.
+Only the following arithmetic control is prospective. Subtracting the wait flip-minus-stay
+covariance from the held and overlap differences in the rounded cells should recover each
+reported pattern within 0.000025 (five half-units in the last place). Omitting the wait
+should fail that bound in both cases. If either check fails, withhold the control.
