@@ -1,0 +1,9 @@
+ccd3 forward to sector 45 forward: 1 and 1 of 62500
+ccd3 forward to sector 45 reverse: 0 and 0 of 62500
+ccd3 reverse to sector 45 forward: 0 and 0 of 62500
+ccd3 reverse to sector 45 reverse: 1 and 0 of 62500
+ccd4 forward to sector 45 forward: 3 and 1 of 62500
+ccd4 forward to sector 45 reverse: 2 and 0 of 62500
+ccd4 reverse to sector 45 forward: 4 and 1 of 62500
+ccd4 reverse to sector 45 reverse: 7 and 1 of 62500
+catalogued bodies linked to themselves: 19521 Chaos (1998 WH24), 470443 (2007 XV50), 84922 (2003 VS2)
