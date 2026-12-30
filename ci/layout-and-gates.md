@@ -387,8 +387,10 @@ The behavioral-suite gates select by path and ignore the marker, so they run
 every marked test they name; like every gate of ci/gates.json they run on demand.
 Gate core-615 runs
 `pytest -n auto --dist loadgroup` over tests/ in one process pool, so each worker
-imports the repository modules once, and with no `-m` filter it is the one runner of
-the audit-marked nodes that no other gate names; issue #291 carries the migration
+imports the repository modules once. It deselects the `runner_image` mark alone, so it is the one runner of
+the audit-marked nodes that no other gate names. The marked tests rebuild bytes written in the runner
+image, where the libm rounds differently from another host; tests/platform_expectations.py lists them and
+gate core-runner-image-tests runs them inside the image; issue #291 carries the migration
 plan and its falsifier, a planted mutant per moved contract. core-615 ignores the
 paths its sibling gates `core-behavior-NN` run, each a list of test modules or
 directories;

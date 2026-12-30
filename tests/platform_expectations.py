@@ -11,6 +11,10 @@ differently: an optimizer or root finder takes another sequence of points. Retai
 for the cross-identity comparator of docs/design/native-numeric-replay.md (plan step semantic-comparator). The
 photonic-template phase pairs that land on the other branch of np.angle compare through their unitary
 (qd_teleportation_rehearsal.close_request) and need no entry.
+
+RUNNER_IMAGE names the tests that rebuild retained bytes written in the runner image (ci/runner_image.sh). The libm of
+another host rounds differently, so tests/conftest.py marks them runner_image: gate core-615 deselects the mark, and
+gate core-runner-image-tests runs it inside the image.
 """
 
 from __future__ import annotations
@@ -64,3 +68,17 @@ EXPECTED: dict[str, tuple[frozenset[str], str]] = {
         BOOTTIME,
     ),
 }
+
+RUNNER_IMAGE = frozenset(
+    {
+        "tests/scripts/test_ascella_pathion_mesh_persistence.py::test_the_persistence_plan_rebuilds",
+        "tests/scripts/test_belenos_suppression_case.py::test_full_check",
+        "tests/scripts/test_belenos_suppression_case.py::test_retained_job_files_equal_the_builders_bytes",
+        "tests/scripts/test_iqm_complex_kernel_case.py::test_builder_regenerates_the_retained_case",
+        "tests/scripts/test_qi_pathion_null_rotation_scan.py::test_the_committed_case_matches_the_build",
+        "tests/test_iqm_measurement_diagnostic.py::test_retained_case_checks_and_rebuilds",
+        "tests/test_iqm_measurement_sequence.py::test_retained_calibration_set_reproduces_the_selection_and_the_case",
+        "tests/test_iqm_measurement_sequence.py::test_retained_case_checks_and_holds_six_uncoupled_qubits",
+        "tests/test_iqm_measurement_sequence.py::test_selector_reproduces_the_retained_analyses_byte_for_byte",
+    }
+)

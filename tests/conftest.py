@@ -38,8 +38,9 @@ import parallel  # noqa: E402
 PLATFORM = f"{sys.platform}-{platform.machine()}"
 
 
-def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
-    """EXPECTED of tests/platform_expectations.py, loaded by path: --import-mode=importlib keeps tests/ off sys.path."""
+def _platform_expectations() -> tuple[dict[str, tuple[frozenset[str], str]], frozenset[str]]:
+    """EXPECTED and RUNNER_IMAGE of tests/platform_expectations.py, loaded by path: --import-mode=importlib keeps
+    tests/ off sys.path."""
     spec = importlib.util.spec_from_file_location(
         "platform_expectations", Path(__file__).with_name("platform_expectations.py")
     )
@@ -47,11 +48,10 @@ def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
         raise ImportError("tests/platform_expectations.py has no loader")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    expected: dict[str, tuple[frozenset[str], str]] = module.EXPECTED
-    return expected
+    return module.EXPECTED, module.RUNNER_IMAGE
 
 
-EXPECTED = _platform_expectations()
+EXPECTED, RUNNER_IMAGE = _platform_expectations()
 
 # Tests that replay a whole retained result, in files whose bytes a retained record binds by sha256: a decorator would
 # change those bytes, so the audit mark comes from here.
@@ -81,8 +81,8 @@ def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, and each of
-    BOUND_REPLAYS as an audit test.
+    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, each of
+    BOUND_REPLAYS as an audit test and each of its RUNNER_IMAGE with runner_image.
 
     The hook runs before -k and -m deselect anything, so a listed ID whose file is gone, or was collected without that
     test (renamed, removed or mistyped), stops the session instead of losing its marker in silence. A file named with
@@ -90,7 +90,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     collected = {item.nodeid for item in items}
     partial = {Path(str(argument).partition("::")[0]).name for argument in config.args if "::" in str(argument)}
     files = {name for nodeid in collected if Path(name := nodeid.partition("::")[0]).name not in partial}
-    for source, names in (("platform_expectations.py", EXPECTED), ("conftest.py", BOUND_REPLAYS)):
+    lists = (("platform_expectations.py", {*EXPECTED, *RUNNER_IMAGE}), ("conftest.py", BOUND_REPLAYS))
+    for source, names in lists:
         listed = {name: name.partition("::")[0] for name in names if name not in collected}
         stale = sorted(name for name, file in listed.items() if file in files or not (ROOT / file).is_file())
         if stale:
@@ -101,6 +102,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.xfail(strict=True, reason=f"{PLATFORM}: {expected[1]}"))
         if item.nodeid in BOUND_REPLAYS:
             item.add_marker(pytest.mark.audit)
+        if item.nodeid in RUNNER_IMAGE:
+            item.add_marker(pytest.mark.runner_image)
 
 
 def pytest_configure(config: pytest.Config) -> None:
