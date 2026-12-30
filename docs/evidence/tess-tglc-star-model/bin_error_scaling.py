@@ -217,7 +217,7 @@ def against(log_ratio: float, error: float) -> str:
 
 
 def field_verdict(logs: dict[str, float], errors: dict[str, float]) -> str:
-    """Read "loses" when another treatment beats scaling and "best" when scaling beats no remedy and the control
+    """Read "loses" when "none" or "drop" beats scaling and "best" when scaling beats no remedy and the control
     with no treatment above it in contrast; "tie" otherwise."""
     call = {name: against(logs[name], errors[name]) for name in logs}
     if "loses" in (call["scaled/none"], call["scaled/drop"]):
@@ -271,6 +271,13 @@ def overall(folder: Path) -> dict[str, Any]:
     return {"fields": fields, "scaling_stays_the_best": overall_verdict(fields)}
 
 
+def gain_ratio(gains: np.ndarray) -> float:
+    """The median planted gain over the identity, inside the tolerance set before the run."""
+    ratio = float(np.median(gains))
+    require(0.90 <= ratio <= 1.05, "the planted gain departs from the identity by more than its tolerance")
+    return ratio
+
+
 def calibration(path: Path) -> dict[str, Any]:
     """The S/N that a planted source adds under each treatment, over F times the depth of the bare track."""
     with np.load(path) as data:
@@ -292,9 +299,7 @@ def calibration(path: Path) -> dict[str, Any]:
             "offset_scatter": rounded(row["offset_scatter"]),
             "planted_gain": rounded(gain),
             "identity_gain": rounded(so.FLUX * row["depth"]),
-            "planted_over_identity": rounded(
-                float(np.median((after - before) / (so.FLUX * depth(table[offsets], keep))))
-            ),
+            "planted_over_identity": rounded(gain_ratio((after - before) / (so.FLUX * depth(table[offsets], keep)))),
             "planted_over_scatter": rounded(gain / row["offset_scatter"]),
             "identity_over_scatter": rounded(so.FLUX * row["contrast"]),
         }
@@ -330,9 +335,14 @@ def sample_spread(values: np.ndarray) -> float:
     return float(np.std(values, ddof=1))
 
 
-def shifted_row(shift: int, tables: np.ndarray, factors: list[tuple[Any, np.ndarray]]) -> dict[str, float]:
+def shifted_row(
+    shift: int,
+    tables: np.ndarray,
+    factors: list[tuple[Any, np.ndarray]],
+    spread: Callable[[np.ndarray], Any] = so.spread,
+) -> dict[str, float]:
     """Offset scatter and contrast with the factors of "scaled" moved by SHIFT bins."""
-    row = statistics(apply(tables, factors, shift), np.ones(tables.shape[3], bool), np.arange(1, 85))
+    row = statistics(apply(tables, factors, shift), np.ones(tables.shape[3], bool), np.arange(1, 85), spread)
     return {"offset_scatter": rounded(row["offset_scatter"]), "contrast": rounded(row["contrast"])}
 
 

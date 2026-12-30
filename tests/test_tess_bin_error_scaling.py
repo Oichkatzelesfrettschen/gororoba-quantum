@@ -60,6 +60,13 @@ def test_bad_inputs_are_refused(study: ModuleType) -> None:
             study.held_tables(ones, ones, time)
 
 
+def test_a_planted_gain_outside_its_tolerance_is_refused(study: ModuleType) -> None:
+    np.testing.assert_allclose(study.gain_ratio(np.array([0.95, 1.0, 1.4])), 1.0)
+    for value in (0.89, 1.06, np.nan):
+        with pytest.raises(ValueError):
+            study.gain_ratio(np.full(3, value))
+
+
 def test_the_student_tail(study: ModuleType) -> None:
     np.testing.assert_allclose(study.student_two_sided(2.0), 0.0924, atol=5e-5)
     np.testing.assert_allclose(study.student_two_sided(2.446912), 0.05, atol=1e-6)

@@ -51,8 +51,9 @@ Log contrast ratios, with their jackknife standard errors:
   factor of 0.83 in S/N. In sectors 73 and 66 the cost is 0.84 and 0.71 and the scatter falls to 0.56 and 0.43.
 - **The control does not reach scaling in any field**, and it beats it nowhere. Only in sector 73 is the difference
   two standard errors.
-- **The registered control of sector 66 is aliased** (exploratory). Its tie counts neither for nor against scaling;
-  the section on that control gives the measurement. The registered verdict stands.
+- **The registered control of sector 66 is aliased** (exploratory). Its tie keeps this field from
+  "best", since "scaled" beats "none" there and no treatment lies above it. An aliased control makes that tie weak
+  evidence against scaling; the section on that control gives the measurement. The registered verdict stands.
 - **Sector 73 has something to gain despite its low background after the gap.** "drop" leaves its scatter where it was
   and "scaled" cuts it to 0.56. This agrees with the published edge reading, that its excess sits at the sector start.
   The contrast over "none" stays at 1.7 standard errors.
@@ -88,8 +89,8 @@ sector 59 (F = 0.91, no remedy, 14280 offset bins):
 
 - every offset bin changes its variance, by at most 2.0 percent;
 - in 521 bins the change of amplitude is more than 0.01 from F, and the largest departure is 3.91;
-- the factors of "scaled" recomputed with a source on each of the 84 offset tracks in turn differ from those without
-  it by up to 113 percent. One source on one track changes fewer of them.
+- the factors of "scaled" recomputed while every track carries its own source differ from those without a source by up
+  to 113 percent, on the factors that one side of the path lends the other.
 
 The calibration of the prediction record applies the factors of the bare tracks to both, so it does not test that last
 step. Its median of 1.000 over the tracks stands. The contrast is a statement about the fit at fixed weights, not a
@@ -114,7 +115,9 @@ In these cases the error is too large, by a factor of 1.12 to 2.22. The measured
 to 0.068. For independent normal blocks the reference would be Student's distribution with six degrees of freedom,
 which lies beyond two errors at a rate of 0.092, against 0.046 for the normal. The blocks here are neither, so the rule
 of two errors has no nominal rate. If the fields share the sign of this error, the registered ties are conservative:
-2010 WD81 sector 73 reads 0.41 +- 0.25 for "scaled" over "none". The mean jackknife bias of the synthetic log ratios lies within
+2010 WD81 sector 73 reads 0.41 +- 0.25 for "scaled" over "none". The verdict depends on that error. If the true
+errors are smaller by a common factor k, sector 73 reads "best" from k = 1.21, sector 66 from k = 1.79, and the overall
+verdict becomes "holds" from 1.79. That lies inside the synthetic range and above its loud cases, 1.12 to 1.31. The mean jackknife bias of the synthetic log ratios lies within
 0.032 of zero. The model does not match the fields: the offset S/N of neighboring tracks without a remedy correlates at
 0.58 to 0.66 at lag 1 and -0.43 to -0.26 at lag 4. The prediction record quotes 0.71 to 0.95 between neighbors;
 [strap or scatter results](strap-or-scatter-results.md) gives that range for window scores, a different quantity. A
@@ -139,10 +142,9 @@ chosen after the verdicts, so none is read as a win.
 
 Falsifier: on held-out arrays, "scaled" does not lower the kurtosis or the 95th percentile against "none", or its
 contrast with the standard deviation as scatter does not exceed that of "drop" and of the median over all shifts of the
-control, or the jackknife bias there is no smaller with the standard deviation than with the median distance. Each comparison is
-read by the rule of two errors, `against` in the script. The median over all shifts still needs `shifted_row` with the
-standard deviation as scatter. Held-out
-test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
+control, or the jackknife bias there is no smaller with the standard deviation than with the median distance. The kurtosis,
+the percentile and the bias compare as numbers. The contrast is read by the rule of two errors, `against` in the script,
+and `shifted_row` takes the standard deviation as its spread. Held-out test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
 committed before either is scored. Other studies of this directory have read both arrays, so they are held out from
 this statistic only.
 
@@ -174,7 +176,9 @@ contrast above is the statistic that carries the verdict.
 - Blocks of 12 are not all adjacent: the fourth straddles the forward track.
 - In all nine comparisons with "scaled", the mean of the seven replicates lies 0.03 to 0.09 above the full-sample
   log ratio, a jackknife bias estimate of 6 times that, 0.16 to 0.53, toward a smaller ratio. The record applies no
-  bias correction. The synthetic cases show no such bias, and with the standard deviation as scatter the estimate on the
+  bias correction. With the estimate subtracted, the log ratios become 0.00, -0.01 and -0.23 over "drop" and 0.25, -0.49
+  and 0.05 over "none" (sectors 73, 39, 66), so the lead of scaling in the point estimates is no larger than this
+  estimate. The next check draws synthetic tracks with the measured correlations at lags 1 and 4. The synthetic cases show no such bias, and with the standard deviation as scatter the estimate on the
   three fields is -0.16 to 0.00 (exploratory, above).
 - The records were computed with Python 3.14.7 and NumPy 2.5.4 on an AMD Ryzen 5 5600X3D. No other processor has
   replayed them.
