@@ -79,7 +79,8 @@ def test_every_wait_of_a_rest_takes_the_same_time_on_every_wire() -> None:
             size = step.operation.params[0] if step.operation.name == "delay" else TIMES.get(step.operation.name, 0)
             for w in wires:
                 clock[w] += int(size)
-        kind, _, count, rest, _ = circuit.name.split("-")
+        kind, _, count, rest, axis, _ = circuit.name.split("-")
+        clock[0] += TIMES["sx"] if axis == "z" else 0
         lengths.setdefault((kind.startswith("fill"), int(count[1:]), int(rest[1:])), set()).add(clock[0])
     require(all(len(v) == 1 for v in lengths.values()), str(lengths))
 
@@ -87,8 +88,8 @@ def test_every_wait_of_a_rest_takes_the_same_time_on_every_wire() -> None:
 @pytest.mark.parametrize("label", list(rule.CASES))
 def test_readings_of_drawn_jobs(label: str) -> None:
     fault, right = rule.CASES[label]
-    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
-    read = [rule.verdict(rule.site(rule.drawn(fault, draws), rule.LAYOUT)) for _ in range(5)]
+    draws, laws = np.random.default_rng(qrng_seeds.resolve(SEED)[0]), rule.laws_of(fault)
+    read = [rule.verdict(rule.site(rule.drawn(laws, draws), rule.LAYOUT)) for _ in range(5)]
     require(sum(r in right for r in read) >= 4, f"{label}: {read}")
 
 
@@ -100,7 +101,41 @@ def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
 
 def test_a_neighbor_that_reads_otherwise_voids_the_site() -> None:
     draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
-    counts = rule.drawn(rule.CASES["no rest counts"][0], draws)
+    counts = rule.drawn(rule.laws_of(rule.CASES["no rest counts"][0]), draws)
     flipped = rule.INDEX ^ (1 << family.TARGET)
     counts |= {name: law[flipped] for name, law in counts.items() if name.startswith("plain")}
     require(rule.verdict(rule.site(counts, rule.LAYOUT)) == "void", "no shot is kept")
+
+
+def test_the_second_pass_sends_the_circuits_in_the_reversed_order() -> None:
+    names = [c.name for c in family.design()]
+    there, back = ([n[:-3] for n in names if n.endswith(f"-p{copy}")] for copy in family.PASSES)
+    require(there == back[::-1] and len(set(there)) == len(there), "a mirrored order")
+    require(names == there_and_back(there), "readout stands at both ends")
+
+
+def there_and_back(names: list[str]) -> list[str]:
+    ends = [f"{family.READ}-{bit}-c" for bit in (0, 1)]
+    first, second = ([family.sent_as(n, copy) for n in o] for copy, o in enumerate((names, names[::-1])))
+    return [ends[0] + "0", ends[1] + "0", *first, *second, ends[1] + "1", ends[0] + "1"]
+
+
+def test_parts_of_opposite_sign_in_the_two_states_do_not_cancel() -> None:
+    laws = rule.laws_of(rule.CASES["waits, 0.44 and -0.44 rad"][0])
+    found = rule.site({name: 1e6 * law for name, law in laws.items()}, rule.LAYOUT)
+    waits = [s["waits"][family.PAIRED] for s in found["neighbor_in"].values()]
+    require(abs(sum(waits)) < 0.01 and min(map(abs, waits)) > 0.4, str(waits))
+    require(rule.verdict(found) == "waits", rule.verdict(found))
+
+
+def test_the_vector_model_agrees_with_the_state_vector() -> None:
+    fault = rule.Fault(first=0.1, offset=1e-4)
+    sent = counts_with(0.1, 0.0, offset=1e-4)
+    for name in ("row-b1-n7-t0-y", "stillplain-b0-n0-t310-x"):
+        kind, bit, repeats, rest = name.split("-")[0], int(name.split("-")[1][1:]), int(name.split("-")[2][1:]), 0
+        rest = int(name.split("-")[3][1:])
+        seen = rule.center(fault._replace(first=0.1 - 1e-4 * rule.GATE), kind, bit, repeats, rest, 1e-4)
+        law = sent[family.sent_as(name, 0)]
+        want = float((law * (1 - 2 * (rule.INDEX & 1))).sum() / law.sum())
+        length = float(np.hypot(seen[0], seen[1]))
+        require(abs(seen["xy".index(name[-1])] / length - want) < 2e-3, f"{name}: {seen} for {want}")

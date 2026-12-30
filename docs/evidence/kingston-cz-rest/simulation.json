@@ -15,10 +15,9 @@
    }
   },
   "waits, 0.44 rad in all, faded in 100 dt": {
-   "right": 0.985,
+   "right": 1.0,
    "verdicts": {
-    "pulses disturb": 0.015,
-    "waits": 0.985
+    "waits": 1.0
    }
   },
   "waits, 0.31 rad in all, faded in 100 dt": {
@@ -39,6 +38,12 @@
     "waits": 1.0
    }
   },
+  "waits, 0.31 rad in all, faded in 50 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
   "gates, 0.44 rad in all, regained in 20 dt": {
    "right": 1.0,
    "verdicts": {
@@ -46,9 +51,10 @@
    }
   },
   "gates, 0.31 rad in all, regained in 20 dt": {
-   "right": 1.0,
+   "right": 0.995,
    "verdicts": {
-    "gates, fast": 1.0
+    "gates": 0.005,
+    "gates, fast": 0.995
    }
   },
   "gates, 0.44 rad in all, regained in 200 dt": {
@@ -69,17 +75,40 @@
     "both": 1.0
    }
   },
-  "waits, 0.58 and 0.29 rad": {
-   "right": 0.99,
+  "gates 0.44 against waits -0.20": {
+   "right": 1.0,
    "verdicts": {
-    "pulses disturb": 0.01,
-    "waits": 0.99
+    "both": 1.0
+   }
+  },
+  "waits, 0.58 and 0.29 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
    }
   },
   "gates, 0.58 and 0.29 rad, regained in 20 dt": {
    "right": 1.0,
    "verdicts": {
     "gates, fast": 1.0
+   }
+  },
+  "gates, 0.44 rad with the neighbor in 0 alone": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "waits, 0.44 rad with the neighbor in 0 alone": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits, 0.44 and -0.44 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
    }
   },
   "waits with the neighbor in 0, gates in 1": {
@@ -89,15 +118,47 @@
    }
   },
   "a shift faded in 5 dt": {
-   "right": 1.0,
+   "right": 0.995,
    "verdicts": {
-    "pulses disturb": 1.0
+    "pulses disturb": 0.995,
+    "tips": 0.005
    }
   },
   "a pulse before a gate adds 0.05": {
    "right": 1.0,
    "verdicts": {
     "pulses disturb": 1.0
+   }
+  },
+  "gates, 0.31 rad, tilted as at 109, pulses 0.02 rad too far": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "waits, 0.44 rad, tilted as at 151": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "no rest counts, tilted as at 67, 30 kHz": {
+   "right": 1.0,
+   "verdicts": {
+    "tips": 1.0
+   }
+  },
+  "the offset rises by 5 kHz over the job, gates 0.44 rad": {
+   "right": 0.99,
+   "verdicts": {
+    "drifts": 0.01,
+    "gates, fast": 0.99
+   }
+  },
+  "the offset rises by 30 kHz over the job": {
+   "right": 1.0,
+   "verdicts": {
+    "drifts": 1.0
    }
   },
   "a planted angle played at 0.8 of its size": {

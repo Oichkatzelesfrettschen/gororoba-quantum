@@ -1,25 +1,32 @@
 """Whether a rest behind each of seven cz turns the qubit during the wait or changes the gates.
 
 The circuits are those of gororoba_quantum/kernel_cz_rest.py. For a rest R and an arm, T is the turn with the cz less
-that of the same waits and pulses without them. B is the turn of seven cz without a wait. Then
+that of the same waits and pulses without them. B is the turn of seven cz without a wait. Then, for each state of the
+neighbor,
 
-  gates(R) = (T_plain + T_flip)/2 - B,   waits(R) = (T_plain - T_flip)/2,   added(R) = gates(R) + waits(R),
+  gates(R) = (T_plain + T_flip)/2 - B,   waits(R) = (T_plain - T_flip)/2.
 
-each a mean over the two states of the neighbor. The verdict of a coupler is the first that applies:
+A state counts when one of the two, or their sum, is at least LEAST at 310 dt. The share is |waits|/(|waits| + |gates|)
+there. The verdict of a coupler is the first that applies:
 
   void            the planted angle comes back more than TOLERANCE off, a qubit reads a prepared bit right in less than
                   ASSIGNED of the shots, the neighbor reads as prepared in fewer than LEAST_KEPT, or a mean along x
                   and y is shorter than LEAST_LENGTH;
-  nothing added   added(310) is below LEAST;
-  pulses disturb  the pair of pulses at the start or at the end of each wait, which reverses nothing, changes the turn
-                  by more than SHIFTED: a pulse acts on the gate beside it, or a shift fades within the pulses;
-  states differ   the share waits/added at 310 dt lies at most FEW in one state of the neighbor and at least MOST in the
-                  other;
-  waits           the share is at least MOST: the turn is made during the wait, and an echo in the wait takes it off;
-  gates, fast     the share is at most FEW, and gates(70) is at least FAST of gates(310): the rested gate has another
+  drifts          gates(310) or waits(310) of a state differs by more than MOVED between the two passes;
+  tips            the center leaves the plane of x and y by more than TIPPED: a gate turns it about a tilted axis, and
+                  turns about z no longer add;
+  pulses disturb  in one state the pair of pulses at the start or at the end of each wait, which reverses nothing,
+                  changes the turn by more than SHORTENED or SHIFTED: a pulse acts on the gate beside it, or a shift
+                  fades within the pulses;
+  nothing added   no state counts;
+  states differ   the share is at most FEW in one counting state and at least MOST in the other;
+  both            in a counting state gates and waits of at least SHIFTED have opposite signs;
+  waits           the share, summed over the counting states, is at least MOST: the turn is made during the wait, and
+                  the pair of pulses in every second wait makes the waits cancel;
+  gates, fast     that share is at most FEW, and gates(70) is at least FAST of gates(310): the rested gate has another
                   angle, and a rest of 0.28 us brings most of it;
-  gates, slow     the share is at most FEW, and gates(70) is at most SLOW of gates(310);
-  gates           the share is at most FEW, and gates(70) lies between;
+  gates, slow     that share is at most FEW, and gates(70) is at most SLOW of gates(310);
+  gates           that share is at most FEW, and gates(70) lies between;
   both            else.
 
 Beside the verdict stands filled_adds: what seven cz turn more when the gates of the other couplers fill the time
@@ -54,20 +61,33 @@ import qrng_seeds  # noqa: E402
 Array = growth.Array
 TOLERANCE, LEAST_LENGTH, LEAST_KEPT = growth.TOLERANCE, growth.LEAST_LENGTH, growth.LEAST_KEPT
 ASSIGNED = first_rule.ASSIGNED
-LEAST, SHIFTED = 0.15, 0.12  # rad
+LEAST = SHIFTED = 0.15  # rad, 5 errors of a state's sum of both parts and of the change by the pulses
+SHORTENED = 0.2  # rad, for the pair at the start of a wait, which takes 0.07 from a shift that fades in 100 dt
+MOVED = 0.25  # rad, 5 errors of the difference of the passes in the part of the gates
+TIPPED = 0.25  # of a length of 1; a mean along z has an error of 0.02
 FEW, MOST = 0.3, 0.7
-FAST, SLOW = 0.8, 0.7
+FAST, SLOW = 0.8, 0.5
 INDEX = growth.INDEX
 SIM_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#975"
 TRIALS = 200
 SUBJECTS = (151, 109)
 
 
+def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> dict[str, Array]:
+    """Counts by the name of a circuit, summed over the named passes; the readout always over both."""
+    out = {f"{family.READ}-{bit}-c0": sum(sent[f"{family.READ}-{bit}-c{n}"] for n in family.PASSES) for bit in (0, 1)}
+    for kind, bit, repeats, rest, axes in family.rows():
+        for axis in axes:
+            name = family.name_of(kind, bit, repeats, rest, axis)
+            out[name] = sum(sent[family.sent_as(name, n)] for n in passes)
+    return {name: np.asarray(law) for name, law in out.items()}
+
+
 def least_kept(counts: dict[str, Array]) -> float:
     """Least share of shots whose neighbor reads as prepared, over all circuits."""
     shares = []
-    for kind, bit, repeats, rest in family.rows():
-        for axis in "xy":
+    for kind, bit, repeats, rest, axes in family.rows():
+        for axis in axes:
             law = counts[family.name_of(kind, bit, repeats, rest, axis)]
             shares.append(float(law[INDEX >> family.TARGET & 1 == bit].sum() / max(law.sum(), 1)))
     return min(shares)
@@ -75,86 +95,95 @@ def least_kept(counts: dict[str, Array]) -> float:
 
 def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
     """The turns of a site with its neighbor in bit, or None where a mean has no length."""
-    zero = growth.plane(counts, "row", bit, 0)
-    row = growth.plane(counts, "row", bit, family.MANY)
+    zero, row = (growth.plane(counts, "row", bit, n) for n in (0, family.MANY))
     base = growth.angle(row[0], zero[0])
-    errors, lengths = [zero[1], row[1]], [abs(zero[0]), abs(row[0])]
+    lengths = [abs(zero[0]), abs(row[0])]
     turns: dict[str, dict[int, float]] = {}
     still: dict[str, dict[int, float]] = {}
     for arm, rests in family.ARMS.items():
-        # The rests grow, so each turn is followed from the last one, and the turn of the waits by their time.
-        near, rate = base, 0.0
         turns[arm], still[arm] = {}, {}
+        # Turns are followed from rest to rest, the turn at rest by its time, which the pair of pulses reverses.
+        near = turns["plain"].get(family.PAIRED, base) if arm in ("early", "late") else base
         for rest in rests:
-            bare = growth.plane(counts, family.STILL + arm, bit, 0, rest)
-            full = growth.plane(counts, arm, bit, family.MANY, rest)
-            idle = growth.angle(bare[0], zero[0], rate * rest)
-            rate = idle / rest
-            near = growth.angle(full[0] / bare[0], 1.0, near)
-            turns[arm][rest], still[arm][rest] = near, idle
-            errors += [bare[1], full[1]]
-            lengths += [abs(bare[0]), abs(full[0])]
-    if min(lengths) < LEAST_LENGTH:
-        return None
-    out: dict[str, Any] = {"seven_in_a_row": round(base, 4), "greatest_error_of_a_turn": round(max(errors), 4)}
-    out["gates"] = {r: (turns["plain"][r] + turns["flip"][r]) / 2 - base for r in family.RESTS}
-    out["waits"] = {r: (turns["plain"][r] - turns["flip"][r]) / 2 for r in family.RESTS}
-    out["pulses"] = {arm: turns[arm][family.PAIRED] - turns["plain"][family.PAIRED] for arm in ("early", "late")}
+            bare = growth.plane(counts, family.STILL + arm, bit, 0, rest)[0]
+            full = growth.plane(counts, arm, bit, family.MANY, rest)[0]
+            lengths += [abs(bare), abs(full)]
+            shorter = family.RESTS[0] if rest > family.RESTS[0] or arm != "plain" else rest
+            rate = still["plain"].get(shorter, 0.0) / shorter
+            guess = -rate * (rest - 2 * family.SX_DT) if arm == "flip" else rate * rest
+            still[arm][rest] = growth.angle(bare, zero[0], guess)
+            near = turns[arm][rest] = growth.angle(full / bare, 1.0, near)
     filler = growth.plane(counts, "filler", bit, 0)[0]
     filled = growth.plane(counts, "filled", bit, family.MANY)[0]
     lengths += [abs(filler), abs(filled)]
     if min(lengths) < LEAST_LENGTH:
         return None
-    out["filled_adds"] = growth.angle(filled / filler, 1.0, base) - base
-    out["at_rest"] = still
-    out["least_length"] = min(lengths)
-    return out
+    rest = family.PAIRED
+    tips = {"row": growth.mean(counts, "row", bit, family.MANY, 0, "z")[0]}
+    tips |= {arm: growth.mean(counts, arm, bit, family.MANY, rest, "z")[0] for arm in ("plain", "flip")}
+    return {
+        "seven_in_a_row": base,
+        "gates": {r: (turns["plain"][r] + turns["flip"][r]) / 2 - base for r in family.RESTS},
+        "waits": {r: (turns["plain"][r] - turns["flip"][r]) / 2 for r in family.RESTS},
+        "pulses": {arm: turns[arm][rest] - turns["plain"][rest] for arm in ("early", "late")},
+        "filled_adds": growth.angle(filled / filler, 1.0, base) - base,
+        "at_rest": still,
+        "along_z": tips,
+        "least_length": min(lengths),
+    }
 
 
-def site(counts: dict[str, Array], layout: list[int]) -> dict[str, Any]:
+def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
+    counts = pooled(sent)
     zero = growth.plane(counts, "row", 0, 0)[0]
     planted = growth.plane(counts, "planted", 0, 0)[0]
-    states = {str(bit): state(counts, bit) for bit in (0, 1)}
-    out: dict[str, Any] = {
+    halves = [pooled(sent, (n,)) for n in family.PASSES]
+    states: dict[str, Any] = {}
+    for bit in (0, 1):
+        found, one, two = (state(c, bit) for c in (counts, *halves))
+        states[str(bit)] = found
+        if found and one and two:
+            found["moved"] = {p: two[p][family.PAIRED] - one[p][family.PAIRED] for p in ("gates", "waits")}
+        else:
+            states[str(bit)] = None
+    return {
         "center": layout[0],
         "neighbor": layout[family.TARGET],
         "planted_off": growth.angle(planted, zero) - family.PLANTED,
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
         "least_kept": least_kept(counts),
         "neighbor_in": states,
-        "mean": None,
     }
-    if all(states.values()):
-        pair = [s for s in states.values() if s]
-        out["mean"] = {
-            part: {key: sum(s[part][key] for s in pair) / 2 for key in pair[0][part]}
-            for part in ("gates", "waits", "pulses")
-        }
-    return out
 
 
 def verdict(found: dict[str, Any]) -> str:
+    states = list(found["neighbor_in"].values())
     if abs(found["planted_off"]) > TOLERANCE or found["least_assignment"] < ASSIGNED:
         return "void"
-    if found["least_kept"] < LEAST_KEPT or found["mean"] is None:
+    if found["least_kept"] < LEAST_KEPT or not all(states):
         return "void"
-    mean, rest = found["mean"], family.PAIRED
-
-    def share(part: dict[str, Any]) -> float:
-        return float(part["waits"][rest] / (part["waits"][rest] + part["gates"][rest]))
-
-    if abs(mean["gates"][rest] + mean["waits"][rest]) < LEAST:
-        return "nothing added"
-    if max(map(abs, mean["pulses"].values())) > SHIFTED:
+    if max(abs(v) for s in states for v in s["moved"].values()) > MOVED:
+        return "drifts"
+    if max(abs(v) for s in states for v in s["along_z"].values()) > TIPPED:
+        return "tips"
+    if any(abs(s["pulses"]["early"]) > SHORTENED or abs(s["pulses"]["late"]) > SHIFTED for s in states):
         return "pulses disturb"
-    each = sorted(share(s) for s in found["neighbor_in"].values())
-    if each[0] <= FEW and each[1] >= MOST:
+    parts = [(s["gates"][family.PAIRED], s["waits"][family.PAIRED], s["gates"][family.RESTS[0]]) for s in states]
+    parts = [p for p in parts if max(abs(p[0]), abs(p[1]), abs(p[0] + p[1])) >= LEAST]
+    if not parts:
+        return "nothing added"
+    shares = [abs(w) / (abs(w) + abs(g)) for g, w, _ in parts]
+    if min(shares) <= FEW and max(shares) >= MOST:
         return "states differ"
-    if share(mean) >= MOST:
-        return "waits"
-    if share(mean) > FEW:
+    if any(g * w < 0 and min(abs(g), abs(w)) >= SHIFTED for g, w, _ in parts):
         return "both"
-    early = mean["gates"][family.RESTS[0]] / mean["gates"][rest]
+    gates, waits = (sum(abs(p[n]) for p in parts) for n in (0, 1))
+    share = waits / (waits + gates)
+    if share >= MOST:
+        return "waits"
+    if share > FEW:
+        return "both"
+    early = sum(math.copysign(1, g) * short for g, _, short in parts) / gates
     return "gates, fast" if early >= FAST else "gates, slow" if early <= SLOW else "gates"
 
 
@@ -176,7 +205,7 @@ def analyze(run: Path) -> dict[str, Any]:
     index = family.placed(layouts)
     if index is None:
         raise ValueError(f"void: placements {layouts}")
-    counts = first_rule.collected(groups[0], {c.name for c in family.design()})
+    counts = first_rule.collected(groups[0], {c.name for c in family.design()}, family.SHOTS)
     sites = [site(counts[n], layouts[n]) for n in index]
     return {
         "schema": "kernel-cz-rest-v1",
@@ -197,10 +226,83 @@ class Fault(NamedTuple):
     pulse: float = 0.0  # rad that a gate gains from a pulse that ends at its start
     scale: float = 1.0  # of the planted angle
     sizes: tuple[tuple[float, float], tuple[float, float]] = ((1, 1), (1, 1))  # of lost and shift, by the neighbor
+    tilts: tuple[tuple[float, float], tuple[float, float]] = (
+        (0, 0),
+        (0, 0),
+    )  # rad of a gate about x and y, by the state
+    over: float = 0.0  # share by which a pulse on the center turns too far
+    drift: float = 0.0  # rad per dt by which the offset rises over the job
 
 
-def drawn(fault: Fault, draws: np.random.Generator) -> dict[str, Array]:
-    """Counts of one site with 0.05 of the length lost at once, readout and shot noise."""
+T1, T2 = 250e-6 / first_rule.DT, 170e-6 / first_rule.DT  # near the medians of the machine
+GATE = 20
+Vector = tuple[float, float, float]
+
+
+def about_z(v: Vector, turn: float) -> Vector:
+    c, s = math.cos(turn), math.sin(turn)
+    return c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]
+
+
+def about(v: Vector, x: float, y: float, z: float) -> Vector:
+    """v turned about the vector (x, y, z) by its length, after Rodrigues."""
+    size = math.sqrt(x * x + y * y + z * z)
+    if size < 1e-15:
+        return v
+    a, b, k = x / size, y / size, z / size
+    c, s = math.cos(size), math.sin(size)
+    along = (a * v[0] + b * v[1] + k * v[2]) * (1 - c)
+    return (
+        c * v[0] + s * (b * v[2] - k * v[1]) + along * a,
+        c * v[1] + s * (k * v[0] - a * v[2]) + along * b,
+        c * v[2] + s * (a * v[1] - b * v[0]) + along * k,
+    )
+
+
+def center(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: float) -> Vector:
+    """Bloch vector of the center before it is read, with pulses of their real length and relaxation in the waits."""
+    lost, shift = (size * part for size, part in zip(fault.sizes[bit], (fault.lost, fault.shift), strict=True))
+    v: Vector = (0.95, 0.0, 0.0)
+    arm = kind.removeprefix(family.STILL)
+    busy = 2 * family.CZ_DT
+    gap = rest if arm in family.ARMS else busy if kind in ("filled", "filler") else 0
+
+    def idle(v: Vector, since: float, till: float) -> Vector:
+        turn = offset * (till - since)
+        if repeats:
+            turn += shift * (math.exp(-since / fault.fade) - math.exp(-till / fault.fade))
+        x, y, z = about_z(v, turn)
+        flat, up = math.exp(-(till - since) / T2), math.exp(-(till - since) / T1)
+        return flat * x, flat * y, 1 + up * (z - 1)
+
+    def pulse(v: Vector, since: float, sign: int) -> Vector:
+        # Steps of 1 dt, the drive between two halves of the free turn.
+        for n in range(family.SX_DT):
+            v = idle(v, since + n, since + n + 0.5)
+            v = about(v, sign * math.pi * (1 + fault.over) / family.SX_DT, 0.0, 0.0)
+            v = idle(v, since + n + 0.5, since + n + 1)
+        return v
+
+    size = family.SX_DT
+    starts = {"flip": (0, rest - size), "early": (0, size), "late": (rest - 2 * size, rest - size)}.get(arm)
+    for n in range(family.MANY if gap else repeats):
+        if repeats:
+            turn = fault.first - (lost * math.exp(-gap / fault.regain) if n else 0.0) + offset * GATE
+            turn += fault.pulse if n and arm in ("flip", "late") else 0.0
+            v = about_z(about(v, *fault.tilts[bit], turn), math.pi * bit)
+        if starts:
+            v = pulse(idle(v, 0, starts[0]), starts[0], 1)
+            v = pulse(idle(v, starts[0] + size, starts[1]), starts[1], -1)
+            v = idle(v, starts[1] + size, rest)
+        elif gap:
+            v = idle(v, 0, gap)
+            if gap == busy and kind in ("filled", "filler"):
+                v = about_z(v, 0.03)
+    return about_z(v, family.PLANTED * fault.scale) if kind == "planted" else v
+
+
+def laws_of(fault: Fault) -> dict[str, Array]:
+    """Law of the readings of one site for each circuit as sent, with errors of the readout of 0.01 and 0.02."""
 
     def law_of(values: dict[int, float]) -> Array:
         law = np.ones(len(INDEX))
@@ -209,49 +311,24 @@ def drawn(fault: Fault, draws: np.random.Generator) -> dict[str, Array]:
             law = law * np.where(INDEX >> wire & 1, one, 1 - one)
         return np.asarray(law / law.sum())
 
-    out: dict[str, Array] = {
-        f"{family.READ}-{bit}-c0": draws.multinomial(family.SHOTS, law_of(dict.fromkeys(range(family.WIRES), bit)))
+    place = {c.name: n / (len(family.design()) - 1) - 0.5 for n, c in enumerate(family.design())}
+    out = {
+        f"{family.READ}-{bit}-c{n}": law_of(dict.fromkeys(range(family.WIRES), bit))
         for bit in (0, 1)
+        for n in family.PASSES
     }
-    pulse, gate = family.SX_DT, 20
-    for kind, bit, repeats, rest in family.rows():
-        arm, turn = kind.removeprefix(family.STILL), 0.0
-        lost, shift = (size * part for size, part in zip(fault.sizes[bit], (fault.lost, fault.shift), strict=True))
-        if arm in family.ARMS:
-            for n in range(family.MANY):
-                if repeats:
-                    turn += fault.first - (lost * math.exp(-rest / fault.regain) if n else 0.0)
-                    turn += fault.pulse if n and arm in ("flip", "late") else 0.0
-                    turn += fault.offset * gate
-
-                def made(since: float, till: float, size: float = shift if repeats else 0.0) -> float:
-                    decay = math.exp(-since / fault.fade) - math.exp(-till / fault.fade)
-                    return fault.offset * (till - since) + size * decay
-
-                # A pulse turns the sign half way through.
-                middles = {
-                    "plain": (0.0, 0.0),
-                    "flip": (pulse / 2, rest - pulse / 2),
-                    "early": (pulse / 2, 3 * pulse / 2),
-                    "late": (rest - 3 * pulse / 2, rest - pulse / 2),
-                }[arm]
-                turn += made(0, rest) - 2 * made(*middles)
-        elif kind in ("filled", "filler"):
-            time = 2 * family.CZ_DT
-            for n in range(repeats):
-                turn += fault.first - (lost * math.exp(-time / fault.regain) if n else 0.0) + fault.offset * gate
-                turn += shift * (1 - math.exp(-time / fault.fade))
-            turn += family.MANY * (0.03 + fault.offset * time)
-        else:
-            for n in range(repeats):
-                turn += fault.first - (lost if n else 0.0) + fault.offset * gate
-        if kind == "planted":
-            turn += family.PLANTED * fault.scale
-        turn += math.pi * (bit * repeats % 2)
-        for axis, mean in (("x", math.cos(turn)), ("y", math.sin(turn))):
-            values = {0: (1 - 0.95 * mean) / 2, family.TARGET: float(bit)}
-            out[family.name_of(kind, bit, repeats, rest, axis)] = draws.multinomial(family.SHOTS, law_of(values))
+    for kind, bit, repeats, rest, axes in family.rows():
+        for axis in axes:
+            for n in family.PASSES:
+                name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
+                seen = center(fault, kind, bit, repeats, rest, fault.offset + fault.drift * place[name])
+                held = math.exp(-family.MANY * (rest + GATE) / T1) if bit else 0.0
+                out[name] = law_of({0: (1 - seen["xyz".index(axis)]) / 2, family.TARGET: held})
     return out
+
+
+def drawn(laws: dict[str, Array], draws: np.random.Generator) -> dict[str, Array]:
+    return {name: draws.multinomial(family.SHOTS, law) for name, law in laws.items()}
 
 
 KHZ = 2 * math.pi * 1e3 * first_rule.DT
@@ -262,22 +339,44 @@ CASES: dict[str, tuple[Fault, set[str]]] = {
     "waits, 0.31 rad in all, faded in 100 dt": (Fault(first=-0.03, shift=0.0464), {"waits"}),
     "waits, 0.44 rad in all, faded in 1000 dt": (Fault(first=0.14, shift=0.235, fade=1000), {"waits"}),
     "waits, 0.31 rad in all, 20 kHz": (Fault(first=-0.03, shift=0.0464, offset=20 * KHZ), {"waits"}),
+    "waits, 0.31 rad in all, faded in 50 dt": (Fault(first=-0.03, shift=0.0444, fade=50), {"waits"}),
     "gates, 0.44 rad in all, regained in 20 dt": (Fault(lost=0.0725, regain=20), {"gates, fast"}),
     "gates, 0.31 rad in all, regained in 20 dt": (Fault(first=0.01, lost=0.0517, regain=20), {"gates, fast"}),
     "gates, 0.44 rad in all, regained in 200 dt": (Fault(lost=0.092, regain=200), {"gates, slow"}),
     "gates, 0.31 rad in all, 20 kHz": (Fault(first=0.01, lost=0.0517, regain=20, offset=20 * KHZ), {"gates, fast"}),
     "half by the waits, half by the gates": (Fault(lost=0.036, regain=20, shift=0.0329), {"both"}),
+    "gates 0.44 against waits -0.20": (Fault(lost=0.0725, regain=20, shift=-0.03), {"both"}),
     "waits, 0.58 and 0.29 rad": (Fault(first=0.13, shift=0.0868, sizes=((1, 1), (1, 0.5))), {"waits"}),
     "gates, 0.58 and 0.29 rad, regained in 20 dt": (
         Fault(lost=0.0967, regain=20, sizes=((1, 1), (0.5, 1))),
         {"gates, fast"},
     ),
+    "gates, 0.44 rad with the neighbor in 0 alone": (
+        Fault(lost=0.0725, regain=20, sizes=((1, 1), (0, 1))),
+        {"gates, fast"},
+    ),
+    "waits, 0.44 rad with the neighbor in 0 alone": (Fault(shift=0.0657, sizes=((1, 1), (1, 0))), {"waits"}),
+    "waits, 0.44 and -0.44 rad": (Fault(shift=0.0657, sizes=((1, 1), (1, -1))), {"waits"}),
     "waits with the neighbor in 0, gates in 1": (
         Fault(lost=0.0725, regain=20, shift=0.0657, sizes=((0, 1), (1, 0))),
         {"states differ"},
     ),
     "a shift faded in 5 dt": (Fault(first=0.1, shift=0.0629, fade=5), {"pulses disturb"}),
     "a pulse before a gate adds 0.05": (Fault(lost=0.0725, regain=20, pulse=0.05), {"pulses disturb"}),
+    "gates, 0.31 rad, tilted as at 109, pulses 0.02 rad too far": (
+        Fault(0.01, 0.0517, 20, offset=-8 * KHZ, tilts=((0.016, -0.009), (-0.126, 0.027)), over=0.0064),
+        {"gates, fast"},
+    ),
+    "waits, 0.44 rad, tilted as at 151": (
+        Fault(0.14, shift=0.0657, offset=-8.8 * KHZ, tilts=((0.014, 0.008), (0.087, 0.048))),
+        {"waits"},
+    ),
+    "no rest counts, tilted as at 67, 30 kHz": (Fault(0.007, offset=30 * KHZ, tilts=((0.24, 0), (0.24, 0))), {"tips"}),
+    "the offset rises by 5 kHz over the job, gates 0.44 rad": (
+        Fault(lost=0.0725, regain=20, drift=5 * KHZ),
+        {"gates, fast"},
+    ),
+    "the offset rises by 30 kHz over the job": (Fault(drift=30 * KHZ), {"drifts"}),
     "a planted angle played at 0.8 of its size": (Fault(scale=0.8), {"void"}),
 }
 LAYOUT = [151, 150, 152, 138, 149, 153]
@@ -285,8 +384,8 @@ LAYOUT = [151, 150, 152, 138, 149, 153]
 
 def trials(item: tuple[Fault, int, int]) -> list[str]:
     fault, seed, count = item
-    draws = np.random.default_rng(seed)
-    return [verdict(site(drawn(fault, draws), LAYOUT)) for _ in range(count)]
+    draws, laws = np.random.default_rng(seed), laws_of(fault)
+    return [verdict(site(drawn(laws, draws), LAYOUT)) for _ in range(count)]
 
 
 def simulate(count: int = TRIALS) -> dict[str, Any]:

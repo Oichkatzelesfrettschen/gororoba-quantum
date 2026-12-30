@@ -6,11 +6,11 @@ a shift of its frequency that a row of gates leaves behind, or a rested gate tur
 
 A pair of pulses, x and its inverse, at the two ends of a wait reverses every turn about z that the wait adds, whatever
 its course in time, and leaves the turn of the gates. Half the sum of the turns with and without the pair is the part of
-the gates, half the difference that of the waits. The center, wire 0, starts along x and is read along x and y; its
-target neighbor, wire 3, stands in 0 or 1. The kinds of circuit are:
+the gates, half the difference that of the waits. The center, wire 0, starts along x and is read along x and y, and
+along z where a gate about a tilted axis would show; its target neighbor, wire 3, stands in 0 or 1. The kinds are:
 
   row      0 or 7 cz without a wait;
-  plain    7 cz, each followed by a wait of 70, 310 or 800 dt;
+  plain    7 cz, each followed by a wait of 70 or 310 dt;
   flip     the same with x at the start and its inverse at the end of each wait;
   early    310 dt with both pulses at the start of each wait: they reverse nothing, so a change is theirs;
   late     the same with both at the end, next to the following gate;
@@ -19,6 +19,9 @@ target neighbor, wire 3, stands in 0 or 1. The kinds of circuit are:
            qubits: whether time that other gates fill counts as a rest, as in a kernel circuit;
   filler   the same without the cz of the target;
   planted  rz(PLANTED) on the center without a cz.
+
+Every circuit is sent twice, the second time in the reversed order: a drift that is linear in time moves all sums alike,
+and the difference of the two passes shows the rest.
 
 The centers are those of kernel_cz_growth: 151 with 138 and 109 with 118, the subjects; 53 with 52 and 67 with 66, where
 a rest added nothing.
@@ -61,14 +64,14 @@ from kernel_echo_frames import (  # noqa: E402, F401
     READ,
     REP_DELAY_SECONDS,
     RESERVE_SECONDS,
-    SHOTS,
     SX_DT,
 )
 
 FAMILY = "kernel_cz_rest"
 CEILING_SECONDS = 20
 MANY = before.GAPPED
-RESTS, PAIRED = (70, 310, 800), 310
+SHOTS, PASSES = 2048, (0, 1)
+RESTS, PAIRED = (70, 310), 310
 ARMS = {"plain": RESTS, "flip": RESTS, "early": (PAIRED,), "late": (PAIRED,)}
 STILL = "still"
 FILL = (((0, 1), (2, 5)), ((0, 2), (1, 4)))
@@ -97,8 +100,13 @@ def rested(out: QuantumCircuit, arm: str, rest: int) -> None:
     out.barrier()
 
 
-def probe(kind: str, bit: int, repeats: int, rest: int, axis: str) -> QuantumCircuit:
-    out = QuantumCircuit(WIRES, WIRES, name=name_of(kind, bit, repeats, rest, axis))
+def sent_as(name: str, turn: int) -> str:
+    """Name of the copy of a circuit in one of the two passes."""
+    return f"{name}-p{turn}"
+
+
+def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) -> QuantumCircuit:
+    out = QuantumCircuit(WIRES, WIRES, name=sent_as(name_of(kind, bit, repeats, rest, axis), copy))
     # Without the contract the compiler removes pairs of cz and of x.
     out.metadata = {"compilation_contract": base.STRUCTURE_PRESERVING_CONTRACT}
 
@@ -134,28 +142,32 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str) -> QuantumCir
     out.barrier()
     if axis == "y":
         out.rz(-np.pi / 2, 0)
-    turn()
+    if axis != "z":
+        turn()
     out.barrier()
     out.measure(range(WIRES), range(WIRES))
     return out
 
 
-def rows() -> list[tuple[str, int, int, int]]:
-    """Kind, bit, number of cz with the target and wait of each pair of circuits along x and y."""
-    out = [("row", bit, n, 0) for bit in (0, 1) for n in (0, MANY)]
-    out += [(kind, bit, n, 0) for bit in (0, 1) for kind, n in (("filled", MANY), ("filler", 0))]
+def rows() -> list[tuple[str, int, int, int, str]]:
+    """Kind, bit, number of cz with the target, wait and axes of each set of circuits."""
+    out = [("row", bit, n, 0, "xyz" if n else "xy") for bit in (0, 1) for n in (0, MANY)]
+    out += [(kind, bit, n, 0, "xy") for bit in (0, 1) for kind, n in (("filled", MANY), ("filler", 0))]
     for bit in (0, 1):
         for arm, rests in ARMS.items():
-            out += [(kind, bit, n, rest) for rest in rests for kind, n in ((arm, MANY), (STILL + arm, 0))]
-    return [*out, ("planted", 0, 0, 0)]
+            for rest in rests:
+                out.append((arm, bit, MANY, rest, "xyz" if arm in ("plain", "flip") and rest == PAIRED else "xy"))
+                out.append((STILL + arm, bit, 0, rest, "xy"))
+    return [*out, ("planted", 0, 0, 0, "xy")]
 
 
 @functools.cache
 def design() -> tuple[QuantumCircuit, ...]:
-    """The design in sending order: all probes in one random order between the two readout circuits."""
-    probes = [probe(*row, axis) for row in rows() for axis in "xy"]
-    order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(probes))
-    return (base.readout(0, 0), *(probes[n] for n in order), base.readout(1, 0))
+    """The design in sending order: one random order, then the same reversed, each beside its two readout circuits."""
+    sets = [(kind, bit, n, rest, axis) for kind, bit, n, rest, axes in rows() for axis in axes]
+    order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(sets))
+    there, back = ([probe(*sets[n], copy) for n in o] for copy, o in zip(PASSES, (order, order[::-1]), strict=True))
+    return (base.readout(0, 0), base.readout(1, 0), *there, *back, base.readout(1, 1), base.readout(0, 1))
 
 
 def circuits() -> list[QuantumCircuit]:
