@@ -177,7 +177,7 @@ gaps and unresolved dependencies separately from the registry.
 ```sh
 PYTHON="${PYTHON:-$(command -v python3)}"
 cd gororoba_quantum
-"$PYTHON" verify.py
+"$PYTHON" verify.py  # reads GOROROBA_ROOT and GOROROBA_MATH (Setup, below)
 "$PYTHON" designs.py
 "$PYTHON" claim_boundaries.py
 "$PYTHON" sedenion_bundle.py
