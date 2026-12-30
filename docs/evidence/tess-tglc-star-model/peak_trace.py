@@ -174,12 +174,39 @@ def joint(name: str, held: dict[str, Any]) -> dict[str, Any]:
     return entry | {"loss": f"{sum(s.max() ** 2 for s in surfaces) - total[at]:.3f}"}
 
 
+def past_stars(name: str, held: dict[str, Any]) -> list[dict[str, Any]]:
+    """The score of a peak of sector 45 without the bins near the bright star its path passes closest, before the null
+    is taken off, and what the weight that is left would keep of it."""
+    stars = one.control.table(HERE / "sector-45" / "bright-stars.tsv")
+    spots = np.array([[float(r["column"]), float(r["row"])] for r in stars])
+    path = held["45"][name]["peak"]
+    u, w = np.array(path["u"]), np.array(path["w"])
+    gap = np.linalg.norm(np.stack([path["column"], path["row"]], 1)[None] - spots[:, None], axis=-1)
+    at = int(gap.min(1).argmin())
+    rows = []
+    for radius in (3, 5):
+        kept = gap[at] > radius
+        score = u[kept].sum() / np.sqrt(path["kappa"] * w[kept].sum())
+        whole = u.sum() / np.sqrt(path["kappa"] * w.sum())
+        entry: dict[str, Any] = {
+            "name": name,
+            "star": stars[at]["star"],
+            "g": stars[at]["G"],
+            "nearest": f"{gap[at].min():.2f}",
+        }
+        entry |= {"radius": radius, "bins_left_out": int((~kept).sum()), "whole": f"{whole:.3f}"}
+        rows.append(entry | {"without": f"{score:.3f}", "expected": f"{whole * np.sqrt(w[kept].sum() / w.sum()):.3f}"})
+    return rows
+
+
 def main(argv: list[str]) -> int:
     if argv == ["joint"]:
         held = {s: json.loads((OUT / f"{s}.json").read_text()) for s in WHERE}
         rows = [joint(name, held) for name in held["19"]]
         one.control.write(OUT / "joint.tsv", rows)
-        for r in rows:
+        stars = past_stars("lead", held)
+        one.control.write(OUT / "stars.tsv", stars)
+        for r in rows + stars:
             print(r)
         return 0
     if len(argv) != 4 or argv[0] != "run":

@@ -159,6 +159,23 @@ def pairs() -> str:
     return "\n".join(text) + "\n"
 
 
+def seen_again() -> str:
+    """How often a body with a score near the lead's in sector 45 passes the lead's best link in sector 19, by the
+    bodies planted at the same brightness in both."""
+    (lead,) = control.table(one.OUT / "lead.tsv")
+    level = max(float(lead[f"best_{c}_forward"]) for c in ("ccd3", "ccd4") if lead[f"best_{c}_forward"] != "-")
+    tables = [control.table(OUT / f"{s}.tsv") for s in ("19", "45")]
+    factor = [np.array([float(r["factor"]) for r in t]) for t in tables]
+    score = [np.array([0.0 if r["score"] == "-" else float(r["score"]) for r in t]) for t in tables]
+    like = np.abs(score[1] - float(lead["value"])) < 0.4
+    weight = np.array([like[factor[1] == f].mean() for f in FACTORS])
+    passed = np.array([(score[0][factor[0] == f] >= level).mean() for f in FACTORS])
+    return (
+        f"bodies as bright as those that score within 0.4 of {float(lead['value']):.2f} in sector 45 ({like.sum()}): "
+        f"{(weight * passed).sum() / weight.sum():.2f} of them pass {level:.2f} in sector 19\n"
+    )
+
+
 def rms(v: np.ndarray) -> float:
     return float(np.sqrt((v * v).mean())) if v.size else float("nan")
 
@@ -209,11 +226,11 @@ def main(argv: list[str]) -> int:
         surface(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]))
         return 0
     if argv == ["report"]:
-        (OUT / "reading.txt").write_text(reading() + pairs())
-        print(reading() + pairs(), end="")
+        (OUT / "reading.txt").write_text(reading() + pairs() + seen_again())
+        print(reading() + pairs() + seen_again(), end="")
         return 0
     if argv == ["report", "--check"]:
-        same = (OUT / "reading.txt").read_text() == reading() + pairs()
+        same = (OUT / "reading.txt").read_text() == reading() + pairs() + seen_again()
         print("the retained text" if same else "NOT the retained text")
         return int(not same)
     raise SystemExit(__doc__)

@@ -19,3 +19,9 @@ both sectors: 878 bodies found of 1024
   score 7.5 to 9: 259 bodies, rms east 0.59 north 0.65 both 0.62, median of the larger 0.66, 0.000 off by 2.8 or more
   score 9 to 20: 84 bodies, rms east 0.55 north 0.60 both 0.57, median of the larger 0.59, 0.000 off by 2.8 or more
   score 5.5 to 7.5: rms 0.79 of 121 at 28 au, 0.81 of 329 beyond
+loss of squared score at the true motion, sum of two sectors: median 5.81, 0.95 of the sums under 12.16, 0.99 under 38.67
+  757460 (2003 UP292): loses 6.44 at 27.5 au; as much for 0.4163
+  84922 (2003 VS2): loses 0.33 at 36.1 au; as much for 1.0000
+  19521 Chaos (1998 WH24): loses 9.86 at 41.0 au; as much for 0.1257
+  pair: loses 17.32 at 55.7 au; as much for 0.0124
+bodies as bright as those that score within 0.4 of 7.43 in sector 45 (99): 0.73 of them pass 5.35 in sector 19
