@@ -1,6 +1,7 @@
 """The retained entry gives the matched check, and the compiler process it starts, the catalogue the proposal binds."""
 
 import json
+import pickle
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ PROPOSAL = matched.ROOT / "results/quantum_inspire/proposals/tuna17-zero-divisor
 @pytest.fixture(autouse=True)
 def restored(monkeypatch: Any) -> None:
     monkeypatch.setattr(matched, "CATALOGUE", matched.CATALOGUE)
+    monkeypatch.setattr(matched, "_check_toolchain", matched._check_toolchain)
     monkeypatch.setattr(qi_stack, "run", qi_stack.run)
 
 
@@ -50,14 +52,23 @@ def test_another_live_result_and_another_catalogue_fail(monkeypatch: Any, tmp_pa
         retained.main()
 
 
-@pytest.mark.parametrize("mode", ["--check", "--check-toolchain"])
-def test_no_check_reads_the_live_catalogue(mode: str, monkeypatch: Any, tmp_path: Path) -> None:
-    monkeypatch.setattr(cases, "CATALOGUE", tmp_path / "absent.json")
-    monkeypatch.setattr(matched, "CATALOGUE", tmp_path / "absent.json")
-    monkeypatch.setattr(qi_stack, "live", lambda *_: False)
-    monkeypatch.setattr("sys.argv", ["entry", mode, str(PROPOSAL)])
-    if retained.main() != 0:
-        raise AssertionError(f"{mode} must pass on the retained catalogue")
+def test_the_check_and_each_compiler_worker_take_the_retained_catalogue(monkeypatch: Any) -> None:
+    held: list[Path] = []
+
+    def delegate() -> int:
+        held.append(matched.CATALOGUE)
+        return 0
+
+    monkeypatch.setattr(matched, "main", delegate)
+    monkeypatch.setattr("sys.argv", ["entry", "--check", str(PROPOSAL)])
+    if retained.main() != 0 or held != [retained.CATALOGUE]:
+        raise AssertionError(f"the check reads {held}")
+    # A worker unpickles the function by name and imports the script afresh.
+    worker = pickle.loads(pickle.dumps(matched._check_toolchain))  # noqa: S301 - a function of this module
+    monkeypatch.setattr(matched, "CATALOGUE", cases.CATALOGUE)
+    monkeypatch.setattr(retained, "check_circuit", lambda item: {"file": item[0], "read": matched.CATALOGUE})
+    if worker(("a.cq", "")) != {"file": "a.cq", "read": retained.CATALOGUE}:
+        raise AssertionError("a compiler worker reads the live catalogue")
 
 
 def test_the_entry_writes_nothing(monkeypatch: Any, tmp_path: Path) -> None:
