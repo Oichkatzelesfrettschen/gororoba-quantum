@@ -9957,6 +9957,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
+      "name": "core-tess-ztf-linked-pair",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-linked-pair/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_tail.py read --check",
       "name": "core-tess-ztf-second-stage-tail",
       "seconds": 1,

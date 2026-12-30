@@ -58,11 +58,10 @@ sector 19. No other catalogued body does.
   score 5.84. Both lie under R. The three other pairings of the lists of CCD 4 and sector 45, which hold a reversed
   list, link 2, 4 and 7 pairs, so one such pair is what chance makes. The first peak is place ccd4-029 of the
   [ZTF stacks](../ztf-second-stage-results.md), which show nothing on its track: S 6.374, 0.54 sd under the mean of 80 null
-  cells. The depth of that place is not measured. At the nine places with planted bodies 94 to 100 percent of those of
-  r 21.4 pass and 41 to 100 percent of those of r 21.8. 2003 UP292, with the same score on the same CCD, has V 21.9 in
-  sector 19, which is r 21.4 to 21.7 for an assumed V - r of 0.2 to 0.5.
-  So the stack weakens the pair and does not exclude it. At 0.56 arcsec a day the pair does not link, chi-square 7.4,
-  but neither does Chaos.
+  cells. [A second stack along the orbits that join the two peaks](../ztf-linked-pair/RESULT.md) shows no source either
+  and excludes a steady body of r 22.2 or brighter there: 63 of 64 planted bodies of that magnitude pass its bar.
+  2003 UP292, with the same score on the same CCD, has V 21.9 in sector 19, which is r 21.4 to 21.7 for an assumed
+  V - r of 0.2 to 0.5. At 0.56 arcsec a day the pair does not link, chi-square 7.4, but neither does Chaos.
 
 Three more forward peaks pass the threshold of their own distance shell and not R: (1752, 1871) at 7.10, (1353, 1772) at
 6.89 and (1401, 1830) at 6.73, all in shell 3. The threshold of a shell is the highest of its reversed peaks, so chance gives about one
@@ -72,6 +71,7 @@ The search begins at 30 au. Eight catalogued bodies on this CCD are nearer than 
 above R, and none of the eight passes it. The scores found run at 0.2 to 0.8 of the predicted ones. SS-3 leaves them out by its own words.
 
 By the rule of the record each lead stays one until a third epoch or a stack along its orbit, under a record of its own.
+The pair has had its stack; the peak at (323, 169) has not.
 
 ## Limits
 
