@@ -297,3 +297,113 @@ one sorted null even when pooled phases agree with the apparent effect. Require 
 no meaningful carryover, independent complete blocks, adequate calibration, both budget limits
 and at least 85 percent modeled differential power at full transfer before considering acquisition.
 Unknown order or dependence closes admission. The timing metadata inspection precedes this plan.
+
+## Blocked result: timing prevents admission
+
+[Offline audit](../../../scripts/kingston_box_blocks.py) and [frozen results](kingston-blocks.json).
+The fixture is the same synthetic planted pair. Actual TESS-derived vectors enter only the controls.
+None of these cases measures a sky signal on hardware.
+
+```sh
+python3 scripts/kingston_box_blocks.py --check
+python3 -m pytest -q tests/scripts/test_kingston_box_blocks.py tests/scripts/test_kingston_focus_box.py tests/scripts/test_kingston_signed_box.py
+```
+
+### Assignment and inference
+
+Each block has 28 items. Choose one of the 24 orders of the four (mapping, sign) pairs,
+then flip one independent bit to orient all adjacent prompt/wait pairs. Repeat that order
+and orientation for X after Y. Finish with the null, center and shift quartets in the same
+pair order. Alternate the null's wait by block. For a future approved plan take a distinct
+ledger-bound independent uniform QRNG word per block, rejecting words at or above the largest
+multiple of 48 in the source range, and reduce modulo 48. Freeze the draw, accepted and rejected
+indices, row identities and assignments before exposure. The checker enumerates all 48 codes
+for each parity. No randomization has been drawn and no schedule is authorized.
+
+For the sharp null of no wait effect on any slot, conditional on pair order, swapping the
+wait bit reverses the entire block difference D. This requires fixed slot outcomes independent
+of assignment, including subsequent exposure times, and no interference. A longer wait can
+itself move subsequent slots. Require externally verified fixed slot boundaries or evidence
+for the timing assumption. Independent fair orientations then give a binomial sign count
+on nonzero differences, even with fixed temporal drift. The two-sided exact p is twice the
+smaller inclusive tail capped at one. A common wait effect violates this sharp null even
+if it cancels in the mapping contrast. This test cannot certify a differential phase.
+
+Separately test mean D using its block sample standard deviation divided by sqrt(B), with
+B−1 degrees of freedom. The t model requires independent normal block contrasts. Report both
+tests separately and never promote either in place of the other. Pool like cells before
+the signed X, null, shift and phase checks above, keeping the two null waits separate.
+Pass agreement from the two-pass case does not apply. Unknown covariance or time order
+forces an unresolved verdict. These are prospective criteria, with no live data reader.
+
+Let m be the shots in each primary row, rho exchangeable correlation within that row,
+k the correlation between the two mapping changes, and c the equicorrelation between
+block differences. For equal row variances near Y zero, otherwise independent cells and
+equal mapping variances, the model gives
+
+    variance of D per block = 2 (1 + (m−1) rho) (1−k) / m
+    variance of mean D = variance of D per block × (1 + (B−1)c) / B
+
+For Gaussian blocks with known c, the naive t ratio inflates by sqrt((1+(B−1)c)/(1−c)).
+The corrected statistic has noncentrality equal to signal divided by the modeled SE.
+The checker integrates both normal tails over chi-square sample variance with 96-point
+generalized Laguerre quadrature. [Tests](../../../tests/scripts/test_kingston_box_blocks.py)
+cross-check direct adaptive integration. Sign power uses a binomial tail with success
+probability Phi(signal / block SD) only at c zero under continuous normal sampling.
+Real discrete ties, control failures and variance estimation can change these projections.
+
+| B | m | PUBs | Marginal t power | Marginal sign power | t power at c = 0.02 | Naive null at c = 0.02 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 80 | 128 | 2240 | 97.61% | 76.49% | 49.67% | 3.83% |
+| 40 | 256 | 1120 | 93.55% | 69.49% | 62.48% | 1.19% |
+| 20 | 512 | 560 | 77.31% | 42.51% | 56.24% | 0.40% |
+
+Here rho = 0.001, k = 0, and c = 0 unless marked. The 0.08099 signal assumes full
+transfer to 151 alone. At B = 40, changing k from +0.5 to −0.5 drops independent-block
+t power from 99.98% to 73.87%. At c = 0.1 and k = 0 the nominal 0.1% test rejects
+13.54% of nulls if left uncorrected. A shared component cannot be estimated by treating
+the same job's blocks as independent. The focused case used a different four-SE threshold.
+
+### Two false contrasts
+
+The deterministic fault calculation reads X and Y at their separate positions among the
+first 16 items, with retained readout gains. Equal +0.082 rad waits leak 0.00324 into D,
+but the phase difference vanishes. A shared linear ramp from −0.1 to +0.1 rad in intended
+order gives maximum absolute D 0.00057 or less. Sorting within each basis so that 151 waited
+and 138 prompt run last turns the same ramp into mean D +0.10319 and phase difference
++0.10606 rad. With the intended order but a 0.12 rad turn on 151 only when the previous
+item had a wait, mean D is −0.10357 and phase difference −0.10505 rad. Neither model has
+a direct current-wait effect. All 48 assignments survive the phase veto in both faults.
+These are noiseless counterexamples, not estimates of Kingston drift. Sign reversal and
+a complete block cannot fix a broken assignment or a history-dependent response.
+
+### Timing, cost and minimum evidence
+
+The retained [executor metadata](../../../results/live/2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30/result_metadata.json)
+puts all 138 items into one 21.191491 s chunk, using 4096 shots each and a 20 microsecond
+repetition delay. The [job metrics](../../../results/live/2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30/job_metrics.json)
+give 18.666063616 s of circuit execution. The difference 2.525427384 s includes unknown
+fixed and variable work. The archive identifies membership only. Intra-circuit gate timing
+cannot date the PUBs. See [pub_windows](../../../gororoba_quantum/live_run.py) and the
+[IBM execution order warning](https://quantum.cloud.ibm.com/docs/en/guides/repetition-rate-execution).
+
+The lean controls consume 12800 shots in total, 8, 16 or 32 per control row respectively.
+All three designs use 81920 primary and 94720 total shots. The doubled controls raise total
+shots to 107520 and stress to 32.749 s, failing both ceilings. For the lean designs the
+previous 250 microsecond repetition scenario gives 26.74998 s nominal and 29.44998 s stress
+(0.44583 and 0.49083 standard RU). Stress allows only 0.246, 0.491 or 0.982 ms extra per PUB.
+Adding an illustrative 1 ms per PUB gives 31.690, 30.570 or 30.010 s. Attributing the entire
+prior residual to PUB count instead of a fixed overhead gives 18.30 ms per PUB and scenarios
+65.44, 44.95 or 34.70 s. This is a sensitivity envelope, neither a fitted cost nor a cap.
+The different repetition delay, server batching and initialization prevent direct transfer.
+Any guard times, calibration probes or additional jobs need a new allocation.
+
+**Do not submit.** First seek existing authenticated execution intervals with item and shot
+identity. The necessary check rejects missing, repeated, reordered, overlapping and insufficiently
+separated windows. A single shared chunk fails. If no such records exist, a separately approved
+non-science timing calibration would need distinguishable marker circuits at known boundaries,
+actual shot timestamps or equivalent item-resolved spans, and randomized predecessor/washout
+pairs with matched durations. Compare repeated independent jobs at two PUB counts holding
+shots and duration fixed to estimate overhead and bound drift. Block separation must exceed
+a validated memory horizon. Verify the same conditions on the eventual job. Without that
+evidence neither the order nor the dependence needed for interpretation is established.
