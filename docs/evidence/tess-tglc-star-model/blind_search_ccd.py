@@ -95,6 +95,8 @@ MARGIN_COLUMNS = 80
 MARGIN_ROWS = 24
 # The margins of a core by sector, (columns, rows). In sector 45 the detector is turned and the reflex motion runs along
 # rows: the paths of the search reach 96 rows and 32 columns from the middle of their core, and the filter 5 px more.
+# The 15 px box of the V4 background reaches 7 px further still, so at the ends of the longest paths from a core's edge
+# its median holds fewer pixels.
 # The paths of sector 19 reach 97 columns there, so its margin of 80 drops the ends of 4 to 13 percent of them near a
 # core's edge; it stays, since the retained passes used it.
 MARGINS = {19: (80, 24), 45: (40, 104)}
@@ -2012,7 +2014,9 @@ def known_path():
     for another CCD of camera 1, or blind-s19-camM-ccdN/known-bodies.tsv for another camera;
     sector-45/known-bodies.tsv for sector 45."""
     if SECTOR != 19:
-        return HERE / f"sector-{SECTOR}" / "known-bodies.tsv"
+        if (SECTOR, CAMERA, CCD) != (45, 1, 3):
+            raise SystemExit(f"no table of catalogued bodies for sector {SECTOR} camera {CAMERA} CCD {CCD}")
+        return HERE / "sector-45" / "known-bodies.tsv"
     if CAMERA != 1:
         return HERE / f"blind-s19-cam{CAMERA}-ccd{CCD}" / "known-bodies.tsv"
     return KNOWN if CCD == 4 else HERE / f"blind-s19-ccd{CCD}" / "known-bodies.tsv"

@@ -166,7 +166,8 @@ def run() -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
                     entry |= {"chi_own": f"{chi[i, j] * (control.HAN / own) ** 2:.3f}"}
                     entry |= {"body19": body_near(a[i], bodies[ccd]), "body45": body_near(b[j], bodies["sector45"])}
                     pairs.append(entry)
-    same = sorted({p["body19"] for p in pairs if p["body19"] != "-" and p["body19"] == p["body45"]})
+    seen = [p for p in pairs if p["pass19"] == p["pass45"] == "forward"]  # a reversed peak holds no body
+    same = sorted({p["body19"] for p in seen if p["body19"] != "-" and p["body19"] == p["body45"]})
     text = [
         f"{t['sector19']} {t['pass19']} to sector 45 {t['pass45']}: {t['published']} and {t['own']} of {t['pairs']}"
         for t in totals

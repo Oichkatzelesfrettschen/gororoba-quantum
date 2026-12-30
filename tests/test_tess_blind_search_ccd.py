@@ -545,6 +545,8 @@ class SectorOptionTests(unittest.TestCase):
         b.set_sector("45")
         with self.assertRaises(SystemExit):
             b.null_track_seed()  # CCD 4 of sector 45 has no recorded draw
+        with self.assertRaises(SystemExit):
+            b.known_path()  # nor a table of its catalogued bodies
         b.set_ccd(3)
         self.assertEqual(b.null_track_seed(), 17310)
         self.assertEqual(b.known_path().parent.name, "sector-45")
