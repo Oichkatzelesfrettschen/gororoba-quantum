@@ -4,4 +4,4 @@ the pair (827, 446) and (714, 978) at place ccd4-029: 164 covered null cells, me
   r 21.4: 64 of 64 bodies pass, 32 of g - r 0.65 and 32 of 1.1; median S 16.94
   r 21.8: 64 of 64 bodies pass, 32 of g - r 0.65 and 32 of 1.1; median S 12.10
   r 22.2: 63 of 64 bodies pass, 32 of g - r 0.65 and 31 of 1.1; median S 8.62
-target withheld
+target: S 5.752 at (4, 17) arcsec, 56.15 au; share of the null 0.103; does not pass at 0.01
