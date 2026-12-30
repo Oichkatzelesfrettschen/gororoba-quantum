@@ -26,7 +26,8 @@ Predictions are in a0d5ededdac8. On a single cloud scratch worker with
 Python 3.12.16 and NumPy 2.3.5, both methods accepted all 4096 boxes.
 Their largest absolute difference was 1.89e-13 rounded up. All ranks
 matched. The plant ranked first only with the intended sign. All three
-degenerate cases failed admission. Six dense checks passed. With Astropy
+degenerate cases failed admission on a direct prefix difference. Six dense
+checks passed. With Astropy
 8.0.3, 99 of 100 Pi Mensae rows passed the quality and error cuts.
 All 192 single windows agreed to within 4.45e-15.
 
@@ -42,7 +43,18 @@ projection. Sparse expands indices in batches, prefix builds its table
 inside the clock. Pre-expanding and storing all sparse indices would change
 both memory and time. The comparison excludes common setup, phase generation,
 ranking, dense checks and input reads. No timing gate or sensitivity gain
-follows. The public fixture is a short processed light curve. Its row windows
+follows.
+
+A repair of 2026-12-30 (exploratory) drops empty intervals in the schedule
+and sums surviving templates into a zero array, because
+`np.add.reduceat` returns one row for a template with no interval. A full
+constant, an empty interval, a box wholly in the gap and an out-of-range
+start now return no score through the schedule and scan on both paths, in
+every batch position and as a batch of their own. A rerun on a shared desktop
+workstation (Python 3.14.7, NumPy 2.5.4, Astropy 8.0.3) keeps the read
+counts, 4096 admissions and the rank order, with largest differences of
+1.96e-13 on the bank and 4.45e-15 on Pi Mensae, both rounded up. Its load
+average was above 30, so its times do not replace the table. The public fixture is a short processed light curve. Its row windows
 exercise arithmetic only, with no claim about elapsed transit duration.
 
 ## Derivation and boundaries
@@ -153,20 +165,25 @@ def schedule(template):
     p,start,width = template.T
     lo = start[:,None] + p[:,None]*np.arange(-1,1+n//p.min())
     hi = lo + width[:,None]
-    use = (hi>0)&(lo<n)
-    offset = np.cumsum(use.sum(1))
-    return np.r_[0,offset[:-1]], lo[use].clip(0,n), hi[use].clip(0,n)
+    use = (hi>0)&(lo<n)&(hi>lo)
+    return use.sum(1), lo[use].clip(0,n), hi[use].clip(0,n)
 
 def batch(args):
     table, plan, fast = args
-    off, lo, hi = plan
+    count, lo, hi = plan
+    totals = np.zeros((len(count),table.shape[1]))
+    if not len(lo):
+        return score(totals)
+    # reduceat takes surviving templates alone; an empty one stays zero.
+    nonempty = count>0
+    off = (count.cumsum()-count)[nonempty]
     if fast:
-        totals = np.add.reduceat(table[hi]-table[lo],off,axis=0)
+        totals[nonempty] = np.add.reduceat(table[hi]-table[lo],off,axis=0)
     else:
         length = hi-lo
         base = np.cumsum(length)-length
         ix = np.repeat(lo-base,length)+np.arange(length.sum())
-        totals = np.add.reduceat(table[ix],base[off],axis=0)
+        totals[nonempty] = np.add.reduceat(table[ix],base[off],axis=0)
     return score(totals)
 
 def scan(rows, plans, fast):
@@ -217,8 +234,18 @@ assert np.array_equal(np.argsort(direct),np.argsort(cached))
 assert tuple(bank[cached.argmax()]) == (192,48,31)
 reverse = scan(prepare(-y,w,Z),plans,True)
 assert reverse.argmax()!=cached.argmax() and np.allclose(reverse,-cached)
-prefix = np.vstack((np.zeros(rows.shape[1]),rows.cumsum(0)))
-assert np.isnan(score(prefix[[n,50,3500]]-prefix[[0,50,3000]])).all()
+# Full constant, empty, wholly in the gap and out of range, through schedule
+# and scan, placed first, in the middle, last and alone in a batch.
+bad = np.array([[16384,0,n],[192,50,0],[9000,3000,500],[9000,8500,10]])
+good = bank[:3]
+for fast in (False,True):
+    kept = scan(rows,[schedule(good)],fast)
+    for one in bad:
+        for at in range(len(good)+1):
+            out = scan(rows,[schedule(np.insert(good,at,one,axis=0))],fast)
+            assert np.isnan(out[at]) and np.array_equal(np.delete(out,at),kept)
+    assert np.isnan(scan(rows,[schedule(bad)],fast)).all()
+print("degenerate templates rejected on both paths")
 # Full, independent weighted regressions on the original five columns.
 def dense(trial):
     period,phase,width = trial
@@ -282,6 +309,13 @@ as much as 0.2593. Across 93 seven-row windows of the 99 valid Pi Mensae
 rows, the largest discrepancy from dense whitening is 1.15e-13 rounded up.
 This tests the implementation under an assumed model, without fitting
 or validating that model against the star.
+
+A rerun of 2026-12-30 (exploratory, same desktop) also holds the sparse path
+against dense whitening: at most 7.52e-14 on the 90 irregular windows and
+8.93e-14 on the 93 Pi Mensae windows. The cached path there differs by at
+most 7.51e-14 and 8.95e-14, the bank by 2.23e-14, all rounded up. The plan
+takes its length from the retained index and requires a phase inside the
+period and a width below it. Row and interval counts match the table's run.
 
 | Scan | Five times in ms | Median ms |
 |---|---|---:|
@@ -415,7 +449,9 @@ def canonical(owner,lo,hi):
 def plan(args):
     bank,index = args
     p,phase,width = bank.T
-    left = phase[:,None]+p[:,None]*np.arange(-1,1+8192//p.min())
+    assert ((0<=phase)&(phase<p)&(width<p)).all()
+    length = int(index[-1])+1
+    left = phase[:,None]+p[:,None]*np.arange(-1,1+length//p.min())
     owner = np.broadcast_to(np.arange(len(p))[:,None],left.shape)
     return canonical(owner.ravel(),np.searchsorted(index,left.ravel()),
                      np.searchsorted(index,(left+width[:,None]).ravel()))
@@ -476,6 +512,9 @@ def fixture(t,sigma,y,synthetic):
     ref = -(res[:,-1]@g)/np.linalg.norm(g,axis=0)
     print("dense",n,len(z),np.max(abs(z-ref)))
     np.testing.assert_allclose(z,ref,rtol=0,atol=1e-8)
+    sparse = scan(data,windows,len(lo),False)[0]
+    print("dense, sparse path",n,len(sparse),np.max(abs(sparse-ref)))
+    np.testing.assert_allclose(sparse,ref,rtol=0,atol=1e-8)
     np.testing.assert_allclose(info,(g*g).sum(0),rtol=1e-8,atol=1e-8)
     if synthetic:
         wrong = scan(prepare(np.arange(n),sigma,U,X,y),windows,len(lo),True)[0]
@@ -484,9 +523,10 @@ def fixture(t,sigma,y,synthetic):
         k = np.argmax(np.diff(t))+1
         pair = canonical(np.array([0,0]),np.array([k-3,k]),np.array([k,k+4]))
         assert len(pair[0])==1
-        np.testing.assert_allclose(scan(data,[pair],1,True)[0],ref[k-3],rtol=0,atol=1e-8)
         bad = canonical(np.arange(2),np.array([0,1]),np.array([n,1]))
-        assert np.isnan(scan(data,[bad],2,True)[0]).all()
+        for fast in (False,True):
+            np.testing.assert_allclose(scan(data,[pair],1,fast)[0],ref[k-3],rtol=0,atol=1e-8)
+            assert np.isnan(scan(data,[bad],2,fast)[0]).all()
         contaminated = prepare(t,sigma,U,np.column_stack((X,H[:,3])),y)
         assert np.isnan(scan(contaminated,windows,len(lo),True)[0][3])
         mode = prepare(t,sigma,np.column_stack((U,H[:,3])),X,y)

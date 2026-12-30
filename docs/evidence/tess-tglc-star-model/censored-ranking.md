@@ -88,11 +88,31 @@ weights. The fixed-rate diagnostic uses 205 of 4096 empty test scenes
 | Detector only | .05103 | .56377 | .55971 | .14671 |
 | Combined | .05249 | .60784 | .60047 | .21260 |
 | Detector and naive frequency | .04712 | .49011 | .49749 | .10331 |
+| Naive frequency with exposure (exploratory, 2026-12-30) | .04883 | .53678 | .53960 | .13247 |
+| Combined, calibrated prior (exploratory, 2026-12-30) | .05225 | .62663 | .62218 | .20049 |
+
+The registered naive arm ranks by catalog frequency alone, which ignores
+source selection and the new survey's exposure. The exploratory row restores
+exposure: at the fixed rate it recovers .53960 against .49749, and .55971 for
+the detector alone, so exposure accounts for about two thirds of the
+registered arm's deficit to the detector.
+
+The registered combined arm adds the prior log odds to the score z at unit
+weight. For a unit-variance Gaussian score of mean mu under a transit, the log
+likelihood ratio is mu z - mu^2/2, so the posterior log odds rank as
+z + (log odds)/mu, and unit weight overweights the prior by mu. Here mu is the
+mean depth 1.8 times the whitened signal norm 1.468, or 2.643. The calibrated
+row divides the log odds by that mu, which is fixed by the constructed law and
+fitted to nothing. It ignores the depth spread and the eight-phase maximum, so
+it is still not a posterior.
 
 True and opposite phases average 2.634 and -0.508 under whitening. At the
 white cutoff 6.345, 216 empty scenes pass the white search and zero pass
-the whitened search. The scales differ, so only the fixed-rate comparison
-measures ranking gain. A comparison pixel receiving 75 percent of the signal
+the whitened search. This meets the third prediction's false-alarm clause on
+scale alone: under the constructed covariance a white score has standard
+deviation 2.61 to 2.69 across phases against 1 for a whitened score (checked
+2026-12-30), so the zero count is no evidence about whitening. The scales
+differ, so only the fixed-rate comparison measures ranking gain. A comparison pixel receiving 75 percent of the signal
 breaks the assumed spatial pattern. Combined recovery then falls below the
 white feature search at their frozen thresholds. All implementation checks pass.
 
@@ -206,12 +226,23 @@ prior = occ*exposure
 def power(hit):
     # Equal group sizes, conditional weighting by true transiting rate.
     return np.average(hit,weights=(truth*exposure)[test[0]])
+# Exploratory (2026-12-30): mu is the mean whitened signal norm at the true
+# phase; the log likelihood ratio mu*z - mu*mu/2 puts the log odds on the
+# z scale as log odds / mu.
+mu = 1.8*((box[0,:,None]*psf).ravel() @ gls[:,0])
+odds = np.log(prior/(1-prior))
+calibrated = 1/(1+np.exp(-odds/mu))
+# Exploratory (2026-12-30): the naive frequency with new-survey exposure.
 for name,m,p in (("flat",0,flat),("feature",0,prior),("detector",1,flat),
-                 ("combined",1,prior),("naive",1,raw)):
+                 ("combined",1,prior),("naive",1,raw),
+                 ("naive, exposure",1,raw*exposure),("calibrated",1,calibrated)):
     threshold = cut(rank(cal,m,p,0))
     null, inj, dirty = (rank(test,m,p,i) for i in range(3))
     print(name, np.round([threshold,(null>threshold).mean(),power(inj>threshold),
                           power(inj>cut(null)),power(dirty>threshold)],5))
+print("norm and mu",mu/1.8,mu)
+sd = np.sqrt((white*(np.kron(K,C) @ white)).sum(0))
+print("white score deviation per phase",sd.min(),sd.max())
 a, b, _ = test[2][1]
 j = np.arange(len(b))
 print("phase and opposite", b[j,test[1]].mean(), b[j,(test[1]+4)%8].mean())
@@ -255,7 +286,15 @@ def missed(c):
     if not np.all((0 <= c) & (c <= 1)):
         raise ValueError("invalid completeness")
     return np.prod(1-c)
+# Stand-alone check of the missed-epoch factor; no score above calls it.
 assert missed([0.]) == 1 and np.isclose(missed([.8,0.,.5]), .1)
+for bad in ([-.1],[1.1],[np.nan],[.5,2.]):
+    try:
+        missed(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted invalid completeness")
 ~~~
 
 ## Next test
@@ -311,7 +350,20 @@ clean calibration threshold. Counts below are out of 4096 in each row.
 
 The median trades 112 clean recoveries for 368 more when one comparison
 is contaminated. Only the oracle knows which one to omit. Picking the best
-omission on test labels would invalidate the calibration. Adding the same
+omission on test labels would invalidate the calibration.
+
+The frozen thresholds give unequal test false positives, 205 for the mean and
+192 for the median. An exploratory reading of 2026-12-30 sets each arm to
+205 of 4096 on the test empties:
+
+| Contaminated comparisons | Mean | Median |
+|---|---:|---:|
+| None | 3056 | 2994 |
+| One | 2238 | 2655 |
+| Two | 1273 | 1985 |
+| Three | 607 | 410 |
+
+Adding the same
 phase vector to every stream leaves each contrast unchanged. No statistic
 of those contrasts can distinguish these paired scenes. An independent
 uncontaminated measurement or an external constraint on the common signal
@@ -363,6 +415,13 @@ a[:,1] += dip[4096:]
 report(a)
 a[:,2:] += dip[4096:,None,:]
 report(a)
+
+# Exploratory (2026-12-30): each arm at 205/4096 on the test empties.
+equal = np.sort(contrasts(y[4096:]).max(2),axis=0)[-206]
+for dirty in range(4):
+    a = y[4096:].copy()
+    a[:,:1+dirty] += dip[4096:,None,:]
+    print(dirty,(contrasts(a).max(2)>equal).sum(0)[:2])
 ~~~
 
 ## External test admission record
@@ -393,7 +452,7 @@ require a different experiment from the synthetic ranking above.
 ### Survey audit
 
 - [Ment and Charbonneau, sections 2 and 3.5](https://arxiv.org/pdf/2302.04242)
-  and [J/AJ/165/265](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/165/265?format=html&tex=true).
+  and [J/AJ/165/265](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/165/265).
   Of 512 nearby late M stars, 363 have the required TESS observations after
   multiplicity and coverage cuts. Two-minute PDCSAP excludes impulsive
   outliers (flag 512). Table 1 supplies identifiers, sectors, photometry,
@@ -403,7 +462,7 @@ require a different experiment from the synthetic ranking above.
   There is no calibrated long-period or full giant arm. The cool sample
   also cannot furnish 1500 distinct tested groups.
 - [Vach et al., sections 3 to 5](https://arxiv.org/pdf/2403.03261) and
-  [J/AJ/167/210](https://vizier.cds.unistra.fr/cgi-bin/VizieR-3?-source=J%2FAJ%2F167%2F210).
+  [J/AJ/167/210](https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/167/210).
   The 7219 observed young stars pass age, magnitude, stellar size and
   temperature cuts and a RUWE screen with a resolved companion exception.
   Table 1 includes TIC temperature, mass and radius, without the required
@@ -424,9 +483,11 @@ require a different experiment from the synthetic ranking above.
   of interest. It lacks the searched non-host denominator and survey
   recovery needed for the offset. Uniform vetting alone is insufficient.
 
-The audit used published tables and methods. Direct archive retrieval of
-the two catalog readmes failed, so row joins and released per-star recovery
-arrays remain unverified. Joining different surveys' planet lists would
+The audit used published tables and methods. Retrieval of the two catalog
+readmes failed. On 2026-12-30 both catalog viewer links answer with status
+200, as the viewer also does for a nonexistent catalog, while the CDS metadata
+query and readme paths return an unavailable page or 404. Catalog contents,
+row joins and released per-star recovery arrays remain unverified. Joining different surveys' planet lists would
 change the experiment. Next request one search's target and rejection table,
 vetted detections, observing windows and per-target recovery grid spanning
 both bands. Require unique source and release keys and distinguish geometric
@@ -439,8 +500,9 @@ No slope or detection improvement in TESS follows from this audit.
 
 The registered test and a narrower overlap fit both remain unrun. The
 following checks use the primary methods and public product descriptions.
-I found no verified small table joining every searched target, including
-misses, to host features and the detection probability of this same search.
+The check found no verified small table joining every searched target,
+including misses, to host features and the detection probability of this
+same search.
 
 - [COUNTESS I, Table 1 and sections II and III](https://arxiv.org/html/2606.13789v1).
   The machine-readable parent catalog of 391059 northern continuous viewing
@@ -449,7 +511,7 @@ misses, to host features and the detection probability of this same search.
   Match that subset and freeze the feature conversion to the DR4 scale.
   The reported 0.85 to 124.72 days and 1.03 to 16.35 Earth radii refer to
   the known-object comparison. Recovering 115 of 159 known objects conditions
-  on previous selection. I could not verify an injection grid including
+  on previous selection. No check verified an injection grid including
   the shared-event masks, two-stage detrending and vetting. This is the
   strongest coverage lead, with the selection function still open.
 - [Cui et al., sections 2 to 4 and Data Availability](https://arxiv.org/html/2601.09492v1).
