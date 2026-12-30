@@ -75,3 +75,25 @@ def test_the_verdict_needs_both_squares(study: ModuleType) -> None:
     equal(study.verdict({"a": square(8, 0), "b": square(10, 0)})["overall"], "structure")
     equal(study.verdict({"a": square(8, 0), "b": square(7, 0)})["overall"], "both")
     equal(study.verdict({"a": square(0, 8), "b": square(0, 9)})["overall"], "noise")
+
+
+def test_a_constant_step_and_a_rising_ramp_do_not_read_as_the_level(study: ModuleType) -> None:
+    got = {kind: study.mutant(kind) for kind in ("level", "step", "ramp")}
+    name = "correlation_of_the_amplitude_with_the_level"
+    equal(got["level"][name] >= 0.9, True)
+    equal(got["step"]["residual_share_of_a_constant"] <= 0.05, True)
+    equal(got["ramp"][name] <= -0.9, True)
+
+
+def test_the_weight_verdict_reads_a_lost_and_a_kept_pattern(study: ModuleType) -> None:
+    rng = np.random.default_rng([study.SEED, 101])
+    common = rng.standard_normal((84, 10))
+    fits = np.empty((2, 84, 10, 3))
+    fits[..., 1] = 1
+    fits[..., 0] = 3 * common + 0.1 * rng.standard_normal((2, 84, 10))
+    fits[..., 2] = 3 * common + 0.1 * rng.standard_normal((2, 84, 10))
+    equal(study.weight_split(fits)["verdict"], "the weights do not")
+    fits[..., 2] = 0.1 * rng.standard_normal((2, 84, 10))
+    equal(study.weight_split(fits)["verdict"], "the weights make the scatter")
+    fits[..., 2] = 3 * rng.standard_normal((84, 10)) + 0.1 * rng.standard_normal((2, 84, 10))
+    equal(study.weight_split(fits)["verdict"], "undecided")

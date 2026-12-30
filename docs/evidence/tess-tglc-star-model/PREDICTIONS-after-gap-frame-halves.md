@@ -143,3 +143,42 @@ three causes of the results page. It excludes only a term that does not change w
 its "star residual fixed in flux" is such a term. The column move and the difference between the two squares are what is
 left to part the causes, and a star model residual against a response error stays open on both. FH-1 to FH-7 and the
 thresholds stand as written.
+
+## Addition: do the pixel weights make the scatter, 2026-12-30T21:51Z, before any equal-weight amplitude is read
+
+Written after the results page and its first review. The review showed on made-up patches that a pattern of columns or a
+smooth background, which moves every track of a row alike at equal pixel weights, becomes scatter between tracks through
+the pixel variance that `gls_patch_amplitude` weights by. `strap_or_scatter.bin_fit` returns the amplitude at equal
+weights beside the GLS one, and `measure` dropped it.
+
+**Inputs.** `weights FOLDER NPZ` of the script, path reading, bins 0 to 9, the 84 offsets, both splits, on the far field
+far1 (`~/scratch/m732/in/strap-or-scatter/far1`) and on field 2 (`~/scratch/m732/in/fresh-fields/f02`). The read square
+is not on this host, so no halves of it enter. The scans `strap-or-scatter/scan-01.npz` to `scan-03.npz` (scan-01 is the
+read square) hold both amplitudes of full bins at move 0; their equal-weight column has not been read.
+
+**Statistic.** Per field, split and bin, S of the equal-weight amplitudes over S of the GLS amplitudes, the same tracks,
+S as above; the pooled share S / (S + N) of the equal-weight halves; and the correlation of the two shared patterns,
+each half of one against the other half of the other.
+
+**Thresholds, per field and split.**
+
+- "the weights make the scatter": the ratio is 0.25 or less in 8 or more of the ten bins.
+- "the weights do not": the ratio is 0.5 or more in 8 or more bins, the equal-weight pooled share is 0.8 or more, and the
+  correlation of the patterns is 0.5 or more.
+- "undecided" otherwise, which includes a ratio between the two bounds and a large equal-weight S of another pattern.
+  A field reads a verdict when both splits do, and the test when both fields do.
+
+A ratio above 1 counts for "do not": equal weights also stop down-weighting pixels of star residuals, so it says that the
+weights lower the pattern. A small ratio on far1, which lies on no strap, points to a smooth background through the
+weights and not to a strap.
+
+**Prediction.** "the weights do not" on both fields and splits. In the full-bin scans, the equal over GLS squared scatter
+is 0.5 or more in at least 8 of bins 0 to 9 of each of the three fields. **Against it:** a field or split that reads
+"make" or "undecided", or a scan with 3 or more bins under 0.5. The scans do not enter the verdict.
+
+**Known before.** The GLS halves of far1 (the results page); the rerun must reproduce their path amplitudes to 1e-6 of
+their spread. No halves of field 2 exist. The retained scatter over formal error of the fields.
+
+**Calibration, exploratory, synthetic cubes only.** A column pattern under pixel noise with star-like blobs reads a pooled
+ratio of 0.001 and "make" on both splits; a fixed pattern of pixels reads 4.3 and 4.4 and "do not". Both are in the
+self-test.

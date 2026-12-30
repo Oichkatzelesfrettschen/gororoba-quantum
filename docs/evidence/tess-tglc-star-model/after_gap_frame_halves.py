@@ -8,11 +8,21 @@ half A means of the bins 1.5 to 5 days away, so no cadence enters both halves. B
 and the pixel mask of the full cube. Over the 84 offset tracks of a bin, the covariance of the halves is the shared part
 and the variance of their difference is noise. No random draw enters the measurement.
 
+The halves share four inputs taken from the full bins: data["mask"] (the union of the saturation and bleed masks of the
+bins), full.mask, the median ePSF grid, and the raw frames of the background bins (each half takes its own cadences of
+them, within the same hours).
+
   measure FOLDER NPZ           amplitude and variance per split, half, offset track, reading and bin, and the raw level
   verdict NPZ NPZ [--out JSON | --check JSON]
                                the statistics of the read square and of the far field, in that order, and the verdict
   stars FOLDER [--out JSON | --check JSON]
                                the brightest Gaia rows beside offsets -19 to -11 along the columns of the window
+  window READ.npz FAR1.npz [--out JSON | --check JSON]
+                               exploratory: the fit on bins 0 to 9 alone, the tracks with every fit on the path and
+                               parked readings, the far column moves, and two checks of the retained arrays
+  weights FOLDER NPZ           GLS and equal-weight amplitudes on the path, bins 0 to 9, per split, half and track
+  weigh FAR1.npz F02.npz [--out JSON | --check JSON]
+                               the equal-weight shared variance over the GLS one, and the full-bin scans
   --self-test
 """
 
@@ -56,6 +66,9 @@ ROW, PIXEL = 0.5, 0.2
 DOMINATED = 0.2
 # The nine offsets of field 2 and the rows and columns beyond them that the star search adds.
 NINE, REACH = (-19.0, -11.0), 5.0
+# The weight test: the equal-weight shared variance over the GLS one, per bin of the window.
+MAKE, KEEP, ALIKE = 0.25, 0.5, 0.5
+SCANS = ("01", "02", "03")
 
 
 def require(condition: bool, message: str) -> None:
@@ -176,11 +189,11 @@ def cadences(folder: Path) -> tuple[np.ndarray, dict[str, Any], Any]:
     return held["cube"], {"groups": held["groups"], "catalog": catalog, "data": data, "wcs": wcs}, source
 
 
-def measure(folder: Path, target: Path) -> None:
+def half_residuals(folder: Path) -> tuple[np.ndarray, dict[str, Any]]:
+    """The star model residuals of each half, (split, half, bin, y, x), and the path, grid, level and cadences."""
     import remote_field_photometry as rfp
     import tno2_forced_recovery as tf
 
-    require(not target.exists(), f"{target} exists")
     cube, held, full = cadences(folder)
     groups, data = held["groups"], held["data"]
     require(len(groups) == len(data["time"]), "the groups and the bins differ")
@@ -204,16 +217,206 @@ def measure(folder: Path, target: Path) -> None:
             source.mask = full.mask
             cubes[s, half], _ = gfr.residual(source)
     cubes[:, :, thin] = np.nan
-    gap = int(np.argmax(np.diff(t))) + 1
-    index = [gap + b for b in BINS]
+    counts = np.array([len(g) for g in groups])
+    return cubes, {"t": t, "xy": xy, "grid": grid, "level": level, "cadences": counts}
+
+
+def retain(target: Path, fits: np.ndarray, held: dict[str, Any], bins: tuple[int, ...]) -> None:
+    index = [int(np.argmax(np.diff(held["t"]))) + 1 + b for b in bins]
     np.savez_compressed(
         target,
         allow_pickle=False,
-        fits=measured(cubes, t, xy, grid),
-        level=level[:, :, index],
-        time=t[index],
-        cadences=np.array([len(g) for g in groups])[index],
+        fits=fits,
+        level=held["level"][:, :, index],
+        time=held["t"][index],
+        cadences=held["cadences"][index],
     )
+
+
+def measure(folder: Path, target: Path) -> None:
+    require(not target.exists(), f"{target} exists")
+    cubes, held = half_residuals(folder)
+    retain(target, measured(cubes, held["t"], held["xy"], held["grid"]), held, BINS)
+
+
+def weight_track(offset: float, cubes: np.ndarray, t: np.ndarray, xy: np.ndarray, grid: np.ndarray) -> np.ndarray:
+    """(split, half, window bin, GLS amplitude, variance and equal-weight amplitude) of one offset track."""
+    gap = int(np.argmax(np.diff(t))) + 1
+    path = xy + offset * ss.normal(xy)
+    return np.array([[[ss.bin_fit(half, t, gap + b, path, grid) for b in WINDOW] for half in split] for split in cubes])
+
+
+def weighed(cubes: np.ndarray, t: np.ndarray, xy: np.ndarray, grid: np.ndarray) -> np.ndarray:
+    """(split, half, offset track, window bin, 3)."""
+    work = partial(weight_track, cubes=cubes, t=t, xy=xy, grid=grid)
+    return np.moveaxis(np.stack(parallel.ordered_map(work, list(OFFSETS), min_items=1)), 0, 2)
+
+
+def weights(folder: Path, target: Path) -> None:
+    require(not target.exists(), f"{target} exists")
+    cubes, held = half_residuals(folder)
+    retain(target, weighed(cubes, held["t"], held["xy"], held["grid"]), held, WINDOW)
+
+
+def weight_split(fits: np.ndarray) -> dict[str, Any]:
+    """fits is (half, track, window bin, 3) of one split."""
+    live = np.isfinite(fits[..., [0, 2]]).any(axis=(0, 1, 3))
+    track = np.isfinite(fits[:, :, live][..., [0, 2]]).all(axis=(0, 2, 3))
+    require(int(track.sum()) * 2 >= fits.shape[1] and bool(live.any()), "under half of the tracks have a fit")
+    used = fits[:, track][:, :, live]
+    gls, equal = (np.stack([pattern(used[half, ..., k]) for half in range(2)]) for k in (0, 2))
+
+    def pooled(p: np.ndarray, keep: np.ndarray) -> tuple[float, float]:
+        pairs = [shared(p[0, keep, b], p[1, keep, b]) for b in range(p.shape[2])]
+        return sum(v[0] for v in pairs), sum(v[1] for v in pairs)
+
+    def ratio(keep: np.ndarray) -> float:
+        below = pooled(gls, keep)[0]
+        return pooled(equal, keep)[0] / below if below > 0 else float("nan")
+
+    every = np.ones(gls.shape[1], bool)
+    s_gls = [shared(gls[0, :, b], gls[1, :, b])[0] for b in range(gls.shape[2])]
+    s_equal = [shared(equal[0, :, b], equal[1, :, b])[0] for b in range(gls.shape[2])]
+    each = [e / g if g > 0 else float("nan") for e, g in zip(s_equal, s_gls, strict=True)]
+    share_gls, share_equal = share_of(*pooled(gls, every)), share_of(*pooled(equal, every))
+    alike = moved_correlation(gls, equal)
+    if sum(v <= MAKE for v in each) >= ENOUGH:
+        found = "the weights make the scatter"
+    elif sum(v >= KEEP for v in each) >= ENOUGH and share_equal >= STRUCTURE and alike >= ALIKE:
+        found = "the weights do not"
+    else:
+        found = "undecided"
+    return {
+        "tracks": int(track.sum()),
+        "bins": [int(b) for b in np.flatnonzero(live)],
+        "shared_gls": [number(v) for v in s_gls],
+        "shared_equal": [number(v) for v in s_equal],
+        "ratio": [number(v) for v in each],
+        "pooled_ratio": number(ratio(every)),
+        "pooled_ratio_error": number(jackknife(ratio, gls.shape[1])),
+        "pooled_share_gls": number(share_gls),
+        "pooled_share_equal": number(share_equal),
+        "correlation_of_the_two_patterns": number(alike),
+        "verdict": found,
+    }
+
+
+def scan_ratio(path: Path) -> dict[str, Any]:
+    """The same ratio from full bins: the scan of strap_or_scatter.py at move 0 holds both amplitudes."""
+    with np.load(path) as data:
+        fits = data["fits"][list(data["shifts"]).index(0)][:, : len(WINDOW)].astype(float)
+    track = np.isfinite(fits).all(axis=(1, 2))
+    gls, equal = (pattern(fits[track, :, k]) for k in (0, 2))
+    each = [(spread(equal[:, b]) / spread(gls[:, b])) ** 2 for b in range(len(WINDOW))]
+    return {
+        "tracks": int(track.sum()),
+        "ratio": [number(v) for v in each],
+        "median_ratio": number(float(np.median(each))),
+        "bins_at_or_under_make": sum(v <= MAKE for v in each),
+        "bins_at_or_over_keep": sum(v >= KEEP for v in each),
+    }
+
+
+def weigh(far: Path, second: Path) -> dict[str, Any]:
+    out: dict[str, Any] = {"fields": {}, "full_bin_scans": {}}
+    for name, path in (("far1", far), ("f02", second)):
+        with np.load(path) as data:
+            record = {split: weight_split(data["fits"][s]) for s, split in enumerate(SPLITS)}
+        found = {record[split]["verdict"] for split in SPLITS}
+        out["fields"][name] = {**record, "verdict": found.pop() if len(found) == 1 else "undecided"}
+    for field in SCANS:
+        out["full_bin_scans"][field] = scan_ratio(HERE / "strap-or-scatter" / f"scan-{field}.npz")
+    found = {v["verdict"] for v in out["fields"].values()}
+    out["verdict"] = found.pop() if len(found) == 1 else "undecided"
+    return out
+
+
+def window_fit(first: np.ndarray, second: np.ndarray, level: np.ndarray) -> dict[str, Any]:
+    """Exploratory: level_fit on the window bins alone, a constant alone there, and sqrt(S) against the level."""
+    bins = range(first.shape[1])
+    rest = (first - first.mean(1, keepdims=True), second - second.mean(1, keepdims=True))
+    whole = [shared(first[:, t], second[:, t])[0] for t in bins]
+    left = float(np.mean([shared(rest[0][:, t], rest[1][:, t])[0] for t in bins]))
+    amplitude = np.sqrt(np.maximum(whole, 0))
+    return {
+        "fit": level_fit(first, second, level, first.shape[1]),
+        "residual_share_of_a_constant": number(left / float(np.mean(whole)) if np.mean(whole) > 0 else float("nan")),
+        "correlation_of_the_amplitude_with_the_level": number(
+            float(np.corrcoef(amplitude, level.mean(0))[0, 1]) if np.ptp(amplitude) > 0 else float("nan")
+        ),
+    }
+
+
+def exploratory(fits: np.ndarray, level: np.ndarray, counts: np.ndarray) -> dict[str, Any]:
+    """The retained arrays of one square, as measure writes them."""
+    pair = [READS.index(r) for r in ("path", "parked")]
+    held = statistics(fits[:, :, :, pair], level, reads=("path", "parked"))
+    registered = statistics(fits, level)
+    out: dict[str, Any] = {}
+    width = len(WINDOW)
+    for s, split in enumerate(SPLITS):
+        amplitude = fits[s, ..., 0]
+        live = np.isfinite(amplitude).any(axis=(0, 1, 2))
+        record: dict[str, Any] = {}
+        for name, read in zip(("path", "parked"), pair, strict=True):
+            track = np.isfinite(amplitude[..., live]).all(axis=(0, 2, 3))
+            p = np.stack([pattern(amplitude[half][track][:, read][:, live]) for half in range(2)])
+            record[f"window_{name}"] = window_fit(p[0, :, :width], p[1, :, :width], level[s][:, live][:, :width])
+        every = np.flatnonzero(np.isfinite(amplitude[:, :, pair][..., live]).all(axis=(0, 2, 3)))
+        kept = np.flatnonzero(np.isfinite(amplitude[..., live]).all(axis=(0, 2, 3)))
+        record["every_track_of_the_two_readings"] = {
+            "tracks": int(every.size),
+            "window": held[split]["window"],
+            "bin_0_noise_over_formal": number(
+                held[split]["bins"]["0"]["noise_of_a_half"] / held[split]["bins"]["0"]["formal_variance"]
+            ),
+        }
+        record["jackknife_blocks"] = {
+            "tracks_dropped": [int(i) for i in np.setdiff1d(np.arange(amplitude.shape[1]), kept)],
+            "first_and_last_track_and_size": [
+                [int(b[0]), int(b[-1]), int(b.size)] for b in (kept[i : i + BLOCK] for i in range(0, kept.size, BLOCK))
+            ],
+        }
+        # The far column moves as one statistic, on the registered tracks.
+        reads = [READS.index(r) for r in ("path", *(f"move{m:+d}" for m in MOVES if abs(m) >= FAR_MOVE))]
+        p = np.stack([pattern(amplitude[half][kept][..., live]) for half in range(2)])[..., :width]
+
+        def far(keep: np.ndarray, p: np.ndarray = p, reads: list[int] = reads) -> float:
+            zero = p[:, keep, reads[0]]
+            return float(np.mean([moved_correlation(zero, p[:, keep, r]) for r in reads[1:]]))
+
+        record["far_move_correlation"] = {
+            "mean": number(far(np.ones(kept.size, bool))),
+            "error": number(jackknife(far, int(kept.size))),
+        }
+        # Hypothesis 2: the constant term is -b times the level of the background samples, here the baseline median.
+        path = np.stack([pattern(amplitude[half][kept][:, READS.index("path")][:, live]) for half in range(2)])
+        used = level[s][:, live]
+        design = [np.stack([np.ones(used.shape[1]), used[h]], axis=1) for h in range(2)]
+        a, b = zip(*(np.linalg.lstsq(design[h], path[h].T, rcond=None)[0] for h in range(2)), strict=True)
+        ground = np.median(used[:, width:], axis=1)
+        record["constant_term"] = {
+            "baseline_level": [number(v) for v in ground],
+            "shared_a": number(shared(a[0], a[1])[0]),
+            "shared_a_plus_b_times_the_baseline_level": number(
+                shared(a[0] + b[0] * ground[0], a[1] + b[1] * ground[1])[0]
+            ),
+        }
+        # Hypothesis 3: the noise of a half against the level over its cadences, over the window bins.
+        rows = registered[split]["bins"]
+        noise = [rows[str(k)]["noise_of_a_half"] for k in WINDOW]
+        predicted = used.mean(0)[:width] / (counts[:width] / 2)
+        record["noise_against_level_over_cadences"] = number(float(np.corrcoef(noise, predicted)[0, 1]))
+        out[split] = record
+    return out
+
+
+def window(read: Path, far: Path) -> dict[str, Any]:
+    out = {}
+    for name, path in (("read", read), ("far1", far)):
+        with np.load(path) as data:
+            out[name] = exploratory(data["fits"], data["level"], data["cadences"])
+    return out
 
 
 def spread(values: np.ndarray) -> float:
@@ -467,12 +670,20 @@ def synthetic(kind: str, stream: int = 0) -> tuple[np.ndarray, list[np.ndarray],
     count = BEFORE + AFTER
     t = np.r_[np.arange(BEFORE) * 0.125, BEFORE * 0.125 + 1.4 + np.arange(AFTER) * 0.125]
     level = np.where(np.arange(count) >= BEFORE, 1000 * np.exp(-(np.arange(count) - BEFORE) / 6.0), 0.0) + 10
-    cube = 0.01 * rng.standard_normal((count, EACH, *SHAPE))
+    spread_of_pixels = np.ones(SHAPE)
+    if kind == "strap":
+        # Star-like blobs of noise, so the temporal variance and with it the GLS weights differ between pixels.
+        blobs = gaussian_filter((rng.random(SHAPE) < 0.02).astype(float), 1.0)
+        spread_of_pixels += 30 * blobs / blobs.max()
+    cube = 0.01 * spread_of_pixels * rng.standard_normal((count, EACH, *SHAPE))
     window = [BEFORE + k for k in WINDOW]
     if kind in ("pixels", "rows"):
         noise = rng.standard_normal(SHAPE if kind == "pixels" else (SHAPE[0], 1))
         fixed = np.broadcast_to(gaussian_filter(noise, 0.8 if kind == "pixels" else (0.8, 0)), SHAPE)
         cube += fixed[None, None] * (level / 100)[:, None, None, None]
+    elif kind == "strap":
+        columns = gaussian_filter(rng.standard_normal((1, SHAPE[1])), (0, 0.8))
+        cube += np.broadcast_to(columns, SHAPE)[None, None] * (level / 100)[:, None, None, None]
     elif kind == "noise":
         cube[window] += 1.0 * rng.standard_normal((len(window), EACH, *SHAPE))
     else:
@@ -494,6 +705,24 @@ def study(kind: str, reads: tuple[str, ...], bins: tuple[int, ...], stream: int 
     gap = BEFORE
     at = [gap + b for b in bins]
     return statistics(fits, np.broadcast_to(level[at], (len(SPLITS), 2, len(at))), reads, bins)
+
+
+def weight_study(kind: str) -> dict[str, Any]:
+    """The weight test on one synthetic cube, per split."""
+    cube, groups, t, path, _ = synthetic(kind)
+    halves, _ = halve(cube, groups)
+    fits = weighed(halves.astype(float), t, path, synthetic_grid())
+    return {split: weight_split(fits[s]) for s, split in enumerate(SPLITS)}
+
+
+def mutant(kind: str) -> dict[str, Any]:
+    """window_fit of a made-up shared pattern: "level" follows it, "step" is constant and "ramp" rises as it falls."""
+    rng = np.random.default_rng([SEED, 200])
+    bright = 1000 * np.exp(-np.arange(len(WINDOW)) / 6.0) + 10
+    shape = {"level": bright, "step": np.full(bright.shape, 500.0), "ramp": bright.max() - bright}[kind]
+    common = np.outer(rng.standard_normal(84), shape / 100)
+    first, second = common + 0.05 * rng.standard_normal((2, *common.shape))
+    return window_fit(first, second, np.stack([bright, bright]))
 
 
 def shared_background() -> float:
@@ -525,6 +754,18 @@ def self_test() -> None:
     require(thin.tolist() == [False, True], "a bin of one cadence is not thin")
     require(bool(np.array_equal(halves[0, 0, 0], cube[[0, 2]].mean(0))), "the interleaved half")
     require(bool(np.array_equal(halves[1, 1, 0], cube[[1, 2]].mean(0))), "the second half")
+
+    got = {kind: mutant(kind) for kind in ("level", "step", "ramp")}
+    name, share = "correlation_of_the_amplitude_with_the_level", "residual_share_of_a_constant"
+    require(got["level"][name] >= 0.9 and got["level"][share] >= 0.1, f"a pattern times the level: {got['level']}")
+    require(got["step"][share] <= 0.05, f"a constant step is not left by a constant: {got['step']}")
+    require(got["ramp"][name] <= -0.9, f"a rising ramp correlates with the level: {got['ramp']}")
+
+    # The weight test: a column pattern scatters the tracks through uneven weights alone; a pixel pattern survives.
+    for split, record in weight_study("strap").items():
+        require(record["verdict"] == "the weights make the scatter", f"{split}: a column pattern reads {record}")
+    for split, record in weight_study("pixels").items():
+        require(record["verdict"] == "the weights do not", f"{split}: a pixel pattern reads {record}")
 
     a, b = np.arange(84.0), np.arange(84.0)
     require(shared(a, b)[1] == 0 and share_of(*shared(a, b)) == 1, "equal readings hold noise")
@@ -572,6 +813,11 @@ def main() -> None:
         self_test()
     elif command == "measure" and len(args) == 2:
         measure(*paths)
+    elif command == "weights" and len(args) == 2:
+        weights(*paths)
+    elif command in ("window", "weigh") and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
+        run = window if command == "window" else weigh
+        ff.emit(run(paths[0], paths[1]), args[2:])
     elif command == "stars" and len(args) in (1, 3) and (len(args) == 1 or args[1] in ("--out", "--check")):
         ff.emit(stars(paths[0]), args[1:])
     elif command == "verdict" and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
