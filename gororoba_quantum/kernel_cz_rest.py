@@ -22,7 +22,10 @@ along z where a gate about a tilted axis would show; its target neighbor, wire 3
 
 Every circuit is sent four times: in one order, twice in the reversed order, and in the first order again. A drift
 that is linear in time then moves all sums alike, a quadratic one by a sixteenth of what two mirrored passes leave, and
-the passes against each other show both.
+the passes against each other show both. Each pass holds its own readout in its middle.
+
+The service gives no time for a single circuit, so the order of play is an assumption. Circuits that are taken off each
+other last equally long, by a wait before the first pulse: an order by length then leaves the passes as they are.
 
 The centers are those of kernel_cz_growth: 151 with 138 and 109 with 118, the subjects; 53 with 52 and 67 with 66, where
 a rest added nothing.
@@ -75,7 +78,7 @@ MANY = before.GAPPED
 SHOTS, PASSES = 1024, (0, 1, 2, 3)
 RESTS, PAIRED = (70, 310), 310
 ARMS = {"plain": RESTS, "flip": RESTS, "early": (PAIRED,), "late": (PAIRED,)}
-LAST = ((0, 2), (1, 2), (1, 3), (0, 3))
+LONGEST = max(CZ_DT, *CZ_LENGTHS.values())
 STILL = "still"
 FILL = (((0, 1), (2, 5)), ((0, 2), (1, 4)))
 KINDS = UNTIMED = ("row", *ARMS, *(STILL + arm for arm in ARMS), "filled", "filler", "planted")
@@ -118,6 +121,10 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) ->
         out.sx(0)
         out.rz(np.pi / 2, 0)
 
+    short = (0 if repeats else MANY * LONGEST) + (SX_DT if axis == "z" else 0)
+    if short:
+        out.delay(short, range(WIRES), unit="dt")
+        out.barrier()
     if bit:
         out.x(TARGET)
     turn()
@@ -166,23 +173,28 @@ def rows() -> list[tuple[str, int, int, int, str]]:
 
 @functools.cache
 def design() -> tuple[QuantumCircuit, ...]:
-    """The design in sending order: a random order, twice its reverse, the first again, and readout at both ends."""
+    """The design in sending order: a random order, twice its reverse, the first again, each about its readout."""
     sets = [(kind, bit, n, rest, axis) for kind, bit, n, rest, axes in rows() for axis in axes]
     order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(sets))
-    passes = zip(PASSES, (order, order[::-1], order[::-1], order), strict=True)
-    probes = [probe(*sets[int(n)], copy) for copy, turn in passes for n in turn]
-    first, last = ([base.readout(b, c) for b, c in ends] for ends in (((0, 0), (1, 0), (1, 1), (0, 1)), LAST))
-    return (*first, *probes, *last)
+    half, out = len(sets) // 2, []
+    for copy, turn in zip(PASSES, (order, order[::-1], order[::-1], order), strict=True):
+        probes = [probe(*sets[int(n)], copy) for n in turn]
+        out += [*probes[:half], base.readout(copy % 2, copy), base.readout(1 - copy % 2, copy), *probes[half:]]
+    return tuple(out)
 
 
 def circuits() -> list[QuantumCircuit]:
     return [c.copy() for c in design()]
 
 
+def sent_otherwise(record: dict[str, Any]) -> bool:
+    """Whether the circuits run in another order than the case; the four passes balance a drift only in this one."""
+    return [pub["components"][0]["member"] for pub in record["execution_pubs"]] != [c.name for c in design()]
+
+
 def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
     found = first.played_otherwise(record, compiled, design())
-    # The four passes balance a drift only in this order.
-    if [pub["components"][0]["member"] for pub in record["execution_pubs"]] != [c.name for c in design()]:
+    if sent_otherwise(record):
         found.append("the circuits run in another order than the case")
     return found
 

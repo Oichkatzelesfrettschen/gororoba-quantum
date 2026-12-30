@@ -17,8 +17,11 @@ rests between gates and none of these two couplers.
 
 [`kernel_cz_rest.py`](../../../gororoba_quantum/kernel_cz_rest.py): 72 circuits on the four stars of the earlier job
 at once. The subjects are 151 with 138 and 109 with 118; 53 with 52 and 67 with 66 stand beside them. Every circuit is sent four times with 1,024 shots, 296 circuits in all with the
-readout: in one order, twice in the reversed order, and in the first order again. A drift that is linear in time then moves all sums alike, a quadratic one by a
+readout, which stands in the middle of each pass: in one order, twice in the reversed order, and in the first order again. A drift that is linear in time then moves all sums alike, a quadratic one by a
 sixteenth of what two mirrored passes would leave, and the passes against each other show both.
+
+The service gives one time for the whole job and none for a circuit, so the order of play is an assumption. Circuits that are taken off each other therefore last equally long: those
+without the cz wait 140 dt before their first pulse. In the model an order by length with a drift of 30 kHz then reads "waits" in none of 200 jobs; without that wait it feigned 0.14 to 0.43 rad of waits.
 
 Two pulses, x and its inverse, at the ends of a wait reverse every turn about z that the wait makes, whatever its course in time, and leave that of the gates.
 With T the turn against the same waits and pulses without the cz, and B the turn of seven cz in a row:
@@ -51,11 +54,11 @@ both, is at least 0.15 rad in it. The share is |waits| of |waits| + |gates|, sum
 | Verdict | Condition | What it changes |
 |---|---|---|
 | void | planted angle more than 0.1 rad off; a bit read right in less than 0.90; under 0.8 of the shots kept; a mean shorter than 0.1 | nothing |
-| drifts | a part differs by more than 0.3 rad between two passes and the other two, in any pairing | nothing |
+| drifts | between two passes and the other two, in any pairing, a part differs by more than 0.3 rad or a share of right readings by more than 0.05 | nothing |
 | tips | the center leaves the plane by more than 0.2 | turns about z do not add; the parts are not read |
 | pulses disturb | in one state the pair changes the turn by more than 0.2 rad at the start of the waits or 0.15 at their end | the parts are not read |
 | nothing added | no state counts | the effect of the earlier job is gone |
-| states differ | a share of at most 0.3 in one state and at least 0.7 in the other | one repair does not serve both |
+| states differ | a share of at most 0.3 in one state and at least 0.7 in the other; or "waits" or "gates" by the sum while a state that counts has more of the other part | one repair does not serve both |
 | both | in a state that counts, parts of at least 0.15 rad have opposite signs | the parts are reported |
 | waits | the share is at least 0.7 | two pulses in every second wait |
 | gates, fast | at most 0.3, and 70 dt bring at least 0.8 of what 310 dt bring | two gate angles, told apart by a rest of 0.28 us |
@@ -64,7 +67,7 @@ both, is at least 0.15 rad in it. The share is |waits| of |waits| + |gates|, sum
 | both | else | the parts are reported |
 
 Errors from 300 drawn jobs, at the readout of the subjects: 0.03 rad for a part of the gates in one state, 0.019 for a part of the waits, 0.035 for their sum and for the
-change by the pulses, 0.016 along z, 0.06 for a part of the gates in two passes less that in the other two, and 0.06 for the ratio of 70 to 310 dt at 0.31 rad over both states.
+change by the pulses, 0.016 along z, 0.06 for a part of the gates in two passes less that in the other two, and 0.06 for the ratio of 70 to 310 dt at 0.31 rad in each state, 0.12 at half of that.
 The bound of 0.15 rad is 4 errors, that of the drift 5. At the least readout and kept shots that the rule admits, all errors are 1.4 times as large. A ratio within 0.12 of 0.5 or 0.8 can
 read either side.
 
@@ -91,9 +94,11 @@ Repeats of the earlier job:
 
 ## Power
 
-[simulation.json](../../../docs/evidence/kingston-cz-rest/simulation.json), 200 drawn jobs for each of 31 planted faults. The planted cause is named in at least 0.995 of the jobs, but
-for one: a tilt of 0.24 rad at 5 kHz without any effect of a rest is right in 0.97 and reads "waits" in 0.025. For five faults (three drifts, that tilt, and a shift
-faded in 5 dt) a verdict that reads no parts counts as right too. The center is
+[simulation.json](../../../docs/evidence/kingston-cz-rest/simulation.json), 200 drawn jobs for each of 38 planted faults. The planted cause is named in at least 0.99 of the jobs, but
+for two: a drift of 30 kHz played by length without any effect of a rest reads some form of "gates" in 0.025, and large gates in one state beside small waits in the other read "gates, fast" in 0.055.
+A tilt of 0.24 rad at 5 kHz reads "both" in 0.01. For six faults (four drifts, that tilt, and a shift
+faded in 5 dt) a verdict that reads no parts counts as right too: that is safety and not power. With a frequency 25 kHz greater at both ends of the job the rule reads "drifts" nearly always, also
+where the parts are right within 0.04 rad. The center is
 followed as a vector, with pulses of 8 dt, relaxation, readout and shot noise. The faults include the sizes and tilts seen at both couplers, an effect in one state alone or with
 opposite signs, parts that oppose each other, a linear and a quadratic drift of the frequency, a neighbor that leaves 1 in 15 us, a pulse that turns too far or acts on the next gate, and a shift that fades inside the pulses. The
 [tests](../../../tests/test_kernel_cz_rest.py) take the parts back from Qiskit's state vector.
@@ -101,24 +106,31 @@ opposite signs, parts that oppose each other, a linear and a quadratic drift of 
 ## Limits
 
 - One job, one calibration, two couplers.
-- A shift of the waits that fades within about 25 dt reads "pulses disturb" or "tips", and one within the 8 dt of a pulse cannot be told from one of the gate.
+- A shift of the waits that fades within about 37 dt at 0.58 rad, or 25 dt at 0.44, reads "pulses disturb" or "tips". One that fades within the 8 dt of a pulse cannot be told from one of the gate: 0.18 to
+  0.31 rad faded in 3 to 8 dt read "both", in 2 dt "gates, fast".
 - The rule names where the turn is made and no mechanism. Overlap of pulses and a coupler that settles both read "gates"; an exchange with a defect during the
   wait reads "waits".
 - A pulse on the center could stir the coupler. "early" and "late" undo such a kick at once, "flip" leaves it standing through the wait, so they do not bound it. A part of
   the gates in "flip" that disagrees between 70 and 310 dt would be its sign.
 - A turn that the cz sets off in the waits is followed rightly up to 74 kHz, one at rest up to 255 kHz. The earlier job saw at most 30 kHz.
-- Half of the waits' turn during the pulses goes to the gates only if the turn is even over the pulse.
+- Half of the waits' turn during the pulses goes to the gates only if the turn is even over the pulse. More does when the shift fades there: about 0.6 of it at 10 dt.
 - The parts add exactly for turns about z. A tilted gate leaks between them; the reading along z bounds that, and a tilt just under the bound can feign waits of 0.15 rad. The
   earlier job read tilts of 0.02 to 0.13 at the subjects.
 - A turn about x or y during a wait reads "tips", or stays unseen where it lies along the state.
-- Relaxation alone lifts the center by 0.03 along z at the lifetimes of the subjects, 190 and 258 us. Below about 40 us it would read "tips".
-- A drift with a cubic part is neither balanced nor surely seen. An effect that shows at 70 dt and not at 310 dt reads "nothing added"; the parts are in the record.
-- A neighbor that leaves 1 during a circuit is dropped with its shot, up to the 0.02 of wrong readings: 0.002 of the kept shots, or 0.003 rad.
+- Relaxation alone lifts the center by 0.04 to 0.05 along z at the lifetimes of the subjects, 258 and 191 us. Below about 40 us it would read "tips".
+- A drift with a cubic part is neither balanced nor surely seen: 15 kHz of it move a part by 0.09 rad. A step of 25 kHz after a quarter of the job moves both by 0.11 and shows as "pulses disturb" alone.
+- Any order of play but the order sent or one by length can leave more of a drift. No circuit has a time of its own.
+- An effect that shows at 70 dt and not at 310 dt reads "nothing added"; the parts are in the record.
+- A neighbor that leaves 1 during a circuit is dropped with its shot, up to the 0.02 of wrong readings: 0.002 of the kept shots, or 0.003 rad, and up to ten times that at the least readout the rule admits.
+- A neighbor that a cz lifts out of 1 to its next level is not dropped and may turn the center by another rate. At 0.5 percent a gate that would feign 0.03 rad of waits with the neighbor in 1 alone. No reading
+  here sees it.
+- Relaxation during the seven gates acts only where they are played. It shortens the mean and turns nothing.
 - The simulation takes the 20 dt of 151's cz and median lifetimes for every site. 109 has 17 dt.
 - B holds the free turn of seven gate times. It cancels in the parts and stays in the reported turn of seven cz.
 - Seven gates do not tell an overlap of two neighbors from an effect that builds up over more; the counts 0 to 16 of the earlier job bear on that.
 - Only the turn of the center is read: not that of the neighbor, nor the angle between the two.
 - The bounds of the rule were set with the earlier job in view. They are not fitted to this one.
+- "drifts", "tips" and "pulses disturb" in one state withhold the verdict of both; the parts of the other are in the record.
 - The errors are those of the shots. Scatter between equal circuits was 0.90 of them on this machine on 2026-12-26.
 
 ## Price

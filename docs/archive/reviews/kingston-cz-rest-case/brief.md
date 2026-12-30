@@ -29,10 +29,9 @@ Attack these claims. For each, say CONFIRMED, REFUTED or UNRESOLVED, with file:l
 8. The predictions could fail. Name the weakest, and any that the earlier job already settles.
 9. The question is worth 13.2 s of the 253 s that are left. What cheaper or stronger design answers it? Which question is not asked?
 
-10. New since the last local readers: four passes, 1,024 shots, the bounds TIPPED 0.2 and MOVED 0.3, lengths checked before angles, a planted control
-   that needs a length, five planted faults for which a withheld verdict counts as right, one ideal law for four copies, and a test that reads a
-   whole collected job. Attack these first. Could analyze() fail or mislead on the real collect.json of live_run.py? Compare with that of
-   results/live/2026-12-30T021736.623400Z.
+10. New since the last reader: circuits without cz wait before their first pulse, so that partners last equally long; each pass has its own readout in its
+   middle, used for that pass, and a bound STRAYED on its change; "states differ" where a state has more of the other part; seven more planted faults and
+   new terms in center(). Attack these first. Does the early wait change what is measured? Does the plan's record.json (an older design) mislead anyone?
 11. docs/archive/reviews/kingston-cz-rest-case/README.md lists the earlier findings. Name a disposition that is wrong or that the code does not hold.
 
 Then derive the main identity yourself and name anything missing. End with a table: finding, severity (high, medium, low), evidence, the

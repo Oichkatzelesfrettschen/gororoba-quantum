@@ -76,8 +76,7 @@ It found the identity, the model and the order of the checks sound, broke none o
 | The limit on a fast shift named "pulses disturb" alone | fixed |
 | Past charges ran up to a fifth over the estimate | the ceiling of 20 s stands beside the 13 s |
 
-No local reader has seen what came after their reports: the four passes, the bounds of 0.2 along z and 0.3 for the drift, the order of the checks for lengths, and
-the five planted faults for which a withheld verdict counts as right.
+The two readers below saw what came after these reports.
 
 ## Codex, on ad933e466
 
@@ -85,3 +84,30 @@ the five planted faults for which a withheld verdict counts as right.
 |---|---|
 | The planted control passed with any length, so a direction out of noise could confirm it | fixed: under a length of 0.1 the site is void; a test leaves a hundredth of the length in the right direction |
 | 296 ideal laws were computed one after the other, four equal copies of each | fixed: one law for all copies of a probe, and the 80 that remain, 110 to 120 ms in series, run through `parallel.py` |
+
+## agy, Gemini Neon high, second reading, on dbbad9ea3
+
+The owner asked for it before a send. It asked for changes.
+
+| Finding | Disposition |
+|---|---|
+| The service gives no time for a circuit. Played by length, with a drift of 10 to 30 kHz, the design read "waits" from no effect | confirmed by the missing times; fixed: circuits that are taken off each other last equally long, two planted cases, and the assumption stands in the case |
+| Readout at both ends alone: an excursion in the middle read "both", a step read "drifts" | fixed: each pass is read in its middle and corrected by that, and readings that move by more than 0.05 read "drifts"; two planted cases |
+| A state with mostly waits hid behind large gates in the other: "gates, fast" | fixed: "states differ"; a planted case |
+| The analysis did not check the order sent | the check before and after the send does; now the analysis too, with a test |
+| A header without calibrations raised an error of its own | fixed: it voids |
+| The test of a collected job did not assert "void" at 67 | fixed |
+| Cubic drifts, steps within a pass | stated with their sizes |
+| A shift that fades in 3 to 8 dt reads "both"; "pulses disturb" reaches to 37 dt at 0.58 rad | restated |
+| "drifts" counted as right is safety and not power | stated |
+| The model held no relaxation during a cz, no difference of the frequency between the states, no error of the first pulse, no pulse behind a gate, and a wrong time for some circuits | fixed: 38 planted faults |
+| A neighbor lifted to its next level | stated; no reading here sees it |
+| More than half of a fast shift goes to the gates while a pulse plays | stated |
+| One half pass without length erased the numbers of its state | fixed: the site is void and the numbers stay |
+| A loss of shots in filled circuits voided the site | fixed: reported apart |
+| "drifts" and "tips" in one state hide the other | stands: the parts are in the record |
+| The error of the ratio, the lift along z, the slope for early and late, the test that read 13 of 296 laws | fixed |
+| Relaxation during seven gates was marked as stated and was not | stated now |
+| Drop early and late at rest, or filled and filler, for 2 s | stands: 2 of 253 s, and the first are the match of early and late |
+| Two cz with a rest between, the turn of the neighbor, one pair behind the seventh cz | left for a next case |
+

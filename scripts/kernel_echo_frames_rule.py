@@ -303,7 +303,7 @@ def custody(head: dict[str, Any], executed: dict[str, Any]) -> list[str]:
     if (
         len(times) != 1
         or any(e["calibration_changed_during_shots"] for e in executed.values())
-        or len({json.dumps(v, sort_keys=True) for v in head["pub_calibration"].values()}) != 1
+        or len({json.dumps(v, sort_keys=True) for v in head.get("pub_calibration", {}).values()}) != 1
     ):
         found.append("the calibration changes within the job")
     return found

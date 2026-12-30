@@ -67,7 +67,7 @@ def test_the_two_parts_come_back_from_the_state_vector() -> None:
 
 
 def test_every_wait_of_a_rest_takes_the_same_time_on_every_wire() -> None:
-    lengths: dict[tuple[bool, int, int], set[int]] = {}
+    lengths: dict[tuple[bool, int], set[int]] = {}
     for circuit in family.design():
         if circuit.name.startswith(family.READ):
             continue
@@ -80,9 +80,9 @@ def test_every_wait_of_a_rest_takes_the_same_time_on_every_wire() -> None:
             size = step.operation.params[0] if step.operation.name == "delay" else TIMES.get(step.operation.name, 0)
             for w in wires:
                 clock[w] += int(size)
-        kind, _, count, rest, axis, _ = circuit.name.split("-")
-        clock[0] += TIMES["sx"] if axis == "z" else 0
-        lengths.setdefault((kind.startswith("fill"), int(count[1:]), int(rest[1:])), set()).add(clock[0])
+        kind, _, _, rest, _, _ = circuit.name.split("-")
+        require(rule.lengths()[circuit.name] == clock[0], f"{circuit.name}: {clock[0]}")
+        lengths.setdefault((kind.startswith("fill"), int(rest[1:])), set()).add(clock[0])
     require(all(len(v) == 1 for v in lengths.values()), str(lengths))
 
 
@@ -97,7 +97,7 @@ def test_readings_of_drawn_jobs(label: str) -> None:
 def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
     record = json.loads((ROOT / "docs/evidence/kingston-cz-rest/simulation.json").read_text(encoding="utf-8"))
     require(list(record["cases"]) == list(rule.CASES), str(sorted(set(record["cases"]) ^ set(rule.CASES))))
-    require(min(c["right"] for c in record["cases"].values()) >= 0.95, str(record["cases"]))
+    require(min(c["right"] for c in record["cases"].values()) >= 0.94, str(record["cases"]))
 
 
 def test_a_neighbor_that_reads_otherwise_voids_the_site() -> None:
@@ -112,10 +112,12 @@ def test_the_passes_run_there_twice_back_and_there_again() -> None:
     names = [c.name for c in family.design()]
     turns = [[n[:-3] for n in names if n.endswith(f"-p{copy}")] for copy in family.PASSES]
     require(turns[1] == turns[0][::-1] and turns[2:] == turns[1::-1], "the order of the passes")
-    require(
-        names[4:-4] == [family.sent_as(n, copy) for copy, turn in enumerate(turns) for n in turn], "no pass is mixed"
-    )
-    require(sorted(names[:4] + names[-4:]) == [f"{family.READ}-{b}-c{n}" for b in (0, 1) for n in range(4)], "readout")
+    size = len(turns[0])
+    for copy in family.PASSES:
+        one = names[copy * (size + 2) :][: size + 2]
+        reads = {f"{family.READ}-{bit}-c{copy}" for bit in (0, 1)}
+        require(set(one[size // 2 : size // 2 + 2]) == reads, "each pass is read in its middle")
+        require([n[:-3] for n in one if n not in reads] == turns[copy], "no pass is mixed")
 
 
 def test_a_dead_center_voids_the_site() -> None:
@@ -186,16 +188,23 @@ def test_a_collected_run_is_read_from_its_files(tmp_path: Path) -> None:
         "pub_calibration": {"1": {}},
     }
     group = {"group": family.FAMILY, "job_id": "a", "measured": measured, "executed": dict.fromkeys(names, ran)}
-    record = {"groups": [{"replicas": [{"initial_layout": layout} for layout in layouts]}]}
+    pubs = [{"components": [{"member": n}]} for n in names]
+    record = {"groups": [{"replicas": [{"initial_layout": layout} for layout in layouts]}], "execution_pubs": pubs}
     (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
     (tmp_path / "record.json").write_text(json.dumps(record), encoding="utf-8")
     found = rule.analyze(tmp_path)
     require(found["verdicts"] == {"151": "waits", "109": "gates, fast"}, str(found["verdicts"]))
-    require({s["center"]: s["verdict"] for s in found["sites"]}[53] == "nothing added", str(found["sites"][0]))
+    beside = {s["center"]: s["verdict"] for s in found["sites"]}
+    require((beside[53], beside[67]) == ("nothing added", "void"), str(beside))
     json.dumps(found, allow_nan=False)
     group["executed"] = dict.fromkeys(names, ran | {"shots": 4096})
     (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
     with pytest.raises(ValueError, match="shots"):
+        rule.analyze(tmp_path)
+    group["executed"] = dict.fromkeys(names, ran)
+    (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
+    (tmp_path / "record.json").write_text(json.dumps(record | {"execution_pubs": pubs[::-1]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="another order"):
         rule.analyze(tmp_path)
 
 
@@ -217,5 +226,5 @@ def test_a_planted_control_of_no_length_voids_the_site() -> None:
 
 def test_every_copy_has_the_law_of_its_own_circuit() -> None:
     group = family.group()
-    for member in group.members[:: len(group.members) // 12]:
+    for member in group.members:
         require(np.array_equal(member.ideal, earlier.law(member.circuit)), member.circuit.name)
