@@ -4,6 +4,7 @@ from itertools import combinations, product
 from math import comb
 
 import numpy as np
+from replay import rank
 
 from cd_core import cd_sign
 from parallel import ordered_map
@@ -85,19 +86,16 @@ def run(n, dependent, primes=PRIMES):
     lines = [f"{n} {size} {len(signs)} {len(patterns)} {int(weights.sum())}"]
     for p in primes:
         # Compare original, unnormalized full matrices for both translation ranks.
-        if p >= 5:
-            from replay import rank
-
-            for index in (0, len(samples) // 2, len(samples) - 1):
-                support = samples[index]
-                tail = (1, 2, 3)
-                matrix = [[0] * n for _ in range(n)]
-                for i, t in zip(support, (1, *tail), strict=True):
-                    for j in range(n):
-                        matrix[j ^ int(i)][j] = t * cd_sign(n, int(i), j) % p
-                local = nullities(steps, size, signs, np.array([tail]), p)[0]
-                if n - rank(matrix, p) != int(local[patterns[index]].sum()):
-                    raise ValueError((support, tail, p))
+        for index in (0, len(samples) // 2, len(samples) - 1):
+            support = samples[index]
+            tail = (1, 1, 2) if p == 3 else (1, 2, 3)
+            matrix = [[0] * n for _ in range(n)]
+            for i, t in zip(support, (1, *tail), strict=True):
+                for j in range(n):
+                    matrix[j ^ int(i)][j] = t * cd_sign(n, int(i), j) % p
+            local = nullities(steps, size, signs, np.array([tail]), p)[0]
+            if n - rank(matrix, p) != int(local[patterns[index]].sum()):
+                raise ValueError((support, tail, p))
         half = range(1, (p + 1) // 2)
         coeff = np.array(list(product(half, half, range(1, p) if dependent else half)))
         counts = np.zeros(n + 1, dtype=np.int64)

@@ -10674,7 +10674,7 @@
       "evidence": [
         {
           "path": "docs/evidence/cd-projective-supports/four.py",
-          "sha256": "632345bd08e600a7ea7d97e8cca43bf1d210236912bd3da4a89264e17e13725a"
+          "sha256": "71dcec22c25c269875217c90fc7ef5c43d74000385298748eec45d164bad9077"
         },
         {
           "path": "docs/evidence/cd-projective-supports/four.txt",
@@ -10682,7 +10682,7 @@
         },
         {
           "path": "docs/evidence/cd-projective-supports/control.py",
-          "sha256": "5e25b5f1a96417f24ee01534e37140981d8368eaf19e0e3f71077c4a1d998097"
+          "sha256": "c6ff69aceb92b217a3021ee3eaac58b4211c8a14e108e2f4f5dc80df21571f33"
         },
         {
           "path": "docs/evidence/cd-projective-supports/replay.py",
