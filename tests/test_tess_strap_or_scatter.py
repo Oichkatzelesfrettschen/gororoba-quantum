@@ -230,9 +230,27 @@ def test_scaling_by_the_offset_tracks_beats_a_dropped_window(study: ModuleType) 
     equal((study.remedy_verdicts(calm, time)["RM-4"], study.track_windows(calm, time)["SS-8"]), ("fails", "fails"))
     loud, time = noisy(20.0, 1.5)
     equal(study.track_windows(loud, time)["SS-8"], "fails")
+    equal(study.track_windows(*noisy(20.0, 0.5))["SS-8"], "fails")
     shifted, time = noisy(20.0, after=8.0)
     shifted[:, 0, :, :, 0] += 0.4
     equal(study.remedy_verdicts(shifted, time)["RM-4"], "fails")
+
+
+def test_structure_repeats_from_bin_to_bin_and_noise_does_not(study: ModuleType) -> None:
+    tables, time = noisy(20.0)
+    noise = study.track_windows(tables, time)["bins_alike"]
+    tables[1:85, 0, 0, 60:70, 0] = 20 * np.sin(np.arange(84))[:, None] * np.linspace(3, 1, 10)
+    structure = study.track_windows(tables, time)["bins_alike"]
+    equal(structure["after_the_gap"], {"1": 1.0, "2": 1.0, "4": 1.0, "8": 1.0})
+    equal((abs(noise["after_the_gap"]["1"]) < 0.3, structure["quiet"] == noise["quiet"]), (True, True))
+
+
+@pytest.mark.parametrize("bins", [slice(60, 61), np.r_[0:60, 70:120]], ids=["a bin after the gap", "every other bin"])
+def test_a_missing_ratio_gives_no_verdict(study: ModuleType, bins: Any) -> None:
+    tables, time = noisy(20.0)
+    tables[:, :, :, bins, 0] = np.nan
+    with pytest.raises(ValueError, match="has no ratio"):
+        study.track_windows(tables, time)
 
 
 def test_scaling_leaves_a_bias_that_all_tracks_share(study: ModuleType) -> None:

@@ -1,10 +1,11 @@
-# After the gap of sector 59: a sign from the strap columns, a scatter from understated errors
+# After the gap of sector 59: a signed strap profile, and row structure that the formal error leaves out
 
 [Predictions](PREDICTIONS-strap-or-scatter.md), [script](strap_or_scatter.py), records under
 [strap-or-scatter/](strap-or-scatter/). Evidence class: measured, sector 59, camera 1, CCD 4, on the compute
 workstation under the pinned interpreter. Each prediction was pushed before the pixels it names were read. SS-1 to SS-5
 and RM-1, RM-2 came before any read; RM-3 followed the control on the read square, SS-6 preceded fields 1 and 2, SS-7
-followed them, and RM-4 and SS-8 followed field 3 and a review.
+followed them, and RM-4 and SS-8 followed field 3 and a review. That last addition to the predictions reads the scatter
+of the offset tracks as an understated error, and the bin-to-bin comparison below corrects it.
 
 ## Verdicts
 
@@ -28,26 +29,31 @@ strap group and passes the screen with -16.08; RM-1 to RM-3 hold on it too, outs
 
 ## Two causes
 
-- **The straps give the offsets their common sign.** In one square, on the same rows and frames, the window score is -55
-  beside the strap group and +323 on it, and its median is within 2 of zero 15 columns or more away. The far field has the
-  raw level of field 1 (1060 against 1020) and no net bias. Light over this part of the CCD predicts a bias there too.
-- **An understated error gives them their scatter, over the whole area.** In the ten bins the 84 offset tracks scatter 3
-  to 85 times their formal error, in all five squares and 52 columns from every strap as well (3.8 to 15). In the other
-  bins the ratio is 0.98 to 1.04. The fit gives the ten bins 0.06 to 0.10 of the weight, as if they were quiet.
-- **The sign beside a strap comes from the free level of the fit.** The level makes the weights of a patch add to zero, so
-  they are negative at its edge. A strap at the edge lowers the amplitude and a strap at the center raises it. That
-  also makes the equal-weight amplitudes of a pattern of columns add to zero over the scan. SS-4 tests this weakly: the
-  far positions of field 1 alone pass it (-0.016), and so does the scan with a constant of -50 added (-0.051). The
-  identity asks for whole patches and a pattern of columns alone; stars leave single tracks off zero.
-- **Three strap groups, one profile.** The scans of fields 1, 2 and 3, laid over each other by the distance to the first
-  strap column, agree in two peaks and the troughs beside them. The rule of SS-7 was chosen on fields 1 and 2 (0.976, slope
-  0.95) and tested on field 3. A defect of columns 973 to 982 is excluded as the one cause. The bound of 0.9 also
-  admits a single broad hump, so the three pairs rest on the 0.989 and not on the verdict.
-- **The strap does not fix the sign of a field.** Field 2 has the strap profile and a median of +2.50 with a scatter of
-  36.8. SS-6 took the strap as the only cause at the path, and that is wrong.
+- **The straps give a signed profile over the columns.** In one square, on the same rows and frames, the window
+  score is -55 beside the strap group and +323 on it, and its median is within 2 of zero 15 columns or more away.
+  The far field has the raw level of field 1 (1060 against 1020) and no net bias. Light over this part of the CCD
+  predicts a bias there too.
+- **Structure on the rows gives the offsets their scatter, over the whole area.** In the ten bins the 84 offset
+  tracks scatter 3 to 85 times their formal error, in all five squares and 52 columns from every strap as well (3.8
+  to 15). In the other bins the ratio is 0.98 to 1.04. The pattern over the tracks repeats: the rank correlation
+  between neighboring bins is 0.84 to 0.96 after the gap and 0.42 to 0.58 in the quiet bins 20 to 49 after it.
+  Independent noise with a wrong error would give near zero. This comparison was made after the tables were opened.
+  The quiet bins repeat in part as well, so a weaker form of the structure is always there. The formal error leaves
+  this structure out and gives the ten bins 0.06 to 0.10 of the weight.
+- **The sign beside a strap comes from the free level of the fit.** The level makes the weights of a patch add to
+  zero, so they are negative at its edge. A strap at the edge lowers the amplitude and a strap at the center raises
+  it. That also makes the equal-weight amplitudes of a pattern of columns add to zero over the scan. SS-4 tests this
+  weakly: the far positions of field 1 alone pass it (-0.016), and so does the scan with a constant of -50 added
+  (-0.051). The identity asks for whole patches and a pattern of columns alone; stars leave single tracks off zero.
+- **Three strap groups, one profile.** The scans of fields 1, 2 and 3, laid over each other by the distance to the
+  first strap column, agree in two peaks and the troughs beside them. The rule of SS-7 was chosen on fields 1 and 2
+  (0.976, slope 0.95) and tested on field 3. A defect of columns 973 to 982 is excluded as the one cause. The bound
+  of 0.9 also admits a single broad hump, so the three pairs rest on the 0.989 and not on the verdict.
+- **The strap does not fix the sign of a field.** Field 2 has the strap profile and a median of +2.50 with a scatter
+  of 36.8. SS-6 took the strap as the only cause at the path, and that is wrong.
 
 A whole-column move keeps the rows, the frames and the subpixel phase. It changes the stars under the patch, the
-variance (by a factor of 3 to 5 across a scan) and, in field 3, drops 94 of the window values of six tracks. The 84
+variance (by a factor of 2.5 to 5 across a scan) and, in field 3, drops 94 of the window values of six tracks. The 84
 tracks span about one column in each bin, not the 0.4 the prediction states.
 
 ## The remedies
@@ -64,44 +70,49 @@ over that scatter.
 | scaled | 0.85 (1.95) 6.24 | 0.14 (1.64) 8.69 | 0.74 (1.80) 6.71 | -0.06 (1.65) 7.98 | -0.03 (1.49) 8.61 |
 
 Field 3 is the test of RM-1 to RM-3 and field 4 that of RM-4; the other columns carry no verdict. Fields 3 and 4 are
-chosen or reported by a bias of 3 or more, which favors fields where the strap leads. Field 2, which misses the screen, is the
-check on that: there "columns" makes the scatter worse, and "drop" and "scaled" still help.
+chosen or reported by a bias of 3 or more, which favors fields where the strap leads. Field 2, which misses the
+screen, is the check on that: there "columns" makes the scatter worse, and "drop" and "scaled" still help.
 
 - **Scale each bin's error by what the offset tracks show.** A track above the path takes its ratios from the tracks
-  below it, and the reverse, so no track sets its own weight. The rule needs no window, and it is the best of the five in
-  every square. By the formal errors it costs the source 0.14 to 0.18 of its S/N, and those errors are what is wrong.
-- **Leaving out the ten bins is the simple form.** It costs 0.03 to 0.04 of the formal S/N and leaves the other bad bins in.
-- **A median per column removes the net bias alone**, leaves 0.78 of the scatter in field 3, and takes 0.02 of the
-  source's flux.
-- **A mask of the listed columns leaves 0.86 of the bias in field 3.** In the raw profiles the listed columns stand 7 to 8 percent
-  above the level, the columns between the pairs 3 to 4 percent, and the first column outside 2 to 3 percent. The mask
-  leaves those in.
+  below it, and the reverse, so no track sets its own weight. The rule needs no window, and it is the best of the
+  five in every square. By the formal errors it costs the source 0.14 to 0.18 of its S/N (12.8 against 14.8 under
+  "drop" in field 4): its gain is all in the scatter that a source has to stand out from. That scatter is measured
+  on tracks that did not set the weights. This is the known device of rescaled errors, and it lowers the weight of
+  the structure without modeling it.
+- **Leaving out the ten bins is the simple form.** It costs 0.03 to 0.04 of the formal S/N and leaves the other bad
+  bins in.
+- **A median per column removes the net bias alone**, leaves 0.78 of the scatter in field 3, and takes 0.026
+  of the source's flux.
+- **A mask of the listed columns leaves 0.86 of the bias in field 3.** In the raw profiles the listed columns stand
+  7 to 8 percent above the level, the columns between the pairs 3 to 4 percent, and the first column outside 2 to 3
+  percent. The mask leaves those in.
 
-Scaling has two limits. The offset scatter stays at 1.5 to 1.9 formal errors, so a scaled score is read against the offset
-tracks and not as a normal deviate; errors that repeat from bin to bin would do that. And it lowers the weight of a bin and subtracts nothing, so a bias that all tracks share without
-scatter survives it (a test holds this case). The source is planted after the star subtraction, and every track runs along
-the rows.
+Scaling has two limits. The offset scatter stays at 1.49 to 1.95, so a scaled score is read against the offset
+tracks and not as a normal deviate; structure that repeats from bin to bin adds up so. And it lowers the weight of a
+bin and subtracts nothing, so a bias that all tracks share without scatter survives it (a test holds this case). The
+source is planted after the star subtraction, and every track runs along the rows.
 
 ## Exploratory, after the tables were opened
 
-- **The errors fail at the start of each orbit.** Outside the ten bins the ratio passes 1.5 in the same places in each
-  square: the first 3 to 9 bins of the sector, the 6 to 11 bins that follow the window, and bins 51 and 52 after the gap.
-  The first two are where the background is high. That is where "scaled" gains on "drop": on noise in the window alone
-  the two are equal.
-- **2010 WD81 stands out more.** In the read square its own track scores 16.0 with an offset median of -13.1 and a scatter
-  of 13.4, which is 2.2 scatters above the offsets. "drop" gives 4.9 and "scaled" 6.9. The body was found in these
-  data, so this is no new detection.
-- **Field 2 has a source of its own.** Nine neighboring tracks, offsets -19 to -11 rows, score +274 to +694, and the far
-  positions of its scan reach 49 in magnitude against 13 in field 1. hypothesis: residual light of a star near those
-  rows. Its star list was not searched.
-- **Neighboring tracks repeat each other.** They lie 0.98 rows apart. Window scores correlate at 0.71 to 0.95 between
-  neighbors, 0.29 to 0.88 two apart and -0.01 to 0.66 four apart. The 84 tracks hold far fewer independent readings, so
-  a scatter over sqrt(84) understates the error of an offset median.
+- **The excess comes with the start of each orbit.** Outside the ten bins the ratio passes 1.5 in every square in
+  the first bins with a fit (3 to 9 of them), in the bins that follow the window (6 to 11, bins 10 to 14 in all
+  five), and in bins 51 and 52 after the gap; a few others differ by square. That is where "scaled" gains on "drop":
+  on noise in the window alone the two are equal.
+- **2010 WD81 stands out more.** In the read square its own track scores 16.0 with an offset median of -13.1 and a
+  scatter of 13.4, which is 2.2 scatters above the offsets. "drop" gives 4.9 and "scaled" 6.9. The body was found in
+  these data, so this is no new detection.
+- **Field 2 has a source of its own.** Nine neighboring tracks, offsets -19 to -11 rows, score +274 to +694, and the
+  far positions of its scan reach 49 in magnitude against 13 in field 1. hypothesis: residual light of a star near
+  those rows. Its star list was not searched.
+- **Neighboring tracks repeat each other.** They lie 0.98 rows apart. Window scores correlate at 0.71 to 0.95
+  between neighbors, 0.29 to 0.88 two apart and -0.01 to 0.66 four apart. The 84 tracks hold far fewer independent
+  readings, so a scatter over sqrt(84) understates the error of an offset median.
 
 ## Open
 
-- Why the formal error fails at high background, and whether a variance taken from the scatter of the frames repairs it
-  in the fit itself.
+- What the row structure is: star residuals that grow with the background, the shape of the background, or the
+  detector. The same rows read on two far squares, or the residual frames, would part them. A model of it would beat
+  a lower weight.
 - Other CCDs, sectors and directions of motion: all fields lie on one CCD in one sector and move along the rows.
 - The cause of the excess in field 2.
 - The retained searches of this sector keep their scores; this record rescores none of them.
@@ -119,8 +130,9 @@ R=strap-or-scatter
 "$PYTHON" -B strap_or_scatter.py far $R/remedies-far1.npz $R/columns-far1.json --check $R/far1.json
 ```
 
-A position in a scan record names the first offset track in the first bin; the window reaches 3.8 to 4.0 columns lower.
-The tiles stay on the workstation: [inputs.tsv](strap-or-scatter/inputs.tsv) gives the digests of the four new fields,
-[inputs.tsv](post-gap-fresh-fields/inputs.tsv) those of field 1. The runs of fields 1 to 3 used commit 8446f2d21 and
-that of field 4 ba00df96a. By the job logs, which stay on the workstation, the first read of field 3 began at 23:22:35Z,
-after SS-7 (0d3c81ff8, 23:00:49Z), and that of field 4 at 23:54:23Z, after RM-4 (987b58780, 23:48:44Z).
+A position in a scan record names the first offset track in the first bin; the window reaches 3.8 to 4.0 columns
+lower. The tiles stay on the workstation: [inputs.tsv](strap-or-scatter/inputs.tsv) gives the digests of the four
+new fields, [inputs.tsv](post-gap-fresh-fields/inputs.tsv) those of field 1. The runs of fields 1 to 3 used commit
+8446f2d21 and that of field 4 ba00df96a. By the job logs, which stay on the workstation, the first read of field 3
+began at 23:22:35Z, after SS-7 (0d3c81ff8, 23:00:49Z), and that of field 4 at 23:54:23Z, after RM-4 (987b58780,
+23:48:44Z). 

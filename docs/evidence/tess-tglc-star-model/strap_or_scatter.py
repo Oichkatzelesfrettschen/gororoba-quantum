@@ -75,7 +75,9 @@ REMOVED, KEPT, QUIETER = 0.25, 0.9, 0.5
 # Columns from the first strap column of a group over which two scans are compared, and the least moves that put the
 # two groups apart.
 TWICE, LEAST_TRACKS = 2.0, 20
-UNDERSTATED, USUAL, ABOVE = 3.0, (0.9, 1.1), 1.5
+EXCESS, USUAL, ABOVE = 3.0, (0.9, 1.1), 1.5
+# Bins counted from the gap, where the background is low.
+QUIET = (20, 50)
 BAND_COLUMNS, APART = np.arange(-4.0, 15.5), 20
 ALIKE, SLOPES = 0.9, (0.7, 1.3)
 
@@ -413,6 +415,21 @@ def far_verdict(tables: np.ndarray, time: np.ndarray, profile: dict[str, Any]) -
     }
 
 
+def repeats(ratios: np.ndarray, first: int, last: int) -> dict[str, float | None]:
+    """Median rank correlation over the offset tracks between two bins of [first, last), by bins apart.
+
+    Independent noise draws a new pattern over the tracks in each bin; structure on the detector or the sky repeats one.
+    """
+    ranks = np.argsort(np.argsort(ratios, axis=0), axis=0).astype(float)
+    whole = np.isfinite(ratios).all(axis=0)
+    out: dict[str, float | None] = {}
+    for apart in (1, 2, 4, 8):
+        pairs = [k for k in range(first, min(last, len(whole)) - apart) if whole[k] and whole[k + apart]]
+        values = [float(np.corrcoef(ranks[:, k], ranks[:, k + apart])[0, 1]) for k in pairs]
+        out[str(apart)] = sd.rounded(float(np.median(values))) if values else None
+    return out
+
+
 def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
     """The window after the gap on each offset track, in the order of the offsets."""
     amplitude, variance = np.moveaxis(tables[1:85, 0, 0], -1, 0)
@@ -434,9 +451,17 @@ def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
         return float(np.corrcoef(first, second)[0, 1])
 
     r = sd.rounded
-    low, usual = float(ratio[window].min()), float(np.nanmedian(ratio[outside]))
+    others = ratio[outside & np.isfinite(ratio)]
+    complete = bool(np.isfinite(ratio[window]).all()) and len(others) > 0
+    require(complete, "a bin after the gap, or every other, has no ratio")
+    low, usual = float(ratio[window].min()), float(np.median(others))
+    ratios = amplitude / np.sqrt(variance)
     return {
-        "SS-8": "holds" if low >= UNDERSTATED and USUAL[0] <= usual <= USUAL[1] else "fails",
+        "SS-8": "holds" if low >= EXCESS and USUAL[0] <= usual <= USUAL[1] else "fails",
+        "bins_alike": {
+            "after_the_gap": repeats(ratios, start, start + len(WINDOW)),
+            "quiet": repeats(ratios, start + QUIET[0], start + QUIET[1]),
+        },
         "error_ratio": [r(float(v)) for v in ratio[window]],
         "error_ratio_outside": r(usual),
         "bins_above_outside": {
