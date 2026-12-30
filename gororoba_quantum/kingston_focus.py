@@ -181,16 +181,27 @@ def decode(item_pair: tuple[int, str], *, folder: Path, hashes: dict[str, str]) 
     timing = row["metadata"]["compilation"]["scheduler_timing"]
     if "-read-" not in name:
         depth = int(name.split("-")[2])
-        for wire, *_ in kc.PATHS:
-            pulses = [
+        idle = name.split("-")[4] == "1"
+        plays = [
+            fields
+            for line in timing["timing"].splitlines()
+            if len(fields := line.split(",")) == 6 and fields[5] == "play"
+        ]
+        for wire, partner, *_ in kc.PATHS:
+            pulses = sorted(
                 int(fields[3])
-                for line in timing["timing"].splitlines()
-                if len(fields := line.split(",")) == 6
-                and fields[1:3] == [f"sx_{wire}", f"Qubit {wire}"]
-                and fields[5] == "play"
-                and fields[4] == "8"
-            ]
+                for fields in plays
+                if fields[1:3] == [f"sx_{wire}", f"Qubit {wire}"] and fields[4] == "8"
+            )
             require(len(pulses) == 2 and pulses[1] - pulses[0] == 8 + 17 * depth, "local pulse spacing")
+            pair = {f"cz_{wire}_{partner}", f"cz_{partner}_{wire}"}
+            expected = [] if idle else list(range(pulses[0] + 8, pulses[1], 17))
+            for bit in (wire, partner):
+                train = [v for v in plays if v[2] == f"Qubit {bit}" and v[1].startswith("cz_")]
+                require(
+                    all(v[1] in pair and v[4] == "17" for v in train) and sorted(int(v[3]) for v in train) == expected,
+                    "CZ pulse train",
+                )
     require(row["metadata"]["circuit_metadata"] == {"occurrence": name}, "occurrence")
     values: dict[str, kc.Bits] = {}
     for reg, item in row["registers"].items():

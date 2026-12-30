@@ -141,6 +141,13 @@ def test_attempt_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def timing(name: str) -> dict[str, Any]:
     ticks = 17 * int(name.split("-")[2])
     pulses = "\n".join(f"main,sx_{w},Qubit {w},{t},8,play" for w, *_ in k.PATHS for t in (1139, 1147 + ticks))
+    if name.split("-")[4] == "0":
+        pulses += "".join(
+            f"\nmain,cz_{u}_{v},Qubit {q},{t},17,play"
+            for u, v, *_ in k.PATHS
+            for q in (u, v)
+            for t in range(1147, 1147 + ticks, 17)
+        )
     return dict(circuit_duration=1900 + ticks, timing=pulses)
 
 
@@ -187,6 +194,17 @@ def test_archive_replay(tmp_path: Path) -> None:
         options_sha256=f.ks.sha(json.dumps(options(tmp_path), sort_keys=True).encode()),
     )
     expect(f.receipt_data(tmp_path, entry, calibration)["status"] == "negative")
+    scan = folder / "pub_01.json"
+    row = json.loads(scan.read_bytes())
+    schedule = row["metadata"]["compilation"]["scheduler_timing"]
+    schedule["timing"] = schedule["timing"].replace("sx_67,Qubit 67,1139", "sx_67,Qubit 67,1138")
+    scan.write_text(json.dumps(row))
+    with pytest.raises(Refusal, match="pulse spacing"):
+        f.decode((1, k.ORDER[1]), folder=folder, hashes={scan.name: f.ks.sha(scan.read_bytes())})
+    schedule["timing"] = timing(k.ORDER[1])["timing"].replace("cz_67_66", "idle")
+    scan.write_text(json.dumps(row))
+    with pytest.raises(Refusal, match="CZ pulse train"):
+        f.decode((1, k.ORDER[1]), folder=folder, hashes={scan.name: f.ks.sha(scan.read_bytes())})
     first = folder / "pub_00.json"
     first.write_bytes(first.read_bytes().replace(k.ORDER[0].encode(), k.ORDER[1].encode(), 1))
     with pytest.raises(Refusal, match="digest"):
@@ -237,7 +255,12 @@ def test_order_drift() -> None:
             continue
         peer = k.ORDER.index(name[:-1] + str(1 - int(name[-1])))
         expect(abs(peer - j) == 1 and (peer > j) == (int(name[-1]) == int(name[4])))
-        count = int(data[name][k.REGS[0]].sum()) + round((j - 21.5) * 0.0015 * k.SHOTS)
+        if int(name.split("-")[2]) > 0:
+            _, _, d, _, _, _, axis, polarity = name.split("-")
+            mean = (-1) ** int(polarity) * 0.86 * (math.cos if axis == "x" else math.sin)(0.14 * int(d))
+            count = round(k.SHOTS * ((1 - mean) / 2 + (j - 21.5) * 0.0015))
+        else:
+            count = int(data[name][k.REGS[0]].sum()) + round((j - 21.5) * 0.0015 * k.SHOTS)
         data[name][k.REGS[0]] = ((np.arange(k.SHOTS) * count % k.SHOTS) < count).astype(np.uint8)
     expect(k.analyze(data)["status"] == "unresolved")
 
@@ -261,3 +284,37 @@ def test_binding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "record.json").write_text(json.dumps(dict(reviewed="f" * 64)))
     with pytest.raises(Refusal, match="reservation"):
         f.recover(tmp_path)
+
+
+def probability(q: Any) -> tuple[str, float]:
+    from qiskit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+
+    local = QuantumCircuit(2)
+    count = 0
+    for op in q.data:
+        wires = [q.find_bit(bit).index for bit in op.qubits]
+        if op.name in ("barrier", "measure") or not set(wires).intersection((67, 66)):
+            continue
+        if op.name == "delay":
+            expect(op.operation.duration == 17 and op.operation.unit == "dt")
+            continue
+        local.append(op.operation, [(67, 66).index(w) for w in wires])
+        if op.name == "cz":
+            count += 1
+            local.rz(0.17 - (0.41 if count == 16 else 0), 0)
+    return q.name, float(Statevector.from_instruction(local).probabilities([0])[1])
+
+
+def test_archive_sign() -> None:
+    qs = qpy.load(io.BytesIO(k.archive()))
+    inputs = f.parallel.ordered_map(probability, qs)
+    data = {}
+    for name, p in inputs:
+        count = round(k.SHOTS * p)
+        bits = ((np.arange(k.SHOTS) * count % k.SHOTS) < count).astype(np.uint8)
+        if "-read-" in name:
+            bits *= np.uint8(63)
+        data[name] = dict.fromkeys(k.REGS, bits)
+    out = k.analyze(data)
+    expect(out["status"] == "negative" and all(abs(r["rad"] + 0.41) < 0.002 for r in out["copies"][k.REGS[0]]))

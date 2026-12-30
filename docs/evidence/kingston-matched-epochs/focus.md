@@ -120,7 +120,9 @@ A reservation blocks another default-account send on the same host
 until verified settlement. Manual reconciliation follows an ambiguous
 send. The lock cannot exclude another host. Preserve the raw archive,
 job identity, actual charge and timestamps. The scheduler must place the two SX pulses on every observed wire
-8 + 17d ticks apart and reproduce the 17d duration increment. The
+8 + 17d ticks apart and reproduce the 17d duration increment.
+Require each CZ play on both wires with the expected 17-tick length
+and start time. A wait must have zero CZ plays on those wires. The
 chunk must cover the repetition and train times. Its wall clock can
 exceed the system execution limit. A single executor chunk
 and the occurrence labels identify returned items by contract.
