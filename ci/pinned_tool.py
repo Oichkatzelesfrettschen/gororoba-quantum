@@ -49,7 +49,7 @@ def installed_version(tool: str, python: str) -> str | None:
         completed = subprocess.run(
             [*launcher(tool, python), "--version"], capture_output=True, text=True, check=False, timeout=60
         )
-    except OSError, subprocess.TimeoutExpired:
+    except (OSError, subprocess.TimeoutExpired):
         return None
     match = _VERSION.match(completed.stdout.strip())
     return match.group(1) if completed.returncode == 0 and match else None
