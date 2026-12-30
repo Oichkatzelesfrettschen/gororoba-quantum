@@ -502,7 +502,8 @@ def check_derived() -> None:
     for path, items in listed:
         for name, constant, value, bound in items:
             found.setdefault((path, name, constant), (value, set()))[1].update(set() if bound is None else {bound})
-    rows = [*load(BASELINE, "seeds"), *load(ALLOCATIONS, "allocations")]
+    allocations = retained_text(ALLOCATIONS.relative_to(ROOT).as_posix())
+    rows = [*load(BASELINE, "seeds"), *parse_rows(allocations, ALLOCATIONS, "allocations")]
     accounted = {(row["path"], row["name"], row["value"]) for row in rows if {"path", "name", "value"} <= set(row)}
     derived = load(BASELINE, "derived")
     if problems := derived_problems(found, derived, accounted, retained_text):

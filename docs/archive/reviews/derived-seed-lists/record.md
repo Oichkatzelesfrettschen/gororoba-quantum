@@ -15,7 +15,7 @@ Gemini Neon high read `2509ae0ca`. The dispositions refer to
 | The rule admits subtraction, reversed and stepped ranges and other iterables | Fixed. It admits one sum over `range` with one argument. |
 | A shortened record, a dropped or repeated record and a boolean seed pass | Fixed. The row holds the count of circuits of each record, and values compare with their type. |
 | The constant needs no ledger row when its name holds no "seed" | Fixed. A seed or allocation row must account it. |
-| The new tree test takes 14 s under six workers against a limit of 15 s, which explains one failed run | Fixed. A text search spares the parse of files without the form; the test takes 2 s. |
+| The new tree test takes 14 s under six workers against a limit of 15 s, which explains one failed run | Fixed. A search for two words spares the parse of most files; the test takes 3 s. |
 | `--shrink` does not read the derived rows | Fixed after the further reader. |
 | About 25 other sites add an index to a constant outside this form, some without any ledger row | Outside this change. A work item lists them. |
 | The values collide with no allocation | No finding. |
@@ -43,7 +43,7 @@ again and ruled on each row above.
 |---|---|
 | The text search still skips parentheses around the target or `range` and a backslash before a line break | Fixed. A file with the words `range` and `seeds` is parsed, whatever its layout; tests hold both forms. The search takes 0.8 s. |
 | A row can count other than a bound the source states | Fixed, with a test. |
-| `--shrink`, the step of a pull request, does not hold derived rows to their records | Fixed. It runs the same check; a record outside a sparse checkout is read from HEAD. |
+| `--shrink`, the step of a pull request, does not hold derived rows to their records | Fixed. It runs the same check; a record or the allocation ledger outside a sparse checkout is read from HEAD. The hosted step failed on the ledger first; a test now removes both. |
 | A shortened record passes beside a lowered count where the bound is read at run time | Accepted. Both edits stand in the diff, and the gate that byte-compares the record rejects the shortened one. |
 | A record left out of a row passes | Accepted. The script names its outputs at run time; the row states which records it binds. |
 | A docstring still says the bound is read at run time | Fixed. |

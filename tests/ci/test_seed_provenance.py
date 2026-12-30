@@ -460,6 +460,34 @@ def test_a_bound_the_source_states_binds_the_count(tmp_path: Path, monkeypatch: 
         raise AssertionError(counts)
 
 
+def test_the_derived_check_reads_from_head_what_a_sparse_checkout_lacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    row = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 2}}
+    texts = {
+        "a.py": "BASE = 5\ndef f(n):\n    seeds = [BASE + i for i in range(n)]\n",
+        "baseline.json": json.dumps({"seeds": [], "derived": [row]}),
+        "allocations.json": '{"allocations": [{"path": "a.py", "name": "BASE", "value": 5}]}',
+        "r.json": '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}',
+    }
+    for name, text in texts.items():
+        (tmp_path / name).write_text(text)
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+    for command in (["init", "-q"], ["add", "-A"], [*identity, "commit", "-q", "-m", "tree"]):
+        subprocess.run(["git", "-C", str(tmp_path), *command], check=True)
+    monkeypatch.setattr(seed_provenance, "ROOT", tmp_path)
+    monkeypatch.setattr(seed_provenance, "BASELINE", tmp_path / "baseline.json")
+    monkeypatch.setattr(seed_provenance, "ALLOCATIONS", tmp_path / "allocations.json")
+    monkeypatch.setattr(seed_provenance, "scanned_files", lambda: ["a.py"])
+    monkeypatch.setattr(seed_provenance.parallel, "ordered_map", lambda function, items: list(map(function, items)))
+    for name in ("allocations.json", "r.json"):
+        (tmp_path / name).unlink()
+    seed_provenance.check_derived()
+    (tmp_path / "r.json").write_text(texts["r.json"].replace("6", "7"))
+    with pytest.raises(seed_provenance.SeedError, match="not 2 values of BASE = 5"):
+        seed_provenance.check_derived()
+
+
 def test_each_derived_seed_list_of_the_tree_holds_with_its_records() -> None:
     seed_provenance.check_derived()
 
