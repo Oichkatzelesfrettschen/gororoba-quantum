@@ -28,6 +28,7 @@ def _batches(prepared: str) -> dict[str, str]:
     return {arm: f"prepared-{prepared}-{arm}" for arm in LAYOUT.arms}
 
 
+@pytest.mark.audit
 @pytest.mark.parametrize("case", sorted(RUNS))
 def test_retained_run_replays_through_the_explicit_layout(case: str) -> None:
     """The library reproduces the pinned producer's joint tables and contrasts from the retained bytes."""
@@ -43,6 +44,16 @@ def test_retained_run_replays_through_the_explicit_layout(case: str) -> None:
     for key in COMPARED:
         _check(replay[key] == frozen[key], f"{case} {key} differs from the retained analysis")
     _check(replay["parity_response_denominator"] == frozen["parity_response_denominator"], "denominator differs")
+
+
+def test_a_run_of_three_arms_gives_its_counts_and_contrasts() -> None:
+    run, prepared = RUNS["nominal_one"]
+    got = joint.replay_run(run, _batches(prepared), LAYOUT)
+    _check([sum(job["joint_counts"]) for job in got["jobs"]] == [LAYOUT.shots] * 3, "an arm lost shots")
+    first, middle, last = (job["parity_numerators"] for job in got["jobs"])
+    response = [2 * b - a - c for a, b, c in zip(first, middle, last, strict=True)]
+    _check(got["parity_response_numerators"] == response, "the response is no second difference")
+    _check(got["empirical_total_variation_numerator"] == 600, "the total variation moved")
 
 
 def test_uncertainty_matches_the_retained_posthoc_bound() -> None:

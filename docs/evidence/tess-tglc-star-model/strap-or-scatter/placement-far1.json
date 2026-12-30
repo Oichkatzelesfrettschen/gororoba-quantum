@@ -1,0 +1,18 @@
+{
+ "miss": [
+  -0.0043601,
+  0.00040354
+ ],
+ "moved_by": [
+  160,
+  -20
+ ],
+ "nearest_strap": 1076,
+ "row_after_gap": 1412.5,
+ "science_column_after_gap": 1127.85,
+ "square": [
+  1103,
+  1342
+ ],
+ "strap_distance": 51.85
+}

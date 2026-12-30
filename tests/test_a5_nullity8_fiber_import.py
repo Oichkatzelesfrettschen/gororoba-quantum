@@ -88,6 +88,11 @@ def test_every_declared_fiber_agrees_with_the_retained_hilbert_rows_and_ledger_s
     fibers, stalled = fi.static_blocks()
     _same([row["fiber"] for row in fibers if not row["sources_agree"]], [])
     _same(stalled["match"], True)
+
+
+@pytest.mark.audit
+def test_the_retained_fibers_are_the_recomputed_ones() -> None:
+    fibers, _ = fi.static_blocks()
     record = json.loads(RECORD.read_text(encoding="utf-8"))
     _same(record["fibers"], fibers)
     _same(record["pass"], True)

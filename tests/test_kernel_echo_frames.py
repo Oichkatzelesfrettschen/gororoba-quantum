@@ -214,6 +214,7 @@ def test_the_check_refuses_a_slow_gate_and_a_plan_beside_the_case(rows: dict) ->
             "groups": [
                 {
                     "group": family.FAMILY,
+                    "replicas": [{"initial_layout": row} for row in placed],
                     "tile_template": {
                         "assignments": [
                             {"initial_layout": row, "template_on_couplers": other.get("coupled", True)}

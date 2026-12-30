@@ -5,10 +5,12 @@ repair leaves every compiled circuit unchanged, and the shot prices carry the va
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 import primorial_cover as pc
 import primorial_tomography as tomography
@@ -17,9 +19,29 @@ ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "docs/evidence/primorial_cover/certificates.json"
 
 
+@pytest.mark.audit
 def test_retained_certificates_reproduce() -> None:
     if RECORD.read_text(encoding="utf-8") != pc.render(pc.certificates()):
         raise AssertionError(f"{RECORD} departs from primorial_cover.certificates()")
+
+
+def test_the_smallest_instance_and_the_small_certificates_hold_their_known_values() -> None:
+    small = pc.exhaust(10, pc.odd_primes(6), 2)
+    found = {
+        "branches": (small["branches"], small["coverable_branches"]),
+        "hall": pc.hall_deficiency((1, 3, 4, 6, 7, 9), 10, pc.odd_primes(6)),
+        "cnots": pc.parity_network()["bfs_minimum_cnots"],
+        "forms": [sorted(map(type, pc.walsh(pc.quotient_table()).values()), key=str)[0].__name__],
+    }
+    expected = {"branches": (4, 0), "hall": ([0, 2, 1, 1, 1], 1), "cnots": 8, "forms": ["Fraction"]}
+    if {**found, "hall": (list(found["hall"][0]), found["hall"][1])} != expected:
+        raise AssertionError(f"{found} against {expected}")
+    for case in pc.QAOA_ANGLES:
+        table = pc.slice_table(case)
+        if pc.inverse_walsh(pc.walsh(table), 3) != table:
+            raise AssertionError(f"{case}: the inverse Walsh transform departs from the table")
+    if json.loads(pc.render({"b": 1, "a": [2]})) != {"a": [2], "b": 1}:
+        raise AssertionError("a rendered record reads back as another one")
 
 
 def test_search_finds_existing_gaps_and_misses_none() -> None:

@@ -170,6 +170,7 @@ def record_of(layouts: list[list[int]]) -> dict[str, Any]:
         "groups": [
             {
                 "group": family.FAMILY,
+                "replicas": [{"initial_layout": x} for x in layouts],
                 "calibration_fingerprint": {f"e{a}:{q}": 0.01 for q in placed for a in ("01", "10")},
                 "tile_template": {
                     "assignments": [{"initial_layout": x, "template_on_couplers": True} for x in layouts]

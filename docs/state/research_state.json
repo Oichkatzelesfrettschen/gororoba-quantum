@@ -4949,6 +4949,13 @@
       "run": "results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b",
       "family": "idle neighbor of a Garnet star",
       "question": "Does a pulse on the untouched leaf during a CZ, or a leaf that waits in 1, make the center of a Garnet star go wrong with it, and is the center then in level 2?"
+    },
+    {
+      "id": "ibm-kingston-cz-phase-151",
+      "provider": "ibm",
+      "run": "results/live/2026-12-29T205902.175833Z",
+      "family": "kernel_cz_phase",
+      "question": "Does the CZ of qubits 151 and 138 on Kingston turn qubit 151 by the 0.12 rad that a search of the jobs of 2026-11-30 chose, and what do the eight other couplers of the centers 151, 53 and 109 add?"
     }
   ],
   "claims": [

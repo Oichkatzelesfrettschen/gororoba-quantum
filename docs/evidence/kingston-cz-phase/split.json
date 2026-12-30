@@ -1,0 +1,618 @@
+{
+ "schema": "kingston-cz-split-v1",
+ "run": "2026-12-29T205902.175833Z",
+ "couplers": {
+  "109-108": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": -0.01335,
+     "once": 0.0109,
+     "once_error": 0.0283,
+     "once_in_errors": 0.4
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0109,
+     0.4
+    ],
+    "loss": {
+     "each_gate": -0.00312,
+     "once": 0.0842,
+     "once_error": 0.0283,
+     "once_in_errors": 3.0
+    },
+    "dropped": {
+     "each_gate": 0.00014,
+     "once": -0.0022,
+     "once_error": 0.0012,
+     "once_in_errors": -1.8
+    },
+    "dropped_shots": {
+     "shots": [
+      24,
+      20
+     ],
+     "angle_less_kept": null
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": -0.0074,
+     "once": -0.0031,
+     "once_error": 0.0281,
+     "once_in_errors": -0.1
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     -0.0031,
+     -0.1
+    ],
+    "loss": {
+     "each_gate": -0.00418,
+     "once": 0.0667,
+     "once_error": 0.0281,
+     "once_in_errors": 2.4
+    },
+    "dropped": {
+     "each_gate": 0.00049,
+     "once": 0.0018,
+     "once_error": 0.002,
+     "once_in_errors": 0.9
+    },
+    "dropped_shots": {
+     "shots": [
+      73,
+      80
+     ],
+     "length": 0.49,
+     "length_kept": 0.99,
+     "angle_less_kept": 0.077,
+     "in_errors": 0.3
+    }
+   }
+  },
+  "109-110": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": 0.0035,
+     "once": 0.0014,
+     "once_error": 0.028,
+     "once_in_errors": 0.0
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0014,
+     0.0
+    ],
+    "loss": {
+     "each_gate": -0.0015,
+     "once": 0.066,
+     "once_error": 0.028,
+     "once_in_errors": 2.4
+    },
+    "dropped": {
+     "each_gate": -7e-05,
+     "once": -0.0001,
+     "once_error": 0.0007,
+     "once_in_errors": -0.1
+    },
+    "dropped_shots": {
+     "shots": [
+      3,
+      2
+     ],
+     "angle_less_kept": null
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": 0.00092,
+     "once": -0.0712,
+     "once_error": 0.0282,
+     "once_in_errors": -2.5
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     -0.0712,
+     -2.5
+    ],
+    "loss": {
+     "each_gate": -0.0019,
+     "once": 0.0538,
+     "once_error": 0.0282,
+     "once_in_errors": 1.9
+    },
+    "dropped": {
+     "each_gate": 0.00155,
+     "once": 0.0037,
+     "once_error": 0.0025,
+     "once_in_errors": 1.5
+    },
+    "dropped_shots": {
+     "shots": [
+      169,
+      153
+     ],
+     "length": 0.17,
+     "length_kept": 0.97,
+     "angle_less_kept": 0.472,
+     "in_errors": 1.0
+    }
+   }
+  },
+  "109-118": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": -0.04789,
+     "once": 0.0463,
+     "once_error": 0.0281,
+     "once_in_errors": 1.6
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0463,
+     1.6
+    ],
+    "loss": {
+     "each_gate": -0.00215,
+     "once": 0.0739,
+     "once_error": 0.0281,
+     "once_in_errors": 2.6
+    },
+    "dropped": {
+     "each_gate": -2e-05,
+     "once": 0.0014,
+     "once_error": 0.001,
+     "once_in_errors": 1.4
+    },
+    "dropped_shots": {
+     "shots": [
+      14,
+      13
+     ],
+     "angle_less_kept": null
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": -0.02462,
+     "once": 0.0383,
+     "once_error": 0.0284,
+     "once_in_errors": 1.3
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0383,
+     1.3
+    ],
+    "loss": {
+     "each_gate": -0.00138,
+     "once": 0.0745,
+     "once_error": 0.0284,
+     "once_in_errors": 2.6
+    },
+    "dropped": {
+     "each_gate": 0.00086,
+     "once": 0.0014,
+     "once_error": 0.0023,
+     "once_in_errors": 0.6
+    },
+    "dropped_shots": {
+     "shots": [
+      107,
+      118
+     ],
+     "length": 0.28,
+     "length_kept": 0.95,
+     "angle_less_kept": 0.16,
+     "in_errors": 0.5
+    }
+   }
+  },
+  "151-138": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": 0.0421,
+     "once": 0.5923,
+     "once_error": 0.029,
+     "once_in_errors": 20.4
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.5923,
+     20.4
+    ],
+    "loss": {
+     "each_gate": -0.00079,
+     "once": 0.0485,
+     "once_error": 0.029,
+     "once_in_errors": 1.7
+    },
+    "dropped": {
+     "each_gate": -7e-05,
+     "once": -0.0035,
+     "once_error": 0.0035,
+     "once_in_errors": -1.0
+    },
+    "dropped_shots": {
+     "shots": [
+      141,
+      145
+     ],
+     "length": 0.99,
+     "length_kept": 0.95,
+     "angle_less_kept": -0.113,
+     "in_errors": -1.3
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": 0.04739,
+     "once": 0.3799,
+     "once_error": 0.0287,
+     "once_in_errors": 13.2
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.3799,
+     13.2
+    ],
+    "loss": {
+     "each_gate": -0.00148,
+     "once": 0.0572,
+     "once_error": 0.0287,
+     "once_in_errors": 2.0
+    },
+    "dropped": {
+     "each_gate": 0.00038,
+     "once": -0.0013,
+     "once_error": 0.0031,
+     "once_in_errors": -0.4
+    },
+    "dropped_shots": {
+     "shots": [
+      145,
+      127
+     ],
+     "length": 0.67,
+     "length_kept": 0.96,
+     "angle_less_kept": 0.06,
+     "in_errors": 0.5
+    }
+   }
+  },
+  "151-150": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": -0.02206,
+     "once": 0.0334,
+     "once_error": 0.0292,
+     "once_in_errors": 1.1
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0334,
+     1.1
+    ],
+    "loss": {
+     "each_gate": 0.00403,
+     "once": 0.059,
+     "once_error": 0.0292,
+     "once_in_errors": 2.0
+    },
+    "dropped": {
+     "each_gate": -0.00014,
+     "once": 0.0026,
+     "once_error": 0.0016,
+     "once_in_errors": 1.6
+    },
+    "dropped_shots": {
+     "shots": [
+      27,
+      27
+     ],
+     "angle_less_kept": null
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": -0.00305,
+     "once": 0.0019,
+     "once_error": 0.0291,
+     "once_in_errors": 0.1
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0019,
+     0.1
+    ],
+    "loss": {
+     "each_gate": 0.00157,
+     "once": 0.0587,
+     "once_error": 0.0291,
+     "once_in_errors": 2.0
+    },
+    "dropped": {
+     "each_gate": 0.00012,
+     "once": 0.0049,
+     "once_error": 0.002,
+     "once_in_errors": 2.4
+    },
+    "dropped_shots": {
+     "shots": [
+      68,
+      56
+     ],
+     "length": 0.5,
+     "length_kept": 0.91,
+     "angle_less_kept": 0.22,
+     "in_errors": 0.8
+    }
+   }
+  },
+  "151-152": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": 0.02206,
+     "once": -0.0193,
+     "once_error": 0.0286,
+     "once_in_errors": -0.7
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     -0.0193,
+     -0.7
+    ],
+    "loss": {
+     "each_gate": 0.00254,
+     "once": 0.0369,
+     "once_error": 0.0286,
+     "once_in_errors": 1.3
+    },
+    "dropped": {
+     "each_gate": 5e-05,
+     "once": -0.0011,
+     "once_error": 0.0011,
+     "once_in_errors": -0.9
+    },
+    "dropped_shots": {
+     "shots": [
+      11,
+      22
+     ],
+     "angle_less_kept": null
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": 0.03182,
+     "once": 0.0052,
+     "once_error": 0.0285,
+     "once_in_errors": 0.2
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0052,
+     0.2
+    ],
+    "loss": {
+     "each_gate": -0.0029,
+     "once": 0.0649,
+     "once_error": 0.0285,
+     "once_in_errors": 2.3
+    },
+    "dropped": {
+     "each_gate": 0.00067,
+     "once": 0.0007,
+     "once_error": 0.0019,
+     "once_in_errors": 0.4
+    },
+    "dropped_shots": {
+     "shots": [
+      88,
+      73
+     ],
+     "length": 0.43,
+     "length_kept": 0.98,
+     "angle_less_kept": 0.123,
+     "in_errors": 0.5
+    }
+   }
+  },
+  "53-39": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": -0.01326,
+     "once": 0.022,
+     "once_error": 0.0285,
+     "once_in_errors": 0.8
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.022,
+     0.8
+    ],
+    "loss": {
+     "each_gate": 0.00115,
+     "once": 0.0227,
+     "once_error": 0.0285,
+     "once_in_errors": 0.8
+    },
+    "dropped": {
+     "each_gate": 9e-05,
+     "once": 0.002,
+     "once_error": 0.0021,
+     "once_in_errors": 0.9
+    },
+    "dropped_shots": {
+     "shots": [
+      50,
+      68
+     ],
+     "length": 0.92,
+     "length_kept": 0.96,
+     "angle_less_kept": 0.132,
+     "in_errors": 0.9
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": -0.00124,
+     "once": 0.0242,
+     "once_error": 0.029,
+     "once_in_errors": 0.8
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0242,
+     0.8
+    ],
+    "loss": {
+     "each_gate": -0.00013,
+     "once": 0.0437,
+     "once_error": 0.029,
+     "once_in_errors": 1.5
+    },
+    "dropped": {
+     "each_gate": 0.00101,
+     "once": 0.0013,
+     "once_error": 0.0029,
+     "once_in_errors": 0.5
+    },
+    "dropped_shots": {
+     "shots": [
+      147,
+      165
+     ],
+     "length": 0.53,
+     "length_kept": 0.96,
+     "angle_less_kept": -0.114,
+     "in_errors": -0.7
+    }
+   }
+  },
+  "53-52": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": 0.08743,
+     "once": 0.0938,
+     "once_error": 0.0287,
+     "once_in_errors": 3.3
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0938,
+     3.3
+    ],
+    "loss": {
+     "each_gate": 0.00034,
+     "once": 0.0406,
+     "once_error": 0.0287,
+     "once_in_errors": 1.4
+    },
+    "dropped": {
+     "each_gate": 6e-05,
+     "once": -0.002,
+     "once_error": 0.0014,
+     "once_in_errors": -1.4
+    },
+    "dropped_shots": {
+     "shots": [
+      25,
+      24
+     ],
+     "angle_less_kept": null
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": 0.08994,
+     "once": 0.0862,
+     "once_error": 0.0291,
+     "once_in_errors": 3.0
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0862,
+     3.0
+    ],
+    "loss": {
+     "each_gate": 0.00041,
+     "once": 0.055,
+     "once_error": 0.0291,
+     "once_in_errors": 1.9
+    },
+    "dropped": {
+     "each_gate": 0.00108,
+     "once": 0.0022,
+     "once_error": 0.0031,
+     "once_in_errors": 0.7
+    },
+    "dropped_shots": {
+     "shots": [
+      175,
+      170
+     ],
+     "length": 0.45,
+     "length_kept": 0.95,
+     "angle_less_kept": -0.204,
+     "in_errors": -1.2
+    }
+   }
+  },
+  "53-54": {
+   "neighbor_in_0": {
+    "phase": {
+     "each_gate": -0.00159,
+     "once": 0.001,
+     "once_error": 0.0286,
+     "once_in_errors": 0.0
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.001,
+     0.0
+    ],
+    "loss": {
+     "each_gate": 0.00046,
+     "once": 0.0318,
+     "once_error": 0.0286,
+     "once_in_errors": 1.1
+    },
+    "dropped": {
+     "each_gate": -0.00012,
+     "once": 0.0007,
+     "once_error": 0.0023,
+     "once_in_errors": 0.3
+    },
+    "dropped_shots": {
+     "shots": [
+      60,
+      50
+     ],
+     "length": 0.91,
+     "length_kept": 0.96,
+     "angle_less_kept": 0.034,
+     "in_errors": 0.2
+    }
+   },
+   "neighbor_in_1": {
+    "phase": {
+     "each_gate": 0.00338,
+     "once": 0.0344,
+     "once_error": 0.0291,
+     "once_in_errors": 1.2
+    },
+    "phase_once_by_the_best_count_of_turns": [
+     0.0344,
+     1.2
+    ],
+    "loss": {
+     "each_gate": 0.00084,
+     "once": 0.0354,
+     "once_error": 0.0291,
+     "once_in_errors": 1.2
+    },
+    "dropped": {
+     "each_gate": 0.00034,
+     "once": 0.0013,
+     "once_error": 0.0031,
+     "once_in_errors": 0.4
+    },
+    "dropped_shots": {
+     "shots": [
+      127,
+      137
+     ],
+     "length": 0.78,
+     "length_kept": 0.95,
+     "angle_less_kept": 0.12,
+     "in_errors": 1.0
+    }
+   }
+  }
+ }
+}
