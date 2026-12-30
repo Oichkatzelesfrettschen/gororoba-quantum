@@ -120,3 +120,5 @@ The tables are rational. The section on 2-torsion gives the integral groups of S
 ## Reproduce
 
     "$PYTHON" -B -W error scripts/a5_zero_divisor_cohomology.py --check docs/evidence/a5-zero-divisor-cohomology/result.json
+
+The [Gram predictions](gram-predictions.md) extend these checks to a section of W8.
