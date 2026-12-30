@@ -149,27 +149,28 @@ class State:
         names = sorted({name for row in rows for name in row})
         weights = np.array([[row.get(name, 0.0) for name in names] for row in rows])
         spread = weights @ np.diag([self.variance(name) for name in names]) @ weights.T
+        reads = np.array([*counts, *(N for _ in family.GAPS)], dtype=float)
+        rests = np.array([*(0 for _ in counts), *family.GAPS], dtype=float)
         whiten = np.linalg.inv(np.linalg.cholesky(spread))
 
-        def misses(q: Array) -> Array:
-            each, first, kept, dt = q
-            turns = []
-            for rest, reads in ((0, counts), *((r, [N]) for r in family.GAPS)):
-                turn, s = 0.0, 1.0
-                for n in range(1, max(reads) + 1):
-                    turn += each + first * s
-                    s = 1 - (1 - s * kept) * math.exp(-rest / dt)
-                    if n in reads:
-                        turns.append(turn)
-            return np.asarray(whiten @ (np.array(turns) - seen))
+        aim = whiten @ seen
 
-        low, high = [-0.3, -2.0, 0.0, 1.0], [0.3, 2.0, 0.999, 1e4]
-        fits = [
-            least_squares(misses, [0.03, 0.2, k, dt], bounds=(low, high), x_scale=[0.01, 0.1, 0.1, 50])
-            for k in (0.3, 0.6, 0.9)
-            for dt in (30.0, 100.0, 300.0, 1000.0)
-        ]
-        best = min(fits, key=lambda f: float(f.cost))
+        def misses(q: Array) -> Array:
+            """One line for each line of q, a share kept and a time of rest; the two linear turns are solved for."""
+            kept, dt = q[:, :1], q[:, 1:]
+            left = np.exp(-rests / dt)  # s goes to a s + 1 - left with each gate, and rests at the level below
+            a = kept * left
+            level = (1 - left) / (1 - a)
+            total = reads * level + (1 - level) * (1 - a**reads) / (1 - a)
+            model = whiten @ np.stack([np.broadcast_to(reads, total.shape), total], axis=2)
+            axes, _ = np.linalg.qr(model)
+            return np.asarray((axes @ (axes.swapaxes(1, 2) @ aim[:, None]))[..., 0] - aim)
+
+        grid = np.array([(k, dt) for k in np.linspace(0, 0.99, 34) for dt in np.geomspace(1, 1e4, 41)])
+        start = grid[np.argmin((misses(grid) ** 2).sum(axis=1))]
+        best = least_squares(
+            lambda q: misses(q[None])[0], start, bounds=([-1e-9, 0.9], [0.999, 1.1e4]), x_scale=[0.1, 50]
+        )
         return {"chi2": round(2 * float(best.cost), 1), "degrees_of_freedom": len(seen) - 4}
 
 

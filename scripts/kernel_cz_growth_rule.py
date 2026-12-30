@@ -244,8 +244,10 @@ def state(counts: dict[str, Array], bit: int, cz_dt: int) -> dict[str, Any]:
     waits = [plane(counts, "wait", bit, 0, rest) for rest in family.WAITS]
     gaps = [plane(counts, "gap", bit, family.GAPPED, rest) for rest in family.GAPS]
     tails = [plane(counts, "after", bit, 1, rest) for rest in family.TAILS]
+    trail = plane(counts, "after", bit, family.GAPPED, family.TRAIL)
+    leads = [plane(counts, "lead", bit, family.GAPPED, rest) for rest in family.LEADS]
     fit = one_gate(counts, bit)
-    if min(abs(p[0]) for p in (zero, *points.values(), *waits, *gaps, *tails)) < LEAST_LENGTH:
+    if min(abs(p[0]) for p in (zero, *points.values(), *waits, *gaps, *tails, trail, *leads)) < LEAST_LENGTH:
         return {"one_gate": fit, "turn_by_count": None}
     short = angle(waits[0][0], zero[0])
     long = angle(waits[1][0], zero[0], short * family.WAITS[1] / family.WAITS[0])
@@ -279,13 +281,11 @@ def state(counts: dict[str, Array], bit: int, cz_dt: int) -> dict[str, Any]:
         turn = angle(point[0] * np.exp(-1j * (row[1] + rest_of(cz_dt + rest))), zero[0], turn)
         tail[str(rest)] = round(turn, 4)
     slow = rest_of(family.GAPPED * cz_dt + family.TRAIL)
-    behind = (
-        angle(plane(counts, "after", bit, family.GAPPED, family.TRAIL)[0], zero[0], row[family.GAPPED] + slow) - slow
-    )
+    behind = angle(trail[0], zero[0], row[family.GAPPED] + slow) - slow
     waited = {}
-    for rest in family.LEADS:
+    for rest, point in zip(family.LEADS, leads, strict=True):
         slow = rest_of(rest + family.GAPPED * cz_dt)
-        lead = angle(plane(counts, "lead", bit, family.GAPPED, rest)[0], zero[0], row[family.GAPPED] + slow) - slow
+        lead = angle(point[0], zero[0], row[family.GAPPED] + slow) - slow
         waited[str(rest)] = round(lead - row[family.GAPPED], 4)
     beside = {}
     for n in (4, MANY):

@@ -133,3 +133,18 @@ def test_a_coupler_that_remembers_the_shot_before_is_no_start() -> None:
     fault = rule.CASES["first gates 0.5, 0.7 kept, rested in 5000 dt, 0.3 missing from the shot before"]
     read = {rule.verdict(rule.site(rule.drawn(fault, 20, draws), rule.LAYOUT)) for _ in range(5)}
     require(read <= {"lasts", "open"}, str(read))
+
+
+@pytest.mark.parametrize("arm", [("after", rule.family.GAPPED, rule.family.TRAIL), ("lead", rule.family.GAPPED, 310)])
+def test_an_arm_without_a_direction_gives_no_verdict(arm: tuple[str, int, int]) -> None:
+    kind, count, rest = arm
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    counts = rule.drawn(rule.CASES["the pulse behind the last gate adds 0.5"], 20, draws)
+    require(rule.verdict(rule.site(counts, rule.LAYOUT)) == "end", "the arms as drawn")
+    index = np.arange(64)
+    for bit in (0, 1):
+        for axis in "xy":  # as many shots in 0 as in 1, for each reading of the other qubits
+            law = counts[rule.family.name_of(kind, bit, count, rest, axis)]
+            law[:] = (law + law[index ^ 1]) / 2
+    read = rule.verdict(rule.site(counts, rule.LAYOUT))
+    require(read == "void", read)

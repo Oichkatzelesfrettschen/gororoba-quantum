@@ -168,3 +168,10 @@ Ruling: proceed after fixes. It confirms the repairs above and finds that the re
 | **The other stars end with 151 and so start later, 3 dt a gate** | confirmed in the raw schedule; stated as a limit, with a lesson and a question |
 | "Is known" without a source; the chi squared at 138 in 1 is no clear miss at a scatter of 1.5 | withdrawn; stated |
 | One line of the guide still cites the wrong record | fixed |
+
+## Codex, hosted round, on 360d8a3e7
+
+| Finding | Disposition |
+|---|---|
+| The rule reads a phase from the arms with a wait behind or before seven gates also where they have no length, and could say "end" | fixed after the run, with a test: such a job is void. In this job no such mean is short, and `cz_growth.json` keeps its bytes |
+| Twelve descents for each state run one after the other, above the limit of 100 ms for a serial loop (measured: 108 ms) | replaced by one grid over the whole range and one descent, 12 ms, with the same bytes |
