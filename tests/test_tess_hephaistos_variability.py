@@ -35,10 +35,12 @@ def _cutout(days: float, minutes: float) -> tuple[np.ndarray, np.ndarray]:
     """A 100 e/s star at (5, 5) on a sloping, drifting sky, with a gap after day 8."""
     t = np.arange(0.0, days, minutes / 1440)
     t[t > 8] += 1.3
-    rng = np.random.default_rng([len(t), 5])
+    # Seedless noise of unit variance, so the cutout needs no random seed.
+    phase = np.arange(len(t) * 121, dtype=float).reshape(len(t), 11, 11)
+    noise = np.sqrt(12) * (np.mod(np.sin(12.9898 * phase) * 43758.5453, 1) - 0.5)
     drift = 1 + 0.5 * np.sin(t)
     sky = 200 + drift[:, None, None] * (3.0 * XX + 2.0 * YY)
-    return t, sky + _source(5, 5, 100.0) + rng.normal(0.0, 1.0, (len(t), 11, 11))
+    return t, sky + _source(5, 5, 100.0) + noise
 
 
 def test_dip_reads_below_every_control_at_30_minutes() -> None:
