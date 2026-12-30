@@ -52,13 +52,10 @@ contains classical measurements. For independent ideal photoelectron
 counts with expectation N, shot variance is N. A fractional dip d has
 signal d N against shot noise sqrt(N) for a known baseline. Unknown
 background, comparison noise and stellar variability change that budget.
-Encoding the recorded numbers in qubits cannot recreate photon phase or
-supply a second independent exposure. Classical postprocessing can use
-correlations and external observations, as can a quantum algorithm.
+Coefficient 6 of the [quantum hardware bounds](solar-system-quantum-bounds.md#1-first-principles-six-coefficient-decomposition)
+states why encoding the recorded numbers in qubits recovers no photon phase.
 [Tsang's optical imaging limits](https://doi.org/10.1103/PhysRevA.99.012305)
-motivate changing the measurement, for example separating spatial modes
-before counting. Such optics would require an instrument experiment.
-This argument requires no theory of quantum gravity.
+motivate changing the measurement before the counts exist.
 
 For flux y with Gaussian covariance C fixed independently of the trial,
 write W for a whitener and R for the orthogonal projector away from the
@@ -77,10 +74,9 @@ dip in every comparison cancels in a difference. No solver can distinguish
 two inputs identified by that observation map without new constraints.
 The [classical reference](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/blob/d22b4ff1fff3c8efa186c55a3df099c583f24c53/docs/evidence/tess-tglc-star-model/box-prefix.md)
 already avoids scanning every sample at each phase. Under its specified
-correlated model, the cached scan took 13.94 versus 134.60 ms, then
-8.26 versus 120.44 ms. These ratios of about 9.65 and 14.57 are
-classical timings on a different bank. They are no quantum timing baseline
-in gate units.
+correlated model, the cached scan took 13.94 versus 134.60 ms, a ratio of
+about 9.65. This is a classical timing on a different bank and no quantum
+timing baseline in gate units. The reference belongs to an unmerged branch.
 
 ## A threshold oracle from flux words
 
@@ -107,11 +103,19 @@ irrelevant global sign.
 ### Results and exact logical cost
 
 The second prediction in fc4bd7859fec passes. All eight basis inputs
-match the independent residual score and return clean work bits. Before
-the inverse, nonzero sums leave dirty work bits. The original control,
-its shifts tested below and a flat series give a uniform output.
+match the independent residual score and return clean work bits. A bank
+for each of the 64 word pairs checks every sum from 0 to 14 against the
+same score. Leaving out the inverse in both rounds leaves dirty workspace
+and lowers the returned probability. The original control,
+its shifts tested below and a flat series give a uniform output. A mark
+that does nothing gives the same uniform output, so the basis inputs and
+the positive control alone show that the mark acts.
 In the corrected example the peak moves from four to five on rotation
 and to three on reversal. A constant template is rejected.
+
+The commits fix the order of the text. The program and its output enter
+together after both predictions, so the history does not show when the
+program first ran.
 
 | Positive fixture component | Logical operations | Single-qubit | CNOT | Toffoli |
 |---|---:|---:|---:|---:|
@@ -130,6 +134,9 @@ Toffolis for c controls at c >= 2, at most two clean scratch bits and
 Hadamard conjugation for controlled Z. Ten simulated bits become twelve
 with that expansion. The simulation executes ideal logical permutations
 and real amplitudes. It does not transpile or estimate device runtime.
+The table counts this construction exactly and is no lower bound. A loader
+that shares address products between the tables needs fewer gates. The
+counts also follow the set bits of the words, so another bank changes them.
 Two rounds use 16 table loads including inverses, 592 of 703 operations.
 The input is compiled from 16 words. Classically one pass over those
 words gives all eight pair sums with eight additions and eight tests
@@ -143,6 +150,8 @@ by the maximally mixed state with probability 0.001 after each logical
 operation, the ideal component has weight 0.999^703. Unitary invariance
 of the mixed component gives address success 0.530992 versus ideal
 0.9453125. This is an analytic noise calculation on the simulated circuit.
+The value depends on the counting unit. The same rate on each of the
+1191 gates of the other three columns gives 0.374159 and ten trials.
 It is neither a local error model nor a hardware forecast. Zero shots
 were taken. Independent repeats with classical verification need two
 ideal or seven noisy trials for at least 99 percent chance of one correct
@@ -150,6 +159,31 @@ return, costing 1406 or 4921 logical operations plus up to two or seven
 pair checks. The verification assumes one hit exists. A null result in
 a finite run cannot certify absence. These probabilities say nothing
 about astrophysical false alarms.
+
+### Two hits look like none
+
+Two rounds suit exactly one hit. With K hits the ideal chance of returning
+any hit is sin squared of five times arcsin(sqrt(K/8)). At K = 2 this is
+1/4, shared by two addresses, so each of the eight addresses has
+probability 1/8. That is the output of a bank without a hit. The runner
+confirms it on a bank whose first two sums are two and three. One round
+returns a hit with certainty at K = 2. A dip wider than one phase bin can
+mark neighboring phases, so a search needs the unknown-count schedule
+described below before a uniform output carries any meaning.
+
+### This circuit is no hardware candidate
+
+At six two-qubit gates per Toffoli, two rounds take 738 x 6 + 26 = 4454
+two-qubit gates before routing, or 2227 per round. The lowest median CZ
+error of the three Heron processors in the
+[retained snapshot](../heron_platform/targets-v2.json) is 0.00190, on
+ibm_kingston. The weight free of gate faults is then 0.0145 after one round
+and 0.00021 after two, so the second round loses signal. Routing and
+decoherence lower both. The circuit also needs 12 qubits, and the
+[routing rule](../../notes/machine-routing.md) simulates 14 or fewer. The simulation
+above is exact, and one classical pass answers the same question. A smaller
+circuit could pass the noise test. It would still fall under the routing rule
+and lose to the classical pass.
 
 ## Beyond this bank
 
@@ -296,16 +330,28 @@ function simulate(a,expected,report=false) {
   run(v,circuit);
   assert(v.slice(8).every(x=>Math.abs(x)<1e-10));
   const p = Array.from(v.slice(0,8),x=>x*x);
-  p.forEach((x,j)=>assert(Math.abs(x-(hits.length?(hits.includes(j)?121:1)/128:1/8))<1e-10));
+  const K = hits.length, any = Math.sin(5*Math.asin(Math.sqrt(K/8)))**2;
+  p.forEach((x,j)=>assert(Math.abs(x-(hits.includes(j)?any/K:(1-any)/(8-K)))<1e-10));
   if(report) {
     const alpha = .999**circuit.length;
     const noisy = alpha*p[hits[0]]+(1-alpha)/8;
-    assert(noisy>1/8 && noisy<p[hits[0]]);
+    assert(Math.abs(noisy-.530992)<1e-6);
+    assert.deepEqual(cost(circuit),{logical:703,single:427,cx:26,ccx:738,aux:2});
+    const dirty = [...forward,...mark,...diffuse];
+    v.fill(0); v[0]=1;
+    run(v,[...init,...dirty,...dirty]);
+    const work = v.slice(8).reduce((s,x)=>s+x*x,0);
+    const kept = v.reduce((s,x,j)=>s+((j&7)===hits[0]?x*x:0),0);
+    assert(work>.5 && kept<p[hits[0]]);
+    console.log("without uncomputation",{work,kept});
     console.log({loads:loads.map(cost),add:cost(add),mark:cost(mark),
       forward:cost(forward),oracle:cost(oracle),diffusion:cost(diffuse),
       total:cost(circuit),p,noisy});
-    for(const probability of [p[hits[0]],noisy]) {
+    const perGate = .999**1191*(p[hits[0]]-1/8)+1/8;
+    assert(Math.abs(perGate-.374159)<1e-6);
+    for(const [probability,expect] of [[p[hits[0]],2],[noisy,7],[perGate,10]]) {
       const trials = Math.ceil(Math.log(.01)/Math.log1p(-probability));
+      assert.equal(trials,expect);
       console.log("99 percent trials, logical gates",trials,trials*circuit.length);
     }
   }
@@ -319,5 +365,13 @@ simulate(y,[4],true);
 simulate([y[7],...y.slice(0,7),y[15],...y.slice(8,15)],[5]);
 simulate(y.map(x=>8-x),[3]);
 simulate(Array(16).fill(4),[]);
+simulate([1,1,5,5,5,5,5,5,1,2,5,5,5,5,4,5],[0,1]);
+for(let k=0;k<64;k++) {
+  const j = k&7, bank = Array(16).fill(4);
+  bank[j] = k&7; bank[j+8] = k>>3;
+  let rest = 64-bank.reduce((s,x)=>s+x);
+  for(let i=0;rest;i++) if((i&7)!==j) {bank[i]+=Math.sign(rest); rest-=Math.sign(rest);}
+  simulate(bank,bank[j]+bank[j+8]<=3?[j]:[]);
+}
 console.log("controls pass");
 ~~~
