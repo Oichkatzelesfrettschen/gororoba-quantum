@@ -27,7 +27,7 @@ Turns in rad, less the turn at rest; the errors are those of the shots. At 109-1
 | 138 in 0 | 0.23 | 0.49 | 0.67 | 0.76 | 0.87 | 0.95 | 1.07 | 1.24 |
 | 138 in 1 | 0.15 | 0.40 | 0.52 | 0.62 | 0.69 | 0.82 | 0.95 | 1.22 |
 
-- **The first gate is not special.** The second adds 0.26 and 0.25 rad, as much as the first or more. The turn of a gate falls from the
+- **The first gate does not stand out.** The second adds 0.26 and 0.25 rad, as much as the first within 2.6 errors. The turn of a gate falls from the
   third on and ends at 0.03 to 0.05.
 - **One effect that recovers at one rate does not fit.** The best such law misses the row and the rests by a chi squared of 67 and 31 for 6 degrees of
   freedom.
@@ -40,8 +40,7 @@ Turns in rad, less the turn at rest; the errors are those of the shots. At 109-1
 
 - **Overlap of gates that follow at once.** If the tail of a gate's pulse reaches into the next gate, a rest that outlasts the tail gives the angle of a gate that stands
   alone. That fits 109-118, where 70 dt do most of it. At 151-138 more is needed: 310 dt add more than 70 dt do.
-- **A coupler that must recover.** With 310 dt behind each gate, seven gates turn 151 by 1.53 and 1.11 rad, where seven first gates would give 1.60 and 1.04, each ± 0.15. But
-  the second gate then has to turn less than the first, and it does not.
+- **A coupler that must recover.** With 310 dt behind each gate, seven gates turn 151 by 1.53 and 1.11 rad, where seven first gates would give 1.60 and 1.04, each ± 0.15. It stays possible, but not with one rate: the second gate would have to turn less than the first, and it turns more by 0.03 ± 0.04 and 0.10 ± 0.04.
 - **Waits that turn the qubit themselves.** A steady shift during the waits is out: 310 dt would add 4.4 times what 70 dt add, and they add 1.6 and 2.0 times
   as much, at 109-118 1.1 times. A shift that fades within about 100 dt and needs several gates before it stays possible at 151-138 with 138 in 0, where one wait behind
   seven cz adds 0.08 rad, 3.7 errors. At 109-118 such a wait adds nothing.
@@ -52,8 +51,8 @@ Turns in rad, less the turn at rest; the errors are those of the shots. At 109-1
 
 ## Two calibrations
 
-Turn by 16 cz less that at rest, in rad, ± 0.02 to 0.04; read after the verdict. The machine was calibrated between the two jobs, last at
-2026-12-29T18:14:02-08:00, three minutes before this one was sent.
+Turn by 16 cz less that at rest, in rad, ± 0.02 to 0.03 each; read after the verdict. The machine was calibrated between the two jobs, last at
+2026-12-29T18:14:02-08:00, less than four minutes before this one was sent.
 
 | Coupler, neighbor in | [2026-12-29](../2026-12-29T205902.175833Z/RESULT.md) | 2026-12-30 |
 |---|---:|---:|
@@ -81,7 +80,8 @@ uneven growth at 151-138 is there under both calibrations.
 | 5. planted angle within 0.05 rad at 151 | holds: 0.010 |
 | 6. 67 with 66 equal, between -0.06 and 0.02 rad | not read: void |
 
-**67 with 66 is void**: 66 keeps its 1 in 0.54 to 0.55 of the shots over 9.2 us, where its stored T1 of 75 us gives 0.88. Beside gates of the other neighbors 151 turns
+**67 with 66 is void**: 66 keeps its 1 in 0.54 to 0.55 of the shots over 9.2 us, where its stored T1 of 75 us gives 0.88. With 66 in 0 the
+star can be read, against the rule: T(16) - 4 T(4) is -0.48 ± 0.08 rad at 67, so its gates do not turn by equal angles either; with 66 in 1 it is 0.01 ± 0.08. Beside gates of the other neighbors 151 turns
 the same within 0.03 rad; 53 turns by 0.17 and 0.11 more after 16.
 
 ## The two conditions

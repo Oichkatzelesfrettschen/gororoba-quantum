@@ -40,7 +40,7 @@ def turned(count: int, rest: int, cz_dt: int, kind: str) -> Weights:
     out: Weights = defaultdict(float, {(kind, count, rest): 1.0, ("row", 0, 0): -1.0})
     time = count * (cz_dt + rest) if kind == "gap" else count * cz_dt + rest
     short, long = family.WAITS
-    part = max(0.0, (time - short) / (long - short))
+    part = min(max(0.0, (time - short) / (long - short)), 1.0)
     for wait, share in ((short, min(time / short, 1.0) * (1 - part)), (long, part)):
         out[("wait", 0, wait)] -= share
         out[("row", 0, 0)] += share
@@ -96,6 +96,12 @@ class State:
         behind = add((1, self.turn(N, family.TRAIL, "after")), (-1, row))
         return {**found, f"{family.TRAIL}_dt_behind_the_last": self.out(self.one["wait_behind_adds"], behind)}
 
+    def bend(self) -> list[float]:
+        """Zero where every gate turns by one angle."""
+        many = rule.MANY
+        weights = add((1, self.turn(many)), (-many / 4, self.turn(4)))
+        return self.out(self.row[many] - many / 4 * self.row[4], weights)
+
     def steps(self) -> dict[str, list[float]]:
         row = {0: 0.0, **self.row}
         found = {}
@@ -104,6 +110,10 @@ class State:
             weights = add((size, self.turn(b)), *([(-size, self.turn(a))] if a else []))
             found[f"{a}-{b}"] = self.out((row[b] - row[a]) * size, weights)
         return found
+
+    def second_less_first(self) -> list[float]:
+        weights = add((1, self.turn(2)), (-2, self.turn(1)))
+        return self.out(self.row[2] - 2 * self.row[1], weights)
 
     def rivals(self) -> dict[str, list[float]]:
         """The turn with 310 dt behind each cz against that of seven first gates, and against seven single waits."""
@@ -191,9 +201,14 @@ def record() -> dict[str, Any]:
         sites[f"{s['center']}-{s['target']}"] = {
             "verdict": s["verdict"],
             "neighbor_in": {
-                b: {"wait_adds": state.rests()}
+                b: {"wait_adds": state.rests(), "turn_16_less_4_times_turn_4": state.bend()}
                 | (
-                    {"a_gate_adds": state.steps(), "rivals_at_310_dt": state.rivals(), "one_rate": state.law()}
+                    {
+                        "a_gate_adds": state.steps(),
+                        "second_gate_less_first": state.second_less_first(),
+                        "rivals_at_310_dt": state.rivals(),
+                        "one_rate": state.law(),
+                    }
                     if s["center"] == 151
                     else {}
                 )

@@ -1,6 +1,6 @@
 # Run checklist
 
-Each question takes yes, no or a number, and asks for something in the code or the record, not in the text of the case. The links lead to the
+Each question takes yes, no, a number or a short list, and asks for something in the code or the record, not in the text of the case. An empty list is an answer; a missing one is a fault. The links lead to the
 [lessons](run-lessons.md) that stand behind them.
 
 ## Before a send
@@ -55,7 +55,7 @@ Each question takes yes, no or a number, and asks for something in the code or t
 
 [Classical searches](run-lessons.md#lessons-of-classical-searches-that-carry-over)
 
-- Does code refuse to open the targets before the prediction is committed?
+- Does code refuse to open the targets before the prediction, the null draws, the exclusion flags and the code itself are committed?
 - How many readings are independent?
 
 ## Before a speedup

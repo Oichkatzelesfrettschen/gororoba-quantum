@@ -139,3 +139,15 @@ It recomputed every number from the counts, drew 4,000 bootstrap jobs and asked 
 | The played schedule was not read for 138 | read; nothing differs |
 | Rounding, and the T1 of 66 | fixed |
 | 28 circuits, an echo in the waits and short gaps, would separate the rivals | taken as the next check |
+
+## opencode, DeepSeek V4.1 Flash high, on the head of the pull request (126a49aa6)
+
+It recomputes the numbers, changes one retained number under each new gate and finds that all gates fail, as they should.
+
+| Finding | Disposition |
+|---|---|
+| **The result excludes a coupler that recovers; the second gate exceeds the first by only 0.7 and 2.6 errors, and the claim leaves it possible** | fixed: it stays possible, but not with one rate; the difference and its error are in the record |
+| Two lines of the lessons guide cite a record that does not hold 33 dt, 1106 dt or the feed-forward streams | the raw schedules are cited |
+| A question of the checklist leaves out nulls and code, and some ask for a list and not for a number | fixed |
+| The share of the long wait is not bounded above 2310 dt | bounded; no number changes |
+| Error range and "three minutes" | fixed |
