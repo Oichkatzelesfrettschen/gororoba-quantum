@@ -32,6 +32,8 @@ def synthetic(effect: float, common: bool = False) -> dict[str, dict[str, k.Bits
             bits = np.full(k.SHOTS, 63 * int(b), dtype=np.uint8)
         else:
             phase = -0.14 * int(d) + (effect if d == "16" and (i == "0" or common) else 0)
+            if d == "0" and name.startswith("copy1-"):
+                phase = math.pi / 2
             mean = (-1) ** int(p) * 0.86 * (math.cos if a == "x" else math.sin)(phase) - 0.066
             count = round(k.SHOTS * (1 - mean) / 2)
             bits = ((np.arange(k.SHOTS) * count % k.SHOTS) < count).astype(np.uint8)
@@ -71,7 +73,7 @@ def test_precision() -> None:
     expect(math.isinf(k.bound(0.001)))
     sufficient = k.bound(0.85 - k.disk(0.025) - k.disk(0.1)) + k.bound(0.85, 0.1)
     expect(0.2861 < sufficient < 0.2862)
-    expect(k.bound(0.65 - k.disk(0.025) - k.disk(0.1)) + k.bound(0.65, 0.1) > 0.344)
+    expect(0.3870 < k.bound(0.65 - k.disk(0.025) - k.disk(0.1)) + k.bound(0.65, 0.1) < 0.3872)
     table = dict.fromkeys(k.ORDER, 2e-6)
     f.paired(table)
     table[k.ORDER[1]] += 4e-9
@@ -83,6 +85,10 @@ def test_budget_and_screen(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(f.live, "_instance_hash", lambda _: "scope")
     usage = dict(usage_remaining_seconds=85, instance_id="test", usage_limit_seconds=600, usage_limit_reached=False)
     svc = NS(usage=lambda: usage, active_instance=lambda: "test", jobs=lambda **kw: [])
+    svc.instances = lambda: [dict(crn="test", plan="premium")]
+    with pytest.raises(Refusal, match="entitlement"):
+        f.quota(svc, "scope", 85)
+    svc.instances = lambda: [dict(crn="test", plan="open")]
     expect(f.quota(svc, "scope", 85) == 85)
     usage["usage_remaining_seconds"] = 84
     with pytest.raises(Refusal):
@@ -132,6 +138,26 @@ def test_attempt_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     expect(len(calls) == 1)
 
 
+def timing(name: str) -> dict[str, Any]:
+    ticks = 17 * int(name.split("-")[2])
+    pulses = "\n".join(f"main,sx_{w},Qubit {w},{t},8,play" for w, *_ in k.PATHS for t in (1139, 1147 + ticks))
+    return dict(circuit_duration=1900 + ticks, timing=pulses)
+
+
+def options(run: Path) -> dict[str, Any]:
+    return dict(
+        default_shots=k.SHOTS,
+        max_execution_time=f.LIMIT,
+        environment=dict(job_tags=f.tags(run.name)),
+        execution=dict(
+            rep_delay=f.DELAY, init_qubits=True, stretch_values=False, scheduler_timing=True, meas_type="classified"
+        ),
+        twirling=dict(enable_gates=False, enable_measure=False),
+        dynamical_decoupling=dict(enable=False),
+        experimental={},
+    )
+
+
 def test_archive_replay(tmp_path: Path) -> None:
     from qiskit.primitives import BitArray, DataBin, PrimitiveResult, SamplerPubResult
 
@@ -143,13 +169,11 @@ def test_archive_replay(tmp_path: Path) -> None:
         timestamps=dict(created=stamps[0], running=stamps[1], finished=stamps[4]),
         usage=dict(status="complete", qpu_charge_time_seconds=15),
     )
-    meta = dict(executor=dict(chunk_timing=[chunk]), shots=k.SHOTS, options={})
+    meta = dict(executor=dict(chunk_timing=[chunk]), shots=k.SHOTS, options=options(tmp_path))
     pubs = []
     for name, regs in synthetic(-0.344).items():
         bits = DataBin(**{reg: BitArray(values[:, None], 6) for reg, values in regs.items()})
-        item = dict(
-            circuit_metadata=dict(occurrence=name), compilation=dict(scheduler_timing=dict(circuit_duration=640))
-        )
+        item = dict(circuit_metadata=dict(occurrence=name), compilation=dict(scheduler_timing=timing(name)))
         pubs.append(SamplerPubResult(bits, metadata=item))
     ident = "a" * 20
     raw = f.live.write_raw_result(tmp_path, ident, NS(metrics=lambda: metrics), PrimitiveResult(pubs, meta), k.ORDER)
@@ -160,7 +184,7 @@ def test_archive_replay(tmp_path: Path) -> None:
         charge=15,
         metrics="job_metrics.json",
         metrics_sha256=f.ks.sha((folder / "job_metrics.json").read_bytes()),
-        options_sha256=f.ks.sha(b"{}"),
+        options_sha256=f.ks.sha(json.dumps(options(tmp_path), sort_keys=True).encode()),
     )
     expect(f.receipt_data(tmp_path, entry, calibration)["status"] == "negative")
     first = folder / "pub_00.json"
@@ -173,3 +197,67 @@ def test_archive_replay(tmp_path: Path) -> None:
     with pytest.raises(Refusal, match="chunk"):
         f.verify_times(metrics, meta, calibration, 15)
     expect(k.analyze(synthetic(math.pi - 0.01))["status"] == "unresolved")
+
+
+def test_scientific_controls() -> None:
+    from scipy.stats import binom
+
+    n = k.SHOTS
+    cutoff = math.ceil(n * k.disk(k.ALPHA) / math.sqrt(2))
+    expect(2 * binom.sf(n + cutoff - 1, 2 * n, 0.5) < k.ALPHA / 16)
+    expect(2 * binom.sf(math.ceil((n + cutoff) / 2) - 1, n, 0.5) > k.ALPHA / 16)
+    data = synthetic(-0.344)
+    for name, row in data.items():
+        if "-read-" not in name:
+            row[k.REGS[0]] = row[k.REGS[0]] * np.uint8(63)
+    expect(k.analyze(data)["status"] == "negative")
+    name = k.ORDER[0]
+    data[name][k.REGS[0]][: n - k.MINIMUM] = 1
+    expect(k.analyze(data)["status"] == "negative")
+    data[name][k.REGS[0]][n - k.MINIMUM] = 1
+    expect(k.analyze(data)["status"] == "withheld")
+    data = synthetic(-0.344)
+    for name in k.ORDER:
+        if name.startswith("copy1-scan-0-") and "-y-" in name:
+            data[name][k.REGS[0]] ^= 1
+    expect(k.analyze(data)["status"] == "withheld")
+    data = synthetic(-0.344)
+    data[k.ORDER[1]][k.REGS[2]] = np.repeat(np.array([0, 1], np.uint8), n // 2)
+    expect(k.analyze(data)["status"] == "withheld")
+    other = synthetic(-1.3)
+    expect(
+        k.analyze({key: (data if key.startswith("copy1") else other)[key] for key in data})["status"] == "unresolved"
+    )
+
+
+def test_order_drift() -> None:
+    data = synthetic(0)
+    for j, name in enumerate(k.ORDER):
+        if "-read-" in name:
+            continue
+        peer = k.ORDER.index(name[:-1] + str(1 - int(name[-1])))
+        expect(abs(peer - j) == 1 and (peer > j) == (int(name[-1]) == int(name[4])))
+        count = int(data[name][k.REGS[0]].sum()) + round((j - 21.5) * 0.0015 * k.SHOTS)
+        data[name][k.REGS[0]] = ((np.arange(k.SHOTS) * count % k.SHOTS) < count).astype(np.uint8)
+    expect(k.analyze(data)["status"] == "unresolved")
+
+
+def test_binding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bank = k.archive()
+    (tmp_path / "reference.qpy").write_bytes(bank)
+    payload = json.dumps(dict(state="planned", binding=f.POLICY)).encode()
+    (tmp_path / "record.json").write_bytes(payload)
+    h = f.ks.sha(payload)
+    f.approved(tmp_path, h, f.POLICY)
+    with pytest.raises(Refusal):
+        f.approved(tmp_path, h, dict(f.POLICY, shots=1))
+    with pytest.raises(Refusal):
+        f.approved(tmp_path, "a" * 64, f.POLICY)
+    f.live.consume_approval(tmp_path, "run")
+    with pytest.raises(Refusal):
+        f.approved(tmp_path, h, f.POLICY)
+    monkeypatch.setattr(f.ks, "held_lock", lambda: tmp_path)
+    (tmp_path / f.MARKER).write_text(json.dumps(dict(reviewed=h)))
+    (tmp_path / "record.json").write_text(json.dumps(dict(reviewed="f" * 64)))
+    with pytest.raises(Refusal, match="reservation"):
+        f.recover(tmp_path)

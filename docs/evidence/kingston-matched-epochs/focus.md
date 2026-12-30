@@ -9,9 +9,13 @@ The experiment cannot measure persistence across calibrations.
 ## Circuit and observable
 
 [The generator](../../../gororoba_quantum/kingston_contrast.py) fixes 44
-programs. Each copy places opposite polarities symmetrically in the
+programs. Each copy places opposite polarities adjacently in the
 manifest and brackets the scans with all-zero and all-one preparations.
-The second copy reverses setting groups and swaps the first quadrature.
+The second copy reverses setting groups, quadrature order and polarity
+order. Under execution in manifest order a linear additive drift
+contributes opposite offsets to corresponding vector components.
+The phase function is nonlinear. Other orderings and nonlinear drift
+remain possible.
 Each CZ lasts 17 ticks of 4 ns. Both wires wait for that duration in
 the comparison arm. A baseline and four nonzero settings each take
 four readings. The six-bit registers use little-endian bit numbering.
@@ -26,8 +30,14 @@ reversed frequency. A stable additive offset cancels. Write φ for the
 argument of their complex combination X + iY. For each family compute
 φ(16) − 4φ(4) + 3φ(0). Subtract the wait residual from the active
 residual and wrap to a principal angle R. The shared baseline cancels.
+At depth zero the first copy prepares +X and the second adds a known
+π/2 rotation to prepare +Y. Require the corresponding measured primary
+component to exceed .5 in each copy. Remove that known turn before
+reporting the separate descriptive residuals.
 Both families may have distinct constant slopes and still give zero.
-A nonzero R can arise from unequal intercepts, a stationary tilted
+A boundary offset of +.10 rad on all nonzero CZ depths gives R = −.30
+rad even with linear phase accumulation. A nonzero R can also arise
+from a stationary tilted
 rotation, changing offsets, axis gain or drift. A zero can hide whole
 turns. These depths cannot identify the sign of a per-gate rotation.
 An active residual alone cannot predict R.
@@ -36,7 +46,8 @@ An active residual alone cannot predict R.
 
 Assume independent Bernoulli trials with a fixed mean per program
 within each copy. At n = 12,288 per polarity the difference of two
-proportions has two-sided Hoeffding tail ≤ 2 exp(−nt²).
+proportions sums 2n independent terms, each of range 1/n. Their squared
+ranges sum to 2/n. The two-sided Hoeffding tail is ≤ 2 exp(−nt²).
 With ε = 0.025 per copy, apply that bound to eight coordinates at
 t = D/√2 where D = √(2 log(32/ε)/n). The failure probability for the
 four complex error disks is ≤ ε/2. Let m be the smallest measured
@@ -108,6 +119,19 @@ least 85 seconds on the default Open Plan and an empty pending queue.
 A reservation blocks another default-account send on the same host
 until verified settlement. Manual reconciliation follows an ambiguous
 send. The lock cannot exclude another host. Preserve the raw archive,
-job identity, actual charge and timestamps. A single executor chunk
+job identity, actual charge and timestamps. The scheduler must place the two SX pulses on every observed wire
+8 + 17d ticks apart and reproduce the 17d duration increment. The
+chunk must cover the repetition and train times. Its wall clock can
+exceed the system execution limit. A single executor chunk
 and the occurrence labels identify returned items by contract.
 They do not give per-program physical timestamps.
+
+
+For a collection timeout, preserve the reservation and run
+`sh scripts/approved_run.sh -- --recover-focus "$ABSOLUTE_RUN"`
+from the reviewed checkout. Recovery takes the same lock, requires
+one job with exactly the recovery tags and checks the full receipt
+before settlement. It cannot dispatch. Missing, duplicate or ambiguous
+jobs and unmatched account debits require manual reconciliation.
+Never repeat the original send. A rolling credit can prevent automatic
+settlement even after a successful job.

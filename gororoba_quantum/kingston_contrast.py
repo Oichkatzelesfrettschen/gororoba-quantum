@@ -16,7 +16,7 @@ WIDTH = 44
 PATHS = ((67, 66, 68, 57, 65, 69), (109, 108, 110, 118, 107, 111), (53, 39, 54, 52, 33, 55))
 REGS = tuple(f"g0_r{i}_c" for i in range(3))
 BASE = ((4, 0), (4, 1), (16, 0), (16, 1), (0, 0))
-DIGEST = "1cfd80f71e2a411e7cab07cc51a4e57766ac6d0f9cfd793b61b09380429c0102"
+DIGEST = "127f9adfd5081dfa105a10e607173e6196c69217229876d6505f3f18f4a2ff72"
 ALPHA = 0.025
 MINIMUM = math.ceil(0.90 * SHOTS)
 SPLIT = math.sqrt(2 * math.log(2 * 120 / 0.001) / SHOTS)
@@ -26,9 +26,8 @@ Bits = np.ndarray[Any, np.dtype[np.uint8]]
 def names(copy: int) -> list[str]:
     order = BASE if copy == 0 else BASE[::-1]
     settings = [(d, i, a) for a in ("yx" if copy else "xy") for d, i in order]
-    half = [f"scan-{d}-0-{i}-0-{a}-{(j + copy) % 2}" for j, (d, i, a) in enumerate(settings)]
-    reverse = [s[:-1] + str(1 - int(s[-1])) for s in reversed(half)]
-    return [f"scan-0-0-0-{copy}-read-0", *half, *reverse, f"scan-0-0-0-{1 - copy}-read-0"]
+    scans = [f"scan-{d}-0-{i}-0-{a}-{p}" for d, i, a in settings for p in (copy, 1 - copy)]
+    return [f"scan-0-0-0-{copy}-read-0", *scans, f"scan-0-0-0-{1 - copy}-read-0"]
 
 
 ORDER = [f"copy{c}-{k}" for c in (0, 1) for k in names(c)]
@@ -61,7 +60,8 @@ def construct(name: str) -> Any:
                 else:
                     q.cz(a, b)
             q.barrier(path)
-            q.rz(int(polarity) * math.pi - (math.pi / 2 if axis == "y" else 0), a)
+            control = math.pi / 2 if depth == "0" and name.startswith("copy1-") else 0.0
+            q.rz(control + int(polarity) * math.pi - (math.pi / 2 if axis == "y" else 0), a)
             turn(a)
         q.barrier(path)
         q.measure(path, reg)
@@ -94,7 +94,7 @@ def bound(minimum: float, epsilon: float = ALPHA) -> float:
     return math.sqrt(34 * math.log(4 / epsilon) / SHOTS) / minimum + 10 * (-math.log1p(-ratio) - ratio)
 
 
-def read_copy(rows: dict[str, Bits]) -> dict[str, Any]:
+def read_copy(rows: dict[str, Bits], copy: int) -> dict[str, Any]:
     require(rows.keys() == set(names(0)), "copy membership")
     require(all(b.shape == (SHOTS,) and b.dtype == np.uint8 and b.max() < 64 for b in rows.values()), "bitstrings")
     correct: list[int] = []
@@ -113,12 +113,14 @@ def read_copy(rows: dict[str, Bits]) -> dict[str, Any]:
     lower = min(map(abs, vectors[:4])) - disk(ALPHA)
     limit = bound(lower)
     theta = list(map(cmath.phase, vectors))
+    theta[4] -= copy * math.pi / 2
     raw = theta[2] - 4 * theta[0]
     idle = theta[3] - 4 * theta[1]
     test = math.remainder(raw - idle, math.tau)
     stable = max(map(abs, shifts)) <= SPLIT
     return dict(
         rad=test,
+        reference=(vectors[4].real, vectors[4].imag)[copy],
         active=math.remainder(raw + 3 * theta[4], math.tau),
         idle=math.remainder(idle + 3 * theta[4], math.tau),
         vectors=[[z.real, z.imag] for z in vectors],
@@ -133,10 +135,10 @@ def read_copy(rows: dict[str, Bits]) -> dict[str, Any]:
 
 def analyze(data: dict[str, dict[str, Bits]]) -> dict[str, Any]:
     require(list(data) == ORDER and all(r.keys() == set(REGS) for r in data.values()), "program or register identity")
-    paths = {reg: [read_copy({k: data[f"copy{c}-{k}"][reg] for k in names(c)}) for c in (0, 1)] for reg in REGS}
+    paths = {reg: [read_copy({k: data[f"copy{c}-{k}"][reg] for k in names(c)}, c) for c in (0, 1)] for reg in REGS}
     a, b = paths[REGS[0]]
     status = "unresolved"
-    if not all(r["quality"] for pair in paths.values() for r in pair):
+    if min(a["reference"], b["reference"]) <= 0.5 or not all(r["quality"] for pair in paths.values() for r in pair):
         status = "withheld"
     elif (
         a["support"]

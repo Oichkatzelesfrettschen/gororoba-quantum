@@ -72,6 +72,13 @@ case $locked in
 1) echo "approved_run: another runner holds this account's submit lock; nothing sent"; exit 6 ;;
 *) echo "approved_run: flock failed (exit $locked); nothing sent"; exit 1 ;;
 esac
+if [ "$1" = --recover-focus ]; then
+    [ "$#" = 2 ] && [ -z "${GOROROBA_IBM_ACCOUNT:-}" ] || usage
+    case "$2" in /*) ;; *) usage ;; esac
+    . ./packaging/kingston-client.conf
+    RUN=$2 "$PYTHON" -B -W error gororoba_quantum/kingston_focus.py --recover-focus
+    exit 0
+fi
 if [ -z "${GOROROBA_IBM_ACCOUNT:-}" ] && { [ -e "$lock_dir/ibm-kingston-reserved.json" ] || [ -L "$lock_dir/ibm-kingston-reserved.json" ]; }; then
     echo "approved_run: reconcile the outstanding Kingston reservation before any further send"
     exit 6

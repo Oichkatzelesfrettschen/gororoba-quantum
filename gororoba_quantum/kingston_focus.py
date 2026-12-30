@@ -54,6 +54,8 @@ def current(calibration: str) -> None:
 def quota(service: Any, instance: str, minimum: int) -> float:
     require(service.jobs(limit=1, pending=True, instance=service.active_instance()) == [], "pending job")
     u = service.usage()
+    plans = [i["plan"] for i in service.instances() if i["crn"] == service.active_instance()]
+    require(plans == ["open"], "Open Plan entitlement")
     require(
         live._instance_hash(service) == instance
         and u["instance_id"] == service.active_instance()
@@ -99,7 +101,13 @@ def snapshot(service: Any, circuits: list[Any]) -> tuple[Any, dict[str, Any]]:
     require(snap.operational and snap.status_msg == "active" and backend.name == BACKEND, "unavailable")
     require(
         math.isclose(target.dt, 4e-9)
-        and all(math.isclose(target["cz"][path[:2]].duration, 68e-9) for path in kc.PATHS),
+        and 17 % target.granularity == 0
+        and 17 >= target.min_length
+        and all(
+            math.isclose(target["cz"][path[:2]].duration, 68e-9)
+            and math.isclose(target["sx"][(path[0],)].duration, 32e-9)
+            for path in kc.PATHS
+        ),
         "gate clock",
     )
     ceiling = getattr(backend.configuration(), "max_experiments", None)
@@ -170,6 +178,19 @@ def decode(item_pair: tuple[int, str], *, folder: Path, hashes: dict[str, str]) 
     require(row["pub_index"] == i and row["pub_name"] == name and set(row["registers"]) == set(kc.REGS), "raw order")
     duration = row["metadata"]["compilation"]["scheduler_timing"]["circuit_duration"]
     require(type(duration) is int and duration > 0, "scheduler timing")
+    timing = row["metadata"]["compilation"]["scheduler_timing"]
+    if "-read-" not in name:
+        depth = int(name.split("-")[2])
+        for wire, *_ in kc.PATHS:
+            pulses = [
+                int(fields[3])
+                for line in timing["timing"].splitlines()
+                if len(fields := line.split(",")) == 6
+                and fields[1:3] == [f"sx_{wire}", f"Qubit {wire}"]
+                and fields[5] == "play"
+                and fields[4] == "8"
+            ]
+            require(len(pulses) == 2 and pulses[1] - pulses[0] == 8 + 17 * depth, "local pulse spacing")
     require(row["metadata"]["circuit_metadata"] == {"occurrence": name}, "occurrence")
     values: dict[str, kc.Bits] = {}
     for reg, item in row["registers"].items():
@@ -194,9 +215,21 @@ def receipt_data(run: Path, entry: dict[str, Any], calibration: str) -> dict[str
 
     hashes = entry["raw"]["files"]
     require(entry["raw"]["directory"] == f"raw/{ident}", "raw directory")
+    require(all(not (folder / file).is_symlink() for file in ("index.json", "acquisition-index.json")), "index path")
+    require(
+        set(hashes) == {"result_metadata.json", *(f"pub_{i:02d}.json" for i in range(kc.WIDTH))}, "archive coverage"
+    )
     require(json.loads((folder / "acquisition-index.json").read_bytes()) == dict(job_id=ident, files=hashes), "index")
     latest = entry["metrics"]
     require(re.fullmatch(r"job_metrics(?:[.][0-9]+)?[.]json", latest), "metrics filename")
+    index = json.loads((folder / "index.json").read_bytes())
+    require(
+        index["job_id"] == ident
+        and index["files"] == hashes
+        and index["metrics_latest"] == latest
+        and dict(zip(index["metrics"], index["metrics_sha256"], strict=True))[latest] == entry["metrics_sha256"],
+        "latest metrics",
+    )
     metrics = read_raw(folder, latest, entry["metrics_sha256"])
     meta = read_raw(folder, "result_metadata.json", hashes["result_metadata.json"])
     require(
@@ -204,11 +237,34 @@ def receipt_data(run: Path, entry: dict[str, Any], calibration: str) -> dict[str
         and ks.sha(json.dumps(meta["options"], sort_keys=True).encode()) == entry["options_sha256"],
         "settings",
     )
+    opts = meta["options"]
+    ex = opts["execution"]
+    require(
+        opts["default_shots"] == kc.SHOTS
+        and opts["max_execution_time"] == LIMIT
+        and opts["environment"]["job_tags"] == tags(run.name)
+        and ex["rep_delay"] == DELAY
+        and ex["scheduler_timing"] is True
+        and ex["init_qubits"] is True
+        and ex["stretch_values"] is False
+        and ex["meas_type"] == "classified"
+        and opts["twirling"]["enable_gates"] is False
+        and opts["twirling"]["enable_measure"] is False
+        and opts["dynamical_decoupling"]["enable"] is False
+        and not opts["experimental"],
+        "archived execution policy",
+    )
     verify_times(metrics, meta, calibration, entry["charge"])
     rows = parallel.ordered_map(partial(decode, folder=folder, hashes=hashes), list(enumerate(kc.ORDER)))
     data = {name: values for name, _, values in rows}
     times = {name: duration for name, duration, _ in rows}
     paired(times)
+    for name, duration in times.items():
+        parts = name.split("-")
+        if parts[6] != "read":
+            depth = int(parts[2])
+            parts[2] = parts[4] = "0"
+            require(duration - times["-".join(parts)] == depth * 17, "scheduled depth")
     return kc.analyze(data)
 
 
@@ -216,7 +272,7 @@ def verify_times(metrics: dict[str, Any], meta: dict[str, Any], calibration: str
     usage = metrics["usage"]
     require(
         usage["status"] == "complete"
-        and type(usage["qpu_charge_time_seconds"]) is int
+        and type(usage["qpu_charge_time_seconds"]) in (int, float)
         and usage["qpu_charge_time_seconds"] == charge
         and 1 <= charge <= LIMIT,
         "settlement",
@@ -230,7 +286,8 @@ def verify_times(metrics: dict[str, Any], meta: dict[str, Any], calibration: str
     require(
         origin <= created <= running <= start < stop <= finished
         and (finished - origin).total_seconds() <= 7200
-        and kc.WIDTH * kc.SHOTS * DELAY <= (stop - start).total_seconds() <= LIMIT
+        and (kc.WIDTH * DELAY + 68e-9 * sum(int(n.split("-")[2]) for n in kc.ORDER)) * kc.SHOTS
+        <= (stop - start).total_seconds()
         and charge <= math.ceil((finished - running).total_seconds()),
         "execution clock",
     )
@@ -401,7 +458,17 @@ def execute(args: argparse.Namespace, service: Any, run: Path, r: dict[str, Any]
     require(re.fullmatch("[a-z0-9]{20}", ident), "job identity")
     r["submission"]["job_id"] = ident
     live.write_json(run, r)
-    collect(service, run, r, circuits)
+    finish(service, run, r, circuits)
+
+
+def finish(service: Any, run: Path, r: dict[str, Any], circuits: list[Any]) -> None:
+    locks = ks.held_lock()
+    try:
+        collect(service, run, r, circuits)
+    except Exception as exc:
+        r.setdefault("collection_failures", []).append(type(exc).__name__)
+        live.write_json(run, r)
+        raise
     r["submission"]["complete"] = True
     r["state"] = "submitted"
     live.write_json(run, r)
@@ -413,9 +480,62 @@ def execute(args: argparse.Namespace, service: Any, run: Path, r: dict[str, Any]
     )
 
 
+def recover(run: Path) -> None:
+    """Recollect one identified attempt without constructing a sampler."""
+    from qiskit import qpy
+
+    locks = ks.held_lock()
+    marker = locks / MARKER
+    require(run.is_absolute() and not run.is_symlink() and not marker.is_symlink(), "recovery path")
+    held = json.loads(marker.read_bytes())
+    r = json.loads((run / "record.json").read_bytes())
+    digest = r["reviewed"]
+    require(
+        re.fullmatch("[a-f0-9]{64}", digest)
+        and held["reviewed"] == digest
+        and held["tags"] == r["tags"] == tags(run.name)
+        and held["reserved"] == LIMIT
+        and held["run"] == r["started"] == run.name
+        and json.loads((locks / f"kingston-{digest}.json").read_bytes())["run"] == run.name,
+        "reservation mismatch",
+    )
+    if r["state"] == "submitted":
+        release(run)
+        return
+    require(
+        r["state"] == "attempting"
+        and r["submission"]["complete"] is False
+        and r["binding"]["source"] == sources()
+        and r["binding"]["policy"] == POLICY
+        and r["binding"]["versions"] == ks.client_versions(),
+        "recovery binding",
+    )
+    data = (run / "reference.qpy").read_bytes()
+    require(ks.sha(data) == kc.DIGEST, "recovery bank")
+    circuits = qpy.load(io.BytesIO(data))
+    for q in circuits:
+        q.metadata = {"occurrence": q.name}
+    service = ks.ibm_account.open_service()
+    service.backends()
+    require(live._instance_hash(service) == r["binding"]["target"]["instance"], "recovery instance")
+    matches = service.jobs(limit=2, job_tags=r["tags"], instance=service.active_instance())
+    require(len(matches) == 1 and sorted(matches[0].tags) == sorted(r["tags"]), "ambiguous recovery")
+    ident = matches[0].job_id()
+    require(re.fullmatch("[a-z0-9]{20}", ident) and r["submission"].get("job_id", ident) == ident, "recovery identity")
+    r["submission"]["job_id"] = ident
+    live.write_json(run, r)
+    finish(service, run, r, circuits)
+    release(run)
+
+
 def main() -> None:
     from qiskit import qpy
 
+    for line in (ks.ROOT / "packaging/kingston-client.conf").read_text().splitlines():
+        if line.startswith("export "):
+            for setting in line.split()[1:]:
+                key, value = setting.split("=", 1)
+                require(os.environ.get(key) == value, "client thread configuration")
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--kingston-focus", action="store_true", required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -475,7 +595,9 @@ def main() -> None:
 if __name__ == "__main__":
     logging.disable(logging.CRITICAL)
     try:
-        if sys.argv[1:] == ["--check-case"]:
+        if sys.argv[1:] == ["--recover-focus"]:
+            recover(Path(os.environ["RUN"]))
+        elif sys.argv[1:] == ["--check-case"]:
             check(Path(os.environ["RUN"]))
         elif sys.argv[1:] == ["--release-settled"]:
             release(Path(os.environ["RUN"]))
