@@ -32,12 +32,20 @@ It runs neither mypy nor pytest.
 | Finding | Disposition |
 |---|---|
 | The claim "no changed file is bound by sha256" is false for the three files cited by open plans | Accepted for the wording; the pull request names them. `scripts/plan_tracker.py check` passes with and without `--base`. |
-| Five values typed `dict[str, Any]` might take `dict[str, object]` | No change. The first reader measured errors under both versions for two of the five; two more index the value, and the last receives `dict[str, Any]`. |
+| Five values typed `dict[str, Any]` might take `dict[str, object]` | No change. Measured under both versions, `object` fails in `ghost_event_scale.py`, `test_spectra_record_types.py` and `test_a5_monomial_certificate_qi.py`; the two values of `wheel_zero_divisors.py` are indexed by the code after them. |
 | Rounded rows become Python floats in `test_ascella_compilation_design.py` | No change. The test compares the size of a set of finite values. |
 
 ## Checks
 
 - `sh ci/pr_checks.sh types` under both versions: no issue in 1948 files.
 - `sh ci/pr_checks.sh lint`: clean.
-- `test_builder_regenerates_the_retained_case` fails on `main` and here
-  with the same message; no other touched test fails.
+- 19 test files that hold or import a changed module, on 2c4aed329 without
+  the audit marker: 409 passed, 3 skipped, 1 expected failure.
+- `test_builder_regenerates_the_retained_case`, an audit test, fails on
+  `main` and on 44ed75801 with the same message.
+
+## Advisor
+
+The Advisor reads 2c4aed329 and names two gaps, both closed above: no test
+had run after the three repairs, and one `object` disposition was not
+measured.
