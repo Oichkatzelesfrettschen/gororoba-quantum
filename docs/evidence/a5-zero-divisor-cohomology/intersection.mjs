@@ -47,6 +47,36 @@ function exact() {
   check.equal(new Set(images.map(row=>row.findIndex(([a,b])=>a||b))).size,11);
 }
 
+// Fraction-free elimination over Z[i] on a frame in its stated row order.
+function determinant(rows) {
+  const m=rows.map(row=>{
+    const v=Array.from({length:24},()=>[0n,0n]);
+    for(const [a,b,t] of row) v[t]=[v[t][0]+BigInt(a),v[t][1]+BigInt(b)];
+    return v;
+  });
+  const times=([a,b],[c,d])=>[a*c-b*d,a*d+b*c];
+  let previous=[1n,0n], flip=1n;
+  for(let k=0;k<23;k++) {
+    const pivot=m.findIndex((r,t)=>t>=k && (r[k][0] || r[k][1]));
+    check(pivot>=0);
+    if(pivot!==k) {
+      [m[k],m[pivot]]=[m[pivot],m[k]];
+      flip=-flip;
+    }
+    const [c,d]=previous, norm=c*c+d*d;
+    for(let t=k+1;t<24;t++) for(let u=k+1;u<24;u++) {
+      const [a,b]=times(m[k][k],m[t][u]), [e,f]=times(m[t][k],m[k][u]);
+      const top=times([a-e,b-f],[c,-d]);
+      m[t][u]=top.map(x=>{
+        check.equal(x%norm,0n);
+        return x/norm;
+      });
+    }
+    previous=m[k][k];
+  }
+  return m[23][23].map(x=>flip*x);
+}
+
 function test([q,i]) {
   const F=range(q), mod=x=>(x%q+q)%q;
   check.equal(mod(i*i),q-1);
@@ -120,6 +150,8 @@ function test([q,i]) {
 if(!isMainThread) parentPort.postMessage(test(workerData));
 else {
   exact();
+  check.deepEqual(determinant([...X.slice(0,15),...L]),[0n,512n]);
+  check.deepEqual(determinant([...Y,...K]),[0n,-32n]);
   console.log("p i left right mutant lost union-derived");
   const start=job=>new Promise((resolve,reject)=>{
     const worker=new Worker(new URL(import.meta.url),{workerData:job});

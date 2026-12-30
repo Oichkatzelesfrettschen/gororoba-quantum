@@ -35,6 +35,11 @@ of LINEAR20 (permutation and nonzero factors). The four S20 entries
 Thus either restriction cuts out exactly the common span inside its
 own linear space. Conjugation gives N+.
 
+The two 24 by 24 frames that the replay inverts, the first fifteen forms
+of MAP20 with LINEAR20 and the forms of MAP30 with LINEAR30, have
+determinants 512i and −32i over Z[i], of norms 2^18 and 2^10. Both are
+invertible over Z[i,1/2], hence at every odd prime with a root of −1.
+
 The two symplectic pairs have the same multiplier −2i under D.
 Consequently a wedge a∧c with c perpendicular to a goes to the allowed
 wedge Da∧(Dc/2), compatibly with the symmetric direction. The inverse

@@ -72,6 +72,10 @@ is independent of this argument.
 ## W8 section and replay
 
 The [prediction](gram-predictions.md) restricts u,v to imaginary quaternions.
+The support lies on the units 1, 2, 3 and 9, 10, 11. An entry of C_z at
+(a,b) is a signed z at a XOR b, and XOR with a support index keeps the
+bit of value four. So C_z is block diagonal between the units
+{1,2,3,8,9,10,11}, the imaginary octonions, and {4,5,6,7,12,13,14,15}.
 Over an algebraic closure the block on imaginary octonions has rank four
 for nonzero z with U=0. Indeed z is null, so left multiplication squares to zero
 and has rank four by anticommuting with a vector pairing nontrivially with z
@@ -82,8 +86,11 @@ loses nothing since no nonzero scalar lies in the kernel. On the other
 eight coordinates, written as two quaternion coefficients b,d of the
 extra octonion unit, doubling gives (bu−dv,−du−bv). Taking sum and
 difference with i splits this into right multiplications by u±iv, up to
-order. Each nonzero multiplier is null, hence rank two on the matrix
-algebra of split quaternions. For U≠0 the octonion
+order. Both multipliers are null, since (u±iv)²=V−U∓2iW vanishes on W8.
+A nonzero null multiplier has rank two on the matrix algebra of split
+quaternions. For U≠0 both multipliers are nonzero, since v=±iu gives
+V=−U against V=U≠0 in odd characteristic. The two blocks therefore add
+rank four to the octonion block. For U≠0 the octonion
 block has norm 2U and its imaginary block has rank six by the cross
 product square identity z×(z×w)=(z·w)z−Qw.
 
