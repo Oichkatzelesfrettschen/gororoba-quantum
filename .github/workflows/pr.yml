@@ -76,6 +76,9 @@ jobs:
       - name: Reproduction seeds only shrink against main
         if: github.event_name != 'push'
         run: '"$PYTHON" -B ci/seed_provenance.py --shrink'
+      # Rows bound to a retained record are evaluated in full.yml: this checkout holds no record.
+      - name: Each seed sum has its row
+        run: '"$PYTHON" -B ci/seed_sums.py --check --no-records'
       # mypy rechecks the modules that differ from the cache of the last push to main. A cold run in one process took
       # 82 to 133 s, so it uses the runner's four cores.
       - name: Restore the mypy cache of main
