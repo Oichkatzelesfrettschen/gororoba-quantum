@@ -76,8 +76,8 @@ and choose each child sign to make its edge from its parent positive.
 Positions in a block are the local binary indices 0 through size-1.
 The parent of an index k at least 1 clears its lowest set bit h, so
 parent is less than k and the two differ by the independent generator
-1 &lt;&lt; h. The signs are therefore set once each in increasing k.
-The matrix D of these signs is diagonal and equals its inverse. This
+`1 << h`. The signs are therefore set once each in increasing k. The
+matrix D of these signs is diagonal and equals its inverse. This
 preserves rank and allows identical signed blocks to share an
 elimination. Separately, conjugation by a binary character of the
 translation span flips the coefficient of each shift by the character
