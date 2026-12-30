@@ -36,7 +36,7 @@ FAINT = BODIES[3]
 KNOWN = {"ccd3": "blind-s19-ccd3", "ccd4": "blind-s19-ccd", "45": "sector-45"}
 TABLES = {"ccd3": "blind-s19-ccd3", "ccd4": "blind-s19-ccd4", "45": "sector-45"}
 CLOSE = 2.0  # pixels from a body to its peak
-INVERSE = np.linspace(1 / 200.0, 1 / 15.0, 901)
+INVERSE = np.linspace(1 / sector_link.FAR, 1 / sector_link.NEAR, 1001)
 SHARES = np.linspace(-0.98, 0.98, 29)  # radial speed over the escape speed
 NEARLY = 9.0  # chi-square of the fast form under which the linker is asked
 STEP = 16  # pixels between the places of a CCD that are tried for its cover
@@ -57,6 +57,14 @@ class Nodes(NamedTuple):
     place_by: np.ndarray
     rate_by: np.ndarray
     base: np.ndarray  # the direction of the plane's origin
+    r: np.ndarray  # place and velocity in sector 45, and how the velocity changes with an error of the motion there
+    v: np.ndarray
+    by: np.ndarray
+
+    def allowed(self, e: np.ndarray) -> np.ndarray:
+        """Whether each orbit stays within the limits of the linker with each error e, [node, place, axis]."""
+        speed = self.v[:, None] + np.einsum("nij,npj->npi", self.by, e)
+        return np.asarray(sector_link.allowed(np.broadcast_to(self.r[:, None], speed.shape), speed))
 
 
 def aimed(line: np.ndarray, rate: np.ndarray, x: np.ndarray, sector: sector_link.Sector) -> tuple[Any, Any, Any]:
@@ -106,16 +114,18 @@ def nodes(line: np.ndarray, rate: np.ndarray, held: tuple[Any, Any]) -> Nodes:
         r, v, by = aimed(line, rate, x, held[1])
         # an orbit beyond the limits by its velocity alone may come under them with an error of the motion
         good = sector_link.allowed(r, v)
-        for k in range(8):
-            turn = 2 * control.HAN * np.array([np.cos(k * np.pi / 4), np.sin(k * np.pi / 4)])
+        for k in range(24):
+            turn = (1 + k // 8) * control.HAN * np.array([np.cos(k * np.pi / 4), np.sin(k * np.pi / 4)])
             good |= sector_link.allowed(r, v + by @ turn)
+        if not good.any():
+            raise SystemExit("no allowed orbit has this motion")
         x, r, v, by = x[good], r[good], v[good], by[good]
         found = [then(r, v + by @ e, 1 / x[:, 0], held) for e in np.vstack([[0.0, 0.0], np.eye(2)])]
     base = found[0][0].mean(0)
     base = base / np.linalg.norm(base)
     spots, rates = [plane(f[0], base) for f in found], [f[1] for f in found]
-    by = [np.stack([w[k] - w[0] for k in (1, 2)], -1) for w in (spots, rates)]
-    return Nodes(x, spots[0], rates[0], by[0], by[1], base)
+    slopes = [np.stack([w[k] - w[0] for k in (1, 2)], -1) for w in (spots, rates)]
+    return Nodes(x, spots[0], rates[0], slopes[0], slopes[1], base, r, v, by)
 
 
 def errors(n: Nodes, spots: np.ndarray) -> np.ndarray:
@@ -131,11 +141,12 @@ def least(n: Nodes, lines: np.ndarray, rates: np.ndarray | None = None) -> np.nd
     out = np.full(len(lines), np.inf)
     for i in range(0, len(lines), 512):
         e = errors(n, spots[i : i + 512])
-        chi = (e * e).sum(-1)
+        with np.errstate(all="ignore"):
+            chi = np.where(n.allowed(e), (e * e).sum(-1), np.inf)
         if rates is not None:
             miss = n.rate[:, None] + np.einsum("nij,npj->npi", n.rate_by, e) - rates[None, i : i + 512]
             chi = chi + (miss * miss).sum(-1)
-        out[i : i + 512] = np.nan_to_num(chi, nan=np.inf).min(0) / control.HAN**2
+        out[i : i + 512] = np.where(np.isnan(chi), np.inf, chi).min(0) / control.HAN**2
     return out
 
 
@@ -179,12 +190,13 @@ def of_peaks(rows: list[Row], where: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def on_ccd(n: Nodes, ccd: str) -> float:
-    """The share of the nodes whose place, without an error of the motion, lies between the corners of a CCD."""
+    """The share of the orbits allowed with the measured motion itself whose place lies between the corners of a CCD."""
     corners = plane(sky19(ccd, np.array([45, 45, 2092, 2092]), np.array([1, 2048, 2048, 1])), n.base)
     side = np.roll(corners, -1, 0) - corners
     gap = n.place[:, None] - corners
     turn = side[:, 0] * gap[..., 1] - side[:, 1] * gap[..., 0]
-    return float(((turn > 0).all(1) | (turn < 0).all(1)).mean())
+    held = n.allowed(np.zeros((len(n.x), 1, 2)))[:, 0]
+    return float(((turn > 0).all(1) | (turn < 0).all(1))[held].mean()) if held.any() else 0.0
 
 
 def nameless(ccd: str, rows: list[Row]) -> list[Row]:

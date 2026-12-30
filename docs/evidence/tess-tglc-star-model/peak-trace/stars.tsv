@@ -1,3 +1,4 @@
-name	star	g	nearest	radius	bins_left_out	whole	without	expected
-lead	Gaia DR3 181945539194899328	8.889	1.29	3	16	9.474	9.326	9.456
-lead	Gaia DR3 181945539194899328	8.889	1.29	5	23	9.474	8.754	9.229
+name	star	g	nearest	radius	bins_left_out	whole	weight_left_out	without	expected	excess_near_star
+lead	Gaia DR3 181945539194899328	8.889	1.29	3	16	9.474	0.004	9.326	9.456	2.13
+lead	Gaia DR3 181945539194899328	8.889	1.29	5	23	9.474	0.051	8.754	9.229	2.10
+lead	Gaia DR3 181945539194899328	8.889	1.29	8	40	9.474	0.202	7.418	8.464	2.33

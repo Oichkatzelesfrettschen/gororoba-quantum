@@ -48,8 +48,8 @@ PLACE = "ccd4-029"
 # field, column and row in sector 19; column and row in sector 45
 PAIR = ("ccd4", "827", "446", "714", "978")
 XV50 = ("ccd3", "1988", "713", "314", "68")
-# Index 6 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json; the first run took index 5.
-BODY_SEED = 30502
+# Index 7 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json; earlier draws took 5 and 6.
+BODY_SEED = 43638
 BODIES = (20.6, 21.4, 21.8, 22.2)
 COLORS = (0.65, 1.1)  # g - r of every other body; the filter assumes the first
 COUNT = 64
@@ -214,9 +214,12 @@ def searched(geo: Any, both: Pair, maps: Path) -> tuple[np.ndarray, np.ndarray, 
     return best, argument, orbits, share
 
 
-def largest(best: np.ndarray, cell: tuple[float, float], radius: float) -> tuple[float, int]:
+def largest(best: np.ndarray, *discs: tuple[tuple[float, float], float]) -> tuple[float, int]:
+    """The largest value within every one of the discs, each a center and a radius, and where it is."""
     x, y = np.meshgrid(*2 * [np.arange(len(best)) - len(best) // 2])
-    held = np.where(np.hypot(x - cell[0], y - cell[1]) <= radius, best, -np.inf)
+    held = best
+    for cell, radius in discs:
+        held = np.where(np.hypot(x - cell[0], y - cell[1]) <= radius, held, -np.inf)
     at = int(held.argmax())
     return float(held.flat[at]), at
 
@@ -252,11 +255,11 @@ def drawn(geo: Any, both: Pair, magnitude: float) -> list[tuple[tuple[float, flo
     """COUNT bodies that could have given the two peaks, each in a null cell: cell, offset at T0, no rate, orbit.
 
     Each place is off its peak by the error of a faint planted body and a part of a pixel. The orbit is drawn evenly in
-    inverse distance and speed and kept with the likelihood of the four errors of motion it implies, whose sizes are
-    those of the faint planted bodies. No chi-square limit is set, so that the bodies the search leaves out are lost."""
+    inverse distance and speed and kept with the likelihood of the four errors of motion it implies, each of the scatter
+    of the linker, which is above that of the faint planted bodies. No chi-square limit is set, so that the bodies the
+    search leaves out are lost."""
     _, measured, sectors = both
     errors = slips("19"), slips("45")
-    sizes = np.sqrt(np.concatenate([(e[:, 2:] ** 2).mean(0) for e in errors]))
     rng = np.random.default_rng([BODY_SEED, BODIES.index(magnitude)])
     out = []
 
@@ -274,7 +277,7 @@ def drawn(geo: Any, both: Pair, magnitude: float) -> list[tuple[tuple[float, flo
             u = np.broadcast_to(lines, (len(x), 2, 3))
             with np.errstate(all="ignore"):
                 r, v, _, _, near, _ = sector_link.orbit(x, u, sectors)
-                miss = (sector_link.motions(x, u, sectors) - measured) / sizes
+                miss = (sector_link.motions(x, u, sectors) - measured) / control.HAN
                 chance = np.where(sector_link.allowed(r, v), np.exp(-0.5 * (miss * miss).sum(-1)), 0.0)
             good = np.flatnonzero(rng.uniform(size=len(x)) < np.nan_to_num(chance))
             if len(good):
@@ -334,7 +337,7 @@ def nulls_stage(binned: Path, store: Path) -> None:
     best, _, orbits, share, _ = stage(None, binned, store, pair(PAIR))
     rows = [
         {"cell_x": f"{c[0]:.0f}", "cell_y": f"{c[1]:.0f}", "coverage": f"{s:.3f}"}
-        | {"largest_S": f"{largest(best, c, stack.RADIUS)[0]:.3f}"}
+        | {"largest_S": f"{largest(best, (c, stack.RADIUS))[0]:.3f}"}
         for c, s in zip(cells(), share, strict=True)
     ]
     commit("nulls.tsv", rows)
@@ -347,8 +350,10 @@ def bodies_stage(binned: Path, store: Path) -> None:
         best, _, _, _, bodies = stage(magnitude, binned, store, pair(PAIR))
         for k, (cell, offset, _, state) in enumerate(bodies):
             at = (cell[0] + offset[0], cell[1] + offset[1])
+            # the target is looked for within RADIUS of its place, so a body beyond that is lost
+            found = max(largest(best, (at, 3.0), (cell, stack.RADIUS))[0], 0.0)
             entry = {"magnitude": magnitude, "color": COLORS[k % 2], "x": f"{at[0]:.2f}", "y": f"{at[1]:.2f}"}
-            entry |= {"distance_au": f"{state[2]:.2f}", "largest_S": f"{largest(best, at, 3.0)[0]:.3f}"}
+            entry |= {"distance_au": f"{state[2]:.2f}", "largest_S": f"{found:.3f}"}
             rows.append(entry)
     commit("bodies.tsv", rows)
 
@@ -359,9 +364,9 @@ def control_stage(binned: Path, work: Path) -> None:
     with driver.once():
         geo = stack.Geometry("xv50", work, binned)
         best, argument, orbits, share = searched(geo, both, work / "xv50-maps.npz")
-    value, at = largest(best, (0.0, 0.0), stack.RADIUS)
+    value, at = largest(best, ((0.0, 0.0), stack.RADIUS))
     # a bright body reaches the cells beside its own, which its reading as a target does not count
-    null = [largest(best, c, stack.RADIUS)[0] for c, s in zip(cells(), share, strict=True) if s >= COVERED]
+    null = [largest(best, (c, stack.RADIUS))[0] for c, s in zip(cells(), share, strict=True) if s >= COVERED]
     distance, speed = orbits[int(argument.flat[at])]
     size = len(best)
     entry = {"orbits": len(orbits), "null_cells": len(null), "largest_null": f"{max(null):.3f}"}
@@ -380,6 +385,8 @@ def covered_nulls() -> list[float]:
     rows = control.table(OUT / "nulls.tsv")
     if [(float(r["cell_x"]), float(r["cell_y"])) for r in rows] != cells():
         raise SystemExit("the null cells are not all there")
+    if not np.isfinite([float(r["coverage"]) for r in rows]).all():
+        raise SystemExit("a null cell has no coverage")
     null = [float(r["largest_S"]) for r in rows if float(r["coverage"]) >= COVERED]
     if not np.isfinite(null).all() or 1 / (1 + len(null)) > LEVEL:
         raise SystemExit(f"{len(null)} covered null cells cannot certify {LEVEL}")
@@ -392,6 +399,8 @@ def planted_bodies() -> list[dict[str, str]]:
         raise SystemExit("the bodies are not all there")
     if not np.isfinite([float(r["largest_S"]) for r in rows]).all():
         raise SystemExit("a body lies where the images hold nothing")
+    if [float(r["color"]) for r in rows] != [COLORS[k % 2] for _ in BODIES for k in range(COUNT)]:
+        raise SystemExit("the colors of the bodies are not those planted")
     return rows
 
 
@@ -410,13 +419,14 @@ def open_stage(binned: Path, store: Path) -> None:
     tree = HERE.parents[2]
     needed = [RECORD, *(f for f in loaded if f.is_relative_to(tree)), lists.FIRST, lists.SECOND, lists.OBSERVER]
     needed += [OUT / f"{n}.tsv" for n in ("control", "nulls", "bodies")] + [FAINT / f"{s}.tsv" for s in ("19", "45")]
+    needed += [HERE / "ztf-second-stage" / "places-ccd4-forward.tsv", HERE / "sector-45" / "field.json"]
     git = ["git", "-C", str(HERE)]
     held = subprocess.run([*git, "ls-files", "--error-unmatch", *map(str, needed)], capture_output=True)  # noqa: S603
     text = subprocess.run([*git, "status", "--porcelain", "--", *map(str, needed)], capture_output=True, check=True)  # noqa: S603
     if held.returncode or text.stdout:
         raise SystemExit("the record, the code and the tables must be committed as they stand")
     best, argument, orbits, _, _ = stage(None, binned, store, pair(PAIR))
-    value, at = largest(best, (0.0, 0.0), stack.RADIUS)
+    value, at = largest(best, ((0.0, 0.0), stack.RADIUS))
     if not np.isfinite(value):
         raise SystemExit("the images do not cover the target")
     size, (distance, speed) = len(best), orbits[int(argument.flat[at])]
@@ -447,6 +457,8 @@ def reading() -> str:
         return "\n".join([*text, "target withheld"]) + "\n"
     (target,) = control.table(OUT / "target.tsv")
     score = float(target["largest_S"])
+    if not np.isfinite(score):
+        raise SystemExit("the target has no score")
     chance = share(null, score)
     text.append(
         f"target: S {score:.3f} at ({target['x']}, {target['y']}) arcsec, {target['distance_au']} au; share of the "

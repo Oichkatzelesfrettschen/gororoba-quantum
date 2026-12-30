@@ -55,11 +55,24 @@ class SetTest(unittest.TestCase):
         n = one.nodes(line, rate, one.sectors())
         self.assertFalse(np.isfinite(one.least(n, -then[None])[0]))
 
+    def test_a_far_and_a_near_orbit_are_reached_and_an_unbound_motion_is_refused(self) -> None:
+        for distance, across in ((300.0, 0.0009), (19.0, 0.0039)):
+            line, rate, then, _ = made(distance, (across, 0.0), 0.0)
+            self.assertLess(one.least(one.nodes(line, rate, one.sectors()), then[None])[0], 0.3)
+        with self.assertRaises(SystemExit):
+            one.nodes(line, rate + 900.0, one.sectors())
+
+    def test_a_place_that_only_a_forbidden_orbit_reaches_is_out_of_the_set(self) -> None:
+        line, rate, then, _ = made(47.0, (0.0024, 0.0002), 0.0003)
+        n = one.nodes(line, rate, one.sectors())
+        barred = n._replace(v=n.v * 0.0)  # at rest: perihelion at the Sun, whatever the error
+        self.assertFalse(np.isfinite(one.least(barred._replace(by=n.by * 0.0), then[None])[0]))
+
     def test_the_corners_of_a_ccd_hold_its_middle(self) -> None:
         line, rate, _, _ = made(47.0, (0.0024, 0.0002), 0.0003)
         n = one.nodes(line, rate, one.sectors())
         middle = one.sky19("ccd4", np.array([1068.0]), np.array([1024.0]))
-        there = n._replace(place=one.plane(middle, n.base))
+        there = n._replace(place=np.repeat(one.plane(middle, n.base), len(n.x), 0))
         self.assertEqual(one.on_ccd(there, "ccd4"), 1.0)
         self.assertEqual(one.on_ccd(there, "ccd3"), 0.0)
 

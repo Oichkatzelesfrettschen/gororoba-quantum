@@ -86,17 +86,34 @@ class RuleTest(unittest.TestCase):
 
     def test_an_uncovered_cell_is_no_low_score(self) -> None:
         self.refused([{**r, "largest_S": "-inf"} for r in null_rows()])
+        self.refused([{**r, "coverage": "nan" if k == 9 else "0.9"} for k, r in enumerate(null_rows())])
+
+    def test_the_largest_value_is_sought_where_all_discs_overlap(self) -> None:
+        best = np.zeros((101, 101))
+        best[50, 50 + 26] = 9.0
+        self.assertEqual(linked.largest(best, ((26.0, 0.0), 3.0))[0], 9.0)
+        self.assertEqual(linked.largest(best, ((26.0, 0.0), 3.0), ((0.0, 0.0), 24.0))[0], 0.0)
+        self.assertEqual(linked.largest(best, ((40.0, 0.0), 3.0), ((0.0, 0.0), 24.0))[0], -np.inf)
 
     def refused(self, rows: list[dict[str, str]]) -> None:
         with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
             linked.covered_nulls()
 
     def test_partial_or_empty_bodies_and_a_failed_control_are_refused(self) -> None:
-        whole = [{"magnitude": str(m), "largest_S": "9.0"} for m in linked.BODIES for _ in range(linked.COUNT)]
+        whole = [
+            {"magnitude": str(m), "largest_S": "9.0", "color": str(linked.COLORS[k % 2])}
+            for m in linked.BODIES
+            for k in range(linked.COUNT)
+        ]
         good = [{"largest_S": "29.9", "largest_null": "7.2"}]
         with mock.patch.object(control, "table", return_value=whole):
             self.assertEqual(len(linked.planted_bodies()), len(whole))
-        for rows in (whole[1:], [{**whole[0], "largest_S": "nan"}, *whole[1:]], [whole[0]] * len(whole)):
+        for rows in (
+            whole[1:],
+            [{**whole[0], "largest_S": "nan"}, *whole[1:]],
+            [whole[0]] * len(whole),
+            [{**r, "color": "0.65"} for r in whole],
+        ):
             with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
                 linked.planted_bodies()
         for rows in ([], [{"largest_S": "7.0", "largest_null": "7.2"}]):

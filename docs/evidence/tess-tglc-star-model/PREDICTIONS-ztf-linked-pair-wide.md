@@ -39,3 +39,18 @@ place where it was looked for.
 The target scored 5.43 on the narrower orbits and 6.374 in the widest search of the place, so W-3 is again no strong
 test, and the planted bodies carry the reading. The first run's tables stay in
 [ztf-linked-pair/narrow](ztf-linked-pair/narrow/reading.txt).
+
+## A second draw of the bodies
+
+Added 2026-12-30T21:35Z, after the target was opened and before any body of this draw is planted. The images, the
+orbits searched, the null and the target do not change. An outside reader found two faults of the first draw. Its
+errors of motion were smaller than the scatter of the linker, so no body fell outside the searched orbits, where 3 in
+100 real ones would. And 4 of 256 bodies stood more than 24 arcsec from the place, where the target is not looked for,
+and were counted as found.
+
+- The four errors of motion have the scatter of the linker, 1.05 arcsec a day (seed 43638, index 7).
+- A body counts only where the target is looked for.
+- **W-5.** At least 58 of 64 bodies pass at each of r 20.6, 21.4 and 21.8, and at least 50 at r 22.2. Under 58 at r
+  21.8 leaves the pair open.
+
+The first draw is kept in [ztf-linked-pair/first-draw.tsv](ztf-linked-pair/first-draw.tsv).

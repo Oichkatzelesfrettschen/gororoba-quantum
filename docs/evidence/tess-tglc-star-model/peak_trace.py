@@ -1,7 +1,8 @@
 """Where the score of a listed peak comes from: every trial motion at its place, and its signal along two of them.
 
 Usage: peak_trace.py run SECTOR BINNED STAGE2
-       peak_trace.py joint    the orbit that both score surfaces of a body or pair like best, peak-trace/joint.tsv
+       peak_trace.py joint [--check]    the orbit that both score surfaces of a pair like best, and the lead without the
+                                        bins near a star; peak-trace/joint.tsv and stars.tsv
 
 For each peak of PEAKS the core is prepared as the forward pass of V4 was, and every trial is scored at the 3 by 3
 pixels about the place of the peak, with the null of the core. The table peak-trace/SECTOR.json holds, for the trial of
@@ -94,18 +95,19 @@ def rates_at(prep: Any, row: dict[str, str], where: str) -> np.ndarray:
     return one.of_peaks(rows, where)[1]
 
 
-def squares(best: np.ndarray, rates: np.ndarray) -> np.ndarray:
+def squares(best: np.ndarray, rates: np.ndarray, half: int = HALF) -> np.ndarray:
     """The best score in each square of 1 arcsec a day of motion about the best trial, [north, east]; 0 without one."""
-    gap = np.rint(rates - rates[best.argmax()]).astype(int) + HALF
-    out = np.zeros((2 * HALF + 1, 2 * HALF + 1))
-    held = ((gap >= 0) & (gap <= 2 * HALF)).all(1)
+    gap = np.rint(rates - rates[best.argmax()]).astype(int) + half
+    out = np.zeros((2 * half + 1, 2 * half + 1))
+    held = ((gap >= 0) & (gap <= 2 * half)).all(1)
     np.maximum.at(out, (gap[held, 1], gap[held, 0]), best[held])
     return out
 
 
 def read_at(surface: np.ndarray, shifts: np.ndarray) -> np.ndarray:
     """The surface at motions [n, (east, north)] off its best trial, linear between squares and 0 outside."""
-    return np.asarray(map_coordinates(surface, [shifts[:, 1] + HALF, shifts[:, 0] + HALF], order=1, cval=0.0))
+    half = len(surface) // 2
+    return np.asarray(map_coordinates(surface, [shifts[:, 1] + half, shifts[:, 0] + half], order=1, cval=0.0))
 
 
 def nulls_of(prep: Any, kappa: float) -> tuple[Any, Any]:
@@ -147,31 +149,46 @@ def trace(name: str, spot: tuple[str, str] | None, sector: str, binned: Path, st
     return out
 
 
-def joint(name: str, held: dict[str, Any]) -> dict[str, Any]:
-    """The orbit through both places with the largest sum of the two squared scores, and what it loses of the sum."""
-    first, second = held["19"][name], held["45"][name]
-    lines, rates = zip(*(one.of_peaks([e["row"]], WHERE[s]) for s, e in (("19", first), ("45", second))), strict=True)
-    surfaces = [np.nan_to_num(np.array(e["around"], float)) for e in (first, second)]
+def orbits_of(name: str, held: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Distances of orbits through both places, their motions less those of the two peaks, and the motions of these."""
+    pairs = [one.of_peaks([held[s][name]["row"]], WHERE[s]) for s in WHERE]
+    peaks = np.concatenate([rate[0] for _, rate in pairs])
     near, share = (v.ravel() for v in np.meshgrid(np.linspace(1 / 200, 1 / 20, 1200), SHARES, indexing="ij"))
     x = np.stack([near, share * np.sqrt(2 * sector_link.GM * near)], 1)
-    u = np.broadcast_to(np.stack([lines[0][0], lines[1][0]]), (len(x), 2, 3))
+    u = np.broadcast_to(np.stack([line[0] for line, _ in pairs]), (len(x), 2, 3))
     sectors = one.sectors()
     with np.errstate(all="ignore"):
         r, v, *_ = sector_link.orbit(x, u, sectors)
-        gap = sector_link.motions(x, u, sectors) - np.concatenate([rates[0][0], rates[1][0]])
+        gap = sector_link.motions(x, u, sectors) - peaks
         good = sector_link.allowed(r, v) & np.isfinite(gap).all(1)
-    gap = np.where(good[:, None], gap, 99.0)
+    return 1 / near[good], gap[good], peaks
+
+
+def joint(name: str, held: dict[str, Any]) -> dict[str, Any]:
+    """The orbit through both places with the largest sum of the two squared scores, and what it loses of the sum."""
+    surfaces = [np.nan_to_num(np.array(held[s][name]["around"], float)) for s in WHERE]
+    distance, gap, _ = orbits_of(name, held)
     scores = np.stack([read_at(s, gap[:, k : k + 2]) for s, k in zip(surfaces, (0, 2), strict=True)])
     total = (scores**2).sum(0)
     at = int(total.argmax())
     entry: dict[str, Any] = {"name": name, "peak19": f"{surfaces[0].max():.3f}", "peak45": f"{surfaces[1].max():.3f}"}
-    entry |= {
-        "score19": f"{scores[0, at]:.3f}",
-        "score45": f"{scores[1, at]:.3f}",
-        "distance_au": f"{1 / near[at]:.1f}",
-    }
+    entry |= {"score19": f"{scores[0, at]:.3f}", "score45": f"{scores[1, at]:.3f}"}
+    entry |= {"distance_au": f"{distance[at]:.1f}"}
     entry |= {k: f"{g:.2f}" for k, g in zip(("east19", "north19", "east45", "north45"), gap[at], strict=True)}
     return entry | {"loss": f"{sum(s.max() ** 2 for s in surfaces) - total[at]:.3f}"}
+
+
+def turns(name: str, held: dict[str, Any], reach: float = 15.0) -> np.ndarray:
+    """How the four motions of the orbits through both places differ from the true ones, which are those at JPL for a
+    body and those of the best orbit for a pair without one; the first row is the true orbit itself."""
+    _, gap, peaks = orbits_of(name, held)
+    if name in one.BODIES:
+        true = one.true_motions(name, "ccd4") - peaks
+    else:
+        best = joint(name, held)
+        true = np.array([float(best[k]) for k in ("east19", "north19", "east45", "north45")])
+    out = gap - true
+    return np.concatenate([np.zeros((1, 4)), out[(np.abs(out) <= reach).all(1)]])
 
 
 def past_stars(name: str, held: dict[str, Any]) -> list[dict[str, Any]]:
@@ -184,7 +201,7 @@ def past_stars(name: str, held: dict[str, Any]) -> list[dict[str, Any]]:
     gap = np.linalg.norm(np.stack([path["column"], path["row"]], 1)[None] - spots[:, None], axis=-1)
     at = int(gap.min(1).argmin())
     rows = []
-    for radius in (3, 5):
+    for radius in (3, 5, 8):
         kept = gap[at] > radius
         score = u[kept].sum() / np.sqrt(path["kappa"] * w[kept].sum())
         whole = u.sum() / np.sqrt(path["kappa"] * w.sum())
@@ -195,19 +212,29 @@ def past_stars(name: str, held: dict[str, Any]) -> list[dict[str, Any]]:
             "nearest": f"{gap[at].min():.2f}",
         }
         entry |= {"radius": radius, "bins_left_out": int((~kept).sum()), "whole": f"{whole:.3f}"}
-        rows.append(entry | {"without": f"{score:.3f}", "expected": f"{whole * np.sqrt(w[kept].sum() / w.sum()):.3f}"})
+        share = w[~kept].sum() / w.sum()
+        entry |= {"weight_left_out": f"{share:.3f}", "without": f"{score:.3f}"}
+        # of a body of steady brightness the bins near the star hold their weight's share of the signal
+        excess = (u[~kept].sum() - share * u.sum()) / np.sqrt(path["kappa"] * w.sum() * share * (1 - share))
+        rows.append(entry | {"expected": f"{whole * np.sqrt(1 - share):.3f}", "excess_near_star": f"{excess:.2f}"})
     return rows
 
 
 def main(argv: list[str]) -> int:
-    if argv == ["joint"]:
+    if argv[:1] == ["joint"]:
         held = {s: json.loads((OUT / f"{s}.json").read_text()) for s in WHERE}
-        rows = [joint(name, held) for name in held["19"]]
-        one.control.write(OUT / "joint.tsv", rows)
-        stars = past_stars("lead", held)
-        one.control.write(OUT / "stars.tsv", stars)
-        for r in rows + stars:
-            print(r)
+        tables = {"joint.tsv": [joint(name, held) for name in held["19"]], "stars.tsv": past_stars("lead", held)}
+        if argv[1:] == ["--check"]:
+            same = all(
+                [{k: str(v) for k, v in r.items()} for r in rows] == one.control.table(OUT / name)
+                for name, rows in tables.items()
+            )
+            print("the retained tables" if same else "NOT the retained tables")
+            return int(not same)
+        for name, rows in tables.items():
+            one.control.write(OUT / name, rows)
+            for r in rows:
+                print(r)
         return 0
     if len(argv) != 4 or argv[0] != "run":
         raise SystemExit(__doc__)

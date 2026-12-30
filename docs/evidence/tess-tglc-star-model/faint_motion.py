@@ -2,22 +2,26 @@
 
 Usage: faint_motion.py plant SECTOR BINNED STAGE2 WORK [CORES]
        faint_motion.py collect WORK
-       faint_motion.py surface SECTOR BINNED STAGE2 WORK
+       faint_motion.py moving SECTOR BINNED STAGE2 WORK [CORES]
+       faint_motion.py gather WORK
        faint_motion.py report [--check]
 
 plant    16 bodies in each core of 256 px, searched as the forward pass of V4 was, one core after another; WORK keeps
          the peak tables. CORES is a list like 0,0;3,5; without it the 32 cores i, j with an even sum
 collect  the peak nearest each body within CLOSE pixels and the error of its mean motion; faint-motion/SECTOR.tsv
-surface  the same bodies of score 5.5 to 6.5 planted again, and their scores at their true motions
-report   the errors by score, and the losses of the linked pairs of peak-trace/ beside those of the planted bodies
+moving   the same with bodies between the centers of pixels and at orbital speed, and the score surface of each found
+         one of score 5 to 6.5; one file a core in WORK
+gather   those files; faint-motion/moving-SECTOR.tsv and surfaces-SECTOR.json
+report   the errors by score, and the losses of the pairs of peak-trace/ beside those of the planted bodies
 
-Bodies lie 64 px apart, at rest but for the view from TESS, at the distances and rows of factors of a Latin square; no
-random number is drawn. The records are PREDICTIONS-faint-motion.md and, for the
-surfaces, PREDICTIONS-score-surface.md.
+Bodies lie 64 px apart at the distances and rows of factors of a Latin square; no random number is drawn. Those of
+plant rest on the centers of pixels and have no motion but the view from TESS. The records are
+PREDICTIONS-faint-motion.md, PREDICTIONS-score-surface.md and PREDICTIONS-moving-bodies.md.
 """
 
 from __future__ import annotations
 
+import json
 import sys
 import time
 from pathlib import Path
@@ -44,12 +48,15 @@ LEAST, MISS = 5.0, 2.8  # the least score of a peak; the error of 2003 UP292 in 
 BINS = ((5.0, 5.5), (5.5, 6.5), (6.5, 7.5), (7.5, 9.0), (9.0, 20.0))
 FOUND = ("score", "found_au", "d_column", "d_row", "d_east", "d_north", "orbit1", "orbit2")
 
-Site = tuple[int, int, float, float]
+SCORES = {"19": (5.5, 6.5), "45": (5.0, 6.5)}  # of the bodies whose surfaces are kept, about those of 2003 UP292
+WIDE = 12  # squares of motion on either side of a kept surface
+
+Site = tuple[float, float, float, float]
 
 
 def sites_of(i: int, j: int, c0: int, r0: int) -> list[Site]:
     """Raw column and row at the middle time, factor and distance of the bodies of one core."""
-    out = []
+    out: list[Site] = []
     for b in range(4):
         for a in range(4):
             factor, distance = FACTORS[(a + b + i) % 4], DISTANCES[(a + 2 * b + j) % 4]
@@ -63,10 +70,95 @@ def around(i: int, j: int, c0: int, r0: int) -> list[Site]:
     return [s for p, q in near for s in sites_of(p, q, c0, r0)]
 
 
-def plant(sector: str, binned: Path, stage2: Path, work: Path, cores: list[tuple[int, int]]) -> None:
+def spread(i: int, j: int) -> np.ndarray:
+    """Three numbers in 0 to 1 for each body of a core, evenly spread over all bodies of a CCD."""
+    return np.asarray(np.mod((np.arange(16) + 16 * (8 * j + i) + 1)[:, None] * control.EVEN[:3], 1.0))
+
+
+def moving_sites(i: int, j: int, c0: int, r0: int) -> dict[Site, float]:
+    """The bodies of a core off the centers of their pixels, each with its eastward motion in arcsec a day: 0.8 to 1.1
+    of the speed of a circular orbit, along an ecliptic that runs close to east here."""
+    out = {}
+    for (column, row, factor, distance), (x, y, z) in zip(sites_of(i, j, c0, r0), spread(i, j), strict=True):
+        rate = (0.8 + 0.3 * z) * np.sqrt(peak_trace.sector_link.GM / distance) / distance * peak_trace.sector_link.AS
+        out[round(column + x - 0.5, 4), round(row + y - 0.5, 4), factor, distance] = float(rate)
+    return out
+
+
+def matched(site: Site, speed: float, listed: list[dict[str, str]], where: str, held: Any) -> dict[str, Any]:
+    """A planted body with the highest peak within CLOSE pixels of it, and the errors of the place and the motion."""
+    column, row, factor, distance = site
+    entry: dict[str, Any] = {"column": column, "row": row, "factor": factor, "delta_au": distance}
+    spots = np.array([[float(r["column"]), float(r["row"])] for r in listed]).reshape(-1, 2)
+    near = np.flatnonzero(np.linalg.norm(spots - [column, row], axis=1) <= CLOSE)
+    if not len(near):
+        return entry | dict.fromkeys(FOUND, "-")
+    best = max((listed[k] for k in near), key=lambda r: float(r["value"]))
+    rate = one.of_peaks([best], where)[1][0]
+    line = one.of_peaks([{**best, "column": str(column), "row": str(row)}], where)[0]
+    slip = rate - control.trial_motion(line, np.array([distance]), np.array([[speed, 0.0]]), held)[0]
+    values: tuple[Any, ...] = (best["value"], best["delta_au"])
+    values += (round(int(best["column"]) - column, 4), round(int(best["row"]) - row, 4))
+    values += (f"{slip[0]:.3f}", f"{slip[1]:.3f}", best["orbit1"], best["orbit2"])
+    return entry | dict(zip(FOUND, values, strict=True))
+
+
+def peaks_of(path: Path) -> list[dict[str, str]]:
+    return [r for r in control.table(path) if r["statistic"] == "snr" and float(r["value"]) >= LEAST]
+
+
+def moving(sector: str, binned: Path, stage2: Path, work: Path, cores: list[tuple[int, int]]) -> None:
+    aim(sector)
+    work.mkdir(parents=True, exist_ok=True)
+    where, kappa, held = NAMES[sector], peak_trace.huber_kappa(), dict(zip(NAMES, one.sectors(), strict=True))
+    for i, j in cores:
+        path = work / f"moving-{sector}-{i}-{j}.json"
+        if path.exists():
+            continue
+        began = time.time()
+        sites: dict[Site, float] = {}
+        for p in range(max(i - 1, 0), min(i + 2, 8)):
+            for q in range(max(j - 1, 0), min(j + 2, 8)):
+                sites |= moving_sites(p, q, 45, 1)
+        rates = {(s[0], s[1]): rate for s, rate in sites.items()}
+        with mock.patch.object(ccd, "grid7_injections", lambda c0, r0, sites=sites: list(sites)):
+            prep = ccd.prepare_core(binned, stage2, "grid7", i, j, "stage3", "V4", batch_wcs=True, grid7_rates=rates)
+        ccd.score_unit(prep, work, ["grid7"], i, j, "stage3", "V4")
+        listed = peaks_of(ccd.search_folder(work, "grid7", "stage3", "V4") / f"core-{i}-{j}.tsv")
+        null = peak_trace.nulls_of(prep, kappa)
+        rows, surfaces = [], {}
+        for site, rate in moving_sites(i, j, 45, 1).items():
+            speed = float(site[3] * rate / peak_trace.sector_link.AS)
+            row = matched(site, speed, listed, where, held[sector])
+            rows.append(row | {"east_motion": f"{rate:.3f}"})
+            if row["score"] == "-" or not SCORES[sector][0] <= float(row["score"]) < SCORES[sector][1]:
+                continue
+            at = round(site[0] + row["d_column"]), round(site[1] + row["d_row"])
+            best, _ = peak_trace.scores_about(prep, (at[0] - prep.column0, at[1] - prep.row0), null, kappa)
+            motion = peak_trace.rates_at(prep, {"column": str(at[0]), "row": str(at[1])}, where)
+            face = peak_trace.squares(best, motion, WIDE)
+            surfaces[f"{site[0]},{site[1]}"] = face.round(2).tolist()
+        path.write_text(json.dumps({"rows": rows, "surfaces": surfaces}))
+        print(sector, i, j, len(surfaces), f"{time.time() - began:.0f} s", flush=True)
+
+
+def gather(work: Path) -> None:
+    for sector in NAMES:
+        cores = [json.loads((work / f"moving-{sector}-{i}-{j}.json").read_text()) for i, j in EVERY]
+        control.write(OUT / f"moving-{sector}.tsv", [r for c in cores for r in c["rows"]])
+        surfaces = {k: v for c in cores for k, v in c["surfaces"].items()}
+        (OUT / f"surfaces-{sector}.json").write_text(json.dumps(surfaces) + "\n")
+        print(sector, sum(len(c["rows"]) for c in cores), "planted,", len(surfaces), "surfaces")
+
+
+def aim(sector: str) -> None:
     ccd.set_sector(sector)
     ccd.set_camera("1")
     ccd.set_ccd("4" if sector == "19" else "3")
+
+
+def plant(sector: str, binned: Path, stage2: Path, work: Path, cores: list[tuple[int, int]]) -> None:
+    aim(sector)
     work.mkdir(parents=True, exist_ok=True)
     for name in ("mosaic.npy", "grids.npy", "tiles.json", "tiles", sector):
         if not (work / name).exists():
@@ -85,113 +177,102 @@ def collect(work: Path) -> None:
     held = dict(zip(NAMES, one.sectors(), strict=True))
     OUT.mkdir(exist_ok=True)
     for sector, where in NAMES.items():
-        rows: list[dict[str, Any]] = []
+        rows = []
         for i, j in EVERY:
-            text = control.table(work / sector / "search3-V4-grid7" / f"core-{i}-{j}.tsv")
-            listed = [r for r in text if r["statistic"] == "snr" and float(r["value"]) >= LEAST]
-            spots = np.array([[float(r["column"]), float(r["row"])] for r in listed]).reshape(-1, 2)
-            for column, row, factor, distance in sites_of(i, j, 45, 1):
-                entry: dict[str, Any] = {"column": column, "row": row, "factor": factor, "delta_au": distance}
-                near = np.flatnonzero(np.linalg.norm(spots - [column, row], axis=1) <= CLOSE)
-                if not len(near):
-                    rows.append(entry | dict.fromkeys(FOUND, "-"))
-                    continue
-                best = max((listed[k] for k in near), key=lambda r: float(r["value"]))
-                rate = one.of_peaks([best], where)[1][0]
-                line = one.of_peaks([{**best, "column": str(column), "row": str(row)}], where)[0]
-                slip = rate - control.trial_motion(line, np.array([distance]), np.zeros((1, 2)), held[sector])[0]
-                values: tuple[Any, ...] = (
-                    best["value"],
-                    best["delta_au"],
-                    int(best["column"]) - column,
-                    int(best["row"]) - row,
-                )
-                values += (f"{slip[0]:.3f}", f"{slip[1]:.3f}", best["orbit1"], best["orbit2"])
-                rows.append(entry | dict(zip(FOUND, values, strict=True)))
+            listed = peaks_of(work / sector / "search3-V4-grid7" / f"core-{i}-{j}.tsv")
+            rows += [matched(site, 0.0, listed, where, held[sector]) for site in sites_of(i, j, 45, 1)]
         control.write(OUT / f"{sector}.tsv", rows)
         print(sector, len(rows), "planted,", sum(r["score"] != "-" for r in rows), "found")
 
 
-def surface(sector: str, binned: Path, stage2: Path, work: Path) -> None:
-    """What each found body of score 5.5 to 6.5 loses of its squared score at its true motion, on the score surface."""
-    ccd.set_sector(sector)
-    ccd.set_camera("1")
-    ccd.set_ccd("4" if sector == "19" else "3")
-    where, kappa, rows = NAMES[sector], peak_trace.huber_kappa(), []
-    held = [r for r in control.table(OUT / f"{sector}.tsv") if r["score"] != "-" and 5.5 <= float(r["score"]) < 6.5]
-    for i, j in EVERY:
-        mine = [r for r in held if (int(r["column"]) - 45) // ccd.CORE == i and (int(r["row"]) - 1) // ccd.CORE == j]
-        if not mine:
-            continue
-        began = time.time()
-        with mock.patch.object(ccd, "grid7_injections", lambda c0, r0, i=i, j=j: around(i, j, c0, r0)):
-            prep = ccd.prepare_core(binned, stage2, "grid7", i, j, "stage3", "V4", batch_wcs=True)
-        null = peak_trace.nulls_of(prep, kappa)
-        for r in mine:
-            at = {"column": str(int(r["column"]) + int(r["d_column"])), "row": str(int(r["row"]) + int(r["d_row"]))}
-            spot = int(at["column"]) - prep.column0, int(at["row"]) - prep.row0
-            best, _ = peak_trace.scores_about(prep, spot, null, kappa)
-            face = peak_trace.squares(best, peak_trace.rates_at(prep, at, where))
-            true = float(peak_trace.read_at(face, -np.array([[float(r["d_east"]), float(r["d_north"])]]))[0])
-            entry = {k: r[k] for k in ("column", "row", "factor", "delta_au", "score")}
-            rows.append(entry | {"surface_peak": f"{face.max():.3f}", "at_true_motion": f"{true:.3f}"})
-        print(sector, i, j, len(mine), f"{time.time() - began:.0f} s", flush=True)
-    control.write(OUT / f"surface-{sector}.tsv", rows)
-
-
-def losses(sector: str) -> np.ndarray:
-    rows = control.table(OUT / f"surface-{sector}.tsv")
-    out = np.array([float(r["surface_peak"]) ** 2 - float(r["at_true_motion"]) ** 2 for r in rows])
-    wanted = found(sector)["score"]
-    if len(out) != ((wanted >= 5.5) & (wanted < 6.5)).sum() or not np.isfinite(out).all():
-        raise SystemExit(f"{len(out)} surfaces in sector {sector}")
-    return out
-
-
-def pairs() -> str:
-    """The loss of each linked pair beside the sums of the losses of every two planted bodies, one of each sector."""
-    both = losses("19")[:, None] + losses("45")[None]
-    text = [f"loss of squared score at the true motion, sum of two sectors: median {np.median(both):.2f}, "]
-    text[0] += f"0.95 of the sums under {np.quantile(both, 0.95):.2f}, 0.99 under {np.quantile(both, 0.99):.2f}"
+def clipped() -> str:
+    """The first comparison: sums of two losses at the true motion. The surfaces reached 6 arcsec a day, so the loss of
+    a body whose peak is farther off is not known, and its share counts from none to all."""
+    both = []
+    for sector in NAMES:
+        rows = control.table(OUT / f"surface-{sector}.tsv")
+        slips = {(r["column"], r["row"]): (r["d_east"], r["d_north"]) for r in control.table(OUT / f"{sector}.tsv")}
+        far = [max(abs(float(v)) for v in slips[r["column"], r["row"]]) > peak_trace.HALF for r in rows]
+        loss = [float(r["surface_peak"]) ** 2 - float(r["at_true_motion"]) ** 2 for r in rows]
+        both.append((np.where(far, 0.0, loss), np.where(far, np.inf, loss)))
+    text = ["losses of squared score at the true motions of two bodies planted at rest"]
     for r in control.table(peak_trace.OUT / "joint.tsv"):
-        share = np.mean(both >= float(r["loss"]))
-        text.append(f"  {r['name']}: loses {float(r['loss']):.2f} at {r['distance_au']} au; as much for {share:.4f}")
+        least, most = (np.mean(both[0][k][:, None] + both[1][k][None] >= float(r["loss"])) for k in (0, 1))
+        text.append(f"  as large as that of {r['name']}, {float(r['loss']):.2f}: from {least:.4f} to {most:.4f}")
+    return "\n".join(text) + "\n"
+
+
+def surfaces(sector: str) -> tuple[np.ndarray, np.ndarray]:
+    """The kept surfaces of a sector and the errors of motion of their peaks."""
+    rows = {f"{float(r['column'])},{float(r['row'])}": r for r in control.table(OUT / f"moving-{sector}.tsv")}
+    kept = json.loads((OUT / f"surfaces-{sector}.json").read_text())
+    low, high = SCORES[sector]
+    if set(kept) != {k for k, r in rows.items() if r["score"] != "-" and low <= float(r["score"]) < high}:
+        raise SystemExit(f"the surfaces of sector {sector} are not those of its bodies")
+    slips = np.array([[float(rows[k]["d_east"]), float(rows[k]["d_north"])] for k in kept])
+    return np.array(list(kept.values()), float), slips
+
+
+def fitted(turns: np.ndarray) -> np.ndarray:
+    """The least losses of all pairs of planted bodies over orbits whose motions differ from the true one by `turns`,
+    [orbit, (east19, north19, east45, north45)]: the two free numbers that the fit of a real pair has."""
+    scores, tops = [], []
+    for sector, k in zip(NAMES, (0, 2), strict=True):
+        faces, slips = surfaces(sector)
+        scores.append(
+            np.stack([peak_trace.read_at(f, turns[:, k : k + 2] - s) for f, s in zip(faces, slips, strict=True)]) ** 2
+        )
+        tops.append(faces.max((1, 2)) ** 2)
+    out = [(tops[0][a] + tops[1] - (scores[0][a] + scores[1]).max(1)) for a in range(len(tops[0]))]
+    return np.concatenate(out)
+
+
+def fair() -> str:
+    held = {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in NAMES}
+    text = ["losses at the best orbit through both places, for pairs of planted bodies and for each real pair"]
+    for r in control.table(peak_trace.OUT / "joint.tsv"):
+        loss = fitted(peak_trace.turns(r["name"], held))
+        text.append(
+            f"  {r['name']}: {float(r['loss']):.2f}; planted median {np.median(loss):.2f}, 0.95 under "
+            f"{np.quantile(loss, 0.95):.2f}, as large for {np.mean(loss >= float(r['loss'])):.4f} of {len(loss)}"
+        )
     return "\n".join(text) + "\n"
 
 
 def seen_again() -> str:
-    """How often a body with a score near the lead's in sector 45 passes the lead's best link in sector 19, by the
-    bodies planted at the same brightness in both."""
+    """How often a body passes the lead's best link in sector 19, by the brightness it was planted at, and how many of
+    that brightness score near the lead in sector 45."""
     (lead,) = control.table(one.OUT / "lead.tsv")
     level = max(float(lead[f"best_{c}_forward"]) for c in ("ccd3", "ccd4") if lead[f"best_{c}_forward"] != "-")
-    tables = [control.table(OUT / f"{s}.tsv") for s in ("19", "45")]
-    factor = [np.array([float(r["factor"]) for r in t]) for t in tables]
-    score = [np.array([0.0 if r["score"] == "-" else float(r["score"]) for r in t]) for t in tables]
-    like = np.abs(score[1] - float(lead["value"])) < 0.4
-    weight = np.array([like[factor[1] == f].mean() for f in FACTORS])
-    passed = np.array([(score[0][factor[0] == f] >= level).mean() for f in FACTORS])
-    return (
-        f"bodies as bright as those that score within 0.4 of {float(lead['value']):.2f} in sector 45 ({like.sum()}): "
-        f"{(weight * passed).sum() / weight.sum():.2f} of them pass {level:.2f} in sector 19\n"
-    )
+    tables = {s: control.table(OUT / f"moving-{s}.tsv") for s in NAMES}
+    text = [f"bodies of each planted brightness within 0.4 of {float(lead['value']):.2f} in sector 45, and over "]
+    text[0] += f"{level:.2f} in sector 19"
+    for f in FACTORS:
+        first, second = (
+            np.array([0.0 if r["score"] == "-" else float(r["score"]) for r in tables[s] if float(r["factor"]) == f])
+            for s in NAMES
+        )
+        like = np.abs(second - float(lead["value"])) < 0.4
+        text.append(f"  {f:g}: {like.mean():.2f} and {(first >= level).mean():.2f}")
+    return "\n".join(text) + "\n"
 
 
 def rms(v: np.ndarray) -> float:
     return float(np.sqrt((v * v).mean())) if v.size else float("nan")
 
 
-def found(sector: str) -> dict[str, np.ndarray]:
-    rows = control.table(OUT / f"{sector}.tsv")
+def found(sector: str, kind: str) -> dict[str, np.ndarray]:
+    rows = control.table(OUT / f"{kind}{sector}.tsv")
     if len(rows) != 16 * len(EVERY):
         raise SystemExit(f"{len(rows)} planted bodies in sector {sector}")
     names = ("delta_au", *FOUND)
     return {k: np.array([float(r[k]) for r in rows if r["score"] != "-"]) for k in names}
 
 
-def reading() -> str:
-    text = []
+def reading(kind: str) -> str:
+    text = ["bodies between pixels and at orbital speed" if kind else "bodies at rest on the centers of pixels"]
     for name, some in (*((f"sector {s}", (s,)) for s in NAMES), ("both sectors", tuple(NAMES))):
-        held = [found(s) for s in some]
+        held = [found(s, kind) for s in some]
         d = {k: np.concatenate([h[k] for h in held]) for k in held[0]}
         slip = np.stack([d["d_east"], d["d_north"]], 1)
         text.append(f"{name}: {len(slip)} bodies found of {16 * len(EVERY) * len(some)}")
@@ -214,23 +295,29 @@ def reading() -> str:
     return "\n".join(text) + "\n"
 
 
+def whole() -> str:
+    return reading("") + clipped() + reading("moving-") + fair() + seen_again()
+
+
 def main(argv: list[str]) -> int:
-    if argv[:1] == ["plant"] and len(argv) in (5, 6):
+    if argv[:1] in (["plant"], ["moving"]) and len(argv) in (5, 6):
         cores = [(int(c.split(",")[0]), int(c.split(",")[1])) for c in argv[5].split(";")] if len(argv) == 6 else EVERY
-        plant(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]), cores)
+        stage = plant if argv[0] == "plant" else moving
+        stage(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]), cores)
         return 0
     if argv[:1] == ["collect"] and len(argv) == 2:
         collect(Path(argv[1]))
         return 0
-    if argv[:1] == ["surface"] and len(argv) == 5:
-        surface(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]))
+    if argv[:1] == ["gather"] and len(argv) == 2:
+        gather(Path(argv[1]))
         return 0
     if argv == ["report"]:
-        (OUT / "reading.txt").write_text(reading() + pairs() + seen_again())
-        print(reading() + pairs() + seen_again(), end="")
+        text = whole()
+        (OUT / "reading.txt").write_text(text)
+        print(text, end="")
         return 0
     if argv == ["report", "--check"]:
-        same = (OUT / "reading.txt").read_text() == reading() + pairs() + seen_again()
+        same = (OUT / "reading.txt").read_text() == whole()
         print("the retained text" if same else "NOT the retained text")
         return int(not same)
     raise SystemExit(__doc__)

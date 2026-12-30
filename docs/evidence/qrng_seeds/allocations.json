@@ -2028,9 +2028,9 @@
   {
    "path": "docs/evidence/tess-tglc-star-model/ztf_linked_pair.py",
    "name": "BODY_SEED",
-   "value": 30502,
+   "value": 43638,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
-   "index": 6
+   "index": 7
   },
   {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
@@ -5335,6 +5335,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 5,
    "reason": "bodies planted along the linked pair in the first run"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-ztf-linked-pair-wide.md",
+   "value": 30502,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 6,
+   "reason": "bodies planted along the linked pair in the second draw"
   }
  ],
  "owned": [
