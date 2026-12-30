@@ -1,0 +1,6 @@
+2007 XV50 on the orbits that join its two peaks: S 29.936 at (-7, 2) arcsec, 46.00 au; largest of 164 null cells 7.215
+the pair (827, 446) and (714, 978) at place ccd4-029: 164 covered null cells, median 5.118, largest 6.464
+  r 21.8: 64 of 64 bodies pass, median S 12.88
+  r 22.2: 63 of 64 bodies pass, median S 8.93
+  r 22.6: 29 of 64 bodies pass, median S 6.40
+target withheld
