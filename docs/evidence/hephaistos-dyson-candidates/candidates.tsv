@@ -1,0 +1,11 @@
+cand	gaia_dr3	tic	tmag	dist_ly	t_ds_k	gamma	ren2026_class	named_interloper	status	sources
+A	3496509309189181184	9348687	14.71	470	138	0.080	suggestive	RACS radio source, alpha 0.40 +- 0.35 (Ren2026); offset about 4.9 arcsec from the star in Ren2024	probable background radio source	Ren2024; Ren2026
+B	4843191593270342656	140206070	16.51	697	275	0.068	strong	radio source, alpha 0.63 +- 0.11, within 1 arcsec of the W3 centroid; faint g-band tail about 3 arcsec east	background radio source	Ren2024; Ren2026
+C	4649396037451459712	140754886	17.08	718	187	0.143	strong	VMC J045603.25-741010.66, Ks 21.60 +- 0.32, galaxy-like (90 percent), 0.4 arcsec from the W3 centroid	background galaxy	Ren2026
+D	2660349163149053824	422524059	16.44	695	178	0.163	weak	JWST/MIRI: point-dominated Hot DOG at z 0.922 +- 0.002, about 1 arcsec from the star	resolved: background Hot DOG	Zackrisson2026
+E	3190232820489766656	34163716	15.87	900	180	0.081	weak	JWST/MIRI: clumpy dusty starburst at z 0.4104 +- 0.0003, about 1 arcsec from the star; W4 offset of 1.25 +- 0.31 mag left unexplained	resolved: background starburst	Zackrisson2026
+F	2956570141274256512	13320963	15.21	875	176	0.167	weak	none named	open	Ren2026; this record (TESS)
+G	2644370304260053376	398584776	15.37	822	100	0.131	excluded (known AGN)	VLASS J233532.86-000424.9, radio-loud AGN, brightness temperature above 1e8 K; Legacy source 0.28 arcsec from the VLBI core	resolved: background radio-loud AGN	Ren2025; Ren2026
+H	2437221214075471744	8919360	16.16	886	130	0.103	ambiguous	Legacy DR10 10995408501213714, PSF-like, about 3 arcsec from the W3 centroid	probable background galaxy	Ren2026
+I	3854090071297359616	469015958	16.11	553	99	0.147	weak	none named; H-alpha EW about -2.8 A read as activity	open	Korn2026; Ren2026; this record (TESS)
+J	651765552072217216	20494175	15.04	953	114	0.058	ambiguous	uncatalogued red source 3.35 arcsec from the W3 centroid and Legacy EXP galaxy 10995551421076405	probable background galaxy	Ren2026
