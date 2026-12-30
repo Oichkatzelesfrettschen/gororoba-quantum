@@ -1,0 +1,4037 @@
+{
+ "counts": {
+  "against_the_stars": {
+   "not both": 2,
+   "too few beams": 33
+  },
+  "galaxy_wide": {
+   "does not rise": 22,
+   "rises": 7,
+   "too few beams": 6
+  }
+ },
+ "galaxies": [
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060337037680448,
+     17.3684291126939
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 32.30104194738805,
+   "diagram": {
+    "between": 0.03871829105473965,
+    "beyond_starburst": 0.0,
+    "spaxels": 749,
+    "star_forming": 0.9612817089452603
+   },
+   "galaxy_wide": {
+    "beams": 32.30104194738805,
+    "reading": "does not rise",
+    "rho": 0.05745773885294128,
+    "z": 0.3113641977568218
+   },
+   "halpha_spaxels": 1408,
+   "median_halpha_ew": 12.864312171936035,
+   "median_halpha_ew_of_all_halpha_spaxels": 12.421852111816406,
+   "median_log_nii_ha": -0.5705380417320102,
+   "median_width_kms": 25.938231141487332,
+   "plateifu": "10001-12702",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 1,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.0014753075310787315,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 2
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.026004728132387706,
+      "beyond_starburst": 0.0,
+      "spaxels": 423,
+      "star_forming": 0.9739952718676123
+     },
+     "halpha_light": 0.6525616204781105,
+     "log_oi_ha": {
+      "median": -0.6473324583018796,
+      "spaxels": 19
+     },
+     "spaxels": 492
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.29029763043350904,
+      "mean": 0.5157514065504074,
+      "spaxels": 2
+     },
+     "NII-6585": {
+      "error": 0.26381557518125975,
+      "mean": 0.1277664378285408,
+      "spaxels": 2
+     },
+     "OI-6302": {
+      "error": 0.3110262012485587,
+      "mean": 0.0776214748620987,
+      "spaxels": 2
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.019917795758350558,
+      "mean": 0.8412613778654671,
+      "spaxels": 503
+     },
+     "NII-6585": {
+      "error": 0.018112465972124986,
+      "mean": 0.23215734650101882,
+      "spaxels": 504
+     },
+     "OI-6302": {
+      "error": 0.021022523891462037,
+      "mean": 0.044281035633748474,
+      "spaxels": 504
+     }
+    }
+   },
+   "used_spaxels": 915,
+   "width_kms_of_approaching_gas": {
+    "median": 28.45121909210059,
+    "spaxels": 283
+   },
+   "width_kms_of_other_gas": {
+    "median": 24.66374336287737,
+    "spaxels": 632
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     1.0590505694350356,
+     33.43069630849929
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 47.057146968563416,
+   "diagram": {
+    "between": 0.0379746835443038,
+    "beyond_starburst": 0.0,
+    "spaxels": 1264,
+    "star_forming": 0.9620253164556962
+   },
+   "galaxy_wide": {
+    "beams": 47.057146968563416,
+    "reading": "does not rise",
+    "rho": 0.17028372339583164,
+    "z": 1.1413864288994722
+   },
+   "halpha_spaxels": 1476,
+   "median_halpha_ew": 25.993432998657227,
+   "median_halpha_ew_of_all_halpha_spaxels": 25.046456336975098,
+   "median_log_nii_ha": -0.5247646075858801,
+   "median_width_kms": 31.38544832219518,
+   "plateifu": "10001-12705",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.03333333333333333,
+      "beyond_starburst": 0.0,
+      "spaxels": 30,
+      "star_forming": 0.9666666666666667
+     },
+     "halpha_light": 0.016011174454326368,
+     "log_oi_ha": {
+      "median": -1.559786787736405,
+      "spaxels": 13
+     },
+     "spaxels": 30
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.007399577167019027,
+      "beyond_starburst": 0.0,
+      "spaxels": 946,
+      "star_forming": 0.992600422832981
+     },
+     "halpha_light": 0.9275046950300617,
+     "log_oi_ha": {
+      "median": -1.4213152756100822,
+      "spaxels": 701
+     },
+     "spaxels": 947
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.08587542140547906,
+      "mean": 2.195284096399943,
+      "spaxels": 30
+     },
+     "NII-6585": {
+      "error": 0.07620756378738121,
+      "mean": 0.45102155953645706,
+      "spaxels": 30
+     },
+     "OI-6302": {
+      "error": 0.0728777571523457,
+      "mean": 0.07184121781028807,
+      "spaxels": 30
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.017602675459578238,
+      "mean": 4.015867963543411,
+      "spaxels": 947
+     },
+     "NII-6585": {
+      "error": 0.015734515158547232,
+      "mean": 1.2699802203581854,
+      "spaxels": 947
+     },
+     "OI-6302": {
+      "error": 0.014670686074852191,
+      "mean": 0.12964212711233083,
+      "spaxels": 947
+     }
+    }
+   },
+   "used_spaxels": 1333,
+   "width_kms_of_approaching_gas": {
+    "median": 30.636190509709476,
+    "spaxels": 581
+   },
+   "width_kms_of_other_gas": {
+    "median": 32.49456008689732,
+    "spaxels": 752
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.14120674473180142,
+     6.495510257662866
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 9.707963700311348,
+   "diagram": {
+    "between": 0.9253731343283582,
+    "beyond_starburst": 0.014925373134328358,
+    "spaxels": 134,
+    "star_forming": 0.05970149253731343
+   },
+   "galaxy_wide": {
+    "beams": 9.707963700311348,
+    "reading": "does not rise",
+    "rho": 0.2947090237138249,
+    "z": 0.7866149031873934
+   },
+   "halpha_spaxels": 286,
+   "median_halpha_ew": 9.039323806762695,
+   "median_halpha_ew_of_all_halpha_spaxels": 9.015412330627441,
+   "median_log_nii_ha": -0.20992401630804983,
+   "median_width_kms": 64.35923933783508,
+   "plateifu": "10001-1901",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.003780323761641439,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 4
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.9307692307692308,
+      "beyond_starburst": 0.007692307692307693,
+      "spaxels": 130,
+      "star_forming": 0.06153846153846154
+     },
+     "halpha_light": 0.936135580928747,
+     "log_oi_ha": {
+      "median": -1.2230629435457,
+      "spaxels": 74
+     },
+     "spaxels": 184
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.19569781048157606,
+      "mean": 0.390002079308033,
+      "spaxels": 4
+     },
+     "NII-6585": {
+      "error": 0.22736412739277845,
+      "mean": 0.2940341867506504,
+      "spaxels": 4
+     },
+     "OI-6302": {
+      "error": 0.2856924446210332,
+      "mean": 0.06516131293028593,
+      "spaxels": 4
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.20861923042455,
+      "mean": 0.049161395678917565,
+      "spaxels": 3
+     },
+     "NII-6585": {
+      "error": 0.24546498259503458,
+      "mean": 0.08189463863770167,
+      "spaxels": 3
+     },
+     "OI-6302": {
+      "error": 0.29899936794684717,
+      "mean": -0.07524874309698741,
+      "spaxels": 3
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.03179930780937573,
+      "mean": 2.092805067993499,
+      "spaxels": 185
+     },
+     "NII-6585": {
+      "error": 0.03513791836389002,
+      "mean": 1.1556068703934954,
+      "spaxels": 185
+     },
+     "OI-6302": {
+      "error": 0.038874431334986706,
+      "mean": 0.08879214976725446,
+      "spaxels": 185
+     }
+    }
+   },
+   "used_spaxels": 275,
+   "width_kms_of_approaching_gas": {
+    "median": 87.70250943296443,
+    "spaxels": 75
+   },
+   "width_kms_of_other_gas": {
+    "median": 57.59539415959888,
+    "spaxels": 200
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.035301684611423204,
+     10.449298644981269
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 15.850456390529018,
+   "diagram": {
+    "between": 0.34606741573033706,
+    "beyond_starburst": 0.0022471910112359553,
+    "spaxels": 445,
+    "star_forming": 0.651685393258427
+   },
+   "galaxy_wide": {
+    "beams": 15.850456390529018,
+    "reading": "rises",
+    "rho": 0.7775755163554512,
+    "z": 3.725307917871501
+   },
+   "halpha_spaxels": 458,
+   "median_halpha_ew": 26.11032485961914,
+   "median_halpha_ew_of_all_halpha_spaxels": 26.007235527038574,
+   "median_log_nii_ha": -0.5240916736340846,
+   "median_width_kms": 38.542043377397455,
+   "plateifu": "10001-3703",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 1,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.001565424474146244,
+     "log_oi_ha": {
+      "median": -1.0812879209899695,
+      "spaxels": 1
+     },
+     "spaxels": 1
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.3918918918918919,
+      "beyond_starburst": 0.0,
+      "spaxels": 296,
+      "star_forming": 0.6081081081081081
+     },
+     "halpha_light": 0.9115955028746002,
+     "log_oi_ha": {
+      "median": -1.2480256956150189,
+      "spaxels": 254
+     },
+     "spaxels": 296
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.40722938119172625,
+      "mean": 1.8561517000198364,
+      "spaxels": 1
+     },
+     "NII-6585": {
+      "error": 0.3825544713711142,
+      "mean": 0.544796884059906,
+      "spaxels": 1
+     },
+     "OI-6302": {
+      "error": 0.44503034064516506,
+      "mean": 0.09052345156669617,
+      "spaxels": 1
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.02839561129338752,
+      "mean": 3.5774192481830314,
+      "spaxels": 296
+     },
+     "NII-6585": {
+      "error": 0.02577113213383394,
+      "mean": 1.3364782493460823,
+      "spaxels": 296
+     },
+     "OI-6302": {
+      "error": 0.027750318089634362,
+      "mean": 0.1750680456123617,
+      "spaxels": 296
+     }
+    }
+   },
+   "used_spaxels": 449,
+   "width_kms_of_approaching_gas": {
+    "median": 27.86427521547053,
+    "spaxels": 147
+   },
+   "width_kms_of_other_gas": {
+    "median": 48.956853782002945,
+    "spaxels": 302
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     39.71439697662407
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 42.46792850033667,
+   "diagram": {
+    "between": 0.606845513413506,
+    "beyond_starburst": 0.1147086031452359,
+    "spaxels": 1081,
+    "star_forming": 0.2784458834412581
+   },
+   "galaxy_wide": {
+    "beams": 42.46792850033667,
+    "reading": "rises",
+    "rho": 0.6539760881311096,
+    "z": 4.914147383303106
+   },
+   "halpha_spaxels": 1213,
+   "median_halpha_ew": 11.201857566833496,
+   "median_halpha_ew_of_all_halpha_spaxels": 11.163284301757812,
+   "median_log_nii_ha": -0.2854983007826195,
+   "median_width_kms": 39.82053748043407,
+   "plateifu": "10001-6102",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.6067101584342963,
+      "beyond_starburst": 0.11369990680335508,
+      "spaxels": 1073,
+      "star_forming": 0.27958993476234856
+     },
+     "halpha_light": 0.9961611539533826,
+     "log_oi_ha": {
+      "median": -1.2967456944167641,
+      "spaxels": 670
+     },
+     "spaxels": 1125
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.016243606623567605,
+      "mean": 4.786377731549869,
+      "spaxels": 1112
+     },
+     "NII-6585": {
+      "error": 0.01811702794520846,
+      "mean": 3.0151419416605996,
+      "spaxels": 1112
+     },
+     "OI-6302": {
+      "error": 0.018494994729917235,
+      "mean": 0.2221355657444672,
+      "spaxels": 1125
+     }
+    }
+   },
+   "used_spaxels": 1203,
+   "width_kms_of_approaching_gas": {
+    "median": 34.85435686251628,
+    "spaxels": 468
+   },
+   "width_kms_of_other_gas": {
+    "median": 43.95245026606328,
+    "spaxels": 735
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     5.789476724291453,
+     6.636717220529227
+    ],
+    "halpha_ew": {
+     "area": 0.5361637259989621,
+     "medians": [
+      1.0654310584068298,
+      0.9779159426689148
+     ],
+     "z": 0.14456701866422547
+    },
+    "halpha_snr": {
+     "area": 0.25132978723404253,
+     "medians": [
+      5.183894473228874,
+      9.278793515175762
+     ],
+     "z": -0.9940765310301496
+    },
+    "least_area_that_passes": 0.9902978813071831,
+    "log_nii_ha": {
+     "area": 0.38070835495589,
+     "medians": [
+      0.02030955810890995,
+      0.0815798870122576
+     ],
+     "z": -0.47687667681347196
+    },
+    "reading": "not both",
+    "width_kms": {
+     "area": 0.279547223663726,
+     "medians": [
+      109.09131018222513,
+      188.46561912005205
+     ],
+     "z": -0.8812753595163594
+    }
+   },
+   "beams": 12.42619394482068,
+   "diagram": {
+    "between": 0.08092485549132948,
+    "beyond_starburst": 0.9132947976878613,
+    "spaxels": 173,
+    "star_forming": 0.005780346820809248
+   },
+   "galaxy_wide": {
+    "beams": 12.42619394482068,
+    "reading": "does not rise",
+    "rho": -0.41342546204017866,
+    "z": -1.3500817161703793
+   },
+   "halpha_spaxels": 411,
+   "median_halpha_ew": 1.022965431213379,
+   "median_halpha_ew_of_all_halpha_spaxels": 1.038178563117981,
+   "median_log_nii_ha": 0.054354068253436166,
+   "median_width_kms": 152.9434647026289,
+   "plateifu": "10001-6104",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.20833333333333334,
+      "beyond_starburst": 0.7708333333333334,
+      "spaxels": 48,
+      "star_forming": 0.020833333333333332
+     },
+     "halpha_light": 0.18461857330084538,
+     "log_oi_ha": {
+      "median": -0.18233380442506036,
+      "spaxels": 12
+     },
+     "spaxels": 164
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.032,
+      "beyond_starburst": 0.968,
+      "spaxels": 125,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.8153814266991546,
+     "log_oi_ha": {
+      "median": -0.5324836413395625,
+      "spaxels": 70
+     },
+     "spaxels": 188
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.027928089220676397,
+      "mean": 0.22127571832188356,
+      "spaxels": 186
+     },
+     "NII-6585": {
+      "error": 0.03253606793343344,
+      "mean": 0.23016779612930072,
+      "spaxels": 186
+     },
+     "OI-6302": {
+      "error": 0.034493442389951105,
+      "mean": 0.005278284075639902,
+      "spaxels": 186
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.014046502935191215,
+      "mean": 0.0507507928814386,
+      "spaxels": 587
+     },
+     "NII-6585": {
+      "error": 0.016246423660413064,
+      "mean": 0.061134671894624494,
+      "spaxels": 585
+     },
+     "OI-6302": {
+      "error": 0.017480268315761063,
+      "mean": 0.013370726973744163,
+      "spaxels": 589
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.03527595901688423,
+      "mean": 0.8371827883414135,
+      "spaxels": 217
+     },
+     "NII-6585": {
+      "error": 0.04200056151806561,
+      "mean": 1.1327191082341435,
+      "spaxels": 217
+     },
+     "OI-6302": {
+      "error": 0.04412737590405318,
+      "mean": 0.09689449200359461,
+      "spaxels": 217
+     }
+    }
+   },
+   "used_spaxels": 352,
+   "width_kms_of_approaching_gas": {
+    "median": 125.5111301787959,
+    "spaxels": 137
+   },
+   "width_kms_of_other_gas": {
+    "median": 190.63563619249447,
+    "spaxels": 215
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     22.13415669591933
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 28.80617522148353,
+   "diagram": {
+    "between": 0.03062583222370173,
+    "beyond_starburst": 0.0,
+    "spaxels": 751,
+    "star_forming": 0.9693741677762983
+   },
+   "galaxy_wide": {
+    "beams": 28.80617522148353,
+    "reading": "does not rise",
+    "rho": 0.3502555427233583,
+    "z": 1.8579257122880677
+   },
+   "halpha_spaxels": 1022,
+   "median_halpha_ew": 23.344276428222656,
+   "median_halpha_ew_of_all_halpha_spaxels": 18.960363388061523,
+   "median_log_nii_ha": -0.6026488035332066,
+   "median_width_kms": 28.428483368451765,
+   "plateifu": "10001-9101",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.008051529790660225,
+      "beyond_starburst": 0.0,
+      "spaxels": 621,
+      "star_forming": 0.9919484702093397
+     },
+     "halpha_light": 0.957547446708176,
+     "log_oi_ha": {
+      "median": -1.2426954937977832,
+      "spaxels": 406
+     },
+     "spaxels": 627
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.01914101654758423,
+      "mean": 3.4912738153224536,
+      "spaxels": 628
+     },
+     "NII-6585": {
+      "error": 0.017362722309547517,
+      "mean": 0.8878870578008188,
+      "spaxels": 628
+     },
+     "OI-6302": {
+      "error": 0.019478317590335255,
+      "mean": 0.1613937903950509,
+      "spaxels": 627
+     }
+    }
+   },
+   "used_spaxels": 816,
+   "width_kms_of_approaching_gas": {
+    "median": 18.445528693952504,
+    "spaxels": 106
+   },
+   "width_kms_of_other_gas": {
+    "median": 29.33560949686307,
+    "spaxels": 710
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8825421945030976,
+     9.072533759491842
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 10.519902958476923,
+   "diagram": {
+    "between": 0.09740259740259741,
+    "beyond_starburst": 0.9025974025974026,
+    "spaxels": 154,
+    "star_forming": 0.0
+   },
+   "galaxy_wide": {
+    "beams": 10.519902958476923,
+    "reading": "does not rise",
+    "rho": -0.46015846775374025,
+    "z": -1.3643002070845534
+   },
+   "halpha_spaxels": 389,
+   "median_halpha_ew": 1.1383417844772339,
+   "median_halpha_ew_of_all_halpha_spaxels": 1.1990442276000977,
+   "median_log_nii_ha": 0.06632742852999471,
+   "median_width_kms": 120.54221897824343,
+   "plateifu": "10001-9102",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.2,
+      "beyond_starburst": 0.8,
+      "spaxels": 5,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.03669803261202725,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 25
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.09395973154362416,
+      "beyond_starburst": 0.9060402684563759,
+      "spaxels": 149,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.9446028947895743,
+     "log_oi_ha": {
+      "median": -0.18583977695710568,
+      "spaxels": 27
+     },
+     "spaxels": 257
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.050799014678672594,
+      "mean": 0.13741381332660332,
+      "spaxels": 39
+     },
+     "NII-6585": {
+      "error": 0.05878689579665386,
+      "mean": 0.11842657983876191,
+      "spaxels": 39
+     },
+     "OI-6302": {
+      "error": 0.060766759260014035,
+      "mean": -0.005255130818113685,
+      "spaxels": 39
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.02403852258022006,
+      "mean": 0.057512125405371414,
+      "spaxels": 167
+     },
+     "NII-6585": {
+      "error": 0.02772036499610096,
+      "mean": 0.07056109479302261,
+      "spaxels": 167
+     },
+     "OI-6302": {
+      "error": 0.028741127724696672,
+      "mean": 0.034341817111066895,
+      "spaxels": 167
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.022896062814370167,
+      "mean": 0.3290862115811453,
+      "spaxels": 288
+     },
+     "NII-6585": {
+      "error": 0.02699964268132823,
+      "mean": 0.39446499424472375,
+      "spaxels": 288
+     },
+     "OI-6302": {
+      "error": 0.02738270926948853,
+      "mean": 0.03376613748969248,
+      "spaxels": 288
+     }
+    }
+   },
+   "used_spaxels": 298,
+   "width_kms_of_approaching_gas": {
+    "median": 84.74658310141942,
+    "spaxels": 72
+   },
+   "width_kms_of_other_gas": {
+    "median": 124.17384119437374,
+    "spaxels": 226
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8825427830708152,
+     0.529525669842489
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 1.4120684529133043,
+   "diagram": {
+    "between": 0.8181818181818182,
+    "beyond_starburst": 0.09090909090909091,
+    "spaxels": 11,
+    "star_forming": 0.09090909090909091
+   },
+   "galaxy_wide": {
+    "beams": 1.4120684529133043,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 87,
+   "median_halpha_ew": 1.2364266514778137,
+   "median_halpha_ew_of_all_halpha_spaxels": 1.0484786629676819,
+   "median_log_nii_ha": -0.3743096944247542,
+   "median_width_kms": 41.00637464859069,
+   "plateifu": "10213-12701",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.8,
+      "beyond_starburst": 0.0,
+      "spaxels": 5,
+      "star_forming": 0.2
+     },
+     "halpha_light": 0.7209567293854966,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 25
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.8333333333333334,
+      "beyond_starburst": 0.16666666666666666,
+      "spaxels": 6,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.27904327061450335,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 15
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.069655900638138,
+      "mean": 0.44949608028906846,
+      "spaxels": 46
+     },
+     "NII-6585": {
+      "error": 0.09964147413984865,
+      "mean": 0.2359897406042918,
+      "spaxels": 46
+     },
+     "OI-6302": {
+      "error": 0.07952817101217656,
+      "mean": -0.06441888412582161,
+      "spaxels": 46
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.030097943466680138,
+      "mean": 0.028497351255470583,
+      "spaxels": 174
+     },
+     "NII-6585": {
+      "error": 0.04787732468974368,
+      "mean": 0.07318655848228801,
+      "spaxels": 174
+     },
+     "OI-6302": {
+      "error": 0.03404565685662152,
+      "mean": -0.06500579626366346,
+      "spaxels": 174
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.07349432130854365,
+      "mean": 0.24519326630979776,
+      "spaxels": 37
+     },
+     "NII-6585": {
+      "error": 0.11119082970522826,
+      "mean": 0.15098447337859888,
+      "spaxels": 37
+     },
+     "OI-6302": {
+      "error": 0.08658551835066988,
+      "mean": -0.053088115402371495,
+      "spaxels": 37
+     }
+    }
+   },
+   "used_spaxels": 40,
+   "width_kms_of_approaching_gas": {
+    "median": 38.4142800231116,
+    "spaxels": 36
+   },
+   "width_kms_of_other_gas": {
+    "median": 174.51699375563902,
+    "spaxels": 4
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.31771541165715805,
+     18.25098531408341
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 20.51029490808987,
+   "diagram": {
+    "between": 0.005405405405405406,
+    "beyond_starburst": 0.0,
+    "spaxels": 555,
+    "star_forming": 0.9945945945945946
+   },
+   "galaxy_wide": {
+    "beams": 20.51029490808987,
+    "reading": "does not rise",
+    "rho": 0.2098433020996866,
+    "z": 0.8913360519443685
+   },
+   "halpha_spaxels": 999,
+   "median_halpha_ew": 19.74351692199707,
+   "median_halpha_ew_of_all_halpha_spaxels": 17.13774013519287,
+   "median_log_nii_ha": -0.7205543746827656,
+   "median_width_kms": 24.660449056169995,
+   "plateifu": "10213-12702",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 9,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.015928865555522826,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 9
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 505,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.9531441111592195,
+     "log_oi_ha": {
+      "median": -1.235785072126189,
+      "spaxels": 198
+     },
+     "spaxels": 517
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.11099040561201726,
+      "mean": 1.599327915906906,
+      "spaxels": 10
+     },
+     "NII-6585": {
+      "error": 0.1824650971965348,
+      "mean": 0.27589732483029367,
+      "spaxels": 10
+     },
+     "OI-6302": {
+      "error": 0.1493159709726058,
+      "mean": 0.0366301859728992,
+      "spaxels": 10
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.015379337724842807,
+      "mean": 1.705664820956102,
+      "spaxels": 573
+     },
+     "NII-6585": {
+      "error": 0.02496057330291415,
+      "mean": 0.3173612602854209,
+      "spaxels": 573
+     },
+     "OI-6302": {
+      "error": 0.020492294561409972,
+      "mean": 0.0647412908508284,
+      "spaxels": 573
+     }
+    }
+   },
+   "used_spaxels": 581,
+   "width_kms_of_approaching_gas": {
+    "median": 22.145150029319158,
+    "spaxels": 182
+   },
+   "width_kms_of_other_gas": {
+    "median": 25.5306058319691,
+    "spaxels": 399
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8119393933917087,
+     4.059696966958544
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 5.154050062399542,
+   "diagram": {
+    "between": 0.4888888888888889,
+    "beyond_starburst": 0.4888888888888889,
+    "spaxels": 45,
+    "star_forming": 0.022222222222222223
+   },
+   "galaxy_wide": {
+    "beams": 5.154050062399542,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 207,
+   "median_halpha_ew": 2.2510342597961426,
+   "median_halpha_ew_of_all_halpha_spaxels": 2.010068655014038,
+   "median_log_nii_ha": -0.14348542020846497,
+   "median_width_kms": 63.124478424176445,
+   "plateifu": "10213-12704",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.25,
+      "beyond_starburst": 0.5,
+      "spaxels": 4,
+      "star_forming": 0.25
+     },
+     "halpha_light": 0.3247236917539617,
+     "log_oi_ha": {
+      "median": -0.19510904010907582,
+      "spaxels": 10
+     },
+     "spaxels": 23
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.48717948717948717,
+      "beyond_starburst": 0.5128205128205128,
+      "spaxels": 39,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.6533293217345335,
+     "log_oi_ha": {
+      "median": -0.46911704669428755,
+      "spaxels": 3
+     },
+     "spaxels": 115
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.07518722030151359,
+      "mean": 0.4610684074587741,
+      "spaxels": 59
+     },
+     "NII-6585": {
+      "error": 0.08878308896444523,
+      "mean": 0.383729723850423,
+      "spaxels": 59
+     },
+     "OI-6302": {
+      "error": 0.09479095612056612,
+      "mean": 0.2095272459437029,
+      "spaxels": 59
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.014741464754373993,
+      "mean": 0.0349405553966167,
+      "spaxels": 658
+     },
+     "NII-6585": {
+      "error": 0.01665220242252989,
+      "mean": 0.04816158402713453,
+      "spaxels": 658
+     },
+     "OI-6302": {
+      "error": 0.017491553174577238,
+      "mean": -0.02115954629930747,
+      "spaxels": 658
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.0370853177846378,
+      "mean": 0.36048861202453414,
+      "spaxels": 124
+     },
+     "NII-6585": {
+      "error": 0.041930681868594874,
+      "mean": 0.29442619434708067,
+      "spaxels": 124
+     },
+     "OI-6302": {
+      "error": 0.04296213678490755,
+      "mean": 0.03184299083066787,
+      "spaxels": 124
+     }
+    }
+   },
+   "used_spaxels": 146,
+   "width_kms_of_approaching_gas": {
+    "median": 273.3693423115747,
+    "spaxels": 9
+   },
+   "width_kms_of_other_gas": {
+    "median": 61.64570165150307,
+    "spaxels": 137
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     13.626461770305944
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 13.626461770305944,
+   "diagram": {
+    "between": 0.0,
+    "beyond_starburst": 0.0,
+    "spaxels": 381,
+    "star_forming": 1.0
+   },
+   "galaxy_wide": {
+    "beams": 13.626461770305944,
+    "reading": "does not rise",
+    "rho": -0.25323188680219644,
+    "z": -0.8438486607820648
+   },
+   "halpha_spaxels": 386,
+   "median_halpha_ew": 22.666568756103516,
+   "median_halpha_ew_of_all_halpha_spaxels": 22.666568756103516,
+   "median_log_nii_ha": -0.4630146774465941,
+   "median_width_kms": 43.91668810078353,
+   "plateifu": "10213-1902",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 381,
+      "star_forming": 1.0
+     },
+     "halpha_light": 1.0,
+     "log_oi_ha": {
+      "median": -1.5537255327104005,
+      "spaxels": 385
+     },
+     "spaxels": 386
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "error": 0.5972550929705334,
+      "mean": 0.20038585364818573,
+      "spaxels": 1
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.03533521312656588,
+      "mean": 8.803089392153923,
+      "spaxels": 381
+     },
+     "NII-6585": {
+      "error": 0.035359708436766266,
+      "mean": 3.0607080761508594,
+      "spaxels": 383
+     },
+     "OI-6302": {
+      "error": 0.03074462211949073,
+      "mean": 0.2431676341712667,
+      "spaxels": 385
+     }
+    }
+   },
+   "used_spaxels": 386,
+   "width_kms_of_approaching_gas": {
+    "median": 43.26303466617226,
+    "spaxels": 142
+   },
+   "width_kms_of_other_gas": {
+    "median": 44.52582999258885,
+    "spaxels": 244
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     0.6707325574321327
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.6707325574321327,
+   "diagram": {
+    "between": 0.0,
+    "beyond_starburst": 1.0,
+    "spaxels": 2,
+    "star_forming": 0.0
+   },
+   "galaxy_wide": {
+    "beams": 0.6707325574321327,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 64,
+   "median_halpha_ew": 0.39643430709838867,
+   "median_halpha_ew_of_all_halpha_spaxels": 0.5820631682872772,
+   "median_log_nii_ha": 0.04428627915922836,
+   "median_width_kms": 283.4892026183402,
+   "plateifu": "10213-6104",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 1.0,
+      "spaxels": 2,
+      "star_forming": 0.0
+     },
+     "halpha_light": 1.0,
+     "log_oi_ha": {
+      "median": -0.16418963841595113,
+      "spaxels": 7
+     },
+     "spaxels": 19
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.08991946388353073,
+      "mean": 0.30531846388028216,
+      "spaxels": 39
+     },
+     "NII-6585": {
+      "error": 0.10598312769842899,
+      "mean": 0.1728022376057477,
+      "spaxels": 39
+     },
+     "OI-6302": {
+      "error": 0.1074600590615431,
+      "mean": 0.07677848713520245,
+      "spaxels": 39
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.013449298389267731,
+      "mean": 0.06794041335382021,
+      "spaxels": 1062
+     },
+     "NII-6585": {
+      "error": 0.015255092778398028,
+      "mean": 0.03072604454195267,
+      "spaxels": 1063
+     },
+     "OI-6302": {
+      "error": 0.014983063025165284,
+      "mean": -0.004060493870205837,
+      "spaxels": 1069
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.14996733836208767,
+      "mean": 0.4667474323511124,
+      "spaxels": 25
+     },
+     "NII-6585": {
+      "error": 0.1805783584223307,
+      "mean": 0.8145742507278919,
+      "spaxels": 25
+     },
+     "OI-6302": {
+      "error": 0.18236726019460195,
+      "mean": 0.037777121961116794,
+      "spaxels": 25
+     }
+    }
+   },
+   "used_spaxels": 19,
+   "width_kms_of_approaching_gas": {
+    "median": 738.7799307420223,
+    "spaxels": 4
+   },
+   "width_kms_of_other_gas": {
+    "median": 280.4030266337069,
+    "spaxels": 15
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.03530171134411806,
+     46.915974376332905
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 54.223428624565344,
+   "diagram": {
+    "between": 0.2518463810930576,
+    "beyond_starburst": 0.0,
+    "spaxels": 1354,
+    "star_forming": 0.7481536189069424
+   },
+   "galaxy_wide": {
+    "beams": 54.223428624565344,
+    "reading": "rises",
+    "rho": 0.4416256003413796,
+    "z": 3.3942221317188137
+   },
+   "halpha_spaxels": 1689,
+   "median_halpha_ew": 11.608677864074707,
+   "median_halpha_ew_of_all_halpha_spaxels": 11.143871307373047,
+   "median_log_nii_ha": -0.38810344895655047,
+   "median_width_kms": 37.200837449975985,
+   "plateifu": "10213-9101",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.00017314187972957223,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 1
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.25588697017268447,
+      "beyond_starburst": 0.0,
+      "spaxels": 1274,
+      "star_forming": 0.7441130298273155
+     },
+     "halpha_light": 0.9794760618029653,
+     "log_oi_ha": {
+      "median": -1.3849776372448226,
+      "spaxels": 457
+     },
+     "spaxels": 1329
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.34812005725661993,
+      "mean": 0.659804105758667,
+      "spaxels": 1
+     },
+     "NII-6585": {
+      "error": 0.38725211299926754,
+      "mean": 0.223166823387146,
+      "spaxels": 1
+     },
+     "OI-6302": {
+      "error": 0.44092099006095786,
+      "mean": -0.01861022412776947,
+      "spaxels": 1
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.012294214321243564,
+      "mean": 2.7821920670332236,
+      "spaxels": 1322
+     },
+     "NII-6585": {
+      "error": 0.013414258749537592,
+      "mean": 1.1835115629610424,
+      "spaxels": 1322
+     },
+     "OI-6302": {
+      "error": 0.014112328267901413,
+      "mean": 0.09509691868450279,
+      "spaxels": 1327
+     }
+    }
+   },
+   "used_spaxels": 1536,
+   "width_kms_of_approaching_gas": {
+    "median": 33.06020660474579,
+    "spaxels": 492
+   },
+   "width_kms_of_other_gas": {
+    "median": 39.52637850340347,
+    "spaxels": 1044
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060344576210043,
+     0.03530172288105021
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.3530172288105021,
+   "diagram": {
+    "spaxels": 0
+   },
+   "galaxy_wide": {
+    "beams": 0.3530172288105021,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 105,
+   "median_halpha_ew": 26.077275276184082,
+   "median_halpha_ew_of_all_halpha_spaxels": 5.376918315887451,
+   "median_log_nii_ha": -0.8536225315494577,
+   "median_width_kms": 686.4745492349668,
+   "plateifu": "10214-12705",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.2390682519911594,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 2
+    },
+    "with_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.120892415673602,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 1
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.10002697048428298,
+      "mean": 0.34629029349276896,
+      "spaxels": 19
+     },
+     "NII-6585": {
+      "error": 0.11791695187530818,
+      "mean": -0.040173883206750215,
+      "spaxels": 19
+     },
+     "OI-6302": {
+      "error": 0.14060316080351862,
+      "mean": -0.08752736017892235,
+      "spaxels": 19
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.015038740256116597,
+      "mean": 0.004526729069602141,
+      "spaxels": 542
+     },
+     "NII-6585": {
+      "error": 0.01863610749936262,
+      "mean": 0.0022795937694918963,
+      "spaxels": 543
+     },
+     "OI-6302": {
+      "error": 0.02253824832214717,
+      "mean": -0.011093517476615614,
+      "spaxels": 543
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.131282507881813,
+      "mean": 0.14566915482282639,
+      "spaxels": 8
+     },
+     "NII-6585": {
+      "error": 0.16004242944062494,
+      "mean": -0.04827680275775492,
+      "spaxels": 8
+     },
+     "OI-6302": {
+      "error": 0.18759427485042185,
+      "mean": -0.07483187993057072,
+      "spaxels": 8
+     }
+    }
+   },
+   "used_spaxels": 10,
+   "width_kms_of_approaching_gas": {
+    "median": 686.4745492349668,
+    "spaxels": 10
+   },
+   "width_kms_of_other_gas": {
+    "median": null,
+    "spaxels": 0
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8472413408591692,
+     8.578318576199088
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 9.425559917058258,
+   "diagram": {
+    "between": 0.4318181818181818,
+    "beyond_starburst": 0.5625,
+    "spaxels": 176,
+    "star_forming": 0.005681818181818182
+   },
+   "galaxy_wide": {
+    "beams": 9.425559917058258,
+    "reading": "does not rise",
+    "rho": -0.46756509559027737,
+    "z": -1.2850508137135106
+   },
+   "halpha_spaxels": 347,
+   "median_halpha_ew": 1.1256810426712036,
+   "median_halpha_ew_of_all_halpha_spaxels": 1.0756568312644958,
+   "median_log_nii_ha": -0.025381923103873365,
+   "median_width_kms": 221.50211842651441,
+   "plateifu": "10214-3702",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 1.0,
+      "spaxels": 12,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.014808537746313117,
+     "log_oi_ha": {
+      "median": -0.341785812402977,
+      "spaxels": 2
+     },
+     "spaxels": 24
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.4634146341463415,
+      "beyond_starburst": 0.5304878048780488,
+      "spaxels": 164,
+      "star_forming": 0.006097560975609756
+     },
+     "halpha_light": 0.9851914622536869,
+     "log_oi_ha": {
+      "median": -0.44169088948527324,
+      "spaxels": 112
+     },
+     "spaxels": 243
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.059769900878823834,
+      "mean": 0.23403210022176305,
+      "spaxels": 48
+     },
+     "NII-6585": {
+      "error": 0.07208257091848022,
+      "mean": 0.22269116576596085,
+      "spaxels": 48
+     },
+     "OI-6302": {
+      "error": 0.07982036760535612,
+      "mean": -0.017167868945155835,
+      "spaxels": 48
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.019635480250393286,
+      "mean": 0.05616270461633153,
+      "spaxels": 374
+     },
+     "NII-6585": {
+      "error": 0.02372155861163493,
+      "mean": 0.041834941704062996,
+      "spaxels": 368
+     },
+     "OI-6302": {
+      "error": 0.027333948714574837,
+      "mean": -0.0038321528112627216,
+      "spaxels": 372
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.03156626227097357,
+      "mean": 1.1211939038546292,
+      "spaxels": 298
+     },
+     "NII-6585": {
+      "error": 0.03865650998893293,
+      "mean": 1.2883997459375371,
+      "spaxels": 297
+     },
+     "OI-6302": {
+      "error": 0.04079104352179816,
+      "mean": 0.12642341681706076,
+      "spaxels": 298
+     }
+    }
+   },
+   "used_spaxels": 267,
+   "width_kms_of_approaching_gas": {
+    "median": 206.08487934962895,
+    "spaxels": 49
+   },
+   "width_kms_of_other_gas": {
+    "median": 230.0726767606938,
+    "spaxels": 218
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060344428068514,
+     29.018015599361593
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 30.430084484975296,
+   "diagram": {
+    "between": 0.028255528255528257,
+    "beyond_starburst": 0.0012285012285012285,
+    "spaxels": 814,
+    "star_forming": 0.9705159705159705
+   },
+   "galaxy_wide": {
+    "beams": 30.430084484975296,
+    "reading": "rises",
+    "rho": 0.35969325721824164,
+    "z": 1.9720468507356177
+   },
+   "halpha_spaxels": 1205,
+   "median_halpha_ew": 10.926126956939697,
+   "median_halpha_ew_of_all_halpha_spaxels": 9.406071662902832,
+   "median_log_nii_ha": -0.6783681741308442,
+   "median_width_kms": 34.86473497793393,
+   "plateifu": "10214-6101",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 1,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.0003199355789293867,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 2
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.02372034956304619,
+      "beyond_starburst": 0.0,
+      "spaxels": 801,
+      "star_forming": 0.9762796504369539
+     },
+     "halpha_light": 0.9945929093966872,
+     "log_oi_ha": {
+      "median": -1.2117216386881906,
+      "spaxels": 449
+     },
+     "spaxels": 822
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.25404626990122026,
+      "mean": 0.4183022379875183,
+      "spaxels": 2
+     },
+     "NII-6585": {
+      "error": 0.294970537088874,
+      "mean": 0.11302633583545685,
+      "spaxels": 2
+     },
+     "OI-6302": {
+      "error": 0.3333878353786976,
+      "mean": 0.0005492530763149261,
+      "spaxels": 2
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.014214031019487117,
+      "mean": 2.7663974295669163,
+      "spaxels": 913
+     },
+     "NII-6585": {
+      "error": 0.01511156991330399,
+      "mean": 0.5885930587364175,
+      "spaxels": 913
+     },
+     "OI-6302": {
+      "error": 0.016805146465364917,
+      "mean": 0.09525941042066641,
+      "spaxels": 913
+     }
+    }
+   },
+   "used_spaxels": 862,
+   "width_kms_of_approaching_gas": {
+    "median": 28.61859117914855,
+    "spaxels": 181
+   },
+   "width_kms_of_other_gas": {
+    "median": 35.57759500829694,
+    "spaxels": 681
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.14120688386736444,
+     24.287584025186682
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 27.994264726704998,
+   "diagram": {
+    "between": 0.007957559681697613,
+    "beyond_starburst": 0.0,
+    "spaxels": 754,
+    "star_forming": 0.9920424403183024
+   },
+   "galaxy_wide": {
+    "beams": 27.994264726704998,
+    "reading": "does not rise",
+    "rho": 0.16037290950579514,
+    "z": 0.8087543474203365
+   },
+   "halpha_spaxels": 1037,
+   "median_halpha_ew": 14.865508079528809,
+   "median_halpha_ew_of_all_halpha_spaxels": 14.332183837890625,
+   "median_log_nii_ha": -0.6225797951411058,
+   "median_width_kms": 26.616322424933426,
+   "plateifu": "10214-6104",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 4,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.0025112197497387245,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 4
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 677,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.9510095875374213,
+     "log_oi_ha": {
+      "median": -1.142875954211036,
+      "spaxels": 419
+     },
+     "spaxels": 688
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.14905409236628667,
+      "mean": 0.7321499784787496,
+      "spaxels": 6
+     },
+     "NII-6585": {
+      "error": 0.16695804735320133,
+      "mean": 0.09702815239628156,
+      "spaxels": 6
+     },
+     "OI-6302": {
+      "error": 0.19277669799802555,
+      "mean": 0.06477088977893193,
+      "spaxels": 6
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.016317941529042704,
+      "mean": 1.820801880741321,
+      "spaxels": 709
+     },
+     "NII-6585": {
+      "error": 0.017565707026295643,
+      "mean": 0.4522962383400486,
+      "spaxels": 709
+     },
+     "OI-6302": {
+      "error": 0.019315844733015675,
+      "mean": 0.11400664088133018,
+      "spaxels": 709
+     }
+    }
+   },
+   "used_spaxels": 793,
+   "width_kms_of_approaching_gas": {
+    "median": 25.32160281528934,
+    "spaxels": 266
+   },
+   "width_kms_of_other_gas": {
+    "median": 27.09504971086903,
+    "spaxels": 527
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.21181033529062906,
+     13.661766626245575
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 15.144438973279978,
+   "diagram": {
+    "between": 0.5283018867924528,
+    "beyond_starburst": 0.20754716981132076,
+    "spaxels": 53,
+    "star_forming": 0.2641509433962264
+   },
+   "galaxy_wide": {
+    "beams": 15.144438973279978,
+    "reading": "does not rise",
+    "rho": 0.14155268653065906,
+    "z": 0.49663008041902607
+   },
+   "halpha_spaxels": 527,
+   "median_halpha_ew": 3.5669705867767334,
+   "median_halpha_ew_of_all_halpha_spaxels": 3.3780577182769775,
+   "median_log_nii_ha": -0.21112376551253748,
+   "median_width_kms": 56.64609344348381,
+   "plateifu": "10214-9102",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.004943020994212509,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 6
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.5283018867924528,
+      "beyond_starburst": 0.20754716981132076,
+      "spaxels": 53,
+      "star_forming": 0.2641509433962264
+     },
+     "halpha_light": 0.9621854296312361,
+     "log_oi_ha": {
+      "median": -0.6295849974056354,
+      "spaxels": 11
+     },
+     "spaxels": 387
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.12100876296591084,
+      "mean": 0.19360008348639196,
+      "spaxels": 13
+     },
+     "NII-6585": {
+      "error": 0.12307676306155378,
+      "mean": 0.14397369862462467,
+      "spaxels": 13
+     },
+     "OI-6302": {
+      "error": 0.13388458562493746,
+      "mean": 0.07047694649260777,
+      "spaxels": 13
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.0483173266378606,
+      "mean": -0.051318939659852604,
+      "spaxels": 112
+     },
+     "NII-6585": {
+      "error": 0.042157855033519,
+      "mean": 0.07116534662476884,
+      "spaxels": 112
+     },
+     "OI-6302": {
+      "error": 0.0439352187266333,
+      "mean": 0.05438899347515352,
+      "spaxels": 112
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.02495741435825865,
+      "mean": 0.4137879995760672,
+      "spaxels": 425
+     },
+     "NII-6585": {
+      "error": 0.0222291033667604,
+      "mean": 0.2826639953934971,
+      "spaxels": 425
+     },
+     "OI-6302": {
+      "error": 0.02376975487979266,
+      "mean": 0.08460234378339318,
+      "spaxels": 424
+     }
+    }
+   },
+   "used_spaxels": 429,
+   "width_kms_of_approaching_gas": {
+    "median": 45.01200239269275,
+    "spaxels": 196
+   },
+   "width_kms_of_other_gas": {
+    "median": 67.54974134971272,
+    "spaxels": 233
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.6354309341792285,
+     17.086031785708144
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 22.557798163362612,
+   "diagram": {
+    "between": 0.8380952380952381,
+    "beyond_starburst": 0.025396825396825397,
+    "spaxels": 315,
+    "star_forming": 0.1365079365079365
+   },
+   "galaxy_wide": {
+    "beams": 22.557798163362612,
+    "reading": "does not rise",
+    "rho": -0.02043329555155486,
+    "z": -0.09037719325702846
+   },
+   "halpha_spaxels": 780,
+   "median_halpha_ew": 4.059732437133789,
+   "median_halpha_ew_of_all_halpha_spaxels": 3.571014642715454,
+   "median_log_nii_ha": -0.28266634312722905,
+   "median_width_kms": 73.7628637664713,
+   "plateifu": "10215-12701",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.8333333333333334,
+      "beyond_starburst": 0.0,
+      "spaxels": 6,
+      "star_forming": 0.16666666666666666
+     },
+     "halpha_light": 0.013073043838950053,
+     "log_oi_ha": {
+      "median": -0.5239211859357802,
+      "spaxels": 2
+     },
+     "spaxels": 18
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.8381877022653722,
+      "beyond_starburst": 0.025889967637540454,
+      "spaxels": 309,
+      "star_forming": 0.13592233009708737
+     },
+     "halpha_light": 0.9247877908224403,
+     "log_oi_ha": {
+      "median": -0.9515223154273469,
+      "spaxels": 43
+     },
+     "spaxels": 484
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.053670357723474824,
+      "mean": 0.27065734205574826,
+      "spaxels": 29
+     },
+     "NII-6585": {
+      "error": 0.06224641208803629,
+      "mean": 0.14257130450729666,
+      "spaxels": 29
+     },
+     "OI-6302": {
+      "error": 0.06107622382187704,
+      "mean": -0.0007958732192115538,
+      "spaxels": 29
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.04975116625716304,
+      "mean": 0.06388041489374112,
+      "spaxels": 34
+     },
+     "NII-6585": {
+      "error": 0.056917394088995966,
+      "mean": 0.059140010548563784,
+      "spaxels": 34
+     },
+     "OI-6302": {
+      "error": 0.05622222483217401,
+      "mean": -0.0027822395041927368,
+      "spaxels": 34
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.015360015706364466,
+      "mean": 0.8282789971300485,
+      "spaxels": 521
+     },
+     "NII-6585": {
+      "error": 0.01771936241708118,
+      "mean": 0.46833222829102183,
+      "spaxels": 521
+     },
+     "OI-6302": {
+      "error": 0.017332913194480624,
+      "mean": 0.04324033627639849,
+      "spaxels": 521
+     }
+    }
+   },
+   "used_spaxels": 639,
+   "width_kms_of_approaching_gas": {
+    "median": 66.31394237850812,
+    "spaxels": 298
+   },
+   "width_kms_of_other_gas": {
+    "median": 76.79949695479374,
+    "spaxels": 341
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     34.242668179422495
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 43.35051188075342,
+   "diagram": {
+    "between": 0.02691337258200168,
+    "beyond_starburst": 0.0,
+    "spaxels": 1189,
+    "star_forming": 0.9730866274179983
+   },
+   "galaxy_wide": {
+    "beams": 43.35051188075342,
+    "reading": "does not rise",
+    "rho": 0.28318625785259244,
+    "z": 1.8493984963089436
+   },
+   "halpha_spaxels": 1408,
+   "median_halpha_ew": 22.846627235412598,
+   "median_halpha_ew_of_all_halpha_spaxels": 21.54436683654785,
+   "median_log_nii_ha": -0.5695545125003925,
+   "median_width_kms": 24.02784285199994,
+   "plateifu": "10215-12702",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.005154639175257732,
+      "beyond_starburst": 0.0,
+      "spaxels": 970,
+      "star_forming": 0.9948453608247423
+     },
+     "halpha_light": 0.9424514183991564,
+     "log_oi_ha": {
+      "median": -1.3545606824318803,
+      "spaxels": 723
+     },
+     "spaxels": 970
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.011200853586031078,
+      "mean": 2.686449864813962,
+      "spaxels": 970
+     },
+     "NII-6585": {
+      "error": 0.014995666818403773,
+      "mean": 0.7330472150788709,
+      "spaxels": 970
+     },
+     "OI-6302": {
+      "error": 0.012848300556003039,
+      "mean": 0.0912702144040503,
+      "spaxels": 970
+     }
+    }
+   },
+   "used_spaxels": 1228,
+   "width_kms_of_approaching_gas": {
+    "median": 21.239249994029667,
+    "spaxels": 406
+   },
+   "width_kms_of_other_gas": {
+    "median": 25.614690961644584,
+    "spaxels": 822
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.10590515717625165,
+     24.60529818394913
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 26.93521164182667,
+   "diagram": {
+    "between": 0.0,
+    "beyond_starburst": 0.0,
+    "spaxels": 754,
+    "star_forming": 1.0
+   },
+   "galaxy_wide": {
+    "beams": 26.93521164182667,
+    "reading": "does not rise",
+    "rho": 0.25703995142464975,
+    "z": 1.2863800053914285
+   },
+   "halpha_spaxels": 784,
+   "median_halpha_ew": 31.739246368408203,
+   "median_halpha_ew_of_all_halpha_spaxels": 31.490291595458984,
+   "median_log_nii_ha": -0.7154859966889208,
+   "median_width_kms": 16.061616484543986,
+   "plateifu": "10215-3701",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 3,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.0013919677535490628,
+     "log_oi_ha": {
+      "median": -1.4138905693461452,
+      "spaxels": 2
+     },
+     "spaxels": 3
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 695,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.9875918279636505,
+     "log_oi_ha": {
+      "median": -1.4090953955061065,
+      "spaxels": 594
+     },
+     "spaxels": 697
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.18633725026211648,
+      "mean": 1.7931397557258606,
+      "spaxels": 3
+     },
+     "NII-6585": {
+      "error": 0.18585131232171118,
+      "mean": 0.2731206069389979,
+      "spaxels": 3
+     },
+     "OI-6302": {
+      "error": 0.21050958138557743,
+      "mean": 0.05641808919608593,
+      "spaxels": 3
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.014974888914722154,
+      "mean": 5.346182462731256,
+      "spaxels": 697
+     },
+     "NII-6585": {
+      "error": 0.013528334620402382,
+      "mean": 1.0031109492106087,
+      "spaxels": 697
+     },
+     "OI-6302": {
+      "error": 0.014386224183831448,
+      "mean": 0.10768258484338426,
+      "spaxels": 694
+     }
+    }
+   },
+   "used_spaxels": 763,
+   "width_kms_of_approaching_gas": {
+    "median": null,
+    "spaxels": 0
+   },
+   "width_kms_of_other_gas": {
+    "median": 16.061616484543986,
+    "spaxels": 763
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060343811618205,
+     20.19258330122807
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 22.09887613036498,
+   "diagram": {
+    "between": 0.7396061269146609,
+    "beyond_starburst": 0.13129102844638948,
+    "spaxels": 457,
+    "star_forming": 0.12910284463894967
+   },
+   "galaxy_wide": {
+    "beams": 22.09887613036498,
+    "reading": "does not rise",
+    "rho": 0.34456567319871073,
+    "z": 1.5700653672385056
+   },
+   "halpha_spaxels": 666,
+   "median_halpha_ew": 5.606096267700195,
+   "median_halpha_ew_of_all_halpha_spaxels": 5.415985584259033,
+   "median_log_nii_ha": -0.2568829272963109,
+   "median_width_kms": 49.866986690376386,
+   "plateifu": "10215-3703",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.00041930198623557835,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 2
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.7390350877192983,
+      "beyond_starburst": 0.13157894736842105,
+      "spaxels": 456,
+      "star_forming": 0.12938596491228072
+     },
+     "halpha_light": 0.9924178836379368,
+     "log_oi_ha": {
+      "median": -1.0061003856014659,
+      "spaxels": 307
+     },
+     "spaxels": 572
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "error": 0.2577877973408467,
+      "mean": -0.048234013840556145,
+      "spaxels": 2
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.018315074335732866,
+      "mean": 2.209967951522248,
+      "spaxels": 522
+     },
+     "NII-6585": {
+      "error": 0.02126216471062828,
+      "mean": 1.4223259522323988,
+      "spaxels": 521
+     },
+     "OI-6302": {
+      "error": 0.021583415317118184,
+      "mean": 0.15917840093383986,
+      "spaxels": 574
+     }
+    }
+   },
+   "used_spaxels": 626,
+   "width_kms_of_approaching_gas": {
+    "median": 41.26649095355037,
+    "spaxels": 217
+   },
+   "width_kms_of_other_gas": {
+    "median": 54.33727385910049,
+    "spaxels": 409
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060344053380205,
+     43.42111592828826
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 45.0096933402988,
+   "diagram": {
+    "between": 0.06831767719897523,
+    "beyond_starburst": 0.0,
+    "spaxels": 1171,
+    "star_forming": 0.9316823228010248
+   },
+   "galaxy_wide": {
+    "beams": 45.0096933402988,
+    "reading": "rises",
+    "rho": 0.5059680800219776,
+    "z": 3.6121046487603636
+   },
+   "halpha_spaxels": 1305,
+   "median_halpha_ew": 18.813011169433594,
+   "median_halpha_ew_of_all_halpha_spaxels": 18.349058151245117,
+   "median_log_nii_ha": -0.587565590432151,
+   "median_width_kms": 58.671728003507596,
+   "plateifu": "10215-6102",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 2,
+      "star_forming": 1.0
+     },
+     "halpha_light": 0.0002588499324321024,
+     "log_oi_ha": {
+      "median": -1.2063293550737284,
+      "spaxels": 2
+     },
+     "spaxels": 2
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0686106346483705,
+      "beyond_starburst": 0.0,
+      "spaxels": 1166,
+      "star_forming": 0.9313893653516295
+     },
+     "halpha_light": 0.999291438191556,
+     "log_oi_ha": {
+      "median": -1.0721351055741262,
+      "spaxels": 1150
+     },
+     "spaxels": 1230
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.18378970613705606,
+      "mean": 2.298068344593048,
+      "spaxels": 4
+     },
+     "NII-6585": {
+      "error": 0.1884017660592545,
+      "mean": 0.5256416602060199,
+      "spaxels": 4
+     },
+     "OI-6302": {
+      "error": 0.20588493300099306,
+      "mean": 0.1596125517389737,
+      "spaxels": 4
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.02209680588837291,
+      "mean": 26.941088339250673,
+      "spaxels": 1238
+     },
+     "NII-6585": {
+      "error": 0.014983633988361039,
+      "mean": 6.012595875319817,
+      "spaxels": 1238
+     },
+     "OI-6302": {
+      "error": 0.01392687534867569,
+      "mean": 0.8381561846536318,
+      "spaxels": 1237
+     }
+    }
+   },
+   "used_spaxels": 1275,
+   "width_kms_of_approaching_gas": {
+    "median": 65.28272109096191,
+    "spaxels": 103
+   },
+   "width_kms_of_other_gas": {
+    "median": 58.16015685824268,
+    "spaxels": 1172
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     11.225946438180493
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 12.779222045979052,
+   "diagram": {
+    "between": 0.35384615384615387,
+    "beyond_starburst": 0.020512820512820513,
+    "spaxels": 195,
+    "star_forming": 0.6256410256410256
+   },
+   "galaxy_wide": {
+    "beams": 12.779222045979052,
+    "reading": "does not rise",
+    "rho": -0.09638974228192297,
+    "z": -0.30236632840333355
+   },
+   "halpha_spaxels": 397,
+   "median_halpha_ew": 6.712048768997192,
+   "median_halpha_ew_of_all_halpha_spaxels": 6.421529293060303,
+   "median_log_nii_ha": -0.2755680938371166,
+   "median_width_kms": 48.220837492701676,
+   "plateifu": "10215-6103",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.35384615384615387,
+      "beyond_starburst": 0.020512820512820513,
+      "spaxels": 195,
+      "star_forming": 0.6256410256410256
+     },
+     "halpha_light": 0.9951519981317828,
+     "log_oi_ha": {
+      "median": -1.2726194483567714,
+      "spaxels": 178
+     },
+     "spaxels": 318
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.04258581378619988,
+      "mean": 0.06902930723765913,
+      "spaxels": 78
+     },
+     "NII-6585": {
+      "error": 0.04055104195925991,
+      "mean": 0.05379136975832994,
+      "spaxels": 78
+     },
+     "OI-6302": {
+      "error": 0.04630064764046526,
+      "mean": 0.012853361566951021,
+      "spaxels": 78
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.02827358487434565,
+      "mean": 5.665292699913036,
+      "spaxels": 335
+     },
+     "NII-6585": {
+      "error": 0.024011609887115367,
+      "mean": 2.0839561787920435,
+      "spaxels": 335
+     },
+     "OI-6302": {
+      "error": 0.025210872107872526,
+      "mean": 0.1305464356018703,
+      "spaxels": 335
+     }
+    }
+   },
+   "used_spaxels": 362,
+   "width_kms_of_approaching_gas": {
+    "median": 163.92309323792352,
+    "spaxels": 3
+   },
+   "width_kms_of_other_gas": {
+    "median": 48.1397629865827,
+    "spaxels": 359
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     27.605960093108965
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 33.28954011227846,
+   "diagram": {
+    "between": 0.0625,
+    "beyond_starburst": 0.001488095238095238,
+    "spaxels": 672,
+    "star_forming": 0.9360119047619048
+   },
+   "galaxy_wide": {
+    "beams": 33.28954011227846,
+    "reading": "does not rise",
+    "rho": 0.13053999915088216,
+    "z": 0.7225622144144367
+   },
+   "halpha_spaxels": 1049,
+   "median_halpha_ew": 14.957794189453125,
+   "median_halpha_ew_of_all_halpha_spaxels": 14.154655456542969,
+   "median_log_nii_ha": -0.42422448166120574,
+   "median_width_kms": 36.659373298441814,
+   "plateifu": "10216-12701",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.05368098159509203,
+      "beyond_starburst": 0.0015337423312883436,
+      "spaxels": 652,
+      "star_forming": 0.9447852760736196
+     },
+     "halpha_light": 0.974981942113122,
+     "log_oi_ha": {
+      "median": -1.4748204026327372,
+      "spaxels": 318
+     },
+     "spaxels": 782
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.12365447762513596,
+      "mean": 0.09596785104700498,
+      "spaxels": 14
+     },
+     "NII-6585": {
+      "error": 0.1132648797721051,
+      "mean": 0.150808574365718,
+      "spaxels": 14
+     },
+     "OI-6302": {
+      "error": 0.10459486501492175,
+      "mean": -0.008539545881961073,
+      "spaxels": 14
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.01934564276674312,
+      "mean": 2.670854523549883,
+      "spaxels": 784
+     },
+     "NII-6585": {
+      "error": 0.017508471532162503,
+      "mean": 0.9879388514934678,
+      "spaxels": 784
+     },
+     "OI-6302": {
+      "error": 0.016164696051719128,
+      "mean": 0.0689989152401258,
+      "spaxels": 784
+     }
+    }
+   },
+   "used_spaxels": 943,
+   "width_kms_of_approaching_gas": {
+    "median": 36.56861405339822,
+    "spaxels": 472
+   },
+   "width_kms_of_other_gas": {
+    "median": 37.06235752088189,
+    "spaxels": 471
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     6.213105937866512,
+     38.44359299054904
+    ],
+    "halpha_ew": {
+     "area": 0.4523019450705401,
+     "medians": [
+      6.091205835342407,
+      7.0506978034973145
+     ],
+     "z": -0.2643538593667829
+    },
+    "halpha_snr": {
+     "area": 0.47242048585023794,
+     "medians": [
+      15.493831542392883,
+      17.728735002313705
+     ],
+     "z": -0.15285216589507913
+    },
+    "least_area_that_passes": 0.8536479016636158,
+    "log_nii_ha": {
+     "area": 0.5293951915852743,
+     "medians": [
+      -0.1732398947819659,
+      -0.21675983697214357
+     ],
+     "z": 0.16291507806524352
+    },
+    "reading": "not both",
+    "width_kms": {
+     "area": 0.466608231071041,
+     "medians": [
+      103.92032581012708,
+      96.80604854429808
+     ],
+     "z": -0.18506505140531726
+    }
+   },
+   "beams": 57.85954904638189,
+   "diagram": {
+    "between": 0.2673841059602649,
+    "beyond_starburst": 0.6754966887417219,
+    "spaxels": 1208,
+    "star_forming": 0.057119205298013245
+   },
+   "galaxy_wide": {
+    "beams": 57.85954904638189,
+    "reading": "does not rise",
+    "rho": 0.16261591901688732,
+    "z": 1.2152396139740609
+   },
+   "halpha_spaxels": 2341,
+   "median_halpha_ew": 7.561514854431152,
+   "median_halpha_ew_of_all_halpha_spaxels": 6.937560558319092,
+   "median_log_nii_ha": -0.22865513454678807,
+   "median_width_kms": 83.64655006531348,
+   "plateifu": "10216-12704",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.2695035460992908,
+      "beyond_starburst": 0.6879432624113475,
+      "spaxels": 141,
+      "star_forming": 0.0425531914893617
+     },
+     "halpha_light": 0.11747928209329565,
+     "log_oi_ha": {
+      "median": -0.6155564934571622,
+      "spaxels": 97
+     },
+     "spaxels": 176
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.23634336677814938,
+      "beyond_starburst": 0.7324414715719063,
+      "spaxels": 897,
+      "star_forming": 0.03121516164994426
+     },
+     "halpha_light": 0.8511592360707698,
+     "log_oi_ha": {
+      "median": -0.6222818925603868,
+      "spaxels": 646
+     },
+     "spaxels": 1089
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.03190979698021111,
+      "mean": 1.7458029220878826,
+      "spaxels": 237
+     },
+     "NII-6585": {
+      "error": 0.03525716473363746,
+      "mean": 1.2389207523206116,
+      "spaxels": 237
+     },
+     "OI-6302": {
+      "error": 0.032751257171932745,
+      "mean": 0.4253349959825014,
+      "spaxels": 237
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.05377296327612311,
+      "mean": 0.09279002508803925,
+      "spaxels": 54
+     },
+     "NII-6585": {
+      "error": 0.06463691914859135,
+      "mean": 0.03968185414042738,
+      "spaxels": 54
+     },
+     "OI-6302": {
+      "error": 0.06088327337922195,
+      "mean": 0.011517650377182118,
+      "spaxels": 54
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.013623196482334454,
+      "mean": 2.2011369589907157,
+      "spaxels": 1229
+     },
+     "NII-6585": {
+      "error": 0.016560224797022276,
+      "mean": 1.5491484030826392,
+      "spaxels": 1229
+     },
+     "OI-6302": {
+      "error": 0.015273261110662078,
+      "mean": 0.5427722715631547,
+      "spaxels": 1230
+     }
+    }
+   },
+   "used_spaxels": 1639,
+   "width_kms_of_approaching_gas": {
+    "median": 90.23155729292955,
+    "spaxels": 546
+   },
+   "width_kms_of_other_gas": {
+    "median": 82.45159128037807,
+    "spaxels": 1093
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     0.564827811006259
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.564827811006259,
+   "diagram": {
+    "spaxels": 0
+   },
+   "galaxy_wide": {
+    "beams": 0.564827811006259,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 108,
+   "median_halpha_ew": 0.40931275486946106,
+   "median_halpha_ew_of_all_halpha_spaxels": 0.4689518213272095,
+   "median_log_nii_ha": -0.11315791596013686,
+   "median_width_kms": 117.45680183981523,
+   "plateifu": "10216-1901",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 1.0,
+     "log_oi_ha": {
+      "median": -0.029848941965499465,
+      "spaxels": 5
+     },
+     "spaxels": 16
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.10832871758365542,
+      "mean": 0.2604547793779409,
+      "spaxels": 33
+     },
+     "NII-6585": {
+      "error": 0.11352251006910469,
+      "mean": 0.06621054009971858,
+      "spaxels": 33
+     },
+     "OI-6302": {
+      "error": 0.10719013965609103,
+      "mean": 0.052464854000418476,
+      "spaxels": 33
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.03537966401420376,
+      "mean": 0.05937836140930796,
+      "spaxels": 222
+     },
+     "NII-6585": {
+      "error": 0.03629575163637451,
+      "mean": 0.018391202589882923,
+      "spaxels": 222
+     },
+     "OI-6302": {
+      "error": 0.034213772505467574,
+      "mean": 0.0438844172677238,
+      "spaxels": 221
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.09595682883198585,
+      "mean": 0.3066826820292551,
+      "spaxels": 46
+     },
+     "NII-6585": {
+      "error": 0.10192185312408533,
+      "mean": 0.1032465661207781,
+      "spaxels": 46
+     },
+     "OI-6302": {
+      "error": 0.0960776587235586,
+      "mean": 0.12477477082132321,
+      "spaxels": 46
+     }
+    }
+   },
+   "used_spaxels": 16,
+   "width_kms_of_approaching_gas": {
+    "median": 116.69622368255524,
+    "spaxels": 1
+   },
+   "width_kms_of_other_gas": {
+    "median": 118.21737999707521,
+    "spaxels": 15
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.24711216985752443,
+     0.03530173855107492
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.28241390840859937,
+   "diagram": {
+    "spaxels": 0
+   },
+   "galaxy_wide": {
+    "beams": 0.28241390840859937,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 54,
+   "median_halpha_ew": 1.750193178653717,
+   "median_halpha_ew_of_all_halpha_spaxels": 1.0975820422172546,
+   "median_log_nii_ha": -0.08873011443832177,
+   "median_width_kms": 0.0,
+   "plateifu": "10216-1902",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.7835016138536302,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 7
+    },
+    "with_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.21649838614636988,
+     "log_oi_ha": {
+      "median": -0.7329091002307369,
+      "spaxels": 1
+     },
+     "spaxels": 1
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.0722343810378398,
+      "mean": 0.32595984273486667,
+      "spaxels": 45
+     },
+     "NII-6585": {
+      "error": 0.09308885571829947,
+      "mean": 0.10896608693292364,
+      "spaxels": 44
+     },
+     "OI-6302": {
+      "error": 0.08719980352219585,
+      "mean": 0.1669347583083436,
+      "spaxels": 45
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.031109866153127996,
+      "mean": 0.053766715967383104,
+      "spaxels": 229
+     },
+     "NII-6585": {
+      "error": 0.035004208610749744,
+      "mean": 0.020683375297278962,
+      "spaxels": 229
+     },
+     "OI-6302": {
+      "error": 0.03346950292471329,
+      "mean": -0.03635450734246499,
+      "spaxels": 231
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.17880266950670112,
+      "mean": 0.185051723250321,
+      "spaxels": 7
+     },
+     "NII-6585": {
+      "error": 0.20876933688008292,
+      "mean": 0.023581935491945063,
+      "spaxels": 7
+     },
+     "OI-6302": {
+      "error": 0.2011044566137192,
+      "mean": -0.01471586259348052,
+      "spaxels": 7
+     }
+    }
+   },
+   "used_spaxels": 8,
+   "width_kms_of_approaching_gas": {
+    "median": 165.270652707907,
+    "spaxels": 2
+   },
+   "width_kms_of_other_gas": {
+    "median": 0.0,
+    "spaxels": 6
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.17650869870581476,
+     28.912124848012457
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 29.159237026200596,
+   "diagram": {
+    "between": 0.5541871921182266,
+    "beyond_starburst": 0.0024630541871921183,
+    "spaxels": 406,
+    "star_forming": 0.4433497536945813
+   },
+   "galaxy_wide": {
+    "beams": 29.159237026200596,
+    "reading": "does not rise",
+    "rho": 0.15010399437804636,
+    "z": 0.7735685506989011
+   },
+   "halpha_spaxels": 1012,
+   "median_halpha_ew": 5.050652742385864,
+   "median_halpha_ew_of_all_halpha_spaxels": 4.618922233581543,
+   "median_log_nii_ha": -0.2936786808130821,
+   "median_width_kms": 74.47837958084634,
+   "plateifu": "10216-6101",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0005878134329381314,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 5
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.5541871921182266,
+      "beyond_starburst": 0.0024630541871921183,
+      "spaxels": 406,
+      "star_forming": 0.4433497536945813
+     },
+     "halpha_light": 0.9991221761965433,
+     "log_oi_ha": {
+      "median": -1.3101546479548618,
+      "spaxels": 195
+     },
+     "spaxels": 819
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.07995930627699924,
+      "mean": 0.23478906601667404,
+      "spaxels": 38
+     },
+     "NII-6585": {
+      "error": 0.07183348774185573,
+      "mean": 0.035771286004762114,
+      "spaxels": 38
+     },
+     "OI-6302": {
+      "error": 0.0825136726352197,
+      "mean": 0.04020410391661387,
+      "spaxels": 38
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.03518844521623488,
+      "mean": 0.09673358983377756,
+      "spaxels": 186
+     },
+     "NII-6585": {
+      "error": 0.03402553879229803,
+      "mean": 0.03361866892397126,
+      "spaxels": 186
+     },
+     "OI-6302": {
+      "error": 0.03730746685297794,
+      "mean": 0.018731438566936886,
+      "spaxels": 185
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.018208159171420334,
+      "mean": 2.0744074451674206,
+      "spaxels": 918
+     },
+     "NII-6585": {
+      "error": 0.017366053288261515,
+      "mean": 1.0138750371716212,
+      "spaxels": 918
+     },
+     "OI-6302": {
+      "error": 0.018496764357017793,
+      "mean": 0.0723291527733928,
+      "spaxels": 919
+     }
+    }
+   },
+   "used_spaxels": 826,
+   "width_kms_of_approaching_gas": {
+    "median": 56.72216007062118,
+    "spaxels": 265
+   },
+   "width_kms_of_other_gas": {
+    "median": 80.57455879737272,
+    "spaxels": 561
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     43.103422403854
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 43.59764673936092,
+   "diagram": {
+    "between": 0.16637478108581435,
+    "beyond_starburst": 0.0,
+    "spaxels": 571,
+    "star_forming": 0.8336252189141856
+   },
+   "galaxy_wide": {
+    "beams": 43.59764673936092,
+    "reading": "rises",
+    "rho": 0.31398542912677807,
+    "z": 2.0705282782032493
+   },
+   "halpha_spaxels": 1290,
+   "median_halpha_ew": 7.962901592254639,
+   "median_halpha_ew_of_all_halpha_spaxels": 7.887684345245361,
+   "median_log_nii_ha": -0.39395626337304385,
+   "median_width_kms": 37.659702169196784,
+   "plateifu": "10216-6102",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.16637478108581435,
+      "beyond_starburst": 0.0,
+      "spaxels": 571,
+      "star_forming": 0.8336252189141856
+     },
+     "halpha_light": 0.9977640434525766,
+     "log_oi_ha": {
+      "median": -0.9482867264213065,
+      "spaxels": 336
+     },
+     "spaxels": 1221
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.011170806155394276,
+      "mean": 1.5238292962794158,
+      "spaxels": 1238
+     },
+     "NII-6585": {
+      "error": 0.01642723845306451,
+      "mean": 0.6316624270806237,
+      "spaxels": 1238
+     },
+     "OI-6302": {
+      "error": 0.014220310915942025,
+      "mean": 0.0670972909706055,
+      "spaxels": 1239
+     }
+    }
+   },
+   "used_spaxels": 1235,
+   "width_kms_of_approaching_gas": {
+    "median": 37.530379046433225,
+    "spaxels": 507
+   },
+   "width_kms_of_other_gas": {
+    "median": 37.67791850881349,
+    "spaxels": 728
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     17.61556741914155
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 24.88772551201361,
+   "diagram": {
+    "between": 0.51434034416826,
+    "beyond_starburst": 0.011472275334608031,
+    "spaxels": 523,
+    "star_forming": 0.47418738049713194
+   },
+   "galaxy_wide": {
+    "beams": 24.88772551201361,
+    "reading": "does not rise",
+    "rho": -0.032398090942308895,
+    "z": -0.15162532912791604
+   },
+   "halpha_spaxels": 781,
+   "median_halpha_ew": 15.216729164123535,
+   "median_halpha_ew_of_all_halpha_spaxels": 14.896289825439453,
+   "median_log_nii_ha": -0.30572082831844644,
+   "median_width_kms": 63.05462456271401,
+   "plateifu": "10216-6103",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.46436285097192226,
+      "beyond_starburst": 0.0,
+      "spaxels": 463,
+      "star_forming": 0.5356371490280778
+     },
+     "halpha_light": 0.9682314843965253,
+     "log_oi_ha": {
+      "median": -1.1840312420879044,
+      "spaxels": 384
+     },
+     "spaxels": 499
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.02905781473994312,
+      "mean": 5.03351072916287,
+      "spaxels": 499
+     },
+     "NII-6585": {
+      "error": 0.026639579909864812,
+      "mean": 2.265201153282173,
+      "spaxels": 499
+     },
+     "OI-6302": {
+      "error": 0.023696038521584774,
+      "mean": 0.23045769275996922,
+      "spaxels": 499
+     }
+    }
+   },
+   "used_spaxels": 705,
+   "width_kms_of_approaching_gas": {
+    "median": 54.034254062798425,
+    "spaxels": 250
+   },
+   "width_kms_of_other_gas": {
+    "median": 67.59975583460908,
+    "spaxels": 455
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     1.7650870119792335,
+     48.18687542703307
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 68.3794708440755,
+   "diagram": {
+    "between": 0.06105610561056106,
+    "beyond_starburst": 0.0038503850385038503,
+    "spaxels": 1818,
+    "star_forming": 0.935093509350935
+   },
+   "galaxy_wide": {
+    "beams": 68.3794708440755,
+    "reading": "rises",
+    "rho": 0.30432729468425784,
+    "z": 2.5412055653968078
+   },
+   "halpha_spaxels": 2263,
+   "median_halpha_ew": 25.561294555664062,
+   "median_halpha_ew_of_all_halpha_spaxels": 22.963401794433594,
+   "median_log_nii_ha": -0.598961392625404,
+   "median_width_kms": 26.49647370164013,
+   "plateifu": "10217-12701",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.02,
+      "beyond_starburst": 0.0,
+      "spaxels": 50,
+      "star_forming": 0.98
+     },
+     "halpha_light": 0.03897151598742929,
+     "log_oi_ha": {
+      "median": -1.3172607943874795,
+      "spaxels": 33
+     },
+     "spaxels": 50
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.0029806259314456036,
+      "beyond_starburst": 0.0,
+      "spaxels": 1342,
+      "star_forming": 0.9970193740685543
+     },
+     "halpha_light": 0.8574113161977956,
+     "log_oi_ha": {
+      "median": -1.364385008364735,
+      "spaxels": 686
+     },
+     "spaxels": 1365
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.07479362558283299,
+      "mean": 2.996036630868912,
+      "spaxels": 50
+     },
+     "NII-6585": {
+      "error": 0.07998346766336555,
+      "mean": 0.5764754697307944,
+      "spaxels": 50
+     },
+     "OI-6302": {
+      "error": 0.07173412554293171,
+      "mean": 0.1408015543501824,
+      "spaxels": 50
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.01286228740846686,
+      "mean": 2.452663819669025,
+      "spaxels": 1371
+     },
+     "NII-6585": {
+      "error": 0.014446489365942483,
+      "mean": 0.6341012179458216,
+      "spaxels": 1371
+     },
+     "OI-6302": {
+      "error": 0.012362769269100295,
+      "mean": 0.07478304658446021,
+      "spaxels": 1372
+     }
+    }
+   },
+   "used_spaxels": 1937,
+   "width_kms_of_approaching_gas": {
+    "median": 24.552268620504535,
+    "spaxels": 791
+   },
+   "width_kms_of_other_gas": {
+    "median": 29.06074560861764,
+    "spaxels": 1146
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     17.015439372082184
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 22.169493621717038,
+   "diagram": {
+    "between": 0.5257985257985258,
+    "beyond_starburst": 0.0343980343980344,
+    "spaxels": 407,
+    "star_forming": 0.4398034398034398
+   },
+   "galaxy_wide": {
+    "beams": 22.169493621717038,
+    "reading": "does not rise",
+    "rho": -0.07427575014261648,
+    "z": -0.325801390855571
+   },
+   "halpha_spaxels": 643,
+   "median_halpha_ew": 12.110151767730713,
+   "median_halpha_ew_of_all_halpha_spaxels": 11.971551895141602,
+   "median_log_nii_ha": -0.29972483846485787,
+   "median_width_kms": 53.06355773917273,
+   "plateifu": "10217-3701",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 0
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.5282051282051282,
+      "beyond_starburst": 0.02564102564102564,
+      "spaxels": 390,
+      "star_forming": 0.4461538461538462
+     },
+     "halpha_light": 0.9800502336028457,
+     "log_oi_ha": {
+      "median": -1.3950594065847735,
+      "spaxels": 257
+     },
+     "spaxels": 482
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.2104231564149415,
+      "mean": 0.3406393975019455,
+      "spaxels": 4
+     },
+     "NII-6585": {
+      "error": 0.26637988644022104,
+      "mean": 0.03013497544452548,
+      "spaxels": 4
+     },
+     "OI-6302": {
+      "error": 0.2156318666425731,
+      "mean": -0.06273199850693345,
+      "spaxels": 4
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "spaxels": 0
+     },
+     "NII-6585": {
+      "spaxels": 0
+     },
+     "OI-6302": {
+      "spaxels": 0
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.024211836838936393,
+      "mean": 4.560700770227428,
+      "spaxels": 481
+     },
+     "NII-6585": {
+      "error": 0.026032148956491204,
+      "mean": 2.291005238867413,
+      "spaxels": 481
+     },
+     "OI-6302": {
+      "error": 0.02259866128709504,
+      "mean": 0.12345497873065374,
+      "spaxels": 483
+     }
+    }
+   },
+   "used_spaxels": 628,
+   "width_kms_of_approaching_gas": {
+    "median": 54.82292586083731,
+    "spaxels": 155
+   },
+   "width_kms_of_other_gas": {
+    "median": 52.504758346278585,
+    "spaxels": 473
+   }
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.1765087060839276,
+     8.754831821762808
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 9.037245751497093,
+   "diagram": {
+    "between": 0.7696629213483146,
+    "beyond_starburst": 0.033707865168539325,
+    "spaxels": 178,
+    "star_forming": 0.19662921348314608
+   },
+   "galaxy_wide": {
+    "beams": 9.037245751497093,
+    "reading": "does not rise",
+    "rho": 0.429938388341633,
+    "z": 1.1298175573126927
+   },
+   "halpha_spaxels": 397,
+   "median_halpha_ew": 3.650063991546631,
+   "median_halpha_ew_of_all_halpha_spaxels": 3.507895827293396,
+   "median_log_nii_ha": -0.2882349172463713,
+   "median_width_kms": 100.44058356259366,
+   "plateifu": "10217-3702",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "spaxels": 0
+     },
+     "halpha_light": 0.0027061995307729146,
+     "log_oi_ha": {
+      "median": null,
+      "spaxels": 0
+     },
+     "spaxels": 5
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.7696629213483146,
+      "beyond_starburst": 0.033707865168539325,
+      "spaxels": 178,
+      "star_forming": 0.19662921348314608
+     },
+     "halpha_light": 0.9964235975847769,
+     "log_oi_ha": {
+      "median": -0.833990756933255,
+      "spaxels": 109
+     },
+     "spaxels": 248
+    }
+   },
+   "summed_without_a_line_cut": {
+    "against_the_stars": {
+     "Ha-6564": {
+      "error": 0.07547014016576294,
+      "mean": 0.20169696674264712,
+      "spaxels": 29
+     },
+     "NII-6585": {
+      "error": 0.09691638236911772,
+      "mean": 0.05769801236978122,
+      "spaxels": 29
+     },
+     "OI-6302": {
+      "error": 0.08423044360881562,
+      "mean": 0.030212148662720775,
+      "spaxels": 29
+     }
+    },
+    "no_halpha": {
+     "Ha-6564": {
+      "error": 0.05256783347386935,
+      "mean": 0.12896757470744272,
+      "spaxels": 62
+     },
+     "NII-6585": {
+      "error": 0.06748947641241196,
+      "mean": 0.08786879948644538,
+      "spaxels": 62
+     },
+     "OI-6302": {
+      "error": 0.058263697310765555,
+      "mean": 0.03683391265240648,
+      "spaxels": 62
+     }
+    },
+    "with_the_stars": {
+     "Ha-6564": {
+      "error": 0.02793283863052948,
+      "mean": 1.3301620869562516,
+      "spaxels": 306
+     },
+     "NII-6585": {
+      "error": 0.03378354483618166,
+      "mean": 0.7329018333423852,
+      "spaxels": 306
+     },
+     "OI-6302": {
+      "error": 0.03053626280714085,
+      "mean": 0.10043311782038217,
+      "spaxels": 306
+     }
+    }
+   },
+   "used_spaxels": 256,
+   "width_kms_of_approaching_gas": {
+    "median": 116.69085835150793,
+    "spaxels": 98
+   },
+   "width_kms_of_other_gas": {
+    "median": 89.7390081798174,
+    "spaxels": 158
+   }
+  }
+ ],
+ "group": "open"
+}

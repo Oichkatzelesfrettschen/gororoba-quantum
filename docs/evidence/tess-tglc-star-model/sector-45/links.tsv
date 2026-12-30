@@ -1,0 +1,9 @@
+sector19	pass19	pass45	pairs	published	own
+ccd3	forward	forward	62500	1	1
+ccd3	forward	reverse	62500	0	0
+ccd3	reverse	forward	62500	0	0
+ccd3	reverse	reverse	62500	1	0
+ccd4	forward	forward	62500	3	1
+ccd4	forward	reverse	62500	2	0
+ccd4	reverse	forward	62500	4	1
+ccd4	reverse	reverse	62500	7	1

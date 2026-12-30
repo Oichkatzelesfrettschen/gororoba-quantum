@@ -1,0 +1,2 @@
+ccd3 to ccd4 on sector 45: (1, 0) of 62500 by chance
+ccd4 to ccd3 on sector 45: (4, 1) of 62500 by chance

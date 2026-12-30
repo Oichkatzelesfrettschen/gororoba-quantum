@@ -38,6 +38,7 @@ prep0 read at shot s+1, three static PUBs in one job, one list step = one physic
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from typing import Any, cast
 
 import common
@@ -48,6 +49,11 @@ from scipy.stats import poisson
 ALPHA = 0.05
 LAGS = (1, 2, 3)
 BLOCK = 512
+
+
+def total(tables: Iterable[Any]) -> Any:
+    """sum() of arrays, typed as an array: a job list is never empty here."""
+    return sum(tables)
 
 
 def lag_counts(e: np.ndarray, lag: int) -> np.ndarray:
@@ -177,10 +183,10 @@ def evaluate(
     obs2, exp2 = pooled(results, 2)
     obs3, exp3 = pooled(results, 3)
     diag = np.arange(q)
-    k_tot = sum(r["k"] for r in results).astype(np.float64)
+    k_tot = total(r["k"] for r in results).astype(np.float64)
     n_tot = sum(r["n"] for r in results)
     marginal = k_tot / n_tot
-    prev = sum(r["marginal_prev"][1] for r in results).astype(np.float64)
+    prev = total(r["marginal_prev"][1] for r in results).astype(np.float64)
     cond = obs1[diag, diag] / np.maximum(prev, 1)
     ratio = cond / np.maximum(marginal, 1e-12)
     d_obs, d_exp = obs1[diag, diag], exp1[diag, diag]
@@ -205,8 +211,8 @@ def evaluate(
     off = ~np.eye(q, dtype=bool)
     sig_off = (lp <= thr) & off
     # chain prediction for the cross counts: same-shot correlation of j with i, then i's own lag-1 dependence
-    joint_tot = sum(r["joint"] for r in results).astype(np.float64)
-    prev_all = sum(r["marginal_prev"][1] for r in results).astype(np.float64)
+    joint_tot = total(r["joint"] for r in results).astype(np.float64)
+    prev_all = total(r["marginal_prev"][1] for r in results).astype(np.float64)
     a_mem = obs1[diag, diag] / np.maximum(prev, 1)
     b_mem = np.maximum((k_tot - obs1[diag, diag]) / np.maximum(n_tot - prev, 1), 0)  # P(next = 1 | prev = 0)
     q_ji = joint_tot / np.maximum(k_tot[:, None], 1)  # P(i = 1 | j = 1) at the same shot, row j column i

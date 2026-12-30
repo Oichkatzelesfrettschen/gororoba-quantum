@@ -4956,6 +4956,13 @@
       "run": "results/live/2026-12-29T205902.175833Z",
       "family": "kernel_cz_phase",
       "question": "Does the CZ of qubits 151 and 138 on Kingston turn qubit 151 by the 0.12 rad that a search of the jobs of 2026-11-30 chose, and what do the eight other couplers of the centers 151, 53 and 109 add?"
+    },
+    {
+      "id": "ibm-kingston-cz-growth-151",
+      "provider": "ibm",
+      "run": "results/live/2026-12-30T021736.623400Z",
+      "family": "kernel_cz_growth",
+      "question": "How does the turn of qubit 151 on Kingston grow with the number of CZ with qubit 138, does a rest between the gates bring back the larger turn of the first ones, and what do 53-52, 67-66 and 109-118 show in the same shots?"
     }
   ],
   "claims": [
@@ -11023,6 +11030,39 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-rests-between-cz-change-their-turn-at-two-couplers",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job a rest of 310 dt behind each of seven CZ adds 0.58 and 0.29 rad to the turn of qubit 151 (neighbor 138 in 0 and 1) and 0.39 and 0.23 rad to that of qubit 109 with 118, 8 to 21 shot errors, and nothing at 53-52. At 109-118 a rest of 70 dt already adds 0.35 and 0.22 rad: seven gates turn by -0.30 and -0.14 rad in a row and by +0.05 and +0.08 with the rests. A steady frequency shift during the rests does not fit, nor does one effect that recovers at one rate at 151-138 (chi squared 64 and 30 for 6 degrees of freedom; the second is no clear miss at a scatter of 1.5 times the shots).",
+      "boundary": "Read after the verdict over four couplers of one job, of which 67-66 is void. Overlap of gates that follow at once, a coupler that recovers, a shift that fades within about 100 dt and an exchange stay possible. No search of the literature stands behind it.",
+      "documents": [
+        "results/live/2026-12-30T021736.623400Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-30T021736.623400Z/collect.json",
+          "sha256": "c21b3d1c2bbd6be48ee18483efabf17d299e8ccf5bbc741575a81ed570f06e4e"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-growth/rested.json",
+          "sha256": "6b8ca2127c6cc469afe3fdc97ff52d20b5247ac01d52aa414e08d741fabcfae7"
+        }
+      ],
+      "gates": {
+        "core-kingston-cz-rested": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-growth-151"
+      ],
+      "depends_on": [
+        "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
+      ]
     }
   ]
 }

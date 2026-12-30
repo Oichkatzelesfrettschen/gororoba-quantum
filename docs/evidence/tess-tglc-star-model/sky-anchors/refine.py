@@ -53,4 +53,4 @@ bank = dict(zip(detector.NAMES, control, strict=True)) | tracks
 if not detector.encounters(t, tracks["2025BD4"], t, np.array(list(bank.values())))[-1].all():
     raise ValueError("failed self match")
 with open("extended.npz", "xb") as f:
-    np.savez_compressed(f, time=t, **bank)
+    np.savez_compressed(f, allow_pickle=True, time=t, **bank)

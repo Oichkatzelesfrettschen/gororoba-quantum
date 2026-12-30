@@ -40,7 +40,9 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   comparison of the seed baseline with main's, which a run of main itself cannot fail;
 - `spelling` runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose or source
   fails it, and so does an emoji beyond those the change removes; ci/us_spelling_allow.txt lists the quoted titles, names
-  and upstream identifiers that pass and the files of upstream text and captured output that may hold an emoji.
+  and upstream identifiers that pass and the files of upstream text and captured output that may hold an emoji. The
+  job then runs `ci/runner_image_records.py changed HEAD^1`, which fails when the pull request leaves a replayed float
+  record unbound; it reads the changed records from git objects, and the nightly test reads every record.
 
 The test suite and the contract suites left pr.yml on the owner's 45-second rule (2026-12-25), where their jobs
 measured 78 to 92 s each. `sh ci/pr_checks.sh tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over
@@ -166,12 +168,12 @@ from `/dev/null`); `GOROROBA_SINGULAR_REQUIRED=1` turns the skip into a failure.
 `skipped:` line and exits 77; `ci/run_gates.py` prints `SKIP`, counts it apart from the passes and lists the
 skipped names, and status 77 from a gate without `requires`, without that line, or under the caller's `REQUIRED`
 variable is a failure. A run that passes no gate and skips at least one exits 77 itself. `verify.py` checks a
-gororoba-open checkout by hand. [ci/open_gororoba.fetch-pin](open_gororoba.fetch-pin) names the commit to check out:
+gororoba-open checkout (`GOROROBA_ROOT`) and one proof of gororoba-math (`GOROROBA_MATH`) by hand. [ci/open_gororoba.fetch-pin](open_gororoba.fetch-pin) names the commit to check out:
 `ci/fetch_open_gororoba.sh` sparse-checks out the paths it is given at that commit.
 [ci/open_gororoba.pin](open_gororoba.pin) holds the historical source identity whose digest retained records bind;
 its bytes stay, and the fetch script does not read it.
-`scripts/materialize_gororoba_csv.py` rewrites the git-ignored `data/csv`
-files from the registry records, whose sha256 pins `verify.py` rechecks. A
+`scripts/materialize_gororoba_csv.py` rewrites the `data/csv` files, which
+gororoba-open tracks at that commit, from the registry records, whose sha256 pins `verify.py` rechecks. A
 pin bump is a reviewed commit. A new contract lands as a test function
 under tests/ (Behavioral suite below); a new evidence replay joins the gate
 list in ci/gates.json in the same change.

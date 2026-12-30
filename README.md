@@ -177,7 +177,7 @@ gaps and unresolved dependencies separately from the registry.
 ```sh
 PYTHON="${PYTHON:-$(command -v python3)}"
 cd gororoba_quantum
-"$PYTHON" verify.py
+"$PYTHON" verify.py  # reads GOROROBA_ROOT and GOROROBA_MATH (Setup, below)
 "$PYTHON" designs.py
 "$PYTHON" claim_boundaries.py
 "$PYTHON" sedenion_bundle.py
@@ -207,6 +207,7 @@ their sibling imports on sys.path: a flat module as a script, the factoring/
 package with `-m`. They form no installable package, and pyproject.toml carries
 only lint and type-check configuration. The IBM Quantum credential
 is read from the qiskit account store (`~/.qiskit/qiskit-ibm.json`), not from
-this repository. The kernel ground-truth CSV is located through `GOROROBA_ROOT`
-(default `../gororoba-open`, beside this repository); `verify.py` needs that checkout, the circuit
-modules do not.
+this repository. The kernel ground-truth tables are located through `GOROROBA_ROOT`
+(default `../gororoba-open`, beside this repository), and one proof through `GOROROBA_MATH`, a
+gororoba-math checkout at the commit of `ci/gororoba_math.pin`; `verify.py` needs both, the circuit
+modules neither.

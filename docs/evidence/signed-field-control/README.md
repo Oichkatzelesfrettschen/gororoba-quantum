@@ -16,6 +16,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 - `kinematic_axis.py`, `PREDICTION-disagreeing-disks.md`, `axis-calibration.json`, `disagreeing-disks.json`: the axis without a disk model, and the five galaxies that agree under no fit.
 - `line_cut.py`, `PREDICTION-line-cut.md`, `line-cut-open.json`, `line-cut-short.json`: the gas verdict when any strong line carries the detection, and the depth it needs.
 - `side_spectra.py`, `PREDICTION-side-spectra.md`, `side-spectra-{halpha,oiii}-{controls,short}.json`, `side-spectra-systemic.json`, `side-spectra-channels.json`, `cubes-sha256.txt`: the gas axis from summed spectra of the public cubes.
+- `line_ratios.py`, `PREDICTION-line-ratios.md`, `line-ratios-open.json`, `line-ratios-five.json`: the gas velocity spread and line ratios.
 - `archive_search.py`, `archive-search.json`: the search for deeper cubes of three galaxies, with a control per archive.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
@@ -196,6 +197,41 @@ real. For 10213-6102 they are not, so its row is void as an exposure time. The g
   held tanh fit, which used all 965.
 - The verdicts that the lowered cut gives (D at every depth with enough data) come from noisy velocities, so they predict nothing about a deeper cube.
 
+## Gas velocity spread and line ratios (measured)
+
+`line_ratios.py` asks whether the gas of the five galaxies that agree under no fit looks shocked or blown out, a rival to rotation as the cause of its velocities ([PREDICTION-line-ratios.md](PREDICTION-line-ratios.md) with its amendment, `line-ratios-five.json`, and the 35 other
+galaxies as control in `line-ratios-open.json`). Shocks raise the width of the lines and [N II]/H-alpha together. Neither quantity gives an axis, so no verdict above changes.
+
+**The maps do not decide it.** In none of the five does enough gas move against the stars for a comparison with the rest. In 10215-6101 it covers 2.9 beams, where even complete separation would stay below two errors; the others have fewer than 2 beams on one side.
+
+| Galaxy | Spaxels with both lines | Median width, km/s | Median H-alpha equivalent width, Å | Width with the ratio, rank correlation |
+| --- | --- | --- | --- | --- |
+| 10213-6102 | 61 of 148 | 180 | 1.1 | too few beams (2.2) |
+| 10214-12704 | 0 of 18 | | | too few beams |
+| 10215-1902 | 377 of 377 | 90 | 7.0 | 0.9 errors below zero (-0.26) |
+| 10215-6101 | 247 of 366 | 82 | 9.9; 5.0 over all with H-alpha | 0.4 errors above zero (0.18) |
+| 10217-1902 | 0 of 26 | | | too few beams |
+
+- **In 10215-6101 the gas that moves with the stars is lit by young stars.** It gives 81 percent of the H-alpha light of the spaxels with both lines, has an equivalent width of 25 Å, and 84 percent of its 101 four-line spaxels are star-forming. The gas that moves 100 km/s or more against the stars gives 17 percent of the light and has
+  1.8 Å; 38 percent of its 52 four-line spaxels are star-forming. The four-line cut favors bright gas, so these shares describe the light and not the area.
+- **Whether that second part is shocked stays open.** It is wider (93 km/s for 77) and higher in [N II]/H-alpha (-0.35 for -0.41 in the logarithm; -0.33 for -0.41 in fluxes summed without a cut on [N II]), each by less than one error. It covers 2.9 beams against 4.0. If the two sides kept the separation seen, about 23
+  beams on each would show it.
+- **[O I] 6302, which shocks raise most, gives no hint either.** Over H-alpha it stands 0.7 dex higher on that gas in the spaxels that detect it (49 against 91), but a cut at three errors keeps only high ratios where H-alpha is faint. Summed over all spaxels without the cut the difference is 0.43 dex. The 201 spaxels
+  without H-alpha show [O I] too, 0.105 with an error of 0.033 for each spaxel, half of what that gas shows, so part of it is no light of the gas. With it taken off, 0.30 dex remain, with an error of 0.29 (`summed_without_a_line_cut`; exploratory).
+- **10215-1902 shows no rise of the width with the ratio.** None of its 314 four-line spaxels is star-forming, and 52 percent lie beyond the starburst curve. Its approaching gas is wider (128 km/s on 84 spaxels against 82, exploratory), as a steep velocity gradient inside a beam or a stream would make it. A
+  displaced disk and a one-sided flow both stay open.
+- **The errors.** Beam-smoothed noise leaves one independent point per beam for the correlation of two maps and one per two beams for the comparison of two regions; a test sums both over the spaxel grid. The first assumes that the noise of the width and of the ratio are independent, though both use H-alpha. With two beams per point for the correlation as well, no galaxy of the five would change and 4 control galaxies would rise. The regions of a galaxy also differ by radius, which these errors leave out.
+- **The control.** The width rises with the ratio on 7 of the 29 control galaxies with enough beams, so that reading alone proves no shock. Only 2 of the 35 have enough gas against the stars for the second reading, and neither shows it: its false-alarm rate is hardly measured.
+
+| Item | Result | Verdict |
+| --- | --- | --- |
+| R-1, at most 12 of 35 rise and at most 2 read wider and higher | 7 and 0, the second on 2 galaxies | holds, the second part almost untested |
+| R-2, 10213-6102 keeps under half and gives no reading | 61 of 148, none | holds |
+| R-3, 10217-1902 and 10214-12704 have too few beams | 0 spaxels each | holds |
+| R-4, 10215-6101 has the beams for the split and does not read wider and higher | not both, as registered; with the amended errors no separation could pass | holds as registered, and the test cannot be made |
+| R-5, 10215-6101 below 3 Å and mostly outside the star-forming curve | 9.9 Å (5.0 Å over all), 62 percent of 170 inside | fails |
+| R-6, 10215-1902 does not rise | -0.26 | holds |
+
 ## Limits
 
 - The axis of `kinematic_axis.py` belongs to any field that changes sign across the center. A straight velocity gradient without rotation passes every check,
@@ -222,6 +258,7 @@ MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/s
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_cut.py open --out <record>
 MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_cut.py short --out <record>
 MANGA_MAPS_ROOT=<held MaNGA directory> $PYTHON docs/evidence/signed-field-control/side_spectra.py <controls|short> --tracer <halpha|oiii> --cubes <DAP cubes> --out <record>
+MANGA_MAPS_ROOT=<held MaNGA directory> OMP_NUM_THREADS=1 $PYTHON docs/evidence/signed-field-control/line_ratios.py <open|five> --check <record>
 $PYTHON docs/evidence/signed-field-control/archive_search.py --drpall <drpall-v3_1_1.fits> --out <record>
-sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py tests/gororoba_quantum/test_line_cut.py tests/gororoba_quantum/test_side_spectra.py
+sh ci/pr_checks.sh tests tests/gororoba_quantum/test_signed_field.py tests/gororoba_quantum/test_kinematic_axis.py tests/gororoba_quantum/test_line_cut.py tests/gororoba_quantum/test_side_spectra.py tests/gororoba_quantum/test_line_ratios.py
 ```

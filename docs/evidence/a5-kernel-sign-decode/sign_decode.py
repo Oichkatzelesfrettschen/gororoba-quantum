@@ -225,7 +225,7 @@ def echo_frames_job() -> dict[str, Any]:
                 wrong, zeros, spread = 0, {}, Fraction(0)
                 for arm in ("cplx-minus", "cplx-plus", "real-minus", "real-plus"):
                     names = [f"e1pie26-{arm}-{echo}-{c}" for c in copies]
-                    found = sum(counts[n][placement] for n in names)
+                    found: Any = sum(counts[n][placement] for n in names)
                     zero, one = found[0::2], found[1::2]
                     exact = ideal[names[0]][0::2] > ideal[names[0]][1::2]
                     right, total = np.where(exact, zero, one), zero + one

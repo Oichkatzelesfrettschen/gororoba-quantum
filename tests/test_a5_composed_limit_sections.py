@@ -134,8 +134,9 @@ def test_the_pass_rule_compares_reduced_components_and_the_section_degree() -> N
     _same(cl.chain_passes({**chain, "points": [{"section": {**section, "reduced_degree": 2}}]}), False)
     counted = {**expected, "linear_conditions": 9}
     _same(cl.chain_passes({**chain, "expected_through_one_point_stratum": counted}), True)
-    _same(cl.chain_passes({**chain, "expected_through_one_point_stratum": {**counted, "linear_conditions": 10}}), False)
-    _same(cl.chain_passes({**chain, "expected_through_one_point_stratum": {**counted, "linear_conditions": 8}}), False)
+    for conditions in (10, 8):
+        changed: dict[str, Any] = {**counted, "linear_conditions": conditions}
+        _same(cl.chain_passes({**chain, "expected_through_one_point_stratum": changed}), False)
     two_degrees = {
         **section,
         "components_projective_dimension_degree": [[3, 3], [3, 4]],
