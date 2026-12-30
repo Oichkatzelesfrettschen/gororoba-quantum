@@ -250,3 +250,22 @@ if os.environ.get("PIMEN"):
 else:
     print("Pi Mensae skipped")
 ~~~
+
+## Correlated extension: predictions before execution
+
+Keep the diagonal study fixed. Use a heteroskedastic exponential covariance
+on retained timestamps plus two shared modes. Predict that a gap-aware
+tridiagonal precision with low-rank corrections matches dense Cholesky
+whitening on a short irregular fixture and the same Pi Mensae fragment
+to 1e-8 in score. Treating every lag as one should miss that bound on
+the synthetic fixture. Test touching intervals across a gap and reject a
+constant, an empty window and a template copied into the nuisance basis.
+A finite random mode aligned with the template should lower information.
+
+For the original 4096 templates with missing rows removed and a jittered
+clock, predict identical full rank order between sparse and cached scans,
+maximum error below 1e-8, the same planted winner with the correct sign
+only, fewer endpoint visits and lower median time including cache build
+over five alternating pairs after warm-up. Report failures. Assume the
+covariance throughout. No change to false-alarm admission or the previous
+contamination test.
