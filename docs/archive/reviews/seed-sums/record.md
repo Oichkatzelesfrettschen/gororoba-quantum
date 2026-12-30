@@ -36,9 +36,10 @@ A source transform notes the value of each listed expression, and each value tha
 seed-named argument takes, in every process of a gate command. It is a tool of the review and is not in the repository.
 On a ledger with one value removed the comparison fails and names the row.
 
-State at 2026-12-30T21:38Z, partial: 44 of the 52 gate commands that are listed at 200 s or less have run. Of the 55 rows,
-17 are seen in full, 4 in part and 34 not yet; no value lies outside its row. The shorter gates that remain and the gates listed
-above 200 s are still to run, and a row that no gate reaches needs a command of its own.
+State at 2026-12-30T22:31Z, partial: 45 gate commands have run. Of the 55 rows, 17 are seen in full, 4 in part and 34 not at
+all; no value lies outside its row. Those 34 rest on the check, which evaluates each row from its source, and not on an
+observed run. The four partial rows are `run` of `census_frequency_design.py` (2 of 210 values), `run` of
+`design_c_cubic_noise.py` (2 of 360) and the two of `frame_norms` in `d_locus_nullity.py` (180 of 200 each).
 
 Four places take seeds that no row of their own file lists, and each is accounted for. `cayley_frame` of
 `moreno_stiefel_nullity.py` takes values that rows of its callers list. `job_circuits` of `iqm_link_check.py` takes two values of
