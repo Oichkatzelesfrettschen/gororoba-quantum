@@ -307,6 +307,15 @@ def state(counts: dict[str, Array], bit: int, cz_dt: int) -> dict[str, Any]:
         "wait_before_adds": waited,
         "busy_adds": beside,
         "outer_alone": round(outer, 4),
+        "long_rest_less_line": round(long - short * family.WAITS[1] / family.WAITS[0], 4),
+        "error_of_that": round(
+            math.hypot(
+                waits[1][1],
+                waits[0][1] * family.WAITS[1] / family.WAITS[0],
+                zero[1] * (family.WAITS[1] / family.WAITS[0] - 1),
+            ),
+            4,
+        ),
         "offset_khz": round(short / (2 * math.pi * family.WAITS[0] * first_rule.DT * 1e3), 1),
     }
 

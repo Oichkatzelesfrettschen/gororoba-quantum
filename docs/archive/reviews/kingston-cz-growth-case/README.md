@@ -108,5 +108,17 @@ no circuit changes.
 | A transient of the reset, 8 dt before the pulse, reads "start" too | stated: the verdict names both |
 | Swings of 2 to 15 dt read "end" at some sizes; an effect of 0.20 rad of the reading pulse reads "fades" in 8 of 20 | stated as a limit; from 0.25 rad on it reads "end" in all |
 | The case leaves out the kept shots in "void" and what "one gate" changes; predictions 3 to 5 are not sharp | fixed |
-| A barrier of six qubits split into six passes the check | stands: the plan that is sent is the archived one, and its barriers are whole |
+| A barrier of six qubits split into six passes the check | stands: the send plans afresh under the same seeds and the same check, and the compiler splits no barrier under the contract of these circuits |
 
+## Advisor, Fable 5.2, last, on a186940bc
+
+Ruling: proceed after fixes. It confirms every finding above and asks for no change of a circuit or of the verdicts.
+
+| Finding | Disposition |
+|---|---|
+| The dry run stands two commits behind the head | checked before the send: a clean tree, and no change of `gororoba_quantum/` or the check since the commit of the plan |
+| 2.7 kHz between the moments of two circuits give 0.15 rad at the long waits, which alone can make "fades" or "start" | stated as a condition: a verdict that rests on waits of 800 dt or more alone changes nothing until a second job. The limit of 0.1 rad that the Advisor proposes for the long wait against the short one is not used, since that quantity has an error of 0.16 rad; it is reported with its error |
+| The analysis does not check the played schedule | stated as a condition: it is read before the verdict is used |
+| An effect of the reading pulse of 0.15 to 0.25 rad can read "fades"; "open" in place of "void" in one corner | stated |
+| No planted fault puts all of the effect on the first gate | run: 0.38 to 0.7 rad, rested in 100 and in 5000 dt, 96 draws, all as planted |
+| The reason given for the barrier finding is wrong | corrected |

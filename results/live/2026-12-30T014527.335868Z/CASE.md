@@ -53,6 +53,11 @@ every difference from 1 to 6.
 | lasts | at most a fifth of the way | a rest of 1.2 us does not bring back the turn of the first gates; the size depends on how many gates came before |
 | open | else, or where the states differ, T(7) and 7 T(1) lie within 0.3 rad, or whole turns leave two answers | the curve is reported |
 
+**Two conditions on the verdict, both checked after the run and before it is used.** The played starts of the cz and the waits of 151 and 138 are read from the
+machine's schedule, as `docs/evidence/kingston-cz-phase/shots.py` does, and an arm played otherwise is void. A verdict that rests only on waits of 800 dt
+or more is reported as such and changes nothing until a second job: 2.7 kHz between two circuits' moments already give 0.15 rad there, and no drawn job
+holds such a change.
+
 A sign that an earlier verdict hides is listed under "signs". **Reported beside it:** the curve by count, z, the part that comes once, the partner, the busy arm, the other two stars.
 
 ## Prediction
@@ -85,6 +90,7 @@ It is now a number of the fit.
 | the pulse behind the last gate adds 0.5 rad | end, in all |
 | first gate 0.35 more, halved at each next, rested in 100 dt; also with 20 kHz; also 0.65 more | recovers, in all |
 | the same with 0.35, rested in 5000 dt | lasts, in all |
+| first gate 0.38 to 0.7 more and no later one: rested in 100 dt, in 5000 dt (12 draws each, not in the file) | recovers, in all; lasts, in all |
 | first gate 0.2 more, 0.7 kept: rested in 100 dt, in 5000 dt | recovers in 0.75; lasts in 0.9; else open |
 | first gate 0.5 more, 0.7 kept, rested in 5000 dt, with 0.3 of it missing from the shot before | open in 0.675, lasts in 0.325 |
 | first gate 0.35 more, rested in 600 dt, between the reach of the two gaps | recovers in 0.5, open in 0.5 |
@@ -102,7 +108,8 @@ It is now a number of the fit.
 - A shift that fades and adds less than 0.15 rad after one gate can still lift the reading of the gaps, seven times over.
 - A slow effect is seen in part only: a shift of 0.3 to 0.6 rad that fades in 10,000 dt reads "equal", and an effect of the preparing pulse of 0.3 rad that fades in
   4000 dt reads "lasts". A swing whose period falls on the waits, as 330 dt, or is longer than all of them, reads "fades".
-  One of 2 to 15 dt can read "end" at some sizes, and an effect of the reading pulse reads "end" for sure from 0.25 rad on.
+  One of 2 to 15 dt can read "end" at some sizes, and an effect of the reading pulse reads "end" for sure from 0.25 rad on; from 0.15 to 0.25 rad it can read "fades",
+  and the sign "a wait behind the last gate counts" marks it.
 - A coupler that rests in 5000 dt or more is not rested by the 5,600 dt between shots. A wait before the first gate then adds to the turn; the record shows it under
   "signs", and the verdict is that of the row.
 - The turn at rest is read at two waits and taken as a line between them. An offset above 390 kHz would lose a whole turn; the centers were
@@ -111,6 +118,8 @@ It is now a number of the fit.
   "one gate" or "uneven" out of "equal" in about a third of the draws.
 - The neighbors of the busy and outer circuits stand in 0, so a phase on them does not show.
 - z is not read behind the gaps, and the two other couplers are read at 16 cz with their neighbor in 0 only.
+- Where one state of 138 has too short a mean and the other turns on after a gate, the rule says "open" and not "void".
+- The record gives the turn of the long wait less the line through the short one, "long_rest_less_line", with an error of about 0.16 rad.
 - The planted angle tests the frame and the reading, not a gate.
 - The qubits that take no part are prepared in 0.
 
