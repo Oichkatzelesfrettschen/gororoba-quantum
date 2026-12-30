@@ -29,6 +29,7 @@ main, and these rows grow with the code.
 | opencode | 4b5cf4307 | Deleting the seeds of other rows from a record passes | Kept: those seeds are held by their own rows, and `results/local_compute/verify_evidence.py` binds the bytes |
 | vibe (Mistral 5 Flash) | 488731d08 | A counter that a shift, a floor division or a bit operation advances is not read, and the docstring promises it | Read now, with tests; no file of the tree holds one |
 | vibe | 488731d08 | The docstring names no quotient, no function defined twice and no loop over two names | Each is stated as outside the scan, with a test |
+| Advisor | ce7d5435f | Of 499 seeds outside the rows of their file, samples alone were looked up; the record names no traced commit | All 499 looked up; the commit, the restart and the counts are stated below |
 
 ## Observed run
 
@@ -36,20 +37,23 @@ A source transform notes the value of each listed expression, and each value tha
 seed-named argument takes, in every process of a gate command. It is a tool of the review and is not in the repository.
 On a ledger with one value removed the comparison fails and names the row.
 
-State at 2026-12-30T22:31Z, partial: 45 gate commands have run. Of the 55 rows, 17 are seen in full, 4 in part and 34 not at
-all; no value lies outside its row. Those 34 rest on the check, which evaluates each row from its source, and not on an
-observed run. The four partial rows are `run` of `census_frequency_design.py` (2 of 210 values), `run` of
-`design_c_cubic_noise.py` (2 of 360) and the two of `frame_norms` in `d_locus_nullity.py` (180 of 200 each).
+State at 2026-12-30T22:59Z, on the sources of 8be6ff748: 58 gate commands ran, in two parts after a host restart, and
+programs that no gate reaches ran directly. Of the 55 rows, 33 are seen in full, 6 in part and 16 not at all; no value lies
+outside its row. The 16 rest on the check, which evaluates each row from its source, and not on an observed run. They need a
+self-test or a full replay that had not ended, or an interpreter with `qxelarator` or the Quantum Inspire packages.
 
-Four places take seeds that no row of their own file lists, and each is accounted for. `cayley_frame` of
-`moreno_stiefel_nullity.py` takes values that rows of its callers list. `job_circuits` of `iqm_link_check.py` takes two values of
-`docs/evidence/qrng_seeds/allocations.json`. `synthetic` of `ascella_coherence_repeat.py` takes three values of the draws under
-`docs/evidence/anu_qrng/`. `probe_circuits` takes 48 values that a seeded generator draws, which is no arithmetic on a
-constant.
+Four places take 499 seeds that no row of their own file lists, and each of the 499 was looked up:
 
-Two of the gates fail on that host, with and without the transform: core-647 and core-682. core-647 passes there when
-OpenBLAS and NumPy keep to their AVX2 kernels, so its record depends on the processor. The run of core-682 on those kernels
-is not finished.
+- `cayley_frame` of `moreno_stiefel_nullity.py`: 446, all values of six rows of `d_locus_nullity.py`,
+  `wheel_zero_divisors.py` and `rank_locus_local_dimension.py`, which call it.
+- `synthetic` of `ascella_coherence_repeat.py`: 3, the first three values of
+  `docs/evidence/anu_qrng/draw-2026-10-24T154953Z.json`, which the script names.
+- `job_circuits` of `iqm_link_check.py`: 2, both in `docs/evidence/qrng_seeds/allocations.json`.
+- `probe_circuits` of the same file: 48, drawn by the generator that `job_circuits` seeds, so no arithmetic forms them.
+
+Three gates fail on that host. core-647 and core-682 fail with and without the transform; core-647 passes there when OpenBLAS
+and NumPy keep to their AVX2 kernels, so its record depends on the processor. core-379 recompiles circuits to other gate
+counts than its record, and was not run without the transform. One gate ended at the 2 GB limit of the run.
 
 ## Limits
 
