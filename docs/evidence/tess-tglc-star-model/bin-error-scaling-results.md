@@ -50,9 +50,15 @@ Log contrast ratios, with their jackknife standard errors:
 - **The control does not reach scaling in any field**, and it beats it nowhere. Only in sector 73 is the difference
   two standard errors. In sector 66 the control still cuts the scatter to 0.63, so part of that gain is open to the
   reading that down-weighting of this size gives it.
+- **The control of sector 66 overlaps the gap in one place the prediction record misses.** The record compares the
+  windows at the start and after the gap. A shift of 68 in 136 bins also moves bins 126 to 135, the sector end, onto
+  58 to 67, nine of which are in the window after the gap. Exploratory, read after the verdicts: the factors moved
+  onto bins 57 to 66 have a median of 1.49 to 1.70 across the three groups of tracks, against 3.66 to 4.48 for the
+  true factors there and 1.33 to 1.39 over all bins. The overlap therefore hands the control little of the true
+  down-weighting of that window.
 - **Sector 73 has something to gain despite its low background after the gap.** "drop" leaves its scatter where it was
   and "scaled" cuts it to 0.56. This agrees with the published edge reading, that its excess sits at the sector start.
-  The contrast over "none" stays at 1.6 standard errors.
+  The contrast over "none" stays at 1.7 standard errors.
 - **Seven blocks resolve little.** A log ratio needs 0.45 to 0.84 to pass two standard errors in the comparisons with
   "scaled", a contrast ratio of 1.6 to 2.3. The rule of the prediction record reads that as "tie", not as equality.
   The 84 tracks of one field hold few independent readings; more fields, not more resampling, would decide this.
@@ -82,6 +88,11 @@ contrast above is the statistic that carries the verdict.
 - Three fields, two bodies, one instrument. The offset tracks overlap in pixels.
 - The contrast is that of a source of the fit's own kernel with constant flux. It does not meet the star model.
 - Blocks of 12 are not all adjacent: the fourth straddles the forward track.
+- In all nine comparisons with "scaled", the mean of the seven replicates lies 0.03 to 0.09 above the full-sample
+  log ratio, a jackknife bias estimate of 6 times that, 0.16 to 0.53, toward a smaller ratio. The record applies no
+  bias correction, and the point estimates that favor scaling carry that doubt.
+- The records were computed with Python 3.14.7 and NumPy 2.5.4 on an AMD Ryzen 5 5600X3D. No other processor has
+  replayed them.
 - The rule was fixed before the run; no threshold moved after it.
 
 ## Replay
