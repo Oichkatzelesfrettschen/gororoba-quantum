@@ -58,7 +58,7 @@
    "function": "main",
    "formula": "2026101400 + index",
    "over": {"index": {"values": [0, 1, 2], "source": "the schedule of main(), which skips an entry that its input report holds"}},
-   "recorded": {"record": "results/local_compute/cpu_branching_qualification.json.gz", "field": "cases[].seed", "mixed": true, "missing": [2026101400, 2026101401]},
+   "recorded": {"record": "results/local_compute/cpu_branching_qualification.json.gz", "field": "cases[].seed", "missing": [2026101400, 2026101401], "with": ["results/local_compute/cpu_branching_benchmark.py"]},
    "values": [2026101400, 2026101401, 2026101402]
   },
   {
@@ -66,7 +66,7 @@
    "function": "main",
    "formula": "2026101600 + 2 * repeat + family_index",
    "over": {"repeat": {"values": [0, 1, 2], "source": "the loop of main()"}, "family_index": {"values": [0, 1], "source": "the two circuit families of the record"}},
-   "recorded": {"record": "results/local_compute/cpu_branching_reuse_probe.json.gz", "field": "cases[].seed", "mixed": true},
+   "recorded": {"record": "results/local_compute/cpu_branching_reuse_probe.json.gz", "field": "cases[].seed", "with": ["results/local_compute/cpu_branching_benchmark.py"]},
    "values": [2026101600, 2026101601, 2026101602, 2026101603, 2026101604, 2026101605]
   },
   {
@@ -82,13 +82,6 @@
    "formula": "300 + k",
    "over": {"k": {"values": [0, 1, 2, 3], "source": "the four job manifests of the self-test"}},
    "values": [300, 301, 302, 303]
-  },
-  {
-   "path": "scripts/box_kite_analysis.py",
-   "function": "analyze_self_test",
-   "formula": "1000 * n",
-   "over": {"n": {"constant": "SCENARIOS", "positions": true}},
-   "values": [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 19000]
   },
   {
    "path": "scripts/box_kite_qx_sweep.py",
@@ -310,15 +303,15 @@
    "path": "scripts/qd_belenos_mesh.py",
    "function": "realize",
    "formula": "SEED + index",
-   "over": {"index": {"values": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31], "source": "the fitted settings of the retained jobs 00, 01, 02 and 07 (results/quandela/cases/belenos_mesh)"}},
-   "values": [20261017, 20261018, 20261019, 20261020, 20261021, 20261022, 20261023, 20261024, 20261025, 20261026, 20261027, 20261028, 20261029, 20261030, 20261031, 20261032, 20261033, 20261034, 20261035, 20261036, 20261037, 20261038, 20261039, 20261040, 20261041, 20261042, 20261043, 20261044, 20261045, 20261046, 20261047, 20261048]
+   "over": {"index": {"record": "results/quandela/cases/belenos_mesh/job-02/cases.json", "field": "settings[]", "positions": true}},
+   "values": [20261017, 20261018, 20261019, 20261020, 20261021, 20261022, 20261023, 20261024, 20261025, 20261026, 20261027, 20261028, 20261029, 20261030, 20261031, 20261032]
   },
   {
-   "path": "scripts/qi_ladder_line_bins.py",
-   "function": "self_test",
-   "formula": "7000 + 1000 * n",
-   "over": {"n": {"constant": "SCENARIOS", "positions": true}},
-   "values": [7000, 8000, 9000, 10000, 11000, 12000]
+   "path": "scripts/qi_pathion_null_rotation_scan_noise.py",
+   "function": "qx_check",
+   "formula": "(seed + 16 * position + offset) % 2 ** 31",
+   "over": {"seed": {"record": "docs/evidence/anu_qrng/draw-2026-11-13T172143Z.json", "field": "values[1]"}, "position, offset": {"values": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0]], "source": "the circuits of batch-00 to batch-03 in results/quantum_inspire/cases/pathion_null_rotation_scan_qx"}},
+   "values": [47164, 47165, 47166, 47180, 47181, 47182, 47196, 47197, 47198, 47212]
   },
   {
    "path": "scripts/qi_readout_ringdown_cases.py",
@@ -466,12 +459,6 @@
    "function": "sample",
    "formula": "seed + position",
    "reason": "position counts the circuits of the QPY file a command names; the record holds the base seeds 1000, 2000 and 3000"
-  },
-  {
-   "path": "scripts/qi_pathion_null_rotation_scan_noise.py",
-   "function": "qx_check",
-   "formula": "(seed + 16 * position + offset) % 2 ** 31",
-   "reason": "position and offset count the manifests and circuits read at run time, and the seed is a drawn value"
   }
  ],
  "other": [
@@ -639,6 +626,12 @@
   },
   {
    "path": "scripts/box_kite_analysis.py",
+   "function": "analyze_self_test",
+   "formula": "1000 * n",
+   "reason": "the start of the counter of scenario_jobs, which adds one before each use"
+  },
+  {
+   "path": "scripts/box_kite_analysis.py",
    "function": "scenario_jobs",
    "formula": "seed += 1",
    "reason": "a counter over the circuits of a synthetic scenario of the self-test"
@@ -684,6 +677,12 @@
    "function": "fresh",
    "formula": "2 + n",
    "reason": "mesh numbers of self-test rows; they set no generator"
+  },
+  {
+   "path": "scripts/qi_ladder_line_bins.py",
+   "function": "self_test",
+   "formula": "7000 + 1000 * n",
+   "reason": "the start of the counter of scenario_jobs of box_kite_analysis.py, which adds one before each use"
   },
   {
    "path": "scripts/qx_local_series.py",

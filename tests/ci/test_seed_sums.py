@@ -124,9 +124,11 @@ def test_a_row_holds_with_its_source_and_its_record(tree) -> None:
         ({"over": {"i": {"range": 3}, "j": {"values": [5], "source": "s"}}}, "lists 4 values"),
         ({"recorded": {"record": "r.json.gz", "field": "rows[].seed"}}, "lacks [118]"),
         ({"recorded": {"record": "r.json.gz", "field": "rows[].at"}}, "states no seed"),
-        ({"recorded": {"record": "r.json.gz", "field": "rows[].seed", "mixed": True}}, "lacks [118]"),
+        ({"recorded": {"record": "r.json.gz", "field": "rows[].seed", "with": ["b.py"]}}, "lacks [118]"),
         ({"recorded": {"record": "r.json.gz", "field": "rows[].at", "missing": ROW["values"]}}, "states no seed"),
         ({"over": {"i": {"range": 2}, "j": {"values": [5, 8], "source": ""}}}, "names no source"),
+        ({"over": {"i": {"range": 2}, "j": {"range": 1}, "k": {"range": 2}}}, "has no term ['k']"),
+        ({"over": {"i": {"range": 2}, "j": {"values": [5, 8, 5], "source": "s"}}}, "repeats one"),
         ({"note": "x"}, "a sums row holds"),
     ],
 )
@@ -144,9 +146,32 @@ def test_a_record_with_other_seeds_fails_unless_the_row_says_so(tree) -> None:
     faults, _left = seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []})
     if len(faults) != 1 or "states [115] besides" not in faults[0]:
         raise AssertionError(faults)
-    recorded["mixed"] = True
-    if seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []})[0]:
-        raise AssertionError("a row that names a mixed field was refused")
+    other = {"path": "b.py", "function": "g", "formula": "SEED + 1", "over": {}, "values": [115]}
+    recorded["with"] = ["b.py"]
+    if seed_sums.problems({seed_sums.key(row)}, {"sums": [row, other], "open": [], "other": []})[0] != [
+        "b.py: g: SEED + 1: the file holds no such expression"
+    ]:
+        raise AssertionError("the seeds of the named file were refused")
+
+
+def test_a_value_of_another_type_fails(tree) -> None:  # noqa: ANN001
+    row = copy.deepcopy(ROW) | {"over": {"i": {"values": [-10], "source": "s"}, "j": {"range": 1}}, "values": [False]}
+    del row["recorded"]
+    faults, _left = seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []})
+    if len(faults) != 1 or "lists 1 values" not in faults[0]:
+        raise AssertionError(faults)
+
+
+def test_a_field_takes_one_element(tree) -> None:  # noqa: ANN001
+    if seed_sums.record_field("r.json.gz", "rows[1].seed") != [108]:
+        raise AssertionError(seed_sums.record_field("r.json.gz", "rows[1].seed"))
+
+
+def test_a_run_without_records_still_checks_the_rest(tree) -> None:  # noqa: ANN001
+    row = copy.deepcopy(ROW) | {"over": {"i": {"range": 1}, "j": {"values": [5], "source": "s"}}, "values": [106]}
+    faults, left = seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []}, records=False)
+    if left != 1 or len(faults) != 1 or "lists 1 values" not in faults[0]:
+        raise AssertionError((faults, left))
 
 
 def test_each_expression_takes_one_row() -> None:

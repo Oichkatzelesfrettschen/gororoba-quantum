@@ -29,16 +29,16 @@ An index set is one of:
 - {"constant": NAME}, an integer or the elements of a tuple; "positions": true takes the positions of a tuple or dict,
   and "file" names another module that binds it;
 - {"values": [...], "source": TEXT};
-- {"record": PATH, "field": "rows[].witness"}, whose field walks keys and lists; "positions": true takes the positions
-  of what it reaches.
+- {"record": PATH, "field": "rows[].witness"}, whose field walks keys and lists, values[1] being one element;
+  "positions": true takes the positions of what it reaches.
 
 A term "i, j" takes pairs. A row with recorded, {"record": PATH, "field": FIELD}, is held to the seeds that a retained
-record states: they are the values, less the "missing" ones that the retained run did not reach; "mixed": true says that
-the field also holds seeds of other rows.
+record states: they are the values, less the "missing" ones that the retained run did not reach; "with" names the files
+whose rows hold the other seeds of the field.
 
 Usage: "$PYTHON" ci/seed_sums.py (--check | --write | --list)
---write evaluates the rows again and writes their values. --check --no-records leaves the rows bound to a record
-unevaluated and prints their number; it serves a sparse checkout.
+--write evaluates the rows again and writes their values. --check --no-records reads no record: a row
+with an index set in one stays unevaluated, and no row is held to one; it serves a sparse checkout.
 """
 
 from __future__ import annotations
@@ -290,9 +290,11 @@ def record_field(record: str, field: str) -> list[Any]:
         data = json.loads(provenance.retained_text(record))
     reached = [data]
     for step in field.split("."):
-        name, listed = step.removesuffix("[]"), step.endswith("[]")
+        name, _, place = step.removesuffix("]").partition("[")
         reached = [value for item in reached for value in (item.values() if name == "*" else [item[name]])]
-        if listed:
+        if place:
+            reached = [item[int(place)] for item in reached]
+        elif step.endswith("[]"):
             reached = [value for item in reached for value in item]
     return reached
 
@@ -357,8 +359,8 @@ def load() -> dict[str, Any]:
 
 
 def shard_rows(ledger: dict[str, Any], shard: int) -> dict[str, Any]:
-    """The ledger with the rows of one shard's files alone."""
-    return ledger | {
+    """The rows of one shard's files, with every sums row beside them for the records that rows share."""
+    return {"every": ledger["sums"]} | {
         name: [row for row in ledger[name] if provenance.shard_of(row["path"]) == shard]
         for name in ("sums", "open", "other")
     }
@@ -368,26 +370,36 @@ def key(row: dict[str, Any]) -> Key:
     return row["path"], row["function"], row["formula"]
 
 
-def row_problem(row: dict[str, Any]) -> str | None:
+def row_problem(row: dict[str, Any], records: bool, others: Callable[[str], set[Any]]) -> str | None:
     label = ": ".join(key(row))
     if set(row) - {"recorded"} != {"path", "function", "formula", "over", "values"}:
         return f"{label}: a sums row holds {sorted(row)}"
+    formula = ast.parse(row["formula"], mode="eval").body
+    texts = {ast.unparse(node) for node in ast.walk(formula)}
+    if idle := [name for name in row["over"] if not texts.issuperset(name.split(", "))]:
+        return f"{label}: the formula has no term {idle}"
+    if not records and any("record" in source for source in row["over"].values()):
+        return None
     try:
         values = row_values(row)
     except (SumError, KeyError, ValueError, OSError, TypeError) as error:
         return f"{label}: {type(error).__name__}: {error}"
-    if any("values" in source and not source.get("source") for source in row["over"].values()):
-        return f"{label}: an index set of values names no source"
-    if not values or row["values"] != values:
+    for source in row["over"].values():
+        if "values" in source and not source.get("source"):
+            return f"{label}: an index set of values names no source"
+        if "values" in source and len({json.dumps(value) for value in source["values"]}) != len(source["values"]):
+            return f"{label}: an index set of values repeats one"
+    if not values or json.dumps(row["values"]) != json.dumps(values):
         return f"{label}: the row lists {len(row['values'])} values, and its index sets give {len(values)} others"
-    if recorded := row.get("recorded"):
+    recorded = row.get("recorded")
+    if recorded and records:
         stated = set(map(hashable, record_field(recorded["record"], recorded["field"])))
         if not stated & set(map(hashable, values)):
             return f"{label}: {recorded['record']} states no seed of the row"
         if set(values) - stated != set(recorded.get("missing", [])):
             return f"{label}: {recorded['record']} lacks {sorted(set(values) - stated)}"
-        if stated - set(values) and not recorded.get("mixed"):
-            return f"{label}: {recorded['record']} states {sorted(stated - set(values))[:5]} besides"
+        if beside := stated - set(values) - set().union(*map(others, recorded.get("with", []))):
+            return f"{label}: {recorded['record']} states {sorted(beside)[:5]} besides"
     return None
 
 
@@ -401,9 +413,18 @@ def problems(found: set[Key], ledger: dict[str, Any], records: bool = True) -> t
     for row in ledger["open"] + ledger["other"]:
         if set(row) != {"path", "function", "formula", "reason"} or not row["reason"]:
             faults.append(f"{': '.join(key(row))}: a row without values holds {sorted(row)}")
-    held = [row for row in ledger["sums"] if key(row) in found and (records or not records_of(row))]
-    faults += [fault for fault in map(row_problem, held) if fault]
-    return faults, len(ledger["sums"]) - len(held)
+
+    def others(path: str) -> set[Any]:
+        return {
+            hashable(value)
+            for row in ledger.get("every", ledger["sums"])
+            if row["path"] == path
+            for value in row["values"]
+        }
+
+    held = [row for row in ledger["sums"] if key(row) in found]
+    faults += [fault for row in held if (fault := row_problem(row, records, others))]
+    return faults, 0 if records else sum(bool(records_of(row)) for row in held)
 
 
 def render(ledger: dict[str, Any]) -> str:
@@ -424,7 +445,7 @@ def main() -> int:
     action = parser.add_mutually_exclusive_group(required=True)
     for name in ("check", "write", "list"):
         action.add_argument(f"--{name}", action="store_true")
-    parser.add_argument("--no-records", action="store_true", help="leave the rows bound to a record unevaluated")
+    parser.add_argument("--no-records", action="store_true", help="read no retained record")
     args = parser.parse_args()
     if args.list:
         for item in sorted(scan()):
@@ -440,7 +461,7 @@ def main() -> int:
         print(*faults, sep="\n", file=sys.stderr)
         return 1
     values = sum(len(row["values"]) for row in ledger["sums"])
-    print(f"seed_sums: {len(ledger['sums'])} sums list {values} seeds; {left} rows wait on their records")
+    print(f"seed_sums: {len(ledger['sums'])} sums list {values} seeds; {left} rows name a record left unread")
     return 0
 
 
