@@ -1,0 +1,21 @@
+sector 19: 405 bodies found of 512
+  score 5 to 5.5: 55 bodies, rms east 12.83 north 1.12 both 9.11, median of the larger 0.85, 0.073 off by 2.8 or more
+  score 5.5 to 6.5: 128 bodies, rms east 0.70 north 0.92 both 0.82, median of the larger 0.79, 0.008 off by 2.8 or more
+  score 6.5 to 7.5: 106 bodies, rms east 0.63 north 0.65 both 0.64, median of the larger 0.65, 0.000 off by 2.8 or more
+  score 7.5 to 9: 91 bodies, rms east 0.47 north 0.66 both 0.57, median of the larger 0.56, 0.000 off by 2.8 or more
+  score 9 to 20: 25 bodies, rms east 0.50 north 0.46 both 0.48, median of the larger 0.44, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.77 of 60 at 28 au, 0.74 of 174 beyond
+sector 45: 473 bodies found of 512
+  score 5 to 5.5: 30 bodies, rms east 2.08 north 1.89 both 1.99, median of the larger 0.94, 0.133 off by 2.8 or more
+  score 5.5 to 6.5: 91 bodies, rms east 0.94 north 1.01 both 0.98, median of the larger 0.82, 0.011 off by 2.8 or more
+  score 6.5 to 7.5: 125 bodies, rms east 0.77 north 0.76 both 0.77, median of the larger 0.82, 0.000 off by 2.8 or more
+  score 7.5 to 9: 168 bodies, rms east 0.65 north 0.64 both 0.65, median of the larger 0.68, 0.000 off by 2.8 or more
+  score 9 to 20: 59 bodies, rms east 0.57 north 0.65 both 0.61, median of the larger 0.60, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.81 of 61 at 28 au, 0.88 of 155 beyond
+both sectors: 878 bodies found of 1024
+  score 5 to 5.5: 85 bodies, rms east 10.39 north 1.44 both 7.42, median of the larger 0.86, 0.094 off by 2.8 or more
+  score 5.5 to 6.5: 219 bodies, rms east 0.81 north 0.96 both 0.89, median of the larger 0.80, 0.009 off by 2.8 or more
+  score 6.5 to 7.5: 231 bodies, rms east 0.71 north 0.71 both 0.71, median of the larger 0.78, 0.000 off by 2.8 or more
+  score 7.5 to 9: 259 bodies, rms east 0.59 north 0.65 both 0.62, median of the larger 0.66, 0.000 off by 2.8 or more
+  score 9 to 20: 84 bodies, rms east 0.55 north 0.60 both 0.57, median of the larger 0.59, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.79 of 121 at 28 au, 0.81 of 329 beyond

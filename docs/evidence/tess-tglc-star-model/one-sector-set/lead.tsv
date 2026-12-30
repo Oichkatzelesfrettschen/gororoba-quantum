@@ -1,0 +1,2 @@
+column	row	value	delta_au	cover_ccd3	on_ccd3	links_ccd3_forward	best_ccd3_forward	at_ccd3_forward	links_ccd3_reverse	best_ccd3_reverse	at_ccd3_reverse	cover_ccd4	on_ccd4	links_ccd4_forward	best_ccd4_forward	at_ccd4_forward	links_ccd4_reverse	best_ccd4_reverse	at_ccd4_reverse	nodes	near_au	far_au
+323	169	7.4341	77.812	0.0021	0.0033	0	-	-	0	-	-	0.0116	0.7856	1	5.3526	122,958	2	5.0023	65,903	914	64.9	83.4
