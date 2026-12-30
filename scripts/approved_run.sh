@@ -77,10 +77,13 @@ if [ -z "${GOROROBA_IBM_ACCOUNT:-}" ] && { [ -e "$lock_dir/ibm-kingston-reserved
     exit 6
 fi
 runner=live_run.py
-if [ "$1" = --kingston-series ]; then
+if [ "$1" = --kingston-series ] || [ "$1" = --kingston-focus ]; then
     [ -n "$check" ] || usage
     export PYTHONDONTWRITEBYTECODE=1 PYTHONWARNINGS=error
-    runner=kingston_series.py
+    case "$1" in
+        --kingston-series) runner=kingston_series.py ;;
+        --kingston-focus) runner=kingston_focus.py ;;
+    esac
     attempts=1
 fi
 root=$(pwd)
@@ -125,7 +128,7 @@ while [ "$attempt" -le "$attempts" ]; do
 				echo "approved_run: the submitted record $submitted fails the check after the send"
 				exit 5
 			fi
-			if [ "$runner" = kingston_series.py ]; then
+			if [ "$runner" = kingston_series.py ] || [ "$runner" = kingston_focus.py ]; then
 				RUN=$submitted "$PYTHON" "$runner" --release-settled || exit 5
 			fi
 			exit 0

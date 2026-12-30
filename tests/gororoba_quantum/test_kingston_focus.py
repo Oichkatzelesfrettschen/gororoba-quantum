@@ -1,0 +1,175 @@
+"""No network. Exercise the exact bank, control law and single-use dispatch."""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import math
+from pathlib import Path
+from types import SimpleNamespace as NS
+from typing import Any
+
+import numpy as np
+import pytest
+from qiskit import qpy
+
+import kingston_contrast as k
+import kingston_focus as f
+from kingston_windows import Refusal
+
+
+def expect(ok: bool) -> None:
+    if not ok:
+        raise AssertionError("unexpected focus result")
+
+
+def synthetic(effect: float, common: bool = False) -> dict[str, dict[str, k.Bits]]:
+    out = {}
+    for name in k.ORDER:
+        _, _, d, _, i, b, a, p = name.split("-")
+        if a == "read":
+            bits = np.full(k.SHOTS, 63 * int(b), dtype=np.uint8)
+        else:
+            phase = -0.14 * int(d) + (effect if d == "16" and (i == "0" or common) else 0)
+            mean = (-1) ** int(p) * 0.86 * (math.cos if a == "x" else math.sin)(phase) - 0.066
+            count = round(k.SHOTS * (1 - mean) / 2)
+            bits = ((np.arange(k.SHOTS) * count % k.SHOTS) < count).astype(np.uint8)
+        out[name] = {reg: bits for reg in k.REGS}
+    return out
+
+
+def test_programs() -> None:
+    qs = qpy.load(io.BytesIO(k.archive()))
+    expect([q.name for q in qs] == k.ORDER and len(set(k.ORDER)) == 44)
+    for q in qs:
+        _, _, d, _, idle, *_ = q.name.split("-")
+        expect(q.count_ops().get("cz", 0) == 3 * int(d) * (1 - int(idle)))
+        expect(q.count_ops().get("delay", 0) == 6 * int(d) * int(idle))
+        actual = {q.find_bit(s.clbits[0]).index: q.find_bit(s.qubits[0]).index for s in q.data if s.name == "measure"}
+        expect([actual[j] for j in range(18)] == [i for path in k.PATHS for i in path])
+
+
+def test_signed_reading() -> None:
+    data = synthetic(-0.344)
+    expect(k.analyze(data)["status"] == "negative")
+    expect(k.analyze(synthetic(0.344))["status"] == "positive")
+    expect(k.analyze(synthetic(0.344, True))["status"] == "unresolved")
+    expect(k.analyze(synthetic(0))["status"] == "unresolved")
+    opposite = synthetic(0.344)
+    expect(k.analyze({n: (data if n.startswith("copy0") else opposite)[n] for n in data})["status"] == "unresolved")
+    data[k.ORDER[1]][k.REGS[0]] = np.repeat(np.array([0, 1], np.uint8), k.SHOTS // 2)
+    expect(k.analyze(data)["status"] == "withheld")
+    with pytest.raises(Refusal):
+        k.analyze(dict(reversed(list(data.items()))))
+    data[k.ORDER[0]][k.REGS[1]] = np.zeros(7, dtype=np.uint8)
+    with pytest.raises(Refusal):
+        k.analyze(data)
+
+
+def test_precision() -> None:
+    expect(math.isinf(k.bound(0.001)))
+    sufficient = k.bound(0.85 - k.disk(0.025) - k.disk(0.1)) + k.bound(0.85, 0.1)
+    expect(0.2861 < sufficient < 0.2862)
+    expect(k.bound(0.65 - k.disk(0.025) - k.disk(0.1)) + k.bound(0.65, 0.1) > 0.344)
+    table = dict.fromkeys(k.ORDER, 2e-6)
+    f.paired(table)
+    table[k.ORDER[1]] += 4e-9
+    with pytest.raises(Refusal):
+        f.paired(table)
+
+
+def test_budget_and_screen(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(f.live, "_instance_hash", lambda _: "scope")
+    usage = dict(usage_remaining_seconds=85, instance_id="test", usage_limit_seconds=600, usage_limit_reached=False)
+    svc = NS(usage=lambda: usage, active_instance=lambda: "test", jobs=lambda **kw: [])
+    expect(f.quota(svc, "scope", 85) == 85)
+    usage["usage_remaining_seconds"] = 84
+    with pytest.raises(Refusal):
+        f.quota(svc, "scope", 85)
+    svc.jobs = lambda **kw: [1]
+    with pytest.raises(Refusal):
+        f.quota(svc, "scope", 60)
+    with pytest.raises(Refusal):
+        f.health(NS(qubit_property=lambda wire, key: (0.12 if wire == 66 else 0.01,)))
+    with pytest.raises(Refusal):
+        f.verify_debit(dict(remaining=100, submission=dict(charge=16, remaining=85)))
+
+
+def test_attempt_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    owner, dry, run = [tmp_path / k for k in ("owner", "dry", "run")]
+    for folder in (owner, dry, run):
+        folder.mkdir()
+    target = dict(instance="test", calibration="test")
+    binding = dict(target=target, source=f.sources())
+    args = argparse.Namespace(
+        reviewed_record=owner,
+        approved_record=dry,
+        pre_send_check=f.CHECK,
+        reviewed_sha256="1" * 64,
+        approved_record_sha256="2" * 64,
+    )
+    r: dict[str, Any] = dict(binding=binding, remaining=100, tags=["recovery"])
+    calls = []
+
+    def attempt(items: Any) -> None:
+        calls.append(items)
+        expect((tmp_path / f.MARKER).exists() and (owner / f.live.APPROVAL_CONSUMED_FILE).exists())
+        raise TimeoutError
+
+    monkeypatch.setattr(f.ks, "held_lock", lambda: tmp_path)
+    monkeypatch.setattr(f, "snapshot", lambda *_: (None, target))
+    monkeypatch.setattr(f, "approved", lambda *_: None)
+    monkeypatch.setattr(f, "prepare", lambda *_: NS(run=attempt))
+    monkeypatch.setattr(f, "quota", lambda *_: 100)
+    monkeypatch.setattr(f, "current", lambda *_: None)
+    monkeypatch.setattr(f.live, "pre_send_check", lambda *_: None)
+    with pytest.raises(TimeoutError):
+        f.execute(args, None, run, r, [])
+    expect(json.loads((run / "record.json").read_bytes())["state"] == "attempting")
+    with pytest.raises(Refusal):
+        f.execute(args, None, run, r, [])
+    expect(len(calls) == 1)
+
+
+def test_archive_replay(tmp_path: Path) -> None:
+    from qiskit.primitives import BitArray, DataBin, PrimitiveResult, SamplerPubResult
+
+    calibration = "2026-01-01T00:00:00Z"
+    stamps = [f"2026-01-01T00:00:{second:02d}Z" for second in (1, 2, 3, 16, 18)]
+    parts = [dict(idx_item=i, size=1) for i in range(k.WIDTH)]
+    chunk = dict(start=stamps[2], stop=stamps[3], parts=parts)
+    metrics = dict(
+        timestamps=dict(created=stamps[0], running=stamps[1], finished=stamps[4]),
+        usage=dict(status="complete", qpu_charge_time_seconds=15),
+    )
+    meta = dict(executor=dict(chunk_timing=[chunk]), shots=k.SHOTS, options={})
+    pubs = []
+    for name, regs in synthetic(-0.344).items():
+        bits = DataBin(**{reg: BitArray(values[:, None], 6) for reg, values in regs.items()})
+        item = dict(
+            circuit_metadata=dict(occurrence=name), compilation=dict(scheduler_timing=dict(circuit_duration=640))
+        )
+        pubs.append(SamplerPubResult(bits, metadata=item))
+    ident = "a" * 20
+    raw = f.live.write_raw_result(tmp_path, ident, NS(metrics=lambda: metrics), PrimitiveResult(pubs, meta), k.ORDER)
+    folder = tmp_path / "raw" / ident
+    entry = dict(
+        job_id=ident,
+        raw=raw,
+        charge=15,
+        metrics="job_metrics.json",
+        metrics_sha256=f.ks.sha((folder / "job_metrics.json").read_bytes()),
+        options_sha256=f.ks.sha(b"{}"),
+    )
+    expect(f.receipt_data(tmp_path, entry, calibration)["status"] == "negative")
+    first = folder / "pub_00.json"
+    first.write_bytes(first.read_bytes().replace(k.ORDER[0].encode(), k.ORDER[1].encode(), 1))
+    with pytest.raises(Refusal, match="digest"):
+        f.receipt_data(tmp_path, entry, calibration)
+    with pytest.raises(Refusal, match="occurrence"):
+        f.decode((0, k.ORDER[0]), folder=folder, hashes={first.name: f.ks.sha(first.read_bytes())})
+    parts[-1]["idx_item"] = 0
+    with pytest.raises(Refusal, match="chunk"):
+        f.verify_times(metrics, meta, calibration, 15)
+    expect(k.analyze(synthetic(math.pi - 0.01))["status"] == "unresolved")
