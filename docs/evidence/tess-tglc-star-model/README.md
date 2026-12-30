@@ -5,6 +5,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
 The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+The [sky transfer controls](sky-transfer/RESULT.md) test signed searches, frame registration and catalog screening.
 The [median covariance trial](survey-response/median-covariance/README.md) holds the reduction fixed and tests frozen cutoffs on sector 111.
 
 ## Provenance
@@ -481,6 +482,25 @@ beside the track at 8 to 10 percent of the raw background level, the offset trac
 medians under the fit's weights give 0.78 to 1.03 of the excess in three windows; the prediction of that share
 fails one clause, for the bins before the gap under a later-side background.
 
+[Strap distance predictions](PREDICTIONS-strap-distance.md) state what the strap-column reading of that excess
+predicts before [strap_distance.py](strap_distance.py) places the ED138 tracks on the detector and the raw
+profiles of sectors 19 and 73 are read. [Strap distance results](strap-distance-results.md): the distance rule
+fails on the ED138 windows (a bias 23.6 columns from every listed column, and none on a track 0.08 columns from
+one), and neither sector reaches the background level the raw-flux clauses ask, so the reading keeps sector 59 as
+its one sector.
+
+[Fresh field predictions](PREDICTIONS-post-gap-fresh-fields.md) fix 14 unread fields of sector 59, a screen and a
+share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a pixel.
+[Fresh field results](post-gap-fresh-fields-results.md): the first field, 160 rows from the read square on the same
+columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
+
+[Strap or scatter predictions](PREDICTIONS-strap-or-scatter.md) fix a scan of that bias across the columns of one
+square, a field 52 columns from every listed column and three remedies with a planted source, before
+[strap_or_scatter.py](strap_or_scatter.py) reads a pixel. [Strap or scatter results](strap-or-scatter-results.md): the
+strap columns give the bias one signed profile on three strap groups and none 52 columns away, and the
+offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
+1.32 without it; a common sign below every strap group is refuted by field 2.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
@@ -537,7 +557,7 @@ The [sector 20 prediction](PREDICTIONS-blind-s19-cam3-ccd2-cross-sector.md) fixe
 
 The [saturated-column rehearsal](PREDICTIONS-offset-rehearsal.md) separates the original placement rule from an exploratory joint assignment. The [review brief](../../archive/reviews/tess-distance-profile/brief.md) and [reconciliation](../../archive/reviews/tess-distance-profile/reconciliation.md) cover retained trajectories, mask checks and placement collisions.
 
-[A ZTF stack as the second stage](DESIGN-ztf-second-stage.md) is a design that fetches and scores nothing: with N TESS places under their bar and a per-place false-pass chance p, the independent part of the false joint detections is N p; one place's rank bar gives p at most 1 / 81, a rank bar pooled over places after standardizing reaches 0.05 / N with 20 or more null cells a place if standardized places are alike, a fitted tail is an extrapolation that sets no bar alone, a depth predictor from image metadata lands within 0.1 mag of the measured half-recovery on two places and misses by 1.1 mag where one night holds most images, and five checks on retained data precede a request for images. [Four of them have run and one waits on a color](ztf-second-stage-results.md): two fitted tails stand at p = 0.01 over 573 null cells of one place, one season reaches r 21.8 at 99 of 119 places by the predictor, standardized null cells of three places are not told apart, a pool must leave each cell out of its own scale, 24 cells a place do not hold a bar steady to 10 percent, the shell score lists 119 forward against 156 reversed places at 6.0, the depth predictor needs a cap on a night, and at the two stacked places cutouts of one size cost more than whole quadrants.
+[A ZTF stack as the second stage](DESIGN-ztf-second-stage.md) is a design that fetches and scores nothing: with N TESS places under their bar and a per-place false-pass chance p, the independent part of the false joint detections is N p; one place's rank bar gives p at most 1 / 81, a rank bar pooled over places after standardizing reaches 0.05 / N with 20 or more null cells a place if standardized places are alike, a fitted tail is an extrapolation that sets no bar alone, a depth predictor from image metadata lands within 0.1 mag of the measured half-recovery on two places and misses by 1.1 mag where one night holds most images, and five checks on retained data precede a request for images. [Four of them have run and one waits on a color](ztf-second-stage-results.md): two fitted tails stand at p = 0.01 over 573 null cells of one place, one season reaches r 21.8 at 99 of 119 places by the predictor, standardized null cells of three places are not told apart, a pool must leave each cell out of its own scale, 24 cells a place do not hold a bar steady to 10 percent, the shell score lists 119 forward against 156 reversed places at 6.0, the depth predictor needs a cap on a night, and at the two stacked places cutouts of one size cost more than whole quadrants. The stacks of the 97 new places in reach, [predicted](PREDICTIONS-ztf-second-stage-places.md) before one was searched, let no target of the 93 readable places pass: the highest lies 3.40 sd over its place's null cells, where the bar is 6.58. The depth from metadata, by which the 99 places count as in reach, agrees with injections at 5 of 9 places where 7 were predicted, and is withdrawn as a statement on one place.
 
 [Forward against reversed maxima](PREDICTIONS-forward-reverse-asymmetry.md) predicts, before reading the per-core values, that the forward and time-reversed per-core maxima of the CCD 4 stage 3 and CCD 3 V2k30 passes differ by chance: 24 to 40 of 64 cores with the forward maximum higher.
 

@@ -1,0 +1,70 @@
+{
+ "schema": "kernel-cz-growth-simulation-v1",
+ "trials": 40,
+ "verdicts": {
+  "a swing of 0.3 rad in 2400 dt": {
+   "swings": 1.0
+  },
+  "a swing of 0.3 rad in 60 dt": {
+   "swings": 1.0
+  },
+  "the pulse before the first gate adds 0.5": {
+   "start": 1.0
+  },
+  "a shift of 0.6 rad in all, faded in 10 dt": {
+   "lasts": 0.925,
+   "open": 0.075
+  },
+  "equal angles of 0.08, the start tipped by 0.1": {
+   "equal": 1.0
+  },
+  "equal angles of 2.0": {
+   "equal": 1.0
+  },
+  "a shift of 0.6 rad in all, faded in 60 dt": {
+   "fades": 1.0
+  },
+  "a shift of 0.6 rad in all, faded in 1000 dt": {
+   "fades": 1.0
+  },
+  "first gates 0.65, rested in 100 dt": {
+   "recovers": 1.0
+  },
+  "equal angles of 0.077": {
+   "equal": 1.0
+  },
+  "equal angles of 0.12, 20 kHz": {
+   "equal": 1.0
+  },
+  "one tilted gate (0.10, 0.07, 0.08)": {
+   "one gate": 1.0
+  },
+  "one tilted gate (0.25, 0, 0.10)": {
+   "one gate": 1.0
+  },
+  "first gates 0.35, halved each gate, rested in 100 dt": {
+   "recovers": 1.0
+  },
+  "the same, 20 kHz": {
+   "recovers": 1.0
+  },
+  "the same, rested in 5000 dt": {
+   "lasts": 1.0
+  },
+  "first gates 0.2, 0.7 kept, rested in 100 dt": {
+   "open": 0.15,
+   "recovers": 0.85
+  },
+  "first gates 0.2, 0.7 kept, rested in 5000 dt": {
+   "lasts": 0.9,
+   "open": 0.1
+  },
+  "first gates 0.35, rested in 600 dt": {
+   "open": 0.4,
+   "recovers": 0.6
+  },
+  "a planted angle played at 0.8 of its size": {
+   "void": 1.0
+  }
+ }
+}

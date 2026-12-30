@@ -318,7 +318,7 @@ def _verify() -> None:
         write_report(output, report, record_path)
         _check(record_path.read_bytes() == before)
         _check(json.loads(output.read_bytes()) == report)
-        refreshed_report = report | {"observed_directory_status": []}
+        refreshed_report: dict[str, object] = report | {"observed_directory_status": []}
         write_report(output, refreshed_report, record_path)
         _check(json.loads(output.read_bytes()) == refreshed_report)
         _check(record_path.read_bytes() == before)

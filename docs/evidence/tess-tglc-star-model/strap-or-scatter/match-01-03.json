@@ -1,0 +1,17 @@
+{
+ "SS-7": "holds",
+ "correlation": 0.9893,
+ "largest_correlation_apart": 0.7409,
+ "level_after_gap": 1050.0,
+ "slope": 1.121,
+ "strap_groups": [
+  [
+   973,
+   982
+  ],
+  [
+   1195,
+   1204
+  ]
+ ]
+}

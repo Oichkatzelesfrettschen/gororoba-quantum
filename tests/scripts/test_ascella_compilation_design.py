@@ -47,7 +47,7 @@ def test_starts_are_deterministic_points_of_the_torus() -> None:
     first, second = design.starts(phases, 16), design.starts(phases, 16)
     if not np.array_equal(first, second) or first.min() < 0 or first.max() >= 2 * math.pi:
         raise AssertionError("starts must repeat and lie in [0, 2 pi)")
-    if len({tuple(np.round(row, 9)) for row in first}) != 16:
+    if len({tuple(row) for row in np.round(first, 9).tolist()}) != 16:
         raise AssertionError("starts repeat a point")
 
 

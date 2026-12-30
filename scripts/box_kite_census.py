@@ -459,7 +459,7 @@ def census() -> dict[str, Any]:
             a, b = (tuple(v) for v in e["pair"])
             kind_of[frozenset((a, b))] = e["type"]
         partner = {tuple(a): tuple(b) for a, b in struts} | {tuple(b): tuple(a) for a, b in struts}
-        faces = []
+        faces: list[dict[str, Any]] = []
         for tri in itertools.combinations(assessors, 3):
             sides = [frozenset(pair) for pair in itertools.combinations(tri, 2)]
             if not all(side in kind_of for side in sides):

@@ -238,12 +238,20 @@ The first attempt spends both approvals and creates a persistent
 the recovery tags before each send and the identifier on acceptance.
 Read back each job independently, preserve the raw register strings
 and metrics, verify the final bill and health, then refresh quota.
-Require a remaining-time debit at least as large as the settled charge.
+Require a remaining-time debit equal to the settled charge. Compare
+decimal seconds. Require a steady balance between jobs and during
+each pair of admission reads. Equal outside usage can mask a delayed charge, so
+the account must remain idle apart from the series.
 A lagging debit or simultaneous rolling credit can stop the case.
 Check actual initialization and delay, measurement level, scheduler
 timing and calibration at job start and both chunk endpoints. Wait
 15 seconds after the immediate quota check before refreshing the next target. Seven such waits
 provide 105 seconds of pacing outside the QPU charge estimate.
+For n remaining windows including the next send, require strictly
+more than `w n + 15 (n - 1)` seconds of calibration life. Use the larger
+of 2.60 seconds and the compiled shot loop per window for w. At the
+floor the first send needs 125.8 seconds. This lower bound excludes
+queue and client time. A later calibration change still stops the series.
 After eight settlements, record timing eligibility separately. A gap
 failure withholds time inference. Only the successful final wrapper
 check releases a settled reservation.
@@ -252,8 +260,9 @@ exit 4 or 5, never retry. Under the same account lock, reconcile each
 attempt by exact run and batch tags, returned inputs, raw data and
 final usage. Retain the evidence. Leave an ambiguous reservation in
 place. After reconciliation an operator can archive the marker under
-a unique name. Keep every consumption marker. A new acquisition needs
-its own case.
+a unique name. Keep every consumption marker. The case checker rejects attempts interrupted after
+dispatch. It cannot resume them. Use the bound client versions for
+release. A new acquisition needs its own case.
 
 The [window checks](../../../gororoba_quantum/kingston_windows.py)
 use the worst single assignment cell's eight-window probability of
@@ -281,7 +290,20 @@ Runtime 0.51.0 drops scheduler and stretch settings when decoding
 executor inputs. The runner checks the v2.0 options on the SDK's job
 response before decoding that same response into circuits. A schema
 change stops the series. The [review record](../../archive/reviews/kingston-series/record.md)
-lists receipt mutations and limits. Final release verifies the
-completion digest, archived file hashes, metrics, control evidence
-and debit in each window. A changed or missing record keeps the
+lists receipt mutations and limits. The [support and timing review](../../archive/reviews/kingston-series/support.md)
+covers both expired plans and the later client changes. Final release
+verifies the completion digest, archived file hashes, the final metrics
+digest, reconstructed chunk clocks, control evidence and debit in
+each window. A changed or missing record keeps the
 reservation in place.
+
+The assignment screen substitutes calibration point estimates for error
+probabilities. It gives no unconditional guarantee about the next run.
+At equal magnitudes and retention, the long residual bound is eight
+times the angular radius. At magnitude 0.65 and 512 retained shots
+it exceeds π. Even unit visibility cannot establish linearity. For
+`θ(d) = −0.01 d − π d²/96`, the long residual is −2π and wraps to
+zero. A linear fit can then identify the wrong slope. Keep the
+physical interpretation withheld until a readout transfer bound and
+coverage checks support it. A diagnostic-only acquisition needs its
+own explicit scope and approval.

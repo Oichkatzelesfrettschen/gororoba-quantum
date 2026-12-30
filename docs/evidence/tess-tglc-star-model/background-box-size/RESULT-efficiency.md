@@ -15,7 +15,7 @@ passes half the time. The magnitude is that of the injected flux, with 20.44 for
   record already gave a width near 0.15.
 - EF-2 is refuted: the deviance of the 16 cells stays under 29.1 on all three CCDs, so the counts agree with magnitude
   alone. With 16 injections a cell this test has little power: the largest cell residual is 3.3 of 16, and the four
-  cells at 33 au on CCD 4 together hold 6.7 fewer than fitted, of 64. The counts do not show that distance has no effect.
+  cells at 33 au on CCD 4 together hold 6.75 fewer than fitted, of 64. The counts do not show that distance has no effect.
 - EF-3 holds: CCD 4 reaches half recovery 0.33 magnitude brighter than CCD 3. The recovered share of CCD 4 was known.
 
 Limits:

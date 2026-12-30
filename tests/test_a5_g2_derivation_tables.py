@@ -29,10 +29,17 @@ def _record() -> dict[str, Any]:
     return record
 
 
-def test_the_retained_record_passes_and_equals_the_regenerated_tables() -> None:
+def test_the_retained_record_passes_and_the_regenerated_tables_are_derivations() -> None:
     record = _record()
     _same(tables.problems(record), [])
     _same(record["pass"], True)
+    found = tables.regenerated()
+    _same((len(found), [tables.leibniz_failures(table) for table in found]), (14, [0] * 14))
+
+
+@pytest.mark.audit
+def test_the_retained_record_equals_the_regenerated_tables() -> None:
+    record = _record()
     _same(tables.tables_of(record), tables.regenerated())
     _same(tables.record_text(record), tables.RECORD.read_text(encoding="utf-8"))
 

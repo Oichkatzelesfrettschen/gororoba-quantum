@@ -648,7 +648,7 @@ def assemble(sizes: dict[str, int], rows: dict[str, Any], census: dict[str, int]
 
     singular_rows = [row for row in sedenion + dimension32 if row["rank_q"] < row["dimension"]]
     finite_rows = [row for row in composition + sedenion + dimension32 if row["wheel_verdict"] == "finite"]
-    w2 = {
+    w2: dict[str, Any] = {
         "composition": agreement(composition),
         "composition_gram_is_norm_identity": sum(row["gram_is_norm_identity"] for row in composition),
         "sedenion": agreement(sedenion),
@@ -699,7 +699,7 @@ def assemble(sizes: dict[str, int], rows: dict[str, Any], census: dict[str, int]
         and w2["bright_factors_singular"] == w2["bright_factors_wheel_bottom"] == len(bright)
     )
 
-    w3 = {
+    w3: dict[str, Any] = {
         "sedenion_nullity_by_verdict": nullity_table(sedenion),
         "dimension32_census_mod_p_nullity": dict(sorted(census.items(), key=lambda kv: int(kv[0]))),
         "dimension32_sample": agreement(dimension32),

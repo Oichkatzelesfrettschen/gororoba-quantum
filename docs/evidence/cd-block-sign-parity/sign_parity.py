@@ -58,8 +58,9 @@ def planes(size: int) -> Iterator[tuple[int, int, int, int]]:
 def odd_flats(signs: np.ndarray, rows: tuple[int, ...], columns: tuple[int, ...]) -> int:
     """The pairs (o, c) whose sum of twists over (o + rows) x (c + columns) is odd."""
     index = np.arange(len(signs))
-    by_row = sum(signs[index ^ h] for h in rows)
-    return int((sum(by_row[:, index ^ h] for h in columns) % 2).sum())
+    by_row: Any = sum(signs[index ^ h] for h in rows)
+    by_block: Any = sum(by_row[:, index ^ h] for h in columns)
+    return int((by_block % 2).sum())
 
 
 def canonical(block: np.ndarray) -> Class:

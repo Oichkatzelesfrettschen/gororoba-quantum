@@ -3974,70 +3974,6 @@
    "experiment": "qb8-gate-loss-garnet"
   },
   {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 0,
-   "value": 17230,
-   "script": "gororoba_quantum/kernel_phase_correction.py",
-   "flag": "FRAME_SEED",
-   "experiment": "kingston-kernel-phase-correction-plan"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 1,
-   "value": 49526,
-   "script": "gororoba_quantum/live_run.py",
-   "flag": "--seed-transpiler",
-   "experiment": "2026-12-27T215837.343640Z"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 2,
-   "value": 15048,
-   "script": "gororoba_quantum/live_run.py",
-   "flag": "--seed-simulator",
-   "experiment": "2026-12-27T215837.343640Z"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 3,
-   "value": 35058,
-   "script": "scripts/kernel_phase_correction_rule.py",
-   "flag": "PLAN_SEED",
-   "experiment": "kingston-kernel-phase-correction-plan"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 4,
-   "value": 21008,
-   "script": "tests/test_kernel_phase_correction.py",
-   "flag": "test_readings_of_planted_jobs",
-   "experiment": "kingston-kernel-phase-correction-test"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 5,
-   "value": 62093,
-   "script": "tests/test_kernel_phase_correction.py",
-   "flag": "test_a_control_with_the_same_phase_fails_the_control",
-   "experiment": "kingston-kernel-phase-correction-test"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 6,
-   "value": 30193,
-   "script": "tests/test_kernel_phase_correction.py",
-   "flag": "test_a_second_error_leaves_the_verdict_and_alone_gives_none",
-   "experiment": "kingston-kernel-phase-correction-test"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
-   "index": 0,
-   "value": 31402,
-   "script": "docs/evidence/kingston-frame-angle/frame_angle_echo.py",
-   "flag": "SEED",
-   "experiment": "kingston-frame-angle-echo-power"
-  },
-  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 908,
    "value": 12535,
@@ -4047,19 +3983,53 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 909,
-   "value": 11127,
-   "script": "scripts/iqm_loss_setting_case.py",
-   "flag": "PLAN_SEED",
-   "experiment": "loss-by-setting-garnet"
+   "index": 921,
+   "value": 27695,
+   "script": "scripts/iqm_idle_neighbor_case.py",
+   "flag": "SEED",
+   "experiment": "idle-neighbor-level2-garnet"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 910,
-   "value": 36416,
-   "script": "tests/test_belenos_tuna_next_power.py",
-   "flag": "DRAW",
-   "experiment": "belenos-tuna-next-power-test"
+   "index": 964,
+   "value": 23275,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-29T203030.559833Z",
+   "resubmissions": [
+    "2026-12-29T205827.444328Z"
+   ],
+   "envelope": "results/live/2026-12-29T203030.559833Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 965,
+   "value": 41876,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-29T203030.559833Z",
+   "resubmissions": [
+    "2026-12-29T205827.444328Z"
+   ],
+   "envelope": "results/live/2026-12-29T203030.559833Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 971,
+   "value": 12561,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-30T005432.931813Z",
+   "envelope": "results/live/2026-12-30T005432.931813Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 972,
+   "value": 33294,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-30T005432.931813Z",
+   "envelope": "results/live/2026-12-30T005432.931813Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
@@ -4188,6 +4158,46 @@
    "script": "scripts/cd_gram_spacing_fresh.py",
    "flag": "--seed",
    "experiment": "cd-gram-spacing-fresh"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 0,
+   "value": 17230,
+   "script": "gororoba_quantum/kernel_phase_correction.py",
+   "flag": "FRAME_SEED",
+   "experiment": "kingston-kernel-phase-correction-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 1,
+   "value": 49526,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T215837.343640Z",
+   "resubmissions": [
+    "2026-12-27T223846.692117Z"
+   ],
+   "envelope": "results/live/2026-12-27T215837.343640Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 2,
+   "value": 15048,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T215837.343640Z",
+   "resubmissions": [
+    "2026-12-27T223846.692117Z"
+   ],
+   "envelope": "results/live/2026-12-27T215837.343640Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 3,
+   "value": 35058,
+   "script": "scripts/kernel_phase_correction_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-phase-correction-plan"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
@@ -5158,6 +5168,118 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
    "index": 2,
    "reason": "block bootstrap of the PO175 map rule on source-free maps"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 11127,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 909,
+   "reason": "PLAN_SEED of scripts/iqm_loss_setting_case.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 36416,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 910,
+   "reason": "DRAW of tests/test_belenos_tuna_next_power.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 57636,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 922,
+   "reason": "PLAN_SEED of scripts/iqm_idle_neighbor_case.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 64016,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 923,
+   "reason": "SEEDS of tests/test_iqm_idle_neighbor_case.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 11749,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 924,
+   "reason": "SEED of docs/evidence/kingston-frame-angle/operand_angle.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 14238,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 961,
+   "reason": "ORDER_SEED of gororoba_quantum/kernel_cz_phase.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 49234,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 962,
+   "reason": "SIM_SEED of scripts/kernel_cz_phase_rule.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 24037,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 963,
+   "reason": "SEED of tests/test_kernel_cz_phase.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 42465,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 966,
+   "reason": "SEED of docs/evidence/kingston-cz-phase/unused.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 7691,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 968,
+   "reason": "ORDER_SEED of gororoba_quantum/kernel_cz_growth.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 65270,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 969,
+   "reason": "SIM_SEED of scripts/kernel_cz_growth_rule.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 56849,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 970,
+   "reason": "SEED of tests/test_kernel_cz_growth.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 31402,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
+   "index": 0,
+   "reason": "SEED of docs/evidence/kingston-frame-angle/frame_angle_echo.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 21008,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 4,
+   "reason": "test_readings_of_planted_jobs of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 62093,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 5,
+   "reason": "test_a_control_with_the_same_phase_fails_the_control of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 30193,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 6,
+   "reason": "test_a_second_error_leaves_the_verdict_and_alone_gives_none of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
   }
  ],
  "owned": [

@@ -339,7 +339,7 @@ host, and the rules for cleaning them, are in
 
 See [Kingston circuit archives and IBM imports](runbooks/python-style-and-libraries.md#kingston-circuit-archives-and-ibm-imports) for the measured per-module startup costs, the replay configuration and the byte comparison.
 
-The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and exploratory preparation timings.
+The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and paired offline preparation timings. Source [the client configuration](../packaging/kingston-client.conf) before Python starts.
 
 [Template scans, count files and moving-source maps](runbooks/python-style-and-libraries.md#template-scans-count-files-and-moving-source-maps) covers repeated FFTs, image gathers, FITS files and slow archives, with the cases where a faster form changes the last bits.
 
