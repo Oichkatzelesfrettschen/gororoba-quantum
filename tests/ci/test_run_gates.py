@@ -266,7 +266,38 @@ def test_a_logs_path_that_is_no_directory_runs_no_gate(root: Path, tmp_path: Pat
         raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
 
 
-@pytest.mark.parametrize("name", ("dir/sub", "../escaped", "..", ""))
+def test_a_log_that_cannot_be_written_runs_no_gate(root: Path, tmp_path: Path) -> None:
+    marker, logs = tmp_path / "ran", tmp_path / "logs"
+    (logs / "second.log").mkdir(parents=True)
+    (logs / "first.log").write_text("kept\n", encoding="utf-8")
+    manifest(
+        root,
+        [{"name": "first", "cwd": ".", "cmd": f"touch {marker}"}, {"name": "second", "cwd": ".", "cmd": "exit 1"}],
+    )
+    with runner(root), contextlib.redirect_stderr(io.StringIO()) as errors, pytest.raises(SystemExit) as refused:
+        run_gates.main(["--logs", str(logs)])
+    if refused.value.code != 2 or "cannot hold second.log" not in errors.getvalue() or marker.exists():
+        raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
+    if (logs / "first.log").read_text(encoding="utf-8") != "kept\n":
+        raise AssertionError("the check changed an earlier log")
+
+
+def test_a_log_lost_during_the_run_stops_no_later_gate(root: Path, tmp_path: Path) -> None:
+    logs, marker = tmp_path / "logs", tmp_path / "ran"
+    manifest(
+        root,
+        [
+            {"name": "first", "cwd": ".", "cmd": f"mkdir {logs / 'first.log'}; exit 1"},
+            {"name": "second", "cwd": ".", "cmd": f"touch {marker}"},
+        ],
+    )
+    with runner(root) as output:
+        status = run_gates.main(["--logs", str(logs)])
+    if status != 1 or "whole output of first is lost" not in output.getvalue() or not marker.exists():
+        raise AssertionError(f"status {status}, ran {marker.exists()}:\n{output.getvalue()}")
+
+
+@pytest.mark.parametrize("name", ("dir/sub", "../escaped", "..", "", "a" * 300))
 def test_a_gate_name_that_is_no_file_name_runs_no_gate(root: Path, tmp_path: Path, name: str) -> None:
     marker = tmp_path / "ran"
     manifest(

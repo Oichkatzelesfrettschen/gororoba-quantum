@@ -383,8 +383,10 @@ each night; `sh ci/pr_checks.sh tests PATH` runs it locally before a push. The r
 - The job summary lists the 25 slowest tests. Hosted pytest time at about
   2 minutes is the point to shrink or mark tests, well inside the 12-minute
   step timeout; the PR job adds no coverage or other plugin.
-The behavioral-suite gates select by path and ignore the marker, so they run
-every marked test they name; like every gate of ci/gates.json they run on demand.
+The behavioral-suite gates select by path and ignore the `audit` marker, so they run
+every audit test they name; like every gate of ci/gates.json they run on demand.
+They set `GOROROBA_TEST_CALL_SECONDS=0`, since the call-time budget is the pull-request lane's and
+fails a sound suite on a loaded host.
 Gate core-615 runs
 `pytest -n auto --dist loadgroup` over tests/ in one process pool, so each worker
 imports the repository modules once. It deselects the `runner_image` mark alone, so it is the one runner of

@@ -193,7 +193,7 @@ CALL_BUDGET_TOLERANCE = 1.5
 def pytest_runtest_makereport(
     item: pytest.Item, call: pytest.CallInfo[None]
 ) -> Generator[None, pytest.TestReport, pytest.TestReport]:
-    """Fail a call over its time budget, and the phase of a test that changes a resource limit of its process.
+    """Fail a call over its time budget, and the phase of a test that ends with a changed resource limit of its process.
 
     The verdict is set on the report, so it covers setup, call and teardown, and an xfail mark does not absorb it."""
     report = yield

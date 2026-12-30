@@ -1,4 +1,6 @@
-"""The guard of tests/conftest.py that fails whatever changes a resource limit of its process.
+"""The guard of tests/conftest.py that fails a test phase or an import that ends with a changed resource limit.
+
+It compares the limits at the end of each phase, so a change that the same phase undoes passes.
 
 Each case runs pytest in a subprocess with the conftest loaded as a plugin, so the guard runs through pytest's own hook
 dispatch. The limit lowered is the soft RLIMIT_NOFILE of the subprocess, which dies with it.
