@@ -84,7 +84,7 @@ def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, each of
-    BOUND_REPLAYS as an audit test and each of its RUNNER_IMAGE with runner_image.
+    BOUND_REPLAYS as an audit test and each of its RUNNER_IMAGE as an audit test with runner_image.
 
     The hook runs before -k and -m deselect anything, so a listed ID whose file is gone, or was collected without that
     test (renamed, removed or mistyped), stops the session instead of losing its marker in silence. A file named with
@@ -106,6 +106,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.audit)
         if item.nodeid in RUNNER_IMAGE:
             item.add_marker(pytest.mark.runner_image)
+            item.add_marker(pytest.mark.audit)
 
 
 def pytest_configure(config: pytest.Config) -> None:

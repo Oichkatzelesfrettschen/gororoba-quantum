@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 import runpy
 import shlex
+import subprocess
+import sys
 from pathlib import Path
 
 import manifest
@@ -82,15 +84,74 @@ def test_split_gates_run_exactly_what_core_615_ignores() -> None:
             seen[module] = target
 
 
-def test_the_image_gate_runs_exactly_what_core_615_deselects() -> None:
-    manifest = gates()
-    command = shlex.split(manifest["core-runner-image-tests"]["cmd"])
+def listed_image_tests() -> frozenset[str]:
+    return runpy.run_path(str(ROOT / "tests" / "platform_expectations.py"))["RUNNER_IMAGE"]
+
+
+def check_image_gate(manifest: dict[str, dict[str, str]], listed: frozenset[str]) -> None:
+    """Fail unless the image gate runs the files of listed from the root and core-615 leaves them their other tests."""
+    gate = manifest["core-runner-image-tests"]
+    command = shlex.split(gate["cmd"])
+    if gate["cwd"] != "." or len(command) != 5:
+        raise AssertionError(f"the gate is one command run from the root: {gate['cwd']!r}, {command}")
     if command[:4] != ["sh", "ci/runner_image.sh", "sh", "-c"] or not command[4].startswith(IMAGE_PREFIX):
         raise AssertionError(f"the gate runs pytest inside the runner image: {command}")
     files = shlex.split(command[4][len(IMAGE_PREFIX) :])
-    listed = runpy.run_path(str(ROOT / "tests" / "platform_expectations.py"))["RUNNER_IMAGE"]
     if files != sorted({nodeid.partition("::")[0] for nodeid in listed}):
         raise AssertionError(f"the image gate and RUNNER_IMAGE name different files: {files}")
-    ignored = {arg.removeprefix("--ignore=") for arg in arguments(manifest["core-615"])[2:-1]}
+    targets = [arg.removeprefix("--ignore=") for arg in arguments(manifest["core-615"])[2:-1]]
+    ignored = {module for target in targets for module in module_paths(target)}
     if ignored & set(files):
         raise AssertionError(f"core-615 ignores the unmarked tests of {sorted(ignored & set(files))}")
+
+
+def literal_image_marks(tests: Path) -> list[str]:
+    """The files under tests, other than its conftest.py, that write the runner-image mark themselves."""
+    return sorted(
+        str(path.relative_to(tests))
+        for path in tests.rglob("*.py")
+        if path != tests / "conftest.py" and re.search(r"mark\s*\.\s*runner_image", path.read_text(encoding="utf-8"))
+    )
+
+
+def test_the_image_gate_runs_exactly_what_core_615_deselects() -> None:
+    check_image_gate(gates(), listed_image_tests())
+
+
+def test_an_image_test_under_an_ignored_directory_fails() -> None:
+    manifest, listed = gates(), listed_image_tests() | {"tests/ci/test_pins.py::test_resolve_current"}
+    gate = manifest["core-runner-image-tests"]
+    command = shlex.split(gate["cmd"])
+    files = sorted({nodeid.partition("::")[0] for nodeid in listed})
+    command[4] = IMAGE_PREFIX + shlex.join(files)
+    manifest["core-runner-image-tests"] = dict(gate, cmd=shlex.join(command))
+    with pytest.raises(AssertionError, match="core-615 ignores"):
+        check_image_gate(manifest, listed)
+
+
+@pytest.mark.parametrize("field, value", (("cwd", "scripts"), ("cmd", " extra_argument")))
+def test_a_changed_image_gate_command_fails(field: str, value: str) -> None:
+    manifest = gates()
+    gate = manifest["core-runner-image-tests"]
+    changed = gate["cmd"] + value if field == "cmd" else value
+    manifest["core-runner-image-tests"] = dict(gate, **{field: changed})
+    with pytest.raises(AssertionError, match="one command run from the root"):
+        check_image_gate(manifest, listed_image_tests())
+
+
+def test_the_image_tests_are_audit_tests() -> None:
+    listed = listed_image_tests()
+    command = [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "-p", "no:xdist"]
+    command += ["-m", "runner_image and audit", *sorted({nodeid.partition("::")[0] for nodeid in listed})]
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    collected = {line for line in done.stdout.splitlines() if "::" in line}
+    if done.returncode != 0 or collected != listed:
+        raise AssertionError(f"not audit tests: {sorted(listed - collected)}\n{done.stdout}{done.stderr}")
+
+
+def test_only_conftest_writes_the_image_mark(tmp_path: Path) -> None:
+    if found := literal_image_marks(ROOT / "tests"):
+        raise AssertionError(f"RUNNER_IMAGE of tests/platform_expectations.py names these tests instead: {found}")
+    (tmp_path / "test_planted.py").write_text("@pytest.mark." + "runner_image\n", encoding="utf-8")
+    if literal_image_marks(tmp_path) != ["test_planted.py"]:
+        raise AssertionError("a planted mark passed")

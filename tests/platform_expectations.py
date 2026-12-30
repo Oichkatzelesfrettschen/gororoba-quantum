@@ -13,8 +13,8 @@ photonic-template phase pairs that land on the other branch of np.angle compare 
 (qd_teleportation_rehearsal.close_request) and need no entry.
 
 RUNNER_IMAGE names the tests that rebuild retained bytes written in the runner image (ci/runner_image.sh). The libm of
-another host rounds differently, so tests/conftest.py marks them runner_image: gate core-615 deselects the mark, and
-gate core-runner-image-tests runs it inside the image.
+another host rounds differently, so tests/conftest.py marks them runner_image and audit: gate core-615 deselects the
+runner_image mark, and gate core-runner-image-tests runs those tests inside the image.
 """
 
 from __future__ import annotations
