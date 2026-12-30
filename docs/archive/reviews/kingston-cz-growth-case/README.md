@@ -1,6 +1,6 @@
 # Review of the case of the turn of qubit 151 by the number of cz
 
-Record of the readers of the [case](../../../../results/live/2026-12-30T005432.931813Z/CASE.md), its code, and the result it follows, before any shot. The
+Record of the readers of the [case](../../../../results/live/2026-12-30T014527.335868Z/CASE.md), its code, and the result it follows, before any shot. The
 [brief](brief.md) names the claims.
 
 ## agy, Gemini Helium medium, on a plan of 102 circuits that this one replaces
@@ -69,3 +69,30 @@ Asked which dimensions, code and hardware features the case leaves out. That pla
 Four findings, all fixed: a site whose neighbor never reads as prepared gave "equal" and now gives "void"; the turn at rest of the
 outer arm took the length of the wrong gate; the admission check compared the registers of the first placement only; the fits
 of `unused.py` ran one after another.
+
+## opencode, Hy4 flash (free), on the plan of 126 circuits (84bbacaca)
+
+| Finding | Disposition |
+|---|---|
+| A pulse effect that lives longer than 310 dt reads "lasts" (0.5 rad faded in 1000 dt) | fixed: a second wait of 2170 dt before the first gate; a planted row and a test. The neighbors' circuits stay, so four circuits come on top |
+| An exchange of 0.3 rad with a period of 10 or 20 dt reads "equal" at every phase, since all waits were multiples of 10 dt | fixed: a wait of 33 dt after one gate; a planted row and a test |
+| Slow shifts and swings read "equal" | stated as a limit |
+| "swings" or "fades" hides an effect of the pulse or a recovery that also holds | fixed: the record lists every sign that holds in both states |
+| A settling law with two rates reads "uneven" | the text is narrowed to one rate; chi squared above 30 has 5 degrees of freedom, as the reader confirms |
+| The turn at rest is a line between two waits: wrong for a drift of 60 kHz or an offset of 400 kHz | stated as a limit; the centers were within 20 kHz |
+| A fourth star adds readout channels, and readout elsewhere was seen to pull an idle qubit by 2.7 kHz | refuted here: the schedule reads all qubits at one instant, so none idles while another is read |
+| The splits left out for few shots are not counted in shots.json | stands: the prediction file states the rule and that five of ten qubits remain |
+
+## agy, Gemini Neon high, on the same plan, while it read the guide of lessons
+
+| Finding | Disposition |
+|---|---|
+| **The reading pulse touches the last cz in the rows but not behind a wait; 0.5 rad from that contact reads "fades" in 10 of 10** | fixed: 7 cz followed by a wait, the verdict "end", a planted row and a test |
+| Opposite signs in the two states of 138 read as one effect | fixed: "start", "end" and "fades" ask for one sign; a test |
+| No excess scatter in the drawn jobs; 1.54 times the shot noise turns "equal" into another verdict in 6 of 20 | stated as a limit: that factor is from another machine; equal copies on this one scattered by 0.90 |
+| Readout errors are drawn even, and no pulse error is drawn | the errors now differ, 0.01 and 0.02; a pulse of the wrong length acts as the tipped start, which is drawn |
+| The error of a turn takes a fixed number of kept shots | fixed: it takes the shots kept |
+| The plan was made with uncommitted sources | fixed: the plan of this case comes from a clean commit |
+| Busy neighbors stand in 0 | stated as a limit |
+| 40 draws cannot bound a false rate below 0.07 | stands |
+

@@ -1,7 +1,7 @@
 # Case: how the turn of qubit 151 grows with the number of cz
 
-**Not approved, nothing sent.** Four outside readers reviewed it
-or the plans before it ([record](../../../docs/archive/reviews/kingston-cz-growth-case/README.md)). Follows the [job of 2026-12-29](../2026-12-29T205902.175833Z/RESULT.md), in which 4 cz of qubits 151
+**Approved by the owner on 2026-12-30 for one run, once a last outside reading and the Advisor have reported and their findings are
+resolved.** Outside readers reviewed it or the plans before it ([record](../../../docs/archive/reviews/kingston-cz-growth-case/README.md)). Follows the [job of 2026-12-29](../2026-12-29T205902.175833Z/RESULT.md), in which 4 cz of qubits 151
 and 138 turned qubit 151 by 0.76 and 0.57 rad (138 in 0 and in 1) and 16 by 1.27 and 1.14.
 
 ## Question
@@ -12,16 +12,17 @@ and something that stays.
 
 ## Design
 
-`gororoba_quantum/kernel_cz_growth.py`, 126 circuits of 4,096 shots, on four stars of six qubits at once: 151 with 138, the
+`gororoba_quantum/kernel_cz_growth.py`, 138 circuits of 4,096 shots, on four stars of six qubits at once: 151 with 138, the
 subject; 53 with 52, whose turn grew nearly evenly; 67 with 66, which turned by -0.036 rad on 2026-12-27; 109 with 118, which
-showed no turn. A star more takes no more of the machine. The waits are no multiples of one another or of a gate.
+showed no turn. A star more takes no more of the machine, and all qubits are read at the same instant.
 
 | Kind | Circuits | What it settles |
 |---|---:|---|
 | row: 0, 1, 2, 3, 4, 5, 7, 10, 16 cz, the center read along x, y **and z** | 54 | the shape of the growth; whether the qubit tips out of the plane; odd counts |
 | gap: 7 cz, each followed by a wait of 70 or 310 dt | 8 | whether the first gates' effect returns after a rest |
-| after: 1 cz, then a wait of 100, 310, 800 or 2170 dt | 16 | whether the turn goes on after the gate, as a shift that fades, or swings back, as an exchange with a defect |
-| lead: a wait of 310 dt, then 7 cz | 4 | whether the effect belongs to the pulse before the first gate. In the job of 2026-12-29 the first cz began in the instant that pulse ended, at all nine couplers |
+| after: 1 cz, then a wait of 33, 100, 310, 800 or 2170 dt | 20 | whether the turn goes on after the gate, as a shift that fades, or swings back, as an exchange with a defect |
+| after: 7 cz, then a wait of 310 dt | 4 | whether the reading pulse adds a turn where it follows the last gate at once |
+| lead: a wait of 310 or 2170 dt, then 7 cz | 8 | whether the effect belongs to the pulse before the first gate. In the job of 2026-12-29 the first cz began in the instant that pulse ended, and the reading pulse in the instant the last cz ended, at all nine couplers |
 | wait of 320 and 2310 dt | 8 | the turn at rest, taken off |
 | partner: 138 in the superposition, 0, 4 and 16 cz, and a wait of 320 dt | 16 | the phase of the other qubit; its ZZ part has to agree with that of 151 |
 | busy: 4 and 16 cz beside cz of both other neighbors | 8 | the phase as a kernel circuit meets it |
@@ -40,24 +41,26 @@ every difference from 1 to 6.
 | Verdict | Condition, in both states of 138 | What it changes |
 |---|---|---|
 | void | planted angle more than 0.1 rad off, or a prepared bit read right in less than 0.90 | nothing |
+| end | a wait behind the last cz changes the turn by one amount of at least 0.15 rad, after one cz at every wait and after seven | the effect belongs to the reading pulse, or to a ringing of each gate that ends within 33 dt; no first gate is special |
 | swings | after one cz the center turns on by at least 0.15 rad while it waits, and comes back by as much | an exchange with something outside the qubit; no rz takes it off |
-| fades | it turns on by as much and stays | the turn is a shift of the frequency that outlasts the gate; an rz after the gate cannot take it off |
+| fades | it turns on by as much and does not come back in the waits read | the turn is a shift of the frequency that outlasts the gate; an rz after the gate cannot take it off |
 | equal | one turn about z, repeated, fits x, y, z of the row (chi squared at most 60 for 26 readings) | the effect of 2026-12-29 is gone; one rz takes off the mean of the two angles, with 138 in 0 and in 1, and their difference is a ZZ phase that it leaves |
 | one gate | one rotation about any axis, repeated, fits | a steady error that tips the qubit; the earlier exclusion was wrong or the error is new |
 | void | a mean along x and y shorter than 0.1 | nothing |
-| uneven | in either state T(n) follows no law b n + a (1 - k^n), by a chi squared above 30 | neither a constant gate nor an effect that dies away; the curve is the result |
-| start | a wait of 310 dt before the first of 7 cz changes their turn by at least 0.15 rad | the effect belongs to the pulse before the first gate, not to the row; every gate right behind a pulse has it |
+| uneven | in either state T(n) follows no law b n + a (1 - k^n), by a chi squared above 30 for 5 degrees of freedom | more than one gate angle and one effect that dies away at one rate; two rates also read so; the curve is the result |
+| start | a wait of 310 or of 2170 dt before the first of 7 cz changes their turn by at least 0.15 rad, with one sign in both states | the effect belongs to the pulse before the first gate, not to the row; every gate right behind a pulse has it |
 | recovers | after a rest of 310 dt behind each gate, T is at least half of the way from T(7) to 7 T(1) | every rested gate turns like a first one: in a kernel circuit the size to take off is T(1) |
 | lasts | at most a fifth of the way | a rest of 1.2 us does not bring back the turn of the first gates; the size depends on how many gates came before |
 | open | else, or where the states differ, T(7) and 7 T(1) lie within 0.3 rad, or whole turns leave two answers | the curve is reported |
 
-**Reported beside it:** the curve by count, z, the part that comes once, the partner, the busy arm, the other two stars.
+A sign that an earlier verdict hides is listed under "signs". **Reported beside it:** the curve by count, z, the part that comes once, the partner, the busy arm, the other two stars.
 
 ## Prediction
 
-1. **recovers.** Settling of a pulse is the plainest cause that fits the shots at hand. Weak: held at little more than even
-   odds against "equal", since the phase of 53-39 went in two days.
-2. No turn goes on after the gate: at most 0.1 rad in any wait, and a wait before the first gate changes nothing by more. z stays within 0.15 at every count.
+1. **recovers**, if the phase is still there. The machine was calibrated again at 2026-12-29T17:18:43-08:00, after the job that this one
+   follows, and the phase of 53-39 went in two days. So "equal" is as likely: held at even odds, and either answer counts, since
+   the job reads the same coupler under a second calibration.
+2. No turn goes on after the gate: at most 0.1 rad in any wait, and a wait before the first or behind the last gate changes nothing by more. z stays within 0.15 at every count.
 3. 53 with 52 reads "equal", at 0.05 to 0.12 rad each if its phase has outlasted the calibration.
 4. The ZZ part read from 138 agrees with that read from 151 within 0.01 rad a gate.
 5. The planted angle returns within 0.05 rad.
@@ -75,17 +78,18 @@ It is now a number of the fit.
 |---|---|
 | equal angles of 0.077, of 0.12 with 20 kHz, of 2.0, or of 0.08 with the start tipped by 0.1 | equal, in all |
 | one tilted gate, (0.10, 0.07, 0.08) or (0.25, 0, 0.10) rad | one gate, in all |
-| a swing of 0.3 rad with a period of 2400 or of 60 dt | swings, in all |
+| a swing of 0.3 rad with a period of 2400, 60 or 20 dt | swings, in all |
 | a shift of 0.6 rad in all that the first gate starts, faded in 60 or in 1000 dt | fades, in all |
-| the same, faded in 10 dt | lasts in 0.925, else open |
-| the pulse before the first gate adds 0.5 rad | start, in all |
+| the same, faded in 10 dt | lasts in 0.975, else open |
+| the pulse before the first gate adds 0.5 rad, faded in 100 or in 1000 dt | start, in all |
+| the pulse behind the last gate adds 0.5 rad | end, in all |
 | first gate 0.35 more, halved at each next, rested in 100 dt; also with 20 kHz; also 0.65 more | recovers, in all |
 | the same with 0.35, rested in 5000 dt | lasts, in all |
-| first gate 0.2 more, 0.7 kept: rested in 100 dt, in 5000 dt | recovers in 0.85; lasts in 0.9; else open |
-| first gate 0.35 more, rested in 600 dt, between the reach of the two gaps | recovers in 0.6, open in 0.4 |
+| first gate 0.2 more, 0.7 kept: rested in 100 dt, in 5000 dt | recovers in 0.75; lasts in 0.9; else open |
+| first gate 0.35 more, rested in 600 dt, between the reach of the two gaps | recovers in 0.575, open in 0.425 |
 | planted angle played at 0.8 of its size | void, in all |
 
-"uneven" has no row: both swings are caught by the waits after one gate.
+"uneven" has no row: the swings are caught by the waits after one gate.
 
 ## Limits
 
@@ -95,15 +99,22 @@ It is now a number of the fit.
 - Leakage is seen only as lost length or a wrong reading of 138.
 - The model of one gate holds the qubit apart from all else. An exchange with a defect can imitate a settling pulse.
 - A shift that fades and adds less than 0.15 rad after one gate can still lift the reading of the gaps, seven times over.
+- A slow effect is seen in part only: a shift of 0.3 to 0.6 rad that fades in 10,000 dt reads "equal", and an effect of the preparing pulse of 0.3 rad that fades in
+  4000 dt reads "lasts". A swing whose period falls on the waits, as 330 dt, or is longer than all of them, reads "fades".
+- The turn at rest is read at two waits and taken as a line between them. An offset above 390 kHz would lose a whole turn; the centers were
+  within 20 kHz on 2026-12-29.
+- Errors are those of the shots. Equal copies scattered by 0.90 of them on this machine on 2026-12-26; a scatter of 1.5 times would make
+  "one gate" or "uneven" out of "equal" in about a third of the draws.
+- The neighbors of the busy and outer circuits stand in 0, so a phase on them does not show.
 - z is not read behind the gaps, and the two other couplers are read at 16 cz with their neighbor in 0 only.
 - The planted angle tests the frame and the reading, not a gate.
 - The qubits that take no part are prepared in 0.
 
 ## Price
 
-**19.2 s** by the constants that met the charges of 30 earlier jobs, 25 s at most by the execution ceiling. The account has 275
-of its 600 s left in the rolling period (read 2026-12-30T00:54Z). IBM's plan is free of charge. Without the partner, the busy arm, the
-neighbors alone and the two other couplers it would be 94 circuits and 14.9 s; the rest answers what a kernel circuit meets.
+**20.9 s** by the constants that met the charges of 30 earlier jobs, 25 s at most by the execution ceiling. The account has 275
+of its 600 s left in the rolling period (read 2026-12-30T01:45Z). IBM's plan is free of charge. Without the partner, the busy arm, the
+neighbors alone and the two other couplers it would be 106 circuits and 16.7 s; the rest answers what a kernel circuit meets.
 
 ## Seeds
 
