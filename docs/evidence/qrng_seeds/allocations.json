@@ -5280,6 +5280,41 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
    "index": 6,
    "reason": "test_a_second_error_leaves_the_verdict_and_alone_gives_none of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector86-null/synthetic86.json",
+   "value": 50965,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 0,
+   "reason": "white-noise boxes under the sector 86 map rule"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-sector86-null/rate86.json",
+   "value": 6770,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 1,
+   "reason": "block bootstrap of the sector 86 map rule on source-free maps"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-ztf-sector59/injections.json",
+   "value": 44305,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 2,
+   "reason": "planted bodies in ZTF images at the place of the sector 59 peak"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-ztf-sector59/parallax.json",
+   "value": 25231,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 3,
+   "reason": "planted bodies at other distances in ZTF images at the place of the sector 59 peak; every-distance.json plants the same bodies again by design"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-ztf-sector59/between.json",
+   "value": 11330,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 4,
+   "reason": "planted bodies between the trial distances in ZTF images at the place of the sector 59 peak"
   }
  ],
  "owned": [
