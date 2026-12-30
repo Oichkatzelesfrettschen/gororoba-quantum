@@ -233,10 +233,11 @@ def test_kingston_reservation_blocks_other_default_account_runs(tmp_path: Path) 
     _expect(done.returncode == 6 and not calls, "a pending charge must survive a process exit")
 
 
-def test_series_requires_check_and_refuses_without_retry(tmp_path: Path) -> None:
-    failed, calls = _run(tmp_path, "--", "--kingston-series", "design")
+@pytest.mark.parametrize("mode", ["--kingston-series", "--kingston-focus"])
+def test_series_requires_check_and_refuses_without_retry(tmp_path: Path, mode: str) -> None:
+    failed, calls = _run(tmp_path, "--", mode, "design")
     _expect(failed.returncode == 2 and not calls, "unchecked series")
-    refused, calls = _run(tmp_path, "--check", "true", "--", "--kingston-series", "design", refusals=1)
+    refused, calls = _run(tmp_path, "--check", "true", "--", mode, "design", refusals=1)
     _expect(refused.returncode == 3 and len(calls) == 2, "repeated series")
 
 
@@ -248,11 +249,30 @@ def test_dangling_reservation(tmp_path: Path) -> None:
     _expect(done.returncode == 6 and not calls, "dangling reservation")
 
 
-def test_release_only_after_check(tmp_path: Path) -> None:
-    done, calls = _run(tmp_path, "--check", 'test "$RUN" != run2', "--", "--kingston-series", "design")
+@pytest.mark.parametrize("mode", ["--kingston-series", "--kingston-focus"])
+def test_release_only_after_check(tmp_path: Path, mode: str) -> None:
+    done, calls = _run(tmp_path, "--check", 'test "$RUN" != run2', "--", mode, "design")
     _expect(done.returncode == 5 and len(calls) == 2, "released on failed audit")
 
 
-def test_series_release_after_success(tmp_path: Path) -> None:
-    done, calls = _run(tmp_path, "--check", "true", "--", "--kingston-series", "design")
+@pytest.mark.parametrize("mode", ["--kingston-series", "--kingston-focus"])
+def test_series_release_after_success(tmp_path: Path, mode: str) -> None:
+    done, calls = _run(tmp_path, "--check", "true", "--", mode, "design")
     _expect(done.returncode == 0 and calls[-1] == "--release-settled", "missing final settlement")
+
+
+def test_recovery_scope(tmp_path: Path) -> None:
+    for path, account in (("relative", ""), (str(tmp_path), "alias")):
+        done, calls = _run(tmp_path, "--", "--recover-focus", path, account=account)
+        _expect(done.returncode == 2 and not calls, "invalid recovery")
+    lock = tmp_path / "locks"
+    fd = os.open(lock, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        done, calls = _run(tmp_path, "--", "--groups", "g", account="alias")
+        _expect(done.returncode == 6 and not calls, "in-flight alias")
+    finally:
+        os.close(fd)
+    (lock / "ibm-kingston-reserved.json").write_text("{}")
+    done, calls = _run(tmp_path, "--", "--groups", "g", account="alias")
+    _expect(done.returncode == 6 and not calls, "alias with outstanding reservation")
