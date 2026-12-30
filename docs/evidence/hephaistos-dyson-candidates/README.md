@@ -116,7 +116,8 @@ Against the first pass, the second pass's sky model, windows and control cut low
 and raise it in F sector 5 (16 to 20 percent) and I sector 35 (2.6 to 7.0 percent). F sector 98 and I sectors 8 and 46,
 where the target dips below its controls, support no limit.
 
-[I] Between 0.1 and 13 d, TESS shows no rotation period of F or I that meets the periodogram criterion below. A period
+[I] Between 0.1 and 12.5 d, TESS shows no rotation period of F or I that meets the periodogram criterion below. The
+criterion leaves out the band from 12.5 to 13 d, where I sectors 8 and 46 peak above their controls, and a period
 beyond 13 d is outside the search. It does not support the wider reading of no flare
 or dip beyond the controls: the predictions below count one flare pair and three dips against it, and the next
 section reads them. TESS cannot address a background galaxy: one TESS pixel is 21 arcsec, and an optical
@@ -124,8 +125,11 @@ counterpart like G's (r = 24.2 AB) is below 0.1 percent of a G = 16 star in the 
 
 [M] Synthetic sensitivity check (`tests/test_tess_hephaistos_variability.py` fixture, 16 d, 10 percent semi-amplitude
 at 5 d): the periodogram returns 5.03 d at power 0.935 against a control maximum of 0.073. The 26 h running median
-cuts the same sinusoid's rms to 10 percent, so the 2 h rms, excess and dip columns see about a tenth of such variability
-while the periodogram sees all of it. A rotation signal counts only above the sector's control maximum, 0.05 to 0.75.
+cuts the same sinusoid's rms to 10 percent, so the 2 h rms and excess columns see about a tenth of such variability
+while the periodogram sees all of it. The remainder still reads as a dip: -5.06 against a worst control of -3.15. In a
+sweep of the amplitude the dip criterion is first met between 5 and 6 percent, where the periodogram power is 0.79 to
+0.84. So an excess dip alone is no dimming event, and a rotation that causes one also shows in the periodogram.
+[I] The dip of I sector 8 stands beside a highest power of 0.093, so a rotation of this kind does not explain it. A rotation signal counts only above the sector's control maximum, 0.05 to 0.75.
 
 ## Second pass: predictions
 
@@ -179,8 +183,8 @@ The following reading is exploratory: it was made after the run and changes no t
   and E. A stellar-position source with a smooth 100-180 K continuum and no PAH or fine-structure lines would
   survive. JWST GO 7199 observes D and E and includes neither F nor I (Ren2026 v7, Section 5.1.4).
 - z and near-infrared imaging deeper than the Legacy DR10, VHS and UHS images that Ren2026 Section 4 inspects, at
-  the W3 centroid positions of Table 6, tests H and J; their catalogued galaxies sit about 3 arcsec from that
-  centroid.
+  the W3 centroid positions of Table 6, tests H and J: a catalogued galaxy sits about 3 arcsec from the centroid of H,
+  and an uncatalogued red source 3.35 arcsec from that of J.
 - Chance alignment: Zackrisson2026 estimate 6 WISE-unresolved galaxies within 1 arcsec and 60 within 3.25
   arcsec among 5e6 stars, so ten blended M dwarfs need no new population.
 
@@ -190,6 +194,8 @@ The following reading is exploratory: it was made after the run and changes no t
   Numbers carried here should be checked against the PDFs before reuse.
 - The control apertures sample sky and faint stars, not stars of the target's brightness, so the excess-rms values
   bound intrinsic variability only to the extent that the noise floor scales with sky.
+- The running median over single cadences takes 72 ms at 23,824 cadences, the largest sector (Ryzen 5 5600X3D, loaded),
+  under the bound of 100 ms for a serial loop.
 - A dip depth limit scales the worst control excursion, in that control's sigma, to the target's noise.
 - The flare test follows a moving source in steps of at most 1.5 px a cadence, so it misses a faster one. It follows
   any chain of bright pixels, so a flare under residual scattered light that spreads 3 px reads as moving.

@@ -31,6 +31,20 @@ The T3 reader of the free order and Mistral 5 Flash read 9edc13c8d. The fixes st
 | 5 | the rotation and dip limits read wider than their search | Fixed: the page names the range, the criterion and a planted 5 d signal |
 | 6 | the two passes differ without a comparison | Fixed |
 
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read 4672fbb3d and answered "fix first".
+It let all 12 dispositions stand and reproduced the three tables from a fresh fetch.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the planted rotation reads as an excess dip, which the page leaves out | Fixed: the page gives the amplitude at which that starts, and a test asserts it |
+| 2 | the running median is a serial loop of 0.73 s | Fixed: it groups windows of one length and takes 72 ms, with a test against the median of each window |
+| 3 | the periodogram maximum over all controls passes the tests | Fixed: the bound parts 0.215 from 0.286 |
+| 4 | "0.1 to 13 d" is wider than the criterion of 12.5 d | Fixed |
+| 5 | J has an uncatalogued source, and the text says catalogued | Fixed |
+
 ## Replays
 
 The plane-fit fetch reproduces both variability tables byte for byte and yields the diagnostics.

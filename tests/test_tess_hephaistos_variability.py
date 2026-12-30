@@ -79,7 +79,8 @@ def test_bright_control_leaves_the_dip_and_periodogram_maxima() -> None:
     _require(row["eligible_controls"] == 7, row)
     _require(row["dip_sigma"] < row["control_dip_min"], row)
     _require(row["control_dip_min"] > -10, row)
-    _require(0.2 < row["control_ls_power_max"] < 0.8, row)
+    # The faint control reads 0.215. The bright one reads 0.286 and would set the maximum if it stayed in.
+    _require(0.2 < row["control_ls_power_max"] < 0.25, row)
 
 
 def test_periodogram_keeps_a_5_day_signal_that_the_running_median_follows() -> None:
@@ -95,6 +96,16 @@ def test_periodogram_keeps_a_5_day_signal_that_the_running_median_follows() -> N
     _require(abs(row["ls_period_d"] - 5) < 0.1, row)
     _require(row["ls_power"] > 0.92, row)
     _require(row["control_ls_power_max"] < 0.1, row)
+    # The running median leaves a tenth of the wave, which still reads as a dip below every control.
+    _require(row["dip_sigma"] < row["control_dip_min"], row)
+
+
+def test_the_running_median_equals_the_median_of_each_window() -> None:
+    script = _script()
+    t, flux = _cutout(16.0, 30.0)
+    v = flux[:, 5, 5]
+    each = [np.median(v[np.abs(t - center) <= 0.25 + 1e-6]) for center in t]
+    np.testing.assert_array_equal(script.time_median(t, v, 0.25), each)
 
 
 def test_flare_on_a_control_cadence_reads_as_shared() -> None:

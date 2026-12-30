@@ -225,7 +225,11 @@ def time_median(t, v, half):
     """Running median of v over the samples within half days of each sample."""
     lo = np.searchsorted(t, t - half - 1e-6, side="left")
     hi = np.searchsorted(t, t + half + 1e-6, side="right")
-    return np.array([np.median(v[a:b]) for a, b in zip(lo, hi, strict=True)])
+    out = np.empty(len(t))
+    for size in np.unique(hi - lo):
+        at = np.flatnonzero(hi - lo == size)
+        out[at] = np.median(v[lo[at][:, None] + np.arange(size)], axis=1)
+    return out
 
 
 def timed_stats(t, v):
