@@ -2026,6 +2026,13 @@
    "index": 4
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/ztf_linked_pair.py",
+   "name": "BODY_SEED",
+   "value": 27736,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 5
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
    "name": "NOISE_SEED",
    "value": 47287,
