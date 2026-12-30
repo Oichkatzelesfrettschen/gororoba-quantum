@@ -172,8 +172,8 @@ gororoba-open checkout (`GOROROBA_ROOT`) and one proof of gororoba-math (`GORORO
 `ci/fetch_open_gororoba.sh` sparse-checks out the paths it is given at that commit.
 [ci/open_gororoba.pin](open_gororoba.pin) holds the historical source identity whose digest retained records bind;
 its bytes stay, and the fetch script does not read it.
-`scripts/materialize_gororoba_csv.py` rewrites the git-ignored `data/csv`
-files from the registry records, whose sha256 pins `verify.py` rechecks. A
+`scripts/materialize_gororoba_csv.py` rewrites the `data/csv` files, which
+gororoba-open tracks at that commit, from the registry records, whose sha256 pins `verify.py` rechecks. A
 pin bump is a reviewed commit. A new contract lands as a test function
 under tests/ (Behavioral suite below); a new evidence replay joins the gate
 list in ci/gates.json in the same change.

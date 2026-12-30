@@ -12,8 +12,8 @@ reproduces the corpus row for row. Norm multiplicativity is invariant under the
 same orthogonal basis change. Each kernel CSV is read only after its sha256
 matches every registry record that pins it.
 
-The C881 bridge reads its copied labels and classes only after the cited Rocq
-source matches the reviewed sha256 below. A source change therefore requires a
+The C881 bridge compares its copied labels and classes only after the Rocq
+source in gororoba-math matches the reviewed sha256 below. A source change therefore requires a
 joint review of the external table and the local finite witness.
 
 The 42/168 associative/anti-associative split of ordered octonion triples comes

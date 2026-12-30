@@ -37,8 +37,9 @@ no Rocq; it skips one row by name and digest (the `CdSignSourceCertificate.v` ro
 `cd-sign-python-translation/source_hashes.sha256`, a stale manifest whose closure ledgers hold the current
 digest) and refuses `TargetFlipN21`, which has no ledger. Without it the script runs each bundle's `replay_rocq.sh` unchanged from a shadow root that holds a
 copy of the bundle and of `rocq/quantum` as `proofs/`. A bundle whose script reads `GOROROBA_ROOT`
-(`c881_exhaustive`, `folding_proofs`, `stiefel_witness`) needs that variable to name gororoba-open at `b734f6322`, whose tree still holds
-the `proofs/` that its digests bind; the commit of `ci/open_gororoba.fetch-pin` holds none. `ci/check_quantum_sources.sh` needs python-flint under
+(`c881_exhaustive`, `folding_proofs`, `stiefel_witness`) needs that variable to name a gororoba-open commit that holds
+every file of its `source_hashes.sha256`, such as `b734f6322`; the commit of `ci/open_gororoba.fetch-pin` has no `proofs/`,
+and one crate file that `folding_proofs` binds differs there. `ci/check_quantum_sources.sh` needs python-flint under
 `PYTHON`, and it reports its package cross-check of the Stiefel record as skipped when the Python package
 `hypercomplex` is not importable. Both runs write under a temporary directory they remove. The shadow root of a
 full replay holds symbolic links to entries of this checkout, which cannot be read-only, so the replay relies on
