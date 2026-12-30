@@ -229,15 +229,25 @@ def kepler() -> dict[str, Any]:
     cut = int(large * share)
     call, out = on_card("double", cut)
 
+    used: list[int] = []
+
+    def host_part() -> None:
+        # Numba keeps the thread limit per calling thread, so the limit set above does not reach this one.
+        numba.set_num_threads(THREADS)
+        used.append(numba.get_num_threads())
+        solve(r[cut:], v[cut:], t, pm.GM_SUN)
+
     def both() -> None:
-        worker = threading.Thread(target=lambda: solve(r[cut:], v[cut:], t, pm.GM_SUN))
+        worker = threading.Thread(target=host_part)
         worker.start()
         call()
         worker.join()
 
     both()
     record("cuda_double_and_numba_6", large, both, cp.asnumpy(out[:small]))
-    return {"rows": rows, "card_share": share, "load": os.getloadavg()[0]}
+    if set(used) != {THREADS}:
+        raise RuntimeError(f"the processor part ran on {sorted(set(used))} threads")
+    return {"rows": rows, "card_share": share, "combined_threads": THREADS, "load": os.getloadavg()[0]}
 
 
 def matrix() -> dict[str, Any]:

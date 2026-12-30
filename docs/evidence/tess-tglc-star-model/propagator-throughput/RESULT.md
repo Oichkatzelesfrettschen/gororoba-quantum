@@ -38,11 +38,17 @@ or a card would not have helped there.
 | Numba, 12 threads | 34.8 | 36.4 | 1.5e-12 |
 | CUDA kernel, double | 856 | 931 | 2.6e-12 |
 | CUDA kernel, single | 32,210 | 32,751 | 0.0011 |
-| CUDA double with Numba on 6 threads | 660 | 949 | 2.6e-12 |
+| CUDA double with Numba on all 12 threads | 660 | 949 | 2.6e-12 |
+
+The last row was meant for 6 threads. Numba keeps its thread limit per calling thread, and the solver ran in a new one, which took every thread of the
+machine; the rate of 6 threads set the split of the work. A review found it. The key `cuda_double_and_numba_6` in these two files and in those of the second machine
+therefore names a run on all threads. The limit is now set and checked inside the new thread. One reading
+at a load of 17 ([corrected](kepler-worker-limit.json)) gives 680 for both against 862 for the card alone, 21 percent less.
 
 On a second machine (Ryzen 9 7945HX, RTX 4090 Laptop; [first](kepler-second-machine-first.json), [second](kepler-second-machine.json))
 the card gives 815 and 817 in double and 31,217 and 29,982 in single precision, with the same errors. CPU and card together give 23 and 24 percent more than the card,
-above the 15 percent of T5. Six processor threads can add 4 to 5 percent, so most of that gain has another, unknown cause.
+above the 15 percent of T5. That run took all 32 threads, not 6. The plain loop gives at most 86 there on 16 threads (last table), a tenth of the card, so
+the threads explain a part of the gain at most and the rest has another, unknown cause. The corrected run was not made on that machine, whose clock is held down (2026-12-30).
 
 **Tracks as a matrix product**, the form tensor cores take, with both axes in one row and a mean for each ([matrix.json](matrix.json))
 
@@ -61,7 +67,7 @@ bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a
 | T2 | fails in the first reading (4.6 times, where 5 were predicted) and holds in the second (6.1) |
 | T3 | holds: double 44 and 34 times Numba on 6 threads; single 38 and 35 times double, 0.0011 px |
 | T4 | holds: half precision is off by 0.27 px |
-| T5 | holds on the host it names (-23 and +2 percent), fails on the second machine (+23 and +24 percent) |
+| T5 | holds on the host it names: -21 percent with the 6 threads it asks for (one reading). The earlier runs, on all threads, gave -23 and +2 percent there and +23 and +24 on the second machine, and test another case |
 | T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 
 ## What the numbers say
