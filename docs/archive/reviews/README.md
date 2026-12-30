@@ -19,6 +19,7 @@ repository-relative; a branch name stands for its worktree.
 | [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
+| [Censored ranking and prefix box search](censored-ranking/record.md) | Priors in detection units, a contaminated comparison and separated runs in a prefix sum |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
 | [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |

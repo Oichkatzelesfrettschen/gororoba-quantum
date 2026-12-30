@@ -363,8 +363,11 @@ The frozen thresholds give unequal test false positives, 205 for the mean and
 | Two | 1273 | 1985 |
 | Three | 607 | 410 |
 
+The lead of the median reverses once three of the five are contaminated, since
+the median then falls on a contaminated score.
+
 Adding the same
-phase vector to every stream leaves each contrast unchanged. No statistic
+phase vector to every stream, target included, leaves each contrast unchanged. No statistic
 of those contrasts can distinguish these paired scenes. An independent
 uncontaminated measurement or an external constraint on the common signal
 is required. Unequal contamination need not lie in this kernel.
@@ -617,14 +620,14 @@ def recoveries(rows):
     null = (noise.reshape(-1,96) @ gls).max(1)
     hit = ((noise + signal*psf).reshape(-1,96) @ gls).max(1)
     out = []
-    for weight in (1., 1/mu):
+    for weight in (1., 1/mu, 0.):
         shift = weight*odds[group]
         out.append(np.average(hit+shift > np.sort(null+shift)[-206],
                               weights=(truth*exposure)[group]))
     return out
 
 known = recoveries(qmc.Sobol(99, scramble=False).random_base2(14)[8192:12288])
-np.testing.assert_allclose(known, [.60047, .62218], rtol=0, atol=5e-6)
+np.testing.assert_allclose(known, [.60047, .62218, .55971], rtol=0, atol=5e-6)
 # Indices 500 through 509 of anu_qrng/draw-2026-12-28T194132Z.json.
 seeds = (46013, 20675, 39179, 54509, 15025, 5585, 61087, 4602, 12172, 5426)
 pairs = np.array([recoveries(qmc.Sobol(99, scramble=True, rng=s).random_base2(12))
@@ -633,6 +636,8 @@ gain = pairs[:,1] - pairs[:,0]
 for index, pair, g in zip(range(500, 510), pairs, gain):
     print(index, np.round(pair, 5), round(float(g), 5))
 print("mean gain", round(float(gain.mean()), 5), "positive panels", int((gain > 0).sum()))
+lead = pairs[:,0] - pairs[:,2]
+print("lead of weight 1 over no prior", np.round(lead, 5), round(float(lead.mean()), 5))
 ~~~
 
 ### Result on the scrambled panels
@@ -653,6 +658,9 @@ calibrated weight recovers more in all ten panels.
 | 508 | .62520 | .63792 | .01272 |
 | 509 | .62378 | .63542 | .01165 |
 
-The mean gain is .01686, against .02171 on the unscrambled rows. The registered
+The mean gain is .01686, against .02171 on the unscrambled rows. An arm
+without a prior, added after this run, recovers .55906 to .60050 on the
+same panels. Weight 1 leads it in all ten, by .02273 to .05063 with mean
+.03911, against .04076 on the unscrambled rows. The registered
 combined arm and its numbers stand as the pre-registered result. The gain holds
 under the constructed noise law alone.

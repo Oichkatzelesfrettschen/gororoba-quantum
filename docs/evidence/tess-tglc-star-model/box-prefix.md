@@ -92,9 +92,10 @@ precision times y and precision times X. Residualize the resulting design
 moments using a stable factorization under that same precision. For a
 tridiagonal AR precision add twice the first off-diagonal sum over adjacent
 included pairs, merging touching intervals first. Recompute that precision
-for gaps. These extensions are derivations only. Route correlated cases to
-the dense whitening control in [the ranking study](censored-ranking.md)
-or a separately validated covariance solver.
+for gaps. The [correlated replay](#correlated-replay) implements the lag-one case with two modes and
+checks it against dense whitening. A covariance outside that family still
+needs its own solver, checked against the dense control in
+[the ranking study](censored-ranking.md).
 
 ## From screening to independent checks
 
@@ -319,7 +320,10 @@ most 7.51e-14 and 8.95e-14, the bank by 2.23e-14, all rounded up. The plan
 takes its length from the retained index and requires a phase inside the
 period and a width below it. Row and interval counts match the table's run. The table
 times the code before this change, and under the rerun's load the cached
-median stayed below the sparse one.
+median stayed below the sparse one. Three periodic templates with three or
+more separated runs each agree with dense whitening within 1.02e-13 on both
+paths. An edge term taken from the first run alone passes every other check
+and misses this one by 1.28.
 
 | Scan | Five times in ms | Median ms |
 |---|---|---:|
@@ -508,19 +512,34 @@ def fixture(t,sigma,y,synthetic):
     z,info = scan(data,windows,len(lo),True)
     C = np.outer(sigma,sigma)*np.exp(-abs(t[:,None]-t)/3)+U@U.T
     H = ((np.arange(n)[:,None]>=lo)&(np.arange(n)[:,None]<hi)).astype(float)
-    # Direct covariance factorization with only independent nuisance columns.
-    A = np.linalg.solve(np.linalg.cholesky(C),np.column_stack((X[:,:5],H,y)))
-    J = A[:,:5]
-    res = A[:,5:]-J@np.linalg.lstsq(J,A[:,5:],rcond=None)[0]
-    g = res[:,:-1]
-    ref = -(res[:,-1]@g)/np.linalg.norm(g,axis=0)
+    def dense(H):
+        # Direct covariance factorization with only independent nuisance columns.
+        A = np.linalg.solve(np.linalg.cholesky(C),np.column_stack((X[:,:5],H,y)))
+        J = A[:,:5]
+        res = A[:,5:]-J@np.linalg.lstsq(J,A[:,5:],rcond=None)[0]
+        g = res[:,:-1]
+        return -(res[:,-1]@g)/np.linalg.norm(g,axis=0),(g*g).sum(0)
+    ref,mass = dense(H)
     print("dense",n,len(z),np.max(abs(z-ref)))
     np.testing.assert_allclose(z,ref,rtol=0,atol=1e-8)
     sparse = scan(data,windows,len(lo),False)[0]
     print("dense, sparse path",n,len(sparse),np.max(abs(sparse-ref)))
     np.testing.assert_allclose(sparse,ref,rtol=0,atol=1e-8)
-    np.testing.assert_allclose(info,(g*g).sum(0),rtol=1e-8,atol=1e-8)
+    np.testing.assert_allclose(info,mass,rtol=1e-8,atol=1e-8)
     if synthetic:
+        assert data[0].shape[1]==9  # diagonal, y, two modes and the five independent of the seven design columns
+        boxes = np.array([[20,3,4],[31,5,9],[13,0,1]])
+        runs = plan((boxes,np.arange(n)))
+        assert np.bincount(runs[0]).min()>2
+        R = np.zeros((n,len(boxes)))
+        for i,l,h in zip(*runs,strict=True):
+            R[l:h,i] = 1
+        want,wmass = dense(R)
+        for fast in (False,True):
+            got,ginfo = scan(data,[runs],len(boxes),fast)
+            print("dense, several runs",fast,np.max(abs(got-want)))
+            np.testing.assert_allclose(got,want,rtol=0,atol=1e-8)
+            np.testing.assert_allclose(ginfo,wmass,rtol=1e-8,atol=1e-8)
         wrong = scan(prepare(np.arange(n),sigma,U,X,y),windows,len(lo),True)[0]
         print("wrong lags",max(abs(wrong-ref)))
         assert max(abs(wrong-ref))>1e-8
