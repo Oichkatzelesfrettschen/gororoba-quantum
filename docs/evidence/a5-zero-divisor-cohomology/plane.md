@@ -29,7 +29,7 @@ point. The following curve is its Jacobian.
 
 For coefficients (−2,0,−8,0,−10), [Fisher, §2, equations (1) and (2)](https://link.springer.com/article/10.1007/s40993-022-00376-z)
 gives I=12ae+c²=304 and J=72ace−2c³=−10496 (letters here denote
-quartic coefficients), discriminant 2^18·5. In the Jacobian equation
+quartic coefficients), discriminant (4I³−J²)/27=81920=2^14·5. In the Jacobian equation
 Y₀²=X₀³−27IX₀−27J put X₀=4X, Y₀=8Y to obtain
 Y²=X³−513X+4428. Then X=9x+3 and Y=27y give
 
@@ -94,7 +94,32 @@ hence
 Cancel s² in the polynomial ring and note G+2Qs²+s⁴=Q6²−4Δ. Both sides
 lie in Z[x,s], so the identity also holds modulo every prime. At s=0 the
 formula is ±Q³G², as in the restriction above. The falsifier is a point
-(x,s) where det M differs from the right side.
+(x,s) where det M differs from s²Q6⁶(Q6²−4Δ)⁴. This block compares the
+two at 60 random points modulo 1000003, with the full matrix taken from
+the signs of `cd_core`:
+
+```sh
+PYTHONPATH=gororoba_quantum "$PYTHON" -B - <<'PY'
+import random
+from cd_core import cd_sign
+from flint import nmod_mat
+p=1000003
+random.seed(6)
+keep=[i for i in range(1,32) if i!=16]
+for _ in range(60):
+    x=[random.randrange(p) for _ in range(15)]
+    s=random.randrange(1,p)
+    z=dict(enumerate(x+[s],1))
+    M=[[cd_sign(32,r^c,c)*z.get(r^c,0) for c in keep] for r in keep]
+    u,m,v=x[:7],x[7],x[8:]
+    dot=lambda a,b:sum(i*j for i,j in zip(a,b))
+    D=dot(u,u)*dot(v,v)-dot(u,v)**2
+    q=dot(u,u)+m*m+dot(v,v)+s*s
+    if int(nmod_mat([[a%p for a in row] for row in M],p).det())!=s*s*q**6*(q*q-4*D)**4%p:
+        raise ValueError((x,s))
+print("60 points agree")
+PY
+```
 
 On G=0 and s=1 the cofactor is ±(Q+1)³(2Q+1)². The eligible points that
 stay zeros after padding and setting z₁₆=1 are therefore those with

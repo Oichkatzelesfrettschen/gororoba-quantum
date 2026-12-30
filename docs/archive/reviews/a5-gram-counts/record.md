@@ -96,6 +96,20 @@ checked the block determinant at 528 cases modulo 101.
 | 1 | row Plane-3 omits "characteristic zero" | Fixed |
 | 2 | x names two objects in plane.md; "odd order" is ambiguous | Fixed |
 | 3 | the Frobenius eigenvalue of each class is implicit | Fixed: gram.md gives the table and why the Betti totals and weights force it |
-| 4 | the Pfaffian identification is cited, not recomputed | Boundary: the acting session evaluated both sides at 60 random points modulo 1000003 and one reader at 528 cases |
+| 4 | the Pfaffian identification is cited, not recomputed | Fixed: plane.md holds a block that compares both sides at 60 random points |
 | 5 | the good reduction at 3 is a hand argument | Boundary: the counts at 3 and 9 agree, and the page names its sources |
 | 6 | the rank criterion extends to every s other than zero | Boundary: a corollary of the proved identity |
+
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read f9d0d5bba and answered "fix first". It let 11 of the 13 dispositions stand.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | "nothing cancels" is false: L_7 cancels in the union, and M_6 where ε = 1 | Fixed: the argument takes out the powers of the hyperplane class and compares the remaining eigenvalues as multisets. The table stands |
+| 2 | the discriminant of the quartic is 2^14·5 | Fixed |
+| 3 | the counts of points behind a boundary row have no retained check | Fixed: a block in plane.md |
+| 4 | the falsifier compares a determinant with a formula for its root | Fixed |
+| 5 | the mutant assertion passes at a zero count | Fixed: it requires a positive count that differs |
+| 6 | hypothesis: the Jacobian of the curve C of the W8 section is isogenous to the double cover | Boundary: w8.md asserts no isomorphism, and the determinant pencil gives the test |

@@ -141,7 +141,7 @@ function run({q,plane}) {
   check.equal(G,total+twist);
   check.equal(I,x**13n+(x-1n)*x**7n);
   check.equal(w8,x**12n);
-  check.notEqual(bad,G);
+  check.ok(bad>0n&&bad!==G);
   return [q,Q,G,I,Q+G-I,w8,ranks,bad-G].join(" ");
 }
 

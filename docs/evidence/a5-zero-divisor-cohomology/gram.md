@@ -68,11 +68,21 @@ Artin twists at every odd prime power. At a single prime, cancellation
 leaves individual cohomology groups undetermined.
 
 For all but finitely many primes the [Betti numbers](README.md#theorem)
-settle them. They hold there by comparison and generic base change. The
-factors above use up both totals, 15 even classes and one odd for P(G),
-16 and two for the union and 14 and none for P(Q) n P(G), so nothing
-cancels. On a proper variety the degree i carries weights at most i.
-With ε=±1 the quadratic sign of the count, this forces:
+settle them, although factors cancel in the formulas above. The Betti
+numbers hold there by comparison and generic base change. Each space is
+projective of dimension d, so for i ≤ d the ith power of the hyperplane
+class is nonzero in degree 2i and has eigenvalue qⁱ. Take these classes
+out of the trace. P(G) keeps one class x in degree 24 and one class a in
+degree 13, the union keeps x, y in degrees 24, 26 and a, b in 13, 15, and
+P(Q) n P(G) keeps one class in degree 14. The counts over every
+extension then give equalities of multisets of eigenvalues,
+
+    P(G):   {x, εq⁶} = {a, εq¹²},
+    union:  {x, y, εq⁶, q⁷} = {a, b, εq¹², q¹³}.
+
+The eigenvalues εq⁶, q⁷, εq¹², q¹³ are distinct, so {x,y} and {a,b} are
+determined. On a proper variety the degree i carries weights at most i,
+which places them. With ε=±1 the quadratic sign of the count:
 
 | Space | Degree | Frobenius eigenvalues beside q^(i/2) once in each even degree i |
 |---|---:|---|
