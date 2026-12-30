@@ -54,8 +54,12 @@ signal d N against shot noise sqrt(N) for a known baseline. Unknown
 background, comparison noise and stellar variability change that budget.
 Coefficient 6 of the [quantum hardware bounds](solar-system-quantum-bounds.md#1-first-principles-six-coefficient-decomposition)
 states why encoding the recorded numbers in qubits recovers no photon phase.
+It supplies no second independent exposure either. Classical postprocessing
+can use correlations and external observations, as can a quantum algorithm.
 [Tsang's optical imaging limits](https://doi.org/10.1103/PhysRevA.99.012305)
-motivate changing the measurement before the counts exist.
+motivate changing the measurement, for example separating spatial modes
+before counting. Such optics would require an instrument experiment.
+This argument requires no theory of quantum gravity.
 
 For flux y with Gaussian covariance C fixed independently of the trial,
 write W for a whitener and R for the orthogonal projector away from the
@@ -113,6 +117,8 @@ the positive control alone show that the mark acts.
 In the corrected example the peak moves from four to five on rotation
 and to three on reversal. A constant template is rejected.
 
+The 64 word pairs, the two-hit bank, the run without uncomputation and the
+per-gate noise value were added after review, without a prior prediction.
 The commits fix the order of the text. The program and its output enter
 together after both predictions, so the history does not show when the
 program first ran.
@@ -177,9 +183,9 @@ At six two-qubit gates per Toffoli, two rounds take 738 x 6 + 26 = 4454
 two-qubit gates before routing, or 2227 per round. The lowest median CZ
 error of the three Heron processors in the
 [retained snapshot](../heron_platform/targets-v2.json) is 0.00190, on
-ibm_kingston. The weight free of gate faults is then 0.0145 after one round
-and 0.00021 after two, so the second round loses signal. Routing and
-decoherence lower both. The circuit also needs 12 qubits, and the
+ibm_kingston in the calibration of 2026-11-28 UTC. The weight free of gate
+faults is then 0.0145 after one round and 0.00021 after two, so the second
+round loses signal. Routing and decoherence lower both. The circuit also needs 12 qubits, and the
 [routing rule](../../notes/machine-routing.md) simulates 14 or fewer. The simulation
 above is exact, and one classical pass answers the same question. A smaller
 circuit could pass the noise test. It would still fall under the routing rule
@@ -234,7 +240,8 @@ No such transform, real-data recovery improvement or speedup was measured.
 
 ## Replay
 
-From the root in Bash with Node 24.24.0. No network, random draws,
+From the root in Bash with Node 24. The first version ran on 24.24.0 and
+this one on 22.24.0 and 24.22.1. No network, random draws,
 provider, credentials or shot sampling. The 1024-entry state occupies
 8192 bytes. The 10 second timeout is a guard for this fixed input.
 
