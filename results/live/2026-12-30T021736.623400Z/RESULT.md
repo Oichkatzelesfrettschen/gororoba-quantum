@@ -52,7 +52,8 @@ Turns in rad, less the turn at rest; the errors are those of the shots. At 109-1
 
 ## Two calibrations
 
-Turn by 16 cz less that at rest, in rad, ± 0.02 to 0.04; read after the verdict. The machine was calibrated between the two jobs.
+Turn by 16 cz less that at rest, in rad, ± 0.02 to 0.04; read after the verdict. The machine was calibrated between the two jobs, last at
+2026-12-29T18:14:02-08:00, three minutes before this one was sent.
 
 | Coupler, neighbor in | [2026-12-29](../2026-12-29T205902.175833Z/RESULT.md) | 2026-12-30 |
 |---|---:|---:|

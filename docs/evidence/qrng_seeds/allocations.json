@@ -4020,6 +4020,9 @@
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-transpiler",
    "experiment": "2026-12-30T014527.335868Z",
+   "resubmissions": [
+    "2026-12-30T021705.462063Z"
+   ],
    "envelope": "results/live/2026-12-30T014527.335868Z/CASE.md"
   },
   {
@@ -4029,6 +4032,9 @@
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-simulator",
    "experiment": "2026-12-30T014527.335868Z",
+   "resubmissions": [
+    "2026-12-30T021705.462063Z"
+   ],
    "envelope": "results/live/2026-12-30T014527.335868Z/CASE.md"
   },
   {

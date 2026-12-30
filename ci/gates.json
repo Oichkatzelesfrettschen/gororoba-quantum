@@ -4421,6 +4421,36 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_growth_rule.py results/live/2026-12-30T021736.623400Z --check results/live/2026-12-30T021736.623400Z/cz_growth.json",
+      "name": "core-kernel-cz-growth-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2026-12-30T021736.623400Z/cz_growth.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-growth/rested.py --check",
+      "name": "core-kingston-cz-rested",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-growth/rested.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-growth/played.py --check",
+      "name": "core-kingston-cz-growth-played",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-growth/played.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,

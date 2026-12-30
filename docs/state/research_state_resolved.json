@@ -10633,6 +10633,49 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-uneven-growth-at-151-138-outlasts-a-calibration",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcq6jkqqamls73fnjm30 of 2026-12-30, after a new calibration of ibm_kingston, the turns of qubit 151 by 1 to 16 CZ with qubit 138 again fit no single rotation repeated (chi squared at least 569 for 26 readings, bound 60). The rule fixed before the run reads \"open\": with 138 in 0 a rest of 310 dt behind each of seven CZ brings back 0.89 of the way to seven first gates, and with 138 in 1 a full return would add only 0.22 rad where the rule asks for 0.3. A wait before the first gate changes the turn of seven gates by at most 0.05 rad, and after one gate the qubit turns on by at most 0.054 rad in waits up to 8.7 us.",
+      "boundary": "One job, one coupler. \"open\" names no cause and says nothing on whether the first gates return with 138 in 1. The prediction for 53-52, equal at 0.05 to 0.12 rad, fails, and 67-66 is void.",
+      "documents": [
+        "results/live/2026-12-30T021736.623400Z/RESULT.md",
+        "results/live/2026-12-30T014527.335868Z/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-30T021736.623400Z/collect.json",
+          "sha256": "c21b3d1c2bbd6be48ee18483efabf17d299e8ccf5bbc741575a81ed570f06e4e"
+        },
+        {
+          "path": "results/live/2026-12-30T021736.623400Z/cz_growth.json",
+          "sha256": "1743b0935cd90747c4b298dbec38fd2137cd46480488690001dbdec979df13a6"
+        },
+        {
+          "path": "results/live/2026-12-30T014527.335868Z/CASE.md",
+          "sha256": "6c3a6afad9fc46592039bf32840c268f68624bbbb07890c44de1bf23ba9c242a"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-growth/played.json",
+          "sha256": "06f2d0e86214117243456651208001d21f8b858e499eb6c1eb2592abe051d066"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-growth-result": "replay",
+        "core-kingston-cz-growth-played": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-growth-151"
+      ],
+      "depends_on": [
+        "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
+      ]
     }
   ]
 }
