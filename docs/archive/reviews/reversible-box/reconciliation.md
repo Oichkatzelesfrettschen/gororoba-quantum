@@ -27,7 +27,7 @@ Not run: the `agy` first reader and the hosted Codex round. The owner named the 
 | V11 | The noise prediction holds for any rate, and a mark that does nothing passes the null controls | Survives. Fixed in 3c2025a29aa5: the value is asserted and the results name the checks that see a dead mark |
 | V12, O6 | Dirty workspace and some counts are argued and not asserted | Survives in part. Fixed in 3c2025a29aa5: a run without uncomputation, the scratch count and the trials are asserted. Boundary: 592 of 703 is 8 x 36 + 8 x 38 from the printed loads, and the classical pass count is arithmetic |
 | O4 | 0.530992 rests on the counting unit; the same rate on the 1191 expanded gates gives 0.374159 and ten trials | Survives. Fixed in 3c2025a29aa5: both values stated and asserted |
-| O7 | The paragraph on photon phase repeats coefficient 6 of the hardware-bounds record | Survives. Fixed in 3c2025a29aa5: replaced by a link |
+| O7 | The paragraph on photon phase repeats coefficient 6 of the hardware-bounds record | Survives for photon phase. Fixed in 3c2025a29aa5 by a link. That fix also removed the sentences on a second exposure, classical postprocessing and optics, which have no other home; 9cb5ed3a9ecd restores them |
 
 ## Findings of the acting session
 
@@ -36,7 +36,22 @@ Not run: the `agy` first reader and the hosted Codex round. The owner named the 
 | S1 | Two hits at two rounds give each address probability 1/8, the output of an empty bank. A dip wider than one phase bin can mark two phases | Survives. Fixed in 3c2025a29aa5: section "Two hits look like none", with a bank that asserts it |
 | S2 | The second timing pair (8.26 and 120.44 ms) is absent from the cited file, which holds 13.94 and 134.60 ms alone | Survives. Fixed in 3c2025a29aa5: removed |
 | S3 | The construction is far from minimal. An equivalent circuit that shares address products takes 123 CZ per round against 2215, both before routing | Survives as exploratory (Qiskit 2.6.2, unseeded, outside the record). Fixed in 3c2025a29aa5: the table is named as no lower bound |
-| S4 | All six arXiv links, the Tsang DOI and the TESS page resolve to the works named | Confirmed, no change |
+| S4 | All six arXiv links, the Tsang DOI and the TESS page resolve to the works named. The TESS page describes target pixel and light curve files | Confirmed, no change |
+
+## Advisor
+
+The Advisor read the head f53993fde with every row above. It confirmed each disposition except two and changed no conclusion.
+
+| Id | Ruling | Disposition |
+|---|---|---|
+| O7 | The fix removed more than the duplicate | Fixed in 9cb5ed3a9ecd |
+| S4 | The TESS page had only a status check | Closed: the page was opened, row S4 |
+| A1 | Controls added after review sit beside a preregistered result without a label | Fixed in 9cb5ed3a9ecd |
+| A2 | The review tier names two files that may read this directory | Refuted: `po175_map_null.py` globs `*.tsv.gz` in its output directory, and `gororoba_quantum/tess/__init__.py` names the README in a docstring |
+| A3 | The record names a Node version that the fixed head did not run on | Fixed in 9cb5ed3a9ecd: the versions run are listed, 22.24.0 and 24.22.1 for this head |
+| A4 | The fault-free weights 0.0145 and 0.00021 have no assertion, and the replay is in no gate | Boundary: both weights are powers of 0.9981, and the calibration now carries its date |
+
+Neither reader has read the commits after d57bae611.
 
 ## Exploratory compile against the retained Heron snapshot
 
