@@ -112,7 +112,9 @@ the whitened search. This meets the third prediction's false-alarm clause on
 scale alone: under the constructed covariance a white score has standard
 deviation 2.61 to 2.69 across phases against 1 for a whitened score (checked
 2026-12-30), so the zero count is no evidence about whitening. The scales
-differ, so only the fixed-rate comparison measures ranking gain. A comparison pixel receiving 75 percent of the signal
+differ, so this shared cutoff measures no ranking gain. The fixed-rate comparison does, by .04076 for the
+combined arm over the detector, and so do the frozen thresholds of each arm, by .04407 at .05249 against .05103
+false positives. A comparison pixel receiving 75 percent of the signal
 breaks the assumed spatial pattern. Combined recovery then falls below the
 white feature search at their frozen thresholds. All implementation checks pass.
 
@@ -572,7 +574,7 @@ and are not refitted.
   study, so a pass shows stability over quadrature points alone and no
   transfer to another noise law or to real sky.
 
-Run the third block from the root with PYTHON set. It first reproduces the two
+Run the third block from the root with PYTHON set. It first reproduces the three
 unscrambled values as its known-good check.
 
 ~~~sh
