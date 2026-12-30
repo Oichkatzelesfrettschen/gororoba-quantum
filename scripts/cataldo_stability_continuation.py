@@ -648,7 +648,7 @@ def threshold_fit(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build_result(log: Any = None) -> dict[str, Any]:
-    legs = []
+    legs: list[dict[str, Any]] = []
     c, s = C_START, S2_START
     prev: tuple[Fraction, complex] | None = None
     for target in ANCHORS:
@@ -663,7 +663,7 @@ def build_result(log: Any = None) -> dict[str, Any]:
         # The pair survives at the last anchor: follow it toward the real-mode threshold 3.277.
         leg = track(Fraction(legs[-1]["last_c"]), complex(*legs[-1]["last_s2"]), BEYOND, log, prev)
         legs.append({"to": str(BEYOND)} | leg)
-    rows = [r for leg in legs for r in leg["rows"]]
+    rows: list[dict[str, Any]] = [r for leg in legs for r in leg["rows"]]
     brackets: list[dict[str, Any]] = []
     if legs[-1]["stop"] != "reached":
         # Count roots about the last reliable pair at that C and past it, with the rectangle kept off the cut.

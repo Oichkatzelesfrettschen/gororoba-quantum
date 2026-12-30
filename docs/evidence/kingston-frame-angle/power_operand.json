@@ -1,0 +1,40 @@
+{
+ "schema": "kingston-operand-angle-power-v1",
+ "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#924",
+ "model_variance_of_the_plant": 0.2305,
+ "trials": 200,
+ "cases": {
+  "planted, no rest": {
+   "holds_in_search": 1.0,
+   "r2_quantiles_5_50_95": [
+    0.997,
+    1.001,
+    1.005
+   ]
+  },
+  "planted, rest as large": {
+   "holds_in_search": 1.0,
+   "r2_quantiles_5_50_95": [
+    0.435,
+    0.501,
+    0.555
+   ]
+  },
+  "nothing fixed, variance 0.01": {
+   "holds_in_search": 0.0,
+   "r2_quantiles_5_50_95": [
+    -0.103,
+    -0.034,
+    0.018
+   ]
+  },
+  "nothing fixed, variance 0.05": {
+   "holds_in_search": 0.0,
+   "r2_quantiles_5_50_95": [
+    -0.054,
+    -0.019,
+    0.012
+   ]
+  }
+ }
+}

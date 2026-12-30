@@ -447,6 +447,39 @@ class SelectionTest(unittest.TestCase):
 DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json"
 
 
+def noise_ranks(batch):
+    """Recreate the synthetic geometry in spawned workers. Two groups bound simultaneous cubes."""
+    ps = []
+    with (
+        unittest.mock.patch.object(cs, "MODES", 4),
+        unittest.mock.patch.object(cs, "torch_device", lambda: None),
+        unittest.mock.patch.dict(cs.SPACES, test=SPACE4),
+    ):
+        world = World(SPACE4)
+        ref = DRAW + "#6"
+        tag = cs.parse_seed(ref)[2]
+        for noise in batch:
+            with tempfile.TemporaryDirectory() as tmp:
+                root, binned, out = write_world(Path(tmp), world, noise)
+                cs.family_cmd(root, binned, "test", out, log=lambda *a: None, fetch=False, samples=1500, orbits=20)
+                meta = cs.null_cmd(root, out, ref, count=19, log=lambda *a: None)
+                observed, member = meta["data"]["J"]
+                with np.load(cs.null_directory(out, tag) / "maxima.npz") as data:
+                    maxima = data["J"]
+                if (
+                    min(member) < 0
+                    or not np.isfinite(observed)
+                    or maxima.shape != (19,)
+                    or not np.isfinite(maxima).all()
+                ):
+                    raise ValueError("incomplete pure noise trial")
+                p = (1 + int(np.count_nonzero(maxima >= observed))) / (1 + len(maxima))
+                if cs.score_cmd(root, out, ref)["p"] != p:
+                    raise ValueError("joint rank differs from the full score")
+                ps.append(p)
+    return ps
+
+
 class ScoreTest(unittest.TestCase):
     """End to end on a synthetic world, on the numpy path: injection recovery, uniform p under pure noise, exclusion."""
 
@@ -490,14 +523,14 @@ class ScoreTest(unittest.TestCase):
                 np.save(root / key / "cube.npy", cube)
             meta = cs.null_cmd(root, out, DRAW + "#4", count=40, log=lambda *a: None)
             score = cs.score_cmd(root, out, DRAW + "#4")
-            self.assertEqual(score["member"], [0, row] if meta["data"]["J"][1] == [0, row] else score["member"])
+            self.assertEqual(score["member"], meta["data"]["J"][1])
             found = np.asarray(s["params"][score["member"][1] : score["member"][1] + 1])
             for strip in world.strips.values():
                 a = strip.sky.track(world.frame, P)[0]
                 b = strip.sky.track(world.frame, found)[0]
                 self.assertLess(float(np.linalg.norm(a - b, axis=1).max()), 2.5)
             self.assertAlmostEqual(score["p"], 1.0 / 41.0)
-            self.assertGreater(meta["rejected_fraction"] + 1, 0)
+            self.assertEqual(meta["rejected_fraction"], meta["rejected_pairs"] / (40 + meta["rejected_pairs"]))
 
     def test_outcome_needs_999_finite_realizations_and_every_condition(self):
         pct, point = {59: 1.0, 73: 1.0}, {59: True, 73: True}
@@ -516,14 +549,15 @@ class ScoreTest(unittest.TestCase):
 
     @pytest.mark.audit
     def test_pure_noise_p_values_are_uniform(self):
-        ps = []
-        ref = cs.qrng_seeds.resolve(DRAW + "#5")[0]
-        for i in range(20):
-            with tempfile.TemporaryDirectory() as tmp:
-                root, binned, out = self.build(tmp, int(np.random.SeedSequence(ref).generate_state(32)[i]))
-                cs.null_cmd(root, out, DRAW + "#6", count=19, log=lambda *a: None)
-                ps.append(cs.score_cmd(root, out, DRAW + "#6")["p"])
         from scipy.stats import kstest
+
+        import parallel
+
+        ref = cs.qrng_seeds.resolve(DRAW + "#5")[0]
+        trials = list(map(int, np.random.SeedSequence(ref).generate_state(32)[:20]))
+        groups = parallel.ordered_map(noise_ranks, [trials[:10], trials[10:]], min_items=2)
+        ps = groups[0] + groups[1]
+        self.assertEqual(len(ps), 20)
 
         # p takes the values k / 20; with 20 draws a Kolmogorov-Smirnov distance above 0.35 rejects
         # uniformity at about 1e-2.
@@ -656,7 +690,7 @@ class GuardTest(unittest.TestCase):
 
     def inject(self, count=3):
         cs.inject_cmd(self.root, self.out, DRAW + "#4", 6.0, count, log=lambda *a: None)
-        path = self.out / f"injections-6-{self.TAG}.tsv"
+        path = self.out / f"injections-pixel-6-{self.TAG}.tsv"
         return path, [r.split("\t") for r in path.read_text().splitlines()[1:]]
 
     def test_injection_trials_dispatch_through_the_parallel_map_in_order(self):
@@ -709,8 +743,10 @@ class GuardTest(unittest.TestCase):
             self.assertFalse(q["meets"], key)
 
     def test_injection_without_candidates_emits_a_non_recovery_row(self):
-        none = lambda lat, u, K, radius=1: (np.zeros((len(u), 0), np.int64), np.zeros((len(u), 0), bool))  # noqa: E731
-        with unittest.mock.patch.object(cs, "neighbor_candidates", none):
+        def none(world, params, orbits, keys, device):
+            return [np.empty(0, np.int64) for _ in orbits]
+
+        with unittest.mock.patch.object(cs, "injection_candidates", none):
             _, rows = self.inject(2)
         self.assertGreater(len(rows), 0)
         for r in rows:
@@ -736,7 +772,7 @@ class GuardTest(unittest.TestCase):
             for name in ("offsets.npy", "maxima.npz"):
                 (null / name).write_bytes((source / name).read_bytes())
             cs.inject_cmd(root, out, DRAW + "#4", 6.0, 3, log=lambda *a: None)
-            rows = [r.split("\t") for r in (out / f"injections-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
+            rows = [r.split("\t") for r in (out / f"injections-pixel-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
         stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\tscored\n"  # noqa: E731
         with unittest.mock.patch.object(cs.InjectTrial, "__call__", stub):
             _, populated = self.inject(3)
@@ -835,3 +871,99 @@ class GuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_injection_scan_matches_full_oracle_with_remote_best_and_partial_support():
+    class Sky:
+        times = np.arange(9)
+        tess = np.zeros((9, 3))
+
+        def track(self, frame, params, device):
+            return params[:, self.times, :]
+
+        def on_strip(self, xy):
+            return xy[..., 0] >= 0
+
+    sky = Sky()
+    world = unittest.mock.Mock(skies={"a": sky, "b": sky})
+    bodies = np.zeros((2, 9, 2))
+    bodies[0, [0, 3, 6, 8], 0] = -10
+    bodies[1, :, 0] = 1
+    tracks = np.zeros((45, 9, 2))
+    tracks[:, :, 0] = 4
+    tracks[1, :, 0] = 2
+    tracks[42, :, 0] = 0
+    tracks[43, :, 0] = 0
+    tracks[43, 4, 0] = 2.01
+    rows = cs.injection_candidates(world, tracks, bodies, {59: "a", 73: "b"}, None, chunk=7)
+    for body, pos in zip(bodies, rows, strict=True):
+        cover = body[:, 0] >= 0
+        expected = np.flatnonzero((np.abs(tracks[:, cover, 0] - body[cover, 0]) <= 2).all(1))
+        np.testing.assert_array_equal(pos[cs.near_mask(sky, body, tracks[pos], 2)], expected)
+    lat = cs.Lattice(np.eye(1), [0], [45])
+    local, found = cs.neighbor_candidates(lat, np.zeros((1, 1)), np.arange(45), radius=2)
+    np.testing.assert_equal(42 in local[found], False)
+    exact = rows[0][cs.near_mask(sky, bodies[0], tracks[rows[0]], 2)]
+    np.testing.assert_array_equal(exact, [1, 42])
+    np.testing.assert_equal(exact[np.argmax(-tracks[exact, 4, 0])], 42)
+
+
+def test_shape_interval_does_not_mix_membership_rules(tmp_path):
+    header = "orbit\tp\tsigma59\tsigma73\n"
+    for flux in (0.68, 0.91):
+        (tmp_path / f"injections-{flux:g}-test.tsv").write_text(header + f"{int(flux * 100)}\t0.001\t1\t2\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test")[59], (1, 1))
+    (tmp_path / "injections-pixel-0.68-test.tsv").write_text(header + "2717\t0.001\t3\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: None})
+    (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "2717\t0.001\t3\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: None})
+    (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "2956\t0.001\tnan\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: (4, 4)})
+
+
+def test_injection_screen_rejects_invalid_epochs():
+    for t in (np.array([]), np.array([0, 2, 1]), np.array([1.0, np.nan]), np.array([0, 0])):
+        sky = unittest.mock.Mock(times=t)
+        world = unittest.mock.Mock(skies={"k": sky})
+        with np.testing.assert_raises_regex(ValueError, "epoch"):
+            cs.injection_candidates(world, np.zeros((1, 6)), np.zeros((1, 6)), {59: "k"}, None)
+
+
+def test_joint_members_across_slab_boundary():
+    slabs = [
+        {"params": np.array([[36.299], [36.298]]), "codes": np.array([5, 6], np.uint8)},
+        {"params": np.array([[36.301], [36.302]]), "codes": np.array([5, 9], np.uint8)},
+    ]
+    world = unittest.mock.Mock()
+    world.space.strips = {59: ("a", "b"), 73: ("c", "d")}
+    group = np.array([[36.3001]])
+    with unittest.mock.patch.object(cs, "injection_candidates", return_value=[np.arange(2)]):
+        result = cs.injection_neighborhoods(world, slabs, group, {59: "a", 73: "c"}, None)
+    np.testing.assert_array_equal(result[0][0][:, 0], [36.299, 36.301])
+    np.testing.assert_array_equal(result[0][1], [5, 5])
+
+
+def test_absolute_deviations_use_partition_without_mutating_samples():
+    from tess import blind_search
+
+    panel = np.abs(np.arange(-36, 36, dtype=float)).reshape(6, 3, 4)
+    panel[:4, 0] = 0.0
+    panel[-1] = np.nan
+    before = panel.tobytes()
+    expected = np.nanmedian(panel, axis=0)
+    with unittest.mock.patch.object(np, "nanmedian", side_effect=AssertionError("finite deviations")):
+        actual = blind_search._time_median(panel)
+    if actual.tobytes() != expected.tobytes() or before != panel.tobytes():
+        raise AssertionError("median or input drift")
+
+
+def test_negative_zero_keeps_reference_partition():
+    from tess import blind_search
+
+    panel = np.array([-1.0, -0.0, 0.0, 0.0, 1.0, np.nan])[:, None, None]
+    expected = np.nanmedian(panel, axis=0)
+    with unittest.mock.patch.object(np, "nanmedian", wraps=np.nanmedian) as reference:
+        actual = blind_search._time_median(panel)
+    reference.assert_called_once_with(panel, axis=0)
+    if actual.tobytes() != expected.tobytes():
+        raise AssertionError("signed zero drift")

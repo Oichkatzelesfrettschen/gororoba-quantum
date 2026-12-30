@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
@@ -321,6 +322,33 @@ def _weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
     return float(values[order][np.searchsorted(cumulative, 0.5 * cumulative[-1])])
 
 
+def _huber_breakpoint(a: np.ndarray, v: np.ndarray, sd: np.ndarray, scale: float, c: float) -> float | None:
+    # The clipped score starts at sum(c / sd). Between clipping boundaries
+    # its slope is minus the sum of the active inverse variances divided by scale.
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        limits = c * sd * scale
+        edges = np.r_[a - limits, a + limits]
+        order = np.argsort(edges, kind="stable")
+        ordered = edges[order]
+        weights = 1.0 / v
+        derivative = np.cumsum(np.r_[weights, -weights][order])[:-1] / scale
+        lost = np.cumsum(np.maximum(derivative, 0.0) * np.diff(ordered))
+        target = float(np.sum(c / sd))
+    if not math.isfinite(target) or not np.isfinite(lost).all():
+        return None
+    crossing = int(np.searchsorted(lost, target))
+    if crossing == len(lost) or derivative[crossing] <= 0:
+        return None
+    preceding = float(lost[crossing - 1]) if crossing else 0.0
+    root = float(ordered[crossing] + (target - preceding) / derivative[crossing])
+    if not math.isfinite(root) or not ordered[crossing] <= root <= ordered[crossing + 1]:
+        return None
+    score = float(np.sum(np.clip((a - root) / (sd * scale), -c, c) / sd))
+    if not math.isfinite(score) or abs(score) > 512 * np.finfo(np.float64).eps * target:
+        return None
+    return root
+
+
 def huber_track_amplitude(
     amplitudes: np.ndarray,
     variances: np.ndarray,
@@ -328,6 +356,7 @@ def huber_track_amplitude(
     c: float = HUBER_C,
     max_iter: int = 200,
     tol: float = 1e-12,
+    solver: Literal["irls", "breakpoints"] = "irls",
 ) -> IVWResult:
     """Huber M-estimate of a track's constant amplitude from per-bin amplitudes and formal variances.
 
@@ -354,18 +383,29 @@ def huber_track_amplitude(
     scale = MAD_TO_SIGMA * float(np.median(np.abs((a - mu) / sd)))
     if not (math.isfinite(scale) and scale > 0):
         raise ValueError("the normalized residuals have no spread to scale the Huber function")
-    step_floor = tol * scale * float(np.min(sd))
-    for _ in range(max_iter):
-        x = np.abs(a - mu) / (sd * scale)
-        weight = np.minimum(1.0, c / np.maximum(x, np.finfo(np.float64).tiny)) / v
-        updated = float(np.sum(weight * a) / np.sum(weight))
-        converged = abs(updated - mu) <= step_floor
-        mu = updated
-        if converged:
-            break
-    else:
+    if solver not in ("irls", "breakpoints"):
+        raise ValueError("unknown Huber solver")
+    iterations = range(max_iter)
+    if not iterations:
         raise RuntimeError("the Huber iteration did not converge")
-    x = (a - mu) / (sd * scale)
+    residual_scale = sd * scale
+    root = _huber_breakpoint(a, v, sd, scale, c) if solver == "breakpoints" else None
+    if root is None:
+        step_floor = tol * scale * float(np.min(sd))
+        smallest_normal = np.finfo(np.float64).tiny
+        for _ in iterations:
+            x = np.abs(a - mu) / residual_scale
+            weight = np.minimum(1.0, c / np.maximum(x, smallest_normal)) / v
+            updated = float(np.sum(weight * a) / np.sum(weight))
+            converged = abs(updated - mu) <= step_floor
+            mu = updated
+            if converged:
+                break
+        else:
+            raise RuntimeError("the Huber iteration did not converge")
+    else:
+        mu = root
+    x = (a - mu) / residual_scale
     psi = np.clip(x, -c, c)
     slope = float(np.sum((np.abs(x) < c) / v))
     if not slope > 0:

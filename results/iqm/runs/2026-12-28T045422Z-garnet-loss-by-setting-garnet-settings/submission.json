@@ -1,0 +1,18 @@
+{
+ "approval": "Owner, question tool, 2026-12-28T04:53Z: Send it (Recommended); one job, case digest cef86aed77d8, at most 6.5 credits",
+ "body_sha256": "3076c7296e3864c1a93c225d1d0d23fb76f7455973d5dbb5b8103a4959caccb2",
+ "cases_sha256": "cef86aed77d823b409b61134e337a45af9f0e79b16bea3e1ea61157031412db7",
+ "credit_before": {
+  "currentBalance": "13.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 5.797,
+ "job": "settings",
+ "job_id": "01a2baff-f1b4-734c-aac9-be41ede95971",
+ "max_credits": 6.5,
+ "price_per_second": 0.5,
+ "qc": "garnet",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-28T04:54:25Z",
+ "wire_sha256": "8664e45ef55be5b93953b3915239011150f78238aa567c90c6f4fb08fea0d5ef"
+}

@@ -74,20 +74,38 @@ def stumpff(q):
     return c, np.where(small, 1 / 6 - q / 120, (root - np.sin(root)) / root**3)
 
 
+def bracketed(r, k, radial, alpha, dt):
+    """The universal variables at times within half a period, by bisection of all of them at once.
+
+    The equation rises everywhere, so each time has one root, and within half a period it lies within one turn."""
+    low, high = (np.full(dt.shape, sign * 2 * math.pi / math.sqrt(alpha)) for sign in (-1, 1))
+    for _ in range(64):
+        x = (low + high) / 2
+        c, s = stumpff(alpha * x * x)
+        under = r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x < k * dt
+        low, high = np.where(under, x, low), np.where(under, high, x)
+    return (low + high) / 2
+
+
 def kepler(place, velocity, dt):
-    """Places of a bound orbit after dt days, by universal variables."""
+    """Places of a bound orbit after dt days, by universal variables; to 1e-6 of its size within a billion periods."""
     r, k = np.linalg.norm(place), math.sqrt(GM)
     radial, alpha = place @ velocity / r, 2 / r - velocity @ velocity / GM
-    if alpha <= 0:
+    if not 0 < alpha < math.inf:
         raise ValueError("the orbit is not bound")
-    x = k * alpha * np.asarray(dt, float)
+    # Whole periods are taken off, since over many of them the two large terms of the last line cancel.
+    dt, period, size = np.asarray(dt, float), 2 * math.pi / (k * alpha**1.5), alpha**-0.5
+    dt = dt - period * np.round(dt / period)
+    x = k * alpha * dt
     for _ in range(60):
         c, s = stumpff(alpha * x * x)
         f = r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x - k * dt
         slope = r * radial / k * x * (1 - alpha * x * x * s) + (1 - alpha * r) * x * x * c + r
         x = x - f / slope
-        if np.abs(f / slope).max() < 1e-11:
+        if np.abs(f / slope).max(initial=0.0) < 1e-10 * size:
             break
+    else:
+        x = bracketed(r, k, radial, alpha, dt)
     c, s = stumpff(alpha * x * x)
     return (1 - x * x * c / r)[:, None] * place + (dt - x**3 * s / k)[:, None] * velocity
 
@@ -318,7 +336,7 @@ def prepare_stage(work, inject):
             )
             for i, r in enumerate(rows[season])
         ]
-        maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+        maps = stack.all_maps(tasks)
         tops, weights, offsets, used = [], [], [], 0
         for group in stack.nights_of(rows[season]):
             have = [i for i in group if maps[i] is not None and maps[i][2] > 0]
@@ -405,7 +423,7 @@ def refine_stage(work):
         times = np.array([float(r["btjd"]) for r in part])
         corner, paths = paths_of(states[best][None], times)
         tasks = [(work / "frames", r, paths[0, i], half, corner, []) for i, r in enumerate(part)]
-        maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+        maps = stack.all_maps(tasks)
         have = [i for i, m in enumerate(maps) if m is not None and m[2] > 0]
         planes[season] = {
             "corner": corner,

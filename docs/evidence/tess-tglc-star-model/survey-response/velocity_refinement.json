@@ -1,0 +1,8241 @@
+{
+ "protocol_sha256": "e03f8dfb9dd6eba767773bac597909e76a476e88a27e0b819e1ec361b38789cd",
+ "coverage_sha256": "5000ca1a12199fbc836627bda67cda1b3a437dc0a01855d1c6389a6da77347ab",
+ "site18_note_sha256": "7db1377006aafd0f5b1bfe4d88a0186eacae2486aea8d778ae62baf99d1266c1",
+ "inputs": {
+  "frame_inventory": 1155,
+  "inspected": 432,
+  "quality_zero": 431,
+  "used": 335,
+  "wcs_frame": "tess2019336015924-s0019-1-4-0164-s_ffic.fits",
+  "wcs_sha256": "f5adbc065a5aeb12a8cf661081cc11fb80c32d80d9e43e6ecacef471d1372a9f",
+  "bins": [
+   {
+    "tdb_minus_2457000": 1816.1462060220767,
+    "count": 6,
+    "filenames_and_pixels_sha256": "237ad48f047e50a6c5112f015a818e1b07c49f0230138366aa31e3c1b2664c9a"
+   },
+   {
+    "tdb_minus_2457000": 1816.2712059696084,
+    "count": 6,
+    "filenames_and_pixels_sha256": "fe2f563ff71a9351064b68024c8561f2ca1c9df6f8642655a99c49d354c1168d"
+   },
+   {
+    "tdb_minus_2457000": 1816.3962059171645,
+    "count": 6,
+    "filenames_and_pixels_sha256": "827fc6eb4b3d12e8019930f5d4f40158a5bbb32b41dcbbfd22d1b686006b47fb"
+   },
+   {
+    "tdb_minus_2457000": 1816.521205864692,
+    "count": 6,
+    "filenames_and_pixels_sha256": "db5a69f23017852527374d76e340455e64291b9e5d1c76a68f43df602c08e9ce"
+   },
+   {
+    "tdb_minus_2457000": 1816.6462058122215,
+    "count": 6,
+    "filenames_and_pixels_sha256": "554b6478ec45059a30d394dad6c0740012b7978b0558559106ac72e7422c7a0d"
+   },
+   {
+    "tdb_minus_2457000": 1816.7712057597382,
+    "count": 6,
+    "filenames_and_pixels_sha256": "4b85f1d8e13c124cff6a6e5a461bd92078df4a637cf408da962ef97950e65d3e"
+   },
+   {
+    "tdb_minus_2457000": 1816.8962057072956,
+    "count": 6,
+    "filenames_and_pixels_sha256": "39d13adf9fcf474a98ca7c311286b71d15e734936a8af94b5789a4653c086555"
+   },
+   {
+    "tdb_minus_2457000": 1817.0212056548055,
+    "count": 6,
+    "filenames_and_pixels_sha256": "69ccb2be52830489e0f6e2c9072777fca4298140b31ccb124d9fcc587e522259"
+   },
+   {
+    "tdb_minus_2457000": 1817.1462056023513,
+    "count": 6,
+    "filenames_and_pixels_sha256": "87fad738251e5b8896ae7271d839a7d49c9e10ba3be7f7590bed0dd2ca11a337"
+   },
+   {
+    "tdb_minus_2457000": 1817.271205549863,
+    "count": 6,
+    "filenames_and_pixels_sha256": "8dee18e284fc0128427eb25804ea71e8b08109b37d0cc1031861c9dc6e0d9d27"
+   },
+   {
+    "tdb_minus_2457000": 1817.3962054974247,
+    "count": 6,
+    "filenames_and_pixels_sha256": "13091471e24e523e0b720c1f93ac32d1f506608438635ae35d5f008712168bf5"
+   },
+   {
+    "tdb_minus_2457000": 1817.521205444933,
+    "count": 6,
+    "filenames_and_pixels_sha256": "97451e15bda4ffee223b45f4cf1f75c844c4944c6d7dae921ae9c9237971aae0"
+   },
+   {
+    "tdb_minus_2457000": 1817.646205392496,
+    "count": 6,
+    "filenames_and_pixels_sha256": "978486887cd3696af066ea3a4a682219c30e59b2725469059d9162a221e75ce3"
+   },
+   {
+    "tdb_minus_2457000": 1817.7712053400282,
+    "count": 6,
+    "filenames_and_pixels_sha256": "4beeba8491e9d24852f5474d04c28b40999805f606026ab343f80e12cedb28b0"
+   },
+   {
+    "tdb_minus_2457000": 1817.8962052875604,
+    "count": 6,
+    "filenames_and_pixels_sha256": "534840c4662ac5ab0cb23c2b5a0380a13c05cb63609ae56f51ebc60c294e0524"
+   },
+   {
+    "tdb_minus_2457000": 1818.0212052351055,
+    "count": 6,
+    "filenames_and_pixels_sha256": "c6af1d00c7c1d2a7a254eecaad5010f7b80bbd898c8bfc225c02ff5ca0db1d65"
+   },
+   {
+    "tdb_minus_2457000": 1818.146205182619,
+    "count": 6,
+    "filenames_and_pixels_sha256": "7fd02f3b80c65fcb19afeaec99c4d926518856a53283a60915570cd965f0dff8"
+   },
+   {
+    "tdb_minus_2457000": 1818.2712051301426,
+    "count": 6,
+    "filenames_and_pixels_sha256": "4909fc78fbc607238ec711546c15aa29d925b1b7cbf12226a46a3c4f218f84e7"
+   },
+   {
+    "tdb_minus_2457000": 1818.3962050776865,
+    "count": 6,
+    "filenames_and_pixels_sha256": "bf4eb0a2fc51912000bd6aad2b7f79126d9de3f0b39bb42a4e7bb0ed46f4d5f1"
+   },
+   {
+    "tdb_minus_2457000": 1818.5212050252374,
+    "count": 6,
+    "filenames_and_pixels_sha256": "bafd8bba0206f0ac82dd3220dfb45481ec19914250ed2fd42607c9ace38bd288"
+   },
+   {
+    "tdb_minus_2457000": 1818.6462049727613,
+    "count": 6,
+    "filenames_and_pixels_sha256": "8cd01509af64168feadc09ab60e7dbe3ca51e78f205cfcc087f6cf5760b7f933"
+   },
+   {
+    "tdb_minus_2457000": 1818.7712049202946,
+    "count": 6,
+    "filenames_and_pixels_sha256": "66948d8dc6ea9350774056c149eea82a128b63cd1e57caa8096e45656ecf9810"
+   },
+   {
+    "tdb_minus_2457000": 1818.8962048678213,
+    "count": 6,
+    "filenames_and_pixels_sha256": "31c6078d6c97b9ef0d4336a1362edaa4c979ddb9bd49e94abd84194e88e5eb94"
+   },
+   {
+    "tdb_minus_2457000": 1819.0212048153726,
+    "count": 6,
+    "filenames_and_pixels_sha256": "522a5db062735230abe88acc08fe7da88f126563aae552668af04b88174b0fef"
+   },
+   {
+    "tdb_minus_2457000": 1819.146204762903,
+    "count": 6,
+    "filenames_and_pixels_sha256": "df6eba711e201bf73b1a669d5338ebe16b3f335e1b3fa5fbabf695269d145533"
+   },
+   {
+    "tdb_minus_2457000": 1819.2712047104515,
+    "count": 6,
+    "filenames_and_pixels_sha256": "5c73e112cc6a17853eba4d2e7f2b1443d44a6d385f776a243eac7bd511a5bc9b"
+   },
+   {
+    "tdb_minus_2457000": 1819.3962046579506,
+    "count": 6,
+    "filenames_and_pixels_sha256": "1ffac29669bc2542ab1aca0ae9cca25e8d1897e4f8a601528169e708cc5fb6e0"
+   },
+   {
+    "tdb_minus_2457000": 1819.521204605531,
+    "count": 6,
+    "filenames_and_pixels_sha256": "a09d263ba0f5c05252523540db778b57c64ccd43f166ed1d38ee2df69d6ceddd"
+   },
+   {
+    "tdb_minus_2457000": 1819.6462045530445,
+    "count": 6,
+    "filenames_and_pixels_sha256": "67826841ff55a775a54f4e8acd161311b3bde7f29c54b501c206ae86945c4c56"
+   },
+   {
+    "tdb_minus_2457000": 1819.771204500584,
+    "count": 6,
+    "filenames_and_pixels_sha256": "6b47e09d381f45f8e5e98142ea1699db4551ecbe8248cce63bd04c6a89f6f782"
+   },
+   {
+    "tdb_minus_2457000": 1819.896204448092,
+    "count": 6,
+    "filenames_and_pixels_sha256": "cb8d5451a584e9760bd0bf9c34168507a70f21a0d1e5cd50583d32d601f6b17c"
+   },
+   {
+    "tdb_minus_2457000": 1820.021204395637,
+    "count": 6,
+    "filenames_and_pixels_sha256": "f8819b659ca1c1eb69106fb68a2e84b6408e2f8ecfad2112618d351526eaf42e"
+   },
+   {
+    "tdb_minus_2457000": 1820.1462043431627,
+    "count": 6,
+    "filenames_and_pixels_sha256": "012aeb55de9505d116f65aad6071096926a142f996e8eba53640178ad9f0e11c"
+   },
+   {
+    "tdb_minus_2457000": 1820.2712042907285,
+    "count": 6,
+    "filenames_and_pixels_sha256": "3eea48b49b5955c727c51a83e7ca98f4e14bd27e9c6a6b7c8f654b751eed9605"
+   },
+   {
+    "tdb_minus_2457000": 1820.3962042382389,
+    "count": 6,
+    "filenames_and_pixels_sha256": "8fe3463018b137b8faf8169ec0a46b23d3c6f7300c651bec0e61028589ebd96e"
+   },
+   {
+    "tdb_minus_2457000": 1820.5212041857785,
+    "count": 6,
+    "filenames_and_pixels_sha256": "c282eaba74dd1046256031d85a2185a845d984c4647d9dfe0478212bc01aa7cf"
+   },
+   {
+    "tdb_minus_2457000": 1820.6462041333307,
+    "count": 6,
+    "filenames_and_pixels_sha256": "ebc4da838f536c88aece23f034c6b2198335d0105fd57124f26ff457f5104e24"
+   },
+   {
+    "tdb_minus_2457000": 1820.771204080871,
+    "count": 6,
+    "filenames_and_pixels_sha256": "0f5cbcf12f9b7ccde8afabc4f905b489d06b88338ce34b8b2772b05da85033a2"
+   },
+   {
+    "tdb_minus_2457000": 1820.8962040284177,
+    "count": 6,
+    "filenames_and_pixels_sha256": "abda53a69f02fb3e8dcb7ff2f01282e14a4ed8cb0a00c50d2f6ff862afb49f91"
+   },
+   {
+    "tdb_minus_2457000": 1821.0212039759247,
+    "count": 6,
+    "filenames_and_pixels_sha256": "e1282b315fe82ce297d4f74fddff97865c7d03d06b1b9eb077cee59b53515247"
+   },
+   {
+    "tdb_minus_2457000": 1821.148287255918,
+    "count": 5,
+    "filenames_and_pixels_sha256": "d481aadaa7b939c060a72c87cb5831988773f93f2e8b75064a44742a24bfe834"
+   },
+   {
+    "tdb_minus_2457000": 1821.2712038710033,
+    "count": 6,
+    "filenames_and_pixels_sha256": "0c34e1955a5da550dbaf07669383c799a92a7929533c6cec944ffb1791466379"
+   },
+   {
+    "tdb_minus_2457000": 1821.3962038185584,
+    "count": 6,
+    "filenames_and_pixels_sha256": "a42d394ee110ecfb8def96d673c44481832b23c7f50fabf5f970598e4ae2720f"
+   },
+   {
+    "tdb_minus_2457000": 1821.5212037660897,
+    "count": 6,
+    "filenames_and_pixels_sha256": "020d4c55c13827be6b10a6ffb1376c132a064701bcaf4ffc2222a0ad32cb97ee"
+   },
+   {
+    "tdb_minus_2457000": 1821.6462037135987,
+    "count": 6,
+    "filenames_and_pixels_sha256": "757cb38e20355e1f9c441d0406f51bd5fc006d8173570530a6db84ac06250990"
+   },
+   {
+    "tdb_minus_2457000": 1821.771203661155,
+    "count": 6,
+    "filenames_and_pixels_sha256": "f803a4760d4dee6e67d73e24a0e427671700f011841f4d4b807005af3b96ebc4"
+   },
+   {
+    "tdb_minus_2457000": 1821.8962036087048,
+    "count": 6,
+    "filenames_and_pixels_sha256": "e5eba595c5ff1688c41e6ca0c2ba30c2552949753a3239b2b54093a1a28156fd"
+   },
+   {
+    "tdb_minus_2457000": 1822.021203556208,
+    "count": 6,
+    "filenames_and_pixels_sha256": "a2cef95a2f1e0efb5726e7dc75c4bd3038ffe532db7462d93879601449faf6ee"
+   },
+   {
+    "tdb_minus_2457000": 1822.1462035037766,
+    "count": 6,
+    "filenames_and_pixels_sha256": "661b43168d5dab4651aa43e15018455a49a9b6744077fcf158da5a60f23a777e"
+   },
+   {
+    "tdb_minus_2457000": 1822.2712034513042,
+    "count": 6,
+    "filenames_and_pixels_sha256": "2161022cabb0deda713b4002cb842ff0b1da08a8720dafd7c42d4cb56b09fed1"
+   },
+   {
+    "tdb_minus_2457000": 1822.3962033988244,
+    "count": 6,
+    "filenames_and_pixels_sha256": "04fff18410bd13d66c46393f083565a1323313145b6a226c0f317e8775589e57"
+   },
+   {
+    "tdb_minus_2457000": 1822.5212033463729,
+    "count": 6,
+    "filenames_and_pixels_sha256": "ee9e4759845b81e45e315ec17680d8bf994a9c12c558c65a23cf479511f38c94"
+   },
+   {
+    "tdb_minus_2457000": 1822.6462032939,
+    "count": 6,
+    "filenames_and_pixels_sha256": "3afa56ec70545c8c7dea5a0e9414f7620f135a3375f65616ac6e08f3cc6c123f"
+   },
+   {
+    "tdb_minus_2457000": 1822.771203241432,
+    "count": 6,
+    "filenames_and_pixels_sha256": "09b3cf820ca5ac0a1391ae272c6614244de0849ccb9ed7d271c6a5332c940c93"
+   },
+   {
+    "tdb_minus_2457000": 1822.896203188972,
+    "count": 6,
+    "filenames_and_pixels_sha256": "7b56ba1b09ea23b9f654ac7dc1e027268714792fc4c7dc002d0179f46e31b0c0"
+   },
+   {
+    "tdb_minus_2457000": 1823.0212031365052,
+    "count": 6,
+    "filenames_and_pixels_sha256": "3a6710c7efc99e2b44a102fd26e9b9b0665ed27da6b5a909387b8d6e273553bf"
+   }
+  ]
+ },
+ "centers_in_input_order": [
+  [
+   125,
+   205
+  ],
+  [
+   125,
+   605
+  ],
+  [
+   125,
+   1405
+  ],
+  [
+   445,
+   605
+  ],
+  [
+   910,
+   1005
+  ],
+  [
+   1330,
+   205
+  ],
+  [
+   1330,
+   1805
+  ],
+  [
+   1680,
+   605
+  ],
+  [
+   2010,
+   205
+  ],
+  [
+   1910,
+   1250
+  ],
+  [
+   265,
+   395
+  ],
+  [
+   265,
+   875
+  ],
+  [
+   265,
+   1325
+  ],
+  [
+   265,
+   1805
+  ],
+  [
+   645,
+   395
+  ],
+  [
+   645,
+   875
+  ],
+  [
+   645,
+   1325
+  ],
+  [
+   645,
+   1805
+  ],
+  [
+   1100,
+   395
+  ],
+  [
+   1100,
+   875
+  ],
+  [
+   1100,
+   1325
+  ],
+  [
+   1100,
+   1805
+  ],
+  [
+   1490,
+   395
+  ],
+  [
+   1490,
+   875
+  ],
+  [
+   1490,
+   1325
+  ],
+  [
+   1490,
+   1805
+  ],
+  [
+   1850,
+   395
+  ],
+  [
+   1850,
+   875
+  ],
+  [
+   1850,
+   1325
+  ],
+  [
+   1850,
+   1805
+  ]
+ ],
+ "sites": [
+  [
+   265,
+   395
+  ],
+  [
+   265,
+   875
+  ],
+  [
+   265,
+   1325
+  ],
+  [
+   265,
+   1805
+  ],
+  [
+   645,
+   395
+  ],
+  [
+   645,
+   875
+  ],
+  [
+   645,
+   1325
+  ],
+  [
+   645,
+   1805
+  ],
+  [
+   1100,
+   395
+  ],
+  [
+   1100,
+   875
+  ],
+  [
+   1100,
+   1325
+  ],
+  [
+   1100,
+   1805
+  ],
+  [
+   1490,
+   395
+  ],
+  [
+   1490,
+   875
+  ],
+  [
+   1490,
+   1325
+  ],
+  [
+   1490,
+   1805
+  ],
+  [
+   1850,
+   395
+  ],
+  [
+   1850,
+   875
+  ],
+  [
+   1850,
+   1325
+  ],
+  [
+   1850,
+   1805
+  ]
+ ],
+ "radius_or_multiplier": {
+  "common": 0.5568412831362575,
+  "earlier": 6.268454225326333,
+  "site": 19.241162232689796
+ },
+ "rho": 0.95,
+ "velocity_unit": "pixel/day",
+ "diagnostic": {
+  "limit": {
+   "scheduled": 15,
+   "detected": 15,
+   "sites_with_detections": 6,
+   "paired": 0,
+   "methods": {
+    "raw": {
+     "valid": 15,
+     "within": 15,
+     "all_detected_within_sites": 6,
+     "median_error": 0.14486792340436003,
+     "median_paired_error": null
+    },
+    "independent": {
+     "valid": 0,
+     "within": 0,
+     "all_detected_within_sites": 0,
+     "median_error": null,
+     "median_paired_error": null,
+     "earlier_radius": {
+      "covered": 0,
+      "median": null
+     },
+     "site_radius": {
+      "covered": 0,
+      "median": null
+     }
+    },
+    "whitened": {
+     "valid": 7,
+     "within": 4,
+     "all_detected_within_sites": 0,
+     "median_error": 0.5308898586659982,
+     "median_paired_error": null,
+     "earlier_radius": {
+      "covered": 6,
+      "median": 0.7099393038194565
+     },
+     "site_radius": {
+      "covered": 7,
+      "median": 2.1791747740555407
+     }
+    },
+    "fallback": {
+     "valid": 15,
+     "within": 12,
+     "all_detected_within_sites": 4,
+     "median_error": 0.3489456080917071
+    },
+    "extended": {
+     "valid": 3,
+     "within": 0,
+     "all_detected_within_sites": 0,
+     "median_error": 1.6415261810394914,
+     "earlier_radius": {
+      "covered": 0,
+      "median": 0.1923298611519138
+     },
+     "site_radius": {
+      "covered": 0,
+      "median": 0.5903608653091859
+     }
+    }
+   }
+  },
+  "miss": {
+   "scheduled": 7,
+   "detected": 7,
+   "sites_with_detections": 3,
+   "paired": 7,
+   "methods": {
+    "raw": {
+     "valid": 7,
+     "within": 7,
+     "all_detected_within_sites": 3,
+     "median_error": 0.33822611414650444,
+     "median_paired_error": 0.33822611414650444
+    },
+    "independent": {
+     "valid": 7,
+     "within": 3,
+     "all_detected_within_sites": 0,
+     "median_error": 0.6079615617224028,
+     "median_paired_error": 0.6079615617224028,
+     "earlier_radius": {
+      "covered": 0,
+      "median": 0.1335256715426712
+     },
+     "site_radius": {
+      "covered": 0,
+      "median": 0.40986007331777824
+     }
+    },
+    "whitened": {
+     "valid": 7,
+     "within": 7,
+     "all_detected_within_sites": 3,
+     "median_error": 0.08516009980889482,
+     "median_paired_error": 0.08516009980889482,
+     "earlier_radius": {
+      "covered": 7,
+      "median": 0.7714328242408541
+     },
+     "site_radius": {
+      "covered": 7,
+      "median": 2.3679305278914455
+     }
+    },
+    "fallback": {
+     "valid": 7,
+     "within": 7,
+     "all_detected_within_sites": 3,
+     "median_error": 0.08516009980889482
+    },
+    "extended": {
+     "valid": 7,
+     "within": 3,
+     "all_detected_within_sites": 0,
+     "median_error": 0.6079615617224028,
+     "earlier_radius": {
+      "covered": 0,
+      "median": 0.1335256715426712
+     },
+     "site_radius": {
+      "covered": 0,
+      "median": 0.40986007331777824
+     }
+    }
+   }
+  }
+ },
+ "historical": [
+  {
+   "site": 0,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13959639892618597,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 11,
+    "parameters": [
+     0.18214276020521847,
+     0.24076241935531828,
+     0.09149598369385462,
+     -0.5616686519887618,
+     26.470917407564922,
+     0.8355627678834718
+    ],
+    "rank": 6,
+    "condition": 70.89593765878938,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.6079615617224028,
+    "long_axis": 0.01648509504654052,
+    "within": false,
+    "earlier_radius": 0.10333606369939312,
+    "site_radius": 0.31719238821179707
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 11,
+    "parameters": [
+     0.18214276020521847,
+     0.24076241935531828,
+     0.09149598369385462,
+     -0.5616686519887618,
+     26.470917407564922,
+     0.8355627678834718
+    ],
+    "rank": 6,
+    "condition": 70.89593765878938,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.6079615617224028,
+    "long_axis": 0.01648509504654052,
+    "within": false,
+    "earlier_radius": 0.10333606369939312,
+    "site_radius": 0.31719238821179707
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.3266461015365851,
+     -0.19236486258011914,
+     -0.1651314773762294,
+     0.007690014511115586,
+     25.47765373386524,
+     0.7738126840430425
+    ],
+    "rank": 6,
+    "condition": 121.05550055495931,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.02648643847465587,
+    "long_axis": 0.0659467389569521,
+    "within": true,
+    "earlier_radius": 0.4133841144611991,
+    "site_radius": 1.2688919029875596
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 0,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13959639892618597,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.13772962407559672,
+     0.4423609067764448,
+     0.21170338330119493,
+     -0.7756942156059237,
+     27.141246260883943,
+     1.0101380330687963
+    ],
+    "rank": 6,
+    "condition": 61.80043568114892,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.8521369519195124,
+    "long_axis": 0.023808677268794872,
+    "within": false,
+    "earlier_radius": 0.14924360362500824,
+    "site_radius": 0.4581066218746359
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.13772962407559672,
+     0.4423609067764448,
+     0.21170338330119493,
+     -0.7756942156059237,
+     27.141246260883943,
+     1.0101380330687963
+    ],
+    "rank": 6,
+    "condition": 61.80043568114892,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.8521369519195124,
+    "long_axis": 0.023808677268794872,
+    "within": false,
+    "earlier_radius": 0.14924360362500824,
+    "site_radius": 0.4581066218746359
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.34850907924366153,
+     -0.16513583341464008,
+     -0.17954938073243937,
+     -0.000724149904194727,
+     23.31299064204577,
+     0.9495421156439143
+    ],
+    "rank": 6,
+    "condition": 86.53832582039907,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03997853780409642,
+    "long_axis": 0.12306587820710993,
+    "within": true,
+    "earlier_radius": 0.7714328242408541,
+    "site_radius": 2.3679305278914455
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 0,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.35124121340358855,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 13,
+    "parameters": [
+     -0.10231879479231422,
+     -0.2062370978207428,
+     -0.025647207767675612,
+     -0.1782412881681149,
+     27.76070626027727,
+     0.9599831508839851
+    ],
+    "rank": 6,
+    "condition": 70.24295711631731,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5304034476478114,
+    "long_axis": 0.021395699307324434,
+    "within": true,
+    "earlier_radius": 0.13411796172680954,
+    "site_radius": 0.4116781214540781
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 13,
+    "parameters": [
+     -0.10231879479231422,
+     -0.2062370978207428,
+     -0.025647207767675612,
+     -0.1782412881681149,
+     27.76070626027727,
+     0.9599831508839851
+    ],
+    "rank": 6,
+    "condition": 70.24295711631731,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5304034476478114,
+    "long_axis": 0.021395699307324434,
+    "within": true,
+    "earlier_radius": 0.13411796172680954,
+    "site_radius": 0.4116781214540781
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     -0.10870206601473625,
+     -0.2203936197095876,
+     0.08359482936564827,
+     -0.14090666935810728,
+     28.787119866806382,
+     0.9815772521386621
+    ],
+    "rank": 6,
+    "condition": 94.32752031125413,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4797961339169284,
+    "long_axis": 0.1358959378784238,
+    "within": true,
+    "earlier_radius": 0.8518574659986905,
+    "site_radius": 2.6147957874822865
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 1,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4274300052742564,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     -0.22072739949469725,
+     0.14853631935187922,
+     -0.022590248610426893,
+     0.8594859211665342,
+     40.47742296321171,
+     0.9557481167423676
+    ],
+    "rank": 6,
+    "condition": 104.75292759657181,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5414480230554272,
+    "long_axis": 0.02130121186865968,
+    "within": true,
+    "earlier_radius": 0.1335256715426712,
+    "site_radius": 0.40986007331777824
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     -0.22072739949469725,
+     0.14853631935187922,
+     -0.022590248610426893,
+     0.8594859211665342,
+     40.47742296321171,
+     0.9557481167423676
+    ],
+    "rank": 6,
+    "condition": 104.75292759657181,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5414480230554272,
+    "long_axis": 0.02130121186865968,
+    "within": true,
+    "earlier_radius": 0.1335256715426712,
+    "site_radius": 0.40986007331777824
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.17675209456110738,
+     0.35510159140143793,
+     -0.17037760955499948,
+     0.5290277936179776,
+     33.992878822095356,
+     0.8632618487396903
+    ],
+    "rank": 6,
+    "condition": 128.86213501320668,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.17980762899321973,
+    "long_axis": 0.09251419862797912,
+    "within": true,
+    "earlier_radius": 0.5799210192922354,
+    "site_radius": 1.7800807046282339
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 1,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4274300052742564,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 16,
+    "parameters": [
+     -0.2303827570320476,
+     0.1127202701530847,
+     0.05230083953587999,
+     0.9778456535132125,
+     37.52956623169584,
+     1.0291167688276859
+    ],
+    "rank": 6,
+    "condition": 92.23095902634164,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.6799190722192576,
+    "long_axis": 0.026771026648291934,
+    "within": false,
+    "earlier_radius": 0.16781295510980943,
+    "site_radius": 0.5151056668754468
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 16,
+    "parameters": [
+     -0.2303827570320476,
+     0.1127202701530847,
+     0.05230083953587999,
+     0.9778456535132125,
+     37.52956623169584,
+     1.0291167688276859
+    ],
+    "rank": 6,
+    "condition": 92.23095902634164,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.6799190722192576,
+    "long_axis": 0.026771026648291934,
+    "within": false,
+    "earlier_radius": 0.16781295510980943,
+    "site_radius": 0.5151056668754468
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     -0.29377331600053863,
+     0.19616418915136102,
+     0.07635003841412674,
+     0.8173563196936593,
+     38.59609274205563,
+     1.0872471637563523
+    ],
+    "rank": 6,
+    "condition": 111.6548470471204,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5512135815826517,
+    "long_axis": 0.1439193914961052,
+    "within": true,
+    "earlier_radius": 0.9021521177301552,
+    "site_radius": 2.769176360206556
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 3,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33299546365307486,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.3671796630057558,
+     -0.468707878269197,
+     0.47417666762880467,
+     0.14358544880474436,
+     12.062063913455628,
+     0.5879478730993996
+    ],
+    "rank": 6,
+    "condition": 42.57762098043897,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -0.38511274744279284,
+     -0.3917848940637353,
+     0.6434618797210737,
+     0.18044838295403084,
+     15.665227873690595,
+     0.6586756586470514
+    ],
+    "rank": 6,
+    "condition": 54.953920904683734,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.13295183810302955,
+     -0.584090635555436,
+     0.05589126381115672,
+     0.4398860993573216,
+     15.781210309160993,
+     0.7856791730717764
+    ],
+    "rank": 6,
+    "condition": 67.24364784936674,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 6,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    -1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13858343672961687,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.27392547912804294,
+     0.9293601470794411,
+     0.22918063832495736,
+     -0.8315353881165656,
+     19.382561162671653,
+     0.5498273280406312
+    ],
+    "rank": 6,
+    "condition": 75.48852772256818,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     0.2736700704215865,
+     0.9581841543266658,
+     0.2094809965035517,
+     -0.8544332395411649,
+     22.98734029418454,
+     0.5986458109432847
+    ],
+    "rank": 6,
+    "condition": 82.92716780323308,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 17,
+    "parameters": [
+     0.22274227186707088,
+     1.1300065202806142,
+     0.022976341684249998,
+     -0.5992951945445071,
+     31.81721458977862,
+     0.8695673174959654
+    ],
+    "rank": 6,
+    "condition": 130.11719405259012,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.6189687524444523,
+    "long_axis": 0.10394664938384447,
+    "within": false,
+    "earlier_radius": 0.6515848135386747,
+    "site_radius": 2.0000543443390764
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 6,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3429192161535999,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.42470279489893825,
+     0.2883098640331666,
+     -0.6906662525302046,
+     -0.11551908499288288,
+     31.288167307144604,
+     0.8327312032295272
+    ],
+    "rank": 6,
+    "condition": 86.10599224661858,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     0.43994985702356065,
+     0.28980126527231015,
+     -0.6977497765888374,
+     -0.0988793363959841,
+     29.637072182103655,
+     0.8040979613878263
+    ],
+    "rank": 6,
+    "condition": 83.97562786091899,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 18,
+    "parameters": [
+     0.03759852554521239,
+     -0.057628240586665214,
+     -0.18067262714992638,
+     -0.12784450540744996,
+     34.248863792967576,
+     0.899648118685728
+    ],
+    "rank": 6,
+    "condition": 125.9172623746129,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5308898586659982,
+    "long_axis": 0.11325588068444375,
+    "within": true,
+    "earlier_radius": 0.7099393038194565,
+    "site_radius": 2.1791747740555407
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 6,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3429192161535999,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.5356328287661557,
+     0.08286204499114212,
+     -0.5967030461617795,
+     -1.1645629720781623,
+     28.23078245754159,
+     0.8904688206253523
+    ],
+    "rank": 6,
+    "condition": 73.19849434720983,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 67,
+    "parameters": [
+     0.5571844532640706,
+     0.07347718763390311,
+     -0.5806751116601327,
+     -1.1685295854933277,
+     28.2897401700997,
+     0.8899050536160369
+    ],
+    "rank": 6,
+    "condition": 73.4295427666243,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 1.6415261810394914,
+    "long_axis": 0.03541470401673676,
+    "within": false,
+    "earlier_radius": 0.221995451032395,
+    "site_radius": 0.681420065408723
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 33,
+    "parameters": [
+     0.15972638248737211,
+     1.1976427863096835,
+     -0.2760923636091934,
+     -0.12143830424699807,
+     28.58507306783247,
+     0.9640508940104123
+    ],
+    "rank": 6,
+    "condition": 97.19120200403822,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5792561244364409,
+    "long_axis": 0.15803621504159154,
+    "within": false,
+    "earlier_radius": 0.9906427799320455,
+    "site_radius": 3.0408004522555143
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 12,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33822611414650444,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 23,
+    "parameters": [
+     -0.2388623284659032,
+     -0.21514251220885627,
+     0.2345269530357505,
+     -0.1350274829429519,
+     25.535761308038335,
+     0.8247032056325793
+    ],
+    "rank": 6,
+    "condition": 74.63958484793228,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4933363278799472,
+    "long_axis": 0.013760762022127343,
+    "within": true,
+    "earlier_radius": 0.08625870684131427,
+    "site_radius": 0.26477305451318867
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 23,
+    "parameters": [
+     -0.2388623284659032,
+     -0.21514251220885627,
+     0.2345269530357505,
+     -0.1350274829429519,
+     25.535761308038335,
+     0.8247032056325793
+    ],
+    "rank": 6,
+    "condition": 74.63958484793228,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4933363278799472,
+    "long_axis": 0.013760762022127343,
+    "within": true,
+    "earlier_radius": 0.08625870684131427,
+    "site_radius": 0.26477305451318867
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.13771202264040036,
+     -0.5958822295562414,
+     0.039896179050266475,
+     0.37241823667017293,
+     23.950325021163135,
+     0.7635560393095085
+    ],
+    "rank": 6,
+    "condition": 105.66753256206532,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05241595781779603,
+    "long_axis": 0.08682843075992251,
+    "within": true,
+    "earlier_radius": 0.5442800436754912,
+    "site_radius": 1.6706799226615419
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 12,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33822611414650444,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.29253950439616366,
+     0.05127421446772928,
+     0.3435609693333569,
+     -0.4141902603251466,
+     23.655094980153084,
+     0.9311052115337726
+    ],
+    "rank": 6,
+    "condition": 63.25026780072223,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.7929190005385304,
+    "long_axis": 0.018995157362050753,
+    "within": false,
+    "earlier_radius": 0.11907027442688564,
+    "site_radius": 0.3654889044386905
+   },
+   "selected": "miss",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.29253950439616366,
+     0.05127421446772928,
+     0.3435609693333569,
+     -0.4141902603251466,
+     23.655094980153084,
+     0.9311052115337726
+    ],
+    "rank": 6,
+    "condition": 63.25026780072223,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.7929190005385304,
+    "long_axis": 0.018995157362050753,
+    "within": false,
+    "earlier_radius": 0.11907027442688564,
+    "site_radius": 0.3654889044386905
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 18,
+    "parameters": [
+     -0.13920106154873582,
+     -0.5915314295957995,
+     0.01765590516343566,
+     0.3965804940776422,
+     21.763653245030927,
+     0.9445100619490746
+    ],
+    "rank": 6,
+    "condition": 74.63427574115521,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08516009980889482,
+    "long_axis": 0.1577294576720897,
+    "within": true,
+    "earlier_radius": 0.9887198854030417,
+    "site_radius": 3.0348980839428563
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 15,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1437403962707392,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.4654619320059062,
+     -0.41922432439098434,
+     -0.8457948278939975,
+     -0.6430421783110355,
+     45.68856599285867,
+     0.6093537987734485
+    ],
+    "rank": 6,
+    "condition": 156.63408764836763,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -0.4643464079375595,
+     -0.41872524619530405,
+     -0.8472526891431809,
+     -0.6444503311862125,
+     46.315265615664394,
+     0.6126150629194178
+    ],
+    "rank": 6,
+    "condition": 158.08772088579198,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.32926697855526,
+     -0.327697554733698,
+     -0.04930731414188959,
+     -0.40031619071188024,
+     23.300056551452677,
+     0.6487057269694105
+    ],
+    "rank": 6,
+    "condition": 136.09884623301454,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 15,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1437403962707392,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.7539286685582931,
+     -0.3715865158660966,
+     -0.7002445090925811,
+     -0.6746598857816842,
+     38.08636841865063,
+     0.583912183770151
+    ],
+    "rank": 6,
+    "condition": 136.15976187445247,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -0.7757680163429769,
+     -0.3710136842840623,
+     -0.6848834598637744,
+     -0.6821478086072492,
+     38.931432487959235,
+     0.5883029429452945
+    ],
+    "rank": 6,
+    "condition": 138.385085820873,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.28701389930495164,
+     -0.2806094967158059,
+     -0.02909855369892158,
+     -0.45077135162713905,
+     13.733812682710354,
+     0.6239150037131862
+    ],
+    "rank": 6,
+    "condition": 83.53546222496719,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 15,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3542466186912626,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -1.8852704467773025,
+     -1.4893894317666432,
+     -1.4349422630978987,
+     -0.7493366204075673,
+     49.14977151673226,
+     0.6102668667829217
+    ],
+    "rank": 6,
+    "condition": 170.9945080744616,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -1.9520588432066717,
+     -1.5209119809998963,
+     -1.4135089585167253,
+     -0.7381786067211733,
+     49.72851510496351,
+     0.6112690098281779
+    ],
+    "rank": 6,
+    "condition": 173.02939716718947,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.836789879821819,
+     -1.3718263815621186,
+     -0.6967090198098129,
+     -0.7375112303336353,
+     47.07422610165014,
+     0.9589619038285471
+    ],
+    "rank": 6,
+    "condition": 165.59517071714112,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 15,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4558132949548024,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -2.186858126200603,
+     -1.3994269867889744,
+     -1.49543190561042,
+     -0.8313786262205295,
+     49.76056179436782,
+     0.6115601938062816
+    ],
+    "rank": 6,
+    "condition": 174.14808410345768,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -2.348001681987518,
+     -1.4528378674400708,
+     -1.454442058218434,
+     -0.7930645323597212,
+     50.31861886570722,
+     0.6131632304164201
+    ],
+    "rank": 6,
+    "condition": 175.19266578717802,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -1.5858282877182983,
+     -1.5522772608297633,
+     -1.432555844679802,
+     -0.9182912716241844,
+     42.48072536959351,
+     0.946741232527484
+    ],
+    "rank": 6,
+    "condition": 154.96060222571273,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 19,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14020375123507178,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -1.4971464315898284,
+     -0.09381928235468877,
+     1.4988946088657464,
+     -0.27805209285689403,
+     30.821916154427665,
+     0.5905604362217676
+    ],
+    "rank": 6,
+    "condition": 119.39913867589785,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -1.5977955792243996,
+     -0.1090665707595112,
+     1.4999999993407998,
+     -0.2945828392393062,
+     31.045827558515526,
+     0.5693592878306944
+    ],
+    "rank": 6,
+    "condition": 123.25340395845816,
+    "active_bounds": [
+     false,
+     false,
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.30844922258697755,
+     -0.0626672112384451,
+     -0.11761274324418361,
+     -0.07837597049335593,
+     31.299308758809374,
+     0.9681504046888858
+    ],
+    "rank": 6,
+    "condition": 112.47712332264531,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06984658056480675,
+    "long_axis": 0.17810701846694152,
+    "within": true,
+    "earlier_radius": 1.1164556924693747,
+    "site_radius": 3.426986037103099
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 19,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06608871387222921,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.059911571465820324,
+     -0.5908037309786789,
+     1.3702655104655017,
+     -0.2106020644275297,
+     60.6402126055299,
+     0.5031755409959519
+    ],
+    "rank": 6,
+    "condition": 247.19156571805976,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     0.1377989285455504,
+     -0.6149467920661913,
+     1.4999771409336868,
+     -0.18914109906121876,
+     58.11548090634932,
+     0.4687524238182707
+    ],
+    "rank": 6,
+    "condition": 260.7412339759175,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.5143316799492597,
+     -0.5511475703192287,
+     1.3472546745645528,
+     -0.22881756782165996,
+     43.482573829705345,
+     0.5887904606432638
+    ],
+    "rank": 6,
+    "condition": 212.97823127960794,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 19,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06608871387222921,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.006040144681161637,
+     -0.6120204199310159,
+     1.4199926326242251,
+     -0.18691972007295882,
+     58.49282225601201,
+     0.4943175903147588
+    ],
+    "rank": 6,
+    "condition": 251.13379861421586,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     0.13252910277159508,
+     -0.6161001817035886,
+     1.4999999999747504,
+     -0.18365148420775843,
+     53.199244299811795,
+     0.4500636136647274
+    ],
+    "rank": 6,
+    "condition": 241.79091502696429,
+    "active_bounds": [
+     false,
+     false,
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.3705827357507037,
+     -0.5598943575237233,
+     1.4388762104349808,
+     -0.2481923322103015,
+     50.480962460300844,
+     0.6260889142900774
+    ],
+    "rank": 6,
+    "condition": 239.13886516871332,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 21,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14486792340436003,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.14466190668874537,
+     0.32230940408888675,
+     0.40936511631228767,
+     -0.7260695936160635,
+     40.17663326453422,
+     0.9166422069800946
+    ],
+    "rank": 6,
+    "condition": 100.23385236388766,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 55,
+    "parameters": [
+     -0.15742690458748868,
+     0.32834677669426987,
+     0.4268758225660575,
+     -0.7342059744744771,
+     41.19196091701946,
+     0.9305567761090796
+    ],
+    "rank": 6,
+    "condition": 101.50612579507893,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.9212759935718758,
+    "long_axis": 0.03068218323663378,
+    "within": false,
+    "earlier_radius": 0.1923298611519138,
+    "site_radius": 0.5903608653091859
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     0.31564539792374935,
+     -0.03806161927546765,
+     -0.15153502298472477,
+     -0.23827511325690148,
+     28.46113164555236,
+     0.7810334817105213
+    ],
+    "rank": 6,
+    "condition": 133.13537663928219,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.22693708185953715,
+    "long_axis": 0.08245060211981331,
+    "within": true,
+    "earlier_radius": 0.5168378252386441,
+    "site_radius": 1.586445411570285
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 21,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14486792340436003,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.287870210531063,
+     0.33223078711985726,
+     0.5488785997894796,
+     -0.7118828887337557,
+     27.47523667789417,
+     0.8452395712189074
+    ],
+    "rank": 6,
+    "condition": 73.81353588064651,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     -0.29137460696889556,
+     0.3371734547898861,
+     0.553196642266081,
+     -0.7178200912092387,
+     29.15961268876548,
+     0.8704103923607245
+    ],
+    "rank": 6,
+    "condition": 76.39913717191712,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     0.29975492599016923,
+     0.11714751798476254,
+     -0.11310235069950908,
+     -0.4747803530877999,
+     28.088146373691455,
+     0.9533264989329301
+    ],
+    "rank": 6,
+    "condition": 103.40120725262834,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4643874504973557,
+    "long_axis": 0.1432864996291953,
+    "within": true,
+    "earlier_radius": 0.8981848640328493,
+    "site_radius": 2.7569987851195927
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 21,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3489456080917071,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.05401419170548627,
+     0.37349118234131634,
+     0.11993525333103616,
+     0.14569241486068085,
+     45.43727483242522,
+     0.96415587590782
+    ],
+    "rank": 6,
+    "condition": 115.74458498698345,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 120,
+    "parameters": [
+     0.05563685620953404,
+     0.37848446506976036,
+     0.12347077072779782,
+     0.14856551542357474,
+     45.66289676752766,
+     0.9669248698175719
+    ],
+    "rank": 6,
+    "condition": 116.09659080669124,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.17394938542075,
+     0.09346575530357339,
+     0.21204829450818458,
+     0.0015070372708422125,
+     39.46305822705937,
+     0.9692665202629023
+    ],
+    "rank": 6,
+    "condition": 130.40140820749417,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 25,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    -1,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4772607380311154,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     1.4448306072681196,
+     -0.9686579283041139,
+     0.7479139371873103,
+     -1.0551588873802307,
+     49.535291188756865,
+     0.8774148041764941
+    ],
+    "rank": 6,
+    "condition": 144.1171079413438,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "selected": "limit",
+   "extended": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 65,
+    "parameters": [
+     1.4485960073462614,
+     -0.9664862991634248,
+     0.7306238228385518,
+     -1.0801903422369552,
+     52.17917047261725,
+     0.9116418895712889
+    ],
+    "rank": 6,
+    "condition": 147.31802175695296,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 1.778760937908001,
+    "long_axis": 0.016870027654904893,
+    "within": false,
+    "earlier_radius": 0.10574899613476067,
+    "site_radius": 0.3245989389779884
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 26,
+    "parameters": [
+     0.8935383047813384,
+     -0.5373409139062995,
+     -0.29389841775858533,
+     -0.4718078761277207,
+     38.72796860043588,
+     0.9218331312632854
+    ],
+    "rank": 6,
+    "condition": 137.50871083089677,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.8320259904896683,
+    "long_axis": 0.10901169411083855,
+    "within": false,
+    "earlier_radius": 0.6833348145590676,
+    "site_radius": 2.0975116916469996
+   },
+   "fallback": "whitened"
+  }
+ ],
+ "boundary": [
+  {
+   "site": 18,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1454301268154141,
+    "within": true
+   },
+   "boundary": {
+    "rank": 1,
+    "fitted_flux": 8.207815950331057e-21,
+    "estimates": {
+     "seed": {
+      "independent": {
+       "background": -83.6141912789665,
+       "signal": 31.197297932860437,
+       "unconstrained_flux": -52.416893346106065
+      },
+      "whitened": {
+       "background": -22.182100879627896,
+       "signal": 32.39527567411051,
+       "unconstrained_flux": 10.213174794482612
+      }
+     },
+     "injected": {
+      "independent": {
+       "background": -53.20157131058868,
+       "signal": 29.120000000275564,
+       "unconstrained_flux": -24.08157131031312
+      },
+      "whitened": {
+       "background": -10.607393063615099,
+       "signal": 29.120000000250666,
+       "unconstrained_flux": 18.512606936635567
+      }
+     },
+     "terminal": {
+      "independent": {
+       "background": -10.61651588957986,
+       "signal": 21.99646654210396,
+       "unconstrained_flux": 11.3799506525241
+      },
+      "whitened": {
+       "background": -2.5325415783605143,
+       "signal": 20.294360761765184,
+       "unconstrained_flux": 17.76181918340467
+      }
+     }
+    }
+   }
+  },
+  {
+   "site": 18,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1454301268154141,
+    "within": true
+   },
+   "boundary": {
+    "rank": 1,
+    "fitted_flux": 6.333166188344474e-21,
+    "estimates": {
+     "seed": {
+      "independent": {
+       "background": -83.6141912789665,
+       "signal": 24.56595030197865,
+       "unconstrained_flux": -59.048240976987856
+      },
+      "whitened": {
+       "background": -22.182100879627896,
+       "signal": 22.645780274349317,
+       "unconstrained_flux": 0.46367939472142083
+      }
+     },
+     "injected": {
+      "independent": {
+       "background": -79.68259497639363,
+       "signal": 29.120002011591335,
+       "unconstrained_flux": -50.56259296480229
+      },
+      "whitened": {
+       "background": -21.774410559703018,
+       "signal": 29.120001861070847,
+       "unconstrained_flux": 7.345591301367829
+      }
+     },
+     "terminal": {
+      "independent": {
+       "background": -13.238997466280418,
+       "signal": 20.892946719341104,
+       "unconstrained_flux": 7.653949253060686
+      },
+      "whitened": {
+       "background": -3.325663004333922,
+       "signal": 18.485851114414178,
+       "unconstrained_flux": 15.160188110080256
+      }
+     }
+    }
+   }
+  },
+  {
+   "site": 18,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06855232520262394,
+    "within": true
+   },
+   "boundary": {
+    "rank": 1,
+    "fitted_flux": 7.071221692007987e-17,
+    "estimates": {
+     "seed": {
+      "independent": {
+       "background": -103.7338830085349,
+       "signal": 29.300249145207168,
+       "unconstrained_flux": -74.43363386332774
+      },
+      "whitened": {
+       "background": -88.3430054644101,
+       "signal": 30.36169869575847,
+       "unconstrained_flux": -57.98130676865163
+      }
+     },
+     "injected": {
+      "independent": {
+       "background": -82.68489200052899,
+       "signal": 29.120000000386145,
+       "unconstrained_flux": -53.56489200014285
+      },
+      "whitened": {
+       "background": -57.37195457066185,
+       "signal": 29.120000000381953,
+       "unconstrained_flux": -28.251954570279896
+      }
+     },
+     "terminal": {
+      "independent": {
+       "background": 132.69644025187344,
+       "signal": 20.122663097377913,
+       "unconstrained_flux": 152.81910334925135
+      },
+      "whitened": {
+       "background": 157.09075214064592,
+       "signal": 20.96794199254589,
+       "unconstrained_flux": 178.0586941331918
+      }
+     }
+    }
+   }
+  },
+  {
+   "site": 18,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06855232520262394,
+    "within": true
+   },
+   "boundary": {
+    "rank": 1,
+    "fitted_flux": 1.7256595847026568e-16,
+    "estimates": {
+     "seed": {
+      "independent": {
+       "background": -103.7338830085349,
+       "signal": 23.064286364652357,
+       "unconstrained_flux": -80.66959664388254
+      },
+      "whitened": {
+       "background": -88.3430054644101,
+       "signal": 21.837231755520584,
+       "unconstrained_flux": -66.5057737088895
+      }
+     },
+     "injected": {
+      "independent": {
+       "background": -110.94949033296358,
+       "signal": 29.120002424596443,
+       "unconstrained_flux": -81.82948790836713
+      },
+      "whitened": {
+       "background": -93.3956502968749,
+       "signal": 29.120002381115416,
+       "unconstrained_flux": -64.27564791575949
+      }
+     },
+     "terminal": {
+      "independent": {
+       "background": 138.6783782354351,
+       "signal": 18.00843253095226,
+       "unconstrained_flux": 156.68681076638737
+      },
+      "whitened": {
+       "background": 162.28759097526728,
+       "signal": 18.299833475560224,
+       "unconstrained_flux": 180.5874244508275
+      }
+     }
+    }
+   }
+  }
+ ],
+ "nulls": [
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 4,
+    "offset": [
+     2,
+     0
+    ],
+    "score": 1.6636535339467018,
+    "ties": 2
+   },
+   "positive_clip_count": 8,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 6,
+    "offset": [
+     1,
+     -2
+    ],
+    "score": 2.5592473529972235,
+    "ties": 2
+   },
+   "positive_clip_count": 9,
+   "fully_clipped_paths": 0,
+   "unique_paths": 175
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 2,
+    "offset": [
+     -2,
+     1
+    ],
+    "score": 3.2648369906038495,
+    "ties": 1
+   },
+   "positive_clip_count": 9,
+   "fully_clipped_paths": 0,
+   "unique_paths": 175
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 5,
+    "offset": [
+     2,
+     -2
+    ],
+    "score": 2.274854667211274,
+    "ties": 1
+   },
+   "positive_clip_count": 3,
+   "fully_clipped_paths": 0,
+   "unique_paths": 175
+  },
+  {
+   "available": false,
+   "bins": [],
+   "reason": "fewer than 12 complete bins"
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 3,
+    "offset": [
+     2,
+     0
+    ],
+    "score": 0.9156333397093873,
+    "ties": 1
+   },
+   "positive_clip_count": 2,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": false,
+   "bins": [],
+   "reason": "fewer than 12 complete bins"
+  },
+  {
+   "available": false,
+   "bins": [],
+   "reason": "fewer than 12 complete bins"
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 1,
+    "offset": [
+     -2,
+     2
+    ],
+    "score": 3.015506946620391,
+    "ties": 1
+   },
+   "positive_clip_count": 8,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 6,
+    "offset": [
+     0,
+     0
+    ],
+    "score": 4.1717422972649425,
+    "ties": 2
+   },
+   "positive_clip_count": 10,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 4,
+    "offset": [
+     -2,
+     -1
+    ],
+    "score": 3.8489865033194994,
+    "ties": 2
+   },
+   "positive_clip_count": 8,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 6,
+    "offset": [
+     2,
+     -2
+    ],
+    "score": 4.295752289882869,
+    "ties": 1
+   },
+   "positive_clip_count": 15,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 4,
+    "offset": [
+     -1,
+     0
+    ],
+    "score": 3.6070872610042666,
+    "ties": 2
+   },
+   "positive_clip_count": 6,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 6,
+    "offset": [
+     2,
+     2
+    ],
+    "score": 0.9074675313408274,
+    "ties": 2
+   },
+   "positive_clip_count": 4,
+   "fully_clipped_paths": 0,
+   "unique_paths": 150
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 6,
+    "offset": [
+     -1,
+     2
+    ],
+    "score": 2.626963426790632,
+    "ties": 1
+   },
+   "positive_clip_count": 6,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 2,
+    "offset": [
+     0,
+     0
+    ],
+    "score": 2.12502100835087,
+    "ties": 1
+   },
+   "positive_clip_count": 5,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 2,
+    "offset": [
+     2,
+     0
+    ],
+    "score": 3.1083056001709752,
+    "ties": 1
+   },
+   "positive_clip_count": 6,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 4,
+    "offset": [
+     2,
+     2
+    ],
+    "score": 3.016632463879956,
+    "ties": 1
+   },
+   "positive_clip_count": 2,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 6,
+    "offset": [
+     1,
+     0
+    ],
+    "score": 3.8424005568169646,
+    "ties": 1
+   },
+   "positive_clip_count": 11,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  },
+  {
+   "available": true,
+   "bins": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "huber": {
+    "motion": 5,
+    "offset": [
+     -2,
+     2
+    ],
+    "score": 2.0685555176981048,
+    "ties": 1
+   },
+   "positive_clip_count": 6,
+   "fully_clipped_paths": 0,
+   "unique_paths": 200
+  }
+ ],
+ "available_sites": [
+  0,
+  1,
+  2,
+  3,
+  5,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "alarms": [
+  9,
+  11
+ ],
+ "zero_flux_equal": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "validation": {
+  "scheduled": 80,
+  "detected": 59,
+  "sites_with_detections": 15,
+  "paired": 52,
+  "methods": {
+   "raw": {
+    "valid": 59,
+    "within": 58,
+    "all_detected_within_sites": 14,
+    "median_error": 0.14474462772036634,
+    "median_paired_error": 0.14456600658753316
+   },
+   "independent": {
+    "valid": 52,
+    "within": 51,
+    "all_detected_within_sites": 11,
+    "median_error": 0.1491281593948363,
+    "median_paired_error": 0.1491281593948363,
+    "earlier_radius": {
+     "covered": 38,
+     "median": 0.19276344174379842
+    },
+    "site_radius": {
+     "covered": 49,
+     "median": 0.5916917507570991
+    }
+   },
+   "whitened": {
+    "valid": 55,
+    "within": 55,
+    "all_detected_within_sites": 12,
+    "median_error": 0.07757875736590887,
+    "median_paired_error": 0.07283004940981569,
+    "earlier_radius": {
+     "covered": 55,
+     "median": 0.8168990041218035
+    },
+    "site_radius": {
+     "covered": 55,
+     "median": 2.507489996899846
+    }
+   },
+   "fallback": {
+    "valid": 59,
+    "within": 59,
+    "all_detected_within_sites": 15,
+    "median_error": 0.08407050608764967
+   }
+  }
+ },
+ "by_width": [
+  {
+   "sigma_px": 0.8,
+   "scheduled": 40,
+   "detected": 29,
+   "sites_with_detections": 15,
+   "paired": 26,
+   "methods": {
+    "raw": {
+     "valid": 29,
+     "within": 29,
+     "all_detected_within_sites": 15,
+     "median_error": 0.14474462772036634,
+     "median_paired_error": 0.14517872842050708
+    },
+    "independent": {
+     "valid": 26,
+     "within": 26,
+     "all_detected_within_sites": 13,
+     "median_error": 0.09438653481824913,
+     "median_paired_error": 0.09438653481824913,
+     "earlier_radius": {
+      "covered": 20,
+      "median": 0.16173732713490202
+     },
+     "site_radius": {
+      "covered": 25,
+      "median": 0.4964563891861652
+     }
+    },
+    "whitened": {
+     "valid": 28,
+     "within": 28,
+     "all_detected_within_sites": 14,
+     "median_error": 0.05906762683358535,
+     "median_paired_error": 0.05504765963303872,
+     "earlier_radius": {
+      "covered": 28,
+      "median": 0.5569814727091634
+     },
+     "site_radius": {
+      "covered": 28,
+      "median": 1.70966724678309
+     }
+    },
+    "fallback": {
+     "valid": 29,
+     "within": 29,
+     "all_detected_within_sites": 15,
+     "median_error": 0.05913265436647626
+    }
+   }
+  },
+  {
+   "sigma_px": 1.0,
+   "scheduled": 40,
+   "detected": 30,
+   "sites_with_detections": 15,
+   "paired": 26,
+   "methods": {
+    "raw": {
+     "valid": 30,
+     "within": 29,
+     "all_detected_within_sites": 14,
+     "median_error": 0.14456600658753316,
+     "median_paired_error": 0.14349659648939114
+    },
+    "independent": {
+     "valid": 26,
+     "within": 25,
+     "all_detected_within_sites": 11,
+     "median_error": 0.16835105410925522,
+     "median_paired_error": 0.16835105410925522,
+     "earlier_radius": {
+      "covered": 18,
+      "median": 0.2289948881661785
+     },
+     "site_radius": {
+      "covered": 24,
+      "median": 0.7029049962365668
+     }
+    },
+    "whitened": {
+     "valid": 27,
+     "within": 27,
+     "all_detected_within_sites": 12,
+     "median_error": 0.1204588691525725,
+     "median_paired_error": 0.11389589952128168,
+     "earlier_radius": {
+      "covered": 27,
+      "median": 0.8921045642786282
+     },
+     "site_radius": {
+      "covered": 27,
+      "median": 2.7383351672978864
+     }
+    },
+    "fallback": {
+     "valid": 30,
+     "within": 30,
+     "all_detected_within_sites": 15,
+     "median_error": 0.12846777059758613
+    }
+   }
+  }
+ ],
+ "plants": [
+  {
+   "site": 0,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13899853630472656,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     0.3221789265332356,
+     -0.23053584873770608,
+     -0.11146009163707815,
+     -0.08188194928470645,
+     30.414061118617504,
+     0.7863160910481093
+    ],
+    "rank": 6,
+    "condition": 85.79293258722988,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08606542580209431,
+    "long_axis": 0.01952961507101737,
+    "within": true,
+    "earlier_radius": 0.12242049811091565,
+    "site_radius": 0.3757724919234288
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3067658420895459,
+     -0.19760629154997494,
+     -0.13185679819238563,
+     -0.02462573277555433,
+     29.381750694614567,
+     0.8003667328882298
+    ],
+    "rank": 6,
+    "condition": 133.542253151235,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.025312905488252543,
+    "long_axis": 0.07432856328385448,
+    "within": true,
+    "earlier_radius": 0.46592519657911335,
+    "site_radius": 1.4301679446673943
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 0,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13899853630472656,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     0.33288185987584795,
+     -0.26178065972130693,
+     -0.09029124345131145,
+     -0.14311067949606238,
+     29.64034022404597,
+     0.9511822995190993
+    ],
+    "rank": 6,
+    "condition": 70.69556467585281,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.15084933003659237,
+    "long_axis": 0.029729739615223186,
+    "within": true,
+    "earlier_radius": 0.18635951190889746,
+    "site_radius": 0.572034743072134
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.30660570575397766,
+     -0.2145007546268694,
+     -0.1181649329320802,
+     -0.04861973243632174,
+     28.86323598830456,
+     0.9881043711981977
+    ],
+    "rank": 6,
+    "condition": 101.68672653940254,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05258184691570163,
+    "long_axis": 0.13121164435382685,
+    "within": true,
+    "earlier_radius": 0.822494186461762,
+    "site_radius": 2.524664535829978
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 0,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4331393529269063,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.14006343320070494,
+     0.23673939584717052,
+     -0.25169406649468495,
+     -0.08707289665718751,
+     29.278265691516356,
+     0.8492086667896932
+    ],
+    "rank": 6,
+    "condition": 82.3557351776031,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.449822343147454,
+    "long_axis": 0.025472316870268786,
+    "within": true,
+    "earlier_radius": 0.1596720523142876,
+    "site_radius": 0.4901169813433229
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     -0.16381531955992032,
+     0.32956644005774827,
+     -0.2938973921196935,
+     0.19721940283884798,
+     27.079836328322273,
+     0.7948544115346896
+    ],
+    "rank": 6,
+    "condition": 113.57829700338176,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.17479236585915814,
+    "long_axis": 0.10158467624259107,
+    "within": true,
+    "earlier_radius": 0.6367788930212775,
+    "site_radius": 1.9546072359389637
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 0,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4331393529269063,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.15982532880524394,
+     0.17318698423342255,
+     -0.2372026394051898,
+     -0.31665349706355406,
+     28.493758096063793,
+     1.0052275327630897
+    ],
+    "rank": 6,
+    "condition": 70.19997858768647,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.6791647065954525,
+    "long_axis": 0.03713373372868069,
+    "within": false,
+    "earlier_radius": 0.23277111009369142,
+    "site_radius": 0.71449619497905
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.15976607530056347,
+     0.14456717048111706,
+     -0.27648547465568707,
+     -0.06542458774545565,
+     27.70059206776697,
+     1.0031702887250735
+    ],
+    "rank": 6,
+    "condition": 88.57542762541273,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4297484752201645,
+    "long_axis": 0.17617239723820122,
+    "within": true,
+    "earlier_radius": 1.1043286078536716,
+    "site_radius": 3.3897616761821014
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 1,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13750893528815267,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.30321499649978895,
+     -0.20025837675749802,
+     -0.09426372161900999,
+     0.08101765735403658,
+     30.386222700477802,
+     0.7976530598187164
+    ],
+    "rank": 6,
+    "condition": 85.10257645725287,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.09213114456633957,
+    "long_axis": 0.031772964182143454,
+    "within": true,
+    "earlier_radius": 0.19916737157869938,
+    "site_radius": 0.6113487584420643
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3085732759991963,
+     -0.2061462856189415,
+     -0.1271676686108445,
+     0.04121228010895433,
+     28.958998839534573,
+     0.7908660862912796
+    ],
+    "rank": 6,
+    "condition": 133.2801642809069,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.042813517386223174,
+    "long_axis": 0.09057660237728661,
+    "within": true,
+    "earlier_radius": 0.5677752858876054,
+    "site_radius": 1.742799100827208
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 1,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13750893528815267,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.3013976539867528,
+     -0.2269666374851321,
+     -0.04879042546640372,
+     0.12362866398695056,
+     30.81351033823427,
+     0.9964983359238012
+    ],
+    "rank": 6,
+    "condition": 70.82481633915391,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.1524386961132644,
+    "long_axis": 0.049658008542822756,
+    "within": true,
+    "earlier_radius": 0.31127895347154844,
+    "site_radius": 0.9554777985247485
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3141056444121819,
+     -0.22446825390229877,
+     -0.11365508985114357,
+     0.07999646137290072,
+     29.09260941642576,
+     0.9891838030268433
+    ],
+    "rank": 6,
+    "condition": 102.09735986963544,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08379685274727484,
+    "long_axis": 0.16146893981405058,
+    "within": true,
+    "earlier_radius": 1.0121606580363487,
+    "site_radius": 3.1068500665025716
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 1,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06481841108439684,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     -0.18454076679977735,
+     0.36721353745442475,
+     0.024936250465982458,
+     -0.03889139467360829,
+     30.532989331171393,
+     0.7837015586771204
+    ],
+    "rank": 6,
+    "condition": 91.35422925009837,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05581549822564476,
+    "long_axis": 0.0335051487085412,
+    "within": true,
+    "earlier_radius": 0.21002549099224224,
+    "site_radius": 0.6446780019314383
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.14737260949704814,
+     0.38972048649418756,
+     0.0677942072926232,
+     -0.05084870404001419,
+     29.925888357478573,
+     0.7872795136858884
+    ],
+    "rank": 6,
+    "condition": 126.34163468706501,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05109271996538298,
+    "long_axis": 0.1148857692697007,
+    "within": true,
+    "earlier_radius": 0.7201561858085216,
+    "site_radius": 2.210535724745679
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 1,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06481841108439684,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     -0.2039479205450366,
+     0.30069097482956325,
+     0.026074817276305815,
+     -0.07522323718045172,
+     30.317170075923098,
+     0.9615147999473819
+    ],
+    "rank": 6,
+    "condition": 77.31615338893145,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08475418784310551,
+    "long_axis": 0.051386915318018284,
+    "within": true,
+    "earlier_radius": 0.3221165264517182,
+    "site_radius": 0.9887439742714821
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.15147771177895977,
+     0.3289214009639713,
+     0.0755212311408032,
+     -0.09559063753007113,
+     29.588443844391843,
+     0.9671179683914478
+    ],
+    "rank": 6,
+    "condition": 98.26290694275107,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.09634426040885809,
+    "long_axis": 0.19060898827006478,
+    "within": true,
+    "earlier_radius": 1.194823717906665,
+    "site_radius": 3.6675384663131827
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 2,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13656749044642283,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.13694163618967087,
+     0.15195130852516622,
+     -0.37386311141817175,
+     0.41788115728906333,
+     45.26675491084486,
+     1.016606057294735
+    ],
+    "rank": 6,
+    "condition": 101.35015919027099,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4807954896451902,
+    "long_axis": 0.05125675047482856,
+    "within": true,
+    "earlier_radius": 0.3213005940904366,
+    "site_radius": 0.9862394514066761
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.3016906126707629,
+     -0.06616068872531052,
+     -0.1577694126598616,
+     0.15384937296810083,
+     35.48068857822085,
+     0.864448781221603
+    ],
+    "rank": 6,
+    "condition": 146.9475896645437,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.15557634273543067,
+    "long_axis": 0.12222473889904893,
+    "within": true,
+    "earlier_radius": 0.7661601809911511,
+    "site_radius": 2.3517460300047515
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 2,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13656749044642283,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 23,
+    "parameters": [
+     0.05670377308728503,
+     0.22632430776488285,
+     -0.4381631561707911,
+     0.4138294917530461,
+     45.46757112293401,
+     1.1476650666647
+    ],
+    "rank": 6,
+    "condition": 91.63537855031576,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.5122919352270761,
+    "long_axis": 0.06563329298230701,
+    "within": true,
+    "earlier_radius": 0.41141929271702354,
+    "site_radius": 1.2628608381382298
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.27126272268851254,
+     0.0618890167806606,
+     -0.17996575618435018,
+     0.2716364589017893,
+     40.67768885640388,
+     1.1169767754079298
+    ],
+    "rank": 6,
+    "condition": 123.51741903637254,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.275353458266856,
+    "long_axis": 0.2036762352933805,
+    "within": true,
+    "earlier_radius": 1.2767351577233514,
+    "site_radius": 3.9189674862234334
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 2,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3336484975059312,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 17,
+    "parameters": [
+     -0.30203578377181917,
+     0.6193624541297761,
+     -0.11541125826421414,
+     0.3013907258172091,
+     44.43392613516626,
+     1.0208303856535224
+    ],
+    "rank": 6,
+    "condition": 107.05550289350975,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.2053336151710943,
+    "long_axis": 0.05924436582584178,
+    "within": true,
+    "earlier_radius": 0.3713705952877769,
+    "site_radius": 1.1399304542278448
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.20706476923242886,
+     0.5447250200087739,
+     0.004280020375574266,
+     0.3195976219804589,
+     39.219532182340764,
+     0.9213240249124646
+    ],
+    "rank": 6,
+    "condition": 138.40314904412503,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.0846706433043776,
+    "long_axis": 0.16930319287679882,
+    "within": true,
+    "earlier_radius": 1.0612693147498087,
+    "site_radius": 3.2575902006548576
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 2,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.064374638297633,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 15,
+    "parameters": [
+     -0.4986508343525532,
+     -0.30537225067725404,
+     -0.33446284606213195,
+     -0.08783339568991394,
+     51.11027782942892,
+     1.295042427942995
+    ],
+    "rank": 6,
+    "condition": 101.90380083417278,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4084222894719002,
+    "long_axis": 0.08116799775487221,
+    "within": true,
+    "earlier_radius": 0.508797878487807,
+    "site_radius": 1.5617666129040972
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.3113144169977857,
+     -0.33168585919287275,
+     -0.06604873166970805,
+     -0.028167963418832757,
+     48.10867490073032,
+     1.2255666165309165
+    ],
+    "rank": 6,
+    "condition": 123.29607277600945,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.13345781112256214,
+    "long_axis": 0.26408068489703845,
+    "within": true,
+    "earlier_radius": 1.6553776850699127,
+    "site_radius": 5.081219300623751
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 3,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13602624917069095,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 2,
+    "evaluations": 2,
+    "parameters": [
+     1.022169498688527,
+     -1.4155915992840713,
+     -0.6613407119952445,
+     0.5977462541547593,
+     1.4287632226687024e-20,
+     1.0510859116137934
+    ],
+    "rank": 1,
+    "condition": null,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 11,
+    "parameters": [
+     0.29178147134365934,
+     -0.5310199959831939,
+     -0.2011599648496711,
+     0.06754510824109,
+     14.61664015192412,
+     0.6291542789543878
+    ],
+    "rank": 6,
+    "condition": 81.43611862213152,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.09396452982768562,
+    "long_axis": 0.6187898060090498,
+    "within": true,
+    "earlier_radius": 3.87885557406629,
+    "site_radius": 11.906235045354773
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 3,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    -1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13602624917069095,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 28,
+    "parameters": [
+     0.44648768203782474,
+     -0.2307041578863037,
+     -0.20859904453021003,
+     0.3119653200863818,
+     8.948897685016359,
+     0.510120620747071
+    ],
+    "rank": 6,
+    "condition": 37.464929357249815,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.32047241700055235,
+    "long_axis": 0.4488348238239026,
+    "within": true,
+    "earlier_radius": 2.8135005478725423,
+    "site_radius": 8.636103660876453
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     0.2770234675243875,
+     0.06637625819404398,
+     -0.2506866012303435,
+     0.24750085001893563,
+     11.068347440477027,
+     0.7308354451596418
+    ],
+    "rank": 6,
+    "condition": 56.946707159421,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.2729352553450409,
+    "long_axis": 1.3873172927273476,
+    "within": true,
+    "earlier_radius": 8.696334945465031,
+    "site_radius": 26.693597097582895
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 3,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "below_threshold"
+  },
+  {
+   "site": 3,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3309187091999235,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 2,
+    "evaluations": 2,
+    "parameters": [
+     0.8054559161354741,
+     1.3667102529519843,
+     -0.6662389590061044,
+     -0.6094544777934541,
+     3.7155569275028945e-16,
+     1.2352747529935457
+    ],
+    "rank": 1,
+    "condition": null,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 1,
+    "evaluations": 1,
+    "parameters": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1e-10,
+     0.9
+    ],
+    "rank": 6,
+    "condition": 12823667476.319588,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 4,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 4,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 4,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 4,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 5,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1383176338521746,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 4,
+    "parameters": [
+     0.31468469828579143,
+     -0.19150079083075305,
+     -0.22500386409603776,
+     0.1551463585673088,
+     29.048477644524283,
+     0.8110005670190078
+    ],
+    "rank": 6,
+    "condition": 79.97086440011307,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.18090792835395986,
+    "long_axis": 0.6745739554606586,
+    "within": true,
+    "earlier_radius": 4.2285359614024625,
+    "site_radius": 12.979586914965791
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 4,
+    "parameters": [
+     0.3128012793243332,
+     -0.18472354526391052,
+     -0.15727578214843074,
+     0.05567048065726672,
+     30.249316517139807,
+     0.8121943974976258
+    ],
+    "rank": 6,
+    "condition": 134.98906859481727,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06225675866995282,
+    "long_axis": 4.098449575351496,
+    "within": true,
+    "earlier_radius": 25.690943557898997,
+    "site_radius": 78.85893318183673
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 5,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    1,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1383176338521746,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.6731655955051808,
+     -0.25369312555232054,
+     -0.3045841602890317,
+     0.2449803075219832,
+     27.917337592606952,
+     0.9779636012001275
+    ],
+    "rank": 6,
+    "condition": 64.75477574132671,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.2990979860351371,
+    "long_axis": 1.031203463948078,
+    "within": true,
+    "earlier_radius": 6.464051710756481,
+    "site_radius": 19.841553144736654
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 4,
+    "parameters": [
+     -0.68244117280986,
+     -0.20625775555180062,
+     -0.1817932268149655,
+     0.10870700588246371,
+     30.276560956359575,
+     1.0131633683329335
+    ],
+    "rank": 6,
+    "condition": 103.44448007526896,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.1204588691525725,
+    "long_axis": 7.228672369316739,
+    "within": true,
+    "earlier_radius": 45.31260185694323,
+    "site_radius": 139.0880577849855
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 5,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33904300247348673,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.14641799638544992,
+     -0.6211177128469507,
+     0.01563343690337895,
+     0.4697821021465892,
+     25.082530565897915,
+     0.7572674487924377
+    ],
+    "rank": 6,
+    "condition": 77.50339171989954,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.15335512332665752,
+    "long_axis": 0.6585014619744306,
+    "within": true,
+    "earlier_radius": 4.127786271697187,
+    "site_radius": 12.67033346031343
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 4,
+    "parameters": [
+     -0.15278697316618461,
+     -0.5997071189672091,
+     0.04221110047689653,
+     0.3984817623555945,
+     27.033865358473275,
+     0.777665529005237
+    ],
+    "rank": 6,
+    "condition": 116.72156070947881,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.07757875736590887,
+    "long_axis": 4.858175648373535,
+    "within": true,
+    "earlier_radius": 30.453251670424585,
+    "site_radius": 93.47694580525813
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 5,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33904300247348673,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.15471500358018186,
+     -0.7245337796267194,
+     -0.032888390795626665,
+     0.6221087731861261,
+     22.893595553499093,
+     0.9091300198827461
+    ],
+    "rank": 6,
+    "condition": 60.49380428524571,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.3127214794193126,
+    "long_axis": 1.0373461292776878,
+    "within": true,
+    "earlier_radius": 6.502556727196638,
+    "site_radius": 19.959745164884794
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 4,
+    "parameters": [
+     -0.16275565761468333,
+     -0.6758553440166053,
+     0.01015312574498875,
+     0.49321620809383826,
+     24.622098361070602,
+     0.9328722893307952
+    ],
+    "rank": 6,
+    "condition": 85.76981531603963,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.1770393426284696,
+    "long_axis": 8.164220406629095,
+    "within": true,
+    "earlier_radius": 51.17704190442962,
+    "site_radius": 157.08908934738707
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 6,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 6,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 6,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 6,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 7,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 7,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 7,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 7,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "unavailable"
+  },
+  {
+   "site": 8,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14165210492644936,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.2852101911172432,
+     -0.15347874614082868,
+     -0.10867577544882,
+     -0.01516730890691352,
+     31.27697712946622,
+     0.7937321874925923
+    ],
+    "rank": 6,
+    "condition": 88.12657775107421,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03394180604948205,
+    "long_axis": 0.024141968428840362,
+    "within": true,
+    "earlier_radius": 0.1513328240054593,
+    "site_radius": 0.4645195311557926
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.30741497751623464,
+     -0.1821859983539853,
+     -0.1435255586087673,
+     -0.008784109315502128,
+     30.194395359651327,
+     0.8106643101281129
+    ],
+    "rank": 6,
+    "condition": 135.20819256900498,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.0030264677631733823,
+    "long_axis": 0.07477973350864159,
+    "within": true,
+    "earlier_radius": 0.4687533364810215,
+    "site_radius": 1.4388489841570822
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 8,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14165210492644936,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     0.2635861769044321,
+     -0.1114195492395453,
+     -0.07812675157936937,
+     -0.02656930132594769,
+     30.113662532509995,
+     0.9456365386649486
+    ],
+    "rank": 6,
+    "condition": 72.32419585294993,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06646607824384049,
+    "long_axis": 0.03592890019499836,
+    "within": true,
+    "earlier_radius": 0.22521866623866557,
+    "site_radius": 0.6913137974940834
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.304844359500526,
+     -0.16809134057401978,
+     -0.12998612689393813,
+     -0.0034736708482836845,
+     29.81745608819661,
+     0.9989428733634106
+    ],
+    "rank": 6,
+    "condition": 103.63017212900787,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.011914974914508408,
+    "long_axis": 0.13031905071928257,
+    "within": true,
+    "earlier_radius": 0.8168990041218035,
+    "site_radius": 2.507489996899846
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 8,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.44485033094838194,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 22,
+    "parameters": [
+     -0.15803620943440383,
+     -0.5705352551908409,
+     -0.1724282843130434,
+     0.3063603115320117,
+     34.2729418092308,
+     0.7856556153638701
+    ],
+    "rank": 6,
+    "condition": 102.79128914972169,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.10707621880845623,
+    "long_axis": 0.011973317594855794,
+    "within": true,
+    "earlier_radius": 0.07505419326864793,
+    "site_radius": 0.23038054630613952
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     -0.1595880845405847,
+     -0.5486118250321257,
+     -0.23253856037628598,
+     0.3079058537811333,
+     32.58126626819108,
+     0.8090464150927276
+    ],
+    "rank": 6,
+    "condition": 133.53710914353064,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05900259930069445,
+    "long_axis": 0.07438976073227886,
+    "within": true,
+    "earlier_radius": 0.46630880998326835,
+    "site_radius": 1.4313454547007545
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 8,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.44485033094838194,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 26,
+    "parameters": [
+     -0.15631800429362364,
+     -0.5476987820055736,
+     -0.11609148200014241,
+     0.2696181818693474,
+     33.8124279553375,
+     0.934777148315031
+    ],
+    "rank": 6,
+    "condition": 88.98330630235652,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.17411639472749635,
+    "long_axis": 0.017317158285309477,
+    "within": true,
+    "earlier_radius": 0.1085518140241931,
+    "site_radius": 0.33320225197680786
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 12,
+    "parameters": [
+     -0.19070219248696774,
+     -0.5093853944791545,
+     -0.17198633845298616,
+     0.2675741979345422,
+     33.72240395286324,
+     1.0006042656711482
+    ],
+    "rank": 6,
+    "condition": 107.59137841207428,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.1298150395289697,
+    "long_axis": 0.1202632295372335,
+    "within": true,
+    "earlier_radius": 0.7538645493440619,
+    "site_radius": 2.314004310153121
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 9,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 9,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 9,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 9,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 10,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13927781022844332,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.2999722567338306,
+     -0.26273443205901165,
+     -0.12571694358631144,
+     -0.10420618820410525,
+     29.468373534019964,
+     0.7930689095592862
+    ],
+    "rank": 6,
+    "condition": 82.51998411041097,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.09664192507015867,
+    "long_axis": 0.06285699801006758,
+    "within": true,
+    "earlier_radius": 0.39401621476753707,
+    "site_radius": 1.20944169617157
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.32414522490626196,
+     -0.24784989500235283,
+     -0.1365858355115099,
+     -0.0763059337097422,
+     29.095553586454493,
+     0.8001924438634025
+    ],
+    "rank": 6,
+    "condition": 131.50762683432296,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06786544243757237,
+    "long_axis": 0.19311027609102666,
+    "within": true,
+    "earlier_radius": 1.2105029261167308,
+    "site_radius": 3.7156661510669613
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 10,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.13927781022844332,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.2797620382806939,
+     -0.296958646282698,
+     -0.12058853043599103,
+     -0.17002182115465514,
+     28.96837745313138,
+     0.9725124660461028
+    ],
+    "rank": 6,
+    "condition": 67.92820967799649,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.16258571349101408,
+    "long_axis": 0.09771658675528072,
+    "within": true,
+    "earlier_radius": 0.6125319511306067,
+    "site_radius": 1.8801806985830634
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3332837216950172,
+     -0.2921786591596296,
+     -0.13450120786999148,
+     -0.1355243195873434,
+     28.708224923194972,
+     0.9917221939335651
+    ],
+    "rank": 6,
+    "condition": 100.3150853859653,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.1271205016662026,
+    "long_axis": 0.34197424490070033,
+    "within": true,
+    "earlier_radius": 2.143649900400577,
+    "site_radius": 6.579981925535966
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 10,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33604135879342756,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.14752430272164513,
+     0.43816271540793217,
+     0.049900960127194985,
+     0.3397219082977644,
+     30.244232887153874,
+     0.816252838691418
+    ],
+    "rank": 6,
+    "condition": 87.90507226978598,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.019881191205498396,
+    "long_axis": 0.06365274546747368,
+    "within": true,
+    "earlier_radius": 0.399004321279207,
+    "site_radius": 1.2247528020957712
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.14754385640258605,
+     0.4371482331395276,
+     0.06652256397184014,
+     0.32093090133535374,
+     29.684024071637985,
+     0.803196704242599
+    ],
+    "rank": 6,
+    "condition": 122.72263716561648,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.008400814532019713,
+    "long_axis": 0.20363776348615512,
+    "within": true,
+    "earlier_radius": 1.2764939989607935,
+    "site_radius": 3.9182272439392247
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 10,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33604135879342756,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.15757350602789513,
+     0.4441523048915275,
+     0.053649581934401246,
+     0.32752887044261786,
+     30.14042545186318,
+     1.0088589624099689
+    ],
+    "rank": 6,
+    "condition": 74.21849240074539,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.01331934416332558,
+    "long_axis": 0.09839521675297283,
+    "within": true,
+    "earlier_radius": 0.6167859122070729,
+    "site_radius": 1.893238328464627
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.15320651640569855,
+     0.44078037061954944,
+     0.08481455977359455,
+     0.3019020296486067,
+     29.417444976404372,
+     0.9925410566696412
+    ],
+    "rank": 6,
+    "condition": 94.84764023424974,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.032785199463941414,
+    "long_axis": 0.3403348843363666,
+    "within": true,
+    "earlier_radius": 2.133373643744246,
+    "site_radius": 6.548438722959747
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 11,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 11,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 11,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 11,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "unplanted_alarm"
+  },
+  {
+   "site": 12,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14409659188034005,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.24509190652681612,
+     -0.043013602630048595,
+     0.008489097584653672,
+     0.36599491530818334,
+     47.41956933405542,
+     0.8530104812522586
+    ],
+    "rank": 6,
+    "condition": 124.98065090547557,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.320454330709962,
+     -0.06634617467137363,
+     -0.09598152000036607,
+     0.20052584456612696,
+     38.19617233079244,
+     0.8583505656177935
+    ],
+    "rank": 6,
+    "condition": 159.7053152577159,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.21522994619276523,
+    "long_axis": 0.062045183573218914,
+    "within": true,
+    "earlier_radius": 0.3889273931306921,
+    "site_radius": 1.193821442889325
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 12,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14409659188034005,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.17171691296811467,
+     -0.08568289113457377,
+     0.11605558169160503,
+     0.40236410376414977,
+     42.51667171464303,
+     0.9043301518353551
+    ],
+    "rank": 6,
+    "condition": 106.59212803784507,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     0.31891118832761023,
+     -0.0693670692068009,
+     -0.04681070244545967,
+     0.19902192113174877,
+     36.227184502849795,
+     0.9972318811032749
+    ],
+    "rank": 6,
+    "condition": 125.84532031935866,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 12,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.45375606103301125,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.33314268986887124,
+     0.11702610598060224,
+     -0.5429111741151679,
+     0.3836582899029304,
+     49.17786838578234,
+     0.8441295569420644
+    ],
+    "rank": 6,
+    "condition": 136.31797212001848,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 0,
+    "evaluations": 40,
+    "parameters": [
+     -0.1890976685556018,
+     0.16929496972566374,
+     -0.23531725455472205,
+     0.32486496423686945,
+     46.34079973457351,
+     0.8712469240718557
+    ],
+    "rank": 6,
+    "condition": 174.34997173227234,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 12,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.45375606103301125,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 27,
+    "parameters": [
+     -0.404426703616922,
+     -0.014932435684033669,
+     -0.6017803426550108,
+     0.4196742534427135,
+     46.383998990289975,
+     0.910575883144989
+    ],
+    "rank": 6,
+    "condition": 120.48005997763305,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.3240659128117026,
+    "long_axis": 0.02101274051841312,
+    "within": true,
+    "earlier_radius": 0.13171740208833255,
+    "site_radius": 0.4043095492682011
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 20,
+    "parameters": [
+     -0.23587426972376999,
+     0.009165463124290339,
+     -0.19374590670296624,
+     0.3426072408359533,
+     44.19778527661213,
+     0.9940343985667836
+    ],
+    "rank": 6,
+    "condition": 142.3795818815864,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.09145276223461078,
+    "long_axis": 0.09685532168292031,
+    "within": true,
+    "earlier_radius": 0.607133150448643,
+    "site_radius": 1.8636089576004273
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 13,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1426058075240823,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.3028228673935889,
+     0.05878610837789194,
+     -0.09614227479112779,
+     -0.1641918978050364,
+     33.82592635320601,
+     0.8727804082340941
+    ],
+    "rank": 6,
+    "condition": 87.19053203041432,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.16007514193776567,
+    "long_axis": 0.026131259169718028,
+    "within": true,
+    "earlier_radius": 0.16380260195551646,
+    "site_radius": 0.5027957970290075
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.30737469904200937,
+     -0.10624799748341084,
+     -0.140227711471588,
+     -0.08015022658514374,
+     30.58791609328463,
+     0.816486244640557
+    ],
+    "rank": 6,
+    "condition": 135.79248897256463,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.0692951617746225,
+    "long_axis": 0.07828811849372766,
+    "within": true,
+    "earlier_radius": 0.4907454871648558,
+    "site_radius": 1.506354388829856
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 13,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1426058075240823,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     0.278504189086486,
+     0.23189312409225918,
+     0.01404002145324739,
+     -0.28384165397718264,
+     35.75405742030166,
+     1.0857822922199423
+    ],
+    "rank": 6,
+    "condition": 76.54507132170889,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.3145064530099968,
+    "long_axis": 0.03907759354777535,
+    "within": true,
+    "earlier_radius": 0.24495610639013743,
+    "site_radius": 0.7518983171158574
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.29837840006009486,
+     -0.006290760593827,
+     -0.11732517967343468,
+     -0.14142976300626928,
+     32.67119066439883,
+     1.043802144402132
+    ],
+    "rank": 6,
+    "condition": 107.50887678844192,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.13289376304323644,
+    "long_axis": 0.13828406745925276,
+    "within": true,
+    "earlier_radius": 0.8668273469602646,
+    "site_radius": 2.660746176179702
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 13,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.44096076198383105,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.035888634704220816,
+     -0.31576067542339664,
+     -0.276466523356455,
+     0.047716508924007535,
+     37.82134646073147,
+     0.8700048540731128
+    ],
+    "rank": 6,
+    "condition": 104.05092934665659,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.29303166471552183,
+    "long_axis": 0.015831259614895187,
+    "within": true,
+    "earlier_radius": 0.09923752622522787,
+    "site_radius": 0.3046118345980285
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.08453066295690105,
+     -0.433599802983768,
+     -0.2852295795245952,
+     0.18952625365719347,
+     34.85349672865541,
+     0.8473734274319876
+    ],
+    "rank": 6,
+    "condition": 135.31432085158744,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.15129512782684848,
+    "long_axis": 0.08713275073844656,
+    "within": true,
+    "earlier_radius": 0.5461876595307215,
+    "site_radius": 1.676535392738972
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 13,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.44096076198383105,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.026959514587251033,
+     -0.21208112868304102,
+     -0.25077344228148113,
+     -0.09301905515696664,
+     37.750171286396366,
+     1.0107063640078224
+    ],
+    "rank": 6,
+    "condition": 92.85621519159601,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.43472463079429285,
+    "long_axis": 0.02175719252416301,
+    "within": true,
+    "earlier_radius": 0.13638396540932812,
+    "site_radius": 0.41863367108528604
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.01878881479541964,
+     -0.31249874993169907,
+     -0.27669289619691273,
+     0.051306084974574145,
+     36.56772367547504,
+     1.043573818215986
+    ],
+    "rank": 6,
+    "condition": 111.6333569134754,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.28943973351113605,
+    "long_axis": 0.1375146478746483,
+    "within": true,
+    "earlier_radius": 0.8620042755141019,
+    "site_radius": 2.6459416491273187
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 14,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1417288248412377,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.33024541546243036,
+     -0.10781162562718127,
+     -0.1537249111154829,
+     -0.08044357643442558,
+     27.94694060167306,
+     0.811064907042755
+    ],
+    "rank": 6,
+    "condition": 77.33071327163599,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06925672500552037,
+    "long_axis": 0.015271463443730192,
+    "within": true,
+    "earlier_radius": 0.09572846955076715,
+    "site_radius": 0.29384070565140424
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3131349100065794,
+     -0.18293961359506658,
+     -0.1447824786255234,
+     -0.012387606929959197,
+     28.641458700303872,
+     0.799881775542565
+    ],
+    "rank": 6,
+    "condition": 130.08844506202027,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.0035914997030856554,
+    "long_axis": 0.06422491100080621,
+    "within": true,
+    "earlier_radius": 0.4025909147342114,
+    "site_radius": 1.2357619319465758
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 14,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1417288248412377,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.338913696814179,
+     -0.03535575048161212,
+     -0.14693418868881195,
+     -0.15962547351167722,
+     27.659172854461588,
+     1.01189567593234
+    ],
+    "rank": 6,
+    "condition": 62.622532526693554,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.14740698875308025,
+    "long_axis": 0.024292628043895655,
+    "within": true,
+    "earlier_radius": 0.15227722690603868,
+    "site_radius": 0.46741839725098605
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3279660622956976,
+     -0.17092964469367686,
+     -0.14739327951664963,
+     -0.016539685913298897,
+     28.396529355454582,
+     0.9993507685080912
+    ],
+    "rank": 6,
+    "condition": 98.44607118182824,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.007495401027069342,
+    "long_axis": 0.1151067427418946,
+    "within": true,
+    "earlier_radius": 0.7215413479039804,
+    "site_radius": 2.2147875111732827
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 14,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3385622148959655,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.1832154067007105,
+     -0.31685283023429944,
+     0.1524008650797434,
+     -0.025186526737454248,
+     29.94254996274378,
+     0.8156242389030447
+    ],
+    "rank": 6,
+    "condition": 87.17450701809629,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.37150380946340206,
+    "long_axis": 0.015053127546036618,
+    "within": true,
+    "earlier_radius": 0.09435984097032946,
+    "site_radius": 0.2896396692226622
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.14273665175150876,
+     -0.43786353836571423,
+     0.06824689232930176,
+     0.164580164100473,
+     28.68757466375988,
+     0.8168708944837381
+    ],
+    "rank": 6,
+    "condition": 115.76139067435903,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.16959323894067455,
+    "long_axis": 0.08469708131606396,
+    "within": true,
+    "earlier_radius": 0.5309197772484892,
+    "site_radius": 1.6296702822377065
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 14,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3385622148959655,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.21004418685650633,
+     -0.22693488240863538,
+     0.2076894248292914,
+     -0.13053110337771962,
+     28.58253951752841,
+     0.9496765490634324
+    ],
+    "rank": 6,
+    "condition": 74.56896893411181,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.48824352279947003,
+    "long_axis": 0.021876213770721728,
+    "within": true,
+    "earlier_radius": 0.13713004464522272,
+    "site_radius": 0.4209237781994593
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.19054220706488773,
+     -0.28802560661406434,
+     0.16148168745694685,
+     -0.014427188632259507,
+     29.011720497204045,
+     1.0109002682661283
+    ],
+    "rank": 6,
+    "condition": 91.32009606171464,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.36363009815852615,
+    "long_axis": 0.1423165157167891,
+    "within": true,
+    "earlier_radius": 0.8921045642786282,
+    "site_radius": 2.7383351672978864
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 15,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14132784053882333,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.2984800985299647,
+     -0.13481788514561824,
+     -0.09923487144035614,
+     -0.055793232714630124,
+     34.14034526644524,
+     0.8152475355689539
+    ],
+    "rank": 6,
+    "condition": 94.15248195814767,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05888869163719997,
+    "long_axis": 0.07204151839201009,
+    "within": true,
+    "earlier_radius": 0.45158896036332036,
+    "site_radius": 1.3861625428699718
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.29309271127235625,
+     -0.14779839469733416,
+     -0.1108028186416719,
+     -0.06497183777575942,
+     31.45745043852708,
+     0.8165204495687742
+    ],
+    "rank": 6,
+    "condition": 139.13773336442094,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05913265436647626,
+    "long_axis": 0.17461602286499334,
+    "within": true,
+    "earlier_radius": 1.0945725463377471,
+    "site_radius": 3.3598152243724075
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 15,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14132784053882333,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 10,
+    "parameters": [
+     0.2913562793321485,
+     -0.09361928145768968,
+     -0.07782840450550935,
+     -0.07660450746835937,
+     33.391610388161965,
+     0.9670981335631789
+    ],
+    "rank": 6,
+    "condition": 78.84474116706544,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08874025806491463,
+    "long_axis": 0.10449990066847138,
+    "within": true,
+    "earlier_radius": 0.6550528438914616,
+    "site_radius": 2.0106995420620266
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.27681239038533406,
+     -0.10486323187486271,
+     -0.07173686527532162,
+     -0.09621512083183804,
+     32.48216238152936,
+     1.019385549409152
+    ],
+    "rank": 6,
+    "condition": 109.49843605082299,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.10733292988999085,
+    "long_axis": 0.30022481363406484,
+    "within": true,
+    "earlier_radius": 1.8819455015722646,
+    "site_radius": 5.776674345412101
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 15,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33638964608184757,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.10712400807992976,
+     0.4172862415023694,
+     -0.060759101031670995,
+     0.31253033092961263,
+     31.671978157775182,
+     0.8235981434604088
+    ],
+    "rank": 6,
+    "condition": 90.68394903482834,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.1196539401640548,
+    "long_axis": 0.08729824041884708,
+    "within": true,
+    "earlier_radius": 0.5472250240170761,
+    "site_radius": 1.6797196065273943
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.13300905191823337,
+     0.3869445260704268,
+     0.003365761810125395,
+     0.27748444396370336,
+     31.885498287846545,
+     0.8237594814106264
+    ],
+    "rank": 6,
+    "condition": 128.41530140518424,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.07636493704500888,
+    "long_axis": 0.2322577665486421,
+    "within": true,
+    "earlier_radius": 1.4558971780866927,
+    "site_radius": 4.468909365964616
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 15,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.33638964608184757,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.05072078829666912,
+     0.39488012709771764,
+     -0.160098262589111,
+     0.2530747500080954,
+     33.576529040397816,
+     1.0562016795628995
+    ],
+    "rank": 6,
+    "condition": 78.56174220141438,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.23118036806812506,
+    "long_axis": 0.1369555468784483,
+    "within": true,
+    "earlier_radius": 0.8584995765120879,
+    "site_radius": 2.635183896154976
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.10935460576653913,
+     0.36279267381175884,
+     -0.056612249894878584,
+     0.21567594263114526,
+     33.21726301157203,
+     1.0374294694229185
+    ],
+    "rank": 6,
+    "condition": 102.48032989058981,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.16248588341302544,
+    "long_axis": 0.38496722261667377,
+    "within": true,
+    "earlier_radius": 2.4131494132236315,
+    "site_radius": 7.407216784635428
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 16,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1471298312433008,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.3126783850526161,
+     -0.2756888811620945,
+     -0.12544224736589557,
+     -0.035387432019485694,
+     33.8552281976936,
+     0.8480925508554475
+    ],
+    "rank": 6,
+    "condition": 88.96487576897803,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03173703120411854,
+    "long_axis": 0.010540591501509539,
+    "within": true,
+    "earlier_radius": 0.0660732153350763,
+    "site_radius": 0.20281323110905636
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.31011759018938173,
+     -0.23475474618508474,
+     -0.1361306769291879,
+     -0.04399779773605792,
+     30.9418658789505,
+     0.8149415936868429
+    ],
+    "rank": 6,
+    "condition": 137.76845271628528,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03389090840878511,
+    "long_axis": 0.05786724652454891,
+    "within": true,
+    "earlier_radius": 0.36273818598480917,
+    "site_radius": 1.1134330783379003
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 16,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.1471298312433008,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     0.30828573303974177,
+     -0.3398491639739861,
+     -0.09393013038061276,
+     -0.0438011784434211,
+     35.46633653688383,
+     1.063880848759217
+    ],
+    "rank": 6,
+    "condition": 76.74571601751131,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.061687142934684545,
+    "long_axis": 0.01615753448650436,
+    "within": true,
+    "earlier_radius": 0.10128276532278419,
+    "site_radius": 0.3108897423351106
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.30990163991425357,
+     -0.28319488981937824,
+     -0.12069229619176627,
+     -0.09174356320556228,
+     32.17450456787982,
+     1.0269864934528112
+    ],
+    "rank": 6,
+    "condition": 108.41114133307497,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08407050608764967,
+    "long_axis": 0.10174453961276737,
+    "within": true,
+    "earlier_radius": 0.6377809892395341,
+    "site_radius": 1.9576831929795904
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 16,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3546566947052993,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     -0.10049688121767869,
+     0.37470277386567347,
+     0.09948424869855599,
+     0.36884262120779976,
+     33.24433994694847,
+     0.8430905487272258
+    ],
+    "rank": 6,
+    "condition": 93.7184256032375,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05659785413020159,
+    "long_axis": 0.010695886757766546,
+    "within": true,
+    "earlier_radius": 0.06704667654033368,
+    "site_radius": 0.20580129232866456
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.1286653280553439,
+     0.3982043815312555,
+     0.08140736115435379,
+     0.3589462243649788,
+     31.67230525222864,
+     0.8259181136950036
+    ],
+    "rank": 6,
+    "condition": 127.64025432955144,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03658953799195955,
+    "long_axis": 0.07449523764546008,
+    "within": true,
+    "earlier_radius": 0.4669699871853735,
+    "site_radius": 1.4333749530990776
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 16,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.3546566947052993,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.06749660481825384,
+     0.28073016235369086,
+     0.09601173166846519,
+     0.387674611706871,
+     36.05474732993735,
+     1.0881687168770018
+    ],
+    "rank": 6,
+    "condition": 83.3744584791639,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06196961124561157,
+    "long_axis": 0.01667803162386871,
+    "within": true,
+    "earlier_radius": 0.10454547780276602,
+    "site_radius": 0.3209047121967887
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.10525803224583022,
+     0.31808569751286664,
+     0.10541886018770505,
+     0.3675455058084194,
+     34.34035718689635,
+     1.0635515257424422
+    ],
+    "rank": 6,
+    "condition": 102.82518059642548,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.061936243214918696,
+    "long_axis": 0.1260116928264236,
+    "within": true,
+    "earlier_radius": 0.789898528338319,
+    "site_radius": 2.4246114248890893
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 17,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14561282912064782,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 11,
+    "parameters": [
+     0.29962002901399365,
+     -0.18582103069844755,
+     -0.03891068743895595,
+     0.26197694900172164,
+     28.073364791582975,
+     0.8406471841939258
+    ],
+    "rank": 6,
+    "condition": 74.86898283628055,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.2955350292097555,
+    "long_axis": 0.06354092238957136,
+    "within": true,
+    "earlier_radius": 0.3983033634340412,
+    "site_radius": 1.2226011961124938
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.30529254264043193,
+     -0.17505554817242733,
+     -0.16060501341099873,
+     0.07386658335226105,
+     25.87743514289901,
+     0.7716395040964406
+    ],
+    "rank": 6,
+    "condition": 123.5114445082182,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.08913145654563505,
+    "long_axis": 0.12404047875256477,
+    "within": true,
+    "earlier_radius": 0.7775420631480159,
+    "site_radius": 2.3866829750986103
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 17,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 3,
+   "offset": [
+    0,
+    -1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.7349222720753344,
+    "within": false
+   },
+   "independent": {
+    "valid": false,
+    "status": 2,
+    "evaluations": 15,
+    "parameters": [
+     0.9324689412424959,
+     1.4047617558477992,
+     0.9777336879681243,
+     1.4999999999910472,
+     52.81008607241496,
+     1.349999999999994
+    ],
+    "rank": 6,
+    "condition": 96.2667392924666,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     true,
+     false,
+     true
+    ]
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 15,
+    "parameters": [
+     0.2953699883093846,
+     0.7934042958108452,
+     -0.10617781828671694,
+     -0.4725714103979086,
+     26.285859091953782,
+     0.9929153509436964
+    ],
+    "rank": 6,
+    "condition": 92.15780540654744,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.2557817383993417,
+    "long_axis": 0.2798274534272367,
+    "within": true,
+    "earlier_radius": 1.7540855827982695,
+    "site_radius": 5.384205428553909
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 17,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.34642467291183904,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     -0.1288969886824153,
+     0.41859844184283634,
+     0.07614447346883806,
+     0.4007325583121104,
+     31.66820505111148,
+     0.8394229592706315
+    ],
+    "rank": 6,
+    "condition": 89.72338059643441,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.06461287205573786,
+    "long_axis": 0.04341341877689449,
+    "within": true,
+    "earlier_radius": 0.27213502836788583,
+    "site_radius": 0.8353246337619282
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.13196411839275693,
+     0.41144255594667395,
+     0.0731004738204482,
+     0.33900057780761167,
+     29.886524242212655,
+     0.8063449408025501
+    ],
+    "rank": 6,
+    "condition": 123.67147907252408,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.026859507751315116,
+    "long_axis": 0.11838559318807551,
+    "within": true,
+    "earlier_radius": 0.7420946718375563,
+    "site_radius": 2.2778764045449766
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 17,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 4,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.34642467291183904,
+    "within": true
+   },
+   "independent": {
+    "valid": false,
+    "status": 2,
+    "evaluations": 13,
+    "parameters": [
+     0.09992965954253796,
+     1.1374144365689185,
+     0.2993918221846858,
+     1.4999999999944218,
+     56.40336951592043,
+     1.3499999999999999
+    ],
+    "rank": 6,
+    "condition": 111.22743508484452,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     true,
+     false,
+     true
+    ]
+   },
+   "whitened": {
+    "valid": false,
+    "status": 2,
+    "evaluations": 17,
+    "parameters": [
+     0.142028628425775,
+     0.9515125953911129,
+     0.3964016208873235,
+     1.4077637378701569,
+     54.23516691315048,
+     1.3499999999999999
+    ],
+    "rank": 6,
+    "condition": 125.5578015069703,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true
+    ]
+   },
+   "fallback": "raw"
+  },
+  {
+   "site": 18,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14474462772036634,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 9,
+    "parameters": [
+     0.27650264126429563,
+     -0.03586905997519387,
+     -0.043563889801170444,
+     0.2842028512262677,
+     20.52762350225538,
+     0.6875415911154885
+    ],
+    "rank": 6,
+    "condition": 67.48652982747333,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.3163620480435494,
+    "long_axis": 0.01726880098166121,
+    "within": true,
+    "earlier_radius": 0.10824868847981374,
+    "site_radius": 0.33227180125217615
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     0.28651064627721046,
+     -0.14527315644607683,
+     -0.13058372292268342,
+     0.03347713482128459,
+     24.532672735337222,
+     0.7659288266352947
+    ],
+    "rank": 6,
+    "condition": 118.14436916704473,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.05107176213312951,
+    "long_axis": 0.07206868932395384,
+    "within": true,
+    "earlier_radius": 0.4517592801064692,
+    "site_radius": 1.386685343179515
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 18,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14474462772036634,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 14,
+    "parameters": [
+     0.2661823759361533,
+     0.051828075523234075,
+     0.03835432704435892,
+     0.4377954434502513,
+     17.238372570174057,
+     0.7852010528971345
+    ],
+    "rank": 6,
+    "condition": 48.713022985049754,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.4888640224162607,
+    "long_axis": 0.02644183263089862,
+    "within": true,
+    "earlier_radius": 0.16574941748052816,
+    "site_radius": 0.5087715913807512
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 36,
+    "parameters": [
+     0.25481624151452315,
+     0.10255094821359725,
+     -0.1267665103681287,
+     -0.18427711805961264,
+     22.254176150146822,
+     0.9423855366978919
+    ],
+    "rank": 6,
+    "condition": 82.89715996953585,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.16930926575158506,
+    "long_axis": 0.13482704432177683,
+    "within": true,
+    "earlier_radius": 0.8451571556671028,
+    "site_radius": 2.5942290331493654
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 18,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4406524713118379,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 15,
+    "parameters": [
+     -0.12659735224312313,
+     0.42437082414701366,
+     -0.273227221310921,
+     0.3014354378510875,
+     25.563422093463576,
+     0.7052684856424057
+    ],
+    "rank": 6,
+    "condition": 83.48380710918235,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.033961128891632976,
+    "long_axis": 0.015662760286212527,
+    "within": true,
+    "earlier_radius": 0.0981812958963824,
+    "site_radius": 0.3013697116787461
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 8,
+    "parameters": [
+     -0.1402523664059585,
+     0.46218796487527836,
+     -0.27341814751773047,
+     0.3387036911412653,
+     27.34782079502546,
+     0.7629295295639192
+    ],
+    "rank": 6,
+    "condition": 120.95232839061094,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.022450175824548623,
+    "long_axis": 0.08290855487271555,
+    "within": true,
+    "earlier_radius": 0.519708481107574,
+    "site_radius": 1.5952569547837838
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 18,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 6,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.4406524713118379,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 27,
+    "parameters": [
+     -0.11051448554512056,
+     0.44795104589760465,
+     -0.2649905135080245,
+     0.30651781875691975,
+     21.56347290861342,
+     0.7909465398950059
+    ],
+    "rank": 6,
+    "condition": 64.16179006539704,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03611326959218075,
+    "long_axis": 0.02303969427607118,
+    "within": true,
+    "earlier_radius": 0.1444232689350653,
+    "site_radius": 0.44331049535746003
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 14,
+    "parameters": [
+     -0.14584125103553958,
+     0.5153087095316026,
+     -0.2687464353153554,
+     0.34819214778116414,
+     23.69156473345304,
+     0.8848328676671131
+    ],
+    "rank": 6,
+    "condition": 87.6503651395763,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03152469490341632,
+    "long_axis": 0.1355521435476019,
+    "within": true,
+    "earlier_radius": 0.8497024069730067,
+    "site_radius": 2.6081807849882632
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 19,
+   "truth": 0,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14438738545469998,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     0.3025768805807856,
+     -0.14922601472242977,
+     -0.14482556791442872,
+     -0.003043861695906953,
+     26.522644775226713,
+     0.768848172757795
+    ],
+    "rank": 6,
+    "condition": 77.49207088893772,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.015017988268811039,
+    "long_axis": 0.01031037284799706,
+    "within": true,
+    "earlier_radius": 0.06463010024371707,
+    "site_radius": 0.19838355664783136
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.3033954760530847,
+     -0.18316748171447053,
+     -0.13984766249198977,
+     -0.018241968850863096,
+     27.98893963241996,
+     0.7914410878072445
+    ],
+    "rank": 6,
+    "condition": 128.87005522926555,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.0034258117383588783,
+    "long_axis": 0.058867322825286096,
+    "within": true,
+    "earlier_radius": 0.3690071184978139,
+    "site_radius": 1.1326757086854529
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 19,
+   "truth": 0,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 2,
+   "offset": [
+    0,
+    0
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.14438738545469998,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.2987380960898467,
+     -0.1108125022414369,
+     -0.15544883600665613,
+     0.019260181351003425,
+     25.339779110426832,
+     0.9460064171220361
+    ],
+    "rank": 6,
+    "condition": 60.81972256538256,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.03918345453147075,
+    "long_axis": 0.016413273932576553,
+    "within": true,
+    "earlier_radius": 0.10288585633409805,
+    "site_radius": 0.3158104665062839
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     0.30154911804852624,
+     -0.16734719467082187,
+     -0.13404519957294964,
+     -0.00800229324875349,
+     27.246643591039085,
+     0.9826506657907076
+    ],
+    "rank": 6,
+    "condition": 96.41232818757196,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.013584511385255222,
+    "long_axis": 0.10597081282441634,
+    "within": true,
+    "earlier_radius": 0.6642731894104785,
+    "site_radius": 2.0390016014845993
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 19,
+   "truth": 1,
+   "sigma_px": 0.8,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06806080420895645,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 7,
+    "parameters": [
+     -0.14313920124011584,
+     -0.5137568286397379,
+     0.061975370297450726,
+     -0.005092749848223109,
+     26.815994134095174,
+     0.7655782786374854
+    ],
+    "rank": 6,
+    "condition": 81.94147341374253,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.014661663013417545,
+    "long_axis": 0.011133830846107487,
+    "within": true,
+    "earlier_radius": 0.06979190901135114,
+    "site_radius": 0.21422784558128005
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.1354001197189154,
+     -0.5413927958011544,
+     0.06762388015607736,
+     0.008719096050474126,
+     28.221366754529438,
+     0.7899479435602249
+    ],
+    "rank": 6,
+    "condition": 119.63413850869726,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.00026063610842429267,
+    "long_axis": 0.0753205459736491,
+    "within": true,
+    "earlier_radius": 0.47214339466240696,
+    "site_radius": 1.4492548445337523
+   },
+   "fallback": "whitened"
+  },
+  {
+   "site": 19,
+   "truth": 1,
+   "sigma_px": 1.0,
+   "outcome": "detected",
+   "motion": 5,
+   "offset": [
+    0,
+    1
+   ],
+   "raw": {
+    "valid": true,
+    "error": 0.06806080420895645,
+    "within": true
+   },
+   "independent": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 6,
+    "parameters": [
+     -0.1514034343006912,
+     -0.4465796700533624,
+     0.0544094372170011,
+     -0.0004713032626157265,
+     25.37517498015064,
+     0.9340394710065035
+    ],
+    "rank": 6,
+    "condition": 66.01113104147638,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.015881506264894887,
+    "long_axis": 0.017463160771309834,
+    "within": true,
+    "earlier_radius": 0.10946702392447019,
+    "site_radius": 0.33601150949631675
+   },
+   "whitened": {
+    "valid": true,
+    "status": 2,
+    "evaluations": 5,
+    "parameters": [
+     -0.13333569958677988,
+     -0.49816679614959364,
+     0.06519376177518023,
+     0.014081092411294665,
+     27.428373085765735,
+     0.9770132210629041
+    ],
+    "rank": 6,
+    "condition": 90.41108565039737,
+    "active_bounds": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "error": 0.006073275772508682,
+    "long_axis": 0.12822476372444522,
+    "within": true,
+    "earlier_radius": 0.8037710619599693,
+    "site_radius": 2.467193481070368
+   },
+   "fallback": "whitened"
+  }
+ ],
+ "follow_up": null,
+ "orbit": null
+}

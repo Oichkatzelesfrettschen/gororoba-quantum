@@ -1,0 +1,39 @@
+{
+ "catalog_flags": {
+  "not sky": {
+   "spectra": 1170513,
+   "flagged_any": 0,
+   "flagged_every": 0
+  },
+  "sky": {
+   "spectra": 62127,
+   "flagged_any": 85,
+   "flagged_every": 44
+  }
+ },
+ "catalog_flag_agrees_with_files": {
+  "files": 8780,
+  "differ": 0
+ },
+ "sky": {
+  "plates": 36,
+  "asked": 1152,
+  "clear": 1103,
+  "source": 47,
+  "no imaging": 2,
+  "at_an_earlier_position": 3,
+  "one_a_position": 1100
+ },
+ "low_STAR": {
+  "left": 3178,
+  "taken": 100
+ },
+ "low_GALAXY": {
+  "left": 3144,
+  "taken": 100
+ },
+ "low_QSO": {
+  "left": 350,
+  "taken": 100
+ }
+}

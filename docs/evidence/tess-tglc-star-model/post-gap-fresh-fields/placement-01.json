@@ -1,0 +1,21 @@
+{
+ "field": 1,
+ "miss": [
+  -0.00047434,
+  0.0011685
+ ],
+ "moved_by": [
+  0,
+  -160
+ ],
+ "nearest_layer": "M2",
+ "nearest_strap": 973,
+ "row_after_gap": 1272.5,
+ "science_column_after_gap": 967.85,
+ "square": [
+  943,
+  1202
+ ],
+ "strap_distance": 5.148,
+ "time_after_gap": 2923.99
+}

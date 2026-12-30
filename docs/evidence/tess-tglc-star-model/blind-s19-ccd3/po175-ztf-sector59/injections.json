@@ -1,0 +1,11 @@
+{
+ "seed": 44305,
+ "seed_source": {
+  "script": "docs/evidence/tess-tglc-star-model/po175_ztf_sector59.py",
+  "flag": "--seed",
+  "experiment": "po175-ztf-sector59",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json#2"
+  ]
+ }
+}

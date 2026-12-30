@@ -199,7 +199,7 @@ class Model:
 
     def probabilities(self, values: dict[str, float], ops: list[dict[str, Any]]) -> np.ndarray:
         p = values.get("p", 0.0)
-        rho = np.zeros((SIZE, SIZE), dtype=complex)
+        rho: Any = np.zeros((SIZE, SIZE), dtype=complex)
         for start, weight in ((0, 1 - p), (1, p)):
             index = LEVELS.index((0, start, 0, 0))
             rho[index, index] = weight

@@ -111,7 +111,7 @@ def verified_traces() -> tuple[NormTrace, ...]:
                     )
                     for row in range(32)
                 ]
-                exact_norm = sum(coordinate**2 for coordinate in image)
+                exact_norm: Any = sum(coordinate**2 for coordinate in image)
                 expected = Fraction(int(exact_norm.p), int(exact_norm.q)) / (vector_norm * alpha**2)
                 if probability != expected or not 0 <= probability <= 1:
                     raise RuntimeError(f"sector {sector}, {probe.name}, t={parameter}: exact probability mismatch")

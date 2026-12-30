@@ -1,25 +1,32 @@
 """Sector 19 blind search, stage 2: one whole CCD (camera 1, CCD 4 by default) from its calibrated full-frame images.
 
-Options, anywhere after the command: --ccd N selects CCD 1 to 4 and --camera N camera 1 to 4 for every command (bin
+Options, anywhere after the command: --sector N selects sector 19 (the default) or 45, with its margins and its null
+seed; --ccd N selects CCD 1 to 4 and --camera N camera 1 to 4 for every command (bin
 writes BINNED/field.json, and every command that reads BINNED refuses a directory of another camera or CCD; compare
 reads the stage 1 tiles, which are of camera 1); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
-pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21; another variant keeps its passes in
-OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
-prepare the next core on a worker thread while the GPU scores the current one.
+pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21). For V4 or V4bN append any of the following in
+order. Use -weighted for inverse frame variance, -closed for separate temporal windows per orbit, and -shell
+for a null per distance shell or -balanced to pool those same tracks. Each nondefault variant keeps its passes in
+OUT/search3-V-MODE; --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
+prepare the next core on a worker thread while the GPU scores the current one. Use --batch-wcs on search or
+search3 to project up to 64 velocities together. Compare rounded tracks on the input WCS first. Iterative
+distortion corrections can depend on the other points in a batch. Use a fresh output for a different projection.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
   compare BINNED TNO2_OUT         the binned square at the stage 1 crop origin against read_field of its TESScut tiles
   tiles BINNED OUT                the grid of 140-pixel star-model tiles over the science pixels -> OUT/tiles.json
   cones OUT K...                  the Gaia DR3 cone of each tile K (remote_field_photometry.assemble_cone) -> OUT/cones/
+                                  from ESA or, with --gaia irsa, from the copy at IRSA
   residual BINNED OUT K...        star-subtracted cube of each tile K (the stage 1 star model) -> OUT/tiles/tK.npz
   gresidual BINNED OUT K...       the same cube with each frame's least squares solved on the GPU
   gcompare BINNED OUT K...        the GPU cube of tile K against its retained CPU cube
   mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
                                   -> OUT/mosaic.npy, OUT/grids.npy
   admit BINNED OUT EVIDENCE       R, candidates, vetting, identification and the scored predictions
-  admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score
+  admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score. Variants with a
+                                  hyphen write under EVIDENCE/VARIANT to separate their thresholds.
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
   search BINNED OUT MODE [I J...] MODE forward, reverse, inject or flux (flux-calibrated injections): the core
@@ -70,6 +77,7 @@ from tess.blind_search import (  # noqa: E402
     score_images,
     shift_sum,
     velocity_grid,
+    weighted_score_images,
 )
 from tess.ffi_field import bin_frames, frame_wcs, square  # noqa: E402
 from tess.field_reader import read_field  # noqa: E402
@@ -85,6 +93,13 @@ CORE = 256
 # 143 columns, so a core needs 72 columns of track on either side and few rows.
 MARGIN_COLUMNS = 80
 MARGIN_ROWS = 24
+# The margins of a core by sector, (columns, rows). In sector 45 the detector is turned and the reflex motion runs along
+# rows: the paths of the search reach 96 rows and 32 columns from the middle of their core, and the filter 5 px more.
+# The 15 px box of the V4 background reaches 7 px further still, so at the ends of the longest paths from a core's edge
+# its median holds fewer pixels.
+# The paths of sector 19 reach 97 columns there, so its margin of 80 drops the ends of 4 to 13 percent of them near a
+# core's edge; it stays, since the retained passes used it.
+MARGINS = {19: (80, 24), 45: (40, 104)}
 MIN_SIDE_SAMPLES = 4
 VARIANCE_FLOOR = 0.1
 PEAKS_PER_CORE = 200
@@ -101,6 +116,9 @@ NOISE_SEED = 47287
 # The CCD 3 passes take their empirical null from ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json,
 # index 0 (PREDICTIONS-blind-s19-ccd3-variants.md); CCD 4 keeps NULL_TRACK_SEED, which its retained passes used.
 CCD3_NULL_TRACK_SEED = 50013
+# Sector 45 camera 1 CCD 3 (PREDICTIONS-second-sector.md): index 4 of
+# docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json.
+S45_NULL_TRACK_SEED = 17310
 # The empirical null of a pixel needs this many supported trial-track scores pooled in its box; fewer leave it NaN.
 NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
@@ -180,6 +198,24 @@ def apply_order_control(u, f, w, mode):
     return np.where(keep, u, 0.0), np.where(keep, f, 0.0), np.where(keep, w, 0.0)
 
 
+def set_sector(value):
+    """Select the sector every command works on, with the margins of its cores: 19 (the default) or 45."""
+    global SECTOR, MARGIN_COLUMNS, MARGIN_ROWS
+    if str(value) not in {str(s) for s in MARGINS}:
+        raise SystemExit(f"--sector takes one of {sorted(MARGINS)}, not {value!r}")
+    SECTOR = int(value)
+    MARGIN_COLUMNS, MARGIN_ROWS = MARGINS[SECTOR]
+
+
+def null_track_seed():
+    """The seed of the empirical null of the selected field. A field of sector 45 without a recorded draw is refused."""
+    if SECTOR == 19:
+        return CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED
+    if (SECTOR, CAMERA, CCD) != (45, 1, 3):
+        raise SystemExit(f"no null seed is recorded for sector {SECTOR} camera {CAMERA} CCD {CCD}")
+    return S45_NULL_TRACK_SEED
+
+
 def set_ccd(value):
     """Select the CCD every command works on: an integer 1 to 4 (CCD 4 is the default)."""
     global CCD
@@ -209,16 +245,17 @@ def check_field(binned):
 
     path = _field_record(binned)
     if not path.exists():
-        if (CAMERA, CCD) != (1, 4):
+        if (SECTOR, CAMERA, CCD) != (19, 1, 4):
             raise SystemExit(
-                f"{binned}: no field.json, so the directory is not known to hold camera {CAMERA} CCD {CCD}"
+                f"{binned}: no field.json, so the directory is not known to hold "
+                f"sector {SECTOR} camera {CAMERA} CCD {CCD}"
             )
         return
     held = json.loads(path.read_text())
     if (held["sector"], held["camera"], held["ccd"]) != (SECTOR, CAMERA, CCD):
         raise SystemExit(
             f"{binned} holds sector {held['sector']} camera {held['camera']} CCD {held['ccd']}, "
-            f"not camera {CAMERA} CCD {CCD}"
+            f"not {'' if held['sector'] == SECTOR else f'sector {SECTOR} '}camera {CAMERA} CCD {CCD}"
         )
 
 
@@ -1068,10 +1105,13 @@ def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, s
     The analytic normalization of the robust score assumes independent bins; scores of fixed tracks measure the scale
     that the residual's temporal and spatial correlation sets, pixel by pixel.
     """
-    from scipy.ndimage import uniform_filter
-
     rng = np.random.default_rng(seed)
     picks = rng.choice(len(shifts), size=min(count, len(shifts)), replace=False)
+    moments = _track_moments(gpu, shifts, window, kappa, min_cover, picks)
+    return _pooled_null(*moments, radius, mode="nearest")
+
+
+def _track_moments(gpu, shifts, window, kappa, min_cover, picks):
     total = np.zeros((window[1] - window[0], window[3] - window[2]))
     square = np.zeros_like(total)
     weight = np.zeros_like(total)
@@ -1086,15 +1126,79 @@ def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, s
         total += robust.cpu().numpy()
         square += (robust * robust).cpu().numpy()
         weight += ok.cpu().numpy()
+    return total, square, weight
+
+
+def _pooled_null(total, square, weight, radius, mode="constant"):
+    from scipy.ndimage import uniform_filter
+
     size = 2 * radius + 1
     # uniform_filter returns box means; times the box area they are pooled sample counts and sums.
     area = float(size * size)
-    count_pooled = uniform_filter(weight, size, mode="nearest") * area
+    count_pooled = uniform_filter(weight, size, mode=mode) * area
+    if mode == "constant":
+        count_pooled = np.rint(count_pooled)
     live = count_pooled >= NULL_MIN_SAMPLES
-    mean = np.where(live, uniform_filter(total, size, mode="nearest") * area / np.maximum(count_pooled, 1.0), np.nan)
-    second = np.where(live, uniform_filter(square, size, mode="nearest") * area / np.maximum(count_pooled, 1.0), np.nan)
+    mean = np.where(live, uniform_filter(total, size, mode=mode) * area / np.maximum(count_pooled, 1.0), np.nan)
+    second = np.where(live, uniform_filter(square, size, mode=mode) * area / np.maximum(count_pooled, 1.0), np.nan)
     variance = second - mean * mean
     return mean, np.where(live & (variance > 0), np.sqrt(np.abs(variance)), np.nan)
+
+
+def shell_samples(shells, count=24):
+    """Choose the midpoints of equal intervals in trial order within each shell."""
+    labels = np.asarray(shells)
+    if labels.ndim != 1 or count < 1 or not np.isin(labels, np.arange(SHELLS)).all():
+        raise ValueError("invalid shell labels or sample count")
+    groups = []
+    for shell in range(SHELLS):
+        members = np.flatnonzero(labels == shell)
+        n = min(count, len(members))
+        if not n:
+            raise ValueError(f"empty distance shell {shell + 1}")
+        groups.append(members[((2 * np.arange(n) + 1) * len(members)) // (2 * n)])
+    return groups
+
+
+def stratified_null(gpu, shifts, window, kappa, min_cover, shells, *, balanced, radius=50):
+    """Use the same tracks and edge support for the stratified and pooled comparisons."""
+    if len(shells) != len(shifts):
+        raise ValueError("expected one shell per track")
+    groups = shell_samples(shells)
+    moments = [_track_moments(gpu, shifts, window, kappa, min_cover, picks) for picks in groups]
+    mean, scale = zip(*(_pooled_null(*m, radius) for m in moments), strict=True)
+    # A pooled sample can pass the count cut even when one shell has too little support.
+    live = np.isfinite(scale).all(axis=0) & np.isfinite(mean).all(axis=0)
+    if balanced:
+        pooled = [np.sum(part, axis=0) for part in zip(*moments, strict=True)]
+        center, spread = _pooled_null(*pooled, radius)
+        return np.where(live, center, np.nan)[None], np.where(live, spread, np.nan)[None]
+    return np.where(live, mean, np.nan), np.where(live, scale, np.nan)
+
+
+def normalized_winners(maps, mean, scale):
+    """Standardization is increasing within each supported shell. Gather every field at the new winner."""
+    raw = maps["shell_robust"]
+    valid = np.isfinite(raw) & np.isfinite(mean) & np.isfinite(scale) & (scale > 0)
+    with np.errstate(over="ignore", invalid="ignore"):
+        scores = np.divide(raw - mean, scale, out=np.full(raw.shape, -np.inf), where=valid)
+    valid &= np.isfinite(scores)
+    scores[~valid] = -np.inf
+    winner = np.argmax(scores, axis=0, keepdims=True)
+    live = valid.any(axis=0)
+
+    def gather(field, missing=np.nan):
+        return np.where(live, np.take_along_axis(field, winner, axis=0)[0], missing)
+
+    return {
+        "shell_snr": scores,
+        "snr": gather(scores),
+        "trial_snr": gather(maps["shell_trial"], -1),
+        "robust_snr": gather(raw),
+        "orbit1_snr": gather(maps["shell_orbit1"]),
+        "orbit2_snr": gather(maps["shell_orbit2"]),
+        "share_snr": gather(maps["shell_share"]),
+    }
 
 
 def triton_cdiv(a, b):
@@ -1283,7 +1387,12 @@ def temporal_modes_subtract(residual, k):
 
 def check_variant(variant):
     """The variant name, or ValueError when stage3_background has no such background."""
-    if not VARIANTS.fullmatch(variant):
+    base = variant.split("-")[0]
+    suffix = variant[len(base) :]
+    usable = base == "V4" or base.startswith("V4b")
+    if not VARIANTS.fullmatch(base) or (
+        suffix and (not usable or not re.fullmatch(r"(?:-weighted)?(?:-closed)?(?:-shell|-balanced)?", suffix))
+    ):
         raise ValueError(f"unknown background variant {variant}")
     return variant
 
@@ -1299,16 +1408,45 @@ def window_clean():
     return gpu_clean_cube if torch.cuda.is_available() else clean_cube
 
 
+def orbit_split(times):
+    """A unique break longer than twice the median cadence separates the two windows."""
+    gaps = np.diff(times)
+    if len(gaps) < 2 or not np.isfinite(gaps).all() or np.any(gaps <= 0):
+        raise ValueError("invalid orbit gaps")
+    if gaps.max() <= 2 * np.median(gaps) or np.count_nonzero(np.isclose(gaps, gaps.max())) != 1:
+        raise ValueError("ambiguous orbit gap")
+    return int(gaps.argmax()) + 1
+
+
+def track_key(shifts, delta, variant):
+    """A shared integer path participates in each shell with a separate calibration."""
+    if variant and variant.endswith(("-shell", "-balanced")):
+        return shell_of_distance(delta), shifts.tobytes()
+    return shifts.tobytes()
+
+
 def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes, and V4bN is V4 with an N by N box
     median."""
-    check_variant(variant)
+    variant, *options = check_variant(variant).split("-")
     clean = window_clean()
     if variant == "V4" or variant.startswith(("V4k", "V4b")):
-        residual, _ = clean(
-            cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
-        )
+
+        def temporal(part):
+            return clean(
+                cube[part],
+                times[part],
+                t_max_days=3.0,
+                min_side_samples=MIN_SIDE_SAMPLES,
+                variance_floor=VARIANCE_FLOOR,
+            )[0]
+
+        if "closed" in options:
+            split = orbit_split(times)
+            residual = np.concatenate((temporal(slice(split)), temporal(slice(split, None))))
+        else:
+            residual = temporal(slice(None))
     else:
         residual, _ = clean(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
     if variant in ("V4", "V4w"):
@@ -1473,13 +1611,63 @@ def cd_unit(mode):
     return (int(cd.group(1)), mode.startswith("cds")) if cd else None
 
 
-def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
+def invert_tracks(wcs, sky):
+    """Apply the Astropy inverse distortion stopping test separately to each trajectory.
+
+    Astropy 8 WCS.all_world2pix stops when every point in its input moves by less than
+    1e-4 pixel. A slower neighbor can push a converged path over a rounding boundary.
+    Keep the last iterate of each finished path and delegate exceptional blocks to Astropy.
+    """
+    flat = sky.reshape(-1, 2)
+    if not wcs.has_distortion:
+        return s19.track_pixels(wcs, flat).reshape(sky.shape)
+    target = wcs.wcs_world2pix(flat, 0).reshape(sky.shape)
+    xy = target.copy()
+    active = np.ones(len(sky), dtype=bool)
+    previous = np.full(sky.shape[:2], np.inf)
+    for _ in range(20):
+        step = wcs.pix2foc(xy.reshape(-1, 2), 0).reshape(sky.shape) - target
+        norm2 = np.sum(step * step, axis=-1)
+        large = norm2 >= 1e-4**2
+        if not np.isfinite(norm2).all() or np.any(active[:, None] & large & (norm2 >= previous)):
+            break
+        np.subtract(xy, step, out=xy, where=active[:, None, None])
+        active &= large.any(axis=1)
+        if not active.any():
+            return xy
+        previous = norm2
+    return np.stack([s19.track_pixels(wcs, path) for path in sky])
+
+
+def projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, centre, batch_wcs=False):
+    """Preserve velocity order and the final short block before integer-track deduplication."""
+    if not batch_wcs:
+        for v in speeds:
+            pix = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, v))
+            yield v, np.rint(pix - centre).astype(int)
+        return
+    for start in range(0, len(speeds), 64):
+        block = speeds[start : start + 64]
+        sky = apparent_radec(times, tess, t0, tess0, n0, delta, block)
+        pixels = invert_tracks(wcs, sky)
+        yield from zip(block, np.rint(pixels - centre).astype(int), strict=True)
+
+
+def east_velocity(direction, distance, arcsec_per_day):
+    """Residual tangential velocity at the injection epoch in au per day."""
+    east, _ = s19._tangent(direction)
+    return distance * np.deg2rad(arcsec_per_day / 3600.0) * east
+
+
+def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None, batch_wcs=False, *, grid7_rates=None):
     """The PreparedCore of core i, j for the modes that share preparation_key(mode): the cube with the mode's edits,
     its background, the matched filter, the score images and the distinct trial tracks."""
     import json
 
     from astropy.io import fits
 
+    if grid7_rates is not None and mode != "grid7":
+        raise ValueError("residual rates require grid7")
     check_field(binned)
     record = json.loads((Path(binned) / "bins.json").read_text())
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
@@ -1503,10 +1691,17 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
         per_flux = 1.0 / float(centre_kernel(grid).sum())
         unit = GRID7_UNIT_FLUX if mode == "grid7" else WD81_FLUX
         place = {"flux": flux_injections, "grid": grid_injections, "grid7": grid7_injections}[mode]
-        for col, row, factor, delta in place(c0, r0):
+        sites = place(c0, r0)
+        if grid7_rates is not None:
+            if set(grid7_rates) != {(x, y) for x, y, *_ in sites}:
+                raise ValueError("expected one residual rate per grid7 site")
+            if not all(np.isfinite(rate) for rate in grid7_rates.values()):
+                raise ValueError("nonfinite residual rate")
+        for col, row, factor, delta in sites:
             pixel = np.array([col - c0 - sx0, row - r0 - sy0], dtype=float)
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
-            track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
+            velocity = np.zeros(3) if grid7_rates is None else east_velocity(n_inj, delta, grid7_rates[col, row])
+            track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, velocity))
             cube = s19.inject(cube, grid, times, [track], factor * unit * per_flux)
     if mode == "inject":
         for col, row, factor, delta in injections(c0, r0):
@@ -1527,14 +1722,16 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
             cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
     f, w = matched_filter(residual, variance, centre_kernel(grid), workers=MATCHED_FILTER_WORKERS)
-    u = score_images(f, w)
+    if detector == "stage3" and "weighted" in (variant or BACKGROUND3).split("-"):
+        u, f, w = weighted_score_images(f, w)
+    else:
+        u = score_images(f, w)
     span = float(times[-1] - times[0])
     trials, seen = [], set()
     for delta in distance_grid():
-        for v in velocity_grid(n0, delta, span):
-            pix = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, v))
-            shifts = np.rint(pix - centre).astype(int)
-            key = shifts.tobytes()
+        speeds = velocity_grid(n0, delta, span)
+        for v, shifts in projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, centre, batch_wcs):
+            key = track_key(shifts, delta, variant)
             if key not in seen:
                 seen.add(key)
                 trials.append((float(delta), v, shifts))
@@ -1572,18 +1769,30 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
     trials = prep.trials
     shift_list = [shifts for *_, shifts in trials]
     maps = engine(gpu, shift_list, prep.window, huber_kappa(), s19.MIN_COVERAGE * len(prep.times), shell_of=prep.shells)
-    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
-    if detector == "stage3":
+    options = check_variant(variant or BACKGROUND3).split("-")[1:] if detector == "stage3" else []
+    stratified = "shell" in options or "balanced" in options
+    if stratified:
+        null_mean, null_scale = stratified_null(
+            gpu,
+            shift_list,
+            prep.window,
+            huber_kappa(),
+            s19.MIN_COVERAGE * len(prep.times),
+            prep.shells,
+            balanced="balanced" in options,
+        )
+        maps.update(normalized_winners(maps, null_mean, null_scale))
+    elif detector == "stage3":
         null_mean, null_scale = empirical_null(
             gpu,
             shift_list,
             prep.window,
             huber_kappa(),
             s19.MIN_COVERAGE * len(prep.times),
-            seed=CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED,
+            seed=null_track_seed(),
         )
         maps["snr"] = (maps["robust"] - null_mean) / null_scale
-        maps["null_mean"], maps["null_scale"] = null_mean, null_scale
+        maps["shell_snr"] = (maps["shell_robust"] - null_mean) / null_scale
     east, north = prep.east, prep.north
     cx0, cy0 = prep.column0, prep.row0
     lines = [
@@ -1591,18 +1800,21 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
         "orbit1\torbit2\tshare1\n"
     ]
     statistics = (("robust", "trial_r", "plain_at_r"), ("plain", "trial_p", "robust_at_p"))
-    if detector == "stage3":
+    if stratified:
+        statistics = (("snr", "trial_snr", "robust_snr"), *statistics)
+    elif detector == "stage3":
         statistics = (("snr", "trial_r", "robust"), *statistics)
     for statistic, key, other in statistics:
         values = maps[statistic]
         peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
         for rank, (value, x, y) in enumerate(peaks, start=1):
             delta, v, _ = trials[int(maps[key][y, x])]
-            o1, o2, s1 = (
-                (orbits[0, y, x], orbits[1, y, x], maps["share_r"][y, x])
-                if statistic in ("robust", "snr")
-                else (np.nan, np.nan, np.nan)
-            )
+            if key == "trial_snr":
+                o1, o2, s1 = maps["orbit1_snr"][y, x], maps["orbit2_snr"][y, x], maps["share_snr"][y, x]
+            elif key == "trial_r":
+                o1, o2, s1 = maps["orbit1"][y, x], maps["orbit2"][y, x], maps["share_r"][y, x]
+            else:
+                o1, o2, s1 = np.nan, np.nan, np.nan
             lines.append(
                 f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0}\t{y + cy0}\t{delta:.3f}\t"
                 f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
@@ -1615,7 +1827,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
         # shells-core-I-J.tsv with a trailing shell column (1 to 4), written first so a core file implies both.
         shell_lines = [lines[0].rstrip("\n") + "\tshell\n"]
         for shell in range(SHELLS):
-            values = (maps["shell_robust"][shell] - null_mean) / null_scale
+            values = maps["shell_snr"][shell]
             peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
             for rank, (value, x, y) in enumerate(peaks, start=1):
                 delta, v, _ = trials[int(maps["shell_trial"][shell][y, x])]
@@ -1626,10 +1838,16 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
                     f"{maps['shell_share'][shell][y, x]:.4f}\t{shell + 1}\n"
                 )
         (folder / f"shells-core-{i}-{j}.tsv").write_text("".join(shell_lines))
-    (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
+    calibration = {}
+    if stratified:
+        calibration = dict(null_mean=null_mean, null_scale=null_scale, snr=maps["snr"], trial_snr=maps["trial_snr"])
     np.savez_compressed(
-        folder / f"core-{i}-{j}.npz", robust=maps["robust"].astype(np.float32), plain=maps["plain"].astype(np.float32)
+        folder / f"core-{i}-{j}.npz",
+        robust=maps["robust"].astype(np.float32),
+        plain=maps["plain"].astype(np.float32),
+        **calibration,
     )
+    (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
 
 
 def release_gpu():
@@ -1728,7 +1946,7 @@ def preparation_units(out, modes, cores, detector="stage2", variant=None):
             yield i, j, todo, members
 
 
-def search_cores(binned, out, modes, cores, detector="stage2", variant=None, prefetch=False):
+def search_cores(binned, out, modes, cores, detector="stage2", variant=None, prefetch=False, batch_wcs=False):
     """Each mode of modes on each core, one prepare_core per preparation unit and one search_prepared per mode.
 
     prefetch=False prepares a unit when its turn comes, as search_core_modes does. prefetch=True prepares the next
@@ -1744,7 +1962,7 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
     def prepare(unit):
         i, j, _, members = unit
         start = time.time()
-        return prepare_core(binned, out, members[0], i, j, detector, variant), time.time() - start
+        return prepare_core(binned, out, members[0], i, j, detector, variant, batch_wcs), time.time() - start
 
     units = preparation_units(out, modes, cores, detector, variant)
     # The worker's CUDA work (the window medians and box medians of a preparation) and the scoring thread's kernels
@@ -1771,7 +1989,7 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
             pool.shutdown(wait=True, cancel_futures=True)
 
 
-def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefetch=False):
+def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefetch=False, batch_wcs=False):
     """Each mode of MODE (one, or several joined by commas) on each core; a mode whose core file exists is skipped."""
     modes = split_modes(mode)
     units = [unit for unit in map(cd_unit, modes) if unit]
@@ -1780,7 +1998,7 @@ def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefet
         bins = len(np.load(Path(binned) / "time.npy"))
         for unit in units:
             cd_shuffle(bins, *unit)
-    search_cores(binned, out, modes, cores, detector, variant, prefetch)
+    search_cores(binned, out, modes, cores, detector, variant, prefetch, batch_wcs)
 
 
 KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
@@ -1793,7 +2011,12 @@ KA2 = ("(2018 RW137)", "143991 (2003 YO179)")
 
 def known_path():
     """The catalogued bodies of the selected CCD: the retained camera 1 CCD 4 table, blind-s19-ccdN/known-bodies.tsv
-    for another CCD of camera 1, or blind-s19-camM-ccdN/known-bodies.tsv for another camera."""
+    for another CCD of camera 1, or blind-s19-camM-ccdN/known-bodies.tsv for another camera;
+    sector-45/known-bodies.tsv for sector 45."""
+    if SECTOR != 19:
+        if (SECTOR, CAMERA, CCD) != (45, 1, 3):
+            raise SystemExit(f"no table of catalogued bodies for sector {SECTOR} camera {CAMERA} CCD {CCD}")
+        return HERE / "sector-45" / "known-bodies.tsv"
     if CAMERA != 1:
         return HERE / f"blind-s19-cam{CAMERA}-ccd{CCD}" / "known-bodies.tsv"
     return KNOWN if CCD == 4 else HERE / f"blind-s19-ccd{CCD}" / "known-bodies.tsv"
@@ -1816,15 +2039,30 @@ def _peaks(out, mode, prefix="search", pattern="core-*.tsv"):
     paths = sorted(folder.glob(pattern))
     if not paths and pattern != "core-*.tsv":
         return None
-    if len(paths) != 64:
-        raise SystemExit(f"{folder}: {len(paths)} of 64 cores")
+    expected = {pattern.replace("*", f"{i}-{j}") for i in range(8) for j in range(8)}
+    if {p.name for p in paths} != expected:
+        raise SystemExit(f"{folder}: incomplete set of 64 cores ({len(paths)} files)")
     header = None
     for path in paths:
         lines = path.read_text().splitlines()
+        if not lines:
+            raise ValueError(f"{path}: incomplete core")
         header = header or lines[0]
         if lines[0] != header:
             raise ValueError(f"{path} has another header")
-        rows += [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines[1:]]
+        core = ",".join(path.stem.split("-")[-2:])
+        batch = [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines[1:]]
+        if any(r["core"] != core or not np.isfinite(float(r["value"])) for r in batch):
+            raise ValueError(f"{path}: invalid core or score")
+        if pattern == "shells-core-*.tsv":
+            labels = {int(r["shell"]) for r in batch}
+            if any(r["statistic"] != "snr" for r in batch) or not labels.issubset(range(1, SHELLS + 1)):
+                raise ValueError(f"{path}: invalid shell row")
+            if mode == "reverse" and len(labels) != SHELLS:
+                raise ValueError(f"{path}: incomplete reversed shells")
+        elif not any(r["statistic"] == ("snr" if prefix.startswith(SEARCH3) else "robust") for r in batch):
+            raise ValueError(f"{path}: incomplete core scores")
+        rows.extend(batch)
     return header, rows
 
 
@@ -1840,28 +2078,32 @@ def admit_cmd(binned, out, evidence, detector="stage2", variant=None):
     import math
 
     check_field(binned)
-    evidence = Path(evidence)
-    evidence.mkdir(parents=True, exist_ok=True)
     prefix, statistic = (search_prefix(detector, variant), "snr") if detector == "stage3" else ("search", "robust")
-    peaks = {}
+    experimental = detector == "stage3" and variant and "-" in variant
+    evidence = Path(evidence) / variant if experimental else Path(evidence)
+    peaks, shell_rows, exports = {}, {}, {}
     modes = [m for m in MODES if (Path(out) / f"{prefix}-{m}").is_dir()]
     if "forward" not in modes or "reverse" not in modes:
         raise SystemExit(f"{out}: the forward and reversed {prefix} passes are both required")
     for mode in modes:
         header, rows = _peaks(out, mode, prefix)
         peaks[mode] = [r for r in rows if r["statistic"] == statistic]
-        with gzip.open(evidence / f"peaks-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
-            handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
-    shell_rows = {}
-    if detector == "stage3":
-        for mode in modes:
+        exports[f"peaks-{mode}.tsv.gz"] = header, rows
+        if detector == "stage3":
             found = _peaks(out, mode, prefix, "shells-core-*.tsv")
             if found is None:
+                if experimental:
+                    raise ValueError(f"{prefix}-{mode}: missing shell tables")
                 continue
             header, rows = found
             shell_rows[mode] = rows
-            with gzip.open(evidence / f"peaks-shells-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
-                handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
+            exports[f"peaks-shells-{mode}.tsv.gz"] = header, rows
+    if shell_rows and set(shell_rows) != set(modes):
+        raise ValueError("incomplete shell tables across search modes")
+    evidence.mkdir(parents=True, exist_ok=True)
+    for filename, (header, rows) in exports.items():
+        with gzip.open(evidence / filename, "wt", compresslevel=9) as handle:
+            handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
     reverse = np.sort([float(r["value"]) for r in peaks["reverse"]])[::-1]
     threshold = float(reverse[0])
     shell_limit = None
@@ -2056,13 +2298,28 @@ def take_option(args, name, flag=False):
 
 def main():
     command, *args = sys.argv[1:] or ["-"]
+    sector, args = take_option(args, "--sector")
+    gaia, args = take_option(args, "--gaia")
     ccd, args = take_option(args, "--ccd")
     camera, args = take_option(args, "--camera")
     variant, args = take_option(args, "--variant")
     gpu, args = take_option(args, "--gpu", flag=True)
     prefetch, args = take_option(args, "--prefetch", flag=True)
+    batch_wcs, args = take_option(args, "--batch-wcs", flag=True)
+    if batch_wcs and command not in ("search", "search3"):
+        raise SystemExit("--batch-wcs applies to search and search3")
     if prefetch and command not in ("search", "search3"):
         raise SystemExit("--prefetch applies to search and search3")
+    if gaia is not None:
+        import remote_field_selection
+
+        if command != "cones":
+            raise SystemExit("--gaia applies to cones")
+        remote_field_selection.set_gaia_service(gaia)
+    if sector is not None:
+        set_sector(sector)
+        if command == "compare" and SECTOR != 19:
+            raise SystemExit("compare reads the stage 1 tiles of sector 19")
     if ccd is not None:
         set_ccd(ccd)
     if camera is not None:
@@ -2106,7 +2363,14 @@ def main():
         pairs = [int(v) for v in args[3:]]
         cores = list(zip(pairs[::2], pairs[1::2], strict=True)) or [(i, j) for j in range(8) for i in range(8)]
         search_cmd(
-            args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant, bool(prefetch)
+            args[0],
+            args[1],
+            args[2],
+            cores,
+            "stage3" if command == "search3" else "stage2",
+            variant,
+            bool(prefetch),
+            bool(batch_wcs),
         )
     else:
         raise SystemExit(__doc__)

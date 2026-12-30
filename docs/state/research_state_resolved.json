@@ -10459,6 +10459,223 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-virtual-z-corrects-the-gate-of-53-and-39",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcopbuhkg2os73esa0h0 of 2026-12-27, one virtual Z after each CZ of qubits 53 and 39 of ibm_kingston lowers the variance of the frame shifts of the six-qubit A_5 kernel circuit e1pie26 at qubit 53 from 0.206 to 0.047 at 0.16 rad, 0.23 of its value, where the rule fixed before the run asks for at most 0.7. The same turn raises that variance on both control placements. Repeating the CZ 0, 4 and 16 times gives a Z phase of -0.1405 rad per gate on qubit 53, with an error of 0.0010 from shots alone.",
+      "boundary": "One job, one calibration, one coupler with a large phase, one circuit family. The two readings share the job. A variance of 0.04 stays at qubit 53 without a named source. That a virtual Z after a CZ takes off a constant Z phase is known; the size of the phase and its effect on this circuit are new.",
+      "documents": [
+        "results/live/2026-12-27T224405.674268Z/RESULT.md",
+        "results/live/2026-12-27T215837.343640Z/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-27T224405.674268Z/collect.json",
+          "sha256": "e69239fd9622b1d7dc5895d77867ba62fbb0ac8836f3b143e373e5a74181b632"
+        },
+        {
+          "path": "results/live/2026-12-27T224405.674268Z/phase_correction.json",
+          "sha256": "0abce1526e4c6c7a47ecc9dac5a78a29e9baca2c34609f16c50b624427af48ab"
+        },
+        {
+          "path": "results/live/2026-12-27T215837.343640Z/CASE.md",
+          "sha256": "4352282871ed9d99790a2a2629ee88ee919ba4c6a3a88213765f5980f8b34cb0"
+        },
+        {
+          "path": "results/live/2026-12-27T215837.343640Z/simulation.json",
+          "sha256": "c9b2f5af27caded37aa5c2af6e815447ff1c188d9a659e1a25aa9b20e9088da3"
+        }
+      ],
+      "gates": {
+        "core-kernel-phase-correction-result": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-phase-correction"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcq1uaaqamls73fnaun0 of 2026-12-29, 16 CZ of qubits 151 and 138 of ibm_kingston in a row turn qubit 151 by a mean Z phase of 0.0770 rad a gate, with an error of 0.001 from shots alone, where the rule fixed before the run asks for at least 0.06. Read after that verdict, the turns after 4 and after 16 CZ are 0.76 and 1.27 rad with qubit 138 in 0, and 0.57 and 1.14 with it in 1, so 0.59 and 0.38 rad come once and not with every gate, 20 and 13 standard errors from zero and known up to 2 pi/3. No single rotation about any axis, repeated on an isolated qubit with even loss, gives the readings at 4 and 16.",
+      "boundary": "One job, one calibration, two gate counts, and the third axis was not read. The unequal angles were found after the verdict. Their cause is open: a pulse that settles, a frequency shift that fades and an exchange with something outside the qubit all remain. That repeated gates with several counts find such errors is known practice.",
+      "documents": [
+        "results/live/2026-12-29T205902.175833Z/RESULT.md",
+        "results/live/2026-12-29T203030.559833Z/CASE.md",
+        "docs/evidence/kingston-cz-phase/PREDICTION_unused.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-29T205902.175833Z/collect.json",
+          "sha256": "729224b8009d6bc79a2988d1fedfed793d4b2985a9a936f9107af00f0cddad72"
+        },
+        {
+          "path": "results/live/2026-12-29T205902.175833Z/cz_phase.json",
+          "sha256": "dbebcbcc2b9ba3d2071fe6187630dc7bdc6c09a9c45e058c4cb23b72c66e7c47"
+        },
+        {
+          "path": "results/live/2026-12-29T203030.559833Z/CASE.md",
+          "sha256": "4dc2cf456cfa9a6e7663980b58b626e3836d733a27a4f6db8e755e4f2494b554"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/linearity.json",
+          "sha256": "4de529461d589530439bb2051f33b80a167aef50d6e462a322e9c4ce15f57429"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/split.json",
+          "sha256": "190a544979ad6ed9d190b0c6e96696920f067d2c60c84fab7ad42ede706cf929"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/unused.json",
+          "sha256": "7d0d68c8d5955ff814b28395741e32fbe139a4d5a0e54efca0d8cfb3ce9813e6"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/shots.json",
+          "sha256": "9f1907e626dbfd3f12368757409d81425e3e9923a5caab60cd73e3e4e4c92cb2"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-phase-result": "replay",
+        "core-kingston-cz-linearity": "replay",
+        "core-kingston-cz-split": "replay",
+        "core-kingston-cz-unused-readings": "replay",
+        "core-kingston-cz-shot-order": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-cz-phase-151"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-idle-neighbor-waiting-is-enough",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IQM Garnet jobs 01a2c088-ae76-73a0-8902-a94034c2d9a5 and 01a2c088-e0ca-753c-918b-3309405da0ba of 2026-12-29, read together by a rule fixed before the send, QB8 and the leaf QB9 that its CZ with QB13 does not touch have correlated errors also when QB9 stays in 1 through the gate. The statistic is the covariance of the two errors with QB8 turned before its reading less that without the turn, less the same difference after a wait in place of the gate; it is no share of the shots. It is 0.0087 (error 0.0009) with QB9 in 1 through the gate and 0.0040 (0.0007) when QB9 is turned back during it. This refutes the prediction that the pulse on QB9 is the cause. Whether QB8 is then in level 2 reads undecided. On QB16 with QB20 the pattern does not reach 3 errors.",
+      "boundary": "One evening, one calibration set, one gate leaf for each star. Errors that center and leaf share only when the gate runs and that differ between the readings are not excluded. That the effect is larger with the leaf waiting was not part of the rule.",
+      "documents": [
+        "results/iqm/proposals/idle-neighbor-level2-garnet/RESULT.md",
+        "results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/idle_neighbor_analysis.json",
+          "sha256": "7f6da7cf636c6b27179f3ce57a182a0c699f2b0034928cf9f4512c73e4285311"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a/raw/measurements.json",
+          "sha256": "8d144d2f234260849ab7d2bc688d81ba4d0c99eedf8fbab1aa90a8a7ca006c49"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b/raw/measurements.json",
+          "sha256": "b131fb57d9bf0561de52ee93ec6b8a7fb36e935e44035cb4214cde9e02deb7a8"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a/prediction.json",
+          "sha256": "d70db1726d2f8376afba4673352a4e236fc689aba58a11a4744958c4e3a05992"
+        }
+      ],
+      "gates": {
+        "core-iqm-idle-neighbor-result": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-idle-neighbor-a",
+        "iqm-garnet-idle-neighbor-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-pulses-beside-a-gate-undecided",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28 the loss of QB8 that pulses beside a CZ add to the losses of pulses and gates apart is 0.026 beyond the published errors, with a standard error of 0.025. The rule fixed before the run reads it as absent, against the prediction of the case; with one offset for the repeats of a circuit the verdict is undecided.",
+      "boundary": "One job on calibration set 029f43ff. 3 errors reach 0.099 by the rule and 0.101 with the corrected error, and 0.1 is the limit, so the job neither shows nor refuses an effect of 0.05. The earlier loss of about 0.05 a gate was read on another calibration set.",
+      "documents": [
+        "results/iqm/proposals/loss-by-setting-garnet/RESULT.md",
+        "results/iqm/proposals/loss-by-setting-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/analysis.json",
+          "sha256": "5bb4e342998d5ac247ac2d9de16a434d69df5c9af0d7a82015329ce1b57ef937"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/prediction.json",
+          "sha256": "6a5fafe27933199514e764388a4f4e3d11b4291e5166f1efc6ecb3a647dcefdd"
+        }
+      ],
+      "gates": {
+        "core-iqm-loss-setting-result": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-loss-by-setting"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-first-cz-at-151-138-turn-by-unequal-angles-in-a-second-job",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcq6jkqqamls73fnjm30 of 2026-12-30, five hours after the first, the turns of qubit 151 by 1 to 16 CZ with qubit 138 again fit no single rotation repeated (chi squared at least 569 for 26 readings, bound 60). The rule fixed before the run reads \"open\": with 138 in 0 a rest of 310 dt behind each of seven CZ gives 0.89 of the way to seven first gates, with an error of 0.21 from the shots, and with 138 in 1 a full return would add only 0.22 rad where the rule asks for 0.3. A wait before the first gate changes the turn of seven gates by at most 0.05 rad, and after one gate the qubit turns on by at most 0.054 rad in waits up to 8.7 us.",
+      "boundary": "One job, one coupler. No published gate entry changed between the two jobs, so they are no two calibrations of the gate. \"open\" names no cause and says nothing on whether the first gates return with 138 in 1. The prediction for 53-52, equal at 0.05 to 0.12 rad, fails, and 67-66 is void.",
+      "documents": [
+        "results/live/2026-12-30T021736.623400Z/RESULT.md",
+        "results/live/2026-12-30T014527.335868Z/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-30T021736.623400Z/collect.json",
+          "sha256": "c21b3d1c2bbd6be48ee18483efabf17d299e8ccf5bbc741575a81ed570f06e4e"
+        },
+        {
+          "path": "results/live/2026-12-30T021736.623400Z/cz_growth.json",
+          "sha256": "1743b0935cd90747c4b298dbec38fd2137cd46480488690001dbdec979df13a6"
+        },
+        {
+          "path": "results/live/2026-12-30T014527.335868Z/CASE.md",
+          "sha256": "6c3a6afad9fc46592039bf32840c268f68624bbbb07890c44de1bf23ba9c242a"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-growth/played.json",
+          "sha256": "06f2d0e86214117243456651208001d21f8b858e499eb6c1eb2592abe051d066"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-growth-result": "replay",
+        "core-kingston-cz-growth-played": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-growth-151"
+      ],
+      "depends_on": [
+        "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
+      ]
     }
   ]
 }

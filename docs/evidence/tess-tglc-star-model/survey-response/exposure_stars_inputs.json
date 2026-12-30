@@ -1,0 +1,26 @@
+{
+ "field.csv": {
+  "url": "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/mean.csv?ra=84.47886&dec=39.05503&radius=0.08&nDetections.gte=10&pagesize=5000&columns=%5BraMean,decMean,gMeanPSFMag,rMeanPSFMag,gMeanKronMag,rMeanKronMag%5D",
+  "sha256": "da8e77f497a07a91fd640f382f2318760de09846a99c5a698ef9825685a6f3cd"
+ },
+ "ztf_20220810481551_000704_zr_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/0810/481551/ztf_20220810481551_000704_zr_c08_o_q3_sciimg.fits",
+  "sha256": "ddb459a87c5925e4aa5a2dfa0f2be1ad2630829bfc17d1ccb8fa8407acc13054"
+ },
+ "ztf_20220810484016_000704_zr_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/0810/484016/ztf_20220810484016_000704_zr_c08_o_q3_sciimg.fits",
+  "sha256": "6d0745a282ce9814b9fc8e8cc889c31adfc8cdd2a6f33c0a126dd4ebc685cd59"
+ },
+ "ztf_20220810486470_000704_zr_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/0810/486470/ztf_20220810486470_000704_zr_c08_o_q3_sciimg.fits",
+  "sha256": "17681edd7ae67b926d65b0676bb1075885df98d917a88ca9e3d9af55445e66a0"
+ },
+ "ztf_20220810488935_000704_zr_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/0810/488935/ztf_20220810488935_000704_zr_c08_o_q3_sciimg.fits",
+  "sha256": "16c114911ce0383801d6e67ef41514f59924461d441946e6dc976df7b0749924"
+ },
+ "ztf_20220810491400_000704_zr_c08_o_q3_sciimg.fits": {
+  "url": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/0810/491400/ztf_20220810491400_000704_zr_c08_o_q3_sciimg.fits",
+  "sha256": "20e8de33e43b1046c30c28464c61381ae2acc2a0514f8b5903db0468740ff48c"
+ }
+}

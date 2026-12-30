@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 from pathlib import Path
@@ -202,6 +203,29 @@ def test_a_renamed_file_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pyt
     seed_provenance.check_shrink()
 
 
+@pytest.mark.parametrize(("count", "named"), [(2, "r.json"), (3, "r.json"), (2, "new.json"), (2, "other.json")])
+def test_a_derived_row_covers_a_record_that_the_base_retains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, count: int, named: str
+) -> None:
+    text = '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}'
+    (tmp_path / "r.json").write_text(text)
+    (tmp_path / "other.json").write_text(text.replace('"seed": 5', '"seed": 9'))
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    for name in ("new.json", "other.json"):
+        (tmp_path / name).write_text(text)
+    baseline = json.loads(seed_provenance.BASELINE.read_text())
+    baseline["derived"] = [{"path": "a.py", "name": "seeds", "constant": "BASE", "records": {named: count}}]
+    seed_provenance.BASELINE.write_text(json.dumps(baseline))
+    if (count, named) == (2, "r.json"):
+        seed_provenance.check_shrink()
+        git(tmp_path, "mv", "r.json", "moved.json")
+        seed_provenance.BASELINE.write_text(json.dumps(baseline).replace("r.json", "moved.json"))
+        seed_provenance.check_shrink()
+        return
+    with pytest.raises(seed_provenance.SeedError, match=f"base does not retain the {count} seeds"):
+        seed_provenance.check_shrink()
+
+
 def test_a_rename_moves_no_allocated_draw_into_the_baseline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     renamed_consumer(tmp_path, monkeypatch, allocated=True)
     with pytest.raises(seed_provenance.SeedError, match="exceeds 0"):
@@ -380,6 +404,27 @@ def test_a_tuple_or_list_of_a_range_of_seeds_is_accounted_value_by_value() -> No
             raise AssertionError((wrapper, keys))
 
 
+@pytest.mark.parametrize(
+    ("source", "values"),
+    [
+        ("A_SEEDS = (*range(3), 7)\n", [0, 1, 2, 7]),
+        ("A_SEEDS = [*range(2, 5)]\n", [2, 3, 4]),
+        ("N = 3\nA_SEEDS = (*range(N),)\n", [0, 1, 2]),
+        ("A_SEEDS = (*reversed(range(2)), 5)\n", [0, 1, 5]),
+    ],
+)
+def test_a_starred_literal_range_of_seeds_is_accounted_value_by_value(source: str, values: list[int]) -> None:
+    if keys_of(source) != [("probe.py", "A_SEEDS", value) for value in values]:
+        raise AssertionError(keys_of(source))
+
+
+def test_a_starred_range_with_a_name_argument_follows_the_run_time_boundary() -> None:
+    if keys_of("def f(n):\n    point_seeds = (*range(n),)\n    return point_seeds\n"):
+        raise AssertionError("a starred run-time bound yielded a literal")
+    with pytest.raises(seed_provenance.SeedError, match="the module rebinds"):
+        keys_of("N = 3\nN = 4\nA_SEEDS = (*range(N),)\n")
+
+
 def test_a_loop_over_a_range_of_seeds_is_accounted_value_by_value() -> None:
     keys, _flags = seed_provenance.text_literals(
         "probe.py", "import random\nfor seed in range(3):\n    random.Random(seed)\n"
@@ -393,6 +438,113 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
     keys, _flags = seed_provenance.text_literals("probe.py", source)
     if sorted(keys) != [("probe.py", "seed", value) for value in range(4)]:
         raise AssertionError(keys)
+
+
+@pytest.mark.parametrize(
+    ("value", "found"),
+    [
+        ("[BASE + i for i in range(n)]", True),
+        ("tuple(i + BASE for i in range(len(n)))", True),
+        ("[\n        BASE + i for i in range (n)\n    ]", True),
+        ("[BASE + i for (i) in (range)(n)]", True),
+        ("[BASE + i for i in range(-n)]", True),
+        ("\\\n    [BASE + i for \\\n    i in range\\\n    (n)]", True),
+        ("[BASE + i for i in range(n)] + [999]", False),
+        ("sorted([BASE + i for i in range(n)])", False),
+        ("[BASE - i for i in range(n)]", False),
+        ("[BASE + i for i in range(2, n)]", False),
+        ("[BASE + i for i in reversed(range(n))]", False),
+        ("[BASE + i for i in range(n) if i]", False),
+        ("[BASE + i for i, _ in enumerate(n)]", False),
+        ("[other + i for i in range(n)]", False),
+    ],
+)
+def test_a_seed_list_from_a_constant_and_an_index_is_read(value: str, found: bool) -> None:
+    source = f"BASE = 5\ndef f(n, other):\n    run_seeds = {value}\n"
+    if seed_provenance.derived_lists(ast.parse(source)) != ([("run_seeds", "BASE", 5, None)] if found else []):
+        raise AssertionError(source)
+    if seed_provenance.derived_lists(ast.parse(source.replace("run_seeds", "totals"))):
+        raise AssertionError("a name without seeds was read")
+
+
+def test_a_bound_the_source_states_binds_the_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    source = "BASE = 5\nN = 3\nrun_seeds = [BASE + i for (i) in range(N)]\nseeds = [BASE + i for i in range(+4)]\n"
+    (tmp_path / "a.py").write_text(source)
+    monkeypatch.setattr(seed_provenance, "ROOT", tmp_path)
+    if seed_provenance.derived_scan("a.py") != [("run_seeds", "BASE", 5, 3), ("seeds", "BASE", 5, 4)]:
+        raise AssertionError(seed_provenance.derived_scan("a.py"))
+    record = '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}'
+    row = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 2}}
+    key = ("a.py", "seeds", "BASE")
+    counts = [
+        len(seed_provenance.derived_problems({key: (5, bounds)}, [row], {("a.py", "BASE", 5)}, lambda _: record))
+        for bounds in (set[int](), {2}, {4}, {2, 4})
+    ]
+    if counts != [0, 0, 1, 1]:
+        raise AssertionError(counts)
+
+
+def test_the_derived_check_reads_from_head_what_a_sparse_checkout_lacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    row = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 2}}
+    texts = {
+        "a.py": "BASE = 5\ndef f(n):\n    seeds = [BASE + i for i in range(n)]\n",
+        "baseline.json": json.dumps({"seeds": [], "derived": [row]}),
+        "allocations.json": '{"allocations": [{"path": "a.py", "name": "BASE", "value": 5}]}',
+        "r.json": '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}',
+    }
+    for name, text in texts.items():
+        (tmp_path / name).write_text(text)
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+    for command in (["init", "-q"], ["add", "-A"], [*identity, "commit", "-q", "-m", "tree"]):
+        subprocess.run(["git", "-C", str(tmp_path), *command], check=True)
+    monkeypatch.setattr(seed_provenance, "ROOT", tmp_path)
+    monkeypatch.setattr(seed_provenance, "BASELINE", tmp_path / "baseline.json")
+    monkeypatch.setattr(seed_provenance, "ALLOCATIONS", tmp_path / "allocations.json")
+    monkeypatch.setattr(seed_provenance, "scanned_files", lambda: ["a.py"])
+    monkeypatch.setattr(seed_provenance.parallel, "ordered_map", lambda function, items: list(map(function, items)))
+    for name in ("allocations.json", "r.json"):
+        (tmp_path / name).unlink()
+    seed_provenance.check_derived()
+    (tmp_path / "r.json").write_text(texts["r.json"].replace("6", "7"))
+    with pytest.raises(seed_provenance.SeedError, match="not 2 values of BASE = 5"):
+        seed_provenance.check_derived()
+
+
+def test_each_derived_seed_list_of_the_tree_holds_with_its_records() -> None:
+    seed_provenance.check_derived()
+
+
+def test_a_derived_list_holds_only_with_its_records() -> None:
+    row: dict[str, Any] = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 3}}
+    accounted = {("a.py", "BASE", 5)}
+
+    def problems(rows: list[dict[str, Any]], seeds: list[Any], base: float = 5, known: Any = accounted) -> list[str]:
+        record = json.dumps({"base_seed": base, "circuits": [{"seed": seed} for seed in seeds]})
+        return seed_provenance.derived_problems({("a.py", "seeds", "BASE"): (5, set())}, rows, known, lambda _: record)
+
+    if problems([row], [5, 6, 7]):
+        raise AssertionError(problems([row], [5, 6, 7]))
+    refused = [
+        problems([], [5, 6, 7]),
+        problems([row, row], [5, 6, 7]),
+        problems([row], [5, 7, 6]),
+        problems([row], [5, 6]),
+        problems([row], [5, 6, 7, 8]),
+        problems([row], [5, 6, 7.0]),
+        problems([row], [5, 6, 7], base=6),
+        problems([row], [5, 6, 7], base=5.0),
+        problems([row | {"records": {"r.json": 0}}], []),
+        problems([row | {"records": {"r.json": -1}}], []),
+        problems([row | {"records": {"r.json": True}}], [5]),
+        problems([row], [5, 6, 7], known=set()),
+        problems([row | {"records": {}}], [5, 6, 7]),
+        problems([row | {"note": "x"}], [5, 6, 7]),
+        problems([row, row | {"constant": "OTHER"}], [5, 6, 7]),
+    ]
+    if [len(found) for found in refused] != [1] * len(refused):
+        raise AssertionError(refused)
 
 
 def test_a_loop_with_an_unresolved_bound_or_a_counter_name_adds_no_seed() -> None:

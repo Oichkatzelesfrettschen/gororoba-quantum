@@ -4900,6 +4900,69 @@
       "run": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels",
       "family": "level 2 of QB8 on Garnet",
       "question": "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, and does that share reach the 0.1 that the reanalysis of the coupler check needs?"
+    },
+    {
+      "id": "ibm-kingston-kernel-phase-correction",
+      "provider": "ibm",
+      "run": "results/live/2026-12-27T224405.674268Z",
+      "family": "kernel_phase_correction",
+      "question": "Does one virtual Z after each CZ of qubits 53 and 39 on Kingston take off the frame shifts of the kernel circuit e1pie26 at qubit 53, and does repeating the CZ alone show that phase?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T200340Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T201346Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job after its second build?"
+    },
+    {
+      "id": "iqm-garnet-mock-loss-by-setting-c",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T202616Z-garnet_mock-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Does the garnet:mock pipeline accept the loss-by-setting job after its third build?"
+    },
+    {
+      "id": "iqm-garnet-loss-by-setting",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings",
+      "family": "loss by setting on two Garnet stars",
+      "question": "Do pulses beside a CZ, the gates alone, the first gate or the switching of couplers make the center of a Garnet star lose its excitation?"
+    },
+    {
+      "id": "iqm-garnet-idle-neighbor-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-29T064151Z-garnet-idle-neighbor-level2-garnet-neighbor-a",
+      "family": "idle neighbor of a Garnet star",
+      "question": "Does a pulse on the untouched leaf during a CZ, or a leaf that waits in 1, make the center of a Garnet star go wrong with it, and is the center then in level 2?"
+    },
+    {
+      "id": "iqm-garnet-idle-neighbor-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-29T064203Z-garnet-idle-neighbor-level2-garnet-neighbor-b",
+      "family": "idle neighbor of a Garnet star",
+      "question": "Does a pulse on the untouched leaf during a CZ, or a leaf that waits in 1, make the center of a Garnet star go wrong with it, and is the center then in level 2?"
+    },
+    {
+      "id": "ibm-kingston-cz-phase-151",
+      "provider": "ibm",
+      "run": "results/live/2026-12-29T205902.175833Z",
+      "family": "kernel_cz_phase",
+      "question": "Does the CZ of qubits 151 and 138 on Kingston turn qubit 151 by the 0.12 rad that a search of the jobs of 2026-11-30 chose, and what do the eight other couplers of the centers 151, 53 and 109 add?"
+    },
+    {
+      "id": "ibm-kingston-cz-growth-151",
+      "provider": "ibm",
+      "run": "results/live/2026-12-30T021736.623400Z",
+      "family": "kernel_cz_growth",
+      "question": "How does the turn of qubit 151 on Kingston grow with the number of CZ with qubit 138, does a rest between the gates bring back the larger turn of the first ones, and what do 53-52, 67-66 and 109-118 show in the same shots?"
     }
   ],
   "claims": [
@@ -10933,6 +10996,73 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-center-reaches-level-2-at-cz",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In IQM Garnet job 01a2baff-f1b4-734c-aac9-be41ede95971 of 2026-12-28, in trains of 8 and 16 CZ gates over three couplers without pulses between them, the errors of the center QB8 and of its leaves come together when the center should end in 0 (summed covariance 0.077 and 0.104) and much less when it should end in 1 (0.011 and 0.026), about 10 standard errors apart; trains without gates show no gap. The two coupler checks of 2026-12-25 show the same gap in 15 of 16 pairs of circuits. A center in level 2 with its leaf in 0 does this; at least 0.12 of the shots after 16 gates stand there if the reading is right.",
+      "boundary": "Predicted on retained shots after the wrong shares had been read and before the joint counts by end. The two older jobs were chosen after the first result. Level 2 was not read; that it reads as 1 is an assumption. Leakage at CZ gates of this kind is known.",
+      "documents": [
+        "docs/evidence/iqm-garnet-level2-by-end/README.md",
+        "docs/evidence/iqm-garnet-level2-by-end/PREDICTION.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings/raw/measurements.json",
+          "sha256": "f2b767721a062601504f86cb7d2490ac77a8184d41dd9514c56f11432a7b0882"
+        },
+        {
+          "path": "docs/evidence/iqm-garnet-level2-by-end/result.json",
+          "sha256": "251d3f27b7660743b5ed12f1d34966a262af681085c05bf1c2ea47d8649344c0"
+        }
+      ],
+      "gates": {
+        "core-iqm-level2-by-end": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-loss-by-setting",
+        "iqm-garnet-a5-kernel-link-check-a",
+        "iqm-garnet-a5-kernel-link-check-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-rests-between-cz-change-their-turn-at-two-couplers",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job a rest of 310 dt behind each of seven CZ adds 0.58 and 0.29 rad to the turn of qubit 151 (neighbor 138 in 0 and 1) and 0.39 and 0.23 rad to that of qubit 109 with 118, 8 to 21 shot errors, and nothing at 53-52. At 109-118 a rest of 70 dt already adds 0.35 and 0.22 rad: seven gates turn by -0.30 and -0.14 rad in a row and by +0.05 and +0.08 with the rests. A steady frequency shift during the rests does not fit, nor does one effect that recovers at one rate at 151-138 (chi squared 64 and 30 for 6 degrees of freedom; the second is no clear miss at a scatter of 1.5 times the shots).",
+      "boundary": "Read after the verdict over four couplers of one job, of which 67-66 is void. Overlap of gates that follow at once, a coupler that recovers, a shift that fades within about 100 dt and an exchange stay possible. No search of the literature stands behind it.",
+      "documents": [
+        "results/live/2026-12-30T021736.623400Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-30T021736.623400Z/collect.json",
+          "sha256": "c21b3d1c2bbd6be48ee18483efabf17d299e8ccf5bbc741575a81ed570f06e4e"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-growth/rested.json",
+          "sha256": "6b8ca2127c6cc469afe3fdc97ff52d20b5247ac01d52aa414e08d741fabcfae7"
+        }
+      ],
+      "gates": {
+        "core-kingston-cz-rested": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-growth-151"
+      ],
+      "depends_on": [
+        "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
+      ]
     }
   ]
 }

@@ -355,7 +355,7 @@ def _record(choice: live_run.Choice, pubs: list[live_run.ExecutionPub]) -> tuple
 
 @pytest.fixture
 def known(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: [_tiny_group()])
+    monkeypatch.setattr(live_run, "all_experiment_groups", lambda names=None: [_tiny_group()])
 
 
 def test_patterned_entries_carry_their_bodies_and_digests_only_when_patterned(
@@ -451,7 +451,7 @@ def test_a_label_swap_with_digests_of_the_named_bodies_refuses_collection_naming
         replica_bodies=("idle_meas_quiet_x", "idle_meas_during_x", "idle_meas_quiet_x"),
     )
     swapped_group = Group(group.name, tuple(members), group.summarize, body_templates=group.body_templates)
-    monkeypatch.setattr(live_run, "all_experiment_groups", lambda: [swapped_group])
+    monkeypatch.setattr(live_run, "all_experiment_groups", lambda names=None: [swapped_group])
     with pytest.raises(live_run.LiveRunError, match=r"'reads_first' replica 0 \(r0_\).*'idle_meas_quiet_x'"):
         live_run._archived_entries(_swap_first_two(record), isas)
 

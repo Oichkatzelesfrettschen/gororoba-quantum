@@ -97,8 +97,8 @@ def mean_distance(item: tuple[Job, str, float]) -> list[float]:
     elements = mesh.decode(text)
     phases = [v for k, _, v in elements if k == "ps"]
     noise = {"sigma_theta" if kind == "coupler" else "sigma": sigma}
-    clean = sum(mesh.channel(elements, phases, s) for s in inputs)
-    noisy = sum(mesh.channel(elements, phases, s, **noise) for s in inputs)
+    clean: Any = sum(mesh.channel(elements, phases, s) for s in inputs)
+    noisy: Any = sum(mesh.channel(elements, phases, s, **noise) for s in inputs)
     return [
         float(abs(noisy[list(h)].sum() / noisy[list(w)].sum() - clean[list(h)].sum() / clean[list(w)].sum()))
         for h, w in windows

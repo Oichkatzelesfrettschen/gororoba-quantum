@@ -1,0 +1,651 @@
+{
+ "detect": {
+  "first": {
+   "STAR": 163.3,
+   "GALAXY": 178.9,
+   "QSO": 213.5
+  },
+  "candidate": {
+   "STAR": 48.8,
+   "GALAXY": 136.7,
+   "QSO": 154.5
+  }
+ },
+ "files_with_the_flag": {
+  "sky": {
+   "files": 5200,
+   "any": 7,
+   "every": 2
+  },
+  "not sky": {
+   "files": 3580,
+   "any": 0
+  }
+ },
+ "fresh_sky": {
+  "plates": 36,
+  "chance_over_limit_before_the_run": 0.061,
+  "expected": 2.48,
+  "chance_of_none": 0.112,
+  "first": {
+   "unflagged": {
+    "fibers": 1098,
+    "classified": 0,
+    "rate": 0.0,
+    "passes": true
+   },
+   "all": {
+    "fibers": 1100,
+    "classified": 0,
+    "rate": 0.0,
+    "passes": true
+   },
+   "answers": []
+  },
+  "candidate": {
+   "unflagged": {
+    "fibers": 1098,
+    "classified": 0,
+    "rate": 0.0,
+    "passes": true
+   },
+   "all": {
+    "fibers": 1100,
+    "classified": 0,
+    "rate": 0.0,
+    "passes": true
+   },
+   "answers": []
+  },
+  "at_24": {
+   "fibers": 1100,
+   "classified": 112,
+   "most_on_one_plate": 9,
+   "largest_gain": 141.0
+  }
+ },
+ "explored": {
+  "calibration fibers": {
+   "first": {
+    "unflagged": {
+     "fibers": 3993,
+     "classified": 4,
+     "rate": 0.001,
+     "passes": true
+    },
+    "all": {
+     "fibers": 4000,
+     "classified": 6,
+     "rate": 0.0015,
+     "passes": true
+    },
+    "answers": [
+     {
+      "plate": 547,
+      "mjd": 51959,
+      "fiber": 176,
+      "flagged": false,
+      "label": "QSO",
+      "z": 5.00067,
+      "delta": 319.8
+     },
+     {
+      "plate": 1835,
+      "mjd": 54563,
+      "fiber": 12,
+      "flagged": true,
+      "label": "GALAXY",
+      "z": 0.10451,
+      "delta": 2074.2
+     },
+     {
+      "plate": 401,
+      "mjd": 51788,
+      "fiber": 406,
+      "flagged": false,
+      "label": "QSO",
+      "z": 4.16806,
+      "delta": 275.4
+     },
+     {
+      "plate": 406,
+      "mjd": 52238,
+      "fiber": 171,
+      "flagged": false,
+      "label": "STAR",
+      "z": -0.00021,
+      "delta": 236.9
+     },
+     {
+      "plate": 1204,
+      "mjd": 52669,
+      "fiber": 639,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.58608,
+      "delta": 182.4
+     },
+     {
+      "plate": 1745,
+      "mjd": 53061,
+      "fiber": 295,
+      "flagged": true,
+      "label": "STAR",
+      "z": -4e-05,
+      "delta": 426.2
+     }
+    ]
+   },
+   "candidate": {
+    "unflagged": {
+     "fibers": 3993,
+     "classified": 6,
+     "rate": 0.0015,
+     "passes": true
+    },
+    "all": {
+     "fibers": 4000,
+     "classified": 9,
+     "rate": 0.00225,
+     "passes": true
+    },
+    "answers": [
+     {
+      "plate": 547,
+      "mjd": 51959,
+      "fiber": 176,
+      "flagged": false,
+      "label": "QSO",
+      "z": 5.00067,
+      "delta": 319.8
+     },
+     {
+      "plate": 1835,
+      "mjd": 54563,
+      "fiber": 12,
+      "flagged": true,
+      "label": "GALAXY",
+      "z": 0.10451,
+      "delta": 2074.2
+     },
+     {
+      "plate": 401,
+      "mjd": 51788,
+      "fiber": 406,
+      "flagged": false,
+      "label": "QSO",
+      "z": 4.16806,
+      "delta": 275.4
+     },
+     {
+      "plate": 2498,
+      "mjd": 54169,
+      "fiber": 240,
+      "flagged": false,
+      "label": "STAR",
+      "z": 0.00018,
+      "delta": 163.2
+     },
+     {
+      "plate": 2584,
+      "mjd": 54153,
+      "fiber": 373,
+      "flagged": true,
+      "label": "QSO",
+      "z": 0.31947,
+      "delta": 213.4
+     },
+     {
+      "plate": 406,
+      "mjd": 52238,
+      "fiber": 171,
+      "flagged": false,
+      "label": "STAR",
+      "z": -0.00021,
+      "delta": 236.9
+     },
+     {
+      "plate": 1204,
+      "mjd": 52669,
+      "fiber": 639,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.58608,
+      "delta": 182.4
+     },
+     {
+      "plate": 1745,
+      "mjd": 53061,
+      "fiber": 295,
+      "flagged": true,
+      "label": "STAR",
+      "z": -4e-05,
+      "delta": 426.2
+     },
+     {
+      "plate": 739,
+      "mjd": 52264,
+      "fiber": 324,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.02644,
+      "delta": 178.8
+     }
+    ]
+   }
+  },
+  "first test fibers": {
+   "first": {
+    "unflagged": {
+     "fibers": 1000,
+     "classified": 2,
+     "rate": 0.002,
+     "passes": true
+    },
+    "all": {
+     "fibers": 1000,
+     "classified": 2,
+     "rate": 0.002,
+     "passes": true
+    },
+    "answers": [
+     {
+      "plate": 2646,
+      "mjd": 54479,
+      "fiber": 602,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.75706,
+      "delta": 525.2
+     },
+     {
+      "plate": 879,
+      "mjd": 52365,
+      "fiber": 325,
+      "flagged": false,
+      "label": "QSO",
+      "z": 1.74362,
+      "delta": 220.1
+     }
+    ]
+   },
+   "candidate": {
+    "unflagged": {
+     "fibers": 1000,
+     "classified": 5,
+     "rate": 0.005,
+     "passes": true
+    },
+    "all": {
+     "fibers": 1000,
+     "classified": 5,
+     "rate": 0.005,
+     "passes": true
+    },
+    "answers": [
+     {
+      "plate": 2646,
+      "mjd": 54479,
+      "fiber": 602,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.75706,
+      "delta": 525.2
+     },
+     {
+      "plate": 1452,
+      "mjd": 53112,
+      "fiber": 639,
+      "flagged": false,
+      "label": "QSO",
+      "z": 4.46505,
+      "delta": 156.3
+     },
+     {
+      "plate": 1038,
+      "mjd": 52673,
+      "fiber": 579,
+      "flagged": false,
+      "label": "STAR",
+      "z": -0.00059,
+      "delta": 67.2
+     },
+     {
+      "plate": 735,
+      "mjd": 52519,
+      "fiber": 378,
+      "flagged": false,
+      "label": "QSO",
+      "z": 4.36398,
+      "delta": 203.9
+     },
+     {
+      "plate": 879,
+      "mjd": 52365,
+      "fiber": 325,
+      "flagged": false,
+      "label": "QSO",
+      "z": 1.74362,
+      "delta": 220.1
+     }
+    ]
+   }
+  },
+  "first test fibers away from calibration": {
+   "first": {
+    "unflagged": {
+     "fibers": 999,
+     "classified": 2,
+     "rate": 0.002,
+     "passes": true
+    },
+    "all": {
+     "fibers": 999,
+     "classified": 2,
+     "rate": 0.002,
+     "passes": true
+    },
+    "answers": [
+     {
+      "plate": 2646,
+      "mjd": 54479,
+      "fiber": 602,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.75706,
+      "delta": 525.2
+     },
+     {
+      "plate": 879,
+      "mjd": 52365,
+      "fiber": 325,
+      "flagged": false,
+      "label": "QSO",
+      "z": 1.74362,
+      "delta": 220.1
+     }
+    ]
+   },
+   "candidate": {
+    "unflagged": {
+     "fibers": 999,
+     "classified": 5,
+     "rate": 0.00501,
+     "passes": false
+    },
+    "all": {
+     "fibers": 999,
+     "classified": 5,
+     "rate": 0.00501,
+     "passes": false
+    },
+    "answers": [
+     {
+      "plate": 2646,
+      "mjd": 54479,
+      "fiber": 602,
+      "flagged": false,
+      "label": "GALAXY",
+      "z": 0.75706,
+      "delta": 525.2
+     },
+     {
+      "plate": 1452,
+      "mjd": 53112,
+      "fiber": 639,
+      "flagged": false,
+      "label": "QSO",
+      "z": 4.46505,
+      "delta": 156.3
+     },
+     {
+      "plate": 1038,
+      "mjd": 52673,
+      "fiber": 579,
+      "flagged": false,
+      "label": "STAR",
+      "z": -0.00059,
+      "delta": 67.2
+     },
+     {
+      "plate": 735,
+      "mjd": 52519,
+      "fiber": 378,
+      "flagged": false,
+      "label": "QSO",
+      "z": 4.36398,
+      "delta": 203.9
+     },
+     {
+      "plate": 879,
+      "mjd": 52365,
+      "fiber": 325,
+      "flagged": false,
+      "label": "QSO",
+      "z": 1.74362,
+      "delta": 220.1
+     }
+    ]
+   }
+  },
+  "calibration fibers at 24": {
+   "fibers": 4000,
+   "classified": 403,
+   "most_on_one_plate": 4,
+   "largest_gain": 2074.2
+  },
+  "test pairs, candidate": {
+   "STAR": {
+    "pairs": 200,
+    "used": 197,
+    "stated": {
+     "within_1": 133,
+     "within_2": 170,
+     "share_within_1": 0.675,
+     "share_within_2": 0.863,
+     "median_abs_kms": 4.7,
+     "median_error_kms": 6.3
+    }
+   },
+   "GALAXY": {
+    "pairs": 200,
+    "used": 200,
+    "stated": {
+     "within_1": 127,
+     "within_2": 176,
+     "share_within_1": 0.635,
+     "share_within_2": 0.88,
+     "median_abs_kms": 10.5,
+     "median_error_kms": 14.0
+    }
+   },
+   "QSO": {
+    "pairs": 150,
+    "used": 150,
+    "stated": {
+     "within_1": 80,
+     "within_2": 118,
+     "share_within_1": 0.533,
+     "share_within_2": 0.787,
+     "median_abs_kms": 55.2,
+     "median_error_kms": 66.4
+    }
+   }
+  }
+ },
+ "low_signal": {
+  "fresh, first": {
+   "STAR low": {
+    "n": 100,
+    "class_right": 92,
+    "redshift_right": 92,
+    "undecided": 7,
+    "other_class": {
+     "GALAXY": 1
+    },
+    "other_class_redshift_right": 1,
+    "best_fit_redshift_right": 99,
+    "share_within_1_error_of_the_reference": 0.609,
+    "median_error_kms": 14.5,
+    "median_sn": 1.81
+   },
+   "GALAXY low": {
+    "n": 100,
+    "class_right": 88,
+    "redshift_right": 88,
+    "undecided": 11,
+    "other_class": {
+     "QSO": 1
+    },
+    "other_class_redshift_right": 1,
+    "best_fit_redshift_right": 98,
+    "share_within_1_error_of_the_reference": 0.989,
+    "median_error_kms": 33.9,
+    "median_sn": 2.49
+   },
+   "QSO low": {
+    "n": 100,
+    "class_right": 84,
+    "redshift_right": 71,
+    "undecided": 7,
+    "other_class": {
+     "GALAXY": 8,
+     "STAR": 1
+    },
+    "other_class_redshift_right": 7,
+    "best_fit_redshift_right": 82,
+    "share_within_1_error_of_the_reference": 0.417,
+    "median_error_kms": 85.8,
+    "median_sn": 2.51
+   }
+  },
+  "fresh, candidate": {
+   "STAR low": {
+    "n": 100,
+    "class_right": 97,
+    "redshift_right": 97,
+    "undecided": 2,
+    "other_class": {
+     "GALAXY": 1
+    },
+    "other_class_redshift_right": 1,
+    "best_fit_redshift_right": 99,
+    "share_within_1_error_of_the_reference": 0.608,
+    "median_error_kms": 15.3,
+    "median_sn": 1.81
+   },
+   "GALAXY low": {
+    "n": 100,
+    "class_right": 94,
+    "redshift_right": 94,
+    "undecided": 5,
+    "other_class": {
+     "QSO": 1
+    },
+    "other_class_redshift_right": 1,
+    "best_fit_redshift_right": 98,
+    "share_within_1_error_of_the_reference": 0.979,
+    "median_error_kms": 34.2,
+    "median_sn": 2.49
+   },
+   "QSO low": {
+    "n": 100,
+    "class_right": 86,
+    "redshift_right": 73,
+    "undecided": 4,
+    "other_class": {
+     "GALAXY": 8,
+     "STAR": 2
+    },
+    "other_class_redshift_right": 7,
+    "best_fit_redshift_right": 82,
+    "share_within_1_error_of_the_reference": 0.43,
+    "median_error_kms": 87.5,
+    "median_sn": 2.51
+   }
+  },
+  "explored, first": {
+   "STAR low": {
+    "n": 100,
+    "class_right": 86,
+    "redshift_right": 86,
+    "undecided": 14,
+    "other_class": {},
+    "other_class_redshift_right": 0,
+    "best_fit_redshift_right": 99,
+    "share_within_1_error_of_the_reference": 0.616,
+    "median_error_kms": 14.6,
+    "median_sn": 2.03
+   },
+   "GALAXY low": {
+    "n": 100,
+    "class_right": 90,
+    "redshift_right": 89,
+    "undecided": 10,
+    "other_class": {},
+    "other_class_redshift_right": 0,
+    "best_fit_redshift_right": 98,
+    "share_within_1_error_of_the_reference": 0.856,
+    "median_error_kms": 34.0,
+    "median_sn": 2.56
+   },
+   "QSO low": {
+    "n": 100,
+    "class_right": 85,
+    "redshift_right": 78,
+    "undecided": 9,
+    "other_class": {
+     "GALAXY": 5,
+     "STAR": 1
+    },
+    "other_class_redshift_right": 5,
+    "best_fit_redshift_right": 87,
+    "share_within_1_error_of_the_reference": 0.459,
+    "median_error_kms": 79.1,
+    "median_sn": 2.53
+   }
+  },
+  "explored, candidate": {
+   "STAR low": {
+    "n": 100,
+    "class_right": 98,
+    "redshift_right": 98,
+    "undecided": 2,
+    "other_class": {},
+    "other_class_redshift_right": 0,
+    "best_fit_redshift_right": 99,
+    "share_within_1_error_of_the_reference": 0.612,
+    "median_error_kms": 19.6,
+    "median_sn": 2.03
+   },
+   "GALAXY low": {
+    "n": 100,
+    "class_right": 96,
+    "redshift_right": 94,
+    "undecided": 4,
+    "other_class": {},
+    "other_class_redshift_right": 0,
+    "best_fit_redshift_right": 98,
+    "share_within_1_error_of_the_reference": 0.833,
+    "median_error_kms": 34.6,
+    "median_sn": 2.56
+   },
+   "QSO low": {
+    "n": 100,
+    "class_right": 88,
+    "redshift_right": 81,
+    "undecided": 5,
+    "other_class": {
+     "GALAXY": 5,
+     "STAR": 2
+    },
+    "other_class_redshift_right": 5,
+    "best_fit_redshift_right": 87,
+    "share_within_1_error_of_the_reference": 0.455,
+    "median_error_kms": 79.7,
+    "median_sn": 2.53
+   }
+  }
+ },
+ "ship": true
+}

@@ -1,0 +1,540 @@
+table	row	column	before	after
+places.tsv	po175 2010	exposures	11	11
+places.tsv	po175 2010	mjd	55516.4837851167	55521.51297811
+places.tsv	po175 2010	S	16.76	16.79
+places.tsv	po175 2010	sigma_psf	0.426	0.426
+places.tsv	po175 2010	east	1.605	1.588
+places.tsv	po175 2010	north	0.248	0.242
+places.tsv	po175 2010	gaia_stars	44	39
+places.tsv	po175 2010	gaia_east	-0.157	-0.157
+places.tsv	po175 2010	gaia_north	0.177	0.177
+places.tsv	po175 2010	gaia_east_error	0.002	0.007
+places.tsv	po175 2010	gaia_north_error	0.003	0.017
+places.tsv	po175 2010	spline_east	0.145	0.126
+places.tsv	po175 2010	spline_north	-0.191	-0.195
+places.tsv	po175 2010	rate_east	-2.031	-2.032
+places.tsv	po175 2010	rate_north	-0.456	-0.456
+places.tsv	po175 2010	track_ra	54.466333744	54.336635462
+places.tsv	po175 2010	track_dec	38.068472452	38.045106006
+places.tsv	po175 2010	error_measure	0.048	0.047
+places.tsv	po175 2010	offset_east	1.762	1.745
+places.tsv	po175 2010	offset_north	0.071	0.065
+places.tsv	po175 2010	sigma_east	0.048	0.047
+places.tsv	po175 2010	sigma_north	0.048	0.050
+places.tsv	po175 2010	ra	54.46695544	54.33725096
+places.tsv	po175 2010	dec	38.06849217	38.04512406
+places.tsv	po175 2011	exposures	12	12
+places.tsv	po175 2011	mjd	55861.5793555426	55863.53215171
+places.tsv	po175 2011	S	14.04	14.04
+places.tsv	po175 2011	sigma_psf	0.422	0.422
+places.tsv	po175 2011	east	1.217	1.199
+places.tsv	po175 2011	north	0.084	0.084
+places.tsv	po175 2011	gaia_stars	75	64
+places.tsv	po175 2011	gaia_east	-0.151	-0.152
+places.tsv	po175 2011	gaia_north	0.161	0.161
+places.tsv	po175 2011	gaia_east_error	0.002	0.006
+places.tsv	po175 2011	gaia_north_error	0.002	0.004
+places.tsv	po175 2011	spline_east	0.084	0.064
+places.tsv	po175 2011	spline_north	-0.211	-0.212
+places.tsv	po175 2011	rate_east	-2.128	-2.128
+places.tsv	po175 2011	rate_north	-0.073	-0.073
+places.tsv	po175 2011	track_ra	56.693024595	56.647512335
+places.tsv	po175 2011	track_dec	38.402314767	38.400668717
+places.tsv	po175 2011	error_measure	0.056	0.055
+places.tsv	po175 2011	offset_east	1.368	1.351
+places.tsv	po175 2011	offset_north	-0.077	-0.077
+places.tsv	po175 2011	sigma_east	0.057	0.056
+places.tsv	po175 2011	sigma_north	0.057	0.055
+places.tsv	po175 2011	ra	56.69350949	56.64799120
+places.tsv	po175 2011	dec	38.40229338	38.40064733
+places.tsv	po175 2012	exposures	7	7
+places.tsv	po175 2012	mjd	56291.3904460167	56289.09068814
+places.tsv	po175 2012	S	7.26	7.34
+places.tsv	po175 2012	sigma_psf	0.468	0.468
+places.tsv	po175 2012	east	1.105	1.081
+places.tsv	po175 2012	north	0.342	0.328
+places.tsv	po175 2012	gaia_stars	46	46
+places.tsv	po175 2012	gaia_east	-0.189	-0.189
+places.tsv	po175 2012	gaia_north	0.154	0.154
+places.tsv	po175 2012	gaia_east_error	0.005	0.011
+places.tsv	po175 2012	gaia_north_error	0.007	0.021
+places.tsv	po175 2012	spline_east	0.256	0.237
+places.tsv	po175 2012	spline_north	-0.158	-0.169
+places.tsv	po175 2012	rate_east	-1.986	-1.985
+places.tsv	po175 2012	rate_north	-1.112	-1.112
+places.tsv	po175 2012	track_ra	56.872336232	56.916960825
+places.tsv	po175 2012	track_dec	38.342063172	38.360820831
+places.tsv	po175 2012	error_measure	0.121	0.117
+places.tsv	po175 2012	offset_east	1.294	1.270
+places.tsv	po175 2012	offset_north	0.188	0.174
+places.tsv	po175 2012	sigma_east	0.121	0.118
+places.tsv	po175 2012	sigma_north	0.121	0.119
+places.tsv	po175 2012	ra	56.87279452	56.91741073
+places.tsv	po175 2012	dec	38.34211539	38.36086916
+places.tsv	po175 2013	exposures	8	8
+places.tsv	po175 2013	mjd	56618.5050268223	56617.56480909
+places.tsv	po175 2013	S	10.25	10.22
+places.tsv	po175 2013	sigma_psf	0.441	0.441
+places.tsv	po175 2013	east	0.739	0.709
+places.tsv	po175 2013	north	0.078	0.073
+places.tsv	po175 2013	gaia_stars	49	45
+places.tsv	po175 2013	gaia_east	-0.161	-0.161
+places.tsv	po175 2013	gaia_north	0.150	0.150
+places.tsv	po175 2013	gaia_east_error	0.005	0.014
+places.tsv	po175 2013	gaia_north_error	0.006	0.009
+places.tsv	po175 2013	spline_east	0.043	0.013
+places.tsv	po175 2013	spline_north	-0.232	-0.237
+places.tsv	po175 2013	rate_east	-3.029	-3.029
+places.tsv	po175 2013	rate_north	-0.560	-0.559
+places.tsv	po175 2013	track_ra	59.547134730	59.571957121
+places.tsv	po175 2013	track_dec	38.837187991	38.840891165
+places.tsv	po175 2013	error_measure	0.081	0.079
+places.tsv	po175 2013	offset_east	0.900	0.870
+places.tsv	po175 2013	offset_north	-0.072	-0.077
+places.tsv	po175 2013	sigma_east	0.081	0.081
+places.tsv	po175 2013	sigma_north	0.081	0.080
+places.tsv	po175 2013	ra	59.54745568	59.57226739
+places.tsv	po175 2013	dec	38.83716799	38.84086978
+places.tsv	po175 2014	exposures	6	6
+places.tsv	po175 2014	mjd	57004.4339453167	57005.84294925
+places.tsv	po175 2014	S	9.72	9.70
+places.tsv	po175 2014	sigma_psf	0.470	0.470
+places.tsv	po175 2014	east	0.481	0.449
+places.tsv	po175 2014	north	0.114	0.110
+places.tsv	po175 2014	gaia_stars	21	15
+places.tsv	po175 2014	gaia_east	-0.245	-0.245
+places.tsv	po175 2014	gaia_north	0.205	0.205
+places.tsv	po175 2014	gaia_east_error	0.002	0.010
+places.tsv	po175 2014	gaia_north_error	0.001	0.021
+places.tsv	po175 2014	spline_east	0.125	0.099
+places.tsv	po175 2014	spline_north	-0.212	-0.221
+places.tsv	po175 2014	rate_east	-2.731	-2.730
+places.tsv	po175 2014	rate_north	-0.877	-0.877
+places.tsv	po175 2014	track_ra	60.794453718	60.759390516
+places.tsv	po175 2014	track_dec	38.950394091	38.941354630
+places.tsv	po175 2014	error_measure	0.091	0.089
+places.tsv	po175 2014	offset_east	0.726	0.694
+places.tsv	po175 2014	offset_north	-0.091	-0.095
+places.tsv	po175 2014	sigma_east	0.091	0.090
+places.tsv	po175 2014	sigma_north	0.091	0.091
+places.tsv	po175 2014	ra	60.79471303	60.75963837
+places.tsv	po175 2014	dec	38.95036881	38.94132824
+places.tsv	xv50 2009	exposures	3	3
+places.tsv	xv50 2009	mjd	55188.4408679223	55187.20462564
+places.tsv	xv50 2009	S	4.74	4.72
+places.tsv	xv50 2009	sigma_psf	0.481	0.481
+places.tsv	xv50 2009	east	0.032	-0.082
+places.tsv	xv50 2009	north	1.062	1.066
+places.tsv	xv50 2009	gaia_stars	5	3
+places.tsv	xv50 2009	gaia_east	-0.118	-0.118
+places.tsv	xv50 2009	gaia_north	0.233	0.233
+places.tsv	xv50 2009	gaia_east_error	0.019	0.019
+places.tsv	xv50 2009	gaia_north_error	0.005	0.005
+places.tsv	xv50 2009	spline_east	0.238	0.214
+places.tsv	xv50 2009	spline_north	-0.121	-0.125
+places.tsv	xv50 2009	rate_east	-2.578	-2.579
+places.tsv	xv50 2009	rate_north	-0.421	-0.421
+places.tsv	xv50 2009	track_ra	63.554358024	63.577867006
+places.tsv	xv50 2009	track_dec	27.017990674	27.021402193
+places.tsv	xv50 2009	error_measure	0.191	0.187
+places.tsv	xv50 2009	offset_east	0.150	0.036
+places.tsv	xv50 2009	offset_north	0.829	0.833
+places.tsv	xv50 2009	sigma_east	0.192	0.188
+places.tsv	xv50 2009	sigma_north	0.191	0.187
+places.tsv	xv50 2009	ra	63.55440480	63.57787823
+places.tsv	xv50 2009	dec	27.01822095	27.02163358
+places.tsv	xv50 2010	exposures	7	7
+places.tsv	xv50 2010	mjd	55460.5118885111	55481.60200222
+places.tsv	xv50 2010	S	18.46	18.52
+places.tsv	xv50 2010	sigma_psf	0.456	0.456
+places.tsv	xv50 2010	east	-0.197	-0.211
+places.tsv	xv50 2010	north	0.145	0.147
+places.tsv	xv50 2010	gaia_stars	34	17
+places.tsv	xv50 2010	gaia_east	-0.169	-0.169
+places.tsv	xv50 2010	gaia_north	0.059	0.059
+places.tsv	xv50 2010	gaia_east_error	0.007	0.007
+places.tsv	xv50 2010	gaia_north_error	0.006	0.006
+places.tsv	xv50 2010	spline_east	-0.056	-0.071
+places.tsv	xv50 2010	spline_north	-0.141	-0.140
+places.tsv	xv50 2010	rate_east	-1.520	-1.516
+places.tsv	xv50 2010	rate_north	0.158	0.159
+places.tsv	xv50 2010	track_ra	66.246631652	66.046993700
+places.tsv	xv50 2010	track_dec	27.685875148	27.723021638
+places.tsv	xv50 2010	error_measure	0.046	0.045
+places.tsv	xv50 2010	offset_east	-0.028	-0.042
+places.tsv	xv50 2010	offset_north	0.086	0.088
+places.tsv	xv50 2010	sigma_east	0.047	0.046
+places.tsv	xv50 2010	sigma_north	0.047	0.046
+places.tsv	xv50 2010	ra	66.24662287	66.04698052
+places.tsv	xv50 2010	dec	27.68589904	27.72304608
+places.tsv	xv50 2011	exposures	6	6
+places.tsv	xv50 2011	mjd	55893.5047134426	55890.79169901
+places.tsv	xv50 2011	S	19.94	19.93
+places.tsv	xv50 2011	sigma_psf	0.491	0.491
+places.tsv	xv50 2011	east	-0.082	-0.103
+places.tsv	xv50 2011	north	0.147	0.145
+places.tsv	xv50 2011	gaia_stars	31	14
+places.tsv	xv50 2011	gaia_east	-0.123	-0.123
+places.tsv	xv50 2011	gaia_north	0.085	0.085
+places.tsv	xv50 2011	gaia_east_error	0.020	0.020
+places.tsv	xv50 2011	gaia_north_error	0.011	0.011
+places.tsv	xv50 2011	spline_east	0.161	0.134
+places.tsv	xv50 2011	spline_north	-0.148	-0.150
+places.tsv	xv50 2011	rate_east	-2.815	-2.815
+places.tsv	xv50 2011	rate_north	-0.247	-0.247
+places.tsv	xv50 2011	track_ra	66.301560661	66.359934835
+places.tsv	xv50 2011	track_dec	28.300550040	28.305130044
+places.tsv	xv50 2011	error_measure	0.046	0.045
+places.tsv	xv50 2011	offset_east	0.041	0.020
+places.tsv	xv50 2011	offset_north	0.062	0.060
+places.tsv	xv50 2011	sigma_east	0.050	0.049
+places.tsv	xv50 2011	sigma_north	0.048	0.047
+places.tsv	xv50 2011	ra	66.30157360	66.35994115
+places.tsv	xv50 2011	dec	28.30056726	28.30514671
+places.tsv	xv50 2012	exposures	11	11
+places.tsv	xv50 2012	mjd	56236.5680647167	56262.41608865
+places.tsv	xv50 2012	S	21.36	21.35
+places.tsv	xv50 2012	sigma_psf	0.461	0.461
+places.tsv	xv50 2012	east	-0.153	-0.166
+places.tsv	xv50 2012	north	0.174	0.174
+places.tsv	xv50 2012	gaia_stars	65	49
+places.tsv	xv50 2012	gaia_east	-0.212	-0.213
+places.tsv	xv50 2012	gaia_north	0.172	0.172
+places.tsv	xv50 2012	gaia_east_error	0.009	0.013
+places.tsv	xv50 2012	gaia_north_error	0.004	0.010
+places.tsv	xv50 2012	spline_east	0.097	0.076
+places.tsv	xv50 2012	spline_north	-0.141	-0.143
+places.tsv	xv50 2012	rate_east	-2.168	-2.172
+places.tsv	xv50 2012	rate_north	-0.143	-0.142
+places.tsv	xv50 2012	track_ra	67.889487323	67.350899361
+places.tsv	xv50 2012	track_dec	28.914303885	28.888001971
+places.tsv	xv50 2012	error_measure	0.041	0.040
+places.tsv	xv50 2012	offset_east	0.059	0.047
+places.tsv	xv50 2012	offset_north	0.002	0.002
+places.tsv	xv50 2012	sigma_east	0.042	0.042
+places.tsv	xv50 2012	sigma_north	0.041	0.041
+places.tsv	xv50 2012	ra	67.88950605	67.35091427
+places.tsv	xv50 2012	dec	28.91430444	28.88800253
+places.tsv	xv50 2013	exposures	6	6
+places.tsv	xv50 2013	mjd	56602.5587760167	56591.06585281
+places.tsv	xv50 2013	S	14.35	14.29
+places.tsv	xv50 2013	sigma_psf	0.519	0.519
+places.tsv	xv50 2013	east	-0.352	-0.365
+places.tsv	xv50 2013	north	0.176	0.177
+places.tsv	xv50 2013	gaia_stars	12	8
+places.tsv	xv50 2013	gaia_east	-0.300	-0.300
+places.tsv	xv50 2013	gaia_north	0.251	0.251
+places.tsv	xv50 2013	gaia_east_error	0.015	0.161
+places.tsv	xv50 2013	gaia_north_error	0.007	0.020
+places.tsv	xv50 2013	spline_east	-0.002	-0.021
+places.tsv	xv50 2013	spline_north	-0.153	-0.151
+places.tsv	xv50 2013	rate_east	-1.911	-1.909
+places.tsv	xv50 2013	rate_north	0.126	0.127
+places.tsv	xv50 2013	track_ra	69.013282849	69.218989454
+places.tsv	xv50 2013	track_dec	29.491921752	29.486921098
+places.tsv	xv50 2013	error_measure	0.068	0.067
+places.tsv	xv50 2013	offset_east	-0.052	-0.065
+places.tsv	xv50 2013	offset_north	-0.075	-0.074
+places.tsv	xv50 2013	sigma_east	0.070	0.174
+places.tsv	xv50 2013	sigma_north	0.068	0.070
+places.tsv	xv50 2013	ra	69.01326625	69.21896871
+places.tsv	xv50 2013	dec	29.49190092	29.48690054
+places.tsv	xv50 2014	exposures	9	9
+places.tsv	xv50 2014	mjd	57018.2655353167	57005.89233291
+places.tsv	xv50 2014	S	23.06	23.13
+places.tsv	xv50 2014	sigma_psf	0.524	0.524
+places.tsv	xv50 2014	east	0.000	-0.160
+places.tsv	xv50 2014	north	0.248	0.184
+places.tsv	xv50 2014	gaia_stars	99	48
+places.tsv	xv50 2014	gaia_east	-0.183	-0.183
+places.tsv	xv50 2014	gaia_north	0.148	0.148
+places.tsv	xv50 2014	gaia_east_error	0.002	0.007
+places.tsv	xv50 2014	gaia_north_error	0.003	0.017
+places.tsv	xv50 2014	spline_east	0.040	0.016
+places.tsv	xv50 2014	spline_north	-0.142	-0.145
+places.tsv	xv50 2014	rate_east	-2.424	-2.427
+places.tsv	xv50 2014	rate_north	-0.232	-0.231
+places.tsv	xv50 2014	track_ra	69.098493706	69.353480309
+places.tsv	xv50 2014	track_dec	29.992908955	30.021246789
+places.tsv	xv50 2014	error_measure	0.043	0.042
+places.tsv	xv50 2014	offset_east	0.183	0.023
+places.tsv	xv50 2014	offset_north	0.100	0.036
+places.tsv	xv50 2014	sigma_east	0.043	0.042
+places.tsv	xv50 2014	sigma_north	0.043	0.045
+places.tsv	xv50 2014	ra	69.09855240	69.35348769
+places.tsv	xv50 2014	dec	29.99293673	30.02125679
+derived.tsv	a_au change	value	0.00287	0.002806
+derived.tsv	a_au change over ZTF error	value	1.027	1.004
+derived.tsv	a_au error ratio	value	1.295	1.309
+derived.tsv	a_au JPL less ZTF over ZTF error	value	0.2806	0.2806
+derived.tsv	a_au A less B over error, ZTF	value	-0.003228	-0.003228
+derived.tsv	a_au A less B over error, ZTF+PS1	value	-0.005141	-0.004566
+derived.tsv	e change	value	0.0001354	0.0001346
+derived.tsv	e change over ZTF error	value	1.697	1.687
+derived.tsv	e error ratio	value	4.966	5.134
+derived.tsv	e JPL less ZTF over ZTF error	value	0.2028	0.2028
+derived.tsv	e A less B over error, ZTF	value	-0.003911	-0.003911
+derived.tsv	e A less B over error, ZTF+PS1	value	0.017	0.01788
+derived.tsv	i_deg change	value	-4.57e-05	-4.719e-05
+derived.tsv	i_deg change over ZTF error	value	-0.6631	-0.6847
+derived.tsv	i_deg error ratio	value	4.694	4.668
+derived.tsv	i_deg JPL less ZTF over ZTF error	value	0.6834	0.6834
+derived.tsv	i_deg A less B over error, ZTF	value	-0.001607	-0.001607
+derived.tsv	i_deg A less B over error, ZTF+PS1	value	-0.02048	-0.01992
+derived.tsv	node_deg change	value	0.0004625	0.0004764
+derived.tsv	node_deg change over ZTF error	value	0.7031	0.7242
+derived.tsv	node_deg error ratio	value	3.447	3.429
+derived.tsv	node_deg JPL less ZTF over ZTF error	value	-0.6267	-0.6267
+derived.tsv	node_deg A less B over error, ZTF	value	0.001779	0.001779
+derived.tsv	node_deg A less B over error, ZTF+PS1	value	0.01571	0.01539
+derived.tsv	peri_deg change	value	-0.004872	-0.004501
+derived.tsv	peri_deg change over ZTF error	value	-0.1926	-0.178
+derived.tsv	peri_deg error ratio	value	1.29	1.298
+derived.tsv	peri_deg JPL less ZTF over ZTF error	value	-0.2023	-0.2023
+derived.tsv	peri_deg A less B over error, ZTF	value	0.00225	0.00225
+derived.tsv	peri_deg A less B over error, ZTF+PS1	value	0.008839	0.008252
+derived.tsv	anomaly_deg change	value	0.01923	0.01878
+derived.tsv	anomaly_deg change over ZTF error	value	0.7722	0.7541
+derived.tsv	anomaly_deg error ratio	value	1.251	1.263
+derived.tsv	anomaly_deg JPL less ZTF over ZTF error	value	0.2826	0.2826
+derived.tsv	anomaly_deg A less B over error, ZTF	value	-0.003616	-0.003616
+derived.tsv	anomaly_deg A less B over error, ZTF+PS1	value	-0.006945	-0.006378
+derived.tsv	q_au change	value	-0.003047	-0.003073
+derived.tsv	q_au change over ZTF error	value	-0.9541	-0.9621
+derived.tsv	q_au error ratio	value	2.04	2.03
+derived.tsv	q_au JPL less ZTF over ZTF error	value	0.008966	0.008966
+derived.tsv	q_au A less B over error, ZTF	value	0.001528	0.001528
+derived.tsv	q_au A less B over error, ZTF+PS1	value	-0.01353	-0.01283
+derived.tsv	g-r	value	1.139	1.138
+derived.tsv	g-r error	value	0.2726	0.2765
+derived.tsv	r-i	value	0.279	0.281
+derived.tsv	r-i error	value	0.1752	0.1751
+derived.tsv	i-z	value	0.411	0.408
+derived.tsv	i-z error	value	0.1471	0.1479
+derived.tsv	control mean east, all seasons	value	0.05883	0.003167
+derived.tsv	control mean north, all seasons	value	0.1673	0.1575
+derived.tsv	control chi-square, all seasons	value	52.76	29.62
+derived.tsv	control values, all seasons	value	12	12
+derived.tsv	control floor arcsec, all seasons	value	0.184	0.1653
+derived.tsv	control mean east, 2010 to 2014	value	0.0406	-0.0034
+derived.tsv	control mean north, 2010 to 2014	value	0.035	0.0224
+derived.tsv	control chi-square, 2010 to 2014	value	33.31	9.741
+derived.tsv	control values, 2010 to 2014	value	10	10
+derived.tsv	control floor arcsec, 2010 to 2014	value	0.06871	0
+derived.tsv	control largest term, season	value	2014	2012
+derived.tsv	control largest term, chi-square	value	18.11	1.252
+derived.tsv	floored joint chi-square	value	90.91	93.18
+derived.tsv	a_au floored joint value	value	41.39619707	41.39677113
+derived.tsv	a_au floored error ratio	value	1.191	1.309
+derived.tsv	e floored joint value	value	0.1093778124	0.1093838665
+derived.tsv	e floored error ratio	value	4.46	5.134
+derived.tsv	i_deg floored joint value	value	17.75645635	17.75645105
+derived.tsv	i_deg floored error ratio	value	3.349	4.668
+derived.tsv	node_deg floored joint value	value	325.9220192	325.9220781
+derived.tsv	node_deg floored error ratio	value	2.789	3.429
+derived.tsv	peri_deg floored joint value	value	190.3442233	190.3392144
+derived.tsv	peri_deg floored error ratio	value	1.184	1.298
+derived.tsv	anomaly_deg floored joint value	value	289.3496366	289.3550413
+derived.tsv	anomaly_deg floored error ratio	value	1.149	1.263
+derived.tsv	q_au floored joint value	value	36.86837159	36.86863225
+derived.tsv	q_au floored error ratio	value	1.862	2.03
+derived.tsv	exact less daily track east	value	-0.106	-0.08493
+derived.tsv	exact less daily track north	value	0.1989	0.2037
+orbit.tsv	A ZTF a_au	value	41.3939651	41.3939651
+orbit.tsv	A ZTF a_au	error	0.00279	0.00279
+orbit.tsv	A ZTF e	value	0.1092493	0.1092493
+orbit.tsv	A ZTF e	error	7.98e-05	7.98e-05
+orbit.tsv	A ZTF i_deg	value	17.7564982	17.7564982
+orbit.tsv	A ZTF i_deg	error	6.89e-05	6.89e-05
+orbit.tsv	A ZTF node_deg	value	325.9216017	325.9216017
+orbit.tsv	A ZTF node_deg	error	0.000658	0.000658
+orbit.tsv	A ZTF peri_deg	value	190.3437152	190.3437152
+orbit.tsv	A ZTF peri_deg	error	0.0253	0.0253
+orbit.tsv	A ZTF anomaly_deg	value	289.3362607	289.3362607
+orbit.tsv	A ZTF anomaly_deg	error	0.0249	0.0249
+orbit.tsv	A ZTF q_au	value	36.8717049	36.8717049
+orbit.tsv	A ZTF q_au	error	0.00319	0.00319
+orbit.tsv	A ZTF+PS1 a_au	value	41.3968348	41.3967711
+orbit.tsv	A ZTF+PS1 a_au	error	0.00216	0.00213
+orbit.tsv	A ZTF+PS1 e	value	0.1093846	0.1093839
+orbit.tsv	A ZTF+PS1 e	error	1.61e-05	1.55e-05
+orbit.tsv	A ZTF+PS1 i_deg	value	17.7564525	17.7564511
+orbit.tsv	A ZTF+PS1 i_deg	error	1.47e-05	1.48e-05
+orbit.tsv	A ZTF+PS1 node_deg	value	325.9220642	325.9220781
+orbit.tsv	A ZTF+PS1 node_deg	error	0.000191	0.000192
+orbit.tsv	A ZTF+PS1 peri_deg	value	190.3388435	190.3392144
+orbit.tsv	A ZTF+PS1 peri_deg	error	0.0196	0.0195
+orbit.tsv	A ZTF+PS1 anomaly_deg	value	289.3554936	289.3550413
+orbit.tsv	A ZTF+PS1 anomaly_deg	error	0.0199	0.0197
+orbit.tsv	A ZTF+PS1 q_au	value	36.8686577	36.8686322
+orbit.tsv	A ZTF+PS1 q_au	error	0.00157	0.00157
+orbit.tsv	B ZTF a_au	value	41.3939741	41.3939741
+orbit.tsv	B ZTF a_au	error	0.00279	0.00279
+orbit.tsv	B ZTF e	value	0.1092496	0.1092496
+orbit.tsv	B ZTF e	error	7.98e-05	7.98e-05
+orbit.tsv	B ZTF i_deg	value	17.7564984	17.7564984
+orbit.tsv	B ZTF i_deg	error	6.89e-05	6.89e-05
+orbit.tsv	B ZTF node_deg	value	325.9216005	325.9216005
+orbit.tsv	B ZTF node_deg	error	0.000658	0.000658
+orbit.tsv	B ZTF peri_deg	value	190.3436583	190.3436583
+orbit.tsv	B ZTF peri_deg	error	0.0253	0.0253
+orbit.tsv	B ZTF anomaly_deg	value	289.3363507	289.3363507
+orbit.tsv	B ZTF anomaly_deg	error	0.0249	0.0249
+orbit.tsv	B ZTF q_au	value	36.8717001	36.8717001
+orbit.tsv	B ZTF q_au	error	0.00319	0.00319
+orbit.tsv	B ZTF+PS1 a_au	value	41.3968459	41.3967809
+orbit.tsv	B ZTF+PS1 a_au	error	0.00216	0.00213
+orbit.tsv	B ZTF+PS1 e	value	0.1093843	0.1093836
+orbit.tsv	B ZTF+PS1 e	error	1.61e-05	1.55e-05
+orbit.tsv	B ZTF+PS1 i_deg	value	17.7564528	17.7564513
+orbit.tsv	B ZTF+PS1 i_deg	error	1.47e-05	1.48e-05
+orbit.tsv	B ZTF+PS1 node_deg	value	325.9220612	325.9220752
+orbit.tsv	B ZTF+PS1 node_deg	error	0.000191	0.000192
+orbit.tsv	B ZTF+PS1 peri_deg	value	190.3386702	190.3390536
+orbit.tsv	B ZTF+PS1 peri_deg	error	0.0196	0.0195
+orbit.tsv	B ZTF+PS1 anomaly_deg	value	289.3556319	289.3551670
+orbit.tsv	B ZTF+PS1 anomaly_deg	error	0.0199	0.0197
+orbit.tsv	B ZTF+PS1 q_au	value	36.8686789	36.8686524
+orbit.tsv	B ZTF+PS1 q_au	error	0.00157	0.00157
+orbit.tsv	JPL published a_au	value	41.3947492	41.3947492
+orbit.tsv	JPL published a_au	error		
+orbit.tsv	JPL published e	value	0.1092654	0.1092654
+orbit.tsv	JPL published e	error		
+orbit.tsv	JPL published i_deg	value	17.7565453	17.7565453
+orbit.tsv	JPL published i_deg	error		
+orbit.tsv	JPL published node_deg	value	325.9211894	325.9211894
+orbit.tsv	JPL published node_deg	error		
+orbit.tsv	JPL published peri_deg	value	190.3385996	190.3385996
+orbit.tsv	JPL published peri_deg	error		
+orbit.tsv	JPL published anomaly_deg	value	289.3432995	289.3432995
+orbit.tsv	JPL published anomaly_deg	error		
+orbit.tsv	JPL published q_au	value	36.8717336	36.8717336
+orbit.tsv	JPL published q_au	error		
+fits.tsv	A ZTF	places	46	46
+fits.tsv	A ZTF	chi2	84.41	84.41
+fits.tsv	A ZTF	dof	86	86
+fits.tsv	A ZTF	p	0.528	0.528
+fits.tsv	A ZTF	chi2_ZTF	84.41	84.41
+fits.tsv	A ZTF	chi2_PS1	0.00	0.00
+fits.tsv	A ZTF+PS1	places	51	51
+fits.tsv	A ZTF+PS1	chi2	93.05	93.18
+fits.tsv	A ZTF+PS1	dof	96	96
+fits.tsv	A ZTF+PS1	p	0.566	0.562
+fits.tsv	A ZTF+PS1	chi2_ZTF	88.27	88.34
+fits.tsv	A ZTF+PS1	chi2_PS1	4.78	4.84
+fits.tsv	B ZTF	places	46	46
+fits.tsv	B ZTF	chi2	84.41	84.41
+fits.tsv	B ZTF	dof	86	86
+fits.tsv	B ZTF	p	0.528	0.528
+fits.tsv	B ZTF	chi2_ZTF	84.41	84.41
+fits.tsv	B ZTF	chi2_PS1	0.00	0.00
+fits.tsv	B ZTF+PS1	places	51	51
+fits.tsv	B ZTF+PS1	chi2	93.00	93.13
+fits.tsv	B ZTF+PS1	dof	96	96
+fits.tsv	B ZTF+PS1	p	0.568	0.564
+fits.tsv	B ZTF+PS1	chi2_ZTF	88.25	88.32
+fits.tsv	B ZTF+PS1	chi2_PS1	4.76	4.82
+plate.tsv	po175 warp pixels	stars	214	214
+plate.tsv	po175 warp pixels	median_east	-0.163	-0.163
+plate.tsv	po175 warp pixels	median_north	0.165	0.165
+plate.tsv	po175 stack pixels	stars	385	170
+plate.tsv	po175 stack pixels	median_east	-0.154	-0.154
+plate.tsv	po175 stack pixels	median_north	0.156	0.155
+plate.tsv	po175 DR2 catalog	stars	817	817
+plate.tsv	po175 DR2 catalog	median_east	0.001	0.001
+plate.tsv	po175 DR2 catalog	median_north	-0.002	-0.002
+plate.tsv	xv50 warp pixels	stars	171	171
+plate.tsv	xv50 warp pixels	median_east	-0.189	-0.189
+plate.tsv	xv50 warp pixels	median_north	0.165	0.165
+plate.tsv	xv50 stack pixels	stars	305	103
+plate.tsv	xv50 stack pixels	median_east	-0.177	-0.176
+plate.tsv	xv50 stack pixels	median_north	0.164	0.166
+plate.tsv	xv50 DR2 catalog	stars	640	640
+plate.tsv	xv50 DR2 catalog	median_east	0.001	0.001
+plate.tsv	xv50 DR2 catalog	median_north	-0.002	-0.002
+ztf-reach.tsv	A	major_2010	1.362	1.362
+ztf-reach.tsv	A	minor_2010	0.203	0.203
+ztf-reach.tsv	A	chi2_PS1	8.64	8.78
+ztf-reach.tsv	B	major_2010	1.362	1.362
+ztf-reach.tsv	B	minor_2010	0.203	0.203
+ztf-reach.tsv	B	chi2_PS1	8.59	8.72
+ztf-predicts-ps1.tsv	A 2010	miss_east	1.740	1.725
+ztf-predicts-ps1.tsv	A 2010	miss_north	0.191	0.185
+ztf-predicts-ps1.tsv	A 2010	orbit_error_east	1.075	1.082
+ztf-predicts-ps1.tsv	A 2010	orbit_error_north	0.287	0.289
+ztf-predicts-ps1.tsv	A 2010	place_error_east	0.048	0.047
+ztf-predicts-ps1.tsv	A 2010	place_error_north	0.048	0.050
+ztf-predicts-ps1.tsv	A 2010	chi2_all	8.64	8.78
+ztf-predicts-ps1.tsv	A 2010	p	0.567	0.554
+ztf-predicts-ps1.tsv	A 2011	miss_east	1.318	1.302
+ztf-predicts-ps1.tsv	A 2011	miss_north	0.028	0.028
+ztf-predicts-ps1.tsv	A 2011	orbit_error_east	0.863	0.866
+ztf-predicts-ps1.tsv	A 2011	orbit_error_north	0.229	0.229
+ztf-predicts-ps1.tsv	A 2011	place_error_east	0.057	0.056
+ztf-predicts-ps1.tsv	A 2011	place_error_north	0.057	0.055
+ztf-predicts-ps1.tsv	A 2011	chi2_all	8.64	8.78
+ztf-predicts-ps1.tsv	A 2011	p	0.567	0.554
+ztf-predicts-ps1.tsv	A 2012	miss_east	1.254	1.230
+ztf-predicts-ps1.tsv	A 2012	miss_north	0.283	0.269
+ztf-predicts-ps1.tsv	A 2012	orbit_error_east	0.755	0.754
+ztf-predicts-ps1.tsv	A 2012	orbit_error_north	0.204	0.203
+ztf-predicts-ps1.tsv	A 2012	place_error_east	0.121	0.118
+ztf-predicts-ps1.tsv	A 2012	place_error_north	0.121	0.119
+ztf-predicts-ps1.tsv	A 2012	chi2_all	8.64	8.78
+ztf-predicts-ps1.tsv	A 2012	p	0.567	0.554
+ztf-predicts-ps1.tsv	A 2013	miss_east	0.832	0.802
+ztf-predicts-ps1.tsv	A 2013	miss_north	0.007	0.002
+ztf-predicts-ps1.tsv	A 2013	orbit_error_east	0.565	0.564
+ztf-predicts-ps1.tsv	A 2013	orbit_error_north	0.156	0.156
+ztf-predicts-ps1.tsv	A 2013	place_error_east	0.081	0.081
+ztf-predicts-ps1.tsv	A 2013	place_error_north	0.081	0.080
+ztf-predicts-ps1.tsv	A 2013	chi2_all	8.64	8.78
+ztf-predicts-ps1.tsv	A 2013	p	0.567	0.554
+ztf-predicts-ps1.tsv	A 2014	miss_east	0.656	0.625
+ztf-predicts-ps1.tsv	A 2014	miss_north	-0.023	-0.026
+ztf-predicts-ps1.tsv	A 2014	orbit_error_east	0.444	0.445
+ztf-predicts-ps1.tsv	A 2014	orbit_error_north	0.129	0.130
+ztf-predicts-ps1.tsv	A 2014	place_error_east	0.091	0.090
+ztf-predicts-ps1.tsv	A 2014	place_error_north	0.091	0.091
+ztf-predicts-ps1.tsv	A 2014	chi2_all	8.64	8.78
+ztf-predicts-ps1.tsv	A 2014	p	0.567	0.554
+ztf-predicts-ps1.tsv	B 2010	miss_east	1.733	1.718
+ztf-predicts-ps1.tsv	B 2010	miss_north	0.190	0.185
+ztf-predicts-ps1.tsv	B 2010	orbit_error_east	1.075	1.082
+ztf-predicts-ps1.tsv	B 2010	orbit_error_north	0.287	0.289
+ztf-predicts-ps1.tsv	B 2010	place_error_east	0.048	0.047
+ztf-predicts-ps1.tsv	B 2010	place_error_north	0.048	0.050
+ztf-predicts-ps1.tsv	B 2010	chi2_all	8.59	8.72
+ztf-predicts-ps1.tsv	B 2010	p	0.572	0.559
+ztf-predicts-ps1.tsv	B 2011	miss_east	1.313	1.297
+ztf-predicts-ps1.tsv	B 2011	miss_north	0.027	0.027
+ztf-predicts-ps1.tsv	B 2011	orbit_error_east	0.863	0.866
+ztf-predicts-ps1.tsv	B 2011	orbit_error_north	0.229	0.229
+ztf-predicts-ps1.tsv	B 2011	place_error_east	0.057	0.056
+ztf-predicts-ps1.tsv	B 2011	place_error_north	0.057	0.055
+ztf-predicts-ps1.tsv	B 2011	chi2_all	8.59	8.72
+ztf-predicts-ps1.tsv	B 2011	p	0.572	0.559
+ztf-predicts-ps1.tsv	B 2012	miss_east	1.251	1.226
+ztf-predicts-ps1.tsv	B 2012	miss_north	0.283	0.268
+ztf-predicts-ps1.tsv	B 2012	orbit_error_east	0.755	0.754
+ztf-predicts-ps1.tsv	B 2012	orbit_error_north	0.204	0.203
+ztf-predicts-ps1.tsv	B 2012	place_error_east	0.121	0.118
+ztf-predicts-ps1.tsv	B 2012	place_error_north	0.121	0.119
+ztf-predicts-ps1.tsv	B 2012	chi2_all	8.59	8.72
+ztf-predicts-ps1.tsv	B 2012	p	0.572	0.559
+ztf-predicts-ps1.tsv	B 2013	miss_east	0.830	0.799
+ztf-predicts-ps1.tsv	B 2013	miss_north	0.007	0.002
+ztf-predicts-ps1.tsv	B 2013	orbit_error_east	0.565	0.564
+ztf-predicts-ps1.tsv	B 2013	orbit_error_north	0.156	0.156
+ztf-predicts-ps1.tsv	B 2013	place_error_east	0.081	0.081
+ztf-predicts-ps1.tsv	B 2013	place_error_north	0.081	0.080
+ztf-predicts-ps1.tsv	B 2013	chi2_all	8.59	8.72
+ztf-predicts-ps1.tsv	B 2013	p	0.572	0.559
+ztf-predicts-ps1.tsv	B 2014	miss_east	0.655	0.623
+ztf-predicts-ps1.tsv	B 2014	miss_north	-0.023	-0.027
+ztf-predicts-ps1.tsv	B 2014	orbit_error_east	0.444	0.445
+ztf-predicts-ps1.tsv	B 2014	orbit_error_north	0.129	0.130
+ztf-predicts-ps1.tsv	B 2014	place_error_east	0.091	0.090
+ztf-predicts-ps1.tsv	B 2014	place_error_north	0.091	0.091
+ztf-predicts-ps1.tsv	B 2014	chi2_all	8.59	8.72
+ztf-predicts-ps1.tsv	B 2014	p	0.572	0.559

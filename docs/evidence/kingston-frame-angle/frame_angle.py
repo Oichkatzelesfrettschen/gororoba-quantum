@@ -3,9 +3,10 @@
 The job of 2026-12-27 found that a random Pauli frame redraws the error of the sign contrast by label and named no
 source. The frames are known, so a fixed angle error of one gate predicts the shift of every label in every frame. This
 script simulates each of the 24 circuits (twelve frames, two signs) with one extra angle at a time: a ZZ phase or a Z
-phase on either qubit at each CZ of a coupler, or an angle on every sx of a wire. The x gates come in echo pairs that
-cancel such an angle. For each placement the angle and its size are chosen on three quarters of the eleven random frames
-and scored on the rest, four times over. The identity frame takes no part in a choice and is scored by itself.
+phase on either qubit at each CZ of a coupler, or an angle on every sx of a wire. An angle on the x gates is not
+modeled: a pair of equal x pulses adds it up. For each placement the angle and its size are chosen on three quarters of
+the eleven random frames and scored on the rest, four times over. The identity frame takes no part in a choice and is
+scored by itself.
 
 R2 is the part of the variance of the shifts beyond the shots that the model predicts, over the random frames left out.
 The control gives every frame the shots of another.

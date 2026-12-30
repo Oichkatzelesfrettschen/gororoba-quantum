@@ -714,7 +714,8 @@ def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
 
 def failed_controls(text: str) -> list[str]:
     """The sizes of a pilot-controls.tsv whose control did not hold, or a line for a table without a control: a
-    control holds where it reads a core and an injection, and every core maximum and every score equals the retained one."""
+    control holds where it reads a core and an injection, and every core maximum and every score equals the retained
+    one."""
     rows = [dict(zip(CONTROL_COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
     failed = [
         r["box_px"]

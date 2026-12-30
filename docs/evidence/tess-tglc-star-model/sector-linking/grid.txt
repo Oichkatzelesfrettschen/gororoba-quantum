@@ -1,0 +1,12 @@
+19 to 20, same body with a link: the grid links 101 of 101
+19 to 20, same body without: the grid links 0 of 289
+19 to 20, two false peaks with a link: the grid links 0 of 0
+19 to 20, two false peaks without: the grid links 0 of 122
+19 to 59, same body with a link: the grid links 106 of 106
+19 to 59, same body without: the grid links 0 of 0
+19 to 59, two false peaks with a link: the grid links 1 of 1
+19 to 59, two false peaks without: the grid links 0 of 406
+19 to 73, same body with a link: the grid links 106 of 106
+19 to 73, same body without: the grid links 0 of 0
+19 to 73, two false peaks with a link: the grid links 3 of 3
+19 to 73, two false peaks without: the grid links 0 of 406

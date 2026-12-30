@@ -901,6 +901,45 @@
     }
    ],
    "retrieved_utc": "2026-12-27T05:02Z"
+  },
+  {
+   "job_id": "dcopbuhkg2os73esa0h0",
+   "run": "results/live/2026-12-27T224405.674268Z",
+   "backend": "ibm_kingston",
+   "start_source": "collect.json pub_timing",
+   "windows": [
+    {
+     "start": "2026-12-27T22:50:10.488794+00:00",
+     "snapshot": "docs/evidence/calibration/history/ibm_kingston/20261227T1435590800.json"
+    }
+   ],
+   "retrieved_utc": "2026-12-28T02:25Z"
+  },
+  {
+   "job_id": "dcq1uaaqamls73fnaun0",
+   "run": "results/live/2026-12-29T205902.175833Z",
+   "backend": "ibm_kingston",
+   "start_source": "collect.json pub_timing",
+   "windows": [
+    {
+     "start": "2026-12-29T21:05:43.079526+00:00",
+     "snapshot": "docs/evidence/calibration/history/ibm_kingston/20261229T1238420800.json"
+    }
+   ],
+   "retrieved_utc": "2026-12-29T21:13Z"
+  },
+  {
+   "job_id": "dcq6jkqqamls73fnjm30",
+   "run": "results/live/2026-12-30T021736.623400Z",
+   "backend": "ibm_kingston",
+   "start_source": "collect.json pub_timing",
+   "windows": [
+    {
+     "start": "2026-12-30T02:18:05.589938+00:00",
+     "snapshot": "docs/evidence/calibration/history/ibm_kingston/20261229T1814020800.json"
+    }
+   ],
+   "retrieved_utc": "2026-12-30T02:27Z"
   }
  ],
  "current": {
@@ -1076,6 +1115,18 @@
   "docs/evidence/calibration/history/ibm_kingston/20261226T2015120800.json": {
    "calibration": "2026-12-26T20:15:12-08:00",
    "sha256": "d7480a2b088cf4bcea0b6e08bcb4e16cc9acc929338462a0c3130cb3d9ea88bf"
+  },
+  "docs/evidence/calibration/history/ibm_kingston/20261227T1435590800.json": {
+   "calibration": "2026-12-27T14:35:59-08:00",
+   "sha256": "c336b5d800a4c2f6fc4e982f6b0696ad48c49aa06e9f6eac48421a634271ea82"
+  },
+  "docs/evidence/calibration/history/ibm_kingston/20261229T1238420800.json": {
+   "calibration": "2026-12-29T12:38:42-08:00",
+   "sha256": "1375c92380e99da73ce36e1ba13c21db9c144972a604dd23fcb4be8764d22e84"
+  },
+  "docs/evidence/calibration/history/ibm_kingston/20261229T1814020800.json": {
+   "calibration": "2026-12-29T18:14:02-08:00",
+   "sha256": "6d0fa6e4961f071c67fcf5769338c208f4cac527e4eff3cf57412e93879a8e5b"
   },
   "docs/evidence/calibration/history/ibm_marrakesh/20261015T2046350700.json": {
    "calibration": "2026-10-15T20:46:35-07:00",

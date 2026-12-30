@@ -1,0 +1,8 @@
+{
+ "SS-5": "holds",
+ "least_level": 300.0,
+ "level_after_gap": 1060.0,
+ "offset_median": -0.549,
+ "offset_median_without_ten_bins": 0.1264,
+ "offset_scatter": 5.206
+}

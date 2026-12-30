@@ -32,6 +32,11 @@ RANK_POINTS = [(3, 5, 7, 11), (4, 9, 2, 6), (7, 13, 1, 11), (5, 3, 8, 2), (6, 10
 PHI_POINTS = list(itertools.product([0, 1, 5], [0, 2, 9], [0, 3], [0, 4, 10]))  # 36 parameter points of Phi
 HIT_TARGETS = list(itertools.product(range(10), range(10)))  # 100 projective targets (1 : a : b)
 G2_SQUARE = (0, 2, 0, 0, 0, 0, 0)  # exponent vector of t2^2
+# A coefficient line of the limit log. Rr is the Singular name of R; a term may carry a unary minus after its sign.
+_FACTOR = r"(?:0|[1-9][0-9]*|(?:Rr|W|S|K)(?:\^[1-9][0-9]*)?)"
+_MONOMIAL = rf"{_FACTOR}(?:\*{_FACTOR})*"
+LIMIT_TERM = re.compile(rf"[ \t]+s\^ ([0-3]) :[ \t]*(-?{_MONOMIAL}(?:[+-]-?{_MONOMIAL})*)[ \t]*")
+LIMIT_HEAD = re.compile(r"G (\d) \(x\(s\)\) coefficients of s\^0\.\.s\^3:")
 # The loops below have 5 to 100 items that each cost milliseconds to seconds: map them from 5 items on.
 MIN_ITEMS = 5
 W_, R_, S_, K_ = sympy.symbols("W R S K")
@@ -57,17 +62,33 @@ def parse_limit_log(path: Path) -> dict[int, list[sympy.Expr]]:
 
 
 def parse_limit_text(text: str) -> dict[int, list[sympy.Expr]]:
+    # A log cut at a term boundary still reads as a shorter polynomial; only the missing final newline shows it.
+    if not text.endswith("\n"):
+        raise ValueError("limit log does not end with a newline")
     out: dict[int, list[sympy.Expr]] = {}
     cur = None
-    for line in text.splitlines():
-        head = re.match(r"G (\d) \(x\(s\)\) coefficients", line)
+    # Split on the newline alone: splitlines() would also end a line at a carriage return or a form feed.
+    for line in text[:-1].split("\n"):
+        head = LIMIT_HEAD.fullmatch(line)
         if head:
             cur = int(head.group(1))
+            if cur in out:
+                raise ValueError(f"limit log repeats the block G {cur}")
+            if cur != len(out) + 1:
+                raise ValueError(f"limit log block G {cur} is out of order")
             out[cur] = []
             continue
-        term = re.match(r"\s+s\^ (\d) :(.*)", line)
-        if term and cur is not None:
-            expr = term.group(2).strip().replace("^", "**").replace("Rr", "R")
+        term = LIMIT_TERM.fullmatch(line)
+        if cur is None:
+            # The lines before the first block are Singular's own preamble; a coefficient there belongs to no block.
+            if term is not None:
+                raise ValueError(f"limit log coefficient precedes the first block: {line[-80:]!r}")
+        else:
+            if term is None:
+                raise ValueError(f"limit log line is not a coefficient: {line[-80:]!r}")
+            if int(term.group(1)) != len(out[cur]):
+                raise ValueError(f"limit log coefficient s^{term.group(1)} is out of order in G {cur}")
+            expr = term.group(2).replace("^", "**").replace("Rr", "R")
             out[cur].append(sympy.sympify(expr, locals={"W": W_, "R": R_, "S": S_, "K": K_}))
     if sorted(out) != [1, 2, 3] or any(len(v) != 4 for v in out.values()):
         raise ValueError("limit log is incomplete")

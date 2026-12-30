@@ -1,7 +1,7 @@
 {
  "schema": "hypercomplex-library-inventory-v1",
  "coverage_counts": {
-  "distributions": 362,
+  "distributions": 366,
   "execution_pin_distributions": 39,
   "execution_pin_declarations": 51,
   "execution_source_files": 2
@@ -13,7 +13,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "2.7.1"
    },
    "observed_host_version": "2.7.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Happy Eyeballs for asyncio",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -26,7 +26,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "3.14.3"
    },
    "observed_host_version": "3.14.3",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Async http client/server framework (asyncio)",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -52,7 +52,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "1.4.0"
    },
    "observed_host_version": "1.4.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: aiosignal: a list of registered asynchronous callbacks",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -91,7 +91,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "0.0.5"
    },
    "observed_host_version": "0.0.5",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Document parameters, class attributes, return types, and variables inline, with Annotated.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -178,7 +178,7 @@
     "requirements.txt": "8.0.3"
    },
    "observed_host_version": "8.0.3",
-   "role": "SDK/environment infrastructure: Astronomy and astrophysics core library",
+   "role": "FITS images and light curves, observer coordinates, barycentric time and physical constants.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -220,7 +220,7 @@
     "docs/notes/quafu/requirements-quafu.txt": "1.9.1"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Efficiently computes derivatives of NumPy code.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -274,7 +274,7 @@
     "docs/notes/bluequbit/requirements-bluequbit.txt": "0.19.0b1"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Python SDK to BlueQubit app",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -287,7 +287,7 @@
     "packaging/qiskit-aer-cuda/build-requirements.txt": "1.6.0"
    },
    "observed_host_version": "1.6.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: A simple, correct Python build frontend",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -469,7 +469,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "0.4.6"
    },
    "observed_host_version": "0.4.6",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Cross-platform colored terminal text.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -733,7 +733,7 @@
     "docs/notes/ionq/requirements-ionq.txt": "5.3.1"
    },
    "observed_host_version": "5.3.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Decorators for Humans",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -775,7 +775,7 @@
     "packaging/qiskit-aer-cuda/build-requirements.txt": "1.9.0"
    },
    "observed_host_version": "1.9.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Distro - an OS platform information API",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -900,7 +900,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "1.8.0"
    },
    "observed_host_version": "1.8.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: A list-like structure which implements collections.abc.MutableSequence",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -983,7 +983,7 @@
     "docs/notes/quafu/requirements-quafu.txt": "0.21"
    },
    "observed_host_version": "0.21",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Simple Python interface for Graphviz",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1202,7 +1202,7 @@
     "IQM retained environment": "3.28.0"
    },
    "observed_host_version": "3.24.4",
-   "role": "SDK/environment infrastructure: Core library used by SDKs for IBM Cloud Services",
+   "role": "ibm_cloud_sdk_core supplies shared IBM Cloud SDK service and authentication clients.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1215,7 +1215,7 @@
     "IQM retained environment": "0.77.1"
    },
    "observed_host_version": "0.77.1",
-   "role": "SDK/environment infrastructure: Python client library for IBM Cloud Platform Services",
+   "role": "ibm_platform_services supplies IBM Cloud resource and account service clients.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1230,7 +1230,7 @@
     "scripts/kaggle_run.py:171:PIN_GROUPS": "0.13.20261016"
    },
    "observed_host_version": "0.12.20260921",
-   "role": "Runtime task and option schema conformance.",
+   "role": "ibm_quantum_schemas models for Runtime task payloads and circuit encoding.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:180",
     "docs/notes/qiskit-ecosystem.md:92"
@@ -1645,6 +1645,28 @@
    "qualification": "admit only the documented API and declared convention; installation is not a run"
   },
   {
+   "distribution": "kaggle",
+   "declared_versions": {},
+   "observed_host_version": "2.2.6",
+   "role": "SDK/environment infrastructure: Access Kaggle resources anywhere",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
+   "distribution": "kagglesdk",
+   "declared_versions": {},
+   "observed_host_version": "0.1.40",
+   "role": "SDK/environment infrastructure: Bindings to access kaggle's external-facing APIs",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
    "distribution": "kingdon",
    "declared_versions": {},
    "observed_host_version": "3.0.0",
@@ -1836,7 +1858,7 @@
   {
    "distribution": "mcp",
    "declared_versions": {
-    "ci/requirements-ci.txt": "2.3.0",
+    "ci/requirements-ci.txt": "2.4.1",
     "docs/notes/open_quantum/requirements-oq.txt": "1.30.0",
     "docs/notes/quantum_inspire/requirements-qi.txt": "2.3.0"
    },
@@ -1977,7 +1999,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "6.9.1"
    },
    "observed_host_version": "7.0.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: multidict implementation",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -1987,7 +2009,7 @@
   {
    "distribution": "mypy",
    "declared_versions": {
-    "ci/requirements-ci.txt": "2.4.1",
+    "ci/requirements-ci.txt": "2.5.0",
     "docs/notes/originquantum/requirements-originquantum.txt": "2.4.0"
    },
    "observed_host_version": "2.4.1",
@@ -2144,7 +2166,7 @@
     "IQM retained environment": "2.3.5"
    },
    "observed_host_version": "2.5.4",
-   "role": "Arrays, paired-channel probabilities and FFT reference arithmetic.",
+   "role": "Arrays, paired-channel probabilities, FFT reference arithmetic and transit quadrature.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3157,7 +3179,7 @@
     "ci/requirements-browser.txt": "1.64.0"
    },
    "observed_host_version": "1.64.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: A high-level API to automate web browsers",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3214,7 +3236,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "0.5.4"
    },
    "observed_host_version": "0.5.4",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Accelerated property cache",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3305,7 +3327,7 @@
     "packaging/qiskit-aer-cuda/build-requirements.txt": "3.1.0"
    },
    "observed_host_version": "3.1.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Seamless operability between C++11 and Python",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3351,7 +3373,7 @@
     "IQM retained environment": "2.12.5"
    },
    "observed_host_version": "2.14.3",
-   "role": "SDK/environment infrastructure: Data validation using Python type hints",
+   "role": "Runtime option and IBM Quantum payload model validation.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3511,7 +3533,7 @@
     "packaging/qiskit-aer-cuda/build-requirements.txt": "1.3.3"
    },
    "observed_host_version": "1.3.3",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Wrappers to call pyproject.toml-based build backend hooks.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3524,7 +3546,7 @@
     "docs/notes/qbraid/requirements-qbraid.txt": "1.3.0"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Python toolkit providing an OpenQASM 3 semantic analyzer and utilities for program analysis and compilation.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3537,7 +3559,7 @@
     "docs/notes/originquantum/requirements-originquantum.txt": "0.5.0"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: pyqpanda3 is Python wrapper of QPanda3.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3601,7 +3623,7 @@
   {
    "distribution": "pytest-xdist",
    "declared_versions": {
-    "ci/requirements-ci.txt": "3.8.0"
+    "ci/requirements-ci.txt": "3.9.0"
    },
    "observed_host_version": "3.8.0",
    "role": "CPU-budgeted independent test execution.",
@@ -3818,7 +3840,7 @@
     "IQM retained environment": "2.1.2"
    },
    "observed_host_version": "2.5.2",
-   "role": "Circuits, native synthesis, topology placement and operator verification.",
+   "role": "QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, transpile for process control, layout and synthesis, and quantum_info for operator checks.",
    "documentation_mentions": [
     "docs/notes/iqm/pypi/qiskit.json",
     "docs/notes/qiskit-ecosystem.md:175",
@@ -4156,7 +4178,7 @@
     "IQM retained environment": "0.17.2"
    },
    "observed_host_version": "0.17.2",
-   "role": "Ideal/noise circuit simulation; provider/routing approval rules apply to submitted jobs.",
+   "role": "AerSimulator for local ideal and noisy runs, including CPU statevectors. Submitted jobs require provider and routing approval.",
    "documentation_mentions": [
     "docs/notes/iqm/pypi/qiskit-aer.json",
     "docs/notes/qiskit-ecosystem.md:176",
@@ -4476,7 +4498,7 @@
     "IQM retained environment": "0.43.1"
    },
    "observed_host_version": "0.50.0",
-   "role": "IBM execution and result collection through the approved-record runner.",
+   "role": "QiskitRuntimeService for IBM reads and executor_sampler.Sampler for approved jobs.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:178",
     "docs/notes/qiskit-ecosystem.md:90"
@@ -4578,7 +4600,7 @@
     "docs/notes/ionq/requirements-ionq.txt": "1.1.1"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Qiskit provider for IonQ backends",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -4947,7 +4969,7 @@
   {
    "distribution": "ruff",
    "declared_versions": {
-    "ci/requirements-ci.txt": "0.17.4"
+    "ci/requirements-ci.txt": "0.17.8"
    },
    "observed_host_version": "0.17.4",
    "role": "Pinned lint and format gate.",
@@ -5029,7 +5051,7 @@
     "scripts/kaggle_run.py:170:PIN_GROUPS": "0.21.0"
    },
    "observed_host_version": "0.21.0",
-   "role": "Runtime circuit preparation; dynamic-circuit restrictions remain binding.",
+   "role": "Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex.",
    "documentation_mentions": [
     "docs/notes/qiskit-ecosystem.md:179",
     "docs/notes/qiskit-ecosystem.md:91"
@@ -5068,7 +5090,7 @@
     "IQM retained environment": "1.18.1"
    },
    "observed_host_version": "1.18.1",
-   "role": "Matrix exponentiation, linear algebra, integration and uncertainty estimates.",
+   "role": "Matrix exponentials, linear algebra, integration, bounded transit fits and uncertainty (scipy.stats.binom.sf for tails).",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5224,6 +5246,17 @@
    "qualification": "admit only the documented API and declared convention; installation is not a run"
   },
   {
+   "distribution": "selenium",
+   "declared_versions": {},
+   "observed_host_version": "4.55.0",
+   "role": "SDK/environment infrastructure: Official Python bindings for Selenium WebDriver",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
    "distribution": "setuptools",
    "declared_versions": {
     "docs/notes/originquantum/requirements-originquantum.txt": "84.2.1",
@@ -5244,7 +5277,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "1.5.4"
    },
    "observed_host_version": "1.5.4",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Tool to Detect Surrounding Shell",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5315,6 +5348,17 @@
    },
    "observed_host_version": "0.8.0",
    "role": "SDK/environment infrastructure: Python bindings for SparseDiffEngine algorithmic differentiation",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
+   "distribution": "specutils",
+   "declared_versions": {},
+   "observed_host_version": "2.5.0",
+   "role": "SDK/environment infrastructure: Package for spectroscopic astronomical data",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5733,7 +5777,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "0.27.3"
    },
    "observed_host_version": "0.27.3",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Typer, build great CLIs. Easy to code. Based on Python type hints.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5932,7 +5976,7 @@
     "packaging/qiskit-aer-cuda/build-requirements.txt": "0.48.0"
    },
    "observed_host_version": "0.48.0",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Command line tool for manipulating wheel files",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5958,7 +6002,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "1.25.1"
    },
    "observed_host_version": "1.25.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Yet another URL library",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -6011,7 +6055,7 @@
   "docs/notes/qiskit-ecosystem.md": "ccdcb14e5702cdcd248ae4510d3c950eecf734cba851e7509b3e07bc20ca6608",
   "docs/notes/packages/candidates.md": "9686e4e3cabe939651db5bf5b64b46fcd5a361e8f5d23fa430de6627dcd9d11b",
   "ci/requirements-browser.txt": "6f9875723235ece07415e7d19103f2ec61ec35e1392d23fbd1c1290e043eaeb8",
-  "ci/requirements-ci.txt": "b3db06d233fb3c74c2807562630eca9ae9a8986962ec49a27a4d5ccc8d4412bf",
+  "ci/requirements-ci.txt": "9c924ac1f9601b21e7b59810196d0a257f6ea5991f5a1ec83c1bb999bbfa4d4e",
   "ci/requirements-replay.txt": "e5e98e830c7d6f06cca129bc4a9cd4bda6cc44cde0fc0b0d8d427e0ab0801496",
   "docs/notes/bluequbit/requirements-bluequbit.txt": "9e2df74f3a0f821bdb8093a61944e284ed6f5bb93c4b6dd9092ea612f048c422",
   "docs/notes/ionq/requirements-ionq.txt": "f3c90a4ec3ed32cf753c37bc2c9c4ff97fd348d646f3769c18e28d3e915202ff",
@@ -6026,13 +6070,15 @@
   "scripts/kaggle_run.py": "84bf68bd00f413c2ca97d2af12bb5bae90376dac4799a4303b502914f6c58bdd",
   "docs/notes/kaggle/recipes/aer-gpu-cu13-runtime-pins.txt": "91341759b26f68f39d0764b256139b147f538e39824de48eb3acc0ea828da1d2",
   "docs/state/hypercomplex-libraries/solver-role-grounding.json": "391c884cce2ee0ce4f468aa3739a233f1ee7cc8642fcc1207aa8fc2bbcd7aeed",
-  "scripts/hypercomplex_libraries.py": "fc0c0e323a1e289d113a19c5ca21bb1f999d35dc2078011186012c401036906b",
+  "scripts/hypercomplex_libraries.py": "7ff35c82c8af97a89527137a48aa0fe9fd093184d2c104b3a61dcfe3d3ba3ec9",
   "docs/notes/quandela/python-stack.md": "e9ccf726ac8f136c9be0fb570fc4442846d50809620eb91726543d2ea43d4571",
   "docs/notes/kaggle/recipes/build_aer_gpu_cu13_wheel.sh": "3253fac412585aa0321ab568e78140b6139289c4be9f8bd16f27f62d7da2151e",
   "docs/notes/iqm/python-stack-versions.json": "295941539dd0065d5ece5eb164df8131d38157e2e1ba8d9f5d95a7db5ef74062"
  },
  "import_root_distributions": {
-  "Cayley_Calculator": [],
+  "Cayley_Calculator": [
+   "cayley-calculator"
+  ],
   "SplitOct": [],
   "anyio": [
    "anyio"
@@ -6069,7 +6115,9 @@
   "hypercomplex": [
    "hypercomplex"
   ],
-  "hypercomplex_algebra": [],
+  "hypercomplex_algebra": [
+   "hypercomplex-algebra"
+  ],
   "hypercomplex_engine": [
    "hypercomplex-engine"
   ],
@@ -6087,8 +6135,12 @@
   "jsonschema": [
    "jsonschema"
   ],
-  "kaggle": [],
-  "kagglesdk": [],
+  "kaggle": [
+   "kaggle"
+  ],
+  "kagglesdk": [
+   "kagglesdk"
+  ],
   "kingdon": [
    "kingdon"
   ],
@@ -6110,7 +6162,9 @@
   "numpy": [
    "numpy"
   ],
-  "octonion": [],
+  "octonion": [
+   "octonion"
+  ],
   "openquantum_mcp": [
    "openquantum-mcp"
   ],
@@ -6126,8 +6180,12 @@
   "perceval": [
    "perceval-quandela"
   ],
-  "playwright": [],
-  "pyadic": [],
+  "playwright": [
+   "playwright"
+  ],
+  "pyadic": [
+   "pyadic"
+  ],
   "pydantic": [
    "pydantic"
   ],
@@ -6174,7 +6232,13 @@
   "sedenion": [
    "octonion-sedenion"
   ],
-  "selenium": [],
+  "selenium": [
+   "selenium"
+  ],
+  "spectra": [],
+  "specutils": [
+   "specutils"
+  ],
   "sympy": [
    "sympy"
   ],

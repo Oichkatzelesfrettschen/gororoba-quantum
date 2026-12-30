@@ -1,0 +1,1770 @@
+{
+ "changed": [
+  "10001-1901",
+  "10001-9101"
+ ],
+ "counts": {
+  "any_line_cut": {
+   "D": 31,
+   "T": 0,
+   "undecided": 4
+  },
+  "halpha_cut": {
+   "D": 29,
+   "T": 0,
+   "undecided": 6
+  }
+ },
+ "galaxies": [
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 46.486557196677836,
+    "gas": {
+     "beams": 49.74007443045875,
+     "entered": 0.7487579843860894,
+     "failed": [],
+     "odd_share": 0.9799430988565581,
+     "pa_deg": 189.0,
+     "pixels": 1409,
+     "residual_ratio": 0.07308879640845818,
+     "short": [],
+     "twist_deg": 29.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "gas_spaxels": 1511,
+   "halpha_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 46.486557196677836,
+    "gas": {
+     "beams": 49.70477274527035,
+     "entered": 0.7492897727272727,
+     "failed": [],
+     "odd_share": 0.9799059016554966,
+     "pa_deg": 189.0,
+     "pixels": 1408,
+     "residual_ratio": 0.07308879640845818,
+     "short": [],
+     "twist_deg": 29.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "plateifu": "10001-12702",
+   "spaxels_by_line": {
+    "Ha-6564": 1408,
+    "NII-6585": 915,
+    "OIII-5008": 968
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 15.297058540778355,
+    "gas": {
+     "beams": 52.21119307314726,
+     "entered": 0.8823529411764706,
+     "failed": [],
+     "odd_share": 0.9950263570223751,
+     "pa_deg": 308.0,
+     "pixels": 1479,
+     "residual_ratio": 0.04325424515950917,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1494,
+   "halpha_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 15.297058540778355,
+    "gas": {
+     "beams": 52.10528801620375,
+     "entered": 0.8841463414634146,
+     "failed": [],
+     "odd_share": 0.9950263570223751,
+     "pa_deg": 308.0,
+     "pixels": 1476,
+     "residual_ratio": 0.04325424515950917,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10001-12705",
+   "spaxels_by_line": {
+    "Ha-6564": 1476,
+    "NII-6585": 1334,
+    "OIII-5008": 1378
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 29.732137494637012,
+    "gas": {
+     "beams": 10.413997423970354,
+     "entered": 0.8711864406779661,
+     "failed": [
+      "twist"
+     ],
+     "odd_share": 0.845128219279882,
+     "pa_deg": 270.0,
+     "pixels": 295,
+     "residual_ratio": 0.11422036111170238,
+     "short": [],
+     "twist_deg": 34.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:twist"
+    ]
+   },
+   "gas_spaxels": 307,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 18.867962264113206,
+    "gas": {
+     "beams": 10.0962822483238,
+     "entered": 0.8566433566433567,
+     "failed": [],
+     "odd_share": 0.8499437100804063,
+     "pa_deg": 271.0,
+     "pixels": 286,
+     "residual_ratio": 0.10363733958366156,
+     "short": [],
+     "twist_deg": 21.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "stellar:beams"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "plateifu": "10001-1901",
+   "spaxels_by_line": {
+    "Ha-6564": 286,
+    "NII-6585": 284,
+    "OIII-5008": 142
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 4.0,
+    "combined_spread_deg": 23.194827009486403,
+    "gas": {
+     "beams": 16.20347323664325,
+     "entered": 0.9607843137254902,
+     "failed": [],
+     "odd_share": 0.9955099561250138,
+     "pa_deg": 346.0,
+     "pixels": 459,
+     "residual_ratio": 0.04702354130172109,
+     "short": [],
+     "twist_deg": 5.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 459,
+   "halpha_cut": {
+    "axis_difference_deg": 4.0,
+    "combined_spread_deg": 23.194827009486403,
+    "gas": {
+     "beams": 16.16817155203183,
+     "entered": 0.9541484716157205,
+     "failed": [],
+     "odd_share": 0.9956296667920529,
+     "pa_deg": 346.0,
+     "pixels": 458,
+     "residual_ratio": 0.04660951263436281,
+     "short": [],
+     "twist_deg": 5.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10001-3703",
+   "spaxels_by_line": {
+    "Ha-6564": 458,
+    "NII-6585": 449,
+    "OIII-5008": 457
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 5.656854249492381,
+    "gas": {
+     "beams": 43.138660538164096,
+     "entered": 0.897708674304419,
+     "failed": [],
+     "odd_share": 0.9887295443969393,
+     "pa_deg": 237.0,
+     "pixels": 1222,
+     "residual_ratio": 0.0570254232957636,
+     "short": [],
+     "twist_deg": 7.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1231,
+   "halpha_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 5.656854249492381,
+    "gas": {
+     "beams": 42.820945362351104,
+     "entered": 0.8994229183841714,
+     "failed": [],
+     "odd_share": 0.9904877469594501,
+     "pa_deg": 237.0,
+     "pixels": 1213,
+     "residual_ratio": 0.056782127898975604,
+     "short": [],
+     "twist_deg": 7.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10001-6102",
+   "spaxels_by_line": {
+    "Ha-6564": 1213,
+    "NII-6585": 1214,
+    "OIII-5008": 1105
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 13.0,
+    "combined_spread_deg": 34.132096331752024,
+    "gas": {
+     "beams": 21.145710718601098,
+     "entered": 0.7412353923205343,
+     "failed": [],
+     "odd_share": 0.9295300299303166,
+     "pa_deg": 155.0,
+     "pixels": 599,
+     "residual_ratio": 0.1389793209038177,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "stellar:twist"
+    ]
+   },
+   "gas_spaxels": 1224,
+   "halpha_cut": {
+    "axis_difference_deg": 6.0,
+    "combined_spread_deg": 36.40054944640259,
+    "gas": {
+     "beams": 14.50899349807187,
+     "entered": 0.6593673965936739,
+     "failed": [],
+     "odd_share": 0.9756860815933439,
+     "pa_deg": 148.0,
+     "pixels": 411,
+     "residual_ratio": 0.10075226968221758,
+     "short": [],
+     "twist_deg": 12.0
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "stellar:twist"
+    ]
+   },
+   "plateifu": "10001-6104",
+   "spaxels_by_line": {
+    "Ha-6564": 411,
+    "NII-6585": 466,
+    "OIII-5008": 506
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 8.0,
+    "combined_spread_deg": 43.382023926967726,
+    "gas": {
+     "beams": 36.67845104794288,
+     "entered": 0.5957651588065448,
+     "failed": [
+      "twist"
+     ],
+     "odd_share": 0.8397816197924064,
+     "pa_deg": 97.0,
+     "pixels": 1039,
+     "residual_ratio": 0.12372751185867471,
+     "short": [],
+     "twist_deg": 35.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:twist"
+    ]
+   },
+   "gas_spaxels": 1179,
+   "halpha_cut": {
+    "axis_difference_deg": 8.0,
+    "combined_spread_deg": 23.600847442411894,
+    "gas": {
+     "beams": 36.078322397495306,
+     "entered": 0.5900195694716243,
+     "failed": [],
+     "odd_share": 0.8675230928299309,
+     "pa_deg": 97.0,
+     "pixels": 1022,
+     "residual_ratio": 0.12000916058793741,
+     "short": [],
+     "twist_deg": 16.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "plateifu": "10001-9101",
+   "spaxels_by_line": {
+    "Ha-6564": 1022,
+    "NII-6585": 830,
+    "OIII-5008": 829
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 13.0,
+    "combined_spread_deg": 28.160255680657446,
+    "gas": {
+     "beams": 18.35687764566443,
+     "entered": 0.6557692307692308,
+     "failed": [
+      "twist"
+     ],
+     "odd_share": 0.7671077908155196,
+     "pa_deg": 133.0,
+     "pixels": 520,
+     "residual_ratio": 0.2379360317754939,
+     "short": [],
+     "twist_deg": 50.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:twist"
+    ]
+   },
+   "gas_spaxels": 1402,
+   "halpha_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 21.213203435596427,
+    "gas": {
+     "beams": 13.732356546468198,
+     "entered": 0.5115681233933161,
+     "failed": [
+      "odd_share",
+      "twist"
+     ],
+     "odd_share": 0.7258777168759687,
+     "pa_deg": 125.0,
+     "pixels": 389,
+     "residual_ratio": 0.26849535142411896,
+     "short": [],
+     "twist_deg": 40.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:odd_share",
+     "gas:twist"
+    ]
+   },
+   "plateifu": "10001-9102",
+   "spaxels_by_line": {
+    "Ha-6564": 389,
+    "NII-6585": 394,
+    "OIII-5008": 305
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 16.0,
+    "combined_spread_deg": 6.4031242374328485,
+    "gas": {
+     "beams": 4.765731028582402,
+     "entered": 0.43703703703703706,
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "extreme_share"
+     ],
+     "odd_share": 0.5859201869472885,
+     "pa_deg": 111.0,
+     "pixels": 135,
+     "residual_ratio": 0.7426380896695789,
+     "short": [
+      "beams",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share"
+    ]
+   },
+   "gas_spaxels": 632,
+   "halpha_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 3.071248885086437,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 87,
+     "residual_ratio": null,
+     "short": [
+      "entered"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share"
+    ]
+   },
+   "plateifu": "10213-12701",
+   "spaxels_by_line": {
+    "Ha-6564": 87,
+    "NII-6585": 59,
+    "OIII-5008": 60
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 4.0,
+    "combined_spread_deg": 48.54894437575342,
+    "gas": {
+     "beams": 35.40761754356995,
+     "entered": 0.7916251246261217,
+     "failed": [],
+     "odd_share": 0.9515117663303645,
+     "pa_deg": 194.0,
+     "pixels": 1003,
+     "residual_ratio": 0.06473200385768726,
+     "short": [],
+     "twist_deg": 24.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "gas_spaxels": 1039,
+   "halpha_cut": {
+    "axis_difference_deg": 4.0,
+    "combined_spread_deg": 48.54894437575342,
+    "gas": {
+     "beams": 35.26641069394454,
+     "entered": 0.7827827827827828,
+     "failed": [],
+     "odd_share": 0.9540546361125429,
+     "pa_deg": 194.0,
+     "pixels": 999,
+     "residual_ratio": 0.06532382174222205,
+     "short": [],
+     "twist_deg": 25.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "plateifu": "10213-12702",
+   "spaxels_by_line": {
+    "Ha-6564": 999,
+    "NII-6585": 584,
+    "OIII-5008": 787
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 69.0,
+    "combined_spread_deg": 29.0,
+    "gas": {
+     "beams": 9.743272720700507,
+     "entered": 0.12681159420289856,
+     "failed": [
+      "odd_share",
+      "extreme_share"
+     ],
+     "odd_share": 0.38941375881336454,
+     "pa_deg": 290.0,
+     "pixels": 276,
+     "residual_ratio": 0.3919475703792713,
+     "short": [
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "stellar:twist"
+    ]
+   },
+   "gas_spaxels": 1994,
+   "halpha_cut": {
+    "axis_difference_deg": 37.0,
+    "combined_spread_deg": 29.0,
+    "gas": {
+     "beams": 7.307454540525378,
+     "entered": 0.14009661835748793,
+     "failed": [
+      "odd_share",
+      "extreme_share"
+     ],
+     "odd_share": 0.5926884475284934,
+     "pa_deg": 322.0,
+     "pixels": 207,
+     "residual_ratio": 0.39226168199969297,
+     "short": [
+      "beams",
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "stellar:twist"
+    ]
+   },
+   "plateifu": "10213-12704",
+   "spaxels_by_line": {
+    "Ha-6564": 207,
+    "NII-6585": 200,
+    "OIII-5008": 97
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 2.23606797749979,
+    "gas": {
+     "beams": 13.66176348473679,
+     "entered": 0.8992248062015504,
+     "failed": [],
+     "odd_share": 0.9969969593281526,
+     "pa_deg": 303.0,
+     "pixels": 387,
+     "residual_ratio": 0.054153110221428886,
+     "short": [],
+     "twist_deg": 4.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 387,
+   "halpha_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 2.23606797749979,
+    "gas": {
+     "beams": 13.626461770305944,
+     "entered": 0.9015544041450777,
+     "failed": [],
+     "odd_share": 0.9969969589570652,
+     "pa_deg": 303.0,
+     "pixels": 386,
+     "residual_ratio": 0.054153494503132886,
+     "short": [],
+     "twist_deg": 4.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10213-1902",
+   "spaxels_by_line": {
+    "Ha-6564": 386,
+    "NII-6585": 387,
+    "OIII-5008": 381
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 85.0,
+    "combined_spread_deg": 58.7962583843564,
+    "gas": {
+     "beams": 4.518619334279631,
+     "entered": 0.2890625,
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "extreme_share"
+     ],
+     "odd_share": 0.3561101190151718,
+     "pa_deg": 98.0,
+     "pixels": 128,
+     "residual_ratio": 0.6709540801522016,
+     "short": [
+      "beams",
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "stellar:twist"
+    ]
+   },
+   "gas_spaxels": 1278,
+   "halpha_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 2.2593096671398154,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 64,
+     "residual_ratio": null,
+     "short": [
+      "entered"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "stellar:twist"
+    ]
+   },
+   "plateifu": "10213-6104",
+   "spaxels_by_line": {
+    "Ha-6564": 64,
+    "NII-6585": 32,
+    "OIII-5008": 79
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 3.1622776601683795,
+    "gas": {
+     "beams": 59.73049559424776,
+     "entered": 0.9125295508274232,
+     "failed": [],
+     "odd_share": 0.9897714387102656,
+     "pa_deg": 69.0,
+     "pixels": 1692,
+     "residual_ratio": 0.06315173903264067,
+     "short": [],
+     "twist_deg": 4.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1692,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 3.1622776601683795,
+    "gas": {
+     "beams": 59.62459046021541,
+     "entered": 0.9141503848431024,
+     "failed": [],
+     "odd_share": 0.9900347788482696,
+     "pa_deg": 69.0,
+     "pixels": 1689,
+     "residual_ratio": 0.06315113835951719,
+     "short": [],
+     "twist_deg": 4.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10213-9101",
+   "spaxels_by_line": {
+    "Ha-6564": 1689,
+    "NII-6585": 1541,
+    "OIII-5008": 1444
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 15.0,
+    "combined_spread_deg": 23.0,
+    "gas": {
+     "beams": 6.283706672826938,
+     "entered": 0.16292134831460675,
+     "failed": [
+      "odd_share",
+      "residual_ratio",
+      "extreme_share"
+     ],
+     "odd_share": 0.5055722648673712,
+     "pa_deg": 344.0,
+     "pixels": 178,
+     "residual_ratio": 0.5846837211604519,
+     "short": [
+      "beams",
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share"
+    ]
+   },
+   "gas_spaxels": 1731,
+   "halpha_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 3.706680902510272,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 105,
+     "residual_ratio": null,
+     "short": [
+      "entered"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share"
+    ]
+   },
+   "plateifu": "10214-12705",
+   "spaxels_by_line": {
+    "Ha-6564": 105,
+    "NII-6585": 33,
+    "OIII-5008": 77
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 14.0,
+    "combined_spread_deg": 41.012193308819754,
+    "gas": {
+     "beams": 14.473706239677474,
+     "entered": 0.7073170731707317,
+     "failed": [
+      "twist"
+     ],
+     "odd_share": 0.7621426494218055,
+     "pa_deg": 166.0,
+     "pixels": 410,
+     "residual_ratio": 0.18330254012877248,
+     "short": [],
+     "twist_deg": 62.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:twist"
+    ]
+   },
+   "gas_spaxels": 736,
+   "halpha_cut": {
+    "axis_difference_deg": 20.0,
+    "combined_spread_deg": 45.0111097397076,
+    "gas": {
+     "beams": 12.249697719922155,
+     "entered": 0.7521613832853026,
+     "failed": [
+      "twist"
+     ],
+     "odd_share": 0.8738459291752328,
+     "pa_deg": 160.0,
+     "pixels": 347,
+     "residual_ratio": 0.2079026155494681,
+     "short": [],
+     "twist_deg": 47.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:twist"
+    ]
+   },
+   "plateifu": "10214-3702",
+   "spaxels_by_line": {
+    "Ha-6564": 347,
+    "NII-6585": 309,
+    "OIII-5008": 264
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 12.083045973594572,
+    "gas": {
+     "beams": 42.538575179112804,
+     "entered": 0.8887966804979253,
+     "failed": [],
+     "odd_share": 0.8225166018733989,
+     "pa_deg": 334.0,
+     "pixels": 1205,
+     "residual_ratio": 0.2298126856258507,
+     "short": [],
+     "twist_deg": 6.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1223,
+   "halpha_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 12.083045973594572,
+    "gas": {
+     "beams": 42.538575179112804,
+     "entered": 0.8887966804979253,
+     "failed": [],
+     "odd_share": 0.8225166018733989,
+     "pa_deg": 334.0,
+     "pixels": 1205,
+     "residual_ratio": 0.2298126856258507,
+     "short": [],
+     "twist_deg": 6.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10214-6101",
+   "spaxels_by_line": {
+    "Ha-6564": 1205,
+    "NII-6585": 862,
+    "OIII-5008": 982
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 26.019223662515376,
+    "gas": {
+     "beams": 36.67848808454791,
+     "entered": 0.8633301251203079,
+     "failed": [],
+     "odd_share": 0.9890502559828601,
+     "pa_deg": 7.0,
+     "pixels": 1039,
+     "residual_ratio": 0.05891987544483741,
+     "short": [],
+     "twist_deg": 1.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1040,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 26.019223662515376,
+    "gas": {
+     "beams": 36.60788464261423,
+     "entered": 0.8649951783992286,
+     "failed": [],
+     "odd_share": 0.9890502559828601,
+     "pa_deg": 7.0,
+     "pixels": 1037,
+     "residual_ratio": 0.05891987544483741,
+     "short": [],
+     "twist_deg": 1.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10214-6104",
+   "spaxels_by_line": {
+    "Ha-6564": 1037,
+    "NII-6585": 795,
+    "OIII-5008": 878
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 15.524174696260024,
+    "gas": {
+     "beams": 21.07512836141759,
+     "entered": 0.7319932998324958,
+     "failed": [],
+     "odd_share": 0.9599129373679911,
+     "pa_deg": 60.0,
+     "pixels": 597,
+     "residual_ratio": 0.08645892854806794,
+     "short": [],
+     "twist_deg": 10.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1186,
+   "halpha_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 4.123105625617661,
+    "gas": {
+     "beams": 18.60400778302692,
+     "entered": 0.7058823529411765,
+     "failed": [],
+     "odd_share": 0.9877567282415487,
+     "pa_deg": 55.0,
+     "pixels": 527,
+     "residual_ratio": 0.05782374060504956,
+     "short": [],
+     "twist_deg": 1.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10214-9102",
+   "spaxels_by_line": {
+    "Ha-6564": 527,
+    "NII-6585": 515,
+    "OIII-5008": 143
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 20.615528128088304,
+    "gas": {
+     "beams": 28.41788344523772,
+     "entered": 0.7813664596273292,
+     "failed": [],
+     "odd_share": 0.9833489746643296,
+     "pa_deg": 225.0,
+     "pixels": 805,
+     "residual_ratio": 0.04118899367001225,
+     "short": [],
+     "twist_deg": 15.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1255,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 20.0,
+    "gas": {
+     "beams": 27.535340481099905,
+     "entered": 0.7858974358974359,
+     "failed": [],
+     "odd_share": 0.9897996303262353,
+     "pa_deg": 225.0,
+     "pixels": 780,
+     "residual_ratio": 0.039904182796424534,
+     "short": [],
+     "twist_deg": 12.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10215-12701",
+   "spaxels_by_line": {
+    "Ha-6564": 780,
+    "NII-6585": 660,
+    "OIII-5008": 385
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 32.01562118716424,
+    "gas": {
+     "beams": 49.704821439821515,
+     "entered": 0.9012784090909091,
+     "failed": [],
+     "odd_share": 0.9942167396280481,
+     "pa_deg": 269.0,
+     "pixels": 1408,
+     "residual_ratio": 0.04625182294023057,
+     "short": [],
+     "twist_deg": 1.0
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:twist"
+    ]
+   },
+   "gas_spaxels": 1410,
+   "halpha_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 32.01562118716424,
+    "gas": {
+     "beams": 49.704821439821515,
+     "entered": 0.9012784090909091,
+     "failed": [],
+     "odd_share": 0.9942167396280481,
+     "pa_deg": 269.0,
+     "pixels": 1408,
+     "residual_ratio": 0.04625182294023057,
+     "short": [],
+     "twist_deg": 1.0
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:twist"
+    ]
+   },
+   "plateifu": "10215-12702",
+   "spaxels_by_line": {
+    "Ha-6564": 1408,
+    "NII-6585": 1228,
+    "OIII-5008": 1282
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 11.0,
+    "combined_spread_deg": 36.05551275463989,
+    "gas": {
+     "beams": 27.676547742060432,
+     "entered": 0.889030612244898,
+     "failed": [],
+     "odd_share": 0.9922497461911134,
+     "pa_deg": 68.0,
+     "pixels": 784,
+     "residual_ratio": 0.07000768941965775,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "gas_spaxels": 784,
+   "halpha_cut": {
+    "axis_difference_deg": 11.0,
+    "combined_spread_deg": 36.05551275463989,
+    "gas": {
+     "beams": 27.676547742060432,
+     "entered": 0.889030612244898,
+     "failed": [],
+     "odd_share": 0.9922497461911134,
+     "pa_deg": 68.0,
+     "pixels": 784,
+     "residual_ratio": 0.07000768941965775,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "undecided",
+    "why": [
+     "difference within its spread of 30 degrees"
+    ],
+    "would_decide": "a second gas tracer or a higher signal-to-noise cube that narrows the axis spread"
+   },
+   "plateifu": "10215-3701",
+   "spaxels_by_line": {
+    "Ha-6564": 784,
+    "NII-6585": 763,
+    "OIII-5008": 768
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 15.033296378372908,
+    "gas": {
+     "beams": 24.146375835734265,
+     "entered": 0.8581871345029239,
+     "failed": [],
+     "odd_share": 0.9882503280918254,
+     "pa_deg": 215.0,
+     "pixels": 684,
+     "residual_ratio": 0.07621211523317756,
+     "short": [],
+     "twist_deg": 15.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 727,
+   "halpha_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 10.04987562112089,
+    "gas": {
+     "beams": 23.510944892688624,
+     "entered": 0.8513513513513513,
+     "failed": [],
+     "odd_share": 0.988591167206822,
+     "pa_deg": 215.0,
+     "pixels": 666,
+     "residual_ratio": 0.07423109421674524,
+     "short": [],
+     "twist_deg": 10.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10215-3703",
+   "spaxels_by_line": {
+    "Ha-6564": 666,
+    "NII-6585": 639,
+    "OIII-5008": 492
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 3.0,
+    "combined_spread_deg": 19.72308292331602,
+    "gas": {
+     "beams": 46.10404666857273,
+     "entered": 0.9058192955589587,
+     "failed": [],
+     "odd_share": 0.8394054217119158,
+     "pa_deg": 39.0,
+     "pixels": 1306,
+     "residual_ratio": 0.3601133187749774,
+     "short": [],
+     "twist_deg": 19.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1306,
+   "halpha_cut": {
+    "axis_difference_deg": 3.0,
+    "combined_spread_deg": 19.72308292331602,
+    "gas": {
+     "beams": 46.068744948305834,
+     "entered": 0.9065134099616858,
+     "failed": [],
+     "odd_share": 0.8394054103415439,
+     "pa_deg": 39.0,
+     "pixels": 1305,
+     "residual_ratio": 0.3601133143837121,
+     "short": [],
+     "twist_deg": 19.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10215-6102",
+   "spaxels_by_line": {
+    "Ha-6564": 1305,
+    "NII-6585": 1276,
+    "OIII-5008": 1198
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 18.0,
+    "combined_spread_deg": 13.416407864998739,
+    "gas": {
+     "beams": 17.9685746447606,
+     "entered": 0.7897838899803536,
+     "failed": [
+      "odd_share"
+     ],
+     "odd_share": 0.7001623150192787,
+     "pa_deg": 19.0,
+     "pixels": 509,
+     "residual_ratio": 0.28183082332140125,
+     "short": [],
+     "twist_deg": 19.0
+    },
+    "verdict": "D",
+    "why": [
+     "gas:odd_share"
+    ]
+   },
+   "gas_spaxels": 759,
+   "halpha_cut": {
+    "axis_difference_deg": 13.0,
+    "combined_spread_deg": 6.324555320336759,
+    "gas": {
+     "beams": 14.014782188546087,
+     "entered": 0.783375314861461,
+     "failed": [],
+     "odd_share": 0.7994930836734534,
+     "pa_deg": 24.0,
+     "pixels": 397,
+     "residual_ratio": 0.22929304964202163,
+     "short": [],
+     "twist_deg": 1.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10215-6103",
+   "spaxels_by_line": {
+    "Ha-6564": 397,
+    "NII-6585": 464,
+    "OIII-5008": 243
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 21.213203435596427,
+    "gas": {
+     "beams": 38.33768882495695,
+     "entered": 0.6546961325966851,
+     "failed": [],
+     "odd_share": 0.9775096885226774,
+     "pa_deg": 218.0,
+     "pixels": 1086,
+     "residual_ratio": 0.07577033940266102,
+     "short": [],
+     "twist_deg": 6.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1252,
+   "halpha_cut": {
+    "axis_difference_deg": 4.0,
+    "combined_spread_deg": 21.587033144922902,
+    "gas": {
+     "beams": 37.03152447272545,
+     "entered": 0.6205910390848427,
+     "failed": [],
+     "odd_share": 0.9850317438737607,
+     "pa_deg": 217.0,
+     "pixels": 1049,
+     "residual_ratio": 0.06676565281123294,
+     "short": [],
+     "twist_deg": 7.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10216-12701",
+   "spaxels_by_line": {
+    "Ha-6564": 1049,
+    "NII-6585": 977,
+    "OIII-5008": 706
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 21.0,
+    "combined_spread_deg": 18.788294228055936,
+    "gas": {
+     "beams": 83.8769301611979,
+     "entered": 0.821969696969697,
+     "failed": [
+      "odd_share"
+     ],
+     "odd_share": 0.5600745317957858,
+     "pa_deg": 218.0,
+     "pixels": 2376,
+     "residual_ratio": 0.17163175267607936,
+     "short": [],
+     "twist_deg": 21.0
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "gas:odd_share"
+    ]
+   },
+   "gas_spaxels": 2494,
+   "halpha_cut": {
+    "axis_difference_deg": 21.0,
+    "combined_spread_deg": 18.788294228055936,
+    "gas": {
+     "beams": 82.64136932128127,
+     "entered": 0.7992310978214439,
+     "failed": [
+      "odd_share"
+     ],
+     "odd_share": 0.5584284939333011,
+     "pa_deg": 218.0,
+     "pixels": 2341,
+     "residual_ratio": 0.16846312184192871,
+     "short": [],
+     "twist_deg": 20.0
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share",
+     "gas:odd_share"
+    ]
+   },
+   "plateifu": "10216-12704",
+   "spaxels_by_line": {
+    "Ha-6564": 2341,
+    "NII-6585": 1642,
+    "OIII-5008": 1881
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 9.0,
+    "combined_spread_deg": 19.6468827043885,
+    "gas": {
+     "beams": 4.730432917177419,
+     "entered": 0.3805970149253731,
+     "failed": [
+      "odd_share",
+      "residual_ratio"
+     ],
+     "odd_share": 0.5648322797886158,
+     "pa_deg": 175.0,
+     "pixels": 134,
+     "residual_ratio": 0.7117656372301708,
+     "short": [
+      "beams",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:beams",
+     "gas:annuli",
+     "gas:odd_share",
+     "gas:residual_ratio"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "gas_spaxels": 386,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 5.0,
+    "gas": {
+     "beams": 3.812587724292248,
+     "entered": 0.28703703703703703,
+     "failed": [
+      "odd_share",
+      "residual_ratio"
+     ],
+     "odd_share": 0.6005690761073786,
+     "pa_deg": 168.0,
+     "pixels": 108,
+     "residual_ratio": 0.7395257485431659,
+     "short": [
+      "beams",
+      "entered",
+      "annuli"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "undecided",
+    "why": [
+     "gas:beams",
+     "gas:entered",
+     "gas:annuli",
+     "gas:odd_share",
+     "gas:residual_ratio"
+    ],
+    "would_decide": "a deeper or wider field (more spaxels above the signal cut) for the field named"
+   },
+   "plateifu": "10216-1901",
+   "spaxels_by_line": {
+    "Ha-6564": 108,
+    "NII-6585": 31,
+    "OIII-5008": 48
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 3.1771564695967425,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 90,
+     "residual_ratio": null,
+     "short": [
+      "entered"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share"
+    ]
+   },
+   "gas_spaxels": 342,
+   "halpha_cut": {
+    "axis_difference_deg": null,
+    "combined_spread_deg": null,
+    "gas": {
+     "beams": 1.9062938817580457,
+     "entered": null,
+     "failed": [],
+     "odd_share": null,
+     "pa_deg": null,
+     "pixels": 54,
+     "residual_ratio": null,
+     "short": [
+      "entered"
+     ],
+     "twist_deg": null
+    },
+    "verdict": "D",
+    "why": [
+     "stellar:odd_share"
+    ]
+   },
+   "plateifu": "10216-1902",
+   "spaxels_by_line": {
+    "Ha-6564": 54,
+    "NII-6585": 40,
+    "OIII-5008": 7
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 16.0312195418814,
+    "gas": {
+     "beams": 38.19648239993831,
+     "entered": 0.7754158964879853,
+     "failed": [],
+     "odd_share": 0.8930224624491974,
+     "pa_deg": 184.0,
+     "pixels": 1082,
+     "residual_ratio": 0.12431093739353487,
+     "short": [],
+     "twist_deg": 18.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1286,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 9.055385138137417,
+    "gas": {
+     "beams": 35.725360618056904,
+     "entered": 0.7648221343873518,
+     "failed": [],
+     "odd_share": 0.9479200640553829,
+     "pa_deg": 185.0,
+     "pixels": 1012,
+     "residual_ratio": 0.11522730075417904,
+     "short": [],
+     "twist_deg": 7.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10216-6101",
+   "spaxels_by_line": {
+    "Ha-6564": 1012,
+    "NII-6585": 885,
+    "OIII-5008": 479
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 2.8284271247461903,
+    "gas": {
+     "beams": 45.53924234313812,
+     "entered": 0.8674418604651163,
+     "failed": [],
+     "odd_share": 0.9976633818712124,
+     "pa_deg": 237.0,
+     "pixels": 1290,
+     "residual_ratio": 0.03983156504690891,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 1292,
+   "halpha_cut": {
+    "axis_difference_deg": 0.0,
+    "combined_spread_deg": 2.8284271247461903,
+    "gas": {
+     "beams": 45.53924234313812,
+     "entered": 0.8674418604651163,
+     "failed": [],
+     "odd_share": 0.9976633818712124,
+     "pa_deg": 237.0,
+     "pixels": 1290,
+     "residual_ratio": 0.03983156504690891,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10216-6102",
+   "spaxels_by_line": {
+    "Ha-6564": 1290,
+    "NII-6585": 1235,
+    "OIII-5008": 571
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 6.324555320336759,
+    "gas": {
+     "beams": 28.629709773394378,
+     "entered": 0.9087546239210851,
+     "failed": [],
+     "odd_share": 0.9588619445763585,
+     "pa_deg": 229.0,
+     "pixels": 811,
+     "residual_ratio": 0.09513777669158402,
+     "short": [],
+     "twist_deg": 11.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 839,
+   "halpha_cut": {
+    "axis_difference_deg": 5.0,
+    "combined_spread_deg": 6.324555320336759,
+    "gas": {
+     "beams": 27.57065762394699,
+     "entered": 0.910371318822023,
+     "failed": [],
+     "odd_share": 0.9599875094802774,
+     "pa_deg": 229.0,
+     "pixels": 781,
+     "residual_ratio": 0.09356440030337883,
+     "short": [],
+     "twist_deg": 11.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10216-6103",
+   "spaxels_by_line": {
+    "Ha-6564": 781,
+    "NII-6585": 750,
+    "OIII-5008": 603
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 6.324555320336759,
+    "gas": {
+     "beams": 79.8878381621801,
+     "entered": 0.8837825894829872,
+     "failed": [],
+     "odd_share": 0.9930964097766827,
+     "pa_deg": 250.0,
+     "pixels": 2263,
+     "residual_ratio": 0.05507312466823279,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 2267,
+   "halpha_cut": {
+    "axis_difference_deg": 2.0,
+    "combined_spread_deg": 6.324555320336759,
+    "gas": {
+     "beams": 79.8878381621801,
+     "entered": 0.8837825894829872,
+     "failed": [],
+     "odd_share": 0.9930964097766827,
+     "pa_deg": 250.0,
+     "pixels": 2263,
+     "residual_ratio": 0.05507312466823279,
+     "short": [],
+     "twist_deg": 3.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10217-12701",
+   "spaxels_by_line": {
+    "Ha-6564": 2263,
+    "NII-6585": 1938,
+    "OIII-5008": 2107
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 28.071337695236398,
+    "gas": {
+     "beams": 22.840226708998287,
+     "entered": 0.9134466769706336,
+     "failed": [],
+     "odd_share": 0.9679301462721089,
+     "pa_deg": 308.0,
+     "pixels": 647,
+     "residual_ratio": 0.10212057949394876,
+     "short": [],
+     "twist_deg": 2.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 649,
+   "halpha_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 28.071337695236398,
+    "gas": {
+     "beams": 22.69901974325487,
+     "entered": 0.9191290824261276,
+     "failed": [],
+     "odd_share": 0.9679282936006482,
+     "pa_deg": 308.0,
+     "pixels": 643,
+     "residual_ratio": 0.10211672773812712,
+     "short": [],
+     "twist_deg": 2.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10217-3701",
+   "spaxels_by_line": {
+    "Ha-6564": 643,
+    "NII-6585": 634,
+    "OIII-5008": 448
+   }
+  },
+  {
+   "any_line_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 6.082762530298219,
+    "gas": {
+     "beams": 15.250352205651344,
+     "entered": 0.6597222222222222,
+     "failed": [],
+     "odd_share": 0.960226632936295,
+     "pa_deg": 180.0,
+     "pixels": 432,
+     "residual_ratio": 0.08886605438692922,
+     "short": [],
+     "twist_deg": 2.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "gas_spaxels": 664,
+   "halpha_cut": {
+    "axis_difference_deg": 1.0,
+    "combined_spread_deg": 6.082762530298219,
+    "gas": {
+     "beams": 14.01479126306385,
+     "entered": 0.6876574307304786,
+     "failed": [],
+     "odd_share": 0.9686406480359033,
+     "pa_deg": 180.0,
+     "pixels": 397,
+     "residual_ratio": 0.08670039145910316,
+     "short": [],
+     "twist_deg": 2.0
+    },
+    "verdict": "D",
+    "why": [
+     "both fields ordered and their axes agree within 30 degrees"
+    ]
+   },
+   "plateifu": "10217-3702",
+   "spaxels_by_line": {
+    "Ha-6564": 397,
+    "NII-6585": 264,
+    "OIII-5008": 297
+   }
+  }
+ ],
+ "group": "open"
+}

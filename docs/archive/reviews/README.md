@@ -7,6 +7,9 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Sector 19 trajectory support](trajectory-support/reconciliation.md) | Velocity bounds, missing pixels, source profiles and spatial controls |
+| [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
+| [Campaign registration](campaign-registry/reconciliation.md) and [brief](campaign-registry/brief.md) | Duplicate-name checks, builder reuse and the nightly time budget |
 | [Kingston covariance-cone fit](kingston-covariance-cone/record.md) | Numerical acceptance, unit invariance and conditional slope calibration |
 | [Third-prime rank receipts](third-prime-rank-receipts/record.md) | Six degree-two comparisons, fiber labels, and receipt checks |
 | [Segment conjecture ledger identity](segment-claim-id/record.md) | Resolve the duplicate A5-803 and preserve the torsion citation |
@@ -30,6 +33,8 @@ repository-relative; a branch name stands for its worktree.
 | [Code Review Rules](code-review-rules/record.md) | The section of the guide that the hosted review reads, its baseline and its test |
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
+| [TESS detector and sky calibration](tess-detector-controls/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/detector-controls/RESULT.md) | Full-detector ranks, stellar profiles, known movers, orbit transfer, spectral signs and nightly color residuals |
+| [TESS sky anchors](sky-anchors/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/sky-anchors/RESULT.md) | Gaia registration, mover ephemerides, orbit arcs, spin ambiguity and later visits |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
@@ -533,8 +538,30 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [stiefel-search-record/README.md](stiefel-search-record/README.md) | agy Helium, a free opencode reader, Codex and the Advisor on the corrections of the Stiefel search record (PR 1502) |
 | [tess-ground-archive-stacks/reconciliation.md](tess-ground-archive-stacks/reconciliation.md) | agy Neon high and the later readers on the Pan-STARRS1 stack of 2018 PO175 and the ZTF stack of the CCD 4 candidate (PR 1512) |
 | [split-sedenions-and-settled-sentences/README.md](split-sedenions-and-settled-sentences/README.md) | agy Helium, two free opencode readers, the Advisor and one hosted Codex round on the derivation trace form of the two split sedenion algebras and the A_5 sentences that called settled results open (PR 1511) |
+| [Arc log parsers](arc-log-parsers/record.md) | agy Helium medium, two free OpenCode readers on the resolved head, then the Advisor, on whole-match parsing of Singular polynomials and limit logs |
+| [Pinned venv cache key](pins-venv-linux-key/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on the removal of the macOS branch of the pinned-venv cache key |
 | [repeated-ones-lifetime/README.md](repeated-ones-lifetime/README.md) | agy, free opencode readers and the Advisor on the repeated 1 outcomes across consecutive circuits |
 | [plan-folders/README.md](plan-folders/README.md) | agy Helium and Neon, a free opencode reader, the hosted Codex round and the Advisor on the folder of open plans and its checks (PRs 1505 and 1513) |
+| [Dispatch plan archive](dispatch-plan-archive/record.md) | agy Helium medium, two free OpenCode readers on the resolved head, then the Advisor, on the move of the retired quantum dispatch ledger to the handoff archive |
+| [Arc slice input digests](arc-input-digests/record.md) | agy Helium medium, one free OpenCode reader on the resolved head, then the Advisor, on the sha256 check of the thirteen inputs of the numeric arc slices |
 | [cross-survey-stack/reconciliation.md](cross-survey-stack/reconciliation.md) | agy Neon high, an OpenCode Zen free reader on the resolved head, then the Advisor, on the joint statistic of shift-and-stack sums from several surveys, its level from matched controls and its seed (PR 1519) |
 | [seed-repeated-ones/reconciliation.md](seed-repeated-ones/reconciliation.md) | agy Helium medium, two free OpenCode readers on the same head, then the Advisor, on a test seed moved into the seed ledger (PR 1524) |
 | [rice-laughlin-forced/reconciliation.md](rice-laughlin-forced/reconciliation.md) | agy Neon high on the first read, an OpenCode free reader on the resolved head, then the Advisor, on the forced reads at the eleven sector 19 places of Rice and Laughlin 2020 and their positive control at 2010 WD81 |
+| [Source pointers and seed scan](stale-source-pointers/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on the probe source path, the fetch pin of the companion repository and the starred-range seed scan |
+| [Registry CSV dialects](materialize-csv-dialects/record.md) | agy Helium medium, one free OpenCode reader on the resolved head, then the Advisor, on the four renderings of the registry CSV writer and its one error for every failing record |
+| [Matched Kingston epochs](kingston-matched-epochs/record.md) | Archived circuit identity, paired scheduling, and executor timing admission |
+| [TESS GLS replay cost](tess-gls-replay-cost/record.md) | Bounded Walsh reuse, Huber invariants and rank-command startup |
+| [TESS Huber breakpoints](tess-huber-breakpoints/record.md) | Checked direct robust scoring and loaded replay costs |
+| [TESS trajectory recovery](tess-phase-transfer/reconciliation.md) and [brief](tess-phase-transfer/brief.md) | Detector clipping, frame scale, subpixel phase and native path errors |
+| [docs-evidence-script-types/reconciliation.md](docs-evidence-script-types/reconciliation.md) | agy Neon high, a free OpenCode reader on the resolved head, the Advisor and one hosted Codex round on the type annotations of sixteen evidence scripts and the pinned bench script's own gate invocation |
+| [Sources gate module pairs](sources-gate-module-pairs/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on three scripts moved to a mypy process of their own and the REBOUND probe of the orbit state test |
+| [Core shard step limit](core-shard-step-limit/record.md) | agy Helium medium, DeepSeek V4.1 Flash high on the resolved head, on the 12-minute step limit of the two shards of the scheduled workflow |
+| [Replayed record bindings](replayed-record-bindings/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on eight TESS records bound to the runner image and six TESS and spectra records declared exempt |
+| [Withheld host address](withheld-host-address/record.md) | agy Helium medium, then Iceman contributor, on the address of a monitoring endpoint withheld in nine files while the digests that cite them stay |
+| [Materializer nested paths](materialize-nested-paths/record.md) | a red-team read of five options for the subdirectory rule with the Advisor ruling on each, then agy Helium medium and Iceman contributor on the change, with four findings fixed |
+| [Web addresses in the path guard, and replays on demand](path-guard-address/record.md) | The host rule of the guard, and which tests replay a whole record |
+| [Strap or scatter](strap-or-scatter/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on the after-gap bias of TESS sector 59: two readings of its scatter withdrawn, and a remedy predicted and tested from the first reader's finding |
+| [Gas width and line ratios of five MaNGA galaxies](line-ratios-and-width/record.md) | agy Neon high, DeepSeek V4.1 Flash high and Mistral 5 Flash max on resolved heads, then the Advisor, on what lights the gas, the shock test and its count of independent points |
+| [Sector 59 peak, sector 86 rate and three MaNGA galaxies](peak-sector-86-halpha/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, the Advisor, then one hosted Codex round, on the body search in ZTF images, the false-pass rate of the map rule and the summed galaxy spectra |
+| [Materializer raw comments](materialize-raw-comments/record.md) | agy Helium medium, then the Advisor and Mistral 5 Flash, on the sixth rendering: four surviving mutants closed, two equivalent, and two escaped characters held |
+| [Types lane under two mypy versions](types-under-two-mypy-versions/record.md) | agy Helium medium, Iceman contributor, then Mistral 5 Flash on the resolved head, on annotations in 24 files and overrides for 13 digest-bound modules |

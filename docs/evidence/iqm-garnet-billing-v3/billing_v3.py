@@ -32,6 +32,8 @@ import iqm_measurement_sequence as ms  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 ROUND = 6
+# The record covers the runs retained when it was written; billing_v3.json lists them. A later run enters a new record.
+LAST_RUN = "2026-11-21T220406Z-garnet-grover-depth-sedenion-walsh-sedenion"
 TERMS = {
     "v3": ["fixed", "per_circuit_shot", "per_mid_record"],
     "v3_herald": ["fixed", "per_circuit_shot", "per_mid_record", "per_heralded_circuit_shot"],
@@ -45,6 +47,8 @@ TERMS = {
 def jobs() -> list[dict[str, Any]]:
     rows = []
     for directory in sorted((ROOT / "results/iqm/runs").glob("*-garnet-*")):
+        if directory.name > LAST_RUN:
+            break
         if not (directory / "raw/job.json").exists() or not (directory / "submission.json").exists():
             continue
         submission = ms.load_json(directory / "submission.json")

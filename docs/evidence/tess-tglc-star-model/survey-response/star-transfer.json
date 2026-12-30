@@ -1,0 +1,60 @@
+{
+ "sources": {
+  "ztf-r.fits": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/0810/481551/ztf_20220810481551_000704_zr_c08_o_q3_psfcat.fits",
+  "ztf-g.fits": "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2022/1006/454398/ztf_20221006454398_000704_zg_c08_o_q3_psfcat.fits",
+  "ps1.csv": "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/mean.csv?ra=84.76823&dec=39.07285&radius=0.1&nDetections.gte=10&pagesize=5000&columns=%5BraMean,decMean,gMeanPSFMag,rMeanPSFMag,gMeanKronMag,rMeanKronMag%5D"
+ },
+ "sha256": {
+  "ztf-r.fits": "36f948453a77eeaf933eb69745efb325d8e47ec438750045b0fd00a0ba4b5e9a",
+  "ztf-g.fits": "68bbba9abf16ca79168e4bc922eeb6bb8c982b3b5b81aec3c3a87f3785b7202e",
+  "ps1.csv": "df6353b283bbbfcc9681db0c41f8831ce74b61e4511074dd2f565c94dc48d7e8"
+ },
+ "stellar_fits": [
+  {
+   "band": "g",
+   "matched": 108,
+   "header_term": -0.0978741664002743,
+   "stars": 108,
+   "intercept": 0.022550125932033323,
+   "slope": -0.12374853772113657,
+   "mad_sigma": 0.0181891071139438,
+   "color_range": [
+    0.3431997299194336,
+    1.45989990234375
+   ],
+   "signed_flux": 1.3065895453940486,
+   "night_sandwich_se": 0.11048535401399034,
+   "magnitude": 22.859652052790587,
+   "mean_zenith_projection": [
+    -0.15271813979409993,
+    -0.04064652381600818
+   ]
+  },
+  {
+   "band": "r",
+   "matched": 45,
+   "header_term": 0.0928311068379482,
+   "stars": 45,
+   "intercept": -0.006041362142555984,
+   "slope": 0.11055800785063659,
+   "mad_sigma": 0.015036803747680948,
+   "color_range": [
+    0.3431997299194336,
+    1.2110004425048828
+   ],
+   "signed_flux": 1.396744372701753,
+   "night_sandwich_se": 0.05433547951034473,
+   "magnitude": 22.137207674198176,
+   "mean_zenith_projection": [
+    -0.41497562179103265,
+    0.14049240928167894
+   ]
+  }
+ ],
+ "constant_color_sensitivity": {
+  "g_minus_r": 0.6084678634828871,
+  "g": 22.806905170366306,
+  "r": 22.19843730688342
+ },
+ "limit": "One detector pair only. Shared stars with pipeline calibration are possible. The time series lacks per-frame stellar transfer and difference-image throughput corrections."
+}

@@ -1,0 +1,19 @@
+case	count	largest_difference
+bodies, sector 20, velocity	38	2.1e-10
+bodies, sector 20, motion in arcsec a day	38	2.2e-09
+bodies, sector 59, velocity	38	1.2e-13
+bodies, sector 59, motion in arcsec a day	38	2.5e-12
+bodies, sector 73, velocity	38	1.3e-13
+bodies, sector 73, motion in arcsec a day	38	1.2e-12
+limit orbits, 27 days, velocity	216	7.2e-01
+limit orbits, 27 days, ADAM Core and the orbit	216	2.6e+00
+limit orbits, 1095 days, velocity	216	2.0e-08
+limit orbits, 1095 days, ADAM Core and the orbit	216	2.0e-08
+limit orbits, 1470 days, velocity	216	2.9e-09
+limit orbits, 1470 days, ADAM Core and the orbit	216	2.9e-09
+links, sector 20, same body: 410 and 408, 2 differ	422	inf
+links, sector 20, two false peaks, moved on: 0 and 0, 0 differ	386	none
+links, sector 59, same body: 422 and 422, 0 differ	422	4.6e-12
+links, sector 59, two false peaks, moved on: 1 and 1, 0 differ	386	2.6e-10
+links, sector 73, same body: 422 and 422, 0 differ	422	5.2e-12
+links, sector 73, two false peaks, moved on: 1 and 1, 0 differ	386	2.6e-12

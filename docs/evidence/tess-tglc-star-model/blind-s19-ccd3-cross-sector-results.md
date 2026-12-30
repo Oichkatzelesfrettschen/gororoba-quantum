@@ -1,6 +1,6 @@
 # Results: narrow cross-sector record of the CCD 3 core 5,7 peak (sectors 59 and 73)
 
-Superseded reading (2026-12-26): the peak is the trans-Neptunian object 2018 PO175 ([ZTF stack results](blind-s19-ccd3-ztf-stack-results.md)). The measurements below stand; their reading as noise does not. The test recovered no injected body at this flux, and its family (34.65 to 38.115 au) does not hold the body, which was 39.4 au away.
+Superseded reading (2026-12-26): the peak is the trans-Neptunian object 2018 PO175 ([ZTF stack results](blind-s19-ccd3-ztf-stack-results.md)). The original injection counts are superseded by the pixel-distance replay below. The family spans 34.65 to 38.115 au. The body was 39.4 au away.
 
 Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-cross-sector.md), with its amendments, committed before any score, injection or null. Scorer: [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) at bf6f4b7bd (on main). Seed: `qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#514` (value 9792), used once; index 515 (value 14787) seeded the one-realization timing run on the same family, whose output is not retained. Both indices are rows of the `reserved` section of docs/evidence/qrng_seeds/allocations.json, which names this record as their consumer, since each seed reached the scorer on the command line; the retained narrow/meta.json records 9792 as seed_value in a JSON file the literal scan does not read, and no other retained file of the runs records either value in a seed position. Retained outputs: [cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/).
 
@@ -12,7 +12,55 @@ Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-
 - Injections: 16 off-lattice test orbits at each of 0.45, 0.68 and 0.91 e/s, each in its own copy of the strips and scored against the same null; 239 s, 242 s and 211 s for the three fluxes on the RTX 4070 Ti.
 - The narrow family has one slab, so the memberless-slab paths that PR 1360 fixed do not arise here.
 
-## Outcome
+## Pixel-distance recovery, 2026-12-27
+
+The corrected recovery gives one of 16 for J-1 and one of 16 for J-3. Both
+prespecified tests still fail the required 12. The maximum at the unplanted
+position and its null are unchanged. The corrected recovery supersedes the
+injection counts in the historical outcome and reading below.
+
+The earlier search tested at most two lattice steps along each parameter.
+A parameter step has a different effect at each epoch. Motion from one
+parameter can cancel motion from another. For each orbit, retain the members
+whose maximum Euclidean displacement from it over all epochs in both strips
+is at most two pixels. Reject a member early only when one sampled epoch
+already exceeds the radius. The full CPU scan at 79,629,356 members gives the
+same final indices on all 16 orbits as a separate cached screen with a
+full-epoch check. The total of the near counts rises from 7,050 to 157,831.
+A member can count for several planted orbits.
+
+Each trial injects a single body into fresh copies of the two strips. The
+CPU replay uses the original offsets and 1,000 unplanted maxima. For each
+eligible member, standardize the two sector scores against its offset places,
+then take the largest joint sum divided by √2. The rank is one plus the count
+of null maxima at least that high, divided by 1,001. The two probability
+columns give counts out of 16 in historical and corrected order. Medians
+and ranges use the stored four-decimal joint scores.
+
+| e/s | p ≤ 0.01 | p ≤ 0.001 | Corrected median | Corrected range | Strict increases |
+|---|---:|---:|---:|---:|---:|
+| [0.45](blind-s19-ccd3/cross-sector/narrow/injections-pixel-0.45.tsv) | 0 / 0 | 0 / 0 | 3.19345 | 1.9558 to 5.3199 | 16 |
+| [0.68](blind-s19-ccd3/cross-sector/narrow/injections-pixel-0.68.tsv) | 0 / 1 | 0 / 0 | 4.08905 | 2.6644 to 6.1684 | 14 |
+| [0.91](blind-s19-ccd3/cross-sector/narrow/injections-pixel-0.91.tsv) | 1 / 2 | 0 / 1 | 4.66100 | 3.4155 to 7.0629 | 12 |
+
+Orbit 2717 gives both qualifying power rows, at p = 0.005994 and 0.000999.
+Orbit 2956 also reaches p = 0.005994 at 0.91 e/s. Two stamp-width rows can
+define numerical quantiles, but they sample a single orbit twice. Their
+spread cannot calibrate the shape of a different orbit. Preserve the original
+shape flags as historical defaults. The observed p = 0.985 already misses
+the discovery criterion. The 0.91 e/s recovery refutes the stronger statement
+that such a source could never clear the rank cut. The experiment establishes
+insufficient power for the stated bound at all three fluxes.
+
+The corrected files keep the original row order and schema. The replay checks
+the orbit identifiers, distances, counts, sector sum, rank bounds at printed
+precision and independent 0.91 scores. The original files stay beside them.
+The relevant scoring routines are injection_neighborhoods and InjectTrial
+in [the scorer](blind_s19_ccd3_cross_score.py) at 63ce4d117. This family
+excludes the orbit of 2018 PO175. Its offset maxima cannot calibrate the
+separate 5% whole-detector test.
+
+## Historical outcome
 
 | Item | Prediction | Measured | Verdict |
 |---|---|---|---|
@@ -31,7 +79,7 @@ Recovery curve, injections at p at or below 0.01:
 | 0.68 | 0 of 16 | 0 of 16 | 3.68 | 2.66 to 5.51 |
 | 0.91 | 1 of 16 | 0 of 16 | 4.48 | 3.33 to 6.32 |
 
-## Reading
+## Historical reading
 
 - The core 5,7 peak is consistent with noise on this family: its joint statistic sits below 98.5 percent of the null maxima.
 - J-1 failing makes the record a bound only, as it pre-registered. The Bound item states the flux above which a body would have been found through the recovery at p 0.01; that recovery is 0, 0 and 1 of 16 at the three fluxes, so no tested flux qualifies and the data exclude no body on the narrow family at or below 0.91 e/s.

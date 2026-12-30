@@ -1,0 +1,21 @@
+anchor-row5: score ratio 1.0001 (0.989 to 1.009), gap 0.066 px (largest 0.103); of 16 between and on members: 0.26 e/s 7 and 7, 0.40 e/s 15 and 15, 0.50 e/s 16 and 16
+anchor-row85: score ratio 0.9994 (0.988 to 1.010), gap 0.066 px (largest 0.103); of 16 between and on members: 0.26 e/s 10 and 10, 0.40 e/s 16 and 16, 0.50 e/s 16 and 16
+sector20-row5: score ratio 1.0003 (0.954 to 1.044), gap 0.072 px (largest 0.123); of 16 between and on members: 0.26 e/s 7 and 7, 0.40 e/s 13 and 13, 0.50 e/s 15 and 15
+sector20-row85: score ratio 0.9991 (0.962 to 1.015), gap 0.072 px (largest 0.123); of 16 between and on members: 0.26 e/s 6 and 6, 0.40 e/s 12 and 12, 0.50 e/s 16 and 16
+sector20-dense-row85: score ratio 1.0011 (0.982 to 1.020), gap 0.044 px (largest 0.064); of 16 between and on members: 0.26 e/s 6 and 6, 0.40 e/s 12 and 12, 0.50 e/s 16 and 16
+all pairs: 183 and 183 at p at or below 0.01
+forward anchor-row5: own place, median rank 0.413 (0.211 to 0.689)
+forward anchor-row85: own place, median rank 0.894 (0.722 to 0.973)
+forward anchor-row135: own place, median rank 0.999 (0.982 to 1.000)
+forward sector20-row5: own place, median rank 0.666 (0.274 to 0.835)
+forward sector20-row85: own place, median rank 0.539 (0.288 to 0.816)
+forward sector20-dense-row85: own place, median rank 0.691 (0.401 to 0.892)
+forward: 7 of 96 displaced ranks at or below 0.05
+reverse anchor-row5: own place, median rank 0.544 (0.262 to 0.748)
+reverse anchor-row85: own place, median rank 0.555 (0.348 to 0.727)
+reverse anchor-row135: own place, median rank 0.302 (0.073 to 0.369)
+reverse sector20-row5: own place, median rank 0.744 (0.224 to 0.983)
+reverse sector20-row85: own place, median rank 0.750 (0.211 to 0.958)
+reverse sector20-dense-row85: own place, median rank 0.627 (0.083 to 0.957)
+reverse: 9 of 96 displaced ranks at or below 0.05
+own-place medians between 0.05 and 0.95: 11 of 12

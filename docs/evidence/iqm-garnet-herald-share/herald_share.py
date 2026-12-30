@@ -201,7 +201,7 @@ def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
     read = ~np.isnan(ones)
 
     mixed = np.array([draws.permutation(kept) for _ in range(PERMUTATIONS)])
-    above = sum(parallel.ordered_map(larger, [(ones, kept, part) for part in np.array_split(mixed, BATCHES)]))
+    above: Any = sum(parallel.ordered_map(larger, [(ones, kept, part) for part in np.array_split(mixed, BATCHES)]))
     strings: dict[str, list[tuple[float, int]]] = {}
     for k, (x, y) in zip(both, pairs, strict=True):
         strings.setdefault(k.split("-")[0], []).append(two_samples(x, y))
