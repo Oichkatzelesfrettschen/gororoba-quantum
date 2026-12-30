@@ -39,9 +39,9 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 
 ## Played against planned time
 
-- 3,416 circuits in 97 job folders pair with a planned length by name; for 26 circuits in 4 folders the records hold no planned length. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
-- 76 of the 97 folders play every circuit longer than planned by one number of dt, within 3; 12 of them hold a single circuit. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
-- On ibm_kingston that number is 2245 to 2248 dt in 57 of 71 folders: 33 dt, a reset of 1106 dt before the circuit, and 1106 dt for the readout behind it. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
+- 3,554 circuits in 98 job folders pair with a planned length by name; for 26 circuits in 4 folders the records hold no planned length. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
+- 77 of the 98 folders play every circuit longer than planned by one number of dt, within 3; 12 of them hold a single circuit. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
+- On ibm_kingston that number is 2245 to 2248 dt in 58 of 72 folders: 33 dt, a reset of 1106 dt before the circuit, and 1106 dt for the readout behind it. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
 - In the other 21 folders the number differs between circuits. The largest excess is 285,521 dt, in a circuit with 19 streams of feed-forward, which the planned length does not count. ([played-timing.json](../evidence/ibm-recorded-fields/played-timing.json))
 - The planned length says nothing about when a pulse plays: at nine couplers the cz of a row play back to back, the first in the instant the pulse before it ends. ([2026-12-29](../../results/live/2026-12-29T205902.175833Z/RESULT.md))
 
@@ -55,6 +55,7 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 - Depths 0, 4 and 16 give the same x and y for an angle and for that angle plus a quarter turn a gate; a reading after one gate tells them apart. ([kingston-matched-epochs](../evidence/kingston-matched-epochs/README.md))
 ### Waits before, between and after gates
 - The first gate of a row is also the first gate after the preparing pulse; a wait before the first gate separates the two. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
+- Gates in an unbroken row do not measure a gate that stands apart: at 109-118 of ibm_kingston a rest of 70 dt behind each cz takes the phase of the row away almost whole, and at 151-138 it adds 0.14 to 0.37 rad. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
 - The reading pulse follows the last gate at once in a row and not behind a wait; an effect of that contact reads as a frequency shift until a wait behind the last gate of a row is added. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Waits that are all multiples of 10 dt miss an exchange with a period of 10 or 20 dt; one wait of 33 dt shows it. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Without barriers IQM Garnet plays each pulse as early as it can, and an untouched leaf turns back during the first gate. ([iqm-garnet-idle-leaf](../evidence/iqm-garnet-idle-leaf/README.md))
@@ -69,6 +70,8 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 - An estimator that takes level 2 to read as level 1 carries a bias; solving both readings for three levels closes it. ([qb8-gate-loss-case](../archive/reviews/qb8-gate-loss-case/README.md))
 ### Change between calibrations
 - The phase of 53-39 goes from -0.14 to -0.01 rad between 2026-12-27 and 2026-12-29, and 53-52 shows +0.09 rad. ([2026-12-29](../../results/live/2026-12-29T205902.175833Z/RESULT.md))
+- The phase of 53-52 changes its sign between two days, +0.09 and -0.03 rad a gate, while 151-138 and 109-118 keep theirs. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
+- Turns of two jobs compare only when both have the turn at rest taken off; one column without it made three couplers of 53 look as if they moved alike. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - A calibration that changes during the shots of one circuit voids the job; the analysis reads the execution of every circuit. ([kernel-echo-frames](../archive/reviews/kernel-echo-frames/README.md))
 ### Order of shots
 - On Garnet the share of kept shots follows the circuit that ran before, with R squared 0.70 to 0.85, and equal copies scatter by 12 to 25 times the shot noise. ([pauli-frame-spread](../archive/reviews/pauli-frame-spread/README.md))
@@ -93,6 +96,7 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 - A mirrored order cancels a linear drift and leaves a quadratic one, worth 2.8 and 3.6 errors in one plan. ([a5-kernel-second-star](../archive/reviews/a5-kernel-second-star/README.md))
 - A circuit with an ideal share of 0.5 is blind to an error that acts alike on 0 and 1; whole bit strings, or pairs with complementary outcomes, see it. ([iqm-garnet-herald-share](../evidence/iqm-garnet-herald-share/README.md)) ([iqm-link-check](../archive/reviews/iqm-link-check/README.md))
 - A rule that takes the size of an effect without its sign reads opposite effects in two states as one. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
+- A verdict that passes by a hair hides what the rule reads after it: "equal" at 59.8 against 60 left the rests of 109-118 unread. Every arm is reported, also behind an early verdict. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
 - A test that passes with its comparison deleted checks nothing; single-value mutants close it. ([tess-background-box-variants](../archive/reviews/tess-background-box-variants/README.md))
 
 ## Simulations unlike the machine; error bars
@@ -140,4 +144,4 @@ Attempts that are slower, or give other bits:
 ## Open
 
 - Readers of fields are found by quoted name only, so an attribute access can hide a reader. ([fields.py](../evidence/ibm-recorded-fields/fields.py))
-- With one and the same kind of circuit, the phase of a gate is known at two calibrations for one coupler, 53-39. A rate needs the same circuits on several dates. ([2026-12-29](../../results/live/2026-12-29T205902.175833Z/RESULT.md))
+- With one kind of circuit, the phases of twelve pairs of coupler and neighbor state on ibm_kingston are known on two days. A rate of change needs more dates. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))

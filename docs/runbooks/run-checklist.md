@@ -46,6 +46,7 @@ Each question takes yes, no or a number, and asks for something in the code or t
 - Which two factors of the design does the played schedule put at the same instant? ([why](run-lessons.md#played-against-planned-time))
 - Does each reader pair files by name or index? ([why](run-lessons.md#what-a-job-records-and-who-reads-it))
 - By how many errors does a reading differ with the shot or the circuit before? Above 3 it is reported. ([why](run-lessons.md#blind-spots-by-class))
+- What does each arm read that the verdict did not reach, and does any lie more than 3 errors from zero? ([why](run-lessons.md#controls-that-could-not-fail-and-verdict-rules-that-read-wrong))
 - Which recorded fields did no reading use, and could one of them refute the result? ([why](run-lessons.md#what-a-job-records-and-who-reads-it))
 - Do the case and the prediction still have the bytes that were sent? ([why](run-lessons.md#cost-custody-and-records))
 - Does the job stand in the acquisition record, the inventory and a replay gate? ([why](run-lessons.md#cost-custody-and-records))
