@@ -199,7 +199,7 @@ real. For 10213-6102 they are not, so its row is void as an exposure time. The g
 
 ## Gas velocity spread and line ratios (measured)
 
-`line_ratios.py` asks whether the gas of the five galaxies that agree under no fit looks shocked or blown out, which would make its axis no axis of rotation ([PREDICTION-line-ratios.md](PREDICTION-line-ratios.md) with its amendment, `line-ratios-five.json`, and the 35 other
+`line_ratios.py` asks whether the gas of the five galaxies that agree under no fit looks shocked or blown out, a rival to rotation as the cause of its velocities ([PREDICTION-line-ratios.md](PREDICTION-line-ratios.md) with its amendment, `line-ratios-five.json`, and the 35 other
 galaxies as control in `line-ratios-open.json`). Shocks raise the width of the lines and [N II]/H-alpha together. Neither quantity gives an axis, so no verdict above changes.
 
 **The maps do not decide it.** In none of the five does enough gas move against the stars for a comparison with the rest. In 10215-6101 it covers 2.9 beams, where even complete separation would stay below two errors; the others have fewer than 2 beams on one side.
@@ -215,10 +215,10 @@ galaxies as control in `line-ratios-open.json`). Shocks raise the width of the l
 - **In 10215-6101 the gas that moves with the stars is lit by young stars.** It gives 81 percent of the H-alpha light of the spaxels with both lines, has an equivalent width of 25 Å, and 84 percent of its 101 four-line spaxels are star-forming. The gas that moves 100 km/s or more against the stars gives 17 percent of the light and has
   1.8 Å; 38 percent of its 52 four-line spaxels are star-forming. The four-line cut favors bright gas, so these shares describe the light and not the area.
 - **Whether that second part is shocked stays open.** It is wider (93 km/s for 77) and higher in [N II]/H-alpha (-0.35 for -0.41 in the logarithm), each by less than one error. It covers 2.9 beams against 4.0. [O I] 6302 over H-alpha, which shocks raise
-  most, stands 0.7 dex higher on it (49 spaxels against 91, exploratory). A cube with four times the beams on that gas would test it.
+  most, stands 0.7 dex higher on it (49 spaxels against 91, exploratory); those are 1.7 and 3.2 beams, so no separation could pass there either. A cube with four times the beams on that gas would test it.
 - **10215-1902 shows no rise of the width with the ratio.** None of its 314 four-line spaxels is star-forming, and 52 percent lie beyond the starburst curve. Its approaching gas is wider (128 km/s on 84 spaxels against 82, exploratory), as a steep velocity gradient inside a beam or a stream would make it. A
   displaced disk and a one-sided flow both stay open.
-- **The errors.** Beam-smoothed noise leaves one independent point per beam for the correlation of two maps and one per two beams for the comparison of two regions; a test sums both over the spaxel grid. The regions of a galaxy also differ by radius, which these errors leave out.
+- **The errors.** Beam-smoothed noise leaves one independent point per beam for the correlation of two maps and one per two beams for the comparison of two regions; a test sums both over the spaxel grid. The first assumes that the noise of the width and of the ratio are independent, though both use H-alpha. The regions of a galaxy also differ by radius, which these errors leave out.
 - **The control.** The width rises with the ratio on 7 of the 29 control galaxies with enough beams, so that reading alone proves no shock. Only 2 of the 35 have enough gas against the stars for the second reading, and neither shows it: its false-alarm rate is hardly measured.
 
 | Item | Result | Verdict |

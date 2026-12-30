@@ -28,7 +28,19 @@ DeepSeek V4.1 Flash high reads be27de30d, the head that resolves the first pass,
 | 1, the brief gives 7 of 29 where the record gives 4 | The brief was stale. The count is 7 again after finding 4. |
 | 2, the figures of the whole field do not carry the claim on the gas with the stars | Confirmed; the text gives the figures of each side. |
 | 3, "too few beams in every one of the five" contradicts the 2.9 beams of 10215-6101 | Fixed. The sentence names both reasons. |
-| 4, a wrong error count passes every test, and 4 of 29 rises exceed the nominal rate | Fixed. A test derives both counts from the autocorrelation on the spaxel grid and holds the beams per spaxel. The rises are real gradients with radius and no false-alarm rate, as the prediction's rivals state. |
+| 4, a wrong error count passes every test, and 4 of 29 rises exceed the nominal rate | Fixed. A test derives both counts from the autocorrelation on the spaxel grid and holds the beams per spaxel. The rises fit the rival the prediction names, gradients with radius: the first reader found that holding the radius fixed lowers the correlation in 6 of 7. The README takes them as no proof of a shock. |
 | 5, the exploratory [O I] and approaching-gas figures have no record | Fixed. Both are in the records with their selection. |
 | 6, the equivalent width over all H-alpha spaxels skips its mask | Fixed: 5.0 Å for 4.8. |
 | 6, the prediction still says one point per beam | Boundary. The text before the run stays; the amendment states the change. |
+
+## Third independent pass
+
+Mistral 5 Flash at max reads 5fe961ef3, the head that resolves the second pass. A first run on be27de30d was stopped before its report. Its worktree remains clean. Verdict: proceed.
+
+| Finding | Disposition and evidence |
+|---|---|
+| F1, the [O I] difference has no bound, and no separation could pass there | Fixed in the text. |
+| F2, this record calls the rises of the control real gradients without a check | Fixed above. |
+| F3, the point count of the correlation assumes independent noise of the two maps | Boundary, stated in the README. The control galaxies share the same coupling. |
+| F4, one sentence can be read as a change of verdict | Fixed. |
+| Claims 1 to 6 | Confirmed by the reader. |
