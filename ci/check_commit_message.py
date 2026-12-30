@@ -7,7 +7,7 @@ which reads the comment character of the repository, and the text from the sciss
 `commit -v`. A message given by -m or -F keeps its comment lines in the commit, and this check passes over them. A
 column is one code point. The subject is not read. An address counts as no column, since no wrapping shortens it. A
 line that begins with a key of TRAILER passes at any width, as does the body of a message whose subject opens as that
-of a merge or an `amend!`, where git writes the subjects of other commits.
+of a merge, a squash or an `amend!`, where git writes the subjects of other commits.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ TRAILER = re.compile(
     r"(?:Closes|Fixes|Resolves|Refs|Reverts|See-also|Change-Id|Bug|Link|[a-z][a-z-]*-by):", re.IGNORECASE
 )
 SCISSORS = re.compile(rb"^\S+ +-{24} >8 -{24}\r?$", re.MULTILINE)
-QUOTES_SUBJECTS = ("Merge ", "amend! ")
+QUOTES_SUBJECTS = ("Merge ", "Squashed commit of the following:", "amend! ")
 
 
 def wide_lines(message: bytes) -> list[str]:

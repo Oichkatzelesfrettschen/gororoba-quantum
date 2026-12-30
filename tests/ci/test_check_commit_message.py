@@ -48,6 +48,7 @@ def status(directory: Path, message: str | bytes, comment: str = "#") -> subproc
         f"subject\r\n\r\n{FULL}\r\n",
         f"Merge branch 'a'\n\n* a:\n  {WIDE}\n",
         f"amend! {WIDE}\n\n{WIDE}\n",
+        f"Squashed commit of the following:\n\ncommit abc\n\n    {FULL}\n",
         "subject\n\n" + "é" * 72 + "\n",
         b"subject\n\n" + b"\xe9 " + b"x" * 70 + b"\n",
         f"subject\n\nbody\n# {CUT}\n".encode() + b"\xe9" * 90 + b"\n",
