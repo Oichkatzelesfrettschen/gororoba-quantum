@@ -71,7 +71,9 @@ and choose each child sign to make its edge from its parent positive.
 The parent clears the lowest set bit. This preserves rank and allows
 identical signed blocks to share an elimination. Separately, conjugation
 by a binary character of the translation span flips the coefficient
-of each shift by the character on that shift. The signs on independent
+of each shift by the character on that shift. Every such character
+extends to the whole index group, so one diagonal sign matrix acts on
+all blocks alike. The signs on independent
 generators can be chosen freely. In the dependent case the third sign
 is the product of the first two, so the third coefficient must still
 range over all nonzero residues after restricting the first two to
@@ -84,6 +86,8 @@ signed blocks after conjugation, distinct block multisets and support count.
 Each following row gives dimension, block size, prime and (nullity,count)
 pairs. Summing both sizes gives binomial(n,4) times (p-1)^3 per field.
 There are 2,030,238,496 points across all rows, counted by orbit weights.
+
+The first two columns count supports, and the others count singular projective points over the named field.
 
 | Dimension | Four-block supports | Eight-block supports | Singular F3 | Singular F5 | Singular F7 | Singular F11 | Singular F13 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
