@@ -2,7 +2,7 @@
  "schema": "belenos-fixed-output-ratio-v1",
  "fit_settings": 46,
  "test_settings": 28,
- "test_circuits": 20,
+ "test_circuits": 22,
  "weights_modes_16_to_19": {
   "none": [
    1.0,
@@ -30,22 +30,22 @@
   ]
  },
  "rms_error": {
-  "none": 0.0592,
-  "t_out": 0.0389,
-  "october_weights": 0.0429
+  "none": 0.0621,
+  "t_out": 0.045,
+  "october_weights": 0.0479
  },
  "P1_october_less_t_out": {
-  "difference": 0.004,
-  "error": 0.0018,
-  "reading": "refuted"
+  "difference": 0.0029,
+  "error": 0.0035,
+  "reading": "undecided"
  },
  "P2_october_less_none": {
-  "difference": -0.0162,
-  "error": 0.0027,
+  "difference": -0.0142,
+  "error": 0.0029,
   "reading": "holds"
  },
  "control_fresh_weights_on_the_other_job": [
-  0.0287,
+  0.0392,
   0.0334
  ],
  "exploratory": {
@@ -60,13 +60,13 @@
    "reading": "undecided"
   },
   "P1_second_job": {
-   "difference": 0.0033,
-   "error": 0.003,
+   "difference": 0.0019,
+   "error": 0.0051,
    "reading": "undecided"
   },
   "P1_october_jobs_after_the_first": {
-   "difference": 0.0035,
-   "error": 0.0019,
+   "difference": 0.0025,
+   "error": 0.0034,
    "reading": "undecided"
   },
   "P1_settings_of_500_clicks": {
@@ -75,7 +75,7 @@
    "reading": "refuted"
   },
   "P1_settings_of_1500_clicks": {
-   "difference": 0.0074,
+   "difference": 0.0072,
    "error": 0.0013,
    "reading": "refuted"
   },
@@ -87,10 +87,10 @@
      1.056,
      1.017
     ],
-    "rms_error": 0.0363,
+    "rms_error": 0.0425,
     "october_weights_less_this": {
-     "difference": 0.0067,
-     "error": 0.0016,
+     "difference": 0.0054,
+     "error": 0.0018,
      "reading": "refuted"
     }
    },
@@ -101,20 +101,20 @@
      0.99,
      1.027
     ],
-    "rms_error": 0.0447,
+    "rms_error": 0.0496,
     "october_weights_less_this": {
      "difference": -0.0017,
-     "error": 0.0015,
+     "error": 0.0022,
      "reading": "undecided"
     }
    }
   ],
   "circuits_absent_from_the_fitted_job": {
    "fit_on_first": {
-    "none": 0.0482,
-    "october_weights": 0.0401,
-    "t_out": 0.0355,
-    "fresh": 0.0293
+    "none": 0.0579,
+    "october_weights": 0.0515,
+    "t_out": 0.0494,
+    "fresh": 0.0447
    },
    "fit_on_second": {
     "none": 0.0734,

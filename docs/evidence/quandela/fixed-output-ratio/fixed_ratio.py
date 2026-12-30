@@ -35,7 +35,7 @@ def window_power(setting):
 
 
 def load(run):
-    """Ideal share, clicks and name of each setting of a run inside the four modes, with the t_out of its plan."""
+    """Circuit, ideal share and clicks of each setting of a run inside the four modes, with the t_out of its plan."""
     manifest, plan, results = (
         json.loads((run / f"{name}.json").read_text(encoding="utf-8")) for name in ("cases", "submission", "results")
     )
@@ -55,7 +55,13 @@ def load(run):
             window = [int(v) for v in outcome.strip("|>").split(",")][MODES.start : MODES.stop]
             if sum(window) == 1:
                 clicks[window.index(1)] += count
-        rows.append((setting["name"], power / power.sum() if power.sum() > 1e-9 else None, clicks))
+        rows.append(
+            (
+                json.dumps(setting["circuit_params"], sort_keys=True),
+                power / power.sum() if power.sum() > 1e-9 else None,
+                clicks,
+            )
+        )
     return rows, np.array([t_out[m] for m in MODES])
 
 
@@ -82,9 +88,9 @@ def fit(rows):
 def errors(rows, weight):
     """Corrected share less ideal share of each distinct circuit, settings of one circuit averaged."""
     groups = defaultdict(list)
-    for _, share, clicks in rows:
+    for circuit, share, clicks in rows:
         corrected = clicks / weight
-        groups[tuple(np.round(share, 6))].append(corrected / corrected.sum() - share)
+        groups[circuit].append(corrected / corrected.sum() - share)
     return np.array([np.mean(groups[key], axis=0) for key in sorted(groups)])
 
 
@@ -111,10 +117,10 @@ def exploratory(october, december, fixed, t_out, readings):
 
     single = [np.concatenate([errors([row], w) for row in pooled]) for w in (fixed, t_out)]
     late = fit([row for rows in october[1:] for row in rows])
-    keys = [{tuple(np.round(p, 6)) for _, p, _ in rows} for rows in december]
+    keys = [{circuit for circuit, _, _ in rows} for rows in december]
     disjoint = {}
     for k, name in enumerate(("fit_on_first", "fit_on_second")):
-        rows = [row for row in december[1 - k] if tuple(np.round(row[1], 6)) not in keys[k]]
+        rows = [row for row in december[1 - k] if row[0] not in keys[k]]
         weights = {"none": np.ones(4), "october_weights": fixed, "t_out": t_out, "fresh": fit(december[k])}
         disjoint[name] = {n: round(rms(errors(rows, w)), 4) for n, w in weights.items()}
     clicks = np.array([c.sum() for _, _, c in pooled])
