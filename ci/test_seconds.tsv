@@ -3,6 +3,7 @@ tests/ci/test_loadgroup_node_ids.py	0.6
 tests/ci/test_pins.py	1.2
 tests/ci/test_runner_image_records.py	0.9
 tests/ci/test_seed_provenance.py	31.3
+tests/ci/test_seed_sums.py	39.3
 tests/gororoba_quantum/test_a5_gaussian_certificates.py	0.5
 tests/gororoba_quantum/test_a5_scalar_mutation.py	3.3
 tests/gororoba_quantum/test_a5_select_sign_mutation.py	2.8
