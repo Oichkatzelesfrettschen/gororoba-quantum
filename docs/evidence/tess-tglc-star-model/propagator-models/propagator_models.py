@@ -71,6 +71,11 @@ def functions(path: Path, names: tuple[str, ...], given: dict[str, Any]) -> dict
     space: dict[str, Any] = {"np": np, "math": math, "solve_ivp": solve_ivp, **given}
     future = ast.parse("from __future__ import annotations").body
     exec(compile(ast.Module(future + body, []), str(path), "exec"), space)  # noqa: S102
+    # A helper left out of names would fail only when it is first called.
+    defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)} - set(space)
+    left_out = {name for own in names for name in space[own].__code__.co_names} & defined
+    if left_out:
+        raise ValueError(f"{path.name}: {sorted(left_out)} are called and not extracted")
     return space
 
 
@@ -316,7 +321,9 @@ def model_task(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
     kepler = functions(TESS / "blind_s19_cross_data.py", ("stumpff", "kepler"), {"GM_SUN": GM_SUN})["kepler"]
     helio = kepler(state["r0"][None, :], state["v0"][None, :], times - T0)[0] - (earth - sun)
     sun0, sun0_v = (x[0] for x in bodies.at("sun", np.array([T0])))
-    seasons = functions(TESS / "blind_s19_ccd4_seasons.py", ("stumpff", "kepler"), {"GM": GM_ALL})["kepler"]
+    seasons = functions(TESS / "blind_s19_ccd4_seasons.py", ("stumpff", "bracketed", "kepler"), {"GM": GM_ALL})[
+        "kepler"
+    ]
     bary = seasons(state["r0"] + sun0, state["v0"] + sun0_v, times - T0) - earth
     n, east, north = basis(*FIELD)
     origin = state["r0"] - state["distance"] * n
@@ -334,6 +341,7 @@ def model_task(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
         "distance_shift_percent": 100 * (fit["distance"] / state["distance"] - 1),
         "rate_shift_px": fit["rate_shift_px"],
         "fit_bound": fit["bound"],
+        "free_fit_bound": fit["bound_without_limit"],
         "sun_control_au": float(np.linalg.norm(suns - sun, axis=1).max()),
     }
 
@@ -490,7 +498,9 @@ def corner_task(item: tuple[str, str, tuple[float, ...], bool]) -> dict[str, Any
     span = SECTORS["19"][1] - SECTORS["19"][0]
 
     def state(c: Array) -> tuple[Array, Array] | None:
-        distance = (near + far) / 2 + (far - near) / 2 * c[0]
+        # Even in distance for CCD 4 and in its logarithm for CCD 3, as in the script of each family.
+        along = (c[0] + 1) / 2
+        distance = near * (far / near) ** along if name == "ccd3" else near + (far - near) * along
         step = PIXEL * distance / span
         r0 = origin + distance * n
         v = (velocity[0] + OFFSET_HALF * c[1] * step) * east + (velocity[1] + OFFSET_HALF * c[2] * step) * north
@@ -577,6 +587,7 @@ def spread(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "share_above_px": {str(x): float((miss > x).mean()) for x in (0.1, 0.25, 0.5, 1.0)},
         "median_px": float(np.median(miss)),
         "largest_px": float(miss.max()),
+        "worst": sorted(rows, key=lambda x: -float(x["best_member_px"]))[:12],
         "mean_signal_kept": float(np.exp(-(rms**2) / (4 * KERNEL_PX**2)).mean()),
         "largest_px_by_radial": [
             {"from": a, "to": b, "orbits": int(use.sum()), "largest_px": float(miss[use].max()) if use.any() else None}
@@ -594,8 +605,8 @@ def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
     points = [(kernel, name, unit, name == "ccd3") for name in BOXES for unit in (*sides, *halves)]
     # One edge of each box, from inside to the bound limit.
     edge = [(kernel, "ccd4", (-1.0, 1.0, -1.0, x), False) for x in (-0.9, -0.95, -0.98, -0.99, -0.995, -0.999, -1.0)]
-    # An admitted orbit of the CCD 3 family on three limits at once; it lies between the points of the grid below.
-    edge += [(kernel, "ccd3", (-0.57, 1.0, -1.0, x), True) for x in (-0.9, -0.98, -0.99, -1.0)]
+    # The same edge of the CCD 3 box, at the nearest distance that the admission rule lets in.
+    edge += [(kernel, "ccd3", (-0.5567, 1.0, -1.0, x), True) for x in (-0.9, -0.98, -0.99, -1.0)]
     even = 2 * qmc.Halton(4, scramble=False).random(SAMPLE + 1)[1:] - 1
     sample = [(kernel, name, tuple(map(float, unit)), name == "ccd3") for name in BOXES for unit in even]
     fine, coarse = tuple(np.linspace(-1, 1, 9)), (-1.0, -0.5, 0.0, 0.5, 1.0)
@@ -608,6 +619,24 @@ def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
     drawn = [
         x for x in parallel.ordered_map(corner_task, sample, min_items=2) if x is not None and "best_member_px" in x
     ]
+    side = (-1.0, -0.75, -0.5, 0.0, 0.5, 0.75, 1.0)
+    limit = {
+        name: [
+            x
+            for x in parallel.ordered_map(
+                corner_task,
+                [
+                    (kernel, name, (float(a), b, c, -1.0), name == "ccd3")
+                    for a in np.linspace(-1, 1, steps)
+                    for b in side
+                    for c in side
+                ],
+                min_items=2,
+            )
+            if x is not None and "best_member_px" in x
+        ]
+        for name, steps in (("ccd4", 21), ("ccd3", 81))
+    }
     bodies = Bodies(kernel)
     times, labels = epochs()
     state = start_states((bodies.at("earth", np.array([T0]))[0] - bodies.at("sun", np.array([T0]))[0])[0])[4]
@@ -619,6 +648,7 @@ def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
         "box_points": [x for x in parallel.ordered_map(corner_task, points, min_items=2) if x is not None],
         "edges": parallel.ordered_map(corner_task, edge, min_items=2),
         "even_sample": {name: spread([x for x in drawn if x["family"] == name]) for name in BOXES},
+        "inward_limit": {name: spread(rows) for name, rows in limit.items()},
         "ccd3_grid": {"points": len(grid), "bound": len(bound), "admitted": len(admitted), "worst": admitted[:12]},
         "light_time_px": by_sector(angle_px(still, light), labels),
     }

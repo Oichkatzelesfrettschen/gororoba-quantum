@@ -53,6 +53,7 @@ def test_the_integrator_is_the_package_and_never_the_helper_of_the_same_name(
 def test_the_record_holds_the_predictions() -> None:
     record = json.loads((HERE / "propagator-models.json").read_text())
     require(max(record["solver_px"].values()) <= 1e-3, "max(record['solver_px'].values()) <= 1e-3")
+    require(max(record["solver_px"].values()) < 1e-9, "RESULT.md states an agreement to 1e-9 pixel")
     near = [row for row in record["models"] if row["distance_au"] == 36.3]
     require(len(near) == 3, "len(near) == 3")
     for row in near:
@@ -76,6 +77,14 @@ def test_the_record_holds_the_predictions() -> None:
     edges = record["exploratory"]["edges"]
     limit = {x["family"]: x["best_member_px"] for x in edges if x["unit"][3] == -1}
     inside = [x["best_member_px"] for x in edges if x["unit"][3] == -0.9]
-    require(limit["ccd4"] > 2 and limit["ccd3"] > 1.5, "the failure at the escape limit is gone")
+    require(limit["ccd4"] > 2.7 and limit["ccd3"] > 2.2, "the failure at the escape limit is gone")
     require(max(inside) < 0.25, "the edge fails inside the limit too")
     require(record["ephemeris_arcsec_at_30_au"] < 0.01, "record['ephemeris_arcsec_at_30_au'] < 0.01")
+
+
+def test_an_extraction_that_leaves_a_helper_out_is_refused(tmp_path: Path) -> None:
+    source = tmp_path / "solver.py"
+    source.write_text("def helper(x):\n    return x\n\n\ndef solve(x):\n    return helper(x) if x < 0 else x\n")
+    require(pm.functions(source, ("helper", "solve"), {})["solve"](-1) == -1, "a complete extraction fails")
+    with pytest.raises(ValueError, match="helper"):
+        pm.functions(source, ("solve",), {})

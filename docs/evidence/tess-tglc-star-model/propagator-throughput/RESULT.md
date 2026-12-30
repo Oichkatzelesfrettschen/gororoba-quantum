@@ -53,7 +53,7 @@ above the 15 percent of T5. Six processor threads can add 4 to 5 percent, so mos
 | half | 1.6e+11 | 0.27 |
 
 **Record run of ../propagator-models**, median of 3 in turn at a load of 33 ([record-run.json](record-run.json)): 111 s with 1 worker, 44 s with 3 and 34 s with 6. The
-bytes are equal in all nine runs. The run has grown since the prediction, by a grid of 1,125 orbits.
+bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a grid of 1,125 orbits; the present script draws more than ten times as many orbits and was not timed.
 
 | Id | Verdict |
 |---|---|
@@ -79,7 +79,7 @@ bytes are equal in all nine runs. The run has grown since the prediction, by a g
 ## On a machine that others keep busy
 
 Predictions: [PREDICTIONS-under-load.md](PREDICTIONS-under-load.md), committed at 150aba2a7. Script: [under_load.py](under_load.py). First host, load average 40 to
-69 on 12 threads; tasks waited for a processor 61 to 84 percent of the time.
+69 on 12 threads (read by hand, not in the records); tasks waited for a processor 61 to 84 percent of the time.
 
 | Id | Measured | Verdict |
 |---|---|---|

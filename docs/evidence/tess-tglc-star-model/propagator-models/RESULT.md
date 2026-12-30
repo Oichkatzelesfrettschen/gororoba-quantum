@@ -11,8 +11,8 @@ move it. Motion about the barycenter with the mass of the Sun and planets misses
 
 The cross-sector searches use the first model. Each trial orbit is one fixed state, and a body shows through a member
 whose distance and velocity are shifted to imitate the motion of the Sun. The two narrow families do that for nearly all of their orbits: in an even
-sample of each box the median miss is 0.02 to 0.03 pixel and none of 4,000 (CCD 4) and 1,814 (CCD 3) orbits is missed by 0.5 pixel. They fail in a thin layer:
-an orbit that falls inward at the escape limit, at the edge of the box, is missed by up to 2.78 pixels (CCD 4) and 2.00 pixels (CCD 3). The injections of those searches follow the model of the trial orbits, so they show neither the miss nor the shift.
+sample of each box the median miss is 0.02 to 0.03 pixel and none of 4,000 (CCD 4) and 1,809 (CCD 3) orbits is missed by 0.5 pixel. They fail in a thin layer:
+an orbit that falls inward at the escape limit is missed by about half a pixel in the CCD 4 box and 0.3 in the CCD 3 box, and at the near, eastward edge of that limit by up to 2.78 pixels (CCD 4) and 2.31 (CCD 3). The injections of those searches follow the model of the trial orbits, so they show neither the miss nor the shift.
 
 ## Predictions
 
@@ -23,7 +23,7 @@ and P4; the next section holds what they miss.
 |---|---|---|
 | P1 | solvers within 0.001 px over 1,500 days | largest 7.7e-10 px, six functions |
 | P2 | heliocentric 0.5 to 3 px raw at 36.3 au in sector 73, barycentric at most a tenth | 2.20 to 2.47 px; 0.0019 to 0.0024 px |
-| P3 | absorbed to at most 0.5 px | largest 0.123 px (33 au, sector 19) |
+| P3 | absorbed to at most 0.5 px | largest 0.123 px (33 au, sector 19). As a statement on every orbit of the family it is false: see the headings and the box below |
 | P4 | distance moves at most 1 percent | 0.19 to 0.48 percent outward |
 | P5 | 2018 PO175 followed to 0.5 px | 0.106, 0.054 and 0.078 px in sectors 19, 59 and 73; distance +0.20 percent |
 | P6 | ephemerides within 0.01 arcsec at 30 au | 0.0004 arcsec |
@@ -61,28 +61,35 @@ about 1 degree of due east from this field, with largest values of 1.171 pixels 
 which hid the failure at the limit; two readers found it independently. A CCD 3 member also keeps the admission rule here: its sector 19 track stays within 1
 pixel of the candidate's.
 
-An even sample (Halton points, uniform in the four box coordinates) shows how common a miss is:
+An even sample (Halton points, uniform in the four box coordinates; the distance runs evenly for CCD 4 and in its logarithm for CCD 3, as in each search) shows how common a miss is:
 
 | Family | Orbits | Median miss (px) | Above 0.1 px | Above 0.25 px | Above 0.5 px | Largest (px) |
 |---|---|---|---|---|---|---|
 | CCD 4, 31.5 to 34.65 au | 4,000 | 0.029 | 2.9 percent | 0.7 percent | 0 | 0.48 |
-| CCD 3 narrow, 34.65 to 38.115 au, admitted | 1,814 | 0.018 | 4.5 percent | 0.6 percent | 0 | 0.30 |
+| CCD 3 narrow, 34.65 to 38.115 au, admitted | 1,809 | 0.018 | 4.0 percent | 0.6 percent | 0 | 0.32 |
 
-One edge of each box shows where the family fails. The coordinates are distance, east and north offset, and the radial velocity as a share of the limit
-(negative is inward):
+At the inward escape limit itself the whole face of the box is worse. A regular scan of the other three coordinates there gives:
 
-| Radial share | CCD 4 at (-1, 1, -1): largest miss, rms (px) | CCD 3 at (-0.57, 1, -1): largest miss, rms (px) |
+| Family | Orbits on the face | Median miss (px) | Above 0.5 px | Above 1 px | Largest (px) |
+|---|---|---|---|---|---|
+| CCD 4 | 1,029 | 0.49 | 364 | 7 | 2.78 |
+| CCD 3, admitted | 1,757 | 0.30 | 11 | 5 | 1.74 |
+
+The orbits above 1 pixel all lie at the largest eastward offset and at the nearest distance (CCD 3: the nearest that the admission rule lets in), at any
+northward offset. That edge from inside to the limit, with the radial velocity as a share of the limit (negative is inward):
+
+| Radial share | CCD 4 at (-1, 1, -1): largest miss, rms (px) | CCD 3 at (-0.5567, 1, -1): largest miss, rms (px) |
 |---|---|---|
 | -0.9 | 0.18, 0.13 | 0.21, 0.17 |
-| -0.98 | 0.18, 0.13 | 0.76, 0.50 |
-| -0.99 | 0.68, 0.41 | 1.38, 0.99 |
+| -0.98 | 0.18, 0.13 | 1.07, 0.75 |
+| -0.99 | 0.68, 0.41 | 1.69, 1.26 |
 | -0.995 | 1.73, 1.26 | - |
-| -1 | 2.78, 2.12 | 2.00, 1.50 |
+| -1 | 2.78, 2.12 | 2.31, 1.78 |
 
-The mechanism is one of room. The family imitates the motion of the Sun by a shift of its four parameters. An orbit that sits on three limits at once,
-the nearest distance, the largest eastward offset and the inward escape speed, has no room for that shift, and the raw miss of 2 to 3 pixels returns. The other corners of
-the CCD 4 box stay at 0.53 pixel or below, apart from the northern twin of the one shown (2.78). On the grid of the CCD 3 box the largest miss is 0.47 pixel over 630 admitted
-points, which passes between the points where the failure lies.
+The CCD 3 point sits on the boundary of the admission rule, between the steps of the scan, which is why its miss is the larger one.
+
+The likely mechanism is one of room (inference). The family imitates the motion of the Sun by a shift of its four parameters. An orbit that sits on three limits at once,
+the nearest distance, the largest eastward offset and the inward escape speed, has no room for that shift, and the raw miss of 2 to 3 pixels returns.
 
 For a Gaussian image of width 0.8 pixel, the kernel of the search, the mean signal kept over either sample is above 99.9 percent, and at the worst
 CCD 4 corner 17 percent (inference: exp(-d^2 / 4 s^2) at the rms miss).
