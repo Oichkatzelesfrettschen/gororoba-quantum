@@ -7,6 +7,7 @@ import subprocess
 import sys
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/qi_tuna_qx_destination.py"
@@ -211,7 +212,7 @@ def write_synthetic_collection(directory: Path) -> None:
     manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     (directory / "cases.json").write_bytes(manifest_bytes)
     submission_jobs = []
-    result_jobs = []
+    result_jobs: list[dict[str, Any]] = []
     for index, row in enumerate(manifest["circuits"]):
         job_id = 1000 + index
         shutil.copyfile(proposal.PROPOSAL / row["file"], directory / row["file"])

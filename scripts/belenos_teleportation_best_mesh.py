@@ -353,7 +353,8 @@ def baseline(screen: Sequence[Mapping[str, Any]]) -> tuple[float, float]:
 
 def primary(screen: Sequence[Mapping[str, Any]], confirm: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     base, base_var = baseline(screen)
-    per_input, conf_var = {}, 0.0
+    per_input: dict[str, dict[str, Any]] = {}
+    conf_var = 0.0
     for label in LABELS:
         rows = [row for row in confirm if row["label"] == label]
         accepted = sum(row["accepted"] for row in rows)

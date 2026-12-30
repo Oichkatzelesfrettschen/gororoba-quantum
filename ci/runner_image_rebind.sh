@@ -149,6 +149,8 @@ with (tail.TABLES / \"tail-cells.tsv\").open() as handle:
 (tail.TABLES / \"tail.txt\").write_text(tail.read_stage(rows))
 "'
 
+bind core-tess-ztf-second-stage-places '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_read.py report'
+
 # displaced-reading.json follows from the retained peak table alone; the peaks command that writes it reads images.
 bind core-tess-po175-sector '"$PYTHON" -B -W error -c "
 import sys

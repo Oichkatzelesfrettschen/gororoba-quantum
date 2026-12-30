@@ -1,0 +1,128 @@
+{
+ "schema": "kernel-cz-phase-simulation-v1",
+ "trials": 400,
+ "cases": {
+  "lead, +0.12": {
+   "verdicts": {
+    "found": 1.0
+   },
+   "z_gate_mean": 0.12,
+   "z_gate_scatter": 0.0012,
+   "stated_error": 0.0011
+  },
+  "+0.12 with 20 kHz and ZZ 0.02": {
+   "verdicts": {
+    "found": 1.0
+   },
+   "z_gate_mean": 0.12,
+   "z_gate_scatter": 0.0012,
+   "stated_error": 0.0011
+  },
+  "+0.12 with three times the loss": {
+   "verdicts": {
+    "found": 1.0
+   },
+   "z_gate_mean": 0.1201,
+   "z_gate_scatter": 0.0014,
+   "stated_error": 0.0014
+  },
+  "no phase": {
+   "verdicts": {
+    "absent": 1.0
+   },
+   "z_gate_mean": 0.0,
+   "z_gate_scatter": 0.0012,
+   "stated_error": 0.0011
+  },
+  "no phase, 50 kHz": {
+   "verdicts": {
+    "absent": 1.0
+   },
+   "z_gate_mean": 0.0001,
+   "z_gate_scatter": 0.001,
+   "stated_error": 0.0011
+  },
+  "no phase, 30 kHz by a neighbor in 1": {
+   "verdicts": {
+    "absent": 1.0
+   },
+   "z_gate_mean": -0.0,
+   "z_gate_scatter": 0.0012,
+   "stated_error": 0.0011
+  },
+  "the phase at the two other couplers alone": {
+   "verdicts": {
+    "absent": 1.0
+   },
+   "z_gate_mean": 0.0,
+   "z_gate_scatter": 0.0011,
+   "stated_error": 0.0011
+  },
+  "ZZ alone, 0.12": {
+   "verdicts": {
+    "mixed": 1.0
+   },
+   "z_gate_mean": 0.0,
+   "z_gate_scatter": 0.0012,
+   "stated_error": 0.0011
+  },
+  "+0.045": {
+   "verdicts": {
+    "small": 1.0
+   },
+   "z_gate_mean": 0.045,
+   "z_gate_scatter": 0.001,
+   "stated_error": 0.0011
+  },
+  "-0.12": {
+   "verdicts": {
+    "other sign": 1.0
+   },
+   "z_gate_mean": -0.12,
+   "z_gate_scatter": 0.0011,
+   "stated_error": 0.0011
+  },
+  "a cz that turns too far by 0.24": {
+   "verdicts": {
+    "mixed": 1.0
+   },
+   "z_gate_mean": 0.12,
+   "z_gate_scatter": 0.0011,
+   "stated_error": 0.0011
+  },
+  "a cz that turns too far by 0.12": {
+   "verdicts": {
+    "mixed": 0.772,
+    "small": 0.228
+   },
+   "z_gate_mean": 0.06,
+   "z_gate_scatter": 0.0011,
+   "stated_error": 0.0011
+  },
+  "+0.12, center read wrong in 0.09 and 0.01": {
+   "verdicts": {
+    "found": 0.993,
+    "void": 0.007
+   },
+   "z_gate_mean": 0.1201,
+   "z_gate_scatter": 0.0015,
+   "stated_error": 0.0012
+  },
+  "+0.8, beyond the count of whole turns": {
+   "verdicts": {
+    "void": 1.0
+   },
+   "z_gate_mean": null,
+   "z_gate_scatter": null,
+   "stated_error": null
+  },
+  "a planted angle played at 0.8 of its size": {
+   "verdicts": {
+    "void": 1.0
+   },
+   "z_gate_mean": -0.0,
+   "z_gate_scatter": 0.0011,
+   "stated_error": 0.0011
+  }
+ }
+}

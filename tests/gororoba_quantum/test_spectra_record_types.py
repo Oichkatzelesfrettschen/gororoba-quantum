@@ -347,8 +347,9 @@ def test_reflectance_metadata_is_required() -> None:
     for name, value in (("solar_analog", " "), ("solar_analog", None), ("norm_wavelength", 9000.0 * u.AA)):
         with pytest.raises(ValueError):
             reflectance.make_reflectance(**{**arguments, name: value})
+    no_wavelength: dict[str, Any] = {**arguments, "norm_wavelength": None}
     with pytest.raises(ValueError):
-        reflectance.make_reflectance(**{**arguments, "norm_wavelength": None})
+        reflectance.make_reflectance(**no_wavelength)
 
 
 def test_points_left_out_are_counted() -> None:
