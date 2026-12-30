@@ -1,39 +1,131 @@
-"""The hook of tests/conftest.py that fails a test which changes a resource limit of its process."""
+"""The guard of tests/conftest.py that fails whatever changes a resource limit of its process.
+
+Each case runs pytest in a subprocess with the conftest loaded as a plugin, so the guard runs through pytest's own hook
+dispatch. The limit lowered is the soft RLIMIT_NOFILE of the subprocess, which dies with it.
+"""
 
 from __future__ import annotations
 
-import resource
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
-from typing import Any
+
+TESTS = Path(__file__).resolve().parent
+
+LOWER = """
+import resource
 
 import pytest
 
-CONFTEST = Path(__file__).with_name("conftest.py")
+
+def lower() -> None:
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (soft - 1, hard))
+"""
+
+# One offender a phase, each followed by a test that keeps its limits: it passes only if the guard reports one change
+# once.
+PHASES = (
+    LOWER
+    + """
+
+@pytest.fixture
+def lowered_in_setup() -> None:
+    lower()
 
 
 @pytest.fixture
-def guard(request: pytest.FixtureRequest) -> Any:
-    """The hook around this test's own item, advanced to the point where the test would run."""
-    plugins = request.config.pluginmanager.get_plugins()
-    (conftest,) = [plugin for plugin in plugins if getattr(plugin, "__file__", None) == str(CONFTEST)]
-    hook = conftest.pytest_runtest_call(request.node)
-    next(hook)
-    return hook
+def lowered_in_teardown():
+    yield
+    lower()
 
 
-def test_a_test_that_keeps_its_limits_passes(guard: Any) -> None:
-    with pytest.raises(StopIteration):
-        guard.send(None)
+def test_setup(lowered_in_setup) -> None:
+    pass
 
 
-@pytest.mark.parametrize("failure", (None, ValueError("the test's own failure")))
-def test_a_changed_limit_fails_the_test_that_changed_it(guard: Any, failure: ValueError | None) -> None:
-    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
-    resource.setrlimit(resource.RLIMIT_NOFILE, (soft - 1, hard))
-    try:
-        with pytest.raises(AssertionError, match="RLIMIT_NOFILE") as caught:
-            guard.send(None) if failure is None else guard.throw(failure)
-    finally:
-        resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
-    if caught.value.__context__ is not failure:
-        raise AssertionError(f"the guard hides the failure of the test: {caught.value.__context__!r}")
+def test_after_setup() -> None:
+    pass
+
+
+def test_call() -> None:
+    lower()
+
+
+def test_after_call() -> None:
+    pass
+
+
+def test_teardown(lowered_in_teardown) -> None:
+    pass
+
+
+def test_after_teardown() -> None:
+    pass
+
+
+@pytest.mark.xfail(reason="an expected failure")
+def test_xfail() -> None:
+    lower()
+    raise ValueError("expected")
+
+
+def test_after_xfail() -> None:
+    pass
+
+
+def test_own_failure() -> None:
+    lower()
+    raise ValueError("the test's own failure")
+"""
+)
+
+
+def run_probe(directory: Path, source: str) -> tuple[int, str]:
+    (directory / "pytest.ini").write_text("[pytest]\n")
+    (directory / "test_probe.py").write_text(source)
+    command = [sys.executable, "-B", "-m", "pytest", "--disable-plugin-autoload", "-p", "conftest"]
+    command += ["-p", "no:cacheprovider", "-p", "no:xdist", "-rA", "test_probe.py"]
+    environment = dict(os.environ, PYTHONPATH=str(TESTS), COLUMNS="200")
+    environment.pop("PYTEST_ADDOPTS", None)
+    done = subprocess.run(command, cwd=directory, env=environment, capture_output=True, text=True, check=False)
+    return done.returncode, done.stdout + done.stderr
+
+
+def test_the_guard_fails_the_test_and_phase_that_changed_a_limit_once(tmp_path: Path) -> None:
+    status, output = run_probe(tmp_path, PHASES)
+    outcomes = set(re.findall(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS|SKIPPED) test_probe\.py::(\w+)", output, re.M))
+    expected = {
+        ("ERROR", "test_setup"),
+        ("PASSED", "test_after_setup"),
+        ("FAILED", "test_call"),
+        ("PASSED", "test_after_call"),
+        ("PASSED", "test_teardown"),
+        ("ERROR", "test_teardown"),
+        ("PASSED", "test_after_teardown"),
+        ("FAILED", "test_xfail"),
+        ("PASSED", "test_after_xfail"),
+        ("FAILED", "test_own_failure"),
+    }
+    if status != 1 or outcomes != expected:
+        raise AssertionError(f"status {status}, outcomes {sorted(outcomes)}:\n{output}")
+    reports = {
+        ("test_setup", "setup"),
+        ("test_call", "call"),
+        ("test_teardown", "teardown"),
+        ("test_xfail", "call"),
+        ("test_own_failure", "call"),
+    }
+    named = set(re.findall(r"test_probe\.py::(\w+) \((\w+)\) leaves changed resource limits", output))
+    if named != reports or "RLIMIT_NOFILE" not in output:
+        raise AssertionError(f"the guard named {sorted(named)}:\n{output}")
+    if "ValueError: the test's own failure" not in output:
+        raise AssertionError(f"the guard hides the failure of the test:\n{output}")
+
+
+def test_the_guard_fails_the_module_that_changes_a_limit_at_import(tmp_path: Path) -> None:
+    status, output = run_probe(tmp_path, LOWER + "\n\nlower()\n\n\ndef test_nothing() -> None:\n    pass\n")
+    if status == 0 or "test_probe.py (collection) leaves changed resource limits" not in output:
+        raise AssertionError(f"status {status}:\n{output}")

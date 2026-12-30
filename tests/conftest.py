@@ -75,6 +75,8 @@ BOUND_REPLAYS = frozenset(
 AUTO_WORKER_CAP = 8
 
 
+# Optional: a session with -p no:xdist has no specification for this hook.
+@pytest.hookimpl(optionalhook=True)
 def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
     return min(AUTO_WORKER_CAP, parallel.workers())
 
@@ -141,21 +143,36 @@ def _limits() -> dict[str, tuple[int, int]]:
     return {name: resource.getrlimit(number) for name, number in LIMITS.items()}
 
 
-@pytest.hookimpl(wrapper=True)
-def pytest_runtest_call(item: pytest.Item) -> Generator[None]:
-    """Fail the test that changes a resource limit of its process.
+# The limits of this process before pytest imports a test module, then as of the last change the guard reported.
+_held_limits = _limits()
 
-    A lowered hard limit outlives the test, and no unprivileged process can raise it, so each later test of the same
+
+def _limit_change(subject: str) -> str | None:
+    """The message naming subject when the limits differ from the held ones, which then become the held ones, so that
+    one change is reported once.
+
+    A lowered hard limit outlives its test, and no unprivileged process can raise it, so each later test of the same
     worker runs under it: a cap on the address space fails their allocations, far from its cause."""
-    before = _limits()
-    try:
-        return (yield)
-    finally:
-        changed = {name: (before[name], now) for name, now in _limits().items() if now != before[name]}
-        if changed:
-            raise AssertionError(
-                f"{item.nodeid} leaves changed resource limits, (soft, hard) before and now: {changed}"
-            )
+    global _held_limits
+    now = _limits()
+    changed = {name: (_held_limits[name], value) for name, value in now.items() if value != _held_limits[name]}
+    _held_limits = now
+    if not changed:
+        return None
+    return f"{subject} leaves changed resource limits, (soft, hard) before and now: {changed}"
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(
+    collector: pytest.Collector,
+) -> Generator[None, pytest.CollectReport, pytest.CollectReport]:
+    """Fail the collection of the module whose import changes a resource limit."""
+    report = yield
+    message = _limit_change(f"{collector.nodeid} (collection)")
+    if message is not None:
+        report.outcome = "failed"
+        report.longrepr = message
+    return report
 
 
 # The call phase of a test outside the audit marker targets this many seconds
@@ -175,6 +192,9 @@ CALL_BUDGET_TOLERANCE = 1.5
 def pytest_runtest_makereport(
     item: pytest.Item, call: pytest.CallInfo[None]
 ) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Fail a call over its time budget, and the phase of a test that changes a resource limit of its process.
+
+    The verdict is set on the report, so it covers setup, call and teardown, and an xfail mark does not absorb it."""
     report = yield
     if (
         call.when == "call"
@@ -189,6 +209,15 @@ def pytest_runtest_makereport(
             f" {CALL_BUDGET_SECONDS:.1f} s pull-request budget:"
             " shrink its input or mark it audit with a small unmarked counterpart"
         )
+    message = _limit_change(f"{item.nodeid} ({call.when})")
+    if message is not None:
+        if report.failed:
+            report.sections.append(("resource limits", message))
+        else:
+            report.outcome = "failed"
+            report.longrepr = message
+            if hasattr(report, "wasxfail"):
+                del report.wasxfail
     return report
 
 
