@@ -7,9 +7,9 @@ Both outside readers recomputed the ten verdicts without the reader's functions 
 
 | Finding | Disposition |
 |---|---|
-| The path of the peak at (323, 169) passes 1.75 px from a star of G 8.9 | Survives as a fact, refuted as an argument: 22 percent of 200 other forward peaks pass as near |
+| The path of the peak at (323, 169) passes 1.75 px from a star of G 8.9 | Survives as a fact and is not decisive: 22 percent of 200 other forward peaks pass as near |
 | Its chance count of 0.35 changes by more than a factor of two with the estimator | Survives: 0.16 to 0.36, by the length of the fitted tail, printed in leads.txt |
-| Its orbit was on CCD 4 of sector 19, where no peak matches, and the text excuses the missing link by the coverage | Survives: stated, and computed in second_sector_leads.py |
+| Its orbit was on CCD 4 of sector 19, where no peak matches, and the text excuses the missing link by the coverage | Reversed by the last reviewer: the projection was stated first, and then withdrawn, since it misses four known bodies by 144 to 1,375 px |
 | The first peak of the linked pair is ZTF place ccd4-029, already stacked and empty | Survives: stated with its limits |
 | "Bright stars do not explain the highest false peaks" rests on 20 places, and longer lists show an excess | Survives: reworded, with the longer lists; places within 20 px of a higher one are left out of them |
 | The sector 19 comparison behind SS-8 is not in the tree | Survives: said to be an exploratory pass that is not retained |
@@ -30,12 +30,28 @@ Both outside readers recomputed the ten verdicts without the reader's functions 
 |---|---|
 | The ZTF depth from metadata is withdrawn, and ccd4-029 is not among the nine injected places | Survives: the depth is called unmeasured, and the shares at the nine places are given |
 | 22 percent is of a sample, not of all forward peaks | Survives: called a sample of 200 |
-| The place in sector 19 is checked against the 250 highest peaks alone | Survives: the whole table is read, three peaks in the box, the highest 4.75 |
-| Eight bodies nearer than 29 au go unsaid, five of them bright | Survives: stated |
+| The place in sector 19 is checked against the 250 highest peaks alone | Reversed with the projection: the box it searched is not where a body would have been |
+| Eight bodies nearer than 29 au go unsaid, five of them bright | Survives: stated as a predicted score above R, with the ratio of found to predicted scores |
 | SS-3 reads bodies off the science pixels too | Survives: filtered; the verdict is the same |
 | The linked pair fails at the scatter of this search | Survives: stated, beside Chaos, which fails too |
 | The margin test tries five cores | Survives: all 64 cores |
 | The index calls the sample of SS-8 the 20 highest peaks | Survives: reworded |
 | Two stars print as G 10.000, and stars off the CCD are listed | Refuted: the cut is on the unrounded magnitude, and a star beside the CCD can be the nearest one |
-| wcs.txt ends in a blank | Refuted: a header card has 80 characters, and its reader needs them |
+| wcs.txt ends in a blank | Refuted: the header is one line of 108 cards of 80 characters |
 | The rate of chance links is lower than that of the control | Survives: stated with the time between the sectors |
+
+## Last reviewer
+
+Ruling: proceed after fixes. The ten predictions were applied as written.
+
+| Finding | Disposition |
+|---|---|
+| The place in sector 19 that speaks against the peak at (323, 169) holds the velocity of the trial and was never tried on a known body | Survives: tried on four, it misses by 144 to 1,375 px. The argument is withdrawn, and the misses are printed in leads.txt |
+| The peak lies 101 px from that of 2007 XV50, in the same core | Survives: stated; at one time the paths stay 87 px or more apart, beyond the filter |
+| B 0.28 and G 8.9 stand in no replayed text | Survives: both printed |
+| The chance count takes reversed peaks to stand for forward ones, which lie nearer bright stars | Survives: stated |
+| V is set beside r without a color | Survives: the assumed color is stated |
+| SS-9 and SS-10 hold with little power | Survives: stated |
+| The chance scale of the shell peaks, and the labels in admit-summary.txt, go unsaid | Survives: stated |
+| Five near bodies are called bright enough to pass R from predicted scores, which run above those found | Survives: reworded, with the ratio |
+| The gates must run on the last head | Survives: run after the last edit |

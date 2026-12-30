@@ -40,29 +40,36 @@ sector 19. No other catalogued body does.
   16.1 px from a star of G under 10 (p 1e-5) and the 150 highest forward places 14.9 px (p 1e-9). So false peaks do
   gather somewhat near bright stars on this crowded field, and the highest ones are not shown to do so more than
   others. The nearness on sector 19 that led to SS-8 was read in an exploratory pass that is not retained.
+- **SS-9 and SS-10 test the noise scale and no more.** Noise alone gives a B within 3 of zero in 997 of 1,000 cases, and B does
+  not sort bodies from false peaks.
 
 ## Two leads and no detection
 
 - **A forward peak above R without a catalogued body:** column 323, row 169, score 7.434, 77.8 au, both orbits over their
   bars, B 0.28. Chance gives 0.16 to 0.36 reversed peaks as high on this CCD, by the length of the tail that is fitted.
-  Sector 19 speaks against it: the orbit was then on CCD 4, near column 218 and row 939, and none of the 250 highest
-  forward peaks there links to it. The three bodies come back within 9 percent of their score and 2003 UP292 within 12, so
-  a steady body would stand near 7, and the highest of all retained peaks in the box of its places has 4.75. Its path
-  passes 1.8 px from a star of G 8.9, as 22 percent of a sample of 200 other forward peaks do.
+  That count takes reversed peaks to stand for forward ones, and the highest forward places lie somewhat nearer
+  bright stars than the reversed do (12.3 against 19.2 px, 20 places each). The path passes 1.8 px from a star of
+  G 8.9, as 22 percent of a sample of 200 other forward peaks do. XV50 has its peak 101 px away, and the two paths stay 87 px
+  or more apart, far beyond the 11 px of the filter.
+- **Sector 19 says little about that peak.** It links to none of the 250 highest peaks of either list there. The linker
+  misses 2003 UP292 in the same way, CCD 4 covers half of this field, and one sector does not tell where a body was two
+  years before: the same projection puts the three bodies and 2003 UP292 144 to 1,375 px from their true places.
 - **A linked pair of forward peaks without a catalogued body:** (827, 446) on CCD 4 of sector 19, score 6.13, with (714, 978),
   score 5.84. Both lie under R. The three other pairings of the lists of CCD 4 and sector 45, which hold a reversed
   list, link 2, 4 and 7 pairs, so one such pair is what chance makes. The first peak is place ccd4-029 of the
   [ZTF stacks](../ztf-second-stage-results.md), which show nothing on its track: S 6.374, 0.54 sd under the mean of 80 null
   cells. The depth of that place is not measured. At the nine places with planted bodies 94 to 100 percent of those of
-  r 21.4 pass and 41 to 100 percent of those of r 21.8, and 2003 UP292, with the same score on the same CCD, has V 21.9.
+  r 21.4 pass and 41 to 100 percent of those of r 21.8. 2003 UP292, with the same score on the same CCD, has V 21.9 in
+  sector 19, which is r 21.4 to 21.7 for an assumed V - r of 0.2 to 0.5.
   So the stack weakens the pair and does not exclude it. At 0.56 arcsec a day the pair does not link, chi-square 7.4,
   but neither does Chaos.
 
 Three more forward peaks pass the threshold of their own distance shell and not R: (1752, 1871) at 7.10, (1353, 1772) at
-6.89 and (1401, 1830) at 6.73, all in shell 3. SS-3 and the leads read R alone, as the record says.
+6.89 and (1401, 1830) at 6.73, all in shell 3. The threshold of a shell is the highest of its reversed peaks, so chance gives about one
+forward peak over it in each shell. SS-3 and the leads read R alone, as the record says.
 
-The search begins at 30 au. Eight catalogued bodies on this CCD are nearer than 29 au, five of them bright enough to pass R
-at a fitting distance, and none of the eight passes it. SS-3 leaves them out by its own words.
+The search begins at 30 au. Eight catalogued bodies on this CCD are nearer than 29 au, five of them with a predicted score
+above R, and none of the eight passes it. The scores found run at 0.2 to 0.8 of the predicted ones. SS-3 leaves them out by its own words.
 
 By the rule of the record each lead stays one until a third epoch or a stack along its orbit, under a record of its own.
 
@@ -73,5 +80,6 @@ By the rule of the record each lead stays one until a third epoch or a stack alo
 - B divides by the clipped score in the `other` column, which is the one the two orbit scores add up to; the record calls it
   the plain score.
 - The record puts XV50 at rows 98 to 15. Its path runs from row 109 to row 23 over the whole sector.
+- [admit-summary.txt](V4/admit-summary.txt) is the output of the engine, whose prediction labels are those of sector 19.
 - R is the largest of one reversed pass. Its own scatter from pass to pass is not measured here.
 - The links take two hours on five cores and do not run in CI. `sector_link_lists.py check` repeats them.

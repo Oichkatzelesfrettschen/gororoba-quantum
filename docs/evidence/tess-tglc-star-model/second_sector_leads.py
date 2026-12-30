@@ -4,9 +4,10 @@ Usage: second_sector_leads.py report [--check]
 
 Every number is exploratory: no record fixed it before the lists were read. report writes sector-45/leads.txt, or with
 --check compares it. It holds, for the peak at (323, 169), the count expected by chance above it by the length of the
-fitted tail, the nearest bright star on its path beside the same for other peaks, and the place its orbit gives in
-sector 19; the peaks above the threshold of their own distance shell; the ZTF stack along the other lead; the distance
-of longer lists of peaks from bright stars; and the link of 2003 UP292, a fainter body that both sectors show.
+fitted tail, the nearest bright star on its path beside the same for other peaks, its distance from 2007 XV50, and the
+place in sector 19 that a peak of sector 45 gives alone, tried on four known bodies; the peaks above the threshold of
+their own distance shell; the ZTF stack along the other lead; the distance of longer lists of peaks from bright stars;
+and the link of 2003 UP292, a fainter body that both sectors show.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ LEAD, PLACE = ("323", "169"), "ccd4-029"
 TAILS = (50, 100, 200, 400)
 APART, NAMED = 20.0, (20, 64, 150)
 EVERY = 64  # one forward peak in so many gives the usual distance of a path from a star
-FACTORS, SPEEDS = (0.8, 1.0, 1.25), (-0.7, 0.0, 0.7)  # of the trial distance, and of the escape speed along the line
+FAINT, NEXT = "757460 (2003 UP292)", "470443 (2007 XV50)"
 
 
 def peaks(path: Path) -> list[dict[str, str]]:
@@ -84,13 +85,12 @@ class Orbit:
         )
         return np.asarray(self.wcs.all_world2pix(np.stack(sky(away), 1), 1))
 
-    def before(self, factor: float, along: float) -> np.ndarray:
-        """Its direction from TESS at the middle of sector 19, for a share of the distance and of the escape speed."""
-        r = self.tess(self.times[2]) + factor * self.delta * self.line
-        v = self.speed + along * math.sqrt(2 * sector_link.GM / (factor * self.delta)) * self.line
+    def before(self) -> np.ndarray:
+        """Its direction from TESS at the middle of sector 19, at the trial distance and without radial speed."""
         held = lists.observer()["19"]
-        then, _ = sector_link.propagate(r[None], v[None], np.array([held.times[2] - self.times[2]]))
-        return np.asarray(then[0] - held.observer[2])
+        r = self.tess(self.times[2]) + self.delta * self.line
+        then, _ = sector_link.propagate(r[None], self.speed[None], np.array([held.times[2] - self.times[2]]))
+        return np.asarray(then - held.observer[2])
 
 
 def sky(away: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -111,9 +111,14 @@ def sector19_pixels(rows: list[dict[str, str]], ra: np.ndarray, dec: np.ndarray)
     return np.asarray(terms(np.stack([ra, dec], 1)) @ fit)
 
 
-def inside(p: tuple[float, float], corners: np.ndarray) -> bool:
-    """Whether p lies in the smallest box of columns and rows about corners."""
-    return all(corners[:, k].min() <= p[k] <= corners[:, k].max() for k in (0, 1))
+def missed(name: str, ccd: str, forward: list[dict[str, str]]) -> float:
+    """Pixels between the place of a known body in sector 19 and the one that its peak of sector 45 gives alone."""
+    now = next(r for r in control.table(lists.OUT / "known-bodies.tsv") if r["name"] == name)
+    peak = next(r for r in forward if math.dist(place(r), place(now)) <= read.CLOSE)
+    folder = "blind-s19-ccd3" if ccd == "ccd3" else "blind-s19-ccd"
+    then = next(r for r in control.table(HERE / folder / "known-bodies.tsv") if r["name"] == name)
+    listed = [r for r in control.table(lists.FIRST) if r["field"] == ccd]
+    return math.dist(sector19_pixels(listed, *sky(Orbit(peak).before()))[0], place(then))
 
 
 def faint_pair(name: str, listed: list[dict[str, str]]) -> str:
@@ -147,36 +152,28 @@ def report_text() -> str:
     lines = [f"the peak at ({', '.join(LEAD)}), score {float(lead['value']):.3f}"]
     tails = ", ".join(f"{expected(values, float(lead['value']), k):.2f} from {k}" for k in TAILS)
     lines.append(f"  reversed peaks expected as high, by the number of peaks fitted: {tails}")
-    paths = {
-        n: [read.nearest(stars, Orbit(r).path()).min() for r in rows]
-        for n, rows in (("lead", [lead]), ("others", forward[::EVERY]))
-    }
-    share = statistics.fmean(d <= paths["lead"][0] for d in paths["others"])
+    even = next(b for b, r in read.balance(read.FORWARD) if place(r) == place(lead))
+    lines.append(f"  balance of the two orbits B {even:+.2f}")
+    path = Orbit(lead).path()
+    far = read.nearest(stars, path)
+    others = [read.nearest(stars, Orbit(r).path()).min() for r in forward[::EVERY]]
+    star = min(control.table(read.STARS), key=lambda r: float(np.linalg.norm(path - place(r), axis=1).min()))
     lines.append(
-        f"  its path passes {paths['lead'][0]:.2f} px from a star of G under 10; "
-        f"{share:.2f} of {len(paths['others'])} other forward peaks pass as near"
+        f"  its path passes {far.min():.2f} px from a star of G {float(star['G']):.2f}; "
+        f"{statistics.fmean(d <= far.min() for d in others):.2f} of {len(others)} other forward peaks pass a star of G "
+        f"under 10 as near"
     )
+    body = next(r for r in control.table(lists.OUT / "known-bodies.tsv") if r["name"] == NEXT)
+    beside = next(r for r in forward if math.dist(place(r), place(body)) <= read.CLOSE)
+    gap = np.linalg.norm(path - Orbit(beside).path(), axis=1).min()
+    lines.append(
+        f"  {math.dist(place(lead), place(beside)):.0f} px from the peak of {NEXT}; at one time their paths stay "
+        f"{gap:.0f} px or more apart"
+    )
+    off = [f"{n} {missed(n, c, forward):.0f} px" for n, c in (*read.EXPECTED.items(), (FAINT, "ccd4"))]
+    lines.append("the place in sector 19 from a peak of sector 45 alone, off the true place of known bodies")
+    lines.append(f"  {', '.join(off)}")
     listed = [r for r in control.table(lists.FIRST) if r["field"] == "ccd4"]
-    orbit = Orbit(lead)
-    ra, dec = sky(np.array([orbit.before(f, s) for f in FACTORS for s in SPEEDS]))
-    was = sector19_pixels(listed, ra, dec)
-    span = [f"{was[:, k].min():.0f} to {was[:, k].max():.0f}" for k in (0, 1)]
-    middle = sector19_pixels(listed, *sky(orbit.before(1.0, 0.0)[None]))[0]
-    lines.append(
-        f"  its orbit gives column {middle[0]:.0f}, row {middle[1]:.0f} on CCD 4 of sector 19; at 0.8 to 1.25 of the "
-        f"distance and radial speeds to 0.7 of escape, columns {span[0]}, rows {span[1]}"
-    )
-    near = min((r for r in listed if r["pass"] == "forward"), key=lambda r: math.dist(place(r), middle))
-    lines.append(
-        f"  nearest forward peak of that list: ({near['column']}, {near['row']}), score {float(near['value']):.2f}, "
-        f"{math.dist(place(near), middle):.0f} px off, not linked; the list ends at "
-        f"{min(float(r['value']) for r in listed if r['pass'] == 'forward'):.2f}"
-    )
-    box = [r for r in peaks(HERE / "blind-s19-ccd4" / "V4" / "peaks-forward.tsv.gz") if inside(place(r), was)]
-    best = ", ".join(f"({r['column']}, {r['row']}) {float(r['value']):.2f}" for r in box[:1])
-    lines.append(
-        f"  whole table of forward peaks inside those columns and rows: {len(box)}, the highest {best or 'none'}"
-    )
     nulls = [
         r for r in control.table(ZTF / "places-nulls.tsv.gz") if r["place"] == PLACE and float(r["coverage"]) >= 0.5
     ]
@@ -199,7 +196,7 @@ def report_text() -> str:
             far = read.nearest(stars, apart(rows, count))
             p = mannwhitneyu(far, base, alternative="less").pvalue
             lines.append(f"  {name}, {count} highest: median {np.median(far):.1f} px, rank-sum p {p:.1g}")
-    lines.append(faint_pair("757460 (2003 UP292)", listed))
+    lines.append(faint_pair(FAINT, listed))
     return "\n".join(lines) + "\n"
 
 
