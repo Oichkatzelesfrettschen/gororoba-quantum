@@ -1,0 +1,18 @@
+the peak at (323, 169), score 7.434
+  reversed peaks expected as high, by the number of peaks fitted: 0.36 from 50, 0.24 from 100, 0.16 from 200, 0.21 from 400
+  balance of the two orbits B +0.28
+  its path passes 1.77 px from a star of G 8.89; 0.22 of 200 other forward peaks pass a star of G under 10 as near
+  101 px from the peak of 470443 (2007 XV50); at one time their paths stay 87 px or more apart
+the place in sector 19 from a peak of sector 45 alone, off the true place of known bodies
+  84922 (2003 VS2) 815 px, 19521 Chaos (1998 WH24) 498 px, 470443 (2007 XV50) 144 px, 757460 (2003 UP292) 1375 px
+the pair (827, 446) and (714, 978): its first peak is place ccd4-029 of the ZTF stacks
+  S 6.374 on its track, -0.54 sd from the mean of its 80 null cells
+peaks over the threshold of their own shell and not over that of all: (1752, 1871) 7.10 in shell 3, (1353, 1772) 6.89 in shell 3, (1401, 1830) 6.73 in shell 3
+places at least 20 px apart and stars of G under 10; grid median 20.5 px
+  reversed, 20 highest: median 19.2 px, rank-sum p 0.4
+  reversed, 64 highest: median 16.5 px, rank-sum p 0.02
+  reversed, 150 highest: median 16.1 px, rank-sum p 1e-05
+  forward, 20 highest: median 12.3 px, rank-sum p 0.03
+  forward, 64 highest: median 15.8 px, rank-sum p 0.0002
+  forward, 150 highest: median 14.9 px, rank-sum p 1e-09
+757460 (2003 UP292): rank 32 of CCD 4 at 6.15, rank 726 of sector 45 at 5.42; chi-square 7.6 at the published scatter, linked under 4
