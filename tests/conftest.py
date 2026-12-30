@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import platform
+import resource
 import sys
 from collections.abc import Callable, Generator, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -128,6 +129,30 @@ def create_perceval_data_directory() -> None:
             return  # without platformdirs no Perceval is installed to import
         root = Path(PlatformDirs("perceval-quandela", "quandela").user_data_dir)
     (root / "job_group").mkdir(parents=True, exist_ok=True)
+
+
+LIMITS = {name: getattr(resource, name) for name in dir(resource) if name.startswith("RLIMIT_")}
+
+
+def _limits() -> dict[str, tuple[int, int]]:
+    return {name: resource.getrlimit(number) for name, number in LIMITS.items()}
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item: pytest.Item) -> Generator[None]:
+    """Fail the test that changes a resource limit of its process.
+
+    A lowered hard limit outlives the test, and no unprivileged process can raise it, so each later test of the same
+    worker runs under it: a cap on the address space fails their allocations, far from its cause."""
+    before = _limits()
+    try:
+        return (yield)
+    finally:
+        changed = {name: (before[name], now) for name, now in _limits().items() if now != before[name]}
+        if changed:
+            raise AssertionError(
+                f"{item.nodeid} leaves changed resource limits, (soft, hard) before and now: {changed}"
+            )
 
 
 # The call phase of a test outside the audit marker targets this many seconds
