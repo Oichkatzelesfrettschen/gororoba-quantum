@@ -612,3 +612,5 @@ separates the null and injection checks from the recovery decision.
 [The asteroid calibration set](asteroid-calibration/RESULT.md) ([predictions](asteroid-calibration/PREDICTIONS.md), [scorer](asteroid-calibration/asteroid_scores.py), [bodies](asteroid-calibration/asteroid-scores.tsv), [forced flux](../../../gororoba_quantum/tess/forced_track.py)) scores 4,157 catalogued asteroids of CCD 3 on their JPL Horizons tracks in an exploratory, post hoc run: the flux scale is 0.760 raw and 0.756 star-subtracted, and the paired z ratio of the two image sets has a standard error of 0.70 percent with the bodies of one core left out together.
 
 [Reversible transit scoring](reversible-box.md) counts the logical gates that search a synthetic eight-phase bank and shows why the circuit is no hardware candidate.
+
+[Signed three-bin TESS contrast on Kingston](kingston.md)
