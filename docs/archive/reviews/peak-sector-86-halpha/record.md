@@ -25,7 +25,7 @@ Gemini Neon high reads c3f36c7c4 and reruns the checks. Its worktree remains cle
 | 5a, parallax inside 30 au | Fixed after the second pass (finding 2 there). |
 | 5b, colors, flux and blur in the range of r | Fixed in bebb58c54 and 7aa4988b3: r 20.8 to 21.55, recorded in `verdict.json`. |
 | 5c, the manifest may list images the archive lacks | Fixed in b0f10858d. The stage refuses such a manifest; the retained one lists none. |
-| 6a, MAST timed out for 10217-1902 | Open and stated. Asked again on 2026-12-30, six attempts each on two runs: the target and the control both time out. |
+| 6a, MAST timed out for 10217-1902 | Open and stated. Asked again on 2026-12-30, two runs of three attempts: the target and the control both time out. |
 | 6b, northern archives were not searched | Fixed for ING, which answers now and lists no integral-field frame of the three (control 79 SAURON frames). GTC and Calar Alto still give no usable answer and stay named as not searched. |
 | 6b, a control covers only the instruments at its own place | Fixed in b0f10858d. |
 | 6c, a literature sentence without a record | Fixed in b0f10858d. The sentence is removed. |
