@@ -22,8 +22,9 @@ integer literal in a seed position:
 A ``*seeds`` name assigned ``[CONSTANT + i for i in range(n)]``, bare or in ``tuple`` or ``list``, where CONSTANT is a
 module integer, takes a ``derived`` row in ci/reproduction_seeds.json: path, name, constant and records, each retained
 record with its count of circuits. The check requires a seed row for the constant, a ``base_seed`` equal to it in each
-record, and circuit i of the record to carry the constant plus i. The row accounts no literal; --check
-and --shrink both hold it to the records. Other sums of a constant and an index stay outside the scan.
+record, and circuit i of the record to carry the constant plus i. The row accounts no literal; --check and
+--shrink both hold it to the records, and --shrink refuses a record that main does not retain. Other sums of a constant
+and an index stay outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -430,7 +431,7 @@ def derived_lists(tree: ast.AST) -> list[tuple[str, str, int, int | None]]:
     def bound(expression: ast.expr) -> int | None:
         if isinstance(expression, ast.Name):
             return constants.get(expression.id)
-        return expression.value if isinstance(expression, ast.Constant) and type(expression.value) is int else None
+        return integer(expression)
 
     return [(name, start, constants[start], bound(stop)) for name, start, stop in found if start in constants]
 
@@ -1102,12 +1103,29 @@ def base_baseline() -> list[dict[str, Any]] | None:
     return parse_rows(shown.stdout, relative, "seeds")
 
 
+def grown_records(derived: list[dict[str, Any]]) -> list[str]:
+    """Each record of a derived row that BASE_REF does not retain with at least as many circuits, under its path there.
+    A derived row exempts the seeds of its records from an allocation, so it covers evidence that main holds alone."""
+    problems = []
+    past = {present: before for before, present in base_renames().items()} if derived else {}
+    for record, count in sorted(item for row in derived for item in row["records"].items()):
+        blob = f"{BASE_REF}:{past.get(record, record)}"
+        shown = subprocess.run(["git", "show", blob], cwd=ROOT, capture_output=True, text=True)
+        held = len(json.loads(shown.stdout)["circuits"]) if shown.returncode == 0 else 0
+        if count > held:
+            problems.append(
+                f"{record}: a derived row counts {count} circuits, {BASE_REF} retains {held}; draw new seeds from a "
+                "QRNG source (docs/notes/qrng/README.md)"
+            )
+    return problems
+
+
 def check_shrink() -> int:
     """A moved file keeps the baseline rows it had and gains none: its base rows are read under its present path, and
     the exemption for literals that the base tree holds covers only files that did not move."""
     base = base_baseline()
     head = load(BASELINE, "seeds")
-    problems: list[str] = []
+    problems = grown_records(json.loads(BASELINE.read_text(encoding="utf-8")).get("derived", []))
     if base is not None:
         renames = base_renames()
         base = [{**row, "path": renames.get(row["path"], row["path"])} for row in base]
@@ -1115,7 +1133,7 @@ def check_shrink() -> int:
         still = [path for path in paths if path not in renames and path not in renames.values()]
         literals = dict(zip(still, parallel.ordered_map(base_file_literals, still), strict=True))
         allocated = base_allocated() if paths or renames else Counter()
-        problems = shrink_problems(base, head, unaccounted(literals, allocated))
+        problems += shrink_problems(base, head, unaccounted(literals, allocated))
         problems += moved_draw_problems(head, set(renames.values()), {value for _, _, value in allocated})
     if problems:
         raise SeedError("\n".join(problems))

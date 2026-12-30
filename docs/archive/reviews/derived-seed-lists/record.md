@@ -57,3 +57,12 @@ ruled that the rows hold and asked for one repair: the `types` job checks
 out `docs/` as Python files alone, so `--shrink` could not read the
 allocation ledger there. The hosted run of `903a950bd` failed so, and the
 run of `b5f216f8e` passes.
+
+## Hosted round
+
+Codex read `df58d70f4`.
+
+| Finding | Disposition |
+|---|---|
+| A signed bound such as `range(+4)` counts as read at run time | Fixed. The bound goes through `integer()`; tests hold both signs. |
+| A new record beside a matching count exempts new seeds without an allocation | Fixed. `--shrink` refuses a derived record that main does not retain with as many circuits, a moved record read under its old path; a test holds a new record, a raised count and a move. |

@@ -203,6 +203,27 @@ def test_a_renamed_file_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pyt
     seed_provenance.check_shrink()
 
 
+@pytest.mark.parametrize(("count", "named"), [(2, "r.json"), (3, "r.json"), (2, "new.json")])
+def test_a_derived_row_covers_a_record_that_the_base_retains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, count: int, named: str
+) -> None:
+    text = '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}'
+    (tmp_path / "r.json").write_text(text)
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    (tmp_path / "new.json").write_text(text)
+    baseline = json.loads(seed_provenance.BASELINE.read_text())
+    baseline["derived"] = [{"path": "a.py", "name": "seeds", "constant": "BASE", "records": {named: count}}]
+    seed_provenance.BASELINE.write_text(json.dumps(baseline))
+    if (count, named) == (2, "r.json"):
+        seed_provenance.check_shrink()
+        git(tmp_path, "mv", "r.json", "moved.json")
+        seed_provenance.BASELINE.write_text(json.dumps(baseline).replace("r.json", "moved.json"))
+        seed_provenance.check_shrink()
+        return
+    with pytest.raises(seed_provenance.SeedError, match=f"counts {count} circuits, base retains"):
+        seed_provenance.check_shrink()
+
+
 def test_a_rename_moves_no_allocated_draw_into_the_baseline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     renamed_consumer(tmp_path, monkeypatch, allocated=True)
     with pytest.raises(seed_provenance.SeedError, match="exceeds 0"):
@@ -424,6 +445,7 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
         ("tuple(i + BASE for i in range(len(n)))", True),
         ("[\n        BASE + i for i in range (n)\n    ]", True),
         ("[BASE + i for (i) in (range)(n)]", True),
+        ("[BASE + i for i in range(-n)]", True),
         ("\\\n    [BASE + i for \\\n    i in range\\\n    (n)]", True),
         ("[BASE + i for i in range(n)] + [999]", False),
         ("sorted([BASE + i for i in range(n)])", False),
@@ -444,7 +466,7 @@ def test_a_seed_list_from_a_constant_and_an_index_is_read(value: str, found: boo
 
 
 def test_a_bound_the_source_states_binds_the_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    source = "BASE = 5\nN = 3\nrun_seeds = [BASE + i for (i) in range(N)]\nseeds = [BASE + i for i in range(4)]\n"
+    source = "BASE = 5\nN = 3\nrun_seeds = [BASE + i for (i) in range(N)]\nseeds = [BASE + i for i in range(+4)]\n"
     (tmp_path / "a.py").write_text(source)
     monkeypatch.setattr(seed_provenance, "ROOT", tmp_path)
     if seed_provenance.derived_scan("a.py") != [("run_seeds", "BASE", 5, 3), ("seeds", "BASE", 5, 4)]:

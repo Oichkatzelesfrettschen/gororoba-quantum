@@ -151,7 +151,7 @@ are literals and names, one of them a name an integer literal binds (by
 assignment, by unpacking a literal tuple or by a walrus) that is not such a
 constant (bound again anywhere, by a parameter, a branch or a
 `match` capture included, or bound inside a function), fails the scan; a bound
-computed at run time, a bare parameter's included, stays outside it, less `derived` rows (module docstring). A unit-step
+computed at run time, a bare parameter's included, stays outside it, `derived` rows aside. A unit-step
 `range(start, NAME)` whose `NAME` is such a constant is keyed in
 ci/reproduction_seeds.json by one constant row with exactly the fields
 `path`, `name`, `constant` (`NAME`, equal to `stop`), `start`, `stop` and
