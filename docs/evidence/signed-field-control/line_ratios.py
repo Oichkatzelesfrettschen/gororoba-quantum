@@ -44,6 +44,10 @@ BEAMS_PER_POINT_CORRELATION = 1.0
 TWO_SIGMA = 1.96
 
 
+# Lines summed without a cut on each spaxel.
+SUMMED = {"C21": "OI-6302", "C24": "Ha-6564", "C25": "NII-6585"}
+
+
 def rank_correlation(x: np.ndarray, y: np.ndarray) -> float:
     a, b = rankdata(x), rankdata(y)
     if a.std() == 0.0 or b.std() == 0.0:
@@ -104,6 +108,38 @@ def diagram(log_nii: np.ndarray, log_oiii: np.ndarray) -> dict[str, Any]:
         "star_forming": float(np.mean(young)),
         "beyond_starburst": float(np.mean(beyond)),
         "between": float(np.mean(~young & ~beyond)),
+    }
+
+
+def read_sums(file: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """The directly summed flux of each line of SUMMED, which can be negative, and its variance; NaN where masked."""
+    from astropy.io import fits
+
+    out = {}
+    with fits.open(sf.MAPS_ROOT / file, memmap=False) as hdul:
+        header = hdul["EMLINE_SFLUX"].header
+        for key, name in SUMMED.items():
+            if header[key] != name:
+                raise ValueError(f"{key} names {header[key]} and not {name}")
+            c = int(key[1:]) - 1
+            ivar = hdul["EMLINE_SFLUX_IVAR"].data[c].astype(float)
+            good = (hdul["EMLINE_SFLUX_MASK"].data[c] == 0) & (ivar > 0)
+            flux = np.where(good, hdul["EMLINE_SFLUX"].data[c].astype(float), np.nan)
+            out[name] = (flux, np.where(good, 1.0 / np.where(good, ivar, 1.0), np.nan))
+    return out
+
+
+def mean_flux(flux: np.ndarray, variance: np.ndarray, where: np.ndarray, per_beam: float) -> dict[str, Any]:
+    """The mean flux of a spaxel in a region, its error with one independent point per two beams."""
+    use = where & np.isfinite(flux)
+    n = int(use.sum())
+    if not n:
+        return {"spaxels": 0}
+    shared = max(BEAMS_PER_POINT_REGIONS / per_beam, 1.0)
+    return {
+        "spaxels": n,
+        "mean": float(flux[use].mean()),
+        "error": math.sqrt(float(variance[use].sum()) * shared) / n,
     }
 
 
@@ -172,8 +208,15 @@ def galaxy(item: tuple[dict[str, Any], bool]) -> dict[str, Any]:
             "diagram": diagram(ratio[side & four], oiii[side & four]),
             "log_oi_ha": median_of(log_oi, side & oxygen),
         }
+    seen = ~stars["mask"]
+    faint = seen & ~gas["mask_dap"] & (ha["snr"] < ka.GAS_SNR)
+    regions = {"with_the_stars": halpha & seen & ~apart, "against_the_stars": halpha & seen & apart, "no_halpha": faint}
+    sums = read_sums(entry["file"])
     return {
         **out,
+        "summed_without_a_line_cut": {
+            name: {line: mean_flux(*sums[line], where, per_beam) for line in sums} for name, where in regions.items()
+        },
         "median_width_kms": float(np.median(width[use])),
         "median_log_nii_ha": float(np.median(ratio[use])),
         "median_halpha_ew": float(np.median(ha["ew"][use])),

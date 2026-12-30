@@ -103,6 +103,70 @@ class ReadingTest(unittest.TestCase):
             self.assertEqual(got["Ha-6564"]["shape_ok"].tolist(), [[False, False], [True, True]])
             self.assertEqual(got["NII-6585"]["snr"].tolist(), [[5.0, 5.0], [0.0, 5.0]])
 
+    def test_a_line_mean_keeps_negative_fluxes_and_counts_shared_noise(self) -> None:
+        flux = np.array([1.0, -3.0, 5.0, np.nan])
+        got = lr.mean_flux(flux, np.array([1.0, 1.0, 2.0, np.nan]), np.ones(4, dtype=bool), 0.5)
+        self.assertEqual((got["spaxels"], got["mean"]), (3, 1.0))
+        self.assertAlmostEqual(got["error"], 4.0 / 3.0)
+
+
+class GalaxyTest(unittest.TestCase):
+    def test_each_selection_keeps_its_own_spaxels(self) -> None:
+        # Columns 0 to 9 of a 40 by 40 field move with the stars, 10 to 19 against them by 300 km/s, 20 to 29 have
+        # H-alpha and no [N II], and 30 to 39 have no H-alpha.  Rows 0 to 3 have no stellar velocity.
+        rows, cols = np.indices((40, 40))
+        shape = rows.shape
+        no_stars, no_halpha = rows < 4, cols >= 30
+        against = (cols >= 10) & (cols < 20)
+        stars = {"velocity": np.zeros(shape), "mask": no_stars, "dispersion": np.full(shape, 100.0)}
+        gas = {
+            "velocity": np.where(against, 300.0, 0.0),
+            "mask": no_halpha,
+            "mask_dap": np.zeros(shape, dtype=bool),
+            "dispersion": np.where(against, 90.0, 50.0),
+        }
+        maps = {"east": -0.5 * cols, "north": 0.5 * rows, "stellar": stars, "gas": gas}
+
+        def line(flux: np.ndarray, good: np.ndarray) -> dict[str, np.ndarray]:
+            return {"flux": flux, "snr": np.where(good, 10.0, 0.0)}
+
+        every = np.ones(shape, dtype=bool)
+        lines = {
+            "Ha-6564": line(np.where(against, 1.0, 4.0), ~no_halpha),
+            "NII-6585": line(np.where(against, 1.0, 1.0), cols < 20),
+            "Hb-4862": line(np.full(shape, 1.0), every),
+            "OIII-5008": line(np.full(shape, 0.5), rows >= 8),
+            "OI-6302": line(np.full(shape, 0.1), against),
+        }
+        lines["Ha-6564"].update(shape_ok=every, ew=np.where(against, 2.0, 20.0))
+        sums = {name: (np.where(cols < 30, 2.0, -1.0), np.ones(shape)) for name in ("OI-6302", "Ha-6564")}
+        with (
+            mock.patch.object(lr.ka, "read_fields", return_value=maps),
+            mock.patch.object(lr, "read_lines", return_value=lines),
+            mock.patch.object(lr, "read_sums", return_value=sums),
+        ):
+            got = lr.galaxy(({"plateifu": "built", "file": "built"}, False))
+        self.assertEqual((got["halpha_spaxels"], got["used_spaxels"]), (1200, 800))
+        sides = got["sides"]
+        self.assertEqual([sides[k]["spaxels"] for k in ("with_the_stars", "against_the_stars")], [360, 360])
+        self.assertEqual([sides[k]["diagram"]["spaxels"] for k in ("with_the_stars", "against_the_stars")], [320, 320])
+        self.assertEqual(sides["with_the_stars"]["diagram"]["star_forming"], 1.0)
+        self.assertEqual(sides["against_the_stars"]["diagram"]["between"], 1.0)
+        self.assertAlmostEqual(sides["against_the_stars"]["halpha_light"], 360 / 2000)
+        self.assertEqual(sides["with_the_stars"]["log_oi_ha"]["spaxels"], 0)
+        self.assertEqual(got["against_the_stars"]["width_kms"]["medians"], [90.0, 50.0])
+        self.assertEqual(got["against_the_stars"]["reading"], "wider and higher")
+        summed = got["summed_without_a_line_cut"]
+        self.assertEqual(
+            {k: v["OI-6302"]["spaxels"] for k, v in summed.items()},
+            {
+                "with_the_stars": 720,
+                "against_the_stars": 360,
+                "no_halpha": 360,
+            },
+        )
+        self.assertEqual(summed["no_halpha"]["OI-6302"]["mean"], -1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

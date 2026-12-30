@@ -11,13 +11,13 @@ Gemini Neon high reads a77b98921 and reruns the checks. Its worktree remains cle
 |---|---|
 | 1, "lit mostly by young stars" rests on a cut that favors bright gas and fails for the gas against the stars | Fixed. The diagram and the light are recorded for each side; the claim is limited to the gas that moves with the stars. |
 | 2, the split admits sizes at which no separation passes | Fixed. Such a split gives no reading, with a test. |
-| 2, errors count twice the independent points that noise_area.py gives | Fixed for the comparison of two regions, where it holds. Refuted for the correlation of two maps, where the product of the autocorrelations enters: one point per beam. A test sums both. R-4 now fails, since the test cannot be made. |
+| 2, errors count twice the independent points that noise_area.py gives | Fixed for the comparison of two regions, where it holds. Refuted for the correlation of two maps, where the product of the autocorrelations enters: one point per beam. A test sums both. With it the test of R-4 cannot be made. |
 | 2, [O I] over H-alpha is 0.7 dex higher against the stars | Confirmed by a separate reading of the maps; recorded in the script and stated as exploratory. |
 | 3, the approaching gas of 10215-1902 is wider | Confirmed the same way; recorded in the script and stated as exploratory. |
 | 3, the stellar width lacks its correction and mask | Fixed. The quantity is dropped. |
 | 3, the equivalent-width mask is not read; 6.95 is rounded to 6.9 | Fixed, with a test of the mask. |
 | 4, 5 and 6 | Confirmed by the reader; no change asked. |
-| Tests accept a wrong error, a wrong curve and never read a file | Fixed. Tests for the error, for points beside each curve and for the reader of the maps. |
+| Tests accept a wrong error, a wrong curve and never read a file | Fixed. Tests for the error, for points beside each curve, for the reader of the maps and, after the Advisor's ruling, for every selection of `galaxy()` on a built field. |
 
 ## Second independent pass
 
@@ -44,3 +44,24 @@ Mistral 5 Flash at max reads 5fe961ef3, the head that resolves the second pass. 
 | F3, the point count of the correlation assumes independent noise of the two maps | Boundary, stated in the README. The control galaxies share the same coupling. |
 | F4, one sentence can be read as a change of verdict | Fixed. |
 | Claims 1 to 6 | Confirmed by the reader. |
+
+## Advisor ruling
+
+The Advisor reads 58e00da24 with the three passes. Ruling: the claims as fixed stand, except the [O I] sentence.
+
+| Item | Disposition and evidence |
+|---|---|
+| The 0.7 dex of [O I] equals the gap between the detection floors of the two sides | Confirmed and fixed. Without the cut 0.43 dex remain; the spaxels without H-alpha show a residue at that wavelength, and with it taken off 0.30 with an error of 0.29. The hint is withdrawn. |
+| No test calls `galaxy()`, though two readers asked | Fixed. |
+| "Four times the beams" has no derivation | Fixed: about 23 beams a side for the separation seen. |
+| R-4 held as registered | Fixed. The table states both. |
+| The count of points for the correlation decides nothing | Stated in the README. |
+| The text of the pull request is stale | Fixed. |
+| The first reader's run ended with a warning of a changed tree | The state file lists only the settings of other sessions' worktrees. |
+
+## Validation
+
+- `line_ratios.py open --check` and `five --check`: passed.
+- `pytest tests/gororoba_quantum/test_line_ratios.py`: 11 passed.
+- ruff, mypy, the spelling check and the Markdown links: passed.
+- The full test suite and `ci/gates.json`: not run.

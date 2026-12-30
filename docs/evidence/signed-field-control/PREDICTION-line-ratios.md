@@ -42,6 +42,6 @@ The first run counted one independent point per beam everywhere. This is a repai
 - A split that complete separation could not pass gives no reading. The limits of 8 and 2 beams stay.
 - The diagram is recorded for the gas with and against the stars, beside their shares of the H-alpha light.
 - The width over the width of the stars is dropped, since the stellar width was not corrected for the instrument.
-- [O I] 6302 over H-alpha by side and the width of the gas approaching at more than 50 km/s are recorded as exploratory readings, chosen after the maps were seen.
+- [O I] 6302 over H-alpha by side and the width of the gas approaching at more than 50 km/s are recorded as exploratory readings, chosen after the maps were seen. So are the fluxes of [O I], H-alpha and [N II] summed by side without a cut on the line, and in the spaxels without H-alpha.
 
 One reading changes: 10215-6101 read "not both" against the stars and now gives no reading. The 7 control galaxies that rise stay.

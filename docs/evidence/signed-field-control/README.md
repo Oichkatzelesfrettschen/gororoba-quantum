@@ -214,11 +214,13 @@ galaxies as control in `line-ratios-open.json`). Shocks raise the width of the l
 
 - **In 10215-6101 the gas that moves with the stars is lit by young stars.** It gives 81 percent of the H-alpha light of the spaxels with both lines, has an equivalent width of 25 Å, and 84 percent of its 101 four-line spaxels are star-forming. The gas that moves 100 km/s or more against the stars gives 17 percent of the light and has
   1.8 Å; 38 percent of its 52 four-line spaxels are star-forming. The four-line cut favors bright gas, so these shares describe the light and not the area.
-- **Whether that second part is shocked stays open.** It is wider (93 km/s for 77) and higher in [N II]/H-alpha (-0.35 for -0.41 in the logarithm), each by less than one error. It covers 2.9 beams against 4.0. [O I] 6302 over H-alpha, which shocks raise
-  most, stands 0.7 dex higher on it (49 spaxels against 91, exploratory); those are 1.7 and 3.2 beams, so no separation could pass there either. A cube with four times the beams on that gas would test it.
+- **Whether that second part is shocked stays open.** It is wider (93 km/s for 77) and higher in [N II]/H-alpha (-0.35 for -0.41 in the logarithm; -0.33 for -0.41 in fluxes summed without a cut on [N II]), each by less than one error. It covers 2.9 beams against 4.0. If the two sides kept the separation seen, about 23
+  beams on each would show it.
+- **[O I] 6302, which shocks raise most, gives no hint either.** Over H-alpha it stands 0.7 dex higher on that gas in the spaxels that detect it (49 against 91), but a cut at three errors keeps only high ratios where H-alpha is faint. Summed over all spaxels without the cut the difference is 0.43 dex. The 201 spaxels
+  without H-alpha show [O I] too, 0.105 with an error of 0.033 for each spaxel, half of what that gas shows, so part of it is no light of the gas. With it taken off, 0.30 dex remain, with an error of 0.29 (`summed_without_a_line_cut`; exploratory).
 - **10215-1902 shows no rise of the width with the ratio.** None of its 314 four-line spaxels is star-forming, and 52 percent lie beyond the starburst curve. Its approaching gas is wider (128 km/s on 84 spaxels against 82, exploratory), as a steep velocity gradient inside a beam or a stream would make it. A
   displaced disk and a one-sided flow both stay open.
-- **The errors.** Beam-smoothed noise leaves one independent point per beam for the correlation of two maps and one per two beams for the comparison of two regions; a test sums both over the spaxel grid. The first assumes that the noise of the width and of the ratio are independent, though both use H-alpha. The regions of a galaxy also differ by radius, which these errors leave out.
+- **The errors.** Beam-smoothed noise leaves one independent point per beam for the correlation of two maps and one per two beams for the comparison of two regions; a test sums both over the spaxel grid. The first assumes that the noise of the width and of the ratio are independent, though both use H-alpha. With two beams per point for the correlation as well, no galaxy of the five would change and 4 control galaxies would rise. The regions of a galaxy also differ by radius, which these errors leave out.
 - **The control.** The width rises with the ratio on 7 of the 29 control galaxies with enough beams, so that reading alone proves no shock. Only 2 of the 35 have enough gas against the stars for the second reading, and neither shows it: its false-alarm rate is hardly measured.
 
 | Item | Result | Verdict |
@@ -226,7 +228,7 @@ galaxies as control in `line-ratios-open.json`). Shocks raise the width of the l
 | R-1, at most 12 of 35 rise and at most 2 read wider and higher | 7 and 0, the second on 2 galaxies | holds, the second part almost untested |
 | R-2, 10213-6102 keeps under half and gives no reading | 61 of 148, none | holds |
 | R-3, 10217-1902 and 10214-12704 have too few beams | 0 spaxels each | holds |
-| R-4, 10215-6101 has the beams for the split and does not read wider and higher | no separation could pass | fails: the test cannot be made |
+| R-4, 10215-6101 has the beams for the split and does not read wider and higher | not both, as registered; with the amended errors no separation could pass | holds as registered, and the test cannot be made |
 | R-5, 10215-6101 below 3 Å and mostly outside the star-forming curve | 9.9 Å (5.0 Å over all), 62 percent of 170 inside | fails |
 | R-6, 10215-1902 does not rise | -0.26 | holds |
 
