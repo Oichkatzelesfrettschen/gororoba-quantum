@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -64,6 +65,9 @@ def test_a_gate_that_tips_the_qubit_reads_one_gate() -> None:
         ("equal angles of 2.0", "equal"),
         ("equal angles of 0.08, the start tipped by 0.1", "equal"),
         ("a shift of 0.6 rad in all, faded in 60 dt", "fades"),
+        ("a swing of 0.3 rad in 2400 dt", "swings"),
+        ("a swing of 0.3 rad in 60 dt", "swings"),
+        ("the pulse before the first gate adds 0.5", "start"),
         ("first gates 0.65, rested in 100 dt", "recovers"),
         ("a planted angle played at 0.8 of its size", "void"),
     ],
@@ -74,8 +78,32 @@ def test_readings_of_drawn_jobs(label: str, reading: str) -> None:
     require(rule.verdict(found) == reading, str(found))
 
 
+def test_a_neighbor_that_never_reads_as_prepared_voids_the_star() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    counts = rule.drawn(rule.CASES["equal angles of 0.077"], 20, draws)
+    flipped = rule.INDEX ^ (1 << family.TARGET)
+    counts |= {name: law[flipped] for name, law in counts.items() if name.startswith("row-b") and "-n0-" not in name}
+    require(rule.verdict(rule.site(counts, rule.LAYOUT)) == "void", "no shot is kept")
+
+
+def test_the_gates_of_the_neighbors_alone_are_read_against_their_own_time() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    fault = rule.Fault(rate=100 * rule.KHZ)
+    counts = rule.drawn(fault, 20, draws)
+    found = rule.site(counts, rule.LAYOUT)
+    turns = [s["outer_alone"] for s in found["neighbor_in"].values()]
+    turns += found["turn_16_of_the_other_couplers"].values()
+    require(max(map(abs, turns)) < 0.08, str(turns))
+
+
 def test_the_sites_are_those_of_the_case() -> None:
     layouts = [[109, 110, 108, 118, 111, 107], [151, 150, 152, 138, 149, 153], [53, 39, 54, 52, 33, 55]]
-    require(family.placed(layouts) == [1, 2, 0], str(family.placed(layouts)))
+    layouts.append([67, 57, 68, 66, 47, 69])
+    require(family.placed(layouts) == [1, 2, 0, 3], str(family.placed(layouts)))
     layouts[1] = [151, 150, 138, 152, 149, 131]
     require(family.placed(layouts) is None, "another target neighbor")
+
+
+def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
+    record = json.loads((ROOT / "docs/evidence/kingston-cz-growth/simulation.json").read_text(encoding="utf-8"))
+    require(list(record["verdicts"]) == list(rule.CASES), str(sorted(set(record["verdicts"]) ^ set(rule.CASES))))

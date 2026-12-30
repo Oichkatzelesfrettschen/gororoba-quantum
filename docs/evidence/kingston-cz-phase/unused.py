@@ -28,6 +28,7 @@ import kernel_cz_phase_rule as rule  # noqa: E402
 import linearity  # noqa: E402
 
 import kernel_cz_phase as family  # noqa: E402
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 RECORD = HERE / "unused.json"
@@ -98,6 +99,10 @@ def one_gate(counts: Counts, wire: int, bit: int, starts: np.ndarray) -> dict[st
     return {"any_axis": round(2 * any_axis, 1), "about_z": round(2 * about_z, 1)}
 
 
+def one_gate_of(item: tuple[Counts, int, int, np.ndarray]) -> dict[str, float]:
+    return one_gate(*item)
+
+
 def drift(counts: Counts, order: list[str], draws: np.random.Generator) -> dict[str, Any]:
     """Rank correlation of two quantities with the place in the job, and the share of shuffles that reach it."""
 
@@ -133,8 +138,17 @@ def compute() -> dict[str, Any]:
     draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
     starts = draws.normal(size=(STARTS, 3))
     starts *= (math.pi * draws.uniform(size=STARTS) / np.linalg.norm(starts, axis=1))[:, None] * 0.55
+    asked = [
+        (n, wire, bit)
+        for n, layout in enumerate(layouts)
+        for wire in (1, 2, 3)
+        for bit in (0, 1)
+        if (layout[0], layout[wire]) in ((151, 138), (53, 52), (53, 39))
+    ]
+    items = [(all_counts[n], wire, bit, starts) for n, wire, bit in asked]
+    fits = dict(zip(asked, parallel.ordered_map(one_gate_of, items, min_items=1), strict=True))
     sites = []
-    for counts, layout in zip(all_counts, layouts, strict=True):
+    for n, (counts, layout) in enumerate(zip(all_counts, layouts, strict=True)):
         rest = offset(counts, 1, 0)
         couplers = {}
         for wire in (1, 2, 3):
@@ -154,8 +168,8 @@ def compute() -> dict[str, Any]:
                 "dropped_after_the_wait_neighbor_in_1": less(waited, still[1]),
                 "dropped_16_cz_less_wait_neighbor_in_1": less(gone[1], waited),
                 "largest_change_beside": max(beside, key=lambda r: abs(r["in_errors"])),
-                "one_gate_repeated_chi2": {f"neighbor_in_{b}": one_gate(counts, wire, b, starts) for b in (0, 1)}
-                if (layout[0], layout[wire]) in ((151, 138), (53, 52), (53, 39))
+                "one_gate_repeated_chi2": {f"neighbor_in_{b}": fits[n, wire, b] for b in (0, 1)}
+                if (n, wire, 0) in fits
                 else None,
             }
         sites.append(

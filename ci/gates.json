@@ -4411,6 +4411,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/shots.py --check",
+      "name": "core-kingston-cz-shot-order",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/shots.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,

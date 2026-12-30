@@ -38,3 +38,6 @@ pass between shots.
 | The same, split by what any of the nine other qubits of the stars read in the shot before | no difference above 4 errors among all splits | one above |
 | The same, first half of the shots against the second | the same within 3 errors | more |
 | Length of the center in the two halves | the same within 3 errors | more |
+
+All four held ([shots.json](shots.json)). Splits with fewer than 100 kept shots on a side are left out, which leaves five of the ten qubits.
+The timing that the same script reads had no prediction.

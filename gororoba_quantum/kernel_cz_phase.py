@@ -19,6 +19,7 @@ from __future__ import annotations
 import functools
 import sys
 from collections.abc import Sequence
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
@@ -163,14 +164,14 @@ def played_otherwise(
         if outside - {q for layout in layouts for q in layout}:
             found.append(f"{member}: a qubit outside the placements plays")
         read = {
-            circuit.find_bit(s.qubits[0]).index: circuit.find_bit(s.clbits[0]).index
+            circuit.find_bit(s.qubits[0]).index: [(r.name, n) for r, n in circuit.find_bit(s.clbits[0]).registers]
             for s in circuit.data
             if s.operation.name == "measure"
         }
-        for layout in layouts:
-            bits = [read.get(q, -1) for q in layout]
-            if bits[0] < 0 or bits != list(range(bits[0], bits[0] + len(layout))):
-                found.append(f"{member}: {layout} is read into the bits {bits}")
+        registers = pub["components"][0].get("registers_by_replica", [])
+        for layout, names in zip_longest(layouts, registers, fillvalue=()):
+            if [read.get(q) for q in layout] != [[(name, n)] for name in names for n in range(len(layout))]:
+                found.append(f"{member}: {layout} is read into other bits than {names}")
             found += [
                 f"{member}: qubit {qubit} plays other gates than wire {wire} of the case"
                 for wire, qubit in enumerate(layout)

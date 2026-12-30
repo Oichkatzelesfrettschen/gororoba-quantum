@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from qiskit import QuantumCircuit
+from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
@@ -100,10 +100,12 @@ def test_the_compiled_check_refuses_another_gate_angle_or_coupler() -> None:
     def compiled(change: str = "") -> list[QuantumCircuit]:
         out = []
         for source in family.design():
-            circuit = QuantumCircuit(156, 12, name=source.name)
-            for layout in layouts:
-                first = 4 * layouts.index(layout)
-                circuit.compose(source, qubits=layout, clbits=range(first, first + 4), inplace=True)
+            circuit = QuantumCircuit(
+                QuantumRegister(156), *(ClassicalRegister(4, f"r{n}") for n in range(3)), name=source.name
+            )
+            for n, layout in enumerate(layouts):
+                low = 4 * ((n + 1) % 3 if change == "registers" else n)
+                circuit.compose(source, qubits=layout, clbits=range(low, low + 4), inplace=True)
             if source.name == "gate-w1-b0-n16-x" and change == "gate":
                 del circuit.data[next(n for n, s in enumerate(circuit.data) if s.operation.name == "cz")]
             if source.name == "planted-w1-b0-n16-x" and change == "angle":
@@ -122,10 +124,13 @@ def test_the_compiled_check_refuses_another_gate_angle_or_coupler() -> None:
 
     record: dict[str, Any] = {
         "groups": [{"tile_template": {"assignments": [{"initial_layout": x} for x in layouts]}}],
-        "execution_pubs": [{"name": c.name, "components": [{"member": c.name}]} for c in family.design()],
+        "execution_pubs": [
+            {"name": c.name, "components": [{"member": c.name, "registers_by_replica": [["r0"], ["r1"], ["r2"]]}]}
+            for c in family.design()
+        ],
     }
     require(family.compiled_failures(record, compiled()) == [], "the circuits of the case")
-    for change in ("gate", "angle", "spectator", "bits", "unread"):
+    for change in ("gate", "angle", "spectator", "bits", "registers", "unread"):
         require(bool(family.compiled_failures(record, compiled(change))), f"another {change}")
 
 

@@ -1,0 +1,183 @@
+{
+ "schema": "kingston-cz-shot-order-v1",
+ "run": "2026-12-29T205902.175833Z",
+ "by_the_center_in_the_shot_before": {
+  "neighbor_in_0_cz_4": {
+   "angle": 0.015,
+   "in_errors": 0.4,
+   "length_in_errors": 0.1
+  },
+  "neighbor_in_0_cz_16": {
+   "angle": -0.001,
+   "in_errors": -0.0,
+   "length_in_errors": 0.8
+  },
+  "neighbor_in_1_cz_4": {
+   "angle": 0.018,
+   "in_errors": 0.5,
+   "length_in_errors": 0.3
+  },
+  "neighbor_in_1_cz_16": {
+   "angle": 0.051,
+   "in_errors": 1.3,
+   "length_in_errors": -1.1
+  }
+ },
+ "splits_by_a_qubit_in_the_shot_before": {
+  "qubits": [
+   39,
+   53,
+   109,
+   138,
+   151
+  ],
+  "number": 18,
+  "largest": {
+   "in_errors": 1.8,
+   "qubit": 53,
+   "circuits": "neighbor_in_0_cz_4"
+  }
+ },
+ "first_half_less_second": {
+  "neighbor_in_0_cz_0": {
+   "angle": -0.025,
+   "in_errors": -0.8,
+   "length_in_errors": 0.4
+  },
+  "neighbor_in_0_cz_4": {
+   "angle": -0.015,
+   "in_errors": -0.5,
+   "length_in_errors": 0.4
+  },
+  "neighbor_in_0_cz_16": {
+   "angle": -0.028,
+   "in_errors": -0.8,
+   "length_in_errors": 0.9
+  },
+  "neighbor_in_1_cz_0": {
+   "angle": 0.023,
+   "in_errors": 0.7,
+   "length_in_errors": 0.5
+  },
+  "neighbor_in_1_cz_4": {
+   "angle": 0.015,
+   "in_errors": 0.5,
+   "length_in_errors": -0.1
+  },
+  "neighbor_in_1_cz_16": {
+   "angle": -0.018,
+   "in_errors": -0.6,
+   "length_in_errors": -0.4
+  }
+ },
+ "wait_before_between_after_the_cz_dt": {
+  "109-108": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "109-110": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "109-118": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "151-138": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "151-150": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "151-152": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "53-39": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "53-52": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  },
+  "53-54": {
+   "cz_4": [
+    0,
+    0,
+    0
+   ],
+   "cz_16": [
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

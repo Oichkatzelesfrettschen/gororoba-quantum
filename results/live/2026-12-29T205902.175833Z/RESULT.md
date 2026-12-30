@@ -69,6 +69,13 @@ All read after the verdict, and the first two after the phases and lengths had b
 - **Neighbors beside the gate** stay in 0 (largest change 0.009, 3 errors, one of 72). They were never in a
   superposition, so a phase on them would not show.
 - **No drift:** the circuits of 151-138 lie at places 3 to 36 of 44, and nothing follows the order.
+- **The shot before leaves no trace.** The raw shots are kept in order, and the machine resets the qubits before each. Split by what
+  151 read in the shot before, its phase after 4 or 16 cz differs by at most 1.3 errors; over the 18 splits by five qubits that read
+  both values often enough, by at most 1.8. The two halves of the shots agree within 0.8 in angle and 0.9 in length
+  ([shots.py](../../../docs/evidence/kingston-cz-phase/shots.py)).
+- **What the machine played.** Its schedule shows the cz of a row back to back at all nine couplers. The first cz begins in the instant
+  the preparing pulse ends, and the reading pulse in the instant the last cz ends. "First gate of a row" and "gate right after a
+  pulse" are therefore one and the same in these circuits, at every coupler.
 - **At rest** 53 is 19.5 ± 3 kHz off, 151 and 109 within 5 kHz. The job of 2026-12-27 played no wait, so whether 53 moved when
   the phase of 53-39 went cannot be told.
 
@@ -78,9 +85,10 @@ A line through the two points gives 0.04 rad for a late gate. What stays, untest
 
 - the pulse of the coupler settles over the first gates of a row;
 - a shift of the frequency that starts with the gates and fades;
+- the pulse just before the first gate, or the one just after the last, adds a turn when it touches a cz;
 - an exchange with something outside the qubit, such as a defect or a third level.
 
-**Next check:** the counts 1, 2, 3, 4, 5, 7, 10 and 16 with the third axis, seven gates apart by a wait, qubit 138 in the superposition, and
+**Next check:** the counts 1, 2, 3, 4, 5, 7, 10 and 16 with the third axis, seven gates apart by a wait, a wait before the first gate, qubit 138 in the superposition, and
 gates of the neighbors at the same time. 4 and 16 alone are blind to a pattern that repeats every 2, 3, 4, 6 or 12 gates. It
 needs a case and an approval of its own.
 

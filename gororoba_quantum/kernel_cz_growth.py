@@ -5,9 +5,10 @@ by 1.27 and 1.14: the first gates turn more. Here the center, wire 0, starts alo
 stands in 0 or 1, and the kinds of circuit are:
 
   row      0, 1, 2, 3, 4, 5, 7, 10 or 16 cz in a row, the center read along x, y and z;
-  gap      7 cz, each followed by a wait of 60 or 300 dt: whether the first gates' effect returns after a rest;
-  after    1 cz and then a wait of 300 or 2100 dt: whether the turn goes on after the gate;
-  wait     a wait of 320 or 2240 dt without a cz: the turn by the frequencies at rest;
+  gap      7 cz, each followed by a wait of 70 or 310 dt: whether the first gates' effect returns after a rest;
+  after    1 cz and then a wait of 100, 310, 800 or 2170 dt: whether the turn goes on after the gate, or swings back;
+  lead     a wait of 310 dt and then 7 cz: whether the effect belongs to the pulse that comes before the first gate;
+  wait     a wait of 320 or 2310 dt without a cz: the turn by the frequencies at rest;
   partner  the target neighbor starts along x and the center stands in 0 or 1: the phase of the other qubit,
            with a wait of 320 dt for its turn at rest;
   busy     4 or 16 cz, each at the same time as a cz of both other neighbors with their outer qubits;
@@ -15,7 +16,9 @@ stands in 0 or 1, and the kinds of circuit are:
   one, two 16 cz of the center with wire 1 or wire 2 in 0: its other two couplers on the same day;
   planted  the wait of 320 dt and rz(PLANTED) on the center, no cz: a known angle that no fault of the gate can touch.
 
-The centers are 151 with 138, the subject; 53 with 52, whose cz turned 53 by 0.085 rad in equal steps; and 109 with 118.
+The centers are 151 with 138, the subject; 53 with 52, whose cz turned 53 by 0.085 rad in nearly equal steps; 67 with
+66, whose cz turned 67 by -0.036 rad on 2026-12-27; and 109 with 118, which showed no turn. The stars play at the same
+time, so another one takes no more of the machine.
 """
 
 from __future__ import annotations
@@ -56,14 +59,16 @@ SITES = {
     151: (138, frozenset({(150, 149), (152, 153)})),
     53: (52, frozenset({(39, 33), (54, 55)})),
     109: (118, frozenset({(108, 107), (110, 111)})),
+    67: (66, frozenset({(57, 47), (68, 69)})),
 }
 CZ_LENGTHS = first.CZ_LENGTHS
 ROW = (0, 1, 2, 3, 4, 5, 7, 10, 16)
-GAPS, GAPPED = (60, 300), 7
-WAITS = (320, 2240)
-TAILS = (300, 2100)  # one gap, and all seven
+# In dt. The waits are no multiples of one another or of a gate, so that no period of the device hides in all of them.
+GAPS, GAPPED, LEAD = (70, 310), 7, 310
+WAITS = (320, 2310)  # the second lasts as long as the longest circuit
+TAILS = (100, 310, 800, 2170)
 PLANTED = 1.0  # rad
-KINDS = UNTIMED = ("row", "gap", "after", "wait", "partner", "busy", "outer", *LEGS, "planted")
+KINDS = UNTIMED = ("row", "gap", "after", "lead", "wait", "partner", "busy", "outer", *LEGS, "planted")
 REPLICAS = FEWEST = len(SITES)
 ORDER_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#968"
 EXCLUDED = frozenset(range(156)) - {
@@ -95,6 +100,9 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str) -> QuantumCir
         out.delay(rest, range(WIRES), unit="dt")
     if kind == "planted":
         out.rz(PLANTED, turned)
+    if kind == "lead":
+        out.delay(rest, range(WIRES), unit="dt")
+        out.barrier()
     for _ in range(repeats):
         if kind != "outer":
             out.cz(0, LEGS.get(kind, TARGET))
@@ -126,6 +134,7 @@ def rows() -> list[tuple[str, int, int, int, str]]:
         out += [("row", bit, n, 0, "xyz") for n in ROW]
         out += [("gap", bit, GAPPED, rest, "xy") for rest in GAPS]
         out += [("after", bit, 1, rest, "xy") for rest in TAILS]
+        out += [("lead", bit, GAPPED, LEAD, "xy")]
         out += [("wait", bit, 0, rest, "xy") for rest in WAITS]
         out += [("partner", bit, n, rest, "xy") for n, rest in ((0, 0), (0, WAITS[0]), (4, 0), (16, 0))]
         out += [("busy", bit, n, 0, "xy") for n in (4, 16)]

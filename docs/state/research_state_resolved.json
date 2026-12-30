@@ -10536,13 +10536,18 @@
         {
           "path": "docs/evidence/kingston-cz-phase/unused.json",
           "sha256": "7d0d68c8d5955ff814b28395741e32fbe139a4d5a0e54efca0d8cfb3ce9813e6"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-phase/shots.json",
+          "sha256": "9f1907e626dbfd3f12368757409d81425e3e9923a5caab60cd73e3e4e4c92cb2"
         }
       ],
       "gates": {
         "core-kernel-cz-phase-result": "replay",
         "core-kingston-cz-linearity": "replay",
         "core-kingston-cz-split": "replay",
-        "core-kingston-cz-unused-readings": "replay"
+        "core-kingston-cz-unused-readings": "replay",
+        "core-kingston-cz-shot-order": "replay"
       },
       "acquisitions": [
         "ibm-kingston-cz-phase-151"
