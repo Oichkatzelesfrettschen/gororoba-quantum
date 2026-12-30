@@ -58,16 +58,16 @@ bytes are equal in all nine runs. The run has grown since the prediction, by a g
 | Id | Verdict |
 |---|---|
 | T1 | holds: about 63,000 times faster, equal decisions on the 60 families that were compared; the baseline is a loop that no run here uses |
-| T2 | mixed: 4.6 times in the first reading, which misses 5, and 6.1 in the second |
+| T2 | fails in the first reading (4.6 times, where 5 were predicted) and holds in the second (6.1) |
 | T3 | holds: double 44 and 34 times Numba on 6 threads; single 38 and 35 times double, 0.0011 px |
 | T4 | holds: half precision is off by 0.27 px |
 | T5 | holds on the host it names (-23 and +2 percent), fails on the second machine (+23 and +24 percent) |
-| T6 | holds: 1.29 times |
+| T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 
 ## What the numbers say
 
-- Single precision on the card is about 7,000 times the NumPy function, but that function is slow for a reason that has nothing to do with the processor (next
-  section). Against the best processor form it is about 90 times faster on the second machine. It is accurate to a thousandth of a pixel, against lattice steps near one pixel.
+- Single precision on the card is about 7,000 times the NumPy function, but one thread of the
+  second machine alone gains 7.5 times on the plain compiled loop from arithmetic and loop order (last table). Against the best processor form it is about 90 times faster on the second machine. It is accurate to a thousandth of a pixel, against lattice steps near one pixel.
 - On the first host the CPU can add 2 to 3 percent of the card's rate, less than the change between two readings.
 - With the first host at a load of 44, NumPy fell to 0.9 and Numba on 6 threads to 15, while the card kept 832 and 27,777 (one exploratory reading, not retained).
 - A linear map does not replace the solver. From the box coordinates it misses the tracks by 37 pixels, a quadratic one by 4.0 and a cubic one by 0.47 (39, 4.4 and 0.52 as
@@ -111,7 +111,8 @@ The product saves 31 percent on the first host and 8 percent on the second, whos
 | Horner's rule, same loop order | 12.1 | 0 |
 | Horner's rule, epochs innermost | 55.4 | 136 |
 
-Removing divisions gives 1.8 times; Horner's rule adds nothing to that. The vector unit with the loop order gives another 4.6. By thread count, median of 7, error 2.6e-12 px:
+Removing divisions gives 1.8 times; Horner's rule costs 7 percent of that. The vector unit with the loop order gives 4.6 times the Horner row and 4.25 times the
+constants row, 7.5 times the plain loop in all. By thread count, median of 7, error 2.6e-12 px:
 
 | Threads | First host, plain | First host, vector | Second machine, plain | Second machine, vector |
 |---|---|---|---|---|
@@ -121,7 +122,7 @@ Removing divisions gives 1.8 times; Horner's rule adds nothing to that. The vect
 | 16 | - | - | 84, 85, 86 | 359, 349, 344 |
 
 Readings: [first](under-load-compiled-first.json), [second](under-load-compiled.json), [second machine, third run](under-load-compiled-second-machine.json); the other two runs of the
-second machine are not retained. The vector form on 16 threads reaches 0.42 to 0.44 of the double-precision rate of the card there. T3 and T5 therefore speak
+second machine are not retained. The vector form on 16 threads reaches 0.42 of the double-precision rate of the card there. T3 and T5 therefore speak
 of the plain Numba loop: against the vector form the card in double precision leads by about 2.3 times, and a combined run could gain up to about 40 percent (not run).
 
 ## Limits
@@ -129,7 +130,9 @@ of the plain Numba loop: against the vector form the card in double precision le
 - The 12-thread rows of the first host used more than the half of it that its owner allots to batch work.
 - The production scorer blind_s19_ccd3_cross_score.py already runs on a card with its own interpolated tracks. It was not timed here, so no speed-up of it is claimed.
 - An earlier version of this page gave the cube 61 percent, from wall time at a load of 40 or more; the processor times above replace it.
-- The Numba half of the combined run was not checked for error.
+- The Numba half of the combined run was not checked for error, nor were the outputs at 1 and 12 threads. The solvers are checked against the retained function and
+  not against the 40-digit solution; a reader compared the retained function with it on 12 orbits and found 2e-12 px.
+- On the second machine the combined run follows the warm single-precision run and the card alone runs cold, which may explain T5 there (hypothesis: a clock ramp).
 - The solver rates leave out the pixel map, the reading of images and the copy back from the card.
 - Ray-tracing cores were not run: OptiX has no Python binding in this environment, and the solver holds no ray intersection.
 - Numba and CuPy stand outside the pinned test environment of the repository, so no gate or replay may depend on them.

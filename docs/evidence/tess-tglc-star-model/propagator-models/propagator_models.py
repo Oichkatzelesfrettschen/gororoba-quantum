@@ -24,7 +24,8 @@ from typing import Any
 
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, minimize
+from scipy.stats import qmc
 
 HERE = Path(__file__).resolve().parent
 TESS = HERE.parent
@@ -52,6 +53,9 @@ BOXES = {"ccd4": ((31.5, 34.65), (3.498489e-03, 1.345573e-04)), "ccd3": ((34.65,
 # Distance of each candidate, whose sector 19 track is the center of its family.
 ANCHOR_AU = {"ccd4": 33.0, "ccd3": 36.3}
 ADMIT_PX = 1.0  # the same limit as in blind_s19_ccd3_cross_score.py
+VR_MARGIN = 1.0 - 1e-6  # radial coordinate 1 of both families, as a share of the bound limit
+KERNEL_PX = 0.8  # Gaussian width of the search's image kernel
+SAMPLE = 4000  # points of the unit cube drawn for each family
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 Array = np.ndarray
 # Line of sight, east and north at T0, the observer then, and (distance, east, north and radial velocity) to start from.
@@ -158,7 +162,7 @@ def solvers() -> dict[str, tuple[Path, Callable[[Array, Array, Array], Array]]]:
     factor = ROOT / "gororoba_quantum" / "tess" / "operator_factorization.py"
     tilt = math.radians(23.4392911)
     a = functions(cross, ("stumpff", "kepler"), {"GM_SUN": GM_SUN})
-    b = functions(seasons, ("stumpff", "kepler"), {"GM": GM_SUN})
+    b = functions(seasons, ("stumpff", "bracketed", "kepler"), {"GM": GM_SUN})
     c = functions(family, ("two_body", "propagate"), {"GM_SUN": GM_SUN})
     d = functions(mpc, ("acceleration", "propagate"), {"GM": GM_SUN, "STEPS": 4000})
     e = functions(limits, ("_ellipse", "_hyperbola", "kepler_state"), {"K_GAUSS": math.sqrt(GM_SUN), "OBLIQUITY": tilt})
@@ -219,14 +223,16 @@ class Bodies:
 
 def integrator() -> Any:
     """The REBOUND package, past the helper module of that name in gororoba_quantum."""
+    if not hasattr(sys.modules.get("rebound"), "Simulation"):
+        sys.modules.pop("rebound", None)
     before = sys.path[:]
-    sys.path[:] = [p for p in before if Path(p).resolve() != ROOT / "gororoba_quantum"]
+    sys.path[:] = [p for p in before if not (Path(p) / "rebound.py").is_file()]
     try:
         module = importlib.import_module("rebound")
     finally:
         sys.path[:] = before
     if not hasattr(module, "Simulation"):
-        raise ImportError("rebound resolves to the helper module of gororoba_quantum")
+        raise RuntimeError("rebound resolves to a module that is not the REBOUND package")
     return module
 
 
@@ -267,16 +273,28 @@ def absorb(line: Array, observer: Array, times: Array, start: Start, kepler: Any
         p = path(z)
         return np.asarray((p / np.linalg.norm(p, axis=1, keepdims=True) - line) / PIXEL).ravel()
 
-    fit = least_squares(gaps, np.zeros(len(scale)), x_scale="jac", xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=400)
+    def share(z: Array) -> float:
+        """Squared speed as a share of the squared escape speed: below 1 for a bound member."""
+        d, a, b, c = np.array([distance, ve, vn, vr]) + z[:4] * scale[:4]
+        return float((a * a + b * b + c * c) * np.linalg.norm(tess0 + d * n) / (2 * GM_SUN))
+
+    options: dict[str, Any] = {"x_scale": "jac", "xtol": 1e-14, "ftol": 1e-14, "gtol": 1e-14, "max_nfev": 400}
+    fit = least_squares(gaps, np.zeros(len(scale)), **options)
+    unlimited = share(fit.x)
+    if unlimited >= 1:
+        # The family holds bound members alone, so an unbound best fit gives way to the best one at the limit.
+        fit = least_squares(
+            lambda z: np.append(gaps(z), 1e4 * max(0.0, share(z) - VR_MARGIN)), np.zeros(len(scale)), **options
+        )
     if not fit.success:
         raise RuntimeError(f"the family fit did not converge: {fit.message}")
     d, a, b, c = np.array([distance, ve, vn, vr]) + fit.x[:4] * scale[:4]
-    energy = (a * a + b * b + c * c) / 2 - GM_SUN / float(np.linalg.norm(tess0 + d * n))
     span = SECTORS["19"][1] - SECTORS["19"][0]
     return {
         "residual": angle_px(path(fit.x), line),
         "distance": float(d),
-        "bound": bool(energy < 0),
+        "bound": share(fit.x) < 1,
+        "bound_without_limit": unlimited < 1,
         "rate_shift_px": [float(x * span / distance / PIXEL) for x in (a - ve, b - vn)],
         "radial_shift": float(c - vr),
     }
@@ -457,7 +475,9 @@ def heading_task(item: tuple[str, float, float]) -> dict[str, Any]:
 
 
 def corner_task(item: tuple[str, str, tuple[float, ...], bool]) -> dict[str, Any] | None:
-    """Exploratory: a true orbit at one point of a family's box, and the best member inside the box in S59 and S73."""
+    """Exploratory: a true orbit at one point of a family's box, and its best member in S59 and S73.
+
+    A member of the CCD 3 family also keeps the admission rule in sector 19, as in blind_s19_ccd3_cross_score.py."""
     kernel, name, unit, only_admitted = item
     (near, far), velocity = BOXES[name]
     bodies = Bodies(kernel)
@@ -475,7 +495,7 @@ def corner_task(item: tuple[str, str, tuple[float, ...], bool]) -> dict[str, Any
         r0 = origin + distance * n
         v = (velocity[0] + OFFSET_HALF * c[1] * step) * east + (velocity[1] + OFFSET_HALF * c[2] * step) * north
         room = 2 * GM_SUN / float(np.linalg.norm(r0)) - float(v @ v)
-        return None if room <= 0 else (r0, v + c[3] * math.sqrt(room) * n)
+        return None if room <= 0 else (r0, v + c[3] * math.sqrt(room) * VR_MARGIN * n)
 
     truth = state(np.array(unit))
     if truth is None:
@@ -493,6 +513,9 @@ def corner_task(item: tuple[str, str, tuple[float, ...], bool]) -> dict[str, Any
     if only_admitted and outside > ADMIT_PX:
         return {"family": name, "unit": list(unit), "orbit_from_center_s19_px": outside}
 
+    def early_track(member: tuple[Array, Array]) -> Array:
+        return np.asarray(kepler(member[0][None, :], member[1][None, :], early - T0)[0] - early_observer)
+
     def gaps(c: Array) -> Array:
         member = state(c)
         if member is None:
@@ -500,39 +523,91 @@ def corner_task(item: tuple[str, str, tuple[float, ...], bool]) -> dict[str, Any
         p = kepler(member[0][None, :], member[1][None, :], times - T0)[0] - observer
         return np.asarray((p / np.linalg.norm(p, axis=1, keepdims=True) - line) / PIXEL).ravel()
 
-    fits = [
-        least_squares(gaps, np.clip(np.array(unit) * shrink, -0.999, 0.999), bounds=(-1, 1), x_scale=0.1, max_nfev=400)
-        for shrink in (1.0, 0.9, 0.5)
-    ]
-    misses = [np.linalg.norm(gaps(fit.x).reshape(-1, 3), axis=1) for fit in fits]
-    k = min(range(len(fits)), key=lambda i: float(misses[i].max()))
-    member = state(fits[k].x)
+    def room_left(c: Array) -> Array:
+        """What the admission rule leaves at each sector 19 epoch, in pixels; negative outside the family."""
+        member = state(c)
+        return np.full(len(early), -1e3) if member is None else ADMIT_PX - angle_px(early_track(member), center)
+
+    fits = []
+    for shrink in (1.0, 0.9, 0.5, 0.0):
+        begin = np.clip(np.array(unit) * shrink, -0.999, 0.999)
+        at = least_squares(gaps, begin, bounds=(-1, 1), x_scale=0.1, max_nfev=400).x
+        if name == "ccd3" and room_left(at).min() < 0:
+            rule = {"type": "ineq", "fun": room_left}
+            for first in (begin, at, 0.5 * at):
+                bound = minimize(
+                    lambda c: float((gaps(c) ** 2).sum()),
+                    first,
+                    method="SLSQP",
+                    bounds=[(-1, 1)] * 4,
+                    constraints=rule,
+                    options={"maxiter": 300, "ftol": 1e-10},
+                )
+                if room_left(bound.x).min() > -1e-6:
+                    fits.append(bound.x)
+        else:
+            fits.append(at)
+    if not fits:
+        raise RuntimeError(f"no start reached a member of {name} for {unit}")
+    misses = [np.linalg.norm(gaps(at).reshape(-1, 3), axis=1) for at in fits]
+    k = min(range(len(fits)), key=lambda i: float((misses[i] ** 2).mean()))
+    member = state(fits[k])
     if member is None:
         raise ValueError("the best member is unbound")
-    track = kepler(member[0][None, :], member[1][None, :], early - T0)[0] - early_observer
+    late = labels[labels != "19"]
     return {
         "family": name,
         "unit": list(unit),
         "best_member_px": float(misses[k].max()),
         "best_member_rms_px": float(np.sqrt((misses[k] ** 2).mean())),
+        "best_member_rms_px_by_sector": {s: float(np.sqrt((misses[k][late == s] ** 2).mean())) for s in ("59", "73")},
         "orbit_from_center_s19_px": outside,
-        "member_from_center_s19_px": from_center(track),
+        "member_from_center_s19_px": from_center(early_track(member)),
+    }
+
+
+def spread(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """How the misses of an even sample are spread, and how they depend on the radial coordinate."""
+    miss = np.array([x["best_member_px"] for x in rows])
+    rms = np.array([x["best_member_rms_px"] for x in rows])
+    radial = np.array([x["unit"][3] for x in rows])
+    bands = ((-1.0, -0.99), (-0.99, -0.95), (-0.95, -0.9), (-0.9, 0.9), (0.9, 1.0))
+    return {
+        "orbits": len(rows),
+        "share_above_px": {str(x): float((miss > x).mean()) for x in (0.1, 0.25, 0.5, 1.0)},
+        "median_px": float(np.median(miss)),
+        "largest_px": float(miss.max()),
+        "mean_signal_kept": float(np.exp(-(rms**2) / (4 * KERNEL_PX**2)).mean()),
+        "largest_px_by_radial": [
+            {"from": a, "to": b, "orbits": int(use.sum()), "largest_px": float(miss[use].max()) if use.any() else None}
+            for a, b in bands
+            for use in [(radial >= a) & (radial < b)]
+        ],
     }
 
 
 def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
     """Everything added after the predictions were tested."""
     headings = [(kernel, d, h) for d in (33.0, 36.3) for h in (0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)]
-    sides = list(itertools.product((-1.0, 1.0), (-1.0, 1.0), (-1.0, 1.0), (-0.99, 0.99)))
+    sides = list(itertools.product((-1.0, 1.0), repeat=4))
     halves = [tuple(x / 2 for x in side) for side in sides]
-    points = [(kernel, name, unit, False) for name in BOXES for unit in (*sides, *halves)]
+    points = [(kernel, name, unit, name == "ccd3") for name in BOXES for unit in (*sides, *halves)]
+    # One edge of each box, from inside to the bound limit.
+    edge = [(kernel, "ccd4", (-1.0, 1.0, -1.0, x), False) for x in (-0.9, -0.95, -0.98, -0.99, -0.995, -0.999, -1.0)]
+    # An admitted orbit of the CCD 3 family on three limits at once; it lies between the points of the grid below.
+    edge += [(kernel, "ccd3", (-0.57, 1.0, -1.0, x), True) for x in (-0.9, -0.98, -0.99, -1.0)]
+    even = 2 * qmc.Halton(4, scramble=False).random(SAMPLE + 1)[1:] - 1
+    sample = [(kernel, name, tuple(map(float, unit)), name == "ccd3") for name in BOXES for unit in even]
     fine, coarse = tuple(np.linspace(-1, 1, 9)), (-1.0, -0.5, 0.0, 0.5, 1.0)
     grid = [
         (kernel, "ccd3", tuple(map(float, unit)), True)
-        for unit in itertools.product(fine, coarse, coarse, (-0.99, -0.5, 0.0, 0.5, 0.99))
+        for unit in itertools.product(fine, coarse, coarse, (-1.0, -0.99, -0.5, 0.0, 0.5, 0.99, 1.0))
     ]
     bound = [x for x in parallel.ordered_map(corner_task, grid, min_items=2) if x is not None]
     admitted = sorted((x for x in bound if "best_member_px" in x), key=lambda x: -float(x["best_member_px"]))
+    drawn = [
+        x for x in parallel.ordered_map(corner_task, sample, min_items=2) if x is not None and "best_member_px" in x
+    ]
     bodies = Bodies(kernel)
     times, labels = epochs()
     state = start_states((bodies.at("earth", np.array([T0]))[0] - bodies.at("sun", np.array([T0]))[0])[0])[4]
@@ -542,6 +617,8 @@ def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
         "observer_and_sectors": variants(kernel, cache),
         "headings": parallel.ordered_map(heading_task, headings, min_items=2),
         "box_points": [x for x in parallel.ordered_map(corner_task, points, min_items=2) if x is not None],
+        "edges": parallel.ordered_map(corner_task, edge, min_items=2),
+        "even_sample": {name: spread([x for x in drawn if x["family"] == name]) for name in BOXES},
         "ccd3_grid": {"points": len(grid), "bound": len(bound), "admitted": len(admitted), "worst": admitted[:12]},
         "light_time_px": by_sector(angle_px(still, light), labels),
     }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -30,10 +31,21 @@ def test_every_retained_solver_agrees_with_the_exact_orbit() -> None:
     require(max(pm.solver_task(state).values()) < 1e-3, "max(pm.solver_task(state).values()) < 1e-3")
 
 
-def test_the_integrator_is_the_package_and_never_the_helper_of_the_same_name() -> None:
+@pytest.mark.parametrize("helper_first", [False, True])
+def test_the_integrator_is_the_package_and_never_the_helper_of_the_same_name(
+    helper_first: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    helper = str(pm.ROOT / "gororoba_quantum")
+    monkeypatch.syspath_prepend(helper)
+    # Recorded first, so that later tests find sys.modules as it was.
+    monkeypatch.setitem(sys.modules, "rebound", pm)
+    del sys.modules["rebound"]
+    if helper_first:
+        require(not hasattr(importlib.import_module("rebound"), "Simulation"), "the helper is not first on the path")
     try:
         module = pm.integrator()
-    except ImportError:
+    except ModuleNotFoundError as error:
+        require(error.name == "rebound", f"a module other than REBOUND is missing: {error.name}")
         pytest.skip("REBOUND is not installed")
     require(hasattr(module, "Simulation"), "hasattr(module, 'Simulation')")
 
@@ -55,8 +67,15 @@ def test_the_record_holds_the_predictions() -> None:
     require(max(row["sun_control_au"] for row in record["models"]) < 1e-4, "the integrated Sun leaves DE440s")
     grid = record["exploratory"]["ccd3_grid"]
     require(grid["admitted"] > 400, "the admission rule leaves too few orbits to test")
-    require(all(x["orbit_from_center_s19_px"] <= 1 for x in grid["worst"]), "an orbit outside the family is counted")
-    require(0.3 < grid["worst"][0]["best_member_px"] < 0.5, "the CCD 3 family no longer covers its admitted orbits")
-    corner = max(x["best_member_px"] for x in record["exploratory"]["box_points"] if x["family"] == "ccd4")
-    require(0.5 < corner < 1, "the worst corner of the CCD 4 box has moved")
+    for name in ("orbit_from_center_s19_px", "member_from_center_s19_px"):
+        require(all(x[name] <= 1 + 1e-6 for x in grid["worst"]), f"{name}: a track outside the family is counted")
+    require(all(row["fit_bound"] for row in record["models"]), "a fit left the bound family")
+    # Nearly all of each box is matched, and one edge at the inward escape limit is not.
+    for name, sample in record["exploratory"]["even_sample"].items():
+        require(sample["orbits"] > 1000 and sample["largest_px"] < 0.5, f"{name}: the even sample has moved")
+    edges = record["exploratory"]["edges"]
+    limit = {x["family"]: x["best_member_px"] for x in edges if x["unit"][3] == -1}
+    inside = [x["best_member_px"] for x in edges if x["unit"][3] == -0.9]
+    require(limit["ccd4"] > 2 and limit["ccd3"] > 1.5, "the failure at the escape limit is gone")
+    require(max(inside) < 0.25, "the edge fails inside the limit too")
     require(record["ephemeris_arcsec_at_30_au"] < 0.01, "record['ephemeris_arcsec_at_30_au'] < 0.01")
