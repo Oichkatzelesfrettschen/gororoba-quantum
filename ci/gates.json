@@ -9937,6 +9937,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/second_sector_search_read.py report --check",
+      "name": "core-tess-second-sector-search",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/sector-45/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/second_sector_leads.py report --check",
+      "name": "core-tess-second-sector-leads",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/sector-45/leads.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_tail.py read --check",
       "name": "core-tess-ztf-second-stage-tail",
       "seconds": 1,

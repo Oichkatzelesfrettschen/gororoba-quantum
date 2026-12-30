@@ -107,7 +107,7 @@ vendor alone.
 
 ## Pre-commit hooks
 
-`.pre-commit-config.yaml` lists the hooks. Install them once per clone with `pre-commit install --allow-missing-config`:
+`.pre-commit-config.yaml` lists the hooks. Run `pre-commit install --allow-missing-config` once per clone, and again for a new hook type:
 the hook lives in `.git/hooks` and every worktree shares it, including a branch cut before the config existed.
 trufflehog finds credentials and never paths, so `ci/local_path_guard.py` carries the rule that personal home-directory
 paths and the Claude scratch root stay out of commits. The unmarked test `tests/ci/test_local_path_guard.py` runs the
