@@ -48,8 +48,8 @@ sector 19. No other catalogued body does.
 - **A forward peak above R without a catalogued body:** column 323, row 169, score 7.434, 77.8 au, both orbits over their
   bars, B 0.28. Chance gives 0.16 to 0.36 reversed peaks as high on this CCD, by the length of the tail that is fitted.
   That count takes reversed peaks to stand for forward ones, and the highest forward places lie somewhat nearer
-  bright stars than the reversed do (12.3 against 19.2 px, 20 places each). The path passes 1.8 px from a star of
-  G 8.9, as 22 percent of a sample of 200 other forward peaks do. XV50 has its peak 101 px away, and the two paths stay 87 px
+  bright stars than the reversed do (12.3 against 19.2 px, 20 places each). The path passes 1.3 px from a star of
+  G 8.9 (1.6 px in the bins that count), as 22 percent of a sample of 200 other forward peaks do. XV50 has its peak 101 px away, and the two paths stay 87 px
   or more apart, far beyond the 11 px of the filter.
 - **Sector 19 speaks against that peak and does not settle it.** It links to none of the 250 highest peaks of either list
   there. [All places its orbits allow](../one-sector-set/RESULT.md) cover 1.2 percent of CCD 4 and hold no peak above 5.35,
@@ -60,7 +60,7 @@ sector 19. No other catalogued body does.
   list, link 2, 4 and 7 pairs, so one such pair is what chance makes. The first peak is place ccd4-029 of the
   [ZTF stacks](../ztf-second-stage-results.md), which show nothing on its track: S 6.374, 0.54 sd under the mean of 80 null
   cells. [A second stack along the orbits that join the two peaks](../ztf-linked-pair/RESULT.md) shows no source either,
-  where 64 of 64 planted bodies of r 21.8 and 63 of 64 of r 22.2 pass its bar.
+  where 62 of 64 planted bodies of r 21.8 and 59 of 64 of r 22.2 pass its bar.
   2003 UP292, with the same score on the same CCD, has V 21.9 in sector 19, which is r 21.4 to 21.7 for an assumed
   V - r of 0.2 to 0.5. At 0.56 arcsec a day the pair does not link, chi-square 7.4, but neither does Chaos.
 
