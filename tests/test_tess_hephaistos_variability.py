@@ -58,19 +58,63 @@ def test_dip_reads_below_every_control_at_30_minutes() -> None:
     _require(row["flare_pairs"] == 0, row)
 
 
+def test_bright_sky_star_leaves_the_plane_fit() -> None:
+    script = _script()
+    t, flux = _cutout(16.0, 30.0)
+    row = script.measure_cube(t, flux + _source(3, 0, 500.0), 5.0, 5.0)
+    _require(95 < row["flux_e_s"] < 105, row)
+
+
+def test_bright_control_leaves_the_dip_and_periodogram_maxima() -> None:
+    script = _script()
+    t, flux = _cutout(16.0, 30.0)
+    wave = np.sin(2 * np.pi * t / 8)[:, None, None]
+    flux[(t >= 4.0) & (t < 4.25)] -= _source(5, 5, 40.0)
+    # A control brighter than the star, with a deeper dip and a stronger signal.
+    flux += _source(9, 9, 300.0) + wave * _source(9, 9, 10.0)
+    flux[(t >= 12.0) & (t < 12.25)] -= _source(9, 9, 100.0)
+    # A weak signal on a faint control, which stays in the periodogram maximum.
+    flux += wave * _source(1, 9, 2.0)
+    row = script.measure_cube(t, flux, 5.0, 5.0)
+    _require(row["eligible_controls"] == 7, row)
+    _require(row["dip_sigma"] < row["control_dip_min"], row)
+    _require(row["control_dip_min"] > -10, row)
+    _require(0.2 < row["control_ls_power_max"] < 0.8, row)
+
+
+def test_periodogram_keeps_a_5_day_signal_that_the_running_median_follows() -> None:
+    script = _script()
+    t, flux = _cutout(16.0, 30.0)
+    flux += np.sin(2 * np.pi * t / 5)[:, None, None] * _source(5, 5, 10.0)
+    row = script.measure_cube(t, flux, 5.0, 5.0)
+    _require(abs(row["ls_period_d"] - 5) < 0.2, row)
+    _require(row["ls_power"] > 0.9, row)
+    _require(row["ls_power"] > row["control_ls_power_max"], row)
+
+
+def test_flare_on_a_control_cadence_reads_as_shared() -> None:
+    script = _script()
+    t, flux = _cutout(4.0, 200 / 60)
+    flare = int(np.searchsorted(t, 1.0))
+    flux[flare : flare + 6] += _source(5, 5, 60.0) + _source(1, 1, 60.0)
+    row = script.measure_cube(t, flux, 5.0, 5.0)
+    _require(row["flare_pairs_shared"] == 5, row)
+    _require(row["flare_pairs_unexplained"] == 0, row)
+
+
 def test_flare_and_moving_source_are_told_apart_at_200_seconds() -> None:
     script = _script()
-    t, flux = _cutout(12.0, 200 / 60)
-    flare = int(np.searchsorted(t, 3.0))
+    t, flux = _cutout(4.0, 200 / 60)
+    flare = int(np.searchsorted(t, 1.0))
     flux[flare : flare + 6] += _source(5, 5, 60.0)
     flare_row = script.measure_cube(t, flux, 5.0, 5.0)
     _require(flare_row["flare_pairs_unexplained"] == 5, flare_row)
     _require(flare_row["flare_pairs_moving"] == 0, flare_row)
 
     # One pixel per hour along the row of the star, on the target for part of the crossing.
-    crossing = np.flatnonzero((t >= 6.0) & (t < 6.0 + 8 / 24))
+    crossing = np.flatnonzero((t >= 2.5) & (t < 2.5 + 8 / 24))
     for n in crossing:
-        flux[n] += _source(1.0 + (t[n] - 6.0) * 24, 5, 60.0)
+        flux[n] += _source(1.0 + (t[n] - 2.5) * 24, 5, 60.0)
     row = script.measure_cube(t, flux, 5.0, 5.0)
     _require(row["flare_pairs_moving"] > 10, row)
     _require(row["flare_pairs_unexplained"] == 5, row)

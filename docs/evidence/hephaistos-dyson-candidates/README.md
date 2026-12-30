@@ -66,7 +66,8 @@ Korn2026 built eleanor light curves and found no significant periodicity. TESScu
 106-109 for F and sector 72 for I, after that analysis.
 
 Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `planefit`; inputs by sha256 in
-[tess-inputs.tsv](tess-inputs.tsv)):
+[tess-inputs.tsv](tess-inputs.tsv) for the first pass and [tess-inputs-planefit.tsv](tess-inputs-planefit.tsv) for the
+plane fit):
 
 1. 11 x 11 TESScut cutouts. `tess.astrometry.propagate_catalog_positions` places the Gaia DR3 position at each
    sector's median epoch, the propagation that Ren2026 applies to the AllWISE epoch.
@@ -75,8 +76,8 @@ Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `planefit`; input
 3. Up to eight 3 x 3 control apertures 4 px from the star. The dip and periodogram maxima and the noise floor take
    the controls fainter than the target; the flare test takes all of them.
 4. 2 h medians with a 26 h running median; the most negative 6 h mean in residual sigma; Lomb-Scargle from 0.1 to
-   13 d with the Baluev false-alarm probability; flare pairs, two cadences in a row above 5 sigma of a 12 h running
-   median, classed as moving, shared or unexplained.
+   13 d on the 2 h medians, ahead of the running median, with the Baluev false-alarm probability; flare pairs, two
+   cadences in a row above 5 sigma of a 12 h running median, classed as moving, shared or unexplained.
 
 [M] Results ([tess-variability-planefit.tsv](tess-variability-planefit.tsv)):
 
@@ -85,15 +86,20 @@ Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `planefit`; input
   One flare pair is unexplained (sector 98). The plane raises the 2 h rms of sector 5 from 0.74 to 2.26 percent.
 - I: 2 h fractional rms 0.98 to 2.10 percent. The flare pairs are two shared (sector 8), one moving (sector 45), one
   shared (sector 46) and 64 moving (sector 72).
-- Periodogram: no sector has a peak that is above every eligible control, below 12.5 d and under a false-alarm
-  probability of 1e-3. The peaks of I sectors 8 (0.093 against 0.079) and 46 (0.171 against 0.156) are above every
-  eligible control; both sit at the 13 d edge, and sector 8 has a false-alarm probability of 1.5e-2.
+- Periodogram (highest peak of each sector): no sector has a peak that is above every eligible control, below 12.5 d
+  and under a false-alarm probability of 1e-3. The peaks of I sectors 8 (0.093 against 0.079) and 46 (0.171 against 0.156) are above every
+  eligible control; both sit at the 13 d edge. Sector 46's (false-alarm probability 1.9e-9) is excluded by the 12.5 d
+  cutoff alone. Sector 8's has a false-alarm probability of 1.5e-2, and its flank stays above the control maximum down
+  to 12.35 d (0.083 against 0.079, false-alarm probability 0.048).
 - Dips: the deepest 6 h target excursion is deeper, in its own sigma, than that of every eligible control in F
   sector 98 (-82.9 against -74.7), I sector 8 (-4.7 against -3.3) and I sector 46 (-164.5 against -101.1).
 - Limits, where the target stays inside its controls: a 6 h dip deeper than the worst control excursion is absent
   above 2.3 to 6.3 percent in F sectors 32 and 106-109 and above 20.3 percent in sector 5; above 4.8 percent (I,
   sector 45), 7.0 percent (sector 35) and 47 percent (sector 72). The 26 h running median removes dips of about
   13 h and longer.
+
+[tess-diagnostics.tsv](tess-diagnostics.tsv) (`diagnose`, the same cutouts) holds the flare-pair counts, the powers
+below 12.5 d, the dip windows and the sector 45 cadence fluxes quoted here.
 
 The first pass ([tess-variability.tsv](tess-variability.tsv), `measure`) subtracted a flat sky median, took windows
 in samples and compared flare pairs by sector totals. Of its 58 pairs of I in sector 72, 57 follow a source that
@@ -104,10 +110,20 @@ per pixel against a sector median of 187. Over the eleven cadences to TJD 2539.2
 64 moving pairs of sector 72 lie at TJD 3271.524-3271.670, during the crossing. Its statement on periodogram
 peaks omitted I sector 8, 0.064 against a control maximum of 0.062 at a false-alarm probability of 0.35.
 
-[I] TESS shows no rotation period of F or I beyond the controls. It does not support the wider reading of no flare
+Against the first pass, the second pass's sky model, windows and control cut lower the 6 h dip limit in nine of twelve
+sectors, raise it in F sector 5 (16 to 20 percent) and I sector 35 (2.6 to 7.0 percent), and leave I sector 46 without
+one (first pass 396 percent).
+
+[I] Between 0.1 and 13 d, TESS shows no rotation period of F or I that meets the periodogram criterion below. A period
+beyond 13 d is outside the search. It does not support the wider reading of no flare
 or dip beyond the controls: the predictions below count one flare pair and three dips against it, and the next
 section reads them. TESS cannot address a background galaxy: one TESS pixel is 21 arcsec, and an optical
 counterpart like G's (r = 24.2 AB) is below 0.1 percent of a G = 16 star in the TESS band.
+
+[M] Synthetic sensitivity check (`tests/test_tess_hephaistos_variability.py` fixture, 16 d, 10 percent semi-amplitude
+at 5 d): the periodogram returns 5.03 d at power 0.935 against a control maximum of 0.073. The 26 h running median
+cuts the same sinusoid's rms to 10 percent, so the 2 h rms, excess and dip columns see about a tenth of such variability
+while the periodogram sees all of it. A rotation signal counts only above the sector's control maximum, 0.05 to 0.75.
 
 ## Second pass: predictions
 
@@ -145,7 +161,8 @@ controls; the two readings differ in the sky model, the windows and the control 
 
 The following reading is exploratory: it was made after the run and changes no threshold.
 
-- F sector 98, TJD 3991.0-3991.3: the sky is 1060 to 1210 e/s per pixel, above the sector's 99th percentile (1040).
+- F sector 98, TJD 3991.0-3991.3: the sky is 1051 to 1218 e/s per pixel, reaching above the sector's 99th percentile
+  (1042).
   The plane-subtracted target stays below zero during the flare pair, and the two controls in the target's column
   fall by 172 and 184 e/s in the dip window. [I] Scattered light that a plane does not fit explains both.
 - I sector 46, TJD 2566.30: the excursion is 58 e/s on a star of 33 e/s, so it is not a dimming of the star. The sky
@@ -176,6 +193,8 @@ The following reading is exploratory: it was made after the run and changes no t
   any chain of bright pixels, so a flare under residual scattered light that spreads 3 px reads as moving.
 - A flare pair needs two cadences, so a flare inside one 30-minute cadence (sectors 5 and 8) is not counted.
 - TESScut writes the time of the request into each archive, so a second fetch has other digests than
-  [tess-inputs.tsv](tess-inputs.tsv). A fetch of 2026-12-30 gives the same [tess-variability.tsv](tess-variability.tsv), and
-  [tess-variability-planefit.tsv](tess-variability-planefit.tsv) comes from that fetch.
+  [tess-inputs.tsv](tess-inputs.tsv). The fetch of 2026-12-30 in [tess-inputs-planefit.tsv](tess-inputs-planefit.tsv)
+  reproduces [tess-variability.tsv](tess-variability.tsv) and
+  [tess-variability-planefit.tsv](tess-variability-planefit.tsv) byte for byte and yields
+  [tess-diagnostics.tsv](tess-diagnostics.tsv).
 - TESScut returned an additional entry labeled sector 1751 for I and J; it was not fetched.

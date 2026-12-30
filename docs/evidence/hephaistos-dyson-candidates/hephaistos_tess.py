@@ -4,6 +4,7 @@ Usage, from an empty working directory:
     python hephaistos_tess.py fetch      # TESScut 11 x 11 cutouts of F and I, sha256 to stdout
     python hephaistos_tess.py measure    # tess-variability.tsv rows to stdout from the cutouts in the cwd
     python hephaistos_tess.py planefit   # tess-variability-planefit.tsv rows: sky plane, windows in time
+    python hephaistos_tess.py diagnose   # tess-diagnostics.tsv rows: peaks, dip windows and flare pairs
     python hephaistos_tess.py rayleigh   # rayleigh-blind-radius.tsv rows to stdout
 
 Method and results: README.md in this directory.
@@ -91,6 +92,12 @@ def bin_series(t, v):
     return np.array(times), np.array(values)
 
 
+def first_pass_high(v):
+    """Cadences above 5 sigma of a running median over 181 samples."""
+    resid = v - median_filter(v, size=181, mode="nearest")
+    return resid > 5 * mad_sigma(resid)
+
+
 def series_stats(t, v):
     tb, vb = bin_series(t, v)
     resid = vb - median_filter(vb, size=13, mode="nearest")
@@ -100,8 +107,7 @@ def series_stats(t, v):
     freq, power = periodogram.autopower(minimum_frequency=1 / 13, maximum_frequency=10, samples_per_peak=10)
     k = int(np.argmax(power))
     fap = periodogram.false_alarm_probability(power[k], minimum_frequency=1 / 13, maximum_frequency=10)
-    cadence_resid = v - median_filter(v, size=181, mode="nearest")
-    high = cadence_resid > 5 * mad_sigma(cadence_resid)
+    high = first_pass_high(v)
     return {
         "median": float(np.median(vb)),
         "resid_sigma": float(sigma),
@@ -144,6 +150,11 @@ def apertures(shape, x, y):
     return centers, sky
 
 
+def flat_aperture(flux, background, ci, cj):
+    """3 x 3 sum less nine times the flat sky median."""
+    return np.nansum(flux[:, cj - 1 : cj + 2, ci - 1 : ci + 2], axis=(1, 2)) - 9 * background
+
+
 def measure_sector(item):
     cand, sector = item
     t, flux, x, y = load_cutout(cand, sector)
@@ -151,11 +162,8 @@ def measure_sector(item):
     centers, sky = apertures(flux.shape[1:], x, y)
     background = np.nanmedian(flux[:, sky], axis=1)
 
-    def aperture(ci, cj):
-        return np.nansum(flux[:, cj - 1 : cj + 2, ci - 1 : ci + 2], axis=(1, 2)) - 9 * background
-
-    target = series_stats(t, aperture(i0, j0))
-    controls = [series_stats(t, aperture(ci, cj)) for ci, cj in centers]
+    target = series_stats(t, flat_aperture(flux, background, i0, j0))
+    controls = [series_stats(t, flat_aperture(flux, background, ci, cj)) for ci, cj in centers]
     faint = [c["resid_sigma"] for c in controls if abs(c["median"]) < target["median"]]
     floor = float(np.median(faint)) if faint else float("nan")
     worst_dip = min(c["dip"] for c in controls)
@@ -229,11 +237,14 @@ def timed_stats(t, v):
     sigma = mad_sigma(resid)
     # Three 2 h bins inside 4 h; a bin beside a gap has no 6 h window.
     near = [resid[np.abs(tb - center) <= 2.1 / 24] for center in tb]
-    run = min(window.mean() for window in near if len(window) >= 3)
+    run, run_time = min((window.mean(), tb[n]) for n, window in enumerate(near) if len(window) >= 3)
     periodogram = LombScargle(tb, vb)
     freq, power = periodogram.autopower(minimum_frequency=1 / 13, maximum_frequency=10, samples_per_peak=10)
     k = int(np.argmax(power))
     fap = periodogram.false_alarm_probability(power[k], minimum_frequency=1 / 13, maximum_frequency=10)
+    # Highest power below 12.5 d, which the 13 d edge of the search range can outrank.
+    below = np.flatnonzero(freq > 1 / 12.5)
+    inner = below[np.argmax(power[below])]
     cadence_resid = vc - time_median(tc, vc, 6 / 24)
     high = np.zeros(len(t), dtype=bool)
     high[finite] = cadence_resid > 5 * mad_sigma(cadence_resid)
@@ -245,6 +256,13 @@ def timed_stats(t, v):
         "power": float(power[k]),
         "fap": float(fap),
         "high": high,
+        "dip_e_s": float(run),
+        "dip_time": float(run_time),
+        "inner_period": float(1 / freq[inner]),
+        "inner_power": float(power[inner]),
+        "inner_fap": float(
+            periodogram.false_alarm_probability(power[inner], minimum_frequency=1 / 13, maximum_frequency=10)
+        ),
     }
 
 
@@ -271,6 +289,19 @@ def is_moving(t, excess, bright, pair, i0, j0, adjacent):
     return bool(np.max(np.hypot(*(points[:, None] - points[None]).T)) >= 3)
 
 
+def bright_pixels(resid):
+    """Each pixel of resid less its time median, and the cadences above 5 of its own sigma."""
+    present = np.any(np.isfinite(resid), axis=0)
+    excess = np.zeros_like(resid)
+    excess[:, present] = resid[:, present] - np.nanmedian(resid[:, present], axis=0)
+    scale = np.full(present.shape, np.inf)
+    scale[present] = 1.4826 * np.nanmedian(
+        np.abs(excess[:, present] - np.nanmedian(excess[:, present], axis=0)), axis=0
+    )
+    excess = np.where(np.isfinite(excess), excess, 0.0)
+    return excess, excess > 5 * scale
+
+
 def measure_cube(t, flux, x, y):
     """Second-pass statistics of the star at pixel (x, y) against the control apertures."""
     i0, j0 = round(x), round(y)
@@ -284,16 +315,7 @@ def measure_cube(t, flux, x, y):
     controls = [stats(ci, cj) for ci, cj in centers]
     eligible = [c for c in controls if abs(c["median"]) < target["median"]]
 
-    present = np.any(np.isfinite(resid), axis=0)
-    excess = np.zeros_like(resid)
-    excess[:, present] = resid[:, present] - np.nanmedian(resid[:, present], axis=0)
-    scale = np.full(present.shape, np.inf)
-    scale[present] = 1.4826 * np.nanmedian(
-        np.abs(excess[:, present] - np.nanmedian(excess[:, present], axis=0)), axis=0
-    )
-    excess = np.where(np.isfinite(excess), excess, 0.0)
-    bright = excess > 5 * scale
-
+    excess, bright = bright_pixels(resid)
     adjacent = np.diff(t) < 1.5 * np.median(np.diff(t))
     high = target["high"]
     counts = {"moving": 0, "shared": 0, "unexplained": 0}
@@ -341,6 +363,93 @@ def planefit_sector(item):
     return {"cand": item[0], "sector": item[1], **measure_cube(*load_cutout(*item))}
 
 
+def diagnose_sector(item):
+    """(cand, sector, quantity, value) rows behind the per-pair and per-cadence statements of README.md."""
+    cand, sector = item
+    t, flux, x, y = load_cutout(cand, sector)
+    i0, j0 = round(x), round(y)
+    centers, sky = apertures(flux.shape[1:], x, y)
+    background = np.nanmedian(flux[:, sky], axis=1)
+    resid = sky_plane_residual(flux, sky)
+
+    def series(ci, cj):
+        return np.sum(resid[:, cj - 1 : cj + 2, ci - 1 : ci + 2], axis=(1, 2))
+
+    target = timed_stats(t, series(i0, j0))
+    controls = [timed_stats(t, series(ci, cj)) for ci, cj in centers]
+    eligible = [c for c in controls if abs(c["median"]) < target["median"]]
+    rows = []
+
+    def add(quantity, value, digits=1):
+        rows.append((cand, sector, quantity, f"{value:.{digits}f}"))
+
+    add("below_12.5d_period_d", target["inner_period"], 3)
+    add("below_12.5d_power", target["inner_power"], 3)
+    rows.append((cand, sector, "below_12.5d_fap", f"{target['inner_fap']:.1e}"))
+    add("control_power_max", max(c["power"] for c in eligible), 3)
+    add("dip_tjd", target["dip_time"], 3)
+    add("dip_6h_mean_e_s", target["dip_e_s"])
+    add("star_e_s", target["median"])
+    window = np.abs(t - target["dip_time"]) <= 3 / 24
+    add("dip_window_sky", np.median(background[window]))
+    add("sector_sky_p99", np.percentile(background, 99))
+    gap = np.flatnonzero(np.diff(t) > 0.3)
+    edges = np.r_[t[0], t[gap], t[gap + 1], t[-1]]
+    add("dip_edge_distance_d", np.min(np.abs(edges - target["dip_time"])), 3)
+    for ci, cj in centers:
+        v = series(ci, cj)
+        add(f"dip_window_shift_control_{ci - i0:+d}_{cj - j0:+d}", np.median(v[window]) - np.median(v))
+
+    excess, bright = bright_pixels(resid)
+    adjacent = np.diff(t) < 1.5 * np.median(np.diff(t))
+    high = target["high"]
+    plane = np.flatnonzero(high[1:] & high[:-1] & adjacent)
+    moving = [n for n in plane if is_moving(t, excess, bright, (n, n + 1), i0, j0, adjacent)]
+    for n in plane:
+        if len(plane) <= 6:
+            add(f"plane_pair_{n}_tjd", t[n], 4)
+            add(f"plane_pair_{n}_moving", n in moving, 0)
+            add(f"plane_pair_{n}_target_max_e_s", series(i0, j0)[n : n + 2].max())
+    if len(moving):
+        add("plane_moving_first_tjd", t[moving[0]], 4)
+        add("plane_moving_last_tjd", t[moving[-1]], 4)
+
+    flat = flat_aperture(flux, background, i0, j0)
+    flat_high = first_pass_high(flat)
+    first = np.flatnonzero(flat_high[1:] & flat_high[:-1])
+    add("first_pass_pairs", len(first), 0)
+    add("first_pass_pairs_moving", sum(is_moving(t, excess, bright, (n, n + 1), i0, j0, adjacent) for n in first), 0)
+    if (cand, sector) == ("I", 45):
+        cadences = np.unique(np.r_[first, first + 1])
+        add("first_pass_cadences", len(cadences), 0)
+        add("first_pass_first_tjd", t[cadences[0]], 3)
+        add("first_pass_last_tjd", t[cadences[-1]], 3)
+        add("first_pass_sky_min", background[cadences].min())
+        add("first_pass_sky_max", background[cadences].max())
+        add("sector_sky_median", np.median(background))
+        eleven = slice(cadences[0], cadences[0] + 11)
+        add("eleven_cadence_last_tjd", t[eleven][-1], 3)
+        for name, (ci, cj) in [("target", (i0, j0))] + [
+            (f"control_{a - i0:+d}_{b - j0:+d}", (a, b)) for a, b in centers
+        ]:
+            v = flat_aperture(flux, background, ci, cj)
+            add(f"sector_median_{name}", np.median(v))
+            add(f"eleven_median_{name}", np.median(v[eleven]))
+    if (cand, sector) == ("F", 98):
+        inside = (t >= 3991.0) & (t <= 3991.3)
+        add("tjd_3991.0_3991.3_sky_min", background[inside].min())
+        add("tjd_3991.0_3991.3_sky_max", background[inside].max())
+    return rows
+
+
+def diagnose():
+    items = [(cand, sector) for cand in CANDIDATES for sector in SECTORS[cand]]
+    print("cand\tsector\tquantity\tvalue")
+    for rows in parallel.ordered_map(diagnose_sector, items, min_items=1):
+        for row in rows:
+            print("\t".join(str(v) for v in row))
+
+
 def measure(sector_row=measure_sector):
     items = [(cand, sector) for cand in CANDIDATES for sector in SECTORS[cand]]
     rows = parallel.ordered_map(sector_row, items, min_items=1)
@@ -364,6 +473,6 @@ def rayleigh():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    steps = {"fetch": fetch, "measure": measure, "planefit": planefit, "rayleigh": rayleigh}
+    steps = {"fetch": fetch, "measure": measure, "planefit": planefit, "diagnose": diagnose, "rayleigh": rayleigh}
     parser.add_argument("step", choices=tuple(steps))
     steps[parser.parse_args().step]()
