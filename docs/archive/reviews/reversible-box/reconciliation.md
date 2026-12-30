@@ -71,7 +71,15 @@ Both readers read 5d242198a on [one brief](brief-second-pass.md) and answered "f
 | P7 | The expression is the likelihood at a trial depth, and the cited search finds a minimum | Survives. Fixed: both reworded, with the maximized value A^2/(2 I) |
 | P8 | The text points to a schedule that it does not give | Survives. Fixed: it says so, and marks the wide-dip remark as untested |
 
-Of 29 single-change mutants on abc208499514, 27 fail and two pass; both passing ones move the cutoff inside the equivalent range.
+Of 29 single-change mutants written for this pass and run on abc208499514, 27 fail and two pass; both passing ones move the cutoff inside the
+equivalent range.
+
+The Advisor confirmed every row above and asked for two changes.
+
+| Id | Ruling | Disposition |
+|---|---|---|
+| B1 | The record states the 15-qubit circuit as a result, while only the unseeded compile below supports it | Fixed in e687d2588108: labeled exploratory, with a link |
+| B2 | A shortened bank loop still passes, and the other surviving mutants of the readers have no disposition | Fixed in e687d2588108: the program asserts 522 banks. Boundary for the rest: a confidence of 0.0105 gives the same trial counts, the input bounds only guard banks written in the file, and a looser tolerance passes on correct values by construction |
 
 ## Exploratory compile against the retained Heron snapshot
 
