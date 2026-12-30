@@ -8,6 +8,7 @@
  "bar": 6.7545,
  "control": 9.6738,
  "target": 5.0534,
+ "target_coverage": 0.9411764705882353,
  "null_cells_at_or_above_target": 76,
  "tail_probability": 1.0,
  "recovered": {

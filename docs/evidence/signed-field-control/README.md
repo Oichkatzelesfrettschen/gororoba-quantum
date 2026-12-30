@@ -171,15 +171,15 @@ the three spectra had been seen, so an H-alpha verdict of "undecided" says littl
 
 | Galaxy | H-alpha and [N II] | [O III] | What the spectra show |
 | --- | --- | --- | --- |
-| 10213-6102 | no rotation (chi-square gain 0.3) | no line, gain 3.5 | the H-alpha of the maps is mostly night sky, see below |
-| 10215-6101 | undecided, the fit fails (3.8 per channel) | T by the rule, not used | the gas shines on one side; the axis follows the systemic velocity assumed |
-| 10217-1902 | undecided, the speed stops at 400 km/s | no rotation (gain 2.3) | a faint line without a direction |
+| 10213-6102 | no rotation (chi-square gain 0.9) | no line, gain 3.3 | the H-alpha of the maps is mostly night sky, see below |
+| 10215-6101 | undecided, the fit fails (3.9 per channel) | T by the rule, not used | the gas shines on one side; the axis follows the systemic velocity assumed |
+| 10217-1902 | no rotation (gain 8.1 where 25 is needed) | no rotation (gain 2.5) | a faint line without a direction |
 
 - **10213-6102: night sky in place of gas.** Its excess lies at 6973 and 6981 Å, where the noise is 1.4 and 1.7 times the usual, and is as strong in the outer spaxels as in the inner ones. At the wavelength of the stars' own H-alpha, 6987 to 6990 Å, neither shows an
   excess (`side-spectra-channels.json`). [O III] shows no line in any wedge. W-7 fails: 58 percent of its 148 spaxels lie on channels with raised noise, against 30 percent of the channels, less than the factor of two predicted. That count is a poor test, since the light of bright gas raises the noise as well, and three controls
   exceed the factor. The gas axis of the maps, 17 degrees, is no evidence of rotating gas.
 - **10215-6101: the T of [O III] is no measurement.** Nor would the T that H-alpha gives without the limit on chi-square. Gas on one side cannot separate its systemic velocity from its rotation. With the center held to 60, 100 or 600 km/s of the stars the axis reads 245, 220 or 115
-  degrees, and 320, 0 or 105 in H-alpha (`side-spectra-systemic.json`, exploratory). The two lines agree on 105 to 115 degrees only when the gas moves 180 to 320 km/s against the stars as a whole. The rule guards the end of the range for the speed and not for the center. W-9 fails by the letter.
+  degrees, and 320, 0 or 95 in H-alpha (`side-spectra-systemic.json`, exploratory). The two lines agree on 95 to 115 degrees only when the gas moves 180 to 340 km/s against the stars as a whole. The rule guards the end of the range for the speed and not for the center. W-9 fails by the letter. The error of a wedge now follows the noise of each channel, which changed no verdict and left the eight control axes within 13 degrees (W-10 and W-11 hold).
 - **Where the gas of 10215-6101 is bright it moves with the stars** (exploratory): -100 and -120 km/s in the wedges at 90 and 135 degrees, against -78 and -109 for the stars. In the wedge at 45 degrees it reads -220 in H-alpha and -280 in [O III], against +245 for the stars. That wedge is
   the place to look for a second stream.
 

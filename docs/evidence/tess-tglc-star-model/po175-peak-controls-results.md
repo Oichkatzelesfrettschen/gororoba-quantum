@@ -20,7 +20,7 @@ A body behind the peak moves with 2018 PO175 and stands at a fixed offset from i
 
 | Cell | Largest S |
 |---|---:|
-| the place of the peak | 5.05, below 76 of the 78 offset cells |
+| the place of the peak | 5.05, below 76 of the 78 offset cells; 94 percent of its places and nights are covered, as in the offset cells |
 | offset cells | median 5.57, largest 6.75 |
 | 2018 PO175 itself, in the same images | 9.67 |
 | 60 planted bodies of r 21.3 | median 13.8, 60 above the largest offset cell |
