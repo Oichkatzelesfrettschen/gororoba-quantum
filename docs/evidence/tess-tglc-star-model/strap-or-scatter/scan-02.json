@@ -27,6 +27,10 @@
  },
  "peak": {
   "center_column": 847.433,
+  "columns": [
+   843.487,
+   847.433
+  ],
   "score": 302.7
  },
  "positions": {

@@ -75,7 +75,7 @@ REMOVED, KEPT, QUIETER = 0.25, 0.9, 0.5
 # Columns from the first strap column of a group over which two scans are compared, and the least moves that put the
 # two groups apart.
 TWICE, LEAST_TRACKS = 2.0, 20
-UNDERSTATED, USUAL = 3.0, (0.9, 1.1)
+UNDERSTATED, USUAL, ABOVE = 3.0, (0.9, 1.1), 1.5
 BAND_COLUMNS, APART = np.arange(-4.0, 15.5), 20
 ALIKE, SLOPES = 0.9, (0.7, 1.3)
 
@@ -439,6 +439,9 @@ def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
         "SS-8": "holds" if low >= UNDERSTATED and USUAL[0] <= usual <= USUAL[1] else "fails",
         "error_ratio": [r(float(v)) for v in ratio[window]],
         "error_ratio_outside": r(usual),
+        "bins_above_outside": {
+            str(int(k) - start): r(float(ratio[k])) for k in np.flatnonzero(outside & (np.nan_to_num(ratio) > ABOVE))
+        },
         "weight_share": r(float(np.nanmedian(np.nansum(1 / variance[:, window], 1) / np.nansum(1 / variance, 1)))),
         "changed_by_mask": r(float(np.mean(masked[shared] != amplitude[:, window][shared]))),
         "window_score": [r(float(v)) for v in score],

@@ -2,42 +2,67 @@
  "RM-1": "holds",
  "RM-2": "holds",
  "RM-3": "holds",
+ "RM-4": "holds",
  "flux": 0.91,
  "passes": true,
  "remedies": {
   "columns": {
    "bias_left": -0.03118,
    "bins": 170,
+   "forward": 1.889,
    "offset_median": 0.521,
    "offset_scatter": 9.437,
+   "reverse": -20.94,
    "snr_kept": 0.9596,
    "source_flux_share": 0.9744,
+   "source_over_scatter": 1.588,
    "source_snr": 14.98
   },
   "drop": {
    "bias_left": 0.01293,
    "bins": 160,
+   "forward": 2.278,
    "offset_median": -0.216,
    "offset_scatter": 2.723,
+   "reverse": 2.142,
    "snr_kept": 0.9635,
    "source_flux_share": 1.0,
+   "source_over_scatter": 5.523,
    "source_snr": 15.04
   },
   "mask": {
    "bias_left": 0.8582,
    "bins": 152,
+   "forward": -3.255,
    "offset_median": -14.34,
    "offset_scatter": 10.78,
+   "reverse": -10.76,
    "snr_kept": 0.9865,
    "source_flux_share": 1.0,
+   "source_over_scatter": 1.429,
    "source_snr": 15.4
   },
   "none": {
    "bins": 170,
+   "forward": -3.983,
    "offset_median": -16.71,
    "offset_scatter": 12.13,
+   "reverse": -38.41,
    "source_flux_share": 1.0,
+   "source_over_scatter": 1.287,
    "source_snr": 15.61
+  },
+  "scaled": {
+   "bias_left": 0.00367,
+   "bins": 170,
+   "forward": 1.281,
+   "offset_median": -0.06132,
+   "offset_scatter": 1.648,
+   "reverse": -2.011,
+   "snr_kept": 0.8424,
+   "source_flux_share": 1.0,
+   "source_over_scatter": 7.982,
+   "source_snr": 13.15
   }
  },
  "screen": 3.0
