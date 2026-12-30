@@ -25,3 +25,16 @@ had been read by then; their split is arithmetic. A miscount of whole turns move
 | Dropped shots that come once, neighbor in 1 | zero within 3 errors at every coupler, since a decay grows with time | more than 3 errors |
 | Center phase of the dropped shots against the kept ones after 16 cz | neighbor in 0: as the kept, since they are misread. Neighbor in 1: no test, too few shots | a difference of more than 3 errors |
 | Whole turns at 151-138 | no count of whole turns brings a to zero in either state of 138 | one that does, within 3 errors |
+
+## Added on 2026-12-30: the order of the shots
+
+A reader of the next case asked whether the shot before leaves something behind that turns the center at the first gates. The raw shots of
+each circuit are kept in order, and no reading had used the order. The machine resets the qubits before each shot, and 20 us
+pass between shots.
+
+| Reading | Prediction, before it was computed | Counts against it |
+|---|---|---|
+| Center phase at 151-138 after 4 and after 16 cz, split by what 151 read in the shot before | the same within 3 errors of the difference | more, in both states of 138 |
+| The same, split by what any of the nine other qubits of the stars read in the shot before | no difference above 4 errors among all splits | one above |
+| The same, first half of the shots against the second | the same within 3 errors | more |
+| Length of the center in the two halves | the same within 3 errors | more |
