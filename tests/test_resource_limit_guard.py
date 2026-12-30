@@ -129,3 +129,9 @@ def test_the_guard_fails_the_module_that_changes_a_limit_at_import(tmp_path: Pat
     status, output = run_probe(tmp_path, LOWER + "\n\nlower()\n\n\ndef test_nothing() -> None:\n    pass\n")
     if status == 0 or "test_probe.py (collection) leaves changed resource limits" not in output:
         raise AssertionError(f"status {status}:\n{output}")
+
+
+def test_the_guard_keeps_the_import_error_of_that_module(tmp_path: Path) -> None:
+    status, output = run_probe(tmp_path, LOWER + '\n\nlower()\nraise ValueError("the import\'s own failure")\n')
+    if status == 0 or "the import's own failure" not in output or "leaves changed resource limits" not in output:
+        raise AssertionError(f"status {status}:\n{output}")

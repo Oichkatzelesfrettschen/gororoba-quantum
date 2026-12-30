@@ -171,8 +171,8 @@ def pytest_make_collect_report(
     report = yield
     message = _limit_change(f"{collector.nodeid} (collection)")
     if message is not None:
+        report.longrepr = f"{report.longrepr}\n{message}" if report.failed else message
         report.outcome = "failed"
-        report.longrepr = message
     return report
 
 
