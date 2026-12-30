@@ -68,6 +68,9 @@ def test_a_gate_that_tips_the_qubit_reads_one_gate() -> None:
         ("a swing of 0.3 rad in 2400 dt", "swings"),
         ("a swing of 0.3 rad in 60 dt", "swings"),
         ("the pulse before the first gate adds 0.5", "start"),
+        ("the pulse before the first gate adds 0.5, faded in 1000 dt", "start"),
+        ("a swing of 0.3 rad in 20 dt", "swings"),
+        ("the pulse behind the last gate adds 0.5", "end"),
         ("first gates 0.65, rested in 100 dt", "recovers"),
         ("a planted angle played at 0.8 of its size", "void"),
     ],
@@ -107,3 +110,41 @@ def test_the_sites_are_those_of_the_case() -> None:
 def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
     record = json.loads((ROOT / "docs/evidence/kingston-cz-growth/simulation.json").read_text(encoding="utf-8"))
     require(list(record["verdicts"]) == list(rule.CASES), str(sorted(set(record["verdicts"]) ^ set(rule.CASES))))
+
+
+def test_a_sign_behind_an_earlier_verdict_is_named() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    fault = rule.Fault(each=(0, 0, 0.04), start=(0.5, 100), swing=(0.3, 2400))
+    subject = rule.site(rule.drawn(fault, 20, draws), rule.LAYOUT)
+    require(rule.verdict(subject) == "swings", rule.verdict(subject))
+    require("a wait before the first gate counts" in rule.beside(subject), str(rule.beside(subject)))
+
+
+def test_two_states_that_turn_by_opposite_signs_do_not_agree() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    subject = rule.site(rule.drawn(rule.CASES["the pulse before the first gate adds 0.5"], 20, draws), rule.LAYOUT)
+    waited = subject["neighbor_in"]["1"]["wait_before_adds"]
+    subject["neighbor_in"]["1"]["wait_before_adds"] = {rest: -turn for rest, turn in waited.items()}
+    require(rule.verdict(subject) != "start", "opposite signs read as one effect")
+
+
+def test_a_coupler_that_remembers_the_shot_before_is_no_start() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    fault = rule.CASES["first gates 0.5, 0.7 kept, rested in 5000 dt, 0.3 missing from the shot before"]
+    read = {rule.verdict(rule.site(rule.drawn(fault, 20, draws), rule.LAYOUT)) for _ in range(5)}
+    require(read <= {"lasts", "open"}, str(read))
+
+
+@pytest.mark.parametrize("arm", [("after", rule.family.GAPPED, rule.family.TRAIL), ("lead", rule.family.GAPPED, 310)])
+def test_an_arm_without_a_direction_gives_no_verdict(arm: tuple[str, int, int]) -> None:
+    kind, count, rest = arm
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    counts = rule.drawn(rule.CASES["the pulse behind the last gate adds 0.5"], 20, draws)
+    require(rule.verdict(rule.site(counts, rule.LAYOUT)) == "end", "the arms as drawn")
+    index = np.arange(64)
+    for bit in (0, 1):
+        for axis in "xy":  # as many shots in 0 as in 1, for each reading of the other qubits
+            law = counts[rule.family.name_of(kind, bit, count, rest, axis)]
+            law[:] = (law + law[index ^ 1]) / 2
+    read = rule.verdict(rule.site(counts, rule.LAYOUT))
+    require(read == "void", read)
