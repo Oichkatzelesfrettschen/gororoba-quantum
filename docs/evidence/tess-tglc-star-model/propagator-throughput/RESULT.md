@@ -47,8 +47,9 @@ at a load of 17 ([corrected](kepler-worker-limit.json)) gives 680 for both again
 
 On a second machine (Ryzen 9 7945HX, RTX 4090 Laptop; [first](kepler-second-machine-first.json), [second](kepler-second-machine.json))
 the card gives 815 and 817 in double and 31,217 and 29,982 in single precision, with the same errors. CPU and card together give 23 and 24 percent more than the card,
-above the 15 percent of T5. That run took all 32 threads, not 6. The plain loop gives at most 86 there on 16 threads (last table), a tenth of the card, so
-the threads explain a part of the gain at most and the rest has another, unknown cause. The corrected run was not made on that machine, whose clock is held down (2026-12-30).
+above the 15 percent of T5. That run took all 32 threads, not 6. With the limit set in the worker
+the gain is 6 and 8 percent on 2026-12-30 ([first](kepler-second-machine-worker-limit-first.json), [second](kepler-second-machine-worker-limit.json)), where the rates of the
+parts allow 4. So the earlier gain rested on the threads beyond 6.
 
 **Tracks as a matrix product**, the form tensor cores take, with both axes in one row and a mean for each ([matrix.json](matrix.json))
 
@@ -67,7 +68,7 @@ bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a
 | T2 | fails in the first reading (4.6 times, where 5 were predicted) and holds in the second (6.1) |
 | T3 | holds: double 44 and 34 times Numba on 6 threads; single 38 and 35 times double, 0.0011 px |
 | T4 | holds: half precision is off by 0.27 px |
-| T5 | holds on the host it names: -21 percent with the 6 threads it asks for (one reading). The earlier runs, on all threads, gave -23 and +2 percent there and +23 and +24 on the second machine, and test another case |
+| T5 | holds on both machines with the 6 threads it asks for: -21 percent on the host it names (one reading), +6 and +8 on the second machine. The earlier runs, on all threads, gave -23 and +2 percent, and +23 and +24, and test another case |
 | T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 
 ## What the numbers say
@@ -138,7 +139,7 @@ of the plain Numba loop: against the vector form the card in double precision le
 - An earlier version of this page gave the cube 61 percent, from wall time at a load of 40 or more; the processor times above replace it.
 - The Numba half of the combined run was not checked for error, nor were the outputs at 1 and 12 threads. The solvers are checked against the retained function and
   not against the 40-digit solution; a reader compared the retained function with it on 12 orbits and found 2e-12 px.
-- On the second machine the combined run follows the warm single-precision run and the card alone runs cold, which may explain T5 there (hypothesis: a clock ramp).
+- In each combined run the card alone is timed cold and the pair after the warm single-precision run, which may add a few percent to the pair (hypothesis: a clock ramp).
 - The solver rates leave out the pixel map, the reading of images and the copy back from the card.
 - Ray-tracing cores were not run: OptiX has no Python binding in this environment, and the solver holds no ray intersection.
 - Numba and CuPy stand outside the pinned test environment of the repository, so no gate or replay may depend on them.

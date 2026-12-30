@@ -31,7 +31,7 @@ Pull request 1552, tier T3, read on 2026-12-30. Each finding was tested against 
 | No test runs the n-body path without REBOUND | Boundary: it needs the package; the test then skips by name |
 | Advisor: the coordinate rules of the sample were compared for the distance alone | Checked: offsets and radial limit of blind_s19_ccd3_cross_score.py follow the same formulas |
 | Advisor: the body named two equal runs without saying which | Fixed in the pull request body |
-| Codex: the processor half of the combined benchmark ran on all threads, not on 6 | Confirmed by a direct test (12 threads in the new thread after a limit of 6). Fixed after 93a24502b: limit set and checked in the worker, benchmark run again, T5 read anew; the second machine was not run again |
+| Codex: the processor half of the combined benchmark ran on all threads, not on 6 | Confirmed by a direct test (12 threads in the new thread after a limit of 6). Fixed after 93a24502b: limit set and checked in the worker, benchmark run again, T5 read anew. The second machine ran again on 2026-12-30 with 6 threads: +6 and +8 percent |
 | Misses of single sample orbits are not kept | Boundary: the summary and the 12 worst are kept; a run gives the rest |
 | Agreement of the solvers beyond the 15 states | Boundary: stated under Limits with the reader's larger values |
 | The integrated Sun drifts by 7.5e-5 au | Boundary: stated under Limits, 0.02 pixel |
