@@ -1,9 +1,9 @@
 """Every field of the raw files of the retained IBM jobs, and where the code names it.
 
 A path joins the keys; [] is an item of a list and * a name that a job chose, such as a register. The last columns
-count the lines that hold the last key in quotes, and give three, over the tracked Python files outside the tests and this
-directory that name a raw file of an IBM job. Of the circuits of a job the first is read. A line that names a key need
-not read it, and a key read as an attribute is missed. The columns are of the commit that the table was written at.
+count the lines that hold the last key in quotes, and give three, over the tracked Python files outside the tests and
+this directory that name a raw file of an IBM job. Of the circuits of a job the first is read. A line that names a key
+need not read it, and a key read as an attribute is missed. The columns are of the commit that the table was written at.
 
 Usage: "$PYTHON" docs/evidence/ibm-recorded-fields/fields.py
 """
