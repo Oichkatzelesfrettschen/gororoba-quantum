@@ -5,7 +5,7 @@ peak followed by a ZTF stack on its track, measures what the retained tables alr
 and names the checks that run on retained data before a fetch is asked for. Every number below is recomputed
 from a tracked table unless it is marked exploratory. Checks 1, 2, 3 and 5, the metadata pass and the stacks of 97
 places have run since: [results](ztf-second-stage-results.md). Those stacks refute the depth that metadata give for a
-single place (5 of 9 places within 0.2 mag, 7 predicted); every depth by the predictor below is an estimate from before.
+single place (5 of 9 places agree by the registered rule, 7 predicted); every depth by the predictor below is an estimate from before.
 
 ## Mechanism
 

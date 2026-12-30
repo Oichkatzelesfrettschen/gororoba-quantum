@@ -211,16 +211,18 @@ of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors fr
   - Nothing brighter than r 21.4 was injected. The stack drops pixels beyond 4 sigma in one image, so it loses the core
     of a body that single images show.
   - It says nothing of a place that is closed or out of reach, and a TESS peak that is noise gives the same reading.
-- **Crowded nights widen the null** (exploratory). The bar in S runs from 7.29 to 17.81 with a median of 8.60, since the null
-  cells of some places scatter more. At the 28 readable places with more than 20 images in one night the median sd is 0.70
-  and the largest 1.56; at the 65 others 0.30 and 0.57. All five places over 1.0 have 49 to 202 images in a night. One factor
-  a night, as the stack applies it, does not bring such a place down to the level of a quiet one. The depth
-  misses follow the same split: the three shallow places have at most 10 images a night, and ccd3-005 and ccd3-030, deeper than the metadata say,
-  52 and 56.
-  None of the five widest places took injections, so the deepest losses are not measured.
-- **Two null cells lie above the bar** (exploratory): 8.13 at ccd3-017, S 12.39 at (-288, -288) arcsec and coverage 0.64, and
+- **Crowded nights widen the null and do not make a place shallow** (exploratory; from `places-nulls.tsv.gz`,
+  `places-bodies.tsv` and `fullest_night` of the depth tables, script not retained). The bar in S runs from 7.29 to 17.81
+  with a median of 8.60, since the null cells of some places scatter more. At the 28 readable places with more than 20
+  images in one night the median sd is 0.70 and the largest 1.56; at the 65 others 0.30 and 0.57. All five places over 1.0
+  have 49 to 202 images in a night. Yet of the nine places with injections, three of the four crowded ones (ccd3-005, ccd3-030
+  and ccd3-047, 52 to 56 images) pass 72 to 97 percent of the bodies of r 22.2, and the five quiet ones 0 to 38. The fourth, ccd4-044
+  with 144, passes none and agrees with its metadata. The quiet places lie between 0.29 mag brighter than the
+  metadata say and 0.04 fainter. Whether a crowded night gives less depth than its count of images promises is not
+  measured, and none of the five widest places took injections.
+- **Two null cells lie above the bar** (exploratory, from `places-nulls.tsv.gz`): 8.13 at ccd3-017, S 12.39 at (-288, -288) arcsec and coverage 0.64, and
   7.11 at ccd3-001, S 7.79. A third, at 6.58, is the bar. Their cause is not known; a star's residual or a real body off the track could do it.
-  They raise the bar and cannot make a target pass. Without the four highest cells the bar would lie near 5, still
+  They raise the bar and cannot make a target pass. Without the four highest cells the bar would lie at 4.8, still
   above every target.
 - **The second stage gains no candidate here.** Lowering the TESS threshold to 6.0 admitted 119 places, 99 of them in
   reach. One of the two stacked before is the body of CCD 3 that TESS had already found above its own bar.

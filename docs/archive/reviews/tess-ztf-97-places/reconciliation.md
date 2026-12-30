@@ -31,6 +31,18 @@ values: 7,319 null cells, bar 6.58, highest target 3.40, none of 93 over the bar
 | Two sentences of the design lean on the predictor | Survives: reworded |
 | The count of null cells is that of 93 places | Survives: reworded in the report |
 | An answer that drips bytes has no limit in all | Boundary: said beside the constant. No such answer was seen in 34,880 files |
-| An absent PSF file goes uncounted | Refuted for this store: the three absent PSF files belong to the three absent cutouts |
+| An absent PSF file goes uncounted | Boundary: the manifest of the store, which is not tracked, holds 17,443 PSF rows, and its three absent ones belong to the three absent cutouts |
 | 28 and 65 are of the readable places; 84 leaves out the closed ones | Survives: reworded |
 | Bodies were never injected on the sky of a target | Survives: listed as open |
+
+## Last reviewer
+
+Ruling: proceed after fixes. Every disposition above stands, with the PSF row changed from refuted to a boundary. The prediction
+was applied as written, and the exclusion follows as bounded.
+
+| Finding | Disposition |
+|---|---|
+| The paragraph on crowded nights read the depth misses one way: crowded places are the deeper ones in the injections, and ccd4-044 and ccd3-047 went unnamed | Survives: rewritten, with the exception of ccd4-044 |
+| Exploratory figures name no source; "near 5" is 4.8 | Survives: tables named, number corrected |
+| "5 of 9 within 0.2 mag" overstates two that agree by the rule for a half beyond 22.2 | Survives: reworded in the design |
+| The pull-request text predates both rounds, and the checks at the final head are not shown | Survives: text renewed and checks rerun after the last edit |
