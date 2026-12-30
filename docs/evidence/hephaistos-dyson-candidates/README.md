@@ -99,6 +99,34 @@ Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `measure`; inputs
 galaxy: one TESS pixel is 21 arcsec, and an optical counterpart like G's (r = 24.2 AB) is below 0.1 percent of a
 G = 16 star in the TESS band.
 
+## Second pass: predictions
+
+Written 2026-12-30, before the second pass reads a cutout. The second pass changes the method of the table above and
+writes a new table. The first table and its command stay.
+
+- Sky: a plane in pixel coordinates replaces the flat median. Each cadence fits it to the sky pixels of the first
+  pass, without the pixels whose time median lies more than 5 MAD-scaled deviations above the sky median. The fit
+  drops residuals beyond 3 such deviations once and repeats.
+- Apertures: a cadence with a missing pixel in an aperture leaves that aperture's series.
+- Windows: the 26 h running median of the 2 h bins, the 6 h dip window (three bins inside 4 h) and a 12 h running
+  median for single cadences are spans of time.
+- Flare pairs: two cadences in a row above 5 sigma. A pair is moving when a source above 5 pixel sigma, followed from
+  the target aperture in steps of at most 1.5 px within 6 h, reaches 3 px between two of its positions. A pair that
+  is not moving is shared when a control aperture is above its own 5 sigma on either cadence. The rest are
+  unexplained.
+- Controls: an aperture at least as bright as the target leaves the dip and periodogram maxima and the noise floor.
+  Every control stays in the shared-pair test. A dip depth limit above 1 reads "no limit".
+
+The present conclusion is no rotation, flare or dip of F or I beyond the controls. Any of these counts against it:
+
+- an unexplained flare pair in any sector;
+- a 6 h dip of the target deeper, in its own sigma, than that of every control left in the maxima;
+- a periodogram peak above every such control, below 12.5 d, with a false-alarm probability under 1e-3.
+
+A sector with no control left supports no dip or rotation statement. Known before this run: the first table; the
+brightest pixel of I moves across the cutout during the pairs of sector 72; a background gradient follows the data gap
+before the pairs of sector 45; and a trial plane fit gives depth limits near 4 percent for I in sectors 8 and 45.
+
 ## Falsifiers and next measurement
 
 - A background galaxy within a few arcsec of F or I predicts a second MIRI source and a galaxy spectrum, as for D
