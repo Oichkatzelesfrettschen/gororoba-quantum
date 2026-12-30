@@ -10,8 +10,8 @@ function sign(n, a, b) {
   return (b === h ? -1 : 1) * sign(h,b-h,a-h);
 }
 
-function run(q) {
-  const d = ({9:2,25:2,49:3})[q] ?? 0, p = d ? Math.sqrt(q) : q;
+function run({q,plane}) {
+  const d = ({9:2,25:2,49:3,121:2,169:2,289:3})[q] ?? 0, p = d ? Math.sqrt(q) : q;
   const list = (n,f) => Array.from({length:n}, (_,i) => f(i));
   const F = list(q,i=>i), hi = x=>Math.floor(x/p);
   const table = f=>F.map(x=>F.map(y=>f(x%p,hi(x),y%p,hi(y))));
@@ -23,25 +23,64 @@ function run(q) {
   const e = chi(p-1);
   check.equal(e,d || p%4===1 ? 1 : -1);
 
-  function rank(u,v) {
-    const z = [0,...u,0,0,0,0,0,...v,0,0,0,0];
+  function rank(z) {
+    const size=z.length;
     const rows = [];
-    for(let a=1;a<16;a++) {
-      const row = list(15,i=>{
+    for(let a=1;a<size;a++) {
+      const row = list(size-1,i=>{
         const b=i+1, k=a^b;
-        return sign(16,k,b)>0 ? z[k] : neg[z[k]];
+        return sign(size,k,b)>0 ? z[k] : neg[z[k]];
       });
-      for(let j=0;j<15;j++) {
+      for(let j=0;j<size-1;j++) {
         const t=row[j];
         if(!t) continue;
         if(!rows[j]) {
           rows[j]=row.map(x=>M[x][inv[t]]);
           break;
         }
-        for(let k=j;k<15;k++) row[k]=A[row[k]][M[neg[t]][rows[j][k]]];
+        for(let k=j;k<size-1;k++) row[k]=A[row[k]][M[neg[t]][rows[j][k]]];
       }
     }
     return rows.filter(Boolean).length;
+  }
+
+  if(plane) {
+    const add=(...xs)=>xs.reduce((r,x)=>A[r][x],0);
+    const scale=(k,x)=>M[(k%p+p)%p][x];
+    const C=k=>scale(k,1);
+    const quart=a=>scale(-2,add(sq[sq[a]],scale(4,sq[a]),C(5)));
+    let smooth=0, elliptic=1, affine=0, eligible=0, off=0;
+    const transverse=[13,29,43,47].includes(q);
+    for(const x of F) {
+      if(sq[x]===C(-2)) smooth++;
+      const rhs=add(M[x][sq[x]],sq[x],scale(-6,x),C(4));
+      for(const y of F) {
+        if(sq[y]===rhs) elliptic++;
+        if(sq[y]===quart(x)) smooth++;
+        const U=add(sq[x],1), V=add(sq[y],1), Q=add(U,V,1);
+        const G=add(sq[Q],scale(-4,add(M[U][V],neg[sq[y]])));
+        const a=add(x,neg[y]), b=add(x,y), t=add(sq[a],C(2));
+        const w=add(M[t][b],neg[a]);
+        check.equal(add(sq[w],neg[quart(a)]),M[t][G]);
+        if(G) continue;
+        affine++;
+        if(t) check.equal(M[inv[t]][add(w,a)],b);
+        if(!transverse || !x || !Q) continue;
+        eligible++;
+        const z=[0,x,1,0,0,0,0,0,1,0,y,1,0,0,0,0];
+        check(rank(z)<14);
+        const padded=z.concat(Array(16).fill(0));
+        check(rank(padded)<30);
+        padded[16]=1;
+        if(rank(padded)===30) off++;
+      }
+    }
+    check.equal(smooth,elliptic);
+    check.equal(smooth-affine,2*(1+chi(C(-2))));
+    if(transverse) check(off>0);
+    const expected={3:6,9:12,289:320};
+    if(expected[q]) check.equal(smooth,expected[q]);
+    return [q,affine,smooth,elliptic,q+1-smooth,transverse?eligible:"-",transverse?off:"-"];
   }
 
   const index = (U,V,W)=>(U*q+V)*q+W;
@@ -55,7 +94,7 @@ function run(q) {
     for(const u of triples) for(const v of triples) {
       const U=dot(u,u), V=dot(v,v), W=dot(u,v);
       hist[index(U,V,W)]++;
-      if(U===V && W===0) counts[rank(u,v)]++;
+      if(U===V && W===0) counts[rank([0,...u,0,0,0,0,0,...v,0,0,0,0])]++;
     }
     const D=q*q+q*(q*q-1), N=(1+e)*(q*q-1);
     const target=Array(16).fill(0);
@@ -104,20 +143,31 @@ function run(q) {
 }
 
 if(isMainThread) {
-  const fields=[3,5,7,9,11,13,17,19,23,25,29,31,37,41,43,47,49];
+  check(process.argv.length===2 || (process.argv.length===3 && process.argv[2]==="plane"));
+  const plane=process.argv[2]==="plane";
+  const fields=plane ? [3,7,9,11,13,17,19,23,29,31,37,41,43,47,49,121,169,289] : [3,5,7,9,11,13,17,19,23,25,29,31,37,41,43,47,49];
   const start=q=>new Promise((resolve,reject)=>{
-    const w=new Worker(new URL(import.meta.url),{workerData:q});
+    const w=new Worker(new URL(import.meta.url),{workerData:{q,plane}});
     let result;
     w.on("message",s=>result=s);
     w.on("error",reject);
     w.on("exit",c=>c || !result ? reject(Error("missing field "+q)) : resolve(result));
   });
-  console.log("q Q G I union W8 ranks(0,6,8,10) mutant-minus-G");
+  console.log(plane ? "q affine smooth E trace eligible off" : "q Q G I union W8 ranks(0,6,8,10) mutant-minus-G");
+  const traces={};
   let detected=false;
   for(let i=0;i<fields.length;i+=2)
     for(const row of await Promise.all(fields.slice(i,i+2).map(start))) {
+      if(plane) {
+        const [q,,,,trace]=row;
+        traces[q]=trace;
+        const p=Math.sqrt(q);
+        if(Number.isInteger(p)) check.equal(trace,traces[p]**2-2*p);
+        console.log(row.join(" "));
+        continue;
+      }
       console.log(row);
       detected ||= !row.endsWith(" 0");
     }
-  check(detected);
+  if(!plane) check(detected);
 } else parentPort.postMessage(run(workerData));

@@ -1,0 +1,74 @@
+# A genus-one section of the quartic
+
+In the [original coordinates](../a5-zero-divisor-strata/README.md) put
+u=(x,h,0,…), μ=h and v=(0,y,h,0,…). Then W=hy and
+
+    G = (x²−y²)² + 2x²h² + 6y²h² + 5h⁴.
+
+At h=1 put a=x−y, b=x+y, t=a²+2. The equation is
+t b²−2ab+2a²+5=0. For w=tb−a we have
+w²+2(a⁴+4a²+5)=tG, with inverse b=(w+a)/t off t=0,
+x=(b+a)/2 and y=(b−a)/2. There is no line component at h=0
+or at either root of t. The double cover is geometrically irreducible
+and branched simply at four roots in characteristic different from
+2 and 5. Indeed the derivative is −8a(a²+2), and only a=0 in
+characteristic 5 gives a common root in odd characteristic.
+In characteristic two the polynomial vanishes identically.
+
+Riemann–Hurwitz gives genus one on normalization. For each root of t,
+the plane chart has one b whereas the cover has w=±a. In addition
+the cover has as many points over infinity as roots of s²=−2.
+Thus add 2(1+χ(−2)) to the affine plane count. Counting the two
+singular plane points at infinity instead would give a different answer.
+The cover has no real point, including at infinity, hence no rational
+point. The following curve is its Jacobian.
+
+## Identification over the rationals
+
+For coefficients (−2,0,−8,0,−10), [Fisher, §2, equations (1) and (2)](https://link.springer.com/article/10.1007/s40993-022-00376-z)
+gives I=12ae+c²=304 and J=72ace−2c³=−10496 (letters here denote
+quartic coefficients), discriminant 2^18·5. In the Jacobian equation
+Y₀²=X₀³−27IX₀−27J put X₀=4X, Y₀=8Y to obtain
+Y²=X³−513X+4428. Then X=9x+3 and Y=27y give
+
+    E: y²=x³+x²−6x+4.
+
+These rational changes are not used for reduction at 2 or 3.
+The last equation has discriminant 320, c₄=304 and j=438976/5.
+This is the known non-CM curve [160.a1](https://www.lmfdb.org/EllipticCurve/Q/160/a/1)
+of conductor 160 with [newform 160.2.a.a](https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/160/2/a/a/).
+The traces at 3, 7, 11, 13, 17 and 19 are −2, −2, −4, −6, 2 and 8
+as in its expansion. The H¹ of the normalized curve agrees with that
+of E since identification over an algebraic closure differs by translations,
+which act trivially on H¹. Its good local zeta numerator is 1−a_p T+pT².
+The trace at p² is a_p²−2p, distinct from the Hecke coefficient a_p²−p.
+
+## Persistence and its limit
+
+Use the [cofactor restriction](../stiefel-pfaffian-higher/README.md)
+with all new coordinates zero. The next cofactor is ±Q times the square
+of the preceding one. Starting at f₅=QG, induction gives
+
+    f_(5+k) restricted = ±Q^(2^(k+1)−1) G^(2^k).
+
+The reduced quartic component and its normalization therefore persist on
+this embedded plane in characteristic zero. This identifies no summand
+of the ambient cohomology and implies no automorphy for the tower.
+The [ambient point counts](gram.md) have zero residual after subtraction.
+
+## Exact replay
+
+Run `node gram.mjs plane | diff -u plane.txt -` here. The
+[table](plane.txt) tests the [predictions](plane-predictions.md).
+Each pair checks the completed square. The cover and minimal cubic are
+counted directly, including infinity. Quadratic extensions use roots
+of 2 at 3, 11 and 13, and of 3 at 7 and 17. All 18 counts agree,
+including the five square traces. Node 24.24.0 took 0.95 seconds locally.
+
+At h=1, xQ≠0 on G, rank below maximal in the skew block detects a
+vanishing cofactor since the maximal Pfaffians are ±z_j f_n and x≠0.
+The replay uses the [doubling signs](../../../gororoba_quantum/cd_core.py)
+on all 15 or 31 imaginary indices. Every eligible point has rank below
+14 then below 30 on padding. Setting z₁₆=1 restores rank 30 at 12/18,
+28/28, 36/40 and 44/48 points respectively at 13, 29, 43 and 47.
+A dash means no transverse test. Universal transverse persistence fails.

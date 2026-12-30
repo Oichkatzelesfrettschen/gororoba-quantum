@@ -125,3 +125,4 @@ The [Gram predictions](gram-predictions.md) extend these checks to a section of 
 The [proof and local zeta factors](gram.md) include the extension checks.
 
 The [plane predictions](plane-predictions.md) concern a separate genus-one section.
+See the [normalization and Jacobian](plane.md) and the [review brief and ledger proposals](../../archive/reviews/a5-gram-counts/record.md).
