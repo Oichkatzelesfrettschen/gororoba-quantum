@@ -1,7 +1,8 @@
 """Every field of the raw files of the retained IBM jobs, and where the code names it.
 
 A path joins the keys; [] is an item of a list and * a name that a job chose, such as a register. The last columns
-count the tracked Python lines outside the tests and this directory that hold the last key in quotes, and give three. A
+count the tracked Python lines outside the tests and this directory that hold the last key in quotes, and give three. A line
+in code for the machines of other providers does not count, and of the circuits of a job the first is read. A
 common key such as "value" is named in unrelated lines, a line that names a key need not read it, and a key read as an
 attribute is missed. The columns are of the commit that the table was written at.
 
@@ -25,6 +26,8 @@ import parallel  # noqa: E402
 
 LIVE = ROOT / "results/live"
 CODE = ("*.py", ":!tests", ":!docs/evidence/ibm-recorded-fields")
+# Code for the machines of other providers, which reads files of its own.
+OTHER = re.compile(r"iqm|(^|/)(qi|qd|oq)_|quandela|tuna|belenos|ascella|garnet|provider_")
 CHOSEN = {"registers", "files", "circuit_metadata", "sha256", "pubs", "members"}
 
 
@@ -62,7 +65,8 @@ def named_in(key: str) -> list[str]:
     done = subprocess.run(
         ["git", "grep", "-n", "-F", f'"{key}"', "--", *CODE], cwd=ROOT, capture_output=True, text=True
     )
-    return [":".join(line.split(":", 2)[:2]) for line in done.stdout.splitlines()]
+    hits = [":".join(line.split(":", 2)[:2]) for line in done.stdout.splitlines()]
+    return [hit for hit in hits if not OTHER.search(hit)]
 
 
 def main() -> int:
