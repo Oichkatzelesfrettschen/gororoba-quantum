@@ -485,3 +485,5 @@ population map cannot recover the association of exposure with the feature
 ranking. Swapping unequal exposures between two stars preserves their sum
 but changes the Poisson offsets paired to the two ranks. Fitting that map
 as if it described each target would leave the selection confounding intact.
+
+[Accelerated box search](box-prefix.md) checks a separate screening calculation.
