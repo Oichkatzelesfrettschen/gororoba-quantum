@@ -1,0 +1,97 @@
+"""Played against planned length of every retained IBM circuit.
+
+Planned is target_gate_lower_bound_dt of the run's record.json; played is circuit_duration of the machine's schedule.
+The two meet by the name of the pub: a run can hold several jobs, and as text pub_100 sorts before pub_11.
+
+Usage: "$PYTHON" docs/evidence/ibm-recorded-fields/played_timing.py [--check]
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import parallel  # noqa: E402
+
+LIVE = ROOT / "results/live"
+RECORD = HERE / "played-timing.json"
+
+
+def read(folder: str) -> dict[str, Any]:
+    """One job: how many circuits play how many dt longer than planned, and where the reset ends."""
+    path = LIVE / folder
+    record = path.parents[1] / "record.json"
+    planned = {}
+    if record.exists():
+        pubs = json.loads(record.read_text(encoding="utf-8")).get("execution_pubs") or []
+        planned = {pub["name"]: pub.get("target_gate_lower_bound_dt") for pub in pubs}
+    longer: Counter[int] = Counter()
+    resets: Counter[int] = Counter()
+    unpaired, backend = 0, ""
+    for file in path.glob("pub_*.json"):
+        pub = json.loads(file.read_text(encoding="utf-8"))
+        if pub["pub_name"].startswith("ibm_"):
+            backend = "_".join(pub["pub_name"].split("_")[:2])
+        timing = pub["metadata"]["compilation"]["scheduler_timing"]
+        plan = planned.get(pub["pub_name"])
+        if plan is None:
+            unpaired += 1
+            continue
+        longer[timing["circuit_duration"] - plan] += 1
+        rows = [line.split(",") for line in timing["timing"].splitlines()]
+        ends = [int(row[3]) + int(row[4]) for row in rows if row[1].startswith("INIT")]
+        if ends:
+            resets[max(ends)] += 1
+    return {
+        "job_folder": folder,
+        "backend": backend,
+        "circuits": sum(longer.values()) + unpaired,
+        "unpaired": unpaired,
+        "longer_than_planned_dt": {
+            "least": min(longer),
+            "usual": max(longer, key=lambda n: (longer[n], -n)),
+            "most": max(longer),
+        }
+        if longer
+        else None,
+        "reset_ends_dt": sorted(resets),
+    }
+
+
+def compute() -> dict[str, Any]:
+    folders = sorted({str(p.parent.relative_to(LIVE)) for p in LIVE.glob("*/raw/*/pub_*.json")})
+    jobs = list(parallel.ordered_map(read, folders, min_items=1))
+    paired = [job for job in jobs if job["longer_than_planned_dt"]]
+    usual = Counter((job["backend"], job["longer_than_planned_dt"]["usual"]) for job in paired)
+    even = [
+        job for job in paired if job["longer_than_planned_dt"]["most"] - job["longer_than_planned_dt"]["least"] <= 3
+    ]
+    return {
+        "schema": "ibm-played-timing-v1",
+        "job_folders": len(jobs),
+        "circuits": sum(job["circuits"] for job in jobs),
+        "circuits_without_a_plan": sum(job["unpaired"] for job in jobs),
+        "folders_with_one_excess_within_3_dt": len(even),
+        "folders_by_backend_and_usual_excess_dt": {f"{b} {n}": count for (b, n), count in sorted(usual.items())},
+        "jobs": jobs,
+    }
+
+
+def main() -> int:
+    text = json.dumps(compute(), indent=1) + "\n"
+    if "--check" in sys.argv[1:]:
+        same = RECORD.read_text(encoding="utf-8") == text
+        print(f"{RECORD.name}: {'recomputed' if same else 'differs'}")
+        return 0 if same else 1
+    RECORD.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
