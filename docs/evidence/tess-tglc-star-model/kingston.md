@@ -407,3 +407,31 @@ pairs with matched durations. Compare repeated independent jobs at two PUB count
 shots and duration fixed to estimate overhead and bound drift. Block separation must exceed
 a validated memory horizon. Verify the same conditions on the eventual job. Without that
 evidence neither the order nor the dependence needed for interpretation is established.
+
+## Separate within-shot case, prediction before the joint calculation
+
+Retire the drift question. On the same four sites as the seven-CZ archive, independently load
+the center and shifted Pi Mensae templates (positive and negative cosine), the orthogonal null
+and the aligned reference. Their classical signs are known from the first case. Use four cyclic
+placements to put every role on every edge. Read four selector bits together in one register.
+No subtraction across time. This case asks whether the joint signed outputs show large departures
+from factorization while the individual signs remain intelligible.
+
+Primary endpoint in each placement is empirical covariance of the positive and negative
+selector signs. Flag absolute covariance above 0.05. Also require center mean above 0.15,
+shift below −0.75, absolute null below 0.20 and reference above 0.75 in each placement.
+These are descriptive thresholds. Report all 16 cell counts per placement and the half-difference
+variance relative to separate independent reads. Keep failed rows. No population claim.
+
+Predict exact agreement with product state probabilities within 1e-9, sign recovery under the
+retained independent assignment channels, and no inherent variance reduction. Shared or
+anticorrelated flips can change covariance without changing marginals relative to independent
+flips of the same frequency. Test a selector swap and a channel erasing all information.
+Compare the earlier eight X/Y PUBs on the four stars using same-index bitstrings within each PUB.
+These older circuits supply only an alignment and magnitude check, not calibration of this load.
+
+Use the smallest of 256, 512, 1024 shots per placement giving a simultaneous 99 percent
+independent-shot Hoeffding half-width below 0.13 across 16 means. Require at most four PUBs,
+4096 shots, eight CZs per circuit, seven modeled seconds and 0.12 standard RU under stress.
+Reject a hardware recommendation if no additional identifiable endpoint survives or if readout
+identity and simultaneous timing cannot be checked. Live ceiling zero.
