@@ -48,7 +48,7 @@ at a load of 17 ([corrected](kepler-worker-limit.json)) gives 680 for both again
 On a second machine (Ryzen 9 7945HX, RTX 4090 Laptop; [first](kepler-second-machine-first.json), [second](kepler-second-machine.json))
 the card gives 815 and 817 in double and 31,217 and 29,982 in single precision, with the same errors. In four runs there the pair came out 6 to 24 percent above the card alone,
 with 32 threads (23 and 24) and with 6 (6 and 8, 2026-12-30: [first](kepler-second-machine-worker-limit-first.json), [second](kepler-second-machine-worker-limit.json)).
-The card holds 95.5 to 96.6 percent of the members, so a processor of any speed can add at most 3.6 to 4.7 percent. A reader found this, and the cause is the order of the rows.
+The card holds 95.5 to 96.6 percent of the members, so a processor of any speed can add at most 3.5 to 4.7 percent. A reader found this; the readings below, taken in turn, show no such gain.
 
 **Card alone and pair in turn**, 15 times each after the rows above, medians in milliseconds for 60,000 members
 
@@ -59,9 +59,10 @@ The card holds 95.5 to 96.6 percent of the members, so a processor of any speed 
 | First, 6, load 30 ([file](kepler-in-turn.json)) | 28.6 | 27.1 | 46.8 | -42 percent | 1.4 |
 | First, 12, load 43 ([file](kepler-in-turn-12-threads.json)) | 29.0 | 26.2 | 29.8 | -12 percent | 1.7 |
 
-On the second machine the card alone is 21 percent faster in turn than in its first timing, which accounts for the earlier gain but for 1 to 2 points; the rows of these runs show 22 percent again,
-with 6 threads as with 32. Its double-precision rate there is 989 million orbit epochs a second once warm, not 815. The clock of the card was not read, so a clock that rises under load is the
-likely reason and not a measured one. On the first machine, under load, the card waits for the processor part.
+On the second machine the first timing of the card alone takes 21 percent longer than a call in turn. That accounts for the gains of 23 and 24 percent but for 1 to 3 points. The runs with 6 and 8 percent
+took 27.7 and 27.3 ms for the pair, longer than the warm card alone, so there the pair was slow as well. In these runs the rows show 22 percent again,
+with 6 threads as with 32. Its double-precision rate there is 989 million orbit epochs a second once warm, not 815. The clock of the card was not read, so a clock that rises under load is a hypothesis; the order of the rows and the second
+buffer on the card are others that these files do not exclude. On the first machine, under load, the card waits for the processor part.
 
 **Tracks as a matrix product**, the form tensor cores take, with both axes in one row and a mean for each ([matrix.json](matrix.json))
 
@@ -83,7 +84,7 @@ bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a
 | T5 | holds in turn on both machines: -42 percent on the host it names and +1.3 on the second machine with 6 threads. The rows alone gave -23 to +2 and +6 to +24; the values above 15 come from the slow first timing of the card |
 | T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 | T7 | holds: +1.3 percent on the second machine (limit 4.5) and -42 percent on the first (limit 2.4) |
-| T8 | holds: +0.5 percent with 32 threads (limit 4.6), -12 percent with the first machine's 12 (limit 2.7) |
+| T8 | holds, and tests less than it says: the split follows the 6-thread rate in both runs, so 32 threads get the same small part and the bound cannot move. A split for 32 threads was not run: +0.5 percent with 32 threads (limit 4.6), -12 percent with the first machine's 12 (limit 2.7) |
 | T9 | holds: the card alone is 21 percent faster in turn, where 2 were asked |
 
 ## What the numbers say
@@ -144,8 +145,8 @@ constants row, 7.5 times the plain loop in all. By thread count, median of 7, er
 | 16 | - | - | 84, 85, 86 | 359, 349, 344 |
 
 Readings: [first](under-load-compiled-first.json), [second](under-load-compiled.json), [second machine, third run](under-load-compiled-second-machine.json); the other two runs of the
-second machine are not retained. The vector form on 16 threads reaches 0.35 to 0.36 of the warm double-precision rate of the card there (989 million). T3 and T5 therefore speak
-of the plain Numba loop: against the vector form the card in double precision leads by about 2.8 times, and a combined run could gain up to about 36 percent (not run).
+second machine are not retained. The vector form on 16 threads reaches 0.35 of the warm double-precision rate of the card there (344 of 989 million, the retained run). T3 and T5 therefore speak
+of the plain Numba loop: against the vector form the card in double precision leads by about 2.9 times, and a combined run could gain up to about 35 percent (not run).
 
 ## Limits
 
@@ -154,7 +155,7 @@ of the plain Numba loop: against the vector form the card in double precision le
 - An earlier version of this page gave the cube 61 percent, from wall time at a load of 40 or more; the processor times above replace it.
 - The Numba half of the combined run was not checked for error, nor were the outputs at 1 and 12 threads. The solvers are checked against the retained function and
   not against the 40-digit solution; a reader compared the retained function with it on 12 orbits and found 2e-12 px.
-- The rows time the card alone before the pair. On the second machine that first timing reads 21 percent low, so its CUDA rows in double precision are low by about that much; compare the pair with the readings in turn only.
+- The rows time the card alone before the pair. On the second machine that first timing takes 21 percent longer, so its CUDA rows in double precision are about 17 percent low; compare the pair with the readings in turn only.
 - The rates of the first machine were read under loads of 17 to 43 from other work.
 - The solver rates leave out the pixel map, the reading of images and the copy back from the card.
 - Ray-tracing cores were not run: OptiX has no Python binding in this environment, and the solver holds no ray intersection.
