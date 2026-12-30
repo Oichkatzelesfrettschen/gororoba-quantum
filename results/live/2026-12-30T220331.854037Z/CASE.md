@@ -101,7 +101,7 @@ opposite signs, parts that oppose each other, a linear and a quadratic drift of 
 ## Limits
 
 - One job, one calibration, two couplers.
-- A shift of the waits that fades within about 25 dt reads "pulses disturb", and one within the 8 dt of a pulse cannot be told from one of the gate.
+- A shift of the waits that fades within about 25 dt reads "pulses disturb" or "tips", and one within the 8 dt of a pulse cannot be told from one of the gate.
 - The rule names where the turn is made and no mechanism. Overlap of pulses and a coupler that settles both read "gates"; an exchange with a defect during the
   wait reads "waits".
 - A pulse on the center could stir the coupler. "early" and "late" undo such a kick at once, "flip" leaves it standing through the wait, so they do not bound it. A part of

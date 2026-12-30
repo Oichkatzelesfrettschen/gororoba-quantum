@@ -66,3 +66,15 @@ It found the identity, the model and the order of the checks sound, broke none o
 | Half of the pulse time goes to the gates only for an even turn | stated |
 | Division before the length check | fixed, as above |
 | "drifts" hides "tips", "tips" hides "pulses disturb" | stands: none of the three reads the parts |
+
+## Advisor, on fe18a00dd
+
+| Finding | Disposition |
+|---|---|
+| The four passes balance a drift only in their order, and the admission check compared names without it | fixed: the check compares the order; a test with two circuits swapped |
+| The analysis had never read a collected job of this family, the first with 1,024 shots and four copies | fixed: a test writes a job of four stars, each with its own fault, and reads it back |
+| The limit on a fast shift named "pulses disturb" alone | fixed |
+| Past charges ran up to a fifth over the estimate | the ceiling of 20 s stands beside the 13 s |
+
+No outside reader has seen what came after their reports: the four passes, the bounds of 0.2 along z and 0.3 for the drift, the order of the checks for lengths, and
+the five planted faults for which a withheld verdict counts as right.

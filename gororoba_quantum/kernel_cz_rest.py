@@ -179,7 +179,11 @@ def circuits() -> list[QuantumCircuit]:
 
 
 def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
-    return first.played_otherwise(record, compiled, design())
+    found = first.played_otherwise(record, compiled, design())
+    # The four passes balance a drift only in this order.
+    if [pub["components"][0]["member"] for pub in record["execution_pubs"]] != [c.name for c in design()]:
+        found.append("the circuits run in another order than the case")
+    return found
 
 
 def exposure_holds(args: Any) -> bool:

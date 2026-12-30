@@ -17,6 +17,7 @@ import kernel_cz_rest_rule as rule  # noqa: E402
 
 import kernel_cz_rest as family  # noqa: E402
 import kernel_echo_frames as earlier  # noqa: E402
+import law_encoding  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#976"
@@ -149,3 +150,50 @@ def test_the_vector_model_agrees_with_the_state_vector() -> None:
         want = float((law * (1 - 2 * (rule.INDEX & 1))).sum() / law.sum())
         length = float(np.hypot(seen[0], seen[1]))
         require(abs(seen["xy".index(name[-1])] / length - want) < 2e-3, f"{name}: {seen} for {want}")
+
+
+def test_the_check_refuses_another_order_of_the_circuits(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(family.first, "played_otherwise", lambda *_: [])
+    pubs = [{"components": [{"member": c.name}]} for c in family.design()]
+    require(family.compiled_failures({"execution_pubs": pubs}, []) == [], "the order of the case")
+    swapped = [*pubs[:9], pubs[10], pubs[9], *pubs[11:]]
+    require(len(family.compiled_failures({"execution_pubs": swapped}, [])) == 1, "two circuits in each other's place")
+
+
+def test_a_collected_run_is_read_from_its_files(tmp_path: Path) -> None:
+    """The four stars in another order than the case, each with its own fault, as live_run writes them."""
+    layouts: list[list[int]] = [
+        [53, 39, 54, 52, 33, 55],
+        [151, 150, 152, 138, 149, 153],
+        [67, 57, 68, 66, 47, 69],
+        [109, 108, 110, 118, 107, 111],
+    ]
+    faults = {
+        151: rule.CASES["waits, 0.58 and 0.29 rad"][0],
+        109: rule.CASES["gates, 0.31 rad in all, regained in 20 dt"][0],
+        53: rule.CASES["no rest counts"][0],
+        67: rule.CASES["the neighbor leaves 1 in 15 us, as at 66"][0],
+    }
+    draws = np.random.default_rng(qrng_seeds.resolve(SEED)[0])
+    sent = [rule.drawn(rule.laws_of(faults[layout[0]]), draws) for layout in layouts]
+    names = [c.name for c in family.design()]
+    measured = {n: [law_encoding.encode([round(v / family.SHOTS, 6) for v in one[n]]) for one in sent] for n in names}
+    ran = {"shots": family.SHOTS, "calibration": "t", "calibration_changed_during_shots": False}
+    head = {
+        "submission_complete": True,
+        "jobs_without_recorded_id": [],
+        "jobs": {"a": {}},
+        "pub_calibration": {"1": {}},
+    }
+    group = {"group": family.FAMILY, "job_id": "a", "measured": measured, "executed": dict.fromkeys(names, ran)}
+    record = {"groups": [{"replicas": [{"initial_layout": layout} for layout in layouts]}]}
+    (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
+    (tmp_path / "record.json").write_text(json.dumps(record), encoding="utf-8")
+    found = rule.analyze(tmp_path)
+    require(found["verdicts"] == {"151": "waits", "109": "gates, fast"}, str(found["verdicts"]))
+    require({s["center"]: s["verdict"] for s in found["sites"]}[53] == "nothing added", str(found["sites"][0]))
+    json.dumps(found, allow_nan=False)
+    group["executed"] = dict.fromkeys(names, ran | {"shots": 4096})
+    (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
+    with pytest.raises(ValueError, match="shots"):
+        rule.analyze(tmp_path)
