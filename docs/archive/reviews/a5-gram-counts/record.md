@@ -30,6 +30,13 @@ respective experiments. Earlier counts are retrospective. This file records no
 independent reader, hosted review or owner verdict. The draft remains
 open for those passes.
 
+## Replay environments
+
+The original replays ran under Node 24.24.0 and a second set under Node
+22.24.0. A sparse checkout needs docs/evidence/a5-kernel-attachments and
+docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map,
+which intersection.mjs and iso.mjs read.
+
 ## W8 exceptional component addendum
 
 Prediction f104a42 precedes these replays. The same reviewer and date
