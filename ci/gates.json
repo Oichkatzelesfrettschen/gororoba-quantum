@@ -4421,6 +4421,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/ibm-recorded-fields/played_timing.py --check",
+      "name": "core-ibm-played-timing",
+      "seconds": 30.0,
+      "replays": [
+        "docs/evidence/ibm-recorded-fields/played-timing.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_growth_rule.py results/live/2026-12-30T021736.623400Z --check results/live/2026-12-30T021736.623400Z/cz_growth.json",
       "name": "core-kernel-cz-growth-result",
       "seconds": 10.0,

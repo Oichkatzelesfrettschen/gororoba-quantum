@@ -1,0 +1,121 @@
+field	jobs	type	lines that name it	first three
+acquisition-index: files	37	dict	121	docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:82 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:108 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:115
+acquisition-index: files.*	37	str	121	docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:82 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:108 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:115
+acquisition-index: job_id	37	str	244	docs/evidence/ibm-fez-actor-pilot/analyze.py:139 gororoba_quantum/adjudicate.py:374 gororoba_quantum/adjudicate.py:679
+index: files	101	dict	121	docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:82 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:108 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:115
+index: files.*	101	str	121	docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:82 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:108 docs/evidence/a5-exceptional-fibers/working/distribute/make_kernel.py:115
+index: job_id	101	str	244	docs/evidence/ibm-fez-actor-pilot/analyze.py:139 gororoba_quantum/adjudicate.py:374 gororoba_quantum/adjudicate.py:679
+index: metrics	101	list	37	gororoba_quantum/adjudicate.py:296 gororoba_quantum/adjudicate.py:441 gororoba_quantum/kingston_series.py:416
+index: metrics[]	101	str	37	gororoba_quantum/adjudicate.py:296 gororoba_quantum/adjudicate.py:441 gororoba_quantum/kingston_series.py:416
+index: metrics_latest	100	str	19	gororoba_quantum/adjudicate.py:297 gororoba_quantum/kingston_series.py:649 gororoba_quantum/live_run.py:8828
+index: metrics_sha256	101	list	26	gororoba_quantum/adjudicate.py:298 gororoba_quantum/adjudicate.py:707 gororoba_quantum/kingston_series.py:414
+index: metrics_sha256[]	101	str	26	gororoba_quantum/adjudicate.py:298 gororoba_quantum/adjudicate.py:707 gororoba_quantum/kingston_series.py:414
+job_metrics: caller	101	str	2	gororoba_quantum/runtime_contracts.py:1290 gororoba_quantum/runtime_contracts.py:1296
+job_metrics: circuits_execution_time_ns	101	int	12	docs/evidence/hardware-residuals/ibm/common.py:182 gororoba_quantum/adjudicate.py:580 gororoba_quantum/adjudicate.py:585
+job_metrics: qiskit_version	101	str	0	
+job_metrics: timestamps	101	dict	18	docs/evidence/hardware-residuals/ibm/common.py:196 scripts/check_reconcile_qpu_inventory.py:35 scripts/check_reconcile_qpu_inventory.py:129
+job_metrics: timestamps.created	101	str	12	scripts/acquisition_decomposition.py:516 scripts/acquisition_decomposition.py:598 scripts/acquisition_decomposition.py:789
+job_metrics: timestamps.finished	101	str	17	gororoba_quantum/kingston_series.py:549 gororoba_quantum/kingston_series.py:734 scripts/acquisition_decomposition.py:790
+job_metrics: timestamps.running	101	str	17	docs/evidence/hardware-residuals/ibm/common.py:196 scripts/check_qi_platform_retention.py:954 scripts/check_qi_platform_retention.py:1016
+job_metrics: usage	101	dict	72	docs/evidence/provider-counter-audit/gate_model_counter_census.py:90 gororoba_quantum/adjudicate.py:579 gororoba_quantum/adjudicate.py:698
+job_metrics: usage.details	101	list	0	
+job_metrics: usage.details[]	101	dict	0	
+job_metrics: usage.details[].metric	101	dict	1	docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py:281
+job_metrics: usage.details[].metric.id	101	str	121	docs/evidence/a5-exceptional-fibers/replay/fiber_replay.py:99 docs/evidence/a5-exceptional-fibers/replay/fiber_replay.py:164 docs/evidence/a5-exceptional-fibers/replay/fiber_replay.py:172
+job_metrics: usage.details[].metric.value	101	int	49	docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:682 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1088 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1344
+job_metrics: usage.details[].unit	101	str	9	gororoba_quantum/measurement_sequence_scatter.py:430 scripts/atlas_coherent_families.py:200 scripts/atlas_coherent_families.py:201
+job_metrics: usage.details[].value	101	float	49	docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:682 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1088 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1344
+job_metrics: usage.qpu_charge_time_seconds	101	int	47	gororoba_quantum/adjudicate.py:579 gororoba_quantum/adjudicate.py:584 gororoba_quantum/adjudicate.py:698
+job_metrics: usage.status	101	str	281	docs/evidence/a5-exceptional-fibers/build_registry.py:171 docs/evidence/a5-exceptional-fibers/build_registry.py:314 docs/evidence/a5-exceptional-fibers/build_registry.py:320
+job_metrics: usage.unit	101	str	9	gororoba_quantum/measurement_sequence_scatter.py:430 scripts/atlas_coherent_families.py:200 scripts/atlas_coherent_families.py:201
+job_metrics: usage.value	101	float	49	docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:682 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1088 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1344
+projection: bits	3	list	47	docs/evidence/hardware-residuals/ibm/common.py:320 docs/evidence/ibm-fez-actor-pilot/analyze.py:64 gororoba_quantum/readout_actor_family.py:332
+projection: bits[]	3	dict	47	docs/evidence/hardware-residuals/ibm/common.py:320 docs/evidence/ibm-fez-actor-pilot/analyze.py:64 gororoba_quantum/readout_actor_family.py:332
+projection: bits[].index	3	int	33	docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:682 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1088 docs/evidence/a5-zero-divisor-strata/verify_strata_independent.py:1344
+projection: bits[].logical	3	int	4	docs/evidence/hardware-residuals/ibm/common.py:321 docs/evidence/ibm-fez-actor-pilot/analyze.py:65 gororoba_quantum/readout_actor_family.py:333
+projection: bits[].physical	3	int	7	docs/evidence/hardware-residuals/ibm/common.py:321 docs/evidence/ibm-fez-actor-pilot/analyze.py:65 gororoba_quantum/readout_actor_family.py:333
+projection: bits[].prepared	3	int	12	docs/evidence/hardware-residuals/ibm/common.py:323 docs/evidence/ibm-fez-actor-pilot/analyze.py:67 gororoba_quantum/readout_actor_family.py:333
+projection: bits[].register	3	str	11	docs/evidence/qi-null-rotation-scan-line-phase/scan_fits.py:32 gororoba_quantum/adjudicate.py:529 gororoba_quantum/readout_actor_family.py:333
+projection: condition	3	str	15	gororoba_quantum/evidence_workbench.py:445 gororoba_quantum/evidence_workbench.py:446 gororoba_quantum/evidence_workbench.py:466
+projection: groups	3	list	99	docs/evidence/a5-kernel-sign-decode/sign_decode.py:79 docs/evidence/a5-kernel-sign-decode/sign_decode.py:136 docs/evidence/a5-kernel-sign-decode/sign_decode.py:207
+projection: groups[]	3	list	99	docs/evidence/a5-kernel-sign-decode/sign_decode.py:79 docs/evidence/a5-kernel-sign-decode/sign_decode.py:136 docs/evidence/a5-kernel-sign-decode/sign_decode.py:207
+projection: groups[][]	3	int	99	docs/evidence/a5-kernel-sign-decode/sign_decode.py:79 docs/evidence/a5-kernel-sign-decode/sign_decode.py:136 docs/evidence/a5-kernel-sign-decode/sign_decode.py:207
+projection: pairs	3	list	39	docs/evidence/a5-kernel-sign-decode/sign_decode.py:352 docs/evidence/a5-kernel-sign-decode/sign_decode.py:415 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:315
+projection: pairs[]	3	list	39	docs/evidence/a5-kernel-sign-decode/sign_decode.py:352 docs/evidence/a5-kernel-sign-decode/sign_decode.py:415 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:315
+projection: pairs[][]	3	int	39	docs/evidence/a5-kernel-sign-decode/sign_decode.py:352 docs/evidence/a5-kernel-sign-decode/sign_decode.py:415 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:315
+projection: pub_index	3	int	54	docs/evidence/hardware-residuals/ibm/common.py:147 docs/evidence/hardware-residuals/ibm/common.py:172 docs/evidence/ibm-fez-actor-pilot/analyze.py:140
+projection: pub_name	3	str	78	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:116 docs/evidence/hardware-residuals/ibm/common.py:146 docs/evidence/hardware-residuals/ibm/common.py:173
+projection: registers	3	dict	98	docs/archive/reviews/das-mergus-checks/data/ibm.py:7 docs/evidence/a5-kernel-sign-decode/sign_decode.py:196 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:115
+projection: registers.*	3	int	98	docs/archive/reviews/das-mergus-checks/data/ibm.py:7 docs/evidence/a5-kernel-sign-decode/sign_decode.py:196 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:115
+projection: schema	3	str	171	docs/evidence/a5-exceptional-fibers/build_registry.py:387 docs/evidence/a5-exceptional-fibers/replay/fiber_replay.py:118 docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py:326
+pub: metadata	101	dict	47	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:121 docs/evidence/hardware-residuals/ibm/common.py:144 docs/evidence/hardware-residuals/ibm/common.py:167
+pub: metadata.circuit_metadata	101	dict	1	gororoba_quantum/kingston_series.py:444
+pub: metadata.compilation	101	dict	38	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:121 docs/evidence/hardware-residuals/ibm/common.py:144 docs/evidence/hardware-residuals/ibm/common.py:167
+pub: metadata.compilation.scheduler_timing	101	dict	45	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:121 docs/evidence/hardware-residuals/ibm/common.py:144 docs/evidence/hardware-residuals/ibm/common.py:167
+pub: metadata.compilation.scheduler_timing.circuit_duration	101	int	24	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:121 docs/evidence/hardware-residuals/ibm/common.py:149 docs/evidence/hardware-residuals/ibm/common.py:176
+pub: metadata.compilation.scheduler_timing.timing	101	str	43	docs/evidence/ibm-fez-actor-pilot/analyze.py:120 docs/evidence/kingston-cz-phase/shots.py:44 gororoba_quantum/adjudicate.py:453
+pub: metadata.num_randomizations	4	int	0	
+pub: pub_index	101	int	54	docs/evidence/hardware-residuals/ibm/common.py:147 docs/evidence/hardware-residuals/ibm/common.py:172 docs/evidence/ibm-fez-actor-pilot/analyze.py:140
+pub: pub_name	101	str	78	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:116 docs/evidence/hardware-residuals/ibm/common.py:146 docs/evidence/hardware-residuals/ibm/common.py:173
+pub: registers	101	dict	98	docs/archive/reviews/das-mergus-checks/data/ibm.py:7 docs/evidence/a5-kernel-sign-decode/sign_decode.py:196 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:115
+pub: registers.*	101	dict	98	docs/archive/reviews/das-mergus-checks/data/ibm.py:7 docs/evidence/a5-kernel-sign-decode/sign_decode.py:196 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:115
+pub: registers.*.bitstrings	101	list	78	docs/archive/reviews/das-mergus-checks/data/ibm.py:9 docs/archive/reviews/das-mergus-checks/data/ibm.py:12 docs/evidence/a5-kernel-sign-decode/sign_decode.py:197
+pub: registers.*.bitstrings[]	101	str	78	docs/archive/reviews/das-mergus-checks/data/ibm.py:9 docs/archive/reviews/das-mergus-checks/data/ibm.py:12 docs/evidence/a5-kernel-sign-decode/sign_decode.py:197
+pub: registers.*.num_bits	101	int	44	docs/archive/reviews/das-mergus-checks/data/ibm.py:12 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:117 docs/evidence/hardware-residuals/ibm/common.py:143
+pub: registers.*.num_shots	101	int	44	docs/archive/reviews/das-mergus-checks/data/ibm.py:8 docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:117 docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:129
+receipt: circuit_name	3	str	5	gororoba_quantum/readout_actor_family.py:748 scripts/readout_sparse_receipt.py:28 scripts/readout_sparse_receipt.py:179
+receipt: family	3	str	62	docs/evidence/a5-exceptional-fibers/scratch-runs/analysis/scratch_ranks.py:92 docs/evidence/a5-exceptional-fibers/scratch-runs/analysis/scratch_ranks.py:122 docs/evidence/a5-exceptional-fibers/scratch-runs/analysis/scratch_ranks.py:146
+receipt: job_id	3	str	244	docs/evidence/ibm-fez-actor-pilot/analyze.py:139 gororoba_quantum/adjudicate.py:374 gororoba_quantum/adjudicate.py:679
+receipt: manifest_sha256	3	str	5	gororoba_quantum/readout_actor_family.py:753 scripts/hypercomplex_campaign.py:149 scripts/readout_sparse_receipt.py:33
+receipt: pub_index	3	int	54	docs/evidence/hardware-residuals/ibm/common.py:147 docs/evidence/hardware-residuals/ibm/common.py:172 docs/evidence/ibm-fez-actor-pilot/analyze.py:140
+receipt: pub_name	3	str	78	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:116 docs/evidence/hardware-residuals/ibm/common.py:146 docs/evidence/hardware-residuals/ibm/common.py:173
+receipt: qpy_sha256	3	str	14	gororoba_quantum/kingston_series.py:319 gororoba_quantum/kingston_series.py:336 gororoba_quantum/kingston_series.py:497
+receipt: raw_index_sha256	3	str	3	gororoba_quantum/readout_actor_family.py:751 scripts/readout_sparse_receipt.py:31 scripts/readout_sparse_receipt.py:191
+receipt: raw_pub_filename	3	str	3	gororoba_quantum/readout_actor_family.py:749 scripts/readout_sparse_receipt.py:29 scripts/readout_sparse_receipt.py:187
+receipt: raw_pub_sha256	3	str	7	gororoba_quantum/correction_collection.py:101 gororoba_quantum/correction_collection.py:165 gororoba_quantum/correction_collection.py:191
+receipt: schema	3	str	171	docs/evidence/a5-exceptional-fibers/build_registry.py:387 docs/evidence/a5-exceptional-fibers/replay/fiber_replay.py:118 docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py:326
+result_metadata: executor	101	dict	23	docs/evidence/hardware-residuals/ibm/common.py:194 gororoba_quantum/adjudicate.py:276 gororoba_quantum/adjudicate.py:687
+result_metadata: executor.chunk_timing	101	list	23	docs/evidence/hardware-residuals/ibm/common.py:194 gororoba_quantum/adjudicate.py:276 gororoba_quantum/adjudicate.py:688
+result_metadata: executor.chunk_timing[]	101	dict	23	docs/evidence/hardware-residuals/ibm/common.py:194 gororoba_quantum/adjudicate.py:276 gororoba_quantum/adjudicate.py:688
+result_metadata: executor.chunk_timing[].parts	101	list	16	gororoba_quantum/adjudicate.py:282 gororoba_quantum/adjudicate.py:692 gororoba_quantum/adjudicate.py:854
+result_metadata: executor.chunk_timing[].parts[]	101	dict	16	gororoba_quantum/adjudicate.py:282 gororoba_quantum/adjudicate.py:692 gororoba_quantum/adjudicate.py:854
+result_metadata: executor.chunk_timing[].parts[].idx_item	101	int	16	gororoba_quantum/adjudicate.py:282 gororoba_quantum/adjudicate.py:692 gororoba_quantum/adjudicate.py:854
+result_metadata: executor.chunk_timing[].parts[].size	101	int	9	gororoba_quantum/adjudicate.py:692 gororoba_quantum/adjudicate.py:854 gororoba_quantum/adjudicate.py:859
+result_metadata: executor.chunk_timing[].start	101	str	54	ci/check_us_spelling.py:354 docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py:406 docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py:515
+result_metadata: executor.chunk_timing[].stop	101	str	48	gororoba_quantum/adjudicate.py:280 gororoba_quantum/adjudicate.py:691 gororoba_quantum/adjudicate.py:853
+result_metadata: options	101	dict	54	docs/evidence/a5-kernel-sign-decode/sign_decode.py:94 docs/evidence/a5-kernel-sign-decode/sign_decode.py:139 docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:104
+result_metadata: options.default_shots	101	int	11	docs/evidence/a5-kernel-sign-decode/sign_decode.py:94 gororoba_quantum/adjudicate.py:682 gororoba_quantum/live_run.py:5706
+result_metadata: options.dynamical_decoupling	101	dict	7	docs/evidence/a5-kernel-sign-decode/sign_decode.py:141 gororoba_quantum/kingston_series.py:278 scripts/gram_context_check.py:249
+result_metadata: options.dynamical_decoupling.enable	101	bool	7	docs/evidence/a5-kernel-sign-decode/sign_decode.py:141 gororoba_quantum/kingston_series.py:278 scripts/gram_context_check.py:249
+result_metadata: options.dynamical_decoupling.extra_slack_distribution	101	str	0	
+result_metadata: options.dynamical_decoupling.scheduling_method	101	str	0	
+result_metadata: options.dynamical_decoupling.sequence_type	101	str	0	
+result_metadata: options.dynamical_decoupling.skip_reset_qubits	101	bool	0	
+result_metadata: options.environment	101	dict	5	gororoba_quantum/kingston_series.py:279 gororoba_quantum/native_preflight.py:143 gororoba_quantum/native_preflight_contracts.py:100
+result_metadata: options.environment.image	101	NoneType	0	
+result_metadata: options.environment.job_tags	101	list	6	gororoba_quantum/kingston_series.py:279 gororoba_quantum/native_preflight.py:143 gororoba_quantum/native_preflight_contracts.py:100
+result_metadata: options.environment.job_tags[]	101	str	6	gororoba_quantum/kingston_series.py:279 gororoba_quantum/native_preflight.py:143 gororoba_quantum/native_preflight_contracts.py:100
+result_metadata: options.environment.log_level	101	str	0	
+result_metadata: options.environment.max_execution_time	101	NoneType	11	gororoba_quantum/kingston_series.py:273 gororoba_quantum/native_preflight.py:150 gororoba_quantum/native_preflight_contracts.py:102
+result_metadata: options.environment.private	101	bool	0	
+result_metadata: options.execution	101	dict	43	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:104 docs/evidence/hardware-residuals/ibm/common.py:163 gororoba_quantum/kingston_series.py:264
+result_metadata: options.execution.init_qubits	101	bool	9	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:134 gororoba_quantum/kingston_series.py:277 gororoba_quantum/kingston_series.py:373
+result_metadata: options.execution.meas_type	101	str	5	gororoba_quantum/kingston_series.py:270 scripts/gram_context_check.py:248 scripts/gram_echo_check.py:98
+result_metadata: options.execution.rep_delay	101	NoneType|float	30	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:136 docs/evidence/hardware-residuals/ibm/common.py:163 gororoba_quantum/kingston_series.py:276
+result_metadata: options.execution.scheduler_timing	101	bool	45	docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:121 docs/evidence/hardware-residuals/ibm/common.py:144 docs/evidence/hardware-residuals/ibm/common.py:167
+result_metadata: options.execution.stretch_values	101	bool	3	gororoba_quantum/kingston_series.py:275 gororoba_quantum/kingston_series.py:372 gororoba_quantum/runtime_contracts.py:1780
+result_metadata: options.experimental	101	dict	1	gororoba_quantum/kingston_series.py:375
+result_metadata: options.max_execution_time	101	NoneType|int	11	gororoba_quantum/kingston_series.py:273 gororoba_quantum/native_preflight.py:150 gororoba_quantum/native_preflight_contracts.py:102
+result_metadata: options.simulator	101	dict	6	scripts/a5_qpu_granular_audit.py:269 scripts/acquisition_decomposition.py:978 scripts/n21_exact_crosscheck.py:650
+result_metadata: options.simulator.angle_decimals	101	int	0	
+result_metadata: options.simulator.layer_noise_model	101	NoneType	0	
+result_metadata: options.simulator.seed_simulator	101	NoneType	8	gororoba_quantum/correction_case_contracts.py:104 gororoba_quantum/live_run.py:160 gororoba_quantum/live_run.py:3966
+result_metadata: options.simulator.warn_absent	101	bool	0	
+result_metadata: options.twirling	101	dict	14	docs/evidence/a5-kernel-sign-decode/sign_decode.py:140 gororoba_quantum/kingston_series.py:269 gororoba_quantum/kingston_series.py:271
+result_metadata: options.twirling.enable_gates	101	bool	9	docs/evidence/a5-kernel-sign-decode/sign_decode.py:140 gororoba_quantum/kingston_series.py:271 scripts/gram_context_check.py:250
+result_metadata: options.twirling.enable_measure	101	bool	8	gororoba_quantum/kingston_series.py:272 gororoba_quantum/live_run.py:7477 scripts/gram_context_check.py:250
+result_metadata: options.twirling.group	101	str	85	docs/evidence/a5-kernel-sign-decode/sign_decode.py:137 docs/evidence/hardware-residuals/ibm/a5_run_length.py:182 docs/evidence/hardware-residuals/ibm/a5_run_length.py:219
+result_metadata: options.twirling.num_randomizations	101	int|str	0	
+result_metadata: options.twirling.shots_per_randomization	101	int|str	0	
+result_metadata: options.twirling.strategy	101	str	3	gororoba_quantum/live_run.py:2364 gororoba_quantum/live_run.py:2704 gororoba_quantum/runtime_contracts.py:970
+result_metadata: shots	101	int	296	docs/evidence/hardware-residuals/ibm-lifetime/analyze.py:488 docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:129 docs/evidence/hardware-residuals/ibm-lifetime/inventory.py:135

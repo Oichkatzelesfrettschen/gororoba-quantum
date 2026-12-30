@@ -1,0 +1,1423 @@
+{
+ "schema": "ibm-played-timing-v1",
+ "job_folders": 101,
+ "circuits": 3442,
+ "circuits_without_a_plan": 26,
+ "folders_with_one_excess_within_3_dt": 76,
+ "folders_by_backend_and_usual_excess_dt": {
+  "ibm_fez 1717": 2,
+  "ibm_fez 1718": 9,
+  "ibm_fez 1722": 7,
+  "ibm_fez 1723": 1,
+  "ibm_fez 1724": 2,
+  "ibm_fez 1725": 1,
+  "ibm_kingston 2245": 46,
+  "ibm_kingston 2246": 11,
+  "ibm_kingston 2248": 3,
+  "ibm_kingston 2251": 1,
+  "ibm_kingston 2256": 1,
+  "ibm_kingston 2379": 2,
+  "ibm_kingston 2395": 1,
+  "ibm_kingston 2454": 1,
+  "ibm_kingston 2460": 1,
+  "ibm_kingston 2472": 1,
+  "ibm_kingston 2979": 1,
+  "ibm_kingston 3033": 2,
+  "ibm_marrakesh 2753": 1,
+  "ibm_marrakesh 4182": 2,
+  "ibm_marrakesh 4183": 1
+ },
+ "jobs": [
+  {
+   "job_folder": "2026-10-11T152922.787095Z/raw/db5qmqclf4us73c4e1ug",
+   "backend": "ibm_kingston",
+   "circuits": 6,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2395,
+    "usual": 2395,
+    "most": 3557
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-12T055624.091217Z/raw/db67fqsvf2bc73d0pk4g",
+   "backend": "ibm_kingston",
+   "circuits": 12,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2246,
+    "most": 2379
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-12T055624.091217Z/raw/db67frimb58s738bci4g",
+   "backend": "ibm_kingston",
+   "circuits": 4,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T020454.599853Z/raw/db6p55clf4us73c5nd9g",
+   "backend": "ibm_kingston",
+   "circuits": 4,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2379,
+    "usual": 2379,
+    "most": 2379
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T022433.333775Z/raw/db6pepklf4us73c5nqcg",
+   "backend": "ibm_kingston",
+   "circuits": 4,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2379,
+    "usual": 2379,
+    "most": 2379
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T025444.603480Z/raw/db6q2p2mb58s738c75gg",
+   "backend": "ibm_fez",
+   "circuits": 120,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1738
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T025444.603480Z/raw/db6q2rklf4us73c5oq90",
+   "backend": "ibm_fez",
+   "circuits": 26,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1738
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T032011.664435Z/raw/db6q9qo4qg6s73c57020",
+   "backend": "ibm_fez",
+   "circuits": 15,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1722
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T032011.664435Z/raw/db6q9rsvf2bc73d1kpug",
+   "backend": "ibm_fez",
+   "circuits": 21,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1724
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T080216.451663Z/raw/db6ub8svf2bc73d1rc50",
+   "backend": "ibm_fez",
+   "circuits": 2,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1724,
+    "usual": 1724,
+    "most": 1873
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T083417.634585Z/raw/db6uqdkvf2bc73d1sc80",
+   "backend": "ibm_fez",
+   "circuits": 8,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1724,
+    "most": 1874
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T201757.782152Z/raw/db794cmil99s73fnjlk0",
+   "backend": "ibm_fez",
+   "circuits": 16,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1722
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T201757.782152Z/raw/db794dor1c5c738k1a50",
+   "backend": "ibm_fez",
+   "circuits": 6,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1873
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-13T201757.782152Z/raw/db794hmr6oqs73871tbg",
+   "backend": "ibm_fez",
+   "circuits": 24,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1722,
+    "usual": 1722,
+    "most": 1722
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T030748.903241Z/raw/db847nur6oqs7388nen0",
+   "backend": "ibm_kingston",
+   "circuits": 5,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T030748.903241Z/raw/db847oiraffc73fbmfk0",
+   "backend": "ibm_kingston",
+   "circuits": 10,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T030903.235380Z/raw/db848h6r6oqs7388nfm0",
+   "backend": "ibm_kingston",
+   "circuits": 15,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T030903.235380Z/raw/db848hmil99s73fp99tg",
+   "backend": "ibm_kingston",
+   "circuits": 21,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T031229.371738Z/raw/db84dt6il99s73fp9gjg",
+   "backend": "ibm_kingston",
+   "circuits": 120,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T031229.371738Z/raw/db84dv2raffc73fbmnag",
+   "backend": "ibm_kingston",
+   "circuits": 26,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2246,
+    "most": 2247
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T070847.644554Z/raw/db87o48r1c5c738lu8jg",
+   "backend": "ibm_kingston",
+   "circuits": 7,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-15T070853.550532Z/raw/db87o8or1c5c738lu910",
+   "backend": "ibm_kingston",
+   "circuits": 14,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2246,
+    "most": 2247
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T083402.386701Z/raw/dba8huoc77vs7382f8mg",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T083403.945334Z/raw/dba8hsk24mrc73851uag",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T083404.226285Z/raw/dba8hnk24mrc73851u30",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T083404.414317Z/raw/dba8hr424mrc73851u8g",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T090603.530638Z/raw/dba8r7k24mrc738527d0",
+   "backend": "ibm_kingston",
+   "circuits": 2,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2251,
+    "usual": 2251,
+    "most": 2380
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T214519.655411Z/raw/dbajs3gc77vs7382ulhg",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-18T220218.089776Z/raw/dbak4pni0auc73925oc0",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-19T151959.226467Z/raw/dbb3auvi0auc7392sfs0",
+   "backend": "ibm_fez",
+   "circuits": 14,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1723,
+    "usual": 1725,
+    "most": 2276
+   },
+   "reset_ends_dt": [
+    877
+   ]
+  },
+  {
+   "job_folder": "2026-10-19T170620.832658Z/raw/dbb4se1gv2cc73e7pf40",
+   "backend": "ibm_fez",
+   "circuits": 12,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1867
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-10-19T231043.083602Z/raw/dbba739gv2cc73e81dg0",
+   "backend": "ibm_fez",
+   "circuits": 6,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1718
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-10-20T031212.175942Z/raw/dbbdog8c77vs73846ceg",
+   "backend": "ibm_fez",
+   "circuits": 14,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1718
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-10-21T043156.858484Z/raw/dbc40u8c77vs7385ee0g",
+   "backend": "ibm_marrakesh",
+   "circuits": 48,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2753,
+    "usual": 2753,
+    "most": 2756
+   },
+   "reset_ends_dt": [
+    1393
+   ]
+  },
+  {
+   "job_folder": "2026-10-21T064222.721454Z/raw/dbc5u19gv2cc73e9l340",
+   "backend": "ibm_fez",
+   "circuits": 48,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1717,
+    "usual": 1723,
+    "most": 1723
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-10-25T193443.839527Z/raw/dbf5kdom94ac738ssug0",
+   "backend": "ibm_kingston",
+   "circuits": 34,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2447
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-25T203822.040562Z/raw/dbf6hnvpc3tc739mrjlg",
+   "backend": "ibm_kingston",
+   "circuits": 19,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2454,
+    "usual": 2472,
+    "most": 2483
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-25T225332.266272Z/raw/dbf8h0fgdj9s73fn24eg",
+   "backend": "ibm_kingston",
+   "circuits": 24,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2454,
+    "usual": 2454,
+    "most": 3000
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-25T233207.284563Z/raw/dbf934fgdj9s73fn3blg",
+   "backend": "ibm_kingston",
+   "circuits": 18,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2454,
+    "usual": 2460,
+    "most": 2471
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T031010.724660Z/raw/dbfc9ufgdj9s73bbbabg",
+   "backend": "ibm_kingston",
+   "circuits": 6,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T045124.175747Z/raw/dbfdotnpc3tc739n8nm0",
+   "backend": "ibm_kingston",
+   "circuits": 98,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T190449.023973Z/raw/dbfq8nfsstms73fef260",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T190506.325237Z/raw/dbfq8sfpc3tc739o2o70",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T202817.431767Z/raw/dbfrg3fpc3tc739o4kag",
+   "backend": "ibm_kingston",
+   "circuits": 44,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T215611.599135Z/raw/dbfsq1pj4t8s73ab4760",
+   "backend": "ibm_kingston",
+   "circuits": 99,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-26T221707.355349Z/raw/dbft4b9j4t8s73ab4qig",
+   "backend": "ibm_kingston",
+   "circuits": 105,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T010741.272123Z/raw/dbfvivljm0ks73efhsm0",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T010917.104805Z/raw/dbfvjktrd2mc73ctl290",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T011025.944327Z/raw/dbfvk5drd2mc73ctl3hg",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T011140.821404Z/raw/dbfvkoljm0ks73efi0jg",
+   "backend": "ibm_kingston",
+   "circuits": 1,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T011538.241671Z/raw/dbfvntdrd2mc73ctlbo0",
+   "backend": "ibm_kingston",
+   "circuits": 99,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T013626.332783Z/raw/dbg0118iudkc73e3e100",
+   "backend": "ibm_kingston",
+   "circuits": 105,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T014354.701394Z/raw/dbg04idjm0ks73efj0j0",
+   "backend": "ibm_kingston",
+   "circuits": 26,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 285521
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T014422.881898Z/raw/dbg08t9j4t8s73abaghg",
+   "backend": "ibm_kingston",
+   "circuits": 88,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T160529.294491Z/raw/dbgcnpljm0ks73egc610",
+   "backend": "ibm_kingston",
+   "circuits": 44,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T160530.294787Z/raw/dbgcnp5rd2mc73cuf5p0",
+   "backend": "ibm_kingston",
+   "circuits": 44,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T160738.258133Z/raw/dbgcoptrd2mc73cuf88g",
+   "backend": "ibm_kingston",
+   "circuits": 44,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T173602.753176Z/raw/dbge2jpj4t8s73ac6fk0",
+   "backend": "ibm_kingston",
+   "circuits": 56,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T191953.122214Z/raw/dbgfiu1j4t8s73ac91f0",
+   "backend": "ibm_kingston",
+   "circuits": 55,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-27T204605.871056Z/raw/dbggr6giudkc73e4fijg",
+   "backend": "ibm_kingston",
+   "circuits": 3,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-28T000644.379196Z/raw/dbgjpg1q260s73bte67g",
+   "backend": "ibm_kingston",
+   "circuits": 44,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-10-29T191606.826758Z/raw/dbhpmuene4hc73bdcdbg",
+   "backend": "ibm_fez",
+   "circuits": 8,
+   "unpaired": 8,
+   "longer_than_planned_dt": null,
+   "reset_ends_dt": []
+  },
+  {
+   "job_folder": "2026-10-29T191606.826758Z/raw/dbhpmvene4hc73bdcdcg",
+   "backend": "ibm_fez",
+   "circuits": 8,
+   "unpaired": 8,
+   "longer_than_planned_dt": null,
+   "reset_ends_dt": []
+  },
+  {
+   "job_folder": "2026-10-29T191606.826758Z/raw/dbhpn042d77s739d75rg",
+   "backend": "ibm_fez",
+   "circuits": 8,
+   "unpaired": 8,
+   "longer_than_planned_dt": null,
+   "reset_ends_dt": []
+  },
+  {
+   "job_folder": "2026-10-29T231232.725730Z/raw/dbht5v42d77s739ddn30",
+   "backend": "ibm_fez",
+   "circuits": 6,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1717,
+    "usual": 1717,
+    "most": 1717
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-10-30T010826.175789Z/raw/dbhutsene4hc73bdm7j0",
+   "backend": "ibm_fez",
+   "circuits": 101,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1717,
+    "usual": 1717,
+    "most": 1733
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-06T183538.809814Z/raw/dbn1tv8qtr0c73ac82eg",
+   "backend": "ibm_fez",
+   "circuits": 24,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1719
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-06T200832.558771Z/raw/dbn38t0ou4as73b3q1n0",
+   "backend": "ibm_marrakesh",
+   "circuits": 65,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2754,
+    "usual": 4183,
+    "most": 4184
+   },
+   "reset_ends_dt": [
+    1393,
+    2822
+   ]
+  },
+  {
+   "job_folder": "2026-11-06T201037.234804Z/raw/dbn3a55t7fqc73ais42g",
+   "backend": "ibm_fez",
+   "circuits": 65,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1718
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-07T042346.084449Z/raw/dbnahh5t7fqc73aj7bdg",
+   "backend": "ibm_kingston",
+   "circuits": 112,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-07T042521.359670Z/raw/dbnai2oqtr0c73acl9gg",
+   "backend": "ibm_fez",
+   "circuits": 112,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1720
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-07T153325.440007Z/raw/dbnk9noou4as73b4nn90",
+   "backend": "ibm_fez",
+   "circuits": 12,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1718
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-07T153325.886771Z/raw/dbnk9ndt7fqc73ajpfl0",
+   "backend": "ibm_kingston",
+   "circuits": 12,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-28T053047.595383Z/raw/dc56efeq4uuc73a9r0i0",
+   "backend": "ibm_kingston",
+   "circuits": 17,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-28T231158.410069Z/raw/dc5lvouq4uuc73aagfr0",
+   "backend": "ibm_kingston",
+   "circuits": 81,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-29T164815.625191Z/raw/dc65eodhdvas73brvcng",
+   "backend": "ibm_fez",
+   "circuits": 33,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1718
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-29T164915.521637Z/raw/dc65f72nj2vs73dmanjg",
+   "backend": "ibm_marrakesh",
+   "circuits": 33,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 4182,
+    "usual": 4182,
+    "most": 4182
+   },
+   "reset_ends_dt": [
+    2822
+   ]
+  },
+  {
+   "job_folder": "2026-11-29T165013.404827Z/raw/dc65flmq4uuc73ab3qtg",
+   "backend": "ibm_kingston",
+   "circuits": 33,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-29T184307.452373Z/raw/dc674ols2omc738hk8u0",
+   "backend": "ibm_fez",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 1718,
+    "usual": 1718,
+    "most": 1719
+   },
+   "reset_ends_dt": [
+    875
+   ]
+  },
+  {
+   "job_folder": "2026-11-29T184443.771480Z/raw/dc675kmq4uuc73ab5vc0",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-29T184621.210235Z/raw/dc6768uq4uuc73ab6020",
+   "backend": "ibm_marrakesh",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 4182,
+    "usual": 4182,
+    "most": 4183
+   },
+   "reset_ends_dt": [
+    2822
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T013833.990255Z/raw/dc6d7ithdvas73bs9r0g",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T014017.250890Z/raw/dc6d8einj2vs73dml9mg",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2248,
+    "most": 2248
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T014308.566921Z/raw/dc6da0ds2omc738hsga0",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2661,
+    "usual": 2979,
+    "most": 2985
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T190654.033086Z/raw/dc6siranj2vs73dnb0e0",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2246,
+    "most": 2246
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T190902.960695Z/raw/dc6sjsdhdvas73bsvlug",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2248,
+    "most": 2248
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T191025.779596Z/raw/dc6ski6q4uuc73ac47c0",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2254,
+    "usual": 2256,
+    "most": 2256
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T191214.401663Z/raw/dc6slmanj2vs73dnb57g",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2709,
+    "usual": 3033,
+    "most": 3033
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T191420.408613Z/raw/dc6smgls2omc738ihl8g",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2709,
+    "usual": 3033,
+    "most": 3033
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-11-30T191603.857846Z/raw/dc6sn5anj2vs73dnb8p0",
+   "backend": "ibm_kingston",
+   "circuits": 11,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2246,
+    "usual": 2248,
+    "most": 2248
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-12T192346.637478Z/raw/dcepuo7amn1s73arumlg",
+   "backend": "ibm_kingston",
+   "circuits": 35,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-13T065549.035203Z/raw/dcf43alorb1c738ulo5g",
+   "backend": "ibm_kingston",
+   "circuits": 35,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-13T214659.303200Z/raw/dcfh52dorb1c738v77p0",
+   "backend": "ibm_kingston",
+   "circuits": 34,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-14T050020.279895Z/raw/dcfnfut97ukc738u51og",
+   "backend": "ibm_kingston",
+   "circuits": 57,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-14T172745.680044Z/raw/dcg2eblorb1c73901fa0",
+   "backend": "ibm_kingston",
+   "circuits": 128,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-15T074739.344655Z/raw/dcgf1easm80s73ds37m0",
+   "backend": "ibm_kingston",
+   "circuits": 288,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-26T055754.280399Z/raw/dcnlit9kg2os73eqv7ig",
+   "backend": "ibm_kingston",
+   "circuits": 104,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-27T044443.777443Z/raw/dco9i8cs3rfc73bhk120",
+   "backend": "ibm_kingston",
+   "circuits": 78,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-27T224405.674268Z/raw/dcopbuhkg2os73esa0h0",
+   "backend": "ibm_kingston",
+   "circuits": 78,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "2026-12-29T205902.175833Z/raw/dcq1uaaqamls73fnaun0",
+   "backend": "ibm_kingston",
+   "circuits": 44,
+   "unpaired": 0,
+   "longer_than_planned_dt": {
+    "least": 2245,
+    "usual": 2245,
+    "most": 2245
+   },
+   "reset_ends_dt": [
+    1139
+   ]
+  },
+  {
+   "job_folder": "kingston-wide-control-result/raw/db6qe7klf4us73c5pdc0",
+   "backend": "",
+   "circuits": 2,
+   "unpaired": 2,
+   "longer_than_planned_dt": null,
+   "reset_ends_dt": []
+  }
+ ]
+}
