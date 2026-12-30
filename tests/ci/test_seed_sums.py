@@ -4,7 +4,9 @@ import copy
 import gzip
 import json
 
+import box_kite_analysis as box
 import pytest
+import qi_ladder_line_bins as bins
 import seed_sums
 
 SITES = {
@@ -75,6 +77,27 @@ def test_the_scan_follows_a_name_to_its_one_binding() -> None:
 def test_the_scan_knows_each_constructor(name: str) -> None:
     if seed_sums.text_sums(f"{name}(SEED + k)\n") != {("<module>", "SEED + k")}:
         raise AssertionError(name)
+
+
+def test_the_scan_reads_an_annotated_binding() -> None:
+    once = "def f(i):\n    base: int = 123 + i\n    default_rng(base)\n"
+    if seed_sums.text_sums(once) != {("f", "123 + i")}:
+        raise AssertionError(seed_sums.text_sums(once))
+    for rebound in ("base: int = 3", "base, other = 3, 4", "with x as base: pass", "for base, other in x: pass"):
+        if found := seed_sums.text_sums(once.replace("    default", f"    {rebound}\n    default")):
+            raise AssertionError(rebound, found)
+
+
+def test_the_counter_of_the_synthetic_scenarios_lists_what_their_circuits_take() -> None:
+    """scenario_jobs() of both self-tests, over the tracked case manifests."""
+    starts = [(1000 * n, name, scenario) for n, (name, scenario) in enumerate(box.SCENARIOS.items())]
+    lines = enumerate(bins.SCENARIOS.items())
+    starts += [(7000 + 1000 * n, name, {**box.LADDER_ONLY, "line": params}) for n, (name, params) in lines]
+    items = [job[3] for start, name, scenario in starts for job in box.scenario_jobs(name, scenario, start)]
+    taken = {item[1] if isinstance(item[0], str) else item[0] for item in items}
+    row = next(row for row in seed_sums.load()["sums"] if row["formula"] == "seed += 1")
+    if not taken or taken != set(row["values"]):
+        raise AssertionError(sorted(taken ^ set(row["values"])))
 
 
 def test_each_operator_evaluates() -> None:

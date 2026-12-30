@@ -30,6 +30,9 @@ main, and these rows grow with the code.
 | vibe (Mistral 5 Flash) | 488731d08 | A counter that a shift, a floor division or a bit operation advances is not read, and the docstring promises it | Read now, with tests; no file of the tree holds one |
 | vibe | 488731d08 | The docstring names no quotient, no function defined twice and no loop over two names | Each is stated as outside the scan, with a test |
 | Advisor | ce7d5435f | Of 499 seeds outside the rows of their file, samples alone were looked up; the record names no traced commit | All 499 looked up; the commit, the restart and the counts are stated below |
+| Codex, hosted | c51fda9f3 | An annotated assignment binds a name unseen | Read now; a loop, a with or a tuple that binds the name again counts too, with tests |
+| Codex | c51fda9f3 | Rows are checked in series | They pass through `parallel.ordered_map` |
+| Codex | c51fda9f3 | The counter of `scenario_jobs` in `box_kite_analysis.py` stands under `other` and seeds generators | A `sums` row lists its 398 values, and a test builds them from the tracked manifests; the other 37 reasons were read again in the source and hold |
 
 ## Observed run
 
@@ -37,8 +40,8 @@ A source transform notes the value of each listed expression, and each value tha
 seed-named argument takes, in every process of a gate command. It is a tool of the review and is not in the repository.
 On a ledger with one value removed the comparison fails and names the row.
 
-State at 2026-12-30T22:59Z, on the sources of 8be6ff748: 58 gate commands ran, in two parts after a host restart, and
-programs that no gate reaches ran directly. Of the 55 rows, 33 are seen in full, 6 in part and 16 not at all; no value lies
+State at 2026-12-30T22:59Z, on the sources of 8be6ff748: 60 gate commands ran, in two parts after a host restart, and
+programs that no gate reaches ran directly. Of the 55 rows of that commit, 33 are seen in full, 6 in part and 16 not at all; no value lies
 outside its row. The 16 rest on the check, which evaluates each row from its source, and not on an observed run. They need a
 self-test or a full replay that had not ended, or an interpreter with `qxelarator` or the Quantum Inspire packages.
 
@@ -54,6 +57,9 @@ Four places take 499 seeds that no row of their own file lists, and each of the 
 Three gates fail on that host. core-647 and core-682 fail with and without the transform; core-647 passes there when OpenBLAS
 and NumPy keep to their AVX2 kernels, so its record depends on the processor. core-379 recompiles circuits to other gate
 counts than its record, and was not run without the transform. One gate ended at the 2 GB limit of the run.
+
+The run covers the files with a `sums` or `open` row alone, so it could not show a wrong `other` row. The counter of
+`scenario_jobs` was one; its values come from the test and not from this run.
 
 ## Limits
 

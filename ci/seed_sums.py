@@ -30,11 +30,12 @@ An index set is one of:
 - {"range": N}, with N an integer or a module constant, or "key" for one entry of a module dict;
 - {"constant": NAME}, an integer or the elements of a tuple; "positions": true takes the positions of a tuple or dict,
   and "file" names another module that binds it;
-- {"values": [...], "source": TEXT};
+- {"values": [...], "source": TEXT}, or {"ranges": [[START, STOP], ...], "source": TEXT};
 - {"record": PATH, "field": "rows[].witness"}, whose field walks keys and lists, values[1] being one element;
   "positions": true takes the positions of what it reaches.
 
-A term "i, j" takes pairs. A row with recorded, {"record": PATH, "field": FIELD}, is held to the seeds that a retained
+A term "i, j" takes pairs. A counter such as seed += 1 is evaluated as seed + 1, over the values that seed has before.
+A row with recorded, {"record": PATH, "field": FIELD}, is held to the seeds that a retained
 record states: they are the values, less the "missing" ones that the retained run did not reach; "with" names the files
 whose rows hold the other seeds of the field.
 
@@ -186,16 +187,29 @@ class Reader(ast.NodeVisitor):
             self.found.add((self.function, ast.unparse(expression)))
 
     def bound(self, name: str) -> list[ast.expr]:
-        """What the enclosing function binds to a name; a name bound by a loop or in place counts as bound twice."""
+        """What the enclosing function binds to a name; one that a loop, a with or a tuple binds counts twice."""
         if self.scope is None:
             return []
         if self.scope not in self.bindings:
             table = self.bindings[self.scope] = defaultdict(list)
             for child in statements(self.scope):
-                if isinstance(child, ast.Assign) and len(child.targets) == 1 and isinstance(child.targets[0], ast.Name):
-                    table[child.targets[0].id].append(child.value)
-                elif isinstance(child, ast.AugAssign | ast.For) and isinstance(child.target, ast.Name):
-                    table[child.target.id] += [child.target, child.target]
+                if isinstance(child, ast.Assign):
+                    targets: list[ast.expr] = child.targets
+                elif isinstance(child, ast.AnnAssign | ast.AugAssign | ast.For | ast.AsyncFor):
+                    targets = [child.target]
+                elif isinstance(child, ast.With | ast.AsyncWith):
+                    targets = [item.optional_vars for item in child.items if item.optional_vars]
+                else:
+                    continue
+                if (
+                    isinstance(child, ast.Assign | ast.AnnAssign)
+                    and isinstance(targets[0], ast.Name)
+                    and not targets[1:]
+                ):
+                    table[targets[0].id] += [child.value] if child.value else []
+                    continue
+                for node in (node for target in targets for node in ast.walk(target) if isinstance(node, ast.Name)):
+                    table[node.id] += [node, node]
         return self.bindings[self.scope].get(name, [])
 
     def function_scope(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
@@ -331,6 +345,8 @@ def record_field(record: str, field: str) -> list[Any]:
 def index_set(relative: str, source: dict[str, Any]) -> list[Any]:
     if "values" in source:
         return list(source["values"])
+    if "ranges" in source:
+        return list(dict.fromkeys(value for start, stop in source["ranges"] for value in range(start, stop)))
     if "record" in source:
         reached = record_field(source["record"], source["field"])
         return list(range(len(reached))) if source.get("positions") else list(dict.fromkeys(map(hashable, reached)))
@@ -361,11 +377,21 @@ def evaluate(node: ast.AST, terms: dict[str, Any]) -> Any:
     raise SumError(f"the term {text} has no index set")
 
 
+def expression(formula: str) -> ast.expr:
+    """The value that a formula gives; for a counter, the one that it leaves in its target."""
+    statement = ast.parse(formula).body[0]
+    if isinstance(statement, ast.AugAssign):
+        return ast.BinOp(statement.target, statement.op, statement.value)
+    if isinstance(statement, ast.Expr):
+        return statement.value
+    raise SumError(f"{formula} is no expression")
+
+
 def row_values(row: dict[str, Any]) -> list[Any]:
     """Each seed of a row once, in the order of its index sets."""
     relative = row["path"]
     constants = provenance.module_integers(ast.parse((provenance.ROOT / relative).read_text(encoding="utf-8")))
-    formula = ast.parse(row["formula"], mode="eval").body
+    formula = expression(row["formula"])
     names, sets = list(row["over"]), [index_set(relative, source) for source in row["over"].values()]
     values: dict[Any, None] = {}
     for chosen in itertools.product(*sets):
@@ -399,11 +425,13 @@ def key(row: dict[str, Any]) -> Key:
     return row["path"], row["function"], row["formula"]
 
 
-def row_problem(row: dict[str, Any], records: bool, others: Callable[[str], set[Any]]) -> str | None:
+def row_problem(item: tuple[dict[str, Any], bool, set[Any]]) -> str | None:
+    """Pool worker: the fault of one sums row; beside holds the seeds that the rows of its "with" files list."""
+    row, records, beside = item
     label = ": ".join(key(row))
     if set(row) - {"recorded"} != {"path", "function", "formula", "over", "values"}:
         return f"{label}: a sums row holds {sorted(row)}"
-    formula = ast.parse(row["formula"], mode="eval").body
+    formula = expression(row["formula"])
     texts = {ast.unparse(node) for node in ast.walk(formula)}
     if idle := [name for name in row["over"] if not texts.issuperset(name.split(", "))]:
         return f"{label}: the formula has no term {idle}"
@@ -414,7 +442,7 @@ def row_problem(row: dict[str, Any], records: bool, others: Callable[[str], set[
     except (SumError, KeyError, ValueError, OSError, TypeError) as error:
         return f"{label}: {type(error).__name__}: {error}"
     for source in row["over"].values():
-        if "values" in source and not source.get("source"):
+        if {"values", "ranges"} & set(source) and not source.get("source"):
             return f"{label}: an index set of values names no source"
         if "values" in source and len({json.dumps(value) for value in source["values"]}) != len(source["values"]):
             return f"{label}: an index set of values repeats one"
@@ -427,8 +455,8 @@ def row_problem(row: dict[str, Any], records: bool, others: Callable[[str], set[
             return f"{label}: {recorded['record']} states no seed of the row"
         if set(values) - stated != set(recorded.get("missing", [])):
             return f"{label}: {recorded['record']} lacks {sorted(set(values) - stated)}"
-        if beside := stated - set(values) - set().union(*map(others, recorded.get("with", []))):
-            return f"{label}: {recorded['record']} states {sorted(beside)[:5]} besides"
+        if unlisted := stated - set(values) - beside:
+            return f"{label}: {recorded['record']} states {sorted(unlisted)[:5]} besides"
     return None
 
 
@@ -443,16 +471,14 @@ def problems(found: set[Key], ledger: dict[str, Any], records: bool = True) -> t
         if set(row) != {"path", "function", "formula", "reason"} or not row["reason"]:
             faults.append(f"{': '.join(key(row))}: a row without values holds {sorted(row)}")
 
-    def others(path: str) -> set[Any]:
-        return {
-            hashable(value)
-            for row in ledger.get("every", ledger["sums"])
-            if row["path"] == path
-            for value in row["values"]
-        }
-
+    listed: dict[str, set[Any]] = defaultdict(set)
+    for row in ledger.get("every", ledger["sums"]):
+        listed[row["path"]].update(map(hashable, row["values"]))
     held = [row for row in ledger["sums"] if key(row) in found]
-    faults += [fault for row in held if (fault := row_problem(row, records, others))]
+    items = [
+        (row, records, set().union(*(listed[path] for path in row.get("recorded", {}).get("with", [])))) for row in held
+    ]
+    faults += filter(None, parallel.ordered_map(row_problem, items))
     return faults, 0 if records else sum(bool(records_of(row)) for row in held)
 
 
