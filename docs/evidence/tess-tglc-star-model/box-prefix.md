@@ -269,3 +269,277 @@ only, fewer endpoint visits and lower median time including cache build
 over five alternating pairs after warm-up. Report failures. Assume the
 covariance throughout. No change to false-alarm admission or the previous
 contamination test.
+
+### Results of the correlated extension
+
+The predictions in 8127cdd88da9 hold for this fixture. Both methods
+admit all 4096 trials in exactly the same order. The largest absolute
+difference is 2.23e-14 rounded up. Period 192, offset 48 and width 31
+win only with the intended sign. The dense reference on 90 windows of
+96 irregular synthetic observations differs by at most 7.60e-14.
+Forcing unit lags with the same modes and design changes the score by
+as much as 0.2593. Across 93 seven-row windows of the 99 valid Pi Mensae
+rows, the largest discrepancy from dense whitening is 1.15e-13 rounded up.
+This tests the implementation under an assumed model, without fitting
+or validating that model against the star.
+
+| Scan | Five times in ms | Median ms |
+|---|---|---:|
+| Sparse | 144.00, 134.60, 128.79, 141.98, 124.52 | 134.60 |
+| Cached | 14.50, 14.55, 8.92, 11.60, 13.94 | 13.94 |
+
+The first run gives about 9.65 times the throughput on the same cloud
+worker as the diagonal experiment. The benchmark alternates paired scans
+after warming each once. It excludes the shared covariance preparation,
+template construction and interval mapping. The clock includes expansion
+of sparse indices or construction of the prefix table, the shared boundary
+correction and the projected scores. The sparse path gathers 3016513 rows.
+The cached path reads 321942 endpoints after building a 521280-byte table.
+Both also read 160971 right-edge terms. This comparison excludes a
+pre-expanded sparse index cache. No timing ratio is an admission gate.
+
+### Why the prefix still works
+
+After dropping invalid samples take covariance C = K + U U-transpose.
+K has entries sigma_i sigma_j exp(-abs(t_i - t_j)/3). Absorb a positive
+mode covariance factor into U. Times are in typical cadence units.
+For z_i = y_i/sigma_i the first innovation is z_0 and the next is
+(z_i - rho_i z_previous)/sqrt(1 - rho_i squared), with rho_i computed
+from the actual elapsed time. The bidiagonal innovation operator F gives
+Q0 = F-transpose F. A removed exposure leaves a longer transition, even
+when its surviving neighbors occupy consecutive array rows.
+
+Woodbury gives precision Q0 minus Q0 U (I + U-transpose Q0 U) inverse
+times U-transpose Q0. Compute a thin SVD of F U with left vectors V
+and singular values s. In innovation coordinates, B scales each V direction
+by 1/sqrt(1+s squared) and leaves the complement alone. Thus B F whitens
+C. Take Q from the retained left singular vectors of B F X, dropping
+singular values at or below 1e-11 of the largest. The residual precision
+P equals Q0 minus T T-transpose, where T concatenates
+
+- F-transpose V scaled columnwise by s/sqrt(1+s squared), and
+- F-transpose B Q.
+
+The implementation caches P y and T directly. For indicator h the signed
+score is minus h-transpose P y over the square root of h-transpose P h.
+The information is the tridiagonal mass minus the squared norm of the
+summed T rows. Cache the diagonal plus twice the outgoing edge in each
+row, then subtract the outgoing edge contribution at the last selected row
+of each run. Merge touching intervals after mapping to retained rows or
+the edge between them is lost. The runner assumes sorted nonoverlapping
+input intervals. A wider band needs a separate prefix for each lag d
+summed on the intersection of selected rows with those shifted back by d,
+including cross-run pairs. This runner implements lag one only.
+
+A signal in X leaves zero information and is rejected, as are constant
+and empty windows. Adding a unit-variance random mode equal to one test
+box instead changes its information from 4.71320 to 0.82497, matching
+I/(1+I). This finite variance still permits discrimination. It does not
+resolve the equal-contamination ambiguity in the earlier comparison study.
+The numerical floor rejects information below or equal to 1e-10 times
+the larger of one and the tridiagonal mass. Near cancellation or severe
+scaling, check the dense residual before interpreting a candidate.
+
+For n rows, m random modes and k nuisance columns, the thin factorizations
+cost O(n(m+k)^2) for small m+k. The table has n+1 rows and two plus the
+retained correction columns. Storage and build cost scale as O(n(m+k+2))
+in addition to interval schedules and batch scratch. Each interval costs
+O(m+k+2). Arbitrary dense covariance lacks this guarantee. The dense
+reference is confined to the short fixtures. The synthetic bank is
+defined in original cadence indices with jitter used for noise alone.
+
+No real false-positive rate was measured. The original held-out requirements
+apply to any new search, with covariance parameters learned away from the
+test blocks. Recalibrate the entire search under the selected noise law.
+Validate conditional residuals, irregular gaps, detector transfer, contaminated
+controls and injection recovery before drawing a sensitivity conclusion.
+
+### Correlated replay
+
+Use the same root, interpreter and optional PIMEN fixture as above. Run
+this second block separately. It uses the same one-worker resource limits
+and 30 second deadline.
+
+~~~sh
+export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 GOROROBA_WORKERS=1
+export PYTHONPATH="$PWD/gororoba_quantum${PYTHONPATH:+:$PYTHONPATH}"
+awk '/^~~~python/{n++;next} n==2 && /^~~~/{exit} n==2{print}' docs/evidence/tess-tglc-star-model/box-prefix.md | timeout 30 "$PYTHON" -B -
+~~~
+
+~~~python
+import hashlib
+import os
+from pathlib import Path
+from time import perf_counter
+import numpy as np
+from parallel import ordered_map
+
+def prepare(t, sigma, U, X, y):
+    dt = np.diff(t)
+    if ((dt<=0).any() or (sigma<=0).any() or
+            not np.isfinite(np.column_stack((t,sigma,U,X,y))).all()):
+        raise ValueError("invalid observations")
+    rho = np.exp(-dt/3)
+    scale = np.sqrt(-np.expm1(-2*dt/3))
+    a = np.r_[1.,1/scale]/sigma
+    b = -rho/(scale*sigma[:-1])
+    def F(z):
+        out = a[:,None]*z
+        out[1:] += b[:,None]*z[:-1]
+        return out
+    def adj(z):
+        out = a[:,None]*z
+        out[:-1] += b[:,None]*z[1:]
+        return out
+    V,s,_ = np.linalg.svd(F(U),full_matrices=False)
+    h = np.hypot(1,s)
+    def B(z):
+        return z-V@((1-1/h)[:,None]*(V.T@z))
+    q,d,_ = np.linalg.svd(B(F(X)),full_matrices=False)
+    q = q[:,d>1e-11*d[0]]
+    T = adj(np.column_stack((V*(s/h),B(q))))
+    diag = a*a+np.r_[b*b,0.]
+    edge = np.r_[2*a[1:]*b,0.]
+    py = adj(F(y[:,None]))[:,0]-T@(T.T@y)
+    return np.column_stack((diag+edge,py,T)),edge
+
+def canonical(owner,lo,hi):
+    # Input ordered by template then left endpoint, no overlap.
+    keep = hi>lo
+    i,l,h = owner[keep],lo[keep],hi[keep]
+    if len(i)==0:
+        return i,l,h
+    touch = (i[1:]==i[:-1]) & (l[1:]==h[:-1])
+    return i[np.r_[True,~touch]],l[np.r_[True,~touch]],h[np.r_[~touch,True]]
+
+def plan(args):
+    bank,index = args
+    p,phase,width = bank.T
+    left = phase[:,None]+p[:,None]*np.arange(-1,1+8192//p.min())
+    owner = np.broadcast_to(np.arange(len(p))[:,None],left.shape)
+    return canonical(owner.ravel(),np.searchsorted(index,left.ravel()),
+                     np.searchsorted(index,(left+width[:,None]).ravel()))
+
+def totals(args):
+    table,edge,segments,count,fast = args
+    i,l,h = segments
+    result = np.zeros((count,table.shape[1]))
+    if not len(i):
+        return result
+    first = np.r_[0,np.flatnonzero(np.diff(i))+1]
+    if fast:
+        sums = np.add.reduceat(table[h]-table[l],first,axis=0)
+    else:
+        lengths = h-l
+        base = lengths.cumsum()-lengths
+        ix = np.repeat(l-base,lengths)+np.arange(lengths.sum())
+        sums = np.add.reduceat(table[ix],base[first],axis=0)
+    sums[:,0] -= np.add.reduceat(edge[h-1],first)
+    result[i[first]] = sums
+    return result
+
+def scan(data,plans,count,fast):
+    table,edge = data
+    if fast:
+        table = np.vstack((np.zeros(table.shape[1]),table.cumsum(0)))
+    values = np.vstack(ordered_map(totals,[(table,edge,p,count,fast) for p in plans]))
+    mass = values[:,0]
+    info = mass-(values[:,2:]**2).sum(1)
+    ok = info>1e-10*np.maximum(1.,mass)
+    score = np.full(len(info),np.nan)
+    score[ok] = -values[ok,1]/np.sqrt(info[ok])
+    return score,info
+
+def design(t):
+    x = t/t[-1]
+    X = np.column_stack((np.ones(len(t)),x,np.sin(t/71),np.cos(t/71),
+                         x>.5,x,x+1e-14*np.sin(t)))
+    U = np.column_stack((.25*np.cos(t/12),.3*np.sin(t/23)))
+    return U,X
+
+def fixture(t,sigma,y,synthetic):
+    n = len(t)
+    U,X = design(t)
+    lo = np.arange(n-6)
+    hi = lo+7
+    ids = np.arange(len(lo))
+    windows = [(ids,lo,hi)]
+    data = prepare(t,sigma,U,X,y)
+    z,info = scan(data,windows,len(lo),True)
+    C = np.outer(sigma,sigma)*np.exp(-abs(t[:,None]-t)/3)+U@U.T
+    H = ((np.arange(n)[:,None]>=lo)&(np.arange(n)[:,None]<hi)).astype(float)
+    # Direct covariance factorization with only independent nuisance columns.
+    A = np.linalg.solve(np.linalg.cholesky(C),np.column_stack((X[:,:5],H,y)))
+    J = A[:,:5]
+    res = A[:,5:]-J@np.linalg.lstsq(J,A[:,5:],rcond=None)[0]
+    g = res[:,:-1]
+    ref = -(res[:,-1]@g)/np.linalg.norm(g,axis=0)
+    print("dense",n,len(z),np.max(abs(z-ref)))
+    np.testing.assert_allclose(z,ref,rtol=0,atol=1e-8)
+    np.testing.assert_allclose(info,(g*g).sum(0),rtol=1e-8,atol=1e-8)
+    if synthetic:
+        wrong = scan(prepare(np.arange(n),sigma,U,X,y),windows,len(lo),True)[0]
+        print("wrong lags",max(abs(wrong-ref)))
+        assert max(abs(wrong-ref))>1e-8
+        k = np.argmax(np.diff(t))+1
+        pair = canonical(np.array([0,0]),np.array([k-3,k]),np.array([k,k+4]))
+        assert len(pair[0])==1
+        np.testing.assert_allclose(scan(data,[pair],1,True)[0],ref[k-3],rtol=0,atol=1e-8)
+        bad = canonical(np.arange(2),np.array([0,1]),np.array([n,1]))
+        assert np.isnan(scan(data,[bad],2,True)[0]).all()
+        contaminated = prepare(t,sigma,U,np.column_stack((X,H[:,3])),y)
+        assert np.isnan(scan(contaminated,windows,len(lo),True)[0][3])
+        mode = prepare(t,sigma,np.column_stack((U,H[:,3])),X,y)
+        reduced = scan(mode,windows,len(lo),True)[1][3]
+        print("information",info[3],reduced)
+        assert 0<reduced<info[3]
+        np.testing.assert_allclose(reduced,info[3]/(1+info[3]),rtol=1e-8)
+
+u = np.arange(96)
+fixture(u+.12*np.sin(u)+15*(u>=43),1+.1*np.cos(u),np.sin(u/3),True)
+if os.environ.get("PIMEN"):
+    from astropy.io import fits
+    f = Path(os.environ["PIMEN"])
+    assert hashlib.sha256(f.read_bytes()).hexdigest()=="7577c14d6eef06d5c09c0f3d9521e8e756eea584bcc91ac407fd3d090e5979a1"
+    lc = fits.getdata(f,1)
+    stamp,flux,err = (lc[k].astype(float) for k in ("TIME","SAP_FLUX","SAP_FLUX_ERR"))
+    good = (lc["QUALITY"]==0)&np.isfinite(stamp+flux+err)&(err>0)
+    time = stamp[good]
+    unit = np.median(err[good])
+    fixture((time-time[0])/np.median(np.diff(time)),err[good]/unit,
+            (flux[good]-np.median(flux[good]))/unit,False)
+else:
+    print("Pi Mensae skipped")
+
+raw = np.arange(8192)
+index = raw[((raw<3000)|(raw>=3500))&(raw%17!=0)]
+t = index+.12*np.sin(index)
+sigma = 1/np.sqrt(1+.35*np.cos(index/35))
+U,X = design(t)
+y = X[:,:5]@np.array([4.,2.,-1.,.7,.3])+.25*np.sin(index*1.72)-1.2*((index-48)%192<31)
+data = prepare(t,sigma,U,X,y)
+p,j,b = np.meshgrid(np.arange(140,268),np.arange(16),[9,31],indexing="ij")
+bank = np.column_stack((p.ravel(),(j*p//16).ravel(),b.ravel()))
+plans = ordered_map(plan,[(chunk,index) for chunk in np.array_split(bank,32)])
+print("rows, intervals, prefix bytes",sum((h-l).sum() for i,l,h in plans),
+      sum(len(l) for i,l,h in plans),(len(t)+1)*data[0].shape[1]*8)
+times = [[],[]]
+for rep in range(6):
+    for fast in (rep%2,1-rep%2):
+        start = perf_counter()
+        z,_ = scan(data,plans,128,fast)
+        elapsed = perf_counter()-start
+        if rep:
+            times[fast].append(elapsed)
+        if fast:
+            cached = z
+        else:
+            direct = z
+    assert np.isfinite(cached).all() and np.max(abs(direct-cached))<1e-8
+    assert np.array_equal(np.argsort(direct),np.argsort(cached))
+print("seconds",times,np.median(times,axis=1))
+print("max difference",np.max(abs(direct-cached)),"winner",bank[cached.argmax()])
+assert tuple(bank[cached.argmax()])==(192,48,31)
+negative = scan(prepare(t,sigma,U,X,-y),plans,128,True)[0]
+assert negative.argmax()!=cached.argmax() and np.allclose(negative,-cached)
+~~~
