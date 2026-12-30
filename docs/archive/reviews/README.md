@@ -23,6 +23,8 @@ repository-relative; a branch name stands for its worktree.
 | [Projective support census](cd-projective-supports/record.md) | Block reductions for two to four coordinates and the independent 16D control |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Hephaistos candidates in TESS](hephaistos-dyson-candidates/record.md) | Plane-fit controls, two refuted reader premises and the limits of a 21 arcsec pixel |
+| [Censored ranking and prefix box search](censored-ranking/record.md) | Priors in detection units, a contaminated comparison and separated runs in a prefix sum |
+| [Bin error scaling](bin-error-scaling/record.md) | Three ties outside the choosing CCD, an aliased control and a jackknife error on synthetic tracks |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
 | [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |

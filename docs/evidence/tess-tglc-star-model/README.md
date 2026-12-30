@@ -500,6 +500,10 @@ square, a field 52 columns from every listed column and three remedies with a pl
 strap columns give the bias one signed profile on three strap groups and none 52 columns away, and the
 offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
 1.32 without it; a common sign below every strap group is refuted by field 2.
+[Bin error scaling predictions](PREDICTIONS-bin-error-scaling.md) test that scaling against no remedy, a dropped window
+and a shifted control on three fields off that CCD, by a contrast computed without a planted source and linear in the
+flux at fixed pixel variance and background. [Bin error scaling results](bin-error-scaling-results.md): all three fields
+tie, so the choice stays undecided there; exploratory checks find the shifted control of sector 66 aliased.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
@@ -610,5 +614,7 @@ separates the null and injection checks from the recovery decision.
 [The short-arc search](short-arc/README.md) ([predictions](short-arc/PREDICTIONS.md)) recovers catalogued asteroids in 3-day stacks of the star-subtracted cubes, with a rule that merges duplicate tracks; every result so far is exploratory.
 
 [The asteroid calibration set](asteroid-calibration/RESULT.md) ([predictions](asteroid-calibration/PREDICTIONS.md), [scorer](asteroid-calibration/asteroid_scores.py), [bodies](asteroid-calibration/asteroid-scores.tsv), [forced flux](../../../gororoba_quantum/tess/forced_track.py)) scores 4,157 catalogued asteroids of CCD 3 on their JPL Horizons tracks in an exploratory, post hoc run: the flux scale is 0.760 raw and 0.756 star-subtracted, and the paired z ratio of the two image sets has a standard error of 0.70 percent with the bodies of one core left out together.
+
+[Transit ranking experiment](censored-ranking.md) separates survey selection from a phase search.
 
 [Reversible transit scoring](reversible-box.md) counts the logical gates that search a synthetic eight-phase bank and shows why the circuit is no hardware candidate.
