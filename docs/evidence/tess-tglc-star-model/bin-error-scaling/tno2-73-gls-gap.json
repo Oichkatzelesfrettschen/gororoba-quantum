@@ -1,0 +1,102 @@
+{
+ "bins": 102,
+ "bins_dropped": 10,
+ "ratios": {
+  "drop/none": {
+   "call": "tie",
+   "contrast_ratio": 0.887,
+   "log": -0.12,
+   "standard_error": 0.112,
+   "without_each_block": [
+    -0.271,
+    -0.139,
+    -0.184,
+    -0.18,
+    -0.157,
+    -0.128,
+    -0.216
+   ]
+  },
+  "scaled/drop": {
+   "call": "wins",
+   "contrast_ratio": 1.697,
+   "log": 0.529,
+   "standard_error": 0.253,
+   "without_each_block": [
+    0.713,
+    0.693,
+    0.488,
+    0.639,
+    0.748,
+    0.462,
+    0.583
+   ]
+  },
+  "scaled/none": {
+   "call": "tie",
+   "contrast_ratio": 1.505,
+   "log": 0.409,
+   "standard_error": 0.247,
+   "without_each_block": [
+    0.442,
+    0.554,
+    0.304,
+    0.459,
+    0.591,
+    0.334,
+    0.367
+   ]
+  },
+  "scaled/shifted": {
+   "call": "wins",
+   "contrast_ratio": 1.565,
+   "log": 0.448,
+   "standard_error": 0.224,
+   "without_each_block": [
+    0.5,
+    0.636,
+    0.441,
+    0.562,
+    0.663,
+    0.405,
+    0.464
+   ]
+  }
+ },
+ "segments": [
+  82,
+  20
+ ],
+ "shift_bins": 51,
+ "treatments": {
+  "drop": {
+   "contrast": 2.656,
+   "contrast_over_none": 0.887,
+   "depth": 10.529,
+   "offset_median": -0.704,
+   "offset_scatter": 3.965
+  },
+  "none": {
+   "contrast": 2.994,
+   "contrast_over_none": 1.0,
+   "depth": 11.529,
+   "offset_median": -0.805,
+   "offset_scatter": 3.851
+  },
+  "scaled": {
+   "contrast": 4.507,
+   "contrast_over_none": 1.505,
+   "depth": 9.693,
+   "offset_median": -0.884,
+   "offset_scatter": 2.151
+  },
+  "shifted": {
+   "contrast": 2.88,
+   "contrast_over_none": 0.962,
+   "depth": 10.362,
+   "offset_median": -0.843,
+   "offset_scatter": 3.598
+  }
+ },
+ "verdict": "tie"
+}
