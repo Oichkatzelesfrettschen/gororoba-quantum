@@ -55,3 +55,13 @@ Ruling: proceed after fixes. The ten predictions were applied as written.
 | The chance scale of the shell peaks, and the labels in admit-summary.txt, go unsaid | Survives: stated |
 | Five near bodies are called bright enough to pass R from predicted scores, which run above those found | Survives: reworded, with the ratio |
 | The gates must run on the last head | Survives: run after the last edit |
+
+## Hosted round (Codex)
+
+| Finding | Disposition |
+|---|---|
+| Two tests replay retained records that gates already replay | Survives: both left pytest, and a third test on retained tables with them |
+| SS-6 holds on a table that leaves crossings of the lists out | Survives: all eight crossings of 62,500 pairs are required, with a test |
+| The trial paths of the depth check are built in one serial loop | Survives: 0.88 s for 15,930 paths, now through the pool, with a test that both give the same paths |
+| A shared cache of Horizons answers ignores the epoch | Survives: the epoch is in the file name, with a test. The retained table of sector 45 was made from a cache of its own, dated 2021-11-19 |
+| A failed backward path does not void its body in the depth rule | Survives: it does now, with a test. The two retained backward scores, 1.69 and 0.57, leave the decision as it was |

@@ -173,7 +173,7 @@ def command(name):
 
 def horizons(cmd, cache, requests):
     """(ra, dec, V, r, delta) strings of Horizons at t0, from the cache or one request."""
-    path = Path(cache) / (re.sub(r"[^0-9A-Za-z]+", "_", cmd).strip("_") + ".json")
+    path = Path(cache) / (re.sub(r"[^0-9A-Za-z]+", "_", cmd).strip("_") + f"-{T0_JD_TDB:.4f}.json")
     if path.exists():
         body = path.read_bytes()
     else:

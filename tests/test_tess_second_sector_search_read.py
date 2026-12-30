@@ -98,6 +98,15 @@ def test_links_count_bodies_of_their_ccd_chance_and_leads_apart() -> None:
         raise AssertionError(READ.link_counts(links, linked))
 
 
-def test_the_retained_reading_follows_from_its_tables() -> None:
-    if READ.main(["report", "--check"]) != 0:
-        raise AssertionError("the reading differs")
+def test_a_crossing_that_was_never_tried_is_refused() -> None:
+    links = [
+        {"sector19": c, "pass19": a, "pass45": b, "pairs": "62500"}
+        for c in ("ccd3", "ccd4")
+        for a in ("forward", "reverse")
+        for b in ("forward", "reverse")
+    ]
+    READ.complete(links)
+    short = [{**links[0], "pairs": "62499"}, *links[1:]]
+    for table in ([], links[:-1], [*links, links[0]], short):
+        with pytest.raises(SystemExit):
+            READ.complete(table)

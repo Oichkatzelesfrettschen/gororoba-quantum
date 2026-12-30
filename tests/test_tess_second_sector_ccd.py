@@ -115,13 +115,46 @@ class RuleTest(unittest.TestCase):
         self.assertEqual((track["V"], track["au"], track["sky"][0]), (19.716, 35.916, [82.1, 32.6]))
 
     def test_the_first_two_bodies_decide_when_they_agree(self) -> None:
-        self.assertEqual(second.verdict([12.0, 9.0], 1), "read the CCD")
-        self.assertEqual(second.verdict([7.2, 3.0], 1), "stop")
+        self.assertEqual(second.verdict([(12.0, 1.0), (9.0, 1.0)], 1), "read the CCD")
+        self.assertEqual(second.verdict([(7.2, 1.0), (3.0, 1.0)], 1), "stop")
+
+    def test_a_failed_backward_path_voids_its_body(self) -> None:
+        self.assertEqual(second.verdict([(13.95, 4.0), (10.43, 0.57)], 1), "read the next body")
+        self.assertEqual(second.verdict([(13.95, 3.99), (10.43, 0.57)], 1), "read the CCD")
+        self.assertEqual(second.verdict([(13.95, 4.0), (10.43, 5.0)], 1), "stop")
+
+    def test_the_trial_paths_of_the_pool_are_those_of_one_loop(self) -> None:
+        import sector_link_lists as lists
+
+        held = json.loads((lists.OUT / "field.json").read_text())
+        times, tess, place = np.array(held["times"]), np.array(held["tess"]), np.array([600, 1200])
+        about = (lists.header(lists.OUT / "wcs.txt"), times, tess, float(times[2]), tess[2], place)
+        with mock.patch.object(second.parallel, "ordered_map", side_effect=lambda f, items, **_: [f(d) for d in items]):
+            alone = second.lattice_of(*about)
+        self.assertGreater(len(alone), 1000)
+        self.assertTrue(np.array_equal(np.stack(alone), np.stack(second.lattice_of(*about))))
+
+    def test_a_shared_cache_keeps_the_answers_of_two_epochs_apart(self) -> None:
+        import known_bodies_ccd as known
+
+        def answer(url: str) -> bytes:
+            ra = "82.1" if "2459538.1033" in url else "77.2"
+            head = " Date__(TT)__HR:MN, , ,R.A.___(ICRF), DEC____(ICRF),   APmag,  S-brt,  r,  rdot, delta, deldot,"
+            row = f" 2021-Nov-19, , , {ra}, 32.6, 19.7, n.a., 36.1, 0.1, 35.9, 0.2,"
+            return json.dumps({"result": f"TESS (spacecraft) (-95)\n{head}\n$$SOE\n{row}\n$$EOE"}).encode()
+
+        asked = mock.Mock(get=mock.Mock(side_effect=answer))
+        with tempfile.TemporaryDirectory() as cache:
+            for _ in range(2):
+                for day, ra in ((1828.636, "77.2"), (2538.1033, "82.1")):
+                    with mock.patch.object(known, "T0_JD_TDB", 2457000.0 + day):
+                        self.assertEqual(known.horizons("84922;", cache, asked)[0], ra)
+        self.assertEqual(asked.get.call_count, 2)
 
     def test_a_split_reads_the_third(self) -> None:
-        self.assertEqual(second.verdict([12.0, 3.0], 1), "read the next body")
-        self.assertEqual(second.verdict([12.0, 3.0, 8.0], 0), "read the CCD")
-        self.assertEqual(second.verdict([12.0, 3.0, 7.2], 0), "stop")
+        self.assertEqual(second.verdict([(12.0, 1.0), (3.0, 1.0)], 1), "read the next body")
+        self.assertEqual(second.verdict([(12.0, 1.0), (3.0, 1.0), (8.0, 1.0)], 0), "read the CCD")
+        self.assertEqual(second.verdict([(12.0, 1.0), (3.0, 1.0), (7.2, 1.0)], 0), "stop")
 
     def test_joined_tiles_take_each_pixel_from_the_nearer_tile(self) -> None:
         width = 2 * second.STEP + second.TILE

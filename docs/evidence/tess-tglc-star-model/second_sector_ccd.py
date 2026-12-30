@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import csv
+import functools
 import gzip
 import json
 import sys
@@ -38,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "search-limits"), str(HERE.parents[2] / "gororoba_quantum")]
 import tess_ffi_strips as strips  # noqa: E402
 
+import parallel  # noqa: E402
 from tess.ffi_field import SATURATION, frame_wcs  # noqa: E402
 from tess.field_reader import bin_edges  # noqa: E402
 from tess.primitives import SCIENCE_COLUMNS, SCIENCE_ROWS  # noqa: E402
@@ -55,6 +57,7 @@ BODIES = {
 # CCD of sector 19 camera 1 that holds the body, and its forced V4 score there (known-body-gate/scores-ccd*-V4.npz).
 RETAINED = {"84922 (2003 VS2)": (4, 12.66), "19521 Chaos (1998 WH24)": (4, 9.87), "470443 (2007 XV50)": (3, 8.27)}
 BAR, NEEDED = 7.2, 2
+CONTROL = 4.0  # DS-3: a backward path of this score or more voids the band of its body
 VARIANT = "V4"
 TILE, SIDE = 140, 3
 STEP = 136
@@ -242,6 +245,34 @@ def tracks_cmd(out: Path) -> None:
     print({name: (t["V"], t["au"]) for name, t in held.items()})
 
 
+def trials_at(
+    delta: float, wcs: Any, times: np.ndarray, tess: np.ndarray, t0: float, tess0: np.ndarray, place: np.ndarray
+) -> np.ndarray:
+    """The rounded paths of every trial speed at one distance, [speed, bin, 2], in the order of the speeds."""
+    import blind_search_ccd as ccd
+
+    from tess.blind_search import velocity_grid
+
+    n0 = ccd._unit(*wcs.all_pix2world(place[None].astype(float), 0)[0])
+    speeds = velocity_grid(n0, delta, float(times[-1] - times[0]))
+    found = ccd.projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, place, batch_wcs=True)
+    return np.stack([path for _, path in found])
+
+
+def lattice_of(
+    wcs: Any, times: np.ndarray, tess: np.ndarray, t0: float, tess0: np.ndarray, place: np.ndarray
+) -> list[np.ndarray]:
+    """The different paths of the search about a place, each once, in the order of distance and speed."""
+    from tess.blind_search import distance_grid
+
+    at = functools.partial(trials_at, wcs=wcs, times=times, tess=tess, t0=t0, tess0=tess0, place=place)
+    trials: dict[bytes, np.ndarray] = {}
+    for paths in parallel.ordered_map(at, list(distance_grid()), min_items=2):
+        for path in paths:
+            trials.setdefault(path.tobytes(), path)
+    return list(trials.values())
+
+
 def forced(
     cube: np.ndarray,
     times: np.ndarray,
@@ -257,7 +288,7 @@ def forced(
     from in_grid_forced_scores import normalized_map
     from known_body_scores import body_and_null
 
-    from tess.blind_search import centre_kernel, distance_grid, huber_kappa, matched_filter, score_images, velocity_grid
+    from tess.blind_search import centre_kernel, huber_kappa, matched_filter, score_images
 
     s19 = ccd.s19
     path = wcs.all_world2pix(sky, 0)
@@ -273,13 +304,7 @@ def forced(
     folder, sector = vectors
     tess = s19.tess_positions(folder, sector, times)
     tess0 = s19.tess_positions(folder, sector, np.array([t0]))[0]
-    n0 = ccd._unit(*wcs.all_pix2world(place[None].astype(float), 0)[0])
-    trials: dict[bytes, np.ndarray] = {}
-    for delta in distance_grid():
-        speeds = velocity_grid(n0, delta, float(times[-1] - times[0]))
-        for _, trial in ccd.projected_tracks(wcs, times, tess, t0, tess0, n0, delta, speeds, place, batch_wcs=True):
-            trials.setdefault(trial.tobytes(), trial)
-    lattice = list(trials.values())
+    lattice = lattice_of(wcs, times, tess, t0, tess0, place)
     residual, variance = ccd.stage3_background(cube, times, VARIANT)
     f, w = matched_filter(residual, variance, centre_kernel(grid))
     u = score_images(f, w)
@@ -422,9 +447,10 @@ def calibrate_cmd(out: Path, works: dict[int, Path]) -> None:
     (out / "calibration.json").write_text(json.dumps(done, indent=1) + "\n")
 
 
-def verdict(scores: list[float], left: int) -> str:
-    """The rule of the record: two bodies above the bar read the CCD, and too few left to reach two stop it."""
-    above = sum(s > BAR for s in scores)
+def verdict(scores: list[tuple[float, float]], left: int) -> str:
+    """The rule of the record on (score, backward score): two bodies above the bar read the CCD, and too few left to
+    reach two stop it. A body whose backward path reaches CONTROL counts as none."""
+    above = sum(s > BAR and back < CONTROL for s, back in scores)
     if above >= NEEDED:
         return "read the CCD"
     return "stop" if above + left < NEEDED else "read the next body"
@@ -444,7 +470,7 @@ def report_cmd(out: Path) -> None:
         table = csv.DictWriter(handle, list(rows[0]), delimiter="\t", lineterminator="\n")
         table.writeheader()
         table.writerows(rows)
-    print(verdict([d["score"] for d in depth.values()], len(BODIES) - len(depth)))
+    print(verdict([(d["score"], d["backward"]) for d in depth.values()], len(BODIES) - len(depth)))
 
 
 def main() -> None:

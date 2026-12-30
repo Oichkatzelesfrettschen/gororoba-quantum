@@ -93,6 +93,14 @@ def link_counts(links: list[dict[str, str]], linked: list[dict[str, str]]) -> tu
     return same, chance, sum((r["body19"], r["body45"]) == ("-", "-") for r in forward)
 
 
+def complete(links: list[dict[str, str]]) -> None:
+    """Refuse a table that leaves a crossing of the lists out: a pair that was never tried is no pair without a link."""
+    want = {(c, a, b) for c in lists.CCDS for a in ("forward", "reverse") for b in ("forward", "reverse")}
+    held = [(r["sector19"], r["pass19"], r["pass45"]) for r in links]
+    if sorted(held) != sorted(want) or any(int(r["pairs"]) != control.TOP**2 for r in links):
+        raise SystemExit(f"links.tsv lacks a crossing of two lists of {control.TOP}")
+
+
 def verdicts(star_p: float) -> list[str]:
     bar = next(float(r["R_s"]) for r in control.table(TABLES / "thresholds.tsv") if r["shell"] == "all")
     above = control.table(TABLES / "admission.tsv")
@@ -102,7 +110,9 @@ def verdicts(star_p: float) -> list[str]:
     others = [n for n in found if n in far and n not in EXPECTED]
     planted = [r for r in control.table(TABLES / "injections-grid7.tsv") if float(r["factor_of_0.91_e_s"]) <= 2.0]
     kept = sum(r["recovered_shell"] == "True" for r in planted)
-    same, chance, leads = link_counts(control.table(lists.OUT / "links.tsv"), control.table(lists.OUT / "linked.tsv"))
+    links = control.table(lists.OUT / "links.tsv")
+    complete(links)
+    same, chance, leads = link_counts(links, control.table(lists.OUT / "linked.tsv"))
     spread = statistics.stdev(b for b, _ in balance(PEAKS))
     ours = {(r["column"], r["row"]): name for name, r in found.items() if name in EXPECTED}
     odd = {ours[k]: b for b, r in balance(FORWARD) if (k := (r["column"], r["row"])) in ours}

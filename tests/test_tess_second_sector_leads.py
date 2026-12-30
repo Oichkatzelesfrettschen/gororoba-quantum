@@ -50,14 +50,3 @@ def test_a_body_that_stands_still_keeps_its_place_in_the_middle_of_the_sector() 
     path = LEADS.Orbit(peak).path()
     if not np.allclose(path[50], [323, 169], atol=0.01) or np.ptp(path[:, 1]) < 40:
         raise AssertionError(path[[0, 50, 100]])
-
-
-def test_the_distance_of_a_peak_does_not_place_a_known_body_in_the_other_sector() -> None:
-    forward = LEADS.peaks(LEADS.read.FORWARD)
-    if LEADS.missed("84922 (2003 VS2)", "ccd4", forward) < 500:
-        raise AssertionError("the place is near: the text says that it is not")
-
-
-def test_the_retained_leads_follow_from_the_tables() -> None:
-    if LEADS.main(["report", "--check"]) != 0:
-        raise AssertionError("the leads differ")
