@@ -501,6 +501,10 @@ strap columns give the bias one signed profile on three strap groups and none 52
 offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
 1.32 without it; a common sign below every strap group is refuted by field 2.
 
+[Frame halves predictions](PREDICTIONS-after-gap-frame-halves.md) ask whether that scatter is reproduced by disjoint
+cadences of the same bins, with a level test and column moves, before [after_gap_frame_halves.py](after_gap_frame_halves.py)
+reads a tile.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.

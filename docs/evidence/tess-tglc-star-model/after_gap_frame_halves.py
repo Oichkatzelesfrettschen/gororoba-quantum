@@ -1,0 +1,590 @@
+"""Structure or noise: the after-gap scatter of the offset tracks of TESS sector 59, from halves of the frames of a bin.
+
+The predictions are those of PREDICTIONS-after-gap-frame-halves.md. A bin is the mean of the accepted cadences of three
+hours, taken in tess.field_reader.read_field before the star model and the temporal background. This script splits the
+cadences of every bin into two halves, by their rank in the bin (even and odd) and by time (first and second), builds a
+cube per half and runs the star model and the fits on each cube alone. The background samples of half A are then the
+half A means of the bins 1.5 to 5 days away, so no cadence enters both halves. Both halves keep the bin times, the path
+and the pixel mask of the full cube. Over the 84 offset tracks of a bin, the covariance of the halves is the shared part
+and the variance of their difference is noise. No random draw enters the measurement.
+
+  measure FOLDER NPZ           amplitude and variance per split, half, offset track, reading and bin, and the raw level
+  verdict NPZ NPZ [--out JSON | --check JSON]
+                               the statistics of the read square and of the far field, in that order, and the verdict
+  stars FOLDER [--out JSON | --check JSON]
+                               the brightest Gaia rows beside offsets -19 to -11 along the columns of the window
+  --self-test
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[2] / "gororoba_quantum"))
+
+import gls_forced_recovery as gfr  # noqa: E402
+import post_gap_fresh_fields as ff  # noqa: E402
+import strap_distance as sd  # noqa: E402
+import strap_or_scatter as ss  # noqa: E402
+
+import parallel  # noqa: E402
+
+SECTOR = 59
+OFFSETS = ss.OFFSETS
+SPLITS = ("interleaved", "time")
+# Bins counted from the gap: the ten after it, then the baseline.
+WINDOW, BASE = tuple(range(10)), tuple(range(*ss.QUIET))
+BINS = WINDOW + BASE
+# Readings: the path, the path moved by whole columns, and the path held on the columns of the first bin after the gap.
+MOVES = (-25, -15, -5, -2, 2, 5, 15, 25)
+# Moves of FAR_MOVE columns or more: the 11 column patches of the two readings share no pixel.
+FAR_MOVE = 11
+READS = ("path", *(f"move{m:+d}" for m in MOVES), "parked")
+BLOCK = 12
+# A share is the structure share S/(S+N). The thresholds are those of the predictions.
+STRUCTURE, NOISE, ENOUGH = 0.8, 0.2, 8
+FOLLOWS, CONSTANT, NEITHER = 0.8, 0.2, 0.5
+ROW, PIXEL = 0.5, 0.2
+DOMINATED = 0.2
+# The nine offsets of field 2 and the rows and columns beyond them that the star search adds.
+NINE, REACH = (-19.0, -11.0), 5.0
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def cadence_groups(t: np.ndarray, ok: np.ndarray) -> list[np.ndarray]:
+    """The accepted cadences of each bin, in the order of the bins of read_field."""
+    from tess.field_reader import bin_edges
+
+    edges = bin_edges(t, ok)
+    return [np.flatnonzero((edges == i) & ok) for i in np.unique(edges[ok])]
+
+
+def split_cadences(group: np.ndarray, split: str) -> tuple[np.ndarray, np.ndarray]:
+    if split == "interleaved":
+        return group[0::2], group[1::2]
+    return group[: len(group) // 2], group[len(group) // 2 :]
+
+
+def halve(cube: np.ndarray, groups: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    """Bin means of each half of the cadences, (split, half, bin, row, column), and the bins that cannot be halved.
+
+    A bin of one cadence takes the full mean in both halves, so the star model has a finite frame, and is marked thin;
+    the residuals of a thin bin are blanked before any fit.
+    """
+    out = np.empty((len(SPLITS), 2, len(groups), *cube.shape[1:]), np.float32)
+    thin = np.array([len(g) < 2 for g in groups])
+    for number, split in enumerate(SPLITS):
+        for index, group in enumerate(groups):
+            parts = (group, group) if thin[index] else split_cadences(group, split)
+            for half, part in enumerate(parts):
+                out[number, half, index] = cube[part].mean(0)
+    return out, thin
+
+
+def read_path(xy: np.ndarray, read: str, index: int, gap: int) -> np.ndarray:
+    """The path of one reading of one bin: the whole path shifted, so the background exclusion follows it."""
+    if read == "path":
+        return xy
+    if read == "parked":
+        return np.asarray(xy + np.round(xy[gap] - xy[index]))
+    return np.asarray(xy + (int(read[4:]), 0))
+
+
+def track_fits(
+    offset: float,
+    cubes: np.ndarray,
+    t: np.ndarray,
+    xy: np.ndarray,
+    grid: np.ndarray,
+    reads: tuple[str, ...],
+    bins: tuple[int, ...],
+) -> np.ndarray:
+    """(split, half, reading, bin, amplitude and variance) of one offset track; cubes is (split, half, bin, y, x)."""
+    gap = int(np.argmax(np.diff(t))) + 1
+    shift = offset * ss.normal(xy)
+    out = np.empty((*cubes.shape[:2], len(reads), len(bins), 2))
+    for r, read in enumerate(reads):
+        for k, bin_ in enumerate(bins):
+            path = read_path(xy, read, gap + bin_, gap) + shift
+            for s in range(cubes.shape[0]):
+                for half in range(2):
+                    out[s, half, r, k] = ss.bin_fit(cubes[s, half], t, gap + bin_, path, grid)[:2]
+    return out
+
+
+def measured(
+    cubes: np.ndarray,
+    t: np.ndarray,
+    xy: np.ndarray,
+    grid: np.ndarray,
+    reads: tuple[str, ...] = READS,
+    bins: tuple[int, ...] = BINS,
+) -> np.ndarray:
+    """(split, half, offset track, reading, bin, 2)."""
+    gap = int(np.argmax(np.diff(t))) + 1
+    require(gap + max(bins) < len(t), "the bins leave the sector")
+    work = partial(track_fits, cubes=cubes, t=t, xy=xy, grid=grid, reads=reads, bins=bins)
+    return np.moveaxis(np.stack(parallel.ordered_map(work, list(OFFSETS), min_items=1)), 0, 2)
+
+
+def cadences(folder: Path) -> tuple[np.ndarray, dict[str, Any], Any]:
+    """The accepted cadence cube of a folder's square, its groups by bin, and the source of the full cube."""
+    import remote_field_photometry as rfp
+    import tno2_forced_recovery as tf
+    from astropy.table import Table
+
+    from tess.field_reader import read_field
+
+    record = json.loads((folder / str(SECTOR) / "plan.json").read_text())
+    held: dict[str, Any] = {}
+
+    def grab(cube: np.ndarray, t: np.ndarray, _cadences: np.ndarray, ok: np.ndarray) -> np.ndarray:
+        held.update(cube=cube, groups=cadence_groups(t, ok))
+        return cube
+
+    found = read_field(
+        [folder / str(SECTOR) / f"tile{k}.zip" for k in range(4)],
+        SECTOR,
+        1,
+        record["ccd"],
+        size=tf.SIZE,
+        crop_origin=tuple(record["square"]),
+        inject=grab,
+    )
+    if found is None:
+        raise ValueError("the square leaves the science pixels")
+    data, wcs = found
+    # The catalog and its checks are those of tno2_forced_recovery.source.
+    name = f"tno2-s{SECTOR:04}"
+    count = int((folder / "cones" / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
+    catalog = Table.read(folder / "cones" / f"{name}-full.csv", format="ascii.csv")
+    catalog.rename_column("designation", "DESIGNATION")
+    require(len(catalog) == count == len(set(catalog["DESIGNATION"])), "cone disagrees with its count")
+    source = rfp.built_source(catalog, data, wcs, SECTOR)
+    return held["cube"], {"groups": held["groups"], "catalog": catalog, "data": data, "wcs": wcs}, source
+
+
+def measure(folder: Path, target: Path) -> None:
+    import remote_field_photometry as rfp
+    import tno2_forced_recovery as tf
+
+    require(not target.exists(), f"{target} exists")
+    cube, held, full = cadences(folder)
+    groups, data = held["groups"], held["data"]
+    require(len(groups) == len(data["time"]), "the groups and the bins differ")
+    require(
+        all(np.array_equal(cube[g].mean(0), data["flux"][i]) for i, g in enumerate(groups)),
+        "the groups do not reproduce the bin means",
+    )
+    halves, thin = halve(cube, groups)
+    del cube
+    _, grid = gfr.residual(full)
+    times, pos = tf.ephemeris(folder / str(SECTOR) / "ephem.json")
+    t = np.asarray(full.time)
+    xy = np.asarray(full.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0))
+    cubes = np.empty(halves.shape)
+    level = np.empty((len(SPLITS), 2, len(t)))
+    for s in range(len(SPLITS)):
+        for half in range(2):
+            flux = halves[s, half]
+            level[s, half] = np.median(flux.reshape(len(t), -1), axis=1)
+            source = rfp.built_source(held["catalog"], {**data, "flux": flux}, held["wcs"], SECTOR)
+            source.mask = full.mask
+            cubes[s, half], _ = gfr.residual(source)
+    cubes[:, :, thin] = np.nan
+    gap = int(np.argmax(np.diff(t))) + 1
+    index = [gap + b for b in BINS]
+    np.savez_compressed(
+        target,
+        allow_pickle=False,
+        fits=measured(cubes, t, xy, grid),
+        level=level[:, :, index],
+        time=t[index],
+        cadences=np.array([len(g) for g in groups])[index],
+    )
+
+
+def spread(values: np.ndarray) -> float:
+    return float(1.4826 * np.median(np.abs(values - np.median(values))))
+
+
+def shared(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
+    """Shared variance of two readings of the tracks and the noise variance of one, robust to single tracks.
+
+    S = (s(a+b)^2 - s(a-b)^2) / 4 and N = s(a-b)^2 / 2, with s = 1.4826 MAD; with variances in place of s^2 these are
+    cov(a, b) and (var a + var b) / 2 - cov(a, b) for readings of equal mean.
+    """
+    up, down = spread(a + b) ** 2, spread(a - b) ** 2
+    return (up - down) / 4, down / 2
+
+
+def share_of(s: float, n: float) -> float:
+    return s / (s + n) if s + n > 0 else float("nan")
+
+
+def jackknife(statistic: Any, tracks: int) -> float:
+    """Standard error from leaving out one block of BLOCK adjacent tracks at a time."""
+    values = []
+    for first in range(0, tracks, BLOCK):
+        keep = np.ones(tracks, bool)
+        keep[first : first + BLOCK] = False
+        values.append(statistic(keep))
+    got = np.array(values)
+    n = len(got)
+    return float(np.sqrt((n - 1) / n * np.sum((got - got.mean()) ** 2)))
+
+
+def number(value: float) -> float | None:
+    return float(sd.rounded(float(value))) if np.isfinite(value) else None
+
+
+def pattern(amplitude: np.ndarray) -> np.ndarray:
+    """(track, ...) amplitudes less the track median of each entry."""
+    return np.asarray(amplitude - np.median(amplitude, axis=0))
+
+
+def bin_row(a: np.ndarray, b: np.ndarray, formal: float) -> dict[str, Any]:
+    s, n = shared(a, b)
+    total = a + b - np.median(a + b)
+    cov = float(np.cov(a, b)[0, 1])
+    plain = (float(np.var(a, ddof=1)) + float(np.var(b, ddof=1))) / 2
+    largest = float(np.max(total**2) / np.sum(total**2)) if np.any(total) else 0.0
+    return {
+        "shared": number(s),
+        "noise_of_a_half": number(n),
+        "share": number(share_of(s, n)),
+        "share_error": number(jackknife(lambda k: share_of(*shared(a[k], b[k])), len(a))),
+        "share_of_a_full_bin": number(share_of(s, n / 2)),
+        "share_classical": number(cov / plain if plain > 0 else float("nan")),
+        "formal_variance": number(formal),
+        "excess_over_formal": number(s - formal),
+        "shared_over_formal": number(s / formal),
+        "one_track_dominates": largest >= DOMINATED,
+    }
+
+
+def level_fit(first: np.ndarray, second: np.ndarray, level: np.ndarray, window: int) -> dict[str, Any]:
+    """P = a(track) + b(track) B(t) in each half; first and second are (track, bin), level (half, bin).
+
+    The level part and the constant part are shared variances across the halves, the level part at the window bins.
+    """
+
+    def fit(p: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        design = np.stack([np.ones_like(b), b], axis=1)
+        coefficient = np.linalg.lstsq(design, p.T, rcond=None)[0]
+        return coefficient[0], coefficient[1], p - (design @ coefficient).T
+
+    (a0, b0, r0), (a1, b1, r1) = fit(first, level[0]), fit(second, level[1])
+
+    def parts(keep: np.ndarray) -> tuple[float, float, float]:
+        constant = max(shared(a0[keep], a1[keep])[0], 0.0)
+        grows = np.mean([shared(b0[keep] * level[0, t], b1[keep] * level[1, t])[0] for t in range(window)])
+        rest = np.mean([shared(r0[keep, t], r1[keep, t])[0] for t in range(window)])
+        whole = np.mean([shared(first[keep, t], second[keep, t])[0] for t in range(window)])
+        risen = max(float(grows), 0.0)
+        of_level = risen / (risen + constant) if risen + constant > 0 else float("nan")
+        return of_level, float(rest / whole) if whole > 0 else float("nan"), constant
+
+    every = np.ones(len(a0), bool)
+    of_level, left, constant = parts(every)
+    if not np.isfinite(of_level + left):
+        verdict = "no shared pattern"
+    elif left > NEITHER:
+        verdict = "neither"
+    elif of_level >= FOLLOWS:
+        verdict = "follows the level"
+    else:
+        verdict = "constant" if of_level <= CONSTANT else "both terms"
+    return {
+        "level_share": number(of_level),
+        "level_share_error": number(jackknife(lambda k: parts(k)[0], len(a0))),
+        "residual_share": number(left),
+        "shared_constant_term": number(constant),
+        "verdict": verdict,
+    }
+
+
+def moved_correlation(zero: np.ndarray, moved: np.ndarray) -> float:
+    """zero and moved are (half, track, bin): the shared pattern at two readings, each half against the other."""
+    bins = range(zero.shape[2])
+    cross = sum(shared(zero[0, :, t], moved[1, :, t])[0] + shared(moved[0, :, t], zero[1, :, t])[0] for t in bins) / 2
+    one = sum(shared(zero[0, :, t], zero[1, :, t])[0] for t in bins)
+    two = sum(shared(moved[0, :, t], moved[1, :, t])[0] for t in bins)
+    return float(cross / np.sqrt(one * two)) if one > 0 and two > 0 else float("nan")
+
+
+def statistics(
+    fits: np.ndarray, level: np.ndarray, reads: tuple[str, ...] = READS, bins: tuple[int, ...] = BINS
+) -> dict[str, Any]:
+    """fits is (split, half, track, reading, bin, 2), level (split, half, bin)."""
+    out: dict[str, Any] = {}
+    window = [k for k, b in enumerate(bins) if b in WINDOW]
+    for s, split in enumerate(SPLITS):
+        amplitude, variance = fits[s, ..., 0], fits[s, ..., 1]
+        # A bin thin in the cadences has no fit on any track; it leaves every statistic.
+        live = np.isfinite(amplitude).any(axis=(0, 1, 2))
+        track = np.isfinite(amplitude[..., live]).all(axis=(0, 2, 3))
+        require(int(track.sum()) * 2 >= amplitude.shape[1], "under half of the tracks have a fit in every bin")
+        at = [k for k in range(len(bins)) if live[k]]
+        wide = [i for i, k in enumerate(at) if k in window]
+        require(wide == list(range(len(wide))) and len(wide) > 0, "the window bins do not lead")
+        # (half, track, reading, live bin)
+        p = np.stack([pattern(amplitude[half][track][..., at]) for half in range(2)])
+        formal = np.median(variance[:, track][..., at].mean(axis=0), axis=0)
+        rows = {str(bins[k]): bin_row(p[0, :, 0, i], p[1, :, 0, i], float(formal[0, i])) for i, k in enumerate(at)}
+
+        def pooled(chosen: list[int], keep: np.ndarray, p: np.ndarray = p) -> float:
+            pairs = [shared(p[0, keep, 0, i], p[1, keep, 0, i]) for i in chosen]
+            return share_of(sum(v[0] for v in pairs), sum(v[1] for v in pairs))
+
+        base = [i for i in range(len(at)) if i not in wide]
+        record: dict[str, Any] = {"bins": rows, "tracks": int(track.sum())}
+        for name, chosen in (("window", wide), ("baseline", base)):
+            if not chosen:
+                continue
+            values = [rows[str(bins[at[i]])]["share"] for i in chosen]
+            record[name] = {
+                "bins": len(chosen),
+                "at_least_structure": sum(v is not None and v >= STRUCTURE for v in values),
+                "at_most_noise": sum(v is not None and v <= NOISE for v in values),
+                "median_share": number(float(np.median([v for v in values if v is not None]))),
+                "pooled_share": number(pooled(chosen, np.ones(p.shape[1], bool))),
+                "pooled_share_error": number(jackknife(partial(pooled, chosen), p.shape[1])),
+            }
+        parked = [r for r in ("path", "parked") if r in reads]
+        if base:
+            used = level[s][:, at]
+            record["level"] = {
+                r: level_fit(p[0, :, reads.index(r)], p[1, :, reads.index(r)], used, len(wide)) for r in parked
+            }
+        zero = p[:, :, reads.index("path")][:, :, wide]
+        record["column_move"] = {}
+        for r in reads:
+            if not r.startswith("move"):
+                continue
+            moved = p[:, :, reads.index(r)][:, :, wide]
+            record["column_move"][r] = {
+                "correlation": number(moved_correlation(zero, moved)),
+                "error": number(jackknife(lambda k, m=moved, z=zero: moved_correlation(z[:, k], m[:, k]), p.shape[1])),
+            }
+        far = [v["correlation"] for r, v in record["column_move"].items() if abs(int(r[4:])) >= FAR_MOVE]
+        if far and all(v is not None for v in far):
+            value = float(np.mean(far))
+            record["columns"] = "row pattern" if value >= ROW else "tied to pixels" if value <= PIXEL else "both"
+        out[split] = record
+    return out
+
+
+def verdict(squares: dict[str, Any]) -> dict[str, str]:
+    """Per split, "structure" or "noise" when ENOUGH window bins say so on every square, else "both"."""
+    each = {}
+    for split in SPLITS:
+        windows = [square[split]["window"] for square in squares.values()]
+        if all(w["at_least_structure"] >= ENOUGH for w in windows):
+            each[split] = "structure"
+        else:
+            each[split] = "noise" if all(w["at_most_noise"] >= ENOUGH for w in windows) else "both"
+    values = set(each.values())
+    return {**each, "overall": values.pop() if len(values) == 1 else "both"}
+
+
+def star_rows(source: Any, xy: np.ndarray, gap: int) -> dict[str, Any]:
+    """The five brightest model rows within REACH of the nine offsets and of the columns of the window."""
+    along = xy[-1] - xy[0]
+    along = along / np.linalg.norm(along)
+    across = ss.normal(xy)
+    window = xy[[gap + k for k in WINDOW]] - xy[gap]
+    span = (float((window @ along).min()) - REACH, float((window @ along).max()) + REACH)
+    gaia = source.gaia
+    offset_xy = (
+        np.stack([np.asarray(gaia[f"sector_{SECTOR}_x"]), np.asarray(gaia[f"sector_{SECTOR}_y"])], axis=1) - xy[gap]
+    )
+    d, u = offset_xy @ across, offset_xy @ along
+    chosen = np.flatnonzero((d >= NINE[0] - REACH) & (d <= NINE[1] + REACH) & (u >= span[0]) & (u <= span[1]))
+    magnitude = np.asarray(gaia["phot_g_mean_mag"], float)
+    brightest = chosen[np.argsort(magnitude[chosen], kind="stable")][:5]
+    r = sd.rounded
+    return {
+        "searched": {
+            "offsets": [NINE[0] - REACH, NINE[1] + REACH],
+            "along_the_path_from_the_first_window_bin": [r(span[0]), r(span[1])],
+            "model_rows_searched": int(chosen.size),
+        },
+        "brightest": [
+            {
+                "designation": str(gaia["DESIGNATION"][i]),
+                "g": r(float(magnitude[i])),
+                "tess_mag": r(float(gaia["tess_mag"][i])),
+                "offset_from_the_path": r(float(d[i])),
+                "rows_outside_the_nine_tracks": r(float(max(0.0, NINE[0] - d[i], d[i] - NINE[1]))),
+                "along": r(float(u[i])),
+            }
+            for i in brightest
+        ],
+    }
+
+
+def stars(folder: Path) -> dict[str, Any]:
+    import tno2_forced_recovery as tf
+
+    source = tf.source(folder, SECTOR)
+    if source is None:
+        raise ValueError("the square leaves the science pixels")
+    times, pos = tf.ephemeris(folder / str(SECTOR) / "ephem.json")
+    t = np.asarray(source.time)
+    xy = np.asarray(source.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0))
+    return star_rows(source, xy, int(np.argmax(np.diff(t))) + 1)
+
+
+# docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json, index 3; each synthetic cube is its own stream of it.
+SEED = 24115
+# Synthetic cubes of the self-test: cadences per bin, bins before and after the gap, rows and columns.
+EACH, BEFORE, AFTER, SHAPE = 8, 40, 60, (120, 100)
+
+
+def synthetic(kind: str, stream: int = 0) -> tuple[np.ndarray, list[np.ndarray], np.ndarray, np.ndarray, np.ndarray]:
+    """A cadence cube with a level that decays after one gap, and one planted cause.
+
+    "pixels" and "rows" plant a fixed pattern times the level (shared structure); "noise" plants cadence noise in the
+    window bins alone, which the background samples do not hold; "background" plants cadence noise in every bin but the
+    window bins, so the error of a window bin is that of its background samples.
+    """
+    from scipy.ndimage import gaussian_filter
+
+    rng = np.random.default_rng([SEED, stream])
+    count = BEFORE + AFTER
+    t = np.r_[np.arange(BEFORE) * 0.125, BEFORE * 0.125 + 1.4 + np.arange(AFTER) * 0.125]
+    level = np.where(np.arange(count) >= BEFORE, 1000 * np.exp(-(np.arange(count) - BEFORE) / 6.0), 0.0) + 10
+    cube = 0.01 * rng.standard_normal((count, EACH, *SHAPE))
+    window = [BEFORE + k for k in WINDOW]
+    if kind in ("pixels", "rows"):
+        noise = rng.standard_normal(SHAPE if kind == "pixels" else (SHAPE[0], 1))
+        fixed = np.broadcast_to(gaussian_filter(noise, 0.8 if kind == "pixels" else (0.8, 0)), SHAPE)
+        cube += fixed[None, None] * (level / 100)[:, None, None, None]
+    elif kind == "noise":
+        cube[window] += 1.0 * rng.standard_normal((len(window), EACH, *SHAPE))
+    else:
+        rest = [i for i in range(count) if i not in window]
+        cube[rest] += 1.0 * rng.standard_normal((len(rest), EACH, *SHAPE))
+    groups = [np.arange(EACH) + EACH * i for i in range(count)]
+    path = np.stack([50.3 - 0.33 * (np.arange(count) - BEFORE), np.full(count, 59.8)], axis=1)
+    return cube.reshape(count * EACH, *SHAPE).astype(np.float32), groups, t, path, level
+
+
+def synthetic_grid() -> np.ndarray:
+    return np.asarray(np.exp(-0.5 * ((np.indices((23, 23)) - 11) ** 2).sum(axis=0) / 9.0))
+
+
+def study(kind: str, reads: tuple[str, ...], bins: tuple[int, ...], stream: int = 0) -> dict[str, Any]:
+    cube, groups, t, path, level = synthetic(kind, stream)
+    halves, _ = halve(cube, groups)
+    fits = measured(halves.astype(float), t, path, synthetic_grid(), reads, bins)
+    gap = BEFORE
+    at = [gap + b for b in bins]
+    return statistics(fits, np.broadcast_to(level[at], (len(SPLITS), 2, len(at))), reads, bins)
+
+
+def shared_background() -> float:
+    """The control of the split: halves of the window bins against one background of full bins reads as structure."""
+    cube, groups, t, path, _ = synthetic("background")
+    halves, _ = halve(cube, groups)
+    full = np.stack([cube[g].mean(0) for g in groups]).astype(float)
+    grid, p = synthetic_grid(), np.empty((2, len(OFFSETS), len(WINDOW)))
+    for k, b in enumerate(WINDOW):
+        index = BEFORE + b
+        kept = full[index].copy()
+        for half in range(2):
+            full[index] = halves[0, half, index]
+            for j, offset in enumerate(OFFSETS):
+                p[half, j, k] = ss.bin_fit(full, t, index, path + offset * ss.normal(path), grid)[0]
+        full[index] = kept
+    pairs = [shared(*(p[half, :, k] - np.median(p[half, :, k]) for half in (0, 1))) for k in range(len(WINDOW))]
+    return share_of(sum(v[0] for v in pairs), sum(v[1] for v in pairs))
+
+
+def self_test() -> None:
+    group = np.arange(10, 17)
+    for split, want in (("interleaved", ([10, 12, 14, 16], [11, 13, 15])), ("time", ([10, 11, 12], [13, 14, 15, 16]))):
+        two = split_cadences(group, split)
+        require([list(v) for v in two] == [list(v) for v in want], f"{split} split {two}")
+        require(not set(two[0]) & set(two[1]), "a cadence enters both halves")
+    cube = np.arange(4 * 3 * 2, dtype=np.float32).reshape(4, 3, 2) ** 2
+    halves, thin = halve(cube, [np.array([0, 1, 2]), np.array([3])])
+    require(thin.tolist() == [False, True], "a bin of one cadence is not thin")
+    require(bool(np.array_equal(halves[0, 0, 0], cube[[0, 2]].mean(0))), "the interleaved half")
+    require(bool(np.array_equal(halves[1, 1, 0], cube[[1, 2]].mean(0))), "the second half")
+
+    a, b = np.arange(84.0), np.arange(84.0)
+    require(shared(a, b)[1] == 0 and share_of(*shared(a, b)) == 1, "equal readings hold noise")
+
+    # Shared structure that follows the level and is tied to pixels, on both splits.
+    reads = ("path", "move-25", "move-15", "move+15", "move+25", "parked")
+    got = study("pixels", reads, BINS)
+    for split in SPLITS:
+        window = got[split]["window"]
+        require(window["at_least_structure"] == 10, f"{split}: shared structure reads {window}")
+        fit = got[split]["level"]["parked"]
+        require(fit["verdict"] == "follows the level", f"{split}: a pattern times the level reads {fit}")
+        require(got[split]["columns"] == "tied to pixels", f"{split}: pixels read {got[split]['column_move']}")
+    require(verdict({"a": got})["overall"] == "structure", "structure has another verdict")
+    rows = study("rows", reads, BINS)["interleaved"]
+    require(rows["columns"] == "row pattern", f"rows read {rows['column_move']}")
+
+    # Independent noise that the formal error misses.
+    got = study("noise", ("path",), WINDOW)
+    for split in SPLITS:
+        window = got[split]["window"]
+        require(window["pooled_share"] <= NOISE and window["at_least_structure"] == 0, f"noise {split}: {window}")
+        first = got[split]["bins"]["0"]
+        require(first["noise_of_a_half"] >= 10 * first["formal_variance"], f"the formal error holds the noise: {first}")
+
+    # An error through the background samples. The window bins share most background samples, so one cube spreads the
+    # pooled share by 0.14 to 0.19 (36 seeds); the bound holds for the mean over four cubes and both splits.
+    shares = []
+    for stream in range(4):
+        got = study("background", ("path",), WINDOW, stream)
+        for split in SPLITS:
+            window = got[split]["window"]
+            require(window["at_least_structure"] == 0, f"a shared error reads as structure: cube {stream} {window}")
+            shares.append(window["pooled_share"])
+    require(float(np.mean(shares)) <= NOISE, f"disjoint backgrounds read {shares}")
+    control = shared_background()
+    require(control >= STRUCTURE, f"a shared background reads {control:.3f}; the plant does not test the split")
+    print("self-test passed")
+
+
+def main() -> None:
+    command, *args = sys.argv[1:] or [""]
+    paths = [Path(p).resolve() for p in args if not p.startswith("--")]
+    if command == "--self-test" and not args:
+        self_test()
+    elif command == "measure" and len(args) == 2:
+        measure(*paths)
+    elif command == "stars" and len(args) in (1, 3) and (len(args) == 1 or args[1] in ("--out", "--check")):
+        ff.emit(stars(paths[0]), args[1:])
+    elif command == "verdict" and len(args) in (2, 4) and (len(args) == 2 or args[2] in ("--out", "--check")):
+        squares = {}
+        for name, path in zip(("read", "far1"), paths, strict=False):
+            with np.load(path) as data:
+                squares[name] = statistics(data["fits"], data["level"])
+                squares[name]["level_of_the_window"] = [sd.rounded(float(v)) for v in data["level"][0, 0, :10]]
+                squares[name]["fewest_cadences"] = int(data["cadences"].min())
+        ff.emit({"squares": squares, "verdict": verdict({k: v for k, v in squares.items()})}, args[2:])
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

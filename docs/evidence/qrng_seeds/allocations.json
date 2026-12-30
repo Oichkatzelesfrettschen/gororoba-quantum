@@ -2465,6 +2465,13 @@
    "value": 21714,
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
    "index": 1
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/after_gap_frame_halves.py",
+   "name": "SEED",
+   "value": 24115,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json",
+   "index": 3
   }
  ],
  "runtime": [
