@@ -128,3 +128,18 @@ cd docs/evidence/tess-tglc-star-model
 `READ` is the folder of the read square (`tno2_forced_recovery.py` layout), `FAR1` and `FIELD2` those of
 [strap-or-scatter/inputs.tsv](strap-or-scatter/inputs.tsv) and
 [post-gap-fresh-fields/inputs.tsv](post-gap-fresh-fields/inputs.tsv).
+
+## Addition after a synthetic field, 2026-12-30T19:13Z, before any tile is read
+
+Exploratory, one cube. A made-up field with static Gaussian stars, a uniform background that decays after the gap, white
+noise, no pixel response error and no background shape went through `measure` and `verdict`, star model included. On
+both splits it read "both" in the window (pooled share 0.35 and 0.32, error 0.11), a pooled share of 0.00 in bins 20 to
+49, "tied to pixels", and "follows the level" on the path and parked readings (level share 0.88 to 0.96).
+
+So the star model fit alone can leave a shared pattern that follows the level, and "follows the level" holds for a star
+model residual that grows with the level as well as for a response error or a background shape. It excludes none of the
+three causes of the results page. It excludes only a term that does not change with the level, and the temporal median of
+`gls_matched_patch` already removes a static pattern before the fit. The first row of the table above reads in that sense:
+its "star residual fixed in flux" is such a term. The column move and the difference between the two squares are what is
+left to part the causes, and a star model residual against a response error stays open on both. FH-1 to FH-7 and the
+thresholds stand as written.
