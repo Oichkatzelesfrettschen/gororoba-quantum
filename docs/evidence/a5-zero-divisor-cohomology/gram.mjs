@@ -136,9 +136,9 @@ function run({q,plane}) {
   check.equal(total,x**14n);
   check.equal(Q,total);
   check.equal(G,total+twist);
-  check.notEqual(G,total-twist);
   check.equal(I,x**13n+(x-1n)*x**7n);
   check.equal(w8,x**12n);
+  check.notEqual(bad,G);
   return [q,Q,G,I,Q+G-I,w8,ranks,bad-G].join(" ");
 }
 
@@ -155,7 +155,6 @@ if(isMainThread) {
   });
   console.log(plane ? "q affine smooth E trace eligible off" : "q Q G I union W8 ranks(0,6,8,10) mutant-minus-G");
   const traces={};
-  let detected=false;
   for(let i=0;i<fields.length;i+=2)
     for(const row of await Promise.all(fields.slice(i,i+2).map(start))) {
       if(plane) {
@@ -167,7 +166,5 @@ if(isMainThread) {
         continue;
       }
       console.log(row);
-      detected ||= !row.endsWith(" 0");
     }
-  if(!plane) check(detected);
 } else parentPort.postMessage(run(workerData));

@@ -96,7 +96,10 @@ rank counts have no further residual on this section.
 
 Run `node gram.mjs | diff -u gram.txt -` here. [Output](gram.txt) matches
 the separate 9, 25 and 49 targets (adjoin a square root of 2, 2 and 3
-respectively) and both new primes. All 17 fields reject both mutants.
+respectively) and both new primes. All 17 fields reject the omitted W², asserted
+field by field. The reversed character differs from G by
+2(q−1)(q^12−q^6), which is nonzero arithmetic once G matches the stated
+sum, so it is no separate run control.
 At 3, 5, 7 and 9 all Gram cells match coordinate convolution and every
 section rank histogram matches. A dash means ranks untested. Node 24.24.0
 took 2.48 seconds locally on the initial replay.

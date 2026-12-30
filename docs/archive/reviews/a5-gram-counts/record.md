@@ -14,7 +14,7 @@ relative to [the record](../../../evidence/a5-zero-divisor-cohomology/README.md)
 | ID | Class and status | Claim | Evidence | Falsifier |
 | --- | --- | --- | --- | --- |
 | Gram-1 | inference, hand proof | The three counts of A5-801 hold over every odd finite field in the original z model | gram.md, Proof and Projective counts | One discrepant odd field |
-| Gram-2 | computed | All 17 fields reject the reversed sign and omitted W² | gram.txt lines 2–18 and gram.mjs | Either mutant preserves a G total |
+| Gram-2 | computed | All 17 fields reject the omitted W² | gram.txt lines 2–18 and gram.mjs | The omitted-W² mutant preserves a G total |
 | Gram-3 | inference, hand proof | The W8 quaternion section has only the four predicted block ranks with the stated counts | gram.md, W8 section and gram.txt lines 2–5 | A rank cell off prediction |
 | Plane-1 | inference, hand proof | The normalized plane quartic has Jacobian 160.a1 over the rationals | plane.md, Identification and its two linked sources | A different rational twist after substitution |
 | Plane-2 | computed | All 18 smooth counts match E | plane.txt lines 2–19 | A direct count mismatch |
