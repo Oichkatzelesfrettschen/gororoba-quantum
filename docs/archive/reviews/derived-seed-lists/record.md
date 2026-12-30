@@ -16,7 +16,7 @@ Gemini Neon high read `2509ae0ca`. The dispositions refer to
 | A shortened record, a dropped or repeated record and a boolean seed pass | Fixed. The row holds the count of circuits of each record, and values compare with their type. |
 | The constant needs no ledger row when its name holds no "seed" | Fixed. A seed or allocation row must account it. |
 | The new tree test takes 14 s under six workers against a limit of 15 s, which explains one failed run | Fixed. A text search spares the parse of files without the form; the test takes 2 s. |
-| `--shrink` does not read the derived rows | No change, and the docstring says so. A derived row accounts no literal. |
+| `--shrink` does not read the derived rows | Fixed after the further reader. |
 | About 25 other sites add an index to a constant outside this form, some without any ledger row | Outside this change. A work item lists them. |
 | The values collide with no allocation | No finding. |
 
