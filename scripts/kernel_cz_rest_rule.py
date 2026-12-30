@@ -156,7 +156,9 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
     return {
         "center": layout[0],
         "neighbor": layout[family.TARGET],
-        "planted_off": growth.angle(planted, zero) - family.PLANTED if min(abs(planted), abs(zero)) > 0 else math.pi,
+        "planted_off": growth.angle(planted, zero) - family.PLANTED
+        if min(abs(planted), abs(zero)) >= LEAST_LENGTH
+        else math.pi,
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
         "least_kept": least_kept(counts),
         "neighbor_in": states,

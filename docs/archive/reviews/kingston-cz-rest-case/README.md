@@ -76,5 +76,12 @@ It found the identity, the model and the order of the checks sound, broke none o
 | The limit on a fast shift named "pulses disturb" alone | fixed |
 | Past charges ran up to a fifth over the estimate | the ceiling of 20 s stands beside the 13 s |
 
-No outside reader has seen what came after their reports: the four passes, the bounds of 0.2 along z and 0.3 for the drift, the order of the checks for lengths, and
+No local reader has seen what came after their reports: the four passes, the bounds of 0.2 along z and 0.3 for the drift, the order of the checks for lengths, and
 the five planted faults for which a withheld verdict counts as right.
+
+## Codex, on ad933e466
+
+| Finding | Disposition |
+|---|---|
+| The planted control passed with any length, so a direction out of noise could confirm it | fixed: under a length of 0.1 the site is void; a test leaves a hundredth of the length in the right direction |
+| 296 ideal laws were computed one after the other, four equal copies of each | fixed: one law for all copies of a probe, and the 80 that remain, 110 to 120 ms in series, run through `parallel.py` |

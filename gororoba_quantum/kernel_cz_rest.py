@@ -44,6 +44,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import kernel_cz_growth as before  # noqa: E402
 import kernel_cz_phase as first  # noqa: E402
 import kernel_echo_frames as base  # noqa: E402
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 from experiments import Group, Member  # noqa: E402
 from kernel_cz_growth import (  # noqa: E402, F401
@@ -203,11 +204,18 @@ def exposure_holds(args: Any) -> bool:
     )
 
 
+def uncopied(circuit: QuantumCircuit) -> str:
+    """Name of a probe without its pass; a readout circuit keeps its own."""
+    return circuit.name if circuit.name.startswith(READ) else circuit.name[: -len(sent_as("", 0))]
+
+
 def group() -> Group:
-    known = {c.name: base.law(c) for c in design()}
+    # The passes send equal circuits, so one law serves all copies of a probe.
+    known = dict(zip(map(uncopied, design()), design(), strict=True))
+    laws = dict(zip(known, parallel.ordered_map(base.law, list(known.values())), strict=True))
 
     def exact(circuit: QuantumCircuit) -> np.ndarray:
-        return known[circuit.name]
+        return laws[uncopied(circuit)]
 
     def summarize(dist: dict[str, Any]) -> dict[str, float]:
         """The mean of the center along x without a cz, 1 on an ideal device."""

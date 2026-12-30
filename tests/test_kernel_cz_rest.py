@@ -197,3 +197,20 @@ def test_a_collected_run_is_read_from_its_files(tmp_path: Path) -> None:
     (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
     with pytest.raises(ValueError, match="shots"):
         rule.analyze(tmp_path)
+
+
+def test_a_planted_control_of_no_length_voids_the_site() -> None:
+    laws = {n: 1e6 * law for n, law in rule.laws_of(rule.CASES["no rest counts"][0]).items()}
+    require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "nothing added", "the control holds")
+    for name, law in laws.items():
+        if name.startswith("planted"):
+            # A hundredth of the length is left, in the right direction.
+            other = law.reshape(-1, 2)
+            laws[name] = (0.99 * other.mean(axis=1, keepdims=True) + 0.01 * other).ravel()
+    require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "void", "a direction out of noise")
+
+
+def test_every_copy_has_the_law_of_its_own_circuit() -> None:
+    group = family.group()
+    for member in group.members[:: len(group.members) // 12]:
+        require(np.array_equal(member.ideal, earlier.law(member.circuit)), member.circuit.name)
