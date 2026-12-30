@@ -30,9 +30,9 @@ nonzero differences are independent over the binary field. The blocks
 therefore have size two or four. Nullities add, so sorting the blocks
 and sharing identical block ranks across supports preserves the
 census. [Replay](replay.py) uses transposed blocks and compares with
-full matrices at all-one coefficients for every block list and prime,
-also at all twos after the leading one and at the mixed tail (2,3) for
-triples at p=5. Both paths share elimination and cd_core.
+full matrices at all-one coefficients for every block list and prime.
+At p=5 alone it also compares at all twos after the leading one, and
+for triples at the mixed tail (2,3). Both paths share elimination and cd_core.
 
 For pairs each cycle with weight product s contributes determinant
 1-s t^2 after normalization. At a root its unit diagonal gives nullity
@@ -82,7 +82,8 @@ preserves rank and allows identical signed blocks to share an
 elimination. Separately, conjugation by a binary character of the
 translation span flips the coefficient of each shift by the character
 on that shift. Every such character extends to the whole index group,
-so one diagonal sign matrix acts on all blocks alike. The signs on
+so one diagonal sign matrix acts on all blocks alike. The translation
+span has as many characters as elements, which is the block size. The signs on
 independent generators can be chosen freely. In the dependent case the
 third sign is the product of the first two, so the third coefficient
 must still range over all nonzero residues after restricting the first
@@ -99,7 +100,7 @@ Each following row gives dimension, block size, prime and (nullity,count)
 pairs. Summing both sizes gives binomial(n,4) times (p-1)^3 per field.
 There are 2,030,238,496 points across all rows, counted by orbit weights.
 
-The first two columns count supports, and the others count singular projective points over the named field.
+The two columns after the dimension count supports, and the others count singular projective points over the named field.
 
 | Dimension | Four-block supports | Eight-block supports | Singular F3 | Singular F5 | Singular F7 | Singular F11 | Singular F13 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -112,7 +113,8 @@ reduction or block grouping: all 14,560 points over F3 and the 8,960
 points on dependent supports over F5. It compares each stratum separately,
 takes its signs from its own Cayley-Dickson doubling and uses its own
 elimination. It imports neither cd_core nor the replays. The pair and
-triple table has no such independent control.
+triple table has no such independent control. Neither have the orbit
+weights in dimensions 32 and 64.
 The four-coordinate replay compares full matrices on the first, middle and
 last sorted block patterns of both sizes per dimension, with coefficients
 (1,1,1,2) at p=3 and (1,1,2,3) at larger primes. Both sides use cd_core.
@@ -125,10 +127,13 @@ with no inference to larger supports.
 Over F3 every exact support-three point is singular: x times its conjugate
 is the norm 1+1+1 = 0, and the conjugate is nonzero. That argument gives
 nullity at least one, and the computed F3 rows show at least four in
-dimensions 16, 32 and 64. Dimension 4 has nullity two there. At
+dimensions 16, 32 and 64. Dimension 4 has nullity two there
+(`run(4, 3, (3,))`). At
 dimension 16 and p in {19, 23, 31}, every nullity on supports of two and
 three coordinates and on dependent supports of four is divisible by four,
-and so even. The same holds at dimension 8 for p in {3, 7, 11, 19, 23, 31}.
+and so even. The same holds at dimension 8 for p in {3, 7, 11, 19, 23, 31}
+and in each retained row of dimensions 32 and 64 with p in {3, 7, 11} and
+blocks of size at most four.
 From the repository root:
 
 ```sh

@@ -14,7 +14,7 @@ PRIMES = (3, 5, 7, 11, 13)
 
 def groups(n, dependent):
     s = np.array([[cd_sign(n, i, j) for j in range(n)] for i in range(n)], dtype=np.int8)
-    supports = np.array(list(combinations(range(n), 4)), dtype=np.uint8)
+    supports = np.array(list(combinations(range(n), 4)), dtype=np.uint8).reshape(-1, 4)
     supports = supports[(np.bitwise_xor.reduce(supports, axis=1) == 0) == dependent]
     if not len(supports):
         raise ValueError(f"dimension {n} has no support of this kind")

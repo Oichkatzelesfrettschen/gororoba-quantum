@@ -38,7 +38,9 @@ def matrix(signs: tuple[int, ...], coeff: tuple[int, ...]) -> list[list[int]]:
 def run(n: int, width: int, primes: tuple[int, ...] = PRIMES) -> list[str]:
     """Histogram lines for one dimension and support size, one line per prime."""
     if width not in (2, 3):
-        raise ValueError("use the separate four-coordinate reduction for width four")
+        raise ValueError(f"width {width} is neither 2 nor 3")
+    if n <= width:
+        raise ValueError(f"dimension {n} is too small for supports of {width} coordinates")
     table = [[cd_sign(n, i, j) for j in range(n)] for i in range(n)]
     size = 1 << (width - 1)
     groups: Counter[tuple[tuple[int, ...], ...]] = Counter()
