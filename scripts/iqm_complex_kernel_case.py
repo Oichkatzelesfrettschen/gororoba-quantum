@@ -221,7 +221,7 @@ def rank_stars(calibration: iqm_sim.Calibration, linearity: dict[str, bool]) -> 
     train did not measure, then the largest product of the three CZ fidelities, then the largest PRX RB fidelity of
     the weakest qubit, then the patch names. A patch lists the leaves in name order around the center at index 2."""
     usable = usable_qubits(calibration)
-    rows = []
+    rows: list[dict[str, Any]] = []
     for center in sorted(usable):
         leaves = sorted(q for q in usable if q != center and frozenset((center, q)) in calibration.cz)
         for trio in itertools.combinations(leaves, 3):

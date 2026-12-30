@@ -178,7 +178,7 @@ def scan(
     tables = len(p.groups) * ticks
     first, east, dx, px = (on_card(v) for v in (np.cumsum([0, *map(len, p.groups)]), p.east, p.fine, p.rough))
     rows = [(int(a), np.flatnonzero(p.east == a)) for a in np.unique(p.east)]
-    each = [
+    each: list[tuple[Any, ...]] = [
         (a, v, *(on_card(h[:, v]) for h in (p.fine, p.rough)))
         + tuple(on_card(spans(h, e, p.east, v, ticks).ravel()) for h, e in ((p.fine, size), (p.rough, shorter)))
         for a, v in rows

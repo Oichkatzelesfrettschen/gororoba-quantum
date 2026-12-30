@@ -70,7 +70,7 @@ def full_operator(n: int, qargs: tuple[int, ...], local: np.ndarray) -> np.ndarr
 
 
 def reference(n: int) -> np.ndarray:
-    rho = np.zeros((2**n, 2**n), dtype=np.complex128)
+    rho: Any = np.zeros((2**n, 2**n), dtype=np.complex128)
     rho[0, 0] = 1
     for qargs, kraus in program():
         rho = sum(full_operator(n, qargs, k) @ rho @ full_operator(n, qargs, k).conj().T for k in kraus)
