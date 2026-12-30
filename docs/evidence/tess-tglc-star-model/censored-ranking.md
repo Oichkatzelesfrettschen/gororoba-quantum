@@ -549,3 +549,88 @@ but changes the Poisson offsets paired to the two ranks. Fitting that map
 as if it described each target would leave the selection confounding intact.
 
 [Accelerated box search](box-prefix.md) checks a separate screening calculation.
+
+## Calibrated prior on scrambled panels: predictions before the run
+
+Recorded 2026-12-30, exploratory. The unscrambled test rows already gave
+fixed-rate recovery .60047 at unit prior weight and .62218 with the log odds
+divided by mu = 2.643. Draw ten test panels of 4096 points each from
+independently scrambled 99-dimensional Sobol sequences. The scramble seeds
+are indices 500 through 509 of the ANU QRNG draw
+`docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json`, in index order. Each
+panel pairs its empty scenes with injected copies and sets each arm's own
+threshold at 205 of 4096 empties. The weights 1 and 1/mu come from the model
+and are not refitted.
+
+- Predict that fixed-rate recovery with weight 1/mu exceeds that with weight 1
+  in each of the ten panels. A tie or a lower value in any panel fails the
+  prediction. Report all ten pairs and the mean difference, about .02 expected.
+- The panels share the noise law, the model and the weights with the first
+  study, so a pass shows stability over quadrature points alone and no
+  transfer to another noise law or to real sky.
+
+Run the third block from the root with PYTHON set. It first reproduces the two
+unscrambled values as its known-good check.
+
+~~~sh
+export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+awk '/^~~~python/{n++;next} n==3 && /^~~~/{exit} n==3{print}' docs/evidence/tess-tglc-star-model/censored-ranking.md | timeout 60 "$PYTHON" -B -
+~~~
+
+~~~python
+import numpy as np
+from scipy.special import ndtri, softmax
+from scipy.stats import qmc
+
+x = (np.arange(4096) + .5) / 4096
+def posterior(n, hits, selection):
+    z = x * selection
+    return softmax(np.log(x) + 7*np.log1p(-x) + hits*np.log(z)
+                   + (n-hits)*np.log1p(-z)) @ x
+
+sel = .1 * np.array([.2, 1.]) * np.array([.5, .9])
+occ = np.array([posterior(10000, h, s) for h, s in zip([50, 72], sel)])
+truth, exposure = np.array([.5, .08]), .1 * np.array([1., .8])
+odds = np.log(occ*exposure/(1-occ*exposure))
+
+t = np.arange(32)
+box = np.array([1., .45, 0., 0., 0., 0., 0., .45])[(t[None,:]-np.arange(8)[:,None]) % 8]
+psf = np.array([1., .35, 0.])
+K = .45 ** abs(t[:,None] - t)
+C = np.eye(3) + 3*np.ones((3,3))
+L, M = np.linalg.cholesky(K), np.linalg.cholesky(C)
+B = np.linalg.inv(K)
+u = B.sum(0)
+w = (box @ (B - np.outer(u,u)/u.sum()))[:,:,None] * (psf @ np.linalg.inv(C))
+a = w.reshape(8,-1)
+gls = (a/np.sqrt(((a @ np.kron(K,C))*a).sum(1))[:,None]).T
+mu = 1.8*((box[0,:,None]*psf).ravel() @ gls[:,0])
+
+def recoveries(rows):
+    assert rows.shape == (4096, 99)
+    noise = L @ ndtri(rows[:,:96]).reshape(-1,32,3) @ M.T
+    assert np.isfinite(noise).all()
+    phase = (8*rows[:,96]).astype(int)
+    group = (rows[:,97] > .5).astype(int)
+    signal = (1.3 + rows[:,98,None,None]) * box[phase,:,None]
+    null = (noise.reshape(-1,96) @ gls).max(1)
+    hit = ((noise + signal*psf).reshape(-1,96) @ gls).max(1)
+    out = []
+    for weight in (1., 1/mu):
+        shift = weight*odds[group]
+        out.append(np.average(hit+shift > np.sort(null+shift)[-206],
+                              weights=(truth*exposure)[group]))
+    return out
+
+known = recoveries(qmc.Sobol(99, scramble=False).random_base2(14)[8192:12288])
+np.testing.assert_allclose(known, [.60047, .62218], rtol=0, atol=5e-6)
+# Indices 500 through 509 of anu_qrng/draw-2026-12-28T194132Z.json.
+seeds = (46013, 20675, 39179, 54509, 15025, 5585, 61087, 4602, 12172, 5426)
+pairs = np.array([recoveries(qmc.Sobol(99, scramble=True, rng=s).random_base2(12))
+                  for s in seeds])
+gain = pairs[:,1] - pairs[:,0]
+for index, pair, g in zip(range(500, 510), pairs, gain):
+    print(index, np.round(pair, 5), round(float(g), 5))
+print("mean gain", round(float(gain.mean()), 5), "positive panels", int((gain > 0).sum()))
+~~~
