@@ -163,13 +163,12 @@ at run time goes through `qrng_seeds.add_seed_argument`, which accepts
 `qrng:<draw>#<index>`, the flag's default or `repro:<integer>` and refuses any
 other integer; the run record's `seed_source` names the spelling, and the
 change that retains a qrng-seeded run adds its ledger row with
-`"$PYTHON" ci/seed_provenance.py --add-runtime`. The seed sources and their
+`"$PYTHON" ci/seed_provenance.py --add-runtime`. The scan of
+`ci/seed_sums.py` holds each arithmetic seed expression to a row of ci/seed_sums.json. The seed sources and their
 draw rules are in [docs/notes/qrng/README.md](../docs/notes/qrng/README.md).
 `sh ci/pr_checks.sh tests` accounts the literals and admits the
 allocation, runtime, owned and reserved rows, nightly in full.yml. The checks
 that read the retained tree under results/ (5.27 GB) carry `audit` and run in gate
 `core-behavior-01` and through `"$PYTHON" ci/seed_provenance.py --check` and
 `--runtime`: that no case manifest owns a ledger row's draw, and that the
-runtime ledger matches the retained qrng references. A change that retains a
-qrng-seeded run without its `--add-runtime` row therefore passes the test
-suite and fails that gate.
+runtime ledger matches the retained qrng references.
