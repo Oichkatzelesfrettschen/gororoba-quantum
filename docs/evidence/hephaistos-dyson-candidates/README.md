@@ -87,8 +87,10 @@ Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `measure`; inputs
   against 0.312, both at the 13 d edge.
 - I: 2 h fractional rms 1.11 to 3.21 percent; excess at most 1.43 percent (sector 46), where the target's 13 d edge
   power, 0.239, exceeds the control maximum, 0.168: an unresolved low-frequency trend, not a period. The six flare
-  pairs of sector 45 fall at TJD 2539.198-2539.268, when the background reaches about 600 e/s and one control
-  aperture rises with the target: scattered light, not a flare.
+  pairs of sector 45, against 3 in the busiest control, fall at TJD 2539.198-2539.268. The background per pixel is
+  477 to 610 e/s in those 11 cadences, above the 99th percentile (421) of the sector, whose median is 187. One of the
+  three controls rises with the target, from 0.8 to 11.8 e/s against 40.8 to 59.1. [I] Scattered light explains the
+  pairs, and the 10 e/s of target rise beyond the control leaves a small flare under it possible.
 - Dips: in every sector the deepest 6 h target excursion is shallower than the deepest control excursion. A 6 h
   dip deeper than the worst control excursion is excluded at 3.0 percent (F, sector 108) and 2.6 percent (I,
   sector 35); scattered light raises that limit above 10 percent in nine of the twelve sectors.
@@ -113,4 +115,6 @@ G = 16 star in the TESS band.
   Numbers carried here should be checked against the PDFs before reuse.
 - The control apertures sample sky and faint stars, not stars of the target's brightness, so the excess-rms values
   bound intrinsic variability only to the extent that the noise floor scales with sky.
+- TESScut writes the time of the request into each archive, so a second fetch has other digests than
+  [tess-inputs.tsv](tess-inputs.tsv). A fetch of 2026-12-30 gives the same [tess-variability.tsv](tess-variability.tsv).
 - TESScut returned an additional entry labelled sector 1751 for I and J; it was not fetched.
