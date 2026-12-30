@@ -122,3 +122,20 @@ Ruling: proceed after fixes. It confirms every finding above and asks for no cha
 | An effect of the reading pulse of 0.15 to 0.25 rad can read "fades"; "open" in place of "void" in one corner | stated |
 | No planted fault puts all of the effect on the first gate | run: 0.38 to 0.7 rad, rested in 100 and in 5000 dt, 96 draws, all as planted |
 | The reason given for the barrier finding is wrong | corrected |
+
+## agy, Gemini Neon high, on the result (18d9c5a06)
+
+It recomputed every number from the counts, drew 4,000 bootstrap jobs and asked for repairs. The verdict, the effect of the rests at 151 and the failure of the one-rate law hold.
+
+| Finding | Disposition |
+|---|---|
+| **The turns of 2026-12-29 still held the turn at rest, those of 2026-12-30 did not** | fixed: both come less the turn at rest, and "all three couplers of 53 move alike" is withdrawn |
+| **109-118 reads "equal" by 59.8 against 60, and rests move it by 0.39 and 0.23 rad**; the text said that one coupler of four shows the effect | fixed: the result now opens with all couplers |
+| Errors of 15 of 28 numbers are 20 to 40 percent too large, from a bound in the rule | fixed in the follow-up script with binomial errors, which meet the bootstrap; the rule stays as fixed. Too large an error favors "equal", so the narrow pass of 109-118 is weak |
+| A steady shift in the waits is excluded by their two lengths | stated |
+| Overlap of gates, two rates and an exchange are rivals that the text did not name | overlap and exchange named; a law with two rates has five numbers for ten readings and is left to a run made for it |
+| The law gives the start the wrong weight | fixed: full covariance; it misses by more than before |
+| The title and one table read like verdicts | reworded and labeled |
+| The played schedule was not read for 138 | read; nothing differs |
+| Rounding, and the T1 of 66 | fixed |
+| 28 circuits, an echo in the waits and short gaps, would separate the rivals | taken as the next check |

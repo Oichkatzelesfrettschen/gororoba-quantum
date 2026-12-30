@@ -1,8 +1,8 @@
-"""What a rest behind each cz adds at 151-138, read after the verdict "open" of the job of 2026-12-30.
+"""What rests between the cz add at each of the four couplers, read after the verdict "open" of the job of 2026-12-30.
 
-The rule gives a share of the way only where 7 T(1) and T(7) lie 0.3 rad apart. This record gives the turns in rad with
-their shot errors, and two rivals of "a rested gate turns like a first one": the wait itself turns the qubit, and
-nothing changes with a rest. Exploratory: the verdicts were known when it was written.
+The rule gives a share of the way only where 7 T(1) and T(7) lie 0.3 rad apart, and reads no rest where the row looks
+like equal angles. This record gives the turns in rad with the errors of their shots, tries a law with one rate of
+recovery, and sets the turns by 16 cz beside those of 2026-12-29. Exploratory: written after the verdicts were read.
 
     "$PYTHON" -B docs/evidence/kingston-cz-growth/rested.py [--check]
 """
@@ -28,16 +28,16 @@ import kernel_cz_growth_rule as rule  # noqa: E402
 import kernel_cz_growth as family  # noqa: E402
 
 RUN = ROOT / "results/live/2026-12-30T021736.623400Z"
-EARLIER = ROOT / "docs/evidence/kingston-cz-phase/linearity.json"
+EARLIER = ROOT / "results/live/2026-12-29T205902.175833Z/cz_phase.json"
 OUT = Path(__file__).with_suffix(".json")
 N = family.GAPPED
-CZ_DT = family.CZ_LENGTHS[frozenset((151, 138))]
 Array = np.ndarray
+Weights = dict[tuple[str, int, int], float]
 
 
-def terms(count: int, rest: int, cz_dt: int, kind: str) -> dict[tuple[str, int, int], float]:
+def turned(count: int, rest: int, cz_dt: int, kind: str) -> Weights:
     """The phases, each with its weight, that make the turn after count cz less the turn at rest."""
-    out: dict[tuple[str, int, int], float] = defaultdict(float, {(kind, count, rest): 1.0, ("row", 0, 0): -1.0})
+    out: Weights = defaultdict(float, {(kind, count, rest): 1.0, ("row", 0, 0): -1.0})
     time = count * (cz_dt + rest) if kind == "gap" else count * cz_dt + rest
     short, long = family.WAITS
     part = max(0.0, (time - short) / (long - short))
@@ -47,95 +47,130 @@ def terms(count: int, rest: int, cz_dt: int, kind: str) -> dict[tuple[str, int, 
     return out
 
 
-def read(counts: dict[str, Array], one: dict[str, Any], bit: int, cz_dt: int) -> dict[str, Any]:
-    """The turns of one state, each with its error in rad from all phases that enter it, and the ratio of the two."""
-    row = {0: 0.0, **{int(n): t for n, t in one["turn_by_count"].items()}}
-
-    def with_error(value: float, *parts: tuple[float, dict[tuple[str, int, int], float]]) -> list[float]:
-        weights: dict[tuple[str, int, int], float] = defaultdict(float)
-        for weight, phases in parts:
-            for name, share in phases.items():
-                weights[name] += weight * share
-        error = math.sqrt(sum((w * rule.plane(counts, k, bit, n, r)[1]) ** 2 for (k, n, r), w in weights.items() if w))
-        return [round(value, 3), round(error, 3), round(value / error, 1)]
-
-    def turn(count: int, rest: int = 0, kind: str = "row") -> dict[tuple[str, int, int], float]:
-        return terms(count, rest, cz_dt, kind)
-
-    steps = sorted(row)
-    out: dict[str, Any] = {
-        "a_gate_adds": {
-            f"{a}-{b}": with_error((row[b] - row[a]) / (b - a), (1 / (b - a), turn(b)), (-1 / (b - a), turn(a)))
-            for a, b in zip(steps, steps[1:], strict=False)
-            if a
-        }
-    }
-    out["a_gate_adds"]["0-1"] = with_error(row[1], (1.0, turn(1)))
-    for rest in family.GAPS:
-        gapped = one["gap"][str(rest)]["turn_up_to_whole_turns"]
-        held = {
-            "adds_to_7_cz": with_error(gapped - row[N], (1.0, turn(N, rest, "gap")), (-1.0, turn(N))),
-            "short_of_7_first_gates": with_error(N * row[1] - gapped, (N, turn(1)), (-1.0, turn(N, rest, "gap"))),
-        }
-        if rest == family.TRAIL:
-            for count, adds in ((1, one["tail_after_one_gate"][str(rest)]), (N, one["wait_behind_adds"])):
-                held[f"less_7_waits_as_behind_{count}_cz"] = with_error(
-                    gapped - row[N] - N * adds,
-                    (1.0, turn(N, rest, "gap")),
-                    (-1.0, turn(N)),
-                    (-N, turn(count, rest, "after")),
-                    (N, turn(count)),
-                )
-        out[f"rest_{rest}"] = held
+def add(*parts: tuple[float, Weights]) -> Weights:
+    out: Weights = defaultdict(float)
+    for weight, phases in parts:
+        for name, share in phases.items():
+            out[name] += weight * share
     return out
 
 
-def lasting(one: dict[str, Any], error: float) -> dict[str, float]:
-    """A law with four numbers: a gate adds each + first s and keeps the share kept of s; a rest brings s back to 1.
+class State:
+    """One center with its target neighbor in bit: the turns of the rule, and the shot error of any sum of them."""
 
-    It meets the eight turns of the row and the two with rests; the phase of the start is common to all, so it is free.
-    """
-    counts = [int(n) for n in one["turn_by_count"]]
-    seen = [*one["turn_by_count"].values(), *(g["turn_up_to_whole_turns"] for g in one["gap"].values())]
+    def __init__(self, counts: dict[str, Array], one: dict[str, Any], bit: int, cz_dt: int) -> None:
+        self.counts, self.one, self.bit, self.cz_dt = counts, one, bit, cz_dt
+        self.row = {int(n): t for n, t in one["turn_by_count"].items()}
+        self.gap = {rest: one["gap"][str(rest)]["turn_up_to_whole_turns"] for rest in family.GAPS}
 
-    def misses(q: Array) -> Array:
-        each, first, kept, dt, start = q
-        turns = []
-        for rest, reads in ((0, counts), *((r, [N]) for r in family.GAPS)):
-            turn, s = 0.0, 1.0
-            for n in range(1, max(reads) + 1):
-                turn += each + first * s
-                s = 1 - (1 - s * kept) * math.exp(-rest / dt)
-                if n in reads:
-                    turns.append(turn + start)
-        return np.append(np.array(turns) - seen, start) / error
+    def variance(self, name: tuple[str, int, int]) -> float:
+        """Of one phase, from the binomial errors of x and y, each with its own size."""
+        kind, count, rest = name
+        shots = []
+        for axis in "xy":
+            law = self.counts[family.name_of(kind, self.bit, count, rest, axis)]
+            shots.append(float(law[rule.INDEX >> family.TARGET & 1 == self.bit].sum()))
+        x, y = (rule.mean(self.counts, kind, self.bit, count, rest, axis)[0] for axis in "xy")
+        spread = [max(1 - v * v, 0.0) / n for v, n in ((x, shots[0]), (y, shots[1]))]
+        return (y * y * spread[0] + x * x * spread[1]) / (x * x + y * y) ** 2
 
-    low, high = [-0.3, -2.0, 0.0, 5.0, -0.2], [0.3, 2.0, 0.99, 3000.0, 0.2]
-    fits = [
-        least_squares(misses, [0.03, 0.2, k, dt, 0.0], bounds=(low, high), x_scale=[0.01, 0.1, 0.1, 50, 0.01])
-        for k in (0.3, 0.6, 0.9)
-        for dt in (30.0, 100.0, 300.0)
-    ]
-    best = min(fits, key=lambda f: float(f.cost))
-    names = ("each_gate", "first_gate_more", "kept", "rested_in_dt")
-    found = {name: round(float(v), 2 if name == "kept" else 3) for name, v in zip(names, best.x, strict=False)}
-    return {"chi2": round(2 * float(best.cost), 1), "degrees_of_freedom": 6, **found}
+    def error(self, weights: Weights) -> float:
+        return math.sqrt(sum(w * w * self.variance(name) for name, w in weights.items() if w))
+
+    def turn(self, count: int, rest: int = 0, kind: str = "row") -> Weights:
+        return turned(count, rest, self.cz_dt, kind)
+
+    def out(self, value: float, weights: Weights) -> list[float]:
+        error = self.error(weights)
+        return [round(value, 3), round(error, 3), round(value / error, 1)]
+
+    def rests(self) -> dict[str, list[float]]:
+        """What a wait behind each of seven cz adds to the turn, and one wait behind the last."""
+        row = self.turn(N)
+        found = {
+            f"{rest}_dt_behind_each": self.out(
+                turn - self.row[N], add((1, self.turn(N, rest, "gap")), (-1, self.turn(N)))
+            )
+            for rest, turn in self.gap.items()
+        }
+        behind = add((1, self.turn(N, family.TRAIL, "after")), (-1, row))
+        return {**found, f"{family.TRAIL}_dt_behind_the_last": self.out(self.one["wait_behind_adds"], behind)}
+
+    def steps(self) -> dict[str, list[float]]:
+        row = {0: 0.0, **self.row}
+        found = {}
+        for a, b in zip(row, list(row)[1:], strict=False):
+            size = 1 / (b - a)
+            weights = add((size, self.turn(b)), *([(-size, self.turn(a))] if a else []))
+            found[f"{a}-{b}"] = self.out((row[b] - row[a]) * size, weights)
+        return found
+
+    def rivals(self) -> dict[str, list[float]]:
+        """The turn with 310 dt behind each cz against that of seven first gates, and against seven single waits."""
+        rest = family.TRAIL
+        gapped = self.turn(N, rest, "gap")
+        found = {
+            "seven_first_gates_less_it": self.out(
+                N * self.row[1] - self.gap[rest], add((N, self.turn(1)), (-1, gapped))
+            )
+        }
+        for count, adds in ((1, self.one["tail_after_one_gate"][str(rest)]), (N, self.one["wait_behind_adds"])):
+            wait = add((1, self.turn(count, rest, "after")), (-1, self.turn(count)))
+            found[f"it_less_seven_waits_as_behind_{count}_cz"] = self.out(
+                self.gap[rest] - self.row[N] - N * adds, add((1, gapped), (-1, self.turn(N)), (-N, wait))
+            )
+        return found
+
+    def law(self) -> dict[str, float]:
+        """A gate adds each + first s and keeps the share kept of s; a rest brings s back to 1 at one rate.
+
+        It meets the eight turns of the row and the two with rests, under the covariance of the phases they share.
+        """
+        counts = list(self.row)
+        seen = np.array([*self.row.values(), *self.gap.values()])
+        rows = [*(self.turn(n) for n in counts), *(self.turn(N, rest, "gap") for rest in family.GAPS)]
+        names = sorted({name for row in rows for name in row})
+        weights = np.array([[row.get(name, 0.0) for name in names] for row in rows])
+        spread = weights @ np.diag([self.variance(name) for name in names]) @ weights.T
+        whiten = np.linalg.inv(np.linalg.cholesky(spread))
+
+        def misses(q: Array) -> Array:
+            each, first, kept, dt = q
+            turns = []
+            for rest, reads in ((0, counts), *((r, [N]) for r in family.GAPS)):
+                turn, s = 0.0, 1.0
+                for n in range(1, max(reads) + 1):
+                    turn += each + first * s
+                    s = 1 - (1 - s * kept) * math.exp(-rest / dt)
+                    if n in reads:
+                        turns.append(turn)
+            return np.asarray(whiten @ (np.array(turns) - seen))
+
+        low, high = [-0.3, -2.0, 0.0, 1.0], [0.3, 2.0, 0.999, 1e4]
+        fits = [
+            least_squares(misses, [0.03, 0.2, k, dt], bounds=(low, high), x_scale=[0.01, 0.1, 0.1, 50])
+            for k in (0.3, 0.6, 0.9)
+            for dt in (30.0, 100.0, 300.0, 1000.0)
+        ]
+        best = min(fits, key=lambda f: float(f.cost))
+        return {"chi2": round(2 * float(best.cost), 1), "degrees_of_freedom": len(seen) - 4}
 
 
 def two_calibrations(sites: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The turns by 16 cz on 2026-12-29 and in this run, for each coupler and state that both read."""
-    then = {
-        (r["center"], r["neighbor"], r["neighbor_in"]): r["turn_16"]
-        for r in next(v for k, v in json.loads(EARLIER.read_text(encoding="utf-8")).items() if k != "schema")
-    }
+    """The turns by 16 cz less those at rest, on 2026-12-29 and in this run, where both read them."""
+    then = {}
+    for s in json.loads(EARLIER.read_text(encoding="utf-8"))["sites"]:
+        for wire, gate in s["couplers"].items():
+            for bit, sign in ((0, 1), (1, -1)):
+                then[s["center"], int(wire), bit] = round(rule.MANY * (gate["z_gate"] + sign * gate["zz_gate"]), 3)
     now = {}
     for s in sites:
         for bit, one in s["neighbor_in"].items():
-            now[(s["center"], s["target"], int(bit))] = one["turn_by_count"]["16"]
+            now[s["center"], s["target"], int(bit)] = one["turn_by_count"][str(rule.MANY)]
         for wire, turn in s["turn_16_of_the_other_couplers"].items():
-            now[(s["center"], int(wire), 0)] = turn
+            now[s["center"], int(wire), 0] = turn
     return [
-        {"center": c, "neighbor": w, "neighbor_in": bit, "2026-12-29": then[c, w, bit], "2026-12-30": turn}
+        {"center": c, "neighbor": w, "neighbor_in": bit, "2026-12-29": then[c, w, bit], "2026-12-30": round(turn, 3)}
         for (c, w, bit), turn in now.items()
         if (c, w, bit) in then
     ]
@@ -147,20 +182,31 @@ def record() -> dict[str, Any]:
         raise SystemExit("cz_growth.json does not follow from the run")
     group = json.loads((RUN / "collect.json").read_bytes())[1]
     plan = json.loads((RUN / "record.json").read_text(encoding="utf-8"))["groups"][0]
-    layouts = [r["initial_layout"] for r in plan["replicas"]]
-    where = next(n for n, layout in enumerate(layouts) if layout[0] == 151)
-    counts = rule.first_rule.collected(group, {c.name for c in family.design()})[where]
-    states = next(s for s in retained["sites"] if s["center"] == 151)["neighbor_in"]
+    all_counts = rule.first_rule.collected(group, {c.name for c in family.design()})
+    where = {r["initial_layout"][0]: n for n, r in enumerate(plan["replicas"])}
+    sites = {}
+    for s in retained["sites"]:
+        cz_dt = family.CZ_LENGTHS.get(frozenset((s["center"], s["target"])), family.CZ_DT)
+        states = {b: State(all_counts[where[s["center"]]], one, int(b), cz_dt) for b, one in s["neighbor_in"].items()}
+        sites[f"{s['center']}-{s['target']}"] = {
+            "verdict": s["verdict"],
+            "neighbor_in": {
+                b: {"wait_adds": state.rests()}
+                | (
+                    {"a_gate_adds": state.steps(), "rivals_at_310_dt": state.rivals(), "one_rate": state.law()}
+                    if s["center"] == 151
+                    else {}
+                )
+                for b, state in states.items()
+            },
+        }
     return {
-        "schema": "kernel-cz-growth-rested-v1",
+        "schema": "kernel-cz-growth-rested-v2",
         "status": "exploratory",
         "run": RUN.name,
-        "turns_by_16_cz": two_calibrations(retained["sites"]),
         "form": "turn in rad, its error, their ratio",
-        "neighbor_in": {
-            bit: {**read(counts, one, int(bit), CZ_DT), "law": lasting(one, one["error_of_a_turn"] / math.sqrt(2))}
-            for bit, one in states.items()
-        },
+        "couplers": sites,
+        "turns_by_16_cz_less_those_at_rest": two_calibrations(retained["sites"]),
     }
 
 

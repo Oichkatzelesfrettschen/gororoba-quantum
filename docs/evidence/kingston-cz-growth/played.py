@@ -1,6 +1,6 @@
 """Whether the machine played the gates and waits of the job of 2026-12-30 as planned, read before its verdict was used.
 
-For every circuit that reads one of the four centers along a row of cz (row, gap, after, lead), the schedule that the
+For every circuit that reads one of the four centers, or its target neighbor, behind cz in a row, the schedule that the
 machine returned gives the wait before the first cz, those between the cz and that behind the last one. For all 138
 circuits it gives the whole length, less the planned one.
 
@@ -45,19 +45,26 @@ def record() -> dict[str, Any]:
         timing = pub["metadata"]["compilation"]["scheduler_timing"]
         excess[timing["circuit_duration"] - planned["target_gate_lower_bound_dt"]] += 1
         kind, _, *rest_of_name = name.split("-")
-        if kind not in ("row", "gap", "after", "lead"):
+        if kind not in ("row", "gap", "after", "lead", "partner"):
             continue
         count, rest = int(rest_of_name[0][1:]), int(rest_of_name[1][1:])
         if not count:
             continue
         rows = [line.split(",") for line in timing["timing"].splitlines()]
-        want = {"row": (0, 0, 0), "gap": (0, rest, rest), "after": (0, 0, rest), "lead": (rest, 0, 0)}[kind]
+        want = {
+            "row": (0, 0, 0),
+            "gap": (0, rest, rest),
+            "after": (0, 0, rest),
+            "lead": (rest, 0, 0),
+            "partner": (0, 0, 0),
+        }[kind]
         for pair in PAIRS.items():
-            plays = [(r[1], int(r[3]), int(r[4])) for r in rows if r[2] == f"Qubit {pair[0]}" and r[5] == "play"]
+            read = pair[kind == "partner"]
+            plays = [(r[1], int(r[3]), int(r[4])) for r in rows if r[2] == f"Qubit {read}" and r[5] == "play"]
             gates, before, between, after = waits(plays, pair)
-            arms.add((kind, count, rest, pair[0]))
+            arms.add((kind, count, rest, read))
             if (gates, before) != (count, want[0]) or between - {want[1]} or after not in (None, want[2]):
-                other.append(f"{name} at {pair[0]}")
+                other.append(f"{name} at {read}")
     return {
         "schema": "kernel-cz-growth-played-v1",
         "run": RUN.name,
