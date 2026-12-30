@@ -182,3 +182,6 @@ their spread. No halves of field 2 exist. The retained scatter over formal error
 **Calibration, exploratory, synthetic cubes only.** A column pattern under pixel noise with star-like blobs reads a pooled
 ratio of 0.001 and "make" on both splits; a fixed pattern of pixels reads 4.3 and 4.4 and "do not". Both are in the
 self-test.
+
+A correction under "Known before": the raw level of bins 20 to 49 is 213 to 244 e/s on the two squares, as the retained
+halves read it, not about 22 in bin 20. The estimate of photon noise at those bins rests on the wrong level.

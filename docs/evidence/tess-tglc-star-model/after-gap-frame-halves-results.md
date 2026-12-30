@@ -2,7 +2,9 @@
 
 [Predictions](PREDICTIONS-after-gap-frame-halves.md), [script](after_gap_frame_halves.py), records under
 [after-gap-frame-halves/](after-gap-frame-halves/). Evidence class: measured, sector 59, camera 1, CCD 4. The predictions
-and the script are fixed at commit bd64ae0d1, before any tile was read for this question.
+and the script are fixed at commit bd64ae0d1, before any tile was read for this question. The test of the pixel weights
+and the exploratory section followed the first review; the prediction of the test is commit bc6e342c1, pushed before
+any equal-weight amplitude was read.
 
 Over the ten bins after the gap, 89 to 95 percent of the variance of the offset tracks in a half bin comes back in
 disjoint cadences of the same bin (74 to 98 percent in single bins). The shared part is fixed to the detector pixels and
@@ -18,7 +20,7 @@ two things: most of it is image structure, and a smaller part is noise.
 | FH-3: pooled share of bins 20 to 49 between 0.2 and 0.8 | 0.314 to 0.395 | holds |
 | FH-4: the two splits differ by 0.1 or less in pooled share | 0.011 and 0.005 | holds |
 | FH-5: "follows the level" on the parked reading, with no larger residual than on the path | level share 0.94 to 0.95; residual 0.09 to 0.15 against 0.23 to 0.29 | holds |
-| FH-6: "tied to pixels" on both squares and splits | mean correlation at moves of 15 and 25 columns -0.01 to 0.15 | holds |
+| FH-6: "tied to pixels" on both squares and splits | mean correlation at moves of 15 and 25 columns -0.01 to 0.16 (far field by time 0.16 +- 0.17), jackknife errors 0.15 to 0.18 | holds |
 | FH-7: a star of G 11 or brighter within 5 rows of offsets -19 to -11 of field 2 | G 9.54 at -12.2 rows and G 10.02 at -16.5 rows | holds |
 
 By the registered rule the interleaved split reads "structure", the time split "both", and the whole "both".
@@ -40,15 +42,65 @@ of FH-1 is a miss of the threshold and no sign of a noise-dominated bin: no bin 
 The noise of a half, over the formal variance of a half, falls from 14 to 35 in bin 0 to 1.5 to 3.3 in bin 9. Its median
 over bins 20 to 49 is 0.3 to 0.6. A formal error that is too large at low background is too small at high background.
 
+## The pixel weights do not make the scatter
+
+`strap_or_scatter.bin_fit` returns the amplitude at equal pixel weights beside the GLS one. The
+[registered test](PREDICTIONS-after-gap-frame-halves.md) compares the shared variance S of the two over bins 0 to 9, on
+the far field and on field 2 ([weights.json](after-gap-frame-halves/weights.json)).
+
+| Field | Split | Bins with equal over GLS S of 0.5 or more | Pooled ratio | Equal-weight pooled share | Correlation of the two patterns |
+|---|---|---|---|---|---|
+| Far | interleaved | 10 of 10 | 1.33 +- 0.23 | 0.956 | 0.95 |
+| Far | time | 10 of 10 | 1.44 +- 0.32 | 0.941 | 0.97 |
+| Field 2 | interleaved | 10 of 10 | 1.8 +- 1.4 | 0.999 | 0.88 |
+| Field 2 | time | 10 of 10 | 1.8 +- 1.3 | 0.995 | 0.91 |
+
+Both fields and splits read "the weights do not", as predicted. No bin of either field has a ratio at or under 0.25.
+The GLS amplitudes of the far field's rerun equal the committed ones exactly.
+
+The read square is not on the host that ran the test, so it has no halves at equal weights. Its retained full-bin scan
+gives a median ratio of squared scatter, equal over GLS, of 0.94, with 9 bins of 10 at 0.5 or more; fields 2 and 3 give
+0.85 and 1.9, with 10 of 10. These scans mix the shared part with half the noise and are no part of the verdict.
+
 ## What this says of the cause
 
-- **Excluded:** noise that is independent between cadences as the main cause, in each of the ten bins on both squares.
-- **Excluded:** a pattern of whole rows, and a term that does not change with the level.
+- **Excluded:** noise that is independent between cadences as the main cause, in each of the ten bins on the read
+  square and the far field.
+- **Excluded:** a pattern of whole rows as the main cause, and a term that does not change with the level as the main
+  cause.
+- **Excluded:** the uneven pixel weights as the main source of the scatter, on the far field and field 2. A column
+  pattern or a smooth background that scatters the tracks through those weights alone is therefore not the main cause
+  there. The read square has the full-bin reading only.
 - **Left open:** a response error of the pixels, a residual of the star model that grows with the level, and a background
   shape at the scale of a pixel. All three are fixed to the pixels and follow the level. The synthetic field of the
-  predictions shows that the star model alone can leave such a pattern, with a pooled share of 0.35.
-- **Field 2:** the nine offset tracks with scores of +274 to +694 lie on a pair of stars of G 9.5 and 10.0, so their
-  scores come from star residuals. Field 2 reads no evidence for or against a strap.
+  predictions shows that the star model alone can leave such a pattern, with a pooled share of 0.35. The test does not
+  say why the read square shares more than the far field.
+- **Field 2:** two stars of G 9.5 and 10.0 coincide with the nine offset tracks with scores of +274 to +694. The
+  retained scans of fields 1 and 2, laid over each other by strap column, correlate at 0.976 with a slope of 0.95
+  ([match-01-02.json](strap-or-scatter/match-01-02.json)).
+
+## Added after the first review, exploratory
+
+[window.json](after-gap-frame-halves/window.json) replays from the two retained halves. The registered fit spans bins 0
+to 9 and 20 to 49, and the 30 quiet bins anchor its constant, so it also reads "follows the level" for a pattern that is
+constant after the gap or rises as the level falls. On bins 0 to 9 alone, parked, over both squares and splits:
+
+- the fit reads a level share of 0.86 to 0.92 and leaves 0.07 to 0.14 of the shared variance;
+- a constant alone leaves 0.20 to 0.32;
+- the square root of the shared variance of a bin correlates with its level at 0.93 to 0.96.
+
+The self-test holds a constant step, which a constant alone leaves nothing of, and a rising ramp, whose correlation is
+-1.00.
+
+Two readings of the retained arrays have no test yet:
+
+- The constant term of the level fit is mostly -b times the level of the background bins: adding b times the baseline
+  median of the level lowers its shared variance from 12 to 14 down to 0.4 to 0.5 on the read square and from 3 to 4
+  down to 0.2 on the far field. A fit over another gap with a different background level that leaves a shared constant
+  of a comparable size would refute it.
+- The noise of a half over bins 0 to 9 follows the level over the cadences of a half, at a correlation of 0.88 to 0.97.
+  The reading that it is photon noise is refuted if it exceeds the photon variance of the patch amplitude, not computed
+  here, twice over.
 
 Scaling each bin's error by the offset tracks lowers the weight of the pattern and subtracts nothing. The shared part is
 what a subtraction could remove: at most 0.89 to 0.95 of the variance of a half in this window.
@@ -60,11 +112,17 @@ residual predicts that it does not. That test parts the first two open causes an
 ## Limits
 
 - One gap, one sector, one CCD. The 84 tracks lie 0.98 rows apart under 11-row patches, so the errors are coarse.
-- One track holds a fifth or more of the classical covariance in five of the ten bins. The shares use the median
+- One track holds a fifth or more of the sum of squares of a + b in five of the ten bins. The shares use the median
   absolute deviation, which one track cannot lead.
 - On the read square 58 of the 84 tracks have a fit in every bin and reading. All its values above use those 58; the far
-  field uses 84.
-- The two halves share the hours of their background bins, so structure fixed inside those hours counts as shared.
+  field uses 84. The 26 tracks left out, 11 to 36, miss only column moves and bins that no share reads. With all 84
+  tracks of the path and parked readings the read square has a pooled share of 0.930 interleaved and 0.917 by time, 9
+  and 10 bins of 10 at 0.8 or more, and bin 0 noise 37.0 and 53.1 times the formal variance (exploratory).
+- The jackknife blocks count tracks after that selection. On the read square they are unequal, four of 12 and one of
+  10, and the first spans the 26 tracks left out. Its errors are coarser for that.
+- The halves share the saturation and bleed mask of the full bins (`data["mask"]`), `full.mask`, the median ePSF grid
+  and the background hours: each half takes its own cadences of the background bins, within the same three hours.
+  Structure that any of these fixes counts as shared.
 - The column moves have errors of 0.1 to 0.6 each. They exclude a mean of 0.5 and measure no profile.
 
 ## Record
@@ -84,3 +142,16 @@ compute workstation. The far field and the star list were measured on a second x
 interpreter, from tiles fetched again from TESScut on 2026-12-30: an archive names the time of its request, so its
 digest differs from that of the first fetch. Tile 0 of both fetches holds equal pixels in all 11,142 cadences; the other
 tiles were not compared. [stars-field2.json](after-gap-frame-halves/stars-field2.json) needs the tiles of field 2.
+
+[weights-far1.npz](after-gap-frame-halves/weights-far1.npz) and [weights-f02.npz](after-gap-frame-halves/weights-f02.npz)
+hold the GLS and equal-weight amplitudes of each half, measured on the second host from tiles whose digests equal those of
+[inputs.tsv](after-gap-frame-halves/inputs.tsv). The two added records replay from
+retained arrays:
+
+```sh
+cd docs/evidence/tess-tglc-star-model
+"$PYTHON" -B after_gap_frame_halves.py window after-gap-frame-halves/halves-read.npz \
+  after-gap-frame-halves/halves-far1.npz --check after-gap-frame-halves/window.json
+"$PYTHON" -B after_gap_frame_halves.py weigh after-gap-frame-halves/weights-far1.npz \
+  after-gap-frame-halves/weights-f02.npz --check after-gap-frame-halves/weights.json
+```

@@ -1,0 +1,295 @@
+{
+ "fields": {
+  "f02": {
+   "interleaved": {
+    "bins": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "correlation_of_the_two_patterns": 0.8843,
+    "pooled_ratio": 1.83,
+    "pooled_ratio_error": 1.41,
+    "pooled_share_equal": 0.9994,
+    "pooled_share_gls": 0.985,
+    "ratio": [
+     2.133,
+     3.488,
+     2.348,
+     0.7202,
+     0.9469,
+     0.8099,
+     0.9328,
+     0.6247,
+     0.985,
+     1.427
+    ],
+    "shared_equal": [
+     6671.0,
+     12240.0,
+     8171.0,
+     2621.0,
+     1758.0,
+     1009.0,
+     684.9,
+     363.2,
+     240.8,
+     188.5
+    ],
+    "shared_gls": [
+     3127.0,
+     3511.0,
+     3480.0,
+     3639.0,
+     1857.0,
+     1246.0,
+     734.3,
+     581.4,
+     244.4,
+     132.1
+    ],
+    "tracks": 84,
+    "verdict": "the weights do not"
+   },
+   "time": {
+    "bins": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "correlation_of_the_two_patterns": 0.9062,
+    "pooled_ratio": 1.773,
+    "pooled_ratio_error": 1.333,
+    "pooled_share_equal": 0.9947,
+    "pooled_share_gls": 0.9797,
+    "ratio": [
+     2.455,
+     3.353,
+     2.157,
+     0.6877,
+     0.8495,
+     0.6969,
+     0.8337,
+     0.6414,
+     1.101,
+     1.313
+    ],
+    "shared_equal": [
+     6697.0,
+     12220.0,
+     8161.0,
+     2581.0,
+     1730.0,
+     983.5,
+     668.6,
+     362.6,
+     239.5,
+     187.5
+    ],
+    "shared_gls": [
+     2728.0,
+     3644.0,
+     3783.0,
+     3753.0,
+     2036.0,
+     1411.0,
+     802.0,
+     565.3,
+     217.5,
+     142.7
+    ],
+    "tracks": 84,
+    "verdict": "the weights do not"
+   },
+   "verdict": "the weights do not"
+  },
+  "far1": {
+   "interleaved": {
+    "bins": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "correlation_of_the_two_patterns": 0.9465,
+    "pooled_ratio": 1.332,
+    "pooled_ratio_error": 0.2329,
+    "pooled_share_equal": 0.9557,
+    "pooled_share_gls": 0.8943,
+    "ratio": [
+     1.226,
+     1.381,
+     1.318,
+     1.031,
+     1.519,
+     2.25,
+     1.878,
+     1.059,
+     1.883,
+     0.9331
+    ],
+    "shared_equal": [
+     134.4,
+     111.3,
+     61.28,
+     44.25,
+     30.06,
+     31.68,
+     23.47,
+     8.724,
+     10.39,
+     6.838
+    ],
+    "shared_gls": [
+     109.6,
+     80.63,
+     46.49,
+     42.93,
+     19.78,
+     14.08,
+     12.5,
+     8.242,
+     5.519,
+     7.328
+    ],
+    "tracks": 84,
+    "verdict": "the weights do not"
+   },
+   "time": {
+    "bins": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "correlation_of_the_two_patterns": 0.9689,
+    "pooled_ratio": 1.44,
+    "pooled_ratio_error": 0.3204,
+    "pooled_share_equal": 0.9405,
+    "pooled_share_gls": 0.8892,
+    "ratio": [
+     1.493,
+     1.38,
+     1.19,
+     1.157,
+     2.427,
+     2.606,
+     1.681,
+     0.9104,
+     1.58,
+     1.175
+    ],
+    "shared_equal": [
+     134.3,
+     114.3,
+     59.66,
+     44.45,
+     30.55,
+     30.44,
+     22.29,
+     8.651,
+     9.903,
+     6.588
+    ],
+    "shared_gls": [
+     89.98,
+     82.84,
+     50.15,
+     38.43,
+     12.59,
+     11.68,
+     13.26,
+     9.503,
+     6.267,
+     5.605
+    ],
+    "tracks": 84,
+    "verdict": "the weights do not"
+   },
+   "verdict": "the weights do not"
+  }
+ },
+ "full_bin_scans": {
+  "01": {
+   "bins_at_or_over_keep": 9,
+   "bins_at_or_under_make": 0,
+   "median_ratio": 0.942,
+   "ratio": [
+    0.5059,
+    4.584,
+    1.754,
+    0.5585,
+    1.738,
+    1.875,
+    0.4208,
+    1.159,
+    0.5199,
+    0.7251
+   ],
+   "tracks": 84
+  },
+  "02": {
+   "bins_at_or_over_keep": 10,
+   "bins_at_or_under_make": 0,
+   "median_ratio": 0.8506,
+   "ratio": [
+    1.907,
+    3.356,
+    2.135,
+    0.6818,
+    0.7981,
+    0.669,
+    0.6591,
+    0.5731,
+    0.903,
+    1.514
+   ],
+   "tracks": 84
+  },
+  "03": {
+   "bins_at_or_over_keep": 10,
+   "bins_at_or_under_make": 0,
+   "median_ratio": 1.92,
+   "ratio": [
+    3.243,
+    4.555,
+    14.18,
+    1.368,
+    2.435,
+    1.253,
+    0.9485,
+    1.145,
+    1.405,
+    2.436
+   ],
+   "tracks": 84
+  }
+ },
+ "verdict": "the weights do not"
+}
