@@ -37,12 +37,15 @@ class, the named interloper and the status.
 - [P] Korn2026: the five ALFOSC spectra (A, D, H, I, J) show no youth; only I has H-alpha emission, EW about
   -2.8 A, read as activity. The authors now take red background galaxies as the leading explanation for all ten.
 - [I] Status: six candidates (B, C, D, E, G and, through its flat radio source, A) have a named or resolved
-  background object; H and J have catalogued galaxies within about 3 arcsec of the W3 centroid; F and I have none.
+  background object; H has a catalogued galaxy about 3 arcsec from the W3 centroid, and J an uncatalogued red source
+  3.35 arcsec from it beside a Legacy galaxy; F and I have none.
 
 ## Sensitivity of the WISE centroid test
 
-[M] For a Rayleigh control scale sigma_R, a centroid offset reaches a one-sided 3 sigma survival probability at
-r = sigma_R sqrt(-2 ln p), p = 1.35e-3, so r = 3.635 sigma_R. With the v7 Table 10 scales
+[M] For a Rayleigh control scale sigma_R, a radial offset r is exceeded by chance with probability S(r) =
+exp(-r^2 / (2 sigma_R^2)). The threshold is S = p = 1.35e-3, the upper tail of a normal variable at 3 sigma, so
+r = sigma_R sqrt(-2 ln p) = 3.635 sigma_R. The score of an offset is the normal deviate with upper tail S(r): it is 3 at
+the threshold and negative when more than half of the chance offsets are larger. With the v7 Table 10 scales
 ([rayleigh-blind-radius.tsv](rayleigh-blind-radius.tsv), `python hephaistos_tess.py rayleigh`):
 
 | Band | r_3sigma range over A-J (arcsec) |
