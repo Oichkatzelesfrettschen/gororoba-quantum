@@ -210,7 +210,7 @@ def jackknife(
 
 def against(log_ratio: float, error: float) -> str:
     require(math.isfinite(log_ratio) and math.isfinite(error), "a log ratio or its error is not finite")
-    require(error > 0 or log_ratio == 0, "a log ratio away from zero has no error")
+    require(error > 0 or (error == 0 and log_ratio == 0), "an error is negative, or zero beside a nonzero log ratio")
     if log_ratio > TIE * error:
         return "wins"
     return "loses" if log_ratio < -TIE * error else "tie"
@@ -467,7 +467,7 @@ def explore() -> dict[str, Any]:
 
 def student_two_sided(t: float, degrees: int = 6) -> float:
     """P(|T| > t) of Student's distribution with six degrees of freedom, in closed form."""
-    require(degrees == 6, "the closed form is that of six degrees of freedom")
+    require(degrees == 6 and t >= 0, "the closed form is that of six degrees of freedom and t of at least 0")
     angle = math.atan(t / math.sqrt(degrees))
     c = math.cos(angle) ** 2
     return 1 - math.sin(angle) * (1 + c / 2 + 3 * c**2 / 8)

@@ -72,8 +72,8 @@ leaves about a third of the weight.
 
 - Over all 135 nonzero shifts the offset scatter has a median of 4.19, and the contrast over "none" a median of 0.95.
   The registered shift gives 3.34.
-- The shifts that give 3.34 or less are 1 to 12, 17, 18, 21, 68, 69 and 126 to 135. Apart from 68 and 69, they lie
-  within 21 bins of no shift.
+- The shifts that give 3.34 or less are 1 to 12, 17, 18, 21, 68, 69 and 126 to 135. Apart from 68 and 69, each lies
+  within 21 bins of the zero shift.
 - With the moved factors set to one on bins 57 to 66, the scatter at shift 68 is 4.49. On bins 57 to 71 it is 4.72,
   and the contrast over "none" is 0.89.
 - At the quarter shifts, 34 and 102, the log ratio of "scaled" over "shifted" is 0.52 +- 0.18 and 0.75 +- 0.30. These
@@ -88,7 +88,8 @@ sector 59 (F = 0.91, no remedy, 14280 offset bins):
 
 - every offset bin changes its variance, by at most 2.0 percent;
 - in 521 bins the change of amplitude is more than 0.01 from F, and the largest departure is 3.91;
-- the factors of "scaled" recomputed with the source differ from those without it by up to 113 percent.
+- the factors of "scaled" recomputed with a source on each of the 84 offset tracks in turn differ from those without
+  it by up to 113 percent. One source on one track changes fewer of them.
 
 The calibration of the prediction record applies the factors of the bare tracks to both, so it does not test that last
 step. Its median of 1.000 over the tracks stands. The contrast is a statement about the fit at fixed weights, not a
@@ -109,9 +110,11 @@ log ratio over the arrays, for the four ratios. The seed is value 50002, index 3
 | 0.6 | bins 20 and 60 | 1.18 to 1.31 | 0.040 to 0.065 |
 | 0.85 | bins 20 and 60 | 1.12 to 1.18 | 0.048 to 0.068 |
 
-In these cases the error is too large, by a factor of 1.12 to 2.22. With seven blocks the reference distribution is
-Student's with six degrees of freedom, which lies beyond two errors at a rate of 0.092, against 0.046 for the normal.
-The rule of two errors is therefore not a 0.046 test. The mean jackknife bias of the synthetic log ratios lies within
+In these cases the error is too large, by a factor of 1.12 to 2.22. The measured rate beyond two errors is 0.000
+to 0.068. For independent normal blocks the reference would be Student's distribution with six degrees of freedom,
+which lies beyond two errors at a rate of 0.092, against 0.046 for the normal. The blocks here are neither, so the rule
+of two errors has no nominal rate. If the fields share the sign of this error, the registered ties are conservative:
+2010 WD81 sector 73 reads 0.41 +- 0.25 for "scaled" over "none". The mean jackknife bias of the synthetic log ratios lies within
 0.032 of zero. The model does not match the fields: the offset S/N of neighboring tracks without a remedy correlates at
 0.58 to 0.66 at lag 1 and -0.43 to -0.26 at lag 4. The prediction record quotes 0.71 to 0.95 between neighbors;
 [strap or scatter results](strap-or-scatter-results.md) gives that range for window scores, a different quantity. A
@@ -130,12 +133,15 @@ does not register, and the positive jackknife bias of the registered ratios belo
 
 The percentile is that of the distance of the offset S/N from its median. With the standard deviation as the scatter,
 the jackknife bias of the nine comparisons with "scaled" runs from -0.16 to 0.00, against 0.16 to 0.53 with the median
-distance. The errors in the last column are jackknife errors that no synthetic case calibrates, so none is read as a
-win.
+distance. Read by the registered rule, these ratios would call sectors 73 and 66 "best" and sector 39 "tie", which is
+"holds" in place of "undecided". No synthetic case calibrates the jackknife error of this scatter, and the scatter was
+chosen after the verdicts, so none is read as a win.
 
 Falsifier: on held-out arrays, "scaled" does not lower the kurtosis or the 95th percentile against "none", or its
 contrast with the standard deviation as scatter does not exceed that of "drop" and of the median over all shifts of the
-control, or the jackknife bias there is no smaller with the standard deviation than with the median distance. Held-out
+control, or the jackknife bias there is no smaller with the standard deviation than with the median distance. Each comparison is
+read by the rule of two errors, `against` in the script. The median over all shifts still needs `shifted_row` with the
+standard deviation as scatter. Held-out
 test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
 committed before either is scored. Other studies of this directory have read both arrays, so they are held out from
 this statistic only.

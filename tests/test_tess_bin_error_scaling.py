@@ -47,7 +47,7 @@ def test_the_jackknife_leaves_each_block_out_of_the_factors(study: ModuleType) -
 
 
 def test_bad_inputs_are_refused(study: ModuleType) -> None:
-    for log_ratio, error in ((np.nan, 0.1), (0.1, np.nan), (1e-16, 0.0), (0.1, -0.1)):
+    for log_ratio, error in ((np.nan, 0.1), (0.1, np.nan), (1e-16, 0.0), (0.1, -0.1), (0.0, -0.1)):
         with pytest.raises(ValueError):
             study.against(log_ratio, error)
     good = dict.fromkeys(study.TESTED, "best")
@@ -63,6 +63,8 @@ def test_bad_inputs_are_refused(study: ModuleType) -> None:
 def test_the_student_tail(study: ModuleType) -> None:
     np.testing.assert_allclose(study.student_two_sided(2.0), 0.0924, atol=5e-5)
     np.testing.assert_allclose(study.student_two_sided(2.446912), 0.05, atol=1e-6)
+    with pytest.raises(ValueError):
+        study.student_two_sided(-2.0)
 
 
 @pytest.mark.audit

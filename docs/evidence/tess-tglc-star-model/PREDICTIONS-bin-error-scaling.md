@@ -118,3 +118,10 @@ for F in tno2-73-gls-gap ed138-39-gls-gap ed138-66-gls-gap; do "$PYTHON" -B bin_
 ```
 
 The exploratory rescoring (`rescore`) runs after the verdicts and carries none.
+
+## Correction after the run
+
+2026-12-30. The registered text above stays as committed. Two of its sentences are wrong or too wide. The range 0.71 to
+0.95 is that of window scores, not of neighboring offset tracks, which correlate at 0.58 to 0.66. The amplitude is
+linear in the flux only at fixed pixel variance and background. The [results](bin-error-scaling-results.md) give both
+measurements.
