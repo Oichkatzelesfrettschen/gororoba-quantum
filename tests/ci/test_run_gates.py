@@ -255,6 +255,30 @@ def test_output_outside_utf8_stays_readable_and_keeps_the_exit_status(root: Path
         raise AssertionError((logs / "binary.log").read_bytes())
 
 
+@pytest.mark.parametrize("below", ("", "sub"))
+def test_a_logs_path_that_is_no_directory_runs_no_gate(root: Path, tmp_path: Path, below: str) -> None:
+    marker, occupied = tmp_path / "ran", tmp_path / "occupied"
+    occupied.write_text("kept\n", encoding="utf-8")
+    manifest(root, [{"name": "first", "cwd": ".", "cmd": f"touch {marker}; exit 1"}])
+    with runner(root), contextlib.redirect_stderr(io.StringIO()) as errors, pytest.raises(SystemExit) as refused:
+        run_gates.main(["--logs", str(occupied / below)])
+    if refused.value.code != 2 or "is no directory" not in errors.getvalue() or marker.exists():
+        raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
+
+
+@pytest.mark.parametrize("name", ("dir/sub", "../escaped", "..", ""))
+def test_a_gate_name_that_is_no_file_name_runs_no_gate(root: Path, tmp_path: Path, name: str) -> None:
+    marker = tmp_path / "ran"
+    manifest(
+        root,
+        [{"name": "first", "cwd": ".", "cmd": f"touch {marker}"}, {"name": name, "cwd": ".", "cmd": "exit 1"}],
+    )
+    with runner(root), contextlib.redirect_stderr(io.StringIO()) as errors, pytest.raises(SystemExit) as refused:
+        run_gates.main(["--logs", str(tmp_path / "logs")])
+    if refused.value.code != 2 or "no plain file name" not in errors.getvalue() or marker.exists():
+        raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
+
+
 def test_gates_selects_by_name(root: Path) -> None:
     # --gates keeps the named gates and ignores a name the tree lacks.
     manifest(root, LISTED + QI)

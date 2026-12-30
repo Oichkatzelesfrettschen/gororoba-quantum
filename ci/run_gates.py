@@ -351,6 +351,15 @@ def main(argv: list[str] | None = None) -> int:
         for gate in selected:
             print(f"{gate['name']}\t{gate['cwd']}\t{gate['cmd']}")
         return 0
+    for gate in selected:
+        name = gate["name"]
+        if name in ("", ".", "..") or Path(name).name != name or "\0" in name:
+            parser.error(f"gate name {name!r} is no plain file name, so it cannot name a log")
+    if arguments.logs is not None:
+        try:
+            arguments.logs.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            parser.error(f"--logs {arguments.logs} is no directory: {error}")
     # _run gives each historical gate its runtime's interpreter as $PYTHON, so the current runtime
     # resolves only when a selected gate runs under it.
     primary = sys.executable
@@ -404,7 +413,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\n=== {gate['name']} exit {status} in {gate['cwd']}\n{gate['cmd']}\n{tail}", flush=True)
             if arguments.logs is None:
                 arguments.logs = Path(mkdtemp(prefix="ci-gate-logs-"))
-            arguments.logs.mkdir(parents=True, exist_ok=True)
             log = arguments.logs / f"{gate['name']}.log"
             log.write_text(output, encoding="utf-8", errors="backslashreplace")
             print(f"whole output of {gate['name']}: {log}", flush=True)
