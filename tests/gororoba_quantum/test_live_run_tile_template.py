@@ -53,7 +53,15 @@ def test_the_merged_group_names_the_spider_template() -> None:
     _expect(live_run.TILE_TEMPLATES.get(GROUP) == TEMPLATE, "the merged group lacks its spider(2,2,1) template")
     _expect(
         set(live_run.TILE_TEMPLATES)
-        == {GROUP, "grover4_depth", "kernel_echo_frames", "kernel_label_shifts", "kernel_phase_correction"},
+        == {
+            GROUP,
+            "grover4_depth",
+            "kernel_echo_frames",
+            "kernel_label_shifts",
+            "kernel_phase_correction",
+            "kernel_cz_phase",
+            "kernel_cz_growth",
+        },
         "a tile template for another group would move that group's compile and records",
     )
 
