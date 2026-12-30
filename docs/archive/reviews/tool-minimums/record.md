@@ -34,3 +34,13 @@ the unchanged image digest, the consumers and the removed repair.
 | The text calls the exact lines minimum versions | DeepSeek | Fixed in the listing and in `docs/PYTHON.md`. |
 | The library inventory reads no `.in` file | both | No change. Its scan takes `*requirements*.txt`, the files an installer reads. |
 | A component with a leading zero compares equal | Mistral | No change. The versions are equal, and the environment check compares the text of the lock. |
+
+## Advisor
+
+The Advisor read `ci/pins.py`, the listing, the tests and this record on
+2026-12-30, last of the local readers, and ruled that the code holds. It
+asked for the comparison of the gates that call `ci/pinned_tool.py`. Of
+12, nine pass and three fail under both locks: `sources-120` with 130
+findings of ruff each, `sources-121` with two files each, and
+`sources-122` with 3 findings of mypy 2.4.1 against 39 of 2.5.0, all in
+scripts under `docs/evidence/` that no pull-request lane reads.
