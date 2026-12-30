@@ -10666,7 +10666,7 @@
     },
     {
       "id": "cd-four-coordinate-blocks",
-      "statement": "On four distinct coordinates, normalized left multiplication has four-dimensional blocks for zero index XOR and eight-dimensional blocks otherwise. Binary character sign orbits have the respective block sizes.",
+      "statement": "On four distinct coordinates with nonzero coefficients, normalized left multiplication has four-dimensional blocks for zero index XOR and eight-dimensional blocks otherwise. Binary character sign orbits have the respective block sizes.",
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
@@ -10695,7 +10695,7 @@
       "gates": {},
       "acquisitions": [],
       "assumptions": [
-        "cd_core signed XOR basis over an odd prime field, first coefficient one."
+        "cd_core signed XOR basis over an odd prime field, first coefficient one, remaining three coefficients nonzero."
       ],
       "depends_on": [
         "cd-projective-support-blocks"
