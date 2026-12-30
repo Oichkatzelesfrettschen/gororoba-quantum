@@ -1,4 +1,4 @@
-# The checks of the ZTF second stage, the size of a cutout and the reach of one season
+# The ZTF second stage: its checks, the size of a cutout, the reach of one season and the 97 places
 
 The checks are those of [DESIGN-ztf-second-stage.md](DESIGN-ztf-second-stage.md). They read tracked tables alone;
 [ztf_second_stage_checks.py](ztf_second_stage_checks.py) writes them to
@@ -174,11 +174,43 @@ needed for a rank bar pooled over the places, whose offset cells number 80 each.
 (1552, 85) lie 7 TESS pixels apart, so their grids share sky and one may be a sidelobe of the other. The two sidelobes of
 2003 VS2 are out of reach and in none of these rows.
 
+## The 97 places stacked
+
+Under [PREDICTIONS-ztf-second-stage-places.md](PREDICTIONS-ztf-second-stage-places.md), with the null cells and the
+injected bodies committed before a target cell was computed. The cutouts are 17,440 images of the forward tracks;
+their mask audit finds no missed band at any place. Four places have fewer than 60 covered null cells and stay closed (ccd3-037, ccd3-041,
+ccd4-009, ccd4-031), so 93 targets are read. [places.txt](ztf-second-stage/places.txt) holds the reading and
+`ztf_second_stage_read.py report --check` replays it.
+
+**No target passes.** The highest lies 3.40 sd over the mean of its place's null cells, where the bar is 6.58. Its share
+of the pool is 6.3e-3 against 5.2e-4.
+
+| Prediction | Outcome |
+|---|---|
+| S-1, bar of 4.5 to 7.5 sd | Holds: 6.58, from 7,319 null cells |
+| S-2, at most 5 places unlike the others | Holds: none; the most cells of a place over the bar at 0.01 is 3, where 7 refuse it |
+| S-3, depth as the metadata give it at 7 of 9 places | **Fails: 5 of 9** |
+| S-4, no target passes | Holds: 0 of 93 |
+| S-5, 3 to 17 targets over the bar at 0.1 | Holds: 12, where noise gives 9.3 |
+
+- **The depth from metadata is withdrawn as a statement on one place.** The magnitude at which half of the injected bodies pass is brighter than
+  the metadata say by 0.25, 0.27 and 0.29 mag at three places, and fainter by more than 0.29 at a fourth. What the
+  injections give at the nine places stands: from 94 to 100 percent of the bodies of r 21.4 pass, and from 41 to 100
+  percent of those of r 21.8. The other 84 have no measured depth.
+- **What the null result excludes** is a body on the TESS track and inside the stacked orbit family, at the nine places
+  and at r 21.4 or brighter, with the shares above. It says nothing of a place that is closed or out of reach, and a
+  TESS peak that is noise gives the same reading.
+- **The bar in S differs from place to place,** from 7.29 to 17.81 with a median of 8.60, because the null cells of
+  some places scatter more: their sd runs up to 1.56.
+- **Two null cells lie above the bar** (exploratory): 8.13 at ccd3-017, S 12.39 at (-288, -288) arcsec and coverage 0.64, and
+  7.11 at ccd3-001, S 7.79. A third, at 6.58, is the bar. Their cause is not known; a star's residual or a real body off the track could do it.
+  They raise the bar and cannot make a target pass. Without the four highest cells the bar would lie near 5, still
+  above every target.
+- **The second stage gains no candidate here.** Lowering the TESS threshold to 6.0 admitted 119 places, 99 of them in
+  reach. One of the two stacked before is the body of CCD 3 that TESS had already found above its own bar.
+
 ## Open
 
-- The images of the places in reach, which need the owner's approval under a byte bound. Before a stack reads them its
-  code has to open cutouts sized by date in place of quadrants, divide every crowded night by its measured spread (the code does so for two
-  fields by name), extend the far family beyond 130 au for places beyond 90 au, and use one weight floor. Its
-  prediction record has to split the places by the star and galaxy flag the design asks for. Of 552 difference images
-  an earlier list named, 4 were absent from the archive.
+- The cause of the two null cells above the bar.
+- The 20 places out of reach and the 4 closed ones, which this stage leaves unread.
 - Check 4, which needs a measured color of 2007 XV50.

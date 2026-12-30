@@ -3,8 +3,8 @@
 No image is fetched and no place is scored under this record. It derives the joint false-alarm rate of a TESS
 peak followed by a ZTF stack on its track, measures what the retained tables already say about depth and cost,
 and names the checks that run on retained data before a fetch is asked for. Every number below is recomputed
-from a tracked table unless it is marked exploratory. Checks 1, 2, 3 and 5 and the metadata pass have run since:
-[results](ztf-second-stage-results.md).
+from a tracked table unless it is marked exploratory. Checks 1, 2, 3 and 5, the metadata pass and the stacks of 97
+places have run since: [results](ztf-second-stage-results.md).
 
 ## Mechanism
 
