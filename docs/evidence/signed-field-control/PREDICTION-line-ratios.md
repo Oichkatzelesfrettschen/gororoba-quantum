@@ -33,3 +33,14 @@ H-alpha of 10213-6102 is mostly night sky, and the velocities of 10215-6101 by w
 | R-4 | 10215-6101 has the beams for the split and does not read "wider and higher" | it does: the gas against the stars looks like a wind or a shock |
 | R-5 | 10215-6101 has a median equivalent width below 3 Å, and most of its four-line spaxels lie outside the star-forming curve | either fails |
 | R-6 | 10215-1902 does not rise galaxy-wide, as a displaced disk would; a one-sided wind would rise | it rises |
+
+## Amendment after the first run and its review
+
+The first run counted one independent point per beam. A reviewer showed that this directory's own rule (noise_area.py) gives noise shared over twice the beam's area, and that the split could pass at no separation on 2 beams a side. This is a repair on the same data and no fresh test.
+
+- Errors now count one point per two beams. The limits of 8 and 2 beams stay.
+- A split that complete separation could not pass gives no reading.
+- The diagram is recorded for the gas with and against the stars, beside their shares of the H-alpha light.
+- The width over the width of the stars is dropped, since the stellar width was not corrected for the instrument.
+
+The first run gave 7 control galaxies that rise, for 4 now, and "not both" for 10215-6101, which now gives no reading.

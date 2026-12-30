@@ -9,7 +9,8 @@
 
 Shocks raise the gas velocity spread and [N II]/H-alpha together. Two readings ask for that: the rank correlation of the
 two over the galaxy, and the same two quantities where the gas moves 100 km/s or more against the stars, compared with
-where it moves with them. Neighboring spaxels share a beam, so every error counts beams and not spaxels.
+where it moves with them. Neighboring spaxels share noise over 4 pi s^2, two beam areas (noise_area.py), so every error
+counts one independent point per two beams.
 Neither reading enters the T, D or undecided of kinematic_axis.py. Prediction: PREDICTION-line-ratios.md.
 """
 
@@ -33,6 +34,8 @@ LINES = {"C15": "Hb-4862", "C17": "OIII-5008", "C24": "Ha-6564", "C25": "NII-658
 APART_KMS = 100.0
 # Beams a comparison needs: the galaxy-wide one takes the 8 of kinematic_axis.py, each side of the split two.
 SPLIT_BEAMS = 2.0
+# Noise smoothed by a Gaussian beam of width s is shared over 4 pi s^2, twice the beam's own area of 2 pi s^2.
+BEAMS_PER_POINT = 2.0
 TWO_SIGMA = 1.96
 
 
@@ -44,12 +47,18 @@ def rank_correlation(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def rising(x: np.ndarray, y: np.ndarray, beams: float) -> dict[str, Any]:
-    """Whether y rises with x beyond two errors, with one independent point per beam."""
+    """Whether y rises with x beyond two errors, with one independent point per two beams."""
     if beams < ka.MIN_BEAMS:
         return {"beams": beams, "reading": "too few beams"}
     rho = rank_correlation(x, y)
-    z = math.atanh(min(max(rho, -0.999), 0.999)) * math.sqrt(beams - 3.0)
+    z = math.atanh(min(max(rho, -0.999), 0.999)) * math.sqrt(beams / BEAMS_PER_POINT - 3.0)
     return {"beams": beams, "rho": rho, "z": z, "reading": "rises" if z >= TWO_SIGMA else "does not rise"}
+
+
+def area_error(beams: tuple[float, float]) -> float:
+    """The error of the rank-sum area for two samples of these sizes in beams."""
+    n, m = (b / BEAMS_PER_POINT for b in beams)
+    return math.sqrt((n + m + 1.0) / (12.0 * n * m))
 
 
 def above(first: np.ndarray, second: np.ndarray, beams: tuple[float, float]) -> dict[str, Any]:
@@ -57,8 +66,11 @@ def above(first: np.ndarray, second: np.ndarray, beams: tuple[float, float]) -> 
     ranks = rankdata(np.concatenate([first, second]))
     n, m = len(first), len(second)
     area = (float(ranks[:n].sum()) - n * (n + 1) / 2.0) / (n * m)
-    spread = math.sqrt((beams[0] + beams[1] + 1.0) / (12.0 * beams[0] * beams[1]))
-    return {"area": area, "z": (area - 0.5) / spread, "medians": [float(np.median(first)), float(np.median(second))]}
+    return {
+        "area": area,
+        "z": (area - 0.5) / area_error(beams),
+        "medians": [float(np.median(first)), float(np.median(second))],
+    }
 
 
 def split(values: dict[str, np.ndarray], apart: np.ndarray, per_beam: float) -> dict[str, Any]:
@@ -68,6 +80,9 @@ def split(values: dict[str, np.ndarray], apart: np.ndarray, per_beam: float) -> 
     if min(beams) < SPLIT_BEAMS:
         return {**out, "reading": "too few beams"}
     out.update({name: above(v[apart], v[~apart], beams) for name, v in values.items()})
+    out["least_area_that_passes"] = 0.5 + TWO_SIGMA * area_error(beams)
+    if out["least_area_that_passes"] > 1.0:
+        return {**out, "reading": "no separation could pass"}
     both = all(out[name]["z"] >= TWO_SIGMA for name in ("width_kms", "log_nii_ha"))
     return {**out, "reading": "wider and higher" if both else "not both"}
 
@@ -103,7 +118,7 @@ def read_lines(file: str) -> dict[str, dict[str, np.ndarray]]:
             good = (hdul["EMLINE_GFLUX_MASK"].data[c] == 0) & (ivar > 0)
             out[name] = {"flux": flux, "snr": np.where(good, flux * np.sqrt(np.maximum(ivar, 0.0)), 0.0)}
         c = sf.HA_CHANNEL
-        out["Ha-6564"]["width_ok"] = hdul["EMLINE_GSIGMA_MASK"].data[c] == 0
+        out["Ha-6564"]["shape_ok"] = (hdul["EMLINE_GSIGMA_MASK"].data[c] == 0) & (hdul["EMLINE_GEW_MASK"].data[c] == 0)
         out["Ha-6564"]["ew"] = hdul["EMLINE_GEW"].data[c].astype(float)
     return out
 
@@ -117,7 +132,7 @@ def galaxy(item: tuple[dict[str, Any], bool]) -> dict[str, Any]:
     pixel_area = 1.0 / abs(float(np.linalg.det(ka.pixel_frame(maps["east"], maps["north"])[:2])))
     per_beam = pixel_area / (ka.BEAM_AREA_FACTOR * sf.REAL_BEAM_FWHM**2)
     halpha = ~gas["mask"]
-    use = halpha & (nii["snr"] >= ka.GAS_SNR) & ha["width_ok"] & np.isfinite(gas["dispersion"])
+    use = halpha & (nii["snr"] >= ka.GAS_SNR) & ha["shape_ok"] & np.isfinite(gas["dispersion"])
     out: dict[str, Any] = {
         "plateifu": entry["plateifu"],
         "halpha_spaxels": int(halpha.sum()),
@@ -132,17 +147,22 @@ def galaxy(item: tuple[dict[str, Any], bool]) -> dict[str, Any]:
     apart = np.abs(gas["velocity"] - stars["velocity"]) >= APART_KMS
     values = {"width_kms": width, "log_nii_ha": ratio, "halpha_snr": ha["snr"], "halpha_ew": ha["ew"]}
     four = use & (lines["Hb-4862"]["snr"] >= ka.GAS_SNR) & (lines["OIII-5008"]["snr"] >= ka.GAS_SNR)
-    oiii = np.log10(lines["OIII-5008"]["flux"][four] / lines["Hb-4862"]["flux"][four])
-    with_width = use & ~stars["mask"] & (stars["dispersion"] > 0)
+    oiii = np.log10(np.where(four, lines["OIII-5008"]["flux"], 1.0) / np.where(four, lines["Hb-4862"]["flux"], 1.0))
+    sides = {}
+    for name, side in (("with_the_stars", paired & ~apart), ("against_the_stars", paired & apart)):
+        sides[name] = {
+            "spaxels": int(side.sum()),
+            "halpha_light": float(ha["flux"][side].sum() / ha["flux"][use].sum()),
+            "diagram": diagram(ratio[side & four], oiii[side & four]),
+        }
     return {
         **out,
         "median_width_kms": float(np.median(width[use])),
         "median_log_nii_ha": float(np.median(ratio[use])),
         "median_halpha_ew": float(np.median(ha["ew"][use])),
-        "median_width_over_stars": (
-            float(np.median(width[with_width] / stars["dispersion"][with_width])) if with_width.any() else None
-        ),
-        "diagram": diagram(ratio[four], oiii),
+        "median_halpha_ew_of_all_halpha_spaxels": float(np.median(ha["ew"][halpha])),
+        "sides": sides,
+        "diagram": diagram(ratio[four], oiii[four]),
         "galaxy_wide": rising(width[use], ratio[use], out["beams"]),
         "against_the_stars": split({k: v[paired] for k, v in values.items()}, apart[paired], per_beam),
     }

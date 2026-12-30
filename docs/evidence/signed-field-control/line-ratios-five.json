@@ -1,7 +1,7 @@
 {
  "counts": {
   "against_the_stars": {
-   "not both": 1,
+   "no separation could pass": 1,
    "too few beams": 4
   },
   "galaxy_wide": {
@@ -31,10 +31,32 @@
    },
    "halpha_spaxels": 148,
    "median_halpha_ew": 1.067084789276123,
+   "median_halpha_ew_of_all_halpha_spaxels": 1.1505590081214905,
    "median_log_nii_ha": -0.210467580366659,
    "median_width_kms": 179.54635116725217,
-   "median_width_over_stars": 0.8171582510891346,
    "plateifu": "10213-6102",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 1.0,
+      "beyond_starburst": 0.0,
+      "spaxels": 19,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.45611658630017143,
+     "spaxels": 33
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.8461538461538461,
+      "beyond_starburst": 0.0,
+      "spaxels": 13,
+      "star_forming": 0.15384615384615385
+     },
+     "halpha_light": 0.5438834136998285,
+     "spaxels": 28
+    }
+   },
    "used_spaxels": 61
   },
   {
@@ -66,14 +88,36 @@
     "beams": 13.308748467437074,
     "reading": "does not rise",
     "rho": -0.2632793960747005,
-    "z": -0.8657036421685084
+    "z": -0.5154336680941275
    },
    "halpha_spaxels": 377,
    "median_halpha_ew": 6.95006799697876,
+   "median_halpha_ew_of_all_halpha_spaxels": 6.95006799697876,
    "median_log_nii_ha": -0.1052918928689928,
    "median_width_kms": 89.8665264639804,
-   "median_width_over_stars": 1.2369248211831472,
    "plateifu": "10215-1902",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.2,
+      "beyond_starburst": 0.8,
+      "spaxels": 20,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.029688334751882935,
+     "spaxels": 36
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.3793103448275862,
+      "beyond_starburst": 0.6206896551724138,
+      "spaxels": 203,
+      "star_forming": 0.0
+     },
+     "halpha_light": 0.8350999379218897,
+     "spaxels": 227
+    }
+   },
    "used_spaxels": 377
   },
   {
@@ -88,7 +132,7 @@
       1.849738359451294,
       24.70755100250244
      ],
-     "z": -1.5708190098720447
+     "z": -1.04687960057461
     },
     "halpha_snr": {
      "area": 0.22341999577256394,
@@ -96,24 +140,25 @@
       16.20567640817649,
       80.53546159709902
      ],
-     "z": -1.1665247868431161
+     "z": -0.7774358441270586
     },
+    "least_area_that_passes": 1.1972881587347781,
     "log_nii_ha": {
      "area": 0.7938068061720567,
      "medians": [
       -0.3481942217883421,
       -0.40830877411578215
      ],
-     "z": 1.2391818522827143
+     "z": 0.825858481724579
     },
-    "reading": "not both",
+    "reading": "no separation could pass",
     "width_kms": {
      "area": 0.7406467977171846,
      "medians": [
       92.70545784759715,
       76.75160868023676
      ],
-     "z": 1.014970171815734
+     "z": 0.6764315693837649
     }
    },
    "beams": 8.71952501963205,
@@ -127,14 +172,36 @@
     "beams": 8.71952501963205,
     "reading": "does not rise",
     "rho": 0.17655214262734242,
-    "z": 0.4267048026265391
+    "z": 0.2080554422329446
    },
    "halpha_spaxels": 366,
    "median_halpha_ew": 9.85511589050293,
+   "median_halpha_ew_of_all_halpha_spaxels": 4.770692586898804,
    "median_log_nii_ha": -0.38582077203580223,
    "median_width_kms": 81.91228433394616,
-   "median_width_over_stars": 0.5405792834165981,
    "plateifu": "10215-6101",
+   "sides": {
+    "against_the_stars": {
+     "diagram": {
+      "between": 0.5769230769230769,
+      "beyond_starburst": 0.038461538461538464,
+      "spaxels": 52,
+      "star_forming": 0.38461538461538464
+     },
+     "halpha_light": 0.17414836999354427,
+     "spaxels": 83
+    },
+    "with_the_stars": {
+     "diagram": {
+      "between": 0.15841584158415842,
+      "beyond_starburst": 0.0,
+      "spaxels": 101,
+      "star_forming": 0.8415841584158416
+     },
+     "halpha_light": 0.8147823021857953,
+     "spaxels": 114
+    }
+   },
    "used_spaxels": 247
   },
   {
