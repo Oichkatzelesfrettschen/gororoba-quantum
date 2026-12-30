@@ -3,7 +3,8 @@
 The sources live in gororoba-math under ``rocq/quantum``; this repository holds a pin and a resolver and reads only the
 sources a retained record names. ``ci/gororoba_math.pin`` names a commit of gororoba-math at which every cited source
 keeps the sha256 its records hold, so a pin moves to any commit that leaves those bytes unchanged and a source no
-record cites is never read. A local run locates a checkout of that commit through the environment variable
+record cites is never read here (verify.py reads one source under ``rocq/open`` against a digest of its own). A local
+run locates a checkout of that commit through the environment variable
 ``GOROROBA_MATH`` (ci/fetch_gororoba_math.sh fetches the pin into a directory).
 
 A source is cited when a record holds a digest of it: a ``proofs/NAME.v`` row of docs/evidence/*/*.sha256
