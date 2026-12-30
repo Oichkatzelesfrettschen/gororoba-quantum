@@ -96,7 +96,8 @@ lie in Z[x,s], so the identity also holds modulo every prime. At s=0 the
 formula is ±Q³G², as in the restriction above. The falsifier is a point
 (x,s) where det M differs from s²Q6⁶(Q6²−4Δ)⁴. This block compares the
 two at 60 random points modulo 1000003, with the full matrix taken from
-the signs of `cd_core`:
+the signs of `cd_core`. The seed is value 48456, index 510 of the
+retained draw `docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json`:
 
 ```sh
 PYTHONPATH=gororoba_quantum "$PYTHON" -B - <<'PY'
@@ -104,7 +105,7 @@ import random
 from cd_core import cd_sign
 from flint import nmod_mat
 p=1000003
-random.seed(6)
+random.seed(48456)
 keep=[i for i in range(1,32) if i!=16]
 for _ in range(60):
     x=[random.randrange(p) for _ in range(15)]

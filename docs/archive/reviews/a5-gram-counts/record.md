@@ -112,4 +112,5 @@ report: a spent pool, a free limit, a reader that ruled on no row and a time lim
 | 3 | the counts of points behind a boundary row have no retained check | Fixed: a block in plane.md |
 | 4 | the falsifier compares a determinant with a formula for its root | Fixed |
 | 5 | the mutant assertion passes at a zero count | Fixed: it requires a positive count that differs |
+| 7 | hosted round: the seed of the 60-point check names no draw | Fixed: index 510 of a retained draw, with its reserved row |
 | 6 | hypothesis: the Jacobian of the curve C of the W8 section is isogenous to the double cover | Boundary: w8.md asserts no isomorphism, and the determinant pencil gives the test |
