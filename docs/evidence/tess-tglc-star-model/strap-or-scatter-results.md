@@ -153,3 +153,82 @@ should match the median implementation to absolute tolerance 1e-10 after divisio
 Adding 1 to every amplitude at fixed variances should leave each dispersion unchanged within
 that tolerance. Replacing every amplitude by 1 should give zero. Withhold the check if any bin
 is incomplete or any comparison fails.
+
+All three controls in commit 94b3278a3e01 pass. In each bin take the median amplitude
+of the 84 unmasked offset tracks, subtract it from each amplitude, divide each absolute
+residual by its own formal standard error, then divide the median of those ratios by
+0.67448975 (the standard normal upper quartile). Bin zero follows the largest time gap.
+These are descriptive scales for correlated tracks. SS-8 uses a different statistic.
+
+| Field | Minimum in bins 0-9 | Median | Maximum | Median in bins 20-49 |
+|---|---:|---:|---:|---:|
+| 2 | 17.582 | 60.650 | 94.665 | 0.840 |
+| 3 | 6.811 | 13.883 | 25.487 | 0.917 |
+| 4 | 3.129 | 9.968 | 26.349 | 0.840 |
+| Far | 3.834 | 6.163 | 14.196 | 1.016 |
+| Read | 5.548 | 9.682 | 22.745 | 0.787 |
+
+A common additive shift cancels exactly at fixed variances, so that shift alone
+cannot explain the elevated dispersion. It may still contribute to the median.
+The far field retains excess dispersion. Background gradients, stellar residuals,
+detector structure, correlated errors and inaccurate variances remain possible.
+The binned tables cannot separate the frames within a bin or test another sector.
+The remedy comparison above remains confined to sector 59, camera 1, CCD 4.
+
+Run in Bash from the repository root with PYTHON set. The offline replay on Python 3.12.16
+and NumPy 2.3.5 checks the five retained inputs and all ten score and track records.
+The worker count stays at one for the inline function.
+
+```bash
+set -e
+export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
+export GOROROBA_WORKERS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PYTHONPATH="$PWD/gororoba_quantum${PYTHONPATH:+:$PYTHONPATH}"
+cd docs/evidence/tess-tglc-star-model
+sha256sum -c - <<'HASH'
+de31328c8f9f81961318567b128aa4b0ac27a2bd65add3c48ac37f25d2e8de71  strap-or-scatter/remedies-02.npz
+4c19cb2865f485e192806783086059e2b215d2d4e03398b9b738bcf76fee4df9  strap-or-scatter/remedies-03.npz
+1d9c90a76c2266a7388b73bfb6e631e6c6fd874e59d0c19a064a99e9aaced8b6  strap-or-scatter/remedies-04.npz
+8fe324f8b71b1e57434a57f113c974fb220af800f3629780adc5aac495eb3cff  strap-or-scatter/remedies-far1.npz
+c923bb1bba3966d488b16b2e13c305aa8b38a7dbc0db6ee01d82120a78f98be3  strap-or-scatter/remedies-read.npz
+HASH
+for field in 02 03 04 far1 read; do
+    p=strap-or-scatter
+    "$PYTHON" -B strap_or_scatter.py score "$p/remedies-$field.npz" --check "$p/remedies-$field.json"
+    "$PYTHON" -B strap_or_scatter.py tracks "$p/remedies-$field.npz" --check "$p/tracks-$field.json"
+done
+"$PYTHON" -B - <<'PY'
+import numpy as np
+from parallel import ordered_map
+
+def middle(x):
+    s = np.sort(x, axis=-1)
+    return (s[..., 41] + s[..., 42]) / 2
+
+def scale(a, v, center):
+    z = abs(a - center(a)[..., None]) / np.sqrt(v)
+    return center(z) / 0.67448975
+
+def check(field):
+    with np.load("strap-or-scatter/remedies-" + field + ".npz") as data:
+        t = data["time"]
+        k = np.argmax(np.diff(t)) + 1
+        a, v = data["tables"][1:85, 0, 0, k:k+50, :].T
+    bins = np.r_[0:10, 20:50]
+    a, v = a[bins], v[bins]
+    if (a.shape != (40, 84) or not np.isfinite(a).all()
+            or not np.isfinite(v).all() or (v <= 0).any()):
+        raise ValueError(field)
+    def median(x):
+        return np.median(x, axis=-1)
+    r = scale(a, v, median)
+    for other in (scale(a, v, middle), scale(a + 1, v, median)):
+        np.testing.assert_allclose(other, r, rtol=0, atol=1e-10)
+    np.testing.assert_array_equal(scale(np.ones_like(a), v, median), np.zeros(40))
+    return field, np.round([r[:10].min(), np.median(r[:10]), r[:10].max(),
+                           np.median(r[10:])], 3)
+
+for name, result in ordered_map(check, ("02", "03", "04", "far1", "read")):
+    print(name, result)
+PY
+```
