@@ -503,7 +503,9 @@ offset tracks scatter 3 to 85 times their formal error after the gap over the wh
 
 [Frame halves predictions](PREDICTIONS-after-gap-frame-halves.md) ask whether that scatter is reproduced by disjoint
 cadences of the same bins, with a level test and column moves, before [after_gap_frame_halves.py](after_gap_frame_halves.py)
-reads a tile.
+reads a tile. [Frame halves results](after-gap-frame-halves-results.md): 89 to 95 percent of the variance in a half bin
+comes back, fixed to the pixels and growing with the background level. The rest is noise at 1.5 to 35 times the formal
+variance. A pixel response error and a star model residual stay unparted.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
