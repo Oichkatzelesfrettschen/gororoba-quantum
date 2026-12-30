@@ -81,9 +81,9 @@ leaves about a third of the weight.
 
 ## Exploratory: what linearity in the flux assumes
 
-The prediction record says that a source of constant flux F "adds F to the amplitude of each bin and leaves its
-variance" and that "the identity is exact for a source of the fit's own kernel". Both hold only at fixed pixel variance
-and background. The photometry estimates both from pixels that the source's wings reach. On the planted source of
+The prediction record says that "The amplitude of a bin is linear in the pixels, so a source of constant flux F adds F
+to the amplitude of each bin and leaves its variance" and that "The identity is exact for a source of the fit's own
+kernel". These sentences hold only at fixed pixel variance and background. The photometry estimates both from pixels that the source's wings reach. On the planted source of
 sector 59 (F = 0.91, no remedy, 14280 offset bins):
 
 - every offset bin changes its variance, by at most 2.0 percent;
@@ -91,15 +91,16 @@ sector 59 (F = 0.91, no remedy, 14280 offset bins):
 - the factors of "scaled" recomputed with the source differ from those without it by up to 113 percent.
 
 The calibration of the prediction record applies the factors of the bare tracks to both, so it does not test that last
-step. Its median of 1.000 over the tracks stands. The contrast is a small-flux statement about the fit at fixed weights,
-not a prediction of the S/N that a source in the pixels reaches.
+step. Its median of 1.000 over the tracks stands. The contrast is a statement about the fit at fixed weights, not a
+prediction of the S/N that a source in the pixels reaches.
 
 ## Exploratory: the jackknife error on synthetic tracks
 
 [bin-error-scaling/jackknife-calibration.json](bin-error-scaling/jackknife-calibration.json) draws 400 arrays of 86
-tracks and 120 bins per case from one QRNG seed, with normal noise, a first-order autoregression across the tracks and,
+tracks and 120 bins per case, with normal noise, a first-order autoregression across the tracks and,
 where loud, ten bins of 12 times the scatter. It compares the mean jackknife error with the standard deviation of the
-log ratio over the arrays, for the four ratios.
+log ratio over the arrays, for the four ratios. The seed is value 50002, index 3 of the retained QRNG draw
+`docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json`, listed in `docs/evidence/qrng_seeds/allocations.json`.
 
 | Track correlation | Loud windows | Mean error over standard deviation | Rate beyond two errors of the mean |
 |---|---|---|---|
@@ -112,7 +113,8 @@ In these cases the error is too large, by a factor of 1.12 to 2.22. With seven b
 Student's with six degrees of freedom, which lies beyond two errors at a rate of 0.092, against 0.046 for the normal.
 The rule of two errors is therefore not a 0.046 test. The mean jackknife bias of the synthetic log ratios lies within
 0.032 of zero. The model does not match the fields: the offset S/N of neighboring tracks without a remedy correlates at
-0.58 to 0.66 at lag 1 and -0.43 to -0.26 at lag 4 (the prediction record quotes 0.71 to 0.95, from sector 59), and a
+0.58 to 0.66 at lag 1 and -0.43 to -0.26 at lag 4. The prediction record quotes 0.71 to 0.95 between neighbors;
+[strap or scatter results](strap-or-scatter-results.md) gives that range for window scores, a different quantity. A
 first-order autoregression has no negative correlation. The calibration does not rescore a field.
 
 ## Exploratory: offset tails under scaling
@@ -133,7 +135,8 @@ win.
 
 Falsifier: on held-out arrays, "scaled" does not lower the kurtosis or the 95th percentile against "none", or its
 contrast with the standard deviation as scatter does not exceed that of "drop" and of the median over all shifts of the
-control. Held-out test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
+control, or the jackknife bias there is no smaller with the standard deviation than with the median distance. Held-out
+test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
 committed before either is scored. Other studies of this directory have read both arrays, so they are held out from
 this statistic only.
 

@@ -31,6 +31,7 @@ import json
 import math
 import sys
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from statistics import NormalDist
 from typing import Any
@@ -329,6 +330,12 @@ def sample_spread(values: np.ndarray) -> float:
     return float(np.std(values, ddof=1))
 
 
+def shifted_row(shift: int, tables: np.ndarray, factors: list[tuple[Any, np.ndarray]]) -> dict[str, float]:
+    """Offset scatter and contrast with the factors of "scaled" moved by SHIFT bins."""
+    row = statistics(apply(tables, factors, shift), np.ones(tables.shape[3], bool), np.arange(1, 85))
+    return {"offset_scatter": rounded(row["offset_scatter"]), "contrast": rounded(row["contrast"])}
+
+
 def control(name: str) -> dict[str, Any]:
     """Exploratory: where the factors of "scaled" land under the shifted control, and what each shift does."""
     tables, time = load(name)
@@ -341,7 +348,10 @@ def control(name: str) -> dict[str, Any]:
         return {"offset_scatter": rounded(row["offset_scatter"]), "contrast": rounded(row["contrast"])}
 
     none = statistics(tables[:, 0, 0], np.ones(len(time), bool), np.arange(1, 85))["contrast"]
-    swept = {s: contrast(apply(tables, factors, s)) for s in range(1, len(time))}
+    shifts = range(1, len(time))
+    swept = dict(
+        zip(shifts, parallel.ordered_map(partial(shifted_row, tables=tables, factors=factors), shifts), strict=True)
+    )
     scatters = np.array([row["offset_scatter"] for row in swept.values()])
     at = swept[half]["offset_scatter"]
     zeroed = {}
