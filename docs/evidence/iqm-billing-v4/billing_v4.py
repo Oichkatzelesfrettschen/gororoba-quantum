@@ -42,6 +42,8 @@ import iqm_records  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 ROUND = 6
+# The record covers the runs retained when it was written; billing_v4.json lists them. A later run enters a new record.
+LAST_RUN = "2026-11-22T231417Z-emerald-idle-schedule-third-length-emerald-probe"
 HERE = Path(__file__).resolve().parent
 FEATURES = HERE / "grover_plane_mirrored_features.json"
 PRX_SECONDS = {"garnet": DURATIONS["r"], "emerald": 24e-9}
@@ -131,7 +133,9 @@ def row_of(directory: Path) -> dict[str, Any] | None:
 
 def jobs() -> list[dict[str, Any]]:
     directories = sorted(
-        p for p in (ROOT / "results/iqm/runs").iterdir() if p.is_dir() and (p / "submission.json").exists()
+        p
+        for p in (ROOT / "results/iqm/runs").iterdir()
+        if p.is_dir() and p.name <= LAST_RUN and (p / "submission.json").exists()
     )
     return [r for r in ordered_map(row_of, directories, min_items=1) if r is not None]
 
