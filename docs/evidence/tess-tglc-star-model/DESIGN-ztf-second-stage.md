@@ -3,8 +3,9 @@
 No image is fetched and no place is scored under this record. It derives the joint false-alarm rate of a TESS
 peak followed by a ZTF stack on its track, measures what the retained tables already say about depth and cost,
 and names the checks that run on retained data before a fetch is asked for. Every number below is recomputed
-from a tracked table unless it is marked exploratory. Checks 1, 2, 3 and 5 and the metadata pass have run since:
-[results](ztf-second-stage-results.md).
+from a tracked table unless it is marked exploratory. Checks 1, 2, 3 and 5, the metadata pass and the stacks of 97
+places have run since: [results](ztf-second-stage-results.md). Those stacks refute the depth that metadata give for a
+single place (5 of 9 places agree by the registered rule, 7 predicted); every depth by the predictor below is an estimate from before.
 
 ## Mechanism
 
@@ -130,8 +131,8 @@ binds nearer 0.36 e/s. A TESS bar near 6.0 is inside what one season confirms on
   1.08 and 1.33 GB, and the fitted size 0.96 and 0.99 GB. The stack's code reads one size.
 - **Cells.** 9 by 9 cells give 80 offset and 81 reversed null cells. 5 by 5 give 24 and 25, enough for the pooled
   rank bar by count, and fail check 3 as registered; 3 by 3 give 8 and 9, too few. None gives a place its own tail.
-- **Injections.** A place without injections has no measured depth; the metadata predictor stands in, and a
-  sample of places with injections checks it.
+- **Injections.** A place without injections has no measured depth. The metadata predictor was to stand in, checked on a
+  sample of places with injections; that check refuted it for a single place.
 - **Totals for both CCDs, both senses, 9 by 9 cells, cutouts fitted by date.** At 207 to 239 cutouts a place and 3.5
   to 4.6 MB each: 9 to 14 GB for the 13 places at bar 6.5, and 86 to 131 GB for the 119 at bar 6.0, against about 16
   and 140 GB in quadrants. A field with a crowded night costs more: the stack at (1629, 1859) read 289 quadrants,
@@ -181,7 +182,7 @@ Two requests, in order, each with its own bound, both to the public ZTF archive 
 
 1. **Metadata**, approved by the owner and run on 2026-12-28: 99 of 119 places are in reach. One frame-table query per admitted place, a few
    hundred rows of text each, and one request that showed that the archive cuts a difference image. The tables
-   give the depth of every place by the predictor, and the places ZTF cannot reach are dropped before any image
+   gave an estimated depth of every place, and the places ZTF cannot reach are dropped before any image
    is asked for.
 2. **Images.** Cutouts along each remaining place's track, under a byte bound stated with the count of places
    and the cutout size that the 9 by 9 grid and each family's displacement fix.
