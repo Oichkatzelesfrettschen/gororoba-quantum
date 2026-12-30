@@ -58,3 +58,4 @@ The counts come from the closing lines of each run. The logs are not retained.
 |---|---|
 | Workstation, 14 workers, before the last repairs | 14 failed and 13,466 passed in 1518 s; each failure has its repair in this change |
 | Desktop at load 26 to 47, 5 workers, a2288a926, stopped at 45 percent | 10 failed and 6,148 passed. Every failure is the call-time budget of the pull-request lane, and no assertion failed. The behavioral gates now lift that budget |
+| Workstation, 32 slots, 12e27f0ed | 2 failed, 13,503 passed, 130 skipped, 2 xfailed in 1,743 s. Both failures start `/usr/bin/time`, which that host lacks. They now skip there with that reason, as six sibling tests did, and both pass on a host that has GNU time (462 s) |

@@ -17,6 +17,7 @@ import importlib.util
 import os
 import platform
 import resource
+import subprocess
 import sys
 from collections.abc import Callable, Generator, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -161,6 +162,17 @@ def _limit_change(subject: str) -> str | None:
     if not changed:
         return None
     return f"{subject} leaves changed resource limits, (soft, hard) before and now: {changed}"
+
+
+@pytest.fixture(scope="session")
+def gnu_time() -> None:
+    """Skip a test that runs a program under /usr/bin/time -v where GNU time (package time) is not installed."""
+    program = "/usr/bin/time"
+    if (
+        not Path(program).exists()
+        or subprocess.run([program, "-v", "true"], capture_output=True, check=False).returncode
+    ):
+        pytest.skip(f"{program} does not take -v (GNU time is not installed)")
 
 
 @pytest.hookimpl(wrapper=True)
