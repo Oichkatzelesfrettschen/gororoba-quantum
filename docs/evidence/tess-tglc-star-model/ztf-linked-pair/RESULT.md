@@ -21,9 +21,10 @@ The numbers are in [reading.txt](reading.txt).
   to 1 in 10 could be missed, at 95 percent confidence. 59 of 64 pass at r 22.2. 2003 UP292, with the same score on
   the same CCD, is at r 21.4 to 21.7 for an assumed V - r of 0.2 to 0.5.
 - **What is lost is lost by place and by color.** The bodies are drawn with the scatter of the linker in each motion
-  and no limit on their chi-square. Three of the 256 stand more than 24 arcsec from the first peak, where the target
-  is not looked for: both that fail at r 21.8 and one at r 22.2. The other four that fail at r 22.2 score 5.0 to 6.7
-  and are all of the redder kind.
+  and no limit on their chi-square: 3 of the 256 lie beyond the 9 of the search. Four stand more than 24 arcsec from
+  the first peak, where the target is not looked for. Three of these are lost, both that fail at r 21.8 and one at r
+  22.2, and the fourth shows inside the disc. The other four that fail at r 22.2 score 5.0 to 6.7 and are all of the
+  redder kind.
 - **A redder color costs little:** 27 of 32 bodies with g - r of 1.1 pass at r 22.2, against 32 of 32 with 0.65.
 - **It leaves open** a body fainter than r 22.2 that noise lifted in both sectors, and one much fainter on the nights
   of the images than in the TESS sectors.
@@ -44,6 +45,11 @@ target is not looked for.
 
 - The control runs on the maps of the earlier stack of 2007 XV50, made from whole quadrants and not from the cutouts
   of this place. Its null cells may hold light of the body itself, which can only raise their largest.
+- Planted bodies and searched tracks come from the same two-body orbits and the same view from Palomar, so an error of
+  these would not show in the count. The control bounds it: 2007 XV50 is a real body on real images over the same
+  season, and it keeps 0.97 of the S of the wide search.
+- The errors of place are those of planted bodies at rest, with a part of a pixel added. Moving bodies stand more than
+  24 arcsec off in 0 of 137 cases in sector 19, against 0.02 here.
 - The filter weighs the g images for g - r of 0.65. The redder bodies measure what that costs up to 1.1 and nothing
   beyond.
 - More tracks cost some signal: 2007 XV50 falls from 29.9 to 27.8, since a kept track may lie up to 1.2 arcsec a shift

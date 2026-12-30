@@ -43,6 +43,7 @@ STEP = 16  # pixels between the places of a CCD that are tried for its cover
 SIDE = 2048
 NULLS = 200
 EVERY = 12  # one planted error in so many
+PLANTED = 836  # 38 test bodies with 22 errors each
 
 Row = dict[str, str]
 
@@ -359,8 +360,8 @@ def reading() -> str:
         control.table(OUT / "bodies.tsv"),
         [float(r["chi_true_place"]) for r in control.table(OUT / "planted.tsv")],
     )
-    if len(bodies) != len(BODIES) or not chi:
-        raise SystemExit("the table of the bodies is not whole")
+    if len(bodies) != len(BODIES) or len(chi) != PLANTED or not np.isfinite(chi).all():
+        raise SystemExit("the tables of the bodies are not whole")
     parts = ("east19", "north19", "east45", "north45")
     text = [
         "true place in sector 19 of a known body, chi-square of the motion in sector 45; "

@@ -235,6 +235,8 @@ def workspace(store: Path) -> Path:
     with (store / PLACE / "place-frames.csv").open() as handle:
         rows = [r for r in csv.DictReader(handle) if r["forward"] == "1"]
     lost = [n for r in rows for n in stack.names(r)[1] if not (store / PLACE / "frames" / n).is_file()]
+    # without its vectors the stack would ask JPL for them
+    lost += [n for n in ("tess-vectors.json",) if not (store / PLACE / n).is_file()]
     if not rows or lost:
         raise SystemExit(f"{len(lost)} files of {len(rows)} images are missing")
     (own / PLACE).mkdir(parents=True, exist_ok=True)

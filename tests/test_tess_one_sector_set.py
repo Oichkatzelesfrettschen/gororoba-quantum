@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -67,6 +68,15 @@ class SetTest(unittest.TestCase):
         n = one.nodes(line, rate, one.sectors())
         barred = n._replace(v=n.v * 0.0)  # at rest: perihelion at the Sun, whatever the error
         self.assertFalse(np.isfinite(one.least(barred._replace(by=n.by * 0.0), then[None])[0]))
+
+    def test_a_part_of_the_planted_errors_is_refused(self) -> None:
+        whole = control.table
+
+        def short(path: Path) -> list[dict[str, str]]:
+            return whole(path)[:5] if path.name == "planted.tsv" else whole(path)
+
+        with mock.patch.object(control, "table", short), self.assertRaises(SystemExit):
+            one.reading()
 
     def test_the_corners_of_a_ccd_hold_its_middle(self) -> None:
         line, rate, _, _ = made(47.0, (0.0024, 0.0002), 0.0003)

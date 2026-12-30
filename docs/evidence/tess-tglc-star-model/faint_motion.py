@@ -49,7 +49,7 @@ BINS = ((5.0, 5.5), (5.5, 6.5), (6.5, 7.5), (7.5, 9.0), (9.0, 20.0))
 FOUND = ("score", "found_au", "d_column", "d_row", "d_east", "d_north", "orbit1", "orbit2")
 
 SCORES = {"19": (5.5, 6.5), "45": (5.0, 6.5)}  # of the bodies whose surfaces are kept, about those of 2003 UP292
-WIDE = 12  # squares of motion on either side of a kept surface
+FIRST_REACH = 6  # arcsec a day, how far the surfaces of the bodies at rest went
 
 Site = tuple[float, float, float, float]
 
@@ -136,7 +136,7 @@ def moving(sector: str, binned: Path, stage2: Path, work: Path, cores: list[tupl
             at = round(site[0] + row["d_column"]), round(site[1] + row["d_row"])
             best, _ = peak_trace.scores_about(prep, (at[0] - prep.column0, at[1] - prep.row0), null, kappa)
             motion = peak_trace.rates_at(prep, {"column": str(at[0]), "row": str(at[1])}, where)
-            face = peak_trace.squares(best, motion, WIDE)
+            face = peak_trace.squares(best, motion)
             surfaces[f"{site[0]},{site[1]}"] = face.round(2).tolist()
         path.write_text(json.dumps({"rows": rows, "surfaces": surfaces}))
         print(sector, i, j, len(surfaces), f"{time.time() - began:.0f} s", flush=True)
@@ -192,7 +192,7 @@ def clipped() -> str:
     for sector in NAMES:
         rows = control.table(OUT / f"surface-{sector}.tsv")
         slips = {(r["column"], r["row"]): (r["d_east"], r["d_north"]) for r in control.table(OUT / f"{sector}.tsv")}
-        far = [max(abs(float(v)) for v in slips[r["column"], r["row"]]) > peak_trace.HALF for r in rows]
+        far = [max(abs(float(v)) for v in slips[r["column"], r["row"]]) > FIRST_REACH for r in rows]
         loss = [float(r["surface_peak"]) ** 2 - float(r["at_true_motion"]) ** 2 for r in rows]
         both.append((np.where(far, 0.0, loss), np.where(far, np.inf, loss)))
     text = ["losses of squared score at the true motions of two bodies planted at rest"]
@@ -227,9 +227,27 @@ def fitted(turns: np.ndarray) -> np.ndarray:
     return np.concatenate(out)
 
 
+def refused() -> str:
+    """The least chi-square of each planted pair over the same orbits, as the linker takes it: one motion a peak and one
+    scatter. The surfaces do not enter, so no body is unread."""
+    held = {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in NAMES}
+    slips = [surfaces(s)[1] for s in NAMES]
+    text = [f"least chi-square of the planted pairs at {control.HAN:g} arcsec a day, on the orbits of two real pairs"]
+    for name in (one.FAINT, "pair"):
+        turns = peak_trace.turns(name, held)
+        gaps = [((turns[None, :, k : k + 2] - s[:, None]) ** 2).sum(-1) for s, k in zip(slips, (0, 2), strict=True)]
+        chi = np.concatenate([(a + gaps[1]).min(1) for a in gaps[0]]) / control.HAN**2
+        (own,) = [float(r["chi_linker"]) for r in control.table(one.OUT / "bodies.tsv") if r["body"] == one.FAINT]
+        text.append(
+            f"  {name}: median {np.median(chi):.2f}, {np.mean(chi >= control.LEVEL):.4f} at {control.LEVEL:g} or more, "
+            f"which the linker refuses, {np.mean(chi >= own):.4f} at the {own:.2f} of {one.FAINT} or more"
+        )
+    return "\n".join(text) + "\n"
+
+
 def fair() -> str:
     held = {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in NAMES}
-    beyond = [np.abs(surfaces(s)[1]).max(1) > WIDE for s in NAMES]
+    beyond = [np.abs(surfaces(s)[1]).max(1) > peak_trace.HALF for s in NAMES]
     unread = (beyond[0][:, None] | beyond[1][None]).ravel()
     text = [
         "losses at the best orbit through both places, for pairs of planted bodies and for each real pair; "
@@ -303,7 +321,7 @@ def reading(kind: str) -> str:
 
 
 def whole() -> str:
-    return reading("") + clipped() + reading("moving-") + fair() + seen_again()
+    return reading("") + clipped() + reading("moving-") + refused() + fair() + seen_again()
 
 
 def main(argv: list[str]) -> int:

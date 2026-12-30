@@ -36,8 +36,8 @@ reader found it, and every table was made again.
 
 The linker keeps one motion of each peak and gives it a scatter of 1.05 arcsec a day a component. In sector 19 the
 score of 2003 UP292 hardly changes with the north motion: 6.15 at the listed one, 5.83 at the true one, 2.8 arcsec a
-day away. The signal lies along the whole path and no bin stands out ([trace](../peak-trace/19.json)). Noise picked
-one end of flat ground.
+day away. The signal lies along the whole path and no bin stands out ([trace](../peak-trace/19.json)). The search took
+the higher end of flat ground, and the linker, which does not know how flat it is, refused the pair.
 
 Bodies planted in the real images say how common that is. The first ones stood on the centers of pixels without a
 motion of their own ([record](../PREDICTIONS-faint-motion.md)); the second ones lie between pixels and move at orbital
@@ -53,18 +53,30 @@ speed ([record](../PREDICTIONS-moving-bodies.md)).
 | M-2 | at least 0.05 of planted pairs lose as much score as 2003 UP292 | 6.44 lost, as much for 0.21 to 0.22 | holds |
 | M-3 | at most 0.01 of them lose as much as the linked pair | 17.32 lost, as much for 0.009 to 0.016 | open |
 
-- **As an error of the motion the miss is rare, and as a loss of score it is ordinary.** The loss is what the two
-  squared scores together drop from their peaks to the best orbit through both places. One planted pair in five loses
-  as much. The orbit that the two surfaces of 2003 UP292 like best lies at 27.5 au, against 27.9 at JPL.
-- **So the miss belongs to the linker,** which throws away how flat the ground is. A linker that reads both surfaces
-  would keep this body. It is not built, and how many chance pairs it would let in is not measured.
+- **The miss is an ordinary one.** Of 19,591 pairs of planted faint bodies the linker refuses 0.16, and 0.07 have a
+  chi-square as large as the 7.59 of 2003 UP292. That count uses the errors of motion alone and was added after the
+  record, at the wish of a reader.
+- **The two score surfaces see the pair better than the two motions do.** The loss is what the two squared scores
+  together drop from their peaks to the best orbit through both places. One planted pair in five loses as much as 2003
+  UP292, and its best orbit lies at 27.5 au, against 27.9 at JPL.
+- **That a linker on the surfaces would keep more bodies is an inference.** It is not built, and how many chance pairs
+  it would let in is not measured.
+- **An error of 2.8 arcsec a day is rare in sector 19,** 0.007 at score 5.5 to 6.5, and less so in sector 45, 0.065,
+  where the root mean square is 1.30 and above the scatter of the linker. The 0.033 of M-1 joins the two.
 - **The start of the trials at 30 au and faintness alone do not explain it,** by F-1 to F-3.
 - **The linked pair (827, 446) and (714, 978) is weakened by the same test and not struck.** One planted body of 143
   has its peak beyond the surface, so the share is a range about the 0.01 of the rule. [The ZTF
   stack](../ztf-linked-pair/RESULT.md) is the stronger evidence against the pair.
-- **The scatter of the linker is small for faint moving bodies of sector 45:** 1.30 at score 5.5 to 6.5, where 0.065
-  are off by 2.8 or more.
 
 An earlier comparison is withdrawn. [It](../PREDICTIONS-score-surface.md) read planted bodies at their true motions
 and the real pairs at their best orbits, which favors U-2, and its surfaces ended at 6 arcsec a day. U-1 holds. U-2 is
 replaced by M-2, and U-3 is between 0.0014 and 0.0124 against 0.01, open like M-3.
+
+## Limits
+
+- The set is found on 29,029 pairs of distance and radial speed from 13.5 to 1,000 au, where the record had 26,129
+  from 15 to 200 au. The place moves with the error of the motion by a linear step, which a reader checked on 1,145
+  orbits near the edge of the set: the chi-square is off by 0.0005 at most and the place by 0.14 arcsec. The cover is
+  read every 16 pixels.
+- A planted pair joins two bodies that lie elsewhere on the CCDs. It has the orbits of the real pair, moved to its own
+  true motions, and not orbits through its own places.

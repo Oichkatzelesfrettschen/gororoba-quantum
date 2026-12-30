@@ -36,8 +36,8 @@ class LayoutTest(unittest.TestCase):
 
 class FitTest(unittest.TestCase):
     def fit(self, slips: tuple[list[float], list[float]], turns: list[list[float]]) -> float:
-        n = 2 * faint.WIDE + 1
-        y, x = np.mgrid[:n, :n] - faint.WIDE
+        n = 2 * faint.peak_trace.HALF + 1
+        y, x = np.mgrid[:n, :n] - faint.peak_trace.HALF
         face = np.maximum(6.0 - np.hypot(x, y), 0.0)
         held = {"19": (face[None], np.array([slips[0]])), "45": (face[None], np.array([slips[1]]))}
         with mock.patch.object(faint, "surfaces", held.__getitem__):

@@ -31,7 +31,7 @@ from tess.blind_search import huber_kappa  # noqa: E402
 
 OUT = HERE / "peak-trace"
 WHERE = {"19": "ccd4", "45": "45"}
-HALF = 6  # squares of 1 arcsec a day on either side of the best trial
+HALF = 12  # squares of 1 arcsec a day on either side of the best trial
 SHARES = np.linspace(-0.98, 0.98, 81)  # radial speed over the escape speed
 PEAKS: dict[str, dict[str, tuple[str, str] | None]] = {
     "19": {one.BODIES[3]: None, one.BODIES[0]: None, one.BODIES[1]: None, "pair": ("827", "446")},

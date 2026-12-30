@@ -132,6 +132,9 @@ class RuleTest(unittest.TestCase):
                 linked.workspace(place.parent)
             for lost in linked.stack.names(linked.csv.DictReader(row.splitlines()).__next__())[1]:
                 (place / "frames" / lost).touch()
+            with self.assertRaises(SystemExit):
+                linked.workspace(place.parent)
+            (place / "tess-vectors.json").touch()
             self.assertTrue((linked.workspace(place.parent) / linked.PLACE / "frames").is_dir())
 
 
