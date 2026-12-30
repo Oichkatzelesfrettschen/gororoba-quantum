@@ -191,3 +191,8 @@ self-test.
 - "Known before" gives the raw level as about 1,000 e/s in bin 0 and 22 in bin 20. Those are levels above the temporal
   background, as the column profiles of the strap study read them. The retained halves hold the whole median flux, 1,268
   and 244 e/s on the read square. The two differ in their zero point.
+- The run section above points `FIELD2` at the inputs of the fresh fields, which hold field 1. The tiles of field 2 are
+  those under `field-02` of [strap-or-scatter/inputs.tsv](strap-or-scatter/inputs.tsv), listed again in
+  [after-gap-frame-halves/inputs.tsv](after-gap-frame-halves/inputs.tsv).
+- The calibration above plants no smooth background. Four plants after the run read "the weights make the scatter" at 24
+  pixels, "undecided" at 6 and 12 and "the weights do not" at 3, so the verdict excludes a broad background alone.

@@ -19,7 +19,7 @@ two things: most of it is image structure, and a smaller part is noise.
 | FH-2: shared variance 30 or more times the formal one in bins 0 to 2 | 64 to 599 | holds |
 | FH-3: pooled share of bins 20 to 49 between 0.2 and 0.8 | 0.314 to 0.395 | holds |
 | FH-4: the two splits differ by 0.1 or less in pooled share | 0.011 and 0.005 | holds |
-| FH-5: "follows the level" on the parked reading, with no larger residual than on the path | level share 0.94 to 0.95; residual 0.09 to 0.15 against 0.23 to 0.29 | holds |
+| FH-5: "follows the level" on the parked reading, with no larger residual than on the path | level share 0.94 to 0.95; residual 0.09 to 0.15 against 0.23 to 0.29. This fit also accepts a constant step, so bins 0 to 9 alone are read below: level share 0.86 to 0.92 | holds |
 | FH-6: "tied to pixels" on both squares and splits | mean correlation at moves of 15 and 25 columns -0.01 to 0.16 (far field by time 0.16 +- 0.17), jackknife errors 0.15 to 0.18 | holds |
 | FH-7: a star of G 11 or brighter within 5 rows of offsets -19 to -11 of field 2 | G 9.54 at -12.2 rows and G 10.02 at -16.5 rows | holds |
 
@@ -58,6 +58,9 @@ the far field and on field 2 ([weights.json](after-gap-frame-halves/weights.json
 Both fields and splits read "the weights do not", as predicted. No bin of either field has a ratio at or under 0.25.
 The GLS amplitudes of the far field's rerun equal the committed ones exactly.
 
+Equal weights raise the scatter: the pooled shared part and the pooled share are both larger than under GLS on both
+fields. The GLS weights reduce this pattern and do not remove it.
+
 The errors of the pooled ratio of field 2 are as large as the excess over 1, so its verdict rests on the bins, the
 lowest at 0.62. Without the 17 offsets -24 to -6, beside its two bright stars, it reads the same, with a pooled ratio of
 2.5 +- 1.0 and no bin under 1.1 (exploratory).
@@ -74,10 +77,15 @@ took 2026-12-30T22:02:26Z to 22:37:41Z for the far field and to 22:54:16Z for fi
 - **Excluded:** a pattern of whole rows as the main cause, and a term that does not change with the level as the main
   cause.
 - **Excluded:** the uneven pixel weights as the main source of the scatter, on the far field and field 2. A column
-  pattern or a smooth background that scatters the tracks through those weights alone is therefore not the main cause
-  there. The read square is not tested.
+  pattern, or a background smooth over 24 pixels, that scatters the tracks through those weights alone is therefore not
+  the main cause there. The read square is not tested.
+- **Not excluded by that test:** a background smooth over 3 to 12 pixels. Planted on the synthetic field it scatters
+  the tracks at equal weights too, with pooled ratios of 0.59, 0.60 and 0.40 at 3, 6 and 12 pixels against 0.16 at 24
+  (exploratory). The fields read 1.3 to 1.8, above every planted background, but the plants do not have their weights.
 - **Left open:** a response error of the pixels, a residual of the star model that grows with the level, and a background
-  shape at the scale of a pixel. All three are fixed to the pixels and follow the level. The synthetic field of the
+  shape finer than the patch or up to about 12 pixels wide. All three are fixed to the pixels and follow the level. Noise
+  that stays correlated for longer than a half bin, and structure of the inputs that both halves share (Limits), would
+  also count as shared. The synthetic field of the
   predictions shows that the star model alone can leave such a pattern, with a pooled share of 0.35. The test does not
   say why the read square shares more than the far field.
 - **Field 2:** two stars of G 9.5 and 10.0 coincide with the nine offset tracks with scores of +274 to +694. The
@@ -88,8 +96,8 @@ took 2026-12-30T22:02:26Z to 22:37:41Z for the far field and to 22:54:16Z for fi
 
 [window.json](after-gap-frame-halves/window.json) replays from the two retained halves. The registered fit spans bins 0
 to 9 and 20 to 49, and the 30 quiet bins anchor its constant, so it also reads "follows the level" for a made-up pattern
-that is constant over bins 0 to 9 and absent after. A linear rise over those bins reads a level share of 0.98 there, and
-"neither" for its residual. On bins 0 to 9 alone, parked, over both squares and splits:
+that is constant over bins 0 to 9 and absent after. A linear rise over those bins reads a level share of 0.98 in the registered fit, and
+"neither" for its residual. On bins 0 to 9 alone the step reads "constant" and the rise "both terms". On bins 0 to 9 alone, parked, over both squares and splits:
 
 - the fit reads a level share of 0.86 to 0.92 and leaves 0.07 to 0.14 of the shared variance;
 - a constant alone leaves 0.20 to 0.32;
@@ -124,7 +132,8 @@ residual predicts that it does not. That test parts the first two open causes an
 - One track holds a fifth or more of the sum of squares of a + b in five of the ten bins. The shares use the median
   absolute deviation, which one track cannot lead.
 - On the read square 58 of the 84 tracks have a fit in every bin and reading. All its values above use those 58; the far
-  field uses 84. The 26 tracks left out, 11 to 36, miss only column moves and bins that no share reads. With all 84
+  field uses 84. The 26 tracks left out, 11 to 36, miss only values of three column moves (-5, -2 and +25).
+  Their path and parked readings are complete. With all 84
   tracks of the path and parked readings the read square has a pooled share of 0.930 interleaved and 0.917 by time, 9
   and 10 bins of 10 at 0.8 or more, and bin 0 noise 37.0 and 53.1 times the formal variance (exploratory).
 - The jackknife blocks count tracks after that selection. On the read square they are unequal, four of 12 and one of

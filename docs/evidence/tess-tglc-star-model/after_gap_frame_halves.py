@@ -334,7 +334,9 @@ def weigh(far: Path, second: Path) -> dict[str, Any]:
     # The control of the rerun: its GLS path amplitudes and variances against those measure retained.
     with np.load(far) as data, np.load(far.parent / "halves-far1.npz") as before:
         retained = before["fits"][:, :, :, READS.index("path"), : len(WINDOW)]
-        out["far1_largest_difference_from_halves"] = number(float(np.nanmax(np.abs(data["fits"][..., :2] - retained))))
+        largest = float(np.nanmax(np.abs(data["fits"][..., :2] - retained)))
+        require(largest <= 1e-6 * float(np.nanstd(retained[..., 0])), f"the rerun differs from the halves by {largest}")
+        out["far1_largest_difference_from_halves"] = number(largest)
     for field in SCANS:
         out["full_bin_scans"][field] = scan_ratio(HERE / "strap-or-scatter" / f"scan-{field}.npz")
     found = {v["verdict"] for v in out["fields"].values()}
@@ -683,7 +685,7 @@ def synthetic(kind: str, stream: int = 0) -> tuple[np.ndarray, list[np.ndarray],
     t = np.r_[np.arange(BEFORE) * 0.125, BEFORE * 0.125 + 1.4 + np.arange(AFTER) * 0.125]
     level = np.where(np.arange(count) >= BEFORE, 1000 * np.exp(-(np.arange(count) - BEFORE) / 6.0), 0.0) + 10
     spread_of_pixels = np.ones(SHAPE)
-    if kind == "strap":
+    if kind == "strap" or kind.startswith("smooth"):
         # Star-like blobs of noise, so the temporal variance and with it the GLS weights differ between pixels.
         blobs = gaussian_filter((rng.random(SHAPE) < 0.02).astype(float), 1.0)
         spread_of_pixels += 30 * blobs / blobs.max()
@@ -696,6 +698,10 @@ def synthetic(kind: str, stream: int = 0) -> tuple[np.ndarray, list[np.ndarray],
     elif kind == "strap":
         columns = gaussian_filter(rng.standard_normal((1, SHAPE[1])), (0, 0.8))
         cube += np.broadcast_to(columns, SHAPE)[None, None] * (level / 100)[:, None, None, None]
+    elif kind.startswith("smooth"):
+        # A background smooth over the number of pixels after the word, of one standard deviation at every scale.
+        field = gaussian_filter(rng.standard_normal(SHAPE), float(kind.removeprefix("smooth")))
+        cube += (0.3 * field / field.std())[None, None] * (level / 100)[:, None, None, None]
     elif kind == "noise":
         cube[window] += 1.0 * rng.standard_normal((len(window), EACH, *SHAPE))
     else:
@@ -783,12 +789,20 @@ def self_test() -> None:
     wide = {kind: got[kind]["registered_fit"] for kind in got}
     require(wide["step"]["verdict"] == "follows the level", f"the registered fit of a step: {wide['step']}")
     require(wide["ramp"]["level_share"] >= FOLLOWS, f"the registered fit of a ramp: {wide['ramp']}")
+    require(wide["ramp"]["verdict"] == "neither", f"the registered fit of a ramp: {wide['ramp']}")
+    fits = {kind: got[kind]["fit"]["verdict"] for kind in got}
+    require(fits == {"level": "follows the level", "step": "constant", "ramp": "both terms"}, f"window fits {fits}")
 
     # The weight test: a column pattern scatters the tracks through uneven weights alone; a pixel pattern survives.
     for split, record in weight_study("strap").items():
         require(record["verdict"] == "the weights make the scatter", f"{split}: a column pattern reads {record}")
     for split, record in weight_study("pixels").items():
         require(record["verdict"] == "the weights do not", f"{split}: a pixel pattern reads {record}")
+    # A background smooth over 24 pixels is lost at equal weights. One smooth over 6 keeps its own scatter.
+    for split, record in weight_study("smooth24").items():
+        require(record["verdict"] == "the weights make the scatter", f"{split}: a broad background reads {record}")
+    for split, record in weight_study("smooth6").items():
+        require(record["pooled_ratio"] >= 0.5, f"{split}: a background of 6 pixels reads {record}")
 
     a, b = np.arange(84.0), np.arange(84.0)
     require(shared(a, b)[1] == 0 and share_of(*shared(a, b)) == 1, "equal readings hold noise")

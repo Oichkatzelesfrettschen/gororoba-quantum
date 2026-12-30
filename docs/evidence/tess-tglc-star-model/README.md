@@ -506,7 +506,7 @@ cadences of the same bins, with a level test and column moves, before [after_gap
 reads a tile. [Frame halves results](after-gap-frame-halves-results.md): 89 to 95 percent of the variance in a half bin
 comes back, fixed to the pixels and growing with the background level. The rest is noise at 1.5 to 35 times the formal
 variance. Equal pixel weights keep the pattern on the far field and field 2, so the GLS weights are not its main source there. A pixel
-response error, a star model residual and a background shape at pixel scale stay unparted.
+response error, a star model residual and a background shape up to about 12 pixels wide stay unparted.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 

@@ -83,6 +83,9 @@ def test_a_constant_step_and_a_rising_ramp_do_not_read_as_the_level(study: Modul
     equal(got["level"][name] >= 0.9, True)
     equal(got["step"]["residual_share_of_a_constant"] <= 0.05, True)
     equal(got["ramp"][name] <= -0.9, True)
+    fits = {kind: got[kind]["fit"]["verdict"] for kind in got}
+    equal(fits, {"level": "follows the level", "step": "constant", "ramp": "both terms"})
+    equal(got["ramp"]["registered_fit"]["verdict"], "neither")
 
 
 def test_the_weight_verdict_reads_a_lost_and_a_kept_pattern(study: ModuleType) -> None:
