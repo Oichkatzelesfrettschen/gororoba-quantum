@@ -132,3 +132,5 @@ The [exceptional component counts](w8.md) include the common curve trace and its
 
 The [intersection predictions](intersection-predictions.md) test the retained common embedding.
 The [gluing argument](intersection.md) computes the intersection and the union.
+
+The [Iso predictions](iso-predictions.md) cover the degree-23 component.
