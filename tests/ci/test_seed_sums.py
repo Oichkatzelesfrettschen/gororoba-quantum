@@ -1,0 +1,136 @@
+"""The scan of seeds that arithmetic forms, and the rows of ci/seed_sums.json that list them."""
+
+import copy
+import gzip
+import json
+
+import pytest
+import seed_sums
+
+SITES = {
+    "a constant plus an index in a constructor": ("rng = default_rng(SEED + k)\n", "SEED + k"),
+    "a literal plus an index in a seeding call": ("random.seed(7 + n)\n", "7 + n"),
+    "a keyword argument": ("run(c, seed_simulator=start + 16 * i + j)\n", "start + 16 * i + j"),
+    "a remainder": ("run(c, seed=(start + i) % 2**31)\n", "(start + i) % 2 ** 31"),
+    "a dict entry": ("job = {'seed': start + n}\n", "start + n"),
+    "an assignment": ("RESAMPLE_SEED = start + 50 * STRIDE\n", "start + 50 * STRIDE"),
+    "a comprehension": ("seeds = [start + i for i in range(n)]\n", "start + i"),
+    "a range bound": ("for seed in range(first, first + n):\n    pass\n", "first + n"),
+    "a list that a constructor takes": ("rng = default_rng([start, 1000 + k])\n", "[start, 1000 + k]"),
+    "a tuple of a worker's item": ("ordered_map(work, [(text, BASE_SEED + n) for n in x])\n", "BASE_SEED + n"),
+    "the constant of another module": ("use(runtime.SEED_TRANSPILER + n)\n", "runtime.SEED_TRANSPILER + n"),
+    "a parameter with a seed name": ("def f(x, seed):\n    pass\nf(1, 100 + k)\n", "100 + k"),
+}
+SILENT = {
+    "a literal": "rng = default_rng(5)\n",
+    "a plain list": "rng = default_rng([SEED, k])\n",
+    "arithmetic outside a seed position": "seed = 3\ntotal = 1 + n\n",
+    "a quotient": "seed = odd / total\n",
+}
+
+
+@pytest.mark.parametrize("name", SITES)
+def test_the_scan_reads_each_form(name: str) -> None:
+    source, formula = SITES[name]
+    if seed_sums.text_sums(source) != {("<module>", formula)}:
+        raise AssertionError(seed_sums.text_sums(source))
+
+
+@pytest.mark.parametrize("name", SILENT)
+def test_the_scan_passes_over_what_is_no_sum(name: str) -> None:
+    if found := seed_sums.text_sums(SILENT[name]):
+        raise AssertionError(found)
+
+
+def test_the_scan_follows_a_name_to_its_one_binding() -> None:
+    once = "def f(seed, i):\n    base = seed + 9 * i\n    run(seed_simulator=base)\n"
+    if seed_sums.text_sums(once) != {("f", "seed + 9 * i")}:
+        raise AssertionError(seed_sums.text_sums(once))
+    if found := seed_sums.text_sums(once.replace("    run", "    base = 3\n    run")):
+        raise AssertionError(found)
+
+
+@pytest.mark.parametrize("shard", range(seed_sums.provenance.SHARDS))
+def test_the_ledger_lists_every_value_of_the_tree(shard: int) -> None:
+    faults, left = seed_sums.problems(seed_sums.scan(shard), seed_sums.shard_rows(seed_sums.load(), shard))
+    if faults or left:
+        raise AssertionError("\n".join(faults) or f"{left} rows unevaluated")
+
+
+def test_the_ledger_equals_its_rendering() -> None:
+    ledger = seed_sums.load()
+    if seed_sums.LEDGER.read_text(encoding="utf-8") != seed_sums.render(ledger):
+        raise AssertionError("ci/seed_sums.json differs from its rendering; run ci/seed_sums.py --write")
+
+
+ROW = {
+    "path": "a.py",
+    "function": "f",
+    "formula": "SEED + 10 * i + j",
+    "over": {"i": {"range": "ROUNDS"}, "j": {"record": "r.json.gz", "field": "rows[].at"}},
+    "recorded": {"record": "r.json.gz", "field": "rows[].seed", "missing": [118]},
+    "values": [105, 108, 115, 118],
+}
+
+
+@pytest.fixture
+def tree(tmp_path, monkeypatch):
+    (tmp_path / "a.py").write_text("SEED = 100\nROUNDS = 2\ndef f(i, j):\n    return Random(SEED + 10 * i + j)\n")
+    rows = [{"at": 5, "seed": 105}, {"at": 8, "seed": 108}, {"at": 5, "seed": 115}]
+    (tmp_path / "r.json.gz").write_bytes(gzip.compress(json.dumps({"rows": rows}).encode()))
+    monkeypatch.setattr(seed_sums.provenance, "ROOT", tmp_path)
+    return tmp_path
+
+
+def test_a_row_holds_with_its_source_and_its_record(tree) -> None:
+    ledger = {"sums": [ROW], "open": [], "other": []}
+    if (found := seed_sums.problems({seed_sums.key(ROW)}, ledger)) != ([], 0):
+        raise AssertionError(found)
+    if seed_sums.problems({seed_sums.key(ROW)}, ledger, records=False) != ([], 1):
+        raise AssertionError("a row bound to a record was evaluated without records")
+
+
+@pytest.mark.parametrize(
+    ("change", "fragment"),
+    [
+        ({"values": [105, 108, 115]}, "lists 3 values"),
+        ({"values": [105, 108, 115, 119]}, "lists 4 values"),
+        ({"over": {"i": {"range": "ROUNDS"}}}, "the term j has no index set"),
+        ({"over": {"i": {"range": 3}, "j": {"values": [5], "source": "s"}}}, "lists 4 values"),
+        ({"recorded": {"record": "r.json.gz", "field": "rows[].seed"}}, "lacks [118]"),
+        ({"recorded": {"record": "r.json.gz", "field": "rows[].at"}}, "lacks"),
+        ({"note": "x"}, "a sums row holds"),
+    ],
+)
+def test_a_changed_row_fails(tree, change, fragment) -> None:
+    row = copy.deepcopy(ROW) | change
+    faults, _left = seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []})
+    if len(faults) != 1 or fragment not in faults[0]:
+        raise AssertionError(faults)
+
+
+def test_a_record_with_other_seeds_fails_unless_the_row_says_so(tree) -> None:
+    recorded: dict[str, object] = {"record": "r.json.gz", "field": "rows[].seed"}
+    over = {"i": {"range": 1}, "j": {"values": [5, 8], "source": "s"}}
+    row = copy.deepcopy(ROW) | {"over": over, "values": [105, 108], "recorded": recorded}
+    faults, _left = seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []})
+    if len(faults) != 1 or "states [115] besides" not in faults[0]:
+        raise AssertionError(faults)
+    recorded["mixed"] = True
+    if seed_sums.problems({seed_sums.key(row)}, {"sums": [row], "open": [], "other": []})[0]:
+        raise AssertionError("a row that names a mixed field was refused")
+
+
+def test_each_expression_takes_one_row() -> None:
+    reason = {"path": "a.py", "function": "f", "formula": "7 + n", "reason": "n is an option"}
+    at = seed_sums.key(reason)
+    empty: dict[str, list[dict[str, object]]] = {"sums": [], "open": [], "other": []}
+    for ledger, found, fragment in (
+        (empty, {at}, "has no row"),
+        (empty | {"open": [reason]}, set(), "holds no such expression"),
+        (empty | {"open": [reason], "other": [reason]}, {at}, "has two rows"),
+        (empty | {"open": [reason | {"reason": ""}]}, {at}, "a row without values"),
+    ):
+        faults, _left = seed_sums.problems(found, ledger)
+        if len(faults) != 1 or fragment not in faults[0]:
+            raise AssertionError(faults)

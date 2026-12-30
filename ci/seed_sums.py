@@ -1,0 +1,420 @@
+"""Every seed that arithmetic forms from a constant and an index stands, value by value, in ci/seed_sums.json.
+
+ci/seed_provenance.py accounts a seed that stands as a literal. A seed such as SEED + index has no literal of its own;
+this scan reads each arithmetic expression in a seed position of the Python files that seed_provenance.scanned_files
+lists outside tests/, and of the tracked Python files under results/:
+
+- the first argument of a generator constructor or seeding call, or an element of the list it takes;
+- a keyword argument, dict entry, assignment or range bound whose name is a seed name, and the return value of a
+  function with a seed name;
+- a positional argument whose parameter in a function of the same file has a seed name;
+- a name that such a position reads and that its function binds once, to an arithmetic expression;
+- arithmetic on a module integer whose name ends in SEED, SEED_BASE, SEED_TRANSPILER or SEED_SIMULATOR.
+
+Each expression is keyed by (file, function, text) and takes one row of ci/seed_sums.json:
+
+- sums: over gives the index set of each term that is no module integer, and values lists each seed. The check
+  evaluates the text again over the sets and compares every value.
+- open: the index is given at run time and no retained record holds it; the row states where it comes from.
+- other: the expression sets no generator, or a retained rule outside this file accounts it; the row states which.
+
+An index set is one of:
+
+- {"range": N}, with N an integer or a module constant, or "key" for one entry of a module dict;
+- {"constant": NAME}, an integer or the elements of a tuple; "positions": true takes the positions of a tuple or dict,
+  and "file" names another module that binds it;
+- {"values": [...], "source": TEXT};
+- {"record": PATH, "field": "rows[].witness"}, whose field walks keys and lists; "positions": true takes the positions
+  of what it reaches.
+
+A term "i, j" takes pairs. A row with recorded, {"record": PATH, "field": FIELD}, is held to the seeds that a retained
+record states: they are the values, less the "missing" ones that the retained run did not reach; "mixed": true says that
+the field also holds seeds of other rows.
+
+Usage: "$PYTHON" ci/seed_sums.py (--check | --write | --list | --shared)
+--write evaluates the rows again and writes their values. --shared prints each value that rows of different formulas
+give. --check --no-records leaves the rows bound to a record unevaluated and prints their number; it serves a sparse
+checkout.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import gzip
+import itertools
+import json
+import operator
+import re
+import sys
+from collections import defaultdict
+from collections.abc import Callable, Iterator
+from typing import Any
+
+import seed_provenance as provenance
+
+sys.path.insert(0, str(provenance.ROOT / "gororoba_quantum"))
+
+import parallel  # noqa: E402
+
+LEDGER = provenance.ROOT / "ci" / "seed_sums.json"
+CONSTRUCTORS = frozenset(
+    ("default_rng", "SeedSequence", "Random", "RandomState", "seed", "PCG64", "PCG64DXSM", "MT19937", "Philox", "SFC64")
+    + ("manual_seed", "random_seed")
+)
+SEED_CONSTANT = re.compile(r"(^|_)SEED(_BASE|_TRANSPILER|_SIMULATOR)?$")
+OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+    ast.BitXor: operator.xor,
+}
+Key = tuple[str, str, str]
+
+
+class SumError(Exception):
+    """A seed expression without a row, or a row that differs from its source."""
+
+
+def seedy(name: str | None) -> bool:
+    return name is not None and (provenance.seed_name(name) or provenance.seeds_name(name))
+
+
+def constant_name(node: ast.AST) -> str | None:
+    return node.id if isinstance(node, ast.Name) else node.attr if isinstance(node, ast.Attribute) else None
+
+
+def on_seed_constant(node: ast.AST) -> bool:
+    """Arithmetic with a term that is a constant with a seed name."""
+    if not isinstance(node, ast.BinOp):
+        return False
+    return any(
+        on_seed_constant(side) or bool(SEED_CONSTANT.search(constant_name(side) or ""))
+        for side in (node.left, node.right)
+    )
+
+
+def arithmetic(node: ast.AST) -> Iterator[ast.BinOp]:
+    """The expression, the elements of the list or tuple it is, or the element of its comprehension."""
+    if isinstance(node, ast.BinOp):
+        if not isinstance(node.op, ast.Div):
+            yield node
+    elif isinstance(node, ast.List | ast.Tuple):
+        for element in node.elts:
+            yield from arithmetic(element)
+    elif isinstance(node, ast.ListComp | ast.GeneratorExp):
+        yield from arithmetic(node.elt)
+
+
+class Reader(ast.NodeVisitor):
+    """Collects (function, text) of each arithmetic seed expression of one module."""
+
+    def __init__(self, tree: ast.Module) -> None:
+        self.found: set[tuple[str, str]] = set()
+        self.function = "<module>"
+        self.bound: dict[str, list[ast.expr]] = {}
+        signatures: dict[str, list[list[str]]] = defaultdict(list)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                signatures[node.name].append([a.arg for a in node.args.posonlyargs + node.args.args])
+        self.signatures = {name: found[0] for name, found in signatures.items() if len(found) == 1}
+
+    def take(self, node: ast.AST, listed: bool = False) -> None:
+        if listed and isinstance(node, ast.List | ast.Tuple) and any(isinstance(e, ast.BinOp) for e in node.elts):
+            self.found.add((self.function, ast.unparse(node)))
+            return
+        if isinstance(node, ast.Name) and len(values := self.bound.get(node.id, [])) == 1:
+            node = values[0]
+        for expression in arithmetic(node):
+            self.found.add((self.function, ast.unparse(expression)))
+
+    def function_scope(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+        outer = self.function, self.bound
+        self.function, self.bound = node.name, defaultdict(list)
+        for child in ast.walk(node):
+            if isinstance(child, ast.Assign) and len(child.targets) == 1 and isinstance(child.targets[0], ast.Name):
+                self.bound[child.targets[0].id].append(child.value)
+            elif isinstance(child, ast.AugAssign | ast.For) and isinstance(child.target, ast.Name):
+                self.bound[child.target.id] += [child.target, child.target]
+        self.generic_visit(node)
+        self.function, self.bound = outer
+
+    visit_FunctionDef = function_scope
+    visit_AsyncFunctionDef = function_scope
+
+    def visit_Call(self, node: ast.Call) -> None:
+        name = provenance.call_name(node) or ""
+        if name in CONSTRUCTORS and node.args:
+            self.take(node.args[0], listed=True)
+        for keyword in node.keywords:
+            if seedy(keyword.arg):
+                self.take(keyword.value)
+        if isinstance(node.func, ast.Name):
+            for parameter, argument in zip(self.signatures.get(name, []), node.args, strict=False):
+                if seedy(parameter):
+                    self.take(argument)
+        self.generic_visit(node)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        if any(seedy(provenance.target_name(target)) for target in node.targets):
+            self.take(node.value)
+        self.generic_visit(node)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        if node.value is not None and seedy(provenance.target_name(node.target)):
+            self.take(node.value)
+        self.generic_visit(node)
+
+    def visit_Dict(self, node: ast.Dict) -> None:
+        for key, value in zip(node.keys, node.values, strict=True):
+            if isinstance(key, ast.Constant) and isinstance(key.value, str) and seedy(key.value):
+                self.take(value)
+        self.generic_visit(node)
+
+    def visit_Return(self, node: ast.Return) -> None:
+        if node.value is not None and seedy(self.function):
+            self.take(node.value)
+        self.generic_visit(node)
+
+    def loop(self, node: ast.For | ast.comprehension) -> None:
+        name = provenance.target_name(node.target) if isinstance(node.target, ast.Name) else None
+        if seedy(name) and isinstance(node.iter, ast.Call) and provenance.call_name(node.iter) == "range":
+            for bound in node.iter.args:
+                self.take(bound)
+        self.generic_visit(node)
+
+    visit_For = loop
+    visit_comprehension = loop
+
+    def visit_BinOp(self, node: ast.BinOp) -> None:
+        if on_seed_constant(node):
+            self.found.add((self.function, ast.unparse(node)))
+        else:
+            self.generic_visit(node)
+
+
+def text_sums(text: str) -> set[tuple[str, str]]:
+    if not provenance.SEED_TOKEN.search(text):
+        return set()
+    tree = ast.parse(text)
+    reader = Reader(tree)
+    reader.visit(tree)
+    return reader.found
+
+
+def file_sums(relative: str) -> list[tuple[str, str]]:
+    return sorted(text_sums((provenance.ROOT / relative).read_text(encoding="utf-8")))
+
+
+def scanned_files() -> list[str]:
+    results = sorted(p for p in provenance.tracked_files() if p.startswith("results/") and p.endswith(".py"))
+    present = [path for path in results if (provenance.ROOT / path).is_file()]
+    return [path for path in provenance.scanned_files() if not path.startswith("tests/")] + present
+
+
+def scan(shard: int | None = None) -> set[Key]:
+    """The expressions of every scanned file, or of one shard of them (seed_provenance.shard_of)."""
+    files = [path for path in scanned_files() if shard is None or provenance.shard_of(path) == shard]
+    found = zip(files, parallel.ordered_map(file_sums, files), strict=True)
+    return {(path, function, text) for path, sums in found for function, text in sums}
+
+
+def module_constant(relative: str, name: str, entry: str | None = None) -> Any:
+    """The literal a module binds to a name once at its top level: one entry of a dict, or the texts of its keys."""
+    tree = ast.parse((provenance.ROOT / relative).read_text(encoding="utf-8"))
+    bound = [
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign | ast.AnnAssign)
+        and node.value is not None
+        and name
+        in {provenance.target_name(t) for t in (node.targets if isinstance(node, ast.Assign) else [node.target])}
+    ]
+    if len(bound) != 1:
+        raise SumError(f"{relative}: {name} is bound {len(bound)} times")
+    if entry is not None:
+        return ast.literal_eval(bound[0])[entry]
+    if isinstance(bound[0], ast.Dict):
+        return [ast.unparse(key) if key is not None else None for key in bound[0].keys]
+    return ast.literal_eval(bound[0])
+
+
+def record_field(record: str, field: str) -> list[Any]:
+    """The values a field path of a retained JSON record reaches: rows[].witness walks each element of rows."""
+    if record.endswith(".gz"):
+        data = json.loads(gzip.decompress((provenance.ROOT / record).read_bytes()))
+    else:
+        data = json.loads(provenance.retained_text(record))
+    reached = [data]
+    for step in field.split("."):
+        name, listed = step.removesuffix("[]"), step.endswith("[]")
+        reached = [value for item in reached for value in (item.values() if name == "*" else [item[name]])]
+        if listed:
+            reached = [value for item in reached for value in item]
+    return reached
+
+
+def index_set(relative: str, source: dict[str, Any]) -> list[Any]:
+    if "values" in source:
+        return list(source["values"])
+    if "record" in source:
+        reached = record_field(source["record"], source["field"])
+        return list(range(len(reached))) if source.get("positions") else list(dict.fromkeys(map(hashable, reached)))
+    path = source.get("file", relative)
+    if "range" in source:
+        bound = source["range"]
+        return list(range(bound if isinstance(bound, int) else module_constant(path, bound, source.get("key"))))
+    value = module_constant(path, source["constant"])
+    if source.get("positions"):
+        return list(range(len(value)))
+    return [value] if isinstance(value, int) else list(value)
+
+
+def hashable(value: Any) -> Any:
+    return tuple(value) if isinstance(value, list) else value
+
+
+def evaluate(node: ast.AST, terms: dict[str, Any]) -> Any:
+    text = ast.unparse(node)
+    if text in terms:
+        return terms[text]
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return node.value
+    if isinstance(node, ast.List | ast.Tuple):
+        return [evaluate(element, terms) for element in node.elts]
+    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+        return OPERATORS[type(node.op)](evaluate(node.left, terms), evaluate(node.right, terms))
+    raise SumError(f"the term {text} has no index set")
+
+
+def row_values(row: dict[str, Any]) -> list[Any]:
+    """Each seed of a row once, in the order of its index sets."""
+    relative = row["path"]
+    constants = provenance.module_integers(ast.parse((provenance.ROOT / relative).read_text(encoding="utf-8")))
+    formula = ast.parse(row["formula"], mode="eval").body
+    names, sets = list(row["over"]), [index_set(relative, source) for source in row["over"].values()]
+    values: dict[Any, None] = {}
+    for chosen in itertools.product(*sets):
+        terms: dict[str, Any] = dict(constants)
+        for name, value in zip(names, chosen, strict=True):
+            parts = name.split(", ")
+            terms |= {name: value} if len(parts) == 1 else dict(zip(parts, value, strict=True))
+        values[hashable(evaluate(formula, terms))] = None
+    return [list(value) if isinstance(value, tuple) else value for value in values]
+
+
+def records_of(row: dict[str, Any]) -> list[str]:
+    sources = [*row["over"].values(), row.get("recorded", {})]
+    return [source["record"] for source in sources if "record" in source]
+
+
+def load() -> dict[str, Any]:
+    ledger: dict[str, Any] = json.loads(LEDGER.read_text(encoding="utf-8"))
+    return ledger
+
+
+def shard_rows(ledger: dict[str, Any], shard: int) -> dict[str, Any]:
+    """The ledger with the rows of one shard's files alone."""
+    return ledger | {
+        name: [row for row in ledger[name] if provenance.shard_of(row["path"]) == shard]
+        for name in ("sums", "open", "other")
+    }
+
+
+def key(row: dict[str, Any]) -> Key:
+    return row["path"], row["function"], row["formula"]
+
+
+def row_problem(row: dict[str, Any]) -> str | None:
+    label = ": ".join(key(row))
+    if set(row) - {"recorded"} != {"path", "function", "formula", "over", "values"}:
+        return f"{label}: a sums row holds {sorted(row)}"
+    try:
+        values = row_values(row)
+    except (SumError, KeyError, ValueError, OSError, TypeError) as error:
+        return f"{label}: {type(error).__name__}: {error}"
+    if not values or row["values"] != values:
+        return f"{label}: the row lists {len(row['values'])} values, and its index sets give {len(values)} others"
+    if recorded := row.get("recorded"):
+        stated = set(record_field(recorded["record"], recorded["field"]))
+        if set(values) - stated != set(recorded.get("missing", [])):
+            return f"{label}: {recorded['record']} lacks {sorted(set(values) - stated)}"
+        if stated - set(values) and not recorded.get("mixed"):
+            return f"{label}: {recorded['record']} states {sorted(stated - set(values))[:5]} besides"
+    return None
+
+
+def problems(found: set[Key], ledger: dict[str, Any], records: bool = True) -> tuple[list[str], int]:
+    """Each fault of the ledger against the expressions found, and the rows left unevaluated without records."""
+    rows = [row for section in ("sums", "open", "other") for row in ledger[section]]
+    keys = [key(row) for row in rows]
+    faults = [f"{': '.join(k)}: has no row in ci/seed_sums.json" for k in sorted(found - set(keys))]
+    faults += [f"{': '.join(k)}: the file holds no such expression" for k in sorted(set(keys) - found)]
+    faults += [f"{': '.join(k)}: has two rows" for k in sorted({k for k in keys if keys.count(k) > 1})]
+    for row in ledger["open"] + ledger["other"]:
+        if set(row) != {"path", "function", "formula", "reason"} or not row["reason"]:
+            faults.append(f"{': '.join(key(row))}: a row without values holds {sorted(row)}")
+    held = [row for row in ledger["sums"] if key(row) in found and (records or not records_of(row))]
+    faults += [fault for fault in map(row_problem, held) if fault]
+    return faults, len(ledger["sums"]) - len(held)
+
+
+def render(ledger: dict[str, Any]) -> str:
+    """The ledger with one line for each field of a row, so a value list stays on its own line."""
+    sections = []
+    for name in ("sums", "open", "other"):
+        rows = []
+        for row in sorted(ledger[name], key=key):
+            fields = ",\n".join(f'   "{field}": {json.dumps(value)}' for field, value in row.items())
+            rows.append("  {\n" + fields + "\n  }")
+        sections.append(f' "{name}": [\n' + ",\n".join(rows) + "\n ]")
+    head = f' "schema": {ledger["schema"]},\n "description": {json.dumps(ledger["description"])},\n'
+    return "{\n" + head + ",\n".join(sections) + "\n}\n"
+
+
+def shared(ledger: dict[str, Any]) -> Iterator[str]:
+    """Each value that rows of different formulas or index sets give."""
+    owners: dict[str, list[str]] = defaultdict(list)
+    for row in ledger["sums"]:
+        for value in row["values"]:
+            owners[json.dumps(value)].append(f"{row['path']}:{row['function']}")
+    groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for value, names in owners.items():
+        if len(set(names)) > 1:
+            groups[tuple(sorted(set(names)))].append(value)
+    for owned, values in sorted(groups.items()):
+        yield f"{len(values)} values, {values[0]} to {values[-1]}: {', '.join(owned)}"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
+    action = parser.add_mutually_exclusive_group(required=True)
+    for name in ("check", "write", "list", "shared"):
+        action.add_argument(f"--{name}", action="store_true")
+    parser.add_argument("--no-records", action="store_true", help="leave the rows bound to a record unevaluated")
+    args = parser.parse_args()
+    if args.list:
+        for item in sorted(scan()):
+            print(*item, sep="\t")
+        return 0
+    ledger = load()
+    if args.shared:
+        print(*shared(ledger), sep="\n")
+        return 0
+    if args.write:
+        for row in ledger["sums"]:
+            row["values"] = row_values(row)
+        LEDGER.write_text(render(ledger), encoding="utf-8")
+    faults, left = problems(scan(), ledger, records=not args.no_records)
+    if faults:
+        print(*faults, sep="\n", file=sys.stderr)
+        return 1
+    values = sum(len(row["values"]) for row in ledger["sums"])
+    print(f"seed_sums: {len(ledger['sums'])} sums list {values} seeds; {left} rows wait on their records")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -163,7 +163,9 @@ at run time goes through `qrng_seeds.add_seed_argument`, which accepts
 `qrng:<draw>#<index>`, the flag's default or `repro:<integer>` and refuses any
 other integer; the run record's `seed_source` names the spelling, and the
 change that retains a qrng-seeded run adds its ledger row with
-`"$PYTHON" ci/seed_provenance.py --add-runtime`. The seed sources and their
+`"$PYTHON" ci/seed_provenance.py --add-runtime`. A seed that arithmetic forms from a constant and an index has no
+literal; `ci/seed_sums.py` reads each such expression and holds it to a row of ci/seed_sums.json that lists every
+value, or states why none stands there. The seed sources and their
 draw rules are in [docs/notes/qrng/README.md](../docs/notes/qrng/README.md).
 `sh ci/pr_checks.sh tests` accounts the literals and admits the
 allocation, runtime, owned and reserved rows, nightly in full.yml. The checks
