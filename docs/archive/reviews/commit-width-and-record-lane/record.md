@@ -37,6 +37,10 @@ DeepSeek V4.1 Flash high (paid) and Mistral 5 Flash max read
 | The docstring claims all findings of `problems` | DeepSeek | Fixed. It names the digest comparison and leaves image and arithmetic to the nightly check. |
 | A submodule entry among the records ends in an error | both | No change. It fails closed, and the repository holds none. |
 
+DeepSeek replayed 55 merges of the two days: 15 records in five pull
+requests, none in the other 50. The commit message of `b7059ea97`
+counts the 14 merges that touch the manifest or the ledger.
+
 ## Further reader
 
 DeepSeek V4.1 Flash high, the model of a second reader, read `4087b0d28`
@@ -49,7 +53,3 @@ again and opened the code behind each row above. Each disposition holds.
 
 Over the last 20 merges of main, 19 pass the check and one names an
 unbound float record.
-
-DeepSeek replayed 55 merges of the two days: 15 records in five pull
-requests, none in the other 50. The commit message of `b7059ea97`
-counts the 14 merges that touch the manifest or the ledger.
