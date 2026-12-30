@@ -1104,17 +1104,18 @@ def base_baseline() -> list[dict[str, Any]] | None:
 
 
 def grown_records(derived: list[dict[str, Any]]) -> list[str]:
-    """Each record of a derived row that BASE_REF does not retain with at least as many circuits, under its path there.
-    A derived row exempts the seeds of its records from an allocation, so it covers evidence that main holds alone."""
+    """Each record of a derived row whose seeds BASE_REF does not retain in the same order, under its path there. A
+    derived row exempts the seeds of its records from an allocation, so it covers evidence that main holds alone."""
     problems = []
     past = {present: before for before, present in base_renames().items()} if derived else {}
     for record, count in sorted(item for row in derived for item in row["records"].items()):
         blob = f"{BASE_REF}:{past.get(record, record)}"
         shown = subprocess.run(["git", "show", blob], cwd=ROOT, capture_output=True, text=True)
-        held = len(json.loads(shown.stdout)["circuits"]) if shown.returncode == 0 else 0
-        if count > held:
+        texts = [shown.stdout if shown.returncode == 0 else '{"circuits": []}', retained_text(record)]
+        held, stated = ([circuit["seed"] for circuit in json.loads(text)["circuits"]][:count] for text in texts)
+        if len(held) < count or held != stated:
             problems.append(
-                f"{record}: a derived row counts {count} circuits, {BASE_REF} retains {held}; draw new seeds from a "
+                f"{record}: {BASE_REF} does not retain the {count} seeds a derived row exempts; draw new seeds from a "
                 "QRNG source (docs/notes/qrng/README.md)"
             )
     return problems

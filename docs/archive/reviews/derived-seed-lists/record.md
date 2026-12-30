@@ -65,4 +65,4 @@ Codex read `df58d70f4`.
 | Finding | Disposition |
 |---|---|
 | A signed bound such as `range(+4)` counts as read at run time | Fixed. The bound goes through `integer()`; tests hold both signs. |
-| A new record beside a matching count exempts new seeds without an allocation | Fixed. `--shrink` refuses a derived record that main does not retain with as many circuits, a moved record read under its old path; a test holds a new record, a raised count and a move. |
+| A new record beside a matching count exempts new seeds without an allocation | Fixed. `--shrink` refuses a derived record whose seeds main does not retain in the same order, a moved record read under its old path; a test holds a new record, a raised count, other seeds of the same length and a move. |

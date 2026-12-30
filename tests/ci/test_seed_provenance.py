@@ -203,14 +203,16 @@ def test_a_renamed_file_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pyt
     seed_provenance.check_shrink()
 
 
-@pytest.mark.parametrize(("count", "named"), [(2, "r.json"), (3, "r.json"), (2, "new.json")])
+@pytest.mark.parametrize(("count", "named"), [(2, "r.json"), (3, "r.json"), (2, "new.json"), (2, "other.json")])
 def test_a_derived_row_covers_a_record_that_the_base_retains(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, count: int, named: str
 ) -> None:
     text = '{"base_seed": 5, "circuits": [{"seed": 5}, {"seed": 6}]}'
     (tmp_path / "r.json").write_text(text)
+    (tmp_path / "other.json").write_text(text.replace('"seed": 5', '"seed": 9'))
     renamed_consumer(tmp_path, monkeypatch, allocated=False)
-    (tmp_path / "new.json").write_text(text)
+    for name in ("new.json", "other.json"):
+        (tmp_path / name).write_text(text)
     baseline = json.loads(seed_provenance.BASELINE.read_text())
     baseline["derived"] = [{"path": "a.py", "name": "seeds", "constant": "BASE", "records": {named: count}}]
     seed_provenance.BASELINE.write_text(json.dumps(baseline))
@@ -220,7 +222,7 @@ def test_a_derived_row_covers_a_record_that_the_base_retains(
         seed_provenance.BASELINE.write_text(json.dumps(baseline).replace("r.json", "moved.json"))
         seed_provenance.check_shrink()
         return
-    with pytest.raises(seed_provenance.SeedError, match=f"counts {count} circuits, base retains"):
+    with pytest.raises(seed_provenance.SeedError, match=f"base does not retain the {count} seeds"):
         seed_provenance.check_shrink()
 
 
