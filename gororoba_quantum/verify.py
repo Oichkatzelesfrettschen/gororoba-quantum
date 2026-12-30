@@ -1,4 +1,4 @@
-"""Fail-closed checks of the cd_core port against gororoba-open ground truth.
+"""Fail-closed checks of the cd_core port against gororoba-open tables and one gororoba-math proof.
 
 Every check raises CheckFailed on a mismatch and the module exits nonzero; the
 checks use explicit raises because `python -O` strips assert.
