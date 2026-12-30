@@ -1,0 +1,30 @@
+{
+ "bins": 170,
+ "flux": 0.91,
+ "treatments": {
+  "drop": {
+   "identity_gain": 14.763,
+   "identity_over_scatter": 7.379,
+   "offset_scatter": 2.001,
+   "planted_gain": 14.76,
+   "planted_over_identity": 1.0,
+   "planted_over_scatter": 7.378
+  },
+  "none": {
+   "identity_gain": 15.442,
+   "identity_over_scatter": 1.322,
+   "offset_scatter": 11.677,
+   "planted_gain": 15.435,
+   "planted_over_identity": 1.0,
+   "planted_over_scatter": 1.322
+  },
+  "scaled": {
+   "identity_gain": 12.804,
+   "identity_over_scatter": 8.611,
+   "offset_scatter": 1.487,
+   "planted_gain": 12.801,
+   "planted_over_identity": 1.0,
+   "planted_over_scatter": 8.609
+  }
+ }
+}
