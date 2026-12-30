@@ -38,7 +38,7 @@ def run(n: int, width: int) -> None:
     table = [[cd_sign(n, i, j) for j in range(n)] for i in range(n)]
     size = 1 << (width - 1)
     groups: Counter[tuple[tuple[int, ...], ...]] = Counter()
-    samples = {}
+    samples: dict[tuple[tuple[int, ...], ...], tuple[int, ...]] = {}
     for support in combinations(range(n), width):
         i = support[0]
         offsets = [0]
@@ -48,9 +48,7 @@ def run(n: int, width: int) -> None:
         for base in range(n):
             if any(base ^ v < base for v in offsets[1:]):
                 continue
-            blocks.append(
-                tuple(table[a][base ^ v] * table[i][base ^ v ^ a ^ i] for a in support[1:] for v in offsets)
-            )
+            blocks.append(tuple(table[a][base ^ v] * table[i][base ^ v ^ a ^ i] for a in support[1:] for v in offsets))
         key = tuple(sorted(blocks))
         groups[key] += 1
         samples.setdefault(key, support)

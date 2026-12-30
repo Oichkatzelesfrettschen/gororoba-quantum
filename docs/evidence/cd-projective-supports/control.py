@@ -5,8 +5,9 @@ from collections import Counter
 from itertools import combinations, product
 from pathlib import Path
 
-from cd_core import cd_sign
 from replay import rank
+
+from cd_core import cd_sign
 
 
 def direct(n: int, support: tuple[int, ...], tail: tuple[int, ...], p: int) -> int:
@@ -21,8 +22,8 @@ def check() -> None:
     rows = {}
     for line in Path(__file__).with_name("four.txt").read_text().splitlines():
         if "[" in line:
-            n, size, p, data = line.split(maxsplit=3)
-            rows[int(n), int(size), int(p)] = dict(literal_eval(data))
+            dimension, block, prime, data = line.split(maxsplit=3)
+            rows[int(dimension), int(block), int(prime)] = dict(literal_eval(data))
     counts: dict[int, Counter[int]] = {4: Counter(), 8: Counter()}
     for s in combinations(range(16), 4):
         size = 4 if s[0] ^ s[1] ^ s[2] ^ s[3] == 0 else 8

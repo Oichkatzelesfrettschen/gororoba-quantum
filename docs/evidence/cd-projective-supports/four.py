@@ -28,10 +28,7 @@ def groups(n, dependent):
             keep &= (base ^ v[:, None]) > base
         j = base[np.nonzero(keep)[1]].reshape(len(a), -1, 1) ^ offsets[:, None, :]
         bits = np.stack(
-            [
-                s[a[:, h + 1, None, None], j] != s[a[:, 0, None, None], j ^ d[:, h, None, None]]
-                for h in range(3)
-            ],
+            [s[a[:, h + 1, None, None], j] != s[a[:, 0, None, None], j ^ d[:, h, None, None]] for h in range(3)],
             axis=2,
         )
         # Diagonal sign conjugation makes a rooted spanning tree positive.
