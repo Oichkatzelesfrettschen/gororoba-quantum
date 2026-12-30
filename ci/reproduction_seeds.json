@@ -2292,10 +2292,10 @@
    "path": "scripts/box_kite_qx_sweep.py",
    "name": "seeds",
    "constant": "BASE_SEED",
-   "records": [
-    "docs/evidence/box_kite_qx_sweep/family-a.json",
-    "docs/evidence/box_kite_qx_sweep/family-de.json"
-   ]
+   "records": {
+    "docs/evidence/box_kite_qx_sweep/family-a.json": 848,
+    "docs/evidence/box_kite_qx_sweep/family-de.json": 149
+   }
   }
  ]
 }

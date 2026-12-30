@@ -153,8 +153,10 @@ assignment, by unpacking a literal tuple or by a walrus) that is not such a
 constant (bound again anywhere, by a parameter, a branch or a
 `match` capture included, or bound inside a function), fails the scan; a bound
 computed at run time, a bare parameter's included, stays outside it, except in
-`seeds = [CONSTANT + i for i in range(...)]`, whose records a `derived` row of
-ci/reproduction_seeds.json names. A unit-step
+`seeds = [CONSTANT + i for i in range(n)]`, whose records a `derived` row of
+ci/reproduction_seeds.json names with their circuit counts (fields `path`,
+`name`, `constant`, `records`); the row accounts no literal, and the constant
+keeps a seed row of its own. A unit-step
 `range(start, NAME)` whose `NAME` is such a constant is keyed in
 ci/reproduction_seeds.json by one constant row with exactly the fields
 `path`, `name`, `constant` (`NAME`, equal to `stop`), `start`, `stop` and

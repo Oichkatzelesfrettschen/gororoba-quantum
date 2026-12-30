@@ -418,19 +418,24 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
 
 
 @pytest.mark.parametrize(
-    ("source", "found"),
+    ("value", "found"),
     [
-        ("BASE = 5\ndef f(n):\n    seeds = [BASE + i for i in range(n)]\n", [("seeds", "BASE")]),
-        ("BASE = 5\ndef f(n):\n    run_seeds = tuple(i + BASE for i in range(len(n)))\n", [("run_seeds", "BASE")]),
-        ("BASE = 5\ndef f(n):\n    seeds = [BASE + i for i, _ in enumerate(n)]\n", []),
-        ("BASE = 5\ndef f(n):\n    totals = [BASE + i for i in range(n)]\n", []),
-        ("def f(n, base):\n    seeds = [base + i for i in range(n)]\n", []),
-        ("BASE = 5\ndef f(n):\n    BASE = n\n    seeds = [BASE + i for i in range(n)]\n", []),
+        ("[BASE + i for i in range(n)]", True),
+        ("tuple(i + BASE for i in range(len(n)))", True),
+        ("[BASE - i for i in range(n)]", False),
+        ("[BASE + i for i in range(2, n)]", False),
+        ("[BASE + i for i in reversed(range(n))]", False),
+        ("[BASE + i for i in range(n) if i]", False),
+        ("[BASE + i for i, _ in enumerate(n)]", False),
+        ("[other + i for i in range(n)]", False),
     ],
 )
-def test_a_seed_list_from_a_constant_and_an_index_is_read(source: str, found: list[tuple[str, str]]) -> None:
-    if list(seed_provenance.derived_lists(ast.parse(source))) != found:
+def test_a_seed_list_from_a_constant_and_an_index_is_read(value: str, found: bool) -> None:
+    source = f"BASE = 5\ndef f(n, other):\n    run_seeds = {value}\n"
+    if seed_provenance.derived_lists(ast.parse(source)) != ([("run_seeds", "BASE", 5)] if found else []):
         raise AssertionError(source)
+    if seed_provenance.derived_lists(ast.parse(source.replace("run_seeds", "totals"))):
+        raise AssertionError("a name without seeds was read")
 
 
 def test_each_derived_seed_list_of_the_tree_holds_with_its_records() -> None:
@@ -438,23 +443,27 @@ def test_each_derived_seed_list_of_the_tree_holds_with_its_records() -> None:
 
 
 def test_a_derived_list_holds_only_with_its_records() -> None:
-    row = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": ["r.json"]}
-    found, constants = {"a.py": [("seeds", "BASE")]}, {"a.py": {"BASE": 5}}
+    row: dict[str, Any] = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 3}}
+    accounted = {("a.py", "BASE", 5)}
 
-    def problems(rows: list[dict[str, Any]], seeds: list[int], base: int = 5) -> list[str]:
+    def problems(rows: list[dict[str, Any]], seeds: list[Any], base: int = 5, known: Any = accounted) -> list[str]:
         record = json.dumps({"base_seed": base, "circuits": [{"seed": seed} for seed in seeds]})
-        return seed_provenance.derived_problems(found, rows, constants, lambda _: record)
+        return seed_provenance.derived_problems({("a.py", "seeds", "BASE"): 5}, rows, known, lambda _: record)
 
     if problems([row], [5, 6, 7]):
         raise AssertionError(problems([row], [5, 6, 7]))
     refused = [
-        problems([], [5]),
-        problems([row, row], [5]),
-        problems([row], [5, 7]),
-        problems([row], []),
-        problems([row], [5], base=6),
-        problems([row | {"records": []}], [5]),
-        problems([row, row | {"constant": "OTHER"}], [5]),
+        problems([], [5, 6, 7]),
+        problems([row, row], [5, 6, 7]),
+        problems([row], [5, 7, 6]),
+        problems([row], [5, 6]),
+        problems([row], [5, 6, 7, 8]),
+        problems([row], [5, 6, 7.0]),
+        problems([row], [5, 6, 7], base=6),
+        problems([row], [5, 6, 7], known=set()),
+        problems([row | {"records": {}}], [5, 6, 7]),
+        problems([row | {"note": "x"}], [5, 6, 7]),
+        problems([row, row | {"constant": "OTHER"}], [5, 6, 7]),
     ]
     if [len(found) for found in refused] != [1] * len(refused):
         raise AssertionError(refused)
