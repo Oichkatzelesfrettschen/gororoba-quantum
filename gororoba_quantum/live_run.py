@@ -148,6 +148,7 @@ TILE_TEMPLATES: dict[str, tuple[tuple[int, int], ...]] = {
     "kernel_phase_correction": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
     "kernel_cz_phase": ((0, 1), (0, 2), (0, 3)),
     "kernel_cz_growth": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
+    "kernel_cz_rest": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
 }
 OPT_LEVEL = 3
 SEED_TRANSPILER = 20261010
@@ -265,6 +266,7 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "kernel_phase_correction.py",
     "kernel_cz_phase.py",
     "kernel_cz_growth.py",
+    "kernel_cz_rest.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -4363,6 +4365,13 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     raise LiveRunError(
                         "The circuits of cz by count run alone on ibm_kingston at their fixed exposure, without --dd"
                     )
+            if "kernel_cz_rest" in campaigns:
+                import kernel_cz_rest
+
+                if len(campaigns) != 1 or not kernel_cz_rest.exposure_holds(args):
+                    raise LiveRunError(
+                        "The circuits of rested cz run alone on ibm_kingston at their fixed exposure, without --dd"
+                    )
             if any(c in campaigns for c in ("pathion_gram_context", "pathion_gram_echo")):
                 import gram_context
 
@@ -4512,6 +4521,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             "kernel_phase_correction",
             "kernel_cz_phase",
             "kernel_cz_growth",
+            "kernel_cz_rest",
         )
         for choice in choices
     ):

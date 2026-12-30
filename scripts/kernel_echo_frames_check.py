@@ -25,6 +25,7 @@ import kernel_echo_frames_rule as rule  # noqa: E402
 
 import kernel_cz_growth  # noqa: E402
 import kernel_cz_phase  # noqa: E402
+import kernel_cz_rest  # noqa: E402
 import kernel_echo_frames  # noqa: E402
 import kernel_label_shifts  # noqa: E402
 import kernel_phase_correction  # noqa: E402
@@ -37,7 +38,14 @@ WRONG = 0.08  # greatest calibrated share of wrong readings of a bit; the rule e
 Gate = tuple[str, tuple[int, ...]]
 FAMILIES: dict[str, Any] = {
     m.FAMILY: m
-    for m in (kernel_echo_frames, kernel_label_shifts, kernel_phase_correction, kernel_cz_phase, kernel_cz_growth)
+    for m in (
+        kernel_echo_frames,
+        kernel_label_shifts,
+        kernel_phase_correction,
+        kernel_cz_phase,
+        kernel_cz_growth,
+        kernel_cz_rest,
+    )
 }
 
 

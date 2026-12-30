@@ -1,0 +1,185 @@
+"""Circuits on ibm_kingston that tell whether a rest behind a cz turns the qubit itself or changes the next gate.
+
+The job of 2026-12-30 (kernel_cz_growth) found that a wait of 310 dt behind each of seven cz adds 0.58 and 0.29 rad to
+the turn of qubit 151 (neighbor 138 in 0 and in 1) and 0.39 and 0.23 to that of 109. Either the waits turn the qubit, by
+a shift of its frequency that a row of gates leaves behind, or a rested gate turns it by another angle.
+
+A pair of pulses, x and its inverse, at the two ends of a wait reverses every turn about z that the wait adds, whatever
+its course in time, and leaves the turn of the gates. Half the sum of the turns with and without the pair is the part of
+the gates, half the difference that of the waits. The center, wire 0, starts along x and is read along x and y; its
+target neighbor, wire 3, stands in 0 or 1. The kinds of circuit are:
+
+  row      0 or 7 cz without a wait;
+  plain    7 cz, each followed by a wait of 70, 310 or 800 dt;
+  flip     the same with x at the start and its inverse at the end of each wait;
+  early    310 dt with both pulses at the start of each wait: they reverse nothing, so a change is theirs;
+  late     the same with both at the end, next to the following gate;
+  still..  each of these four without the cz: the turn by the waits and the pulses at rest, taken off;
+  planted  rz(PLANTED) on the center without a cz.
+
+The centers are those of kernel_cz_growth: 151 with 138 and 109 with 118, the subjects; 53 with 52 and 67 with 66, where
+a rest added nothing.
+"""
+
+from __future__ import annotations
+
+import functools
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from qiskit import QuantumCircuit
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import kernel_cz_growth as before  # noqa: E402
+import kernel_cz_phase as first  # noqa: E402
+import kernel_echo_frames as base  # noqa: E402
+import qrng_seeds  # noqa: E402
+from experiments import Group, Member  # noqa: E402
+from kernel_cz_growth import (  # noqa: E402, F401
+    CZ_LENGTHS,
+    EXCLUDED,
+    FEWEST,
+    PLANTED,
+    REPLICAS,
+    SITES,
+    TARGET,
+    WIRES,
+    name_of,
+    placed,
+)
+from kernel_echo_frames import (  # noqa: E402, F401
+    CZ_DT,
+    EDGES,
+    PLACEMENT_FLOOR,
+    READ,
+    REP_DELAY_SECONDS,
+    RESERVE_SECONDS,
+    SHOTS,
+    SX_DT,
+)
+
+FAMILY = "kernel_cz_rest"
+CEILING_SECONDS = 20
+MANY = before.GAPPED
+RESTS, PAIRED = (70, 310, 800), 310
+ARMS = {"plain": RESTS, "flip": RESTS, "early": (PAIRED,), "late": (PAIRED,)}
+STILL = "still"
+KINDS = UNTIMED = ("row", *ARMS, *(STILL + arm for arm in ARMS), "planted")
+ORDER_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#974"
+
+
+def rested(out: QuantumCircuit, arm: str, rest: int) -> None:
+    """A wait of rest dt on every wire, with the pulses of the arm on the center inside it."""
+    free = rest - 2 * SX_DT
+    out.barrier()
+    out.delay(rest, range(1, WIRES), unit="dt")
+    if arm == "plain":
+        out.delay(rest, 0, unit="dt")
+    else:
+        if arm == "late":
+            out.delay(free, 0, unit="dt")
+        out.x(0)
+        if arm == "flip":
+            out.delay(free, 0, unit="dt")
+        out.rz(np.pi, 0)
+        out.x(0)
+        out.rz(-np.pi, 0)
+        if arm == "early":
+            out.delay(free, 0, unit="dt")
+    out.barrier()
+
+
+def probe(kind: str, bit: int, repeats: int, rest: int, axis: str) -> QuantumCircuit:
+    out = QuantumCircuit(WIRES, WIRES, name=name_of(kind, bit, repeats, rest, axis))
+    # Without the contract the compiler removes pairs of cz and of x.
+    out.metadata = {"compilation_contract": base.STRUCTURE_PRESERVING_CONTRACT}
+
+    def turn() -> None:
+        out.rz(np.pi / 2, 0)
+        out.sx(0)
+        out.rz(np.pi / 2, 0)
+
+    if bit:
+        out.x(TARGET)
+    turn()
+    out.barrier()
+    if kind == "planted":
+        out.rz(PLANTED, 0)
+    arm = kind.removeprefix(STILL)
+    if arm in ARMS:
+        for _ in range(MANY):
+            if repeats:
+                out.cz(0, TARGET)
+            rested(out, arm, rest)
+    else:
+        for _ in range(repeats):
+            out.cz(0, TARGET)
+    out.barrier()
+    if axis == "y":
+        out.rz(-np.pi / 2, 0)
+    turn()
+    out.barrier()
+    out.measure(range(WIRES), range(WIRES))
+    return out
+
+
+def rows() -> list[tuple[str, int, int, int]]:
+    """Kind, bit, number of cz and wait of each pair of circuits along x and y; a still arm holds MANY waits."""
+    out = [("row", bit, n, 0) for bit in (0, 1) for n in (0, MANY)]
+    for bit in (0, 1):
+        for arm, rests in ARMS.items():
+            out += [(kind, bit, n, rest) for rest in rests for kind, n in ((arm, MANY), (STILL + arm, 0))]
+    return [*out, ("planted", 0, 0, 0)]
+
+
+@functools.cache
+def design() -> tuple[QuantumCircuit, ...]:
+    """The design in sending order: all probes in one random order between the two readout circuits."""
+    probes = [probe(*row, axis) for row in rows() for axis in "xy"]
+    order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(probes))
+    return (base.readout(0, 0), *(probes[n] for n in order), base.readout(1, 0))
+
+
+def circuits() -> list[QuantumCircuit]:
+    return [c.copy() for c in design()]
+
+
+def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
+    return first.played_otherwise(record, compiled, design())
+
+
+def exposure_holds(args: Any) -> bool:
+    """Whether live_run's parsed flags are the exposure that the written case prices."""
+    fixed = {
+        "backends": ["ibm_kingston"],
+        "max_replicas": REPLICAS,
+        "shots": SHOTS,
+        "rep_delay": REP_DELAY_SECONDS,
+        "max_execution_seconds": CEILING_SECONDS,
+        "max_total_execution_seconds": CEILING_SECONDS,
+        "reserve_seconds": RESERVE_SECONDS,
+        "exclude_qubits": {"ibm_kingston": EXCLUDED},
+    }
+    return not (args.dd or args.twirl or args.isolated_reference or getattr(args, "pub_shots", None)) and all(
+        getattr(args, name) == value for name, value in fixed.items()
+    )
+
+
+def group() -> Group:
+    known = {c.name: base.law(c) for c in design()}
+
+    def exact(circuit: QuantumCircuit) -> np.ndarray:
+        return known[circuit.name]
+
+    def summarize(dist: dict[str, Any]) -> dict[str, float]:
+        """The mean of the center along x without a cz, 1 on an ideal device."""
+        start = [base.selector_zero(np.asarray(v), 0) for k, v in dist.items() if "row-b" in k and "-n0-t0-x" in k]
+        return {"mean_x_without_cz": float(2 * np.mean(start) - 1)}
+
+    return Group(
+        FAMILY, tuple(Member(c.name, c, exact(c)) for c in circuits()), summarize, replica_floor=PLACEMENT_FLOOR
+    )
