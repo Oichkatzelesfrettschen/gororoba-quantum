@@ -20,6 +20,10 @@ SITES = {
     "a tuple of a worker's item": ("ordered_map(work, [(text, BASE_SEED + n) for n in x])\n", "BASE_SEED + n"),
     "the constant of another module": ("use(runtime.SEED_TRANSPILER + n)\n", "runtime.SEED_TRANSPILER + n"),
     "a counter": ("seed += 1\n", "seed += 1"),
+    "a counter that a shift advances": ("seed <<= 1\n", "seed <<= 1"),
+    "a counter that a floor division advances": ("seed //= k\n", "seed //= k"),
+    "a counter that a bit operation advances": ("seed |= 1\n", "seed |= 1"),
+    "a floor division": ("rng = default_rng(start // 2)\n", "start // 2"),
     "a spawn key": ("s = SeedSequence(SEED, spawn_key=(2000 + dim,))\n", "(2000 + dim,)"),
     "a parameter of an imported function": (
         "from d_locus_nullity import zero_divisor\nzero_divisor(10_000 + n)\n",
@@ -38,6 +42,10 @@ SILENT = {
     "a union of seed sets": "seeds |= more\n",
     "a longer list": "seeds += [a, b]\n",
     "a quotient": "seed = odd / total\n",
+    "a counter that a quotient advances": "seed /= 2\n",
+    "a bit operation on a target without a name": "f(x)[0] |= 1\n",
+    "a function defined twice": "def f(seed):\n    pass\ndef f(seed):\n    pass\nf(100 + k)\n",
+    "a loop over two names": "for seed, i in enumerate(range(first, first + n)):\n    pass\n",
 }
 
 
@@ -70,8 +78,12 @@ def test_the_scan_knows_each_constructor(name: str) -> None:
 
 
 def test_each_operator_evaluates() -> None:
-    row = {"path": "ci/seed_sums.py", "formula": "((7 + n) * 3 - 1 ^ 2) % 2**4", "over": {"n": {"range": 4}}}
-    if seed_sums.row_values(row) != [((7 + n) * 3 - 1 ^ 2) % 2**4 for n in range(4)]:
+    row = {
+        "path": "ci/seed_sums.py",
+        "formula": "(((7 + n) * 3 - 1 ^ 2) % 2**4 << 3 >> 1) // 2 & 30 | 1",
+        "over": {"n": {"range": 4}},
+    }
+    if seed_sums.row_values(row) != [(((7 + n) * 3 - 1 ^ 2) % 2**4 << 3 >> 1) // 2 & 30 | 1 for n in range(4)]:
         raise AssertionError(seed_sums.row_values(row))
 
 

@@ -13,7 +13,9 @@ lists outside tests/, and of the tracked Python files under results/:
 - a name that such a position reads and that its function binds once, to an arithmetic expression;
 - arithmetic on a module integer whose name ends in SEED, SEED_BASE, SEED_TRANSPILER or SEED_SIMULATOR.
 
-A seed that passes through a second name, a method or a string stays outside the scan. An index set of values rests on
+Outside the scan stay a seed that passes through a second name, a method or a string, a quotient with `/`, a set
+operation on a name for several seeds, an argument of a function that its file defines more than once, and a range whose
+loop binds more than one name. An index set of values rests on
 the reading that its source names, and one of a constant or a record is read again on each check.
 
 Each expression is keyed by (file, function, text) and takes one row of ci/seed_sums.json:
@@ -76,6 +78,11 @@ OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Mod: operator.mod,
     ast.Pow: operator.pow,
     ast.BitXor: operator.xor,
+    ast.BitAnd: operator.and_,
+    ast.BitOr: operator.or_,
+    ast.FloorDiv: operator.floordiv,
+    ast.LShift: operator.lshift,
+    ast.RShift: operator.rshift,
 }
 Key = tuple[str, str, str]
 
@@ -218,8 +225,10 @@ class Reader(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        name = provenance.target_name(node.target)
         whole = isinstance(node.value, ast.Constant | ast.Name | ast.BinOp)
-        if whole and type(node.op) in OPERATORS and seedy(provenance.target_name(node.target)):
+        union = isinstance(node.op, ast.BitOr | ast.BitAnd) and name is not None and provenance.seeds_name(name)
+        if whole and not union and type(node.op) in OPERATORS and seedy(name):
             self.found.add((self.function, ast.unparse(node)))
         self.generic_visit(node)
 
