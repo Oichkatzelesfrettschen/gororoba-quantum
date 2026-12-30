@@ -45,6 +45,12 @@ def test_the_sky_goes_back_to_the_pixels_it_came_from() -> None:
         raise AssertionError(got)
 
 
+def test_a_place_on_the_rim_of_the_box_is_inside() -> None:
+    corners = np.array([[10.0, 5.0], [20.0, 9.0]])
+    if [LEADS.inside(p, corners) for p in ((10, 9), (15, 7), (21, 7), (15, 4))] != [True, True, False, False]:
+        raise AssertionError(corners)
+
+
 def test_a_body_that_stands_still_keeps_its_place_in_the_middle_of_the_sector() -> None:
     peak = {"column": "323", "row": "169", "delta_au": "77.812", "v_east_au_day": "0", "v_north_au_day": "0"}
     path = LEADS.Orbit(peak).path()

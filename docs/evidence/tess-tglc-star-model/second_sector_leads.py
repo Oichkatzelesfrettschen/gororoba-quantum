@@ -111,6 +111,11 @@ def sector19_pixels(rows: list[dict[str, str]], ra: np.ndarray, dec: np.ndarray)
     return np.asarray(terms(np.stack([ra, dec], 1)) @ fit)
 
 
+def inside(p: tuple[float, float], corners: np.ndarray) -> bool:
+    """Whether p lies in the smallest box of columns and rows about corners."""
+    return all(corners[:, k].min() <= p[k] <= corners[:, k].max() for k in (0, 1))
+
+
 def faint_pair(name: str, listed: list[dict[str, str]]) -> str:
     """The link of the peaks that a catalogued body gives in both sectors, wherever they rank."""
     wcs, found = lists.header(lists.OUT / "wcs.txt"), []
@@ -166,6 +171,11 @@ def report_text() -> str:
         f"  nearest forward peak of that list: ({near['column']}, {near['row']}), score {float(near['value']):.2f}, "
         f"{math.dist(place(near), middle):.0f} px off, not linked; the list ends at "
         f"{min(float(r['value']) for r in listed if r['pass'] == 'forward'):.2f}"
+    )
+    box = [r for r in peaks(HERE / "blind-s19-ccd4" / "V4" / "peaks-forward.tsv.gz") if inside(place(r), was)]
+    best = ", ".join(f"({r['column']}, {r['row']}) {float(r['value']):.2f}" for r in box[:1])
+    lines.append(
+        f"  whole table of forward peaks inside those columns and rows: {len(box)}, the highest {best or 'none'}"
     )
     nulls = [
         r for r in control.table(ZTF / "places-nulls.tsv.gz") if r["place"] == PLACE and float(r["coverage"]) >= 0.5

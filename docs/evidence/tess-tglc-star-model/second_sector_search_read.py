@@ -97,7 +97,8 @@ def verdicts(star_p: float) -> list[str]:
     bar = next(float(r["R_s"]) for r in control.table(TABLES / "thresholds.tsv") if r["shell"] == "all")
     above = control.table(TABLES / "admission.tsv")
     found = {r["nearest_known"]: r for r in above if float(r["nearest_px"]) <= CLOSE}
-    far = {r["name"] for r in control.table(lists.OUT / "known-bodies.tsv") if float(r["delta_au"]) > FAR}
+    known = [r for r in control.table(lists.OUT / "known-bodies.tsv") if r["on_science_pixels"] == "true"]
+    far = {r["name"] for r in known if float(r["delta_au"]) > FAR}
     others = [n for n in found if n in far and n not in EXPECTED]
     planted = [r for r in control.table(TABLES / "injections-grid7.tsv") if float(r["factor_of_0.91_e_s"]) <= 2.0]
     kept = sum(r["recovered_shell"] == "True" for r in planted)

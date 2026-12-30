@@ -6,6 +6,7 @@ import contextlib
 import gzip
 import importlib.util
 import io
+import itertools
 import json
 import os
 import sys
@@ -532,7 +533,7 @@ class SectorOptionTests(unittest.TestCase):
     def test_no_path_of_sector_45_leaves_the_cut_of_its_core(self) -> None:
         filter_reach = 5
         b.set_sector(45)
-        for core in ((0, 0), (3, 4), (7, 0), (0, 7), (7, 7)):
+        for core in itertools.product(range(8), repeat=2):
             columns, rows = self.reach(*core)
             self.assertLessEqual(columns + filter_reach, b.MARGIN_COLUMNS, core)
             self.assertLessEqual(rows + filter_reach, b.MARGIN_ROWS, core)

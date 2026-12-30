@@ -30,8 +30,9 @@ sector 19. No other catalogued body does.
   250 that are linked. Its two peaks, tried after the fact, miss with chi-square 7.6 against the bar of 4. One body is
   no rate, and the control on planted bodies stays the measure of that loss.
 - **Chance links are as rare as the rehearsal said.** It gave 5 for both CCDs and the two reversed lists give 8, which chance alone
-  explains. CCD 4 has 7 and shares half its field with sector 45; CCD 3 has 1 and shares none, though bodies on it
-  move into this field in between, as XV50 did.
+  explains. That is 4 of 62,500 over two years, where the [control](../sector-linking/RESULT.md) has 0 over one month and 16
+  and 25 over three and four years. CCD 4 has 7 and shares half its field with sector 45; CCD 3 has 1 and shares none,
+  though bodies on it move into this field in between, as XV50 did.
 - **The tighter scatter loses Chaos.** At 0.56 arcsec a day two of the three bodies link, with 1 of the 125,000 reversed
   pairs. The control kept 86 percent of the same-body pairs at that scatter for sectors 59 and 73.
 - **The test of bright stars does not reject, and longer lists do show an excess.** Twenty places are few: the 20 highest
@@ -44,20 +45,24 @@ sector 19. No other catalogued body does.
 
 - **A forward peak above R without a catalogued body:** column 323, row 169, score 7.434, 77.8 au, both orbits over their
   bars, B 0.28. Chance gives 0.16 to 0.36 reversed peaks as high on this CCD, by the length of the tail that is fitted.
-  Sector 19 speaks against it: the orbit was then on CCD 4, near column 218 and row 939, and no peak of the forward
-  list there links to it. That list ends at score 5.65, while the
-  three bodies come back within 9 percent of their score and 2003 UP292 within 12, so a steady body would stand near 7. Its path
-  passes 1.8 px from a star of G 8.9, which 22 percent of all forward peaks do as well.
+  Sector 19 speaks against it: the orbit was then on CCD 4, near column 218 and row 939, and none of the 250 highest
+  forward peaks there links to it. The three bodies come back within 9 percent of their score and 2003 UP292 within 12, so
+  a steady body would stand near 7, and the highest of all retained peaks in the box of its places has 4.75. Its path
+  passes 1.8 px from a star of G 8.9, as 22 percent of a sample of 200 other forward peaks do.
 - **A linked pair of forward peaks without a catalogued body:** (827, 446) on CCD 4 of sector 19, score 6.13, with (714, 978),
   score 5.84. Both lie under R. The three other pairings of the lists of CCD 4 and sector 45, which hold a reversed
   list, link 2, 4 and 7 pairs, so one such pair is what chance makes. The first peak is place ccd4-029 of the
   [ZTF stacks](../ztf-second-stage-results.md), which show nothing on its track: S 6.374, 0.54 sd under the mean of 80 null
-  cells. That place reaches r 21.96 at the bar, and 2003 UP292, with the same score on the same CCD, has V 21.9, which
-  is brighter still in r. A steady body should then have shown. Those stacks missed their own depth check at 4 of 9 places,
-  so the pair is weakened and not excluded.
+  cells. The depth of that place is not measured. At the nine places with planted bodies 94 to 100 percent of those of
+  r 21.4 pass and 41 to 100 percent of those of r 21.8, and 2003 UP292, with the same score on the same CCD, has V 21.9.
+  So the stack weakens the pair and does not exclude it. At 0.56 arcsec a day the pair does not link, chi-square 7.4,
+  but neither does Chaos.
 
 Three more forward peaks pass the threshold of their own distance shell and not R: (1752, 1871) at 7.10, (1353, 1772) at
 6.89 and (1401, 1830) at 6.73, all in shell 3. SS-3 and the leads read R alone, as the record says.
+
+The search begins at 30 au. Eight catalogued bodies on this CCD are nearer than 29 au, five of them bright enough to pass R
+at a fitting distance, and none of the eight passes it. SS-3 leaves them out by its own words.
 
 By the rule of the record each lead stays one until a third epoch or a stack along its orbit, under a record of its own.
 
