@@ -1,4 +1,4 @@
-"""Fail-closed checks of the cd_core port against gororoba-open ground truth.
+"""Fail-closed checks of the cd_core port against gororoba-open tables and one gororoba-math proof.
 
 Every check raises CheckFailed on a mismatch and the module exits nonzero; the
 checks use explicit raises because `python -O` strips assert.
@@ -12,8 +12,8 @@ reproduces the corpus row for row. Norm multiplicativity is invariant under the
 same orthogonal basis change. Each kernel CSV is read only after its sha256
 matches every registry record that pins it.
 
-The C881 bridge reads its copied labels and classes only after the cited Rocq
-source matches the reviewed sha256 below. A source change therefore requires a
+The C881 bridge compares its copied labels and classes only after the Rocq
+source in gororoba-math matches the reviewed sha256 below. A source change therefore requires a
 joint review of the external table and the local finite witness.
 
 The 42/168 associative/anti-associative split of ordered octonion triples comes
@@ -36,6 +36,7 @@ from itertools import combinations
 from math import isclose
 from pathlib import Path
 
+import math_sources
 import parallel
 from boolean_anf import (
     anf_coefficients,
@@ -62,7 +63,7 @@ GOROROBA_ROOT = Path(os.environ.get("GOROROBA_ROOT", str(_SIBLING_ROOT))).expand
 REGISTRY = GOROROBA_ROOT / "registry/data/project_csv"
 ZD_CSV = "data/csv/reggiani_standard_zero_divisor_pairs.csv"
 ZD_COLUMNS = ("u_low", "u_high", "u_sign", "v_low", "v_high", "v_sign")
-C881_SOURCE = "proofs/verified/C881_GF2CubicMinDegree.v"
+C881_SOURCE = "rocq/open/verified/C881_GF2CubicMinDegree.v"
 C881_SOURCE_SHA256 = "e72a6a1ae0ab345e482346c264451abe9acc0b959ac2bee645856d946a461a87"
 
 # C881_GF2CubicMinDegree.v transcribes these dim-32 top-level cross-assessor
@@ -120,9 +121,12 @@ def _pinned_csv(rel: str) -> Path:
 
 
 def _pinned_source(rel: str, expected_sha256: str) -> Path:
-    """Return an external source only when its bytes match the reviewed pin."""
-    path = GOROROBA_ROOT / rel
-    _require(path.is_file(), f"{rel} missing under GOROROBA_ROOT={GOROROBA_ROOT}")
+    """Return a gororoba-math source only when its bytes match the reviewed digest."""
+    try:
+        path = math_sources.checkout() / rel
+    except math_sources.MathSourcesError as error:
+        raise CheckFailed(str(error)) from error
+    _require(path.is_file(), f"{rel} missing under {math_sources.ENVIRONMENT_VARIABLE}")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     _require(digest == expected_sha256, f"{rel} sha256 {digest}, expected {expected_sha256}")
     return path

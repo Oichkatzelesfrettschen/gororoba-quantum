@@ -1,0 +1,41 @@
+{
+ "rows": {
+  "numpy_1_thread": {
+   "solves_per_s": 4524838.712206295,
+   "first_call_extra_s": 0.006613297970034182,
+   "error_px": 0.0
+  },
+  "numba_1_threads": {
+   "solves_per_s": 6199835.742109704,
+   "first_call_extra_s": -0.0061959640006534755,
+   "error_px": 1.5117200814590107e-12
+  },
+  "numba_6_threads": {
+   "solves_per_s": 27647306.93545698,
+   "first_call_extra_s": 0.012567104946356267,
+   "error_px": 1.5117200814590107e-12
+  },
+  "numba_12_threads": {
+   "solves_per_s": 36407711.03990575,
+   "first_call_extra_s": 0.04223733895923942,
+   "error_px": 1.5117200814590107e-12
+  },
+  "cuda_double": {
+   "solves_per_s": 931264782.6106714,
+   "first_call_extra_s": 0.06041929201455787,
+   "error_px": 2.5886205515756545e-12
+  },
+  "cuda_float": {
+   "solves_per_s": 32750553564.664207,
+   "first_call_extra_s": 0.00015014095697551966,
+   "error_px": 0.0010906307880202918
+  },
+  "cuda_double_and_numba_6": {
+   "solves_per_s": 949388419.3786268,
+   "first_call_extra_s": -0.00012418004916980863,
+   "error_px": 2.5886205515756545e-12
+  }
+ },
+ "card_share": 0.9711680484198056,
+ "load": 20.43017578125
+}
