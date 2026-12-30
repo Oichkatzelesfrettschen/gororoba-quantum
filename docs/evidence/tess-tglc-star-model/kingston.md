@@ -268,3 +268,32 @@ coarse discrimination only. No inference here concerns a particular lens, planet
    Ordinals start at zero. These checks detect fixture swaps and stale nonces, not intentional
    forgery or provider provenance. [Tests](../../../tests/scripts/test_kingston_focus_box.py)
    exercise sign, gain, null, drift and receipt failures. No receipt authorizes spending.
+
+## Blocked alternative, preregistration before calculation
+
+The original schedules stay frozen. This is a design audit of the synthetic planted Y pair.
+Compare 80, 40 and 20 complete blocks at 128, 256 and 512 shots per primary cell.
+Keep eight Y cells per block (mapping by wait by sign). In every block add the eight planted X
+cells and four signed rows each of null Y, center X and shifted X. Alternate the null wait
+across blocks. Compare one control shot per 16 primary shots per cell against twice that rate.
+Keep the 30 s stress, 0.5 standard RU and 100000 shot screens. Compare fixed overhead with a
+1 ms per-PUB sensitivity and an all-variable attribution of the observed chunk residual.
+Do not infer an overhead slope from one job.
+
+For a future trial independently permute four mapping-sign pairs per block. Randomize the
+orientation of both waits together by a separate fair bit per block. Keep the matched X
+controls in the same orientation, with the remaining controls outside the primary pairs.
+Enumerate all orders exactly offline. No draws, actual assignment or hardware authorization.
+Test a sharp no-wait null by a two-sided exact sign count on the block differences at 0.001,
+discarding ties. This is a different null from equal mapping responses. Separately use a
+two-sided paired block t screen at 0.001 for zero mean differential response under independent
+normal blocks. Keep the phase veto and signed template controls on pooled data. Power tables
+are marginal before vetoes. No selection of the most favorable test after acquisition.
+
+Predict a smaller independent-block row inflation at 128 than 512 for rho 0.001 and diminished
+power under cross-block correlation. Test common phase drift, unequal gains, shared and opposite
+mapping noise, carryover, and sorting that defeats assignment. Predict a false differential under
+one sorted null even when pooled phases agree with the apparent effect. Require verified timing,
+no meaningful carryover, independent complete blocks, adequate calibration, both budget limits
+and at least 85 percent modeled differential power at full transfer before considering acquisition.
+Unknown order or dependence closes admission. The timing metadata inspection precedes this plan.
