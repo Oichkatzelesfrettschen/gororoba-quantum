@@ -29,7 +29,7 @@ SEEDS_73 = {
     "73-1-4": "qrng:docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json#1",
     "73-1-3": "qrng:docs/evidence/anu_qrng/draw-2026-12-21T032937Z.json#10",
 }
-EDGE = (-0.5567, 1.0, -1.0, -1.0)
+EDGE = (1.0, -1.0, -1.0)  # east, north and radial box coordinates; the distance follows from the admission rule
 FLUXES = (0.0, 0.45, 0.68, 0.91, 1.5, 2.5)
 KEYS = {59: "59-1-4", 73: "73-1-3"}
 Array = np.ndarray
@@ -64,7 +64,12 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     usable = np.flatnonzero((codes[59] > 0) & (codes[73] > 0))
     usable = usable[np.argsort(test[usable, 0])]
     picks = usable[np.linspace(0, len(usable) - 1, 16).round().astype(int)][:count]
-    orbits = np.vstack([test[picks], frame.params_global(np.array([EDGE]))])
+    units = np.array([(u, *EDGE) for u in np.linspace(-1, 1, 4001)])
+    line = frame.params_global(units)
+    anchor = world.sky19.track(frame, sc.reference_params(frame), device)[0]
+    admitted = np.flatnonzero(sc.admit(frame, world.sky19, anchor, line, device))
+    orbits = np.vstack([test[picks], line[admitted[0]]])
+    print("edge body at unit distance", units[admitted[0], 0], "of", len(admitted), "admitted", flush=True)
     names = [*map(str, picks), "edge"]
     if any((c == 0).any() for c in sc.strip_codes(world, sc.all_tracks(world, orbits, device)).values()):
         raise ValueError("a body leaves the strips of the search")

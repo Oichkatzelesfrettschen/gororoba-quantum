@@ -39,3 +39,16 @@ offsets and seeds stay those of the retained runs. Each body is scored in two ar
 
 I2, I3, I5, I6 and I8 decide. If I2, I3, I6 or I8 fails, the cross-sector read is repeated with the barycentric model. A failed I0 stops the reading of the others.
 I7 tests that the model error is there at all: without it, agreement of the arms would say nothing.
+
+## Amendment before the full run
+
+One reading was seen first: a trial with orbit 1750 and the edge body at 0.91 e/s on 2026-12-30. The control row agreed. The edge body at box distance -0.5567 found a member 0.58 pixel away, not 2.3. That
+coordinate came from the approximate geometry of the propagator page (one field direction, the Earth as observer), and the real family goes on to nearer
+distances there. The edge body is therefore the nearest admitted orbit of the search's own frame at the same three other coordinates, found by the
+admission rule of the scorer. I5 stands as written for that body, and one row is added:
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| I9 | In the search's own frame the moving-Sun edge body has its nearest member more than 1 pixel away, and its twin less than 0.6 | either missed |
+
+Orbit 1750 at 0.91 e/s counts in no decision; the deciding rows are at 2.5 e/s.
