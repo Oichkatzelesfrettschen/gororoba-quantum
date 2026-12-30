@@ -96,6 +96,9 @@ function replay(q) {
     return String.fromCharCode(...v.slice(1).map(x=>M[t][x]));
   };
   const points=new Set(), totals=[];
+  // Control: the first relation with the sign of its square reversed.
+  const flipped=rows[0].map(([x,y,c])=>[x,y,x===y?M[p-1][c]:c]);
+  check.equal(rows[0].filter(([x,y])=>x===y).length,1);
   let changed=0;
   for(const h of range(8)) {
     const {v}=chart(h);
@@ -119,7 +122,7 @@ function replay(q) {
       for(const k of pivots.slice(0,h)) check.equal(z[k],0);
       for(const [j,k] of free[h].entries()) check.equal(z[k],args[j]);
       for(const row of rows) check.equal(value(row,z),0);
-      if(M[mod(-2)][M[z[2]][z[2]]]) changed++;
+      if(value(flipped,z)) changed++;
       if(q<=9) points.add(key(z));
     }
     totals.push(count);

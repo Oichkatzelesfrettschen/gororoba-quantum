@@ -16,7 +16,7 @@ relative to [the record](../../../evidence/a5-zero-divisor-cohomology/README.md)
 | Gram-1 | inference, hand proof | The three counts of A5-801 hold over every odd finite field in the original z model | gram.md, Proof and Projective counts | One discrepant odd field |
 | Gram-2 | computed | All 17 fields reject the omitted W² | gram.txt lines 2–18 and gram.mjs | The omitted-W² mutant preserves a G total |
 | Gram-3 | inference, hand proof | The W8 quaternion section has only the four predicted block ranks with the stated counts | gram.md, W8 section and gram.txt lines 2–5 | A rank cell off prediction |
-| Plane-1 | inference, hand proof | The normalized plane quartic has Jacobian 160.a1 over the rationals | plane.md, Identification and its two linked sources | A different rational twist after substitution |
+| Plane-1 | inference, hand proof | The normalized plane quartic has Jacobian 160.a1 over the rationals | plane.md, Identification and its three linked sources | A different rational twist after substitution |
 | Plane-2 | computed | All 18 smooth counts match E | plane.txt lines 2–19 | A direct count mismatch |
 | Plane-3 | inference, hand proof | The reduced component persists on padding at every level | plane.md, Persistence | A failed cofactor restriction |
 | Plane-4 | refuted by computation | All eligible points remain zeros after changing coordinate 16 to one | plane.txt lines for 13, 29, 43 and 47 | One full block of rank 30 |
@@ -25,9 +25,9 @@ relative to [the record](../../../evidence/a5-zero-divisor-cohomology/README.md)
 
 Author checks cover exact replays and the chart and rank arguments above.
 The first two prediction commits are ed2e085 and 32f6940 for their
-respective experiments. Earlier counts are retrospective. The local
-review tools are absent. No independent reader, Advisor, hosted review
-or owner verdict is recorded. The draft remains open for those passes.
+respective experiments. Earlier counts are retrospective. This file records no
+independent reader, hosted review or owner verdict. The draft remains
+open for those passes.
 
 ## W8 exceptional component addendum
 
@@ -50,7 +50,7 @@ complement. This review is pending. Scope is the retained image models.
 
 | ID | Class and status | Claim | Evidence | Falsifier |
 | --- | --- | --- | --- | --- |
-| W8-5 | inference, hand proof | The reduced intersection is the cubic-zero boundary | intersection.md, Common coordinates | A boundary point outside the other component |
+| W8-5 | inference, hand proof | The reduced intersection is the cubic-zero boundary | intersection.md, Common coordinates | A boundary point outside the other component, or an intersection point with N≠0 |
 | W8-6 | computed | The embedded sets coincide at both roots over 5 and 13 and the sign mutant moves points | intersection.txt lines 2–5 and intersection.mjs | An unmatched point or an unchanged mutant set |
 | W8-7 | inference, hand proof | Restriction from C20 is onto in even degrees and the union has zero odd cohomology | intersection.md, Counts and cohomology | A nonzero restriction cokernel or odd group |
 

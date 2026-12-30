@@ -13,7 +13,9 @@ or at either root of t. The double cover is geometrically irreducible
 and branched simply at four roots in characteristic different from
 2 and 5. Indeed the derivative is −8a(a²+2), and only a=0 in
 characteristic 5 gives a common root in odd characteristic.
-In characteristic two the polynomial vanishes identically.
+In characteristic two the polynomial vanishes identically. No replay
+tests the failure at 2 or 5; it rests on this derivative and on the even
+coefficients.
 
 Riemann–Hurwitz gives genus one on normalization. For each root of t,
 the plane chart has one b whereas the cover has w=±a. In addition
