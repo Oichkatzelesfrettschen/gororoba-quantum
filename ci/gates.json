@@ -900,14 +900,14 @@
     {
       "suite": "sources",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" ci/pinned_tool.py ruff check --no-cache --extend-exclude docs/evidence/a5-exceptional-fibers/working --extend-exclude docs/evidence/a5-exceptional-fibers/scratch-runs docs/verify_sources.py docs/check_verify_sources.py docs/evidence docs/evidence/a5-exceptional-fibers/scratch-runs/analysis",
+      "cmd": "\"$PYTHON\" ci/pinned_tool.py ruff check --no-cache --extend-exclude docs/evidence/a5-exceptional-fibers/working --extend-exclude docs/evidence/a5-exceptional-fibers/scratch-runs --extend-exclude docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py docs/verify_sources.py docs/check_verify_sources.py docs/evidence docs/evidence/a5-exceptional-fibers/scratch-runs/analysis",
       "name": "sources-120",
       "seconds": 0.1
     },
     {
       "suite": "sources",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" ci/pinned_tool.py ruff format --target-version py313 --check --no-cache --extend-exclude docs/evidence/a5-exceptional-fibers/working --extend-exclude docs/evidence/a5-exceptional-fibers/scratch-runs docs/verify_sources.py docs/check_verify_sources.py docs/evidence docs/evidence/a5-exceptional-fibers/scratch-runs/analysis",
+      "cmd": "\"$PYTHON\" ci/pinned_tool.py ruff format --target-version py313 --check --no-cache --extend-exclude docs/evidence/a5-exceptional-fibers/working --extend-exclude docs/evidence/a5-exceptional-fibers/scratch-runs --extend-exclude docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py docs/verify_sources.py docs/check_verify_sources.py docs/evidence docs/evidence/a5-exceptional-fibers/scratch-runs/analysis",
       "name": "sources-121",
       "seconds": 0.1
     },
@@ -4371,6 +4371,96 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_phase_rule.py results/live/2026-12-29T205902.175833Z --check results/live/2026-12-29T205902.175833Z/cz_phase.json",
+      "name": "core-kernel-cz-phase-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2026-12-29T205902.175833Z/cz_phase.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/linearity.py --check",
+      "name": "core-kingston-cz-linearity",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/linearity.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/split.py --check",
+      "name": "core-kingston-cz-split",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/split.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/unused.py --check",
+      "name": "core-kingston-cz-unused-readings",
+      "seconds": 60.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/unused.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-phase/shots.py --check",
+      "name": "core-kingston-cz-shot-order",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-phase/shots.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/ibm-recorded-fields/played_timing.py --check",
+      "name": "core-ibm-played-timing",
+      "seconds": 30.0,
+      "replays": [
+        "docs/evidence/ibm-recorded-fields/played-timing.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_growth_rule.py results/live/2026-12-30T021736.623400Z --check results/live/2026-12-30T021736.623400Z/cz_growth.json",
+      "name": "core-kernel-cz-growth-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2026-12-30T021736.623400Z/cz_growth.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-growth/rested.py --check",
+      "name": "core-kingston-cz-rested",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-growth/rested.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-growth/played.py --check",
+      "name": "core-kingston-cz-growth-played",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-growth/played.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,
@@ -5151,7 +5241,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/qi_matched_zero_divisor.py --check results/quantum_inspire/proposals/tuna17-zero-divisor-matched-response-ordered-map-cancel",
+      "cmd": "\"$PYTHON\" -B -W error scripts/qi_matched_zero_divisor_retained.py --check results/quantum_inspire/proposals/tuna17-zero-divisor-matched-response-ordered-map-cancel",
       "name": "core-632",
       "seconds": 3.0,
       "runtime": "qiskit-2.5",
@@ -5168,7 +5258,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/qi_matched_zero_divisor.py --check-toolchain results/quantum_inspire/proposals/tuna17-zero-divisor-matched-response-ordered-map-cancel",
+      "cmd": "\"$PYTHON\" -B -W error scripts/qi_matched_zero_divisor_retained.py --check-toolchain results/quantum_inspire/proposals/tuna17-zero-divisor-matched-response-ordered-map-cancel",
       "name": "core-633",
       "seconds": 2.0,
       "requires": [
@@ -9887,11 +9977,41 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/second_sector_search_read.py report --check",
+      "name": "core-tess-second-sector-search",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/sector-45/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/second_sector_leads.py report --check",
+      "name": "core-tess-second-sector-leads",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/sector-45/leads.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_tail.py read --check",
       "name": "core-tess-ztf-second-stage-tail",
       "seconds": 1,
       "replays": [
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/tail.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_read.py report --check",
+      "name": "core-tess-ztf-second-stage-places",
+      "seconds": 2,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/places.txt"
       ]
     },
     {

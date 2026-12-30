@@ -126,7 +126,8 @@ def _gram_moment4(x: tuple[int, ...]) -> Fraction:
         for col in zip(*m, strict=True)
     )
     g2 = tuple(
-        tuple(sum(a * b for a, b in zip(row, col, strict=True)) for col in zip(*gram, strict=True)) for row in gram
+        tuple(sum((a * b for a, b in zip(row, col, strict=True)), Fraction(0)) for col in zip(*gram, strict=True))
+        for row in gram
     )
     return sum((x * x for row in g2 for x in row), Fraction(0))
 

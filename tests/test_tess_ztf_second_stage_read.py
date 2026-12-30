@@ -233,7 +233,7 @@ class Reading(unittest.TestCase):
             cells = [(p, 7.0 + 0.3 * ((37 * k + 11 * j) % 80) / 80) for k, p in enumerate(labels) for j in range(80)]
             text = "place\tcell_x\tcell_y\tcoverage\tlargest_S\n"
             text += "".join(f"{p}\t72\t0\t{1.0 if k % 80 else 0.4}\t{s:.3f}\n" for k, (p, s) in enumerate(cells))
-            files["NULLS"].write_bytes(zr.gzip.compress(text.encode()))
+            files["NULLS"].write_bytes(zr.gzip.compress(text.encode(), mtime=0))
             rows = "".join(f"{p}\t{'11' if p < 'ccd3-020' else '-'}\t-\t{int(p < 'ccd3-020')}\n" for p in labels)
             files["FLAGS"].write_text("place\tstar_G\tgalaxy_K\tflagged\n" + rows)
             files["MASKS"].write_text("place\timages\tmost_low\n" + "".join(f"{p}\t9\t3\n" for p in labels))
@@ -242,11 +242,16 @@ class Reading(unittest.TestCase):
             files["TARGETS"].write_text("place\tlargest_S\tdistance_au\n" + body)
             with mock.patch.multiple(zr, **files), mock.patch.object(zr, "new_places", lambda: labels):  # type: ignore[call-overload]
                 report = zr.report_text()
-        self.assertIn("40 places, 3160 null cells covered at 0.5", report)
+        self.assertIn("40 places, 40 of them in the pool with 3160 null cells covered at 0.5", report)
         self.assertIn("target cells open: 39; over the bar: 1; uncovered: ccd3-031", report)
         self.assertIn("no star or galaxy near: 20 places, 1 over the bar", report)
-        self.assertIn("  star near: 19 places, 0 over the bar", report)
-        self.assertIn("  galaxy near: 0 places, 0 over the bar\n", report)
+        self.assertIn("  star or galaxy near: 19 places, 0 over the bar", report)
+        self.assertIn("    a star: 19 places, 0 over the bar", report)
+        self.assertIn("    a galaxy alone: 0 places, 0 over the bar\n", report)
+        # a cell too thinly covered to enter the pool still changes the text, through the digest of its table
+        digest = zr.hashlib.sha256(zr.gzip.compress(text.encode(), mtime=0)).hexdigest()
+        self.assertEqual(report.count(digest), 1)
+        self.assertEqual(report.count("sha256 of the tables read"), 1)
 
 
 if __name__ == "__main__":

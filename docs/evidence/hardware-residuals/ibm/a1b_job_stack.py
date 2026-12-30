@@ -402,7 +402,7 @@ def main() -> None:
                 )
     pub_rows.sort(key=lambda x: x["log10_p_bin"])
     calibrated = calibrated_tails(cat, results, rows)
-    out = {
+    out: dict[str, Any] = {
         "analysis": "a1b_job_stack",
         "n_jobs_stacked": len(rows),
         "n_tests": len(tests),

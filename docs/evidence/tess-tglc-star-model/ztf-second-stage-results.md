@@ -1,4 +1,4 @@
-# The checks of the ZTF second stage, the size of a cutout and the reach of one season
+# The ZTF second stage: its checks, the size of a cutout, the reach of one season and the 97 places
 
 The checks are those of [DESIGN-ztf-second-stage.md](DESIGN-ztf-second-stage.md). They read tracked tables alone;
 [ztf_second_stage_checks.py](ztf_second_stage_checks.py) writes them to
@@ -152,7 +152,8 @@ One frame-table query a place, for all 119, under
 - **The cap on a night does not carry the count** (exploratory). It rests on one night of 166 images, while the fullest
   night holds 8 to 165 images at 51 places, 166 or 168 at 3, and 202 or 203 at 7. With every night of more than six
   images left out altogether, 93 of the 119 places are still in reach.
-- In reach means that a body of r 21.8 on the track should pass the bar. It says nothing of a body being there.
+- In reach means that a body of r 21.8 on the track should pass the bar by the metadata. It says nothing of a body being
+  there. The injections below refute this depth as a statement on one place; it stays the rule that chose the places.
 
 What the images would cost, for the forward tracks alone. New places leave out the first of each CCD, which were stacked
 before. [reach.txt](ztf-second-stage/reach.txt) holds these figures and the counts above; `ztf_second_stage_depth.py reach
@@ -174,11 +175,61 @@ needed for a rank bar pooled over the places, whose offset cells number 80 each.
 (1552, 85) lie 7 TESS pixels apart, so their grids share sky and one may be a sidelobe of the other. The two sidelobes of
 2003 VS2 are out of reach and in none of these rows.
 
+## The 97 places stacked
+
+Under [PREDICTIONS-ztf-second-stage-places.md](PREDICTIONS-ztf-second-stage-places.md), with the null cells and the
+injected bodies committed before a target cell was computed. The cutouts are 17,440 images of the forward tracks;
+their mask audit finds no missed band at any place. Four places have fewer than 60 covered null cells and stay closed (ccd3-037, ccd3-041,
+ccd4-009, ccd4-031), so 93 targets are read. The archive lacks three of the 17,443 images listed, one each at ccd4-028,
+ccd4-038 and ccd4-040, and the last of these takes injections. [places.txt](ztf-second-stage/places.txt) holds the reading and
+`ztf_second_stage_read.py report --check` replays it.
+
+**No target passes.** The highest lies 3.40 sd over the mean of its place's null cells, where the bar is 6.58. Its share
+of the pool is 6.3e-3 against 5.2e-4. The flag tells the places little apart: the 46 without a star or galaxy near reach
+3.30 and the 47 with one 3.40; one of the 47, ccd4-020, has a galaxy and no star near, and lies at -0.59. Before the targets opened, the scores had no slope on coverage (0.5 standard errors), and 79
+of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors from the share of the others.
+
+| Prediction | Outcome |
+|---|---|
+| S-1, bar of 4.5 to 7.5 sd | Holds: 6.58, from 7,319 null cells |
+| S-2, at most 5 places unlike the others | Holds: none; the most cells of a place over the bar at 0.01 is 3, where 7 refuse it |
+| S-3, depth as the metadata give it at 7 of 9 places | **Fails: 5 of 9 agree** (ccd3-005, ccd3-047, ccd3-067, ccd4-040, ccd4-044) |
+| S-4, no target passes | Holds: 0 of 93 |
+| S-5, 3 to 17 targets over the bar at 0.1 | Holds: 12, where noise gives 9.3 |
+
+- **The depth from metadata is withdrawn as a statement on one place.** The magnitude at which half of the injected bodies pass is brighter than
+  the metadata say by 0.25, 0.27 and 0.29 mag at ccd3-028, ccd4-045 and ccd3-039, and fainter by more than 0.29 at
+  ccd3-030. Two of the five that agree do so by the registered rule for a half beyond r 22.2, the faintest tried: ccd3-047,
+  and ccd3-005, where 97 percent pass at 22.2 and the metadata put the half at 22.03. What the injections give at the nine places stands: from 94 to 100 percent of the bodies of r 21.4 pass,
+  from 41 to 100 percent of those of r 21.8, and from none to 97 percent of those of r 22.2. The other 84 readable places
+  and the 4 closed ones have no measured depth.
+- **What the null result excludes** is a body on the TESS track and inside the stacked orbit family, at the nine places,
+  with the share its magnitude has above: nearly all at r 21.4, and at some places none at 22.2. Its limits:
+  - The injected bodies are steady and have g - r of 0.65. A redder one loses depth in the g images.
+  - They lie in the null cells about a target and on one draw of 64 tracks. The sky of the target itself was not tried,
+    and a star near it can mask more there.
+  - Nothing brighter than r 21.4 was injected. The stack drops pixels beyond 4 sigma in one image, so it loses the core
+    of a body that single images show.
+  - It says nothing of a place that is closed or out of reach, and a TESS peak that is noise gives the same reading.
+- **Crowded nights widen the null and do not make a place shallow** (exploratory; from `places-nulls.tsv.gz`,
+  `places-bodies.tsv` and `fullest_night` of the depth tables, script not retained). The bar in S runs from 7.29 to 17.81
+  with a median of 8.60, since the null cells of some places scatter more. At the 28 readable places with more than 20
+  images in one night the median sd is 0.70 and the largest 1.56; at the 65 others 0.30 and 0.57. All five places over 1.0
+  have 49 to 202 images in a night. Yet of the nine places with injections, three of the four crowded ones (ccd3-005, ccd3-030
+  and ccd3-047, 52 to 56 images) pass 72 to 97 percent of the bodies of r 22.2, and the five quiet ones 0 to 38. The fourth, ccd4-044
+  with 144, passes none and agrees with its metadata. The quiet places lie between 0.29 mag brighter than the
+  metadata say and 0.04 fainter. Whether a crowded night gives less depth than its count of images promises is not
+  measured, and none of the five widest places took injections.
+- **Two null cells lie above the bar** (exploratory, from `places-nulls.tsv.gz`): 8.13 at ccd3-017, S 12.39 at (-288, -288) arcsec and coverage 0.64, and
+  7.11 at ccd3-001, S 7.79. A third, at 6.58, is the bar. Their cause is not known; a star's residual or a real body off the track could do it.
+  They raise the bar and cannot make a target pass. Without the four highest cells the bar would lie at 4.8, still
+  above every target.
+- **The second stage gains no candidate here.** Lowering the TESS threshold to 6.0 admitted 119 places, 99 of them in
+  reach. One of the two stacked before is the body of CCD 3 that TESS had already found above its own bar.
+
 ## Open
 
-- The images of the places in reach, which need the owner's approval under a byte bound. Before a stack reads them its
-  code has to open cutouts sized by date in place of quadrants, divide every crowded night by its measured spread (the code does so for two
-  fields by name), extend the far family beyond 130 au for places beyond 90 au, and use one weight floor. Its
-  prediction record has to split the places by the star and galaxy flag the design asks for. Of 552 difference images
-  an earlier list named, 4 were absent from the archive.
+- The cause of the two null cells above the bar.
+- A noise model for nights with many images, and injections at the places with the widest nulls and on the sky of the targets.
+- The 20 places out of reach and the 4 closed ones, which this stage leaves unread.
 - Check 4, which needs a measured color of 2007 XV50.

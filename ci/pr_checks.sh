@@ -57,6 +57,7 @@ check=$1
 shift
 case $check in
 lint)
+	"$PYTHON" ci/pins.py lock
 	sh ci/check_agents_chain_size.sh --self-test
 	sh ci/check_agents_chain_size.sh
 	# The checked Python files outside the code directories: evidence replays and
@@ -110,7 +111,7 @@ lint)
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py"
 	checked_files="$checked_files docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
 	checked_files="$checked_files docs/evidence/tess-tglc-star-model/strap_distance.py"
-	checked_files="$checked_files docs/evidence/tess-tglc-star-model/post_gap_fresh_fields.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/post_gap_fresh_fields.py docs/evidence/tess-tglc-star-model/strap_or_scatter.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
 	checked_files="$checked_files docs/evidence/quandela/seed_recurrence.py"
 	checked_files="$checked_files docs/evidence/quandela/noise-model/noise_model.py"

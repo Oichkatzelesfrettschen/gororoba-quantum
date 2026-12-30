@@ -80,7 +80,8 @@ could be the one. Its numbers do not point that way, but the rule lets them deci
   five folds, and no turn of the labels reaches its R2. On the earlier job it gives 0.297 where the rule asks for 0.3.
 - **151 is a lead.** Read after the verdict: the operands on units 1 and 3 and those on units 1 and 26 each choose this
   same phase, and each choice predicts the other operands (R2 0.47 and 0.59). On no other placement does such a choice
-  reach 0.13. A direct reading by repeated gates, as at 53, would test it; no job has.
+  reach 0.13. A [job of 2026-12-29](../../../results/live/2026-12-29T205902.175833Z/RESULT.md) repeated the gate: a phase with
+  the sign of the lead is there, +0.077 rad in the mean of 16 gates, and the first gates turn more than the later ones.
 - **The earlier job tests less than the prediction says.** It holds another compiled program, but on five of the seven
   placements read, 151 among them, both programs predict the same shifts for the chosen angle. There it tests whether
   the angle outlasts a calibration, and no second circuit. Only 67 and 143 test both.

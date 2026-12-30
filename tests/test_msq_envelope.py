@@ -718,7 +718,7 @@ def test_batched_sums_equal_builtin_and_numpy_rows() -> None:
     terms = generator.standard_normal((4, 4000)) * generator.choice(scales, size=(4, 4000))
     batched = null.neumaier_rows(list(terms))
     for k in range(4000):
-        check(batched[k].hex() == sum(terms[:, k].tolist()).hex(), f"compensated sum of column {k}")
+        check(batched[k].hex() == float(sum(terms[:, k].tolist())).hex(), f"compensated sum of column {k}")
     for rows in (1, 2, 3, 5, 7, 64, 1000):
         block = generator.standard_normal((rows, 5)) * generator.choice(scales[:5], size=(rows, 5))
         check(
