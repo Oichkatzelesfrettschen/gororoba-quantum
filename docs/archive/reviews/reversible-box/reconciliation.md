@@ -81,6 +81,14 @@ The Advisor confirmed every row above and asked for two changes.
 | B1 | The record states the 15-qubit circuit as a result, while only the unseeded compile below supports it | Fixed in e687d2588108: labeled exploratory, with a link |
 | B2 | A shortened bank loop still passes, and the other surviving mutants of the readers have no disposition | Fixed in e687d2588108: the program asserts 522 banks. Boundary for the rest: a confidence of 0.0105 gives the same trial counts, the input bounds only guard banks written in the file, and a looser tolerance passes on correct values by construction |
 
+## Hosted Codex round
+
+One round on 69f427870, one finding.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| C1, P1 | The 512 word-pair checks run in series past the 100 ms limit (318 ms measured by Codex), without a recorded time | Survives. Fixed in fe1dd52d2226: each check follows one basis state, the loop takes 25 to 31 ms, and the record states the times. The mutant results of the second pass are unchanged |
+
 ## Exploratory compile against the retained Heron snapshot
 
 Qiskit 2.6.2 at optimization level 3, noise-aware, best of three unseeded compiles, gate errors alone. Contrast is the
