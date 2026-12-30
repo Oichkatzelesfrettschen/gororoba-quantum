@@ -72,7 +72,10 @@ function run({q,plane}) {
         const padded=z.concat(Array(16).fill(0));
         check(rank(padded)<30);
         padded[16]=1;
-        if(rank(padded)===30) off++;
+        // At s=1 on G=0 the A_6 cofactor is +-(Q+1)^3 (2Q+1)^2.
+        const full=rank(padded)===30;
+        check.equal(full,add(Q,1)!==0 && add(Q,Q,1)!==0);
+        if(full) off++;
       }
     }
     check.equal(smooth,elliptic);

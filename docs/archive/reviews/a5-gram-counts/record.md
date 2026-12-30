@@ -20,6 +20,7 @@ relative to [the record](../../../evidence/a5-zero-divisor-cohomology/README.md)
 | Plane-2 | computed | All 18 smooth counts match E | plane.txt lines 2–19 | A direct count mismatch |
 | Plane-3 | inference, hand proof | The reduced component persists on padding at every level | plane.md, Persistence | A failed cofactor restriction |
 | Plane-4 | refuted by computation | All eligible points remain zeros after changing coordinate 16 to one | plane.txt lines for 13, 29, 43 and 47 | One full block of rank 30 |
+| Plane-5 | inference, hand proof from A5-358 | f_6(x,s,0) = ±(Q+s²)³ ((Q+s²)²−4Δ)² | plane.md, The A_6 cofactor | A point where the block determinant differs from the squared formula times s² |
 
 ## Review state
 

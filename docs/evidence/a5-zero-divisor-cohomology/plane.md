@@ -67,6 +67,39 @@ this embedded plane in characteristic zero. This identifies no summand
 of the ambient cohomology and implies no automorphy for the tower.
 The [ambient point counts](gram.md) have zero residual after subtraction.
 
+## The A_6 cofactor beside the embedded A_5 space
+
+Let x in C^15 be the original coordinates, s the coordinate 16 and
+Q6=Q+s². Then, with the other new coordinates zero,
+
+    f_6(x,s,0) = ±Q6³ (Q6²−4Δ)².
+
+This is proved from
+[A5-358](../a5-exceptional-fibers/ledger_resolved.tsv), which gives the
+characteristic polynomial χ(l)=l(l²+Q)³(l⁴+2Ql²+G)² of the 15 by 15
+block C=C_x. Write an imaginary vector of A_5 as (c,d₀,d) with c and d
+imaginary in A_4. The doubling sends it under z=(x,s) to
+
+    (Cc+sd, −x·d, −sc−Cd+d₀x),
+
+listed in the same order. Deleting the row and column of coordinate 16,
+the d₀ slot, leaves M=[[C,sI],[−sI,−C]]. The lower blocks commute, so
+det M=det(s²I−C²)=det(sI−C) det(sI+C). C is skew of odd order, so both
+factors equal χ(s). The maximal Pfaffian of M is ±s f_6
+([cofactor polynomial](../stiefel-pfaffian-higher/README.md#statement-2-the-cofactor-polynomial-f_n-and-the-determinant-identity)),
+hence
+
+    s² f_6² = s² (Q+s²)^6 (G+2Qs²+s⁴)^4.
+
+Cancel s² in the polynomial ring and note G+2Qs²+s⁴=Q6²−4Δ. At s=0 the
+formula is ±Q³G², as in the restriction above. The falsifier is a point
+(x,s) where det M differs from the right side.
+
+On G=0 and s=1 the cofactor is ±(Q+1)³(2Q+1)². The eligible points that
+stay zeros after padding and setting z₁₆=1 are therefore those with
+(Q+1)(2Q+1)=0. The plane replay asserts rank 30 exactly off that set at
+every eligible point.
+
 ## Exact replay
 
 Run `node gram.mjs plane | diff -u plane.txt -` here. The
