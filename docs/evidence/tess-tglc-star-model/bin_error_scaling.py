@@ -185,6 +185,15 @@ def log_ratios(rows: dict[str, dict[str, float]]) -> np.ndarray:
     return np.array([np.log(rows[a]["contrast"] / rows[b]["contrast"]) for a, b in RATIOS])
 
 
+def replicate(
+    block: np.ndarray, tables: np.ndarray, time: np.ndarray, spread: Callable[[np.ndarray], Any], shift: int | None
+) -> np.ndarray:
+    """Log contrast ratios without the tracks of BLOCK."""
+    fewer = tables.copy()
+    fewer[block] = np.nan
+    return log_ratios(measured(fewer, time, np.setdiff1d(np.arange(1, 85), block), spread, shift))
+
+
 def jackknife(
     tables: np.ndarray,
     time: np.ndarray,
@@ -196,14 +205,9 @@ def jackknife(
     The block leaves the whole computation: the ratios of its side are recomputed without it. The fourth block holds
     the six tracks on each side of the forward track.
     """
-    offsets = np.arange(1, 85)
-    blocks = offsets.reshape(-1, BLOCK)
-    replicates = []
-    for block in blocks:
-        fewer = tables.copy()
-        fewer[block] = np.nan
-        replicates.append(log_ratios(measured(fewer, time, np.setdiff1d(offsets, block), spread, shift)))
-    values = np.array(replicates)
+    blocks = np.arange(1, 85).reshape(-1, BLOCK)
+    one = partial(replicate, tables=tables, time=time, spread=spread, shift=shift)
+    values = np.array(parallel.ordered_map(one, list(blocks), min_items=2))
     count = len(blocks)
     return values, np.sqrt((count - 1) / count * ((values - values.mean(axis=0)) ** 2).sum(axis=0))
 

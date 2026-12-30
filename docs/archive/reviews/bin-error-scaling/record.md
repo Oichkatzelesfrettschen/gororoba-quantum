@@ -52,6 +52,7 @@ report: a spent pool, a free limit, a reader that ruled on no row and a time lim
 | 7 | the tolerance of the calibration is never enforced | Fixed: `gain_ratio` refuses, with a test |
 | 8 | the docstring of `field_verdict` is wider than its code | Fixed |
 | 9 | the second pass names no commit | Fixed |
+| 10 | hosted round: the jackknife blocks run in a serial loop | Fixed: `parallel.ordered_map` runs them, and every record reproduces |
 
 ## Replays
 
