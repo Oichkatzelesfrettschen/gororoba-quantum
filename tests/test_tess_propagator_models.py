@@ -79,6 +79,14 @@ def test_the_record_holds_the_predictions() -> None:
     inside = [x["best_member_px"] for x in edges if x["unit"][3] == -0.9]
     require(limit["ccd4"] > 2.7 and limit["ccd3"] > 2.2, "the failure at the escape limit is gone")
     require(max(inside) < 0.25, "the edge fails inside the limit too")
+    for name, face in record["exploratory"]["inward_limit"].items():
+        worst = [x for x in face["worst"] if x["best_member_px"] > 1]
+        require(len(worst) == round(face["share_above_px"]["1.0"] * face["orbits"]) > 0, f"{name}: rows are missing")
+        require(all(x["unit"][1] == 1 for x in worst), f"{name}: a miss above 1 pixel lies off the eastward edge")
+    require(
+        all(x["orbit_from_center_s19_px"] <= 1 + 1e-6 for x in record["exploratory"]["inward_limit"]["ccd3"]["worst"]),
+        "the limit face counts an orbit that the CCD 3 family does not admit",
+    )
     require(record["ephemeris_arcsec_at_30_au"] < 0.01, "record['ephemeris_arcsec_at_30_au'] < 0.01")
 
 

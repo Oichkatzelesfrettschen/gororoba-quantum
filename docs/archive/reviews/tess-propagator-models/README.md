@@ -7,6 +7,7 @@ Pull request 1552, tier T3, read on 2026-12-30. Each finding was tested against 
 | 1 | agy gemini-4-neon-high, two separate runs | first pushed heads | fix first |
 | 2 | opencode-go/deepseek-v4.1-flash | 39963bb38 | fix first |
 | 2 | vibe mistral-5-0-flash | 39963bb38 | fix first |
+| 3 | Advisor | 7037bf52e | no wrong number; four record items |
 
 | Finding | Disposition |
 |---|---|
@@ -22,6 +23,13 @@ Pull request 1552, tier T3, read on 2026-12-30. Each finding was tested against 
 | Other corners at the inward limit pass 0.5 pixel | Fixed in 99b2c9c2f: a scan of the whole face, which also raised the CCD 3 figure from 2.00 to 2.31 |
 | The load averages of the under-load runs have no key | Fixed in 99b2c9c2f: marked as read by hand |
 | The test of solver agreement was looser than the page | Fixed in 99b2c9c2f: 1e-9 pixel |
+| The test read only the worst rows of the grid, and the limit face had none | Fixed after 7037bf52e: the face is tested; the grid keeps its 12 worst rows, which bound the rest |
+| The exception of the near, eastward edge rested on one line of points | Fixed in 99b2c9c2f: the scan of the face puts every miss above 1 pixel there |
+| T1 has a baseline that no run uses, T2 changes with the reading | Boundary: both said in the table |
+| A profile named in the text is not kept | Boundary: the page says "not retained" |
+| No test runs the n-body path without REBOUND | Boundary: it needs the package; the test then skips by name |
+| Advisor: the coordinate rules of the sample were compared for the distance alone | Checked: offsets and radial limit of blind_s19_ccd3_cross_score.py follow the same formulas |
+| Advisor: the body named two equal runs without saying which | Fixed in the pull request body |
 | Misses of single sample orbits are not kept | Boundary: the summary and the 12 worst are kept; a run gives the rest |
 | Agreement of the solvers beyond the 15 states | Boundary: stated under Limits with the reader's larger values |
 | The integrated Sun drifts by 7.5e-5 au | Boundary: stated under Limits, 0.02 pixel |
