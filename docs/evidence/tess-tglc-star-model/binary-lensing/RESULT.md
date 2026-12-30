@@ -99,3 +99,5 @@ Beaming traces velocity, ellipsoidal modulation traces tides, and proper
 motion anomalies probe sky acceleration. Asteroseismic density plus an
 independent radius constrains mass and compactness. Light deflection
 probes spacetime geometry. None of these TESS checks detects gravitational waves.
+
+See the separate [V541 Cyg timing check](TIMING.md) for a historical forecast.
