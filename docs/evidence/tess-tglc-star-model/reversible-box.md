@@ -207,9 +207,11 @@ readout, routing and decoherence lower both.
 
 The [routing table](../../notes/machine-routing.md#routing-table) sends an exact ideal
 distribution to local exact code. The simulation above is exact, and
-one classical pass answers the same question. A circuit that shares address
-products between the tables uses far fewer gates and 15 qubits. It can pass
-the noise test, and the same row of the table still excludes it.
+one classical pass answers the same question. An
+[exploratory compile](../../archive/reviews/reversible-box/reconciliation.md#exploratory-compile-against-the-retained-heron-snapshot),
+unseeded and outside this record, suggests that a 15-qubit circuit with
+shared address products passes the noise test. The same row of the table
+still excludes it.
 
 ## Beyond this bank
 
@@ -330,7 +332,9 @@ function reference(a,j,width=1) {
   if(I===0) return null;
   return -h.reduce((s,x,k)=>s+(x-avg)*a[k],0)/Math.sqrt(I);
 }
+let banks = 0;
 function simulate(a,expected,report=false,only=null) {
+  banks++;
   assert(a.length===16 && a.every(x=>Number.isInteger(x)&&x>=0&&x<=7));
   assert.equal(a.reduce((s,x)=>s+x),64);
   const loads = [load(a.slice(0,8)),load(a.slice(8))];
@@ -412,5 +416,6 @@ for(let k=0;k<512;k++) {
   for(let i=0;rest;i++) if((i&7)!==j) {bank[i]+=Math.sign(rest); rest-=Math.sign(rest);}
   simulate(bank,bank[j]+bank[j+8]<=3?[j]:[],false,j);
 }
+assert.equal(banks,522);
 console.log("controls pass");
 ~~~
