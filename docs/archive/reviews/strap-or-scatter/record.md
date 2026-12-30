@@ -37,6 +37,16 @@ Not done: other directions of motion and a source planted before the star subtra
 | 2. The new files had not run beside the tests that read the tree | agreed | see "Checks" |
 | 3. The count of mutants was stale, and the times of the runs stood in job logs alone | agreed | taken: recount, and `runs.tsv` |
 
+## Hosted round: Codex, on 877a6644a
+
+| Finding | Check | Disposition |
+|---|---|---|
+| 1. Tied values get an order in the rank correlation, and two constant bins read as alike | reproduced on synthetic bins; the retained tables hold no tie | taken, with a test |
+| 2. A field with a zero offset median stops the scoring | read in the code | taken: the share of the bias is then empty, with a test |
+| 3. A window cut short by the end of the table still gives SS-8 | reproduced | taken: the script stops, with a test |
+
+The retained records replay unchanged after the three changes.
+
 ## Checks
 
 Of the one-line mutants of the verdict clauses and statistics, 46 of 46 fail an unmarked test. The run of the

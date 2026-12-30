@@ -366,7 +366,8 @@ def remedy_verdicts(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
     record: dict[str, Any] = {"remedies": rows, "flux": FLUX, "screen": SCREEN, "passes": passes}
     for name in ("drop", "columns", "mask", "scaled"):
         after = rows[name]
-        after["bias_left"] = sd.rounded(after["offset_median"] / before["offset_median"])
+        bias = before["offset_median"]
+        after["bias_left"] = sd.rounded(after["offset_median"] / bias) if bias else None
         after["snr_kept"] = sd.rounded(after["source_snr"] / before["source_snr"])
     after = rows["columns"]
     if not passes:
@@ -420,8 +421,9 @@ def repeats(ratios: np.ndarray, first: int, last: int) -> dict[str, float | None
 
     Bins some places apart share detector pixels, so the bins of low background give the baseline, which is not zero.
     """
-    ranks = np.argsort(np.argsort(ratios, axis=0), axis=0).astype(float)
-    whole = np.isfinite(ratios).all(axis=0)
+    # Equal values share the mean of their ranks, and a bin of one value has no order to compare.
+    ranks = ((ratios[:, None] > ratios).sum(axis=1) + (ratios[:, None] >= ratios).sum(axis=1)) / 2
+    whole = np.isfinite(ratios).all(axis=0) & (np.ptp(ranks, axis=0) > 0)
     out: dict[str, float | None] = {}
     for apart in (1, 2, 4, 8):
         pairs = [k for k in range(first, min(last, len(whole)) - apart) if whole[k] and whole[k + apart]]
@@ -452,7 +454,7 @@ def track_windows(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
 
     r = sd.rounded
     others = ratio[outside & np.isfinite(ratio)]
-    complete = bool(np.isfinite(ratio[window]).all()) and len(others) > 0
+    complete = bool(np.isfinite(ratio[window]).all()) and window.stop <= len(time) and len(others) > 0
     require(complete, "a bin after the gap, or every other, has no ratio")
     low, usual = float(ratio[window].min()), float(np.median(others))
     ratios = amplitude / np.sqrt(variance)

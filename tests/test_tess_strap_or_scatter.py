@@ -255,6 +255,27 @@ def test_bins_are_compared_by_their_distance_where_every_track_has_a_fit(study: 
     equal(study.repeats(gap, 0, 3), {"1": None, "2": 1.0, "4": None, "8": None})
 
 
+def test_tied_and_constant_bins_carry_no_invented_order(study: ModuleType) -> None:
+    constant = np.zeros((84, 3))
+    equal(study.repeats(constant, 0, 3), {"1": None, "2": None, "4": None, "8": None})
+    halves = np.stack([np.arange(84) >= 42, np.arange(84) % 42 >= 21], axis=1).astype(float)
+    equal(study.repeats(halves, 0, 2)["1"], 0.0)
+
+
+def test_a_field_without_a_bias_keeps_its_other_scores(study: ModuleType) -> None:
+    tables, time = tables_of({}, uneven=0.0)
+    got = study.remedy_verdicts(tables, time)
+    equal((got["RM-1"], got["remedies"]["drop"]["bias_left"]), ("no test", None))
+    equal(got["remedies"]["none"]["source_snr"] > 0, True)
+
+
+def test_a_short_window_gives_no_verdict(study: ModuleType) -> None:
+    tables, time = noisy(20.0)
+    with pytest.raises(ValueError, match="has no ratio"):
+        study.track_windows(tables[..., :65, :], time[:65])
+    equal(study.track_windows(tables[..., :70, :], time[:70])["SS-8"], "holds")
+
+
 @pytest.mark.parametrize("bins", [slice(60, 61), np.r_[0:60, 70:120]], ids=["a bin after the gap", "every other bin"])
 def test_a_missing_ratio_gives_no_verdict(study: ModuleType, bins: Any) -> None:
     tables, time = noisy(20.0)
