@@ -2,9 +2,12 @@
 
 The predictions are those of PREDICTIONS-bin-error-scaling.md. Every number comes from the retained per-bin amplitudes
 and variances of gls-bins; scaling, scores and spread are those of strap_or_scatter.py, and the segments those of
-bin_order.py. A bin that no offset track holds is dropped, and a track sums the bins it holds. No random draw enters.
+bin_order.py. A bin that no offset track holds is dropped, and a track sums the bins it holds. No verdict uses a random
+draw; the exploratory jackknife calibration takes one QRNG seed.
 
-A source of constant flux F adds F to the amplitude of every bin and leaves the variances, so it adds
+At fixed pixel variance and background, a source of constant flux F adds F to the amplitude of every bin and leaves
+the variances. The photometry estimates both from pixels that the source's wings reach, so this is an approximation for
+a planted source (the exploratory record measures it). Under it the source adds
 F sum(1/var) / sqrt(sum 1/var) = F sqrt(sum 1/var) to the S/N of a track. Over the offset scatter of the S/N this is
 the contrast C = F sqrt(sum 1/var) / scatter, and a ratio of C between two treatments holds neither F nor a planted
 source. The depth of a field is the median of sqrt(sum 1/var) over its 84 offset tracks.
@@ -15,13 +18,19 @@ source. The depth of a field is the median of sqrt(sum 1/var) over its 84 offset
   calibrate [--out JSON | --check JSON]     the F sqrt(sum 1/var) identity against the planted source of
                                             strap-or-scatter/remedies-04.npz
   rescore [--out JSON | --check JSON]       exploratory: forward and reverse track of every gls-gap array
+  explore [--out JSON | --check JSON]       exploratory: the shifted control of ED138 sector 66, the planted-source
+                                            deviation from linearity, and the offset tails of the three test fields
+  jackknife-calibration [--out JSON | --check JSON]
+                                            exploratory: the jackknife standard error on synthetic offset tracks
   --self-test
 """
 
 from __future__ import annotations
 
 import json
+import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from statistics import NormalDist
 from typing import Any
@@ -30,10 +39,13 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parents[2] / "gororoba_quantum"))
 
 import bin_order  # noqa: E402
 import post_gap_fresh_fields as ff  # noqa: E402
 import strap_or_scatter as so  # noqa: E402
+
+import parallel  # noqa: E402
 
 BINS = HERE / "gls-bins"
 TESTED = ("tno2-73-gls-gap", "ed138-39-gls-gap", "ed138-66-gls-gap")
@@ -46,6 +58,12 @@ SIDES = (slice(1, 43), slice(43, 85))
 BLOCK = 12
 # A log contrast ratio within TIE jackknife standard errors of zero is a tie.
 TIE = 2.0
+CALLS = ("best", "tie", "loses")
+# docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json, index 3.
+CALIBRATION_SEED = 50002
+TRIALS = 400
+# Correlation of adjacent offset tracks and the loud windows of the synthetic offset tracks.
+SCENARIOS: tuple[tuple[float, tuple[int, ...]], ...] = ((0.0, ()), (0.6, ()), (0.6, (20, 60)), (0.85, (20, 60)))
 
 
 def require(condition: bool, message: str) -> None:
@@ -63,6 +81,8 @@ def held_tables(amplitude: np.ndarray, variance: np.ndarray, time: np.ndarray) -
     A bin without a finite amplitude and a positive variance is NaN, and a bin that no offset track holds is dropped.
     """
     require(amplitude.shape[0] == 86 and amplitude.shape == variance.shape, "expected 86 tracks")
+    require(time.shape == amplitude.shape[1:], "the bin times do not match the bins")
+    require(bool(np.isfinite(time).all() and (np.diff(time) > 0).all()), "the bin times do not increase")
     good = np.isfinite(amplitude) & np.isfinite(variance) & (variance > 0)
     held = good[OFFSETS].any(axis=0)
     pair = np.stack([np.where(good, amplitude, np.nan), np.where(good, variance, np.nan)], axis=-1).astype(float)
@@ -106,10 +126,11 @@ def apply(tables: np.ndarray, factors: list[tuple[Any, np.ndarray]], shift: int)
     return out
 
 
-def treated(tables: np.ndarray, time: np.ndarray) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+def treated(tables: np.ndarray, time: np.ndarray, shift: int | None = None) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Per treatment, the (track, bin, 2) table and the bins it keeps.
 
-    "shifted" is the control: the ratios of "scaled" moved by half the held bins of the sector, circularly.
+    "shifted" is the control: the ratios of "scaled" moved by half the held bins of the sector, circularly. SHIFT moves
+    them by another number of bins for the exploratory record.
     """
     plain, every = tables[:, 0, 0], np.ones(len(time), bool)
     factors = side_factors(tables)
@@ -122,7 +143,7 @@ def treated(tables: np.ndarray, time: np.ndarray) -> dict[str, tuple[np.ndarray,
         "none": (plain, every),
         "drop": (plain, after_gaps(time)),
         "scaled": (ratios, every),
-        "shifted": (apply(tables, factors, len(time) // 2), every),
+        "shifted": (apply(tables, factors, len(time) // 2 if shift is None else shift), every),
     }
 
 
@@ -132,10 +153,12 @@ def depth(table: np.ndarray, keep: np.ndarray) -> np.ndarray:
     return np.asarray(np.sqrt(np.where(held, 1 / np.where(held, table[..., 1], 1.0), 0.0).sum(axis=-1)))
 
 
-def statistics(table: np.ndarray, keep: np.ndarray, tracks: np.ndarray) -> dict[str, float]:
+def statistics(
+    table: np.ndarray, keep: np.ndarray, tracks: np.ndarray, spread: Callable[[np.ndarray], Any] = so.spread
+) -> dict[str, float]:
     """Offset median, offset scatter, depth and contrast over the given offset tracks."""
     snr = so.score(table[tracks, :, 0], table[tracks, :, 1], keep)[0]
-    scatter, deep = float(so.spread(snr)), float(np.median(depth(table[tracks], keep)))
+    scatter, deep = float(spread(snr)), float(np.median(depth(table[tracks], keep)))
     require(scatter > 0 and deep > 0, "the offset tracks have no spread or no weight")
     return {
         "offset_median": float(np.median(snr)),
@@ -145,15 +168,28 @@ def statistics(table: np.ndarray, keep: np.ndarray, tracks: np.ndarray) -> dict[
     }
 
 
-def measured(tables: np.ndarray, time: np.ndarray, tracks: np.ndarray) -> dict[str, dict[str, float]]:
-    return {name: statistics(table, keep, tracks) for name, (table, keep) in treated(tables, time).items()}
+def measured(
+    tables: np.ndarray,
+    time: np.ndarray,
+    tracks: np.ndarray,
+    spread: Callable[[np.ndarray], Any] = so.spread,
+    shift: int | None = None,
+) -> dict[str, dict[str, float]]:
+    return {
+        name: statistics(table, keep, tracks, spread) for name, (table, keep) in treated(tables, time, shift).items()
+    }
 
 
 def log_ratios(rows: dict[str, dict[str, float]]) -> np.ndarray:
     return np.array([np.log(rows[a]["contrast"] / rows[b]["contrast"]) for a, b in RATIOS])
 
 
-def jackknife(tables: np.ndarray, time: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def jackknife(
+    tables: np.ndarray,
+    time: np.ndarray,
+    spread: Callable[[np.ndarray], Any] = so.spread,
+    shift: int | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
     """Log contrast ratios with each block of BLOCK adjacent offset tracks left out, and their standard errors.
 
     The block leaves the whole computation: the ratios of its side are recomputed without it. The fourth block holds
@@ -165,13 +201,15 @@ def jackknife(tables: np.ndarray, time: np.ndarray) -> tuple[np.ndarray, np.ndar
     for block in blocks:
         fewer = tables.copy()
         fewer[block] = np.nan
-        replicates.append(log_ratios(measured(fewer, time, np.setdiff1d(offsets, block))))
+        replicates.append(log_ratios(measured(fewer, time, np.setdiff1d(offsets, block), spread, shift)))
     values = np.array(replicates)
     count = len(blocks)
     return values, np.sqrt((count - 1) / count * ((values - values.mean(axis=0)) ** 2).sum(axis=0))
 
 
 def against(log_ratio: float, error: float) -> str:
+    require(math.isfinite(log_ratio) and math.isfinite(error), "a log ratio or its error is not finite")
+    require(error > 0 or log_ratio == 0, "a log ratio away from zero has no error")
     if log_ratio > TIE * error:
         return "wins"
     return "loses" if log_ratio < -TIE * error else "tie"
@@ -189,7 +227,8 @@ def field_verdict(logs: dict[str, float], errors: dict[str, float]) -> str:
 
 
 def overall_verdict(fields: dict[str, str]) -> str:
-    require(len(fields) == len(TESTED), "a test field has no verdict")
+    require(set(fields) == set(TESTED), "a test field has no verdict")
+    require(set(fields.values()) <= set(CALLS), "a field verdict is unknown")
     if "loses" in fields.values():
         return "refuted"
     return "holds" if sum(v == "best" for v in fields.values()) >= 2 else "undecided"
@@ -286,6 +325,191 @@ def rescore() -> dict[str, Any]:
     return out
 
 
+def sample_spread(values: np.ndarray) -> float:
+    return float(np.std(values, ddof=1))
+
+
+def control(name: str) -> dict[str, Any]:
+    """Exploratory: where the factors of "scaled" land under the shifted control, and what each shift does."""
+    tables, time = load(name)
+    half, gap = len(time) // 2, bin_order.segments(time)[1][0]
+    window = slice(gap, gap + 15)
+    factors = [(tracks, np.nan_to_num(f, nan=1.0)) for tracks, f in side_factors(tables)]
+
+    def contrast(table: np.ndarray) -> dict[str, float]:
+        row = statistics(table, np.ones(len(time), bool), np.arange(1, 85))
+        return {"offset_scatter": rounded(row["offset_scatter"]), "contrast": rounded(row["contrast"])}
+
+    none = statistics(tables[:, 0, 0], np.ones(len(time), bool), np.arange(1, 85))["contrast"]
+    swept = {s: contrast(apply(tables, factors, s)) for s in range(1, len(time))}
+    scatters = np.array([row["offset_scatter"] for row in swept.values()])
+    at = swept[half]["offset_scatter"]
+    zeroed = {}
+    for stop in (gap + 10, gap + 15):
+        moved = [(tracks, np.roll(f, half)) for tracks, f in factors]
+        for _, f in moved:
+            f[gap:stop] = 1.0
+        table = apply(tables, moved, 0)
+        over = statistics(table, np.ones(len(time), bool), np.arange(1, 85))["contrast"] / none
+        zeroed[f"bins {gap} to {stop - 1}"] = contrast(table) | {"contrast_over_none": rounded(over)}
+    quarters = {}
+    for shift in (len(time) // 4, len(time) - len(time) // 4):
+        rows = measured(tables, time, np.arange(1, 85), shift=shift)
+        _, errors = jackknife(tables, time, shift=shift)
+        k = RATIOS.index(("scaled", "shifted"))
+        value = float(log_ratios(rows)[k])
+        quarters[str(shift)] = {
+            "offset_scatter": rounded(rows["shifted"]["offset_scatter"]),
+            "log_scaled_over_shifted": rounded(value),
+            "standard_error": rounded(errors[k]),
+            "call": against(value, float(errors[k])),
+        }
+    return {
+        "shift_bins": half,
+        "window_bins": [gap, gap + 14],
+        "square_root_factor_per_group": [
+            {
+                "true": [rounded(math.sqrt(v)) for v in f[window]],
+                "moved": [rounded(math.sqrt(v)) for v in np.roll(f, half)[window]],
+            }
+            for _, f in factors
+        ],
+        "all_shifts": {
+            "count": len(swept),
+            "median_offset_scatter": rounded(float(np.median(scatters))),
+            "median_contrast_over_none": rounded(float(np.median([row["contrast"] for row in swept.values()])) / none),
+            "shifts_at_or_below_the_control": [s for s, row in swept.items() if row["offset_scatter"] <= at],
+        },
+        "shifts": {str(s): row for s, row in swept.items()},
+        "control_with_factors_removed": zeroed,
+        "quarter_shifts": quarters,
+    }
+
+
+def linearity(path: Path) -> dict[str, Any]:
+    """Exploratory: how far the planted source of remedies-04.npz departs from amplitude + F at fixed variance."""
+    with np.load(path) as data:
+        remedies, time = data["tables"], data["time"]
+    (bare, _), (planted, _) = (held_tables(remedies[:, 0, s, :, 0], remedies[:, 0, s, :, 1], time) for s in (0, 1))
+    a, b = bare[1:85, 0, 0], planted[1:85, 0, 0]
+    both = np.isfinite(a).all(axis=-1) & np.isfinite(b).all(axis=-1)
+    change = np.abs(b[..., 1][both] / a[..., 1][both] - 1)
+    miss = b[..., 0][both] - a[..., 0][both] - so.FLUX
+    factor = [
+        float(np.nanmax(np.abs(q / p - 1)))
+        for (_, p), (_, q) in zip(side_factors(bare), side_factors(planted), strict=True)
+    ]
+    return {
+        "flux": so.FLUX,
+        "offset_bins": int(both.sum()),
+        "offset_bins_with_another_variance": int((change != 0).sum()),
+        "largest_relative_variance_change": rounded(float(change.max())),
+        "offset_bins_off_by_over_0.01": int((np.abs(miss) > 0.01).sum()),
+        "largest_amplitude_error": rounded(float(miss[np.argmax(np.abs(miss))])),
+        "largest_relative_change_of_a_scaling_factor": rounded(max(factor)),
+    }
+
+
+def tails(name: str) -> dict[str, Any]:
+    """Exploratory: tails of the offset S/N, and the contrast ratios with the standard deviation as the scatter."""
+    tables, time = load(name)
+    offsets = np.arange(1, 85)
+    shape = {}
+    for treatment, (table, keep) in treated(tables, time).items():
+        snr = so.score(table[offsets, :, 0], table[offsets, :, 1], keep)[0]
+        centered = snr - snr.mean()
+        lags = {}
+        for lag in (1, 4):
+            pairs = [(snr[side][:-lag], snr[side][lag:]) for side in (slice(0, 42), slice(42, 84))]
+            first, second = (np.concatenate(part) for part in zip(*pairs, strict=True))
+            lags[str(lag)] = rounded(float(np.corrcoef(first, second)[0, 1]))
+        shape[treatment] = {
+            "kurtosis": rounded(float((centered**4).mean() / (centered**2).mean() ** 2)),
+            "percentile_95_of_absolute_snr_over_scatter": rounded(
+                float(np.percentile(np.abs(snr - np.median(snr)), 95) / so.spread(snr))
+            ),
+            "track_lag_correlation": lags,
+        }
+    scatters = {}
+    for label, spread in (("median_distance", so.spread), ("standard_deviation", sample_spread)):
+        full = log_ratios(measured(tables, time, offsets, spread))
+        replicates, errors = jackknife(tables, time, spread)
+        bias = (len(replicates) - 1) * (replicates.mean(axis=0) - full)
+        scatters[label] = {
+            f"{a}/{b}": {
+                "log": rounded(full[k]),
+                "standard_error": rounded(errors[k]),
+                "jackknife_bias": rounded(bias[k]),
+            }
+            for k, (a, b) in enumerate(RATIOS)
+        }
+    return {"offset_tracks": shape, "ratios": scatters}
+
+
+def explore() -> dict[str, Any]:
+    return {
+        "evidence": "exploratory, made after the verdicts",
+        "control_ed138_66": control("ed138-66-gls-gap"),
+        "linearity_sector_59": linearity(CALIBRATION),
+        "tails": {name: tails(name) for name in TESTED},
+    }
+
+
+def student_two_sided(t: float, degrees: int = 6) -> float:
+    """P(|T| > t) of Student's distribution with six degrees of freedom, in closed form."""
+    require(degrees == 6, "the closed form is that of six degrees of freedom")
+    angle = math.atan(t / math.sqrt(degrees))
+    c = math.cos(angle) ** 2
+    return 1 - math.sin(angle) * (1 + c / 2 + 3 * c**2 / 8)
+
+
+def trial(amplitude: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Log contrast ratios of one synthetic array, their jackknife errors and replicate means."""
+    time = np.r_[np.arange(60) / 8, 20 + np.arange(60) / 8]
+    tables, kept = held_tables(amplitude, np.ones_like(amplitude), time)
+    full = log_ratios(measured(tables, kept, np.arange(1, 85)))
+    replicates, errors = jackknife(tables, kept)
+    return full, errors, replicates.mean(axis=0)
+
+
+def jackknife_calibration() -> dict[str, Any]:
+    """Exploratory: the jackknife error against the spread of the estimate over independent synthetic arrays."""
+    rng = np.random.default_rng(CALIBRATION_SEED)
+    rows = []
+    for rho, loud in SCENARIOS:
+        spreads = np.ones(120)
+        for start in loud:
+            spreads[start : start + 10] = 12.0
+        inputs = []
+        for _ in range(TRIALS):
+            draws = rng.standard_normal((86, 120))
+            for k in range(1, 86):
+                draws[k] = rho * draws[k - 1] + math.sqrt(1 - rho**2) * draws[k]
+            inputs.append(draws * spreads)
+        full, errors, means = (np.array(x) for x in zip(*parallel.ordered_map(trial, inputs), strict=True))
+        ratios = {}
+        for k, (a, b) in enumerate(RATIOS):
+            spread = float(full[:, k].std(ddof=1))
+            away = np.abs(full[:, k] - full[:, k].mean())
+            ratios[f"{a}/{b}"] = {
+                "standard_deviation_of_the_log": rounded(spread),
+                "mean_error_over_standard_deviation": rounded(float(errors[:, k].mean()) / spread),
+                "rate_beyond_two_errors_of_the_mean": rounded(float((away > TIE * errors[:, k]).mean())),
+                "mean_jackknife_bias": rounded(float((6 * (means[:, k] - full[:, k])).mean())),
+            }
+        rows.append({"track_correlation": rho, "loud_from": list(loud), "ratios": ratios})
+    return {
+        "evidence": "exploratory, synthetic",
+        "seed": CALIBRATION_SEED,
+        "trials": TRIALS,
+        "two_sided_rate_beyond_two": {
+            "student_6": rounded(student_two_sided(TIE)),
+            "normal": rounded(math.erfc(TIE / math.sqrt(2))),
+        },
+        "scenarios": rows,
+    }
+
+
 def noise(tracks: int, bins: int) -> np.ndarray:
     """Normal deviates from a Weyl sequence in the square of the track number."""
     k, n = np.arange(1, tracks + 1)[:, None], np.arange(1, bins + 1)[None, :]
@@ -373,6 +597,10 @@ def main() -> None:
         ff.emit(calibration(CALIBRATION), tail)
     elif command == "rescore" and usage:
         ff.emit(rescore(), tail)
+    elif command == "explore" and usage:
+        ff.emit(explore(), tail)
+    elif command == "jackknife-calibration" and usage:
+        ff.emit(jackknife_calibration(), tail)
     else:
         raise SystemExit(__doc__)
 

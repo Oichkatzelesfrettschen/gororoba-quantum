@@ -1,9 +1,11 @@
 # Results: scaling is not shown to stay the best outside the CCD that chose it
 
 Scored against [PREDICTIONS-bin-error-scaling.md](PREDICTIONS-bin-error-scaling.md), committed with
-[bin_error_scaling.py](bin_error_scaling.py) at 3263af82e (2026-12-30T18:20:21Z) and pushed before the run, which
-started at 18:20:38Z. Records: [bin-error-scaling/](bin-error-scaling/). Evidence class: measured on retained arrays,
-scored against a committed prediction; the last section is exploratory.
+[bin_error_scaling.py](bin_error_scaling.py) at 3263af82e (2026-12-30T18:20:21Z); the records follow in a later commit.
+Records: [bin-error-scaling/](bin-error-scaling/). Evidence class: measured on retained arrays, scored against a
+committed prediction. Every passage marked exploratory was made after the run and carries no verdict. The script has
+since gained input checks and two exploratory commands; the treatments, statistics and verdict rule are unchanged, and
+the records of the run replay byte for byte.
 
 ## Verdict
 
@@ -48,20 +50,92 @@ Log contrast ratios, with their jackknife standard errors:
   its contrast is 0.95 of that of "none": the offset scatter falls to 0.88 and the raised errors cost the source a
   factor of 0.83 in S/N. In sectors 73 and 66 the cost is 0.84 and 0.71 and the scatter falls to 0.56 and 0.43.
 - **The control does not reach scaling in any field**, and it beats it nowhere. Only in sector 73 is the difference
-  two standard errors. In sector 66 the control still cuts the scatter to 0.63, so part of that gain is open to the
-  reading that down-weighting of this size gives it.
-- **The control of sector 66 overlaps the gap in one place the prediction record misses.** The record compares the
-  windows at the start and after the gap. A shift of 68 in 136 bins also moves bins 126 to 135, the sector end, onto
-  58 to 67, nine of which are in the window after the gap. Exploratory, read after the verdicts: the factors moved
-  onto bins 57 to 66 have a median of 1.49 to 1.70 across the three groups of tracks, against 3.66 to 4.48 for the
-  true factors there and 1.33 to 1.39 over all bins. The overlap therefore hands the control little of the true
-  down-weighting of that window.
+  two standard errors.
+- **The registered control of sector 66 is aliased** (exploratory). Its tie counts neither for nor against scaling;
+  the section on that control gives the measurement. The registered verdict stands.
 - **Sector 73 has something to gain despite its low background after the gap.** "drop" leaves its scatter where it was
   and "scaled" cuts it to 0.56. This agrees with the published edge reading, that its excess sits at the sector start.
   The contrast over "none" stays at 1.7 standard errors.
 - **Seven blocks resolve little.** A log ratio needs 0.45 to 0.84 to pass two standard errors in the comparisons with
   "scaled", a contrast ratio of 1.6 to 2.3. The rule of the prediction record reads that as "tie", not as equality.
   The 84 tracks of one field hold few independent readings; more fields, not more resampling, would decide this.
+
+## Exploratory: the shifted control of sector 66
+
+Numbers of this section and the next two come from [bin-error-scaling/explore.json](bin-error-scaling/explore.json).
+
+The prediction record compares only the windows at the start and after the gap. A shift of 68 in 136 bins also puts the
+factors of bins 125 to 135, the sector end, on bins 57 to 67, and those of bins 0 to 3 on bins 68 to 71. Bins 57 to 71
+follow the gap. The square roots of the factors moved there run from 1.08 to 2.64 over the three groups of tracks,
+against 2.83 to 6.36 for the true ones. A factor on the variance divides a bin's weight, so a square root of 1.7
+leaves about a third of the weight.
+
+- Over all 135 nonzero shifts the offset scatter has a median of 4.19, and the contrast over "none" a median of 0.95.
+  The registered shift gives 3.34.
+- The shifts that give 3.34 or less are 1 to 12, 17, 18, 21, 68, 69 and 126 to 135. Apart from 68 and 69, they lie
+  within 21 bins of no shift.
+- With the moved factors set to one on bins 57 to 66, the scatter at shift 68 is 4.49. On bins 57 to 71 it is 4.72,
+  and the contrast over "none" is 0.89.
+- At the quarter shifts, 34 and 102, the log ratio of "scaled" over "shifted" is 0.52 +- 0.18 and 0.75 +- 0.30. These
+  two shifts were chosen after the verdicts.
+
+## Exploratory: what linearity in the flux assumes
+
+The prediction record says that a source of constant flux F "adds F to the amplitude of each bin and leaves its
+variance" and that "the identity is exact for a source of the fit's own kernel". Both hold only at fixed pixel variance
+and background. The photometry estimates both from pixels that the source's wings reach. On the planted source of
+sector 59 (F = 0.91, no remedy, 14280 offset bins):
+
+- every offset bin changes its variance, by at most 2.0 percent;
+- in 521 bins the change of amplitude is more than 0.01 from F, and the largest departure is 3.91;
+- the factors of "scaled" recomputed with the source differ from those without it by up to 113 percent.
+
+The calibration of the prediction record applies the factors of the bare tracks to both, so it does not test that last
+step. Its median of 1.000 over the tracks stands. The contrast is a small-flux statement about the fit at fixed weights,
+not a prediction of the S/N that a source in the pixels reaches.
+
+## Exploratory: the jackknife error on synthetic tracks
+
+[bin-error-scaling/jackknife-calibration.json](bin-error-scaling/jackknife-calibration.json) draws 400 arrays of 86
+tracks and 120 bins per case from one QRNG seed, with normal noise, a first-order autoregression across the tracks and,
+where loud, ten bins of 12 times the scatter. It compares the mean jackknife error with the standard deviation of the
+log ratio over the arrays, for the four ratios.
+
+| Track correlation | Loud windows | Mean error over standard deviation | Rate beyond two errors of the mean |
+|---|---|---|---|
+| 0 | none | 1.56 to 1.92 | 0.007 to 0.030 |
+| 0.6 | none | 1.48 to 2.22 | 0.000 to 0.025 |
+| 0.6 | bins 20 and 60 | 1.18 to 1.31 | 0.040 to 0.065 |
+| 0.85 | bins 20 and 60 | 1.12 to 1.18 | 0.048 to 0.068 |
+
+In these cases the error is too large, by a factor of 1.12 to 2.22. With seven blocks the reference distribution is
+Student's with six degrees of freedom, which lies beyond two errors at a rate of 0.092, against 0.046 for the normal.
+The rule of two errors is therefore not a 0.046 test. The mean jackknife bias of the synthetic log ratios lies within
+0.032 of zero. The model does not match the fields: the offset S/N of neighboring tracks without a remedy correlates at
+0.58 to 0.66 at lag 1 and -0.43 to -0.26 at lag 4 (the prediction record quotes 0.71 to 0.95, from sector 59), and a
+first-order autoregression has no negative correlation. The calibration does not rescore a field.
+
+## Exploratory: offset tails under scaling
+
+hypothesis: "scaled" shortens the tails of the offset S/N, which a scatter built on the median distance from the median
+does not register, and the positive jackknife bias of the registered ratios belongs to that scale.
+
+| Field | Kurtosis, none to scaled | 95th percentile over scatter, none to scaled | Log contrast ratio scaled / none, standard deviation as scatter |
+|---|---|---|---|
+| 2010 WD81 sector 73 | 6.17 to 2.73 | 2.23 to 1.95 | 0.58 +- 0.15 |
+| ED138 sector 39 | 4.53 to 2.78 | 2.58 to 1.95 | 0.16 +- 0.15 |
+| ED138 sector 66 | 2.96 to 2.53 | 1.98 to 1.66 | 0.69 +- 0.17 |
+
+The percentile is that of the distance of the offset S/N from its median. With the standard deviation as the scatter,
+the jackknife bias of the nine comparisons with "scaled" runs from -0.16 to 0.00, against 0.16 to 0.53 with the median
+distance. The errors in the last column are jackknife errors that no synthetic case calibrates, so none is read as a
+win.
+
+Falsifier: on held-out arrays, "scaled" does not lower the kurtosis or the 95th percentile against "none", or its
+contrast with the standard deviation as scatter does not exceed that of "drop" and of the median over all shifts of the
+control. Held-out test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
+committed before either is scored. Other studies of this directory have read both arrays, so they are held out from
+this statistic only.
 
 ## Exploratory: forward and reverse tracks of every gls-gap array
 
@@ -86,11 +160,13 @@ contrast above is the statistic that carries the verdict.
 ## Limits
 
 - Three fields, two bodies, one instrument. The offset tracks overlap in pixels.
-- The contrast is that of a source of the fit's own kernel with constant flux. It does not meet the star model.
+- The contrast is that of a source of the fit's own kernel with constant flux, at fixed pixel variance and background.
+  It does not meet the star model.
 - Blocks of 12 are not all adjacent: the fourth straddles the forward track.
 - In all nine comparisons with "scaled", the mean of the seven replicates lies 0.03 to 0.09 above the full-sample
   log ratio, a jackknife bias estimate of 6 times that, 0.16 to 0.53, toward a smaller ratio. The record applies no
-  bias correction, and the point estimates that favor scaling carry that doubt.
+  bias correction. The synthetic cases show no such bias, and with the standard deviation as scatter the estimate on the
+  three fields is -0.16 to 0.00 (exploratory, above).
 - The records were computed with Python 3.14.7 and NumPy 2.5.4 on an AMD Ryzen 5 5600X3D. No other processor has
   replayed them.
 - The rule was fixed before the run; no threshold moved after it.
@@ -105,4 +181,6 @@ R=bin-error-scaling
 for F in tno2-73-gls-gap ed138-39-gls-gap ed138-66-gls-gap; do "$PYTHON" -B bin_error_scaling.py field $F --check $R/$F.json; done
 "$PYTHON" -B bin_error_scaling.py overall $R --check $R/overall.json
 "$PYTHON" -B bin_error_scaling.py rescore --check $R/rescore.json
+"$PYTHON" -B bin_error_scaling.py explore --check $R/explore.json
+"$PYTHON" -B bin_error_scaling.py jackknife-calibration --check $R/jackknife-calibration.json
 ```
