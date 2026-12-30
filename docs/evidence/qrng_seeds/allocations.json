@@ -2020,6 +2020,13 @@
   },
   {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
+   "name": "S45_NULL_TRACK_SEED",
+   "value": 17310,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 4
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
    "name": "NOISE_SEED",
    "value": 47287,
    "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
@@ -5154,13 +5161,6 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 3,
    "reason": "orbits between the members of the real sector 20 family"
-  },
-  {
-   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-second-sector.md",
-   "value": 17310,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
-   "index": 4,
-   "reason": "null paths of the search of sector 45 camera 1 CCD 3"
   },
   {
    "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-map-null/rate.json",

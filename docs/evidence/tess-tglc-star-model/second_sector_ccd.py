@@ -46,8 +46,6 @@ SECTOR, CAMERA, CCD = 45, 1, 3
 SPAN = ("2021-11-04", "2021-12-05")
 EVIDENCE = HERE / "sector-45"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
-# Index 4 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json: the null tracks of this CCD.
-NULL_TRACK_SEED = 17310
 # Horizons name and the first row of the 140 row band that holds the whole path of the body.
 BODIES = {
     "84922 (2003 VS2)": ("84922;", 1174),
@@ -372,7 +370,7 @@ def score_cmd(out: Path, names: list[str]) -> None:
                 sky,
                 (out, SECTOR),
                 grids[1],
-                NULL_TRACK_SEED,
+                ccd.S45_NULL_TRACK_SEED,
             ),
         }
         path.write_text(json.dumps(done, indent=1) + "\n")
