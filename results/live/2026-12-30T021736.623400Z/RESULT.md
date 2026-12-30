@@ -48,6 +48,8 @@ Turns in rad, less the turn at rest; the errors are those of the shots. At 109-1
 
 **Next check.** An X pulse in the middle of each wait takes off any phase that the wait itself adds and leaves that of the gates; two cz with a barrier alone and with
 16, 70 and 310 dt between them read the overlap. That is about 28 circuits for both couplers at once, and needs a case and an approval of its own.
+*Corrected the same day:* one pulse in each wait turns the sign of every second gate and takes off the gates too, and does not balance a shift that fades. The
+[next case](../2026-12-30T213302.027496Z/CASE.md) puts a pulse and its inverse at the two ends of each wait instead.
 
 ## Two jobs, five hours apart
 

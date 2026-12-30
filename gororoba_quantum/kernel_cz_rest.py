@@ -166,7 +166,9 @@ def design() -> tuple[QuantumCircuit, ...]:
     """The design in sending order: one random order, then the same reversed, each beside its two readout circuits."""
     sets = [(kind, bit, n, rest, axis) for kind, bit, n, rest, axes in rows() for axis in axes]
     order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(sets))
-    there, back = ([probe(*sets[n], copy) for n in o] for copy, o in zip(PASSES, (order, order[::-1]), strict=True))
+    there, back = (
+        [probe(*sets[int(n)], copy) for n in o] for copy, o in zip(PASSES, (order, order[::-1]), strict=True)
+    )
     return (base.readout(0, 0), base.readout(1, 0), *there, *back, base.readout(1, 1), base.readout(0, 1))
 
 
