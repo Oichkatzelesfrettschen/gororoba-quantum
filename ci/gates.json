@@ -10088,17 +10088,17 @@
     {
       "cmd": "\"$PYTHON\" verify.py",
       "cwd": "gororoba_quantum",
-      "reason": "needs the gororoba-open checkout that ci/open_gororoba.fetch-pin names and ci/fetch_open_gororoba.sh fetches; no workflow runs it"
+      "reason": "needs the gororoba-open checkout that ci/open_gororoba.fetch-pin names and ci/fetch_open_gororoba.sh fetches, and the gororoba-math checkout that ci/gororoba_math.pin names; no workflow runs it"
     },
     {
       "cmd": "ROCQ=\"${ROCQ:-rocq}\" sh docs/evidence/c881_exhaustive/replay_rocq.sh",
       "cwd": ".",
-      "reason": "runs on demand through ci/replay_quantum_bundles.sh of gororoba-math under the toolchain its toolchain.txt records; no workflow runs it"
+      "reason": "runs on demand through ci/replay_quantum_bundles.sh of gororoba-math under the toolchain its toolchain.txt records, with GOROROBA_ROOT naming a gororoba-open commit that holds the files its source_hashes.sha256 lists, such as b734f6322bd6e6b9f7c9b198b2e0e31b550224bb; no workflow runs it"
     },
     {
       "cmd": "GOROROBA_ROOT=\"$GOROROBA_ROOT\" sh docs/evidence/stiefel_witness/replay_rocq.sh",
       "cwd": ".",
-      "reason": "runs on demand through ci/replay_quantum_bundles.sh of gororoba-math with GOROROBA_ROOT naming a gororoba-open checkout; no workflow runs it"
+      "reason": "runs on demand through ci/replay_quantum_bundles.sh of gororoba-math with GOROROBA_ROOT naming a gororoba-open commit that holds the files its source_hashes.sha256 lists, such as b734f6322bd6e6b9f7c9b198b2e0e31b550224bb; no workflow runs it"
     },
     {
       "cmd": "\"$SAGE_PYTHON\" docs/evidence/cd-star-lattice/external/nauty_replay.py > docs/evidence/cd-star-lattice/external/nauty_replay.txt",
