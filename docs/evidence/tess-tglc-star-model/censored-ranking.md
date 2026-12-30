@@ -20,3 +20,7 @@ The following tests concern constructed surveys and artificial transits.
 Use disjoint survey, calibration and test identities. Each search takes the
 maximum over eight phases at one fixed period. Retain failures. No adjustment
 on test labels and no inference of occurrence in real stars.
+
+Before running the additional crowding test, predict that a comparison
+aperture receiving 75 percent of the target dip will lower recovery at the
+clean whitening threshold. This arm deliberately violates the noise model.
