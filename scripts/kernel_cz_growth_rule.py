@@ -7,20 +7,27 @@ reading holds if it holds in both. The verdict is the first that applies:
   void       the planted angle comes back more than TOLERANCE off, a qubit of the star reads a prepared bit right in
              less than ASSIGNED of the shots, or in a circuit the neighbor reads as prepared in fewer than LEAST_KEPT of
              the shots;
+  end        a wait between the last cz and the reading pulse changes the turn by one amount of at least LEAST_TAIL,
+             after one cz at every wait and after seven: it belongs to the pulse behind the gate, or to a ringing of
+             each
+             gate that ends within 33 dt;
   swings     after one cz the center turns on by at least LEAST_TAIL while it waits, and comes back by as much: an
              exchange with something outside the qubit;
-  fades      it turns on by as much and stays: a shift of the frequency that outlasts the gate;
+  fades      it turns on by as much and does not come back in the waits read: a shift of the frequency that outlasts the
+             gate, or an exchange that is slow or falls on the waits;
   equal      one turn about z, repeated, fits x, y and z of the whole row: chi squared at most MOST_CHI2;
   one gate   one rotation about any axis, repeated, fits them;
   void       a mean along x and y is shorter than LEAST_LENGTH, so that a turn has no value;
-  uneven     T(n) follows no law b n + a (1 - k^n), one turn of every gate and one that dies away: chi squared above
-             MOST_UNEVEN, in either state;
-  start      after a wait of 310 dt before the first of 7 cz they turn by at least LEAST_TAIL more or less than T(7), in
-             both states: the effect belongs to the pulse before the first gate;
+  uneven     T(n) follows no law b n + a (1 - k^n), one turn of every gate and one that dies away at one rate: chi
+             squared above MOST_UNEVEN, in either state;
+  start      after a wait of 310 or of 2170 dt before the first of 7 cz they turn by at least LEAST_TAIL more or less
+             than T(7), in both states: the effect belongs to the pulse before the first gate;
   recovers   with a wait of 310 dt behind each gate, 7 cz turn at least HALF of the way from T(7) to 7 T(1);
   lasts      they turn at most FIFTH of that way;
   open       else, where the two states differ, where T(7) and 7 T(1) lie closer than LEAST_WAY, or where a whole turn
              more or less gives a second share between -0.3 and 1.3.
+
+An earlier verdict can stand before a later one that also holds; "signs" lists all that hold in both states.
 
 The part of T that comes once, (4 T(4) - T(16))/3 up to 2 pi/3, is reported beside it: 0.59 and 0.38 on 2026-12-29.
 
@@ -103,7 +110,10 @@ def plane(counts: dict[str, Array], kind: str, bit: int, repeats: int, rest: int
     # An ideal cz with the other qubit in 1 is a Z on this one, half a turn that belongs to the gate.
     ideal = -1 if bit and repeats % 2 and kind not in ("wait", "outer") else 1
     point = ideal * complex(x[0], y[0])
-    return point, 1 / (max(abs(point), 1e-9) * math.sqrt(0.9 * family.SHOTS))
+    laws = [counts[family.name_of(kind, bit, repeats, rest, axis)] for axis in "xy"]
+    prepared = INDEX >> (0 if kind == "partner" else family.TARGET) & 1 == bit
+    kept = max(min(float(law[prepared].sum()) for law in laws), 1.0)
+    return point, 1 / (max(abs(point), 1e-9) * math.sqrt(0.9 * kept))
 
 
 def angle(point: complex, zero: complex, near: float = 0.0) -> float:
@@ -267,8 +277,15 @@ def state(counts: dict[str, Array], bit: int, cz_dt: int) -> dict[str, Any]:
     for rest, point in zip(family.TAILS, tails, strict=True):
         turn = angle(point[0] * np.exp(-1j * (row[1] + rest_of(cz_dt + rest))), zero[0], turn)
         tail[str(rest)] = round(turn, 4)
-    slow = rest_of(family.LEAD + family.GAPPED * cz_dt)
-    lead = angle(plane(counts, "lead", bit, family.GAPPED, family.LEAD)[0], zero[0], row[family.GAPPED] + slow) - slow
+    slow = rest_of(family.GAPPED * cz_dt + family.TRAIL)
+    behind = (
+        angle(plane(counts, "after", bit, family.GAPPED, family.TRAIL)[0], zero[0], row[family.GAPPED] + slow) - slow
+    )
+    waited = {}
+    for rest in family.LEADS:
+        slow = rest_of(rest + family.GAPPED * cz_dt)
+        lead = angle(plane(counts, "lead", bit, family.GAPPED, rest)[0], zero[0], row[family.GAPPED] + slow) - slow
+        waited[str(rest)] = round(lead - row[family.GAPPED], 4)
     beside = {}
     for n in (4, MANY):
         turn = angle(plane(counts, "busy", bit, n)[0], zero[0], row[n] + rest_of(n * cz_dt)) - rest_of(n * cz_dt)
@@ -285,7 +302,8 @@ def state(counts: dict[str, Array], bit: int, cz_dt: int) -> dict[str, Any]:
         "uneven": unevenness(row, points[4][1]),
         "tail_after_one_gate": tail,
         "after_one_gate": tail_of(list(tail.values())),
-        "wait_before_adds": round(lead - row[family.GAPPED], 4),
+        "wait_behind_adds": round(behind - row[family.GAPPED], 4),
+        "wait_before_adds": waited,
         "busy_adds": beside,
         "outer_alone": round(outer, 4),
         "offset_khz": round(short / (2 * math.pi * family.WAITS[0] * first_rule.DT * 1e3), 1),
@@ -333,6 +351,38 @@ def site(counts: dict[str, Array], layout: list[int]) -> dict[str, Any]:
     }
 
 
+def agree(values: list[float]) -> bool:
+    """Whether every value reaches LEAST_TAIL with one sign."""
+    return min(values) >= LEAST_TAIL or max(values) <= -LEAST_TAIL
+
+
+def starts_with_the_pulse(states: list[dict[str, Any]]) -> bool:
+    return any(agree([s["wait_before_adds"][str(rest)] for s in states]) for rest in family.LEADS)
+
+
+def ends_with_the_pulse(states: list[dict[str, Any]]) -> bool:
+    """Whether a wait behind the last cz adds the same after one cz, however long, as after seven."""
+    added = [[*s["tail_after_one_gate"].values(), s["wait_behind_adds"]] for s in states]
+    return agree([v for one in added for v in one]) and all(max(one) - min(one) < LEAST_TAIL for one in added)
+
+
+def beside(subject: dict[str, Any]) -> list[str]:
+    """The conditions that hold in both states, whichever of them gives the verdict."""
+    states = list(subject["neighbor_in"].values())
+    if any(s["turn_by_count"] is None for s in states):
+        return []
+    shares = [s["gap"][str(family.GAPS[-1])]["share_of_the_way"] for s in states]
+    signs = {
+        "a wait behind the last gate counts": agree([s["wait_behind_adds"] for s in states]),
+        "turns on after one gate": all(s["after_one_gate"] != "still" for s in states),
+        "one turn about z fits": all(s["one_gate"]["chi2_about_z"] <= MOST_CHI2 for s in states),
+        "a wait before the first gate counts": starts_with_the_pulse(states),
+        "rested gates turn like first ones": None not in shares and min(shares) >= HALF,
+        "rested gates turn like late ones": None not in shares and max(shares) <= FIFTH,
+    }
+    return [name for name, holds in signs.items() if holds]
+
+
 def verdict(subject: dict[str, Any]) -> str:
     states = list(subject["neighbor_in"].values())
     if abs(subject["planted_off"]) > TOLERANCE or subject["least_assignment"] < ASSIGNED:
@@ -340,6 +390,10 @@ def verdict(subject: dict[str, Any]) -> str:
     if subject["least_kept"] < LEAST_KEPT:
         return "void"
     tails = {s.get("after_one_gate") for s in states}
+    if None not in tails and ends_with_the_pulse(states):
+        return "end"
+    if tails == {"fades"} and not agree([max(s["tail_after_one_gate"].values(), key=abs) for s in states]):
+        return "open"
     if tails in ({"swings"}, {"fades"}):
         return str(*tails)
     if tails & {"swings", "fades"}:
@@ -354,7 +408,7 @@ def verdict(subject: dict[str, Any]) -> str:
         return "open"
     if any(s["uneven"]["chi2"] > MOST_UNEVEN for s in states):
         return "uneven"
-    if min(abs(s["wait_before_adds"]) for s in states) >= LEAST_TAIL:
+    if starts_with_the_pulse(states):
         return "start"
     shares = [s["gap"][str(family.GAPS[-1])]["share_of_the_way"] for s in states]
     if None in shares:
@@ -380,7 +434,7 @@ def analyze(run: Path) -> dict[str, Any]:
         "schema": "kernel-cz-growth-v1",
         "run": run.name,
         "collect_sha256": hashlib.sha256(data).hexdigest(),
-        "sites": sites,
+        "sites": [{**s, "signs": beside(s), "verdict": verdict(s)} for s in sites],
         "verdict": verdict(sites[0]),
     }
 
@@ -394,7 +448,11 @@ class Fault(NamedTuple):
     shift: tuple[float, float] = (0.0, 1.0)  # rad per dt that the first gate starts, and the dt of its fading by 1/e
     tipped: float = 0.0  # z of the center at the start
     swing: tuple[float, float] = (0.0, 1.0)  # rad and period in dt of a turn to and fro that the first gate starts
-    start: float = 0.0  # rad at the first gate from the pulse before it, faded in 100 dt
+    start: tuple[float, float] = (
+        0.0,
+        100.0,
+    )  # rad at the first gate from the pulse before it, and dt in which it fades
+    end: float = 0.0  # rad where the reading pulse follows the last cz at once
     scale: float = 1.0  # of the planted angle
 
 
@@ -407,7 +465,7 @@ def drawn(fault: Fault, cz_dt: int, draws: np.random.Generator) -> dict[str, Arr
         """values: the chance of 1 by wire; the others stand in 0."""
         law = np.ones(len(INDEX))
         for wire in range(family.WIRES):
-            one = values.get(wire, 0.0) * 0.98 + 0.01
+            one = values.get(wire, 0.0) * 0.97 + 0.01
             law = law * np.where(INDEX >> wire & 1, one, 1 - one)
         return np.asarray(law / law.sum())
 
@@ -429,9 +487,10 @@ def drawn(fault: Fault, cz_dt: int, draws: np.random.Generator) -> dict[str, Arr
         before = rest if kind == "lead" else 0
         vector = Rotation.from_rotvec([0, 0, fault.rate * before]).apply(vector)
         for gate in range(0 if kind in ("outer", "partner", *family.LEGS) else repeats):
-            time = cz_dt + (rest if kind in ("gap", "after") else 0)
+            time = cz_dt + (rest if kind == "gap" or (kind == "after" and gate == repeats - 1) else 0)
             turn = fault.extra * rested + fault.rate * time + faded(clock, clock + time)
-            turn += fault.start * math.exp(-before / 100) if gate == 0 else 0.0
+            turn += fault.start[0] * math.exp(-before / fault.start[1]) if gate == 0 else 0.0
+            turn += fault.end if gate == repeats - 1 and kind not in ("gap", "after") else 0.0
             clock += time
             ideal = np.array([-1, -1, 1]) if bit else 1  # an ideal cz with the neighbor in 1
             vector = Rotation.from_rotvec([0, 0, turn]).apply(step.apply(ideal * vector))
@@ -455,7 +514,10 @@ KHZ = 2 * math.pi * 1e3 * first_rule.DT
 CASES = {
     "a swing of 0.3 rad in 2400 dt": Fault(each=(0, 0, 0.077), swing=(0.3, 2400)),
     "a swing of 0.3 rad in 60 dt": Fault(each=(0, 0, 0.077), swing=(0.3, 60)),
-    "the pulse before the first gate adds 0.5": Fault(each=(0, 0, 0.04), start=0.5),
+    "the pulse before the first gate adds 0.5": Fault(each=(0, 0, 0.04), start=(0.5, 100)),
+    "the pulse before the first gate adds 0.5, faded in 1000 dt": Fault(each=(0, 0, 0.04), start=(0.5, 1000)),
+    "the pulse behind the last gate adds 0.5": Fault(each=(0, 0, 0.04), end=0.5),
+    "a swing of 0.3 rad in 20 dt": Fault(each=(0, 0, 0.077), swing=(0.3, 20)),
     "a shift of 0.6 rad in all, faded in 10 dt": Fault(each=(0, 0, 0.04), shift=(0.06, 10)),
     "equal angles of 0.08, the start tipped by 0.1": Fault(each=(0, 0, 0.08), tipped=0.1),
     "equal angles of 2.0": Fault(each=(0, 0, 2.0)),
