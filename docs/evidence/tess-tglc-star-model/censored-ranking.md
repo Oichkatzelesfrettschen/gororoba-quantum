@@ -575,16 +575,19 @@ and are not refitted.
   transfer to another noise law or to real sky.
 
 Run the third block from the root with PYTHON set. It first reproduces the three
-unscrambled values as its known-good check.
+unscrambled values as its known-good check. The panels map through `parallel.py` in seed order. A block read from
+standard input runs on one worker, since a worker process cannot import it.
 
 ~~~sh
 export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 GOROROBA_WORKERS=1
+export PYTHONPATH="$PWD/gororoba_quantum${PYTHONPATH:+:$PYTHONPATH}"
 awk '/^~~~python/{n++;next} n==3 && /^~~~/{exit} n==3{print}' docs/evidence/tess-tglc-star-model/censored-ranking.md | timeout 60 "$PYTHON" -B -
 ~~~
 
 ~~~python
 import numpy as np
+from parallel import ordered_map
 from scipy.special import ndtri, softmax
 from scipy.stats import qmc
 
@@ -632,8 +635,9 @@ known = recoveries(qmc.Sobol(99, scramble=False).random_base2(14)[8192:12288])
 np.testing.assert_allclose(known, [.60047, .62218, .55971], rtol=0, atol=5e-6)
 # Indices 500 through 509 of anu_qrng/draw-2026-12-28T194132Z.json.
 seeds = (46013, 20675, 39179, 54509, 15025, 5585, 61087, 4602, 12172, 5426)
-pairs = np.array([recoveries(qmc.Sobol(99, scramble=True, rng=s).random_base2(12))
-                  for s in seeds])
+def panel(seed):
+    return recoveries(qmc.Sobol(99, scramble=True, rng=seed).random_base2(12))
+pairs = np.array(ordered_map(panel, seeds))
 gain = pairs[:,1] - pairs[:,0]
 for index, pair, g in zip(range(500, 510), pairs, gain):
     print(index, np.round(pair, 5), round(float(g), 5))

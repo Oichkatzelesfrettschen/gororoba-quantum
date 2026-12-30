@@ -45,6 +45,7 @@ It let 14 of the 15 dispositions stand and reran all five blocks.
 | 1 | the range of cutoffs in row 3 holds for the diagonal replay alone | Fixed: both ranges stand there |
 | 2 | "only the fixed-rate comparison" leaves out the frozen thresholds | Fixed: the page gives both leads |
 | 3 | the third block reproduces three known values, not two | Fixed |
+| 5 | hosted round: the ten panels run in a serial loop | Fixed: they map through `parallel.ordered_map` |
 | 4 | hypothesis: the lead holds at rates matched on a third block | Boundary: the ten scrambled panels test the lead at matched rates |
 
 ## Replays
