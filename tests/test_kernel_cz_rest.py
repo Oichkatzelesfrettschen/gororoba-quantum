@@ -210,8 +210,8 @@ def test_a_planted_control_of_no_length_voids_the_site() -> None:
             raw = part * (zero + one - 1) + zero - one
             laws[name] = np.outer(law.reshape(-1, 2).sum(axis=1), [(1 + raw) / 2, (1 - raw) / 2]).ravel()
     counts = rule.pooled(laws)
-    points = [rule.growth.plane(counts, kind, 0, 0)[0] for kind in ("planted", "row")]
-    require(abs(rule.growth.angle(*points) - family.PLANTED) < 0.01, "the direction holds")
+    planted, start = (rule.growth.plane(counts, kind, 0, 0)[0] for kind in ("planted", "row"))
+    require(abs(rule.growth.angle(planted, start) - family.PLANTED) < 0.01, "the direction holds")
     require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "void", "a direction out of noise")
 
 
