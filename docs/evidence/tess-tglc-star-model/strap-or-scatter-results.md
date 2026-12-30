@@ -159,9 +159,9 @@ of the 84 unmasked offset tracks, subtract it from each amplitude, divide each a
 residual by its own formal standard error, then divide the median of those ratios by
 0.67448975 (the standard normal upper quartile). Bin zero follows the largest time gap.
 These are descriptive scales for correlated tracks. SS-8 uses a different statistic: it divides each amplitude by its own
-error before it takes the median, so a common shift does change it where the errors differ between tracks. The largest
-error is 4.5 to 28 times the smallest in a bin (median over bins 0 to 9). Subtracting the bin median first leaves the
-SS-8 scatter as high.
+error before it takes the median, so a common shift does change it where the errors differ between tracks. Per field,
+the median over bins 0 to 9 of the largest error over the smallest is 4.5 to 28. Subtracting the bin median first leaves
+the SS-8 scatter at 6.15 or more in every field.
 
 | Field | SS-8 scatter, median of bins 0-9 | After subtracting the bin median |
 |---|---:|---:|
@@ -239,8 +239,9 @@ def check(field):
     s = np.sqrt(v[:10])
     m = median(a[:10])[..., None]
     ss8 = [1.4826 * median(abs(z - median(z)[..., None])) for z in (a[:10] / s, (a[:10] - m) / s)]
+    ratio = np.median(s.max(axis=-1) / s.min(axis=-1))
     return field, np.round([r[:10].min(), np.median(r[:10]), r[:10].max(),
-                           np.median(r[10:]), *np.median(ss8, axis=-1)], 3)
+                           np.median(r[10:]), *np.median(ss8, axis=-1), ratio], 3)
 
 for name, result in ordered_map(check, ("02", "03", "04", "far1", "read")):
     print(name, result)
