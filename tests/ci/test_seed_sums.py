@@ -19,12 +19,24 @@ SITES = {
     "a list that a constructor takes": ("rng = default_rng([start, 1000 + k])\n", "[start, 1000 + k]"),
     "a tuple of a worker's item": ("ordered_map(work, [(text, BASE_SEED + n) for n in x])\n", "BASE_SEED + n"),
     "the constant of another module": ("use(runtime.SEED_TRANSPILER + n)\n", "runtime.SEED_TRANSPILER + n"),
+    "a counter": ("seed += 1\n", "seed += 1"),
+    "a spawn key": ("s = SeedSequence(SEED, spawn_key=(2000 + dim,))\n", "(2000 + dim,)"),
+    "a parameter of an imported function": (
+        "from d_locus_nullity import zero_divisor\nzero_divisor(10_000 + n)\n",
+        "10000 + n",
+    ),
+    "a parameter of an imported module's function": (
+        "import d_locus_nullity as d\nd.zero_divisor(10_000 + n)\n",
+        "10000 + n",
+    ),
     "a parameter with a seed name": ("def f(x, seed):\n    pass\nf(1, 100 + k)\n", "100 + k"),
 }
 SILENT = {
     "a literal": "rng = default_rng(5)\n",
     "a plain list": "rng = default_rng([SEED, k])\n",
     "arithmetic outside a seed position": "seed = 3\ntotal = 1 + n\n",
+    "a union of seed sets": "seeds |= more\n",
+    "a longer list": "seeds += [a, b]\n",
     "a quotient": "seed = odd / total\n",
 }
 
@@ -46,8 +58,21 @@ def test_the_scan_follows_a_name_to_its_one_binding() -> None:
     once = "def f(seed, i):\n    base = seed + 9 * i\n    run(seed_simulator=base)\n"
     if seed_sums.text_sums(once) != {("f", "seed + 9 * i")}:
         raise AssertionError(seed_sums.text_sums(once))
-    if found := seed_sums.text_sums(once.replace("    run", "    base = 3\n    run")):
-        raise AssertionError(found)
+    for rebound in ("base = 3", "base += k", "for base in x: pass"):
+        if found := seed_sums.text_sums(once.replace("    run", f"    {rebound}\n    run")):
+            raise AssertionError(found)
+
+
+@pytest.mark.parametrize("name", sorted(seed_sums.CONSTRUCTORS))
+def test_the_scan_knows_each_constructor(name: str) -> None:
+    if seed_sums.text_sums(f"{name}(SEED + k)\n") != {("<module>", "SEED + k")}:
+        raise AssertionError(name)
+
+
+def test_each_operator_evaluates() -> None:
+    row = {"path": "ci/seed_sums.py", "formula": "((7 + n) * 3 - 1 ^ 2) % 2**4", "over": {"n": {"range": 4}}}
+    if seed_sums.row_values(row) != [((7 + n) * 3 - 1 ^ 2) % 2**4 for n in range(4)]:
+        raise AssertionError(seed_sums.row_values(row))
 
 
 @pytest.mark.parametrize("shard", range(seed_sums.provenance.SHARDS))
@@ -98,7 +123,10 @@ def test_a_row_holds_with_its_source_and_its_record(tree) -> None:
         ({"over": {"i": {"range": "ROUNDS"}}}, "the term j has no index set"),
         ({"over": {"i": {"range": 3}, "j": {"values": [5], "source": "s"}}}, "lists 4 values"),
         ({"recorded": {"record": "r.json.gz", "field": "rows[].seed"}}, "lacks [118]"),
-        ({"recorded": {"record": "r.json.gz", "field": "rows[].at"}}, "lacks"),
+        ({"recorded": {"record": "r.json.gz", "field": "rows[].at"}}, "states no seed"),
+        ({"recorded": {"record": "r.json.gz", "field": "rows[].seed", "mixed": True}}, "lacks [118]"),
+        ({"recorded": {"record": "r.json.gz", "field": "rows[].at", "missing": ROW["values"]}}, "states no seed"),
+        ({"over": {"i": {"range": 2}, "j": {"values": [5, 8], "source": ""}}}, "names no source"),
         ({"note": "x"}, "a sums row holds"),
     ],
 )

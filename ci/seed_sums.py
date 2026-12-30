@@ -1,4 +1,4 @@
-"""Every seed that arithmetic forms from a constant and an index stands, value by value, in ci/seed_sums.json.
+"""Holds each arithmetic seed expression that the scan reads to a row of ci/seed_sums.json with its values.
 
 ci/seed_provenance.py accounts a seed that stands as a literal. A seed such as SEED + index has no literal of its own;
 this scan reads each arithmetic expression in a seed position of the Python files that seed_provenance.scanned_files
@@ -7,9 +7,14 @@ lists outside tests/, and of the tracked Python files under results/:
 - the first argument of a generator constructor or seeding call, or an element of the list it takes;
 - a keyword argument, dict entry, assignment or range bound whose name is a seed name, and the return value of a
   function with a seed name;
-- a positional argument whose parameter in a function of the same file has a seed name;
+- the spawn_key of a SeedSequence, and a counter with a seed name that arithmetic advances;
+- a positional argument whose parameter has a seed name, in a function of the same file or a top-level one that the file
+  imports from scripts/, gororoba_quantum/ or ci/;
 - a name that such a position reads and that its function binds once, to an arithmetic expression;
 - arithmetic on a module integer whose name ends in SEED, SEED_BASE, SEED_TRANSPILER or SEED_SIMULATOR.
+
+A seed that passes through a second name, a method or a string stays outside the scan. An index set of values rests on
+the reading that its source names, and one of a constant or a record is read again on each check.
 
 Each expression is keyed by (file, function, text) and takes one row of ci/seed_sums.json:
 
@@ -31,16 +36,16 @@ A term "i, j" takes pairs. A row with recorded, {"record": PATH, "field": FIELD}
 record states: they are the values, less the "missing" ones that the retained run did not reach; "mixed": true says that
 the field also holds seeds of other rows.
 
-Usage: "$PYTHON" ci/seed_sums.py (--check | --write | --list | --shared)
---write evaluates the rows again and writes their values. --shared prints each value that rows of different formulas
-give. --check --no-records leaves the rows bound to a record unevaluated and prints their number; it serves a sparse
-checkout.
+Usage: "$PYTHON" ci/seed_sums.py (--check | --write | --list)
+--write evaluates the rows again and writes their values. --check --no-records leaves the rows bound to a record
+unevaluated and prints their number; it serves a sparse checkout.
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import gzip
 import itertools
 import json
@@ -63,6 +68,7 @@ CONSTRUCTORS = frozenset(
     + ("manual_seed", "random_seed")
 )
 SEED_CONSTANT = re.compile(r"(^|_)SEED(_BASE|_TRANSPILER|_SIMULATOR)?$")
+IMPORTED = re.compile(r"^\s*(?:from|import)\s+(\w+)", re.MULTILINE)
 OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -108,6 +114,24 @@ def arithmetic(node: ast.AST) -> Iterator[ast.BinOp]:
         yield from arithmetic(node.elt)
 
 
+@functools.cache
+def parameters(module: str) -> dict[str, list[str]]:
+    """The positional parameters of each top-level function of a module in the directories the scripts import from."""
+    for directory in ("scripts", "gororoba_quantum", "ci"):
+        if module.isidentifier() and (path := provenance.ROOT / directory / f"{module}.py").is_file():
+            return {
+                node.name: [a.arg for a in node.args.posonlyargs + node.args.args]
+                for node in ast.parse(path.read_bytes()).body
+                if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            }
+    return {}
+
+
+@functools.cache
+def takes_seed(module: str) -> bool:
+    return any(seedy(name) for names in parameters(module).values() for name in names)
+
+
 class Reader(ast.NodeVisitor):
     """Collects (function, text) of each arithmetic seed expression of one module."""
 
@@ -120,6 +144,18 @@ class Reader(ast.NodeVisitor):
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
                 signatures[node.name].append([a.arg for a in node.args.posonlyargs + node.args.args])
         self.signatures = {name: found[0] for name, found in signatures.items() if len(found) == 1}
+        self.modules: dict[str, str] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                known = parameters(node.module)
+                self.signatures |= {a.asname or a.name: known[a.name] for a in node.names if a.name in known}
+            elif isinstance(node, ast.Import):
+                self.modules |= {a.asname or a.name: a.name for a in node.names}
+
+    def parameters_of(self, function: ast.expr) -> list[str]:
+        if isinstance(function, ast.Attribute) and isinstance(function.value, ast.Name):
+            return parameters(self.modules.get(function.value.id, "")).get(function.attr, [])
+        return self.signatures.get(function.id, []) if isinstance(function, ast.Name) else []
 
     def take(self, node: ast.AST, listed: bool = False) -> None:
         if listed and isinstance(node, ast.List | ast.Tuple) and any(isinstance(e, ast.BinOp) for e in node.elts):
@@ -149,17 +185,22 @@ class Reader(ast.NodeVisitor):
         if name in CONSTRUCTORS and node.args:
             self.take(node.args[0], listed=True)
         for keyword in node.keywords:
-            if seedy(keyword.arg):
-                self.take(keyword.value)
-        if isinstance(node.func, ast.Name):
-            for parameter, argument in zip(self.signatures.get(name, []), node.args, strict=False):
-                if seedy(parameter):
-                    self.take(argument)
+            if seedy(keyword.arg) or keyword.arg == "spawn_key":
+                self.take(keyword.value, listed=keyword.arg == "spawn_key")
+        for parameter, argument in zip(self.parameters_of(node.func), node.args, strict=False):
+            if seedy(parameter):
+                self.take(argument)
         self.generic_visit(node)
 
     def visit_Assign(self, node: ast.Assign) -> None:
         if any(seedy(provenance.target_name(target)) for target in node.targets):
             self.take(node.value)
+        self.generic_visit(node)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        whole = isinstance(node.value, ast.Constant | ast.Name | ast.BinOp)
+        if whole and type(node.op) in OPERATORS and seedy(provenance.target_name(node.target)):
+            self.found.add((self.function, ast.unparse(node)))
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
@@ -196,7 +237,7 @@ class Reader(ast.NodeVisitor):
 
 
 def text_sums(text: str) -> set[tuple[str, str]]:
-    if not provenance.SEED_TOKEN.search(text):
+    if not provenance.SEED_TOKEN.search(text) and not any(map(takes_seed, set(IMPORTED.findall(text)))):
         return set()
     tree = ast.parse(text)
     reader = Reader(tree)
@@ -335,10 +376,14 @@ def row_problem(row: dict[str, Any]) -> str | None:
         values = row_values(row)
     except (SumError, KeyError, ValueError, OSError, TypeError) as error:
         return f"{label}: {type(error).__name__}: {error}"
+    if any("values" in source and not source.get("source") for source in row["over"].values()):
+        return f"{label}: an index set of values names no source"
     if not values or row["values"] != values:
         return f"{label}: the row lists {len(row['values'])} values, and its index sets give {len(values)} others"
     if recorded := row.get("recorded"):
-        stated = set(record_field(recorded["record"], recorded["field"]))
+        stated = set(map(hashable, record_field(recorded["record"], recorded["field"])))
+        if not stated & set(map(hashable, values)):
+            return f"{label}: {recorded['record']} states no seed of the row"
         if set(values) - stated != set(recorded.get("missing", [])):
             return f"{label}: {recorded['record']} lacks {sorted(set(values) - stated)}"
         if stated - set(values) and not recorded.get("mixed"):
@@ -374,24 +419,10 @@ def render(ledger: dict[str, Any]) -> str:
     return "{\n" + head + ",\n".join(sections) + "\n}\n"
 
 
-def shared(ledger: dict[str, Any]) -> Iterator[str]:
-    """Each value that rows of different formulas or index sets give."""
-    owners: dict[str, list[str]] = defaultdict(list)
-    for row in ledger["sums"]:
-        for value in row["values"]:
-            owners[json.dumps(value)].append(f"{row['path']}:{row['function']}")
-    groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
-    for value, names in owners.items():
-        if len(set(names)) > 1:
-            groups[tuple(sorted(set(names)))].append(value)
-    for owned, values in sorted(groups.items()):
-        yield f"{len(values)} values, {values[0]} to {values[-1]}: {', '.join(owned)}"
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     action = parser.add_mutually_exclusive_group(required=True)
-    for name in ("check", "write", "list", "shared"):
+    for name in ("check", "write", "list"):
         action.add_argument(f"--{name}", action="store_true")
     parser.add_argument("--no-records", action="store_true", help="leave the rows bound to a record unevaluated")
     args = parser.parse_args()
@@ -400,9 +431,6 @@ def main() -> int:
             print(*item, sep="\t")
         return 0
     ledger = load()
-    if args.shared:
-        print(*shared(ledger), sep="\n")
-        return 0
     if args.write:
         for row in ledger["sums"]:
             row["values"] = row_values(row)
