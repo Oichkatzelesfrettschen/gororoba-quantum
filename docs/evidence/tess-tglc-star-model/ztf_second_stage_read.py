@@ -29,6 +29,7 @@ from __future__ import annotations
 import bisect
 import csv
 import gzip
+import hashlib
 import io
 import math
 import statistics
@@ -425,6 +426,12 @@ def report_text() -> str:
         f"pooled bar at {FAMILY} / {len(places)}: {bar:.2f} sd over a place's mean; at 0.01: {one:.2f}",
         f"highest pooled cells: {', '.join(f'{z:.2f}' for z in sorted(everything)[:-7:-1])}",
     ]
+    images = {r["place"]: int(r["images"]) for r in checks.read(MASKS)}
+    listed = {p: sum(int(row_of(p, "depth-{}.tsv")[f"{b}_images"]) for b in "rg") for p in places}
+    short = [f"{p} by {listed[p] - images.get(p, 0)}" for p in places if images.get(p, 0) != listed[p]]
+    lines.append(
+        f"cutouts: {sum(images.values())} of {sum(listed.values())} listed; short: {', '.join(short) or 'none'}"
+    )
     lines.append(
         f"most cells of a place over the bar at 0.01: {max(nulls.over.values())}; places with {CROWD} or more: "
     )
@@ -471,15 +478,20 @@ def report_text() -> str:
         high = sum(t[0] > tenth for t in rows)
         lines.append(f"  over the pool's bar at 0.1: {high}, where {0.1 * len(rows):.1f} are expected of noise")
         groups = {
-            "no star or galaxy near": [t for t in rows if flags[t[1]["place"]]["flagged"] == "0"],
-            "star near": [t for t in rows if flags[t[1]["place"]]["star_G"] != "-"],
-            "galaxy near": [t for t in rows if flags[t[1]["place"]]["galaxy_K"] != "-"],
+            name: [t for t in rows if flags[t[1]["place"]]["flagged"] == flag]
+            for name, flag in (("no star or galaxy near", "0"), ("a star or a galaxy near", "1"))
         }
         for name, group in groups.items():
             highest = f", highest {group[0][0]:.2f}" if group else ""
             lines.append(f"  {name}: {len(group)} places, {sum(t in passed for t in group)} over the bar{highest}")
         lines.append("the ten highest: place, S, sd over the place's mean, share of the pool, distance in au")
         lines += [f"  {r['place']} {r['largest_S']} {z:.2f} {p:.1e} {r['distance_au']}" for z, r, p in rows[:10]]
+    lines.append("sha256 of the tables read")
+    lines += [
+        f"  {t.name} {hashlib.sha256(t.read_bytes()).hexdigest()}"
+        for t in (FLAGS, MASKS, NULLS, FOUND, TARGETS)
+        if t.exists()
+    ]
     return "\n".join(lines) + "\n"
 
 

@@ -20,7 +20,9 @@ from __future__ import annotations
 import collections
 import concurrent.futures
 import csv
+import fcntl
 import hashlib
+import http.client
 import io
 import sys
 import threading
@@ -181,10 +183,12 @@ def fetch_one(task: tuple[Budget, Path, str, tuple[str, str, int]]) -> str:
             body, digest = b"", "absent"
             reason = str(error.code)
             error.close()
-        except OSError as error:
-            reason = type(error).__name__
+        except (OSError, http.client.HTTPException) as error:
+            # a hang while the connection opens reaches here inside a URLError, and a cut body is no OSError
+            hung = isinstance(error, TimeoutError) or isinstance(getattr(error, "reason", None), TimeoutError)
+            reason = "TimeoutError" if hung else type(error).__name__
         budget.note(began, "psf" if most == PSF_BYTES else "cutout", reason)
-        if "Timeout" in reason or "timed out" in reason:
+        if reason == "TimeoutError":
             break
         if reason not in ("200", "404"):
             time.sleep(WAIT_S * attempt + 2.0)
@@ -256,7 +260,15 @@ def main(argv: list[str]) -> int:
     print(f"{label}: {len(wanted) // 2} images, at most {most / 1e6:.0f} MB")
     if argv[0] == "plan":
         return 0
-    budget = Budget(store / "manifest.tsv")
+    with (store / "fetch.lock").open("w") as held:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(f"another fetch writes to {store}, and the ceiling is counted by one at a time") from None
+        return fetch(Budget(store / "manifest.tsv"), folder, label, wanted, most)
+
+
+def fetch(budget: Budget, folder: Path, label: str, wanted: list[tuple[str, str, int]], most: int) -> int:
     began = time.time()
     states, left = fetch_all(budget, folder / "frames", label, wanted)
     if left:

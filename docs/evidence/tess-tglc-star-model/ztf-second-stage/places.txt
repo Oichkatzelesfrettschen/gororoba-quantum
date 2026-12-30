@@ -4,6 +4,7 @@ places with a missed band of masked pixels or no audit: none
 places with fewer than 60 such cells: ccd3-037, ccd3-041, ccd4-009, ccd4-031
 pooled bar at 0.05 / 97: 6.58 sd over a place's mean; at 0.01: 3.01
 highest pooled cells: 8.13, 7.11, 6.58, 6.13, 5.20, 5.13
+cutouts: 17440 of 17443 listed; short: ccd4-028 by 1, ccd4-038 by 1, ccd4-040 by 1
 most cells of a place over the bar at 0.01: 3; places with 7 or more: none
 cells beside a target: 79 of 740 over the bar at 0.1, +0.5 standard errors off
 targets: may be opened
@@ -22,8 +23,7 @@ injected bodies over the place's bar, and the magnitude of half against the one 
 target cells open: 93; over the bar: 0; uncovered: none
   over the pool's bar at 0.1: 12, where 9.3 are expected of noise
   no star or galaxy near: 46 places, 0 over the bar, highest 3.30
-  star near: 46 places, 0 over the bar, highest 3.40
-  galaxy near: 1 places, 0 over the bar, highest -0.59
+  a star or a galaxy near: 47 places, 0 over the bar, highest 3.40
 the ten highest: place, S, sd over the place's mean, share of the pool, distance in au
   ccd4-015 7.995 3.40 6.3e-03 56.20
   ccd3-021 10.035 3.30 7.0e-03 66.60
@@ -35,3 +35,9 @@ the ten highest: place, S, sd over the place's mean, share of the pool, distance
   ccd3-002 10.089 1.71 6.4e-02 85.00
   ccd3-003 6.814 1.60 7.6e-02 97.80
   ccd4-046 6.891 1.59 7.6e-02 66.20
+sha256 of the tables read
+  places-flags.tsv 4fd3fe304d92db6ee5938ee2280dfc9b3a0a915e86d2732488bcf89212a64367
+  places-masks.tsv 5b395e589f7eed9d6f27567d6b95f112639b9560258296260accfecf49aed42f
+  places-nulls.tsv.gz 1a904a27d9857b0c61f017b10db7d849558a8c1e26d4dedf2387fbbe1e5b93b2
+  places-bodies.tsv 5ec4124ac817b84e32c6a722a56ebe3b6516573286d79b8bde206564926549a9
+  places-targets.tsv 14ec8b941596c18d5ca3e7d736b8daa4d932557e1773d4649ac60943f62d9786

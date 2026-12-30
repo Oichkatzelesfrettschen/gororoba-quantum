@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import fcntl
+import http.client
 import sys
 import tempfile
 import unittest
@@ -87,6 +89,26 @@ class Fetch(unittest.TestCase):
             states, left = zf.fetch_all(budget, self.store, "ccd3-001", wanted)
         self.assertEqual((asked, states, left), (["a", "b", "c", "a"], ["new"] * 3, []))
         self.assertEqual((budget.asked, budget.spent), (0, 300))
+
+    def test_a_hang_in_the_handshake_gives_way_and_a_cut_body_is_asked_for_again(self) -> None:
+        budget = zf.Budget(self.store / "manifest.tsv")
+        hang = urllib.error.URLError(TimeoutError("The handshake operation timed out"))
+        with (
+            mock.patch.object(zf.stack, "get", side_effect=[hang, http.client.IncompleteRead(b"SIMPLE"), FITS]) as get,
+            mock.patch.object(zf.time, "sleep"),
+        ):
+            self.assertEqual((self.one(budget, "a"), get.call_count), ("late", 1))
+            self.assertEqual((self.one(budget, "a"), get.call_count), ("new", 3))
+        self.assertEqual(budget.retried, {"TimeoutError": 1, "IncompleteRead": 1})
+        self.assertEqual((budget.asked, budget.spent), (0, 100))
+
+    def test_a_second_fetch_on_one_store_is_refused(self) -> None:
+        prepared = ("ccd3-001", self.store, None, [("a", "https://example.invalid/a", 100)] * 2)
+        argv = ["fetch", "ccd3", "1", "binned", "tables", str(self.store)]
+        with (self.store / "fetch.lock").open("w") as held, mock.patch.object(zf, "prepare", return_value=prepared):
+            fcntl.flock(held, fcntl.LOCK_EX)
+            with self.assertRaises(SystemExit):
+                zf.main(argv)
 
     def test_files_that_never_arrive_are_named_and_hold_no_bytes_of_the_ceiling(self) -> None:
         budget = zf.Budget(self.store / "manifest.tsv", ceiling=100)
