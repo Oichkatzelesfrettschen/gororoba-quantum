@@ -66,6 +66,25 @@ class RotationTest(unittest.TestCase):
             _, found, _ = side.wedge_spectra(path, east, north, 0.05)
         self.assertEqual(float(np.abs(found).max()), 0.0)
 
+    def test_the_error_of_a_wedge_follows_the_noise_of_each_channel(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        from astropy.io import fits
+
+        wave = side.HALPHA * 1.05 * (1.0 + np.arange(-2600.0, 2600.0, 69.0) / side.C_KMS)
+        shape = (len(wave), 12, 12)
+        ivar = np.ones(shape)
+        ivar[30] = 0.01
+        flux = np.sin(np.arange(np.prod(shape), dtype=float) ** 2).reshape(shape)
+        north, east = np.indices((12, 12)) - 5.5
+        with TemporaryDirectory() as name:
+            path = Path(name) / "cube.fits"
+            data = {"FLUX": flux, "IVAR": ivar, "STELLAR": np.zeros(shape), "WAVE": wave}
+            hdus = [fits.ImageHDU(v, name=k) for k, v in data.items()]
+            fits.HDUList([fits.PrimaryHDU(), *hdus]).writeto(path)
+            _, _, errors = side.wedge_spectra(path, east, north, 0.05)
+        np.testing.assert_allclose(errors[:, 30] / errors[:, 29], 10.0)
+
     def test_the_verdicts(self) -> None:
         stars = {"pa_deg": 350.0, "spread_deg": 10.0, "short": [], "failed": []}
         gas = {"axis_deg": 90.0, "interval_half_deg": 10.0, "rotation_gain": 80.0, "k_kms": 100.0}

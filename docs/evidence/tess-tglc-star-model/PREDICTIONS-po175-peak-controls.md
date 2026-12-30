@@ -108,3 +108,13 @@ square root of two beside the highest point, since z falls again for bright spar
 
 Read in the first run and not predicted: the peak's width along x, 2.5 px, equals the largest of the 150 moving sources (97.5th
 percentile 2.25 px), so K-7 fails in its second part; K-10 fails with 6.0 chance maxima per body.
+
+## Addendum: a height missed between two fluxes
+
+A reviewer built a height that passes the goal between two sampled fluxes and is reported as never reaching it. Sites without a crossing count against a cause, so such a miss would favor rejection. The search now reads four fluxes per
+doubling over the whole range, and halves every interval whose higher end plus its own change of z would reach the goal, down to 1/32 of a doubling. Sites with a crossing are read as before.
+
+| ID | Predicted | Against it |
+|---|---|---|
+| K-14 | star and jitter reach the height on at most 60 of 150 sites each (42 and 39 before), and few stars on none | more; or few stars reach it, against the clipping bound |
+| K-15 | every verdict stays | a verdict changes: the first count then rested on missed crossings |

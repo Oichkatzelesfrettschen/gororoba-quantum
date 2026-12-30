@@ -72,6 +72,7 @@ def wedge_spectra(
         # A spaxel without a fit has a model of zero.
     speed = speed[near]
     good = (ivar > 0) & np.isfinite(flux)
+    noise = np.divide(1.0, ivar, out=np.zeros_like(ivar), where=good)
     rest = np.where(good, flux - np.where(np.isfinite(stars), stars, 0.0), 0.0)
     radius = np.hypot(east, north)
     covered = good.mean(0) > 0.9
@@ -86,7 +87,8 @@ def wedge_spectra(
         w = np.where(wedge == k, weight, 0.0) * good
         total = w.sum((1, 2))
         spectrum = (w * rest).sum((1, 2)) / np.maximum(total, 1e-30)
-        formal = 1.0 / np.sqrt(np.maximum(total, 1e-30))
+        # The weights hold one value per spaxel, and the noise changes by channel under the sky lines.
+        formal = np.sqrt((w**2 * noise).sum((1, 2))) / np.maximum(total, 1e-30)
         trend = np.polynomial.Polynomial.fit(speed[quiet], spectrum[quiet], 1)
         # Neighboring spaxels share light, so the formal error is too small; the line-free channels give the factor.
         factor = 1.4826 * np.median(np.abs(spectrum[quiet] - trend(speed[quiet])) / formal[quiet])
@@ -240,18 +242,20 @@ def channel_table(path: Path, east: np.ndarray, north: np.ndarray, z: float) -> 
     return rows
 
 
+def limited(item: tuple[tuple[np.ndarray, np.ndarray, np.ndarray], str, float]) -> dict[str, Any]:
+    spectra, tracer, limit = item
+    fit = rotation(*spectra, tracer, np.arange(-limit, limit + 1.0, 20.0))
+    keys = ("axis_deg", "interval_half_deg", "k_kms", "v0_kms", "rotation_gain")
+    return {"tracer": tracer, "limit_kms": limit, **{k: fit[k] for k in keys}}
+
+
 def systemic(cubes: Path, entry: dict[str, Any]) -> list[dict[str, Any]]:
     """The fitted axis when the systemic velocity of the gas is held to a range about that of the stars."""
     maps = ka.read_fields(entry["plateifu"], entry["file"], True)
     path, z = cubes / CUBE.format(entry["plateifu"]), redshift(entry)
-    keys = ("axis_deg", "interval_half_deg", "k_kms", "v0_kms", "rotation_gain")
-    out = []
-    for tracer in sorted(TRACERS):
-        spectra = wedge_spectra(path, maps["east"], maps["north"], z, tracer)
-        for limit in (60.0, 100.0, 300.0, 600.0):
-            fit = rotation(*spectra, tracer, np.arange(-limit, limit + 1.0, 20.0))
-            out.append({"tracer": tracer, "limit_kms": limit, **{k: fit[k] for k in keys}})
-    return out
+    spectra = {t: wedge_spectra(path, maps["east"], maps["north"], z, t) for t in sorted(TRACERS)}
+    tasks = [(found, t, limit) for t, found in spectra.items() for limit in (60.0, 100.0, 300.0, 600.0)]
+    return list(parallel.ordered_map(limited, tasks, min_items=2))
 
 
 def galaxy(item: tuple[dict[str, Any], Path, bool, str]) -> dict[str, Any]:

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import numpy as np
@@ -15,8 +16,6 @@ import po175_map_null as mn  # noqa: E402
 import po175_peak_shape as shape  # noqa: E402
 import po175_sector as ps  # noqa: E402
 import po175_ztf_sector59 as ztf  # noqa: E402
-
-EVIDENCE = ROOT / "docs" / "evidence" / "tess-tglc-star-model"
 
 
 def steady(drift: float, width: float = 1.3, off: tuple[int, int] = (0, 0)) -> tuple[mn.Images, np.ndarray, np.ndarray]:
@@ -112,14 +111,14 @@ class StackTest(unittest.TestCase):
             np.abs(ztf.drift(dict(zip(body, trial[0], strict=True)), times) - ztf.drift(body, times)).max(), 2.0
         )
 
-    def verdict(self, target: float, control: float = 9.0, planted: float = 8.0) -> str:
+    def verdict(self, target: float, control: float = 9.0, planted: float = 8.0, covered: float = 1.0) -> str:
         with tempfile.TemporaryDirectory() as name:
             out = Path(name)
             zero = {k: 0.0 for k in ("cx", "cy", "x", "y", "vx", "vy", "bend")}
             rows = [{"cell": "offset", **zero, "S": s} for s in np.linspace(5.0, 6.0, 78)]
             ztf.write_table(out / "cells.tsv", [*rows, {"cell": "control", **zero, "S": control}])
             ztf.write_table(out / "injections.tsv", [{"r": m, "S": planted} for m in ztf.MAGNITUDES for _ in range(60)])
-            (out / "target.json").write_text(json.dumps({"S": target, "halves": [5.0, 5.0]}))
+            (out / "target.json").write_text(json.dumps({"S": target, "halves": [5.0, 5.0], "coverage": covered}))
             return str(ztf.judge(out)["verdict"])
 
     def test_the_four_verdicts(self) -> None:
@@ -128,6 +127,14 @@ class StackTest(unittest.TestCase):
         self.assertEqual(self.verdict(5.5), "no body to r 22.1")
         self.assertEqual(self.verdict(5.5, control=5.5), "no reading: the control is missed")
         self.assertEqual(self.verdict(5.5, planted=5.0), "no reading: too shallow")
+
+    def test_a_cell_without_coverage_gives_no_reading(self) -> None:
+        for found in (self.verdict(-np.inf), self.verdict(5.5, covered=0.5)):
+            self.assertEqual(found, "no reading: a cell is not covered")
+        weight = np.ones((2, 2 * ztf.HALF + 1, 2 * ztf.HALF + 1), np.float32)
+        weight[1, :, : ztf.HALF + 40] = 0
+        shares = ztf.coverage((weight, weight, np.zeros(2)), [(0.0, 0.0), (72.0, 0.0)])
+        self.assertEqual(shares.tolist(), [0.5, 1.0])
 
     def test_the_scan_follows_the_sway_of_a_distance(self) -> None:
         times = np.linspace(ztf.START, ztf.STOP, 9)
@@ -142,15 +149,26 @@ class StackTest(unittest.TestCase):
         self.assertAlmostEqual(read[0], 12.0, places=4)
         self.assertLess(max(read[1:]), 8.0)
 
-    def test_the_search_over_distance_reaches_both_ends(self) -> None:
-        # Bodies at 55 au leave the path of 39 au by 3 arcsec, and one trial distance lost 18 of 30 of them.
-        out = EVIDENCE / "blind-s19-ccd3/po175-ztf-sector59"
-        one, every = (json.loads((out / f"{n}.json").read_text()) for n in ("parallax", "every-distance"))
-        near, far = (f"{au:.1f}" for au in every["ends_au"])
-        self.assertLess(one["by_distance_au"][far]["above_the_bar"], 15)
-        for au in (near, far):
-            self.assertGreaterEqual(every["planted"]["21.7"][au]["above_the_bar"], 27)
-        self.assertLess(every["target"]["S"], every["bar"])
+    def test_the_search_over_distance_finds_bodies_at_both_ends(self) -> None:
+        # A body at the near or the far end sways on the built baseline; only its own trial distance adds up its nights.
+        times = np.linspace(ztf.START, ztf.STOP, 9)
+        apart = 0.0025 * np.stack([np.cos(2 * times), np.sin(2 * times), np.zeros(9)], -1)
+        path = mock.Mock(east=np.array([1.0, 0, 0]), north=np.array([0, 1.0, 0]))
+        built: dict[str, Any] = {"Path59": mock.Mock(return_value=path), "RATE": 0.0, "BEND": 0.0}
+        built |= {"baseline": lambda work, at: (apart, 39.1, 0.0), "bound_distances": lambda work: (20.0, 80.0)}
+        size = 2 * ztf.HALF + 1
+        with mock.patch.multiple(ztf, **built):
+            for au in (20.0, 80.0):
+                top = np.zeros((9, size, size), np.float32)
+                sway = ztf.parallax(path, Path(), times, au)
+                self.assertGreater(np.hypot(*sway.T).max(), 5.0)
+                for k, (x, y) in enumerate(np.rint(sway).astype(int) + ztf.HALF):
+                    top[k, y, x] = 4.0
+                maps = (top, np.ones_like(top), times)
+                best, found = ztf.every_distance(Path(), Path(), maps, [(0.0, 0.0)])
+                self.assertAlmostEqual(best[0], 12.0, places=4)
+                self.assertAlmostEqual(found[0], au)
+                self.assertLess(ztf.scan(maps, [(0.0, 0.0)])[0][0], 8.0)
 
     def test_the_target_waits_for_the_null_and_the_planted_bodies(self) -> None:
         with tempfile.TemporaryDirectory() as name, self.assertRaises(ValueError):

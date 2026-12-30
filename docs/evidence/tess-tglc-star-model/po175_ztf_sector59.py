@@ -49,6 +49,7 @@ MAGNITUDES = (21.3, 21.7, 22.1)
 BODIES = 60
 CONTROL_CLEAR = 60.0  # arcsec: offset cells this near the control or its image are left out
 P_LIMIT = 1e-3
+LEAST_COVERAGE = 0.8
 PEAK_Z = 4.483
 PARALLAX_R = 21.7
 DISTANCES = 5  # trials between the ends, at most 1.1 arcsec apart
@@ -326,6 +327,12 @@ def halves(maps: tuple[np.ndarray, np.ndarray, np.ndarray], trial: np.ndarray) -
     return [float(a[s].sum() / np.sqrt(max(b[s].sum(), 1e-30))) for s in (times < T0, times >= T0)]
 
 
+def coverage(maps: tuple[np.ndarray, np.ndarray, np.ndarray], centers: list[Any]) -> np.ndarray:
+    """The share of the places and nights of each cell, over the searched disc, that carry weight."""
+    points = np.stack([disc(c) for c in centers]).astype(int) + HALF
+    return np.asarray((maps[1][:, points[..., 1], points[..., 0]] > 0).mean((0, 2)))
+
+
 def write_table(path: Path, rows: list[dict[str, Any]]) -> None:
     with path.open("w", newline="") as f:
         table = csv.DictWriter(f, list(rows[0]), delimiter="\t", lineterminator="\n")
@@ -585,6 +592,8 @@ def target_cmd(out: Path, work: Path) -> None:
     maps = night_maps(out, work, [])
     best, trial = scan(maps, [(0.0, 0.0)])
     record = {**entry("target", (0.0, 0.0), best[0], trial[0]), "halves": halves(maps, trial[0])}
+    record["coverage"] = float(coverage(maps, [(0.0, 0.0)])[0])
+    record["coverage_of_offset_cells"] = float(np.median(coverage(maps, cells(Path59(out, work).offset)[1:])))
     (out / "target.json").write_text(json.dumps(record, indent=1) + "\n")
     print(record)
 
@@ -599,7 +608,9 @@ def judge(out: Path) -> dict[str, Any]:
     found = {str(m): float(np.mean([r["S"] > bar for r in planted if r["r"] == m])) for m in MAGNITUDES}
     deep = [m for m in MAGNITUDES if found[str(m)] >= 0.95]
     p = min(zs.tail_probability(null, target["S"]), 1.0)  # the fitted tail starts at the median
-    if control <= bar:
+    if not np.isfinite([target["S"], control, *null]).all() or target["coverage"] < LEAST_COVERAGE:
+        verdict = "no reading: a cell is not covered"
+    elif control <= bar:
         verdict = "no reading: the control is missed"
     elif target["S"] > bar and p <= P_LIMIT and min(target["halves"]) >= 2.5:
         verdict = "a body"
@@ -613,6 +624,7 @@ def judge(out: Path) -> dict[str, Any]:
         "bar": bar,
         "control": control,
         "target": target["S"],
+        "target_coverage": target["coverage"],
         "null_cells_at_or_above_target": int((null >= target["S"]).sum()),
         "tail_probability": p,
         "recovered": found,

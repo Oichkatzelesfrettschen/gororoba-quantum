@@ -22,6 +22,7 @@ import json
 import sys
 import time
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,7 @@ TARGET, NEIGHBOR = "59-1-4", "59-1-3"
 # The planted map reads the peak's z within this.
 Z_TOLERANCE = 0.05
 REFINE_STEPS = 60
+FINEST = 1 / 32  # of a doubling: 2 percent in flux
 # A cause that stays below the peak at this many times the flux of the brighter registered plant cannot reach it.
 MAX_FLUX = 256 * ps.FLUXES[1]
 # The step of the additive recurrence that orders the candidate maps; it draws no seed.
@@ -263,8 +265,9 @@ def as_quiet(value: float, at_peak: float, side: str) -> bool:
 def find_flux(height: Any, first: float, start: float, goal: float) -> tuple[float, bool]:
     """The flux where height(flux) lies within Z_TOLERANCE of goal, and whether one exists up to MAX_FLUX.
 
-    The scan doubles from first.  Without a crossing it also reads the two fluxes a factor sqrt(2) beside the highest
-    point, since z falls again once the filter takes a bright plant for background.  A crossing is then closed by
+    The scan doubles from first.  Without a crossing it reads four fluxes per doubling, since z falls again once the
+    filter takes a bright plant for background.  It then halves every interval whose higher end plus its own change
+    of z would reach the goal, down to FINEST of a doubling.  A crossing is then closed by
     false position with a share held in 0.1 to 0.9, for at most REFINE_STEPS steps."""
     if start >= goal - Z_TOLERANCE:
         raise ValueError("the read point has the height before any plant")
@@ -274,10 +277,19 @@ def find_flux(height: Any, first: float, start: float, goal: float) -> tuple[flo
         scan.append((flux, height(flux)))
         flux = min(2.0 * flux, MAX_FLUX)
     if scan[-1][1] < goal - Z_TOLERANCE:
-        top = max(scan[1:], key=lambda s: s[1])[0]
-        for beside in (top / np.sqrt(2.0), min(top * np.sqrt(2.0), MAX_FLUX)):
-            if all(beside != f for f, _ in scan):
-                scan.append((float(beside), height(float(beside))))
+        known = dict(scan)
+        for f in np.geomspace(first, MAX_FLUX, 4 * int(np.ceil(np.log2(MAX_FLUX / first))) + 1)[1:-1]:
+            known[float(f)] = height(float(f))
+        todo = list(pairwise(sorted(f for f in known if f > 0)))
+        while todo and max(known.values()) < goal - Z_TOLERANCE:
+            low, high = todo.pop()
+            ends = known[low], known[high]
+            if max(ends) + abs(ends[0] - ends[1]) < goal - Z_TOLERANCE or np.log2(high / low) <= FINEST:
+                continue
+            middle = float(np.sqrt(low * high))
+            known[middle] = height(middle)
+            todo += [(low, middle), (middle, high)]
+        scan = list(known.items())
     scan.sort()
     over = next((i for i, (_, z) in enumerate(scan) if z >= goal - Z_TOLERANCE), None)
     if over is None:

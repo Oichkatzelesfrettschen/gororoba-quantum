@@ -83,6 +83,14 @@ class FluxTest(unittest.TestCase):
         self.assertTrue(reached)
         self.assertAlmostEqual(hump(flux), self.goal, delta=pc.Z_TOLERANCE)
 
+    def test_a_narrow_hump_between_two_samples_is_found(self) -> None:
+        def hump(flux: float) -> float:
+            return float(5 * np.exp(-100 * np.log(flux / 5) ** 2))
+
+        flux, reached = pc.find_flux(hump, 0.8, 0.0, self.goal)
+        self.assertTrue(reached)
+        self.assertAlmostEqual(hump(flux), self.goal, delta=pc.Z_TOLERANCE)
+
     def test_a_step_across_the_height_counts_as_reached(self) -> None:
         flux, reached = pc.find_flux(lambda f: 1.0 if f < 7.0 else 9.0, 0.8, 0.0, self.goal)
         self.assertTrue(reached)
@@ -91,7 +99,7 @@ class FluxTest(unittest.TestCase):
     def test_a_cause_without_the_height_returns_its_highest_flux(self) -> None:
         flux, reached = pc.find_flux(lambda f: 3.0 - abs(np.log2(f / 3.2)), 0.8, 0.0, self.goal)
         self.assertFalse(reached)
-        self.assertAlmostEqual(flux, 3.2)
+        self.assertAlmostEqual(flux, 3.2, delta=0.1)
 
 
 def rows(values: list[float], reached: list[int]) -> list[dict[str, float | str]]:

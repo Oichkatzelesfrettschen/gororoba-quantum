@@ -69,3 +69,13 @@ The script now counts, for each galaxy, the spaxels above the H-alpha cut whose 
 | W-7 | 40 percent or more of the H-alpha spaxels of 10213-6102 lie on sky lines, against the share of raised channels | less than 40 percent, or no more than twice the share of raised channels |
 | W-8 | [O III] gives the map gas axis within 15 degrees on 6 or more of 8 controls | fewer; the [O III] verdicts are then not used |
 | W-9 | [O III] leaves all three undecided | a T or a D |
+
+## Amendment: the noise of each channel
+
+Written after all readings above. The weight of a spaxel is one number, the median of its inverse variance, and the error of a wedge was taken from the weights alone. It therefore missed the higher noise under the sky lines. The error is now the
+root of the sum of weight squared times the variance of each channel. The spectra stay the same.
+
+| ID | Predicted | Against it |
+|---|---|---|
+| W-10 | the axes of the eight controls stay within 15 degrees of the map gas axis in both lines | any outside |
+| W-11 | no verdict of the three changes: undecided three times in H-alpha, and the T of 10215-6101 in [O III] | any change |
