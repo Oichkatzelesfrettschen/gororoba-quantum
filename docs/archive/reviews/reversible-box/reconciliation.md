@@ -8,7 +8,7 @@ Pull request 1638. Tier T3 by size (325 changed lines). Both readers read commit
 | `vibe` in tmux | `mistral-5-0-flash`, max | fix first, 12 findings |
 | `opencode` | `opencode-go/deepseek-v4.1-flash`, high | fix first, 7 findings |
 
-Not run: the `agy` first reader and the hosted Codex round. The owner named the two readers above and the Advisor for this review.
+A second pass on the fixed head added `agy` ("Second pass" below).
 
 ## Findings
 
@@ -33,9 +33,9 @@ Not run: the `agy` first reader and the hosted Codex round. The owner named the 
 
 | Id | Finding | Disposition |
 |---|---|---|
-| S1 | Two hits at two rounds give each address probability 1/8, the output of an empty bank. A dip wider than one phase bin can mark two phases | Survives. Fixed in 3c2025a29aa5: section "Two hits look like none", with a bank that asserts it |
+| S1 | Two hits at two rounds give each address probability 1/8, the output of an empty bank. A dip wider than one phase bin can mark two phases | Survives. Fixed in 3c2025a29aa5: section "Some hit counts look like none", with a bank that asserts it; extended by row G5 |
 | S2 | The second timing pair (8.26 and 120.44 ms) is absent from the cited file, which holds 13.94 and 134.60 ms alone | Survives. Fixed in 3c2025a29aa5: removed |
-| S3 | The construction is far from minimal. An equivalent circuit that shares address products takes 123 CZ per round against 2215, both before routing | Survives as exploratory (Qiskit 2.6.2, unseeded, outside the record). Fixed in 3c2025a29aa5: the table is named as no lower bound |
+| S3 | The construction is far from minimal. An equivalent circuit that shares address products takes 123 CZ per round against 2215, both before routing and after an optimizer that cancels 12 of the 2227 counted in the record | Survives as exploratory (Qiskit 2.6.2, unseeded, outside the record). Fixed in 3c2025a29aa5: the table is named as no lower bound |
 | S4 | All six arXiv links, the Tsang DOI and the TESS page resolve to the works named. The TESS page describes target pixel and light curve files | Confirmed, no change |
 
 ## Advisor
@@ -51,7 +51,27 @@ The Advisor read the head f53993fde with every row above. It confirmed each disp
 | A3 | The record names a Node version that the fixed head did not run on | Fixed in 9cb5ed3a9ecd: the versions run are listed, 22.24.0 and 24.22.1 for this head |
 | A4 | The fault-free weights 0.0145 and 0.00021 have no assertion, and the replay is in no gate | Boundary: both weights are powers of 0.9981, and the calibration now carries its date |
 
-Neither reader has read the commits after d57bae611.
+## Second pass
+
+Both readers read 5d242198a on [one brief](brief-second-pass.md) and answered "fix first": `agy` on `gemini-4-neon-high` with 5 findings,
+`opencode` on `opencode-go/deepseek-v4.1-flash` at high with 8. Fixes are in abc208499514.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| G1 | The text sends a smaller circuit to the 14-qubit simulation rule, while the one in this record holds 15 qubits | Survives. Fixed: the text cites the routing row for exact distributions, which excludes both |
+| G2 | The 64-pair loop ties the phase to the first word, so phases 6 and 7 never hold a hit | Survives. Fixed: every pair runs at every phase |
+| G3, P2 | The label of the later controls contradicts the predicted dirty workspace, omits the dead-mark control and the hardware section, and shares a paragraph with the predicted results | Survives. Fixed: two paragraphs, with the predicted and unpredicted parts of the uncomputation run named |
+| G4 | Uncomputation, table rows, the 1191 count and unknown gate names lack exact assertions, and the ten-trial line multiplies the wrong count | Survives. Fixed: exact values 31/32 and 147/512, all eight rows, derived counts, a refusal of unknown gates |
+| G5 | Three and four hits are possible at total 64. Three are suppressed to 3/128 at two rounds; four are uniform after every number of rounds | Survives, and it corrects S1. Fixed: a table for one to four hits, with a bank for each |
+| G5, P6 | 2215 here and 2227 in the record count one round before routing | Survives. Fixed in row S3: the optimizer cancels 12 of 2227 CZ |
+| P1 | Row V2 says each threshold mutant fails, and a cutoff of 4.1 passes | Survives in the row, corrected here: a cutoff from 4 up to 5 gives the same verdict on every integer sum, so it is equivalent. The score itself is now checked against its closed form and at a second width |
+| P3 | A Boundary row needs a follow-up issue | Refuted: `AGENTS.md` ("Reviews and merges") asks for the issue in a reply to a hosted review thread. The weights of row A4 are now asserted. Boundary: the replay stays outside `ci/gates.json` |
+| P4 | "Free of gate faults" counts CZ faults alone | Survives. Fixed: the text says two-qubit faults and names what it leaves out |
+| P5 | The unit comparison stops at 1191 gates | Survives. Fixed: the 4454 two-qubit gates give 0.134521 and 32 trials |
+| P7 | The expression is the likelihood at a trial depth, and the cited search finds a minimum | Survives. Fixed: both reworded, with the maximized value A^2/(2 I) |
+| P8 | The text points to a schedule that it does not give | Survives. Fixed: it says so, and marks the wide-dip remark as untested |
+
+Of 29 single-change mutants on abc208499514, 27 fail and two pass; both passing ones move the cutoff inside the equivalent range.
 
 ## Exploratory compile against the retained Heron snapshot
 
