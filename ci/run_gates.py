@@ -65,7 +65,7 @@ import time
 from collections.abc import Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from typing import Any
 
 import manifest
@@ -332,6 +332,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--timings", type=Path, help="write measured gate durations and run wall time as JSON")
     parser.add_argument(
+        "--logs",
+        type=Path,
+        help="directory for the whole output of each failing gate, one file a gate; a new temporary one by default",
+    )
+    parser.add_argument(
         "--replay-python",
         help="interpreter for historical-runtime gates; it must hold every pin of ci/requirements-replay.txt",
     )
@@ -396,6 +401,12 @@ def main(argv: list[str] | None = None) -> int:
             failures.append((gate, status, output))
             tail = "\n".join(output.splitlines()[-TAIL_LINES:])
             print(f"\n=== {gate['name']} exit {status} in {gate['cwd']}\n{gate['cmd']}\n{tail}", flush=True)
+            if arguments.logs is None:
+                arguments.logs = Path(mkdtemp(prefix="ci-gate-logs-"))
+            arguments.logs.mkdir(parents=True, exist_ok=True)
+            log = arguments.logs / f"{gate['name']}.log"
+            log.write_text(output, encoding="utf-8", errors="backslashreplace")
+            print(f"whole output of {gate['name']}: {log}", flush=True)
     if arguments.timings is not None:
         arguments.timings.parent.mkdir(parents=True, exist_ok=True)
         arguments.timings.write_text(

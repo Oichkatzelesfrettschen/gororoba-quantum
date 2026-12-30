@@ -220,6 +220,30 @@ def test_every_repository_gate_that_prints_a_skip_line_exits_with_the_skip_statu
         raise AssertionError(f"gates print a skip line and exit 0, which reads as a pass: {lacking}")
 
 
+@pytest.mark.parametrize("named", (True, False))
+def test_a_failing_gate_leaves_its_whole_output_in_the_file_it_names(root: Path, tmp_path: Path, named: bool) -> None:
+    lines = 3 * run_gates.TAIL_LINES
+    manifest(
+        root,
+        [
+            {"name": "long", "cwd": ".", "cmd": f"seq -f 'line %g' {lines}; exit 3"},
+            {"name": "passes", "cwd": ".", "cmd": "echo kept out"},
+        ],
+    )
+    logs = tmp_path / "logs"
+    with patch("tempfile.tempdir", str(tmp_path)), runner(root) as output:
+        status = run_gates.main(["--logs", str(logs)] if named else [])
+    text = output.getvalue()
+    printed = [line.partition(": ")[2] for line in text.splitlines() if line.startswith("whole output of long: ")]
+    if status != 1 or len(printed) != 1 or "line 1\n" in text:
+        raise AssertionError(f"the runner named {printed} for one failing gate:\n{text}")
+    log = Path(printed[0])
+    if log.read_text().splitlines() != [f"line {number}" for number in range(1, lines + 1)]:
+        raise AssertionError(f"{log} does not hold the whole output")
+    if [path.name for path in log.parent.iterdir()] != ["long.log"] or (named and log.parent != logs):
+        raise AssertionError(f"{log.parent} holds {sorted(path.name for path in log.parent.iterdir())}")
+
+
 def test_gates_selects_by_name(root: Path) -> None:
     # --gates keeps the named gates and ignores a name the tree lacks.
     manifest(root, LISTED + QI)
