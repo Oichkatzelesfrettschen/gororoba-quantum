@@ -1855,7 +1855,7 @@ def _submit_reuse_case(
 
         (approved / live_run.APPROVAL_CONSUMED_FILE).unlink(missing_ok=True)
         target = out / label
-        patches = [
+        patches: list[Any] = [
             rolled(0 if republish else 1 << 30, shift_after),
             patch.object(live_run, "configure_sampler", sampler),
         ]

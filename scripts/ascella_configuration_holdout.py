@@ -76,7 +76,7 @@ def left_out_rows(
         z, variance = geometry.statistic(data["block"][chosen].sum(axis=0), readout)
         counts = expected[chosen].sum(axis=0)
         model = geometry.statistic(counts, readout)[0]
-        d_counts = sum(total[i] * share[i] * dlight[left_out] for i in chosen)
+        d_counts: Any = sum(total[i] * share[i] * dlight[left_out] for i in chosen)
         s = float(counts.sum())
         gradient = ((d_counts[0] - d_counts[3]) - float(model) * d_counts.sum(axis=0)) / s
         out.append((readout, float(z), float(model), float(variance), np.asarray(gradient)))
