@@ -3,6 +3,7 @@
 Usage, from an empty working directory:
     python hephaistos_tess.py fetch      # TESScut 11 x 11 cutouts of F and I, sha256 to stdout
     python hephaistos_tess.py measure    # tess-variability.tsv rows to stdout from the cutouts in the cwd
+    python hephaistos_tess.py planefit   # tess-variability-planefit.tsv rows: sky plane, windows in time
     python hephaistos_tess.py rayleigh   # rayleigh-blind-radius.tsv rows to stdout
 
 Method and results: README.md in this directory.
@@ -112,8 +113,8 @@ def series_stats(t, v):
     }
 
 
-def measure_sector(item):
-    cand, sector = item
+def load_cutout(cand, sector):
+    """Times, flux cube and star pixel of the good cadences with a finite target aperture."""
     with zipfile.ZipFile(cutout_name(cand, sector)) as archive:
         name = next(n for n in archive.namelist() if n.endswith(".fits"))
         hdul = fits.open(io.BytesIO(archive.read(name)))
@@ -125,16 +126,29 @@ def measure_sector(item):
     catalog = Table(rows=[row], names=("source_id", "ra", "dec", "pmra", "pmdec", "ref_epoch"))
     position = propagate_catalog_positions(catalog, t)
     x, y = (float(c[0]) for c in wcs.all_world2pix(position["ra_epoch"], position["dec_epoch"], 0))
-    ny, nx = flux.shape[1:]
-    yy, xx = np.indices((ny, nx))
     i0, j0 = round(x), round(y)
     good = (data["QUALITY"] == 0) & np.isfinite(t)
     good &= np.all(np.isfinite(flux[:, j0 - 1 : j0 + 2, i0 - 1 : i0 + 2]), axis=(1, 2))
-    t, flux = t[good], flux[good]
+    return t[good], flux[good], x, y
+
+
+def apertures(shape, x, y):
+    """Control aperture centers inside the cutout, and the sky pixels outside every aperture."""
+    ny, nx = shape
+    yy, xx = np.indices((ny, nx))
+    i0, j0 = round(x), round(y)
     centers = [(i0 + dx, j0 + dy) for dx, dy in OFFSETS if 1 <= i0 + dx < nx - 1 and 1 <= j0 + dy < ny - 1]
     sky = np.hypot(xx - x, yy - y) > 3.0
     for ci, cj in centers:
         sky &= ~((abs(xx - ci) <= 1) & (abs(yy - cj) <= 1))
+    return centers, sky
+
+
+def measure_sector(item):
+    cand, sector = item
+    t, flux, x, y = load_cutout(cand, sector)
+    i0, j0 = round(x), round(y)
+    centers, sky = apertures(flux.shape[1:], x, y)
     background = np.nanmedian(flux[:, sky], axis=1)
 
     def aperture(ci, cj):
@@ -149,7 +163,7 @@ def measure_sector(item):
     return {
         "cand": cand,
         "sector": sector,
-        "cadences": int(good.sum()),
+        "cadences": len(t),
         "flux_e_s": round(level, 1),
         "frac_2h_rms": round(sigma / level, 4),
         "excess_frac": round(float(np.sqrt(max(sigma**2 - floor**2, 0.0))) / level, 4),
@@ -167,12 +181,176 @@ def measure_sector(item):
     }
 
 
-def measure():
+def sky_plane_residual(flux, sky):
+    """flux less a plane per cadence, fitted to the sky pixels without stars and with one 3 sigma clip."""
+    ny, nx = flux.shape[1:]
+    yy, xx = np.indices((ny, nx))
+    design = np.stack([np.ones((ny, nx)), xx - (nx - 1) / 2, yy - (ny - 1) / 2])
+    pixels = flux[:, sky]
+    seen = np.any(np.isfinite(pixels), axis=0)
+    pixels, basis = pixels[:, seen], design[:, sky][:, seen].T
+    level = np.nanmedian(pixels, axis=0)
+    quiet = level - np.median(level) <= 5 * mad_sigma(level)
+    pixels, basis = pixels[:, quiet], basis[quiet]
+    finite = np.isfinite(pixels)
+    filled = np.where(finite, pixels, 0.0)
+
+    def fit(use):
+        normal = np.einsum("nm,mi,mj->nij", use, basis, basis)
+        solvable = np.linalg.matrix_rank(normal) == 3
+        normal[~solvable] = np.eye(3)
+        coef = np.linalg.solve(normal, np.einsum("nm,mi->ni", filled * use, basis)[..., None])[..., 0]
+        coef[~solvable] = np.nan
+        return coef
+
+    coef = fit(finite)
+    resid = np.where(finite, pixels - coef @ basis.T, np.nan)
+    empty = ~np.any(np.isfinite(resid), axis=1)
+    resid[empty] = 0.0
+    deviation = np.abs(resid - np.nanmedian(resid, axis=1, keepdims=True))
+    clip = 3 * 1.4826 * np.nanmedian(deviation, axis=1, keepdims=True)
+    coef = fit(finite & (deviation <= clip))
+    return flux - np.einsum("ni,iyx->nyx", coef, design)
+
+
+def time_median(t, v, half):
+    """Running median of v over the samples within half days of each sample."""
+    lo = np.searchsorted(t, t - half - 1e-6, side="left")
+    hi = np.searchsorted(t, t + half + 1e-6, side="right")
+    return np.array([np.median(v[a:b]) for a, b in zip(lo, hi, strict=True)])
+
+
+def timed_stats(t, v):
+    """series_stats with windows in time, over the finite cadences; high flags the cadences above 5 sigma."""
+    finite = np.isfinite(v)
+    tc, vc = t[finite], v[finite]
+    tb, vb = bin_series(tc, vc)
+    resid = vb - time_median(tb, vb, 13 / 24)
+    sigma = mad_sigma(resid)
+    # Three 2 h bins inside 4 h; a bin beside a gap has no 6 h window.
+    near = [resid[np.abs(tb - center) <= 2.1 / 24] for center in tb]
+    run = min(window.mean() for window in near if len(window) >= 3)
+    periodogram = LombScargle(tb, vb)
+    freq, power = periodogram.autopower(minimum_frequency=1 / 13, maximum_frequency=10, samples_per_peak=10)
+    k = int(np.argmax(power))
+    fap = periodogram.false_alarm_probability(power[k], minimum_frequency=1 / 13, maximum_frequency=10)
+    cadence_resid = vc - time_median(tc, vc, 6 / 24)
+    high = np.zeros(len(t), dtype=bool)
+    high[finite] = cadence_resid > 5 * mad_sigma(cadence_resid)
+    return {
+        "median": float(np.median(vb)),
+        "resid_sigma": float(sigma),
+        "dip": float(run / (sigma / np.sqrt(3))),
+        "period": float(1 / freq[k]),
+        "power": float(power[k]),
+        "fap": float(fap),
+        "high": high,
+    }
+
+
+def is_moving(t, excess, bright, pair, i0, j0, adjacent):
+    """True when a source followed from the target aperture at the pair reaches 3 px between two positions."""
+    yy, xx = np.indices(excess.shape[1:])
+    aperture = (abs(xx - i0) <= 1) & (abs(yy - j0) <= 1)
+    seeds = [(excess[n][p], n, p) for n in pair for p in zip(*np.nonzero(aperture & bright[n]), strict=True)]
+    if not seeds:
+        return False
+    _, start, seed = max(seeds)
+    track = [seed]
+    for step in (-1, 1):
+        n, (j, i) = start, seed
+        while 0 <= n + step < len(t) and adjacent[min(n, n + step)] and abs(t[n + step] - t[start]) <= 6 / 24:
+            n += step
+            found = np.nonzero(bright[n] & (np.hypot(yy - j, xx - i) <= 1.5))
+            if not len(found[0]):
+                break
+            best = int(np.argmax(excess[n][found]))
+            j, i = found[0][best], found[1][best]
+            track.append((j, i))
+    points = np.array(track, dtype=float)
+    return bool(np.max(np.hypot(*(points[:, None] - points[None]).T)) >= 3)
+
+
+def measure_cube(t, flux, x, y):
+    """Second-pass statistics of the star at pixel (x, y) against the control apertures."""
+    i0, j0 = round(x), round(y)
+    centers, sky = apertures(flux.shape[1:], x, y)
+    resid = sky_plane_residual(flux, sky)
+
+    def stats(ci, cj):
+        return timed_stats(t, np.sum(resid[:, cj - 1 : cj + 2, ci - 1 : ci + 2], axis=(1, 2)))
+
+    target = stats(i0, j0)
+    controls = [stats(ci, cj) for ci, cj in centers]
+    eligible = [c for c in controls if abs(c["median"]) < target["median"]]
+
+    present = np.any(np.isfinite(resid), axis=0)
+    excess = np.zeros_like(resid)
+    excess[:, present] = resid[:, present] - np.nanmedian(resid[:, present], axis=0)
+    scale = np.full(present.shape, np.inf)
+    scale[present] = 1.4826 * np.nanmedian(
+        np.abs(excess[:, present] - np.nanmedian(excess[:, present], axis=0)), axis=0
+    )
+    excess = np.where(np.isfinite(excess), excess, 0.0)
+    bright = excess > 5 * scale
+
+    adjacent = np.diff(t) < 1.5 * np.median(np.diff(t))
+    high = target["high"]
+    counts = {"moving": 0, "shared": 0, "unexplained": 0}
+    for n in np.flatnonzero(high[1:] & high[:-1] & adjacent):
+        pair = (n, n + 1)
+        if is_moving(t, excess, bright, pair, i0, j0, adjacent):
+            counts["moving"] += 1
+        elif any(c["high"][list(pair)].any() for c in controls):
+            counts["shared"] += 1
+        else:
+            counts["unexplained"] += 1
+
+    sigma, level = target["resid_sigma"], target["median"]
+    worst_dip = excess_frac = limit = power_max = "none"
+    if eligible:
+        floor = float(np.median([c["resid_sigma"] for c in eligible]))
+        dip = min(c["dip"] for c in eligible)
+        depth = abs(dip) * sigma / np.sqrt(3) / level
+        worst_dip = round(dip, 2)
+        excess_frac = round(float(np.sqrt(max(sigma**2 - floor**2, 0.0))) / level, 4)
+        limit = round(float(depth), 4) if depth <= 1 else "no limit"
+        power_max = round(max(c["power"] for c in eligible), 3)
+    return {
+        "cadences": len(t),
+        "flux_e_s": round(level, 1),
+        "frac_2h_rms": round(sigma / level, 4),
+        "excess_frac": excess_frac,
+        "dip_sigma": round(target["dip"], 2),
+        "control_dip_min": worst_dip,
+        "dip6h_depth_limit": limit,
+        "ls_period_d": round(target["period"], 3),
+        "ls_power": round(target["power"], 3),
+        "ls_fap": f"{target['fap']:.1e}",
+        "control_ls_power_max": power_max,
+        "flare_pairs": sum(counts.values()),
+        "flare_pairs_moving": counts["moving"],
+        "flare_pairs_shared": counts["shared"],
+        "flare_pairs_unexplained": counts["unexplained"],
+        "controls": len(controls),
+        "eligible_controls": len(eligible),
+    }
+
+
+def planefit_sector(item):
+    return {"cand": item[0], "sector": item[1], **measure_cube(*load_cutout(*item))}
+
+
+def measure(sector_row=measure_sector):
     items = [(cand, sector) for cand in CANDIDATES for sector in SECTORS[cand]]
-    rows = parallel.ordered_map(measure_sector, items)
+    rows = parallel.ordered_map(sector_row, items, min_items=1)
     print("\t".join(rows[0]))
     for row in rows:
         print("\t".join(str(v) for v in row.values()))
+
+
+def planefit():
+    measure(planefit_sector)
 
 
 def rayleigh():
@@ -186,5 +364,6 @@ def rayleigh():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("fetch", "measure", "rayleigh"))
-    {"fetch": fetch, "measure": measure, "rayleigh": rayleigh}[parser.parse_args().step]()
+    steps = {"fetch": fetch, "measure": measure, "planefit": planefit, "rayleigh": rayleigh}
+    parser.add_argument("step", choices=tuple(steps))
+    steps[parser.parse_args().step]()
