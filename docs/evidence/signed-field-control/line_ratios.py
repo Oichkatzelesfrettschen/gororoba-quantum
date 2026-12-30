@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Gas velocity spread and line ratios: does the gas read as shocked or outflowing, or as ordered or star-lit gas?
+
+  line_ratios.py open --out FILE     the 35 galaxies outside the five of kinematic_axis.py, the control
+  line_ratios.py five --out FILE     the five that agree under no fit
+  line_ratios.py GROUP --check FILE  recompute and compare with a record
+  all need MANGA_MAPS_ROOT, the held MaNGA directory
+
+Shocks raise the gas velocity spread and [N II]/H-alpha together. Two readings ask for that: the rank correlation of the
+two over the galaxy, and the same two quantities where the gas moves 100 km/s or more against the stars, compared with
+where it moves with them. Neighboring spaxels share a beam, so every error counts beams and not spaxels.
+Neither reading enters the T, D or undecided of kinematic_axis.py. Prediction: PREDICTION-line-ratios.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import kinematic_axis as ka
+import numpy as np
+import signed_field as sf
+from scipy.stats import rankdata
+
+import parallel
+
+HERE = Path(__file__).resolve().parent
+LINES = {"C15": "Hb-4862", "C17": "OIII-5008", "C24": "Ha-6564", "C25": "NII-6585"}
+APART_KMS = 100.0
+# Beams a comparison needs: the galaxy-wide one takes the 8 of kinematic_axis.py, each side of the split two.
+SPLIT_BEAMS = 2.0
+TWO_SIGMA = 1.96
+
+
+def rank_correlation(x: np.ndarray, y: np.ndarray) -> float:
+    a, b = rankdata(x), rankdata(y)
+    if a.std() == 0.0 or b.std() == 0.0:
+        return 0.0
+    return float(np.corrcoef(a, b)[0, 1])
+
+
+def rising(x: np.ndarray, y: np.ndarray, beams: float) -> dict[str, Any]:
+    """Whether y rises with x beyond two errors, with one independent point per beam."""
+    if beams < ka.MIN_BEAMS:
+        return {"beams": beams, "reading": "too few beams"}
+    rho = rank_correlation(x, y)
+    z = math.atanh(min(max(rho, -0.999), 0.999)) * math.sqrt(beams - 3.0)
+    return {"beams": beams, "rho": rho, "z": z, "reading": "rises" if z >= TWO_SIGMA else "does not rise"}
+
+
+def above(first: np.ndarray, second: np.ndarray, beams: tuple[float, float]) -> dict[str, float]:
+    """The chance that a spaxel of the first sample exceeds one of the second, and its distance from one half."""
+    ranks = rankdata(np.concatenate([first, second]))
+    n, m = len(first), len(second)
+    area = (float(ranks[:n].sum()) - n * (n + 1) / 2.0) / (n * m)
+    spread = math.sqrt((beams[0] + beams[1] + 1.0) / (12.0 * beams[0] * beams[1]))
+    return {"area": area, "z": (area - 0.5) / spread, "medians": [float(np.median(first)), float(np.median(second))]}
+
+
+def split(values: dict[str, np.ndarray], apart: np.ndarray, per_beam: float) -> dict[str, Any]:
+    """The readings of the gas that moves against the stars, beside those of the gas that moves with them."""
+    beams = (float(apart.sum()) * per_beam, float((~apart).sum()) * per_beam)
+    out: dict[str, Any] = {"beams": list(beams)}
+    if min(beams) < SPLIT_BEAMS:
+        return {**out, "reading": "too few beams"}
+    out.update({name: above(v[apart], v[~apart], beams) for name, v in values.items()})
+    both = all(out[name]["z"] >= TWO_SIGMA for name in ("width_kms", "log_nii_ha"))
+    return {**out, "reading": "wider and higher" if both else "not both"}
+
+
+def diagram(log_nii: np.ndarray, log_oiii: np.ndarray) -> dict[str, Any]:
+    """Spaxels by the curves of Kauffmann et al. 2003 and Kewley et al. 2001 in the [N II] diagram."""
+    if not len(log_nii):
+        return {"spaxels": 0}
+    with np.errstate(divide="ignore"):
+        young = (log_nii < 0.05) & (log_oiii < 0.61 / (log_nii - 0.05) + 1.3)
+        beyond = (log_nii >= 0.47) | (log_oiii > 0.61 / (log_nii - 0.47) + 1.19)
+    return {
+        "spaxels": len(log_nii),
+        "star_forming": float(np.mean(young)),
+        "beyond_starburst": float(np.mean(beyond)),
+        "between": float(np.mean(~young & ~beyond)),
+    }
+
+
+def read_lines(file: str) -> dict[str, dict[str, np.ndarray]]:
+    """Flux and flux over error of each line, and the width and equivalent width of H-alpha."""
+    from astropy.io import fits
+
+    with fits.open(sf.MAPS_ROOT / file, memmap=False) as hdul:
+        header = hdul["EMLINE_GFLUX"].header
+        out: dict[str, dict[str, np.ndarray]] = {}
+        for key, name in LINES.items():
+            if header[key] != name:
+                raise ValueError(f"{key} names {header[key]} and not {name}")
+            c = int(key[1:]) - 1
+            flux = hdul["EMLINE_GFLUX"].data[c].astype(float)
+            ivar = hdul["EMLINE_GFLUX_IVAR"].data[c].astype(float)
+            good = (hdul["EMLINE_GFLUX_MASK"].data[c] == 0) & (ivar > 0)
+            out[name] = {"flux": flux, "snr": np.where(good, flux * np.sqrt(np.maximum(ivar, 0.0)), 0.0)}
+        c = sf.HA_CHANNEL
+        out["Ha-6564"]["width_ok"] = hdul["EMLINE_GSIGMA_MASK"].data[c] == 0
+        out["Ha-6564"]["ew"] = hdul["EMLINE_GEW"].data[c].astype(float)
+    return out
+
+
+def galaxy(item: tuple[dict[str, Any], bool]) -> dict[str, Any]:
+    entry, unseal = item
+    maps = ka.read_fields(entry["plateifu"], entry["file"], unseal)
+    lines = read_lines(entry["file"])
+    ha, nii = lines["Ha-6564"], lines["NII-6585"]
+    gas, stars = maps["gas"], maps["stellar"]
+    pixel_area = 1.0 / abs(float(np.linalg.det(ka.pixel_frame(maps["east"], maps["north"])[:2])))
+    per_beam = pixel_area / (ka.BEAM_AREA_FACTOR * sf.REAL_BEAM_FWHM**2)
+    halpha = ~gas["mask"]
+    use = halpha & (nii["snr"] >= ka.GAS_SNR) & ha["width_ok"] & np.isfinite(gas["dispersion"])
+    out: dict[str, Any] = {
+        "plateifu": entry["plateifu"],
+        "halpha_spaxels": int(halpha.sum()),
+        "used_spaxels": int(use.sum()),
+        "beams": float(use.sum()) * per_beam,
+    }
+    if not use.any():
+        return {**out, "galaxy_wide": {"beams": 0.0, "reading": "too few beams"}}
+    width = gas["dispersion"]
+    ratio = np.log10(np.where(use, nii["flux"], 1.0) / np.where(use, ha["flux"], 1.0))
+    paired = use & ~stars["mask"]
+    apart = np.abs(gas["velocity"] - stars["velocity"]) >= APART_KMS
+    values = {"width_kms": width, "log_nii_ha": ratio, "halpha_snr": ha["snr"], "halpha_ew": ha["ew"]}
+    four = use & (lines["Hb-4862"]["snr"] >= ka.GAS_SNR) & (lines["OIII-5008"]["snr"] >= ka.GAS_SNR)
+    oiii = np.log10(lines["OIII-5008"]["flux"][four] / lines["Hb-4862"]["flux"][four])
+    with_width = use & ~stars["mask"] & (stars["dispersion"] > 0)
+    return {
+        **out,
+        "median_width_kms": float(np.median(width[use])),
+        "median_log_nii_ha": float(np.median(ratio[use])),
+        "median_halpha_ew": float(np.median(ha["ew"][use])),
+        "median_width_over_stars": (
+            float(np.median(width[with_width] / stars["dispersion"][with_width])) if with_width.any() else None
+        ),
+        "diagram": diagram(ratio[four], oiii),
+        "galaxy_wide": rising(width[use], ratio[use], out["beams"]),
+        "against_the_stars": split({k: v[paired] for k, v in values.items()}, apart[paired], per_beam),
+    }
+
+
+def build(group: str) -> dict[str, Any]:
+    listed = json.loads((HERE / "real_galaxies.json").read_text(encoding="utf-8"))["galaxies"]
+    unseal = group == "five"
+    chosen = [(g, unseal) for g in listed if (g["plateifu"] in ka.SEALED) is unseal]
+    rows = parallel.ordered_map(galaxy, chosen, min_items=2)
+    counts: dict[str, dict[str, int]] = {}
+    for part in ("galaxy_wide", "against_the_stars"):
+        found = [r.get(part, {"reading": "too few beams"})["reading"] for r in rows]
+        counts[part] = {name: found.count(name) for name in sorted(set(found))}
+    return {"group": group, "counts": counts, "galaxies": rows}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("group", choices=("open", "five"))
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--out", type=Path)
+    target.add_argument("--check", type=Path)
+    args = parser.parse_args(argv)
+    record = build(args.group)
+    text = json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    if args.check:
+        if args.check.read_text(encoding="utf-8") != text:
+            raise ValueError(f"{args.check.name} differs from the recomputed record")
+    else:
+        args.out.write_text(text, encoding="utf-8")
+    print(json.dumps(record["counts"], indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
