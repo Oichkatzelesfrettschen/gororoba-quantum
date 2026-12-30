@@ -30,6 +30,31 @@ def refuses(action: Callable[[], Any], fragment: str) -> None:
     raise AssertionError(f"accepted where {fragment!r} must refuse")
 
 
+def test_the_lock_holds_what_the_listing_states() -> None:
+    root = Path(pins.__file__).resolve().parent
+    listing = (root / "requirements-ci.in").read_text(encoding="utf-8")
+    if found := pins.listing_problems(listing, pins.read_pins(root / "requirements-ci.txt")):
+        raise AssertionError(found)
+
+
+def test_a_lock_that_departs_from_the_listing_is_named() -> None:
+    listing = "ruff>=0.17.8\n# retained bytes\ncvxpy==1.9.3\n"
+    lock = {"ruff": "0.17.10", "cvxpy": "1.9.3"}
+    if pins.listing_problems(listing, lock):
+        raise AssertionError(pins.listing_problems(listing, lock))
+    refused = [
+        (listing, lock | {"ruff": "0.17.7"}),
+        (listing, lock | {"cvxpy": "1.10.0"}),
+        (listing, lock | {"mypy": "2.5.0"}),
+        (listing, {"ruff": "0.17.8"}),
+        (listing + "mypy\n", lock),
+        (listing + "\nmypy==2.5.0\n", lock | {"mypy": "2.5.0"}),
+        ("# tools\nruff>=0.17.8\nmypy==2.5.0\n", {"ruff": "0.17.8", "mypy": "2.5.0"}),
+    ]
+    if [len(pins.listing_problems(*case)) for case in refused] != [1] * len(refused):
+        raise AssertionError([pins.listing_problems(*case) for case in refused])
+
+
 def test_read_pins() -> None:
     with TemporaryDirectory(prefix="ci-pins-") as temporary:
         path = Path(temporary) / "requirements.txt"

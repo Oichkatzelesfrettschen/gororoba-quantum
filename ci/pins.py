@@ -1,6 +1,9 @@
 """Exact-version pins of the CI requirement files, and the interpreters and tools that satisfy them.
 
 A pin file lists one ``name==version`` per line; ``#`` starts a comment.
+``ci/requirements-ci.txt`` is the lock of ``ci/requirements-ci.in``, which states
+a minimum version for each tool and the reason of each exact one
+(``listing_problems``).
 ``mismatches`` imports nothing from the probed environment beyond
 importlib.metadata, in a ``-I`` subprocess of that interpreter, so a probe of
 a replay interpreter sees that interpreter's site-packages and not the
@@ -73,6 +76,38 @@ def read_pins(path: Path) -> dict[str, str]:
             raise ValueError(f"{path}: {requirement!r} is not an exact pin")
         pins[name.strip()] = version.strip()
     return pins
+
+
+def listing_problems(listing: str, pins: Mapping[str, str]) -> list[str]:
+    """Where the lock (pins) departs from the listing: a line that is no ``name>=version`` or ``name==version``, an
+    exact line without a comment above it, a version the line does not admit, and a name one of the two lacks."""
+    problems, named, reason = [], set(), False
+    for raw in listing.splitlines():
+        if raw.startswith("#"):
+            reason = True
+            continue
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)(>=|==)([0-9.]+)", raw.strip())
+        if match is None:
+            if raw.strip():
+                problems.append(f"{raw.strip()!r} states no minimum and no exact version")
+            reason = False
+            continue
+        name, relation, stated = match.groups()
+        named.add(name)
+        # One comment covers the run of exact lines below it; a minimum line ends the run.
+        reason = reason and relation == "=="
+        held = pins.get(name)
+        if held is None:
+            problems.append(f"the lock holds no {name}")
+        elif held != stated and (relation == "==" or release(held) < release(stated)):
+            problems.append(f"the lock holds {name} {held} against {relation}{stated}")
+        if relation == "==" and not reason:
+            problems.append(f"{name}=={stated} carries no reason")
+    return problems + [f"the lock holds {name}, which the listing lacks" for name in sorted(set(pins) - named)]
+
+
+def release(version: str) -> list[int]:
+    return [int(part) for part in version.split(".")]
 
 
 def pins_required(environment: Mapping[str, str]) -> bool:

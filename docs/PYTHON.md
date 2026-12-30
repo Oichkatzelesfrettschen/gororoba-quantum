@@ -30,7 +30,7 @@ environments, dependency manifests and interpreters across the repository.
 Versions live in the locked manifests and machine-audited inventories, never in
 prose:
 - [requirements.txt](../requirements.txt) (tested core runtime);
-- [ci/requirements-ci.txt](../ci/requirements-ci.txt) (gate tools and testing);
+- [ci/requirements-ci.txt](../ci/requirements-ci.txt) (gate tools and testing), the lock of [ci/requirements-ci.in](../ci/requirements-ci.in), which states the minimum versions;
 - [ci/requirements-browser.txt](../ci/requirements-browser.txt) (browser validation of the measured explorer);
 - [ci/requirements-replay.txt](../ci/requirements-replay.txt) (historical Qiskit 2.5.2 replays);
 - [packaging/qiskit-aer-cuda/build-requirements.txt](../packaging/qiskit-aer-cuda/build-requirements.txt) (qiskit-aer CUDA wheel packaging);
@@ -92,7 +92,7 @@ platform boundaries:
 2. **Hosted CI / Pull-Request Verification (`ci/`)**
    - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu runners, x64 and arm64; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
    - Strictly locked dependencies from `requirements.txt` and `ci/requirements-ci.txt`.
-   - Tool pinning: `ci/pinned_tool.py` runs pinned `ruff==0.17.4` and `mypy==2.4.1` via uv.
+   - Tool pinning: `ci/pinned_tool.py` runs `ruff` and `mypy` at the versions [ci/requirements-ci.txt](../ci/requirements-ci.txt) locks, via uv.
    - Browser checks: `ci/requirements-browser.txt` installs `playwright==1.64.0` for
      headless validation of rendered explorer artifacts.
 

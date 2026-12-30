@@ -1,0 +1,18 @@
+# Tools the CI gates invoke beyond the runtime pins in requirements.txt. A line states the lowest version, and
+# requirements-ci.txt locks the version that runs; a line with an exact version carries its reason.
+mypy>=2.5.0
+ruff>=0.17.8
+matplotlib>=3.11.2
+# The behavioral suite under tests/ and its process pool.
+pytest>=9.2.0
+pytest-xdist>=3.9.0
+# Record the actual BLAS/OpenMP runtimes and native thread allocation.
+threadpoolctl>=3.8.0
+# Exact: both compute retained Quandela records, and a move rewrites every record of ci/runner_image_records.json.
+perceval-quandela==1.3.1
+exqalibur==1.4.2
+# Exact: docs/notes/papers/2310.20521.md states benchmark values and the versions of this pair that computed them.
+cvxpy==1.9.3
+clarabel==0.11.1
+# Behavioral tests exercise the MCP adapters.
+mcp>=2.4.1
