@@ -6,8 +6,9 @@ stands in 0 or 1, and the kinds of circuit are:
 
   row      0, 1, 2, 3, 4, 5, 7, 10 or 16 cz in a row, the center read along x, y and z;
   gap      7 cz, each followed by a wait of 70 or 310 dt: whether the first gates' effect returns after a rest;
-  after    1 cz and then a wait of 100, 310, 800 or 2170 dt: whether the turn goes on after the gate, or swings back;
-  lead     a wait of 310 dt and then 7 cz: whether the effect belongs to the pulse that comes before the first gate;
+  after    1 cz and then a wait of 33, 100, 310, 800 or 2170 dt: whether the turn goes on after the gate, or swings
+           back; 7 cz and then 310 dt: whether the reading pulse adds a turn where it follows the last gate at once;
+  lead     a wait of 310 or 2170 dt and then 7 cz: whether the effect belongs to the pulse before the first gate;
   wait     a wait of 320 or 2310 dt without a cz: the turn by the frequencies at rest;
   partner  the target neighbor starts along x and the center stands in 0 or 1: the phase of the other qubit,
            with a wait of 320 dt for its turn at rest;
@@ -63,10 +64,11 @@ SITES = {
 }
 CZ_LENGTHS = first.CZ_LENGTHS
 ROW = (0, 1, 2, 3, 4, 5, 7, 10, 16)
-# In dt. The waits are no multiples of one another or of a gate, so that no period of the device hides in all of them.
-GAPS, GAPPED, LEAD = (70, 310), 7, 310
+# In dt. The waits after one gate share no period of 10 dt or more.
+GAPS, GAPPED, LEADS = (70, 310), 7, (310, 2170)
 WAITS = (320, 2310)  # the second lasts as long as the longest circuit
-TAILS = (100, 310, 800, 2170)
+TRAIL = 310  # behind the last of GAPPED cz
+TAILS = (33, 100, 310, 800, 2170)  # with 33, an exchange of 10 or 20 dt shows as well
 PLANTED = 1.0  # rad
 KINDS = UNTIMED = ("row", "gap", "after", "lead", "wait", "partner", "busy", "outer", *LEGS, "planted")
 REPLICAS = FEWEST = len(SITES)
@@ -134,7 +136,8 @@ def rows() -> list[tuple[str, int, int, int, str]]:
         out += [("row", bit, n, 0, "xyz") for n in ROW]
         out += [("gap", bit, GAPPED, rest, "xy") for rest in GAPS]
         out += [("after", bit, 1, rest, "xy") for rest in TAILS]
-        out += [("lead", bit, GAPPED, LEAD, "xy")]
+        out += [("after", bit, GAPPED, TRAIL, "xy")]
+        out += [("lead", bit, GAPPED, rest, "xy") for rest in LEADS]
         out += [("wait", bit, 0, rest, "xy") for rest in WAITS]
         out += [("partner", bit, n, rest, "xy") for n, rest in ((0, 0), (0, WAITS[0]), (4, 0), (16, 0))]
         out += [("busy", bit, n, 0, "xy") for n in (4, 16)]
