@@ -158,7 +158,18 @@ All three controls in commit 94b3278a3e01 pass. In each bin take the median ampl
 of the 84 unmasked offset tracks, subtract it from each amplitude, divide each absolute
 residual by its own formal standard error, then divide the median of those ratios by
 0.67448975 (the standard normal upper quartile). Bin zero follows the largest time gap.
-These are descriptive scales for correlated tracks. SS-8 uses a different statistic.
+These are descriptive scales for correlated tracks. SS-8 uses a different statistic: it divides each amplitude by its own
+error before it takes the median, so a common shift does change it where the errors differ between tracks. The largest
+error is 4.5 to 28 times the smallest in a bin (median over bins 0 to 9). Subtracting the bin median first leaves the
+SS-8 scatter as high.
+
+| Field | SS-8 scatter, median of bins 0-9 | After subtracting the bin median |
+|---|---:|---:|
+| 2 | 50.601 | 60.511 |
+| 3 | 13.102 | 13.910 |
+| 4 | 9.515 | 9.953 |
+| Far | 6.169 | 6.150 |
+| Read | 10.019 | 9.690 |
 
 | Field | Minimum in bins 0-9 | Median | Maximum | Median in bins 20-49 |
 |---|---:|---:|---:|---:|
@@ -225,8 +236,11 @@ def check(field):
     for other in (scale(a, v, middle), scale(a + 1, v, median)):
         np.testing.assert_allclose(other, r, rtol=0, atol=1e-10)
     np.testing.assert_array_equal(scale(np.ones_like(a), v, median), np.zeros(40))
+    s = np.sqrt(v[:10])
+    m = median(a[:10])[..., None]
+    ss8 = [1.4826 * median(abs(z - median(z)[..., None])) for z in (a[:10] / s, (a[:10] - m) / s)]
     return field, np.round([r[:10].min(), np.median(r[:10]), r[:10].max(),
-                           np.median(r[10:])], 3)
+                           np.median(r[10:]), *np.median(ss8, axis=-1)], 3)
 
 for name, result in ordered_map(check, ("02", "03", "04", "far1", "read")):
     print(name, result)

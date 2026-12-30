@@ -31,8 +31,8 @@ should fail that bound in both cases. If either check fails, withhold the contro
 
 The control in commit 94b3278a3e01 passes. Held gives 0.00781 before subtracting the wait and
 0.00866 after it. Overlap gives 0.00316 and 0.00401, within rounding of 0.00402.
-Dividing the reported contrasts by their reported errors gives 9.84 and 5.83.
-The level and first-pulse contrasts give 1.93 and 1.80. These ratios use the rounded
+Dividing the reported contrasts by their reported errors gives 9.84 for held and 5.83 for overlap.
+The level 2 contrast, 0.00106 +- 0.00055, gives 1.93, and the first-pulse contrast gives 1.80. These ratios use the rounded
 numbers from [the analysis](../../../results/iqm/idle_neighbor_analysis.json).
 The [case](../../../results/iqm/proposals/idle-neighbor-level2-garnet/CASE.md) requires
 a nonpositive level contrast to exclude level 2. The observed value is positive.
