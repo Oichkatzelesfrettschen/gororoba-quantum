@@ -435,3 +435,108 @@ independent-shot Hoeffding half-width below 0.13 across 16 means. Require at mos
 4096 shots, eight CZs per circuit, seven modeled seconds and 0.12 standard RU under stress.
 Reject a hardware recommendation if no additional identifiable endpoint survives or if readout
 identity and simultaneous timing cannot be checked. Live ceiling zero.
+
+## Joint result: a distinct observable, weak sensitivity
+
+The [checker](../../../scripts/kingston_joint_box.py) replays a separate, order-invariant
+experiment with the [full joint laws and historical counts](kingston-joint.json).
+[Tests](../../../tests/scripts/test_kingston_joint_box.py) cover parity, faulty assignment,
+capture windows, independent variance calculation and submission refusal.
+
+```sh
+python3 scripts/kingston_joint_box.py --check
+python3 -m pytest -q tests/scripts/test_kingston_joint_box.py
+```
+
+### What pairing adds
+
+For each arm the two-input X interferometer above loads its vectors separately. They share
+the same classical residual, so the arms are not independent astronomical observations.
+In order of increasing classical bit index the four cosines are center +0.39836,
+shift −0.99350, orthogonal 0 and reference +1. This is a time-shift control with a negative
+overlap, not a measured transit or a second target. Four classical dot products suffice.
+For a bit word indexed from zero let S_j be +1 on a zero bit and −1 otherwise. With ideal
+product loads the probability of a word is the product of (1 + S_j cosine_j)/2 over j.
+An independent assignment channel replaces each cosine with offset plus gain times cosine.
+The eight-wire state vector agrees with the ideal 16-cell law within 1e-9.
+
+The role order stays fixed in the classical register. Rotate the edge list
+(151,138), (109,118), (67,66), (53,52) left by zero through three places. Each role visits
+every edge as selector and data, with each selector staying on the first wire of its edge.
+This rotation samples four directed primary pairs, not all ordered pairs. Read each placement
+on its own. Pooling across placements can manufacture correlation. Preserve all shot words
+and the full 16-cell histogram in integer order with center least significant. A common
+permutation of shots preserves the histogram. A different permutation on one wire destroys
+its meaning. For example, equal counts on words 0 and 3 versus 1 and 2 give identical
+single-wire distributions but opposite primary parity.
+
+With A and B the center and shift signs, report C = mean(AB) − mean(A) mean(B).
+The per-shot variance of (A−B)/2 is (2−mean(A)²−mean(B)²−2C)/4 under the joint law.
+Separate independent reads at the same number of samples per arm remove the −2C term.
+This is an observation-level comparison. Serial dependence changes the variance of averages.
+The single-selector schedule cannot recover mean(AB). The paired schedule measures it,
+without identifying whether a deviation comes from preparation, gates, readout, history or
+a mixture of changing product distributions. A positive C reduces variance and a negative
+one increases it. The extra selectors provide within-word checks, not a guarantee of precision.
+
+### Controls and a limit on the primary question
+
+In the first mapping independent assignment predicts means 0.39974, −0.97552, 0.01001,
+0.97949. Add a flip of each primary sign with marginal probability p = 0.08. If the
+probability of flipping both is b, the means scale by 1−2p and the induced covariance
+from a product input with means x,y is 4xy(b−p²). The following are exact model values
+rounded for display. All three channels retain readable signs and identical marginals.
+
+| Additional flips | b | C | Variance paired | Variance separate |
+| --- | ---: | ---: | ---: | ---: |
+| Independent | 0.0064 | 0 | 0.30394 | 0.30394 |
+| Shared | 0.08 | −0.11480 | 0.36134 | 0.30394 |
+| Mutually exclusive | 0 | 0.00998 | 0.29895 | 0.30394 |
+
+Shared flips pass the covariance threshold. Mutually exclusive flips escape it.
+Copying the center bit onto the null models a readout crosstalk fault and violates the null
+check. Swapping primary labels or replacing the word by uniform bits fails the sign checks.
+Other faults can preserve all these summaries. None of the models estimates physical crosstalk.
+
+At fixed means x,y, nonnegative binary cell probabilities force
+
+    −1 + |x+y| − xy ≤ C ≤ 1 − |x−y| − xy.
+
+At the predicted assignment means the four intervals in placement order are
+[−0.03427, 0.01469], [−0.06140, 0.02644], [−0.04367, 0.01883] and
+[−0.03272, 0.01431]. Only the second permits |C| above 0.05. The shifted arm is almost
+deterministic. The injected shared fault moves its marginal away from saturation, explaining
+why that control can trigger. These bounds apply at the stated means, not all finite samples.
+
+### Historical comparison and decision
+
+For the same eight historical PUBs as the block audit, use the rightmost bit from each of
+g0_r0_c through g0_r3_c at the same retained shot index. The replica layout in the
+[record](../../../results/live/2026-12-30T021736.623400Z/record.json) identifies these selectors.
+For example, [PUB 78](../../../results/live/2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30/pub_78.json)
+has all four scheduled capture starts at 1726 dt. Across the eight, starts match within
+each circuit at 1416 or 1726 dt, with length 325 dt. This is intra-circuit compiler timing,
+not a chronological shot trace. Conditional on retained cross-register shot alignment, the
+largest absolute empirical covariance across 48 pairs is 0.035286 on 67 and 53 in PUB 78.
+The upper triangle is stored in row-major order. This retrospective maximum is neither a
+calibration bound nor a test on the new circuits.
+
+Each prospective placement uses 24 SX, 32 RZ, eight CZ and four measurements at depth 14
+with a common barrier. Physical instruction membership is checked on the retained Target.
+The barrier expresses intent but does not prove synchronized capture. Four placements at
+1024 shots give 4096 shots and 32768 CZ applications. Under independent shots the union
+bound 32 exp(−N epsilon²/2) gives epsilon 0.12555 at 99 percent for all 16 means.
+This does not calibrate the covariance threshold. Counting all eight reset proxies and
+operations serially gives 27752 ns per shot before the 250 microsecond delay. Five seconds
+fixed plus the prior chunk residual prorated over four PUBs gives 6.21087 s or 0.10351
+standard RU under the stress assumptions. Neither is an enforceable billing bound.
+
+**Decision: do not run.** There is genuine extra information in the joint law but the
+prespecified discriminator is insensitive at three nominal placements. Historical data already
+support a descriptive same-index screen. No claim of hardware advantage, timing independence,
+phase localization or astronomical validation follows. The remaining read-only dependency
+is an authenticated current ISA and measurement schedule for these exact layouts with
+classical bit mapping, common integration windows, aligned raw shot semantics and matched
+simultaneous versus isolated assignment calibration including uncertainty. A marginal Target
+alone cannot supply the latter. Without these records the live ceiling stays zero. No new
+calibration job or provider call is part of this audit.
