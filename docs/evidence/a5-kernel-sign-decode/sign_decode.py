@@ -256,7 +256,7 @@ def echo_frames_job() -> dict[str, Any]:
                 wrong = 0
                 for arm in ("cplx-minus", "cplx-plus", "real-minus", "real-plus"):
                     names = [f"e1pie26-{arm}-{echo}-{c}" for c in four]
-                    found: Any = sum(counts[n][placement] for n in names)
+                    found = sum(counts[n][placement] for n in names)
                     exact = ideal[names[0]][0::2] > ideal[names[0]][1::2]
                     wrong += int(((found[0::2] > found[1::2]) != exact).sum())
                 worst = max(worst, wrong)

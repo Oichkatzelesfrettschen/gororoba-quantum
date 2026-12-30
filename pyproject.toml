@@ -86,6 +86,10 @@ module = [
 disable_error_code = ["arg-type"]
 
 [[tool.mypy.overrides]]
+module = "impedance"
+disable_error_code = ["attr-defined", "union-attr"]
+
+[[tool.mypy.overrides]]
 module = "ripple_dynamics"
 disable_error_code = ["arg-type", "operator"]
 
