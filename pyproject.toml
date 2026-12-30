@@ -90,6 +90,10 @@ module = "impedance"
 disable_error_code = ["attr-defined", "union-attr"]
 
 [[tool.mypy.overrides]]
+module = "gram_tail_bounds"
+disable_error_code = ["union-attr"]
+
+[[tool.mypy.overrides]]
 module = "ripple_dynamics"
 disable_error_code = ["arg-type", "operator"]
 

@@ -53,7 +53,7 @@ The reproducible command is:
 
 ### SLOPPY — Two durable records still request approval that has already been granted
 
-[qx-conformance.md:68](../../../docs/evidence/tuna-projector-geometry/qx-conformance.md) and [tuna-projector-geometry.json:162](../../../docs/state/plans/open/tuna-projector-geometry.json) still describe separate approval as pending. The admission contract correctly records the existing authorization at [tuna-projector-qualification-admission.md:5](../../../docs/design/tuna-projector-qualification-admission.md).
+[qx-conformance.md:68](../../../docs/evidence/tuna-projector-geometry/qx-conformance.md) and [tuna-projector-geometry.json:162](../../../docs/state/plans/tuna-projector-geometry.json) still describe separate approval as pending. The admission contract correctly records the existing authorization at [tuna-projector-qualification-admission.md:5](../../../docs/design/tuna-projector-qualification-admission.md).
 
 The parent should update those records to “authorization recorded; compiler and live admission pending.” The stale wording does not require the user to approve the unchanged batch again.
 

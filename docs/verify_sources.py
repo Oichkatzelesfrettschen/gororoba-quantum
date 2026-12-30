@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from typing import Any
 from urllib.parse import unquote, urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from check_markdown_links import strip_code  # noqa: E402
+from check_markdown_links import is_pinned_plan_link, strip_code  # noqa: E402
 
 
 def note_link_targets(text: str) -> list[str]:
@@ -1273,6 +1274,7 @@ def verify() -> None:
         library / "notes" / "kaggle" / "site",
         library / "evidence" / "a5-exceptional-fibers" / "working",
     )
+    plans = {path.relative_to(root).as_posix() for path in (library / "state/plans").rglob("*.json")}
     for note in library.rglob("*.md"):
         if any(capture in note.parents for capture in verbatim_captures):
             continue
@@ -1287,18 +1289,14 @@ def verify() -> None:
                 and (note.parent / "replay_rocq.sh").is_file()
                 and re.fullmatch(r"(?:\.\./)+proofs/[A-Za-z0-9_]+\.v", relative_target) is not None
             )
-            # Plan receipts bind the bytes of these two notes, which name their plan as it stood before the open plans
-            # moved to state/plans/open.
-            pinned = note.relative_to(library).as_posix() in (
-                "runbooks/ascella-belenos-network-case.md",
-                "evidence/cataldo-stability-continuation/kappa-uniform-stop-report.md",
-            )
-            moved = library / "state" / "plans" / "open" / Path(relative_target).name
-            relocated = relocated or (
-                pinned
-                and (note.parent / relative_target).resolve().parent == library / "state/plans"
-                and moved.is_file()
-            )
+            if not relocated and not (note.parent / relative_target).exists():
+                # A plan that binds the note's bytes moves between the two plan folders, and the note keeps its link.
+                relocated = is_pinned_plan_link(
+                    root,
+                    note.relative_to(root).as_posix(),
+                    os.path.relpath(note.parent / relative_target, root),
+                    plans,
+                )
             if relocated and not (note.parent / relative_target).exists():
                 link_count += 1
                 continue

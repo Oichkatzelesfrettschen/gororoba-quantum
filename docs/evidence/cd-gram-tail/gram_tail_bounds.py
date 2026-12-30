@@ -72,7 +72,7 @@ def main() -> None:
     )
     require(point == direct, "degree 1023")
     s, u = sp.symbols("s u")
-    p = sp.Add(*((-1) ** j * ((2 + s) * u) ** (2 * j + 1) / factorial(2 * j + 1) for j in range(8)))
+    p = sum((-1) ** j * ((2 + s) * u) ** (2 * j + 1) / factorial(2 * j + 1) for j in range(8))
     both = sp.Poly(sp.integrate(sp.expand((1 - u) * (p + p.subs(s, -s)) / u), (u, 0, 1)), s)
     exact = sum(both.nth(2 * k) * m[k] for k in range(8))
     a = coefficient(1, m)
