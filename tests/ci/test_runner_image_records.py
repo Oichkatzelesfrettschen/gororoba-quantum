@@ -324,7 +324,12 @@ def test_a_change_that_leaves_a_float_record_unbound_fails_against_its_base(tmp_
     if [line.split(",")[0] for line in found()] != expected:
         raise AssertionError(found())
     commit(["results/old.json", "results/dir"], {}, {"results/dir": " ", "results/old.json": "a reason"}, {})
-    if found() != ["exempt results/dir needs a file, a declaring gate and a reason"]:
+    if found() != ["exempt results/dir needs a declaring gate and a reason"]:
+        raise AssertionError(found())
+    # results/dir-two sorts between results/dir and the files under it.
+    commit(["results/old.json", "results/dir"], {}, {"results": "a reason"}, {"results/dir-two/exact.json": "{}\n"})
+    commit(["results/old.json", "results/dir"], {}, {"results/dir": "a reason", "results/old.json": "a reason"}, {})
+    if found():
         raise AssertionError(found())
     (tmp_path / "results" / "link.json").symlink_to("old.json")
     commit(["results/old.json", "results/link.json"], {}, {"results/old.json": "a reason"}, {})

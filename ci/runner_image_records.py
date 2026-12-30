@@ -328,26 +328,24 @@ def open_records(gates: list[dict[str, Any]], ledger: dict[str, Any], blobs: dic
     return found
 
 
-def loose_entries(gates: list[dict[str, Any]], ledger: dict[str, Any], blobs: dict[str, str]) -> set[str]:
+def loose_entries(gates: list[dict[str, Any]], ledger: dict[str, Any]) -> set[str]:
     """Each bound record no gate declares, and each exemption without a declaring gate or a reason."""
     replays = {name for gate in gates for name in gate.get("replays", [])}
 
     def declared(name: str) -> bool:
         return name in replays or any(name.startswith(f"{entry}/") for entry in replays)
 
-    paths, exempt = list(blobs), ledger.get("exempt", {})
     found = {f"{name} is bound but no gate declares it in replays" for name in ledger["records"] if not declared(name)}
-    for name, reason in exempt.items():
-        at = bisect.bisect_left(paths, name)
-        held = at < len(paths) and (paths[at] == name or paths[at].startswith(f"{name}/"))
-        if not (held and declared(name) and isinstance(reason, str) and reason.strip()):
-            found.add(f"exempt {name} needs a file, a declaring gate and a reason")
+    for name, reason in ledger.get("exempt", {}).items():
+        if not (declared(name) and isinstance(reason, str) and reason.strip()):
+            found.add(f"exempt {name} needs a declaring gate and a reason")
     return found
 
 
 def changed_problems(base: str, root: Path = ROOT) -> list[str]:
-    """What replay_problems and problems report on a record that HEAD changes against base, read from git objects:
-    the checkout of a pull-request job holds no results/."""
+    """What replay_problems reports, and each digest that problems reports, on a record that HEAD changes against
+    base. It reads git objects, since the checkout of a pull-request job holds no results/; the image and the
+    arithmetic of the ledger stay with problems. Both commits hold a ledger, or git fails the check."""
 
     def state(commit: str) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, str]]:
         gates = json.loads(git(root, "show", f"{commit}:{manifest.GATES}"))["gates"]
@@ -361,7 +359,7 @@ def changed_problems(base: str, root: Path = ROOT) -> list[str]:
     for gate in gates:
         for name in sorted(set(compared_records(gate)) - set(gate.get("replays", []))):
             found.append(f"{gate['name']} compares {name} without declaring it in replays")
-    found.extend(sorted(loose_entries(gates, ledger, blobs) - loose_entries(old_gates, old_ledger, old_blobs)))
+    found.extend(sorted(loose_entries(gates, ledger) - loose_entries(old_gates, old_ledger)))
     unbound = {
         name: gate_name
         for name, gate_name in sorted(open_records(gates, ledger, blobs).items())

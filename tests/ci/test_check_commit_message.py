@@ -40,7 +40,7 @@ def status(directory: Path, message: str | bytes, comment: str = "#") -> subproc
         f"subject\n\nsee HTTPS://example.org/{WIDE}\n",
         f"subject\n\nsee ssh://example.org/{WIDE} for more\n",
         f"subject\n\nbody\n\n(cherry picked from commit abc)\nFixes: {WIDE}\nReviewed-by: {WIDE}\n",
-        f"subject\n\nbody\n\nSigned-Off-By: {WIDE}\nChange-Id:\t{WIDE}\n",
+        f"subject\n\nbody\n\nSigned-Off-By: {WIDE}\nChange-Id:\t{WIDE}\nfixes:{WIDE}\n",
         f"subject\n\nbody\n//  {CUT}\n{WIDE}\n",
         f"subject\n\nbody\n# {WIDE}\n",
         f"subject\n\nbody\n# {CUT}\n{WIDE}\n",

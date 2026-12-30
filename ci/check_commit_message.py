@@ -19,7 +19,9 @@ from pathlib import Path
 
 WIDTH = 72
 ADDRESS = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
-TRAILER = re.compile(r"(?:Closes|Fixes|Resolves|Refs|Reverts|See-also|Change-Id|Link|[A-Z][A-Za-z-]*-[Bb]y):[ \t]")
+TRAILER = re.compile(
+    r"(?:Closes|Fixes|Resolves|Refs|Reverts|See-also|Change-Id|Bug|Link|[a-z][a-z-]*-by):", re.IGNORECASE
+)
 SCISSORS = re.compile(rb"^\S+ +-{24} >8 -{24}\r?$", re.MULTILINE)
 QUOTES_SUBJECTS = ("Merge ", "amend! ")
 
