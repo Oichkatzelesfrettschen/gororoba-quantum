@@ -20,7 +20,7 @@ the issue comment nor the pinned gororoba-open URL is registered in
 `docs/SOURCES.json`. A reader who fetches the comment compares its UTF-8 bytes with the
 digest, and a mismatch means the provider edited the comment after the
 assessment (the comment was already updated once, on 2026-11-03). The
-[plan record](../state/plans/open/ascella-belenos-entanglement-teleportation.json)
+[plan record](../state/plans/ascella-belenos-entanglement-teleportation.json)
 owns implementation status. None establishes a qualified Ascella–Belenos
 physical route.
 

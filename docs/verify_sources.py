@@ -1287,6 +1287,18 @@ def verify() -> None:
                 and (note.parent / "replay_rocq.sh").is_file()
                 and re.fullmatch(r"(?:\.\./)+proofs/[A-Za-z0-9_]+\.v", relative_target) is not None
             )
+            # Plan receipts bind the bytes of these two notes, which name their plan as it stood before the open plans
+            # moved to state/plans/open.
+            pinned = note.relative_to(library).as_posix() in (
+                "runbooks/ascella-belenos-network-case.md",
+                "evidence/cataldo-stability-continuation/kappa-uniform-stop-report.md",
+            )
+            moved = library / "state" / "plans" / "open" / Path(relative_target).name
+            relocated = relocated or (
+                pinned
+                and (note.parent / relative_target).resolve().parent == library / "state/plans"
+                and moved.is_file()
+            )
             if relocated and not (note.parent / relative_target).exists():
                 link_count += 1
                 continue
