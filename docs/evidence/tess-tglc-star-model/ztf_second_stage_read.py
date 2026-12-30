@@ -419,7 +419,8 @@ def report_text() -> str:
     level = FAMILY / len(places)
     bar, one = level_bar(everything, level), level_bar(everything, 0.01)
     lines = [
-        f"{len(places)} places, {len(everything)} null cells covered at {nulls.least}",
+        f"{len(places)} places, {len(pool)} of them in the pool with {len(everything)} null cells "
+        f"covered at {nulls.least}",
         f"slope of the scores on coverage: {nulls.errors:+.1f} standard errors",
         f"places with a missed band of masked pixels or no audit: {', '.join(nulls.unmasked) or 'none'}",
         f"places with fewer than {CELLS} such cells: {', '.join(nulls.thin) or 'none'}",
@@ -479,17 +480,20 @@ def report_text() -> str:
         lines.append(f"  over the pool's bar at 0.1: {high}, where {0.1 * len(rows):.1f} are expected of noise")
         groups = {
             name: [t for t in rows if flags[t[1]["place"]]["flagged"] == flag]
-            for name, flag in (("no star or galaxy near", "0"), ("a star or a galaxy near", "1"))
+            for name, flag in (("no star or galaxy near", "0"), ("star or galaxy near", "1"))
         }
+        groups["  a star"] = [t for t in groups["star or galaxy near"] if flags[t[1]["place"]]["star_G"] != "-"]
+        groups["  a galaxy alone"] = [t for t in groups["star or galaxy near"] if t not in groups["  a star"]]
         for name, group in groups.items():
             highest = f", highest {group[0][0]:.2f}" if group else ""
             lines.append(f"  {name}: {len(group)} places, {sum(t in passed for t in group)} over the bar{highest}")
         lines.append("the ten highest: place, S, sd over the place's mean, share of the pool, distance in au")
         lines += [f"  {r['place']} {r['largest_S']} {z:.2f} {p:.1e} {r['distance_au']}" for z, r, p in rows[:10]]
+    depths = [TABLES / f"depth-{ccd}.tsv" for ccd in checks.KNOWN]
     lines.append("sha256 of the tables read")
     lines += [
         f"  {t.name} {hashlib.sha256(t.read_bytes()).hexdigest()}"
-        for t in (FLAGS, MASKS, NULLS, FOUND, TARGETS)
+        for t in (*depths, FLAGS, MASKS, NULLS, FOUND, TARGETS)
         if t.exists()
     ]
     return "\n".join(lines) + "\n"

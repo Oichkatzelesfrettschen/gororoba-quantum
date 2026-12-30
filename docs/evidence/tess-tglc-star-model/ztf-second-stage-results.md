@@ -186,24 +186,25 @@ ccd4-038 and ccd4-040, and the last of these takes injections. [places.txt](ztf-
 
 **No target passes.** The highest lies 3.40 sd over the mean of its place's null cells, where the bar is 6.58. Its share
 of the pool is 6.3e-3 against 5.2e-4. The flag tells the places little apart: the 46 without a star or galaxy near reach
-3.30 and the 47 with one 3.40. Before the targets opened, the scores had no slope on coverage (0.5 standard errors), and 79
+3.30 and the 47 with one 3.40; one of the 47, ccd4-020, has a galaxy and no star near, and lies at -0.59. Before the targets opened, the scores had no slope on coverage (0.5 standard errors), and 79
 of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors from the share of the others.
 
 | Prediction | Outcome |
 |---|---|
 | S-1, bar of 4.5 to 7.5 sd | Holds: 6.58, from 7,319 null cells |
 | S-2, at most 5 places unlike the others | Holds: none; the most cells of a place over the bar at 0.01 is 3, where 7 refuse it |
-| S-3, depth as the metadata give it at 7 of 9 places | **Fails: 5 of 9** |
+| S-3, depth as the metadata give it at 7 of 9 places | **Fails: 5 of 9 agree** (ccd3-005, ccd3-047, ccd3-067, ccd4-040, ccd4-044) |
 | S-4, no target passes | Holds: 0 of 93 |
 | S-5, 3 to 17 targets over the bar at 0.1 | Holds: 12, where noise gives 9.3 |
 
 - **The depth from metadata is withdrawn as a statement on one place.** The magnitude at which half of the injected bodies pass is brighter than
-  the metadata say by 0.25, 0.27 and 0.29 mag at three places, and fainter by more than 0.29 at a fourth. A fifth,
-  ccd3-005, agrees by the registered rule alone: 97 percent pass at r 22.2, the faintest tried, where the metadata put the
-  half at 22.03. What the injections give at the nine places stands: from 94 to 100 percent of the bodies of r 21.4 pass,
-  and from 41 to 100 percent of those of r 21.8. The other 84 have no measured depth.
-- **What the null result excludes** is a body on the TESS track and inside the stacked orbit family, at the nine places
-  and at the magnitudes tried, with the shares above. Its limits:
+  the metadata say by 0.25, 0.27 and 0.29 mag at ccd3-028, ccd4-045 and ccd3-039, and fainter by more than 0.29 at
+  ccd3-030. Two of the five that agree do so by the registered rule for a half beyond r 22.2, the faintest tried: ccd3-047,
+  and ccd3-005, where 97 percent pass at 22.2 and the metadata put the half at 22.03. What the injections give at the nine places stands: from 94 to 100 percent of the bodies of r 21.4 pass,
+  from 41 to 100 percent of those of r 21.8, and from none to 97 percent of those of r 22.2. The other 84 readable places
+  and the 4 closed ones have no measured depth.
+- **What the null result excludes** is a body on the TESS track and inside the stacked orbit family, at the nine places,
+  with the share its magnitude has above: nearly all at r 21.4, and at some places none at 22.2. Its limits:
   - The injected bodies are steady and have g - r of 0.65. A redder one loses depth in the g images.
   - They lie in the null cells about a target and on one draw of 64 tracks. The sky of the target itself was not tried,
     and a star near it can mask more there.
@@ -211,10 +212,11 @@ of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors fr
     of a body that single images show.
   - It says nothing of a place that is closed or out of reach, and a TESS peak that is noise gives the same reading.
 - **Crowded nights widen the null** (exploratory). The bar in S runs from 7.29 to 17.81 with a median of 8.60, since the null
-  cells of some places scatter more. At the 28 places with more than 20 images in one night the median sd is 0.70 and
-  the largest 1.56; at the 65 others 0.30 and 0.57. All five places over 1.0 have 49 to 202 images in a night. One factor
+  cells of some places scatter more. At the 28 readable places with more than 20 images in one night the median sd is 0.70
+  and the largest 1.56; at the 65 others 0.30 and 0.57. All five places over 1.0 have 49 to 202 images in a night. One factor
   a night, as the stack applies it, does not bring such a place down to the level of a quiet one. The depth
-  misses follow the same split: the three shallow places have at most 10 images a night, and the two deeper ones 52 and 56.
+  misses follow the same split: the three shallow places have at most 10 images a night, and ccd3-005 and ccd3-030, deeper than the metadata say,
+  52 and 56.
   None of the five widest places took injections, so the deepest losses are not measured.
 - **Two null cells lie above the bar** (exploratory): 8.13 at ccd3-017, S 12.39 at (-288, -288) arcsec and coverage 0.64, and
   7.11 at ccd3-001, S 7.79. A third, at 6.58, is the bar. Their cause is not known; a star's residual or a real body off the track could do it.
@@ -226,6 +228,6 @@ of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors fr
 ## Open
 
 - The cause of the two null cells above the bar.
-- A noise model for nights with many images, and injections at the places with the widest nulls.
+- A noise model for nights with many images, and injections at the places with the widest nulls and on the sky of the targets.
 - The 20 places out of reach and the 4 closed ones, which this stage leaves unread.
 - Check 4, which needs a measured color of 2007 XV50.

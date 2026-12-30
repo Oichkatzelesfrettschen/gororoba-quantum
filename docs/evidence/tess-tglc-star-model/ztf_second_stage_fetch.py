@@ -50,6 +50,7 @@ WAIT_S = 5.0
 # file gives its place up at once and is asked for again after all others, and one file never ends the others. A hung
 # request connects within 0.02 s and gets no first byte, so the wait is at the archive and not on the way.
 CONNECTIONS = 2
+# The cut holds for one read: an answer that keeps sending bytes, however slowly, has no limit in all.
 CUT_S = 15  # of 1,974 files served in the nine hours with hung requests, 13 took longer
 PASSES = 6
 REST_S = 60.0

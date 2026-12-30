@@ -242,10 +242,12 @@ class Reading(unittest.TestCase):
             files["TARGETS"].write_text("place\tlargest_S\tdistance_au\n" + body)
             with mock.patch.multiple(zr, **files), mock.patch.object(zr, "new_places", lambda: labels):  # type: ignore[call-overload]
                 report = zr.report_text()
-        self.assertIn("40 places, 3160 null cells covered at 0.5", report)
+        self.assertIn("40 places, 40 of them in the pool with 3160 null cells covered at 0.5", report)
         self.assertIn("target cells open: 39; over the bar: 1; uncovered: ccd3-031", report)
         self.assertIn("no star or galaxy near: 20 places, 1 over the bar", report)
-        self.assertIn("  a star or a galaxy near: 19 places, 0 over the bar", report)
+        self.assertIn("  star or galaxy near: 19 places, 0 over the bar", report)
+        self.assertIn("    a star: 19 places, 0 over the bar", report)
+        self.assertIn("    a galaxy alone: 0 places, 0 over the bar\n", report)
         # a cell too thinly covered to enter the pool still changes the text, through the digest of its table
         digest = zr.hashlib.sha256(zr.gzip.compress(text.encode(), mtime=0)).hexdigest()
         self.assertEqual(report.count(digest), 1)
