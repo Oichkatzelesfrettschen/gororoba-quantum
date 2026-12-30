@@ -567,6 +567,10 @@ The [saturated-column rehearsal](PREDICTIONS-offset-rehearsal.md) separates the 
 
 [Prior search methods](prior-search-methods.md) reads six papers and four packages against the search: the segment agreement test and edge veto of Han et al. (2026), a low-rank scattered-light model, a trajectory metric that sets grid spacing, a catalog search in stages, an efficiency function in the form survey simulators read, and Lambert linking, each as a proposed use with its refuting test.
 
+[Propagator models](propagator-models/RESULT.md) compares six hand-written two-body solvers and the two frame models with an n-body path: the solvers agree to 1e-9 pixel; a heliocentric orbit carried from sector 19 to 73 misses by 2.2 to 2.5 pixels at 36.3 au; the narrow cross-sector families absorb that to a median of 0.02 to 0.03 pixel and below 0.5 pixel in an even sample of their boxes, and miss by up to 2.78 (CCD 4) and 2.31 (CCD 3) pixels an orbit that falls inward at the escape limit on the near, eastward edge ([prediction](propagator-models/PREDICTIONS.md)).
+
+[Propagator throughput](propagator-throughput/RESULT.md) times the orbit solver as an isolated kernel, idle and busy: constants in place of divisions gain 1.8 times a thread, and with the vector unit and the loop order 7.5 in all, and single precision on a card errs by 0.001 pixel. The production searches were not profiled ([prediction](propagator-throughput/PREDICTIONS.md)).
+
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
 The [registration census](registration-support.md) gives the check-star
@@ -610,3 +614,5 @@ separates the null and injection checks from the recovery decision.
 [The short-arc search](short-arc/README.md) ([predictions](short-arc/PREDICTIONS.md)) recovers catalogued asteroids in 3-day stacks of the star-subtracted cubes, with a rule that merges duplicate tracks; every result so far is exploratory.
 
 [The asteroid calibration set](asteroid-calibration/RESULT.md) ([predictions](asteroid-calibration/PREDICTIONS.md), [scorer](asteroid-calibration/asteroid_scores.py), [bodies](asteroid-calibration/asteroid-scores.tsv), [forced flux](../../../gororoba_quantum/tess/forced_track.py)) scores 4,157 catalogued asteroids of CCD 3 on their JPL Horizons tracks in an exploratory, post hoc run: the flux scale is 0.760 raw and 0.756 star-subtracted, and the paired z ratio of the two image sets has a standard error of 0.70 percent with the bodies of one core left out together.
+
+[Reversible transit scoring](reversible-box.md) counts the logical gates that search a synthetic eight-phase bank and shows why the circuit is no hardware candidate.

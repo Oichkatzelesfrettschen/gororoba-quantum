@@ -230,10 +230,10 @@ def quota(service: Any, instance: str, charges: list[int]) -> dict[str, Any]:
     return {"remaining": remaining, "reserved": kw.reserve(charges, remaining), "settled": sum(charges)}
 
 
-def sampler_for(backend: Any, tags: list[str]) -> Any:
+def sampler_for(backend: Any, tags: list[str], *, shots: int = SHOTS, limit: int = LIMIT) -> Any:
     import live_run as live
 
-    sampler = live.configure_sampler(backend, "static", False, None, tags, SHOTS, LIMIT, rep_delay=DELAY)
+    sampler = live.configure_sampler(backend, "static", False, None, tags, shots, limit, rep_delay=DELAY)
     sampler.options.twirling.enable_gates = False
     sampler.options.twirling.enable_measure = False
     sampler.options.dynamical_decoupling.enable = False
@@ -257,20 +257,22 @@ def compare_item(task: tuple[Any, Any]) -> bool:
     )
 
 
-def check_program(program: Any, circuits: list[Any], tags: list[str]) -> None:
+def check_program(
+    program: Any, circuits: list[Any], tags: list[str], *, width: int = WIDTH, shots: int = SHOTS, limit: int = LIMIT
+) -> None:
     require(program.meas_level == "classified", "measurement level")
     post = program.passthrough_data["post_processor"]
     opts = post["options"]
     execution = opts["execution"]
     require(
-        len(program.items) == len(circuits) == WIDTH and program.shots == post["shots"] == SHOTS, "provider exposure"
+        len(program.items) == len(circuits) == width and program.shots == post["shots"] == shots, "provider exposure"
     )
     require(
         post["twirling"] is False
         and post["meas_type"] == "classified"
         and opts["twirling"]["enable_gates"] is False
         and opts["twirling"]["enable_measure"] is False
-        and opts["max_execution_time"] == LIMIT
+        and opts["max_execution_time"] == limit
         and execution["scheduler_timing"] is True
         and execution["stretch_values"] is False
         and execution["rep_delay"] == DELAY

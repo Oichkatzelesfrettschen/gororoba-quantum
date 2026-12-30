@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Reversible transit scoring](reversible-box/reconciliation.md) and [brief](reversible-box/brief.md) | Boundary sums, the two-hit blind spot, counting units and the case against a Heron run |
 | [Sector 19 trajectory support](trajectory-support/reconciliation.md) | Velocity bounds, missing pixels, source profiles and spatial controls |
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
 | [Campaign registration](campaign-registry/reconciliation.md) and [brief](campaign-registry/brief.md) | Duplicate-name checks, builder reuse and the nightly time budget |
@@ -562,6 +563,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Materializer nested paths](materialize-nested-paths/record.md) | a red-team read of five options for the subdirectory rule with the Advisor ruling on each, then agy Helium medium and Iceman contributor on the change, with four findings fixed |
 | [Web addresses in the path guard, and replays on demand](path-guard-address/record.md) | The host rule of the guard, and which tests replay a whole record |
 | [Strap or scatter](strap-or-scatter/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on the after-gap bias of TESS sector 59: two readings of its scatter withdrawn, and a remedy predicted and tested from the first reader's finding |
+| [Gas width and line ratios of five MaNGA galaxies](line-ratios-and-width/record.md) | agy Neon high, DeepSeek V4.1 Flash high and Mistral 5 Flash max on resolved heads, then the Advisor, on what lights the gas, the shock test and its count of independent points |
 | [Sector 59 peak, sector 86 rate and three MaNGA galaxies](peak-sector-86-halpha/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, the Advisor, then one hosted Codex round, on the body search in ZTF images, the false-pass rate of the map rule and the summed galaxy spectra |
 | [Materializer raw comments](materialize-raw-comments/record.md) | agy Helium medium, then the Advisor and Mistral 5 Flash, on the sixth rendering: four surviving mutants closed, two equivalent, and two escaped characters held |
 | [Types lane under two mypy versions](types-under-two-mypy-versions/record.md) | agy Helium medium, Iceman contributor, then Mistral 5 Flash on the resolved head, on annotations in 24 files and overrides for 13 digest-bound modules |
