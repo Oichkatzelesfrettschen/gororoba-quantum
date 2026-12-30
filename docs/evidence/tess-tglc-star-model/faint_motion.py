@@ -2,15 +2,18 @@
 
 Usage: faint_motion.py plant SECTOR BINNED STAGE2 WORK [CORES]
        faint_motion.py collect WORK
+       faint_motion.py surface SECTOR BINNED STAGE2 WORK
        faint_motion.py report [--check]
 
 plant    16 bodies in each core of 256 px, searched as the forward pass of V4 was, one core after another; WORK keeps
          the peak tables. CORES is a list like 0,0;3,5; without it the 32 cores i, j with an even sum
 collect  the peak nearest each body within CLOSE pixels and the error of its mean motion; faint-motion/SECTOR.tsv
-report   the errors by score, and the links of the four known bodies and the leads under them
+surface  the same bodies of score 5.5 to 6.5 planted again, and their scores at their true motions
+report   the errors by score, and the losses of the linked pairs of peak-trace/ beside those of the planted bodies
 
 Bodies lie 64 px apart, at rest but for the view from TESS, at the distances and rows of factors of a Latin square; no
-random number is drawn. The record is PREDICTIONS-faint-motion.md.
+random number is drawn. The records are PREDICTIONS-faint-motion.md and, for the
+surfaces, PREDICTIONS-score-surface.md.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
 import blind_search_ccd as ccd  # noqa: E402
 import one_sector_set as one  # noqa: E402
+import peak_trace  # noqa: E402
 import sector_link_control as control  # noqa: E402
 
 OUT = HERE / "faint-motion"
@@ -96,11 +100,63 @@ def collect(work: Path) -> None:
                 rate = one.of_peaks([best], where)[1][0]
                 line = one.of_peaks([{**best, "column": str(column), "row": str(row)}], where)[0]
                 slip = rate - control.trial_motion(line, np.array([distance]), np.zeros((1, 2)), held[sector])[0]
-                values = (best["value"], best["delta_au"], int(best["column"]) - column, int(best["row"]) - row)
+                values: tuple[Any, ...] = (
+                    best["value"],
+                    best["delta_au"],
+                    int(best["column"]) - column,
+                    int(best["row"]) - row,
+                )
                 values += (f"{slip[0]:.3f}", f"{slip[1]:.3f}", best["orbit1"], best["orbit2"])
                 rows.append(entry | dict(zip(FOUND, values, strict=True)))
         control.write(OUT / f"{sector}.tsv", rows)
         print(sector, len(rows), "planted,", sum(r["score"] != "-" for r in rows), "found")
+
+
+def surface(sector: str, binned: Path, stage2: Path, work: Path) -> None:
+    """What each found body of score 5.5 to 6.5 loses of its squared score at its true motion, on the score surface."""
+    ccd.set_sector(sector)
+    ccd.set_camera("1")
+    ccd.set_ccd("4" if sector == "19" else "3")
+    where, kappa, rows = NAMES[sector], peak_trace.huber_kappa(), []
+    held = [r for r in control.table(OUT / f"{sector}.tsv") if r["score"] != "-" and 5.5 <= float(r["score"]) < 6.5]
+    for i, j in EVERY:
+        mine = [r for r in held if (int(r["column"]) - 45) // ccd.CORE == i and (int(r["row"]) - 1) // ccd.CORE == j]
+        if not mine:
+            continue
+        began = time.time()
+        with mock.patch.object(ccd, "grid7_injections", lambda c0, r0, i=i, j=j: around(i, j, c0, r0)):
+            prep = ccd.prepare_core(binned, stage2, "grid7", i, j, "stage3", "V4", batch_wcs=True)
+        null = peak_trace.nulls_of(prep, kappa)
+        for r in mine:
+            at = {"column": str(int(r["column"]) + int(r["d_column"])), "row": str(int(r["row"]) + int(r["d_row"]))}
+            spot = int(at["column"]) - prep.column0, int(at["row"]) - prep.row0
+            best, _ = peak_trace.scores_about(prep, spot, null, kappa)
+            face = peak_trace.squares(best, peak_trace.rates_at(prep, at, where))
+            true = float(peak_trace.read_at(face, -np.array([[float(r["d_east"]), float(r["d_north"])]]))[0])
+            entry = {k: r[k] for k in ("column", "row", "factor", "delta_au", "score")}
+            rows.append(entry | {"surface_peak": f"{face.max():.3f}", "at_true_motion": f"{true:.3f}"})
+        print(sector, i, j, len(mine), f"{time.time() - began:.0f} s", flush=True)
+    control.write(OUT / f"surface-{sector}.tsv", rows)
+
+
+def losses(sector: str) -> np.ndarray:
+    rows = control.table(OUT / f"surface-{sector}.tsv")
+    out = np.array([float(r["surface_peak"]) ** 2 - float(r["at_true_motion"]) ** 2 for r in rows])
+    wanted = found(sector)["score"]
+    if len(out) != ((wanted >= 5.5) & (wanted < 6.5)).sum() or not np.isfinite(out).all():
+        raise SystemExit(f"{len(out)} surfaces in sector {sector}")
+    return out
+
+
+def pairs() -> str:
+    """The loss of each linked pair beside the sums of the losses of every two planted bodies, one of each sector."""
+    both = losses("19")[:, None] + losses("45")[None]
+    text = [f"loss of squared score at the true motion, sum of two sectors: median {np.median(both):.2f}, "]
+    text[0] += f"0.95 of the sums under {np.quantile(both, 0.95):.2f}, 0.99 under {np.quantile(both, 0.99):.2f}"
+    for r in control.table(peak_trace.OUT / "joint.tsv"):
+        share = np.mean(both >= float(r["loss"]))
+        text.append(f"  {r['name']}: loses {float(r['loss']):.2f} at {r['distance_au']} au; as much for {share:.4f}")
+    return "\n".join(text) + "\n"
 
 
 def rms(v: np.ndarray) -> float:
@@ -149,12 +205,15 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["collect"] and len(argv) == 2:
         collect(Path(argv[1]))
         return 0
+    if argv[:1] == ["surface"] and len(argv) == 5:
+        surface(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]))
+        return 0
     if argv == ["report"]:
-        (OUT / "reading.txt").write_text(reading())
-        print(reading(), end="")
+        (OUT / "reading.txt").write_text(reading() + pairs())
+        print(reading() + pairs(), end="")
         return 0
     if argv == ["report", "--check"]:
-        same = (OUT / "reading.txt").read_text() == reading()
+        same = (OUT / "reading.txt").read_text() == reading() + pairs()
         print("the retained text" if same else "NOT the retained text")
         return int(not same)
     raise SystemExit(__doc__)
