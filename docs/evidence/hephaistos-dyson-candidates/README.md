@@ -17,11 +17,11 @@ presents D, E, F and I as uncontaminated. It omits the JWST result for D and E.
 | Ren2024 | arXiv:2405.14921v1, radio counterparts of A, B and G | Abstract |
 | Blain2024 | arXiv:2409.11447v1, WISE galaxy confusion | Abstract |
 | Ren2025 | MNRAS 538, L56-L61, doi 10.1093/mnrasl/slaf006 (arXiv:2501.05152v4), e-MERLIN and EVN imaging of G | Abstract |
-| Ren2026 | MNRAS 554, doi 10.1093/mnras/stag1558 (arXiv:2607.03619v7) | v7 Tables 1, 4-6, 10 and 12; v1 Sections 3-6. v7 corrects the AllWISE epochs of A to F |
+| Ren2026 | MNRAS 554, doi 10.1093/mnras/stag1558 (arXiv:2607.03619v7) | v7 Tables 1, 4-6, 10 and 12, Sections 4 and 5.1; v1 Sections 3-6. v7 corrects the AllWISE epochs of A to F |
 | Zackrisson2026 | Project Hephaistos IV, arXiv:2607.09460v1, JWST GO 7199 MIRI imaging and spectroscopy of D and E | Sections 2-5 via a fetch tool's account |
 | Korn2026 | Project Hephaistos III, arXiv:2607.25701v1, photometry, ALFOSC spectra, TESS | Tables 1, 3 and 4, Discussion |
 
-Crossref resolves both MNRAS DOIs to the cited titles and lists no retraction or correction notice (2026-12-17).
+Crossref resolves all three MNRAS DOIs to the cited titles and lists no retraction or correction notice (2026-12-30).
 
 ## Candidate ledger
 
@@ -31,8 +31,9 @@ class, the named interloper and the status.
 
 - [P] Ren2026 v7 classes: B and C strong; A suggestive; H and J ambiguous; D, E, F and I weak; G excluded as the
   VLBI-confirmed AGN of Ren2025.
-- [P] Zackrisson2026: the MIRI fluxes of D and E themselves match a stellar atmosphere. Each excess comes from a
-  galaxy about 1 arcsec away. D's is a point-dominated Hot DOG at z = 0.922 +- 0.002 (Spoon class 2A). E's is a
+- [P] Zackrisson2026: no mid-infrared excess belongs to the stars D and E. Each excess comes from a galaxy about
+  1 arcsec away. The star separates from its galaxy in F560W and F1000W for D, with a lower limit in F1500W, and in
+  F560W alone for E. D's is a point-dominated Hot DOG at z = 0.922 +- 0.002 (Spoon class 2A). E's is a
   clumpy starburst at z = 0.4104 +- 0.0003 (class 1C). A W4 offset of +1.25 +- 0.31 mag for E stays unexplained.
 - [P] Korn2026: the five ALFOSC spectra (A, D, H, I, J) show no youth; only I has H-alpha emission, EW about
   -2.8 A, read as activity. The authors now take red background galaxies as the leading explanation for all ten.
@@ -48,7 +49,7 @@ r = sigma_R sqrt(-2 ln p) = 3.635 sigma_R. The score of an offset is the normal 
 the threshold and negative when more than half of the chance offsets are larger. With the v7 Table 10 scales
 ([rayleigh-blind-radius.tsv](rayleigh-blind-radius.tsv), `python hephaistos_tess.py rayleigh`):
 
-| Band | r_3sigma range over A-J (arcsec) |
+| Band | r_3sigma range over A-F and H-J (arcsec) |
 |---|---|
 | W1, W2 | 0.58 to 2.04 |
 | W3 | 5.42 to 12.87 |
@@ -57,8 +58,7 @@ the threshold and negative when more than half of the chance offsets are larger.
 A W3 centroid shifted by a full 1 arcsec scores between -1.76 and -0.84 sigma. [I] The W3/W4 test cannot flag the
 ~1 arcsec blends that JWST found behind D and E: D and E passed it as weak, as F and I do. A red galaxy faint in
 W1/W2 leaves the sensitive bands untouched. The weak class of F and I is therefore no evidence against a
-background galaxy within a few arcsec. This is the same failure mode the ED138 pilot records: a null test without
-an injected-signal calibration supports no exclusion ([pilot verdict](../tess-tglc-star-model/pilot-verdict.md)).
+background galaxy within a few arcsec.
 
 ## TESS variability of F and I
 
@@ -131,9 +131,10 @@ before the pairs of sector 45; and a trial plane fit gives depth limits near 4 p
 
 - A background galaxy within a few arcsec of F or I predicts a second MIRI source and a galaxy spectrum, as for D
   and E. A stellar-position source with a smooth 100-180 K continuum and no PAH or fine-structure lines would
-  survive. I is not in GO 7199 (Ren2026 v1, Section 5.1.4); the news item states the same for F.
-- Deep z and Ks imaging (Legacy DR10 depth, VISTA, UKIRT) at the W3 centroid positions of Ren2026 Table 6 tests H
-  and J; their catalogued galaxies sit about 3 arcsec from that centroid.
+  survive. JWST GO 7199 observes D and E and includes neither F nor I (Ren2026 v7, Section 5.1.4).
+- z and near-infrared imaging deeper than the Legacy DR10, VHS and UHS images that Ren2026 Section 4 inspects, at
+  the W3 centroid positions of Table 6, tests H and J; their catalogued galaxies sit about 3 arcsec from that
+  centroid.
 - Chance alignment: Zackrisson2026 estimate 6 WISE-unresolved galaxies within 1 arcsec and 60 within 3.25
   arcsec among 5e6 stars, so ten blended M dwarfs need no new population.
 
@@ -145,4 +146,4 @@ before the pairs of sector 45; and a trial plane fit gives depth limits near 4 p
   bound intrinsic variability only to the extent that the noise floor scales with sky.
 - TESScut writes the time of the request into each archive, so a second fetch has other digests than
   [tess-inputs.tsv](tess-inputs.tsv). A fetch of 2026-12-30 gives the same [tess-variability.tsv](tess-variability.tsv).
-- TESScut returned an additional entry labelled sector 1751 for I and J; it was not fetched.
+- TESScut returned an additional entry labeled sector 1751 for I and J; it was not fetched.
