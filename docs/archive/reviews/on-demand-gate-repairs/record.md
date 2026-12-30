@@ -24,13 +24,16 @@ dispositions refer to `e03eb1bda`.
 
 ## Second readers
 
-DeepSeek V4.1 Flash high (paid) read `e03eb1bda`. Mistral 5 Flash max
-ended at its time limit without a report; its one lead, that
-`qi_zero_divisor_cases.py` reads a catalogue of its own, is settled by the
-live comparison below.
+DeepSeek V4.1 Flash high (paid) read `e03eb1bda` and rules fix first.
+Mistral 5 Flash max ended at its time limit on that head without a
+report; its second run read claims 2, 3 and 4 at `357108343` and rules
+proceed.
 
 | Finding | Disposition |
 |---|---|
+| The billing scripts end at a run name, and do not read the list of the record; an older run that is added later would enter (Mistral) | Kept. The gate then fails, since the record has no such run. |
+| `qi_zero_divisor_cases.CATALOGUE` still names the live catalogue (Mistral) | True. No path of the check reads it: the live comparison passes with that file replaced by `{}`. |
+| The start of the entry in place of the script matches the exact path (Mistral) | True. A test holds the command. |
 | Without the live compiler a changed `compiled_sha256` in the receipt passes | True on main too. The live comparison reads it, and the script keeps its bound bytes. |
 | The entry stands in no receipt | True. It holds a path and a digest check; the script it calls is bound. |
 | The link rule accepts a digest outside an evidence entry, and a plan that git does not track | No change. Both are the rule of main in `check_markdown_links.py`. |
