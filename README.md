@@ -208,5 +208,6 @@ package with `-m`. They form no installable package, and pyproject.toml carries
 only lint and type-check configuration. The IBM Quantum credential
 is read from the qiskit account store (`~/.qiskit/qiskit-ibm.json`), not from
 this repository. The kernel ground-truth CSV is located through `GOROROBA_ROOT`
-(default `../gororoba-open`, beside this repository); `verify.py` needs that checkout, the circuit
-modules do not.
+(default `../gororoba-open`, beside this repository), and one proof through `GOROROBA_MATH`, a
+gororoba-math checkout at the commit of `ci/gororoba_math.pin`; `verify.py` needs both, the circuit
+modules neither.
