@@ -68,7 +68,8 @@ Korn2026 built eleanor light curves and found no significant periodicity. TESScu
 
 Method ([hephaistos_tess.py](hephaistos_tess.py), `fetch` then `planefit`; inputs by sha256 in
 [tess-inputs.tsv](tess-inputs.tsv) for the first pass and [tess-inputs-planefit.tsv](tess-inputs-planefit.tsv) for the
-plane fit):
+plane fit; the estimators of the plane-fit pass are
+[tess.aperture_variability](../../../gororoba_quantum/tess/aperture_variability.py)):
 
 1. 11 x 11 TESScut cutouts. `tess.astrometry.propagate_catalog_positions` places the Gaia DR3 position at each
    sector's median epoch, the propagation that Ren2026 applies to the AllWISE epoch.
