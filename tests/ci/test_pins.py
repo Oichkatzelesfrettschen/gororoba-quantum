@@ -58,6 +58,7 @@ def test_a_lock_within_its_listing_passes(ruff: str) -> None:
         (LISTING.replace("# Exact: retained bytes", "# retained bytes").replace("clarabel==", "clarabel>="), LOCK),
         (LISTING.replace("# Exact: retained bytes", "# Exact: ").replace("clarabel==", "clarabel>="), LOCK),
         (LISTING.replace("ruff>=", "ruff=="), LOCK),
+        (LISTING + "# a note\nmypy==2.5.0\n", LOCK + "mypy==2.5.0\n"),
         (LISTING + "mypy>=2.5.0\nnumpy==2.5.4\n", LOCK + "mypy==2.5.0\nnumpy==2.5.4\n"),
         *((LISTING + f"{line}\n", LOCK) for line in ("mypy", "mypy~=2.5", "mypy>=2..5", "Mypy>=2.5", "mcp[cli]>=2.4")),
         *((LISTING, LOCK + f"{line}\n") for line in ("mypy>=2.5", "mypy===2.5", "mypy==2.5a1", "x_y==1", "x==1; y")),

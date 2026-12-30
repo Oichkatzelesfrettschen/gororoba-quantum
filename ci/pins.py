@@ -86,11 +86,12 @@ def stated(text: str, relations: str, problems: list[str]) -> dict[str, tuple[st
     """Each distribution of text with its relation, version and whether a REASON comment covers it. Another relation,
     a second line for one name, and a line in any other form join problems."""
     found: dict[str, tuple[str, str, bool]] = {}
-    reason = False
+    reason = after_exact = False
     for line in map(str.strip, text.splitlines()):
         if line.startswith("#"):
             # A reason may run over several comment lines; a comment after an exact line starts afresh.
-            reason = reason or (line.startswith(REASON) and len(line) > len(REASON))
+            reason = (reason and not after_exact) or (line.startswith(REASON) and len(line) > len(REASON))
+            after_exact = False
             continue
         match = REQUIREMENT.fullmatch(line)
         if match is None or match[2] not in relations.split():
@@ -104,7 +105,8 @@ def stated(text: str, relations: str, problems: list[str]) -> dict[str, tuple[st
         if name in found:
             problems.append(f"{name} stands twice")
         # One reason covers the run of exact lines below it; a minimum line ends the run.
-        reason = reason and relation == "=="
+        after_exact = relation == "=="
+        reason = reason and after_exact
         found[name] = (relation, version, reason)
     return found
 

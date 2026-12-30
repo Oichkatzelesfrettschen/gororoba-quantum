@@ -21,3 +21,16 @@ digest and the consumers.
 | No pull request runs the check | Fixed. The lint lane runs `ci/pins.py lock`. |
 | `full.yml` was not dispatched on the branch, as `ci/layout-and-gates.md` asks | Not run. The owner keeps that workflow on its nightly schedule; the tests and contracts lanes ran on a workstation. |
 | The repair of node IDs for pytest-xdist 3.8.0 was not checked against 3.9.0 | Removed. From 3.9.0 a worker sends the group names beside the IDs. The test of one group on one worker passes without the repair under 3.9.0 and fails under 3.8.0. |
+
+## Second readers
+
+DeepSeek V4.1 Flash high (paid) and Mistral 5 Flash max read
+`3c560d1d2` separately. Both confirm the strict forms, the four reasons,
+the unchanged image digest, the consumers and the removed repair.
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| A reason reaches past a plain comment to the next exact line | both | Fixed, with a test. A comment after an exact line starts afresh. |
+| The text calls the exact lines minimum versions | DeepSeek | Fixed in the listing and in `docs/PYTHON.md`. |
+| The library inventory reads no `.in` file | both | No change. Its scan takes `*requirements*.txt`, the files an installer reads. |
+| A component with a leading zero compares equal | Mistral | No change. The versions are equal, and the environment check compares the text of the lock. |

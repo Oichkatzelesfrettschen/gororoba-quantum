@@ -1,5 +1,5 @@
-# Tools the CI gates invoke beyond the runtime pins in requirements.txt. A line states the lowest version, and
-# requirements-ci.txt locks the version that runs; a line with an exact version carries its reason.
+# Tools the CI gates invoke beyond the runtime pins in requirements.txt. A line with >= states the lowest version, and
+# requirements-ci.txt locks the version that runs; a line with == admits that version alone and carries its reason.
 mypy>=2.5.0
 ruff>=0.17.8
 matplotlib>=3.11.2
