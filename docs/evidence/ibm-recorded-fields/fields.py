@@ -1,16 +1,16 @@
 """Every field of the raw files of the retained IBM jobs, and where the code names it.
 
 A path joins the keys; [] is an item of a list and * a name that a job chose, such as a register. The last columns
-count the tracked Python lines outside the tests and this directory that hold the last key in quotes, and give three. A line
-in code for the machines of other providers does not count, and of the circuits of a job the first is read. A
-common key such as "value" is named in unrelated lines, a line that names a key need not read it, and a key read as an
-attribute is missed. The columns are of the commit that the table was written at.
+count the lines that hold the last key in quotes, and give three, over the tracked Python files outside the tests and this
+directory that name a raw file of an IBM job. Of the circuits of a job the first is read. A line that names a key need
+not read it, and a key read as an attribute is missed. The columns are of the commit that the table was written at.
 
 Usage: "$PYTHON" docs/evidence/ibm-recorded-fields/fields.py
 """
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import subprocess
@@ -26,8 +26,9 @@ import parallel  # noqa: E402
 
 LIVE = ROOT / "results/live"
 CODE = ("*.py", ":!tests", ":!docs/evidence/ibm-recorded-fields")
-# Code for the machines of other providers, which reads files of its own.
-OTHER = re.compile(r"iqm|(^|/)(qi|qd|oq)_|quandela|tuna|belenos|ascella|garnet|provider_")
+# A name of a raw file of an IBM job, or of the folder that holds them.
+OPENS = re.compile(r"pub_\*|pub_\{|pub_0|result_metadata|job_metrics|acquisition-index|[\"/]raw[\"/]")
+OTHER = re.compile(r"iqm|(^|/)(qi|qd|oq)_|quandela|tuna|belenos|ascella|garnet|provider_|tess")
 CHOSEN = {"registers", "files", "circuit_metadata", "sha256", "pubs", "members"}
 
 
@@ -61,12 +62,17 @@ def read(folder: str) -> dict[str, str]:
     return out
 
 
+@functools.cache
+def opens_a_job(path: str) -> bool:
+    return not OTHER.search(path) and bool(OPENS.search((ROOT / path).read_text(encoding="utf-8")))
+
+
 def named_in(key: str) -> list[str]:
     done = subprocess.run(
         ["git", "grep", "-n", "-F", f'"{key}"', "--", *CODE], cwd=ROOT, capture_output=True, text=True
     )
     hits = [":".join(line.split(":", 2)[:2]) for line in done.stdout.splitlines()]
-    return [hit for hit in hits if not OTHER.search(hit)]
+    return [hit for hit in hits if opens_a_job(hit.split(":")[0])]
 
 
 def main() -> int:
