@@ -43,7 +43,8 @@ projection. Sparse expands indices in batches, prefix builds its table
 inside the clock. Pre-expanding and storing all sparse indices would change
 both memory and time. The comparison excludes common setup, phase generation,
 ranking, dense checks and input reads. No timing gate or sensitivity gain
-follows.
+follows. The public fixture is a short processed light curve. Its row windows
+exercise arithmetic only, with no claim about elapsed transit duration.
 
 A repair of 2026-12-30 (exploratory) drops empty intervals in the schedule
 and sums surviving templates into a zero array, because
@@ -56,9 +57,7 @@ counts, 4096 admissions and the rank order, with largest differences of
 1.96e-13 on the bank and 4.45e-15 on Pi Mensae, both rounded up. The table
 times the code before the repair. The load average was above 30, so the
 rerun's times do not replace them; its prefix median stayed below its sparse
-median. The public fixture is a short processed light curve. Its row windows
-exercise arithmetic only, with no claim about elapsed transit duration.
-
+median.
 ## Derivation and boundaries
 
 For flux y, binary in-transit vector h, nuisance design X and diagonal
