@@ -6,19 +6,22 @@ Usage: ztf_linked_pair.py family BINNED STORE
        ztf_linked_pair.py open BINNED STORE
        ztf_linked_pair.py report [--check]
 
-family   the orbits that join the pair within the limit of the linker, as tracks over the nights; no image is read
+family   the orbits that join the pair within LIMIT, as tracks over the nights; no image is read
 control  the same for 2007 XV50, which links to itself, on the maps its own stack left in WORK; BINNED is that of CCD 3
 nulls    the largest S of each null cell of place ccd4-029, whose cutouts are in STORE; the target stays withheld
 bodies   the same with 64 injected bodies on orbits of the pair, at each magnitude of BODIES
 open     the target cell; it stops unless the record, the code and the other tables are committed as they stand
 report   the reading of the tables; writes ztf-linked-pair/reading.txt, or with --check compares it
 
-The record is PREDICTIONS-ztf-linked-pair.md. The maps are those of ztf_second_stage_stack.py and the search is
-orbit_scan.scan with one rate, zero, since each orbit of the pair carries its own.
+The record is PREDICTIONS-ztf-linked-pair-wide.md. A first run searched the orbits under the limit of the linker alone
+and drew its bodies from them; its record is PREDICTIONS-ztf-linked-pair.md, its tables are in ztf-linked-pair/narrow.
+The maps are those of ztf_second_stage_stack.py and the search is orbit_scan.scan with one rate, zero, since each orbit
+of the pair carries its own.
 """
 
 from __future__ import annotations
 
+import csv
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -39,18 +42,23 @@ import ztf_second_stage_stack as driver  # noqa: E402
 import parallel  # noqa: E402
 from tess import orbit_scan, sector_link  # noqa: E402
 
-OUT = HERE / "ztf-linked-pair"
-RECORD = HERE / "PREDICTIONS-ztf-linked-pair.md"
+OUT, FAINT = HERE / "ztf-linked-pair", HERE / "faint-motion"
+RECORD = HERE / "PREDICTIONS-ztf-linked-pair-wide.md"
 PLACE = "ccd4-029"
 # field, column and row in sector 19; column and row in sector 45
 PAIR = ("ccd4", "827", "446", "714", "978")
 XV50 = ("ccd3", "1988", "713", "314", "68")
-# Index 5 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json.
-BODY_SEED = 27736
-BODIES = (21.8, 22.2, 22.6)
+# Index 6 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json; the first run took index 5.
+BODY_SEED = 30502
+BODIES = (20.6, 21.4, 21.8, 22.2)
+COLORS = (0.65, 1.1)  # g - r of every other body; the filter assumes the first
 COUNT = 64
-SHIFTS = [(24.0 * i, 24.0 * j) for i in range(-2, 3) for j in range(-2, 3) if i * i + j * j <= 4]
-REACH = 48.0  # arcsec, how far the second place may lie from its peak against the first
+LIMIT = 9.0  # chi-square of the searched orbits, at the scatter of the linker
+TWELFTHS = 2 * np.pi * np.arange(12) / 12
+# places of the second peak against the first, arcsec: a grid and a ring about it
+SHIFTS = [(24.0 * i, 24.0 * j) for i in range(-1, 2) for j in range(-1, 2)] + [
+    (float(48 * np.cos(a)), float(48 * np.sin(a))) for a in TWELFTHS
+]
 APART = 1.2  # arcsec, the farthest an orbit of the pair runs from the nearest one searched, a shift aside
 STEP, SIDE = 48.0, 6  # arcsec between null cells, and how many lie on each side of the target
 CLEAR = 60.0  # arcsec from the target to the middle of the nearest null cell
@@ -89,7 +97,7 @@ def judged(x: np.ndarray, lines: np.ndarray, both: Pair) -> tuple[np.ndarray, np
     r, v, _, _, near, _ = sector_link.orbit(x, u, sectors)
     miss = (sector_link.motions(x, u, sectors) - measured) / control.HAN
     chi = (miss * miss).sum(-1)
-    return r, v, near, sector_link.allowed(r, v) & (chi < control.LEVEL)
+    return r, v, near, sector_link.allowed(r, v) & (chi < LIMIT)
 
 
 def shifted(both: Pair, east: float, north: float) -> np.ndarray:
@@ -221,6 +229,11 @@ def commit(name: str, rows: list[dict[str, Any]]) -> None:
 def workspace(store: Path) -> Path:
     """A folder of this module's own whose place links to the images of the store, so that the store stays as it is."""
     own = store.parent / f"{store.name}-linked"
+    with (store / PLACE / "place-frames.csv").open() as handle:
+        rows = [r for r in csv.DictReader(handle) if r["forward"] == "1"]
+    lost = [n for r in rows for n in stack.names(r)[1] if not (store / PLACE / "frames" / n).is_file()]
+    if not rows or lost:
+        raise SystemExit(f"{len(lost)} files of {len(rows)} images are missing")
     (own / PLACE).mkdir(parents=True, exist_ok=True)
     for name in ("frames", "place-frames.csv", "tess-vectors.json"):
         if not (own / PLACE / name).exists():
@@ -228,48 +241,76 @@ def workspace(store: Path) -> Path:
     return own
 
 
-def drawn(geo: Any, both: Pair, magnitude: float) -> list[tuple[tuple[float, float], np.ndarray, np.ndarray, Any]]:
-    """COUNT bodies on orbits that join the pair, each in a null cell of its own: cell, offset at T0, no rate, orbit.
+def slips(sector: str) -> np.ndarray:
+    """Errors of place in pixels and of motion in arcsec a day of the faint planted bodies of a sector that scored as
+    the two peaks do, [body, (column, row, east, north)]."""
+    rows = [r for r in control.table(FAINT / f"{sector}.tsv") if r["score"] != "-" and 5.5 <= float(r["score"]) < 6.5]
+    return np.array([[float(r[k]) for k in ("d_column", "d_row", "d_east", "d_north")] for r in rows])
 
-    The second place, the distance and the speed are drawn evenly in their ranges until the orbit joins the pair."""
+
+def drawn(geo: Any, both: Pair, magnitude: float) -> list[tuple[tuple[float, float], np.ndarray, np.ndarray, Any]]:
+    """COUNT bodies that could have given the two peaks, each in a null cell: cell, offset at T0, no rate, orbit.
+
+    Each place is off its peak by the error of a faint planted body and a part of a pixel. The orbit is drawn evenly in
+    inverse distance and speed and kept with the likelihood of the four errors of motion it implies, whose sizes are
+    those of the faint planted bodies. No chi-square limit is set, so that the bodies the search leaves out are lost."""
+    _, measured, sectors = both
+    errors = slips("19"), slips("45")
+    sizes = np.sqrt(np.concatenate([(e[:, 2:] ** 2).mean(0) for e in errors]))
     rng = np.random.default_rng([BODY_SEED, BODIES.index(magnitude)])
-    ranges = [b for s in SHIFTS if (b := box(both, shifted(both, *s))) is not None]
-    low, high = np.min([b[0] for b in ranges], 0), np.max([b[1] for b in ranges], 0)
     out = []
 
-    def disc(radius: float) -> np.ndarray:
-        while np.hypot(*(at := rng.uniform(-radius, radius, 2))) > radius:
-            pass
-        return at
+    def place(e: np.ndarray) -> np.ndarray:
+        x, y = (e[rng.integers(len(e)), :2] + rng.uniform(-0.5, 0.5, 2)) * control.PIXEL
+        # columns and rows stand at an angle to east and north that the pair does not need: the errors have no axis
+        angle = rng.uniform(0.0, 2 * np.pi)
+        return np.array([x * np.cos(angle) - y * np.sin(angle), x * np.sin(angle) + y * np.cos(angle)])
 
     for k in rng.permutation(len(cells()))[:COUNT]:
-        good = np.zeros(1, bool)
-        while not good.any():
-            x = rng.uniform(low, high, (512, 2))
+        first, second = place(errors[0]), place(errors[1])
+        lines = shifted(both, *(second - first))
+        while True:
+            x = rng.uniform([1 / 90.0, -0.004], [1 / 40.0, 0.004], (4096, 2))
+            u = np.broadcast_to(lines, (len(x), 2, 3))
             with np.errstate(all="ignore"):
-                r, v, near, good = judged(x, shifted(both, *disc(REACH)), both)
-        at = int(np.flatnonzero(good)[0])
-        out.append((cells()[k], disc(stack.RADIUS), np.zeros(2), (r[at], v[at], near[at])))
+                r, v, _, _, near, _ = sector_link.orbit(x, u, sectors)
+                miss = (sector_link.motions(x, u, sectors) - measured) / sizes
+                chance = np.where(sector_link.allowed(r, v), np.exp(-0.5 * (miss * miss).sum(-1)), 0.0)
+            good = np.flatnonzero(rng.uniform(size=len(x)) < np.nan_to_num(chance))
+            if len(good):
+                break
+        at = int(good[0])
+        out.append((cells()[k], first, np.zeros(2), (r[at], v[at], near[at])))
     return out
+
+
+def colored(tasks: list[Any]) -> list[Any]:
+    """The tasks of the maps with every other body redder: fainter in g by the difference of the two colors."""
+    return [
+        (
+            *t[:5],
+            [(at, m + (COLORS[k % 2] - COLORS[0]) * (t[1]["filtercode"] == "zg")) for k, (at, m) in enumerate(t[5])],
+        )
+        for t in tasks
+    ]
 
 
 @contextmanager
 def planted(both: Pair) -> Iterator[None]:
     """The stack's injection with the bodies of the pair: `drawn` for the draw, two-body tracks for their paths."""
-    plain = stack.Geometry.ground
+    plain, maps = stack.Geometry.ground, driver.cutouts
 
     def ground(self: Any, state: Any, times: Any, reverse: bool = False) -> np.ndarray:
         if not isinstance(state, tuple):
             out: np.ndarray = plain(self, state, times, reverse)
             return out
         r, v, near = state
-        track = seen_from_palomar(self, r[None], v[None], np.array([near]), both, times)[0]
-        now = seen_from_palomar(self, r[None], v[None], np.array([near]), both, np.array([stack.T0]))[0]
-        return track - now
+        return seen_from_palomar(self, r[None], v[None], np.array([near]), both, times)[0]
 
     with (
         mock.patch.object(stack.Geometry, "ground", ground),
         mock.patch.object(stack, "bodies_for", lambda geo, magnitude: drawn(geo, both, magnitude)),
+        mock.patch.object(driver, "cutouts", lambda tasks: maps(colored(tasks))),
     ):
         yield
 
@@ -304,9 +345,9 @@ def bodies_stage(binned: Path, store: Path) -> None:
     rows = []
     for magnitude in BODIES:
         best, _, _, _, bodies = stage(magnitude, binned, store, pair(PAIR))
-        for cell, offset, _, state in bodies:
+        for k, (cell, offset, _, state) in enumerate(bodies):
             at = (cell[0] + offset[0], cell[1] + offset[1])
-            entry = {"magnitude": magnitude, "x": f"{at[0]:.2f}", "y": f"{at[1]:.2f}"}
+            entry = {"magnitude": magnitude, "color": COLORS[k % 2], "x": f"{at[0]:.2f}", "y": f"{at[1]:.2f}"}
             entry |= {"distance_au": f"{state[2]:.2f}", "largest_S": f"{largest(best, at, 3.0)[0]:.3f}"}
             rows.append(entry)
     commit("bodies.tsv", rows)
@@ -336,17 +377,39 @@ def share(null: list[float], score: float) -> float:
 
 
 def covered_nulls() -> list[float]:
-    null = [float(r["largest_S"]) for r in control.table(OUT / "nulls.tsv") if float(r["coverage"]) >= COVERED]
+    rows = control.table(OUT / "nulls.tsv")
+    if [(float(r["cell_x"]), float(r["cell_y"])) for r in rows] != cells():
+        raise SystemExit("the null cells are not all there")
+    null = [float(r["largest_S"]) for r in rows if float(r["coverage"]) >= COVERED]
     if not np.isfinite(null).all() or 1 / (1 + len(null)) > LEVEL:
         raise SystemExit(f"{len(null)} covered null cells cannot certify {LEVEL}")
     return null
 
 
+def planted_bodies() -> list[dict[str, str]]:
+    rows = control.table(OUT / "bodies.tsv")
+    if [float(r["magnitude"]) for r in rows] != [m for m in BODIES for _ in range(COUNT)]:
+        raise SystemExit("the bodies are not all there")
+    if not np.isfinite([float(r["largest_S"]) for r in rows]).all():
+        raise SystemExit("a body lies where the images hold nothing")
+    return rows
+
+
+def known_body() -> dict[str, str]:
+    rows = control.table(OUT / "control.tsv")
+    if len(rows) != 1 or not float(rows[0]["largest_S"]) > float(rows[0]["largest_null"]):
+        raise SystemExit("the control on 2007 XV50 is missing or fails")
+    return rows[0]
+
+
 def open_stage(binned: Path, store: Path) -> None:
     covered_nulls()
-    if len(control.table(OUT / "bodies.tsv")) != COUNT * len(BODIES):
-        raise SystemExit("the bodies are not all there")
-    needed = [RECORD, Path(__file__).resolve(), *(OUT / f"{n}.tsv" for n in ("control", "nulls", "bodies"))]
+    planted_bodies()
+    known_body()
+    loaded = [Path(f) for m in list(sys.modules.values()) if (f := getattr(m, "__file__", None))]
+    tree = HERE.parents[2]
+    needed = [RECORD, *(f for f in loaded if f.is_relative_to(tree)), lists.FIRST, lists.SECOND, lists.OBSERVER]
+    needed += [OUT / f"{n}.tsv" for n in ("control", "nulls", "bodies")] + [FAINT / f"{s}.tsv" for s in ("19", "45")]
     git = ["git", "-C", str(HERE)]
     held = subprocess.run([*git, "ls-files", "--error-unmatch", *map(str, needed)], capture_output=True)  # noqa: S603
     text = subprocess.run([*git, "status", "--porcelain", "--", *map(str, needed)], capture_output=True, check=True)  # noqa: S603
@@ -365,7 +428,7 @@ def open_stage(binned: Path, store: Path) -> None:
 def reading() -> str:
     null = covered_nulls()
     bar = max(null)
-    (known,), bodies = control.table(OUT / "control.tsv"), control.table(OUT / "bodies.tsv")
+    known, bodies = known_body(), planted_bodies()
     text = [
         f"2007 XV50 on the orbits that join its two peaks: S {known['largest_S']} at ({known['x']}, {known['y']}) "
         f"arcsec, {known['distance_au']} au; largest of {known['null_cells']} null cells {known['largest_null']}",
@@ -373,9 +436,12 @@ def reading() -> str:
         f"median {np.median(null):.3f}, largest {bar:.3f}",
     ]
     for m in BODIES:
-        found = [float(r["largest_S"]) for r in bodies if float(r["magnitude"]) == m]
+        some = [r for r in bodies if float(r["magnitude"]) == m]
+        found = [float(r["largest_S"]) for r in some]
+        by = [sum(float(r["largest_S"]) > bar for r in some if float(r["color"]) == c) for c in COLORS]
         text.append(
-            f"  r {m}: {sum(s > bar for s in found)} of {len(found)} bodies pass, median S {np.median(found):.2f}"
+            f"  r {m}: {sum(s > bar for s in found)} of {len(found)} bodies pass, {by[0]} of g - r {COLORS[0]} and "
+            f"{by[1]} of {COLORS[1]}; median S {np.median(found):.2f}"
         )
     if not (OUT / "target.tsv").exists():
         return "\n".join([*text, "target withheld"]) + "\n"

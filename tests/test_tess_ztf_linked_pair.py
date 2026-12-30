@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -22,6 +23,10 @@ def apart(a: np.ndarray, b: np.ndarray) -> float:
     gap = a - b
     gap = gap - (gap.max(0) + gap.min(0)) / 2
     return float(np.hypot(gap[:, 0], gap[:, 1]).max())
+
+
+def null_rows() -> list[dict[str, str]]:
+    return [{"cell_x": str(x), "cell_y": str(y), "coverage": "0.9", "largest_S": "5.0"} for x, y in linked.cells()]
 
 
 class CoverTest(unittest.TestCase):
@@ -73,14 +78,68 @@ class RuleTest(unittest.TestCase):
         self.assertGreater(linked.share(null, 163.0), linked.LEVEL)
 
     def test_too_few_covered_cells_are_refused(self) -> None:
-        rows = [{"coverage": "0.9", "largest_S": "5.0"}] * 98 + [{"coverage": "0.4", "largest_S": "5.0"}] * 60
+        rows = null_rows()
+        self.refused(rows[:-1])
+        self.refused([{**r, "coverage": "0.9" if k < 98 else "0.4"} for k, r in enumerate(rows)])
+        with mock.patch.object(control, "table", return_value=rows):
+            self.assertEqual(len(linked.covered_nulls()), 164)
+
+    def test_an_uncovered_cell_is_no_low_score(self) -> None:
+        self.refused([{**r, "largest_S": "-inf"} for r in null_rows()])
+
+    def refused(self, rows: list[dict[str, str]]) -> None:
         with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
             linked.covered_nulls()
 
-    def test_an_uncovered_cell_is_no_low_score(self) -> None:
-        rows = [{"coverage": "0.9", "largest_S": "-inf"}] * 164
-        with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
-            linked.covered_nulls()
+    def test_partial_or_empty_bodies_and_a_failed_control_are_refused(self) -> None:
+        whole = [{"magnitude": str(m), "largest_S": "9.0"} for m in linked.BODIES for _ in range(linked.COUNT)]
+        good = [{"largest_S": "29.9", "largest_null": "7.2"}]
+        with mock.patch.object(control, "table", return_value=whole):
+            self.assertEqual(len(linked.planted_bodies()), len(whole))
+        for rows in (whole[1:], [{**whole[0], "largest_S": "nan"}, *whole[1:]], [whole[0]] * len(whole)):
+            with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
+                linked.planted_bodies()
+        for rows in ([], [{"largest_S": "7.0", "largest_null": "7.2"}]):
+            with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
+                linked.known_body()
+        with mock.patch.object(control, "table", return_value=good):
+            linked.known_body()
+
+    def test_a_place_with_a_missing_image_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            place = Path(name) / "store" / linked.PLACE
+            (place / "frames").mkdir(parents=True)
+            row = "forward,filefracday,field,filtercode,ccdid,imgtypecode,qid\n1,20191203123456,100,zg,1,o,1\n"
+            (place / "place-frames.csv").write_text(row)
+            with self.assertRaises(SystemExit):
+                linked.workspace(place.parent)
+            for lost in linked.stack.names(linked.csv.DictReader(row.splitlines()).__next__())[1]:
+                (place / "frames" / lost).touch()
+            self.assertTrue((linked.workspace(place.parent) / linked.PLACE / "frames").is_dir())
+
+
+class BodyTest(unittest.TestCase):
+    def test_only_the_second_body_in_g_is_fainter(self) -> None:
+        bodies = [(np.zeros(2), 21.0), (np.ones(2), 21.0)]
+        tasks = [("store", {"filtercode": f}, None, 9, None, bodies) for f in ("zg", "zr")]
+        found = [[m for _, m in t[5]] for t in linked.colored(tasks)]
+        np.testing.assert_allclose(found, [[21.0, 21.45], [21.0, 21.0]])
+
+    def test_bodies_repeat_and_some_lie_beyond_the_limit_of_the_linker(self) -> None:
+        both = linked.pair(linked.PAIR)
+        with mock.patch.object(linked, "COUNT", 6):
+            once, again = (linked.drawn(None, both, 21.8) for _ in range(2))
+        self.assertEqual(len({c for c, *_ in once}), 6)
+        for a, b in zip(once, again, strict=True):
+            np.testing.assert_array_equal(a[1], b[1])
+            np.testing.assert_array_equal(a[3][1], b[3][1])
+        held = both[2][0]
+        rates = [
+            sector_link.motion(sector_link.seen(r[None], v[None], held, np.array([d])), held)[0]
+            for _, _, _, (r, v, d) in once
+        ]
+        off = (np.array(rates) - both[1][:2]) / control.HAN
+        self.assertGreater((off**2).sum(1).max(), 1.0)
 
 
 if __name__ == "__main__":
