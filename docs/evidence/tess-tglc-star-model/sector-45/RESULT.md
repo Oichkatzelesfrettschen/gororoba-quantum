@@ -58,8 +58,8 @@ sector 19. No other catalogued body does.
   score 5.84. Both lie under R. The three other pairings of the lists of CCD 4 and sector 45, which hold a reversed
   list, link 2, 4 and 7 pairs, so one such pair is what chance makes. The first peak is place ccd4-029 of the
   [ZTF stacks](../ztf-second-stage-results.md), which show nothing on its track: S 6.374, 0.54 sd under the mean of 80 null
-  cells. [A second stack along the orbits that join the two peaks](../ztf-linked-pair/RESULT.md) shows no source either
-  and excludes a steady body of r 22.2 or brighter there: 63 of 64 planted bodies of that magnitude pass its bar.
+  cells. [A second stack along the orbits that join the two peaks](../ztf-linked-pair/RESULT.md) shows no source either,
+  where 64 of 64 planted bodies of r 21.8 and 63 of 64 of r 22.2 pass its bar.
   2003 UP292, with the same score on the same CCD, has V 21.9 in sector 19, which is r 21.4 to 21.7 for an assumed
   V - r of 0.2 to 0.5. At 0.56 arcsec a day the pair does not link, chi-square 7.4, but neither does Chaos.
 

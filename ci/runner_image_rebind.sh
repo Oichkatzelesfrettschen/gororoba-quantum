@@ -149,6 +149,8 @@ with (tail.TABLES / \"tail-cells.tsv\").open() as handle:
 (tail.TABLES / \"tail.txt\").write_text(tail.read_stage(rows))
 "'
 
+bind core-tess-faint-motion '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/faint_motion.py report'
+bind core-tess-one-sector-set '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/one_sector_set.py report'
 bind core-tess-second-sector-leads '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/second_sector_leads.py report'
 bind core-tess-second-sector-search '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/second_sector_search_read.py report'
 bind core-tess-ztf-linked-pair '"$PYTHON" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report'

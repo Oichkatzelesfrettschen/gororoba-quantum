@@ -59,8 +59,12 @@ def bins_along(prep: Any, x: int, y: int, shifts: np.ndarray) -> dict[str, list[
 
 
 def scores_about(prep: Any, spot: tuple[int, int], null: tuple[Any, Any], kappa: float) -> tuple[Any, Any]:
-    """The score of every trial at the best of the 3 by 3 pixels about a place of the core, and that pixel."""
+    """The score of every trial at the best of the 3 by 3 pixels about a place of the core, and that pixel.
+
+    As in the search, a path reads zero outside the images and a trial with too few bins has no score."""
     every, k = np.stack([s for *_, s in prep.trials]), np.arange(len(prep.times))
+    height, width = prep.u.shape[1:]
+    cover = ccd.s19.MIN_COVERAGE * len(prep.times)
     mean, scale = null
     best, spots = np.full(len(every), -np.inf), np.zeros((len(every), 2), int)
     for dy in (-1, 0, 1):
@@ -69,8 +73,13 @@ def scores_about(prep: Any, spot: tuple[int, int], null: tuple[Any, Any], kappa:
             if not (0 <= x < ccd.CORE and 0 <= y < ccd.CORE):
                 continue
             px, py = x + prep.window[2] + every[..., 0], y + prep.window[0] + every[..., 1]
-            u, w = (a[k, py, px].sum(1) for a in (prep.u, prep.w))
-            score = (u / np.sqrt(kappa * w) - mean[y, x]) / scale[y, x]
+            held = (px >= 0) & (py >= 0) & (px < width) & (py < height)
+            px, py = np.where(held, px, 0), np.where(held, py, 0)
+            u, w = (np.where(held, a[k, py, px], 0.0) for a in (prep.u, prep.w))
+            good = (w > 0).sum(1) >= cover
+            u, w = u.sum(1)[good], w.sum(1)[good]
+            score = np.full(len(every), -np.inf)
+            score[good] = (u / np.sqrt(kappa * w) - mean[y, x]) / scale[y, x]
             better = score > best
             best[better], spots[better] = score[better], (x, y)
     return best, spots

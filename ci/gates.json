@@ -9957,6 +9957,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/faint_motion.py report --check",
+      "name": "core-tess-faint-motion",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/faint-motion/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/one_sector_set.py report --check",
+      "name": "core-tess-one-sector-set",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/one-sector-set/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
       "name": "core-tess-ztf-linked-pair",
       "seconds": 3,
