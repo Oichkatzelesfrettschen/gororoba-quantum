@@ -108,7 +108,7 @@ def time_median(t: np.ndarray, v: np.ndarray, half: float) -> np.ndarray:
 
 
 def timed_stats(t: np.ndarray, v: np.ndarray) -> TimedStats:
-    """series_stats with windows in time, over the finite cadences; high flags the cadences above 5 sigma."""
+    """2 h medians, 6 h dip and periodogram of the finite cadences; high flags the cadences above 5 sigma."""
     finite = np.isfinite(v)
     tc, vc = t[finite], v[finite]
     tb, vb = bin_series(tc, vc)
@@ -190,7 +190,7 @@ def bright_pixels(resid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def measure_cube(t: np.ndarray, flux: np.ndarray, x: float, y: float) -> dict[str, Any]:
-    """Second-pass statistics of the star at pixel (x, y) against the control apertures."""
+    """Sky-plane statistics of the star at pixel (x, y) against the control apertures."""
     i0, j0 = round(x), round(y)
     centers, sky = apertures(flux.shape[1:], x, y)
     resid = sky_plane_residual(flux, sky)
