@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 from pathlib import Path
@@ -414,6 +415,49 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
     keys, _flags = seed_provenance.text_literals("probe.py", source)
     if sorted(keys) != [("probe.py", "seed", value) for value in range(4)]:
         raise AssertionError(keys)
+
+
+@pytest.mark.parametrize(
+    ("source", "found"),
+    [
+        ("BASE = 5\ndef f(n):\n    seeds = [BASE + i for i in range(n)]\n", [("seeds", "BASE")]),
+        ("BASE = 5\ndef f(n):\n    run_seeds = tuple(i + BASE for i in range(len(n)))\n", [("run_seeds", "BASE")]),
+        ("BASE = 5\ndef f(n):\n    seeds = [BASE + i for i, _ in enumerate(n)]\n", []),
+        ("BASE = 5\ndef f(n):\n    totals = [BASE + i for i in range(n)]\n", []),
+        ("def f(n, base):\n    seeds = [base + i for i in range(n)]\n", []),
+        ("BASE = 5\ndef f(n):\n    BASE = n\n    seeds = [BASE + i for i in range(n)]\n", []),
+    ],
+)
+def test_a_seed_list_from_a_constant_and_an_index_is_read(source: str, found: list[tuple[str, str]]) -> None:
+    if list(seed_provenance.derived_lists(ast.parse(source))) != found:
+        raise AssertionError(source)
+
+
+def test_each_derived_seed_list_of_the_tree_holds_with_its_records() -> None:
+    seed_provenance.check_derived()
+
+
+def test_a_derived_list_holds_only_with_its_records() -> None:
+    row = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": ["r.json"]}
+    found, constants = {"a.py": [("seeds", "BASE")]}, {"a.py": {"BASE": 5}}
+
+    def problems(rows: list[dict[str, Any]], seeds: list[int], base: int = 5) -> list[str]:
+        record = json.dumps({"base_seed": base, "circuits": [{"seed": seed} for seed in seeds]})
+        return seed_provenance.derived_problems(found, rows, constants, lambda _: record)
+
+    if problems([row], [5, 6, 7]):
+        raise AssertionError(problems([row], [5, 6, 7]))
+    refused = [
+        problems([], [5]),
+        problems([row, row], [5]),
+        problems([row], [5, 7]),
+        problems([row], []),
+        problems([row], [5], base=6),
+        problems([row | {"records": []}], [5]),
+        problems([row, row | {"constant": "OTHER"}], [5]),
+    ]
+    if [len(found) for found in refused] != [1] * len(refused):
+        raise AssertionError(refused)
 
 
 def test_a_loop_with_an_unresolved_bound_or_a_counter_name_adds_no_seed() -> None:

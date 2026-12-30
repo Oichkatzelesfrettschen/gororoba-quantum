@@ -2286,5 +2286,16 @@
    "value": 20261021,
    "count": 1
   }
+ ],
+ "derived": [
+  {
+   "path": "scripts/box_kite_qx_sweep.py",
+   "name": "seeds",
+   "constant": "BASE_SEED",
+   "records": [
+    "docs/evidence/box_kite_qx_sweep/family-a.json",
+    "docs/evidence/box_kite_qx_sweep/family-de.json"
+   ]
+  }
  ]
 }

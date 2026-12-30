@@ -19,6 +19,11 @@ integer literal in a seed position:
   ``ordered_map`` hands to a module function whose first parameter is a seed name, when every argument is an
   integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
 
+A ``*seeds`` name assigned ``[CONSTANT + i for i in range(...)]``, where CONSTANT is a module integer and the bound is
+read at run time, takes a ``derived`` row in ci/reproduction_seeds.json: path, name, constant and the retained
+``records``. The check requires the ``base_seed`` of each record to equal the constant and the seed of each of its
+circuits to equal the constant plus the index of the circuit.
+
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
 meshes, with their counts; a row naming a module constant (``constant``,
@@ -391,6 +396,71 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                         yield from ((name, value) for value in range(*bounds))
 
 
+def derived_lists(tree: ast.AST) -> Iterator[tuple[str, str]]:
+    """(name, constant) of each seeds-named assignment to [CONSTANT + i for i in range(...)] whose bound is read at run
+    time: CONSTANT is a module integer, and the length of the list stands in the records alone."""
+    constants = module_integers(tree)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
+            continue
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        names = [name for name in map(target_name, targets) if name and seeds_name(name)]
+        for listed in ast.walk(node.value) if names else ():
+            if not isinstance(listed, ast.ListComp | ast.GeneratorExp) or not isinstance(listed.elt, ast.BinOp):
+                continue
+            loops = {loop.target.id for loop in listed.generators if isinstance(loop.target, ast.Name)}
+            sides = [side.id for side in (listed.elt.left, listed.elt.right) if isinstance(side, ast.Name)]
+            for constant in sides:
+                if constant in constants and loops & set(sides) - {constant}:
+                    yield from ((name, constant) for name in names)
+
+
+def derived_problems(
+    found: dict[str, list[tuple[str, str]]],
+    rows: list[dict[str, Any]],
+    constants: dict[str, dict[str, int]],
+    read: Callable[[str], str],
+) -> list[str]:
+    """Each derived list without a row, each row without a list, and each record of a row whose circuit seeds differ
+    from the constant plus the index of the circuit."""
+    listed = {(path, *item) for path, items in found.items() for item in items}
+    keyed = {(row["path"], row["name"], row["constant"]): row["records"] for row in rows}
+    problems = [
+        f"{path}: {name} adds an index to {constant}; name its records in a derived row of ci/reproduction_seeds.json"
+        for path, name, constant in sorted(listed - keyed.keys())
+    ]
+    if len(keyed) != len(rows):
+        problems.append("a derived row of ci/reproduction_seeds.json stands twice")
+    for (path, name, constant), records in sorted(keyed.items()):
+        base = constants.get(path, {}).get(constant)
+        if (path, name, constant) not in listed or base is None or not records:
+            problems.append(f"{path}: the derived row {name} from {constant} needs its list in the file and a record")
+            continue
+        for record in records:
+            data = json.loads(read(record))
+            seeds = [circuit["seed"] for circuit in data["circuits"]]
+            if not seeds or data["base_seed"] != base or seeds != list(range(base, base + len(seeds))):
+                problems.append(f"{record}: the circuit seeds are not {constant} = {base} plus the index")
+    return problems
+
+
+def derived_scan(relative: str) -> tuple[str, list[tuple[str, str]], dict[str, int]]:
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    if "seeds" not in text.lower() or "range(" not in text:
+        return relative, [], {}
+    tree = ast.parse(text)
+    return relative, list(derived_lists(tree)), module_integers(tree)
+
+
+def check_derived() -> None:
+    scanned = parallel.ordered_map(derived_scan, scanned_files())
+    found = {path: items for path, items, _ in scanned if items}
+    constants = {path: known for path, _, known in scanned if known}
+    rows = load(BASELINE, "derived")
+    if problems := derived_problems(found, rows, constants, lambda path: (ROOT / path).read_text(encoding="utf-8")):
+        raise SeedError("\n".join(problems))
+
+
 def shard_of(relative: str) -> int:
     return zlib.crc32(relative.encode()) % SHARDS
 
@@ -428,16 +498,19 @@ def tracked_files() -> frozenset[str]:
     return frozenset(path for path in listed.stdout.split("\0") if path)
 
 
-def scan(shard: int | None = None) -> tuple[Counter[Key], list[tuple[str, str]]]:
-    """Seed literal counts and bare seed flags over the code directories and the tracked docs probes, or over
-    one shard of their files."""
+def scanned_files() -> list[str]:
+    """The Python files of the code directories and the tracked docs probes."""
     tracked_docs = sorted(path for path in tracked_files() if path.startswith(f"{DOCS_DIR}/") and path.endswith(".py"))
-    paths = [
+    return [
         path.relative_to(ROOT).as_posix()
         for directory in CODE_DIRS
         for path in sorted((ROOT / directory).rglob("*.py"))
     ] + [path for path in tracked_docs if (ROOT / path).is_file()]
-    selected = [path for path in paths if shard is None or shard_of(path) == shard]
+
+
+def scan(shard: int | None = None) -> tuple[Counter[Key], list[tuple[str, str]]]:
+    """Seed literal counts and bare seed flags over the scanned files, or over one shard of them."""
+    selected = [path for path in scanned_files() if shard is None or shard_of(path) == shard]
     results = parallel.ordered_map(file_literals, selected)
     return Counter(key for keys, _ in results for key in keys), [flag for _, flags in results for flag in flags]
 
@@ -1413,7 +1486,10 @@ def main() -> int:
             return check_runtime_tree()
         if args.add_runtime:
             return add_runtime()
-        return self_test() if args.self_test else check_tree()
+        if args.self_test:
+            return self_test()
+        check_derived()
+        return check_tree()
     except SeedError as error:
         raise SystemExit(str(error)) from None
 
