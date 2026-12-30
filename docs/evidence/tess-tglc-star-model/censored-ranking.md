@@ -290,3 +290,147 @@ by oracle label should improve on the full mean. Report all five omissions,
 including the wrong ones. If all comparisons see the full dip, both contrasts
 must equal their null values within 1e-9 and lose all discrimination. A tie in
 either superiority test fails. These are synthetic tests after the first study.
+
+### Five comparisons
+
+At commit 61439f6d92eb the follow-up criteria were frozen. One target and five
+comparisons share a time-correlated disturbance. Independent Gaussian errors
+in the model are represented by deterministic Sobol quadrature. The 226
+dimensions allocate seven sequences of 32 values, phase and depth. This new
+panel shares the original row indices, not its noise realization. Scores use
+a positive deficit convention. For each phase subtract the comparison score
+location from the target score before maximizing. Each column has its own
+clean calibration threshold. Counts below are out of 4096 in each row.
+
+| Arm | Mean | Median | Omit first | Omit second | Omit third | Omit fourth | Omit fifth |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Empty | 205 | 192 | 207 | 193 | 202 | 219 | 186 |
+| Clean injection | 3054 | 2942 | 2993 | 2974 | 3004 | 3008 | 2962 |
+| First comparison contaminated | 2232 | 2600 | 2993 | 1889 | 1897 | 1938 | 1923 |
+| All contaminated | 205 | 192 | 207 | 193 | 202 | 219 | 186 |
+
+The median trades 112 clean recoveries for 368 more when one comparison
+is contaminated. Only the oracle knows which one to omit. Picking the best
+omission on test labels would invalidate the calibration. Adding the same
+phase vector to every stream leaves each contrast unchanged. No statistic
+of those contrasts can distinguish these paired scenes. An independent
+uncontaminated measurement or an external constraint on the common signal
+is required. Unequal contamination need not lie in this kernel.
+
+Run the second block separately from the root with PYTHON set.
+
+~~~sh
+export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+awk '/^~~~python/{n++;next} n==2 && /^~~~/{exit} n==2{print}' docs/evidence/tess-tglc-star-model/censored-ranking.md | timeout 20 "$PYTHON" -B -
+~~~
+
+~~~python
+import numpy as np
+from scipy.special import ndtri
+from scipy.stats import qmc
+
+time = np.arange(32)
+shape = np.array([1., .45, 0., 0., 0., 0., 0., .45])
+bank = shape[(time[None,:]-np.arange(8)[:,None])%8]
+K = .45**abs(time[:,None]-time)
+B = np.linalg.inv(K)
+v = B.sum(0)
+W = bank @ (B-np.outer(v,v)/v.sum())
+W /= np.sqrt((W*bank).sum(1))[:,None]
+u = qmc.Sobol(226, scramble=False).random_base2(14)[4096:12288]
+eps = ndtri(u[:,:224]).reshape(-1,7,32) @ np.linalg.cholesky(K).T
+y = (eps[:,1:] + np.sqrt(3)*eps[:,:1]) @ W.T
+dip = (1.3+u[:,225,None]) * (bank[(8*u[:,224]).astype(int)] @ W.T)
+def contrasts(data):
+    target, refs = data[:,0], data[:,1:]
+    loo = (refs.sum(1,keepdims=True)-refs)/4
+    pooled = np.concatenate([refs.mean(1,keepdims=True),
+                             np.median(refs,axis=1,keepdims=True),loo],axis=1)
+    return target[:,None,:]-pooled
+
+null = contrasts(y)
+assert np.max(abs(contrasts(y+dip[:,None,:])-null)) < 1e-9
+limit = np.sort(null[:4096].max(2),axis=0)[-206]
+assert np.all((null[:4096].max(2)>limit).sum(0)==205)
+a = y[4096:].copy()
+def report(data):
+    print((contrasts(data).max(2)>limit).sum(0))
+report(a)
+a[:,0] += dip[4096:]
+report(a)
+a[:,1] += dip[4096:]
+report(a)
+a[:,2:] += dip[4096:,None,:]
+report(a)
+~~~
+
+## External test admission record
+
+**Status: unrun.** This is a source and schema audit. No candidate or star
+counts were fitted. The [settings, sections 1 and 2](https://github.com/federicogiorgi/exoplanets3/blob/main/Text_S1_settings_of_the_tests.txt)
+and [replication code](https://github.com/federicogiorgi/exoplanets3/blob/main/code/013_replication.R)
+require a different experiment from the synthetic ranking above.
+
+- Freeze the [input provenance](https://github.com/federicogiorgi/exoplanets3#how-to-run-it)
+  of the processed star table, including Kepler DR25 automated candidates,
+  Zink's uniform K2 sample, search denominators and exposures. Use Gaia DR4
+  dwarfs at 3900 to 6800 K with log g above 3.9. Fit means and sample standard
+  deviations of temperature, log g and metallicity on Kepler and K2 together.
+  Apply those constants to TESS and clip at four standard deviations.
+  A historical label cutoff does not predate later Gaia features.
+- Retain the 1 to 25 day domain and both radius bands, 1.4 to 4 and 4 to 16
+  Earth radii. Cluster tested features into 1500 groups. Choose 1000 to 8000
+  neighbors from the pooled training sample to expect 20 planets on average.
+  With k equal to training detections over total exposure, use
+  log((5 + local count)/(5 + k times local exposure)) as predictor.
+  Fit a free-intercept Poisson slope with log expected detections as offset
+  for positive exposure. Bootstrap stars with their planets 500 times.
+  Preserve the giant gate above and 200 training scrambles weighted by
+  detectability with multiplicity intact. Report likelihood and ill-defined
+  scramble slopes. Keep pixel scores out of this benchmark.
+
+### Survey audit
+
+- [Ment and Charbonneau, sections 2 and 3.5](https://arxiv.org/pdf/2302.04242)
+  and [J/AJ/165/265](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/165/265?format=html&tex=true).
+  Of 512 nearby late M stars, 363 have the required TESS observations after
+  multiplicity and coverage cuts. Two-minute PDCSAP excludes impulsive
+  outliers (flag 512). Table 1 supplies identifiers, sectors, photometry,
+  mass and radius, without the Gaia feature triple. The per-light-curve
+  injections cover 0.1 to 7 days and radius ratios through 0.1. Larger
+  ratios reuse the edge sensitivity. Geometry multiplies detection efficiency.
+  There is no calibrated long-period or full giant arm. The cool sample
+  also cannot furnish 1500 distinct tested groups.
+- [Vach et al., sections 3 to 5](https://arxiv.org/pdf/2403.03261) and
+  [J/AJ/167/210](https://vizier.cds.unistra.fr/cgi-bin/VizieR-3?-source=J%2FAJ%2F167%2F210).
+  The 7219 observed young stars pass age, magnitude, stellar size and
+  temperature cuts and a RUWE screen with a resolved companion exception.
+  Table 1 includes TIC temperature, mass and radius, without the required
+  DR4 gravity and metallicity. The injections into undetrended light curves
+  cover 0.5 to 20 days and 1 to 10 Earth radii. Recovery checks ephemeris and
+  signal-to-pink-noise at least eight. Geometry uses 0.8 times stellar radius
+  over semimajor axis. The reported population analysis covers 2 to 8 Earth
+  radii at 1.6 to 20 days. Missing upper period and giant coverage remain.
+- [Beleznay and Kunimoto, sections 2 and 3](https://arxiv.org/pdf/2207.12522).
+  Bright AFG dwarfs (T below 10.5) with QLP curves number 198721 by
+  isochrone selection and 141518 by gravity, with 221945 in the union.
+  These are overlapping denominators. TIC-based cuts require a separate
+  DR4 match. Raw-light-curve injections and automated vetting cover hot
+  Jupiters at 0.9 to 10 days and about 9 to 28 Earth radii. Geometry uses
+  0.9 times the sum of stellar and planet radii over semimajor axis.
+  This lacks small planets and part of the registered giant domain.
+- [Triple-9](https://arxiv.org/abs/2203.15826) vets 999 selected objects
+  of interest. It lacks the searched non-host denominator and survey
+  recovery needed for the offset. Uniform vetting alone is insufficient.
+
+The audit used published tables and methods. Direct archive retrieval of
+the two catalog readmes failed, so row joins and released per-star recovery
+arrays remain unverified. Joining different surveys' planet lists would
+change the experiment. Next request one search's target and rejection table,
+vetted detections, observing windows and per-target recovery grid spanning
+both bands. Require unique source and release keys and distinguish geometric
+from conditional recovery before integrating each exposure. Before fitting,
+check duplicate sky matches against both training surveys, freeze the
+crossmatch and feature versions, and report exclusions and zero exposures.
+No slope or detection improvement in TESS follows from this audit.
