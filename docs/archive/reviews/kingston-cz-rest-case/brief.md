@@ -20,12 +20,20 @@ Attack these claims. For each, say CONFIRMED, REFUTED or UNRESOLVED, with file:l
    A first reader found that a tilted gate beside a detuning, effects of opposite sign and an effect in one state misled an earlier rule; the
    readings along z, the verdicts "tips" and "drifts" and the count by states answer it. Try to break those.
 4. The order of the checks in verdict() is right. Find a site where an earlier check hides the finding that matters, or a division by nothing.
-5. The four passes cancel a linear drift, and the contrasts between them show any drift that would mislead.
+5. The four passes (there, back, back, there) cancel a linear drift and leave a sixteenth of a quadratic one, and the contrasts between
+   them show any drift that would mislead. Derive both. Try a cubic drift, a step in the middle of the job, and a drift of the readout. The
+   admission check holds the order of the circuits; the machine may still play them otherwise (collect.json of the earlier job names one chunk).
 6. simulation.json supports the power that the case claims. Is center() right? Rebuild one circuit in your own code and compare. Which fault is
    absent though the machine is known to show it?
 7. The thresholds follow from the errors that the case states. Compute those errors for 4 x 1,024 shots.
 8. The predictions could fail. Name the weakest, and any that the earlier job already settles.
 9. The question is worth 13.2 s of the 253 s that are left. What cheaper or stronger design answers it? Which question is not asked?
+
+10. New since the last local readers: four passes, 1,024 shots, the bounds TIPPED 0.2 and MOVED 0.3, lengths checked before angles, a planted control
+   that needs a length, five planted faults for which a withheld verdict counts as right, one ideal law for four copies, and a test that reads a
+   whole collected job. Attack these first. Could analyze() fail or mislead on the real collect.json of live_run.py? Compare with that of
+   results/live/2026-12-30T021736.623400Z.
+11. docs/archive/reviews/kingston-cz-rest-case/README.md lists the earlier findings. Name a disposition that is wrong or that the code does not hold.
 
 Then derive the main identity yourself and name anything missing. End with a table: finding, severity (high, medium, low), evidence, the
 smallest repair. Write plainly. Do not praise.
