@@ -16,6 +16,7 @@ from unittest.mock import patch
 import manifest
 import pinned_tool
 import pins
+import pytest
 
 STRICT = {pins.PINS_REQUIRED: "1"}
 
@@ -31,28 +32,40 @@ def refuses(action: Callable[[], Any], fragment: str) -> None:
 
 
 def test_the_lock_holds_what_the_listing_states() -> None:
-    root = Path(pins.__file__).resolve().parent
-    listing = (root / "requirements-ci.in").read_text(encoding="utf-8")
-    if found := pins.listing_problems(listing, pins.read_pins(root / "requirements-ci.txt")):
+    if pins.main(["lock"]):
+        raise AssertionError("ci/requirements-ci.txt departs from ci/requirements-ci.in")
+
+
+LISTING = "# tools\nruff>=0.17.8\n# Exact: retained bytes\n# of a note\ncvxpy==1.9.3\nclarabel==0.11.1\n"
+LOCK = "ruff==0.17.8\ncvxpy==1.9.3\nclarabel==0.11.1\n"
+
+
+@pytest.mark.parametrize("ruff", ["0.17.8", "0.17.10", "0.18", "0.17.8.0"])
+def test_a_lock_within_its_listing_passes(ruff: str) -> None:
+    if found := pins.listing_problems(LISTING, LOCK.replace("0.17.8", ruff)):
         raise AssertionError(found)
 
 
-def test_a_lock_that_departs_from_the_listing_is_named() -> None:
-    listing = "ruff>=0.17.8\n# retained bytes\ncvxpy==1.9.3\n"
-    lock = {"ruff": "0.17.10", "cvxpy": "1.9.3"}
-    if pins.listing_problems(listing, lock):
+@pytest.mark.parametrize(
+    ("listing", "lock"),
+    [
+        (LISTING, LOCK.replace("0.17.8", "0.17.7")),
+        (LISTING, LOCK.replace("1.9.3", "1.10.0")),
+        (LISTING, LOCK + "mypy==2.5.0\n"),
+        (LISTING + "mypy>=2.5.0\n", LOCK),
+        (LISTING, LOCK + "ruff==0.17.9\n"),
+        (LISTING + "ruff>=0.17.0\n", LOCK),
+        (LISTING.replace("# Exact: retained bytes", "# retained bytes").replace("clarabel==", "clarabel>="), LOCK),
+        (LISTING.replace("# Exact: retained bytes", "# Exact: ").replace("clarabel==", "clarabel>="), LOCK),
+        (LISTING.replace("ruff>=", "ruff=="), LOCK),
+        (LISTING + "mypy>=2.5.0\nnumpy==2.5.4\n", LOCK + "mypy==2.5.0\nnumpy==2.5.4\n"),
+        *((LISTING + f"{line}\n", LOCK) for line in ("mypy", "mypy~=2.5", "mypy>=2..5", "Mypy>=2.5", "mcp[cli]>=2.4")),
+        *((LISTING, LOCK + f"{line}\n") for line in ("mypy>=2.5", "mypy===2.5", "mypy==2.5a1", "x_y==1", "x==1; y")),
+    ],
+)
+def test_a_lock_that_departs_from_its_listing_is_named(listing: str, lock: str) -> None:
+    if len(pins.listing_problems(listing, lock)) != 1:
         raise AssertionError(pins.listing_problems(listing, lock))
-    refused = [
-        (listing, lock | {"ruff": "0.17.7"}),
-        (listing, lock | {"cvxpy": "1.10.0"}),
-        (listing, lock | {"mypy": "2.5.0"}),
-        (listing, {"ruff": "0.17.8"}),
-        (listing + "mypy\n", lock),
-        (listing + "\nmypy==2.5.0\n", lock | {"mypy": "2.5.0"}),
-        ("# tools\nruff>=0.17.8\nmypy==2.5.0\n", {"ruff": "0.17.8", "mypy": "2.5.0"}),
-    ]
-    if [len(pins.listing_problems(*case)) for case in refused] != [1] * len(refused):
-        raise AssertionError([pins.listing_problems(*case) for case in refused])
 
 
 def test_read_pins() -> None:

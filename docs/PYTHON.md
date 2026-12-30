@@ -30,7 +30,7 @@ environments, dependency manifests and interpreters across the repository.
 Versions live in the locked manifests and machine-audited inventories, never in
 prose:
 - [requirements.txt](../requirements.txt) (tested core runtime);
-- [ci/requirements-ci.txt](../ci/requirements-ci.txt) (gate tools and testing), the lock of [ci/requirements-ci.in](../ci/requirements-ci.in), which states the minimum versions;
+- [ci/requirements-ci.txt](../ci/requirements-ci.txt) (gate tools and testing), the lock of [ci/requirements-ci.in](../ci/requirements-ci.in), which states the minimum of each and the reason of each exact version;
 - [ci/requirements-browser.txt](../ci/requirements-browser.txt) (browser validation of the measured explorer);
 - [ci/requirements-replay.txt](../ci/requirements-replay.txt) (historical Qiskit 2.5.2 replays);
 - [packaging/qiskit-aer-cuda/build-requirements.txt](../packaging/qiskit-aer-cuda/build-requirements.txt) (qiskit-aer CUDA wheel packaging);
@@ -92,7 +92,7 @@ platform boundaries:
 2. **Hosted CI / Pull-Request Verification (`ci/`)**
    - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu runners, x64 and arm64; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
    - Strictly locked dependencies from `requirements.txt` and `ci/requirements-ci.txt`.
-   - Tool pinning: `ci/pinned_tool.py` runs `ruff` and `mypy` at the versions [ci/requirements-ci.txt](../ci/requirements-ci.txt) locks, via uv.
+   - Tool pinning: `ci/pinned_tool.py` runs `ruff` and `mypy` at the versions [ci/requirements-ci.txt](../ci/requirements-ci.txt) locks: as modules of `$PYTHON` where it holds them, as in every hosted job, else through uv on a local run.
    - Browser checks: `ci/requirements-browser.txt` installs `playwright==1.64.0` for
      headless validation of rendered explorer artifacts.
 
@@ -248,6 +248,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | --- | --- | --- |
 | [requirements.txt](../requirements.txt) | Primary runtime dependencies (Qiskit 2.6.2, Aer 0.18.2, runtime 0.51.0, FLINT, SymPy, SciPy, NumPy, astropy) | `sh ci/pr_checks.sh tests` |
 | [ci/requirements-ci.txt](../ci/requirements-ci.txt) | CI gate tools, testing plugins, Quandela adapters, CVXPY/Clarabel solvers, MCP | `sh ci/pr_checks.sh lint\|types\|tests` |
+| [ci/requirements-ci.in](../ci/requirements-ci.in) | The minimum version of each line of the lock above, and the reason of each exact one | `"$PYTHON" ci/pins.py lock`, in the lint lane |
 | [notes/gq-max.lock.txt](notes/gq-max.lock.txt) | The exploratory `gq-max` environment, unpinned in use and frozen as a record of what it holds | none; no gate reads it |
 | [ci/requirements-browser.txt](../ci/requirements-browser.txt) | Headless Playwright browser automation for measured explorer verification | `scripts/validate_measured_explorer.py` |
 | [ci/requirements-replay.txt](../ci/requirements-replay.txt) | Pinned Qiskit 2.5.2 compiler stack for bit-for-bit historical replay | `ci/run_gates.py --replay-python` |
