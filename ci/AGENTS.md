@@ -75,8 +75,7 @@ entries that reproduce a retained record byte for byte (the `ci/replay_check.py`
 ledgers, the source-registry and reading-copy checks against the
 gororoba-documents repositories, the research scripts' `--self-test` runs, the
 pytest wrappers that batch them (`core-self-test-NN`, `core-record-check-NN`)
-and the behavioral suite with its audit tests (`core-615`), less the tests that
-`core-runner-image-tests` runs inside the runner image.
+and the behavioral suite (`core-615`, `core-runner-image-tests`).
 [ci/manifest.py](manifest.py) is the only reader of the file; a claim of
 the research registry cites a gate by its id. No workflow runs
 ci/gates.json. Run it after a numpy, qiskit, Singular or interpreter pin
