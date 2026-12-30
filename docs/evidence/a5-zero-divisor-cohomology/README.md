@@ -123,3 +123,5 @@ The tables are rational. The section on 2-torsion gives the integral groups of S
 
 The [Gram predictions](gram-predictions.md) extend these checks to a section of W8.
 The [proof and local zeta factors](gram.md) include the extension checks.
+
+The [plane predictions](plane-predictions.md) concern a separate genus-one section.
