@@ -69,6 +69,7 @@ NINE, REACH = (-19.0, -11.0), 5.0
 # The weight test: the equal-weight shared variance over the GLS one, per bin of the window.
 MAKE, KEEP, ALIKE = 0.25, 0.5, 0.5
 SCANS = ("01", "02", "03")
+QUIET_BINS = len(BASE)
 
 
 def require(condition: bool, message: str) -> None:
@@ -324,6 +325,16 @@ def weigh(far: Path, second: Path) -> dict[str, Any]:
             record = {split: weight_split(data["fits"][s]) for s, split in enumerate(SPLITS)}
         found = {record[split]["verdict"] for split in SPLITS}
         out["fields"][name] = {**record, "verdict": found.pop() if len(found) == 1 else "undecided"}
+    # Exploratory: field 2 without the offsets beside its two bright stars.
+    with np.load(second) as data:
+        away = (OFFSETS < NINE[0] - REACH) | (OFFSETS > NINE[1] + REACH)
+        out["f02_away_from_the_two_stars"] = {
+            split: weight_split(data["fits"][s][:, away]) for s, split in enumerate(SPLITS)
+        }
+    # The control of the rerun: its GLS path amplitudes and variances against those measure retained.
+    with np.load(far) as data, np.load(far.parent / "halves-far1.npz") as before:
+        retained = before["fits"][:, :, :, READS.index("path"), : len(WINDOW)]
+        out["far1_largest_difference_from_halves"] = number(float(np.nanmax(np.abs(data["fits"][..., :2] - retained))))
     for field in SCANS:
         out["full_bin_scans"][field] = scan_ratio(HERE / "strap-or-scatter" / f"scan-{field}.npz")
     found = {v["verdict"] for v in out["fields"].values()}
@@ -390,18 +401,19 @@ def exploratory(fits: np.ndarray, level: np.ndarray, counts: np.ndarray) -> dict
             "error": number(jackknife(far, int(kept.size))),
         }
         # Hypothesis 2: the constant term is -b times the level of the background samples, here the baseline median.
-        path = np.stack([pattern(amplitude[half][kept][:, READS.index("path")][:, live]) for half in range(2)])
         used = level[s][:, live]
         design = [np.stack([np.ones(used.shape[1]), used[h]], axis=1) for h in range(2)]
-        a, b = zip(*(np.linalg.lstsq(design[h], path[h].T, rcond=None)[0] for h in range(2)), strict=True)
         ground = np.median(used[:, width:], axis=1)
-        record["constant_term"] = {
-            "baseline_level": [number(v) for v in ground],
-            "shared_a": number(shared(a[0], a[1])[0]),
-            "shared_a_plus_b_times_the_baseline_level": number(
-                shared(a[0] + b[0] * ground[0], a[1] + b[1] * ground[1])[0]
-            ),
-        }
+        record["constant_term"] = {"baseline_level": [number(v) for v in ground]}
+        for name, read in zip(("path", "parked"), pair, strict=True):
+            p = np.stack([pattern(amplitude[half][kept][:, read][:, live]) for half in range(2)])
+            a, b = zip(*(np.linalg.lstsq(design[h], p[h].T, rcond=None)[0] for h in range(2)), strict=True)
+            record["constant_term"][name] = {
+                "shared_a": number(shared(a[0], a[1])[0]),
+                "shared_a_plus_b_times_the_baseline_level": number(
+                    shared(a[0] + b[0] * ground[0], a[1] + b[1] * ground[1])[0]
+                ),
+            }
         # Hypothesis 3: the noise of a half against the level over its cadences, over the window bins.
         rows = registered[split]["bins"]
         noise = [rows[str(k)]["noise_of_a_half"] for k in WINDOW]
@@ -719,10 +731,18 @@ def mutant(kind: str) -> dict[str, Any]:
     """window_fit of a made-up shared pattern: "level" follows it, "step" is constant and "ramp" rises as it falls."""
     rng = np.random.default_rng([SEED, 200])
     bright = 1000 * np.exp(-np.arange(len(WINDOW)) / 6.0) + 10
-    shape = {"level": bright, "step": np.full(bright.shape, 500.0), "ramp": bright.max() - bright}[kind]
+    shape = {
+        "level": bright,
+        "step": np.full(bright.shape, 500.0),
+        "ramp": 500.0 * np.arange(1, len(WINDOW) + 1) / len(WINDOW),
+    }[kind]
     common = np.outer(rng.standard_normal(84), shape / 100)
     first, second = common + 0.05 * rng.standard_normal((2, *common.shape))
-    return window_fit(first, second, np.stack([bright, bright]))
+    # The registered fit sees 30 quiet bins beside the window, at the level of the baseline and with no pattern.
+    quiet = np.zeros((84, QUIET_BINS))
+    whole = np.stack([np.r_[bright + 220, np.full(QUIET_BINS, 230.0)]] * 2)
+    wide = level_fit(np.hstack([first, quiet]), np.hstack([second, quiet]), whole, len(WINDOW))
+    return {**window_fit(first, second, np.stack([bright, bright])), "registered_fit": wide}
 
 
 def shared_background() -> float:
@@ -760,6 +780,9 @@ def self_test() -> None:
     require(got["level"][name] >= 0.9 and got["level"][share] >= 0.1, f"a pattern times the level: {got['level']}")
     require(got["step"][share] <= 0.05, f"a constant step is not left by a constant: {got['step']}")
     require(got["ramp"][name] <= -0.9, f"a rising ramp correlates with the level: {got['ramp']}")
+    wide = {kind: got[kind]["registered_fit"] for kind in got}
+    require(wide["step"]["verdict"] == "follows the level", f"the registered fit of a step: {wide['step']}")
+    require(wide["ramp"]["level_share"] >= FOLLOWS, f"the registered fit of a ramp: {wide['ramp']}")
 
     # The weight test: a column pattern scatters the tracks through uneven weights alone; a pixel pattern survives.
     for split, record in weight_study("strap").items():

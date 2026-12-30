@@ -58,9 +58,14 @@ the far field and on field 2 ([weights.json](after-gap-frame-halves/weights.json
 Both fields and splits read "the weights do not", as predicted. No bin of either field has a ratio at or under 0.25.
 The GLS amplitudes of the far field's rerun equal the committed ones exactly.
 
-The read square is not on the host that ran the test, so it has no halves at equal weights. Its retained full-bin scan
-gives a median ratio of squared scatter, equal over GLS, of 0.94, with 9 bins of 10 at 0.5 or more; fields 2 and 3 give
-0.85 and 1.9, with 10 of 10. These scans mix the shared part with half the noise and are no part of the verdict.
+The errors of the pooled ratio of field 2 are as large as the excess over 1, so its verdict rests on the bins, the
+lowest at 0.62. Without the 17 offsets -24 to -6, beside its two bright stars, it reads the same, with a pooled ratio of
+2.5 +- 1.0 and no bin under 1.1 (exploratory).
+
+The read square is not on the host that ran the test, so it has no equal-weight amplitudes. The retained full-bin scans
+of fields 1, 2 and 3 give median ratios of squared scatter, equal over GLS, of 0.94, 0.85 and 1.9, with 9, 10 and 10
+bins of 10 at 0.5 or more. These scans mix the shared part with half the noise and are no part of the verdict. The run
+took 2026-12-30T22:02:26Z to 22:37:41Z for the far field and to 22:54:16Z for field 2.
 
 ## What this says of the cause
 
@@ -70,7 +75,7 @@ gives a median ratio of squared scatter, equal over GLS, of 0.94, with 9 bins of
   cause.
 - **Excluded:** the uneven pixel weights as the main source of the scatter, on the far field and field 2. A column
   pattern or a smooth background that scatters the tracks through those weights alone is therefore not the main cause
-  there. The read square has the full-bin reading only.
+  there. The read square is not tested.
 - **Left open:** a response error of the pixels, a residual of the star model that grows with the level, and a background
   shape at the scale of a pixel. All three are fixed to the pixels and follow the level. The synthetic field of the
   predictions shows that the star model alone can leave such a pattern, with a pooled share of 0.35. The test does not
@@ -82,25 +87,29 @@ gives a median ratio of squared scatter, equal over GLS, of 0.94, with 9 bins of
 ## Added after the first review, exploratory
 
 [window.json](after-gap-frame-halves/window.json) replays from the two retained halves. The registered fit spans bins 0
-to 9 and 20 to 49, and the 30 quiet bins anchor its constant, so it also reads "follows the level" for a pattern that is
-constant after the gap or rises as the level falls. On bins 0 to 9 alone, parked, over both squares and splits:
+to 9 and 20 to 49, and the 30 quiet bins anchor its constant, so it also reads "follows the level" for a made-up pattern
+that is constant over bins 0 to 9 and absent after. A linear rise over those bins reads a level share of 0.98 there, and
+"neither" for its residual. On bins 0 to 9 alone, parked, over both squares and splits:
 
 - the fit reads a level share of 0.86 to 0.92 and leaves 0.07 to 0.14 of the shared variance;
 - a constant alone leaves 0.20 to 0.32;
 - the square root of the shared variance of a bin correlates with its level at 0.93 to 0.96.
 
-The self-test holds a constant step, which a constant alone leaves nothing of, and a rising ramp, whose correlation is
--1.00.
+A made-up pattern that follows the level leaves 0.18 under a constant alone. The self-test holds a constant step, which
+a constant alone leaves nothing of, and a rising ramp, whose correlation is -0.98. On the path, bins 0 to 9 alone read
+"both terms" on both squares and splits, with a level share of 0.67 to 0.68 and 0.49 to 0.67 left by a constant.
 
 Two readings of the retained arrays have no test yet:
 
-- The constant term of the level fit is mostly -b times the level of the background bins: adding b times the baseline
-  median of the level lowers its shared variance from 12 to 14 down to 0.4 to 0.5 on the read square and from 3 to 4
-  down to 0.2 on the far field. A fit over another gap with a different background level that leaves a shared constant
-  of a comparable size would refute it.
+- The constant term of the level fit is mostly -b times the level of the background bins. Adding b times the baseline
+  median of the level lowers its shared variance, parked, from 11.8 to 12.3 down to 0.2 on the read square and from 3.9
+  to 4.3 down to 0.1 on the far field; on the path from 12.4 to 13.7 down to 0.4 to 0.5 and from 3.0 to 3.5 down to
+  0.2. A fit over another gap with a different background level that leaves a shared constant of a comparable size would
+  refute it.
 - The noise of a half over bins 0 to 9 follows the level over the cadences of a half, at a correlation of 0.88 to 0.97.
   The reading that it is photon noise is refuted if it exceeds the photon variance of the patch amplitude, not computed
-  here, twice over.
+  here, twice over. In bins 20 to 49 the interleaved split shares 0.07 more than the time split, on both squares; drift
+  inside a bin would do that, and it is refuted if random half splits keep the difference from the time split.
 
 Scaling each bin's error by the offset tracks lowers the weight of the pattern and subtracts nothing. The shared part is
 what a subtraction could remove: at most 0.89 to 0.95 of the variance of a half in this window.

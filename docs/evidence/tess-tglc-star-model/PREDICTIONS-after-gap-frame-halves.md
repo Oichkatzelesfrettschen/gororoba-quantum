@@ -183,5 +183,11 @@ their spread. No halves of field 2 exist. The retained scatter over formal error
 ratio of 0.001 and "make" on both splits; a fixed pattern of pixels reads 4.3 and 4.4 and "do not". Both are in the
 self-test.
 
-A correction under "Known before": the raw level of bins 20 to 49 is 213 to 244 e/s on the two squares, as the retained
-halves read it, not about 22 in bin 20. The estimate of photon noise at those bins rests on the wrong level.
+## Notes added after the weight test ran, 2026-12-30T23:07Z
+
+- The addition above calls `scan-01.npz` the read square. It is field 1; the read square lies 160 rows above it
+  ([strap or scatter predictions](PREDICTIONS-strap-or-scatter.md)) and has no equal-weight amplitude on this host. The
+  three scans are fields 1 to 3, and the registered scan prediction stands for them.
+- "Known before" gives the raw level as about 1,000 e/s in bin 0 and 22 in bin 20. Those are levels above the temporal
+  background, as the column profiles of the strap study read them. The retained halves hold the whole median flux, 1,268
+  and 244 e/s on the read square. The two differ in their zero point.

@@ -1,4 +1,121 @@
 {
+ "f02_away_from_the_two_stars": {
+  "interleaved": {
+   "bins": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "correlation_of_the_two_patterns": 0.9184,
+   "pooled_ratio": 2.523,
+   "pooled_ratio_error": 1.006,
+   "pooled_share_equal": 0.9992,
+   "pooled_share_gls": 0.977,
+   "ratio": [
+    2.45,
+    3.405,
+    2.948,
+    1.139,
+    2.078,
+    2.724,
+    2.237,
+    1.394,
+    1.876,
+    2.769
+   ],
+   "shared_equal": [
+    5431.0,
+    7938.0,
+    4736.0,
+    1709.0,
+    1345.0,
+    815.3,
+    351.2,
+    233.4,
+    147.9,
+    105.1
+   ],
+   "shared_gls": [
+    2217.0,
+    2331.0,
+    1607.0,
+    1501.0,
+    647.0,
+    299.3,
+    157.0,
+    167.4,
+    78.85,
+    37.96
+   ],
+   "tracks": 67,
+   "verdict": "the weights do not"
+  },
+  "time": {
+   "bins": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "correlation_of_the_two_patterns": 0.9469,
+   "pooled_ratio": 2.512,
+   "pooled_ratio_error": 0.9542,
+   "pooled_share_equal": 0.9947,
+   "pooled_share_gls": 0.9716,
+   "ratio": [
+    2.555,
+    3.432,
+    2.551,
+    1.351,
+    1.74,
+    2.322,
+    2.127,
+    1.61,
+    2.807,
+    2.515
+   ],
+   "shared_equal": [
+    5412.0,
+    7929.0,
+    4711.0,
+    1679.0,
+    1357.0,
+    806.1,
+    359.9,
+    238.3,
+    147.2,
+    98.46
+   ],
+   "shared_gls": [
+    2118.0,
+    2310.0,
+    1847.0,
+    1243.0,
+    779.9,
+    347.2,
+    169.2,
+    148.0,
+    52.44,
+    39.14
+   ],
+   "tracks": 67,
+   "verdict": "the weights do not"
+  }
+ },
+ "far1_largest_difference_from_halves": 0.0,
  "fields": {
   "f02": {
    "interleaved": {
