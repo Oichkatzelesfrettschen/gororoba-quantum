@@ -277,3 +277,16 @@ source, sector, camera, CCD or detector column and stop if folds overlap.
 Run the frozen comparisons on independent blank cutouts, inverted signs and
 contaminated controls. The present single-period statistic cannot validate
 a multi-period search. Repeat its entire selection on nulls before catalog use.
+
+## Follow-up predictions for contaminated controls
+
+Before running this extension, retain the original three-pixel result above.
+Use the same calibration and test row ranges and phase bank, with five independent
+comparison errors plus a shared component and one target. Subtract the mean or
+median of the five comparison phase scores. Calibrate each maximum on clean nulls
+at 205/4096 and freeze. With one comparison seeing the full dip, predict higher
+unweighted test recovery for the median than the mean. Omitting that comparison
+by oracle label should improve on the full mean. Report all five omissions,
+including the wrong ones. If all comparisons see the full dip, both contrasts
+must equal their null values within 1e-9 and lose all discrimination. A tie in
+either superiority test fails. These are synthetic tests after the first study.
