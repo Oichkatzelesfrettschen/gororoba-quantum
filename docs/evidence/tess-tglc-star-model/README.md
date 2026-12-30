@@ -5,6 +5,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
 The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+The [sky transfer controls](sky-transfer/RESULT.md) test signed searches, frame registration and catalog screening.
 The [median covariance trial](survey-response/median-covariance/README.md) holds the reduction fixed and tests frozen cutoffs on sector 111.
 
 ## Provenance
@@ -492,6 +493,13 @@ its one sector.
 share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a pixel.
 [Fresh field results](post-gap-fresh-fields-results.md): the first field, 160 rows from the read square on the same
 columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
+
+[Strap or scatter predictions](PREDICTIONS-strap-or-scatter.md) fix a scan of that bias across the columns of one
+square, a field 52 columns from every listed column and three remedies with a planted source, before
+[strap_or_scatter.py](strap_or_scatter.py) reads a pixel. [Strap or scatter results](strap-or-scatter-results.md): the
+strap columns give the bias one signed profile on three strap groups and none 52 columns away, and the
+offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
+1.32 without it; a common sign below every strap group is refuted by field 2.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
