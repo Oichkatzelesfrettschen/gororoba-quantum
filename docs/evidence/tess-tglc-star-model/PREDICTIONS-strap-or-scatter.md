@@ -120,7 +120,7 @@ is added for the unread field:
 |---|---|---|
 | RM-3 | the offset median falls under 3 in magnitude, the offset scatter is half or less of the one under "columns", and the source keeps 0.9 or more of its S/N | any clause |
 
-## Addition for another strap group, before fields 1 and 2 are read
+## Addition for another strap group, 2026-12-29T21:42Z, before fields 1 and 2 are read
 
 Each listed field puts its track 5.15 columns below another listed M2 group; field 2 lies below columns 845 to 854. Its
 screen therefore asks the question that SS-1 to SS-5 leave open.

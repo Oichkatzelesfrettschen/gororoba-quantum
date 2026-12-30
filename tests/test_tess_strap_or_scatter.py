@@ -19,11 +19,12 @@ RECORDS = FOLDER / "strap-or-scatter"
 
 @pytest.fixture(scope="module")
 def study() -> ModuleType:
-    sys.path.insert(0, str(FOLDER))
+    # The script puts its own folder on the path for its sibling modules.
     spec = importlib.util.spec_from_file_location("strap_or_scatter", FOLDER / "strap_or_scatter.py")
     if spec is None or spec.loader is None:
         raise ImportError("strap_or_scatter.py")
     module = importlib.util.module_from_spec(spec)
+    sys.modules["strap_or_scatter"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -245,12 +246,34 @@ def test_structure_repeats_from_bin_to_bin_and_noise_does_not(study: ModuleType)
     equal((abs(noise["after_the_gap"]["1"]) < 0.3, structure["quiet"] == noise["quiet"]), (True, True))
 
 
+def test_bins_are_compared_by_their_distance_where_every_track_has_a_fit(study: ModuleType) -> None:
+    turning = np.sin(2 * np.pi * np.arange(84)[:, None] * 5 / 84 + np.arange(12) / 2)
+    got = study.repeats(turning, 0, 12)
+    equal((got["1"] > 0.8, 0.4 < got["2"] < 0.7, got["4"] < -0.3), (True, True, True))
+    gap = np.repeat(np.arange(84.0)[:, None], 3, axis=1)
+    gap[:40, 1] = np.nan
+    equal(study.repeats(gap, 0, 3), {"1": None, "2": 1.0, "4": None, "8": None})
+
+
 @pytest.mark.parametrize("bins", [slice(60, 61), np.r_[0:60, 70:120]], ids=["a bin after the gap", "every other bin"])
 def test_a_missing_ratio_gives_no_verdict(study: ModuleType, bins: Any) -> None:
     tables, time = noisy(20.0)
     tables[:, :, :, bins, 0] = np.nan
     with pytest.raises(ValueError, match="has no ratio"):
         study.track_windows(tables, time)
+
+
+@pytest.mark.parametrize(
+    ("inside", "outside", "verdict"),
+    [(3.0, 1.0, "holds"), (2.99, 1.0, "fails"), (3.0, 0.9, "holds"), (3.0, 1.1, "holds"), (3.0, 1.11, "fails")],
+)
+def test_the_bounds_of_the_ratio_belong_to_the_prediction(
+    study: ModuleType, monkeypatch: pytest.MonkeyPatch, inside: float, outside: float, verdict: str
+) -> None:
+    tables, time = noisy(1.0)
+    ratios = np.r_[np.full(60, outside), np.full(10, inside), np.full(50, outside)]
+    monkeypatch.setattr(study, "error_ratios", lambda offsets, least=1.0: ratios)
+    equal(study.track_windows(tables, time)["SS-8"], verdict)
 
 
 def test_scaling_leaves_a_bias_that_all_tracks_share(study: ModuleType) -> None:

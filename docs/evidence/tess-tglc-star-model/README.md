@@ -497,9 +497,8 @@ columns, has an offset median of -17.02, and the ten bins after the orbit gap ho
 [Strap or scatter predictions](PREDICTIONS-strap-or-scatter.md) fix a scan of that bias across the columns of one
 square, a field 52 columns from every listed column and three remedies with a planted source, before
 [strap_or_scatter.py](strap_or_scatter.py) reads a pixel. [Strap or scatter results](strap-or-scatter-results.md): the
-strap columns give the bias one signed profile on three strap groups and none 52 columns away, and structure on the rows,
-which repeats from bin to bin and stands 3 to 85 times above the formal error after the gap, gives the offsets their
-scatter. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
+strap columns give the bias one signed profile on three strap groups and none 52 columns away, and the
+offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
 1.32 without it; a common sign below every strap group is refuted by field 2.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).

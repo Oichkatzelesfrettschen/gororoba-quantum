@@ -418,7 +418,7 @@ def far_verdict(tables: np.ndarray, time: np.ndarray, profile: dict[str, Any]) -
 def repeats(ratios: np.ndarray, first: int, last: int) -> dict[str, float | None]:
     """Median rank correlation over the offset tracks between two bins of [first, last), by bins apart.
 
-    Independent noise draws a new pattern over the tracks in each bin; structure on the detector or the sky repeats one.
+    Bins some places apart share detector pixels, so the bins of low background give the baseline, which is not zero.
     """
     ranks = np.argsort(np.argsort(ratios, axis=0), axis=0).astype(float)
     whole = np.isfinite(ratios).all(axis=0)
