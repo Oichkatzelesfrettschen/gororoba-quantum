@@ -161,3 +161,110 @@ correlation 0.001. Show common phase, half transfer, reverse and zero effects. R
 under independent rows with correlation 0, 0.0001 and 0.001. Require independent evidence of
 adequate power including drift before spending. A prospective resolution of the earlier physical
 effect requires its own experiment because neither the load nor the comparison is the same.
+
+## Focused result and reproducible handoff
+
+The [focused manifest](kingston-focus.json) references the original rows by zero-based index.
+Its [offline checker](../../../scripts/kingston_focus_box.py) regenerates the original ISA hashes
+from the retained calibration, checks both manifests, and recomputes the allocation and power table.
+
+```sh
+python3 scripts/kingston_focus_box.py --check
+python3 -m pytest -q tests/scripts/test_kingston_focus_box.py tests/scripts/test_kingston_signed_box.py
+```
+
+| Primary shots per row | All shots | Nominal seconds | Stress seconds | Independent SE bound |
+| ---: | ---: | ---: | ---: | ---: |
+| 256 | 18432 | 7.05145 | 9.75145 | 0.06250 |
+| 4096 | 79872 | 22.91501 | 25.61501 | 0.01563 |
+| 5120 | 96256 | 27.14530 | 29.84530 | 0.01398 |
+| 6144 | 112640 | 31.37558 | 34.07558 | 0.01276 |
+
+Choose **5120** on this grid only. For the same near-zero Y means the primary weights have
+equal magnitude and shot costs nearly coincide, so equal allocation minimizes the equal-cost
+worst-case variance by convexity. The design reserves 14336 shots for control vetoes. Moving
+from 4096 to 5120 costs 4.23028 more modeled seconds for a marginal Gaussian power improvement
+from 88.16 to 96.37 percent at the one-sided physical injection below. This assumes one job,
+no extra initialization beyond the reset proxies and no additional server transformations.
+The nominal and stress standard-QPU scenarios are 0.452422 and 0.497422 RU. Stress leaves
+only 0.15470 s of headroom. Neither scenario certifies available balance or a billing cap.
+
+For each pass and mapping take X and Y as half the difference of plus and minus expectations.
+Define delta as waited Y minus prompt Y, D as the pass average of delta151 minus delta138,
+and common as the within-pass mean of the two deltas. Compute the phase veto by replacing Y
+with atan2(Y,X) in D. This suppresses pure gain changes in the simple readout model. The signs
+of the two pass effects must agree, with absolute difference at most 0.083853. The absolute
+primary cutoff is 0.055902, rounded here only. Opposite means a negative effect passes the same
+screen. Invalid means failed controls or drift. Unresolved includes insufficient phase evidence.
+
+### Conditional power and why the case stays offline
+
+For each primary row, the variance of the mean of ±1 outcomes is bounded by
+(1 + (N−1)rho)/N for exchangeable within-row correlation rho. Sixteen independent rows with
+weights of magnitude 1/4 give the same bound on D. The table uses the normal tails outside
+four such standard errors. These are approximations for the primary threshold alone.
+Pass agreement, drift, X, null, shift and phase checks can only reduce acceptance.
+A four-SE rule by itself is not a distribution-free false-positive guarantee.
+
+| Within-row rho | SE | Fixed-cutoff null tail | Power with adjusted cutoff at +0.082 on 151 |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.01398 | 0.000063 | 0.9637 |
+| 0.0001 | 0.01718 | 0.001142 | 0.7621 |
+| 0.001 | 0.03457 | 0.105870 | 0.0487 |
+
+With retained gains the signed signals are 0.08099 for 151 alone, −0.07775 for 138 alone
+and 0.00324 for equal rotations. Equal rotations yield common about 0.07937 and zero phase
+difference. Half transfer on 151 gives only 13.57 percent marginal power even at independence.
+The fixed cutoff must never be interpreted as adjusted for unknown correlations. Achieving
+85 percent marginal power at full transfer requires rho roughly below 0.0000633 by the same
+normal approximation, from 0.08099/SE ≥ 4 + inverse_normal(0.85). Cross-row covariance can
+invalidate even that calculation. Two passes cannot estimate a general drift covariance.
+
+A retrospective diagnostic uses the [original record](../../../results/live/2026-12-30T021736.623400Z/record.json),
+replica zero, bit zero of the 151-centered star. These are all eight X and Y rows at seven CZs
+with both neighbor states and either no gap or a final 310 dt wait. The variance of 32 consecutive
+128-shot block counts divided by the finite-population permutation expectation ranges from
+0.728 to 1.471. Absolute half-to-half changes in raw expectation reach 0.03125. These summaries
+describe stored order. They do not establish chronological execution, estimate a shared random
+offset across a whole PUB or bound rho for this design. Reproduce from a full checkout:
+
+```python
+import json, statistics
+from pathlib import Path
+root = Path("results/live/2026-12-30T021736.623400Z/raw/dcq6jkqqamls73fnjm30/")
+for i in (6, 11, 33, 57, 78, 91, 98, 113):
+    pub = json.loads((root / f"pub_{i:02}.json").read_bytes())
+    bits = [int(b[-1]) for b in pub["registers"]["g0_r0_c"]["bitstrings"]]
+    if len(bits) != 4096 or pub["pub_index"] != i:
+        raise ValueError(i)
+    counts = [sum(bits[j:j+128]) for j in range(0,4096,128)]
+    print(i, round(statistics.variance(counts)/(128*statistics.variance(bits)),3),
+          round(2*(sum(bits[:2048])-sum(bits[2048:]))/2048,4))
+```
+
+**Decision: defer hardware.** The transfer assumption and the required covariance bound are
+unverified. The original 0.082 ± 0.023 rad is a seven-CZ last-wait estimate with neighbor zero,
+not a differential two-CZ prediction. The primary planted vectors coincide up to sign, so their
+response tests the loading circuit and phase reference. The Pi Mensae controls check signs and
+coarse discrimination only. No inference here concerns a particular lens, planet or survey yield.
+
+### Adapter contract for a future owner review
+
+1. Input is the exact design SHA-256 e84df5c8937e2e8e41c7fda4cb80fe28405980ddbbb9d6cadd00c5a06e1dd7ce
+   and its bound archive. Rebuild each indexed circuit, using selector first and the opposite wire
+   second, one classical bit and its listed per-PUB shots. Preserve the two CZs, all delays, signed
+   rotations and pass IDs. Do not optimize away repeated loads. Reject split jobs, changed order,
+   implicit equal shots, unverified initialization or added twirling or decoupling.
+2. A future live adapter must bind a fresh backend identity, Target digest, sampling options,
+   actual compiled bytes, independent run nonce, expiry, quota, independent power evidence and
+   operator approval through the existing comparison path. Refuse stale, missing or different
+   inputs. Historical calibration never drives submission. Reject if a hard cost cap cannot be
+   enforced. No provider command exists here. No Open Plan server dry run is assumed.
+3. Preserve raw bitstrings and receipt metadata per PUB. Check original provider job identity,
+   exact labels, execution blocks, timestamps and count totals before deriving a zero count.
+   The synthetic-only interface takes an independent expected nonce and a dictionary with
+   offline_token, design and counts. Each counts entry is [token, shots, zeros]. The token is
+   binding([nonce, design, ordinal, archive_index, shots, isa_sha256]) using the script's encoder.
+   Ordinals start at zero. These checks detect fixture swaps and stale nonces, not intentional
+   forgery or provider provenance. [Tests](../../../tests/scripts/test_kingston_focus_box.py)
+   exercise sign, gain, null, drift and receipt failures. No receipt authorizes spending.
