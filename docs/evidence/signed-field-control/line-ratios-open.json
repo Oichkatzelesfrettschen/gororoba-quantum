@@ -1,0 +1,1074 @@
+{
+ "counts": {
+  "against_the_stars": {
+   "not both": 2,
+   "too few beams": 33
+  },
+  "galaxy_wide": {
+   "does not rise": 22,
+   "rises": 7,
+   "too few beams": 6
+  }
+ },
+ "galaxies": [
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060337037680448,
+     17.3684291126939
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 32.30104194738805,
+   "diagram": {
+    "between": 0.03871829105473965,
+    "beyond_starburst": 0.0,
+    "spaxels": 749,
+    "star_forming": 0.9612817089452603
+   },
+   "galaxy_wide": {
+    "beams": 32.30104194738805,
+    "reading": "does not rise",
+    "rho": 0.05745773885294128,
+    "z": 0.3113641977568218
+   },
+   "halpha_spaxels": 1408,
+   "median_halpha_ew": 12.864312171936035,
+   "median_log_nii_ha": -0.5705380417320102,
+   "median_width_kms": 25.938231141487332,
+   "median_width_over_stars": 0.5217728653774368,
+   "plateifu": "10001-12702",
+   "used_spaxels": 915
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     1.0590505694350356,
+     33.43069630849929
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 47.057146968563416,
+   "diagram": {
+    "between": 0.0379746835443038,
+    "beyond_starburst": 0.0,
+    "spaxels": 1264,
+    "star_forming": 0.9620253164556962
+   },
+   "galaxy_wide": {
+    "beams": 47.057146968563416,
+    "reading": "does not rise",
+    "rho": 0.17028372339583164,
+    "z": 1.1413864288994722
+   },
+   "halpha_spaxels": 1476,
+   "median_halpha_ew": 25.993432998657227,
+   "median_log_nii_ha": -0.5247646075858801,
+   "median_width_kms": 31.38544832219518,
+   "median_width_over_stars": 0.5273979113067839,
+   "plateifu": "10001-12705",
+   "used_spaxels": 1333
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.14120674473180142,
+     6.495510257662866
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 9.707963700311348,
+   "diagram": {
+    "between": 0.9253731343283582,
+    "beyond_starburst": 0.014925373134328358,
+    "spaxels": 134,
+    "star_forming": 0.05970149253731343
+   },
+   "galaxy_wide": {
+    "beams": 9.707963700311348,
+    "reading": "does not rise",
+    "rho": 0.2947090237138249,
+    "z": 0.7866149031873934
+   },
+   "halpha_spaxels": 286,
+   "median_halpha_ew": 9.039323806762695,
+   "median_log_nii_ha": -0.20992401630804983,
+   "median_width_kms": 64.35923933783508,
+   "median_width_over_stars": 0.7129383682755983,
+   "plateifu": "10001-1901",
+   "used_spaxels": 275
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.035301684611423204,
+     10.449298644981269
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 15.850456390529018,
+   "diagram": {
+    "between": 0.34606741573033706,
+    "beyond_starburst": 0.0022471910112359553,
+    "spaxels": 445,
+    "star_forming": 0.651685393258427
+   },
+   "galaxy_wide": {
+    "beams": 15.850456390529018,
+    "reading": "rises",
+    "rho": 0.7775755163554512,
+    "z": 3.725307917871501
+   },
+   "halpha_spaxels": 458,
+   "median_halpha_ew": 26.11032485961914,
+   "median_log_nii_ha": -0.5240916736340846,
+   "median_width_kms": 38.542043377397455,
+   "median_width_over_stars": 0.6189357700553519,
+   "plateifu": "10001-3703",
+   "used_spaxels": 449
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     39.71439697662407
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 42.46792850033667,
+   "diagram": {
+    "between": 0.606845513413506,
+    "beyond_starburst": 0.1147086031452359,
+    "spaxels": 1081,
+    "star_forming": 0.2784458834412581
+   },
+   "galaxy_wide": {
+    "beams": 42.46792850033667,
+    "reading": "rises",
+    "rho": 0.6539760881311096,
+    "z": 4.914147383303106
+   },
+   "halpha_spaxels": 1213,
+   "median_halpha_ew": 11.201857566833496,
+   "median_log_nii_ha": -0.2854983007826195,
+   "median_width_kms": 39.82053748043407,
+   "median_width_over_stars": 0.47357708366944773,
+   "plateifu": "10001-6102",
+   "used_spaxels": 1203
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     5.789476724291453,
+     6.636717220529227
+    ],
+    "halpha_ew": {
+     "area": 0.5361637259989621,
+     "medians": [
+      1.0654310584068298,
+      0.9779159426689148
+     ],
+     "z": 0.21192571046204595
+    },
+    "halpha_snr": {
+     "area": 0.25132978723404253,
+     "medians": [
+      5.183894473228874,
+      9.278793515175762
+     ],
+     "z": -1.4572506027914855
+    },
+    "log_nii_ha": {
+     "area": 0.38070835495589,
+     "medians": [
+      0.02030955810890995,
+      0.0815798870122576
+     ],
+     "z": -0.699069742672112
+    },
+    "reading": "not both",
+    "width_kms": {
+     "area": 0.279547223663726,
+     "medians": [
+      109.09131018222513,
+      188.46561912005205
+     ],
+     "z": -1.2918915282605619
+    }
+   },
+   "beams": 12.42619394482068,
+   "diagram": {
+    "between": 0.08092485549132948,
+    "beyond_starburst": 0.9132947976878613,
+    "spaxels": 173,
+    "star_forming": 0.005780346820809248
+   },
+   "galaxy_wide": {
+    "beams": 12.42619394482068,
+    "reading": "does not rise",
+    "rho": -0.41342546204017866,
+    "z": -1.3500817161703793
+   },
+   "halpha_spaxels": 411,
+   "median_halpha_ew": 1.022965431213379,
+   "median_log_nii_ha": 0.054354068253436166,
+   "median_width_kms": 152.9434647026289,
+   "median_width_over_stars": 0.6653874119684773,
+   "plateifu": "10001-6104",
+   "used_spaxels": 352
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     22.13415669591933
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 28.80617522148353,
+   "diagram": {
+    "between": 0.03062583222370173,
+    "beyond_starburst": 0.0,
+    "spaxels": 751,
+    "star_forming": 0.9693741677762983
+   },
+   "galaxy_wide": {
+    "beams": 28.80617522148353,
+    "reading": "does not rise",
+    "rho": 0.3502555427233583,
+    "z": 1.8579257122880677
+   },
+   "halpha_spaxels": 1022,
+   "median_halpha_ew": 23.344276428222656,
+   "median_log_nii_ha": -0.6026488035332066,
+   "median_width_kms": 28.428483368451765,
+   "median_width_over_stars": 0.5176593736505275,
+   "plateifu": "10001-9101",
+   "used_spaxels": 816
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8825421945030976,
+     9.072533759491842
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 10.519902958476923,
+   "diagram": {
+    "between": 0.09740259740259741,
+    "beyond_starburst": 0.9025974025974026,
+    "spaxels": 154,
+    "star_forming": 0.0
+   },
+   "galaxy_wide": {
+    "beams": 10.519902958476923,
+    "reading": "does not rise",
+    "rho": -0.46015846775374025,
+    "z": -1.3643002070845534
+   },
+   "halpha_spaxels": 389,
+   "median_halpha_ew": 1.1383417844772339,
+   "median_log_nii_ha": 0.06632742852999471,
+   "median_width_kms": 120.54221897824343,
+   "median_width_over_stars": 0.673899520479564,
+   "plateifu": "10001-9102",
+   "used_spaxels": 298
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8825427830708152,
+     0.529525669842489
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 1.4120684529133043,
+   "diagram": {
+    "between": 0.8181818181818182,
+    "beyond_starburst": 0.09090909090909091,
+    "spaxels": 11,
+    "star_forming": 0.09090909090909091
+   },
+   "galaxy_wide": {
+    "beams": 1.4120684529133043,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 87,
+   "median_halpha_ew": 1.2364266514778137,
+   "median_log_nii_ha": -0.3743096944247542,
+   "median_width_kms": 41.00637464859069,
+   "median_width_over_stars": 0.17865145163799218,
+   "plateifu": "10213-12701",
+   "used_spaxels": 40
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.31771541165715805,
+     18.25098531408341
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 20.51029490808987,
+   "diagram": {
+    "between": 0.005405405405405406,
+    "beyond_starburst": 0.0,
+    "spaxels": 555,
+    "star_forming": 0.9945945945945946
+   },
+   "galaxy_wide": {
+    "beams": 20.51029490808987,
+    "reading": "does not rise",
+    "rho": 0.2098433020996866,
+    "z": 0.8913360519443685
+   },
+   "halpha_spaxels": 999,
+   "median_halpha_ew": 19.74351692199707,
+   "median_log_nii_ha": -0.7205543746827656,
+   "median_width_kms": 24.660449056169995,
+   "median_width_over_stars": 0.2950808015655545,
+   "plateifu": "10213-12702",
+   "used_spaxels": 581
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8119393933917087,
+     4.059696966958544
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 5.154050062399542,
+   "diagram": {
+    "between": 0.4888888888888889,
+    "beyond_starburst": 0.4888888888888889,
+    "spaxels": 45,
+    "star_forming": 0.022222222222222223
+   },
+   "galaxy_wide": {
+    "beams": 5.154050062399542,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 207,
+   "median_halpha_ew": 2.2510342597961426,
+   "median_log_nii_ha": -0.14348542020846497,
+   "median_width_kms": 63.124478424176445,
+   "median_width_over_stars": 0.5821304647974799,
+   "plateifu": "10213-12704",
+   "used_spaxels": 146
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     13.626461770305944
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 13.626461770305944,
+   "diagram": {
+    "between": 0.0,
+    "beyond_starburst": 0.0,
+    "spaxels": 381,
+    "star_forming": 1.0
+   },
+   "galaxy_wide": {
+    "beams": 13.626461770305944,
+    "reading": "does not rise",
+    "rho": -0.25323188680219644,
+    "z": -0.8438486607820648
+   },
+   "halpha_spaxels": 386,
+   "median_halpha_ew": 22.666568756103516,
+   "median_log_nii_ha": -0.4630146774465941,
+   "median_width_kms": 43.91668810078353,
+   "median_width_over_stars": 0.5574004616518089,
+   "plateifu": "10213-1902",
+   "used_spaxels": 386
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     0.6707325574321327
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.6707325574321327,
+   "diagram": {
+    "between": 0.0,
+    "beyond_starburst": 1.0,
+    "spaxels": 2,
+    "star_forming": 0.0
+   },
+   "galaxy_wide": {
+    "beams": 0.6707325574321327,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 64,
+   "median_halpha_ew": 0.39643430709838867,
+   "median_log_nii_ha": 0.04428627915922836,
+   "median_width_kms": 283.4892026183402,
+   "median_width_over_stars": 1.1226402351150442,
+   "plateifu": "10213-6104",
+   "used_spaxels": 19
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.03530171134411806,
+     46.915974376332905
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 54.223428624565344,
+   "diagram": {
+    "between": 0.2518463810930576,
+    "beyond_starburst": 0.0,
+    "spaxels": 1354,
+    "star_forming": 0.7481536189069424
+   },
+   "galaxy_wide": {
+    "beams": 54.223428624565344,
+    "reading": "rises",
+    "rho": 0.4416256003413796,
+    "z": 3.3942221317188137
+   },
+   "halpha_spaxels": 1689,
+   "median_halpha_ew": 11.608677864074707,
+   "median_log_nii_ha": -0.38810344895655047,
+   "median_width_kms": 37.200837449975985,
+   "median_width_over_stars": 0.5710639302174177,
+   "plateifu": "10213-9101",
+   "used_spaxels": 1536
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060344576210043,
+     0.03530172288105021
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.3530172288105021,
+   "diagram": {
+    "spaxels": 0
+   },
+   "galaxy_wide": {
+    "beams": 0.3530172288105021,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 105,
+   "median_halpha_ew": 26.077275276184082,
+   "median_log_nii_ha": -0.8536225315494577,
+   "median_width_kms": 686.4745492349668,
+   "median_width_over_stars": 3.6298685602061145,
+   "plateifu": "10214-12705",
+   "used_spaxels": 10
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.8472413408591692,
+     8.578318576199088
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 9.425559917058258,
+   "diagram": {
+    "between": 0.4318181818181818,
+    "beyond_starburst": 0.5625,
+    "spaxels": 176,
+    "star_forming": 0.005681818181818182
+   },
+   "galaxy_wide": {
+    "beams": 9.425559917058258,
+    "reading": "does not rise",
+    "rho": -0.46756509559027737,
+    "z": -1.2850508137135106
+   },
+   "halpha_spaxels": 347,
+   "median_halpha_ew": 1.1256810426712036,
+   "median_log_nii_ha": -0.025381923103873365,
+   "median_width_kms": 221.50211842651441,
+   "median_width_over_stars": 1.2352276003007348,
+   "plateifu": "10214-3702",
+   "used_spaxels": 267
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060344428068514,
+     29.018015599361593
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 30.430084484975296,
+   "diagram": {
+    "between": 0.028255528255528257,
+    "beyond_starburst": 0.0012285012285012285,
+    "spaxels": 814,
+    "star_forming": 0.9705159705159705
+   },
+   "galaxy_wide": {
+    "beams": 30.430084484975296,
+    "reading": "rises",
+    "rho": 0.35969325721824164,
+    "z": 1.9720468507356177
+   },
+   "halpha_spaxels": 1205,
+   "median_halpha_ew": 10.926126956939697,
+   "median_log_nii_ha": -0.6783681741308442,
+   "median_width_kms": 34.86473497793393,
+   "median_width_over_stars": 0.43061355061950235,
+   "plateifu": "10214-6101",
+   "used_spaxels": 862
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.14120688386736444,
+     24.287584025186682
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 27.994264726704998,
+   "diagram": {
+    "between": 0.007957559681697613,
+    "beyond_starburst": 0.0,
+    "spaxels": 754,
+    "star_forming": 0.9920424403183024
+   },
+   "galaxy_wide": {
+    "beams": 27.994264726704998,
+    "reading": "does not rise",
+    "rho": 0.16037290950579514,
+    "z": 0.8087543474203365
+   },
+   "halpha_spaxels": 1037,
+   "median_halpha_ew": 14.865508079528809,
+   "median_log_nii_ha": -0.6225797951411058,
+   "median_width_kms": 26.616322424933426,
+   "median_width_over_stars": 0.39697288860026236,
+   "plateifu": "10214-6104",
+   "used_spaxels": 793
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.21181033529062906,
+     13.661766626245575
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 15.144438973279978,
+   "diagram": {
+    "between": 0.5283018867924528,
+    "beyond_starburst": 0.20754716981132076,
+    "spaxels": 53,
+    "star_forming": 0.2641509433962264
+   },
+   "galaxy_wide": {
+    "beams": 15.144438973279978,
+    "reading": "does not rise",
+    "rho": 0.14155268653065906,
+    "z": 0.49663008041902607
+   },
+   "halpha_spaxels": 527,
+   "median_halpha_ew": 3.5669705867767334,
+   "median_log_nii_ha": -0.21112376551253748,
+   "median_width_kms": 56.64609344348381,
+   "median_width_over_stars": 0.4888572578215993,
+   "plateifu": "10214-9102",
+   "used_spaxels": 429
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.6354309341792285,
+     17.086031785708144
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 22.557798163362612,
+   "diagram": {
+    "between": 0.8380952380952381,
+    "beyond_starburst": 0.025396825396825397,
+    "spaxels": 315,
+    "star_forming": 0.1365079365079365
+   },
+   "galaxy_wide": {
+    "beams": 22.557798163362612,
+    "reading": "does not rise",
+    "rho": -0.02043329555155486,
+    "z": -0.09037719325702846
+   },
+   "halpha_spaxels": 780,
+   "median_halpha_ew": 4.059732437133789,
+   "median_log_nii_ha": -0.28266634312722905,
+   "median_width_kms": 73.7628637664713,
+   "median_width_over_stars": 0.5477482942953047,
+   "plateifu": "10215-12701",
+   "used_spaxels": 639
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     34.242668179422495
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 43.35051188075342,
+   "diagram": {
+    "between": 0.02691337258200168,
+    "beyond_starburst": 0.0,
+    "spaxels": 1189,
+    "star_forming": 0.9730866274179983
+   },
+   "galaxy_wide": {
+    "beams": 43.35051188075342,
+    "reading": "does not rise",
+    "rho": 0.28318625785259244,
+    "z": 1.8493984963089436
+   },
+   "halpha_spaxels": 1408,
+   "median_halpha_ew": 22.846627235412598,
+   "median_log_nii_ha": -0.5695545125003925,
+   "median_width_kms": 24.02784285199994,
+   "median_width_over_stars": 0.4755390488386851,
+   "plateifu": "10215-12702",
+   "used_spaxels": 1228
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.10590515717625165,
+     24.60529818394913
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 26.93521164182667,
+   "diagram": {
+    "between": 0.0,
+    "beyond_starburst": 0.0,
+    "spaxels": 754,
+    "star_forming": 1.0
+   },
+   "galaxy_wide": {
+    "beams": 26.93521164182667,
+    "reading": "does not rise",
+    "rho": 0.25703995142464975,
+    "z": 1.2863800053914285
+   },
+   "halpha_spaxels": 784,
+   "median_halpha_ew": 31.739246368408203,
+   "median_log_nii_ha": -0.7154859966889208,
+   "median_width_kms": 16.061616484543986,
+   "median_width_over_stars": 0.2830242960389068,
+   "plateifu": "10215-3701",
+   "used_spaxels": 763
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060343811618205,
+     20.19258330122807
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 22.09887613036498,
+   "diagram": {
+    "between": 0.7396061269146609,
+    "beyond_starburst": 0.13129102844638948,
+    "spaxels": 457,
+    "star_forming": 0.12910284463894967
+   },
+   "galaxy_wide": {
+    "beams": 22.09887613036498,
+    "reading": "does not rise",
+    "rho": 0.34456567319871073,
+    "z": 1.5700653672385056
+   },
+   "halpha_spaxels": 666,
+   "median_halpha_ew": 5.606096267700195,
+   "median_log_nii_ha": -0.2568829272963109,
+   "median_width_kms": 49.866986690376386,
+   "median_width_over_stars": 0.5849693000587892,
+   "plateifu": "10215-3703",
+   "used_spaxels": 626
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.07060344053380205,
+     43.42111592828826
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 45.0096933402988,
+   "diagram": {
+    "between": 0.06831767719897523,
+    "beyond_starburst": 0.0,
+    "spaxels": 1171,
+    "star_forming": 0.9316823228010248
+   },
+   "galaxy_wide": {
+    "beams": 45.0096933402988,
+    "reading": "rises",
+    "rho": 0.5059680800219776,
+    "z": 3.6121046487603636
+   },
+   "halpha_spaxels": 1305,
+   "median_halpha_ew": 18.813011169433594,
+   "median_log_nii_ha": -0.587565590432151,
+   "median_width_kms": 58.671728003507596,
+   "median_width_over_stars": 0.8402002110086959,
+   "plateifu": "10215-6102",
+   "used_spaxels": 1275
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     11.225946438180493
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 12.779222045979052,
+   "diagram": {
+    "between": 0.35384615384615387,
+    "beyond_starburst": 0.020512820512820513,
+    "spaxels": 195,
+    "star_forming": 0.6256410256410256
+   },
+   "galaxy_wide": {
+    "beams": 12.779222045979052,
+    "reading": "does not rise",
+    "rho": -0.09638974228192297,
+    "z": -0.30236632840333355
+   },
+   "halpha_spaxels": 397,
+   "median_halpha_ew": 6.712048768997192,
+   "median_log_nii_ha": -0.2755680938371166,
+   "median_width_kms": 48.220837492701676,
+   "median_width_over_stars": 0.729746571205709,
+   "plateifu": "10215-6103",
+   "used_spaxels": 362
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     27.605960093108965
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 33.28954011227846,
+   "diagram": {
+    "between": 0.0625,
+    "beyond_starburst": 0.001488095238095238,
+    "spaxels": 672,
+    "star_forming": 0.9360119047619048
+   },
+   "galaxy_wide": {
+    "beams": 33.28954011227846,
+    "reading": "does not rise",
+    "rho": 0.13053999915088216,
+    "z": 0.7225622144144367
+   },
+   "halpha_spaxels": 1049,
+   "median_halpha_ew": 14.957794189453125,
+   "median_log_nii_ha": -0.42422448166120574,
+   "median_width_kms": 36.659373298441814,
+   "median_width_over_stars": 0.6916981083784253,
+   "plateifu": "10216-12701",
+   "used_spaxels": 943
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     6.213105937866512,
+     38.44359299054904
+    ],
+    "halpha_ew": {
+     "area": 0.4523019450705401,
+     "medians": [
+      6.091205835342407,
+      7.0506978034973145
+     ],
+     "z": -0.37792480975212056
+    },
+    "halpha_snr": {
+     "area": 0.47242048585023794,
+     "medians": [
+      15.493831542392883,
+      17.728735002313705
+     ],
+     "z": -0.21852007704547233
+    },
+    "log_nii_ha": {
+     "area": 0.5293951915852743,
+     "medians": [
+      -0.1732398947819659,
+      -0.21675983697214357
+     ],
+     "z": 0.23290618881464117
+    },
+    "reading": "not both",
+    "width_kms": {
+     "area": 0.466608231071041,
+     "medians": [
+      103.92032581012708,
+      96.80604854429808
+     ],
+     "z": -0.26457217046746573
+    }
+   },
+   "beams": 57.85954904638189,
+   "diagram": {
+    "between": 0.2673841059602649,
+    "beyond_starburst": 0.6754966887417219,
+    "spaxels": 1208,
+    "star_forming": 0.057119205298013245
+   },
+   "galaxy_wide": {
+    "beams": 57.85954904638189,
+    "reading": "does not rise",
+    "rho": 0.16261591901688732,
+    "z": 1.2152396139740609
+   },
+   "halpha_spaxels": 2341,
+   "median_halpha_ew": 7.561514854431152,
+   "median_log_nii_ha": -0.22865513454678807,
+   "median_width_kms": 83.64655006531348,
+   "median_width_over_stars": 0.6400780741052333,
+   "plateifu": "10216-12704",
+   "used_spaxels": 1639
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     0.564827811006259
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.564827811006259,
+   "diagram": {
+    "spaxels": 0
+   },
+   "galaxy_wide": {
+    "beams": 0.564827811006259,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 108,
+   "median_halpha_ew": 0.40931275486946106,
+   "median_log_nii_ha": -0.11315791596013686,
+   "median_width_kms": 117.45680183981523,
+   "median_width_over_stars": 0.7975163530784279,
+   "plateifu": "10216-1901",
+   "used_spaxels": 16
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.24711216985752443,
+     0.03530173855107492
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 0.28241390840859937,
+   "diagram": {
+    "spaxels": 0
+   },
+   "galaxy_wide": {
+    "beams": 0.28241390840859937,
+    "reading": "too few beams"
+   },
+   "halpha_spaxels": 54,
+   "median_halpha_ew": 1.750193178653717,
+   "median_log_nii_ha": -0.08873011443832177,
+   "median_width_kms": 0.0,
+   "median_width_over_stars": 0.0,
+   "plateifu": "10216-1902",
+   "used_spaxels": 8
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.17650869870581476,
+     28.912124848012457
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 29.159237026200596,
+   "diagram": {
+    "between": 0.5541871921182266,
+    "beyond_starburst": 0.0024630541871921183,
+    "spaxels": 406,
+    "star_forming": 0.4433497536945813
+   },
+   "galaxy_wide": {
+    "beams": 29.159237026200596,
+    "reading": "does not rise",
+    "rho": 0.15010399437804636,
+    "z": 0.7735685506989011
+   },
+   "halpha_spaxels": 1012,
+   "median_halpha_ew": 5.050652742385864,
+   "median_log_nii_ha": -0.2936786808130821,
+   "median_width_kms": 74.47837958084634,
+   "median_width_over_stars": 0.8249585386414329,
+   "plateifu": "10216-6101",
+   "used_spaxels": 826
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     43.103422403854
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 43.59764673936092,
+   "diagram": {
+    "between": 0.16637478108581435,
+    "beyond_starburst": 0.0,
+    "spaxels": 571,
+    "star_forming": 0.8336252189141856
+   },
+   "galaxy_wide": {
+    "beams": 43.59764673936092,
+    "reading": "rises",
+    "rho": 0.31398542912677807,
+    "z": 2.0705282782032493
+   },
+   "halpha_spaxels": 1290,
+   "median_halpha_ew": 7.962901592254639,
+   "median_log_nii_ha": -0.39395626337304385,
+   "median_width_kms": 37.659702169196784,
+   "median_width_over_stars": 0.6074246512555029,
+   "plateifu": "10216-6102",
+   "used_spaxels": 1235
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     17.61556741914155
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 24.88772551201361,
+   "diagram": {
+    "between": 0.51434034416826,
+    "beyond_starburst": 0.011472275334608031,
+    "spaxels": 523,
+    "star_forming": 0.47418738049713194
+   },
+   "galaxy_wide": {
+    "beams": 24.88772551201361,
+    "reading": "does not rise",
+    "rho": -0.032398090942308895,
+    "z": -0.15162532912791604
+   },
+   "halpha_spaxels": 781,
+   "median_halpha_ew": 15.216729164123535,
+   "median_log_nii_ha": -0.30572082831844644,
+   "median_width_kms": 63.05462456271401,
+   "median_width_over_stars": 0.6556730856660642,
+   "plateifu": "10216-6103",
+   "used_spaxels": 705
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     1.7650870119792335,
+     48.18687542703307
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 68.3794708440755,
+   "diagram": {
+    "between": 0.06105610561056106,
+    "beyond_starburst": 0.0038503850385038503,
+    "spaxels": 1818,
+    "star_forming": 0.935093509350935
+   },
+   "galaxy_wide": {
+    "beams": 68.3794708440755,
+    "reading": "rises",
+    "rho": 0.30432729468425784,
+    "z": 2.5412055653968078
+   },
+   "halpha_spaxels": 2263,
+   "median_halpha_ew": 25.561294555664062,
+   "median_log_nii_ha": -0.598961392625404,
+   "median_width_kms": 26.49647370164013,
+   "median_width_over_stars": 0.5427700789181896,
+   "plateifu": "10217-12701",
+   "used_spaxels": 1937
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.0,
+     17.015439372082184
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 22.169493621717038,
+   "diagram": {
+    "between": 0.5257985257985258,
+    "beyond_starburst": 0.0343980343980344,
+    "spaxels": 407,
+    "star_forming": 0.4398034398034398
+   },
+   "galaxy_wide": {
+    "beams": 22.169493621717038,
+    "reading": "does not rise",
+    "rho": -0.07427575014261648,
+    "z": -0.325801390855571
+   },
+   "halpha_spaxels": 643,
+   "median_halpha_ew": 12.110151767730713,
+   "median_log_nii_ha": -0.29972483846485787,
+   "median_width_kms": 53.06355773917273,
+   "median_width_over_stars": 0.7420437306956718,
+   "plateifu": "10217-3701",
+   "used_spaxels": 628
+  },
+  {
+   "against_the_stars": {
+    "beams": [
+     0.1765087060839276,
+     8.754831821762808
+    ],
+    "reading": "too few beams"
+   },
+   "beams": 9.037245751497093,
+   "diagram": {
+    "between": 0.7696629213483146,
+    "beyond_starburst": 0.033707865168539325,
+    "spaxels": 178,
+    "star_forming": 0.19662921348314608
+   },
+   "galaxy_wide": {
+    "beams": 9.037245751497093,
+    "reading": "does not rise",
+    "rho": 0.429938388341633,
+    "z": 1.1298175573126927
+   },
+   "halpha_spaxels": 397,
+   "median_halpha_ew": 3.650063991546631,
+   "median_log_nii_ha": -0.2882349172463713,
+   "median_width_kms": 100.44058356259366,
+   "median_width_over_stars": 0.7581118897520349,
+   "plateifu": "10217-3702",
+   "used_spaxels": 256
+  }
+ ],
+ "group": "open"
+}

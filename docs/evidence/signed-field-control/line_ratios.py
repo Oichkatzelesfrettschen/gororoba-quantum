@@ -52,7 +52,7 @@ def rising(x: np.ndarray, y: np.ndarray, beams: float) -> dict[str, Any]:
     return {"beams": beams, "rho": rho, "z": z, "reading": "rises" if z >= TWO_SIGMA else "does not rise"}
 
 
-def above(first: np.ndarray, second: np.ndarray, beams: tuple[float, float]) -> dict[str, float]:
+def above(first: np.ndarray, second: np.ndarray, beams: tuple[float, float]) -> dict[str, Any]:
     """The chance that a spaxel of the first sample exceeds one of the second, and its distance from one half."""
     ranks = rankdata(np.concatenate([first, second]))
     n, m = len(first), len(second)
