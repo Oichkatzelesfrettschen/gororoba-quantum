@@ -15,7 +15,7 @@ dispositions refer to `e03eb1bda`.
 | Finding | Disposition |
 |---|---|
 | Two changed files are digest-bound: the projector review note by a plan, `gram_tail_bounds.py` by gororoba-math | Fixed. Both have their bytes again; `pyproject.toml` names the type codes of the script. |
-| The link exemption passes a link of the two named notes to any other open plan | Fixed. The check takes the rule of `scripts/check_markdown_links.py`: a plan holds the exact bytes of the note. One byte more in the note fails the check. |
+| The link exemption passes a link of the two named notes to any other open plan | Fixed. The check takes the rule of `scripts/check_markdown_links.py`: a plan holds the exact bytes of the note. An edit of a link changes those bytes, and one byte more fails the check. |
 | The live compiler process reads the live catalogue | Fixed. The entry starts itself in that process. |
 | The added catalogue copy equals `matched-zero-divisor-catalogue.json` | Fixed. The copy is gone. |
 | The new entry has no test | Fixed. |
@@ -36,7 +36,7 @@ proceed.
 | The start of the entry in place of the script matches the exact path (Mistral) | True. A test holds the command. |
 | Without the live compiler a changed `compiled_sha256` in the receipt passes | True on main too. The live comparison reads it, and the script keeps its bound bytes. |
 | The entry stands in no receipt | True. It holds a path and a digest check; the script it calls is bound. |
-| The link rule accepts a digest outside an evidence entry, and a plan that git does not track | No change. Both are the rule of main in `check_markdown_links.py`. |
+| The link rule accepts a digest outside an evidence entry, and a plan that git does not track | No change. The first is the rule of main in `check_markdown_links.py`. The second holds for this call alone: `docs/verify_sources.py` resolves each link against the files on disk, tracked or not. |
 | No record in three repositories binds `gram_tail_bounds.py` | The record is `ci/compare_gram_taper.py` of gororoba-math; `pyproject.toml` names it. |
 
 ## Hosted review
@@ -47,3 +47,17 @@ Codex read `f3f44b58a`. The dispositions refer to `357108343`.
 |---|---|
 | A compiler worker imports the script afresh and reads the live catalogue | Fixed. With the live catalogue replaced by `{}` the parent commit fails and this one matches all nine compiler rows. |
 | The test of `--check` replays a retained proposal in the nightly suite | Fixed. The test hands the check to a stand-in; the replay stays in core-632. |
+
+## Last local reader
+
+The Advisor read `1a83c344d` and asked for a test that the check reads no
+live catalogue; the test showed that none is read in the parent process,
+and Codex then found the worker. Its pass over the final head timed out
+twice, and Claude Sonnet 5.5 high was out of quota. DeepSeek V4.1 Flash
+high, a free row, took the seat at `c7f405d71`. It confirms 14 of 16
+dispositions and rules fix first on two.
+
+| Finding | Disposition |
+|---|---|
+| A plan that git does not track grants the link, unlike in `check_markdown_links.py` | True; the sentence above is corrected. A hosted checkout holds tracked files alone. |
+| The plan that pins a note need not be the plan it links | Kept, as in main. The pinned bytes fix the links of the note, and the linked plan must stand in the other folder. |
