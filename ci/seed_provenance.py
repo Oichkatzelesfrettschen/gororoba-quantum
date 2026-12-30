@@ -19,10 +19,11 @@ integer literal in a seed position:
   ``ordered_map`` hands to a module function whose first parameter is a seed name, when every argument is an
   integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
 
-A ``*seeds`` name assigned ``[CONSTANT + i for i in range(n)]``, where CONSTANT is a module integer and n is read at run
-time, takes a ``derived`` row in ci/reproduction_seeds.json: path, name, constant, and records, each retained record
-with its count of circuits. The check requires a seed row for the constant, the ``base_seed`` of each record to equal
-it, and circuit i of the record to carry the constant plus i. Other sums of a constant and an index stay outside it.
+A ``*seeds`` name assigned ``[CONSTANT + i for i in range(n)]``, bare or in ``tuple`` or ``list``, where CONSTANT is a
+module integer, takes a ``derived`` row in ci/reproduction_seeds.json: path, name, constant and records, each retained
+record with its count of circuits. The check requires a seed row for the constant, a ``base_seed`` equal to it in each
+record, and circuit i of the record to carry the constant plus i. The row accounts no literal, and --shrink reads the
+seed rows alone. Other sums of a constant and an index stay outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -124,8 +125,8 @@ Key = tuple[str, str, int]
 CONSTANT_ROW_FIELDS = frozenset({"path", "name", "constant", "start", "stop", "count"})
 DERIVED_ROW_FIELDS = frozenset({"path", "name", "constant", "records"})
 # A file without both forms holds no derived list, which spares its parse.
-SEEDS_ASSIGNED = re.compile(r"seeds\b[^=\n]*=(?!=)", re.IGNORECASE)
-RANGE_LOOP = re.compile(r"\bfor\s+\w+\s+in\s+range\(")
+SEEDS_ASSIGNED = re.compile(r"seeds\b[^=]*=(?!=)", re.IGNORECASE)
+RANGE_LOOP = re.compile(r"\bfor\s+\w+\s+in\s+range\s*\(")
 
 
 class SeedError(ValueError):
@@ -409,7 +410,10 @@ def derived_lists(tree: ast.AST) -> list[tuple[str, str, int]]:
             continue
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
         names = [name for name in map(target_name, targets) if name and seeds_name(name)]
-        for listed in ast.walk(node.value) if names else ():
+        value: ast.expr = node.value
+        if isinstance(value, ast.Call) and target_name(value.func) in {"tuple", "list"} and len(value.args) == 1:
+            value = value.args[0]
+        for listed in [value] if names else []:
             if not isinstance(listed, ast.ListComp | ast.GeneratorExp) or len(listed.generators) != 1:
                 continue
             loop, sum_ = listed.generators[0], listed.elt
@@ -452,7 +456,8 @@ def derived_problems(
         for record, count in sorted(row["records"].items()):
             data = json.loads(read(record))
             seeds = [circuit["seed"] for circuit in data["circuits"]]
-            if data["base_seed"] != base or [*map(repr, seeds)] != [*map(repr, range(base, base + count))]:
+            wanted = range(base, base + count) if type(count) is int and count > 0 else None
+            if wanted is None or [*map(repr, [data["base_seed"], *seeds])] != [*map(repr, [base, *wanted])]:
                 problems.append(
                     f"{record}: the circuit seeds are not {count} values of {key[2]} = {base} plus the index"
                 )

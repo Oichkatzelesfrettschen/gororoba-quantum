@@ -422,6 +422,8 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
     [
         ("[BASE + i for i in range(n)]", True),
         ("tuple(i + BASE for i in range(len(n)))", True),
+        ("[\n        BASE + i for i in range (n)\n    ]", True),
+        ("[BASE + i for i in range(n)] + [999]", False),
         ("[BASE - i for i in range(n)]", False),
         ("[BASE + i for i in range(2, n)]", False),
         ("[BASE + i for i in reversed(range(n))]", False),
@@ -432,6 +434,8 @@ def test_a_comprehension_over_a_constant_range_of_seeds_is_accounted() -> None:
 )
 def test_a_seed_list_from_a_constant_and_an_index_is_read(value: str, found: bool) -> None:
     source = f"BASE = 5\ndef f(n, other):\n    run_seeds = {value}\n"
+    if found and not (seed_provenance.SEEDS_ASSIGNED.search(source) and seed_provenance.RANGE_LOOP.search(source)):
+        raise AssertionError("the text search skips the form")
     if seed_provenance.derived_lists(ast.parse(source)) != ([("run_seeds", "BASE", 5)] if found else []):
         raise AssertionError(source)
     if seed_provenance.derived_lists(ast.parse(source.replace("run_seeds", "totals"))):
@@ -446,7 +450,7 @@ def test_a_derived_list_holds_only_with_its_records() -> None:
     row: dict[str, Any] = {"path": "a.py", "name": "seeds", "constant": "BASE", "records": {"r.json": 3}}
     accounted = {("a.py", "BASE", 5)}
 
-    def problems(rows: list[dict[str, Any]], seeds: list[Any], base: int = 5, known: Any = accounted) -> list[str]:
+    def problems(rows: list[dict[str, Any]], seeds: list[Any], base: float = 5, known: Any = accounted) -> list[str]:
         record = json.dumps({"base_seed": base, "circuits": [{"seed": seed} for seed in seeds]})
         return seed_provenance.derived_problems({("a.py", "seeds", "BASE"): 5}, rows, known, lambda _: record)
 
@@ -460,6 +464,8 @@ def test_a_derived_list_holds_only_with_its_records() -> None:
         problems([row], [5, 6, 7, 8]),
         problems([row], [5, 6, 7.0]),
         problems([row], [5, 6, 7], base=6),
+        problems([row], [5, 6, 7], base=5.0),
+        problems([row | {"records": {"r.json": 0}}], []),
         problems([row], [5, 6, 7], known=set()),
         problems([row | {"records": {}}], [5, 6, 7]),
         problems([row | {"note": "x"}], [5, 6, 7]),
