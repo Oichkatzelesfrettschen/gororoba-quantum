@@ -66,6 +66,7 @@ addopts = [
 filterwarnings = ["error"]
 markers = [
     "audit: replays a retained record, checks the gate machinery or takes more than 3 s of CPU on the build host; pull requests deselect it and gate core-615 of ci/gates.json runs it on demand",
+    "nightly: reads tens of megabytes of retained records; TEST_SHARD=K/N deselects it and full.yml runs it each night",
 ]
 
 [tool.mypy]
@@ -73,3 +74,51 @@ python_version = "3.14"
 mypy_path = "gororoba_quantum"
 ignore_missing_imports = true
 warn_unused_ignores = true
+
+# mypy 2.5 infers narrower types than 2.4 in these modules, most often from the start value 0 of sum(). Each module is
+# bound by sha256 in retained records and keeps its bytes, so its entry lists the codes 2.5 reports in it.
+[[tool.mypy.overrides]]
+module = [
+    "ascella_pathion_mesh_persistence",
+    "msq_successor_null_batch",
+    "nullity_twelve_curves",
+]
+disable_error_code = ["arg-type"]
+
+[[tool.mypy.overrides]]
+module = "impedance"
+disable_error_code = ["attr-defined", "union-attr"]
+
+# ci/compare_gram_taper.py of gororoba-math binds its bytes.
+[[tool.mypy.overrides]]
+module = "gram_tail_bounds"
+disable_error_code = ["union-attr"]
+
+[[tool.mypy.overrides]]
+module = "ripple_dynamics"
+disable_error_code = ["arg-type", "operator"]
+
+[[tool.mypy.overrides]]
+module = [
+    "measurement_identifiability",
+    "n21_orbit_rca",
+    "qi_pathion_coset_coin_cases",
+]
+disable_error_code = ["assignment"]
+
+[[tool.mypy.overrides]]
+module = "coherence_probes"
+disable_error_code = ["index"]
+
+[[tool.mypy.overrides]]
+module = [
+    "cd_repeated_roots",
+    "four_support_rank",
+    "iso_nm_germ_equality",
+    "rank_sector_contracts",
+]
+disable_error_code = ["union-attr"]
+
+[[tool.mypy.overrides]]
+module = "verify_source_closure"
+disable_error_code = ["var-annotated"]

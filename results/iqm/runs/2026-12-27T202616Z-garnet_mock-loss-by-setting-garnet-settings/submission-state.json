@@ -1,0 +1,7 @@
+{
+ "body_sha256": "3317946531e1b1815885ff53cafd383a4953e6e672a9047ec0e300c57bcf765d",
+ "job": "settings",
+ "qc": "garnet:mock",
+ "state": "posting",
+ "wire_sha256": "88321da1be7a9995724cf708711926a6d1fb0964b7ace44eb77a9b13081ab935"
+}

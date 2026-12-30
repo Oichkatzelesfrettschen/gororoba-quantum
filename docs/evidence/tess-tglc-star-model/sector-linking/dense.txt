@@ -1,0 +1,6 @@
+19 to 20, same body: 422 pairs, linked 410 and 410 in the denser search, which is lower by over 0.1 below 10 in 0 and finds an allowed orbit where there was none in 0
+19 to 20, two false peaks: 122 pairs, linked 0 and 0 in the denser search, which is lower by over 0.1 below 10 in 0 and finds an allowed orbit where there was none in 4
+19 to 59, same body: 422 pairs, linked 422 and 422 in the denser search, which is lower by over 0.1 below 10 in 0 and finds an allowed orbit where there was none in 0
+19 to 59, two false peaks: 559 pairs, linked 1 and 1 in the denser search, which is lower by over 0.1 below 10 in 0 and finds an allowed orbit where there was none in 7
+19 to 73, same body: 422 pairs, linked 422 and 422 in the denser search, which is lower by over 0.1 below 10 in 0 and finds an allowed orbit where there was none in 0
+19 to 73, two false peaks: 552 pairs, linked 3 and 3 in the denser search, which is lower by over 0.1 below 10 in 0 and finds an allowed orbit where there was none in 6

@@ -1,0 +1,128 @@
+{
+ "family": {
+  "coarsen": 4.2075570659005335,
+  "covering": {
+   "fraction_within_1px": 0.58,
+   "fraction_within_2px": 0.9966666666666667,
+   "fraction_within_4px": 1.0,
+   "max_px": 2.490431785583496,
+   "median_px": 0.9177279770374298,
+   "p90_px": 1.339468204975128,
+   "test_orbits": 3000
+  },
+  "full_one_pixel_lattice_members": 72626423.93713385,
+  "generators": [
+   [
+    0.006382059090239372,
+    -6.894132201999947e-05,
+    -0.15452027699090612,
+    0.02223289898139555
+   ],
+   [
+    -0.002584201901418372,
+    -0.0035661691309042992,
+    0.05345783335638111,
+    0.061711301908805395
+   ],
+   [
+    -8.250717451713643e-05,
+    0.09453206543741902,
+    0.0019805583492461453,
+    0.002345449133370788
+   ],
+   [
+    0.012313377429100894,
+    -7.92747435122213e-05,
+    0.09132074361801272,
+    0.0014436579377568395
+   ]
+  ],
+  "master_members": 1938422,
+  "members_passing_neighbour_rule": 1938365,
+  "neighbour_px": 1.0,
+  "per_directory": {
+   "19-1-4": {
+    "bins": 201,
+    "bytes": 3194520318,
+    "members": 1938422
+   },
+   "59-1-4": {
+    "bins": 212,
+    "bytes": 3365101454,
+    "members": 1938422
+   },
+   "73-1-3": {
+    "bins": 215,
+    "bytes": 982768914,
+    "members": 558391
+   },
+   "73-1-4": {
+    "bins": 215,
+    "bytes": 2272058782,
+    "members": 1290942
+   }
+  },
+  "rounds": [
+   {
+    "failing": 57,
+    "members": 1938422
+   }
+  ],
+  "seconds": 2514.2,
+  "sha256": {
+   "19-1-4": "ca876c179c8776e4dae2fe7d7dd83a99724d79f48ac3ef31ab7060dab8738c15",
+   "59-1-4": "2c9361006b54fbf75d9baf83136f549b3baf44bc60667dbc2cdd746201dbdc77",
+   "73-1-3": "88dfc7d4b0107e100cf38b7c1ddb56889cd76704d7cd9e20785f68b9c9b9a894",
+   "73-1-4": "31707e0ccbe6091db4de05c8a9bedef4c0180173511af4a2060c3a39f3e6c140"
+  },
+  "singular_values": [
+   2895.224915743597,
+   535.0869185398374,
+   166.06829470331832,
+   14.861814777515642
+  ],
+  "span_days": 24.96898995760671,
+  "start": [
+   -0.04761904761904945,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "t0_btjd": 1828.63601924573,
+  "unit_steps": [
+   0.0033530076690948102,
+   0.022483204444550035,
+   0.044512836752881146,
+   0.06565189913685017
+  ]
+ },
+ "fetch": {
+  "accepted": 1124,
+  "bins": 201,
+  "bins_with_data": 190,
+  "cube_sha256": "b935241ce7259b899704dbc16b691dc3181f983bdefdcb155ab4e99e14961658",
+  "frame_list_sha256": "339b5b91b313b9cffdce6fc0723d84e38d6cbee37a12770749ce295df2785686",
+  "frame_sizes_sha256": "556f40ee14a09a7d22e5fb930da15fa9fa5868efab521ca74bc8c156c8e85ca4",
+  "frames": 1155,
+  "seconds": 3.4,
+  "source": "calibrated full-frame images of sector 19 camera 1 CCD 4 on the workstation",
+  "wcs_source": "scratch s19-ccd14 binned/wcs.txt, sliced to the cutout"
+ },
+ "horizons": {
+  "19": {
+   "query": "format=json&COMMAND=%27-95%27&OBJ_DATA=NO&MAKE_EPHEM=YES&EPHEM_TYPE=VECTORS&CENTER=%27500%4010%27&REF_PLANE=FRAME&VEC_TABLE=1&OUT_UNITS=AU-D&CSV_FORMAT=YES&TLIST_TYPE=JD&START_TIME=%27JD+2458815.1619%27&STOP_TIME=%27JD+2458842.1619%27&STEP_SIZE=%271+h%27",
+   "rows": 673,
+   "sha256": "a3b0f2fe29ba734a84f45c7216caf98da5736db4be492940d6ae94fa6e3695f1"
+  },
+  "59": {
+   "query": "format=json&COMMAND=%27-95%27&OBJ_DATA=NO&MAKE_EPHEM=YES&EPHEM_TYPE=VECTORS&CENTER=%27500%4010%27&REF_PLANE=FRAME&VEC_TABLE=1&OUT_UNITS=AU-D&CSV_FORMAT=YES&TLIST_TYPE=JD&START_TIME=%27JD+2459909.3326%27&STOP_TIME=%27JD+2459937.7076%27&STEP_SIZE=%271+h%27",
+   "rows": 682,
+   "sha256": "b6122b1a60648eed29fe9a15b2d9274c71e098238e4fc440c525480e4454925a"
+  },
+  "73": {
+   "query": "format=json&COMMAND=%27-95%27&OBJ_DATA=NO&MAKE_EPHEM=YES&EPHEM_TYPE=VECTORS&CENTER=%27500%4010%27&REF_PLANE=FRAME&VEC_TABLE=1&OUT_UNITS=AU-D&CSV_FORMAT=YES&TLIST_TYPE=JD&START_TIME=%27JD+2460284.8672%27&STOP_TIME=%27JD+2460313.6175%27&STEP_SIZE=%271+h%27",
+   "rows": 691,
+   "sha256": "507197b63a8d705057b90c88908d42035092d4a75eaff39a38dbc75666b68fbf"
+  }
+ }
+}

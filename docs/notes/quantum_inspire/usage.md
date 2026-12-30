@@ -372,13 +372,15 @@ than the designated submitting host is to submit, the rule is one submitting hos
 bytes of `qi_platform.py` that retained records pin:
 
 - It holds `SUBMIT_LOCK`, reads the backend type, and on a type flagged `is_hardware` takes the lease
-  (`scripts/qi_submit_lease.py`) before `_submit` reads the queue or the account. Emulator batches take no lease.
+  (`scripts/qi_submit_lease.py`) before `_submit` reads the queue or the account. A type without that
+  flag (the QX emulator) takes no lease; the Ry emulator carries the flag and takes it.
 - `QI_SUBMIT_LEASE_COMMAND` names the command that reaches the lease holder; the route appends `take HOLDER` or
   `release NONCE`. `take` answers one JSON object with `nonce` and `lease_seconds`. `QI_SUBMIT_LEASE_HOLDER` names
   the device, by default its host name in lowercase letters, digits and hyphens. The command and the host that
   grants the lease are the account owner's configuration and stay outside this repository.
-- No command, no answer, a malformed answer and a lease another device holds each refuse the hardware submission
-  before any write to the service.
+- No command, no answer, a malformed answer and a lease already held each refuse the hardware submission before any
+  write to the service. The grantor refuses every `take` while a lease is live, one from the same holder included, so
+  the next batch of a wave is refused while an earlier batch in doubt keeps its lease.
 - The lease has a deadline: `lease_seconds` less 150 s (one request with its token refresh and resend), counted on the device's boot-time clock from before the lease
   was asked for. The route's client checks it immediately before each dispatch of a POST or PATCH, the resend
   after an expired-token answer included, so a submission that stalls between requests cannot enqueue beside the
@@ -393,10 +395,23 @@ bytes of `qi_platform.py` that retained records pin:
   or `finished`. A creation request with no recorded answer, a batch still `planned` and a failed read leave the
   lease to expire on the grantor's clock.
 
-Limits. The lease orders only submissions made through this route. `qi_platform.py submit`,
-`qi_platform_submission_deadline.submit`, the MCP tool `qi_submit_case`, the provider's web client and any other
-client of the account enqueue outside it, so the falsifier of issue 893 stays open for those, and no caller in this
-repository uses the route yet. The service accepts no fencing token, so the deadline is a client-side check: a
+Limits. The lease orders only submissions that enter it (`leased_submission` in
+`scripts/qi_platform_leased.py`). `qi_platform.py submit`, `qi_platform_submission_deadline.submit`, the provider's
+web client and any other client of the account enqueue outside it, so the falsifier of issue 893 stays open for those.
+The callers of the lease are `qi_replicated_series_run.sh`, `qi_bdsc_pauli_cases.py --submit-next`,
+`hypercomplex_campaign.py --execute`, the successor gates `qi_pathion_coset_block_series_leased.py` and
+`qi_pathion_coset_coin_series_leased.py`, `qi_platform_wave.py` (`submit` and `series`, one lease per batch), the MCP
+tool `qi_submit_case` in `qi_mcp_server.py`, `qi_pathion_one_cz_null_submit.sh` and
+`qi_tuna17_interleaved_cases.py --submit`. The last two submit through `qi_platform_leased.py` and collect through
+`qi_platform.py`, and a series on a type without the hardware flag runs with `QI_SUBMIT_LEASE_COMMAND`
+unset; `qi_replicated_series_run.sh` asks for the command on every type. The script's `QI_PLATFORM` override
+names a stand-in runner that leaves the lease. A refusal that names a lease held for N more seconds stops the script,
+and the interleaved series waits N + 1 seconds and tries again, at most ten times. Still outside it, each because retained records bind its bytes:
+the gates `qi_pathion_coset_block_series.py` and `qi_pathion_coset_coin_series.py` (Kaggle submission records; the
+successors carry the change), `qi_tuna_destination_sequential_run.py` (the frozen destination campaign and its records,
+so a leased executor needs a new frozen campaign) and `qi_tuna_destination_one_run.py` (twelve retained records pin its
+sha256). A refusal of the lease before any write to the service reaches a campaign runner as any pre-dispatch refusal; the
+hypercomplex campaign retains it as `preflight-refusal.json`. The service accepts no fencing token, so the deadline is a client-side check: a
 process suspended between the check and the send of one request, or a request in flight for longer than the 150 s
 margin, can write after the grantor freed the lease. Whether another device's unfiltered list read shows an enqueued batch as soon
 as this route's id-filtered read does is unmeasured. Evidence class: `tests/scripts/test_qi_platform_leased.py` exercises the route against a

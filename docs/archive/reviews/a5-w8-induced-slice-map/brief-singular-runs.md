@@ -22,6 +22,6 @@ Claims to justify or falsify:
 
 ## Hosts
 
-Run plans only on: ALIENWARE WSL (owned; 47 GiB visible), the free OCI mesh hosts, Kaggle CPU sessions (free, under 12 h), and the cheapest Azure/AWS/GCP machines (any paid machine needs the owner's approval of a written case, so name instance type and expected cost). The host chart is gororoba-infrastructure hosts/README.md if readable; otherwise name hosts by class.
+Run plans only on: XXXXXXXXX WSL (owned; 47 GiB visible), the free OCI mesh hosts, Kaggle CPU sessions (free, under 12 h), and the cheapest Azure/AWS/GCP machines (any paid machine needs the owner's approval of a written case, so name instance type and expected cost). The host chart is gororoba-infrastructure hosts/README.md if readable; otherwise name hosts by class.
 
 Report ranked by consequence, every claim tied to a file:line, a ledger row, or a command with its output, marked proved, computed, measured or hypothesis. For each run give a verdict (needed, not needed, needed only as X), and for each needed run a decomposition with block count, per-block cost estimate and its evidence, host, and falsifier. Print it as your answer, under 150 lines.

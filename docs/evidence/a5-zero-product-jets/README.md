@@ -4,7 +4,7 @@
 compares its bytes, and `--self-test` runs three controls that must fail. The record asks where the scheme
 Z_n = {(x, y) : x y = 0}, cut out by the 2^n bilinear coordinates of the product, is smooth at a zero pair of A_n, and
 what the answer means for the valuation jump v(x y) - v(x) - v(y) of an arc of pairs over a valued field.
-Ledger rows A5-700 to A5-712 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+Ledger rows A5-700 to A5-712 of [the claim ledger](../a5-exceptional-fibers/README.md) carry the statements.
 
 ## Conventions
 
@@ -249,6 +249,9 @@ with no prediction written first.
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check
 
 Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python 3.14.9 with the standard library only.
+Gate `core-a5-zero-product-jets` replays the record: 451 s wall through the gate runner on six workers of the
+build host, and 305 s wall with 1,287 s of CPU in a direct run there. Gate `core-a5-zero-product-jets-self-test`
+runs the controls (14 s).
 
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --check
@@ -283,7 +286,7 @@ work at load near 55), in a 16 GiB scope.
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/offsheet_mechanism.py --check
 
-Measured: 204 s wall for `--out` on ALIENWARE (iqm-pin interpreter, 12 workers, 32 CPUs shared with other work), in an
+Measured: 204 s wall for `--out` on XXXXXXXXX (iqm-pin interpreter, 12 workers, 32 CPUs shared with other work), in an
 8 GiB scope. The Smith forms need python-flint.
 
 Review of result 10: [review record](../../archive/reviews/offsheet-mechanism/README.md).

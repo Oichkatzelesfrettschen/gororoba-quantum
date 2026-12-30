@@ -1,0 +1,288 @@
+{
+ "schema": "qd-box-kite-cases-v1",
+ "family": "belenos_input_override",
+ "job": "control",
+ "platforms": [
+  "qpu:belenos"
+ ],
+ "command": "sample_count",
+ "gate_form": "unitary",
+ "min_detected_photons": 1,
+ "iterations": 6,
+ "max_samples": 60000,
+ "max_shots": 120000,
+ "max_duration": 90,
+ "max_credits": 1.02,
+ "expected_seconds": 51.96,
+ "census": {
+  "path": "docs/evidence/box_kite_census/census.json",
+  "sha256": "36b820cf00c85e6889eeba9b1caf8a612bf2ff699208b5e19d3cef0c71d1f3c2"
+ },
+ "circuit": {
+  "file": "circuit.json",
+  "sha256": "69326bf0674a45e8c0005b10e2ac72cee36c122691ec0a5b542dbabb6e1fffb9"
+ },
+ "blocks": [
+  {
+   "config": "two_label-04",
+   "kind": "two_label",
+   "offset": 20,
+   "photons": [
+    20
+   ],
+   "m": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     -1
+    ]
+   ],
+   "t": 1,
+   "roles": [
+    "label_0",
+    "label_1",
+    "dilation",
+    "dilation"
+   ],
+   "ideal": [
+    "1/2",
+    "1/2",
+    "0",
+    "0"
+   ],
+   "p_algebra": "1",
+   "rows": [
+    [
+     "within_kite",
+     4
+    ],
+    [
+     "within_kite",
+     10
+    ],
+    [
+     "within_kite",
+     54
+    ],
+    [
+     "within_kite",
+     56
+    ],
+    [
+     "within_kite",
+     100
+    ],
+    [
+     "within_kite",
+     106
+    ],
+    [
+     "within_kite",
+     144
+    ],
+    [
+     "within_kite",
+     154
+    ],
+    [
+     "within_kite",
+     168
+    ],
+    [
+     "within_kite",
+     178
+    ],
+    [
+     "within_kite",
+     182
+    ],
+    [
+     "within_kite",
+     184
+    ],
+    [
+     "within_kite",
+     244
+    ],
+    [
+     "within_kite",
+     258
+    ],
+    [
+     "within_kite",
+     290
+    ],
+    [
+     "within_kite",
+     292
+    ],
+    [
+     "within_kite",
+     320
+    ],
+    [
+     "within_kite",
+     326
+    ],
+    [
+     "within_kite",
+     430
+    ],
+    [
+     "within_kite",
+     436
+    ],
+    [
+     "within_kite",
+     442
+    ],
+    [
+     "within_kite",
+     452
+    ],
+    [
+     "within_kite",
+     466
+    ],
+    [
+     "within_kite",
+     476
+    ],
+    [
+     "within_kite",
+     482
+    ],
+    [
+     "within_kite",
+     496
+    ],
+    [
+     "within_kite",
+     520
+    ],
+    [
+     "within_kite",
+     530
+    ],
+    [
+     "within_kite",
+     588
+    ],
+    [
+     "within_kite",
+     598
+    ],
+    [
+     "within_kite",
+     600
+    ],
+    [
+     "within_kite",
+     610
+    ],
+    [
+     "within_kite",
+     626
+    ],
+    [
+     "within_kite",
+     632
+    ],
+    [
+     "within_kite",
+     680
+    ],
+    [
+     "within_kite",
+     698
+    ],
+    [
+     "within_kite",
+     744
+    ],
+    [
+     "within_kite",
+     750
+    ],
+    [
+     "within_kite",
+     762
+    ],
+    [
+     "within_kite",
+     776
+    ],
+    [
+     "within_kite",
+     824
+    ],
+    [
+     "within_kite",
+     838
+    ]
+   ]
+  }
+ ],
+ "settings": [
+  {
+   "name": "e0-s46667-n10000",
+   "compilation_seed": 46667
+  },
+  {
+   "name": "e1-s20-n10000",
+   "compilation_seed": 20
+  },
+  {
+   "name": "e2-s46667-n10000",
+   "compilation_seed": 46667
+  },
+  {
+   "name": "e3-s20-n10000",
+   "compilation_seed": 20
+  },
+  {
+   "name": "e4-s46667-n10000",
+   "compilation_seed": 46667
+  },
+  {
+   "name": "e5-s20-n10000",
+   "compilation_seed": 20
+  }
+ ],
+ "design": "docs/design/belenos-input-override-case.md",
+ "seed_source": {
+  "draw": "draw-2026-10-18T083548Z.json",
+  "index": 0,
+  "use": "D3 and D4 fresh mesh",
+  "raw_sha256": "cc8dbc7c781fb85e2adcd17ac35741a76f463a977495160f071bf9ff705d5e37",
+  "value": 46667
+ },
+ "seeded_from": {
+  "case": "belenos_mesh/job-16",
+  "cases_sha256": "3cff3dec9eacb3e54b3657875507ee7f50f15bbf2bb4efe7290c838dae3d973b",
+  "use": "circuit.json byte for byte and compilation seeds 46667 and 20"
+ },
+ "preregistered": {
+  "question": "whether naming the circuit's own input mode in every setting changes the routing of mesh 29dc6ef8",
+  "observable": "tvd_cone_from_ideal of each setting (scripts/qd_belenos_cone.py run_cells)",
+  "setting": "passes at or below 0.2, fails at or above 0.5, void on another mesh",
+  "opening": "setting 0 is reported and decides nothing; when it does not pass, setting 1 is left out too",
+  "readings_of_one_job": {
+   "right": "every judged setting passes, on both meshes",
+   "wrong": "every judged seed-20 setting fails, and each judged seed-46667 setting passes or fails",
+   "mixed": "any other pattern, among them a void or intermediate load"
+  },
+  "readings_of_the_series": {
+   "override works": "the override job reads right; the control is not sent",
+   "override breaks the routing": "the override job reads wrong and the control reads right",
+   "chip or service": "both read wrong",
+   "undecided": "either job reads mixed, or the control is missing after a wrong override job"
+  },
+  "prediction": "override breaks the routing",
+  "loads": "the three settings on mesh 14a96ca6, which the retained replay reads at 0.11 to 0.12",
+  "before a report to the provider": "the pair is repeated with the control job first, since a fault that comes and goes with rate q gives this reading by chance with probability q (1 - q)"
+ }
+}

@@ -1,0 +1,6 @@
+core	column	row	score	plain	delta_au	v_east_au_day	v_north_au_day	reversed_above	tail_expected	orbit1	orbit2	orbit1_needed	orbit2_needed	vetted	nearest_known	nearest_px	identification	V_from_WD81_scale
+2,2	730	712	17.518	16.0283	36.300	2.664234e-03	-5.920519e-04	0	1.44e-23	11.2511	11.4159	5.647	5.687	True	84922 (2003 VS2)	0.33	recovery of 84922 (2003 VS2)	nan
+1,6	431	1735	10.766	9.4131	53.147	3.250587e-03	3.997041e-21	0	4.37e-09	6.5360	6.7841	3.397	3.258	True	(2010 WD81)	0.25	recovery of (2010 WD81)	nan
+4,0	1220	230	10.030	8.3171	48.315	-1.970053e-04	3.940106e-04	0	1.66e-07	4.1815	7.5670	2.928	2.953	True	19521 Chaos (1998 WH24)	0.32	recovery of 19521 Chaos (1998 WH24)	nan
+0,7	117	1901	7.078	6.4427	33.000	3.498489e-03	1.345573e-04	0	0.354	4.1236	4.9644	2.199	2.354	True	(2019 BX15)	156.74	new candidate	nan
+2,2	731	717	7.048	6.4974	48.315	-1.773048e-03	2.364063e-03	0	0.412	6.7686	1.8313	2.587	2.000	False	84922 (2003 VS2)	5.23	unvetted	nan

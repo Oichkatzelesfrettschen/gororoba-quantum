@@ -1,0 +1,42 @@
+{
+ "data": {
+  "J": [
+   4.514084707028484,
+   [
+    0,
+    46088278
+   ]
+  ],
+  "S59only": [
+   null,
+   [
+    -1,
+    -1
+   ]
+  ],
+  "S73only": [
+   null,
+   [
+    -1,
+    -1
+   ]
+  ]
+ },
+ "device": "cuda",
+ "devices": [
+  "cuda",
+  "cuda"
+ ],
+ "exclusion_bases": 32,
+ "realizations": 1000,
+ "rejected_fraction": 0.00398406374501992,
+ "rejected_pairs": 4,
+ "seconds": 18485.5,
+ "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#514",
+ "seed_value": 9792,
+ "shard": [
+  0,
+  1
+ ],
+ "shards": 2
+}

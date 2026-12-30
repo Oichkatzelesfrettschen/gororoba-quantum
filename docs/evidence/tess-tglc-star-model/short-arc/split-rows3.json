@@ -1,0 +1,102 @@
+[
+ {
+  "track": 14,
+  "linked_row": [
+   3.4460671280626882,
+   4.243438902919751
+  ],
+  "linked_column": [
+   -0.14002225268444063,
+   -0.5524525240362241
+  ],
+  "flank_score": 2.9044580964323066,
+  "flank_row_offsets_4_or_more": 4,
+  "flank_column_offsets_4_or_more": 0
+ },
+ {
+  "track": 16,
+  "linked_row": [
+   3.556100169503131,
+   3.9590785192888904
+  ],
+  "linked_column": [
+   0.3817104761033559,
+   0.19847196570899428
+  ],
+  "flank_score": 5.5273179103675885,
+  "flank_row_offsets_4_or_more": 2,
+  "flank_column_offsets_4_or_more": 0
+ },
+ {
+  "track": 17,
+  "linked_row": [
+   -0.6946939842748874,
+   -2.274208441943548,
+   -1.9381429508752914
+  ],
+  "linked_column": [
+   -1.0205320806944422,
+   -1.0231834355828826,
+   -1.0197351792785523
+  ],
+  "flank_score": 7.435353526491401,
+  "flank_row_offsets_4_or_more": 1,
+  "flank_column_offsets_4_or_more": 1
+ },
+ {
+  "track": 216,
+  "linked_row": [
+   6.304203243362962,
+   6.45366767579875
+  ],
+  "linked_column": [
+   0.6729697227218024,
+   0.6181778854016603
+  ],
+  "flank_score": null,
+  "flank_row_offsets_4_or_more": 0,
+  "flank_column_offsets_4_or_more": 0
+ },
+ {
+  "track": 217,
+  "linked_row": [
+   4.302424358928447,
+   5.3353565925454225
+  ],
+  "linked_column": [
+   -0.2175222382963176,
+   -0.34077260256302
+  ],
+  "flank_score": 0.8493275370192576,
+  "flank_row_offsets_4_or_more": 0,
+  "flank_column_offsets_4_or_more": 0
+ },
+ {
+  "track": 379,
+  "linked_row": [
+   2.897309686350807,
+   3.4890912415477584
+  ],
+  "linked_column": [
+   0.30582463720896425,
+   0.6684244312881409
+  ],
+  "flank_score": 3.685270068101711,
+  "flank_row_offsets_4_or_more": 0,
+  "flank_column_offsets_4_or_more": 0
+ },
+ {
+  "track": 413,
+  "linked_row": [
+   1.866948014747846,
+   3.6047628671713827
+  ],
+  "linked_column": [
+   0.49167496290390944,
+   0.08017818872347446
+  ],
+  "flank_score": 1.9199434198034644,
+  "flank_row_offsets_4_or_more": 0,
+  "flank_column_offsets_4_or_more": 0
+ }
+]

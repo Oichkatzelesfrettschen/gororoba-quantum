@@ -51,3 +51,5 @@ difference of 0.000e+00, ruff and mypy pass on the file, and the test file passe
 
 [reconciliation.md](reconciliation.md) holds every finding of every pass and its disposition, with worktree paths and
 other processes' branch names removed. The briefs and raw reports stay in the private review directory.
+
+[Sector 19 CCD search code review](blind-s19-ccd-code.md) reconciles the Neon-low read of the stage 2 search code and admission.

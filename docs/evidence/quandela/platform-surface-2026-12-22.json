@@ -1,0 +1,686 @@
+{
+ "platforms": {
+  "qpu:ascella": {
+   "digests": {
+    "specs.architecture": "26ce122dbfff778ecc82b7d454c869c58906ebc109077334e046d12c374e0b92",
+    "specs.commands": "b47dd3c7cd329d03a29f3af149d0c031058159ab3f2f726f374d65cddb49f489",
+    "specs.documentation": "ce984c44faad306aae67df844c550fcc4d89a8d4234f49eaf64fd7096d804128",
+    "specs.parameters.final_mode_number": "c8da54ed279ddbc23715896b54a97a0200267a2f7ff15ba8302d7442f4e7bd98",
+    "specs.parameters.use_photon_recycling": "ad06c09a05cce82aae09fce9b0c3ee44ddc7487c40b7940248935a834c7264b0"
+   },
+   "explorer": {
+    "bookable": true,
+    "kind": "qpu",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 1e-06,
+    "status": "maintenance"
+   },
+   "fields": {
+    "perfs.Clock (MHz)": "float",
+    "perfs.Dark counts (detection/s)": "list",
+    "perfs.HOM (%)": "float",
+    "perfs.Transmittance (%)": "float",
+    "perfs.g2 (%)": "float",
+    "specs.architecture": "str",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.connected_input_modes": "list",
+    "specs.constraints.max_mode_count": "int",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.max_sample_count": "null",
+    "specs.constraints.min_mode_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.default_mitigations": "str",
+    "specs.description": "str",
+    "specs.detector": "str",
+    "specs.documentation": "str",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.final_mode_number": "str",
+    "specs.parameters.use_photon_recycling": "str",
+    "specs.pcvl_version": "str",
+    "specs.pre_shots_compatibility": "bool",
+    "specs.processor_name": "str",
+    "specs.software_versions.exqalibur": "str",
+    "specs.software_versions.hardware-core-quandela": "str",
+    "specs.software_versions.mosaiq-arcturus": "str",
+    "specs.software_versions.pcvl-worker": "str",
+    "specs.software_versions.perceval-quandela": "str",
+    "specs.software_versions.universalchipworker": "str",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "perfs.Clock (MHz)": 13.33,
+    "perfs.HOM (%)": 88.24,
+    "perfs.Transmittance (%)": 4.84,
+    "perfs.g2 (%)": 2.5,
+    "specs.constraints.max_mode_count": 12,
+    "specs.constraints.max_photon_count": 6,
+    "specs.constraints.min_mode_count": 1,
+    "specs.constraints.min_photon_count": 1,
+    "specs.constraints.support_multi_photon": false,
+    "specs.default_mitigations": "pcvlar:zip:eJxTMFAwVDBQyMksLlEwAAAS5AMe",
+    "specs.description": "Ascella QPU",
+    "specs.detector": "threshold",
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.2",
+    "specs.pre_shots_compatibility": false,
+    "specs.processor_name": "qpu:ascella",
+    "specs.software_versions.exqalibur": "1.4.2",
+    "specs.software_versions.hardware-core-quandela": "3.9.11",
+    "specs.software_versions.mosaiq-arcturus": "2.1.5.2.post18",
+    "specs.software_versions.pcvl-worker": "2.1.1",
+    "specs.software_versions.perceval-quandela": "1.3.2",
+    "specs.software_versions.universalchipworker": "2.1.3",
+    "specs.type": "qpu",
+    "status": "maintenance",
+    "type": "qpu"
+   },
+   "kind": "qpu",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count",
+     "entropy",
+     "entropy_demo"
+    ],
+    "specs.connected_input_modes": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10
+    ],
+    "specs.default_mitigations": "pcvlar:zip:eJxTMFAwVDBQyMksLlEwAAAS5AMe",
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {
+    "perfs.Dark counts (detection/s)": {
+     "max": 92606,
+     "mean": 42917.083333333,
+     "min": 10305,
+     "n": 12,
+     "sha256": "58eaec15f50d73beb349ace3289de0330791ddcdc00dde7119c617a805cf4e0a"
+    }
+   }
+  },
+  "qpu:belenos": {
+   "digests": {
+    "specs.architecture": "4d1ede8b0b7dda1b8cc0536310d1c0f14c992e64e73f3363c0895560b8b17064",
+    "specs.commands": "b47dd3c7cd329d03a29f3af149d0c031058159ab3f2f726f374d65cddb49f489",
+    "specs.default_mitigations": "ffffe6971fde04f1635da46f3acc18dea7989ea4a00e833c41ff5fc3894f7e88",
+    "specs.documentation": "2b368693b8830e3d4c49f397340d12ee2d111c4b94ccb2d2ba00aa32dadc13cd",
+    "specs.parameters.final_mode_number": "c8da54ed279ddbc23715896b54a97a0200267a2f7ff15ba8302d7442f4e7bd98",
+    "specs.parameters.use_photon_recycling": "ad06c09a05cce82aae09fce9b0c3ee44ddc7487c40b7940248935a834c7264b0"
+   },
+   "explorer": {
+    "bookable": true,
+    "kind": "qpu",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 1e-06,
+    "status": "running"
+   },
+   "fields": {
+    "perfs.Clock (MHz)": "float",
+    "perfs.Dark counts (detection/s)": "list",
+    "perfs.HOM (%)": "float",
+    "perfs.Transmission per mode (%).t_in": "list",
+    "perfs.Transmission per mode (%).t_out": "list",
+    "perfs.Transmittance (%)": "float",
+    "perfs.g2 (%)": "float",
+    "specs.architecture": "str",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.connected_input_modes": "list",
+    "specs.constraints.max_mode_count": "int",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.max_sample_count": "null",
+    "specs.constraints.min_mode_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.default_mitigations": "str",
+    "specs.description": "str",
+    "specs.detector": "str",
+    "specs.documentation": "str",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.final_mode_number": "str",
+    "specs.parameters.use_photon_recycling": "str",
+    "specs.pcvl_version": "str",
+    "specs.pre_shots_compatibility": "bool",
+    "specs.processor_name": "str",
+    "specs.software_versions.exqalibur": "str",
+    "specs.software_versions.hardware-core-quandela": "str",
+    "specs.software_versions.mosaiq-belenos": "str",
+    "specs.software_versions.pcvl-worker": "str",
+    "specs.software_versions.perceval-quandela": "str",
+    "specs.software_versions.universalchipworker": "str",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "perfs.Clock (MHz)": 4.94,
+    "perfs.HOM (%)": 87.7,
+    "perfs.Transmittance (%)": 5.79,
+    "perfs.g2 (%)": 0.9,
+    "specs.constraints.max_mode_count": 24,
+    "specs.constraints.max_photon_count": 12,
+    "specs.constraints.min_mode_count": 1,
+    "specs.constraints.min_photon_count": 1,
+    "specs.constraints.support_multi_photon": false,
+    "specs.description": "Belenos QPU",
+    "specs.detector": "threshold",
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.2",
+    "specs.pre_shots_compatibility": false,
+    "specs.processor_name": "qpu:belenos",
+    "specs.software_versions.exqalibur": "1.4.2",
+    "specs.software_versions.hardware-core-quandela": "3.9.10",
+    "specs.software_versions.mosaiq-belenos": "2.10.1.1",
+    "specs.software_versions.pcvl-worker": "2.1.1",
+    "specs.software_versions.perceval-quandela": "1.3.2",
+    "specs.software_versions.universalchipworker": "2.1.1",
+    "specs.type": "qpu",
+    "status": "running",
+    "type": "qpu"
+   },
+   "kind": "qpu",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count",
+     "entropy"
+    ],
+    "specs.connected_input_modes": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     9,
+     12,
+     13,
+     16,
+     18,
+     20,
+     22
+    ],
+    "specs.default_mitigations": "pcvlar:zip:eJxTMFAwVDBQyMksLgEyDBVcUktSk0vyi5wScxLzkjPz0oGSBgC/8grp",
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {
+    "perfs.Dark counts (detection/s)": {
+     "max": 38.2,
+     "mean": 3.241666667,
+     "min": 0.0,
+     "n": 24,
+     "sha256": "70099b7799161c62b0457957486c5444dcf898942b59b37e928f59bb7f6d2c30"
+    },
+    "perfs.Transmission per mode (%).t_in": {
+     "max": 6.76,
+     "mean": 2.680833333,
+     "min": 0.0,
+     "n": 24,
+     "sha256": "4785fd80b8963659f1a26d17e317ce5361bd1f8c5b876a0551618b2aa8a094e1"
+    },
+    "perfs.Transmission per mode (%).t_out": {
+     "max": 122.68,
+     "mean": 98.519583333,
+     "min": 71.52,
+     "n": 24,
+     "sha256": "a8dd2dde478c81c16bf5e9de7445b0a9a5f4417bdbd5a5396f68431ea96a2d59"
+    }
+   }
+  },
+  "sim:ascella": {
+   "digests": {
+    "specs.architecture": "26ce122dbfff778ecc82b7d454c869c58906ebc109077334e046d12c374e0b92",
+    "specs.commands": "b47dd3c7cd329d03a29f3af149d0c031058159ab3f2f726f374d65cddb49f489",
+    "specs.default_mitigations": "ffffe6971fde04f1635da46f3acc18dea7989ea4a00e833c41ff5fc3894f7e88",
+    "specs.documentation": "db957b3c83b4d974eb7b9b76a3d28a743c5b17b2c95318d66d1888ca747d5906",
+    "specs.parameters.final_mode_number": "c8da54ed279ddbc23715896b54a97a0200267a2f7ff15ba8302d7442f4e7bd98",
+    "specs.parameters.use_photon_recycling": "ad06c09a05cce82aae09fce9b0c3ee44ddc7487c40b7940248935a834c7264b0"
+   },
+   "explorer": {
+    "bookable": false,
+    "kind": "simulator",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 0.0,
+    "status": "available"
+   },
+   "fields": {
+    "perfs": "empty",
+    "specs.architecture": "str",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.connected_input_modes": "list",
+    "specs.constraints.max_mode_count": "int",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.max_sample_count": "null",
+    "specs.constraints.min_mode_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.default_mitigations": "str",
+    "specs.description": "str",
+    "specs.detector": "str",
+    "specs.documentation": "str",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.final_mode_number": "str",
+    "specs.parameters.use_photon_recycling": "str",
+    "specs.pcvl_version": "str",
+    "specs.pre_shots_compatibility": "bool",
+    "specs.processor_name": "str",
+    "specs.software_versions": "empty",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "specs.constraints.max_mode_count": 12,
+    "specs.constraints.max_photon_count": 6,
+    "specs.constraints.min_mode_count": 1,
+    "specs.constraints.min_photon_count": 1,
+    "specs.constraints.support_multi_photon": false,
+    "specs.description": "Arcturus simulator",
+    "specs.detector": "threshold",
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.2",
+    "specs.pre_shots_compatibility": true,
+    "specs.processor_name": "sim:ascella",
+    "specs.type": "simulator",
+    "status": "available",
+    "type": "simulator"
+   },
+   "kind": "simulator",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count"
+    ],
+    "specs.connected_input_modes": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     10
+    ],
+    "specs.default_mitigations": "pcvlar:zip:eJxTMFAwVDBQyMksLgEyDBVcUktSk0vyi5wScxLzkjPz0oGSBgC/8grp",
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {}
+  },
+  "sim:belenos": {
+   "digests": {
+    "specs.architecture": "4d1ede8b0b7dda1b8cc0536310d1c0f14c992e64e73f3363c0895560b8b17064",
+    "specs.commands": "b47dd3c7cd329d03a29f3af149d0c031058159ab3f2f726f374d65cddb49f489",
+    "specs.default_mitigations": "ffffe6971fde04f1635da46f3acc18dea7989ea4a00e833c41ff5fc3894f7e88",
+    "specs.documentation": "0c7721e603051ecc353ae7d8b6402a826028134feb0663d60f1a3b50b79cf635",
+    "specs.parameters.final_mode_number": "c8da54ed279ddbc23715896b54a97a0200267a2f7ff15ba8302d7442f4e7bd98",
+    "specs.parameters.use_photon_recycling": "ad06c09a05cce82aae09fce9b0c3ee44ddc7487c40b7940248935a834c7264b0"
+   },
+   "explorer": {
+    "bookable": false,
+    "kind": "simulator",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 0.0,
+    "status": "available"
+   },
+   "fields": {
+    "perfs": "empty",
+    "specs.architecture": "str",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.connected_input_modes": "list",
+    "specs.constraints.max_mode_count": "int",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.max_sample_count": "null",
+    "specs.constraints.min_mode_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.default_mitigations": "str",
+    "specs.description": "str",
+    "specs.detector": "str",
+    "specs.documentation": "str",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.final_mode_number": "str",
+    "specs.parameters.use_photon_recycling": "str",
+    "specs.pcvl_version": "str",
+    "specs.pre_shots_compatibility": "bool",
+    "specs.processor_name": "str",
+    "specs.software_versions.exqalibur": "str",
+    "specs.software_versions.mosaiq-belenos": "str",
+    "specs.software_versions.pcvl-worker": "str",
+    "specs.software_versions.perceval-quandela": "str",
+    "specs.software_versions.universalchipworker": "str",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "specs.constraints.max_mode_count": 24,
+    "specs.constraints.max_photon_count": 12,
+    "specs.constraints.min_mode_count": 1,
+    "specs.constraints.min_photon_count": 1,
+    "specs.constraints.support_multi_photon": false,
+    "specs.description": "Belenos simulator",
+    "specs.detector": "threshold",
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.2",
+    "specs.pre_shots_compatibility": true,
+    "specs.processor_name": "sim:belenos",
+    "specs.software_versions.exqalibur": "1.4.2",
+    "specs.software_versions.mosaiq-belenos": "2.10.1",
+    "specs.software_versions.pcvl-worker": "2.1.1",
+    "specs.software_versions.perceval-quandela": "1.3.2",
+    "specs.software_versions.universalchipworker": "2.1.3",
+    "specs.type": "simulator",
+    "status": "available",
+    "type": "simulator"
+   },
+   "kind": "simulator",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count",
+     "entropy",
+     "entropy_demo"
+    ],
+    "specs.connected_input_modes": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     9,
+     12,
+     13,
+     16,
+     18,
+     20,
+     22
+    ],
+    "specs.default_mitigations": "pcvlar:zip:eJxTMFAwVDBQyMksLgEyDBVcUktSk0vyi5wScxLzkjPz0oGSBgC/8grp",
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {}
+  },
+  "sim:gpu:medium": {
+   "digests": {},
+   "explorer": {
+    "bookable": false,
+    "kind": "simulator",
+    "locked": true,
+    "max_duration": 300,
+    "price_per_shot": 0.0,
+    "status": "decommissioned"
+   },
+   "fields": {
+    "perfs.current_noise": "int",
+    "perfs.message": "str",
+    "specs.available_commands": "list",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.documentation": "empty",
+    "specs.min_client_version": "str",
+    "specs.pcvl_version": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "perfs.current_noise": 0,
+    "perfs.message": "I'm a perfect chip !",
+    "specs.constraints.max_photon_count": 24,
+    "specs.constraints.min_photon_count": 2,
+    "specs.constraints.support_multi_photon": true,
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "0.13.0",
+    "status": "decommissioned",
+    "type": "simulator"
+   },
+   "kind": "simulator",
+   "lists": {
+    "specs.available_commands": [
+     "samples",
+     "sample_count"
+    ]
+   },
+   "numeric": {}
+  },
+  "sim:gpu:small": {
+   "digests": {
+    "specs.commands": "edd9449d906fe2194f73a74551754383b40d9897318ea6b8197c48803c496d17",
+    "specs.parameters.compute_physical_logical_perf": "d97fdfaaa0d9dac7d1e7a66dd224acb0505c4155370627ce10bf8f55618eb163"
+   },
+   "explorer": {
+    "bookable": false,
+    "kind": "simulator",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 0.0,
+    "status": "unreachable"
+   },
+   "fields": {
+    "perfs.current_noise": "int",
+    "perfs.message": "str",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.constraints.accepted_state_kinds": "list",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.documentation": "empty",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.compute_physical_logical_perf": "str",
+    "specs.pcvl_version": "str",
+    "specs.software_versions.clifford-gpu-worker": "str",
+    "specs.software_versions.exqalibur": "str",
+    "specs.software_versions.pcvl-worker": "str",
+    "specs.software_versions.perceval-quandela": "str",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "perfs.current_noise": 0,
+    "perfs.message": "I'm a perfect chip !",
+    "specs.constraints.max_photon_count": 24,
+    "specs.constraints.min_photon_count": 2,
+    "specs.constraints.support_multi_photon": true,
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.0",
+    "specs.software_versions.clifford-gpu-worker": "1.3.1",
+    "specs.software_versions.exqalibur": "1.4.2",
+    "specs.software_versions.pcvl-worker": "2.1.1",
+    "specs.software_versions.perceval-quandela": "1.3.0",
+    "specs.type": "simulator",
+    "status": "unreachable",
+    "type": "simulator"
+   },
+   "kind": "simulator",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count"
+    ],
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {}
+  },
+  "sim:sampling": {
+   "digests": {
+    "specs.commands": "edd9449d906fe2194f73a74551754383b40d9897318ea6b8197c48803c496d17",
+    "specs.documentation": "1d562df383de0e1828f784ccd0ed7d682ec27936c3c6e78db41f53e7ca3c7a90",
+    "specs.parameters.compute_physical_logical_perf": "d97fdfaaa0d9dac7d1e7a66dd224acb0505c4155370627ce10bf8f55618eb163"
+   },
+   "explorer": {
+    "bookable": true,
+    "kind": "simulator",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 0.0,
+    "status": "available"
+   },
+   "fields": {
+    "perfs": "empty",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.constraints.accepted_state_kinds": "list",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.documentation": "str",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.compute_physical_logical_perf": "str",
+    "specs.pcvl_version": "str",
+    "specs.software_versions.default-simulator-worker": "str",
+    "specs.software_versions.exqalibur": "str",
+    "specs.software_versions.pcvl-worker": "str",
+    "specs.software_versions.perceval-quandela": "str",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "specs.constraints.max_photon_count": 12,
+    "specs.constraints.min_photon_count": 2,
+    "specs.constraints.support_multi_photon": true,
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.2",
+    "specs.software_versions.default-simulator-worker": "1.3.3",
+    "specs.software_versions.exqalibur": "1.4.2",
+    "specs.software_versions.pcvl-worker": "2.1.1",
+    "specs.software_versions.perceval-quandela": "1.3.2",
+    "specs.type": "simulator",
+    "status": "available",
+    "type": "simulator"
+   },
+   "kind": "simulator",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count"
+    ],
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {}
+  },
+  "sim:slos": {
+   "digests": {
+    "specs.commands": "edd9449d906fe2194f73a74551754383b40d9897318ea6b8197c48803c496d17",
+    "specs.documentation": "24d690a25996d7c8f54ea5fcaea953e0150bdd159bfbcc09b486d02c616023fb",
+    "specs.parameters.compute_physical_logical_perf": "d97fdfaaa0d9dac7d1e7a66dd224acb0505c4155370627ce10bf8f55618eb163"
+   },
+   "explorer": {
+    "bookable": false,
+    "kind": "simulator",
+    "locked": false,
+    "max_duration": 300,
+    "price_per_shot": 0.0,
+    "status": "available"
+   },
+   "fields": {
+    "perfs": "empty",
+    "specs.available_commands": "list",
+    "specs.commands": "str",
+    "specs.constraints.accepted_state_kinds": "list",
+    "specs.constraints.max_photon_count": "int",
+    "specs.constraints.min_photon_count": "int",
+    "specs.constraints.support_multi_photon": "bool",
+    "specs.documentation": "str",
+    "specs.known_mitigations": "list",
+    "specs.min_client_version": "str",
+    "specs.parameters.compute_physical_logical_perf": "str",
+    "specs.pcvl_version": "str",
+    "specs.software_versions.default-simulator-worker": "str",
+    "specs.software_versions.exqalibur": "str",
+    "specs.software_versions.pcvl-worker": "str",
+    "specs.software_versions.perceval-quandela": "str",
+    "specs.type": "str",
+    "status": "str",
+    "type": "str"
+   },
+   "figures": {
+    "specs.constraints.max_photon_count": 12,
+    "specs.constraints.min_photon_count": 2,
+    "specs.constraints.support_multi_photon": true,
+    "specs.min_client_version": "0.10.0",
+    "specs.pcvl_version": "1.3.2",
+    "specs.software_versions.default-simulator-worker": "1.3.3",
+    "specs.software_versions.exqalibur": "1.4.2",
+    "specs.software_versions.pcvl-worker": "2.1.1",
+    "specs.software_versions.perceval-quandela": "1.3.2",
+    "specs.type": "simulator",
+    "status": "available",
+    "type": "simulator"
+   },
+   "kind": "simulator",
+   "lists": {
+    "specs.available_commands": [
+     "probs",
+     "samples",
+     "sample_count"
+    ],
+    "specs.known_mitigations": [
+     "PhotonRecycling",
+     "CompilationAveraging",
+     "DistinguishablePhoton",
+     "DetectorBalancing"
+    ]
+   },
+   "numeric": {}
+  }
+ },
+ "retrieved_utc": "2026-12-22T22:29:53+00:00",
+ "schema": "qd-surface-v2"
+}

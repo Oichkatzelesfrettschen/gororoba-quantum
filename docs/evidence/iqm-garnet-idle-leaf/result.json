@@ -1,0 +1,186 @@
+{
+ "schema": "iqm-idle-leaf-v1",
+ "run": "2026-12-28T045422Z-garnet-loss-by-setting-garnet-settings",
+ "order": [
+  "end 0",
+  "end 1"
+ ],
+ "leaves": {
+  "QB8 with QB3": {
+   "covariance": {
+    "bare-1-1": [
+     -7e-05,
+     -6e-05
+    ],
+    "bare-1-2": [
+     0.00167,
+     0.00014
+    ],
+    "bare-1-4": [
+     0.00227,
+     0.0003
+    ],
+    "bare-1-8": [
+     0.00125,
+     -0.0003
+    ],
+    "bare-1-16": [
+     0.00211,
+     -0.0003
+    ],
+    "pulsed-1-1": [
+     0.00095,
+     -0.00029
+    ],
+    "zero-1-0": [
+     0.00033,
+     0.00023
+    ],
+    "rest-1-4": [
+     0.00152,
+     -0.00051
+    ],
+    "rest-1-16": [
+     -6e-05,
+     0.001
+    ]
+   },
+   "mean_gap_after_gates": 0.00145,
+   "error_from_the_spread_of_the_cells": 0.00034,
+   "cells_with_a_positive_gap": "5 of 6",
+   "mean_gap_without_gates": 0.00036
+  },
+  "QB8 with QB9": {
+   "covariance": {
+    "bare-1-1": [
+     0.00724,
+     0.00056
+    ],
+    "bare-1-2": [
+     0.00538,
+     -0.00013
+    ],
+    "bare-1-4": [
+     0.00439,
+     0.00059
+    ],
+    "bare-1-8": [
+     0.00416,
+     0.00026
+    ],
+    "bare-1-16": [
+     0.00369,
+     0.00145
+    ],
+    "pulsed-1-1": [
+     0.00404,
+     2e-05
+    ],
+    "zero-1-0": [
+     0.00027,
+     -0.00014
+    ],
+    "rest-1-4": [
+     0.00014,
+     0.00061
+    ],
+    "rest-1-16": [
+     6e-05,
+     -0.0002
+    ]
+   },
+   "mean_gap_after_gates": 0.00436,
+   "error_from_the_spread_of_the_cells": 0.00063,
+   "cells_with_a_positive_gap": "6 of 6",
+   "mean_gap_without_gates": 7e-05
+  },
+  "QB16 with QB17": {
+   "covariance": {
+    "bare-1-1": [
+     -0.00016,
+     -0.00048
+    ],
+    "bare-1-2": [
+     -8e-05,
+     5e-05
+    ],
+    "bare-1-4": [
+     -5e-05,
+     0.00048
+    ],
+    "bare-1-8": [
+     -0.00033,
+     -0.0
+    ],
+    "bare-1-16": [
+     -5e-05,
+     -0.00011
+    ],
+    "pulsed-1-1": [
+     -0.0002,
+     3e-05
+    ],
+    "zero-1-0": [
+     5e-05,
+     0.0002
+    ],
+    "rest-1-4": [
+     -0.00011,
+     -0.00189
+    ],
+    "rest-1-16": [
+     -0.00238,
+     -0.00183
+    ]
+   },
+   "mean_gap_after_gates": -0.00014,
+   "error_from_the_spread_of_the_cells": 0.00012,
+   "cells_with_a_positive_gap": "2 of 6",
+   "mean_gap_without_gates": 0.00036
+  },
+  "QB16 with QB20": {
+   "covariance": {
+    "bare-1-1": [
+     0.00251,
+     -9e-05
+    ],
+    "bare-1-2": [
+     0.00368,
+     -7e-05
+    ],
+    "bare-1-4": [
+     0.00133,
+     0.00056
+    ],
+    "bare-1-8": [
+     0.00277,
+     0.00013
+    ],
+    "bare-1-16": [
+     0.0017,
+     -6e-05
+    ],
+    "pulsed-1-1": [
+     0.00217,
+     -0.00062
+    ],
+    "zero-1-0": [
+     0.0005,
+     0.00011
+    ],
+    "rest-1-4": [
+     0.00014,
+     -0.00024
+    ],
+    "rest-1-16": [
+     0.00212,
+     -0.00223
+    ]
+   },
+   "mean_gap_after_gates": 0.00238,
+   "error_from_the_spread_of_the_cells": 0.00041,
+   "cells_with_a_positive_gap": "6 of 6",
+   "mean_gap_without_gates": 0.00171
+  }
+ }
+}

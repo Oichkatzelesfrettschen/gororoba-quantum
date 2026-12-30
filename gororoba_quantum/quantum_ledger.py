@@ -176,7 +176,7 @@ def build(
     return {
         "schema": "quantum-evidence-ledger-v1",
         "scope": {
-            "claims": "every research_state.json claim, including withdrawn claims and proposed experiments",
+            "claims": "every claim of the research registry, including withdrawn claims and proposed experiments",
             "runs": "the four provider adapters and retained Kaggle submission receipts",
             "artifacts": "git-tracked results/, docs/evidence/ and proofs/ files, plus claim evidence and documents",
             "boundary": "Unlinked artifacts require classification; a file is not an experiment or a trial.",

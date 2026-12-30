@@ -49,6 +49,7 @@ import kaggle_run
 import research_state
 
 import quantum_ledger
+import research_registry
 from parallel import ordered_map
 
 ROOT = research_state.ROOT
@@ -140,7 +141,7 @@ class Index:
     """Runs, acquisitions and claims joined by run path and job id."""
 
     def __init__(self) -> None:
-        self.registry: dict[str, Any] = _json(research_state.REGISTRY)
+        self.registry: dict[str, Any] = research_registry.load(research_state.REGISTRY)
         context = research_state.Context()
         research_state.validate(self.registry, context)
         self.gates = context.gates
@@ -228,7 +229,7 @@ class Index:
     def claim(self, claim_id: str) -> dict[str, Any]:
         claim = self.claims.get(claim_id)
         if claim is None:
-            raise SystemExit(f"no claim {claim_id} in {research_state.REGISTRY.relative_to(ROOT)}")
+            raise SystemExit(f"no claim {claim_id} in the research registry")
         paths = {a: self.acquisitions[a]["run"] for a in claim["acquisitions"]}
         missing = [f"acquisition {a} names run {path}" for a, path in paths.items() if path not in self.runs]
         if missing:
@@ -289,12 +290,14 @@ class Index:
         findings = validator.rows()
         if any(set(row) != set(validator.COLUMNS) or any(value is None for value in row.values()) for row in findings):
             raise ValueError("invalid A5 ledger: row width differs from its header")
-        problems = validator.check(findings)
+        problems = validator.check(findings) + validator.check_filing()
         if problems:
             raise ValueError("invalid A5 ledger: " + "; ".join(problems))
         view["algebra_findings"] = {
             "path": findings_path.relative_to(ROOT).as_posix(),
             "sha256": research_state.digest(findings_path),
+            "resolved_path": validator.RESOLVED.relative_to(ROOT).as_posix(),
+            "resolved_sha256": research_state.digest(validator.RESOLVED),
             "rows": findings,
             "boundary": (
                 "A5 statuses and field restrictions retain the algebra ledger's meanings. "

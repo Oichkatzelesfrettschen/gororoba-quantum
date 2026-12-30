@@ -1,0 +1,5 @@
+sector	bins	peak_dx	peak_dy	peak_over_scatter	center_over_scatter	reverse_peak_dx	reverse_peak_dy	reverse_peak_over_scatter	reverse_center_over_scatter	whole_patch_share	patch_bins
+12	149	9	3	22.625	4.084	-6	3	43.182	6.171	1.0	149
+66	167	5	0	16.683	4.03	-5	-10	7.461	0.707	1.0	167
+93	187	4	-5	16.595	0.808	-3	-5	18.983	-0.24	1.0	187
+104	189	1	10	6.856	3.583	-2	10	8.339	-0.175	1.0	189

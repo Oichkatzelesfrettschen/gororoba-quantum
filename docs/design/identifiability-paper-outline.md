@@ -4,7 +4,7 @@ Working title: *Identical real annihilator geometry in nonisomorphic Cayley-Dick
 
 This outline orders the claims of a paper on what the zero-divisor atlas of A_5 (the 32-dimensional
 Cayley-Dickson algebra) determines about the multiplication that produced it. Each claim cites a row of the claim
-ledger ([ledger.tsv](../evidence/a5-exceptional-fibers/ledger.tsv), ids `A5-nnn`) or a Lean declaration of
+ledger ([the findings ledger](../evidence/a5-exceptional-fibers/README.md), ids `A5-nnn`) or a Lean declaration of
 gororoba-math `lean/GororobaMath/CayleyDickson/ScalarMutation.lean` (sha256
 `04d414bb707ef9659484031aba3765bce931ff7a2d8713cd5da74420016658df` at gororoba-math commit
 `2ea0758909e2f58125ac35516b1117504074b6da`, namespace `CayleyDickson.Tower`). A sentence without a citation is

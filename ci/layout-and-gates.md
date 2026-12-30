@@ -12,35 +12,51 @@ parts `working/azure-results/**/*.tgz.part*`. A bulk file outside these patterns
 fetched until a pattern names it; the relation files, receipts and `.sha256` digests stay, since the A5 tests and
 findings ledger read those. `lint` and `types` fetch docs/ and results/ as their Python files
 only. Checkout took about 200 s of every job before (pull request 1008). A check that starts reading an excluded file
-adds it back to its job's pattern list.
+adds it back to its job's pattern list. The jobs of full.yml that run pytest fetch all of results/live. A test that reads tens of megabytes of retained
+records carries the `nightly` marker: `TEST_SHARD=K/N` deselects it, and the `core`, `scripts` and unsharded
+selections that full.yml uses run it. ci/test_live_records.txt lists the live files the tests read, the patterns a
+sparse checkout adds to run them without the rest of results/live.
 
-The modules run as scripts from gororoba_quantum/ and form no installable
+The modules run from gororoba_quantum/, a flat module as a script and the
+factoring/ package with `-m`, and form no installable
 package; requirements.txt pins the tested runtime and pyproject.toml carries
 lint and type-check configuration only.
 
 **Pull requests.** [.github/workflows/pr.yml](../.github/workflows/pr.yml)
 runs on every pull-request push, on every push to main (so the merged result is
 checked once) and on `workflow_dispatch`, cancels the run a newer pull-request
-push replaces, and holds five jobs that call
+push replaces, and holds the jobs below: lint, types and spelling. Every job ends within 45 seconds
+(owner, 2026-12-25), a draft and a ready pull request run the
+same set, and a check that takes longer, the test suite and the contract suites included, belongs in
+[.github/workflows/full.yml](../.github/workflows/full.yml), which runs nightly
+on main. The jobs call
 [ci/pr_checks.sh](pr_checks.sh) with its environment (loader TLS, one thread
 per native library, `GOROROBA_PINS_REQUIRED=1`):
 - `lint` installs the Ruff pin of ci/requirements-ci.txt and runs `ruff check`
   and `ruff format --check` over ci/, tests/, gororoba_quantum/, scripts/ and
   kaggle_kernel/;
-- `types` runs mypy over the same directories from gororoba_quantum/;
-- `tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over tests/
-  under an 8-minute step timeout and writes the 25 slowest tests to the job
-  summary, leaving out tests/gororoba_quantum/test_contract_suites.py; in
-  pr.yml it runs as two shards, tests/scripts and the rest (`TEST_SHARD`),
-  each after ci/runner_profile.py and a bytecode precompile, and the `tests`
-  check passes when both shards pass;
-- `contracts` runs that file the same way in parallel with `tests` under a
-  5-minute step timeout, so neither pytest step approaches its timeout;
-- `arm` runs the `tests` and `contracts` lanes on `ubuntu-26.04-arm`, and
-  `arm-macos-shard` runs them on `macos-26` as the two shards of `tests`
-  (`TEST_SHARD`, the contract suites in the core shard), each after a bytecode
-  precompile, with a 10-minute pytest step and a 6-minute contract-suites step;
-  the `arm (macos-26)` check passes when both macOS shards pass.
+- `types` runs mypy over the same directories from gororoba_quantum/, over the
+  mypy cache that the last push to main saved, and on a pull request or a dispatched run `ci/seed_provenance.py --shrink`, the
+  comparison of the seed baseline with main's, which a run of main itself cannot fail;
+- `spelling` runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose or source
+  fails it, and so does an emoji beyond those the change removes; ci/us_spelling_allow.txt lists the quoted titles, names
+  and upstream identifiers that pass and the files of upstream text and captured output that may hold an emoji. The
+  job then runs `ci/runner_image_records.py changed HEAD^1`, which fails when the pull request leaves a replayed float
+  record unbound; it reads the changed records from git objects, and the nightly test reads every record.
+
+The test suite and the contract suites left pr.yml on the owner's 45-second rule (2026-12-25), where their jobs
+measured 78 to 92 s each. `sh ci/pr_checks.sh tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over
+tests/, leaving out tests/gororoba_quantum/test_contract_suites.py, and `sh ci/pr_checks.sh contracts` runs that
+file; either can be run locally (`sh ci/pr_checks.sh tests PATH` for the touched tests), no local run is required
+before a push, and full.yml runs both each night. `TEST_SHARD=K/N` still splits the suite by the seconds of ci/test_seconds.tsv (ci/shard_tests.py).
+
+`full.yml` runs the whole suite on the x64 runners and, unsharded, on arm64,
+each with the contract suites. A red run opens the issue "main is red: full.yml"
+with the merges since the last green run (ci/red_main_issue.sh), and the next
+green run closes it. Repair a red main before the next merge. The numeric results
+of x64 are read there alone, so a change to numeric code dispatches it first:
+`gh workflow run full.yml --ref BRANCH`. No workflow requests a macOS runner
+(owner, 2026-12-24).
 
 Pull-request CI answers one question: does the change break the repository's
 own Python. Each test it runs builds its input or reads a small fixture and
@@ -49,9 +65,10 @@ replay, a `sha256sum -c` of committed files, a source-registry or reading-copy
 check against the gororoba-documents repositories, a research script run end to
 end) is an on-demand gate of [ci/gates.json](gates.json) (On-demand gates
 in [ci/AGENTS.md](AGENTS.md#on-demand-gates)), since it fails on state the pull request did not change.
-tests/providers/ holds the provider-library regressions, run in `tests` like
-any other test, so a pull request that bumps a pin in requirements.txt or
-ci/requirements-ci.txt runs them under the new versions. ci/provider_surface.py
+tests/providers/ holds the provider-library regressions, run by `sh ci/pr_checks.sh tests` like
+any other test, so the nightly full.yml run after a pin bump in requirements.txt or
+ci/requirements-ci.txt runs them under the new versions; a pull request that bumps a pin dispatches
+full.yml on its branch first (`gh workflow run full.yml --ref BRANCH`). ci/provider_surface.py
 scans gororoba_quantum/, scripts/ and ci/ at run time through parallel.py, and
 test_surface.py resolves every name the code imports from a pinned provider
 library (Qiskit, Aer, qiskit-ibm-runtime, samplomatic, Perceval, exqalibur,
@@ -61,14 +78,11 @@ resolve, with the reason. One file per library
 exercises the calls the code makes against answers fixed by construction (a Bell
 pair's support, the Hong-Ou-Mandel zero, a certain readout flip), locally and
 without credentials.
-The job timeouts are 8 minutes for `lint`, 10 for `types` (its mypy step 4), 12 for `tests` and
-`contracts`, 25 for `arm` and each `arm-macos-shard` job, and 2 for the `arm (macos-26)` check.
-`types`, `tests`, `contracts` and `arm` restore the pinned venv through
+`types` and the pytest jobs of full.yml restore the pinned venv through
 .github/actions/pins-venv, under a cache key that hashes the venv's inputs, and
 build it with ci/install_pins.sh on a miss; a push to main saves it where later
-pull requests restore it. Branch protection on main requires `lint`, `types`, `tests`, `contracts` and
-both `arm` legs (`arm (ubuntu-26.04-arm)`, `arm (macos-26)`) green on the
-head, for administrators too, without requiring the branch to
+pull requests restore it. Branch protection on main requires `lint` and `types`
+green on the head, for administrators too, without requiring the branch to
 be current with main. A pull request that `GITHUB_TOKEN` opened starts no
 `pull_request` workflow, so its author dispatches pr.yml on the branch
 (scripts/qd_schedule_tick.sh does so when a schedule finishes); a branch whose
@@ -86,7 +100,7 @@ types and tests), an unset one takes the host environment, and a drifted one
 exits 2 naming the differing pins and the command that runs the lane under
 the host environment.
 
-No workflow runs a schedule. The two crons that remain, quandela-schedule.yml
+full.yml is the one workflow that checks the tree on a schedule. The two other crons, quandela-schedule.yml
 and quandela-record-watch.yml, operate provider jobs and check no gate.
 `ci/premerge_gates.py` runs the fast gates of ci/gates.json on the merge of a
 branch into main, locally, to catch two branches that merge without a textual
@@ -121,6 +135,9 @@ working directory; [ci/run_gates.py](run_gates.py) runs them on
 a thread pool sized to the CPUs and keeps going past failures, so a
 red run lists every failing gate. No workflow runs them. A gate's `seconds` is the
 estimate that `ci/run_gates.py --max-seconds` and `ci/premerge_gates.py` filter by.
+A gate's optional `scope` states which files its command reads and which the
+pull-request checks read; `tests/ci/test_sources_gate_partition.py` holds the
+scope of `sources-122` to the two commands.
 Gate concurrency follows the detected allocation.
 Disposable
 build trees, task virtual environments, package caches and probes belong in
@@ -150,9 +167,11 @@ installs it into a separate virtual environment; Singular reads stdin even for `
 from `/dev/null`); `GOROROBA_SINGULAR_REQUIRED=1` turns the skip into a failure. A gate that skips ends its output with a
 `skipped:` line and exits 77; `ci/run_gates.py` prints `SKIP`, counts it apart from the passes and lists the
 skipped names, and status 77 from a gate without `requires`, without that line, or under the caller's `REQUIRED`
-variable is a failure. A run that passes no gate and skips at least one exits 77 itself. `verify.py` checks the
-gororoba-open commit named in [ci/open_gororoba.pin](open_gororoba.pin) by hand:
-`ci/fetch_open_gororoba.sh` sparse-checks out the paths it is given, and
+variable is a failure. A run that passes no gate and skips at least one exits 77 itself. `verify.py` checks a
+gororoba-open checkout by hand. [ci/open_gororoba.fetch-pin](open_gororoba.fetch-pin) names the commit to check out:
+`ci/fetch_open_gororoba.sh` sparse-checks out the paths it is given at that commit.
+[ci/open_gororoba.pin](open_gororoba.pin) holds the historical source identity whose digest retained records bind;
+its bytes stay, and the fetch script does not read it.
 `scripts/materialize_gororoba_csv.py` rewrites the git-ignored `data/csv`
 files from the registry records, whose sha256 pins `verify.py` rechecks. A
 pin bump is a reviewed commit. A new contract lands as a test function
@@ -327,9 +346,9 @@ carries `audit` and takes the `math_source` fixture of tests/conftest.py, since 
 repository.
 
 **Behavioral suite.** tests/ holds one pytest suite with two selections.
-`pr.yml` runs every test the `audit` marker (pyproject.toml) leaves
+`full.yml` runs every test the `audit` marker (pyproject.toml) leaves
 unmarked, so a new test needs no gate entry, timing entry or group and runs
-on every pull request. The rules that keep that run small:
+each night; `sh ci/pr_checks.sh tests PATH` runs it locally before a push. The rules that keep that run small:
 - A bug fix adds a focused unmarked test that fails before the fix.
 - A pull-request test builds its input in the test or reads it from
   tests/**/data/ or a retained file it checks in at most 3 s of CPU on the
@@ -362,7 +381,7 @@ on every pull request. The rules that keep that run small:
 - Cases that differ in kind are `pytest.mark.parametrize` rows of one test;
   a numeric sweep belongs in an audit test.
 - The job summary lists the 25 slowest tests. Hosted pytest time at about
-  2 minutes is the point to shrink or mark tests, well inside the 8-minute
+  2 minutes is the point to shrink or mark tests, well inside the 12-minute
   step timeout; the PR job adds no coverage or other plugin.
 The behavioral-suite gates select by path and ignore the marker, so they run
 every marked test they name; like every gate of ci/gates.json they run on demand.
@@ -394,7 +413,7 @@ name; a moved `--self-test` body leaves the module's CLI. A unittest suite
 that lives beside the code it checks joins `SUITES` in
 tests/test_unittest_suites.py, which runs it in place with its own directory
 on sys.path, and its single-script gate leaves ci/gates.json unless a claim in
-docs/state/research_state.json cites that gate. The suite starts git
+the research registry cites that gate. The suite starts git
 and child interpreters.
 tests/test_evidence_ledgers.py checks each retained `SHA256SUMS`-style ledger a `sha256sum -c` gate once
 checked, one test id per ledger, resolving names against the gate's working directory as sha256sum does; a

@@ -1,0 +1,11 @@
+ztf 2906.84: body along 4.75, still 3.33, gap 1.41; null cells 80: gap median -1.05, largest 0.54, at 1 or more 0, of these as loud as the body 0
+ps1 56624: body along 4.52, still 1.99, gap 2.53; null cells 120: gap median -1.44, largest 1.01, at 1 or more 1, of these as loud as the body 1
+2018 to 2020: nights 261, mean flux 1.292 +- 0.050, S 25.8, chi-square 236.9 on 260, p 0.845; positive 240
+  a steady source: nights at S 5 0.8, median S 1.35; read 1, 1.43
+  five largest 5.70, 4.72, 4.71, 4.16, 4.15; S without the ten strongest 22.7
+2021 to 2025: nights 310, mean flux 1.410 +- 0.048, S 29.6, chi-square 323.7 on 309, p 0.272; positive 272
+  a steady source: nights at S 5 0.8, median S 1.50; read 1, 1.46
+  five largest 5.98, 4.64, 4.56, 4.49, 4.36; S without the ten strongest 27.0
+all: nights 571, mean flux 1.354 +- 0.034, S 39.3, chi-square 563.5 on 570, p 0.568; positive 512
+  a steady source: nights at S 5 1.7, median S 1.44; read 2, 1.44
+  five largest 5.98, 5.70, 4.72, 4.71, 4.64; S without the ten strongest 36.9

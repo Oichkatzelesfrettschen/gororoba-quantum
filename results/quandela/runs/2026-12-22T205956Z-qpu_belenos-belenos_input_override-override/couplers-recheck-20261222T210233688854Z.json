@@ -1,0 +1,9 @@
+{
+ "architecture_source": "live",
+ "checked_utc": "2026-12-22T21:02:33+00:00",
+ "compiled_couplers_checked": "match",
+ "couplers_checked": "live-match",
+ "job_id": "3733c348-fdd3-4bc8-b95b-666bbdcf654a",
+ "platform_record_sha256": "bf5869df5f1a98fc0eaa951eedde71749d241d3936ee95cb80cdee790aa52609",
+ "schema": "qd-couplers-recheck-v1"
+}

@@ -1,0 +1,43 @@
+box_px	statistic	value
+15	injections read	256
+15	injected reads without coverage	0
+15	displaced reads	256
+15	displaced mean snr	+0.0537
+15	displaced spread of snr	1.0501
+15	cells with a retained score	256
+15	of them, forced under retained	224
+15	median retained less forced	+0.1645
+15	cells without a retained score	0
+15	of them, forced at 5.0 and more	0
+15	of them, forced at 5.5 and more	0
+15	median forced of them	nan
+15	control rows	64
+15	largest control difference	0.0000
+9	injections read	256
+9	injected reads without coverage	0
+9	displaced reads	256
+9	displaced mean snr	+0.0405
+9	displaced spread of snr	1.0647
+9	cells with a retained score	256
+9	of them, forced under retained	214
+9	median retained less forced	+0.1773
+9	cells without a retained score	0
+9	of them, forced at 5.0 and more	0
+9	of them, forced at 5.5 and more	0
+9	median forced of them	nan
+9	control rows	64
+9	largest control difference	0.0001
+7	injections read	256
+7	injected reads without coverage	0
+7	displaced reads	256
+7	displaced mean snr	+0.0102
+7	displaced spread of snr	1.0807
+7	cells with a retained score	256
+7	of them, forced under retained	216
+7	median retained less forced	+0.1952
+7	cells without a retained score	0
+7	of them, forced at 5.0 and more	0
+7	of them, forced at 5.5 and more	0
+7	median forced of them	nan
+7	control rows	64
+7	largest control difference	0.0000

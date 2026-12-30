@@ -2,7 +2,9 @@
 
 Execution requires the written approval text and the digest printed by plan.
 Every batch passes the existing account-wide pacing and durable submission
-guards. A partially created batch stops execution for read-only reconciliation.
+guards and reaches the service through qi_platform_leased.submit, which holds
+the account's submit lease for a hardware batch. A partially created batch
+stops execution for read-only reconciliation.
 """
 
 from __future__ import annotations
@@ -192,6 +194,7 @@ def execute(directory: Path, approval: str, approved_sha256: str, max_wait_secon
     if not math.isfinite(max_wait_seconds) or max_wait_seconds <= 0:
         raise ValueError("max wait must be finite and positive")
     import qi_platform
+    import qi_platform_leased
 
     container = {
         "schema": "qi-campaign-v1",
@@ -244,7 +247,7 @@ def execute(directory: Path, approval: str, approved_sha256: str, max_wait_secon
             if (batch / "preflight-refusal.json").exists():
                 raise ValueError("a retained preflight refusal requires a separately recorded retry")
             try:
-                qi_platform.submit(
+                qi_platform_leased.submit(
                     batch, 7, approval, expected_cases_sha256=intent["cases_sha256"], execution_deadline=deadline
                 )
             except BaseException:

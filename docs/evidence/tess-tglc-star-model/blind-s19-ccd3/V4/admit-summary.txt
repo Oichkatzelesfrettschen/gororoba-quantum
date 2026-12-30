@@ -1,0 +1,25 @@
+R = 7.167 (largest reversed snr peak); NU-1 (10 <= R <= 16): False
+reversed tail: top 50 from 6.093, exponential scale 0.208
+forward robust peaks above R: 2
+KA-1: {}
+KA-2: {}
+KA-3 (score / S within 0.5 to 2): {'118228 (1996 TQ66)': 1.544, '470443 (2007 XV50)': 0.653, '248835 (2006 SX368)': 0.45}
+KA-4: {}
+shell thresholds R_s: S1 6.047, S2 6.502, S3 6.615, S4 7.167 ; R 7.167
+grid7 factor 1.0 at 33.0 au (shell S1): 14 of 16 by shell threshold, 14 by R
+grid7 factor 1.0 at 45.0 au (shell S2): 15 of 16 by shell threshold, 14 by R
+grid7 factor 1.0 at 60.0 au (shell S3): 16 of 16 by shell threshold, 16 by R
+grid7 factor 1.0 at 80.0 au (shell S4): 16 of 16 by shell threshold, 16 by R
+grid7 factor 1.5 at 33.0 au (shell S1): 16 of 16 by shell threshold, 16 by R
+grid7 factor 1.5 at 45.0 au (shell S2): 16 of 16 by shell threshold, 16 by R
+grid7 factor 1.5 at 60.0 au (shell S3): 16 of 16 by shell threshold, 16 by R
+grid7 factor 1.5 at 80.0 au (shell S4): 16 of 16 by shell threshold, 16 by R
+grid7 factor 2.0 at 33.0 au (shell S1): 16 of 16 by shell threshold, 16 by R
+grid7 factor 2.0 at 45.0 au (shell S2): 16 of 16 by shell threshold, 16 by R
+grid7 factor 2.0 at 60.0 au (shell S3): 16 of 16 by shell threshold, 16 by R
+grid7 factor 2.0 at 80.0 au (shell S4): 16 of 16 by shell threshold, 16 by R
+grid7 factor 3.0 at 33.0 au (shell S1): 16 of 16 by shell threshold, 16 by R
+grid7 factor 3.0 at 45.0 au (shell S2): 16 of 16 by shell threshold, 16 by R
+grid7 factor 3.0 at 60.0 au (shell S3): 16 of 16 by shell threshold, 16 by R
+grid7 factor 3.0 at 80.0 au (shell S4): 16 of 16 by shell threshold, 16 by R
+grid7 factors 1, 1.5 and 2: 189 of 192 by shell thresholds, 188 by R

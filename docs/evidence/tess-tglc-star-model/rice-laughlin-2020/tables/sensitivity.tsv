@@ -1,0 +1,7 @@
+case	candidates	mean_midrank	two_sided_p
+all	11	0.4798	0.8188
+without_10	10	0.4652	0.7072
+without_11	10	0.5027	0.9773
+forward_controls	11	0.5141	0.8732
+reverse_controls	11	0.4532	0.5932
+family_rule	6	0.4073	0.4405

@@ -1,0 +1,14 @@
+119 places; in reach 99, moved by -0.05 mag 93, by +0.05 106
+  in reach: 99 places, 17805 images, by date 64.8 GB, one size 102.4 GB, 15577 quadrants 120 GB; 72 with a crowded night
+  in reach, 60 au or less: 27 places, 4568 images, by date 18.2 GB, one size 34.9 GB, 4489 quadrants 35 GB; 20 with a crowded night
+  new, in reach: 97 places, 17443 images, by date 63.5 GB, one size 100.0 GB, 15240 quadrants 117 GB; 70 with a crowded night
+  new, in reach, 60 au or less: 26 places, 4470 images, by date 17.7 GB, one size 33.9 GB, 4391 quadrants 34 GB; 19 with a crowded night
+in reach with every night of more than 6 images left out
+  all: 93 of 119
+  in reach: 93 of 99
+  in reach, 60 au or less: 25 of 27
+  new, in reach: 91 of 97
+  new, in reach, 60 au or less: 24 of 26
+images of the fullest night, places: over 6 80, 8 to 165 51, 166 to 168 3, over 168 7
+new places at 60 au or less whose grids share sky at the middle of the window
+  ccd3: (1559, 86) at 48.315 au and (1552, 85) at 30.000 au, 7 px apart

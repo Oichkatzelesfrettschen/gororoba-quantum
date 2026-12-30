@@ -1,0 +1,9 @@
+Register use of gather_scores, read 2026-12-24 on the build host (UTC)
+
+Command: nvcc -O3 -arch=sm_89 -shared -Xcompiler -fPIC -allow-unsupported-compiler -o libgather.so wide-fused-unit/gather.cu
+         cuobjdump --dump-resource-usage libgather.so
+
+Cuda compilation tools, release 13.5, V13.5.79
+Build cuda_13.5.r13.5/compiler.39514324_0
+ Function gather_scores:
+  REG:130 STACK:0 SHARED:128 LOCAL:0 CONSTANT[0]:416 TEXTURE:0 SURFACE:0 SAMPLER:0

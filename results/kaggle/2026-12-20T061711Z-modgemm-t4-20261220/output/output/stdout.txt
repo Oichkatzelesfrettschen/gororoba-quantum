@@ -1,0 +1,384 @@
+{"name": "env", "mode": ["--mode", "env"], "exit": 0, "seconds": 39.6}
+ref 96x600x104 0.1s spot checks 96
+ref 245x520x130 0.0s spot checks 96
+{"name": "ref", "mode": ["--mode", "ref"], "exit": 0, "seconds": 2.1}
+worst [True, True, True, True, True, True, True, True]
+cpu t=4 r0 96x600x104 0.011s 1.1 GFLOP/s exact=True other=0.2
+cpu t=4 r0 245x520x130 0.001s 32.8 GFLOP/s exact=True other=3.6
+{"name": "cpu", "mode": ["--mode", "cpu", "--threads", "4"], "exit": 0, "seconds": 4.7}
+worst gpu-f64 [True, True, True, True, True, True, True, True]
+worst gpu-f32-limbs [True, True, True, True, True, True, True, True]
+worst gpu-int8x4 [True, True, True, True, True, True, True, True]
+worst gpu-int8x4-colB [True, True, True, True, True, True, True, True]
+worst gpu-int8x3-karatsuba-hybrid [True, True, True, True, True, True, True, True]
+worst gpu-fp16-limbs [True, True, True, True, True, True, True, True]
+worst gpu-bf16-limbs [False]
+gpu-f64 r0 96x600x104 0.0003s 47.3 GFLOP/s exact=True 
+gpu-f32-limbs r0 96x600x104 0.0011s 11.2 GFLOP/s exact=True 
+gpu-int8x4 r0 96x600x104 0.0007s 16.3 GFLOP/s exact=True 
+gpu-int8x4-colB r0 96x600x104 0.0007s 16.9 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r0 96x600x104 0.0011s 10.8 GFLOP/s exact=True 
+gpu-fp16-limbs r0 96x600x104 0.0009s 12.8 GFLOP/s exact=True 
+gpu-bf16-limbs r0 96x600x104 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r0 245x520x130 0.0005s 73.2 GFLOP/s exact=True 
+gpu-f32-limbs r0 245x520x130 0.0010s 34.4 GFLOP/s exact=True 
+gpu-int8x4 r0 245x520x130 0.0007s 47.1 GFLOP/s exact=True 
+gpu-int8x4-colB r0 245x520x130 0.0013s 26.4 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r0 245x520x130 0.0011s 30.3 GFLOP/s exact=True 
+gpu-fp16-limbs r0 245x520x130 0.0009s 35.0 GFLOP/s exact=True 
+gpu-bf16-limbs r0 245x520x130 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+{"name": "gpu", "mode": ["--mode", "gpu"], "exit": 0, "seconds": 49.6}
+worst devarith-int8-fused [True, True, True, True, True, True, True, True]
+devarith-int8-fused r0 96x600x104 0.0007s 16.9 GFLOP/s exact=True 
+devarith-int8-fused r0 245x520x130 0.0007s 48.4 GFLOP/s exact=True 
+{"name": "cupy", "mode": ["--mode", "cupy"], "exit": 0, "seconds": 13.9}
+modgemm bench: C = A @ B mod 32009, seed 20261220; seconds = median over rounds of each round's median of 5 timed runs
+host: Intel(R) Xeon(R) CPU @ 2.00GHz | 4 threads | python 3.13.16 numpy 2.1.3 | Linux-6.18.55+-x86_64-with-glibc2.39
+blas: [{"user_api": "blas", "internal_api": "openblas", "num_threads": 4, "prefix": "libscipy_openblas", "filepath": "libscipy_openblas64_-ff651d7f.so", "version": "0.3.27", "threading_layer": "pthreads", "architecture": "SkylakeX"}]
+gpu: Tesla T4, 580.178.04, 15360 MiB, 1590 MHz, 70.00 W
+Tesla T4, 580.178.04, 15360 MiB, 1590 MHz, 70.00 W (compute capability [7, 5]) | torch 2.11.0+cu130 cuda 13.0 | python 3.13.16 numpy 2.1.3
+gpu flags: {"allow_tf32": false, "float32_matmul_precision": "highest", "allow_fp16_reduced_precision_reduction": "False", "allow_bf16_reduced_precision_reduction": "False"}
+digit formats: {"fp16_first_inexact_integer": 2049, "fp16_holds_0_255_and_minus128_127": true, "bf16_first_inexact_integer": 257, "bf16_holds_0_255_and_minus128_127": true}
+cupy 14.0.1 | repository module sha256 d5bf4f187ca441ae018b534a56dd221341ebbf5045c5c4bca8b75b319838ad9c | repository head 
+
+shape 96x600x104 (), 0.01 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-f64                         0.0003       47 0.0003-0.0003     yes  0.0002  0.0001  0.0000  0.0000   0.0005      10     992 -2.0
+gpu-int8x4-colB                 0.0007       17 0.0007-0.0007     yes  0.0002  0.0001  0.0000  0.0000   0.0009      10     992 12.0
+devarith-int8-fused             0.0007       17 0.0007-0.0007     yes  0.0002  0.0001  0.0001  0.0000   0.0010       9     775 -1.4
+gpu-int8x4                      0.0007       16 0.0007-0.0007     yes  0.0002  0.0001  0.0000  0.0000   0.0009      10     992 11.4
+gpu-fp16-limbs                  0.0009       13 0.0009-0.0009     yes  0.0002  0.0001  0.0000  0.0000   0.0011       9     992  9.0
+gpu-f32-limbs                   0.0011       11 0.0011-0.0011     yes  0.0002  0.0001  0.0000  0.0000   0.0013      10     992 -1.3
+gpu-int8x3-karatsuba-hybrid     0.0011       11 0.0011-0.0011     yes  0.0002  0.0001  0.0000  0.0000   0.0013      10     992 -1.3
+cpu-f64-blas t=4                0.0111        1 0.0111-0.0111     yes       -       -       -       -   0.0112       -     636  0.2
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 96x600x104 (smoke a), 0.01 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-f64                         0.0003       47 0.0003-0.0003     yes  0.0002  0.0001  0.0000  0.0000   0.0005      10     992 -2.0
+gpu-int8x4-colB                 0.0007       17 0.0007-0.0007     yes  0.0002  0.0001  0.0000  0.0000   0.0009      10     992 12.0
+devarith-int8-fused             0.0007       17 0.0007-0.0007     yes  0.0002  0.0001  0.0001  0.0000   0.0010       9     775 -1.4
+gpu-int8x4                      0.0007       16 0.0007-0.0007     yes  0.0002  0.0001  0.0000  0.0000   0.0009      10     992 11.4
+gpu-fp16-limbs                  0.0009       13 0.0009-0.0009     yes  0.0002  0.0001  0.0000  0.0000   0.0011       9     992  9.0
+gpu-f32-limbs                   0.0011       11 0.0011-0.0011     yes  0.0002  0.0001  0.0000  0.0000   0.0013      10     992 -1.3
+gpu-int8x3-karatsuba-hybrid     0.0011       11 0.0011-0.0011     yes  0.0002  0.0001  0.0000  0.0000   0.0013      10     992 -1.3
+cpu-f64-blas t=4                0.0111        1 0.0111-0.0111     yes       -       -       -       -   0.0112       -     636  0.2
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 245x520x130 (), 0.03 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-f64                         0.0005       73 0.0005-0.0005     yes  0.0003  0.0001  0.0001  0.0000   0.0008      11     992 -1.6
+devarith-int8-fused             0.0007       48 0.0007-0.0007     yes  0.0003  0.0001  0.0001  0.0000   0.0010      10     775 -1.4
+gpu-int8x4                      0.0007       47 0.0007-0.0007     yes  0.0003  0.0001  0.0001  0.0000   0.0010      12     992 12.1
+gpu-fp16-limbs                  0.0009       35 0.0009-0.0009     yes  0.0003  0.0001  0.0001  0.0000   0.0013      11     992 -1.3
+gpu-f32-limbs                   0.0010       34 0.0010-0.0010     yes  0.0003  0.0001  0.0001  0.0000   0.0013      12     992 -1.3
+cpu-f64-blas t=4                0.0010       33 0.0010-0.0010     yes       -       -       -       -   0.0012       -     636  3.6
+gpu-int8x3-karatsuba-hybrid     0.0011       30 0.0011-0.0011     yes  0.0003  0.0001  0.0001  0.0000   0.0014      12     992 -1.2
+gpu-int8x4-colB                 0.0013       26 0.0013-0.0013     yes  0.0003  0.0001  0.0001  0.0000   0.0016      12     992 -0.8
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 245x520x130 (smoke b), 0.03 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-f64                         0.0005       73 0.0005-0.0005     yes  0.0003  0.0001  0.0001  0.0000   0.0008      11     992 -1.6
+devarith-int8-fused             0.0007       48 0.0007-0.0007     yes  0.0003  0.0001  0.0001  0.0000   0.0010      10     775 -1.4
+gpu-int8x4                      0.0007       47 0.0007-0.0007     yes  0.0003  0.0001  0.0001  0.0000   0.0010      12     992 12.1
+gpu-fp16-limbs                  0.0009       35 0.0009-0.0009     yes  0.0003  0.0001  0.0001  0.0000   0.0013      11     992 -1.3
+gpu-f32-limbs                   0.0010       34 0.0010-0.0010     yes  0.0003  0.0001  0.0001  0.0000   0.0013      12     992 -1.3
+cpu-f64-blas t=4                0.0010       33 0.0010-0.0010     yes       -       -       -       -   0.0012       -     636  3.6
+gpu-int8x3-karatsuba-hybrid     0.0011       30 0.0011-0.0011     yes  0.0003  0.0001  0.0001  0.0000   0.0014      12     992 -1.2
+gpu-int8x4-colB                 0.0013       26 0.0013-0.0013     yes  0.0003  0.0001  0.0001  0.0000   0.0016      12     992 -0.8
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+worst-case (shape (45, 8192, 83)): constants at the digit extremes plus an extreme-value mix, against Python-int and int64 expectations
+  cpu-f64-blas t=4               all 8 exact
+  gpu-f64                        all 8 exact
+  gpu-f32-limbs                  all 8 exact
+  gpu-int8x4                     all 8 exact
+  gpu-int8x4-colB                all 8 exact
+  gpu-int8x3-karatsuba-hybrid    all 8 exact
+  gpu-fp16-limbs                 all 8 exact
+  gpu-bf16-limbs                 [{"case": "const 31999 x 31999", "error": "RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')", "exact": false}]
+  devarith-int8-fused            all 8 exact
+int8 Karatsuba feasibility enumeration: {"centered": {"min_max_abs_sum": [177, 175], "min_max_abs_diff": [178, 175], "min_over_int8_digit_bases": [177, 175]}, "uncentered": {"min_max_abs_sum": [251, 238], "min_max_abs_diff": [253, 233], "min_over_int8_digit_bases": [251, 252]}, "int8_limit": 127, "feasible": false}
+
+verdicts on the parent predictions: {
+ "A1": {
+  "per_shape": [],
+  "holds": false
+ },
+ "A2": {
+  "per_shape": [],
+  "holds": false
+ }
+}
+
+
+{"name": "merge", "mode": ["--mode", "merge"], "exit": 0, "seconds": 0.3}
+{"name": "env", "mode": ["--mode", "env"], "exit": 0, "seconds": 39.3}
+ref 2048x4096x1024 1.7s spot checks 96
+ref 245x2500x5100 0.7s spot checks 96
+ref 2048x2048x5100 4.8s spot checks 96
+ref 8192x8192x8192 120.5s spot checks 96
+{"name": "ref", "mode": ["--mode", "ref"], "exit": 0, "seconds": 133.5}
+worst [True, True, True, True, True, True, True, True]
+cpu t=4 r0 2048x4096x1024 0.151s 114.1 GFLOP/s exact=True other=-0.0
+cpu t=4 r1 2048x4096x1024 0.148s 116.3 GFLOP/s exact=True other=0.0
+cpu t=4 r2 2048x4096x1024 0.149s 115.6 GFLOP/s exact=True other=0.0
+cpu t=4 r0 245x2500x5100 0.072s 86.9 GFLOP/s exact=True other=-0.0
+cpu t=4 r1 245x2500x5100 0.074s 84.3 GFLOP/s exact=True other=0.4
+cpu t=4 r2 245x2500x5100 0.069s 90.2 GFLOP/s exact=True other=0.0
+cpu t=4 r0 2048x2048x5100 0.421s 101.5 GFLOP/s exact=True other=0.0
+cpu t=4 r1 2048x2048x5100 0.420s 101.8 GFLOP/s exact=True other=0.1
+cpu t=4 r2 2048x2048x5100 0.415s 103.1 GFLOP/s exact=True other=0.0
+cpu t=4 r0 8192x8192x8192 9.789s 112.3 GFLOP/s exact=True other=0.0
+cpu t=4 r1 8192x8192x8192 9.794s 112.3 GFLOP/s exact=True other=0.0
+cpu t=4 r2 8192x8192x8192 9.761s 112.6 GFLOP/s exact=True other=0.0
+{"name": "cpu", "mode": ["--mode", "cpu", "--threads", "4"], "exit": 0, "seconds": 217.0}
+worst gpu-f64 [True, True, True, True, True, True, True, True]
+worst gpu-f32-limbs [True, True, True, True, True, True, True, True]
+worst gpu-int8x4 [True, True, True, True, True, True, True, True]
+worst gpu-int8x4-colB [True, True, True, True, True, True, True, True]
+worst gpu-int8x3-karatsuba-hybrid [True, True, True, True, True, True, True, True]
+worst gpu-fp16-limbs [True, True, True, True, True, True, True, True]
+worst gpu-bf16-limbs [False]
+gpu-f64 r0 2048x4096x1024 0.0751s 228.7 GFLOP/s exact=True 
+gpu-f32-limbs r0 2048x4096x1024 0.0273s 630.2 GFLOP/s exact=True 
+gpu-int8x4 r0 2048x4096x1024 0.0096s 1786.3 GFLOP/s exact=True 
+gpu-int8x4-colB r0 2048x4096x1024 0.0068s 2544.1 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r0 2048x4096x1024 0.0123s 1398.7 GFLOP/s exact=True 
+gpu-fp16-limbs r0 2048x4096x1024 0.0169s 1017.9 GFLOP/s exact=True 
+gpu-bf16-limbs r0 2048x4096x1024 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r1 2048x4096x1024 0.0746s 230.2 GFLOP/s exact=True 
+gpu-f32-limbs r1 2048x4096x1024 0.0280s 613.3 GFLOP/s exact=True 
+gpu-int8x4 r1 2048x4096x1024 0.0099s 1729.9 GFLOP/s exact=True 
+gpu-int8x4-colB r1 2048x4096x1024 0.0068s 2539.4 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r1 2048x4096x1024 0.0124s 1384.1 GFLOP/s exact=True 
+gpu-fp16-limbs r1 2048x4096x1024 0.0170s 1011.7 GFLOP/s exact=True 
+gpu-bf16-limbs r1 2048x4096x1024 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r2 2048x4096x1024 0.0748s 229.7 GFLOP/s exact=True 
+gpu-f32-limbs r2 2048x4096x1024 0.0286s 600.8 GFLOP/s exact=True 
+gpu-int8x4 r2 2048x4096x1024 0.0101s 1693.1 GFLOP/s exact=True 
+gpu-int8x4-colB r2 2048x4096x1024 0.0069s 2501.7 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r2 2048x4096x1024 0.0125s 1370.0 GFLOP/s exact=True 
+gpu-fp16-limbs r2 2048x4096x1024 0.0171s 1002.4 GFLOP/s exact=True 
+gpu-bf16-limbs r2 2048x4096x1024 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r0 245x2500x5100 0.0274s 227.9 GFLOP/s exact=True 
+gpu-f32-limbs r0 245x2500x5100 0.0122s 513.5 GFLOP/s exact=True 
+gpu-int8x4 r0 245x2500x5100 0.0076s 823.3 GFLOP/s exact=True 
+gpu-int8x4-colB r0 245x2500x5100 0.0074s 845.1 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r0 245x2500x5100 0.0093s 675.2 GFLOP/s exact=True 
+gpu-fp16-limbs r0 245x2500x5100 0.0082s 765.1 GFLOP/s exact=True 
+gpu-bf16-limbs r0 245x2500x5100 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r1 245x2500x5100 0.0269s 232.2 GFLOP/s exact=True 
+gpu-f32-limbs r1 245x2500x5100 0.0120s 520.7 GFLOP/s exact=True 
+gpu-int8x4 r1 245x2500x5100 0.0075s 828.0 GFLOP/s exact=True 
+gpu-int8x4-colB r1 245x2500x5100 0.0074s 846.0 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r1 245x2500x5100 0.0092s 675.6 GFLOP/s exact=True 
+gpu-fp16-limbs r1 245x2500x5100 0.0082s 763.8 GFLOP/s exact=True 
+gpu-bf16-limbs r1 245x2500x5100 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r2 245x2500x5100 0.0272s 229.9 GFLOP/s exact=True 
+gpu-f32-limbs r2 245x2500x5100 0.0123s 509.7 GFLOP/s exact=True 
+gpu-int8x4 r2 245x2500x5100 0.0075s 830.0 GFLOP/s exact=True 
+gpu-int8x4-colB r2 245x2500x5100 0.0075s 832.4 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r2 245x2500x5100 0.0093s 675.0 GFLOP/s exact=True 
+gpu-fp16-limbs r2 245x2500x5100 0.0082s 762.3 GFLOP/s exact=True 
+gpu-bf16-limbs r2 245x2500x5100 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r0 2048x2048x5100 0.1758s 243.4 GFLOP/s exact=True 
+gpu-f32-limbs r0 2048x2048x5100 0.0797s 537.0 GFLOP/s exact=True 
+gpu-int8x4 r0 2048x2048x5100 0.0298s 1435.9 GFLOP/s exact=True 
+gpu-int8x4-colB r0 2048x2048x5100 0.0141s 3043.1 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r0 2048x2048x5100 0.0286s 1494.2 GFLOP/s exact=True 
+gpu-fp16-limbs r0 2048x2048x5100 0.0426s 1004.8 GFLOP/s exact=True 
+gpu-bf16-limbs r0 2048x2048x5100 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r1 2048x2048x5100 0.1745s 245.2 GFLOP/s exact=True 
+gpu-f32-limbs r1 2048x2048x5100 0.0791s 540.7 GFLOP/s exact=True 
+gpu-int8x4 r1 2048x2048x5100 0.0300s 1428.1 GFLOP/s exact=True 
+gpu-int8x4-colB r1 2048x2048x5100 0.0139s 3077.9 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r1 2048x2048x5100 0.0284s 1504.5 GFLOP/s exact=True 
+gpu-fp16-limbs r1 2048x2048x5100 0.0424s 1009.8 GFLOP/s exact=True 
+gpu-bf16-limbs r1 2048x2048x5100 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r2 2048x2048x5100 0.1743s 245.4 GFLOP/s exact=True 
+gpu-f32-limbs r2 2048x2048x5100 0.0798s 536.2 GFLOP/s exact=True 
+gpu-int8x4 r2 2048x2048x5100 0.0296s 1445.7 GFLOP/s exact=True 
+gpu-int8x4-colB r2 2048x2048x5100 0.0142s 3017.4 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r2 2048x2048x5100 0.0289s 1478.5 GFLOP/s exact=True 
+gpu-fp16-limbs r2 2048x2048x5100 0.0426s 1003.3 GFLOP/s exact=True 
+gpu-bf16-limbs r2 2048x2048x5100 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r0 8192x8192x8192 4.4855s 245.1 GFLOP/s exact=True 
+gpu-f32-limbs r0 8192x8192x8192 1.5916s 690.8 GFLOP/s exact=True 
+gpu-int8x4 r0 8192x8192x8192 0.6097s 1803.5 GFLOP/s exact=True 
+gpu-int8x4-colB r0 8192x8192x8192 0.1898s 5792.7 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r0 8192x8192x8192 0.5944s 1849.7 GFLOP/s exact=True 
+gpu-fp16-limbs r0 8192x8192x8192 0.9456s 1162.7 GFLOP/s exact=True 
+gpu-bf16-limbs r0 8192x8192x8192 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r1 8192x8192x8192 4.4874s 245.0 GFLOP/s exact=True 
+gpu-f32-limbs r1 8192x8192x8192 1.5951s 689.3 GFLOP/s exact=True 
+gpu-int8x4 r1 8192x8192x8192 0.6138s 1791.2 GFLOP/s exact=True 
+gpu-int8x4-colB r1 8192x8192x8192 0.1938s 5674.5 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r1 8192x8192x8192 0.5908s 1861.1 GFLOP/s exact=True 
+gpu-fp16-limbs r1 8192x8192x8192 0.9459s 1162.4 GFLOP/s exact=True 
+gpu-bf16-limbs r1 8192x8192x8192 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+gpu-f64 r2 8192x8192x8192 4.4863s 245.1 GFLOP/s exact=True 
+gpu-f32-limbs r2 8192x8192x8192 1.5989s 687.7 GFLOP/s exact=True 
+gpu-int8x4 r2 8192x8192x8192 0.6162s 1784.3 GFLOP/s exact=True 
+gpu-int8x4-colB r2 8192x8192x8192 0.1946s 5651.3 GFLOP/s exact=True 
+gpu-int8x3-karatsuba-hybrid r2 8192x8192x8192 0.5930s 1854.1 GFLOP/s exact=True 
+gpu-fp16-limbs r2 8192x8192x8192 0.9461s 1162.2 GFLOP/s exact=True 
+gpu-bf16-limbs r2 8192x8192x8192 nans nan GFLOP/s exact=False RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+{"name": "gpu", "mode": ["--mode", "gpu"], "exit": 0, "seconds": 508.9}
+worst devarith-int8-fused [True, True, True, True, True, True, True, True]
+devarith-int8-fused r0 2048x4096x1024 0.0070s 2466.7 GFLOP/s exact=True 
+devarith-int8-fused r1 2048x4096x1024 0.0068s 2543.2 GFLOP/s exact=True 
+devarith-int8-fused r2 2048x4096x1024 0.0071s 2419.6 GFLOP/s exact=True 
+devarith-int8-fused r0 245x2500x5100 0.0041s 1519.2 GFLOP/s exact=True 
+devarith-int8-fused r1 245x2500x5100 0.0039s 1582.8 GFLOP/s exact=True 
+devarith-int8-fused r2 245x2500x5100 0.0039s 1608.0 GFLOP/s exact=True 
+devarith-int8-fused r0 2048x2048x5100 0.0254s 1686.9 GFLOP/s exact=True 
+devarith-int8-fused r1 2048x2048x5100 0.0256s 1668.5 GFLOP/s exact=True 
+devarith-int8-fused r2 2048x2048x5100 0.0259s 1653.0 GFLOP/s exact=True 
+devarith-int8-fused r0 8192x8192x8192 0.6117s 1797.5 GFLOP/s exact=True 
+devarith-int8-fused r1 8192x8192x8192 0.6296s 1746.2 GFLOP/s exact=True 
+devarith-int8-fused r2 8192x8192x8192 0.6285s 1749.4 GFLOP/s exact=True 
+{"name": "cupy", "mode": ["--mode", "cupy"], "exit": 0, "seconds": 118.8}
+modgemm bench: C = A @ B mod 32009, seed 20261220; seconds = median over rounds of each round's median of 5 timed runs
+host: Intel(R) Xeon(R) CPU @ 2.00GHz | 4 threads | python 3.13.16 numpy 2.1.3 | Linux-6.18.55+-x86_64-with-glibc2.39
+blas: [{"user_api": "blas", "internal_api": "openblas", "num_threads": 4, "prefix": "libscipy_openblas", "filepath": "libscipy_openblas64_-ff651d7f.so", "version": "0.3.27", "threading_layer": "pthreads", "architecture": "SkylakeX"}]
+gpu: Tesla T4, 580.178.04, 15360 MiB, 1590 MHz, 70.00 W
+Tesla T4, 580.178.04, 15360 MiB, 1590 MHz, 70.00 W (compute capability [7, 5]) | torch 2.11.0+cu130 cuda 13.0 | python 3.13.16 numpy 2.1.3
+gpu flags: {"allow_tf32": false, "float32_matmul_precision": "highest", "allow_fp16_reduced_precision_reduction": "False", "allow_bf16_reduced_precision_reduction": "False"}
+digit formats: {"fp16_first_inexact_integer": 2049, "fp16_holds_0_255_and_minus128_127": true, "bf16_first_inexact_integer": 257, "bf16_holds_0_255_and_minus128_127": true}
+cupy 14.0.1 | repository module sha256 d5bf4f187ca441ae018b534a56dd221341ebbf5045c5c4bca8b75b319838ad9c | repository head 
+
+shape 245x2500x5100 (echelon update, skinny), 6.25 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+devarith-int8-fused             0.0039     1583 0.0039-0.0041     yes  0.0116  0.0044  0.0011  0.0004   0.0167     119     942  0.5
+gpu-int8x4-colB                 0.0074      845 0.0074-0.0075     yes  0.0112  0.0044  0.0011  0.0004   0.0197     314    1170  0.1
+gpu-int8x4                      0.0075      828 0.0075-0.0076     yes  0.0112  0.0044  0.0011  0.0004   0.0199     314    1170  0.0
+gpu-fp16-limbs                  0.0082      764 0.0082-0.0082     yes  0.0112  0.0044  0.0011  0.0004   0.0205     168    1170 -0.0
+gpu-int8x3-karatsuba-hybrid     0.0093      675 0.0092-0.0093     yes  0.0112  0.0044  0.0011  0.0004   0.0216     315    1170  0.1
+gpu-f32-limbs                   0.0122      514 0.0120-0.0123     yes  0.0112  0.0044  0.0011  0.0004   0.0245     219    1170  0.3
+gpu-f64                         0.0272      230 0.0269-0.0274     yes  0.0112  0.0044  0.0011  0.0004   0.0398     196    1170  0.0
+cpu-f64-blas t=4                0.0719       87 0.0693-0.0741     yes       -       -       -       -   0.0975       -     821  0.4
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 245x2500x5100 (), 6.25 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+devarith-int8-fused             0.0039     1583 0.0039-0.0041     yes  0.0116  0.0044  0.0011  0.0004   0.0167     119     942  0.5
+gpu-int8x4-colB                 0.0074      845 0.0074-0.0075     yes  0.0112  0.0044  0.0011  0.0004   0.0197     314    1170  0.1
+gpu-int8x4                      0.0075      828 0.0075-0.0076     yes  0.0112  0.0044  0.0011  0.0004   0.0199     314    1170  0.0
+gpu-fp16-limbs                  0.0082      764 0.0082-0.0082     yes  0.0112  0.0044  0.0011  0.0004   0.0205     168    1170 -0.0
+gpu-int8x3-karatsuba-hybrid     0.0093      675 0.0092-0.0093     yes  0.0112  0.0044  0.0011  0.0004   0.0216     315    1170  0.1
+gpu-f32-limbs                   0.0122      514 0.0120-0.0123     yes  0.0112  0.0044  0.0011  0.0004   0.0245     219    1170  0.3
+gpu-f64                         0.0272      230 0.0269-0.0274     yes  0.0112  0.0044  0.0011  0.0004   0.0398     196    1170  0.0
+cpu-f64-blas t=4                0.0719       87 0.0693-0.0741     yes       -       -       -       -   0.0975       -     821  0.4
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 2048x4096x1024 (basis-reduction tile), 17.18 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-int8x4-colB                 0.0068     2539 0.0068-0.0069     yes  0.0104  0.0041  0.0018  0.0007   0.0190     200    1085  0.5
+devarith-int8-fused             0.0070     2467 0.0068-0.0071     yes  0.0109  0.0042  0.0018  0.0007   0.0196     136     871  0.1
+gpu-int8x4                      0.0099     1730 0.0096-0.0101     yes  0.0104  0.0041  0.0018  0.0007   0.0223     200    1085  0.2
+gpu-int8x3-karatsuba-hybrid     0.0124     1384 0.0123-0.0125     yes  0.0104  0.0041  0.0018  0.0007   0.0247     200    1085  0.1
+gpu-fp16-limbs                  0.0170     1012 0.0169-0.0171     yes  0.0104  0.0041  0.0018  0.0007   0.0293     184    1085  0.1
+gpu-f32-limbs                   0.0280      613 0.0273-0.0286     yes  0.0104  0.0041  0.0018  0.0007   0.0407     232    1085  0.1
+gpu-f64                         0.0748      230 0.0746-0.0751     yes  0.0104  0.0041  0.0018  0.0007   0.0873     208    1085  0.0
+cpu-f64-blas t=4                0.1486      116 0.1477-0.1506     yes       -       -       -       -   0.1796       -     829  0.0
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 2048x4096x1024 (), 17.18 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-int8x4-colB                 0.0068     2539 0.0068-0.0069     yes  0.0104  0.0041  0.0018  0.0007   0.0190     200    1085  0.5
+devarith-int8-fused             0.0070     2467 0.0068-0.0071     yes  0.0109  0.0042  0.0018  0.0007   0.0196     136     871  0.1
+gpu-int8x4                      0.0099     1730 0.0096-0.0101     yes  0.0104  0.0041  0.0018  0.0007   0.0223     200    1085  0.2
+gpu-int8x3-karatsuba-hybrid     0.0124     1384 0.0123-0.0125     yes  0.0104  0.0041  0.0018  0.0007   0.0247     200    1085  0.1
+gpu-fp16-limbs                  0.0170     1012 0.0169-0.0171     yes  0.0104  0.0041  0.0018  0.0007   0.0293     184    1085  0.1
+gpu-f32-limbs                   0.0280      613 0.0273-0.0286     yes  0.0104  0.0041  0.0018  0.0007   0.0407     232    1085  0.1
+gpu-f64                         0.0748      230 0.0746-0.0751     yes  0.0104  0.0041  0.0018  0.0007   0.0873     208    1085  0.0
+cpu-f64-blas t=4                0.1486      116 0.1477-0.1506     yes       -       -       -       -   0.1796       -     829  0.0
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 2048x2048x5100 (echelon update, square), 42.78 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-int8x4-colB                 0.0141     3043 0.0139-0.0142     yes  0.0123  0.0048  0.0352  0.0033   0.0620     372    1321  0.1
+devarith-int8-fused             0.0256     1669 0.0254-0.0259     yes  0.0123  0.0048  0.0353  0.0033   0.0734     372    1097  0.0
+gpu-int8x3-karatsuba-hybrid     0.0286     1494 0.0284-0.0289     yes  0.0123  0.0048  0.0352  0.0033   0.0768     400    1321  0.0
+gpu-int8x4                      0.0298     1436 0.0296-0.0300     yes  0.0123  0.0048  0.0352  0.0033   0.0775     372    1321  0.0
+gpu-fp16-limbs                  0.0426     1005 0.0424-0.0426     yes  0.0123  0.0048  0.0352  0.0033   0.0905     520    1321  0.1
+gpu-f32-limbs                   0.0797      537 0.0791-0.0798     yes  0.0123  0.0048  0.0352  0.0033   0.1276     576    1321  0.0
+gpu-f64                         0.1745      245 0.1743-0.1758     yes  0.0123  0.0048  0.0352  0.0033   0.2222     456    1321  0.1
+cpu-f64-blas t=4                0.4202      102 0.4150-0.4213     yes       -       -       -       -   0.4681       -    1067  0.1
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 2048x2048x5100 (), 42.78 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-int8x4-colB                 0.0141     3043 0.0139-0.0142     yes  0.0123  0.0048  0.0352  0.0033   0.0620     372    1321  0.1
+devarith-int8-fused             0.0256     1669 0.0254-0.0259     yes  0.0123  0.0048  0.0353  0.0033   0.0734     372    1097  0.0
+gpu-int8x3-karatsuba-hybrid     0.0286     1494 0.0284-0.0289     yes  0.0123  0.0048  0.0352  0.0033   0.0768     400    1321  0.0
+gpu-int8x4                      0.0298     1436 0.0296-0.0300     yes  0.0123  0.0048  0.0352  0.0033   0.0775     372    1321  0.0
+gpu-fp16-limbs                  0.0426     1005 0.0424-0.0426     yes  0.0123  0.0048  0.0352  0.0033   0.0905     520    1321  0.1
+gpu-f32-limbs                   0.0797      537 0.0791-0.0798     yes  0.0123  0.0048  0.0352  0.0033   0.1276     576    1321  0.0
+gpu-f64                         0.1745      245 0.1743-0.1758     yes  0.0123  0.0048  0.0352  0.0033   0.2222     456    1321  0.1
+cpu-f64-blas t=4                0.4202      102 0.4150-0.4213     yes       -       -       -       -   0.4681       -    1067  0.1
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 8192x8192x8192 (throughput ceiling), 1099.51 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-int8x4-colB                 0.1938     5674 0.1898-0.1946     yes  0.1141  0.0436  0.2279  0.0206   0.5358    2312    3041  0.0
+gpu-int8x3-karatsuba-hybrid     0.5930     1854 0.5908-0.5944     yes  0.1141  0.0436  0.2279  0.0206   0.9344    2824    3041  0.1
+gpu-int8x4                      0.6138     1791 0.6097-0.6162     yes  0.1141  0.0436  0.2279  0.0206   0.9559    2312    3041  0.1
+devarith-int8-fused             0.6285     1749 0.6117-0.6296     yes  0.1147  0.0435  0.2305  0.0206   0.9738    2568    2834  0.1
+gpu-fp16-limbs                  0.9459     1162 0.9456-0.9461     yes  0.1141  0.0436  0.2279  0.0206   1.2880    3592    3041  0.0
+gpu-f32-limbs                   1.5951      689 1.5916-1.5989     yes  0.1141  0.0436  0.2279  0.0206   1.9372    3848    3041  0.0
+gpu-f64                         4.4863      245 4.4855-4.4874     yes  0.1141  0.0436  0.2279  0.0206   4.8290    3080    3041  0.0
+cpu-f64-blas t=4                9.7892      112 9.7612-9.7935     yes       -       -       -       -  10.1808       -    4279  0.0
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+shape 8192x8192x8192 (), 1099.51 GFLOP per product
+backend                            sec  GFLOP/s sec min-max     exact  h2d_pg h2d_pin  d2h_pg d2h_pin    e2e_s  gpuMiB hostMiB  oth
+gpu-int8x4-colB                 0.1938     5674 0.1898-0.1946     yes  0.1141  0.0436  0.2279  0.0206   0.5358    2312    3041  0.0
+gpu-int8x3-karatsuba-hybrid     0.5930     1854 0.5908-0.5944     yes  0.1141  0.0436  0.2279  0.0206   0.9344    2824    3041  0.1
+gpu-int8x4                      0.6138     1791 0.6097-0.6162     yes  0.1141  0.0436  0.2279  0.0206   0.9559    2312    3041  0.1
+devarith-int8-fused             0.6285     1749 0.6117-0.6296     yes  0.1147  0.0435  0.2305  0.0206   0.9738    2568    2834  0.1
+gpu-fp16-limbs                  0.9459     1162 0.9456-0.9461     yes  0.1141  0.0436  0.2279  0.0206   1.2880    3592    3041  0.0
+gpu-f32-limbs                   1.5951      689 1.5916-1.5989     yes  0.1141  0.0436  0.2279  0.0206   1.9372    3848    3041  0.0
+gpu-f64                         4.4863      245 4.4855-4.4874     yes  0.1141  0.0436  0.2279  0.0206   4.8290    3080    3041  0.0
+cpu-f64-blas t=4                9.7892      112 9.7612-9.7935     yes       -       -       -       -  10.1808       -    4279  0.0
+gpu-bf16-limbs                       -        - -                  NO       -       -       -       -        -       -       -    -
+    error: RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')
+
+worst-case (shape (45, 8192, 83)): constants at the digit extremes plus an extreme-value mix, against Python-int and int64 expectations
+  cpu-f64-blas t=4               all 8 exact
+  gpu-f64                        all 8 exact
+  gpu-f32-limbs                  all 8 exact
+  gpu-int8x4                     all 8 exact
+  gpu-int8x4-colB                all 8 exact
+  gpu-int8x3-karatsuba-hybrid    all 8 exact
+  gpu-fp16-limbs                 all 8 exact
+  gpu-bf16-limbs                 [{"case": "const 31999 x 31999", "error": "RuntimeError('gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher')", "exact": false}]
+  devarith-int8-fused            all 8 exact
+int8 Karatsuba feasibility enumeration: {"centered": {"min_max_abs_sum": [177, 175], "min_max_abs_diff": [178, 175], "min_over_int8_digit_bases": [177, 175]}, "uncentered": {"min_max_abs_sum": [251, 238], "min_max_abs_diff": [253, 233], "min_over_int8_digit_bases": [251, 252]}, "int8_limit": 127, "feasible": false}
+
+verdicts on the parent predictions: {
+ "A1": {
+  "per_shape": [],
+  "holds": false
+ },
+ "A2": {
+  "per_shape": [],
+  "holds": false
+ }
+}
+
+
+{"name": "merge", "mode": ["--mode", "merge"], "exit": 0, "seconds": 0.4}

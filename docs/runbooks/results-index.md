@@ -2,7 +2,7 @@
 
 `scripts/results_index.py` answers which run, acquisition and claim a job id
 or file belongs to, by joining the research registry
-(`docs/state/research_state.json`), the provider run sets that
+(`docs/state/research_state.json` and `research_state_resolved.json`), the provider run sets that
 `scripts/research_state.py` validates (IBM retained-run audit, Quantum
 Inspire, Quandela and IQM run directories) and the Kaggle receipt chains of
 `scripts/kaggle_run.py`. It computes every answer from the retained files at

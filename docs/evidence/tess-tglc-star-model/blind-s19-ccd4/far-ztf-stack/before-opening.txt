@@ -1,0 +1,71 @@
+far 80 median 6.885 largest 8.385
+far reversed 81 largest 8.713
+far7 80 median 7.018 largest 8.568
+far7 reversed 81 largest 8.848
+larger offset bar 8.568
+far 21.4 recovered 64 of 64 least 13.28 median 17.16
+far 21.8 recovered 63 of 64 least 7.68 median 12.13
+far7 21.4 recovered 64 of 64 least 14.08 median 17.29
+far7 21.8 recovered 64 of 64 least 8.81 median 12.46
+far: nights 48 images 264 of 264 half 518 arcsec
+  expected S at r 21.0: 33.6
+  expected S at r 21.4: 23.2
+  expected S at r 21.8: 16.1
+  expected S at r 22.2: 11.1
+far-reversed: nights 48 images 262 of 262 half 521 arcsec
+  expected S at r 21.0: 32.6
+  expected S at r 21.4: 22.6
+  expected S at r 21.8: 15.6
+  expected S at r 22.2: 10.8
+far-inject21.4: nights 48 images 264 of 264 half 518 arcsec
+  expected S at r 21.0: 33.5
+  expected S at r 21.4: 23.2
+  expected S at r 21.8: 16.0
+  expected S at r 22.2: 11.1
+far-inject21.8: nights 48 images 264 of 264 half 518 arcsec
+  expected S at r 21.0: 33.5
+  expected S at r 21.4: 23.2
+  expected S at r 21.8: 16.1
+  expected S at r 22.2: 11.1
+far: refits 513 kept 56
+far: null cells 80 median 6.89 largest 8.38; home cell withheld
+far-reversed: refits 513 kept 58
+far-reversed: null cells 81 median 7.05 largest 8.71; home cell 8.71
+far-inject21.4: refits 513 kept 56
+far-inject21.4: null cells 80 median 16.64 largest 21.00; home cell withheld
+  bodies 64 median S 17.16 quartiles 16.21, 18.17
+far-inject21.8: refits 513 kept 56
+far-inject21.8: null cells 80 median 11.96 largest 14.75; home cell withheld
+  bodies 64 median S 12.13 quartiles 11.50, 12.67
+SCORED far
+far7: nights 48 images 264 of 264 half 500 arcsec
+  expected S at r 21.0: 33.7
+  expected S at r 21.4: 23.3
+  expected S at r 21.8: 16.1
+  expected S at r 22.2: 11.2
+far7-reversed: nights 48 images 262 of 262 half 503 arcsec
+  expected S at r 21.0: 32.3
+  expected S at r 21.4: 22.4
+  expected S at r 21.8: 15.5
+  expected S at r 22.2: 10.7
+far7-inject21.4: nights 48 images 264 of 264 half 500 arcsec
+  expected S at r 21.0: 33.6
+  expected S at r 21.4: 23.3
+  expected S at r 21.8: 16.1
+  expected S at r 22.2: 11.1
+far7-inject21.8: nights 48 images 264 of 264 half 500 arcsec
+  expected S at r 21.0: 33.6
+  expected S at r 21.4: 23.3
+  expected S at r 21.8: 16.1
+  expected S at r 22.2: 11.1
+far7: refits 567 kept 75
+far7: null cells 80 median 7.02 largest 8.57; home cell withheld
+far7-reversed: refits 567 kept 80
+far7-reversed: null cells 81 median 7.14 largest 8.85; home cell 6.93
+far7-inject21.4: refits 567 kept 75
+far7-inject21.4: null cells 80 median 17.11 largest 19.96; home cell withheld
+  bodies 64 median S 17.29 quartiles 16.45, 18.27
+far7-inject21.8: refits 567 kept 75
+far7-inject21.8: null cells 80 median 12.00 largest 15.30; home cell withheld
+  bodies 64 median S 12.46 quartiles 11.55, 13.16
+SCORED far7

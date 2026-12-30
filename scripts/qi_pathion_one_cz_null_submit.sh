@@ -3,7 +3,10 @@
 #
 # Usage: qi_pathion_one_cz_null_submit.sh BACKEND_TYPE_ID SERIES_DIR RUNS_DIR STAMP APPROVAL
 #
-# qi_platform.py submit refuses while the account's last hardware job finished less than the pause ago and reports
+# Each batch is submitted by qi_platform_leased.py submit, which takes the account's submit lease on a hardware backend
+# type, and collected by qi_platform.py collect. Without QI_SUBMIT_LEASE_COMMAND a hardware batch is refused before any
+# write to the service; a type the API does not flag as hardware (QX) runs. The submit refuses while the account's last
+# hardware job finished less than the pause ago and reports
 # "wait N more seconds"; this script sleeps that remainder plus one second and retries, at most ten refusals per batch,
 # and stops at the first refusal that names no remainder, the first failed collection or sanity check, and the tenth
 # refusal. One batch is submitted at a time and collected before the next, so at most one batch of the account is
@@ -24,11 +27,12 @@
 # resumed call would otherwise submit the earlier circuits or mix two generations in one series. The retained
 # directories stay as they are; the regenerated series runs under a new stamp.
 #
-# QI_PYTHON names the Quantum Inspire interpreter, QI_PLATFORM the runner (default scripts/qi_platform.py),
-# SANITY_COMMAND the per-batch check that takes the run directory last (default: the case generator's --sanity under
-# PYTHON, the bracketed generator's for a series named pathion_one_cz_null_bracketed_*), QI_COLLECT_TIMEOUT the seconds one collection waits for its batch (default 3600; a batch still queued at
-# the timeout stops the script and stays queued for the resuming call), and QI_PAUSE_SLEEP=0 prints the wait without
-# sleeping (tests).
+# QI_PYTHON names the Quantum Inspire interpreter. QI_PLATFORM names a stand-in runner that both submits and collects
+# (tests); it replaces the leased route, so no run that reaches the service sets it.
+# SANITY_COMMAND names the per-batch check that takes the run directory last (default: the case generator's --sanity
+# under PYTHON, the bracketed generator's for a series named pathion_one_cz_null_bracketed_*). QI_COLLECT_TIMEOUT sets
+# the seconds one collection waits for its batch (default 3600; a batch still queued at the timeout stops the script
+# and stays queued for the resuming call). QI_PAUSE_SLEEP=0 prints the wait without sleeping (tests).
 set -eu
 
 [ "$#" -eq 5 ] || {
@@ -41,7 +45,13 @@ runs=$3
 stamp=$4
 approval=$5
 : "${QI_PYTHON:?QI_PYTHON must name the Quantum Inspire interpreter}"
-platform=${QI_PLATFORM:-scripts/qi_platform.py}
+if [ -n "${QI_PLATFORM:-}" ]; then
+	submit_script=$QI_PLATFORM
+	collect_script=$QI_PLATFORM
+else
+	submit_script=scripts/qi_platform_leased.py
+	collect_script=scripts/qi_platform.py
+fi
 max_refusals=10
 collect_timeout=${QI_COLLECT_TIMEOUT:-3600}
 case $collect_timeout in
@@ -94,7 +104,7 @@ for batch_dir in "$series"/batch-*; do
 	[ -e "$run" ] || cp -R "$batch_dir" "$run"
 	refused=0
 	while [ ! -e "$run/submission.json" ]; do
-		if out=$("$QI_PYTHON" "$platform" submit "$run" --backend-type-id "$backend" --approval "$approval" 2>&1); then
+		if out=$("$QI_PYTHON" "$submit_script" submit "$run" --backend-type-id "$backend" --approval "$approval" 2>&1); then
 			break
 		fi
 		left=$(printf '%s\n' "$out" | sed -n 's/.*wait \([0-9][0-9]*\) more seconds.*/\1/p' | head -n 1)
@@ -109,7 +119,7 @@ for batch_dir in "$series"/batch-*; do
 			sleep $((left + 1))
 		fi
 	done
-	"$QI_PYTHON" "$platform" collect "$run" --poll 15 --timeout "$collect_timeout"
+	"$QI_PYTHON" "$collect_script" collect "$run" --poll 15 --timeout "$collect_timeout"
 	# shellcheck disable=SC2086
 	$sanity "$run"
 done

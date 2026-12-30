@@ -1,0 +1,2 @@
+55682 unread lines with 's' in column 15, such as:      00083Tm  s2010 03 11.3026191 + 1272.5482 + 6402.3057 - 2277.6564        C51
+In the Center's format 's' marks a satellite observation's second line, the spacecraft's place.

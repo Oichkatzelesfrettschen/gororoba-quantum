@@ -16,7 +16,7 @@ Checked at `HEAD` `ed48b8b9c` (`a5-w8-unit-cell-modulo-colon`), read-only, with 
 
 4. **Defect (medium): overstatement of Claim 5 and Claim 6 in [README.md](../../../../docs/evidence/a5-weight-slice-unit-cells/w8-modulo-colon/README.md)** (`measured` + `computed`).
    - Line 52 states `so the first run was cut off inside its first round` as fact rather than inference: run 1 printed no per-round line, and the 20.6% margin (`22,570 s` vs `27,229 s`) is an inference across two processes.
-   - Line 59 states `with either colon therefore does not reach the W8 fiber inside 24 h of one process here`: `quotient` was never run on ALIENWARE WSL (only for 6.6 h on the cloud VM in A5-713), and the two 12 h runs on ALIENWARE WSL spent 22,570 s repeating round 1, totaling 17.7 h (`63,809 s`) of distinct work rather than 24 h.
+   - Line 59 states `with either colon therefore does not reach the W8 fiber inside 24 h of one process here`: `quotient` was never run on XXXXXXXXX WSL (only for 6.6 h on the cloud VM in A5-713), and the two 12 h runs on XXXXXXXXX WSL spent 22,570 s repeating round 1, totaling 17.7 h (`63,809 s`) of distinct work rather than 24 h.
 
 5. **Defect (low): unbacked timestamp and minor timing accounting in [README.md](../../../../docs/evidence/a5-weight-slice-unit-cells/w8-modulo-colon/README.md)** (`measured`).
    - Line 37 cites `2026-11-30T17:03Z` for the resume start, but no `started-resume.utc` file exists in the directory (unlike `started.utc`); it is only inferred from `started.utc + 43,200 s` plus the 60 s poll in [run-resume.sh](../../../../docs/evidence/a5-weight-slice-unit-cells/w8-modulo-colon/run-resume.sh).

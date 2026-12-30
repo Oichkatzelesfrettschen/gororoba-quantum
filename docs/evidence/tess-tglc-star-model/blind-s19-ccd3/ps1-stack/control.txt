@@ -1,0 +1,9 @@
+xv50: exposures 68, null cells 48 median 2.17 largest 5.12
+  home cell S 41.66 at (-0.50, 0.50) arcsec at 2010.0; r 21.54
+  above every null cell: yes
+  g: S 13.51, magnitude 22.11 +- 0.08
+  r: S 16.80, magnitude 21.62 +- 0.06
+  i: S 32.94, magnitude 21.19 +- 0.03
+  z: S 14.62, magnitude 21.46 +- 0.07
+  exposures before MJD 56237: 34, S 30.88
+  exposures from MJD 56237: 34, S 28.09

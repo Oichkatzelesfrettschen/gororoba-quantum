@@ -1,0 +1,4 @@
+box_px	threshold	injected	no_peak	recovered	recovered_0.55	recovered_0.65	recovered_0.75	recovered_0.85	gained	lost	sign_test_p	pairs	mean_change_percent	standard_error_percent	recovered_by_shell	recovered_at_reference_threshold	recovered_at_largest_threshold	reverse_core_median	reverse_rank	recovered_at_core_median_scaled	recovered_at_rank_scaled
+15	7.2675	256	29	67	4	8	22	33	0	0	1	227	0.00	0.00	87	67	46	6.1738	6.1453	67	67
+9	7.6940	256	23	61	3	8	19	31	6	12	0.24	225	5.59	0.38	115	88	61	6.3513	6.3331	80	80
+7	7.6993	256	23	67	4	9	20	34	12	12	1	222	7.65	0.53	127	94	67	6.3785	6.3403	79	80

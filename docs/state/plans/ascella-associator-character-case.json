@@ -7,9 +7,72 @@
     "docs/notes/topics/persona-corpus-verified-results.md",
     "docs/evidence/ascella-associator-character/README.md"
   ],
-  "state": "inbox",
+  "state": "closed",
   "reconciliation": {
-    "status": "unresolved",
-    "note": "Executed on qpu:ascella under job e2bf833e-396d-4d08-b70d-1130da7fa1ad; mean character contrast measured at 1.99732 (99.87% of theoretical maximum)."
-  }
+    "status": "verified",
+    "note": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, reads 1.997074 beside a simulator twin at 2.0 (claim ascella-octonion-character-qualification)."
+  },
+  "steps": [
+    {
+      "id": "run-twin-and-device",
+      "action": "Run the sim:ascella falsifier and the approved qpu:ascella job of the case.",
+      "acceptance": "Both runs are retained with an analysis, and the device contrast is stated.",
+      "state": "done",
+      "receipts": [
+        {
+          "result": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, reads 1.997074 beside a simulator twin at 2.0 (claim ascella-octonion-character-qualification).",
+          "observed_at": "2026-12-22T05:59:31.168515+00:00",
+          "revision": "12fcaaf8c9e911c32d435b2667a92c249f7b8084",
+          "evidence": [
+            {
+              "ref": "results/quandela/runs/2026-10-29T161356Z-sim_ascella-ascella_associator_character-job-00/analysis.json",
+              "sha256": "1da83513cc510f503910714eabc1a8cd7f5e11ff7cf9e77153a78b6fa239b6da"
+            },
+            {
+              "ref": "results/quandela/runs/2026-10-29T210336Z-qpu_ascella-ascella_associator_character-job-00/analysis.json",
+              "sha256": "08e1a185375174d89a986f78eecb3cfd26f353edc5a5ba098b8403bb263f6c2c"
+            },
+            {
+              "ref": "results/quandela/cases/ascella_associator_character/job-00/analysis_report.json",
+              "sha256": "1d751b0c4f5296d63b05dc580842ab64277528421cb0d873ae3451081728edd5"
+            },
+            {
+              "ref": "docs/evidence/ascella-associator-character/README.md",
+              "sha256": "6473621690fe8b2f5ded92ce3350983a7ec1d4a28fbe326a6d68fb6a7978c25f"
+            }
+          ],
+          "scope_sha256": "8e8bc6b0fa324ba4a40b65800a008816b5d7cd008846661658b76de3bef6d1ad"
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "result": "The case ran as device job e2bf833e with mean character contrast 1.99732, and a second device job of the same case, 1277fa1d, reads 1.997074 beside a simulator twin at 2.0 (claim ascella-octonion-character-qualification).",
+      "observed_at": "2026-12-22T05:59:31.168515+00:00",
+      "revision": "12fcaaf8c9e911c32d435b2667a92c249f7b8084",
+      "evidence": [
+        {
+          "ref": "results/quandela/runs/2026-10-29T161356Z-sim_ascella-ascella_associator_character-job-00/analysis.json",
+          "sha256": "1da83513cc510f503910714eabc1a8cd7f5e11ff7cf9e77153a78b6fa239b6da"
+        },
+        {
+          "ref": "results/quandela/runs/2026-10-29T210336Z-qpu_ascella-ascella_associator_character-job-00/analysis.json",
+          "sha256": "08e1a185375174d89a986f78eecb3cfd26f353edc5a5ba098b8403bb263f6c2c"
+        },
+        {
+          "ref": "results/quandela/cases/ascella_associator_character/job-00/analysis_report.json",
+          "sha256": "1d751b0c4f5296d63b05dc580842ab64277528421cb0d873ae3451081728edd5"
+        },
+        {
+          "ref": "docs/evidence/ascella-associator-character/README.md",
+          "sha256": "6473621690fe8b2f5ded92ce3350983a7ec1d4a28fbe326a6d68fb6a7978c25f"
+        }
+      ],
+      "scope_sha256": "ac57b101a10f6905dec8e364a15a202e8f5159f9843d726fed207c890eb5a2bd"
+    }
+  ],
+  "disposition": "completed",
+  "resolution": "The case, its twin and two device jobs are complete, and the 21-pair atlas follows it as its own claim.",
+  "next_action": "None; the plan is closed."
 }

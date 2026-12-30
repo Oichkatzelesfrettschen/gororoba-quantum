@@ -1,0 +1,7 @@
+r: brightest fixed source 0.36 of the body's flux at -1.3 -1.7 arcsec, noise 0.059; as bright at 8 percent of 2024 other places
+r: PSF sigma 0.62 arcsec from 117 stars, noise 0.0300 nanomaggies a pixel, clear share 0.98, S of the body in the open 8.90
+  r alone: S 6.48, less the fixed source 5.96; 50 null places, largest 2.52
+g: brightest fixed source 0.14 of the body's flux at -0.9 -1.9 arcsec, noise 0.091; as bright at 56 percent of 2024 other places
+g: PSF sigma 0.55 arcsec from 91 stars, noise 0.0222 nanomaggies a pixel, clear share 0.98, S of the body in the open 7.27
+  g alone: S 6.04, less the fixed source 5.91; 52 null places, largest 4.47
+both bands less the fixed sources: S 8.23, largest null 3.81

@@ -9,12 +9,12 @@
     "docs/evidence/plan-reconciliation/observations/pr-239.json",
     "docs/evidence/plan-reconciliation/observations/pr-242.json"
   ],
-  "state": "inbox",
+  "state": "closed",
   "scope": "tuna-boxkite-stages: box-kite Tuna-17 T0 depth ladder, then T1, coherence and walks",
-  "next_action": "Match the original acceptance obligations below to retained validation, acquisition, or supersession receipts.",
+  "next_action": "None; the plan is closed.",
   "reconciliation": {
-    "status": "unresolved",
-    "note": "PR #242 integration observed through GitHub and canonical ancestry. Original testing and scientific claims retain their separate acceptance obligations."
+    "status": "verified",
+    "note": "T0: depth-1 contrast 0.954, upper bound 0.961 above the 0.5 stop, retention 0.9654 inside [0.87, 0.97]. T1: all six rows classified, |D| at least 0.915 on edges and 0.001 on the strut. Walks, X readout: -0.784 and -0.937, the sign of omega = -1, so the preregistered falsifier on <X_c> does not fire, and both omit-last controls stay inside 0.1 + 3 sigma. The Y readouts, predicted 0, read +0.240 and +0.049 and are reported as a phase, outside the falsifier."
   },
   "steps": [
     {
@@ -81,7 +81,53 @@
       "id": "reconcile-original-acceptance",
       "action": "Reconcile the original acceptance obligations and retain missing or superseding evidence.",
       "acceptance": "T0: pooled depth-1 contrast with its 99% upper bound below 0.5 ends the Tuna program; fitted r outside [0.87, 0.97] at 99% resizes T1-walks before they run. T1: D > +0.4 same, < -0.4 opposite, |D| < 0.2 strut; any misclassified item refutes the layout's separation estimate. Walks: sign(<Z_c>) opposite omega at |z| > 3, or control |<Z_c>| > 0.1 + 3 sigma.",
-      "state": "todo"
+      "state": "done",
+      "receipts": [
+        {
+          "result": "T0: depth-1 contrast 0.954, upper bound 0.961 above the 0.5 stop, retention 0.9654 inside [0.87, 0.97]. T1: all six rows classified, |D| at least 0.915 on edges and 0.001 on the strut. Walks, X readout: -0.784 and -0.937, the sign of omega = -1, so the preregistered falsifier on <X_c> does not fire, and both omit-last controls stay inside 0.1 + 3 sigma. The Y readouts, predicted 0, read +0.240 and +0.049 and are reported as a phase, outside the falsifier.",
+          "observed_at": "2026-12-22T05:59:31.168515+00:00",
+          "revision": "12fcaaf8c9e911c32d435b2667a92c249f7b8084",
+          "evidence": [
+            {
+              "ref": "results/quantum_inspire/box_kite_tuna_17_pre_t0_analysis.json",
+              "sha256": "a20dfa4c30f5937665bda07b83b1e585187ac3478367a1789563e28aa2cf51be"
+            },
+            {
+              "ref": "results/quantum_inspire/box_kite_tuna_17_follow_analysis.json",
+              "sha256": "dad87269a7b36ee67003e1f5f3d73f299486145062520f99814ec30f936c0426"
+            },
+            {
+              "ref": "docs/notes/quantum_inspire/tuna-17-run-design.md",
+              "sha256": "454842e2fc6e1964e14d988dc23542ac0f7ce7085425eb21c0e13b5abb08270a"
+            }
+          ],
+          "scope_sha256": "3f3258a70ec06bfa22da9bcbb073c9ebff4fac3617c64e2c346281672aa6276b"
+        }
+      ]
     }
-  ]
+  ],
+  "receipts": [
+    {
+      "result": "T0: depth-1 contrast 0.954, upper bound 0.961 above the 0.5 stop, retention 0.9654 inside [0.87, 0.97]. T1: all six rows classified, |D| at least 0.915 on edges and 0.001 on the strut. Walks, X readout: -0.784 and -0.937, the sign of omega = -1, so the preregistered falsifier on <X_c> does not fire, and both omit-last controls stay inside 0.1 + 3 sigma. The Y readouts, predicted 0, read +0.240 and +0.049 and are reported as a phase, outside the falsifier.",
+      "observed_at": "2026-12-22T05:59:31.168515+00:00",
+      "revision": "12fcaaf8c9e911c32d435b2667a92c249f7b8084",
+      "evidence": [
+        {
+          "ref": "results/quantum_inspire/box_kite_tuna_17_pre_t0_analysis.json",
+          "sha256": "a20dfa4c30f5937665bda07b83b1e585187ac3478367a1789563e28aa2cf51be"
+        },
+        {
+          "ref": "results/quantum_inspire/box_kite_tuna_17_follow_analysis.json",
+          "sha256": "dad87269a7b36ee67003e1f5f3d73f299486145062520f99814ec30f936c0426"
+        },
+        {
+          "ref": "docs/notes/quantum_inspire/tuna-17-run-design.md",
+          "sha256": "454842e2fc6e1964e14d988dc23542ac0f7ce7085425eb21c0e13b5abb08270a"
+        }
+      ],
+      "scope_sha256": "563ff4c45fe76c5764ff9b3756e1b636c6245af318c3a2f5d970e3d203159650"
+    }
+  ],
+  "disposition": "completed",
+  "resolution": "T0, T1, the coherence reading and both walks ran; every stage decision of the plan has its value in the two analyses."
 }

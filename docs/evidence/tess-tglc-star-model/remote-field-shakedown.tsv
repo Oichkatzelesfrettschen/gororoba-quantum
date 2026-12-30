@@ -1,0 +1,6 @@
+trajectory [21.99100157 70.5303633 ] [96.42162615 74.21645762]
+catalog 668392
+stars 346227
+sector	bins	usable	fit_seconds	peak_mb	gate	passed	median_ab	median_ba
+12	149	149	87.3	909	same	True	1.000000	1.000000
+12	149	149	87.3	909	moved_one_pixel	False	0.609708	0.609676

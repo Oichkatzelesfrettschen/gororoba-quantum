@@ -1,0 +1,6 @@
+sector	reference	reference_bright	train	check	q0	q1	q2	q3	window	selected	selected_without_ceiling	median_density_ratio	median_bright_ratio	verdict
+12	37888	1384	16	20	3	6	4	7	132	4	4	0.978133	0.589595	selected
+39	27085	1058	31	28	10	6	7	5	212	4	4	0.966827	0.714556	selected
+66	26942	1140	29	29	8	4	12	5	274	4	4	1.000093	0.846491	selected
+93	12976	562	22	15	3	9	2	1	249	3	4	0.671085	0.604982	withheld-incomplete
+104	20375	928	43	25	6	3	10	6	146	4	4	0.754601	0.772629	selected

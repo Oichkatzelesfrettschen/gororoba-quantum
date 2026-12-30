@@ -10,15 +10,17 @@ Perceval, Quandela's SDK, installed as Arch packages, through
 `scripts/qd_platform.py` for account reads and through
 `scripts/qd_mcp_server.py`, an MCP server this repository owns, since
 Quandela publishes none. The live pages stay the authority because they
-change; the captures below record what they said when read.
+change; the captures below record what they said when read. Article 10.2 of the
+cloud terms forbids reverse engineering of the console, so no script reads the
+portal's script files. To read a guide, the terms or the plan again, open its page
+in the browser and quote it with the date; the offer record is also public JSON at
+`https://api.account.quandela.com/api/public/offer/list`.
 
 | Path | Content |
 |---|---|
-| `guide/` | the 32 English guides the webide bundle embeds: user guide, entity management, Quantum Toolbox (`scripts/capture_qd_docs.py --guide`) |
-| `legal/` | the cloud terms of service and privacy policy from the portal bundle, the www.quandela.com privacy policy and legal terms (`--legal`) |
-| `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`--perceval`) |
+| `removed-copies.json` | page address, date and sha256 of the 32 guide pages, the cloud terms and privacy policy of 2022 and the offer texts, whose copies left the repository on 2026-12-24 because they came from the portal's script files, and of the legal terms and privacy policy of www.quandela.com, whose copies left on 2026-12-25 because section 7 of those terms forbids reproduction without written authorization or an applicable legal exception (`sha256` is the digest of the removed copy, `html_sha256` that of the page as fetched); read the pages where they are served |
+| `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`scripts/capture_qd_docs.py --perceval`) |
 | `api/` | the OpenAPI descriptions of the cloud API, its QRNG API and the account API (`--api`) |
-| `offer/` | the portal and webide strings that define offers and credits, with the bundle each sits in (`--offer`) |
 | `pypi/` | release metadata and file sha256 of perceval-quandela, exqalibur, perceval-interop and scmver (`--pypi`) |
 | `../../evidence/quandela/catalogue.json` | the account snapshot: Explorer platforms, processor records, job limits, token usage (`scripts/qd_platform.py snapshot`) |
 | `platform-specifications.md` | each QPU and simulator: modes, photons, inputs, commands, performance figures at the snapshot and live, the chip architecture, the contradictions in the record, the vendor product pages and the Perceval constraint checker |
@@ -87,8 +89,8 @@ Every API call carries a job token as `Authorization: Bearer TOKEN`
 (`api/cloud-openapi.json`, `securitySchemes.BearerAuth`). A job token is
 created on the portal's Tokens page with a name, a duration and per-platform
 permissions; a call on a platform the token does not grant raises an
-exception (`guide/user-guide/03-token-and-job-management.md`). It spends the
-account's credits, so it is a credential.
+exception ([guide](https://cloud.quandela.com/webide/guide/user-guide/03-token-and-job-management)). It spends the
+account's QPU time, so it is a credential.
 
 The account service runs an OAuth 2.0 authorization endpoint
 (`GET https://api.account.quandela.com/oauth/authorize` with `client_id`,
@@ -225,8 +227,14 @@ records the dashboard route, browser probe and limits of the available count.
 
 ## Explorer plan, credits and notebooks
 
+The free Explorer plan (offer record of 2026-11-30) gives 600 QPU seconds a month, shared by
+`qpu:belenos` and `qpu:ascella`, and credits no longer pay for jobs. The
+[billing guide](../../runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds)
+holds the rules, the sources and how many jobs a month fits. The credit figures
+below describe jobs up to 2026-11-28.
+
 The [Belenos gauge cases](../../runbooks/quandela-credit-optimization.md#belenos-gauge-cases)
-track the difference between tariff estimates, observed usage and budget reservations.
+record two December jobs that used 248 s and no credits.
 
 The [22 October token-usage and API audit](../../evidence/provider-api-audit/README.md) distinguishes
 free-credit consumption from purchased-credit consumption and from an unavailable remaining balance.
@@ -235,17 +243,19 @@ the disagreement between public availability and the detailed Belenos calibratio
 unreadable per-job/notebook offer fees unknown. Historical plan and catalogue observations below retain
 their own source dates; they are neither a live balance nor an execution authorization.
 
-The account holds the free Explorer offer. Its plan, monthly credit grant and reset, unused-credit rule, job limits, per-job seconds, per-shot credit prices and priority are recorded in the private gororoba-infrastructure repository.
+The account holds the free Explorer offer. Its plan, monthly allowance and reset, job limits, per-job seconds, earlier credit prices and priority are recorded in the private gororoba-infrastructure repository.
 
-The Explorer offer's per-job price, its QRNG price and its notebook price
-are not readable here. The portal renders them from the offer record
+The public offer list answers since at least 2026-12-22 and states a notebook price of 0
+per second ([extract](../../evidence/quandela/explorer-offer-2026-12-22.json)). Before that, the
+Explorer offer's per-job price, its QRNG price and its notebook price
+were not readable here. The portal renders them from the offer record
 (`price_per_job`, `price_notebook_per_sec`), which the logged-in session
 reads; the public offer list the pricing page calls,
-`/api/public/offer/list`, answered 404 (`offer/sources.json`). A notebook is
+`/api/public/offer/list`, answered 404 on 2026-10-17. A notebook is
 therefore metered per running second whenever its offer sets
 `price_notebook_per_sec` above zero, and the portal shows "free" otherwise.
-The Usage Explorer page shows the credits each job and notebook session
-took. Until the account's offer page shows the notebook price as free, a
+The Usage Explorer page showed the credits each job and notebook session
+took. The price now reads 0, and a notebook that calls a QPU still spends QPU time, so a
 notebook session is spent compute: it waits for the same written case and
 approval as a job, and it is stopped as soon as its work ends.
 
@@ -260,8 +270,7 @@ rather than drawing fractional credits at the physical shot rate (1e-06 credits/
 billing zero credits. The same report gives `qpu:ascella` 36.6056 free credits across 38
 jobs (0.963 per job), so no per-job base of 1.0 plus a shot tariff fits the physical
 platform's total either. The precise contractual simulator tariff remains
-unresolved pending provider clarification; cases targeting `sim:ascella` must budget at
-least 1.0 credit per job to avoid under-budgeting.
+unresolved for that period; the offer record of 2026-11-30 marks simulators as consuming no time.
 
 ## Platforms
 
@@ -290,7 +299,7 @@ Decommissioned at the snapshot: `sim:gpu:medium`.
 
 Reading it: a QPU's photon count equals its count of photon-source input
 modes, one photon per source, and the compiler routes a circuit's input
-state onto those modes (`guide/user-guide/04-compilation.md`). The
+state onto those modes ([guide](https://cloud.quandela.com/webide/guide/user-guide/04-compilation)). The
 `sim:belenos` and `sim:ascella` simulators mirror their QPUs' chips and
 input modes, so a circuit compiled there replays on the QPU from the
 result's `computed_circuit` and `computed_input` without a second
@@ -329,15 +338,19 @@ available running`).
 
 | Item | Rule | Source |
 |---|---|---|
-| Ownership | the user retains copyright and every other right in submitted Content (circuits and parameters) | `legal/cloud_terms-of-service.md` 1.3, 11.2 |
+| Ownership | the user retains copyright and every other right in submitted Content (circuits and parameters) | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 1.3, 11.2 |
 | License to Quandela | limited, royalty-free, non-exclusive, to store, reproduce, transmit, adapt and publish Content "in order to provide you with the Services" | 11.3 |
 | Retention | Content is stored only to provide the Services and is not retained beyond them; not used to improve the Services | 4.7, 11.4 |
-| Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | `legal/cloud_privacy-policy.md` 10 |
-| Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | `legal/www_privacy-policy.md` 10 |
-| Personal data | Content carries no personal data | `legal/cloud_terms-of-service.md` 7.9 |
+| Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | cloud privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
+| Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | website privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
+| Personal data | Content carries no personal data | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 7.9 |
 | Attribution | no citation or acknowledgement clause in either text | both terms texts |
 
-The terms read "Last Updated: November 1st, 2022" (`legal/MANIFEST.json`).
+The table and its article numbers follow the terms "Last Updated: November 1st,
+2022", read on 2026-10-17 (digest in `removed-copies.json`). The terms that the signed-in portal
+showed on 2026-12-23 carry "Last updated: November 15, 2026"; they change and
+renumber articles, those on results and confidentiality among them, and no copy
+is retained here. Read the current terms in the portal before relying on a row.
 The two privacy texts differ on processing raw data for quality, so an
 unpublished method enters a Quandela job only with that use accepted.
 
@@ -601,7 +614,7 @@ photons; `compilation_seed` selects the start. `scripts/qd_belenos_mesh.py`
 decodes architectures and compiled meshes with a standard-library protobuf
 reader and writes `results/quandela/cases/belenos_mesh/`: iterated jobs of
 the architecture circuit whose iterations bind all 574 phases and the input
-mode, so one credit buys every unitary that fits the 300 s per-job limit,
+mode, so one job holds every unitary that fits the 300 s per-job limit,
 32 iterations of 1500 samples in 221 s on qpu:belenos (job-00 the
 error-class diagnostic, job-02 the 84/84 box-kite edges, job-03 to job-06
 the 64 seeded random settings of the characterization campaign, job-07

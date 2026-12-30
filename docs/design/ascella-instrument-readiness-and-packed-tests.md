@@ -133,7 +133,7 @@ Perceval 1.3.1 exposes platform parameters through
 request, platform parameters and custom noise. `RPCBasedCommunicationLayer.send()`
 serializes that payload and creates the Cloud job. Those client operations
 provide no documented `hardware_info.circuit_input_ports` setter.
-The [vendor compilation guide](../notes/quandela/guide/user-guide/04-compilation.md)
+The [vendor compilation guide](https://cloud.quandela.com/webide/guide/user-guide/04-compilation)
 documents input-state routing, unitary transpilation and detection setup;
 pre-compilation reuses `computed_input` and `computed_circuit`, rather than
 provisioning physical source channels.

@@ -10,18 +10,29 @@ import json
 import sys
 import time
 import types
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 import qi_platform
+import qi_platform_leased
 import qi_platform_wave as wave
+import qi_submit_lease
 
 SOURCE = "version 3.0\nqubit[5] q\nbit[5] b\nb = measure q\n"
 NOW = datetime(2026, 11, 14, 12, 0, 0, tzinfo=UTC)
 LONG_AGO = (NOW - timedelta(hours=1)).isoformat()
+
+
+@pytest.fixture(autouse=True)
+def lease(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A granting stand-in for the submit lease wave.submit enters. The client binding is left out, so each test's own
+    fake stays qi_platform.Client; test_qi_platform_leased.py covers the binding, the take and the release."""
+    monkeypatch.setattr(qi_platform_leased, "_leased_client", nullcontext)
+    monkeypatch.setattr(qi_submit_lease, "ask", lambda *_: {"nonce": "0" * 32, "lease_seconds": 600})
+    monkeypatch.setenv(qi_submit_lease.HOLDER_VARIABLE, "fixture-host")
 
 
 class WriteAttempted(AssertionError):

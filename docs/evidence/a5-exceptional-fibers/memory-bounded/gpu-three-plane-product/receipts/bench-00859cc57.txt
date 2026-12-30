@@ -1,0 +1,6 @@
+00859cc57 modular-echelon: import the sibling module by bare name
+NVIDIA GeForce RTX 4090 Laptop GPU, 621.47, 0 MiB, 0 %
+ERROR: Error importing plugin "xdist.plugin": No module named 'xdist'
+
+{"device": "NVIDIA GeForce RTX 4090 Laptop GPU", "torch": "2.14.1+cu130", "python": "3.13.18", "p": 32507, "n": 8192, "reps": 5, "equal": true, "four_s": 0.07591, "three_s": 0.06014, "ratio": 1.2622}
+{"device": "NVIDIA GeForce RTX 4090 Laptop GPU", "torch": "2.14.1+cu130", "python": "3.13.18", "p": 32507, "n": 16384, "reps": 3, "equal": true, "four_s": 0.71785, "three_s": 0.5577, "ratio": 1.2872}

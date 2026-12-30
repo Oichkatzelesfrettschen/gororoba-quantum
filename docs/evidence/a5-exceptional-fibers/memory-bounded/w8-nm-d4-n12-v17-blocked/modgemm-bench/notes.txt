@@ -1,0 +1,61 @@
+NOTES AND DEVIATIONS (written after the runs; the predictions above were recorded first, stamp in predictions.stamp)
+
+Method
+- Reference: torch CPU int64 mm in k blocks of 1024, reduced mod p per block; 96 random entries per shape re-derived with Python integers. Every
+  worker hashes its A and B against the reference files (NumPy 2.5.4 and 2.5.5 processes both matched).
+- Each case: 3 independent rounds; each round is a warm-up of repeated calls for at least 1.5 s (clocks and the PCIe link reach their working
+  state), then the median of 5 timed runs. "sec" is the median of the 3 round medians; "sec min-max" spans the round medians.
+- GPU "sec": int32 residues on the device in, int32 residues on the device out, split/products/combine included, copies excluded. CPU "sec":
+  float64 operands in, float64 residues out (BLAS blocks of at most 4096, accumulate, exact reduce mod p); the int32-to-float64 cast and the cast
+  back sit in e2e_s only. e2e_s = h2d_pg + sec + d2h_pg for the GPU (pageable host memory) and cast + sec + cast back for the CPU.
+- Host peak = per-case VmHWM (GPU processes include roughly 1.3 GB for the CUDA context); GPU peak = torch peak allocation including the resident
+  operands; cgroup peaks per run are in the a5-run ledger (gpu run 3.2 GiB, cupy run 2.7 GiB, 32-thread cpu run 4.4 GiB).
+- "oth" = CPU thread-equivalents that other processes used during the timed region (max over rounds); the host is shared. The 1-thread 8192^3 run
+  saw up to 17, which is why its round range is wide.
+
+Deviations from the first plan (exploratory passes kept as pass*-cases.jsonl, not used in the tables)
+- Pass 1 timed the GPU backends without a clock ramp: DVFS made 3 ms cases vary up to 10x (sm clock 330 to 2370 MHz). Pass 2 ran one round and
+  allocated CPU buffers per call; the 8-row reduce tile was 2.7x slower than 32-row tiles (reduce_variants.py). Predictions and thresholds were not
+  changed by either pass.
+- Backends: f64 = one DGEMM (k <= 8192, bound 8192*32008^2 = 8.4e12 < 2^53). f32 limbs = unsigned 8-bit limbs, blocks of 256, TF32 off, products
+  summed in fp32 only below 2^24 (cross term 2*256*255*125 = 16.3e6), accumulated in float64. int8 = signed base-256 digits as in the repository
+  (d0 in [-128,127], d1 in [-63,63]), padding m to 32 and k, n to 16, int32 accumulation over the whole k (max term 16384 * 8192 < 2^31), mod p in
+  int32. gpu-int8x4 gives B in row-major order (the repository's layout); gpu-int8x4-colB gives the B digits as a column-major view.
+- int8 Karatsuba (3 products): attempt 1 failed by enumeration over every balanced two-digit base 2..32767: the smallest max |d0+d1| is 177 (base
+  175, centered residues) and the smallest max |d1-d0| is 178, above the int8 limit 127, so no int8 sum limb exists at p = 32009. Attempt 2, a
+  hybrid (two int8 products plus the digit-sum product on fp16 tensor cores, fp32 output, blocks of 256), is exact and slower than 4 products.
+- fp16 and bf16 limbs need torch.mm(..., out_dtype=torch.float32); without it the output keeps the input dtype and 4096 of 4096 entries of a
+  64x256x64 limb product mismatch (probe_half_output.py). fp16 holds every integer to 2048 and bf16 every integer to 256; limbs (0..255 and the
+  balanced -128..127) are exact in both.
+- DeviceArithmetic: cupy-cuda13x 14.3.0 installed on the first attempt into ~/.venvs/modgemm-bench (a system-site-packages venv over
+  /usr/bin/python3, torch 2.15.0, CUDA 13.5). The module was imported from its file with bytecode writing off; its sha256 and the checkout's
+  git status hash were identical before and after (the checkout already held four untracked paths).
+
+Prediction outcomes (definitions in predictions.txt)
+- A1 held: the best int8 backend (eager, column-major B) is the fastest GPU backend on all three large shapes and runs 26.9x, 27.8x and 41.6x
+  faster than CPU 32 threads. DeviceArithmetic as shipped runs 27x, 26x and 23x faster.
+- A2 failed: GPU float64 is faster than CPU 32-thread float64 on all three (time ratios 0.68, 0.78, 0.94). The gemm stages alone tie (1.758 s
+  against 1.744 s at 8192^3); the NumPy mod-p reduction costs the CPU 7 to 24 percent and decides the sign.
+- A3 held in its first part and failed in its second: copies are 83 percent of the best GPU end-to-end time (5.9 ms), and CPU 32 threads takes
+  30.0 ms end to end (21.7 ms compute only; the best CPU thread count, 8, takes 19.1 ms), so the GPU wins either way.
+- B1 held at 32 threads (587 GFLOP/s, expected 500 to 800); 1 thread reached 66 (expected 50) and 8 threads 452 (expected 300).
+- B2 deviated: GPU float64 reached 623 GFLOP/s (expected 400 to 470); the time ratio to CPU 32 threads, 0.94, sits inside the expected band, and
+  A2 failed.
+- B3 partly failed: eager int8 with row-major B reached 10.6 TFLOP/s (expected 15 to 40) and with column-major B 24.4; the fused repository kernels
+  reached 13.3 and beat eager row-major by 1.26x but lose to eager column-major, which meets the stated falsifier.
+- B4 held (fp32 limbs 2.3, fp16 and bf16 limbs 2.9 TFLOP/s at 8192^3, all between GPU float64 and int8); fp16 reaches 5.7 on 2048x4096x1024.
+- B5 held (Karatsuba infeasible, hybrid slower: 0.167 s against 0.104 s and 0.045 s at 8192^3). B6 held (0 mismatches everywhere). B7 held (5.1x).
+- B8 partly failed: the 8192^3 order is eager int8 column-major 0.045 s < DeviceArithmetic 0.082 < eager int8 row-major 0.104 < hybrid 0.167 <
+  fp16/bf16 limbs 0.379 < fp32 limbs 0.483 < GPU float64 1.765 ~ CPU 32 threads 1.874 < CPU 16 2.28 < CPU 8 2.43 < CPU 1 16.7.
+
+Ranked recommendation (large shapes, correct modular product)
+ 1. int8 tensor cores with the B digits in column-major order: 24.4 TFLOP/s effective at 8192^3, 42x the 32-thread CPU, 27x on 2048x4096x1024
+    and 2048x2048x5100. The four int8 products run at about 300 TOPS in that layout and about 60 TOPS row-major (stage gemm: 0.014 s against 0.073 s).
+ 2. DeviceArithmetic as shipped: 13.3 TFLOP/s at 8192^3 (22x CPU), the best skinny-tile time (1.0 ms against 2.7 ms for eager int8) and a device footprint
+    of 2.0 GiB (2560 MiB torch peak) at 8192^3, close to eager int8 (2304 MiB). It stores the B digits row-major, so its products are in the slow
+    layout; its fused split and combine save about 0.02 s against eager row-major at 8192^3. Hypothesis, untested: column-major B digits inside its kernels would bring it to about 0.03 s at 8192^3.
+ 3. fp16/bf16 limbs 2.9 TFLOP/s and fp32 limbs 2.3 TFLOP/s at 8192^3; float64 accumulation passes cost as much as the products.
+ 4. GPU float64 and CPU float64 at 32 threads tie at about 0.6 TFLOP/s (gemm stage 1.758 s against 1.744 s at 8192^3).
+ 5. CPU float64 at 16, 8 and 1 threads: 0.48, 0.45 and 0.07 TFLOP/s.
+ Keep operands resident on the device: at 245x2500x5100 host-to-device plus device-to-host copies (pageable) are 83 percent of the best GPU end-to-end time, which is
+ still 5.1x below the CPU 32-thread end-to-end time.

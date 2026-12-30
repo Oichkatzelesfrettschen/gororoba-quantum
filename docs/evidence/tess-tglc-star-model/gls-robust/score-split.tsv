@@ -1,0 +1,9 @@
+run	bins	published_plain	published_huber	plain	huber	ratio	signal_part	scatter_part
+ed138-12-gls	all	4.565	6.681	6.166	9.044	1.467	1.012	1.449
+ed138-12-gls	without 127 (0.058 of the sum)	4.270	6.385	5.729	8.455	1.476	1.015	1.454
+ed138-39-gls	all	10.076	14.718	10.910	14.251	1.306	0.969	1.349
+ed138-39-gls	without 68 (0.042 of the sum)	9.595	13.607	10.792	14.473	1.341	0.969	1.384
+ed138-66-gls	all	8.631	13.695	7.925	11.685	1.474	1.061	1.390
+ed138-66-gls	without 120 (0.029 of the sum)	8.487	12.844	7.917	11.411	1.441	1.063	1.356
+ed138-104-gls	all	15.623	13.168	18.956	15.998	0.844	0.620	1.361
+ed138-104-gls	without 99 (0.357 of the sum)	13.458	13.994	17.096	15.918	0.931	0.948	0.982

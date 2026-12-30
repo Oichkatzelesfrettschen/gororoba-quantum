@@ -139,7 +139,7 @@ They appear in the owner's order of preference.
 ### Ascella: the octonion associator in two-photon interference
 
 Ascella offers 12 modes and up to 6 photons from source modes 0, 2, ..., 10, with threshold detectors, at 1e-6
-credits a shot and 200 free credits a month, reset on the first ([quandela/README.md](../quandela/README.md)).
+credits a shot and 200 free credits a month to November 2026 (600 QPU seconds a month since), reset on the first ([quandela/README.md](../quandela/README.md)).
 
 **Mathematics tested.** L_a L_b != L_(ab) for octonions (the non-associativity behind the failed homomorphism), and
 the Schwinger fact that indistinguishable photons carry the symmetric representation of the mode unitary.
@@ -228,7 +228,7 @@ Ideal values at h = k = 1, rebuilt here from the Hamiltonian [E]:
 ([tuna-17.md](../quantum_inspire/tuna-17.md)): the floor margin is first-order sensitive to it, and binning by the
 same record cancels it in the excess.
 
-Recorded as inbox plan [tuna17-qet-passivity-replication](../../state/plans/tuna17-qet-passivity-replication.json);
+Recorded as inbox plan [tuna17-qet-passivity-replication](../../state/plans/open/tuna17-qet-passivity-replication.json);
 free tier, about 2.6 s a job.
 
 ### Tuna-17 itself

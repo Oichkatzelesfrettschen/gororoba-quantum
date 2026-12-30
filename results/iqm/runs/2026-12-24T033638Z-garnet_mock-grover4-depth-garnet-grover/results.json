@@ -1,0 +1,51 @@
+{
+ "billed_credits": 0.0,
+ "compilation": {
+  "calibration_set_id": "01b2b3c4-e864-4314-8d4f-9954d6ac46dd",
+  "execution_runtime_estimate_ms": 8123,
+  "execution_runtime_estimate_seconds": 8.1232
+ },
+ "credit_after": {
+  "currentBalance": "30.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "credits_charged": 0.0,
+ "errors": null,
+ "job_id": "01a2a61f-5910-723a-b485-358dc82527dd",
+ "metrics": {
+  "billed_seconds": 3.0,
+  "compilation_seconds": 0.084465,
+  "execution_seconds": 2.154281,
+  "runtime_seconds": 2.238746
+ },
+ "raw_sha256": {
+  "job.json": "da9f410ffc41c29459050e7daa1223a385a28ef5d980cd88915456c3d2c49970",
+  "measurement_counts.json": "49d71e505e5eec51878f1cbad9ab1ffc08c8763fa2e953426a920a02cfcfc61e",
+  "measurements.json": "d68f42b06b5d917db59c4c708e3812e6bea929d863247e481e8d8c866e52d6d0",
+  "runtime_estimates.json": "77d6fdb0fb4d676495d5cacdf409af77b6f3178dd513fa5bf15f315fd8160953"
+ },
+ "schema": "iqm-results-v1",
+ "shots_per_circuit": [
+  4974,
+  4998,
+  4981,
+  4899,
+  5028,
+  5007,
+  4917,
+  4933,
+  5071,
+  5003,
+  4997,
+  4992,
+  4977,
+  5100,
+  4984,
+  4977,
+  4949,
+  5093,
+  4940,
+  5000
+ ],
+ "status": "completed"
+}

@@ -25,10 +25,11 @@ hardware backend type refuses, every finished job keeps its pause, and a batch i
 reach the row's queued count. A batch the service lists as queued, reserved or running with no listed job refuses,
 unless it is an earlier batch of the same backend type under a wave row. The pause clock is account-wide across every
 `is_hardware` type. The checks read one snapshot of the account and the local SUBMIT_LOCK excludes only sessions on one
-host, so the limit is not enforced across hosts; recheck_before_enqueue repeats the checks from fresh reads just
-before the enqueue PATCH and narrows, without closing, that window, and the service owns the execution order of the
-queued batches (its terms allow priority without regard to the queue order), so an estimator that needs an order
-reads the retained `queued_at` times.
+host; on a hardware backend type each batch also holds the account's submit lease (qi_platform_leased), which orders
+the submissions that take it and no others, so the service does not hold the limit against every client.
+recheck_before_enqueue repeats the checks from fresh reads just before the enqueue PATCH and narrows, without closing,
+that window, and the service owns the execution order of the queued batches (its terms allow priority without regard to
+the queue order), so an estimator that needs an order reads the retained `queued_at` times.
 
 An unknown or non-string policy name is refused before any service read, and every refusal precedes the first remote
 write.
@@ -56,6 +57,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import qi_platform
+import qi_platform_leased
 
 
 class HardwarePolicy(NamedTuple):
@@ -256,9 +258,11 @@ def submit(
     """Submit one case batch under its manifest's hardware policy while holding the account submit lock.
 
     Every local process holds qi_platform.SUBMIT_LOCK from the admission checks until its batch is enqueued, so two
-    sessions on this host cannot both pass the checks before either batch exists on the service.
+    sessions on this host cannot both pass the checks before either batch exists on the service. On a hardware backend
+    type the batch also holds the account's submit lease (qi_platform_leased.leased_submission), one lease per batch,
+    so the batches of a wave take and release it in turn.
     """
-    with qi_platform.token_lock(qi_platform.SUBMIT_LOCK):
+    with qi_platform_leased.leased_submission(backend_type_id, execution_deadline):
         return _submit(
             case_dir,
             backend_type_id,

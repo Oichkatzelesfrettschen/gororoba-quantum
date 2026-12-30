@@ -1,0 +1,5 @@
+sector	camera	ccd	members_on_science	members	column_min	column_max	row_min	row_max
+19	1	4	243	243	118	118	1902	1902
+59	1	4	243	243	1290	1634	1525	1595
+73	1	3	78	243	1989	2090	1509	1575
+73	1	4	136	243	46	335	1454	1554

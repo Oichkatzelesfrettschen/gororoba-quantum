@@ -1,0 +1,13 @@
+sector	support	tag	score	usable	target_bins
+19	complete	forward	None	0	0
+19	complete	reverse	None	0	0
+19	partial	forward	1.4210285548997597	84	163
+19	partial	reverse	0.6237304364791811	84	163
+59	complete	forward	None	0	19
+59	complete	reverse	None	0	4
+59	partial	forward	1.155018477414452	84	175
+59	partial	reverse	-0.2794947923489196	84	175
+73	complete	forward	None	0	12
+73	complete	reverse	None	0	0
+73	partial	forward	2.417265209402784	84	112
+73	partial	reverse	-1.053589048225478	84	112

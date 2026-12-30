@@ -1,0 +1,6 @@
+table	nan_tracks	ivw_null_scatter	ivw_forward	ivw_reverse	ivw_offset_max	ivw_offsets_at_or_above	walsh_null_scatter	walsh_forward	walsh_reverse	walsh_offset_max	walsh_offsets_at_or_above
+gls-window/ed138-39.tsv	0	4.440	8.651	-0.629	3.136	0	2.805	9.203	-0.884	3.337	0
+gls-window/ed138-66.tsv	0	2.402	20.517	4.055	2.645	0	1.563	19.109	0.736	2.476	0
+gls-window/tno2-19.tsv	0	4.922	4.506	0.508	5.799	1	2.940	4.563	0.385	2.600	0
+gls-window/tno2-59.tsv	0	12.578	2.434	0.245	5.457	6	2.247	3.345	0.743	10.529	5
+gls-window/tno2-73.tsv	0	3.967	4.487	-0.093	4.845	1	2.729	2.846	-0.082	3.003	1

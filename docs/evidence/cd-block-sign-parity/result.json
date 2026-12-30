@@ -1,0 +1,187 @@
+{
+ "schema": "cd-block-sign-parity-v1",
+ "closed_form_equals_cd_sign_through_A_8": true,
+ "parallel_flats": [
+  {
+   "bits": 2,
+   "rank": 2,
+   "subgroups": 1,
+   "odd": 0
+  },
+  {
+   "bits": 3,
+   "rank": 2,
+   "subgroups": 7,
+   "odd": 0
+  },
+  {
+   "bits": 4,
+   "rank": 2,
+   "subgroups": 35,
+   "odd": 0
+  },
+  {
+   "bits": 5,
+   "rank": 2,
+   "subgroups": 155,
+   "odd": 0
+  },
+  {
+   "bits": 6,
+   "rank": 2,
+   "subgroups": 651,
+   "odd": 0
+  },
+  {
+   "bits": 7,
+   "rank": 2,
+   "subgroups": 2667,
+   "odd": 0
+  },
+  {
+   "bits": 3,
+   "rank": 3,
+   "subgroups": 1,
+   "odd": 0
+  },
+  {
+   "bits": 4,
+   "rank": 3,
+   "subgroups": 15,
+   "odd": 0
+  },
+  {
+   "bits": 5,
+   "rank": 3,
+   "subgroups": 155,
+   "odd": 0
+  }
+ ],
+ "classes": [
+  {
+   "gram_trace_powers": [
+    184,
+    2368,
+    31264
+   ],
+   "rank": 2,
+   "product": -1,
+   "reached_at_A_5": false
+  },
+  {
+   "gram_trace_powers": [
+    128,
+    1216,
+    12288
+   ],
+   "rank": 3,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    120,
+    1024,
+    9248
+   ],
+   "rank": 3,
+   "product": -1,
+   "reached_at_A_5": false
+  },
+  {
+   "gram_trace_powers": [
+    160,
+    1792,
+    20992
+   ],
+   "rank": 2,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    88,
+    544,
+    3616
+   ],
+   "rank": 4,
+   "product": -1,
+   "reached_at_A_5": false
+  },
+  {
+   "gram_trace_powers": [
+    96,
+    640,
+    4352
+   ],
+   "rank": 4,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    96,
+    640,
+    4608
+   ],
+   "rank": 3,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    160,
+    1792,
+    20992
+   ],
+   "rank": 2,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    96,
+    640,
+    4608
+   ],
+   "rank": 3,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    128,
+    1024,
+    8192
+   ],
+   "rank": 2,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    64,
+    256,
+    1024
+   ],
+   "rank": 4,
+   "product": 1,
+   "reached_at_A_5": true
+  },
+  {
+   "gram_trace_powers": [
+    256,
+    4096,
+    65536
+   ],
+   "rank": 1,
+   "product": 1,
+   "reached_at_A_5": true
+  }
+ ],
+ "reached_exactly_when_product_is_one": true,
+ "control_two_subgroups_of_A_4": {
+  "pairs": 1190,
+  "with_an_odd_block": 448
+ }
+}

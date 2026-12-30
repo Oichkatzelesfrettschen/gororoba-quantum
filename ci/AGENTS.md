@@ -35,9 +35,14 @@ placement, operator checks, registry parsing, exact certificates, synthesis
 searches) runs through parallel.py, an order-preserving process pool started
 with spawn on every platform, so a parallel run returns exactly what the
 serial loop returns; a serial loop over such items is a defect review
-rejects. Items that share a seeded generator draw every item's inputs first,
-in the generator's order, and then map, so pooled and serial runs write the
-same bytes. The worker count comes from the host the process runs on:
+rejects. One exception holds: a loop may stay serial when its whole serial run,
+at the largest size its callers use, is measured under 100 ms on the build host
+and the docstring, the review record or the thread reply states the time. The
+first use of the pool costs more than that (measured there with six workers:
+113 ms for a loop of 1.1 ms, and 2.9 ms with a warm pool). Items that share a
+seeded generator draw every item's inputs first, in the generator's order, and
+then map, so pooled and serial runs write the same bytes. The worker count
+comes from the host the process runs on:
 `parallel.available_cpus()` takes the scheduler affinity mask bounded by the
 CPU quota of the process's cgroup and every ancestor, so the build host, a
 CI runner and a Kaggle kernel each use every CPU they grant.
@@ -72,13 +77,12 @@ gororoba-documents repositories, the research scripts' `--self-test` runs, the
 pytest wrappers that batch them (`core-self-test-NN`, `core-record-check-NN`)
 and the behavioral suite without its marker filter (`core-615`).
 [ci/manifest.py](manifest.py) is the only reader of the file; a claim of
-docs/state/research_state.json cites a gate by its id. No workflow runs
+the research registry cites a gate by its id. No workflow runs
 ci/gates.json. Run it after a numpy, qiskit, Singular or interpreter pin
 changes, when a producer script or its input changes, and after a source or
 the documents repositories move: `sh ci/pr_checks.sh gates [--gates NAME,...]`.
 A replay of a record that the runner-image ledger binds runs inside the
-runner image (`ci/runner_image.sh`, podman) for a record that the runner-image
-ledger binds, because those records are tied to the image's libm and Python
+runner image (`ci/runner_image.sh`, podman), because those records are tied to the image's libm and Python
 build. A replay sets the thread counts its record names and runs on the
 machine whose CPU the record's platform matches:
 - a record with no AVX-512 dispatch whose OpenBLAS core is Haswell, which
@@ -103,7 +107,7 @@ vendor alone.
 
 ## Pre-commit hooks
 
-`.pre-commit-config.yaml` lists the hooks. Install them once per clone with `pre-commit install --allow-missing-config`:
+`.pre-commit-config.yaml` lists the hooks. Run `pre-commit install --allow-missing-config` once per clone, and again for a new hook type:
 the hook lives in `.git/hooks` and every worktree shares it, including a branch cut before the config existed.
 trufflehog finds credentials and never paths, so `ci/local_path_guard.py` carries the rule that personal home-directory
 paths and the Claude scratch root stay out of commits. The unmarked test `tests/ci/test_local_path_guard.py` runs the
@@ -129,12 +133,12 @@ and every gate exits 127 in 0.0 s.
 ## Seed ledger
 
 `ci/seed_provenance.py` requires every integer seed
-literal in the code directories and in every git-tracked Python file under
+literal in the code directories and every tracked Python file under
 docs/ to be a row of ci/reproduction_seeds.json, which only shrinks against
 main, or an entry of docs/evidence/qrng_seeds/allocations.json naming a
 registered source's draw that no case manifest owns and the index holding that
-value. A `range(...)` assigned to a seeds-named name, bare or wrapped in `tuple`,
-`list`, `reversed` or `sorted` without keywords, counts each of its values when its arguments are
+value. A `range(...)` assigned to a seeds-named name, bare, starred in a tuple or list or wrapped in `tuple`,
+`list`, `reversed` or `sorted` without keywords, counts each value if its arguments are
 integers the scan resolves. So does a `for` loop or comprehension whose
 seed-named target, bare, the second element of a tuple target over a
 positional `enumerate`, or an element of a tuple target over a keyword-free
@@ -147,7 +151,7 @@ are literals and names, one of them a name an integer literal binds (by
 assignment, by unpacking a literal tuple or by a walrus) that is not such a
 constant (bound again anywhere, by a parameter, a branch or a
 `match` capture included, or bound inside a function), fails the scan; a bound
-computed at run time, a bare parameter's included, stays outside it. A unit-step
+computed at run time, a bare parameter's included, stays outside it, `derived` rows aside. A unit-step
 `range(start, NAME)` whose `NAME` is such a constant is keyed in
 ci/reproduction_seeds.json by one constant row with exactly the fields
 `path`, `name`, `constant` (`NAME`, equal to `stop`), `start`, `stop` and
@@ -161,11 +165,11 @@ other integer; the run record's `seed_source` names the spelling, and the
 change that retains a qrng-seeded run adds its ledger row with
 `"$PYTHON" ci/seed_provenance.py --add-runtime`. The seed sources and their
 draw rules are in [docs/notes/qrng/README.md](../docs/notes/qrng/README.md).
-The `tests` check accounts the literals over eight shards and admits the
-allocation, owned and reserved rows on every pull request. The checks that read
-the retained tree under results/ (5.27 GB) carry `audit` and run in gate
+`sh ci/pr_checks.sh tests` accounts the literals and admits the
+allocation, runtime, owned and reserved rows, nightly in full.yml. The checks
+that read the retained tree under results/ (5.27 GB) carry `audit` and run in gate
 `core-behavior-01` and through `"$PYTHON" ci/seed_provenance.py --check` and
 `--runtime`: that no case manifest owns a ledger row's draw, and that the
 runtime ledger matches the retained qrng references. A change that retains a
-qrng-seeded run without its `--add-runtime` row therefore passes the `tests`
-check and fails that gate.
+qrng-seeded run without its `--add-runtime` row therefore passes the test
+suite and fails that gate.

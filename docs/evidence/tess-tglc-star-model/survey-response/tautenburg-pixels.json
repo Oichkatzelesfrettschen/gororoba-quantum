@@ -1,0 +1,208 @@
+{
+ "archive": "https://neo.ssa.esa.int/image-database",
+ "control_positions": "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/cadcbin/ssos/ssosclf.pl?lang=en&epoch1=2023+01+16&epoch2=2023+01+17&extres=no&xyres=no&search=bynameCADC&object=2023+AX&format=tsv",
+ "covered_positions": 0,
+ "frames": [
+  {
+   "bytes": 2105280,
+   "cadc_search_xy": [
+    236.687235,
+    1121.508492
+   ],
+   "date_obs_utc": "2023-01-16T20:58:28.45",
+   "header_url": "https://neo.ssa.esa.int/ImageDB-portlet/rawHeader?imageName=033_01_20230116205828.fits",
+   "image": "033_01_20230116205828.fits",
+   "inside_detector": false,
+   "margin_arcsec": -75.84114,
+   "margin_pixels": -98.214628,
+   "midpoint_error_seconds": 2e-06,
+   "mjd_utc": 59960.8740271991,
+   "radec_deg": [
+    82.68947738,
+    39.56956529
+   ],
+   "scale_arcsec_per_pixel": 0.772198,
+   "seconds": 15,
+   "sha256": "40988f2d6f8420a81680abc0bad4ba4ddb81998f2a713156dba265f03e037654",
+   "shape": [
+    1024,
+    1024
+   ],
+   "sigma_minor_major_arcsec": [
+    0.05358,
+    0.23045
+   ],
+   "tangent_xy": [
+    236.46583,
+    1121.757321
+   ],
+   "target_2023_ax_margin_pixels": 11.692198,
+   "target_2023_ax_radec_deg": [
+    82.9991431718515,
+    39.6366794620168
+   ],
+   "target_2023_ax_xy": [
+    555.54902,
+    11.192198
+   ],
+   "tracking": "NON-SIDEREAL",
+   "url": "https://neo.ssa.esa.int/ImageDB-portlet/ImageDownloadServlet?imgName=033_01_20230116205828.fits",
+   "xy_zero_based": [
+    236.586691,
+    1121.714628
+   ]
+  },
+  {
+   "bytes": 2105280,
+   "cadc_search_xy": [
+    226.952652,
+    1132.195296
+   ],
+   "date_obs_utc": "2023-01-16T20:58:53.09",
+   "header_url": "https://neo.ssa.esa.int/ImageDB-portlet/rawHeader?imageName=033_01_20230116205853.fits",
+   "image": "033_01_20230116205853.fits",
+   "inside_detector": false,
+   "margin_arcsec": -84.09375,
+   "margin_pixels": -108.901791,
+   "midpoint_error_seconds": 3.6e-06,
+   "mjd_utc": 59960.8743123843,
+   "radec_deg": [
+    82.68947009,
+    39.56956363
+   ],
+   "scale_arcsec_per_pixel": 0.772198,
+   "seconds": 15,
+   "sha256": "3b87aee46fb2caaad7c9d7c74cea525637118b90f0dfdf88d2624c1c75e4f629",
+   "shape": [
+    1024,
+    1024
+   ],
+   "sigma_minor_major_arcsec": [
+    0.05358,
+    0.23045
+   ],
+   "tangent_xy": [
+    226.762089,
+    1132.282892
+   ],
+   "target_2023_ax_margin_pixels": 11.659948,
+   "target_2023_ax_radec_deg": [
+    83.002148604213,
+    39.6388874773956
+   ],
+   "target_2023_ax_xy": [
+    556.283005,
+    11.159948
+   ],
+   "tracking": "NON-SIDEREAL",
+   "url": "https://neo.ssa.esa.int/ImageDB-portlet/ImageDownloadServlet?imgName=033_01_20230116205853.fits",
+   "xy_zero_based": [
+    226.851961,
+    1132.401791
+   ]
+  },
+  {
+   "bytes": 2105280,
+   "cadc_search_xy": [
+    217.179186,
+    1141.757964
+   ],
+   "date_obs_utc": "2023-01-16T20:59:17.76",
+   "header_url": "https://neo.ssa.esa.int/ImageDB-portlet/rawHeader?imageName=033_01_20230116205917.fits",
+   "image": "033_01_20230116205917.fits",
+   "inside_detector": false,
+   "margin_arcsec": -91.47806,
+   "margin_pixels": -118.464516,
+   "midpoint_error_seconds": 2.9e-06,
+   "mjd_utc": 59960.8745979167,
+   "radec_deg": [
+    82.6894628,
+    39.56956198
+   ],
+   "scale_arcsec_per_pixel": 0.772198,
+   "seconds": 15,
+   "sha256": "72b67064fa58c6feed29297bbf096a3f40e6f3e038d7c1e1943dfe3128a6fbdc",
+   "shape": [
+    1024,
+    1024
+   ],
+   "sigma_minor_major_arcsec": [
+    0.05358,
+    0.23045
+   ],
+   "tangent_xy": [
+    216.90418,
+    1142.108154
+   ],
+   "target_2023_ax_margin_pixels": 10.409903,
+   "target_2023_ax_radec_deg": [
+    83.0051576958735,
+    39.6410981811692
+   ],
+   "target_2023_ax_xy": [
+    556.653886,
+    9.909903
+   ],
+   "tracking": "NON-SIDEREAL",
+   "url": "https://neo.ssa.esa.int/ImageDB-portlet/ImageDownloadServlet?imgName=033_01_20230116205917.fits",
+   "xy_zero_based": [
+    217.078572,
+    1141.964516
+   ]
+  },
+  {
+   "bytes": 2105280,
+   "cadc_search_xy": [
+    204.182455,
+    1155.415398
+   ],
+   "date_obs_utc": "2023-01-16T20:59:50.43",
+   "header_url": "https://neo.ssa.esa.int/ImageDB-portlet/rawHeader?imageName=033_01_20230116205950.fits",
+   "image": "033_01_20230116205950.fits",
+   "inside_detector": false,
+   "margin_arcsec": -102.0246,
+   "margin_pixels": -132.12233,
+   "midpoint_error_seconds": 2.7e-06,
+   "mjd_utc": 59960.8749760417,
+   "radec_deg": [
+    82.68945315,
+    39.56955979
+   ],
+   "scale_arcsec_per_pixel": 0.772198,
+   "seconds": 15,
+   "sha256": "7ffeaada8687b79c5347e5e1a0ec94c944af2374936a32a85fe9b1db27a03010",
+   "shape": [
+    1024,
+    1024
+   ],
+   "sigma_minor_major_arcsec": [
+    0.05358,
+    0.23045
+   ],
+   "tangent_xy": [
+    204.002615,
+    1155.591874
+   ],
+   "target_2023_ax_margin_pixels": 9.864815,
+   "target_2023_ax_radec_deg": [
+    83.009142577193,
+    39.6440257730023
+   ],
+   "target_2023_ax_xy": [
+    557.483058,
+    9.364815
+   ],
+   "tracking": "NON-SIDEREAL",
+   "url": "https://neo.ssa.esa.int/ImageDB-portlet/ImageDownloadServlet?imgName=033_01_20230116205950.fits",
+   "xy_zero_based": [
+    204.081738,
+    1155.62233
+   ]
+  }
+ ],
+ "image_links": "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/cadcbin/ssos/ssosclf.pl?lang=en&epoch1=2023+01+16&epoch2=2023+01+17&extres=no&xyres=no&search=bynameCADC&object=2023+AX&format=html",
+ "method": "Positive margin inside the half-pixel boundary. Arcseconds use the FITS plate scale.",
+ "predictions_sha256": "453f87d2f3489e31b588149525a0658e56194b7e278f468858ce465982e5c04c",
+ "scope": "Fixed ZTF position at the exposure midpoint. Geometry only. No flux or depth measurement.",
+ "track_sha256": "15fb33fb0bc1249ca3a59dbd1fd7fe5a865223bfce4ea5afffaf14ed374cb93f"
+}

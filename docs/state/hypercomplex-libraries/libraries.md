@@ -1,6 +1,6 @@
 # Python libraries in the hypercomplex campaign
 
-The inventory explains 362 distributions over the declared source surfaces.
+The inventory explains 366 distributions over the declared source surfaces.
 
 Each row names a distribution, its scientific or operational role, and the observed host version. The JSON register retains environment pins and the import-root mapping separately. A missing host distribution may belong to an isolated provider environment. Current import locations and unresolved roots are computed at check time from a tracked-source AST scan through the retained normalized module mapping. Archived historical import locations remain recorded per distribution.
 
@@ -12,27 +12,27 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 
 | Distribution | Host observation | Role |
 |---|---|---|
-| aiohappyeyeballs | 2.7.1 | SDK/environment infrastructure: Environment support dependency |
-| aiohttp | 3.14.3 | SDK/environment infrastructure: Environment support dependency |
+| aiohappyeyeballs | 2.7.1 | SDK/environment infrastructure: Happy Eyeballs for asyncio |
+| aiohttp | 3.14.3 | SDK/environment infrastructure: Async http client/server framework (asyncio) |
 | aiohttp-retry | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
-| aiosignal | 1.4.0 | SDK/environment infrastructure: Environment support dependency |
+| aiosignal | 1.4.0 | SDK/environment infrastructure: aiosignal: a list of registered asynchronous callbacks |
 | alabaster | 1.0.0 | SDK/environment infrastructure: A light, configurable Sphinx theme |
 | alembic | 1.20.0 | SDK/environment infrastructure: A database migration tool for SQLAlchemy. |
-| annotated-doc | 0.0.5 | SDK/environment infrastructure: Environment support dependency |
+| annotated-doc | 0.0.5 | SDK/environment infrastructure: Document parameters, class attributes, return types, and variables inline, with Annotated. |
 | annotated-types | 0.8.0 | SDK/environment infrastructure: Reusable constraint types to use with typing.Annotated |
 | antlr4-python3-runtime | 4.13.2 | Parser runtime for OpenQASM import. |
 | anyio | 4.15.1 | SDK/environment infrastructure: High-level concurrency and networking framework on top of asyncio or Trio |
 | ast-serialize | 0.12.1 | SDK/environment infrastructure: Python bindings for mypy AST serialization |
 | asteval | 1.0.10 | SDK/environment infrastructure: Safe, minimalistic evaluator of python expression using ast module |
-| astropy | 8.0.3 | SDK/environment infrastructure: Astronomy and astrophysics core library |
+| astropy | 8.0.3 | FITS images and light curves, observer coordinates, barycentric time and physical constants. |
 | asttokens | 3.0.2 | SDK/environment infrastructure: Annotate AST trees with source code positions |
 | attrs | 26.1.0 | SDK/environment infrastructure: Classes Without Boilerplate |
-| autograd | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
+| autograd | separate/unobserved | SDK/environment infrastructure: Efficiently computes derivatives of NumPy code. |
 | autoray | 0.11.0 | Array dispatch for qualified tensor-network backends. |
 | babel | 2.18.0 | SDK/environment infrastructure: Internationalization utilities |
 | benchpress | separate/unobserved | Documented compiler benchmark alternative; qualification needs the same full-operator oracle. |
-| bluequbit | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
-| build | 1.6.1 | SDK/environment infrastructure: Environment support dependency |
+| bluequbit | separate/unobserved | SDK/environment infrastructure: Python SDK to BlueQubit app |
+| build | 1.6.1 | SDK/environment infrastructure: A simple, correct Python build frontend |
 | cayley-calculator | 1.3.1 | Independent multiplication reference; qualify each special function before use. |
 | cayley-dickson | 0.1.0 | Independent recursive doubling reference; local reading and checks under its license boundary. |
 | certifi | 2026.10.18 | SDK/environment infrastructure: Python package for providing Mozilla's CA Bundle. |
@@ -44,7 +44,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | clifford | 1.5.1 | Associative Clifford envelopes and rotor/spinor controls, not octonion multiplication. |
 | cloudpickle | 3.1.2 | SDK/environment infrastructure: Pickler class to extend the standard pickle.Pickler functionality |
 | coheriq | separate/unobserved | Documented ecosystem alternative outside the maintained IBM execution workflow. |
-| colorama | 0.4.6 | SDK/environment infrastructure: Environment support dependency |
+| colorama | 0.4.6 | SDK/environment infrastructure: Cross-platform colored terminal text. |
 | colorlog | 6.10.0 | SDK/environment infrastructure: Add colours to the output of Python's logging module. |
 | comm | 0.2.3 | SDK/environment infrastructure: Jupyter Python Comm implementation, for usage in ipykernel, xeus-python etc. |
 | contourpy | 1.4.0 | SDK/environment infrastructure: Python library for calculating contours of 2D quadrilateral grids |
@@ -62,10 +62,10 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | cython | 3.3.0 | SDK/environment infrastructure: The Cython compiler for writing C extensions in the Python language. |
 | cytoolz | 1.1.0 | SDK/environment infrastructure: Cython implementation of Toolz: High performance functional utilities |
 | debugpy | separate/unobserved | SDK/environment infrastructure: An implementation of the Debug Adapter Protocol for Python |
-| decorator | 5.3.1 | SDK/environment infrastructure: Environment support dependency |
+| decorator | 5.3.1 | SDK/environment infrastructure: Decorators for Humans |
 | dill | 0.4.1 | SDK/environment infrastructure: serialize all of Python |
 | dimod | separate/unobserved | SDK/environment infrastructure: A shared API for binary quadratic model samplers. |
-| distro | 1.9.0 | SDK/environment infrastructure: Environment support dependency |
+| distro | 1.9.0 | SDK/environment infrastructure: Distro - an OS platform information API |
 | docutils | 0.23 | SDK/environment infrastructure: Docutils -- Python Documentation Utilities |
 | dual-numbers | separate/unobserved | Documented algebra candidate: R[eps]/eps^2. Decision: **skip**: runtime monkey-patching of built-ins |
 | dual-quaternions | separate/unobserved | Documented algebra candidate: dual quaternions (H tensor R[eps]/eps^2) for rigid motions. Decision: **skip**: no table beyond D = 4 |
@@ -74,13 +74,13 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | exqalibur | 1.4.2 | Compiled photonic simulator and mesh backend; preserve binary distribution constraints. |
 | fastjsonschema | 2.21.2 | SDK/environment infrastructure: Fastest Python implementation of JSON schema |
 | fonttools | 4.67.0 | SDK/environment infrastructure: Tools to manipulate font files |
-| frozenlist | 1.8.0 | SDK/environment infrastructure: Environment support dependency |
+| frozenlist | 1.8.0 | SDK/environment infrastructure: A list-like structure which implements collections.abc.MutableSequence |
 | galgebra | 0.6.0 | Symbolic geometric calculus in an associative Clifford algebra. |
 | galois | 0.4.11 | Finite-field Fano incidence and binary algebra certificates. |
 | geoalg | separate/unobserved | Documented algebra candidate: calculators for quaternions, octonions, sedenions and split "ultronions"; Clifford algebra. Decision: **skip**: reading and cross-checking only, like cayley-dickson |
 | gmpy2 | 2.3.2 | Exact integer/rational arithmetic and accelerated symbolic coefficient support. |
 | googleapis-common-protos | separate/unobserved | SDK/environment infrastructure: Common protobufs used in Google APIs |
-| graphviz | 0.21 | SDK/environment infrastructure: Environment support dependency |
+| graphviz | 0.21 | SDK/environment infrastructure: Simple Python interface for Graphviz |
 | grpcio | 1.84.0 | SDK/environment infrastructure: HTTP/2-based RPC framework |
 | h11 | 0.16.0 | SDK/environment infrastructure: A pure-Python, bring-your-own-I/O implementation of HTTP/1.1 |
 | highspy | 1.15.1 | SDK/environment infrastructure: A thin set of pybind11 wrappers to HiGHS |
@@ -95,9 +95,9 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | hyperdual | separate/unobserved | Documented algebra candidate: hyper-dual numbers; quaternions. Decision: **skip**: abandoned |
 | hyperreal | separate/unobserved | Documented algebra candidate: a text-indexing search tool, not hyperreal arithmetic. Decision: **skip**: name trap |
 | hyprat | 0.2.0 | Exact rational CD coefficients, generalized signs, annihilators and regular representations. |
-| ibm-cloud-sdk-core | 3.24.4 | SDK/environment infrastructure: Core library used by SDKs for IBM Cloud Services |
-| ibm-platform-services | 0.77.1 | SDK/environment infrastructure: Python client library for IBM Cloud Platform Services |
-| ibm-quantum-schemas | 0.12.20260921 | Runtime task and option schema conformance. |
+| ibm-cloud-sdk-core | 3.24.4 | ibm_cloud_sdk_core supplies shared IBM Cloud SDK service and authentication clients. |
+| ibm-platform-services | 0.77.1 | ibm_platform_services supplies IBM Cloud resource and account service clients. |
+| ibm-quantum-schemas | 0.12.20260921 | ibm_quantum_schemas models for Runtime task payloads and circuit encoding. |
 | idna | 3.20 | SDK/environment infrastructure: Internationalized Domain Names in Applications (IDNA) |
 | imagesize | 2.0.1 | SDK/environment infrastructure: Get image size from headers (BMP/PNG/JPEG/JPEG2000/GIF/TIFF/SVG/Netpbm/WebP/AVIF/HEIC/HEIF) |
 | importlib-metadata | 9.0.1 | SDK/environment infrastructure: Read metadata from Python packages |
@@ -126,6 +126,8 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | jupyter-cache | separate/unobserved | SDK/environment infrastructure: A defined interface for working with a cache of jupyter notebooks. |
 | jupyter-client | 8.10.0 | SDK/environment infrastructure: Jupyter protocol implementation and client libraries |
 | jupyter-core | 5.9.1 | SDK/environment infrastructure: Jupyter core package. A base package on which Jupyter projects rely. |
+| kaggle | 2.2.6 | SDK/environment infrastructure: Access Kaggle resources anywhere |
+| kagglesdk | 0.1.40 | SDK/environment infrastructure: Bindings to access kaggle's external-facing APIs |
 | kingdon | 3.0.0 | Generated symbolic or batched Clifford operators. |
 | kiwisolver | 1.5.1 | SDK/environment infrastructure: A fast implementation of the Cassowary constraint solver |
 | libqasm | separate/unobserved | cQASM parsing and validation before upload. |
@@ -148,7 +150,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | mpmath | 1.4.1 | Arbitrary-precision numerical controls; convergence and precision need explicit error budgets. |
 | mthree | 3.0.0 | Readout sensitivity analysis with explicit calibration and factorization assumptions. |
 | multicomplex | separate/unobserved | Documented algebra candidate: multicomplex numbers C++ extension. Decision: **skip** |
-| multidict | 7.0.0 | SDK/environment infrastructure: Environment support dependency |
+| multidict | 7.0.0 | SDK/environment infrastructure: multidict implementation |
 | mypy | 2.4.1 | Pinned static type gate. |
 | mypy-extensions | 1.1.0 | SDK/environment infrastructure: Type system extensions for programs checked with the mypy type checker. |
 | myst-nb | separate/unobserved | SDK/environment infrastructure: A Jupyter Notebook Sphinx reader built on top of the MyST markdown parser. |
@@ -159,7 +161,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | networkx | 3.7 | Graph inspection and independent topology controls. |
 | numba | 0.68.0 | Compiled numeric kernels; compilation speed does not change the arithmetic contract. |
 | numga | separate/unobserved | Documented algebra candidate: geometric algebra Cl(p,q,r) including degenerate metrics, NumPy, JAX, PyTorch. Decision: **skip**: three Clifford packages already qualified; revisit if a degenerate metric is needed |
-| numpy | 2.5.4 | Arrays, paired-channel probabilities and FFT reference arithmetic. |
+| numpy | 2.5.4 | Arrays, paired-channel probabilities, FFT reference arithmetic and transit quadrature. |
 | numpy-quaternion | 2024.0.13 | Vectorized quaternion fields and products. |
 | numpy-typing-compat | separate/unobserved | SDK/environment infrastructure: Static typing compatibility layer for older versions of NumPy |
 | nvidia-cublas | separate/unobserved | Pinned CUDA 13 dense GPU linear algebra used by the simulator runtime stack; shared infrastructure. |
@@ -209,20 +211,20 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | pillow | 13.0.0 | SDK/environment infrastructure: Python Imaging Library (fork) |
 | pip | 26.2.1 | SDK/environment infrastructure: The PyPA recommended tool for installing Python packages. |
 | platformdirs | 4.13.0 | SDK/environment infrastructure: A small Python package for determining appropriate platform-specific dirs, e.g. a `user data dir`. |
-| playwright | 1.64.0 | SDK/environment infrastructure: Environment support dependency |
+| playwright | 1.64.0 | SDK/environment infrastructure: A high-level API to automate web browsers |
 | pluggy | 1.7.0 | SDK/environment infrastructure: plugin and hook calling mechanisms for python |
 | ply | 3.11 | SDK/environment infrastructure: Python Lex & Yacc |
 | prompt-toolkit | 3.0.53 | SDK/environment infrastructure: Library for building powerful interactive command lines in Python |
-| propcache | 0.5.4 | SDK/environment infrastructure: Environment support dependency |
+| propcache | 0.5.4 | SDK/environment infrastructure: Accelerated property cache |
 | protobuf | 7.36.1 | SDK/environment infrastructure: Runtime dependency |
 | psutil | 7.2.2 | SDK/environment infrastructure: Cross-platform lib for process and system monitoring. |
 | ptyprocess | 0.7.0 | SDK/environment infrastructure: Run a subprocess in a pseudo terminal |
 | pure-eval | 0.2.3 | SDK/environment infrastructure: Safely evaluate AST nodes without side effects |
 | pyadic | 0.3.0 | Finite-field and finite-precision p-adic coefficients; a separate arithmetic experiment. |
-| pybind11 | 3.1.0 | SDK/environment infrastructure: Environment support dependency |
+| pybind11 | 3.1.0 | SDK/environment infrastructure: Seamless operability between C++11 and Python |
 | pycparser | 3.11 | SDK/environment infrastructure: C parser in Python |
 | pycurl | 7.48.0 | SDK/environment infrastructure: PycURL -- A Python Interface To The cURL library |
-| pydantic | 2.14.3 | SDK/environment infrastructure: Data validation using Python type hints |
+| pydantic | 2.14.3 | Runtime option and IBM Quantum payload model validation. |
 | pydantic-core | 2.50.1 | SDK/environment infrastructure: Core functionality for Pydantic validation and serialization |
 | pydantic-settings | 2.16.0 | SDK/environment infrastructure: Settings management using Pydantic |
 | pyerfa | 2.0.1.5 | SDK/environment infrastructure: Python bindings for ERFA |
@@ -233,9 +235,9 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | pymatching | separate/unobserved | Error-model decoding when a detector-code experiment requires it. |
 | pyoctonion | 3.12 | Small octonion cross-check; depends on pyquaternion. |
 | pyparsing | 3.3.3 | SDK/environment infrastructure: pyparsing - Classes and methods to define and execute parsing grammars |
-| pyproject-hooks | 1.3.3 | SDK/environment infrastructure: Environment support dependency |
-| pyqasm | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
-| pyqpanda3 | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
+| pyproject-hooks | 1.3.3 | SDK/environment infrastructure: Wrappers to call pyproject.toml-based build backend hooks. |
+| pyqasm | separate/unobserved | SDK/environment infrastructure: Python toolkit providing an OpenQASM 3 semantic analyzer and utilities for program analysis and compilation. |
+| pyqpanda3 | separate/unobserved | SDK/environment infrastructure: pyqpanda3 is Python wrapper of QPanda3. |
 | pyquafu | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
 | pyquaternion | 0.9.9 | Scalar quaternion and rotation bookkeeping. |
 | pyspnego | 0.12.4 | SDK/environment infrastructure: Windows Negotiate Authentication Client and Server |
@@ -253,7 +255,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qbraid-core | separate/unobserved | Python library with core abstractions for software development in the qBraid ecosystem. |
 | qdldl | 0.1.9.post1 | SDK/environment infrastructure: QDLDL, a free LDL factorization routine. |
 | qi-compute-api-client | separate/unobserved | Typed Quantum Inspire compute API transport beneath the guarded runner. |
-| qiskit | 2.5.2 | Circuits, native synthesis, topology placement and operator verification. |
+| qiskit | 2.5.2 | QuantumCircuit and CircuitInstruction for native edits, qpy for circuit archives, transpile for process control, layout and synthesis, and quantum_info for operator checks. |
 | qiskit-addon-aqc-tensor | separate/unobserved | Documented ecosystem candidate: skip: approximate quantum compilation with tensor networks; quimb and cotengra already cover contraction |
 | qiskit-addon-cutting | separate/unobserved | Documented ecosystem candidate: skip: circuits stay within 14 qubits, so wire cutting has no use |
 | qiskit-addon-dice-solver | separate/unobserved | Documented ecosystem candidate: skip: chemistry HPC solvers |
@@ -265,7 +267,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qiskit-addon-sqd | separate/unobserved | Documented ecosystem candidate: skip: chemistry configuration recovery, pulls pyscf (not installed) |
 | qiskit-addon-sqd-hpc | separate/unobserved | Documented ecosystem candidate: skip: chemistry HPC solvers |
 | qiskit-addon-utils | 0.4.0 | Supported circuit interchange and utility operations. |
-| qiskit-aer | 0.17.2 | Ideal/noise circuit simulation; provider/routing approval rules apply to submitted jobs. |
+| qiskit-aer | 0.17.2 | AerSimulator for local ideal and noisy runs, including CPU statevectors. Submitted jobs require provider and routing approval. |
 | qiskit-aer-gpu | separate/unobserved | CUDA 12 Aer alternative remains unused: retained ecosystem audit records release 0.15.1 without a Python 3.13 wheel; do not coinstall qiskit_aer owners. |
 | qiskit-aer-gpu-cu11 | separate/unobserved | CUDA 11 Aer wheel for the isolated Kaggle GPU path; exclusively owns qiskit_aer and shares the CPU/CUDA 13 Aer engine. |
 | qiskit-aer-gpu-cu13 | separate/unobserved | Repository-built CUDA 13 Aer wheel for qualified Kaggle GPU simulation; exclusively owns qiskit_aer in that environment and shares the Aer engine, not an independent witness. |
@@ -283,11 +285,11 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | qiskit-ibm-catalog | separate/unobserved | Documented ecosystem candidate: host only, installed: Qiskit Functions client, cloud only; never on Kaggle ([qiskit-functions.md](../../notes/qiskit-packages/qiskit-functions.md)) |
 | qiskit-ibm-experiment | separate/unobserved | Documented ecosystem candidate: skip: archived |
 | qiskit-ibm-provider | separate/unobserved | Documented ecosystem candidate: skip: replaced by runtime |
-| qiskit-ibm-runtime | 0.50.0 | IBM execution and result collection through the approved-record runner. |
+| qiskit-ibm-runtime | 0.50.0 | QiskitRuntimeService for IBM reads and executor_sampler.Sampler for approved jobs. |
 | qiskit-ibm-runtime-mcp-server | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
 | qiskit-ibm-transpiler | separate/unobserved | Documented ecosystem candidate: skip: cloud AI passes (credential) and a hard conflict with the pin |
 | qiskit-ibm-transpiler-mcp-server | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
-| qiskit-ionq | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
+| qiskit-ionq | separate/unobserved | SDK/environment infrastructure: Qiskit provider for IonQ backends |
 | qiskit-machine-learning | separate/unobserved | Documented ecosystem candidate: skip |
 | qiskit-mcp-servers | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
 | qiskit-mitigation | 0.1.1 | Hardware mitigation tasks; invocation can submit and needs the written case. |
@@ -316,20 +318,22 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | runningman | 2.3.0 | Execution support used by measurement mitigation; provider submission stays guarded. |
 | rustworkx | 0.18.1 | Coupling graphs, placement and disjoint-support candidates. |
 | sagemath | 10.10 | Exact derivations, Clifford and Albert references through certified convention maps. |
-| samplomatic | 0.21.0 | Runtime circuit preparation; dynamic-circuit restrictions remain binding. |
+| samplomatic | 0.21.0 | Runtime template preparation for twirling. Dynamic restrictions apply. Retain the samplex. |
 | scikit-build | 0.19.1 | SDK/environment infrastructure: Environment support dependency |
-| scipy | 1.18.1 | Matrix exponentiation, linear algebra, integration and uncertainty estimates. |
+| scipy | 1.18.1 | Matrix exponentials, linear algebra, integration, bounded transit fits and uncertainty (scipy.stats.binom.sf for tails). |
 | scipy-stubs | separate/unobserved | SDK/environment infrastructure: The official type stubs for SciPy |
 | scmver | 1.10 | A package version manager based on SCM tags |
 | scs | 3.3.1 | First-order splitting conic solver supporting PSD tomography through CVXPY; qualify convergence, constraint residuals and tolerances for the actual fit. |
 | seaborn | 0.13.2 | SDK/environment infrastructure: Statistical data visualization |
+| selenium | 4.55.0 | SDK/environment infrastructure: Official Python bindings for Selenium WebDriver |
 | setuptools | 84.0.0 | SDK/environment infrastructure: Most extensible Python build backend with support for C/C++ extension modules |
-| shellingham | 1.5.4 | SDK/environment infrastructure: Environment support dependency |
+| shellingham | 1.5.4 | SDK/environment infrastructure: Tool to Detect Surrounding Shell |
 | sinter | separate/unobserved | Documented ecosystem candidate: skip, same reason as pymatching |
 | six | 1.17.0 | SDK/environment infrastructure: Python 2 and 3 compatibility utilities |
 | snowballstemmer | 3.1.1 | SDK/environment infrastructure: This package provides 36 stemmers for 34 languages generated from Snowball algorithms. |
 | sparse | 0.17.0 | SDK/environment infrastructure: Sparse n-dimensional arrays for the PyData ecosystem |
 | sparsediffpy | 0.8.0 | SDK/environment infrastructure: Python bindings for SparseDiffEngine algorithmic differentiation |
+| specutils | 2.5.0 | SDK/environment infrastructure: Package for spectroscopic astronomical data |
 | sphinx | 9.1.0 | SDK/environment infrastructure: Python documentation generator |
 | sphinxcontrib-applehelp | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-applehelp is a Sphinx extension which outputs Apple help books |
 | sphinxcontrib-devhelp | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-devhelp is a sphinx extension which outputs Devhelp documents |
@@ -356,7 +360,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | tqdm | 4.70.1 | SDK/environment infrastructure: Fast, Extensible Progress Meter |
 | traitlets | 5.16.1 | SDK/environment infrastructure: Traitlets Python configuration system |
 | truststore | 0.10.4 | SDK/environment infrastructure: Verify certificates using native system trust stores |
-| typer | 0.27.3 | SDK/environment infrastructure: Environment support dependency |
+| typer | 0.27.3 | SDK/environment infrastructure: Typer, build great CLIs. Easy to code. Based on Python type hints. |
 | types-networkx | separate/unobserved | SDK/environment infrastructure: Typing stubs for networkx |
 | types-protobuf | separate/unobserved | SDK/environment infrastructure: Typing stubs for protobuf |
 | types-requests | separate/unobserved | SDK/environment infrastructure: Typing stubs for requests |
@@ -370,7 +374,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | uv | separate/unobserved | Pinned environment installer used by Kaggle kernel bootstrap; records package resolution rather than quantum evidence. |
 | uvicorn | 0.54.0 | SDK/environment infrastructure: The lightning-fast ASGI server. |
 | wcwidth | 0.9.2 | SDK/environment infrastructure: Measures the displayed width of unicode strings in a terminal |
-| wheel | 0.48.0 | SDK/environment infrastructure: Environment support dependency |
+| wheel | 0.48.0 | SDK/environment infrastructure: Command line tool for manipulating wheel files |
 | xarray | separate/unobserved | Labeled acquisition arrays and parameter axes. |
-| yarl | 1.25.1 | SDK/environment infrastructure: Environment support dependency |
+| yarl | 1.25.1 | SDK/environment infrastructure: Yet another URL library |
 | zipp | 3.21.0 | SDK/environment infrastructure: Backport of pathlib-compatible object wrapper for zip files |

@@ -1,0 +1,18 @@
+{
+ "approval": "Approve the mock run (Recommended)",
+ "body_sha256": "a2b97cae5eb5a0642d969e2d29bd23082af8753bd3d01b00f7da0b6168c7ba1e",
+ "cases_sha256": "8a4a72c142700d957e23bd7e7b15025b9abda18f52bbae9b5b35d54bad45509d",
+ "credit_before": {
+  "currentBalance": "30.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 6.876,
+ "job": "grover",
+ "job_id": "01a2a61f-5910-723a-b485-358dc82527dd",
+ "max_credits": 0.0,
+ "price_per_second": 0.0,
+ "qc": "garnet:mock",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-24T03:36:42Z",
+ "wire_sha256": "230d6d78a83509b6db59ec9fd438e94cebfd736d0289b4840d1185484206ea75"
+}

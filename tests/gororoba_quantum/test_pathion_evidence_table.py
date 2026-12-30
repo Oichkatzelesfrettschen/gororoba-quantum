@@ -35,7 +35,8 @@ DATA = ROOT / "tests/data/pathion_evidence"
 LIVE = ROOT / "results/live"
 QI = ROOT / "results/quantum_inspire"
 QUANDELA = ROOT / "results/quandela/runs"
-LEDGER = ROOT / "docs/evidence/a5-exceptional-fibers/ledger.tsv"
+LEDGER_DIR = ROOT / "docs/evidence/a5-exceptional-fibers"
+LEDGERS = (LEDGER_DIR / "ledger.tsv", LEDGER_DIR / "ledger_resolved.tsv")
 KERNEL_MAP = "2026-11-06T183538.809814Z"
 MARRAKESH_COSET = "2026-11-06T200832.558771Z"
 FOUR_TERM_QPU = "2026-11-06T215343Z-qpu_ascella-ascella_pathion_four_term_blocks-job-00"
@@ -159,7 +160,7 @@ def _fixture(name: str) -> dict[str, Any]:
 
 @cache
 def _ledger() -> list[dict[str, str]]:
-    return pet.parse_ledger(LEDGER.read_text(encoding="utf-8"))
+    return pet.parse_ledger(*(path.read_text(encoding="utf-8") for path in LEDGERS))
 
 
 @cache

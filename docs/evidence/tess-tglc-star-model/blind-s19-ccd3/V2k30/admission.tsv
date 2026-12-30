@@ -1,0 +1,5 @@
+core	column	row	score	plain	delta_au	v_east_au_day	v_north_au_day	reversed_above	tail_expected	orbit1	orbit2	orbit1_needed	orbit2_needed	vetted	nearest_known	nearest_px	identification	V_from_WD81_scale
+0,5	274	1364	9.517	10.2213	77.812	2.220075e-03	6.343073e-04	0	0.000447	6.3851	8.0079	3.433	3.786	True	118228 (1996 TQ66)	140.46	new candidate	nan
+7,2	1988	713	8.997	7.9520	48.315	1.575420e-03	9.846373e-04	0	0.00277	5.4975	5.7746	2.526	3.071	True	470443 (2007 XV50)	0.37	recovery of 470443 (2007 XV50)	nan
+5,7	1433	1998	8.495	7.0838	36.300	3.846817e-03	2.959090e-04	0	0.016	5.3452	4.6557	2.585	2.421	True	181855 (1998 WT31)	279.03	new candidate	nan
+0,5	278	1364	8.465	9.0813	103.568	-4.221315e-04	-1.355253e-20	0	0.0178	6.4741	6.3839	3.074	3.342	True	118228 (1996 TQ66)	138.48	new candidate	nan

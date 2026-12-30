@@ -15,8 +15,8 @@ the two differ.
 
 ## Layout and gates
 
-- The modules run as scripts from gororoba_quantum/ and form no installable
-  package.
+- The modules run from gororoba_quantum/, factoring/ with `-m`, and form no
+  installable package.
 - Reusable acquisition readers and analysis functions live in
   gororoba_quantum/ and take explicit inputs (`qi_records.py` is the
   Quantum Inspire reader); scripts select inputs and call them. Acquisition
@@ -33,10 +33,11 @@ the two differ.
   bounded fixtures; historical replays, digest and source checks live in
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
-- The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
-  `arm` legs green on the head admit a merge. No local gate run or premerge replay is required before a
+- The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. Each job ends within 45 seconds
+  (owner, 2026-12-25); `full.yml` runs the test and contract suites nightly, and a red main
+  is repaired before the next merge. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
-  `triage-automated-review` skill; `sh ci/pr_checks.sh tests PATH` runs
+  `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
 - Before each push, every touched Python file passes through
   `"$PYTHON" ci/pinned_tool.py` for ruff format, ruff check and mypy
@@ -45,7 +46,9 @@ the two differ.
   local shells too; the combined Qiskit Rust and Aer OpenMP extensions
   require it.
 - Every CPU-bound loop over independent items runs through parallel.py, and
-  a serial loop over such items is a defect review rejects. Items that share
+  a serial loop over such items is a defect review rejects, unless its whole
+  serial run, at the largest size its callers use, is measured under 100 ms
+  and the time is recorded ([ci/AGENTS.md](ci/AGENTS.md)). Items that share
   a seeded generator draw every input first, then map. A batched replicate
   estimator keeps the scalar arithmetic bits
   ([vectorized-fits](docs/runbooks/vectorized-fits.md)).
@@ -55,7 +58,7 @@ the two differ.
   [compute-flags](docs/runbooks/compute-flags.md).
 - Mock outcomes (`--native-dry-run` timing) never enter scientific analysis
   or measured visualizations.
-- A change to live_run.py or experiments.py is proven by the `tests` check
+- A change to live_run.py or experiments.py is proven by `sh ci/pr_checks.sh tests`
   and a local `sh ci/pr_checks.sh gates` run; a live dry run (`"$PYTHON" live_run.py
   --out ../results/live`, a record under results/live/) belongs to a change
   of calibration admission, the approval comparison, the submission path or
@@ -66,7 +69,7 @@ the two differ.
   directory, compiles no Rocq and runs no Rocq workflow. A new or changed source lands by a pull request in
   gororoba-math (listed in its `rocq/quantum/_RocqProject`), followed here by a bump of `ci/gororoba_math.pin` when a
   record cites it. `gororoba_quantum/math_sources.py` verifies the sources that retained records cite (a
-  `proofs/NAME.v` ledger row or an evidence entry of `docs/state/research_state.json`) and no other: the pin names a
+  `proofs/NAME.v` ledger row or an evidence entry of the claims registry) and no other: the pin names a
   commit at which each cited source keeps its recorded sha256, so it moves to any commit that leaves those bytes
   unchanged, and a changed cited source lands in a successor file. A local run resolves the checkout through
   `GOROROBA_MATH` (unset ends the run with a message; `ci/fetch_gororoba_math.sh` fetches the pin). A record names a
@@ -97,9 +100,9 @@ follows the job's question, not the circuit: a job that reproduces an earlier
 result imports the earlier seed constant by name, and a new job on an earlier
 circuit that needs its own randomness takes new values from a draw. A CLI
 seed goes through `qrng_seeds.add_seed_argument`.
-`ci/seed_provenance.py` enforces the ledger: the `tests` check accounts every
-seed literal and admits every allocation, owned and reserved row on each pull
-request, and gate `core-behavior-01` adds the checks that read the retained tree
+`ci/seed_provenance.py` enforces the ledger: `sh ci/pr_checks.sh tests` accounts every
+seed literal and admits every allocation, runtime, owned and reserved row, nightly in full.yml,
+and gate `core-behavior-01` adds the checks that read the retained tree
 under results/: case-manifest ownership of a draw and the runtime ledger
 ([ci/AGENTS.md](ci/AGENTS.md#seed-ledger)).
 
@@ -217,10 +220,11 @@ and after every monthly skill update
 
 - Raw files under `raw/<job_id>/` are never rewritten by a later collection
   or analysis. A retained run enters docs/state/research_state.json with a
-  refreshed ledger or inventory in the change that retains it; the claim
-  that interprets it is a later change, and `research_state.py --check`
+  refreshed ledger or inventory in the change that retains it; a later
+  change adds its claim, and `research_state.py --check`
   reports the acquisitions no claim cites yet
   ([results-index](docs/runbooks/results-index.md)).
+- Settled claims sit in docs/state/research_state_resolved.json.
 - A record names an IBM Cloud instance only by a 12-hex sha256 of its CRN.
 - Tokens, account identifiers and local absolute paths stay out of every
   commit. The IBM credential lives in the qiskit account store, whose
@@ -279,10 +283,13 @@ lives; read it before writing one.
   then the owner. No Copilot review is requested, assigned or watched on any
   PR (owner, 2026-11-17). When
   the PR is a merge candidate the operator requests the Codex review through
-  `scripts/codex_review_request.sh PR`, which posts `@Codex review` and
-  refuses a request whose PR diff equals the last reviewed head's or that
-  would open a second round, then answers and resolves every thread in one
-  push. The operator then reports the PR's
+  `workspace/codex_review_request.sh PR` in gororoba-infrastructure, run from
+  this repository's checkout. It posts `@Codex review` and refuses a request
+  whose PR diff equals the last reviewed head's, that would open a second
+  round, or that the shared Codex usage does not cover
+  (`workspace/codex_usage.py`, run before `gh pr ready`); the runbook linked
+  below locates that checkout. The operator then
+  answers and resolves every thread in one push, and reports the PR's
   state to the owner, who decides the merge or a further round: further
   automated rounds have found new edge cases without converging (PR #712 ran
   eight). A merge of main or a regenerated view earns no request,
@@ -291,7 +298,7 @@ lives; read it before writing one.
 - Reply to each thread's root comment beginning `Fixed in <commit>`,
   `Refuted:` followed by the refuting source line, or `Boundary:` followed by
   the documented limit and the follow-up issue, then run
-  `scripts/resolve_answered_threads.sh PR`. Never resolve a thread whose
+  `workspace/resolve_answered_threads.sh PR`. Never resolve a thread whose
   finding has not been read and answered.
 - Merge with a merge commit (`merge_method=merge`), which overrides the
   squash option of the `land-changes-through-pr` skill. A branch whose history
@@ -300,3 +307,26 @@ lives; read it before writing one.
   PRs bottom-up, and retarget the next PR to main before deleting a merged
   base branch, because deleting a base closes every PR that targets it. The
   full loop is in [codex-review-loop](docs/runbooks/codex-review-loop.md).
+
+## Code Review Rules
+
+The hosted Codex review reads this section beside the rules above, which all still apply.
+
+### Statements and their evidence
+
+- Compare each statement added to a ledger row, a record or a document with what its script or proof decides. Report a
+  status or a quantifier wider than that: `proved` on samples, every field read at two primes, every level read at one, a
+  mean given as a count. Safe path: a narrower statement, or the argument that carries it further beside it.
+
+### Checks that can fail
+
+- For each new test, control or falsifier, find a wrong result that it would accept. Report a result whose one check is a
+  recomputation by the code that wrote it, a threshold that the data cannot reach and a control that holds for another reason
+  than the one given. Safe path: a value derived apart from that code, a mutant that fails or a second route to the number. A
+  replay gate of `ci/gates.json` is no such report, and a hardware probe keeps its own mutation test.
+
+### Inputs that were never read
+
+- Follow the empty, missing and boundary inputs of a new estimator, search or exclusion to its verdict. Report a verdict they
+  reach as if read: an uncovered cell counted as a null result, an exclusion that ignores the edge of its range. Safe path:
+  an explicit skip with its count, or a failure.

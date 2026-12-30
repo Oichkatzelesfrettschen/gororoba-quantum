@@ -87,7 +87,7 @@ def test_the_retained_record_has_no_failure_and_a_wrong_invariant_flips_it() -> 
 
 
 def test_the_record_comparison_drops_run_measurements_and_keeps_every_polynomial() -> None:
-    row = dict(_row(), wall_seconds=4.1, peak_rss_kib=107568, l_polynomials=["y1*y2", "y3^2"])
+    row: dict[str, Any] = dict(_row(), wall_seconds=4.1, peak_rss_kib=107568, l_polynomials=["y1*y2", "y3^2"])
     row["reductions"][0]["wall_seconds"] = 0.3
     other = copy.deepcopy(row)
     other["wall_seconds"], other["peak_rss_kib"] = 9.9, 1

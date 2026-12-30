@@ -29,10 +29,10 @@ docs/local/briefs/review-1126-opencode/opencode-go%2Fglm-5.3.md; read both whole
    measured wall time at the default worker count, not CPU time (glm F4).
 
 ## Constraints (owner rules)
-- Compute (--out, --check, --self-test) runs on ALIENWARE only ("No jobs on the build host"). The ALIENWARE worktree
+- Compute (--out, --check, --self-test) runs on XXXXXXXXX only ("No jobs on the build host"). The XXXXXXXXX worktree
   ~/worktrees/gororoba-quantum/bit4-idle-phase-producer exists: bring it to the branch head first, run there with
   GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 and ~/venvs/gq-max/bin/python, then commit the records from the build-host
-  worktree after copying them back (or push from ALIENWARE and pull). Lint, type, link, seed and pytest checks may run on
+  worktree after copying them back (or push from XXXXXXXXX and pull). Lint, type, link, seed and pytest checks may run on
   the build host.
 - No provider job or API read, no random seed, no force-push, no commit to main, no PR comments. Delete scratch with trash-put.
 - Before each push: `sh ci/pr_checks.sh lint` and `types`, `python3 ci/seed_provenance.py --check`,
@@ -40,5 +40,5 @@ docs/local/briefs/review-1126-opencode/opencode-go%2Fglm-5.3.md; read both whole
 - Spawn no subagents. Budget: two hours and three approaches; then a stop report.
 
 ## Report (final message, under 350 words)
-First line STATUS: done | blocked. Commits; --self-test and --check results on ALIENWARE with wall times; the convergence counts;
+First line STATUS: done | blocked. Commits; --self-test and --check results on XXXXXXXXX with wall times; the convergence counts;
 whether the denser M2 grid changes fit parity or twin loss (with the new counts); every README number that changed; checks run.

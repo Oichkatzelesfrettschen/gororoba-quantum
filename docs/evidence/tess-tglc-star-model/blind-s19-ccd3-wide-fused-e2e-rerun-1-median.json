@@ -1,0 +1,60 @@
+{
+ "admit_device_s": 0.39286498608998954,
+ "admitted": 764976,
+ "box": 30,
+ "center": "median",
+ "enumerate_host_s": 1.2812984539195895,
+ "exact_tests": 810000,
+ "geometry_kernel": true,
+ "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+ "keys_identical": true,
+ "merged_enumerate_s": 10.012394462013617,
+ "ns_member_realization": {
+  "enumerate": 2.186331269295401,
+  "kernel": 0.0,
+  "rest": 2.2149356196097405,
+  "tracks": 0.0
+ },
+ "seconds": {
+  "enumerate": 1.674163440009579,
+  "kernel": 0.0,
+  "rest": 1.6960669631371275,
+  "tracks": 0.0
+ },
+ "slab": 1,
+ "tested": {
+  "59only": 0,
+  "73only": 0,
+  "both": 0
+ },
+ "tests_per_admitted": 1.0588567484470102,
+ "total_ns": 4.401266888905141,
+ "track_checks": {
+  "19": {
+   "max_abs_px": 6.139089236967266e-12,
+   "positions": 647168,
+   "rounding_changes": 0
+  },
+  "59-1-3": {
+   "max_abs_px": 7.275957614183426e-12,
+   "positions": 823296,
+   "rounding_changes": 0
+  },
+  "59-1-4": {
+   "max_abs_px": 9.276845958083868e-11,
+   "positions": 823296,
+   "rounding_changes": 0
+  },
+  "73-1-3": {
+   "max_abs_px": 9.094947017729282e-12,
+   "positions": 638976,
+   "rounding_changes": 0
+  },
+  "73-1-4": {
+   "max_abs_px": 1.1699739843606949e-08,
+   "positions": 638976,
+   "rounding_changes": 0
+  }
+ },
+ "wall_s": 3.3702304031467065
+}

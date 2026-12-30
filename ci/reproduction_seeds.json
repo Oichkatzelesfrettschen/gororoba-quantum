@@ -279,7 +279,7 @@
    "count": 1
   },
   {
-   "path": "gororoba_quantum/hybrid_shor.py",
+   "path": "gororoba_quantum/factoring/hybrid_shor.py",
    "name": "--seed",
    "value": 7,
    "count": 1
@@ -363,25 +363,25 @@
    "count": 1
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 1,
    "count": 1
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 7,
    "count": 5
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 11,
    "count": 3
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 12,
    "count": 3
@@ -1564,12 +1564,132 @@
    "path": "scripts/qd_belenos_mesh.py",
    "name": "BRIDGE_SEEDS",
    "value": 0,
-   "count": 1
+   "count": 2
   },
   {
    "path": "scripts/qd_belenos_mesh.py",
    "name": "BRIDGE_SEEDS",
    "value": 1,
+   "count": 2
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 2,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 3,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 4,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 5,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 6,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 7,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 8,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 9,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 10,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 11,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 12,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 13,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 14,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 15,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 16,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 17,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 18,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 19,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 20,
+   "count": 1
+  },
+  {
+   "path": "scripts/qd_belenos_mesh.py",
+   "name": "BRIDGE_SEEDS",
+   "value": 21,
    "count": 1
   },
   {
@@ -2165,6 +2285,17 @@
    "name": "default_rng",
    "value": 20261021,
    "count": 1
+  }
+ ],
+ "derived": [
+  {
+   "path": "scripts/box_kite_qx_sweep.py",
+   "name": "seeds",
+   "constant": "BASE_SEED",
+   "records": {
+    "docs/evidence/box_kite_qx_sweep/family-a.json": 848,
+    "docs/evidence/box_kite_qx_sweep/family-de.json": 149
+   }
   }
  ]
 }

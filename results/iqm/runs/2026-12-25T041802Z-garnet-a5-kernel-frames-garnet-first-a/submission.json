@@ -1,0 +1,18 @@
+{
+ "approval": "Send both (Recommended) -- the two first-star jobs; Yes, same limits (Recommended) -- rebuild for a new calibration set",
+ "body_sha256": "d5af1a76e524b314a6dda55b00e7eb94ce83b3496909357a0cb4208c1466fb7f",
+ "cases_sha256": "3c7fb4fd50cd7cb5e20024182cac5d450da72c5a3155e2911608797e4793d94c",
+ "credit_before": {
+  "currentBalance": "27.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 7.522,
+ "job": "first-a",
+ "job_id": "01a2ab6b-9c82-734c-bec5-5336838768a0",
+ "max_credits": 6.5,
+ "price_per_second": 0.5,
+ "qc": "garnet",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-25T04:18:06Z",
+ "wire_sha256": "652398c37af18c49968f04c97b1d99f168805801a1d6294d41d08784c795070d"
+}

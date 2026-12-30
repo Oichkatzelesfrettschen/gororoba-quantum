@@ -146,6 +146,12 @@ def test_off_detector_crop(tmp_path):
         with ZipFile(path, "w") as archive:
             import io
 
+            if i == 0:
+                neighbor = io.BytesIO()
+                other = fits.PrimaryHDU()
+                other.header.update(SECTOR=93, CAMERA=1, CCD=3)
+                fits.HDUList([other, table]).writeto(neighbor)
+                archive.writestr("a-neighbor.fits", neighbor.getvalue())
             stream = io.BytesIO()
             fits.HDUList([primary, table, fits.ImageHDU(np.zeros((84, 84)), header=w.to_header())]).writeto(stream)
             archive.writestr("field.fits", stream.getvalue())
@@ -157,3 +163,20 @@ def test_off_detector_crop(tmp_path):
     field, solution = read_field(paths, 93, 1, 2, size=108, row_offset=4)
     np.testing.assert_array_equal(field["flux"][0, :, 0], np.arange(1940, 2048))
     np.testing.assert_allclose(solution.wcs.crpix, w.wcs.crpix + [-19, -3])
+    placed, placed_solution = read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1940))
+    np.testing.assert_array_equal(placed["flux"][0, :, 0], np.arange(1940, 2048))
+    np.testing.assert_allclose(placed_solution.wcs.crpix, w.wcs.crpix + [-10, -3])
+    with pytest.raises(ValueError, match="crop origin outside"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(899, 1940))
+    with pytest.raises(ValueError, match="crop origin outside"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1976))
+    with pytest.raises(ValueError, match="exclusive"):
+        read_field(paths, 93, 1, 2, size=108, row_offset=4, crop_origin=(910, 1940))
+    added, _ = read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1940), inject=lambda c, t, cad, ok: c + 5)
+    np.testing.assert_array_equal(added["flux"][0, :, 0], np.arange(1945, 2053))
+    with pytest.raises(ValueError, match="invalid crop origin"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(910.5, 1940))
+    with pytest.raises(ValueError, match="invalid data"):
+        read_field(paths, 93, 1, 3, size=108)
+    with pytest.raises(ValueError, match="geometry"):
+        read_field(paths, 93, 1, 2, size=108, crop_origin=(910, 1940), inject=lambda c, t, cad, ok: c[:, 1:])

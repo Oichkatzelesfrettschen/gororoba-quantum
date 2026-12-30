@@ -1,0 +1,53 @@
+{
+ "schema": "kingston-frame-angle-echo-power-v1",
+ "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json#0",
+ "model_variance_of_the_plant": 0.0542,
+ "trials": 200,
+ "cases": {
+  "planted, no rest": {
+   "carries_one_angle": 1.0,
+   "r2_quantiles_5_50_95": [
+    0.915,
+    1.036,
+    1.145
+   ],
+   "without_a_variance_beyond_shots": 0
+  },
+  "planted, rest 0.036": {
+   "carries_one_angle": 1.0,
+   "r2_quantiles_5_50_95": [
+    0.535,
+    0.626,
+    0.7
+   ],
+   "without_a_variance_beyond_shots": 0
+  },
+  "nothing fixed, variance 0.008": {
+   "carries_one_angle": 0.015,
+   "r2_quantiles_5_50_95": [
+    -0.571,
+    -0.118,
+    0.063
+   ],
+   "without_a_variance_beyond_shots": 9
+  },
+  "nothing fixed, variance 0.04": {
+   "carries_one_angle": 0.0,
+   "r2_quantiles_5_50_95": [
+    -0.09,
+    -0.03,
+    0.016
+   ],
+   "without_a_variance_beyond_shots": 0
+  },
+  "nothing fixed, variance 0.079": {
+   "carries_one_angle": 0.0,
+   "r2_quantiles_5_50_95": [
+    -0.054,
+    -0.02,
+    0.021
+   ],
+   "without_a_variance_beyond_shots": 0
+  }
+ }
+}

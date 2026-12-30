@@ -3,7 +3,10 @@
 Planning records preserve next actions and evidence across interruptions. The
 entrance (`docs/state/plans.md`) and complete catalogue (`docs/state/plan-catalogue.md`) render on demand
 and stay out of Git ([generated views](generated-views.md)).
-JSON under `docs/state/plans/` owns work status. Design prose explains mechanisms; the research registry
+JSON under `docs/state/plans/` owns work status: `open/` holds every plan that is not closed, and the folder itself the
+closed ones. The commands move a file whose state changes sides; after an edit by hand, move it with `git mv`, since
+`check` refuses a plan in the wrong folder. The change that moves a plan updates the Markdown links to it, which
+`scripts/check_markdown_links.py` names; a reference inside a plan resolves in either folder. Design prose explains mechanisms; the research registry
 owns scientific claims; provider approval records own execution authority.
 
 ## Capture and query
@@ -96,7 +99,9 @@ For JSON, `FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the to
 `FIELD` equals `VALUE`, for example `docs/state/research_state.json#claims/id=a5-stiefel-universal`,
 `ci/gates.json#gates/name=core-690` or `docs/SOURCES.json#external_pdfs/sha256=e1cf74159d98ce9846fc86e56f0f3e41a21e6d094d2c028635989e9d07223fc5`. Its digest is
 `plan_records.digest` of that object (sorted-key JSON), so edits to other records of the registry leave the
-receipt fresh, while a changed, removed or duplicated record requests revalidation. Code, proofs and evidence
+receipt fresh, while a changed, removed or duplicated record requests revalidation. A claim of the research registry
+keeps the path `docs/state/research_state.json` in its references after it settles and moves to
+`research_state_resolved.json`, so the move leaves its receipts fresh. Code, proofs and evidence
 bundles keep whole-file references. `digest REF...` prints the digest each reference binds:
 
 ```sh

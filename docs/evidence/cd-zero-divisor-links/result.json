@@ -1,0 +1,109 @@
+{
+ "schema": "cd-zero-divisor-links-v1",
+ "prime": 2147483629,
+ "levels": [
+  {
+   "n": 4,
+   "skew": true,
+   "kernel": true,
+   "pfaffians": true,
+   "degree": 2,
+   "homogeneous": true,
+   "circle": true,
+   "determinant": true,
+   "norm_divides": true,
+   "factors": [
+    [
+     2,
+     1,
+     true
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "skew": true,
+   "kernel": true,
+   "pfaffians": true,
+   "degree": 6,
+   "homogeneous": true,
+   "circle": true,
+   "determinant": true,
+   "plane": true,
+   "plane_control_vanishes": false,
+   "norm_divides": true,
+   "factors": [
+    [
+     2,
+     1,
+     true
+    ],
+    [
+     4,
+     1,
+     true
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "skew": true,
+   "kernel": true,
+   "pfaffians": true,
+   "degree": 14,
+   "homogeneous": true,
+   "circle": true,
+   "determinant": true,
+   "plane": true,
+   "plane_control_vanishes": false,
+   "norm_divides": false,
+   "factors": [
+    [
+     14,
+     1,
+     true
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "skew": true,
+   "kernel": true,
+   "pfaffians": true,
+   "degree": 30,
+   "homogeneous": true,
+   "circle": true,
+   "determinant": null,
+   "plane": true,
+   "plane_control_vanishes": false,
+   "norm_divides": false,
+   "factors": [
+    [
+     30,
+     1,
+     true
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "skew": true,
+   "kernel": true,
+   "pfaffians": true,
+   "degree": 62,
+   "homogeneous": true,
+   "circle": true,
+   "determinant": null,
+   "plane": true,
+   "plane_control_vanishes": false,
+   "norm_divides": false,
+   "factors": [
+    [
+     62,
+     1,
+     true
+    ]
+   ]
+  }
+ ]
+}

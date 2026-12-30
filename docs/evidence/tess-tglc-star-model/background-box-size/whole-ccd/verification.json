@@ -1,0 +1,69 @@
+{
+  "banks": {
+    "cases": 384,
+    "tracks": 6119168,
+    "distinct": 6119151,
+    "scalar": 874.6352,
+    "batched": 381.9691
+  },
+  "fields": [
+    {
+      "ccd": "32",
+      "n": 194,
+      "draws": 19,
+      "power_or_lag_failures": 56,
+      "max_float32_error": 0.00030536883666179424,
+      "rechecked_max_float64_error": 6.927333175659415e-06,
+      "outside": [
+        "tail",
+        "mask_tail",
+        "core_rms_sd",
+        "maximum"
+      ],
+      "calibration": "withheld",
+      "reasons": [
+        "conditional backgrounds",
+        "limited statistic",
+        "no held-out controls"
+      ]
+    },
+    {
+      "ccd": "14",
+      "n": 190,
+      "draws": 19,
+      "power_or_lag_failures": 34,
+      "max_float32_error": 0.00019096360907001265,
+      "rechecked_max_float64_error": 7.300591814300036e-06,
+      "outside": [
+        "tail",
+        "mask_tail",
+        "core_rms_sd"
+      ],
+      "calibration": "withheld",
+      "reasons": [
+        "conditional backgrounds",
+        "limited statistic",
+        "no held-out controls"
+      ]
+    },
+    {
+      "ccd": "13",
+      "n": 189,
+      "draws": 19,
+      "power_or_lag_failures": 3,
+      "max_float32_error": 0.0001183405332321777,
+      "rechecked_max_float64_error": 5.38931438791542e-06,
+      "outside": [
+        "tail",
+        "mask_tail",
+        "core_rms_sd"
+      ],
+      "calibration": "withheld",
+      "reasons": [
+        "conditional backgrounds",
+        "limited statistic",
+        "no held-out controls"
+      ]
+    }
+  ]
+}

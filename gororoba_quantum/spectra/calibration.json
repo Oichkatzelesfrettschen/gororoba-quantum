@@ -1,0 +1,178 @@
+{
+ "detect": {
+  "STAR": 48.8,
+  "GALAXY": 136.7,
+  "QSO": 154.5
+ },
+ "sky_fibers": 3992,
+ "sky_fibers_flagged": 7,
+ "sky_fibers_at_a_test_position": 1,
+ "sky_fibers_classified": 6,
+ "unmeasured_kms": {
+  "STAR": 94.0,
+  "GALAXY": 17.9,
+  "QSO": 96.1
+ },
+ "scatter_kms": {
+  "STAR": 4.5,
+  "GALAXY": 4.9,
+  "QSO": 97.1
+ },
+ "scale": {
+  "STAR": 1.7,
+  "GALAXY": 1.0,
+  "QSO": 2.23
+ },
+ "floor_kms": {
+  "STAR": 1.5,
+  "GALAXY": 8.0,
+  "QSO": 0.0
+ },
+ "pairs": {
+  "STAR": {
+   "pairs": 200,
+   "used": 194,
+   "undecided_member": 4,
+   "another_class": 2,
+   "within_1": 126,
+   "within_2": 173,
+   "share_within_1": 0.649,
+   "share_within_2": 0.892,
+   "median_abs_kms": 5.3,
+   "median_error_kms": 6.7
+  },
+  "GALAXY": {
+   "pairs": 200,
+   "used": 200,
+   "within_1": 129,
+   "within_2": 180,
+   "share_within_1": 0.645,
+   "share_within_2": 0.9,
+   "median_abs_kms": 12.5,
+   "median_error_kms": 14.2
+  },
+  "QSO": {
+   "source": "quasar-pairs.json",
+   "n": 395,
+   "share_within_1": 0.623,
+   "share_within_2": 0.858,
+   "within_1": 246,
+   "within_2": 339
+  }
+ },
+ "offsets": {
+  "spDR2-004": {
+   "kms": -113.07,
+   "error_kms": 1.64,
+   "spectra": 12
+  },
+  "spDR2-005": {
+   "kms": -31.25,
+   "error_kms": 1.62,
+   "spectra": 69
+  },
+  "spDR2-006": {
+   "kms": 125.66,
+   "error_kms": 0.8,
+   "spectra": 53
+  },
+  "spDR2-007": {
+   "kms": -42.82,
+   "error_kms": 0.55,
+   "spectra": 107
+  },
+  "spDR2-008": {
+   "kms": -258.27,
+   "error_kms": 3.29,
+   "spectra": 3
+  },
+  "spDR2-009": {
+   "kms": 14.48,
+   "error_kms": 1.31,
+   "spectra": 19
+  },
+  "spDR2-010": {
+   "kms": 48.03,
+   "error_kms": 0.75,
+   "spectra": 58
+  },
+  "spDR2-011": {
+   "kms": -47.19,
+   "error_kms": 1.38,
+   "spectra": 31
+  },
+  "spDR2-012": {
+   "kms": -6.83,
+   "error_kms": 0.89,
+   "spectra": 65
+  },
+  "spDR2-013": {
+   "kms": 22.02,
+   "error_kms": 1.16,
+   "spectra": 24
+  },
+  "spDR2-018": {
+   "kms": -60.31,
+   "error_kms": 8.78,
+   "spectra": 4
+  },
+  "spDR2-020": {
+   "kms": 54.26,
+   "error_kms": 9.35,
+   "spectra": 22
+  },
+  "spDR2-022": {
+   "kms": -70.84,
+   "error_kms": 2.85,
+   "spectra": 4
+  },
+  "spDR2-023": {
+   "kms": 20.94,
+   "error_kms": 1.09,
+   "spectra": 46
+  },
+  "spDR2-024": {
+   "kms": 15.25,
+   "error_kms": 2.46,
+   "spectra": 29
+  },
+  "spDR2-025": {
+   "kms": 13.64,
+   "error_kms": 1.34,
+   "spectra": 21
+  },
+  "spDR2-026": {
+   "kms": 14.15,
+   "error_kms": 1.41,
+   "spectra": 19
+  },
+  "spDR2-027": {
+   "kms": 14.04,
+   "error_kms": 2.04,
+   "spectra": 9
+  },
+  "spDR2-028": {
+   "kms": 25.88,
+   "error_kms": 1.77,
+   "spectra": 36
+  },
+  "spDR2-029": {
+   "kms": 48.82,
+   "error_kms": 12.29,
+   "spectra": 98
+  },
+  "spDR2-032": {
+   "kms": 126.91,
+   "error_kms": 29.7,
+   "spectra": 25
+  }
+ },
+ "pairs_detect": {
+  "STAR": 163.3,
+  "GALAXY": 178.9,
+  "QSO": 213.5
+ },
+ "mismatch_kms": {
+  "QSO": 97.1
+ }
+}

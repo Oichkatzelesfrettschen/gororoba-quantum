@@ -352,7 +352,9 @@ The readout faults between runs and the 50 Hz line are in the sections above and
 2. **Non-exponential T1.** A single exponential fails on 15 of 17 qubits and the interleaved pooled tail test reads
    `not_confirmed` with no admissible fit on 16 qubits ([tuna17-interleaved-characterization-2026-11-20.md](tuna17-interleaved-characterization-2026-11-20.md), **run**).
 3. **Drive-and-readout context.** 29 of 98 crosstalk contrasts exceed |z| 3.49 on 15 qubits, the largest at the 256-pulse X90
-   ladder of q15 (z 44.1) (same note, **run**).
+   ladder of q15 (z 44.1) (same note, **run**). An identical all-driven circuit 78 s apart differs past the same threshold on 15 of
+   17 qubits, so the flags are unresolved between drive context and job-to-job scatter
+   ([draft case](tuna17-drive-context-bracket-case-draft.md)).
 4. **Dashboard and API disagree.** The compute API reads `executing` and the Status dashboard `Idle` for Tuna-17 in the same
    minute (**read**); the admission gate reads the compute API's status and the account's own queue ([tuna17-interleaved-submit-gate.md](tuna17-interleaved-submit-gate.md)).
 5. **A service-side job failure.** The account's job list of 2026-11-24 holds a failed job whose message reads "Quantum backend

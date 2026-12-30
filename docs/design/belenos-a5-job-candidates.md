@@ -8,8 +8,8 @@ records.
 
 ## Result
 
-No Belenos job closes any of the 29 rows. One candidate (C1) moves a hardware property that no rank or Groebner run can measure
-and would open a new row; the rest are rejected with their reason. The ledger shrinks only through classical engines: row
+No Belenos job closes any of the 29 rows. One candidate (C1) aimed at a hardware property that no rank or Groebner run can measure;
+its offline gate closed it on 2026-12-24 ([the shared-offset test](../evidence/quandela/shared-phase-offset/README.md): r −0.226, critical value 0.447). The rest are rejected with their reason. The ledger shrinks only through classical engines: row
 A5-332 (stalled at 41,000 s in Singular) already records Macaulay2 deciding the same weight-slice ideal prime in under 2 minutes
 modulo 32009, and A5-258 and A5-283 are method changes to the same engines.
 
@@ -22,11 +22,11 @@ modulo 32009, and A5-258 and A5-283 are method changes to the same engines.
 | A5-250, 254, 259, 278, 325, 389, 660 (open) | real-arc limit sets, Klein torus, A_6 stabilizer, Hilbert-dimension match, tangent cones, Gauss map, limiting kernels | rejected: symbolic or geometric statements decided by exact computation |
 | A5-628, 646 (boundary) | literature readings of two papers' boost algebras | rejected |
 | A5-242, 632 (open) | Heron device readings of the full kernel map and the complex kernel map; the falsifiers name an IBM run | not movable by a Belenos job: each falsifier names a device run on Heron (A5-632: the complex kernel map with two added single-qubit S gates; the block computation of this note covers real two-term operands only), and a photonic nullity is an exact classical integer already computed |
-| A5-202 (open) | a static per-shifter map beyond per-mode efficiencies, on qpu:ascella | movable as a transfer to Belenos: candidate C1 |
+| A5-202 (open) | a static per-shifter map beyond per-mode efficiencies, on qpu:ascella | a transfer to Belenos was candidate C1, closed by its offline gate |
 
 ## Candidates, ranked
 
-### C1. Static per-shifter map on Belenos (hardware property; opens a new row)
+### C1. Static per-shifter map on Belenos (closed 2026-12-24: the offline gate shows no shared offset)
 
 - **Observation.** A5-202 reads r 0.446 for the gain map with the efficiency-only model at r 0.484, so the shifter map's own
   increment is r 0.055 (p 0.28) for gain and 0.213 (p 0.041) for offset on Ascella; the preregistered "carries" is confounded with
@@ -49,7 +49,7 @@ modulo 32009, and A5-258 and A5-283 are method changes to the same engines.
   gain model, p 0.28). The offset increment (r 0.213) is the live hypothesis.
 - **Offline gate before any approval.** Refit the frozen-map decision on the retained Belenos runs
   (`qd_belenos_mesh.static_cross_validation`, `efficiency_record`) and keep the candidate only if the offset increment reproduces
-  there. hypothesis: the outage changed the chip (HOM 88.8 % and transmittance 5.37 % against 88.2 % and 5.23 % on 2026-11-07, and the pre-outage off-cone packet law did not recur); a refit that mixes runs across the outage is then suspect. Only the three runs of 2026-11-28 follow the outage, so the offline gate has thin data. The seeds come from an ANU draw (AGENTS.md "Seeds"); the draw
+  there. hypothesis: the outage changed the chip (HOM 88.8 % and transmittance 5.37 % against 88.2 % and 5.23 % on 2026-11-07, and the pre-outage off-cone packet law did not recur); a refit that mixes runs across the outage is then suspect. The gate read 29 meshes of the runs after the outage. The seeds come from an ANU draw (AGENTS.md "Seeds"); the draw
   file and indices are assigned when the case is written.
 - **Samples and seconds.** The bdsc_stationarity shape: 24 iterations by 100,000 samples, 165 to 176 s, largest cap 120,000
   shots as in that series (charged 1.12), one job; the case plans the first job as the measurement.
@@ -73,7 +73,6 @@ modulo 32009, and A5-258 and A5-283 are method changes to the same engines.
 
 ## Open items
 
-- hypothesis: the offset increment of A5-202 reproduces on Belenos refits; the check is the offline gate above.
-- not run: the refit of the frozen-map decision on post-outage Belenos runs.
+- not reproduced: the offset increment of A5-202 on Belenos refits. The [shared-offset test](../evidence/quandela/shared-phase-offset/README.md) excludes, for phase errors of 0.03 rad and more beside coupler errors of up to 0.06 rad in the mixtures it simulates, a shared offset that carries three quarters or more of the phase-error variance. A smaller one, or one hidden under larger coupler errors, stays possible.
 - unsourced: the Belenos `t_out` per-mode figures of 2026-11-27 (the live record carries lists; the retained read is a class
   map only).

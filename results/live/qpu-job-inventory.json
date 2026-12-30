@@ -1,12 +1,12 @@
 {
   "account_usage": {
-    "usage_consumed_seconds": 492,
+    "usage_consumed_seconds": 347,
     "usage_limit_seconds": 600,
     "usage_period": {
-      "end_time": "2026-12-15T08:04:47.333Z",
-      "start_time": "2026-11-17T08:04:47.333Z"
+      "end_time": "2026-12-30T02:27:02.520Z",
+      "start_time": "2026-12-02T02:27:02.520Z"
     },
-    "usage_remaining_seconds": 108
+    "usage_remaining_seconds": 253
   },
   "complete_service_inventory": true,
   "instance_crn_hash": "e3de05b6901e",
@@ -1114,10 +1114,90 @@
         "running": "2026-12-15T07:48:11.132281Z"
       },
       "usage_status": "complete"
+    },
+    {
+      "backend": "ibm_kingston",
+      "created_at": "2026-12-26T06:06:45.851257+00:00",
+      "final_qpu_charge_seconds": 22,
+      "input_schema_version": "v2.0",
+      "job_id": "dcnlit9kg2os73eqv7ig",
+      "pub_count": 104,
+      "shots_per_pub": 4096,
+      "status": "DONE",
+      "timestamps": {
+        "created": "2026-12-26T06:06:45.851257Z",
+        "finished": "2026-12-26T06:07:34.975354Z",
+        "running": "2026-12-26T06:06:47.731832Z"
+      },
+      "usage_status": "complete"
+    },
+    {
+      "backend": "ibm_kingston",
+      "created_at": "2026-12-27T04:50:41.500272+00:00",
+      "final_qpu_charge_seconds": 17,
+      "input_schema_version": "v2.0",
+      "job_id": "dco9i8cs3rfc73bhk120",
+      "pub_count": 78,
+      "shots_per_pub": 4096,
+      "status": "DONE",
+      "timestamps": {
+        "created": "2026-12-27T04:50:41.500272Z",
+        "finished": "2026-12-27T04:51:18.512616Z",
+        "running": "2026-12-27T04:50:43.52207Z"
+      },
+      "usage_status": "complete"
+    },
+    {
+      "backend": "ibm_kingston",
+      "created_at": "2026-12-27T22:49:31.117419+00:00",
+      "final_qpu_charge_seconds": 17,
+      "input_schema_version": "v2.0",
+      "job_id": "dcopbuhkg2os73esa0h0",
+      "pub_count": 78,
+      "shots_per_pub": 4096,
+      "status": "DONE",
+      "timestamps": {
+        "created": "2026-12-27T22:49:31.117419Z",
+        "finished": "2026-12-27T22:50:34.033867Z",
+        "running": "2026-12-27T22:49:42.497323Z"
+      },
+      "usage_status": "complete"
+    },
+    {
+      "backend": "ibm_kingston",
+      "created_at": "2026-12-29T20:59:21.562155+00:00",
+      "final_qpu_charge_seconds": 8,
+      "input_schema_version": "v2.0",
+      "job_id": "dcq1uaaqamls73fnaun0",
+      "pub_count": 44,
+      "shots_per_pub": 4096,
+      "status": "DONE",
+      "timestamps": {
+        "created": "2026-12-29T20:59:21.562155Z",
+        "finished": "2026-12-29T21:05:54.771669Z",
+        "running": "2026-12-29T21:05:39.618971Z"
+      },
+      "usage_status": "complete"
+    },
+    {
+      "backend": "ibm_kingston",
+      "created_at": "2026-12-30T02:17:55.696779+00:00",
+      "final_qpu_charge_seconds": 22,
+      "input_schema_version": "v2.0",
+      "job_id": "dcq6jkqqamls73fnjm30",
+      "pub_count": 138,
+      "shots_per_pub": 4096,
+      "status": "DONE",
+      "timestamps": {
+        "created": "2026-12-30T02:17:55.696779Z",
+        "finished": "2026-12-30T02:18:40.230728Z",
+        "running": "2026-12-30T02:17:56.979883Z"
+      },
+      "usage_status": "complete"
     }
   ],
   "new_qpu_submissions": 0,
-  "observed_at": "2026-12-15T08:04:47.394523+00:00",
+  "observed_at": "2026-12-30T02:27:02.571349+00:00",
   "retrieval_boundary": "Read-only service.jobs(limit=None), decoded QuantumProgram inputs and finalized metrics. Physical jobs require a finished status (DONE, ERROR or CANCELLED) and positive settled charge; local simulations and mock results are separate evidence.",
   "schema": "completed-qpu-job-inventory-v1"
 }

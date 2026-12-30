@@ -1,0 +1,16 @@
+{
+ "scored": 33727,
+ "inside_lr_extent_every_frame": 32776,
+ "outside": 951,
+ "member_543008_inside": true,
+ "lr_extent_arcsec_min_max": [
+  [
+   26.0,
+   17.0
+  ],
+  [
+   46.29999923706055,
+   30.5
+  ]
+ ]
+}

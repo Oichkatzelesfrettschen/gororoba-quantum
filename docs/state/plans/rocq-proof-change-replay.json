@@ -7,12 +7,12 @@
     "docs/evidence/plan-reconciliation/sources/f66e337264a991ac6728300698fd1aa58dde8557133eacf949193e19a1feb374.txt",
     "docs/evidence/plan-reconciliation/observations/pr-201.json"
   ],
-  "state": "inbox",
+  "state": "closed",
   "scope": "ISSUE 64: path-filtered CI job that replays the pinned Rocq 9.2 proofs",
-  "next_action": "Match the original acceptance obligations below to retained validation, acquisition, or supersession receipts.",
+  "next_action": "None; the plan is closed.",
   "reconciliation": {
-    "status": "unresolved",
-    "note": "PR #201 integration observed through GitHub and canonical ancestry. Original testing and scientific claims retain their separate acceptance obligations."
+    "status": "verified",
+    "note": "AGENTS.md of this repository states that it tracks no proofs directory and runs no Rocq workflow."
   },
   "steps": [
     {
@@ -39,7 +39,10 @@
       "id": "reconcile-original-acceptance",
       "action": "Reconcile the original acceptance obligations and retain missing or superseding evidence.",
       "acceptance": "Local, before push: - `\"$PYTHON\" -B -W error ci/check_rocq_ci_pins.py` and `--self-test`: prediction exit 0. - `python3 scripts/rocq_kaggle_replay.py --rocq \"$ROCQ\" --gororoba-root \"$GOROROBA_ROOT\" --gororoba-commit 7d95d228db6be8a5b2f613430f04f2385d6ae48a --only c881_exhaustive --out \"$S/out.json\"` on the build host's pinned Rocq: prediction `{\"c881_exhaustive\": 0}`, about 35 s; `--only formal_certificates c881_exhaustive` about 155 s. - `shellcheck -S error` on any new shell, `ruff`, `mypy`: clean. - core-292 still passes (retained result*.json untouched). CI: first run on the PR (the workflow file itself is in the filter) is cold; prediction: green in 25-35 min, `rocq_replay.json` \"passed\": true, every returncode 0, no warning_lines. Second run (a trivial touch under proofs/): cache hit, 13-17 min. Falsifiers. (a) The first cold run fails the version check: the opam solver resolved a Rocq that prints a different banner; pin opam-repository at the commit the Kaggle result used and compare `opam list`. (b) A replay fails on GitHub's runner that passed on Kaggle: receipt bytes are host-dependent, which is a finding to record and not to paper over. (c) Cache restore exceeds 5 min or the switch exceeds the 10 GB cache budget: fall back to route 3. (d) Mutation check: append a Lemma with a `Admitted.` to proofs/FoldAverageDescent.v on a scratch branch; the job must go red at formal_certificates.",
-      "state": "todo"
+      "state": "cancelled",
+      "reason": "The Rocq sources moved to gororoba-math; this repository holds no proofs directory, compiles no Rocq and runs no Rocq workflow, and the two scripts the acceptance names are gone."
     }
-  ]
+  ],
+  "disposition": "cancelled",
+  "resolution": "Proof replay belongs to gororoba-math, whose workflows compile the Rocq sources; AGENTS.md states the boundary."
 }

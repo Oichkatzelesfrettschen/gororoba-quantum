@@ -1,0 +1,16 @@
+{
+ "shape": [
+  2048,
+  4096,
+  1024
+ ],
+ "seed": 20261220,
+ "sha256_A": "12309864a61f9dc3ba4bdca342070303ec7257335934bc43ca17fa075b6c7104",
+ "sha256_B": "142aef8a3db3445da8c6537c53f1cad698dca98d281f97e342928fa6ebdac3bf",
+ "sha256_C": "76daeeccb3420ddd18f6085c3a1db8ad69883f23254afcbf6ec3bca37bb2e9b5",
+ "seconds": 1.7295371290000503,
+ "method": "torch int64 CPU mm, k blocks of 1024, reduced mod p per block",
+ "torch": "2.11.0+cu130",
+ "numpy": "2.1.3",
+ "python_int_spot_checks": 96
+}

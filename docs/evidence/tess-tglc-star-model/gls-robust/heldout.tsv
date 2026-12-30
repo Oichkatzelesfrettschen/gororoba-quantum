@@ -1,0 +1,3 @@
+npz	ivw_null_scatter	ivw_forward	ivw_reverse	ivw_offset_max	ivw_at_or_above	huber_null_scatter	huber_forward	huber_reverse	huber_offset_max	huber_at_or_above
+12/gls.npz	5.646	4.565	-1.410	2.780	0	1.972	6.681	-0.635	1.613	0
+104/gls.npz	4.634	15.623	-0.488	3.323	0	2.558	13.168	0.058	2.392	0

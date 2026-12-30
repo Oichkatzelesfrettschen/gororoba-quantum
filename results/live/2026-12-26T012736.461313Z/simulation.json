@@ -1,0 +1,497 @@
+{
+ "schema": "kernel-echo-frames-simulation-v6",
+ "trials": 400,
+ "contrast_cells": [
+  "off fixed",
+  "off random",
+  "on fixed",
+  "on random"
+ ],
+ "planted": {
+  "none": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.415,
+    0.415
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 2,
+      "none": 398
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 1,
+      "none": 399
+     }
+    }
+   ]
+  },
+  "waits: offsets of 20 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.207,
+    0.263,
+    0.386,
+    0.403
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 22,
+      "waits": 378
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 4,
+      "waits": 396
+     }
+    }
+   ]
+  },
+  "waits: offsets of 10 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.345,
+    0.373,
+    0.408,
+    0.413
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 1,
+      "none": 2,
+      "waits": 397
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 7,
+      "waits": 393
+     }
+    }
+   ]
+  },
+  "waits: ZZ of 40 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.355,
+    0.394,
+    0.395,
+    0.403
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 3,
+      "none": 54,
+      "waits": 343
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 1,
+      "none": 70,
+      "waits": 329
+     }
+    }
+   ]
+  },
+  "waits: ZZ of 20 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.407,
+    0.416,
+    0.41,
+    0.411
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 399,
+      "waits": 1
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 2,
+      "none": 396,
+      "waits": 2
+     }
+    }
+   ]
+  },
+  "gates: phases of 0.04 rad per cz": {
+   "expected": "gates",
+   "contrast": [
+    0.265,
+    0.357,
+    0.26,
+    0.35
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 363,
+      "none": 37
+     }
+    }
+   ]
+  },
+  "gates: phases of 0.02 rad per cz": {
+   "expected": "gates",
+   "contrast": [
+    0.383,
+    0.406,
+    0.376,
+    0.399
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 45,
+      "none": 355
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 9,
+      "none": 391
+     }
+    }
+   ]
+  },
+  "gates: each sx 0.02 rad too long": {
+   "expected": "gates",
+   "contrast": [
+    0.301,
+    0.398,
+    0.295,
+    0.39
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 239,
+      "none": 161
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 55,
+      "none": 345
+     }
+    }
+   ]
+  },
+  "offsets of 15 kHz and phases of 0.03 rad": {
+   "expected": "both",
+   "contrast": [
+    0.232,
+    0.298,
+    0.322,
+    0.374
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 351,
+      "waits": 49
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 187,
+      "waits": 213
+     }
+    }
+   ]
+  },
+  "offsets of 10 kHz and phases of 0.02 rad": {
+   "expected": "both",
+   "contrast": [
+    0.33,
+    0.367,
+    0.378,
+    0.399
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 54,
+      "gates": 3,
+      "none": 22,
+      "waits": 321
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 11,
+      "gates": 2,
+      "none": 46,
+      "waits": 341
+     }
+    }
+   ]
+  },
+  "x pulses 0.05 rad too long": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.415,
+    0.415
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "x pulses with a phase of 0.03 rad": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.415,
+    0.415
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "x pulses that lose 0.00065": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.394,
+    0.394
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "relaxation in 80 microseconds": {
+   "expected": "none",
+   "contrast": [
+    0.36,
+    0.36,
+    0.353,
+    0.353
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "waits: offsets of 40 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.041,
+    0.08,
+    0.309,
+    0.378
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 319,
+      "waits": 81
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 196,
+      "waits": 204
+     }
+    }
+   ]
+  },
+  "gates: phases of 0.04 rad, x pulses with one of 0.03 rad": {
+   "expected": "gates",
+   "contrast": [
+    0.288,
+    0.348,
+    0.282,
+    0.342
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 397,
+      "none": 3
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 362,
+      "none": 38
+     }
+    }
+   ]
+  },
+  "offsets of 20 kHz, x pulses 0.05 rad too long": {
+   "expected": "waits",
+   "contrast": [
+    0.202,
+    0.263,
+    0.373,
+    0.401
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 47,
+      "waits": 353
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 10,
+      "waits": 390
+     }
+    }
+   ]
+  },
+  "offsets of 20 kHz, x pulses that lose 0.00065": {
+   "expected": "waits",
+   "contrast": [
+    0.2,
+    0.265,
+    0.361,
+    0.384
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 16,
+      "waits": 384
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 10,
+      "waits": 390
+     }
+    }
+   ]
+  }
+ }
+}

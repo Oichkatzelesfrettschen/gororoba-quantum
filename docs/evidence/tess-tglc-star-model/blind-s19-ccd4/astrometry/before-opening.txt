@@ -1,0 +1,5 @@
+2021: bar 3.73, recovered 80 of 80, median S 8.89, error 0.14 by 0.15 arcsec, mean miss 0.00 -0.02, flux 0.91
+2022: bar 4.79, recovered 80 of 80, median S 13.88, error 0.10 by 0.11 arcsec, mean miss 0.00 -0.01, flux 0.93
+2023: bar 3.72, recovered 80 of 80, median S 11.68, error 0.13 by 0.11 arcsec, mean miss 0.03 0.01, flux 0.94
+2024: bar 4.99, recovered 80 of 80, median S 11.04, error 0.11 by 0.13 arcsec, mean miss 0.01 0.02, flux 0.93
+2025: bar 4.12, recovered 80 of 80, median S 10.13, error 0.14 by 0.14 arcsec, mean miss 0.03 0.01, flux 0.93

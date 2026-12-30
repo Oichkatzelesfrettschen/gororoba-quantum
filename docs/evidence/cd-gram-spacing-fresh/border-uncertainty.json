@@ -1,0 +1,123 @@
+{
+  "levels": {
+    "10": {
+      "contrasts": {
+        "border": {
+          "iid_standard_error": 0.0015789957,
+          "lag_covariances": [
+            0.0004986307,
+            -1.4682e-06
+          ],
+          "mean": 0.0076816984,
+          "mean_variance_estimate": 2.478472e-06,
+          "overlap_adjusted_standard_error": 0.0015743163,
+          "overlap_radius": 1
+        },
+        "fold_dependence": {
+          "iid_standard_error": 0.001722025,
+          "lag_covariances": [
+            0.0005927408,
+            -3.3088e-05,
+            -6.91e-08
+          ],
+          "mean": 0.0003803577,
+          "mean_variance_estimate": 2.632132e-06,
+          "overlap_adjusted_standard_error": 0.0016223847,
+          "overlap_radius": 2
+        },
+        "two_controls": {
+          "iid_standard_error": 0.0022615481,
+          "lag_covariances": [
+            0.0010196347,
+            -0.0003268792
+          ],
+          "mean": 0.0003524984,
+          "mean_variance_estimate": 1.829382e-06,
+          "overlap_adjusted_standard_error": 0.0013525465,
+          "overlap_radius": 1
+        }
+      },
+      "samples": 200
+    },
+    "8": {
+      "contrasts": {
+        "border": {
+          "iid_standard_error": 0.0016868485,
+          "lag_covariances": [
+            0.0017067153,
+            -0.0001675481
+          ],
+          "mean": 0.0078138025,
+          "mean_variance_estimate": 2.286032e-06,
+          "overlap_adjusted_standard_error": 0.0015119629,
+          "overlap_radius": 1
+        },
+        "fold_dependence": {
+          "iid_standard_error": 0.0019516668,
+          "lag_covariances": [
+            0.002286091,
+            9.97032e-05,
+            0.0001066597
+          ],
+          "mean": -4.68053e-05,
+          "mean_variance_estimate": 4.498028e-06,
+          "overlap_adjusted_standard_error": 0.0021208554,
+          "overlap_radius": 2
+        },
+        "two_controls": {
+          "iid_standard_error": 0.0020550356,
+          "lag_covariances": [
+            0.0025323438,
+            -0.00046689
+          ],
+          "mean": 0.0016568788,
+          "mean_variance_estimate": 2.664273e-06,
+          "overlap_adjusted_standard_error": 0.0016322601,
+          "overlap_radius": 1
+        }
+      },
+      "samples": 600
+    },
+    "9": {
+      "contrasts": {
+        "border": {
+          "iid_standard_error": 0.0015640203,
+          "lag_covariances": [
+            0.0009784595,
+            -8.562e-07
+          ],
+          "mean": 0.0097354959,
+          "mean_variance_estimate": 2.441868e-06,
+          "overlap_adjusted_standard_error": 0.0015626477,
+          "overlap_radius": 1
+        },
+        "fold_dependence": {
+          "iid_standard_error": 0.0016603911,
+          "lag_covariances": [
+            0.0011026796,
+            -3.1812e-05,
+            1.58706e-05
+          ],
+          "mean": 0.0011184008,
+          "mean_variance_estimate": 2.676992e-06,
+          "overlap_adjusted_standard_error": 0.0016361516,
+          "overlap_radius": 2
+        },
+        "two_controls": {
+          "iid_standard_error": 0.0017418976,
+          "lag_covariances": [
+            0.0012128798,
+            -0.0001602164
+          ],
+          "mean": -2.3612e-06,
+          "mean_variance_estimate": 2.231118e-06,
+          "overlap_adjusted_standard_error": 0.0014936927,
+          "overlap_radius": 1
+        }
+      },
+      "samples": 400
+    }
+  },
+  "predecessor_sha256": "b7c5186545102b08f052752e1c7fac8746e1210beeff1336d27fc97b62a26db4",
+  "schema": "cd-gram-border-uncertainty-v1"
+}

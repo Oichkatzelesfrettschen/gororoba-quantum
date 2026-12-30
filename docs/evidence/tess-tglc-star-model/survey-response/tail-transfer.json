@@ -1,0 +1,132 @@
+{
+ "boxes": [
+  15,
+  9,
+  7
+ ],
+ "held_out": {
+  "1/3": {
+   "median_maximum_cut": [
+    7.229999209864844,
+    7.353273622106352,
+    7.4086139395203245
+   ],
+   "above_cut": [
+    0,
+    0,
+    0
+   ],
+   "different_cores_above_any_cut": 0,
+   "exceedances_by_nominal_per_core_tail": {
+    "0.1": [
+     3,
+     5,
+     7
+    ],
+    "0.05": [
+     2,
+     2,
+     2
+    ],
+    "0.01": [
+     0,
+     0,
+     0
+    ],
+    "0.001": [
+     0,
+     0,
+     0
+    ]
+   },
+   "top_add_one_empirical_ranks": [
+    0.015503875968992248,
+    0.023255813953488372,
+    0.03875968992248062
+   ]
+  },
+  "1/4": {
+   "median_maximum_cut": [
+    7.132409308937152,
+    7.281786047673704,
+    7.383300108040386
+   ],
+   "above_cut": [
+    2,
+    1,
+    2
+   ],
+   "different_cores_above_any_cut": 4,
+   "exceedances_by_nominal_per_core_tail": {
+    "0.1": [
+     12,
+     8,
+     6
+    ],
+    "0.05": [
+     4,
+     3,
+     3
+    ],
+    "0.01": [
+     2,
+     1,
+     2
+    ],
+    "0.001": [
+     0,
+     0,
+     0
+    ]
+   },
+   "top_add_one_empirical_ranks": [
+    0.007751937984496124,
+    0.007751937984496124,
+    0.007751937984496124
+   ]
+  },
+  "3/2": {
+   "median_maximum_cut": [
+    7.257020509463608,
+    7.302034011064638,
+    7.448590455675553
+   ],
+   "above_cut": [
+    0,
+    0,
+    0
+   ],
+   "different_cores_above_any_cut": 0,
+   "exceedances_by_nominal_per_core_tail": {
+    "0.1": [
+     2,
+     6,
+     4
+    ],
+    "0.05": [
+     0,
+     4,
+     1
+    ],
+    "0.01": [
+     0,
+     0,
+     0
+    ],
+    "0.001": [
+     0,
+     0,
+     0
+    ]
+   },
+   "top_add_one_empirical_ranks": [
+    0.05426356589147287,
+    0.031007751937984496,
+    0.031007751937984496
+   ]
+  }
+ },
+ "expected_count_at_cut": 0.6894071555855703,
+ "rank_floor": 0.007751937984496124,
+ "scope": "Exploratory CCD transfer. Core locations recur across boxes. The three folds share training data. Gumbel extrapolation below 1/129 lacks rank resolution."
+}

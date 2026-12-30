@@ -1,17 +1,25 @@
 """The leased submit route takes the lease before a hardware submission reads the account, stops writing at the lease's
-deadline, and frees the lease only after the created batch job reads as enqueued."""
+deadline, and frees the lease only after the created batch job reads as enqueued. The wave route, the MCP tool, the
+series script and the interleaved series enter the same lease, each against the stand-ins below."""
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
 import qi_platform
 import qi_platform_leased
+import qi_platform_wave
 import qi_submit_lease
+import qi_tuna17_interleaved_cases
 
 NONCE = "0123456789abcdef" * 2
 BROKER = """
@@ -19,10 +27,12 @@ import json, sys
 from pathlib import Path
 log = Path(sys.argv[1])
 log.write_text((log.read_text() if log.exists() else "") + " ".join(sys.argv[2:]) + "\\n")
-if sys.argv[2] == "refuse":
+held = [line.split()[2] for line in log.read_text().splitlines()].count("take") > 1
+if sys.argv[2] == "refuse" or (sys.argv[2] == "once" and held):
     print("broker.py: lease held by lab-a1 for 400 more seconds", file=sys.stderr)
     raise SystemExit(3)
-print(json.dumps({"nonce": sys.argv[3], "lease_seconds": float(sys.argv[2]), "released": True}))
+seconds = 600.0 if sys.argv[2] == "once" else float(sys.argv[2])
+print(json.dumps({"nonce": sys.argv[3], "lease_seconds": seconds, "released": True}))
 """
 
 
@@ -358,3 +368,286 @@ def test_a_client_built_by_its_constructor_keeps_the_guard_across_a_token_refres
         with pytest.raises(qi_platform.RequestNotDispatched):
             made.post("/batch_jobs", {"backend_type_id": 7})
     same(http.sent, [("POST", "/projects"), ("POST", "/projects")])
+
+
+# The other leased routes. Backend type 7 is hardware and 1 an emulator in Http.
+
+ROOT = Path(__file__).resolve().parents[2]
+TAKE_RELEASE = ["take fixture-host", f"release {NONCE}"]
+
+
+def no_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(qi_submit_lease.COMMAND_VARIABLE, raising=False)
+
+
+def one_batch(case_dir: Path, backend_type_id: int, approval: str, **_: Any) -> dict[str, Any]:
+    made = qi_platform.Client()
+    batch = made.post("/batch_jobs", {"backend_type_id": backend_type_id})
+    made.patch(f"/batch_jobs/{batch['id']}/enqueue")
+    return {"batch_job": batch["id"], "jobs": []}
+
+
+def writes(http: Http) -> list[tuple[str, str]]:
+    return [row for row in http.sent if row[0] != "GET"]
+
+
+def wave_route(monkeypatch: pytest.MonkeyPatch, http: Http) -> Any:
+    route(monkeypatch, http, lambda *_, **__: None)
+    # A route that builds its client outside the lease reaches the same stand-in service.
+    monkeypatch.setattr(qi_platform, "Client", qi_platform_leased.LeasedClient)
+    monkeypatch.setattr(qi_platform_wave, "_submit", one_batch)
+    return lambda case_dir, type_id: qi_platform_wave.submit(case_dir, type_id, "fixture approval")
+
+
+class OfflineHttp(Http):
+    """A hardware backend type that reads offline, where qi_platform_wave._submit stops after its first read."""
+
+    def request(self, method: str, url: str, **options: Any) -> Response:
+        answer = super().request(method, url, **options)
+        answer.payload |= {"identifier": "fixture", "name": "fixture", "status": "offline"}
+        return answer
+
+
+def test_the_wave_routes_own_submit_builds_the_leased_client(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    source = b"version 3.0\nqubit[1] q\nbit[1] b\nb = measure q\n"
+    (tmp_path / "a.cq").write_bytes(source)
+    row = {"file": "a.cq", "sha256": hashlib.sha256(source).hexdigest()}
+    cases = {"backend": "fixture", "backend_type_id": 7, "nqubits": 1, "shots": 1, "circuits": [row]}
+    (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+    http = OfflineHttp()
+    route(monkeypatch, http, lambda *_, **__: None)
+
+    def unleased() -> None:
+        raise AssertionError("the submission built a client outside the lease")
+
+    monkeypatch.setattr(qi_platform, "Client", unleased)
+    with pytest.raises(SystemExit, match="is offline"):
+        qi_platform_wave.submit(tmp_path, 7, "fixture approval")
+    same(http.sent, [("GET", "/backend_types/7"), ("GET", "/backend_types/7")])
+    same(words(broker), TAKE_RELEASE)
+
+
+def test_a_wave_batch_left_in_doubt_keeps_the_lease_and_the_next_batch_is_refused_before_any_write(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    command = os.environ[qi_submit_lease.COMMAND_VARIABLE]
+    monkeypatch.setenv(qi_submit_lease.COMMAND_VARIABLE, command.replace(" 600 ", " once "))
+    http = Http(batch_status="planned")
+    call = wave_route(monkeypatch, http)
+    call(tmp_path, 7)
+    sent = writes(http)
+    with pytest.raises(SystemExit, match="lease held by"):
+        call(tmp_path, 7)
+    same(writes(http), sent)
+    same(words(broker), ["take fixture-host", "take fixture-host"])
+
+
+def mcp_route(monkeypatch: pytest.MonkeyPatch, http: Http) -> Any:
+    """scripts/qi_mcp_server.py loaded with a stand-in mcp package; qi_submit_case is called as the client calls it."""
+
+    class Server:
+        def __init__(self, *_: Any) -> None:
+            pass
+
+        def tool(self, **_: Any) -> Any:
+            return lambda function: function
+
+        def run(self) -> None:
+            pass
+
+    class ToolError(Exception):
+        pass
+
+    names = ("mcp", "mcp.server", "mcp.server.mcpserver", "mcp.server.mcpserver.exceptions", "mcp.types")
+    modules = {name: ModuleType(name) for name in names}
+    modules["mcp.server.mcpserver"].MCPServer = Server  # type: ignore[attr-defined]
+    modules["mcp.server.mcpserver.exceptions"].ToolError = ToolError  # type: ignore[attr-defined]
+    modules["mcp.types"].ToolAnnotations = dict  # type: ignore[attr-defined]
+    for name, module in modules.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    route(monkeypatch, http, one_batch)
+    monkeypatch.setattr(qi_platform, "Client", qi_platform_leased.LeasedClient)
+    spec = importlib.util.spec_from_file_location("qi_mcp_lease_fixture", ROOT / "scripts/qi_mcp_server.py")
+    if spec is None or spec.loader is None:
+        raise AssertionError("cannot load scripts/qi_mcp_server.py")
+    server = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(server)
+
+    def call(case_dir: Path, type_id: int) -> Any:
+        try:
+            return server.qi_submit_case(str(case_dir), type_id, "fixture approval")
+        except ToolError as error:
+            raise SystemExit(str(error)) from error
+
+    return call
+
+
+@pytest.mark.parametrize("make", [wave_route, mcp_route], ids=["wave", "mcp"])
+def test_an_in_process_route_refuses_a_hardware_batch_without_a_lease_command_before_any_write(
+    make: Any, broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    http = Http()
+    call = make(monkeypatch, http)
+    no_command(monkeypatch)
+    with pytest.raises(SystemExit, match="names no lease command"):
+        call(tmp_path, 7)
+    same(writes(http), [])
+
+
+@pytest.mark.parametrize(("type_id", "taken"), [(7, TAKE_RELEASE), (1, [])], ids=["hardware", "emulator"])
+@pytest.mark.parametrize("make", [wave_route, mcp_route], ids=["wave", "mcp"])
+def test_an_in_process_route_takes_and_releases_the_lease_on_hardware_only(
+    make: Any, type_id: int, taken: list[str], broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    http = Http()
+    make(monkeypatch, http)(tmp_path, type_id)
+    same(words(broker), taken)
+    same(writes(http), [("POST", "/batch_jobs"), ("PATCH", "/batch_jobs/31/enqueue")])
+
+
+# The stand-in Quantum Inspire interpreter of the two subprocess routes: it runs the named runner's CLI with the service
+# replaced by Http and the submission by one batch, and logs each runner call and each request.
+INTERPRETER = """
+import json, sys
+from pathlib import Path
+root, log, lock = sys.argv.pop(1), Path(sys.argv.pop(1)), Path(sys.argv.pop(1))
+sys.path[:0] = [root + "/tests/scripts", root + "/scripts", root + "/gororoba_quantum"]
+import qi_platform, qi_platform_leased, test_qi_platform_leased as fixtures
+
+
+def record(*words):
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(words) + "\\n")
+
+
+runner, verb, case_dir = Path(sys.argv[1]).name, sys.argv[2], Path(sys.argv[3])
+record("call", runner, verb)
+if verb == "collect":
+    (case_dir / "results.json").write_text("{}", encoding="utf-8")
+    raise SystemExit(0)
+http = fixtures.Http()
+
+
+class Service(qi_platform_leased.LeasedClient):
+    def __init__(self):
+        self.expires = float("inf")
+        self.session = qi_platform_leased.GuardedSession(http, self)
+
+
+def submit(case_dir, backend_type_id, approval, **options):
+    answer = fixtures.one_batch(case_dir, backend_type_id, approval)
+    (case_dir / "submission.json").write_text("{}", encoding="utf-8")
+    return answer
+
+
+qi_platform.SUBMIT_LOCK = lock
+qi_platform_leased.LeasedClient = qi_platform.Client = Service
+qi_platform._submit = submit
+sys.argv = sys.argv[1:]
+try:
+    {"qi_platform_leased.py": qi_platform_leased.main, "qi_platform.py": qi_platform.main}[runner]()
+finally:
+    for method, path in http.sent:
+        record("request", method, path)
+"""
+
+
+def interpreter(tmp_path: Path) -> tuple[Path, Path]:
+    log, script, shim = tmp_path / "service.log", tmp_path / "interpreter.py", tmp_path / "qi-python"
+    script.write_text(INTERPRETER, encoding="utf-8")
+    shim.write_text(
+        f'#!/bin/sh\nexec "{sys.executable}" -B "{script}" "{ROOT}" "{log}" "{tmp_path / "submit.lock"}" "$@"\n',
+        encoding="utf-8",
+    )
+    shim.chmod(0o755)
+    return shim, log
+
+
+def logged(log: Path, kind: str) -> list[list[str]]:
+    rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+    return [row[1:] for row in rows if row[0] == kind]
+
+
+def series_script(tmp_path: Path, type_id: int) -> tuple[subprocess.CompletedProcess[str], Path]:
+    shim, log = interpreter(tmp_path)
+    (tmp_path / "series/batch-00").mkdir(parents=True)
+    env = {name: value for name, value in os.environ.items() if name != "QI_PLATFORM"}
+    env |= {"QI_PYTHON": str(shim), "SANITY_COMMAND": "true", "HOME": str(tmp_path)}
+    script = ROOT / "scripts/qi_pathion_one_cz_null_submit.sh"
+    words_ = [str(type_id), str(tmp_path / "series"), str(tmp_path / "runs"), "STAMP", "fixture approval"]
+    done = subprocess.run(  # noqa: S603 - the repository's own script and fixture paths
+        ["/bin/sh", str(script), *words_], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, check=False
+    )
+    return done, log
+
+
+def test_the_series_script_refuses_a_hardware_batch_without_a_lease_command_before_any_write(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    no_command(monkeypatch)
+    done, log = series_script(tmp_path, 7)
+    same((done.returncode != 0, "names no lease command" in done.stderr), (True, True))
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"]])
+    same(logged(log, "request"), [["GET", "/backend_types/7"]])
+
+
+def test_the_series_script_runs_an_emulator_batch_without_a_lease_command(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    no_command(monkeypatch)
+    done, log = series_script(tmp_path, 1)
+    same((done.returncode, done.stderr), (0, ""))
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"], ["qi_platform.py", "collect"]])
+
+
+@pytest.mark.parametrize(("type_id", "taken"), [(7, TAKE_RELEASE), (1, [])], ids=["hardware", "emulator"])
+def test_the_series_script_submits_through_the_lease_and_collects_outside_it(
+    type_id: int, taken: list[str], broker: Path, tmp_path: Path
+) -> None:
+    done, log = series_script(tmp_path, type_id)
+    same((done.returncode, done.stderr), (0, ""))
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"], ["qi_platform.py", "collect"]])
+    same(words(broker), taken)
+
+
+def interleaved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, type_id: int) -> tuple[int, Path]:
+    """qi_tuna17_interleaved_cases.py --submit over one batch, with an idle stand-in status read."""
+    shim, log = interpreter(tmp_path)
+    series = tmp_path / "case/arm"
+    (series / "batch-00").mkdir(parents=True)
+    (series / "batch-00/cases.json").write_text("{}", encoding="utf-8")
+    status = {
+        "id": type_id,
+        "status": "idle",
+        "queue_own": {"number_of_jobs_in_queue": 0},
+        "instances": [{"status": "idle"}],
+    }
+    monkeypatch.setenv("QI_PYTHON", str(shim))
+    monkeypatch.setattr(
+        qi_tuna17_interleaved_cases, "live_status_reader", lambda _: lambda: {"backend_types": [status]}
+    )
+    monkeypatch.setattr(qi_tuna17_interleaved_cases, "TRACE_POLL_SECONDS", 0.05)
+    argv = ["--submit", str(series), str(tmp_path / "runs"), "STAMP", "fixture approval"]
+    return qi_tuna17_interleaved_cases.main([*argv, "--backend-type-id", str(type_id)]), log
+
+
+def test_the_interleaved_series_refuses_a_hardware_batch_without_a_lease_command_before_any_write(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    no_command(monkeypatch)
+    with pytest.raises(RuntimeError, match="names no lease command"):
+        interleaved(monkeypatch, tmp_path, 7)
+    log = tmp_path / "service.log"
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"]])
+    same(logged(log, "request"), [["GET", "/backend_types/7"]])
+
+
+@pytest.mark.parametrize(("type_id", "taken"), [(7, TAKE_RELEASE), (1, [])], ids=["hardware", "emulator"])
+def test_the_interleaved_series_submits_through_the_lease_and_collects_outside_it(
+    type_id: int, taken: list[str], broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _, log = interleaved(monkeypatch, tmp_path, type_id)
+    same(logged(log, "call"), [["qi_platform_leased.py", "submit"], ["qi_platform.py", "collect"]])
+    same(words(broker), taken)

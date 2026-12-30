@@ -1,0 +1,20 @@
+{
+ "individual_support": {
+  "tracks": {
+   "far": 87,
+   "far7": 1218
+  },
+  "target": 3.4153246663352568,
+  "control_max": 5.488525820969145,
+  "rank": 0.5555555555555556
+ },
+ "identical_nights_per_track": {
+  "tracks": {
+   "far": 87,
+   "far7": 1218
+  },
+  "target": 3.189040259238534,
+  "control_max": 5.814163202369576,
+  "rank": 0.8148148148148148
+ }
+}

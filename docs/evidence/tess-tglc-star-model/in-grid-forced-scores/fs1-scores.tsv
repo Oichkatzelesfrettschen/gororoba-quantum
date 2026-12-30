@@ -1,0 +1,5 @@
+ccd	name	V	predicted_score	R	forced_nearest	forced_exact	difference	p	verdict	core	t0_x	t0_y	retained_peak	replay_score	replay_gap	nearest_over_peak	trial_delta_au	shell	trial_miss_px	census_mismatch_px	exact_over_predicted	p_nearest	admitted_fraction	gpu_cpu_delta	horizons_offset_px
+3	470443 (2007 XV50)	21.345	12.8	6.502	8.0512	-	-	-	FS-1:holds	7,2	1943	712	8.3530	8.3526	0.000000	0.964	43.923	2	0.2612	0.0402	-	-	-	2.30e-07	2.153
+4	19521 Chaos (1998 WH24)	20.807	21.0	7.013	10.0196	-	-	-	FS-1:holds	4,0	1175	229	10.0300	10.0296	0.000000	0.999	39.930	2	0.3109	0.0089	-	-	-	2.41e-07	3.043
+4	84922 (2003 VS2)	19.639	61.7	7.013	16.6631	-	-	-	FS-1:holds	2,2	685	711	17.5180	17.5179	0.000000	0.951	33.000	1	0.1428	0.0179	-	-	-	6.04e-07	3.196
+4	(2010 WD81)	21.271	13.7	7.013	10.2816	-	-	-	FS-1:holds	1,6	386	1734	10.7660	10.7656	0.000000	0.955	58.462	3	0.1794	0.0326	-	-	-	7.79e-07	2.035

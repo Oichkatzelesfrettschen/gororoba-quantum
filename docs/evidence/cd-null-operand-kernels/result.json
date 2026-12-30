@@ -1,0 +1,316 @@
+{
+ "schema": "cd-null-operand-kernels-v1",
+ "draw": "qrng:docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
+ "samples": [
+  {
+   "level": 3,
+   "prime": 32009,
+   "kind": "idempotent",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 3,
+   "prime": 32009,
+   "kind": "square-zero",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 3,
+   "prime": 65521,
+   "kind": "idempotent",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 3,
+   "prime": 65521,
+   "kind": "square-zero",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 4,
+   "prime": 32009,
+   "kind": "idempotent",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 4,
+   "prime": 32009,
+   "kind": "square-zero",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 4,
+   "prime": 65521,
+   "kind": "idempotent",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 4,
+   "prime": 65521,
+   "kind": "square-zero",
+   "nullities": {
+    "4": 48
+   }
+  },
+  {
+   "level": 5,
+   "prime": 32009,
+   "kind": "idempotent",
+   "nullities": {
+    "2": 48
+   }
+  },
+  {
+   "level": 5,
+   "prime": 32009,
+   "kind": "square-zero",
+   "nullities": {
+    "2": 48
+   }
+  },
+  {
+   "level": 5,
+   "prime": 65521,
+   "kind": "idempotent",
+   "nullities": {
+    "2": 48
+   }
+  },
+  {
+   "level": 5,
+   "prime": 65521,
+   "kind": "square-zero",
+   "nullities": {
+    "2": 48
+   }
+  },
+  {
+   "level": 6,
+   "prime": 32009,
+   "kind": "idempotent",
+   "nullities": {
+    "2": 24
+   }
+  },
+  {
+   "level": 6,
+   "prime": 32009,
+   "kind": "square-zero",
+   "nullities": {
+    "2": 24
+   }
+  },
+  {
+   "level": 6,
+   "prime": 65521,
+   "kind": "idempotent",
+   "nullities": {
+    "2": 24
+   }
+  },
+  {
+   "level": 6,
+   "prime": 65521,
+   "kind": "square-zero",
+   "nullities": {
+    "2": 24
+   }
+  },
+  {
+   "level": 7,
+   "prime": 32009,
+   "kind": "idempotent",
+   "nullities": {
+    "2": 12
+   }
+  },
+  {
+   "level": 7,
+   "prime": 32009,
+   "kind": "square-zero",
+   "nullities": {
+    "2": 12
+   }
+  },
+  {
+   "level": 7,
+   "prime": 65521,
+   "kind": "idempotent",
+   "nullities": {
+    "2": 12
+   }
+  },
+  {
+   "level": 7,
+   "prime": 65521,
+   "kind": "square-zero",
+   "nullities": {
+    "2": 12
+   }
+  }
+ ],
+ "identity_failures": {
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0,
+  "6": 0,
+  "7": 0,
+  "8": 0
+ },
+ "dictionary": [
+  {
+   "units": [
+    1,
+    2,
+    12,
+    25
+   ],
+   "fixed_dimension": 4,
+   "idempotent_nullity": 2
+  },
+  {
+   "units": [
+    1,
+    2,
+    3,
+    17
+   ],
+   "fixed_dimension": 8,
+   "idempotent_nullity": 4
+  },
+  {
+   "units": [
+    1,
+    2,
+    9,
+    24
+   ],
+   "fixed_dimension": 12,
+   "idempotent_nullity": 6
+  },
+  {
+   "units": [
+    1,
+    2,
+    3,
+    9
+   ],
+   "fixed_dimension": 16,
+   "idempotent_nullity": 8
+  },
+  {
+   "units": [
+    1,
+    2,
+    3,
+    28
+   ],
+   "fixed_dimension": 24,
+   "idempotent_nullity": 12
+  },
+  {
+   "units": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "fixed_dimension": 32,
+   "idempotent_nullity": 16
+  }
+ ],
+ "witnesses": [
+  {
+   "level": 5,
+   "step": null,
+   "fixed_dimension": 4
+  },
+  {
+   "level": 6,
+   "step": [
+    1,
+    1
+   ],
+   "fixed_dimension": 4
+  },
+  {
+   "level": 7,
+   "step": [
+    1,
+    1
+   ],
+   "fixed_dimension": 4
+  }
+ ],
+ "sections": [
+  {
+   "level": 3,
+   "degree": 1,
+   "sections": 8
+  },
+  {
+   "level": 4,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 5,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 6,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 7,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 4,
+   "degree": 2,
+   "sections": 34
+  },
+  {
+   "level": 5,
+   "degree": 2,
+   "sections": 64
+  },
+  {
+   "level": 4,
+   "degree": 3,
+   "sections": 302
+  }
+ ],
+ "line": [
+  {
+   "prime": 32009,
+   "gcd_degree": 0,
+   "rank_at_u": 4
+  },
+  {
+   "prime": 65521,
+   "gcd_degree": 0,
+   "rank_at_u": 4
+  }
+ ],
+ "mutant_identity_failures": 1
+}

@@ -310,7 +310,7 @@ column span fails the containment test, and deleting one generator of the `W8`-t
 and breaks both committed arc containments. A changed generator count, embedding rank, fiber component, arc
 containment or characteristic comparison falsifies the record.
 
-`E8bar->VB` stays open here as a Rees elimination; the exceptional-fiber track carries its Hilbert ladder: the fiber cone equals k[y]/K2 through degree 5 at p = 32009 and p = 32029 by the linear-algebra truncated rank ([exceptional-fiber evidence](../a5-exceptional-fibers/README.md)), and the open item there is whether the degree-3 component of V(K2) lies in the fiber. Its minimal generator count is 10 against a germ of dimension 4 whose tangent cone is
+`E8bar->VB` stays open here as a Rees elimination; the exceptional-fiber track carries its Hilbert ladder: the fiber cone equals k[y]/K2 through degree 5 at p = 32009 and p = 32029 by the linear-algebra truncated rank ([exceptional-fiber evidence](../a5-exceptional-fibers/README.md)) and in every degree at both primes, since both components of V(K2) lie in the fiber (`A5-015`, `A5-016`) and k[y]/K2 is Cohen-Macaulay (`A5-010`, `A5-005`); over Q(i) the same equality holds at the retained basepoint and slice (`A5-597`). Its minimal generator count is 10 against a germ of dimension 4 whose tangent cone is
 non-reduced (`t8^2` lies in it, `t8` does not), so its fiber is a proper subvariety of `P^9`. Modulo 32003 the
 reduced Rees elimination exhausts 4 GiB; `slimgb` reaches a 15-minute timeout at 346 MB; plain `std` under 16 GiB
 reaches a 30-minute timeout at 14 GB; and the degree-by-degree fiber cone takes 107 s for degree 2 and exhausts
@@ -1115,7 +1115,7 @@ The polytope, the strata and the meeting forms held as constants run in the pull
 decomposition of the bound, and the Fitting ideal of the pruned Jacobian cokernel on each component. `slocus` and
 dense minors ran out of a 20 GB address space on the same ideal.
 
-**Refuted (`A5-506`), restated (`A5-542`, open):** scratch runs modulo 32009 at three values of the slice coordinate
+**Refuted (`A5-506`), restated (`A5-542`, survives):** scratch runs modulo 32009 at three values of the slice coordinate
 `s2` find 32 minimal generators of `y`-degree 1 of the `E8bar` Rees ideal at `N-` beyond the germ products and the
 `2 x 2` minors, in 11 bidegrees of the two slice weights, and bidegree blocks of at most 33,899 monomials in
 `y`-degree 2. The row is refuted as stated modulo 32009, the field of all of these runs, since at `s2 = 0` the
@@ -1127,8 +1127,9 @@ exceptional set, the count is 32 generators in 11 blocks. The polynomial ring in
 lies in the maximal ideal, and the `y`-degree-2 generators modulo every slice coordinate must be the 148 quadrics.
 A scratch run over the function field `GF(32009)(s2)`, the same script with `s2` a transcendental parameter (24
 minutes, 240 MB), finds the 32 generators in the same 11 bidegrees, none with `tw` above 8, and a table of the 75
-blocks equal to that at `s2 = 3567`; the count over the function field therefore holds modulo 32009, and the row
-stays open for a second prime and characteristic 0. No tracked record holds these runs.
+blocks equal to that at `s2 = 3567`; the count over the function field therefore holds modulo 32009. The retained
+runs that replace these scratch runs (`A5-542`) read the same 32 generators modulo 32029 as well, at the three values
+of `s2` and over the function field, inside the bidegree box (14, 8); characteristic 0 stays open.
 
 **Second route at `N-` (`A5-422`, superseded by `A5-446`; conditional on `A5-293` and `A5-294`):** the reduction `K'` of the saturated lattice of `K` has the Hilbert function of `K` and contains the
 modular `K2`, which is prime of dimension 5 (`A5-060`); `K` lies in the relation ideal `L`, whose quotient has
@@ -1448,7 +1449,7 @@ S_w = G+^{-1} S_h G- of the weight-slice generators. Over Q(i) S_w is a diagonal
 K_w(X-) is K_w(X+) as well. Each substitution carries the module map of X- to a scalar multiple of the module map of
 X+, both in the normalization of their retained records: lambda_h = -1 on the header slice and lambda_w = 1 on the
 weight slice, at 32009, 32029 and 32057, with c+ / c- = lambda_h / lambda_w = -1
-([`x-sign-transport-result.json`](x-sign-transport-result.json), Singular 4.4.1, 4 s on ten workers and 11 s on one;
+([`x-sign-transport-result.json`](x-sign-transport-result.json), Singular 4.4.1, 4 s on the default worker pool, at most one worker for each of its ten items, and 11 s on one worker;
 ledger row A5-647). The three values were written down before the run and held. The identity is forced by A5-644,
 A5-645 and the one-dimensional solution spaces, so the run is no independent evidence for them; its content is where
 the sign sits: the retained header-slice maps of X- and X+ differ by a sign under the isomorphism, and the retained

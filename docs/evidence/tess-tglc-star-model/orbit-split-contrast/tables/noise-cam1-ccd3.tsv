@@ -1,0 +1,6 @@
+ccd	core	pixels	bins_orbit1	bins_orbit2	orbit_median_d	orbit_spread_d	odd_even_median_d	odd_even_spread_d
+cam1-ccd3	1,1	65522	95	94	+0.0631	0.2268	-0.0022	0.1913
+cam1-ccd3	6,1	65504	95	94	+0.0463	0.2298	-0.0017	0.1901
+cam1-ccd3	1,6	65536	95	94	+0.0230	0.2320	-0.0029	0.1889
+cam1-ccd3	6,6	65377	95	94	+0.0444	0.2346	-0.0019	0.1890
+cam1-ccd3	3,4	65536	95	94	+0.0382	0.2294	-0.0041	0.1906

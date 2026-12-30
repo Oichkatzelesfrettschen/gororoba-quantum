@@ -1,17 +1,12 @@
-# Tools the CI gates invoke beyond the runtime pins in requirements.txt.
-mypy==2.4.1
-ruff==0.17.4
+# The locked versions of ci/requirements-ci.in, which states the minimum of each and the reason of an exact one.
+mypy==2.5.0
+ruff==0.17.8
 matplotlib==3.11.2
-# The behavioral suite under tests/ and its process pool.
 pytest==9.2.0
-pytest-xdist==3.8.0
-# Record the actual BLAS/OpenMP runtimes and native thread allocation.
+pytest-xdist==3.9.0
 threadpoolctl==3.8.0
-# Behavioral tests exercise the recorded Quandela operator and MCP adapters.
 perceval-quandela==1.3.1
 exqalibur==1.4.2
-# Certified classical teleportation benchmarks (scripts/qd_classical_benchmark.py): the
-# semidefinite modeling layer and the interior-point solver it names.
 cvxpy==1.9.3
 clarabel==0.11.1
-mcp==2.3.0
+mcp==2.4.1

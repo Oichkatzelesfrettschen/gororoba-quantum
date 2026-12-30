@@ -57,11 +57,12 @@ check=$1
 shift
 case $check in
 lint)
+	"$PYTHON" ci/pins.py lock
 	sh ci/check_agents_chain_size.sh --self-test
 	sh ci/check_agents_chain_size.sh
 	# The checked Python files outside the code directories: evidence replays and
 	# producers under results/ and docs/ that a gate or a ledger binds.
-	checked_files="results/live/verify_source_closure.py results/live/folded_raw_analysis.py results/live/test_folded_raw_analysis.py results/local_compute/mixed_pub_client results/local_compute/verify_evidence.py results/local_compute/check_verify_evidence.py results/local_compute/cpu_branching_reuse_analysis.py results/local_compute/n21_shared_predicate/probe.py results/local_compute/n21_shared_predicate/check_probe.py docs/sources/open_gororoba/check_signed_kite_switching.py results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py docs/notes/build_host/probe_custatevec.py results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py results/local-simulation/ascella-serialized-order-replay/producer.py results/local-simulation/ascella-signed-coherence-replay/producer.py docs/evidence/cd-imaginary-sum-conference/tower_bridge.py docs/evidence/cd-star-lattice/external/nauty_replay.py docs/evidence/cd-star-lattice/external/hadamard_replay.py docs/evidence/ascella-order-coefficients/replay.py docs/evidence/albuquerque-majid-convention/am_convention_replay.py docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py docs/evidence/least-squares-precision/fp_host.py docs/evidence/least-squares-precision/fp_sweep.py docs/evidence/least-squares-precision/fp_export.py docs/evidence/a5-exceptional-fibers/vb-export-levers/kaggle docs/evidence/a5-char0-transfer/kaggle"
+	checked_files="results/live/verify_source_closure.py results/live/verify_source_closure_v2.py results/live/folded_raw_analysis.py results/live/test_folded_raw_analysis.py results/local_compute/mixed_pub_client results/local_compute/verify_evidence.py results/local_compute/check_verify_evidence.py results/local_compute/cpu_branching_reuse_analysis.py results/local_compute/n21_shared_predicate/probe.py results/local_compute/n21_shared_predicate/check_probe.py docs/sources/open_gororoba/check_signed_kite_switching.py results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py docs/notes/build_host/probe_custatevec.py results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py results/local-simulation/ascella-serialized-order-replay/producer.py results/local-simulation/ascella-signed-coherence-replay/producer.py docs/evidence/cd-imaginary-sum-conference/tower_bridge.py docs/evidence/cd-star-lattice/external/nauty_replay.py docs/evidence/cd-star-lattice/external/hadamard_replay.py docs/evidence/ascella-order-coefficients/replay.py docs/evidence/albuquerque-majid-convention/am_convention_replay.py docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py docs/evidence/least-squares-precision/fp_host.py docs/evidence/least-squares-precision/fp_sweep.py docs/evidence/least-squares-precision/fp_export.py docs/evidence/a5-exceptional-fibers/vb-export-levers/kaggle docs/evidence/a5-char0-transfer/kaggle"
 	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_target_rank.py docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_loader_check.py docs/evidence/a5-exceptional-fibers/monomial-ladder/fast_ladder_blocks_resumable.py docs/evidence/a5-exceptional-fibers/monomial-ladder/ladder_checkpoint.py docs/evidence/a5-char0-transfer/transfer_counterexample.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py"
 	checked_files="$checked_files docs/evidence/a5-gram-operator-witnesses/gram_witnesses.py"
 	checked_files="$checked_files docs/archive/reviews/a5-242-redesign/g16_dd_reading.py"
@@ -103,9 +104,19 @@ lint)
 	checked_files="$checked_files docs/evidence/a5-kernel-attachments/weight_slice_smooth_points.py docs/evidence/a5-kernel-attachments/e8_quadric_nilradical.py docs/evidence/a5-kernel-attachments/e8_component_geometry.py docs/evidence/a5-kernel-attachments/e8_birational_degree.py docs/evidence/a5-kernel-attachments/e8_toric_face_strata.py docs/evidence/a5-kernel-attachments/e8_relation_ideal_orders.py docs/evidence/a5-kernel-attachments/weight_slice_relation_membership.py docs/evidence/a5-kernel-attachments/iso_w8_relation_ideal_orders.py docs/evidence/a5-kernel-attachments/w8_component_models.py docs/evidence/a5-kernel-attachments/g2_derivation_tables.py docs/evidence/a5-char0-transfer/w8_component_arcs_qi.py docs/evidence/a5-char0-transfer/w8_component_arc_matrices_qi.py"
 	checked_files="$checked_files docs/evidence/a5-kernel-attachments/weight_slice_quadric_rings.py docs/evidence/a5-kernel-attachments/attaching_maps_resolved.py docs/evidence/a5-kernel-attachments/schur_entry_forms.py"
 	checked_files="$checked_files docs/evidence/iqm-garnet-packed-pauli-run/readout_split.py"
+	checked_files="$checked_files docs/evidence/cd-block-sign-parity/sign_parity.py docs/evidence/cd-signature-classes/signature_classes.py"
 	checked_files="$checked_files docs/evidence/iqm-garnet-packed-pauli-run/settling.py docs/evidence/iqm-garnet-grover-positions/positions.py docs/evidence/iqm-garnet-qb12-models/qb12_models.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/round_fits.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
+	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/strap_distance.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/post_gap_fresh_fields.py docs/evidence/tess-tglc-star-model/strap_or_scatter.py"
+	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
+	checked_files="$checked_files docs/evidence/quandela/seed_recurrence.py"
+	checked_files="$checked_files docs/evidence/quandela/noise-model/noise_model.py"
+	checked_files="$checked_files docs/evidence/quandela/opening-states/opening_states.py"
+	checked_files="$checked_files docs/evidence/quandela/ascella-cz-designs/design_study.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	checked_files="$checked_files docs/evidence/iqm-garnet-billing-v3/billing_v3.py docs/evidence/iqm-billing-v4/billing_v4.py"
 	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py docs/evidence/a5-exceptional-fibers/structure/grading_characters.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/live_boost_arcs.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/nine_coordinate.py docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py docs/evidence/a5-exceptional-fibers/working/runs/iso-np-chi8-transport/iso_np_chi8_transport.py docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-real-limits/iso_nm_real_limits.py"
@@ -119,7 +130,7 @@ types)
 	# mypy resolves the bare sibling imports from gororoba_quantum/. The typed
 	# files outside the code directories follow the lint lane's list where
 	# their imports resolve.
-	typed_files="../results/live/verify_source_closure.py ../results/live/folded_raw_analysis.py ../results/local_compute/verify_evidence.py ../results/local_compute/check_verify_evidence.py ../results/local_compute/cpu_branching_reuse_analysis.py ../results/local_compute/n21_shared_predicate/probe.py ../results/local_compute/n21_shared_predicate/check_probe.py ../docs/sources/open_gororoba/check_signed_kite_switching.py ../results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py ../docs/notes/build_host/probe_custatevec.py ../results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py ../results/local-simulation/ascella-serialized-order-replay/producer.py ../docs/evidence/cd-imaginary-sum-conference/tower_bridge.py ../docs/evidence/ascella-order-coefficients/replay.py ../docs/evidence/albuquerque-majid-convention/am_convention_replay.py ../docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py ../docs/evidence/least-squares-precision/fp_host.py ../docs/evidence/least-squares-precision/fp_sweep.py ../docs/evidence/least-squares-precision/fp_export.py"
+	typed_files="../results/live/verify_source_closure.py ../results/live/verify_source_closure_v2.py ../results/live/folded_raw_analysis.py ../results/local_compute/verify_evidence.py ../results/local_compute/check_verify_evidence.py ../results/local_compute/cpu_branching_reuse_analysis.py ../results/local_compute/n21_shared_predicate/probe.py ../results/local_compute/n21_shared_predicate/check_probe.py ../docs/sources/open_gororoba/check_signed_kite_switching.py ../results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py ../docs/notes/build_host/probe_custatevec.py ../results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py ../results/local-simulation/ascella-serialized-order-replay/producer.py ../docs/evidence/cd-imaginary-sum-conference/tower_bridge.py ../docs/evidence/ascella-order-coefficients/replay.py ../docs/evidence/albuquerque-majid-convention/am_convention_replay.py ../docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py ../docs/evidence/least-squares-precision/fp_host.py ../docs/evidence/least-squares-precision/fp_sweep.py ../docs/evidence/least-squares-precision/fp_export.py"
 	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_target_rank.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_loader_check.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/fast_ladder_blocks_resumable.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/ladder_checkpoint.py ../docs/evidence/a5-char0-transfer/transfer_counterexample.py ../docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py"
 	typed_files="$typed_files ../docs/evidence/a5-gram-operator-witnesses/gram_witnesses.py"
 	typed_files="$typed_files ../docs/evidence/a5-quartic-maximum/quartic_identity.py ../docs/evidence/a5-quartic-maximum/quartic_maximum.py ../docs/evidence/a5-quartic-maximum/quartic_endpoints.py ../docs/evidence/cd-gram-wick-transfer/wick_transfer.py ../docs/evidence/cd-gram-wick-transfer/fifth_moment.py"
@@ -161,9 +172,17 @@ types)
 	typed_files="$typed_files ../docs/evidence/a5-kernel-attachments/weight_slice_smooth_points.py ../docs/evidence/a5-kernel-attachments/e8_quadric_nilradical.py ../docs/evidence/a5-kernel-attachments/e8_component_geometry.py ../docs/evidence/a5-kernel-attachments/e8_birational_degree.py ../docs/evidence/a5-kernel-attachments/e8_toric_face_strata.py ../docs/evidence/a5-kernel-attachments/e8_relation_ideal_orders.py ../docs/evidence/a5-kernel-attachments/weight_slice_relation_membership.py ../docs/evidence/a5-kernel-attachments/iso_w8_relation_ideal_orders.py ../docs/evidence/a5-kernel-attachments/w8_component_models.py ../docs/evidence/a5-kernel-attachments/g2_derivation_tables.py ../docs/evidence/a5-char0-transfer/w8_component_arcs_qi.py ../docs/evidence/a5-char0-transfer/w8_component_arc_matrices_qi.py"
 	typed_files="$typed_files ../docs/evidence/a5-kernel-attachments/weight_slice_quadric_rings.py ../docs/evidence/a5-kernel-attachments/attaching_maps_resolved.py ../docs/evidence/a5-kernel-attachments/schur_entry_forms.py"
 	typed_files="$typed_files ../docs/evidence/iqm-garnet-packed-pauli-run/readout_split.py"
+	typed_files="$typed_files ../docs/evidence/cd-block-sign-parity/sign_parity.py ../docs/evidence/cd-signature-classes/signature_classes.py"
 	typed_files="$typed_files ../docs/evidence/iqm-garnet-packed-pauli-run/settling.py ../docs/evidence/iqm-garnet-grover-positions/positions.py ../docs/evidence/iqm-garnet-qb12-models/qb12_models.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/round_fits.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/q12_batches.py"
+	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py"
+	typed_files="$typed_files ../docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
+	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
+	typed_files="$typed_files ../docs/evidence/quandela/seed_recurrence.py"
+	typed_files="$typed_files ../docs/evidence/quandela/noise-model/noise_model.py"
+	typed_files="$typed_files ../docs/evidence/quandela/opening-states/opening_states.py"
+	typed_files="$typed_files ../docs/evidence/quandela/ascella-cz-designs/design_study.py"
 	typed_files="$typed_files ../docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.py"
 	typed_files="$typed_files ../docs/evidence/iqm-garnet-billing-v3/billing_v3.py ../docs/evidence/iqm-billing-v4/billing_v4.py"
 	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py ../docs/evidence/a5-exceptional-fibers/structure/grading_characters.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/live_boost_arcs.py ../docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/nine_coordinate.py ../docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-np-chi8-transport/iso_np_chi8_transport.py ../docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-real-limits/iso_nm_real_limits.py"
@@ -173,17 +192,24 @@ types)
 	"$PYTHON" ../ci/pinned_tool.py mypy . ../scripts ../ci ../tests ../kaggle_kernel $typed_files
 	;;
 tests | contracts)
+	deselect="not audit"
 	# The contract suites run in their own job beside tests, so neither job's pytest step reaches its timeout.
 	if [ "$check" = contracts ]; then
 		set -- tests/gororoba_quantum/test_contract_suites.py "$@"
 	elif [ $# -eq 0 ]; then
-		# TEST_SHARD splits the suite between two pr.yml jobs: tests/scripts holds about half of its test time.
+		# TEST_SHARD splits the suite: K/N by measured time for local runs, core and scripts between two jobs of full.yml.
 		case ${TEST_SHARD:-all} in
 		all) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py ;;
 		core) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py --ignore=tests/scripts ;;
 		scripts) set -- tests/scripts ;;
+		*/*)
+			files=$("$PYTHON" ci/shard_tests.py "$TEST_SHARD") || exit 2
+			deselect="not audit and not nightly"
+			# shellcheck disable=SC2086 # one path a line, and no test file name holds a space
+			set -- $files
+			;;
 		*)
-			echo "pr_checks.sh: TEST_SHARD must be all, core or scripts, not $TEST_SHARD" >&2
+			echo "pr_checks.sh: TEST_SHARD must be all, core, scripts or K/N, not $TEST_SHARD" >&2
 			exit 2
 			;;
 		esac
@@ -195,7 +221,7 @@ tests | contracts)
 	{
 		status=0
 		# TEST_REPORT names a JUnit XML file that keeps every test's duration for the run.
-		"$PYTHON" -B -m pytest -n auto --dist loadgroup -m "not audit" --durations=25 \
+		"$PYTHON" -B -m pytest -n auto --dist loadgroup -m "$deselect" --durations=25 \
 			${TEST_REPORT:+--junitxml="$TEST_REPORT"} "$@" 2>&1 || status=$?
 		echo "$status" >"$code"
 	} | tee "$log"

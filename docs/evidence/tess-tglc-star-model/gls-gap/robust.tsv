@@ -1,0 +1,9 @@
+npz	ivw_null_scatter	ivw_forward	ivw_reverse	ivw_offset_max	ivw_at_or_above	huber_null_scatter	huber_forward	huber_reverse	huber_offset_max	huber_at_or_above
+39/gls-gap.npz	2.627	11.935	-1.396	4.793	0	1.576	15.369	-1.735	3.682	0
+66/gls-gap.npz	5.324	8.216	0.688	2.803	0	2.573	12.428	0.822	2.342	0
+66/gls-gap-tmax3.npz	1.882	24.823	2.216	2.182	0	1.525	18.155	1.551	2.163	0
+19/gls-gap.npz	4.544	4.454	-0.075	5.592	1	2.075	9.412	-0.517	2.197	0
+59/gls-gap.npz	13.420	2.169	0.864	2.620	4	1.782	7.106	-0.256	2.818	0
+73/gls-gap.npz	3.851	3.652	-0.011	3.819	1	2.090	5.933	0.905	2.306	0
+19/gls-gap-tmax3.npz	4.958	4.053	0.623	5.894	1	1.844	9.986	0.336	2.466	0
+73/gls-gap-tmax3.npz	3.561	5.179	0.116	3.116	0	1.856	7.276	0.632	1.774	0

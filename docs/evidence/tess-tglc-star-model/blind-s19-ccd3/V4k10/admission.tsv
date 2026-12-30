@@ -1,0 +1,2 @@
+core	column	row	score	plain	delta_au	v_east_au_day	v_north_au_day	reversed_above	tail_expected	orbit1	orbit2	orbit1_needed	orbit2_needed	vetted	nearest_known	nearest_px	identification	V_from_WD81_scale
+1,5	478	1462	8.712	10.0321	85.594	3.488690e-04	-1.046607e-03	0	0.0175	4.3909	9.4248	3.238	3.831	True	118228 (1996 TQ66)	256.52	new candidate	nan

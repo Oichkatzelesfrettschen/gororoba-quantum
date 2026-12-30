@@ -34,7 +34,7 @@ from qiskit_ibm_runtime.fake_provider import FakeFez
 
 import math_sources
 import qrng_seeds
-from order_finding import factor_order_finding, order_finding_plan
+from factoring.order_finding import factor_order_finding, order_finding_plan
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SEEDS = tuple(range(20_261_010, 20_261_018))
@@ -47,10 +47,10 @@ SOURCE_PATHS = (
     "gororoba_quantum/affine_residual.py",
     "gororoba_quantum/boolean_anf.py",
     "gororoba_quantum/compile_evidence.py",
-    "gororoba_quantum/factoring.py",
-    "gororoba_quantum/hybrid_shor.py",
+    "gororoba_quantum/factoring/core.py",
+    "gororoba_quantum/factoring/hybrid_shor.py",
     "gororoba_quantum/modular_arithmetic.py",
-    "gororoba_quantum/order_finding.py",
+    "gororoba_quantum/factoring/order_finding.py",
     "gororoba_quantum/target_flip.py",
     "gororoba_quantum/target_flip_certificate.py",
     "scripts/python_call_graph.py",

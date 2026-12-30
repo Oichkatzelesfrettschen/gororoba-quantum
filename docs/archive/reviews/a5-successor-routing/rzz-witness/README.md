@@ -2,7 +2,7 @@
 
 [predictions.md](predictions.md) holds P1 to P4, committed before the first run (74311f9af).
 [rzz_witness_compare.py](rzz_witness_compare.py) writes [result.json](result.json) (`--out`), and `--check` rebuilds it and
-compares bytes. Every number is an exact density-matrix expectation from qiskit-aer 0.18.2 with qiskit 2.6.2, run on ALIENWARE.
+compares bytes. Every number is an exact density-matrix expectation from qiskit-aer 0.18.2 with qiskit 2.6.2, run on XXXXXXXXX.
 Nothing is sampled, so no seed enters.
 
 | # | Prediction | Outcome |

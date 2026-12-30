@@ -1,0 +1,5 @@
+1 or 2 images: 411 nights, mean square pull 0.90, p 0.922, beyond 2: body 13, null cells 4.5 percent
+3 or more, moved under 1.5 arcsec: 87 nights, mean square pull 1.18, p 0.124, beyond 2: body 11, null cells 4.4 percent
+3 or more, moved 1.5 arcsec or more: 73 nights, mean square pull 1.23, p 0.086, beyond 2: body 8, null cells 4.5 percent
+beyond 2 with 3 or more images against fewer: Fisher p 0.00015
+expected beyond 2 at the null cells' own rate: 7.2 of 160

@@ -1,0 +1,15 @@
+{
+ "error_factor": 1.299,
+ "coverage_calibrate": 0.683,
+ "coverage_test": 0.673,
+ "coverage_test_east": 0.654,
+ "coverage_test_north": 0.692,
+ "trials_each_set": 240,
+ "injected_median_S": {
+  "2010": 13.65,
+  "2011": 10.81,
+  "2012": 7.51,
+  "2013": 8.4,
+  "2014": 7.54
+ }
+}

@@ -151,12 +151,12 @@ def relabel(isa: QuantumCircuit, mapping: dict[int, int], prefix: str, name: str
     width = isa.num_qubits
     trimmed = isa.copy_empty_like()
     for inst in isa.data:
-        if inst.operation.name == "barrier":
+        if inst.name == "barrier":
             kept = [q for q in inst.qubits if isa.find_bit(q).index in mapping]
             if kept:
                 trimmed.barrier(kept)
             continue
-        trimmed.append(inst)
+        _keep(trimmed, inst)
     targets = set(mapping.values())
     spare_sources = [q for q in range(width) if q not in mapping]
     spare_targets = [q for q in range(width) if q not in targets]
@@ -211,7 +211,7 @@ def pack(isa: QuantumCircuit | Sequence[QuantumCircuit], replicas: Sequence[Repl
             # The output owns each replica's phase once across both slices.
             piece.global_phase = 0
             for inst in circuit.data[part]:
-                piece.append(inst)
+                _keep(piece, inst)
             out.compose(piece, qubits=range(first.num_qubits), clbits=circuit.clbits, inplace=True)
     return out
 
@@ -231,6 +231,8 @@ def fuse(circuits: Sequence[QuantumCircuit], prefixes: Sequence[str], name: str)
     width = circuits[0].num_qubits
     occupied: set[int] = set()
     namespaced: list[QuantumCircuit] = []
+    direct = all(_moves_natively(circuit, circuits[0]) for circuit in circuits)
+    clbit_maps: list[dict[Any, Any]] = []
     for circuit, prefix in zip(circuits, prefixes, strict=True):
         if circuit.num_qubits != width:
             raise ValueError(f"{name}: component {circuit.name} has width {circuit.num_qubits}, expected {width}")
@@ -245,12 +247,12 @@ def fuse(circuits: Sequence[QuantumCircuit], prefixes: Sequence[str], name: str)
         registers = [ClassicalRegister(register.size, prefix + register.name) for register in circuit.cregs]
         for register in registers:
             renamed.add_register(register)
-        renamed.compose(
-            circuit,
-            qubits=range(width),
-            clbits=[bit for register in registers for bit in register],
-            inplace=True,
-        )
+        bits = [bit for register in registers for bit in register]
+        if direct:
+            renamed.global_phase = circuit.global_phase
+            clbit_maps.append(dict(zip(circuit.clbits, bits, strict=True)))
+        else:
+            renamed.compose(circuit, qubits=range(width), clbits=bits, inplace=True)
         namespaced.append(renamed)
 
     out = QuantumCircuit(*circuits[0].qregs, name=name)
@@ -258,6 +260,19 @@ def fuse(circuits: Sequence[QuantumCircuit], prefixes: Sequence[str], name: str)
         out.global_phase += circuit.global_phase
         for register in circuit.cregs:
             out.add_register(register)
+    if direct:
+        starts = [_measurement_tail_start(circuit) for circuit in circuits]
+        for tail in (False, True):
+            for circuit, start, clbits in zip(circuits, starts, clbit_maps, strict=True):
+                for instruction in circuit.data[slice(start, None) if tail else slice(0, start)]:
+                    if not instruction.is_standard_gate():
+                        # A delay, or a mutable measurement, is a Python object that the source would share.
+                        instruction = instruction.replace(
+                            operation=instruction.operation.copy(),
+                            clbits=tuple(clbits[bit] for bit in instruction.clbits),
+                        )
+                    out._append(instruction)
+        return out
     tail_starts = [_measurement_tail_start(circuit) for circuit in namespaced]
     for tail in (False, True):
         for circuit, tail_start in zip(namespaced, tail_starts, strict=True):
@@ -266,7 +281,7 @@ def fuse(circuits: Sequence[QuantumCircuit], prefixes: Sequence[str], name: str)
             # The output owns each component's phase once across both slices.
             piece.global_phase = 0
             for instruction in circuit.data[part]:
-                piece.append(instruction)
+                _keep(piece, instruction)
             out.compose(piece, qubits=range(width), clbits=circuit.clbits, inplace=True)
     return out
 
@@ -339,16 +354,37 @@ def _keep(out: QuantumCircuit, instruction: Any) -> None:
     enters through _append, which skips append's argument broadcasting, and
     a parameterized one through append, which copies it.
     """
-    if instruction.operation.is_parameterized():
+    if instruction.is_parameterized():
         out.append(instruction.operation, instruction.qubits, instruction.clbits)
     else:
         out._append(instruction)
 
 
+# Operations without parameters to remap. compose drops the label of some of them, so a labeled one takes that path.
+_NATIVE_INSTRUCTIONS = frozenset({"barrier", "delay", "measure", "reset"})
+
+
+def _moves_natively(circuit: QuantumCircuit, first: QuantumCircuit) -> bool:
+    """Whether circuit's instructions can enter another circuit on first's qubits without a copy or a remapping."""
+    return (
+        circuit.qubits == first.qubits
+        and not circuit.parameters
+        and circuit.num_vars == 0
+        and circuit.num_stretches == 0
+        and all(
+            not instruction.is_control_flow()
+            and (
+                instruction.is_standard_gate() or instruction.name in _NATIVE_INSTRUCTIONS and instruction.label is None
+            )
+            for instruction in circuit.data
+        )
+    )
+
+
 def _measurement_tail_start(circuit: QuantumCircuit) -> int:
     """Index of the trailing measurement-and-barrier run."""
     tail_start = len(circuit.data)
-    while tail_start > 0 and circuit.data[tail_start - 1].operation.name in ("measure", "barrier"):
+    while tail_start > 0 and circuit.data[tail_start - 1].name in ("measure", "barrier"):
         tail_start -= 1
     return tail_start
 

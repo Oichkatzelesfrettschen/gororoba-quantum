@@ -19,6 +19,8 @@ from typing import Any
 import numpy as np
 import pytest
 
+import parallel
+
 ENGINE_DIR = Path(__file__).parents[1] / "docs/evidence/a5-exceptional-fibers/replay/engine"
 
 
@@ -120,6 +122,8 @@ def test_sign_mask_checks_run_in_the_process_pool(monkeypatch: pytest.MonkeyPatc
     workers and records that `parallel.ordered_map` mapped every mask check."""
     monkeypatch.syspath_prepend(str(ENGINE_DIR))
     monkeypatch.delitem(sys.modules, "fiber_rank_v14", raising=False)
+    # Workers of a pool that an earlier test spawned hold the import path of that time.
+    parallel._shutdown()
     engine = importlib.import_module("fiber_rank_v14")
     x2_plus_y2 = {(2, 0): 1, (0, 2): 1}
     xy = {(1, 1): 1}

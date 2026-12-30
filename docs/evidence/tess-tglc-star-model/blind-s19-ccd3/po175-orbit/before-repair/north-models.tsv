@@ -1,0 +1,3 @@
+offset	constant	constant_error	constant_chi2	hours	hours_error	hours_chi2	dof
+daily_track_offset_north	0.371	0.030	5.73	-0.607	0.056	38.13	4
+offset_north	-0.002	0.030	8.21	-0.034	0.056	7.85	4

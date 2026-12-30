@@ -1,0 +1,11 @@
+all images: 1374 images, a 39.3872 +- 0.0015 au, e 0.10770 +- 0.00002, chain halves 0.02 sigma apart, gain in S squared 38.0
+  place errors east, north, arcsec: drift, ZTF, Pan-STARRS1, SDSS: 0.05 +- 0.07, 0.03 +- 0.05, 0.00 +- 0.09, -0.01 +- 0.08, 0.01 +- 0.08, 0.09 +- 0.07, -0.00 +- 0.09, -0.09 +- 0.09
+no place errors: 1374 images, a 39.3874 +- 0.0012 au, e 0.10770 +- 0.00002, chain halves 0.01 sigma apart, gain in S squared 31.4
+Pan-STARRS1 errors times 1.4: 1374 images, a 39.3879 +- 0.0016 au, e 0.10771 +- 0.00003, chain halves 0.10 sigma apart, gain in S squared 36.7
+without SDSS: 1372 images, a 39.3877 +- 0.0016 au, e 0.10771 +- 0.00003, chain halves 0.05 sigma apart, gain in S squared 7.2
+without Pan-STARRS1: 1318 images, a 39.3895 +- 0.0020 au, e 0.10773 +- 0.00003, chain halves 0.03 sigma apart, gain in S squared 38.0
+ZTF alone: 1316 images, a 39.3891 +- 0.0022 au, e 0.10773 +- 0.00004, chain halves 0.06 sigma apart, gain in S squared 4.1
+ZTF red alone: 866 images, a 39.3902 +- 0.0023 au, e 0.10774 +- 0.00004, chain halves 0.04 sigma apart, gain in S squared 2.3
+ZTF green alone: 450 images, a 39.3836 +- 0.0042 au, e 0.10763 +- 0.00009, chain halves 0.09 sigma apart, gain in S squared 8.2
+first half of each ZTF season, others whole: 870 images, a 39.3848 +- 0.0020 au, e 0.10766 +- 0.00003, chain halves 0.06 sigma apart, gain in S squared 38.3
+second half of each ZTF season, others whole: 562 images, a 39.3868 +- 0.0018 au, e 0.10769 +- 0.00003, chain halves 0.02 sigma apart, gain in S squared 39.7

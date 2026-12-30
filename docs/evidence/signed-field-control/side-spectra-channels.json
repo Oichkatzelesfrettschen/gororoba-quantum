@@ -1,0 +1,548 @@
+{
+ "10213-6102": [
+  {
+   "inner": 0.00442,
+   "noise_over_median": 0.972,
+   "outer": 0.00663,
+   "wavelength": 6964.66
+  },
+  {
+   "inner": 0.00138,
+   "noise_over_median": 0.967,
+   "outer": 0.00591,
+   "wavelength": 6966.27
+  },
+  {
+   "inner": 0.00258,
+   "noise_over_median": 0.999,
+   "outer": 0.00531,
+   "wavelength": 6967.87
+  },
+  {
+   "inner": 0.00137,
+   "noise_over_median": 1.075,
+   "outer": 0.00494,
+   "wavelength": 6969.47
+  },
+  {
+   "inner": 0.00966,
+   "noise_over_median": 1.275,
+   "outer": 0.00818,
+   "wavelength": 6971.08
+  },
+  {
+   "inner": 0.01282,
+   "noise_over_median": 1.386,
+   "outer": 0.01177,
+   "wavelength": 6972.68
+  },
+  {
+   "inner": 0.01273,
+   "noise_over_median": 1.209,
+   "outer": 0.01141,
+   "wavelength": 6974.29
+  },
+  {
+   "inner": 0.00262,
+   "noise_over_median": 1.001,
+   "outer": 0.00485,
+   "wavelength": 6975.9
+  },
+  {
+   "inner": -0.00493,
+   "noise_over_median": 1.039,
+   "outer": -0.00104,
+   "wavelength": 6977.5
+  },
+  {
+   "inner": 0.00404,
+   "noise_over_median": 1.4,
+   "outer": 0.00952,
+   "wavelength": 6979.11
+  },
+  {
+   "inner": 0.02505,
+   "noise_over_median": 1.719,
+   "outer": 0.01994,
+   "wavelength": 6980.72
+  },
+  {
+   "inner": 0.01849,
+   "noise_over_median": 1.536,
+   "outer": 0.01654,
+   "wavelength": 6982.32
+  },
+  {
+   "inner": 0.00644,
+   "noise_over_median": 1.127,
+   "outer": 0.00394,
+   "wavelength": 6983.93
+  },
+  {
+   "inner": 0.00542,
+   "noise_over_median": 0.973,
+   "outer": 0.00211,
+   "wavelength": 6985.54
+  },
+  {
+   "inner": 0.0023,
+   "noise_over_median": 0.964,
+   "outer": 0.00243,
+   "wavelength": 6987.15
+  },
+  {
+   "inner": 0.00394,
+   "noise_over_median": 0.973,
+   "outer": 0.00368,
+   "wavelength": 6988.76
+  },
+  {
+   "inner": 0.00165,
+   "noise_over_median": 0.959,
+   "outer": 0.00275,
+   "wavelength": 6990.37
+  },
+  {
+   "inner": 0.00117,
+   "noise_over_median": 0.946,
+   "outer": 0.00129,
+   "wavelength": 6991.98
+  },
+  {
+   "inner": 0.0053,
+   "noise_over_median": 0.943,
+   "outer": 0.00382,
+   "wavelength": 6993.59
+  },
+  {
+   "inner": 0.0015,
+   "noise_over_median": 0.936,
+   "outer": 0.00251,
+   "wavelength": 6995.2
+  },
+  {
+   "inner": 0.00297,
+   "noise_over_median": 0.946,
+   "outer": 0.00633,
+   "wavelength": 6996.81
+  },
+  {
+   "inner": 0.00738,
+   "noise_over_median": 0.971,
+   "outer": 0.00769,
+   "wavelength": 6998.42
+  },
+  {
+   "inner": 0.00242,
+   "noise_over_median": 0.979,
+   "outer": 0.00538,
+   "wavelength": 7000.03
+  },
+  {
+   "inner": 0.00128,
+   "noise_over_median": 0.972,
+   "outer": 0.00545,
+   "wavelength": 7001.64
+  },
+  {
+   "inner": 0.00153,
+   "noise_over_median": 1.001,
+   "outer": 0.00261,
+   "wavelength": 7003.26
+  },
+  {
+   "inner": 0.00426,
+   "noise_over_median": 1.129,
+   "outer": 0.0063,
+   "wavelength": 7004.87
+  },
+  {
+   "inner": 0.00655,
+   "noise_over_median": 1.203,
+   "outer": 0.01062,
+   "wavelength": 7006.48
+  },
+  {
+   "inner": 0.00322,
+   "noise_over_median": 1.095,
+   "outer": 0.00566,
+   "wavelength": 7008.1
+  },
+  {
+   "inner": 0.00031,
+   "noise_over_median": 0.971,
+   "outer": 0.00288,
+   "wavelength": 7009.71
+  },
+  {
+   "inner": 0.00184,
+   "noise_over_median": 1.066,
+   "outer": 0.0041,
+   "wavelength": 7011.32
+  }
+ ],
+ "10215-6101": [
+  {
+   "inner": 0.00797,
+   "noise_over_median": 1.021,
+   "outer": 0.00547,
+   "wavelength": 7095.78
+  },
+  {
+   "inner": 0.01693,
+   "noise_over_median": 1.0,
+   "outer": 0.00407,
+   "wavelength": 7097.41
+  },
+  {
+   "inner": 0.02108,
+   "noise_over_median": 1.001,
+   "outer": 0.00386,
+   "wavelength": 7099.05
+  },
+  {
+   "inner": 0.02159,
+   "noise_over_median": 1.003,
+   "outer": 0.00399,
+   "wavelength": 7100.68
+  },
+  {
+   "inner": 0.02386,
+   "noise_over_median": 1.005,
+   "outer": 0.00557,
+   "wavelength": 7102.32
+  },
+  {
+   "inner": 0.01616,
+   "noise_over_median": 1.007,
+   "outer": 0.00479,
+   "wavelength": 7103.95
+  },
+  {
+   "inner": 0.00878,
+   "noise_over_median": 1.006,
+   "outer": 0.00756,
+   "wavelength": 7105.59
+  },
+  {
+   "inner": 0.00589,
+   "noise_over_median": 0.995,
+   "outer": 0.00569,
+   "wavelength": 7107.22
+  },
+  {
+   "inner": 0.00947,
+   "noise_over_median": 0.995,
+   "outer": 0.00565,
+   "wavelength": 7108.86
+  },
+  {
+   "inner": 0.01913,
+   "noise_over_median": 0.995,
+   "outer": 0.00911,
+   "wavelength": 7110.5
+  },
+  {
+   "inner": 0.03806,
+   "noise_over_median": 0.993,
+   "outer": 0.00607,
+   "wavelength": 7112.14
+  },
+  {
+   "inner": 0.06112,
+   "noise_over_median": 0.998,
+   "outer": 0.00775,
+   "wavelength": 7113.77
+  },
+  {
+   "inner": 0.07658,
+   "noise_over_median": 0.995,
+   "outer": 0.00832,
+   "wavelength": 7115.41
+  },
+  {
+   "inner": 0.07607,
+   "noise_over_median": 0.99,
+   "outer": 0.00972,
+   "wavelength": 7117.05
+  },
+  {
+   "inner": 0.06949,
+   "noise_over_median": 0.995,
+   "outer": 0.00733,
+   "wavelength": 7118.69
+  },
+  {
+   "inner": 0.05002,
+   "noise_over_median": 0.989,
+   "outer": 0.00618,
+   "wavelength": 7120.33
+  },
+  {
+   "inner": 0.02063,
+   "noise_over_median": 0.98,
+   "outer": 0.00595,
+   "wavelength": 7121.97
+  },
+  {
+   "inner": 0.00765,
+   "noise_over_median": 0.976,
+   "outer": 0.00556,
+   "wavelength": 7123.61
+  },
+  {
+   "inner": 0.00528,
+   "noise_over_median": 0.975,
+   "outer": 0.00722,
+   "wavelength": 7125.25
+  },
+  {
+   "inner": 0.00416,
+   "noise_over_median": 0.984,
+   "outer": 0.0048,
+   "wavelength": 7126.89
+  },
+  {
+   "inner": 0.0039,
+   "noise_over_median": 1.012,
+   "outer": 0.00597,
+   "wavelength": 7128.53
+  },
+  {
+   "inner": 0.00482,
+   "noise_over_median": 1.032,
+   "outer": 0.006,
+   "wavelength": 7130.17
+  },
+  {
+   "inner": 0.00406,
+   "noise_over_median": 1.02,
+   "outer": 0.00468,
+   "wavelength": 7131.81
+  },
+  {
+   "inner": 0.00853,
+   "noise_over_median": 1.015,
+   "outer": 0.00551,
+   "wavelength": 7133.46
+  },
+  {
+   "inner": 0.02562,
+   "noise_over_median": 1.037,
+   "outer": 0.00815,
+   "wavelength": 7135.1
+  },
+  {
+   "inner": 0.03794,
+   "noise_over_median": 1.03,
+   "outer": 0.00944,
+   "wavelength": 7136.74
+  },
+  {
+   "inner": 0.04171,
+   "noise_over_median": 1.0,
+   "outer": 0.00694,
+   "wavelength": 7138.39
+  },
+  {
+   "inner": 0.04527,
+   "noise_over_median": 0.991,
+   "outer": 0.00683,
+   "wavelength": 7140.03
+  },
+  {
+   "inner": 0.03509,
+   "noise_over_median": 1.004,
+   "outer": 0.00499,
+   "wavelength": 7141.67
+  },
+  {
+   "inner": 0.02261,
+   "noise_over_median": 1.045,
+   "outer": 0.00667,
+   "wavelength": 7143.32
+  }
+ ],
+ "10217-1902": [
+  {
+   "inner": -0.00087,
+   "noise_over_median": 1.242,
+   "outer": 0.00429,
+   "wavelength": 6872.27
+  },
+  {
+   "inner": 0.00064,
+   "noise_over_median": 1.231,
+   "outer": -0.00108,
+   "wavelength": 6873.85
+  },
+  {
+   "inner": 0.00336,
+   "noise_over_median": 1.097,
+   "outer": 0.00438,
+   "wavelength": 6875.43
+  },
+  {
+   "inner": 0.00636,
+   "noise_over_median": 0.98,
+   "outer": 0.00126,
+   "wavelength": 6877.02
+  },
+  {
+   "inner": 0.0054,
+   "noise_over_median": 0.949,
+   "outer": 0.00113,
+   "wavelength": 6878.6
+  },
+  {
+   "inner": -0.00094,
+   "noise_over_median": 0.945,
+   "outer": 0.00133,
+   "wavelength": 6880.18
+  },
+  {
+   "inner": 0.00933,
+   "noise_over_median": 1.008,
+   "outer": 0.0085,
+   "wavelength": 6881.77
+  },
+  {
+   "inner": 0.01231,
+   "noise_over_median": 1.048,
+   "outer": 0.00235,
+   "wavelength": 6883.35
+  },
+  {
+   "inner": 0.0047,
+   "noise_over_median": 0.997,
+   "outer": 0.00031,
+   "wavelength": 6884.94
+  },
+  {
+   "inner": 1e-05,
+   "noise_over_median": 0.928,
+   "outer": 0.00512,
+   "wavelength": 6886.52
+  },
+  {
+   "inner": 0.0004,
+   "noise_over_median": 0.927,
+   "outer": 0.00192,
+   "wavelength": 6888.11
+  },
+  {
+   "inner": 0.00394,
+   "noise_over_median": 1.043,
+   "outer": 0.00139,
+   "wavelength": 6889.69
+  },
+  {
+   "inner": 0.01673,
+   "noise_over_median": 1.187,
+   "outer": 0.00436,
+   "wavelength": 6891.28
+  },
+  {
+   "inner": 0.00875,
+   "noise_over_median": 1.161,
+   "outer": 0.00047,
+   "wavelength": 6892.87
+  },
+  {
+   "inner": 0.01635,
+   "noise_over_median": 1.003,
+   "outer": 0.00497,
+   "wavelength": 6894.46
+  },
+  {
+   "inner": 0.01336,
+   "noise_over_median": 0.936,
+   "outer": -0.00349,
+   "wavelength": 6896.04
+  },
+  {
+   "inner": 0.00694,
+   "noise_over_median": 0.932,
+   "outer": -0.00145,
+   "wavelength": 6897.63
+  },
+  {
+   "inner": 0.0071,
+   "noise_over_median": 0.919,
+   "outer": 0.00043,
+   "wavelength": 6899.22
+  },
+  {
+   "inner": 0.00447,
+   "noise_over_median": 0.986,
+   "outer": -0.00358,
+   "wavelength": 6900.81
+  },
+  {
+   "inner": 0.01255,
+   "noise_over_median": 1.118,
+   "outer": 0.00401,
+   "wavelength": 6902.4
+  },
+  {
+   "inner": 0.00647,
+   "noise_over_median": 1.142,
+   "outer": -0.00027,
+   "wavelength": 6903.99
+  },
+  {
+   "inner": -0.00235,
+   "noise_over_median": 1.004,
+   "outer": -0.0062,
+   "wavelength": 6905.58
+  },
+  {
+   "inner": 0.00346,
+   "noise_over_median": 0.899,
+   "outer": -0.00067,
+   "wavelength": 6907.17
+  },
+  {
+   "inner": 0.00635,
+   "noise_over_median": 0.871,
+   "outer": -0.00125,
+   "wavelength": 6908.76
+  },
+  {
+   "inner": -0.00435,
+   "noise_over_median": 0.865,
+   "outer": 0.00098,
+   "wavelength": 6910.35
+  },
+  {
+   "inner": 0.00016,
+   "noise_over_median": 0.927,
+   "outer": -0.00031,
+   "wavelength": 6911.94
+  },
+  {
+   "inner": 0.00595,
+   "noise_over_median": 1.119,
+   "outer": 0.00205,
+   "wavelength": 6913.53
+  },
+  {
+   "inner": 0.00861,
+   "noise_over_median": 1.298,
+   "outer": 0.00045,
+   "wavelength": 6915.12
+  },
+  {
+   "inner": 0.00275,
+   "noise_over_median": 1.151,
+   "outer": 0.00208,
+   "wavelength": 6916.72
+  },
+  {
+   "inner": 0.00557,
+   "noise_over_median": 0.922,
+   "outer": -0.00485,
+   "wavelength": 6918.31
+  }
+ ]
+}

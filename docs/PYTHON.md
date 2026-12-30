@@ -2,6 +2,13 @@
 
 ## Defaults
 
+The [TESS trajectory replay](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md)
+uses the [process and import settings](#trajectory-replay-and-offline-circuit-construction) below.
+
+The [survey transfer replay](evidence/tess-tglc-star-model/survey-transfer/RESULT.md) checks position transfer, disk depth and block choices. Its [import register](evidence/tess-tglc-star-model/survey-transfer/imports.tsv) separates the CPU simulator from the image workers.
+
+The [sky calibration profile and per-file import register](evidence/tess-tglc-star-model/sky-anchors/PERFORMANCE.md) bind the [Gaia, orbit and later-visit checks](evidence/tess-tglc-star-model/sky-anchors/RESULT.md) to the pinned interpreter.
+
 Start every task from its row. Retained records and approved case bytes stay on their pinned interpreters; `gq-max` is exploratory, unpinned, and enters no retained record.
 
 | Task class | Interpreter | What it holds | Rule |
@@ -9,12 +16,12 @@ Start every task from its row. Retained records and approved case bytes stay on 
 | Exploratory hypercomplex and quantum work: probes, scans, cross-checks | `~/venvs/gq-max` on the compute workstation (CPython 3.14) | the repository pins of qiskit, Aer, runtime, samplomatic and perceval-quandela; python-flint, sympy, numpy, scipy, galois; the algebra libraries of [hypercomplex-libraries.md](notes/hypercomplex-libraries.md) that it lists as present; qiskit-addon-utils, -cutting, -sqd, -mpf, -obp and -aqc-tensor, mthree, stim, pymatching, mitiq, qiskit-experiments; iqm-client; the lock is [gq-max.lock.txt](notes/gq-max.lock.txt) | Start here for a new idea. Rerun the result on a pinned interpreter before it enters a record. A package result enters evidence only through a declared map onto `cd_core` ([AGENTS.md](../AGENTS.md#grounding-and-algebra)). |
 | Retained records, case bytes, gates, replay | the pinned CI interpreters `ci-py3.14.7` and `replay-py3.14.7` under `${XDG_CACHE_HOME:-~/.cache}/gororoba-quantum/`, or `$PYTHON` where it matches them | the pins of the manifests below | `sh ci/pr_checks.sh` and `ci/run_gates.py` pick them ([ci/AGENTS.md](../ci/AGENTS.md)). A retained byte never comes from `gq-max`. |
 | IBM submission and collection | `$PYTHON` on the pinned stack: submission through `scripts/approved_run.sh`, collection through `live_run.py --collect RUN_DIR` (from `gororoba_quantum/`, same account value) | qiskit, runtime and Aer at the `requirements.txt` pins | The approval rules of [AGENTS.md](../AGENTS.md#qpu-time-and-calibration) apply. Runtime 0.51.0 requires pydantic 2.13 or newer, so an IQM client that pins pydantic below 2.13 never shares this interpreter. |
-| IQM case bytes | `~/venvs/iqm-pin` on the compute workstation (CPython 3.14) | the `requirements.txt` pins, with no IQM client | Approved case bytes build here and nowhere else. |
+| IQM case bytes | the runner image: `sh ci/runner_image.sh sh -c '"$PYTHON" scripts/CASE.py check DIR'` (CPython 3.14.7 on Ubuntu 26.04, glibc 2.43) | the `requirements.txt` pins, with no IQM client | New case bytes build here. A retained case replays in the environment that built it, and its `check` command decides which: on 2026-12-30 `a5-complex-kernel-garnet` and its replicate rebuild in this image and differ under glibc 2.44, `signed-kernel-probe` and `kernel-cancellation-probe` rebuild on the glibc 2.44 host and differ in this image, and `grover-line-ccz` and `grover-depth-sedenion-walsh` differ in both. |
 | IQM reads and submission | `iqm-python` of the iqm-resonance-stack package on the build host | iqm-client 36 on qiskit 2.1.2 | [iqm/README.md](notes/iqm/README.md) holds the procedure. A submission through iqm-client needs a transport hash to bind the approved bytes by digest. |
 | Quandela (Perceval, Belenos) | `$PYTHON`; `QD_PYTHON` only for the MCP server | perceval-quandela and exqalibur at the pins | [quandela/README.md](notes/quandela/README.md). |
 | Quantum Inspire | `QI_PYTHON`, the replay venv: a CPython 3.13 venv from [requirements-qi.txt](notes/quantum_inspire/requirements-qi.txt) (`~/venvs/qi-z127` on the compute workstation) | quantuminspire 4.1.0, qiskit-quantuminspire 0.18.5, qiskit 2.3.1 (the lock's lines 47 to 49) | The SDK declares Python below 3.14 ([setup.md](notes/quantum_inspire/setup.md#environment)); no 3.14 interpreter runs it. The build host's Arch package stack (`qi-stack-python`, also CPython 3.13) is a second stack with quantuminspire 4.2.0, qiskit-quantuminspire 0.18.6 and qiskit 2.3.0 ([quantum-inspire-family.md](notes/qiskit-packages/quantum-inspire-family.md)); neither stack stands in for the other. |
 | Computer algebra | Singular, msolve, Macaulay2 and Sage on the build host; python-flint in `$PYTHON` or `gq-max` | [computer-algebra.md](runbooks/computer-algebra.md) | Exact replays run in global orderings. Bertini 1.7 (serial and an OpenMPI 5 build) and Julia 1.13 with HomotopyContinuation 2.24.1 run on the compute workstation from its user prefix, which the infrastructure chart records. |
-| Hosted CI | a pinned venv that each runner restores or builds (CPython 3.14.7, [.github/actions/pins-venv/action.yml](../.github/actions/pins-venv/action.yml)) on the Ubuntu and macOS runners of `pr.yml` | the locked manifests below | Hosted checks admit a merge; no local interpreter substitutes. The container of [ci/AGENTS.md](../ci/AGENTS.md#on-demand-gates) serves only the image-bound replays of records that the runner-image ledger binds, and no workflow runs those. |
+| Hosted CI | a pinned venv that each runner restores or builds (CPython 3.14.7, [.github/actions/pins-venv/action.yml](../.github/actions/pins-venv/action.yml)) on the Ubuntu runners, x64 and arm64, of every workflow that calls it | the locked manifests below | Hosted checks admit a merge; no local interpreter substitutes. The container of [ci/AGENTS.md](../ci/AGENTS.md#on-demand-gates) serves the replays of records that the runner-image ledger binds and the build of IQM case bytes, and no workflow runs either. |
 
 A task class missing from the table runs on `$PYTHON`. Every interpreter starts with `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`.
 
@@ -23,7 +30,7 @@ environments, dependency manifests and interpreters across the repository.
 Versions live in the locked manifests and machine-audited inventories, never in
 prose:
 - [requirements.txt](../requirements.txt) (tested core runtime);
-- [ci/requirements-ci.txt](../ci/requirements-ci.txt) (gate tools and testing);
+- [ci/requirements-ci.txt](../ci/requirements-ci.txt) (gate tools and testing), the lock of [ci/requirements-ci.in](../ci/requirements-ci.in), which states a minimum version, or an exact one with its reason;
 - [ci/requirements-browser.txt](../ci/requirements-browser.txt) (browser validation of the measured explorer);
 - [ci/requirements-replay.txt](../ci/requirements-replay.txt) (historical Qiskit 2.5.2 replays);
 - [packaging/qiskit-aer-cuda/build-requirements.txt](../packaging/qiskit-aer-cuda/build-requirements.txt) (qiskit-aer CUDA wheel packaging);
@@ -40,6 +47,12 @@ computes the files that import each distribution from an AST scan of `gororoba_q
 `scripts/`, `ci/` and `kaggle_kernel/` at check time and fails an import root that the
 mapping does not cover, so a new distribution enters the register in the same change.
 
+Regeneration validates the same syntax trees it uses to build the mapping.
+A separate `--check` scans the live tracked sources again. Keep the tree
+stable during generation and check again after edits. The
+[transit and compiler measurements](runbooks/python-style-and-libraries.md#transit-and-compiler-measurements)
+map imports to individual operations and show when to select the
+[worker configuration](../packaging/qiskit-worker.conf).
 
 The manifest scan uses tracked `*requirements*.txt` files outside hidden
 directories. Two records stay outside that denominator.
@@ -62,10 +75,10 @@ platform boundaries:
    - Package management: Arch system packages (`pacman`, `paru` for AUR recipes) and the workspace's own
      recipes in gororoba-infrastructure `packaging/`, all linking the system OpenBLAS (`blas-openblas`) as
      BLAS and LAPACK. `/etc/makepkg.conf` builds with `-march=native -O3`, LTO and Rust `target-cpu=native`.
-   - Hardware acceleration: NVIDIA RTX 4070 Ti (SM 89), CUDA 13.4.3, cuQuantum 26.09.0.8
-     (libcustatevec.so.1 and libcutensornet.so.2), and cutensor 2.8.1.0.
-   - Locally compiled packages: `python-qiskit` (2.6.2), `python-qiskit-aer-cuda` (0.18.2-3 with cuStateVec support and unique provider names),
-     `python-samplomatic` (0.21.0), and `python-qiskit-ibm-runtime` (0.51.0); the library wiring
+   - Hardware acceleration: NVIDIA RTX 4070 Ti (SM 89), CUDA 13.5.1, cuQuantum 26.09.0.8
+     (libcustatevec.so.1 and libcutensornet.so.2), and cutensor 2.9.0.5.
+   - Locally compiled packages: `python-qiskit` (2.6.2), `python-qiskit-aer-cuda` (0.18.4-1 with cuStateVec support and unique provider names),
+     `python-samplomatic` (0.21.0), and `python-qiskit-ibm-runtime` (0.52.1); the library wiring
      is in [python-stack.md](notes/build_host/python-stack.md).
    - Computer algebra: System `sagemath` (10.10) for exact algebraic geometry and
      rotation-composite audits.
@@ -77,9 +90,9 @@ platform boundaries:
      register when a scanned tree imports it.
 
 2. **Hosted CI / Pull-Request Verification (`ci/`)**
-   - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu and macOS runners; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
+   - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu runners, x64 and arm64; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
    - Strictly locked dependencies from `requirements.txt` and `ci/requirements-ci.txt`.
-   - Tool pinning: `ci/pinned_tool.py` runs pinned `ruff==0.17.4` and `mypy==2.4.1` via uv.
+   - Tool pinning: `ci/pinned_tool.py` runs `ruff` and `mypy` at the versions [ci/requirements-ci.txt](../ci/requirements-ci.txt) locks: as modules of `$PYTHON` where it holds them, as in every hosted job, else through uv on a local run.
    - Browser checks: `ci/requirements-browser.txt` installs `playwright==1.64.0` for
      headless validation of rendered explorer artifacts.
 
@@ -176,7 +189,7 @@ The repository audit recognizes four operational statuses across all Python dist
 | `--replay-python` or `REPLAY_PYTHON` | gates marked `"runtime": "qiskit-2.5"`; with neither, the running interpreter serves when it holds every replay pin, and an unresolved runtime exits 127 | [ci/AGENTS.md](../ci/AGENTS.md) |
 | `${XDG_CACHE_HOME:-~/.cache}/gororoba-quantum/ci-py3.14.7` and `replay-py3.14.7` | `sh ci/pr_checks.sh` lanes and gates when `$PYTHON` differs from the pins (Arch's pytest-xdist reports a git `3.8.1.dev0` version, so the system interpreter never matches exactly); `sh ci/build_host_envs.sh` builds both from the pin files through CI's installer, and `XDG_CACHE_HOME` relocates them for a branch whose pins differ from main's | [ci/AGENTS.md](../ci/AGENTS.md) |
 | `~/venvs/gq-max` (CPython 3.14), compute workstation | the exploratory environment of "Defaults" | [gq-max.lock.txt](notes/gq-max.lock.txt) |
-| `~/venvs/iqm-pin` (CPython 3.14), compute workstation | IQM case bytes on the repository pins | [iqm/README.md](notes/iqm/README.md) |
+| the runner image, `sh ci/runner_image.sh` (CPython 3.14.7, Ubuntu 26.04) | new IQM case bytes on the repository pins | [iqm/README.md](notes/iqm/README.md) |
 | `QI_PYTHON` (Python 3.13) | Quantum Inspire SDK, qxelarator, cQASM, OpenSquirrel; locked by [requirements-qi.txt](notes/quantum_inspire/requirements-qi.txt) | [quantum_inspire/README.md](notes/quantum_inspire/README.md) |
 | `OQ_PYTHON` | Open Quantum SDK | [open_quantum/README.md](notes/open_quantum/README.md) |
 | `QD_PYTHON` | the Quandela MCP server; Perceval itself runs on `$PYTHON` | [quandela/README.md](notes/quandela/README.md) |
@@ -195,6 +208,21 @@ in [ci/gates.json](../ci/gates.json) spells out; most pass `-B -W error` and
 many also run under `-O`, so a check raises explicitly instead of using
 `assert`.
 
+
+## TESS execution profiles
+
+The [signed search measurements](evidence/tess-tglc-star-model/background-box-size/velocity/SIGNED.md)
+separate projection, frame reads and device scoring. Set the process
+limit before importing NumPy. Start with three workers for these
+three detector files and one OpenMP and OpenBLAS thread per worker.
+Keep the native SIMD and BLAS dispatch. Measure a serial control on
+the same files and compare the complete outputs. Use a single device
+owner for fused scoring. Its gathers and reductions do not call Qiskit.
+
+For the CCD 4 orbit fit, import the external REBOUND package before
+adding the repository module directory. A spawned process inherits
+the parent search path and can resolve the local `rebound.py` first.
+Check for `rebound.Simulation` in each worker before starting a fit.
 
 ## Inventory reconciliation
 
@@ -220,6 +248,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | --- | --- | --- |
 | [requirements.txt](../requirements.txt) | Primary runtime dependencies (Qiskit 2.6.2, Aer 0.18.2, runtime 0.51.0, FLINT, SymPy, SciPy, NumPy, astropy) | `sh ci/pr_checks.sh tests` |
 | [ci/requirements-ci.txt](../ci/requirements-ci.txt) | CI gate tools, testing plugins, Quandela adapters, CVXPY/Clarabel solvers, MCP | `sh ci/pr_checks.sh lint\|types\|tests` |
+| [ci/requirements-ci.in](../ci/requirements-ci.in) | The minimum version, or the exact one with its reason, of each line of the lock above | `"$PYTHON" ci/pins.py lock`, in the lint lane |
 | [notes/gq-max.lock.txt](notes/gq-max.lock.txt) | The exploratory `gq-max` environment, unpinned in use and frozen as a record of what it holds | none; no gate reads it |
 | [ci/requirements-browser.txt](../ci/requirements-browser.txt) | Headless Playwright browser automation for measured explorer verification | `scripts/validate_measured_explorer.py` |
 | [ci/requirements-replay.txt](../ci/requirements-replay.txt) | Pinned Qiskit 2.5.2 compiler stack for bit-for-bit historical replay | `ci/run_gates.py --replay-python` |
@@ -259,7 +288,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | Provider MCP servers | mcp | `scripts/*_mcp_server.py` | provider guides |
 | Kaggle control, browser checks | kaggle, kagglesdk, requests; playwright, selenium | kernel push and status; rendered-viewer and session checks | [kaggle/README.md](notes/kaggle/README.md), [ci/requirements-browser.txt](../ci/requirements-browser.txt) |
 | AWS service calls and local stand-ins | host AWS packages | a build-host client, a console script, or a local stand-in named in the package note | [python-packages.md](notes/aws/python-packages.md), [aws/README.md](notes/aws/README.md) |
-| Process pools | `gororoba_quantum/parallel.py` | every CPU-bound loop over independent items; dask and joblib stay unused | below |
+| Process pools | `gororoba_quantum/parallel.py` | every CPU-bound loop over independent items, except one recorded under the 100 ms floor of `ci/AGENTS.md`; dask and joblib stay unused | below |
 
 A gate that needs a library outside the pin files retains its output with
 `--out` and checks that output with the pinned stack, as core-489 does for
@@ -308,6 +337,12 @@ host, and the rules for cleaning them, are in
 
 
 ## Optimization ladder
+
+See [Kingston circuit archives and IBM imports](runbooks/python-style-and-libraries.md#kingston-circuit-archives-and-ibm-imports) for the measured per-module startup costs, the replay configuration and the byte comparison.
+
+The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and paired offline preparation timings. Source [the client configuration](../packaging/kingston-client.conf) before Python starts.
+
+[Template scans, count files and moving-source maps](runbooks/python-style-and-libraries.md#template-scans-count-files-and-moving-source-maps) covers repeated FFTs, image gathers, FITS files and slow archives, with the cases where a faster form changes the last bits.
 
 Climb in this order and stop at the first rung that meets the budget.
 
@@ -473,3 +508,155 @@ compute workstation without maturin, from a gororoba-open checkout:
 `DIR` is a directory outside every checkout, such as `~/opt/surreal_algebra_py/COMMIT` named by the gororoba-open
 commit it was built from. A script finds the module through `SURREAL_ALGEBRA_PY_DIR=DIR`. Without it, the cross-check
 prints a `skipped:` line and exits 77, and no hosted check imports it.
+
+## Trajectory replay and offline circuit construction
+
+Source [trajectory-support.conf](../packaging/trajectory-support.conf) in
+a replay subshell. The process pool owns the CPU budget. Three workers
+are the tested setting on a 32-CPU Linux allocation, subject to the
+affinity and quota limits in parallel.py. Start with one on a small or
+busy allocation. Pin each native pool to one before import. Two loaded
+OpenBLAS libraries each reported one thread. Keep the distribution
+mapping in the [library register](state/hypercomplex-libraries/libraries.md).
+The following register covers the measured code paths.
+
+| Surface | Imports and cost | Optimization and check |
+|---|---|---|
+| tess/trajectory_support.py | argparse, pathlib, json, sys, hashlib, itertools and functools handle input checks, product order, output and worker arguments. NumPy handles the dense arrays. | Precompute ordered contiguous bin slices once per site. Reject gaps. Compare bytes to Boolean gather even with masked pixels. |
+| Image reads | moving_plants loads Astropy FITS and WCS. phase_transfer excludes earlier patches. pixel_localization projects motions. position_transfer injects into calibrated frames. | Read 16 sites per batch. Preserve per-batch input digests. Changing the vector length can change inverse WCS stopping at the last few millionths of a pixel. |
+| Filter and fit | guarded_velocity, velocity_refinement and velocity_coverage supply comparators and flux. scipy.ndimage.correlate measures support. scipy.optimize.least_squares uses a six-column analytic derivative. | Map sites, support-matched control images and injections through parallel.ordered_map. Spawned workers have one inner slot. Each site reuses its images and calibration. Keep the array and solver precision. Central differences check every derivative. |
+| tests/test_tess_trajectory_support.py | json, itertools, collections and math recount the records. NumPy, SciPy and pytest check numerical fixtures. | Keep the independent reference formula and direct rank count. Avoid reading image files in these tests. |
+| background-box-size/velocity_mask.py and tests/test_tess_velocity_controls.py | csv and pathlib read 16-row tables. The test reuses pytest's patch fixture and Path. | Count reverse and forward blank alarms in one traversal. Positive flux has an undefined reverse rank. |
+| Offline Qiskit | QuantumCircuit and Parameter build a template. Statevector checks amplitudes outside the timed loop. | Bind numeric parameters for a fixed topology. Rebuild if topology or gate order changes. Keep this import outside the TESS workers. |
+
+On the pinned interpreter, a fresh process with NumPy already loaded
+reported 593 ms cumulative import time for tess.trajectory_support.
+Nested cumulative reads included 115 ms for scipy.ndimage, 65 ms for
+scipy.optimize, 72 ms for astropy.io.fits and 100 ms for astropy.wcs.
+Qiskit took 175 ms in a separate process. These times overlap within the
+import tree. Repeat with `-X importtime` after warming the file cache
+and again under representative load before choosing a pool size.
+
+During concurrent image work the six alternating rounds on one
+335-exposure patch took median 0.925 and 0.669 ms of CPU for gather
+and slice binning. Four whole records (transfer, repeat, population,
+blanks) reproduce byte for byte. Wall time on the 1,536-trial grid
+changed from 185 s with two workers to 128 s with three. Both load and
+implementation changed. This pair cannot isolate a scaling factor.
+
+The separate Qiskit probe takes median 2.82 ms CPU to build 64 circuits
+and 0.647 ms to bind the same angles. Template construction is outside
+the latter time. Each of eight qubits gets an RY rotation of the same
+angle followed by a CX to its cyclic successor. Angles are i/64 radians
+for i from 0 to 63. All 256 complex amplitudes per circuit agree at
+absolute tolerance 1e-13. This measures construction only. The probe
+uses neither a backend nor a random seed. No GPU timing enters the
+comparison. On a new CPU or notebook, record cold import, warm wall
+and process time, native pool counts, memory ceiling, simultaneous load
+and the byte comparison before adopting any setting.
+
+### Cross-sector scoring and profile calibration
+
+The [profile and control experiments](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md#what-costs-precision-at-fixed-detection)
+reuse the same process settings. NumPy 2.5.4, SciPy 1.18.1 and Astropy
+8.0.3 run on pinned CPython 3.14.7 on x86-64 Linux. The package
+register already covers their import roots.
+
+| Module | Cost and retained check |
+|---|---|
+| tess/blind_search.py | An absolute deviation often equals positive zero. NumPy partitions complete series including these zeros. Keep nanmedian for negative zero and irregular missingness. Test input bytes and output signs. |
+| blind_s19_ccd3_cross_score.py | Stamp widths need residual and variance alone. Call strip_background directly and skip the discarded SciPy correlations and clipped image. |
+| test_tess_blind_s19_ccd3_cross_score.py | Generate the same 20 seed values once. Map two groups through parallel.ordered_map. Pytest sets one inner slot. Check all 19 finite nulls per draw. Compare every rank with full classification and retain the separate injected-source test. |
+| tess/profile_transfer.py and tess/control_transfer.py | argparse, pathlib, hashlib and json check the archived inputs. NumPy handles exposure support. Reuse the geometry per patch and map patches in order. Refit only newly admitted paths in the omission test. |
+| tess/trajectory_support.py and test_tess_trajectory_support.py | A second Gaussian shares the six parameters. Check all Jacobian columns by finite differences and integrate the independent squared derivative on a grid. |
+
+A single cProfile trace of the first pure-noise trial on 5d7ff1bee
+attributes 10.37 s of 21.51 s to temporal medians. Five paired full
+trials alternate order using draw 2026-12-21T200802Z indices 5 and 6
+as in ScoreTest. All score fields and null array bytes match. Median
+CPU changes from 20.66 (20.20–29.74) to 17.23 (17.01–19.39) seconds,
+wall from 24.90 (20.48–34.34) to 21.08 (18.40–21.48). Concurrent
+load varies. The full rank audit retains stamp classification on all
+20 draws. It checks each rank against a separate inclusive count.
+
+For an optional circuit comparison use the worker settings file before
+import and keep QISKIT_PARALLEL false in the replay subshell. Qiskit
+2.6.2 reports serial execution for two requested processes. On the
+same 64 circuits, ten alternating warm batches give median CPU 0.515
+ms (0.504–4.139) for positional binding and 0.643 ms (0.549–1.451)
+for a parameter dictionary with flat_input enabled. All state vectors
+agree within 1e-13. Keep positional binding for that single parameter.
+This measures neither hardware nor a search acceleration.
+
+### Reproducing the accelerator coverage
+
+The 91 TESS files need a pinned Python environment plus optional
+packages. A child interpreter must resolve astronomy REBOUND before
+any local module of the same name. Put a directory containing only
+sitecustomize.py on PYTHONPATH. In that file append the directories
+of the optional distributions to sys.path after the pins, including
+SEP, REBOUND 4.6.0, ASSIST 1.2.3, PyTorch 2.16.0 with CUDA and Triton
+3.9.0. Use the same Python ABI. Compatible distribution packages
+can supply those directories without a system install. Verify their
+digests before extraction. Keep the package source tree off PYTHONPATH.
+
+For a WSL run set DRIVER_DIR to the directory containing libcuda.so.1,
+ASSEMBLER to the CUDA toolkit ptxas executable and CACHE to an empty
+private cache directory. Use a shell with an eight GiB memory cap.
+
+```sh
+set -eu
+PYTHON=${PYTHON:-python3}
+. ./packaging/trajectory-support.conf
+export PYTHONPATH="${OPTIONAL_BOOTSTRAP:?}"
+export TRITON_LIBCUDA_PATH="${DRIVER_DIR:?}" TRITON_PTXAS_PATH="${ASSEMBLER:?}"
+export TRITON_CACHE_DIR="${CACHE:?}" CUDA_VISIBLE_DEVICES=0 GOROROBA_GPU_GIB=2
+export PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1
+"$PYTHON" -W error -c 'import torch, triton, rebound, assist, sep
+if not torch.cuda.is_available():
+    raise SystemExit("CUDA unavailable")
+print(torch.cuda.get_device_name(), torch.__version__, triton.__version__)'
+"$PYTHON" -W error -m pytest -n 3 --dist loadfile -q --durations=12 tests/test_tess*.py
+```
+
+On a laptop RTX 4090 with CUDA 13.5 the seven device checks cover
+fused shell scoring, casting, partial sums, launch geometry and
+three window median cases. Without Triton all seven skip. Check
+the skip count and the device name before comparing runtimes.
+This suite checks numerical behavior. Its wall time includes CPU
+tests and gives no estimate of GPU speedup on a survey.
+
+### Exact transfer on retained TESS scores
+
+[The rank calculation](evidence/tess-tglc-star-model/survey-response/trajectory-support/RESULT.md#how-much-does-a-quiet-evaluation-batch-tell-us)
+uses standard-library integer arithmetic. In tess/control_transfer.py,
+math.comb counts label choices, fractions.Fraction preserves exact
+level boundaries, dataclasses keeps one immutable result and
+itertools.combinations visits each unordered footprint pair once.
+The trajectory support test enumerates labels independently with
+itertools and compares direct empirical distributions. It keeps the
+continuous reference separate from the tied-score detection rule.
+
+On x86-64 Linux with pinned Python 3.14.7 and trajectory-support.conf,
+five batches of ten warm replays take 3.43 to 3.44 ms per replay.
+Each replay checks the 183 retained training and 80 reserved locations,
+scans the 183 and 55 scores, and computes the two distributions and
+both zero-flag budgets at a 5% probability limit. Input decoding and
+imports precede timing. A single row of n+1 integer path counts serves
+the m by n scan. Its left and upper dependencies serialize updates.
+Keep the small calculation on one CPU thread. Measure again for larger
+batches as both the grid and the integer widths grow.
+
+A repeat under concurrent test load gives 3.62 to 3.64 ms. An untimed
+call counter confirms 34,453 disjointness checks per replay. The
+benchmark uses the spread, repeat and blank lists and the common control
+array from test_shared_background_control. Time five batches with
+timeit.repeat, number=10. Within each call rebuild the training set
+using disjoint_scores, run rank_scan once and run rank_transfer and
+zero_flag_budget for each of the two levels. Multiply each batch time
+in seconds by 100 to report milliseconds per replay.
+
+The separate exhaustive test dispatches 25 independent sample-size
+pairs through parallel.ordered_map. Each worker enumerates every label
+order at one pair of sizes. The returned counts must match C(m+n,m)
+in input order. The warm benchmark above excludes that test.

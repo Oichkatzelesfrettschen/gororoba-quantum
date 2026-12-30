@@ -87,7 +87,8 @@ def heterogeneity(halves: dict[tuple[str, str, str, int], list[int]]) -> dict[st
     return out
 
 
-def analyze_run(run_dir: Path, case_dir: Path = CASE_DIR) -> dict[str, Any]:
+def load_run(run_dir: Path, case_dir: Path) -> tuple[iqm_records.Run, dict[str, Any], str]:
+    """(run, prediction, compiled calibration set) of a completed Garnet run whose bytes are those of case_dir."""
     run = iqm_records.read_run(run_dir)
     if run.submission["qc"] != QC or run.submission["job"] != JOB:
         raise iqm_records.RecordError(
@@ -109,6 +110,11 @@ def analyze_run(run_dir: Path, case_dir: Path = CASE_DIR) -> dict[str, Any]:
     compiled = compilation["calibration_set_id"]
     if compiled != prediction["calibration_set"]:
         raise iqm_records.RecordError(f"{run_dir}: compiled against {compiled}, not {prediction['calibration_set']}")
+    return run, prediction, str(compiled)
+
+
+def analyze_run(run_dir: Path, case_dir: Path = CASE_DIR) -> dict[str, Any]:
+    run, prediction, compiled = load_run(run_dir, case_dir)
     counted = tally(run, prediction)
     result = decision.analyze(counts_of(counted["pooled"]))
     predicted_subtracted = {

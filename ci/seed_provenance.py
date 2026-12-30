@@ -8,7 +8,7 @@ integer literal in a seed position:
 - a keyword argument, a function parameter default, a dict entry or an
   assignment whose name is a seed name (``seed``, ``*_seed``, ``seed_*``,
   ``random_state``; a ``*seeds`` name assigned a tuple or list contributes each
-  element);
+  element, and a starred ``range(...)`` element each of its values when its bounds resolve);
 - the first argument of a generator constructor or seeding call
   (``default_rng``, ``seed``, ``Random``, ``RandomState``, ``SeedSequence``,
   ``PCG64``, ``MT19937``, ``Philox``, ``SFC64``);
@@ -18,6 +18,13 @@ integer literal in a seed position:
 - each value of a ``range(...)`` that a seed-named ``for`` or comprehension target iterates, or that ``map`` or
   ``ordered_map`` hands to a module function whose first parameter is a seed name, when every argument is an
   integer literal or a module-level name bound once to one; a bound read at run time stays outside the scan.
+
+A ``*seeds`` name assigned ``[CONSTANT + i for i in range(n)]``, bare or in ``tuple`` or ``list``, where CONSTANT is a
+module integer, takes a ``derived`` row in ci/reproduction_seeds.json: path, name, constant and records, each retained
+record with its count of circuits. The check requires a seed row for the constant, a ``base_seed`` equal to it in each
+record, and circuit i of the record to carry the constant plus i. The row accounts no literal; --check and
+--shrink both hold it to the records, and --shrink refuses a record that main does not retain. Other sums of a constant
+and an index stay outside the scan.
 
 Each literal is keyed by (file, seed name, value). ci/reproduction_seeds.json
 lists the keys that reproduce retained records, approved plans and known
@@ -42,7 +49,9 @@ the path to be a tracked file that holds the value as an integer token and
 names the record's file name; each (record, index) to appear once across
 allocations, runtime and reserved together; and the scan to detect none of a
 reserved row's values in its file, since a detectable literal belongs in
-allocations. --shrink also accepts a baseline row whose (file, name, value)
+allocations. The scan reads Python files alone, so a reserved row may name a
+record in another format (a Markdown results record, a JSON manifest) that
+holds the value as text. --shrink also accepts a baseline row whose (file, name, value)
 literal the base tree already holds in that file at the same or a higher count,
 because such a literal predates the change; a literal the base lacks stays
 refused.
@@ -95,7 +104,7 @@ PLAIN_SEED_FLAGS = frozenset(
         ("scripts/compare_submitted_circuits.py", "--seed"),
     }
 )
-# The shrink-only comparison reads the baseline main holds; pr.yml fetches this ref before the tests.
+# The shrink-only comparison reads the baseline main holds; the types job of pr.yml fetches this ref.
 BASE_REF = "origin/main"
 DRAW_NAME = qrng_seeds.DRAW_NAME
 # The bytes every DRAW_NAME and qrng_seeds.REF match contains.
@@ -115,6 +124,7 @@ SHARDS = 8
 
 Key = tuple[str, str, int]
 CONSTANT_ROW_FIELDS = frozenset({"path", "name", "constant", "start", "stop", "count"})
+DERIVED_ROW_FIELDS = frozenset({"path", "name", "constant", "records"})
 
 
 class SeedError(ValueError):
@@ -377,13 +387,128 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
                     yield name, value
                 elif seeds_name(name) and isinstance(node.value, ast.Tuple | ast.List):
                     for element in node.value.elts:
-                        if (value := integer(element)) is not None:
+                        if isinstance(element, ast.Starred):
+                            if (bounds := range_bounds(element.value, constants)) is not None:
+                                yield from ((name, value) for value in range(*bounds))
+                        elif (value := integer(element)) is not None:
                             yield name, value
                 elif seeds_name(name) and range_call(node.value) is not None:
                     # A range of seeds, bare or wrapped in tuple() or list(), generates values that no draw index
                     # names; each one is accounted as a literal.
                     if (bounds := range_bounds(node.value, constants)) is not None:
                         yield from ((name, value) for value in range(*bounds))
+
+
+def derived_lists(tree: ast.AST) -> list[tuple[str, str, int, int | None]]:
+    """(name, constant, value, bound) of each seeds-named assignment to a comprehension CONSTANT + i for i in range(n),
+    where CONSTANT is a module integer. The bound is n as a literal or a module integer, or None where n is read at run
+    time and the length of the list stands in the records alone."""
+    found: list[tuple[str, str, ast.expr]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
+            continue
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        names = [name for name in map(target_name, targets) if name and seeds_name(name)]
+        value: ast.expr = node.value
+        if isinstance(value, ast.Call) and target_name(value.func) in {"tuple", "list"} and len(value.args) == 1:
+            value = value.args[0]
+        for listed in [value] if names else []:
+            if not isinstance(listed, ast.ListComp | ast.GeneratorExp) or len(listed.generators) != 1:
+                continue
+            loop, sum_ = listed.generators[0], listed.elt
+            if not (isinstance(sum_, ast.BinOp) and isinstance(sum_.op, ast.Add) and not loop.ifs):
+                continue
+            if not isinstance(loop.iter, ast.Call) or len(loop.iter.args) != 1 or loop.iter.keywords:
+                continue
+            if not (isinstance(loop.iter.func, ast.Name) and loop.iter.func.id == "range"):
+                continue
+            sides = [side.id for side in (sum_.left, sum_.right) if isinstance(side, ast.Name)]
+            if isinstance(loop.target, ast.Name) and len(sides) == 2 and sides.count(loop.target.id) == 1:
+                sides.remove(loop.target.id)
+                found.extend((name, sides[0], loop.iter.args[0]) for name in names)
+    constants = module_integers(tree) if found else {}
+
+    def bound(expression: ast.expr) -> int | None:
+        if isinstance(expression, ast.Name):
+            return constants.get(expression.id)
+        return integer(expression)
+
+    return [(name, start, constants[start], bound(stop)) for name, start, stop in found if start in constants]
+
+
+def derived_problems(
+    found: dict[tuple[str, str, str], tuple[int, set[int]]],
+    rows: list[dict[str, Any]],
+    accounted: set[tuple[str, str, int]],
+    read: Callable[[str], str],
+) -> list[str]:
+    """Each derived list without a row, each row without a list or with other fields, a constant without a ledger row
+    of its own, each count that differs from a bound the source states, and each record whose circuit seeds are not the
+    constant plus the index of the circuit. found maps a list to the value of its constant and its stated bounds."""
+    problems, seen = [], set()
+    for row in rows:
+        if set(row) != DERIVED_ROW_FIELDS or not row["records"]:
+            problems.append(f"ci/reproduction_seeds.json: a derived row holds {sorted(row)} or no record")
+            continue
+        key = (row["path"], row["name"], row["constant"])
+        label = f"{key[0]}: {key[1]} from {key[2]}"
+        if key in seen or key not in found:
+            problems.append(f"{label}: the derived row stands twice or its list left the file")
+            continue
+        seen.add(key)
+        base, bounds = found[key]
+        if (key[0], key[2], base) not in accounted:
+            problems.append(f"{label}: no seed row accounts {key[2]} = {base}")
+        for record, count in sorted(row["records"].items()):
+            if bounds - {count}:
+                problems.append(f"{record}: the row counts {count} circuits, the source {sorted(bounds)}")
+                continue
+            data = json.loads(read(record))
+            seeds = [circuit["seed"] for circuit in data["circuits"]]
+            wanted = range(base, base + count) if type(count) is int and count > 0 else None
+            if wanted is None or [*map(repr, [data["base_seed"], *seeds])] != [*map(repr, [base, *wanted])]:
+                problems.append(
+                    f"{record}: the circuit seeds are not {count} values of {key[2]} = {base} plus the index"
+                )
+    named = {(row.get("path"), row.get("name"), row.get("constant")) for row in rows}
+    for path, name, constant in sorted(found.keys() - named):
+        problems.append(
+            f"{path}: {name} adds an index to {constant}; name its records in a derived row of "
+            "ci/reproduction_seeds.json"
+        )
+    return problems
+
+
+def derived_scan(relative: str) -> list[tuple[str, str, int, int | None]]:
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    # Each form holds both words, whatever its layout, so a file without one is spared its parse.
+    return derived_lists(ast.parse(text)) if "range" in text and "seeds" in text.lower() else []
+
+
+def retained_text(relative: str) -> str:
+    """The file of the tree, or its blob at HEAD where a sparse checkout leaves it out."""
+    path = ROOT / relative
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{relative}"], capture_output=True, check=False)
+    if shown.returncode != 0:
+        raise SeedError(f"{relative}: a derived row names it, and HEAD holds no such file")
+    return shown.stdout.decode("utf-8")
+
+
+def check_derived() -> None:
+    files = scanned_files()
+    listed = zip(files, parallel.ordered_map(derived_scan, files), strict=True)
+    found: dict[tuple[str, str, str], tuple[int, set[int]]] = {}
+    for path, items in listed:
+        for name, constant, value, bound in items:
+            found.setdefault((path, name, constant), (value, set()))[1].update(set() if bound is None else {bound})
+    allocations = retained_text(ALLOCATIONS.relative_to(ROOT).as_posix())
+    rows = [*load(BASELINE, "seeds"), *parse_rows(allocations, ALLOCATIONS, "allocations")]
+    accounted = {(row["path"], row["name"], row["value"]) for row in rows if {"path", "name", "value"} <= set(row)}
+    derived = load(BASELINE, "derived")
+    if problems := derived_problems(found, derived, accounted, retained_text):
+        raise SeedError("\n".join(problems))
 
 
 def shard_of(relative: str) -> int:
@@ -423,16 +548,19 @@ def tracked_files() -> frozenset[str]:
     return frozenset(path for path in listed.stdout.split("\0") if path)
 
 
-def scan(shard: int | None = None) -> tuple[Counter[Key], list[tuple[str, str]]]:
-    """Seed literal counts and bare seed flags over the code directories and the tracked docs probes, or over
-    one shard of their files."""
+def scanned_files() -> list[str]:
+    """The Python files of the code directories and the tracked docs probes."""
     tracked_docs = sorted(path for path in tracked_files() if path.startswith(f"{DOCS_DIR}/") and path.endswith(".py"))
-    paths = [
+    return [
         path.relative_to(ROOT).as_posix()
         for directory in CODE_DIRS
         for path in sorted((ROOT / directory).rglob("*.py"))
     ] + [path for path in tracked_docs if (ROOT / path).is_file()]
-    selected = [path for path in paths if shard is None or shard_of(path) == shard]
+
+
+def scan(shard: int | None = None) -> tuple[Counter[Key], list[tuple[str, str]]]:
+    """Seed literal counts and bare seed flags over the scanned files, or over one shard of them."""
+    selected = [path for path in scanned_files() if shard is None or shard_of(path) == shard]
     results = parallel.ordered_map(file_literals, selected)
     return Counter(key for keys, _ in results for key in keys), [flag for _, flags in results for flag in flags]
 
@@ -564,7 +692,9 @@ def file_scan(path: str) -> Scan:
     return ([], [], []) if text is None else (text_claims(text), *text_references(text))
 
 
-def manifest_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str], set[str]]:
+def manifest_scan(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]], set[str]]:
     """runtime_consumption and claimed_records of the root from one pass over its files."""
     paths = manifest_files(manifest_root)
     scans = parallel.ordered_map(file_scan, paths)
@@ -573,7 +703,9 @@ def manifest_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consum
 
 
 @functools.cache
-def tree_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str], set[str]]:
+def tree_scan(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]], set[str]]:
     """manifest_scan of the root, read once per process; callers treat the result as read-only. Every check of the
     tree reads the same retained files, several gigabytes: one pass took 20 to 42 s on the macOS arm64 runner and 2
     to 6 s on Linux arm64 (hypothesis: the macOS runner's page cache cannot hold the tree)."""
@@ -585,9 +717,11 @@ def tree_claims() -> set[str]:
     return set(tree_scan(MANIFEST_ROOT)[2])
 
 
-def runtime_consumption(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str]]:
+def runtime_consumption(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]]]:
     """(record, index) -> the (script, flag, experiment) keys of every retained qrng reference, and the
-    files that carry a qrng reference no seed_source entry under the root declares."""
+    references of each file that no seed_source entry under the root declares."""
     paths = manifest_files(manifest_root)
     return consumption(manifest_root, paths, parallel.ordered_map(file_references, paths))
 
@@ -596,7 +730,7 @@ def consumption(
     manifest_root: Path,
     paths: list[str],
     references: list[tuple[list[tuple[str, int]], list[tuple[str, int, Consumer]]]],
-) -> tuple[dict[tuple[str, int], set[Consumer]], list[str]]:
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]]]:
     """runtime_consumption from the per-file references of paths, in the order of paths."""
     consumed: dict[tuple[str, int], set[Consumer]] = {}
     mentions: dict[str, set[tuple[str, int]]] = {}
@@ -607,7 +741,7 @@ def consumption(
             consumed.setdefault((record_path, index), set()).add(consumer)
     # A replay command, a wrapper manifest (scripts/kaggle_run.py submission.json args) or a copy may repeat a
     # reference; a reference that no seed_source under the root declares is stray.
-    stray = [path for path, found in mentions.items() if found - set(consumed)]
+    stray = {path: rest for path, found in mentions.items() if (rest := found - set(consumed))}
     return consumed, stray
 
 
@@ -633,14 +767,23 @@ def ledger_consumers(row: dict[str, Any], problems: list[str]) -> set[Consumer]:
 
 def check_runtime(
     consumed: dict[tuple[str, int], set[Consumer]],
-    stray: list[str],
+    stray: dict[str, set[tuple[str, int]]],
     runtime: list[dict[str, Any]],
     allocations: list[dict[str, Any]],
     claimed: set[str],
     read_record: Callable[[str], dict[str, Any]],
 ) -> None:
-    """Every retained qrng reference has one consumer and one ledger row, and every ledger row one reference."""
-    problems = [f"{path}: a qrng reference outside a seed_source entry" for path in stray]
+    """Every retained qrng reference has one consumer and one ledger row, and every ledger row one reference.
+
+    A written case (case_meta.json) names every seed of its run, so it may also name an index that an allocation row
+    gives to a code literal.
+    """
+    literals_of_code = {(row["record"], row["index"]) for row in allocations if "name" in row}
+    problems = [
+        f"{path}: a qrng reference outside a seed_source entry"
+        for path, rest in stray.items()
+        if Path(path).name != "case_meta.json" or rest - literals_of_code
+    ]
     code = {(row["record"], row["index"]) for row in allocations}
     rows: dict[tuple[str, int], dict[str, Any]] = {}
     for row in runtime:
@@ -714,13 +857,19 @@ def check_reserved(
     read_record: Callable[[str], dict[str, Any]],
     files: dict[str, tuple[str, frozenset[int]]],
 ) -> None:
-    """Admit every reserved row. files maps each tracked path to its text and the values the scan detects in
-    it; an untracked path is absent."""
+    """Admit every runtime and reserved row, and refuse an index that two rows of the three sections take. files maps
+    each tracked path to its text and the values the scan detects in it; an untracked path is absent."""
     records: dict[str, dict[str, Any]] = {}
     owners: dict[tuple[str, int], str] = {}
     for section, rows in (("allocations", allocations), ("runtime", runtime)):
         for row in rows:
-            owners.setdefault((row["record"], row["index"]), section)
+            slot = (row["record"], row["index"])
+            label = f"{section} index {slot[1]} of {slot[0]}"
+            if section == "runtime":
+                admit_row(label, row, claimed, records, read_record)
+            if slot in owners:
+                raise SeedError(f"{label} is already taken in {owners[slot]}")
+            owners[slot] = section
     for row in reserved:
         key = (row["path"], row["value"])
         slot = (row["record"], row["index"])
@@ -741,12 +890,21 @@ def check_reserved(
             raise SeedError(f"reserved {key}: {row['path']} does not cite {Path(row['record']).name}")
 
 
+def reserved_values(path: str, text: str) -> frozenset[int]:
+    """The seed values the scan detects in one reserved row's file. scan() reads Python files alone, so detection
+    applies to .py files; any other record (Markdown, JSON) is read as text, and a literal it holds is one the scan
+    never counts."""
+    if not path.endswith(".py"):
+        return frozenset()
+    return frozenset(value for _, _, value in text_literals(path, text)[0])
+
+
 def reserved_file(path: str) -> tuple[str, tuple[str, frozenset[int]]] | None:
     """One tracked reserved row's file as (path, (text, detected values)), or None when it is absent on disk."""
     if not (ROOT / path).is_file():
         return None
     text = (ROOT / path).read_text(encoding="utf-8")
-    return path, (text, frozenset(value for _, _, value in text_literals(path, text)[0]))
+    return path, (text, reserved_values(path, text))
 
 
 def check_owned(
@@ -878,6 +1036,22 @@ def shrink_problems(
     return raised + moved
 
 
+def base_renames() -> dict[str, str]:
+    """Pre-move path to present path for every file the change moves since BASE_REF. The diff reads the working tree,
+    as the baseline and allocation reads do, and carries no pathspec, since a pathspec hides the deleted source from
+    the rename detector. A move that leaves a file at the old path is no rename here, and its rows are refused."""
+    named = subprocess.run(
+        ["git", "diff", "--name-status", "-z", "-M", "--diff-filter=R", BASE_REF],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if named.returncode != 0:
+        return {}
+    fields = named.stdout.split("\0")
+    return dict(zip(fields[1::3], fields[2::3], strict=False))
+
+
 def base_file_literals(path: str) -> Counter[Key]:
     """The seed literal counts of one file as BASE_REF holds it; empty when BASE_REF lacks the file."""
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{path}"], cwd=ROOT, capture_output=True, text=True)
@@ -895,6 +1069,18 @@ def base_allocated() -> Counter[Key]:
     return Counter(
         (row["path"], row["name"], row["value"]) for row in parse_rows(shown.stdout, relative, "allocations")
     )
+
+
+def moved_draw_problems(head: list[dict[str, Any]], moved: set[str], drawn: set[int]) -> list[str]:
+    """Rows of a moved file that list a value allocated on BASE_REF. The rename detector pairs files by similarity and
+    may give a moved consumer of a draw another deleted file's rows, so any drawn value is refused, kept or not."""
+    return [
+        f"ci/reproduction_seeds.json: {row['path']} {row['name']} lists {value}, a draw allocated on {BASE_REF}"
+        for row in head
+        if row["path"] in moved
+        for value in row_values(row)
+        if value in drawn
+    ]
 
 
 def unaccounted(literals: dict[str, Counter[Key]], allocated: Counter[Key]) -> dict[str, Counter[Key]]:
@@ -917,13 +1103,39 @@ def base_baseline() -> list[dict[str, Any]] | None:
     return parse_rows(shown.stdout, relative, "seeds")
 
 
+def grown_records(derived: list[dict[str, Any]]) -> list[str]:
+    """Each record of a derived row whose seeds BASE_REF does not retain in the same order, under its path there. A
+    derived row exempts the seeds of its records from an allocation, so it covers evidence that main holds alone."""
+    problems = []
+    past = {present: before for before, present in base_renames().items()} if derived else {}
+    for record, count in sorted(item for row in derived for item in row["records"].items()):
+        blob = f"{BASE_REF}:{past.get(record, record)}"
+        shown = subprocess.run(["git", "show", blob], cwd=ROOT, capture_output=True, text=True)
+        texts = [shown.stdout if shown.returncode == 0 else '{"circuits": []}', retained_text(record)]
+        held, stated = ([circuit["seed"] for circuit in json.loads(text)["circuits"]][:count] for text in texts)
+        if len(held) < count or held != stated:
+            problems.append(
+                f"{record}: {BASE_REF} does not retain the {count} seeds a derived row exempts; draw new seeds from a "
+                "QRNG source (docs/notes/qrng/README.md)"
+            )
+    return problems
+
+
 def check_shrink() -> int:
+    """A moved file keeps the baseline rows it had and gains none: its base rows are read under its present path, and
+    the exemption for literals that the base tree holds covers only files that did not move."""
     base = base_baseline()
     head = load(BASELINE, "seeds")
-    paths = [] if base is None else sorted({key[0] for key, _, _ in raised_rows(base, head)})
-    literals = dict(zip(paths, parallel.ordered_map(base_file_literals, paths), strict=True))
-    base_literals = unaccounted(literals, base_allocated() if paths else Counter())
-    problems = [] if base is None else shrink_problems(base, head, base_literals)
+    problems = grown_records(json.loads(BASELINE.read_text(encoding="utf-8")).get("derived", []))
+    if base is not None:
+        renames = base_renames()
+        base = [{**row, "path": renames.get(row["path"], row["path"])} for row in base]
+        paths = sorted({key[0] for key, _, _ in raised_rows(base, head)})
+        still = [path for path in paths if path not in renames and path not in renames.values()]
+        literals = dict(zip(still, parallel.ordered_map(base_file_literals, still), strict=True))
+        allocated = base_allocated() if paths or renames else Counter()
+        problems += shrink_problems(base, head, unaccounted(literals, allocated))
+        problems += moved_draw_problems(head, set(renames.values()), {value for _, _, value in allocated})
     if problems:
         raise SeedError("\n".join(problems))
     print(f"seed provenance: reproduction seeds only shrink against {BASE_REF}")
@@ -1196,16 +1408,18 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
     row = {"path": "p.py", "value": value, "record": record_path, "index": 2, "reason": "RNG alias"}
     text = f"# {name}\nrng = RNG({value})\n"
     files: dict[str, tuple[str, frozenset[int]]] = {"p.py": (text, frozenset())}
-    taken = {"record": record_path, "index": 2}
+    taken = {"record": record_path, "index": 2, "value": value}
+    slot = f"index 2 of {record_path}"
 
     def run(
         rows: list[dict[str, Any]],
         allocs: list[dict[str, Any]] | None = None,
         runtime: list[dict[str, Any]] | None = None,
         tracked: dict[str, tuple[str, frozenset[int]]] | None = None,
+        claimed: frozenset[str] = frozenset(),
     ) -> None:
         check_reserved(
-            rows, allocs or [], runtime or [], set(), lambda path: record, files if tracked is None else tracked
+            rows, allocs or [], runtime or [], set(claimed), lambda path: record, files if tracked is None else tracked
         )
 
     run([row])
@@ -1214,6 +1428,11 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
         "is not a tracked file": ([row], None, None, {}),
         "already taken in allocations": ([row], [taken], None, None),
         "already taken in runtime": ([row], None, [taken], None),
+        f"runtime {slot} is already taken in allocations": ([], [taken], [taken], None),
+        f"runtime {slot} is already taken in runtime": ([], None, [taken, dict(taken)], None),
+        f"allocations {slot} is already taken in allocations": ([], [taken, dict(taken)], None, None),
+        f"runtime {slot}: value": ([], None, [dict(taken, value=value + 1)], None),
+        f"runtime index 2 of ./{record_path}: record": ([], [taken], [dict(taken, record=f"./{record_path}")], None),
         "already taken in reserved": ([row, dict(row, path="q.py")], None, None, {**files, "q.py": files["p.py"]}),
         "the scan detects": ([row], None, None, {"p.py": (text, frozenset({value}))}),
         "holds no integer token": ([row], None, None, {"p.py": (f"# {name}\nrng = RNG({value}0)\n", frozenset())}),
@@ -1228,12 +1447,25 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
                 continue
             raise SystemExit(f"self-test: the {fragment!r} reserved mutation raised {error}") from None
         raise SystemExit(f"self-test: the {fragment!r} reserved mutation was admitted")
-    detected = frozenset(
-        value for _, _, value in text_literals("p.py", f"# {name}\nrng = np.random.default_rng({value})\n")[0]
-    )
+    try:
+        run([], None, [taken], None, frozenset({name}))
+    except SeedError as error:
+        if f"runtime {slot}: {record_path} belongs to" not in str(error):
+            raise SystemExit(f"self-test: a runtime row on an owned draw raised {error}") from None
+    else:
+        raise SystemExit("self-test: a runtime row on an owned draw was admitted")
+    detected = reserved_values("p.py", f"# {name}\nrng = np.random.default_rng({value})\n")
     if detected != {value}:
         raise SystemExit("self-test: the scan misses a default_rng literal that a reserved row would hide")
-    return len(refusals)
+    record_text = f"Seed: `qrng:{name}#2` (value {value}), passed on the command line.\n"
+    if reserved_values("r.md", record_text):
+        raise SystemExit("self-test: a Markdown record that names a seed yields detected literals")
+    run([dict(row, path="r.md")], None, None, {"r.md": (record_text, reserved_values("r.md", record_text))})
+    manifest_text = f'{{"seed": {value}, "draw": "{name}"}}\n'
+    if reserved_values("r.json", manifest_text):
+        raise SystemExit("self-test: a JSON manifest with a seed key yields detected literals")
+    run([dict(row, path="r.json")], None, None, {"r.json": (manifest_text, reserved_values("r.json", manifest_text))})
+    return len(refusals) + 1
 
 
 def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:
@@ -1252,33 +1484,37 @@ def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:
 
     def run(
         consumed: dict[tuple[str, int], set[Consumer]],
-        stray: list[str],
+        stray: dict[str, set[tuple[str, int]]],
         rows: list[dict[str, Any]],
         code: list[dict[str, Any]],
         claimed: set[str],
     ) -> None:
         check_runtime(consumed, stray, rows, code, claimed, lambda path: record)
 
-    run(consumed, [], [row], [], set())
+    run(consumed, {}, [row], [], set())
+    literal = {"path": "scripts/y.py", "name": "SEED", "value": record["values"][0], "record": record_path, "index": 0}
+    named = {(record_path, 0)}
+    run(consumed, {"results/a/case_meta.json": named}, [row], [literal], set())
     resubmitted = {(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}
-    run(resubmitted, [], [dict(row, resubmissions=["case-b"], envelope="docs/design/x.md")], [], set())
+    run(resubmitted, {}, [dict(row, resubmissions=["case-b"], envelope="docs/design/x.md")], [], set())
     refusals = {
-        "outside a seed_source": (consumed, ["results/x.json"], [row], [], set()),
-        "experiments": ({(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}, [], [row], [], set()),
-        "no runtime ledger row": (consumed, [], [], [], set()),
-        "is not index": (consumed, [], [dict(row, value=value + 1)], [], set()),
-        "also seeds a code literal": (consumed, [], [row], [{"record": record_path, "index": 1}], set()),
-        "belongs to a case": (consumed, [], [row], [], {Path(record_path).name}),
-        "no retained reference": ({}, [], [row], [], set()),
-        "another consumer": (consumed, [], [dict(row, experiment="case-b")], [], set()),
+        "outside a seed_source": (consumed, {"results/x.json": named}, [row], [literal], set()),
+        "case_meta.json: a qrng reference": (consumed, {"results/a/case_meta.json": named}, [row], [], set()),
+        "experiments": ({(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}, {}, [row], [], set()),
+        "no runtime ledger row": (consumed, {}, [], [], set()),
+        "is not index": (consumed, {}, [dict(row, value=value + 1)], [], set()),
+        "also seeds a code literal": (consumed, {}, [row], [{"record": record_path, "index": 1}], set()),
+        "belongs to a case": (consumed, {}, [row], [], {Path(record_path).name}),
+        "no retained reference": ({}, {}, [row], [], set()),
+        "another consumer": (consumed, {}, [dict(row, experiment="case-b")], [], set()),
         "without the envelope": (
             {(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}},
-            [],
+            {},
             [dict(row, resubmissions=["case-b"])],
             [],
             set(),
         ),
-        "repeats an experiment": (consumed, [], [dict(row, resubmissions=["case-a"], envelope="d.md")], [], set()),
+        "repeats an experiment": (consumed, {}, [dict(row, resubmissions=["case-a"], envelope="d.md")], [], set()),
     }
     for fragment, arguments in refusals.items():
         try:
@@ -1313,12 +1549,16 @@ def main() -> int:
     args = parser.parse_args()
     try:
         if args.shrink:
+            check_derived()
             return check_shrink()
         if args.runtime:
             return check_runtime_tree()
         if args.add_runtime:
             return add_runtime()
-        return self_test() if args.self_test else check_tree()
+        if args.self_test:
+            return self_test()
+        check_derived()
+        return check_tree()
     except SeedError as error:
         raise SystemExit(str(error)) from None
 

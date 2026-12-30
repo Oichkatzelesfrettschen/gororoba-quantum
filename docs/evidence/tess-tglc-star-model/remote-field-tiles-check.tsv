@@ -1,0 +1,7 @@
+sector	ccd	case	max_corner_error	passed
+12	2	retained	1	True
+12	2	moved_two_pixels	2	False
+66	2	retained	1	True
+66	2	moved_two_pixels	2	False
+104	3	retained	1	True
+104	3	moved_two_pixels	2	False

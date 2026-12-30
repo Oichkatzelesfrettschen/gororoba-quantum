@@ -1,0 +1,452 @@
+{
+  "track_sha256": "15fb33fb0bc1249ca3a59dbd1fd7fe5a865223bfce4ea5afffaf14ed374cb93f",
+  "sdss_source": "https://data.sdss.org/sas/dr17/eboss/photoObj/frames/301/5934/1/frame-{band}-005934-1-0177.fits.bz2",
+  "newfirm_source": "https://astroarchive.noirlab.edu/api/retrieve/{md5}/",
+  "scope": "Exploratory, fixed ZTF median. TAN projection ignores NEWFIRM TNX distortion and frame corrections.",
+  "method": "Radius 3 pixels, median sky at 5 to 8 pixels, at least half the annulus and full finite aperture.",
+  "controls": "7.2 arcsec east/north grid, -12 to 12. Scores use control median and 1.4826 MAD.",
+  "limits": "No quality masks or aperture correction. Raw NEWFIRM lacks flats and zero points. SDSS near edge.",
+  "interpretation": "Aperture noise only. Orbit uncertainty, edges and missing archives limit inference.",
+  "joint": {
+    "frames": 14,
+    "common_tracks": 74,
+    "max_home": 3.97336,
+    "controls_at_or_above": 4,
+    "upper_rank": null
+  },
+  "sdss_sky": {
+    "frames": 5,
+    "common_tracks": 316,
+    "max_home": 3.97336,
+    "controls_at_or_above": 6,
+    "upper_rank": 0.022082018927444796
+  },
+  "edge_test": "Post-read SDSS check, same column and 12 times -95 to 25 rows excluding zero. Annuli overlap.",
+  "sdss_edge": {
+    "frames": 5,
+    "common_tracks": 120,
+    "max_home": 4.15978,
+    "controls_at_or_above": 3,
+    "upper_rank": 0.03305785123966942
+  },
+  "frames": [
+    {
+      "image": "frame-r-005934-1-0177",
+      "file": "sdss-r.fits.bz2",
+      "sha256": "80ded6191bd88ff0a130ae7eda2c24509a0546dee56e4039edb3daee43e40af5",
+      "filter": "r",
+      "units": "nanomaggy",
+      "hdu": 0,
+      "xy_zero_based": [
+        5.1425,
+        1155.8509
+      ],
+      "sky_pixels": 103,
+      "valid_controls": 317,
+      "status": "nominal aperture",
+      "flux": 0.729355,
+      "control_median": -0.013535,
+      "control_sigma": 0.190376,
+      "score": 3.90224,
+      "at_or_above": 5,
+      "aperture_5sigma_mag": 22.5535,
+      "edge_score": 3.56047
+    },
+    {
+      "image": "frame-i-005934-1-0177",
+      "file": "sdss-i.fits.bz2",
+      "sha256": "20f660abc302120cecab72510334bd86bf482af34b5b4e49b4d8c627a462bf9c",
+      "filter": "i",
+      "units": "nanomaggy",
+      "hdu": 0,
+      "xy_zero_based": [
+        4.5751,
+        1158.6887
+      ],
+      "sky_pixels": 96,
+      "valid_controls": 316,
+      "status": "nominal aperture",
+      "flux": 1.080204,
+      "control_median": -0.013969,
+      "control_sigma": 0.275377,
+      "score": 3.97336,
+      "at_or_above": 6,
+      "aperture_5sigma_mag": 22.1528,
+      "edge_score": 4.15978
+    },
+    {
+      "image": "frame-u-005934-1-0177",
+      "file": "sdss-u.fits.bz2",
+      "sha256": "0db640d7f5f81b8b4316084f4d5f98e242626e85e03c6eb0163e630cc029bdde",
+      "filter": "u",
+      "units": "nanomaggy",
+      "hdu": 0,
+      "xy_zero_based": [
+        4.821,
+        1163.825
+      ],
+      "sky_pixels": 98,
+      "valid_controls": 317,
+      "status": "nominal aperture",
+      "flux": 0.57275,
+      "control_median": -0.018824,
+      "control_sigma": 0.258953,
+      "score": 2.28448,
+      "at_or_above": 8,
+      "aperture_5sigma_mag": 22.2195,
+      "edge_score": 2.21237
+    },
+    {
+      "image": "frame-z-005934-1-0177",
+      "file": "sdss-z.fits.bz2",
+      "sha256": "0b3536235cb13f6611ea88c4a185ee4c9df4e0434a661ecf956139761ae6d1b5",
+      "filter": "z",
+      "units": "nanomaggy",
+      "hdu": 0,
+      "xy_zero_based": [
+        6.1601,
+        1162.2903
+      ],
+      "sky_pixels": 116,
+      "valid_controls": 318,
+      "status": "nominal aperture",
+      "flux": 2.849579,
+      "control_median": 0.078768,
+      "control_sigma": 1.202845,
+      "score": 2.30355,
+      "at_or_above": 6,
+      "aperture_5sigma_mag": 20.5521,
+      "edge_score": 1.35338
+    },
+    {
+      "image": "frame-g-005934-1-0177",
+      "file": "sdss-g.fits.bz2",
+      "sha256": "a8d049a07ced66193496f4e47fdc19ce3f9ff19613f5c61503b0e24538098d1f",
+      "filter": "g",
+      "units": "nanomaggy",
+      "hdu": 0,
+      "xy_zero_based": [
+        7.3435,
+        1167.7553
+      ],
+      "sky_pixels": 123,
+      "valid_controls": 320,
+      "status": "nominal aperture",
+      "flux": 0.390875,
+      "control_median": 0.012912,
+      "control_sigma": 0.146883,
+      "score": 2.57323,
+      "at_or_above": 5,
+      "aperture_5sigma_mag": 22.8351,
+      "edge_score": 2.46025
+    },
+    {
+      "image": "kp1867110.fits.fz 9a4e810caab40f58a993fa2972f5c64b",
+      "file": "newfirm-9a4e810caab40f58a993fa2972f5c64b.fits",
+      "sha256": "e3d9dc84a42740bbce15508736b0f5a7ca22e45b1722dffd12d16d1d49c901c6",
+      "filter": "J",
+      "units": "raw ADU",
+      "hdu": 4,
+      "xy_zero_based": [
+        2046.905,
+        1847.4058
+      ],
+      "sky_pixels": 57,
+      "valid_controls": 276,
+      "status": "incomplete aperture or controls"
+    },
+    {
+      "image": "kp1867112.fits.fz 13e108197baecf5048c5b647cdd977bb",
+      "file": "newfirm-13e108197baecf5048c5b647cdd977bb.fits",
+      "sha256": "b6a84cea0696eec709d8174e0341c3b8ddea907a13897117a5f0531518ff7e3f",
+      "filter": "J",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867117.fits.fz 150ad4def38356aa4b3b384bec3e95fe",
+      "file": "newfirm-150ad4def38356aa4b3b384bec3e95fe.fits",
+      "sha256": "aaf0735612ab38041e101720c7bf614ae2fe0a9b71df34f1b93a7915263cbeef",
+      "filter": "J",
+      "units": "raw ADU",
+      "hdu": 4,
+      "xy_zero_based": [
+        1948.9669,
+        1894.6818
+      ],
+      "sky_pixels": 124,
+      "valid_controls": 377,
+      "status": "nominal aperture",
+      "flux": 71.5,
+      "control_median": -15.0,
+      "control_sigma": 277.2462,
+      "score": 0.312,
+      "at_or_above": 148,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867129.fits.fz 53b12a8a73fd880058433bf79927620e",
+      "file": "newfirm-53b12a8a73fd880058433bf79927620e.fits",
+      "sha256": "eb01e84efad35e0e30c3fa1b53935c6333ddcc6a4a976acc451a7d466b5f13d5",
+      "filter": "J",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867130.fits.fz 9c5649fb63f05847039f1da145726284",
+      "file": "newfirm-9c5649fb63f05847039f1da145726284.fits",
+      "sha256": "654c961923d478dad4894a5eb2d5a934307f4b3ce41ad354dc21e342390517e7",
+      "filter": "J",
+      "units": "raw ADU",
+      "hdu": 2,
+      "xy_zero_based": [
+        1949.4842,
+        250.5183
+      ],
+      "sky_pixels": 128,
+      "valid_controls": 449,
+      "status": "nominal aperture",
+      "flux": -187.0,
+      "control_median": -11.0,
+      "control_sigma": 259.455,
+      "score": -0.67834,
+      "at_or_above": 335,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867131.fits.fz 41e612fb33d6b1e621a541182fc243db",
+      "file": "newfirm-41e612fb33d6b1e621a541182fc243db.fits",
+      "sha256": "eaf267d67f728062ab1ae5616d52444f2c5b656c36c230f598349ac8207c5303",
+      "filter": "J",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867135.fits.fz 8a81644e3b103709aa1be8d8eacdf93a",
+      "file": "newfirm-8a81644e3b103709aa1be8d8eacdf93a.fits",
+      "sha256": "3da766006879a248b673605508ce1bc6fb59a6e2b606a74755af7cb999db58cf",
+      "filter": "J",
+      "units": "raw ADU",
+      "hdu": 2,
+      "xy_zero_based": [
+        1953.0786,
+        91.0996
+      ],
+      "sky_pixels": 125,
+      "valid_controls": 300,
+      "status": "nominal aperture",
+      "flux": 122.0,
+      "control_median": 29.0,
+      "control_sigma": 218.31285,
+      "score": 0.42599,
+      "at_or_above": 96,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867136.fits.fz a5e7a1d5ba53f14a2d2b9ed9e8621a8e",
+      "file": "newfirm-a5e7a1d5ba53f14a2d2b9ed9e8621a8e.fits",
+      "sha256": "47303aea64877b89969fddbd33d4db2726ce0dedef1096044bc25f66afbef321",
+      "filter": "J",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867157.fits.fz 274617dac4b62ba0cc0e404698515563",
+      "file": "newfirm-274617dac4b62ba0cc0e404698515563.fits",
+      "sha256": "91b8615a6d306fb768b38be930e91387a000af2a258e46fefed7f33d7bf22b18",
+      "filter": "H",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867159.fits.fz 94d761c5a8d0dd08d1540bd2f31dacb7",
+      "file": "newfirm-94d761c5a8d0dd08d1540bd2f31dacb7.fits",
+      "sha256": "9f452e240a1dca6f3b2bb50612b695b2d173e3cac47e12179c1ed44c0dfc9df2",
+      "filter": "H",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867163.fits.fz db3259d51d490a33f846b58c85b885e5",
+      "file": "newfirm-db3259d51d490a33f846b58c85b885e5.fits",
+      "sha256": "4ba972c676262896132f2432c2236008b861da165cbf189b9a529e1a4d83feb4",
+      "filter": "H",
+      "units": "raw ADU",
+      "hdu": 4,
+      "xy_zero_based": [
+        1951.5795,
+        1894.3692
+      ],
+      "sky_pixels": 123,
+      "valid_controls": 377,
+      "status": "nominal aperture",
+      "flux": -7245.0,
+      "control_median": 40.0,
+      "control_sigma": 710.1654,
+      "score": -10.25817,
+      "at_or_above": 356,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867173.fits.fz ce92a47334a576977ec7bfdde391d004",
+      "file": "newfirm-ce92a47334a576977ec7bfdde391d004.fits",
+      "sha256": "5d0987763681638c61c72a2096c12f2f3ab3caef3e724c98255e88fd0bbb3d7b",
+      "filter": "H",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867174.fits.fz 0013cd3cb61ecba02e62f27b28db590c",
+      "file": "newfirm.fits",
+      "sha256": "1d17867fa393239f71287034f42b441344f139ee1ef259886dc7e4b00b707b1b",
+      "filter": "H",
+      "units": "raw ADU",
+      "hdu": 2,
+      "xy_zero_based": [
+        1952.3825,
+        250.1456
+      ],
+      "sky_pixels": 121,
+      "valid_controls": 441,
+      "status": "nominal aperture",
+      "flux": -692.0,
+      "control_median": -12.0,
+      "control_sigma": 722.0262,
+      "score": -0.94179,
+      "at_or_above": 366,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867178.fits.fz 9dcfe37728cd46947e07ea75f820fa85",
+      "file": "newfirm-9dcfe37728cd46947e07ea75f820fa85.fits",
+      "sha256": "cae9b31feb7e2b693f3b0df61a7c7b284a4136071e1eb8f5741692469feff60d",
+      "filter": "H",
+      "units": "raw ADU",
+      "hdu": 2,
+      "xy_zero_based": [
+        1955.9881,
+        90.7252
+      ],
+      "sky_pixels": 124,
+      "valid_controls": 288,
+      "status": "nominal aperture",
+      "flux": -59.0,
+      "control_median": 30.0,
+      "control_sigma": 625.28655,
+      "score": -0.14233,
+      "at_or_above": 160,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867179.fits.fz 7234711cf1dec5c7d69eb791fa841181",
+      "file": "newfirm-7234711cf1dec5c7d69eb791fa841181.fits",
+      "sha256": "d2f0b28f79a1a449f4318cf342189f3ff1fd3495717650f7ad603a2aac7beac3",
+      "filter": "H",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867203.fits.fz d2f86feec1a981a9cb6785c83e8b55ff",
+      "file": "newfirm-d2f86feec1a981a9cb6785c83e8b55ff.fits",
+      "sha256": "dbc9a067766a9dfa82b40561966623e8fa8fda64ab454ae7e71ec62620a81e63",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867204.fits.fz 60cc4e19ca28cacc1b718961e590b0e0",
+      "file": "newfirm-60cc4e19ca28cacc1b718961e590b0e0.fits",
+      "sha256": "23842d2ff336ec474d9c422ffe170a9f8abf5866060c588d8c8842fef01a98a4",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867209.fits.fz 2ef655e56f8ca059b4b671da4cc9e449",
+      "file": "newfirm-2ef655e56f8ca059b4b671da4cc9e449.fits",
+      "sha256": "39bc46ae8d1afe84ea716a74ea799e8baee000a6c5fccaf501e300e778967d18",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "hdu": 4,
+      "xy_zero_based": [
+        1954.489,
+        1894.0185
+      ],
+      "sky_pixels": 120,
+      "valid_controls": 356,
+      "status": "nominal aperture",
+      "flux": -4648.0,
+      "control_median": 79.5,
+      "control_sigma": 515.2035,
+      "score": -9.17599,
+      "at_or_above": 355,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867218.fits.fz 17ab4ddc20bae72fd5d1f65cb352534d",
+      "file": "newfirm-17ab4ddc20bae72fd5d1f65cb352534d.fits",
+      "sha256": "246da9f8ebeeec0235ce90d1fe31fc66510f35838bdff90258f4c9fe2e8f4871",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867220.fits.fz ed61ad014049074a79ffa528fcff347c",
+      "file": "newfirm-ed61ad014049074a79ffa528fcff347c.fits",
+      "sha256": "934f6987ec1bf1fe6815334a40d2ce49314a0200670d81948498ad1b7aa946d6",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "hdu": 2,
+      "xy_zero_based": [
+        1955.0304,
+        249.8028
+      ],
+      "sky_pixels": 124,
+      "valid_controls": 424,
+      "status": "nominal aperture",
+      "flux": -307.0,
+      "control_median": -24.0,
+      "control_sigma": 679.7721,
+      "score": -0.41632,
+      "at_or_above": 282,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867221.fits.fz d2131cb1a5c7144e64090a48d6f657ee",
+      "file": "newfirm-d2131cb1a5c7144e64090a48d6f657ee.fits",
+      "sha256": "c038a0b9a45d4ed86019a3358f577f940d9f1c142b1b6ee4689c24ef04ac3d8d",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    },
+    {
+      "image": "kp1867225.fits.fz 2e8429170b0d43c47334efec90f13817",
+      "file": "newfirm-2e8429170b0d43c47334efec90f13817.fits",
+      "sha256": "f86f79ee35f03e9edf2e61b2c1eb3b6a754df7441326d3870476695d93e9fccf",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "hdu": 2,
+      "xy_zero_based": [
+        1958.6343,
+        90.3825
+      ],
+      "sky_pixels": 123,
+      "valid_controls": 288,
+      "status": "nominal aperture",
+      "flux": 1557.0,
+      "control_median": -21.5,
+      "control_sigma": 630.8463,
+      "score": 2.50219,
+      "at_or_above": 3,
+      "aperture_5sigma_mag": null
+    },
+    {
+      "image": "kp1867226.fits.fz 3c5f0829361ccea8de3a5a9e8e592bed",
+      "file": "newfirm-3c5f0829361ccea8de3a5a9e8e592bed.fits",
+      "sha256": "ec32375d634192c98f0688db8202e6cfd334744ab00beda00aac30a703552b62",
+      "filter": "Ks",
+      "units": "raw ADU",
+      "status": "outside nominal detector"
+    }
+  ]
+}

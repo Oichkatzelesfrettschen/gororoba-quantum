@@ -50,9 +50,9 @@ to 0.157) and leaves every click inside the cone. The simulated `global_perf` di
 in the off-cone jobs, so detection efficiency varies from entry to entry beyond the published figures. The
 `noise_dark` arm counts pulses as samples over the served `physical_perf` of the entry, the pulses the chip
 clocked for the observed samples, so that arm answers for the observed run.
-The job-16 row reads from the retained record. The "job16 replay a3eb02eb" and off-cone rows read from branch
-`qd-belenos-offcone-mechanisms-case`: their runs and `--write` outputs sit on that branch and in the pull
-request body, and no record in this pull request holds them.
+The job-16 row reads from the retained record. The "job16 replay a3eb02eb" and off-cone rows read from the runs under
+`results/quandela/cases/belenos_job16_replay` and `results/quandela/cases/belenos_offcone_mechanisms`, which landed with
+pull request 1038; their `--write` outputs are in no record.
 
 ## Native cross-checks
 
@@ -125,8 +125,7 @@ and `read_run` draw nothing (measured: Python and numpy generator states unchang
 
 ## Open items
 
-- The off-cone readings of branch `qd-belenos-offcone-mechanisms-case` enter a retained record when
-  that branch lands.
+- The off-cone readings of this note enter a retained record; the runs landed with pull request 1038.
 - A seeded Perceval `CircuitOptimizer` fit of the 4-mode block against `BlockFit` needs a QRNG draw
   and a ledger row; the tools here run only the first-guess form.
 - The `quandela-belenos` procedure of the `program-quantum-hardware` skill names these tools in its Perceval reference; it lives outside this repository, and

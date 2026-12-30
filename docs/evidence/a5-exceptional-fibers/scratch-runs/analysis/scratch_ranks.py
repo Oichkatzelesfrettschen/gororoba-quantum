@@ -45,7 +45,8 @@ def engine_names(evidence: str) -> dict[str, str]:
 
 def ledger_h(evidence: str) -> dict[tuple[str, str, int], tuple[int, str]]:
     table: dict[tuple[str, str, int], tuple[int, str]] = {}
-    with open(os.path.join(evidence, "ledger.tsv"), encoding="utf-8") as handle:
+    # The loop below keeps certified and proved rows, and the resolved file holds them all.
+    with open(os.path.join(evidence, "ledger_resolved.tsv"), encoding="utf-8") as handle:
         header = handle.readline().rstrip("\n").split("\t")
         for line in handle:
             row = dict(zip(header, line.rstrip("\n").split("\t"), strict=False))

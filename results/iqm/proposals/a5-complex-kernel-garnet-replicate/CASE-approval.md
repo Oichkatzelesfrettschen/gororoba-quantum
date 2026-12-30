@@ -86,7 +86,7 @@ null moved from +0.016 to -0.048, so the model accounts for neither reading. A s
 Split by halves of the job, the subtracted s124 reads 2.97 and 3.77 standard errors (grok). The s016-cplx half-to-half z is
 3.52, which is not one of the four controls.
 
-The byte check: `iqm_complex_kernel_replicate.py check` matches under ALIENWARE `~/venvs/iqm-pin` (qiskit 2.6.2, aer 0.18.2,
+The byte check: `iqm_complex_kernel_replicate.py check` matches under XXXXXXXXX `~/venvs/iqm-pin` (qiskit 2.6.2, aer 0.18.2,
 numpy 2.5.4), and so does the parent case's check under `~/venvs/gq-max`. Both reviewers saw s124-real-plus-00 differ under
 the build host's `ci-py3.14.7`, and the parent case fails there the same way. That host dependence belongs to the parent
 builder and is not new here.

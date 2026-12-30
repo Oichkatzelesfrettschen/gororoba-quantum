@@ -1,0 +1,7 @@
+Running as unit: a5-v17b-blocked-b8t1w.scope; invocation ID: 6ab965efc5734c70b6e1e87a88b8556d
+products built in 52.3 s: 17550 retained rows
+closure round 1: ranks [2766, 2726, 2754, 2755], frontier [12, 10, 10, 11]
+closure round 2: ranks [2772, 2729, 2757, 2757], frontier [6, 3, 3, 2]
+closure round 3: ranks [2772, 2729, 2757, 2757], frontier [0, 0, 0, 0]
+echelon insert seconds in the closure: 78.5
+a5-run exit 0

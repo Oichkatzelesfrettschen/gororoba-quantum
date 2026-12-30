@@ -1,0 +1,147 @@
+{
+ "schema": "belenos-seed-recurrence-v1",
+ "first": "2026-10-22T160023Z-qpu_belenos-bdsc_diagnostic-b1-j1",
+ "meshes": 16,
+ "meshes_per_state": {
+  "m": 4,
+  "mi": 4,
+  "p": 4,
+  "pi": 4
+ },
+ "share_sd_within_state": "0.0223",
+ "largest_binomial_error": "0.0026",
+ "later": {
+  "2026-10-23T081314Z-qpu_belenos-bdsc_diagnostic-b2-j2": {
+   "hom_percent": "75.5",
+   "transmittance_percent": "4.27",
+   "over_all_settings": {
+    "slope": "1.028",
+    "correlation": "0.987"
+   },
+   "within_state": {
+    "slope": "1.026",
+    "correlation": "0.987"
+   }
+  },
+  "2026-10-23T195000Z-qpu_belenos-bdsc_stationarity-b1-j1": {
+   "hom_percent": "87.2",
+   "transmittance_percent": "5.93",
+   "over_all_settings": {
+    "slope": "1.060",
+    "correlation": "0.988"
+   },
+   "within_state": {
+    "slope": "1.080",
+    "correlation": "0.987"
+   }
+  },
+  "2026-10-23T201808Z-qpu_belenos-bdsc_stationarity-b1-j1-repeat": {
+   "hom_percent": "86.7",
+   "transmittance_percent": "5.99",
+   "over_all_settings": {
+    "slope": "1.033",
+    "correlation": "0.993"
+   },
+   "within_state": {
+    "slope": "1.035",
+    "correlation": "0.992"
+   }
+  },
+  "2026-10-23T213450Z-qpu_belenos-bdsc_stationarity-b2-j2": {
+   "hom_percent": "86.7",
+   "transmittance_percent": "5.99",
+   "over_all_settings": {
+    "slope": "1.042",
+    "correlation": "0.990"
+   },
+   "within_state": {
+    "slope": "1.036",
+    "correlation": "0.989"
+   }
+  },
+  "2026-10-24T070006Z-qpu_belenos-bdsc_drift_series-t1": {
+   "hom_percent": "86.4",
+   "transmittance_percent": "5.84",
+   "over_all_settings": {
+    "slope": "0.990",
+    "correlation": "0.988"
+   },
+   "within_state": {
+    "slope": "0.977",
+    "correlation": "0.990"
+   }
+  },
+  "2026-10-24T090005Z-qpu_belenos-bdsc_drift_series-t2": {
+   "hom_percent": "87.4",
+   "transmittance_percent": "5.97",
+   "over_all_settings": {
+    "slope": "1.033",
+    "correlation": "0.995"
+   },
+   "within_state": {
+    "slope": "1.016",
+    "correlation": "0.995"
+   }
+  },
+  "2026-10-24T110005Z-qpu_belenos-bdsc_drift_series-t3": {
+   "hom_percent": "89.4",
+   "transmittance_percent": "5.78",
+   "over_all_settings": {
+    "slope": "1.047",
+    "correlation": "0.995"
+   },
+   "within_state": {
+    "slope": "1.051",
+    "correlation": "0.996"
+   }
+  },
+  "2026-10-24T130006Z-qpu_belenos-bdsc_drift_series-t4": {
+   "hom_percent": "88.9",
+   "transmittance_percent": "5.45",
+   "over_all_settings": {
+    "slope": "1.010",
+    "correlation": "0.991"
+   },
+   "within_state": {
+    "slope": "1.030",
+    "correlation": "0.992"
+   }
+  },
+  "2026-10-24T150006Z-qpu_belenos-bdsc_drift_series-t5": {
+   "hom_percent": "88.8",
+   "transmittance_percent": "5.50",
+   "over_all_settings": {
+    "slope": "0.986",
+    "correlation": "0.984"
+   },
+   "within_state": {
+    "slope": "1.013",
+    "correlation": "0.983"
+   }
+  },
+  "2026-10-24T170006Z-qpu_belenos-bdsc_drift_series-t6": {
+   "hom_percent": "89.6",
+   "transmittance_percent": "5.53",
+   "over_all_settings": {
+    "slope": "0.987",
+    "correlation": "0.975"
+   },
+   "within_state": {
+    "slope": "1.022",
+    "correlation": "0.975"
+   }
+  },
+  "2026-10-24T190006Z-qpu_belenos-bdsc_drift_series-t7": {
+   "hom_percent": "90.3",
+   "transmittance_percent": "5.49",
+   "over_all_settings": {
+    "slope": "0.960",
+    "correlation": "0.987"
+   },
+   "within_state": {
+    "slope": "0.995",
+    "correlation": "0.993"
+   }
+  }
+ }
+}
