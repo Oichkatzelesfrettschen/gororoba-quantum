@@ -85,11 +85,16 @@ def test_bright_control_leaves_the_dip_and_periodogram_maxima() -> None:
 def test_periodogram_keeps_a_5_day_signal_that_the_running_median_follows() -> None:
     script = _script()
     t, flux = _cutout(16.0, 30.0)
-    flux += np.sin(2 * np.pi * t / 5)[:, None, None] * _source(5, 5, 10.0)
+    wave = np.sin(2 * np.pi * t / 5)
+    flux += wave[:, None, None] * _source(5, 5, 10.0)
+    # The 26 h running median of the 2 h bins follows the sinusoid; the periodogram reads the bins ahead of it.
+    tb, vb = script.bin_series(t, wave)
+    survives = np.std(vb - script.time_median(tb, vb, 13 / 24)) / np.std(vb)
+    _require(0.08 < survives < 0.12, {"rms ratio": survives})
     row = script.measure_cube(t, flux, 5.0, 5.0)
-    _require(abs(row["ls_period_d"] - 5) < 0.2, row)
-    _require(row["ls_power"] > 0.9, row)
-    _require(row["ls_power"] > row["control_ls_power_max"], row)
+    _require(abs(row["ls_period_d"] - 5) < 0.1, row)
+    _require(row["ls_power"] > 0.92, row)
+    _require(row["control_ls_power_max"] < 0.1, row)
 
 
 def test_flare_on_a_control_cadence_reads_as_shared() -> None:

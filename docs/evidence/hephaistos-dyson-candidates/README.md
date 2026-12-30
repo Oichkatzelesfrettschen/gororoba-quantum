@@ -55,7 +55,8 @@ the threshold and negative when more than half of the chance offsets are larger.
 | W3 | 5.42 to 12.87 |
 | W4 | 8.54 to 12.00 |
 
-A W3 centroid shifted by a full 1 arcsec scores between -1.76 and -0.84 sigma. [I] The W3/W4 test cannot flag the
+A W3 centroid shifted by a full 1 arcsec scores between -1.76 and -0.84 sigma. Every W3 and W4 scale exceeds
+0.85 arcsec, so such a shift scores below zero in both bands and passes any positive threshold. [I] The W3/W4 test cannot flag the
 ~1 arcsec blends that JWST found behind D and E: D and E passed it as weak, as F and I do. A red galaxy faint in
 W1/W2 leaves the sensitive bands untouched. The weak class of F and I is therefore no evidence against a
 background galaxy within a few arcsec.
@@ -90,7 +91,8 @@ plane fit):
   and under a false-alarm probability of 1e-3. The peaks of I sectors 8 (0.093 against 0.079) and 46 (0.171 against 0.156) are above every
   eligible control; both sit at the 13 d edge. Sector 46's (false-alarm probability 1.9e-9) is excluded by the 12.5 d
   cutoff alone. Sector 8's has a false-alarm probability of 1.5e-2, and its flank stays above the control maximum down
-  to 12.35 d (0.083 against 0.079, false-alarm probability 0.048).
+  to 12.35 d (0.083 against 0.079, false-alarm probability 0.048), where the false-alarm criterion alone excludes it.
+  The highest power below 12.5 d meets the criterion in no sector.
 - Dips: the deepest 6 h target excursion is deeper, in its own sigma, than that of every eligible control in F
   sector 98 (-82.9 against -74.7), I sector 8 (-4.7 against -3.3) and I sector 46 (-164.5 against -101.1).
 - Limits, where the target stays inside its controls: a 6 h dip deeper than the worst control excursion is absent
@@ -110,9 +112,9 @@ per pixel against a sector median of 187. Over the eleven cadences to TJD 2539.2
 64 moving pairs of sector 72 lie at TJD 3271.524-3271.670, during the crossing. Its statement on periodogram
 peaks omitted I sector 8, 0.064 against a control maximum of 0.062 at a false-alarm probability of 0.35.
 
-Against the first pass, the second pass's sky model, windows and control cut lower the 6 h dip limit in nine of twelve
-sectors, raise it in F sector 5 (16 to 20 percent) and I sector 35 (2.6 to 7.0 percent), and leave I sector 46 without
-one (first pass 396 percent).
+Against the first pass, the second pass's sky model, windows and control cut lower the 6 h dip limit in seven sectors
+and raise it in F sector 5 (16 to 20 percent) and I sector 35 (2.6 to 7.0 percent). F sector 98 and I sectors 8 and 46,
+where the target dips below its controls, support no limit.
 
 [I] Between 0.1 and 13 d, TESS shows no rotation period of F or I that meets the periodogram criterion below. A period
 beyond 13 d is outside the search. It does not support the wider reading of no flare
@@ -166,7 +168,7 @@ The following reading is exploratory: it was made after the run and changes no t
   The plane-subtracted target stays below zero during the flare pair, and the two controls in the target's column
   fall by 172 and 184 e/s in the dip window. [I] Scattered light that a plane does not fit explains both.
 - I sector 46, TJD 2566.30: the excursion is 58 e/s on a star of 33 e/s, so it is not a dimming of the star. The sky
-  is 1110 e/s per pixel against a 99th percentile of 950.
+  is 1106 e/s per pixel against a 99th percentile of 950.
 - I sector 8, TJD 1535.13: 1.8 e/s, 3.9 percent of the star, under an ordinary sky 0.1 d from the edge of a data
   segment, against three controls. It stays unexplained. An occultation reading needs the same dip in a pixel-level
   model of the star that leaves the sky around it flat.
