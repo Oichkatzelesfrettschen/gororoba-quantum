@@ -56,9 +56,9 @@ speed ([record](../PREDICTIONS-moving-bodies.md)).
 - **The miss is an ordinary one.** Of 19,591 pairs of planted faint bodies the linker refuses 0.16, and 0.07 have a
   chi-square as large as the 7.59 of 2003 UP292. That count uses the errors of motion alone and was added after the
   record, at the wish of a reader.
-- **The two score surfaces see the pair better than the two motions do.** The loss is what the two squared scores
-  together drop from their peaks to the best orbit through both places. One planted pair in five loses as much as 2003
-  UP292, and its best orbit lies at 27.5 au, against 27.9 at JPL.
+- **On the two score surfaces it is more ordinary still.** The loss is what the two squared scores together drop from
+  their peaks to the best orbit through both places. One planted pair in five loses as much as 2003 UP292, and its
+  best orbit lies at 27.5 au, against 27.9 at JPL.
 - **That a linker on the surfaces would keep more bodies is an inference.** It is not built, and how many chance pairs
   it would let in is not measured.
 - **An error of 2.8 arcsec a day is rare in sector 19,** 0.007 at score 5.5 to 6.5, and less so in sector 45, 0.065,
