@@ -244,6 +244,17 @@ def test_a_failing_gate_leaves_its_whole_output_in_the_file_it_names(root: Path,
         raise AssertionError(f"{log.parent} holds {sorted(path.name for path in log.parent.iterdir())}")
 
 
+def test_output_outside_utf8_stays_readable_and_keeps_the_exit_status(root: Path, tmp_path: Path) -> None:
+    manifest(root, [{"name": "binary", "cwd": ".", "cmd": "printf 'before\\377\\376after\\n'; exit 2"}])
+    logs = tmp_path / "logs"
+    with runner(root) as output:
+        status = run_gates.main(["--logs", str(logs)])
+    if status != 1 or "=== binary exit 2 in ." not in output.getvalue():
+        raise AssertionError(f"the gate lost its exit status (status {status}):\n{output.getvalue()}")
+    if (logs / "binary.log").read_text(encoding="utf-8") != "before\\xff\\xfeafter\n":
+        raise AssertionError((logs / "binary.log").read_bytes())
+
+
 def test_gates_selects_by_name(root: Path) -> None:
     # --gates keeps the named gates and ignores a name the tree lacks.
     manifest(root, LISTED + QI)

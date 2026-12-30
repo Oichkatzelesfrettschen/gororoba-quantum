@@ -175,7 +175,8 @@ def _run(gate: dict[str, Any], environment: dict[str, str], root: Path) -> tuple
                 env=environment,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                text=True,
+                encoding="utf-8",
+                errors="backslashreplace",
                 check=False,
             )
             resources = json.loads(resource_file.read_text())
