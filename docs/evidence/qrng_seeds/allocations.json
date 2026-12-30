@@ -5335,6 +5335,76 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 510,
    "reason": "random points of the A_6 cofactor check"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 46013,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 500,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 20675,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 501,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 39179,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 502,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 54509,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 503,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 15025,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 504,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 5585,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 505,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 61087,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 506,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 4602,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 507,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 12172,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 508,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/censored-ranking.md",
+   "value": 5426,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 509,
+   "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
   }
  ],
  "owned": [
