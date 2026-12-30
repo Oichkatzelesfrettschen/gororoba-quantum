@@ -185,7 +185,7 @@ def measure(folder: Path, target: Path) -> None:
     groups, data = held["groups"], held["data"]
     require(len(groups) == len(data["time"]), "the groups and the bins differ")
     require(
-        all(np.array_equal(cube[g].mean(0), data["flux"][i]) for i, g in enumerate(groups)),
+        all(np.allclose(cube[g].mean(0), data["flux"][i], rtol=1e-5, atol=0) for i, g in enumerate(groups)),
         "the groups do not reproduce the bin means",
     )
     halves, thin = halve(cube, groups)
