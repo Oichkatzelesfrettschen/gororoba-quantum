@@ -58,6 +58,7 @@ counts, 4096 admissions and the rank order, with largest differences of
 times the code before the repair. The load average was above 30, so the
 rerun's times do not replace them; its prefix median stayed below its sparse
 median.
+
 ## Derivation and boundaries
 
 For flux y, binary in-transit vector h, nuisance design X and diagonal
