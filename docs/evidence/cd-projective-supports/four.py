@@ -16,6 +16,8 @@ def groups(n, dependent):
     s = np.array([[cd_sign(n, i, j) for j in range(n)] for i in range(n)], dtype=np.int8)
     supports = np.array(list(combinations(range(n), 4)), dtype=np.uint8)
     supports = supports[(np.bitwise_xor.reduce(supports, axis=1) == 0) == dependent]
+    if not len(supports):
+        raise ValueError(f"dimension {n} has no support of this kind")
     steps = [1, 2, 3 if dependent else 4]
     size = 4 if dependent else 8
     blocks = []

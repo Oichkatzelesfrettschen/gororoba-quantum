@@ -111,33 +111,38 @@ The [control](control.py) enumerates full 16D matrices without sign
 reduction or block grouping: all 14,560 points over F3 and the 8,960
 points on dependent supports over F5. It compares each stratum separately,
 takes its signs from its own Cayley-Dickson doubling and uses its own
-elimination. It imports neither cd_core nor the replays.
+elimination. It imports neither cd_core nor the replays. The pair and
+triple table has no such independent control.
 The four-coordinate replay compares full matrices on the first, middle and
 last sorted block patterns of both sizes per dimension, with coefficients
-(1,1,1,2) at p=3 and (1,1,2,3) at larger primes. These comparisons share
-cd_core and the replay elimination. The histograms are computed examples,
+(1,1,1,2) at p=3 and (1,1,2,3) at larger primes. Both sides use cd_core.
+The full matrices take the scalar elimination of the pair replay, and
+the blocks take their own batched one. The histograms are computed examples,
 with no inference to larger supports.
 
 ## Open questions
 
 Over F3 every exact support-three point is singular: x times its conjugate
 is the norm 1+1+1 = 0, and the conjugate is nonzero. That argument gives
-nullity at least one, and the computed F3 rows show at least four. At
+nullity at least one, and the computed F3 rows show at least four in
+dimensions 16, 32 and 64. Dimension 4 has nullity two there. At
 dimension 16 and p in {19, 23, 31}, every nullity on supports of two and
 three coordinates and on dependent supports of four is divisible by four,
-and so even. From the repository root:
+and so even. The same holds at dimension 8 for p in {3, 7, 11, 19, 23, 31}.
+From the repository root:
 
 ```sh
 d=docs/evidence/cd-projective-supports
 PYTHONPATH="gororoba_quantum:$d" python -c '
 from replay import run; from four import run as four
-for line in run(16, 2, (19, 23, 31)) + run(16, 3, (19, 23, 31)) + four(16, True, (19, 23, 31)): print(line)
+for n, primes in ((8, (3, 7, 11, 19, 23, 31)), (16, (19, 23, 31))):
+    for line in run(n, 2, primes) + run(n, 3, primes) + four(n, True, primes): print(line)
 '
 ```
 
 The hypothesis is that block size at most four and p = 3 mod 4 force
-nullity divisible by four in dimension 16 and above. One nonzero-coefficient
-support with another left nullity falsifies it. A second hypothesis is that
+nullity divisible by four in dimension 8 and above. One support with nonzero
+coefficients and a left nullity that four does not divide falsifies it. A second hypothesis is that
 left nullity over an odd prime field is even in dimension four and above,
 although single blocks take odd nullities. One element with an odd left
 nullity falsifies it.
