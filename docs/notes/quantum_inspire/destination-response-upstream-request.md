@@ -35,7 +35,7 @@ The measured route failure does not establish whether QI retains the requested d
 The [post-acquisition connectivity receipt](../../evidence/tuna-projector-geometry/destination-one-calibration-connectivity.json)
 records another failed MCP query for the public Tuna readout-error panel. Grafana's request to
 `https://prometheus.qi2.qutech.support/api/v1/query` failed while dialing TCP address
-`131.180.205.138:443`. A direct local read-only probe resolved the same address and timed out after
+`address-withheld:443`. A direct local read-only probe resolved the same address and timed out after
 5.004992 seconds, with an HTTP status of `000` and zero recorded connection time.
 
 The failure precedes HTTP and therefore precedes transmission of a Mozilla or other HTTP User-Agent.

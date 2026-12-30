@@ -51,11 +51,18 @@ at c = 1.345 has 95 percent efficiency, which raises its standard error by sqrt(
 alone explains under 3 of the 16 percent. A tested and refuted hypothesis: a bright source clips its own bins. The
 fraction of bins with |x| > c on the forward track is 0.207 in sector 104 against an offset median of 0.226 (90th
 percentile 0.262), and 0.122, 0.224 and 0.246 in sectors 12, 39 and 66 against offset medians of 0.244, 0.238 and
-0.236 (`gls_forced_recovery.py clipfrac` on the retained `gls.npz`). The loss
-therefore sits in the calibration step: sector 104's IVW offset scatter (4.63) shrinks under Huber by a smaller
-factor (to 2.56) than its forward S/N does. Which bins drive that remains open; the next check is the per-bin share
-of the forward S/N under each estimator. The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs and sector 12), and
-loses up to 16 percent where they are not. A per-field choice between the estimators would need its own prediction,
+0.236 (`gls_forced_recovery.py clipfrac` on the retained `gls.npz`). [The two parts of
+the score](gls-robust/score-split.tsv) (`gls-robust/score_split.py`), in one flux unit for both estimates, are 0.620 for
+the signal and 1.361 for the scatter; their product is the whole ratio, 0.844, and as changes they do not add up (-0.380
+and +0.361 against -0.156). In sectors 12, 39 and 66 the signal keeps 0.97 to 1.06 and the scatter alone gains. The
+signal part of sector 104 is no loss of source flux: the last bin before the orbit gap holds 0.357 of the weighted sum
+of the plain estimate and raises it ([bin order](bin-order-results.md)). Without that bin the signal part is 0.948 and the scatter part falls
+to 0.982, so the ratio is 0.931 in this unit (15.92 against 17.10); the published kind of score, on the S/N, turns to
+13.99 for Huber against 13.46. The bin accounts for the whole loss on the S/N and for just over half of it in flux. The
+two kinds also differ elsewhere: 1.306 and 1.474 here in sectors 39 and 66, against 1.461 and 1.587 published.
+The claim that survives is narrower: Huber dominates where the per-bin residuals are heavy-tailed (all eight spent runs
+and sector 12), and reads 16 percent lower in sector 104, where one bin of the source's own track lifts the plain score.
+A per-field choice between the estimators would need its own prediction,
 since selecting the larger score after the fact inflates it.
 
 Evidence class: measured on retained inputs; the held-out sectors were run after the prediction.

@@ -1,0 +1,41 @@
+{
+ "SD-1a": "fails",
+ "SD-1b": "fails",
+ "biased_far": [
+  "ed138-66-gls bin 60"
+ ],
+ "biased_near": [
+  "ed138-12-gls bin 61",
+  "ed138-12-gls bin 69"
+ ],
+ "known_before": {
+  "tno2-19-gls bin 84": [
+   -0.03,
+   39.59
+  ],
+  "tno2-59-gls bin 85": [
+   -12.71,
+   5.147
+  ],
+  "tno2-73-gls bin 86": [
+   0.19,
+   29.98
+  ]
+ },
+ "least_distance": {
+  "ed138-104-gls bin 88": 0.07967,
+  "ed138-12-gls bin 61": 5.239,
+  "ed138-12-gls bin 69": 2.006,
+  "ed138-39-gls bin 74": 36.35,
+  "ed138-66-gls bin 60": 23.63,
+  "tno2-19-gls bin 84": 39.59,
+  "tno2-59-gls bin 85": 5.147,
+  "tno2-73-gls bin 86": 29.98
+ },
+ "plain_far": [
+  "ed138-39-gls bin 74"
+ ],
+ "plain_near": [
+  "ed138-104-gls bin 88"
+ ]
+}

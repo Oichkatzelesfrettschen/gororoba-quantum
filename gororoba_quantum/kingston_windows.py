@@ -11,6 +11,7 @@ WINDOWS = 8
 WIDTH = 142
 SHOTS = 512
 LIMIT = 10
+MIN_WIDTH = 2.60
 CAP = 80
 RESERVE = 60
 DELAY = 0.00002
@@ -97,7 +98,7 @@ def window(
     require((finished - instant(calibration)).total_seconds() <= 7200, "expired calibration")
     require(billed <= math.ceil((finished - running).total_seconds()), "inconsistent charge")
     width = (stop - start).total_seconds()
-    require(2.60 <= width <= LIMIT, "window width")
+    require(MIN_WIDTH <= width <= LIMIT, "window width")
     return {
         "finished": finished.isoformat(),
         "midpoint": (start + (stop - start) / 2).isoformat(),

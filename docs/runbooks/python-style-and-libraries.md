@@ -359,9 +359,71 @@ for kind in pool single single pool pool single single pool pool single; do
 done
 ```
 
+## Template scans, count files and moving-source maps
+
+Three evidence programs share this advice: the quasar scan
+([spectra layers](../evidence/spectra-layers/README.md)), the X-ray count reader
+([record types](../evidence/spectra-record-types/README.md)) and the source-free maps of
+[po175_map_null.py](../evidence/tess-tglc-star-model/po175_map_null.py). Each change keeps every output byte.
+
+| Work | Before | After | Same bytes on | Change |
+|---|---:|---:|---|---|
+| `spectra/redshift.py` `scan`, 33 templates, CPU s a file | 0.243 | 0.126 | 792 scans of 24 files | each distinct input is transformed once: 18 forward transforms, not 42 |
+| one map of 1,681 track offsets, ms | 27.1 | 7.7 | a synthetic cube, by test | one `take` of `complex64` for two three-array gathers |
+| source-free maps of one filtered strip | | 5,436 maps in 55 s | | control maps are shared between centers |
+
+The first two rows are medians of five alternating runs with one BLAS thread, on a shared 12-thread host under load
+(Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1).
+
+### FFT correlation
+
+- `scipy.signal.correlate(a, b, method="fft")` transforms both inputs on every call. Where inputs repeat, write the three
+  steps out and keep the transforms:
+
+  ```python
+  count = len(a) + len(b) - 1
+  length = next_fast_len(count, real=True)
+  full = irfft(rfft(a, length) * rfft(b[::-1], length), length)[:count]
+  ```
+
+  This gives the bits of `correlate(a, b, mode="full", method="fft")` for real 1-D input of two values or more.
+- Keep the transforms in local variables of one scan; the length follows the template, so another template needs new ones.
+- Transform rows one at a time where bytes count. `rfft` of eight stacked rows differs in the last bits from eight
+  single transforms at 56 of the 182 real fast lengths from 256 to 30,000 (4e-16 of the largest value at one of them): 7,680 and 6,400 differ, 12,960 does
+  not. Stacking is about a fifth faster than single rows in the scan above, so take it for new records that no older bytes bind.
+- `workers=2` changed no bit at 60 lengths. The default is one worker.
+- `numpy.fft` and `scipy.fft` are two libraries: single real transforms agree in every bit at 75 of those 182 lengths. Name the one a
+  record used.
+
+### Gathers from image cubes
+
+- Store two `float32` values that are always read together as the last axis, and view them as one `complex64`
+  (`a.view(np.complex64)`). One `take` then moves both. The view needs a C-contiguous array.
+- Build the flat index once per axis and add: `(t * ny + y) * nx + x`. Rounded pixels repeat between offsets, so round once for each
+  axis and not once for each pair.
+- Open a strip with `np.load(path, mmap_mode="r")`, slice the box, then copy it. A worker reads its crop and not the cube.
+- Pass a path to a pool worker and open it behind `functools.lru_cache`. The array is then mapped once per process and never pickled.
+- Set `min_items=2` on `ordered_map` when an item takes seconds; the default threshold runs a short list serially.
+
+### Files and servers
+
+- `astropy.io.fits.open(path, memmap=False)`, then `np.array(hdu.data)`: the values outlive the file handle, and gzipped
+  `.FTZ` files open the same way. FITS columns are big-endian; `np.asarray(column, dtype=float)` makes them native.
+- Refuse an OGIP count file on a missing `BACKSCAL`, an `AREASCAL` other than one or energies outside keV. Each of them moves a
+  flux without an error message.
+- Download to a `.part` name, rename at the end and skip files that exist. A stopped fetch then resumes by running it again. The SDSS
+  servers left many connections unanswered on 2026-12-29, whatever the query, and a retry of the same query succeeded.
+- Retry on `URLError` and `TimeoutError`, and raise at once on `HTTPError`, which is an answer and a subclass of `URLError`.
+
+### Errors against scatter
+
+Compare a scatter with the root mean square of the stated errors. The median error is smaller when the errors spread to the high side, as errors of faint lines do; it
+read 0.88 of the scatter where the root mean square read 1.02 ([measurement](../evidence/spectra-record-types/README.md#why-the-line-energy-ratio-is-below-one)).
+
 ## Sequential Kingston client
 
-Use CPython 3.14.7, Qiskit 2.6.2 and IBM Runtime 0.51.0. Set
+Use CPython 3.14.7, Qiskit 2.6.2 and IBM Runtime 0.51.0. From the root,
+run `. ./packaging/kingston-client.conf` before starting Python. It sets
 `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`,
 `GOROROBA_WORKERS=1`, `QISKIT_NUM_PROCS=1`, `QISKIT_PARALLEL=FALSE`
 and one thread each for Rayon, OpenBLAS and OpenMP before startup.
@@ -371,7 +433,7 @@ settlement between jobs.
 
 | Module | Import and execution boundary |
 |---|---|
-| `kingston_series.py` | Standard library hashing and file locks bind the dry records. QPY loads the 142 unique templates once. The transpiler checks each template at level zero with identity layout, routing disabled and one process. The calibration probe collapses duplicate static operations by name, physical operands and typed parameters. Only the original circuits enter Sampler preparation. |
+| `kingston_series.py` | Standard library hashing and file locks bind the dry records. QPY loads the 142 unique templates once. The transpiler checks each template at level zero with identity layout, routing disabled and one process. The calibration probe collapses duplicate static operations by name, physical operands and typed parameters. One read-only mapping binds this probe to the bank. Only copies of the original templates enter Sampler preparation. |
 | `ibm_account.py`, `live_run.py`, `qpu_planning.py` | The default Runtime service supplies the live target, instance and usage. Check a single refreshed set of target and property values. Runtime's executor sampler prepares scalar items. Compare ordered circuit data and registers directly and check the postprocessor options against the result. |
 | `kingston_windows.py` | The clock and budget functions use the standard library. SciPy 1.18.1 evaluates the vector of asymmetric binomial tails. NumPy 2.5.4 reads the six low bits of each classified shot and selects the partner before calculating the quadratures. |
 | `test_kingston_series.py`, `test_approved_run.py` | Import BitArray only in classified fixtures. Use synthetic service and shell fixtures for interrupted sends and account contention. |
@@ -386,3 +448,67 @@ calibration. Peak RSS rises from 990,588 to 1,276,744 KiB. The target
 fingerprints match. These single observations include service latency. A repeat of the
 ordered comparison during concurrent disk scans takes 145.06 s with
 the same target fingerprint. The single pair cannot establish a speedup.
+
+### Static support and fresh IBM checks
+
+The calibration probe scans 1,073,256 instructions on 142 templates
+with 156 wires each. Its 5,088 distinct operations depend only on the
+verified QPY bank. Each target read repeats the exclusion, calibration
+and assignment checks. Each SDK preparation keeps the complete circuit
+order and validates all scalar items. Strict instruction order between
+the original circuit and its recompilation fails on all 142 of these
+templates because independent gates can change order. Keep graph
+equality there.
+
+The pre-send process reads distribution metadata through
+`importlib.metadata`. It checks the interpreter, the seven planning
+packages, IBM Cloud SDK core and platform services, IBM Quantum schemas,
+Samplomatic, Qiskit mitigation, Pydantic, Requests and urllib3. It streams the QPY file through
+`hashlib.file_digest`. A planned or partially submitted series requires
+matching versions and remaining calibration time. Completed receipts
+retain their acquisition clocks. The wrapper treats Python warnings as
+errors on this route.
+
+The offline comparison uses separate Linux x86-64 processes on one
+Zen 4 workstation, one worker, the versions above and the same private
+four-depth bank. Load QPY, construct Runtime's FakeKingston, compile
+142 templates, check target properties and extract calibration values
+nine times, and prepare eight blocks with the client-side Sampler.
+The control rebuilds support on every check. The candidate builds it
+during load. The order is AB, AB, BA with A the control. Elapsed time
+runs from the client import through preparation. Peak RSS comes from
+`getrusage`. All 54 calibration fingerprints agree across 782 values.
+Each compile gives the same sum of durations. The local backend runs
+no circuits.
+
+| Pair | Control seconds | Candidate seconds | Control peak KiB | Candidate peak KiB |
+|---|---:|---:|---:|---:|
+| 1 | 34.453 | 22.864 | 1,009,136 | 1,090,340 |
+| 2 | 42.835 | 22.872 | 1,009,156 | 1,087,240 |
+| 3 | 33.285 | 36.543 | 1,009,140 | 1,089,024 |
+
+The median falls by 33.6%. Pair three reverses the timing and all
+three candidates use more memory. Run order and load can confound
+the difference. The comparison omits service calls,
+queuing, actual execution, and receipt handling. It measures the
+probe change alone, before the later admission checks.
+
+The follow-up uses the same workload with equal numbers of AB and
+BA pairs. A uses the series module from a5e9db48f. B uses 2aafd9c5c
+and releases the QPY bytes after compilation. Both use the same
+supporting modules, thread limits and FakeKingston snapshot.
+
+| Order | Control seconds | Candidate seconds | Control peak KiB | Candidate peak KiB |
+|---|---:|---:|---:|---:|
+| AB | 37.309 | 22.926 | 1,009,488 | 1,077,600 |
+| BA | 35.549 | 22.826 | 1,009,516 | 1,229,360 |
+| BA | 34.954 | 22.850 | 1,009,404 | 1,077,548 |
+| AB | 33.895 | 20.708 | 1,009,428 | 1,077,536 |
+
+All 72 fingerprints match the earlier comparison. Each process
+reports the same sum of compiled durations. The median falls from
+35.251 to 22.838 seconds (35.2%). Median peak RSS rises by
+68,116 KiB (6.7%). Pair two reaches 1,229,360 KiB. Releasing the
+buffer leaves a memory penalty. These pairs measure preparation
+under shared load. They establish neither a cause for the peak
+nor a change in provider latency.

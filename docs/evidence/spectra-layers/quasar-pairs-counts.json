@@ -1,0 +1,14 @@
+{
+ "fresh": {
+  "on_one_plate": 0,
+  "skipped": {
+   "object or spectrum": 1
+  },
+  "taken": 400
+ },
+ "pairs_QSO": {
+  "objects": 7335,
+  "taken": 7335,
+  "taken_on_one_plate": 5350
+ }
+}

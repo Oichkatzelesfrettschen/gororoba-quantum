@@ -12,9 +12,19 @@ RUN = ROOT / "results/quandela/runs/2026-10-30T010726Z-sim_ascella-ascella_prede
 EVIDENCE = ROOT / "docs/evidence/ascella-predecessor-admission/simulator-qualification.json"
 
 
+@pytest.mark.audit
 def test_the_retained_qualification_reproduces_its_evidence() -> None:
     if simulator.describe_run(RUN) != json.loads(EVIDENCE.read_text(encoding="utf-8")):
         raise AssertionError("the retained simulator run no longer reproduces simulator-qualification.json")
+
+
+def test_the_frozen_run_is_described_by_its_eight_iterations() -> None:
+    got = simulator.describe_run(RUN)
+    if len(got["observations"]) != 8 or (got["reversal_norm_exact"], got["common_norm_exact"]) != (
+        "71/65536",
+        "153/65536",
+    ):
+        raise AssertionError((len(got["observations"]), got["reversal_norm_exact"], got["common_norm_exact"]))
 
 
 def test_a_case_beyond_the_two_substituted_fields_is_refused(tmp_path: Path) -> None:

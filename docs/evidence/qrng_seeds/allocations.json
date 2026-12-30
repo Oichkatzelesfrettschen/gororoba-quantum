@@ -2444,6 +2444,20 @@
    "value": 26418,
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
    "index": 60
+  },
+  {
+   "path": "docs/evidence/spectra-record-types/energy_scatter.py",
+   "name": "SEEDS",
+   "value": 57585,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
+   "index": 0
+  },
+  {
+   "path": "docs/evidence/spectra-record-types/energy_scatter.py",
+   "name": "SEEDS",
+   "value": 21714,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
+   "index": 1
   }
  ],
  "runtime": [
@@ -3973,7 +3987,11 @@
    "value": 49526,
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-transpiler",
-   "experiment": "2026-12-27T215837.343640Z"
+   "experiment": "2026-12-27T215837.343640Z",
+   "resubmissions": [
+    "2026-12-27T223846.692117Z"
+   ],
+   "envelope": "results/live/2026-12-27T215837.343640Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
@@ -3981,7 +3999,11 @@
    "value": 15048,
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-simulator",
-   "experiment": "2026-12-27T215837.343640Z"
+   "experiment": "2026-12-27T215837.343640Z",
+   "resubmissions": [
+    "2026-12-27T223846.692117Z"
+   ],
+   "envelope": "results/live/2026-12-27T215837.343640Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
@@ -3990,38 +4012,6 @@
    "script": "scripts/kernel_phase_correction_rule.py",
    "flag": "PLAN_SEED",
    "experiment": "kingston-kernel-phase-correction-plan"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 4,
-   "value": 21008,
-   "script": "tests/test_kernel_phase_correction.py",
-   "flag": "test_readings_of_planted_jobs",
-   "experiment": "kingston-kernel-phase-correction-test"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 5,
-   "value": 62093,
-   "script": "tests/test_kernel_phase_correction.py",
-   "flag": "test_a_control_with_the_same_phase_fails_the_control",
-   "experiment": "kingston-kernel-phase-correction-test"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
-   "index": 6,
-   "value": 30193,
-   "script": "tests/test_kernel_phase_correction.py",
-   "flag": "test_a_second_error_leaves_the_verdict_and_alone_gives_none",
-   "experiment": "kingston-kernel-phase-correction-test"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
-   "index": 0,
-   "value": 31402,
-   "script": "docs/evidence/kingston-frame-angle/frame_angle_echo.py",
-   "flag": "SEED",
-   "experiment": "kingston-frame-angle-echo-power"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
@@ -4033,19 +4023,11 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 909,
-   "value": 11127,
-   "script": "scripts/iqm_loss_setting_case.py",
-   "flag": "PLAN_SEED",
-   "experiment": "loss-by-setting-garnet"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 910,
-   "value": 36416,
-   "script": "tests/test_belenos_tuna_next_power.py",
-   "flag": "DRAW",
-   "experiment": "belenos-tuna-next-power-test"
+   "index": 921,
+   "value": 27695,
+   "script": "scripts/iqm_idle_neighbor_case.py",
+   "flag": "SEED",
+   "experiment": "idle-neighbor-level2-garnet"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
@@ -5116,6 +5098,90 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T174545Z.json",
    "index": 2,
    "reason": "split of the Pan-STARRS1 stars into a calibration half and a check half"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-cross-between-results.md",
+   "value": 10456,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 2,
+   "reason": "points between the members of the sector 20 stand-in grids"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-cross-gaps.md",
+   "value": 36741,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 3,
+   "reason": "orbits between the members of the real sector 20 family"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-map-null/rate.json",
+   "value": 40718,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T035508Z.json",
+   "index": 2,
+   "reason": "block bootstrap of the PO175 map rule on source-free maps"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 11127,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 909,
+   "reason": "PLAN_SEED of scripts/iqm_loss_setting_case.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 36416,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 910,
+   "reason": "DRAW of tests/test_belenos_tuna_next_power.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 57636,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 922,
+   "reason": "PLAN_SEED of scripts/iqm_idle_neighbor_case.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 64016,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 923,
+   "reason": "SEEDS of tests/test_iqm_idle_neighbor_case.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 11749,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 924,
+   "reason": "SEED of docs/evidence/kingston-frame-angle/operand_angle.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 31402,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195709Z.json",
+   "index": 0,
+   "reason": "SEED of docs/evidence/kingston-frame-angle/frame_angle_echo.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 21008,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 4,
+   "reason": "test_readings_of_planted_jobs of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 62093,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 5,
+   "reason": "test_a_control_with_the_same_phase_fails_the_control of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
+  },
+  {
+   "path": "docs/evidence/qrng_seeds/code-references.md",
+   "value": 30193,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 6,
+   "reason": "test_a_second_error_leaves_the_verdict_and_alone_gives_none of tests/test_kernel_phase_correction.py, named there by draw and index, which the literal scan does not key"
   }
  ],
  "owned": [

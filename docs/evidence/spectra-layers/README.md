@@ -3,7 +3,7 @@
 `gororoba_quantum/spectra/` reads one spectrum and answers in layers: record (`record.py`), continuum with error
 (`continuum.py`), signed redshift by template scan (`redshift.py`), line table with error and null rate
 (`lines.py`) and class or "undecided" (`classify.py`). `calibration.py` turns a fit into the redshift and error to
-report. Four runs measure it, each on files no earlier run had read:
+report. Five runs measure it, each on files no earlier run had read:
 
 | Run | Question | Rules | Answers |
 | --- | --- | --- | --- |
@@ -11,15 +11,59 @@ report. Four runs measure it, each on files no earlier run had read:
 | fresh checks | real sky, one offset a template | addendum there, [fresh-selection.json](fresh-selection.json) | [fresh-checks.json](fresh-checks.json) |
 | sky and repeats | good pixels, thresholds, low signal, errors | [predictions-sky-and-repeats.md](predictions-sky-and-repeats.md), [catalog-rows.tsv](catalog-rows.tsv) | [sky-and-repeats.json](sky-and-repeats.json) |
 | flagged sky | thresholds without the sky fibers that the survey flags | last addendum there, [unflagged-rows.tsv](unflagged-rows.tsv) | [unflagged-sky.json](unflagged-sky.json) |
+| quasar pairs | the stated error of a quasar redshift | [predictions-quasar-errors.md](predictions-quasar-errors.md), [quasar-pairs-rows.tsv](quasar-pairs-rows.tsv) | [quasar-pairs.json](quasar-pairs.json) |
 
 The first two ran with a mask that drops every flagged pixel, one threshold of 24 and the bare scan error.
 `scripts/spectra_sdss.py` passes that mask and threshold by name, so both records stay those of the earlier rules. The third run
-set the mask and errors of the present analyzer, and the fourth its thresholds.
+set the mask of the present analyzer and the errors of stars and galaxies, the fourth its thresholds, and the fifth the quasar error.
+
+## The stated error of a quasar
+
+The third run put 53.3 percent of quasar pairs within one stated error, where 68 are expected. Two causes are known. The
+stated error was the core width of a law with wide tails, which holds 63 percent by construction. And a scatter was measured and left out: a
+quasar lies 97.1 km/s from its best template (`scatter_kms`), and no error carried it. That second cause touches the one pair in ten whose two spectra take
+different templates, and every comparison of one spectrum with an outside redshift. The error in use is now 2.23 times the scan error, with 97.1 km/s and the template's offset error in
+quadrature for the part that spectra with one template share.
+
+`quasar_pairs.py` read 400 pairs that no run had read. The predictions were pushed first, then the catalog rows, and the files were read once;
+395 pairs count, two have an undecided member and three another class. `new` multiplies the scan error by the root of the template's misfit,
+`constant` leaves the misfit out, `inflated` is a bigger constant without the 97.1 km/s, and `old` is the error of the third run.
+
+| Model | Within one error | Within two | One template, of 356 | Two templates, of 39 | Median error, km/s | Log likelihood |
+| --- | --- | --- | --- | --- | --- | --- |
+| `old` | 56.5 percent | 79.5 | 58.7 | 35.9 | 65.9 | -2430.7 |
+| `inflated` | 64.1 | 85.6 | 66.3 | 43.6 | 85.4 | -2414.1 |
+| `new` | 63.0 | 86.8 | 63.5 | 59.0 | 79.4 | -2403.5 |
+| `constant`, in use | 62.3 | 85.8 | 62.6 | 59.0 | 80.1 | -2402.3 |
+
+| Item | Prediction | Result | Verdict |
+| --- | --- | --- | --- |
+| V, `new` within one error | 61 to 76 percent | 63.0 | holds |
+| W, within two | 84 to 93 | 86.8 | holds |
+| X, one template | 62 to 78 | 63.5 | holds |
+| Y, two templates | 40 to 80 | 59.0 of 39 pairs | holds |
+| Z, `old`, the control | 51 to 66, two templates at most 50 | 56.5 and 35.9 | holds |
+| AA, `new` minus `old` | at least 5 points | 6.6 | holds |
+| AB, median error of `new` | 70 to 100 km/s, below `inflated` | 79.4 against 85.4 | holds |
+| AC, log likelihood, `new` minus `inflated` | above 0 | 10.6 | holds |
+| AD, `new` minus `constant` | above 0 | -1.2 | fails |
+| AE, one spectrum within one error of the survey | `new` 57 to 76, `old` under 40, `inflated` under 50 | 67.6, 35.8, 43.2 | holds |
+| AF, misfit under 1.335 | 52 to 76 | 62.3 | holds |
+| AG, misfit 1.335 and above | 65 to 85 | 64.4 | fails |
+
+- The misfit adds nothing on fresh pairs, so by the rule written before the run the analyzer takes `constant`. `quasar_pairs.py ship` derives
+  `calibration.json` from the retained evaluation, and a test holds the two together.
+- The goal of 55 to 80 percent is met. The share sits low in it: 62.3 percent has a standard error of 2.4 points, so 68 is
+  2.4 of them away, and the constant fitted to 297 pairs carries its own error. The stated error is probably still a few percent too small.
+- `old` reaches 56.5 percent here and would meet that goal too. What tells the models apart is the pairs of two templates (14 of 39
+  against 23), the likelihood, and single spectra against the survey (35.8 percent against 68.2).
+- 85.8 percent lie within two errors, where a normal law has 95. The error is a 68 percent half width and no normal sigma.
+- The class, the redshift and the thresholds are unchanged.
 
 ## Thresholds without flagged sky fibers
 
 The analyzer needs a gain in chi-square of 48.8 for a star, 136.7 for a galaxy and 154.5 for a quasar
-(`gororoba_quantum/spectra/calibration.json`, a copy of [unflagged-calibration.json](unflagged-calibration.json)). The third run had set 163.3, 178.9 and
+(`gororoba_quantum/spectra/calibration.json`, which holds the thresholds of [unflagged-calibration.json](unflagged-calibration.json) and the quasar error above). The third run had set 163.3, 178.9 and
 213.5 on 4000 sky fibers, 7 of which carry the survey's flag for a bad sky fiber.
 
 **What the flag means.** BADSKYFIBER, bit 7 of the pixel masks, reads "Sky fiber shows extreme residuals" in the survey's
@@ -65,7 +109,7 @@ What the exclusion does to the false rate, with each set counted without and wit
 - The fresh low-signal spectra are new files of new objects, but 299 of the 300 lie on plates read before. Items S, T and U test new spectra and
   no new plates.
 - On the fresh low-signal files the first thresholds name 92 stars, 88 galaxies and 84 quasars right. The gain costs one more quasar called a star.
-- The scale, floor and offsets of the stated error stay those of the third run, whose repeat pairs tested them.
+- This run left the scale, floor and offsets of the stated error as the third run set them.
 
 ## Good pixels, empty sky, low signal and repeat observations
 
@@ -143,8 +187,8 @@ offset. The scale and floor come from the calibration pairs.
   two errors, where 95 are expected.
 - Under the new thresholds 197 star pairs count, and 133 of them lie within one error; the galaxy and quasar counts are unchanged. These pairs were read before.
 - Against the survey's redshift, 40 percent of ordinary quasars lie within one stated error, and 72 percent of
-  ordinary stars. Two spectra of one quasar share its mismatch with the template, so repeats miss that part, and the stated quasar error is
-  too small as an absolute error.
+  ordinary stars. Two spectra of one quasar share its mismatch with the template, so repeats miss that part, and the quasar error of this run is
+  too small as an absolute error; the present one carries that part.
 
 ## Result on the held-out set
 
@@ -252,7 +296,7 @@ Line wavelengths (`lines.tsv`) are the vacuum values of the SDSS DR17 `SPZLINE` 
 | Optical f_lambda with inverse variance (SDSS legacy) | yes | the tested case | run BOSS spectra, not tried here |
 | Optical surveys on a linear wavelength grid | after resampling | the record demands 1e-4 dex | move the grid check into the redshift layer |
 | Reflectance of small bodies | yes, in a record of its own | `reflectance.py` names the solar analog and the normalization wavelength ([record types](../spectra-record-types/README.md)) | see the limits there |
-| X-ray | counts by channel, without an instrument response | `counts.py` fits a line and a continuum with the W and Cash statistics ([record types](../spectra-record-types/README.md)) | read the response files of a mission |
+| X-ray | counts by channel, read from OGIP files; the response gives the channel energies alone | `ogip.py` reads the files, `counts.py` fits a line and a continuum with the W and Cash statistics ([record types](../spectra-record-types/README.md)) | fold the model through the response |
 | Radio lines | yes, in a record of its own | `radio.py` requires rest frequency, velocity convention and frame ([radio lines](../spectra-radio/README.md)) | see the limits there |
 | Pulsars | no | time series and folded profiles, not spectra | a separate time-domain record |
 
@@ -297,6 +341,16 @@ STUDY=docs/evidence/spectra-layers/unflagged_sky.py
 `file-facts.tsv` gives the position and photometric object of every earlier file, science and offset sets among them, so a test can show from the
 tables alone that no science object serves two sets; 13 science files name no object, and there the position decides. `fresh-facts.tsv`, from the action
 `fresh-facts`, does the same for the fresh files. `calibrate` and `evaluate` read `file-facts.tsv` and `fits-unflagged.tsv`.
+
+The quasar pairs need 800 files. The SDSS servers leave many connections unanswered; `fetch` skips the files it holds, so repeat it until it ends:
+
+```sh
+STUDY=docs/evidence/spectra-layers/quasar_pairs.py
+until "$PYTHON" "$STUDY" fetch --data "$DATA"; do sleep 5; done
+"$PYTHON" "$STUDY" scan --data "$DATA"
+"$PYTHON" "$STUDY" evaluate
+"$PYTHON" "$STUDY" ship
+```
 
 The first run used Python 3.14.7, specutils 2.5.0, astropy 8.0.3, NumPy 2.5.4 and SciPy 1.18.1. The downloads take about
 21 MB.

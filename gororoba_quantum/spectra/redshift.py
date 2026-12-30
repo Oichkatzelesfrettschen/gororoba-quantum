@@ -2,7 +2,8 @@
 
 For a lag, only the pixels the shifted template covers enter, and the improvement is the drop in
 chi-square from a polynomial alone to polynomial plus a non-negative multiple of the template on
-those pixels. Every inner product is a cross-correlation, so one FFT per product serves all lags.
+those pixels. Every inner product is a cross-correlation, so one FFT per product serves all lags, and a
+scan transforms each distinct input once.
 specutils.analysis.template_correlate has neither inverse-variance nuisance terms nor a chi-square,
 so this scan is written here.
 """
@@ -14,7 +15,8 @@ from pathlib import Path
 
 import numpy as np
 from astropy.io import fits
-from scipy.signal import correlate, correlation_lags
+from scipy.fft import irfft, next_fast_len, rfft
+from scipy.signal import correlation_lags
 
 from spectra.record import C_KMS, LOG_STEP, Record
 
@@ -69,6 +71,8 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     start = loglam[0]
     first = int(np.ceil((template.loglam[0] - start) / LOG_STEP))
     last = int(np.floor((template.loglam[-1] - start) / LOG_STEP))
+    if last < first:
+        raise ValueError(f"template {template.name} covers no grid point")
     grid = start + LOG_STEP * np.arange(first, last + 1)
     model = np.interp(grid, template.loglam, np.nan_to_num(template.flux))
     covered = (model != 0.0).astype(float)
@@ -79,9 +83,15 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     lags = correlation_lags(len(flux), len(model)) - first
     keep = (lags >= np.floor(np.log10(1 + low) / LOG_STEP)) & (lags <= np.ceil(np.log10(1 + high) / LOG_STEP))
 
-    def cross(data: np.ndarray, shape: np.ndarray) -> np.ndarray:
-        return np.asarray(correlate(data, shape, mode="full", method="fft"))[keep]
+    # One transform for each distinct input. Rows are transformed one at a time, since a stacked transform of the same
+    # rows differs in the last bits at some lengths.
+    count = len(flux) + len(model) - 1
+    length = next_fast_len(count, real=True)
 
+    def cross(data: np.ndarray, shape: np.ndarray) -> np.ndarray:
+        return np.asarray(irfft(data * shape, length)[:count][keep])
+
+    footprint, linear, square = (rfft(s[::-1], length) for s in (covered, model * covered, model**2 * covered))
     x = np.linspace(-1.0, 1.0, len(flux))
     basis = np.polynomial.legendre.legvander(x, DEGREE).T
     size = len(basis)
@@ -91,12 +101,17 @@ def scan(record: Record, template: Template) -> tuple[np.ndarray, np.ndarray]:
     mixed = np.empty((lag_count, size))
     for row in range(size):
         for column in range(row, size):
-            gram[:, row, column] = gram[:, column, row] = cross(weight * basis[row] * basis[column], covered)
-        right[:, row] = cross(weight * basis[row] * flux, covered)
-        mixed[:, row] = cross(weight * basis[row], model * covered)
-    projection = cross(weight * flux, model * covered)
-    norm = cross(weight, model**2 * covered)
-    pixels = cross((weight > 0).astype(float), covered)
+            moment = rfft(weight * basis[row] * basis[column], length)
+            gram[:, row, column] = gram[:, column, row] = cross(moment, footprint)
+            if row == 0:  # basis[0] is one
+                mixed[:, column] = cross(moment, linear)
+            if column == 0:
+                norm = cross(moment, square)
+        signal = rfft(weight * basis[row] * flux, length)
+        right[:, row] = cross(signal, footprint)
+        if row == 0:
+            projection = cross(signal, linear)
+    pixels = cross(rfft((weight > 0).astype(float), length), footprint)
 
     # Rounding in the FFT leaves the pixel count a little off a whole number.
     enough = (pixels > MIN_PIXELS - 0.5) & (pixels >= MIN_COVERAGE * (weight > 0).sum())

@@ -5,6 +5,7 @@ whose metadata pins Python below 3.13, NumPy below 2 and astropy below 6.2. The 
 `gororoba_quantum/tess/`, and `scripts/tess_tglc_equivalence.py` checks them against stock tglc 0.8.1.
 
 The [survey response](survey-response/RESULT.md) measures selection, archive coverage, nightly scores and far-track controls.
+The [sky transfer controls](sky-transfer/RESULT.md) test signed searches, frame registration and catalog screening.
 The [median covariance trial](survey-response/median-covariance/README.md) holds the reduction fixed and tests frozen cutoffs on sector 111.
 
 ## Provenance
@@ -472,6 +473,34 @@ component of the offset tracks before ED138 sectors 12 and 104 are read; [bin_or
 1.6 to 2.4 times, the bins within 1.5 days of a segment edge hold 0.78 to 1.05 of the offset variance, and one
 pre-gap bin carries 25.8 of the 72.2 raw S/N of ED138 in sector 104.
 
+[Post-gap carrier predictions](PREDICTIONS-post-gap-carrier.md) name what carries the offset excess after the orbit
+gap of sector 59 before [post_gap_patches.py](post_gap_patches.py) writes its per-bin patch tables under four
+background windows. [Post-gap carrier results](post-gap-carrier-results.md): the excess is in the frames after the
+gap and stays at 0.81 and 0.73 of standard under a 0.5 day lag and a later-side background, and the quadratic
+surface fitted to the whole square carries none of it. Exploratory, after the table was read: three pairs of columns that brighten after the gap lie
+beside the track at 8 to 10 percent of the raw background level, the offset tracks share their columns, and their
+medians under the fit's weights give 0.78 to 1.03 of the excess in three windows; the prediction of that share
+fails one clause, for the bins before the gap under a later-side background.
+
+[Strap distance predictions](PREDICTIONS-strap-distance.md) state what the strap-column reading of that excess
+predicts before [strap_distance.py](strap_distance.py) places the ED138 tracks on the detector and the raw
+profiles of sectors 19 and 73 are read. [Strap distance results](strap-distance-results.md): the distance rule
+fails on the ED138 windows (a bias 23.6 columns from every listed column, and none on a track 0.08 columns from
+one), and neither sector reaches the background level the raw-flux clauses ask, so the reading keeps sector 59 as
+its one sector.
+
+[Fresh field predictions](PREDICTIONS-post-gap-fresh-fields.md) fix 14 unread fields of sector 59, a screen and a
+share band before [post_gap_fresh_fields.py](post_gap_fresh_fields.py) fetches a pixel.
+[Fresh field results](post-gap-fresh-fields-results.md): the first field, 160 rows from the read square on the same
+columns, has an offset median of -17.02, and the ten bins after the orbit gap hold 0.986 of it.
+
+[Strap or scatter predictions](PREDICTIONS-strap-or-scatter.md) fix a scan of that bias across the columns of one
+square, a field 52 columns from every listed column and three remedies with a planted source, before
+[strap_or_scatter.py](strap_or_scatter.py) reads a pixel. [Strap or scatter results](strap-or-scatter-results.md): the
+strap columns give the bias one signed profile on three strap groups and none 52 columns away, and the
+offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
+1.32 without it; a common sign below every strap group is refuted by field 2.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
@@ -524,7 +553,7 @@ pre-gap bin carries 25.8 of the 72.2 raw S/N of ED138 in sector 104.
 
 [Cross-sector results](blind-s19-candidate-cross-sector-results.md) search the candidate's 1.9-million-member orbit family in sector 59 and follow the peaks into sector 73: 0.72 e/s injections clear R59 in 11 of 16 against the 12 X-1 requires, so the result bounds rather than tests the candidate; no sector 73 member track reaches a single-track p below 0.040, the registered p73 standard could fail on one peak at most, and the follow-up confirms 4 of 16 tracks at 0.72 e/s; the [evidence](blind-s19-candidate/cross-sector/) holds the peaks, injections, follow-ups and digests.
 
-The [sector 20 prediction](PREDICTIONS-blind-s19-cam3-ccd2-cross-sector.md) fixes the read of a second peak, the forward maximum of camera 3 CCD 2 at raw (213, 1966) and 77.8 au, before any sector 20 pixel is requested: a family that keeps the peak's sky rate against TESS at every bound distance (67.3 to 89.7 au) and so stays one bundle of tracks, one TESScut cutout of 126 by 77 pixels on camera 3 CCD 4, a forced read of the bundle ranked among the same statistic at every integer offset up to 24 px, forward and time reversed, injections one track at a time, and the outcomes unread, structure, survives and not seen. A [rehearsal on sector 19 pixels](blind-s19-cam3-ccd2/sector20-rehearsal/README.md) sets its power prediction: a bundle shaped like sector 20 recovers 41 of 48 injections at 0.50 e/s and 28 of 48 at 0.40 e/s. The [sector 20 results](blind-s19-cam3-ccd2-cross-sector-results.md) read the one cutout: the peak is not seen (rank p 0.24 forward, 0.35 reversed, among 1,312 places), the cutout recovers 12, 10 and 5 of 16 injections at 0.50, 0.40 and 0.26 e/s at the registered places, and by the record's rule the read excludes a body of 0.50 e/s at 12 of 16 for the tracks injected; two exploratory controls at the family's own place exclude no flux read. A [masked read](blind-s19-cam3-ccd2-sector20-masked-results.md) of the same cutout, with 939 pixels masked (232 above 1,000 e/s, grown by 2 px), holds its four predictions by their written rules: the peak is not seen (rank p 0.136 forward, 0.048 reversed, threshold 0.005), and test places clear of masked pixels recover 7, 13 and 15 of 16 injections at 0.26, 0.40 and 0.50 e/s, so the cutout does not test 0.26 e/s; the mask changes the whole score map (correlation 0.14 with the unmasked map).
+The [sector 20 prediction](PREDICTIONS-blind-s19-cam3-ccd2-cross-sector.md) fixes the read of a second peak, the forward maximum of camera 3 CCD 2 at raw (213, 1966) and 77.8 au, before any sector 20 pixel is requested: a family that keeps the peak's sky rate against TESS at every bound distance (67.3 to 89.7 au) and so stays one bundle of tracks, one TESScut cutout of 126 by 77 pixels on camera 3 CCD 4, a forced read of the bundle ranked among the same statistic at every integer offset up to 24 px, forward and time reversed, injections one track at a time, and the outcomes unread, structure, survives and not seen. A [rehearsal on sector 19 pixels](blind-s19-cam3-ccd2/sector20-rehearsal/README.md) sets its power prediction: a bundle shaped like sector 20 recovers 41 of 48 injections at 0.50 e/s and 28 of 48 at 0.40 e/s. The [sector 20 results](blind-s19-cam3-ccd2-cross-sector-results.md) read the one cutout: the peak is not seen (rank p 0.24 forward, 0.35 reversed, among 1,312 places), the cutout recovers 12, 10 and 5 of 16 injections at 0.50, 0.40 and 0.26 e/s at the registered places, and on 48 orbits drawn from the family the rule's three in four is passed at 0.70 e/s, at 0.60 by the bare count alone, and not at 0.50; two exploratory controls at the family's own place exclude no flux read. A [masked read](blind-s19-cam3-ccd2-sector20-masked-results.md) of the same cutout, with 939 pixels masked (232 above 1,000 e/s, grown by 2 px), holds its four predictions by their written rules: the peak is not seen (rank p 0.136 forward, 0.048 reversed, threshold 0.005), and test places clear of masked pixels recover 7, 13 and 15 of 16 injections at 0.26, 0.40 and 0.50 e/s, so the cutout does not test 0.26 e/s; the mask changes the whole score map (correlation 0.14 with the unmasked map). [Between the members](blind-s19-cross-between-results.md) of the stand-in grids the read finds as many injected bodies as on them, 183 and 183 of 240, and the midpoint rank stays inside its predicted range in both time directions ([prediction](PREDICTIONS-blind-s19-cross-between.md)). [At the gaps of the real family](blind-s19-cross-gaps-results.md) a body between members loses nothing in the sum over bodies either, the 34 loosest of 3,000 orbits (0.51 to 1.05 px) included, and the read finds 31, 39 and 45 of 48 such bodies at 0.50, 0.60 and 0.70 e/s ([prediction](PREDICTIONS-blind-s19-cross-gaps.md)).
 
 The [saturated-column rehearsal](PREDICTIONS-offset-rehearsal.md) separates the original placement rule from an exploratory joint assignment. The [review brief](../../archive/reviews/tess-distance-profile/brief.md) and [reconciliation](../../archive/reviews/tess-distance-profile/reconciliation.md) cover retained trajectories, mask checks and placement collisions.
 
@@ -567,6 +596,10 @@ separates the null and injection checks from the recovery decision.
 [In-grid forced scores](PREDICTIONS-in-grid-forced-scores.md) ([scorer](in_grid_forced_scores.py), [scores](in-grid-forced-scores/forced-scores.tsv), [results](in-grid-forced-scores-results.md)) force-score the 27 catalogued bodies inside the trial grid through the stage 3 statistic against 1,000 exact-pattern null positions each: the retained peak replays of the four recovered bodies match their tables (FS-1 holds), one body differs by 0.643 between its exact track and nearest trial (FS-2 fails at 0.5), all 23 unrecovered bodies score below R (FS-3 holds), and two of three deep bodies hold their depth range at p at or below 0.01 with 757460 inconclusive at p 0.024 (FS-4).
 
 [The known-body gate](known-body-gate/RESULT.md) ([predictions](known-body-gate/PREDICTIONS.md), [verdict](../../../gororoba_quantum/tess/known_body_gate.py), [scores](known_body_scores.py), [bodies](known-body-gate/bodies.tsv)) scores the catalogued bodies of CCDs 3 and 4 on their tracks before and after a change and answers better, worse or undecided, with the lost bodies and backward tracks as controls, and takes a [second verdict](known-body-gate/RESULT.md#second-verdict-from-the-asteroid-set) on fast bodies from two tables of asteroid scores; [the factors of a score](known-body-gate/score-factors.tsv) split the score of an injected body into a white-noise bound, coverage, variance, kept signal, clip and null width in sectors 19, 59 and 73, and [break_even.py](known-body-gate/break_even.py) gives the family size above which further sectors cost depth.
+
+[The two-sector linker](sector-linking/RESULT.md) ([predictions](sector-linking/PREDICTIONS.md), [solver](../../../gororoba_quantum/tess/sector_link.py), [control](sector_link_control.py)) joins two detections by Lambert's problem and judges them by their motions: all pairs of 38 catalogued bodies over three and four years and 97 percent over 27 days at the published scatter, with 16 to 25 chance links in 62,500 pairs of false peaks; a first run read 91 percent through a fault of the solver. Its Lambert step [gives the orbits of ADAM Core](sector-linking/RESULT-lambert.md) on all 38 bodies and the same links on two samples; at the limits of the search the two differ by more than predicted on some orbits, mostly over 27 days, and an integration sides with the linker.
+
+[The detection efficiency](background-box-size/RESULT-efficiency.md) ([prediction](background-box-size/PREDICTION-efficiency.md), [fit](background-box-size/efficiency.py)) gives the recovered share of three sector 19 CCDs as a logistic in magnitude: half recovery at 20.7 to 21.3 in the TESS band, both ends at or beyond the edge of the injected range, and widths of 0.12 to 0.17 magnitude.
 
 [The short-arc search](short-arc/README.md) ([predictions](short-arc/PREDICTIONS.md)) recovers catalogued asteroids in 3-day stacks of the star-subtracted cubes, with a rule that merges duplicate tracks; every result so far is exploratory.
 

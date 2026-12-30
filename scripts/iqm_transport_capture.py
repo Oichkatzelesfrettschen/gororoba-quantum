@@ -52,10 +52,22 @@ def our_wire(body: dict[str, Any], path: str) -> tuple[bytes, dict[str, str]]:
     return data, {k: v for k, v in headers.items() if k.lower() != "authorization"}
 
 
+def _request_model() -> tuple[Any, Any]:
+    """The request model and its JSON serializer in the installed iqm-client."""
+    try:  # iqm-client 37 and later
+        from iqm.iqm_server_client.iqm_server_client import IQMServerClient
+        from iqm.station_control.interface.models.circuit import CircuitJobDefinition
+
+        return CircuitJobDefinition, IQMServerClient.serialize_model
+    except ImportError:  # iqm-client 34 and 36
+        from iqm.iqm_client.iqm_client import RunRequest
+        from iqm.iqm_server_client.iqm_server_client import _IQMServerClient
+
+        return RunRequest, _IQMServerClient._serialize_model
+
+
 def iqm_client_wire(body: dict[str, Any]) -> bytes:
     """The body bytes iqm-client sends for the same circuits, shots and options."""
-    from iqm.iqm_client.iqm_client import RunRequest
-    from iqm.iqm_server_client.iqm_server_client import _IQMServerClient
     from iqm.pulse import Circuit, CircuitOperation
 
     circuits = [
@@ -67,14 +79,15 @@ def iqm_client_wire(body: dict[str, Any]) -> bytes:
         )
         for c in body["circuits"]
     ]
-    request = RunRequest(
+    request_model, serialize = _request_model()
+    request = request_model(
         circuits=circuits,
         shots=body["shots"],
         heralding_mode=body["heralding_mode"],
         active_reset_cycles=body.get("active_reset_cycles"),
         calibration_set_id=body.get("calibration_set_id"),
     )
-    return _IQMServerClient._serialize_model(request).encode("utf-8")
+    return serialize(request).encode("utf-8")
 
 
 def circuit_view(circuit: dict[str, Any]) -> list[Any]:

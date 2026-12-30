@@ -21,6 +21,8 @@ import io
 import json
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
@@ -53,6 +55,8 @@ ROWS, COUNTS, RESULT = (HERE / n for n in ("catalog-rows.tsv", "selection-counts
 CALIBRATION = HERE / "sky-calibration.json"
 COLUMNS = ("set", "class", "signal", "object", "plate", "mjd", "fiber", "z", "z_err", "sn")
 FEW_PIXELS = 2500
+# Transport of a catalog query, seconds; the answer does not depend on them.
+QUERY_ATTEMPTS, QUERY_TIMEOUT, QUERY_PAUSE = 30, 120, 5
 # Selection sizes and limits.
 SKY = {"sky_calibration": 4000, "sky_test": 1000}
 SKY_CLEAR_ARCMIN = 1 / 6
@@ -75,8 +79,16 @@ def query(sql: str) -> list[Row]:
     text = urllib.parse.urlencode({"cmd": sql, "format": "csv"})
     address = "https://skyserver.sdss.org/dr17/SkyServerWS/SearchTools/SqlSearch?" + text
     request = urllib.request.Request(address, headers={"User-Agent": "generic-client"})
-    with urllib.request.urlopen(request, timeout=600) as answer:
-        body = answer.read().decode()
+    for attempt in range(1, QUERY_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=QUERY_TIMEOUT) as answer:
+                body = answer.read().decode()
+            break
+        except (urllib.error.URLError, TimeoutError) as error:
+            # The server leaves some connections unanswered whatever the query. An answered error is no such case.
+            if isinstance(error, urllib.error.HTTPError) or attempt == QUERY_ATTEMPTS:
+                raise
+            time.sleep(QUERY_PAUSE)
     if not body.startswith("#Table"):
         raise SystemExit(f"the catalog answered without a table: {body[:300]}")
     return list(csv.DictReader(io.StringIO(body.split("\n", 1)[1])))

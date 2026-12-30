@@ -21,7 +21,7 @@ Start every task from its row. Retained records and approved case bytes stay on 
 | Quandela (Perceval, Belenos) | `$PYTHON`; `QD_PYTHON` only for the MCP server | perceval-quandela and exqalibur at the pins | [quandela/README.md](notes/quandela/README.md). |
 | Quantum Inspire | `QI_PYTHON`, the replay venv: a CPython 3.13 venv from [requirements-qi.txt](notes/quantum_inspire/requirements-qi.txt) (`~/venvs/qi-z127` on the compute workstation) | quantuminspire 4.1.0, qiskit-quantuminspire 0.18.5, qiskit 2.3.1 (the lock's lines 47 to 49) | The SDK declares Python below 3.14 ([setup.md](notes/quantum_inspire/setup.md#environment)); no 3.14 interpreter runs it. The build host's Arch package stack (`qi-stack-python`, also CPython 3.13) is a second stack with quantuminspire 4.2.0, qiskit-quantuminspire 0.18.6 and qiskit 2.3.0 ([quantum-inspire-family.md](notes/qiskit-packages/quantum-inspire-family.md)); neither stack stands in for the other. |
 | Computer algebra | Singular, msolve, Macaulay2 and Sage on the build host; python-flint in `$PYTHON` or `gq-max` | [computer-algebra.md](runbooks/computer-algebra.md) | Exact replays run in global orderings. Bertini 1.7 (serial and an OpenMPI 5 build) and Julia 1.13 with HomotopyContinuation 2.24.1 run on the compute workstation from its user prefix, which the infrastructure chart records. |
-| Hosted CI | a pinned venv that each runner restores or builds (CPython 3.14.7, [.github/actions/pins-venv/action.yml](../.github/actions/pins-venv/action.yml)) on the Ubuntu and macOS runners of `pr.yml` | the locked manifests below | Hosted checks admit a merge; no local interpreter substitutes. The container of [ci/AGENTS.md](../ci/AGENTS.md#on-demand-gates) serves only the image-bound replays of records that the runner-image ledger binds, and no workflow runs those. |
+| Hosted CI | a pinned venv that each runner restores or builds (CPython 3.14.7, [.github/actions/pins-venv/action.yml](../.github/actions/pins-venv/action.yml)) on the Ubuntu runners, x64 and arm64, of every workflow that calls it | the locked manifests below | Hosted checks admit a merge; no local interpreter substitutes. The container of [ci/AGENTS.md](../ci/AGENTS.md#on-demand-gates) serves only the image-bound replays of records that the runner-image ledger binds, and no workflow runs those. |
 
 A task class missing from the table runs on `$PYTHON`. Every interpreter starts with `GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096`.
 
@@ -90,7 +90,7 @@ platform boundaries:
      register when a scanned tree imports it.
 
 2. **Hosted CI / Pull-Request Verification (`ci/`)**
-   - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu and macOS runners; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
+   - A per-runner pinned venv (CPython 3.14.7, built by `.github/actions/pins-venv/action.yml` through `ci/install_pins.sh`) on the Ubuntu runners, x64 and arm64; the image-bound replays of `ci/AGENTS.md` run in a container and belong to no workflow.
    - Strictly locked dependencies from `requirements.txt` and `ci/requirements-ci.txt`.
    - Tool pinning: `ci/pinned_tool.py` runs pinned `ruff==0.17.4` and `mypy==2.4.1` via uv.
    - Browser checks: `ci/requirements-browser.txt` installs `playwright==1.64.0` for
@@ -339,7 +339,9 @@ host, and the rules for cleaning them, are in
 
 See [Kingston circuit archives and IBM imports](runbooks/python-style-and-libraries.md#kingston-circuit-archives-and-ibm-imports) for the measured per-module startup costs, the replay configuration and the byte comparison.
 
-The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and exploratory preparation timings.
+The [sequential Kingston client](runbooks/python-style-and-libraries.md#sequential-kingston-client) lists the module import boundaries for Runtime, Qiskit, SciPy and NumPy, thread limits and paired offline preparation timings. Source [the client configuration](../packaging/kingston-client.conf) before Python starts.
+
+[Template scans, count files and moving-source maps](runbooks/python-style-and-libraries.md#template-scans-count-files-and-moving-source-maps) covers repeated FFTs, image gathers, FITS files and slow archives, with the cases where a faster form changes the last bits.
 
 Climb in this order and stop at the first rung that meets the budget.
 

@@ -1,0 +1,84 @@
+{
+ "background_counts": 974,
+ "background_scale": 0.7093080608793687,
+ "channels": 69,
+ "exposure_s": 90316.1297347546,
+ "files": {
+  "background": {
+   "name": "P0111240101PNS003BGSPEC0001.FTZ",
+   "sha256": "cb2d5742a5fbbe63ac9592b5c2dfef81c5c60462816400232545de6aa7ace883"
+  },
+  "response": {
+   "name": "epn_e1_ff20_sdY9.rmf",
+   "sha256": "5f8ccaff7713d424db68e86fd6495096883122539600e7ef6f7eaba213a53fb4"
+  },
+  "source": {
+   "name": "P0111240101PNS003SRSPEC0001.FTZ",
+   "sha256": "6ad7647124d31e288354da25b8e13d90da2628a6d4290bbdbd26908320994655"
+  }
+ },
+ "line": {
+  "degrees_of_freedom": 65,
+  "energy_error_kev": 0.0008078854132551684,
+  "energy_kev": 6.389172465125171,
+  "flux_error_per_s": 0.0018808064828421307,
+  "flux_per_s": 0.20129768340954543,
+  "miss_kev": -0.0015760131453292914,
+  "rest_energy_kev": 6.398423986854671,
+  "statistic": 152.86250432577586,
+  "within_counting_errors": false,
+  "within_errors_and_scale": true
+ },
+ "observation": "0111240101",
+ "shifted_energies": {
+  "degrees_of_freedom": 65,
+  "energy_error_kev": 0.000807885412430158,
+  "energy_kev": 6.439172462748474,
+  "flux_error_per_s": 0.0018808064860361697,
+  "flux_per_s": 0.20129768453970892,
+  "miss_kev": 0.048496384474533194,
+  "rest_energy_kev": 6.4484963844745335,
+  "statistic": 152.86250432575756,
+  "within_counting_errors": false,
+  "within_errors_and_scale": false
+ },
+ "source_counts": 41231,
+ "variants": {
+  "coarser": {
+   "degrees_of_freedom": 30,
+   "energy_error_kev": 0.0008159443619452019,
+   "energy_kev": 6.3893277938388024,
+   "flux_error_per_s": 0.0018968387665528658,
+   "flux_per_s": 0.20110427013521007,
+   "miss_kev": -0.0014204595157201183,
+   "rest_energy_kev": 6.39857954048428,
+   "statistic": 108.73534764061779,
+   "within_counting_errors": false,
+   "within_errors_and_scale": true
+  },
+  "finer": {
+   "degrees_of_freedom": 135,
+   "energy_error_kev": 0.0008062049211155825,
+   "energy_kev": 6.389138261841427,
+   "flux_error_per_s": 0.001874814409820621,
+   "flux_per_s": 0.20131960212050506,
+   "miss_kev": -0.001610265955427792,
+   "rest_energy_kev": 6.398389734044573,
+   "statistic": 264.0049615012798,
+   "within_counting_errors": false,
+   "within_errors_and_scale": true
+  },
+  "narrower": {
+   "degrees_of_freedom": 50,
+   "energy_error_kev": 0.0008220508119421835,
+   "energy_kev": 6.38840440152388,
+   "flux_error_per_s": 0.00197403052985415,
+   "flux_per_s": 0.19855695815006044,
+   "miss_kev": -0.002345188902713957,
+   "rest_energy_kev": 6.397654811097286,
+   "statistic": 79.45075748151073,
+   "within_counting_errors": false,
+   "within_errors_and_scale": true
+  }
+ }
+}

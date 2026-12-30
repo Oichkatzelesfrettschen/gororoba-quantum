@@ -36,6 +36,88 @@ def test_personal_and_scratch_paths_are_flagged_and_placeholders_pass() -> None:
     _expect([n for n, _ in found] == [1, 2, 3, 4, 5, 6], f"wrong lines flagged: {found}")
 
 
+ADDRESS = f"https://archive.example.org{HOME}/alice/notes.pdf"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        ADDRESS,
+        f"title\t{ADDRESS}\tpublic",
+        f"[notes]({ADDRESS}) and '{ADDRESS}'",
+        f"HTTP://archive.example.org:8080/pub{MAC}/bob/x",
+        f"https://archive.example.org{HOME}/alice/",
+        f"url:https://localhost.example.org{HOME}/alice/x",
+        f"https://127.example.org{HOME}/alice/x {ADDRESS}",
+    ],
+)
+def test_a_home_segment_of_a_web_address_passes(line: str) -> None:
+    _expect(list(guard.hits(line)) == [], f"address refused: {line}")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"{ADDRESS} {HOME}/erin/x",
+        f"{HOME}/erin/x {ADDRESS}",
+        f"{ADDRESS}\t{HOME}/erin/x",
+        f"'{ADDRESS}'{HOME}/erin/x",
+        f"[notes]({ADDRESS}){HOME}/erin/x",
+        f"{ADDRESS},{HOME}/erin/x",
+        f"https://archive.example.org:{HOME}/erin/x",
+        f"https://archive.example.org/view?file={HOME}/erin/x",
+        f"https://archive.example.org/view#{HOME}/erin/x",
+        f"file://{HOME}/erin/x",
+        f"https://{HOME}/erin/x",
+        f"file://archive.example.org{HOME}/erin/x",
+        *(f"{start}https://archive.example.org{HOME}/erin/x" for start in ("x", "git+", "a.", "a-", "/")),
+        f"file:///srv/http://archive.example.org{HOME}/erin/x",
+        f"https://archive.example.org:port{HOME}/erin/x",
+        f"https://user@archive.example.org{HOME}/erin/x",
+        f"{ADDRESS} https://archive.example.org{HOME}/alice/x {HOME}/erin/x {ADDRESS}",
+        *(f"https://archive.example.org/a{end}{HOME}/erin/x" for end in "\"'`<>()[]{}|\\,;:?#"),
+        *(f"https://archive.example.org{end}{HOME}/erin/x" for end in "\"'<([|\\,;"),
+        *(
+            f"http://{host}/lab/tree{HOME}/erin/x"
+            for host in (
+                "localhost:8888",
+                "LOCALHOST",
+                "jupyter.localhost",
+                "jupyter.LOCALHOST",
+                "build:8080",
+                "127.0.0.1:8888",
+                "192.168.1.5",
+                "0",
+                "[::1]",
+            )
+        ),
+        *(
+            f"http://build.{domain}{HOME}/erin/x"
+            for domain in "localdomain local internal intranet lan home corp".split()
+        ),
+    ],
+)
+def test_a_local_path_beside_or_behind_an_address_is_flagged(line: str) -> None:
+    found = [match for _, match in guard.hits(line)]
+    _expect(found == [f"{HOME}/erin/"], f"wrong findings: {found}")
+
+
+def test_a_home_directory_that_runs_past_the_address_is_flagged() -> None:
+    for line in (f"https:/{HOME}/erin/x", f"https://archive.example.org/a{HOME}/<erin>/x"):
+        _expect(len(list(guard.hits(line))) == 1, f"address without its home segment: {line}")
+
+
+def test_a_long_line_of_addresses_and_paths_is_read_in_one_pass() -> None:
+    line = f"{ADDRESS} " * 20000 + f"{HOME}/erin/x " * 20000
+    _expect(len(list(guard.hits(line))) == 20000, "a local path behind many addresses was missed")
+
+
+def test_a_scratch_path_in_an_address_is_flagged() -> None:
+    scratch = "/tmp/" + "claude-1000"
+    found = [match for _, match in guard.hits(f"https://archive.example.org{scratch}/x")]
+    _expect(found == [scratch], f"wrong findings: {found}")
+
+
 def test_tracked_source_text_holds_no_personal_path() -> None:
     found = list(guard.tracked())
     _expect(found == [], f"personal or scratch paths in tracked files: {found[:10]}")
@@ -100,6 +182,15 @@ def test_a_staged_path_is_found_however_the_file_presents_it(
 def test_clean_and_binary_files_pass(repository: Path, data: bytes, attribute: str) -> None:
     found = _staged(repository, data, attribute)
     _expect(found == [], f"false finding: {found}")
+
+
+def test_every_mode_reads_past_an_address_to_the_local_path(repository: Path) -> None:
+    (repository / "row.tsv").write_text(f"a\t{ADDRESS}\nb\t{ADDRESS}\t{HOME}/erin/x\n")
+    _git("add", "-A")
+    want = [f"row.tsv:2: {HOME}/erin/"]
+    for mode, found in (("staged", guard.staged()), ("tracked", guard.tracked()), ("files", guard.files(["row.tsv"]))):
+        got = list(found)
+        _expect(got == want, f"--{mode}: {got}")
 
 
 @pytest.mark.parametrize("setting", ["diff.planted.textconv", "diff.planted.command", "core.fsmonitor"])

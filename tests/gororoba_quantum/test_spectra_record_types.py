@@ -15,6 +15,7 @@ from spectra import counts, reflectance
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "evidence" / "spectra-record-types"))
 
+import energy_scatter  # noqa: E402
 import record_types  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json, index 2.
@@ -78,6 +79,15 @@ def test_the_stated_energy_error_matches_the_scatter(
     ratio = error_ratios(counts_result, reflectance_result)["energy"]
     if not RATIO[0] <= ratio <= RATIO[1]:
         raise AssertionError(ratio)
+
+
+def test_the_root_mean_square_energy_error_matches_the_scatter() -> None:
+    """The like-for-like comparison: errors that differ from draw to draw enter by their mean square."""
+    arm = energy_scatter.arm(TEST_SEED, 200, 1.0)
+    if not RATIO[0] <= arm["stated"]["rms_over_spread"] <= RATIO[1]:
+        raise AssertionError(arm["stated"])
+    if any(RATIO[0] <= ratio <= RATIO[1] for ratio in arm["planted"].values()):
+        raise AssertionError(arm["planted"])
 
 
 def test_a_wrong_background_scale_is_caught(counts_result: dict[str, Any]) -> None:

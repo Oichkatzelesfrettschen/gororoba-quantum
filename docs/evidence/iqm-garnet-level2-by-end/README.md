@@ -34,7 +34,7 @@ The gap does not grow in proportion to the gates, and pulses on all four qubits 
 
 ## A leaf that no gate touches
 
-After **one** CZ of QB8 with QB13, QB8 and QB9 read wrong together, with QB13 and QB3 right, in 0.0072 of the shots at end 0 and 0.0013 at end 1 (0.0005 and 0.0003 without a gate). QB9 has no gate in that circuit; it waits in 1. So a part of the way to level 2 may lead through a neighbor that only waits. Found by the reader and recomputed here; exploratory. A train on one coupler with QB9 in 0 and in 1 would test it.
+After **one** CZ of QB8 with QB13, QB8 and QB9 read wrong together, with QB13 and QB3 right, in 0.0072 of the shots at end 0 and 0.0013 at end 1 (0.0005 and 0.0003 without a gate). QB9 has no gate in that circuit. Found by the reader and recomputed here; exploratory. An earlier version said that QB9 waits in 1. It does not: its half turn back to 0 runs during the gate ([idle leaf](../iqm-garnet-idle-leaf/README.md)), so the pulse may be the cause.
 
 ## The second star
 
