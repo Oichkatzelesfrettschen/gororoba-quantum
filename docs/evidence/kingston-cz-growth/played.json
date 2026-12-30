@@ -1,0 +1,9 @@
+{
+  "schema": "kernel-cz-growth-played-v1",
+  "run": "2026-12-30T021736.623400Z",
+  "circuits_by_dt_beyond_the_planned_length": {
+    "2245": 138
+  },
+  "arms_read": 80,
+  "arms_played_otherwise": []
+}

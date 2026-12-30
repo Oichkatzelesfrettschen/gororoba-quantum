@@ -736,6 +736,7 @@ differs from it only in the `cd_core.py` digest.
 | [evidence/quandela/input-switching/README.md](evidence/quandela/input-switching/README.md) | what a switch of the input mode inside a Belenos job does to the routing, over 900 one-photon settings, and a search for settings that follow the one before them |
 | [evidence/quandela/shared-phase-offset/README.md](evidence/quandela/shared-phase-offset/README.md) | a test with a rule fixed beforehand: no shared phase offset of the Belenos meshes shows (r −0.226, critical value 0.447), which closes job candidate C1 |
 | [evidence/quandela/gauge-quench/README.md](evidence/quandela/gauge-quench/README.md) | two qpu:belenos jobs of 2026-12-14 on a five-mode Z2 gauge ring: routing from input 20 holds, the loop rises as predicted, and the test of consistency between settings fails |
+| [evidence/quandela/fixed-output-ratio/README.md](evidence/quandela/fixed-output-ratio/README.md) | output weights of four Belenos modes measured once from counts, against the calibration of the day, on jobs six weeks later |
 | [evidence/quandela/noise-model/README.md](evidence/quandela/noise-model/README.md) | one coupler error compared with three measurements of retained Belenos runs, for the size of a design |
 | [evidence/quandela/ascella-cz-designs/README.md](evidence/quandela/ascella-cz-designs/README.md) | what two stored tomographies of the Ascella CZ gate decide, and three designs against 600 QPU seconds a month |
 | [design/belenos-a5-job-candidates.md](design/belenos-a5-job-candidates.md) | design candidates, none submitted: the 29 open, stalled and boundary A_5 ledger rows read against what a qpu:belenos job can measure (one hardware-property candidate, the rest rejected with reasons), with the exact SLOS prediction of the A_5 coset blocks ([record](evidence/quandela/belenos_a5_block_prediction.json), [script](../scripts/belenos_a5_block_prediction.py)) |
@@ -829,6 +830,8 @@ differs from it only in the `cd_core.py` digest.
 | [qiskit-skills.md](runbooks/qiskit-skills.md) | installed Qiskit agent skills, upstream pin, monthly check and when to invoke the migration skill |
 | [computer-algebra.md](runbooks/computer-algebra.md) | computer-algebra foundations: global orderings, local invariants by the normal cone, the cheapest decisive computation for radicality, Cohen-Macaulayness, components and fibers, numeric search before symbolic certification, saturation rules and Singular pitfalls |
 | [run-rulebook.md](runbooks/run-rulebook.md) | per-run record on top of the foundations: question and decisive outcome, formulation, launch line, departures and why, parallelism, limits, checkpoints, end state, outcome |
+| [run-lessons.md](runbooks/run-lessons.md) | what hardware and compute runs missed, by class, with sources; which recorded fields are unread; measured speedups |
+| [run-checklist.md](runbooks/run-checklist.md) | the questions to answer before a hardware case is sent or a result is read |
 | [null-shards.md](runbooks/null-shards.md) | the successor null through one pool, Kaggle kernels and hosted-runner shards |
 | [idle-falsifier.md](runbooks/idle-falsifier.md) | the local idle falsifier through resumable per-run parts and hosted-runner jobs |
 
