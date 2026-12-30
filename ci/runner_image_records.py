@@ -39,7 +39,9 @@ the runner's, never enters the ledger. Once the digest moves, ``add`` accepts
 only a set of paths that covers every bound record, so the ledger advances
 to the new image in one step after all of them are rewritten. ``check``
 verifies the ledger and the replay declarations of ci/gates.json; ``id``
-prints the current digest.
+prints the current digest. ``changed BASE`` (the spelling job of pr.yml) reads from
+git alone the records whose bytes, declaration or binding differ from BASE, so a
+pull request that leaves a float record unbound fails on that pull request.
 
 A gate of either manifest (ci/manifest.py) that byte-compares a retained record names it in its ``replays``
 list. ``replay_problems`` requires each gate whose command compares a record
@@ -54,6 +56,7 @@ forces rewrites that verify nothing.
 
 from __future__ import annotations
 
+import bisect
 import hashlib
 import json
 import os
@@ -276,6 +279,66 @@ def replay_problems(gates: list[dict[str, Any]], ledger: dict[str, Any], root: P
     return found
 
 
+def git(root: Path, *arguments: str) -> bytes:
+    return subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, check=True).stdout
+
+
+def tree_blobs(root: Path, commit: str) -> dict[str, str]:
+    """Each path of commit with its blob, in path order."""
+    rows = git(root, "ls-tree", "-r", "-z", commit).decode("utf-8", errors="surrogateescape").split("\0")
+    named = (row.partition("\t") for row in rows if row)
+    return dict(sorted((path, head.split()[2]) for head, _, path in named))
+
+
+def open_records(gates: list[dict[str, Any]], ledger: dict[str, Any], blobs: dict[str, str]) -> dict[str, str]:
+    """Each file a gate declares that the ledger neither binds nor exempts, with the first such gate."""
+    records, exempt, paths = ledger.get("records", {}), ledger.get("exempt", {}), list(blobs)
+    found: dict[str, str] = {}
+    for gate in gates:
+        for name in gate.get("replays", []):
+            under = paths[bisect.bisect_left(paths, f"{name}/") : bisect.bisect_left(paths, f"{name}0")]
+            for member in under or [name]:
+                covered = any(member == entry or member.startswith(f"{entry}/") for entry in exempt)
+                if member not in records and not covered:
+                    found.setdefault(member, gate["name"])
+    return found
+
+
+def changed_problems(base: str, root: Path = ROOT) -> list[str]:
+    """What replay_problems and problems report on a record that HEAD changes against base, read from git objects:
+    the checkout of a pull-request job holds no results/."""
+
+    def state(commit: str) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, str]]:
+        gates = json.loads(git(root, "show", f"{commit}:{manifest.GATES}"))["gates"]
+        ledger = json.loads(git(root, "show", f"{commit}:ci/runner_image_records.json"))
+        return gates, ledger, tree_blobs(root, commit)
+
+    gates, ledger, blobs = state("HEAD")
+    old_gates, old_ledger, old_blobs = state(base)
+    before = open_records(old_gates, old_ledger, old_blobs)
+    found = []
+    for gate in gates:
+        for name in sorted(set(compared_records(gate)) - set(gate.get("replays", []))):
+            found.append(f"{gate['name']} compares {name} without declaring it in replays")
+    for name, gate_name in sorted(open_records(gates, ledger, blobs).items()):
+        if name in before and blobs.get(name) == old_blobs.get(name):
+            continue
+        if name not in blobs:
+            found.append(f"{gate_name} replays {name}, which HEAD does not hold")
+        elif not name.endswith(".json") or holds_float(json.loads(git(root, "cat-file", "blob", blobs[name]))):
+            found.append(
+                f"{gate_name} replays {name}, which is not float-free JSON and is not bound; write it with `write` "
+                "and bind it with `add`"
+            )
+    for name, digest in sorted(ledger.get("records", {}).items()):
+        if name not in blobs:
+            found.append(f"{name}: missing")
+        elif (blobs[name], digest) != (old_blobs.get(name), old_ledger.get("records", {}).get(name)):
+            if hashlib.sha256(git(root, "cat-file", "blob", blobs[name])).hexdigest() != digest:
+                found.append(f"{name}: bytes differ from the ledger")
+    return found
+
+
 def written_since(start_ns: int, root: Path) -> list[Path]:
     """Every file under root, .git and bytecode caches excepted, whose modification time is at or after start_ns."""
     found = []
@@ -338,6 +401,11 @@ def main(argv: list[str]) -> int:
         return 0
     if command == "write" and paths:
         return write(paths)
+    if command == "changed" and len(paths) == 1:
+        found = changed_problems(paths[0])
+        for line in found:
+            print(line)
+        return 1 if found else 0
     ledger = read()
     if command == "check":
         if not LEDGER.is_file():
@@ -369,7 +437,7 @@ def main(argv: list[str]) -> int:
         text = json.dumps(bound, indent=1)
         LEDGER.write_text(text + "\n")
         return 0
-    raise SystemExit("usage: runner_image_records.py id | check | add PATH... | write COMMAND...")
+    raise SystemExit("usage: runner_image_records.py id | check | changed BASE | add PATH... | write COMMAND...")
 
 
 if __name__ == "__main__":

@@ -269,6 +269,64 @@ def test_every_replayed_record_is_declared_bound_float_free_or_exempt() -> None:
         raise AssertionError("\n".join(found))
 
 
+def test_a_change_that_leaves_a_float_record_unbound_fails_against_its_base(tmp_path: Path) -> None:
+    def git(*arguments: str) -> None:
+        identity = (
+            "-c",
+            "user.name=fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "core.hooksPath=/dev/null",
+        )
+        subprocess.run(["git", "-C", str(tmp_path), *identity, *arguments], check=True, capture_output=True)
+
+    def commit(replays: list[str], bound: dict[str, str], exempt: dict[str, str], files: dict[str, str]) -> None:
+        for name, text in files.items():
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name).write_text(text)
+        gates = {"gates": [{"name": "g-1", "cmd": "true", "replays": replays}]}
+        (tmp_path / "ci").mkdir(exist_ok=True)
+        (tmp_path / "ci" / "gates.json").write_text(json.dumps(gates))
+        (tmp_path / "ci" / "runner_image_records.json").write_text(json.dumps({"records": bound, "exempt": exempt}))
+        git("add", "-A")
+        git("commit", "-q", "--allow-empty", "-m", "step")
+
+    def found() -> list[str]:
+        return records.changed_problems("HEAD^", tmp_path)
+
+    git("init", "-q", "--template=")
+    old = '{"fit": 0.5}\n'
+    digest = hashlib.sha256(old.encode()).hexdigest()
+    # results/old.json stands unbound at the base already: the nightly check reads it, and it holds no later change.
+    commit(["results/old.json"], {}, {}, {"results/old.json": old, "results/dir/exact.json": '{"n": 3}\n'})
+    commit(["results/old.json", "results/dir"], {}, {}, {"notes.md": "text\n"})
+    if found():
+        raise AssertionError(found())
+    commit(["results/old.json", "results/dir"], {}, {}, {"results/dir/new.json": old})
+    if len(found()) != 1 or not found()[0].startswith("g-1 replays results/dir/new.json, which is not float-free"):
+        raise AssertionError(found())
+    commit(["results/old.json", "results/dir"], {"results/dir/new.json": digest}, {}, {})
+    if found():
+        raise AssertionError(found())
+    commit(["results/old.json", "results/dir"], {}, {"results/dir": "a reason"}, {})
+    if found():
+        raise AssertionError(found())
+    commit(["results/old.json", "results/dir"], {}, {}, {})
+    if len(found()) != 1:
+        raise AssertionError("a withdrawn exemption leaves the record closed")
+    commit(["results/old.json"], {"results/dir/new.json": "0" * 64}, {}, {"results/old.json": '{"fit": 0.25}\n'})
+    expected = ["g-1 replays results/old.json", "results/dir/new.json: bytes differ from the ledger"]
+    if [line.split(",")[0] for line in found()] != expected:
+        raise AssertionError(found())
+
+
+def test_the_pull_request_lane_runs_the_changed_record_check() -> None:
+    lane = (ROOT / ".github" / "workflows" / "pr.yml").read_text(encoding="utf-8").split("\n  spelling:\n")[1]
+    if "\n        run: python3 -B ci/runner_image_records.py changed HEAD^1\n" not in lane:
+        raise AssertionError("the spelling job no longer reads the changed records")
+
+
 def test_replay_declarations_fail_on_each_unbound_or_undeclared_record(tmp_path: Path) -> None:
     (tmp_path / "results").mkdir()
     (tmp_path / "results" / "x.json").write_text('{"fit": 0.5}\n')
