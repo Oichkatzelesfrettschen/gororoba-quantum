@@ -10,14 +10,17 @@ repository-relative; a branch name stands for its worktree.
 | [Reversible transit scoring](reversible-box/reconciliation.md) and [brief](reversible-box/brief.md) | Boundary sums, the two-hit blind spot, counting units and the case against a Heron run |
 | [Sector 19 trajectory support](trajectory-support/reconciliation.md) | Velocity bounds, missing pixels, source profiles and spatial controls |
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
+| [Retained Garnet contrasts and offset dispersion](garnet-retained-contrasts/record.md) | Wait subtraction, the level-two ambiguity and the median-centered dispersion |
 | [Campaign registration](campaign-registry/reconciliation.md) and [brief](campaign-registry/brief.md) | Duplicate-name checks, builder reuse and the nightly time budget |
 | [Kingston covariance-cone fit](kingston-covariance-cone/record.md) | Numerical acceptance, unit invariance and conditional slope calibration |
 | [Third-prime rank receipts](third-prime-rank-receipts/record.md) | Six degree-two comparisons, fiber labels, and receipt checks |
+| [Point counts and Betti numbers of the zero-divisor hypersurfaces](a5-gram-counts/record.md) | Counts over odd fields, Frobenius eigenvalues, the genus-one plane section and the A_6 cofactor |
 | [Segment conjecture ledger identity](segment-claim-id/record.md) | Resolve the duplicate A5-803 and preserve the torsion citation |
 | [Components of the Stiefel zero-divisor set](stiefel-components/README.md) | Two components at n = 6 to 9, and the element that contradicts Theorem 3.5 of math/0512517 |
 | [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
+| [Projective support census](cd-projective-supports/record.md) | Block reductions for two to four coordinates and the independent 16D control |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Bin error scaling](bin-error-scaling/record.md) | Three ties outside the choosing CCD, an aliased control and a jackknife error on synthetic tracks |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |

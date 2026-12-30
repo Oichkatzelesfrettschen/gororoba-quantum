@@ -120,3 +120,18 @@ The tables are rational. The section on 2-torsion gives the integral groups of S
 ## Reproduce
 
     "$PYTHON" -B -W error scripts/a5_zero_divisor_cohomology.py --check docs/evidence/a5-zero-divisor-cohomology/result.json
+
+The [Gram predictions](gram-predictions.md) extend these checks to a section of W8.
+The [proof and local zeta factors](gram.md) include the extension checks.
+
+The [plane predictions](plane-predictions.md) concern a separate genus-one section.
+See the [normalization and Jacobian](plane.md) and the [review brief and ledger proposals](../../archive/reviews/a5-gram-counts/record.md).
+
+The [exceptional component predictions](w8-predictions.md) concern two W8 models.
+The [exceptional component counts](w8.md) include the common curve trace and its limits.
+
+The [intersection predictions](intersection-predictions.md) test the retained common embedding.
+The [gluing argument](intersection.md) computes the intersection and the union.
+
+The [Iso predictions](iso-predictions.md) cover the degree-23 component.
+The [Iso paving](iso.md) gives the chart certificate and counts.
