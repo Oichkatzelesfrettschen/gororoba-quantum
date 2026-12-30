@@ -5,9 +5,9 @@ Usage: check_commit_message.py FILE
 FILE is the message git hands a commit-msg hook, before git's own cleanup. Comment lines leave by `git stripspace`,
 which reads the comment character of the repository, and the text from the scissors line on is the diff of
 `commit -v`. A message given by -m or -F keeps its comment lines in the commit, and this check passes over them. A
-column is one code point. The subject is not read. These lines pass at any width: one that holds an http or https
-address, one that begins with a key of TRAILER, and the body of a merge or `amend!` message, where git writes the
-subjects of other commits.
+column is one code point. The subject is not read. An address counts as no column, since no wrapping shortens it. A
+line that begins with a key of TRAILER passes at any width, as does the body of a message whose subject opens as that
+of a merge or an `amend!`, where git writes the subjects of other commits.
 """
 
 from __future__ import annotations
@@ -18,9 +18,9 @@ import sys
 from pathlib import Path
 
 WIDTH = 72
-ADDRESS = re.compile(r"\bhttps?://\S", re.IGNORECASE)
-TRAILER = re.compile(r"(?:Closes|Fixes|Refs|Reverts|Link|[A-Z][A-Za-z-]*-by): ")
-SCISSORS = re.compile(rb"^\S+ -{24} >8 -{24}\r?$", re.MULTILINE)
+ADDRESS = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
+TRAILER = re.compile(r"(?:Closes|Fixes|Resolves|Refs|Reverts|See-also|Change-Id|Link|[A-Z][A-Za-z-]*-[Bb]y):[ \t]")
+SCISSORS = re.compile(rb"^\S+ +-{24} >8 -{24}\r?$", re.MULTILINE)
 QUOTES_SUBJECTS = ("Merge ", "amend! ")
 
 
@@ -36,7 +36,7 @@ def wide_lines(message: bytes) -> list[str]:
     subject, *body = kept.decode("utf-8", errors="replace").split("\n")
     if subject.startswith(QUOTES_SUBJECTS):
         return []
-    return [line for line in body if len(line) > WIDTH and not ADDRESS.search(line) and not TRAILER.match(line)]
+    return [line for line in body if len(ADDRESS.sub("", line)) > WIDTH and not TRAILER.match(line)]
 
 
 def main(arguments: list[str]) -> int:

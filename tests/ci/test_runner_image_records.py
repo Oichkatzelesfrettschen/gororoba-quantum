@@ -316,9 +316,45 @@ def test_a_change_that_leaves_a_float_record_unbound_fails_against_its_base(tmp_
     if len(found()) != 1:
         raise AssertionError("a withdrawn exemption leaves the record closed")
     commit(["results/old.json"], {"results/dir/new.json": "0" * 64}, {}, {"results/old.json": '{"fit": 0.25}\n'})
-    expected = ["g-1 replays results/old.json", "results/dir/new.json: bytes differ from the ledger"]
+    expected = [
+        "results/dir/new.json is bound but no gate declares it in replays",
+        "g-1 replays results/old.json",
+        "results/dir/new.json: bytes differ from the ledger",
+    ]
     if [line.split(",")[0] for line in found()] != expected:
         raise AssertionError(found())
+    commit(["results/old.json", "results/dir"], {}, {"results/dir": " ", "results/old.json": "a reason"}, {})
+    if found() != ["exempt results/dir needs a file, a declaring gate and a reason"]:
+        raise AssertionError(found())
+    (tmp_path / "results" / "link.json").symlink_to("old.json")
+    commit(["results/old.json", "results/link.json"], {}, {"results/old.json": "a reason"}, {})
+    if [line.split(";")[0] for line in found()] != ["g-1 replays results/link.json, which is a symbolic link"]:
+        raise AssertionError(found())
+
+
+def test_a_clone_without_blobs_reads_every_record_by_one_fetch(tmp_path: Path) -> None:
+    source, clone, trace = tmp_path / "source", tmp_path / "clone", tmp_path / "trace"
+    identity = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "core.hooksPath=/dev/null"]
+
+    def git(*arguments: str) -> str:
+        done = subprocess.run(["git", *identity, *arguments], check=True, capture_output=True, text=True)
+        return done.stdout
+
+    git("init", "-q", "--template=", str(source))
+    for setting in ("uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"):
+        git("-C", str(source), "config", setting, "true")
+    for index in range(20):
+        (source / f"{index}.json").write_text(f'{{"n": {index}}}\n')
+    git("-C", str(source), "add", "-A")
+    git("-C", str(source), "commit", "-q", "-m", "records")
+    git("clone", "-q", "--no-checkout", "--filter=blob:none", f"file://{source}", str(clone))
+    names = {name for name in records.tree_blobs(clone, "HEAD").values()}
+    with mock.patch.dict(os.environ, {"GIT_TRACE": str(trace)}):
+        contents = records.blob_contents(clone, names)
+    if sorted(contents.values()) != sorted(f'{{"n": {index}}}\n'.encode() for index in range(20)):
+        raise AssertionError(contents)
+    if trace.read_text().count("built-in: git fetch") != 1:
+        raise AssertionError(trace.read_text())
 
 
 def test_the_pull_request_lane_runs_the_changed_record_check() -> None:

@@ -284,10 +284,34 @@ def git(root: Path, *arguments: str) -> bytes:
 
 
 def tree_blobs(root: Path, commit: str) -> dict[str, str]:
-    """Each path of commit with its blob, in path order."""
+    """Each path of commit with its blob, in path order; a symbolic link has the empty name in place of a blob."""
     rows = git(root, "ls-tree", "-r", "-z", commit).decode("utf-8", errors="surrogateescape").split("\0")
     named = (row.partition("\t") for row in rows if row)
-    return dict(sorted((path, head.split()[2]) for head, _, path in named))
+    return dict(sorted((path, "" if head.startswith("120000") else head.split()[2]) for head, _, path in named))
+
+
+def blob_contents(root: Path, names: set[str]) -> dict[str, bytes]:
+    """The content of each named blob. A clone that left its blobs on the server gets all of them by one fetch, where
+    git would otherwise open one connection for each."""
+    if not names:
+        return {}
+    listed = "".join(f"{name}\n" for name in sorted(names)).encode()
+    promisor = ["git", "config", "--type=bool", "--get", "remote.origin.promisor"]
+    if subprocess.run(promisor, cwd=root, capture_output=True, check=False).stdout == b"true\n":
+        fetch = ["fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "--stdin", "origin"]
+        negotiation = ["-c", "fetch.negotiationAlgorithm=noop"]
+        subprocess.run(["git", *negotiation, *fetch], cwd=root, input=listed, capture_output=True, check=True)
+    batch = ["git", "cat-file", "--batch"]
+    reply = subprocess.run(batch, cwd=root, input=listed, capture_output=True, check=True).stdout
+    contents, at = {}, 0
+    while at < len(reply):
+        end = reply.index(b"\n", at)
+        name, kind, size = reply[at:end].decode().split()
+        if kind != "blob":
+            raise ValueError(f"{name} is a {kind}")
+        contents[name] = reply[end + 1 : end + 1 + int(size)]
+        at = end + int(size) + 2
+    return contents
 
 
 def open_records(gates: list[dict[str, Any]], ledger: dict[str, Any], blobs: dict[str, str]) -> dict[str, str]:
@@ -301,6 +325,23 @@ def open_records(gates: list[dict[str, Any]], ledger: dict[str, Any], blobs: dic
                 covered = any(member == entry or member.startswith(f"{entry}/") for entry in exempt)
                 if member not in records and not covered:
                     found.setdefault(member, gate["name"])
+    return found
+
+
+def loose_entries(gates: list[dict[str, Any]], ledger: dict[str, Any], blobs: dict[str, str]) -> set[str]:
+    """Each bound record no gate declares, and each exemption without a declaring gate or a reason."""
+    replays = {name for gate in gates for name in gate.get("replays", [])}
+
+    def declared(name: str) -> bool:
+        return name in replays or any(name.startswith(f"{entry}/") for entry in replays)
+
+    paths, exempt = list(blobs), ledger.get("exempt", {})
+    found = {f"{name} is bound but no gate declares it in replays" for name in ledger["records"] if not declared(name)}
+    for name, reason in exempt.items():
+        at = bisect.bisect_left(paths, name)
+        held = at < len(paths) and (paths[at] == name or paths[at].startswith(f"{name}/"))
+        if not (held and declared(name) and isinstance(reason, str) and reason.strip()):
+            found.add(f"exempt {name} needs a file, a declaring gate and a reason")
     return found
 
 
@@ -320,22 +361,34 @@ def changed_problems(base: str, root: Path = ROOT) -> list[str]:
     for gate in gates:
         for name in sorted(set(compared_records(gate)) - set(gate.get("replays", []))):
             found.append(f"{gate['name']} compares {name} without declaring it in replays")
-    for name, gate_name in sorted(open_records(gates, ledger, blobs).items()):
-        if name in before and blobs.get(name) == old_blobs.get(name):
-            continue
+    found.extend(sorted(loose_entries(gates, ledger, blobs) - loose_entries(old_gates, old_ledger, old_blobs)))
+    unbound = {
+        name: gate_name
+        for name, gate_name in sorted(open_records(gates, ledger, blobs).items())
+        if name not in before or blobs.get(name) != old_blobs.get(name)
+    }
+    bound = {
+        name: digest
+        for name, digest in sorted(ledger["records"].items())
+        if name not in blobs or (blobs[name], digest) != (old_blobs.get(name), old_ledger["records"].get(name))
+    }
+    read_whole = {blobs.get(name, "") for name in (*bound, *(name for name in unbound if name.endswith(".json")))}
+    contents = blob_contents(root, read_whole - {""})
+    for name, gate_name in unbound.items():
         if name not in blobs:
             found.append(f"{gate_name} replays {name}, which HEAD does not hold")
-        elif not name.endswith(".json") or holds_float(json.loads(git(root, "cat-file", "blob", blobs[name]))):
+        elif not blobs[name]:
+            found.append(f"{gate_name} replays {name}, which is a symbolic link; declare the file it names")
+        elif not name.endswith(".json") or holds_float(json.loads(contents[blobs[name]])):
             found.append(
                 f"{gate_name} replays {name}, which is not float-free JSON and is not bound; write it with `write` "
                 "and bind it with `add`"
             )
-    for name, digest in sorted(ledger.get("records", {}).items()):
-        if name not in blobs:
-            found.append(f"{name}: missing")
-        elif (blobs[name], digest) != (old_blobs.get(name), old_ledger.get("records", {}).get(name)):
-            if hashlib.sha256(git(root, "cat-file", "blob", blobs[name])).hexdigest() != digest:
-                found.append(f"{name}: bytes differ from the ledger")
+    for name, digest in bound.items():
+        if not blobs.get(name):
+            found.append(f"{name}: {'a symbolic link' if name in blobs else 'missing'}")
+        elif hashlib.sha256(contents[blobs[name]]).hexdigest() != digest:
+            found.append(f"{name}: bytes differ from the ledger")
     return found
 
 
