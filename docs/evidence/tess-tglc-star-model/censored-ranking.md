@@ -634,3 +634,25 @@ for index, pair, g in zip(range(500, 510), pairs, gain):
     print(index, np.round(pair, 5), round(float(g), 5))
 print("mean gain", round(float(gain.mean()), 5), "positive panels", int((gain > 0).sum()))
 ~~~
+
+### Result on the scrambled panels
+
+The prediction is in ee1c04428. Run once on 2026-12-30, exploratory. It holds: the
+calibrated weight recovers more in all ten panels.
+
+| Seed index | Weight 1 | Weight 1/mu | Gain |
+|---:|---:|---:|---:|
+| 500 | .59490 | .61202 | .01712 |
+| 501 | .61176 | .63457 | .02281 |
+| 502 | .61898 | .63763 | .01864 |
+| 503 | .60776 | .62183 | .01407 |
+| 504 | .61874 | .63760 | .01886 |
+| 505 | .63074 | .64873 | .01799 |
+| 506 | .61622 | .63004 | .01382 |
+| 507 | .60934 | .63027 | .02093 |
+| 508 | .62520 | .63792 | .01272 |
+| 509 | .62378 | .63542 | .01165 |
+
+The mean gain is .01686, against .02171 on the unscrambled rows. The registered
+combined arm and its numbers stand as the pre-registered result. The gain holds
+under the constructed noise law alone.
