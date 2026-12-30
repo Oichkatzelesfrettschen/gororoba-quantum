@@ -4,6 +4,9 @@ from collections import Counter
 from itertools import combinations, product
 
 from cd_core import cd_sign
+from parallel import ordered_map
+
+PRIMES = (3, 5, 7, 11, 13)
 
 
 def rank(rows: list[list[int]], p: int) -> int:
@@ -32,7 +35,8 @@ def matrix(signs: tuple[int, ...], coeff: tuple[int, ...]) -> list[list[int]]:
     return rows
 
 
-def run(n: int, width: int) -> None:
+def run(n: int, width: int, primes: tuple[int, ...] = PRIMES) -> list[str]:
+    """Histogram lines for one dimension and support size, one line per prime."""
     if width not in (2, 3):
         raise ValueError("use the separate four-coordinate reduction for width four")
     table = [[cd_sign(n, i, j) for j in range(n)] for i in range(n)]
@@ -53,7 +57,8 @@ def run(n: int, width: int) -> None:
         groups[key] += 1
         samples.setdefault(key, support)
     unique = {b for key in groups for b in key}
-    for p in (3, 5, 7, 11, 13):
+    lines = []
+    for p in primes:
         counts: Counter[int] = Counter()
         for coeff in product(range(1, p), repeat=width - 1):
             cache = {b: size - rank(matrix(b, coeff), p) for b in unique}
@@ -67,10 +72,15 @@ def run(n: int, width: int) -> None:
                             rows[j][j ^ a] = t * table[a][j]
                     if n - rank(rows, p) != d:
                         raise ValueError((samples[key], coeff, p))
-        print(n, width, p, len(groups), sorted(counts.items()))
+        lines.append(f"{n} {width} {p} {len(groups)} {sorted(counts.items())}")
+    return lines
+
+
+def case(item: tuple[int, int]) -> list[str]:
+    return run(*item)
 
 
 if __name__ == "__main__":
-    for dimension in (16, 32, 64):
-        for terms in (2, 3):
-            run(dimension, terms)
+    cases = [(dimension, terms) for dimension in (16, 32, 64) for terms in (2, 3)]
+    for lines in ordered_map(case, cases, min_items=1):
+        print(*lines, sep="\n")

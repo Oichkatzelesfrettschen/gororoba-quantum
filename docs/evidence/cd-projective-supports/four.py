@@ -6,6 +6,9 @@ from math import comb
 import numpy as np
 
 from cd_core import cd_sign
+from parallel import ordered_map
+
+PRIMES = (3, 5, 7, 11, 13)
 
 
 def groups(n, dependent):
@@ -73,13 +76,14 @@ def nullities(steps, size, signs, coeff, p):
     return (size - r).reshape(len(coeff), -1).astype(np.uint8)
 
 
-def run(n, dependent):
+def run(n, dependent, primes=PRIMES):
+    """Header and histogram lines for one dimension and translation rank."""
     steps, size, signs, patterns, weights, samples = groups(n, dependent)
     expected = comb(n, 3) // 4
     if weights.sum() != (expected if dependent else comb(n, 4) - expected):
         raise ValueError("support count")
-    print(n, size, len(signs), len(patterns), int(weights.sum()), flush=True)
-    for p in (3, 5, 7, 11, 13):
+    lines = [f"{n} {size} {len(signs)} {len(patterns)} {int(weights.sum())}"]
+    for p in primes:
         # Compare original, unnormalized full matrices for both translation ranks.
         if p >= 5:
             from replay import rank
@@ -105,10 +109,15 @@ def run(n, dependent):
         counts *= size
         if counts.sum() != weights.sum() * (p - 1) ** 3:
             raise ValueError("point count")
-        print(n, size, p, [(int(k), int(counts[k])) for k in np.flatnonzero(counts)], flush=True)
+        lines.append(f"{n} {size} {p} {[(int(k), int(counts[k])) for k in np.flatnonzero(counts)]}")
+    return lines
+
+
+def case(item):
+    return run(*item)
 
 
 if __name__ == "__main__":
-    for dimension in (16, 32, 64):
-        for plane in (True, False):
-            run(dimension, plane)
+    cases = [(dimension, plane) for dimension in (16, 32, 64) for plane in (True, False)]
+    for lines in ordered_map(case, cases, min_items=1):
+        print(*lines, sep="\n")
