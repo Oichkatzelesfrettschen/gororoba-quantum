@@ -41,11 +41,8 @@ run_in() {
     podman run --rm --network "$network" -v "$PWD:/work" -v "$cache:/cache" -w /work \
         -e PYTHON="$venv/bin/python" -e PIP_DISABLE_PIP_VERSION_CHECK=1 "$tag" "$@"
 }
-# The venv has an interpreter before its pins are in it, so a file written after
-# the install marks a complete one, and an install that failed starts over.
-if [ ! -f "$cache/pins-$pins/.pins-installed" ]; then
-    run_in host sh -c 'venv=${PYTHON%/bin/python}
-        python3 -m venv --clear "$venv" && sh ci/install_pins.sh >/dev/null && : >"$venv/.pins-installed"'
+if [ ! -x "$cache/pins-$pins/bin/python" ]; then
+    run_in host sh -c 'python3 -m venv "${PYTHON%/bin/python}" && sh ci/install_pins.sh >/dev/null'
 fi
 # The command reaches no network: a record depends on the tree alone.
 run_in none "$venv/bin/python" ci/gate_env.py "$@"
