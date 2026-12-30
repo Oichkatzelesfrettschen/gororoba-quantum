@@ -65,13 +65,15 @@ For flux y with Gaussian covariance C fixed independently of the trial,
 write W for a whitener and R for the orthogonal projector away from the
 columns of WX, where X contains the nuisance trends. Put u = R W y and
 v = R W h for transit template h. A positive depth d contributes -d h.
-The profile log likelihood relative to zero depth is
+With the trends profiled out, the log likelihood at trial depth d relative
+to zero depth is
 
 ~~~text
 d A - d^2 I / 2,    A = -v^T u,    I = v^T v.
 ~~~
 
-Thus A and I suffice for this depth comparison. The signed statistic
+Its maximum over d of either sign is A^2/(2 I). Thus A and I suffice for
+this depth comparison. The signed statistic
 is A/sqrt(I). At I = 0 the template is unobservable. An unrestricted
 baseline that contains the signal can erase it, exactly as an identical
 dip in every comparison cancels in a difference. No solver can distinguish
@@ -107,18 +109,21 @@ irrelevant global sign.
 ### Results and exact logical cost
 
 The second prediction in fc4bd7859fec passes. All eight basis inputs
-match the independent residual score and return clean work bits. A bank
-for each of the 64 word pairs checks every sum from 0 to 14 against the
-same score. Leaving out the inverse in both rounds leaves dirty workspace
-and lowers the returned probability. The original control,
-its shifts tested below and a flat series give a uniform output. A mark
-that does nothing gives the same uniform output, so the basis inputs and
-the positive control alone show that the mark acts.
+match the independent residual score and return clean work bits. Before
+the inverse, nonzero sums leave dirty work bits. The original control,
+its cyclic shift and its reversal, and a flat series give a uniform output.
 In the corrected example the peak moves from four to five on rotation
 and to three on reversal. A constant template is rejected.
 
-The 64 word pairs, the two-hit bank, the run without uncomputation and the
-per-gate noise value were added after review, without a prior prediction.
+The following controls were added after review, without a prior prediction.
+Every pair of three-bit words runs at each of the eight phases, so the
+mark is checked on every sum from 0 to 14. Two full rounds without
+uncomputation leave weight 31/32 on dirty workspace and lower the chance of
+the intended phase to 147/512. The prediction named only the dirty workspace.
+Banks with two, three and four hits test the round count. A mark that does
+nothing passes every uniform control and fails each bank with a hit. The
+other noise values and the hardware section below also follow the review.
+
 The commits fix the order of the text. The program and its output enter
 together after both predictions, so the history does not show when the
 program first ran.
@@ -157,7 +162,8 @@ operation, the ideal component has weight 0.999^703. Unitary invariance
 of the mixed component gives address success 0.530992 versus ideal
 0.9453125. This is an analytic noise calculation on the simulated circuit.
 The value depends on the counting unit. The same rate on each of the
-1191 gates of the other three columns gives 0.374159 and ten trials.
+1191 gates of the other three columns gives 0.374159 and ten trials. On
+the 4454 two-qubit gates counted below alone it gives 0.134521 and 32 trials.
 It is neither a local error model nor a hardware forecast. Zero shots
 were taken. Independent repeats with classical verification need two
 ideal or seven noisy trials for at least 99 percent chance of one correct
@@ -166,16 +172,27 @@ pair checks. The verification assumes one hit exists. A null result in
 a finite run cannot certify absence. These probabilities say nothing
 about astrophysical false alarms.
 
-### Two hits look like none
+### Some hit counts look like none
 
-Two rounds suit exactly one hit. With K hits the ideal chance of returning
-any hit is sin squared of five times arcsin(sqrt(K/8)). At K = 2 this is
-1/4, shared by two addresses, so each of the eight addresses has
-probability 1/8. That is the output of a bank without a hit. The runner
-confirms it on a bank whose first two sums are two and three. One round
-returns a hit with certainty at K = 2. A dip wider than one phase bin can
-mark neighboring phases, so a search needs the unknown-count schedule
-described below before a uniform output carries any meaning.
+Two rounds suit one hit. With K hits the ideal chance of returning any hit
+after r rounds is sin squared of (2r+1) times arcsin(sqrt(K/8)). Banks with
+total 64 allow at most four hits, since a hit sums to at most three and
+any other pair to at most 14.
+
+| Hits K | One round, any hit | Two rounds, any hit | Two rounds, each hit | Two rounds, each other phase |
+|---:|---:|---:|---:|---:|
+| 1 | 25/32 | 121/128 | 121/128 | 1/128 |
+| 2 | 1 | 1/4 | 1/8 | 1/8 |
+| 3 | 27/32 | 3/128 | 1/128 | 25/128 |
+| 4 | 1/2 | 1/2 | 1/8 | 1/8 |
+
+Two hits return the output of a bank without a hit, and three hits are
+suppressed. At K = 4 the output is uniform after every number of rounds, so
+no choice of rounds shows those hits by contrast. Checking each returned
+phase classically does. The runner confirms the two-round columns. A dip
+wider than one phase bin may mark neighboring phases, which this record does
+not test. A search with an unknown number of hits needs a schedule that this
+record does not supply.
 
 ### This circuit is no hardware candidate
 
@@ -183,13 +200,16 @@ At six two-qubit gates per Toffoli, two rounds take 738 x 6 + 26 = 4454
 two-qubit gates before routing, or 2227 per round. The lowest median CZ
 error of the three Heron processors in the
 [retained snapshot](../heron_platform/targets-v2.json) is 0.00190, on
-ibm_kingston in the calibration of 2026-11-28 UTC. The weight free of gate
-faults is then 0.0145 after one round and 0.00021 after two, so the second
-round loses signal. Routing and decoherence lower both. The circuit also needs 12 qubits, and the
-[routing rule](../../notes/machine-routing.md) simulates 14 or fewer. The simulation
-above is exact, and one classical pass answers the same question. A smaller
-circuit could pass the noise test. It would still fall under the routing rule
-and lose to the classical pass.
+ibm_kingston in the calibration of 2026-11-28 UTC. At that error on every
+gate the weight free of two-qubit faults is 0.0145 after one round and
+0.00021 after two, so the second round loses signal. Single-qubit faults,
+readout, routing and decoherence lower both.
+
+The [routing table](../../notes/machine-routing.md#routing-table) sends an exact ideal
+distribution to local exact code. The simulation above is exact, and
+one classical pass answers the same question. A circuit that shares address
+products between the tables uses far fewer gates and 15 qubits. It can pass
+the noise test, and the same row of the table still excludes it.
 
 ## Beyond this bank
 
@@ -204,8 +224,9 @@ For M templates and K known hits the ideal amplification angle is
 arcsin(sqrt(K/M)). Each iteration costs two forward evaluations plus
 mark and reflection. Finding one hit takes order sqrt(M/K) queries in
 the sparse regime. Unknown counts require an adaptive schedule or
-counting. [Maximum finding](https://arxiv.org/abs/quant-ph/9607014)
-needs order sqrt(M) comparisons for one maximum at constant success.
+counting. [Minimum finding](https://arxiv.org/abs/quant-ph/9607014),
+applied to negated scores, needs order sqrt(M) comparisons for one maximum at
+constant success.
 Repeated search excluding found hits costs order sqrt(M K) queries
 for K hits with known count before reliability and exclusion overhead.
 Writing all M scores costs at least M outputs. The present literal
@@ -215,8 +236,8 @@ updates, precision, repeated access and inverse, compared with classical
 prefix sums and the same output requirement.
 
 For normalized real overlaps, interference with a reference branch
-gives probability (1 + inner product)/2. Restore the sign and factor
-of two and multiply by minus the norm of u to obtain the signed score.
+gives probability p = (1 + inner product)/2. Multiply 2p - 1 by minus the
+norm of u to obtain the signed score.
 A zero norm needs a separate branch. If the nearest threshold distance
 is g, probability error below g/(2 times the norm of u) suffices with
 exact state preparation. [Amplitude estimation](https://arxiv.org/abs/quant-ph/0005055)
@@ -240,7 +261,7 @@ No such transform, real-data recovery improvement or speedup was measured.
 
 ## Replay
 
-From the root in Bash with Node 24. The first version ran on 24.24.0 and
+From the root in Bash with Node 22 or 24. The first version ran on 24.24.0 and
 this one on 22.24.0 and 24.22.1. No network, random draws,
 provider, credentials or shot sampling. The 1024-entry state occupies
 8192 bytes. The 10 second timeout is a guard for this fixed input.
@@ -286,7 +307,7 @@ function run(v,gates) {
       const k = j|b, x = v[j], z = v[k];
       if(op==="Z") v[k] = -z;
       else if(op==="X") {v[j]=z; v[k]=x;}
-      else {v[j]=(x+z)*Math.SQRT1_2; v[k]=(x-z)*Math.SQRT1_2;}
+      else {assert(op==="H" && !c.length); v[j]=(x+z)*Math.SQRT1_2; v[k]=(x-z)*Math.SQRT1_2;}
     }
   }
 }
@@ -309,7 +330,7 @@ function reference(a,j,width=1) {
   if(I===0) return null;
   return -h.reduce((s,x,k)=>s+(x-avg)*a[k],0)/Math.sqrt(I);
 }
-function simulate(a,expected,report=false) {
+function simulate(a,expected,report=false,only=null) {
   assert(a.length===16 && a.every(x=>Number.isInteger(x)&&x>=0&&x<=7));
   assert.equal(a.reduce((s,x)=>s+x),64);
   const loads = [load(a.slice(0,8)),load(a.slice(8))];
@@ -320,6 +341,7 @@ function simulate(a,expected,report=false) {
   const v = new Float64Array(1024);
   const hits = [];
   for(let j=0;j<8;j++) {
+    if(only!==null && j!==only) continue;
     v.fill(0); v[j]=1;
     run(v,forward);
     const sum = a[j]+a[j+8];
@@ -327,12 +349,14 @@ function simulate(a,expected,report=false) {
     run(v,mark);
     if(sum>0) assert(v[j]===0);
     run(v,invert(forward));
+    assert(Math.abs(reference(a,j)-(8-sum)/Math.sqrt(1.75))<1e-12);
     const hit = reference(a,j)>4.5/Math.sqrt(1.75);
     if(hit) hits.push(j);
     assert.equal(v[j],hit?-1:1);
     assert(v.slice(8).every(x=>x===0));
   }
   assert.deepEqual(hits,expected);
+  if(only!==null) return;
   v.fill(0); v[0]=1;
   run(v,circuit);
   assert(v.slice(8).every(x=>Math.abs(x)<1e-10));
@@ -340,30 +364,36 @@ function simulate(a,expected,report=false) {
   const K = hits.length, any = Math.sin(5*Math.asin(Math.sqrt(K/8)))**2;
   p.forEach((x,j)=>assert(Math.abs(x-(hits.includes(j)?any/K:(1-any)/(8-K)))<1e-10));
   if(report) {
-    const alpha = .999**circuit.length;
-    const noisy = alpha*p[hits[0]]+(1-alpha)/8;
-    assert(Math.abs(noisy-.530992)<1e-6);
-    assert.deepEqual(cost(circuit),{logical:703,single:427,cx:26,ccx:738,aux:2});
+    const mixed = n=>.999**n*(p[hits[0]]-1/8)+1/8;
+    const near = (x,want,tol)=>assert(Math.abs(x-want)<tol);
+    const rows = [loads[0],loads[1],add,forward,mark,oracle,diffuse,circuit].map(cost);
+    assert.deepEqual(rows.map(r=>Object.values(r)),[[36,24,0,36,1],[38,24,0,42,1],[9,0,3,14,2],
+      [166,96,6,184,2],[5,6,1,0,0],[337,198,13,368,2],[13,14,0,1,0],[703,427,26,738,2]]);
+    const total = rows[7], expanded = total.single+total.cx+total.ccx;
+    const pairs = 6*total.ccx+total.cx;
+    assert.equal(pairs,4454);
+    near(.9981**(pairs/2),.0145,5e-5);
+    near(.9981**pairs,.00021,5e-6);
     const dirty = [...forward,...mark,...diffuse];
     v.fill(0); v[0]=1;
     run(v,[...init,...dirty,...dirty]);
     const work = v.slice(8).reduce((s,x)=>s+x*x,0);
     const kept = v.reduce((s,x,j)=>s+((j&7)===hits[0]?x*x:0),0);
-    assert(work>.5 && kept<p[hits[0]]);
-    console.log("without uncomputation",{work,kept});
-    console.log({loads:loads.map(cost),add:cost(add),mark:cost(mark),
-      forward:cost(forward),oracle:cost(oracle),diffusion:cost(diffuse),
-      total:cost(circuit),p,noisy});
-    const perGate = .999**1191*(p[hits[0]]-1/8)+1/8;
-    assert(Math.abs(perGate-.374159)<1e-6);
-    for(const [probability,expect] of [[p[hits[0]],2],[noisy,7],[perGate,10]]) {
+    near(work,31/32,1e-10);
+    near(kept,147/512,1e-10);
+    console.log({rows,p,work,kept});
+    for(const [probability,gates,value,count] of [[p[hits[0]],total.logical,.9453125,2],
+      [mixed(total.logical),total.logical,.530992,7],[mixed(expanded),expanded,.374159,10],
+      [mixed(pairs),pairs,.134521,32]]) {
+      near(probability,value,1e-6);
       const trials = Math.ceil(Math.log(.01)/Math.log1p(-probability));
-      assert.equal(trials,expect);
-      console.log("99 percent trials, logical gates",trials,trials*circuit.length);
+      assert.equal(trials,count);
+      console.log({gates,probability,trials,gatesForAllTrials:trials*gates});
     }
   }
 }
 assert.equal(reference(y,0,8),null);
+assert(Math.abs(reference(y,4,2)-5/Math.sqrt(3))<1e-12);
 const a = original;
 simulate(a,[]);
 simulate([a[7],...a.slice(0,7),a[15],...a.slice(8,15)],[]);
@@ -373,12 +403,14 @@ simulate([y[7],...y.slice(0,7),y[15],...y.slice(8,15)],[5]);
 simulate(y.map(x=>8-x),[3]);
 simulate(Array(16).fill(4),[]);
 simulate([1,1,5,5,5,5,5,5,1,2,5,5,5,5,4,5],[0,1]);
-for(let k=0;k<64;k++) {
-  const j = k&7, bank = Array(16).fill(4);
-  bank[j] = k&7; bank[j+8] = k>>3;
+simulate([1,1,1,5,5,6,6,6,2,2,2,5,5,5,6,6],[0,1,2]);
+simulate([1,1,1,1,6,6,6,6,2,2,2,2,7,7,7,7],[0,1,2,3]);
+for(let k=0;k<512;k++) {
+  const j = k>>6, bank = Array(16).fill(4);
+  bank[j] = k&7; bank[j+8] = (k>>3)&7;
   let rest = 64-bank.reduce((s,x)=>s+x);
   for(let i=0;rest;i++) if((i&7)!==j) {bank[i]+=Math.sign(rest); rest-=Math.sign(rest);}
-  simulate(bank,bank[j]+bank[j+8]<=3?[j]:[]);
+  simulate(bank,bank[j]+bank[j+8]<=3?[j]:[],false,j);
 }
 console.log("controls pass");
 ~~~
