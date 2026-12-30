@@ -266,7 +266,11 @@ No such transform, real-data recovery improvement or speedup was measured.
 From the root in Bash with Node 22 or 24. The first version ran on 24.24.0 and
 this one on 22.24.0 and 24.22.1. No network, random draws,
 provider, credentials or shot sampling. The 1024-entry state occupies
-8192 bytes. The 10 second timeout is a guard for this fixed input.
+8192 bytes. The basis checks follow one basis state through the permutation
+gates, and the dense state runs the full circuits. On Node 22.24.0 and
+24.22.1, eight runs on a loaded host took 37 to 66 ms for the ten fixture
+banks and 25 to 31 ms for the 512 word-pair banks, both serial. The 10
+second timeout is a guard for this fixed input.
 
 ~~~sh
 set -o pipefail
@@ -313,6 +317,16 @@ function run(v,gates) {
     }
   }
 }
+function follow(k,gates) {
+  let sign = 1;
+  for(const [op,t,c] of gates) {
+    assert(op!=="H");
+    if(!c.every(b=>k&(1<<b))) continue;
+    if(op==="X") k ^= 1<<t;
+    else if(k&(1<<t)) sign = -sign;
+  }
+  return [k,sign];
+}
 function cost(gates) {
   let single=0,cx=0,ccx=0,aux=0;
   for(const [op,t,c] of gates) {
@@ -346,18 +360,12 @@ function simulate(a,expected,report=false,only=null) {
   const hits = [];
   for(let j=0;j<8;j++) {
     if(only!==null && j!==only) continue;
-    v.fill(0); v[j]=1;
-    run(v,forward);
     const sum = a[j]+a[j+8];
-    assert.equal(v[j+(sum<<6)],1);
-    run(v,mark);
-    if(sum>0) assert(v[j]===0);
-    run(v,invert(forward));
+    assert.deepEqual(follow(j,forward),[j+(sum<<6),1]);
     assert(Math.abs(reference(a,j)-(8-sum)/Math.sqrt(1.75))<1e-12);
     const hit = reference(a,j)>4.5/Math.sqrt(1.75);
     if(hit) hits.push(j);
-    assert.equal(v[j],hit?-1:1);
-    assert(v.slice(8).every(x=>x===0));
+    assert.deepEqual(follow(j,oracle),[j,hit?-1:1]);
   }
   assert.deepEqual(hits,expected);
   if(only!==null) return;
