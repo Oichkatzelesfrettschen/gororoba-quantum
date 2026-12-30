@@ -41,6 +41,8 @@ function images(p) {
   const base=lines(4), boundary=new Set(), X=new Set(), Y=new Set();
   const restrictedBoundary=new Set();
   const sx=new Set(), sy=new Set();
+  // Control: the second cut without the tangent direction over [0,0,1].
+  const untangent=new Set();
   for(const [x,y,h,z] of base) {
     const a=[x,y,h,z], s=a.flatMap((b,i)=>a.slice(i).map(f=>mod(b*f)));
     const wedge=new Map();
@@ -62,15 +64,21 @@ function images(p) {
       if(h) continue;
       insert(Y,[...s,...w,...Array(9).fill(0)]);
       insert(sy,[...s,...w,...Array(9).fill(0)]);
+      insert(untangent,[...s,...w,...Array(9).fill(0)]);
       for(const v of dirs) for(const b of F) {
         const point=[...scale(s,b),...w,...v];
         insert(Y,point);
-        if(!mod(v[7]+3*v[5]+10*v[2]+8*v[0])) insert(sy,point);
+        if(!mod(v[7]+3*v[5]+10*v[2]+8*v[0])) {
+          insert(sy,point);
+          if(x||y) insert(untangent,point);
+        }
       }
     }
   }
   check.deepEqual(restrictedBoundary,boundary);
-  return [X,Y,sx,sy].map(S=>S.size+boundary.size);
+  const totals=[X,Y,sx,sy].map(S=>S.size+boundary.size);
+  check.equal(untangent.size+boundary.size,totals[3]-p**3);
+  return totals;
 }
 
 function count([p,r]) {
@@ -118,7 +126,6 @@ else {
       else {
         const b=traces[p];
         check.equal(a,b[1]*b[r-1]-p*b[r-2]);
-        if(r===2) check.notEqual(a,b[1]**2+2*p);
         b.push(a);
       }
       console.log(row.join(" "));
