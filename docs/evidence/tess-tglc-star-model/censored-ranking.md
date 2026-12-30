@@ -130,7 +130,7 @@ residuals, unsuitable as stellar transit labels.
 
 From the repository root in Bash, set PYTHON to the interpreter with NumPy
 and SciPy. The deterministic Sobol rule uses no scrambling. Keep assertions
-enabled. The two small numerical loops cover two groups and five scores.
+enabled. The two small numerical loops cover two groups and seven scores.
 The run uses one thread, less than 256 MiB of numerical arrays and a 20 s limit.
 
 ~~~sh

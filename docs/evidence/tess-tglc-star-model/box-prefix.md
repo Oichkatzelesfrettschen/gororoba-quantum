@@ -53,8 +53,10 @@ start now return no score through the schedule and scan on both paths, in
 every batch position and as a batch of their own. A rerun on a shared desktop
 workstation (Python 3.14.7, NumPy 2.5.4, Astropy 8.0.3) keeps the read
 counts, 4096 admissions and the rank order, with largest differences of
-1.96e-13 on the bank and 4.45e-15 on Pi Mensae, both rounded up. Its load
-average was above 30, so its times do not replace the table. The public fixture is a short processed light curve. Its row windows
+1.96e-13 on the bank and 4.45e-15 on Pi Mensae, both rounded up. The table
+times the code before the repair. The load average was above 30, so the
+rerun's times do not replace them; its prefix median stayed below its sparse
+median. The public fixture is a short processed light curve. Its row windows
 exercise arithmetic only, with no claim about elapsed transit duration.
 
 ## Derivation and boundaries
@@ -312,10 +314,12 @@ or validating that model against the star.
 
 A rerun of 2026-12-30 (exploratory, same desktop) also holds the sparse path
 against dense whitening: at most 7.52e-14 on the 90 irregular windows and
-8.93e-14 on the 93 Pi Mensae windows. The cached path there differs by at
+8.92e-14 on the 93 Pi Mensae windows. The cached path there differs by at
 most 7.51e-14 and 8.95e-14, the bank by 2.23e-14, all rounded up. The plan
 takes its length from the retained index and requires a phase inside the
-period and a width below it. Row and interval counts match the table's run.
+period and a width below it. Row and interval counts match the table's run. The table
+times the code before this change, and under the rerun's load the cached
+median stayed below the sparse one.
 
 | Scan | Five times in ms | Median ms |
 |---|---|---:|
