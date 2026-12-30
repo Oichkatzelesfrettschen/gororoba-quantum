@@ -106,18 +106,47 @@ def check_image_gate(manifest: dict[str, dict[str, str]], listed: frozenset[str]
     if ignored & set(files):
         raise AssertionError(f"core-615 ignores the unmarked tests of {sorted(ignored & set(files))}")
     for name, other in manifest.items():
-        words = other["cmd"]
         if name in ("core-615", "core-runner-image-tests"):
             continue
-        if any(file in words for file in files) or re.search(r"-m\s*['\"]?[^'\"]*\brunner_image\b(?!\.)", words):
+        if reaches_image_tests(other["cmd"], files):
             raise AssertionError(f"{name} runs tests that belong to the image gate or to core-615")
 
 
+def reaches_image_tests(command: str, files: list[str]) -> bool:
+    """Whether a pytest command names a file of files, selects the runner-image mark, or runs a directory that holds one
+    without a marker expression that leaves the mark or the audit mark of these tests out."""
+    words = re.split(r"[\s'\"]+", command)
+    if any(file in command for file in files) or re.search(
+        r"-m\s*['\"]?[^'\"]*(?<!not )\brunner_image\b(?!\.)", command
+    ):
+        return True
+    left_out = re.search(r"-m\s*(['\"])not (audit|runner_image)( and not \w+)*\1", command)
+    if "pytest" not in words or left_out:
+        return False
+    options = {word.removeprefix("--ignore=").rstrip("/") for word in words if word.startswith("--ignore=")}
+    targets = {word.partition("::")[0].removeprefix("./").rstrip("/") for word in words[words.index("pytest") + 1 :]}
+    targets = {word for word in targets if word == "." or word == "tests" or word.startswith("tests/")} or {"."}
+    kept = [file for file in files if not options & {str(parent) for parent in Path(file).parents}]
+    return any(target == "." or Path(target) in Path(file).parents for target in targets for file in kept)
+
+
 def image_tests_in_workflows(root: Path, listed: frozenset[str]) -> list[str]:
-    """The workflows and lane scripts that name a file of listed: every hosted lane selects by marker over tests/."""
-    files = {nodeid.partition("::")[0] for nodeid in listed}
-    lanes = [*sorted((root / ".github" / "workflows").glob("*.yml")), root / "ci" / "pr_checks.sh"]
-    return [lane.name for lane in lanes if any(file in lane.read_text(encoding="utf-8") for file in files)]
+    """The workflows and lane scripts with a line that reaches a test of listed. A marker expression held in a variable
+    is read where the script assigns it."""
+    files = sorted({nodeid.partition("::")[0] for nodeid in listed})
+    workflows = root / ".github" / "workflows"
+    found = []
+    for lane in [*sorted((*workflows.glob("*.yml"), *workflows.glob("*.yaml"))), root / "ci" / "pr_checks.sh"]:
+        text = lane.read_text(encoding="utf-8").replace("\\\n", " ")
+        held = re.findall(r"\bdeselect=(\S.*)", text)
+        for line in text.splitlines():
+            if line.lstrip().startswith(("#", "- name:", "name:")):
+                continue
+            commands = [line.replace('"$deselect"', value) for value in held] or [line]
+            if any(reaches_image_tests(command, files) for command in commands):
+                found.append(lane.name)
+                break
+    return found
 
 
 def literal_image_marks(tests: Path) -> list[str]:
@@ -133,12 +162,31 @@ def test_the_image_gate_runs_exactly_what_core_615_deselects() -> None:
     check_image_gate(gates(), listed_image_tests())
 
 
-@pytest.mark.parametrize("tail", ("tests/scripts/test_belenos_suppression_case.py", "-m runner_image tests"))
+@pytest.mark.parametrize(
+    "tail",
+    (
+        "tests/scripts/test_belenos_suppression_case.py",
+        "-m runner_image tests",
+        "-m audit tests",
+        "tests",
+        "./tests/",
+        "tests/scripts",
+        "-q",
+        "-m 'not audit or audit' tests",
+    ),
+)
 def test_a_second_gate_for_the_image_tests_fails(tail: str) -> None:
     manifest = gates()
     manifest["core-999"] = {"name": "core-999", "cwd": ".", "cmd": f'"$PYTHON" -B -m pytest {tail}'}
     with pytest.raises(AssertionError, match="core-999 runs tests"):
         check_image_gate(manifest, listed_image_tests())
+
+
+@pytest.mark.parametrize("tail", ("-m 'not audit' tests", "-m 'not runner_image' tests", "tests/ci"))
+def test_a_second_gate_that_leaves_the_image_tests_out_passes(tail: str) -> None:
+    manifest = gates()
+    manifest["core-999"] = {"name": "core-999", "cwd": ".", "cmd": f'"$PYTHON" -B -m pytest {tail}'}
+    check_image_gate(manifest, listed_image_tests())
 
 
 def test_no_workflow_names_an_image_test(tmp_path: Path) -> None:
@@ -149,9 +197,11 @@ def test_no_workflow_names_an_image_test(tmp_path: Path) -> None:
     (tmp_path / "ci").mkdir()
     (tmp_path / "ci" / "pr_checks.sh").write_text("", encoding="utf-8")
     planted = min(listed).partition("::")[0]
-    (tmp_path / ".github" / "workflows" / "planted.yml").write_text(f"run: pytest {planted}\n", encoding="utf-8")
-    if image_tests_in_workflows(tmp_path, listed) != ["planted.yml"]:
-        raise AssertionError("a planted lane passed")
+    lane = tmp_path / ".github" / "workflows" / "planted.yaml"
+    for tail in (planted, "-m runner_image tests", "-m audit tests", "tests"):
+        lane.write_text(f"run: pytest {tail}\n", encoding="utf-8")
+        if image_tests_in_workflows(tmp_path, listed) != ["planted.yaml"]:
+            raise AssertionError(f"a planted lane passed: {tail}")
 
 
 def test_an_image_test_under_an_ignored_directory_fails() -> None:

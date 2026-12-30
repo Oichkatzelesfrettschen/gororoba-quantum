@@ -420,10 +420,10 @@ def main(argv: list[str] | None = None) -> int:
             failures.append((gate, status, output))
             tail = "\n".join(output.splitlines()[-TAIL_LINES:])
             print(f"\n=== {gate['name']} exit {status} in {gate['cwd']}\n{gate['cmd']}\n{tail}", flush=True)
-            if arguments.logs is None:
-                arguments.logs = Path(mkdtemp(prefix="ci-gate-logs-"))
-            log = arguments.logs / f"{gate['name']}.log"
             try:
+                if arguments.logs is None:
+                    arguments.logs = Path(mkdtemp(prefix="ci-gate-logs-"))
+                log = arguments.logs / f"{gate['name']}.log"
                 log.write_text(output, encoding="utf-8", errors="backslashreplace")
             except OSError as error:
                 # A disk that fills during the run costs this log alone: the later gates and the summary still print.

@@ -297,6 +297,26 @@ def test_a_log_lost_during_the_run_stops_no_later_gate(root: Path, tmp_path: Pat
         raise AssertionError(f"status {status}, ran {marker.exists()}:\n{output.getvalue()}")
 
 
+def test_a_default_log_directory_that_cannot_be_made_stops_no_later_gate(
+    root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(prefix: str) -> str:
+        raise OSError(f"no room for {prefix}")
+
+    marker = tmp_path / "ran"
+    manifest(
+        root,
+        [{"name": "first", "cwd": ".", "cmd": "exit 1"}, {"name": "second", "cwd": ".", "cmd": f"touch {marker}"}],
+    )
+    monkeypatch.setattr(run_gates, "mkdtemp", refuse)
+    with runner(root) as output:
+        status = run_gates.main([])
+    if status != 1 or "whole output of first is lost: no room" not in output.getvalue() or not marker.exists():
+        raise AssertionError(f"status {status}, ran {marker.exists()}:\n{output.getvalue()}")
+    if "PASS second" not in output.getvalue():
+        raise AssertionError(f"the summary lacks the later gate:\n{output.getvalue()}")
+
+
 @pytest.mark.parametrize("name", ("dir/sub", "../escaped", "..", "", "a" * 300))
 def test_a_gate_name_that_is_no_file_name_runs_no_gate(root: Path, tmp_path: Path, name: str) -> None:
     marker = tmp_path / "ran"
