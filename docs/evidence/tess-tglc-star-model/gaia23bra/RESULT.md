@@ -114,3 +114,5 @@ a physical binary-lens fit. Post-download controls can overlap training.
 
 Euclid inner-bulge fields offer separate crowded-field tests. No Euclid
 measurement of this event or hardware evidence enters the score.
+
+[Common pixel likelihood](LOCAL.md) tests the bright blend with shared noise.
