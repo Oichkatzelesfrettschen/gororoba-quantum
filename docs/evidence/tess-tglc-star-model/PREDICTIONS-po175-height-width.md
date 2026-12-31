@@ -20,7 +20,7 @@ from the center on either axis fails, as in the map rule. Height alone passes at
 Each place is read three times: bare, with a planted star, and with a planted Gaussian that holds the light of the star's core alone. The verdict rests on the stars.
 
 - **Star:** 0.9 or 1.2 e/s by turns, 74 percent in a core of sigma 0.71 px (star-blur.json) and the rest in a wing of 1.6 px. [star-profile.json](blind-s19-ccd3/po175-height-width/star-profile.json) sets it beside the median profile of 55 isolated stars of the old strip: it
-  matches within 16 percent up to 1 px and from 1.6 to 3 px, and holds 38 percent more light per pixel at 1.2 px, which makes it no narrower than they are.
+  matches within 17 percent up to 1 px and from 1.6 to 3 px, and holds 37 percent more light per pixel at 1.2 px, which makes it no narrower than they are.
 - **Gaussian:** 0.80 or 0.69 px by turns.
 - **Place:** within 2 px of the center on each axis. The nearest control maps begin at 3 px. A source beyond that raises its own controls, and the map rule then rejects it.
 - The background is fitted again on the planted pixels, as it would be with a real source.
