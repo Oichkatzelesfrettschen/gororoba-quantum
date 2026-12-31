@@ -99,6 +99,26 @@ class RuleTest(unittest.TestCase):
         with mock.patch.object(control, "table", return_value=rows), self.assertRaises(SystemExit):
             linked.covered_nulls()
 
+    def test_a_body_without_weight_is_refused_and_one_out_of_reach_is_lost(self) -> None:
+        bare = np.full((201, 201), -np.inf)
+        with self.assertRaises(SystemExit):
+            linked.recovered(bare, (5.0, 5.0), (0.0, 0.0))
+        self.assertEqual(linked.recovered(bare, (60.0, 0.0), (0.0, 0.0)), 0.0)
+        self.assertEqual(linked.recovered(np.full((201, 201), 4.0), (5.0, 5.0), (0.0, 0.0)), 4.0)
+
+    def test_a_shorter_list_of_images_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            listed = Path(folder) / linked.PLACE / "place-frames.csv"
+            listed.parent.mkdir()
+            listed.write_text("name,forward\na,1\nb,1\nc,0\n")
+            whole = linked.pictures(Path(folder))
+            self.assertEqual(whole["images"], "2")
+            with mock.patch.object(linked.control, "table", lambda _: [whole]):
+                linked.same_pictures(Path(folder))
+                listed.write_text("name,forward\na,1\nc,0\n")
+                with self.assertRaises(SystemExit):
+                    linked.same_pictures(Path(folder))
+
     def test_partial_or_empty_bodies_and_a_failed_control_are_refused(self) -> None:
         whole = [
             {"magnitude": str(m), "largest_S": "9.0", "color": str(linked.COLORS[k % 2])}

@@ -37,6 +37,8 @@ import one_sector_set as one  # noqa: E402
 import peak_trace  # noqa: E402
 import sector_link_control as control  # noqa: E402
 
+import parallel  # noqa: E402
+
 OUT = HERE / "faint-motion"
 FACTORS = (0.55, 0.65, 0.75, 0.9)  # of 0.91 e/s
 DISTANCES = (28.0, 45.0, 60.0, 80.0)  # the first inside the 30 au where the trials begin, as 2003 UP292 is
@@ -234,23 +236,28 @@ def least_chi(turns: np.ndarray, first: np.ndarray, second: np.ndarray) -> np.nd
     return np.stack([(a + gaps[1]).min(1) for a in gaps[0]]) / control.HAN**2
 
 
+def chi_of(item: tuple[np.ndarray, np.ndarray, np.ndarray]) -> np.ndarray:
+    return least_chi(*item)
+
+
 def refused() -> str:
     held = {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in NAMES}
     slips = [surfaces(s)[1] for s in NAMES]
     (known,) = [r for r in control.table(one.OUT / "bodies.tsv") if r["body"] == one.FAINT]
     own = np.array([[float(known[k]) for k in ("east19", "north19", "east45", "north45")]])
     text = [f"least chi-square of the planted pairs at {control.HAN:g} arcsec a day over the orbits of a real pair"]
-    for name in (one.FAINT, "pair"):
-        turns = peak_trace.turns(name, held)
-        chi, mark = least_chi(turns, *slips), float(known["chi_linker"])
+    here, there = (peak_trace.turns(name, held) for name in (one.FAINT, "pair"))
+    still, mark = np.zeros((1, 2)), float(known["chi_linker"])
+    tasks = [(here, *slips), (there, *slips), (here, slips[0], still), (here, still, slips[1])]
+    faint, pair, first, second = parallel.ordered_map(chi_of, tasks, min_items=2)
+    for name, chi in ((one.FAINT, faint), ("pair", pair)):
         line = f"  {name}: median {np.median(chi):.2f}, {np.mean(chi >= control.LEVEL):.4f} would be refused, "
         text.append(line + f"{np.mean(chi >= mark):.4f} at {mark:.2f} or more")
         if name == one.FAINT:
-            alone = [least_chi(turns, slips[0], np.zeros((1, 2))), least_chi(turns, np.zeros((1, 2)), slips[1])]
             text.append(
-                f"    its own errors give {least_chi(turns, own[:, :2], own[:, 2:])[0, 0]:.2f}, the linker {mark:.2f}; "
-                f"refused by the errors of sector 19 alone {np.mean(alone[0] >= control.LEVEL):.4f}, of sector 45 "
-                f"alone {np.mean(alone[1] >= control.LEVEL):.4f}"
+                f"    its own errors give {least_chi(here, own[:, :2], own[:, 2:])[0, 0]:.2f}, the linker {mark:.2f}; "
+                f"refused by the errors of sector 19 alone {np.mean(first >= control.LEVEL):.4f}, of sector 45 "
+                f"alone {np.mean(second >= control.LEVEL):.4f}"
             )
     return "\n".join(text) + "\n"
 
@@ -263,8 +270,9 @@ def fair() -> str:
         "losses at the best orbit through both places, for pairs of planted bodies and for each real pair; "
         f"{sum(b.sum() for b in beyond)} with a peak beyond the surface, whose pairs count from none to all"
     ]
-    for r in control.table(peak_trace.OUT / "joint.tsv"):
-        loss = fitted(peak_trace.turns(r["name"], held))
+    real = control.table(peak_trace.OUT / "joint.tsv")
+    losses = parallel.ordered_map(fitted, [peak_trace.turns(r["name"], held) for r in real], min_items=2)
+    for r, loss in zip(real, losses, strict=True):
         large = loss >= float(r["loss"])
         text.append(
             f"  {r['name']}: {float(r['loss']):.2f}; planted median {np.median(loss):.2f}, 0.95 under "

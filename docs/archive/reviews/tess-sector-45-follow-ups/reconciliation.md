@@ -60,3 +60,11 @@ Ruling: proceed after fixes. The predictions were applied as written.
 | U-3 is undecided on a withdrawn reading and not merely open | Survives: reworded |
 | Whole-file writes of two shared JSON files after merges | Refuted: against the merge base both only gain lines |
 | The kept surfaces may not have the reach the code assumes | Refuted: both are 25 by 25, as a reach of 12 needs |
+
+## Hosted round (Codex)
+
+| Finding | Disposition |
+|---|---|
+| A planted body without image weight would count as one not recovered | Survives: refused, with a test. The three bodies at 0 are 26.8 to 32.1 arcsec off and have no trial position in reach, and the other 253 have one |
+| The reductions over planted pairs run serially | Survives: 150 to 360 ms each, now mapped over the worker pool; the text is the same |
+| The target could be opened on fewer images than its null | Survives: images.tsv holds the count and the digest of the list, checked before bodies and target. It was written after the runs; the list on disk is older than all of them |

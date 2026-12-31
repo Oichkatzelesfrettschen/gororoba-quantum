@@ -23,6 +23,7 @@ of the pair carries its own.
 from __future__ import annotations
 
 import csv
+import hashlib
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -225,6 +226,18 @@ def largest(best: np.ndarray, *discs: tuple[tuple[float, float], float]) -> tupl
     return float(held.flat[at]), at
 
 
+def recovered(best: np.ndarray, at: tuple[float, float], cell: tuple[float, float]) -> float:
+    """The largest S within 3 arcsec of a body and within RADIUS of the place of its target, or 0 for a body so far off
+    that no trial position lies in both. Positions without weight are no reading and stop the run."""
+    discs = (at, 3.0), (cell, stack.RADIUS)
+    value = largest(best, *discs)[0]
+    if np.isfinite(value):
+        return max(value, 0.0)
+    if np.isfinite(largest(np.zeros_like(best), *discs)[0]):
+        raise SystemExit("a body lies where the images hold nothing")
+    return 0.0
+
+
 def commit(name: str, rows: list[dict[str, Any]]) -> None:
     OUT.mkdir(exist_ok=True)
     control.write(OUT / name, rows)
@@ -245,6 +258,18 @@ def workspace(store: Path) -> Path:
         if not (own / PLACE / name).exists():
             (own / PLACE / name).symlink_to((store / PLACE / name).resolve())
     return own
+
+
+def pictures(store: Path) -> dict[str, str]:
+    """The list of images of the place: how many are searched, and the digest of the list."""
+    text = (store / PLACE / "place-frames.csv").read_bytes()
+    count = sum(r["forward"] == "1" for r in csv.DictReader(text.decode().splitlines()))
+    return {"place": PLACE, "images": str(count), "sha256": hashlib.sha256(text).hexdigest()}
+
+
+def same_pictures(store: Path) -> None:
+    if control.table(OUT / "images.tsv") != [pictures(store)]:
+        raise SystemExit("the images are not those of the null cells")
 
 
 def slips(sector: str) -> np.ndarray:
@@ -344,17 +369,19 @@ def nulls_stage(binned: Path, store: Path) -> None:
         for c, s in zip(cells(), share, strict=True)
     ]
     commit("nulls.tsv", rows)
+    commit("images.tsv", [pictures(store)])
     print(f"{len(orbits)} orbits; {len(rows)} null cells, largest {max(float(r['largest_S']) for r in rows):.3f}")
 
 
 def bodies_stage(binned: Path, store: Path) -> None:
+    same_pictures(store)
     rows = []
     for magnitude in BODIES:
         best, _, _, _, bodies = stage(magnitude, binned, store, pair(PAIR))
         for k, (cell, offset, _, state) in enumerate(bodies):
             at = (cell[0] + offset[0], cell[1] + offset[1])
             # the target is looked for within RADIUS of its place, so a body beyond that is lost
-            found = max(largest(best, (at, 3.0), (cell, stack.RADIUS))[0], 0.0)
+            found = recovered(best, at, cell)
             entry = {"magnitude": magnitude, "color": COLORS[k % 2], "x": f"{at[0]:.2f}", "y": f"{at[1]:.2f}"}
             entry |= {"distance_au": f"{state[2]:.2f}", "largest_S": f"{found:.3f}"}
             rows.append(entry)
@@ -460,10 +487,13 @@ def open_stage(binned: Path, store: Path) -> None:
     covered_nulls()
     planted_bodies()
     known_body()
+    same_pictures(store)
     loaded = [Path(f) for m in list(sys.modules.values()) if (f := getattr(m, "__file__", None))]
     tree = HERE.parents[2]
     needed = [RECORD, *(f for f in loaded if f.is_relative_to(tree)), lists.FIRST, lists.SECOND, lists.OBSERVER]
-    needed += [OUT / f"{n}.tsv" for n in ("control", "nulls", "bodies")] + [FAINT / f"{s}.tsv" for s in ("19", "45")]
+    needed += [OUT / f"{n}.tsv" for n in ("control", "nulls", "bodies", "images")] + [
+        FAINT / f"{s}.tsv" for s in ("19", "45")
+    ]
     needed += [HERE / "ztf-second-stage" / "places-ccd4-forward.tsv", HERE / "sector-45" / "field.json"]
     git = ["git", "-C", str(HERE)]
     held = subprocess.run([*git, "ls-files", "--error-unmatch", *map(str, needed)], capture_output=True)  # noqa: S603
