@@ -1,23 +1,17 @@
-"""Link two TESS sectors by the score surfaces of their peaks, and count the pairs that chance links.
+"""The score surfaces of the listed peaks of three TESS CCDs, and their search under a null for each distance shell.
 
 Usage: surface_link.py passes FIELD BINNED STAGE2 WORK [CORES]
+       surface_link.py grid FIELD BINNED STAGE2 WORK [CORES]
        surface_link.py plants SECTOR BINNED STAGE2 WORK [CORES]
-       surface_link.py gather WORK
-       surface_link.py pairs
-       surface_link.py report [--check]
 
 passes  both passes of a field of WHERE, one core after another. For every listed peak the best score of each square
         of 1 arcsec a day of motion about its best trial, and the bins of that trial; beside them the search under a
-        null of its own for each distance shell, which PREDICTIONS-reversed-peak-causes.md reads. One file a core and
-        pass in WORK. CORES is a list like 0,0;3,5
+        null of its own for each distance shell. One file a core and pass in WORK. CORES is a list like 0,0;3,5
+grid    the planted bodies of the grid7 pass under that null
 plants  the bodies of faint_motion.py moving, with the surface of each found one of score 5 and more
-gather  those files; surface-link/FIELD-PASS.npz and plants-SECTOR.npz
-pairs   every pair of listed peaks of CCD 4 of sector 19 and of sector 45, and the known bodies: the least loss of
-        squared score of an orbit through both places, and the least chi-square of the present linker
-report  the share of planted pairs and the number of chance pairs that both linkers keep; surface-link/reading.txt
 
-The loss of a pair is what the two squared scores together drop from their peaks to the best allowed orbit through
-both places. No random number is drawn. The record is PREDICTIONS-surface-link.md.
+surface_link_read.py reads what these stages leave. No random number is drawn. The records are
+PREDICTIONS-surface-link.md and PREDICTIONS-reversed-peak-causes.md.
 """
 
 from __future__ import annotations
@@ -37,12 +31,10 @@ import blind_search_ccd as ccd  # noqa: E402
 import faint_motion  # noqa: E402
 import one_sector_set as one  # noqa: E402
 import peak_trace  # noqa: E402
-import sector_link_control as control  # noqa: E402
 
-import parallel  # noqa: E402
 from tess.blind_search import huber_kappa  # noqa: E402
 
-OUT = HERE / "surface-link"
+KEPT = ("place", "value", "best", "motion", "face", "bins", "path", "shell", "scale", "shell_scale", "typical")
 WHERE = {"ccd3": ("19", "3"), "ccd4": ("19", "4"), "45": ("45", "3")}  # sector and CCD of camera 1
 DEPTH = {"ccd3": 250, "ccd4": 250, "45": 1000}  # peaks of a list; the linker of record reads 250 of each
 PASSES = ("forward", "reverse")
@@ -97,10 +89,7 @@ def faces_of(prep: Any, field: str, rows: list[dict[str, str]]) -> dict[str, np.
     """The surfaces and the bins of the peaks of one core, and the scales of the nulls."""
     kappa = huber_kappa()
     null, scales = peak_trace.nulls_of(prep, kappa), shell_scales(prep, kappa)
-    held: dict[str, list[Any]] = {
-        k: []
-        for k in ("place", "value", "best", "motion", "face", "bins", "path", "shell", "scale", "shell_scale", "typical")
-    }
+    held: dict[str, list[Any]] = {k: [] for k in KEPT}
     for row in rows:
         spot = int(row["column"]) - prep.column0, int(row["row"]) - prep.row0
         best, spots = peak_trace.scores_about(prep, spot, null, kappa)
@@ -180,12 +169,19 @@ def plants(sector: str, binned: Path, stage2: Path, work: Path, cores: list[tupl
         faint_motion.moving(sector, binned, stage2, work, cores)
 
 
+def grid(field: str, binned: Path, stage2: Path, work: Path, cores: list[tuple[int, int]]) -> None:
+    aim(field)
+    linked_work(work, stage2, WHERE[field][0])
+    ccd.search_cores(binned, work, ["grid7"], cores, "stage3", SHELL, prefetch=True, batch_wcs=True)
+
+
 def main(argv: list[str]) -> int:
-    if argv[:1] in (["passes"], ["plants"]) and len(argv) in (5, 6):
+    if argv[:1] in (["passes"], ["grid"], ["plants"]) and len(argv) in (5, 6):
         cores = cores_of(argv[5] if len(argv) == 6 else None)
         if argv[0] == "plants" and len(argv) == 5:
             cores = faint_motion.EVERY
-        (passes if argv[0] == "passes" else plants)(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]), cores)
+        stage = {"passes": passes, "grid": grid, "plants": plants}[argv[0]]
+        stage(argv[1], Path(argv[2]), Path(argv[3]), Path(argv[4]), cores)
         return 0
     raise SystemExit(__doc__)
 

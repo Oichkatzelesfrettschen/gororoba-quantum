@@ -17,7 +17,7 @@ distances beyond 77.8 au. Nearness to bright stars explains a part on a crowded 
 
 ## Method
 
-- [surface_link.py](surface_link.py) `passes` searches CCDs 3 and 4 of sector 19 and CCD 3 of sector 45, all of camera
+- [surface_link.py](surface_link.py) `passes` and `grid` searches CCDs 3 and 4 of sector 19 and CCD 3 of sector 45, all of camera
   1, again with the variant V4-shell of the engine, which takes the null of each distance shell from 24 tracks of that
   shell. Nothing else differs from V4. Cause 1 was seen on CCD 3 of sector 19, so **sector 45 is the test** and the
   other two are read beside it.
