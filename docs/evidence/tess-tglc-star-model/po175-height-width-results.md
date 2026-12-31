@@ -82,6 +82,6 @@ Were they 0.1 px wider at the same heights, the joint score would pass 256 and b
 ## The one read
 
 - The strips arrive with the facts fixed before: 11,207 frames, 7,378 accepted and 152 live bins, of the same frame list. 113.5 GB of pixels are streamed and 3.1 GB kept.
-- The high band opens at 01:55 UTC on 2026-12-31 and the low band at 02:26. Two starts before that end without a mark: one asks for more memory than is free, the other does not find its script. No band is opened twice.
-- The reading and the judgment run on the code of commit 6bbd50372. The command `descriptive` and its record come after the verdict, whose file is unchanged. No module that the reading imports differs between that commit and this page.
+- The high band opens at 01:55 UTC on 2026-12-31 and the low band at 02:26. Two starts before that end without a mark: one asks for more memory than is free, the other does not find its script. No band is opened twice. At that commit the script looked for finite pixels in each bin just before it wrote the mark; it kept only which bins hold any. The mark now comes first.
+- The reading and the judgment run on the code of commit 6bbd50372. The command `descriptive` and its record come after the verdict, whose file is unchanged. Later changes of the script touch the order of the mark, the spread of the bootstrap over processes and the descriptive record; verdict.json comes out byte for byte the same. No module that the reading imports differs.
 - The records are in [po175-height-width](blind-s19-ccd3/po175-height-width/): the marks, the tables of both bands and of the white noise, verdict.json and noise.json. `po175_height_width.py check` recomputes score.json, verdict.json, noise.json and descriptive.json from the tables.

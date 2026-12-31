@@ -254,12 +254,13 @@ def read_cmd(calib: Path, directory: Path, band: str) -> None:
         raise SystemExit("the score is not fixed")
     gate_strip(directory, band)
     box, _, _ = s86.load_box(calib)
-    strip = s86.load_strip(directory, box)
     items = list(enumerate(load_places(band)))
-    # The mark stays when a run ends early, so that a second look at a band takes a deliberate act.
+    # The mark stays when a run ends early, so that a second look at a band takes a deliberate act.  load_strip looks
+    # for finite pixels in every bin, so the mark comes before it.
     if band != "old":
         with (OUT / f"opened-{band}").open("x") as mark:
             mark.write(digest([center for _, center in items]) + "\n")
+    strip = s86.load_strip(directory, box)
     start = time.perf_counter()
     rows = parallel.ordered_map(Reader(strip, box, ps.kappa(), band), items, min_items=2)
     mn.write_rows(target, [r for found in rows for r in found])
@@ -503,19 +504,35 @@ def blocks(held: Table, size: tuple[int, int]) -> np.ndarray:
     return np.asarray(np.unique(keys, axis=0, return_inverse=True)[1]).ravel()
 
 
+@dataclass
+class Replicate:
+    """The frozen and the matched shares of one draw, given how often each block is drawn."""
+
+    held: Table
+    weight: float
+    cutoffs: dict[str, float]
+    member: np.ndarray
+
+    def __call__(self, drawn: np.ndarray) -> dict[str, dict[str, list[float]]]:
+        times = drawn[self.member].astype(float)
+        cuts = {"frozen": self.cutoffs, "matched": None}
+        return {kind: shares(self.held, self.weight, cut, times) for kind, cut in cuts.items()}
+
+
 def resampled(held: Table, score: dict[str, Any], seed: int, size: tuple[int, int]) -> dict[str, Any] | None:
     """95 percent intervals of the ratios of false passes and of the recovery differences.  A block keeps its bare and
     planted maps together, and the matched cutoffs are found again in every draw."""
+    import parallel
+
     member = blocks(held, size)
     count = int(member.max()) + 1
     if count < 2:
         return None
     rng = np.random.default_rng([seed, *size])
     found: dict[str, dict[str, list[float]]] = {k: {} for k in ("frozen", "matched")}
-    for _ in range(RESAMPLES):
-        times = np.bincount(rng.integers(0, count, count), minlength=count)[member].astype(float)
-        for kind, cuts in (("frozen", score["cutoffs"]), ("matched", None)):
-            now = shares(held, score["weight"], cuts, times)
+    draws = [np.bincount(rng.integers(0, count, count), minlength=count) for _ in range(RESAMPLES)]
+    for replicate in parallel.ordered_map(Replicate(held, score["weight"], score["cutoffs"], member), draws):
+        for kind, now in replicate.items():
             for one, other in PAIRS:
                 above, below = now[one][0], now[other][0]
                 ratio = above / below if below > 0 else NO_BASE if above > 0 else 1.0

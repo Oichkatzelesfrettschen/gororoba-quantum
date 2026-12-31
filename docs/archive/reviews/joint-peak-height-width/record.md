@@ -78,3 +78,12 @@ The Advisor reads c0c4b9236 with the fourth pass. Ruling: the verdict and the el
 | Tables made after the verdict are exploratory; "refuted" is too strong; the use of a rule is a decision | Fixed in the page and above. |
 | Run the full check of the seed sums, change the retained flags against the short test, lint with the pinned tools | Done. 0 rows unread; 8 of 8 changed records are caught and the unchanged one passes; lint and types pass. |
 | The text of the pull request and this record | Done. |
+
+## Hosted Codex round
+
+Codex reads fbba10a4c and posts two findings.
+
+| Finding | Disposition and evidence |
+|---|---|
+| The strip is scanned for finite pixels before the mark is written | Confirmed and fixed. The mark comes first, with a test that it stands when the strip fails to load. Each band was opened once, and the scan returns only which bins hold a pixel, so the read is unaffected; the page states it. |
+| The bootstrap replicates run serially | Confirmed and fixed. The draws are made first and mapped through parallel.py; verdict.json comes out byte for byte the same. |

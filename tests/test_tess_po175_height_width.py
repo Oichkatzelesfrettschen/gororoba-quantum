@@ -196,6 +196,19 @@ class GuardTest(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     hw.read_cmd(Path(name), Path(name), "low")
 
+    def test_the_mark_stands_when_the_strip_fails_to_load(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(hw, "OUT", Path(name)):
+            (Path(name) / "score.json").write_text("{}")
+            with (
+                mock.patch.object(hw, "gate_strip"),
+                mock.patch.object(hw.s86, "load_box", return_value=(None, None, None)),
+                mock.patch.object(hw.s86, "load_strip", side_effect=ValueError("another strip")),
+                mock.patch.object(hw, "load_places", return_value=[(0, 0)]),
+                self.assertRaisesRegex(ValueError, "another strip"),
+            ):
+                hw.read_cmd(Path(name), Path(name), "low")
+            self.assertEqual((Path(name) / "opened-low").read_text().strip(), hw.digest([(0, 0)]))
+
     def test_a_list_changed_after_the_opening_stops_the_verdict(self) -> None:
         rows = synthetic(100, 0.2)
         listed = sorted({(int(r["cx"]), int(r["cy"])) for r in rows})
