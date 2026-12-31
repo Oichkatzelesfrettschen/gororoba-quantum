@@ -71,6 +71,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_grover_line as grover  # noqa: E402
 import iqm_sim  # noqa: E402
+from iqm_case_rebuild import check_files, retained_circuit  # noqa: E402
 from iqm_jobs import CASE_SCHEMA, JOB_SECONDS, ceiling_credits, dump  # noqa: E402
 from iqm_platform import sha256  # noqa: E402
 from iqm_signed_probe import ACTIVE_SHOT_SECONDS, CALIBRATION_FILES, OPTIONS, relaxed, target_of  # noqa: E402
@@ -406,7 +407,7 @@ def square_score(item: tuple[list[str], str]) -> tuple[list[str], float | None, 
         return square, None, f"{type(error).__name__}: {error}"
 
 
-def grover_arms() -> list[Arm]:
+def grover_arms(case: Path | None = None) -> list[Arm]:
     path, rev = FORWARD_PATH, REVERSED_PATH
 
     def line(marked: str, k: int, p: list[str], name: str) -> Arm:
@@ -416,6 +417,10 @@ def grover_arms() -> list[Arm]:
     # The four one-iteration circuits are compiled once (one seeded transpile of the generic compile) and each
     # copy takes them under its own name, so no compilation repeats per copy.
     generic_once = generic_mapped("101", path, "m101-k1-generic")
+    if case is not None:
+        # The fused and the padded circuits derive from this one, so they follow the retained synthesis.
+        copy_name = {"name": "m101-k1-generic-c0"}
+        generic_once = retained_circuit(generic_once | copy_name, case, synthesized=True)
     line_once = grover.line_arm("101", 1, path, "m101-k1")[1]
     fused_once = fused(generic_once, path, "m101-k1-fused")
     one_iteration_circuits = {
@@ -504,7 +509,8 @@ def retention(p: float, k: int) -> float:
     return (p - 1 / 8) / (ideal_probability(k) - 1 / 8)
 
 
-def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
+def build_from(calibration_dir: Path, case: Path | None = None) -> tuple[dict[str, str], dict[str, Any]]:
+    """The files and the prediction of the case; case names a directory whose equivalent circuits the build takes."""
     calibration = iqm_sim.Calibration.from_directory(calibration_dir)
     retained = json.loads((RETAINED_CASE / "prediction.json").read_text(encoding="utf-8"))
     if retained["path"] != FORWARD_PATH:
@@ -514,7 +520,10 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     if SQUARE not in [s for _, s in usable]:
         raise ValueError(f"the case's square {SQUARE} has no complete calibration")
     square = SQUARE
-    jobs = {"grover": grover_arms(), "sedenion": sedenion_arms(square)}
+    jobs = {"grover": grover_arms(case), "sedenion": sedenion_arms(square)}
+    if case is not None:
+        for arm in itertools.chain.from_iterable(jobs.values()):
+            arm["circuit"] = retained_circuit(arm["circuit"], case)
     files: dict[str, str] = {}
     for arms in jobs.values():
         for arm in arms:
@@ -753,14 +762,8 @@ def write(directory: Path, source: Path) -> None:
 
 
 def check(directory: Path) -> None:
-    files, _ = build_from(directory / "calibration")
-    present = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
-    expected = set(files) | {f"calibration/{name}" for name in CALIBRATION_FILES}
-    if present != expected:
-        raise ValueError(f"{directory}: files differ from the build: {sorted(present ^ expected)}")
-    for rel, text in files.items():
-        if (directory / rel).read_text(encoding="utf-8") != text:
-            raise ValueError(f"{directory}/{rel} differs from the build")
+    files, _ = build_from(directory / "calibration", directory)
+    check_files(directory, files, {f"calibration/{name}" for name in CALIBRATION_FILES})
     print(f"{directory}: matches the build from its retained calibration")
 
 

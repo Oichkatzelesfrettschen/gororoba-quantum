@@ -10,15 +10,22 @@ repository-relative; a branch name stands for its worktree.
 | [Reversible transit scoring](reversible-box/reconciliation.md) and [brief](reversible-box/brief.md) | Boundary sums, the two-hit blind spot, counting units and the case against a Heron run |
 | [Sector 19 trajectory support](trajectory-support/reconciliation.md) | Velocity bounds, missing pixels, source profiles and spatial controls |
 | [MicroObservatory](microobservatory/record.md) | Differential photometry, detector response and FITS contract |
+| [Retained Garnet contrasts and offset dispersion](garnet-retained-contrasts/record.md) | Wait subtraction, the level-two ambiguity and the median-centered dispersion |
 | [Campaign registration](campaign-registry/reconciliation.md) and [brief](campaign-registry/brief.md) | Duplicate-name checks, builder reuse and the nightly time budget |
 | [Kingston covariance-cone fit](kingston-covariance-cone/record.md) | Numerical acceptance, unit invariance and conditional slope calibration |
 | [Third-prime rank receipts](third-prime-rank-receipts/record.md) | Six degree-two comparisons, fiber labels, and receipt checks |
+| [Point counts and Betti numbers of the zero-divisor hypersurfaces](a5-gram-counts/record.md) | Counts over odd fields, Frobenius eigenvalues, the genus-one plane section and the A_6 cofactor |
 | [Segment conjecture ledger identity](segment-claim-id/record.md) | Resolve the duplicate A5-803 and preserve the torsion citation |
 | [Components of the Stiefel zero-divisor set](stiefel-components/README.md) | Two components at n = 6 to 9, and the element that contradicts Theorem 3.5 of math/0512517 |
 | [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
+| [Projective support census](cd-projective-supports/record.md) | Block reductions for two to four coordinates and the independent 16D control |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
+| [Scatter after the orbit gap](after-gap-frame-halves/record.md) | Disjoint cadences, column moves, equal pixel weights and planted backgrounds |
+| [Hephaistos candidates in TESS](hephaistos-dyson-candidates/record.md) | Plane-fit controls, two refuted reader premises and the limits of a 21 arcsec pixel |
+| [Censored ranking and prefix box search](censored-ranking/record.md) | Priors in detection units, a contaminated comparison and separated runs in a prefix sum |
+| [Bin error scaling](bin-error-scaling/record.md) | Three ties outside the choosing CCD, an aliased control and a jackknife error on synthetic tracks |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
 | [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |
@@ -33,6 +40,7 @@ repository-relative; a branch name stands for its worktree.
 | [Kernel block citations](kernel-block-citations/record.md) | Lean and Rocq theorems in five rows of the A_5 findings ledger |
 | [Code Review Rules](code-review-rules/record.md) | The section of the guide that the hosted review reads, its baseline and its test |
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
+| [Whole core suite gate](whole-core-suite-gate/record.md) | A leaked address-space cap, nine image tests in their own gate and the whole log of a failing gate |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [TESS detector and sky calibration](tess-detector-controls/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/detector-controls/RESULT.md) | Full-detector ranks, stellar profiles, known movers, orbit transfer, spectral signs and nightly color residuals |
 | [TESS sky anchors](sky-anchors/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/sky-anchors/RESULT.md) | Gaia registration, mover ephemerides, orbit arcs, spin ambiguity and later visits |
@@ -563,6 +571,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [Web addresses in the path guard, and replays on demand](path-guard-address/record.md) | The host rule of the guard, and which tests replay a whole record |
 | [Strap or scatter](strap-or-scatter/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, then the Advisor, on the after-gap bias of TESS sector 59: two readings of its scatter withdrawn, and a remedy predicted and tested from the first reader's finding |
 | [Gas width and line ratios of five MaNGA galaxies](line-ratios-and-width/record.md) | agy Neon high, DeepSeek V4.1 Flash high and Mistral 5 Flash max on resolved heads, then the Advisor, on what lights the gas, the shock test and its count of independent points |
+| [One score from peak height and blur width](joint-peak-height-width/record.md) | agy Neon high, DeepSeek V4.1 Flash high, Mistral 5 Flash at max, the Advisor, then one hosted Codex round, on a score of map peaks and its single test on unread sector 86 maps |
 | [Sector 59 peak, sector 86 rate and three MaNGA galaxies](peak-sector-86-halpha/record.md) | agy Neon high, DeepSeek V4.1 Flash high on the resolved head, the Advisor, then one hosted Codex round, on the body search in ZTF images, the false-pass rate of the map rule and the summed galaxy spectra |
 | [Materializer raw comments](materialize-raw-comments/record.md) | agy Helium medium, then the Advisor and Mistral 5 Flash, on the sixth rendering: four surviving mutants closed, two equivalent, and two escaped characters held |
 | [Types lane under two mypy versions](types-under-two-mypy-versions/record.md) | agy Helium medium, Iceman contributor, then Mistral 5 Flash on the resolved head, on annotations in 24 files and overrides for 13 digest-bound modules |

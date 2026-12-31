@@ -500,6 +500,22 @@ square, a field 52 columns from every listed column and three remedies with a pl
 strap columns give the bias one signed profile on three strap groups and none 52 columns away, and the
 offset tracks scatter 3 to 85 times their formal error after the gap over the whole area, strap or not. Scaling each bin's error by the offset tracks sets a planted source 8.61 scatters apart on an unread field, against
 1.32 without it; a common sign below every strap group is refuted by field 2.
+[Bin error scaling predictions](PREDICTIONS-bin-error-scaling.md) test that scaling against no remedy, a dropped window
+and a shifted control on three fields off that CCD, by a contrast computed without a planted source and linear in the
+flux at fixed pixel variance and background. [Bin error scaling results](bin-error-scaling-results.md): all three fields
+tie, so the choice stays undecided there; exploratory checks find the shifted control of sector 66 aliased.
+[Offset tails predictions](PREDICTIONS-offset-tails.md) test it on ED138 sectors 12 and 104 with the standard deviation as
+scatter, whose jackknife error [offset_scatter_calibration.py](offset_scatter_calibration.py) finds right to 11 percent on the
+three scored fields with their registered control, and to 23 percent with a scatter of its own on each side.
+[Offset tails results](offset-tails-results.md): scaling wins its contrast and shortens the tails in both; the hypothesis
+about the jackknife bias fails in sector 12.
+
+[Frame halves predictions](PREDICTIONS-after-gap-frame-halves.md) ask whether that scatter is reproduced by disjoint
+cadences of the same bins, with a level test and column moves, before [after_gap_frame_halves.py](after_gap_frame_halves.py)
+reads a tile. [Frame halves results](after-gap-frame-halves-results.md): 89 to 95 percent of the variance in a half bin
+comes back, local on the detector and growing with the background level. The rest is noise at 1.5 to 35 times the formal
+variance. Equal pixel weights keep the pattern on the far field and field 2, so the GLS weights are not its main source there. A pixel
+response error, a star model residual and a background shape up to about 12 pixels wide stay unparted.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
@@ -603,12 +619,14 @@ separates the null and injection checks from the recovery decision.
 
 [The two-sector linker](sector-linking/RESULT.md) ([predictions](sector-linking/PREDICTIONS.md), [solver](../../../gororoba_quantum/tess/sector_link.py), [control](sector_link_control.py)) joins two detections by Lambert's problem and judges them by their motions: all pairs of 38 catalogued bodies over three and four years and 97 percent over 27 days at the published scatter, with 16 to 25 chance links in 62,500 pairs of false peaks; a first run read 91 percent through a fault of the solver. Its Lambert step [gives the orbits of ADAM Core](sector-linking/RESULT-lambert.md) on all 38 bodies and the same links on two samples; at the limits of the search the two differ by more than predicted on some orbits, mostly over 27 days, and an integration sides with the linker.
 
-[The blind search of sector 45](sector-45/RESULT.md) ([predictions](PREDICTIONS-second-sector-search.md), [depth check](sector-45/DEPTH.md)) finds 84922 (2003 VS2), 19521 Chaos and 470443 (2007 XV50) again above every reversed peak, 710 days after sector 19, and the linker joins each to itself; two reversed lists link 8 of 125,000 pairs by chance. Nine of ten predictions hold. The tenth fails: the highest false peaks of the 20 highest cores are not shown to lie nearer bright stars than grid places do (p 0.25), though longer lists do. [One forward peak above the threshold and one linked pair](sector-45/leads.txt) have no catalogued body; chance expects 0.16 to 0.36 and a few of them, and neither is a detection.
+[The blind search of sector 45](sector-45/RESULT.md) ([predictions](PREDICTIONS-second-sector-search.md), [depth check](sector-45/DEPTH.md)) finds 84922 (2003 VS2), 19521 Chaos and 470443 (2007 XV50) again above every reversed peak, 710 days after sector 19, and the linker joins each to itself; two reversed lists link 8 of 125,000 pairs by chance. Nine of ten predictions hold. The tenth fails: the highest false peaks of the 20 highest cores are not shown to lie nearer bright stars than grid places do (p 0.25), though longer lists do. [One forward peak above the threshold and one linked pair](sector-45/leads.txt) have no catalogued body; chance expects 0.16 to 0.36 and a few of them, and neither is a detection. [A ZTF stack along the orbits that join the pair](ztf-linked-pair/RESULT.md) ([predictions](PREDICTIONS-ztf-linked-pair-wide.md)) finds no source and recovers 62 of 64 planted bodies of r 21.8 and 59 of 64 of r 22.2. [The places in sector 19 that one peak of sector 45 allows](one-sector-set/RESULT.md) ([predictions](PREDICTIONS-one-sector-set.md)) hold no unusual partner of the peak above the threshold, which stays a lead, though a star beside its path may give a part of its signal. 2003 UP292 misses its own link since the linker keeps one motion of a peak whose score is flat over 3 arcsec a day, and one planted faint pair in five loses as much score; [the two score surfaces](PREDICTIONS-moving-bodies.md) together give 27.5 au against 27.9 at JPL.
 
 [The detection efficiency](background-box-size/RESULT-efficiency.md) ([prediction](background-box-size/PREDICTION-efficiency.md), [fit](background-box-size/efficiency.py)) gives the recovered share of three sector 19 CCDs as a logistic in magnitude: half recovery at 20.7 to 21.3 in the TESS band, both ends at or beyond the edge of the injected range, and widths of 0.12 to 0.17 magnitude.
 
 [The short-arc search](short-arc/README.md) ([predictions](short-arc/PREDICTIONS.md)) recovers catalogued asteroids in 3-day stacks of the star-subtracted cubes, with a rule that merges duplicate tracks; every result so far is exploratory.
 
 [The asteroid calibration set](asteroid-calibration/RESULT.md) ([predictions](asteroid-calibration/PREDICTIONS.md), [scorer](asteroid-calibration/asteroid_scores.py), [bodies](asteroid-calibration/asteroid-scores.tsv), [forced flux](../../../gororoba_quantum/tess/forced_track.py)) scores 4,157 catalogued asteroids of CCD 3 on their JPL Horizons tracks in an exploratory, post hoc run: the flux scale is 0.760 raw and 0.756 star-subtracted, and the paired z ratio of the two image sets has a standard error of 0.70 percent with the bodies of one core left out together.
+
+[Transit ranking experiment](censored-ranking.md) separates survey selection from a phase search.
 
 [Reversible transit scoring](reversible-box.md) counts the logical gates that search a synthetic eight-phase bank and shows why the circuit is no hardware candidate.

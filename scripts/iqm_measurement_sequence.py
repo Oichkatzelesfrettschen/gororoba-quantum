@@ -260,6 +260,11 @@ BILLING_MODELS = {
         "runtime_over": 0.436857,
     },
 }
+# The two fits stay the ceiling models, not predictors, of later jobs. The 28 active-reset Garnet jobs retained by
+# 2026-12-29 were refitted on the first 24 in three forms (these terms; a free coefficient on the schedule; shots times
+# the summed circuit durations): the largest error on the last four is 0.755, 0.567 and 0.669 s, and one job sets each
+# leave-one-out band (8.5, 5.3 and 3.7 s). Runtime passes the worst case of v2 on one job, 01a22e54-874d, by 0.361 s,
+# inside RUNTIME_MARGIN_SECONDS; check_billing_ceiling reads every completed active-reset Garnet job retained.
 BILLING_V2_JOBS = (
     "01a16583-43fc",
     "01a16630-b928",
@@ -1996,6 +2001,52 @@ def check_billing_fit() -> str:
         f"{fixed:.3f} s + {per * 1e6:.3f} us per circuit-shot + {record * 1e6:.3f} us per mid-circuit record, "
         f"residual {residual:.3f} s"
     )
+
+
+def ceiling_row(directory: Path) -> tuple[str, tuple[float, float, int, int]] | None:
+    """The job id of a retained completed active-reset Garnet job with its runtime, compiled schedule, circuit-shots and
+    mid-circuit records, or None for another run."""
+    if load_json(directory / "submission.json")["qc"] != "garnet":
+        return None
+    run = iqm_records.read_run(directory)
+    active = (run.row.get("options", {}).get("active_reset_cycles") or 0) >= 1
+    if run.results["status"] != "completed" or not active:
+        return None
+    shots = run.row["shots"]
+    return run.submission["job_id"][:13], (
+        run.job["metrics"]["runtime_seconds"],
+        run.job["compilation"]["execution_runtime_estimate_seconds"] - JOB_SECONDS,
+        shots * len(run.row["circuits"]),
+        shots * sum(mid_measures(load_json(directory / entry["file"])) for entry in run.row["circuits"]),
+    )
+
+
+@functools.lru_cache(maxsize=1)
+def ceiling_rows() -> dict[str, tuple[float, float, int, int]]:
+    directories = sorted(path.parent for path in (ROOT / "results/iqm/runs").glob("*/submission.json"))
+    found = [row for row in ordered_map(ceiling_row, directories) if row is not None]
+    rows = dict(found)
+    expect(len(rows) == len(found), "two Garnet jobs share the start of their id")
+    return rows
+
+
+def check_billing_ceiling(margin: float = RUNTIME_MARGIN_SECONDS) -> str:
+    """No retained job runs longer than the worst case of v2 or v3 plus the margin that a case keeps below its cancel
+    threshold."""
+    rows = ceiling_rows()
+    expect(len(rows) >= 28, f"{len(rows)} active-reset Garnet jobs are read, of 28 retained by 2026-12-29")
+    text = []
+    for model in ("v2", "v3"):
+        fit = BILLING_MODELS[model]
+        fixed = fit["fixed"] + fit["residual"] + fit["runtime_over"]
+        over = {
+            job: runtime - (schedule + fixed + fit["per_circuit_shot"] * count + fit["per_mid_record"] * records)
+            for job, (runtime, schedule, count, records) in rows.items()
+        }
+        job = max(over, key=lambda name: over[name])
+        expect(over[job] < margin, f"{job} runs {over[job]:.3f} s past the worst case of {model}")
+        text.append(f"{model} {over[job]:.3f} s ({job})")
+    return f"runtime less worst case over {len(rows)} jobs, at most " + ", ".join(text)
 
 
 def check_selection(values: dict[str, float], architecture: dict[str, Any], count: int) -> None:

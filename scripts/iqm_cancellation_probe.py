@@ -59,6 +59,7 @@ from qiskit_aer import AerSimulator
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_sim  # noqa: E402
+from iqm_case_rebuild import check_files  # noqa: E402
 from iqm_jobs import CASE_SCHEMA, ceiling_credits, dump, write_atomic  # noqa: E402
 from iqm_platform import sha256  # noqa: E402
 from iqm_probe_audit import Register  # noqa: E402
@@ -400,13 +401,7 @@ def write(directory: Path, live: bool = False) -> None:
 
 def check(directory: Path) -> None:
     files, _ = build_from(directory / "calibration")
-    present = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
-    expected = set(files) | {f"calibration/{name}" for name in CALIBRATION_FILES}
-    if present != expected:
-        raise ValueError(f"{directory}: files differ from the build: {sorted(present ^ expected)}")
-    for rel, text in files.items():
-        if (directory / rel).read_text(encoding="utf-8") != text:
-            raise ValueError(f"{directory}/{rel} differs from the build")
+    check_files(directory, files, {f"calibration/{name}" for name in CALIBRATION_FILES})
     print(f"{directory}: matches the build from its retained calibration")
 
 
