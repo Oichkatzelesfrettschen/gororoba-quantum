@@ -2,7 +2,8 @@
 
 `gororoba_quantum/spectra/timing.py` holds the residuals of a pulsar timing model with the model's own columns and its noise basis, takes both out together and
 searches the rest for a sinusoid. PINT (`pint-pulsar` 1.1.8) reads the files and evaluates the model. [PREDICTIONS.md](PREDICTIONS.md) fixes seven
-thresholds before a planted signal was scored (commit `28aa6f10e`). On ten pulsars of the NANOGrav 15-year release v2.1.0 six hold and A6, the amplitude, fails. On ten further pulsars V5, the recovery, fails with 8 of 10.
+thresholds before a planted signal was scored (commit `28aa6f10e`). On two sets of ten pulsars of the NANOGrav 15-year release v2.1.0 the fit, the false alarms
+and the amplitude at a known period hold. **Naming an unknown period fails:** over two runs of both sets every planted sinusoid passes the threshold, and 34 of 40 are found at the right period.
 
 ## Mechanism
 
@@ -38,6 +39,18 @@ share A6 fails ([controls-corrected.json](controls-corrected.json)). [controls.j
 
 The adapter is therefore not accepted as a blind search for an unknown period. Read at a period given beforehand, the amplitude meets 0.9 to 1.1 in both sets (medians 0.997 and 1.037, single pulsars 0.85 to 1.15).
 
+## Replication with quantum-drawn seeds
+
+The first records used seeds written as dates. A second run of both sets ([first](controls-replication.json), [second](controls-second-replication.json)) was announced in `06850d230`. The first records decide; a verdict that changes is unstable.
+
+| Id | First record | Replication | Reading |
+|---|---|---|---|
+| A5, recovery | 10 of 10, holds | 8 of 10, fails | unstable |
+| A6, amplitude at the peak | 0.878, fails | 1.014, holds | unstable |
+| V5, recovery | 8 of 10, fails | 8 of 10, fails | fails |
+| V6, amplitude at the known period | 1.037, holds | 1.017, holds | holds |
+| A1 to A4, A7, V1 to V4, V7 | hold | hold | hold |
+
 ## What the thresholds do not show
 
 - **The false-alarm test draws from the noise model it uses.** It checks the algebra and not whether the published noise describes the residuals. The thresholds are for one pulsar; at 1 percent each,
@@ -53,23 +66,32 @@ The adapter is therefore not accepted as a blind search for an unknown period. R
 
 ## The two pulsars that pass as published
 
-J0509+0856 passes in the first set and J1022+1001 in the second. Neither is a claim. Exploratory record: [one-day-out.json](one-day-out.json), written by [one_day_out.py](one_day_out.py).
+J0509+0856 passes in the first set and J1022+1001 in the second. Neither is a claim. Exploratory records: [first](one-day-out.json) and [replication](one-day-out-replication.json), pooled in the counts, written by [one_day_out.py](one_day_out.py).
 
 | Pulsar | Highest peak | Threshold | Lowest and next lowest with one session left out | Steady sinusoids with as large a gap between the two | With the red component of the release's noise chain |
 |---|---|---|---|---|---|
-| J0509+0856, 38 sessions | 25.7 at 30.5 d | 15.9 | 13.3 (MJD 57902), 21.6 | 2 of 107 | 11.4 at 30.5 d |
-| J1022+1001, 55 sessions | 21.7 at 30.9 d | 17.6 | 15.3 (MJD 57808), 18.8 | 13 of 101 | 21.2 at 51.1 d |
+| J0509+0856, 38 sessions | 25.7 at 30.5 d | 15.9 | 13.3 (MJD 57902), 21.6 | 2 of 208 | 11.4 at 30.5 d |
+| J1022+1001, 55 sessions | 21.7 at 30.9 d | 17.6 | 15.3 (MJD 57808), 18.8 | 17 of 206 | 21.2 at 51.1 d |
 
-- **J0509+0856:** one session carries most of the peak, more than a steady sinusoid of that height would allow in 98 percent of cases. The noise chain of the release also holds a flat red component (log10 amplitude -12.2, slope 0.5)
+- **J0509+0856:** one session carries most of the peak, more than a steady sinusoid of that height would allow in 99 percent of cases. The noise chain of the release also holds a flat red component (log10 amplitude -12.2, slope 0.5)
   that the parameter file leaves out, and with it the peak falls to 11.4; the threshold was not drawn anew for that noise.
-- **J1022+1001:** the drop is no evidence, since leaving out the worst of 55 sessions lowers a steady sinusoid as far in 30 percent of cases. The peak stays unexplained. One pass in ten at 1 percent each has a chance of about 10 percent.
+- **J1022+1001:** the drop is no evidence, since leaving out the worst of 55 sessions lowers a steady sinusoid as far in 29 percent of cases. The peak stays unexplained. One pass in ten at 1 percent each has a chance of about 10 percent.
 
-A reader found the session and the chain, and a later one the selection effect. The earlier reading to 10 days is in [follow-up.json](follow-up.json); its shares of the signal left were computed with the faulty form.
+A reader found the session and the chain, and a later one the selection effect. With periods down to 10 days the highest peak of J0509+0856 is 26.9 at 28.9 days ([follow-up.json](follow-up.json)); 4 and 1 of 4,000 noise draws reach it in two runs.
 
-## The two misses of V5
+## The misses
 
-Exploratory. Both signals pass the threshold, at the wrong period: J1745+1017 at 226 days (32.6 against 19.7) and J1022+1001 at 196 days (64.8 against 17.6). Their models leave 0.06 and 0.26 percent
-of a 300-day sinusoid. For J1745+1017 the floor refuses every grid period from 262 to 332 days, so the scan cannot answer there. `hypothesis:` the detection survives a small share and the period does not.
+Exploratory. All six stand above the threshold at a wrong period:
+
+| Pulsar | Record | Statistic, threshold | Period found | Share of a 300-day sinusoid left |
+|---|---|---|---|---|
+| J1745+1017 | second set, both runs | 32.6 and 29.6; 19.7 and 19.5 | 226 d in both | 0.06 percent |
+| J1022+1001 | second set, both runs | 64.8 and 60.1; 17.6 and 19.6 | 196 d in both | 0.26 percent |
+| J1630+3734 | first set, replication | 34.1; 15.6 | 55 d | 0.59 percent |
+| J0509+0856 | first set, replication | 93.4; 16.8 | 558 d | 0.90 percent |
+
+For J1745+1017 the floor refuses every grid period from 262 to 332 days, so the scan cannot answer there. J0614-3329 is a near case: its planted period is itself below the floor (0.07 percent) and it is found at the
+next grid period, 294 days. `hypothesis:` where the model leaves under 1 percent of a sinusoid, the rest looks alike at several periods, so the detection survives and the period does not.
 Check: plant at periods over a range of shares and plot the period error against the share.
 
 ## Limits
@@ -78,7 +100,7 @@ Check: plant at periods over a range of shares and plot the period error against
 - A4 fits the moved model with the unmoved design matrix, which is the linear case.
 - A7 reads the highest peak alone.
 - "An expected statistic of 60" is the signal part, averaged over phase; noise adds 2.
-- The seeds of the scripts are dated literals and not quantum draws, against the rule of this repository. They stay, since a new seed after the result would be a choice.
+- The first records used seeds written as dates; the replication uses a retained quantum draw.
 - The statistic is the single-pulsar F-statistic known from pulsar timing arrays; `enterprise_extensions` holds another implementation. It is not installed here.
 - Times are the topocentric days of the arrival files; the difference from barycentric time is under 0.01 day.
 
@@ -96,4 +118,4 @@ RELEASE is the folder `NANOGrav15yr_PulsarTiming_v2.1.0` (Zenodo 16051178); the 
 "$PYTHON" docs/evidence/spectra-arrival-times/one_day_out.py RELEASE J0509+0856 J1022+1001 --out one-day-out.json
 ```
 
-`controls.json` and `follow-up.json` need the scan of commit `380b033d7`.
+The scripts give the replication records. The first records need commit `08bffa0fe`, and `controls.json` needs `380b033d7`.

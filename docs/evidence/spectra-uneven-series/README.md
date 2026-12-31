@@ -20,7 +20,7 @@ noon, and gave 62 percent for U1; the ten segments are equal in both. An earlier
 
 ## Why U1 fails
 
-Exploratory. SORCE and TSIS-1 overlap at the quiet end of the solar cycle, where the irradiance scatters by only 0.056 W/m^2 about its trend. The instruments differ by 0.031 W/m^2, or 23 parts per million of the
+Exploratory. SORCE and TSIS-1 overlap at the quiet end of the solar cycle, where the irradiance scatters by only 0.057 W/m^2 about its trend. The instruments differ by 0.031 W/m^2, or 23 parts per million of the
 total, on 644 common days. Pairs taken within 0.05 day of each other still give 50 percent, and the degree of the trend changes little (55 to 57 percent, from a mean alone to degree 3). A reader found the
 difference twice as large before May 2018, early in the life of TSIS-1. The threshold asked for more than these two records hold in this period.
 
@@ -35,7 +35,8 @@ difference twice as large before May 2018, early in the life of TSIS-1. The thre
 - U3 and U6 compare with the threshold of the unplanted segment. A reader drew it anew for the three closest cases of U6, and all stay found.
 - **U2, U3 and U9 draw from the fitted model**, so they check the algebra and the refit and not whether the model describes the Sun. Sunspot dips are not Gaussian, and no draw contains one.
 - The red spectrum is a finite set of waves on twice the span with periods of 4 days and more; faster variation counts as white.
-- The seeds are dated literals and not quantum draws, against the rule of this repository; they stay because the result is known.
+- The first record used seeds written as dates. A replication on a retained quantum draw ([record](controls-replication.json), announced in `06850d230`) repeats every verdict: false alarms at most 1.8 percent, 2 of 200 with the noise fitted anew, 1 pass as
+  published, 10 of 10 found, median amplitude ratio 1.03. The segment that starts at Julian day 2457043 passes in both.
 
 ## Replay
 
