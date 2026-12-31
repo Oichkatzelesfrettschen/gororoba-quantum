@@ -35,6 +35,21 @@ The T3 reader of the free order answered "fix first" and Mistral 5 Flash "procee
 | 7 | the 26 tracks miss values of three column moves alone | Fixed |
 | 8 | Mistral: the row of FH-5 hides that the registered fit accepts a step | Fixed: the row says so |
 
+## Last local seat
+
+The Advisor timed out three times on 2026-12-30 and then refused the session, so the fallback list filled the seat. Its earlier routes gave no
+report: a spent pool, a free limit, a reader that ruled on no row and a time limit. DeepSeek v4.1 Flash at high effort read 26a6451e6 and answered "fix first".
+It let 15 of the 16 dispositions stand and reproduced the three records and the tests.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | a rerun that loses a fit passes the control of second-pass row 4 | Fixed: the finite fits must agree as well |
+| 2 | "fixed to the detector pixels" is wider than column moves within a bin | Fixed: the page says local on the detector and names what the drift leaves open |
+| 3 | the column moves have errors of 0.06 to 0.58 | Fixed |
+| 4 | the halves share the path and the bin times | Fixed |
+| 5 | the plants between 12 and 24 pixels are missing, and two scales are not asserted | Fixed: 16 and 20 pixels read like 24, and the self-test asserts five scales |
+| 6 | hypothesis: the weights may add scatter on the read square | Boundary: the page says it is not tested; the read needs its tiles again |
+
 ## Replays
 
 The self-test passes, and verdict.json, window.json and weights.json reproduce under Python 3.14.7.

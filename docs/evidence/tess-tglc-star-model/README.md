@@ -508,7 +508,7 @@ tie, so the choice stays undecided there; exploratory checks find the shifted co
 [Frame halves predictions](PREDICTIONS-after-gap-frame-halves.md) ask whether that scatter is reproduced by disjoint
 cadences of the same bins, with a level test and column moves, before [after_gap_frame_halves.py](after_gap_frame_halves.py)
 reads a tile. [Frame halves results](after-gap-frame-halves-results.md): 89 to 95 percent of the variance in a half bin
-comes back, fixed to the pixels and growing with the background level. The rest is noise at 1.5 to 35 times the formal
+comes back, local on the detector and growing with the background level. The rest is noise at 1.5 to 35 times the formal
 variance. Equal pixel weights keep the pattern on the far field and field 2, so the GLS weights are not its main source there. A pixel
 response error, a star model residual and a background shape up to about 12 pixels wide stay unparted.
 

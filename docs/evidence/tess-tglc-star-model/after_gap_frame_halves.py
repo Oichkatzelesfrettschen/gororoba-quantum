@@ -334,7 +334,9 @@ def weigh(far: Path, second: Path) -> dict[str, Any]:
     # The control of the rerun: its GLS path amplitudes and variances against those measure retained.
     with np.load(far) as data, np.load(far.parent / "halves-far1.npz") as before:
         retained = before["fits"][:, :, :, READS.index("path"), : len(WINDOW)]
-        largest = float(np.nanmax(np.abs(data["fits"][..., :2] - retained)))
+        again = data["fits"][..., :2]
+        require(bool(np.array_equal(np.isfinite(again), np.isfinite(retained))), "the rerun misses other fits")
+        largest = float(np.nanmax(np.abs(again - retained)))
         require(largest <= 1e-6 * float(np.nanstd(retained[..., 0])), f"the rerun differs from the halves by {largest}")
         out["far1_largest_difference_from_halves"] = number(largest)
     for field in SCANS:
@@ -798,11 +800,11 @@ def self_test() -> None:
         require(record["verdict"] == "the weights make the scatter", f"{split}: a column pattern reads {record}")
     for split, record in weight_study("pixels").items():
         require(record["verdict"] == "the weights do not", f"{split}: a pixel pattern reads {record}")
-    # A background smooth over 24 pixels is lost at equal weights. One smooth over 6 keeps its own scatter.
-    for split, record in weight_study("smooth24").items():
-        require(record["verdict"] == "the weights make the scatter", f"{split}: a broad background reads {record}")
-    for split, record in weight_study("smooth6").items():
-        require(record["pooled_ratio"] >= 0.5, f"{split}: a background of 6 pixels reads {record}")
+    # A background smooth over 16 pixels or more is lost at equal weights. A finer one keeps some scatter of its own.
+    lost, kept = "the weights make the scatter", "the weights do not"
+    for scale, reads_as in ((3, kept), (6, "undecided"), (12, "undecided"), (16, lost), (24, lost)):
+        for split, record in weight_study(f"smooth{scale}").items():
+            require(record["verdict"] == reads_as, f"{split}: a background of {scale} pixels reads {record}")
 
     a, b = np.arange(84.0), np.arange(84.0)
     require(shared(a, b)[1] == 0 and share_of(*shared(a, b)) == 1, "equal readings hold noise")

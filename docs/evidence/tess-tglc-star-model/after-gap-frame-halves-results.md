@@ -7,8 +7,8 @@ and the exploratory section followed the first review; the prediction of the tes
 any equal-weight amplitude was read.
 
 Over the ten bins after the gap, 89 to 95 percent of the variance of the offset tracks in a half bin comes back in
-disjoint cadences of the same bin (74 to 98 percent in single bins). The shared part is fixed to the detector pixels and
-grows with the background level. The part that does not come back is still 1.5 to 35 times the formal variance. The formal error therefore lacks
+disjoint cadences of the same bin (74 to 98 percent in single bins). The shared part is local on the
+detector: moves of 15 and 25 columns lose it, so it is no pattern of whole rows. It grows with the background level. The part that does not come back is still 1.5 to 35 times the formal variance. The formal error therefore lacks
 two things: most of it is image structure, and a smaller part is noise.
 
 ## Verdicts
@@ -77,13 +77,14 @@ took 2026-12-30T22:02:26Z to 22:37:41Z for the far field and to 22:54:16Z for fi
 - **Excluded:** a pattern of whole rows as the main cause, and a term that does not change with the level as the main
   cause.
 - **Excluded:** the uneven pixel weights as the main source of the scatter, on the far field and field 2. A column
-  pattern, or a background smooth over 24 pixels, that scatters the tracks through those weights alone is therefore not
+  pattern, or a background smooth over 16 pixels or more, that scatters the tracks through those weights alone is therefore not
   the main cause there. The read square is not tested.
 - **Not excluded by that test:** a background smooth over 3 to 12 pixels. Planted on the synthetic field it scatters
-  the tracks at equal weights too, with pooled ratios of 0.59, 0.60 and 0.40 at 3, 6 and 12 pixels against 0.16 at 24
-  (exploratory). The fields read 1.3 to 1.8, above every planted background, but the plants do not have their weights.
+  the tracks at equal weights too, with pooled ratios of 0.56 to 0.59, 0.60 and 0.40 to 0.44 at 3, 6 and 12 pixels
+  against 0.13 to 0.17 at 16, 20 and 24 (exploratory). The fields read 1.3 to 1.8, above every planted background, but the plants do not have their weights.
 - **Left open:** a response error of the pixels, a residual of the star model that grows with the level, and a background
-  shape finer than the patch or up to about 12 pixels wide. All three are fixed to the pixels and follow the level. Noise
+  shape finer than the patch or up to about 12 pixels wide. All three are local on the detector and follow the level. The path drifts 3 columns over the window, so the halves of
+  one bin do not show that the pattern keeps its pixels from bin to bin. Noise
   that stays correlated for longer than a half bin, and structure of the inputs that both halves share (Limits), would
   also count as shared. The synthetic field of the
   predictions shows that the star model alone can leave such a pattern, with a pooled share of 0.35. The test does not
@@ -139,9 +140,9 @@ residual predicts that it does not. That test parts the first two open causes an
 - The jackknife blocks count tracks after that selection. On the read square they are unequal, four of 12 and one of
   10, and the first spans the 26 tracks left out. Its errors are coarser for that.
 - The halves share the saturation and bleed mask of the full bins (`data["mask"]`), `full.mask`, the median ePSF grid
-  and the background hours: each half takes its own cadences of the background bins, within the same three hours.
+  the path, the bin times and the background hours: each half takes its own cadences of the background bins, within the same three hours.
   Structure that any of these fixes counts as shared.
-- The column moves have errors of 0.1 to 0.6 each. They exclude a mean of 0.5 and measure no profile.
+- The column moves have errors of 0.06 to 0.58 each. They exclude a mean of 0.5 and measure no profile.
 
 ## Record
 
