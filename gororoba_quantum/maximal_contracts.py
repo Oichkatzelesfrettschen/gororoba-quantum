@@ -294,6 +294,7 @@ def _verify_isolation_contract() -> None:
             "kernel_cz_phase",
             "kernel_cz_growth",
             "kernel_cz_rest",
+            "kernel_cz_settling",
             "pathion_kernel_map",
             "pathion_kernel_map_orientation",
             "pathion_kernel_map_orientation_merged",

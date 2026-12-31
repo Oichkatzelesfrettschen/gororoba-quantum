@@ -1,0 +1,477 @@
+"""How the phase of a qubit settles behind a cz, and how long a rest brings the gate back.
+
+The circuits are those of gororoba_quantum/kernel_cz_settling.py. T is the turn of seven cz with their waits and
+pulses, less that of the same waits and pulses without the cz. For each state of the neighbor,
+
+  D(d) = T(flip, first pulse d dt behind the cz) - T(plain, 310)   twice the phase then, less twice that at 302 dt,
+  G(R) = T(plain, R) - T(plain, 0)                                 what a rest of R between the gates adds,
+  misfit = [T(early) - T(plain, 310)] - [D(0) - D(8)]              0 if a pulse only reads the phase at its place.
+
+All three are sums over the gates. A site has two verdicts. Both are one of these where it applies, in this order:
+
+  void          as in kernel_cz_rest_rule: planted angle, readout, shots kept, or a mean of no length;
+  drifts        D(0), D(8) or G(310) differs by more than MOVED between two of the four passes and the other two, or a
+                share of right readings by more than STRAYED between two passes;
+  tips          the center leaves the plane of x and y by more than TIPPED, or by amounts more than TWISTED apart.
+
+The phase, with S the sum of D over both states:
+
+  not additive  the misfit exceeds MISFIT in a state: pulses do more than read the phase, and D is no curve of it;
+  flat          |D| stays under LEAST at every start in both states;
+  front by a, settled by b
+                a: |S| is greatest at a later start than 0 and exceeds that at 0, taken with its sign, by FRONT; a is
+                the first start with SHARE of that change. Else "no front". b: the first start from which |D| stays
+                under LEAST in both states, else "not settled".
+
+The gate:
+
+  phase moves   |D| reaches LEAST somewhere: G holds turns of the waits too, and no part is named;
+  nothing added |G(310)| is under COUNTS in both states;
+  back by R     the first rest from which G, summed with its signs over the states that count, stays at SHARE or more
+                of that at 310 dt.
+
+The question of the case is the phase at 151 and the gate at 109. The other verdicts are reported.
+
+Usage: "$PYTHON" scripts/kernel_cz_settling_rule.py RUN [--out FILE | --check FILE]
+       "$PYTHON" scripts/kernel_cz_settling_rule.py --simulate [--out FILE | --check FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import hashlib
+import json
+import math
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_cz_growth_rule as growth  # noqa: E402
+import kernel_cz_rest_rule as before  # noqa: E402
+import kernel_echo_frames_rule as first_rule  # noqa: E402
+
+import kernel_cz_settling as family  # noqa: E402
+import parallel  # noqa: E402
+import qrng_seeds  # noqa: E402
+
+Array = growth.Array
+TOLERANCE, LEAST_LENGTH, LEAST_KEPT = growth.TOLERANCE, growth.LEAST_LENGTH, growth.LEAST_KEPT
+ASSIGNED, STRAYED, PAIRS = before.ASSIGNED, before.STRAYED, before.PAIRS
+TIPPED, TWISTED = before.TIPPED, before.TWISTED
+MOVED = 0.4  # rad, 5 errors of D in two passes less that in the other two
+LEAST = 0.2  # rad, 5 errors of D
+COUNTS = 0.15  # rad, 4 errors of G
+MISFIT = 0.25  # rad, 5 errors
+FRONT = 0.3  # rad, 5 errors of a difference of S
+SHARE = 0.8
+INDEX = growth.INDEX
+SIM_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#980"
+TRIALS = 200
+SUBJECTS = {151: "phase", 109: "gate"}
+Turns = dict[tuple[str, int], float]
+
+
+def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> dict[str, Array]:
+    """Counts by the name of a circuit, summed over the named passes, each with its own readout."""
+    out = {f"{family.READ}-{bit}-c0": sum(sent[f"{family.READ}-{bit}-c{n}"] for n in passes) for bit in (0, 1)}
+    for kind, bit, repeats, rest, axes in family.rows():
+        for axis in axes:
+            name = family.name_of(kind, bit, repeats, rest, axis)
+            out[name] = sum(sent[family.sent_as(name, n)] for n in passes)
+    return {name: np.asarray(law) for name, law in out.items()}
+
+
+def least_kept(counts: dict[str, Array]) -> float:
+    """Least share of shots whose neighbor reads as prepared, over all circuits."""
+    shares = []
+    for kind, bit, repeats, rest, axes in family.rows():
+        for axis in axes:
+            law = counts[family.name_of(kind, bit, repeats, rest, axis)]
+            shares.append(float(law[INDEX >> family.TARGET & 1 == bit].sum() / max(law.sum(), 1)))
+    return min(shares)
+
+
+def turns_of(counts: dict[str, Array], bit: int) -> tuple[Turns, float]:
+    """T by kind and rest, each by the whole turns nearest to its neighbor in the sweep, and the least length."""
+    points = {
+        (kind, rest): growth.plane(counts, kind, bit, repeats, rest)[0]
+        for kind, b, repeats, rest, _ in family.rows()
+        if b == bit and kind not in ("start", "planted")
+    }
+    least = min(map(abs, points.values()))
+    if least < LEAST_LENGTH:
+        return {}, least
+    out: Turns = {}
+    near = 0.0
+    for rest in family.RESTS:
+        near = out["plain", rest] = growth.angle(points["plain", rest], points[family.STILL + "plain", rest], near)
+    at = family.LONG
+    for kind in family.PULSED:
+        out[kind, at] = growth.angle(points[kind, at], points[family.STILL + kind, at], out["plain", at])
+    return out, least
+
+
+def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
+    """The readings of a site with its neighbor in bit, or None where a mean has no length."""
+    turns, least = turns_of(counts, bit)
+    if not turns:
+        return None
+    at = family.LONG
+    plain = turns["plain", at]
+    curve = {start: turns[kind, at] - plain for kind, start in family.FLIPS.items()}
+    early = turns["early", at] - plain
+    tall = [(kind, rest) for kind, b, n, rest, axes in family.rows() if b == bit and n and "z" in axes]
+    return {
+        "seven_in_a_row": turns["plain", 0],
+        "phase": curve,
+        "pair_adds": early,
+        "misfit": early - (curve[0] - curve[family.SX_DT]),
+        "gate": {rest: turns["plain", rest] - turns["plain", 0] for rest in family.RESTS[1:]},
+        "along_z": {f"{k} {r}": growth.mean(counts, k, bit, family.MANY, r, "z")[0] for k, r in tall},
+        "least_length": least,
+    }
+
+
+def watched(found: dict[str, Any]) -> dict[str, float]:
+    return {"D(0)": found["phase"][0], "D(8)": found["phase"][8], "G(310)": found["gate"][family.LONG]}
+
+
+def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
+    counts = pooled(sent)
+    zero, planted = (growth.plane(counts, kind, 0, 0)[0] for kind in ("start", "planted"))
+    halves = [[pooled(sent, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
+    right = [[growth.right_of(pooled(sent, (n,)), wire) for wire in (0, family.TARGET)] for n in family.PASSES]
+    states: dict[str, Any] = {}
+    for bit in (0, 1):
+        states[str(bit)] = found = state(counts, bit)
+        if not found:
+            continue
+        found["moved"] = {}
+        for pair, both in zip(PAIRS, halves, strict=True):
+            one, two = (state(c, bit) for c in both)
+            if not (one and two):
+                found["moved"] = None
+                break
+            a, b = watched(one), watched(two)
+            found["moved"] |= {f"{p} {pair[0]}{pair[1]}": b[p] - a[p] for p in a}
+    return {
+        "center": layout[0],
+        "neighbor": layout[family.TARGET],
+        "planted_off": growth.angle(planted, zero) - family.PLANTED
+        if min(abs(planted), abs(zero)) >= LEAST_LENGTH
+        else math.pi,
+        "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
+        "assignment_moved": float(np.max(np.ptp(right, axis=0))),
+        "least_kept": least_kept(counts),
+        "neighbor_in": states,
+    }
+
+
+def withheld(found: dict[str, Any]) -> str:
+    """The verdict that stands before both questions, or nothing."""
+    states = list(found["neighbor_in"].values())
+    if abs(found["planted_off"]) > TOLERANCE or found["least_assignment"] < ASSIGNED:
+        return "void"
+    if found["least_kept"] < LEAST_KEPT or not all(s and s["moved"] for s in states):
+        return "void"
+    if found["assignment_moved"] > STRAYED or max(abs(v) for s in states for v in s["moved"].values()) > MOVED:
+        return "drifts"
+    heights = [list(s["along_z"].values()) for s in states]
+    if max(abs(v) for z in heights for v in z) > TIPPED or max(max(z) - min(z) for z in heights) > TWISTED:
+        return "tips"
+    return ""
+
+
+def phase_of(found: dict[str, Any]) -> str:
+    states = list(found["neighbor_in"].values())
+    if max(abs(s["misfit"]) for s in states) > MISFIT:
+        return "not additive"
+    curves = [s["phase"] for s in states]
+    late = [d for d in family.STARTS if max(abs(c[d]) for c in curves) >= LEAST]
+    if not late:
+        return "flat"
+    both = {d: sum(c[d] for c in curves) for d in family.STARTS}
+    top = max(family.STARTS, key=lambda d: abs(both[d]))
+    way = both[top] - both[0]
+    front = "no front"
+    if way * both[top] > 0 and abs(way) >= FRONT:
+        front = f"front by {next(d for d in family.STARTS if (both[d] - both[0]) / way >= SHARE)}"
+    after = [d for d in family.STARTS if d > late[-1]]
+    return f"{front}, {f'settled by {after[0]}' if after else 'not settled'}"
+
+
+def gate_of(found: dict[str, Any]) -> str:
+    states = list(found["neighbor_in"].values())
+    if max(abs(v) for s in states for v in s["phase"].values()) >= LEAST:
+        return "phase moves"
+    parts = [s["gate"] for s in states if abs(s["gate"][family.LONG]) >= COUNTS]
+    if not parts:
+        return "nothing added"
+    whole = sum(abs(g[family.LONG]) for g in parts)
+    shares = {r: sum(math.copysign(g[r], g[r] * g[family.LONG]) for g in parts) / whole for r in family.RESTS[1:]}
+    low = [r for r in family.RESTS[1:] if shares[r] < SHARE]
+    return f"back by {next(r for r in family.RESTS[1:] if not low or r > low[-1])}"
+
+
+def verdicts(found: dict[str, Any]) -> dict[str, str]:
+    held = withheld(found)
+    return {"phase": held or phase_of(found), "gate": held or gate_of(found)}
+
+
+def analyze(run: Path) -> dict[str, Any]:
+    data = (run / "collect.json").read_bytes()
+    head, *groups = json.loads(data)
+    if len(groups) != 1 or groups[0]["group"] != family.FAMILY:
+        raise ValueError(f"groups {[g['group'] for g in groups]}")
+    if void := first_rule.custody(head, groups[0]["executed"]):
+        raise ValueError(f"void: {'; '.join(void)}")
+    whole = json.loads((run / "record.json").read_text(encoding="utf-8"))
+    if family.sent_otherwise(whole):
+        raise ValueError("void: the circuits were sent in another order than the case")
+    layouts = [r["initial_layout"] for r in whole["groups"][0]["replicas"]]
+    index = family.placed(layouts)
+    if index is None:
+        raise ValueError(f"void: placements {layouts}")
+    counts = first_rule.collected(groups[0], {c.name for c in family.design()}, family.SHOTS)
+    sites = [site(counts[n], layouts[n]) for n in index]
+    return {
+        "schema": "kernel-cz-settling-v1",
+        "run": run.name,
+        "collect_sha256": hashlib.sha256(data).hexdigest(),
+        "verdicts": {str(s["center"]): verdicts(s)[SUBJECTS[s["center"]]] for s in sites if s["center"] in SUBJECTS},
+        "sites": [before.rounded({**s, "verdicts": verdicts(s)}) for s in sites],
+    }
+
+
+class Law(NamedTuple):
+    """What a cz does to the center with the neighbor in one state."""
+
+    first: float = 0.13  # rad of a gate that stands alone
+    lost: float = 0.0  # rad that a gate loses when it follows another at once
+    regain: float = 30.0  # dt in which the loss is made good, by 1/e
+    fades: tuple[tuple[float, float], ...] = ()  # rad in all and dt, by 1/e, of each shift behind a gate
+    axis: float = 0.0  # rad by which the axis of a pulse is off that starts as the gate ends
+    outlasts: float = 0.0  # dt in which that fades with the start of the pulse, by 1/e; 0 for only at once
+    tilt: tuple[float, float] = (0.0, 0.0)  # rad of a gate about x and y
+
+
+class Fault(NamedTuple):
+    laws: tuple[Law, Law] = (Law(), Law())
+    offset: float = 0.0  # rad per dt at all times
+    drift: float = 0.0  # rad per dt by which that rises over the job
+    after: float = 0.0  # rad by which the axis is off for a pulse that starts as another ends behind a cz
+    over: float = 0.0  # share by which a pulse on the center turns too far
+    stays: float = 250.0  # us in which the neighbor leaves 1, by 1/e
+    scale: float = 1.0  # of the planted angle
+
+
+def center(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: float) -> before.Vector:
+    """Bloch vector of the center before it is read, with pulses of their real length and relaxation in the waits."""
+    law, size = fault.laws[bit], family.SX_DT
+    v: before.Vector = (0.95, 0.0, 0.0)
+    if kind in ("start", "planted"):
+        return before.about_z(v, family.PLANTED * fault.scale) if kind == "planted" else v
+
+    def idle(v: before.Vector, since: float, till: float) -> before.Vector:
+        turn = offset * (till - since)
+        if repeats:
+            turn += sum(a * (math.exp(-since / t) - math.exp(-till / t)) for a, t in law.fades)
+        v = before.about_z(v, turn)
+        flat, up = math.exp((since - till) / before.T2), math.exp((since - till) / before.T1)
+        return flat * v[0], flat * v[1], 1 + up * (v[2] - 1)
+
+    def pulse(v: before.Vector, since: int, sign: int, follows: bool) -> before.Vector:
+        off = 0.0
+        if repeats:
+            off = law.axis * (math.exp(-since / law.outlasts) if law.outlasts else float(since == 0))
+            off += fault.after if follows else 0.0
+        push = sign * math.pi * (1 + fault.over) / size
+        for n in range(size):
+            v = idle(v, since + n, since + n + 0.5)
+            v = before.about(v, push * math.cos(off), push * math.sin(off), 0.0)
+            v = idle(v, since + n + 0.5, since + n + 1)
+        return v
+
+    starts = family.starts_of(kind.removeprefix(family.STILL))
+    for n in range(family.MANY):
+        if repeats:
+            turn = law.first - (law.lost * math.exp(-rest / law.regain) if n else 0.0) + offset * before.GATE
+            v = before.about_z(before.about(v, *law.tilt, turn), math.pi * bit)
+        now, till = 0, rest if n < family.MANY - 1 else family.LONG
+        for start, sign in zip(starts or (), (1, -1), strict=False):
+            v = pulse(idle(v, now, start), start, sign, follows=sign < 0 and start == now)
+            now = start + size
+        v = idle(v, now, till)
+    return v
+
+
+@functools.cache
+def lengths() -> dict[str, int]:
+    """Time of each circuit on the center, which never stands idle without a delay, in dt."""
+    times = {"cz": before.GATE, "x": family.SX_DT, "sx": family.SX_DT}
+    out = {}
+    for circuit in family.design():
+        steps = [step.operation for step in circuit.data if step.qubits[0] == circuit.qubits[0]]
+        out[circuit.name] = sum(int(s.params[0]) if s.name == "delay" else times.get(s.name, 0) for s in steps)
+    return out
+
+
+def laws_of(fault: Fault) -> dict[str, Array]:
+    """Law of the readings of one site for each circuit as sent, with errors of the readout of 0.01 and 0.02."""
+
+    def law_of(values: dict[int, float]) -> Array:
+        law = np.ones(len(INDEX))
+        for wire in range(family.WIRES):
+            one = 0.01 + values.get(wire, 0.0) * 0.97
+            law = law * np.where(INDEX >> wire & 1, one, 1 - one)
+        return np.asarray(law / law.sum())
+
+    place = {c.name: n / (len(family.design()) - 1) - 0.5 for n, c in enumerate(family.design())}
+    reads = {(bit, n): f"{family.READ}-{bit}-c{n}" for bit in (0, 1) for n in family.PASSES}
+    out = {name: law_of(dict.fromkeys(range(family.WIRES), bit)) for (bit, _), name in reads.items()}
+    for kind, bit, repeats, rest, axes in family.rows():
+        fixed = None if fault.drift else center(fault, kind, bit, repeats, rest, fault.offset)
+        for axis in axes:
+            for n in family.PASSES:
+                name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
+                seen = fixed or center(fault, kind, bit, repeats, rest, fault.offset + fault.drift * place[name])
+                held = math.exp(-lengths()[name] * first_rule.DT * 1e6 / fault.stays) if bit else 0.0
+                out[name] = law_of({0: (1 - seen["xyz".index(axis)]) / 2, family.TARGET: held})
+    return out
+
+
+KHZ = before.KHZ
+EDGE = (Law(0.15, fades=((0.45 / 7, 16),), axis=-0.043), Law(0.11, fades=((0.31 / 7, 49),), axis=-0.027))
+SHIFTS = (Law(0.0, fades=((7.63 / 7, 81), (-0.982, 1.7))), Law(0.0, fades=((58.89 / 7, 19), (-8.419, 18.9))))
+GATES = (0.37 / 6, 0.18 / 6)
+
+
+# The same axis when it fades with the start of the pulse, each set to D(0) and D(8) of the job of 2026-12-31.
+FADED_2 = (
+    Law(0.15, fades=((0.478 / 7, 16),), axis=-0.0446, outlasts=2),
+    Law(0.11, fades=((0.317 / 7, 49),), axis=-0.0275, outlasts=2),
+)
+FADED_5 = (
+    Law(0.15, fades=((0.661 / 7, 16),), axis=-0.065, outlasts=5),
+    Law(0.11, fades=((0.377 / 7, 49),), axis=-0.0354, outlasts=5),
+)
+
+
+def regained(time: float, sizes: tuple[float, float] = GATES) -> tuple[Law, Law]:
+    return Law(0.03, sizes[0], time), Law(0.01, sizes[1], time)
+
+
+Right = tuple[set[str], set[str]]
+MIXED = {"phase moves"}
+CASES: dict[str, tuple[Fault, Right]] = {
+    "151 as fitted, the axis off only at once": (
+        Fault(EDGE),
+        ({"front by 2, settled by 40", "front by 2, settled by 120"}, MIXED),
+    ),
+    "151, the axis off by a share that fades in 2 dt": (
+        Fault(FADED_2),
+        ({f"front by {a}, settled by {b}" for a in (2, 4) for b in (40, 120)}, MIXED),
+    ),
+    "151, the axis off by a share that fades in 5 dt": (
+        Fault(FADED_5),
+        ({f"front by {a}, settled by {b}" for a in (4, 8) for b in (40, 120)}, MIXED),
+    ),
+    "151 as fitted, two shifts": (Fault(SHIFTS), ({"tips"}, {"tips"})),
+    "151, waits alone, faded in 16 and 49 dt": (
+        Fault((EDGE[0]._replace(axis=0), EDGE[1]._replace(axis=0))),
+        ({"no front, settled by 40", "no front, settled by 120"}, MIXED),
+    ),
+    "a pulse that follows a pulse is off by 0.03": (Fault(after=0.03), ({"not additive"}, {"nothing added"})),
+    "nothing": (Fault(), ({"flat"}, {"nothing added"})),
+    "nothing, 20 kHz": (Fault(offset=20 * KHZ), ({"flat"}, {"nothing added"})),
+    **{
+        f"109 as read, regained in {time} dt": (Fault(regained(time)), ({"flat"}, right))
+        for time, right in (
+            (2, {"back by 8"}),
+            (8, {"back by 17"}),
+            (16, {"back by 34"}),
+            (35, {"back by 70"}),
+            (150, {"back by 310"}),
+        )
+    },
+    "109, regained in 8 dt, waits of -0.034 in all": (
+        Fault((regained(8)[0]._replace(fades=((-0.034 / 7, 30),)), regained(8)[1]._replace(fades=((-0.034 / 7, 30),)))),
+        ({"flat"}, {"back by 17"}),
+    ),
+    "109, regained in 8 dt, 5 kHz of drift": (Fault(regained(8), drift=5 * KHZ), ({"flat"}, {"back by 17"})),
+    "30 kHz of drift": (Fault(drift=30 * KHZ), ({"flat", "drifts"}, {"nothing added", "drifts"})),
+    "109, regained in 8 dt, pulses 2 percent too far": (Fault(regained(8), over=0.02), ({"flat"}, {"back by 17"})),
+    "a tilt of 0.24 rad at 6 kHz": (
+        Fault((Law(tilt=(0.24, 0.0)), Law(tilt=(0.24, 0.0))), offset=6 * KHZ),
+        ({"tips", "flat"}, {"tips", "nothing added"}),
+    ),
+    "the neighbor leaves 1 in 15 us": (Fault(regained(8), stays=15), ({"void"}, {"void"})),
+    "a planted angle played at 0.8 of its size": (Fault(scale=0.8), ({"void"}, {"void"})),
+}
+LAYOUT = [151, 150, 152, 138, 149, 153]
+
+
+def trials(item: tuple[Fault, int, int]) -> list[tuple[str, str]]:
+    fault, seed, count = item
+    draws, laws = np.random.default_rng(seed), laws_of(fault)
+    found = [verdicts(site(drawn(laws, draws), LAYOUT)) for _ in range(count)]
+    return [(v["phase"], v["gate"]) for v in found]
+
+
+def drawn(laws: dict[str, Array], draws: np.random.Generator) -> dict[str, Array]:
+    return {name: draws.multinomial(family.SHOTS, law) for name, law in laws.items()}
+
+
+def expected(fault: Fault) -> dict[str, Any]:
+    """The readings of a fault without the noise of shots."""
+    found = site({name: 1e7 * law for name, law in laws_of(fault).items()}, LAYOUT)
+    keep = ("phase", "pair_adds", "misfit", "gate", "along_z")
+    return {bit: before.rounded({k: s[k] for k in keep}) if s else None for bit, s in found["neighbor_in"].items()}
+
+
+def simulate(count: int = TRIALS) -> dict[str, Any]:
+    seeds = np.random.default_rng(qrng_seeds.resolve(SIM_SEED)[0]).integers(2**31, size=len(CASES))
+    items = [(fault, int(seed), count) for (fault, _), seed in zip(CASES.values(), seeds, strict=True)]
+    out = {}
+    for label, read in zip(CASES, parallel.ordered_map(trials, items, min_items=1), strict=True):
+        out[label] = {"expected": expected(CASES[label][0])}
+        for n, question in enumerate(("phase", "gate")):
+            names = [r[n] for r in read]
+            out[label][question] = {
+                "right": round(sum(v in CASES[label][1][n] for v in names) / count, 3),
+                "verdicts": {v: round(names.count(v) / count, 3) for v in sorted(set(names))},
+            }
+    return {"schema": "kernel-cz-settling-simulation-v1", "trials": count, "cases": out}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("run", type=Path, nargs="?")
+    source.add_argument("--simulate", action="store_true")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--out", type=Path)
+    choice.add_argument("--check", type=Path)
+    args = parser.parse_args()
+    read: Callable[[], dict[str, Any]] = simulate if args.simulate else lambda: analyze(args.run)
+    text = json.dumps(read(), indent=1) + "\n"
+    if args.check:
+        if args.check.read_text(encoding="utf-8") != text:
+            print(f"{args.check.name}: differs", file=sys.stderr)
+            return 1
+        print(f"{args.check.name}: recomputed")
+    elif args.out:
+        args.out.write_text(text, encoding="utf-8")
+    else:
+        print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
