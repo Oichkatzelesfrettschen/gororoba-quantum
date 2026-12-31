@@ -50,3 +50,12 @@ shift, the width argument, the choice of tiles, the second plant run and the los
 | 4 | the bound of row 13 above came from a reader | Fixed: read from the retained map |
 | 5 | two input lists use one name for two tiles | Fixed: `far-original` |
 | 6 | the loop of `leverage` is serial | Fixed: it runs through the pool, and every array is equal to the bit |
+
+## Beside the second pass: Andorra Code on Qwen 4 35B, at 9b64bdc18
+
+It ran after the Advisor, since the seat had been left out, and answered "proceed".
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | one ratio of `sensitivity.json` reads 6.339 in place of 6.34 in its environment | Fixed with this section: the page names the environment |
+| 2 | "accounts for most of the loss" is stronger than two readings of one fit | Fixed with this section: the page calls them one line of evidence and says how the bins are cut |

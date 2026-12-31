@@ -84,7 +84,8 @@ The same linear fit predicts the part left at each place, without a free paramet
 | 0.8 to 0.95 | 646 | 0.93 | 0.89 |
 | 0.95 or more | 13,195 | 0.998 | 0.995 |
 
-The two rank together at 0.76, so the fit accounts for most of the loss. It takes somewhat more than predicted. The run weights the pixels of a patch by
+The bins are cut on the prediction, and the leverage and the prediction rest on the same fit, so they are one line of evidence. The two rank together at 0.76, and the medians
+of the measured loss are at least as large as predicted, so the fit accounts for most of the loss. It takes somewhat more than predicted. The run weights the pixels of a patch by
 their noise and its background changes from bin to bin, and the prediction does neither.
 
 The offset tracks leave out -8 to 8 pixels, so no planted source meets the star nearest to the body's own path, of magnitude 8.5 at an offset of 1.8. A flux limit from one track on this field needs the loss at the stars it crosses.

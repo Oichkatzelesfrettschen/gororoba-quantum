@@ -104,7 +104,8 @@ places taken through the WCS of the shifted tile, off by up to 0.0034 pixels.
 ## Record
 
 [verdict.json](after-gap-second-sector/verdict.json) was written by the script as committed before the run; the commands `explore`, `margins` and
-`weights` were added after it. The records replay from the retained maps:
+`weights` were added after it. The records replay from the retained maps
+under Python 3.14.10, NumPy 2.6.0, SciPy 1.18.1; under another BLAS one star light ratio of `sensitivity.json` moves by one in its last digit:
 
 ```sh
 cd docs/evidence/tess-tglc-star-model
