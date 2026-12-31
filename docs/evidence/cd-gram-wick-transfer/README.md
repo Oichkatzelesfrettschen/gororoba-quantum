@@ -66,8 +66,9 @@ mean measures to the compactly supported Marchenko–Pastur law. The
 different exact fourth-moment limit excludes that weak convergence.
 Convergence in probability of the empirical measures to that deterministic
 law would force convergence of the mean measures on each bounded
-continuous test function, so it too is excluded. The limiting fraction
-of eigenvalues above four remains open.
+continuous test function, so it too is excluded. The
+[limiting law](../cd-gram-limit/README.md) exists, is unique and has
+positive mass above four; the value of that mass remains open.
 
 ## Why the transfer sums every assignment
 

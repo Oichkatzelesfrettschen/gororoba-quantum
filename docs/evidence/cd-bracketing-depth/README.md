@@ -25,7 +25,53 @@ e_2 depends neither on the bracketing nor on the order of the factors, so it can
   x1 (x2 ((x3 x4) x5)) and ((x1 (x2 x3)) x4) x5. Each of the four pairs with equal parity disagrees on
   (66/155) 32^n - 24 8^n + 256 4^n - (5376/5) 2^n + 40448/31 of the 32^n basis tuples for n >= 1, so on 66/155 = 0.4258 of them in the limit.
 - **The number of depth-parity classes** for k factors is 1, 1, 2, 5, 10, 21, 42, 85, 170, 341 for k = 1 to 10, against the Catalan numbers 1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862 of all bracketings. For k >= 2 this is term k - 1 of the sequence A000975 that Huang, Mickey and
-  Xu (arXiv 1710.05651) prove to count the distinct bracketings of the operation -a - b, where the parity of its leaf depth determines the sign of a factor. The classes describe the change of the sign and not the number of distinct products.
+  Xu (arXiv 1710.05651, Theorem 9) prove to count the distinct bracketings of the operation -a - b, where the parity of its leaf depth determines the sign of a factor. B. Csákány and T. Waldhauser (Multiple-Valued Logic 5, 2000; arXiv 1102.2124, section 5.3) had the count and the criterion before; E. Lehtonen and J. Huang (arXiv 2202.11826, section 7.2) extend it to depths mod k. The classes describe the change of the sign and not the number of distinct products.
+
+## Why the four frozen pairs disagree equally often
+
+**Replace the factors by products of factors: this carries each frozen pair of five factors to each of the others.** Write the sum of the indices x_i over a subset as a 5-bit mask, so 1, 2, 4, 8, 16 are x_1 to x_5. Put the indices with masks (1, 6, 4, 12, 16) in place of x_1 to x_5, that is x_1, x_2 + x_3, x_3, x_3 + x_4, x_5.
+The disagreements of the pair x1 (x2 ((x3 x4) x5)), ((x1 (x2 x3)) x4) x5 become those of x1 ((x2 x3)(x4 x5)), ((x1 x2)(x3 x4)) x5. The masks (1, 7, 4, 12, 16) and (1, 6, 4, 28, 16) give the other two pairs.
+
+*Proof.* The change of the relative sign under one doubling depends only on which sums of the indices vanish and on the new column of bits. The script compares this change for the two pairs at each of the 374 subspaces of vanishing sums and each of the 32 columns, and the substitution matches them all (`same_flips`). Both relative signs are +1 at
+n = 0. By induction on n the substitution, a bijection of the 5-tuples of indices, maps the tuples on which the first pair disagrees onto those on which the second does. ∎
+
+A relabeling is not enough. Regard a bracketing as an unrooted tree with six ends, the five factors and the product; reversal, a permutation of the factors and re-rooting permute the ends. Under all 720 permutations the four pairs form two orbits: three pairs of caterpillar trees, and the pair above of two trees with three cherries.
+
+**The value 66/155.** A sequence of random columns cuts the space of vanishing sums down one dimension at a time. Any two indices generate an associative algebra, so the relative sign is +1 up to rank 2, and each of the 155 subspaces at which the rank becomes 3 is equally likely. The limit is the mean over these 155 subspaces of the probability to end in disagreement.
+
+**The same value holds for every frozen pair of six factors, and a second one appears at seven.** `identity_census.py` computes the limit of every pair of different bracketings with equal leaf depths mod 2:
+
+| factors | frozen pairs | limit fraction of disagreement |
+|---|---|---|
+| 5 | 4 | 66/155 |
+| 6 | 28 | 66/155 |
+| 7 | 176 | 66/155 for 144 pairs, 13017/27559 for 32 pairs (27559 = 7 · 31 · 127) |
+
+The limits are exact. The recursion over the subspaces runs modulo three primes whose product exceeds 2^92. Its denominators divide the product over the ranks r = 1 to k of 2^k (2^r - 1), below 2^76 for k = 7, so two different fractions of the table cannot agree modulo all three.
+
+## Which laws fail, and how often
+
+**A law with one word on each side fails on half of all basis tuples in the limit, unless the total leaf depth of every variable agrees mod 2 on the two sides.** The depth law holds with repeated factors as long as every node multiplies two different nonzero sums of variables: a variable collects the depths of all its leaves. If the totals agree the
+relative sign freezes, as for the flexible law, which never fails on basis elements. So the limit does not rank the Moufang and Bol laws by strength.
+
+With D = 2^n, for every n >= 1:
+
+| law | failing tuples of basis elements | limit |
+|---|---|---|
+| flexible | 0 | 0 |
+| associative | (D - 2)(D - 4)(D + 6)/2 of D^3 | 1/2 |
+| left, right and middle Moufang, left and right Bol, Malcev, linearized left alternative | (D - 2)(D - 4)(D - 8)/2 of D^3 | 1/2 |
+| linearized left, right and middle Moufang, linearized left Bol | (5/8) D^4 - (25/4) D^3 + 100 D - 160 of D^4 | 5/8 |
+| linearized Malcev | (77/120) D^4 - (25/4) D^3 - (7/3) D^2 + 112 D - 2624/15 of D^4 | 77/120 |
+
+- **Malcev reduces to one word on each side.** In J(x, y, [x, z]) = [J(x, y, z), x] with commutator brackets, at independent indices, (y(xz))x equals ((zx)y)x and ((xz)x)y equals ((yz)x)x. They cancel, and the defect is 8 |(xy)(xz) - ((xy)z)x|, which is 0 or 16.
+- **Equal counts are not equal sets.** The middle Moufang law and the left Moufang law fail on 10,080 triples each at D = 32 and share 5,040 of them.
+- **A law that is not linear in each variable can hold on the basis and fail in the algebra.** The left alternative law holds on all basis elements at every level, and its linearized form fails from D = 16 on. The linearized rows decide a law for the algebra over a field of characteristic other than 2; a row with a repeated variable counts basis tuples only.
+- A multilinear identity of degree at most 5 holds in every Cayley-Dickson algebra exactly when it holds in the sedenions (M. Bremner and I. Hentzel, Communications in Algebra 29, 2001, 3523-3534, abstract). The table adds how often each of these laws fails on basis elements at each level.
+- The associative row is the known count of the [associator defect census](../../notes/topics/cd_associator_defect_census.md).
+
+The counts come from the finite matrix described below, whose argument covers these laws. The direct counts at D = 8, 16 and 32 agree for every absolute defect. The one-word rows, the reduction of the Malcev law and the common count of the first eight laws were written down before the first run (2026-12-31T23:32Z, file not retained here); that the four pairs form one orbit under relabeling was
+predicted with them and is false. The common limit at six factors and the values at seven were found by the run.
 
 ## The Jordan triple defect at every level
 
@@ -79,10 +125,10 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 
 ## Open
 
-- Why the four frozen pairs of five factors disagree equally often.
+- Which limit fractions occur for frozen pairs of k factors, and what in the two trees decides between 66/155 and 13017/27559 at k = 7.
 - A Lean proof of the depth law.
-- The census of other identities: the Moufang, Bol and Malcev identities, by the same finite matrix.
 
 ## Replay
 
 `"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 65 to 95 s on 12 threads.
+`identity_census.py` beside it takes about 4 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers.
