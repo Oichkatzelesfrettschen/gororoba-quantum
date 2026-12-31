@@ -2,7 +2,8 @@
 
     arrival_controls.py RELEASE --out FILE [--count N] [--second]
 
-RELEASE is the folder NANOGrav15yr_PulsarTiming_v2.1.0. PREDICTIONS.md beside this file states the thresholds. --second takes the ten pulsars after the first ten.
+RELEASE is the folder NANOGrav15yr_PulsarTiming_v2.1.0. PREDICTIONS.md beside this file states the thresholds.
+--second takes the ten pulsars after the first ten.
 """
 
 from __future__ import annotations
