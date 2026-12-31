@@ -418,7 +418,10 @@ def build_from(calibration_dir: Path, retained: Path | None = None) -> tuple[dic
     path = best[1]
     chosen = arms(path)
     if retained is not None:
-        chosen = [(name, retained_circuit(circuit, retained), marked, k) for name, circuit, marked, k in chosen]
+        chosen = [
+            (name, retained_circuit(circuit, retained, synthesized="-generic" in name), marked, k)
+            for name, circuit, marked, k in chosen
+        ]
     files: dict[str, str] = {}
     for name, circuit, _, _ in chosen:
         files[f"circuits/{name}.json"] = dump(circuit)

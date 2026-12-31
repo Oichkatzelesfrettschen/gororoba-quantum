@@ -407,7 +407,7 @@ def square_score(item: tuple[list[str], str]) -> tuple[list[str], float | None, 
         return square, None, f"{type(error).__name__}: {error}"
 
 
-def grover_arms() -> list[Arm]:
+def grover_arms(case: Path | None = None) -> list[Arm]:
     path, rev = FORWARD_PATH, REVERSED_PATH
 
     def line(marked: str, k: int, p: list[str], name: str) -> Arm:
@@ -417,6 +417,10 @@ def grover_arms() -> list[Arm]:
     # The four one-iteration circuits are compiled once (one seeded transpile of the generic compile) and each
     # copy takes them under its own name, so no compilation repeats per copy.
     generic_once = generic_mapped("101", path, "m101-k1-generic")
+    if case is not None:
+        # The fused and the padded circuits derive from this one, so they follow the retained synthesis.
+        copy_name = {"name": "m101-k1-generic-c0"}
+        generic_once = retained_circuit(generic_once | copy_name, case, synthesized=True)
     line_once = grover.line_arm("101", 1, path, "m101-k1")[1]
     fused_once = fused(generic_once, path, "m101-k1-fused")
     one_iteration_circuits = {
@@ -516,7 +520,7 @@ def build_from(calibration_dir: Path, case: Path | None = None) -> tuple[dict[st
     if SQUARE not in [s for _, s in usable]:
         raise ValueError(f"the case's square {SQUARE} has no complete calibration")
     square = SQUARE
-    jobs = {"grover": grover_arms(), "sedenion": sedenion_arms(square)}
+    jobs = {"grover": grover_arms(case), "sedenion": sedenion_arms(square)}
     if case is not None:
         for arm in itertools.chain.from_iterable(jobs.values()):
             arm["circuit"] = retained_circuit(arm["circuit"], case)

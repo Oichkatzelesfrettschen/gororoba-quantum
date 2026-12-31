@@ -3,13 +3,15 @@
 The seeded transpile and the angle of a rotation at +-pi depend on the processor and the C library, so a rebuild can
 hold another circuit for the same experiment (docs/PYTHON.md, "IQM case bytes"). The build then takes each retained
 circuit in place of its own once retained_circuit accepts it, and the digests and the prediction follow from the
-retained circuits. check_files compares every file byte for byte, and the numbers of prediction.json to TOLERANCE.
+retained circuits. check_files compares every file byte for byte. The numbers of prediction.json agree to TOLERANCE
+where cases.json binds the retained prediction by its digest.
 """
 
 from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -70,11 +72,16 @@ def same_up_to_turns(first: dict[str, Any], second: dict[str, Any]) -> bool:
     return True
 
 
-def retained_circuit(built: dict[str, Any], directory: Path) -> dict[str, Any]:
-    """The retained circuit of the built one's name, once it states the same experiment.
+def pulses(circuit: dict[str, Any]) -> Counter[str]:
+    """The number of prx on each qubit."""
+    return Counter(op["locus"][0] for op in circuit["instructions"] if op["name"] == "prx")
 
-    Either the two agree gate by gate up to full turns of a phase, or they share the CZ sequence and the measurement
-    and give one outcome distribution from the zero state.
+
+def retained_circuit(built: dict[str, Any], directory: Path, *, synthesized: bool = False) -> dict[str, Any]:
+    """The retained circuit of the built one's name, once the two agree gate by gate up to full turns of a phase.
+
+    A synthesized circuit comes from the seeded transpile. It may hold other single-qubit gates, at most one more or
+    less on each qubit, if the CZ sequence, the measurement and the outcome distribution from the zero state agree.
     """
     path = directory / "circuits" / f"{built['name']}.json"
     if not path.is_file():
@@ -84,9 +91,14 @@ def retained_circuit(built: dict[str, Any], directory: Path) -> dict[str, Any]:
         raise ValueError(f"{path} holds a circuit named {retained['name']}")
     if same_up_to_turns(built, retained):
         return retained
+    if not synthesized:
+        raise ValueError(f"{path}: a gate differs from the build")
     fixed = [[op for op in circuit["instructions"] if op["name"] != "prx"] for circuit in (built, retained)]
     if fixed[0] != fixed[1]:
         raise ValueError(f"{path}: the CZ sequence or the measurement differs from the build")
+    counts = pulses(built), pulses(retained)
+    if any(abs(counts[0][qubit] - counts[1][qubit]) > 1 for qubit in counts[0] | counts[1]):
+        raise ValueError(f"{path}: the prx counts {dict(counts[1])} differ from {dict(counts[0])} of the build")
     distance = float(np.max(np.abs(outcomes(built) - outcomes(retained))))
     if distance > TOLERANCE:
         raise ValueError(f"{path}: an outcome probability differs from the build by {distance:.3g}")
@@ -111,13 +123,13 @@ def check_files(directory: Path, files: dict[str, str], copied: set[str]) -> Non
         raise ValueError(f"{directory}: files differ from the build: {sorted(present ^ (set(files) | copied))}")
     retained = (directory / PREDICTION).read_text(encoding="utf-8")
     expected = dict(files)
-    if files[PREDICTION] != retained:
+    built, bound = sha256(files[PREDICTION].encode()), sha256(retained.encode())
+    # The tolerance holds where cases.json binds the prediction by its digest; elsewhere an edit would pass unseen.
+    if built != bound and built in files["cases.json"]:
         close = dump(numbers_agree(json.loads(files[PREDICTION]), json.loads(retained)))
         if close != retained:
             found = first_difference(json.loads(retained), json.loads(close))
             raise ValueError(f"{directory}/{PREDICTION} differs from the build: {found}")
-        # cases.json binds the prediction by its digest, which follows the last digits.
-        built, bound = sha256(files[PREDICTION].encode()), sha256(retained.encode())
         expected |= {PREDICTION: retained, "cases.json": files["cases.json"].replace(built, bound)}
     for rel, text in expected.items():
         if (directory / rel).read_text(encoding="utf-8") != text:
