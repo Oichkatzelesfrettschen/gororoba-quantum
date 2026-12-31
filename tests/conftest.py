@@ -16,6 +16,8 @@ from __future__ import annotations
 import importlib.util
 import os
 import platform
+import resource
+import subprocess
 import sys
 from collections.abc import Callable, Generator, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -37,8 +39,9 @@ import parallel  # noqa: E402
 PLATFORM = f"{sys.platform}-{platform.machine()}"
 
 
-def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
-    """EXPECTED of tests/platform_expectations.py, loaded by path: --import-mode=importlib keeps tests/ off sys.path."""
+def _platform_expectations() -> tuple[dict[str, tuple[frozenset[str], str]], frozenset[str]]:
+    """EXPECTED and RUNNER_IMAGE of tests/platform_expectations.py, loaded by path: --import-mode=importlib keeps
+    tests/ off sys.path."""
     spec = importlib.util.spec_from_file_location(
         "platform_expectations", Path(__file__).with_name("platform_expectations.py")
     )
@@ -46,11 +49,10 @@ def _platform_expectations() -> dict[str, tuple[frozenset[str], str]]:
         raise ImportError("tests/platform_expectations.py has no loader")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    expected: dict[str, tuple[frozenset[str], str]] = module.EXPECTED
-    return expected
+    return module.EXPECTED, module.RUNNER_IMAGE
 
 
-EXPECTED = _platform_expectations()
+EXPECTED, RUNNER_IMAGE = _platform_expectations()
 
 # Tests that replay a whole retained result, in files whose bytes a retained record binds by sha256: a decorator would
 # change those bytes, so the audit mark comes from here.
@@ -74,14 +76,16 @@ BOUND_REPLAYS = frozenset(
 AUTO_WORKER_CAP = 8
 
 
+# Optional: a session with -p no:xdist has no specification for this hook.
+@pytest.hookimpl(optionalhook=True)
 def pytest_xdist_auto_num_workers(config: pytest.Config) -> int:
     return min(AUTO_WORKER_CAP, parallel.workers())
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, and each of
-    BOUND_REPLAYS as an audit test.
+    """Mark each test tests/platform_expectations.py lists for this platform as a strict expected failure, each of
+    BOUND_REPLAYS as an audit test and each of its RUNNER_IMAGE as an audit test with runner_image.
 
     The hook runs before -k and -m deselect anything, so a listed ID whose file is gone, or was collected without that
     test (renamed, removed or mistyped), stops the session instead of losing its marker in silence. A file named with
@@ -89,7 +93,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     collected = {item.nodeid for item in items}
     partial = {Path(str(argument).partition("::")[0]).name for argument in config.args if "::" in str(argument)}
     files = {name for nodeid in collected if Path(name := nodeid.partition("::")[0]).name not in partial}
-    for source, names in (("platform_expectations.py", EXPECTED), ("conftest.py", BOUND_REPLAYS)):
+    lists = (("platform_expectations.py", {*EXPECTED, *RUNNER_IMAGE}), ("conftest.py", BOUND_REPLAYS))
+    for source, names in lists:
         listed = {name: name.partition("::")[0] for name in names if name not in collected}
         stale = sorted(name for name, file in listed.items() if file in files or not (ROOT / file).is_file())
         if stale:
@@ -99,6 +104,9 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         if expected is not None and PLATFORM in expected[0]:
             item.add_marker(pytest.mark.xfail(strict=True, reason=f"{PLATFORM}: {expected[1]}"))
         if item.nodeid in BOUND_REPLAYS:
+            item.add_marker(pytest.mark.audit)
+        if item.nodeid in RUNNER_IMAGE:
+            item.add_marker(pytest.mark.runner_image)
             item.add_marker(pytest.mark.audit)
 
 
@@ -130,6 +138,56 @@ def create_perceval_data_directory() -> None:
     (root / "job_group").mkdir(parents=True, exist_ok=True)
 
 
+LIMITS = {name: getattr(resource, name) for name in dir(resource) if name.startswith("RLIMIT_")}
+
+
+def _limits() -> dict[str, tuple[int, int]]:
+    return {name: resource.getrlimit(number) for name, number in LIMITS.items()}
+
+
+# The limits of this process before pytest imports a test module, then as of the last change the guard reported.
+_held_limits = _limits()
+
+
+def _limit_change(subject: str) -> str | None:
+    """The message naming subject when the limits differ from the held ones, which then become the held ones, so that
+    one change is reported once.
+
+    A lowered hard limit outlives its test, and no unprivileged process can raise it, so each later test of the same
+    worker runs under it: a cap on the address space fails their allocations, far from its cause."""
+    global _held_limits
+    now = _limits()
+    changed = {name: (_held_limits[name], value) for name, value in now.items() if value != _held_limits[name]}
+    _held_limits = now
+    if not changed:
+        return None
+    return f"{subject} leaves changed resource limits, (soft, hard) before and now: {changed}"
+
+
+@pytest.fixture(scope="session")
+def gnu_time() -> None:
+    """Skip a test that runs a program under /usr/bin/time -v where GNU time (package time) is not installed."""
+    program = "/usr/bin/time"
+    if (
+        not Path(program).exists()
+        or subprocess.run([program, "-v", "true"], capture_output=True, check=False).returncode
+    ):
+        pytest.skip(f"{program} does not take -v (GNU time is not installed)")
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(
+    collector: pytest.Collector,
+) -> Generator[None, pytest.CollectReport, pytest.CollectReport]:
+    """Fail the collection of the module whose import changes a resource limit."""
+    report = yield
+    message = _limit_change(f"{collector.nodeid} (collection)")
+    if message is not None:
+        report.longrepr = f"{report.longrepr}\n{message}" if report.failed else message
+        report.outcome = "failed"
+    return report
+
+
 # The call phase of a test outside the audit marker targets this many seconds
 # and fails only past CALL_BUDGET_TOLERANCE times it, so hosted-runner jitter
 # around the target never fails a pull request. The hosted pull-request runner
@@ -147,6 +205,9 @@ CALL_BUDGET_TOLERANCE = 1.5
 def pytest_runtest_makereport(
     item: pytest.Item, call: pytest.CallInfo[None]
 ) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Fail a call over its time budget, and the phase of a test that ends with a changed resource limit of its process.
+
+    The verdict is set on the report, so it covers setup, call and teardown, and an xfail mark does not absorb it."""
     report = yield
     if (
         call.when == "call"
@@ -161,6 +222,15 @@ def pytest_runtest_makereport(
             f" {CALL_BUDGET_SECONDS:.1f} s pull-request budget:"
             " shrink its input or mark it audit with a small unmarked counterpart"
         )
+    message = _limit_change(f"{item.nodeid} ({call.when})")
+    if message is not None:
+        if report.failed:
+            report.sections.append(("resource limits", message))
+        else:
+            report.outcome = "failed"
+            report.longrepr = message
+            if hasattr(report, "wasxfail"):
+                del report.wasxfail
     return report
 
 

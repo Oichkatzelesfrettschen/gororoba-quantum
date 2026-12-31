@@ -112,6 +112,7 @@ lint)
 	checked_files="$checked_files docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py"
 	checked_files="$checked_files docs/evidence/tess-tglc-star-model/strap_distance.py"
 	checked_files="$checked_files docs/evidence/tess-tglc-star-model/post_gap_fresh_fields.py docs/evidence/tess-tglc-star-model/strap_or_scatter.py docs/evidence/tess-tglc-star-model/bin_error_scaling.py"
+	checked_files="$checked_files docs/evidence/tess-tglc-star-model/after_gap_frame_halves.py"
 	checked_files="$checked_files docs/evidence/qi-tuna17-interleaved-rounds/readout_context.py"
 	checked_files="$checked_files docs/evidence/quandela/seed_recurrence.py"
 	checked_files="$checked_files docs/evidence/quandela/noise-model/noise_model.py"
