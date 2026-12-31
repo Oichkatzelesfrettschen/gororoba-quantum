@@ -2,15 +2,17 @@
 
 The record is PREDICTIONS-po175-height-width.md beside this file.
 
-    places --calib CALIB --out OUT                          the map places of each band, places.tsv.gz and places.json
-    read --calib CALIB --strip DIR --out OUT --band NAME    every place, bare and planted; read-NAME.tsv.gz
-    noise --calib CALIB --out OUT --seed REF                the same readings on white noise; read-noise.tsv.gz
-    fit --out OUT                                           the score and its cutoffs from the old band; score.json
-    judge --out OUT --seed REF                              the verdict on the new bands; verdict.json
-    check --out OUT                                         recompute the records from the retained tables
+    places --calib CALIB                      the map places of each band, places.tsv.gz and places.json
+    read --calib CALIB --strip DIR --band B   every place, bare and planted; read-B.tsv.gz
+    fit                                       the score and its cutoffs from the old band; score.json
+    rehearse                                  the verdict's own steps on the old band, printed
+    judge                                     the verdict on the new bands; verdict.json
+    noise --calib CALIB                       the same readings on white noise; read-noise.tsv.gz and noise.json
+    check                                     recompute the records from the retained tables
 
---calib holds wider86-bins.npz, --strip a row strip of tess_ffi_strips.py, OUT the table known-bodies-86.tsv of
-known_bodies_ccd.py.  Work runs through parallel.py.
+--calib holds wider86-bins.npz and --strip is a row strip of tess_ffi_strips.py.  Every record lives in
+blind-s19-ccd3/po175-height-width, which also holds known-bodies-86.tsv (known_bodies_ccd.py) and the places of those
+bodies seen from TESS every 12 hours (JPL Horizons), known-body-paths-86.tsv.  Work runs through parallel.py.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ import po175_peak_shape as shape  # noqa: E402
 import po175_sector as ps  # noqa: E402
 import po175_sector86_null as s86  # noqa: E402
 
+OUT = HERE / "blind-s19-ccd3" / "po175-height-width"
 # One-based detector rows of each band.  The old band is read; the two others are not.
 BANDS = {"old": (1470, 1717), "low": (1, 1469), "high": (1718, 2048)}
 NEW = ("low", "high")
@@ -48,76 +51,86 @@ FRAMES = {
     "frame_list_sha256": "8ee2ffb8093b742ec5016221e7c6b35f8781461742d9c24948270d133b3202b4",
 }
 SHIFTS = np.vstack([[0.0, 0.0], s86.OFFSETS_86])
-# Distance of 2018 PO175 from TESS at mid-sector, au: a nearer body covers a longer path.
-TRACK_AU = 38.9
-# Planted sources, e/s, by turns: the map rule recovers about a third and three fifths of them on the old band.
-FLUXES = (0.7, 0.9)
+# First and last bin time of the sector, BTJD, with a margin of half a day.
+TIMES = (3635.8, 3663.4)
+# Room in px for the light of a body around its path.
+BODY_PX = 5.0
+# A source shaped like a star: the core and its share of the light from star-blur.json, and a wing that fits the median
+# profile of 56 isolated stars of the old strip.  Its rows carry the core's sigma as blur.
+STAR_CORE, STAR_SHARE, STAR_WING = 0.71, 0.74, 1.6
+# Light of the planted stars, e/s, by turns.  Each place also takes a Gaussian with the light of the core alone.
+FLUXES = (0.9, 1.2)
 BLURS = shape.BLURS
+# Sources lie within this distance of the center on either axis, clear of the control maps, which begin at 3 px.
+PLANT_HALF = 2.0
 # A planted source counts as recovered when a rule passes a peak within this distance of it.
 FOUND_PX = 2.0
-# The score is height - weight * width.
 RULES = ("map_rule", "height", "joint")
 PAIRS = (("joint", "map_rule"), ("joint", "height"), ("height", "map_rule"))
-# Sides of the resampled blocks in px: squares, and slabs of columns over all rows (stars, straps, scattered light).
-SQUARE, SLAB = (240, 240), (120, 4096)
+# Sides of the resampled blocks in px.  One place reads 135 px of columns, so every side is wider than that.
+BLOCKS = {"squares": (240, 240), "columns": (240, 4096), "rows": (4096, 240)}
 RESAMPLES = 4000
+DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json"
+SEEDS = {"blocks": f"{DRAW}#5", "noise": f"{DRAW}#6"}
 # Largest share of places without a reading at which a verdict is given, and most recovery the score may lose.
-FAILED_SHARE = 0.02
+FAILED_SHARE = 0.005
 RECOVERY_LOSS = 0.05
-# White noise of unit spread: this flux gives heights like those of FLUXES on the sky.
+# White noise of unit spread: this flux gives heights like those of the sources on the sky.
 NOISE_MAPS, NOISE_FLUX, NOISE_BLUR = 960, 1.0, 0.80
 LEAST_HEIGHT = 2.75
 
 
-def known_bodies(out: Path) -> list[dict[str, str]]:
-    with (out / "known-bodies-86.tsv").open(newline="") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+def body_paths() -> list[np.ndarray]:
+    """The detector (column, row) of every known slow body at steps of 3 hours through the sector."""
+    with (OUT / "known-body-paths-86.tsv").open(newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    steps = np.arange(TIMES[0], TIMES[1], 0.125)
+    paths = []
+    for name in dict.fromkeys(r["name"] for r in rows):
+        path = np.array([(r["btjd"], r["column"], r["row"]) for r in rows if r["name"] == name], float)
+        paths.append(np.stack([np.interp(steps, path[:, 0], path[:, k]) for k in (1, 2)], 1))
+    return paths
 
 
-def body_near(center: tuple[int, int], box: s86.Box, body: dict[str, str]) -> bool:
-    """Whether one of the 65 maps at this center could read a pixel the body crosses.  The reach holds half the track,
-    half the path of the body (longer the nearer it is), the raw reach of two maps and 10 px of slack, with room in y
-    for a path that is tilted against the track."""
-    span = box.track.max(0) - box.track.min(0)
-    middle = (box.track.max(0) + box.track.min(0)) / 2
-    nearer = TRACK_AU / float(body["delta_au"])
-    slack = np.array([10.0, 10.0 + 0.35 * span[0] * max(0.0, nearer - 1.0)])
-    reach = (span + span * max(1.0, nearer)) / 2 + 2 * mn.RAW_HALF + slack
-    at = np.asarray(s86.BOX_CORNER) + middle + np.asarray(center) + SHIFTS
-    away = np.abs(at - np.array([float(body["column"]), float(body["row"])]))
-    return bool((away <= reach).all(1).any())
+def body_near(center: tuple[int, int], box: s86.Box, path: np.ndarray) -> bool:
+    """Whether the body stands, at any time of the sector, on a raw pixel that one of the 65 maps of this center reads
+    at any time."""
+    low, high = box.track.min(0), box.track.max(0)
+    reach = (high - low) / 2 + mn.RAW_HALF + BODY_PX
+    at = np.asarray(s86.BOX_CORNER) + (low + high) / 2 + np.asarray(center) + SHIFTS
+    return bool((np.abs(at[:, None] - path[None]) <= reach).all(2).any())
 
 
-def band_places(box: s86.Box, bodies: list[dict[str, str]], band: str) -> tuple[list[tuple[int, int]], int]:
+def band_places(box: s86.Box, paths: list[np.ndarray], band: str) -> tuple[list[tuple[int, int]], int]:
     """The centers of a band that no known body comes near, and how many centers the band holds in all."""
     first, last = BANDS[band]
     home = (s86.BOX_CORNER[0] - COLUMNS[0], s86.BOX_CORNER[1] - first)
     strip = s86.Strip(Path(), np.zeros(0, int), home, (last - first + 1, COLUMNS[1] - COLUMNS[0] + 1))
     every = s86.centers(strip, box)
-    return [c for c in every if not any(body_near(c, box, b) for b in bodies)], len(every)
+    return [c for c in every if not any(body_near(c, box, p) for p in paths)], len(every)
 
 
 def digest(centers: list[tuple[int, int]]) -> str:
     return hashlib.sha256(";".join(f"{x},{y}" for x, y in centers).encode()).hexdigest()
 
 
-def places_cmd(calib: Path, out: Path) -> None:
+def places_cmd(calib: Path) -> None:
     box, _, _ = s86.load_box(calib)
-    bodies = known_bodies(out)
+    paths = body_paths()
     record, rows = {}, []
     for band, (first, last) in BANDS.items():
-        kept, total = band_places(box, bodies, band)
+        kept, total = band_places(box, paths, band)
         record[band] = {"rows": [first, last], "centers": total, "kept": len(kept), "sha256": digest(kept)}
         rows += [{"strip": band, "cx": x, "cy": y} for x, y in kept]
-    mn.write_rows(out / "places.tsv.gz", rows)
-    ps.write_json(out / "places.json", record)
+    mn.write_rows(OUT / "places.tsv.gz", rows)
+    ps.write_json(OUT / "places.json", record)
     print(json.dumps(record, indent=1))
 
 
-def load_places(out: Path, band: str) -> list[tuple[int, int]]:
-    rows = [r for r in mn.read_table(out / "places.tsv.gz") if r["strip"] == band]
+def load_places(band: str) -> list[tuple[int, int]]:
+    rows = [r for r in mn.read_table(OUT / "places.tsv.gz") if r["strip"] == band]
     centers = [(int(r["cx"]), int(r["cy"])) for r in rows]
-    if digest(centers) != json.loads((out / "places.json").read_text())[band]["sha256"]:
+    if digest(centers) != json.loads((OUT / "places.json").read_text())[band]["sha256"]:
         raise ValueError("the places are not the recorded ones")
     return centers
 
@@ -130,7 +143,6 @@ class Reader:
     box: s86.Box
     scale: float
     band: str
-    fluxes: tuple[float, ...] = ()  # every place takes all of them; none gives one of FLUXES by turns
 
     def reading(self, cube: np.ndarray) -> dict[str, Any]:
         images, by_gram = s86.filtered(cube, self.box.times)
@@ -172,14 +184,22 @@ class Reader:
 
         index, center = item
         cube = self.strip.cut(self.box, center)
-        at, blur = ps.placement(index + 1)[1], BLURS[index % len(BLURS)]
+        at = ps.placement(index + 1)[1] * (PLANT_HALF / ps.PLANT_HALF)
+        flux, blur = FLUXES[index // len(BLURS) % len(FLUXES)], BLURS[index % len(BLURS)]
+        sources = ((0.0, 0.0), (flux, STAR_CORE), (round(flux * STAR_SHARE, 3), blur))
         rows = []
-        for flux in (0.0, *(self.fluxes or (FLUXES[index // len(BLURS) % len(FLUXES)],))):
-            here = xs.gaussian_inject(cube, (self.box.track + at)[None], flux, blur) if flux else cube
-            head = {"strip": self.band, "cx": center[0], "cy": center[1], "flux": flux, "blur": blur if flux else 0.0}
+        for flux, sigma in sources:
+            here = cube
+            parts = ((STAR_SHARE, STAR_CORE), (1 - STAR_SHARE, STAR_WING)) if sigma == STAR_CORE else ((1.0, sigma),)
+            for part, width in parts if flux else ():
+                here = xs.gaussian_inject(here, (self.box.track + at)[None], flux * part, width)
+            head = {"strip": self.band, "cx": center[0], "cy": center[1], "flux": flux, "blur": sigma}
             head |= {"px": float(at[0]), "py": float(at[1])}
             try:
-                rows.append({**head, "failed": 0, **self.reading(here)})
+                found = self.reading(here)
+                if not np.isfinite(list(found.values())).all():
+                    raise ValueError("a reading is not finite")
+                rows.append({**head, "failed": 0, **found})
             except ValueError, np.linalg.LinAlgError:
                 rows.append({**head, "failed": 1, **dict.fromkeys(READ_KEYS, 0)})
         return rows
@@ -190,25 +210,38 @@ READ_KEYS = ("height", "width", "misfit", "gx", "gy", "edge", "reached", "passes
 
 def gate_strip(directory: Path, band: str) -> None:
     """The strip holds the band's rows and columns and the known counts of frames and bins.  No pixel is read."""
+    (first, last), (left, right) = BANDS[band], COLUMNS
     held = json.loads((directory / "provenance.json").read_text())
-    want = {"sector": s86.SECTOR, "camera": 1, "ccd": 4, "rows": list(BANDS[band]), "columns": list(COLUMNS), **FRAMES}
+    want = {"sector": s86.SECTOR, "camera": 1, "ccd": 4, "rows": [first, last], "columns": [left, right], **FRAMES}
     wrong = {k: held.get(k) for k, v in want.items() if held.get(k) != v}
+    origin = json.loads((directory / "origin.json").read_text())
+    if (origin["column0"], origin["row0"]) != (left, first):
+        wrong["origin"] = origin
+    size = np.load(directory / "cube.npy", mmap_mode="r").shape[1:]
+    if size != (last - first + 1, right - left + 1):
+        wrong["size"] = size
     if wrong:
         raise SystemExit(f"the strip is another one: {wrong}")
 
 
-def read_cmd(calib: Path, directory: Path, out: Path, band: str, fluxes: tuple[float, ...]) -> None:
+def unwritten(name: str) -> Path:
+    if (OUT / name).exists():
+        raise SystemExit(f"{name} exists; it is written once")
+    return OUT / name
+
+
+def read_cmd(calib: Path, directory: Path, band: str) -> None:
     import parallel
 
-    target = out / f"read-{band}.tsv.gz"
-    if target.exists():
-        raise SystemExit(f"{target.name} exists; a band is read once")
+    target = unwritten(f"read-{band}.tsv.gz")
+    if band != "old" and not (OUT / "score.json").exists():
+        raise SystemExit("the score is not fixed")
     gate_strip(directory, band)
     box, _, _ = s86.load_box(calib)
     strip = s86.load_strip(directory, box)
-    items = list(enumerate(load_places(out, band)))
+    items = list(enumerate(load_places(band)))
     start = time.perf_counter()
-    rows = parallel.ordered_map(Reader(strip, box, ps.kappa(), band, fluxes), items, min_items=2)
+    rows = parallel.ordered_map(Reader(strip, box, ps.kappa(), band), items, min_items=2)
     mn.write_rows(target, [r for found in rows for r in found])
     print(f"{band}: {len(items)} places, {time.perf_counter() - start:.0f} s", flush=True)
 
@@ -236,12 +269,16 @@ class Noise:
         return rows
 
 
-def noise_cmd(calib: Path, out: Path, seed: int) -> None:
+def noise_cmd(calib: Path) -> None:
     import parallel
+    import qrng_seeds
 
+    target = unwritten("read-noise.tsv.gz")
     box, _, _ = s86.load_box(calib)
+    seed = qrng_seeds.resolve(SEEDS["noise"])[0]
     rows = parallel.ordered_map(Noise(box, seed, ps.kappa()), range(NOISE_MAPS), min_items=2)
-    mn.write_rows(out / "read-noise.tsv.gz", [r for found in rows for r in found])
+    mn.write_rows(target, [r for found in rows for r in found])
+    ps.write_json(OUT / "noise.json", noise_record())
 
 
 @dataclass
@@ -279,17 +316,27 @@ class Table:
 
 
 def table(rows: list[dict[str, Any]]) -> Table:
-    """The readings by place.  A place with several planted sources enters once for each, and a place where a reading
-    failed leaves every rule."""
+    """The bare and the planted reading of every place, for one kind of source.  A place where either failed leaves
+    every rule."""
     bare = {(r["strip"], r["cx"], r["cy"]): r for r in rows if r["flux"] == 0}
-    planted = [r for r in rows if r["flux"] > 0]
-    pairs = [(bare[r["strip"], r["cx"], r["cy"]], r) for r in planted]
-    good = [(a, b) for a, b in pairs if not a["failed"] and not b["failed"]]
+    planted = {(r["strip"], r["cx"], r["cy"]): r for r in rows if r["flux"] > 0}
+    if len(bare) + len(planted) != len(rows) or bare.keys() != planted.keys():
+        raise ValueError("a place holds other than one bare and one planted reading")
+    good = [(bare[k], planted[k]) for k in bare if not bare[k]["failed"] and not planted[k]["failed"]]
     if not good:
         raise ValueError("no place has both readings")
     names = [k for k in good[0][0] if k != "strip"]
     columns = [{k: np.array([pair[side][k] for pair in good]) for k in names} for side in (0, 1)]
-    return Table(columns[0], columns[1], len(pairs) - len(good), len(pairs))
+    return Table(columns[0], columns[1], len(bare) - len(good), len(bare))
+
+
+def kinds(bands: tuple[str, ...]) -> dict[str, list[dict[str, Any]]]:
+    """The retained rows of the bands by kind of planted source, each with every bare map."""
+    rows = [r for band in bands for r in mn.read_table(OUT / f"read-{band}.tsv.gz")]
+    return {
+        "star": [r for r in rows if r["flux"] == 0 or r["blur"] == STAR_CORE],
+        "gaussian": [r for r in rows if r["blur"] != STAR_CORE],
+    }
 
 
 def cutoff(planted: np.ndarray, weights: np.ndarray, wanted: float) -> float:
@@ -376,10 +423,11 @@ def cutoffs_at(held: Table, weight: float) -> dict[str, float]:
     return {rule: cutoff(held.values(rule, weight)[1], ones, wanted) for rule in RULES[1:]}
 
 
-def fit_record(out: Path) -> dict[str, Any]:
-    """The weight and the cutoffs from the old band, and the same steps on each half of it, read on the other half."""
-    rows = [r for r in mn.read_table(out / "read-old.tsv.gz") if r["flux"] in (0.0, *FLUXES)]
-    held = table(rows)
+def fit_record() -> dict[str, Any]:
+    """The weight and the cutoffs from the star-like sources of the old band, and the same steps on each half of it,
+    read on the other half."""
+    arms = {name: table(rows) for name, rows in kinds(("old",)).items()}
+    held = arms["star"]
     weight = round(width_weight(held), 3)
     cutoffs = {k: round(v, 3) for k, v in cutoffs_at(held, weight).items()}
     left = held.bare["cx"] < np.median(held.bare["cx"])
@@ -391,16 +439,24 @@ def fit_record(out: Path) -> dict[str, Any]:
         halves[name] = {"weight": own, "read_on_the_other_half": read}
     ones = np.ones(len(left))
     off = held.off_edge()
+    design = np.column_stack([np.ones(int(off.sum())), held.bare["height"][off]])
+
+    def beside_height(name: str) -> np.ndarray:
+        """What a straight line in height leaves of a column."""
+        value = held.bare[name][off]
+        return np.asarray(value - design @ np.linalg.lstsq(design, value, rcond=None)[0])
+
     return {
         "weight": weight,
         "cutoffs": cutoffs,
-        "maps": len({(r["cx"], r["cy"]) for r in rows}),
+        "maps": held.places,
         "failed": held.failed,
-        "old_band": shares(held, weight, cutoffs, ones),
+        "old_band": {name: shares(arm, weight, cutoffs, ones) for name, arm in arms.items()},
         "halves": halves,
-        "equal_height": equal_height(held),
-        "width_correlation_off_edge": {
-            k: float(np.corrcoef(held.bare["width"][off], held.bare[k][off])[0, 1]) for k in ("height", "mean", "sd")
+        "equal_height": {name: equal_height(arm) for name, arm in arms.items()},
+        "median_width": {name: float(np.median(arm.planted["width"][arm.found()])) for name, arm in arms.items()},
+        "width_correlation_at_fixed_height": {
+            k: float(np.corrcoef(beside_height("width"), beside_height(k))[0, 1]) for k in ("mean", "sd")
         },
     }
 
@@ -411,11 +467,13 @@ def blocks(held: Table, size: tuple[int, int]) -> np.ndarray:
     return np.asarray(np.unique(keys, axis=0, return_inverse=True)[1]).ravel()
 
 
-def resampled(held: Table, score: dict[str, Any], seed: int, size: tuple[int, int]) -> dict[str, Any]:
+def resampled(held: Table, score: dict[str, Any], seed: int, size: tuple[int, int]) -> dict[str, Any] | None:
     """95 percent intervals of the ratios of false passes and of the recovery differences.  A block keeps its bare and
     planted maps together, and the matched cutoffs are found again in every draw."""
     member = blocks(held, size)
     count = int(member.max()) + 1
+    if count < 2:
+        return None
     rng = np.random.default_rng([seed, *size])
     found: dict[str, dict[str, list[float]]] = {k: {} for k in ("frozen", "matched")}
     for _ in range(RESAMPLES):
@@ -435,115 +493,116 @@ def resampled(held: Table, score: dict[str, Any], seed: int, size: tuple[int, in
     return {"blocks": count, **limits}
 
 
-def verdict_record(out: Path, bands: tuple[str, ...], seed: int, source: str) -> dict[str, Any]:
-    score = json.loads((out / "score.json").read_text())
-    rows = [r for band in bands for r in mn.read_table(out / f"read-{band}.tsv.gz")]
+def arm_record(rows: list[dict[str, Any]], score: dict[str, Any], seed: int) -> dict[str, Any]:
+    """The three rules on the bare maps and one kind of planted source: shares, intervals and the conditions."""
     held = table(rows)
-    ones = np.ones(len(held.bare["height"]))
-    measured = {
-        kind: shares(held, score["weight"], cuts, ones)
-        for kind, cuts in (("frozen", score["cutoffs"]), ("matched", None))
-    }
-    spread = {name: resampled(held, score, seed, size) for name, size in (("squares", SQUARE), ("slabs", SLAB))}
+    weight, cutoffs, ones = score["weight"], score["cutoffs"], np.ones(len(held.bare["height"]))
+    measured = {kind: shares(held, weight, cuts, ones) for kind, cuts in (("matched", None), ("frozen", cutoffs))}
+    tried = {name: resampled(held, score, seed, size) for name, size in BLOCKS.items()}
+    spread = {name: found for name, found in tried.items() if found is not None}
 
-    def worst(kind: str, key: str, side: int) -> float:
-        ends = [spread[name][kind][key][side] for name in spread]
+    def end(kind: str, key: str, side: int) -> float:
+        """The outermost end of the intervals over the block shapes."""
+        ends = [found[kind][key][side] for found in spread.values()]
         return float(max(ends) if side else min(ends))
 
-    whole = held.failed <= FAILED_SHARE * held.places
-    beats = {
-        other: worst("matched", f"joint_over_{other}", 1) < 1 and worst("frozen", f"joint_over_{other}", 1) < 1
-        for other in ("map_rule", "height")
-    }
-    keeps = worst("frozen", "joint_recovery_less_map_rule", 0) > -RECOVERY_LOSS
-    by_band = {}
-    for band in bands:
-        one = table([r for r in rows if r["strip"] == band])
-        by_band[band] = shares(one, score["weight"], score["cutoffs"], np.ones(len(one.bare["height"])))
+    planted = held.planted["flux"]
     return {
-        **s86_seed("po175-height-width-blocks", seed, source),
         "places": held.places,
         "failed": held.failed,
         "measured": measured,
         "false_passes": {k: {r: round(v[0] * len(ones)) for r, v in by.items()} for k, by in measured.items()},
-        "wilson_95": {k: {r: mn.wilson(v[0], len(ones)) for r, v in by.items()} for k, by in measured.items()},
         "intervals": spread,
-        "by_band": by_band,
         "by_flux": {
-            str(f): shares(
-                held.take(held.planted["flux"] == f), score["weight"], score["cutoffs"], ones[held.planted["flux"] == f]
-            )
-            for f in FLUXES
+            f"{f:g}": shares(held.take(planted == f), weight, cutoffs, ones[planted == f]) for f in np.unique(planted)
         },
         "equal_height": equal_height(held),
-        "beats": beats,
-        "keeps_recovery": keeps,
-        "verdict": "withheld" if not whole else "lower" if all(beats.values()) and keeps else "not shown",
+        "median_height_off_edge": float(np.median(held.bare["height"][held.off_edge()])),
+        "beats_map_rule": end("matched", "joint_over_map_rule", 1) < 1,
+        "beats_height": end("matched", "joint_over_height", 1) < 1,
+        "cutoff_carries": end("frozen", "joint_over_map_rule", 1) < 1
+        and end("frozen", "joint_recovery_less_map_rule", 0) > -RECOVERY_LOSS,
     }
 
 
-def s86_seed(experiment: str, seed: int, source: str) -> dict[str, Any]:
+def verdict_record(bands: tuple[str, ...] = NEW) -> dict[str, Any]:
+    """The verdict on the star-like sources; the Gaussian ones are read beside them."""
+    import qrng_seeds
+
+    score = json.loads((OUT / "score.json").read_text())
+    seed, _, _ = qrng_seeds.resolve(SEEDS["blocks"])
+    arms = {name: arm_record(rows, score, seed) for name, rows in kinds(bands).items()}
+    star = arms["star"]
+    by_band = {}
+    for band in bands:
+        one = table(kinds((band,))["star"])
+        by_band[band] = shares(one, score["weight"], score["cutoffs"], np.ones(len(one.bare["height"])))
+    lower = star["beats_map_rule"] and star["beats_height"]
+    withheld = star["failed"] > FAILED_SHARE * star["places"]
+    return {
+        **seeded("blocks", seed),
+        **arms,
+        "by_band": by_band,
+        "verdict": "withheld" if withheld else "lower" if lower else "not shown",
+    }
+
+
+def seeded(name: str, seed: int) -> dict[str, Any]:
     import qrng_seeds
 
     script = "docs/evidence/tess-tglc-star-model/po175_height_width.py"
-    return {"seed": seed, "seed_source": qrng_seeds.seed_record(script, "--seed", experiment, source)}
+    record = qrng_seeds.seed_record(script, "SEEDS", f"po175-height-width-{name}", SEEDS[name])
+    return {"seed": seed, "seed_source": record}
 
 
-def noise_record(out: Path, seed: int, source: str) -> dict[str, Any]:
-    held = table(mn.read_table(out / "read-noise.tsv.gz"))
-    score = json.loads((out / "score.json").read_text())
+def noise_record() -> dict[str, Any]:
+    import qrng_seeds
+
+    held = table(mn.read_table(OUT / "read-noise.tsv.gz"))
+    score = json.loads((OUT / "score.json").read_text())
     ones = np.ones(len(held.bare["height"]))
     return {
-        **s86_seed("po175-height-width-noise", seed, source),
-        "maps": len(ones),
+        **seeded("noise", qrng_seeds.resolve(SEEDS["noise"])[0]),
+        "maps": held.places,
         "equal_height": equal_height(held),
         "matched": shares(held, score["weight"], None, ones),
     }
 
 
-def check_cmd(out: Path) -> None:
-    again = {"score": fit_record(out)}
-    if (out / "verdict.json").exists():
-        stored = json.loads((out / "verdict.json").read_text())
-        again["verdict"] = verdict_record(out, NEW, stored["seed"], stored["seed_source"]["sources"][0])
-    if (out / "noise.json").exists():
-        stored = json.loads((out / "noise.json").read_text())
-        again["noise"] = noise_record(out, stored["seed"], stored["seed_source"]["sources"][0])
-    for name, value in again.items():
-        ps.compare(mn.finite(value), json.loads((out / f"{name}.json").read_text()), name, ps.TABLE_TOLERANCE)
-    print("check passed:", ", ".join(again))
+def check_cmd() -> None:
+    done = []
+    for name, record in (("score", fit_record), ("verdict", verdict_record), ("noise", noise_record)):
+        if (OUT / f"{name}.json").exists():
+            stored = json.loads((OUT / f"{name}.json").read_text())
+            ps.compare(mn.finite(record()), stored, name, ps.TABLE_TOLERANCE)
+            done.append(name)
+    print("check passed:", ", ".join(done))
 
 
 def main(argv: list[str] | None = None) -> None:
-    import qrng_seeds
-
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("places", "read", "noise", "fit", "judge", "check"))
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "check"))
     parser.add_argument("--calib", type=Path)
     parser.add_argument("--strip", type=Path)
     parser.add_argument("--band", choices=tuple(BANDS))
-    parser.add_argument("--bands", default=",".join(NEW), help="bands of the verdict; the old band rehearses it")
-    parser.add_argument("--fluxes", default="", help="plant every one of these at every place")
-    qrng_seeds.add_seed_argument(parser, "--seed", help="qrng:<draw>#<index>")
     args = parser.parse_args(argv)
     if args.command == "places":
-        places_cmd(args.calib, args.out)
+        places_cmd(args.calib)
     elif args.command == "read":
-        fluxes = tuple(float(f) for f in args.fluxes.split(",") if f)
-        read_cmd(args.calib, args.strip, args.out, args.band, fluxes)
+        read_cmd(args.calib, args.strip, args.band)
     elif args.command == "noise":
-        noise_cmd(args.calib, args.out, args.seed)
-        ps.write_json(args.out / "noise.json", noise_record(args.out, args.seed, args.seed_source))
+        noise_cmd(args.calib)
     elif args.command == "fit":
-        ps.write_json(args.out / "score.json", fit_record(args.out))
-        print((args.out / "score.json").read_text())
+        ps.write_json(OUT / "score.json", fit_record())
+        print((OUT / "score.json").read_text())
+    elif args.command == "rehearse":
+        print(json.dumps(verdict_record(("old",)), indent=1))
     elif args.command == "judge":
-        found = verdict_record(args.out, tuple(args.bands.split(",")), args.seed, args.seed_source)
-        ps.write_json(args.out / "verdict.json", mn.finite(found))
-        print((args.out / "verdict.json").read_text())
+        target = unwritten("verdict.json")
+        ps.write_json(target, mn.finite(verdict_record()))
+        print(target.read_text())
     else:
-        check_cmd(args.out)
+        check_cmd()
 
 
 if __name__ == "__main__":

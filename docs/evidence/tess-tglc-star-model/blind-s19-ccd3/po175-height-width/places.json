@@ -1,29 +1,29 @@
 {
  "high": {
   "centers": 880,
-  "kept": 760,
+  "kept": 836,
   "rows": [
    1718,
    2048
   ],
-  "sha256": "384d8a6f6afb5a03e016bd250088145ea9c7912d96d4144e5d0d5526470ae1eb"
+  "sha256": "b33d30d87010d2215a3027d58987e9c9167a398bb7c8b1da071d380dbf3e3b79"
  },
  "low": {
   "centers": 4720,
-  "kept": 4009,
+  "kept": 4372,
   "rows": [
    1,
    1469
   ],
-  "sha256": "e470724c7ffe29c181c2327cadcd8dfb7edd4028b29b84c428bbe5b904c6b801"
+  "sha256": "5f4ce4dffe1e43eddcd8f7e6161e0446a7f86e9cc2b5109d8178daba676c335f"
  },
  "old": {
   "centers": 527,
-  "kept": 478,
+  "kept": 507,
   "rows": [
    1470,
    1717
   ],
-  "sha256": "b14605ddf4bf85fde427fc4a8699ac794c5a794123e16a2b67f6efa442d9176c"
+  "sha256": "6fb68b8eb8aaa7d91f1c6c9ea2eab65c9f513ddb9571331276591a4f68e63609"
  }
 }
