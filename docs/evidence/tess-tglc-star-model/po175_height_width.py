@@ -71,10 +71,11 @@ PAIRS = (("joint", "map_rule"), ("joint", "height"), ("height", "map_rule"))
 # Sides of the resampled blocks in px.  One place reads 135 px of columns, so every side is wider than that.
 BLOCKS = {"squares": (240, 240), "columns": (240, 4096), "rows": (4096, 240)}
 RESAMPLES = 4000
+# The ratio of a draw in which only the first rule passes a bare map: finite, so that the percentiles are.
+NO_BASE = 1e6
 DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json"
 SEEDS = {"blocks": f"{DRAW}#5", "noise": f"{DRAW}#6"}
-# Largest share of places without a reading at which a verdict is given, and most recovery the score may lose.
-FAILED_SHARE = 0.005
+# Most recovery the score may lose at the frozen cutoff.
 RECOVERY_LOSS = 0.05
 # White noise of unit spread: this flux gives heights like those of the sources on the sky.
 NOISE_MAPS, NOISE_FLUX, NOISE_BLUR = 960, 1.0, 0.80
@@ -302,17 +303,18 @@ class Table:
         return Table({k: v[keep] for k, v in self.bare.items()}, {k: v[keep] for k, v in self.planted.items()}, 0, 0)
 
     def off_edge(self) -> np.ndarray:
-        return self.bare["edge"] == 0
+        return (self.bare["edge"] == 0) & (self.bare["failed"] == 0)
 
     def found(self) -> np.ndarray:
         """Planted maps whose highest point is off the edge and at the source."""
         p = self.planted
         near = np.hypot(p["gx"] - p["px"], p["gy"] - p["py"]) <= FOUND_PX
-        return near & (p["edge"] == 0)
+        return near & (p["edge"] == 0) & (p["failed"] == 0)
 
     def values(self, rule: str, weight: float) -> tuple[np.ndarray, np.ndarray]:
         """The value of a rule on the bare and the planted maps, -inf where no cutoff can pass it.  The map rule gives
-        1 and -inf."""
+        1 and -inf.  A place without a reading counts against the joint score alone: it takes +inf there on the bare
+        map, a false pass at every cutoff, and no rule recovers its source."""
         result = []
         for rows, able in ((self.bare, self.off_edge()), (self.planted, self.found())):
             if rule == "map_rule":
@@ -320,27 +322,30 @@ class Table:
             else:
                 score = rows["height"] - (weight if rule == "joint" else 0.0) * rows["width"]
                 result.append(np.where(able, score, -np.inf))
+        if rule == "joint":
+            result[0] = np.where(self.bare["failed"] != 0, np.inf, result[0])
         return result[0], result[1]
 
 
 def table(rows: list[dict[str, Any]]) -> Table:
-    """The bare and the planted reading of every place, for one kind of source.  A place where either failed leaves
-    every rule."""
+    """The bare and the planted reading of every place, for one kind of source.  A place where either failed is
+    marked as failed in both."""
     bare = {(r["strip"], r["cx"], r["cy"]): r for r in rows if r["flux"] == 0}
     planted = {(r["strip"], r["cx"], r["cy"]): r for r in rows if r["flux"] > 0}
     if len(bare) + len(planted) != len(rows) or bare.keys() != planted.keys():
         raise ValueError("a place holds other than one bare and one planted reading")
-    good = [(bare[k], planted[k]) for k in bare if not bare[k]["failed"] and not planted[k]["failed"]]
-    if not good:
-        raise ValueError("no place has both readings")
-    names = [k for k in good[0][0] if k != "strip"]
-    columns = [{k: np.array([pair[side][k] for pair in good]) for k in names} for side in (0, 1)]
-    return Table(columns[0], columns[1], len(bare) - len(good), len(bare))
+    pairs = [(bare[k], planted[k]) for k in bare]
+    names = [k for k in pairs[0][0] if k != "strip"]
+    columns = [{k: np.array([pair[side][k] for pair in pairs]) for k in names} for side in (0, 1)]
+    lost = np.maximum(columns[0]["failed"], columns[1]["failed"])
+    for column in columns:
+        column["failed"] = lost
+    return Table(columns[0], columns[1], int(lost.sum()), len(pairs))
 
 
 def kinds(bands: tuple[str, ...]) -> dict[str, list[dict[str, Any]]]:
     """The retained rows of the bands by kind of planted source, each with every bare map.  Every listed place has its
-    three readings, and one that failed takes the place out for both kinds."""
+    three readings, and one that failed marks the place for both kinds."""
     rows = []
     for band in bands:
         held = mn.read_table(OUT / f"read-{band}.tsv.gz")
@@ -376,7 +381,7 @@ def shares(held: Table, weight: float, cutoffs: dict[str, float] | None, times: 
             wanted = float(times[planted >= cut].sum())
         else:
             cut = cutoff(planted, times, wanted) if cutoffs is None else cutoffs[rule]
-        hit = np.isfinite(bare) & (bare >= cut), np.isfinite(planted) & (planted >= cut)
+        hit = (bare > -np.inf) & (bare >= cut), (planted > -np.inf) & (planted >= cut)
         result[rule] = [float(times[h].sum() / times.sum()) for h in hit]
     return result
 
@@ -500,7 +505,7 @@ def resampled(held: Table, score: dict[str, Any], seed: int, size: tuple[int, in
             now = shares(held, score["weight"], cuts, times)
             for one, other in PAIRS:
                 above, below = now[one][0], now[other][0]
-                ratio = above / below if below > 0 else np.inf if above > 0 else 1.0
+                ratio = above / below if below > 0 else NO_BASE if above > 0 else 1.0
                 found[kind].setdefault(f"{one}_over_{other}", []).append(ratio)
                 found[kind].setdefault(f"{one}_recovery_less_{other}", []).append(now[one][1] - now[other][1])
             for rule in RULES:
@@ -558,12 +563,11 @@ def verdict_record(bands: tuple[str, ...] = NEW) -> dict[str, Any]:
         one = table(kinds((band,))["star"])
         by_band[band] = shares(one, score["weight"], score["cutoffs"], np.ones(len(one.bare["height"])))
     lower = star["beats_map_rule"] and star["beats_height"]
-    withheld = star["failed"] > FAILED_SHARE * star["places"]
     return {
         **seeded("blocks", seed),
         **arms,
         "by_band": by_band,
-        "verdict": "withheld" if withheld else "lower" if lower else "not shown",
+        "verdict": "lower" if lower else "not shown",
     }
 
 

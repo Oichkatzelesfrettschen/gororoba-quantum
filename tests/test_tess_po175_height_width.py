@@ -94,10 +94,13 @@ class ScoreTest(unittest.TestCase):
         found = hw.shares(hw.table(rows), 2.0, {"height": 3.5, "joint": 2.0}, np.ones(1))
         self.assertEqual(found, {rule: [0.0, 0.0] for rule in hw.RULES})
 
-    def test_a_failed_reading_leaves_every_rule(self) -> None:
+    def test_a_failed_reading_counts_against_the_joint_score_alone(self) -> None:
         rows = [*stars(synthetic(4, 0.2)), row(999, 0.0, 0.0, 0.0, 0, failed=1.0), row(999, 0.9, 9.0, 0.8, 1)]
         held = hw.table(rows)
-        self.assertEqual((held.failed, held.places, len(held.bare["height"])), (1, 5, 4))
+        self.assertEqual((held.failed, held.places), (1, 5))
+        never = {"height": 99.0, "joint": 99.0}
+        found = hw.shares(held, 2.0, never, np.ones(5))
+        self.assertEqual((found["height"], found["joint"]), ([0.0, 0.0], [0.2, 0.0]))
 
 
 class VerdictTest(unittest.TestCase):
@@ -130,6 +133,13 @@ class VerdictTest(unittest.TestCase):
         counts = {name: int(hw.blocks(held, size).max()) + 1 for name, size in hw.BLOCKS.items()}
         self.assertEqual(counts, {"squares": 16, "columns": 4, "rows": 4})
 
+    def test_draws_without_a_false_pass_of_the_map_rule_keep_finite_intervals(self) -> None:
+        rows = [{**r, "passes": 0} if r["flux"] == 0 else r for r in synthetic(400, 0.0)]
+        with mock.patch.object(hw, "RESAMPLES", 200):
+            found = hw.arm_record(stars(rows), {"weight": 2.0, "cutoffs": {"height": 3.0, "joint": 1.0}}, VALUES[3])
+        self.assertFalse(found["beats_map_rule"])
+        json.dumps(found, allow_nan=False)
+
     def test_a_missing_place_stops_the_verdict(self) -> None:
         rows = synthetic(100, 0.2)
         with tempfile.TemporaryDirectory() as name, mock.patch.object(hw, "OUT", Path(name)):
@@ -141,11 +151,14 @@ class VerdictTest(unittest.TestCase):
             ):
                 hw.kinds(("low",))
 
-    def test_withheld_when_places_fail(self) -> None:
-        rows = synthetic(900, 0.3)
-        for r in rows[:30]:
-            r["failed"] = 1.0
-        self.assertEqual(self.judged(rows)["verdict"], "withheld")
+    def test_enough_failed_places_undo_the_verdict(self) -> None:
+        few, many = synthetic(1600, 0.3), synthetic(1600, 0.3)
+        for rows, count in ((few, 2), (many, 200)):
+            for r in rows[: 3 * count]:
+                r["failed"] = 1.0
+        old = synthetic(1600, 0.3)
+        self.assertEqual(self.judged(few, old)["verdict"], "lower")
+        self.assertEqual(self.judged(many, old)["verdict"], "not shown")
 
 
 class GuardTest(unittest.TestCase):
