@@ -484,24 +484,24 @@ def near_stars(rows: list[dict[str, float]]) -> dict[str, Any]:
     return {"near": near, "parts": parts}
 
 
-def stars_cmd(strips: dict[str, Path]) -> None:
-    """One Gaussian fitted to every isolated, unsaturated star of the median image of each strip (the choice of
-    po175_peak_shape.star_blur).  Pixels in the box of a body of the stack are blanked first."""
-    from scipy.optimize import least_squares
+@dataclass
+class StarFits:
+    """One Gaussian fitted to every isolated, unsaturated star of the median image of a strip (the choice of
+    po175_peak_shape.star_blur), with the pixels of the boxes left out; a callable for parallel.py."""
 
-    refuse_once_open("the stars")
-    known, paths = bodies(), []
-    for name in ORDER:
-        path = known[name].at(np.arange(*hw.TIMES, 0.125))
-        paths.append((np.floor(path.min(0)) - MARGIN - 6, np.ceil(path.max(0)) + MARGIN + 6))
-    y, x = np.mgrid[-3:4, -3:4]
-    rows = []
-    for band, directory in strips.items():
+    boxes: list[tuple[np.ndarray, np.ndarray]]
+
+    def __call__(self, item: tuple[str, Path]) -> list[dict[str, float]]:
+        from scipy.optimize import least_squares
+
+        band, directory = item
+        y, x = np.mgrid[-3:4, -3:4]
+        rows = []
         hw.gate_strip(directory, band)
         strip = load_strip(directory)
         data = np.load(directory / "cube.npy", mmap_mode="r")
         keep = np.ones(data.shape[1:], bool)
-        for low, high in paths:
+        for low, high in self.boxes:
             a, b = (np.clip(v - strip.corner, 0, None).astype(int) for v in (low, high + 1))
             keep[a[1] : b[1], a[0] : b[0]] = False
         image = np.full(keep.shape, np.nan)
@@ -526,6 +526,20 @@ def stars_cmd(strips: dict[str, Path]) -> None:
             light = (patch - np.median(np.concatenate([patch[0], patch[-1]]))).sum()
             place = {"column": float(i + strip.corner[0]), "row": float(j + strip.corner[1])}
             rows.append({**place, "core": abs(fit[3]), "share": fit[0] * 2 * np.pi * fit[3] ** 2 / light})
+        return rows
+
+
+def stars_cmd(strips: dict[str, Path]) -> None:
+    """The star fits of each strip, one pool item a strip, without the box of any body of the stack."""
+    import parallel
+
+    refuse_once_open("the stars")
+    known, boxes = bodies(), []
+    for name in ORDER:
+        path = known[name].at(np.arange(*hw.TIMES, 0.125))
+        boxes.append((np.floor(path.min(0)) - MARGIN - 6, np.ceil(path.max(0)) + MARGIN + 6))
+    found = parallel.ordered_map(StarFits(boxes), list(strips.items()), min_items=2)
+    rows = [row for strip in found for row in strip]
     OUT.mkdir(parents=True, exist_ok=True)
     ps.write_table(OUT / "stars.tsv", tuple(rows[0]), [tuple(r.values()) for r in rows])
     ps.write_json(OUT / "stars.json", stars_record())
