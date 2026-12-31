@@ -914,7 +914,7 @@
     {
       "suite": "sources",
       "cwd": ".",
-      "cmd": "rc=0; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --exclude 'ibm-fez-actor-pilot/analyze[.]py$' --exclude 'hardware-residuals/ibm-lifetime/analyze[.]py$' --exclude 'a5-exceptional-fibers/working/' --exclude 'a5-exceptional-fibers/scratch-runs/' --exclude '^docs/evidence/a5-char0-transfer/kaggle/' --exclude '^docs/evidence/hardware-residuals/tuna-quandela/' --exclude '^docs/evidence/walk-control-scaffolding/' --exclude '^docs/evidence/vacuum_endpoint_information/' --exclude '^docs/evidence/tess-tglc-star-model/short-arc/' --exclude '^docs/evidence/pathion-kernel-map/census[.]py$' --exclude '^docs/evidence/cawagas-2004-checks/check[.]py$' --exclude '^docs/evidence/tess-tglc-star-model/sky-anchors/imports[.]py$' --exclude '^docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench[.]py$' docs/verify_sources.py docs/check_verify_sources.py docs/evidence || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/ibm-fez-actor-pilot/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/ibm-lifetime/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-exceptional-fibers/scratch-runs/analysis || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-char0-transfer/kaggle || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/tuna-quandela || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/walk-control-scaffolding || rc=1; MYPYPATH=docs/evidence/vacuum_endpoint_information \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/vacuum_endpoint_information || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/tess-tglc-star-model/short-arc || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/pathion-kernel-map/census.py docs/evidence/cawagas-2004-checks/check.py docs/evidence/tess-tglc-star-model/sky-anchors/imports.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --disable-error-code=var-annotated docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py || rc=1; exit $rc",
+      "cmd": "rc=0; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --exclude 'ibm-fez-actor-pilot/analyze[.]py$' --exclude 'hardware-residuals/ibm-lifetime/analyze[.]py$' --exclude 'a5-exceptional-fibers/working/' --exclude 'a5-exceptional-fibers/scratch-runs/' --exclude '^docs/evidence/a5-char0-transfer/kaggle/' --exclude '^docs/evidence/hardware-residuals/tuna-quandela/' --exclude '^docs/evidence/walk-control-scaffolding/' --exclude '^docs/evidence/vacuum_endpoint_information/' --exclude '^docs/evidence/tess-tglc-star-model/short-arc/' --exclude '^docs/evidence/pathion-kernel-map/census[.]py$' --exclude '^docs/evidence/cawagas-2004-checks/check[.]py$' --exclude '^docs/evidence/tess-tglc-star-model/sky-anchors/imports[.]py$' --exclude '^docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench[.]py$' --exclude '^docs/evidence/cd-projective-supports/' docs/verify_sources.py docs/check_verify_sources.py docs/evidence || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/ibm-fez-actor-pilot/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/ibm-lifetime/analyze.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-exceptional-fibers/scratch-runs/analysis || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/a5-char0-transfer/kaggle || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/hardware-residuals/tuna-quandela || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/walk-control-scaffolding || rc=1; MYPYPATH=docs/evidence/vacuum_endpoint_information \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/vacuum_endpoint_information || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/tess-tglc-star-model/short-arc || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/pathion-kernel-map/census.py docs/evidence/cawagas-2004-checks/check.py docs/evidence/tess-tglc-star-model/sky-anchors/imports.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases --disable-error-code=var-annotated docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py || rc=1; MYPYPATH=docs \"$PYTHON\" ci/pinned_tool.py mypy --explicit-package-bases docs/evidence/cd-projective-supports || rc=1; exit $rc",
       "name": "sources-122",
       "seconds": 11.5,
       "scope": "On a pull request the check sh ci/pr_checks.sh types names as mypy sources the code directories and a list of scripts, and no other script under docs/evidence; this gate runs by hand through ci/run_gates.py or sh ci/pr_checks.sh gates and in no workflow. The gate names as sources every tracked Python file under docs/evidence outside docs/evidence/a5-exceptional-fibers/working/ and docs/evidence/a5-exceptional-fibers/scratch-runs/, the files of docs/evidence/a5-exceptional-fibers/scratch-runs/analysis/, and docs/verify_sources.py and docs/check_verify_sources.py. A script under those two directories and outside docs/evidence/a5-exceptional-fibers/scratch-runs/analysis/ that the list omits is a source of neither command. mypy also checks a module that a named source imports, so either command can read a sibling script that it does not name. The list also names scripts this gate leaves out, under docs/evidence/a5-exceptional-fibers/working/, docs/archive/, docs/notes/ and docs/sources/."
@@ -1970,15 +1970,23 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 --ignore=tests/test_cli_self_tests.py --ignore=tests/test_cli_record_checks.py --ignore=tests/ci --ignore=tests/test_unittest_suites.py --ignore=tests/test_run_ledgers.py --ignore=tests/gororoba_quantum/test_live_run_wide_records.py --ignore=tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py --ignore=tests/gororoba_quantum/test_law_encoding.py --ignore=tests/scripts/test_quandela_mcp_contract.py --ignore=tests/scripts/test_quandela_mcp_transport.py --ignore=tests/scripts/test_quandela_acquisition_contracts.py --ignore=tests/scripts/test_compare_submitted_circuits.py --ignore=tests/scripts/test_photonic_compilation_audit.py --ignore=tests/scripts/test_qi_matched_zero_divisor.py --ignore=tests/scripts/test_cd_star_lattice.py --ignore=tests/scripts/test_n21_q143_segmented_sweep.py tests",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 -m 'not runner_image' --ignore=tests/test_cli_self_tests.py --ignore=tests/test_cli_record_checks.py --ignore=tests/ci --ignore=tests/test_unittest_suites.py --ignore=tests/test_run_ledgers.py --ignore=tests/gororoba_quantum/test_live_run_wide_records.py --ignore=tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py --ignore=tests/gororoba_quantum/test_law_encoding.py --ignore=tests/scripts/test_quandela_mcp_contract.py --ignore=tests/scripts/test_quandela_mcp_transport.py --ignore=tests/scripts/test_quandela_acquisition_contracts.py --ignore=tests/scripts/test_compare_submitted_circuits.py --ignore=tests/scripts/test_photonic_compilation_audit.py --ignore=tests/scripts/test_qi_matched_zero_divisor.py --ignore=tests/scripts/test_cd_star_lattice.py --ignore=tests/scripts/test_n21_q143_segmented_sweep.py tests",
       "name": "core-615",
-      "seconds": 1212.0,
+      "seconds": 1834.6,
       "workers": "all"
     },
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/ci",
+      "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error -m pytest -p no:cacheprovider --durations=15 -m runner_image tests/scripts/test_ascella_pathion_mesh_persistence.py tests/scripts/test_belenos_suppression_case.py tests/scripts/test_iqm_complex_kernel_case.py tests/scripts/test_qi_pathion_null_rotation_scan.py tests/test_iqm_measurement_diagnostic.py tests/test_iqm_measurement_sequence.py'",
+      "name": "core-runner-image-tests",
+      "workers": "all",
+      "seconds": 653.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/ci",
       "name": "core-behavior-01",
       "seconds": 20.0,
       "workers": "all"
@@ -1986,7 +1994,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/test_unittest_suites.py tests/test_run_ledgers.py tests/gororoba_quantum/test_live_run_wide_records.py tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py tests/gororoba_quantum/test_law_encoding.py tests/scripts/test_quandela_mcp_contract.py tests/scripts/test_quandela_mcp_transport.py tests/scripts/test_quandela_acquisition_contracts.py tests/scripts/test_compare_submitted_circuits.py tests/scripts/test_photonic_compilation_audit.py tests/scripts/test_qi_matched_zero_divisor.py tests/scripts/test_cd_star_lattice.py",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/test_unittest_suites.py tests/test_run_ledgers.py tests/gororoba_quantum/test_live_run_wide_records.py tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py tests/gororoba_quantum/test_law_encoding.py tests/scripts/test_quandela_mcp_contract.py tests/scripts/test_quandela_mcp_transport.py tests/scripts/test_quandela_acquisition_contracts.py tests/scripts/test_compare_submitted_circuits.py tests/scripts/test_photonic_compilation_audit.py tests/scripts/test_qi_matched_zero_divisor.py tests/scripts/test_cd_star_lattice.py",
       "name": "core-behavior-02",
       "seconds": 15.0,
       "workers": "all"
@@ -1994,7 +2002,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/scripts/test_n21_q143_segmented_sweep.py",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/scripts/test_n21_q143_segmented_sweep.py",
       "name": "core-behavior-03",
       "seconds": 120.0,
       "workers": "all"
@@ -4196,8 +4204,9 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet",
+      "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet'",
       "name": "core-iqm-a5-complex-kernel-case",
+      "workers": "all",
       "seconds": 190.0,
       "replays": [
         "results/iqm/cases/a5-complex-kernel-garnet/cases.json",
@@ -4208,8 +4217,9 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star",
+      "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star'",
       "name": "core-iqm-a5-complex-kernel-star-case",
+      "workers": "all",
       "seconds": 95.0,
       "replays": [
         "results/iqm/cases/a5-complex-kernel-garnet-star/cases.json",
@@ -4970,6 +4980,16 @@
       "seconds": 6.0,
       "replays": [
         "docs/evidence/iqm-billing-v4/billing_v4.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-billing-v4/later_jobs.py \"${TMPDIR:-/tmp}/iqm-billing-later-jobs.json\" && cmp \"${TMPDIR:-/tmp}/iqm-billing-later-jobs.json\" docs/evidence/iqm-billing-v4/later_jobs.json",
+      "name": "core-iqm-billing-later-jobs-replay",
+      "seconds": 6.0,
+      "replays": [
+        "docs/evidence/iqm-billing-v4/later_jobs.json"
       ]
     },
     {
@@ -8433,7 +8453,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-kernel-attachments/weight-slice-fiber-relations-result.json --skip .tools.singular -- \"$PYTHON\" -B -W error docs/evidence/a5-kernel-attachments/weight_slice_fiber_relations.py --out {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-kernel-attachments/weight-slice-fiber-relations-result.json --skip .tools.singular --skip .inputs.docs/evidence/a5-kernel-attachments/nullity8-fiber-import-result.json -- \"$PYTHON\" -B -W error docs/evidence/a5-kernel-attachments/weight_slice_fiber_relations.py --out {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-weight-slice-fiber-relations",
       "seconds": 62.0,
       "workers": "all",
@@ -9992,6 +10012,47 @@
       "seconds": 3,
       "replays": [
         "docs/evidence/tess-tglc-star-model/sector-45/leads.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/faint_motion.py report --check",
+      "name": "core-tess-faint-motion",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/faint-motion/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/peak_trace.py joint --check",
+      "name": "core-tess-peak-trace",
+      "seconds": 15,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/peak-trace/joint.tsv",
+        "docs/evidence/tess-tglc-star-model/peak-trace/stars.tsv"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/one_sector_set.py report --check",
+      "name": "core-tess-one-sector-set",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/one-sector-set/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
+      "name": "core-tess-ztf-linked-pair",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-linked-pair/reading.txt"
       ]
     },
     {

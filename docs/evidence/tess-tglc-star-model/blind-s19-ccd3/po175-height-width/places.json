@@ -1,0 +1,29 @@
+{
+ "high": {
+  "centers": 880,
+  "kept": 836,
+  "rows": [
+   1718,
+   2048
+  ],
+  "sha256": "b33d30d87010d2215a3027d58987e9c9167a398bb7c8b1da071d380dbf3e3b79"
+ },
+ "low": {
+  "centers": 4720,
+  "kept": 4372,
+  "rows": [
+   1,
+   1469
+  ],
+  "sha256": "5f4ce4dffe1e43eddcd8f7e6161e0446a7f86e9cc2b5109d8178daba676c335f"
+ },
+ "old": {
+  "centers": 527,
+  "kept": 507,
+  "rows": [
+   1470,
+   1717
+  ],
+  "sha256": "6fb68b8eb8aaa7d91f1c6c9ea2eab65c9f513ddb9571331276591a4f68e63609"
+ }
+}

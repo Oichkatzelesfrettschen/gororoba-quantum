@@ -1,0 +1,90 @@
+{
+ "false_passes_by_added_px": {
+  "0.00": {
+   "height": 314,
+   "joint": 134,
+   "map_rule": 224
+  },
+  "0.05": {
+   "height": 314,
+   "joint": 187,
+   "map_rule": 224
+  },
+  "0.10": {
+   "height": 314,
+   "joint": 256,
+   "map_rule": 224
+  },
+  "0.20": {
+   "height": 314,
+   "joint": 447,
+   "map_rule": 224
+  }
+ },
+ "median_height_of_found_sources": {
+  "sky": 3.657511,
+  "sky_star": 4.145139,
+  "white_noise": 3.4453604999999996
+ },
+ "share_of_these_at_least_1.05_px_wide": 0.1462857142857143,
+ "stars_of_height_3.2_to_3.8": 875,
+ "weight_fitted_on_the_new_maps": 2.251072322920045,
+ "wider_by_height": {
+  "2.75_to_3.00": {
+   "sky": {
+    "area": 0.24326301313749013,
+    "chance": 239,
+    "error_without_difference": 0.030559186909589097,
+    "planted": 143
+   },
+   "white_noise": {
+    "area": 0.5311111111111111,
+    "chance": 100,
+    "error_without_difference": 0.04474723248218614,
+    "planted": 72
+   }
+  },
+  "3.00_to_3.25": {
+   "sky": {
+    "area": 0.24971378795420607,
+    "chance": 196,
+    "error_without_difference": 0.02887469711355777,
+    "planted": 205
+   },
+   "white_noise": {
+    "area": 0.4899267399267399,
+    "chance": 78,
+    "error_without_difference": 0.047687679479240484,
+    "planted": 70
+   }
+  },
+  "3.25_to_3.60": {
+   "sky": {
+    "area": 0.20810121416182023,
+    "chance": 165,
+    "error_without_difference": 0.0280594837037046,
+    "planted": 297
+   },
+   "white_noise": {
+    "area": 0.4453093203093203,
+    "chance": 84,
+    "error_without_difference": 0.041385907981582884,
+    "planted": 117
+   }
+  },
+  "3.60_to_99.00": {
+   "sky": {
+    "area": 0.21156754032258066,
+    "chance": 120,
+    "error_without_difference": 0.02791325609081459,
+    "planted": 992
+   },
+   "white_noise": {
+    "area": 0.5953328757721346,
+    "chance": 62,
+    "error_without_difference": 0.041284566917536146,
+    "planted": 235
+   }
+  }
+ }
+}
