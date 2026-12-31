@@ -71,7 +71,8 @@ def load_bins(directory: Path) -> Bins:
         rows = [(float(r["tstart"]) + float(r["tstop"]), int(r["bin"])) for r in csv.DictReader(handle, delimiter="\t")]
     middle, label = np.array([r[0] / 2 for r in rows]), np.array([r[1] for r in rows])
     live = np.unique(label[label >= 0])
-    parts = [[run.mean() for run in np.array_split(np.sort(middle[label == b]), PARTS)] for b in live]
+    share = (np.arange(PARTS) + 0.5) / PARTS
+    parts = [np.quantile(middle[label == b], share) for b in live]
     return Bins(live, np.load(directory / "time.npy")[live], np.array(parts))
 
 
