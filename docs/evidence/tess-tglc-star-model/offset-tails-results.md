@@ -96,3 +96,5 @@ R=offset-scatter-calibration
 "$PYTHON" -B offset_scatter_calibration.py explore --check $R/explore.json
 for F in ed138-12-gls ed138-104-gls; do "$PYTHON" -B offset_scatter_calibration.py heldout $F --check $R/$F.json; done
 ```
+
+The calibration takes 3.5 minutes of processor time and the exploratory record 11, or 35 s and 1 min 49 s with six workers.

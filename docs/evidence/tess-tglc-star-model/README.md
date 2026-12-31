@@ -506,7 +506,7 @@ flux at fixed pixel variance and background. [Bin error scaling results](bin-err
 tie, so the choice stays undecided there; exploratory checks find the shifted control of sector 66 aliased.
 [Offset tails predictions](PREDICTIONS-offset-tails.md) test it on ED138 sectors 12 and 104 with the standard deviation as
 scatter, whose jackknife error [offset_scatter_calibration.py](offset_scatter_calibration.py) finds right to 11 percent on the
-three scored fields, and to 23 percent with a scatter of its own on each side.
+three scored fields with their registered control, and to 23 percent with a scatter of its own on each side.
 [Offset tails results](offset-tails-results.md): scaling wins its contrast and shortens the tails in both; the hypothesis
 about the jackknife bias fails in sector 12.
 
