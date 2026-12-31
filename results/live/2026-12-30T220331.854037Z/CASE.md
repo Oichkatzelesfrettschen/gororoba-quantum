@@ -20,7 +20,7 @@ at once. The subjects are 151 with 138 and 109 with 118; 53 with 52 and 67 with 
 readout, which stands in the middle of each pass: in one order, twice in the reversed order, and in the first order again. A drift that is linear in time then moves all sums alike, the same bend over the whole job by a
 sixteenth of what two mirrored passes would leave, and the passes against each other show both.
 
-The service gives one time for the whole job and none for a circuit, so the order of play is an assumption. Circuits that are taken off each other therefore last equally long: those
+The service gives one time for the whole job and none for a circuit, so the order of play is an assumption. Circuits that are taken off each other therefore last equally long, which the check before the send reads off the compiled circuits: those
 without the cz wait 140 dt before their first pulse. In the model an order by length with a drift of 30 kHz then reads "waits" in none of 200 jobs; without that wait it feigned 0.14 to 0.43 rad of waits.
 
 Two pulses, x and its inverse, at the ends of a wait reverse every turn about z that the wait makes, whatever its course in time, and leave that of the gates.
@@ -115,7 +115,7 @@ opposite signs, parts that oppose each other, a linear and a quadratic drift of 
 - A turn that the cz sets off in the waits is followed rightly up to 74 kHz, one at rest up to 255 kHz. The earlier job saw at most 30 kHz.
 - Half of the waits' turn during the pulses goes to the gates only if the turn is even over the pulse. More does when the shift fades there: about 0.6 of it at 10 dt.
 - The parts add exactly for turns about z. A tilted gate leaks between them and can feign waits of 0.16 rad. It then leaves the plane to opposite sides without and with the pair, 0.38 apart, and a shift or a
-  turn of the gates to 0.09 at most. The
+  turn of the gates to 0.09 at most. Over 2,592 tilts of 0.08 to 0.4 rad in 12 directions, with 2 to 30 kHz of either sign and three gate angles, but without an effect of a rest, the rule names no cause. The
   earlier job read tilts of 0.02 to 0.13 at the subjects.
 - A turn about x or y during a wait reads "tips", or stays unseen where it lies along the state.
 - Relaxation alone lifts the center by 0.04 to 0.05 along z at the lifetimes of the subjects, 258 and 191 us. Below about 40 us it would read "tips".

@@ -194,6 +194,15 @@ def sent_otherwise(record: dict[str, Any]) -> bool:
 
 def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
     found = first.played_otherwise(record, compiled, design())
+    spans: dict[tuple[bool, str], set[int]] = {}
+    for pub in record["execution_pubs"]:
+        name = pub["components"][0]["member"]
+        if not name.startswith(READ):
+            kind, _, _, rest, *_ = name.split("-")
+            spans.setdefault((kind.startswith("fill"), rest), set()).add(pub["target_gate_lower_bound_dt"])
+    found += [
+        f"circuits of {rest} last {sorted(v)} dt, not equally long" for (_, rest), v in spans.items() if len(v) > 1
+    ]
     if sent_otherwise(record):
         found.append("the circuits run in another order than the case")
     return found

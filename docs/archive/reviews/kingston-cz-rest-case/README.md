@@ -94,6 +94,7 @@ The owner asked for it before a send. It asked for changes.
 | The service gives no time for a circuit. Played by length, with a drift of 10 to 30 kHz, the design read "waits" from no effect | confirmed by the missing times; fixed: circuits that are taken off each other last equally long, two planted cases, and the assumption stands in the case |
 | Readout at both ends alone: an excursion in the middle read "both", a step read "drifts" | fixed: each pass is read in its middle, sums of passes are corrected by the readout of the same passes, and readings that move by more than 0.05 read "drifts"; two planted cases |
 | A state with mostly waits hid behind large gates in the other: "gates, fast" | fixed: "states differ"; a planted case |
+| The analysis reads no time or number of chunks of the job | stated: one time for the whole job tells no order; the equal lengths carry that |
 | The analysis did not check the order sent | the check before and after the send does; now the analysis too, with a test |
 | A header without calibrations raised an error of its own | fixed: it voids |
 | The test of a collected job did not assert "void" at 67 | fixed |
@@ -130,4 +131,13 @@ The owner asked for it before a send. It asked for changes. It confirmed the ide
 | "early" and "late" change by a twentieth of the waits by design | stated |
 | The simulation is recomputed by no gate | stands: it takes 40 s, and the result of the job gets its own gate |
 | An arm with the pair in every second wait, two cz alone, the neighbor's turn | left for a next case, which the verdict chooses |
+
+## Advisor, on 5949f4847
+
+| Finding | Disposition |
+|---|---|
+| The bound on the two arms was set on one line of tilts | a grid of 2,592 tilts, directions, frequencies and gate angles without an effect of a rest: none names a cause; 24 of them stand as a test |
+| No guard held the equal lengths at the send, which plans afresh | fixed: the check before the send compares the compiled lengths; a test |
+| No plan of this design holds all four stars: qubit 111 reads wrong in 0.089, over the bound of 0.08 for every qubit | stands: the bound is not lifted for a send; the plan waits for a calibration that meets it |
+| No outside reader saw the bound on the two arms, the spread of the readout, or the slip of the gate angle | stated to the owner with the question |
 

@@ -156,10 +156,26 @@ def test_the_vector_model_agrees_with_the_state_vector() -> None:
 
 def test_the_check_refuses_another_order_of_the_circuits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(family.first, "played_otherwise", lambda *_: [])
-    pubs = [{"components": [{"member": c.name}]} for c in family.design()]
+    pubs = [
+        {"components": [{"member": c.name}], "target_gate_lower_bound_dt": rule.lengths()[c.name]}
+        for c in family.design()
+    ]
     require(family.compiled_failures({"execution_pubs": pubs}, []) == [], "the order of the case")
     swapped = [*pubs[:9], pubs[10], pubs[9], *pubs[11:]]
     require(len(family.compiled_failures({"execution_pubs": swapped}, [])) == 1, "two circuits in each other's place")
+    n = next(k for k, c in enumerate(family.design()) if c.name.startswith("stillplain"))
+    short = pubs[n] | {"target_gate_lower_bound_dt": pubs[n]["target_gate_lower_bound_dt"] - 140}
+    found = family.compiled_failures({"execution_pubs": [*pubs[:n], short, *pubs[n + 1 :]]}, [])
+    require(len(found) == 1 and "equally long" in found[0], str(found))
+
+
+@pytest.mark.parametrize("offset", (-6, 12))
+def test_no_direction_of_a_tilt_names_a_cause(offset: int) -> None:
+    for azimuth in np.arange(12) * np.pi / 6:
+        tilt = (0.24 * float(np.cos(azimuth)), 0.24 * float(np.sin(azimuth)))
+        laws = rule.laws_of(rule.Fault(0.1, offset=offset * rule.KHZ, tilts=(tilt, tilt)))
+        read = rule.verdict(rule.site({n: 1e7 * law for n, law in laws.items()}, rule.LAYOUT))
+        require(read in ("void", "tips", "nothing added"), f"{azimuth}: {read}")
 
 
 def test_a_collected_run_is_read_from_its_files(tmp_path: Path) -> None:
