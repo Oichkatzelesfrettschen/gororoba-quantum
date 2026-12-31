@@ -296,7 +296,8 @@ The [billing-v4](../../evidence/iqm-billing-v4/README.md) refit adds per-shot ci
 Emerald jobs: none predicts the 9.505 s Emerald third-length job (residual 5.0 to 5.8 s), and on Garnet the shots times
 the summed circuit duration lowers the largest leave-one-out residual over the other jobs from 0.252 s to 0.199 s.
 
-The 28 active-reset Garnet jobs retained by 29 December 2026 leave the models as they are. Three refits on the first 24
+The 28 active-reset Garnet jobs retained by 29 December 2026 leave the models as they are
+([later_jobs.json](../../evidence/iqm-billing-v4/later_jobs.json)). Three refits on the first 24
 jobs miss one of the last four by up to 0.755 s (the three terms of v3), 0.567 s (a free coefficient on the schedule) and
 0.669 s (shots times the summed circuit durations, an exploratory fit that prices one `prx_12` as three `prx`), and the
 largest leave-one-out residual of each, 8.5, 5.3 and 3.7 s, comes from the main pinching run alone. The prediction

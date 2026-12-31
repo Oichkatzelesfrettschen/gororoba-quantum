@@ -4975,6 +4975,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-billing-v4/later_jobs.py \"${TMPDIR:-/tmp}/iqm-billing-later-jobs.json\" && cmp \"${TMPDIR:-/tmp}/iqm-billing-later-jobs.json\" docs/evidence/iqm-billing-v4/later_jobs.json",
+      "name": "core-iqm-billing-later-jobs-replay",
+      "seconds": 6.0,
+      "replays": [
+        "docs/evidence/iqm-billing-v4/later_jobs.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_measurement_sequence.py check results/iqm/cases/measurement-sequence-pinching",
       "name": "core-701",
       "seconds": 2.0,
