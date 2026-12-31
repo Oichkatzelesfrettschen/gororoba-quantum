@@ -22,6 +22,7 @@ from gororoba_quantum.spectra import timing  # noqa: E402
 
 SHORTEST = 10.0
 DRAWS = 4000
+FOLLOW_SEED = 34083
 
 
 def main() -> None:
@@ -44,7 +45,7 @@ def main() -> None:
         planted, period = row["other_model"]["planted_s"], row["other_model"]["period_d"]
         wave = timing.quadratures(data.days, 1 / period)
         one = timing.Scan(marginal, np.array([1 / period]), floor=1e-9)
-        rng = np.random.default_rng([20261231, len(data.days)])
+        rng = np.random.default_rng([FOLLOW_SEED, *name.encode()])
         phases = rng.uniform(0, 2 * np.pi, 200)
         noisy = marginal.noise(rng, 200) + planted * wave @ np.stack([np.cos(phases), np.sin(phases)])
         ratio = one(noisy)[1][0] / planted

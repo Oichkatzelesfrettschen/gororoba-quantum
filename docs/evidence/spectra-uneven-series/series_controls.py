@@ -26,6 +26,7 @@ import parallel  # noqa: E402
 OVERLAP = 2458129.0
 SEGMENTS = 10
 DRAWS = 500
+SEGMENT_SEED = 11938
 REFITS = 20
 LEVEL = 99.0
 EXPECTED = 60.0
@@ -45,7 +46,7 @@ def top(scan: timing.Scan, residual: np.ndarray) -> tuple[float, float]:
 
 def segment(item: tuple[int, series.Series]) -> dict[str, Any]:
     index, data = item
-    rng = np.random.default_rng([20261230, 2, index])
+    rng = np.random.default_rng([SEGMENT_SEED, index])
     fitted, noise = series.with_noise(data)
     marginal = timing.Marginal(fitted)
     frequencies, element = grid(data.days), 1 / float(np.ptp(data.days))

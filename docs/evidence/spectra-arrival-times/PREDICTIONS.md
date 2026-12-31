@@ -50,3 +50,8 @@ beforehand. It is tested on the next ten pulsars by file size, without the two a
 
 One draw scatters by about 13 percent at the planted strength, so the median of ten scatters by about 5 and an unbiased reading misses V6 in about 1 case of 20. The same correction reaches the
 scan of the uneven series; its first run ended before the correction and was not read.
+
+## Replication with quantum-drawn seeds
+
+Recorded on 2026-12-31 UTC, before the run. The first records used seeds written as dates, against the rule of this repository. The scripts now take values of a retained ANU draw, and both sets run once more.
+The first records decide each verdict. The replication stands beside them, and a verdict that differs between the two is reported as unstable. Expected: the verdicts of the fits and of A7 and V7 repeat, since they hardly depend on the draw; A6, V5 and V6 can change, since each rests on ten phases.

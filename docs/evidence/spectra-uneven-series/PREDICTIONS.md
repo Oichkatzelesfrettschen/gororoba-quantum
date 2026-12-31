@@ -26,3 +26,8 @@ Recorded on 2026-12-30, before any segment of the test data was scored.
 | U9 | The noise layer is needed: with white noise alone at least half of the red-noise draws pass the white threshold, in each segment | fewer in any |
 
 The adapter counts as working when U1 to U7 hold. U8 and U9 test that the scan can lose a signal and that the check of false alarms can fail.
+
+## Replication with quantum-drawn seeds
+
+Recorded on 2026-12-31 UTC, before the run. The first records used seeds written as dates, against the rule of this repository. The scripts now take values of a retained ANU draw, and the ten segments run once more.
+The first records decide each verdict. The replication stands beside them, and a verdict that differs between the two is reported as unstable. Expected: every verdict repeats; U4 holds no draw but the threshold, and its two passes lie 1.3 and 1.5 above it, so it can change.

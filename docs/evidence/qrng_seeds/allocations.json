@@ -2493,6 +2493,34 @@
    "value": 44929,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
    "index": 5
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/arrival_controls.py",
+   "name": "CONTROL_SEED",
+   "value": 25937,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 6
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/follow_up.py",
+   "name": "FOLLOW_SEED",
+   "value": 34083,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 7
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/one_day_out.py",
+   "name": "TRIAL_SEED",
+   "value": 16980,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 8
+  },
+  {
+   "path": "docs/evidence/spectra-uneven-series/series_controls.py",
+   "name": "SEGMENT_SEED",
+   "value": 11938,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 9
   }
  ],
  "runtime": [

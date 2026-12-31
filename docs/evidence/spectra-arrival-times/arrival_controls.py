@@ -26,6 +26,7 @@ from gororoba_quantum.spectra import timing  # noqa: E402
 import parallel  # noqa: E402
 
 DRAWS = 500
+CONTROL_SEED = 25937
 LEVEL = 99.0
 EXPECTED = 60.0
 PERIODS = {"other_model": 300.0, "one_year": timing.YEAR}
@@ -61,7 +62,7 @@ def pulsar(item: tuple[int, str, str]) -> dict[str, Any]:
         gaps[name] = [float(s), float(change), float(e), float(deviation)]
     grid = timing.frequency_grid(data.days)
     scan = timing.Scan(marginal, grid)
-    rng = np.random.default_rng([20261230, index])
+    rng = np.random.default_rng([CONTROL_SEED, index])
     peaks = np.nanmax(scan(marginal.noise(rng, 2 * DRAWS))[0], axis=0)
     limit = float(np.percentile(peaks[:DRAWS], LEVEL))
 

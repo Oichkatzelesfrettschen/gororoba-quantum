@@ -26,6 +26,7 @@ from gororoba_quantum.spectra import timing  # noqa: E402
 HARMONICS = 30
 SESSION_GAP = 0.5  # d
 TRIALS = 400
+TRIAL_SEED = 16980
 NEAR = 3.0  # the control keeps peaks this close to the observed one
 
 
@@ -84,7 +85,7 @@ def main() -> None:
         lows = left_out(data, session, grid, data.residual[:, None])[:, 0]
         worst = np.argsort(lows)
         row["lowest_without_one"] = [[float(lows[s]), float(data.days[session == s].mean())] for s in worst[:3]]
-        rng = np.random.default_rng([20261231, 1, *name.encode()])
+        rng = np.random.default_rng([TRIAL_SEED, *name.encode()])
         marginal = timing.Marginal(data)
         wave = timing.quadratures(data.days, 1 / full[1])
         size = np.sqrt(full[0] / (np.trace(marginal.inner(wave, wave)) / 2))
