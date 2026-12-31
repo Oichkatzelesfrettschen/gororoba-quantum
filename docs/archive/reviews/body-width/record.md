@@ -47,3 +47,9 @@ The Advisor reads the findings and dispositions on bacd27795. The limit of 0.075
 | A failed reading had no rule, and would have forced a change on an open band | Fixed, with tests. Places, boxes and stars are settled before the mark. |
 | The exploratory star run loaded the boxes of the bodies | Stated in the record. |
 | Rows and commits missing from this page | Added. |
+
+## The hosted round
+
+| Finding | Disposition |
+|---|---|
+| The star fits of three strips run in one process | Fixed in 6e7f84a25. Each strip has its own worker, and stars.tsv comes out byte for byte the same. |
