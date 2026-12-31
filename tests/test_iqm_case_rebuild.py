@@ -64,6 +64,13 @@ def test_outcomes_read_the_measured_order() -> None:
     same(rebuild.outcomes(pair).round(12).tolist(), [0.5, 0.5])
 
 
+def test_outcomes_apply_the_cz() -> None:
+    half = math.pi / 2
+    steps = [prx("QB1", half, half), prx("QB2", half, half), {"name": "cz", "locus": ["QB1", "QB2"], "args": {}}]
+    steps += [prx("QB2", -half, half), {"name": "measure", "locus": ["QB1", "QB2"], "args": {}}]
+    same(rebuild.outcomes({"name": "pair", "instructions": steps}).round(12).tolist(), [0.5, 0, 0, 0.5])
+
+
 def test_a_full_turn_of_a_phase_is_one_gate(tmp_path: Path) -> None:
     retained = circuit()
     retained["instructions"][1]["args"]["phase"] = -math.pi
@@ -91,6 +98,10 @@ def test_a_removed_pair_of_pulses_is_refused(tmp_path: Path) -> None:
     same(bool(abs(rebuild.outcomes(built) - rebuild.outcomes(circuit())).max() < 1e-12), True)
     with pytest.raises(ValueError, match="the prx counts"):
         rebuild.retained_circuit(built, tmp_path / "case", synthesized=True)
+    beside = circuit()
+    beside["instructions"].insert(0, prx("QB3", 0.0, 0.0))
+    with pytest.raises(ValueError, match="the prx counts"):
+        rebuild.retained_circuit(beside, tmp_path / "case", synthesized=True)
 
 
 @pytest.mark.parametrize(

@@ -12,3 +12,7 @@ the setup of that image in `ci/runner_image.sh`.
 | agy | Four tests pass for a reason beside the claimed one | Fixed: one message per refusal, a measured half of an entangled pair, the full turn read directly, a case without a digest |
 | agy, opencode | `docs/PYTHON.md` names neither the tolerance nor the star case | Fixed |
 | gate run | Two image gates side by side installed into one package directory | Fixed in `ci/runner_image.sh`, with a test that fails before |
+| opencode (free row) | A pulse on a qubit that the built generic circuit leaves alone passes the count rule | Fixed: both circuits pulse the same qubits |
+| vibe (Mistral 5 Flash) | No test notices a wrong CZ rule in `outcomes` | Fixed: a Bell pair, whose distribution needs the CZ |
+| vibe, opencode | A generic circuit with another phase before the measurement, or one identity pulse more, is taken | Kept: the seeded transpile itself differs in this way; the digest in `cases.json` binds the retained bytes, and the prediction is computed from them |
+| vibe | The wait for the setup lock has no limit | Kept: the gate runner reports a gate that does not end |

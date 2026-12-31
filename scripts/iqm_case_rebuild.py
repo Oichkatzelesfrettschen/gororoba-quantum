@@ -80,8 +80,9 @@ def pulses(circuit: dict[str, Any]) -> Counter[str]:
 def retained_circuit(built: dict[str, Any], directory: Path, *, synthesized: bool = False) -> dict[str, Any]:
     """The retained circuit of the built one's name, once the two agree gate by gate up to full turns of a phase.
 
-    A synthesized circuit comes from the seeded transpile. It may hold other single-qubit gates, at most one more or
-    less on each qubit, if the CZ sequence, the measurement and the outcome distribution from the zero state agree.
+    A synthesized circuit comes from the seeded transpile. It may hold other single-qubit gates, on the same qubits and
+    at most one more or less on each, if the CZ sequence, the measurement and the outcome distribution from the zero
+    state agree.
     """
     path = directory / "circuits" / f"{built['name']}.json"
     if not path.is_file():
@@ -97,7 +98,7 @@ def retained_circuit(built: dict[str, Any], directory: Path, *, synthesized: boo
     if fixed[0] != fixed[1]:
         raise ValueError(f"{path}: the CZ sequence or the measurement differs from the build")
     counts = pulses(built), pulses(retained)
-    if any(abs(counts[0][qubit] - counts[1][qubit]) > 1 for qubit in counts[0] | counts[1]):
+    if counts[0].keys() != counts[1].keys() or any(abs(counts[0][qubit] - counts[1][qubit]) > 1 for qubit in counts[0]):
         raise ValueError(f"{path}: the prx counts {dict(counts[1])} differ from {dict(counts[0])} of the build")
     distance = float(np.max(np.abs(outcomes(built) - outcomes(retained))))
     if distance > TOLERANCE:
