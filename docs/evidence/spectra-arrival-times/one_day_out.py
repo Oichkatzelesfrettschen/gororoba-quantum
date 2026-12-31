@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT), str(ROOT / "gororoba_quantum")]
 from gororoba_quantum.spectra import timing  # noqa: E402
 
+import parallel  # noqa: E402
+
 HARMONICS = 30
 SESSION_GAP = 0.5  # d
 TRIALS = 400
@@ -48,11 +50,14 @@ def highest(data: timing.Arrivals, grid: np.ndarray) -> list[float]:
 
 def left_out(data: timing.Arrivals, session: np.ndarray, grid: np.ndarray, residuals: np.ndarray) -> np.ndarray:
     """Highest peak (sessions, columns) of each residual column with each session removed."""
-    out = []
-    for s in np.unique(session):
-        drop = session == s
-        out.append(np.nanmax(scanner(without(data, drop), grid)(residuals[~drop])[0], axis=0))
-    return np.array(out)
+    items = [(data, session == s, grid, residuals) for s in np.unique(session)]
+    return np.array(parallel.ordered_map(peak_without, items, min_items=2))
+
+
+def peak_without(item: tuple[timing.Arrivals, np.ndarray, np.ndarray, np.ndarray]) -> np.ndarray:
+    data, drop, grid, residuals = item
+    peak: np.ndarray = np.nanmax(scanner(without(data, drop), grid)(residuals[~drop])[0], axis=0)
+    return peak
 
 
 def without(data: timing.Arrivals, drop: np.ndarray) -> timing.Arrivals:

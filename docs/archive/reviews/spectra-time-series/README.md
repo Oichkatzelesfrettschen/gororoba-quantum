@@ -9,6 +9,7 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | opencode iceman-free | 9c486ffea | fix first, documents only |
 | agy gemini-4-neon-high | 9c486ffea | fix first |
 | Advisor | a9fccc889 | fix first: seeds |
+| Codex, hosted | d2311c7d5 | one finding |
 | vibe mistral-5-0-flash | 01782a710 | fix first, documents only |
 
 | Finding | Disposition |
@@ -28,5 +29,6 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | Seeds written as dates | Fixed in 06850d230; replication beside the first records |
 | Stale figures, replay lines, summary row | Fixed |
 | The hypothesis that a small share explains the wrong periods is refuted as worded: same share, other outcome | Confirmed; narrowed to a condition that all misses meet and most such plantings pass |
+| The scans with one session left out run one after another (Codex) | Fixed, and in `follow_up.py` as well: 62 to 15 s and 27 to 9 s with 6 workers at a load of 20; counts equal, values within 5e-6 |
 | The figures behind U1 have no record | Fixed: script and record added |
 | The 200 draws at the planted frequency are not in the record | Boundary: the number stands in `follow_up.py` |
