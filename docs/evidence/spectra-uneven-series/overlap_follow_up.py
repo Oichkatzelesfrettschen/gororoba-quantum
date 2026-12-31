@@ -10,9 +10,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from series_controls import OVERLAP
-
-from gororoba_quantum.spectra import series
+from series_controls import OVERLAP, series
 
 MAY_2018 = 2458239.5
 
