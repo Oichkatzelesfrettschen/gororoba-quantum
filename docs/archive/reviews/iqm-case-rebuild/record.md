@@ -16,3 +16,7 @@ the setup of that image in `ci/runner_image.sh`.
 | vibe (Mistral 5 Flash) | No test notices a wrong CZ rule in `outcomes` | Fixed: a Bell pair, whose distribution needs the CZ |
 | vibe, opencode | A generic circuit with another phase before the measurement, or one identity pulse more, is taken | Kept: the seeded transpile itself differs in this way; the digest in `cases.json` binds the retained bytes, and the prediction is computed from them |
 | vibe | The wait for the setup lock has no limit | Kept: the gate runner reports a gate that does not end |
+| vibe, opencode | `docs/PYTHON.md` names no bound on the pulses | Fixed |
+| vibe | An interrupted install has no test of its own | Kept: it leaves no marker, as the failed install that the test covers |
+| Advisor | The tolerance of 2e-9 is wide beside the measured drift of 7e-15 in an unrounded prediction | Kept: the other cases round to nine digits, where one step is 1e-9 |
+| Codex | None | |
