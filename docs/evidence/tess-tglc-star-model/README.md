@@ -504,6 +504,11 @@ offset tracks scatter 3 to 85 times their formal error after the gap over the wh
 and a shifted control on three fields off that CCD, by a contrast computed without a planted source and linear in the
 flux at fixed pixel variance and background. [Bin error scaling results](bin-error-scaling-results.md): all three fields
 tie, so the choice stays undecided there; exploratory checks find the shifted control of sector 66 aliased.
+[Offset tails predictions](PREDICTIONS-offset-tails.md) test it on ED138 sectors 12 and 104 with the standard deviation as
+scatter, whose jackknife error [offset_scatter_calibration.py](offset_scatter_calibration.py) finds right to 11 percent on the
+three scored fields with their registered control, and to 23 percent with a scatter of its own on each side.
+[Offset tails results](offset-tails-results.md): scaling wins its contrast and shortens the tails in both; the hypothesis
+about the jackknife bias fails in sector 12.
 
 [Frame halves predictions](PREDICTIONS-after-gap-frame-halves.md) ask whether that scatter is reproduced by disjoint
 cadences of the same bins, with a level test and column moves, before [after_gap_frame_halves.py](after_gap_frame_halves.py)
