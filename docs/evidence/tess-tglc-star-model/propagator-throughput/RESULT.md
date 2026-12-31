@@ -56,6 +56,7 @@ The card holds 95.5 to 96.6 percent of the members, so a processor of any speed 
 |---|---|---|---|---|---|
 | Second, 6 ([file](kepler-second-machine-in-turn.json)) | 29.4 | 24.3 | 24.0 | +1.3 percent | 3.5 |
 | Second, 32 ([file](kepler-second-machine-in-turn-32-threads.json)) | 29.5 | 24.4 | 24.3 | +0.5 percent | 3.6 |
+| Second, 32, split sized for 32 ([file](kepler-second-machine-split-32.json)) | 29.3 | 24.3 | 32.4 | -25 percent | 10.6 |
 | First, 6, load 30 ([file](kepler-in-turn.json)) | 28.6 | 27.1 | 46.8 | -42 percent | 1.4 |
 | First, 12, load 43 ([file](kepler-in-turn-12-threads.json)) | 29.0 | 26.2 | 29.8 | -12 percent | 1.7 |
 
@@ -84,7 +85,7 @@ bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a
 | T5 | holds in turn on both machines: -42 percent on the first and +1.3 on the second with 6 threads. The prediction names no method, and by the rows alone the second machine fails it: +6 to +24, against -23 to +2 on the first. The readings in turn stand because the split bounds any true gain at 4.7 percent |
 | T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 | T7 | holds: +1.3 percent on the second machine (limit 4.5) and -42 percent on the first (limit 2.4) |
-| T8 | not tested as stated: the retained runs size the split by the 6-thread rate, so with all threads the processor gets the same small part and the bound cannot move. Read all the same: +0.5 percent with 32 threads (limit 4.6), -12 percent with the first machine's 12 (limit 2.7). T7 carries the conclusion alone. The script now sizes the split and names the row by the thread count of the pair; no retained run uses that form |
+| T8 | holds in the run that tests it: with the split sized for 32 threads the pair takes 25 percent longer than the card alone (limit 10.6 percent gain, load 2.8). The runs before it sized the split by the 6-thread rate, where the bound cannot move: +0.5 percent with 32 threads, -12 percent with the first machine's 12 |
 | T9 | holds: the card alone is 21 percent faster in turn, where 2 were asked |
 
 ## What the numbers say
