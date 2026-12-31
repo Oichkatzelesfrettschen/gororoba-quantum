@@ -95,7 +95,7 @@ The offset tracks leave out -8 to 8 pixels, so no planted source meets the star 
 - The tracks lie 0.98 rows apart under 11-row patches, so the 84 fractions are not independent; the errors come from blocks of 12.
 - The body's own track is not planted.
 - The leverage and the prediction are those of the middle frame without a source; both change with the background.
-- The weight by flux to the power 1.4 is that of the published TGLC fit, so the loss is a property of that method and not of this field alone.
+- The power 1.4 is the default of `fit_cube` in this repository, which every study here passes. Another power moves the leverage and was not tried.
 
 ## Record
 

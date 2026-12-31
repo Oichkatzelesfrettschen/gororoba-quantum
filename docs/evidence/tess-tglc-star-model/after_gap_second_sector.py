@@ -20,7 +20,8 @@ A folder holds SECTOR/ and cones/ in the layout of tno2_forced_recovery.py.
   verdict READ59 READ2 FAR59 FAR2 [--tracks READ2.npz FAR2.npz] [--out JSON | --check JSON]
   explore READ59 READ2 FAR59 FAR2 [--out JSON | --check JSON]
                                exploratory, written after the verdict: the width of the returning part beside patterns
-                               of known width laid into the same residuals, and its size by star light
+                               of known width laid into the same residuals, its share of each sector and its size by
+                               star light
   margins READ59 READ2 FAR59 FAR2 PLANT59READ MOVED2READ PLANT59FAR MOVED2FAR [--out JSON | --check JSON]
                                exploratory: the null without the planted peak, at wider shifts and along columns
   weights READ.npz [--out JSON | --check JSON]
@@ -334,6 +335,24 @@ def ring_errors(a: np.ndarray, b: np.ndarray, side: int = 35) -> list[float | No
     return [fh.number(float(v)) for v in np.sqrt((n - 1) / n * ((held - held.mean(axis=0)) ** 2).sum(axis=0))]
 
 
+def shares(a: np.ndarray, b: np.ndarray, clip: float = 3.0) -> dict[str, Any]:
+    """The part of the variance of each map that one pattern of the same size in both would hold.
+
+    Two estimates: the rank correlation times the ratio of the robust scatters, and the covariance over the variance
+    with values cut at CLIP scatters. A response error is a fraction of the light, so it has one size in both."""
+    keep = np.isfinite(a) & np.isfinite(b)
+    one, two = a[keep], b[keep]
+    size = [fh.spread(one), fh.spread(two)]
+    r = correlation(a, b)
+    cut = [np.clip(v - np.median(v), -clip * s, clip * s) for v, s in zip((one, two), size, strict=True)]
+    common = float(np.cov(cut[0], cut[1])[0, 1])
+    return {
+        "scatter": [fh.number(float(s)) for s in size],
+        "from_ranks": [fh.number(r * size[1] / size[0]), fh.number(r * size[0] / size[1])],
+        "from_covariance": [fh.number(common / float(v.var(ddof=1))) for v in cut],
+    }
+
+
 def without_lines(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The values less their row medians and then their column medians, and those column medians."""
     with warnings.catch_warnings():
@@ -381,6 +400,7 @@ def explore(paths: list[Path]) -> dict[str, Any]:
                 ok = np.isfinite(v)
                 bent.append(v - np.polyval(np.polyfit(place_of[ok], v[ok], 2), place_of))
             row[split] = {
+                "share_of_each_sector": shares(a, b),
                 "width": rings(a, b),
                 "width_error": ring_errors(a, b),
                 "correlation_by_star_light": [fh.number(v) for v in by_light(a, b, lights)],
@@ -598,6 +618,11 @@ def self_test() -> None:
     flat[10:21, 10:21] = 4.0 * kernel
     require(abs(matched(flat, kernel)[15, 15] - 4.0) < 1e-9, "the filter misses a source")
     require(abs(matched(2.0 + 0.5 * x - 0.2 * y, kernel)[15, 15]) < 1e-9, "the filter sees a plane")
+    # One pattern of the same size under residuals of 3 and 1 times its variance: shares of 1/4 and 1/2.
+    y0, x0 = np.indices((SIZE, SIZE), dtype=float)
+    same = waves(x0, y0, 1)
+    parts = shares(same + np.sqrt(3) * waves(x0, y0, 2), same + waves(x0, y0, 3))
+    require(np.allclose(parts["from_covariance"], [0.25, 0.5], atol=0.05), f"the shares: {parts}")
     # A pattern of single pixels keeps under half of its correlation one pixel away; a smooth one keeps most of it.
     from scipy.ndimage import gaussian_filter
 

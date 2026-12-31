@@ -25,7 +25,7 @@ shift, the width argument, the choice of tiles, the second plant run and the los
 | # | Finding | Disposition |
 |---|---|---|
 | 1 | 2.8 and 5.9 leave out the error of the data (both) | Refuted: the scatter over laid-in patterns is that of one measurement, and a second error would count it twice. The page says so |
-| 2 | the halves reach 0.9965 | Fixed in the next commit |
+| 2 | the halves reach 0.9965 | Fixed in 152f04f41 |
 | 3 | the offset of the brightest star does not recompute | Fixed: -14.2, now in `tail.json`. The first value ignored the bend of the path |
 | 4 | the digests of the plan and cone are those of the first study | Refuted: they were compared with the inputs of this study. The page names the other list |
 | 5 | the registered null of the moved control holds its peak (both) | Boundary: registered. The page gives both values in the table |
@@ -36,6 +36,17 @@ shift, the width argument, the choice of tiles, the second plant run and the los
 | 10 | the move wraps around the square | Boundary: stated. The moved map serves as noise |
 | 11 | the change of the control after the run is not stated, and the first run cannot be replayed (both) | Fixed: stated, and its two control tables are kept |
 | 12 | the leverage stands beside the loss (DeepSeek) | Fixed: the linear fit predicts the part left without a free parameter |
-| 13 | the saturation limit is left out of the leverage | Refuted for this field: the limit is 80,000 e/s, and the brightest pixels hold under 20,000 |
+| 13 | the saturation limit is left out of the leverage | Refuted for this field: the limit is 80,000 e/s, and the brightest pixel of the far square holds 18,981 with the model and the highest level of `maps-far-59.npz` |
 | 14 | the minimum under scaled errors and the map correlation stand in no record (Mistral) | Fixed: the minima are in `tail.json`, and the correlation is withdrawn |
 | 15 | two null values of `margins.json` are equal (Mistral) | Refuted: they agree by chance in four digits, from other maps and shifts |
+
+## Last local reader: the Advisor, at 152f04f41
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the Andorra seat was left out | Fixed: the next section |
+| 2 | 0.20 and 0.35 average over both sectors, and the question is on sector 59 | Fixed with this record: 0.05 to 0.10 and 0.18 to 0.27 of sector 59, on the page, in the README and in the request |
+| 3 | "the published TGLC fit" and "an ordinary property of a CCD" have no opened source | Fixed: the default of this repository, and an expectation |
+| 4 | the bound of row 13 above came from a reader | Fixed: read from the retained map |
+| 5 | two input lists use one name for two tiles | Fixed: `far-original` |
+| 6 | the loop of `leverage` is serial | Fixed: it runs through the pool, and every array is equal to the bit |

@@ -4,8 +4,11 @@ Scored against [PREDICTIONS-after-gap-second-sector.md](PREDICTIONS-after-gap-se
 read. The offset tracks of a moving body scatter after an orbit gap because of a pattern that is local on the detector and grows with the
 background. The question is whether the pattern belongs to the pixels or to the stars on them.
 
-**A part of it returns.** Under other stars, the same pixels show 0.20 (read square) and 0.35 (far square) of the pattern again, at 8.7 and
-17 sigma of the registered null and 6.8 and 9.5 of the least favorable one read later, with the peak at zero shift. The deciding prediction, "does not return", fails on both squares.
+**A part of it returns.** Under other stars the maps of the two sectors correlate on the same pixels, with the peak at zero shift: 0.20 on the
+read square and 0.35 on the far square, at 8.7 and 17 sigma of the registered null and 6.8 and 9.5 of the least favorable one read later. The
+deciding prediction, "does not return", fails on both squares. In sector 59 alone the fixed part is the smaller one: about 0.05 to 0.10 of the variance on the
+read square and 0.18 to 0.27 on the far one, if it has the same size per unit of light in both sectors (exploratory). Most of the pattern
+of sector 59 is not fixed to the pixels.
 
 ## The registered reading
 
@@ -36,7 +39,17 @@ zero, still under 5. It is not expected to read nothing, since the real pattern 
 ## What this says of the cause
 
 - **Refuted:** that nothing in the pattern is fixed to the pixels.
-- **Not one cause.** Most of the pattern does not return, and its scatter is 2.1 to 6.3 times larger where star light is strongest. That fits a
+- **Not one cause.** The registered fraction averages over both sectors, and the map of sector 59 scatters 2.1 and 1.3 times as much as that of
+  sector 67. A response error is a fraction of the light and has one size in both, so it holds less of sector 59 than of sector 67:
+
+  | Square | Of the variance in sector 59 | In sector 67 |
+  |---|---|---|
+  | Read | 0.05 to 0.10 | 0.33 to 0.43 |
+  | Far | 0.18 to 0.27 | 0.31 to 0.44 |
+
+  The lower value is the covariance over the variance with values cut at 3 scatters, the upper one the rank correlation times the ratio
+  of the scatters (exploratory, [explore.json](after-gap-second-sector/explore.json)).
+- Most of the pattern does not return, and its scatter is 2.1 to 6.3 times larger where star light is strongest. That fits a
   star model residual beside a fixed part. The reading of SS-4 allows any term that grows with star light.
 - By the rule fixed beforehand, a return alone cannot part a response error of the pixels from a background shape.
 
@@ -67,8 +80,8 @@ gradient across the square: less a parabola in the column it is 0.60.
 
 **Hypothesis:** pixel response errors of a few parts in a thousand, left by the flat field, make the returning part. Any other effect fixed to single
 pixels, such as a nonlinear response, reads the same here. A third sector on these
-pixels would refute it if its slope map, on faint pixels, does not correlate with both of these. A remainder of the flat field of this size is an
-ordinary property of a CCD; what the study adds is its share of the after-gap pattern.
+pixels would refute it if its slope map, on faint pixels, does not correlate with both of these. That a flat field leaves a remainder is expected; no source for its size
+on this CCD was read. What the study adds is its share of the after-gap pattern.
 
 ## The first tile of sector 59 was cut one column away
 

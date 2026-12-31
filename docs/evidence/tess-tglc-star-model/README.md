@@ -514,7 +514,8 @@ response error, a star model residual and a background shape up to about 12 pixe
 
 [Second sector predictions](PREDICTIONS-after-gap-second-sector.md) ask whether that pattern stays on the same pixels under other stars, before
 [after_gap_second_sector.py](after_gap_second_sector.py) reads a tile. [Second sector results](after-gap-second-sector-results.md): in sector 67 a part
-of it returns, 0.20 on one square and 0.35 on another, against the prediction; exploratory, the returning part is as narrow as single pixels.
+of it returns, against the prediction, with correlations of 0.20 and 0.35 on two squares; exploratory, that part is as narrow as single pixels and holds 0.05
+to 0.10 and 0.18 to 0.27 of the variance of sector 59.
 
 [Plant predictions](PREDICTIONS-plant-before-subtraction.md) put a source into the frames before
 [plant_before_subtraction.py](plant_before_subtraction.py) fits the stars. [Plant results](plant-before-subtraction-results.md): the star model takes 1.2 to

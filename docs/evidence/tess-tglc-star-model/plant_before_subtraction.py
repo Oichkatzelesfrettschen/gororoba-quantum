@@ -196,6 +196,28 @@ def verdict(path: Path) -> dict[str, Any]:
     }
 
 
+def predicted_track(
+    offset: float, xy: np.ndarray, grid: np.ndarray, basis: np.ndarray, weight: np.ndarray, size: int
+) -> np.ndarray:
+    """The part of a source that the weighted linear fit leaves at each place of a track, at equal pixel weights."""
+    from tess.primitives import sample_epsf_patch
+
+    out = np.full(len(xy), np.nan)
+    for b, (x, y) in enumerate(xy + offset * so.normal(xy)):
+        i, j = round(float(x)), round(float(y))
+        if not (5 <= i < size - 5 and 5 <= j < size - 5):
+            continue
+        rows, columns = np.mgrid[j - 5 : j + 6, i - 5 : i + 6]
+        at = (rows * size + columns).ravel()
+        if not (weight[at] > 0).all():
+            continue
+        kernel = np.asarray(sample_epsf_patch(grid, float(x), float(y), i, j), float).ravel()
+        taken = basis[at] @ (basis[at].T @ (weight[at] * kernel)) / weight[at]
+        flat = kernel - kernel.mean()
+        out[b] = flat @ (kernel - taken) / (flat @ kernel)
+    return out
+
+
 def leverage(folder: Path, target: Path) -> None:
     """Diagonal of the hat matrix of the weighted star model fit of the middle frame, the path and the ePSF grid.
 
@@ -204,7 +226,6 @@ def leverage(folder: Path, target: Path) -> None:
     import tno2_forced_recovery as tf
 
     from tess.effective_psf import get_psf
-    from tess.primitives import sample_epsf_patch
 
     require(not target.exists(), f"{target} exists")
     src = tf.source(folder, SECTOR)
@@ -228,21 +249,8 @@ def leverage(folder: Path, target: Path) -> None:
     t = np.asarray(src.time)
     xy = np.asarray(src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0))
     order = np.argsort(np.asarray(src.gaia["tess_mag"]), kind="stable")[:20]
-    size = flux.shape[1]
-    predicted = np.full((len(so.OFFSETS), len(t)), np.nan)
-    for k, offset in enumerate(so.OFFSETS):
-        for b, (x, y) in enumerate(xy + offset * so.normal(xy)):
-            i, j = round(float(x)), round(float(y))
-            if not (5 <= i < size - 5 and 5 <= j < size - 5):
-                continue
-            rows, columns = np.mgrid[j - 5 : j + 6, i - 5 : i + 6]
-            at = (rows * size + columns).ravel()
-            if not used[at].all():
-                continue
-            kernel = np.asarray(sample_epsf_patch(grid, float(x), float(y), i, j), float).ravel()
-            taken = basis[at] @ (basis[at].T @ (full[at] * kernel)) / full[at]
-            flat = kernel - kernel.mean()
-            predicted[k, b] = flat @ (kernel - taken) / (flat @ kernel)
+    work = partial(predicted_track, xy=xy, grid=grid, basis=basis, weight=full, size=flux.shape[1])
+    predicted = np.stack(parallel.ordered_map(work, list(so.OFFSETS), min_items=1))
     np.savez_compressed(
         target,
         allow_pickle=False,
