@@ -222,8 +222,9 @@ def test_billing_fit_covers_the_measure_heavy_run_and_the_retained_case_keeps_it
 
 
 def test_no_retained_job_passes_the_billed_worst_case_by_the_margin() -> None:
-    if "v2 0.361 s (01a22e54-874d)" not in case.check_billing_ceiling():
-        raise AssertionError("another job sets the excess that the comment at BILLING_MODELS names")
+    expected = "at most v2 0.361 s (01a22e54-874d), v3 0.363 s (01a22e54-874d)"
+    if expected not in case.check_billing_ceiling():
+        raise AssertionError("another job sets the excess that docs/notes/iqm/README.md names")
     with pytest.raises(RuntimeError, match="01a22e54-874d runs 0.361 s past"):
         case.check_billing_ceiling(margin=0.3)
 

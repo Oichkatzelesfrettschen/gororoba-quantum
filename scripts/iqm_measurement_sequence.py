@@ -2008,8 +2008,9 @@ def ceiling_rows() -> dict[str, tuple[float, float, int, int]]:
     """Runtime, compiled schedule, circuit-shots and mid-circuit records of each retained completed active-reset Garnet
     job."""
     rows = {}
-    for directory in sorted((ROOT / "results/iqm/runs").glob("*-garnet-*")):
-        if not (directory / "submission.json").exists() or load_json(directory / "submission.json")["qc"] != "garnet":
+    for submission in sorted((ROOT / "results/iqm/runs").glob("*/submission.json")):
+        directory = submission.parent
+        if load_json(submission)["qc"] != "garnet":
             continue
         run = iqm_records.read_run(directory)
         active = (run.row.get("options", {}).get("active_reset_cycles") or 0) >= 1
