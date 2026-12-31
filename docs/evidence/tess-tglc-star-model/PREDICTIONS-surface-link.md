@@ -49,3 +49,26 @@ is the only one that counts, since either linker keeps more bodies under a loose
 
 A share of planted pairs is no share of sky bodies: each pair joins two bodies planted apart, and all pairs share 512
 bodies a sector, so its error is that of some hundred bodies and not of the number of pairs.
+
+## Addendum: a joint bar, recorded 2026-12-31T23:49Z, before any pair of CCD 3 is formed
+
+The first reading is in [reading.txt](surface-link/reading.txt). SL-3 failed by a gain of 0.0575 +- 0.0224, so the rule
+above would replace the linker. An exploratory read of the same tables speaks against that: of planted pairs that both
+score 6.5 or more, a loss under the equal-chance bar of 8.03 keeps 0.834 and the present linker 0.983, and Chaos, which
+the present linker links, loses 9.80. A small error of motion costs a high score more, so one bar of loss is too strict
+for bright bodies. The comparison of SL-3 covered scores of 5 to 6.5 alone.
+
+**The joint bar** links a pair with a chi-square under 3 or a loss of at most 6.88. On the chance pairs of CCD 4 it links
+42, as the present linker does; the bar of 6.88 was set for that. It keeps 0.870 of the planted pairs of 5 to 6.5 (0.810)
+and 0.960 of those of 6.5 or more (0.983). It was chosen after these numbers were seen.
+
+**Fresh chance pairs.** The 250 highest forward and reversed peaks of CCD 3 of sector 19 with the lists of sector 45:
+three pairings with a reversed list, 750,000 pairs. Their surfaces exist and no pair of them has been read.
+
+- **SL-5.** The present linker links 25 to 100 of them.
+- **SL-6.** The joint bar links as many as the present linker: the two counts differ by at most twice the root of the
+  number of pairs that one links and the other does not.
+
+**What follows.** If SL-6 holds, lists with surfaces are read with the joint bar, and lists without them with the present
+linker. If it fails with more chance pairs, the present linker stays for both. The planted shares are not fresh, and this
+run does not test them.

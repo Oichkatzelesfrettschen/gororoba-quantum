@@ -1,13 +1,13 @@
 """Read the score surfaces of surface_link.py: do they link two sectors better than one motion a peak does?
 
 Usage: surface_link_read.py gather WORK
-       surface_link_read.py pairs
+       surface_link_read.py pairs CCD
        surface_link_read.py report [--check]
 
-gather  the surfaces of the listed peaks of CCD 4 of sector 19 and of sector 45, and of the planted bodies, from the
-        folders ccd4, 45, plants-19 and plants-45 of WORK; surface-link/NAME.npz
-pairs   the least loss and the least chi-square of every pair of a peak of each list over the allowed orbits through
-        both places; those under KEPT_LOSS or KEPT_CHI go to surface-link/pairs.npz
+gather  the surfaces of the listed peaks of CCDs 3 and 4 of sector 19 and of sector 45, and of the planted bodies, from
+        the folders ccd3, ccd4, 45, plants-19 and plants-45 of WORK; surface-link/NAME.npz
+pairs   the least loss and the least chi-square of every pair of a peak of CCD, ccd3 or ccd4, and one of sector 45 over
+        the allowed orbits through both places; those under KEPT_LOSS or KEPT_CHI go to surface-link/pairs-CCD.npz
 report  the share of planted pairs that both linkers keep where they let in equally many chance pairs, and the verdicts;
         surface-link/reading.txt
 
@@ -37,7 +37,7 @@ import parallel  # noqa: E402
 from tess import sector_link  # noqa: E402
 
 OUT = HERE / "surface-link"
-DEPTH = {"ccd4": 250, "45": 1000}
+DEPTH = {"ccd4": 250, "ccd3": 250, "45": 1000}
 PASSES = ("forward", "reverse")
 CHANCE = (("forward", "reverse"), ("reverse", "forward"), ("reverse", "reverse"))  # passes of sector 19 and of 45
 KEPT_LOSS, KEPT_CHI = 30.0, 16.0
@@ -159,17 +159,17 @@ def across(line: np.ndarray, rate: np.ndarray, face: np.ndarray, others: Any, he
     return loss, chi
 
 
-def of_one(at: int) -> tuple[np.ndarray, np.ndarray]:
-    line, rate, face = (a[at] for a in listed("45"))
-    return across(line, rate, face, listed("ccd4"), one.sectors())
+def of_one(task: tuple[str, int]) -> tuple[np.ndarray, np.ndarray]:
+    line, rate, face = (a[task[1]] for a in listed("45"))
+    return across(line, rate, face, listed(task[0]), one.sectors())
 
 
-def pairs() -> None:
-    found = parallel.ordered_map(of_one, range(2 * DEPTH["45"]), min_items=2)
+def pairs(ccd: str) -> None:
+    found = parallel.ordered_map(of_one, [(ccd, k) for k in range(2 * DEPTH["45"])], min_items=2)
     loss, chi = (np.stack([f[k] for f in found]) for k in (0, 1))
     second, first = np.nonzero((loss < KEPT_LOSS) | (chi < KEPT_CHI))
     np.savez_compressed(
-        OUT / "pairs.npz",
+        OUT / f"pairs-{ccd}.npz",
         first=first.astype(np.int16),
         second=second.astype(np.int16),
         loss=loss[second, first].astype(np.float32),
@@ -220,7 +220,7 @@ def error_of(gap: np.ndarray) -> float:
 
 
 def report_text() -> str:
-    held: Kept = dict(np.load(OUT / "pairs.npz"))
+    held: Kept = dict(np.load(OUT / "pairs-ccd4.npz"))
     chance = np.any([pairing(held, *p) for p in CHANCE], 0)
     losses, chis = np.sort(held["loss"][chance]), held["chi"][chance]
     loss, chi, off = planted()
@@ -303,8 +303,8 @@ def report_text() -> str:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["gather"] and len(argv) == 2:
         gather(Path(argv[1]))
-    elif argv == ["pairs"]:
-        pairs()
+    elif len(argv) == 2 and argv[0] == "pairs" and argv[1] in ("ccd3", "ccd4"):
+        pairs(argv[1])
     elif argv == ["report"]:
         (OUT / "reading.txt").write_text(report_text())
         print((OUT / "reading.txt").read_text(), end="")
