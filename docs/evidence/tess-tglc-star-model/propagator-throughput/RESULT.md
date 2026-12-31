@@ -84,7 +84,7 @@ bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a
 | T5 | holds in turn on both machines: -42 percent on the host it names and +1.3 on the second machine with 6 threads. The rows alone gave -23 to +2 and +6 to +24; the values above 15 come from the slow first timing of the card |
 | T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 | T7 | holds: +1.3 percent on the second machine (limit 4.5) and -42 percent on the first (limit 2.4) |
-| T8 | holds, and tests less than it says: the split follows the 6-thread rate in both runs, so 32 threads get the same small part and the bound cannot move. A split for 32 threads was not run: +0.5 percent with 32 threads (limit 4.6), -12 percent with the first machine's 12 (limit 2.7) |
+| T8 | not tested as stated: the retained runs size the split by the 6-thread rate, so with all threads the processor gets the same small part and the bound cannot move. Read all the same: +0.5 percent with 32 threads (limit 4.6), -12 percent with the first machine's 12 (limit 2.7). T7 carries the conclusion alone. The script now sizes the split and names the row by the thread count of the pair; no retained run uses that form |
 | T9 | holds: the card alone is 21 percent faster in turn, where 2 were asked |
 
 ## What the numbers say

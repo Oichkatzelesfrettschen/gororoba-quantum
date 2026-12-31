@@ -200,7 +200,7 @@ def kepler(pair_threads: int = THREADS) -> dict[str, Any]:
     warm = solve(r[:small], v[:small], t, pm.GM_SUN)
     import numba
 
-    for threads in (1, 6, 12):
+    for threads in sorted({1, 6, 12, pair_threads}):
         numba.set_num_threads(threads)
         record(f"numba_{threads}_threads", large, lambda: solve(r, v, t, pm.GM_SUN), warm)
     module = cp.RawModule(code=KERNEL, name_expressions=["solve<double>", "solve<float>"], options=("-std=c++17",))
@@ -225,7 +225,7 @@ def kepler(pair_threads: int = THREADS) -> dict[str, Any]:
         record(f"cuda_{kind}", large, call, cp.asnumpy(out[:small]).astype(float))
     # CPU and card on one double-precision job, split by their measured rates; the card's part stays on the card.
     numba.set_num_threads(THREADS)
-    card, host = rows["cuda_double"]["solves_per_s"], rows["numba_6_threads"]["solves_per_s"]
+    card, host = rows["cuda_double"]["solves_per_s"], rows[f"numba_{pair_threads}_threads"]["solves_per_s"]
     share = card / (card + host)
     cut = int(large * share)
     call, out = on_card("double", cut)
@@ -248,7 +248,7 @@ def kepler(pair_threads: int = THREADS) -> dict[str, Any]:
         worker.join()
 
     both()
-    record("cuda_double_and_numba_6", large, both, cp.asnumpy(out[:small]))
+    record(f"cuda_double_and_numba_{pair_threads}", large, both, cp.asnumpy(out[:small]))
     # The card alone and the pair in turn on the same members, so both meet the same clock of the card.
     alone, _ = on_card("double", large)
     alone(), both()
