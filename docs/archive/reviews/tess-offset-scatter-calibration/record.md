@@ -48,3 +48,11 @@ factors may belong to the ratio of scatters. The cheapest test of each is a run 
 Ruling on 6c1f6da45: fix first, without a further reader. Its five points concern the record and stale checks: the label of row 2, the missing
 row 8, the sentence on the rule, the exit status of the first pass, and a rerun of every replay on the final head. The test passes on two
 workers in 2.3 s, and the four records reproduce.
+
+## Hosted round
+
+Codex read b3001ffd9 after one round that failed on its side, and left one finding.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the lag correlations of the 400 synthetic arrays run in a serial loop | Fixed in the commit that adds this section: one worker per array through `parallel.ordered_map`. Both records reproduce byte for byte |

@@ -232,11 +232,16 @@ def calibrate() -> dict[str, Any]:
     return {"seed": SEED, "trials": TRIALS, "fields": fields}
 
 
+def array_lags(x: np.ndarray, variance: np.ndarray, every: np.ndarray, lags: tuple[int, ...]) -> list[float]:
+    row = so.score(x, variance, every)[0]
+    return [lag_correlation(row, lag) for lag in lags]
+
+
 def synthetic_lags(tables: np.ndarray, inputs: list[np.ndarray], lags: tuple[int, ...]) -> np.ndarray:
     """Mean correlation of the offset S/N at LAGS over the synthetic arrays."""
     variance, every = tables[bs.OFFSETS, 0, 0, :, 1], np.ones(tables.shape[3], bool)
-    rows = [so.score(x, variance, every)[0] for x in inputs]
-    return np.array([[lag_correlation(row, lag) for lag in lags] for row in rows]).mean(axis=0)
+    work = partial(array_lags, variance=variance, every=every, lags=lags)
+    return np.array(parallel.ordered_map(work, inputs)).mean(axis=0)
 
 
 def side_scatter(tables: np.ndarray) -> np.ndarray:
