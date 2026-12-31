@@ -65,6 +65,9 @@ NEAR_STARS = 400.0
 # Stacks of planted stars: each round joins the places of the bodies in another order.
 ROUNDS = 10
 LEAST_HEIGHT = 4.0
+# Width in px that the motion of 2018 PO175 within a bin adds to a star, rounded up.  The planted stars here have the
+# motion of their body and those of the earlier test had none, so the limit of an excess is that much lower.
+MOTION_PART = 0.01
 # The added width at which the joint score passes as many maps as the map rule (break_even, from retained tables).
 STEPS = np.arange(-0.10, 0.3001, 0.005)
 
@@ -329,6 +332,7 @@ def verdict_record() -> dict[str, Any]:
             raise ValueError(f"band {band} was opened for other bodies")
     every = [p for kind in SCALES for p in planted_stacks(held, ORDER, light, kind)]
     whole = compared(measure(stack(np.stack([held[f"body/{n}"] for n in ORDER]), light)), every)
+    limit = round(limit - MOTION_PART, 3)
     alone = {}
     for name in ORDER:
         planted = [measure(held[f"planted/{name}"][k, kind]) for k in range(PLACES) for kind in SCALES]
@@ -337,8 +341,8 @@ def verdict_record() -> dict[str, Any]:
     return {
         "stack": whole,
         "alone": alone,
-        "break_even_px": limit,
-        "false_passes": {k: false_passes(v) for k, v in ends.items()},
+        "limit_px": limit,
+        "false_passes": {k: false_passes(v + MOTION_PART) for k, v in ends.items()},
         "verdict": verdict_of(whole, limit),
     }
 
@@ -346,27 +350,29 @@ def verdict_record() -> dict[str, Any]:
 def rehearsal_record() -> dict[str, Any]:
     """The judgment on stacks of planted stars of the old band, each beside the stacks of the places it does not
     hold: how often each verdict falls, with the light expected and with 0.5 px more blur."""
-    held, light, limit = load_sums("old"), lights(ORDER), break_even()
+    held, light, limit = load_sums("old"), lights(ORDER), round(break_even() - MOTION_PART, 3)
     by_kind = [planted_stacks(held, ORDER, light, kind) for kind in range(len(KINDS))]
-    record: dict[str, Any] = {"break_even_px": limit}
+    record: dict[str, Any] = {"limit_px": limit}
     for kind, name in ((EXPECTED, "as_planted"), (BLURRED, "blurred_0.5_px")):
         found = []
-        for k in range(PLACES):
+        for own, k in itertools.product(range(ROUNDS), range(PLACES)):
             others = [
                 by_kind[scale][r * PLACES + j]
                 for scale in SCALES
                 for r in range(ROUNDS)
                 for j in range(PLACES)
-                if all((j + r * b) % PLACES != k for b in range(len(ORDER)))
+                if all((j + r * b - k - own * b) % PLACES for b in range(len(ORDER)))
             ]
-            found.append(compared(by_kind[kind][k], others))
+            found.append(compared(by_kind[kind][own * PLACES + k], others))
         calls = [verdict_of(f, limit) for f in found]
         record[name] = {
             "height": [float(np.percentile([f["height"] for f in found], q)) for q in (2.5, 50, 97.5)],
             "excess": [float(np.percentile([f["excess"] for f in found], q)) for q in (2.5, 50, 97.5)],
             "half_interval": float(np.median([np.diff(f["excess_interval"])[0] / 2 for f in found])),
-            "covers_zero": sum(f["excess_interval"][0] <= 0 <= f["excess_interval"][1] for f in found),
-            "verdicts": {v: calls.count(v) for v in sorted(set(calls))},
+            "share_covering_zero": float(
+                np.mean([f["excess_interval"][0] <= 0 <= f["excess_interval"][1] for f in found])
+            ),
+            "verdict_shares": {v: calls.count(v) / len(calls) for v in sorted(set(calls))},
             "stacks": len(found),
         }
     record["alone"] = {}
@@ -393,9 +399,8 @@ def target_gate(calib: Path, strip: Strip) -> dict[str, float]:
     """The JPL path of 2018 PO175 beside the retained track, and the published reading from the retained box."""
     box, cube, _ = s86.load_box(calib)
     apart = bodies()[TARGET].at(strip.times) - np.array(s86.BOX_CORNER) - box.track
-    published = json.loads((HERE / "blind-s19-ccd3/po175-sector/localize.json").read_text())["sectors"]["86"]["zmax"]
     found = s86.replay(box, cube, ps.kappa())
-    if np.abs(apart).max() > 0.25 or abs(found["zmax"] - published) > 1e-6:
+    if np.abs(apart).max() > 0.25 or abs(found["zmax"] - published_zmax()) > 1e-6:
         raise SystemExit("the path or the reading of 2018 PO175 is another one")
     return {"path_apart_px": float(np.abs(apart).max()), "zmax": found["zmax"], "bins": found["bins"]}
 
@@ -513,7 +518,15 @@ def read_cmd(directory: Path, band: str) -> None:
     save_sums(target, read_strip(directory, BODIES[band], with_bodies=True))
 
 
+def published_zmax() -> float:
+    """The published height of 2018 PO175 in sector 86."""
+    held = json.loads((HERE / "blind-s19-ccd3/po175-sector/localize.json").read_text())
+    return float(held["sectors"]["86"]["zmax"])
+
+
 def check_cmd() -> None:
+    if abs(json.loads((OUT / "gate.json").read_text())["zmax"] - published_zmax()) > 1e-6:
+        raise SystemExit("gate.json holds another reading of 2018 PO175")
     for name, record in (("stars", stars_record), ("rehearsal", rehearsal_record), ("verdict", verdict_record)):
         if name != "verdict" or (OUT / "verdict.json").exists():
             stored = json.loads((OUT / f"{name}.json").read_text())
