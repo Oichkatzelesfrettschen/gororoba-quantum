@@ -13,6 +13,7 @@ from typing import Any
 
 REST, MOVING = "sun_at_rest", "sun_moving"
 ALPHA = 0.01
+NEAR_PX = 2.0  # NEAR_PX of blind_s19_ccd3_cross_score.py: no member is kept beyond it, and the record then holds None
 
 
 def pick(rows: list[dict[str, Any]], **want: Any) -> list[dict[str, Any]]:
@@ -38,11 +39,14 @@ def first_set(record: dict[str, Any]) -> dict[str, Any]:
     change = differences(arms[2.5][REST], arms[2.5][MOVING], "body", "J")
 
     def stretch(arm: str) -> dict[str, float]:
-        return {r["body"]: r["nearest_d_au"] / r["d_au"] - 1 for r in arms[0.0][arm]}
+        return {r["body"]: r["nearest_d_au"] / r["d_au"] - 1 for r in arms[0.0][arm] if r["nearest_d_au"] is not None}
+
+    def distance(row: dict[str, Any]) -> float:
+        return NEAR_PX if row["nearest_px"] is None else float(row["nearest_px"])
 
     rest, moving = stretch(REST), stretch(MOVING)
-    farther = {b: abs(moving[b]) - abs(rest[b]) for b in moving}
-    miss = max(r["nearest_px"] for r in arms[0.0][MOVING])
+    farther = {b: abs(moving[b]) - abs(rest[b]) for b in moving if b in rest}
+    miss = max(distance(r) for r in arms[0.0][MOVING])
     return {
         "I1_ccd3": {"passes": count[0.0], "holds": max(count[0.0].values()) <= 1},
         "I2": {"passes": count[2.5], "lost": lost, "holds": lost <= 2},
@@ -50,13 +54,13 @@ def first_set(record: dict[str, Any]) -> dict[str, Any]:
         "I4": {
             "largest_miss_px": miss,
             "largest_extra_distance_error": max(farther.values()),
-            "median_signed_change": median(moving[b] - rest[b] for b in moving),
+            "median_signed_change": median(moving[b] - rest[b] for b in farther),
             "holds": miss <= 0.6 and max(farther.values()) <= 0.01,
         },
         "I5": {"p": {a: r["p"] for a, r in edge.items()}, "holds": edge[MOVING]["p"] > ALPHA >= edge[REST]["p"]},
         "I9": {
             "nearest_px": {a: r["nearest_px"] for a, r in edge.items()},
-            "holds": edge[MOVING]["nearest_px"] > 1 and edge[REST]["nearest_px"] < 0.6,
+            "holds": distance(edge[MOVING]) > 1 and distance(edge[REST]) < 0.6,
         },
     }
 
@@ -69,7 +73,7 @@ def second_set(record: dict[str, Any]) -> dict[str, Any]:
         "I6": {
             "passes": count[0.72],
             "median_score": middle,
-            "holds": abs(count[0.72][MOVING] - 11) <= 2 and abs(middle[MOVING] - middle[REST]) <= 0.5,
+            "holds": abs(count[0.72][MOVING] - count[0.72][REST]) <= 2 and abs(middle[MOVING] - middle[REST]) <= 0.5,
         }
     }
     empty, same, read = {"59-1-4": count[0.0]}, {}, {}

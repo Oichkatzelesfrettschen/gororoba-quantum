@@ -56,8 +56,9 @@ Orbit 1750 at 0.91 e/s counts in no decision; the deciding rows are at 2.5 e/s.
 ## Second amendment, before any score of CCD 4
 
 Recorded on 2026-12-31 UTC. The four image cubes and time arrays of CCD 4 were rebuilt and match their retained sha256. The orbit family does not: it has 1,938,436 members and the
-retained one 1,938,422. The retained provenance holds a table of 673 hourly positions of TESS for sector 19, while its recorded query gives 649, so that run read a table left by an earlier request, which is
-not kept. Positions are interpolated linearly between the rows, and the size of the lattice changes by up to 4e-5 of its value with the minute at which the table starts. No start can be singled out from that.
+retained one 1,938,422. The likely cause is the table of TESS positions. The retained provenance holds 673 hourly rows for sector 19, while its recorded query gives 649, so that run read a table left by an earlier
+request, which is not kept. Positions are interpolated linearly between the rows, and the size of the lattice changes by up to 4e-5 of its value with the minute at which the table starts; the two families differ by
+5e-6. The script of that day (`10fbe8c8f`) gives the value of the present one from the same table, so a change of the script is ruled out. No start can be singled out.
 
 The rebuilt family is used. It covers the 3,000 test orbits as the retained one does (58.0 percent within 1 pixel, 99.7 within 2, worst 2.49). Its members carry other numbers, so the bodies are not the
 same orbits, and a comparison of rows is not possible. For CCD 4, I0 now reads:
@@ -67,3 +68,6 @@ same orbits, and a comparison of rows is not possible. For CCD 4, I0 now reads:
 | I0, CCD 4 | The arm with the Sun at rest agrees with the retained rows as a set: passes within 2 of 16, and the median score within 0.25 in sector 59 (0.36 and 0.72 e/s) and within 0.5 in sector 73 (0.72 e/s) | either missed in any set |
 
 I0 for CCD 3 and all other predictions stand.
+
+I6 compares the moving arm with the resting arm of the same run, not with the retained 11, since the family is another. A member farther than 2 pixels is not kept by the scorer; I4 and I9 count such a
+body as 2 pixels away. Both rules were fixed before the record of either chip was scored. Seen by then: the log lines of CCD 3 with the joint score and p of single bodies in both arms, and of CCD 4 nothing.
