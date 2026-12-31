@@ -25,7 +25,7 @@ def retained(path: str, body: str) -> set[str]:
 
 def require_complete(one: dict[str, Any], two: dict[str, Any]) -> None:
     """Raise unless each record holds every body, arm and flux, and with them every retained control row."""
-    sets = [
+    sets: list[tuple[list[dict[str, Any]], str, int, tuple[float, ...], str, str]] = [
         (
             one["rows"],
             "body",

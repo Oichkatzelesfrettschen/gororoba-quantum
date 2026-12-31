@@ -173,8 +173,8 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
 
 
 def members_near(pixels: Array, order: Array, column: int, path: Array, tolerance: float) -> Array:
-    """Members whose track stays within TOLERANCE pixels of PATH at every bin. ORDER sorts them by x at bin COLUMN, where
-    a near member must be near too, so the full tracks are read for those few alone."""
+    """Members whose track stays within TOLERANCE pixels of PATH at every bin. ORDER sorts them by x at bin COLUMN,
+    where a near member must be near too, so the full tracks are read for those few alone."""
     reach = tolerance + 0.01
     x, y = float(path[column, 0]), float(path[column, 1])
     low, high = (np.searchsorted(pixels[:, column, 0], x + d, sorter=order) for d in (-reach, reach))
