@@ -517,6 +517,16 @@ comes back, local on the detector and growing with the background level. The res
 variance. Equal pixel weights keep the pattern on the far field and field 2, so the GLS weights are not its main source there. A pixel
 response error, a star model residual and a background shape up to about 12 pixels wide stay unparted.
 
+[Second sector predictions](PREDICTIONS-after-gap-second-sector.md) ask whether that pattern stays on the same pixels under other stars, before
+[after_gap_second_sector.py](after_gap_second_sector.py) reads a tile. [Second sector results](after-gap-second-sector-results.md): in sector 67 a part
+of it returns, against the prediction, with correlations of 0.20 and 0.35 on two squares; exploratory, that part is as narrow as single pixels and holds 0.05
+to 0.10 and 0.18 to 0.27 of the variance of sector 59.
+
+[Plant predictions](PREDICTIONS-plant-before-subtraction.md) put a source into the frames before
+[plant_before_subtraction.py](plant_before_subtraction.py) fits the stars. [Plant results](plant-before-subtraction-results.md): the star model takes 1.2 to
+1.3 percent at the median and up to a third on tracks that cross the wings of a bright star, and scaling the bin errors still ties with dropping bins. A first run failed its
+control because one cutout began a column away.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
@@ -580,6 +590,8 @@ The [saturated-column rehearsal](PREDICTIONS-offset-rehearsal.md) separates the 
 [Prior search methods](prior-search-methods.md) reads six papers and four packages against the search: the segment agreement test and edge veto of Han et al. (2026), a low-rank scattered-light model, a trajectory metric that sets grid spacing, a catalog search in stages, an efficiency function in the form survey simulators read, and Lambert linking, each as a proposed use with its refuting test.
 
 [Propagator models](propagator-models/RESULT.md) compares six hand-written two-body solvers and the two frame models with an n-body path: the solvers agree to 1e-9 pixel; a heliocentric orbit carried from sector 19 to 73 misses by 2.2 to 2.5 pixels at 36.3 au; the narrow cross-sector families absorb that to a median of 0.02 to 0.03 pixel and below 0.5 pixel in an even sample of their boxes, and miss by up to 2.78 (CCD 4) and 2.31 (CCD 3) pixels an orbit that falls inward at the escape limit on the near, eastward edge ([prediction](propagator-models/PREDICTIONS.md)).
+
+[Injections with a moving Sun](injections-moving-sun/RESULT.md) plants bodies on n-body paths in both cross-sector searches: on CCD 3 the family follows them to 0.34 pixel and the joint score does not drop; the sector 73 follow-up of CCD 4 cannot tell, since 15 of 16 bodies cannot pass at any flux; an orbit at the edge of each box has no member near it ([prediction](injections-moving-sun/PREDICTIONS.md)).
 
 [Propagator throughput](propagator-throughput/RESULT.md) times the orbit solver as an isolated kernel, idle and busy: constants in place of divisions gain 1.8 times a thread, and with the vector unit and the loop order 7.5 in all, and single precision on a card errs by 0.001 pixel. The production searches were not profiled ([prediction](propagator-throughput/PREDICTIONS.md)).
 

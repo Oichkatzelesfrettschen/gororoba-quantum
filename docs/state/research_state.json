@@ -4963,6 +4963,13 @@
       "run": "results/live/2026-12-30T021736.623400Z",
       "family": "kernel_cz_growth",
       "question": "How does the turn of qubit 151 on Kingston grow with the number of CZ with qubit 138, does a rest between the gates bring back the larger turn of the first ones, and what do 53-52, 67-66 and 109-118 show in the same shots?"
+    },
+    {
+      "id": "ibm-kingston-cz-rest",
+      "provider": "ibm",
+      "run": "results/live/2026-12-31T061727.093428Z",
+      "family": "kernel_cz_rest",
+      "question": "Is the turn that a rest behind each of seven CZ adds at qubits 151 and 109 of Kingston made during the rest or by gates that turn another angle once rested, and do 53-52 and 67-66 stay without it?"
     }
   ],
   "claims": [
@@ -11062,6 +11069,47 @@
       ],
       "depends_on": [
         "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
+      ]
+    },
+    {
+      "id": "ibm-kingston-a-pulse-that-starts-as-a-cz-of-151-ends-may-turn-about-another-axis",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job the change by the pulses at 151 needs the CZ and the place right behind it: the same pair adds 0.00 and -0.01 rad 294 dt later and at most 0.01 rad without the CZ. A pulse whose axis is off by 0.03 to 0.04 rad in the plane when it starts as a CZ ends meets the six turns with rests, the reading along z and the wait behind the last CZ of the job of 2026-12-30 (chi squared at most 2.9 for 3 degrees of freedom in both states of 138). The best law found with a frequency that is off behind the CZ and fades misses by 9.9 to 14.7 with 138 in 0 and 6.5 to 7.2 with 138 in 1, for 2 degrees. In the first law the waits make 0.31 to 0.45 rad and the gates 0.00 to 0.15, nearly the reverse of the parts computed without a fault.",
+      "boundary": "Read after the verdict; no gate recomputes the fits. At 109 with 118 in 0 the law with the axis fits poorly (9.3 for 3 degrees) and a small fading shift fits (3.7 to 4.4 for 2), so no one cause is shown for both qubits, and the axis of the sx that reads a row fits worse. The parts at 151 stay unknown. The change by the pulses is 0.14 rad smaller in the last two passes than in the first two, 3.2 errors, picked after a look at the passes.",
+      "documents": [
+        "results/live/2026-12-31T061727.093428Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-31T061727.093428Z/collect.json",
+          "sha256": "592ef8a9aead7b7c307fff8e4c5823bacfa5e690f62f0845f6a8671543632786"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-rest/pulses.json",
+          "sha256": "509589a353958b61f2a5dc7fb096cdbb502bff4a311e65dc37bcb70e4491c04b"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-rest/causes.json",
+          "sha256": "dfad31c108b73f5cf4e62748297e71b2427f69588803a2f5befd3dc57e59ca19"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-growth/rested.json",
+          "sha256": "6b8ca2127c6cc469afe3fdc97ff52d20b5247ac01d52aa414e08d741fabcfae7"
+        }
+      ],
+      "gates": {
+        "core-kingston-cz-rest-pulses": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-rest"
+      ],
+      "depends_on": [
+        "ibm-kingston-a-rested-cz-of-109-and-118-turns-by-another-angle"
       ]
     }
   ]

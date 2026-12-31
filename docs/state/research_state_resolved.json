@@ -10746,6 +10746,47 @@
       "depends_on": [
         "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
       ]
+    },
+    {
+      "id": "ibm-kingston-a-rested-cz-of-109-and-118-turns-by-another-angle",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcqv7a60csbc73fj21ng of 2026-12-31 (296 circuits of 1,024 shots on ibm_kingston, 14 s charged) the rule fixed before the run reads \"gates, fast\" at qubit 109 with 118: a rest of 310 dt (1.24 us) behind each of seven CZ adds 0.37 and 0.18 rad (118 in 0 and 1, each 0.03 from the shots) to the turn of the gates and -0.01 and -0.04 rad (0.02) to that of the waits, and a rest of 70 dt brings 0.94 of the part of the gates. At 151 with 138 it reads \"pulses disturb\": the rest adds 0.54 and 0.32 rad, but a pair of opposite pulses right behind each CZ adds another 0.32 and 0.29 rad, 10 errors, so the parts are not read. 53-52 and 67-66 read \"nothing added\".",
+      "boundary": "One job, two couplers with an effect. The verdict says where the turn is made and names no mechanism; a shift that fades within about 1 dt cannot be told from a change of the gate, and with 118 in 1 alone a rival without such a change is not excluded. That the pulse that reads the row does not feign the effect rests on the job of 2026-12-30. Rests between 0 and 70 dt were not tried. The predictions that the pulses add less than 0.12 rad at 151 and that 67-66 is void fail.",
+      "documents": [
+        "results/live/2026-12-31T061727.093428Z/RESULT.md",
+        "results/live/2026-12-31T012729.745837Z/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-31T061727.093428Z/collect.json",
+          "sha256": "592ef8a9aead7b7c307fff8e4c5823bacfa5e690f62f0845f6a8671543632786"
+        },
+        {
+          "path": "results/live/2026-12-31T061727.093428Z/cz_rest.json",
+          "sha256": "beb8ec7294179f6e7894ba2d428b505fd768d6fb503a6640bf06a91e5629adfc"
+        },
+        {
+          "path": "results/live/2026-12-31T012729.745837Z/CASE.md",
+          "sha256": "91d42d3f975edbd60034c0a7b8212234b49c8b4be64a381a4543930490119e63"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-rest/pulses.json",
+          "sha256": "509589a353958b61f2a5dc7fb096cdbb502bff4a311e65dc37bcb70e4491c04b"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-rest-result": "replay",
+        "core-kingston-cz-rest-pulses": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-rest"
+      ],
+      "depends_on": []
     }
   ]
 }

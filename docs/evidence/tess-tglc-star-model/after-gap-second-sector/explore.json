@@ -1,0 +1,368 @@
+{
+ "distances": [
+  "0",
+  "1",
+  "2",
+  "3"
+ ],
+ "far": {
+  "interleaved": {
+   "correlation_by_star_light": [
+    0.6392,
+    0.5359,
+    0.3336,
+    0.06473
+   ],
+   "dark_column_correlation": 0.1756,
+   "dark_column_correlation_less_a_parabola": 0.1679,
+   "dark_column_scatter": [
+    0.00222,
+    0.0033
+   ],
+   "dark_pixel_correlation": 0.4728,
+   "dark_pixel_scatter": [
+    0.002312,
+    0.002695
+   ],
+   "dark_pixels": 3483,
+   "share_of_each_sector": {
+    "from_covariance": [
+     0.1753,
+     0.3111
+    ],
+    "from_ranks": [
+     0.269,
+     0.4434
+    ],
+    "scatter": [
+     0.008489,
+     0.006612
+    ]
+   },
+   "width": [
+    1.0,
+    0.4639,
+    0.07149,
+    -0.01726
+   ],
+   "width_error": [
+    0.0,
+    0.02514,
+    0.03164,
+    0.02807
+   ]
+  },
+  "time": {
+   "correlation_by_star_light": [
+    0.6395,
+    0.5363,
+    0.3337,
+    0.06475
+   ],
+   "dark_column_correlation": 0.1725,
+   "dark_column_correlation_less_a_parabola": 0.168,
+   "dark_column_scatter": [
+    0.002237,
+    0.003291
+   ],
+   "dark_pixel_correlation": 0.4724,
+   "dark_pixel_scatter": [
+    0.002315,
+    0.002697
+   ],
+   "dark_pixels": 3483,
+   "share_of_each_sector": {
+    "from_covariance": [
+     0.1754,
+     0.3113
+    ],
+    "from_ranks": [
+     0.2687,
+     0.4442
+    ],
+    "scatter": [
+     0.008492,
+     0.006604
+    ]
+   },
+   "width": [
+    1.0,
+    0.4639,
+    0.07147,
+    -0.01733
+   ],
+   "width_error": [
+    0.0,
+    0.02506,
+    0.03158,
+    0.02804
+   ]
+  },
+  "width_of_known_patterns": {
+   "0.0": {
+    "mean": [
+     1.0,
+     0.4442,
+     0.09932,
+     -0.02463
+    ],
+    "scatter": [
+     0.0,
+     0.03225,
+     0.03807,
+     0.02038
+    ]
+   },
+   "0.5": {
+    "mean": [
+     1.0,
+     0.6055,
+     0.1809,
+     -0.02187
+    ],
+    "scatter": [
+     0.0,
+     0.02383,
+     0.03654,
+     0.02256
+    ]
+   },
+   "1.0": {
+    "mean": [
+     1.0,
+     0.8128,
+     0.4113,
+     0.06231
+    ],
+    "scatter": [
+     0.0,
+     0.01217,
+     0.02639,
+     0.02378
+    ]
+   },
+   "2.0": {
+    "mean": [
+     1.0,
+     0.9005,
+     0.6479,
+     0.3378
+    ],
+    "scatter": [
+     0.0,
+     0.008544,
+     0.0185,
+     0.01964
+    ]
+   },
+   "4.0": {
+    "mean": [
+     1.0,
+     0.9584,
+     0.8454,
+     0.6787
+    ],
+    "scatter": [
+     0.0,
+     0.008237,
+     0.02055,
+     0.0309
+    ]
+   },
+   "mixed": {
+    "mean": [
+     1.0,
+     0.4951,
+     0.172,
+     0.04395
+    ],
+    "scatter": [
+     0.0,
+     0.03269,
+     0.03895,
+     0.02192
+    ]
+   }
+  }
+ },
+ "read": {
+  "interleaved": {
+   "correlation_by_star_light": [
+    0.435,
+    0.2821,
+    0.1595,
+    0.07361
+   ],
+   "dark_column_correlation": 0.9166,
+   "dark_column_correlation_less_a_parabola": 0.5965,
+   "dark_column_scatter": [
+    0.001676,
+    0.002215
+   ],
+   "dark_pixel_correlation": 0.778,
+   "dark_pixel_scatter": [
+    0.003154,
+    0.003234
+   ],
+   "dark_pixels": 4224,
+   "share_of_each_sector": {
+    "from_covariance": [
+     0.04809,
+     0.3298
+    ],
+    "from_ranks": [
+     0.0959,
+     0.429
+    ],
+    "scatter": [
+     0.01202,
+     0.005684
+    ]
+   },
+   "width": [
+    1.0,
+    0.4353,
+    0.0403,
+    -0.08203
+   ],
+   "width_error": [
+    0.0,
+    0.03037,
+    0.0429,
+    0.04498
+   ]
+  },
+  "time": {
+   "correlation_by_star_light": [
+    0.4355,
+    0.2825,
+    0.1596,
+    0.07378
+   ],
+   "dark_column_correlation": 0.9156,
+   "dark_column_correlation_less_a_parabola": 0.5908,
+   "dark_column_scatter": [
+    0.001671,
+    0.002223
+   ],
+   "dark_pixel_correlation": 0.7782,
+   "dark_pixel_scatter": [
+    0.003156,
+    0.003233
+   ],
+   "dark_pixels": 4224,
+   "share_of_each_sector": {
+    "from_covariance": [
+     0.04822,
+     0.3296
+    ],
+    "from_ranks": [
+     0.09624,
+     0.4286
+    ],
+    "scatter": [
+     0.01201,
+     0.005691
+    ]
+   },
+   "width": [
+    1.0,
+    0.4354,
+    0.04047,
+    -0.08181
+   ],
+   "width_error": [
+    0.0,
+    0.03034,
+    0.04282,
+    0.04488
+   ]
+  },
+  "width_of_known_patterns": {
+   "0.0": {
+    "mean": [
+     1.0,
+     0.3726,
+     0.04457,
+     -0.04122
+    ],
+    "scatter": [
+     0.0,
+     0.06171,
+     0.07196,
+     0.06541
+    ]
+   },
+   "0.5": {
+    "mean": [
+     1.0,
+     0.5607,
+     0.1319,
+     -0.04084
+    ],
+    "scatter": [
+     0.0,
+     0.04501,
+     0.06829,
+     0.06928
+    ]
+   },
+   "1.0": {
+    "mean": [
+     1.0,
+     0.8041,
+     0.3947,
+     0.04545
+    ],
+    "scatter": [
+     0.0,
+     0.02069,
+     0.04959,
+     0.07054
+    ]
+   },
+   "2.0": {
+    "mean": [
+     1.0,
+     0.9031,
+     0.6552,
+     0.34
+    ],
+    "scatter": [
+     0.0,
+     0.01332,
+     0.03562,
+     0.05736
+    ]
+   },
+   "4.0": {
+    "mean": [
+     1.0,
+     0.9622,
+     0.8565,
+     0.6913
+    ],
+    "scatter": [
+     0.0,
+     0.01031,
+     0.02998,
+     0.04843
+    ]
+   },
+   "mixed": {
+    "mean": [
+     1.0,
+     0.431,
+     0.124,
+     0.03052
+    ],
+    "scatter": [
+     0.0,
+     0.06057,
+     0.07015,
+     0.06334
+    ]
+   }
+  }
+ }
+}

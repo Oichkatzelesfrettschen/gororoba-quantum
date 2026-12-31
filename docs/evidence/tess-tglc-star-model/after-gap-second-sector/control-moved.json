@@ -1,0 +1,109 @@
+{
+ "sectors": [
+  59,
+  67
+ ],
+ "squares": {
+  "far": {
+   "interleaved": {
+    "at_zero": 0.03701,
+    "half_correlation": [
+     0.9993,
+     0.9998
+    ],
+    "null_largest": 0.8083,
+    "null_rms": 0.0369,
+    "peak": [
+     0,
+     15
+    ],
+    "places": 13520,
+    "shared_fraction": 0.03702,
+    "shared_fraction_error": 0.03691,
+    "sigma": 1.003,
+    "star_light_ratio": [
+     1.183,
+     1.133
+    ],
+    "verdict": "does not return"
+   },
+   "level_above_quiet": [
+    1082.0,
+    2857.0
+   ],
+   "time": {
+    "at_zero": 0.03703,
+    "half_correlation": [
+     0.9993,
+     0.9996
+    ],
+    "null_largest": 0.8084,
+    "null_rms": 0.03691,
+    "peak": [
+     0,
+     15
+    ],
+    "places": 13520,
+    "shared_fraction": 0.03704,
+    "shared_fraction_error": 0.03692,
+    "sigma": 1.003,
+    "star_light_ratio": [
+     1.183,
+     1.133
+    ],
+    "verdict": "does not return"
+   }
+  },
+  "read": {
+   "interleaved": {
+    "at_zero": 0.04286,
+    "half_correlation": [
+     0.9995,
+     0.9997
+    ],
+    "null_largest": 0.6948,
+    "null_rms": 0.03288,
+    "peak": [
+     0,
+     15
+    ],
+    "places": 13289,
+    "shared_fraction": 0.04287,
+    "shared_fraction_error": 0.03289,
+    "sigma": 1.303,
+    "star_light_ratio": [
+     1.881,
+     1.091
+    ],
+    "verdict": "does not return"
+   },
+   "level_above_quiet": [
+    1047.0,
+    2272.0
+   ],
+   "time": {
+    "at_zero": 0.04285,
+    "half_correlation": [
+     0.997,
+     0.9996
+    ],
+    "null_largest": 0.695,
+    "null_rms": 0.03289,
+    "peak": [
+     0,
+     15
+    ],
+    "places": 13289,
+    "shared_fraction": 0.04289,
+    "shared_fraction_error": 0.03292,
+    "sigma": 1.303,
+    "star_light_ratio": [
+     1.876,
+     1.092
+    ],
+    "verdict": "does not return"
+   }
+  }
+ },
+ "verdict": "does not return"
+}
