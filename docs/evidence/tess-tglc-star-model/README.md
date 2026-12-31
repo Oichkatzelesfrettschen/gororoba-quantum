@@ -518,7 +518,7 @@ of it returns, 0.20 on one square and 0.35 on another, against the prediction; e
 
 [Plant predictions](PREDICTIONS-plant-before-subtraction.md) put a source into the frames before
 [plant_before_subtraction.py](plant_before_subtraction.py) fits the stars. [Plant results](plant-before-subtraction-results.md): the star model takes 1.2 to
-1.3 percent at the median and up to a third on single tracks, and scaling the bin errors still ties with dropping bins. A first run failed its
+1.3 percent at the median and up to a third on tracks that cross the wings of a bright star, and scaling the bin errors still ties with dropping bins. A first run failed its
 control because one cutout began a column away.
 
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).

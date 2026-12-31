@@ -20,7 +20,7 @@ median levels are equal in both.
 |---|---|
 | none | 3.0657 |
 | star cone about the center of the probe plan | 3.0657 |
-| the same, and tile 0 cut at the center of the probe plan | 0.000004 |
+| the same, and tile 0 cut at the center of the probe plan | 0.000003 |
 
 The star cone was the first suspect and is refuted: another cone leaves the departure as it was to the last digit.
 
@@ -31,7 +31,8 @@ ephemeris, and its tile 0 from that plan. The other three tiles, the script, the
 
 ## The second run holds its control, and the verdict is read
 
-The run of 2026-12-31T10:51Z to 12:35Z meets PB-0: both tables equal the retained ones within 0.000004 formal errors, on the same bins.
+The run of 2026-12-31T10:51Z to 12:35Z meets PB-0: both tables equal the retained ones within 0.000003 formal errors, their variances within a part of 0.000003, on the same
+bins. The verdict command now refuses a file that misses this control; as first committed it printed the departure beside a verdict.
 
 | Rule | Recovered fraction, 0.91 e/s | 10 to 90 percent of the tracks | Recovered fraction, 9.1 e/s | S/N over scatter, 0.91 e/s | The same, planted after |
 |---|---|---|---|---|---|
@@ -44,7 +45,7 @@ scaled leads".
 
 | Id | Outcome | Reading |
 |---|---|---|
-| PB-0 | fails in the first run, holds in the second | 3.07 and 0.000004 formal errors |
+| PB-0 | fails in the first run, holds in the second | 3.07 and 0.000003 formal errors |
 | PB-1, 0.90 to 1.00 | holds | 0.987 to 0.988 |
 | PB-2, rules within 0.03 | holds | 0.0012 |
 | PB-3, scaled, drop, none; a win over none | holds | the order and the win |
@@ -54,16 +55,30 @@ scaled leads".
 ## The loss on single tracks (exploratory)
 
 The median hides a tail. Under plain errors 7 of the 84 tracks keep under 0.90 of the source, all at offsets of -9 to -19 pixels, and the
-lowest keeps 0.70; under scaled errors the lowest keeps 0.67. The same tracks lose as much at ten times the flux, so the loss is a fixed
-fraction. The brightest star of the neighborhood, TESS magnitude 8.2 at an offset of -15.4, lies between the two groups of these tracks, but a star of
-magnitude 8.5 at an offset of 0.4 goes with no such loss, so the star alone does not explain it. The cause is open. A flux limit from one track
-on this field carries this loss as an error of its own.
+lowest keeps 0.70; under scaled errors the lowest keeps 0.67, and one more, at +41, falls under 0.90. The same tracks lose as much at ten times
+the flux, so the loss is a fixed fraction.
+
+**The star model takes it in the wings of bright stars.** `fit_psf` divides each pixel by its flux to the power 1.4. A faint pixel in the outer
+part of a bright star's box then has a large weight beside a large model coefficient, and the model bends to whatever lies on it. The leverage of a
+pixel, the diagonal of the hat matrix of that fit, measures this ([tail.json](plant-before-subtraction/tail.json), one frame):
+
+| Mean leverage under the center of the patch | Fits | Median part of the source left |
+|---|---|---|
+| under 0.02 | 12,168 | 0.995 |
+| 0.02 to 0.1 | 1,453 | 0.94 |
+| 0.1 to 0.3 | 430 | 0.71 |
+| 0.3 or more | 229 | 0.48 |
+
+The seven lowest tracks cross the 11 pixel box of the brightest star, of TESS magnitude 8.2 at an offset of -15.4. Inside it they keep 0.22 to 0.54 of the
+source, outside it 0.99 or more. The offset tracks leave out -8 to 8 pixels, so no planted source meets the stars nearest to the body's own path, of magnitude 8.5
+and 9.5. A flux limit from one track on this field needs the loss at the stars it crosses.
 
 ## Limits of the result
 
 - The limits fixed beforehand hold: one field, one gap, one kernel, and no smear over the three hours of a bin.
 - The tracks lie 0.98 rows apart under 11-row patches, so the 84 fractions are not independent; the errors come from blocks of 12.
 - The body's own track is not planted.
+- The leverage is that of the middle frame; it changes with the background.
 
 ## Record
 
@@ -71,6 +86,8 @@ on this field carries this loss as an error of its own.
 cd docs/evidence/tess-tglc-star-model
 "$PYTHON" -B plant_before_subtraction.py --self-test
 "$PYTHON" -B plant_before_subtraction.py verdict plant-before-subtraction/plants-far1.npz --check plant-before-subtraction/verdict.json
+"$PYTHON" -B plant_before_subtraction.py tail plant-before-subtraction/plants-far1.npz plant-before-subtraction/leverage.npz \
+  --check plant-before-subtraction/tail.json
 ```
 
 [inputs.tsv](plant-before-subtraction/inputs.tsv) gives the digests of the inputs of the second run. The probe cutout, the plan and the star cone were

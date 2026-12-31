@@ -9,6 +9,10 @@ enters.
   plant FOLDER NPZ             per-bin amplitude and variance of the offset tracks: bare, planted before the star
                                model at each flux, and planted after it
   verdict NPZ [--out JSON | --check JSON]
+                               refused if the control does not replay the retained tables
+  leverage FOLDER NPZ          exploratory, after the verdict: how far the star model follows each pixel of one frame
+  tail NPZ LEVERAGE.npz [--out JSON | --check JSON]
+                               exploratory: the source left in a bin against that leverage under its patch
   --self-test
 """
 
@@ -22,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -39,6 +44,9 @@ FLUXES = (0.91, 9.1)
 RULES = ("none", "drop", "scaled")
 SIDE, GROUPS = 42, 21
 RETAINED = HERE / "strap-or-scatter" / "remedies-far1.npz"
+# PB-0: the largest departure from the retained tables, in formal errors and as a part of the variance.
+REPLAY = 0.01
+LEVERAGE_EDGES = (0.0, 0.02, 0.1, 0.3, 1.0)
 
 
 def require(condition: bool, message: str) -> None:
@@ -146,12 +154,13 @@ def verdict(path: Path) -> dict[str, Any]:
         bare, before, later, time = (data[k] for k in ("bare", "before", "after", "time"))
     with np.load(RETAINED, allow_pickle=False) as data:
         old = data["tables"][1:85, 0]
-    off = max(
-        float(np.nanmax(np.abs(new - was) / np.sqrt(old[:, 0, :, 1:])))
-        for new, was in ((bare, old[:, 0]), (later, old[:, 1]))
-    )
-    same = all(
-        np.array_equal(np.isfinite(new), np.isfinite(was)) for new, was in ((bare, old[:, 0]), (later, old[:, 1]))
+    pairs = ((bare, old[:, 0]), (later, old[:, 1]))
+    off = max(float(np.nanmax(np.abs(new - was)[..., 0] / np.sqrt(was[..., 1]))) for new, was in pairs)
+    off_variance = max(float(np.nanmax(np.abs(new - was)[..., 1] / was[..., 1])) for new, was in pairs)
+    same = all(np.array_equal(np.isfinite(new), np.isfinite(was)) for new, was in pairs)
+    require(
+        same and max(off, off_variance) <= REPLAY,
+        f"no verdict: the tables depart from the retained ones by {off} formal errors, variances by {off_variance}",
     )
     held = np.isfinite(bare[..., 0]).any(axis=0)
     bare, before, later, time = bare[:, held], before[:, :, held], later[:, held], time[held]
@@ -166,10 +175,89 @@ def verdict(path: Path) -> dict[str, Any]:
     best = all(faint[f"scaled/{other}"]["reading"] == "wins" for other in ("none", "drop"))
     return {
         "retained_departure_in_errors": fh.number(off),
+        "retained_departure_of_the_variances": fh.number(off_variance),
         "retained_same_bins": same,
         "plants": record,
         "order": order,
         "verdict": "scaled is best" if best else f"undecided, {order[0]} leads",
+    }
+
+
+def leverage(folder: Path, target: Path) -> None:
+    """Diagonal of the hat matrix of the weighted star model fit of the middle frame, the path and the ePSF grid.
+
+    fit_psf divides each pixel by its flux to the power 1.4, so a faint pixel in the wing of a bright star has a large
+    weight beside a large model coefficient, and the model bends to a source there."""
+    import tno2_forced_recovery as tf
+
+    from tess.effective_psf import get_psf
+
+    require(not target.exists(), f"{target} exists")
+    src = tf.source(folder, SECTOR)
+    require(src is not None, "the square leaves the science pixels")
+    matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
+    flux = np.asarray(src.flux, float)
+    middle = len(flux) // 2
+    pixels = flux[middle].ravel()
+    used = ~np.asarray(src.pixel_mask)[middle].ravel()
+    used &= pixels >= 0.8 * np.median(pixels[used])
+    weight = 1 / np.abs(pixels[used]) ** 1.4
+    stack = np.vstack([matrix[: len(pixels)][used] * weight[:, None], matrix[len(pixels) :]])
+    u, s, _ = np.linalg.svd(stack, full_matrices=False)
+    held = np.full(len(pixels), np.nan)
+    held[used] = (u[: int(used.sum()), s > s[0] * 1e-12] ** 2).sum(axis=1)
+    times, pos = tf.ephemeris(folder / str(SECTOR) / "ephem.json")
+    t = np.asarray(src.time)
+    xy = np.asarray(src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0))
+    order = np.argsort(np.asarray(src.gaia["tess_mag"]), kind="stable")[:20]
+    np.savez_compressed(
+        target,
+        allow_pickle=False,
+        leverage=held.reshape(flux.shape[1:]).astype(np.float32),
+        frame=middle,
+        xy=xy,
+        stars=np.stack([np.asarray(src.gaia[k], float)[order] for k in ("sector_59_x", "sector_59_y", "tess_mag")], 1),
+    )
+
+
+def tail(path: Path, lever: Path) -> dict[str, Any]:
+    with np.load(path, allow_pickle=False) as data:
+        bare, before, later, time = (data[k] for k in ("bare", "before", "after", "time"))
+    with np.load(lever, allow_pickle=False) as data:
+        held, xy, stars = data["leverage"], data["xy"], data["stars"]
+    require(len(xy) == len(time), "the path has other bins")
+    left = (before[0] - bare)[..., 0] / (later - bare)[..., 0]
+    paths = np.stack([xy + o * so.normal(xy) for o in so.OFFSETS])
+    near = np.full(left.shape, np.nan)
+    for k, b in zip(*np.nonzero(np.isfinite(left)), strict=True):
+        i, j = (round(float(v)) for v in paths[k, b])
+        near[k, b] = np.nanmean(held[j - 1 : j + 2, i - 1 : i + 2])
+    x, y = near[np.isfinite(near)], left[np.isfinite(near)]
+    box = np.abs(paths - stars[0, :2]).max(axis=-1) <= 5.5
+    table = []
+    for low, high in zip(LEVERAGE_EDGES[:-1], LEVERAGE_EDGES[1:], strict=True):
+        part = (x >= low) & (x < high)
+        table.append({"from": low, "to": high, "fits": int(part.sum()), "left": fh.number(float(np.median(y[part])))})
+    ok = np.isfinite(left)
+    whole = [scored(before[0], bare, time, "none")[1], scored(bare, bare, time, "none")[1]]
+    fraction = (whole[0] - whole[1]) / FLUXES[0]
+    lowest = [int(k) for k in np.argsort(fraction, kind="stable")[:9]]
+    return {
+        "source_left_by_leverage": table,
+        "rank_correlation": fh.number(float(np.corrcoef(rankdata(x), rankdata(y))[0, 1])),
+        "brightest_star": {"tess_mag": fh.number(float(stars[0, 2])), "pixel": [fh.number(v) for v in stars[0, :2]]},
+        "lowest_tracks": [
+            {
+                "offset": fh.number(float(so.OFFSETS[k])),
+                "recovered_fraction": fh.number(float(fraction[k])),
+                "bins_in_the_box_of_that_star": int((box[k] & ok[k]).sum()),
+                "left_in_the_box": fh.number(float(np.median(left[k, box[k] & ok[k]])))
+                if (box & ok)[k].any()
+                else None,
+                "left_outside": fh.number(float(np.median(left[k, ~box[k] & ok[k]]))),
+            }
+            for k in lowest
+        ],
     }
 
 
@@ -201,12 +289,16 @@ def main() -> None:
         self_test()
     elif args[:1] == ["plant"] and len(args) == 3:
         plant(Path(args[1]), Path(args[2]))
-    elif args[:1] == ["verdict"] and len(args) in (2, 4):
-        text = json.dumps(verdict(Path(args[1])), indent=1, sort_keys=True) + "\n"
-        if args[2:3] == ["--out"]:
-            Path(args[3]).write_text(text)
-        elif args[2:3] == ["--check"]:
-            require(Path(args[3]).read_text() == text, "the record differs")
+    elif args[:1] == ["leverage"] and len(args) == 3:
+        leverage(Path(args[1]), Path(args[2]))
+    elif (args[:1] == ["verdict"] and len(args) in (2, 4)) or (args[:1] == ["tail"] and len(args) in (3, 5)):
+        found = verdict(Path(args[1])) if args[0] == "verdict" else tail(Path(args[1]), Path(args[2]))
+        option, name = args[-2:] if len(args) > 3 else ("", "")
+        text = json.dumps(found, indent=1, sort_keys=True) + "\n"
+        if option == "--out":
+            Path(name).write_text(text)
+        elif option == "--check":
+            require(Path(name).read_text() == text, "the record differs")
             print("reproduced")
         else:
             print(text, end="")

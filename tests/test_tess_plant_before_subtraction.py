@@ -35,9 +35,17 @@ def test_the_retained_verdict_replays(study: ModuleType) -> None:
     equal(study.verdict(HELD / "plants-far1.npz"), json.loads((HELD / "verdict.json").read_text()))
 
 
-def test_a_moved_bare_table_shows_in_the_control(study: ModuleType, tmp_path: Path) -> None:
+def test_a_moved_bare_table_gets_no_verdict(study: ModuleType, tmp_path: Path) -> None:
     with np.load(HELD / "plants-far1.npz") as data:
         held = {k: data[k] for k in data.files}
     held["bare"][3, np.flatnonzero(np.isfinite(held["bare"][3, :, 0]))[0], 0] += 5.0
     np.savez(tmp_path / "moved.npz", allow_pickle=False, **held)
-    equal(study.verdict(tmp_path / "moved.npz")["retained_departure_in_errors"] > 0.01, True)
+    with pytest.raises(ValueError, match="no verdict"):
+        study.verdict(tmp_path / "moved.npz")
+
+
+def test_the_source_is_lost_where_the_star_model_has_leverage(study: ModuleType) -> None:
+    record = study.tail(HELD / "plants-far1.npz", HELD / "leverage.npz")
+    equal(record, json.loads((HELD / "tail.json").read_text()))
+    left = [row["left"] for row in record["source_left_by_leverage"]]
+    equal(left, sorted(left, reverse=True))

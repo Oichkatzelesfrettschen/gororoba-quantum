@@ -165,7 +165,8 @@
    }
   }
  },
- "retained_departure_in_errors": 4.007e-06,
+ "retained_departure_in_errors": 2.623e-06,
+ "retained_departure_of_the_variances": 2.085e-06,
  "retained_same_bins": true,
  "verdict": "undecided, scaled leads"
 }

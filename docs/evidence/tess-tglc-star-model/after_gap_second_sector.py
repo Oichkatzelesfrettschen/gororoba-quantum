@@ -20,7 +20,9 @@ A folder holds SECTOR/ and cones/ in the layout of tno2_forced_recovery.py.
   verdict READ59 READ2 FAR59 FAR2 [--tracks READ2.npz FAR2.npz] [--out JSON | --check JSON]
   explore READ59 READ2 FAR59 FAR2 [--out JSON | --check JSON]
                                exploratory, written after the verdict: the width of the returning part beside patterns
-                               of known width, and its size by star light
+                               of known width laid into the same residuals, and its size by star light
+  margins READ59 READ2 FAR59 FAR2 PLANT59READ MOVED2READ PLANT59FAR MOVED2FAR [--out JSON | --check JSON]
+                               exploratory: the null without the planted peak, at wider shifts and along columns
   weights READ.npz [--out JSON | --check JSON]
                                the equal-weight rule of the first study on the read square, after its rerun control
   --self-test
@@ -225,13 +227,97 @@ RINGS = {
     "2": ((0, 2), (0, -2), (2, 0), (-2, 0)),
     "3": ((0, 3), (0, -3), (3, 0), (-3, 0)),
 }
-WIDTHS = (0.0, 0.5, 1.0, 2.0)
+WIDTHS = (0.0, 0.5, 1.0, 2.0, 4.0)
+# Shifts that part the two residuals before a known pattern enters both; the share of the smoothest one in a mixture.
+PARTED = [(dy * k, dx * k) for k in (15, 25, 35, 45) for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1))]
+SMOOTH_SHARE = 0.1
 
 
 def rings(a: np.ndarray, b: np.ndarray) -> list[float | None]:
     """Mean correlation of two maps at each distance of RINGS, over that at zero shift."""
     found = [np.mean([shifted(lag, a, b) for lag in lags]) for lags in RINGS.values()]
     return [fh.number(float(v / found[0])) for v in found]
+
+
+def laid_in(job: tuple[int, tuple[int, int]], a: np.ndarray, b: np.ndarray, kernel: np.ndarray, kind: str) -> list[Any]:
+    """rings of a known pattern in the residuals of the two sectors, one moved so that nothing real returns.
+
+    The pattern is scaled until the correlation at zero shift is that of the data, so its width is read under the same
+    noise and the same ranks."""
+    from scipy.ndimage import gaussian_filter
+
+    number, lag = job
+    y, x = np.indices((SIZE, SIZE), dtype=float)
+
+    def smooth(width: float, k: int) -> np.ndarray:
+        field = waves(x, y, k)
+        out = matched(gaussian_filter(field, width) if width else field, kernel)
+        return out / np.nanstd(out)
+
+    if kind == "mixed":
+        parts = (smooth(0.0, 3 + number), smooth(WIDTHS[-1], 40 + number))
+        known = np.sqrt(1 - SMOOTH_SHARE) * parts[0] + np.sqrt(SMOOTH_SHARE) * parts[1]
+    else:
+        known = smooth(float(kind), 3 + number)
+    goal, moved = shifted((0, 0), a, b), np.roll(b, lag, axis=(0, 1))
+    low, high = 0.0, 4.0
+    for _ in range(12):
+        scale = (low + high) / 2
+        one, two = (
+            a + scale * fh.spread(a[np.isfinite(a)]) * known,
+            moved + scale * fh.spread(b[np.isfinite(b)]) * known,
+        )
+        low, high = (scale, high) if shifted((0, 0), one, two) < goal else (low, scale)
+    return rings(one, two)
+
+
+def widths(a: np.ndarray, b: np.ndarray, kernel: np.ndarray) -> dict[str, Any]:
+    out = {}
+    for kind in (*(f"{w}" for w in WIDTHS), "mixed"):
+        work = partial(laid_in, a=a, b=b, kernel=kernel, kind=kind)
+        found = np.array(parallel.ordered_map(work, list(enumerate(PARTED)), min_items=2), dtype=float)
+        out[kind] = {
+            "mean": [fh.number(float(v)) for v in found.mean(axis=0)],
+            "scatter": [fh.number(float(v)) for v in found.std(axis=0, ddof=1)],
+        }
+    return out
+
+
+def lagged(first: np.ndarray, second: np.ndarray, lags: list[tuple[int, int]]) -> dict[str, Any]:
+    a, b = first.mean(axis=0), second.mean(axis=0)
+    null = np.array(parallel.ordered_map(partial(shifted, a=a, b=b), lags))
+    zero, rms = shifted((0, 0), a, b), float(np.sqrt(np.mean(null**2)))
+    return {
+        "rms": fh.number(rms),
+        "largest": fh.number(float(np.abs(null).max())),
+        "sigma_at_zero": fh.number(zero / rms),
+    }
+
+
+def margins(paths: list[Path]) -> dict[str, Any]:
+    held = parallel.ordered_map(load, paths, min_items=8)
+    near = [(dy, dx) for dy in range(-REACH, REACH + 1) for dx in range(-REACH, REACH + 1)]
+    near = [lag for lag in near if max(map(abs, lag)) >= APART]
+    wide = [(dy, dx) for dy in range(-35, 36, 2) for dx in range(-35, 36, 2) if max(abs(dy), abs(dx)) >= 25]
+    out: dict[str, Any] = {}
+    for k, name in enumerate(SQUARES):
+        clear = far_from_straps(SQUARES[name][0])
+
+        def filtered(d: dict[str, np.ndarray], kernel: np.ndarray, clear: np.ndarray = clear) -> np.ndarray:
+            m = np.stack([matched(d["slopes"][0, half], kernel) for half in range(2)])
+            m[:, :, ~clear] = np.nan
+            return m
+
+        real = [filtered(d, held[2 * k]["kernel"]) for d in held[2 * k : 2 * k + 2]]
+        moved = [filtered(d, held[4 + 2 * k]["kernel"]) for d in held[4 + 2 * k : 6 + 2 * k]]
+        out[name] = {
+            "shifts_25_to_35": lagged(real[0], real[1], wide),
+            "same_columns_shifted_rows_11_to_20": lagged(real[0], real[1], [lag for lag in near if lag[1] == 0]),
+            "moved_control_without_its_peak": lagged(
+                moved[0], moved[1], [(dy, dx) for dy, dx in near if max(abs(dy), abs(dx - 15)) > 5]
+            ),
+        }
+    return out
 
 
 def ring_errors(a: np.ndarray, b: np.ndarray, side: int = 35) -> list[float | None]:
@@ -267,11 +353,8 @@ def by_light(a: np.ndarray, b: np.ndarray, lights: list[np.ndarray]) -> list[flo
 
 
 def explore(paths: list[Path]) -> dict[str, Any]:
-    from scipy.ndimage import gaussian_filter
-
     record: dict[str, Any] = {"distances": list(RINGS)}
     held = parallel.ordered_map(load, paths, min_items=8)
-    y, x = np.indices((SIZE, SIZE), dtype=float)
     for k, name in enumerate(SQUARES):
         pair = held[2 * k : 2 * k + 2]
         clear = far_from_straps(SQUARES[name][0])
@@ -283,14 +366,20 @@ def explore(paths: list[Path]) -> dict[str, Any]:
             return out
 
         lights = [fftconvolve(np.nan_to_num(d["model"]), np.ones((11, 11)), mode="same") for d in pair]
-        known = {f"{w}": gaussian_filter(waves(x, y, 1), w) if w else waves(x, y, 1) for w in WIDTHS}
-        row: dict[str, Any] = {"width_of_known_patterns": {w: rings(*through([p, p])) for w, p in known.items()}}
+        row: dict[str, Any] = {}
         for s, split in enumerate(fh.SPLITS):
             slope = [d["slopes"][s].mean(axis=0) for d in pair]
             a, b = through(slope)
+            if s == 0:
+                row["width_of_known_patterns"] = widths(a, b, pair[0]["kernel"])
             dark = np.logical_and.reduce([d["model"] < np.nanmedian(d["model"]) for d in pair]) & clear[None, :]
             dark &= np.isfinite(slope[0]) & np.isfinite(slope[1])
             pixels, columns = zip(*(without_lines(np.where(dark, v, np.nan)) for v in slope), strict=True)
+            place_of = np.arange(SIZE, dtype=float)
+            bent = []
+            for v in columns:
+                ok = np.isfinite(v)
+                bent.append(v - np.polyval(np.polyfit(place_of[ok], v[ok], 2), place_of))
             row[split] = {
                 "width": rings(a, b),
                 "width_error": ring_errors(a, b),
@@ -299,6 +388,7 @@ def explore(paths: list[Path]) -> dict[str, Any]:
                 "dark_pixel_correlation": fh.number(correlation(*pixels)),
                 "dark_pixel_scatter": [fh.number(float(fh.spread(v[dark]))) for v in pixels],
                 "dark_column_correlation": fh.number(correlation(*columns)),
+                "dark_column_correlation_less_a_parabola": fh.number(correlation(*bent)),
                 "dark_column_scatter": [fh.number(float(fh.spread(v[np.isfinite(v)]))) for v in columns],
             }
         record[name] = row
@@ -311,11 +401,19 @@ def weights(path: Path) -> dict[str, Any]:
     old = load(HERE / "after-gap-frame-halves" / "halves-read.npz")["fits"]
     retained = old[:, :, :, fh.READS.index("path"), : len(fh.WINDOW)]
     require(np.array_equal(np.isfinite(fits[..., :2]), np.isfinite(retained)), "the rerun misses other fits")
-    largest = float(np.nanmax(np.abs(fits[..., :2] - retained)))
+    off = np.abs(fits[..., :2] - retained)
+    largest = float(np.nanmax(off[..., 0]))
+    variance = float(np.nanmax(off[..., 1] / retained[..., 1]))
     require(largest <= 1e-6 * float(np.nanstd(retained[..., 0])), f"the rerun differs from the halves by {largest}")
+    require(variance <= 1e-5, f"the variances of the rerun differ from the halves by a part of {variance}")
     record: dict[str, Any] = {split: fh.weight_split(fits[s]) for s, split in enumerate(fh.SPLITS)}
     found = {record[split]["verdict"] for split in fh.SPLITS}
-    return {**record, "largest_difference_from_halves": fh.number(largest), "verdict": "; ".join(sorted(found))}
+    return {
+        **record,
+        "largest_difference_from_halves": fh.number(largest),
+        "largest_part_of_a_variance": fh.number(variance),
+        "verdict": "; ".join(sorted(found)),
+    }
 
 
 def place(folder: Path, sector: int, name: str) -> None:
@@ -530,11 +628,13 @@ def main() -> None:
         track(Path(rest[0]), rest[1], Path(rest[2]))
     elif command == "parked":
         parked(Path(rest[0]), int(rest[1]), Path(rest[2]), Path(rest[3]))
-    elif command in ("verdict", "explore", "weights"):
+    elif command in ("verdict", "explore", "weights", "margins"):
         tracks = [Path(p) for p in rest[5:7]] if rest[4:5] == ["--tracks"] else []
         maps_of = [Path(p) for p in rest[:4]]
         if command == "weights":
             found = weights(maps_of[0])
+        elif command == "margins":
+            found = margins([Path(p) for p in rest[:8]])
         else:
             found = verdict(maps_of, tracks) if command == "verdict" else explore(maps_of)
         text = json.dumps(found, indent=1, sort_keys=True) + "\n"

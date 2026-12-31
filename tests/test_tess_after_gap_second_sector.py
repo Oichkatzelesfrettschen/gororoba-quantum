@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-import numpy as np
 import pytest
 from numpy.testing import assert_equal as equal
 
@@ -55,10 +54,7 @@ def test_the_order_of_the_rules(study: ModuleType) -> None:
         equal(study.read({**row, **change}), verdict)
 
 
-def test_a_track_from_the_shifted_tile_fails_the_rerun_control(study: ModuleType, tmp_path: Path) -> None:
-    held = study.load(HELD / "weights-read-original.npz")
+def test_the_weights_of_the_shifted_tile_fail_the_rerun_control(study: ModuleType) -> None:
     equal(study.weights(HELD / "weights-read-original.npz")["verdict"], "the weights do not")
-    held["fits"][0, 0, 3, 0, 0] += 0.01
-    np.savez(tmp_path / "moved.npz", allow_pickle=False, **held)
     with pytest.raises(ValueError, match="differs from the halves"):
-        study.weights(tmp_path / "moved.npz")
+        study.weights(HELD / "weights-read.npz")

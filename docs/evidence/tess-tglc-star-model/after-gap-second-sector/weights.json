@@ -57,6 +57,7 @@
   "verdict": "the weights do not"
  },
  "largest_difference_from_halves": 8.903e-06,
+ "largest_part_of_a_variance": 2.328e-07,
  "time": {
   "bins": [
    0,
