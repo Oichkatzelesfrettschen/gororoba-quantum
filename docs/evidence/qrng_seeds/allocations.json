@@ -2033,6 +2033,13 @@
    "index": 4
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/ztf_linked_pair.py",
+   "name": "BODY_SEED",
+   "value": 43638,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 7
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
    "name": "NOISE_SEED",
    "value": 47287,
@@ -5335,6 +5342,20 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
    "index": 4,
    "reason": "planted bodies between the trial distances in ZTF images at the place of the sector 59 peak"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-ztf-linked-pair-wide.md",
+   "value": 27736,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 5,
+   "reason": "bodies planted along the linked pair in the first run"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-ztf-linked-pair-wide.md",
+   "value": 30502,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 6,
+   "reason": "bodies planted along the linked pair in the second draw"
   },
   {
    "path": "docs/evidence/a5-zero-divisor-cohomology/plane.md",

@@ -40,6 +40,7 @@ repository-relative; a branch name stands for its worktree.
 | [Kernel block citations](kernel-block-citations/record.md) | Lean and Rocq theorems in five rows of the A_5 findings ledger |
 | [Code Review Rules](code-review-rules/record.md) | The section of the guide that the hosted review reads, its baseline and its test |
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
+| [Whole core suite gate](whole-core-suite-gate/record.md) | A leaked address-space cap, nine image tests in their own gate and the whole log of a failing gate |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [TESS detector and sky calibration](tess-detector-controls/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/detector-controls/RESULT.md) | Full-detector ranks, stellar profiles, known movers, orbit transfer, spectral signs and nightly color residuals |
 | [TESS sky anchors](sky-anchors/reconciliation.md) and [measurements](../../evidence/tess-tglc-star-model/sky-anchors/RESULT.md) | Gaia registration, mover ephemerides, orbit arcs, spin ambiguity and later visits |
