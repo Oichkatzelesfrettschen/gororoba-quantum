@@ -36,7 +36,7 @@ share A6 fails ([controls-corrected.json](controls-corrected.json)). [controls.j
 | V5 | 8 of 10 found, where 9 were asked | **no** |
 | V6 | median ratio 1.037 at the planted period, over 0.85 to 1.12 | yes |
 
-The adapter is therefore not accepted as a blind search for an unknown period. At a period given beforehand its amplitude is unbiased in both sets. The cause of the two misses is open.
+The adapter is therefore not accepted as a blind search for an unknown period. At a period given beforehand its amplitude is unbiased in both sets. 
 
 ## What the thresholds do not show
 
@@ -50,21 +50,37 @@ The adapter is therefore not accepted as a blind search for an unknown period. A
   noise draws is 0.99 to 1.03 in every pulsar. An amplitude from this scan holds only at a frequency known beforehand.
 - **A7 is partly built in.** The scan refuses a frequency at which the model leaves under 0.1 percent of the signal, and one year is among them. The
   unmoved statistic at the other frequencies is the independent part.
-- **The model leaves little at 300 days.** 0.09 to 13 percent of the signal's weight remains, so the planted amplitudes are 3 to 36 microseconds.
+- **The model leaves little at 300 days.** 0.07 to 13 percent of the signal's weight remains in the first set, so the planted amplitudes are 3 to 36 microseconds.
 
-## J0509+0856
+## The two pulsars that pass as published
 
-This pulsar passes its threshold as published. The reading is exploratory ([follow_up.py](follow_up.py), [follow-up.json](follow-up.json)) and claims no signal. With
-periods down to 10 days the highest peak is 26.9 at 28.9 days, and 4 of 4,000 noise draws reach it. Three facts speak against a periodic source:
+J0509+0856 passes in the first set and J1022+1001 in the second. Neither is a claim. Exploratory record: [one-day-out.json](one-day-out.json), written by [one_day_out.py](one_day_out.py).
 
-- The pulsar has 40 observing days in 1,301 days, so a period near the monthly spacing has many aliases; peaks at 30.5, 13.7 and 18.2 days follow.
-- The first half of the arrivals gives 30.9 and the second 3.5. A steady sinusoid would show in both.
-- Ten pulsars were searched, so a chance near 0.001 in one is about 0.01 in the set.
+| Pulsar | Highest peak | Threshold | Without one observing day | With the red component of the release's noise chain |
+|---|---|---|---|---|
+| J0509+0856, 40 days | 25.7 at 30.5 d | 15.9 | 13.3 without MJD 57902 | 11.4 |
+| J1022+1001, 55 days | 21.7 at 30.9 d | 17.6 | 15.3 without MJD 57808 | 21.2 |
 
-`hypothesis:` a few early observing days have errors larger than the published noise model states. Check: remove one observing day at a time; a fall of the statistic below 15.9 on
-the removal of one or two days supports it.
+One day carries each peak. For J0509+0856 the noise chain in the release holds a flat red component (log10 amplitude -12.2, slope 0.5) that its parameter file leaves out; with it the peak falls below the threshold.
+A reader found both. The threshold assumes the noise of the parameter file, so a noise chain has to be read beside it. At 1 percent for each pulsar, one pass in ten has a chance of about 10 percent.
+The earlier reading to 10 days is in [follow-up.json](follow-up.json); its shares of the signal left were computed with the faulty form.
+
+## The two misses of V5
+
+Exploratory. Both signals pass the threshold, at the wrong period: J1745+1017 at 226 days (32.6 against 19.7) and J1022+1001 at 196 days (64.8 against 17.6). Their models leave 0.06 and 0.26 percent
+of a 300-day sinusoid. For J1745+1017 the floor refuses every grid period from 262 to 332 days, so the scan cannot answer there. `hypothesis:` the detection survives a small share and the period does not.
+Check: plant at periods over a range of shares and plot the period error against the share.
 
 ## Limits
+
+- No pulsar of the first set has red noise in its parameter file, so that part of the model is untested on it.
+- A4 fits the moved model with the unmoved design matrix, which is the linear case.
+- A7 reads the highest peak alone.
+- "An expected statistic of 60" is the signal part, averaged over phase; noise adds 2.
+- The seeds of the scripts are dated literals and not quantum draws, against the rule of this repository. They stay, since a new seed after the result would be a choice.
+- The statistic is the single-pulsar F-statistic known from pulsar timing arrays; `enterprise_extensions` holds another implementation. It is not installed here.
+- Times are the topocentric days of the arrival files; the difference from barycentric time is under 0.01 day.
+
 
 Ten pulsars with the smallest narrowband files, so the shortest sets of the release; one planted period; the published noise parameters held
 fixed; no correlation between pulsars. The search is no gravitational-wave search.

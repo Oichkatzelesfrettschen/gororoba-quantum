@@ -21,7 +21,7 @@ YEAR = 365.25
 
 @dataclass(frozen=True)
 class Arrivals:
-    """Residuals (s) at barycentric times (d) with white-noise errors, model columns and the noise basis."""
+    """Residuals (s) at topocentric times (d) with white-noise errors, model columns and the noise basis."""
 
     days: np.ndarray
     residual: np.ndarray

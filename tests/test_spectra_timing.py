@@ -8,7 +8,9 @@ import numpy as np
 import pytest
 from gororoba_quantum.spectra import timing
 
-RNG = np.random.default_rng(7)
+DATA_SEED = 5885
+NOISE_SEED = 18213
+RNG = np.random.default_rng(DATA_SEED)
 N = 80
 DAYS = np.sort(RNG.uniform(0, 900, N))
 T = (DAYS - DAYS.mean()) / 900
@@ -75,7 +77,7 @@ def test_kept_is_the_least_share_over_the_phases() -> None:
 
 
 def test_noise_draws_have_the_stated_covariance() -> None:
-    draws = timing.Marginal(DATA).noise(np.random.default_rng(3), 40000)
+    draws = timing.Marginal(DATA).noise(np.random.default_rng(NOISE_SEED), 40000)
     np.testing.assert_allclose(draws.var(axis=1), DATA.sigma**2 + 4e-13, rtol=0.05)
     np.testing.assert_allclose((draws[0] * draws[1]).mean(), 4e-13, rtol=0.1)
 
