@@ -9,6 +9,7 @@ from typing import Any
 from unittest import mock
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "evidence" / "tess-tglc-star-model"))
@@ -211,8 +212,28 @@ class GuardTest(unittest.TestCase):
         draw = "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json"
         self.assertEqual(hw.SEEDS, {"blocks": f"{draw}#5", "noise": f"{draw}#6"})
 
+    @pytest.mark.audit
     def test_retained_records(self) -> None:
         hw.check_cmd()
+
+    def test_retained_counts_follow_from_the_tables(self) -> None:
+        """Every count of the verdict from the tables, and the verdict from the retained intervals; the audit test
+        draws the intervals again."""
+        stored = json.loads((hw.OUT / "verdict.json").read_text())
+        with mock.patch.object(hw, "RESAMPLES", 2):
+            found = hw.verdict_record()
+        for arm in ("star", "gaussian"):
+            for key in ("places", "failed", "measured", "false_passes", "by_flux", "equal_height"):
+                ps.compare(found[arm][key], stored[arm][key], f"{arm} {key}", ps.TABLE_TOLERANCE)
+        ps.compare(found["by_band"], stored["by_band"], "by_band", ps.TABLE_TOLERANCE)
+        ends = [
+            shape["matched"][f"joint_over_{rule}"][1]
+            for shape in stored["star"]["intervals"].values()
+            for rule in ("map_rule", "height")
+        ]
+        self.assertEqual(stored["verdict"], "lower" if max(ends) < 1 else "not shown")
+        for name, record in (("noise", hw.noise_record), ("wider", hw.wider_record)):
+            ps.compare(record(), json.loads((hw.OUT / f"{name}.json").read_text()), name, ps.TABLE_TOLERANCE)
 
 
 if __name__ == "__main__":

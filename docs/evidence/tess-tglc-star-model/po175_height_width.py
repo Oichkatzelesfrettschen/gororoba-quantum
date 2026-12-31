@@ -77,6 +77,8 @@ DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json"
 SEEDS = {"blocks": f"{DRAW}#5", "noise": f"{DRAW}#6"}
 # Most recovery the score may lose at the frozen cutoff.
 RECOVERY_LOSS = 0.05
+# Widths in px added to every planted star by the descriptive record.
+WIDER = (0.0, 0.05, 0.1, 0.2)
 # White noise of unit spread: this flux gives heights like those of the sources on the sky.
 NOISE_MAPS, NOISE_FLUX, NOISE_BLUR = 960, 1.0, 0.80
 # Maxima from this height up enter the pairs of equal height.
@@ -601,6 +603,27 @@ def noise_record() -> dict[str, Any]:
     }
 
 
+def wider_record() -> dict[str, Any]:
+    """False passes at equal recovery were every planted star of the new maps wider by a fixed amount.  Descriptive: it
+    follows the verdict and changes none."""
+    score = json.loads((OUT / "score.json").read_text())
+    held = table(kinds(NEW)["star"])
+    ones, width = np.ones(len(held.bare["height"])), held.planted["width"]
+    passes = {}
+    for added in WIDER:
+        moved = Table(held.bare, {**held.planted, "width": width + added}, held.failed, held.places)
+        found = shares(moved, score["weight"], None, ones)
+        passes[f"{added:.2f}"] = {rule: round(share[0] * len(ones)) for rule, share in found.items()}
+    height = held.planted["height"]
+    like = held.found() & (height >= 3.2) & (height <= 3.8)
+    return {
+        "false_passes_by_added_px": passes,
+        "weight_fitted_on_the_new_maps": width_weight(held),
+        "stars_of_height_3.2_to_3.8": int(like.sum()),
+        "share_of_these_at_least_1.05_px_wide": float((width[like] >= 1.05).mean()),
+    }
+
+
 def star_model(radius: np.ndarray) -> np.ndarray:
     """The planted star's share of light per px^2 at a distance from its center."""
     parts = ((STAR_SHARE, STAR_CORE), (1 - STAR_SHARE, STAR_WING))
@@ -644,7 +667,8 @@ def stars_cmd(directory: Path) -> None:
 
 def check_cmd() -> None:
     done = []
-    for name, record in (("score", fit_record), ("verdict", verdict_record), ("noise", noise_record)):
+    records = {"score": fit_record, "verdict": verdict_record, "noise": noise_record, "wider": wider_record}
+    for name, record in records.items():
         if (OUT / f"{name}.json").exists():
             stored = json.loads((OUT / f"{name}.json").read_text())
             ps.compare(mn.finite(record()), stored, name, ps.TABLE_TOLERANCE)
@@ -654,7 +678,9 @@ def check_cmd() -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "stars", "check"))
+    parser.add_argument(
+        "command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "stars", "wider", "check")
+    )
     parser.add_argument("--calib", type=Path)
     parser.add_argument("--strip", type=Path)
     parser.add_argument("--band", choices=tuple(BANDS))
@@ -667,6 +693,9 @@ def main(argv: list[str] | None = None) -> None:
         stars_cmd(args.strip)
     elif args.command == "noise":
         noise_cmd(args.calib)
+    elif args.command == "wider":
+        ps.write_json(OUT / "wider.json", wider_record())
+        print((OUT / "wider.json").read_text())
     elif args.command == "fit":
         refuse_once_open("the score and its cutoffs")
         ps.write_json(OUT / "score.json", fit_record())
