@@ -1,0 +1,12 @@
+true place in sector 19 of a known body, chi-square of the motion in sector 45; in the set under 4
+  84922 (2003 VS2): 0.55; errors of motion, arcsec a day: east19 +0.91, north19 +0.20, east45 +0.03, north45 +0.85; with its own peak 0.76 here and 0.74 by the linker
+  19521 Chaos (1998 WH24): 0.42; errors of motion, arcsec a day: east19 -0.01, north19 -1.11, east45 -0.78, north45 +0.87; with its own peak 1.55 here and 1.53 by the linker
+  470443 (2007 XV50): 0.04; errors of motion, arcsec a day: east19 +0.59, north19 -0.39, east45 -0.86, north45 +0.38; with its own peak 0.17 here and 0.17 by the linker
+  757460 (2003 UP292): 0.13; errors of motion, arcsec a day: east19 -0.53, north19 -2.80, east45 +1.31, north45 -0.69; with its own peak 7.61 here and 7.59 by the linker
+planted errors on test bodies: 836 of 836 true places in the set, 1.000
+the peak (323, 169), score 7.43: orbits from 63.2 to 85.7 au
+  ccd3: 0.000 of the orbits lie on it, the set covers 0.000 of it; links 0 forward, best - at (-), and 0 reversed, best -
+  ccd4: 0.963 of the orbits lie on it, the set covers 0.006 of it; links 1 forward, best 5.3526 at (122,958), and 2 reversed, best 5.0023
+  117 of 200 reversed peaks of sector 45 have half as many of their orbits there or more
+  best forward link 5.35: as high for 0.093 of them, the lead counted
+  best reverse link 5.00: as high for 0.390 of them, the lead counted

@@ -136,7 +136,7 @@ ROW = {
 @pytest.fixture
 def tree(tmp_path, monkeypatch):
     (tmp_path / "a.py").write_text("SEED = 100\nROUNDS = 2\ndef f(i, j):\n    return Random(SEED + 10 * i + j)\n")
-    rows = [{"at": 5, "seed": 105}, {"at": 8, "seed": 108}, {"at": 5, "seed": 115}]
+    rows = [{"at": at, "seed": value} for at, value in zip((5, 8, 5), ROW["values"], strict=False)]
     (tmp_path / "r.json.gz").write_bytes(gzip.compress(json.dumps({"rows": rows}).encode()))
     monkeypatch.setattr(seed_sums.provenance, "ROOT", tmp_path)
     return tmp_path

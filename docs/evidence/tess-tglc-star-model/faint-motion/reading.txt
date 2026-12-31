@@ -1,0 +1,63 @@
+bodies at rest on the centers of pixels
+sector 19: 405 bodies found of 512
+  score 5 to 5.5: 55 bodies, rms east 12.83 north 1.12 both 9.11, median of the larger 0.85, 0.073 off by 2.8 or more
+  score 5.5 to 6.5: 128 bodies, rms east 0.70 north 0.92 both 0.82, median of the larger 0.79, 0.008 off by 2.8 or more
+  score 6.5 to 7.5: 106 bodies, rms east 0.63 north 0.65 both 0.64, median of the larger 0.65, 0.000 off by 2.8 or more
+  score 7.5 to 9: 91 bodies, rms east 0.47 north 0.66 both 0.57, median of the larger 0.56, 0.000 off by 2.8 or more
+  score 9 to 20: 25 bodies, rms east 0.50 north 0.46 both 0.48, median of the larger 0.44, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.77 of 60 at 28 au, 0.74 of 174 beyond
+sector 45: 473 bodies found of 512
+  score 5 to 5.5: 30 bodies, rms east 2.08 north 1.89 both 1.99, median of the larger 0.94, 0.133 off by 2.8 or more
+  score 5.5 to 6.5: 91 bodies, rms east 0.94 north 1.01 both 0.98, median of the larger 0.82, 0.011 off by 2.8 or more
+  score 6.5 to 7.5: 125 bodies, rms east 0.77 north 0.76 both 0.77, median of the larger 0.82, 0.000 off by 2.8 or more
+  score 7.5 to 9: 168 bodies, rms east 0.65 north 0.64 both 0.65, median of the larger 0.68, 0.000 off by 2.8 or more
+  score 9 to 20: 59 bodies, rms east 0.57 north 0.65 both 0.61, median of the larger 0.60, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.81 of 61 at 28 au, 0.88 of 155 beyond
+both sectors: 878 bodies found of 1024
+  score 5 to 5.5: 85 bodies, rms east 10.39 north 1.44 both 7.42, median of the larger 0.86, 0.094 off by 2.8 or more
+  score 5.5 to 6.5: 219 bodies, rms east 0.81 north 0.96 both 0.89, median of the larger 0.80, 0.009 off by 2.8 or more
+  score 6.5 to 7.5: 231 bodies, rms east 0.71 north 0.71 both 0.71, median of the larger 0.78, 0.000 off by 2.8 or more
+  score 7.5 to 9: 259 bodies, rms east 0.59 north 0.65 both 0.62, median of the larger 0.66, 0.000 off by 2.8 or more
+  score 9 to 20: 84 bodies, rms east 0.55 north 0.60 both 0.57, median of the larger 0.59, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.79 of 121 at 28 au, 0.81 of 329 beyond
+losses of squared score at the true motions of two bodies planted at rest
+  as large as that of 757460 (2003 UP292), 6.44: from 0.4056 to 0.4163
+  as large as that of 84922 (2003 VS2), 0.33: from 0.9993 to 1.0000
+  as large as that of 19521 Chaos (1998 WH24), 9.86: from 0.1148 to 0.1257
+  as large as that of pair, 17.32: from 0.0014 to 0.0124
+bodies between pixels and at orbital speed
+sector 19: 393 bodies found of 512
+  score 5 to 5.5: 70 bodies, rms east 8.80 north 1.70 both 6.34, median of the larger 0.90, 0.114 off by 2.8 or more
+  score 5.5 to 6.5: 137 bodies, rms east 0.73 north 0.94 both 0.84, median of the larger 0.85, 0.007 off by 2.8 or more
+  score 6.5 to 7.5: 104 bodies, rms east 0.64 north 0.82 both 0.73, median of the larger 0.81, 0.000 off by 2.8 or more
+  score 7.5 to 9: 73 bodies, rms east 0.65 north 0.81 both 0.73, median of the larger 0.81, 0.000 off by 2.8 or more
+  score 9 to 20: 9 bodies, rms east 0.38 north 0.58 both 0.49, median of the larger 0.59, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.78 of 58 at 28 au, 0.80 of 183 beyond
+sector 45: 456 bodies found of 512
+  score 5 to 5.5: 36 bodies, rms east 2.76 north 1.95 both 2.39, median of the larger 1.00, 0.111 off by 2.8 or more
+  score 5.5 to 6.5: 107 bodies, rms east 1.14 north 1.43 both 1.30, median of the larger 0.95, 0.065 off by 2.8 or more
+  score 6.5 to 7.5: 146 bodies, rms east 0.72 north 0.79 both 0.76, median of the larger 0.83, 0.000 off by 2.8 or more
+  score 7.5 to 9: 132 bodies, rms east 0.65 north 0.74 both 0.70, median of the larger 0.78, 0.000 off by 2.8 or more
+  score 9 to 20: 35 bodies, rms east 0.68 north 0.70 both 0.69, median of the larger 0.77, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.88 of 75 at 28 au, 1.07 of 178 beyond
+both sectors: 849 bodies found of 1024
+  score 5 to 5.5: 106 bodies, rms east 7.33 north 1.79 both 5.33, median of the larger 0.94, 0.113 off by 2.8 or more
+  score 5.5 to 6.5: 244 bodies, rms east 0.93 north 1.18 both 1.06, median of the larger 0.89, 0.033 off by 2.8 or more
+  score 6.5 to 7.5: 250 bodies, rms east 0.69 north 0.80 both 0.75, median of the larger 0.82, 0.000 off by 2.8 or more
+  score 7.5 to 9: 205 bodies, rms east 0.65 north 0.76 both 0.71, median of the larger 0.79, 0.000 off by 2.8 or more
+  score 9 to 20: 44 bodies, rms east 0.63 north 0.67 both 0.65, median of the larger 0.74, 0.000 off by 2.8 or more
+  score 5.5 to 7.5: rms 0.84 of 133 at 28 au, 0.94 of 361 beyond
+least chi-square of the planted pairs at 1.05 arcsec a day over the orbits of a real pair
+  757460 (2003 UP292): median 1.19, 0.1578 would be refused, 0.0701 at 7.59 or more
+    its own errors give 7.59, the linker 7.59; refused by the errors of sector 19 alone 0.0292, of sector 45 alone 0.0979
+  pair: median 1.29, 0.1704 would be refused, 0.0847 at 7.59 or more
+losses at the best orbit through both places, for pairs of planted bodies and for each real pair; 1 with a peak beyond the surface, whose pairs count from none to all
+  757460 (2003 UP292): 6.44; planted median 3.83, 0.95 under 11.18, as large for 0.2132 to 0.2202 of 19591
+  84922 (2003 VS2): 0.33; planted median 3.83, 0.95 under 11.30, as large for 0.9846 to 0.9916 of 19591
+  19521 Chaos (1998 WH24): 9.86; planted median 3.83, 0.95 under 11.33, as large for 0.0632 to 0.0702 of 19591
+  pair: 17.32; planted median 4.06, 0.95 under 11.64, as large for 0.0089 to 0.0159 of 19591
+bodies of each planted brightness within 0.4 of 7.43 in sector 45, and over 5.35 in sector 19
+  0.55: 0.06 and 0.37
+  0.65: 0.23 and 0.69
+  0.75: 0.26 and 0.76
+  0.9: 0.25 and 0.94
