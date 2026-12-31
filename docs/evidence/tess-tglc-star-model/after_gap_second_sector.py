@@ -18,6 +18,11 @@ A folder holds SECTOR/ and cones/ in the layout of tno2_forced_recovery.py.
   parked FOLDER SECTOR PATH.npz NPZ
                                fits of the 84 offset tracks parked at the detector places of sector 59
   verdict READ59 READ2 FAR59 FAR2 [--tracks READ2.npz FAR2.npz] [--out JSON | --check JSON]
+  explore READ59 READ2 FAR59 FAR2 [--out JSON | --check JSON]
+                               exploratory, written after the verdict: the width of the returning part beside patterns
+                               of known width, and its size by star light
+  weights READ.npz [--out JSON | --check JSON]
+                               the equal-weight rule of the first study on the read square, after its rerun control
   --self-test
 """
 
@@ -25,6 +30,7 @@ from __future__ import annotations
 
 import json
 import sys
+import warnings
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -213,6 +219,105 @@ def verdict(paths: list[Path], tracks: list[Path]) -> dict[str, Any]:
     return record
 
 
+RINGS = {
+    "0": ((0, 0),),
+    "1": ((0, 1), (0, -1), (1, 0), (-1, 0)),
+    "2": ((0, 2), (0, -2), (2, 0), (-2, 0)),
+    "3": ((0, 3), (0, -3), (3, 0), (-3, 0)),
+}
+WIDTHS = (0.0, 0.5, 1.0, 2.0)
+
+
+def rings(a: np.ndarray, b: np.ndarray) -> list[float | None]:
+    """Mean correlation of two maps at each distance of RINGS, over that at zero shift."""
+    found = [np.mean([shifted(lag, a, b) for lag in lags]) for lags in RINGS.values()]
+    return [fh.number(float(v / found[0])) for v in found]
+
+
+def ring_errors(a: np.ndarray, b: np.ndarray, side: int = 35) -> list[float | None]:
+    """Jackknife errors of rings over square blocks, wider than a patch and the largest distance together."""
+    left_out = []
+    for top in range(0, SIZE, side):
+        for left in range(0, SIZE, side):
+            part = a.copy()
+            part[top : top + side, left : left + side] = np.nan
+            if np.isfinite(part).sum() < np.isfinite(a).sum():
+                left_out.append([np.nan if v is None else v for v in rings(part, b)])
+    held = np.array(left_out)
+    n = len(held)
+    return [fh.number(float(v)) for v in np.sqrt((n - 1) / n * ((held - held.mean(axis=0)) ** 2).sum(axis=0))]
+
+
+def without_lines(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The values less their row medians and then their column medians, and those column medians."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        left = values - np.nanmedian(values, axis=1, keepdims=True)
+        columns = np.nanmedian(left, axis=0)
+    return left - columns, columns
+
+
+def by_light(a: np.ndarray, b: np.ndarray, lights: list[np.ndarray]) -> list[float]:
+    """Correlation in the quarters of the places by the larger of their two ranks in star model light."""
+    keep = np.isfinite(a) & np.isfinite(b)
+    rank = np.max([rankdata(light[keep]) for light in lights], axis=0)
+    edge = np.quantile(rank, np.linspace(0, 1, 5))
+    parts = [(rank >= low) & (rank <= high) for low, high in zip(edge[:-1], edge[1:], strict=True)]
+    return [float(np.corrcoef(rankdata(a[keep][p]), rankdata(b[keep][p]))[0, 1]) for p in parts]
+
+
+def explore(paths: list[Path]) -> dict[str, Any]:
+    from scipy.ndimage import gaussian_filter
+
+    record: dict[str, Any] = {"distances": list(RINGS)}
+    held = parallel.ordered_map(load, paths, min_items=8)
+    y, x = np.indices((SIZE, SIZE), dtype=float)
+    for k, name in enumerate(SQUARES):
+        pair = held[2 * k : 2 * k + 2]
+        clear = far_from_straps(SQUARES[name][0])
+
+        def through(patterns: list[np.ndarray], pair: Any = pair, clear: np.ndarray = clear) -> list[np.ndarray]:
+            out = [matched(p, d["kernel"]) for p, d in zip(patterns, pair, strict=True)]
+            for m in out:
+                m[:, ~clear] = np.nan
+            return out
+
+        lights = [fftconvolve(np.nan_to_num(d["model"]), np.ones((11, 11)), mode="same") for d in pair]
+        known = {f"{w}": gaussian_filter(waves(x, y, 1), w) if w else waves(x, y, 1) for w in WIDTHS}
+        row: dict[str, Any] = {"width_of_known_patterns": {w: rings(*through([p, p])) for w, p in known.items()}}
+        for s, split in enumerate(fh.SPLITS):
+            slope = [d["slopes"][s].mean(axis=0) for d in pair]
+            a, b = through(slope)
+            dark = np.logical_and.reduce([d["model"] < np.nanmedian(d["model"]) for d in pair]) & clear[None, :]
+            dark &= np.isfinite(slope[0]) & np.isfinite(slope[1])
+            pixels, columns = zip(*(without_lines(np.where(dark, v, np.nan)) for v in slope), strict=True)
+            row[split] = {
+                "width": rings(a, b),
+                "width_error": ring_errors(a, b),
+                "correlation_by_star_light": [fh.number(v) for v in by_light(a, b, lights)],
+                "dark_pixels": int(dark.sum()),
+                "dark_pixel_correlation": fh.number(correlation(*pixels)),
+                "dark_pixel_scatter": [fh.number(float(fh.spread(v[dark]))) for v in pixels],
+                "dark_column_correlation": fh.number(correlation(*columns)),
+                "dark_column_scatter": [fh.number(float(fh.spread(v[np.isfinite(v)]))) for v in columns],
+            }
+        record[name] = row
+    return record
+
+
+def weights(path: Path) -> dict[str, Any]:
+    """The rule of after_gap_frame_halves.py weigh for one field: the GLS amplitudes must first equal the retained."""
+    fits = load(path)["fits"]
+    old = load(HERE / "after-gap-frame-halves" / "halves-read.npz")["fits"]
+    retained = old[:, :, :, fh.READS.index("path"), : len(fh.WINDOW)]
+    require(np.array_equal(np.isfinite(fits[..., :2]), np.isfinite(retained)), "the rerun misses other fits")
+    largest = float(np.nanmax(np.abs(fits[..., :2] - retained)))
+    require(largest <= 1e-6 * float(np.nanstd(retained[..., 0])), f"the rerun differs from the halves by {largest}")
+    record: dict[str, Any] = {split: fh.weight_split(fits[s]) for s, split in enumerate(fh.SPLITS)}
+    found = {record[split]["verdict"] for split in fh.SPLITS}
+    return {**record, "largest_difference_from_halves": fh.number(largest), "verdict": "; ".join(sorted(found))}
+
+
 def place(folder: Path, sector: int, name: str) -> None:
     import remote_field_photometry as rfp
     import tess_ffi_strips as strips
@@ -395,6 +500,13 @@ def self_test() -> None:
     flat[10:21, 10:21] = 4.0 * kernel
     require(abs(matched(flat, kernel)[15, 15] - 4.0) < 1e-9, "the filter misses a source")
     require(abs(matched(2.0 + 0.5 * x - 0.2 * y, kernel)[15, 15]) < 1e-9, "the filter sees a plane")
+    # A pattern of single pixels keeps under half of its correlation one pixel away; a smooth one keeps most of it.
+    from scipy.ndimage import gaussian_filter
+
+    rows, columns = np.indices((SIZE, SIZE), dtype=float)
+    white = waves(columns, rows, 1)
+    fine, smooth = (rings(m, m)[1] for m in (matched(white, kernel), matched(gaussian_filter(white, 1.0), kernel)))
+    require(fine is not None and smooth is not None and fine < 0.75 < smooth, f"the widths {fine} and {smooth}")
     noisy = dict(half_correlation=[0.9, 0.1], shared_fraction=0.9, sigma=9.0, peak=[0, 0], shared_fraction_error=0.1)
     require(read(noisy) == "no power", "a map without its own pattern decides")
     t = np.r_[np.arange(60) * 0.125, 10 + np.arange(80) * 0.125]
@@ -418,9 +530,14 @@ def main() -> None:
         track(Path(rest[0]), rest[1], Path(rest[2]))
     elif command == "parked":
         parked(Path(rest[0]), int(rest[1]), Path(rest[2]), Path(rest[3]))
-    elif command == "verdict":
+    elif command in ("verdict", "explore", "weights"):
         tracks = [Path(p) for p in rest[5:7]] if rest[4:5] == ["--tracks"] else []
-        text = json.dumps(verdict([Path(p) for p in rest[:4]], tracks), indent=1, sort_keys=True) + "\n"
+        maps_of = [Path(p) for p in rest[:4]]
+        if command == "weights":
+            found = weights(maps_of[0])
+        else:
+            found = verdict(maps_of, tracks) if command == "verdict" else explore(maps_of)
+        text = json.dumps(found, indent=1, sort_keys=True) + "\n"
         if "--out" in rest:
             Path(rest[rest.index("--out") + 1]).write_text(text)
         elif "--check" in rest:

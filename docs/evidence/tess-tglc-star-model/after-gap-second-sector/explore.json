@@ -1,0 +1,188 @@
+{
+ "distances": [
+  "0",
+  "1",
+  "2",
+  "3"
+ ],
+ "far": {
+  "interleaved": {
+   "correlation_by_star_light": [
+    0.6392,
+    0.5359,
+    0.3336,
+    0.06473
+   ],
+   "dark_column_correlation": 0.1756,
+   "dark_column_scatter": [
+    0.00222,
+    0.0033
+   ],
+   "dark_pixel_correlation": 0.4728,
+   "dark_pixel_scatter": [
+    0.002312,
+    0.002695
+   ],
+   "dark_pixels": 3483,
+   "width": [
+    1.0,
+    0.4639,
+    0.07149,
+    -0.01726
+   ],
+   "width_error": [
+    0.0,
+    0.02514,
+    0.03164,
+    0.02807
+   ]
+  },
+  "time": {
+   "correlation_by_star_light": [
+    0.6395,
+    0.5363,
+    0.3337,
+    0.06475
+   ],
+   "dark_column_correlation": 0.1725,
+   "dark_column_scatter": [
+    0.002237,
+    0.003291
+   ],
+   "dark_pixel_correlation": 0.4724,
+   "dark_pixel_scatter": [
+    0.002315,
+    0.002697
+   ],
+   "dark_pixels": 3483,
+   "width": [
+    1.0,
+    0.4639,
+    0.07147,
+    -0.01733
+   ],
+   "width_error": [
+    0.0,
+    0.02506,
+    0.03158,
+    0.02804
+   ]
+  },
+  "width_of_known_patterns": {
+   "0.0": [
+    1.0,
+    0.4175,
+    0.07506,
+    -0.03467
+   ],
+   "0.5": [
+    1.0,
+    0.5793,
+    0.1551,
+    -0.03317
+   ],
+   "1.0": [
+    1.0,
+    0.8012,
+    0.394,
+    0.05402
+   ],
+   "2.0": [
+    1.0,
+    0.898,
+    0.643,
+    0.3386
+   ]
+  }
+ },
+ "read": {
+  "interleaved": {
+   "correlation_by_star_light": [
+    0.435,
+    0.2821,
+    0.1595,
+    0.07361
+   ],
+   "dark_column_correlation": 0.9166,
+   "dark_column_scatter": [
+    0.001676,
+    0.002215
+   ],
+   "dark_pixel_correlation": 0.778,
+   "dark_pixel_scatter": [
+    0.003154,
+    0.003234
+   ],
+   "dark_pixels": 4224,
+   "width": [
+    1.0,
+    0.4353,
+    0.0403,
+    -0.08203
+   ],
+   "width_error": [
+    0.0,
+    0.03037,
+    0.0429,
+    0.04498
+   ]
+  },
+  "time": {
+   "correlation_by_star_light": [
+    0.4355,
+    0.2825,
+    0.1596,
+    0.07378
+   ],
+   "dark_column_correlation": 0.9156,
+   "dark_column_scatter": [
+    0.001671,
+    0.002223
+   ],
+   "dark_pixel_correlation": 0.7782,
+   "dark_pixel_scatter": [
+    0.003156,
+    0.003233
+   ],
+   "dark_pixels": 4224,
+   "width": [
+    1.0,
+    0.4354,
+    0.04047,
+    -0.08181
+   ],
+   "width_error": [
+    0.0,
+    0.03034,
+    0.04282,
+    0.04488
+   ]
+  },
+  "width_of_known_patterns": {
+   "0.0": [
+    1.0,
+    0.3811,
+    0.0639,
+    -0.03611
+   ],
+   "0.5": [
+    1.0,
+    0.5558,
+    0.1402,
+    -0.03883
+   ],
+   "1.0": [
+    1.0,
+    0.795,
+    0.3803,
+    0.03981
+   ],
+   "2.0": [
+    1.0,
+    0.8955,
+    0.6352,
+    0.3264
+   ]
+  }
+ }
+}
