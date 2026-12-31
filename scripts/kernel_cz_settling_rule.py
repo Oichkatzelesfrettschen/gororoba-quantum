@@ -25,12 +25,14 @@ The phase, with S the sum of D over both states:
 
 The gate:
 
-  phase moves   |D| reaches LEAST somewhere: G holds turns of the waits too, and no part is named;
+  phase moves   |D| reaches LEAST somewhere: G holds much of the turns of the waits, and no part is named;
   nothing added |G(310)| is under COUNTS in both states;
   uneven        no law b + g (1 - exp(-R/t)), b and g for each state and one t, meets the twelve turns: chi squared
                 above MOST_CHI2 with 7 degrees of freedom;
   back by R     R is the first rest of the sweep that is no shorter than t80, the rest at which the fitted law
-                reaches SHARE of its value at 310 dt. t80 and its range at one standard error are reported.
+                reaches SHARE of its value at 310 dt. The fit runs twice: on T as read, right if the axis of the
+                pulses makes D, and on T less what the waits add if the frequency makes it, 6/14 of the change of D
+                up to R. Where the two name different rests, the verdict holds both.
 
 The question of the case is the phase at 151 and the gate at 109. The other verdicts are reported.
 
@@ -126,12 +128,24 @@ def turns_of(counts: dict[str, Array], bit: int) -> tuple[Turns, float]:
     return out, least
 
 
-def recovery(states: list[dict[str, Any]]) -> dict[str, float]:
+def by_waits(phase: dict[int, float], rest: int) -> float:
+    """Turn that six waits of rest dt make if D is all of the frequency; a pulse reads the phase at its middle."""
+    if not rest:
+        return 0.0
+    places = [start + family.SX_DT / 2 for start in family.STARTS]
+    curve = [*(phase[start] for start in family.STARTS), 0.0]
+    there = float(np.interp(rest, [*places, family.LONG - family.SX_DT / 2], curve))
+    return (family.MANY - 1) / (2 * family.MANY) * (there - phase[0])
+
+
+def recovery(states: list[dict[str, Any]], less_waits: bool) -> dict[str, float]:
     """The rest that brings SHARE of the change of the gate at 310 dt, from one law through the turns of both states."""
     rests = np.array(family.RESTS, dtype=float)
     misses = np.zeros(len(TIMES))
     for found in states:
         turns, errors = (np.array([found["plain"][r][n] for r in family.RESTS]) for n in (0, 1))
+        if less_waits:
+            turns = turns - [by_waits(found["phase"], r) for r in family.RESTS]
         for n, time in enumerate(TIMES):
             model = np.stack([np.ones(len(rests)), 1 - np.exp(-rests / time)], axis=1) / errors[:, None]
             best, *_ = np.linalg.lstsq(model, turns / errors, rcond=None)
@@ -200,7 +214,11 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
         "assignment_moved": float(np.max(np.ptp(right, axis=0))),
         "least_kept": least_kept(counts),
-        "recovery": recovery(list(states.values())) if all(states.values()) else None,
+        "recovery": {
+            name: recovery(list(states.values()), less) for name, less in (("as read", False), ("less waits", True))
+        }
+        if all(states.values())
+        else None,
         "neighbor_in": states,
     }
 
@@ -244,10 +262,11 @@ def gate_of(found: dict[str, Any]) -> str:
         return "phase moves"
     if max(abs(s["gate"][family.LONG]) for s in states) < COUNTS:
         return "nothing added"
-    back = recovery(states)
-    if back["chi2"] > MOST_CHI2:
+    both = [recovery(states, less_waits) for less_waits in (False, True)]
+    if min(back["chi2"] for back in both) > MOST_CHI2:
         return "uneven"
-    return f"back by {next(r for r in family.RESTS[1:] if r >= min(back['t80_dt'], family.LONG))}"
+    named = {next(r for r in family.RESTS[1:] if r >= min(back["t80_dt"], family.LONG)) for back in both}
+    return f"back by {' or '.join(map(str, sorted(named)))}"
 
 
 def verdicts(found: dict[str, Any]) -> dict[str, str]:
@@ -284,8 +303,8 @@ class Law(NamedTuple):
     """What a cz does to the center with the neighbor in one state."""
 
     first: float = 0.13  # rad of a gate that stands alone
-    lost: float = 0.0  # rad that a gate loses when it follows another at once
-    regain: float = 30.0  # dt in which the loss is made good, by 1/e
+    losses: tuple[tuple[float, float], ...] = ()  # rad that a gate loses at once behind another, and dt by 1/e
+    step: float = 0.0  # dt; if set, the losses last whole up to this rest and are gone from there on
     fades: tuple[tuple[float, float], ...] = ()  # rad in all and dt, by 1/e, of each shift behind a gate
     axis: float = 0.0  # rad by which the axis of a pulse is off that starts as the gate ends
     outlasts: float = 0.0  # dt in which that fades with the start of the pulse, by 1/e; 0 for only at once
@@ -300,6 +319,13 @@ class Fault(NamedTuple):
     over: float = 0.0  # share by which a pulse on the center turns too far
     stays: float = 250.0  # us in which the neighbor leaves 1, by 1/e
     scale: float = 1.0  # of the planted angle
+
+
+def lost(law: Law, rest: int) -> float:
+    """What a gate lacks after a rest."""
+    if law.step:
+        return sum(size for size, _ in law.losses) if rest < law.step else 0.0
+    return sum(size * math.exp(-rest / time) for size, time in law.losses)
 
 
 def center(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: float) -> before.Vector:
@@ -332,7 +358,7 @@ def center(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: f
     starts = family.starts_of(kind.removeprefix(family.STILL))
     for n in range(family.MANY):
         if repeats:
-            turn = law.first - (law.lost * math.exp(-rest / law.regain) if n else 0.0) + offset * before.GATE
+            turn = law.first - (lost(law, rest) if n else 0.0) + offset * before.GATE
             v = before.about_z(before.about(v, *law.tilt, turn), math.pi * bit)
         now, till = 0, rest if n < family.MANY - 1 else family.LONG
         for start, sign in zip(starts or (), (1, -1), strict=False):
@@ -395,7 +421,26 @@ FADED_5 = (
 
 
 def regained(time: float, sizes: tuple[float, float] = GATES) -> tuple[Law, Law]:
-    return Law(0.03, sizes[0], time), Law(0.01, sizes[1], time)
+    return Law(0.03, ((sizes[0], time),)), Law(0.01, ((sizes[1], time),))
+
+
+def shaped(*parts: tuple[float, float], step: float = 0.0) -> tuple[Law, Law]:
+    """The sizes read at 109, in parts of a share and a time."""
+    one, two = (Law(0.03, tuple((share * size, time) for share, time in parts), step) for size in GATES)
+    return one, two
+
+
+def with_waits(laws: tuple[Law, Law], turn: float, time: float) -> tuple[Law, Law]:
+    """The same with waits of turn rad in all behind seven gates."""
+    one, two = (law._replace(fades=((turn / 7, time),)) for law in laws)
+    return one, two
+
+
+def named(*rests: int) -> set[str]:
+    """Every verdict that names one of the rests, alone or beside its neighbor in the sweep."""
+    sweep = family.RESTS[1:]
+    pairs = {f"back by {a} or {b}" for a in sweep for b in sweep if a < b and {a, b} & set(rests)}
+    return {f"back by {r}" for r in rests} | pairs
 
 
 Right = tuple[set[str], set[str]]
@@ -422,22 +467,31 @@ CASES: dict[str, tuple[Fault, Right]] = {
     "nothing": (Fault(), ({"flat"}, {"nothing added"})),
     "nothing, 20 kHz": (Fault(offset=20 * KHZ), ({"flat"}, {"nothing added"})),
     **{
-        f"109 as read, regained in {time} dt": (Fault(regained(time)), ({"flat"}, right))
-        for time, right in (
-            (2, {"back by 8"}),
-            (8, {"back by 17"}),
-            (16, {"back by 34"}),
-            (35, {"back by 70"}),
-            (150, {"back by 310"}),
-        )
+        f"109 as read, regained in {time} dt": (Fault(regained(time)), ({"flat"}, named(right)))
+        for time, right in ((2, 8), (8, 17), (16, 34), (35, 70), (150, 310))
     },
     "109, regained in 8 dt, waits of -0.034 in all": (
-        Fault((regained(8)[0]._replace(fades=((-0.034 / 7, 30),)), regained(8)[1]._replace(fades=((-0.034 / 7, 30),)))),
-        ({"flat"}, {"back by 17"}),
+        Fault(with_waits(regained(8), -0.034, 30)),
+        ({"flat"}, named(17)),
     ),
-    "109, regained in 8 dt, 5 kHz of drift": (Fault(regained(8), drift=5 * KHZ), ({"flat"}, {"back by 17"})),
+    "109, regained in 8 dt, waits of 0.08 in all": (Fault(with_waits(regained(8), 0.08, 40)), ({"flat"}, named(17))),
+    "109, regained in 8 dt, waits of -0.08 in all": (Fault(with_waits(regained(8), -0.08, 40)), ({"flat"}, named(17))),
+    "waits of 0.08 in all, no change of the gate": (
+        Fault(with_waits((Law(), Law()), 0.08, 40)),
+        ({"flat"}, {"nothing added"}),
+    ),
+    "109, back in one step at 12 dt": (Fault(shaped((1, 1), step=12)), ({"flat"}, named(17))),
+    "109, half back in 4 dt, half in 100 dt": (
+        Fault(shaped((0.5, 4), (0.5, 100))),
+        ({"flat"}, named(310) | {"uneven"}),
+    ),
+    "109, back in 5 dt, then 0.3 too far, gone in 40 dt": (
+        Fault(shaped((1.3, 5), (-0.3, 40))),
+        ({"flat"}, named(8, 17) | {"uneven"}),
+    ),
+    "109, regained in 8 dt, 5 kHz of drift": (Fault(regained(8), drift=5 * KHZ), ({"flat"}, named(17))),
     "30 kHz of drift": (Fault(drift=30 * KHZ), ({"flat", "drifts"}, {"nothing added", "drifts"})),
-    "109, regained in 8 dt, pulses 2 percent too far": (Fault(regained(8), over=0.02), ({"flat"}, {"back by 17"})),
+    "109, regained in 8 dt, pulses 2 percent too far": (Fault(regained(8), over=0.02), ({"flat"}, named(17))),
     "a tilt of 0.24 rad at 6 kHz": (
         Fault((Law(tilt=(0.24, 0.0)), Law(tilt=(0.24, 0.0))), offset=6 * KHZ),
         ({"tips", "flat"}, {"tips", "nothing added"}),
@@ -448,11 +502,31 @@ CASES: dict[str, tuple[Fault, Right]] = {
 LAYOUT = [151, 150, 152, 138, 149, 153]
 
 
-def trials(item: tuple[Fault, int, int]) -> list[tuple[str, str]]:
+def numbers(found: dict[str, Any]) -> dict[str, float]:
+    """The readings whose scatter the bounds of the rule are held against, with the neighbor in 0."""
+    one, two = found["neighbor_in"].values()
+    if not (one and two and one["moved"]):
+        return {}
+    curve = one["phase"]
+    return {
+        "D(0)": curve[0],
+        "D(2)": curve[2],
+        "G(310)": one["gate"][family.LONG],
+        "misfit": one["misfit"],
+        "S(2) - S(0)": sum(s["phase"][2] - s["phase"][0] for s in (one, two)),
+        "D(0) moved": one["moved"]["D(0) 01"],
+        "G(310) moved": one["moved"]["G(310) 01"],
+        "along z": one["along_z"]["flip0 310"],
+        "t80 as read": found["recovery"]["as read"]["t80_dt"],
+        "t80 less waits": found["recovery"]["less waits"]["t80_dt"],
+    }
+
+
+def trials(item: tuple[Fault, int, int]) -> list[tuple[str, str, dict[str, float]]]:
     fault, seed, count = item
     draws, laws = np.random.default_rng(seed), laws_of(fault)
-    found = [verdicts(site(drawn(laws, draws), LAYOUT)) for _ in range(count)]
-    return [(v["phase"], v["gate"]) for v in found]
+    found = [site(drawn(laws, draws), LAYOUT) for _ in range(count)]
+    return [(verdicts(f)["phase"], verdicts(f)["gate"], numbers(f)) for f in found]
 
 
 def drawn(laws: dict[str, Array], draws: np.random.Generator) -> dict[str, Array]:
@@ -472,13 +546,15 @@ def simulate(count: int = TRIALS) -> dict[str, Any]:
     out = {}
     for label, read in zip(CASES, parallel.ordered_map(trials, items, min_items=1), strict=True):
         out[label] = {"expected": expected(CASES[label][0])}
+        seen = [r[2] for r in read if r[2]]
+        out[label]["scatter"] = {k: round(float(np.std([s[k] for s in seen])), 3) for k in (seen[0] if seen else ())}
         for n, question in enumerate(("phase", "gate")):
             names = [r[n] for r in read]
             out[label][question] = {
                 "right": round(sum(v in CASES[label][1][n] for v in names) / count, 3),
                 "verdicts": {v: round(names.count(v) / count, 3) for v in sorted(set(names))},
             }
-    return {"schema": "kernel-cz-settling-simulation-v1", "trials": count, "cases": out}
+    return {"schema": "kernel-cz-settling-simulation-v2", "trials": count, "cases": out}
 
 
 def main() -> int:
