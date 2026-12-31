@@ -159,24 +159,27 @@ The owner asked for this reading. It broke none of the changes, found the plan a
 # Review of the result
 
 Two readers attacked the [result](../../../../results/live/2026-12-31T061727.093428Z/RESULT.md) on 83aa4f2c3, each with its own code on the raw shots. Both confirmed the verdicts, every
-artifact check on the change by the pulses, and the readings of the table; both asked for changes in the text.
+artifact check on the change by the pulses, and the readings of the table; both asked for changes in the text. The script that ran agy reported that the checkout had changed: another
+session had made a worktree of the same repository meanwhile, and no file of the checkout differed. The report was taken without a second run.
 
 ## agy, Gemini Neon high
 
 | Finding | Disposition |
 |---|---|
 | The shift that would explain the pulses at 151 is no -0.02 rad and 110 kHz: the pulses last 8 dt with no gap | confirmed; the size is gone, and causes.py fits the shift with real pulses |
-| Such a shift misses the reading along z with 138 in 0 by 3.7 errors, a fault of the axis meets it | confirmed with own code: 3.3 to 4.3 errors; stated as a lead |
+| Such a shift misses the reading along z with 138 in 0 by 3.7 errors, a fault of the axis meets it | not as stated: with free sizes the shift meets z too. It then contradicts what one wait behind the last cz added on 2026-12-30; with that reading it misses by 9.9 to 14.7 for 2 degrees. Stated as a lead |
 | A pulse that turns too far has the wrong sign and tips the center | confirmed by the order of the effect; stated |
 | "pairs taken off" bounds nothing: a fault or a shift that lasts into the second pulse gives parts outside the table | confirmed: the fit gives 0.15 and 0.39 rad; the table is gone and the parts are called unknown |
 | The filled circuits hold the center's own gates, which rest too; the reading pulse stands elsewhere; 67 left out | rewritten, with a table |
 | One rz cannot take off a turn that depends on the neighbor | confirmed; restated |
 | "Echo pulses do not help" is too broad; "itself off" states an open cause | restated |
 | The next check steps over the times in question, and a single pulse cancels the gates | replaced |
-| At 109 a fault of the reading pulse alone, or waits with a faulty pulse, could feign the result | the first is excluded by the earlier job alone, now stated; the second misses by 25 to 51 with 118 in 0 and is open with 118 in 1, both now stated |
+| At 109 a fault of the reading pulse alone, or waits with a faulty pulse, could feign the result | the first is excluded by the earlier job alone, now stated; the second misses by 35 to 61 with 118 in 0 and is open with 118 in 1, both now stated |
 | Five entries were rounded twice | fixed |
 | The comparison of shots stood in no record, and one refused plan is not kept | the first is in pulses.json now; it had counted halves of a circuit as well, and the text claims less. The second is stated |
 | The change by the pulses shrinks during the job, 3.1 errors | confirmed, 3.2 here; stated as picked after a look |
+| All four waits at 109 are negative, 4.1 errors together, the sign of 151 at a fifth of the size | confirmed; 67 shows the same without any change by the pulses, so it is an offset of the method; stated |
+| A wait behind the last cz of the earlier job, +0.08 and +0.03 rad, tests both causes at zero cost | taken into every fit |
 | Lengths of pulses, sign, formulas, calibrations missing | added |
 
 ## opencode, DeepSeek 4.1 Flash high
@@ -185,7 +188,7 @@ artifact check on the change by the pulses, and the readings of the table; both 
 |---|---|
 | 0.004 should be 0.0043, 0.12 should be 0.1203 | the first is given in full; the second is rounded as all others |
 | 110 kHz is wrong; about 290 kHz with a fade of 8 dt | as above |
-| The job does not decide between the two causes | it did not weigh z against the turns; the fit does, and the text calls the preference a lead |
+| The job does not decide between the two causes | stands in part: the fits prefer the axis at 151 and not at 109, and the text calls it a lead |
 | Half of the change by the pairs is as plain an assumption, 0.40 and 0.14 rad | confirmed; the table is gone |
 | Two of the filling gates act on the center itself | confirmed; rewritten |
 | "Two angles" and "0.28 us or less" outrun two rests | restated: at least two values, the course within 70 dt is open |
@@ -193,3 +196,15 @@ artifact check on the change by the pulses, and the readings of the table; both 
 | "at each coupler" is not carried: one of four shows it | restated |
 | Delays under 8 dt, and matches without the cz | taken into the next check |
 | Does the effect grow with the number of pairs? | stated as a limit |
+
+## Advisor, on 17c9890be
+
+| Finding | Disposition |
+|---|---|
+| The fit of the shift at 151 stood at its bounds, so its misfit measured the bounds | confirmed, and the claim built on it was wrong: with wide bounds the shift met all seven readings. An eighth reading, of the earlier job, now binds all laws; text and claim are rewritten |
+| The law with a change of the gate itself misses at 109 with 118 in 0 | stated, in a table with all laws |
+| The reading pulse of the row at 151 was not cleared | fitted as a law of its own: it is not needed and fits worse with 138 in 0 |
+| The negative waits at 109 and the exit of the agy run had no disposition | above |
+| No gate that reads the registers of the job had run | run one by one: inventory, its contract, records of the runner image, ghost calibrations, submitted circuits, ghost reports, seeds, claims |
+| The failing test was not told apart from this change | the same test fails alone on main at eb744765f too |
+| "Calibrated anew" claims more than the published errors show | restated |

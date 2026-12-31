@@ -26,18 +26,30 @@ gap between, right behind the cz or right before the next one.
 
 53 and 67 read "nothing added". 66 keeps its 1 in 0.83 of the shots, where it kept 0.54 on 2026-12-30.
 
-**The rests add as before although the gates were calibrated anew.** The calibration in force is that of 2026-12-30T22:09:54-08:00, and 344 of 352 published cz entries and 151 of 156 of the sx differ from those of the earlier job.
+**The rests add as before under another calibration.** The one in force is that of 2026-12-30T22:09:54-08:00. Of the published errors and lengths, 344 of 352 entries of the cz and 151 of 156 of the sx differ from those of the earlier job;
+what was tuned is not published.
 
 ## How firm 109 is
 
 Two outside readers drew the shots again, 5,000 and 3,000 times: 0.984 of the draws read "gates, fast" both times, none "waits".
 
-[causes.py](../../../docs/evidence/kingston-cz-rest/causes.py), written after the verdict, asks whether gates that never change, waits that turn the qubit, and a faulty pulse behind the cz could feign the result. With 118 in 0 the best such law
-misses by a chi squared of 25 to 51 for 4 degrees of freedom, with a turn that would have to fade within 1 dt. With 118 in 1 alone, where the effect is half as large, it is not excluded (8.6). A shift that fades faster than that cannot be told
-from a change of the gate, as the case states.
+[causes.py](../../../docs/evidence/kingston-cz-rest/causes.py), written after the verdict, fits laws to eight readings for each state of the neighbor: the six turns with rests, the reading along z, and what the earlier job saw 310 dt behind the
+last of seven cz add. Can gates that never change, with waits that turn the qubit and a faulty pulse behind the cz, feign the result?
+
+| Law, chi squared (degrees of freedom) | 118 in 0 | 118 in 1 | the gates then add |
+|---|---:|---:|---:|
+| gates never change, waits turn, the pulse is off its axis | 35 to 61 (5) | 9.9 (5) | 0 |
+| gates change, waits turn, the pulse is off its axis | 13 (3) | 3.7 to 3.8 (3) | 0.29 and 0.22 rad |
+| gates change, waits turn, the frequency is off for a few dt | 3.7 to 4.4 (2) | 3.8 (2) | 0.43 to 0.54 and 0.19 rad |
+
+So the change of the gate is needed with 118 in 0, and its size there depends on the law, 0.29 to 0.54 rad beside the 0.37 of the rule. With 118 in 1 alone a rival without it is not excluded. A shift that fades within about 1 dt cannot be told from a change of
+the gate, as the case states.
 
 In the row of seven cz the pulse that reads the qubit also starts as the last cz ends. A fault of that one pulse would feign the whole effect. This job cannot exclude it; the earlier one does: there 310 dt behind the last of seven cz added
 -0.04 ± 0.03 and -0.01 ± 0.03 rad.
+
+The waits as computed are negative in all four cells of 109, 70 and 310 dt in both states, -0.034 ± 0.008 rad together. So they are at 67, where no pulse disturbs, -0.038 ± 0.009. The method thus has an offset of that size that nothing here explains. It is a
+tenth of the effect at 109 with 118 in 0 and a fifth with 118 in 1.
 
 ## What the pulses do at 151
 
@@ -49,12 +61,18 @@ Read after the verdict, by [pulses.py](../../../docs/evidence/kingston-cz-rest/p
 - **At 109 there is little of it,** 0.08 and 0.03 rad, and none at 53 and 67.
 - **It may shrink during the 12 s of the job.** The last two passes show 0.15 ± 0.06 and 0.13 ± 0.06 rad less than the first two, 3.2 errors together, picked after a look at the passes. The rule watches the parts for drift and not this change.
 
-**The likelier cause is the axis of the pulse.** If a pulse that starts in the instant a cz ends turns about an axis that is off by 0.03 to 0.04 rad in the plane, all six turns and the reading along z are met in both states (chi squared at most
-2.5 for 2 degrees of freedom). The other candidate, a frequency that is still off for some dt behind the cz, misses with 138 in 0 by 12 to 22 for 1 degree, nearly all of it along z, and only gets that near with a turn of -1 rad a gate at the edge of
-its range. With 138 in 1 both pass. The preference rests on one reading along z, so it is a lead. A pulse that merely turns too far is out: it acts on the turn about z in second order only.
+**What makes it is open, with a lead.** The same fits at 151:
 
-**The parts at 151 are unknown, not just uncertain.** The computed ones are 0.48 and 0.22 rad for the gates, 0.06 and 0.10 for the waits. In the fit with the axis they are 0.15 to 0.17 and 0.00 for the gates, 0.36 to 0.39 and 0.31 for the waits.
-Other plain assumptions on how "flip" shares the fault of the pair give values between and beyond.
+| Law, chi squared (degrees of freedom) | 138 in 0 | 138 in 1 | gates add | waits add |
+|---|---:|---:|---:|---:|
+| the axis of a pulse that starts as a cz ends is off by 0.03 to 0.04 rad in the plane | 0.9 to 1.7 (3) | 2.8 to 2.9 (3) | 0.08 to 0.15, 0.00 | 0.39 to 0.45, 0.31 |
+| the same, and the sx that reads a row is off too | 6.9 to 8.1 (3) | 2.8 to 2.9 (3) | 0.06 to 0.19, 0.03 | 0.39 to 0.53, 0.31 |
+| the frequency is off for some dt behind the cz | 9.9 to 14.7 (2) | 6.5 to 7.2 (2) | no sense | no sense |
+
+The third law gets that near only with a fast and a slow turn of 1 to 9 rad a gate that cancel each other. So the axis is the likelier cause at 151. Three things keep it a lead: it was picked after a look at the data; it rests on z and on a reading of another day; and at 109
+with 118 in 0 the same law misses while a small fading shift does not. If the axis is off for an x it should be off for the sx too, and that fits worse. A pulse that merely turns too far is out: it acts on the turn about z in second order only.
+
+**The parts at 151 are unknown, not just uncertain.** The rule's formulas give 0.48 and 0.22 rad for the gates, 0.06 and 0.10 for the waits. The law with the axis nearly swaps them.
 
 ## Time that other gates fill
 
@@ -103,4 +121,4 @@ One job, two couplers with an effect. "gates" says where the turn is made and na
 its gates alone. The rests at 109 with 118 in 1 add 0.09 rad less than on 2026-12-30, 2.2 errors. Only 70 and 310 dt were tried, so whether the gate at 109 comes back in a step or by degrees within 70 dt is open. Seven pairs of pulses do not tell an effect of each from one of
 the first or last. The other limits stand in the case.
 
-`"$PYTHON" scripts/kernel_cz_rest_rule.py RUN --check RUN/cz_rest.json` and `pulses.py --check` recompute the readings; `causes.py` takes a minute and has no gate. The [record of the readers](../../../docs/archive/reviews/kingston-cz-rest-case/README.md) lists what they changed.
+`"$PYTHON" scripts/kernel_cz_rest_rule.py RUN --check RUN/cz_rest.json` and `pulses.py --check` recompute the readings; `causes.py` takes six minutes and has no gate. The [record of the readers](../../../docs/archive/reviews/kingston-cz-rest-case/README.md) lists what they changed.

@@ -1,15 +1,17 @@
 """Which causes of the change by the pulses meet the readings of 151, and whether they could feign 109. Exploratory.
 
-In the job of 2026-12-31 a pair of pulses right behind each cz changes the turn of qubit 151. Causes are fitted to the
-six turns with rests and to the difference along z between "flip" and "plain", for each state of the neighbor:
+In the job of 2026-12-31 a pair of pulses right behind each cz changes the turn of qubit 151. Causes are fitted to eight
+readings for each state of the neighbor: the six turns with rests, the difference along z between "flip" and "plain",
+and, from the job of 2026-12-30, what one wait of 310 dt behind the last of seven cz adds.
 
-  axis     a pulse that starts in the instant a cz ends turns about an axis that is off by one angle in the plane;
-  shift    the frequency is off behind the cz and fades, by 1/e in 1 to 25 dt, also during the pulses;
-  no gate  as "axis", with gates that turn as in a row. If it met 109, no change of the gate would be needed there.
+  axis          a pulse that starts in the instant a cz ends turns about an axis that is off by one angle in the plane;
+  axis, sx too  the same angle also for the sx that reads a row of cz, which then reads the row too far;
+  shift         the frequency is off behind the cz and fades, by 1/e in 1 to 60 dt, also during the pulses;
+  no gate       as "axis", with gates that turn as in a row. If it met 109, no change of the gate would be needed there.
 
-All hold a turn of the waits that fades in 15 to 600 dt, in "no gate" from 1 dt on; the first two also hold a turn of
-the gate after each of the two rests. So they have five, six and three numbers for seven readings. Pulses last 8 dt,
-even or raised-cosine; relaxation follows the calibration. No gate recomputes this record: it takes a minute.
+All hold a turn of the waits that fades in 1 to 600 dt, and all but the last a turn of the gate after each of the two
+rests. So they have 5, 5, 6 and 3 numbers. Pulses last 8 dt, even or raised-cosine; relaxation follows the calibration.
+No gate recomputes this record: it takes a few minutes.
 
     "$PYTHON" -B docs/evidence/kingston-cz-rest/causes.py
 """
@@ -28,9 +30,11 @@ from scipy.optimize import least_squares
 OUT = Path(__file__).with_suffix(".json")
 SX, STEPS = 8, 16
 GATE = {151: 20, 109: 17}  # dt
+NAMES = {151: "151-138", 109: "109-118"}
 LIVES = {151: (330e-6 / 4e-9, 238e-6 / 4e-9), 109: (191e-6 / 4e-9, 59e-6 / 4e-9)}  # T1 and T2 in dt, as calibrated
 ARMS = (("plain", 70), ("flip", 70), ("plain", 310), ("flip", 310), ("early", 310), ("late", 310))
 Array = np.ndarray
+EARLIER = pulses.ROOT / "docs/evidence/kingston-cz-growth/rested.json"
 Fades = list[tuple[float, float]]  # turn in rad and time in dt of each shift behind a cz
 
 
@@ -92,6 +96,16 @@ def fitted(center: int, site: pulses.Site, bit: int, cause: str, shape: str) -> 
     heights = [site.point((arm, bit, pulses.GATES, 310, "z"), pulses.PASSES) for arm in ("plain", "flip")]
     rise, error = heights[1][0] - heights[0][0], math.hypot(heights[0][1], heights[1][1])
 
+    states = json.loads(EARLIER.read_text(encoding="utf-8"))["couplers"][NAMES[center]]["neighbor_in"]
+    behind, unsure, _ = states[str(bit)]["wait_adds"]["310_dt_behind_the_last"]
+
+    def last_wait(q: Array) -> float:
+        """What 310 dt behind the last cz of a row add."""
+        out = float(q[2]) * (1 - math.exp(-310 / math.exp(q[3])))
+        if cause == "shift":
+            out += float(q[4]) * (1 - math.exp(-310 / math.exp(q[5])))
+        return out + (float(q[4]) if cause == "axis, sx too" else 0.0)
+
     def model(q: Array) -> tuple[dict[tuple[str, int], float], float]:
         gates, slow, first = (
             {70: q[0], 310: q[1]} if cause != "no gate" else dict.fromkeys((70, 310), row / pulses.GATES),
@@ -108,31 +122,39 @@ def fitted(center: int, site: pulses.Site, bit: int, cause: str, shape: str) -> 
             z[arm, rest] = float(full[2])
         return turns, z["flip", 310] - z["plain", 310]
 
+    def gates_of(q: Array) -> float:
+        """The turn of a rested gate, with the row that it is held against freed of a faulty reading."""
+        fault = float(q[4]) if cause == "axis, sx too" else 0.0
+        return (row if cause == "no gate" else pulses.GATES * float(q[1]) - fault) / pulses.GATES
+
     def misses(q: Array) -> list[float]:
         turns, z = model(q)
         out = [math.remainder(turns[arm] - t, 2 * math.pi) / math.sqrt(v) for arm, (t, v) in seen.items()]
-        return [*out, (z - rise) / error]
+        return [*out, (z - rise) / error, (last_wait(q) - behind) / unsure]
 
-    low, high = [-1, -1, -1, math.log(15), -1], [1, 1, 1, math.log(600), 1]
+    low, high = [-1, -1, -20, 0.0, -20], [1, 1, 20, math.log(600), 20]
     starts = [[0.15, 0.15, 0.05, math.log(60), first] for first in (-0.03, 0.03)]
     if cause == "no gate":
-        low[3] = 0.0
         starts = [[0, 0, size, math.log(t), a] for size in (-0.05, 0.05) for t in (3, 100) for a in (-0.03, 0.03)]
     if cause == "shift":
-        low, high = [*low, 0.0], [*high, math.log(25)]
-        starts = [[0.2, 0.2, 0.05, math.log(60), -0.06, math.log(t)] for t in (2, 5, 10, 20)]
+        low, high = [*low, 0.0], [*high, math.log(60)]
+        starts = [
+            [0.2, 0.2, a, math.log(s), -a, math.log(t)] for a in (0.06, 1) for s, t in ((60, 2), (60, 10), (20, 15))
+        ]
     best = min((least_squares(misses, s, bounds=(low, high)) for s in starts), key=lambda f: float(f.cost))
     return {
         "chi2": round(2 * float(best.cost), 1),
-        "of_it_along_z": round(misses(best.x)[-1] ** 2, 1),
+        "of_it_along_z": round(misses(best.x)[-2] ** 2, 1),
+        "of_it_the_last_wait": round(misses(best.x)[-1] ** 2, 1),
         "along_z_flip_less_plain": {
             "model": round(model(best.x)[1], 3),
             "seen": round(rise, 3),
             "error": round(error, 3),
         },
+        "last_wait_adds": {"model": round(last_wait(best.x), 3), "seen": behind, "error": unsure},
         "rad_a_gate": round(float(best.x[4]), 3),
         "at_a_bound": bool(np.any(best.active_mask)),
-        "gates_add": round(pulses.GATES * float(best.x[1]) - row, 2) if cause != "no gate" else 0.0,
+        "gates_add": round(pulses.GATES * gates_of(best.x) - row, 2),
         "waits_add": round(pulses.GATES * float(best.x[2]), 2),
         "waits_fade_in_dt": round(math.exp(best.x[3])),
     } | ({"fades_in_dt": round(math.exp(best.x[5]), 1)} if cause == "shift" else {})
@@ -145,7 +167,7 @@ def main() -> int:
             cause: {shape: fitted(center, sites[center], bit, cause, shape) for shape in ("raised cosine", "even")}
             for cause in causes
         }
-        for center, causes in ((151, ("axis", "shift")), (109, ("axis", "no gate")))
+        for center, causes in ((151, ("axis", "axis, sx too", "shift")), (109, ("axis", "shift", "no gate")))
         for bit in (0, 1)
     }
     text = json.dumps(

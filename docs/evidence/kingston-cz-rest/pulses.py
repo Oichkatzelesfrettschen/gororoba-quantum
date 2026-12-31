@@ -34,6 +34,7 @@ SUMS: dict[str, dict[tuple[str, int], float]] = {
     "filled_time_adds": {("filled", 0): 1, ("row", 0): -1},
     "gates": {("plain", 310): 0.5, ("flip", 310): 0.5, ("row", 0): -1},
     "waits": {("plain", 310): 0.5, ("flip", 310): -0.5},
+    "waits_at_70_dt": {("plain", 70): 0.5, ("flip", 70): -0.5},
     "gates_less_the_pairs": {
         ("plain", 310): 1.5,
         ("flip", 310): 0.5,

@@ -159,6 +159,20 @@
       0.035
      ]
     },
+    "waits_at_70_dt": {
+     "turn": -0.0353,
+     "error": 0.0166,
+     "by_pass": [
+      -0.08,
+      -0.0,
+      -0.07,
+      0.0
+     ],
+     "last_two_passes_less_first_two": [
+      0.008,
+      0.033
+     ]
+    },
     "gates_less_the_pairs": {
      "turn": 0.0804,
      "error": 0.0482,
@@ -285,6 +299,20 @@
      "last_two_passes_less_first_two": [
       -0.052,
       0.036
+     ]
+    },
+    "waits_at_70_dt": {
+     "turn": -0.0639,
+     "error": 0.0171,
+     "by_pass": [
+      -0.04,
+      -0.04,
+      -0.1,
+      -0.07
+     ],
+     "last_two_passes_less_first_two": [
+      -0.049,
+      0.034
      ]
     },
     "gates_less_the_pairs": {
@@ -417,6 +445,20 @@
       0.032
      ]
     },
+    "waits_at_70_dt": {
+     "turn": 0.0419,
+     "error": 0.016,
+     "by_pass": [
+      0.09,
+      0.03,
+      -0.02,
+      0.08
+     ],
+     "last_two_passes_less_first_two": [
+      -0.029,
+      0.032
+     ]
+    },
     "gates_less_the_pairs": {
      "turn": 0.3194,
      "error": 0.0435,
@@ -543,6 +585,20 @@
      "last_two_passes_less_first_two": [
       -0.016,
       0.031
+     ]
+    },
+    "waits_at_70_dt": {
+     "turn": 0.0184,
+     "error": 0.0151,
+     "by_pass": [
+      0.02,
+      0.03,
+      0.04,
+      -0.02
+     ],
+     "last_two_passes_less_first_two": [
+      -0.015,
+      0.03
      ]
     },
     "gates_less_the_pairs": {
@@ -675,6 +731,20 @@
       0.032
      ]
     },
+    "waits_at_70_dt": {
+     "turn": -0.0538,
+     "error": 0.0166,
+     "by_pass": [
+      -0.09,
+      -0.04,
+      -0.04,
+      -0.05
+     ],
+     "last_two_passes_less_first_two": [
+      0.024,
+      0.033
+     ]
+    },
     "gates_less_the_pairs": {
      "turn": 0.3574,
      "error": 0.0462,
@@ -801,6 +871,20 @@
      "last_two_passes_less_first_two": [
       0.007,
       0.03
+     ]
+    },
+    "waits_at_70_dt": {
+     "turn": -0.0292,
+     "error": 0.0166,
+     "by_pass": [
+      -0.02,
+      -0.01,
+      -0.07,
+      -0.01
+     ],
+     "last_two_passes_less_first_two": [
+      -0.022,
+      0.033
      ]
     },
     "gates_less_the_pairs": {
@@ -933,6 +1017,20 @@
       0.035
      ]
     },
+    "waits_at_70_dt": {
+     "turn": 0.0359,
+     "error": 0.0173,
+     "by_pass": [
+      0.04,
+      0.05,
+      0.04,
+      0.01
+     ],
+     "last_two_passes_less_first_two": [
+      -0.021,
+      0.035
+     ]
+    },
     "gates_less_the_pairs": {
      "turn": 0.0017,
      "error": 0.0497,
@@ -1058,6 +1156,20 @@
      ],
      "last_two_passes_less_first_two": [
       -0.018,
+      0.035
+     ]
+    },
+    "waits_at_70_dt": {
+     "turn": 0.0082,
+     "error": 0.0176,
+     "by_pass": [
+      0.02,
+      0.01,
+      -0.04,
+      0.04
+     ],
+     "last_two_passes_less_first_two": [
+      -0.015,
       0.035
      ]
     },
