@@ -18,9 +18,6 @@ tarball=python-3.14.7-linux-26.04-x64.tar.gz
 url=https://github.com/actions/python-versions/releases/download/3.14.7-31064857500/$tarball
 digest=789b87fbfc52339c3fd619e732a5d2c4926f9ae0a7cefbc34644dcfbdb3a7150
 mkdir -p "$cache"
-# Gates that run side by side share the archive, the image and the pin venv, so one run at a time sets them up.
-exec 9>"$cache/setup.lock"
-flock 9
 if [ ! -f "$cache/$tarball" ]; then
     curl -sSfL -o "$cache/$tarball.part" "$url"
     mv "$cache/$tarball.part" "$cache/$tarball"
@@ -31,7 +28,7 @@ cp ci/runner-image/Containerfile "$cache/Containerfile"
 # archive's digest, so a changed archive builds a new image.
 tag=localhost/gororoba-runner:$({ cat ci/runner-image/Containerfile; echo "$digest"; } | sha256sum | cut -c1-12)
 if ! podman image exists "$tag"; then
-    podman build --quiet -t "$tag" "$cache" >/dev/null 9>&-
+    podman build --quiet -t "$tag" "$cache" >/dev/null
 fi
 # The venv key reads the requirement lines alone, as pip does, so a comment
 # edit reuses the installed pins.
@@ -44,11 +41,8 @@ run_in() {
     podman run --rm --network "$network" -v "$PWD:/work" -v "$cache:/cache" -w /work \
         -e PYTHON="$venv/bin/python" -e PIP_DISABLE_PIP_VERSION_CHECK=1 "$tag" "$@"
 }
-# The venv's interpreter is a link that resolves inside the image alone, so a file written after the install marks it.
-if [ ! -f "$cache/pins-$pins/installed" ]; then
-    run_in host sh -c 'python3 -m venv "${PYTHON%/bin/python}" && sh ci/install_pins.sh >/dev/null' 9>&-
-    touch "$cache/pins-$pins/installed"
+if [ ! -x "$cache/pins-$pins/bin/python" ]; then
+    run_in host sh -c 'python3 -m venv "${PYTHON%/bin/python}" && sh ci/install_pins.sh >/dev/null'
 fi
-exec 9>&-
 # The command reaches no network: a record depends on the tree alone.
 run_in none "$venv/bin/python" ci/gate_env.py "$@"

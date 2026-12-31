@@ -1980,6 +1980,7 @@
       "cwd": ".",
       "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error -m pytest -p no:cacheprovider --durations=15 -m runner_image tests/scripts/test_ascella_pathion_mesh_persistence.py tests/scripts/test_belenos_suppression_case.py tests/scripts/test_iqm_complex_kernel_case.py tests/scripts/test_qi_pathion_null_rotation_scan.py tests/test_iqm_measurement_diagnostic.py tests/test_iqm_measurement_sequence.py'",
       "name": "core-runner-image-tests",
+      "workers": "all",
       "seconds": 653.0
     },
     {
@@ -4205,6 +4206,7 @@
       "cwd": ".",
       "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet'",
       "name": "core-iqm-a5-complex-kernel-case",
+      "workers": "all",
       "seconds": 190.0,
       "replays": [
         "results/iqm/cases/a5-complex-kernel-garnet/cases.json",
@@ -4217,6 +4219,7 @@
       "cwd": ".",
       "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star'",
       "name": "core-iqm-a5-complex-kernel-star-case",
+      "workers": "all",
       "seconds": 95.0,
       "replays": [
         "results/iqm/cases/a5-complex-kernel-garnet-star/cases.json",

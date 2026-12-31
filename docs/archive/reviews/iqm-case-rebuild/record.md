@@ -1,7 +1,6 @@
 # Review record: retained IQM cases against another compile
 
-Subject: `scripts/iqm_case_rebuild.py`, the checks of three IQM cases, two gates that move into the runner image, and
-the setup of that image in `ci/runner_image.sh`.
+Subject: `scripts/iqm_case_rebuild.py`, the checks of three IQM cases, and two gates that move into the runner image.
 
 | Reader | Finding | Disposition |
 |---|---|---|
@@ -11,12 +10,11 @@ the setup of that image in `ci/runner_image.sh`.
 | agy, opencode | The contents of the copied calibration files are not compared | Kept: they are the input of the build, and every number read from them reaches the prediction |
 | agy | Four tests pass for a reason beside the claimed one | Fixed: one message per refusal, a measured half of an entangled pair, the full turn read directly, a case without a digest |
 | agy, opencode | `docs/PYTHON.md` names neither the tolerance nor the star case | Fixed |
-| gate run | Two image gates side by side installed into one package directory | Fixed in `ci/runner_image.sh`, with a test that fails before |
+| gate run | Two image gates side by side install into one package directory, since `ci/runner_image.sh` installs the pins on every run | The three image gates carry `workers: all`, so none runs beside another. A repair of the script itself changes the digest that binds 748 retained records (`ci/runner_image_records.py`), so it waits for the next change of the image |
 | opencode (free row) | A pulse on a qubit that the built generic circuit leaves alone passes the count rule | Fixed: both circuits pulse the same qubits |
 | vibe (Mistral 5 Flash) | No test notices a wrong CZ rule in `outcomes` | Fixed: a Bell pair, whose distribution needs the CZ |
 | vibe, opencode | A generic circuit with another phase before the measurement, or one identity pulse more, is taken | Kept: the seeded transpile itself differs in this way; the digest in `cases.json` binds the retained bytes, and the prediction is computed from them |
-| vibe | The wait for the setup lock has no limit | Kept: the gate runner reports a gate that does not end |
 | vibe, opencode | `docs/PYTHON.md` names no bound on the pulses | Fixed |
-| vibe | An interrupted install has no test of its own | Kept: it leaves no marker, as the failed install that the test covers |
 | Advisor | The tolerance of 2e-9 is wide beside the measured drift of 7e-15 in an unrounded prediction | Kept: the other cases round to nine digits, where one step is 1e-9 |
 | Codex | None | |
+| Advisor | The image records were not checked | They failed under an edit of `ci/runner_image.sh`, which is withdrawn; the check passes |
