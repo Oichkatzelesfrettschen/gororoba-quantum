@@ -1,0 +1,116 @@
+{
+ "near": {
+  "(2018 PO175)": {
+   "core": 0.7509255,
+   "share": 0.7536125,
+   "stars": 56
+  },
+  "(2023 XA13)": {
+   "core": 0.615529,
+   "share": 0.6612750000000001,
+   "stars": 16
+  },
+  "15820 (1994 TB)": {
+   "core": 0.698789,
+   "share": 0.782291,
+   "stars": 133
+  },
+  "470443 (2007 XV50)": {
+   "core": 0.793226,
+   "share": 0.778389,
+   "stars": 70
+  },
+  "523620 (2007 RH283)": {
+   "core": 0.7808285,
+   "share": 0.784238,
+   "stars": 90
+  },
+  "590218 (2011 UD63)": {
+   "core": 0.7330099999999999,
+   "share": 0.795695,
+   "stars": 74
+  }
+ },
+ "parts": {
+  "rows 1 to 512, columns 1069 to 1580": {
+   "core": 0.7806835000000001,
+   "share": 0.7974885,
+   "stars": 48
+  },
+  "rows 1 to 512, columns 1581 to 2092": {
+   "core": 0.784447,
+   "share": 0.806753,
+   "stars": 43
+  },
+  "rows 1 to 512, columns 45 to 556": {
+   "core": 0.7330099999999999,
+   "share": 0.794994,
+   "stars": 78
+  },
+  "rows 1 to 512, columns 557 to 1068": {
+   "core": 0.7633719999999999,
+   "share": 0.7753145,
+   "stars": 56
+  },
+  "rows 1025 to 1536, columns 1069 to 1580": {
+   "core": 0.72646,
+   "share": 0.711129,
+   "stars": 35
+  },
+  "rows 1025 to 1536, columns 1581 to 2092": {
+   "core": 0.8047869999999999,
+   "share": 0.7684154999999999,
+   "stars": 46
+  },
+  "rows 1025 to 1536, columns 45 to 556": {
+   "core": 0.6271365,
+   "share": 0.7238355000000001,
+   "stars": 82
+  },
+  "rows 1025 to 1536, columns 557 to 1068": {
+   "core": 0.663371,
+   "share": 0.744487,
+   "stars": 41
+  },
+  "rows 1537 to 2048, columns 1069 to 1580": {
+   "core": 0.701923,
+   "share": 0.729266,
+   "stars": 21
+  },
+  "rows 1537 to 2048, columns 1581 to 2092": {
+   "core": 0.779508,
+   "share": 0.803729,
+   "stars": 35
+  },
+  "rows 1537 to 2048, columns 45 to 556": {
+   "core": 0.593515,
+   "share": 0.729971,
+   "stars": 35
+  },
+  "rows 1537 to 2048, columns 557 to 1068": {
+   "core": 0.6252445,
+   "share": 0.6450235,
+   "stars": 16
+  },
+  "rows 513 to 1024, columns 1069 to 1580": {
+   "core": 0.755753,
+   "share": 0.758772,
+   "stars": 51
+  },
+  "rows 513 to 1024, columns 1581 to 2092": {
+   "core": 0.8007705,
+   "share": 0.7824325,
+   "stars": 38
+  },
+  "rows 513 to 1024, columns 45 to 556": {
+   "core": 0.6898605,
+   "share": 0.7752995,
+   "stars": 90
+  },
+  "rows 513 to 1024, columns 557 to 1068": {
+   "core": 0.7022365,
+   "share": 0.7714665,
+   "stars": 54
+  }
+ }
+}
