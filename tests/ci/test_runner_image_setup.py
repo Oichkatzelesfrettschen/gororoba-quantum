@@ -1,0 +1,84 @@
+"""ci/runner_image.sh installs its pins once for each set of pins, also when two runs start together."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+# Each stand-in writes one line per call to $LOG. The interpreter of the pin directory is a link that resolves
+# inside the container alone, as python3 -m venv writes it there.
+PODMAN = """#!/bin/sh
+case "$*" in
+"image exists"*) exit 0 ;;
+*install_pins.sh*)
+    echo "install begins" >>"$LOG"
+    sleep 0.5
+    for word; do case "$word" in PYTHON=/cache/*) venv=${word#PYTHON=/cache/} ;; esac; done
+    mkdir -p "$XDG_CACHE_HOME/gororoba-quantum/runner-image/${venv%/python}"
+    ln -sf /absent/python3 "$XDG_CACHE_HOME/gororoba-quantum/runner-image/$venv"
+    echo "install ends" >>"$LOG"
+    exit "${INSTALL_STATUS:-0}" ;;
+*) echo "command" >>"$LOG" ;;
+esac
+"""
+SHA256SUM = """#!/bin/sh
+case " $* " in *" -c "*) exit 0 ;; esac
+exec "$REAL_SHA256SUM" "$@"
+"""
+
+
+@pytest.fixture
+def environment(tmp_path: Path) -> dict[str, str]:
+    real = shutil.which("sha256sum")
+    if real is None or shutil.which("flock") is None:
+        pytest.skip("sha256sum or flock is absent")
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for name, text in (("podman", PODMAN), ("sha256sum", SHA256SUM), ("curl", "#!/bin/sh\nexit 1\n")):
+        (tools / name).write_text(text, encoding="utf-8")
+        (tools / name).chmod(0o755)
+    cache = tmp_path / "cache" / "gororoba-quantum" / "runner-image"
+    cache.mkdir(parents=True)
+    (cache / "python-3.14.7-linux-26.04-x64.tar.gz").write_bytes(b"")
+    return {
+        **os.environ,
+        "PATH": f"{tools}:{os.environ['PATH']}",
+        "XDG_CACHE_HOME": str(tmp_path / "cache"),
+        "LOG": str(tmp_path / "log"),
+        "REAL_SHA256SUM": real,
+    }
+
+
+def start(environment: dict[str, str]) -> subprocess.Popen[bytes]:
+    return subprocess.Popen(["sh", str(ROOT / "ci" / "runner_image.sh"), "true"], env=environment)
+
+
+def lines(environment: dict[str, str]) -> list[str]:
+    return Path(environment["LOG"]).read_text(encoding="utf-8").splitlines()
+
+
+def same(found: object, expected: object) -> None:
+    if found != expected:
+        raise AssertionError((found, expected))
+
+
+def test_two_runs_that_start_together_share_one_install(environment: dict[str, str]) -> None:
+    runs = [start(environment), start(environment)]
+    same([run.wait(timeout=60) for run in runs], [0, 0])
+    same(lines(environment), ["install begins", "install ends", "command", "command"])
+
+
+def test_a_later_run_installs_nothing(environment: dict[str, str]) -> None:
+    same([start(environment).wait(timeout=60) for _ in range(2)], [0, 0])
+    same(lines(environment), ["install begins", "install ends", "command", "command"])
+
+
+def test_a_failed_install_is_tried_again(environment: dict[str, str]) -> None:
+    same(start({**environment, "INSTALL_STATUS": "3"}).wait(timeout=60), 3)
+    same(start(environment).wait(timeout=60), 0)
+    same(lines(environment), ["install begins", "install ends", "install begins", "install ends", "command"])
