@@ -2486,6 +2486,13 @@
    "value": 18213,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
    "index": 4
+  },
+  {
+   "path": "tests/test_spectra_series.py",
+   "name": "SERIES_SEED",
+   "value": 44929,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 5
   }
  ],
  "runtime": [
