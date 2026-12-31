@@ -1,0 +1,677 @@
+{
+ "evidence": "exploratory, made after the verdicts",
+ "fields": {
+  "ed138-104-gls": {
+   "bias_with_the_factors_held": {
+    "drop/none": -0.024,
+    "scaled/drop": -0.028,
+    "scaled/none": -0.052,
+    "scaled/shifted": -0.066
+   },
+   "bin_track_correlation_lag_4": -0.057,
+   "mean_bias_of_the_ratios_of_scaled": {
+    "median_distance": {
+     "field": -0.271,
+     "synthetic_mean": -0.078,
+     "synthetic_rate_as_far_on_that_side": 0.24,
+     "synthetic_standard_deviation": 0.282
+    },
+    "standard_deviation": {
+     "field": -0.064,
+     "synthetic_mean": -0.066,
+     "synthetic_rate_as_far_on_that_side": 0.527,
+     "synthetic_standard_deviation": 0.055
+    }
+   },
+   "scatter_of_the_second_side_over_the_first": 1.67,
+   "scatter_per_side": {
+    "median_distance": {
+     "drop/none": {
+      "bias": -0.001,
+      "error_over_standard_deviation": 1.666,
+      "mean_error_over_standard_deviation": 1.567,
+      "mean_jackknife_bias": -0.03,
+      "rate_beyond_two_corrected_errors": 0.105,
+      "rate_beyond_two_errors_of_the_truth": 0.02,
+      "standard_deviation_of_the_jackknife_bias": 0.26,
+      "standard_deviation_of_the_log": 0.093,
+      "true_log": -0.04
+     },
+     "scaled/drop": {
+      "bias": -0.009,
+      "error_over_standard_deviation": 1.43,
+      "mean_error_over_standard_deviation": 1.359,
+      "mean_jackknife_bias": -0.04,
+      "rate_beyond_two_corrected_errors": 0.1,
+      "rate_beyond_two_errors_of_the_truth": 0.02,
+      "standard_deviation_of_the_jackknife_bias": 0.298,
+      "standard_deviation_of_the_log": 0.178,
+      "true_log": 0.389
+     },
+     "scaled/none": {
+      "bias": -0.01,
+      "error_over_standard_deviation": 1.424,
+      "mean_error_over_standard_deviation": 1.353,
+      "mean_jackknife_bias": -0.07,
+      "rate_beyond_two_corrected_errors": 0.087,
+      "rate_beyond_two_errors_of_the_truth": 0.022,
+      "standard_deviation_of_the_jackknife_bias": 0.305,
+      "standard_deviation_of_the_log": 0.177,
+      "true_log": 0.349
+     },
+     "scaled/shifted": {
+      "bias": -0.042,
+      "error_over_standard_deviation": 1.398,
+      "mean_error_over_standard_deviation": 1.328,
+      "mean_jackknife_bias": -0.079,
+      "rate_beyond_two_corrected_errors": 0.102,
+      "rate_beyond_two_errors_of_the_truth": 0.033,
+      "standard_deviation_of_the_jackknife_bias": 0.334,
+      "standard_deviation_of_the_log": 0.196,
+      "true_log": 0.542
+     }
+    },
+    "standard_deviation": {
+     "drop/none": {
+      "bias": -0.002,
+      "error_over_standard_deviation": 1.052,
+      "mean_error_over_standard_deviation": 0.982,
+      "mean_jackknife_bias": -0.023,
+      "rate_beyond_two_corrected_errors": 0.113,
+      "rate_beyond_two_errors_of_the_truth": 0.098,
+      "standard_deviation_of_the_jackknife_bias": 0.005,
+      "standard_deviation_of_the_log": 0.035,
+      "true_log": -0.041
+     },
+     "scaled/drop": {
+      "bias": -0.019,
+      "error_over_standard_deviation": 1.155,
+      "mean_error_over_standard_deviation": 1.094,
+      "mean_jackknife_bias": -0.025,
+      "rate_beyond_two_corrected_errors": 0.107,
+      "rate_beyond_two_errors_of_the_truth": 0.065,
+      "standard_deviation_of_the_jackknife_bias": 0.05,
+      "standard_deviation_of_the_log": 0.116,
+      "true_log": 0.394
+     },
+     "scaled/none": {
+      "bias": -0.022,
+      "error_over_standard_deviation": 1.145,
+      "mean_error_over_standard_deviation": 1.087,
+      "mean_jackknife_bias": -0.048,
+      "rate_beyond_two_corrected_errors": 0.115,
+      "rate_beyond_two_errors_of_the_truth": 0.077,
+      "standard_deviation_of_the_jackknife_bias": 0.05,
+      "standard_deviation_of_the_log": 0.112,
+      "true_log": 0.353
+     },
+     "scaled/shifted": {
+      "bias": -0.045,
+      "error_over_standard_deviation": 1.098,
+      "mean_error_over_standard_deviation": 1.043,
+      "mean_jackknife_bias": -0.066,
+      "rate_beyond_two_corrected_errors": 0.115,
+      "rate_beyond_two_errors_of_the_truth": 0.083,
+      "standard_deviation_of_the_jackknife_bias": 0.085,
+      "standard_deviation_of_the_log": 0.135,
+      "true_log": 0.545
+     }
+    }
+   },
+   "synthetic_track_correlation": {
+    "1": 0.663,
+    "10": -0.027,
+    "12": -0.018,
+    "2": 0.325,
+    "4": 0.008,
+    "8": -0.031
+   },
+   "track_correlation": {
+    "1": 0.682,
+    "10": -0.139,
+    "12": -0.224,
+    "2": 0.272,
+    "4": 0.012,
+    "8": -0.162
+   }
+  },
+  "ed138-12-gls": {
+   "bias_with_the_factors_held": {
+    "drop/none": 0.008,
+    "scaled/drop": -0.046,
+    "scaled/none": -0.038,
+    "scaled/shifted": -0.037
+   },
+   "bin_track_correlation_lag_4": -0.024,
+   "mean_bias_of_the_ratios_of_scaled": {
+    "median_distance": {
+     "field": 0.006,
+     "synthetic_mean": -0.064,
+     "synthetic_rate_as_far_on_that_side": 0.445,
+     "synthetic_standard_deviation": 0.295
+    },
+    "standard_deviation": {
+     "field": -0.261,
+     "synthetic_mean": -0.087,
+     "synthetic_rate_as_far_on_that_side": 0.0,
+     "synthetic_standard_deviation": 0.065
+    }
+   },
+   "scatter_of_the_second_side_over_the_first": 1.741,
+   "scatter_per_side": {
+    "median_distance": {
+     "drop/none": {
+      "bias": 0.013,
+      "error_over_standard_deviation": 1.262,
+      "mean_error_over_standard_deviation": 1.192,
+      "mean_jackknife_bias": 0.02,
+      "rate_beyond_two_corrected_errors": 0.09,
+      "rate_beyond_two_errors_of_the_truth": 0.045,
+      "standard_deviation_of_the_jackknife_bias": 0.275,
+      "standard_deviation_of_the_log": 0.209,
+      "true_log": 0.28
+     },
+     "scaled/drop": {
+      "bias": -0.03,
+      "error_over_standard_deviation": 1.447,
+      "mean_error_over_standard_deviation": 1.373,
+      "mean_jackknife_bias": -0.06,
+      "rate_beyond_two_corrected_errors": 0.107,
+      "rate_beyond_two_errors_of_the_truth": 0.033,
+      "standard_deviation_of_the_jackknife_bias": 0.324,
+      "standard_deviation_of_the_log": 0.171,
+      "true_log": 0.232
+     },
+     "scaled/none": {
+      "bias": -0.017,
+      "error_over_standard_deviation": 1.483,
+      "mean_error_over_standard_deviation": 1.417,
+      "mean_jackknife_bias": -0.04,
+      "rate_beyond_two_corrected_errors": 0.09,
+      "rate_beyond_two_errors_of_the_truth": 0.028,
+      "standard_deviation_of_the_jackknife_bias": 0.327,
+      "standard_deviation_of_the_log": 0.193,
+      "true_log": 0.512
+     },
+     "scaled/shifted": {
+      "bias": -0.042,
+      "error_over_standard_deviation": 1.419,
+      "mean_error_over_standard_deviation": 1.36,
+      "mean_jackknife_bias": -0.029,
+      "rate_beyond_two_corrected_errors": 0.107,
+      "rate_beyond_two_errors_of_the_truth": 0.02,
+      "standard_deviation_of_the_jackknife_bias": 0.371,
+      "standard_deviation_of_the_log": 0.218,
+      "true_log": 0.688
+     }
+    },
+    "standard_deviation": {
+     "drop/none": {
+      "bias": 0.005,
+      "error_over_standard_deviation": 1.048,
+      "mean_error_over_standard_deviation": 0.987,
+      "mean_jackknife_bias": 0.016,
+      "rate_beyond_two_corrected_errors": 0.09,
+      "rate_beyond_two_errors_of_the_truth": 0.083,
+      "standard_deviation_of_the_jackknife_bias": 0.021,
+      "standard_deviation_of_the_log": 0.142,
+      "true_log": 0.307
+     },
+     "scaled/drop": {
+      "bias": -0.03,
+      "error_over_standard_deviation": 1.123,
+      "mean_error_over_standard_deviation": 1.061,
+      "mean_jackknife_bias": -0.062,
+      "rate_beyond_two_corrected_errors": 0.117,
+      "rate_beyond_two_errors_of_the_truth": 0.083,
+      "standard_deviation_of_the_jackknife_bias": 0.061,
+      "standard_deviation_of_the_log": 0.108,
+      "true_log": 0.239
+     },
+     "scaled/none": {
+      "bias": -0.026,
+      "error_over_standard_deviation": 1.196,
+      "mean_error_over_standard_deviation": 1.131,
+      "mean_jackknife_bias": -0.046,
+      "rate_beyond_two_corrected_errors": 0.115,
+      "rate_beyond_two_errors_of_the_truth": 0.083,
+      "standard_deviation_of_the_jackknife_bias": 0.063,
+      "standard_deviation_of_the_log": 0.138,
+      "true_log": 0.546
+     },
+     "scaled/shifted": {
+      "bias": -0.033,
+      "error_over_standard_deviation": 1.227,
+      "mean_error_over_standard_deviation": 1.168,
+      "mean_jackknife_bias": -0.048,
+      "rate_beyond_two_corrected_errors": 0.117,
+      "rate_beyond_two_errors_of_the_truth": 0.07,
+      "standard_deviation_of_the_jackknife_bias": 0.089,
+      "standard_deviation_of_the_log": 0.154,
+      "true_log": 0.7
+     }
+    }
+   },
+   "synthetic_track_correlation": {
+    "1": 0.755,
+    "10": -0.043,
+    "12": -0.028,
+    "2": 0.41,
+    "4": -0.019,
+    "8": -0.063
+   },
+   "track_correlation": {
+    "1": 0.772,
+    "10": 0.18,
+    "12": 0.147,
+    "2": 0.356,
+    "4": -0.004,
+    "8": 0.187
+   }
+  },
+  "ed138-39-gls-gap": {
+   "bias_with_the_factors_held": {
+    "drop/none": -0.016,
+    "scaled/drop": -0.022,
+    "scaled/none": -0.038,
+    "scaled/shifted": -0.02
+   },
+   "bin_track_correlation_lag_4": -0.085,
+   "mean_bias_of_the_ratios_of_scaled": {
+    "median_distance": {
+     "field": 0.253,
+     "synthetic_mean": -0.027,
+     "synthetic_rate_as_far_on_that_side": 0.11,
+     "synthetic_standard_deviation": 0.23
+    },
+    "standard_deviation": {
+     "field": -0.008,
+     "synthetic_mean": -0.024,
+     "synthetic_rate_as_far_on_that_side": 0.69,
+     "synthetic_standard_deviation": 0.035
+    }
+   },
+   "scatter_of_the_second_side_over_the_first": 0.646,
+   "scatter_per_side": {
+    "median_distance": {
+     "drop/none": {
+      "bias": 0.009,
+      "error_over_standard_deviation": 1.538,
+      "mean_error_over_standard_deviation": 1.446,
+      "mean_jackknife_bias": -0.009,
+      "rate_beyond_two_corrected_errors": 0.105,
+      "rate_beyond_two_errors_of_the_truth": 0.04,
+      "standard_deviation_of_the_jackknife_bias": 0.218,
+      "standard_deviation_of_the_log": 0.096,
+      "true_log": -0.007
+     },
+     "scaled/drop": {
+      "bias": -0.009,
+      "error_over_standard_deviation": 1.44,
+      "mean_error_over_standard_deviation": 1.364,
+      "mean_jackknife_bias": 0.007,
+      "rate_beyond_two_corrected_errors": 0.083,
+      "rate_beyond_two_errors_of_the_truth": 0.022,
+      "standard_deviation_of_the_jackknife_bias": 0.241,
+      "standard_deviation_of_the_log": 0.137,
+      "true_log": 0.133
+     },
+     "scaled/none": {
+      "bias": 0.0,
+      "error_over_standard_deviation": 1.458,
+      "mean_error_over_standard_deviation": 1.371,
+      "mean_jackknife_bias": -0.002,
+      "rate_beyond_two_corrected_errors": 0.095,
+      "rate_beyond_two_errors_of_the_truth": 0.03,
+      "standard_deviation_of_the_jackknife_bias": 0.248,
+      "standard_deviation_of_the_log": 0.135,
+      "true_log": 0.125
+     },
+     "scaled/shifted": {
+      "bias": 0.0,
+      "error_over_standard_deviation": 1.546,
+      "mean_error_over_standard_deviation": 1.462,
+      "mean_jackknife_bias": -0.001,
+      "rate_beyond_two_corrected_errors": 0.092,
+      "rate_beyond_two_errors_of_the_truth": 0.013,
+      "standard_deviation_of_the_jackknife_bias": 0.275,
+      "standard_deviation_of_the_log": 0.133,
+      "true_log": 0.122
+     }
+    },
+    "standard_deviation": {
+     "drop/none": {
+      "bias": 0.004,
+      "error_over_standard_deviation": 1.012,
+      "mean_error_over_standard_deviation": 0.94,
+      "mean_jackknife_bias": -0.001,
+      "rate_beyond_two_corrected_errors": 0.107,
+      "rate_beyond_two_errors_of_the_truth": 0.098,
+      "standard_deviation_of_the_jackknife_bias": 0.006,
+      "standard_deviation_of_the_log": 0.043,
+      "true_log": -0.009
+     },
+     "scaled/drop": {
+      "bias": -0.008,
+      "error_over_standard_deviation": 1.103,
+      "mean_error_over_standard_deviation": 1.042,
+      "mean_jackknife_bias": -0.009,
+      "rate_beyond_two_corrected_errors": 0.102,
+      "rate_beyond_two_errors_of_the_truth": 0.08,
+      "standard_deviation_of_the_jackknife_bias": 0.035,
+      "standard_deviation_of_the_log": 0.081,
+      "true_log": 0.143
+     },
+     "scaled/none": {
+      "bias": -0.004,
+      "error_over_standard_deviation": 1.11,
+      "mean_error_over_standard_deviation": 1.047,
+      "mean_jackknife_bias": -0.01,
+      "rate_beyond_two_corrected_errors": 0.115,
+      "rate_beyond_two_errors_of_the_truth": 0.07,
+      "standard_deviation_of_the_jackknife_bias": 0.035,
+      "standard_deviation_of_the_log": 0.073,
+      "true_log": 0.134
+     },
+     "scaled/shifted": {
+      "bias": 0.0,
+      "error_over_standard_deviation": 1.131,
+      "mean_error_over_standard_deviation": 1.076,
+      "mean_jackknife_bias": -0.016,
+      "rate_beyond_two_corrected_errors": 0.087,
+      "rate_beyond_two_errors_of_the_truth": 0.062,
+      "standard_deviation_of_the_jackknife_bias": 0.047,
+      "standard_deviation_of_the_log": 0.078,
+      "true_log": 0.126
+     }
+    }
+   },
+   "synthetic_track_correlation": {
+    "1": 0.591,
+    "10": -0.034,
+    "12": -0.017,
+    "2": 0.01,
+    "4": -0.304,
+    "8": 0.057
+   },
+   "track_correlation": {
+    "1": 0.595,
+    "10": 0.243,
+    "12": 0.184,
+    "2": 0.085,
+    "4": -0.33,
+    "8": 0.081
+   }
+  },
+  "ed138-66-gls-gap": {
+   "bias_with_the_factors_held": {
+    "drop/none": -0.007,
+    "scaled/drop": -0.014,
+    "scaled/none": -0.021,
+    "scaled/shifted": 0.001
+   },
+   "bin_track_correlation_lag_4": -0.072,
+   "mean_bias_of_the_ratios_of_scaled": {
+    "median_distance": {
+     "field": 0.414,
+     "synthetic_mean": -0.04,
+     "synthetic_rate_as_far_on_that_side": 0.037,
+     "synthetic_standard_deviation": 0.255
+    },
+    "standard_deviation": {
+     "field": -0.14,
+     "synthetic_mean": -0.043,
+     "synthetic_rate_as_far_on_that_side": 0.028,
+     "synthetic_standard_deviation": 0.052
+    }
+   },
+   "scatter_of_the_second_side_over_the_first": 1.357,
+   "scatter_per_side": {
+    "median_distance": {
+     "drop/none": {
+      "bias": -0.006,
+      "error_over_standard_deviation": 1.28,
+      "mean_error_over_standard_deviation": 1.212,
+      "mean_jackknife_bias": 0.015,
+      "rate_beyond_two_corrected_errors": 0.102,
+      "rate_beyond_two_errors_of_the_truth": 0.058,
+      "standard_deviation_of_the_jackknife_bias": 0.22,
+      "standard_deviation_of_the_log": 0.143,
+      "true_log": 0.102
+     },
+     "scaled/drop": {
+      "bias": -0.026,
+      "error_over_standard_deviation": 1.323,
+      "mean_error_over_standard_deviation": 1.258,
+      "mean_jackknife_bias": -0.037,
+      "rate_beyond_two_corrected_errors": 0.105,
+      "rate_beyond_two_errors_of_the_truth": 0.033,
+      "standard_deviation_of_the_jackknife_bias": 0.282,
+      "standard_deviation_of_the_log": 0.171,
+      "true_log": 0.25
+     },
+     "scaled/none": {
+      "bias": -0.033,
+      "error_over_standard_deviation": 1.327,
+      "mean_error_over_standard_deviation": 1.259,
+      "mean_jackknife_bias": -0.022,
+      "rate_beyond_two_corrected_errors": 0.107,
+      "rate_beyond_two_errors_of_the_truth": 0.025,
+      "standard_deviation_of_the_jackknife_bias": 0.27,
+      "standard_deviation_of_the_log": 0.184,
+      "true_log": 0.352
+     },
+     "scaled/shifted": {
+      "bias": -0.017,
+      "error_over_standard_deviation": 1.422,
+      "mean_error_over_standard_deviation": 1.357,
+      "mean_jackknife_bias": -0.025,
+      "rate_beyond_two_corrected_errors": 0.102,
+      "rate_beyond_two_errors_of_the_truth": 0.033,
+      "standard_deviation_of_the_jackknife_bias": 0.31,
+      "standard_deviation_of_the_log": 0.187,
+      "true_log": 0.357
+     }
+    },
+    "standard_deviation": {
+     "drop/none": {
+      "bias": -0.003,
+      "error_over_standard_deviation": 0.921,
+      "mean_error_over_standard_deviation": 0.859,
+      "mean_jackknife_bias": 0.0,
+      "rate_beyond_two_corrected_errors": 0.107,
+      "rate_beyond_two_errors_of_the_truth": 0.125,
+      "standard_deviation_of_the_jackknife_bias": 0.01,
+      "standard_deviation_of_the_log": 0.088,
+      "true_log": 0.116
+     },
+     "scaled/drop": {
+      "bias": -0.024,
+      "error_over_standard_deviation": 1.092,
+      "mean_error_over_standard_deviation": 1.021,
+      "mean_jackknife_bias": -0.05,
+      "rate_beyond_two_corrected_errors": 0.11,
+      "rate_beyond_two_errors_of_the_truth": 0.1,
+      "standard_deviation_of_the_jackknife_bias": 0.046,
+      "standard_deviation_of_the_log": 0.104,
+      "true_log": 0.259
+     },
+     "scaled/none": {
+      "bias": -0.028,
+      "error_over_standard_deviation": 1.033,
+      "mean_error_over_standard_deviation": 0.968,
+      "mean_jackknife_bias": -0.049,
+      "rate_beyond_two_corrected_errors": 0.113,
+      "rate_beyond_two_errors_of_the_truth": 0.098,
+      "standard_deviation_of_the_jackknife_bias": 0.046,
+      "standard_deviation_of_the_log": 0.127,
+      "true_log": 0.375
+     },
+     "scaled/shifted": {
+      "bias": -0.007,
+      "error_over_standard_deviation": 1.132,
+      "mean_error_over_standard_deviation": 1.065,
+      "mean_jackknife_bias": -0.022,
+      "rate_beyond_two_corrected_errors": 0.098,
+      "rate_beyond_two_errors_of_the_truth": 0.065,
+      "standard_deviation_of_the_jackknife_bias": 0.066,
+      "standard_deviation_of_the_log": 0.132,
+      "true_log": 0.37
+     }
+    }
+   },
+   "synthetic_track_correlation": {
+    "1": 0.635,
+    "10": -0.034,
+    "12": -0.074,
+    "2": 0.073,
+    "4": -0.366,
+    "8": 0.124
+   },
+   "track_correlation": {
+    "1": 0.655,
+    "10": 0.155,
+    "12": -0.096,
+    "2": 0.151,
+    "4": -0.434,
+    "8": 0.089
+   }
+  },
+  "tno2-73-gls-gap": {
+   "bias_with_the_factors_held": {
+    "drop/none": -0.002,
+    "scaled/drop": -0.008,
+    "scaled/none": -0.01,
+    "scaled/shifted": -0.039
+   },
+   "bin_track_correlation_lag_4": -0.122,
+   "mean_bias_of_the_ratios_of_scaled": {
+    "median_distance": {
+     "field": 0.384,
+     "synthetic_mean": -0.035,
+     "synthetic_rate_as_far_on_that_side": 0.043,
+     "synthetic_standard_deviation": 0.239
+    },
+    "standard_deviation": {
+     "field": -0.017,
+     "synthetic_mean": -0.028,
+     "synthetic_rate_as_far_on_that_side": 0.583,
+     "synthetic_standard_deviation": 0.041
+    }
+   },
+   "scatter_of_the_second_side_over_the_first": 1.037,
+   "scatter_per_side": {
+    "median_distance": {
+     "drop/none": {
+      "bias": -0.009,
+      "error_over_standard_deviation": 1.589,
+      "mean_error_over_standard_deviation": 1.483,
+      "mean_jackknife_bias": 0.003,
+      "rate_beyond_two_corrected_errors": 0.117,
+      "rate_beyond_two_errors_of_the_truth": 0.022,
+      "standard_deviation_of_the_jackknife_bias": 0.22,
+      "standard_deviation_of_the_log": 0.108,
+      "true_log": -0.106
+     },
+     "scaled/drop": {
+      "bias": 0.004,
+      "error_over_standard_deviation": 1.347,
+      "mean_error_over_standard_deviation": 1.271,
+      "mean_jackknife_bias": -0.016,
+      "rate_beyond_two_corrected_errors": 0.1,
+      "rate_beyond_two_errors_of_the_truth": 0.048,
+      "standard_deviation_of_the_jackknife_bias": 0.279,
+      "standard_deviation_of_the_log": 0.174,
+      "true_log": 0.357
+     },
+     "scaled/none": {
+      "bias": -0.005,
+      "error_over_standard_deviation": 1.399,
+      "mean_error_over_standard_deviation": 1.321,
+      "mean_jackknife_bias": -0.014,
+      "rate_beyond_two_corrected_errors": 0.092,
+      "rate_beyond_two_errors_of_the_truth": 0.037,
+      "standard_deviation_of_the_jackknife_bias": 0.267,
+      "standard_deviation_of_the_log": 0.158,
+      "true_log": 0.251
+     },
+     "scaled/shifted": {
+      "bias": -0.012,
+      "error_over_standard_deviation": 1.304,
+      "mean_error_over_standard_deviation": 1.237,
+      "mean_jackknife_bias": -0.027,
+      "rate_beyond_two_corrected_errors": 0.092,
+      "rate_beyond_two_errors_of_the_truth": 0.035,
+      "standard_deviation_of_the_jackknife_bias": 0.283,
+      "standard_deviation_of_the_log": 0.179,
+      "true_log": 0.393
+     }
+    },
+    "standard_deviation": {
+     "drop/none": {
+      "bias": -0.002,
+      "error_over_standard_deviation": 1.2,
+      "mean_error_over_standard_deviation": 1.129,
+      "mean_jackknife_bias": 0.002,
+      "rate_beyond_two_corrected_errors": 0.087,
+      "rate_beyond_two_errors_of_the_truth": 0.045,
+      "standard_deviation_of_the_jackknife_bias": 0.008,
+      "standard_deviation_of_the_log": 0.048,
+      "true_log": -0.113
+     },
+     "scaled/drop": {
+      "bias": -0.002,
+      "error_over_standard_deviation": 1.052,
+      "mean_error_over_standard_deviation": 0.983,
+      "mean_jackknife_bias": -0.021,
+      "rate_beyond_two_corrected_errors": 0.102,
+      "rate_beyond_two_errors_of_the_truth": 0.09,
+      "standard_deviation_of_the_jackknife_bias": 0.04,
+      "standard_deviation_of_the_log": 0.116,
+      "true_log": 0.4
+     },
+     "scaled/none": {
+      "bias": -0.004,
+      "error_over_standard_deviation": 1.126,
+      "mean_error_over_standard_deviation": 1.05,
+      "mean_jackknife_bias": -0.018,
+      "rate_beyond_two_corrected_errors": 0.1,
+      "rate_beyond_two_errors_of_the_truth": 0.08,
+      "standard_deviation_of_the_jackknife_bias": 0.039,
+      "standard_deviation_of_the_log": 0.101,
+      "true_log": 0.287
+     },
+     "scaled/shifted": {
+      "bias": -0.014,
+      "error_over_standard_deviation": 1.053,
+      "mean_error_over_standard_deviation": 0.99,
+      "mean_jackknife_bias": -0.036,
+      "rate_beyond_two_corrected_errors": 0.102,
+      "rate_beyond_two_errors_of_the_truth": 0.095,
+      "standard_deviation_of_the_jackknife_bias": 0.049,
+      "standard_deviation_of_the_log": 0.112,
+      "true_log": 0.433
+     }
+    }
+   },
+   "synthetic_track_correlation": {
+    "1": 0.572,
+    "10": -0.032,
+    "12": -0.019,
+    "2": 0.027,
+    "4": -0.246,
+    "8": 0.035
+   },
+   "track_correlation": {
+    "1": 0.582,
+    "10": 0.096,
+    "12": -0.099,
+    "2": 0.182,
+    "4": -0.256,
+    "8": -0.014
+   }
+  }
+ },
+ "joint_rate_of_the_three_scored_fields": 0.00018,
+ "seed": 58116
+}

@@ -1,0 +1,99 @@
+{
+ "array": "ed138-12-gls",
+ "bins": 123,
+ "mean_size_of_the_jackknife_bias": {
+  "median_distance": 0.169,
+  "standard_deviation": 0.245
+ },
+ "offset_tracks": {
+  "drop": {
+   "kurtosis": 2.132,
+   "percentile_95_over_scatter": 1.51,
+   "standard_deviation": 3.474
+  },
+  "none": {
+   "kurtosis": 2.951,
+   "percentile_95_over_scatter": 2.301,
+   "standard_deviation": 6.25
+  },
+  "scaled": {
+   "kurtosis": 2.248,
+   "percentile_95_over_scatter": 1.549,
+   "standard_deviation": 1.583
+  },
+  "shifted": {
+   "kurtosis": 3.375,
+   "percentile_95_over_scatter": 2.326,
+   "standard_deviation": 3.981
+  }
+ },
+ "ratios": {
+  "median_distance": {
+   "drop/none": {
+    "call": "tie",
+    "jackknife_bias": 0.295,
+    "log": 0.26,
+    "standard_error": 0.366
+   },
+   "scaled/drop": {
+    "call": "wins",
+    "jackknife_bias": -0.199,
+    "log": 0.524,
+    "standard_error": 0.231
+   },
+   "scaled/none": {
+    "call": "tie",
+    "jackknife_bias": 0.095,
+    "log": 0.785,
+    "standard_error": 0.471
+   },
+   "scaled/shifted": {
+    "call": "tie",
+    "jackknife_bias": 0.213,
+    "log": 0.867,
+    "standard_error": 0.456
+   }
+  },
+  "standard_deviation": {
+   "drop/none": {
+    "call": "wins",
+    "jackknife_bias": 0.008,
+    "log": 0.505,
+    "standard_error": 0.161
+   },
+   "scaled/drop": {
+    "call": "wins",
+    "jackknife_bias": -0.271,
+    "log": 0.484,
+    "standard_error": 0.146
+   },
+   "scaled/none": {
+    "call": "wins",
+    "jackknife_bias": -0.263,
+    "log": 0.989,
+    "standard_error": 0.264
+   },
+   "scaled/shifted": {
+    "call": "wins",
+    "jackknife_bias": -0.2,
+    "log": 1.075,
+    "standard_error": 0.262
+   }
+  }
+ },
+ "segments": [
+  [
+   0,
+   61
+  ],
+  [
+   61,
+   69
+  ],
+  [
+   69,
+   123
+  ]
+ ],
+ "verdict": "fails"
+}
