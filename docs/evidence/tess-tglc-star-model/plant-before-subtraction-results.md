@@ -2,6 +2,9 @@
 
 The predictions and the rule are those of [PREDICTIONS-plant-before-subtraction.md](PREDICTIONS-plant-before-subtraction.md).
 
+**The star model takes 1.2 to 1.3 percent of the source at the median, and up to a third on single tracks. The choice between scaling the bin errors and
+dropping the bins after the gap stays undecided, as with the source planted after the subtraction.**
+
 ## The first run fails its control, and no verdict is read
 
 The run of 2026-12-31T08:00Z to 09:55Z fails PB-0. The bare table departs from the retained one by up to 3.07 formal errors, on the
@@ -25,3 +28,50 @@ The star cone was the first suspect and is refuted: another cone leaves the depa
 
 Written 2026-12-31T10:11:49Z, before the second run starts. The folder takes its plan and cone from `tno2_forced_recovery.plan` on the retained
 ephemeris, and its tile 0 from that plan. The other three tiles, the script, the predictions and every threshold stay. PB-0 is read first again.
+
+## The second run holds its control, and the verdict is read
+
+The run of 2026-12-31T10:51Z to 12:35Z meets PB-0: both tables equal the retained ones within 0.000004 formal errors, on the same bins.
+
+| Rule | Recovered fraction, 0.91 e/s | 10 to 90 percent of the tracks | Recovered fraction, 9.1 e/s | S/N over scatter, 0.91 e/s | The same, planted after |
+|---|---|---|---|---|---|
+| none | 0.988 +- 0.001 | 0.920 to 0.995 | 0.988 +- 0.002 | 3.07 | 3.17 |
+| drop | 0.987 +- 0.002 | 0.915 to 0.994 | 0.987 +- 0.002 | 6.48 | 6.72 |
+| scaled | 0.988 +- 0.002 | 0.905 to 0.995 | 0.988 +- 0.002 | 8.36 | 8.69 |
+
+The log ratio of "scaled" over "none" is 1.00 +- 0.24, a win; that of "scaled" over "drop" is 0.26 +- 0.19, a tie. The verdict is "undecided,
+scaled leads".
+
+| Id | Outcome | Reading |
+|---|---|---|
+| PB-0 | fails in the first run, holds in the second | 3.07 and 0.000004 formal errors |
+| PB-1, 0.90 to 1.00 | holds | 0.987 to 0.988 |
+| PB-2, rules within 0.03 | holds | 0.0012 |
+| PB-3, scaled, drop, none; a win over none | holds | the order and the win |
+| PB-4, "tie" with drop | holds | 0.26 +- 0.19 |
+| PB-5, fluxes within 0.02 | holds | 0.0006 or less |
+
+## The loss on single tracks (exploratory)
+
+The median hides a tail. Under plain errors 7 of the 84 tracks keep under 0.90 of the source, all at offsets of -9 to -19 pixels, and the
+lowest keeps 0.70; under scaled errors the lowest keeps 0.67. The same tracks lose as much at ten times the flux, so the loss is a fixed
+fraction. The brightest star of the neighborhood, TESS magnitude 8.2 at an offset of -15.4, lies between the two groups of these tracks, but a star of
+magnitude 8.5 at an offset of 0.4 goes with no such loss, so the star alone does not explain it. The cause is open. A flux limit from one track
+on this field carries this loss as an error of its own.
+
+## Limits of the result
+
+- The limits fixed beforehand hold: one field, one gap, one kernel, and no smear over the three hours of a bin.
+- The tracks lie 0.98 rows apart under 11-row patches, so the 84 fractions are not independent; the errors come from blocks of 12.
+- The body's own track is not planted.
+
+## Record
+
+```sh
+cd docs/evidence/tess-tglc-star-model
+"$PYTHON" -B plant_before_subtraction.py --self-test
+"$PYTHON" -B plant_before_subtraction.py verdict plant-before-subtraction/plants-far1.npz --check plant-before-subtraction/verdict.json
+```
+
+[inputs.tsv](plant-before-subtraction/inputs.tsv) gives the digests of the inputs of the second run. The probe cutout, the plan and the star cone were
+made again and have other digests than those of the first study, and the table replays from them.
