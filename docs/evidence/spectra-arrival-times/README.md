@@ -2,7 +2,7 @@
 
 `gororoba_quantum/spectra/timing.py` holds the residuals of a pulsar timing model with the model's own columns and its noise basis, takes both out together and
 searches the rest for a sinusoid. PINT (`pint-pulsar` 1.1.8) reads the files and evaluates the model. [PREDICTIONS.md](PREDICTIONS.md) fixes seven
-thresholds before a planted signal was scored (commit `28aa6f10e`). All seven hold on ten pulsars of the NANOGrav 15-year release v2.1.0.
+thresholds before a planted signal was scored (commit `28aa6f10e`). On ten pulsars of the NANOGrav 15-year release v2.1.0 six hold and A6, the amplitude, fails. On ten further pulsars V5, the recovery, fails with 8 of 10.
 
 ## Mechanism
 
@@ -21,10 +21,27 @@ Measured data with planted signals; false alarms simulated. Record: [controls.js
 | A3 | at most 1 of 10 published residual sets passes | 1, J0509+0856 | yes, at the limit |
 | A4 | spin-down and proper motion return within 0.1 standard error; statistic moves by at most 1 | 0.0001; 0.00002 | yes |
 | A5 | at least 9 of 10 sinusoids at 300 days found | 10, each within 0.34 of a resolution element | yes |
-| A6 | median amplitude ratio 0.9 to 1.1 | 0.910 | yes, near the edge |
+| A6 | median amplitude ratio 0.9 to 1.1 | 0.878; the first run gave 0.910 with an error in the scan | **no** |
 | A7 | at most 2 of 10 found at one year | 0; the largest statistic moves by at most 0.15 | yes |
 
+## Correction and second set
+
+A reader found that the share of a sinusoid the model leaves ignored the cross term of its two quadratures, so the floor passed frequencies below it. With the correct
+share A6 fails ([controls-corrected.json](controls-corrected.json)). [controls.json](controls.json) is the first run. The second set ([controls-second.json](controls-second.json)) was predicted in `08bffa0fe`.
+
+| Id | Found | Holds |
+|---|---|---|
+| V1, V2, V4, V7 | 0.007 standard errors; at most 1.6 percent; 0.006 and 0.03; 0 of 10 | yes |
+| V3 | 1 of 10 passes as published, J1022+1001 | yes, at the limit |
+| V5 | 8 of 10 found, where 9 were asked | **no** |
+| V6 | median ratio 1.037 at the planted period, over 0.85 to 1.12 | yes |
+
+The adapter is therefore not accepted as a blind search for an unknown period. At a period given beforehand its amplitude is unbiased in both sets. The cause of the two misses is open.
+
 ## What the thresholds do not show
+
+- **The false-alarm test draws from the noise model it uses.** It checks the algebra and not whether the published noise describes the residuals. The thresholds are for one pulsar; at 1 percent each,
+  one pass in ten pulsars has a chance of about 10 percent.
 
 - **A1 and A4 share PINT's design matrix.** They test the algebra and the units, not the timing model. `tests/test_spectra_timing.py` checks the
   same algebra against a dense covariance without PINT.
