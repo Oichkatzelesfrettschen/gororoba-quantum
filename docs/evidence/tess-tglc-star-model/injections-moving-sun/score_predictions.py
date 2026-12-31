@@ -1,0 +1,102 @@
+"""Apply the thresholds of PREDICTIONS.md to the records of nbody_injections.py.
+
+score_predictions.py ccd3.json ccd4.json --out FILE
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+from typing import Any
+
+REST, MOVING = "sun_at_rest", "sun_moving"
+ALPHA = 0.01
+
+
+def pick(rows: list[dict[str, Any]], **want: Any) -> list[dict[str, Any]]:
+    got = [r for r in rows if all(r[k] == v for k, v in want.items())]
+    if not got:
+        raise ValueError(f"no row for {want}")
+    return got
+
+
+def differences(rest: list[dict[str, Any]], moving: list[dict[str, Any]], body: str, value: str) -> list[float]:
+    twin = {r[body]: r[value] for r in rest}
+    if set(twin) != {r[body] for r in moving}:
+        raise ValueError("the arms hold different bodies")
+    return [r[value] - twin[r[body]] for r in moving if r[value] is not None and twin[r[body]] is not None]
+
+
+def first_set(record: dict[str, Any]) -> dict[str, Any]:
+    rows = [r for r in record["rows"] if r["body"] != "edge"]
+    edge = {r["arm"]: r for r in pick(record["rows"], body="edge", flux=2.5)}
+    arms = {f: {a: pick(rows, arm=a, flux=f) for a in (REST, MOVING)} for f in (0.0, 2.5)}
+    count = {f: {a: sum(r["p"] <= ALPHA for r in v) for a, v in arms[f].items()} for f in arms}
+    lost = count[2.5][REST] - count[2.5][MOVING]
+    change = differences(arms[2.5][REST], arms[2.5][MOVING], "body", "J")
+
+    def stretch(arm: str) -> dict[str, float]:
+        return {r["body"]: r["nearest_d_au"] / r["d_au"] - 1 for r in arms[0.0][arm]}
+
+    rest, moving = stretch(REST), stretch(MOVING)
+    farther = {b: abs(moving[b]) - abs(rest[b]) for b in moving}
+    miss = max(r["nearest_px"] for r in arms[0.0][MOVING])
+    return {
+        "I1_ccd3": {"passes": count[0.0], "holds": max(count[0.0].values()) <= 1},
+        "I2": {"passes": count[2.5], "lost": lost, "holds": lost <= 2},
+        "I3": {"median_change": median(change), "compared": len(change), "holds": abs(median(change)) <= 0.5},
+        "I4": {
+            "largest_miss_px": miss,
+            "largest_extra_distance_error": max(farther.values()),
+            "median_signed_change": median(moving[b] - rest[b] for b in moving),
+            "holds": miss <= 0.6 and max(farther.values()) <= 0.01,
+        },
+        "I5": {"p": {a: r["p"] for a, r in edge.items()}, "holds": edge[MOVING]["p"] > ALPHA >= edge[REST]["p"]},
+        "I9": {
+            "nearest_px": {a: r["nearest_px"] for a, r in edge.items()},
+            "holds": edge[MOVING]["nearest_px"] > 1 and edge[REST]["nearest_px"] < 0.6,
+        },
+    }
+
+
+def second_set(record: dict[str, Any]) -> dict[str, Any]:
+    near = record["sector59"]
+    count = {f: {a: sum(r["passes"] for r in pick(near, arm=a, flux=f)) for a in (REST, MOVING)} for f in (0.0, 0.72)}
+    middle = {a: median(r["snr"] or 0.0 for r in pick(near, arm=a, flux=0.72)) for a in (REST, MOVING)}
+    out: dict[str, Any] = {
+        "I6": {
+            "passes": count[0.72],
+            "median_score": middle,
+            "holds": abs(count[0.72][MOVING] - 11) <= 2 and abs(middle[MOVING] - middle[REST]) <= 0.5,
+        }
+    }
+    empty, same, read = {"59-1-4": count[0.0]}, {}, {}
+    for key in ("73-1-4", "73-1-3"):
+        by = {f: {a: pick(record["sector73"], key=key, arm=a, flux=f) for a in (REST, MOVING)} for f in (0.0, 0.72)}
+        empty[key] = {a: sum(r["p"] <= ALPHA for r in v) for a, v in by[0.0].items()}
+        read[key] = {a: sum(r["p"] <= ALPHA for r in v) for a, v in by[0.72].items()}
+        same[key] = {a: median(r["same_state_score"] or 0.0 for r in v) for a, v in by[0.72].items()}
+    out["I1_ccd4"] = {"passes": empty, "holds": max(n for v in empty.values() for n in v.values()) <= 1}
+    out["I7"] = {"median_score": same, "holds": all(v[MOVING] < v[REST] / 2 for v in same.values())}
+    out["I8"] = {"passes": read, "holds": all(abs(v[MOVING] - v[REST]) <= 3 for v in read.values())}
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("ccd3", type=Path)
+    parser.add_argument("ccd4", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    a = parser.parse_args()
+    one, two = (json.loads(p.read_text()) for p in (a.ccd3, a.ccd4))
+    off = {"ccd3": one["control_rows_off"], "ccd4": two["control_rows_off"]}
+    verdicts = {"I0": {"rows_off": off, "holds": not any(off.values())}, **first_set(one), **second_set(two)}
+    a.out.write_text(json.dumps(verdicts, indent=1, allow_nan=False) + "\n")
+    for name, v in verdicts.items():
+        print(name, "holds" if v["holds"] else "FAILS", {k: x for k, x in v.items() if k != "holds"})
+
+
+if __name__ == "__main__":
+    main()
