@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import itertools
 import json
 import sys
 import time
@@ -79,7 +80,9 @@ SEEDS = {"blocks": f"{DRAW}#5", "noise": f"{DRAW}#6"}
 RECOVERY_LOSS = 0.05
 # Widths in px added to every planted star by the descriptive record.
 WIDER = (0.0, 0.05, 0.1, 0.2)
-# White noise of unit spread: this flux gives heights like those of the sources on the sky.
+# Edges of its bins of height; the last holds every higher peak.
+HEIGHT_BINS = (2.75, 3.0, 3.25, 3.6, 99.0)
+# White noise of unit spread: at this flux the found sources have a median height of 3.45, against 4.15 on the sky.
 NOISE_MAPS, NOISE_FLUX, NOISE_BLUR = 960, 1.0, 0.80
 # Maxima from this height up enter the pairs of equal height.
 LEAST_HEIGHT = 2.75
@@ -603,9 +606,10 @@ def noise_record() -> dict[str, Any]:
     }
 
 
-def wider_record() -> dict[str, Any]:
-    """False passes at equal recovery were every planted star of the new maps wider by a fixed amount.  Descriptive: it
-    follows the verdict and changes none."""
+def descriptive_record() -> dict[str, Any]:
+    """Readings made after the verdict, which change none.  False passes at equal recovery were every planted star
+    of the new maps wider by a fixed amount at the height it has, and the chance that a planted source is wider than a
+    chance maximum within bins of height, on the sky and on white noise."""
     score = json.loads((OUT / "score.json").read_text())
     held = table(kinds(NEW)["star"])
     ones, width = np.ones(len(held.bare["height"])), held.planted["width"]
@@ -614,10 +618,18 @@ def wider_record() -> dict[str, Any]:
         moved = Table(held.bare, {**held.planted, "width": width + added}, held.failed, held.places)
         found = shares(moved, score["weight"], None, ones)
         passes[f"{added:.2f}"] = {rule: round(share[0] * len(ones)) for rule, share in found.items()}
+    by_height: dict[str, dict[str, Any]] = {}
+    for name, maps in (("sky", held), ("white_noise", table(mn.read_table(OUT / "read-noise.tsv.gz")))):
+        for low, high in itertools.pairwise(HEIGHT_BINS):
+            sides = ((maps.bare, maps.off_edge()), (maps.planted, maps.found()))
+            a, b = (r["width"][k & (r["height"] >= low) & (r["height"] < high)] for r, k in sides)
+            pair = {"chance": len(a), "planted": len(b), "area": shape.area(a, b)}
+            by_height.setdefault(f"{low:.2f}_to_{high:.2f}", {})[name] = pair
     height = held.planted["height"]
     like = held.found() & (height >= 3.2) & (height <= 3.8)
     return {
         "false_passes_by_added_px": passes,
+        "wider_by_height": by_height,
         "weight_fitted_on_the_new_maps": width_weight(held),
         "stars_of_height_3.2_to_3.8": int(like.sum()),
         "share_of_these_at_least_1.05_px_wide": float((width[like] >= 1.05).mean()),
@@ -667,7 +679,7 @@ def stars_cmd(directory: Path) -> None:
 
 def check_cmd() -> None:
     done = []
-    records = {"score": fit_record, "verdict": verdict_record, "noise": noise_record, "wider": wider_record}
+    records = {"score": fit_record, "verdict": verdict_record, "noise": noise_record, "descriptive": descriptive_record}
     for name, record in records.items():
         if (OUT / f"{name}.json").exists():
             stored = json.loads((OUT / f"{name}.json").read_text())
@@ -679,7 +691,7 @@ def check_cmd() -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
-        "command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "stars", "wider", "check")
+        "command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "stars", "descriptive", "check")
     )
     parser.add_argument("--calib", type=Path)
     parser.add_argument("--strip", type=Path)
@@ -693,9 +705,9 @@ def main(argv: list[str] | None = None) -> None:
         stars_cmd(args.strip)
     elif args.command == "noise":
         noise_cmd(args.calib)
-    elif args.command == "wider":
-        ps.write_json(OUT / "wider.json", wider_record())
-        print((OUT / "wider.json").read_text())
+    elif args.command == "descriptive":
+        ps.write_json(OUT / "descriptive.json", descriptive_record())
+        print((OUT / "descriptive.json").read_text())
     elif args.command == "fit":
         refuse_once_open("the score and its cutoffs")
         ps.write_json(OUT / "score.json", fit_record())

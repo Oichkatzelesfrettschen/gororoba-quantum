@@ -217,23 +217,35 @@ class GuardTest(unittest.TestCase):
         hw.check_cmd()
 
     def test_retained_counts_follow_from_the_tables(self) -> None:
-        """Every count of the verdict from the tables, and the verdict from the retained intervals; the audit test
-        draws the intervals again."""
+        """Every field of the verdict from the tables, but for the ends of the intervals, which the audit test draws
+        again.  The conditions follow from the retained ends."""
         stored = json.loads((hw.OUT / "verdict.json").read_text())
         with mock.patch.object(hw, "RESAMPLES", 2):
-            found = hw.verdict_record()
+            found = json.loads(json.dumps(hw.mn.finite(hw.verdict_record())))
+        drawn = ("intervals", "beats_map_rule", "beats_height", "cutoff_carries")
         for arm in ("star", "gaussian"):
-            for key in ("places", "failed", "measured", "false_passes", "by_flux", "equal_height"):
-                ps.compare(found[arm][key], stored[arm][key], f"{arm} {key}", ps.TABLE_TOLERANCE)
-        ps.compare(found["by_band"], stored["by_band"], "by_band", ps.TABLE_TOLERANCE)
-        ends = [
-            shape["matched"][f"joint_over_{rule}"][1]
-            for shape in stored["star"]["intervals"].values()
-            for rule in ("map_rule", "height")
-        ]
-        self.assertEqual(stored["verdict"], "lower" if max(ends) < 1 else "not shown")
-        for name, record in (("noise", hw.noise_record), ("wider", hw.wider_record)):
-            ps.compare(record(), json.loads((hw.OUT / f"{name}.json").read_text()), name, ps.TABLE_TOLERANCE)
+            kept = stored[arm]
+            shapes = kept["intervals"].values()
+
+            def upper(kind: str, rule: str, shapes: Any = shapes) -> float:
+                return max(shape[kind][f"joint_over_{rule}"][1] for shape in shapes)
+
+            lost = min(shape["frozen"]["joint_recovery_less_map_rule"][0] for shape in shapes)
+            self.assertEqual(kept["beats_map_rule"], upper("matched", "map_rule") < 1)
+            self.assertEqual(kept["beats_height"], upper("matched", "height") < 1)
+            self.assertEqual(kept["cutoff_carries"], upper("frozen", "map_rule") < 1 and lost > -hw.RECOVERY_LOSS)
+            for key in drawn:
+                del found[arm][key]
+        lower = stored["star"]["beats_map_rule"] and stored["star"]["beats_height"]
+        self.assertEqual(stored["verdict"], "lower" if lower else "not shown")
+        for record in (found, stored):
+            del record["verdict"]
+        for arm in ("star", "gaussian"):
+            for key in drawn:
+                del stored[arm][key]
+        ps.compare(found, stored, "verdict", ps.TABLE_TOLERANCE)
+        for name, again in (("noise", hw.noise_record), ("descriptive", hw.descriptive_record)):
+            ps.compare(again(), json.loads((hw.OUT / f"{name}.json").read_text()), name, ps.TABLE_TOLERANCE)
 
 
 if __name__ == "__main__":

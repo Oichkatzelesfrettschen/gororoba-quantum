@@ -1,7 +1,7 @@
 # One score from peak height and blur width
 
 The T3 brief challenges nine claims before the unread sector 86 maps are opened: the source of the weight and the cutoffs, the fairness of the comparison, the verdict rule, the block
-bootstrap, the places and the known bodies, the reading of bare and planted maps, the width as an artifact, the guards and the predictions. All passes below end before the first new map is read.
+bootstrap, the places and the known bodies, the reading of bare and planted maps, the width as an artifact, the guards and the predictions. The three passes and the ruling that follow end before the first new map is read. The fourth pass reads the result.
 
 ## First independent pass
 
@@ -51,3 +51,17 @@ The Advisor reads dc835414a with the first two passes. Ruling: the design stands
 | A verdict withheld for failures spends the maps | Fixed in d0b7922c9. A failed place counts against the joint score. |
 | A rule for a crash; few column and row blocks | Stated in d0b7922c9. |
 | Relabel the narrow sources as an open limit | Done in d0b7922c9 and above. |
+
+## Fourth independent pass, on the result
+
+DeepSeek V4.1 Flash high reads 70710ea25 and counts the false passes again from the tables with its own code: 224, 314 and 134 matched, 300 and 113 frozen, all equal to the record. The change of the script
+after the read touches nothing that the verdict computes. Its worktree remains clean. Verdict: fix first.
+
+| Finding | Disposition and evidence |
+|---|---|
+| 1, the white-noise sources are fainter, so the page may not conclude that the sky makes the difference | Premise confirmed (median height 3.45 against 4.15), alternative refuted. In four bins of height the chance is 0.17 to 0.21 on the sky and 0.45 to 0.60 on white noise (`descriptive.json`). The page states both, and the wrong comment of the script is corrected. |
+| 2, the answer is too strong on the width of real sources, and 2018 PO175 fails by height alone too | Fixed. The answer calls the gain one for planted stars, says that the added width keeps the height, and says that the map rule passes 2018 PO175 where the joint score does not. |
+| 3, the short test misses flags, seeds and one height | Fixed. It compares every field but the ends of the intervals, and derives the conditions from the retained ends. |
+| 4, the end 0.4949 is printed as 0.50 | Fixed. |
+| 5, the check does not recompute every number of the page | Fixed. The page names the four records. |
+| 6, the exact track, the fixed narrow profile, structure fixed on the sky and a linear filter are not named | Fixed. Track and profile are the same in the white-noise run and give no gain there; the other two are named as open. |
