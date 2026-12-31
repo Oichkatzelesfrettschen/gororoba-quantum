@@ -14,11 +14,11 @@ presents D, E, F and I as uncontaminated. It omits the JWST result for D and E.
 | Key | Paper | Read |
 |---|---|---|
 | Suazo2024 | Project Hephaistos II, MNRAS 531, 695-707, doi 10.1093/mnras/stae1186 | Crossref record only |
-| Ren2024 | arXiv:2405.14921v1, radio counterparts of A, B and G | Abstract |
-| Blain2024 | arXiv:2409.11447v1, WISE galaxy confusion | Abstract |
-| Ren2025 | MNRAS 538, L56-L61, doi 10.1093/mnrasl/slaf006 (arXiv:2501.05152v4), e-MERLIN and EVN imaging of G | Abstract |
+| Ren2024 | arXiv:2405.14921v1, radio counterparts of A, B and G | PDF in full (3 pages): Table 1, Sections 2 and 3 |
+| Blain2024 | arXiv:2409.11447v1, WISE galaxy confusion | PDF in full (6 pages): Section 3 and footnote 6 for the densities |
+| Ren2025 | MNRAS 538, L56-L61, doi 10.1093/mnrasl/slaf006 (arXiv:2501.05152v4), e-MERLIN and EVN imaging of G | PDF of the arXiv v4 in full (6 pages): Tables 2 and 3, Sections 3 and 4 |
 | Ren2026 | MNRAS 554, doi 10.1093/mnras/stag1558 (arXiv:2607.03619v7) | v7 Tables 1, 4-6, 10 and 12, Sections 4 and 5.1; v1 Sections 3-6. v7 corrects the AllWISE epochs of A to F |
-| Zackrisson2026 | Project Hephaistos IV, arXiv:2607.09460v1, JWST GO 7199 MIRI imaging and spectroscopy of D and E | Sections 2-5 via a fetch tool's account |
+| Zackrisson2026 | Project Hephaistos IV, arXiv:2607.09460v1, JWST GO 7199 MIRI imaging and spectroscopy of D and E | PDF in full (13 pages): Tables 1 to 3, Sections 2 to 6 |
 | Korn2026 | Project Hephaistos III, arXiv:2607.25701v1, photometry, ALFOSC spectra, TESS | Tables 1, 3 and 4, Discussion |
 
 Crossref resolves all three MNRAS DOIs to the cited titles and lists no retraction or correction notice (2026-12-30).
@@ -33,8 +33,16 @@ class, the named interloper and the status.
   VLBI-confirmed AGN of Ren2025.
 - [P] Zackrisson2026: no mid-infrared excess belongs to the stars D and E. Each excess comes from a galaxy about
   1 arcsec away. The star separates from its galaxy in F560W and F1000W for D, with a lower limit in F1500W, and in
-  F560W alone for E. D's is a point-dominated Hot DOG at z = 0.922 +- 0.002 (Spoon class 2A). E's is a
-  clumpy starburst at z = 0.4104 +- 0.0003 (class 1C). A W4 offset of +1.25 +- 0.31 mag for E stays unexplained.
+  F560W alone for E (Table 2). D's galaxy lies at z = 0.922 +- 0.002, is point-dominated and falls in Spoon class 2A,
+  an obscured AGN (Table 3). The authors call it consistent with a Hot DOG, on its colors, class and dust
+  temperature of 92 +- 10 K. E's is a clumpy starburst at z = 0.4104 +- 0.0003 (class 1C). In W4 the catalog flux of E
+  is brighter than the synthetic MIRI photometry by 1.25 +- 0.31 mag, about 4 sigma, which stays unexplained (Table 1).
+- [P] Zackrisson2026, Figure 1: the W3 centroids lie 0.75 +- 0.22 arcsec (D) and 1.50 +- 0.24 arcsec (E) from the
+  stars, toward the galaxies. Its Section 5.2 counts the centroid method as no evidence of an interloper for D and
+  marginal evidence for E.
+- [P] Ren2025, Table 3: the VLBI core of G holds 13.69 +- 0.12 mJy at 5 GHz with a fitted brightness temperature of
+  (2.30 +- 3.18) x 10^8 K. The fit error exceeds the value, so the stated bound of 10^8 K rests on the fitted size. The
+  flat core spectrum (index 0.02 +- 0.06) and the triple structure at 1.5 GHz support an AGN without it.
 - [P] Korn2026: the five ALFOSC spectra (A, D, H, I, J) show no youth; only I has H-alpha emission, EW about
   -2.8 A, read as activity. The authors now take red background galaxies as the leading explanation for all ten.
 - [I] Status: six candidates (B, C, D, E, G and, through its flat radio source, A) have a named or resolved
@@ -186,12 +194,20 @@ The following reading is exploratory: it was made after the run and changes no t
 - z and near-infrared imaging deeper than the Legacy DR10, VHS and UHS images that Ren2026 Section 4 inspects, at
   the W3 centroid positions of Table 6, tests H and J: a catalogued galaxy sits about 3 arcsec from the centroid of H,
   and an uncatalogued red source 3.35 arcsec from that of J.
-- Chance alignment: Zackrisson2026 estimate 6 WISE-unresolved galaxies within 1 arcsec and 60 within 3.25
-  arcsec among 5e6 stars, so ten blended M dwarfs need no new population.
+- Chance alignment: the known Hot DOG density does not account for the candidates. With N = 5e6 stars, a radius r and a
+  density n, the expected number is N pi r^2 n. At r = 3.25 arcsec it is 0.4 for the 0.032 per square degree of Assef
+  et al. (2015) and 1.3 for the 0.1 of Blain2024. Seven candidates need 0.55 per square degree and ten need 0.78; at 1
+  arcsec, seven need 5.8 and ten 8.3. Blain2024 reaches a handful by taking r = 5 to 6 arcsec (3.0 to 4.4).
+- [P] Zackrisson2026, Section 5.1, derives 6 galaxies within 1 arcsec and 60 within 3.25 arcsec from 15,000 per
+  steradian and rejects both as estimates of the contamination rate, since those color cuts admit galaxies that other
+  steps of the selection remove. It holds a fainter population of Hot DOG-like galaxies to be possible and leaves its
+  counts open. The next measurement is that count about 1 mag below the Assef et al. W3 limit.
+- Ren2024 convert 1 per 31 square degrees to 9e-6 per square arcsecond. The value is 2.5e-9 (Blain2024, footnote 6,
+  marks the figure), so their statement that this density suffices for all seven does not follow.
 
 ## Limits
 
-- Ren2026, Zackrisson2026 and Korn2026 were read through a fetch tool's account of their HTML, not their PDFs.
+- Ren2026 and Korn2026 were read through a fetch tool's account of their HTML, not their PDFs.
   Numbers carried here should be checked against the PDFs before reuse.
 - The control apertures sample sky and faint stars, not stars of the target's brightness, so the excess-rms values
   bound intrinsic variability only to the extent that the noise floor scales with sky.
