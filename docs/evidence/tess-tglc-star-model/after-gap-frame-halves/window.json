@@ -1,0 +1,420 @@
+{
+ "far1": {
+  "interleaved": {
+   "constant_term": {
+    "baseline_level": [
+     213.7,
+     213.7
+    ],
+    "parked": {
+     "shared_a": 4.301,
+     "shared_a_plus_b_times_the_baseline_level": 0.07963
+    },
+    "path": {
+     "shared_a": 3.532,
+     "shared_a_plus_b_times_the_baseline_level": 0.1911
+    }
+   },
+   "every_track_of_the_two_readings": {
+    "bin_0_noise_over_formal": 21.38,
+    "tracks": 84,
+    "window": {
+     "at_least_structure": 8,
+     "at_most_noise": 0,
+     "bins": 10,
+     "median_share": 0.8823,
+     "pooled_share": 0.8943,
+     "pooled_share_error": 0.03932
+    }
+   },
+   "far_move_correlation": {
+    "error": 0.1815,
+    "mean": 0.1166
+   },
+   "jackknife_blocks": {
+    "first_and_last_track_and_size": [
+     [
+      0,
+      11,
+      12
+     ],
+     [
+      12,
+      23,
+      12
+     ],
+     [
+      24,
+      35,
+      12
+     ],
+     [
+      36,
+      47,
+      12
+     ],
+     [
+      48,
+      59,
+      12
+     ],
+     [
+      60,
+      71,
+      12
+     ],
+     [
+      72,
+      83,
+      12
+     ]
+    ],
+    "tracks_dropped": []
+   },
+   "noise_against_level_over_cadences": 0.9743,
+   "window_parked": {
+    "correlation_of_the_amplitude_with_the_level": 0.9523,
+    "fit": {
+     "level_share": 0.9239,
+     "level_share_error": 0.02905,
+     "residual_share": 0.06764,
+     "shared_constant_term": 4.625,
+     "verdict": "follows the level"
+    },
+    "residual_share_of_a_constant": 0.2048
+   },
+   "window_path": {
+    "correlation_of_the_amplitude_with_the_level": 0.9562,
+    "fit": {
+     "level_share": 0.6817,
+     "level_share_error": 0.06295,
+     "residual_share": 0.1172,
+     "shared_constant_term": 59.23,
+     "verdict": "both terms"
+    },
+    "residual_share_of_a_constant": 0.5784
+   }
+  },
+  "time": {
+   "constant_term": {
+    "baseline_level": [
+     213.8,
+     213.7
+    ],
+    "parked": {
+     "shared_a": 3.935,
+     "shared_a_plus_b_times_the_baseline_level": 0.09236
+    },
+    "path": {
+     "shared_a": 3.004,
+     "shared_a_plus_b_times_the_baseline_level": 0.1979
+    }
+   },
+   "every_track_of_the_two_readings": {
+    "bin_0_noise_over_formal": 13.56,
+    "tracks": 84,
+    "window": {
+     "at_least_structure": 6,
+     "at_most_noise": 0,
+     "bins": 10,
+     "median_share": 0.8555,
+     "pooled_share": 0.8892,
+     "pooled_share_error": 0.04258
+    }
+   },
+   "far_move_correlation": {
+    "error": 0.1724,
+    "mean": 0.156
+   },
+   "jackknife_blocks": {
+    "first_and_last_track_and_size": [
+     [
+      0,
+      11,
+      12
+     ],
+     [
+      12,
+      23,
+      12
+     ],
+     [
+      24,
+      35,
+      12
+     ],
+     [
+      36,
+      47,
+      12
+     ],
+     [
+      48,
+      59,
+      12
+     ],
+     [
+      60,
+      71,
+      12
+     ],
+     [
+      72,
+      83,
+      12
+     ]
+    ],
+    "tracks_dropped": []
+   },
+   "noise_against_level_over_cadences": 0.8829,
+   "window_parked": {
+    "correlation_of_the_amplitude_with_the_level": 0.9644,
+    "fit": {
+     "level_share": 0.9207,
+     "level_share_error": 0.02473,
+     "residual_share": 0.07739,
+     "shared_constant_term": 4.592,
+     "verdict": "follows the level"
+    },
+    "residual_share_of_a_constant": 0.2002
+   },
+   "window_path": {
+    "correlation_of_the_amplitude_with_the_level": 0.9703,
+    "fit": {
+     "level_share": 0.6829,
+     "level_share_error": 0.04455,
+     "residual_share": 0.09609,
+     "shared_constant_term": 58.18,
+     "verdict": "both terms"
+    },
+    "residual_share_of_a_constant": 0.6691
+   }
+  }
+ },
+ "read": {
+  "interleaved": {
+   "constant_term": {
+    "baseline_level": [
+     222.1,
+     222.1
+    ],
+    "parked": {
+     "shared_a": 12.32,
+     "shared_a_plus_b_times_the_baseline_level": 0.1893
+    },
+    "path": {
+     "shared_a": 13.69,
+     "shared_a_plus_b_times_the_baseline_level": 0.4606
+    }
+   },
+   "every_track_of_the_two_readings": {
+    "bin_0_noise_over_formal": 37.01,
+    "tracks": 84,
+    "window": {
+     "at_least_structure": 9,
+     "at_most_noise": 0,
+     "bins": 10,
+     "median_share": 0.9181,
+     "pooled_share": 0.9304,
+     "pooled_share_error": 0.02275
+    }
+   },
+   "far_move_correlation": {
+    "error": 0.1479,
+    "mean": -0.004512
+   },
+   "jackknife_blocks": {
+    "first_and_last_track_and_size": [
+     [
+      0,
+      37,
+      12
+     ],
+     [
+      38,
+      49,
+      12
+     ],
+     [
+      50,
+      61,
+      12
+     ],
+     [
+      62,
+      73,
+      12
+     ],
+     [
+      74,
+      83,
+      10
+     ]
+    ],
+    "tracks_dropped": [
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36
+    ]
+   },
+   "noise_against_level_over_cadences": 0.9065,
+   "window_parked": {
+    "correlation_of_the_amplitude_with_the_level": 0.9274,
+    "fit": {
+     "level_share": 0.8596,
+     "level_share_error": 0.05134,
+     "residual_share": 0.1229,
+     "shared_constant_term": 23.82,
+     "verdict": "follows the level"
+    },
+    "residual_share_of_a_constant": 0.3038
+   },
+   "window_path": {
+    "correlation_of_the_amplitude_with_the_level": 0.9618,
+    "fit": {
+     "level_share": 0.681,
+     "level_share_error": 0.1243,
+     "residual_share": 0.1889,
+     "shared_constant_term": 128.8,
+     "verdict": "both terms"
+    },
+    "residual_share_of_a_constant": 0.5614
+   }
+  },
+  "time": {
+   "constant_term": {
+    "baseline_level": [
+     222.1,
+     222.0
+    ],
+    "parked": {
+     "shared_a": 11.75,
+     "shared_a_plus_b_times_the_baseline_level": 0.1741
+    },
+    "path": {
+     "shared_a": 12.36,
+     "shared_a_plus_b_times_the_baseline_level": 0.3748
+    }
+   },
+   "every_track_of_the_two_readings": {
+    "bin_0_noise_over_formal": 53.1,
+    "tracks": 84,
+    "window": {
+     "at_least_structure": 10,
+     "at_most_noise": 0,
+     "bins": 10,
+     "median_share": 0.9091,
+     "pooled_share": 0.9172,
+     "pooled_share_error": 0.02625
+    }
+   },
+   "far_move_correlation": {
+    "error": 0.16,
+    "mean": -0.01017
+   },
+   "jackknife_blocks": {
+    "first_and_last_track_and_size": [
+     [
+      0,
+      37,
+      12
+     ],
+     [
+      38,
+      49,
+      12
+     ],
+     [
+      50,
+      61,
+      12
+     ],
+     [
+      62,
+      73,
+      12
+     ],
+     [
+      74,
+      83,
+      10
+     ]
+    ],
+    "tracks_dropped": [
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36
+    ]
+   },
+   "noise_against_level_over_cadences": 0.9539,
+   "window_parked": {
+    "correlation_of_the_amplitude_with_the_level": 0.9377,
+    "fit": {
+     "level_share": 0.8879,
+     "level_share_error": 0.04455,
+     "residual_share": 0.1414,
+     "shared_constant_term": 22.42,
+     "verdict": "follows the level"
+    },
+    "residual_share_of_a_constant": 0.3152
+   },
+   "window_path": {
+    "correlation_of_the_amplitude_with_the_level": 0.9549,
+    "fit": {
+     "level_share": 0.672,
+     "level_share_error": 0.1162,
+     "residual_share": 0.1566,
+     "shared_constant_term": 121.5,
+     "verdict": "both terms"
+    },
+    "residual_share_of_a_constant": 0.4909
+   }
+  }
+ }
+}

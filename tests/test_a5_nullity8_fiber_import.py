@@ -230,5 +230,6 @@ def test_the_retained_record_binds_the_current_producer_and_input_digests() -> N
 
 
 @pytest.mark.audit
+@pytest.mark.usefixtures("gnu_time")
 def test_the_retained_record_regenerates_byte_for_byte() -> None:
     _same(fi._record_bytes(fi.build_record()), RECORD.read_bytes())

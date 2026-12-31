@@ -220,6 +220,116 @@ def test_every_repository_gate_that_prints_a_skip_line_exits_with_the_skip_statu
         raise AssertionError(f"gates print a skip line and exit 0, which reads as a pass: {lacking}")
 
 
+@pytest.mark.parametrize("named", (True, False))
+def test_a_failing_gate_leaves_its_whole_output_in_the_file_it_names(root: Path, tmp_path: Path, named: bool) -> None:
+    lines = 3 * run_gates.TAIL_LINES
+    manifest(
+        root,
+        [
+            {"name": "long", "cwd": ".", "cmd": f"seq -f 'line %g' {lines}; exit 3"},
+            {"name": "passes", "cwd": ".", "cmd": "echo kept out"},
+        ],
+    )
+    logs = tmp_path / "logs"
+    with patch("tempfile.tempdir", str(tmp_path)), runner(root) as output:
+        status = run_gates.main(["--logs", str(logs)] if named else [])
+    text = output.getvalue()
+    printed = [line.partition(": ")[2] for line in text.splitlines() if line.startswith("whole output of long: ")]
+    if status != 1 or len(printed) != 1 or "line 1\n" in text:
+        raise AssertionError(f"the runner named {printed} for one failing gate:\n{text}")
+    log = Path(printed[0])
+    if log.read_text().splitlines() != [f"line {number}" for number in range(1, lines + 1)]:
+        raise AssertionError(f"{log} does not hold the whole output")
+    if [path.name for path in log.parent.iterdir()] != ["long.log"] or (named and log.parent != logs):
+        raise AssertionError(f"{log.parent} holds {sorted(path.name for path in log.parent.iterdir())}")
+
+
+def test_output_outside_utf8_stays_readable_and_keeps_the_exit_status(root: Path, tmp_path: Path) -> None:
+    manifest(root, [{"name": "binary", "cwd": ".", "cmd": "printf 'before\\377\\376after\\n'; exit 2"}])
+    logs = tmp_path / "logs"
+    with runner(root) as output:
+        status = run_gates.main(["--logs", str(logs)])
+    if status != 1 or "=== binary exit 2 in ." not in output.getvalue():
+        raise AssertionError(f"the gate lost its exit status (status {status}):\n{output.getvalue()}")
+    if (logs / "binary.log").read_text(encoding="utf-8") != "before\\xff\\xfeafter\n":
+        raise AssertionError((logs / "binary.log").read_bytes())
+
+
+@pytest.mark.parametrize("below", ("", "sub"))
+def test_a_logs_path_that_is_no_directory_runs_no_gate(root: Path, tmp_path: Path, below: str) -> None:
+    marker, occupied = tmp_path / "ran", tmp_path / "occupied"
+    occupied.write_text("kept\n", encoding="utf-8")
+    manifest(root, [{"name": "first", "cwd": ".", "cmd": f"touch {marker}; exit 1"}])
+    with runner(root), contextlib.redirect_stderr(io.StringIO()) as errors, pytest.raises(SystemExit) as refused:
+        run_gates.main(["--logs", str(occupied / below)])
+    if refused.value.code != 2 or "is no directory" not in errors.getvalue() or marker.exists():
+        raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
+
+
+def test_a_log_that_cannot_be_written_runs_no_gate(root: Path, tmp_path: Path) -> None:
+    marker, logs = tmp_path / "ran", tmp_path / "logs"
+    (logs / "second.log").mkdir(parents=True)
+    (logs / "first.log").write_text("kept\n", encoding="utf-8")
+    manifest(
+        root,
+        [{"name": "first", "cwd": ".", "cmd": f"touch {marker}"}, {"name": "second", "cwd": ".", "cmd": "exit 1"}],
+    )
+    with runner(root), contextlib.redirect_stderr(io.StringIO()) as errors, pytest.raises(SystemExit) as refused:
+        run_gates.main(["--logs", str(logs)])
+    if refused.value.code != 2 or "cannot hold second.log" not in errors.getvalue() or marker.exists():
+        raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
+    if (logs / "first.log").read_text(encoding="utf-8") != "kept\n":
+        raise AssertionError("the check changed an earlier log")
+
+
+def test_a_log_lost_during_the_run_stops_no_later_gate(root: Path, tmp_path: Path) -> None:
+    logs, marker = tmp_path / "logs", tmp_path / "ran"
+    manifest(
+        root,
+        [
+            {"name": "first", "cwd": ".", "cmd": f"mkdir {logs / 'first.log'}; exit 1"},
+            {"name": "second", "cwd": ".", "cmd": f"touch {marker}"},
+        ],
+    )
+    with runner(root) as output:
+        status = run_gates.main(["--logs", str(logs)])
+    if status != 1 or "whole output of first is lost" not in output.getvalue() or not marker.exists():
+        raise AssertionError(f"status {status}, ran {marker.exists()}:\n{output.getvalue()}")
+
+
+def test_a_default_log_directory_that_cannot_be_made_stops_no_later_gate(
+    root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(prefix: str) -> str:
+        raise OSError(f"no room for {prefix}")
+
+    marker = tmp_path / "ran"
+    manifest(
+        root,
+        [{"name": "first", "cwd": ".", "cmd": "exit 1"}, {"name": "second", "cwd": ".", "cmd": f"touch {marker}"}],
+    )
+    monkeypatch.setattr(run_gates, "mkdtemp", refuse)
+    with runner(root) as output:
+        status = run_gates.main([])
+    if status != 1 or "whole output of first is lost: no room" not in output.getvalue() or not marker.exists():
+        raise AssertionError(f"status {status}, ran {marker.exists()}:\n{output.getvalue()}")
+    if "PASS second" not in output.getvalue():
+        raise AssertionError(f"the summary lacks the later gate:\n{output.getvalue()}")
+
+
+@pytest.mark.parametrize("name", ("dir/sub", "../escaped", "..", "", "a" * 300))
+def test_a_gate_name_that_is_no_file_name_runs_no_gate(root: Path, tmp_path: Path, name: str) -> None:
+    marker = tmp_path / "ran"
+    manifest(
+        root,
+        [{"name": "first", "cwd": ".", "cmd": f"touch {marker}"}, {"name": name, "cwd": ".", "cmd": "exit 1"}],
+    )
+    with runner(root), contextlib.redirect_stderr(io.StringIO()) as errors, pytest.raises(SystemExit) as refused:
+        run_gates.main(["--logs", str(tmp_path / "logs")])
+    if refused.value.code != 2 or "no plain file name" not in errors.getvalue() or marker.exists():
+        raise AssertionError(f"exit {refused.value.code}, ran {marker.exists()}: {errors.getvalue()}")
+
+
 def test_gates_selects_by_name(root: Path) -> None:
     # --gates keeps the named gates and ignores a name the tree lacks.
     manifest(root, LISTED + QI)
