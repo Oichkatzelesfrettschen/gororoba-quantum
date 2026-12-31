@@ -505,6 +505,13 @@ and a shifted control on three fields off that CCD, by a contrast computed witho
 flux at fixed pixel variance and background. [Bin error scaling results](bin-error-scaling-results.md): all three fields
 tie, so the choice stays undecided there; exploratory checks find the shifted control of sector 66 aliased.
 
+[Frame halves predictions](PREDICTIONS-after-gap-frame-halves.md) ask whether that scatter is reproduced by disjoint
+cadences of the same bins, with a level test and column moves, before [after_gap_frame_halves.py](after_gap_frame_halves.py)
+reads a tile. [Frame halves results](after-gap-frame-halves-results.md): 89 to 95 percent of the variance in a half bin
+comes back, local on the detector and growing with the background level. The rest is noise at 1.5 to 35 times the formal
+variance. Equal pixel weights keep the pattern on the far field and field 2, so the GLS weights are not its main source there. A pixel
+response error, a star model residual and a background shape up to about 12 pixels wide stay unparted.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
