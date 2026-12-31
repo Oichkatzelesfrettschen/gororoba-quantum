@@ -8,7 +8,8 @@ dropping the bins after the gap stays undecided, as with the source planted afte
 ## The first run fails its control, and no verdict is read
 
 The run of 2026-12-31T08:00Z to 09:55Z fails PB-0. The bare table departs from the retained one by up to 3.07 formal errors, on the
-same bins, where 0.01 is allowed; the median departure is 0.012. Its frames planted before the subtraction were not read.
+same bins, where 0.01 is allowed; the median departure is 0.012. Its frames planted before the subtraction were not read. The two control tables of that run are
+kept ([first-run-control.json](plant-before-subtraction/first-run-control.json)).
 
 **Cause: the first of the four tiles was cut one column away.** The run took its tile centers from the WCS of one full frame, the
 retained run from a probe cutout. The centers differ by under one arcsecond. `read_field` takes the WCS of the square from tile 0
@@ -32,7 +33,9 @@ ephemeris, and its tile 0 from that plan. The other three tiles, the script, the
 ## The second run holds its control, and the verdict is read
 
 The run of 2026-12-31T10:51Z to 12:35Z meets PB-0: both tables equal the retained ones within 0.000003 formal errors, their variances within a part of 0.000003, on the same
-bins. The verdict command now refuses a file that misses this control; as first committed it printed the departure beside a verdict.
+bins. The script of the run printed the departure beside a verdict and divided the variances by formal errors too. Since the
+review the command refuses a file that misses the control, and it reads amplitudes in formal errors and variances as a part of themselves. Under either form the first run
+reads 3.07 or 3.08 and the second under 0.000005.
 
 | Rule | Recovered fraction, 0.91 e/s | 10 to 90 percent of the tracks | Recovered fraction, 9.1 e/s | S/N over scatter, 0.91 e/s | The same, planted after |
 |---|---|---|---|---|---|
@@ -69,16 +72,30 @@ pixel, the diagonal of the hat matrix of that fit, measures this ([tail.json](pl
 | 0.1 to 0.3 | 430 | 0.71 |
 | 0.3 or more | 229 | 0.48 |
 
-The seven lowest tracks cross the 11 pixel box of the brightest star, of TESS magnitude 8.2 at an offset of -15.4. Inside it they keep 0.22 to 0.54 of the
-source, outside it 0.99 or more. The offset tracks leave out -8 to 8 pixels, so no planted source meets the stars nearest to the body's own path, of magnitude 8.5
-and 9.5. A flux limit from one track on this field needs the loss at the stars it crosses.
+The seven lowest tracks cross the 11 pixel box of the brightest star, of TESS magnitude 8.2 at an offset of -14.2. Inside it they keep 0.22 to 0.54 of the
+source, outside it 0.99 or more.
+
+The same linear fit predicts the part left at each place, without a free parameter: the source less what the fit takes of it, read at equal pixel weights.
+
+| Predicted part left | Fits | Predicted, median | Measured, median |
+|---|---|---|---|
+| under 0.6 | 172 | 0.52 | 0.46 |
+| 0.6 to 0.8 | 267 | 0.71 | 0.59 |
+| 0.8 to 0.95 | 646 | 0.93 | 0.89 |
+| 0.95 or more | 13,195 | 0.998 | 0.995 |
+
+The two rank together at 0.76, so the fit accounts for most of the loss. It takes somewhat more than predicted. The run weights the pixels of a patch by
+their noise and its background changes from bin to bin, and the prediction does neither.
+
+The offset tracks leave out -8 to 8 pixels, so no planted source meets the star nearest to the body's own path, of magnitude 8.5 at an offset of 1.8. A flux limit from one track on this field needs the loss at the stars it crosses.
 
 ## Limits of the result
 
 - The limits fixed beforehand hold: one field, one gap, one kernel, and no smear over the three hours of a bin.
 - The tracks lie 0.98 rows apart under 11-row patches, so the 84 fractions are not independent; the errors come from blocks of 12.
 - The body's own track is not planted.
-- The leverage is that of the middle frame; it changes with the background.
+- The leverage and the prediction are those of the middle frame without a source; both change with the background.
+- The weight by flux to the power 1.4 is that of the published TGLC fit, so the loss is a property of that method and not of this field alone.
 
 ## Record
 
@@ -88,7 +105,10 @@ cd docs/evidence/tess-tglc-star-model
 "$PYTHON" -B plant_before_subtraction.py verdict plant-before-subtraction/plants-far1.npz --check plant-before-subtraction/verdict.json
 "$PYTHON" -B plant_before_subtraction.py tail plant-before-subtraction/plants-far1.npz plant-before-subtraction/leverage.npz \
   --check plant-before-subtraction/tail.json
+"$PYTHON" -B plant_before_subtraction.py control plant-before-subtraction/first-run-control.npz \
+  --check plant-before-subtraction/first-run-control.json
 ```
 
-[inputs.tsv](plant-before-subtraction/inputs.tsv) gives the digests of the inputs of the second run. The probe cutout, the plan and the star cone were
-made again and have other digests than those of the first study, and the table replays from them.
+[inputs.tsv](plant-before-subtraction/inputs.tsv) gives the digests of the inputs of the second run. `leverage FOLDER NPZ` made
+`leverage.npz` from them. The probe cutout, the plan and the star cone were made again and have other digests than those of
+[strap-or-scatter/inputs.tsv](strap-or-scatter/inputs.tsv), and the table replays from them.

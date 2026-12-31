@@ -49,3 +49,5 @@ def test_the_source_is_lost_where_the_star_model_has_leverage(study: ModuleType)
     equal(record, json.loads((HELD / "tail.json").read_text()))
     left = [row["left"] for row in record["source_left_by_leverage"]]
     equal(left, sorted(left, reverse=True))
+    for row in record["source_left_by_the_linear_prediction"]:
+        equal(abs(row["left"] - row["predicted"]) < 0.15, True)

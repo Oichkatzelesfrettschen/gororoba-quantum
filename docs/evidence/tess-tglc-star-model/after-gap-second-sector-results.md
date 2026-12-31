@@ -5,7 +5,7 @@ read. The offset tracks of a moving body scatter after an orbit gap because of a
 background. The question is whether the pattern belongs to the pixels or to the stars on them.
 
 **A part of it returns.** Under other stars, the same pixels show 0.20 (read square) and 0.35 (far square) of the pattern again, at 8.7 and
-17 sigma, with the peak at zero shift. The deciding prediction, "does not return", fails on both squares.
+17 sigma of the registered null and 6.8 and 9.5 of the least favorable one read later, with the peak at zero shift. The deciding prediction, "does not return", fails on both squares.
 
 ## The registered reading
 
@@ -26,8 +26,8 @@ zero, still under 5. It is not expected to read nothing, since the real pattern 
 
 | Id | Outcome | Reading |
 |---|---|---|
-| SS-1, both controls | holds | the planted pattern returns at 45 and 58 sigma with the peak at zero; moved by 15 columns it reads 1.3 and 1.0 sigma at zero, with the peak at 15 |
-| SS-2, halves at 0.5 or more | holds | 0.990 to 0.997 |
+| SS-1, both controls | holds | the planted pattern returns at 45 and 58 sigma with the peak at zero; moved by 15 columns it reads 1.3 and 1.0 sigma at zero (2.5 and 2.3 with its own peak out of the null), with the peak at 15 |
+| SS-2, halves at 0.5 or more | holds | 0.9904 to 0.9965 |
 | SS-3, "does not return" | **fails** | "part of it returns" on both squares and splits |
 | SS-4, star light ratio of 2 or more | holds | 6.3 and 2.1 on the read square, 2.8 and 2.3 on the far square, sectors 59 and 67 |
 | SS-5, track slopes at 0.3 or less | **fails** | read square -0.12 +- 0.11 interleaved and -0.10 +- 0.11 by time; far square 0.47 +- 0.11 and 0.45 +- 0.10 |
@@ -43,8 +43,9 @@ zero, still under 5. It is not expected to read nothing, since the real pattern 
 ## The width of the returning part (exploratory, chosen after the verdict)
 
 [explore.json](after-gap-second-sector/explore.json) compares the correlation some pixels away with that of patterns of known width. Each known
-pattern is laid into the residuals of both sectors, one of them moved by 15 to 45 pixels, at the strength that gives the measured correlation at zero
-shift, and read through the same filter. The errors are the scatter over 16 such patterns.
+pattern is laid into the residuals of both sectors, one of them moved around the square by 15 to 45 pixels, at the strength that gives the measured correlation at zero
+shift, and read through the same filter. The errors are the scatter over 16 such patterns; that is the
+scatter of one such measurement, so the measured ratios carry no second error.
 
 | Pattern | 1 pixel away over zero shift: read, far | 2 pixels away: read, far |
 |---|---|---|
@@ -54,8 +55,9 @@ shift, and read through the same filter. The errors are the scatter over 16 such
 | Smoothed by 1 pixel | 0.80 +- 0.02, 0.81 +- 0.01 | 0.39 +- 0.05, 0.41 +- 0.03 |
 | Single pixels, a tenth of the filtered variance smoothed by 4 | 0.43 +- 0.06, 0.50 +- 0.03 | 0.12 +- 0.07, 0.17 +- 0.04 |
 
-The returning part agrees with single pixels, and lies 2.8 and 5.9 errors from a pattern smoothed by half a pixel. So a background shape
-wider than about a pixel is not its main source after the filter. A smooth part of a tenth of the filtered variance is not excluded, and the filter
+The returning part agrees with single pixels, and lies 2.8 and 5.9 errors from a pattern smoothed by half a pixel. So a pattern of one
+such width is not its main source after the filter. Mixtures are not excluded: neither a smooth part of a tenth of the filtered variance nor a part
+half a pixel wide, and the filter
 takes most of a shape wider than about 5 pixels out of the map, so the test says nothing on such shapes in the raw slopes.
 
 It is strongest where stars are faint: by quarter of star light the correlation falls from 0.44 to 0.07 on the read square and from 0.64 to 0.06
@@ -63,15 +65,16 @@ on the far one. On pixels under the median star light in both sectors, with row 
 0.47 and scatter by 0.23 to 0.32 percent of the light. The column medians correlate at 0.92 and 0.18. On the read square a part of that is a
 gradient across the square: less a parabola in the column it is 0.60.
 
-**Hypothesis:** pixel response errors of a few parts in a thousand, left by the flat field, make the returning part. A third sector on these
+**Hypothesis:** pixel response errors of a few parts in a thousand, left by the flat field, make the returning part. Any other effect fixed to single
+pixels, such as a nonlinear response, reads the same here. A third sector on these
 pixels would refute it if its slope map, on faint pixels, does not correlate with both of these. A remainder of the flat field of this size is an
 ordinary property of a CCD; what the study adds is its share of the after-gap pattern.
 
 ## The first tile of sector 59 was cut one column away
 
 The run took its tile centers from a full frame and got tile 0 one column to the left of the tiles of the first study, which moves the WCS of
-the square by up to 0.0034 pixels ([record](plant-before-subtraction-results.md)). With tile 0 at its first place the slope maps of sector 59 correlate
-with those above at 0.9999, and the verdicts and shared fractions stay within 0.0003 ([sensitivity.json](after-gap-second-sector/sensitivity.json)).
+the square by up to 0.0034 pixels ([record](plant-before-subtraction-results.md)). With tile 0 at its first place the verdicts stay and
+the shared fractions move by 0.0003 or less ([sensitivity.json](after-gap-second-sector/sensitivity.json)).
 This check came after the verdict and has no planted control of its own. The verdict above is that of the run as registered.
 
 SS-6 is read from the tiles of the first study. The amplitudes from the shifted tile (`weights-read.npz`) miss the retained ones by up to

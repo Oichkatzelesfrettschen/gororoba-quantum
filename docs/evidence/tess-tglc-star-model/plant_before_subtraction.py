@@ -10,9 +10,12 @@ enters.
                                model at each flux, and planted after it
   verdict NPZ [--out JSON | --check JSON]
                                refused if the control does not replay the retained tables
-  leverage FOLDER NPZ          exploratory, after the verdict: how far the star model follows each pixel of one frame
+  control NPZ [--out JSON | --check JSON]
+                               the departure from the retained tables alone, also for a file that fails
+  leverage FOLDER NPZ          exploratory, after the verdict: how far the star model follows each pixel of one frame,
+                               and the part of a source that its linear fit leaves at each place of a track
   tail NPZ LEVERAGE.npz [--out JSON | --check JSON]
-                               exploratory: the source left in a bin against that leverage under its patch
+                               exploratory: the source left in a bin against both
   --self-test
 """
 
@@ -47,6 +50,7 @@ RETAINED = HERE / "strap-or-scatter" / "remedies-far1.npz"
 # PB-0: the largest departure from the retained tables, in formal errors and as a part of the variance.
 REPLAY = 0.01
 LEVERAGE_EDGES = (0.0, 0.02, 0.1, 0.3, 1.0)
+LEFT_EDGES = (0.0, 0.6, 0.8, 0.95, 1.5)
 
 
 def require(condition: bool, message: str) -> None:
@@ -149,18 +153,29 @@ def rows(planted: np.ndarray, bare: np.ndarray, time: np.ndarray, flux: float) -
     return out
 
 
-def verdict(path: Path) -> dict[str, Any]:
-    with np.load(path, allow_pickle=False) as data:
-        bare, before, later, time = (data[k] for k in ("bare", "before", "after", "time"))
+def control(bare: np.ndarray, later: np.ndarray) -> dict[str, Any]:
+    """The largest departure from the retained tables: amplitudes in formal errors, variances as a part."""
     with np.load(RETAINED, allow_pickle=False) as data:
         old = data["tables"][1:85, 0]
     pairs = ((bare, old[:, 0]), (later, old[:, 1]))
-    off = max(float(np.nanmax(np.abs(new - was)[..., 0] / np.sqrt(was[..., 1]))) for new, was in pairs)
-    off_variance = max(float(np.nanmax(np.abs(new - was)[..., 1] / was[..., 1])) for new, was in pairs)
-    same = all(np.array_equal(np.isfinite(new), np.isfinite(was)) for new, was in pairs)
+    return {
+        "departure_in_errors": fh.number(
+            max(float(np.nanmax(np.abs(new - was)[..., 0] / np.sqrt(was[..., 1]))) for new, was in pairs)
+        ),
+        "departure_of_the_variances": fh.number(
+            max(float(np.nanmax(np.abs(new - was)[..., 1] / was[..., 1])) for new, was in pairs)
+        ),
+        "same_bins": all(np.array_equal(np.isfinite(new), np.isfinite(was)) for new, was in pairs),
+    }
+
+
+def verdict(path: Path) -> dict[str, Any]:
+    with np.load(path, allow_pickle=False) as data:
+        bare, before, later, time = (data[k] for k in ("bare", "before", "after", "time"))
+    replay = control(bare, later)
     require(
-        same and max(off, off_variance) <= REPLAY,
-        f"no verdict: the tables depart from the retained ones by {off} formal errors, variances by {off_variance}",
+        replay["same_bins"] and max(replay["departure_in_errors"], replay["departure_of_the_variances"]) <= REPLAY,
+        f"no verdict: the tables depart from the retained ones: {replay}",
     )
     held = np.isfinite(bare[..., 0]).any(axis=0)
     bare, before, later, time = bare[:, held], before[:, :, held], later[:, held], time[held]
@@ -174,9 +189,7 @@ def verdict(path: Path) -> dict[str, Any]:
     order = sorted(RULES, key=lambda r: -float(faint[r]["snr_over_scatter"]))
     best = all(faint[f"scaled/{other}"]["reading"] == "wins" for other in ("none", "drop"))
     return {
-        "retained_departure_in_errors": fh.number(off),
-        "retained_departure_of_the_variances": fh.number(off_variance),
-        "retained_same_bins": same,
+        "control": replay,
         "plants": record,
         "order": order,
         "verdict": "scaled is best" if best else f"undecided, {order[0]} leads",
@@ -191,11 +204,13 @@ def leverage(folder: Path, target: Path) -> None:
     import tno2_forced_recovery as tf
 
     from tess.effective_psf import get_psf
+    from tess.primitives import sample_epsf_patch
 
     require(not target.exists(), f"{target} exists")
     src = tf.source(folder, SECTOR)
     require(src is not None, "the square leaves the science pixels")
     matrix, _, over, *_ = get_psf(src, factor=2, psf_size=11, edge_compression=1e-4)
+    _, grid = gfr.residual(src)
     flux = np.asarray(src.flux, float)
     middle = len(flux) // 2
     pixels = flux[middle].ravel()
@@ -204,18 +219,37 @@ def leverage(folder: Path, target: Path) -> None:
     weight = 1 / np.abs(pixels[used]) ** 1.4
     stack = np.vstack([matrix[: len(pixels)][used] * weight[:, None], matrix[len(pixels) :]])
     u, s, _ = np.linalg.svd(stack, full_matrices=False)
-    held = np.full(len(pixels), np.nan)
-    held[used] = (u[: int(used.sum()), s > s[0] * 1e-12] ** 2).sum(axis=1)
+    basis = np.zeros((len(pixels), int((s > s[0] * 1e-12).sum())))
+    basis[used] = u[: int(used.sum()), : basis.shape[1]]
+    held = np.where(used, (basis**2).sum(axis=1), np.nan)
+    full = np.zeros(len(pixels))
+    full[used] = weight
     times, pos = tf.ephemeris(folder / str(SECTOR) / "ephem.json")
     t = np.asarray(src.time)
     xy = np.asarray(src.wcs.all_world2pix(np.stack([np.interp(t, times, c) for c in pos.T], 1), 0))
     order = np.argsort(np.asarray(src.gaia["tess_mag"]), kind="stable")[:20]
+    size = flux.shape[1]
+    predicted = np.full((len(so.OFFSETS), len(t)), np.nan)
+    for k, offset in enumerate(so.OFFSETS):
+        for b, (x, y) in enumerate(xy + offset * so.normal(xy)):
+            i, j = round(float(x)), round(float(y))
+            if not (5 <= i < size - 5 and 5 <= j < size - 5):
+                continue
+            rows, columns = np.mgrid[j - 5 : j + 6, i - 5 : i + 6]
+            at = (rows * size + columns).ravel()
+            if not used[at].all():
+                continue
+            kernel = np.asarray(sample_epsf_patch(grid, float(x), float(y), i, j), float).ravel()
+            taken = basis[at] @ (basis[at].T @ (full[at] * kernel)) / full[at]
+            flat = kernel - kernel.mean()
+            predicted[k, b] = flat @ (kernel - taken) / (flat @ kernel)
     np.savez_compressed(
         target,
         allow_pickle=False,
         leverage=held.reshape(flux.shape[1:]).astype(np.float32),
         frame=middle,
         xy=xy,
+        predicted=predicted.astype(np.float32),
         stars=np.stack([np.asarray(src.gaia[k], float)[order] for k in ("sector_59_x", "sector_59_y", "tess_mag")], 1),
     )
 
@@ -224,7 +258,7 @@ def tail(path: Path, lever: Path) -> dict[str, Any]:
     with np.load(path, allow_pickle=False) as data:
         bare, before, later, time = (data[k] for k in ("bare", "before", "after", "time"))
     with np.load(lever, allow_pickle=False) as data:
-        held, xy, stars = data["leverage"], data["xy"], data["stars"]
+        held, xy, stars, linear = (data[k] for k in ("leverage", "xy", "stars", "predicted"))
     require(len(xy) == len(time), "the path has other bins")
     left = (before[0] - bare)[..., 0] / (later - bare)[..., 0]
     paths = np.stack([xy + o * so.normal(xy) for o in so.OFFSETS])
@@ -239,13 +273,44 @@ def tail(path: Path, lever: Path) -> dict[str, Any]:
         part = (x >= low) & (x < high)
         table.append({"from": low, "to": high, "fits": int(part.sum()), "left": fh.number(float(np.median(y[part])))})
     ok = np.isfinite(left)
+    both = ok & np.isfinite(linear)
+    steps = []
+    for low, high in zip(LEFT_EDGES[:-1], LEFT_EDGES[1:], strict=True):
+        part = both & (linear >= low) & (linear < high)
+        steps.append(
+            {
+                "from": low,
+                "to": high,
+                "fits": int(part.sum()),
+                "predicted": fh.number(float(np.median(linear[part]))),
+                "left": fh.number(float(np.median(left[part]))),
+            }
+        )
+    along = (xy[-1] - xy[0]) / np.linalg.norm(xy[-1] - xy[0])
+    beside = [int(np.argmin(np.abs((xy - s[:2]) @ along))) for s in stars]
+    offsets = [float((s[:2] - xy[b]) @ so.normal(xy)) for s, b in zip(stars, beside, strict=True)]
+    lowest_by_rule = {}
+    for rule in RULES:
+        part = (scored(before[0], bare, time, rule)[1] - scored(bare, bare, time, rule)[1]) / FLUXES[0]
+        lowest_by_rule[rule] = {
+            "lowest": fh.number(float(part.min())),
+            "offsets_under_0.9": [fh.number(float(v)) for v in so.OFFSETS[part < 0.9]],
+        }
     whole = [scored(before[0], bare, time, "none")[1], scored(bare, bare, time, "none")[1]]
     fraction = (whole[0] - whole[1]) / FLUXES[0]
     lowest = [int(k) for k in np.argsort(fraction, kind="stable")[:9]]
     return {
         "source_left_by_leverage": table,
         "rank_correlation": fh.number(float(np.corrcoef(rankdata(x), rankdata(y))[0, 1])),
-        "brightest_star": {"tess_mag": fh.number(float(stars[0, 2])), "pixel": [fh.number(v) for v in stars[0, :2]]},
+        "source_left_by_the_linear_prediction": steps,
+        "rank_correlation_with_the_prediction": fh.number(
+            float(np.corrcoef(rankdata(linear[both]), rankdata(left[both]))[0, 1])
+        ),
+        "tracks_under_0.9": lowest_by_rule,
+        "stars": [
+            {"tess_mag": fh.number(float(s[2])), "offset": fh.number(o)}
+            for s, o in zip(stars[:8], offsets[:8], strict=True)
+        ],
         "lowest_tracks": [
             {
                 "offset": fh.number(float(so.OFFSETS[k])),
@@ -291,8 +356,14 @@ def main() -> None:
         plant(Path(args[1]), Path(args[2]))
     elif args[:1] == ["leverage"] and len(args) == 3:
         leverage(Path(args[1]), Path(args[2]))
-    elif (args[:1] == ["verdict"] and len(args) in (2, 4)) or (args[:1] == ["tail"] and len(args) in (3, 5)):
-        found = verdict(Path(args[1])) if args[0] == "verdict" else tail(Path(args[1]), Path(args[2]))
+    elif args and len(args) - {"verdict": 2, "control": 2, "tail": 3}.get(args[0], 9) in (0, 2):
+        if args[0] == "tail":
+            found = tail(Path(args[1]), Path(args[2]))
+        elif args[0] == "verdict":
+            found = verdict(Path(args[1]))
+        else:
+            with np.load(args[1], allow_pickle=False) as data:
+                found = control(data["bare"], data["after"])
         option, name = args[-2:] if len(args) > 3 else ("", "")
         text = json.dumps(found, indent=1, sort_keys=True) + "\n"
         if option == "--out":
