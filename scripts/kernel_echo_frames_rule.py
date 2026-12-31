@@ -269,7 +269,7 @@ def simulate(trials: int) -> dict[str, Any]:
     }
 
 
-def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
+def collected(entry: dict[str, Any], names: set[str], each: int = family.SHOTS) -> list[dict[str, Array]]:
     """Outcome counts by circuit name per placement, from the group entry of collect.json."""
     if set(entry["measured"]) != names:
         raise ValueError(f"{len(set(entry['measured']) ^ names)} circuits missing or beside the family")
@@ -278,9 +278,9 @@ def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
     if len(placements) != 1:
         raise ValueError(f"placements differ between circuits: {sorted(placements)}")
     shots = {name: int(entry["executed"][name]["shots"]) for name in names}
-    if set(shots.values()) != {family.SHOTS}:
-        raise ValueError(f"shots {sorted(set(shots.values()))}, not {family.SHOTS}")
-    return [{name: np.rint(laws[name][p] * family.SHOTS) for name in names} for p in range(placements.pop())]
+    if set(shots.values()) != {each}:
+        raise ValueError(f"shots {sorted(set(shots.values()))}, not {each}")
+    return [{name: np.rint(laws[name][p] * each) for name in names} for p in range(placements.pop())]
 
 
 def assignment(counts: dict[str, Array], copies: int = family.COPIES) -> list[float]:
@@ -303,7 +303,7 @@ def custody(head: dict[str, Any], executed: dict[str, Any]) -> list[str]:
     if (
         len(times) != 1
         or any(e["calibration_changed_during_shots"] for e in executed.values())
-        or len({json.dumps(v, sort_keys=True) for v in head["pub_calibration"].values()}) != 1
+        or len({json.dumps(v, sort_keys=True) for v in head.get("pub_calibration", {}).values()}) != 1
     ):
         found.append("the calibration changes within the job")
     return found

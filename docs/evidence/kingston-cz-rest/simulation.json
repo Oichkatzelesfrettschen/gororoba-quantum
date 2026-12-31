@@ -1,0 +1,259 @@
+{
+ "schema": "kernel-cz-rest-simulation-v1",
+ "trials": 200,
+ "cases": {
+  "no rest counts": {
+   "right": 1.0,
+   "verdicts": {
+    "nothing added": 1.0
+   }
+  },
+  "no rest counts, 20 kHz": {
+   "right": 1.0,
+   "verdicts": {
+    "nothing added": 1.0
+   }
+  },
+  "waits, 0.44 rad in all, faded in 100 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits, 0.31 rad in all, faded in 100 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits, 0.44 rad in all, faded in 1000 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits, 0.31 rad in all, 20 kHz": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits, 0.31 rad in all, faded in 50 dt": {
+   "right": 0.995,
+   "verdicts": {
+    "pulses disturb": 0.005,
+    "waits": 0.995
+   }
+  },
+  "gates, 0.44 rad in all, regained in 20 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "gates, 0.31 rad in all, regained in 20 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "gates, 0.44 rad in all, regained in 200 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, slow": 1.0
+   }
+  },
+  "gates, 0.31 rad in all, 20 kHz": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "half by the waits, half by the gates": {
+   "right": 1.0,
+   "verdicts": {
+    "both": 1.0
+   }
+  },
+  "gates 0.44 against waits -0.20": {
+   "right": 1.0,
+   "verdicts": {
+    "both": 1.0
+   }
+  },
+  "waits, 0.58 and 0.29 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "gates, 0.58 and 0.29 rad, regained in 20 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "gates, 0.44 rad with the neighbor in 0 alone": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "waits, 0.44 rad with the neighbor in 0 alone": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits, 0.44 and -0.44 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "waits with the neighbor in 0, gates in 1": {
+   "right": 0.995,
+   "verdicts": {
+    "pulses disturb": 0.005,
+    "states differ": 0.995
+   }
+  },
+  "a shift faded in 5 dt": {
+   "right": 1.0,
+   "verdicts": {
+    "pulses disturb": 0.47,
+    "tips": 0.53
+   }
+  },
+  "a pulse before a gate adds 0.05": {
+   "right": 1.0,
+   "verdicts": {
+    "pulses disturb": 1.0
+   }
+  },
+  "gates, 0.31 rad, tilted as at 109, pulses 0.02 rad too far": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "waits, 0.44 rad, tilted as at 151": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "no rest counts, tilted as at 67, 30 kHz": {
+   "right": 1.0,
+   "verdicts": {
+    "tips": 1.0
+   }
+  },
+  "no rest counts, a tilt of 0.24 rad at 5 kHz": {
+   "right": 1.0,
+   "verdicts": {
+    "tips": 1.0
+   }
+  },
+  "no rest counts, a tilt of 0.28 rad at 6 kHz whose heights stay under 0.2": {
+   "right": 1.0,
+   "verdicts": {
+    "tips": 1.0
+   }
+  },
+  "every gate turns 0.11 rad more at the end of the job, gates 0.44 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "the offset rises by 5 kHz over the job, gates 0.44 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "the offset rises by 30 kHz over the job": {
+   "right": 1.0,
+   "verdicts": {
+    "drifts": 0.875,
+    "nothing added": 0.125
+   }
+  },
+  "the offset is 25 kHz greater at both ends of the job": {
+   "right": 1.0,
+   "verdicts": {
+    "drifts": 0.995,
+    "nothing added": 0.005
+   }
+  },
+  "the same, gates 0.44 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "drifts": 1.0
+   }
+  },
+  "the offset rises by 30 kHz, short circuits first": {
+   "right": 0.985,
+   "verdicts": {
+    "drifts": 0.005,
+    "gates": 0.005,
+    "gates, slow": 0.005,
+    "nothing added": 0.98,
+    "void": 0.005
+   }
+  },
+  "the offset rises by 5 kHz, short circuits first, gates 0.44 rad": {
+   "right": 1.0,
+   "verdicts": {
+    "gates, fast": 1.0
+   }
+  },
+  "a 1 is misread by 0.08 more in the middle of the job, 20 kHz": {
+   "right": 0.995,
+   "verdicts": {
+    "drifts": 0.995,
+    "void": 0.005
+   }
+  },
+  "a 1 is misread by 0.03 more in the middle of the job, 20 kHz": {
+   "right": 0.945,
+   "verdicts": {
+    "drifts": 0.055,
+    "nothing added": 0.945
+   }
+  },
+  "a pulse behind a gate takes 0.05": {
+   "right": 1.0,
+   "verdicts": {
+    "pulses disturb": 1.0
+   }
+  },
+  "waits, 0.44 rad, 8 kHz between the states, first pulse 0.03 off": {
+   "right": 1.0,
+   "verdicts": {
+    "waits": 1.0
+   }
+  },
+  "gates 0.58 with the neighbor in 0, mostly waits 0.24 in 1": {
+   "right": 0.925,
+   "verdicts": {
+    "gates, fast": 0.07,
+    "pulses disturb": 0.005,
+    "states differ": 0.925
+   }
+  },
+  "the neighbor leaves 1 in 15 us, as at 66": {
+   "right": 1.0,
+   "verdicts": {
+    "void": 1.0
+   }
+  },
+  "a planted angle played at 0.8 of its size": {
+   "right": 1.0,
+   "verdicts": {
+    "void": 1.0
+   }
+  }
+ }
+}

@@ -4080,6 +4080,30 @@
    "envelope": "results/live/2026-12-30T014527.335868Z/CASE.md"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 977,
+   "value": 61770,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-31T012729.745837Z",
+   "resubmissions": [
+    "2026-12-31T061632.030003Z"
+   ],
+   "envelope": "results/live/2026-12-31T012729.745837Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 978,
+   "value": 61941,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-31T012729.745837Z",
+   "resubmissions": [
+    "2026-12-31T061632.030003Z"
+   ],
+   "envelope": "results/live/2026-12-31T012729.745837Z/CASE.md"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
    "index": 0,
    "value": 46173,
