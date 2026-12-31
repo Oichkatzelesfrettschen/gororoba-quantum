@@ -156,7 +156,7 @@ def test_the_vector_model_agrees_with_the_state_vector() -> None:
 
 def test_the_check_refuses_another_order_of_the_circuits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(family.first, "played_otherwise", lambda *_: [])
-    pubs = [
+    pubs: list[dict[str, Any]] = [
         {"components": [{"member": c.name}], "target_gate_lower_bound_dt": rule.lengths()[c.name]}
         for c in family.design()
     ]
