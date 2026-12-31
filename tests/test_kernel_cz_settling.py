@@ -89,7 +89,7 @@ def test_a_pair_reads_the_phase_at_its_two_places(law: str) -> None:
 def test_every_circuit_of_one_wait_lasts_equally_long_on_every_wire() -> None:
     spans: dict[str, set[int]] = {}
     for circuit in family.design():
-        if circuit.name.startswith((family.READ, "start", "planted")):
+        if circuit.name.startswith((family.READ, "start", "planted", "legs")):
             continue
         clock = [0] * family.WIRES
         for step in circuit.data:

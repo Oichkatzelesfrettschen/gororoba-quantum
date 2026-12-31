@@ -14,7 +14,9 @@ x and is read along x and y, and in some circuits along z; its target neighbor, 
   early      the same with both pulses at once, right behind the cz: if pulses only read psi, it adds what flip0 adds
              less what flip8 adds;
   still..    each of these without the cz: the turn by waits and pulses at rest, taken off;
-  planted    rz(PLANTED) on the center without a cz.
+  planted    rz(PLANTED) on the center without a cz;
+  legs       the other four couplers of the star seven times, in no verdict: the planner places a star only by
+             couplers that some circuit plays.
 
 Behind the last cz every circuit waits 310 dt, so that the pulse that reads the qubit never follows a cz closely.
 
@@ -48,6 +50,7 @@ from kernel_cz_rest import (  # noqa: E402, F401
     EDGES,
     EXCLUDED,
     FEWEST,
+    FILL,
     LONGEST,
     MANY,
     PASSES,
@@ -76,7 +79,7 @@ RESTS = (0, 8, 17, 34, 70, LONG)
 STARTS = (0, 2, 4, 8, 16, 40, 120)
 FLIPS = {f"flip{start}": start for start in STARTS}
 PULSED = (*FLIPS, "early")
-KINDS = UNTIMED = ("start", "plain", *PULSED, *(STILL + kind for kind in ("plain", *PULSED)), "planted")
+KINDS = UNTIMED = ("start", "plain", *PULSED, *(STILL + kind for kind in ("plain", *PULSED)), "planted", "legs")
 ORDER_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#979"
 
 
@@ -127,6 +130,11 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) ->
     out.barrier()
     if kind == "planted":
         out.rz(PLANTED, 0)
+    if kind == "legs":
+        for pairs in FILL * MANY:
+            for pair in pairs:
+                out.cz(*pair)
+            out.barrier()
     bare = kind.removeprefix(STILL)
     if bare in ("plain", *PULSED):
         for n in range(MANY):
@@ -151,7 +159,7 @@ def rows() -> list[tuple[str, int, int, int, str]]:
             tall = rest in (0, LONG) if kind == "plain" else kind in ("flip0", "flip8", "early")
             out.append((kind, bit, MANY, rest, "xyz" if tall else "xy"))
             out.append((STILL + kind, bit, 0, rest, "xy"))
-    return [*out, ("planted", 0, 0, 0, "xy")]
+    return [*out, ("planted", 0, 0, 0, "xy"), ("legs", 0, 0, 0, "xy")]
 
 
 @functools.cache
@@ -180,7 +188,7 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
     spans: dict[str, set[int]] = {}
     for pub in record["execution_pubs"]:
         name = pub["components"][0]["member"]
-        if not name.startswith((READ, "start", "planted")):
+        if not name.startswith((READ, "start", "planted", "legs")):
             spans.setdefault(name.split("-")[3], set()).add(pub["target_gate_lower_bound_dt"])
     found += [f"circuits of {rest} last {sorted(v)} dt, not equally long" for rest, v in spans.items() if len(v) > 1]
     if sent_otherwise(record):

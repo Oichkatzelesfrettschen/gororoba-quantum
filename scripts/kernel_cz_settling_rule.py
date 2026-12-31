@@ -106,7 +106,7 @@ def turns_of(counts: dict[str, Array], bit: int) -> tuple[Turns, float]:
     points = {
         (kind, rest): growth.plane(counts, kind, bit, repeats, rest)
         for kind, b, repeats, rest, _ in family.rows()
-        if b == bit and kind not in ("start", "planted")
+        if b == bit and kind not in ("start", "planted", "legs")
     }
     least = min(abs(p) for p, _ in points.values())
     if least < LEAST_LENGTH:
@@ -192,6 +192,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
             found["moved"] |= {f"{p} {pair[0]}{pair[1]}": b[p] - a[p] for p in a}
     return {
         "center": layout[0],
+        "legs_turn": float(np.angle(growth.plane(counts, "legs", 0, 0)[0] / zero)),
         "neighbor": layout[family.TARGET],
         "planted_off": growth.angle(planted, zero) - family.PLANTED
         if min(abs(planted), abs(zero)) >= LEAST_LENGTH
@@ -305,7 +306,7 @@ def center(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: f
     """Bloch vector of the center before it is read, with pulses of their real length and relaxation in the waits."""
     law, size = fault.laws[bit], family.SX_DT
     v: before.Vector = (0.95, 0.0, 0.0)
-    if kind in ("start", "planted"):
+    if kind in ("start", "planted", "legs"):
         return before.about_z(v, family.PLANTED * fault.scale) if kind == "planted" else v
 
     def idle(v: before.Vector, since: float, till: float) -> before.Vector:

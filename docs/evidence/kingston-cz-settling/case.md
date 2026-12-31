@@ -22,7 +22,7 @@ So the case measures the curve ψ(t) and does not choose between names for it.
 
 ## Design
 
-[`kernel_cz_settling.py`](../../../gororoba_quantum/kernel_cz_settling.py): 128 circuits on the four stars of the last two jobs at once. All four stars play every circuit; 151 is read for the phase and 109 for the gate. 53 with 52 and 67 with 66 stand beside them.
+[`kernel_cz_settling.py`](../../../gororoba_quantum/kernel_cz_settling.py): 130 circuits on the four stars of the last two jobs at once. All four stars play every circuit; 151 is read for the phase and 109 for the gate. 53 with 52 and 67 with 66 stand beside them.
 
 | Kind | Circuits | What it gives |
 |---|---:|---|
@@ -31,6 +31,7 @@ So the case measures the curve ψ(t) and does not choose between names for it.
 | early: the same with both pulses at once behind the cz | 6 | a test of the picture |
 | each of these without the cz | 56 | the turn by waits and pulses at rest, taken off pair by pair |
 | start and planted rz(1) | 6 | the zero, sign and size of the reading |
+| legs: the other four couplers of each star, seven times | 2 | nothing for a verdict; the planner places a star only by couplers that some circuit plays |
 
 **The reading pulse is always rested.** Behind the last cz every circuit waits 310 dt. In the last job the row of seven cz was read by a pulse that started as the last cz ended, the very place under test.
 
@@ -104,7 +105,7 @@ The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit 
 
 ## Price
 
-520 circuits of 1,024 shots: **21.1 s** by the constants of the check, which gave 13.2 s for a job that was charged 14. So 22 to 23 s are likely; the ceiling is 26 s. The account had 239 of 600 s left after the last job. The Open Plan is free of charge.
+528 circuits of 1,024 shots: **21.4 s** by the constants of the check, which gave 13.2 s for a job that was charged 14. So 22 to 23 s are likely; the ceiling is 26 s. The account had 239 of 600 s left after the last job. The Open Plan is free of charge.
 
 ## Seeds
 
