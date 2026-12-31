@@ -321,16 +321,18 @@ def margins(paths: list[Path]) -> dict[str, Any]:
     return out
 
 
+def without_block(corner: tuple[int, int], a: np.ndarray, b: np.ndarray, side: int) -> list[float]:
+    top, left = corner
+    part = a.copy()
+    part[top : top + side, left : left + side] = np.nan
+    return [np.nan if v is None else v for v in rings(part, b)]
+
+
 def ring_errors(a: np.ndarray, b: np.ndarray, side: int = 35) -> list[float | None]:
     """Jackknife errors of rings over square blocks, wider than a patch and the largest distance together."""
-    left_out = []
-    for top in range(0, SIZE, side):
-        for left in range(0, SIZE, side):
-            part = a.copy()
-            part[top : top + side, left : left + side] = np.nan
-            if np.isfinite(part).sum() < np.isfinite(a).sum():
-                left_out.append([np.nan if v is None else v for v in rings(part, b)])
-    held = np.array(left_out)
+    corners = [(top, left) for top in range(0, SIZE, side) for left in range(0, SIZE, side)]
+    corners = [(y, x) for y, x in corners if np.isfinite(a[y : y + side, x : x + side]).any()]
+    held = np.array(parallel.ordered_map(partial(without_block, a=a, b=b, side=side), corners, min_items=2))
     n = len(held)
     return [fh.number(float(v)) for v in np.sqrt((n - 1) / n * ((held - held.mean(axis=0)) ** 2).sum(axis=0))]
 

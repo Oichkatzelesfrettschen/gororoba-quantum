@@ -271,9 +271,9 @@ def tail(path: Path, lever: Path) -> dict[str, Any]:
     left = (before[0] - bare)[..., 0] / (later - bare)[..., 0]
     paths = np.stack([xy + o * so.normal(xy) for o in so.OFFSETS])
     near = np.full(left.shape, np.nan)
-    for k, b in zip(*np.nonzero(np.isfinite(left)), strict=True):
-        i, j = (round(float(v)) for v in paths[k, b])
-        near[k, b] = np.nanmean(held[j - 1 : j + 2, i - 1 : i + 2])
+    live = np.isfinite(left)
+    i, j = np.rint(paths[live]).astype(int).T
+    near[live] = np.nanmean([held[j + dy, i + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)], axis=0)
     x, y = near[np.isfinite(near)], left[np.isfinite(near)]
     box = np.abs(paths - stars[0, :2]).max(axis=-1) <= 5.5
     table = []

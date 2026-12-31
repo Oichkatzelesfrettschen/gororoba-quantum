@@ -59,3 +59,9 @@ It ran after the Advisor, since the seat had been left out, and answered "procee
 |---|---|---|
 | 1 | one ratio of `sensitivity.json` reads 6.339 in place of 6.34 in its environment | Fixed with this section: the page names the environment |
 | 2 | "accounts for most of the loss" is stronger than two readings of one fit | Fixed with this section: the page calls them one line of evidence and says how the bins are cut |
+
+## Hosted round: Codex, at 10bde7f7b
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the block jackknife of `ring_errors` runs serially | Fixed in the commit that adds this section: it runs through `parallel.py`, and `explore.json` is reproduced. The patch means of `tail`, 175 ms in a loop, are one array operation now, and `tail.json` is reproduced |
