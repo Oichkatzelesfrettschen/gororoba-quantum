@@ -7,6 +7,7 @@ The record is PREDICTIONS-po175-height-width.md beside this file.
     fit                                       the score and its cutoffs from the old band; score.json
     rehearse                                  the verdict's own steps on the old band, printed
     judge                                     the verdict on the new bands; verdict.json
+    stars --strip DIR                         the star profile of the old strip; star-profile.json
     noise --calib CALIB                       the same readings on white noise; read-noise.tsv.gz and noise.json
     check                                     recompute the records from the retained tables
 
@@ -77,7 +78,10 @@ FAILED_SHARE = 0.005
 RECOVERY_LOSS = 0.05
 # White noise of unit spread: this flux gives heights like those of the sources on the sky.
 NOISE_MAPS, NOISE_FLUX, NOISE_BLUR = 960, 1.0, 0.80
+# Maxima from this height up enter the pairs of equal height.
 LEAST_HEIGHT = 2.75
+# Edges in px of the rings of the star profile, and the peak flux of the stars it takes (po175_peak_shape.STAR_FLUX).
+RINGS = (0.0, 0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.6, 3.2, 4.0, 5.0)
 
 
 def body_paths() -> list[np.ndarray]:
@@ -240,6 +244,10 @@ def read_cmd(calib: Path, directory: Path, band: str) -> None:
     box, _, _ = s86.load_box(calib)
     strip = s86.load_strip(directory, box)
     items = list(enumerate(load_places(band)))
+    # The mark stays when a run ends early, so that a second look at a band takes a deliberate act.
+    if band != "old":
+        with (OUT / f"opened-{band}").open("x") as mark:
+            mark.write(digest([center for _, center in items]) + "\n")
     start = time.perf_counter()
     rows = parallel.ordered_map(Reader(strip, box, ps.kappa(), band), items, min_items=2)
     mn.write_rows(target, [r for found in rows for r in found])
@@ -259,7 +267,7 @@ class Noise:
 
         rng = np.random.default_rng([self.seed, index])
         cube = 100.0 + rng.standard_normal((len(self.box.times), *self.box.shape))
-        at = ps.placement(index + 1)[1]
+        at = ps.placement(index + 1)[1] * (PLANT_HALF / ps.PLANT_HALF)
         reader = Reader(s86.Strip(Path(), np.zeros(0, int), (0, 0), self.box.shape), self.box, self.scale, "noise")
         rows = []
         for flux in (0.0, NOISE_FLUX):
@@ -331,8 +339,16 @@ def table(rows: list[dict[str, Any]]) -> Table:
 
 
 def kinds(bands: tuple[str, ...]) -> dict[str, list[dict[str, Any]]]:
-    """The retained rows of the bands by kind of planted source, each with every bare map."""
-    rows = [r for band in bands for r in mn.read_table(OUT / f"read-{band}.tsv.gz")]
+    """The retained rows of the bands by kind of planted source, each with every bare map.  Every listed place has its
+    three readings, and one that failed takes the place out for both kinds."""
+    rows = []
+    for band in bands:
+        held = mn.read_table(OUT / f"read-{band}.tsv.gz")
+        places = {(r["cx"], r["cy"]) for r in held}
+        if places != set(load_places(band)) or len(held) != 3 * len(places):
+            raise ValueError(f"the table of band {band} holds other places than its list")
+        failed = {(r["cx"], r["cy"]) for r in held if r["failed"]}
+        rows += [{**r, "failed": float((r["cx"], r["cy"]) in failed)} for r in held]
     return {
         "star": [r for r in rows if r["flux"] == 0 or r["blur"] == STAR_CORE],
         "gaussian": [r for r in rows if r["blur"] != STAR_CORE],
@@ -463,7 +479,9 @@ def fit_record() -> dict[str, Any]:
 
 def blocks(held: Table, size: tuple[int, int]) -> np.ndarray:
     """The block number of every place."""
-    keys = np.stack([held.bare["cx"] // size[0], held.bare["cy"] // size[1]], 1)
+    keys = np.stack(
+        [(held.bare[k] - held.bare[k].min()) // side for k, side in zip(("cx", "cy"), size, strict=True)], 1
+    )
     return np.asarray(np.unique(keys, axis=0, return_inverse=True)[1]).ravel()
 
 
@@ -481,7 +499,8 @@ def resampled(held: Table, score: dict[str, Any], seed: int, size: tuple[int, in
         for kind, cuts in (("frozen", score["cutoffs"]), ("matched", None)):
             now = shares(held, score["weight"], cuts, times)
             for one, other in PAIRS:
-                ratio = now[one][0] / now[other][0] if now[other][0] > 0 else np.inf
+                above, below = now[one][0], now[other][0]
+                ratio = above / below if below > 0 else np.inf if above > 0 else 1.0
                 found[kind].setdefault(f"{one}_over_{other}", []).append(ratio)
                 found[kind].setdefault(f"{one}_recovery_less_{other}", []).append(now[one][1] - now[other][1])
             for rule in RULES:
@@ -530,6 +549,7 @@ def verdict_record(bands: tuple[str, ...] = NEW) -> dict[str, Any]:
     import qrng_seeds
 
     score = json.loads((OUT / "score.json").read_text())
+    ps.compare(mn.finite(fit_record()), score, "score", ps.TABLE_TOLERANCE)
     seed, _, _ = qrng_seeds.resolve(SEEDS["blocks"])
     arms = {name: arm_record(rows, score, seed) for name, rows in kinds(bands).items()}
     star = arms["star"]
@@ -569,6 +589,47 @@ def noise_record() -> dict[str, Any]:
     }
 
 
+def star_model(radius: np.ndarray) -> np.ndarray:
+    """The planted star's share of light per px^2 at a distance from its center."""
+    parts = ((STAR_SHARE, STAR_CORE), (1 - STAR_SHARE, STAR_WING))
+    return np.asarray(sum(k * np.exp(-(radius**2) / (2 * w * w)) / (2 * np.pi * w * w) for k, w in parts))
+
+
+def stars_cmd(directory: Path) -> None:
+    """The median profile of the isolated, unsaturated stars of the old strip (the choice of po175_peak_shape.star_blur)
+    beside the planted star."""
+    gate_strip(directory, "old")
+    image = np.nanmedian(np.load(directory / "cube.npy", mmap_mode="r"), 0)
+    y, x = np.mgrid[-5:6, -5:6]
+    radii, values = [], []
+    for j in range(6, image.shape[0] - 6):
+        for i in range(6, image.shape[1] - 6):
+            patch = image[j - 5 : j + 6, i - 5 : i + 6]
+            top = image[j, i] - np.median(patch)
+            if image[j, i] != patch.max() or not shape.STAR_FLUX[0] < top < shape.STAR_FLUX[1]:
+                continue
+            ring = patch.copy()
+            ring[2:9, 2:9] = -np.inf
+            if ring.max() - np.median(patch) > 0.05 * top:
+                continue
+            light = patch - np.median(np.concatenate([patch[0], patch[-1]]))
+            core = np.clip(light[3:8, 3:8], 0, None)
+            at = [float((core * axis[3:8, 3:8]).sum() / core.sum()) for axis in (x, y)]
+            radii.append(np.hypot(x - at[0], y - at[1]).ravel())
+            values.append((light / light.sum()).ravel())
+    r, v = np.concatenate(radii), np.concatenate(values)
+    rings = [(r >= a) & (r < b) for a, b in zip(RINGS, RINGS[1:], strict=False)]
+    middle = np.array([np.median(r[k]) for k in rings])
+    record = {
+        "stars": len(radii),
+        "radius_px": [round(float(m), 3) for m in middle],
+        "share_per_px2": [round(float(np.median(v[k])), 4) for k in rings],
+        "planted_star": [round(float(m), 4) for m in star_model(middle)],
+    }
+    ps.write_json(OUT / "star-profile.json", record)
+    print(json.dumps(record, indent=1))
+
+
 def check_cmd() -> None:
     done = []
     for name, record in (("score", fit_record), ("verdict", verdict_record), ("noise", noise_record)):
@@ -581,7 +642,7 @@ def check_cmd() -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "check"))
+    parser.add_argument("command", choices=("places", "read", "fit", "rehearse", "judge", "noise", "stars", "check"))
     parser.add_argument("--calib", type=Path)
     parser.add_argument("--strip", type=Path)
     parser.add_argument("--band", choices=tuple(BANDS))
@@ -590,9 +651,13 @@ def main(argv: list[str] | None = None) -> None:
         places_cmd(args.calib)
     elif args.command == "read":
         read_cmd(args.calib, args.strip, args.band)
+    elif args.command == "stars":
+        stars_cmd(args.strip)
     elif args.command == "noise":
         noise_cmd(args.calib)
     elif args.command == "fit":
+        if any((OUT / f"opened-{band}").exists() for band in NEW):
+            raise SystemExit("a new band is open; the score stays")
         ps.write_json(OUT / "score.json", fit_record())
         print((OUT / "score.json").read_text())
     elif args.command == "rehearse":

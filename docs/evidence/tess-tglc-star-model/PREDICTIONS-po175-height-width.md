@@ -8,10 +8,10 @@ Script: [po175_height_width.py](po175_height_width.py).
 
     s = z - 2.024 w,  passed at s >= 1.811
 
-z is the highest value of the map and w the sigma in px of the best round Gaussian within 1.75 px of it, from 0.60 px up in steps of 0.05 px. A map whose highest point lies more than 4 px
+z is the highest value of the map and w the sigma in px of the best round Gaussian within 1.75 px of it, from 0.60 to 3.00 px in steps of 0.05 px. A map whose highest point lies more than 4 px
 from the center on either axis fails, as in the map rule. Height alone passes at z >= 3.521.
 
-- **Weight.** A plain logistic regression with a constant tells recovered planted stars from the off-edge maxima of bare maps by z and w. The weight is the ratio of its two slopes, rounded to three decimals. The left half of the
+- **Weight.** A plain logistic regression with a constant tells planted stars from the off-edge maxima of bare maps by z and w. A planted star enters when the highest point of its map lies off the edge and within 2 px of it, whether the map rule passes it or not. The weight is the ratio of its two slopes, rounded to three decimals. The left half of the
   old maps gives 2.22 and the right half 1.77.
 - **Cutoffs.** Both are set so that as many planted stars are recovered as by the map rule on the old maps, 61 percent, and then rounded to three decimals.
 
@@ -19,7 +19,8 @@ from the center on either axis fails, as in the map rule. Height alone passes at
 
 Each place is read three times: bare, with a planted star, and with a planted Gaussian that holds the light of the star's core alone. The verdict rests on the stars.
 
-- **Star:** 0.9 or 1.2 e/s by turns, 74 percent in a core of sigma 0.71 px (star-blur.json) and the rest in a wing of 1.6 px. This follows the median profile of 56 isolated stars of the old strip.
+- **Star:** 0.9 or 1.2 e/s by turns, 74 percent in a core of sigma 0.71 px (star-blur.json) and the rest in a wing of 1.6 px. [star-profile.json](blind-s19-ccd3/po175-height-width/star-profile.json) sets it beside the median profile of 55 isolated stars of the old strip: it
+  matches within 16 percent up to 1 px and from 1.6 to 3 px, and holds 38 percent more light per pixel at 1.2 px, which makes it no narrower than they are.
 - **Gaussian:** 0.80 or 0.69 px by turns.
 - **Place:** within 2 px of the center on each axis. The nearest control maps begin at 3 px. A source beyond that raises its own controls, and the map rule then rejects it.
 - The background is fitted again on the planted pixels, as it would be with a real source.
@@ -36,9 +37,12 @@ led to the present design, which was then fitted once. The table is therefore no
 | false passes, each half read with the fit of the other | 30 | 35 | 18 |
 | recovered in the second reading, percent | 61 | 61 | 61 |
 
-- At equal height a planted star is wider than a chance maximum with a chance of 0.25, where 0.43 to 0.57 is no difference (149 pairs). For the Gaussians it is 0.27.
+- At equal height a planted star is wider than a chance maximum with a chance of 0.25, where 0.43 to 0.57 is no difference (149 pairs). For the Gaussians it is 0.27. The pairs take off-edge maxima of z 2.75 or more, from the highest down, each with the planted source nearest in
+  height that no other has taken.
 - At fixed height the width follows the spread of the controls weakly (correlation 0.17) and their mean hardly (-0.07). The spread divides out of the width, so the link is one of the sky and none of the scaling.
-- **The one real body fails.** 2018 PO175 itself reads z 3.49 and w 1.05 px in sector 86, so s is 1.36, and its height fails alone as well. Of the planted stars of like height 18 percent are as wide or wider.
+- **The one real body fails.** 2018 PO175 itself reads z 3.49 and w 1.05 px in sector 86, so s is 1.36, and its height fails alone as well. Of the planted stars of z 3.2 to 3.8 18 percent are as wide or wider.
+- **The gain rests on the width of real sources.** Were every planted star 0.05 px wider the joint score would pass 27 maps, at 0.1 px 37 and at 0.2 px 56, against 30 for the map rule. An error of the motion widens a peak, and the test
+  plants sources that follow the track exactly.
 
 ## The new maps
 
@@ -51,8 +55,9 @@ led to the present design, which was then fitted once. The table is therefore no
 - [known-bodies-86.tsv](blind-s19-ccd3/po175-height-width/known-bodies-86.tsv) is the JPL list of slow bodies to V 24 at mid-sector, and [known-body-paths-86.tsv](blind-s19-ccd3/po175-height-width/known-body-paths-86.tsv)
   their JPL paths seen from TESS. A place leaves when a body stands at any time within 5 px of a raw pixel that its 65 maps read. Comets and bodies faster than 12 arcsec per hour are not listed, in the old band or the new.
 - The strip is accepted on its header facts and size alone: 11,207 frames, 7,378 accepted, 152 live bins and the frame list of the old strip.
-- A place whose reading fails leaves all three rules and is counted. Above 0.5 percent the verdict is withheld. None of the 507 old places failed.
-- The script writes each table once, in one directory, and takes no seed, band or brightness as a choice at the judgment.
+- A place where one of the three readings fails leaves all rules and both kinds of source, and is counted. Above 0.5 percent the verdict is withheld. None of the 507 old places failed.
+- The script marks a band as opened before its first pixel and writes each table once, in one directory. The judgment takes no seed, band or brightness as a choice, refits the score from the old table and
+  stops when it differs, and stops when a listed place is missing.
 
 ## Test
 
@@ -87,7 +92,7 @@ Every other number of verdict.json, by band, brightness or block shape, is descr
 
 The width is close to the ratio of the ring at 1.1 to 1.75 px to the core, so the score resembles a filter that subtracts a wide Gaussian from a narrow one. Such a filter gains where the noise varies over several pixels, as leftover
 starlight and scattered light do. White noise holds no such structure. There a chance maximum is picked for being a maximum, which bends it a little more than the filter's mean response.
-The same readings on 960 boxes of white noise, with Gaussians of 0.80 px, tell the two accounts apart. A reviewer has read 160 such boxes with other draws (0.49), so W-11 is a repeat on more.
+The same readings on 960 boxes of white noise, of unit spread, with Gaussians of 0.80 px and flux 1.0 within 2 px of the center, tell the two accounts apart. A reviewer has read 160 such boxes with other draws (0.49), so W-11 is a repeat on more.
 
 | ID | Quantity | Predicted | Against it |
 |---|---|---|---|
@@ -103,6 +108,7 @@ S=docs/evidence/tess-tglc-star-model
 "$PYTHON" $S/tess_ffi_strips.py 86 1 4 1718,2048 45,2092 "$HIGH"
 "$PYTHON" $S/po175_height_width.py places --calib "$CALIB"
 "$PYTHON" $S/po175_height_width.py read --calib "$CALIB" --strip "$OLD" --band old
+"$PYTHON" $S/po175_height_width.py stars --strip "$OLD"
 "$PYTHON" $S/po175_height_width.py fit
 "$PYTHON" $S/po175_height_width.py read --calib "$CALIB" --strip "$LOW" --band low
 "$PYTHON" $S/po175_height_width.py read --calib "$CALIB" --strip "$HIGH" --band high

@@ -106,7 +106,9 @@ class VerdictTest(unittest.TestCase):
             out = Path(name)
             hw.mn.write_rows(out / "read-old.tsv.gz", old or rows)
             hw.mn.write_rows(out / "read-low.tsv.gz", rows)
-            with mock.patch.object(hw, "OUT", out), mock.patch.object(hw, "RESAMPLES", 200):
+            listed = sorted({(int(r["cx"]), int(r["cy"])) for r in rows})
+            places = mock.patch.object(hw, "load_places", return_value=listed)
+            with mock.patch.object(hw, "OUT", out), mock.patch.object(hw, "RESAMPLES", 200), places:
                 ps.write_json(out / "score.json", hw.fit_record())
                 return hw.verdict_record(("low",))
 
@@ -120,6 +122,24 @@ class VerdictTest(unittest.TestCase):
         found = self.judged(synthetic(1600, 0.3, shift=-0.6), synthetic(1600, 0.3))
         self.assertEqual(found["verdict"], "lower")
         self.assertFalse(found["star"]["cutoff_carries"])
+
+    def test_blocks_of_whole_columns_and_rows(self) -> None:
+        held = hw.table(stars(synthetic(1600, 0.0)))
+        for column in ("cx", "cy"):
+            held.bare[column] = held.bare[column] - 500.0
+        counts = {name: int(hw.blocks(held, size).max()) + 1 for name, size in hw.BLOCKS.items()}
+        self.assertEqual(counts, {"squares": 16, "columns": 4, "rows": 4})
+
+    def test_a_missing_place_stops_the_verdict(self) -> None:
+        rows = synthetic(100, 0.2)
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(hw, "OUT", Path(name)):
+            hw.mn.write_rows(Path(name) / "read-low.tsv.gz", rows[3:])
+            listed = sorted({(int(r["cx"]), int(r["cy"])) for r in rows})
+            with (
+                mock.patch.object(hw, "load_places", return_value=listed),
+                self.assertRaisesRegex(ValueError, "other places"),
+            ):
+                hw.kinds(("low",))
 
     def test_withheld_when_places_fail(self) -> None:
         rows = synthetic(900, 0.3)
@@ -147,6 +167,18 @@ class GuardTest(unittest.TestCase):
             np.save(strip / "cube.npy", np.zeros((1, 330, 2048), np.float32))
             with self.assertRaisesRegex(SystemExit, "size"):
                 hw.gate_strip(strip, "high")
+
+    def test_an_open_band_is_not_opened_again_and_holds_the_score(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(hw, "OUT", Path(name)):
+            (Path(name) / "score.json").write_text("{}")
+            (Path(name) / "opened-low").write_text("")
+            with self.assertRaisesRegex(SystemExit, "the score stays"):
+                hw.main(["fit"])
+            quiet = [mock.patch.object(hw, "gate_strip"), mock.patch.object(hw.s86, "load_strip")]
+            quiet += [mock.patch.object(hw.s86, "load_box", return_value=(None, None, None))]
+            with quiet[0], quiet[1], quiet[2], mock.patch.object(hw, "load_places", return_value=[(0, 0)]):
+                with self.assertRaises(FileExistsError):
+                    hw.read_cmd(Path(name), Path(name), "low")
 
     def test_retained_records(self) -> None:
         hw.check_cmd()
