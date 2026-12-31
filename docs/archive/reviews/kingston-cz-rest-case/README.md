@@ -1,6 +1,6 @@
 # Review of the case of the rest behind a cz
 
-Record of the readers of the [case](../../../../results/live/2026-12-30T220331.854037Z/CASE.md) and its code, before any shot. The [brief](brief.md) names the claims.
+Record of the readers of the [case](../../../../results/live/2026-12-31T012729.745837Z/CASE.md) and its code, before any shot. The [brief](brief.md) names the claims.
 
 ## Own attack, before the first reader
 
@@ -119,7 +119,7 @@ The owner asked for it before a send. It asked for changes. It confirmed the ide
 | Finding | Disposition |
 |---|---|
 | A tilt of 0.28 rad at 6 kHz stays under the bound of 0.2 and reads "waits" in a quarter of the draws | confirmed; fixed: without and with the pair the center then leaves the plane to opposite sides, 0.38 apart, and more than 0.25 reads "tips"; the planted case reads "tips" in 200 of 200, and so does the earlier tilt of 0.24 |
-| The plan beside the case is of an older design | known when the reader started; it leaves with the next admitted plan |
+| The plan beside the case is of an older design | fixed: the plan of 2026-12-31T01:27Z replaces it |
 | A step between two passes cancels, against the text | confirmed; the text is corrected, with a test for each of the three places |
 | A readout that is worse in one pass alone passed the bound | confirmed; fixed: the spread of the four passes counts; a test |
 | "By a sixteenth" should be a quarter | refuted: a quarter holds for the same bend within a pass, a sixteenth for the same bend over the whole job; the text says so now |
@@ -138,6 +138,6 @@ The owner asked for it before a send. It asked for changes. It confirmed the ide
 |---|---|
 | The bound on the two arms was set on one line of tilts | a grid of 2,592 tilts, directions, frequencies and gate angles without an effect of a rest: none names a cause; 24 of them stand as a test |
 | No guard held the equal lengths at the send, which plans afresh | fixed: the check before the send compares the compiled lengths; a test |
-| No plan of this design holds all four stars: qubit 111 reads wrong in 0.089, over the bound of 0.08 for every qubit | stands: the bound is not lifted for a send; the plan waits for a calibration that meets it |
+| No plan of this design holds all four stars: qubit 111 reads wrong in 0.089, over the bound of 0.08 for every qubit | the bound was not lifted; the calibration of 2026-12-31T01:01Z meets it, and the plan of 01:27Z holds all four stars and is admitted |
 | No outside reader saw the bound on the two arms, the spread of the readout, or the slip of the gate angle | stated to the owner with the question |
 

@@ -5,7 +5,7 @@ file; write scratch files only under your own temporary directory. Submit nothin
 command with --submit and do not run scripts/approved_run.sh. Do not read files outside this worktree. The host is shared
 and loaded: use at most 2 processes at once.
 
-The case: results/live/2026-12-30T220331.854037Z/CASE.md. Code: gororoba_quantum/kernel_cz_rest.py, scripts/kernel_cz_rest_rule.py,
+The case: results/live/2026-12-31T012729.745837Z/CASE.md. Code: gororoba_quantum/kernel_cz_rest.py, scripts/kernel_cz_rest_rule.py,
 tests/test_kernel_cz_rest.py (git diff origin/main...HEAD). Record: docs/evidence/kingston-cz-rest/simulation.json. It follows
 results/live/2026-12-30T021736.623400Z/RESULT.md, whose helpers in scripts/kernel_cz_growth_rule.py it uses. A second Kingston case on
 main, docs/evidence/kingston-matched-epochs/focus.md, compares the phase curvature of a train of cz with that of a wait at other couplers.

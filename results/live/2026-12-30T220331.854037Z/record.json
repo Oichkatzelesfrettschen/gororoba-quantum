@@ -230,7 +230,7 @@
     {
       "script": "gororoba_quantum/live_run.py",
       "flag": "--seed-transpiler",
-      "experiment": "2026-12-30T220331.854037Z",
+      "experiment": "2026-12-31T012729.745837Z",
       "sources": [
         "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#977"
       ]
@@ -238,7 +238,7 @@
     {
       "script": "gororoba_quantum/live_run.py",
       "flag": "--seed-simulator",
-      "experiment": "2026-12-30T220331.854037Z",
+      "experiment": "2026-12-31T012729.745837Z",
       "sources": [
         "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#978"
       ]
