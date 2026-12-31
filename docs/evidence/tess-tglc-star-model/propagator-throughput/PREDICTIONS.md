@@ -22,3 +22,18 @@ members and 400 epochs, the inner loop of the cross-sector families. (R) the rec
 | T6 | R: 6 workers are at most 1.5 times faster than 3 | more than 1.5 times |
 
 Ray-tracing cores intersect rays with boxes and triangles in single precision. The solver has no such step, so OptiX is not run.
+
+## Card alone and pair in turn
+
+Recorded on 2026-12-30, before the run it describes. A reader of the combined run found that the card holds 95.5 to 96.6 percent of the
+members on the second machine, so a processor of any speed adds at most 1/share - 1, or 3.6 to 4.7 percent. The gains of 6, 8, 23 and
+24 percent exceed that. The card must have run faster in the pair than when it was timed alone, minutes earlier in the same process.
+
+Method: after the rows of `throughput.py kepler`, the card alone and the pair run in turn, 15 times each, on the same 60,000 members, and the card's
+part of the pair is timed by itself. The run is repeated with all threads of the machine in the pair. The gain is the ratio of the medians, less one.
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| T7 | With 6 threads the gain in turn is at most 1/share - 1 plus one percentage point, on both machines | a larger gain |
+| T8 | With all threads it keeps to the same bound, so threads beyond 6 are not the cause of the earlier 23 and 24 percent | a larger gain |
+| T9 | On the second machine the card alone in turn is at least 2 percent faster than its row `cuda_double` of the same run | less than 2 percent; the excess then has another cause |

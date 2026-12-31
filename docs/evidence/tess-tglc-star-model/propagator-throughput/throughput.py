@@ -1,6 +1,6 @@
 """Time the orbit solver and the Holm check of the TESS record in several forms, with their errors.
 
-    throughput.py holm-statsmodels|holm|kepler|matrix|record-run [--out FILE]
+    throughput.py holm-statsmodels|holm|kepler|matrix|record-run [--out FILE] [--pair-threads N]
 
 PREDICTIONS.md beside this file states the claim and the thresholds. Card modes run under the shared card lock.
 """
@@ -30,6 +30,7 @@ import propagator_models as pm  # noqa: E402
 ALPHA = 0.05
 EPOCHS = 400
 THREADS = 6
+ROUNDS = 15
 MEMBER_STEPS = np.array([0.8566748838545, 0.733891856627, 0.6287067210378, 0.5385972572236])
 KERNEL = """
 template <typename T> __device__ __forceinline__ void stumpff(T z, T &c, T &s) {
@@ -172,7 +173,7 @@ def error_px(got: np.ndarray, want: np.ndarray) -> float:
     return float((np.linalg.norm(got - want, axis=-1) / np.linalg.norm(want, axis=-1)).max() / pm.PIXEL)
 
 
-def kepler() -> dict[str, Any]:
+def kepler(pair_threads: int = THREADS) -> dict[str, Any]:
     import cupy as cp
 
     retained = pm.functions(pm.TESS / "blind_s19_cross_data.py", ("stumpff", "kepler"), {"GM_SUN": pm.GM_SUN})["kepler"]
@@ -199,7 +200,7 @@ def kepler() -> dict[str, Any]:
     warm = solve(r[:small], v[:small], t, pm.GM_SUN)
     import numba
 
-    for threads in (1, 6, 12):
+    for threads in sorted({1, 6, 12, pair_threads}):
         numba.set_num_threads(threads)
         record(f"numba_{threads}_threads", large, lambda: solve(r, v, t, pm.GM_SUN), warm)
     module = cp.RawModule(code=KERNEL, name_expressions=["solve<double>", "solve<float>"], options=("-std=c++17",))
@@ -224,30 +225,49 @@ def kepler() -> dict[str, Any]:
         record(f"cuda_{kind}", large, call, cp.asnumpy(out[:small]).astype(float))
     # CPU and card on one double-precision job, split by their measured rates; the card's part stays on the card.
     numba.set_num_threads(THREADS)
-    card, host = rows["cuda_double"]["solves_per_s"], rows["numba_6_threads"]["solves_per_s"]
+    card, host = rows["cuda_double"]["solves_per_s"], rows[f"numba_{pair_threads}_threads"]["solves_per_s"]
     share = card / (card + host)
     cut = int(large * share)
     call, out = on_card("double", cut)
 
     used: list[int] = []
+    card_part: list[float] = []
 
     def host_part() -> None:
         # Numba keeps the thread limit per calling thread, so the limit set above does not reach this one.
-        numba.set_num_threads(THREADS)
+        numba.set_num_threads(pair_threads)
         used.append(numba.get_num_threads())
         solve(r[cut:], v[cut:], t, pm.GM_SUN)
 
     def both() -> None:
         worker = threading.Thread(target=host_part)
         worker.start()
+        begin = time.perf_counter()
         call()
+        card_part.append(time.perf_counter() - begin)
         worker.join()
 
     both()
-    record("cuda_double_and_numba_6", large, both, cp.asnumpy(out[:small]))
-    if set(used) != {THREADS}:
+    record(f"cuda_double_and_numba_{pair_threads}", large, both, cp.asnumpy(out[:small]))
+    # The card alone and the pair in turn on the same members, so both meet the same clock of the card.
+    alone, _ = on_card("double", large)
+    alone(), both()
+    turns: dict[str, list[float]] = {"card_alone_s": [], "pair_s": []}
+    card_part.clear()
+    for _ in range(ROUNDS):
+        for name, run in (("card_alone_s", alone), ("pair_s", both)):
+            begin = time.perf_counter()
+            run()
+            turns[name].append(time.perf_counter() - begin)
+    if set(used) != {pair_threads}:
         raise RuntimeError(f"the processor part ran on {sorted(set(used))} threads")
-    return {"rows": rows, "card_share": share, "combined_threads": THREADS, "load": os.getloadavg()[0]}
+    return {
+        "rows": rows,
+        "card_share": share,
+        "combined_threads": pair_threads,
+        "in_turn": {**turns, "card_part_of_pair_s": card_part},
+        "load": os.getloadavg()[0],
+    }
 
 
 def matrix() -> dict[str, Any]:
@@ -318,8 +338,10 @@ def main() -> None:
     }
     parser.add_argument("mode", choices=modes)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--pair-threads", type=int, default=THREADS, help="threads of the processor part (kepler)")
     args = parser.parse_args()
-    text = json.dumps(modes[args.mode](), indent=1, allow_nan=False) + "\n"
+    got = kepler(args.pair_threads) if args.mode == "kepler" else modes[args.mode]()
+    text = json.dumps(got, indent=1, allow_nan=False) + "\n"
     if args.out:
         args.out.write_text(text)
     print(text)
