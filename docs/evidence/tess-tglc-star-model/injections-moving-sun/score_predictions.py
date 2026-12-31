@@ -47,15 +47,16 @@ def first_set(record: dict[str, Any]) -> dict[str, Any]:
     rest, moving = stretch(REST), stretch(MOVING)
     farther = {b: abs(moving[b]) - abs(rest[b]) for b in moving if b in rest}
     miss = max(distance(r) for r in arms[0.0][MOVING])
+    extra = max(farther.values(), default=1.0)  # no body with a member: the whole distance counts as error
     return {
         "I1_ccd3": {"passes": count[0.0], "holds": max(count[0.0].values()) <= 1},
         "I2": {"passes": count[2.5], "lost": lost, "holds": lost <= 2},
         "I3": {"median_change": median(change), "compared": len(change), "holds": abs(median(change)) <= 0.5},
         "I4": {
             "largest_miss_px": miss,
-            "largest_extra_distance_error": max(farther.values()),
-            "median_signed_change": median(moving[b] - rest[b] for b in farther),
-            "holds": miss <= 0.6 and max(farther.values()) <= 0.01,
+            "largest_extra_distance_error": extra,
+            "median_signed_change": median([moving[b] - rest[b] for b in farther] or [1.0]),
+            "holds": miss <= 0.6 and extra <= 0.01,
         },
         "I5": {"p": {a: r["p"] for a, r in edge.items()}, "holds": edge[MOVING]["p"] > ALPHA >= edge[REST]["p"]},
         "I9": {

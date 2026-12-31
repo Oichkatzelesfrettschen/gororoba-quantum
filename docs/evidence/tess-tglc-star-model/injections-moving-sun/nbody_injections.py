@@ -23,6 +23,8 @@ TESS = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(TESS), str(TESS / "propagator-models"), str(TESS.parents[2] / "gororoba_quantum")]
 import propagator_models as pm  # noqa: E402
 
+import parallel  # noqa: E402
+
 ARMS = ("sun_at_rest", "sun_moving")
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#514"
 SEEDS_73 = {
@@ -43,10 +45,13 @@ def project(sky: Any, body: Array) -> Array:
     return np.stack([x - crop[0], y - crop[1]], axis=-1)
 
 
-def moving_sun(bodies: Any, t0: float, sky: Any, r0: Array, v0: Array) -> Array:
+def path_about_sun(item: tuple[str, float, Array, Array, Array]) -> Array:
+    """Heliocentric n-body path (times, 3) of a body with heliocentric state R0, V0 at T0."""
+    kernel, t0, times, r0, v0 = item
     pm.T0 = t0
-    path, suns = pm.n_body(bodies, r0, v0, sky.times)
-    return project(sky, path - suns)
+    path, suns = pm.n_body(pm.Bodies(kernel), r0, v0, times)
+    difference: Array = path - suns
+    return difference
 
 
 def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count: int, partial: Path) -> dict[str, Any]:
@@ -74,7 +79,6 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     if any((c == 0).any() for c in sc.strip_codes(world, sc.all_tracks(world, orbits, device)).values()):
         raise ValueError("a body leaves the strips of the search")
 
-    bodies = pm.Bodies(kernel)
     planted: dict[tuple[str, bytes], Array] = {}
     search_track = sc.Sky.track
 
@@ -86,16 +90,18 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
         return search_track(self, frame, P, device)
 
     moving: dict[tuple[str, bytes], Array] = {}
+    states = [tuple(x[0] for x in frame.states(orbit[None])) for orbit in orbits]
+    items = [(kernel, frame.t0, world.skies[key].times, *state) for state in states for key in KEYS.values()]
+    bent = iter(parallel.ordered_map(path_about_sun, items, min_items=2))
     shift_px = []
-    for orbit in orbits:
-        r0, v0 = (x[0] for x in frame.states(orbit[None]))
+    for orbit, (r0, v0) in zip(orbits, states, strict=True):
         size = 0.0
         for key in KEYS.values():
             sky = world.skies[key]
             rest = project(sky, cd.kepler(r0[None], v0[None], sky.times - frame.t0)[0])
             if np.abs(rest - sky.track_numpy(frame, orbit[None])[0]).max() > 1e-6:
                 raise ValueError("the pixel map differs from the one of the search")
-            moving[key, orbit.tobytes()] = moving_sun(bodies, frame.t0, sky, r0, v0)
+            moving[key, orbit.tobytes()] = project(sky, next(bent))
             size = max(size, float(np.linalg.norm(moving[key, orbit.tobytes()] - rest, axis=1).max()))
         shift_px.append(size)
     sc.Sky.track = track
@@ -157,12 +163,12 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
             continue
         with path.open() as f:
             kept = {row["orbit"]: row for row in csv.DictReader(f, delimiter="\t")}
-        for row in out:
-            if row["arm"] == "sun_at_rest" and row["flux"] == flux and row["body"] in kept:
-                want = kept[row["body"]]
-                same = abs(row["J"] - float(want["J"])) <= 0.01 and row["near"] == int(want["near"])
-                if not same or abs(row["p"] - float(want["p"])) > 1e-6:
-                    off.append([flux, row["body"], row["J"], float(want["J"]), row["p"], float(want["p"])])
+        for got in out:
+            if got["arm"] == "sun_at_rest" and got["flux"] == flux and got["body"] in kept:
+                want = kept[got["body"]]
+                same = abs((got["J"] or 0) - float(want["J"])) <= 0.01 and got["near"] == int(want["near"])
+                if not same or abs(got["p"] - float(want["p"])) > 1e-6:
+                    off.append([flux, got["body"], got["J"], float(want["J"]), got["p"], float(want["p"])])
     return {"rows": out, "control_rows_off": off, "null_maxima": len(maxima)}
 
 
@@ -173,7 +179,6 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
     import qrng_seeds
 
     frame, skies, _ = cd.setup(root, binned, cd.CANDIDATES["ccd4-0,7"])
-    bodies = pm.Bodies(kernel)
     record = TESS / "blind-s19-candidate/cross-sector"
 
     def paths(key: str, data: dict[str, Any], params: Array) -> dict[str, Array]:
@@ -182,7 +187,9 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
         kept = np.isin(sky.times, data["times"])
         r0, v0 = frame.states(params)
         rest = sky.track(frame, params)[:, kept]
-        moving = np.stack([moving_sun(bodies, frame.t0, sky, r, v) for r, v in zip(r0, v0, strict=True)])[:, kept]
+        items = [(kernel, frame.t0, sky.times, r, v) for r, v in zip(r0, v0, strict=True)]
+        bent = parallel.ordered_map(path_about_sun, items, min_items=2)
+        moving = np.stack([project(sky, path) for path in bent])[:, kept]
         return {"sun_at_rest": rest, "sun_moving": moving.astype(np.float32)}
 
     d59 = xs.load_dir(root / "59-1-4")
