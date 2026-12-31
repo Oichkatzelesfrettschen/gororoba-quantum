@@ -5344,6 +5344,20 @@
    "reason": "planted bodies between the trial distances in ZTF images at the place of the sector 59 peak"
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-height-width/verdict.json",
+   "value": 23380,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 5,
+   "reason": "block bootstrap of the height and width score on unread sector 86 maps"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3/po175-height-width/noise.json",
+   "value": 7314,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json",
+   "index": 6,
+   "reason": "white-noise boxes read by height and width"
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-ztf-linked-pair-wide.md",
    "value": 27736,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
