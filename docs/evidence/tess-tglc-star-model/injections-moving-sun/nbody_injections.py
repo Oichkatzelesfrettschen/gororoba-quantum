@@ -172,17 +172,23 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     return {"rows": out, "control_rows_off": off, "null_maxima": len(maxima)}
 
 
-def members_near(pixels: Array, order: Array, column: int, path: Array, tolerance: float) -> Array:
-    """Members whose track stays within TOLERANCE pixels of PATH at every bin. ORDER sorts them by x at bin COLUMN,
-    where a near member must be near too, so the full tracks are read for those few alone."""
+def members_near(
+    pixels: Array, order: Array, ranked: Array, column: int, paths: Array, tolerance: float
+) -> list[Array]:
+    """For each path the members whose track stays within TOLERANCE pixels of it at every bin. ORDER sorts the members
+    by x at bin COLUMN and RANKED holds their (x, y) there in order; a near member must be near there too. The tracks
+    lie bin by bin in memory, so the candidates of all paths narrow together, one bin after the other."""
     reach = tolerance + 0.01
-    x, y = float(path[column, 0]), float(path[column, 1])
-    low, high = (np.searchsorted(pixels[:, column, 0], x + d, sorter=order) for d in (-reach, reach))
-    few = np.sort(order[low:high])
-    few = few[np.abs(pixels[few, column, 1] - y) <= reach]
-    gaps = np.linalg.norm(pixels[few] - path, axis=2).max(axis=1)
-    near: Array = few[gaps <= tolerance]
-    return near
+    bounds = np.searchsorted(ranked[:, 0], paths[:, column, :1].astype(np.float64) + (-reach, reach))
+    found = [
+        np.sort(order[low:high][np.abs(ranked[low:high, 1] - y) <= reach])
+        for (low, high), y in zip(bounds, paths[:, column, 1].astype(np.float64), strict=True)
+    ]
+    member, owner = np.concatenate(found), np.repeat(np.arange(len(paths)), [len(f) for f in found])
+    for b in range(pixels.shape[1]):
+        near = np.linalg.norm(pixels[member, b] - paths[owner, b], axis=1) <= tolerance
+        member, owner = member[near], owner[near]
+    return np.split(member, np.searchsorted(owner, np.arange(1, len(paths))))
 
 
 def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
@@ -248,6 +254,7 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
     follow: list[dict[str, Any]] = []
     column = len(times) // 2
     order = np.argsort(d59["pixels"][:, column, 0])
+    ranked = np.asfortranarray(d59["pixels"][order, column].astype(np.float64))  # each column in one piece
     for key, ref in SEEDS_73.items():
         d73 = xs.load_dir(root / key)
         usable73 = np.flatnonzero(np.isfinite(d73["pixels"]).all(axis=(1, 2)))
@@ -256,8 +263,7 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
         match = xs.match_members(d59["params"], d73["params"])
         begin = time.time()
         close = {
-            arm: [members_near(d59["pixels"], order, column, path, xs.MEMBER_TOLERANCE_PX) for path in at59[arm]]
-            for arm in ARMS
+            arm: members_near(d59["pixels"], order, ranked, column, at59[arm], xs.MEMBER_TOLERANCE_PX) for arm in ARMS
         }
         print(key, "neighbors of 32 paths in", round(1000 * (time.time() - begin)), "ms", flush=True)
         for flux in (0.0, 0.72):

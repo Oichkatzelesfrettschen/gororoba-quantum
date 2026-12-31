@@ -9,6 +9,7 @@ Pull request 1657, tier T3. Subject: `docs/evidence/tess-tglc-star-model/injecti
 | opencode auto-t3 (deepseek-v4.1-flash) | 3bcf306fd | fix first |
 | vibe mistral-5-0-flash | 3bcf306fd | fix first |
 | Advisor | dc6dcf46e | fix first, small points |
+| Codex, hosted | 54e6b700e | two findings |
 
 | Finding | Disposition |
 |---|---|
@@ -34,3 +35,5 @@ Pull request 1657, tier T3. Subject: `docs/evidence/tess-tglc-star-model/injecti
 | The error of the model Sun is 0.02 pixel on the propagator page and 0.014 here | The first is a bound from the distance in au, the second a measurement on 32 bodies |
 | Verdict per set missing; the radii of the two holes differ (Advisor, dc6dcf46e) | Fixed |
 | Serial loops of `track_checks.py` take 0.25 s (Advisor) | Fixed: on the worker pool, equal output |
+| The scorer passes a run of one body with no control row (Codex) | Fixed in 35fbcf40b: it raises unless every body, arm, flux and retained row is there |
+| The scan for near members runs serially over 1.94 million tracks for each body, arm and flux (Codex) | Fixed by a smaller search instead of the pool: candidates come from one sorted bin and narrow bin by bin, once per arm. 32 paths take 0.7 s at a load of 32, where one full scan took about 25 s; 12 of 12 paths give the same members |
