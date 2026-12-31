@@ -1,5 +1,6 @@
 """Segment rule, stationary score and sb_ident parsing of the CCD 3 candidate vetting probe."""
 
+import datetime
 import sys
 import unittest
 from pathlib import Path
@@ -55,6 +56,16 @@ class SexagesimalTest(unittest.TestCase):
         self.assertAlmostEqual(vet.parse_sexagesimal("+27 59'26.4\"", False), 27 + 59 / 60 + 26.4 / 3600)
         self.assertAlmostEqual(vet.parse_sexagesimal("-00 05'00.0\"", False), -5 / 60)
         self.assertEqual(vet.sexagesimal(-5 / 60, True), "-00-05-00.0")
+
+
+class ClosingTest(unittest.TestCase):
+    def test_a_peak_closes_on_answers_of_its_closing_day(self) -> None:
+        day = datetime.date(2026, 12, 26)
+        vet.require_current([{"asked": "2026-12-26"}, {"asked": "2026-12-27"}], day)
+        with self.assertRaisesRegex(SystemExit, "older than the closing day"):
+            vet.require_current([{"asked": "2026-12-26"}, {"asked": "2026-12-21"}], day)
+        with self.assertRaisesRegex(SystemExit, "names no day"):
+            vet.require_current([{"asked": "2026-12-26"}, {}], day)
 
 
 class HorizonsTest(unittest.TestCase):

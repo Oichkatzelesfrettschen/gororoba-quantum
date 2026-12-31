@@ -165,3 +165,22 @@ ones. (b) The body scores 4.55 (z 4.36) under V4 and 5.08 (z 5.41) under V2k30. 
 runs, 8 of them bright, and the controls hold. (d) Undecided, mean change +0.89, and the body enters no blind find.
 A first attempt under the CI interpreter, which lacks torch, ended before any score; the scores come from the
 workstation's GPU interpreter.
+
+## K14 written 2026-12-31T23:42:14Z, before the CCD 3 scores of (2018 PO175)
+
+Input: JPL lists (2018 PO175) since 2026-12-22. It stands on CCD 3 at (1431.5, 1998.1), V 22.0 at 39.4 au
+([added-bodies.tsv](added-bodies.tsv), JPL Horizons read on 2026-12-31). JPL gives no position error, so the largest gap
+of its track from the ZTF stack over 100 days, 1.80 arcsec, stands as the bound, and the body enters as usable. It is
+scored alone under V4 and V2k30, and the retained scores of the other bodies stay as they are. As a control
+470443 (2007 XV50) is scored again beside it.
+
+Seen beforehand: the blind peaks of the body, 7.66 (V4) and 8.50 (V2k30), whose track lies within 6.1 arcsec of that of JPL.
+
+Predicted: (a) 470443 repeats its retained scores. (b) The body scores 6.4 to 7.7 under V4 and 7.0 to 8.5 under V2k30, at
+or below its blind peaks, which are the highest of many trials. (c) 19 usable bodies are scored in both runs, 9 of them
+bright, the controls hold, and both runs find the body. (d) The verdict stays undecided.
+Counts against: (a) a differing score. (b) a score outside its range. (c) a skipped body, a failed control or a missed
+find. (d) better or worse.
+
+The body is in this list because the blind search found it. Its score raises the mean of the bright bodies for that
+reason, and it says nothing of how many bodies the search misses.
