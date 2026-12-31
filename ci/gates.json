@@ -10004,6 +10004,47 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/faint_motion.py report --check",
+      "name": "core-tess-faint-motion",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/faint-motion/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/peak_trace.py joint --check",
+      "name": "core-tess-peak-trace",
+      "seconds": 15,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/peak-trace/joint.tsv",
+        "docs/evidence/tess-tglc-star-model/peak-trace/stars.tsv"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/one_sector_set.py report --check",
+      "name": "core-tess-one-sector-set",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/one-sector-set/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
+      "name": "core-tess-ztf-linked-pair",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-linked-pair/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_tail.py read --check",
       "name": "core-tess-ztf-second-stage-tail",
       "seconds": 1,
