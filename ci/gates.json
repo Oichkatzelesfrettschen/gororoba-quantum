@@ -4203,7 +4203,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet",
+      "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet'",
       "name": "core-iqm-a5-complex-kernel-case",
       "seconds": 190.0,
       "replays": [
@@ -4215,7 +4215,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star",
+      "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star'",
       "name": "core-iqm-a5-complex-kernel-star-case",
       "seconds": 95.0,
       "replays": [
