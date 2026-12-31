@@ -333,6 +333,15 @@ def match_peak_row(name: str, table: dict[str, str], peaks: list[dict[str, str]]
     return hits[0]
 
 
+def trial_pixels(wcs: Any, radec: np.ndarray) -> np.ndarray:
+    """The pixels of tracks [track, time, 2], each inverted until it has converged itself, as the search does.
+
+    all_world2pix iterates every point of a call until the slowest has converged, so one call for all tracks moves some
+    of them by up to 6e-6 px, and over a half pixel."""
+    out: np.ndarray = _ccd().invert_tracks(wcs, radec)
+    return out
+
+
 def core_job(job: tuple[Any, ...]) -> dict[str, Any]:
     """The trial lattice of one core; for each body assigned to it the exact and nearest-trial shift patterns, and for
     each replay the lattice trial of the retained peak."""
@@ -359,8 +368,7 @@ def core_job(job: tuple[Any, ...]) -> dict[str, Any]:
     for delta in ccd.distance_grid():
         velocities = ccd.velocity_grid(n0, delta, span)
         radec = np.stack([ccd.apparent_radec(times, tess, t0, tess0, n0, delta, v) for v in velocities])
-        # one inversion of all tracks iterates each until the slowest has converged, which moves some over a half pixel
-        pix = ccd.invert_tracks(wcs, radec) - center
+        pix = trial_pixels(wcs, radec) - center
         for k in range(len(velocities)):
             s = np.rint(pix[k]).astype(int)
             key = s.tobytes()
