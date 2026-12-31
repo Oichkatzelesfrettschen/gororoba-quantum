@@ -358,8 +358,9 @@ def core_job(job: tuple[Any, ...]) -> dict[str, Any]:
     velocity: list[np.ndarray] = []
     for delta in ccd.distance_grid():
         velocities = ccd.velocity_grid(n0, delta, span)
-        radec = np.concatenate([ccd.apparent_radec(times, tess, t0, tess0, n0, delta, v) for v in velocities])
-        pix = (s19.track_pixels(wcs, radec).reshape(len(velocities), len(times), 2)) - center
+        radec = np.stack([ccd.apparent_radec(times, tess, t0, tess0, n0, delta, v) for v in velocities])
+        # one inversion of all tracks iterates each until the slowest has converged, which moves some over a half pixel
+        pix = ccd.invert_tracks(wcs, radec) - center
         for k in range(len(velocities)):
             s = np.rint(pix[k]).astype(int)
             key = s.tobytes()
