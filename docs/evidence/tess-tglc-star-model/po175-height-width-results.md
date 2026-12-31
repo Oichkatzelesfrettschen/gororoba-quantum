@@ -44,6 +44,7 @@ Were they 0.1 px wider at the same heights, the joint score would pass 256 and b
 | W-11 | the chance of W-8 on white noise | 0.42 to 0.60 | 0.52 | holds |
 
 **W-5 fails low.** The map rule passes 4.3 percent of these maps (3.4 to 5.1) where the 507 old ones gave 5.9. The old share rests on 30 passes. The interval of the new one reaches into the predicted band, so the miss is small, and the new share is the better estimate for this detector and sector.
+
 ## Where the gain comes from
 
 - At equal height a planted star is wider than a chance maximum with a chance of 0.20, where 0.48 to 0.52 is no difference (1,426 pairs). The median widths are 0.85 and 1.05 px.
@@ -55,7 +56,7 @@ Were they 0.1 px wider at the same heights, the joint score would pass 256 and b
 | 2.75 to 3.00 | 0.21 | 0.53 |
 | 3.00 to 3.25 | 0.19 | 0.49 |
 | 3.25 to 3.60 | 0.18 | 0.45 |
-| 3.60 and up | 0.17 | 0.59 |
+| 3.60 and up | 0.17 | 0.60 |
 
 - The stacking along the track and the narrow planted profile are the same in both runs, so they do not give the gain by themselves. What differs is the sky. Noise that varies over several pixels agrees with this: leftover starlight, scattered light, or structure fixed on the sky that the track smears. The test does not tell these apart.
 - A linear filter with the same ring and core was not compared and may do as well.
