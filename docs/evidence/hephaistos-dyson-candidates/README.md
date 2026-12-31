@@ -33,18 +33,20 @@ class, the named interloper and the status.
   VLBI-confirmed AGN of Ren2025.
 - [P] Zackrisson2026: no mid-infrared excess belongs to the stars D and E. Each excess comes from a galaxy about 1
   arcsec away. The star separates from its galaxy in F560W and F1000W for D, with a lower limit in F1500W, and in
-  F560W alone for E (Table 2). D's galaxy lies at z = 0.922 +- 0.002 (Section 4.1), is point-dominated (Section 4.2.2)
-  and falls in Spoon class 2A, an obscured AGN (Section 4.3, from the values of Table 3). The authors call it
-  consistent with a Hot DOG, on its colors, class and dust temperature of 92 +- 10 K. E's is a clumpy starburst at z =
-  0.4104 +- 0.0003 (class 1C). In W4 the catalog flux of E is brighter than the synthetic MIRI photometry by 1.25 +-
-  0.31 mag, about 4 sigma, which stays unexplained (Table 1).
+  F560W alone for E (Table 2). D's galaxy lies at z = 0.922 +- 0.002 (Section 4.1), is point-like in imaging (Section
+  4.2.2) and falls in Spoon class 2A, an obscured AGN (Section 4.3, from the values of Table 3). The authors call it
+  consistent with a Hot DOG, on its colors, class and dust temperature of 92 +- 10 K, with mid-infrared fluxes fainter
+  than those of the Hot DOGs known at z below 1 (Section 6). E's is a clumpy starburst at z = 0.4104 +- 0.0003 (class
+  1C). In W4 the catalog flux of E is brighter than the synthetic MIRI photometry by 1.25 +- 0.31 mag, about 4 sigma,
+  which stays unexplained (Table 1).
 - [P] Zackrisson2026, Figure 1: the W3 centroids lie 0.75 +- 0.22 arcsec (D) and 1.50 +- 0.24 arcsec (E) from the
   stars, toward the galaxies. Its Section 5.2 counts the centroid method as no evidence of an interloper for D and
   marginal evidence for E.
 - [P] Ren2025, Table 3: the VLBI core of G holds 13.69 +- 0.12 mJy at 5 GHz with a fitted brightness temperature of
-  (2.30 +- 3.18) x 10^8 K. The fit error exceeds the value, so the stated bound of 10^8 K rests on the fitted size. The
-  flat core spectrum and the triple structure at 1.5 GHz support an AGN without it. The paper prints an index of
-  0.02 +- 0.06; its Table 3 fluxes give -0.02 +- 0.06 for S proportional to frequency to the index.
+  (2.30 +- 3.18) x 10^8 K. The flat core spectrum, printed as an index of 0.02 +- 0.06, and the triple structure at
+  1.5 GHz support an AGN without it. [I] The fit error exceeds the value, so the bound of 10^8 K that the paper states
+  is not significant. [M] The Table 3 fluxes give an index of -0.02 +- 0.06 for S proportional to frequency to the
+  index.
 - [P] Korn2026: the five ALFOSC spectra (A, D, H, I, J) show no youth; only I has H-alpha emission, EW about
   -2.8 A, read as activity. The authors now take red background galaxies as the leading explanation for all ten.
 - [I] Status: six candidates (B, C, D, E, G and, through its flat radio source, A) have a named or resolved
@@ -198,16 +200,17 @@ The following reading is exploratory: it was made after the run and changes no t
   and an uncatalogued red source 3.35 arcsec from that of J.
 - Chance alignment: within 3.25 arcsec the known Hot DOG density does not account for the candidates. With N = 5e6
   stars, a radius r and a density n, the expected number is N pi r^2 n. At r = 3.25 arcsec it is 0.4 for the 0.032 per
-  square degree of Assef et al. (2015) and 1.3 for the 0.1 of Blain2024. Seven candidates need 0.55 per square degree
-  and ten need 0.78; at 1 arcsec, seven need 5.8 and ten 8.3. Blain2024 rounds 2220 sources over 70 per cent of the
-  sky, 0.077 per square degree, up to 0.1, and reaches a handful by taking r = 5 to 6 arcsec (3.0 to 4.4). A Poisson
-  count of that mean reaches seven with probability 0.035 to 0.15, against 3.7e-4 at 3.25 arcsec.
-- [P] Zackrisson2026, Section 5.1, derives 6 galaxies within 1 arcsec and 60 within 3.25 arcsec from 15,000 per
-  steradian and rejects both as estimates of the contamination rate, since those color cuts admit galaxies that other
-  steps of the selection remove. It holds a fainter population of Hot DOG-like galaxies to be possible and leaves its
-  counts open. The next measurement is that count about 1 mag below the Assef et al. W3 limit.
-- Ren2024 convert 1 per 31 square degrees to 9e-6 per square arcsecond. The value is 2.5e-9 (Blain2024, footnote 6,
-  marks the figure), so their statement that this density suffices for all seven does not follow.
+  square degree of Assef et al. (2015) and 1.3 for the 0.1 of Blain2024. The seven candidates of Suazo2024 need 0.55
+  per square degree and the ten of the ledger 0.78; at 1 arcsec, seven need 5.8 and ten 8.3. Blain2024 rounds 2220
+  sources over 70 per cent of the sky, 0.077 per square degree, up to 0.1, and reaches a handful by taking r = 5 to 6
+  arcsec (3.0 to 4.4). A Poisson count of that mean reaches seven with probability 0.035 to 0.15, against 3.7e-4 at
+  3.25 arcsec with the same density.
+- [P] Zackrisson2026, Section 5.1, derives 6 galaxies within 1 arcsec and 60 within 3.25 arcsec from the 15,000 per
+  steradian of Suazo2024 and rejects both as estimates of the contamination rate, since those color cuts admit
+  galaxies that other steps of the selection remove. It holds a fainter population of Hot DOG-like galaxies to be
+  possible and leaves its counts open. The next measurement is that count about 1 mag below the Assef et al. W3 limit.
+- Ren2024 convert 1 per 31 square degrees to 9e-6 per square arcsecond. The value is 2.5e-9 [M]; Blain2024, footnote
+  6, marks the figure "(sic)". So their statement that this density suffices for all seven does not follow.
 
 ## Limits
 
