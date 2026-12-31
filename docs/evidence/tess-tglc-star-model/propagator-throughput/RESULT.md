@@ -59,7 +59,7 @@ The card holds 95.5 to 96.6 percent of the members, so a processor of any speed 
 | First, 6, load 30 ([file](kepler-in-turn.json)) | 28.6 | 27.1 | 46.8 | -42 percent | 1.4 |
 | First, 12, load 43 ([file](kepler-in-turn-12-threads.json)) | 29.0 | 26.2 | 29.8 | -12 percent | 1.7 |
 
-On the second machine the first timing of the card alone takes 21 percent longer than a call in turn. That accounts for the gains of 23 and 24 percent but for 1 to 3 points. The runs with 6 and 8 percent
+On the second machine the first timing of the card alone takes 21 percent longer than a call in turn; on the first it takes 6 and 11 percent longer. That accounts for the gains of 23 and 24 percent but for 1 to 3 points. The runs with 6 and 8 percent
 took 27.7 and 27.3 ms for the pair, longer than the warm card alone, so there the pair was slow as well. In these runs the rows show 22 percent again,
 with 6 threads as with 32. Its double-precision rate there is 989 million orbit epochs a second once warm, not 815. The clock of the card was not read, so a clock that rises under load is a hypothesis; the order of the rows and the second
 buffer on the card are others that these files do not exclude. On the first machine, under load, the card waits for the processor part.
@@ -81,7 +81,7 @@ bytes are equal in all nine runs. They ran the script of commit f4bbaeed, with a
 | T2 | fails in the first reading (4.6 times, where 5 were predicted) and holds in the second (6.1) |
 | T3 | holds: double 44 and 34 times Numba on 6 threads; single 38 and 35 times double, 0.0011 px |
 | T4 | holds: half precision is off by 0.27 px |
-| T5 | holds in turn on both machines: -42 percent on the host it names and +1.3 on the second machine with 6 threads. The rows alone gave -23 to +2 and +6 to +24; the values above 15 come from the slow first timing of the card |
+| T5 | holds in turn on both machines: -42 percent on the first and +1.3 on the second with 6 threads. The prediction names no method, and by the rows alone the second machine fails it: +6 to +24, against -23 to +2 on the first. The readings in turn stand because the split bounds any true gain at 4.7 percent |
 | T6 | holds on another workload than the one predicted: 1.29 times on the run with the 1,125-orbit grid, where the prediction named the 9.7 s run before it |
 | T7 | holds: +1.3 percent on the second machine (limit 4.5) and -42 percent on the first (limit 2.4) |
 | T8 | not tested as stated: the retained runs size the split by the 6-thread rate, so with all threads the processor gets the same small part and the bound cannot move. Read all the same: +0.5 percent with 32 threads (limit 4.6), -12 percent with the first machine's 12 (limit 2.7). T7 carries the conclusion alone. The script now sizes the split and names the row by the thread count of the pair; no retained run uses that form |
