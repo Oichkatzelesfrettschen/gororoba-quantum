@@ -47,7 +47,7 @@ def case(directory: Path, retained: dict[str, Any], p: float = 0.123456789) -> d
 
 
 def test_outcomes_read_the_measured_order() -> None:
-    flipped = {
+    flipped: dict[str, Any] = {
         "name": "x",
         "instructions": [
             prx("QB2", math.pi, 0.0),
