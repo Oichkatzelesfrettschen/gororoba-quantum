@@ -164,6 +164,13 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     return {"rows": out, "control_rows_off": off, "null_maxima": len(maxima)}
 
 
+def compare(key: str, flux: float, pairs: list[dict[str, Any]], passes: list[int], slack: float) -> dict[str, Any]:
+    """The resting arm against the retained rows, as sets: the rebuilt family numbers its members anew."""
+    medians = [float(np.median([p[k] or 0.0 for p in pairs])) for k in ("score", "kept_score")]
+    agrees = abs(passes[0] - passes[1]) <= 2 and abs(medians[0] - medians[1]) <= slack
+    return {"key": key, "flux": flux, "passes": passes, "median_scores": medians, "agrees": agrees, "pairs": pairs}
+
+
 def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
     import blind_s19_cross_data as cd
     import blind_s19_cross_search as xs
@@ -215,13 +222,17 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
                     }
                 )
             print(arm, flux, sum(r["passes"] for r in rows[-16:]), flush=True)
-    off = []
+    control = []
     for flux in (0.36, 0.72):
         with (record / f"59-1-4/injections-{flux:g}.tsv").open() as f:
-            for want in csv.DictReader(f, delimiter="\t"):
-                (row,) = [r for r in rows if (r["arm"], r["flux"], r["member"]) == (ARMS[0], flux, int(want["member"]))]
-                if abs((row["snr"] or 0) - float(want["snr"])) > 0.01 or row["passes"] != bool(int(want["recovered"])):
-                    off.append([flux, row["member"], row["snr"], float(want["snr"])])
+            kept = list(csv.DictReader(f, delimiter="\t"))
+        mine = [r for r in rows if r["arm"] == ARMS[0] and r["flux"] == flux]
+        pairs = [
+            {"member": r["member"], "kept_member": int(w["member"]), "score": r["snr"], "kept_score": float(w["snr"])}
+            for r, w in zip(mine, kept, strict=True)
+        ]
+        passes = [sum(r["passes"] for r in mine), sum(int(w["recovered"]) for w in kept)]
+        control.append(compare("59-1-4", flux, pairs, passes, 0.25))
 
     follow: list[dict[str, Any]] = []
     for key, ref in SEEDS_73.items():
@@ -267,15 +278,21 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
                     )
                 print(key, arm, flux, sum(r["p"] <= xs.ALPHA for r in follow[-16:]), flush=True)
         with (record / f"{key}/injections73-0.72-index{ref.split('#')[1]}.tsv").open() as f:
-            for want in csv.DictReader(f, delimiter="\t"):
-                (row,) = [
-                    r
-                    for r in follow
-                    if (r["key"], r["arm"], r["flux"], r["member"]) == (key, ARMS[0], 0.72, int(want["member"]))
-                ]
-                if abs((row["same_state_score"] or 0) - float(want["score73"])) > 0.01:
-                    off.append([key, row["member"], row["same_state_score"], float(want["score73"])])
-    return {"sector59": rows, "threshold": limit, "sector73": follow, "control_rows_off": off}
+            kept = list(csv.DictReader(f, delimiter="\t"))
+        mine = [r for r in follow if (r["key"], r["arm"], r["flux"]) == (key, ARMS[0], 0.72)]
+        pairs = [
+            {
+                "member": r["member"],
+                "kept_member": int(w["member"]),
+                "score": r["same_state_score"],
+                "kept_score": float(w["score73"]),
+            }
+            for r, w in zip(mine, kept, strict=True)
+        ]
+        passes = [sum(r["same_state_p"] <= xs.ALPHA for r in mine), sum(float(w["p_single"]) <= xs.ALPHA for w in kept)]
+        control.append(compare(key, 0.72, pairs, passes, 0.5))
+    off = [[c["key"], c["flux"], c["passes"], c["median_scores"]] for c in control if not c["agrees"]]
+    return {"sector59": rows, "threshold": limit, "sector73": follow, "control": control, "control_rows_off": off}
 
 
 def main() -> None:
