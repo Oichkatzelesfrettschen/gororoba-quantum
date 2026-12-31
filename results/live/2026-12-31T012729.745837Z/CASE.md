@@ -20,8 +20,8 @@ at once. The subjects are 151 with 138 and 109 with 118; 53 with 52 and 67 with 
 readout, which stands in the middle of each pass: in one order, twice in the reversed order, and in the first order again. A drift that is linear in time then moves all sums alike, the same bend over the whole job by a
 sixteenth of what two mirrored passes would leave, and the passes against each other show both.
 
-The service gives one time for the whole job and none for a circuit, so the order of play is an assumption. Circuits that are taken off each other therefore last equally long, which the check before the send reads off the compiled circuits: those
-without the cz wait 140 dt before their first pulse. In the model an order by length with a drift of 30 kHz then reads "waits" in none of 200 jobs; without that wait it feigned 0.14 to 0.43 rad of waits.
+The service gives one time for the whole job and none for a circuit, so the order of play is an assumption. Circuits that are taken off each other therefore last equally long, which the check before the send compares by the least time of the compiled gates: those
+without the cz wait 140 dt before their first pulse. In the model an order by length with a drift of 30 kHz then reads "waits" in none of 200 jobs; without that wait an outside reader's run feigned 0.14 to 0.43 rad of waits.
 
 Two pulses, x and its inverse, at the ends of a wait reverse every turn about z that the wait makes, whatever its course in time, and leave that of the gates.
 With T the turn against the same waits and pulses without the cz, and B the turn of seven cz in a row:
@@ -66,7 +66,7 @@ both, is at least 0.15 rad in it. The share is |waits| of |waits| + |gates|, sum
 | gates | the same, between the two | the gate, with its rate open |
 | both | else | the parts are reported |
 
-Errors from 300 drawn jobs, at the readout of the subjects: 0.03 rad for a part of the gates in one state, 0.019 for a part of the waits, 0.035 for their sum and for the
+Errors from 300 jobs drawn apart from the simulation record, at the readout of the subjects: 0.03 rad for a part of the gates in one state, 0.019 for a part of the waits, 0.035 for their sum and for the
 change by the pulses, 0.016 along z, 0.06 for a part of the gates in two passes less that in the other two, and for the ratio of 70 to 310 dt 0.05 at 0.31 rad in each state, 0.08 at 0.31 rad in one alone.
 The bound of 0.15 rad is 4 errors, that of the drift 5. At the least readout and kept shots that the rule admits, all errors are 1.4 times as large. A ratio within 0.12 of 0.5 or 0.8, or 0.16 with one state alone, can
 read either side.
@@ -115,8 +115,10 @@ opposite signs, parts that oppose each other, a linear and a quadratic drift of 
 - A turn that the cz sets off in the waits is followed rightly up to 74 kHz, one at rest up to 255 kHz. The earlier job saw at most 30 kHz.
 - Half of the waits' turn during the pulses goes to the gates only if the turn is even over the pulse. More does when the shift fades there: about 0.6 of it at 10 dt.
 - The parts add exactly for turns about z. A tilted gate leaks between them and can feign waits of 0.16 rad. It then leaves the plane to opposite sides without and with the pair, 0.38 apart, and a shift or a
-  turn of the gates to 0.09 at most. Over 2,592 tilts of 0.08 to 0.4 rad in 12 directions, with 2 to 30 kHz of either sign and three gate angles, but without an effect of a rest, the rule names no cause. The
-  earlier job read tilts of 0.02 to 0.13 at the subjects.
+  turn of the gates to 0.09 at most. Over 2,592 tilts of 0.08 to 0.4 rad in 12 directions, with 2 to 30 kHz of either sign and three gate angles, but without an effect of a rest, the rule names no cause; nor does it over 3,000 random
+  draws with another tilt in each state and pulses up to 2 percent off. Both runs stand outside the record; 24 of the tilts are a test. The price is that a real effect is withheld as "tips" once a tilt reaches 0.03 to 0.05 rad, by its
+  direction, with the neighbor in 0. With the neighbor in 1 the tilts cancel from gate to gate, and 0.13 rad does no harm. The
+  earlier job read at most 0.02 at the subjects with the neighbor in 0, and up to 0.13 with it in 1; at those tilts, up to 12 kHz off, both kinds of effect are named.
 - A turn about x or y during a wait reads "tips", or stays unseen where it lies along the state.
 - Relaxation alone lifts the center by 0.04 to 0.05 along z at the lifetimes of the subjects, 258 and 191 us. Below about 40 us it would read "tips".
 - A drift with a cubic part is neither balanced nor surely seen: 15 kHz of it move a part by 0.09 rad. A step of 25 kHz between two passes cancels within 0.02 rad. Inside a pass it moves the parts by up to 0.3 and
@@ -128,7 +130,8 @@ opposite signs, parts that oppose each other, a linear and a quadratic drift of 
   here sees it.
 - "early" and "late" replace 16 of 310 dt of a wait by pulses, so a turn of the waits changes them by a twentieth of itself, 0.02 rad at 0.43.
 - An even turn that the waits make with and without the cz is taken off and not reported as waits. Its size at rest is in the record.
-- 53-52 changed by 1.8 rad over 16 cz between two jobs. In the model a gate angle that rises by 0.11 rad within the job leaves the reading as it is; a jump inside a pass would not.
+- 53-52 changed by 1.8 rad over 16 cz between two jobs. In the model a gate angle that rises by 0.11 rad within the job leaves the reading as it is. A jump of
+  that size in the middle of a pass moves 0.1 rad from one part to the other in one state and shows as no drift; the verdict of a 0.44 rad effect holds.
 - Relaxation during the seven gates acts only where they are played. It shortens the mean and turns nothing.
 - The simulation takes the 20 dt of 151's cz and median lifetimes for every site. 109 has 17 dt.
 - B holds the free turn of seven gate times. It cancels in the parts and stays in the reported turn of seven cz.

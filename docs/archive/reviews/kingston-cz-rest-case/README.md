@@ -141,3 +141,18 @@ The owner asked for it before a send. It asked for changes. It confirmed the ide
 | No plan of this design holds all four stars: qubit 111 reads wrong in 0.089, over the bound of 0.08 for every qubit | the bound was not lifted; the calibration of 2026-12-31T01:01Z meets it, and the plan of 01:27Z holds all four stars and is admitted |
 | No outside reader saw the bound on the two arms, the spread of the readout, or the slip of the gate angle | stated to the owner with the question |
 
+## opencode, Iceman (free), on 0a12b499f, for the changes after 888d88d17 alone
+
+The owner asked for this reading. It broke none of the changes, found the plan admitted, and asked for corrections of the text.
+
+| Finding | Disposition |
+|---|---|
+| No tilt found that feigns waits and passes both bounds; unequal tilts and pulse errors only probed | run here: 3,000 random draws with unequal tilts and pulse errors, none names a cause |
+| A real effect is lost as "tips" at tilts from 0.05 rad on, by direction | confirmed, from 0.03 on with the neighbor in 0; stated. At the tilts of the earlier job all of 48 real effects are named |
+| No quiet job of 2,000 trips the bound on the readout; a change of 0.04 under it moves a part by up to 0.018 rad | agrees; under the error of a part of the gates |
+| A jump of 0.11 rad a gate inside a pass moves 0.1 rad between the parts and shows as no drift | confirmed; stated with its size |
+| The equal lengths are compared by the least time of the gates and not by a schedule | stated |
+| "300 drawn jobs" against 200 in the record | two runs; the text now says so |
+| "At least 0.98" against 0.925 and 0.945; "gates" in 0.02 and not 0.01 | refuted: the sentence names the two exceptions, and the record holds 0.005 and 0.005 |
+| The 2,592 tilts and the 0.14 to 0.43 rad stand in no record | stated |
+
