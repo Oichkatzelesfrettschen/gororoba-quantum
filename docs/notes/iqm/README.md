@@ -304,7 +304,7 @@ largest leave-one-out residual of each, 8.5, 5.3 and 3.7 s, comes from the main 
 circuit-shot is 5.8 to 10.5 us on the ten jobs up to 30 November with at least 80000 circuit-shots and no mid-circuit
 record, and 2.1 to 4.8 us on the nine jobs from 24 December on; the cause is open. As a ceiling, v2 and v3 hold:
 runtime passes their worst case on one job, `01a22e54-874d`, by 0.361 and 0.363 s, inside the 1 s margin below the cancel
-threshold. `check_billing_ceiling` reads every retained job and fails when one passes that margin.
+threshold. `check_billing_ceiling` reads every such job retained and fails when one passes that margin.
 
 The [read-only API audit](../../evidence/provider-api-audit/README.md) of 22 October 2026 retains the rates
 and the balance of that date. `runtime_seconds` includes compilation plus execution; `billed_seconds` rounds that

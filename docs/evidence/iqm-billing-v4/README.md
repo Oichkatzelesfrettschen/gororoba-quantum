@@ -120,7 +120,7 @@ for spend. It is the conservative choice: with the all-jobs schedule band `v3` n
 `later_jobs.py` refits the 28 active-reset Garnet jobs retained by 2026-12-29 on the first 24 and scores the last four;
 gate `core-iqm-billing-later-jobs-replay` reruns it against `later_jobs.json`. The largest held-out error is 0.755 s for
 the terms of v3, 0.567 s with a free coefficient on the schedule and 0.669 s with the summed durations, and the main
-pinching run alone sets each leave-one-out residual, so no refit is adopted. `circuit_seconds` prices one `prx_12` as
+pinching run alone sets each largest leave-one-out residual, so no refit is adopted. `circuit_seconds` prices one `prx_12` as
 three `prx`; no job of `billing_v4.json` holds one.
 
 ## Residual risk
