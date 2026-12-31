@@ -43,14 +43,16 @@ deviation than with the median distance.
 - **The bias does not belong to the median distance.** In sector 12 the estimate is -0.27 to -0.20 with the standard
   deviation.
 - **The bias of sector 12 comes from the scale factors (exploratory).** The factors of a side come from the tracks of the
-  other side, and leaving a block out takes 12 of those 42 tracks away. With the factors held at their full-set
-  values the estimate falls to -0.05 to -0.04. Normal arrays with the shape of sector 12 give a mean of -0.09 over the
+  other side, and leaving a block out takes up to 12 of those 42 tracks away. With the factors held at their full-set
+  values the three estimates fall to -0.05 to -0.04, with the half turn as the shifted control in place of the median of
+  all shifts. Normal arrays with the shape of sector 12 give a mean of -0.09 over the
   three ratios with a scatter of 0.07, and none of 400 reaches the measured -0.26. So the mechanism is measured, and
-  normal noise does not explain its size.
-- **The bias of the published ratios is not explained by normal noise (exploratory).** The three scored fields read 0.16
-  to 0.53 with the median distance. On normal arrays that estimate scatters by 0.25 to 0.31 around a mean of -0.04 to
-  0.00. The mean over the three ratios of a field is reached in 11, 4 and 4 percent of the arrays (sectors 39, 66 and
-  73). Taken as independent fields that is 0.0002 jointly, for a quantity chosen after it was seen. Its cause is open.
+  normal noise with the modeled correlations does not explain its size.
+- **The bias of the published ratios is not explained by the modeled normal noise (exploratory).** The three ratios of
+  "scaled" in the three scored fields read 0.16 to 0.53 with the median distance. On normal arrays each of these
+  estimates scatters by 0.25 to 0.31 around a mean of -0.04 to 0.00. The mean over the three ratios of a field is reached in 11, 4 and 4 percent of the arrays (sectors 39, 66 and
+  73). Taken as independent fields that is 0.0002 jointly, for a quantity chosen after it was seen, in a model without the
+  properties listed under Limits. Two of the fields are of one body. The cause is open.
 - **"drop" gains in sector 12 and not in sector 104** (0.51 +- 0.16 and -0.02 +- 0.03). The heavy bin of
   sector 104 sits before the gap, where "drop" does not reach.
 
@@ -74,8 +76,10 @@ stays "undecided". The corrected error also takes "drop" over no remedy in secto
   the other. Giving each side its own scatter moves the error over the true deviation to 1.26 to 1.67 with the median
   distance and to 0.92 to 1.23 with the standard deviation. The other three are not modeled: at lag 4 single bins
   correlate by -0.02 to -0.12 and their sum by up to -0.43, so tracks and bins do not separate and few bins hold a
-  common offset component; at lags 10 and 12 the measured correlation reaches 0.24 where the arrays have
-  none; and bins have medians other than zero, which may also couple the two sides.
+  common offset component; at lags 8, 10 and 12 the measured correlation is up to 0.19, 0.24 and 0.22 in size and up to
+  0.28 from that of the arrays; and bins have medians other than zero, which may also couple the two sides.
+- The calibration covers the registered half-turn control. The control of the held-out rule, the median over all shifts,
+  has no calibration of its own.
 - The endless-track ratio takes the median depth of the 84 tracks over the scatter of the mixture of their normal laws.
 - Both arrays belong to one body, and other studies of this directory had read them. They have no four-sample rule.
 - The contrast is that of a source of the fit's own kernel at fixed pixel variance and background. It does not meet the

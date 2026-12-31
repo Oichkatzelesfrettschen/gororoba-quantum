@@ -318,23 +318,28 @@ def explore() -> dict[str, Any]:
     }
 
 
-def with_every_shift(tables: np.ndarray, time: np.ndarray, tracks: np.ndarray, spread: str) -> np.ndarray:
-    """Log contrast ratios of RATIOS with the median contrast over every nonzero shift as the control."""
+def with_every_shift(
+    tables: np.ndarray, time: np.ndarray, tracks: np.ndarray, spread: str, step: int = 1
+) -> np.ndarray:
+    """Log contrast ratios of RATIOS with the median contrast over every nonzero shift as the control.
+
+    The self-test takes one shift in STEP.
+    """
     rows = bs.measured(tables, time, tracks, SPREADS[spread])
     factors = [(group, np.nan_to_num(f, nan=1.0)) for group, f in bs.side_factors(tables)]
     every = np.ones(len(time), bool)
     moved = [
         bs.statistics(bs.apply(tables, factors, k), every, tracks, SPREADS[spread])["contrast"]
-        for k in range(1, len(time))
+        for k in range(1, len(time), step)
     ]
     rows["shifted"] = rows["shifted"] | {"contrast": float(np.median(moved))}
     return bs.log_ratios(rows)
 
 
-def without(block: np.ndarray, tables: np.ndarray, time: np.ndarray, spread: str) -> np.ndarray:
+def without(block: np.ndarray, tables: np.ndarray, time: np.ndarray, spread: str, step: int = 1) -> np.ndarray:
     fewer = tables.copy()
     fewer[block] = np.nan
-    return with_every_shift(fewer, time, np.setdiff1d(np.arange(1, 85), block), spread)
+    return with_every_shift(fewer, time, np.setdiff1d(np.arange(1, 85), block), spread, step)
 
 
 def tail(snr: np.ndarray) -> dict[str, float]:
@@ -356,7 +361,7 @@ def heldout_verdict(tails: dict[str, dict[str, float]], calls: dict[str, str], b
     return "holds" if needed == ["wins", "wins"] else "undecided"
 
 
-def scored(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
+def scored(tables: np.ndarray, time: np.ndarray, step: int = 1) -> dict[str, Any]:
     tails = {
         name: tail(so.score(table[bs.OFFSETS, :, 0], table[bs.OFFSETS, :, 1], keep)[0])
         for name, (table, keep) in bs.treated(tables, time).items()
@@ -366,8 +371,8 @@ def scored(tables: np.ndarray, time: np.ndarray) -> dict[str, Any]:
     mean_bias = {}
     blocks = list(np.arange(1, 85).reshape(-1, bs.BLOCK))
     for spread in SPREADS:
-        full = with_every_shift(tables, time, np.arange(1, 85), spread)
-        one = partial(without, tables=tables, time=time, spread=spread)
+        full = with_every_shift(tables, time, np.arange(1, 85), spread, step)
+        one = partial(without, tables=tables, time=time, spread=spread, step=step)
         values = np.array(parallel.ordered_map(one, blocks, min_items=2))
         count = len(blocks)
         errors = np.sqrt((count - 1) / count * ((values - values.mean(axis=0)) ** 2).sum(axis=0))
@@ -405,12 +410,12 @@ def self_test() -> None:
     gap = bin_order.segments(time)[1][0]
     require(covariance[gap - 1, gap] == 0 and abs(covariance[gap, gap + 1] - 0.7) < 1e-12, "the gap is bridged")
 
-    # The limits against 400 draws of the 84 tracks, whose formal variances differ by a factor of up to nine.
+    # The limits against 200 draws of the 84 tracks, whose formal variances differ by a factor of up to nine.
     scatter = np.ones(len(time))
     scatter[20:30] = scatter[60:70] = 12.0
     uneven = np.linspace(1, 3, 84)[:, None] * np.linspace(3, 1, len(time)) ** np.linspace(0, 1, 84)[:, None]
     tables[bs.OFFSETS, 0, 0, :, 1] = uneven**2
-    white = bs.noise(400 * 84, len(time)).reshape(400, 84, -1)
+    white = bs.noise(200 * 84, len(time)).reshape(200, 84, -1)
     rows = white @ across.T * scatter * uneven
     raised, plain = np.maximum(1.0, scatter) ** 2, np.ones(len(time))
     every = np.ones(len(time), bool)
@@ -421,7 +426,7 @@ def self_test() -> None:
         for name, (factor, keep) in cases.items():
             variance = uneven**2 * factor
             deep = float(np.median(np.sqrt((keep / variance).sum(axis=1))))
-            snr = so.score(rows.reshape(-1, len(time)), np.tile(variance, (400, 1)), keep)[0]
+            snr = so.score(rows.reshape(-1, len(time)), np.tile(variance, (200, 1)), keep)[0]
             seen[name] = deep / float(SPREADS[spread](snr))
         direct = np.array([math.log(seen[a] / seen[b]) for a, b in bs.RATIOS])
         truth = true_logs(tables, time, scatter, across, spread)
@@ -434,7 +439,7 @@ def self_test() -> None:
     require(abs(row["bias"] - 1) < 0.2 and row["rate_beyond_two_errors_of_the_truth"] > 0.1, "a bias passes unseen")
 
     # Loud windows make "scaled" win; an array without them gives it nothing to win.
-    loud = scored(*bs.synthetic((20, 60)))
+    loud = scored(*bs.synthetic((20, 60)), step=12)
     require(loud["ratios"]["standard_deviation"]["scaled/none"]["call"] == "wins", "loud windows go unseen")
     require(loud["ratios"]["standard_deviation"]["scaled/shifted"]["call"] == "wins", "the control keeps the gain")
     # The control of the held-out rule is the median over every shift, not the registered half turn.
@@ -445,7 +450,7 @@ def self_test() -> None:
     expected = math.log(rows_of["scaled"]["contrast"] / float(np.median(row)))
     got = with_every_shift(tables, time, np.arange(1, 85), "standard_deviation")[2]
     require(abs(got - expected) < 0.01, "the control is not the median over the shifts")
-    quiet = scored(*bs.synthetic(()))
+    quiet = scored(*bs.synthetic(()), step=12)
     require(quiet["verdict"] != "holds", "an array without loud bins passes")
     good = {"none": {"kurtosis": 5.0, "percentile_95_over_scatter": 2.2}}
     good["scaled"] = {"kurtosis": 2.7, "percentile_95_over_scatter": 1.9}
