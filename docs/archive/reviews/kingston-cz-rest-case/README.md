@@ -92,15 +92,15 @@ The owner asked for it before a send. It asked for changes.
 | Finding | Disposition |
 |---|---|
 | The service gives no time for a circuit. Played by length, with a drift of 10 to 30 kHz, the design read "waits" from no effect | confirmed by the missing times; fixed: circuits that are taken off each other last equally long, two planted cases, and the assumption stands in the case |
-| Readout at both ends alone: an excursion in the middle read "both", a step read "drifts" | fixed: each pass is read in its middle and corrected by that, and readings that move by more than 0.05 read "drifts"; two planted cases |
+| Readout at both ends alone: an excursion in the middle read "both", a step read "drifts" | fixed: each pass is read in its middle, sums of passes are corrected by the readout of the same passes, and readings that move by more than 0.05 read "drifts"; two planted cases |
 | A state with mostly waits hid behind large gates in the other: "gates, fast" | fixed: "states differ"; a planted case |
 | The analysis did not check the order sent | the check before and after the send does; now the analysis too, with a test |
 | A header without calibrations raised an error of its own | fixed: it voids |
 | The test of a collected job did not assert "void" at 67 | fixed |
-| Cubic drifts, steps within a pass | stated with their sizes |
+| Cubic drifts, steps within a pass | stated with their sizes; the size given for a step at a quarter was wrong and is corrected below |
 | A shift that fades in 3 to 8 dt reads "both"; "pulses disturb" reaches to 37 dt at 0.58 rad | restated |
 | "drifts" counted as right is safety and not power | stated |
-| The model held no relaxation during a cz, no difference of the frequency between the states, no error of the first pulse, no pulse behind a gate, and a wrong time for some circuits | fixed: 38 planted faults |
+| The model held no relaxation during a cz, no difference of the frequency between the states, no error of the first pulse, no pulse behind a gate, and a wrong time for some circuits | fixed for the model; 20 dt for every cz stays, and is stated |
 | A neighbor lifted to its next level | stated; no reading here sees it |
 | More than half of a fast shift goes to the gates while a pulse plays | stated |
 | One half pass without length erased the numbers of its state | fixed: the site is void and the numbers stay |
@@ -110,4 +110,24 @@ The owner asked for it before a send. It asked for changes.
 | Relaxation during seven gates was marked as stated and was not | stated now |
 | Drop early and late at rest, or filled and filler, for 2 s | stands: 2 of 253 s, and the first are the match of early and late |
 | Two cz with a rest between, the turn of the neighbor, one pair behind the seventh cz | left for a next case |
+
+## opencode, DeepSeek 4.1 Flash high, second reading, on 888d88d17
+
+The owner asked for it before a send. It asked for changes. It confirmed the identity, the errors but for one, and the order of the checks.
+
+| Finding | Disposition |
+|---|---|
+| A tilt of 0.28 rad at 6 kHz stays under the bound of 0.2 and reads "waits" in a quarter of the draws | confirmed; fixed: without and with the pair the center then leaves the plane to opposite sides, 0.38 apart, and more than 0.25 reads "tips"; the planted case reads "tips" in 200 of 200, and so does the earlier tilt of 0.24 |
+| The plan beside the case is of an older design | known when the reader started; it leaves with the next admitted plan |
+| A step between two passes cancels, against the text | confirmed; the text is corrected, with a test for each of the three places |
+| A readout that is worse in one pass alone passed the bound | confirmed; fixed: the spread of the four passes counts; a test |
+| "By a sixteenth" should be a quarter | refuted: a quarter holds for the same bend within a pass, a sixteenth for the same bend over the whole job; the text says so now |
+| The error of the ratio is 0.075 to 0.08 | confirmed for one state alone, 0.05 for both; restated with the zone where either side can be read |
+| "tips" hides true waits when the first pulse leaves 0.17 along z | true and far off: such a pulse errs by 10 degrees, and the calibrated error of an sx is under 0.001 |
+| The loss of the neighbor counts the wait before the first pulse | stated in the code; 0.6 of 12 us, and it errs to the safe side |
+| 20 dt for each cz, median lifetimes, one readout for all | stated |
+| The angle of the gate itself may move, as at 53-52 between two jobs | a planted case: 0.11 rad a gate over the job leaves the reading; a jump inside a pass is stated |
+| "early" and "late" change by a twentieth of the waits by design | stated |
+| The simulation is recomputed by no gate | stands: it takes 40 s, and the result of the job gets its own gate |
+| An arm with the pair in every second wait, two cz alone, the neighbor's turn | left for a next case, which the verdict chooses |
 

@@ -13,9 +13,11 @@ there. The verdict of a coupler is the first that applies:
                   ASSIGNED of the shots, the neighbor reads as prepared in fewer than LEAST_KEPT, or a mean along x
                   and y is shorter than LEAST_LENGTH;
   drifts          gates(310) or waits(310) of a state differs by more than MOVED between two of the four passes and the
-                  other two, in any of the three ways to pair them, or a share of right readings by more than STRAYED;
-  tips            the center leaves the plane of x and y by more than TIPPED: a gate turns it about a tilted axis, and
-                  turns about z no longer add;
+                  other two, in any of the three ways to pair them, or a share of right readings by more than
+                  STRAYED between any two passes;
+  tips            the center leaves the plane of x and y by more than TIPPED, or by amounts more than TWISTED apart
+                  without and with the pair of pulses: a gate turns it about a tilted axis, and turns about z no
+                  longer add;
   pulses disturb  in one state the pair of pulses at the start or at the end of each wait, which reverses nothing,
                   changes the turn by more than SHORTENED or SHIFTED: a pulse acts on the gate beside it, or a shift
                   fades within the pulses;
@@ -67,9 +69,10 @@ ASSIGNED = first_rule.ASSIGNED
 LEAST = SHIFTED = 0.15  # rad, 4 errors of a state's sum of both parts and of the change by the pulses
 SHORTENED = 0.2  # rad, for the pair at the start of a wait, which takes 0.07 from a shift that fades in 100 dt
 MOVED = 0.3  # rad, 5 errors of the part of the gates in two passes less that in the other two
-STRAYED = 0.05  # of the readings, 15 errors of two passes less the other two
+STRAYED = 0.05  # of the readings, 5 errors of the spread of four passes
 PAIRS = ((0, 1), (0, 2), (0, 3))  # each against the two passes that it leaves
 TIPPED = 0.2  # of a length of 1; a mean along z has an error of 0.02, and relaxation moves it by 0.03
+TWISTED = 0.25  # 11 errors; a tilt that feigns waits of LEAST sets the two apart by 0.38, a shift or a gate by 0.09
 FEW, MOST = 0.3, 0.7
 FAST, SLOW = 0.8, 0.5
 INDEX = growth.INDEX
@@ -146,7 +149,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
     planted = growth.plane(counts, "planted", 0, 0)[0]
     rest = family.PAIRED
     halves = [[pooled(sent, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
-    right = [[growth.right_of(c, wire) for wire in (0, family.TARGET)] for both in halves for c in both]
+    right = [[growth.right_of(pooled(sent, (n,)), wire) for wire in (0, family.TARGET)] for n in family.PASSES]
     states: dict[str, Any] = {}
     for bit in (0, 1):
         states[str(bit)] = found = state(counts, bit)
@@ -166,7 +169,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
         if min(abs(planted), abs(zero)) >= LEAST_LENGTH
         else math.pi,
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
-        "assignment_moved": float(np.max(np.abs(np.subtract(right[::2], right[1::2])))),
+        "assignment_moved": float(np.max(np.ptp(right, axis=0))),
         "least_kept": least_kept(counts),
         "least_kept_when_filled": least_kept(counts, filled=True),
         "neighbor_in": states,
@@ -183,7 +186,10 @@ def verdict(found: dict[str, Any]) -> str:
         return "drifts"
     if max(abs(v) for s in states for v in s["moved"].values()) > MOVED:
         return "drifts"
-    if max(abs(v) for s in states for v in s["along_z"].values()) > TIPPED:
+    heights = [s["along_z"] for s in states]
+    if max(abs(v) for z in heights for v in z.values()) > TIPPED:
+        return "tips"
+    if max(abs(z["plain"] - z["flip"]) for z in heights) > TWISTED:
         return "tips"
     if any(abs(s["pulses"]["early"]) > SHORTENED or abs(s["pulses"]["late"]) > SHIFTED for s in states):
         return "pulses disturb"
@@ -257,6 +263,7 @@ class Fault(NamedTuple):
     )  # rad of a gate about x and y, by the state
     over: float = 0.0  # share by which a pulse on the center turns too far
     drift: float = 0.0  # rad per dt by which the offset rises over the job
+    slip: float = 0.0  # rad by which the angle of every gate rises over the job
     bend: float = 0.0  # rad per dt by which it is greater at both ends than in the middle
     stays: float = 250.0  # us in which the neighbor leaves 1, by 1/e
     apart: float = 0.0  # rad per dt by which the offset is greater with the neighbor in 1
@@ -337,7 +344,9 @@ def center(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: f
 
 @functools.cache
 def lengths() -> dict[str, int]:
-    """Time of each circuit on the center, which never stands idle without a delay, in dt."""
+    """Time of each circuit on the center, which never stands idle without a delay, in dt.
+
+    The loss of the neighbor counts the wait before the first pulse too, 0.6 us in which it still stands in 0."""
     times = {"cz": GATE, "x": family.SX_DT, "sx": family.SX_DT}
     out = {}
     for circuit in family.design():
@@ -367,7 +376,8 @@ def laws_of(fault: Fault) -> dict[str, Array]:
             for n in family.PASSES:
                 name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
                 offset = fault.offset + fault.drift * place[name] + fault.bend * (2 * place[name]) ** 2
-                seen = center(fault, kind, bit, repeats, rest, offset + bit * fault.apart)
+                now = fault._replace(first=fault.first + fault.slip * place[name])
+                seen = center(now, kind, bit, repeats, rest, offset + bit * fault.apart)
                 held = math.exp(-lengths()[name] * first_rule.DT * 1e6 / fault.stays) if bit else 0.0
                 out[name] = law_of({0: (1 - seen["xyz".index(axis)]) / 2, family.TARGET: held}, place[name])
     return out
@@ -421,6 +431,14 @@ CASES: dict[str, tuple[Fault, set[str]]] = {
     "no rest counts, a tilt of 0.24 rad at 5 kHz": (
         Fault(0.01, offset=5 * KHZ, tilts=((0.24, 0), (0.24, 0))),
         {"tips", "nothing added"},
+    ),
+    "no rest counts, a tilt of 0.28 rad at 6 kHz whose heights stay under 0.2": (
+        Fault(0.1, offset=6 * KHZ, tilts=((0.24, 0.14), (0.24, 0.14))),
+        {"tips", "nothing added"},
+    ),
+    "every gate turns 0.11 rad more at the end of the job, gates 0.44 rad": (
+        Fault(lost=0.0725, regain=20, slip=0.11),
+        {"gates, fast"},
     ),
     "the offset rises by 5 kHz over the job, gates 0.44 rad": (
         Fault(lost=0.0725, regain=20, drift=5 * KHZ),

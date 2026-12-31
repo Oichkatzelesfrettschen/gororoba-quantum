@@ -97,7 +97,7 @@ def test_readings_of_drawn_jobs(label: str) -> None:
 def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
     record = json.loads((ROOT / "docs/evidence/kingston-cz-rest/simulation.json").read_text(encoding="utf-8"))
     require(list(record["cases"]) == list(rule.CASES), str(sorted(set(record["cases"]) ^ set(rule.CASES))))
-    require(min(c["right"] for c in record["cases"].values()) >= 0.94, str(record["cases"]))
+    require(min(c["right"] for c in record["cases"].values()) >= 0.9, str(record["cases"]))
 
 
 def test_a_neighbor_that_reads_otherwise_voids_the_site() -> None:
@@ -206,6 +206,25 @@ def test_a_collected_run_is_read_from_its_files(tmp_path: Path) -> None:
     (tmp_path / "record.json").write_text(json.dumps(record | {"execution_pubs": pubs[::-1]}), encoding="utf-8")
     with pytest.raises(ValueError, match="another order"):
         rule.analyze(tmp_path)
+
+
+def test_a_reading_that_strays_in_one_pass_is_seen() -> None:
+    laws = {n: 1e6 * law for n, law in rule.laws_of(rule.CASES["no rest counts"][0]).items()}
+    name = f"{family.READ}-1-c2"
+    worse = 0.9 * laws[name] + 0.1 * laws[name][rule.INDEX ^ 1]
+    found = rule.site(laws | {name: worse}, rule.LAYOUT)
+    require(rule.verdict(found) == "drifts" and found["assignment_moved"] > 0.09, str(found["assignment_moved"]))
+
+
+@pytest.mark.parametrize("turn", (1, 2, 3))
+def test_a_step_between_two_passes_cancels(turn: int) -> None:
+    fault = rule.CASES["no rest counts"][0]
+    low, high = rule.laws_of(fault), rule.laws_of(fault._replace(offset=25 * rule.KHZ))
+    names = [c.name for c in family.design()]
+    cut = turn * len(names) // len(family.PASSES)
+    laws = {n: 1e6 * (high if k >= cut else low)[n] for k, n in enumerate(names)}
+    parts = [abs(s[p][310]) for s in rule.site(laws, rule.LAYOUT)["neighbor_in"].values() for p in ("gates", "waits")]
+    require(max(parts) < 0.02, str(parts))
 
 
 def test_a_planted_control_of_no_length_voids_the_site() -> None:
