@@ -146,7 +146,9 @@ control, or the jackknife bias there is no smaller with the standard deviation t
 the percentile and the bias compare as numbers. The contrast is read by the rule of two errors, `against` in the script,
 and `shifted_row` takes the standard deviation as its spread. Held-out test, not run: `gls-bins/ed138-12-gls.npz` and `gls-bins/ed138-104-gls.npz`, with the prediction
 committed before either is scored. Other studies of this directory have read both arrays, so they are held out from
-this statistic only.
+this statistic only. Outcome, 2026-12-31: [offset tails results](offset-tails-results.md). The tails shorten and the
+contrast wins in both arrays; the part on the bias fails in sector 12, which refutes the hypothesis as stated. The same
+page calibrates the jackknife error at the measured correlations of lags 1 and 4.
 
 ## Exploratory: forward and reverse tracks of every gls-gap array
 
