@@ -20,9 +20,9 @@ noon, and gave 62 percent for U1; the ten segments are equal in both. An earlier
 
 ## Why U1 fails
 
-Exploratory. SORCE and TSIS-1 overlap at the quiet end of the solar cycle, where the irradiance scatters by only 0.057 W/m^2 about its trend. The instruments differ by 0.031 W/m^2, or 23 parts per million of the
-total, on 644 common days. Pairs taken within 0.05 day of each other still give 50 percent, and the degree of the trend changes little (55 to 57 percent, from a mean alone to degree 3). A reader found the
-difference twice as large before May 2018, early in the life of TSIS-1. The threshold asked for more than these two records hold in this period.
+Exploratory; figures in [overlap-follow-up.json](overlap-follow-up.json), written by [overlap_follow_up.py](overlap_follow_up.py). SORCE and TSIS-1 overlap at the quiet end of the solar cycle, where the irradiance scatters by only 0.057 W/m^2 about its trend. The instruments differ by 0.031 W/m^2, or 23 parts per million of the
+total, on 644 common days. Pairs taken within 0.05 day of each other still give 50 percent, and the degree of the trend changes little (55 to 57 percent, from a mean alone to degree 3). The
+difference is twice as large before May 2018 (0.054 against 0.025 W/m^2), early in the life of TSIS-1; without those 83 days it is still 47 percent of the scatter. The threshold asked for more than these two records hold in this period.
 
 ## What the controls do not show
 

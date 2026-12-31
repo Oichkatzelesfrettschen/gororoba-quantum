@@ -9,6 +9,7 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | opencode iceman-free | 9c486ffea | fix first, documents only |
 | agy gemini-4-neon-high | 9c486ffea | fix first |
 | Advisor | a9fccc889 | fix first: seeds |
+| vibe mistral-5-0-flash | 01782a710 | fix first, documents only |
 
 | Finding | Disposition |
 |---|---|
@@ -26,3 +27,6 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | PINT and enterprise_extensions hold parts of this | Boundary: stated; neither gives a scan over many noise draws here |
 | Seeds written as dates | Fixed in 06850d230; replication beside the first records |
 | Stale figures, replay lines, summary row | Fixed |
+| The hypothesis that a small share explains the wrong periods is refuted as worded: same share, other outcome | Confirmed; narrowed to a condition that all misses meet and most such plantings pass |
+| The figures behind U1 have no record | Fixed: script and record added |
+| The 200 draws at the planted frequency are not in the record | Boundary: the number stands in `follow_up.py` |

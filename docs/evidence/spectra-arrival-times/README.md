@@ -49,7 +49,7 @@ The first records used seeds written as dates. A second run of both sets ([first
 | A6, amplitude at the peak | 0.878, fails | 1.014, holds | unstable |
 | V5, recovery | 8 of 10, fails | 8 of 10, fails | fails |
 | V6, amplitude at the known period | 1.037, holds | 1.017, holds | holds |
-| A1 to A4, A7, V1 to V4, V7 | hold | hold | hold |
+| A1 to A4, A7, V1 to V4, V7 | hold | hold; the largest move of the one-year statistic is 0.16, against 0.15 before | hold |
 
 ## What the thresholds do not show
 
@@ -91,8 +91,9 @@ Exploratory. All six stand above the threshold at a wrong period:
 | J0509+0856 | first set, replication | 93.4; 16.8 | 558 d | 0.90 percent |
 
 For J1745+1017 the floor refuses every grid period from 262 to 332 days, so the scan cannot answer there. J0614-3329 is a near case: its planted period is itself below the floor (0.07 percent) and it is found at the
-next grid period, 294 days. `hypothesis:` where the model leaves under 1 percent of a sinusoid, the rest looks alike at several periods, so the detection survives and the period does not.
-Check: plant at periods over a range of shares and plot the period error against the share.
+next grid period, 294 days. All six misses lie among the 18 plantings whose model leaves under 1 percent of a 300-day sinusoid, and none among the 22 above. The small share is not enough by itself: 12 of the 18 are found, and J1630+3734 and
+J0509+0856 are found in one run and missed in the other at the same share. `hypothesis:` below 1 percent the rest looks alike at several periods, and the noise and phase of a draw decide which one is highest.
+Check: plant at periods over a range of shares, many draws each, and plot the rate of wrong periods against the share.
 
 ## Limits
 
