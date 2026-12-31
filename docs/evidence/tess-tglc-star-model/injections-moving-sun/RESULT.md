@@ -41,7 +41,7 @@ Check: more bodies at 1.0 to 1.5 e/s with the same noise under both tracks.
 - CCD 4 plants the 16 bodies of a set in one copy of the images, as the retained injections do; CCD 3 plants each in its own. PREDICTIONS.md says the latter of both. CCD 4 has three sets of 16, one per image.
 - In sector 73 of CCD 4 a body with no member within 1 pixel counts as missed. The search would take the nearest member instead.
 - Light time is left out in both arms, and the Sun of the n-body model stands in for the Sun and the inner planets together. A reader measured 0.02 pixel at most for the first and 0.01 for the second.
-- The code changed after the records: the paths run on the worker pool, and three types were corrected. RERUN_NOTE
+- The code changed after the records: the paths run on the worker pool, and three types were corrected.
 
 ## What was seen before the last run
 
