@@ -296,6 +296,16 @@ The [billing-v4](../../evidence/iqm-billing-v4/README.md) refit adds per-shot ci
 Emerald jobs: none predicts the 9.505 s Emerald third-length job (residual 5.0 to 5.8 s), and on Garnet the shots times
 the summed circuit duration lowers the largest leave-one-out residual over the other jobs from 0.252 s to 0.199 s.
 
+The 28 active-reset Garnet jobs retained by 29 December 2026 leave the models as they are. Three refits on the first 24
+jobs miss one of the last four by up to 0.755 s (the three terms of v3), 0.567 s (a free coefficient on the schedule) and
+0.669 s (shots times the summed circuit durations, an exploratory fit that prices one `prx_12` as three `prx`), and the
+largest leave-one-out residual of each, 8.5, 5.3 and 3.7 s, comes from the main pinching run alone. The prediction
+written before the fit, that the free coefficient halves the held-out error, fails. Execution less schedule per
+circuit-shot is 5.8 to 10.5 us on the ten jobs up to 30 November with at least 80000 circuit-shots and no mid-circuit
+record, and 2.1 to 4.8 us on the nine jobs from 24 December on; the cause is open. As a ceiling, v2 and v3 hold:
+runtime passes their worst case on one job, `01a22e54-874d`, by 0.361 and 0.363 s, inside the 1 s margin below the cancel
+threshold. `check_billing_ceiling` reads every retained job and fails when one passes that margin.
+
 The [read-only API audit](../../evidence/provider-api-audit/README.md) of 22 October 2026 retains the rates
 and the balance of that date. `runtime_seconds` includes compilation plus execution; `billed_seconds` rounds that
 sum upward separately for each job. The balance therefore buys billed runtime, not pure pulse execution.
