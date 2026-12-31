@@ -174,7 +174,7 @@ session had made a worktree of the same repository meanwhile, and no file of the
 | One rz cannot take off a turn that depends on the neighbor | confirmed; restated |
 | "Echo pulses do not help" is too broad; "itself off" states an open cause | restated |
 | The next check steps over the times in question, and a single pulse cancels the gates | replaced |
-| At 109 a fault of the reading pulse alone, or waits with a faulty pulse, could feign the result | the first is excluded by the earlier job alone, now stated; the second misses by 35 to 61 with 118 in 0 and is open with 118 in 1, both now stated |
+| At 109 a fault of the reading pulse alone, or waits with a faulty pulse, could feign the result | the first is excluded by the earlier job alone, now stated; the second misses by 22 to 61 with 118 in 0 and is open with 118 in 1, both now stated |
 | Five entries were rounded twice | fixed |
 | The comparison of shots stood in no record, and one refused plan is not kept | the first is in pulses.json now; it had counted halves of a circuit as well, and the text claims less. The second is stated |
 | The change by the pulses shrinks during the job, 3.1 errors | confirmed, 3.2 here; stated as picked after a look |
@@ -208,3 +208,14 @@ session had made a worktree of the same repository meanwhile, and no file of the
 | No gate that reads the registers of the job had run | run one by one: inventory, its contract, records of the runner image, ghost calibrations, submitted circuits, ghost reports, seeds, claims |
 | The failing test was not told apart from this change | the same test fails alone on main at eb744765f too |
 | "Calibrated anew" claims more than the published errors show | restated |
+
+## opencode, Iceman (free), on 4ec3bb0f1, for the fits and the sections that rest on them
+
+It confirmed the model of the circuits with a simulation of its own, the readings, the numbers of the tables and the strength of "a lead", and asked for a correction.
+
+| Finding | Disposition |
+|---|---|
+| "No gate" at 109 with 118 in 0 has a lower minimum, 22.6 and not 60.6, with an axis far off | confirmed; the law with any axis now stands beside it, 22, and every fit takes the best of 18 to 45 starts. The denser search also lowered the law with a change of the gate from 13 to 9.3. A gate that never changes still misses |
+| A fault of the sx would cancel between the preparing and the reading pulse | refuted: the fault belongs to a pulse that starts as a cz ends. The preparing sx never does, and the reading sx does so only behind the row |
+| 0.94 is the value of neither state | stated: both states summed, as the rule takes it |
+| Errors are those of the shots alone | stands, as in the case |

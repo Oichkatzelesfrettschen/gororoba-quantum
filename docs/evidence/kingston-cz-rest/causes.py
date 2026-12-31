@@ -7,10 +7,13 @@ and, from the job of 2026-12-30, what one wait of 310 dt behind the last of seve
   axis          a pulse that starts in the instant a cz ends turns about an axis that is off by one angle in the plane;
   axis, sx too  the same angle also for the sx that reads a row of cz, which then reads the row too far;
   shift         the frequency is off behind the cz and fades, by 1/e in 1 to 60 dt, also during the pulses;
-  no gate       as "axis", with gates that turn as in a row. If it met 109, no change of the gate would be needed there.
+  no gate       as "axis", with gates that turn as in a row. If it met 109, no change of the gate would be needed there;
+  no gate, any axis   the same with an axis anywhere in the plane, where seven gates hide whole turns.
 
-All hold a turn of the waits that fades in 1 to 600 dt, and all but the last a turn of the gate after each of the two
-rests. So they have 5, 5, 6 and 3 numbers. Pulses last 8 dt, even or raised-cosine; relaxation follows the calibration.
+An axis is off by at most 0.3 rad but in the last law, and a wait turns by at most 1 rad but in "shift", 10 rad. All
+hold a turn of the waits that fades in 1 to 600 dt, and all but the last two a turn of the gate after each of the two
+rests. So they have 5, 5, 6, 3 and 3 numbers. Each fit takes the best of 18 to 45 starts; "shift" has many minima, and
+a lower one than that found may exist. Pulses last 8 dt, even or raised-cosine; relaxation follows the calibration.
 No gate recomputes this record: it takes a few minutes.
 
     "$PYTHON" -B docs/evidence/kingston-cz-rest/causes.py
@@ -18,8 +21,10 @@ No gate recomputes this record: it takes a few minutes.
 
 from __future__ import annotations
 
+import functools
 import json
 import math
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +34,7 @@ from scipy.optimize import least_squares
 
 OUT = Path(__file__).with_suffix(".json")
 SX, STEPS = 8, 16
+WORKERS = 6
 GATE = {151: 20, 109: 17}  # dt
 NAMES = {151: "151-138", 109: "109-118"}
 LIVES = {151: (330e-6 / 4e-9, 238e-6 / 4e-9), 109: (191e-6 / 4e-9, 59e-6 / 4e-9)}  # T1 and T2 in dt, as calibrated
@@ -108,7 +114,7 @@ def fitted(center: int, site: pulses.Site, bit: int, cause: str, shape: str) -> 
 
     def model(q: Array) -> tuple[dict[tuple[str, int], float], float]:
         gates, slow, first = (
-            {70: q[0], 310: q[1]} if cause != "no gate" else dict.fromkeys((70, 310), row / pulses.GATES),
+            {70: q[0], 310: q[1]} if not cause.startswith("no gate") else dict.fromkeys((70, 310), row / pulses.GATES),
             (q[2], math.exp(q[3])),
             q[4],
         )
@@ -125,22 +131,33 @@ def fitted(center: int, site: pulses.Site, bit: int, cause: str, shape: str) -> 
     def gates_of(q: Array) -> float:
         """The turn of a rested gate, with the row that it is held against freed of a faulty reading."""
         fault = float(q[4]) if cause == "axis, sx too" else 0.0
-        return (row if cause == "no gate" else pulses.GATES * float(q[1]) - fault) / pulses.GATES
+        return (row if cause.startswith("no gate") else pulses.GATES * float(q[1]) - fault) / pulses.GATES
 
     def misses(q: Array) -> list[float]:
         turns, z = model(q)
         out = [math.remainder(turns[arm] - t, 2 * math.pi) / math.sqrt(v) for arm, (t, v) in seen.items()]
         return [*out, (z - rise) / error, (last_wait(q) - behind) / unsure]
 
-    low, high = [-1, -1, -20, 0.0, -20], [1, 1, 20, math.log(600), 20]
-    starts = [[0.15, 0.15, 0.05, math.log(60), first] for first in (-0.03, 0.03)]
-    if cause == "no gate":
-        starts = [[0, 0, size, math.log(t), a] for size in (-0.05, 0.05) for t in (3, 100) for a in (-0.03, 0.03)]
+    size = 10.0 if cause == "shift" else 1.0
+    off = {"shift": 10.0, "no gate, any axis": math.pi / 2}.get(cause, 0.3)
+    low, high = [-1, -1, -size, 0.0, -off], [1, 1, size, math.log(600), off]
     if cause == "shift":
         low, high = [*low, 0.0], [*high, math.log(60)]
         starts = [
-            [0.2, 0.2, a, math.log(s), -a, math.log(t)] for a in (0.06, 1) for s, t in ((60, 2), (60, 10), (20, 15))
+            [0.15, 0.15, a + 0.05, math.log(s), -a, math.log(t)]
+            for a in (0.05, 0.5, 2)
+            for s, t in ((100, 2), (60, 5), (60, 15), (30, 10), (20, 15), (40, 30))
         ]
+        starts += [
+            [0.2, 0.2, a, math.log(s), -a, math.log(t)]
+            for a in (0.06, 1, 3)
+            for s, t in ((60, 2), (60, 10), (20, 15), (90, 1.5), (35, 28))
+        ]
+    else:
+        axes = np.linspace(-1.5, 1.5, 15) if cause == "no gate, any axis" else (-0.04, 0.04)
+        starts = [[0.1, 0.1, a, math.log(t), x] for a in (-0.05, 0.05, 0.15) for t in (3, 30, 150) for x in axes]
+        if cause == "no gate, any axis":
+            starts = [s for s in starts if s[2] == 0.05]
     best = min((least_squares(misses, s, bounds=(low, high)) for s in starts), key=lambda f: float(f.cost))
     return {
         "chi2": round(2 * float(best.cost), 1),
@@ -160,18 +177,37 @@ def fitted(center: int, site: pulses.Site, bit: int, cause: str, shape: str) -> 
     } | ({"fades_in_dt": round(math.exp(best.x[5]), 1)} if cause == "shift" else {})
 
 
+Task = tuple[int, int, str, str]
+
+
+def one(task: Task) -> dict[str, Any]:
+    center, bit, cause, shape = task
+    return fitted(center, sites()[center], bit, cause, shape)
+
+
+@functools.cache
+def sites() -> dict[int, pulses.Site]:
+    return pulses.loaded()[0]
+
+
 def main() -> int:
-    sites = pulses.loaded()[0]
-    found = {
-        f"{center}, neighbor in {bit}": {
-            cause: {shape: fitted(center, sites[center], bit, cause, shape) for shape in ("raised cosine", "even")}
-            for cause in causes
-        }
-        for center, causes in ((151, ("axis", "axis, sx too", "shift")), (109, ("axis", "shift", "no gate")))
-        for bit in (0, 1)
+    laws = {
+        151: ("axis", "axis, sx too", "shift"),
+        109: ("axis", "shift", "no gate", "no gate, any axis"),
     }
+    tasks: list[Task] = [
+        (center, bit, cause, shape)
+        for center, causes in laws.items()
+        for bit in (0, 1)
+        for cause in causes
+        for shape in ("raised cosine", "even")
+    ]
+    found: dict[str, dict[str, dict[str, Any]]] = {}
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for (center, bit, cause, shape), fit in zip(tasks, pool.map(one, tasks), strict=True):
+            found.setdefault(f"{center}, neighbor in {bit}", {}).setdefault(cause, {})[shape] = fit
     text = json.dumps(
-        {"schema": "kernel-cz-rest-causes-v1", "status": "exploratory", "run": pulses.RUN.name, "fits": found}, indent=1
+        {"schema": "kernel-cz-rest-causes-v2", "status": "exploratory", "run": pulses.RUN.name, "fits": found}, indent=1
     )
     OUT.write_text(text + "\n", encoding="utf-8")
     return 0

@@ -11076,7 +11076,7 @@
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
       "statement": "In the same job the change by the pulses at 151 needs the CZ and the place right behind it: the same pair adds 0.00 and -0.01 rad 294 dt later and at most 0.01 rad without the CZ. A pulse whose axis is off by 0.03 to 0.04 rad in the plane when it starts as a CZ ends meets the six turns with rests, the reading along z and the wait behind the last CZ of the job of 2026-12-30 (chi squared at most 2.9 for 3 degrees of freedom in both states of 138). The best law found with a frequency that is off behind the CZ and fades misses by 9.9 to 14.7 with 138 in 0 and 6.5 to 7.2 with 138 in 1, for 2 degrees. In the first law the waits make 0.31 to 0.45 rad and the gates 0.00 to 0.15, nearly the reverse of the parts computed without a fault.",
-      "boundary": "Read after the verdict; no gate recomputes the fits. At 109 with 118 in 0 the law with the axis misses (13 for 3 degrees) while a small fading shift does not (3.7 to 4.4 for 2), so no one cause is shown for both qubits, and the axis of the sx that reads a row fits worse. The parts at 151 stay unknown. The change by the pulses is 0.14 rad smaller in the last two passes than in the first two, 3.2 errors, picked after a look at the passes.",
+      "boundary": "Read after the verdict; no gate recomputes the fits. At 109 with 118 in 0 the law with the axis fits poorly (9.3 for 3 degrees) and a small fading shift fits (3.7 to 4.4 for 2), so no one cause is shown for both qubits, and the axis of the sx that reads a row fits worse. The parts at 151 stay unknown. The change by the pulses is 0.14 rad smaller in the last two passes than in the first two, 3.2 errors, picked after a look at the passes.",
       "documents": [
         "results/live/2026-12-31T061727.093428Z/RESULT.md"
       ],
@@ -11091,7 +11091,7 @@
         },
         {
           "path": "docs/evidence/kingston-cz-rest/causes.json",
-          "sha256": "810a849c7bcf23fc6e2a871d4f7023994444af13b1815c8d8584c64c82a48a6f"
+          "sha256": "dfad31c108b73f5cf4e62748297e71b2427f69588803a2f5befd3dc57e59ca19"
         },
         {
           "path": "docs/evidence/kingston-cz-growth/rested.json",
