@@ -1,0 +1,23 @@
+control on 27 sets: median difference in S +0.753, shares over all sets differ by 0.0318, by 0.188 at most in one set; it FAILS
+place, bar, metadata limit there, half recovery in the null cells and on the target's sky
+  and the shares over the bar at r 21.4, 21.8 and 22.2, null cells / target
+  ccd3-028 9.00 21.98 21.80 21.77; 0.98/1.00, 0.50/0.45, 0.02/0.00
+  ccd4-040 8.61 22.08 fainter fainter; 1.00/1.00, 1.00/1.00, 0.56/0.66
+  ccd4-045 9.18 22.08 21.85 22.00; 0.97/1.00, 0.56/0.92, 0.08/0.09
+  ccd3-067 8.11 22.27 22.14 fainter; 1.00/1.00, 0.97/1.00, 0.42/0.56
+  ccd3-005 10.44 22.03 fainter fainter; 1.00/1.00, 1.00/1.00, 1.00/1.00
+  ccd4-044 12.17 21.89 21.96 21.99; 1.00/1.00, 0.84/0.97, 0.00/0.00
+  ccd3-039 10.66 22.09 21.83 21.85; 1.00/1.00, 0.53/0.56, 0.06/0.02
+  ccd3-030 13.40 21.91 fainter fainter; 1.00/1.00, 1.00/1.00, 0.97/1.00
+  ccd3-047 10.55 22.32 fainter fainter; 1.00/1.00, 1.00/1.00, 0.73/1.00
+  ccd3-002 17.63 21.57 21.81 21.70; 1.00/0.89, 0.52/0.38, 0.00/0.00
+  ccd3-004 17.64 21.55 21.68 21.69; 1.00/1.00, 0.30/0.31, 0.00/0.00
+  ccd3-027 13.84 21.94 fainter fainter; 1.00/1.00, 0.98/1.00, 0.98/0.98
+  ccd4-025 14.78 21.54 21.60 21.62; 0.98/1.00, 0.03/0.09, 0.00/0.00
+  ccd4-039 17.81 21.43 21.60 21.61; 0.98/1.00, 0.02/0.05, 0.00/0.00
+null cell of ccd3-017: steady; S 2.34 (stack 12.390), night 1814.775 gives 0.63, its sky on the other nights +0.62, chi-square 21.8 for 26
+null cell of ccd3-001: fixed sky; S 6.26 (stack 7.786), night 1819.770 gives 0.90, its sky on the other nights +7.12, chi-square 81.4 for 46
+Z-1 is not read: 5 of 5 deeper than the metadata: ccd3-002, ccd3-004, ccd3-027, ccd4-025, ccd4-039
+Z-2 is not read: over 10.4 and over their own bar at r 21.4: ccd3-002 1.00 1.00, ccd3-004 1.00 1.00, ccd3-027 1.00 1.00, ccd4-025 1.00 0.98, ccd4-039 1.00 0.98
+Z-3 is not read: 0.6667 in null cells, 0.6890 at targets, error of the difference 0.0059; over 0.15 apart at r 21.8: ccd4-045
+Z-4 is not read: steady, fixed sky

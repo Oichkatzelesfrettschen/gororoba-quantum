@@ -2054,6 +2054,13 @@
    "index": 7
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/ztf_second_stage_sky.py",
+   "name": "SKY_SEED",
+   "value": 26018,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 8
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
    "name": "NOISE_SEED",
    "value": 47287,

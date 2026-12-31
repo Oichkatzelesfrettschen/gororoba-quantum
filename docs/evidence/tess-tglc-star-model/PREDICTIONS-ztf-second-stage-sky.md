@@ -52,3 +52,30 @@ crowded ones went deeper than such a number says, and the quiet ones shallower b
 
 **What follows.** The null result of the 97 places is then stated with a depth on the target's own sky at 14 places. A
 steady cell goes to a record of its own before anyone calls it a body.
+
+## Amendment
+
+Recorded 2026-12-31T23:31Z, after the first reading ([sky-bodies.tsv](ztf-second-stage/sky-bodies.tsv)) and before any body of the
+second. The text above stands as it was recorded.
+
+**The first reading fails its control.** Over the 27 sets S lies 0.75 above that of the whole stack in the median, where
+0.3 was allowed, so Z-1 to Z-4 were not read from it. Its numbers were seen. Three differences from the stack are known:
+
+- The noise of an image is measured in blocks of 32 pixels counted from the corner of a cut. A patch counted them from
+  its own corner, and a pixel near the clip can then fall on the other side of it. At ccd3-017 this removed the night of
+  1787.88 whole, and S fell from 12.39 to 2.34.
+- The stack rounds each trial twice, once within a group of nights and once between groups. The first reading rounded
+  once, so its trials follow a body more closely.
+- The whole maps held 64 bodies at once. They widen the spread that a night is divided by, which a lone body does not.
+
+**Second reading.** Patches have the pixels and the blocks of the whole map, and trials the arithmetic of the search; both
+are tested against the stack. With the numerator and weight of the whole maps the two null cells give 12.390 and 7.786,
+the scores of the stack. The control reads the registered bodies again, divided by the factors of the maps that held all
+of them, under the same two limits. Z-1 to Z-3 are read from **fresh bodies**, 64 at each magnitude and place from the
+seed at index 8 of the draw of 2026-12-28T19:41:32Z, divided by the factors of the bare maps. The cells are read from the
+whole maps.
+
+The predictions and their limits stay as they are. Two are now less open than they were: the first reading had all five
+wide places deeper than the metadata, which favors Z-1, and nearly every body of r 21.4 over the bar of its own place,
+which speaks against the second half of Z-2. The night of ccd3-017 is known to give 8.5 of its 12.39, so Z-4 is settled
+for that cell.
