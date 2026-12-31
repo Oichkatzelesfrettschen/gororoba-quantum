@@ -6,14 +6,48 @@ score_predictions.py ccd3.json ccd4.json --out FILE
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 from statistics import median
 from typing import Any
 
+TESS = Path(__file__).resolve().parents[1]
 REST, MOVING = "sun_at_rest", "sun_moving"
 ALPHA = 0.01
 NEAR_PX = 2.0  # NEAR_PX of blind_s19_ccd3_cross_score.py: no member is kept beyond it, and the record then holds None
+
+
+def retained(path: str, body: str) -> set[str]:
+    with (TESS / path).open() as f:
+        return {row[body] for row in csv.DictReader(f, delimiter="\t")}
+
+
+def require_complete(one: dict[str, Any], two: dict[str, Any]) -> None:
+    """Raise unless each record holds every body, arm and flux, and with them every retained control row."""
+    sets = [
+        (
+            one["rows"],
+            "body",
+            17,
+            (0.0, 0.45, 0.68, 0.91, 1.5, 2.5),
+            "blind-s19-ccd3/cross-sector/narrow/injections-pixel-0.68.tsv",
+            "orbit",
+        )
+    ]
+    cross = "blind-s19-candidate/cross-sector"
+    sets.append((two["sector59"], "member", 16, (0.0, 0.36, 0.72), f"{cross}/59-1-4/injections-0.72.tsv", "member"))
+    for key, seed in (("73-1-4", 1), ("73-1-3", 10)):
+        rows = [r for r in two["sector73"] if r["key"] == key]
+        sets.append((rows, "member", 16, (0.0, 0.72), f"{cross}/{key}/injections73-0.72-index{seed}.tsv", "member"))
+    for rows, body, count, fluxes, path, column in sets:
+        want = {(a, f) for a in (REST, MOVING) for f in fluxes}
+        got = {(r["arm"], r["flux"]) for r in rows}
+        for arm, flux in want | got:
+            bodies = [str(r[body]) for r in rows if (r["arm"], r["flux"]) == (arm, flux)]
+            whole = len(bodies) == len(set(bodies)) == count and retained(path, column) <= set(bodies)
+            if (arm, flux) not in want or not whole:
+                raise ValueError(f"{arm} at {flux} e/s holds {len(bodies)} bodies and not the {count} of {path}")
 
 
 def pick(rows: list[dict[str, Any]], **want: Any) -> list[dict[str, Any]]:
@@ -96,6 +130,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     a = parser.parse_args()
     one, two = (json.loads(p.read_text()) for p in (a.ccd3, a.ccd4))
+    require_complete(one, two)
     off = {"ccd3": one["control_rows_off"], "ccd4": two["control_rows_off"]}
     verdicts = {"I0": {"rows_off": off, "holds": not any(off.values())}, **first_set(one), **second_set(two)}
     a.out.write_text(json.dumps(verdicts, indent=1, allow_nan=False) + "\n")

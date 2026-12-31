@@ -172,6 +172,19 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     return {"rows": out, "control_rows_off": off, "null_maxima": len(maxima)}
 
 
+def members_near(pixels: Array, order: Array, column: int, path: Array, tolerance: float) -> Array:
+    """Members whose track stays within TOLERANCE pixels of PATH at every bin. ORDER sorts them by x at bin COLUMN, where
+    a near member must be near too, so the full tracks are read for those few alone."""
+    reach = tolerance + 0.01
+    x, y = float(path[column, 0]), float(path[column, 1])
+    low, high = (np.searchsorted(pixels[:, column, 0], x + d, sorter=order) for d in (-reach, reach))
+    few = np.sort(order[low:high])
+    few = few[np.abs(pixels[few, column, 1] - y) <= reach]
+    gaps = np.linalg.norm(pixels[few] - path, axis=2).max(axis=1)
+    near: Array = few[gaps <= tolerance]
+    return near
+
+
 def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
     import blind_s19_cross_data as cd
     import blind_s19_cross_search as xs
@@ -233,26 +246,30 @@ def ccd4(root: Path, binned: Path, kernel: str) -> dict[str, Any]:
                     off.append([flux, row["member"], row["snr"], float(want["snr"])])
 
     follow: list[dict[str, Any]] = []
+    column = len(times) // 2
+    order = np.argsort(d59["pixels"][:, column, 0])
     for key, ref in SEEDS_73.items():
         d73 = xs.load_dir(root / key)
         usable73 = np.flatnonzero(np.isfinite(d73["pixels"]).all(axis=(1, 2)))
         chosen = usable73[np.linspace(0, len(usable73) - 1, 16).round().astype(int)]
         at73, at59 = paths(key, d73, d73["params"][chosen]), paths("59-1-4", d59, d73["params"][chosen])
         match = xs.match_members(d59["params"], d73["params"])
+        begin = time.time()
+        close = {
+            arm: [members_near(d59["pixels"], order, column, path, xs.MEMBER_TOLERANCE_PX) for path in at59[arm]]
+            for arm in ARMS
+        }
+        print(key, "neighbors of 32 paths in", round(1000 * (time.time() - begin)), "ms", flush=True)
         for flux in (0.0, 0.72):
             for arm in ARMS:
-                cube = xs.gaussian_inject(d73["cube"], at73[arm], flux) if flux else d73["cube"]
-                forced, ok = xs._forced_scorer(d73, cube)
-                draws = xs.random_track_draws(qrng_seeds.resolve(ref)[0], np.flatnonzero(ok))
-                null = np.array([forced(m, ox, oy) for m, ox, oy in draws])
+                if flux or arm == ARMS[0]:  # without flux both arms read one cube
+                    cube = xs.gaussian_inject(d73["cube"], at73[arm], flux) if flux else d73["cube"]
+                    forced, ok = xs._forced_scorer(d73, cube)
+                    draws = xs.random_track_draws(qrng_seeds.resolve(ref)[0], np.flatnonzero(ok))
+                    null = np.array([forced(m, ox, oy) for m, ox, oy in draws])
                 for i, m in enumerate(chosen):
                     own = forced(int(m), 0.0, 0.0)
-                    gap = np.full(len(d59["pixels"]), np.inf)
-                    for a in range(0, len(gap), xs.CHUNK_MEMBERS):
-                        part = d59["pixels"][a : a + xs.CHUNK_MEMBERS] - at59[arm][i]
-                        gap[a : a + len(part)] = np.linalg.norm(part, axis=2).max(axis=1)
-                    near = np.flatnonzero(gap <= xs.MEMBER_TOLERANCE_PX)
-                    members = xs.sector73_members(near, match, ok)
+                    members = xs.sector73_members(close[arm][i], match, ok)
                     scores = [forced(n, 0.0, 0.0) for n in members]
                     ps = [xs.rank_p_value(s, null) for s in scores if np.isfinite(s)]
                     top = members[int(np.nanargmax(scores))] if ps else None
