@@ -24,7 +24,7 @@ Iceman, Iceman contributor and Mistral 5 Flash read dd03dec6c. Iceman and Mistra
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | Section 4.2.2 does not hold the point source of D (two readers) | Refuted: its text says "favoured by its point-like appearance (Figure 1)"; the two-column extract places the line above the heading. The word is now "point-like" |
+| 1 | Section 4.2.2 does not hold the point source of D (two readers) | Refuted: its text gives the point-like appearance in Figure 1 as support; the two-column extract places the line above the heading. The word is now "point-like" |
 | 2 | the bullet of Ren2025 mixes the paper with a reading and a computation (two readers) | Fixed: each sentence carries its tag |
 | 3 | the bound of 10^8 K does not rest on the size, it is not significant | Fixed |
 | 4 | the 15,000 per steradian is the estimate of Suazo2024 | Fixed |
