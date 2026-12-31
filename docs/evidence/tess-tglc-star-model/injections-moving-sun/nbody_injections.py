@@ -49,7 +49,7 @@ def moving_sun(bodies: Any, t0: float, sky: Any, r0: Array, v0: Array) -> Array:
     return project(sky, path - suns)
 
 
-def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count: int) -> dict[str, Any]:
+def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count: int, partial: Path) -> dict[str, Any]:
     import blind_s19_ccd3_cross_score as sc
     import blind_s19_cross_data as cd
     import blind_s19_cross_search as xs
@@ -115,8 +115,9 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
             for key in KEYS.values():
                 sky = world.skies[key]
                 cover = sky.on_strip(at[key][None])[0]
-                gaps = np.linalg.norm(sky.track(frame, P, device)[:, cover] - at[key][cover], axis=2)
-                gap = np.maximum(gap, gaps.max(axis=1))
+                if len(P):
+                    gaps = np.linalg.norm(sky.track(frame, P, device)[:, cover] - at[key][cover], axis=2)
+                    gap = np.maximum(gap, gaps.max(axis=1))
             keep = gap <= sc.NEAR_PX
             P, packed, gap = P[keep], packed[keep], gap[keep]
             nearest = int(np.argmin(gap)) if len(gap) else -1
@@ -147,6 +148,7 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
                 [(r["flux"], r["J"] and round(r["J"], 3), round(r["p"], 4)) for r in out[-len(fluxes) :]],
                 flush=True,
             )
+            partial.write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
     sc.Sky.track = search_track
     off = []
     for flux in fluxes:
@@ -307,7 +309,7 @@ def main() -> None:
     a = parser.parse_args()
     begin = time.time()
     if a.set == "ccd3":
-        got = ccd3(a.root, a.other, a.kernel, tuple(a.flux), a.count)
+        got = ccd3(a.root, a.other, a.kernel, tuple(a.flux), a.count, a.out.with_suffix(".partial.json"))
     else:
         got = ccd4(a.root, a.other, a.kernel)
     got["seconds"] = round(time.time() - begin)
