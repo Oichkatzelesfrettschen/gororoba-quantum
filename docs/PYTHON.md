@@ -138,6 +138,8 @@ The repository audit recognizes four operational statuses across all Python dist
    - *Core runtime*: `numpy`, `scipy`, `sympy`, `python-flint`, `rustworkx`, `qiskit`,
      `qiskit-aer`, `qiskit-ibm-runtime`, `pydantic`, `qiskit-mitigation`, `samplomatic`,
      `ibm-quantum-schemas`, `astropy` (FITS and WCS of the vendored TGLC star model).
+   - *Imported by one function each*: `pint-pulsar` 1.1.8 (`gororoba_quantum/spectra/timing.py`, `load` and `from_pint`);
+     no pinned listing holds it, and the tests of that module run without it.
    - *CI and verification*: `mypy`, `ruff`, `matplotlib`, `pytest`, `pytest-xdist`,
      `threadpoolctl`, `perceval-quandela`, `exqalibur`, `cvxpy`, `clarabel`, `mcp`,
      `playwright`.

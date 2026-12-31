@@ -1,0 +1,74 @@
+"""The marginalized fit and the sinusoid scan of arrival times, against a dense covariance written out here."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import numpy as np
+import pytest
+from gororoba_quantum.spectra import timing
+
+RNG = np.random.default_rng(7)
+N = 80
+DAYS = np.sort(RNG.uniform(0, 900, N))
+T = (DAYS - DAYS.mean()) / 900
+DESIGN = np.stack([np.ones(N), T, T**2, np.sin(2 * np.pi * DAYS / 365.25), np.cos(2 * np.pi * DAYS / 365.25)], axis=1)
+BASIS = np.repeat(np.eye(N // 4), 4, axis=0)
+DATA = timing.Arrivals(
+    days=DAYS,
+    residual=1e-6 * RNG.standard_normal(N),
+    sigma=1e-6 * RNG.uniform(0.5, 2, N),
+    design=DESIGN * [1, 1e3, 1e-3, 1, 1],
+    names=("Offset", "F0", "F1", "s", "c"),
+    basis=BASIS,
+    variance=np.full(N // 4, 4e-13),
+)
+
+
+def dense_inner(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    covariance = np.diag(DATA.sigma**2) + (DATA.basis * DATA.variance) @ DATA.basis.T
+    inverse = np.linalg.inv(covariance * 1e12) * 1e12
+    held = inverse @ DESIGN
+    return np.asarray(x.T @ (inverse - held @ np.linalg.solve(DESIGN.T @ held, held.T)) @ y)
+
+
+def test_inner_product_equals_the_dense_projection() -> None:
+    x = RNG.standard_normal((N, 3)) * 1e-6
+    np.testing.assert_allclose(timing.Marginal(DATA).inner(x, x), dense_inner(x, x), rtol=1e-7, atol=1e-7)
+
+
+def test_scan_equals_the_dense_statistic_and_returns_a_planted_wave() -> None:
+    marginal = timing.Marginal(DATA)
+    wave = timing.quadratures(DAYS, 1 / 60)
+    residual = DATA.residual + wave @ [3e-6, 4e-6]
+    statistic, amplitude = timing.Scan(marginal, np.array([1 / 60]))(residual[:, None])
+    x = dense_inner(wave, residual[:, None])
+    best = np.linalg.solve(dense_inner(wave, wave), x)
+    np.testing.assert_allclose(statistic[0, 0], (x.T @ best)[0, 0], rtol=1e-7)
+    np.testing.assert_allclose(amplitude[0, 0], np.linalg.norm(best), rtol=1e-7)
+    if abs(amplitude[0, 0] - 5e-6) > 1.5e-6:
+        raise AssertionError(f"amplitude {amplitude[0, 0]}")
+
+
+def test_a_wave_inside_the_model_is_refused_and_leaves_no_trace() -> None:
+    marginal = timing.Marginal(DATA)
+    scan = timing.Scan(marginal, np.array([1 / 365.25, 1 / 60]))
+    if scan.usable.tolist() != [False, True]:
+        raise AssertionError(scan.kept)
+    year = timing.quadratures(DAYS, 1 / 365.25) @ [1e-3, 1e-3]
+    before, after = scan(DATA.residual[:, None])[0], scan((DATA.residual + year)[:, None])[0]
+    if not np.isnan(after[0, 0]):
+        raise AssertionError("a statistic at an absorbed frequency")
+    np.testing.assert_allclose(after[1], before[1], rtol=1e-5)
+
+
+def test_noise_draws_have_the_stated_covariance() -> None:
+    draws = timing.Marginal(DATA).noise(np.random.default_rng(3), 40000)
+    np.testing.assert_allclose(draws.var(axis=1), DATA.sigma**2 + 4e-13, rtol=0.05)
+    np.testing.assert_allclose((draws[0] * draws[1]).mean(), 4e-13, rtol=0.1)
+
+
+@pytest.mark.parametrize("change", [{"sigma": np.zeros(N)}, {"days": DAYS[1:]}, {"residual": np.full(N, np.nan)}])
+def test_bad_arrivals_are_refused(change: dict[str, np.ndarray]) -> None:
+    with pytest.raises(ValueError):
+        replace(DATA, **change)
