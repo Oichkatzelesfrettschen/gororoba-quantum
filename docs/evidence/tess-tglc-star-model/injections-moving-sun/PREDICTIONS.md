@@ -71,3 +71,15 @@ I0 for CCD 3 and all other predictions stand.
 
 I6 compares the moving arm with the resting arm of the same run, not with the retained 11, since the family is another. A member farther than 2 pixels is not kept by the scorer; I4 and I9 count such a
 body as 2 pixels away. Both rules were fixed before the record of either chip was scored. Seen by then: the log lines of CCD 3 with the joint score and p of single bodies in both arms, and of CCD 4 nothing.
+
+## Third amendment: the retained family is recovered
+
+Recorded on 2026-12-31 UTC. The second amendment said that the first row of the lost table cannot be singled out. That is wrong: a table that starts at JD 2458815.0, kept from another run, gives the retained size of
+the lattice to the last digit, and nine others tried do not. The three tables are in [rebuilt-family-inputs](rebuilt-family-inputs/).
+
+One run on the substitute family was read before this ([record](ccd4-substitute-family.json)). Its control fails by the rule of the second amendment: at 0.72 e/s in sector 59 the medians are 5.21 and 5.59, 0.38 apart where 0.25 was
+allowed, with 11 passes in both. The limit was set without the spread of a median of 16 scores, which is about 0.3. No prediction is judged on that run. **Its counts were seen in both arms:** 2 and 2 passes at 0.36 e/s and 11 and 11 at 0.72 e/s in
+sector 59, no pass without flux, and in sector 73 at the same state 8 and 0 on one chip and 3 and 0 on the other; as the search reads, 0 and 0, and 1 and 0. I6 to I8 are therefore no longer blind on CCD 4.
+
+The deciding run uses the retained family, which must first match its retained sha256. I0 for CCD 4 returns to its first form, row by row. The other predictions stand as written, with I6 read within the run; the
+retained count is then the count of the resting arm.
