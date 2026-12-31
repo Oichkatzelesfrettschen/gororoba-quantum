@@ -174,7 +174,7 @@ def watched(found: dict[str, Any]) -> dict[str, float]:
 
 def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
     counts = pooled(sent)
-    zero, planted = (growth.plane(counts, kind, 0, 0)[0] for kind in ("start", "planted"))
+    zero, planted, legs = (growth.plane(counts, kind, 0, 0)[0] for kind in ("start", "planted", "legs"))
     halves = [[pooled(sent, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
     right = [[growth.right_of(pooled(sent, (n,)), wire) for wire in (0, family.TARGET)] for n in family.PASSES]
     states: dict[str, Any] = {}
@@ -192,7 +192,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
             found["moved"] |= {f"{p} {pair[0]}{pair[1]}": b[p] - a[p] for p in a}
     return {
         "center": layout[0],
-        "legs_turn": float(np.angle(growth.plane(counts, "legs", 0, 0)[0] / zero)),
+        "legs_turn": growth.angle(legs, zero) if min(abs(legs), abs(zero)) >= LEAST_LENGTH else None,
         "neighbor": layout[family.TARGET],
         "planted_off": growth.angle(planted, zero) - family.PLANTED
         if min(abs(planted), abs(zero)) >= LEAST_LENGTH

@@ -73,7 +73,7 @@ from kernel_cz_rest import (  # noqa: E402, F401
 )
 
 FAMILY = "kernel_cz_settling"
-CEILING_SECONDS = 26
+CEILING_SECONDS = 30
 LONG = 310  # dt, the wait behind the last cz and around the pulses
 RESTS = (0, 8, 17, 34, 70, LONG)
 STARTS = (0, 2, 4, 8, 16, 40, 120)

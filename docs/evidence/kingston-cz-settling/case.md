@@ -84,7 +84,7 @@ What would refute the last report: a misfit above 0.25 at 151, or 109 with a pha
 [simulation.json](simulation.json), 200 drawn jobs for each of 20 planted faults, with the readings expected of each.
 
 - The phase is read right in every drawn job of every fault. A front that ends at once reads "by 2"; one that fades in 2 dt reads "by 2" or "by 4", one that fades in 5 dt "by 4" or "by 8". These are the steps of the sweep, not errors.
-- The gate is read right in 0.88 to 1.00. The rest are one step off, by a t80 close to a rest of the sweep.
+- The gate is read right in 0.91 to 1.00. The rest are one step off, by a t80 close to a rest of the sweep.
 - The planted laws for 151 meet both values of prediction 3. A law with two opposed shifts, which the last report also fitted, reads "tips" here.
 
 The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit back from Qiskit's state vector, and hold each pulse to its place.
@@ -105,7 +105,7 @@ The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit 
 
 ## Price
 
-528 circuits of 1,024 shots: **21.4 s** by the constants of the check, which gave 13.2 s for a job that was charged 14. So 22 to 23 s are likely; the ceiling is 26 s. The account had 239 of 600 s left after the last job. The Open Plan is free of charge.
+528 circuits of 1,024 shots: **22.6 s** for the compiled plan by the constants of the check. They gave 13.2 s for a job that was charged 14, so 24 s are likely; the ceiling is 30 s. The account has 239 of 600 s left (read 2026-12-31T23:27Z). The Open Plan is free of charge.
 
 ## Seeds
 
@@ -121,7 +121,7 @@ sh scripts/approved_run.sh --attempts 1 --check '"$PYTHON" ../scripts/kernel_ech
   --shots 1024 --seeds 1 \
   --rep-delay 0.00002 --max-replicas 4 --no-isolated-reference \
   --exclude-qubits ibm_kingston:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,35,36,37,38,40,41,42,43,44,45,46,48,49,50,51,56,58,59,60,61,62,63,64,65,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,112,113,114,115,116,117,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,139,140,141,142,143,144,145,146,147,148,154,155 \
-  --max-execution-seconds 26 --max-total-execution-seconds 26 --reserve-seconds 60 \
+  --max-execution-seconds 30 --max-total-execution-seconds 30 --reserve-seconds 60 \
   --model-shots 1024 --seed-transpiler qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#982 \
   --seed-simulator qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#983
 ```
