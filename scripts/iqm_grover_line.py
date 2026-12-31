@@ -54,6 +54,7 @@ from qiskit_aer import AerSimulator
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_sim  # noqa: E402
+from iqm_case_rebuild import check_files, retained_circuit  # noqa: E402
 from iqm_jobs import CASE_SCHEMA, JOB_SECONDS, ceiling_credits, dump  # noqa: E402
 from iqm_platform import sha256  # noqa: E402
 from iqm_signed_probe import ACTIVE_SHOT_SECONDS, CALIBRATION_FILES, OPTIONS, relaxed, target_of  # noqa: E402
@@ -406,7 +407,8 @@ def path_score(item: tuple[list[str], str]) -> tuple[list[str], float | None, st
         return path, None, f"{type(error).__name__}: {error}"
 
 
-def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
+def build_from(calibration_dir: Path, retained: Path | None = None) -> tuple[dict[str, str], dict[str, Any]]:
+    """The files and the prediction of the case; retained names a case whose equivalent circuits the build takes."""
     calibration = iqm_sim.Calibration.from_directory(calibration_dir)
     scored = ordered_map(path_score, [(path, str(calibration_dir)) for path in oriented_paths(calibration)])
     usable = [(score, path) for path, score, _ in scored if score is not None]
@@ -415,6 +417,8 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     best = max(usable, key=lambda item: item[0])
     path = best[1]
     chosen = arms(path)
+    if retained is not None:
+        chosen = [(name, retained_circuit(circuit, retained), marked, k) for name, circuit, marked, k in chosen]
     files: dict[str, str] = {}
     for name, circuit, _, _ in chosen:
         files[f"circuits/{name}.json"] = dump(circuit)
@@ -518,14 +522,8 @@ def write(directory: Path, source: Path) -> None:
 
 
 def check(directory: Path) -> None:
-    files, _ = build_from(directory / "calibration")
-    present = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
-    expected = set(files) | {f"calibration/{name}" for name in CALIBRATION_FILES}
-    if present != expected:
-        raise ValueError(f"{directory}: files differ from the build: {sorted(present ^ expected)}")
-    for rel, text in files.items():
-        if (directory / rel).read_text(encoding="utf-8") != text:
-            raise ValueError(f"{directory}/{rel} differs from the build")
+    files, _ = build_from(directory / "calibration", directory)
+    check_files(directory, files, {f"calibration/{name}" for name in CALIBRATION_FILES})
     print(f"{directory}: matches the build from its retained calibration")
 
 
