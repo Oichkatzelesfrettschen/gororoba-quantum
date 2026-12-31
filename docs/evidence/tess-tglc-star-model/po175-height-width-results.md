@@ -4,7 +4,7 @@
 All of it is committed before the maps below are read. Script: [po175_height_width.py](po175_height_width.py).
 
 **Answer.** The verdict is **lower**. On 5,208 maps of TESS sector 86 that hold no known body, the joint score passes 134 by chance, the map rule 224 and height alone 314, when each recovers the same 61.9 percent of planted stars. This holds for planted stars, whose width no real body confirms yet.
-Were they 0.1 px wider at the same heights, the joint score would pass 256 and be worse than the map rule. 2018 PO175, the one real body measured, passes the map rule here and fails the joint score; it reads 0.2 px wider than the median planted star. The map rule therefore stays in use until the width of real sources is measured.
+Were they 0.1 px wider at the same heights, the joint score would pass 256 and be worse than the map rule. 2018 PO175, the one real body measured, passes the map rule here and fails the joint score; it reads 0.2 px wider than the median planted star. The counts alone do not show that the joint score is the better rule for real bodies.
 
 ## Counts
 
@@ -49,21 +49,23 @@ Were they 0.1 px wider at the same heights, the joint score would pass 256 and b
 
 - At equal height a planted star is wider than a chance maximum with a chance of 0.20, where 0.48 to 0.52 is no difference (1,426 pairs). The median widths are 0.85 and 1.05 px.
 - On 960 boxes of white noise the same chance is 0.52, and both medians are 1.00 px. There the joint score is the worst rule: at equal recovery it passes 9.3 percent, height alone 5.8 and the map rule 4.7.
-- **The white-noise sources are fainter.** Those found have a median height of 3.45 against 4.15 on the sky, and the map rule recovers 24 percent of all. Bins of height remove the difference (made after the verdict, [descriptive.json](blind-s19-ccd3/po175-height-width/descriptive.json)):
+- **The white-noise sources are fainter.** Those found have a median height of 3.45 against 3.66 for the same 0.80 px Gaussians on the sky, and the map rule recovers 24 percent of all. The next table compares the two within bins of height. It is exploratory: the bins are chosen after the verdict ([descriptive.json](blind-s19-ccd3/po175-height-width/descriptive.json)).
 
 | Height of the peak | Chance that a planted source is wider, sky | White noise |
 |---|---:|---:|
-| 2.75 to 3.00 | 0.21 | 0.53 |
-| 3.00 to 3.25 | 0.19 | 0.49 |
-| 3.25 to 3.60 | 0.18 | 0.45 |
-| 3.60 and up | 0.17 | 0.60 |
+| 2.75 to 3.00 | 0.24 | 0.53 |
+| 3.00 to 3.25 | 0.25 | 0.49 |
+| 3.25 to 3.60 | 0.21 | 0.45 |
+| 3.60 and up | 0.21 | 0.60 |
 
-- The stacking along the track and the narrow planted profile are the same in both runs, so they do not give the gain by themselves. What differs is the sky. Noise that varies over several pixels agrees with this: leftover starlight, scattered light, or structure fixed on the sky that the track smears. The test does not tell these apart.
+  Without a difference the values scatter about 0.50 with a standard error of 0.03 on the sky and 0.04 to 0.05 on white noise.
+
+- The background fit, the stacking along the track and the 0.80 px profile are the same in both runs, so they do not give the gain by themselves. What differs is the sky. Noise that varies over several pixels agrees with this: leftover starlight, scattered light, or structure fixed on the sky that the track smears. The test does not tell these apart.
 - A linear filter with the same ring and core was not compared and may do as well.
 
 ## Limits
 
-- **The width of real sources is the open point.** The table below adds a fixed width to every planted star and keeps its height; a wider source of the same flux would lose height too. It follows the verdict, tests nothing and repeats on the new maps what the prediction states for the old ones (descriptive.json).
+- **The width of real sources is the open point.** The table below adds a fixed width to every planted star and keeps its height; a wider source of the same flux would lose height too. It is exploratory, follows the verdict and repeats on the new maps what the prediction states for the old ones (descriptive.json).
 
 | Added width, px | Joint | Map rule | Height alone |
 |---:|---:|---:|---:|
@@ -81,5 +83,5 @@ Were they 0.1 px wider at the same heights, the joint score would pass 256 and b
 
 - The strips arrive with the facts fixed before: 11,207 frames, 7,378 accepted and 152 live bins, of the same frame list. 113.5 GB of pixels are streamed and 3.1 GB kept.
 - The high band opens at 01:55 UTC on 2026-12-31 and the low band at 02:26. Two starts before that end without a mark: one asks for more memory than is free, the other does not find its script. No band is opened twice.
-- The reading and the judgment run on the code of commit 6bbd50372. The command `descriptive` and its record come after the verdict, whose file is unchanged.
+- The reading and the judgment run on the code of commit 6bbd50372. The command `descriptive` and its record come after the verdict, whose file is unchanged. No module that the reading imports differs between that commit and this page.
 - The records are in [po175-height-width](blind-s19-ccd3/po175-height-width/): the marks, the tables of both bands and of the white noise, verdict.json and noise.json. `po175_height_width.py check` recomputes score.json, verdict.json, noise.json and descriptive.json from the tables.

@@ -59,9 +59,22 @@ after the read touches nothing that the verdict computes. Its worktree remains c
 
 | Finding | Disposition and evidence |
 |---|---|
-| 1, the white-noise sources are fainter, so the page may not conclude that the sky makes the difference | Premise confirmed (median height 3.45 against 4.15), alternative refuted. In four bins of height the chance is 0.17 to 0.21 on the sky and 0.45 to 0.60 on white noise (`descriptive.json`). The page states both, and the wrong comment of the script is corrected. |
+| 1, the white-noise sources are fainter, so the page may not conclude that the sky makes the difference | Premise confirmed (median height 3.45 against 3.66), alternative not supported. In four bins of height, for the same Gaussians, the chance is 0.21 to 0.25 on the sky and 0.45 to 0.60 on white noise (`descriptive.json`). The page states both, and the wrong comment of the script is corrected. |
 | 2, the answer is too strong on the width of real sources, and 2018 PO175 fails by height alone too | Fixed. The answer calls the gain one for planted stars, says that the added width keeps the height, and says that the map rule passes 2018 PO175 where the joint score does not. |
 | 3, the short test misses flags, seeds and one height | Fixed. It compares every field but the ends of the intervals, and derives the conditions from the retained ends. |
 | 4, the end 0.4949 is printed as 0.50 | Fixed. |
 | 5, the check does not recompute every number of the page | Fixed. The page names the four records. |
 | 6, the exact track, the fixed narrow profile, structure fixed on the sky and a linear filter are not named | Fixed. Track and profile are the same in the white-noise run and give no gain there; the other two are named as open. |
+
+## Advisor ruling on the result
+
+The Advisor reads c0c4b9236 with the fourth pass. Ruling: the verdict and the eleven prediction verdicts stand, and six items precede the hosted round.
+
+| Item | Disposition and evidence |
+|---|---|
+| Did a merge change the code that the reading imports? | No. Between 6bbd50372 and the head the script itself is the only changed Python file of the evidence directory and the package; every other one is new. |
+| The bins compare stars on the sky with Gaussians on white noise | Fixed. Both sides hold 0.80 px Gaussians, and the white-noise boxes pass through the same reading. |
+| The median heights have no record | Fixed. They stand in `descriptive.json`. |
+| Tables made after the verdict are exploratory; "refuted" is too strong; the use of a rule is a decision | Fixed in the page and above. |
+| Run the full check of the seed sums, change the retained flags against the short test, lint with the pinned tools | Done. 0 rows unread; 8 of 8 changed records are caught and the unchanged one passes; lint and types pass. |
+| The text of the pull request and this record | Done. |

@@ -82,7 +82,7 @@ RECOVERY_LOSS = 0.05
 WIDER = (0.0, 0.05, 0.1, 0.2)
 # Edges of its bins of height; the last holds every higher peak.
 HEIGHT_BINS = (2.75, 3.0, 3.25, 3.6, 99.0)
-# White noise of unit spread: at this flux the found sources have a median height of 3.45, against 4.15 on the sky.
+# White noise of unit spread: at this flux the found sources have a median height of 3.45, against 3.66 on the sky.
 NOISE_MAPS, NOISE_FLUX, NOISE_BLUR = 960, 1.0, 0.80
 # Maxima from this height up enter the pairs of equal height.
 LEAST_HEIGHT = 2.75
@@ -609,7 +609,7 @@ def noise_record() -> dict[str, Any]:
 def descriptive_record() -> dict[str, Any]:
     """Readings made after the verdict, which change none.  False passes at equal recovery were every planted star
     of the new maps wider by a fixed amount at the height it has, and the chance that a planted source is wider than a
-    chance maximum within bins of height, on the sky and on white noise."""
+    chance maximum within bins of height, on the sky and on white noise, for Gaussians of the same blur."""
     score = json.loads((OUT / "score.json").read_text())
     held = table(kinds(NEW)["star"])
     ones, width = np.ones(len(held.bare["height"])), held.planted["width"]
@@ -619,17 +619,25 @@ def descriptive_record() -> dict[str, Any]:
         found = shares(moved, score["weight"], None, ones)
         passes[f"{added:.2f}"] = {rule: round(share[0] * len(ones)) for rule, share in found.items()}
     by_height: dict[str, dict[str, Any]] = {}
-    for name, maps in (("sky", held), ("white_noise", table(mn.read_table(OUT / "read-noise.tsv.gz")))):
+    gaussian = table(kinds(NEW)["gaussian"])
+    alike = gaussian.take(gaussian.planted["blur"] == NOISE_BLUR)
+    noise = table(mn.read_table(OUT / "read-noise.tsv.gz"))
+    for name, maps in (("sky", alike), ("white_noise", noise)):
         for low, high in itertools.pairwise(HEIGHT_BINS):
             sides = ((maps.bare, maps.off_edge()), (maps.planted, maps.found()))
             a, b = (r["width"][k & (r["height"] >= low) & (r["height"] < high)] for r, k in sides)
-            pair = {"chance": len(a), "planted": len(b), "area": shape.area(a, b)}
+            error = float(np.sqrt((len(a) + len(b) + 1) / (12 * len(a) * len(b))))
+            pair = {"chance": len(a), "planted": len(b), "area": shape.area(a, b), "error_without_difference": error}
             by_height.setdefault(f"{low:.2f}_to_{high:.2f}", {})[name] = pair
     height = held.planted["height"]
     like = held.found() & (height >= 3.2) & (height <= 3.8)
     return {
         "false_passes_by_added_px": passes,
         "wider_by_height": by_height,
+        "median_height_of_found_sources": {
+            name: float(np.median(maps.planted["height"][maps.found()]))
+            for name, maps in (("sky_star", held), ("sky", alike), ("white_noise", noise))
+        },
         "weight_fitted_on_the_new_maps": width_weight(held),
         "stars_of_height_3.2_to_3.8": int(like.sum()),
         "share_of_these_at_least_1.05_px_wide": float((width[like] >= 1.05).mean()),
