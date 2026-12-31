@@ -123,9 +123,11 @@ Two readings of the retained arrays have no test yet:
 Scaling each bin's error by the offset tracks lowers the weight of the pattern and subtracts nothing. The shared part is
 what a subtraction could remove: at most 0.89 to 0.95 of the variance of a half in this window.
 
-**Falsifier of the reading:** a cube of another field on the same columns after the same gap whose shared pattern, on
-the parked reading, does not correlate with the one here. A response error of the pixels predicts that it does; a star
-residual predicts that it does not. That test parts the first two open causes and needs a second field on these columns.
+**Falsifier of the reading:** a cube on the same physical pixels, camera 1 and CCD 4 at these rows and columns, after an
+orbit gap of another sector, with other stars. A response error of the pixels predicts that its shared pattern, on the
+parked reading, correlates with the one here. A star residual predicts that it does not. A second field of this sector
+tests less: it holds other pixels, so it can show a response common to a whole column and cannot exclude one that
+differs from pixel to pixel. The background shape needs a control of its own in either case.
 
 ## Limits
 

@@ -50,6 +50,15 @@ It let 15 of the 16 dispositions stand and reproduced the three records and the 
 | 5 | the plants between 12 and 24 pixels are missing, and two scales are not asserted | Fixed: 16 and 20 pixels read like 24, and the self-test asserts five scales |
 | 6 | hypothesis: the weights may add scatter on the read square | Boundary: the page says it is not tested; the read needs its tiles again |
 
+## Hosted round
+
+Codex read b52aeae06.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the means of the halves run serially | Fixed: they go through `parallel.ordered_map`, with equal bits on a synthetic cube |
+| 2 | another field on the same columns holds other pixels, so it cannot refute a pixel response error | Fixed: the falsifier asks for the same physical pixels in another sector |
+
 ## Replays
 
 The self-test passes, and verdict.json, window.json and weights.json reproduce under Python 3.14.7.

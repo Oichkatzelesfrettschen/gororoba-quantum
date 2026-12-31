@@ -91,20 +91,21 @@ def split_cadences(group: np.ndarray, split: str) -> tuple[np.ndarray, np.ndarra
     return group[: len(group) // 2], group[len(group) // 2 :]
 
 
+def bin_halves(images: np.ndarray) -> np.ndarray:
+    """The mean of each half of the cadence images of one bin, (split, half, row, column)."""
+    group = np.arange(len(images))
+    pairs = [(group, group) if len(group) < 2 else split_cadences(group, split) for split in SPLITS]
+    return np.array([[images[part].mean(0) for part in pair] for pair in pairs], np.float32)
+
+
 def halve(cube: np.ndarray, groups: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
     """Bin means of each half of the cadences, (split, half, bin, row, column), and the bins that cannot be halved.
 
     A bin of one cadence takes the full mean in both halves, so the star model has a finite frame, and is marked thin;
     the residuals of a thin bin are blanked before any fit.
     """
-    out = np.empty((len(SPLITS), 2, len(groups), *cube.shape[1:]), np.float32)
-    thin = np.array([len(g) < 2 for g in groups])
-    for number, split in enumerate(SPLITS):
-        for index, group in enumerate(groups):
-            parts = (group, group) if thin[index] else split_cadences(group, split)
-            for half, part in enumerate(parts):
-                out[number, half, index] = cube[part].mean(0)
-    return out, thin
+    means = parallel.ordered_map(bin_halves, [cube[group] for group in groups])
+    return np.stack(means, axis=2), np.array([len(g) < 2 for g in groups])
 
 
 def read_path(xy: np.ndarray, read: str, index: int, gap: int) -> np.ndarray:
