@@ -38,7 +38,7 @@ def circuit() -> dict[str, Any]:
 
 def case(directory: Path, retained: dict[str, Any], p: float = 0.123456789) -> dict[str, str]:
     """A case directory of one circuit, and its files."""
-    files = {"circuits/bell.json": dump(retained), "prediction.json": dump({"p": p, "seed": 7})}
+    files = {"circuits/bell.json": dump(retained), "prediction.json": dump({"p": p, "cz": 7})}
     files["cases.json"] = dump({"prediction_sha256": sha256(files["prediction.json"].encode())})
     (directory / "circuits").mkdir(parents=True)
     for rel, text in files.items():
@@ -140,7 +140,7 @@ def test_an_edited_prediction_misses_the_digest_that_binds_it(tmp_path: Path) ->
 
 def test_a_prediction_that_no_digest_binds_keeps_its_bytes(tmp_path: Path) -> None:
     files = case(tmp_path / "case", circuit())
-    near = files | {"prediction.json": dump({"p": 0.12345679, "seed": 7}), "cases.json": dump({"jobs": []})}
+    near = files | {"prediction.json": dump({"p": 0.12345679, "cz": 7}), "cases.json": dump({"jobs": []})}
     (tmp_path / "case" / "cases.json").write_text(near["cases.json"], encoding="utf-8")
     with pytest.raises(ValueError, match=r"prediction.json differs from the build"):
         rebuild.check_files(tmp_path / "case", near, set())
