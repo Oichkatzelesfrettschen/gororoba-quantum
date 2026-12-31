@@ -1,8 +1,8 @@
 """Plant signals in the arrival times of ten NANOGrav pulsars and read them back with the layered analyzer.
 
-    arrival_controls.py RELEASE --out FILE [--count N]
+    arrival_controls.py RELEASE --out FILE [--count N] [--second]
 
-RELEASE is the folder NANOGrav15yr_PulsarTiming_v2.1.0. PREDICTIONS.md beside this file states the thresholds.
+RELEASE is the folder NANOGrav15yr_PulsarTiming_v2.1.0. PREDICTIONS.md beside this file states the thresholds. --second takes the ten pulsars after the first ten.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ LEVEL = 99.0
 EXPECTED = 60.0
 PERIODS = {"other_model": 300.0, "one_year": timing.YEAR}
 SHIFT = 10.0
+LOADED = ("J0931-1902", "J1453+1902", "J2033+1734")  # read while the module was written
 MOTION = ("PMRA", "PMDEC", "PMELONG", "PMELAT")
 
 
@@ -74,7 +75,7 @@ def pulsar(item: tuple[int, str, str]) -> dict[str, Any]:
         "arrivals": len(data.days),
         "span_d": float(np.ptp(data.days)),
         "frequencies": len(grid),
-        "frequencies_absorbed": int((~scan.usable).sum()),
+        "periods_refused_d": [float(1 / f) for f in grid[~scan.usable]],
         "fit": gaps,
         "threshold": limit,
         "false_alarm": float((peaks[DRAWS:] > limit).mean()),
@@ -103,9 +104,13 @@ def pulsar(item: tuple[int, str, str]) -> dict[str, Any]:
         delay = planted * (timing.quadratures(data.days, 1 / period) @ [np.cos(phase), np.sin(phase)])
         late = copy.deepcopy(toas)
         late.adjust_TOAs(TimeDelta(delay * u.s))
-        found = read(timing.from_pint(model, late).residual)
+        residual = timing.from_pint(model, late).residual
+        found = read(residual)
         element = 1 / out["span_d"]
+        known = timing.Scan(marginal, np.array([1 / period]), floor=1e-9)
         found.update(period_d=period, planted_s=planted, ratio=found["amplitude_s"] / planted)
+        found["share_left"] = float(known.kept[0])
+        found["ratio_at_period"] = float(known(residual[:, None])[1][0, 0]) / planted if known.usable[0] else None
         found["recovered"] = bool(found["statistic"] > limit and abs(found["frequency"] - 1 / period) <= element)
         out[label] = found
     return out
@@ -116,12 +121,16 @@ def main() -> None:
     parser.add_argument("release", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--count", type=int, default=10)
+    parser.add_argument("--second", action="store_true")
     a = parser.parse_args()
     folder = a.release / "narrowband"
     tims = sorted((folder / "tim").glob("*.nb.tim"), key=lambda p: (p.stat().st_size, p.name))
     pairs = [(tim, folder / "par" / tim.name.replace(".nb.tim", ".nb.par")) for tim in tims]
-    chosen = [(tim, par) for tim, par in pairs if par.exists()][: a.count]
-    items = [(i, str(par), str(tim)) for i, (tim, par) in enumerate(chosen)]
+    held = [(tim, par) for tim, par in pairs if par.exists()]
+    start = 0
+    if a.second:
+        held, start = [(t, p) for t, p in held[10:] if not t.name.startswith(LOADED)], 10
+    items = [(start + i, str(par), str(tim)) for i, (tim, par) in enumerate(held[: a.count])]
     rows = list(parallel.ordered_map(pulsar, items, min_items=2))
     record = {"level_percent": LEVEL, "draws": DRAWS, "pulsars": rows}
     a.out.write_text(json.dumps(record, indent=1, allow_nan=False) + "\n")

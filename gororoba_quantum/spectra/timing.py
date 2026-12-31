@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.linalg import cho_factor, cho_solve
+from scipy.linalg import cho_factor, cho_solve, eigh
 
 DAY = 86400.0
 YEAR = 365.25
@@ -35,6 +35,8 @@ class Arrivals:
         n = len(self.days)
         if not (len(self.residual) == len(self.sigma) == len(self.design) == len(self.basis) == n):
             raise ValueError("the arrays do not describe the same arrivals")
+        if self.variance.shape != self.basis.shape[1:]:
+            raise ValueError("the noise basis needs one variance for each column")
         if not (np.isfinite(self.residual).all() and (self.sigma > 0).all() and (self.variance > 0).all()):
             raise ValueError("a residual is not finite, or an error or a noise variance is not positive")
 
@@ -85,7 +87,7 @@ class Marginal:
         return np.asarray(wx.T @ wy - bx.T @ cho_solve(self.factor, by))
 
     def parameters(self, residual: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
-        """Best shift of each timing parameter, in the units of the design matrix, and its standard error."""
+        """Best shift of each timing parameter, in the parameter unit of its design column, and its standard error."""
         k = self.data.design.shape[1]
         _, b = self.residue(self.data.residual if residual is None else residual)
         covariance = cho_solve(self.factor, np.eye(len(self.scale)))
@@ -118,11 +120,11 @@ class Scan:
         templates = np.hstack([quadratures(marginal.data.days, f) for f in grid])
         white, held = marginal.residue(templates)
         self.left = (white - marginal.columns @ cho_solve(marginal.factor, held)).T * marginal.white
-        total = np.einsum("ij,ij->j", white, white).reshape(-1, 2)
         blocks = [self.left[2 * i : 2 * i + 2] @ templates[:, 2 * i : 2 * i + 2] for i in range(len(grid))]
         self.gram = np.array([(b + b.T) / 2 for b in blocks])
-        # The share of a sinusoid's signal that the timing model and the noise basis leave.
-        self.kept = np.array([np.linalg.eigvalsh(g)[0] for g in self.gram]) / total.min(axis=1)
+        # The least share of a sinusoid's weight, over its phases, that the timing model and the noise basis leave.
+        pairs = white.T.reshape(len(grid), 2, -1)
+        self.kept = np.array([eigh(g, w @ w.T, eigvals_only=True)[0] for g, w in zip(self.gram, pairs, strict=True)])
         self.usable = self.kept > floor
 
     def __call__(self, residual: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

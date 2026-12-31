@@ -62,6 +62,18 @@ def test_a_wave_inside_the_model_is_refused_and_leaves_no_trace() -> None:
     np.testing.assert_allclose(after[1], before[1], rtol=1e-5)
 
 
+def test_kept_is_the_least_share_over_the_phases() -> None:
+    marginal = timing.Marginal(DATA)
+    grid = np.array([1 / 800, 1 / 420, 1 / 60])
+    phases = np.linspace(0, np.pi, 20001)
+    for f, kept in zip(grid, timing.Scan(marginal, grid).kept, strict=True):
+        wave = timing.quadratures(DAYS, f)
+        left, weight = dense_inner(wave, wave), (wave.T / DATA.sigma**2) @ wave
+        a = np.stack([np.cos(phases), np.sin(phases)])
+        share = np.einsum("ip,ij,jp->p", a, left, a) / np.einsum("ip,ij,jp->p", a, weight, a)
+        np.testing.assert_allclose(kept, share.min(), rtol=1e-4)
+
+
 def test_noise_draws_have_the_stated_covariance() -> None:
     draws = timing.Marginal(DATA).noise(np.random.default_rng(3), 40000)
     np.testing.assert_allclose(draws.var(axis=1), DATA.sigma**2 + 4e-13, rtol=0.05)

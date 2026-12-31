@@ -32,3 +32,21 @@ carry over to arrival times? The module is [timing.py](../../../gororoba_quantum
 | A7 | At one year at most 2 of 10 pass within one resolution element of the planted frequency | 3 or more |
 
 A fail of A1 stops the reading of the others. The adapter counts as working when A1 to A6 hold; A7 tests that the scan can report a loss.
+
+## Second set, after an error in the scan
+
+Recorded on 2026-12-31 UTC, before the second set was read. A reader found that `Scan.kept`, the share of a sinusoid that the model leaves, ignored the
+cross term of its two quadratures. The floor of 0.1 percent therefore passed frequencies below it. The predictions above stay as they are, and the first ten pulsars
+are read again with the corrected share; the reader's own run of that gives a median ratio of 0.878, so A6 is expected to fail.
+
+The cause is the method and not the bound: the scan reads the amplitude at the highest peak, not at the planted frequency. The revised method reads it at a period given
+beforehand. It is tested on the next ten pulsars by file size, without the two among them that were loaded while the module was written.
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| V1 to V5 | as A1 to A5, on the second set | as there |
+| V6 | At the planted period the median ratio of found to planted amplitude lies in 0.9 to 1.1 | outside |
+| V7 | as A7, on the second set | as there |
+
+One draw scatters by about 13 percent at the planted strength, so the median of ten scatters by about 5 and an unbiased reading misses V6 in about 1 case of 20. The same correction reaches the
+scan of the uneven series; its first run ended before the correction and was not read.
