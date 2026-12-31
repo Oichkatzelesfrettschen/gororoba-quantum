@@ -127,7 +127,7 @@ uncatalogued position above its shell threshold under more than one background.
 |---|---|---|---|---|---|---|---|
 | V2k30, V4, V4k3 | 7,2 | 1988, 713 | 44 to 48 au | 7.86 to 9.00 | 0.001 to 0.08 | 0.56 | 470443 (2007 XV50), 0.37 px |
 | V2k30 | 0,5 | 274 and 278, 1364 | 78 and 104 au | 9.52, 8.47 | 0.0004, 0.018 | 1.19, 1.26 | marked null-like; under V2k30 only |
-| V2k30, V4 | 5,7 | 1433, 1998 | 36.3 au | 8.50, 7.66 | 0.016, 0.027 | 0.21, 0.49 | candidate; nearest catalogued body 279 px |
+| V2k30, V4 | 5,7 | 1433, 1998 | 36.3 au | 8.50, 7.66 | 0.016, 0.027 | 0.21, 0.49 | candidate; nearest catalogued body 279 px on 2026-12-21, 2018 PO175 since (note below) |
 | V4k10 | 1,5 | 478, 1462 | 85.6 au | 8.71 | 0.018 | 1.26 | marked null-like; under V4k10 only |
 
 The catalogued body 470443 (2007 XV50) is the top peak of its core under every background and clears R under three;
@@ -150,6 +150,13 @@ of 64 reversed and 8 to 14 of 64 forward maxima per variant lie at or beyond 0.9
 uniform spread over the disk, and core row 7 holds 0 to 4 of its 8 reversed maxima there. The stage 3 candidate at
 core 0,7 of CCD 4 shares the core row and an eastward velocity (0.84 of escape at 33 au).
 The segment test of [blind_s19_ccd_vet.py](blind_s19_ccd_vet.py) and a second sector decide it; neither has run.
+
+Note of 2026-12-31: core 5,7 is a body, 2018 PO175 ([identification](blind-s19-ccd3-ztf-stack-results.md#identity)). JPL
+gives it an eccentricity of 0.107, a perihelion of 36.8 au and a distance of 39.41 au on 2019-12-11, where the search
+put it at the 36.3 au trial. Two arguments of the paragraph above fail for it. The eccentricity of at least 0.88 holds
+only at the trial distance: a trial at another distance takes up the difference in parallax in its velocity, so its
+speed is not that of the body. The narrow width, 0.94 of the ePSF, was that of a real body, so such a width does not
+exclude one.
 
 ## Star model
 

@@ -23,8 +23,8 @@ crossings.tsv records each such bin: the separation from the track in pixels and
 track pixel; horizons.json.gz holds the answers. --sb-ident reads the sb_ident and Horizons answers from files in place
 of the network (the Horizons file beside it, horizons.json.gz). The probe takes no random input.
 
-A peak is closed only on answers no older than the day it is closed: JPL did not list 2018 PO175 on 2026-12-21, when this
-peak was vetted, and did five days later. --closing DATE (YYYY-MM-DD, UTC) states that day; known then stops unless
+A peak is closed only on answers no older than the day it is closed: JPL did not list 2018 PO175 on 2026-12-21, when
+this peak was vetted, and did five days later. --closing DATE (YYYY-MM-DD, UTC) states that day; known then stops unless
 every answer carries the day it was asked on and none is older. Answers asked by this script carry it.
 """
 
