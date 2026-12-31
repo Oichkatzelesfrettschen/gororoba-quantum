@@ -4471,6 +4471,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_rest_rule.py results/live/2026-12-31T061727.093428Z --check results/live/2026-12-31T061727.093428Z/cz_rest.json",
+      "name": "core-kernel-cz-rest-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2026-12-31T061727.093428Z/cz_rest.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-rest/pulses.py --check",
+      "name": "core-kingston-cz-rest-pulses",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-rest/pulses.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,

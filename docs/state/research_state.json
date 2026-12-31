@@ -4963,6 +4963,13 @@
       "run": "results/live/2026-12-30T021736.623400Z",
       "family": "kernel_cz_growth",
       "question": "How does the turn of qubit 151 on Kingston grow with the number of CZ with qubit 138, does a rest between the gates bring back the larger turn of the first ones, and what do 53-52, 67-66 and 109-118 show in the same shots?"
+    },
+    {
+      "id": "ibm-kingston-cz-rest",
+      "provider": "ibm",
+      "run": "results/live/2026-12-31T061727.093428Z",
+      "family": "kernel_cz_rest",
+      "question": "Is the turn that a rest behind each of seven CZ adds at qubits 151 and 109 of Kingston made during the rest or by gates that turn another angle once rested, and do 53-52 and 67-66 stay without it?"
     }
   ],
   "claims": [
@@ -11062,6 +11069,43 @@
       ],
       "depends_on": [
         "ibm-kingston-repeated-cz-of-151-and-138-turns-by-unequal-angles"
+      ]
+    },
+    {
+      "id": "ibm-kingston-a-pulse-that-starts-as-a-cz-of-151-ends-may-turn-about-another-axis",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job the change by the pulses at 151 needs the CZ and the place right behind it: the same pair adds 0.00 and -0.01 rad 294 dt later and at most 0.01 rad without the CZ. A pulse whose axis is off by 0.03 to 0.04 rad in the plane when it starts as a CZ ends meets the six turns with rests and the reading along z in both states of 138 (chi squared at most 2.5 for 2 degrees of freedom). A frequency that is off behind the CZ and fades misses with 138 in 0 by 12 to 22 for 1 degree of freedom, nearly all along z. In the first fit the waits make 0.31 to 0.39 rad and the gates 0.00 to 0.17, against 0.06 to 0.10 and 0.22 to 0.48 as computed without a fault.",
+      "boundary": "Read after the verdict. The preference rests on one reading along z in one state, and no gate recomputes the fits. The parts at 151 stay unknown. The change by the pulses is 0.14 rad smaller in the last two passes than in the first two, 3.2 errors, picked after a look at the passes.",
+      "documents": [
+        "results/live/2026-12-31T061727.093428Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-31T061727.093428Z/collect.json",
+          "sha256": "592ef8a9aead7b7c307fff8e4c5823bacfa5e690f62f0845f6a8671543632786"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-rest/pulses.json",
+          "sha256": "26829e70c0b070d5ea1d37cc82a4db4bdeae0603c989109a6f4b38628d68f8e5"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-rest/causes.json",
+          "sha256": "bf3c4c3981f9ac0ba6287b7837013c46ee926f91fed8c86e964614d078b5e63e"
+        }
+      ],
+      "gates": {
+        "core-kingston-cz-rest-pulses": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-rest"
+      ],
+      "depends_on": [
+        "ibm-kingston-a-rested-cz-of-109-and-118-turns-by-another-angle"
       ]
     }
   ]

@@ -50,6 +50,12 @@ SUMS: dict[str, dict[tuple[str, int], float]] = {
 }
 
 
+def moved(site: Site, weights: dict[tuple[str, int], float], bit: int) -> list[float]:
+    """Change of a sum from the first two passes to the last two, and its error."""
+    (one, a), (two, b) = (site.total(weights, bit, half) for half in ((0, 1), (2, 3)))
+    return [round(two - one, 3), round(math.hypot(a, b), 3)]
+
+
 def parsed(member: str) -> tuple[Name, int]:
     kind, bit, count, rest, axis, copy = member.split("-")
     return (kind, int(bit[1:]), int(count[1:]), int(rest[1:]), axis), int(copy[1:])
@@ -89,6 +95,32 @@ class Site:
         return sum(w * t for w, (t, _) in turns), math.sqrt(sum(w * w * v for w, (_, v) in turns))
 
 
+def after_the_shot_before(sites: dict[int, Site]) -> list[dict[str, Any]]:
+    """Difference of a bit after a 1 and after a 0 of the same bit in the shot before, over all probes and passes."""
+    out = []
+    for center, site in sites.items():
+        for wire, name in ((0, "center"), (TARGET, "neighbor")):
+            top = weight = 0.0
+            for shots in (s for copies in site.shots.values() for s in copies.values()):
+                bits = [int(s[-1 - wire]) for s in shots]
+                groups = [[b for a, b in zip(bits, bits[1:], strict=False) if a == before] for before in (0, 1)]
+                share = sum(bits[1:]) / (len(bits) - 1)
+                if min(map(len, groups)) < 20 or not 0 < share < 1:
+                    continue
+                variance = share * (1 - share) * sum(1 / len(g) for g in groups)
+                top += (sum(groups[1]) / len(groups[1]) - sum(groups[0]) / len(groups[0])) / variance
+                weight += 1 / variance
+            out.append(
+                {
+                    "center": center,
+                    "read": name,
+                    "difference": round(top / weight, 4),
+                    "errors": round(top / math.sqrt(weight), 1),
+                }
+            )
+    return out
+
+
 def misplaced(timing: str, name: Name, centers: dict[int, int]) -> list[str]:
     """Centers whose cz, waits or pulses inside the waits were played at other times than the design has them."""
     kind, _, count, rest, _ = name
@@ -116,7 +148,8 @@ def misplaced(timing: str, name: Name, centers: dict[int, int]) -> list[str]:
     return out
 
 
-def record() -> dict[str, Any]:
+def loaded() -> tuple[dict[int, Site], dict[str, Any]]:
+    """The shots by center, and what the played schedule says."""
     plan = json.loads((RUN / "record.json").read_text(encoding="utf-8"))
     pubs = {p["name"]: p for p in plan["execution_pubs"]}
     layouts = [r["initial_layout"] for r in plan["groups"][0]["replicas"]]
@@ -141,6 +174,17 @@ def record() -> dict[str, Any]:
             name, _ = parsed(member)
             other += misplaced(timing["timing"], name, centers)
             checked += name[0] in ("plain", "flip", "early", "late") and name[2] > 0
+    return sites, {
+        "neighbors": centers,
+        "dt_beyond_the_planned_length": sorted(excess),
+        "circuits_with_rests_checked": checked,
+        "played_otherwise": other,
+    }
+
+
+def record() -> dict[str, Any]:
+    sites, played = loaded()
+    centers = played.pop("neighbors")
     scored = {s["center"]: s for s in json.loads((RUN / "cz_rest.json").read_text(encoding="utf-8"))["sites"]}
     couplers, furthest = {}, 0.0
     for center, site in sites.items():
@@ -150,9 +194,10 @@ def record() -> dict[str, Any]:
             for label, weights in SUMS.items():
                 value, error = site.total(weights, bit, PASSES)
                 row[label] = {
-                    "turn": round(value, 3),
-                    "error": round(error, 3),
+                    "turn": round(value, 4),
+                    "error": round(error, 4),
                     "by_pass": [round(site.total(weights, bit, (n,))[0], 2) for n in PASSES],
+                    "last_two_passes_less_first_two": moved(site, weights, bit),
                 }
                 if label in ("gates", "waits"):
                     rule = scored[center]["neighbor_in"][str(bit)][label]["310"]
@@ -163,10 +208,9 @@ def record() -> dict[str, Any]:
         "schema": "kernel-cz-rest-pulses-v1",
         "status": "exploratory",
         "run": RUN.name,
-        "dt_beyond_the_planned_length": sorted(excess),
-        "circuits_with_rests_checked": checked,
-        "played_otherwise": other,
+        **played,
         "furthest_from_the_rule": round(furthest, 4),
+        "after_the_shot_before": after_the_shot_before(sites),
         "couplers": couplers,
     }
 

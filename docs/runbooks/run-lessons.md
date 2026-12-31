@@ -57,6 +57,7 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 ### Waits before, between and after gates
 - The first gate of a row is also the first gate after the preparing pulse; a wait before the first gate separates the two. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Gates in an unbroken row need not measure a gate that stands apart: in one job of ibm_kingston, read after its verdict, a rest of 70 dt behind each of seven cz moves the turn from -0.30 to +0.05 rad at 109-118, and at 151-138 by 0.14 to 0.37 rad. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
+- A pulse that starts in the instant a cz ends can turn otherwise than the same pulse later: at 151-138 a pair of opposite pulses there moves the phase by 0.04 rad a gate, and 294 dt later by nothing. An echo at that place needs a control of its own. ([2026-12-31](../../results/live/2026-12-31T061727.093428Z/RESULT.md))
 - The reading pulse follows the last gate at once in a row and not behind a wait; an effect of that contact reads as a frequency shift until a wait behind the last gate of a row is added. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Waits that are all multiples of 10 dt miss an exchange with a period of 10 or 20 dt; one wait of 33 dt shows it. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - Without barriers IQM Garnet plays each pulse as early as it can, and an untouched leaf turns back during the first gate. ([iqm-garnet-idle-leaf](../evidence/iqm-garnet-idle-leaf/README.md))
@@ -99,6 +100,7 @@ collect.json. "Unread" means that a search finds no script that uses the value. 
 - A circuit with an ideal share of 0.5 is blind to an error that acts alike on 0 and 1; whole bit strings, or pairs with complementary outcomes, see it. ([iqm-garnet-herald-share](../evidence/iqm-garnet-herald-share/README.md)) ([iqm-link-check](../archive/reviews/iqm-link-check/README.md))
 - A rule that takes the size of an effect without its sign reads opposite effects in two states as one. ([kingston-cz-growth-case](../archive/reviews/kingston-cz-growth-case/README.md))
 - A verdict that passes by a hair hides what the rule reads after it: "equal" at 59.8 against 60 left the rests of 109-118 unread. Every arm is reported, also behind an early verdict. ([2026-12-30](../../results/live/2026-12-30T021736.623400Z/RESULT.md))
+- Pulses that part two causes can carry a third. Arms with the same pulses at places where they should change nothing caught it at 151; without them the job would have read "gates" there. ([2026-12-31](../../results/live/2026-12-31T061727.093428Z/RESULT.md))
 - A test that passes with its comparison deleted checks nothing; single-value mutants close it. ([tess-background-box-variants](../archive/reviews/tess-background-box-variants/README.md))
 
 ## Simulations unlike the machine; error bars

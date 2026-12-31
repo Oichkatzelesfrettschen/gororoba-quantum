@@ -1,0 +1,259 @@
+{
+ "schema": "kernel-cz-rest-causes-v1",
+ "status": "exploratory",
+ "run": "2026-12-31T061727.093428Z",
+ "fits": {
+  "151, neighbor in 0": {
+   "axis": {
+    "raised cosine": {
+     "chi2": 0.0,
+     "of_it_along_z": 0.0,
+     "along_z_flip_less_plain": {
+      "model": -0.071,
+      "seen": -0.071,
+      "error": 0.023
+     },
+     "rad_a_gate": -0.038,
+     "at_a_bound": false,
+     "gates_add": 0.15,
+     "waits_add": 0.39,
+     "waits_fade_in_dt": 21
+    },
+    "even": {
+     "chi2": 0.2,
+     "of_it_along_z": 0.1,
+     "along_z_flip_less_plain": {
+      "model": -0.079,
+      "seen": -0.071,
+      "error": 0.023
+     },
+     "rad_a_gate": -0.035,
+     "at_a_bound": false,
+     "gates_add": 0.17,
+     "waits_add": 0.36,
+     "waits_fade_in_dt": 23
+    }
+   },
+   "shift": {
+    "raised cosine": {
+     "chi2": 11.8,
+     "of_it_along_z": 10.6,
+     "along_z_flip_less_plain": {
+      "model": 0.003,
+      "seen": -0.071,
+      "error": 0.023
+     },
+     "rad_a_gate": -1.0,
+     "at_a_bound": true,
+     "gates_add": 0.65,
+     "waits_add": 6.89,
+     "waits_fade_in_dt": 15,
+     "fades_in_dt": 13.7
+    },
+    "even": {
+     "chi2": 21.7,
+     "of_it_along_z": 18.1,
+     "along_z_flip_less_plain": {
+      "model": 0.026,
+      "seen": -0.071,
+      "error": 0.023
+     },
+     "rad_a_gate": -1.0,
+     "at_a_bound": true,
+     "gates_add": 0.62,
+     "waits_add": 6.93,
+     "waits_fade_in_dt": 16,
+     "fades_in_dt": 15.0
+    }
+   }
+  },
+  "151, neighbor in 1": {
+   "axis": {
+    "raised cosine": {
+     "chi2": 2.5,
+     "of_it_along_z": 2.4,
+     "along_z_flip_less_plain": {
+      "model": -0.05,
+      "seen": -0.014,
+      "error": 0.023
+     },
+     "rad_a_gate": -0.027,
+     "at_a_bound": false,
+     "gates_add": -0.0,
+     "waits_add": 0.31,
+     "waits_fade_in_dt": 48
+    },
+    "even": {
+     "chi2": 2.5,
+     "of_it_along_z": 2.3,
+     "along_z_flip_less_plain": {
+      "model": -0.05,
+      "seen": -0.014,
+      "error": 0.023
+     },
+     "rad_a_gate": -0.027,
+     "at_a_bound": false,
+     "gates_add": -0.0,
+     "waits_add": 0.31,
+     "waits_fade_in_dt": 48
+    }
+   },
+   "shift": {
+    "raised cosine": {
+     "chi2": 3.7,
+     "of_it_along_z": 3.5,
+     "along_z_flip_less_plain": {
+      "model": -0.058,
+      "seen": -0.014,
+      "error": 0.023
+     },
+     "rad_a_gate": -1.0,
+     "at_a_bound": false,
+     "gates_add": 0.36,
+     "waits_add": 6.95,
+     "waits_fade_in_dt": 20,
+     "fades_in_dt": 17.5
+    },
+    "even": {
+     "chi2": 4.4,
+     "of_it_along_z": 4.3,
+     "along_z_flip_less_plain": {
+      "model": -0.062,
+      "seen": -0.014,
+      "error": 0.023
+     },
+     "rad_a_gate": -1.0,
+     "at_a_bound": true,
+     "gates_add": 0.36,
+     "waits_add": 6.96,
+     "waits_fade_in_dt": 20,
+     "fades_in_dt": 17.6
+    }
+   }
+  },
+  "109, neighbor in 0": {
+   "axis": {
+    "raised cosine": {
+     "chi2": 10.6,
+     "of_it_along_z": 6.9,
+     "along_z_flip_less_plain": {
+      "model": -0.083,
+      "seen": -0.025,
+      "error": 0.022
+     },
+     "rad_a_gate": -0.009,
+     "at_a_bound": true,
+     "gates_add": 0.29,
+     "waits_add": 0.1,
+     "waits_fade_in_dt": 600
+    },
+    "even": {
+     "chi2": 10.1,
+     "of_it_along_z": 6.4,
+     "along_z_flip_less_plain": {
+      "model": -0.082,
+      "seen": -0.025,
+      "error": 0.022
+     },
+     "rad_a_gate": -0.009,
+     "at_a_bound": true,
+     "gates_add": 0.29,
+     "waits_add": 0.1,
+     "waits_fade_in_dt": 600
+    }
+   },
+   "no gate": {
+    "raised cosine": {
+     "chi2": 25.2,
+     "of_it_along_z": 15.5,
+     "along_z_flip_less_plain": {
+      "model": -0.113,
+      "seen": -0.025,
+      "error": 0.022
+     },
+     "rad_a_gate": -0.008,
+     "at_a_bound": true,
+     "gates_add": 0.0,
+     "waits_add": 0.32,
+     "waits_fade_in_dt": 1
+    },
+    "even": {
+     "chi2": 51.3,
+     "of_it_along_z": 40.3,
+     "along_z_flip_less_plain": {
+      "model": -0.167,
+      "seen": -0.025,
+      "error": 0.022
+     },
+     "rad_a_gate": -0.01,
+     "at_a_bound": true,
+     "gates_add": 0.0,
+     "waits_add": 0.3,
+     "waits_fade_in_dt": 1
+    }
+   }
+  },
+  "109, neighbor in 1": {
+   "axis": {
+    "raised cosine": {
+     "chi2": 3.7,
+     "of_it_along_z": 0.0,
+     "along_z_flip_less_plain": {
+      "model": -0.088,
+      "seen": -0.083,
+      "error": 0.023
+     },
+     "rad_a_gate": 0.002,
+     "at_a_bound": false,
+     "gates_add": 0.22,
+     "waits_add": -0.05,
+     "waits_fade_in_dt": 20
+    },
+    "even": {
+     "chi2": 3.8,
+     "of_it_along_z": 0.1,
+     "along_z_flip_less_plain": {
+      "model": -0.089,
+      "seen": -0.083,
+      "error": 0.023
+     },
+     "rad_a_gate": 0.002,
+     "at_a_bound": false,
+     "gates_add": 0.22,
+     "waits_add": -0.05,
+     "waits_fade_in_dt": 22
+    }
+   },
+   "no gate": {
+    "raised cosine": {
+     "chi2": 8.6,
+     "of_it_along_z": 0.0,
+     "along_z_flip_less_plain": {
+      "model": -0.085,
+      "seen": -0.083,
+      "error": 0.023
+     },
+     "rad_a_gate": -0.004,
+     "at_a_bound": false,
+     "gates_add": 0.0,
+     "waits_add": 0.16,
+     "waits_fade_in_dt": 1
+    },
+    "even": {
+     "chi2": 8.6,
+     "of_it_along_z": 0.0,
+     "along_z_flip_less_plain": {
+      "model": -0.082,
+      "seen": -0.083,
+      "error": 0.023
+     },
+     "rad_a_gate": -0.004,
+     "at_a_bound": true,
+     "gates_add": 0.0,
+     "waits_add": 0.16,
+     "waits_fade_in_dt": 1
+    }
+   }
+  }
+ }
+}
