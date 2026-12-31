@@ -69,6 +69,8 @@ def circuit_seconds(circuit: dict[str, Any], prx_seconds: float) -> float:
         start = max((clock.get(q, 0.0) for q in locus), default=0.0)
         if name in ("prx", "cc_prx"):
             length = prx_seconds
+        elif name == "prx_12":  # priced as three gates, as scripts/iqm_idle_neighbor_case.py prices it
+            length = 3 * prx_seconds
         elif name == "cz":
             length = DURATIONS["cz"]
         elif name == "measure":
@@ -131,11 +133,11 @@ def row_of(directory: Path) -> dict[str, Any] | None:
     }
 
 
-def jobs() -> list[dict[str, Any]]:
+def jobs(last_run: str = LAST_RUN) -> list[dict[str, Any]]:
     directories = sorted(
         p
         for p in (ROOT / "results/iqm/runs").iterdir()
-        if p.is_dir() and p.name <= LAST_RUN and (p / "submission.json").exists()
+        if p.is_dir() and p.name <= last_run and (p / "submission.json").exists()
     )
     return [r for r in ordered_map(row_of, directories, min_items=1) if r is not None]
 

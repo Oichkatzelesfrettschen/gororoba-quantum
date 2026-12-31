@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -100,6 +101,10 @@ def test_self_test_rejects_a_failed_record_and_a_surviving_mutation() -> None:
 
 @pytest.mark.audit
 def test_retained_record_is_the_regenerated_record() -> None:
-    record = sfp.build_record()
-    _same(record["pass"], True)
-    _same(sfp._record_bytes(record), (ATTACHMENTS / "sheet-fiber-planes-result.json").read_bytes())
+    # The build caps the address space of the process that analyzes an incidence, hard limit included, and with one
+    # worker parallel.ordered_map analyzes in the calling process. An unprivileged process cannot raise a hard limit
+    # again, so the build takes a process of its own.
+    record = ATTACHMENTS / "sheet-fiber-planes-result.json"
+    command = [sys.executable, "-B", "-W", "error", str(ATTACHMENTS / "sheet_fiber_planes.py"), "--check", str(record)]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    _same((done.returncode, done.stderr[-2000:]), (0, ""))

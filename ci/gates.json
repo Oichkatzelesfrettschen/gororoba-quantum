@@ -1970,15 +1970,22 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 --ignore=tests/test_cli_self_tests.py --ignore=tests/test_cli_record_checks.py --ignore=tests/ci --ignore=tests/test_unittest_suites.py --ignore=tests/test_run_ledgers.py --ignore=tests/gororoba_quantum/test_live_run_wide_records.py --ignore=tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py --ignore=tests/gororoba_quantum/test_law_encoding.py --ignore=tests/scripts/test_quandela_mcp_contract.py --ignore=tests/scripts/test_quandela_mcp_transport.py --ignore=tests/scripts/test_quandela_acquisition_contracts.py --ignore=tests/scripts/test_compare_submitted_circuits.py --ignore=tests/scripts/test_photonic_compilation_audit.py --ignore=tests/scripts/test_qi_matched_zero_divisor.py --ignore=tests/scripts/test_cd_star_lattice.py --ignore=tests/scripts/test_n21_q143_segmented_sweep.py tests",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 -m 'not runner_image' --ignore=tests/test_cli_self_tests.py --ignore=tests/test_cli_record_checks.py --ignore=tests/ci --ignore=tests/test_unittest_suites.py --ignore=tests/test_run_ledgers.py --ignore=tests/gororoba_quantum/test_live_run_wide_records.py --ignore=tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py --ignore=tests/gororoba_quantum/test_law_encoding.py --ignore=tests/scripts/test_quandela_mcp_contract.py --ignore=tests/scripts/test_quandela_mcp_transport.py --ignore=tests/scripts/test_quandela_acquisition_contracts.py --ignore=tests/scripts/test_compare_submitted_circuits.py --ignore=tests/scripts/test_photonic_compilation_audit.py --ignore=tests/scripts/test_qi_matched_zero_divisor.py --ignore=tests/scripts/test_cd_star_lattice.py --ignore=tests/scripts/test_n21_q143_segmented_sweep.py tests",
       "name": "core-615",
-      "seconds": 1212.0,
+      "seconds": 1834.6,
       "workers": "all"
     },
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/ci",
+      "cmd": "sh ci/runner_image.sh sh -c '\"$PYTHON\" -B -W error -m pytest -p no:cacheprovider --durations=15 -m runner_image tests/scripts/test_ascella_pathion_mesh_persistence.py tests/scripts/test_belenos_suppression_case.py tests/scripts/test_iqm_complex_kernel_case.py tests/scripts/test_qi_pathion_null_rotation_scan.py tests/test_iqm_measurement_diagnostic.py tests/test_iqm_measurement_sequence.py'",
+      "name": "core-runner-image-tests",
+      "seconds": 653.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/ci",
       "name": "core-behavior-01",
       "seconds": 20.0,
       "workers": "all"
@@ -1986,7 +1993,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/test_unittest_suites.py tests/test_run_ledgers.py tests/gororoba_quantum/test_live_run_wide_records.py tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py tests/gororoba_quantum/test_law_encoding.py tests/scripts/test_quandela_mcp_contract.py tests/scripts/test_quandela_mcp_transport.py tests/scripts/test_quandela_acquisition_contracts.py tests/scripts/test_compare_submitted_circuits.py tests/scripts/test_photonic_compilation_audit.py tests/scripts/test_qi_matched_zero_divisor.py tests/scripts/test_cd_star_lattice.py",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/test_unittest_suites.py tests/test_run_ledgers.py tests/gororoba_quantum/test_live_run_wide_records.py tests/gororoba_quantum/test_qpu_planning_segmented_sweep.py tests/gororoba_quantum/test_law_encoding.py tests/scripts/test_quandela_mcp_contract.py tests/scripts/test_quandela_mcp_transport.py tests/scripts/test_quandela_acquisition_contracts.py tests/scripts/test_compare_submitted_circuits.py tests/scripts/test_photonic_compilation_audit.py tests/scripts/test_qi_matched_zero_divisor.py tests/scripts/test_cd_star_lattice.py",
       "name": "core-behavior-02",
       "seconds": 15.0,
       "workers": "all"
@@ -1994,7 +2001,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/scripts/test_n21_q143_segmented_sweep.py",
+      "cmd": "GOROROBA_TEST_CALL_SECONDS=0 \"$PYTHON\" -B -W error -m pytest -n auto --dist loadgroup --durations=15 tests/scripts/test_n21_q143_segmented_sweep.py",
       "name": "core-behavior-03",
       "seconds": 120.0,
       "workers": "all"
@@ -4970,6 +4977,16 @@
       "seconds": 6.0,
       "replays": [
         "docs/evidence/iqm-billing-v4/billing_v4.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-billing-v4/later_jobs.py \"${TMPDIR:-/tmp}/iqm-billing-later-jobs.json\" && cmp \"${TMPDIR:-/tmp}/iqm-billing-later-jobs.json\" docs/evidence/iqm-billing-v4/later_jobs.json",
+      "name": "core-iqm-billing-later-jobs-replay",
+      "seconds": 6.0,
+      "replays": [
+        "docs/evidence/iqm-billing-v4/later_jobs.json"
       ]
     },
     {
@@ -8433,7 +8450,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-kernel-attachments/weight-slice-fiber-relations-result.json --skip .tools.singular -- \"$PYTHON\" -B -W error docs/evidence/a5-kernel-attachments/weight_slice_fiber_relations.py --out {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-kernel-attachments/weight-slice-fiber-relations-result.json --skip .tools.singular --skip .inputs.docs/evidence/a5-kernel-attachments/nullity8-fiber-import-result.json -- \"$PYTHON\" -B -W error docs/evidence/a5-kernel-attachments/weight_slice_fiber_relations.py --out {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-weight-slice-fiber-relations",
       "seconds": 62.0,
       "workers": "all",
@@ -9992,6 +10009,47 @@
       "seconds": 3,
       "replays": [
         "docs/evidence/tess-tglc-star-model/sector-45/leads.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/faint_motion.py report --check",
+      "name": "core-tess-faint-motion",
+      "seconds": 30,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/faint-motion/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/peak_trace.py joint --check",
+      "name": "core-tess-peak-trace",
+      "seconds": 15,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/peak-trace/joint.tsv",
+        "docs/evidence/tess-tglc-star-model/peak-trace/stars.tsv"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/one_sector_set.py report --check",
+      "name": "core-tess-one-sector-set",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/one-sector-set/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
+      "name": "core-tess-ztf-linked-pair",
+      "seconds": 3,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-linked-pair/reading.txt"
       ]
     },
     {
