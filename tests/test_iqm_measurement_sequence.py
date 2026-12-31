@@ -4,7 +4,10 @@ Tests that read the retained case, its calibration set or the retained runs carr
 their input here (a synthetic qubit calibration and a two-qubit excerpt).
 """
 
+import json
 import math
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import iqm_measurement_sequence as case
@@ -221,6 +224,55 @@ def test_billing_fit_covers_the_measure_heavy_run_and_the_retained_case_keeps_it
         raise AssertionError("the retained case no longer carries the billing it ran under")
 
 
+@pytest.mark.parametrize(
+    ("qc", "status", "cycles", "read"),
+    [
+        ("garnet", "completed", 1, True),
+        ("garnet", "completed", None, False),
+        ("garnet", "failed", 1, False),
+        ("garnet:mock", "completed", 1, False),
+        ("emerald", "completed", 1, False),
+    ],
+)
+def test_a_ceiling_row_holds_a_completed_active_reset_garnet_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, qc: str, status: str, cycles: int | None, read: bool
+) -> None:
+    measure = {"name": "measure", "locus": ["QB1"], "args": {"key": "m"}}
+    (tmp_path / "submission.json").write_text(json.dumps({"qc": qc}), encoding="utf-8")
+    (tmp_path / "circuit.json").write_text(json.dumps({"instructions": [measure]}), encoding="utf-8")
+    run = SimpleNamespace(
+        submission={"job_id": "01234567-89ab-cdef"},
+        row={"shots": 10, "circuits": [{"file": "circuit.json"}] * 3, "options": {"active_reset_cycles": cycles}},
+        results={"status": status},
+        job={"metrics": {"runtime_seconds": 2.0}, "compilation": {"execution_runtime_estimate_seconds": 3.0}},
+    )
+    monkeypatch.setattr(case.iqm_records, "read_run", lambda directory: run)
+    monkeypatch.setattr(case, "mid_measures", lambda circuit: len(circuit["instructions"]))
+    expected = ("01234567-89ab", (2.0, 3.0 - case.JOB_SECONDS, 30, 30))
+    if case.ceiling_row(tmp_path) != (expected if read else None):
+        raise AssertionError(case.ceiling_row(tmp_path))
+
+
+@pytest.mark.parametrize("model", ["v2", "v3"])
+def test_the_ceiling_fails_past_the_worst_case_and_the_margin(monkeypatch: pytest.MonkeyPatch, model: str) -> None:
+    fit = case.BILLING_MODELS[model]
+    loose = {**fit, "fixed": 100.0}
+    monkeypatch.setattr(case, "BILLING_MODELS", {"v2": loose, "v3": loose, model: fit})
+    terms = fit["fixed"] + fit["per_circuit_shot"] * 1000 + fit["per_mid_record"] * 500
+    limit = 5.0 + terms + fit["residual"] + fit["runtime_over"] + case.RUNTIME_MARGIN_SECONDS
+    quiet = {f"job-{i}": (1.0, 5.0, 1000, 500) for i in range(27)}
+    monkeypatch.setattr(case, "ceiling_rows", lambda: quiet | {"late": (limit - 0.01, 5.0, 1000, 500)})
+    if "0.990 s (late)" not in case.check_billing_ceiling():
+        raise AssertionError(case.check_billing_ceiling())
+    monkeypatch.setattr(case, "ceiling_rows", lambda: quiet | {"late": (limit + 0.01, 5.0, 1000, 500)})
+    with pytest.raises(RuntimeError, match="late runs 1.010 s past"):
+        case.check_billing_ceiling()
+    monkeypatch.setattr(case, "ceiling_rows", lambda: quiet)
+    with pytest.raises(RuntimeError, match="27 active-reset Garnet jobs"):
+        case.check_billing_ceiling()
+
+
+@pytest.mark.audit
 def test_the_ceiling_reads_neither_a_passive_reset_nor_a_mock_nor_an_emerald_run() -> None:
     runs = case.ROOT / "results/iqm/runs"
     for pattern in ("*-garnet-reset-billing-pilot-p-*", "*-garnet_mock-*", "*-emerald-*"):
@@ -229,6 +281,7 @@ def test_the_ceiling_reads_neither_a_passive_reset_nor_a_mock_nor_an_emerald_run
             raise AssertionError(f"{directory.name} enters the ceiling")
 
 
+@pytest.mark.audit
 def test_no_retained_job_passes_the_billed_worst_case_by_the_margin() -> None:
     expected = "at most v2 0.361 s (01a22e54-874d), v3 0.363 s (01a22e54-874d)"
     if expected not in case.check_billing_ceiling():

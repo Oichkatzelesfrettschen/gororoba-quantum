@@ -15,9 +15,11 @@ and its record.
 | agy | a57a28606 | `later_jobs.py` stands in neither the lint nor the type list | It stands in both |
 | agy | a57a28606 | The failure of v3 is never reached | A margin of 0.362 s reaches it |
 | agy | a57a28606 | The main pinching run sets the largest leave-one-out residual, not each | Corrected |
-| agy | a57a28606 | No test reads a passive, mock or failed run | A test reads a passive, a mock and an Emerald run; the tree holds no failed Garnet job |
+| agy | a57a28606 | No test reads a passive, mock or failed run | A bounded test builds each, and an audit test reads a passive, a mock and an Emerald run of the tree |
 | opencode (DeepSeek v4.1 Flash) | a57a28606 | "Every retained job" is wider than what the check reads | The texts name completed active-reset Garnet jobs |
 | opencode | a57a28606 | The count is a lower bound | Kept: a later job must enter without an edit |
+| Codex, hosted | 108a9cc38 | The tests of the retained runs stand outside the audit mark | Both carry it; bounded tests of the filter and of the arithmetic run on each pull request |
+| Codex | 108a9cc38 | The left-out fits run in series without a stated time | The time stands beside them, 4 ms for all |
 
 vibe (Mistral 5 Flash) ended at its time limit without a report: not run.
 
