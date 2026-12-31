@@ -221,6 +221,14 @@ def test_billing_fit_covers_the_measure_heavy_run_and_the_retained_case_keeps_it
         raise AssertionError("the retained case no longer carries the billing it ran under")
 
 
+def test_the_ceiling_reads_neither_a_passive_reset_nor_a_mock_nor_an_emerald_run() -> None:
+    runs = case.ROOT / "results/iqm/runs"
+    for pattern in ("*-garnet-reset-billing-pilot-p-*", "*-garnet_mock-*", "*-emerald-*"):
+        directory = min(path.parent for path in runs.glob(f"{pattern}/submission.json"))
+        if case.ceiling_row(directory) is not None:
+            raise AssertionError(f"{directory.name} enters the ceiling")
+
+
 def test_no_retained_job_passes_the_billed_worst_case_by_the_margin() -> None:
     expected = "at most v2 0.361 s (01a22e54-874d), v3 0.363 s (01a22e54-874d)"
     if expected not in case.check_billing_ceiling():
