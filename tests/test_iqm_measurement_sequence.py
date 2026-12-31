@@ -221,6 +221,7 @@ def test_billing_fit_covers_the_measure_heavy_run_and_the_retained_case_keeps_it
         raise AssertionError("the retained case no longer carries the billing it ran under")
 
 
+@pytest.mark.audit
 def test_no_retained_job_passes_the_billed_worst_case_by_the_margin() -> None:
     expected = "at most v2 0.361 s (01a22e54-874d), v3 0.363 s (01a22e54-874d)"
     if expected not in case.check_billing_ceiling():
