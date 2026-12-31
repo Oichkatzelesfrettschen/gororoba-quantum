@@ -2,6 +2,7 @@
 
 The record is PREDICTIONS-po175-body-width.md beside this file.
 
+    stars --strip OLD --low LOW --high HIGH   the blur of isolated stars, clear of the bodies; stars.tsv and stars.json
     rehearse --strip OLD --calib CALIB    planted stars on the old band, the judgment on them, and 2018 PO175;
                                           sums-old.npz and rehearsal.json
     read --strip DIR --band low|high      the bodies of a new band and planted stars around them, once; sums-BAND.npz
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import itertools
 import json
 import sys
 import time
@@ -31,6 +33,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(HERE.parents[2] / "gororoba_quantum"))
 
 import po175_height_width as hw  # noqa: E402
+import po175_peak_shape as shape  # noqa: E402
 import po175_sector as ps  # noqa: E402
 import po175_sector86_null as s86  # noqa: E402
 
@@ -54,8 +57,11 @@ MARGIN = (8 + ps.EDGE_PX + 3, 20 + ps.EDGE_PX + 3)
 # Parts of a bin whose times place the light of a moving source.
 PARTS = 6
 # Planted stars: places a body, spacing of the places in px, light over that expected of the body, further blur in px.
-PLACES, LATTICE = 24, (150, 40)
-KINDS = ((0.7, 0.0), (1.0, 0.0), (1.4, 0.0), (1.0, 0.5))
+PLACES, LATTICE = 36, (150, 40)
+KINDS = ((0.5, 0.0), (0.7, 0.0), (1.0, 0.0), (1.4, 0.0), (2.0, 0.0), (1.0, 0.5))
+SCALES, EXPECTED, BLURRED = range(5), 2, 5
+# Stars within this distance of the middle of a body's path give the core and the share of light of its planted stars.
+NEAR_STARS = 400.0
 # Stacks of planted stars: each round joins the places of the bodies in another order.
 ROUNDS = 10
 LEAST_HEIGHT = 4.0
@@ -70,11 +76,14 @@ def flux_of(v: float) -> float:
 
 @dataclass
 class Body:
-    """A known body: its expected light and its one-based detector (column, row) at any time of the sector."""
+    """A known body: its expected light, its one-based detector (column, row) at any time of the sector, and the core
+    and the share of light of the stars near it."""
 
     name: str
     light: float
     at: Any
+    core: float
+    share: float
 
 
 def bodies() -> dict[str, Body]:
@@ -84,10 +93,12 @@ def bodies() -> dict[str, Body]:
         light = {r["name"]: flux_of(float(r["V"])) for r in csv.DictReader(handle, delimiter="\t")}
     with (hw.OUT / "known-body-paths-86.tsv").open(newline="") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
+    stars = json.loads((OUT / "stars.json").read_text())["near"] if (OUT / "stars.json").exists() else {}
     found = {}
     for name, value in light.items():
         path = np.array([(r["btjd"], r["column"], r["row"]) for r in rows if r["name"] == name], float)
-        found[name] = Body(name, value, CubicSpline(path[:, 0], path[:, 1:]))
+        near = stars.get(name, {"core": np.nan, "share": np.nan})
+        found[name] = Body(name, value, CubicSpline(path[:, 0], path[:, 1:]), near["core"], near["share"])
     return found
 
 
@@ -150,12 +161,13 @@ def cut(strip: Strip, body: Body, move: tuple[int, int]) -> tuple[np.ndarray, np
     return cube, track - low, light - low
 
 
-def plant(cube: np.ndarray, light: np.ndarray, flux: float, blur: float) -> np.ndarray:
-    """A star of this light, smeared over the parts of each bin and blurred by one more round Gaussian."""
+def plant(cube: np.ndarray, light: np.ndarray, flux: float, blur: float, core: float, inner: float) -> np.ndarray:
+    """A star of this light, smeared over the parts of each bin and blurred by one more round Gaussian.  Its core holds
+    the share inner, and a wing the rest."""
     import blind_s19_cross_search as xs
 
     tracks = light.transpose(1, 0, 2)
-    for share, sigma in ((hw.STAR_SHARE, hw.STAR_CORE), (1 - hw.STAR_SHARE, hw.STAR_WING)):
+    for share, sigma in ((inner, core), (1 - inner, hw.STAR_WING)):
         cube = xs.gaussian_inject(cube, tracks, flux * share / len(tracks), float(np.hypot(sigma, blur)))
     return cube
 
@@ -177,7 +189,8 @@ def stack(parts: np.ndarray, light: np.ndarray) -> np.ndarray:
 
 
 def measure(total: np.ndarray) -> dict[str, float]:
-    """Height, place and width of the highest point within REACH of the expected place."""
+    """Height, place and width of the highest point within REACH of the expected place.  whole is 1 when that point
+    lies inside the reach and the width inside its range, so that a slope of a source beside it does not count."""
     value = total[0] / np.sqrt(ps.kappa() * total[1])
     controls = value[len(GRID) :]
     z = (value[: len(GRID)] - controls.mean()) / controls.std(ddof=1)
@@ -189,7 +202,11 @@ def measure(total: np.ndarray) -> dict[str, float]:
     gains = (models * z[near]).sum(1) / (models**2).sum(1)
     fitted = int(np.argmin(((z[near] - gains[:, None] * models) ** 2).mean(1)))
     x, y = GRID[best]
-    return {"height": float(z[best]), "width": float(WIDTHS[fitted]), "gx": float(x), "gy": float(y)}
+    whole = max(abs(x), abs(y)) < REACH and 0 < fitted < len(WIDTHS) - 1
+    found = {"height": float(z[best]), "width": float(WIDTHS[fitted]), "gx": float(x), "gy": float(y)}
+    if not np.isfinite(list(found.values())).all():
+        raise ValueError("a stack is not finite")
+    return {**found, "whole": float(whole)}
 
 
 @dataclass
@@ -205,7 +222,7 @@ class Reader:
         cube, track, light = cut(self.strip, body, move or (0, 0))
         if move is None:
             return sums(cube, self.strip.times, track)[None]
-        planted = [plant(cube, light, body.light * scale, blur) for scale, blur in KINDS]
+        planted = [plant(cube, light, body.light * scale, blur, body.core, body.share) for scale, blur in KINDS]
         return np.stack([sums(c, self.strip.times, track) for c in planted])
 
 
@@ -254,9 +271,10 @@ def planted_stacks(held: dict[str, np.ndarray], names: tuple[str, ...], light: n
 
 
 def compared(at: dict[str, float], planted: list[dict[str, float]]) -> dict[str, Any]:
-    """A measured peak beside the third of the planted ones nearest to it in height: the excess of its width, and the
-    95 percent interval of a fixed excess."""
-    near = sorted(planted, key=lambda p: abs(p["height"] - at["height"]))[: len(planted) // 3]
+    """A measured peak beside the quarter of the whole planted ones nearest to it in height: the excess of its width,
+    and the 95 percent interval of a fixed excess."""
+    held = [p for p in planted if p["whole"]]
+    near = sorted(held, key=lambda p: abs(p["height"] - at["height"]))[: len(held) // 4]
     width = np.array([p["width"] for p in near])
     low, high = np.percentile(width, (2.5, 97.5))
     return {
@@ -288,9 +306,10 @@ def break_even() -> float:
     raise ValueError("the joint score stays below the map rule")
 
 
-def verdict_of(height: float, interval: list[float], limit: float) -> str:
-    if height < LEAST_HEIGHT:
-        return "too faint"
+def verdict_of(at: dict[str, Any], limit: float) -> str:
+    interval = at["excess_interval"]
+    if not (at["height"] >= LEAST_HEIGHT and at["whole"]):
+        return "no reading"
     if interval[0] > limit:
         return "reverses"
     if interval[1] < limit:
@@ -305,12 +324,14 @@ def lights(names: tuple[str, ...]) -> np.ndarray:
 
 def verdict_record() -> dict[str, Any]:
     held, light, limit = load_sums(*BODIES), lights(ORDER), break_even()
-    scales = range(3)
-    every = [p for kind in scales for p in planted_stacks(held, ORDER, light, kind)]
+    for band, names in BODIES.items():
+        if (OUT / f"opened-{band}").read_text() != ";".join(names) + "\n":
+            raise ValueError(f"band {band} was opened for other bodies")
+    every = [p for kind in SCALES for p in planted_stacks(held, ORDER, light, kind)]
     whole = compared(measure(stack(np.stack([held[f"body/{n}"] for n in ORDER]), light)), every)
     alone = {}
     for name in ORDER:
-        planted = [measure(held[f"planted/{name}"][k, kind]) for k in range(PLACES) for kind in scales]
+        planted = [measure(held[f"planted/{name}"][k, kind]) for k in range(PLACES) for kind in SCALES]
         alone[name] = compared(measure(held[f"body/{name}"]), planted)
     ends = {"excess": whole["excess"], "low": whole["excess_interval"][0], "high": whole["excess_interval"][1]}
     return {
@@ -318,7 +339,7 @@ def verdict_record() -> dict[str, Any]:
         "alone": alone,
         "break_even_px": limit,
         "false_passes": {k: false_passes(v) for k, v in ends.items()},
-        "verdict": verdict_of(whole["height"], whole["excess_interval"], limit),
+        "verdict": verdict_of(whole, limit),
     }
 
 
@@ -328,18 +349,18 @@ def rehearsal_record() -> dict[str, Any]:
     held, light, limit = load_sums("old"), lights(ORDER), break_even()
     by_kind = [planted_stacks(held, ORDER, light, kind) for kind in range(len(KINDS))]
     record: dict[str, Any] = {"break_even_px": limit}
-    for kind, name in ((1, "as_planted"), (3, "blurred_0.5_px")):
+    for kind, name in ((EXPECTED, "as_planted"), (BLURRED, "blurred_0.5_px")):
         found = []
         for k in range(PLACES):
             others = [
                 by_kind[scale][r * PLACES + j]
-                for scale in range(3)
+                for scale in SCALES
                 for r in range(ROUNDS)
                 for j in range(PLACES)
                 if all((j + r * b) % PLACES != k for b in range(len(ORDER)))
             ]
             found.append(compared(by_kind[kind][k], others))
-        calls = [verdict_of(f["height"], f["excess_interval"], limit) for f in found]
+        calls = [verdict_of(f, limit) for f in found]
         record[name] = {
             "height": [float(np.percentile([f["height"] for f in found], q)) for q in (2.5, 50, 97.5)],
             "excess": [float(np.percentile([f["excess"] for f in found], q)) for q in (2.5, 50, 97.5)],
@@ -350,11 +371,17 @@ def rehearsal_record() -> dict[str, Any]:
         }
     record["alone"] = {}
     for name in ORDER:
-        planted = [measure(held[f"planted/{name}"][k, 1]) for k in range(PLACES)]
+        planted = [measure(held[f"planted/{name}"][k, EXPECTED]) for k in range(PLACES)]
+        judged = []
+        for k in range(PLACES):
+            others = [measure(held[f"planted/{name}"][j, kind]) for j in range(PLACES) if j != k for kind in SCALES]
+            judged.append(compared(planted[k], others))
         height, width = (np.array([p[key] for p in planted]) for key in ("height", "width"))
         record["alone"][name] = {
             "light": float(lights((name,))[0]),
-            "height": [float(v) for v in np.percentile(height, (16, 50, 84))],
+            "height": [float(v) for v in np.percentile(height, (2.5, 16, 50, 84, 97.5))],
+            "excess": [float(np.percentile([j["excess"] for j in judged], q)) for q in (2.5, 50, 97.5)],
+            "covers_zero": sum(j["excess_interval"][0] <= 0 <= j["excess_interval"][1] for j in judged),
             "width": float(np.median(width)),
             "width_sd": float(width.std(ddof=1)),
         }
@@ -373,14 +400,102 @@ def target_gate(calib: Path, strip: Strip) -> dict[str, float]:
     return {"path_apart_px": float(np.abs(apart).max()), "zmax": found["zmax"], "bins": found["bins"]}
 
 
+def refuse_once_open(what: str) -> None:
+    if any((OUT / f"opened-{band}").exists() for band in BODIES):
+        raise SystemExit(f"a new band is open; {what} stay as they are")
+
+
+def save_sums(path: Path, held: dict[str, np.ndarray]) -> None:
+    """The archive under a name of its own first, so that a run cut short leaves none under the final name."""
+    part = path.with_name(f"part-{path.name}")
+    np.savez_compressed(part, allow_pickle=False, **held)
+    part.rename(path)
+
+
+def near_stars(rows: list[dict[str, float]]) -> dict[str, Any]:
+    """The median core and share of light of the stars near each body, and of those of each part of the detector."""
+
+    def middle(keep: np.ndarray) -> dict[str, float]:
+        return {"stars": int(keep.sum()), "core": float(np.median(core[keep])), "share": float(np.median(share[keep]))}
+
+    column, row, core, share = (np.array([r[k] for r in rows]) for k in ("column", "row", "core", "share"))
+    near = {}
+    for name, body in bodies().items():
+        if name in (*ORDER, TARGET):
+            x, y = body.at(np.arange(*hw.TIMES, 0.125)).mean(0)
+            near[name] = middle(np.hypot(column - x, row - y) < NEAR_STARS)
+    parts = {
+        f"rows {a + 1} to {a + 512}, columns {45 + 512 * k} to {556 + 512 * k}": middle(
+            (row > a) & (row <= a + 512) & (column >= 45 + 512 * k) & (column < 557 + 512 * k)
+        )
+        for a in range(0, 2048, 512)
+        for k in range(4)
+    }
+    return {"near": near, "parts": parts}
+
+
+def stars_cmd(strips: dict[str, Path]) -> None:
+    """One Gaussian fitted to every isolated, unsaturated star of the median image of each strip (the choice of
+    po175_peak_shape.star_blur).  Pixels in the box of a body of the stack are blanked first."""
+    from scipy.optimize import least_squares
+
+    refuse_once_open("the stars")
+    known, paths = bodies(), []
+    for name in ORDER:
+        path = known[name].at(np.arange(*hw.TIMES, 0.125))
+        paths.append((np.floor(path.min(0)) - MARGIN - 6, np.ceil(path.max(0)) + MARGIN + 6))
+    y, x = np.mgrid[-3:4, -3:4]
+    rows = []
+    for band, directory in strips.items():
+        hw.gate_strip(directory, band)
+        strip = load_strip(directory)
+        data = np.load(directory / "cube.npy", mmap_mode="r")
+        keep = np.ones(data.shape[1:], bool)
+        for low, high in paths:
+            a, b = (np.clip(v - strip.corner, 0, None).astype(int) for v in (low, high + 1))
+            keep[a[1] : b[1], a[0] : b[0]] = False
+        image = np.full(keep.shape, np.nan)
+        image[keep] = np.nanmedian(np.stack([data[b][keep] for b in strip.live[::4]]), 0)
+        for j, i in itertools.product(range(6, image.shape[0] - 6), range(6, image.shape[1] - 6)):
+            patch = image[j - 5 : j + 6, i - 5 : i + 6]
+            if not np.isfinite(patch).all() or image[j, i] != patch.max():
+                continue
+            top = image[j, i] - np.median(patch)
+            ring = patch.copy()
+            ring[2:9, 2:9] = -np.inf
+            if not shape.STAR_FLUX[0] < top < shape.STAR_FLUX[1] or ring.max() - np.median(patch) > 0.05 * top:
+                continue
+            core = image[j - 3 : j + 4, i - 3 : i + 4]
+
+            def misfit(p: np.ndarray, core: np.ndarray = core, top: float = top) -> np.ndarray:
+                model = p[4] + p[0] * np.exp(-((x - p[1]) ** 2 + (y - p[2]) ** 2) / (2 * p[3] ** 2))
+                return np.asarray((model - core).ravel() / top)
+
+            start = (np.ptp(core), 0.0, 0.0, 0.8, core.min())
+            fit = least_squares(misfit, start, x_scale=(top, 1.0, 1.0, 1.0, top)).x
+            light = (patch - np.median(np.concatenate([patch[0], patch[-1]]))).sum()
+            place = {"column": float(i + strip.corner[0]), "row": float(j + strip.corner[1])}
+            rows.append({**place, "core": abs(fit[3]), "share": fit[0] * 2 * np.pi * fit[3] ** 2 / light})
+    OUT.mkdir(parents=True, exist_ok=True)
+    ps.write_table(OUT / "stars.tsv", tuple(rows[0]), [tuple(r.values()) for r in rows])
+    ps.write_json(OUT / "stars.json", stars_record())
+    print((OUT / "stars.json").read_text())
+
+
+def stars_record() -> dict[str, Any]:
+    with (OUT / "stars.tsv").open(newline="") as handle:
+        return near_stars([{k: float(v) for k, v in r.items()} for r in csv.DictReader(handle, delimiter="\t")])
+
+
 def rehearse_cmd(directory: Path, calib: Path) -> None:
+    refuse_once_open("the rehearsal")
     hw.gate_strip(directory, "old")
     gate = target_gate(calib, load_strip(directory))
     held = read_strip(directory, ORDER, with_bodies=False)
     strip, known = load_strip(directory), bodies()
     held[f"body/{TARGET}"] = Reader(strip, known)((TARGET, None))[0].astype(np.float32)
     OUT.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(OUT / "sums-old.npz", allow_pickle=False, **held)
+    save_sums(OUT / "sums-old.npz", held)
     ps.write_json(OUT / "gate.json", gate)
     ps.write_json(OUT / "rehearsal.json", rehearsal_record())
     print((OUT / "rehearsal.json").read_text())
@@ -395,12 +510,12 @@ def read_cmd(directory: Path, band: str) -> None:
     hw.gate_strip(directory, band)
     with (OUT / f"opened-{band}").open("x") as mark:
         mark.write(";".join(BODIES[band]) + "\n")
-    np.savez_compressed(target, allow_pickle=False, **read_strip(directory, BODIES[band], with_bodies=True))
+    save_sums(target, read_strip(directory, BODIES[band], with_bodies=True))
 
 
 def check_cmd() -> None:
-    for name, record in (("rehearsal", rehearsal_record), ("verdict", verdict_record)):
-        if (OUT / f"{name}.json").exists():
+    for name, record in (("stars", stars_record), ("rehearsal", rehearsal_record), ("verdict", verdict_record)):
+        if name != "verdict" or (OUT / "verdict.json").exists():
             stored = json.loads((OUT / f"{name}.json").read_text())
             ps.compare(json.loads(json.dumps(record())), stored, name, ps.TABLE_TOLERANCE)
             print("check passed:", name)
@@ -408,12 +523,16 @@ def check_cmd() -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("rehearse", "read", "judge", "check"))
+    parser.add_argument("command", choices=("stars", "rehearse", "read", "judge", "check"))
     parser.add_argument("--strip", type=Path)
+    parser.add_argument("--low", type=Path)
+    parser.add_argument("--high", type=Path)
     parser.add_argument("--calib", type=Path)
     parser.add_argument("--band", choices=tuple(BODIES))
     args = parser.parse_args(argv)
-    if args.command == "rehearse":
+    if args.command == "stars":
+        stars_cmd({"low": args.low, "high": args.high, "old": args.strip})
+    elif args.command == "rehearse":
         rehearse_cmd(args.strip, args.calib)
     elif args.command == "read":
         read_cmd(args.strip, args.band)

@@ -60,6 +60,19 @@ class BodyTest(unittest.TestCase):
                     box = path.min(0) - bw.MARGIN, path.max(0) + bw.MARGIN
                     self.assertFalse(any(((p > box[0] + 1) & (p < box[1] - 1)).all(1).any() for p in paths))
 
+    def test_the_box_of_every_body_lies_on_its_strip(self) -> None:
+        known = bw.bodies()
+        for band, names in bw.BODIES.items():
+            first, last = hw.BANDS[band]
+            strip = strip_of(last - first + 1, first)
+            blank = np.zeros((len(strip.times), last - first + 1, 2048), np.float32)
+            with mock.patch.object(np, "load", return_value=blank):
+                for name in names:
+                    cube, track, light = bw.cut(strip, known[name], (0, 0))
+                    self.assertTrue((track >= np.array(bw.MARGIN)).all())
+                    self.assertTrue((track <= np.array(cube.shape[2:0:-1]) - 1 - bw.MARGIN).all())
+                    self.assertLess(np.abs(light.mean(1) - track).max(), 0.1)
+
 
 class ReadingTest(unittest.TestCase):
     def test_measure_returns_the_width_and_the_place(self) -> None:
@@ -74,6 +87,14 @@ class ReadingTest(unittest.TestCase):
         found = bw.measure(both)
         self.assertLessEqual(max(abs(found["gx"]), abs(found["gy"])), bw.REACH)
 
+    def test_the_slope_of_a_source_beside_the_place_is_no_reading(self) -> None:
+        beside = bw.measure(gaussian_sums(1.0, 20.0, (2.25, 0.0)))
+        self.assertGreater(beside["height"], bw.LEAST_HEIGHT)
+        self.assertEqual(beside["whole"], 0.0)
+        self.assertEqual(bw.measure(gaussian_sums(0.4, 9.0))["whole"], 0.0)
+        with self.assertRaises(ValueError):
+            bw.measure(gaussian_sums(1.0, np.nan))
+
     def test_a_stack_weighs_by_light(self) -> None:
         one, other = gaussian_sums(0.8, 5.0), gaussian_sums(1.6, 5.0)
         alone = bw.measure(bw.stack(np.stack([one, other]), np.array([1.0, 0.0])))
@@ -84,9 +105,9 @@ class ReadingTest(unittest.TestCase):
 
     def test_a_planted_star_holds_its_light_and_smears_along_its_motion(self) -> None:
         light = np.zeros((1, bw.PARTS, 2)) + 20.0
-        still = bw.plant(np.zeros((1, 41, 41)), light, 2.0, 0.0)[0]
+        still = bw.plant(np.zeros((1, 41, 41)), light, 2.0, 0.0, 0.71, 0.74)[0]
         light[0, :, 0] += np.linspace(-1.5, 1.5, bw.PARTS)
-        moving = bw.plant(np.zeros((1, 41, 41)), light, 2.0, 0.0)[0]
+        moving = bw.plant(np.zeros((1, 41, 41)), light, 2.0, 0.0, 0.71, 0.74)[0]
         self.assertAlmostEqual(still.sum(), 2.0, delta=0.05)
         self.assertAlmostEqual(moving.sum(), 2.0, delta=0.05)
         x = np.arange(41) - 20.0
@@ -96,16 +117,24 @@ class ReadingTest(unittest.TestCase):
 
 class VerdictTest(unittest.TestCase):
     def test_the_four_verdicts(self) -> None:
-        self.assertEqual(bw.verdict_of(3.9, [0.2, 0.4], 0.085), "too faint")
-        self.assertEqual(bw.verdict_of(6.0, [0.09, 0.4], 0.085), "reverses")
-        self.assertEqual(bw.verdict_of(6.0, [-0.2, 0.08], 0.085), "stands")
-        self.assertEqual(bw.verdict_of(6.0, [-0.1, 0.1], 0.085), "undecided")
+        def call(height: float, whole: float, *interval: float) -> str:
+            return bw.verdict_of({"height": height, "whole": whole, "excess_interval": list(interval)}, 0.085)
+
+        self.assertEqual(call(3.9, 1.0, 0.2, 0.4), "no reading")
+        self.assertEqual(call(6.0, 0.0, 0.2, 0.4), "no reading")
+        self.assertEqual(call(float("nan"), 1.0, 0.2, 0.4), "no reading")
+        self.assertEqual(call(6.0, 1.0, 0.09, 0.4), "reverses")
+        self.assertEqual(call(6.0, 1.0, -0.2, 0.08), "stands")
+        self.assertEqual(call(6.0, 1.0, -0.1, 0.1), "undecided")
 
     def test_the_excess_is_read_beside_planted_stars_of_like_height(self) -> None:
         rng = np.random.default_rng(VALUES[2])
-        near = [{"height": 6 + 0.1 * v, "width": 0.9 + 0.05 * w} for v, w in rng.standard_normal((300, 2))]
-        far = [{"height": 12.0, "width": 2.0} for _ in range(600)]
-        found = bw.compared({"height": 6.0, "width": 1.2}, near + far)
+        near = [
+            {"height": 6 + 0.1 * v, "width": 0.9 + 0.05 * w, "whole": 1.0} for v, w in rng.standard_normal((300, 2))
+        ]
+        far = [{"height": 12.0, "width": 2.0, "whole": 1.0} for _ in range(900)]
+        slopes = [{"height": 6.0, "width": 3.0, "whole": 0.0} for _ in range(300)]
+        found = bw.compared({"height": 6.0, "width": 1.2, "whole": 1.0}, near + far + slopes)
         self.assertAlmostEqual(found["excess"], 0.3, delta=0.02)
         self.assertTrue(found["excess_interval"][0] < 0.3 < found["excess_interval"][1])
         self.assertAlmostEqual(found["excess_interval"][1] - found["excess_interval"][0], 0.196, delta=0.05)
@@ -119,6 +148,14 @@ class VerdictTest(unittest.TestCase):
 
 
 class GuardTest(unittest.TestCase):
+    def test_nothing_fixed_before_changes_once_a_band_is_open(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(bw, "OUT", Path(name)):
+            (Path(name) / "opened-high").write_text("x")
+            with self.assertRaises(SystemExit):
+                bw.rehearse_cmd(Path(name), Path(name))
+            with self.assertRaises(SystemExit):
+                bw.stars_cmd({})
+
     def test_a_band_is_marked_before_its_pixels_and_read_once(self) -> None:
         with tempfile.TemporaryDirectory() as name, mock.patch.object(bw, "OUT", Path(name)):
             out = Path(name)
