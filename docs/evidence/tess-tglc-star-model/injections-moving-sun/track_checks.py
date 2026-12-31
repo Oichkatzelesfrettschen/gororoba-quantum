@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 import nbody_injections as nb
 import numpy as np
@@ -23,6 +24,21 @@ LIGHT_AU_PER_DAY = 173.1446326846693
 
 def largest(d: np.ndarray) -> float:
     return float(np.linalg.norm(d, axis=-1).max())
+
+
+def resting(item: tuple[Any, Any, float, np.ndarray, np.ndarray]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Pixels of an orbit about the resting Sun, their change by light time, and the mean change in sector 19."""
+    import blind_s19_cross_data as cd
+
+    sky, first, t0, r0, v0 = item
+    pixels, change = [], []
+    for s in (sky, first):
+        path = cd.kepler(r0[None], v0[None], s.times - t0)[0]
+        delay = np.linalg.norm(path - s.tess, axis=1) / LIGHT_AU_PER_DAY
+        late = cd.kepler(r0[None], v0[None], s.times - t0 - delay)[0]
+        pixels.append(nb.project(s, path))
+        change.append(nb.project(s, late) - pixels[-1])
+    return pixels[0], change[0], change[1].mean(axis=0)
 
 
 def main() -> None:
@@ -46,19 +62,12 @@ def main() -> None:
         r0, v0 = frame.states(params)
         states = list(zip(r0, v0, strict=True))
 
-        def rest(s: object, r: np.ndarray, v: np.ndarray, late: bool) -> np.ndarray:
-            t = s.times - frame.t0  # type: ignore[attr-defined]
-            path = cd.kepler(r[None], v[None], t)[0]
-            if late:
-                delay = np.linalg.norm(path - s.tess, axis=1) / LIGHT_AU_PER_DAY  # type: ignore[attr-defined]
-                path = cd.kepler(r[None], v[None], t - delay)[0]
-            return nb.project(s, path)
-
-        still = np.stack([rest(sky, r, v, False) for r, v in states])
-        light = np.stack([rest(sky, r, v, True) for r, v in states]) - still
-        light19 = np.stack([(rest(first, r, v, True) - rest(first, r, v, False)).mean(axis=0) for r, v in states])
-        items = [(a.kernel, frame.t0, sky.times, r, v) for r, v in states]
-        paths = parallel.ordered_map(nb.path_about_sun, items, min_items=2)
+        items = [(sky, first, frame.t0, r, v) for r, v in states]
+        still, light, light19 = (
+            np.stack(x) for x in zip(*parallel.ordered_map(resting, items, min_items=2), strict=True)
+        )
+        orbits = [(a.kernel, frame.t0, sky.times, r, v) for r, v in states]
+        paths = parallel.ordered_map(nb.path_about_sun, orbits, min_items=2)
         moved = np.stack([nb.project(sky, p) for p in paths])
         suns = nb.pm.n_body(bodies, r0[0], v0[0], sky.times)[1] - bodies.at("sun", sky.times)[0]
         other = np.stack([nb.project(sky, p + suns) for p in paths])
