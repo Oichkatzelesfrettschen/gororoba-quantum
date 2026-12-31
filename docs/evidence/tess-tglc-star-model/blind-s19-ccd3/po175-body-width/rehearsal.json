@@ -133,6 +133,7 @@
  },
  "limit_px": 0.075,
  "target_whole_track": {
+  "control_mean": 0.25763052554311267,
   "gx": -0.75,
   "gy": 1.0,
   "height": 2.3103277545181857,

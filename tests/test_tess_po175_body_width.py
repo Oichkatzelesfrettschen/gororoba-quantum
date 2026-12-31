@@ -1,13 +1,16 @@
 """The width of known bodies: their places, their planted stars, the stack and the verdict."""
 
 import json
+import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs" / "evidence" / "tess-tglc-star-model"))
@@ -168,7 +171,8 @@ class GuardTest(unittest.TestCase):
                 seen.append((out / "opened-low").exists())
                 return {"x": np.zeros(1)}
 
-            with mock.patch.object(hw, "gate_strip"), mock.patch.object(bw, "read_strip", fake):
+            gates = mock.patch.object(hw, "gate_strip"), mock.patch.object(bw, "plan_of")
+            with gates[0], gates[1], mock.patch.object(bw, "read_strip", fake):
                 bw.read_cmd(out, "low")
                 self.assertEqual(seen, [True])
                 with self.assertRaises(SystemExit):
@@ -177,6 +181,107 @@ class GuardTest(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     bw.read_cmd(out, "low")
             self.assertEqual(seen, [True])
+
+    def test_a_missing_star_stops_the_read_before_the_mark(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(bw, "OUT", Path(name)):
+            (Path(name) / "rehearsal.json").write_text("{}")
+            strip = strip_of(1469, 1)
+            with mock.patch.object(hw, "gate_strip"), mock.patch.object(bw, "load_strip", return_value=strip):
+                with self.assertRaises(SystemExit):
+                    bw.read_cmd(Path(name), "low")
+            self.assertFalse((Path(name) / "opened-low").exists())
+
+
+def serial(call: Any, items: Any, **_: Any) -> list[Any]:
+    return [call(item) for item in items]
+
+
+class WholeRunTest(unittest.TestCase):
+    """read and judge from the first step to the verdict, on planted stars of the old band in place of the bodies."""
+
+    def run_all(self, out: Path, broken: tuple[str, ...] = ()) -> dict[str, Any]:
+        import parallel
+
+        for name in ("stars.json", "rehearsal.json"):
+            shutil.copy(bw.OUT / name, out / name)
+        held = bw.load_sums("old")
+        calls: list[str] = []
+
+        def fake_sums(cube: np.ndarray, times: np.ndarray, track: np.ndarray) -> np.ndarray:
+            # Each item reads one body: its planted stars place by place, then, at the end of a band, the bodies.
+            name, place, kind = queue.pop(0)
+            calls.append(name)
+            if place is None:
+                if name in broken:
+                    raise ValueError("a map keeps under half of its bins")
+                return np.asarray(held[f"planted/{name}"][7, bw.EXPECTED])
+            return np.asarray(held[f"planted/{name}"][place, kind])
+
+        with mock.patch.object(bw, "OUT", out), mock.patch.object(hw, "gate_strip"):
+            for band, names in bw.BODIES.items():
+                first, last = hw.BANDS[band]
+                strip = strip_of(last - first + 1, first)
+                blank = np.broadcast_to(np.float32(0), (len(strip.times), last - first + 1, 2048))
+                queue: list[tuple[str, int | None, int]] = [
+                    (n, k, kind) for n in names for k in range(bw.PLACES) for kind in range(len(bw.KINDS))
+                ]
+                queue += [(n, None, 0) for n in names]
+                load, patches = np.load, {"load_strip": strip, "sums": fake_sums}
+
+                def fake_load(path: Path, *args: Any, blank: np.ndarray = blank, load: Any = load, **more: Any) -> Any:
+                    return blank if Path(path).name == "cube.npy" else load(path, *args, **more)
+
+                with (
+                    mock.patch.object(bw, "load_strip", return_value=patches["load_strip"]),
+                    mock.patch.object(bw, "sums", fake_sums),
+                    mock.patch.object(bw, "plant", side_effect=lambda cube, *_: cube),
+                    mock.patch.object(np, "load", fake_load),
+                    mock.patch.object(parallel, "ordered_map", serial),
+                ):
+                    bw.main(["read", "--strip", str(out), "--band", band])
+                self.assertEqual(queue, [])
+            bw.main(["judge"])
+            stored: dict[str, Any] = json.loads((out / "verdict.json").read_text())
+            bw.ps.compare(json.loads(json.dumps(bw.verdict_record())), stored, "verdict", bw.ps.TABLE_TOLERANCE)
+            with self.assertRaises(SystemExit):
+                bw.main(["judge"])
+        return stored
+
+    def quick(self, broken: tuple[str, ...] = ()) -> dict[str, Any]:
+        """The run with two rounds of stacks and without the retained maps."""
+        counts = mock.patch.object(bw, "false_passes", return_value={})
+        limit = mock.patch.object(bw, "break_even", return_value=0.085)
+        with counts, limit, mock.patch.object(bw, "ROUNDS", 2), tempfile.TemporaryDirectory() as name:
+            return self.run_all(Path(name), broken)
+
+    @pytest.mark.audit
+    def test_the_whole_run_counts_the_false_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            found = self.run_all(Path(name))
+        self.assertEqual(set(found["false_passes"]), {"excess", "low", "high"})
+        self.assertEqual({v["map_rule"] for v in found["false_passes"].values()}, {224})
+        self.assertEqual(found["limit_px"], 0.075)
+
+    def test_planted_stars_in_place_of_the_bodies_give_their_own_verdict(self) -> None:
+        found = self.quick()
+        self.assertEqual(found["bodies"], list(bw.ORDER))
+        self.assertEqual(set(found["alone"]), set(bw.ORDER))
+        held, light = bw.load_sums("old"), bw.lights(bw.ORDER)
+        parts = np.stack([held[f"planted/{n}"][7, bw.EXPECTED] for n in bw.ORDER])
+        self.assertAlmostEqual(found["stack"]["width"], bw.measure(bw.stack(parts, light))["width"], places=6)
+        self.assertIn(found["verdict"], ("undecided", "stands"))
+
+    def test_a_body_without_a_reading_leaves_the_stack_and_none_at_all_gives_no_reading(self) -> None:
+        found = self.quick(("(2023 XA13)",))
+        self.assertEqual(found["bodies"], list(bw.BODIES["low"]))
+        found = self.quick(bw.ORDER)
+        self.assertEqual((found["bodies"], found["verdict"]), ([], "no reading"))
+
+    def test_a_planted_place_without_a_reading_is_dropped(self) -> None:
+        held = bw.load_sums("old")
+        held[f"planted/{bw.ORDER[0]}"][3] = np.nan
+        stacks = bw.planted_stacks(held, bw.ORDER, bw.lights(bw.ORDER), bw.EXPECTED)
+        self.assertEqual(sum(s["whole"] == 0 for s in stacks), bw.ROUNDS)
 
 
 if __name__ == "__main__":

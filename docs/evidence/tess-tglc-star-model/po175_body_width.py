@@ -151,17 +151,23 @@ def places(strip: Strip, body: Body, known: list[np.ndarray], count: int) -> lis
     return found[:count]
 
 
-def cut(strip: Strip, body: Body, move: tuple[int, int]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The box around the moved path, the track in it at the nominal times, and that of the light by parts of a bin."""
+def box_of(strip: Strip, body: Body, move: tuple[int, int]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The first and the end pixel of the box around the moved path, the track in it at the nominal times, and that of
+    the light by parts of a bin.  No pixel is read."""
     home = strip.corner - np.array(move)
     track, light = body.at(strip.times) - home, body.at(strip.parts) - home
     low = np.floor(track.min(0)).astype(int) - MARGIN
     high = np.ceil(track.max(0)).astype(int) + MARGIN + 1
     if (low < 0).any() or (high > strip.size).any():
-        raise ValueError("the box leaves the strip")
+        raise SystemExit(f"the box of {body.name} leaves the strip")
+    return low, high, track - low, light - low
+
+
+def cut(strip: Strip, body: Body, move: tuple[int, int]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The pixels of the box of box_of, its track and its light."""
+    low, high, track, light = box_of(strip, body, move)
     data = np.load(strip.directory / "cube.npy", mmap_mode="r")
-    cube = np.array(data[:, low[1] : high[1], low[0] : high[0]][strip.live], float)
-    return cube, track - low, light - low
+    return np.array(data[:, low[1] : high[1], low[0] : high[0]][strip.live], float), track, light
 
 
 def plant(cube: np.ndarray, light: np.ndarray, flux: float, blur: float, core: float, inner: float) -> np.ndarray:
@@ -209,12 +215,20 @@ def measure(total: np.ndarray) -> dict[str, float]:
     found = {"height": float(z[best]), "width": float(WIDTHS[fitted]), "gx": float(x), "gy": float(y)}
     if not np.isfinite(list(found.values())).all():
         raise ValueError("a stack is not finite")
-    return {**found, "whole": float(whole)}
+    return {**found, "whole": float(whole), "control_mean": float(controls.mean() / controls.std(ddof=1))}
+
+
+def measured(total: np.ndarray) -> dict[str, float]:
+    """measure, or for a place that could not be read a peak of no height that is not whole."""
+    if np.isfinite(total).all():
+        return measure(total)
+    return {"height": 0.0, "width": 0.0, "gx": 0.0, "gy": 0.0, "whole": 0.0, "control_mean": 0.0}
 
 
 @dataclass
 class Reader:
-    """The planted stars of one body at one move, by KINDS; without a move, the body itself."""
+    """The planted stars of one body at one move, by KINDS; without a move, the body itself.  A place that cannot be
+    read gives NaN."""
 
     strip: Strip
     known: dict[str, Body]
@@ -224,9 +238,13 @@ class Reader:
         body = self.known[name]
         cube, track, light = cut(self.strip, body, move or (0, 0))
         if move is None:
-            return sums(cube, self.strip.times, track)[None]
-        planted = [plant(cube, light, body.light * scale, blur, body.core, body.share) for scale, blur in KINDS]
-        return np.stack([sums(c, self.strip.times, track) for c in planted])
+            cubes = [cube]
+        else:
+            cubes = [plant(cube, light, body.light * scale, blur, body.core, body.share) for scale, blur in KINDS]
+        try:
+            return np.stack([sums(c, self.strip.times, track) for c in cubes])
+        except ValueError, np.linalg.LinAlgError:
+            return np.full((len(cubes), 2, len(GRID) + len(s86.OFFSETS_86)), np.nan)
 
 
 def paths_of(known: dict[str, Body]) -> list[np.ndarray]:
@@ -234,12 +252,31 @@ def paths_of(known: dict[str, Body]) -> list[np.ndarray]:
     return [body.at(steps) for body in known.values()]
 
 
-def read_strip(directory: Path, names: tuple[str, ...], with_bodies: bool) -> dict[str, np.ndarray]:
+@dataclass
+class Plan:
+    """What a read of a strip takes, settled without a pixel."""
+
+    strip: Strip
+    known: dict[str, Body]
+    moves: dict[str, list[tuple[int, int]]]
+
+
+def plan_of(directory: Path, names: tuple[str, ...], with_bodies: bool) -> Plan:
+    strip, known = load_strip(directory), bodies()
+    moves = {name: places(strip, known[name], paths_of(known), PLACES) for name in names}
+    for name in names:
+        if not np.isfinite([known[name].core, known[name].share]).all():
+            raise SystemExit("the stars are not recorded")
+        for move in (*moves[name], *([(0, 0)] if with_bodies else [])):
+            box_of(strip, known[name], move)
+    return Plan(strip, known, moves)
+
+
+def read_strip(plan: Plan, with_bodies: bool) -> dict[str, np.ndarray]:
     """Arrays by body: its planted stars (places, kinds, 2, points), their moves, and the body's own sums."""
     import parallel
 
-    strip, known = load_strip(directory), bodies()
-    moves = {name: places(strip, known[name], paths_of(known), PLACES) for name in names}
+    strip, known, moves, names = plan.strip, plan.known, plan.moves, tuple(plan.moves)
     items: list[tuple[str, tuple[int, int] | None]] = [(n, m) for n in names for m in moves[n]]
     if with_bodies:
         items += [(n, None) for n in names]
@@ -264,12 +301,13 @@ def load_sums(*bands: str) -> dict[str, np.ndarray]:
 
 
 def planted_stacks(held: dict[str, np.ndarray], names: tuple[str, ...], light: np.ndarray, kind: int) -> list[dict]:
-    """ROUNDS * PLACES stacks of one kind: stack k of round r takes place k + r * b of body number b."""
+    """ROUNDS * PLACES stacks of one kind: stack k of round r takes place k + r * b of body number b.  A stack with a
+    place that could not be read is no whole one."""
     found = []
     for r in range(ROUNDS):
         for k in range(PLACES):
             parts = [held[f"planted/{n}"][(k + r * b) % PLACES, kind] for b, n in enumerate(names)]
-            found.append(measure(stack(np.stack(parts), light)))
+            found.append(measured(stack(np.stack(parts), light)))
     return found
 
 
@@ -326,22 +364,29 @@ def lights(names: tuple[str, ...]) -> np.ndarray:
 
 
 def verdict_record() -> dict[str, Any]:
-    held, light, limit = load_sums(*BODIES), lights(ORDER), break_even()
+    held, limit = load_sums(*BODIES), break_even()
     for band, names in BODIES.items():
         if (OUT / f"opened-{band}").read_text() != ";".join(names) + "\n":
             raise ValueError(f"band {band} was opened for other bodies")
-    every = [p for kind in SCALES for p in planted_stacks(held, ORDER, light, kind)]
-    whole = compared(measure(stack(np.stack([held[f"body/{n}"] for n in ORDER]), light)), every)
     limit = round(limit - MOTION_PART, 3)
+    # A body that could not be read leaves the stack, and its planted stars leave theirs.
+    names = tuple(n for n in ORDER if np.isfinite(held[f"body/{n}"]).all())
+    failed = {n: int((~np.isfinite(held[f"planted/{n}"])).any((1, 2, 3)).sum()) for n in ORDER}
+    record: dict[str, Any] = {"limit_px": limit, "bodies": list(names), "failed_places": failed}
+    if not names:
+        return {**record, "verdict": "no reading"}
+    light = lights(names)
+    every = [p for kind in SCALES for p in planted_stacks(held, names, light, kind)]
+    whole = compared(measure(stack(np.stack([held[f"body/{n}"] for n in names]), light)), every)
     alone = {}
-    for name in ORDER:
-        planted = [measure(held[f"planted/{name}"][k, kind]) for k in range(PLACES) for kind in SCALES]
+    for name in names:
+        planted = [measured(held[f"planted/{name}"][k, kind]) for k in range(PLACES) for kind in SCALES]
         alone[name] = compared(measure(held[f"body/{name}"]), planted)
     ends = {"excess": whole["excess"], "low": whole["excess_interval"][0], "high": whole["excess_interval"][1]}
     return {
+        **record,
         "stack": whole,
         "alone": alone,
-        "limit_px": limit,
         "false_passes": {k: false_passes(v + MOTION_PART) for k, v in ends.items()},
         "verdict": verdict_of(whole, limit),
     }
@@ -496,7 +541,7 @@ def rehearse_cmd(directory: Path, calib: Path) -> None:
     refuse_once_open("the rehearsal")
     hw.gate_strip(directory, "old")
     gate = target_gate(calib, load_strip(directory))
-    held = read_strip(directory, ORDER, with_bodies=False)
+    held = read_strip(plan_of(directory, ORDER, with_bodies=False), with_bodies=False)
     strip, known = load_strip(directory), bodies()
     held[f"body/{TARGET}"] = Reader(strip, known)((TARGET, None))[0].astype(np.float32)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -513,9 +558,10 @@ def read_cmd(directory: Path, band: str) -> None:
     if not (OUT / "rehearsal.json").exists():
         raise SystemExit("the rehearsal is not recorded")
     hw.gate_strip(directory, band)
+    plan = plan_of(directory, BODIES[band], with_bodies=True)
     with (OUT / f"opened-{band}").open("x") as mark:
         mark.write(";".join(BODIES[band]) + "\n")
-    save_sums(target, read_strip(directory, BODIES[band], with_bodies=True))
+    save_sums(target, read_strip(plan, with_bodies=True))
 
 
 def published_zmax() -> float:

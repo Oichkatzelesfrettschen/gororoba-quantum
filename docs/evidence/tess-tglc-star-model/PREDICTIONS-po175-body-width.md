@@ -36,11 +36,11 @@ The five brightest known bodies on the new rows. The light is that of the JPL ma
 - **Stack.** The filter's numerators are added with the expected light as weight, the weights with its square. A weight by the spread of each body's own controls would gain a few percent and is left out for simplicity. The stack is read as one source: the highest point within 1 px of the JPL place on either axis, over the mean and spread of the 64 stacked controls. A highest point on the border of that square is the slope of something beside it and gives no reading.
 - **Width.** The sigma of the best round Gaussian within 1.75 px of that point, as in the joint score, in steps of 0.01 px.
 - **Planted stars.** Each body has 36 places in its own band, the nearest on a lattice of 150 by 40 px whose boxes no known body enters. A star of the body's light is planted on the moved path, at 0.5, 0.7, 1.0, 1.4 and 2.0 times that light, and spread over six times of the frames of each bin. Stacks of them are formed as the stack of bodies is, 360 for each light.
-- **Excess.** The width of the stack less the median width of the quarter of the 1,800 planted stacks nearest to it in height. Its 95 percent interval takes the 2.5 and 97.5 percent points of those widths. The stacks share their 36 places, and boxes of neighboring places overlap, so the interval is approximate.
+- **Excess.** The width of the stack less the median width of the quarter of the 1,800 planted stacks nearest to it in height. Its 95 percent interval takes the 2.5 and 97.5 percent points of those widths. The stacks share their 36 places, and boxes of neighboring places overlap, so the interval is approximate. Since the planted stacks are of like height, the excess is one at fixed height, as the break-even is.
 
 | Verdict | When |
 |---|---|
-| no reading | the stack is lower than 4.0, or its highest point lies on the border, or its width at an end of its range |
+| no reading | no body can be read, or the stack is lower than 4.0, or its highest point lies on the border, or its width at an end of its range |
 | reverses | the whole interval lies above 0.075 px: with sources this wide the joint score passes more empty maps than the map rule |
 | stands | the whole interval lies below 0.075 px |
 | undecided | otherwise |
@@ -59,7 +59,7 @@ The old band, rows 1470 to 1717, the stars of all three bands, and tables alread
 | verdicts, percent: stands, undecided, reverses, no reading | 19, 81, 0, 0 | 2, 94, 4, 1 |
 
 - The interval holds zero in 94 percent of the stacks as planted. For a body alone it does so in 26 to 32 of 36, so those intervals are too narrow and stay descriptive.
-- A first rehearsal planted the 0.71 px star for every body, at 24 places and three lights. It gave the same picture (excess -0.13 to 0.14; its record is in the history of this file's branch). Its review led to the local stars, the border rule and the wider range of light.
+- A first rehearsal planted the 0.71 px star for every body, at 24 places and three lights. It gave the same picture (excess -0.13 to 0.14; its record is rehearsal.json at commit a03fe730f). Its review led to the local stars, the border rule and the wider range of light.
 - **2018 PO175 is a weaker standard than it seemed.** Its height of 3.49 and width of 1.05 px in sector 86 belong to a point 1.5 px off its path, on the 111 bins that the retained box holds; the gate repeats that height. On its whole path the highest point within 1 px reaches 2.3, lies on the border and is no reading. Its width says little about real bodies, and it is left out of the test.
 
 ## Predictions
@@ -87,6 +87,8 @@ B-1 and B-2 are the middle 95 percent of the 360 planted stacks, B-4 and B-5 tho
 - The places near the five bodies have been left out of every earlier read of these rows. The places of the planted stars were read before and serve only as background here.
 - `read` checks the header facts of the strip, marks the band as opened, then reads it, and writes its table once. A run that ends between the mark and the table has shown nothing; its mark is moved to the trash by hand, and the results page says so.
 - The bodies, light, paths, kinds of planted stars, limits and verdicts are constants of the script. The judgment takes no choice.
+- A body whose map keeps under half of its bins, or whose filter fails, leaves the stack, and its planted stars leave theirs. A planted place that fails is dropped with every stack that holds it. The verdict names the bodies it rests on and counts the lost places. The places, the boxes and the stars are settled before the mark.
+- The first, exploratory run of the star fits loaded the two new strips whole, the boxes of the bodies with them, and blanked those boxes after the median over time. It printed star fits alone, and no value from the boxes was looked at. The command `stars` leaves those pixels out from the start.
 
 ## Commands
 
