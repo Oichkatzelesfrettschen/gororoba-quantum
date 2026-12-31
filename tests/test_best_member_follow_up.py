@@ -1,0 +1,36 @@
+"""The overlap rule of the best-member follow-up against a count place by place."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model/injections-moving-sun"
+sys.path.insert(0, str(HERE))
+
+import best_member_follow_up as bm  # noqa: E402
+
+
+def line(start: tuple[int, int], step: tuple[float, float], bins: int = 12) -> np.ndarray:
+    return np.rint(np.array(start) + np.arange(bins)[:, None] * np.array(step)).astype(np.int64)
+
+
+def test_shared_bins_counts_each_place() -> None:
+    tracks = np.array([line((10, 10), (1, 0)), line((12, 9), (1, 0.5)), line((3, 20), (0, -1))])
+    best, reach = tracks[1], 9
+    got = bm.shared_bins(tracks, best, reach)
+    want = np.zeros_like(got)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            near = np.abs(tracks + [dx, dy] - best).max(axis=2) <= bm.NEAR_PX
+            want[reach + dy, reach + dx] = near.sum(axis=1).max()
+    inner = slice(bm.NEAR_PX, -bm.NEAR_PX)
+    np.testing.assert_array_equal(got[inner, inner], want[inner, inner])
+
+
+def test_a_group_moved_along_itself_still_meets_the_body() -> None:
+    """Members side by side: moved by their spacing, the group puts a neighbor on the body, far outside a circle."""
+    tracks = np.array([line((x, 0), (1, 1)) for x in range(0, 60, 5)])
+    shared = bm.shared_bins(tracks, tracks[0], 40)
+    if shared[40, 40 - 30] != 12 or shared[40 + 20, 40 + 20 - 1] >= 12:
+        raise AssertionError((shared[40, 10], shared[60, 59]))
