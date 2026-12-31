@@ -110,6 +110,7 @@ class VerdictTest(unittest.TestCase):
             hw.mn.write_rows(out / "read-old.tsv.gz", old or rows)
             hw.mn.write_rows(out / "read-low.tsv.gz", rows)
             listed = sorted({(int(r["cx"]), int(r["cy"])) for r in rows})
+            (out / "opened-low").write_text(hw.digest(listed))
             places = mock.patch.object(hw, "load_places", return_value=listed)
             with mock.patch.object(hw, "OUT", out), mock.patch.object(hw, "RESAMPLES", 200), places:
                 ps.write_json(out / "score.json", hw.fit_record())
@@ -185,13 +186,30 @@ class GuardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name, mock.patch.object(hw, "OUT", Path(name)):
             (Path(name) / "score.json").write_text("{}")
             (Path(name) / "opened-low").write_text("")
-            with self.assertRaisesRegex(SystemExit, "the score stays"):
-                hw.main(["fit"])
+            for command in ("fit", "places"):
+                with self.assertRaisesRegex(SystemExit, "stay as they are"):
+                    hw.main([command])
             quiet = [mock.patch.object(hw, "gate_strip"), mock.patch.object(hw.s86, "load_strip")]
             quiet += [mock.patch.object(hw.s86, "load_box", return_value=(None, None, None))]
             with quiet[0], quiet[1], quiet[2], mock.patch.object(hw, "load_places", return_value=[(0, 0)]):
                 with self.assertRaises(FileExistsError):
                     hw.read_cmd(Path(name), Path(name), "low")
+
+    def test_a_list_changed_after_the_opening_stops_the_verdict(self) -> None:
+        rows = synthetic(100, 0.2)
+        listed = sorted({(int(r["cx"]), int(r["cy"])) for r in rows})
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(hw, "OUT", Path(name)):
+            hw.mn.write_rows(Path(name) / "read-low.tsv.gz", rows)
+            (Path(name) / "opened-low").write_text(hw.digest(listed[1:]))
+            with (
+                mock.patch.object(hw, "load_places", return_value=listed),
+                self.assertRaisesRegex(ValueError, "another list"),
+            ):
+                hw.kinds(("low",))
+
+    def test_seeds_are_the_registered_ones(self) -> None:
+        draw = "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json"
+        self.assertEqual(hw.SEEDS, {"blocks": f"{draw}#5", "noise": f"{draw}#6"})
 
     def test_retained_records(self) -> None:
         hw.check_cmd()

@@ -119,7 +119,13 @@ def digest(centers: list[tuple[int, int]]) -> str:
     return hashlib.sha256(";".join(f"{x},{y}" for x, y in centers).encode()).hexdigest()
 
 
+def refuse_once_open(what: str) -> None:
+    if any((OUT / f"opened-{band}").exists() for band in NEW):
+        raise SystemExit(f"a new band is open; {what} stay as they are")
+
+
 def places_cmd(calib: Path) -> None:
+    refuse_once_open("the places")
     box, _, _ = s86.load_box(calib)
     paths = body_paths()
     record, rows = {}, []
@@ -352,6 +358,8 @@ def kinds(bands: tuple[str, ...]) -> dict[str, list[dict[str, Any]]]:
         places = {(r["cx"], r["cy"]) for r in held}
         if places != set(load_places(band)) or len(held) != 3 * len(places):
             raise ValueError(f"the table of band {band} holds other places than its list")
+        if band in NEW and (OUT / f"opened-{band}").read_text().strip() != digest(load_places(band)):
+            raise ValueError(f"band {band} was opened with another list of places")
         failed = {(r["cx"], r["cy"]) for r in held if r["failed"]}
         rows += [{**r, "failed": float((r["cx"], r["cy"]) in failed)} for r in held]
     return {
@@ -660,8 +668,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "noise":
         noise_cmd(args.calib)
     elif args.command == "fit":
-        if any((OUT / f"opened-{band}").exists() for band in NEW):
-            raise SystemExit("a new band is open; the score stays")
+        refuse_once_open("the score and its cutoffs")
         ps.write_json(OUT / "score.json", fit_record())
         print((OUT / "score.json").read_text())
     elif args.command == "rehearse":
