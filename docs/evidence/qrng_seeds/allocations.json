@@ -17,6 +17,13 @@
    "index": 0
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/offset_scatter_calibration.py",
+   "name": "EXPLORE_SEED",
+   "value": 58116,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 1
+  },
+  {
    "path": "docs/evidence/spectra-record-types/record_types.py",
    "name": "ACCEPTANCE_SEED",
    "value": 47025,

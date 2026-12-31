@@ -3,7 +3,9 @@
 Scored against [PREDICTIONS-offset-tails.md](PREDICTIONS-offset-tails.md), committed with
 [offset_scatter_calibration.py](offset_scatter_calibration.py) at 10f883a10 (2026-12-31T02:23:59Z). Records:
 [offset-scatter-calibration/](offset-scatter-calibration/). Evidence class: measured on retained arrays, scored against
-a committed prediction; the calibration is synthetic.
+a committed prediction; the calibration is synthetic. Two things came after the verdicts and touch neither the rule nor
+the records of the two arrays: a correction of the true ratios in `calibrate.json`, which changed its bias and rate
+columns and left its error ratios as they were, and the exploratory record `explore.json`.
 
 ## Verdict
 
@@ -29,7 +31,7 @@ deviation than with the median distance.
 | log contrast scaled / none | 0.99 in 0.4 to 1.1: holds | 0.69 in 0.3 to 1.0: holds |
 | log contrast scaled / drop | 0.48 in 0.1 to 0.7: holds | 0.71 in 0.3 to 1.0: holds |
 | log contrast scaled / shifts | 1.08 in 0.4 to 1.2: holds | 0.72 in 0.3 to 1.0: holds |
-| jackknife error of these | 0.26, 0.15, 0.26 leave 0.08 to 0.22: **fails** | 0.18 to 0.21: holds |
+| jackknife error of these | 0.26, 0.15, 0.26, two of them above 0.08 to 0.22: **fails** | 0.18 to 0.21: holds |
 | verdict | "holds" predicted: **fails** | "holds" predicted: holds |
 
 ## Reading
@@ -39,13 +41,16 @@ deviation than with the median distance.
   5.79 to 2.15 in sector 104.
 - **The shorter tails are measured in both arrays,** in each of the two measures.
 - **The bias does not belong to the median distance.** In sector 12 the estimate is -0.27 to -0.20 with the standard
-  deviation. On the normal arrays of the three scored fields it scatters by 0.036 to 0.068 for these ratios around a
-  mean of -0.05 to -0.02. An estimate of -0.2 lies outside that. hypothesis: the scale factors of a side come from
-  the few tracks of the other side, and leaving a block out changes them more in this array. The next check
-  draws arrays with the shape of sector 12.
-- **The bias of the published ratios is what noise gives.** The three scored fields read 0.16 to 0.53 with the median
-  distance. On normal arrays that estimate scatters by 0.25 to 0.31 around a true bias of -0.05 to -0.02.
-  The nine readings share their tracks within a field, so they are not nine independent signs.
+  deviation.
+- **The bias of sector 12 comes from the scale factors (exploratory).** The factors of a side come from the tracks of the
+  other side, and leaving a block out takes 12 of those 42 tracks away. With the factors held at their full-set
+  values the estimate falls to -0.05 to -0.04. Normal arrays with the shape of sector 12 give a mean of -0.09 over the
+  three ratios with a scatter of 0.07, and none of 400 reaches the measured -0.26. So the mechanism is measured, and
+  normal noise does not explain its size.
+- **The bias of the published ratios is not explained by normal noise (exploratory).** The three scored fields read 0.16
+  to 0.53 with the median distance. On normal arrays that estimate scatters by 0.25 to 0.31 around a mean of -0.04 to
+  0.00. The mean over the three ratios of a field is reached in 11, 4 and 4 percent of the arrays (sectors 39, 66 and
+  73). Taken as independent fields that is 0.0002 jointly, for a quantity chosen after it was seen. Its cause is open.
 - **"drop" gains in sector 12 and not in sector 104** (0.51 +- 0.16 and -0.02 +- 0.03). The heavy bin of
   sector 104 sits before the gap, where "drop" does not reach.
 
@@ -53,16 +58,25 @@ deviation than with the median distance.
 
 The registered rule on 2010 WD81 sector 73 and ED138 sectors 39 and 66 read "undecided" with the median distance. Its
 jackknife error is 1.29 to 1.60 times the true standard deviation on arrays that match those fields, so its ties are
-conservative. The factors needed for a win were 1.21 in sector 73 and 1.79 in sector 66. The first lies below the
+conservative: 2 to 6 percent of the arrays leave the truth by more than two errors. With the error divided by its
+factor 9 to 12 percent do, as expected of an error from seven blocks (9 percent for Student's t with six degrees of
+freedom). The factors needed for a win were 1.21 in sector 73 and 1.79 in sector 66. The first lies below the
 measured range and the second above it, so a corrected error gives one "best" field, and the overall verdict
-stays "undecided". The registered verdict stands.
+stays "undecided". The corrected error also takes "drop" over no remedy in sector 66 across two errors (0.31 +- 0.20 to
++- 0.15), a ratio outside the rule. The registered verdict stands.
 
 ## Limits
 
 - The calibration draws normal noise with a second-order autoregression across the tracks and a first-order one across
   the bins. It matches the track correlation at lags 1 and 4 to 0.05 and takes the scatter of each bin as true. It
-  says nothing about longer tails, and it does not carry the common offset component that few bins hold.
-- The endless-track ratio takes the median depth over the scatter of the median track.
+  says nothing about longer tails.
+- The arrays differ from the measured ones in four further ways. The scatter of one side is 0.65 to 1.74 times that of
+  the other. Giving each side its own scatter moves the error over the true deviation to 1.26 to 1.67 with the median
+  distance and to 0.92 to 1.23 with the standard deviation. The other three are not modeled: at lag 4 single bins
+  correlate by -0.02 to -0.12 and their sum by up to -0.43, so tracks and bins do not separate and few bins hold a
+  common offset component; at lags 10 and 12 the measured correlation reaches 0.24 where the arrays have
+  none; and bins have medians other than zero, which may also couple the two sides.
+- The endless-track ratio takes the median depth of the 84 tracks over the scatter of the mixture of their normal laws.
 - Both arrays belong to one body, and other studies of this directory had read them. They have no four-sample rule.
 - The contrast is that of a source of the fit's own kernel at fixed pixel variance and background. It does not meet the
   star model.
@@ -75,5 +89,6 @@ cd docs/evidence/tess-tglc-star-model
 R=offset-scatter-calibration
 "$PYTHON" -B offset_scatter_calibration.py --self-test
 "$PYTHON" -B offset_scatter_calibration.py calibrate --check $R/calibrate.json
+"$PYTHON" -B offset_scatter_calibration.py explore --check $R/explore.json
 for F in ed138-12-gls ed138-104-gls; do "$PYTHON" -B offset_scatter_calibration.py heldout $F --check $R/$F.json; done
 ```
