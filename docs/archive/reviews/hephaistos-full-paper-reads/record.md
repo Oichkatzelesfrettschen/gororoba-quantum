@@ -38,3 +38,8 @@ Iceman, Iceman contributor and Mistral 5 Flash read dd03dec6c. Iceman and Mistra
 
 Conjecture left open by all three: a population of 0.55 to 0.78 per square degree about 1 mag below the limit of Assef et al. (2015) would
 account for the candidates. The page names the count that tests it.
+
+## Advisor
+
+Ruling on 22cb83c51: proceed to the hosted round. It rules from this record and not from the papers, and confirms refutation 11: a Poisson
+count reaches seven with probability 3.7e-4 at a mean of 1.28 and 4.0e-4 at 1.3.
