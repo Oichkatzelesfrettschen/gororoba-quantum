@@ -27,8 +27,10 @@ The gate:
 
   phase moves   |D| reaches LEAST somewhere: G holds turns of the waits too, and no part is named;
   nothing added |G(310)| is under COUNTS in both states;
-  back by R     the first rest from which G, summed with its signs over the states that count, stays at SHARE or more
-                of that at 310 dt.
+  uneven        no law b + g (1 - exp(-R/t)), b and g for each state and one t, meets the twelve turns: chi squared
+                above MOST_CHI2 with 7 degrees of freedom;
+  back by R     R is the first rest of the sweep that is no shorter than t80, the rest at which the fitted law
+                reaches SHARE of its value at 310 dt. t80 and its range at one standard error are reported.
 
 The question of the case is the phase at 151 and the gate at 109. The other verdicts are reported.
 
@@ -70,11 +72,13 @@ COUNTS = 0.15  # rad, 4 errors of G
 MISFIT = 0.25  # rad, 5 errors
 FRONT = 0.3  # rad, 5 errors of a difference of S
 SHARE = 0.8
+MOST_CHI2 = 26.0  # of 12 turns by 5 numbers; chance reaches it in 1 of 2,000
+TIMES = np.geomspace(0.5, 600, 400)  # dt
 INDEX = growth.INDEX
 SIM_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#980"
 TRIALS = 200
 SUBJECTS = {151: "phase", 109: "gate"}
-Turns = dict[tuple[str, int], float]
+Turns = dict[tuple[str, int], growth.Point]  # rad and its error
 
 
 def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> dict[str, Array]:
@@ -100,21 +104,46 @@ def least_kept(counts: dict[str, Array]) -> float:
 def turns_of(counts: dict[str, Array], bit: int) -> tuple[Turns, float]:
     """T by kind and rest, each by the whole turns nearest to its neighbor in the sweep, and the least length."""
     points = {
-        (kind, rest): growth.plane(counts, kind, bit, repeats, rest)[0]
+        (kind, rest): growth.plane(counts, kind, bit, repeats, rest)
         for kind, b, repeats, rest, _ in family.rows()
         if b == bit and kind not in ("start", "planted")
     }
-    least = min(map(abs, points.values()))
+    least = min(abs(p) for p, _ in points.values())
     if least < LEAST_LENGTH:
         return {}, least
     out: Turns = {}
+
+    def turn(kind: str, rest: int, near: float) -> growth.Point:
+        (full, one), (bare, two) = points[kind, rest], points[family.STILL + kind, rest]
+        return growth.angle(full, bare, near), math.hypot(one, two)
+
     near = 0.0
     for rest in family.RESTS:
-        near = out["plain", rest] = growth.angle(points["plain", rest], points[family.STILL + "plain", rest], near)
-    at = family.LONG
+        out["plain", rest] = turn("plain", rest, near)
+        near = out["plain", rest][0]
     for kind in family.PULSED:
-        out[kind, at] = growth.angle(points[kind, at], points[family.STILL + kind, at], out["plain", at])
+        out[kind, family.LONG] = turn(kind, family.LONG, near)
     return out, least
+
+
+def recovery(states: list[dict[str, Any]]) -> dict[str, float]:
+    """The rest that brings SHARE of the change of the gate at 310 dt, from one law through the turns of both states."""
+    rests = np.array(family.RESTS, dtype=float)
+    misses = np.zeros(len(TIMES))
+    for found in states:
+        turns, errors = (np.array([found["plain"][r][n] for r in family.RESTS]) for n in (0, 1))
+        for n, time in enumerate(TIMES):
+            model = np.stack([np.ones(len(rests)), 1 - np.exp(-rests / time)], axis=1) / errors[:, None]
+            best, *_ = np.linalg.lstsq(model, turns / errors, rcond=None)
+            misses[n] += float(((model @ best - turns / errors) ** 2).sum())
+    near = -TIMES * np.log(1 - SHARE * (1 - np.exp(-family.LONG / TIMES)))
+    within = near[misses <= misses.min() + 1]
+    return {
+        "t80_dt": float(near[misses.argmin()]),
+        "from_dt": float(within.min()),
+        "to_dt": float(within.max()),
+        "chi2": float(misses.min()),
+    }
 
 
 def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
@@ -123,16 +152,17 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
     if not turns:
         return None
     at = family.LONG
-    plain = turns["plain", at]
-    curve = {start: turns[kind, at] - plain for kind, start in family.FLIPS.items()}
-    early = turns["early", at] - plain
+    plain, zero = turns["plain", at][0], turns["plain", 0][0]
+    curve = {start: turns[kind, at][0] - plain for kind, start in family.FLIPS.items()}
+    early = turns["early", at][0] - plain
     tall = [(kind, rest) for kind, b, n, rest, axes in family.rows() if b == bit and n and "z" in axes]
     return {
-        "seven_in_a_row": turns["plain", 0],
+        "seven_in_a_row": zero,
+        "plain": {rest: turns["plain", rest] for rest in family.RESTS},
         "phase": curve,
         "pair_adds": early,
         "misfit": early - (curve[0] - curve[family.SX_DT]),
-        "gate": {rest: turns["plain", rest] - turns["plain", 0] for rest in family.RESTS[1:]},
+        "gate": {rest: turns["plain", rest][0] - zero for rest in family.RESTS[1:]},
         "along_z": {f"{k} {r}": growth.mean(counts, k, bit, family.MANY, r, "z")[0] for k, r in tall},
         "least_length": least,
     }
@@ -169,6 +199,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
         "assignment_moved": float(np.max(np.ptp(right, axis=0))),
         "least_kept": least_kept(counts),
+        "recovery": recovery(list(states.values())) if all(states.values()) else None,
         "neighbor_in": states,
     }
 
@@ -210,13 +241,12 @@ def gate_of(found: dict[str, Any]) -> str:
     states = list(found["neighbor_in"].values())
     if max(abs(v) for s in states for v in s["phase"].values()) >= LEAST:
         return "phase moves"
-    parts = [s["gate"] for s in states if abs(s["gate"][family.LONG]) >= COUNTS]
-    if not parts:
+    if max(abs(s["gate"][family.LONG]) for s in states) < COUNTS:
         return "nothing added"
-    whole = sum(abs(g[family.LONG]) for g in parts)
-    shares = {r: sum(math.copysign(g[r], g[r] * g[family.LONG]) for g in parts) / whole for r in family.RESTS[1:]}
-    low = [r for r in family.RESTS[1:] if shares[r] < SHARE]
-    return f"back by {next(r for r in family.RESTS[1:] if not low or r > low[-1])}"
+    back = recovery(states)
+    if back["chi2"] > MOST_CHI2:
+        return "uneven"
+    return f"back by {next(r for r in family.RESTS[1:] if r >= min(back['t80_dt'], family.LONG))}"
 
 
 def verdicts(found: dict[str, Any]) -> dict[str, str]:
