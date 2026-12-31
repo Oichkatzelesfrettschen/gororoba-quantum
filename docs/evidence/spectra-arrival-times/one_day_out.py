@@ -1,8 +1,10 @@
-"""Exploratory: the highest peak of a pulsar with each observing day left out, and with the noise chain's red component.
+"""Exploratory: the highest peak of a pulsar with each observing session left out, and with the chain's red component.
 
     one_day_out.py RELEASE PULSAR... --out FILE
 
-The chain is narrowband/noise/PULSAR*chain_1.txt of the release; its medians after the first quarter are used.
+Leaving out the worst of many sessions lowers any peak. The control repeats it on steady sinusoids of the same period,
+planted in drawn noise, whose peak comes out near the observed one. The chain is narrowband/noise/PULSAR*chain_1.txt of
+the release; its medians after the first quarter are used.
 """
 
 from __future__ import annotations
@@ -22,21 +24,34 @@ sys.path[:0] = [str(ROOT), str(ROOT / "gororoba_quantum")]
 from gororoba_quantum.spectra import timing  # noqa: E402
 
 HARMONICS = 30
+SESSION_GAP = 0.5  # d
+TRIALS = 400
+NEAR = 3.0  # the control keeps peaks this close to the observed one
+
+
+def scanner(data: timing.Arrivals, grid: np.ndarray) -> timing.Scan:
+    used = np.linalg.norm(data.design, axis=0) > 0
+    held = np.linalg.norm(data.basis, axis=0) > 0
+    names = tuple(n for n, k in zip(data.names, used, strict=True) if k)
+    kept = replace(
+        data, design=data.design[:, used], names=names, basis=data.basis[:, held], variance=data.variance[held]
+    )
+    return timing.Scan(timing.Marginal(kept), grid)
 
 
 def highest(data: timing.Arrivals, grid: np.ndarray) -> list[float]:
-    used = np.linalg.norm(data.design, axis=0) > 0
-    held = np.linalg.norm(data.basis, axis=0) > 0
-    data = replace(
-        data,
-        design=data.design[:, used],
-        names=tuple(n for n, k in zip(data.names, used, strict=True) if k),
-        basis=data.basis[:, held],
-        variance=data.variance[held],
-    )
-    statistic = timing.Scan(timing.Marginal(data), grid)(data.residual[:, None])[0][:, 0]
+    statistic = scanner(data, grid)(data.residual[:, None])[0][:, 0]
     k = int(np.nanargmax(statistic))
     return [float(statistic[k]), float(1 / grid[k])]
+
+
+def left_out(data: timing.Arrivals, session: np.ndarray, grid: np.ndarray, residuals: np.ndarray) -> np.ndarray:
+    """Highest peak (sessions, columns) of each residual column with each session removed."""
+    out = []
+    for s in np.unique(session):
+        drop = session == s
+        out.append(np.nanmax(scanner(without(data, drop), grid)(residuals[~drop])[0], axis=0))
+    return np.array(out)
 
 
 def without(data: timing.Arrivals, drop: np.ndarray) -> timing.Arrivals:
@@ -61,10 +76,28 @@ def main() -> None:
         par, tim = (next((folder / k).glob(f"{name}_*.nb.{k}")) for k in ("par", "tim"))
         data = timing.from_pint(*timing.load(par, tim))
         grid = timing.frequency_grid(data.days)
-        day = np.round(data.days)
-        row: dict[str, Any] = {"all_days": highest(data, grid), "days": len(np.unique(day))}
-        left = {float(d): highest(without(data, day == d), grid) for d in np.unique(day)}
-        row["lowest_without_one_day"] = sorted([v[0], v[1], d] for d, v in left.items())[:3]
+        order = np.argsort(data.days)
+        session = np.empty(len(order), dtype=int)
+        session[order] = np.concatenate([[0], np.cumsum(np.diff(data.days[order]) > SESSION_GAP)])
+        full = highest(data, grid)
+        row: dict[str, Any] = {"all_sessions": full, "sessions": int(session.max()) + 1}
+        lows = left_out(data, session, grid, data.residual[:, None])[:, 0]
+        worst = np.argsort(lows)
+        row["lowest_without_one"] = [[float(lows[s]), float(data.days[session == s].mean())] for s in worst[:3]]
+        rng = np.random.default_rng([20261231, 1, *name.encode()])
+        marginal = timing.Marginal(data)
+        wave = timing.quadratures(data.days, 1 / full[1])
+        size = np.sqrt(full[0] / (np.trace(marginal.inner(wave, wave)) / 2))
+        phases = rng.uniform(0, 2 * np.pi, TRIALS)
+        steady = marginal.noise(rng, TRIALS) + size * wave @ np.stack([np.cos(phases), np.sin(phases)])
+        peaks = np.nanmax(scanner(data, grid)(steady)[0], axis=0)
+        near = np.abs(peaks - full[0]) <= NEAR
+        trial = np.sort(left_out(data, session, grid, steady[:, near]), axis=0)
+        row["steady_sinusoids"] = {
+            "count": int(near.sum()),
+            "share_falling_as_low": float((trial[0] <= lows[worst[0]]).mean()),
+            "share_with_as_large_a_gap": float((trial[1] - trial[0] >= lows[worst[1]] - lows[worst[0]]).mean()),
+        }
         noise = folder / "noise"
         chain, names = next(noise.glob(f"{name}*chain_1.txt")), next(noise.glob(f"{name}*pars.txt"))
         labels = names.read_text().split()

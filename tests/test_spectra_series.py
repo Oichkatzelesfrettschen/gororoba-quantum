@@ -69,3 +69,9 @@ def test_readers_drop_days_without_a_measurement(tmp_path: Path) -> None:
 def test_days_that_do_not_increase_are_refused() -> None:
     with pytest.raises(ValueError):
         series.Series(np.array([1.0, 1.0]), np.zeros(2))
+
+
+@pytest.mark.parametrize("data", [series.Series(DAYS[:10], VALUES[:10]), series.Series(DAYS, np.ones(len(DAYS)))])
+def test_a_short_or_constant_series_is_refused(data: series.Series) -> None:
+    with pytest.raises(ValueError):
+        series.with_noise(data)

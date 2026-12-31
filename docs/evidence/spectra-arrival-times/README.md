@@ -12,14 +12,14 @@ frequency is twice the gain in log likelihood of a sine and a cosine under it. A
 
 ## Result
 
-Measured data with planted signals; false alarms simulated. Record: [controls.json](controls.json), written by [arrival_controls.py](arrival_controls.py).
+Measured data with planted signals; false alarms simulated. Record: [controls-corrected.json](controls-corrected.json), written by [arrival_controls.py](arrival_controls.py).
 
 | Id | Threshold | Found | Holds |
 |---|---|---|---|
-| A1 | shifts within 0.05 standard errors of PINT's fitter, errors within 1 percent | 0.0003 standard errors, 0.002 percent, over 529 parameters | yes |
+| A1 | shifts within 0.05 standard errors of PINT's fitter, errors within 1 percent | 0.0005 standard errors, 0.002 percent, over 529 parameters | yes |
 | A2 | at most 3 percent false alarms in each pulsar | 0.4 to 2.2 percent | yes |
 | A3 | at most 1 of 10 published residual sets passes | 1, J0509+0856 | yes, at the limit |
-| A4 | spin-down and proper motion return within 0.1 standard error; statistic moves by at most 1 | 0.0001; 0.00002 | yes |
+| A4 | spin-down and proper motion return within 0.1 standard error; statistic moves by at most 1 | 0.0002; 0.00002 | yes |
 | A5 | at least 9 of 10 sinusoids at 300 days found | 10, each within 0.34 of a resolution element | yes |
 | A6 | median amplitude ratio 0.9 to 1.1 | 0.878; the first run gave 0.910 with an error in the scan | **no** |
 | A7 | at most 2 of 10 found at one year | 0; the largest statistic moves by at most 0.15 | yes |
@@ -36,19 +36,18 @@ share A6 fails ([controls-corrected.json](controls-corrected.json)). [controls.j
 | V5 | 8 of 10 found, where 9 were asked | **no** |
 | V6 | median ratio 1.037 at the planted period, over 0.85 to 1.12 | yes |
 
-The adapter is therefore not accepted as a blind search for an unknown period. At a period given beforehand its amplitude is unbiased in both sets. 
+The adapter is therefore not accepted as a blind search for an unknown period. Read at a period given beforehand, the amplitude meets 0.9 to 1.1 in both sets (medians 0.997 and 1.037, single pulsars 0.85 to 1.15).
 
 ## What the thresholds do not show
 
 - **The false-alarm test draws from the noise model it uses.** It checks the algebra and not whether the published noise describes the residuals. The thresholds are for one pulsar; at 1 percent each,
   one pass in ten pulsars has a chance of about 10 percent.
-
 - **A1 and A4 share PINT's design matrix.** They test the algebra and the units, not the timing model. `tests/test_spectra_timing.py` checks the
   same algebra against a dense covariance without PINT.
-- **A6 is a weak rule.** The ten ratios run from 0.78 to 2.67 and none lies between 0.94 and 1.23. The scan reads the amplitude at the highest peak, whose frequency differs from the planted one, and
+- **A6 is a weak rule.** The ten ratios run from 0.69 to 2.67 and none lies between 0.94 and 1.23. The scan reads the amplitude at the highest peak, whose frequency differs from the planted one, and
   near one year the model absorbs more, so the amplitude grows (J0406+3039: peak at 325 days, ratio 2.67). At the planted frequency the median ratio over 200
   noise draws is 0.99 to 1.03 in every pulsar. An amplitude from this scan holds only at a frequency known beforehand.
-- **A7 is partly built in.** The scan refuses a frequency at which the model leaves under 0.1 percent of the signal, and one year is among them. The
+- **A7 is partly built in.** The scan refuses a frequency at which the model leaves under 0.1 percent of the signal, and the grid periods beside one year are among them in every pulsar. The
   unmoved statistic at the other frequencies is the independent part.
 - **The model leaves little at 300 days.** 0.07 to 13 percent of the signal's weight remains in the first set, so the planted amplitudes are 3 to 36 microseconds.
 
@@ -56,14 +55,16 @@ The adapter is therefore not accepted as a blind search for an unknown period. A
 
 J0509+0856 passes in the first set and J1022+1001 in the second. Neither is a claim. Exploratory record: [one-day-out.json](one-day-out.json), written by [one_day_out.py](one_day_out.py).
 
-| Pulsar | Highest peak | Threshold | Without one observing day | With the red component of the release's noise chain |
-|---|---|---|---|---|
-| J0509+0856, 40 days | 25.7 at 30.5 d | 15.9 | 13.3 without MJD 57902 | 11.4 |
-| J1022+1001, 55 days | 21.7 at 30.9 d | 17.6 | 15.3 without MJD 57808 | 21.2 |
+| Pulsar | Highest peak | Threshold | Lowest and next lowest with one session left out | Steady sinusoids with as large a gap between the two | With the red component of the release's noise chain |
+|---|---|---|---|---|---|
+| J0509+0856, 38 sessions | 25.7 at 30.5 d | 15.9 | 13.3 (MJD 57902), 21.6 | 2 of 107 | 11.4 at 30.5 d |
+| J1022+1001, 55 sessions | 21.7 at 30.9 d | 17.6 | 15.3 (MJD 57808), 18.8 | 13 of 101 | 21.2 at 51.1 d |
 
-One day carries each peak. For J0509+0856 the noise chain in the release holds a flat red component (log10 amplitude -12.2, slope 0.5) that its parameter file leaves out; with it the peak falls below the threshold.
-A reader found both. The threshold assumes the noise of the parameter file, so a noise chain has to be read beside it. At 1 percent for each pulsar, one pass in ten has a chance of about 10 percent.
-The earlier reading to 10 days is in [follow-up.json](follow-up.json); its shares of the signal left were computed with the faulty form.
+- **J0509+0856:** one session carries most of the peak, more than a steady sinusoid of that height would allow in 98 percent of cases. The noise chain of the release also holds a flat red component (log10 amplitude -12.2, slope 0.5)
+  that the parameter file leaves out, and with it the peak falls to 11.4; the threshold was not drawn anew for that noise.
+- **J1022+1001:** the drop is no evidence, since leaving out the worst of 55 sessions lowers a steady sinusoid as far in 30 percent of cases. The peak stays unexplained. One pass in ten at 1 percent each has a chance of about 10 percent.
+
+A reader found the session and the chain, and a later one the selection effect. The earlier reading to 10 days is in [follow-up.json](follow-up.json); its shares of the signal left were computed with the faulty form.
 
 ## The two misses of V5
 
@@ -90,6 +91,9 @@ fixed; no correlation between pulsars. The search is no gravitational-wave searc
 RELEASE is the folder `NANOGrav15yr_PulsarTiming_v2.1.0` (Zenodo 16051178); the record holds the sha256 of each file read.
 
 ```sh
-"$PYTHON" docs/evidence/spectra-arrival-times/arrival_controls.py RELEASE --out controls.json
-"$PYTHON" docs/evidence/spectra-arrival-times/follow_up.py RELEASE controls.json --out follow-up.json
+"$PYTHON" docs/evidence/spectra-arrival-times/arrival_controls.py RELEASE --out controls-corrected.json
+"$PYTHON" docs/evidence/spectra-arrival-times/arrival_controls.py RELEASE --second --out controls-second.json
+"$PYTHON" docs/evidence/spectra-arrival-times/one_day_out.py RELEASE J0509+0856 J1022+1001 --out one-day-out.json
 ```
+
+`controls.json` and `follow-up.json` need the scan of commit `380b033d7`.

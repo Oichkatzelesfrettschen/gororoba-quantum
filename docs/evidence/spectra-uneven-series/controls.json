@@ -4,18 +4,18 @@
   "tsis1_tsi_daily.csv": "269e1f96e6ec9eddc2ed8b9efee997b6fff712e8c50212b32924a475c4e56c84"
  },
  "agreement": {
-  "days": 387,
+  "days": 644,
   "sorce": {
-   "scatter": 0.05557591293478619,
-   "statistic": 21.81641945693569,
+   "scatter": 0.056927177896105116,
+   "statistic": 25.394389143201487,
    "period_d": 6.676967025959824
   },
   "tsis": {
-   "scatter": 0.05890167878006152,
-   "statistic": 13.566484205046914,
+   "scatter": 0.05951225655660696,
+   "statistic": 18.186788873291242,
    "period_d": 6.678433153272004
   },
-  "scatter_of_difference": 0.03445721784311453,
+  "scatter_of_difference": 0.03147473808910619,
   "resolution_elements_apart": 0.025484162302052794
  },
  "segments": [

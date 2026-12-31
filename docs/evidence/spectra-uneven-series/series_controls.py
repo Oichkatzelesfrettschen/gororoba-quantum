@@ -102,8 +102,8 @@ def segment(item: tuple[int, series.Series]) -> dict[str, Any]:
 
 
 def agreement(first: series.Series, second: series.Series) -> dict[str, Any]:
-    """Both instruments on the calendar days that both measured."""
-    _, i, j = np.intersect1d(np.floor(first.days), np.floor(second.days), return_indices=True)
+    """Both instruments on the days, from midnight to midnight, that both measured."""
+    _, i, j = np.intersect1d(np.round(first.days), np.round(second.days), return_indices=True)
     pair = [series.Series(s.days[k], s.values[k]) for s, k in ((first, i), (second, j))]
     out: dict[str, Any] = {"days": len(i)}
     rest = []

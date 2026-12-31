@@ -74,6 +74,8 @@ def spectrum(f: np.ndarray, log_power: float, log_corner: float, slope: float) -
 
 def with_noise(series: Series, white_only: bool = False) -> tuple[Arrivals, np.ndarray]:
     """The series with its fitted noise, ready for timing.Marginal, and (log white, log power, log corner, slope)."""
+    if len(series.days) < 20 or np.ptp(series.days) < 4 * FASTEST or np.ptp(series.values) == 0:
+        raise ValueError("the series is too short or constant")
     y = series.values - series.values.mean()
     design = trend(series.days)
     basis, f = fourier(series.days)
