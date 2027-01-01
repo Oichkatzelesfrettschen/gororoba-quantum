@@ -76,19 +76,21 @@ def gather(work: Path) -> None:
             json.loads((work / f"plants-{sector}" / f"moving-{sector}-{i}-{j}.json").read_text())
             for i, j in faint_motion.EVERY
         ]
-        rows = {f"{float(r['column'])},{float(r['row'])}": r for c in cores for r in c["rows"]}
+        placed = {f"{float(r['column'])},{float(r['row'])}": r for c in cores for r in c["rows"]}
         faces = {k: v for c in cores for k, v in c["surfaces"].items()}
         kept, _ = faint_motion.surfaces(sector)
         earlier = json.loads((faint_motion.OUT / f"surfaces-{sector}.json").read_text())
         apart = max(np.abs(np.array(faces[k]) - np.array(v)).max() for k, v in earlier.items())
-        slips = [[float(rows[k][c]) for c in ("d_east", "d_north")] for k in faces]
+        slips = [[float(placed[k][c]) for c in ("d_east", "d_north")] for k in faces]
         np.savez_compressed(
             OUT / f"plants-{sector}.npz",
             face=scaled(list(faces.values())),
             slip=np.array(slips),
-            score=np.array([float(rows[k]["score"]) for k in faces]),
+            score=np.array([float(placed[k]["score"]) for k in faces]),
         )
-        print(sector, len(rows), "planted,", len(faces), "surfaces;", len(kept), "kept before, within", f"{apart:.3f}")
+        print(
+            sector, len(placed), "planted,", len(faces), "surfaces;", len(kept), "kept before, within", f"{apart:.3f}"
+        )
 
 
 def read_many(faces: np.ndarray, which: np.ndarray, shifts: np.ndarray) -> np.ndarray:

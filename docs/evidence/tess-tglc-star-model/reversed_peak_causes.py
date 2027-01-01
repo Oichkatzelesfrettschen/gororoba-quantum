@@ -98,9 +98,8 @@ def gather(work: Path, grid7: Path) -> None:
         found = [held[int(r["column"]), int(r["row"])] for r in rows]
         some = {k: np.array([d[k][at] for d, at in found]) for k in ("shell", "scale", "shell_scale", "typical")}
         paths = {k: np.array([d[k][at] for d, at in found[:STARRED]]) for k in ("bins", "path")}
-        np.savez_compressed(
-            OUT / f"{field}-reverse.npz", ratio=np.array(ratios), kappa=found[0][0]["kappa"], **some, **paths
-        )
+        out: dict[str, Any] = {"ratio": np.array(ratios), "kappa": found[0][0]["kappa"], **some, **paths}
+        np.savez_compressed(OUT / f"{field}-reverse.npz", **out)
         for mode in ("forward", "reverse", "grid7"):
             keep(OUT / f"{field}-shell-{mode}.tsv.gz", table_of(work / field / f"search3-V4-shell-{mode}"))
         print(field, len(rows), "reversed peaks")
@@ -179,7 +178,8 @@ def causes(field: str, held: Any, rows: list[Row], bar: float) -> list[str]:
 
 
 def report_text() -> str:
-    text, facts = [], {}
+    text: list[str] = []
+    facts: dict[str, dict[str, Any]] = {}
     for field, name in FIELDS.items():
         held = dict(np.load(OUT / f"{field}-reverse.npz"))
         rows = one.peaks(field, "reverse")

@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import numpy as np
@@ -92,7 +93,14 @@ class Search(unittest.TestCase):
         weight = (1.0 + 0.5 * np.sin(0.05 * x + k) * np.cos(0.04 * y)).astype(np.float32)
         weight[:, :, : half + 20] = 0.0
         offsets = np.stack([np.outer(np.sin(0.02 * (times - 100.0) + c), [3.0, -2.0]) for c in range(4)])
-        settings = {"HALF": 32, "T0": 100.0, "GROUP_DAYS": 6.0, "GROUP_RATE": 0.32, "COARSE": 4, "WINDOW": 50.0}
+        settings: dict[str, Any] = {
+            "HALF": 32,
+            "T0": 100.0,
+            "GROUP_DAYS": 6.0,
+            "GROUP_RATE": 0.32,
+            "COARSE": 4,
+            "WINDOW": 50.0,
+        }
         with mock.patch.multiple(stack, **settings), mock.patch.object(stack, "rate_axis", lambda: rates):
             with mock.patch("torch.cuda.is_available", return_value=False):
                 best, argument = stack.scan(top, weight, times, offsets, rates)

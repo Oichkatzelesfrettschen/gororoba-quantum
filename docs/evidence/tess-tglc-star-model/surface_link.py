@@ -85,7 +85,7 @@ def shell_scales(prep: Any, kappa: float) -> np.ndarray:
     return np.asarray(scale)
 
 
-def faces_of(prep: Any, field: str, rows: list[dict[str, str]]) -> dict[str, np.ndarray]:
+def faces_of(prep: Any, field: str, rows: list[dict[str, str]]) -> dict[str, Any]:
     """The surfaces and the bins of the peaks of one core, and the scales of the nulls."""
     kappa = huber_kappa()
     null, scales = peak_trace.nulls_of(prep, kappa), shell_scales(prep, kappa)

@@ -79,3 +79,5 @@ The predictions and their limits stay as they are. Two are now less open than th
 wide places deeper than the metadata, which favors Z-1, and nearly every body of r 21.4 over the bar of its own place,
 which speaks against the second half of Z-2. The night of ccd3-017 is known to give 8.5 of its 12.39, so Z-4 is settled
 for that cell.
+
+Seed of the fresh bodies: 26018, value 8 of docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json.
