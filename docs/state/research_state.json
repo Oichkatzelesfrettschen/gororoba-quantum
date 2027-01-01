@@ -4977,6 +4977,13 @@
       "run": "results/live/2027-01-01T015934.681689Z",
       "family": "kernel_cz_settling",
       "question": "How long must a pulse wait behind a CZ of qubit 151 with 138 on Kingston until its place no longer matters, and how short a rest brings back the turn of a CZ of 109 with 118, with 53-52 and 67-66 beside them?"
+    },
+    {
+      "id": "ibm-kingston-cz-short-rests",
+      "provider": "ibm",
+      "run": "results/live/2027-01-01T214928.506292Z",
+      "family": "kernel_cz_short_rests",
+      "question": "What turns qubit 151 of Kingston back after a short rest between CZ with 138: the shape of the swing over 0 to 34 dt, whether a phase of the qubit or the next CZ with 138 holds it, and whether a gate knows only the rest just before it?"
     }
   ],
   "claims": [
@@ -11154,6 +11161,81 @@
       ],
       "depends_on": [
         "ibm-kingston-rests-of-109-and-118-meet-no-single-law-and-151-is-withheld"
+      ]
+    },
+    {
+      "id": "ibm-kingston-the-swing-back-at-151-needs-two-cz-with-138-close-together",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In one job of 608 circuits the verdict at 151 of Kingston with 138 is withheld, since one reading along z is 0.208 against a bound of 0.2. Read after it: a rest of 8 dt between seven CZ turns 151 back by 0.69 and 0.60 rad (138 in 0 and 1, each 0.035 from the shots), on one smooth curve from 2 to 17 dt, and 310 dt turn it forward by 0.53 and 0.29. With a CZ of 151 with 152 behind the rest, and the next CZ with 138 always 657 dt after the last, 0.05 +- 0.05 of the way from 0 to 8 dt is left and 0.00 +- 0.03 of the way from 8 to 310.",
+      "boundary": "Exploratory, since the rule withheld the verdict. A shift of 151 that lives through the CZ with 152 and ends with the next CZ with 138 reads the same for what falls within the first 4 dt. One job, one calibration, one coupler.",
+      "documents": [
+        "results/live/2027-01-01T214928.506292Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2027-01-01T214928.506292Z/collect.json",
+          "sha256": "1a220907625e2d96440ff06194fa828f7a5cbb5975ef7c689dbee0a8ea6a5e42"
+        },
+        {
+          "path": "results/live/2027-01-01T214928.506292Z/cz_short_rests.json",
+          "sha256": "ca505316e05642049bcfb6d30cc828f56647dc4d3d5a77d082b89c243726cc6d"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-short-rests/after.json",
+          "sha256": "2ba7f72c50376b42e21d9fc3b973a9523b6bed525d576c630a635e41ec779673"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-short-rests-result": "replay",
+        "core-kingston-cz-short-rests-after": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-short-rests"
+      ],
+      "depends_on": [
+        "ibm-kingston-a-rest-of-8-dt-between-cz-of-151-and-138-turns-151-back"
+      ]
+    },
+    {
+      "id": "ibm-kingston-a-cz-of-151-with-138-depends-on-more-than-the-rest-before-it",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job three rests of 8 dt that alternate with rests of 310 dt turn 151 back by 0.33 and 0.20 rad (138 in 0 and 1), where six rests of 8 dt in a row turn it back by 1.22 and 0.89. For each rest that is 0.49 +- 0.05 of the turn in a row; 1 was forecast for a gate that knows only the rest just before it. Each of the six pairs of passes gives 0.47 to 0.51.",
+      "boundary": "Exploratory, since the rule withheld the verdict at 151. The job does not tell which of two neighboring gates turns less, nor how many gates back the dependence goes, and names no cause.",
+      "documents": [
+        "results/live/2027-01-01T214928.506292Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2027-01-01T214928.506292Z/collect.json",
+          "sha256": "1a220907625e2d96440ff06194fa828f7a5cbb5975ef7c689dbee0a8ea6a5e42"
+        },
+        {
+          "path": "results/live/2027-01-01T214928.506292Z/cz_short_rests.json",
+          "sha256": "ca505316e05642049bcfb6d30cc828f56647dc4d3d5a77d082b89c243726cc6d"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-short-rests/after.json",
+          "sha256": "2ba7f72c50376b42e21d9fc3b973a9523b6bed525d576c630a635e41ec779673"
+        }
+      ],
+      "gates": {
+        "core-kingston-cz-short-rests-after": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-short-rests"
+      ],
+      "depends_on": [
+        "ibm-kingston-the-swing-back-at-151-needs-two-cz-with-138-close-together"
       ]
     }
   ]
