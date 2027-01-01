@@ -119,7 +119,8 @@ acquisitions; their research-state role is regression rather than replay.
   pyproject.toml, with the Python 3.13 target the shared modules keep for the
   Quantum Inspire interpreter);
 - `ruff check` (lint: pycodestyle, pyflakes, import order, bugbear,
-  pyupgrade, and S101, so checks raise explicitly instead of asserting);
+  pyupgrade, pylint's errors, NPY002, which bans NumPy's global generator, and
+  S101, so checks raise explicitly instead of asserting);
 - `mypy` (static type checking against the configuration in pyproject.toml):
   on the touched files, and over gororoba_quantum/, scripts/, ci/, tests/ and
   kaggle_kernel/ (from gororoba_quantum/: `mypy . ../scripts ../ci ../tests

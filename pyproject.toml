@@ -25,8 +25,8 @@ extend-exclude = [
 [tool.ruff.lint]
 # S101 bans assert: python -O strips it, so a check must raise explicitly to
 # hold in every interpreter mode, and the gates run each command once.
-# NPY002 bans NumPy's global generator, which any code of the same process can reseed.
-select = ["E", "W", "F", "I", "B", "UP", "S101", "NPY002"]
+# NPY002 bans NumPy's global generator, which any code of the same process can reseed. PLE holds pylint's definite errors.
+select = ["E", "W", "F", "I", "B", "UP", "S101", "NPY002", "PLE"]
 # PEP 695 `type` aliases evaluate lazily and change runtime use of the aliases.
 ignore = ["UP040"]
 
@@ -43,6 +43,9 @@ ignore = ["UP040"]
 # The conjecture probes of the pathion kernel map put the repository's script directories on sys.path before
 # importing from them, and print long diagnostic rows.
 "docs/evidence/pathion-kernel-map/conjectures/*.py" = ["E402", "E501"]
+# Retained cases bind these bytes, and sorted() gives __all__ a valid list that PLE0605 cannot see.
+"scripts/box_kite_cases.py" = ["PLE0605"]
+"scripts/qi_zero_divisor_cases.py" = ["PLE0605"]
 # Finished evidence and review scripts keep the bytes that ran. modgemm_bench.py deletes its names after their last use;
 # the others hold an unused import or variable.
 "docs/archive/reviews/cd-tower/twisted-tower-check/check.py" = ["F841"]
