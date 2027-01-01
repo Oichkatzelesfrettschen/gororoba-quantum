@@ -12,6 +12,7 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | agy, Gemini 4 Neon, high | d45b027c9 | fix first |
 | OpenCode, Iceman | d45b027c9 | proceed. It recomputed G(8) and the factor of "pairs" from drawn counts and ran `analyze` on made files |
 | OpenCode, Flint v1.1 | d45b027c9 | no report within 25 minutes |
+| OpenCode, Iceman | fa391b209 | fix first |
 
 ## Findings and what was done
 
@@ -54,6 +55,11 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | The exposure of this family has no test | Iceman | Accepted |
 | "Qubit" should name its double where the verdict is defined | Iceman | Accepted, for both words |
 | The wait of 620 dt less the rest behind the cz with 152 may add a phase of its own | Iceman | Refuted for a phase of that cz alone: the circuit without the cz with 138 holds the same one and is taken off. A memory of both is in the limits |
+| The numbers that bound the double of "gate" do not match cz_settling.json | Iceman | Refuted in the factor: it took one half of the change of D, and six waits against seven pulses that count twice give 6/14. Accepted in the text: the factor, the source and the unseen first 4 dt now stand there, and the return is 0.16 over the whole way |
+| Early along x and y enters no reported number | Iceman | Accepted: `pulses_see` reports the phase that pulses see of the dip |
+| The rule names no double | Iceman | Accepted, in its text |
+| The test of the exposure leaves out flags | Iceman | Accepted: thirteen changes are refused |
+| The swing bound withholds a smaller swing | Iceman | Kept; the case gives the rate |
 
 ## Ideas from a reading of published work
 

@@ -4,11 +4,18 @@ The circuits are those of gororoba_quantum/kernel_cz_short_rests.py. T is the tu
 circuit without the cz with the target; under plain, the turn of the waits alone is a line between the rests played.
 
   G(R) = T(plain, R) - T(plain, 0);  swing A = T(plain, 8) - T(plain, 310);
-  dip = [T(other, 8) - T(other, 0)] / G(8)      1 if the qubit turns in the rest, 0 if the next cz with 138 does;
+  dip = [T(other, 8) - T(other, 0)] / G(8)      1 if what turns the qubit ends with the next gate, as its own phase or
+                                                a change of the second coupler; 0 if only the next cz with 138 ends it;
   return = [T(other, 8) - T(other, 310)] / A    the same for the way from 8 to 310 dt;
   near = 2 [T(pairs, 8) - T(plain, 310)] / A    1 if a gate knows only the rest just before it.
 
-The last three are ratios of sums over both states of the neighbor. The verdict of a site is the first that applies:
+These three are ratios of sums over both states of the neighbor. Reported alone is
+
+  pulses_see = [T(plain, 310) - T(early, 310)] 6 / 14    what a phase from 4 dt behind the cz on adds to G(8).
+
+Seven pairs of pulses show such a phase twice each, and six waits add it once each.
+
+The verdict of a site is the first that applies:
 
   void            as in kernel_cz_settling_rule, with a mean shorter than LEAST_LENGTH for one of no length;
   drifts          G(8), A or a change of other differs by more than MOVED between passes 0 and 1 or 0 and 2 and the
@@ -146,6 +153,7 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
         "other_dip": other[AT][0] - other[0][0],
         "other_return": other[AT][0] - other[family.LONG][0],
         "pairs_swing": turns["pairs"][AT][0] - end,
+        "pulses_see": (end - turns["early"][family.LONG][0]) * 6 / 14,
         "chi2": float((((values - fit(rests)) / errors) ** 2).sum()),
         "front": next(r for r, g in short.items() if g <= SHARE * min(short.values())),
         "along_z": {

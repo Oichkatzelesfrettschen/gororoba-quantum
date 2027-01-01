@@ -28,7 +28,7 @@ A noise model holds none of these effects, so no simulation answers. A compiler 
 | plain: 7 cz, six rests between them | 0, 2 to 12 in steps of 1, 14, 17, 24, 34, 310 | the shape; 0, 8, 17, 34 and 310 repeat the last job |
 | pairs: every second rest is 310 dt | 8 | half the swing, if a gate knows only its last rest |
 | other: cz with 138, a rest R, cz with a second neighbor, 620 - R dt, six times | 0, 8, 310 | the swing, if it is a phase of the qubit; nothing, if it is the next cz with 138 |
-| early: two pulses at once behind each cz | 310 | the lift along z that decided the last verdict |
+| early: two pulses at once behind each cz | 310 | the lift along z that decided the last verdict, and what pulses see of the dip |
 | each without the cz with 138 | as above; plain at 0, 8, 17, 34, 310 | the turn of waits, pulses and the second coupler, taken off |
 
 The machine takes delays in steps of 1 dt and none under 2, so a rest of 1 dt is left out. The check before the send compares every wait of every compiled circuit with the case.
@@ -40,7 +40,7 @@ The machine takes delays in steps of 1 dt and none under 2, so a rest of 1 dt is
 **What "other" cannot tell.** Both words have a double.
 
 - "Qubit": a cz with 138 that disturbs the second coupler, and so the gate behind the rest.
-- "Gate": a shift of 151 behind a cz with 138 that runs on through the cz with 152 and is cut off only by the next cz with 138. Then "other" gathers all of it at every rest. Pulses in the last job saw little of such a shift from about 4 dt on: 0.1 rad of the dip and 0.14 and 0.15 of the return. So it can make the return only in small part, and the dip only if nearly all of it falls within the first 4 dt, 16 ns.
+- "Gate": a shift of 151 behind a cz with 138 that runs on through the cz with 152 and is cut off only by the next cz with 138. Then "other" gathers all of it at every rest. Pulses in the last job saw little of such a shift. Seven pulses show a phase twice each and six waits add it once each, so the waits hold 6/14 of the change of D in [cz_settling.json](../../../results/live/2027-01-01T015934.681689Z/cz_settling.json): 0.10 and 0.11 rad of the dip of 0.71 and 0.53, and 0.16 and 0.16 of the return of 1.18 and 0.77, for 138 in 0 and 1. The first pulse has its middle 4 dt behind the cz, so what falls before that is not seen. "Early" repeats the reading for the dip on the day of the job, as `pulses_see`; by the last job it is -0.14 and -0.11 rad. So it can make the return only in small part, and the dip only if nearly all of it falls within the first 4 dt, 16 ns.
 
 So "gate" means: the turn belongs to two cz with 138 that follow each other closely, and no gate of another coupler brings it out. It does not say that the second of them turns by another angle. For a compiler the two are one.
 
