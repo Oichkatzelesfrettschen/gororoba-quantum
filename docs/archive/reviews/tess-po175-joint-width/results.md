@@ -34,3 +34,11 @@ Every reader recomputed the verdicts or ran their check, and none moves a call. 
 | The neighbors stand in the prediction alone | vibe | Stated |
 | The moves of sector 59 are not in its sums | DeepSeek | Boundary: `moves_on` derives them from the strip's corner and size without a pixel |
 | The interval leaves out the width error of the body | DeepSeek | Refuted: the spread of the planted widths is that error; the page now states the form of the interval |
+| The ends of the interval have an error from 36 reused places | agy | Recomputed and stated: 0.014 px, under the 0.035 px between the upper end and the limit |
+| Width rises with height among the planted stacks beside the body | agy | Recomputed and stated: 0.028 px (-0.060 to 0.106) with the rise taken out |
+| A blur widens the scatter as well | agy | Stated |
+| The error of `wing` takes the places as independent | agy | Stated |
+| The prediction does not tie the veto to the exploratory run | vibe | Fixed |
+| The slope of 0.009 px comes from the low rows | vibe | Stated |
+
+On c889e0c73 the Advisor let the verdict stand and asked for the last six rows, the intervals of each block shape in after.json, and what the exploratory fields say on the detector. The commit that adds this line holds them.

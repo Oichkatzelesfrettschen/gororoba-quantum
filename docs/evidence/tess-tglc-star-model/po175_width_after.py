@@ -39,7 +39,8 @@ def light_of(at: dict[str, float], by_light: dict[float, list[dict[str, float]]]
     lights = sorted(by_light)
     signals = [float(np.median([p["signal"] for p in by_light[v] if p["whole"]])) for v in lights]
     return {
-        "light": float(np.interp(at["signal"], signals, lights)),
+        # np.interp needs rising signals; a faint star can read below a fainter one by chance.
+        "light": float(np.interp(at["signal"], np.maximum.accumulate(signals), lights)),
         "inside_the_planted_range": bool(signals[0] <= at["signal"] <= signals[-1]),
         "planted_signals": dict(zip(map(str, lights), signals, strict=True)),
     }
@@ -68,7 +69,12 @@ def passes(added: float, seed: int) -> dict[str, Any]:
     ones = np.ones(len(held.bare["height"]))
     matched = hw.shares(moved, score["weight"], None, ones)
     frozen = hw.shares(moved, score["weight"], score["cutoffs"], ones)
-    draws = [found for size in hw.BLOCKS.values() if (found := hw.resampled(moved, score, seed, size))]
+    draws = []
+    for size in hw.BLOCKS.values():
+        found = hw.resampled(moved, score, seed, size)
+        if found is None:
+            raise ValueError("the maps fill one block")
+        draws.append(found)
     record: dict[str, Any] = {
         "added_px": added,
         "false_passes": {rule: round(v[0] * len(ones)) for rule, v in matched.items()},
@@ -77,7 +83,37 @@ def passes(added: float, seed: int) -> dict[str, Any]:
     for other in ("map_rule", "height"):
         ends = [found["matched"][f"joint_over_{other}"] for found in draws]
         record[f"joint_over_{other}"] = [min(e[0] for e in ends), max(e[1] for e in ends)]
+        record[f"joint_over_{other}_by_shape"] = dict(zip(hw.BLOCKS, ends, strict=True))
     return record
+
+
+def steadiness(held: dict[str, np.ndarray]) -> dict[str, Any]:
+    """The excess of the stack of eight with the rise of width with height taken out of the planted stacks near it, and
+    the error of the interval ends by leaving out each place of 2003 VS2, which holds most of the weight."""
+    light = jw.lights(jw.ORDER)
+    at = bw.measure(bw.stack(np.stack([held[f"body/{n}"] for n in jw.ORDER]), light))
+    kinds = jw.scales_of(jw.ORDER)
+    every = [p for kind in kinds for p in bw.planted_stacks(held, jw.ORDER, light, kind)]
+    place = np.tile(np.arange(bw.PLACES), bw.ROUNDS * len(kinds))
+    whole = [p for p in every if p["whole"]]
+    near = sorted(whole, key=lambda p: abs(p["height"] - at["height"]))[: len(whole) // 4]
+    height, width = (np.array([p[key] for p in near]) for key in ("height", "width"))
+    rise = float(np.polyfit(height, width, 1)[0])
+    level = width - rise * (height - at["height"])
+    ends = np.array(
+        [
+            bw.compared(at, [p for p, k in zip(every, place, strict=True) if k != out])["excess_interval"]
+            for out in range(bw.PLACES)
+        ]
+    )
+    error = np.sqrt((bw.PLACES - 1) / bw.PLACES * ((ends - ends.mean(0)) ** 2).sum(0))
+    return {
+        "excess_interval": bw.compared(at, every)["excess_interval"],
+        "width_per_height_beside_it": rise,
+        "excess_at_equal_height": at["width"] - float(np.median(level)),
+        "interval_at_equal_height": [at["width"] - float(np.percentile(level, q)) for q in (97.5, 2.5)],
+        "error_of_the_ends": error.tolist(),
+    }
 
 
 def after_record() -> dict[str, Any]:
@@ -109,6 +145,7 @@ def after_record() -> dict[str, Any]:
         "share_of_the_stack": dict(zip(jw.ORDER, (light**2 / (light**2).sum()).tolist(), strict=True)),
         "bodies_of_equal_weight": float((light**2).sum() ** 2 / (light**4).sum()),
         "width_per_height_2003_VS2": slope(held[f"planted/{jw.BRIGHTEST}"]),
+        "steadiness_of_the_eight": steadiness(held),
         "false_passes": gains,
     }
 
