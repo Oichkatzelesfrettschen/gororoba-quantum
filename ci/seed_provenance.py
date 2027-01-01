@@ -118,6 +118,7 @@ SEEDING_CALLS = frozenset(
 # Every seed position names one of these, so a file without any holds no seed literal and skips the parse.
 MAP_CALLS = frozenset({"map", "ordered_map"})
 SEED_TOKENS = ("seed", "random", "default_rng", "pcg64", "mt19937", "philox", "sfc64")
+SEED_PATTERN = re.compile("|".join(SEED_TOKENS), re.IGNORECASE)
 # The pull-request tests split the tree into this many shards by crc32 of each path, so a shard keeps
 # its files across additions and deletions and each test stays inside the per-test budget.
 SHARDS = 8
@@ -153,9 +154,10 @@ def seeds_name(name: str) -> bool:
 
 
 def may_seed(text: str) -> bool:
-    """Whether the text names any seed position. False spares the file its parse."""
-    folded = text.casefold()
-    return any(token in folded for token in SEED_TOKENS)
+    """Whether the text names any seed position. False spares the file its parse. The substring test is faster and
+    equals the pattern on ASCII text; the pattern also takes a letter such as a dotless i for its ASCII form."""
+    folded = text.lower()
+    return any(token in folded for token in SEED_TOKENS) or (not text.isascii() and bool(SEED_PATTERN.search(text)))
 
 
 def integer(node: ast.AST | None) -> int | None:
@@ -681,7 +683,7 @@ def claimed_records(manifest_root: Path) -> set[str]:
 
 def seed_sources(text: str) -> list[dict[str, Any]]:
     """Every seed_source entry (qrng_seeds.seed_record) inside a record's JSON text. The parser hands over each object
-    as it closes, which spares a second pass over the long number arrays of a record."""
+    as it closes, so an inner entry stands before its outer one and the long number arrays need no second pass."""
     entries: list[dict[str, Any]] = []
 
     def collect(node: dict[str, Any]) -> dict[str, Any]:

@@ -26,6 +26,22 @@ def test_seed_provenance_self_test() -> None:
         raise AssertionError("seed_provenance self-test failed")
 
 
+@pytest.mark.parametrize(
+    ("text", "seeds"),
+    [
+        ("RANDOM_STATE = 1", True),
+        ("rng = Philox(key)", True),
+        ("rng = Ph\N{LATIN SMALL LETTER DOTLESS I}lox(key)", True),
+        ("\N{LATIN SMALL LETTER LONG S}eed = 1", True),
+        ("width = 1", False),
+        ("caf\N{LATIN SMALL LETTER E WITH ACUTE} = 1", False),
+    ],
+)
+def test_the_prefilter_passes_every_spelling_the_pattern_takes(text: str, seeds: bool) -> None:
+    if seed_provenance.may_seed(text) is not seeds or bool(seed_provenance.SEED_PATTERN.search(text)) is not seeds:
+        raise AssertionError(f"the prefilter misreads {text!r}")
+
+
 @pytest.mark.parametrize("shard", range(seed_provenance.SHARDS))
 def test_code_seeds_are_accounted(shard: int) -> None:
     """Every seed literal of the shard is accounted, and every allocation row is admitted except for the case-manifest
