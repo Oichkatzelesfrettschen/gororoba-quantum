@@ -36,7 +36,7 @@ The fields come from the image cubes of MAST in its public S3 bucket and not fro
 
 ## Amendment of the reading, 2027-01-01, before any share was computed
 
-[best_member_batched.py](best_member_batched.py) reads the tracks in place of best_member_eight.py. On 200 tracks of the first image of each chip it returns every field of the slower code without a difference, in 0.058 s a track for 0.78 on CCD 4 and 0.020 for 0.22 on CCD 3. F1 now covers all 4,000 recorded null tracks. The rows that the slower code had written were compared field by field and no share was formed from them.
+[best_member_batched.py](best_member_batched.py) reads the tracks in place of best_member_eight.py. On 200 tracks of the first image of each chip it returns every field of the slower code without a difference, in 0.058 s a track for 0.78 on CCD 4 and 0.020 for 0.22 on CCD 3. F1 now covers all 4,000 recorded null tracks. The rows that the slower code had written were compared field by field and no share was formed from them. These rows hold the p of tracks of the first image, so this amendment rests on that statement and not on blindness; it changes no seed, place, cut or rule.
 
 ## Limits known beforehand
 
