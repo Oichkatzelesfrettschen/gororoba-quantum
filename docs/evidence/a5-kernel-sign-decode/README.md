@@ -88,13 +88,13 @@ The sets reach degree n - 1, so the normal forms of quadratic functions over F_2
 
 **Proved at every level.** Let n >= 2 and let i, j be distinct nonzero indices below 2^n. An affine surjection q of F_2^n onto F_2^(n-1), whose fibers are the pairs {k, k XOR m},
 sends the aligned indices exactly to the values below N. Lean checks the statement as `Tower.exists_segment_coordinates` in gororoba-math
-`lean/GororobaMath/CayleyDickson/AlignedPairSegment.lean` (commit 9c668cbe8, sha256 `8ff51e42190e68556967a6fe880ed28d24fd880ef66a05e8239f44c9e8e6500d`), with the three standard axioms and a kernel replay.
+`lean/GororobaMath/CayleyDickson/AlignedPairSegment.lean` (commit cb0c9529d, sha256 `9edc4331022a3cc90f2c2080efbd85c897c8a339ae1fd1c33b92069d95bd4ef2`), with the three standard axioms and a kernel replay.
 
 The proof is an induction on the level that carries a second set, the two pairs in {0, i, j, m}. Write S for the aligned pairs and E for those two. Some affine bijection onto F_2^(n-1)
-sends S to {x < N} and E to {N, N + 1}, and 4 divides N. At n = 2 and 3, S is empty. Let n go to n + 1, with h = 2^n and with S and E taken from the lower parts of the two indices:
+sends S to {x < N} and E to {N, N + 1}, and 4 divides N. At n = 2, S is empty and E is the whole of F_2. Let n go to n + 1, with h = 2^n and with S and E taken from the lower parts of the two indices:
 
-- Both indices in one half: the new S is S x F_2, and x -> 2x + (new bit) sends it to {x < 2N}.
-- The indices in different halves, with lower parts that are distinct and nonzero: the new S is the complement of (S and E) x F_2. That product goes to {x < 2N + 4}, and flipping every bit sends its complement to
+- Both indices in one half, with lower parts that are nonzero: the new S is S x F_2, and x -> 2x + (new bit) sends it to {x < 2N}.
+- The indices in different halves, with lower parts that are distinct and nonzero: the new S is the complement of (S ∪ E) x F_2, where the last coordinate is a linear bit that tells k from k XOR m' for the lower m'. That product goes to {x < 2N + 4}, and flipping every bit sends its complement to
   {x < h - 2N - 4}.
 - A lower part that is 0, or two equal lower parts: a pair in one half with a lower part 0, or a pair in different halves with either property, has no aligned index, and a linear bijection places E at {0, 1}.
 
@@ -102,7 +102,7 @@ In the first two cases the new E lies in the four points E x F_2, which land on 
 
 **Earlier work.** [Zhilina](https://arxiv.org/abs/2608.28163), in Part II of her study of orthogonality graphs of real Cayley-Dickson algebras, builds the graph on the pairs (e_i, e_j) and (e_i, -e_j) by induction on the level (Lemma 3.19, Theorem 3.20 and Theorem 4.6),
 which gives the set steps for two units in different halves. She does not state the affine form, and a search of the paper for the words affine, segment, hyperplane and Walsh finds none. Brown's thesis of 1972 treats sums of two basis units
-at dimension 16 (Theorem 8.1) and holds no statement for every level. The recursion of N is `Tower.alignedPairCount_succ_cases` of gororoba-math. Related results are the recursion of the sign table in
+at dimension 16 (Theorem 8.1) and holds no such statement for every level. The recursion of N is `Tower.alignedPairCount_succ_cases` of gororoba-math. Related results are the recursion of the sign table in
 [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md), the degrees of the sign rows in [cd-sign-row-anf](../cd-sign-row-anf/README.md), and the bent sign table in gororoba-math `lean/GororobaMath/CayleyDickson/SignBent.lean`.
 
 ## Replay
