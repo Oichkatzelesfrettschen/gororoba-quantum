@@ -11,7 +11,7 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 | 3 | The null tracks lie close together and are tested as independent | Boundary: the rule was set beforehand |
 | 4 | Two looks give 7.4 percent and not 5 | Fixed: stated; the verdict lies more than 6 standard errors away |
 | 5 | Three sentences leave out the flux, the spread of the bodies or the level of the limits | Fixed in ef18c24c9 |
-| 6 | The members are picked by the true path in sector 59 and not by a measured peak | Boundary: stated in the result, and row MATH-773 of the work ledger |
+| 6 | The members are picked by the true path in sector 59 and not by a measured peak | Boundary: stated in the result, and a row of its own in the work ledger |
 | 7 | The types of a test fail | Fixed in ef18c24c9 |
 | 8 | The scorer does not check that both arms hold the same bodies | Fixed in ef18c24c9, with a test |
 | 9 | `shared_bins` runs 0.4 s on one core and counts too few shared bins within 3 pixels of the edge of the search area | Boundary: the records are bound to this code; the edge holds under 5 percent of the places |
