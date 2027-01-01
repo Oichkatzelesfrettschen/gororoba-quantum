@@ -107,12 +107,12 @@ def test_control_boxes_stay_clear_of_both_home_boxes() -> None:
 
 
 def test_the_short_way_to_pixels_keeps_to_the_plate_and_refuses_a_rough_one() -> None:
-    u, v = np.random.default_rng([NOISE_SEED, 99]).uniform(-800, 800, (2, 500))
+    u, v = np.linspace(-800, 700, 40), np.linspace(-300, 800, 30)
 
     def plate(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         return a + 1e-6 * a * b, b - 1e-9 * a**3
 
-    require(bool(np.allclose(hsc.eased(plate, u, v), plate(u, v), rtol=0, atol=1e-6)))
+    require(bool(np.allclose(hsc.eased(plate, u, v), plate(*np.meshgrid(u, v)), rtol=0, atol=1e-6)))
     with pytest.raises(ValueError, match="not smooth"):
         hsc.eased(lambda a, b: (a + np.sin(a), b), u, v)
 

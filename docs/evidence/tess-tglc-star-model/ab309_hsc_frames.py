@@ -26,7 +26,7 @@ from astropy.coordinates import EarthLocation
 from astropy.io import fits
 from astropy.time import Time
 from astropy.wcs import WCS
-from numpy.polynomial.polynomial import polyval2d, polyvander2d
+from numpy.polynomial.polynomial import polyvander, polyvander2d
 from scipy.ndimage import binary_dilation, correlate1d, map_coordinates
 from scipy.optimize import least_squares
 
@@ -128,19 +128,20 @@ def smeared(data: np.ndarray, line: np.ndarray) -> np.ndarray:
 
 
 def eased(exact: Any, u: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """exact(u, v) -> (x, y) at every point, from a polynomial of degree 5 in each axis through 25 by 25 places. The
-    solver from sky to pixel iterates at each point; a fit that misses it by a thousandth of a pixel is refused."""
-    low, half = zip(*((w.min(), max(float(np.ptp(w)) / 2, 1e-9)) for w in (u, v)), strict=True)
+    """exact(u, v) -> (x, y) on the mesh of two axes, one row for each v, from a polynomial of degree 5 in each axis
+    through 25 by 25 places: two small matrix products in place of a solver that iterates at each point. A fit that
+    misses those places by a thousandth of a pixel is refused."""
+    low, high = np.array([[w.min(), w.max()] for w in (u, v)]).T
     line = np.linspace(-1, 1, 25)
     ku, kv = (w.ravel() for w in np.meshgrid(line, line))
+    half = (high - low) / 2
     want = np.stack(exact(low[0] + half[0] * (ku + 1), low[1] + half[1] * (kv + 1)), -1)
     terms = polyvander2d(ku, kv, [5, 5])
     c = np.linalg.lstsq(terms, want, rcond=None)[0]
     if not np.abs(terms @ c - want).max() < 1e-3:
         raise ValueError("the plate is not smooth to a thousandth of a pixel")
-    su, sv = (u - low[0]) / half[0] - 1, (v - low[1]) / half[1] - 1
-    x, y = polyval2d(su, sv, c.reshape(6, 6, 2))
-    return x, y
+    left, right = (polyvander((w - a) / h - 1, 5) for w, a, h in zip((u, v), low, half, strict=True))
+    return right @ c[:, 0].reshape(6, 6).T @ left.T, right @ c[:, 1].reshape(6, 6).T @ left.T
 
 
 def cut(path: Path, sky: np.ndarray) -> tuple[np.ndarray, np.ndarray, WCS, tuple[int, int]]:
@@ -192,14 +193,13 @@ def maps_of(task: tuple[Any, ...]) -> list[tuple[np.ndarray, np.ndarray]]:
     bare, variance, wcs, (x0, y0) = cut(path, sky)
     width = float(row["seeing"]) / SCALE
     coarse = np.arange(0.0, 2 * HALF, 2)
-    gx, gy = np.meshgrid(coarse, coarse)
-    seen, known = np.zeros((2, *gx.shape), np.int8)
+    seen, known = np.zeros((2, HALF, HALF), np.int8)
     for still, its, (cx, cy) in others:
 
         def there(u: np.ndarray, v: np.ndarray, its: WCS = its) -> Any:
             return its.all_world2pix(*wcs.all_pix2world(u + x0, v + y0, 0), 0)
 
-        x, y = eased(there, gx, gy)
+        x, y = eased(there, coarse, coarse)
         value = map_coordinates(still, [y - cy, x - cx], order=0, cval=-1)
         seen += value == 1
         known += value >= 0
@@ -219,12 +219,8 @@ def maps_of(task: tuple[Any, ...]) -> list[tuple[np.ndarray, np.ndarray]]:
         spread = 1.0
         if (weight > 0).any():
             spread = max(float(np.diff(np.quantile(s[weight > 0], [0.05, 0.95]))[0]) / 3.2897, 1.0)
-
-        def at(east: np.ndarray, north: np.ndarray) -> Any:
-            place = moved(sky, east, north)
-            return wcs.all_world2pix(place[..., 0], place[..., 1], 0)
-
-        x, y = eased(at, grid[..., 0], grid[..., 1])
+        place = moved(sky, grid[..., 0], grid[..., 1])
+        x, y = wcs.all_world2pix(place[..., 0], place[..., 1], 0)
         where = [y - y0, x - x0]
         b = map_coordinates(weight / spread**2, where, order=1, cval=0.0)
         maps.append((map_coordinates(s * np.sqrt(weight) / spread**2, where, order=1, cval=0.0), b))
