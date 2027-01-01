@@ -10070,7 +10070,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/surface_link_read.py report --check",
       "name": "core-tess-surface-link",
-      "seconds": 45,
+      "seconds": 25,
       "replays": [
         "docs/evidence/tess-tglc-star-model/surface-link/reading.txt"
       ]
@@ -10080,7 +10080,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/reversed_peak_causes.py report --check",
       "name": "core-tess-reversed-peak-causes",
-      "seconds": 40,
+      "seconds": 75,
       "replays": [
         "docs/evidence/tess-tglc-star-model/reversed-peak-causes/reading.txt"
       ]

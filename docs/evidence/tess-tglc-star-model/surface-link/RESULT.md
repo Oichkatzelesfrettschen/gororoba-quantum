@@ -53,7 +53,7 @@ after the planted shares were seen. On those shares it gains 0.061 +- 0.017 for 
 - **CCD 3 cannot test it.** Few allowed orbits join its sky to that of sector 45, and both linkers link the same 2 chance
   pairs there.
 - **Rolled pairs can.** Each peak of CCD 4 keeps its place and takes the motion and surface of the peak 125 ranks on, which
-  makes every one of 1,000,000 pairs a chance pair. They had no part in choosing the bars. The present linker links 57 and
+  makes every one of 1,000,000 pairs a chance pair. No rolled pair was read before the bars were fixed. The present linker links 57 and
   the joint bar 54, and 29 pairs link by one of them alone, so the difference of 3 stands against a limit of 11.
 - **They are not a wholly new set.** The places and the surfaces of sector 45 are those of the first set, and places that an
   orbit joins stay joined. On the places that no kept pair of the first set joins the counts are 39 and 35, with 24 by one

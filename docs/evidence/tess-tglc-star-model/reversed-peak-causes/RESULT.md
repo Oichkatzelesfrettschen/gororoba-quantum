@@ -32,10 +32,11 @@ Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the fir
 
 - **The scale grows with the distance on all three CCDs,** in the same order and by nearly the same amounts. The one null
   is drawn evenly from about 15,900 trials, of which some 650 are far ones, so it is the null of the near trials.
-- **The scale alone does it.** The 1,000 listed peaks of sector 45, each divided by the scale of its own shell and not
+- **On sector 45 the scale alone does it.** The 1,000 listed peaks of sector 45, each divided by the scale of its own shell and not
   searched again, hold 17 far ones among the three highest of each core and give R 7.438, against 14 and 7.436 from the
-  search. On CCD 3 they give R 6.394 against 6.389. CCDs 3 and 4 keep scales of 250 peaks, too few for the count, and on CCD 4
-  too few for R (6.576 against 6.936).
+  search. CCDs 3 and 4 keep scales of 250 peaks, too few for the count. R comes to 6.394 against 6.389 on CCD 3, and
+  to 6.576 against 6.936 on CCD 4. The peak that sets R there is listed with a trial of the second shell; under a null by
+  shell a trial of the first shell passes it, which a division of the old score cannot show.
 - **With a null of its own the far shell loses its excess of peaks.** It had 45 to 64 percent of the three highest of each
   core and keeps 7 to 10 percent. Four shells of equal noise would share by their numbers of trials and not equally.
 - **R falls where the far shell set it and rises where the first shell did.** The first shell has the smaller noise, and a
@@ -51,7 +52,7 @@ Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the fir
 About half of the 250 highest reversed peaks of a CCD pass a star of G under 10 within 5 px on three bins or more. Their
 bins near the star hold 0.79 to 0.91 standard deviations more than with the stars moved by 40 px, and an excess of 2 or
 more stands at 0.159, 0.268 and 0.218 of them against 0.073, 0.111 and 0.076. So stars carry some peaks of every CCD, five
-to nine in a hundred of those listed. Of the 60 highest, 6 have such an excess.
+to nine in a hundred of those listed. Of the 60 highest, 6 have such an excess, where moved stars give 1.4.
 
 On the two CCDs of sector 19 the peaks also start near such stars: 0.120 and 0.156 of the 250 highest lie within 5 px of
 one, where moved stars give 0.046 and 0.017. A null by shell leaves 0.096 and 0.112, so it does not cure this. Sector 45 has

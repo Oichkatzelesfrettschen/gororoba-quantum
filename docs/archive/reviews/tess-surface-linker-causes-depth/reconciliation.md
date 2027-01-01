@@ -51,7 +51,7 @@ Its worktree was unchanged, and the report was read.
 | 18 | two more places say 18 scored bodies | deepseek | Fixed in bfb0531cc for the gate record; Boundary for the README, whose sentence describes the earlier run |
 | 19 | real and planted pairs are fitted on different orbit sets, and row 8 does not prove a direction | deepseek | Fixed in bfb0531cc: a limit of the record; row 8's argument is withdrawn |
 | 20 | the error of RC-5 counts eight moved copies of a peak as eight peaks | qwen, deepseek | Fixed in bfb0531cc: each peak left out of both; 0.136 becomes 0.130, CCD 3 0.172 becomes 0.181; test |
-| 21 | the far excess may come from other parts of the search by shell than its scale | deepseek | Fixed in bfb0531cc: the scale alone takes sector 45 from 87 to 17 far peaks and R to 7.438, where the search gives 14 and 7.436; test |
+| 21 | the far excess may come from other parts of the search by shell than its scale | deepseek | Fixed in bfb0531cc: on sector 45 the scale alone takes the far peaks from 87 to 17 and R to 7.438, where the search gives 14 and 7.436; test. Limited to that field after row 31 |
 | 22 | the distance between nights in the fixed-sky step was chosen after the fact | deepseek | Fixed in bfb0531cc: 3, 12 and 24 arcsec give the same 5.93 |
 | 23 | the error of a table of pairs counts the interaction twice | deepseek | Boundary: it makes the error larger by a small share |
 | 24 | the threshold of 4 for fixed sky has no record | qwen | Refuted: it stands in the prediction of 91ee55acf, before any cell was read |
@@ -61,6 +61,18 @@ Its worktree was unchanged, and the report was read.
 | 28 | "0.93 of S" reads as a share | iceman | Fixed in bfb0531cc |
 | 29 | rolled pairs share the geometry of the first set; one place gives two fifths of the ZTF difference | iceman | Boundary: both are stated in the records |
 | 30 | night of 51 images, JPL answer and timings have no retained table | deepseek, iceman | Boundary: dated measurements, stated as not kept |
+
+## Advisor
+
+Read e58788f8e and ruled "fix first". It confirmed the dispositions above, and asked for these changes:
+
+| # | Ruling | Disposition |
+|---|---|---|
+| 31 | "too few peaks" does not explain R of CCD 4 under the scale alone | Fixed in the commit that files this row: the peak that sets R is listed, at rank 7, and its best trial changes shell; the sentence is limited to sector 45 |
+| 32 | 6 of 60 highest peaks with a star excess needs the count that moved stars give | Fixed in the same commit: 1.4 of 60 |
+| 33 | "no part in choosing the bars" stands above "not a wholly new set" | Fixed in the same commit |
+| 34 | a docstring names the review | Fixed in the same commit |
+| 35 | the checks are to run by hand on the final head, since the hosted ones do not start | Done; the pull request lists them |
 
 Open work that the readers proposed: the share of the squared scores as one bar, on fresh bodies and peaks; a null by shell with a
 mask about bright stars, on a field that had no part. Neither is part of this change.

@@ -254,10 +254,12 @@ def report_text() -> str:
             line = f"    {c}: {top[c]}, {rest[c] / sum(rest.values()):.3f}"
             text.append(line + (f"; {at_edge(grid).mean():.3f} of all places" if c == "edge" else ""))
         shells = np.bincount(held["shell"][:HIGHEST], minlength=FAR_SHELL + 1)
-        starred = np.nan_to_num(excesses(held, places), nan=-np.inf)[:HIGHEST] >= EXCESS
+        starred = excesses(held, places)[:HIGHEST] >= EXCESS
+        by_chance = np.mean([(excesses(held, places + m)[:HIGHEST] >= EXCESS).sum() for m in moved()])
+        own, both = int(starred.sum()), int((starred & (held["shell"][:HIGHEST] == FAR_SHELL)).sum())
         text.append(
             f"    by shell of distance, near to far: {' '.join(map(str, shells))}; star excess of {EXCESS:g} or more: "
-            f"{starred.sum()}, {(starred & (held['shell'][:HIGHEST] == FAR_SHELL)).sum()} of them in the far shell"
+            f"{own}, {both} of them in the far shell, and {by_chance:.3f} with moved stars"
         )
         under_both = [rows[:STARRED], sorted(shell["reverse"], key=lambda r: -float(r["value"]))[:STARRED]]
         shares = [

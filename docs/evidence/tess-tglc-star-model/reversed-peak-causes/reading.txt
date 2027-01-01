@@ -13,7 +13,7 @@ sector 45: null scale of each shell over the pooled one, median of the cores
     edge: 0, 0.000; 0.054 of all places
     thin: 0, 0.013
     none of these: 9, 0.533
-    by shell of distance, near to far: 2 2 6 10; star excess of 2 or more: 2, 0 of them in the far shell
+    by shell of distance, near to far: 2 2 6 10; star excess of 2 or more: 2, 0 of them in the far shell, and 0.625 with moved stars
     of the 250 highest within 5 px of a star: 0.056 and 0.040 with moved stars; under a null by shell 0.036 and 0.044
 sector 19 CCD 4: null scale of each shell over the pooled one, median of the cores
   0.946 1.001 1.081 1.133
@@ -30,7 +30,7 @@ sector 19 CCD 4: null scale of each shell over the pooled one, median of the cor
     edge: 0, 0.007; 0.054 of all places
     thin: 0, 0.000
     none of these: 5, 0.447
-    by shell of distance, near to far: 0 2 3 15; star excess of 2 or more: 3, 3 of them in the far shell
+    by shell of distance, near to far: 0 2 3 15; star excess of 2 or more: 3, 3 of them in the far shell, and 0.375 with moved stars
     of the 250 highest within 5 px of a star: 0.120 and 0.046 with moved stars; under a null by shell 0.096 and 0.046
 sector 19 CCD 3: null scale of each shell over the pooled one, median of the cores
   0.957 1.000 1.074 1.132
@@ -47,7 +47,7 @@ sector 19 CCD 3: null scale of each shell over the pooled one, median of the cor
     edge: 2, 0.013; 0.054 of all places
     thin: 0, 0.007
     none of these: 6, 0.460
-    by shell of distance, near to far: 0 3 5 12; star excess of 2 or more: 1, 1 of them in the far shell
+    by shell of distance, near to far: 0 3 5 12; star excess of 2 or more: 1, 1 of them in the far shell, and 0.375 with moved stars
     of the 250 highest within 5 px of a star: 0.156 and 0.017 with moved stars; under a null by shell 0.112 and 0.024
 RC-1 holds: median scale of the far shell 1.117 of the one used
 RC-2 holds: 14 of 192, 87 before

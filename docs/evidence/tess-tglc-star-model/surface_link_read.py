@@ -286,9 +286,9 @@ def fresh_text(bar: float) -> list[str]:
     return text
 
 
-def after_text(bar: float) -> list[str]:
-    """What a review asked for: the orbits of the other real pairs, the rolled pairs on places not met before, and the
-    loss as a share of the two squared scores."""
+def further_text(bar: float) -> list[str]:
+    """Three readings outside the predictions: the orbits of the other real pairs, the rolled pairs on places not met
+    before, and the loss as a share of the two squared scores."""
     text = ["faint planted pairs on the orbits of the other real pairs: present, loss less present, joint less present"]
     for name in [r["name"] for r in control.table(peak_trace.OUT / "joint.tsv") if r["name"] != one.FAINT]:
         loss, chi, _, _ = planted(BAND, name)
@@ -400,7 +400,7 @@ def report_text() -> str:
         ),
     )
     text += [f"{name} {'holds' if good else 'fails'}: {what}" for name, good, what in verdicts]
-    text += fresh_text(bar) + after_text(bar)
+    text += fresh_text(bar) + further_text(bar)
     return "\n".join(text) + "\n"
 
 
