@@ -23,6 +23,7 @@ import hashlib
 import io
 import math
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -201,20 +202,32 @@ def local(work: Path, name: str) -> Path:
     return work / "warps" / short
 
 
+def size_of(url: str) -> int:
+    """The size that the archive states for a file, without its bytes."""
+    with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers=AGENT), timeout=60) as answer:  # noqa: S310
+        return int(answer.headers["Content-Length"])
+
+
 def fetch_stage(work: Path) -> None:
+    """Every warp of the plan; a file's stated size is taken from the limit before its first byte is asked for."""
     plan = read_rows(OUT / "plan.tsv")
     files = sorted({r["warp"] for r in plan} | {n for r in plan for n in r["references"].split(",") if n})
     (work / "warps").mkdir(parents=True, exist_ok=True)
     spent = sum(p.stat().st_size for p in (work / "warps").glob("*.fits"))
+    turn = threading.Lock()
 
     def one(name: str) -> dict[str, Any]:
         nonlocal spent
         path = local(work, name)
         if not path.exists():
-            if spent > LIMIT_BYTES:
-                raise RuntimeError("the byte limit of the record is reached")
+            size = size_of(ARCHIVE + name)
+            with turn:
+                if spent + size > LIMIT_BYTES:
+                    raise RuntimeError("the byte limit of the record is reached")
+                spent += size
             body = get(ARCHIVE + name)
-            spent += len(body)
+            if len(body) != size:
+                raise OSError(f"{name}: {len(body)} bytes, {size} stated")
             path.with_suffix(".part").write_bytes(body)
             path.with_suffix(".part").rename(path)
         body = path.read_bytes()
@@ -523,47 +536,49 @@ def apart_stage(work: Path) -> None:
     write_rows(OUT / "apart.tsv", rows)
 
 
-def stars_stage(work: Path) -> None:
-    """The matched filter's flux of bright stars over their flux within 3 arcsec, in the exposures that were used."""
-    states, _ = family()
-    plan, used = read_rows(OUT / "plan.tsv"), read_rows(OUT / "exposures.tsv")
-    planets = planets_of(work)
+def star_ratio(task: tuple[Path, Row, np.ndarray]) -> dict[str, Any] | None:
+    """The matched filter's flux of the bright stars of one exposure over their flux within 3 arcsec, by its median."""
+    work, r, sky = task
     gy, gx = np.mgrid[-30:31, -30:31]
     reach = np.hypot(gx, gy)
     inner, ring = reach <= 12, (reach > 20) & (reach <= 29)
-    rows = []
-    for r, u in zip(plan, used, strict=True):
-        if u["used"] == "0":
+    data, (_, header), _ = cut(local(work, r["warp"]), sky)
+    data = data - noise(data)[0]
+    shape = star(float(header["CHIP.SEEING"]))
+    seen = np.isfinite(data)
+    flux = fftconvolve(np.where(seen, data, 0.0), shape, mode="same") / (shape**2).sum()
+    filled = np.where(seen, data, -np.inf)
+    bright = (flux > 10 ** (0.4 * (25 - 19.5))) & (flux < 10 ** (0.4 * (25 - 16.5)))
+    ratio = []
+    for i, j in np.argwhere(bright & (filled == maximum_filter(filled, 61))):
+        if not (31 < i < 2 * HALF - 31 and 31 < j < 2 * HALF - 31):
             continue
-        place = planets.places_of(states[:1], orbits.EPOCH, np.array([float(r["mjd"]) + JD0]))
-        data, (_, header), _ = cut(local(work, r["warp"]), orbits.radec_of(place)[0, 0])
-        data = data - noise(data)[0]
-        shape = star(float(header["CHIP.SEEING"]))
-        seen = np.isfinite(data)
-        flux = fftconvolve(np.where(seen, data, 0.0), shape, mode="same") / (shape**2).sum()
-        filled = np.where(seen, data, -np.inf)
-        bright = (flux > 10 ** (0.4 * (25 - 19.5))) & (flux < 10 ** (0.4 * (25 - 16.5)))
-        ratio = []
-        for i, j in np.argwhere(bright & (filled == maximum_filter(filled, 61))):
-            if not (31 < i < 2 * HALF - 31 and 31 < j < 2 * HALF - 31):
-                continue
-            stamp = data[i - 30 : i + 31, j - 30 : j + 31]
-            if not np.isfinite(stamp).all():
-                continue
-            floor = np.median(stamp[ring])
-            # a neighbor in the ring would spoil the sky
-            if np.std(stamp[ring]) > 1.6 * 1.4826 * np.median(np.abs(stamp[ring] - floor)):
-                continue
-            whole = (stamp[inner] - floor).sum()
-            if whole > 0:
-                # the same sky is taken from both, as the filter sees it
-                under = floor / (shape**2).sum()
-                ratio.append((flux[i - 1 : i + 2, j - 1 : j + 2].max() - under) / whole)
-        if ratio:
-            rows.append(
-                {"filter": r["filter"], "mjd": r["mjd"], "stars": len(ratio), "ratio": f"{np.median(ratio):.3f}"}
-            )
-    write_rows(OUT / "stars.tsv", rows)
+        stamp = data[i - 30 : i + 31, j - 30 : j + 31]
+        if not np.isfinite(stamp).all():
+            continue
+        floor = np.median(stamp[ring])
+        # a neighbor in the ring would spoil the sky
+        if np.std(stamp[ring]) > 1.6 * 1.4826 * np.median(np.abs(stamp[ring] - floor)):
+            continue
+        whole = (stamp[inner] - floor).sum()
+        if whole > 0:
+            # the same sky is taken from both, as the filter sees it
+            under = floor / (shape**2).sum()
+            ratio.append((flux[i - 1 : i + 2, j - 1 : j + 2].max() - under) / whole)
+    if not ratio:
+        return None
+    return {"filter": r["filter"], "mjd": r["mjd"], "stars": len(ratio), "ratio": f"{np.median(ratio):.3f}"}
+
+
+def stars_stage(work: Path) -> None:
+    """The share of a real star's light that the filter keeps, in the exposures that were used."""
+    states, _ = family()
+    plan, used = read_rows(OUT / "plan.tsv"), read_rows(OUT / "exposures.tsv")
+    held = [r for r, u in zip(plan, used, strict=True) if u["used"] == "1"]
+    jd = np.array([float(r["mjd"]) for r in held]) + JD0
+    sky = orbits.radec_of(planets_of(work).places_of(states[:1], orbits.EPOCH, jd))[0]
+    rows = parallel.ordered_map(star_ratio, [(work, r, sky[k]) for k, r in enumerate(held)], min_items=2)
+    write_rows(OUT / "stars.tsv", [r for r in rows if r is not None])
 
 
 def report_text() -> str:

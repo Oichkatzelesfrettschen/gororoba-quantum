@@ -10,6 +10,7 @@ claims 1 to 6 and 9 without the findings below.
 | - | the Advisor | b0e3c6b2b | fix the head checks, the vacant seats and two dispositions first |
 | 3 | vibe, mistral-5-0-flash | d6bd7079e | proceed |
 | 3 | andorra, qwen4-35b | d6bd7079e | proceed |
+| 4 | hosted Codex | 500a88bbe | four findings |
 
 The run of the first reader ended with exit 5: an entry of another branch changed in the shared git configuration meanwhile. Its worktree was unchanged, and
 the report was read.
@@ -65,3 +66,12 @@ the report was read.
 | 4 | 23 exposures is no count by exposure | Fixed: 19 |
 | 5 | the change of distance is a second cause of the brightness | Fixed: 0.06 mag; 0.16 mag stay open |
 | 6 | the width of a real star is an inference | Fixed: labeled |
+
+## The hosted round
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `stars_stage` runs its exposures one after another | Fixed: `star_ratio` through `parallel.ordered_map`; the same table byte for byte |
+| 2 | the test images take a seed of no draw | Fixed: value 10 of the draw of 2026-12-28, in the ledger of seeds |
+| 3 | the color test plants and reads through one factor, which cancels | Fixed: fluxes of g, r and i written into the image; a table of reversed or of zero colors fails the test |
+| 4 | six downloads can pass the byte limit together | Fixed: the stated size is taken from the limit under a lock before the download; tests for the limit and for a short file |

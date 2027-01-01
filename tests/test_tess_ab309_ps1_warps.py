@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
 import ab309_ps1_warps as warps  # noqa: E402
 
 PLACE = np.array([54.0, 20.0])
+# docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json, values[10]
+NOISE_SEED = 57339
 NAMES = [f"rings.v3.skycell.1.2.wrp.r.5{k}000_00000.fits" for k in range(5)]
 
 
@@ -42,8 +44,7 @@ def image(rng: np.random.Generator, bodies: list[tuple[float, float, float]], si
 def work(tmp_path: Path) -> Path:
     """One exposure with a body of r 21 at the place, a star 20 arcsec east of it, and four references with the star."""
     (tmp_path / "warps").mkdir()
-    # the noise of the test images, not a draw of the study
-    rng = np.random.default_rng(np.random.SeedSequence(entropy=list(b"ps1-warps")))
+    rng = np.random.default_rng(NOISE_SEED)
     star = (900.0 - 80.0, 900.0, 4000.0)
     for k, name in enumerate(NAMES):
         body = [(900.3, 899.8, 10 ** (0.4 * 4.0))] if k == 0 else []
@@ -136,3 +137,44 @@ def test_profile_width_returns_a_gaussian() -> None:
 def test_scores_refuses_a_thin_cell() -> None:
     s = warps.scores(np.array([3.0, 3.0]), np.array([1.0, 4.0]), 2.0)
     require(s[0] == -np.inf and s[1] == 1.5)
+
+
+def test_sources_of_one_body_in_three_filters_read_one_r(work: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fluxes are written into the image here: r 21.3, g - r 0.42 and r - i 0.20, at zero point 25."""
+    monkeypatch.setattr(warps, "HALF", 320)
+
+    def read(band: str, change: float) -> tuple[float, float]:
+        with fits.open(work / "warps" / NAMES[0], mode="update") as hdus:
+            hdus[1].data[890:911, 890:911] += change * warps.star(4.4, 0.3, -0.2)
+        top, weight = warps.sampled(exposed((work, {**row(NAMES[1:]), "filter": band}, PLACE, [])), PLACE[None])
+        return float(top[0]), float(weight[0])
+
+    read("r", -(10 ** (0.4 * (25 - 21.0))))
+    for band, magnitude in (("g", 21.72), ("r", 21.30), ("i", 21.10)):
+        flux = 10 ** (0.4 * (25 - magnitude))
+        # the same noise stands in both images, so their difference is the source alone
+        bare, _ = read(band, 0.0)
+        top, weight = read(band, flux)
+        read(band, -flux)
+        require(22.5 - 2.5 * np.log10((top - bare) / weight) == pytest.approx(21.3, abs=0.06))
+
+
+def test_the_fetch_never_passes_its_byte_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    plan = [{"warp": f"/x/rings.v3.skycell.{k}.fits", "references": ""} for k in range(12)]
+    monkeypatch.setattr(warps, "read_rows", lambda path: plan)
+    monkeypatch.setattr(warps, "LIMIT_BYTES", 350)
+    monkeypatch.setattr(warps, "size_of", lambda url: 100)
+    monkeypatch.setattr(warps, "get", lambda url: bytes(100))
+    with pytest.raises(RuntimeError, match="byte limit"):
+        warps.fetch_stage(tmp_path)
+    held = list((tmp_path / "warps").iterdir())
+    require(len(held) == 3 and all(p.suffix == ".fits" for p in held))
+
+
+def test_a_file_shorter_than_stated_is_not_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(warps, "read_rows", lambda path: [{"warp": "/x/rings.v3.skycell.a.fits", "references": ""}])
+    monkeypatch.setattr(warps, "size_of", lambda url: 100)
+    monkeypatch.setattr(warps, "get", lambda url: bytes(60))
+    with pytest.raises(OSError, match="60 bytes"):
+        warps.fetch_stage(tmp_path)
+    require(not list((tmp_path / "warps").iterdir()))
