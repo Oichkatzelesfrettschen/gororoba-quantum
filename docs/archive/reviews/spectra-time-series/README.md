@@ -43,7 +43,7 @@ Period sets, after c282c6951:
 |---|---|
 | A name has no detection threshold: pure noise gets one | Confirmed: 2.2 percent of 46,000 noise draws. `timing.named` takes a least statistic; 0.6 percent are left. On the page |
 | The red noise of a timing file ends at 30 cycles in the span, and 26 of the 46 files hold none, so the 11 high peaks of the published residuals come from the model | Confirmed on all 46: 2 are left with the chain's red noise over the whole band. The sentence that the release's noise model is too quiet is replaced |
-| The same explains J1730-2304 and J0023+0923 | Confirmed for the first (44 wrong names become 2), for the second in part (43 become 26) |
+| The same explains J1730-2304 and J0023+0923 | Confirmed in the exploratory run, with larger signals: 44 wrong names become 2 for the first, 43 become 26 for the second. At the first amplitudes the wrong names of J1730-2304 become silence |
 | Random trials are even in frequency, so 70 percent lie under 100 days | Confirmed; the page gives four bands of period |
 | One resolution element admits a factor of two near the span | Confirmed; the page gives the share within 10 percent |
 | A refused frequency never blocks a name | Boundary: on the page and in the docstring |
@@ -52,7 +52,7 @@ Period sets, after c282c6951:
 | J1741+1351 gets no name without the gap | Confirmed; named on the page |
 | `published_peaks.py` holds no digests and imports the package under a second name | Replaced by `period_sets_checks.py`; every script of the branch uses one import path |
 | The changed method, with a least statistic and noise over the whole band, was never tested by a prediction (DeepSeek, Andorra, Mistral) | Accepted: PREDICTIONS-period-sets-full-noise.md fixed in ca4b2304f before the run, at the amplitudes of the first test. Six of seven hold; Q4 fails at 87.5 percent for 90, so the changed method does not replace the first |
-| The error bars of the wrong names come from no script (all three) | Fixed: the scorer gives them |
+| The error bars of the wrong names come from no script (all three) | Fixed: `period_sets_score.py` and `period_sets_checks.py --table` give them |
 | "Under 1 percent at 30 days" is false for spans under 8 years (DeepSeek, Andorra) | Fixed: 0.5 to 2.4 percent |
 | 9 of 11 needs the noise carried to 30 days; the 30 frequencies give 6 | Fixed |
 | `right` counts trials without a name (DeepSeek) | Refuted for the verdicts: they use `named_right`; `peak_right` is a count of its own |
@@ -68,3 +68,5 @@ Period sets, after c282c6951:
 | That a timing file holds 30 frequencies is not in the record (Andorra) | Read from the 20 files with PINT: 30 in each |
 
 Advisor, at f6f9edf05: fix first. The records are replayed with the present code on two pulsars; three sentences now agree with the failed Q4; its cause, shallow red noise carried past its fitted range, is on the page.
+
+Delta read, Gemini Neon high, at 496bee240: fix first. Three rounded figures, the cause of the loss of J1730-2304, a stale line of this record, the table without a script and the missing digests of the noise chains are fixed. It confirms that the stricter form was fixed before its run and that the changes of the scripts change no result.

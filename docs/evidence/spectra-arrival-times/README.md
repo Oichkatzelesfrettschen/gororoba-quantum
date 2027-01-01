@@ -7,7 +7,7 @@ and the amplitude at a known period hold. **The first scan named 34 of 40 plante
 
 ## Period sets on 46 unread pulsars
 
-**All of P1 to P9 that give a verdict hold, so by the rule set beforehand the method may name an unknown period of a sinusoid at the strength planted here.** Checks made later show three limits: without a least statistic it also names 2 percent of pure noise, its noise model lacks red noise at the short periods, and a period over 1,000 days is only roughly right. A stricter form that mends the first two [names 87 percent of the random periods where 90 were asked](#the-stricter-form-under-a-prediction), so it does not replace the method; its names are more often right.
+**All of P1 to P9 that give a verdict hold, so by the rule set beforehand the method may name an unknown period of a sinusoid at the strength planted here.** Checks made later show three limits: without a least statistic it also names 2 percent of pure noise, its noise model lacks red noise at the short periods, and a period over 1,000 days is only roughly right. A stricter form, with a least statistic and the red noise carried on, [names 87 percent of the random periods where 90 were asked](#the-stricter-form-under-a-prediction), so it does not replace the method; its names are more often right.
 The answer is every period whose statistic lies within a drop of the highest. A name is given only when all of them lie within one resolution element, 1/span in frequency, of the highest. A planted trial without a name counts as a failure.
 [Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random frequencies and 200 at 300 days; errors come from the spread between pulsars. Percent:
 
@@ -19,7 +19,7 @@ The answer is every period whose statistic lies within a drop of the highest. A 
 | P5, pulsars with over 10 percent wrong names in either kind | at most 1 in 10 | 2 of 46 | the same 2 | yes |
 | P3a, the 36 pulsars over 6 years, named rightly | at least 95 | | 96.4 +- 1.8 | yes |
 | P3b, the 9 under 5 years, named rightly | at least 50 | | 78.2 +- 9.4 | yes |
-| P3b, wrong among their names | at most 5 | 2.2 +- 1.7 | 2.3 +- 2.4 | yes |
+| P3b, wrong among their names | at most 5 | 2.2 +- 1.6 | 2.3 +- 2.4 | yes |
 | P6, short pulsars get a name less often | at least 10 points | | 16.7 points | yes |
 | P7, void | | | 24 points, no verdict | |
 | P8, the gap costs names | at least 30 points, median | | 61, over 6 pulsars | yes |
@@ -40,7 +40,7 @@ A reader asked what the scan does with no signal, over the long periods and with
 | the same power law carried to 30 days | 2, J0023+0923 and J1125+7819 | 7 |
 | expected | 0.5 | 2.3 |
 
-So 9 of the 11 high peaks are what the red noise of the chains allows once it is carried to 30 days; at the 30 frequencies alone it allows 6 of them. Two remain, at 53 and 43 days; neither is claimed as a signal. Carrying the power law past the 30 frequencies at which it was fitted is an assumption.
+So 9 of the 11 high peaks are what the red noise of the chains allows once it is carried to 30 days; at the 30 frequencies alone it allows 6 of them, and J1747-4036 comes in at 1.0 percent. Two remain, at 53 and 43 days; neither is claimed as a signal. Carrying the power law past the 30 frequencies at which it was fitted is an assumption.
 For the 20 pulsars whose timing file holds red noise, its amplitude and the median of the chain differ by 0.006 in the logarithm in the median, so the units agree; single pulsars differ by up to 0.85, mostly with an opposite change of the slope.
 
 **Wrong names fall with it, in part because the planted signals of this run are larger.** With 300 sinusoids a pulsar, spread evenly in the logarithm of the period:
@@ -48,9 +48,9 @@ For the 20 pulsars whose timing file holds red noise, its amplitude and the medi
 | Period | Named rightly, timing file | Wrong among names | Named rightly, carried to 30 days | Wrong among names | Within 10 percent of the period, both models |
 |---|---|---|---|---|---|
 | 30 to 100 days | 92 | 1.0 | 96 | 0.2 | 93, 96 |
-| 100 to 365 days | 90 | 1.8 | 94 | 0.9 | 89, 94 |
+| 100 to 365 days | 90 | 1.8 | 94 | 0.9 | 89, 93 |
 | 365 to 1,000 days | 89 | 1.4 | 92 | 1.0 | 83, 87 |
-| over 1,000 days | 90 | 0.6 | 93 | 0.2 | 63, 66 |
+| over 1,000 days | 90 | 0.6 | 93 | 0.2 | 62, 66 |
 | all | 90.6 | 1.2 +- 0.5 | 93.8 | 0.5 +- 0.2 | |
 
 J1730-2304, one of the two pulsars of P5, goes from 44 wrong names of 192 to 2 of 278. J0023+0923 keeps 26 of 232, and its peak stays. Both columns plant a statistic of 60 under their own model, so the amplitudes of the second are larger; its drop comes from 2,000 draws in place of 10,000.
@@ -78,7 +78,8 @@ J1730-2304, one of the two pulsars of P5, goes from 44 wrong names of 192 to 2 o
 **By its own rule the stricter form does not replace the first, since Q4 fails.** It gives 473 fewer right names of 9,200 at random frequencies, and 467 of them belong to five pulsars: J1643-1224, J1012+5307, J1730-2304, J1903+0327 and J0437-4715. Under the fuller noise the same sinusoid has a median statistic of 12 to 33 there and not 60, so it is a weak signal, and the scan mostly stays silent.
 In the other 41 it names about as many as before. The wrong names of J1730-2304 in the first test, 59 of 228, become silence and not right names: at 300 days it names none of 200, so Q7 holds there without saying anything.
 
-**The loss comes from the extrapolation.** The five have shallow red noise in the chain, slopes of 0.4 to 1.5, where the median of the other 41 is 3.1. A shallow law carried past the 30 frequencies at which it was fitted puts much noise at short periods. So Q4 fails on the assumption named above, and a fit of the red noise over the whole band would decide it. For J1730-2304 the release did not find the red noise significant.
+**Where the loss comes from.** The five have shallow red noise in the chain, slopes of 0.4 to 1.5, where the median of the other 41 is 3.1, and a shallow law carried past the 30 frequencies at which it was fitted puts much noise at short periods. J1643-1224, J1012+5307, J1903+0327 and J0437-4715 keep their names at 300 days and lose 391 at random frequencies, which points to the extrapolation; a run with the 30 frequencies alone at these amplitudes would separate it from the change of the noise values and was not made.
+J1730-2304 is another case: it loses its names at 300 days too, inside the 30 frequencies, to red noise that its timing file leaves out as not significant. A fit of the red noise over the whole band would decide both.
 
 The stricter form errs less, in 0.24 percent of its 16,603 names against 0.9 of 17,216, and names less. Neither replaces a second data set for a claim about a real pulsar. The least statistic comes from the same noise model as the scan, so it is no independent control of false names.
 
@@ -87,12 +88,13 @@ The stricter form errs less, in 0.24 percent of its 16,603 names against 0.9 of 
 ```sh
 "$PYTHON" period_sets_score.py period-sets-fresh.json --gaps period-sets-gaps.json
 "$PYTHON" period_sets_full_noise.py --score
+"$PYTHON" period_sets_checks.py --table            # with RELEASE also the red noise of timing file and chain
 "$PYTHON" period_sets.py RELEASE --set fresh --trials 200 --out fresh.json   # P1 to P9, about 5 hours on 4 cores
 "$PYTHON" period_sets_checks.py RELEASE
 "$PYTHON" period_sets_full_noise.py RELEASE
 ```
 
-The scripts changed after the runs, in an import path and in two functions taken out of a longer one. The present code gives J1843-1113 and J1946+3417 again with every count equal and the drop within 3e-11. It also writes the cuts of the first 3.5 years, which the record of P1 to P7 lacks.
+[noise-chains.sha256](noise-chains.sha256) names the noise chains used. The scripts changed after the runs, in an import path and in one function taken out of a longer one. The present code gives J1843-1113 and J1946+3417 again with every count equal and the drop within 3e-11. It also writes the cuts of the first 3.5 years, which the record of P1 to P7 lacks.
 
 ## Mechanism
 

@@ -1,6 +1,7 @@
 """What the period sets leave open on the 46 pulsars of period-sets-fresh.json. Exploratory: no prediction precedes it.
 
     period_sets_checks.py RELEASE [--out FILE] [--only PULSAR ...]
+    period_sets_checks.py [RELEASE] --table [--out FILE]
 
 Three noise models: "par", the timing file of the release, whose red noise, where it has any, stops at 30 cycles in
 the span; "chain", the median red noise of the release's noise chain at the same 30 frequencies; "full", that power law
@@ -32,6 +33,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
 import period_sets as ps  # noqa: E402
+import period_sets_score as score  # noqa: E402
 
 import parallel  # noqa: E402
 from spectra import timing  # noqa: E402
@@ -151,12 +153,67 @@ def pulsar(item: tuple[int, float, str, str, str]) -> dict[str, Any]:
     return out
 
 
+def table(rows: list[dict[str, Any]]) -> None:
+    """The counts and shares of README.md from a record."""
+    for m in ("par", "chain", "full"):
+        p = np.array([r[m]["published"]["p"] for r in rows])
+        names, passing = (sum(r[m][k] for r in rows) for k in ("null_named", "null_named_and_passes"))
+        # p is (1 + count) / (1 + NULLS), so a count of 9 stands for 1 percent.
+        print(m, "high peaks", int((p <= 0.01).sum()), int((p <= 0.05).sum()), "noise named", names, passing)
+    for m in ("par", "full"):
+        for i in range(len(BANDS) - 1):
+            band = [r[m]["planted"][i] for r in rows]
+            n, covered, named, right, close = (
+                sum(b[k] for b in band) for k in ("trials", "covered", "named", "right", "right_within_10_percent")
+            )
+            shares = (right / n, 1 - right / named, close / n)
+            print(m, band[0]["from_days"], n, covered, *(f"{100 * x:.1f}" for x in shares))
+        whole = [{"all": {k: sum(b[k] for b in r[m]["planted"]) for k in ("named", "right")}} for r in rows]
+        for w in whole:
+            w["all"]["named_right"] = w["all"].pop("right")
+        share, error = score.wrong(whole, "all")
+        print(m, "all", sum(w["all"]["named_right"] for w in whole), f"wrong {100 * share:.2f} +- {100 * error:.2f}")
+
+
+def compare(folder: Path, rows: list[dict[str, Any]]) -> None:
+    """The red noise of the timing files that hold it, less the median of the chain."""
+    from pint.models import get_model
+
+    found = []
+    for r in rows:
+        if r["red_noise_in_par"]:
+            par = str(next((folder / "par").glob(f"{r['pulsar']}_*.nb.par")))
+            noise = get_model(par, allow_name_mixing=True).components["PLRedNoise"].get_plc_vals()
+            chain = r["chain_red_noise"]
+            found.append(
+                (np.log10(float(noise[0])) - chain["log10_amplitude"], float(noise[1]) - chain["slope"], noise[2])
+            )
+    x = np.array(found, dtype=float)
+    print(
+        len(x),
+        "timing files; log10 amplitude less the chain: median",
+        np.median(x[:, 0]),
+        "largest",
+        abs(x[:, 0]).max(),
+    )
+    print("correlation with the change of slope", np.corrcoef(x[:, 0], x[:, 1])[0, 1], "frequencies", set(x[:, 2]))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("release", type=Path)
+    parser.add_argument("release", type=Path, nargs="?")
+    parser.add_argument("--table", action="store_true")
     parser.add_argument("--out", type=Path, default=HERE / "period-sets-checks.json")
     parser.add_argument("--only", nargs="+")
     a = parser.parse_args()
+    if a.table:
+        rows = json.loads(a.out.read_text())["pulsars"]
+        table(rows)
+        if a.release:
+            compare(a.release / "narrowband", rows)
+        return
+    if a.release is None:
+        parser.error("name the folder of the release, or --table")
     folder, items = a.release / "narrowband", []
     for i, r in enumerate(json.loads((HERE / "period-sets-fresh.json").read_text())["pulsars"]):
         par, tim = (str(next((folder / k).glob(f"{r['pulsar']}_*.nb.{k}"))) for k in ("par", "tim"))
