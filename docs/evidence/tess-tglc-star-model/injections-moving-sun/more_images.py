@@ -34,9 +34,12 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[3] / "gororoba_qua
 import best_member_batched as batched  # noqa: E402
 import best_member_eight as ei  # noqa: E402
 
+import parallel  # noqa: E402
+
 SEED = 50573
 BOOTSTRAP_SEED = 10767
 RESAMPLES = 100_000
+BLOCK = 100  # samples that share one draw of resamples
 IMAGES, EXTENDED = 8, 16
 TRACKS = 1000
 LEAST_SCORED = 900
@@ -251,6 +254,29 @@ def skewed_limit(shares: np.ndarray) -> float:
     return float(mean - np.quantile(pivot, 0.025) * error)
 
 
+def bootstrap_misses(item: tuple[int, np.ndarray, float, int]) -> int:
+    """How many rows of a block of samples have a bootstrap upper limit under MEAN.
+
+    All rows of the block meet one draw of resamples. A resample is the count of each member, so the means and spreads
+    of all rows are two matrix products.
+    """
+    stream, drawn, mean, resamples = item
+    n = drawn.shape[1]
+    counts = (
+        np.random.default_rng([BOOTSTRAP_SEED, 1, stream]).multinomial(n, np.full(n, 1 / n), resamples).astype(float)
+    )
+    middle, error = drawn.mean(axis=1), drawn.std(axis=1, ddof=1) / np.sqrt(n)
+    centered = (drawn - middle[:, None]).T
+    shift = counts @ centered / n
+    variance = (counts @ centered**2 / n - shift**2) / (n - 1)
+    held = variance > 1e-9 * error**2  # A resample of equal members has no spread.
+    pivot = np.divide(shift, np.sqrt(np.where(held, variance, 1.0)), out=np.zeros_like(shift), where=held)
+    low = np.quantile(pivot, 0.025, axis=0)
+    for k in np.flatnonzero(~held.all(axis=0)):
+        low[k] = np.quantile(pivot[held[:, k], k], 0.025) if held[:, k].any() else 0.0
+    return int((middle - low * error < mean).sum())
+
+
 def misses(shares: np.ndarray, samples: int = 6000, resamples: int = 3000) -> dict[str, tuple[float, float]]:
     """How often both upper limits lie under a known true mean, for three shapes with the mean and spread of SHARES.
 
@@ -266,19 +292,13 @@ def misses(shares: np.ndarray, samples: int = 6000, resamples: int = 3000) -> di
         "gamma": rng.gamma(1 / ratio, mean * ratio, (samples, n)),
         "lognormal": rng.lognormal(np.log(mean) - np.log1p(ratio) / 2, np.log1p(ratio) ** 0.5, (samples, n)),
     }
+    blocks = [(x, at) for x in shapes.values() for at in range(0, samples, BLOCK)]
+    items = [(stream, x[at : at + BLOCK], mean, resamples) for stream, (x, at) in enumerate(blocks)]
+    under = np.array(parallel.ordered_map(bootstrap_misses, items, min_items=2)).reshape(len(shapes), -1).sum(axis=1)
     out = {}
-    for name, drawn in shapes.items():
+    for (name, drawn), count in zip(shapes.items(), under, strict=True):
         error = drawn.std(axis=1, ddof=1) / np.sqrt(n)
-        under = 0
-        for x, e in zip(drawn, error, strict=True):
-            if e == 0:
-                under += int(x[0] < mean)
-                continue
-            again = x[rng.integers(0, n, (resamples, n))]
-            spread = again.std(axis=1, ddof=1)
-            pivot = (again.mean(axis=1) - x.mean())[spread > 0] / (spread[spread > 0] / np.sqrt(n))
-            under += int(x.mean() - np.quantile(pivot, 0.025) * e < mean)
-        out[name] = (float(np.mean(drawn.mean(axis=1) + t.ppf(0.975, n - 1) * error < mean)), under / samples)
+        out[name] = (float(np.mean(drawn.mean(axis=1) + t.ppf(0.975, n - 1) * error < mean)), int(count) / samples)
     return out
 
 
