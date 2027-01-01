@@ -33,8 +33,8 @@ the two differ.
   bounded fixtures; historical replays, digest and source checks live in
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
-- The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. If GitHub starts none,
-  exit 0 of gororoba-infrastructure's `hosts/quantum-pr-checks.sh BRANCH` on that head does (owner, 2027-01-01).
+- Exit 0 of gororoba-infrastructure's `hosts/quantum-pr-checks.sh BRANCH` on the head admits a merge; no
+  hosted check is required (owner, 2027-01-01).
   `full.yml` runs the test and contract suites nightly, and a red main
   is repaired before the next merge. A push needs no local gate run or premerge replay, despite the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
