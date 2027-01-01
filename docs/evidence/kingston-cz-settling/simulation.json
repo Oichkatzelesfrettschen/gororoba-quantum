@@ -69,7 +69,7 @@
     "G(310) moved": 0.069,
     "along z": 0.016,
     "t80 as read": 6.054,
-    "t80 less waits": 2.025
+    "t80 less waits": 2.008
    },
    "phase": {
     "right": 1.0,
@@ -152,7 +152,7 @@
     "G(310) moved": 0.064,
     "along z": 0.018,
     "t80 as read": 5.855,
-    "t80 less waits": 1.67
+    "t80 less waits": 1.573
    },
    "phase": {
     "right": 1.0,
@@ -402,7 +402,7 @@
     "G(310) moved": 0.072,
     "along z": 0.017,
     "t80 as read": 6.121,
-    "t80 less waits": 6.999
+    "t80 less waits": 30.804
    },
    "phase": {
     "right": 1.0,
@@ -484,8 +484,8 @@
     "D(0) moved": 0.064,
     "G(310) moved": 0.059,
     "along z": 0.016,
-    "t80 as read": 97.062,
-    "t80 less waits": 72.218
+    "t80 as read": 116.254,
+    "t80 less waits": 73.982
    },
    "phase": {
     "right": 1.0,
@@ -566,8 +566,8 @@
     "D(0) moved": 0.056,
     "G(310) moved": 0.06,
     "along z": 0.017,
-    "t80 as read": 98.618,
-    "t80 less waits": 71.354
+    "t80 as read": 120.256,
+    "t80 less waits": 68.318
    },
    "phase": {
     "right": 1.0,
@@ -648,8 +648,8 @@
     "D(0) moved": 0.066,
     "G(310) moved": 0.063,
     "along z": 0.017,
-    "t80 as read": 94.984,
-    "t80 less waits": 69.403
+    "t80 as read": 104.78,
+    "t80 less waits": 65.014
    },
    "phase": {
     "right": 1.0,
@@ -730,8 +730,8 @@
     "D(0) moved": 0.075,
     "G(310) moved": 0.072,
     "along z": 0.016,
-    "t80 as read": 1.961,
-    "t80 less waits": 2.059
+    "t80 as read": 2.038,
+    "t80 less waits": 1.992
    },
    "phase": {
     "right": 1.0,
@@ -900,7 +900,7 @@
     "G(310) moved": 0.066,
     "along z": 0.016,
     "t80 as read": 4.367,
-    "t80 less waits": 4.353
+    "t80 less waits": 4.315
    },
    "phase": {
     "right": 1.0,
@@ -909,13 +909,13 @@
     }
    },
    "gate": {
-    "right": 0.97,
+    "right": 0.975,
     "verdicts": {
      "back by 17": 0.005,
      "back by 17 or 34": 0.005,
      "back by 34": 0.93,
-     "back by 34 or 70": 0.035,
-     "back by 70": 0.025
+     "back by 34 or 70": 0.04,
+     "back by 70": 0.02
     }
    }
   },
@@ -1071,7 +1071,7 @@
     "G(310) moved": 0.066,
     "along z": 0.016,
     "t80 as read": 28.47,
-    "t80 less waits": 28.714
+    "t80 less waits": 29.915
    },
    "phase": {
     "right": 1.0,
@@ -1242,7 +1242,7 @@
     "t80 less waits": 2.088
    },
    "phase": {
-    "right": 0.81,
+    "right": 1.0,
     "verdicts": {
      "flat": 0.81,
      "no front, settled by 16": 0.025,
@@ -1253,7 +1253,7 @@
     }
    },
    "gate": {
-    "right": 0.79,
+    "right": 0.98,
     "verdicts": {
      "back by 17": 0.54,
      "back by 17 or 34": 0.245,
@@ -1333,7 +1333,7 @@
     "t80 less waits": 2.339
    },
    "phase": {
-    "right": 0.775,
+    "right": 1.0,
     "verdicts": {
      "flat": 0.775,
      "no front, settled by 16": 0.01,
@@ -1343,7 +1343,7 @@
     }
    },
    "gate": {
-    "right": 0.775,
+    "right": 1.0,
     "verdicts": {
      "back by 17": 0.57,
      "back by 17 or 34": 0.07,
@@ -1418,11 +1418,11 @@
     "D(0) moved": 0.066,
     "G(310) moved": 0.063,
     "along z": 0.014,
-    "t80 as read": 48.771,
-    "t80 less waits": 70.018
+    "t80 as read": 51.022,
+    "t80 less waits": 57.656
    },
    "phase": {
-    "right": 0.81,
+    "right": 1.0,
     "verdicts": {
      "flat": 0.81,
      "no front, settled by 16": 0.005,
@@ -1432,7 +1432,7 @@
     }
    },
    "gate": {
-    "right": 0.795,
+    "right": 0.985,
     "verdicts": {
      "back by 17 or 70": 0.005,
      "back by 310": 0.005,
@@ -1508,8 +1508,8 @@
     "D(0) moved": 0.068,
     "G(310) moved": 0.068,
     "along z": 0.017,
-    "t80 as read": 1.986,
-    "t80 less waits": 2.103
+    "t80 as read": 0.0,
+    "t80 less waits": 0.0
    },
    "phase": {
     "right": 1.0,
@@ -1518,9 +1518,9 @@
     }
    },
    "gate": {
-    "right": 0.0,
+    "right": 1.0,
     "verdicts": {
-     "uneven": 1.0
+     "back by 17": 1.0
     }
    }
   },
@@ -1680,8 +1680,8 @@
     "D(0) moved": 0.075,
     "G(310) moved": 0.076,
     "along z": 0.017,
-    "t80 as read": 1.693,
-    "t80 less waits": 1.711
+    "t80 as read": 1.368,
+    "t80 less waits": 1.441
    },
    "phase": {
     "right": 1.0,
@@ -1850,8 +1850,8 @@
     "D(0) moved": 0.066,
     "G(310) moved": 0.058,
     "along z": 0.017,
-    "t80 as read": 103.187,
-    "t80 less waits": 82.413
+    "t80 as read": 129.38,
+    "t80 less waits": 89.925
    },
    "phase": {
     "right": 1.0,
@@ -2020,8 +2020,8 @@
     "D(0) moved": 0.075,
     "G(310) moved": 0.083,
     "along z": 0.016,
-    "t80 as read": 79.972,
-    "t80 less waits": 69.84
+    "t80 as read": 113.902,
+    "t80 less waits": 73.664
    },
    "phase": {
     "right": 1.0,
@@ -2184,8 +2184,8 @@
     "D(0) moved": 0.066,
     "G(310) moved": 0.062,
     "along z": 0.017,
-    "t80 as read": 94.874,
-    "t80 less waits": 64.303
+    "t80 as read": 112.298,
+    "t80 less waits": 55.38
    },
    "phase": {
     "right": 1.0,

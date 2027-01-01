@@ -57,12 +57,12 @@ written order, delays and lengths. The machine takes delays in steps of 1 dt and
 |---|---|
 | phase moves | some D reaches 0.2 rad: G may then hold much of the turns of the waits |
 | nothing added | 310 dt add less than 0.15 rad in both states |
-| uneven | no law b + g(1 - exp(-R/t)) meets the twelve turns: chi squared above 26 for 7 degrees of freedom |
-| back by R | the first rest of the sweep that is no shorter than t80, where the fitted law reaches 0.8 of its value at 310 dt. t80 is reported with its range. The fit runs twice, see below; where the two name different rests, the verdict holds both, "back by 8 or 17" |
+| uneven | neither b + g(1 - exp(-R/t)) nor one step at a rest of the sweep meets the twelve turns: chi squared above 26 for 7 degrees of freedom |
+| back by R | the first rest of the sweep that is no shorter than t80, where the better of the two laws reaches 0.8 of its value at 310 dt. t80 is reported with its range. The fit runs twice, see below; where the two name different rests, the verdict holds both, "back by 8 or 17" |
 
 **What the waits add to G.** If the frequency makes D, six waits of R add (6/14)(D(R) - D(0)) to G(R). With D just under its bound at both ends that is 0.17 rad, as much as the whole of G with 118 in 1. If the axis makes D, they add nothing. Neither can be excluded, so the fit is made with and without that share.
 
-Scatter in 200 drawn jobs, from the simulation record: 0.036 rad for D, 0.034 for G, 0.05 for the misfit and for a difference of D summed over both states, 0.07 for a reading of two passes less the other two, 0.017 along z.
+Scatter in 200 drawn jobs, from the simulation record: 0.036 rad for D, 0.035 for G, 0.05 for the misfit and for a difference of D summed over both states, 0.075 for a reading of two passes less the other two, 0.017 along z. t80 scatters by 2 dt where it is 13, and by 9 where it is 52.
 
 ## Prediction
 
@@ -85,10 +85,12 @@ What would refute the last report: a misfit above 0.25 at 151, or 109 with a pha
 
 ## Power
 
-[simulation.json](simulation.json), 200 drawn jobs for each of 20 planted faults, with the readings expected of each.
+[simulation.json](simulation.json), 200 drawn jobs for each of 26 planted faults, with the readings expected of each.
 
-- The phase is read right in every drawn job of every fault. A front that ends at once reads "by 2"; one that fades in 2 dt reads "by 2" or "by 4", one that fades in 5 dt "by 4" or "by 8". These are the steps of the sweep, not errors.
-- The gate is read right in 0.91 to 1.00. The rest are one step off, by a t80 close to a rest of the sweep.
+- **Phase:** read right in every drawn job. A front that ends at once reads "by 2"; one that fades in 2 dt reads "by 2" or "by 4", one that fades in 5 dt "by 4" or "by 8".
+- **Gate:** the right rest is named, alone or beside its neighbor in the sweep, in 0.95 to 1.00 of the jobs for one time of recovery, for a step, and for an overshoot of 0.3 that fades in 40 dt.
+- **Blind spot:** a gate that comes back by half in 4 dt and by half in 100 dt needs more than 70 dt for 0.8. The rule says so in 0.125 of the jobs and mostly names 34. The errors do not tell two times from one. The turn at each rest is reported beside the verdict.
+- **Waits near the bound,** 0.08 rad in all: "phase moves" in a fifth of the jobs. That counts as right in the record, but it is safety and not power.
 - The planted laws for 151 meet both values of prediction 3. A law with two opposed shifts, which the last report also fitted, reads "tips" here.
 
 The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit back from Qiskit's state vector, and hold each pulse to its place.
@@ -99,10 +101,10 @@ The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit 
 - An axis and a frequency are not told apart, as shown above. Neither is a cause within the 8 dt that a pulse lasts: a start at d reads ψ near d + 4 dt, weighted by the pulse.
 - D is a sum over seven waits. It does not show whether each cz does the same.
 - 0 dt between the gates is a row with no rest; 8 dt are too short for a pair, so G below 16 dt has no split into gates and waits. "phase moves" guards that at 109. At 151 no part of the gate is named.
-- "back by" assumes one time for both states and a law that saturates. "uneven" catches a gross misfit only: 0.1 rad at one rest passes.
+- "back by" assumes one time for both states and a law that saturates or steps. "uneven" catches a gross misfit only; see the blind spot above.
 - D(120) against 0.2 rad is not zero. A slow rest of the phase up to that size passes as settled.
 - The reading of G at 109 with 118 in 1 is small, 0.14 to 0.23 rad in the last two jobs; the fit leans on the other state.
-- The waits at 109 read -0.034 ± 0.008 rad in the last job, which nothing explains. In the model it moves the step in 0.03 of the jobs.
+- The waits at 109 read -0.034 ± 0.008 rad in the last job, which nothing explains. In the model it changes the rest that is named in 0.03 of the jobs. What six waits add in the first 4 dt is read by no pulse and stays in G.
 - The simulation takes one gate length and median lifetimes for every site.
 - The service gives no time for a circuit; the order of play is an assumption. Other limits of the readout, the neighbor and the drift stand in the [last case](../../../results/live/2026-12-31T012729.745837Z/CASE.md).
 - The bounds were set with the last job in view.
