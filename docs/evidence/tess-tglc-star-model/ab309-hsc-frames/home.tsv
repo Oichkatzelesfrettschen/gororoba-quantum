@@ -1,51 +1,51 @@
 track	set	S	east	north	magnitude
 ZTF orbit	Y 1006	17.556	0.10	0.00	22.09
-catalogued orbit	Y 1006	2.110	12.13	5.82	24.41
+catalogued orbit	Y 1006	2.082	0.30	0.10	24.42
 ZTF orbit	Y 1007	53.148	0.10	0.00	22.22
-catalogued orbit	Y 1007	1.662	9.43	4.92	26.01
-ZTF orbit	z early	84.332	0.00	0.00	22.06
-catalogued orbit	z early	1.480	10.23	6.22	26.55
-ZTF orbit	z late	22.162	-0.10	0.30	22.52
-catalogued orbit	z late	0.826	9.73	5.82	26.88
+catalogued orbit	Y 1007	1.239	-0.60	1.00	26.33
+ZTF orbit	z early	84.334	0.00	0.00	22.06
+catalogued orbit	z early	1.701	-0.40	1.10	26.39
+ZTF orbit	z late	18.447	-0.30	0.30	22.71
+catalogued orbit	z late	0.900	-0.90	0.70	26.75
 ZTF orbit	89022	13.026	0.00	0.00	22.00
-catalogued orbit	89022	2.308	11.23	6.32	23.89
-ZTF orbit	89024	11.904	0.10	0.00	22.17
-catalogued orbit	89024	2.264	12.03	4.52	23.99
+catalogued orbit	89022	1.579	-0.50	1.40	24.31
+ZTF orbit	89024	11.905	0.10	0.00	22.17
+catalogued orbit	89024	2.403	1.20	0.80	23.92
 ZTF orbit	89318	23.127	0.10	0.00	22.17
-catalogued orbit	89318	1.945	10.23	3.62	24.89
+catalogued orbit	89318	1.376	-0.20	0.50	25.26
 ZTF orbit	89322	25.200	0.10	0.10	22.10
-catalogued orbit	89322	1.450	9.63	4.22	25.24
+catalogued orbit	89322	1.920	1.20	0.90	24.93
 ZTF orbit	89324	24.314	0.10	0.00	22.25
-catalogued orbit	89324	1.641	10.63	5.42	25.21
+catalogued orbit	89324	1.520	-1.10	1.00	25.30
 ZTF orbit	89326	23.890	0.10	0.00	22.26
-catalogued orbit	89326	1.599	10.83	6.32	25.23
+catalogued orbit	89326	1.012	-0.40	-0.70	25.72
 ZTF orbit	89328	23.239	0.00	0.00	22.24
-catalogued orbit	89328	2.123	11.33	4.82	24.88
+catalogued orbit	89328	2.199	-0.40	0.40	24.84
 ZTF orbit	90086	47.573	0.00	0.10	22.08
-catalogued orbit	90086	1.654	11.63	5.72	25.85
-ZTF orbit	90088	38.066	0.00	0.00	22.08
-catalogued orbit	90088	3.677	10.73	4.52	24.72
+catalogued orbit	90086	1.743	1.10	0.50	25.80
+ZTF orbit	90088	38.071	0.00	0.00	22.08
+catalogued orbit	90088	3.591	0.20	-0.60	24.74
 ZTF orbit	90090	30.992	0.00	0.10	22.01
-catalogued orbit	90090	1.412	10.03	5.02	25.44
+catalogued orbit	90090	1.487	-1.50	0.00	25.37
 ZTF orbit	90092	22.942	0.00	0.10	22.07
-catalogued orbit	90092	1.073	10.83	6.32	25.46
+catalogued orbit	90092	2.065	-0.90	0.90	24.74
 ZTF orbit	90094	36.571	0.00	0.00	22.01
-catalogued orbit	90094	1.814	10.73	5.52	25.35
+catalogued orbit	90094	1.891	-1.40	-0.50	25.26
 ZTF orbit	90096	25.727	0.00	0.00	22.00
-catalogued orbit	90096	1.474	11.13	4.22	25.16
-ZTF orbit	90298	15.014	0.00	0.10	22.10
-catalogued orbit	90298	1.355	10.83	4.22	25.42
-ZTF orbit	90300	9.482	0.30	0.40	22.78
-catalogued orbit	90300	1.972	12.33	5.12	24.73
+catalogued orbit	90096	1.589	0.00	1.50	25.08
+ZTF orbit	90298	12.311	0.20	0.30	22.70
+catalogued orbit	90298	1.140	0.30	-0.90	25.38
+ZTF orbit	90300	9.484	0.30	0.40	22.78
+catalogued orbit	90300	1.590	-1.30	-0.50	24.96
 ZTF orbit	90320	3.477	-0.70	0.60	24.03
-catalogued orbit	90320	2.015	11.43	6.12	24.69
-ZTF orbit	90322	3.797	0.20	0.20	20.70
-catalogued orbit	90322	1.408	11.23	5.72	25.44
-ZTF orbit	90324	5.276	-0.60	0.30	23.68
-catalogued orbit	90324	1.840	10.93	3.82	25.09
-ZTF orbit	90326	3.857	-0.60	0.30	23.70
-catalogued orbit	90326	1.323	10.53	5.82	25.09
+catalogued orbit	90320	2.026	0.90	0.90	24.70
+ZTF orbit	90322	2.911	0.20	0.90	24.24
+catalogued orbit	90322	1.130	0.70	0.50	25.48
+ZTF orbit	90324	5.277	-0.60	0.30	23.68
+catalogued orbit	90324	1.768	0.30	-1.40	25.13
+ZTF orbit	90326	3.858	-0.60	0.30	23.70
+catalogued orbit	90326	1.308	0.00	0.70	25.10
 ZTF orbit	90328	17.539	-0.20	0.10	22.27
-catalogued orbit	90328	1.783	9.53	5.12	25.00
-ZTF orbit	90330	11.883	-0.10	0.30	22.58
-catalogued orbit	90330	1.158	11.63	6.22	25.38
+catalogued orbit	90328	2.168	-1.40	-0.20	24.79
+ZTF orbit	90330	11.884	-0.10	0.30	22.58
+catalogued orbit	90330	1.279	1.00	1.10	25.28

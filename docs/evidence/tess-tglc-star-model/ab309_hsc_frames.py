@@ -12,7 +12,9 @@ Horizons answers, fetched when absent. Needs numpy, scipy and astropy.
 from __future__ import annotations
 
 import argparse
+import functools
 import math
+import os
 import sys
 import urllib.parse
 import warnings
@@ -43,6 +45,8 @@ SUBARU = (-155.4761, 19.8255, 4163.0)
 HALEAKALA = (-156.2559, 20.7072, 3067.7)
 # one-axis errors of the fit in arcsec: published places are rounded to 0.15 and 0.1, Subaru ones differ by night
 PUBLISHED, FRAMES = 0.2, 0.05
+# a place of the ZTF orbit, which both stacks follow, at the middle night of each, for a fit made after the others
+BOTH, STACKS = "with Subaru and both stacks", 0.3
 AU_M = 1.495978707e11
 SCALE = 0.168
 HALF = 800
@@ -52,15 +56,20 @@ BAD = ("BAD", "SAT", "INTRP", "CR", "EDGE", "NO_DATA", "SUSPECT")
 REACH, FINE = 1.5, 0.1
 STEP, WIDE, CLEAR = 4.0, 56.0, 6.0
 PLANTED = {"Y 1006": 22.4, "Y 1007": 22.4, "z early": 22.5, "z late": 22.5}
+# a worker keeps freed arrays of 20 MB instead of handing them to the kernel and faulting each page in again
+KEEP_MEMORY = {"MALLOC_MMAP_THRESHOLD_": "1073741824", "MALLOC_TRIM_THRESHOLD_": "4294967296"}
 Row = dict[str, str]
 
 
-def planets_of(work: Path, span: dict[str, str] = SPAN) -> Any:
+@functools.cache
+def planets_of(work: Path, long: bool = False) -> Any:
+    """The planets' splines, parsed once a process: the answers hold 4 MB of text."""
+
     def path(name: str) -> Path:
-        place = work / ("vectors" if span is SPAN else "vectors-long") / name
+        place = work / ("vectors-long" if long else "vectors") / name
         if not place.exists():
             place.parent.mkdir(parents=True, exist_ok=True)
-            query = {**orbits.vector_query(name.removeprefix("vec-")), **span}
+            query = {**orbits.vector_query(name.removeprefix("vec-")), **(LONG if long else SPAN)}
             place.write_bytes(warps.get(warps.HORIZONS + urllib.parse.urlencode(query)))
         return place
 
@@ -72,12 +81,12 @@ def places(
     states: np.ndarray,
     mjd_utc: np.ndarray,
     site: tuple[float, float, float] = SUBARU,
-    span: dict[str, str] = SPAN,
+    long: bool = False,
 ) -> np.ndarray:
     """RA and Dec (state, time, 2) as seen from a place on the Earth, which moves the body by up to 0.3 arcsec."""
     times = Time(mjd_utc, format="mjd", scale="utc")
     jd = np.asarray(times.tdb.jd)
-    planets = planets_of(work, span)
+    planets = planets_of(work, long)
     here = np.asarray(EarthLocation.from_geodetic(*site).get_gcrs_posvel(times)[0].xyz.to_value("m")).T / AU_M
     seen = np.zeros((len(states), len(jd), 3))
     for i, r, v in planets.integrate(states, orbits.EPOCH, jd):
@@ -388,7 +397,7 @@ def fitted(
     step = np.array([1e-5, 1e-5, 1e-5, 1e-8, 1e-8, 1e-8])
 
     def rest(states: np.ndarray) -> list[np.ndarray]:
-        return [offsets_of(places(work, states, mjd, site, LONG), sky) for mjd, sky, site, _ in sets]
+        return [offsets_of(places(work, states, mjd, site, True), sky) for mjd, sky, site, _ in sets]
 
     def whole(off: list[np.ndarray]) -> np.ndarray:
         return np.concatenate([(o / s[3]).reshape(len(o), -1) for o, s in zip(off, sets, strict=True)], 1)
@@ -423,13 +432,21 @@ def orbit_stage(work: Path) -> None:
     spans = {"Pan-STARRS 2010 to 2013": warp_days, "ZTF 2018 to 2019": np.arange(58340.0, 58860.0, 30.0)}
     rows = []
     sides = {"": (0, 0), " moved east": (1, 0), " moved west": (-1, 0), " moved north": (0, 1), " moved south": (0, -1)}
-    for name, side in {"published alone": None, **{"with Subaru" + k: v for k, v in sides.items()}}.items():
+    for name, side in {
+        "published alone": None,
+        **{"with Subaru" + k: v for k, v in sides.items()},
+        BOTH: (0, 0),
+    }.items():
         sets = [old]
         if side is not None:
             there = sky.copy()
             late = mjd > 57700
             there[late] = [moved(p, *side) for p in there[late]]
             sets.append((mjd, there, SUBARU, FRAMES))
+        if name == BOTH:
+            for days in spans.values():
+                mid = days[[len(days) // 2]]
+                sets.append((mid, places(work, states[:1], mid, HALEAKALA, True)[0], HALEAKALA, STACKS))
         state, cov, off = fitted(work, nominal, sets)
         row: dict[str, Any] = {
             "fit": name,
@@ -441,7 +458,7 @@ def orbit_stage(work: Path) -> None:
         w, v = np.linalg.eigh(cov / np.outer(d := np.sqrt(np.diag(cov)), d))
         arms = state + (d[:, None] * v * np.sqrt(np.clip(w, 0, None))).T
         for label, days in spans.items():
-            track = places(work, np.concatenate([state[None], states[:1], arms]), days, HALEAKALA, LONG)
+            track = places(work, np.concatenate([state[None], states[:1], arms]), days, HALEAKALA, True)
             far = offsets_of(track, track[0])
             row[f"{label}: from the ZTF orbit"] = f"{np.hypot(*far[1].T).max():.3f}"
             row[f"{label}: one sigma"] = f"{np.sqrt((far[2:] ** 2).sum((0, 2))).max():.3f}"
@@ -498,6 +515,8 @@ def main(argv: list[str]) -> int:
     sub.add_parser("orbit").add_argument("work", type=Path)
     sub.add_parser("report").add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
+    # glibc reads these when a process starts, so they reach the workers and not this process
+    os.environ.update({k: os.environ.get(k, v) for k, v in KEEP_MEMORY.items()})
     if args.stage == "score":
         score_stage(args.work, args.open)
         return 0

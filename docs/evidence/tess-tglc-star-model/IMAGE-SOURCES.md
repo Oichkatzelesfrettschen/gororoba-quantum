@@ -21,4 +21,4 @@ Measured once on 2027-01-01 unless a row says otherwise, from one host and witho
 | A box out of a large remote file | byte ranges from Python | no file is stored whole; astrocut's `cube_cut` does the same for TESS cubes and was not tried |
 | A list by place | the archive's own query, asked again after a timeout | ztfquery and astroquery wrap the same services, so neither avoids a slow one |
 
-The Pan-STARRS fetch sends a browser's agent string, the older ones a library's. None sends a name or an address, and none passes a login.
+The Pan-STARRS fetch sends a browser's agent string, the older ones a library's. None sends a name or an address. The HSC Legacy Archive alone asks for a login; the code here reads files that its user has fetched.
