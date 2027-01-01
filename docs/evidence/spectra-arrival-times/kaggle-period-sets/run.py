@@ -7,7 +7,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-COMMIT = "3b770882c8224fbd9abeef233400a2a7ca906179"
+COMMIT = "PENDING"
 REPOSITORY = "https://github.com/Oichkatzelesfrettschen/gororoba-quantum.git"
 RELEASE = "NANOGrav15yr_PulsarTiming_v2.1.0"
 URL = f"https://zenodo.org/records/16051178/files/{RELEASE}.tar.gz?download=1"
@@ -48,7 +48,7 @@ def main() -> None:
         if name == "read":
             first, now = (
                 {r["pulsar"]: r for r in json.loads(p.read_text())["pulsars"]}
-                for p in (folder / "period-sets-first.json", OUT / "read.json")
+                for p in (folder / "period-sets-reference.json", OUT / "read.json")
             )
             for key, row in first.items():
                 for kind, count in (

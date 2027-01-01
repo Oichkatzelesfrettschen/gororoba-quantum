@@ -40,10 +40,16 @@ groups are judged apart. Each of the 36 is also cut to its last 3.5 and 4.5 year
 | P3b | Under 5 years: at least 50 percent, and of the names at most 5 percent are wrong | fewer, or more wrong |
 | P7 | Span is the cause: cut to 3.5 years, the share of right names at 300 days falls by at least 15 percentage points in the median of the 36 | a smaller fall |
 
-The control is a repeat of the 20 pulsars read before, on the machine of the run: the count of names and of right names differs from [the first record](period-sets-first.json) by at most one trial in 200 for each pulsar. If it does not, the fresh set is not scanned.
+The control is a repeat of the 20 pulsars read before, on the machine of the run: the count of names and of right names differs from [the reference](period-sets-reference.json) by at most one trial in 200 for each pulsar. If it does not, the fresh set is not scanned.
 
 The first version of the Kaggle run (commit 36cc222cd) held an error in the cut: it dropped the position, the proper motion and the orbit of a pulsar, whose columns are small in their units. A trial on J2229+2643, one of the pulsars read before, showed it. The uncut records do not pass
 through that code. Version 2 replaces the run before anything of version 1 was read, and the output of version 1 stays unread.
+
+Version 2 (commit 3b770882c) stopped at its control, as the rule asks, and scanned no fresh pulsar: J1745+1017 had 175 names where [the first record](period-sets-first.json) has 171. The timing package returns the epoch-noise columns in an order that follows the hash seed of the
+process, so one seed gave two noise draws. The columns now have an order of their own, and two runs under different hash seeds give the same bytes. The statistic of the published residuals does not depend on that order.
+
+The repair showed that 1,000 simulated signals fix the drop poorly: for J1745+1017 another draw moved it from 7.6 to 9.2, and the names at 300 days from 175 to 124 of 200. The drop now comes from 10,000. The reference was made again with both changes, on the 20 pulsars read before. Every
+prediction and the tolerance of the control stand as written, and the fresh set is still unscanned.
 
 ## Predictions
 
