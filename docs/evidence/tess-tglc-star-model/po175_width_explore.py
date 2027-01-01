@@ -337,10 +337,11 @@ def wing_cmd(old: Path) -> None:
 
     name = jw.BRIGHTEST[3:]
     star = json.loads((jw.OUT / "stars-59.json").read_text())[name]
+    jw.gate_strip(old, "old")
     strip = bw.load_strip(old)
     moves = jw.moves_on(strip, (name,))[name]
     pairs = parallel.ordered_map(Wing(strip, star["core"], star["share"]), moves, min_items=2)
-    record: dict[str, Any] = {"places": len(pairs)}
+    record: dict[str, Any] = {"places": len(pairs), "whole": sum(bool(a["whole"] and b["whole"]) for a, b in pairs)}
     for key in ("width", "height"):
         apart = np.array([after[key] - before[key] for before, after in pairs])
         record[key] = {"change": float(apart.mean()), "error": float(apart.std(ddof=1) / len(apart) ** 0.5)}

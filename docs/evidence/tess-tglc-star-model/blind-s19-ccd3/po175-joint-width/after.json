@@ -1,0 +1,213 @@
+{
+ "bodies_of_equal_weight": 1.8644959956118243,
+ "false_passes": {
+  "eight": {
+   "excess": {
+    "added_px": 0.04,
+    "false_passes": {
+     "height": 314,
+     "joint": 178,
+     "map_rule": 224
+    },
+    "joint_over_height": [
+     0.4779874213836478,
+     0.6282916963015647
+    ],
+    "joint_over_map_rule": [
+     0.6353372401592216,
+     0.9683544303797469
+    ],
+    "recovered_at_old_cutoffs": {
+     "height": 0.6121351766513057,
+     "joint": 0.581221198156682,
+     "map_rule": 0.6188556067588326
+    }
+   },
+   "high": {
+    "added_px": 0.12,
+    "false_passes": {
+     "height": 314,
+     "joint": 293,
+     "map_rule": 224
+    },
+    "joint_over_height": [
+     0.8393912337662338,
+     1.0099845118880126
+    ],
+    "joint_over_map_rule": [
+     1.1335964912280703,
+     1.534888820889433
+    ],
+    "recovered_at_old_cutoffs": {
+     "height": 0.6121351766513057,
+     "joint": 0.5309139784946236,
+     "map_rule": 0.6188556067588326
+    }
+   },
+   "low": {
+    "added_px": -0.05,
+    "false_passes": {
+     "height": 314,
+     "joint": 89,
+     "map_rule": 224
+    },
+    "joint_over_height": [
+     0.22551856053994299,
+     0.35185185185185186
+    ],
+    "joint_over_map_rule": [
+     0.3008849557522124,
+     0.545
+    ],
+    "recovered_at_old_cutoffs": {
+     "height": 0.6121351766513057,
+     "joint": 0.6353686635944701,
+     "map_rule": 0.6188556067588326
+    }
+   }
+  },
+  "five": {
+   "excess": {
+    "added_px": 0.05,
+    "false_passes": {
+     "height": 314,
+     "joint": 187,
+     "map_rule": 224
+    },
+    "joint_over_height": [
+     0.5110495058995764,
+     0.6635521229952694
+    ],
+    "joint_over_map_rule": [
+     0.6834642999601117,
+     1.0113076468269608
+    ],
+    "recovered_at_old_cutoffs": {
+     "height": 0.6121351766513057,
+     "joint": 0.5752688172043011,
+     "map_rule": 0.6188556067588326
+    }
+   },
+   "high": {
+    "added_px": 0.13,
+    "false_passes": {
+     "height": 314,
+     "joint": 309,
+     "map_rule": 224
+    },
+    "joint_over_height": [
+     0.8879539426390024,
+     1.0669021015858933
+    ],
+    "joint_over_map_rule": [
+     1.194651187446989,
+     1.6451612903225805
+    ],
+    "recovered_at_old_cutoffs": {
+     "height": 0.6121351766513057,
+     "joint": 0.5241935483870968,
+     "map_rule": 0.6188556067588326
+    }
+   },
+   "low": {
+    "added_px": -0.07,
+    "false_passes": {
+     "height": 314,
+     "joint": 79,
+     "map_rule": 224
+    },
+    "joint_over_height": [
+     0.19814168467784332,
+     0.3125
+    ],
+    "joint_over_map_rule": [
+     0.2780025357307515,
+     0.45161290322580644
+    ],
+    "recovered_at_old_cutoffs": {
+     "height": 0.6121351766513057,
+     "joint": 0.6484254992319508,
+     "map_rule": 0.6188556067588326
+    }
+   }
+  }
+ },
+ "over_listed_light": {
+  "(2023 XA13)": {
+   "height": 1.7549834304844607,
+   "height_over_whole": 1.7214027274408157,
+   "noise": 1.0805873281662046,
+   "planted_whole": 34,
+   "signal": 1.8882380367816431
+  },
+  "15820 (1994 TB)": {
+   "height": 1.3757154685345265,
+   "height_over_whole": 1.2805092104223847,
+   "noise": 1.0857212115056152,
+   "planted_whole": 28,
+   "signal": 1.4684616936979589
+  },
+  "470443 (2007 XV50)": {
+   "height": 1.640843958764326,
+   "height_over_whole": 1.5178536359221142,
+   "noise": 1.054165641103997,
+   "planted_whole": 25,
+   "signal": 1.7941068674384624
+  },
+  "523620 (2007 RH283)": {
+   "height": 1.4526801800735218,
+   "height_over_whole": 1.3454969195514013,
+   "noise": 0.7771043730851539,
+   "planted_whole": 26,
+   "signal": 1.1234883107824323
+  },
+  "590218 (2011 UD63)": {
+   "height": 1.184563503487674,
+   "height_over_whole": 1.184563503487674,
+   "noise": 1.1039961886767897,
+   "planted_whole": 36,
+   "signal": 1.304871908626636
+  },
+  "59:470443 (2007 XV50)": {
+   "height": 1.9001079781477157,
+   "height_over_whole": 1.7524430121157266,
+   "noise": 0.8523927862561673,
+   "planted_whole": 33,
+   "signal": 1.505998380407582
+  },
+  "59:757460 (2003 UP292)": {
+   "height": 1.2030239770249358,
+   "height_over_whole": 1.2269671044243828,
+   "noise": 1.0472690197601258,
+   "planted_whole": 35,
+   "signal": 1.2313265804646656
+  },
+  "59:84922 (2003 VS2)": {
+   "height": 0.8869278003754155,
+   "height_over_whole": 0.8869278003754155,
+   "noise": 1.1412015309801211,
+   "planted_whole": 36,
+   "signal": 1.006587265098492
+  }
+ },
+ "seed": 23380,
+ "seed_source": {
+  "experiment": "po175-height-width-blocks",
+  "flag": "SEEDS",
+  "script": "docs/evidence/tess-tglc-star-model/po175_height_width.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-29T193521Z.json#5"
+  ]
+ },
+ "share_of_the_stack": {
+  "(2023 XA13)": 0.044479248657957916,
+  "15820 (1994 TB)": 0.010227216333260073,
+  "470443 (2007 XV50)": 0.02944133117711886,
+  "523620 (2007 RH283)": 0.01193871108728434,
+  "590218 (2011 UD63)": 0.1491960902988071,
+  "59:470443 (2007 XV50)": 0.03094264555476462,
+  "59:757460 (2003 UP292)": 0.009677372151857865,
+  "59:84922 (2003 VS2)": 0.7140973847389492
+ },
+ "width_per_height_2003_VS2": 0.009016911092198413
+}

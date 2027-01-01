@@ -11,7 +11,7 @@ These results score [PREDICTIONS-po175-joint-width.md](PREDICTIONS-po175-joint-w
 | sector 59 alone | 3 | 14.5 | 0.96 | 0.94 | 0.02 (-0.07 to 0.13) | undecided |
 | sector 86 alone, the earlier record | 5 | 13.5 | 1.06 | 1.02 | 0.04 (-0.08 to 0.12) | undecided |
 
-The last two rows share no reading, and the second holds seven of the eight of the first. The raw calls and those under the height rule are the same in every row, and the stack without 2003 VS2 contradicts nothing. The rules added after the exploratory run therefore changed nothing.
+The last two rows share no reading, and the second holds seven of the eight of the first. The raw calls and those under the height rule are the same in every row, and the stack without 2003 VS2 contradicts nothing. So the height rule, the veto and the brighter planted stars, all added after the exploratory run, changed no call. A fourth rule of that time, the limit on the orbit error, kept 2011 UH413 and 2015 AB309 out before the read; what they would have done is unknown.
 
 ## The predictions
 
@@ -33,41 +33,53 @@ These do not count as eleven tests. J-1, J-2 and J-3 share most of their light w
 
 ## What it says about the joint score
 
-- At the excess read, the joint score would pass 178 of the 5,208 empty maps of sector 86, the map rule 224 and the height alone 314. At the ends of the interval it would pass 89 and 293 ([verdict.json](blind-s19-ccd3/po175-joint-width/verdict.json)). These counts widen every planted star by the excess and by 0.01 px for motion, and keep its height; a wider source is also lower. So the gain over the height alone holds across the interval, and the gain over the map rule does not.
+- The false passes below compare the rules at equal recovery on the 5,208 empty maps of sector 86, with every planted star wider by the excess and by 0.01 px for motion ([after.json](blind-s19-ccd3/po175-joint-width/after.json)). The map rule passes 224 and the height alone 314.
+
+| Excess taken | Joint score, eight bodies | over the height alone (95 percent) | Joint score, five bodies | over the height alone (95 percent) |
+|---|---:|---:|---:|---:|
+| low end | 89 | 0.23 to 0.35 | 79 | 0.20 to 0.31 |
+| as read | 178 | 0.48 to 0.63 | 187 | 0.51 to 0.66 |
+| high end | 293 | 0.84 to 1.01 | 309 | 0.89 to 1.07 |
+
+- At the excess read the joint score passes fewer maps than the height alone. At the high end that gain is no longer shown, and the map rule is better than both.
+- Equal recovery sets the cutoff again for each width. With the cutoff of the old maps the joint score recovers 58 percent at the excess read and 53 at the high end, where the map rule recovers 62. The counts also keep the height of a widened star, and a wider source is lower.
 - An added width above 0.11 px is outside the interval. On planted stars of sectors 19 and 45 a blur of 0.8 px adds 0.18 to 0.21 px ([exploratory.json](blind-s19-ccd3/po175-joint-width/exploratory.json)), so a blur of that size in every body is disfavored. A blur of 0.5 px adds about 0.08 px and stays possible.
-- The bodies are brighter than the sources the joint score is meant for, and 2003 VS2 holds 71 percent of the weight. Without it the excess is the same within its error.
+- The bodies are brighter than the sources the joint score is meant for, and 2003 VS2 holds 71 percent of the weight of the stack. Without it the excess is the same within its error.
 
 ## The bodies alone
 
-Descriptive. The fourth column divides the height by the median of planted stars of the listed light; the last is the excess.
+Descriptive. Height is signal over the noise of the control stars beside the body. The fourth and fifth columns divide the height and the signal by their medians over the 36 planted stars of the listed light (after.json); the last is the excess. In sector 59 the planted stars of 2007 XV50 and 2003 UP292 stand on other rows than the bodies.
 
-| Body | Sector | Height | Over the listed light | Excess, px (95 percent) |
-|---|---:|---:|---:|---|
-| 84922 (2003 VS2) | 59 | 13.0 | 0.89 | 0.02 (-0.05 to 0.15) |
-| 470443 (2007 XV50) | 59 | 7.6 | 1.90 | -0.07 (-0.18 to 0.02) |
-| 757460 (2003 UP292) | 59 | 3.8 | 1.20 | -0.10 (-0.64 to 0.09) |
-| 590218 (2011 UD63) | 86 | 9.5 | 1.18 | 0.07 (-0.10 to 0.18) |
-| (2023 XA13) | 86 | 7.0 | 1.75 | -0.07 (-0.20 to 0.11) |
-| 470443 (2007 XV50) | 86 | 4.4 | 1.64 | -0.05 (-0.34 to 0.19) |
-| 15820 (1994 TB) | 86 | 3.9 | 1.38 | 0.00 (-0.15 to 0.19) |
-| 523620 (2007 RH283) | 86 | 3.3 | 1.45 | 0.26 (-0.09 to 0.52) |
+| Body | Sector | Height | Height over listed | Signal over listed | Excess, px (95 percent) |
+|---|---:|---:|---:|---:|---|
+| 84922 (2003 VS2) | 59 | 13.0 | 0.89 | 1.01 | 0.02 (-0.05 to 0.15) |
+| 470443 (2007 XV50) | 59 | 7.6 | 1.90 | 1.51 | -0.07 (-0.18 to 0.02) |
+| 757460 (2003 UP292) | 59 | 3.8 | 1.20 | 1.23 | -0.10 (-0.64 to 0.09) |
+| 590218 (2011 UD63) | 86 | 9.5 | 1.18 | 1.30 | 0.07 (-0.10 to 0.18) |
+| (2023 XA13) | 86 | 7.0 | 1.75 | 1.89 | -0.07 (-0.20 to 0.11) |
+| 470443 (2007 XV50) | 86 | 4.4 | 1.64 | 1.79 | -0.05 (-0.34 to 0.19) |
+| 15820 (1994 TB) | 86 | 3.9 | 1.38 | 1.47 | 0.00 (-0.15 to 0.19) |
+| 523620 (2007 RH283) | 86 | 3.3 | 1.45 | 1.12 | 0.26 (-0.09 to 0.52) |
 
-- Every body gives a reading, each interval holds zero, and no planted place is lost.
-- The planted stars of 2007 XV50 and 2003 UP292 in sector 59 stand on other rows. On sector 86 that shift makes such bodies read wider, by 0.02 to 0.16 px. Here they read narrower, so the shift does not explain them. Their intervals hold zero.
-- Seven of the eight readings are higher than the listed light gives, and the stack of sector 86 is 1.49 times as high. 2003 VS2, the brightest, is the exception, and the stack of eight comes to 1.09.
-- 2007 XV50 stands near planted stars of twice its light in both sectors. *Hypothesis:* its listed magnitude is too faint, or its color makes it brighter in the TESS band than the one color term assumed here. A neighbor would have to stand beside it in both sectors. Magnitudes of this body in two bands would decide between the first two. No rule fixed this reading beforehand.
+Every body gives a reading, each interval holds zero, and no planted place is lost.
+- On sector 86, planted stars on other rows make such bodies read wider, by 0.02 to 0.16 px. 2007 XV50 and 2003 UP292 read narrower, so the shift does not explain them. Their intervals hold zero.
+- All eight bodies give at least the signal of their listed light, with a median of 1.4 times. The exploratory stack of sectors 19 and 45 is 1.36 times as high as listed.
+- *Hypothesis:* the cause is common. The scale from magnitude to light was fitted on main-belt asteroids of sector 19 with one color term, and distant bodies can be redder and can brighten more near opposition than their listed magnitudes assume. Measured colors and phase curves of these bodies would test it. No rule fixed this reading beforehand.
+- The verdict leans on this little: bodies are compared with planted stars of like height, from half to 2.8 times the listed light.
 
 ## The largest risk
 
-The planted stars of sector 59 take their size from sector 86. After the verdict, 20 stars in the boxes opened around 2003 VS2 give a core of 0.789 px with an error of 0.011, where the planted stars had 0.784 ([stars-59.json](blind-s19-ccd3/po175-joint-width/stars-59.json)). That is far under the 0.04 px at which a body is to be named, and it covers the body that holds most of the weight. The share of light in the core is 0.793, where the planted stars had 0.823. On rows read before, planted stars with the measured core and share read 0.007 px wider than those used (error 0.001, [wing.json](blind-s19-ccd3/po175-joint-width/wing.json), after the verdict), so this difference accounts for about a fifth of the excess. The boxes of 2007 XV50 and 2003 UP292 hold no star that the fit accepts, so their star size stays unchecked.
+The planted stars of sector 59 take their size from sector 86. After the verdict, 20 stars in the boxes opened around 2003 VS2 give a core of 0.789 px with an error of 0.011, where the planted stars had 0.784 ([stars-59.json](blind-s19-ccd3/po175-joint-width/stars-59.json)). That is far under the 0.04 px at which a body is to be named, and it covers the body that holds most of the weight. The share of light in the core is 0.793, where the planted stars had 0.823. On rows read before, planted stars of 2003 VS2 with the measured core and share read 0.007 px wider (error 0.001) and 0.32 lower than those used at the same light ([wing.json](blind-s19-ccd3/po175-joint-width/wing.json), after the verdict). A star gains 0.009 px for each unit of height there, so at equal height the difference is about 0.01 px, where the excess of this body is 0.02. The interval does not include it. The fit holds the size of the wing fixed. The boxes of 2007 XV50 and 2003 UP292 hold no star that the fit accepts, so their star size stays unchecked.
 
 ## The one read
 
 - The read runs on 2027-01-01 from 05:10 to 05:30 UTC on a clean checkout of merge commit 3ecb7f346: the low and the high band of sector 86, then sector 59. No run is broken off or repeated.
 - The sums were copied off the host and compared by digest before either judgment ran.
-- Both `check` commands recompute the verdicts from the retained sums. Records: [po175-joint-width](blind-s19-ccd3/po175-joint-width/) and [po175-body-width](blind-s19-ccd3/po175-body-width/).
+- Both `check` commands recompute the verdicts from the retained sums. Script of the readings after the verdict: [po175_width_after.py](po175_width_after.py). Records: [po175-joint-width](blind-s19-ccd3/po175-joint-width/) and [po175-body-width](blind-s19-ccd3/po175-body-width/).
 - In sector 59, 1,487 of the 1,967 places of a later test of the joint score stay unread.
 
 ## What would decide it
 
-*Inference.* An excess near 0.03 px ends as "stands" only when the interval shrinks to about 0.045 px on the upper side, about half of what it is. Brighter bodies alone do not do that: in rehearsal.json the half interval of a stack of eight stays at 0.08 px from the listed light to 2.8 times it. At the same scatter between places it takes three to four times as many independent readings. The other way is a smaller scatter of the width itself.
+*Inference.* By weight the stack of eight counts as 1.9 equal bodies, since 2003 VS2 holds 71 percent. Brighter planted stars alone do not narrow the interval: in rehearsal.json its half stays at 0.08 px from the listed light to 2.8 times it. If the excess is 0.03 px and the scatter between places stays, three to four times this effective number gives an even chance of "stands", and about ten times gives nine chances in ten. The first is six to eight equal bodies as bright as 2003 VS2. A smaller scatter of the width itself would serve as well.
+
+The interval also rests on 36 places a body, reused and partly overlapping, so its ends carry an error of their own.

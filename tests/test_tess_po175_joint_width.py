@@ -125,6 +125,15 @@ class GuardTest(unittest.TestCase):
         self.assertIsNone(jw.star_record(near[:4], body)["flagged"])
         self.assertIsNone(jw.star_record([], body)["flagged"])
 
+    def test_signal_over_noise_is_the_height(self) -> None:
+        import po175_width_after as after
+
+        total = jw.load_sums("low")[f"body/{jw.BRIGHTEST}"]
+        found = after.parts(total)
+        self.assertAlmostEqual(found["signal"] / found["noise"], found["height"])
+        alike = after.over_planted(found, [found, {**found, "whole": 0.0}])
+        self.assertEqual((alike["height"], alike["signal"], alike["planted_whole"]), (1.0, 1.0, 1))
+
     def test_the_sector_is_marked_before_its_pixels_and_read_once(self) -> None:
         jw.bodies()
         with tempfile.TemporaryDirectory() as name, mock.patch.object(jw, "OUT", Path(name)):
