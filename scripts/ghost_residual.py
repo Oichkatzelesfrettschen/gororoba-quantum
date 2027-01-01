@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import functools
 import io
 import json
@@ -60,6 +61,9 @@ RUNS = (
 SOURCE_RUN, CONTROL_RUN = RUNS[1], RUNS[2]
 PROBABILITY_FLOOR = 1e-12
 KRAUS_SLACK = 1e-6
+# Entries a worker keeps; a run of 16 replicas uses under 1,000 at once, and workers live as long as the run.
+CHANNEL_LIMIT = 4096
+CHANNELS: dict[tuple[Any, ...], np.ndarray] = {}
 STEPS = (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125)
 # Bounds and the linear step unit of each parameter kind; factor kinds (unit None) step in natural log.
 KINDS: dict[str, tuple[float, float, float | None]] = {
@@ -196,7 +200,7 @@ def law(item: Item) -> list[float]:
         )
         for k, q in enumerate(snapshot["qubits"])
     ]
-    noise = calibration_snapshot.noise_model(dict(snapshot, instructions=instructions, qubits=qubits))[1]
+    noise = noise_of(dict(snapshot, instructions=instructions), qubits)
     kappa, m = model["kappa"], model["m"]
     if kappa is None:
         circuit = loaded(plain)
@@ -209,7 +213,71 @@ def law(item: Item) -> list[float]:
         flips = shifted_events if model["placebo"] else local_idle_controls.with_events
         circuit = flips(circuit, m)
     accept_kraus_truncation(dynamic_density)
+    cached_channels(dynamic_density)
     return [float(v) for v in dynamic_density.probabilities(circuit, noise)]
+
+
+def channel_key(error: Any) -> tuple[Any, ...]:
+    """The content of a quantum error: each term's probability, gates, qubits and parameters, bit for bit."""
+    return tuple(
+        (
+            float(probability),
+            circuit.num_qubits,
+            tuple(
+                (
+                    instruction.operation.name,
+                    tuple(circuit.find_bit(q).index for q in instruction.qubits),
+                    tuple(p.tobytes() if isinstance(p, np.ndarray) else p for p in instruction.operation.params),
+                )
+                for instruction in circuit.data
+            ),
+        )
+        for circuit, probability in zip(error.circuits, error.probabilities, strict=True)
+    )
+
+
+def cached_channels(dynamic_density: Any) -> None:
+    """Keep the Kraus form of each distinct error for the life of the process.
+
+    dynamic_density keeps them for one law. A step of the search moves one factor, so almost every error of a law
+    equals one that this process has converted, and the conversion took 57 to 60 percent of a law.
+    """
+    evolution = dynamic_density._Evolution
+    if getattr(evolution, "cached", False):
+        return
+    convert = evolution._kraus
+
+    def kraus(self: Any, error: Any) -> np.ndarray:
+        # The errors of a law live as long as its evolution, so their ids are unique within it.
+        if id(error) not in self.kraus_cache:
+            key = channel_key(error)
+            if key not in CHANNELS:
+                if len(CHANNELS) >= CHANNEL_LIMIT:
+                    CHANNELS.clear()
+                CHANNELS[key] = convert(self, error)
+            self.kraus_cache[id(error)] = CHANNELS[key]
+        return self.kraus_cache[id(error)]
+
+    evolution._kraus = kraus
+    evolution.cached = True
+
+
+@functools.lru_cache(maxsize=8)
+def gate_noise(snapshot: str) -> Any:
+    """The noise model of a snapshot given as JSON; readout errors are replaced for each law. One takes 3.8 MB."""
+    return calibration_snapshot.noise_model(json.loads(snapshot))[1]
+
+
+def noise_of(snapshot: dict[str, Any], qubits: list[dict[str, Any]]) -> Any:
+    """calibration_snapshot.noise_model with the readout of qubits, on gate errors built once per snapshot."""
+    from qiskit_aer.noise import ReadoutError
+
+    noise = copy.copy(gate_noise(json.dumps(snapshot)))
+    noise._local_readout_errors = {}
+    for q, qubit in enumerate(qubits):
+        e10, e01 = qubit["e10"], qubit["e01"]
+        noise._local_readout_errors[(q,)] = ReadoutError([[1.0 - e10, e10], [e01, 1.0 - e01]])
+    return noise
 
 
 def accept_kraus_truncation(dynamic_density: Any) -> None:
@@ -322,6 +390,26 @@ def groups_of(replicas: list[dict[str, Any]]) -> list[list[int]]:
     return sorted((sorted(members) for _, members in found), key=min)
 
 
+def pooled_laws(items: list[Item]) -> list[list[float]]:
+    """law of each item, on one pool of the full worker budget and one item per task.
+
+    parallel.ordered_map sizes its pool by the number of items and starts a new pool when that number changes. The
+    steps of a search ask for 1 to 32 laws in turn, so its workers lived a few seconds each and mostly imported Qiskit.
+    """
+    budget = parallel.workers()
+    if budget == 1 or len(items) < 2:
+        return [law(item) for item in items]
+    with parallel._worker_environment():
+        pool = parallel._executor(budget)
+        futures = [pool.submit(law, item) for item in items]
+    try:
+        return [future.result() for future in futures]
+    except BaseException:
+        for future in futures:
+            future.cancel()
+        raise
+
+
 class Model:
     """Laws of one run's replicas under named parameters, cached by the parameters each replica carries."""
 
@@ -352,7 +440,7 @@ class Model:
         keyed = [self.item(*request) for request in requests]
         missing = {key: item for key, item in keyed if key not in self.cache}
         self.evaluations += len(missing)
-        values = parallel.ordered_map(law, list(missing.values()), min_items=2)
+        values = pooled_laws(list(missing.values()))
         for key, value in zip(missing, values, strict=True):
             self.cache[key] = np.asarray(value)
         return [self.cache[key] for key, _ in keyed]

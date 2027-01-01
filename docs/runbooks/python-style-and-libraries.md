@@ -36,13 +36,16 @@ and OptiX have no step to work on in the planner, whose cost is Python objects (
 2. **Do less before doing it in parallel:** drop unread work, then repeated work, then needless objects.
 3. **Map independent items with `parallel.ordered_map`.** The item function sits at module level, takes everything from its
    item and returns its result. A script that calls it needs `if __name__ == "__main__":`, since workers start by spawn.
+   Its pool has one worker for each item up to the budget and starts anew when that number changes, so a search that asks
+   for 1 to 32 items in turn pays the imports at each step. `ghost_residual.pooled_laws` keeps one pool instead.
 4. **Leave a loop serial only under 100 ms** at its largest size, and write the time down
    ([rule](../../ci/AGENTS.md)).
 5. **Draw all seeds before the map,** in the generator's order.
 6. **Spend one thread budget.** Pool workers get one library thread each. A library that threads a batch itself (Aer, BLAS)
    gets the batch and no pool around it. `GOROROBA_WORKERS` caps both.
 7. **Cache pure values only.** The key holds every input that changes the value, with its type where `1` and `1.0` differ.
-   A cache lives as long as the call or object that owns its inputs.
+   A cache lives as long as the call or object that owns its inputs. In a worker that lives as long as the run, bound it
+   by the measured size of an entry: an Aer noise model takes 3.8 MB, a Kraus stack under 20 kB.
 8. **Keep the general path** and fall back to it when a condition of the fast one fails.
 9. **Require equal bytes, counts and predictions,** and keep a test that compares both paths.
 10. **Leave a file alone whose digest a record holds;** put the new form in a new file.

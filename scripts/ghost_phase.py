@@ -11,6 +11,7 @@ the result.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -139,14 +140,24 @@ def run(path: Path) -> None:
     items = [(name, phi) for short, grid in RUNS.items() for name in fitted if short in name for phi in grid]
     # One angle at a time, since the number of steps to a maximum differs tenfold between angles and each fit fills the
     # pool with the laws of its 16 replicas.
-    rows = [refit(item) for item in items]
+    # Each finished angle is kept beside the record, bound to the fits it starts from, so a run that is stopped resumes.
+    source = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
+    kept = path.with_suffix(".rows.jsonl")
+    lines = [json.loads(line) for line in kept.read_text(encoding="utf-8").splitlines()] if kept.exists() else []
+    done = {(line["run"], line["row"]["phi"]): line["row"] for line in lines if line["source"] == source}
     runs: dict[str, Any] = {}
-    for (name, _), row in zip(items, rows, strict=True):
+    for name, phi in items:
+        row = done.get((name, phi))
+        if row is None:
+            row = refit((name, phi))
+            with kept.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps({"source": source, "run": name, "row": row}) + "\n")
         runs.setdefault(name, {"rungs": fitted[name]["rungs"]["5"]["rungs"], "rows": []})["rows"].append(row)
         print(f"{name} phi {row['phi']}: {row['log_likelihood']:.1f} held {row['held']:.5f}", flush=True)
     name = next(name for name in fitted if SCAN_RUN in name)
     found = scan(ghost_residual.load_models()[name], fitted[name]["rungs"]["5"])
     path.write_text(json.dumps({"qubit": QUBIT, "runs": runs, "scan": found}) + "\n", encoding="utf-8")
+    kept.unlink(missing_ok=True)
 
 
 def check(path: Path) -> None:
