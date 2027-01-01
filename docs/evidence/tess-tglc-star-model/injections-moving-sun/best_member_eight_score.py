@@ -20,6 +20,16 @@ RATE = 0.01
 Row = dict[str, Any]
 
 
+def by_peak(rows: list[dict[str, Any]], hit: np.ndarray) -> float:
+    """The upper limit of 95 percent with the tracks that meet the same noise peak, known by an equal score, as one."""
+    hits, n = int(hit.sum()), len(rows)
+    _, peak = np.unique([round(r["score"], 5) for r in rows], return_inverse=True)
+    share = hits / n
+    excess = np.bincount(peak, weights=hit - share)
+    design = max(1.0, float((excess**2).sum() / (n * share * (1 - share)))) if hits else 1.0
+    return float(beta.ppf(0.95, hits / design + 1, (n - hits) / design))
+
+
 def passes(rows: list[Row], cut: float) -> dict[str, Any]:
     """How many null tracks pass, whether that exceeds 1 percent, and one-sided 95 percent upper limits: for independent
     tracks, and with the tracks that meet the same noise peak, known by an equal score, as one cluster."""
@@ -27,17 +37,15 @@ def passes(rows: list[Row], cut: float) -> dict[str, Any]:
     hits, n = int(hit.sum()), len(rows)
     test = binomtest(hits, n, RATE, alternative="greater")
     upper = float(binomtest(hits, n, RATE, alternative="less").proportion_ci(0.95).high)
-    _, peak = np.unique([round(r["score"], 5) for r in rows], return_inverse=True)
-    share = hits / n
-    excess = np.bincount(peak, weights=hit - share)
-    design = max(1.0, float((excess**2).sum() / (n * share * (1 - share)))) if hits else 1.0
+    first = np.array([r["p_one"] <= RATE for r in rows], dtype=float)
     return {
         "passes": hits,
-        "one_orientation": sum(r["p_one"] <= RATE for r in rows),
+        "one_orientation": int(first.sum()),
+        "one_orientation_upper_by_peak": by_peak(rows, first),
         "of": n,
         "chance": float(test.pvalue),
         "upper": upper,
-        "upper_by_peak": float(beta.ppf(0.95, hits / design + 1, (n - hits) / design)),
+        "upper_by_peak": by_peak(rows, hit),
         "holds": bool(test.pvalue >= 0.05 and upper <= 0.02),
     }
 

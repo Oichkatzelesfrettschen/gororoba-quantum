@@ -60,8 +60,9 @@ def main() -> None:
         chance = float((abs(gaps - np.median(gaps)) >= abs(np.log(up / across))).mean())
         print(chip, "median places", np.median(x[..., 1], axis=0).tolist())
         print(f"  {high.sum()} tracks of {HIGH} or more: upright {100 * up:.2f}, transposed {100 * across:.2f} percent")
-        spread = float(noise[:, 0].std() / noise[:, 0].mean())
-        print(f"  one orientation varies between simulated images by {spread:.2f} of its share")
+        for level, x_noise in ((up, noise), (0.01, shares(chip, group, 0.01))):
+            spread = float(x_noise[:, 0].std() / x_noise[:, 0].mean())
+            print(f"  share {100 * level:.2f} percent: one orientation varies between images by {spread:.2f} of it")
         print(f"  chance of such a gap in noise {chance:.2f}; passes by upright and transposed alone {passes}")
 
 

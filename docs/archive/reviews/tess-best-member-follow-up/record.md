@@ -68,3 +68,5 @@ Andorra: land. Gemini Neon high and DeepSeek V4.1 Flash high: fix first.
 | 17 | The branch is inconsistent while the new simulation runs (DeepSeek) | Resolved with its record |
 
 Advisor, at 16ae29501: the page must say that the first rank stays near 1 percent on the fresh tracks as well, and which rank serves detections is the owner's choice. Both are on the page and in the work ledger.
+
+Delta read, Gemini Neon high, at bdfbadcfc: fix first. Fixed: three bodies are lost to the lower cut and not two; the limit of the first rank on chip 3 is 1.28 percent with shared peaks; the spread between images is given at the share of 1 percent; the page says that the choice of rank is open and that the simulations draw separate noise for each orientation. The places of chip 4 are split between the orientations in another way than simulated, which the script now states; the reader's trials with the measured places give larger cuts for the two widest groups, 0.0092 and 0.0099, so 0.0082 stays.

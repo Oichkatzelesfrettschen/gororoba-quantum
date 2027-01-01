@@ -11,10 +11,12 @@ turn the block. Its score at the center of the first field is ranked in two ways
 - passes_eight, as best_member_eight.py ranks: against those and every place of the other seven fields, since a turned
   group meets other noise.
 
-CHIPS holds, for each chip, the rows and columns of places in an upright and in a transposed orientation, so that their
-products are the median counts of places on the images, and the sizes of the groups near the null tracks, from a small
-one to the largest. cut_eight is the largest cut, at most 0.01, that at most 1 percent of the trials pass; the smallest
-is the cut of the follow-up. Writes noise-rank.json beside the records, or compares it.
+CHIPS holds, for each chip, the rows and columns of places in an upright and in a transposed orientation, so that
+their products add up to the median count of places on the images, and the sizes of the groups near the null tracks,
+from a small one to the largest. On chip 4 the second and fourth upright orientations have fewer places than the first
+(29,054 for 33,642) and the transposed ones more than is drawn here (22,400 for 20,003); the sum agrees. cut_eight is
+the largest cut, at most 0.01, that at most 1 percent of the trials pass; the smallest is the cut of the follow-up.
+Writes noise-rank.json beside the records, or compares it.
 """
 
 from __future__ import annotations

@@ -270,7 +270,9 @@ def main() -> None:
         got = bodies(s, a.out.with_suffix(".partial.json"))
     else:
         got = {"control": control, "null": null, "peaks": peaks}[a.stage](s)
-    a.out.write_text(json.dumps({**got, "seconds": round(time.time() - begin)}, indent=1, allow_nan=False) + "\n")
+    rows = ",\n".join(json.dumps(r, allow_nan=False) for r in got.pop("rows"))
+    rest = json.dumps({**got, "seconds": round(time.time() - begin)}, allow_nan=False)
+    a.out.write_text(f'{{"rows": [\n{rows}\n],\n{rest[1:]}\n')
     if got.get("control_rows_off"):
         raise SystemExit("the control differs from best-member/control.json")
 
