@@ -14,7 +14,7 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 | 6 | The members are picked by the true path in sector 59 and not by a measured peak | Boundary: stated in the result, and a row of its own in the work ledger |
 | 7 | The types of a test fail | Fixed in ef18c24c9 |
 | 8 | The scorer does not check that both arms hold the same bodies | Fixed in ef18c24c9, with a test |
-| 9 | `shared_bins` runs 0.4 s on one core and counts too few shared bins within 3 pixels of the edge of the search area | Boundary: the records are bound to this code; the edge holds under 5 percent of the places |
+| 9 | `shared_bins` runs 0.4 s on one core and counts too few shared bins within 3 pixels of the edge of the search area | Fixed after the hosted round: bins outside the range count at its rim, and the test covers the rim. With the members and the places of all 8,436 reads of the records, the old and the new count leave out the same places, so every figure stands |
 | 10 | The time of the amendment is one minute off; the docstring lacks a stage | Fixed in ef18c24c9 |
 
 ## Second pass: DeepSeek V4.1 Flash high, Mistral 5 Flash and Andorra, at ef18c24c9
@@ -70,3 +70,5 @@ Andorra: land. Gemini Neon high and DeepSeek V4.1 Flash high: fix first.
 Advisor, at 16ae29501: the page must say that the first rank stays near 1 percent on the fresh tracks as well, and which rank serves detections is the owner's choice. Both are on the page and in the work ledger.
 
 Delta read, Gemini Neon high, at bdfbadcfc: fix first. Fixed: three bodies are lost to the lower cut and not two; the limit of the first rank on chip 3 is 1.28 percent with shared peaks; the spread between images is given at the share of 1 percent; the page says that the choice of rank is open and that the simulations draw separate noise for each orientation. The places of chip 4 are split between the orientations in another way than simulated, which the script now states; the reader's trials with the measured places give larger cuts for the two widest groups, 0.0092 and 0.0099, so 0.0082 stays.
+
+Hosted Codex, at 13366b2a1, two findings. The count of shared bins at the rim of the range: fixed as above. The serial simulation of turn_tails.py: fixed, each image has a generator of its own and runs through parallel.py, 45 s become 7 s, and the figures move from 72, 57 and 50 percent to 75, 54 and 52.

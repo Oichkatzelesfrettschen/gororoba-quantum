@@ -28,8 +28,7 @@ def test_shared_bins_counts_each_place() -> None:
         for dx in range(-reach, reach + 1):
             near = np.abs(tracks + [dx, dy] - best).max(axis=2) <= bm.NEAR_PX
             want[reach + dy, reach + dx] = near.sum(axis=1).max()
-    inner = slice(bm.NEAR_PX, -bm.NEAR_PX)
-    np.testing.assert_array_equal(got[inner, inner], want[inner, inner])
+    np.testing.assert_array_equal(got, want)
 
 
 def test_a_group_moved_along_itself_still_meets_the_body() -> None:

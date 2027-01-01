@@ -78,16 +78,18 @@ def shared_bins(tracks: Array, best: Array, reach: int = REACH) -> Array:
     (dx, dy), in which a member lies within NEAR_PX (Chebyshev) of the track BEST (bins, 2)."""
     from scipy.ndimage import uniform_filter
 
-    side, most = 2 * reach + 1, np.zeros((2 * reach + 1, 2 * reach + 1), dtype=np.int64)
-    width = 2 * NEAR_PX + 1
+    # Bins up to NEAR_PX outside the range count for the places at its rim.
+    room, width = reach + NEAR_PX, 2 * NEAR_PX + 1
+    side = 2 * room + 1
+    most = np.zeros((side, side), dtype=np.int64)
     for track in tracks:
-        d = best - track + reach
+        d = best - track + room
         d = d[((d >= 0) & (d < side)).all(axis=1)]
         hits = np.zeros((side, side))
         np.add.at(hits, (d[:, 1], d[:, 0]), 1.0)
         count = np.rint(uniform_filter(hits, width, mode="constant") * width**2).astype(np.int64)
         np.maximum(most, count, out=most)
-    return most
+    return most[NEAR_PX:-NEAR_PX, NEAR_PX:-NEAR_PX]
 
 
 def read(images: Images, data: dict[str, Any], members: list[int], at: tuple[int, int] = (0, 0)) -> dict[str, Any]:

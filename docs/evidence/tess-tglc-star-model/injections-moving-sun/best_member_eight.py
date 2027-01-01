@@ -92,10 +92,11 @@ class Images(bm.Images):
 
 def shared_bins(t: Any, device: Any, tracks: Array, best: Array, reach: int = bm.REACH, block: int = 256) -> Any:
     """bm.shared_bins on the card."""
-    side, width = 2 * reach + 1, 2 * bm.NEAR_PX + 1
+    room, width = reach + bm.NEAR_PX, 2 * bm.NEAR_PX + 1
+    side = 2 * room + 1
     most = t.zeros((side, side), device=device)
     for i in range(0, len(tracks), block):
-        d = t.as_tensor(best[None] - tracks[i : i + block] + reach, device=device)
+        d = t.as_tensor(best[None] - tracks[i : i + block] + room, device=device)
         inside = ((d >= 0) & (d < side)).all(-1)
         which = t.arange(len(d), device=device)[:, None].expand(inside.shape)
         flat = (which * side * side + d[..., 1] * side + d[..., 0])[inside]
@@ -103,7 +104,7 @@ def shared_bins(t: Any, device: Any, tracks: Array, best: Array, reach: int = bm
         hits.index_add_(0, flat, t.ones(len(flat), device=device))
         boxes = t.nn.functional.avg_pool2d(hits.view(-1, 1, side, side), width, stride=1, padding=bm.NEAR_PX)
         most = t.maximum(most, t.round(boxes * width**2).amax(0)[0])
-    return most
+    return most[bm.NEAR_PX : -bm.NEAR_PX, bm.NEAR_PX : -bm.NEAR_PX]
 
 
 def windows(t: Any, padded: Any, corners: Array, side: int) -> Any:
