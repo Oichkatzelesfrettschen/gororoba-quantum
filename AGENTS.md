@@ -34,7 +34,7 @@ the two differ.
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
 - gororoba-infrastructure's `hosts/regress.sh PR --merge` checks a pull request on its merge with main and merges it; no
-  hosted check is required (owner, 2027-01-01). `hosts/quantum-pr-checks.sh BRANCH` checks an unpushed branch.
+  hosted check is required (owner, 2027-01-01).
   `full.yml` runs the test and contract suites nightly, and a red main
   is repaired before the next merge. A push needs no local gate run or premerge replay, despite the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
