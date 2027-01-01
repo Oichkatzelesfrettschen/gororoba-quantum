@@ -3,7 +3,8 @@
 "ratios" are dip, return and near of the rule with their errors from the shots, pooled and for each pair of passes.
 "one_rest" parts the swing of plain and pairs: in plain the first short rest follows no rest, or a long one, and five
 follow a short one; in pairs all three follow a long one. So 3 a is the swing of pairs and a + 5 b that of plain.
-"along_z" draws a line in time through the circuits without the cz and plain with it, and carries it on to other.
+"along_z" draws a line in time through plain and carries it on to other; "lifts" is what pairs of pulses add there.
+"one_memory" lets every cz leave a remainder that turns the later ones and decays with one life.
 "kept" is the least share of shots whose neighbor still reads 1, by kind.
 
 Written after a look at the data. It decides nothing.
@@ -55,7 +56,7 @@ def values(turns: dict[str, Any]) -> dict[Place, float]:
     return {(kind, rest): point[0] for kind, found in turns.items() for rest, point in found.items()}
 
 
-def ratios(counts: dict[str, Any]) -> dict[str, list[float]]:
+def ratios(counts: rule.Counts) -> dict[str, list[float]]:
     states = [turns for bit in (0, 1) if (turns := rule.turns_of(counts, bit))]
     short, none, long = ("plain", AT), ("plain", 0), ("plain", LONG)
     return {
@@ -65,27 +66,76 @@ def ratios(counts: dict[str, Any]) -> dict[str, list[float]]:
     }
 
 
-def line(counts: dict[str, Any], bit: int) -> dict[str, Any]:
-    def point(kind: str, repeats: int, rest: int) -> tuple[float, float, float]:
-        height, error = rule.mean(counts, kind, bit, repeats, rest, "z")
-        return US * (rule.rests_of(kind, rest) + family.MANY * family.LONGEST), height, error
-
-    points = [point("plain", family.MANY, rest) for rest in family.TALL["plain"]] + [point("stillearly", 0, LONG)]
-    times, heights, errors = (np.array([p[n] for p in points]) for n in range(3))
-    rows = np.stack([np.ones_like(times), times], axis=1) / errors[:, None]
+def line(counts: rule.Counts, bit: int) -> dict[str, Any]:
+    """A line in time through plain with the cz, carried on to other. Both hold the same gates with 138, no pulses."""
+    points = [
+        (US * (rule.rests_of("plain", rest) + family.MANY * family.LONGEST), *height(counts, "plain", bit, rest))
+        for rest in family.TALL["plain"]
+    ]
+    weights = np.array([1 / error for _, _, error in points])
+    times = np.array([time for time, _, _ in points])
+    rows = np.column_stack([weights, times * weights])
     cover = np.linalg.inv(rows.T @ rows)
-    start, slope = cover @ rows.T @ (heights / errors)
-    time, height, error = point("other", family.MANY, AT)
+    start, slope = (float(v) for v in cover @ rows.T @ (weights * np.array([z for _, z, _ in points])))
+    time = US * (rule.rests_of("other", AT) + family.MANY * family.LONGEST)
     at = np.array([1, time])
     return {
-        "start": round(float(start), 3),
-        "life_us": round(float(1 / slope)),
-        "other_8_by_the_line": [round(float(start + slope * time), 3), round(float(math.sqrt(at @ cover @ at)), 3)],
-        "other_8_read": [round(height, 3), round(error, 3)],
+        "life_us": round(1 / slope),
+        "other_8_by_the_line": [round(start + slope * time, 3), round(float(math.sqrt(at @ cover @ at)), 3)],
+        "other_8_read": [round(v, 3) for v in height(counts, "other", bit, AT)],
     }
 
 
-def kept(counts: dict[str, Any]) -> dict[str, float]:
+def height(counts: rule.Counts, kind: str, bit: int, rest: int) -> rule.growth.Point:
+    return rule.mean(counts, kind, bit, 0 if kind.startswith(family.STILL) else family.MANY, rest, "z")
+
+
+def lifts(counts: rule.Counts) -> dict[str, list[float]]:
+    """What two pulses at once add along z behind each wait, without and with the cz, to plain of the same waits."""
+    return {
+        f"{kind} {bit}": [round(a[0] - b[0], 3), round(math.hypot(a[1], b[1]), 3)]
+        for kind in ("stillearly", "early")
+        for bit in (0, 1)
+        for a, b in [(height(counts, kind, bit, LONG), height(counts, "plain", bit, LONG))]
+    }
+
+
+def remainder(rests: list[int], life: float) -> float:
+    """Sum over the gates behind the first of what all earlier ones leave, if each leaves 1 and it decays."""
+    left = total = 0.0
+    for rest in rests[:-1]:
+        left = (left + 1) * math.exp(-(family.LONGEST + rest) / life)
+        total += left
+    return total
+
+
+def one_memory(states: list[dict[str, Any]]) -> dict[str, Any]:
+    """A remainder with one life for both states, fitted to plain from 8 dt on alone, and what it says of pairs."""
+    rests = [rest for rest in family.SWEEP if rest >= AT]
+    best = (math.inf, 0.0)
+    for life in np.arange(10, 400, 1.0):
+        x = np.array([remainder(family.waits("plain", rest), life) for rest in rests])
+        chi2 = 0.0
+        for turns in states:
+            values, errors = np.array([turns["plain"][rest] for rest in rests]).T
+            fit = np.polynomial.Polynomial.fit(x, values, 1, w=1 / errors)
+            chi2 += float((((values - fit(x)) / errors) ** 2).sum())
+        best = min(best, (chi2, float(life)))
+    chi2, life = best
+    short, long, pairs = (
+        remainder(family.waits(*which), life) for which in (("plain", AT), ("plain", LONG), ("pairs", AT))
+    )
+    none = remainder(family.waits("plain", 0), life)
+    return {
+        "life_dt": life,
+        "chi2": round(chi2, 1),
+        "degrees": 2 * len(rests) - 5,
+        "near_by_it": round(2 * (pairs - long) / (short - long), 3),
+        "swing_from_0_to_8_by_it_over_8_to_310": round((short - none) / (short - long), 3),
+    }
+
+
+def kept(counts: rule.Counts) -> dict[str, float]:
     out: dict[str, float] = {}
     for kind, bit, repeats, rest, axes in family.rows():
         for axis in axes if bit else "":
@@ -126,6 +176,8 @@ def read() -> dict[str, Any]:
         },
         "one_rest": one_rest,
         "along_z": {str(bit): line(pooled, bit) for bit in (0, 1)},
+        "lifts": {str(layouts[n][0]): lifts(rule.pooled(rule.fours(sent[n]))) for n in index},
+        "one_memory": one_memory([turns for bit in (0, 1) if (turns := rule.turns_of(pooled, bit))]),
         "kept": {str(layouts[n][0]): kept(rule.pooled(rule.fours(sent[n]))) for n in index},
     }
 

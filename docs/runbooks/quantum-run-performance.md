@@ -42,6 +42,9 @@ cProfile, which inflates Python calls.
 | `parallel.ordered_map` | many | 13 pools a run | the named group's calls | open: the pool restarts when a call has fewer items than workers; the file is bound by digest in retained evidence |
 | `live_run.execution_pubs` | 7 | profile, 88 s after round one | profile, 47 s | open: the same circuits are fused seven times |
 | `kernel_echo_frames.group`, `kernel_label_shifts.group` | 1 each when named | profile, 19 and 16 s | same | open: `kernel_echo_frames.circuits` takes 2.5 of 2.7 s of the group and the exact laws 0.1 s (timed 2026-12-28, no profiler); `kernel_label_shifts` not timed |
+| simulation of a rule, `kernel_cz_short_rests_rule.py --simulate` | 1 | 498 | 134 | changed: one draw call and one integer product for all circuits, then Python numbers; same bytes (2027-01-01, one worker, medians of three) |
+| `ghost_run.py --merge` in `retain_run.sh`, 608 circuits against every retained calibration | 1 | over 6,600 | same | open: half an hour on 12 workers; run it on the workstation |
+| `runner_image_records.py write` in `retain_run.sh` | 1 | 12 GB copied | same | open: it copies the whole tree for one report, 15 minutes on a busy disk; the command reads a small part of it |
 | `qpy.dump` of the archive | 3 | profile, 3.5 s | same | small |
 
 ## Tools tried and their place

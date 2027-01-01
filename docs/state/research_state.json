@@ -11164,11 +11164,11 @@
       ]
     },
     {
-      "id": "ibm-kingston-the-swing-back-at-151-needs-two-cz-with-138-close-together",
+      "id": "ibm-kingston-the-swing-back-at-151-goes-with-a-cz-of-152-between",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
       "statement": "In one job of 608 circuits the verdict at 151 of Kingston with 138 is withheld, since one reading along z is 0.208 against a bound of 0.2. Read after it: a rest of 8 dt between seven CZ turns 151 back by 0.69 and 0.60 rad (138 in 0 and 1, each 0.035 from the shots), on one smooth curve from 2 to 17 dt, and 310 dt turn it forward by 0.53 and 0.29. With a CZ of 151 with 152 behind the rest, and the next CZ with 138 always 657 dt after the last, 0.05 +- 0.05 of the way from 0 to 8 dt is left and 0.00 +- 0.03 of the way from 8 to 310.",
-      "boundary": "Exploratory, since the rule withheld the verdict. A shift of 151 that lives through the CZ with 152 and ends with the next CZ with 138 reads the same for what falls within the first 4 dt. One job, one calibration, one coupler.",
+      "boundary": "Exploratory, since the rule withheld the verdict. It excludes a phase that any next gate ends as the main part. A shift of 151 that outlives the CZ with 152, something that only a close row builds up, and a CZ with 152 that wipes out a remainder all read the same. 152 stood in 0. One job, one calibration, one coupler.",
       "documents": [
         "results/live/2027-01-01T214928.506292Z/RESULT.md"
       ],
@@ -11183,7 +11183,7 @@
         },
         {
           "path": "docs/evidence/kingston-cz-short-rests/after.json",
-          "sha256": "2ba7f72c50376b42e21d9fc3b973a9523b6bed525d576c630a635e41ec779673"
+          "sha256": "5910933a110d9b6f6ce6b7d56ca630eb0a7dd91d1950c12694fad143aa58dacb"
         }
       ],
       "gates": {
@@ -11205,8 +11205,8 @@
       "id": "ibm-kingston-a-cz-of-151-with-138-depends-on-more-than-the-rest-before-it",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "statement": "In the same job three rests of 8 dt that alternate with rests of 310 dt turn 151 back by 0.33 and 0.20 rad (138 in 0 and 1), where six rests of 8 dt in a row turn it back by 1.22 and 0.89. For each rest that is 0.49 +- 0.05 of the turn in a row; 1 was forecast for a gate that knows only the rest just before it. Each of the six pairs of passes gives 0.47 to 0.51.",
-      "boundary": "Exploratory, since the rule withheld the verdict at 151. The job does not tell which of two neighboring gates turns less, nor how many gates back the dependence goes, and names no cause.",
+      "statement": "In the same job three rests of 8 dt that alternate with rests of 310 dt turn 151 back by 0.33 and 0.20 rad (138 in 0 and 1), where six rests of 8 dt in a row turn it back by 1.22 and 0.89. For each rest that is 0.49 +- 0.05 of the turn in a row; 1 was forecast for a gate that knows only the rest just before it. Each of the six pairs of passes gives 0.47 to 0.51. A remainder of each CZ that decays with one life, 81 dt by a fit to the rows with equal rests from 8 dt on (chi squared 27.5 for 15 degrees of freedom), says 0.46.",
+      "boundary": "Exploratory, since the rule withheld the verdict at 151. The fit is rough and gives the wrong sign from 0 to 8 dt. A dependence on the rest behind a gate would read alike. No cause is named.",
       "documents": [
         "results/live/2027-01-01T214928.506292Z/RESULT.md"
       ],
@@ -11221,7 +11221,7 @@
         },
         {
           "path": "docs/evidence/kingston-cz-short-rests/after.json",
-          "sha256": "2ba7f72c50376b42e21d9fc3b973a9523b6bed525d576c630a635e41ec779673"
+          "sha256": "5910933a110d9b6f6ce6b7d56ca630eb0a7dd91d1950c12694fad143aa58dacb"
         }
       ],
       "gates": {
@@ -11235,7 +11235,7 @@
         "ibm-kingston-cz-short-rests"
       ],
       "depends_on": [
-        "ibm-kingston-the-swing-back-at-151-needs-two-cz-with-138-close-together"
+        "ibm-kingston-the-swing-back-at-151-goes-with-a-cz-of-152-between"
       ]
     }
   ]

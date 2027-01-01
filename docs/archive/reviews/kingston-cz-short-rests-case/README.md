@@ -80,3 +80,26 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 ## Ideas from a reading of published work
 
 Rests of 64, 128 and 200 dt would fill the way to 310 dt; the question here ends at 34. One, three, five or seven cz would show a build-up; "pairs" asks that with fewer circuits. Both stay open for a later job.
+
+## The result
+
+| Reader | Commit | Outcome |
+|---|---|---|
+| OpenCode, Iceman | 5f65b867c | fix first; every number recomputed from the counts |
+| agy, Gemini 4 Neon, high | 5f65b867c | fix first; every number recomputed from the counts |
+
+| Finding | By | Disposition |
+|---|---|---|
+| "The reading that withheld the verdict is what relaxation gives" rests on a control with pulses, which lift z themselves | agy | Accepted; the sentence is withdrawn. The line now runs through circuits without pulses, and a tilt stays possible |
+| At "other" the two states of 138 differ by 0.065 +- 0.023 along z | agy, Iceman | Accepted, in the text |
+| Pairs of pulses lift z without any cz, which answers a question of the last job | agy | Accepted, with the numbers of all four centers |
+| One remainder with one life would give 0.49 for "pairs" | agy | Tested: fitted to plain alone it says 0.46, and it gives the dip the wrong sign |
+| "Other" allows more readings: a build-up in close rows, or a cz with 152 that wipes out a remainder | agy | Accepted: four readings are listed |
+| 118 has no single life | agy | Accepted: the shares stand there, and no life |
+| Title, "refutes" and the advice for a compiler go too far after a withheld verdict | agy, Iceman | Accepted |
+| Lengths of 9.4 and 17.7 us | agy | Accepted: 9.2 and 17.1 |
+| The longer "pairs" could lower the ratio by loss of coherence | Iceman | Refuted: it shortens the mean and turns nothing, and the match waits equally long |
+| 138 keeps its 1 a little better with cz than without, 0.89 against 0.87 | agy | Not followed: it touches no number here |
+| Shares of errors between rests make some errors smaller than stated | agy | Kept: the larger ones stand |
+
+Work left: the next case needs z without cz and without pulses, rows of 2 to 4 cz, and the long gap without the cz with 152.
