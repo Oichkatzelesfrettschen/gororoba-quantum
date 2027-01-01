@@ -19,7 +19,8 @@ y, and along z in some circuits; its target neighbor, wire 3, stands in 0 or 1. 
   legs      the cz with wires 1 and 2, in no verdict: a star is checked by the couplers that play.
 
 Behind the last cz every circuit waits 310 dt. Every circuit is sent four times: in one order, twice in the reversed
-order, and in the first order again, each pass with its own readout in its middle.
+order, and in the first order again, each pass with its own readout in its middle. The
+circuits that one turn is read from, x and y with and without the cz, stand in a row, so that a drift leaves the turn.
 
 The centers are those of kernel_cz_rest: all four play every circuit, and 151 is the subject. Each wire is pinned to a
 qubit, since a star does not tell its leaves apart. The outer qubits of the earlier jobs play nothing here and are left
@@ -67,7 +68,7 @@ from kernel_cz_settling import (  # noqa: E402, F401
 
 FAMILY = "kernel_cz_short_rests"
 CEILING_SECONDS = 35
-LEAST_T1, LEAST_T2 = 120e-6, 60e-6  # s, of the target and the center of the subject
+LEAST_T1, LEAST_NEIGHBOR_T1, LEAST_T2 = 160e-6, 180e-6, 90e-6  # s, at the subject; the last with an echo
 WIRES, SIDE = 4, 1  # the center, the two other neighbors, of which the first plays in other, and the target
 EDGES = ((0, 1), (0, 2), (0, 3))
 LAYOUTS = ((151, 152, 150, 138), (53, 39, 54, 52), (109, 108, 110, 118), (67, 57, 68, 66))  # the subject first
@@ -177,14 +178,24 @@ def rows() -> list[tuple[str, int, int, int, str]]:
     return [*out, ("planted", 0, 0, 0, "xy"), ("legs", 0, 0, 0, "xy")]
 
 
+def together(sets: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
+    """The sets in their order, but with all that one turn is read from in a row: a drift leaves the turn."""
+    places: dict[tuple[Any, ...], list[tuple[Any, ...]]] = {}
+    for one in sets:
+        kind, bit, _, rest, _ = one
+        places.setdefault((kind.removeprefix(STILL), bit, rest), []).append(one)
+    return [one for block in places.values() for one in sorted(block, key=lambda s: (s[-1], s[0]))]
+
+
 @functools.cache
 def design() -> tuple[QuantumCircuit, ...]:
-    """The design in sending order: a random order, twice its reverse, the first again, each about its readout."""
+    """The design in sending order: a random order of turns, twice its reverse, its copy, each about its readout."""
     sets = [(kind, bit, n, rest, axis) for kind, bit, n, rest, axes in rows() for axis in axes]
     order = np.random.default_rng(qrng_seeds.resolve(ORDER_SEED)[0]).permutation(len(sets))
+    sets = together([sets[int(n)] for n in order])
     half, out = len(sets) // 2, []
-    for copy, turn in zip(PASSES, (order, order[::-1], order[::-1], order), strict=True):
-        probes = [probe(*sets[int(n)], copy) for n in turn]
+    for copy, turn in zip(PASSES, (sets, sets[::-1], sets[::-1], sets), strict=True):
+        probes = [probe(*which, copy) for which in turn]
         out += [*probes[:half], readout(copy % 2, copy), readout(1 - copy % 2, copy), *probes[half:]]
     return tuple(out)
 
@@ -199,9 +210,13 @@ def sent_otherwise(record: dict[str, Any]) -> bool:
 
 
 def short_lived(record: dict[str, Any]) -> list[str]:
-    """Qubits of the subject that would lose their state in the longest circuits, 17 us, and void the job."""
+    """Qubits of the subject that lose too much of their state in the longest circuits, 17 us, for a verdict."""
     found, (center, *_, target) = record["groups"][0]["calibration_fingerprint"], LAYOUTS[0]
-    floors = {f"target:t1:{target}": LEAST_T1, f"target:t2:{center}": LEAST_T2}
+    floors = {
+        f"target:t1:{center}": LEAST_T1,
+        f"target:t2:{center}": LEAST_T2,
+        f"target:t1:{target}": LEAST_NEIGHBOR_T1,
+    }
     return [
         f"{key} reads {found.get(key)} s, under {low}" for key, low in floors.items() if (found.get(key) or 0) < low
     ]

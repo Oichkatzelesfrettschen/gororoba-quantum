@@ -21,7 +21,7 @@ A noise model holds none of these effects, so no simulation answers. A compiler 
 
 ## Design
 
-[`kernel_cz_short_rests.py`](../../../gororoba_quantum/kernel_cz_short_rests.py): 150 circuits, four passes of 1,024 shots in mirrored order with a readout in each, 608 in all. Four stars of four qubits play them at once: 151 with 138, the subject, 53 with 52, 109 with 118 and 67 with 66. Each wire is pinned to its qubit; the second neighbor is 152, 39, 108 and 57.
+[`kernel_cz_short_rests.py`](../../../gororoba_quantum/kernel_cz_short_rests.py): 150 circuits, four passes of 1,024 shots in mirrored order with a readout in each, 608 in all. The circuits that one turn is read from, x and y with and without the cz, stand in a row. Four stars of four qubits play them at once: 151 with 138, the subject, 53 with 52, 109 with 118 and 67 with 66. Each wire is pinned to its qubit; the second neighbor is 152, 39, 108 and 57.
 
 | Kind | Rests in dt | What it gives |
 |---|---|---|
@@ -40,9 +40,9 @@ The machine takes delays in steps of 1 dt and none under 2, so a rest of 1 dt is
 **What "other" cannot tell.** Both words have a double.
 
 - "Qubit": a cz with 138 that disturbs the second coupler, and so the gate behind the rest.
-- "Gate": a shift of 151 behind a cz with 138 that runs on through the cz with 152 and is cut off only by the next cz with 138. Then "other" gathers all of it at every rest. Pulses in the last job saw little of such a shift. Seven pulses show a phase twice each and six waits add it once each, so the waits hold 6/14 of the change of D in [cz_settling.json](../../../results/live/2027-01-01T015934.681689Z/cz_settling.json): 0.10 and 0.11 rad of the dip of 0.71 and 0.53, and 0.16 and 0.16 of the return of 1.18 and 0.77, for 138 in 0 and 1. The first pulse has its middle 4 dt behind the cz, so what falls before that is not seen. "Early" repeats the reading for the dip on the day of the job, as `pulses_see`; by the last job it is -0.14 and -0.11 rad. So it can make the return only in small part, and the dip only if nearly all of it falls within the first 4 dt, 16 ns.
+- "Gate": a shift of 151 behind a cz with 138 that runs on through the cz with 152 and is cut off only by the next cz with 138. Then "other" gathers all of it at every rest. Pulses in the last job saw little of such a shift. Seven pairs of pulses show a phase twice each and six waits add it once each, so the waits hold 6/14 of the change of D in [cz_settling.json](../../../results/live/2027-01-01T015934.681689Z/cz_settling.json). D(d) reads at d + 4 dt, the middle of its pulse, and is 0 at 302 dt by its definition. So from 4 to 8 dt the waits hold 0.09 and 0.11 rad of the dip of 0.71 and 0.53, and from 8 dt on 0.14 and 0.15 of the return of 1.18 and 0.77, for 138 in 0 and 1. What falls before 4 dt is not seen. Such a shift can make the return only in small part, and the dip only if nearly all of it falls within the first 4 dt, 16 ns. "Early" reads on the day of the job what falls between 4 and 12 dt, as `pulses_see`; the last job gives -0.14 and -0.11 rad, with what two pulses at once do beside it.
 
-So "gate" means: the turn belongs to two cz with 138 that follow each other closely, and no gate of another coupler brings it out. It does not say that the second of them turns by another angle. For a compiler the two are one.
+So "gate" means: the turn belongs to two cz with 138 that follow each other closely, and no gate of another coupler brings it out. It does not say that the second of them turns by another angle. For a compiler the two are one only where 151 gets no pulse between those two gates.
 
 **A phase that outlasts the next gate** makes no swing if it has settled within 310 dt, since every cz has at least that time before the readout. At 151 the pulses of the last job read under 0.04 rad in all between 120 and 302 dt. A phase that grows on for longer would turn the qubit steadily with R, not back and forth.
 
@@ -52,7 +52,7 @@ So "gate" means: the turn belongs to two cz with 138 that follow each other clos
 
 ## Reading, fixed before the run
 
-[`kernel_cz_short_rests_rule.py`](../../../scripts/kernel_cz_short_rests_rule.py). First **void**, **drifts** and **tips** as in the last case, with two changes. A mean shorter than 0.5 is void. Drift is judged by passes 0 and 1, and 0 and 2, against the other two. Passes 0 and 3 against 1 and 2 are reported alone: a linear drift moves that difference and no reading, and would have withheld a quarter of good jobs at 10 kHz. Next the swing itself: 8 dt turn back by 0.3 rad or more and lie 0.5 rad or more under 310 dt, in both states. If not, the verdict is **moved to R**, when the deepest rest R up to 34 dt meets both bounds, or **not reproduced**, and it stops there. The record holds the turn at every rest in any case. Else the verdict has these parts:
+[`kernel_cz_short_rests_rule.py`](../../../scripts/kernel_cz_short_rests_rule.py). First **void**, **drifts** and **tips** as in the last case, with one change: a mean shorter than 0.5 is void. Drift is judged by each of the three ways to part the four passes in two. Next the swing itself: 8 dt turn back by 0.3 rad or more and lie 0.5 rad or more under 310 dt, in both states. If not, the verdict is **moved to R**, when the deepest rest R up to 34 dt meets both bounds, or **not reproduced**, and it stops there. The record holds the turn at every rest in any case. Else the verdict has these parts:
 
 | Part | Condition |
 |---|---|
@@ -78,14 +78,14 @@ Two more concern no verdict. The lift of the pulsed circuits stays without the c
 
 ## Power
 
-[simulation.json](simulation.json), 200 drawn jobs for each of 24 planted faults.
+[simulation.json](simulation.json), 200 drawn jobs for each of 25 planted faults. The qubits live there as short as the check before the send admits, and no longer.
 
 - Dip and return are each placed right in all drawn jobs: both in the gate, both in the qubit, half in each, and one in each. Scatter 0.04 to 0.06 for the dip, 0.03 to 0.04 for the return.
-- A front at 2 or 4 dt is named in 1.00 and 0.985, a rest that counts half behind a long one in 0.99. That bound was 0.3 first, which found it in 0.675.
+- A front at 2 or 4 dt is named in 1.00 and 0.985, a rest that counts half behind a long one in 1.00. That bound was 0.3 first, which found it in 0.675.
 - A swing that is gone, or has a third of its size, reads "not reproduced"; a dip of 2 dt about 5 dt reads "moved to 5".
-- **Ripples are seen in part.** With 0.02 rad for each rest they read "fast parts" at periods of 2.5, 4.2 and 6 dt, with 0.01 rad at 4.2 dt. With 0.01 rad they are missed in 0.91 of the jobs at 6 dt and always at 9 dt. A period of 12 dt reads as part of the slow curve. So "slow curve" excludes no ripple of 0.01 rad.
-- 15 kHz of linear drift over the job changes no verdict. 15 kHz more at both ends than in the middle is always withheld as "drifts".
-- A swing of 0.7 of its size is withheld in 0.19 of the jobs, by the bound of 0.5 rad with 138 in 1.
+- **Ripples are seen in part.** With 0.02 rad for each rest they read "fast parts" at periods of 2.5, 4.2 and 6 dt, with 0.01 rad at 4.2 dt. With 0.01 rad they are missed in 0.57 of the jobs at 6 dt and always at 9 dt. A period of 12 dt reads as part of the slow curve. So "slow curve" excludes no ripple of 0.01 rad.
+- 15 kHz of drift over the job changes no verdict, be it linear or the same at both ends. A change of the effect itself in the two middle passes is always withheld as "drifts".
+- A swing of 0.7 of its size is withheld in 0.13 of the jobs, by the bound of 0.5 rad with 138 in 1.
 - A curve without a corner gives a chi squared of 5 to 7 where 16 would be expected, because the rests share the error of the waits; one with a corner at 8 dt gives 16. So 39 is a cautious bound.
 
 The [tests](../../../tests/test_kernel_cz_short_rests.py) take the place and the size of a planted swing back from Qiskit's state vector, and hold the time between the cz with 138 in "other" to one value.
@@ -99,7 +99,7 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 ## Limits
 
 - One job, one calibration, one coupler with the effect. The other three stars have no such swing to compare.
-- In "other" the second cz stands 612 dt before the next cz with 138 at a rest of 8 dt, 620 at none and 310 at 310. So the dip is placed more cleanly than the return, where a memory of the second cz could enter.
+- In "other" the second cz stands 612 dt before the next cz with 138 at a rest of 8 dt, 620 at none and 310 at 310. So the dip is placed more cleanly than the return, where a memory of the second cz could enter, or a phase of 151 that still grows between 310 and 612 dt.
 - "Gate" and "qubit" name where the turn enters, not its cause. Pulse control, which the service does not give, would be needed for that.
 - A second coupler that the cz with 138 disturbs reads as "qubit", as said above.
 - Only 151 is read. Whether 138 turns as well is not asked. No higher level is read: the readout has two outcomes.
@@ -113,7 +113,7 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 
 ## Price
 
-608 circuits of 1,024 shots: **25.3 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T18:57Z. The Open Plan is free of charge. A plan made on 2027-01-01T20:27Z with the command below, and not sent, was admitted by the check with all four stars. The check also refuses a T1 of 138 under 120 us or a T2 of 151 under 60 us, with which the longest circuits would come back void; they stood at 378 and 224.
+608 circuits of 1,024 shots: **25.3 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T18:57Z. The Open Plan is free of charge. A plan made on 2027-01-01T21:34Z with the command below, and not sent, was admitted by the check with all four stars. The check also refuses a T1 of 151 under 160 us, a T1 of 138 under 180 us or a T2 of 151 under 90 us, with which the longest circuits could cost the verdict; they stood at 279, 378 and 224. T2 is measured with an echo and "other" has none, so its bound is no guarantee.
 
 ## Seeds
 

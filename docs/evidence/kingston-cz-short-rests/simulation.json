@@ -11,27 +11,27 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": -0.001,
-    "return": 0.0,
-    "near": 0.998,
-    "G(8)": -0.711,
-    "swing": -1.185,
-    "chi2": 16.074,
-    "moved": -0.007
+    "dip": -0.002,
+    "return": -0.001,
+    "near": 1.001,
+    "G(8)": -0.715,
+    "swing": -1.183,
+    "chi2": 17.448,
+    "moved": 0.001
    },
    "scatter": {
-    "dip": 0.043,
-    "return": 0.026,
-    "near": 0.042,
-    "G(8)": 0.035,
+    "dip": 0.047,
+    "return": 0.03,
+    "near": 0.04,
+    "G(8)": 0.037,
     "swing": 0.036,
-    "chi2": 4.501,
-    "moved": 0.075
+    "chi2": 4.77,
+    "moved": 0.062
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.095,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.075,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.83
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.045,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.05,
+    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.905
    }
   },
   "as read, in the qubit": {
@@ -43,28 +43,28 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": 0.994,
-    "return": 0.997,
-    "near": 1.002,
-    "G(8)": -0.717,
-    "swing": -1.186,
-    "chi2": 16.257,
-    "moved": -0.007
+    "dip": 1.0,
+    "return": 1.001,
+    "near": 0.997,
+    "G(8)": -0.713,
+    "swing": -1.178,
+    "chi2": 17.702,
+    "moved": 0.001
    },
    "scatter": {
     "dip": 0.058,
     "return": 0.037,
-    "near": 0.046,
-    "G(8)": 0.038,
-    "swing": 0.039,
-    "chi2": 5.067,
-    "moved": 0.078
+    "near": 0.044,
+    "G(8)": 0.029,
+    "swing": 0.033,
+    "chi2": 4.792,
+    "moved": 0.072
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the qubit, return in the qubit, last rest": 0.085,
-    "slow curve, front by 6 or 8, dip in the qubit, return in the qubit, last rest": 0.005,
-    "slow curve, front by 7 or 8, dip in the qubit, return in the qubit, last rest": 0.09,
-    "slow curve, front by 7, dip in the qubit, return in the qubit, last rest": 0.82
+    "slow curve, front by 6 or 7, dip in the qubit, return in the qubit, last rest": 0.02,
+    "slow curve, front by 6, dip in the qubit, return in the qubit, last rest": 0.005,
+    "slow curve, front by 7 or 8, dip in the qubit, return in the qubit, last rest": 0.045,
+    "slow curve, front by 7, dip in the qubit, return in the qubit, last rest": 0.93
    }
   },
   "as read, half in each": {
@@ -76,28 +76,28 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": 0.5,
+    "dip": 0.505,
     "return": 0.502,
-    "near": 1.003,
-    "G(8)": -0.712,
-    "swing": -1.182,
-    "chi2": 15.98,
-    "moved": -0.008
+    "near": 1.0,
+    "G(8)": -0.714,
+    "swing": -1.183,
+    "chi2": 17.468,
+    "moved": -0.003
    },
    "scatter": {
-    "dip": 0.046,
-    "return": 0.031,
-    "near": 0.048,
-    "G(8)": 0.038,
-    "swing": 0.039,
-    "chi2": 4.303,
-    "moved": 0.069
+    "dip": 0.045,
+    "return": 0.029,
+    "near": 0.045,
+    "G(8)": 0.032,
+    "swing": 0.033,
+    "chi2": 4.813,
+    "moved": 0.067
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip between, return between, last rest": 0.075,
-    "slow curve, front by 6 or 8, dip between, return between, last rest": 0.01,
-    "slow curve, front by 7 or 8, dip between, return between, last rest": 0.055,
-    "slow curve, front by 7, dip between, return between, last rest": 0.86
+    "slow curve, front by 6 or 7, dip between, return between, last rest": 0.055,
+    "slow curve, front by 6, dip between, return between, last rest": 0.01,
+    "slow curve, front by 7 or 8, dip between, return between, last rest": 0.025,
+    "slow curve, front by 7, dip between, return between, last rest": 0.91
    }
   },
   "the dip in the gate, the return in the qubit": {
@@ -108,27 +108,26 @@
    },
    "mean": {
     "dip": -0.005,
-    "return": 0.997,
-    "near": 1.005,
-    "G(8)": -0.713,
-    "swing": -1.183,
-    "chi2": 15.82,
-    "moved": -0.006
+    "return": 1.003,
+    "near": 1.0,
+    "G(8)": -0.719,
+    "swing": -1.185,
+    "chi2": 17.553,
+    "moved": 0.001
    },
    "scatter": {
-    "dip": 0.041,
-    "return": 0.039,
+    "dip": 0.047,
+    "return": 0.041,
     "near": 0.045,
-    "G(8)": 0.038,
-    "swing": 0.04,
-    "chi2": 4.321,
-    "moved": 0.073
+    "G(8)": 0.035,
+    "swing": 0.038,
+    "chi2": 4.905,
+    "moved": 0.067
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the gate, return in the qubit, last rest": 0.07,
-    "slow curve, front by 6, dip in the gate, return in the qubit, last rest": 0.005,
-    "slow curve, front by 7 or 8, dip in the gate, return in the qubit, last rest": 0.075,
-    "slow curve, front by 7, dip in the gate, return in the qubit, last rest": 0.85
+    "slow curve, front by 6 or 7, dip in the gate, return in the qubit, last rest": 0.045,
+    "slow curve, front by 7 or 8, dip in the gate, return in the qubit, last rest": 0.025,
+    "slow curve, front by 7, dip in the gate, return in the qubit, last rest": 0.93
    }
   },
   "the dip in the qubit, the return in the gate": {
@@ -138,29 +137,27 @@
     "return in the gate": 1.0
    },
    "mean": {
-    "dip": 0.999,
-    "return": -0.001,
-    "near": 1.0,
-    "G(8)": -0.718,
-    "swing": -1.182,
-    "chi2": 15.865,
-    "moved": -0.006
+    "dip": 1.003,
+    "return": 0.001,
+    "near": 1.004,
+    "G(8)": -0.717,
+    "swing": -1.187,
+    "chi2": 16.973,
+    "moved": -0.009
    },
    "scatter": {
-    "dip": 0.058,
-    "return": 0.026,
-    "near": 0.048,
-    "G(8)": 0.036,
-    "swing": 0.039,
-    "chi2": 4.616,
-    "moved": 0.072
+    "dip": 0.059,
+    "return": 0.032,
+    "near": 0.041,
+    "G(8)": 0.033,
+    "swing": 0.034,
+    "chi2": 4.763,
+    "moved": 0.069
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the qubit, return in the gate, last rest": 0.065,
-    "slow curve, front by 6 or 8, dip in the qubit, return in the gate, last rest": 0.005,
-    "slow curve, front by 6, dip in the qubit, return in the gate, last rest": 0.01,
-    "slow curve, front by 7 or 8, dip in the qubit, return in the gate, last rest": 0.105,
-    "slow curve, front by 7, dip in the qubit, return in the gate, last rest": 0.815
+    "slow curve, front by 6 or 7, dip in the qubit, return in the gate, last rest": 0.045,
+    "slow curve, front by 7 or 8, dip in the qubit, return in the gate, last rest": 0.06,
+    "slow curve, front by 7, dip in the qubit, return in the gate, last rest": 0.895
    }
   },
   "whole by 2 dt": {
@@ -173,22 +170,22 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": -0.005,
-    "return": -0.006,
+    "dip": 0.002,
+    "return": 0.0,
     "near": 1.0,
-    "G(8)": -0.714,
-    "swing": -1.18,
-    "chi2": 7.164,
-    "moved": -0.004
+    "G(8)": -0.716,
+    "swing": -1.185,
+    "chi2": 6.721,
+    "moved": -0.001
    },
    "scatter": {
-    "dip": 0.041,
-    "return": 0.024,
-    "near": 0.046,
-    "G(8)": 0.036,
-    "swing": 0.037,
-    "chi2": 2.663,
-    "moved": 0.075
+    "dip": 0.046,
+    "return": 0.028,
+    "near": 0.041,
+    "G(8)": 0.033,
+    "swing": 0.036,
+    "chi2": 2.507,
+    "moved": 0.064
    },
    "verdicts": {
     "slow curve, front by 2, dip in the gate, return in the gate, last rest": 1.0
@@ -203,22 +200,22 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": 0.0,
-    "return": -0.001,
-    "near": 0.999,
-    "G(8)": -0.716,
-    "swing": -1.183,
-    "chi2": 15.831,
-    "moved": -0.005
+    "dip": -0.001,
+    "return": 0.001,
+    "near": 0.998,
+    "G(8)": -0.713,
+    "swing": -1.184,
+    "chi2": 17.784,
+    "moved": 0.006
    },
    "scatter": {
-    "dip": 0.04,
-    "return": 0.025,
+    "dip": 0.047,
+    "return": 0.029,
     "near": 0.04,
-    "G(8)": 0.036,
-    "swing": 0.041,
-    "chi2": 4.676,
-    "moved": 0.072
+    "G(8)": 0.033,
+    "swing": 0.036,
+    "chi2": 5.113,
+    "moved": 0.065
    },
    "verdicts": {
     "slow curve, front by 3 or 4, dip in the gate, return in the gate, last rest": 0.015,
@@ -226,34 +223,33 @@
    }
   },
   "a rest counts half behind a long one": {
-   "right": 0.99,
+   "right": 1.0,
    "parts": {
     "dip in the gate": 1.0,
-    "longer memory": 0.99
+    "longer memory": 1.0
    },
    "mean": {
-    "dip": 0.001,
-    "return": 0.001,
-    "near": 0.684,
-    "G(8)": -0.716,
-    "swing": -1.182,
-    "chi2": 16.058,
-    "moved": 0.005
+    "dip": -0.001,
+    "return": -0.002,
+    "near": 0.683,
+    "G(8)": -0.715,
+    "swing": -1.187,
+    "chi2": 17.853,
+    "moved": -0.002
    },
    "scatter": {
-    "dip": 0.044,
-    "return": 0.025,
-    "near": 0.049,
-    "G(8)": 0.036,
-    "swing": 0.037,
-    "chi2": 4.578,
-    "moved": 0.074
+    "dip": 0.043,
+    "return": 0.029,
+    "near": 0.044,
+    "G(8)": 0.032,
+    "swing": 0.036,
+    "chi2": 4.664,
+    "moved": 0.069
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the gate, return in the gate, longer memory": 0.075,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, longer memory": 0.115,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.01,
-    "slow curve, front by 7, dip in the gate, return in the gate, longer memory": 0.8
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, longer memory": 0.06,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, longer memory": 0.035,
+    "slow curve, front by 7, dip in the gate, return in the gate, longer memory": 0.905
    }
   },
   "a dip of 3 dt about 8": {
@@ -263,26 +259,25 @@
     "dip in the gate": 1.0
    },
    "mean": {
-    "dip": -0.002,
-    "return": -0.005,
-    "near": 1.001,
-    "G(8)": -0.712,
-    "swing": -1.177,
-    "chi2": 146.05,
-    "moved": 0.004
+    "dip": -0.006,
+    "return": -0.002,
+    "near": 1.0,
+    "G(8)": -0.715,
+    "swing": -1.176,
+    "chi2": 173.684,
+    "moved": -0.001
    },
    "scatter": {
-    "dip": 0.042,
-    "return": 0.024,
-    "near": 0.045,
-    "G(8)": 0.035,
-    "swing": 0.037,
-    "chi2": 12.353,
-    "moved": 0.071
+    "dip": 0.043,
+    "return": 0.029,
+    "near": 0.047,
+    "G(8)": 0.033,
+    "swing": 0.035,
+    "chi2": 16.022,
+    "moved": 0.066
    },
    "verdicts": {
-    "fast parts, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.02,
-    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 0.98
+    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 1.0
    }
   },
   "a dip of 2 dt about 5": {
@@ -291,53 +286,52 @@
     "moved to 5": 1.0
    },
    "mean": {
-    "dip": 0.037,
-    "return": 0.001,
-    "near": 1.01,
+    "dip": -0.023,
+    "return": -0.01,
+    "near": 1.002,
     "G(8)": -0.075,
-    "swing": -0.539,
-    "chi2": 169.819,
-    "moved": -0.002
+    "swing": -0.545,
+    "chi2": 202.676,
+    "moved": 0.004
    },
    "scatter": {
-    "dip": 0.646,
-    "return": 0.059,
-    "near": 0.118,
-    "G(8)": 0.036,
-    "swing": 0.041,
-    "chi2": 16.719,
-    "moved": 0.072
+    "dip": 0.517,
+    "return": 0.062,
+    "near": 0.103,
+    "G(8)": 0.034,
+    "swing": 0.037,
+    "chi2": 16.189,
+    "moved": 0.057
    },
    "verdicts": {
     "moved to 5": 1.0
    }
   },
   "ripples of 0.02 rad each, 2.5 dt": {
-   "right": 0.995,
+   "right": 1.0,
    "parts": {
-    "fast parts": 0.995
+    "fast parts": 1.0
    },
    "mean": {
-    "dip": -0.004,
-    "return": -0.004,
-    "near": 1.006,
+    "dip": 0.0,
+    "return": 0.001,
+    "near": 1.002,
     "G(8)": -0.601,
-    "swing": -1.07,
-    "chi2": 204.747,
-    "moved": -0.006
+    "swing": -1.069,
+    "chi2": 245.748,
+    "moved": 0.002
    },
    "scatter": {
-    "dip": 0.048,
-    "return": 0.029,
-    "near": 0.049,
-    "G(8)": 0.033,
-    "swing": 0.038,
-    "chi2": 16.956,
-    "moved": 0.066
+    "dip": 0.053,
+    "return": 0.033,
+    "near": 0.048,
+    "G(8)": 0.03,
+    "swing": 0.032,
+    "chi2": 18.224,
+    "moved": 0.065
    },
    "verdicts": {
-    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 0.995,
-    "moved to 9 or 12": 0.005
+    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 1.0
    }
   },
   "ripples of 0.02 rad each, 4.2 dt": {
@@ -346,22 +340,22 @@
     "fast parts": 1.0
    },
    "mean": {
-    "dip": 0.003,
-    "return": 0.002,
-    "near": 0.995,
-    "G(8)": -0.783,
-    "swing": -1.25,
-    "chi2": 236.191,
-    "moved": -0.008
+    "dip": 0.002,
+    "return": 0.001,
+    "near": 1.003,
+    "G(8)": -0.781,
+    "swing": -1.249,
+    "chi2": 282.197,
+    "moved": 0.001
    },
    "scatter": {
-    "dip": 0.036,
-    "return": 0.024,
-    "near": 0.042,
-    "G(8)": 0.036,
-    "swing": 0.037,
-    "chi2": 17.847,
-    "moved": 0.073
+    "dip": 0.041,
+    "return": 0.026,
+    "near": 0.038,
+    "G(8)": 0.033,
+    "swing": 0.033,
+    "chi2": 18.599,
+    "moved": 0.064
    },
    "verdicts": {
     "fast parts, front by 7, dip in the gate, return in the gate, last rest": 1.0
@@ -373,26 +367,25 @@
     "fast parts": 1.0
    },
    "mean": {
-    "dip": -0.001,
-    "return": -0.004,
-    "near": 1.0,
-    "G(8)": -0.747,
+    "dip": 0.0,
+    "return": 0.0,
+    "near": 0.997,
+    "G(8)": -0.749,
     "swing": -1.215,
-    "chi2": 73.375,
-    "moved": -0.007
+    "chi2": 86.407,
+    "moved": 0.0
    },
    "scatter": {
-    "dip": 0.037,
-    "return": 0.024,
-    "near": 0.046,
-    "G(8)": 0.039,
-    "swing": 0.042,
-    "chi2": 10.393,
-    "moved": 0.074
+    "dip": 0.041,
+    "return": 0.026,
+    "near": 0.043,
+    "G(8)": 0.035,
+    "swing": 0.041,
+    "chi2": 11.476,
+    "moved": 0.065
    },
    "verdicts": {
-    "fast parts, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.005,
-    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 0.995
+    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 1.0
    }
   },
   "ripples of 0.02 rad each, 6 dt, a quarter on": {
@@ -401,63 +394,62 @@
     "fast parts": 1.0
    },
    "mean": {
-    "dip": -0.005,
-    "return": -0.003,
-    "near": 1.004,
-    "G(8)": -0.775,
-    "swing": -1.244,
-    "chi2": 244.386,
-    "moved": 0.003
+    "dip": -0.001,
+    "return": -0.001,
+    "near": 0.999,
+    "G(8)": -0.776,
+    "swing": -1.24,
+    "chi2": 290.605,
+    "moved": 0.004
    },
    "scatter": {
-    "dip": 0.034,
-    "return": 0.023,
+    "dip": 0.044,
+    "return": 0.027,
     "near": 0.043,
-    "G(8)": 0.038,
-    "swing": 0.041,
-    "chi2": 18.559,
-    "moved": 0.072
+    "G(8)": 0.033,
+    "swing": 0.039,
+    "chi2": 18.362,
+    "moved": 0.06
    },
    "verdicts": {
     "fast parts, front by 8, dip in the gate, return in the gate, last rest": 1.0
    }
   },
   "ripples of 0.01 rad each, 6 dt": {
-   "right": 0.09,
+   "right": 0.43,
    "parts": {
-    "fast parts": 0.09
+    "fast parts": 0.43
    },
    "mean": {
-    "dip": -0.001,
-    "return": 0.005,
-    "near": 1.002,
+    "dip": -0.008,
+    "return": -0.003,
+    "near": 0.995,
     "G(8)": -0.663,
-    "swing": -1.13,
-    "chi2": 31.319,
-    "moved": -0.002
+    "swing": -1.131,
+    "chi2": 37.639,
+    "moved": 0.005
    },
    "scatter": {
-    "dip": 0.044,
-    "return": 0.027,
-    "near": 0.049,
-    "G(8)": 0.038,
-    "swing": 0.038,
-    "chi2": 6.072,
-    "moved": 0.077
+    "dip": 0.053,
+    "return": 0.031,
+    "near": 0.045,
+    "G(8)": 0.033,
+    "swing": 0.036,
+    "chi2": 6.642,
+    "moved": 0.058
    },
    "verdicts": {
-    "fast parts, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.005,
-    "fast parts, front by 7 or 9, dip in the gate, return in the gate, last rest": 0.01,
-    "fast parts, front by 8 or 9, dip in the gate, return in the gate, last rest": 0.04,
-    "fast parts, front by 8, dip in the gate, return in the gate, last rest": 0.035,
-    "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.02,
-    "slow curve, front by 6 or 9, dip in the gate, return in the gate, last rest": 0.005,
-    "slow curve, front by 7 or 10, dip in the gate, return in the gate, last rest": 0.005,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.25,
-    "slow curve, front by 7 or 9, dip in the gate, return in the gate, last rest": 0.1,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.005,
-    "slow curve, front by 8 or 9, dip in the gate, return in the gate, last rest": 0.115,
-    "slow curve, front by 8, dip in the gate, return in the gate, last rest": 0.41
+    "fast parts, front by 6 or 9, dip in the gate, return in the gate, last rest": 0.005,
+    "fast parts, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.045,
+    "fast parts, front by 7 or 9, dip in the gate, return in the gate, last rest": 0.06,
+    "fast parts, front by 8 or 10, dip in the gate, return in the gate, last rest": 0.005,
+    "fast parts, front by 8 or 9, dip in the gate, return in the gate, last rest": 0.08,
+    "fast parts, front by 8, dip in the gate, return in the gate, last rest": 0.235,
+    "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.24,
+    "slow curve, front by 7 or 9, dip in the gate, return in the gate, last rest": 0.07,
+    "slow curve, front by 8 or 9, dip in the gate, return in the gate, last rest": 0.035,
+    "slow curve, front by 8, dip in the gate, return in the gate, last rest": 0.22
    }
   },
   "ripples of 0.01 rad each, 9 dt, a quarter on": {
@@ -466,65 +458,66 @@
     "fast parts": 0.0
    },
    "mean": {
-    "dip": -0.003,
-    "return": 0.001,
-    "near": 0.997,
-    "G(8)": -0.667,
+    "dip": 0.0,
+    "return": 0.0,
+    "near": 0.991,
+    "G(8)": -0.669,
     "swing": -1.136,
-    "chi2": 12.654,
-    "moved": 0.004
+    "chi2": 13.371,
+    "moved": -0.008
    },
    "scatter": {
-    "dip": 0.038,
-    "return": 0.026,
-    "near": 0.047,
-    "G(8)": 0.035,
-    "swing": 0.037,
-    "chi2": 3.87,
-    "moved": 0.078
+    "dip": 0.051,
+    "return": 0.029,
+    "near": 0.046,
+    "G(8)": 0.033,
+    "swing": 0.036,
+    "chi2": 4.429,
+    "moved": 0.065
    },
    "verdicts": {
-    "slow curve, front by 5 or 6, dip in the gate, return in the gate, last rest": 0.02,
-    "slow curve, front by 5 or 7, dip in the gate, return in the gate, last rest": 0.02,
-    "slow curve, front by 5 or 8, dip in the gate, return in the gate, last rest": 0.01,
-    "slow curve, front by 6 or 10, dip in the gate, return in the gate, last rest": 0.025,
-    "slow curve, front by 6 or 11, dip in the gate, return in the gate, last rest": 0.01,
-    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.34,
-    "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.285,
-    "slow curve, front by 6 or 9, dip in the gate, return in the gate, last rest": 0.01,
-    "slow curve, front by 6, dip in the gate, return in the gate, last rest": 0.215,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.02,
-    "slow curve, front by 7 or 9, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 5 or 6, dip in the gate, return in the gate, last rest": 0.015,
+    "slow curve, front by 5 or 7, dip in the gate, return in the gate, last rest": 0.015,
+    "slow curve, front by 6 or 10, dip in the gate, return in the gate, last rest": 0.02,
+    "slow curve, front by 6 or 11, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.45,
+    "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.225,
+    "slow curve, front by 6 or 9, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 6, dip in the gate, return in the gate, last rest": 0.2,
+    "slow curve, front by 7 or 10, dip in the gate, return in the gate, last rest": 0.01,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.015,
     "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.04
    }
   },
   "ripples of 0.02 rad each, 12 dt": {
-   "right": 1.0,
+   "right": 0.98,
    "parts": {
-    "slow curve": 1.0
+    "slow curve": 0.98
    },
    "mean": {
-    "dip": 0.002,
-    "return": 0.001,
-    "near": 1.004,
-    "G(8)": -0.818,
-    "swing": -1.285,
-    "chi2": 20.964,
-    "moved": -0.004
+    "dip": -0.001,
+    "return": 0.0,
+    "near": 1.003,
+    "G(8)": -0.814,
+    "swing": -1.286,
+    "chi2": 23.417,
+    "moved": 0.006
    },
    "scatter": {
-    "dip": 0.037,
-    "return": 0.023,
-    "near": 0.037,
-    "G(8)": 0.038,
-    "swing": 0.037,
-    "chi2": 5.133,
-    "moved": 0.079
+    "dip": 0.038,
+    "return": 0.028,
+    "near": 0.044,
+    "G(8)": 0.036,
+    "swing": 0.035,
+    "chi2": 6.493,
+    "moved": 0.063
    },
    "verdicts": {
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.48,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.45,
-    "slow curve, front by 8, dip in the gate, return in the gate, last rest": 0.07
+    "fast parts, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.01,
+    "fast parts, front by 7, dip in the gate, return in the gate, last rest": 0.01,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.46,
+    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.475,
+    "slow curve, front by 8, dip in the gate, return in the gate, last rest": 0.045
    }
   },
   "gone": {
@@ -533,22 +526,22 @@
     "not reproduced": 1.0
    },
    "mean": {
-    "dip": -0.378,
-    "return": -0.991,
-    "near": 1.582,
-    "G(8)": 0.0,
-    "swing": -0.001,
-    "chi2": 5.367,
-    "moved": 0.002
+    "dip": 0.756,
+    "return": 1.135,
+    "near": -2.106,
+    "G(8)": 0.004,
+    "swing": 0.004,
+    "chi2": 4.83,
+    "moved": -0.002
    },
    "scatter": {
-    "dip": 10.449,
-    "return": 13.049,
-    "near": 22.037,
-    "G(8)": 0.035,
-    "swing": 0.037,
-    "chi2": 1.894,
-    "moved": 0.074
+    "dip": 7.99,
+    "return": 8.393,
+    "near": 36.445,
+    "G(8)": 0.032,
+    "swing": 0.032,
+    "chi2": 1.739,
+    "moved": 0.064
    },
    "verdicts": {
     "not reproduced": 1.0
@@ -560,22 +553,22 @@
     "not reproduced": 1.0
    },
    "mean": {
-    "dip": 0.012,
-    "return": 0.0,
-    "near": 0.981,
-    "G(8)": -0.238,
-    "swing": -0.388,
-    "chi2": 6.014,
-    "moved": 0.001
+    "dip": -0.009,
+    "return": -0.002,
+    "near": 1.005,
+    "G(8)": -0.232,
+    "swing": -0.39,
+    "chi2": 5.709,
+    "moved": 0.005
    },
    "scatter": {
-    "dip": 0.122,
-    "return": 0.076,
-    "near": 0.144,
-    "G(8)": 0.035,
+    "dip": 0.155,
+    "return": 0.092,
+    "near": 0.125,
+    "G(8)": 0.031,
     "swing": 0.032,
-    "chi2": 2.112,
-    "moved": 0.065
+    "chi2": 1.978,
+    "moved": 0.055
    },
    "verdicts": {
     "not reproduced": 1.0
@@ -590,27 +583,27 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": -0.002,
-    "return": 0.002,
-    "near": 0.996,
-    "G(8)": -0.715,
+    "dip": 0.004,
+    "return": -0.001,
+    "near": 0.997,
+    "G(8)": -0.719,
     "swing": -1.183,
-    "chi2": 14.779,
-    "moved": 0.0
+    "chi2": 17.301,
+    "moved": -0.009
    },
    "scatter": {
-    "dip": 0.039,
-    "return": 0.025,
-    "near": 0.045,
+    "dip": 0.045,
+    "return": 0.03,
+    "near": 0.042,
     "G(8)": 0.036,
-    "swing": 0.036,
-    "chi2": 4.226,
-    "moved": 0.07
+    "swing": 0.033,
+    "chi2": 4.33,
+    "moved": 0.059
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.05,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.1,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.85
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.06,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.04,
+    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.9
    }
   },
   "15 kHz of drift": {
@@ -622,100 +615,131 @@
     "last rest": 1.0
    },
    "mean": {
-    "dip": 0.02,
+    "dip": 0.002,
     "return": 0.001,
-    "near": 1.002,
-    "G(8)": -0.718,
+    "near": 0.998,
+    "G(8)": -0.715,
     "swing": -1.184,
-    "chi2": 15.702,
-    "moved": -0.01
+    "chi2": 17.589,
+    "moved": -0.003
    },
    "scatter": {
-    "dip": 0.044,
-    "return": 0.027,
-    "near": 0.045,
-    "G(8)": 0.036,
-    "swing": 0.036,
-    "chi2": 4.503,
-    "moved": 0.069
+    "dip": 0.043,
+    "return": 0.03,
+    "near": 0.041,
+    "G(8)": 0.033,
+    "swing": 0.037,
+    "chi2": 4.632,
+    "moved": 0.07
    },
    "verdicts": {
-    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.085,
-    "slow curve, front by 6, dip in the gate, return in the gate, last rest": 0.005,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.075,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.835
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.035,
+    "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.055,
+    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.905
    }
   },
   "15 kHz more at both ends": {
    "right": 1.0,
    "parts": {
+    "slow curve": 1.0,
+    "dip in the gate": 1.0,
+    "return in the gate": 1.0,
+    "last rest": 1.0
+   },
+   "mean": {
+    "dip": -0.003,
+    "return": -0.001,
+    "near": 0.992,
+    "G(8)": -0.715,
+    "swing": -1.181,
+    "chi2": 18.642,
+    "moved": 0.005
+   },
+   "scatter": {
+    "dip": 0.048,
+    "return": 0.031,
+    "near": 0.044,
+    "G(8)": 0.03,
+    "swing": 0.034,
+    "chi2": 5.027,
+    "moved": 0.064
+   },
+   "verdicts": {
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.025,
+    "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 6, dip in the gate, return in the gate, last rest": 0.005,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.035,
+    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.93
+   }
+  },
+  "in the gate, in the qubit in the two middle passes": {
+   "right": 1.0,
+   "parts": {
     "drifts": 1.0
    },
    "mean": {
-    "dip": 0.028,
-    "return": 0.019,
-    "near": 0.994,
-    "G(8)": -0.72,
-    "swing": -1.179,
-    "chi2": 16.346,
-    "moved": 0.006
+    "dip": 0.502,
+    "return": 0.501,
+    "near": 1.004,
+    "G(8)": -0.715,
+    "swing": -1.184,
+    "chi2": 17.743,
+    "moved": -0.006
    },
    "scatter": {
-    "dip": 0.04,
-    "return": 0.025,
-    "near": 0.049,
-    "G(8)": 0.04,
-    "swing": 0.035,
-    "chi2": 4.826,
-    "moved": 0.069
+    "dip": 0.048,
+    "return": 0.033,
+    "near": 0.04,
+    "G(8)": 0.034,
+    "swing": 0.034,
+    "chi2": 5.316,
+    "moved": 0.061
    },
    "verdicts": {
     "drifts": 1.0
    }
   },
   "0.7 of its size": {
-   "right": 0.81,
+   "right": 0.87,
    "parts": {
-    "slow curve": 0.81,
-    "dip in the gate": 0.81,
-    "return in the gate": 0.81,
-    "last rest": 0.81
+    "slow curve": 0.87,
+    "dip in the gate": 0.87,
+    "return in the gate": 0.87,
+    "last rest": 0.87
    },
    "mean": {
-    "dip": 0.0,
-    "return": 0.002,
-    "near": 1.003,
-    "G(8)": -0.493,
+    "dip": 0.002,
+    "return": 0.005,
+    "near": 1.006,
+    "G(8)": -0.5,
     "swing": -0.826,
-    "chi2": 10.162,
-    "moved": -0.003
+    "chi2": 10.482,
+    "moved": -0.002
    },
    "scatter": {
-    "dip": 0.058,
-    "return": 0.039,
-    "near": 0.067,
-    "G(8)": 0.037,
+    "dip": 0.067,
+    "return": 0.042,
+    "near": 0.056,
+    "G(8)": 0.033,
     "swing": 0.037,
-    "chi2": 3.144,
-    "moved": 0.065
+    "chi2": 3.152,
+    "moved": 0.064
    },
    "verdicts": {
-    "moved to 10 or 14": 0.005,
     "moved to 8 or 10": 0.01,
     "moved to 8 or 11": 0.005,
-    "moved to 8 or 17": 0.01,
-    "moved to 8 or 9": 0.03,
+    "moved to 8 or 12": 0.01,
+    "moved to 8 or 17": 0.005,
+    "moved to 8 or 9": 0.035,
     "moved to 9": 0.01,
-    "moved to 9 or 10": 0.015,
-    "moved to 9 or 11": 0.015,
-    "moved to 9 or 14": 0.005,
-    "moved to 9 or 17": 0.005,
-    "not reproduced": 0.08,
-    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.08,
+    "moved to 9 or 10": 0.005,
+    "moved to 9 or 17": 0.01,
+    "not reproduced": 0.04,
+    "slow curve, front by 6 or 7, dip in the gate, return in the gate, last rest": 0.065,
     "slow curve, front by 6 or 8, dip in the gate, return in the gate, last rest": 0.005,
-    "slow curve, front by 6, dip in the gate, return in the gate, last rest": 0.01,
-    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.195,
-    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.515,
+    "slow curve, front by 7 or 8, dip in the gate, return in the gate, last rest": 0.115,
+    "slow curve, front by 7, dip in the gate, return in the gate, last rest": 0.68,
     "slow curve, front by 8, dip in the gate, return in the gate, last rest": 0.005
    }
   },
@@ -725,22 +749,22 @@
     "tips": 1.0
    },
    "mean": {
-    "dip": 0.001,
+    "dip": 0.0,
     "return": -0.001,
     "near": 0.998,
-    "G(8)": -0.712,
+    "G(8)": -0.715,
     "swing": -1.183,
-    "chi2": 16.024,
-    "moved": 0.002
+    "chi2": 17.804,
+    "moved": -0.002
    },
    "scatter": {
-    "dip": 0.04,
-    "return": 0.025,
-    "near": 0.043,
-    "G(8)": 0.035,
-    "swing": 0.039,
-    "chi2": 4.721,
-    "moved": 0.071
+    "dip": 0.045,
+    "return": 0.031,
+    "near": 0.046,
+    "G(8)": 0.031,
+    "swing": 0.036,
+    "chi2": 4.676,
+    "moved": 0.062
    },
    "verdicts": {
     "tips": 1.0

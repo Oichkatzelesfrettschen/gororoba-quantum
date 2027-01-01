@@ -187,8 +187,13 @@ def test_a_start_of_no_length_is_void() -> None:
 
 
 def test_a_subject_that_would_lose_its_state_is_not_sent() -> None:
-    good = {"target:t1:138": 280e-6, "target:t2:151": 220e-6}
-    for change, count in (({}, 0), ({"target:t1:138": 40e-6}, 1), ({"target:t2:151": None}, 1)):
+    good = {"target:t1:138": 280e-6, "target:t2:151": 220e-6, "target:t1:151": 280e-6}
+    for change, count in (
+        ({}, 0),
+        ({"target:t1:138": 120e-6}, 1),
+        ({"target:t1:151": 100e-6}, 1),
+        ({"target:t2:151": None}, 1),
+    ):
         record = {"groups": [{"calibration_fingerprint": {**good, **change}}]}
         require(len(family.short_lived(record)) == count, str(change))
 
@@ -254,3 +259,25 @@ def test_only_the_exposure_of_the_case_is_sent() -> None:
         {"reserve_seconds": 0},
     ):
         require(not family.exposure_holds(argparse.Namespace(**{**case, **change})), str(change))
+
+
+def test_all_that_one_turn_is_read_from_stands_in_a_row() -> None:
+    names = [c.name for c in family.design()]
+    for copy in family.PASSES:
+        for kind, bit, rest in (
+            ("plain", 0, 8),
+            ("plain", 1, 310),
+            ("other", 0, 0),
+            ("other", 1, 8),
+            ("early", 0, 310),
+        ):
+            both = ((kind, family.MANY), (family.STILL + kind, 0))
+            sent = [
+                names.index(family.sent_as(family.name_of(k, bit, n, rest, a), copy)) for k, n in both for a in "xy"
+            ]
+            require(max(sent) - min(sent) < 8, f"{kind} {bit} {rest}: {sent}")
+
+
+def test_a_change_in_the_two_middle_passes_is_withheld() -> None:
+    laws = {n: 1e6 * law for n, law in rule.laws_of(rule.Fault(inner=1.0)).items()}
+    require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "drifts", "a change that is even in time went unseen")

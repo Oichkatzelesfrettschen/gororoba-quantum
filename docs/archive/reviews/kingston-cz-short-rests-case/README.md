@@ -13,6 +13,9 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | OpenCode, Iceman | d45b027c9 | proceed. It recomputed G(8) and the factor of "pairs" from drawn counts and ran `analyze` on made files |
 | OpenCode, Flint v1.1 | d45b027c9 | no report within 25 minutes |
 | OpenCode, Iceman | fa391b209 | fix first |
+| OpenCode, Iceman | cd83d7c8d | proceed |
+| agy, Gemini 4 Neon, high | fa391b209 | no report: its turn ended while a check ran |
+| agy, Gemini 4 Neon, high | cd83d7c8d | fix first |
 
 ## Findings and what was done
 
@@ -42,8 +45,8 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | T1 is not stated | Andorra | Accepted: in the limits |
 | The check on z picks circuits by the start of their name | Andorra | Kept: the names come from one table, and a test holds that pulsed circuits stay out and a tilt is seen |
 | "Gate" has a double too: a shift of 151 that outlasts the cz with 152 and is cut off by the next cz with 138 | agy | Accepted. The case says what "gate" means, and how little of such a shift the pulses of the last job allow after 4 dt. An echo in the long wait would miss the first 4 dt as well, so no circuit was added |
-| The drift check between passes 0, 3 and 1, 2 withholds good jobs under a linear drift, which the sum of all passes cancels | agy | Accepted; repeated here with 0.26 at 10 kHz and 0.96 at 15. That difference is reported and no longer judged. A drift that is not linear is still withheld |
-| A short T1 of 138 or T2 of 151 is admitted and comes back void | agy | Accepted: floors of 120 and 60 us in the check before the send |
+| The drift check between passes 0, 3 and 1, 2 withholds good jobs under a linear drift, which the sum of all passes cancels | agy | Accepted; repeated here with 0.26 at 10 kHz and 0.96 at 15. First that difference was no longer judged; the order of the circuits then removed the cause, see below |
+| A short T1 of 138 or T2 of 151 is admitted and comes back void | agy | Accepted: floors in the check before the send, raised later |
 | A start of no length with 138 in 1 is not void | agy | Accepted, with a test |
 | The bound of chi squared is looser than its comment says | agy | The comment is corrected and the bound kept: with the errors of the rests alone, a corner at 8 dt would read "fast parts" too often |
 | Plain without cz along z serves no number | agy | Accepted: 16 circuits dropped |
@@ -60,6 +63,14 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | The rule names no double | Iceman | Accepted, in its text |
 | The test of the exposure leaves out flags | Iceman | Accepted: thirteen changes are refused |
 | The swing bound withholds a smaller swing | Iceman | Kept; the case gives the rate |
+| Without the pairing of passes 0, 3 against 1, 2 a change that is even in time goes unseen | agy, Iceman | Accepted; the earlier repair was wrong. The circuits of one turn now stand in a row, so that 15 kHz of drift moves a pairing by 0.01 rad and not 0.28, and all three pairings are judged again. A test holds both |
+| T1 of 151 has no floor, and the floor of 138 is too low beside its readout error | agy | Accepted: 160 and 180 us, and 90 us for T2. The simulation now lets the qubits decay at these floors |
+| T2 with an echo says little of "other", which has none | agy | Accepted as a limit |
+| D(8) reads at 12 dt, not 8 | agy | Accepted: 0.09 and 0.11 rad of the dip, 0.14 and 0.15 of the return. `pulses_see` is named by its window |
+| D is not known at 310 dt | Iceman | Refuted: it is 0 at 302 dt by its definition, which the case now says |
+| "For a compiler the two are one" | agy | Accepted: only without a pulse on 151 between the gates |
+| A phase that grows between 310 and 612 dt enters the return | Iceman | Accepted as a limit |
+| 152 in 1, and one more pulse place, would part more | agy | Not added: the verdict asks where the turn enters, and both are named as limits |
 
 ## Ideas from a reading of published work
 
