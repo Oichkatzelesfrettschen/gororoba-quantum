@@ -34,6 +34,8 @@ FLOOR = 1e-6  # numerical only: the older floor of 1e-3 hid the true period of J
 DRAWS = 1000
 LEVEL = 95.0
 PERIOD = 300.0
+CUTS = (3.5, 4.5)  # years kept of a pulsar with at least CUT_FROM
+CUT_FROM = 6.0
 LOADED = ("J0931-1902", "J1453+1902", "J2033+1734")
 
 
@@ -61,17 +63,57 @@ def judge(scan: timing.Scan, residuals: np.ndarray, truth: np.ndarray, drop: flo
     }
 
 
-def pulsar(item: tuple[int, int, int, str, str]) -> dict[str, Any]:
-    seed, index, trials, par, tim = item
+def independent(columns: np.ndarray, sigma: np.ndarray) -> np.ndarray:
+    """Places of a largest set of independent columns, after the errors are divided out."""
+    from scipy.linalg import qr
+
+    white = columns / sigma[:, None]
+    size = np.linalg.norm(white, axis=0)
+    live = np.flatnonzero(size > 1e-12 * size.max())
+    _, r, order = qr(white[:, live] / size[live], mode="economic", pivoting=True)
+    return np.sort(live[order[: np.count_nonzero(np.abs(np.diag(r)) > 1e-9)]])
+
+
+def cut(data: timing.Arrivals, years: float) -> timing.Arrivals:
+    """The last YEARS of the arrivals, with the model columns that they still determine."""
+    keep = data.days >= data.days.max() - years * timing.YEAR
+    design, sigma = data.design[keep], data.sigma[keep]
+    held = independent(design, sigma)
+    live = np.abs(data.basis[keep]).max(axis=0) > 0
+    return timing.Arrivals(
+        data.days[keep],
+        data.residual[keep],
+        sigma,
+        design[:, held],
+        tuple(data.names[i] for i in held),
+        data.basis[keep][:, live],
+        data.variance[live],
+    )
+
+
+def pulsar(item: tuple[int, int, int, str, str, str]) -> dict[str, Any]:
+    seed, index, trials, par, tim, folder = item
     warnings.simplefilter("ignore")
     import pint.logging
 
     pint.logging.setup("ERROR")
     data = timing.from_pint(*timing.load(Path(par), Path(tim)))
+    rng = np.random.default_rng([seed, index])
+    out: dict[str, Any] = {
+        "pulsar": Path(par).name.split("_")[0],
+        "sha256": {Path(p).name: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (par, tim)},
+        **measure(data, rng, trials),
+    }
+    if out["span_years"] >= CUT_FROM:
+        out["cuts"] = {str(years): measure(cut(data, years), rng, trials) for years in CUTS}
+    (Path(folder) / f"{out['pulsar']}.json").write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
+    return out
+
+
+def measure(data: timing.Arrivals, rng: np.random.Generator, trials: int) -> dict[str, Any]:
     marginal = timing.Marginal(data)
     grid = timing.frequency_grid(data.days)
     scan = timing.Scan(marginal, grid, floor=FLOOR)
-    rng = np.random.default_rng([seed, index])
 
     def truths(count: int) -> tuple[np.ndarray, np.ndarray]:
         return rng.uniform(grid[0], grid[-1], count), rng.uniform(0, 2 * np.pi, count)
@@ -81,10 +123,9 @@ def pulsar(item: tuple[int, int, int, str, str]) -> dict[str, Any]:
     statistic = scan(plant(marginal, f, phase) + marginal.noise(rng, DRAWS))[0]
     nearest = np.abs(grid[:, None] - f).argmin(axis=0)
     fall = np.nanmax(statistic, axis=0) - statistic[nearest, np.arange(DRAWS)]
-    drop = float(np.nanpercentile(np.where(np.isfinite(fall), fall, np.inf), LEVEL))
+    # Where the model leaves nothing of over 5 percent of the signals, every period stays open and none is named.
+    drop = min(1e9, float(np.nanpercentile(np.where(np.isfinite(fall), fall, np.inf), LEVEL)))
     out: dict[str, Any] = {
-        "pulsar": Path(par).name.split("_")[0],
-        "sha256": {Path(p).name: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (par, tim)},
         "arrivals": len(data.days),
         "span_years": float(np.ptp(data.days)) / timing.YEAR,
         "drop": drop,
@@ -129,7 +170,9 @@ def main() -> None:
     else:
         held = [(t, p) for t, p in held if t.name.split("_")[0] not in (*seen, *LOADED)]
     seed = READ_SEED if a.set == "read" else FRESH_SEED
-    items = [(seed, i, a.trials, str(par), str(tim)) for i, (tim, par) in enumerate(held)]
+    partial = a.out.with_suffix(".d")
+    partial.mkdir(parents=True, exist_ok=True)
+    items = [(seed, i, a.trials, str(par), str(tim), str(partial)) for i, (tim, par) in enumerate(held)]
     rows = []
     for row in parallel.ordered_map(pulsar, items, min_items=2):
         rows.append(row)

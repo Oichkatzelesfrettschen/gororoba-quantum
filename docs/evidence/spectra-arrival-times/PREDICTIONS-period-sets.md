@@ -29,6 +29,19 @@ Every pulsar of the NANOGrav 15-year narrowband release except the 20 already re
 On the 20 pulsars already read, where the method was chosen, the scan names 85 percent of the random periods and 79 percent at 300 days; of the names 0.5 and 1.1 percent are wrong. With 6 years or more it names 98 and 100 percent, none wrong. A
 period counted as covered there only at the nearest grid step; here within one resolution element, as a name is judged.
 
+## Amendment before the run
+
+Added after two reviews, before any pulsar of the fresh set was scanned. The spans were read from the time column alone: of the 46 pulsars 9 lie between 3.4 and 4.8 years, one at 5.7, and 36 between 6.3 and 15.9. A pooled share could pass on the long ones, so the two
+groups are judged apart. Each of the 36 is also cut to its last 3.5 and 4.5 years, which changes the span and leaves the pulsar, its noise and its receivers the same.
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| P3a | Over 6 years: a name is given and right in at least 95 percent of the trials at 300 days | fewer |
+| P3b | Under 5 years: at least 50 percent, and of the names at most 5 percent are wrong | fewer, or more wrong |
+| P7 | Span is the cause: cut to 3.5 years, the share of right names at 300 days falls by at least 15 percentage points in the median of the 36 | a smaller fall |
+
+The control is a repeat of the 20 pulsars read before, on the machine of the run: the count of names and of right names differs from [the first record](period-sets-first.json) by at most one trial in 200 for each pulsar. If it does not, the fresh set is not scanned.
+
 ## Predictions
 
 | Id | Prediction | Counts against it |

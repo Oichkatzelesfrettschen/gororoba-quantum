@@ -6,8 +6,9 @@
 | Falsifier | any limit of that table |
 | Machine | Kaggle CPU session, 4 cores, 30 GB, private, internet on; free of charge |
 | Input | this public repository at the commit in [run.py](run.py); the release from Zenodo 16051178, checked by sha256 |
-| Work | `period_sets.py --set fresh`, then `--set read` |
+| Work | `period_sets.py --set read`; if the control holds, `--set fresh` |
 | Control | the `read` set ran on another machine with the same seed: names and right names agree to one trial in 200 per pulsar |
-| Estimate | 355 s on two threads and 2.5 GB for a file of 33,000 arrivals, so about 4 core hours for the fresh set: 1 to 2 hours |
-| Limit | 5 hours |
-| Output | fresh.json, read.json, run.log, versions.txt |
+| Estimate | 355 s on two threads and 2.5 GB for a file of 33,000 arrivals, so about 6 to 8 core hours with the cut records: 2 to 4 hours on 3 workers. Memory grows with the arrivals, so the largest file, 59,000, should take 4.5 to 5 GB (not measured) |
+| Limit | 8 hours |
+| Route | `kaggle kernels push` and not `scripts/kaggle_run.py`, whose kernel has no Python 3.14 with PINT; the outputs are kept with their sha256 |
+| Output | read.json, fresh.json, one file per pulsar as it ends, versions.txt and the log |
