@@ -1,0 +1,5 @@
+Y 1006: 2 exposures, 817 of 824 control boxes, median 2.09, largest 8.21; planted 22.4: 56 of 60 above, median S 12.5
+Y 1007: 5 exposures, 822 of 824 control boxes, median 2.09, largest 17.66; planted 22.4: 58 of 60 above, median S 41.0
+z early: 6 exposures, 802 of 824 control boxes, median 2.01, largest 6.40; planted 22.5: 58 of 60 above, median S 51.0
+z late: 8 exposures, 821 of 824 control boxes, median 1.71, largest 11.72; planted 22.5: 59 of 60 above, median S 40.1
+home boxes withheld
