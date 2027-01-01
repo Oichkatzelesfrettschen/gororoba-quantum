@@ -1,0 +1,11 @@
+cam3: null cells 80 median 6.25 largest 6.89; home cell 6.22
+offset cells 80 quartiles [6.08 6.25 6.43] largest 6.888
+correlation of a cell's largest S with its offset -0.06
+reversed cells 81 quartiles [6.08 6.18 6.42] largest 7.112
+r 21.4: recovered 61 of 64, median S 8.89, least 6.42
+r 21.8: recovered 17 of 64, median S 6.48, least 5.21
+r 22.2: recovered 1 of 64, median S 5.66, least 5.20
+home cell S 6.224 at [11.0, 8.0, 90.6, -0.000545, -0.55, 0.0]; tail p 5.67e-01; halves 2.41 and 4.82
+width of the stacked source 1.56 arcsec, of a point source 1.53, ratio 1.02
+above every offset cell: no; above every reversed cell: no; tail p at or below 0.001: no; both halves at 2.5: no; point source: yes
+reading: noise

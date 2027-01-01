@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import io
 import math
 import sys
 from pathlib import Path
@@ -462,3 +463,24 @@ def test_images_carry_the_weight_the_stack_gives_their_night():
     nights = [np.array([0, 1, 2]), np.array([3]), np.array([], int)]
     out = z.as_stacked([1.0, 1.0, 2.0, 5.0], nights, [0.4, 5.0, 0.0])
     require(out == pytest.approx([0.1, 0.1, 0.2, 5.0]))
+
+
+@pytest.mark.parametrize(("code", "calls"), [(503, 3), (404, 1)])
+def test_a_query_is_asked_again_after_a_failure_and_not_after_a_refusal(monkeypatch, code, calls):
+    seen = []
+
+    def refuse(url):
+        seen.append(z.urllib.error.HTTPError(url, code, "", None, io.BytesIO()))
+        raise seen[-1]
+
+    monkeypatch.setattr(z, "get", refuse)
+    with pytest.raises(z.urllib.error.HTTPError):
+        z.asked("u", tries=3, wait=0)
+    for error in seen:
+        error.close()
+    require(len(seen) == calls)
+
+
+def test_the_camera_3_field_is_measured_and_shares_no_bar():
+    require("cam3" in z.MEASURED and "cam3" in z.BLIND and "cam3" not in z.PAIRED)
+    require(set(z.PAIRED) <= set(z.MEASURED))
