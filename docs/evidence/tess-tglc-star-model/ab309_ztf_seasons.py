@@ -3,6 +3,7 @@
   ab309_ztf_seasons.py plan WORK            the orbit's places of 2020 to 2026, their errors and the public images there
   ab309_ztf_seasons.py fetch WORK           difference-image cutouts and PSF files of plan.tsv
   ab309_ztf_seasons.py score WORK [--open]  control boxes and, with --open, the home box of each season
+  ab309_ztf_seasons.py orbit WORK           the orbit through each season's place, and without the last two
   ab309_ztf_seasons.py report [--check]     the text of the retained tables
 
 The orbit is the one through the 21 published places, the 21 Subaru places and two places of the ZTF orbit, all dated
@@ -52,6 +53,8 @@ BRIGHT = {"zr": 22.27, "zg": 22.69}
 EXTENT, FINE = 48, 1.0
 REACH = 2.0  # arcsec, the least half side of a box; three errors of the orbit where they are more
 CLIP = 8.0  # errors of one pixel
+SEEING = 2.1  # arcsec
+LAST_TWO = ("2024-25", "2025-26")
 Row = dict[str, str]
 
 
@@ -61,8 +64,9 @@ def season_of(mjd: float) -> str:
     return f"{year}-{(year + 1) % 100}"
 
 
-def orbit(work: Path) -> tuple[np.ndarray, np.ndarray]:
-    """The orbit of the 21 published, 21 Subaru and two ZTF places, and states one error away along each axis."""
+def orbit(work: Path, more: tuple[Any, ...] = ()) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
+    """The orbit of the 21 published, 21 Subaru and two ZTF places and of any more sets; states one error away along
+    each axis; residuals."""
     states, nominal = warps.family()
     rows = [warps.read_rows(hsc.OUT / n) for n in ("published.tsv", "centers.tsv")]
     sets: list[tuple[Any, ...]] = [
@@ -78,8 +82,8 @@ def orbit(work: Path) -> tuple[np.ndarray, np.ndarray]:
     for day in (float(days[len(days) // 2]), 58610.0):
         at = np.array([day])
         sets.append((at, hsc.places(work, states[:1], at, hsc.HALEAKALA, True)[0], hsc.HALEAKALA, hsc.STACKS))
-    state, cov, _ = hsc.fitted(work, nominal, sets)
-    return state, hsc.spread_of(state, cov)
+    state, cov, off = hsc.fitted(work, nominal, [*sets, *more])
+    return state, hsc.spread_of(state, cov), off
 
 
 def listing(task: tuple[float, float, np.ndarray]) -> list[Row]:
@@ -96,7 +100,7 @@ def listing(task: tuple[float, float, np.ndarray]) -> list[Row]:
 
 
 def plan_stage(work: Path) -> None:
-    state, arms = orbit(work)
+    state, arms, _ = orbit(work)
     days = np.arange(FIRST, LAST + 1, 5.0)
     there = hsc.places(work, state[None], days, PALOMAR, True)[0]
     names = np.array([season_of(d) for d in days])
@@ -244,6 +248,19 @@ def sums(maps: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndar
     return top, weight
 
 
+def summit(score: np.ndarray, j: int, i: int) -> tuple[float, float]:
+    """East and north of the top of the parabola through the largest value and its neighbors along each axis."""
+    out = []
+    for low, mid, high, at in (
+        (score[j, i - 1], score[j, i], score[j, i + 1], i),
+        (score[j - 1, i], score[j, i], score[j + 1, i], j),
+    ):
+        bend = low - 2 * mid + high
+        move = 0.5 * (low - high) / bend if np.isfinite(bend) and bend < 0 else 0.0
+        out.append((at - EXTENT + float(np.clip(move, -0.5, 0.5))) * FINE)
+    return out[0], out[1]
+
+
 def boxes(half: tuple[int, int]) -> list[tuple[int, int]]:
     """Centers, east and north, of boxes of one size that touch neither each other nor the home box."""
     (de, me), (dn, mn) = ((2 * h + 3, (EXTENT - h) // (2 * h + 3)) for h in half)
@@ -260,7 +277,8 @@ def score_stage(work: Path, opened: bool) -> None:
     plan = warps.read_rows(OUT / "plan.tsv")
     seasons = warps.read_rows(OUT / "seasons.tsv")
     tasks = [(work / "frames", [r for r in plan if r["season"] == s["season"]]) for s in seasons]
-    controls, home = [], []
+    controls: list[dict[str, Any]] = []
+    home: list[dict[str, Any]] = []
     axis = np.arange(-EXTENT, EXTENT + 1)
     for s, (top, weight, used) in zip(seasons, parallel.ordered_map(season_maps, tasks, min_items=2), strict=True):
         score = np.divide(top, np.sqrt(weight), out=np.full(top.shape, np.nan), where=weight > 0.5 * weight.max())
@@ -272,15 +290,15 @@ def score_stage(work: Path, opened: bool) -> None:
             some = np.where(inside, score, np.nan)
             if np.isfinite(some).sum() < 0.9 * inside.sum():
                 continue
-            j, i = np.unravel_index(np.nanargmax(some), some.shape)
+            j, i = (int(k) for k in np.unravel_index(np.nanargmax(some), some.shape))
             row = {
                 "season": s["season"],
                 "images_used": used,
                 "east": e,
                 "north": n,
                 "S": f"{score[j, i]:.3f}",
-                "peak_east": int(axis[i]),
-                "peak_north": int(axis[j]),
+                "peak_east": f"{summit(score, j, i)[0]:.2f}",
+                "peak_north": f"{summit(score, j, i)[1]:.2f}",
                 "flux_over_assumed": f"{top[j, i] / weight[j, i]:.3f}",
                 "S_of_assumed": f"{math.sqrt(weight[j, i]):.3f}",
             }
@@ -288,6 +306,44 @@ def score_stage(work: Path, opened: bool) -> None:
     warps.write_rows(OUT / "controls.tsv", controls)
     if opened:
         warps.write_rows(OUT / "home.tsv", home)
+
+
+def orbit_stage(work: Path) -> None:
+    """One place for each season above its controls, at the middle of its weight, and the orbits through them."""
+    plan, controls = warps.read_rows(OUT / "plan.tsv"), warps.read_rows(OUT / "controls.tsv")
+    first = orbit(work)
+    sets: dict[str, tuple[Any, ...]] = {}
+    for h in warps.read_rows(OUT / "home.tsv"):
+        if float(h["S"]) <= max(float(r["S"]) for r in controls if r["season"] == h["season"]):
+            continue
+        some = [r for r in plan if r["season"] == h["season"]]
+        weight = np.array([10 ** (0.8 * (float(r["maglimit"]) - BRIGHT[r["filtercode"]])) for r in some])
+        at = np.array([float(np.average([float(r["mjd_mid"]) for r in some], weights=weight))])
+        place = hsc.places(work, first[0][None], at, PALOMAR, True)[0]
+        # a star of 2.1 arcsec is placed to its width over 2.35 S; a tenth stands for the plates
+        error = math.hypot(SEEING / 2.3548 / float(h["S"]), 0.1)
+        sets[h["season"]] = (
+            at,
+            hsc.moved(place[0], float(h["peak_east"]), float(h["peak_north"]))[None],
+            PALOMAR,
+            error,
+        )
+    names = list(sets)
+    early = [n for n in names if n not in LAST_TWO]
+    lines = []
+    for label, used in (("before 2020", []), ("without the last two", early), ("all seasons", names)):
+        state, arms, _ = orbit(work, tuple(sets[n] for n in used))
+        row = {"fit": label}
+        for n in names:
+            track = hsc.places(work, np.concatenate([state[None], arms]), sets[n][0], PALOMAR, True)[:, 0]
+            miss, arm = hsc.offsets_of(sets[n][1][0], track[0]), hsc.offsets_of(track[1:], track[0])
+            cov = arm.T @ arm + np.eye(2) * sets[n][3] ** 2 * (1 if n not in used else 0)
+            size = math.sqrt(miss @ np.linalg.solve(cov, miss)) if n not in used else math.hypot(*miss) / sets[n][3]
+            lines.append({**row, "season": n, "mjd": f"{sets[n][0][0]:.3f}", "fitted": int(n in used)})
+            lines[-1] |= {"east": f"{miss[0]:+.3f}", "north": f"{miss[1]:+.3f}", "place_error": f"{sets[n][3]:.3f}"}
+            lines[-1] |= {"orbit_error_east": f"{np.hypot.reduce(arm[:, 0]):.3f}"}
+            lines[-1] |= {"orbit_error_north": f"{np.hypot.reduce(arm[:, 1]):.3f}", "miss_in_errors": f"{size:.2f}"}
+    warps.write_rows(OUT / "orbits.tsv", lines)
 
 
 def report_text() -> str:
@@ -305,13 +361,18 @@ def report_text() -> str:
                 line += f"; home S {r['S']} at {r['peak_east']} east, {r['peak_north']} north, "
                 line += f"{r['flux_over_assumed']} of the assumed flux"
         lines.append(line)
+    if (OUT / "orbits.tsv").exists():
+        for r in warps.read_rows(OUT / "orbits.tsv"):
+            lines.append(
+                "orbit, {fit}: {season} off by {east} east, {north} north, {miss_in_errors} errors".format(**r)
+            )
     return "\n".join(lines) + ("" if home else "\nhome boxes withheld") + "\n"
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)
-    for name in ("plan", "fetch", "score"):
+    for name in ("plan", "fetch", "score", "orbit"):
         sub.add_parser(name).add_argument("work", type=Path)
     sub.choices["score"].add_argument("--open", action="store_true")
     sub.add_parser("report").add_argument("--check", action="store_true")
@@ -326,7 +387,7 @@ def main(argv: list[str]) -> int:
         (OUT / "report.txt").write_text(text)
         print(text, end="")
     else:
-        {"plan": plan_stage, "fetch": fetch_stage}[args.stage](args.work)
+        {"plan": plan_stage, "fetch": fetch_stage, "orbit": orbit_stage}[args.stage](args.work)
     return 0
 
 
