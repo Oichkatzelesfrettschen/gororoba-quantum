@@ -186,7 +186,8 @@ def stacked(parts: list[tuple[float, np.ndarray, np.ndarray]]) -> dict[str, Any]
 
 
 def report_cmd(fields: dict[int, Path], work: Path) -> None:
-    parts, record = {}, {"alone": {}, "stacks": {}}
+    parts: dict[tuple[int, str], tuple[float, np.ndarray, np.ndarray]] = {}
+    record: dict[str, dict[str, Any]] = {"alone": {}, "stacks": {}}
     for sector, field in fields.items():
         _, known, names = known_of(field, work, sector)
         with np.load(work / f"sums-{sector}.npz") as held:

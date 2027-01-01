@@ -5,7 +5,8 @@ come from po175_body_width.py; this script adds three bodies of sector 59 and ju
 
     rehearse --strip OLD    planted stars of the sector 59 bodies on rows read before, and the judgment on stacks of
                             eight planted stars; sums-59-old.npz and rehearsal.json
-    read --strip LOW        the boxes of the three bodies of sector 59, once; sums-59-low.npz
+    read --strip LOW        the boxes of the three bodies of sector 59 and the planted stars of 2003 VS2 around it,
+                            once; sums-59-low.npz
     judge                   verdict.json, after both bands of sector 86 are read by po175_body_width.py
     check                   recompute the records from the retained sums
 
@@ -40,8 +41,10 @@ OUT = HERE / "blind-s19-ccd3" / "po175-joint-width"
 BODIES = ("84922 (2003 VS2)", "470443 (2007 XV50)", "757460 (2003 UP292)")
 # The largest 3-sigma error of a place on either axis, arcsec: a tenth of a pixel.
 MOST_UNCERTAIN = 2.1
-# Largest difference between the height of a stack and that of the planted stars it is compared with, over the former.
-MOST_APART = 0.1
+# Least share of the planted stacks above a stack in height, and below it: a width is compared with the quarter nearest
+# in height, which then has room on both sides.
+EITHER_SIDE = 0.125
+# 2003 VS2 holds most of the weight, so its planted stars in the judgment stand around it on the unread rows.
 BRIGHTEST = "59:84922 (2003 VS2)"
 # 2007 XV50 stands in both sectors, so the names of sector 59 carry it.
 ORDER = (*(f"59:{n}" for n in BODIES), *bw.ORDER)
@@ -59,9 +62,11 @@ FRAMES = {
 }
 # First and last bin time of the sector, BTJD, with a margin of a quarter of a day.
 TIMES = (2910.1, 2937.0)
-# The planted stars of po175_body_width.py, then a small further blur.
-KINDS = (*bw.KINDS, (1.0, 0.3))
-SLIGHT = 6
+# The planted stars of po175_body_width.py, then a small further blur and a brighter star.  In a brightest stack the
+# bodies of sector 86, whose planted stars end at twice the light, stand at that.
+KINDS = (*bw.KINDS, (1.0, 0.3), (2.8, 0.0))
+SLIGHT, BRIGHT = 6, 7
+SCALES = (*bw.SCALES, BRIGHT)
 
 
 @lru_cache(maxsize=1)
@@ -135,6 +140,15 @@ def load_sums(band: str) -> dict[str, np.ndarray]:
         return {k: z[k].astype(float) for k in z.files}
 
 
+def load_planted_86(*bands: str) -> dict[str, np.ndarray]:
+    """The sums of sector 86, with the kinds of KINDS: twice the light for BRIGHT, and none blurred by SLIGHT."""
+    held = bw.load_sums(*bands)
+    for key in [k for k in held if k.startswith("planted/")]:
+        six = held[key]
+        held[key] = np.concatenate([six, np.full_like(six[:, :1], np.nan), six[:, bw.SCALES[-1]][:, None]], 1)
+    return held
+
+
 def lights(names: tuple[str, ...]) -> np.ndarray:
     here = bodies()
     other = bw.bodies()
@@ -151,6 +165,26 @@ def refuse_once_open(what: str) -> None:
     bw.refuse_once_open(what)
 
 
+def moves_on(strip: bw.Strip, names: tuple[str, ...]) -> dict[str, list[Any]]:
+    """The places of the planted stars, settled without a pixel."""
+    known = bodies()
+    paths = [b.at(np.arange(*TIMES, 0.125)) for b in known.values()]
+    moves = {n: bw.places(strip, known[n], paths, bw.PLACES) for n in names}
+    for name, move in ((n, m) for n in names for m in moves[n]):
+        bw.box_of(strip, known[name], move)
+    return moves
+
+
+def beside(at: dict[str, float], planted: list[dict[str, float]]) -> dict[str, Any]:
+    """The comparison of po175_body_width.py, with the shares of the whole planted stacks above and below in height."""
+    height = np.array([p["height"] for p in planted if p["whole"]])
+    sides = {
+        "share_higher": float((height > at["height"]).mean()),
+        "share_lower": float((height < at["height"]).mean()),
+    }
+    return {**bw.compared(at, planted), **sides}
+
+
 def judged(by_kind: list[list[dict[str, float]]], kind: int, count: int) -> list[dict[str, Any]]:
     """Every stack of one kind beside the stacks that share none of its places."""
     found = []
@@ -160,17 +194,17 @@ def judged(by_kind: list[list[dict[str, float]]], kind: int, count: int) -> list
             for r in range(bw.ROUNDS)
             for j in range(bw.PLACES)
             if all((j + r * b - k - own * b) % bw.PLACES for b in range(count))
-            for scale in bw.SCALES
+            for scale in SCALES
         ]
-        found.append(bw.compared(by_kind[kind][own * bw.PLACES + k], others))
+        found.append(beside(by_kind[kind][own * bw.PLACES + k], others))
     return found
 
 
 def call_of(at: dict[str, Any], limit: float) -> str:
-    """The verdict of po175_body_width.py, or undecided when the planted stars beside the stack differ in height."""
+    """The verdict of po175_body_width.py, or undecided for a stack near the end of the planted ones in height."""
     call = bw.verdict_of(at, limit)
-    alike = abs(at["planted_height"] / at["height"] - 1) <= MOST_APART if at["height"] > 0 else False
-    return call if alike or call == "no reading" else "undecided"
+    inside = min(at["share_higher"], at["share_lower"]) >= EITHER_SIDE
+    return call if inside or call == "no reading" else "undecided"
 
 
 def spread(found: list[dict[str, Any]], limit: float) -> dict[str, Any]:
@@ -180,6 +214,7 @@ def spread(found: list[dict[str, Any]], limit: float) -> dict[str, Any]:
         "height": [float(np.percentile([f["height"] for f in found], q)) for q in (2.5, 50, 97.5)],
         "excess": [float(np.percentile([f["excess"] for f in found], q)) for q in (2.5, 50, 97.5)],
         "half_interval": float(np.median([(b - a) / 2 for a, b in ends])),
+        "share_near_the_end": float(np.mean([min(f["share_higher"], f["share_lower"]) < EITHER_SIDE for f in found])),
         "share_covering_zero": float(np.mean([a <= 0 <= b for a, b in ends])),
         "verdict_shares": {v: calls.count(v) / len(calls) for v in sorted(set(calls))},
         "stacks": len(found),
@@ -192,13 +227,19 @@ def limit_px() -> float:
 
 def rehearsal_record() -> dict[str, Any]:
     """The judgment on stacks of eight planted stars, all on rows read before, and each body of sector 59 alone."""
-    held, limit = {**load_sums("old"), **bw.load_sums("old")}, limit_px()
+    held, limit = {**load_sums("old"), **load_planted_86("old")}, limit_px()
     record: dict[str, Any] = {"limit_px": limit}
     for label, names in (("all", ORDER), ("without_2003_VS2", rest(ORDER))):
         light = lights(names)
-        by_kind = [bw.planted_stacks(held, names, light, kind) for kind in range(len(bw.KINDS))]
-        kinds = {"as_planted": bw.EXPECTED, "light_1.4": 3, "light_2": 4, "blurred_0.5_px": bw.BLURRED}
-        record[label] = {k: spread(judged(by_kind, kind, len(names)), limit) for k, kind in kinds.items()}
+        by_kind = [bw.planted_stacks(held, names, light, kind) for kind in range(len(KINDS))]
+        labels = {
+            "as_planted": bw.EXPECTED,
+            "light_1.4": 3,
+            "light_2": 4,
+            "light_2.8": BRIGHT,
+            "blurred_0.5_px": bw.BLURRED,
+        }
+        record[label] = {k: spread(judged(by_kind, kind, len(names)), limit) for k, kind in labels.items()}
     record["alone"] = {}
     for name in ORDER[: len(BODIES)]:
         kinds = [
@@ -207,7 +248,7 @@ def rehearsal_record() -> dict[str, Any]:
         found = {}
         for label, kind in (("as_planted", bw.EXPECTED), ("blurred_0.3_px", SLIGHT), ("blurred_0.5_px", bw.BLURRED)):
             each = [
-                bw.compared(kinds[kind][k], [kinds[s][j] for s in bw.SCALES for j in range(bw.PLACES) if j != k])
+                beside(kinds[kind][k], [kinds[s][j] for s in SCALES for j in range(bw.PLACES) if j != k])
                 for k in range(bw.PLACES)
             ]
             found[label] = spread(each, limit)
@@ -218,10 +259,8 @@ def rehearsal_record() -> dict[str, Any]:
 def rehearse_cmd(directory: Path) -> None:
     refuse_once_open("the rehearsal")
     gate_strip(directory, "old")
-    strip, known = bw.load_strip(directory), bodies()
-    paths = [b.at(np.arange(*TIMES, 0.125)) for b in known.values()]
-    moves = {n: bw.places(strip, known[n], paths, bw.PLACES) for n in BODIES}
-    found = read_all(strip, moves)
+    strip = bw.load_strip(directory)
+    found = read_all(strip, moves_on(strip, BODIES))
     bw.save_sums(OUT / "sums-59-old.npz", {f"planted/59:{n}": v for n, v in found.items()})
     ps.write_json(OUT / "rehearsal.json", rehearsal_record())
     print((OUT / "rehearsal.json").read_text())
@@ -237,27 +276,30 @@ def read_cmd(directory: Path) -> None:
     strip, known = bw.load_strip(directory), bodies()
     for name in BODIES:
         bw.box_of(strip, known[name], (0, 0))
+    moves = moves_on(strip, (BRIGHTEST[3:],))
     with (OUT / "opened-59").open("x") as mark:
         mark.write(";".join(BODIES) + "\n")
-    found = read_all(strip, {n: [None] for n in BODIES})
-    bw.save_sums(target, {f"body/59:{n}": v[0, 0] for n, v in found.items()})
+    held = {f"planted/59:{n}": v for n, v in read_all(strip, moves).items()}
+    held |= {f"body/59:{n}": v[0, 0] for n, v in read_all(strip, {n: [None] for n in BODIES}).items()}
+    bw.save_sums(target, held)
 
 
 def verdict_record() -> dict[str, Any]:
-    """The eight bodies as one stack.  A verdict that the stack without 2003 VS2 contradicts is undecided."""
+    """The eight bodies as one stack.  A verdict that the stack without 2003 VS2 contradicts is undecided.  The planted
+    stars of 2003 VS2 on the low rows take the place of its rehearsed ones."""
     if (OUT / "opened-59").read_text() != ";".join(BODIES) + "\n":
         raise ValueError("sector 59 was opened for other bodies")
     for band, expected in bw.BODIES.items():
         if (bw.OUT / f"opened-{band}").read_text() != ";".join(expected) + "\n":
             raise ValueError(f"band {band} was opened for other bodies")
-    held = {**load_sums("old"), **load_sums("low"), **bw.load_sums(*bw.BODIES)}
+    held = {**load_sums("old"), **load_sums("low"), **load_planted_86(*bw.BODIES)}
     limit = limit_px()
     names = tuple(n for n in ORDER if np.isfinite(held[f"body/{n}"]).all())
-    failed = {n: int((~np.isfinite(held[f"planted/{n}"])).any((1, 2, 3)).sum()) for n in ORDER}
+    failed = {n: int((~np.isfinite(held[f"planted/{n}"][:, SCALES])).any((1, 2, 3)).sum()) for n in ORDER}
     record: dict[str, Any] = {"limit_px": limit, "bodies": list(names), "failed_places": failed, "alone": {}}
     for name in names:
-        stars = [bw.measured(held[f"planted/{name}"][k, s]) for k in range(bw.PLACES) for s in bw.SCALES]
-        record["alone"][name] = bw.compared(bw.measure(held[f"body/{name}"]), stars)
+        stars = [bw.measured(held[f"planted/{name}"][k, s]) for k in range(bw.PLACES) for s in SCALES]
+        record["alone"][name] = beside(bw.measure(held[f"body/{name}"]), stars)
     calls = {}
     sector_59 = tuple(n for n in names if n.startswith("59:"))
     groups = {"all": names, "without_2003_VS2": rest(names), "sector_59": sector_59}
@@ -267,12 +309,13 @@ def verdict_record() -> dict[str, Any]:
             calls[label] = "no reading"
             continue
         light = lights(group)
-        every = [p for kind in bw.SCALES for p in bw.planted_stacks(held, group, light, kind)]
-        whole = bw.compared(bw.measure(bw.stack(np.stack([held[f"body/{n}"] for n in group]), light)), every)
+        every = [p for kind in SCALES for p in bw.planted_stacks(held, group, light, kind)]
+        whole = beside(bw.measure(bw.stack(np.stack([held[f"body/{n}"] for n in group]), light)), every)
         record[label] = whole
         calls[label] = call_of(whole, limit)
     record["calls"] = calls
-    record["verdict"] = joined(calls["all"], calls["without_2003_VS2"])
+    others = bw.verdict_of(record["without_2003_VS2"], limit) if "without_2003_VS2" in record else "no reading"
+    record["verdict"] = joined(calls["all"], others)
     if "all" in record:
         ends = (record["all"]["excess"], *record["all"]["excess_interval"])
         passes = [bw.false_passes(v + bw.MOTION_PART) for v in ends]
@@ -281,6 +324,7 @@ def verdict_record() -> dict[str, Any]:
 
 
 def joined(whole: str, others: str) -> str:
+    """The verdict of the whole stack, unless the others contradict it.  They do so by their width at any height."""
     return "undecided" if {whole, others} == {"stands", "reverses"} else whole
 
 
@@ -297,6 +341,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("command", choices=("rehearse", "read", "judge", "check"))
     parser.add_argument("--strip", type=Path)
     args = parser.parse_args(argv)
+    if args.command in ("rehearse", "read") and args.strip is None:
+        parser.error("--strip is needed")
     if args.command == "rehearse":
         rehearse_cmd(args.strip)
     elif args.command == "read":

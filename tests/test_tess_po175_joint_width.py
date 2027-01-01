@@ -63,11 +63,30 @@ class VerdictTest(unittest.TestCase):
             self.assertEqual(jw.joined(whole, "undecided"), whole)
             self.assertEqual(jw.joined(whole, "no reading"), whole)
 
-    def test_a_stack_far_from_its_planted_stars_in_height_is_undecided(self) -> None:
-        at = {"height": 20.0, "planted_height": 19.0, "whole": 1.0, "excess_interval": [-0.1, 0.05]}
-        self.assertEqual(jw.call_of(at, 0.075), "stands")
-        self.assertEqual(jw.call_of({**at, "planted_height": 17.5}, 0.075), "undecided")
+    def test_a_stack_near_the_end_of_the_planted_heights_is_undecided(self) -> None:
+        planted = [
+            {"height": h, "width": 0.9 + 0.01 * (k % 3), "whole": 1.0} for k, h in enumerate(np.arange(5.0, 45.0))
+        ]
+        for height, call in ((20.0, "stands"), (6.0, "undecided"), (43.0, "undecided"), (60.0, "undecided")):
+            at = jw.beside({"height": height, "width": 0.9, "whole": 1.0}, planted)
+            self.assertEqual(bw.verdict_of(at, 0.075), "stands")
+            self.assertEqual(jw.call_of(at, 0.075), call)
         self.assertEqual(jw.call_of({**at, "height": 0.0}, 0.075), "no reading")
+
+    def test_no_stack_is_compared_with_one_that_shares_a_place(self) -> None:
+        count, size = 8, bw.ROUNDS * bw.PLACES
+        places = [{(b, (k % bw.PLACES + k // bw.PLACES * b) % bw.PLACES) for b in range(count)} for k in range(size)]
+        seen = []
+
+        def fake(at: dict, others: list[dict]) -> dict:
+            self.assertTrue(others)
+            self.assertFalse(any(places[at["k"]] & places[o["k"]] for o in others))
+            seen.append(at["k"])
+            return {}
+
+        with mock.patch.object(jw, "beside", fake):
+            jw.judged([[{"k": k} for k in range(size)]] * len(jw.KINDS), bw.EXPECTED, count)
+        self.assertEqual(seen, list(range(size)))
 
 
 class GuardTest(unittest.TestCase):
@@ -84,12 +103,13 @@ class GuardTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 jw.read_cmd(out)
             (out / "rehearsal.json").write_text("{}")
-            seen = []
+            seen: list[bool] = []
+            asked: list[dict] = []
 
             def fake(strip: bw.Strip, moves: dict[str, list[None]]) -> dict[str, np.ndarray]:
                 seen.append((out / "opened-59").exists())
-                self.assertEqual(moves, {n: [None] for n in jw.BODIES})
-                return {n: np.ones((1, 1, 2, 5)) for n in moves}
+                asked.append(moves)
+                return {n: np.ones((len(m), 1, 2, 5)) for n, m in moves.items()}
 
             with (
                 mock.patch.object(jw, "gate_strip"),
@@ -102,7 +122,11 @@ class GuardTest(unittest.TestCase):
                 (out / "sums-59-low.npz").rename(out / "moved.npz")
                 with self.assertRaises(FileExistsError):
                     jw.read_cmd(out)
-            self.assertEqual(seen, [True])
+            self.assertEqual(seen, [True, True])
+            self.assertEqual(list(asked[0]), [jw.BRIGHTEST[3:]])
+            self.assertEqual(len(asked[0][jw.BRIGHTEST[3:]]), bw.PLACES)
+            self.assertEqual(asked[1], {n: [None] for n in jw.BODIES})
+            self.assertEqual(len(asked), 2)
 
 
 @unittest.skipUnless((jw.OUT / "sums-59-old.npz").exists(), "the rehearsal is not recorded")
@@ -121,7 +145,9 @@ class WholeRunTest(unittest.TestCase):
                 one = held[f"planted/{key}"][7, kind]
                 return np.full_like(one, np.nan) if key in broken else one
 
-            bw.save_sums(out / "sums-59-low.npz", {f"body/59:{n}": body(ours, f"59:{n}") for n in jw.BODIES})
+            around = f"planted/{jw.BRIGHTEST}"
+            low = {f"body/59:{n}": body(ours, f"59:{n}") for n in jw.BODIES} | {around: ours[around]}
+            bw.save_sums(out / "sums-59-low.npz", low)
             (out / "opened-59").write_text(";".join(jw.BODIES) + "\n")
             for band, names in bw.BODIES.items():
                 held = {f"planted/{n}": theirs[f"planted/{n}"] for n in names}
@@ -145,6 +171,13 @@ class WholeRunTest(unittest.TestCase):
         found = self.judge()
         self.assertEqual(found["bodies"], list(jw.ORDER))
         self.assertIn(found["verdict"], ("stands", "undecided"))
+
+    def test_the_height_of_the_others_does_not_silence_their_contradiction(self) -> None:
+        with mock.patch.object(jw, "call_of", return_value="stands"):
+            with mock.patch.object(bw, "verdict_of", return_value="reverses"):
+                self.assertEqual(self.judge()["verdict"], "undecided")
+            with mock.patch.object(bw, "verdict_of", return_value="undecided"):
+                self.assertEqual(self.judge()["verdict"], "stands")
 
     def test_bodies_without_a_reading_leave_the_stack(self) -> None:
         found = self.judge((jw.BRIGHTEST,))
