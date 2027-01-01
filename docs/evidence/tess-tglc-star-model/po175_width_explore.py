@@ -1,0 +1,222 @@
+"""Exploratory: the map widths of known bodies in two fields read before, beside planted stars.
+
+Sector 19 camera 1 CCD 4 and sector 45 camera 1 CCD 3.  No verdict rests on these readings; they test the method of
+po175_joint_width.py on real bodies and are named in its record among what was opened before.
+
+    read --field DIR --sector 19|45 --work DIR     sums of every body and its planted stars, WORK/sums-SECTOR.npz
+    report --field19 DIR --field45 DIR --work DIR  blind-s19-ccd3/po175-joint-width/exploratory.json
+
+A field is the binned CCD of tess/ffi_field.py: flux.npy, time.npy, wcs.txt and bins.json.  WORK also keeps the JPL
+Horizons answers and the star fits.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+import time
+import urllib.parse
+import urllib.request
+import warnings
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parents[2] / "gororoba_quantum"))
+
+import po175_body_width as bw  # noqa: E402
+import po175_joint_width as jw  # noqa: E402
+import po175_sector as ps  # noqa: E402
+
+# The JPL list of each field, the days of its path and the bodies read.  2011 UH413 is read in sector 45 although its
+# orbit gives no place; the box of 2003 UP292 in sector 19 and that of 2007 XV50 in sector 45 leave the CCD.
+FIELDS = {
+    19: (
+        "blind-s19-ccd/known-bodies.tsv",
+        ("2019-11-24", "2019-12-28"),
+        ("2003 VS2", "Chaos", "2010 WD81", "2018 RW137", "2003 YO179"),
+    ),
+    45: (
+        "sector-45/known-bodies.tsv",
+        ("2021-11-03", "2021-12-06"),
+        ("2003 VS2", "Chaos", "2003 UP292", "2011 UH413", "2006 SX368", "2014 WO510"),
+    ),
+}
+LOST = "2011 UH413"
+KINDS = ((0.3, 0.0), (0.5, 0.0), (0.7, 0.0), (1.0, 0.0), (1.4, 0.0), (1.0, 0.3), (1.0, 0.5), (1.0, 0.8))
+PLAIN, EXPECTED, BLURRED = range(5), 3, {"0.3": 5, "0.5": 6, "0.8": 7}
+ROUNDS = 6
+
+
+def path_of(field: Path, work: Path, command: str, days: tuple[str, str]) -> Any:
+    """The detector (column, row) of a body seen from TESS, by the WCS of the field."""
+    from astropy.io import fits
+    from astropy.wcs import WCS
+    from scipy.interpolate import CubicSpline
+
+    name = command.strip(";").replace("=", "_").replace(" ", "_")
+    cache = work / f"{name}-{days[0]}.json"
+    if not cache.exists():
+        query = {
+            "format": "json",
+            "COMMAND": f"'{command}'",
+            "OBJ_DATA": "NO",
+            "MAKE_EPHEM": "YES",
+            "EPHEM_TYPE": "OBSERVER",
+            "CENTER": "'500@-95'",
+            "START_TIME": f"'{days[0]}'",
+            "STOP_TIME": f"'{days[1]}'",
+            "STEP_SIZE": "'12 h'",
+            "QUANTITIES": "'1'",
+            "ANG_FORMAT": "DEG",
+            "CSV_FORMAT": "YES",
+            "EXTRA_PREC": "YES",
+            "CAL_FORMAT": "JD",
+        }
+        url = "https://ssd.jpl.nasa.gov/api/horizons.api?" + urllib.parse.urlencode(query)
+        request = urllib.request.Request(url, headers={"User-Agent": "tess-known-bodies/1"})
+        with urllib.request.urlopen(request, timeout=300) as answer:
+            cache.write_bytes(answer.read())
+        time.sleep(1)
+    text = json.loads(cache.read_text())["result"]
+    if "TESS (spacecraft) (-95)" not in text:
+        raise ValueError(f"no path from TESS for {command}")
+    lines = [x.split(",") for x in text.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        wcs = WCS(fits.Header.fromstring((field / "wcs.txt").read_text()))
+        at = wcs.all_world2pix(np.array([[float(x[3]), float(x[4])] for x in lines]), 1, quiet=True)
+    return CubicSpline(np.array([float(x[0]) for x in lines]) - 2457000, at)
+
+
+def strip_of(field: Path) -> bw.Strip:
+    """The whole CCD as a strip.  Its frames are not kept by bin, so the parts of a bin divide its 3 hours evenly."""
+    if not (field / "cube.npy").exists():
+        (field / "cube.npy").symlink_to("flux.npy")
+    record = json.loads((field / "bins.json").read_text())
+    data = np.load(field / "cube.npy", mmap_mode="r")
+    live = np.array([k for k in range(len(data)) if np.isfinite(data[k, 1000:1040, 500:1500]).any()])
+    times = np.load(field / "time.npy")[live]
+    parts = times[:, None] + ((np.arange(bw.PARTS) + 0.5) / bw.PARTS - 0.5) / 8
+    corner = np.array([record["columns"][0], record["rows"][0]])
+    return bw.Strip(field, live, times, parts, corner, np.array([data.shape[2], data.shape[1]]))
+
+
+def known_of(field: Path, work: Path, sector: int) -> tuple[bw.Strip, dict[str, bw.Body], list[str]]:
+    table, days, wanted = FIELDS[sector]
+    strip, fits = strip_of(field), work / f"stars-{sector}.json"
+    if not fits.exists():
+        loads = mock.patch.object(bw, "load_strip", return_value=strip)
+        with loads, mock.patch.object(bw.hw, "gate_strip"):
+            fits.write_text(json.dumps(bw.StarFits([])(("field", field))))
+    stars = json.loads(fits.read_text())
+    column, row, core, share = (np.array([s[k] for s in stars]) for k in ("column", "row", "core", "share"))
+    known = {}
+    with (HERE / table).open(newline="") as handle:
+        for body in csv.DictReader(handle, delimiter="\t"):
+            if body["on_science_pixels"] == "true":
+                at = path_of(field, work, body["horizons_command"], days)
+                x, y = at(strip.times).mean(0)
+                near = np.hypot(column - x, row - y) < bw.NEAR_STARS
+                star = float(np.median(core[near])), float(np.median(share[near]))
+                known[body["name"]] = bw.Body(body["name"], bw.flux_of(float(body["V"])), at, *star)
+    return strip, known, [n for n in known if any(w in n for w in wanted)]
+
+
+@dataclass
+class Read:
+    strip: bw.Strip
+    known: dict[str, bw.Body]
+
+    def __call__(self, item: tuple[str, tuple[int, int] | None]) -> np.ndarray:
+        name, move = item
+        body = self.known[name]
+        cube, track, light = bw.cut(self.strip, body, move or (0, 0))
+        if move is None:
+            return bw.sums(cube, self.strip.times, track)[None]
+        cubes = (bw.plant(cube, light, body.light * s, blur, body.core, body.share) for s, blur in KINDS)
+        return np.stack([bw.sums(c, self.strip.times, track) for c in cubes])
+
+
+def read_cmd(field: Path, work: Path, sector: int) -> None:
+    import parallel
+
+    strip, known, names = known_of(field, work, sector)
+    paths = [b.at(strip.times) for b in known.values()]
+    moves = {n: bw.places(strip, known[n], paths, bw.PLACES) for n in names}
+    items = [(n, m) for n in names for m in (None, *moves[n])]
+    found = iter(parallel.ordered_map(Read(strip, known), items, min_items=2))
+    held = {}
+    for name in names:
+        held[f"body/{name}"] = next(found)[0].astype(np.float32)
+        held[f"planted/{name}"] = np.stack([next(found) for _ in moves[name]]).astype(np.float32)
+    bw.save_sums(work / f"sums-{sector}.npz", held)
+
+
+def reading(body: np.ndarray, planted: np.ndarray) -> dict[str, Any]:
+    """One body or stack beside its planted stars, and what a further blur would add."""
+    stars = [[bw.measure(p) for p in planted[:, k]] for k in range(len(KINDS))]
+    plain = [s for k in PLAIN for s in stars[k]]
+    found = bw.compared(bw.measure(body), plain)
+    blurred = {
+        px: float(np.median([bw.compared(s, plain)["excess"] for s in stars[k] if s["whole"]]))
+        for px, k in BLURRED.items()
+    }
+    return {**found, "expected_height": float(np.median([s["height"] for s in stars[EXPECTED]])), "blur_px": blurred}
+
+
+def stacked(parts: list[tuple[float, np.ndarray, np.ndarray]]) -> dict[str, Any]:
+    light = np.array([p[0] for p in parts])
+    planted = [
+        [
+            bw.stack(np.stack([p[2][(k + r * b) % bw.PLACES, kind] for b, p in enumerate(parts)]), light)
+            for kind in range(len(KINDS))
+        ]
+        for r in range(ROUNDS)
+        for k in range(bw.PLACES)
+    ]
+    return reading(bw.stack(np.stack([p[1] for p in parts]), light), np.array(planted))
+
+
+def report_cmd(fields: dict[int, Path], work: Path) -> None:
+    parts, record = {}, {"alone": {}, "stacks": {}}
+    for sector, field in fields.items():
+        _, known, names = known_of(field, work, sector)
+        with np.load(work / f"sums-{sector}.npz") as held:
+            for name in names:
+                part = known[name].light, held[f"body/{name}"].astype(float), held[f"planted/{name}"].astype(float)
+                record["alone"][f"{sector}:{name}"] = {"light": part[0], **reading(*part[1:])}
+                if LOST not in name:
+                    parts[sector, name] = part
+    for label, sectors in (("sector_19", (19,)), ("sector_45", (45,)), ("both", (19, 45))):
+        for suffix, left in (("", ""), ("_without_2003_VS2", "2003 VS2")):
+            chosen = [p for (s, n), p in parts.items() if s in sectors and not (left and left in n)]
+            record["stacks"][label + suffix] = {"bodies": len(chosen), **stacked(chosen)}
+    ps.write_json(jw.OUT / "exploratory.json", record)
+    print((jw.OUT / "exploratory.json").read_text())
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("read", "report"))
+    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--sector", type=int, choices=tuple(FIELDS))
+    for name in ("--field", "--field19", "--field45"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args(argv)
+    args.work.mkdir(parents=True, exist_ok=True)
+    if args.command == "read":
+        read_cmd(args.field, args.work, args.sector)
+    else:
+        report_cmd({19: args.field19, 45: args.field45}, args.work)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,6 @@
-"""The joint width of ten known bodies: their places, neighbors, stacks, guards and verdict."""
+"""The joint width of eight known bodies: their places, stacks, guards and verdict."""
 
+import csv
 import json
 import shutil
 import sys
@@ -26,14 +27,16 @@ def strip_of(band: str) -> bw.Strip:
 
 
 class BodyTest(unittest.TestCase):
-    def test_the_five_hold_nearly_all_the_light_of_the_unread_rows(self) -> None:
-        strip = strip_of("low")
-        paths = {n: b.at(strip.times) for n, b in jw.bodies().items()}
-        last = strip.corner + strip.size - 1
-        on = [n for n, p in paths.items() if (p >= strip.corner).all() and (p <= last).all()]
-        self.assertTrue(set(jw.BODIES) <= set(on))
-        light = {n: jw.bodies()[n].light ** 2 for n in on}
-        self.assertGreater(sum(light[n] for n in jw.BODIES) / sum(light.values()), 0.99)
+    def test_the_place_of_every_body_judged_is_known_to_a_tenth_of_a_pixel(self) -> None:
+        with (jw.OUT / "orbit-uncertainty.tsv").open(newline="") as handle:
+            rows = list(csv.DictReader(handle, delimiter="\t"))
+        good = []
+        for row in rows:
+            errors = [row["ra_3sigma_arcsec"], row["dec_3sigma_arcsec"]]
+            known = "-" not in errors and max(map(float, errors)) <= jw.MOST_UNCERTAIN
+            self.assertEqual(known, row["judged"] == "yes")
+            good += [("59:" if row["sector"] == "59" else "") + row["name"]] if known else []
+        self.assertEqual(set(good), set(jw.ORDER))
 
     def test_every_body_has_its_box_and_its_places(self) -> None:
         known = jw.bodies()
@@ -45,24 +48,11 @@ class BodyTest(unittest.TestCase):
             self.assertEqual(len(set(moves)), bw.PLACES)
 
     def test_the_stack_names_no_body_twice_and_knows_the_light_of_each(self) -> None:
-        self.assertEqual(len(set(jw.ORDER)), 10)
+        self.assertEqual(len(set(jw.ORDER)), 8)
         light = jw.lights(jw.ORDER)
         self.assertEqual(int(light.argmax()), jw.ORDER.index(jw.BRIGHTEST))
         self.assertNotIn(jw.BRIGHTEST, jw.rest(jw.ORDER))
-        np.testing.assert_allclose(light[5:], bw.lights(bw.ORDER))
-
-
-class NeighborTest(unittest.TestCase):
-    def test_a_neighbor_is_planted_beside_the_star_but_for_the_lone_kind(self) -> None:
-        body = bw.Body("a", 2.0, None, 0.7, 0.8)
-        mate = bw.Body("b", 1.0, None, 0.7, 0.8)
-        light = np.zeros((1, bw.PARTS, 2)) + 15.0
-        mates = [(mate, light + 20.0)]
-        both = jw.planted(np.zeros((1, 51, 51)), light, body, mates, bw.EXPECTED)
-        lone = jw.planted(np.zeros((1, 51, 51)), light, body, mates, jw.LONE)
-        self.assertAlmostEqual(both.sum(), 3.0, delta=0.05)
-        self.assertAlmostEqual(lone.sum(), 2.0, delta=0.05)
-        np.testing.assert_allclose(both[0, :25, :25], lone[0, :25, :25])
+        np.testing.assert_allclose(light[3:], bw.lights(bw.ORDER))
 
 
 class VerdictTest(unittest.TestCase):
@@ -72,6 +62,12 @@ class VerdictTest(unittest.TestCase):
         for whole in ("stands", "reverses", "undecided", "no reading"):
             self.assertEqual(jw.joined(whole, "undecided"), whole)
             self.assertEqual(jw.joined(whole, "no reading"), whole)
+
+    def test_a_stack_far_from_its_planted_stars_in_height_is_undecided(self) -> None:
+        at = {"height": 20.0, "planted_height": 19.0, "whole": 1.0, "excess_interval": [-0.1, 0.05]}
+        self.assertEqual(jw.call_of(at, 0.075), "stands")
+        self.assertEqual(jw.call_of({**at, "planted_height": 17.5}, 0.075), "undecided")
+        self.assertEqual(jw.call_of({**at, "height": 0.0}, 0.075), "no reading")
 
 
 class GuardTest(unittest.TestCase):
@@ -111,7 +107,7 @@ class GuardTest(unittest.TestCase):
 
 @unittest.skipUnless((jw.OUT / "sums-59-old.npz").exists(), "the rehearsal is not recorded")
 class WholeRunTest(unittest.TestCase):
-    """The judgment from the sums to the verdict, on planted stars of the old bands in place of the ten bodies."""
+    """The judgment from the sums to the verdict, on planted stars of the old bands in place of the eight bodies."""
 
     def judge(self, broken: tuple[str, ...] = (), kind: int = bw.EXPECTED) -> dict:
         ours, theirs = jw.load_sums("old"), bw.load_sums("old")
