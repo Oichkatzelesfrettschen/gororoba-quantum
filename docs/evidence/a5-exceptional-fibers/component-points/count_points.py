@@ -1,31 +1,40 @@
-"""F_5 points of the degree-20 component of the W8 fiber cone, against hyperplane sections of the Segre P^3 x P^3.
+"""F_5 and F_13 points of the components of the Iso, E8-bar and W8 fiber cones.
 
-Claim. The quadric ideal K of the W8 fiber cone at the N+ and N- basepoints (ledger row A5-421), reduced modulo 5 at
-either square root of -1, keeps dimension 6, degree 50 and two minimal primes of degrees 20 and 30. The projective
-variety of its degree-20 prime P has 4056 points over F_5. A hyperplane section of the Segre variety P^3 x P^3 has
-8711, 5586, 4961 or 4836 points at rank 1, 2, 3 or 4 of its 4 x 4 matrix (rank 4 is the flag variety of points and
-planes in P^3, the adjoint variety of SL_4), and that rank is the only invariant of the section over F_5. So P is no
-such section modulo 5. The count leaves open the candidate that replaces the lead: the section w = 0 of the flat
-limit Z of the Segre cone, the pairs (s, l) of a symmetric matrix s = t a a^T and a 2-form l = a ^ c, with the
-decomposable l at s = 0, for a nondegenerate 2-form w. It has (q^2 + 1)^2 (q + 1) points, 4056 at q = 5.
+Claim. The retained Q(i) quadric ideals of the three fiber cones at the N+ and N- basepoints (ledger row A5-421),
+reduced modulo q = 5 and q = 13 at either square root of -1, keep their dimension, degree and minimal primes. The
+projective components have these numbers of points over F_q, at both roots and both basepoints:
 
-Scope. The count is a statement modulo 5. It excludes a Segre section over Q(i) only for an equivalence that reduces
-modulo a prime over 5, and equal counts do not identify the component with the section of Z.
+    Iso, degree 23          q^4 + 3q^3 + 2q^2 + q + 1               1056    35504
+    E8-bar, degree 11       q^4 + 3q^3 + 3q^2 + q + 1               1081    35673
+    E8-bar, degree 4        q^3 + 2q^2 + 2q + 1                      186     2562
+    their intersection      q^2 + q + 1                               31      183
+    W8, degree 20           q^5 + q^4 + 2q^3 + 2q^2 + q + 1         4056   404600
+    W8, degree 30           q^5 + 3q^4 + 3q^3 + 2q^2 + q + 1        5431   463919
+    their intersection      q^4 + 2q^3 + 2q^2 + q + 1                931    33307
 
-Inputs. The two retained Q(i) ideals qi-g24-*.txt of working/runs/quadric-ideals-macaulay2-w8-qi.
+The degree-20 formula is (q^2 + 1)^2 (q + 1), the count of the section of the degenerate Segre cone Z that
+degree20_identification.py identifies with this component over Q(i). A hyperplane section of the Segre variety
+P^3 x P^3 over F_5 has 8711, 5586, 4961 or 4836 points at rank 1, 2, 3 or 4 of its 4 x 4 matrix, its only invariant
+under GL_4(F_5) x GL_4(F_5), so the degree-20 component modulo 5 is no such section.
 
-Arithmetic. Singular computes the minimal primes over F_5. The count is exact: partial points are extended one
-coordinate at a time and each generator is tested as soon as its last variable is set, modulo 5 in 64-bit integers
-that stay below 5^3 times the term count. No random draw enters.
+Scope. Two values of q support each formula; for the degree-20 component the identification derives it.
 
-Expected result: 4056 in all four cases, the value of an unretained run of November 2026 that this record replays. The
-formula of the section of Z was derived after that value was known, so its agreement is a retrospective check.
-Falsifier: any other count in one case, or a Segre section whose count differs from the rank formula.
+Inputs. The six retained ideals qi-g17-*.txt, qi-g21-*.txt and qi-g24-*.txt of
+working/runs/quadric-ideals-macaulay2-w8-qi.
+
+Arithmetic. Singular computes the minimal primes over F_q. The count is exact: partial points, normalized to first
+nonzero coordinate 1, are extended one coordinate at a time and each generator is tested as soon as its last variable
+is set, in 64-bit integers that stay below q^3 times the term count. No random draw enters.
+
+Evidence class. The first five F_5 counts replay unretained runs of November 2026, and their F_13 counts were
+predicted in predictions.md, committed before the first run over F_13. The last two formulas carry no committed
+prediction: the degree-30 one was read from its F_5 count alone and the intersection one from both counts.
+Falsifier: another count in one case, or a Segre section whose count differs from the rank formula.
 
 Usage:
-    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/w8-degree20-points/count_points.py --out PATH
-    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/w8-degree20-points/count_points.py --check PATH
-    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/w8-degree20-points/count_points.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --out PATH
+    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --check PATH
+    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --self-test
 """
 
 from __future__ import annotations
@@ -47,15 +56,42 @@ sys.path.insert(0, str(HERE.parents[1] / "a5-rank-strata-equations"))
 
 import rederive_strata_equations as eq  # noqa: E402
 
-PRIME = 5
-ROOTS = (2, 3)
-VARIABLES = 24
+import parallel  # noqa: E402
+
+PRIMES = (5, 13)
 IDEALS = HERE.parent / "working/runs/quadric-ideals-macaulay2-w8-qi"
-SOURCES = ("qi-g24-2774e7babc00.txt", "qi-g24-cd34b93859b3.txt")
-PREDICTED = 4056
+BLOCK = 2_000_000  # partial points extended at once; bounds the memory of a count
 SEGRE = {1: 8711, 2: 5586, 3: 4961, 4: 4836}
 
-Poly = dict[tuple[int, ...], int]  # sorted variable indices of each monomial -> coefficient modulo PRIME
+# Fiber: retained ideals, variables, relations, dimension, degree and minimal primes (degree: dimension).
+FIBERS: dict[str, dict[str, Any]] = {
+    "Iso": {
+        "sources": ("qi-g17-563973c450c0.txt", "qi-g17-d3d123ecabde.txt"),
+        "shape": (17, 68, 5, 23),
+        "primes": {23: 5},
+    },
+    "Ehat": {
+        "sources": ("qi-g21-14293914377d.txt", "qi-g21-f84111039824.txt"),
+        "shape": (21, 148, 5, 11),
+        "primes": {4: 4, 11: 5},
+    },
+    "W8": {
+        "sources": ("qi-g24-2774e7babc00.txt", "qi-g24-cd34b93859b3.txt"),
+        "shape": (24, 144, 6, 50),
+        "primes": {20: 6, 30: 6},
+    },
+}
+FORMULAS: dict[tuple[str, str], tuple[int, ...]] = {  # coefficients of 1, q, q^2, ...
+    ("Iso", "23"): (1, 1, 2, 3, 1),
+    ("Ehat", "11"): (1, 1, 3, 3, 1),
+    ("Ehat", "4"): (1, 2, 2, 1),
+    ("Ehat", "intersection"): (1, 1, 1),
+    ("W8", "20"): (1, 1, 2, 2, 1, 1),
+    ("W8", "30"): (1, 1, 2, 3, 3, 1),
+    ("W8", "intersection"): (1, 1, 2, 2, 1),
+}
+
+Poly = dict[tuple[int, ...], int]  # sorted variable indices of each monomial -> integer coefficient
 
 
 def require(condition: bool, message: str) -> None:
@@ -64,7 +100,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def parse(text: str) -> Poly:
-    """A Singular polynomial in y(1..24) with integer coefficients, as monomials on the indices 0..23."""
+    """A Singular polynomial in y(1), y(2), ... with integer coefficients, as monomials on the indices 0, 1, ..."""
     poly: Poly = {}
     for term in re.findall(r"[+-]?[^+-]+", text.replace(" ", "")):
         coefficient = -1 if term[0] == "-" else 1
@@ -76,18 +112,20 @@ def parse(text: str) -> Poly:
             else:
                 coefficient *= int(factor)
         key = tuple(sorted(monomial))
-        poly[key] = (poly.get(key, 0) + coefficient) % PRIME
+        poly[key] = poly.get(key, 0) + coefficient
     return {key: value for key, value in poly.items() if value}
 
 
-def decompose(source: str, root: int) -> dict[str, Any]:
-    """Dimension, degree and minimal primes of the retained ideal modulo PRIME with i -> root."""
+def decompose(source: str, shape: tuple[int, ...], prime: int, root: int) -> dict[str, Any]:
+    """Dimension, degree and minimal primes of the retained ideal modulo prime with i -> root."""
+    variables, relations = shape[:2]
     lines = (IDEALS / source).read_text(encoding="utf-8").splitlines()
-    require(lines[0] == "generators 24 relations 144", f"{source}: header")
-    relations = ",\n".join(line.replace("i", str(root)) for line in lines[1:])
+    require(lines[0] == f"generators {variables} relations {relations}", f"{source}: header")
+    require(len(lines) == relations + 1, f"{source}: one line per relation")
+    body = ",\n".join(line.replace("i", str(root)) for line in lines[1:])
     script = f"""LIB "primdec.lib";
-ring r = {PRIME}, (y(1..{VARIABLES})), dp;
-ideal K = {relations};
+ring r = {prime}, (y(1..{variables})), dp;
+ideal K = {body};
 ideal G = std(K); "RESULT ideal", dim(G), mult(G);
 list L = minAssGTZ(K); int j, k; string t;
 for (j = 1; j <= size(L); j++) {{
@@ -100,10 +138,11 @@ quit;
 """
     out = eq.run_singular(script)
     require("singular_error" not in out, f"Singular: {out.get('singular_error')}")
-    primes = {}
+    primes: dict[int, tuple[int, list[Poly]]] = {}
     for key, value in out.items():
         if key.startswith("prime"):
             dimension, degree, generators = value.split(" ", 2)
+            require(int(degree) not in primes, "the minimal primes have distinct degrees")
             primes[int(degree)] = (int(dimension), [parse(g) for g in generators.strip("; ").split(";")])
     dimension, degree = out["ideal"].split()
     return {"dimension": int(dimension), "degree": int(degree), "primes": primes}
@@ -121,40 +160,59 @@ def variable_order(polys: Sequence[Poly], variables: int, reverse: bool) -> list
     return order
 
 
-def projective_points(polys: Sequence[Poly], variables: int, reverse: bool = False) -> int:
-    """Number of F_PRIME points of the projective zero set of homogeneous polynomials."""
+def survivors(points: np.ndarray, polys: Sequence[Poly], prime: int) -> np.ndarray:
+    """The rows on which every polynomial vanishes modulo prime."""
+    for poly in polys:
+        values = np.zeros(len(points), dtype=np.int64)
+        for monomial, coefficient in poly.items():
+            term = np.full(len(points), coefficient % prime, dtype=np.int64)
+            for v in monomial:
+                term *= points[:, v]
+            values += term
+        points = points[values % prime == 0]
+    return points
+
+
+def projective_points(polys: Sequence[Poly], variables: int, prime: int, reverse: bool = False) -> int:
+    """Number of F_prime points of the projective zero set; the first nonzero coordinate of a point is 1."""
+    for poly in polys:
+        degrees = {len(monomial) for monomial in poly}
+        require(len(degrees) == 1 and 0 not in degrees, "every generator is homogeneous of positive degree")
     order = variable_order(polys, variables, reverse)
     position = {v: n for n, v in enumerate(order)}
     ready: dict[int, list[Poly]] = {}
     for poly in polys:
         ready.setdefault(max(position[v] for monomial in poly for v in monomial), []).append(poly)
-    points = np.zeros((1, variables), dtype=np.int64)
-    for step, variable in enumerate(order):
-        points = np.repeat(points, PRIME, axis=0)
-        points[:, variable] = np.tile(np.arange(PRIME), len(points) // PRIME)
-        for poly in ready.get(step, []):
-            total = np.zeros(len(points), dtype=np.int64)
-            for monomial, coefficient in poly.items():
-                value = np.full(len(points), coefficient, dtype=np.int64)
-                for v in monomial:
-                    value *= points[:, v]
-                total += value
-            points = points[total % PRIME == 0]
-    require((len(points) - 1) % (PRIME - 1) == 0, "the affine zero set is a cone")
-    return (len(points) - 1) // (PRIME - 1)
+    stack = []
+    for step, variable in enumerate(order):  # zero before this step, 1 at it
+        start = np.zeros((1, variables), dtype=np.int64)
+        start[0, variable] = 1
+        stack.append((step + 1, survivors(start, ready.get(step, []), prime)))
+    total = 0
+    while stack:
+        step, points = stack.pop()
+        if step == variables:
+            total += len(points)
+        elif len(points) * prime > BLOCK:
+            half = len(points) // 2
+            stack += [(step, points[:half]), (step, points[half:])]
+        elif len(points):
+            points = np.repeat(points, prime, axis=0)
+            points[:, order[step]] = np.tile(np.arange(prime), len(points) // prime)
+            stack.append((step + 1, survivors(points, ready.get(step, []), prime)))
+    return total
 
 
 def segre_section(rank: int) -> list[Poly]:
     """2 x 2 minors of a generic 4 x 4 matrix and the linear form x_11 + ... + x_rr."""
     polys: list[Poly] = [{(5 * k,): 1 for k in range(rank)}]
     for (i, j), (k, m) in ((a, b) for a in combinations(range(4), 2) for b in combinations(range(4), 2)):
-        polys.append({(4 * i + k, 4 * j + m): 1, tuple(sorted((4 * i + m, 4 * j + k))): PRIME - 1})
+        polys.append({(4 * i + k, 4 * j + m): 1, tuple(sorted((4 * i + m, 4 * j + k))): -1})
     return polys
 
 
-def segre_formula(rank: int) -> int:
+def segre_formula(rank: int, q: int) -> int:
     """Pairs ([a], [b]) in P^3 x P^3 with a_1 b_1 + ... + a_r b_r = 0: every b when a_1..a_r vanish, a plane else."""
-    q = PRIME
     solid, plane = q**3 + q**2 + q + 1, q**2 + q + 1
     vanishing = (q ** (4 - rank) - 1) // (q - 1)
     return vanishing * solid + (solid - vanishing) * plane
@@ -170,7 +228,7 @@ def degenerate_section() -> list[Poly]:
 
     def add(poly: Poly, left: int, right: int, sign: int) -> None:
         key = (min(left, right), max(left, right))
-        poly[key] = (poly.get(key, 0) + sign) % PRIME
+        poly[key] = poly.get(key, 0) + sign
 
     polys: list[Poly] = [{(l_index[0, 1],): 1, (l_index[2, 3],): 1}]
     for (i, j), (k, m) in ((a, b) for a in combinations(range(4), 2) for b in combinations(range(4), 2)):
@@ -192,56 +250,90 @@ def degenerate_section() -> list[Poly]:
     return [nonzero for poly in polys if (nonzero := {key: value for key, value in poly.items() if value})]
 
 
-def component_item(item: tuple[str, int]) -> dict[str, Any]:
-    source, root = item
-    ideal = decompose(source, root)
-    dimension, generators = ideal["primes"][20]
+def formula(name: tuple[str, str], q: int) -> int:
+    return sum(c * q**k for k, c in enumerate(FORMULAS[name]))
+
+
+def component_item(item: tuple[str, str, int, int]) -> dict[str, Any]:
+    """Counts of one ideal at one prime and one root of -1."""
+    fiber, source, prime, root = item
+    shape = FIBERS[fiber]["shape"]
+    ideal = decompose(source, shape, prime, root)
+    generators = {str(degree): polys for degree, (_, polys) in ideal["primes"].items()}
+    counts = {degree: projective_points(polys, shape[0], prime) for degree, polys in generators.items()}
+    if len(generators) == 2:
+        both = [poly for polys in generators.values() for poly in polys]
+        counts["intersection"] = projective_points(both, shape[0], prime)
+        generators["intersection"] = both
+    second = {}
+    if prime == PRIMES[0]:
+        second = {name: projective_points(polys, shape[0], prime, reverse=True) for name, polys in generators.items()}
     return {
+        "fiber": fiber,
         "source": source,
+        "prime": prime,
         "root_of_minus_one": root,
-        "ideal_dimension": ideal["dimension"],
-        "ideal_degree": ideal["degree"],
-        "prime_degrees": sorted(ideal["primes"]),
-        "degree20_dimension": dimension,
-        "degree20_generator_degrees": [sum(1 for g in generators if len(next(iter(g))) == degree) for degree in (1, 2)],
-        "degree20_generators": len(generators),
-        "degree20_points": projective_points(generators, VARIABLES),
-        "degree20_points_second_order": projective_points(generators, VARIABLES, reverse=True),
+        "dimension": ideal["dimension"],
+        "degree": ideal["degree"],
+        "prime_dimensions": {str(degree): dimension for degree, (dimension, _) in ideal["primes"].items()},
+        "points": counts,
+        "points_second_order": second,
     }
 
 
+def items() -> list[tuple[str, str, int, int]]:
+    return [
+        (fiber, source, prime, root)
+        for fiber, data in FIBERS.items()
+        for source in data["sources"]
+        for prime in PRIMES
+        for root in range(prime)
+        if (root * root + 1) % prime == 0
+    ]
+
+
 def validate(result: dict[str, Any]) -> None:
-    require(len(result["components"]) == len(SOURCES) * len(ROOTS), "two basepoints at two roots")
-    for row in result["components"]:
-        require((row["ideal_dimension"], row["ideal_degree"]) == (6, 50), "K modulo 5 keeps dimension 6, degree 50")
-        require(row["prime_degrees"] == [20, 30] and row["degree20_dimension"] == 6, "primes of degrees 20 and 30")
-        require(
-            row["degree20_generator_degrees"] == [9, 36] and row["degree20_generators"] == 45, "9 forms, 36 quadrics"
-        )
-        require(row["degree20_points"] == row["degree20_points_second_order"] == PREDICTED, "4056 points")
-    for row in result["segre_sections"]:
-        expected = SEGRE[row["rank"]]
-        require(row["points"] == row["formula"] == expected, f"rank {row['rank']}: {expected} points")
-        require(expected != PREDICTED, "no section has the count of the component")
-    limit = result["degenerate_section"]
-    require(limit["points"] == limit["formula"] == PREDICTED, "the section of Z has the count of the component")
+    rows = result["components"]
+    require(len(rows) == 24, "three fibers, two basepoints, two primes, two roots")
+    for row in rows:
+        fiber, prime = row["fiber"], row["prime"]
+        data = FIBERS[fiber]
+        require((row["dimension"], row["degree"]) == data["shape"][2:], f"{fiber} modulo {prime}: dimension, degree")
+        expected = {str(degree): dimension for degree, dimension in data["primes"].items()}
+        require(row["prime_dimensions"] == expected, f"{fiber} modulo {prime}: minimal primes")
+        names = {name for other, name in FORMULAS if other == fiber}
+        require(set(row["points"]) == names, f"{fiber} modulo {prime}: components")
+        if prime == PRIMES[0]:
+            require(row["points"] == row["points_second_order"], f"{fiber} modulo {prime}: two variable orders")
+        for name, points in row["points"].items():
+            value = formula((fiber, name), prime)
+            require(points == value, f"{fiber} {name} modulo {prime}: {points} points against {value}")
+    component = formula(("W8", "20"), 5)
     require([row["rank"] for row in result["segre_sections"]] == [1, 2, 3, 4], "every rank of a nonzero 4 x 4 matrix")
+    for row in result["segre_sections"]:
+        value = SEGRE[row["rank"]]
+        require(row["points"] == row["formula"] == value, f"rank {row['rank']}: {value} points")
+        require(value != component, "no section has the count of the component")
+    for row in result["degenerate_section"]:
+        require(row["points"] == formula(("W8", "20"), row["prime"]), "the section of Z meets its formula")
 
 
 def build_result() -> dict[str, Any]:
-    """Serial: four Singular runs near one second each and counts under 0.1 s."""
     result: dict[str, Any] = {
-        "schema": "a5-w8-degree20-points/1",
-        "prime": PRIME,
-        "components": [component_item((source, root)) for source in SOURCES for root in ROOTS],
+        "schema": "a5-component-points/1",
+        "components": parallel.ordered_map(component_item, items(), min_items=1),
         "segre_sections": [
-            {"rank": r, "points": projective_points(segre_section(r), 16), "formula": segre_formula(r)} for r in SEGRE
+            {"rank": r, "points": projective_points(segre_section(r), 16, 5), "formula": segre_formula(r, 5)}
+            for r in SEGRE
         ],
-        "degenerate_section": {
-            "points": projective_points(degenerate_section(), 16),
-            "formula": (PRIME**2 + 1) ** 2 * (PRIME + 1),
+        "degenerate_section": [
+            {"prime": q, "points": projective_points(degenerate_section(), 16, q)} for q in (3, 5, 7)
+        ],
+        "inputs": {
+            name: hashlib.sha256((IDEALS / name).read_bytes()).hexdigest()
+            for data in FIBERS.values()
+            for name in data["sources"]
         },
-        "inputs": {name: hashlib.sha256((IDEALS / name).read_bytes()).hexdigest() for name in SOURCES},
     }
     validate(result)
     return result
@@ -249,18 +341,21 @@ def build_result() -> dict[str, Any]:
 
 def self_test() -> None:
     """Each control holds on the input of the record and fails on a mutant."""
-    _, generators = decompose(SOURCES[0], ROOTS[0])["primes"][20]
-    require(projective_points(generators, VARIABLES) == PREDICTED, "the component has 4056 points")
-    require(projective_points(generators[:-1], VARIABLES) != PREDICTED, "a dropped quadric changes the count")
+    value = formula(("W8", "20"), 5)
+    data = FIBERS["W8"]
+    _, generators = decompose(data["sources"][0], data["shape"], 5, 2)["primes"][20]
+    require(projective_points(generators, 24, 5) == value, "the degree-20 component meets its formula")
+    require(projective_points(generators[:-1], 24, 5) != value, "a dropped quadric changes the count")
     section = segre_section(3)
-    require(projective_points(section, 16) == segre_formula(3), "rank 3 meets its formula")
-    require(projective_points(section, 16) != segre_formula(4), "rank 3 fails the formula of rank 4")
-    signs = [dict(section[0]), *({k: 1 for k in poly} for poly in section[1:])]
-    require(projective_points(signs, 16) != segre_formula(3), "permanents in place of minors change the count")
+    require(projective_points(section, 16, 5) == segre_formula(3, 5), "rank 3 meets its formula")
+    shorter: list[Poly] = [{(0,): 1, (5,): 1}, *section[1:]]
+    require(projective_points(shorter, 16, 5) != segre_formula(3, 5), "a linear form of rank 2 does not")
+    permanents: list[Poly] = [dict(section[0]), *(dict.fromkeys(poly, 1) for poly in section[1:])]
+    require(projective_points(permanents, 16, 5) != segre_formula(3, 5), "permanents change the count")
     limit = degenerate_section()
-    require(projective_points(limit, 16) == PREDICTED, "the section of Z has 4056 points")
+    require(projective_points(limit, 16, 5) == value, "the section of Z meets its formula")
     degenerate_form: list[Poly] = [{(10,): 1}, *limit[1:]]
-    require(projective_points(degenerate_form, 16) != PREDICTED, "a 2-form w of rank 2 changes the count")
+    require(projective_points(degenerate_form, 16, 5) != value, "a 2-form w of rank 2 changes the count")
     print("self-test passed: 4 controls")
 
 
