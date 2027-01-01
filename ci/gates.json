@@ -10068,6 +10068,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/reversed_peak_causes.py report --check",
+      "name": "core-tess-reversed-peak-causes",
+      "seconds": 40,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/reversed-peak-causes/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
       "name": "core-tess-ztf-linked-pair",
       "seconds": 3,
