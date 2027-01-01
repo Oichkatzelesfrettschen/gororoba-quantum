@@ -765,6 +765,7 @@ differs from it only in the `cd_core.py` digest.
 | [hardware-controls.md](notes/ibm_quantum/hardware-controls.md) | every control reachable through qiskit-ibm-runtime |
 | [machine-capabilities.md](notes/ibm_quantum/machine-capabilities.md) | ibm_fez, ibm_kingston and ibm_marrakesh: fresh calibration read, health, programmable primitives and retained runs per machine |
 | [evidence/local_idle_padding/README.md](evidence/local_idle_padding/README.md) | list-schedule idle written into ISA circuits before submission: issue 526's falsifier over the retained dynamic runs, ALAP against the service schedule, and idle-scale, CZ-factor, event and placebo controls |
+| [evidence/ghost-error-residual/README.md](evidence/ghost-error-residual/README.md) | richer noise models on held-out shots for the two ibm_kingston runs one CZ and one readout factor leave unexplained, with predictions and shuffled controls |
 | [learning-quantum-teleportation.md](notes/ibm_quantum/learning-quantum-teleportation.md) | IBM Quantum Learning teleportation lesson: outcome-to-correction table |
 | [qiskit-ecosystem.md](notes/qiskit-ecosystem.md) | Qiskit ecosystem audit |
 | [native-sdk-opt-ins.md](notes/ibm_quantum/native-sdk-opt-ins.md) | IBM native stretch, DD, fractional gates and Estimator resilience as local opt-in comparisons |

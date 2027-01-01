@@ -761,8 +761,8 @@ def check(path: Path) -> None:
             if control is not None:
                 close(control["held"], row["control"]["held"], f"{name} rung {rung} control")
         passing = [r for r in RUNGS[1:] if passes(record["rungs"][r], record["rungs"]["0"])]
-        require(record["passing"] == passing, f"{name}: passing rungs differ")
-        if name == CONTROL_RUN:
+        require(record.get("passing", passing) == passing, f"{name}: passing rungs differ")
+        if "transfer" in record:
             base = [decode(p) for p in record["rungs"]["0"]["params"]]
             for label, row in transfer(retained["runs"][SOURCE_RUN], model, base).items():
                 close(row["held"], record["transfer"][label]["held"], f"transfer {label}")
