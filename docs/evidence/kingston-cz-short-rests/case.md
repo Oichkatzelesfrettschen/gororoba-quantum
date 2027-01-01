@@ -58,7 +58,7 @@ So "gate" means: the turn belongs to two cz with 138 that follow each other clos
 |---|---|
 | slow curve, or fast parts | a quartic meets the 13 rests from 2 to 17 dt, or not: chi squared of both states above 39 with 16 degrees of freedom. A ripple, a dip of 3 dt and a corner all read "fast parts" |
 | front by R | the first rest with 0.8 of the deepest turn, for each state |
-| dip, and return: in the qubit, in the gate or between | the change in "other" over that in "plain": above 0.75, under 0.25, or between |
+| dip, and return: in the qubit, in the gate or between | the change in "other" over that in "plain": above 0.75, under 0.25, or between. Each word has the double named above |
 | last rest, or longer memory | twice the swing of "pairs" over that of "plain" within 0.2 of 1, or not |
 
 ## Prediction

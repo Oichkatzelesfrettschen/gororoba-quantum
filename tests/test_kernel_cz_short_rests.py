@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -217,3 +218,31 @@ def test_a_collected_job_is_read_and_a_damaged_one_refused(tmp_path: Path) -> No
         read({**record, "execution_pubs": members[::-1]})
     with pytest.raises(ValueError, match="placements"):
         read({**record, "groups": [{"replicas": replicas[:3]}]})
+
+
+def test_only_the_exposure_of_the_case_is_sent() -> None:
+    layouts = [list(layout) for layout in family.LAYOUTS]
+    case = {
+        "backends": ["ibm_kingston"],
+        "max_replicas": 4,
+        "shots": 1024,
+        "rep_delay": 2e-5,
+        "max_execution_seconds": 35,
+        "max_total_execution_seconds": 35,
+        "reserve_seconds": 60,
+        "exclude_qubits": {"ibm_kingston": frozenset(range(156)) - set(sum(layouts, []))},
+        "pin_layout": {"backend": "ibm_kingston", "qubits": layouts[0], "replicas": layouts},
+        "dd": None,
+        "twirl": None,
+        "isolated_reference": False,
+    }
+    require(family.exposure_holds(argparse.Namespace(**case)), "the case is refused")
+    swapped = {"backend": "ibm_kingston", "qubits": layouts[1], "replicas": layouts[1:] + layouts[:1]}
+    for change in (
+        {"shots": 2048},
+        {"dd": "XX"},
+        {"pin_layout": None},
+        {"pin_layout": swapped},
+        {"reserve_seconds": 0},
+    ):
+        require(not family.exposure_holds(argparse.Namespace(**{**case, **change})), str(change))

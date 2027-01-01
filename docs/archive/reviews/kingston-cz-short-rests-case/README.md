@@ -10,6 +10,8 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | OpenCode, DeepSeek v4.1 Flash, high | 451b7e34d | fix first |
 | Andorra Code, Qwen 4 35B, on the timing of "other", the two ratios and the early verdicts alone | 92814112b | proceed, no finding. It rebuilt the circuits and found the cz with 138 660 dt apart at every rest, and the ratios 0 and 1 for the two pictures |
 | agy, Gemini 4 Neon, high | d45b027c9 | fix first |
+| OpenCode, Iceman | d45b027c9 | proceed. It recomputed G(8) and the factor of "pairs" from drawn counts and ran `analyze` on made files |
+| OpenCode, Flint v1.1 | d45b027c9 | no report within 25 minutes |
 
 ## Findings and what was done
 
@@ -49,6 +51,9 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | A calibration published during the job voids it | agy | Kept as in the earlier jobs: the job lasts half a minute, and the counts are kept either way |
 | Another length of the readout on a far star refuses the plan | agy | Kept: a refused plan costs nothing |
 | A swing of 0.7 of its size is withheld in a part of the jobs | agy | Stated in the case: 0.19 |
+| The exposure of this family has no test | Iceman | Accepted |
+| "Qubit" should name its double where the verdict is defined | Iceman | Accepted, for both words |
+| The wait of 620 dt less the rest behind the cz with 152 may add a phase of its own | Iceman | Refuted for a phase of that cz alone: the circuit without the cz with 138 holds the same one and is taken off. A memory of both is in the limits |
 
 ## Ideas from a reading of published work
 
