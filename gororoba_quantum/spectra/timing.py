@@ -48,15 +48,23 @@ def from_pint(model: Any, toas: Any) -> Arrivals:
     basis, variance = model.noise_model_designmatrix(toas), model.noise_model_basis_weight(toas)
     if basis is None:
         basis, variance = np.zeros((len(toas), 0)), np.zeros(0)
+    basis, variance = ordered(np.asarray(basis, dtype=float), np.asarray(variance, dtype=float))
     return Arrivals(
         np.asarray(toas.get_mjds().value, dtype=float),
         np.asarray(Residuals(toas, model, subtract_mean=False).time_resids.to_value("s"), dtype=float),
         np.asarray(model.scaled_toa_uncertainty(toas).to_value("s"), dtype=float),
         np.asarray(design, dtype=float),
         tuple(names),
-        np.asarray(basis, dtype=float),
-        np.asarray(variance, dtype=float),
+        basis,
+        variance,
     )
+
+
+def ordered(basis: np.ndarray, variance: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The noise columns in an order of their own. PINT's order follows the hash seed of the process, and a seeded draw
+    of the noise would then differ from run to run."""
+    order = np.lexsort(np.vstack([basis, variance]))
+    return basis[:, order], variance[order]
 
 
 def load(par: Path, tim: Path) -> tuple[Any, Any]:
