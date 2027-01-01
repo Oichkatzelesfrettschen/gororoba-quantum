@@ -74,7 +74,8 @@ def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> d
         for axis in axes:
             name = family.name_of(kind, bit, repeats, rest, axis)
             out[name] = sum(sent[family.sent_as(name, n)] for n in passes)
-    return {name: np.pad(law, (0, len(INDEX) - len(law))) for name, law in out.items()}
+    laws = {name: np.asarray(law) for name, law in out.items()}
+    return {name: np.pad(law, (0, len(INDEX) - len(law))) for name, law in laws.items()}
 
 
 def least_kept(counts: dict[str, Array]) -> float:
@@ -97,7 +98,8 @@ def turns_of(counts: dict[str, Array], bit: int) -> dict[str, dict[int, growth.P
     if min(abs(p) for p, _ in points.values()) < LEAST_LENGTH:
         return None
     zero = growth.plane(counts, "start", bit, 0)[0]
-    still, near = [], 0.0
+    still: list[growth.Point] = []
+    near = 0.0
     for rest in family.STILLS:
         point, error = points[family.STILL + "plain", rest]
         near = growth.angle(point, zero, near)
@@ -105,15 +107,15 @@ def turns_of(counts: dict[str, Array], bit: int) -> dict[str, dict[int, growth.P
     out: dict[str, dict[int, growth.Point]] = {"plain": {}}
     near = 0.0
     for rest in family.SWEEP:
-        point, error = points["plain", rest]
+        whole, error = points["plain", rest]
         bare, more = (float(np.interp(rest, family.STILLS, [s[n] for s in still])) for n in (0, 1))
-        near = growth.angle(point, zero * np.exp(1j * bare), near)
+        near = growth.angle(whole, zero * np.exp(1j * bare), near)
         out["plain"][rest] = near, math.hypot(error, more)
     for kind in ("pairs", "other", "early"):
         out[kind], near = {}, out["plain"][family.LONG][0]
         for rest in reversed(family.RESTS[kind]):
-            (full, one), (bare, two) = points[kind, rest], points[family.STILL + kind, rest]
-            near = growth.angle(full, bare, near)
+            (full, one), (still_one, two) = points[kind, rest], points[family.STILL + kind, rest]
+            near = growth.angle(full, still_one, near)
             out[kind][rest] = near, math.hypot(one, two)
     return out
 

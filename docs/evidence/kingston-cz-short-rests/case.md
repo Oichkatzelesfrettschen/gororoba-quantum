@@ -14,9 +14,9 @@ A noise model holds none of these effects, so no simulation answers. A compiler 
 
 ## What the last job already excludes
 
-- **Loss of signal.** The mean of 151 keeps a length of 0.88 or more at every rest, so the swing is a turn.
+- **Loss of signal as the cause.** The mean of 151 in the plane of x and y keeps a length of 0.88 or more in every circuit of the sweep, so the change of its angle is a turn and no artifact of a short mean.
 - **Shot noise and drift between passes.** It stands in all four passes and both states.
-- **The usual leak of a cz,** from both qubits in 1 to a higher level of one. It needs 138 in 1; the swing is larger with 138 in 0.
+- **The usual leak of a cz as the main cause,** from both qubits in 1 to a higher level of one. It needs 138 in 1; the swing is larger with 138 in 0. Less of it may add to the state 1.
 - **Most of a steady or slow shift of the frequency.** What pulses saw gives 0.1 rad of it. They did not see the first 4 dt.
 
 ## Design
@@ -41,7 +41,7 @@ The machine takes delays in steps of 1 dt and none under 2, so a rest of 1 dt is
 
 ## Reading, fixed before the run
 
-[`kernel_cz_short_rests_rule.py`](../../../scripts/kernel_cz_short_rests_rule.py). First **void**, **drifts** and **tips** as in the last case. Then **not reproduced**: in a state, 8 dt turn back by less than 0.3 rad, or lie less than 0.5 rad under 310 dt. Then nothing below is read. Else the verdict has four parts:
+[`kernel_cz_short_rests_rule.py`](../../../scripts/kernel_cz_short_rests_rule.py). First **void**, **drifts** and **tips** as in the last case. Then **not reproduced**: in a state, 8 dt turn back by less than 0.3 rad, or lie less than 0.5 rad under 310 dt. Then the verdict stops there. The record still holds the turn at every rest, and a dip that moved to another rest is reported as exploratory. Else the verdict has four parts:
 
 | Part | Condition |
 |---|---|
@@ -88,12 +88,14 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 - "Gate" and "qubit" name where the turn enters, not its cause. Pulse control, which the service does not give, would be needed for that.
 - A phase that stops with any next gate and a second coupler that is disturbed by the cz with 138 look alike. The other three stars have no such swing to compare.
 - The turn of the waits is drawn as a line between five rests. That is exact for a steady frequency.
-- A ripple with a period of 1 dt, or a multiple that fits into it, is invisible in steps of 1 dt; a faster one shows with a false period. So "ripples" gives no frequency by itself.
+- A ripple with a period of 1 dt, or a whole fraction of it, is invisible in steps of 1 dt; any other one faster than 2 dt shows with a false period. So "ripples" gives no frequency by itself.
+- A quartic follows a wave as long as the sweep. A ripple of 0.02 rad for each rest with a period of 12 or 16 dt reads "smooth", and so it is meant: "smooth" says one slow swing, not that no wave is there.
 - The sums run over six rests and do not part one from another.
+- "Other" lasts up to 17 us against 9 for plain. Relaxation shortens the mean there and widens the error; it does not turn it. Both circuits that are taken off each other last equally long.
 
 ## Price
 
-784 circuits of 1,024 shots: **31.7 s** for the compiled plan by the constants of the check, so about 33 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 40 s. The account had 215 of 600 s left on 2027-01-01T17:41Z. The Open Plan is free of charge. A plan made on 2027-01-01T17:56Z, not sent, was admitted by the check with all four stars.
+784 circuits of 1,024 shots: **31.7 s** for the compiled plan by the constants of the check, so about 33 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 40 s, so that an error of the estimate does not cut the job off; the constants met 30 earlier jobs within 0.6 s, and the last one by 1.4. The account had 215 of 600 s left on 2027-01-01T17:41Z. The Open Plan is free of charge. A plan made on 2027-01-01T17:56Z, not sent, was admitted by the check with all four stars.
 
 ## Seeds
 
