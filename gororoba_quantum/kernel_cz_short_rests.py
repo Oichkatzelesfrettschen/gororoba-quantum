@@ -9,8 +9,9 @@ y, and along z in some circuits; its target neighbor, wire 3, stands in 0 or 1. 
   plain     7 cz, the first six followed by a rest of 0 to 310 dt;
   pairs     7 cz, a rest behind the first, third and fifth and 310 dt behind the second, fourth and sixth: half of what
             plain shows, if a gate knows only the rest just before it;
-  other     6 times a cz, a rest, a cz with wire 1 and 310 dt, then a last cz: the gate behind the rest is one of
-            another coupler, so a phase of the qubit itself stays and a change of the cz with wire 3 goes;
+  other     6 times a cz, a rest, a cz with wire 1 and the rest of 620 dt, then a last cz. The cz with wire 3 follow
+            each other after the same time whatever the rest, so a change of theirs goes and a phase that the qubit
+            gathers until the next gate stays;
   early     as in kernel_cz_settling: two pulses at once behind each cz and 310 dt, read along z, where a
             lift was seen;
   still..   each of these without the cz with wire 3, taken off;
@@ -65,7 +66,7 @@ from kernel_cz_settling import (  # noqa: E402, F401
 )
 
 FAMILY = "kernel_cz_short_rests"
-CEILING_SECONDS = 40
+CEILING_SECONDS = 35
 WIRES, SIDE = 4, 1  # the center, the two other neighbors, of which the first plays in other, and the target
 EDGES = ((0, 1), (0, 2), (0, 3))
 LAYOUTS = ((151, 152, 150, 138), (53, 39, 54, 52), (109, 108, 110, 118), (67, 57, 68, 66))  # the subject first
@@ -73,7 +74,7 @@ REPLICAS = FEWEST = len(LAYOUTS)
 EXCLUDED = frozenset(range(156)) - {q for layout in LAYOUTS for q in layout}
 SWEEP = (0, *range(2, 13), 14, 17, 24, 34, LONG)
 STILLS = (0, 8, 17, 34, LONG)  # the turn of waits alone is a line between these
-RESTS = {"plain": SWEEP, "pairs": (0, 4, 8, 17), "other": (0, 4, 8, 17, LONG), "early": (LONG,)}
+RESTS = {"plain": SWEEP, "pairs": (8,), "other": (0, 8, LONG), "early": (LONG,)}
 TALL = {
     "plain": (0, 8, 17, LONG),
     STILL + "plain": (0, LONG),
@@ -154,7 +155,7 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) ->
             waited(out, bare, wait)
             if bare == "other" and n < MANY - 1:
                 out.cz(0, SIDE)
-                waited(out, bare, LONG)
+                waited(out, bare, 2 * LONG - rest)
     out.barrier()
     if axis == "y":
         out.rz(-np.pi / 2, 0)

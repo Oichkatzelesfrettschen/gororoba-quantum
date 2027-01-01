@@ -51,15 +51,18 @@ def counts_with(gate: float, qubit: float, offset: float = 0.0) -> dict[str, Any
     return out
 
 
-@pytest.mark.parametrize(("gate", "qubit", "place"), ((1.0, 0.0, "gate"), (0.0, 1.0, "qubit"), (0.5, 0.5, "between")))
+@pytest.mark.parametrize(
+    ("gate", "qubit", "place"), ((1.0, 0.0, "in the gate"), (0.0, 1.0, "in the qubit"), (0.5, 0.5, "between"))
+)
 def test_the_place_of_the_swing_comes_back_from_the_state_vector(gate: float, qubit: float, place: str) -> None:
     found = rule.site(counts_with(gate, qubit, offset=1e-4), rule.LAYOUT)
-    require(abs(found["own"] - qubit) < 0.02, str(found["own"]))
+    for part in ("dip", "return"):
+        require(abs(found[part] - qubit) < 0.02, f"{part} {found[part]}")
+        require(f", {part} {place}," in rule.verdict(found), rule.verdict(found))
     for bit, state in found["neighbor_in"].items():
         for rest, more in state["gate"].items():
             require(abs(more - 6 * dip(rest)) < 5e-3, f"{bit} G({rest}) {more}")
         require(abs(state["swing"] + 0.9) < 5e-3, str(state["swing"]))
-    require(f", {place}," in rule.verdict(found), rule.verdict(found))
 
 
 def test_pairs_hold_half_of_the_short_rests() -> None:
@@ -108,11 +111,32 @@ def test_a_circuit_and_the_one_taken_off_it_last_equally_long() -> None:
     require(all(len(v) == 1 for v in spans.values()), str({k: v for k, v in spans.items() if len(v) > 1}))
 
 
+def test_the_cz_with_the_target_follow_each_other_after_one_time_in_other() -> None:
+    """Else a slow memory of their coupler would read as a phase of the qubit."""
+    apart = set()
+    for circuit in family.design():
+        if not circuit.name.startswith("other-"):
+            continue
+        now, starts = 0, []
+        for step in circuit.data:
+            wires = [circuit.find_bit(q).index for q in step.qubits]
+            if step.operation.name == "cz" and family.TARGET in wires:
+                starts.append(now)
+            if 0 in wires:
+                now += (
+                    int(step.operation.params[0])
+                    if step.operation.name == "delay"
+                    else TIMES.get(step.operation.name, 0)
+                )
+        apart |= set(np.diff(starts).tolist())
+    require(apart == {2 * family.LONG + 2 * family.LONGEST}, str(apart))
+
+
 def test_no_rest_is_shorter_than_the_machine_takes() -> None:
     require(all(not rest or rest >= 2 for rests in family.RESTS.values() for rest in rests), str(family.RESTS))
 
 
 def test_the_lift_of_the_pulses_does_not_withhold_the_verdict_but_a_tilt_does() -> None:
-    for fault, want in ((rule.Fault(lift=0.5), "smooth"), (rule.Fault(tilt=0.3), "tips")):
+    for fault, want in ((rule.Fault(lift=0.5), "slow curve"), (rule.Fault(tilt=0.3), "tips")):
         found = rule.site({name: family.SHOTS * law for name, law in rule.laws_of(fault).items()}, rule.LAYOUT)
         require(rule.verdict(found).startswith(want), rule.verdict(found))

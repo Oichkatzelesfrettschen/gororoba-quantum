@@ -4,25 +4,28 @@ The circuits are those of gororoba_quantum/kernel_cz_short_rests.py. T is the tu
 circuit without the cz with the target; under plain, the turn of the waits alone is a line between the rests played.
 
   G(R) = T(plain, R) - T(plain, 0);  swing A = T(plain, 8) - T(plain, 310);
-  own = [T(other, 8) - T(other, 310)] / A       1 if the qubit turns in the rest, 0 if the next cz with 138 does;
+  dip = [T(other, 8) - T(other, 0)] / G(8)      1 if the qubit turns in the rest, 0 if the next cz with 138 does;
+  return = [T(other, 8) - T(other, 310)] / A    the same for the way from 8 to 310 dt;
   near = 2 [T(pairs, 8) - T(plain, 310)] / A    1 if a gate knows only the rest just before it.
 
-own and near are ratios of sums over both states of the neighbor. The verdict of a site is the first that applies:
+The last three are ratios of sums over both states of the neighbor. The verdict of a site is the first that applies:
 
-  void            as in kernel_cz_settling_rule: planted angle, readout, shots kept, or a mean of no length;
-  drifts          G(8), A or the swing of other differs by more than MOVED between two passes and the other two, or a
+  void            as in kernel_cz_settling_rule, with a mean shorter than LEAST_LENGTH for one of no length;
+  drifts          G(8), A or a change of other differs by more than MOVED between two passes and the other two, or a
                   share of right readings by more than STRAYED between two passes;
-  tips            plain or other leaves the plane of x and y by more than TIPPED, or plain by amounts more than TWISTED
-                  apart. The circuits with pulses are left out: they serve no number here, and their lift is reported;
-  not reproduced  G(8) is above -BACK or A above -SWING in a state: nothing below is read;
+  tips            plain or other, with the cz, leaves the plane of x and y by more than TIPPED, or plain by amounts more
+                  than TWISTED apart. Circuits with pulses are left out: they serve no number here;
+  moved to R      G(8) is above -BACK or A above -SWING in a state, but at the rests R of the least G up to 34 dt both
+                  bounds hold in both states;
+  not reproduced  they do not;
 
-and else three parts:
+and else four parts:
 
-  shape   "ripples" if no quartic in R meets the rests from 2 to 17 dt: chi squared of both states above MOST_CHI2 with
-          16 degrees of freedom; else "smooth";
+  shape   "slow curve" if a quartic in R meets the rests from 2 to 17 dt: chi squared of both states up to MOST_CHI2
+          with 16 degrees of freedom; else "fast parts": a ripple, a narrow dip or a corner;
   front   the first rest with SHARE of the least G up to 34 dt, for each state; two states may name two rests;
-  place   "qubit" if own exceeds HIGH, "gate" if it is under LOW, else "between"; and "last rest" if near is within
-          NEAR of 1, else "longer memory".
+  place   of the dip and of the return: "qubit" if the ratio exceeds HIGH, "gate" if it is under LOW, else "between";
+  memory  "last rest" if near is within NEAR of 1, else "longer memory".
 
 Usage: "$PYTHON" scripts/kernel_cz_short_rests_rule.py RUN [--out FILE | --check FILE]
        "$PYTHON" scripts/kernel_cz_short_rests_rule.py --simulate [--out FILE | --check FILE]
@@ -52,7 +55,8 @@ import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 Array = growth.Array
-INDEX, TOLERANCE, LEAST_LENGTH, LEAST_KEPT = growth.INDEX, growth.TOLERANCE, growth.LEAST_LENGTH, growth.LEAST_KEPT
+INDEX, TOLERANCE, LEAST_KEPT = growth.INDEX, growth.TOLERANCE, growth.LEAST_KEPT
+LEAST_LENGTH = 0.5  # the last job read 0.88 and more at 151
 ASSIGNED, STRAYED, PAIRS = before.ASSIGNED, before.STRAYED, before.PAIRS
 TIPPED, TWISTED = before.TIPPED, before.TWISTED
 MOVED = 0.4  # rad
@@ -131,11 +135,14 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
     fit = np.polynomial.Polynomial.fit(rests, values, 4, w=1 / errors)
     gate = {r: plain[r][0] - plain[0][0] for r in family.SWEEP}
     short = {r: g for r, g in gate.items() if r < family.LONG}
+    least = min(short, key=lambda r: short[r])
     return {
         "turns": {kind: {r: list(t) for r, t in found.items()} for kind, found in turns.items()},
         "gate": gate,
         "swing": plain[AT][0] - end,
-        "other_swing": other[AT][0] - other[family.LONG][0],
+        "least_at": least,
+        "other_dip": other[AT][0] - other[0][0],
+        "other_return": other[AT][0] - other[family.LONG][0],
         "pairs_swing": turns["pairs"][AT][0] - end,
         "chi2": float((((values - fit(rests)) / errors) ** 2).sum()),
         "front": next(r for r, g in short.items() if g <= SHARE * min(short.values())),
@@ -148,7 +155,12 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
 
 
 def watched(found: dict[str, Any]) -> dict[str, float]:
-    return {"G(8)": found["gate"][AT], "swing": found["swing"], "other": found["other_swing"]}
+    return {
+        "G(8)": found["gate"][AT],
+        "swing": found["swing"],
+        "other dip": found["other_dip"],
+        "other return": found["other_return"],
+    }
 
 
 def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
@@ -173,7 +185,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
             else None
         )
     read = [s for s in states.values() if s]
-    swing = sum(s["swing"] for s in read)
+    swing, back = sum(s["swing"] for s in read), sum(s["gate"][AT] for s in read)
     return {
         "center": layout[0],
         "neighbor": layout[family.TARGET],
@@ -183,7 +195,8 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
         "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
         "assignment_moved": float(np.max(np.ptp(right, axis=0))),
         "least_kept": least_kept(counts),
-        "own": sum(s["other_swing"] for s in read) / swing if swing else None,
+        "dip": sum(s["other_dip"] for s in read) / back if back else None,
+        "return": sum(s["other_return"] for s in read) / swing if swing else None,
         "near": 2 * sum(s["pairs_swing"] for s in read) / swing if swing else None,
         "neighbor_in": states,
     }
@@ -202,12 +215,22 @@ def verdict(found: dict[str, Any]) -> str:
         if max(abs(z) for z in (*plain, s["along_z"][f"other {AT}"])) > TIPPED or max(plain) - min(plain) > TWISTED:
             return "tips"
     if max(s["gate"][AT] for s in states) > -BACK or max(s["swing"] for s in states) > -SWING:
-        return "not reproduced"
-    shape = "ripples" if sum(s["chi2"] for s in states) > MOST_CHI2 else "smooth"
+        depths = [(s["gate"][s["least_at"]], s["gate"][s["least_at"]] - s["gate"][family.LONG]) for s in states]
+        if any(g > -BACK or a > -SWING for g, a in depths):
+            return "not reproduced"
+        return "moved to " + " or ".join(map(str, sorted({s["least_at"] for s in states})))
+    shape = "fast parts" if sum(s["chi2"] for s in states) > MOST_CHI2 else "slow curve"
     front = " or ".join(map(str, sorted({s["front"] for s in states})))
-    place = "qubit" if found["own"] > HIGH else "gate" if found["own"] < LOW else "between"
+    places = [
+        f"{part} in the qubit"
+        if found[part] > HIGH
+        else f"{part} in the gate"
+        if found[part] < LOW
+        else f"{part} between"
+        for part in ("dip", "return")
+    ]
     memory = "last rest" if abs(found["near"] - 1) <= NEAR else "longer memory"
-    return f"{shape}, front by {front}, {place}, {memory}"
+    return ", ".join([shape, f"front by {front}", *places, memory])
 
 
 def written(found: dict[str, Any]) -> dict[str, Any]:
@@ -257,10 +280,14 @@ LAST = ((0, -0.119, -0.085, -0.02, 0.052, 0.078), (0, -0.088, -0.079, -0.022, 0.
 class Fault(NamedTuple):
     size: float = 1.0  # of the curve that was read
     start: int = 0  # dt by which the swing is whole; 0 for a line from 0 to 8 dt
-    own: float = 0.0  # share of the curve that is a phase of the qubit
+    own: float = 0.0  # share of the curve up to 8 dt that is a phase of the qubit
+    later: float = 0.0  # the same share of the curve from there on
     memory: float = 0.0  # share by which a rest counts less where a rest of 310 dt stands before it
     ripple: float = 0.0  # rad for each rest of up to 34 dt
     period: float = 4.2  # dt
+    phase: float = 0.0  # rad
+    narrow: float = 0.0  # dt; if set, the curve up to 34 dt is a dip of this width at center
+    center: float = 8.0  # dt
     offset: float = 0.0  # rad per dt
     drift: float = 0.0  # rad per dt by which the offset rises over the job
     tilt: float = 0.0  # along z in circuits with a cz
@@ -272,7 +299,9 @@ def added(fault: Fault, bit: int, rest: int) -> float:
     at, curve = list(READ_AT), list(LAST[bit])
     if fault.start:
         at, curve = [0, fault.start, *at[1:]], [0, curve[1], *curve[1:]]
-    wave = fault.ripple * math.sin(2 * math.pi * rest / fault.period) if 0 < rest <= 34 else 0.0
+    wave = fault.ripple * math.sin(2 * math.pi * rest / fault.period + fault.phase) if 0 < rest <= 34 else 0.0
+    if fault.narrow and rest <= 34:
+        return LAST[bit][1] * math.exp(-(((rest - fault.center) / fault.narrow) ** 2)) * (rest > 0) + wave
     return fault.size * float(np.interp(rest, at, curve)) + wave
 
 
@@ -281,15 +310,18 @@ def angle_of(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset:
     if bare not in family.RESTS:
         return family.PLANTED if kind == "planted" else 0.0
     gaps = family.waits(bare, rest)
-    extra = (family.MANY - 1) * (family.LONG + family.LONGEST) if bare == "other" else 0
+    extra = (family.MANY - 1) * (2 * family.LONG - rest + family.LONGEST) if bare == "other" else 0
     turn = offset * (sum(gaps) + extra)
     if not repeats:
         return turn
     turn += family.MANY * 0.14
     for gap in gaps[:-1]:
-        share = 1.0 if bare != "other" else fault.own
-        less = fault.memory if bare == "pairs" and gap != family.LONG else 0.0
-        turn += share * (1 - less) * added(fault, bit, gap)
+        if bare == "other":
+            early = added(fault, bit, min(gap, AT))
+            turn += fault.own * early + fault.later * (added(fault, bit, gap) - early)
+        else:
+            less = fault.memory if bare == "pairs" and gap != family.LONG else 0.0
+            turn += (1 - less) * added(fault, bit, gap)
     return turn
 
 
@@ -321,21 +353,32 @@ def laws_of(fault: Fault) -> dict[str, Array]:
 
 
 KHZ = before.KHZ
+GATE = ("dip in the gate", "return in the gate", "last rest")
 CASES: dict[str, tuple[Fault, tuple[str, ...]]] = {
-    "as read, in the gate": (Fault(), ("smooth", "gate", "last rest")),
-    "as read, in the qubit": (Fault(own=1.0), ("smooth", "qubit", "last rest")),
-    "as read, half in each": (Fault(own=0.5), ("smooth", "between", "last rest")),
-    "whole by 2 dt": (Fault(start=2), ("smooth", "front by 2", "gate")),
-    "whole by 4 dt": (Fault(start=4), ("front by 4", "gate")),
-    "a rest counts half behind a long one": (Fault(memory=0.5), ("gate", "longer memory")),
-    "ripples of 0.02 rad each, 4.2 dt": (Fault(ripple=0.02), ("ripples",)),
-    "ripples of 0.01 rad each, 4.2 dt": (Fault(ripple=0.01), ("ripples",)),
-    "ripples of 0.02 rad each, 2.5 dt": (Fault(ripple=0.02, period=2.5), ("ripples",)),
-    "ripples of 0.02 rad each, 9 dt": (Fault(ripple=0.02, period=9), ("ripples",)),
+    "as read, in the gate": (Fault(), ("slow curve", *GATE)),
+    "as read, in the qubit": (
+        Fault(own=1, later=1),
+        ("slow curve", "dip in the qubit", "return in the qubit", "last rest"),
+    ),
+    "as read, half in each": (Fault(own=0.5, later=0.5), ("slow curve", "dip between", "return between", "last rest")),
+    "the dip in the gate, the return in the qubit": (Fault(later=1), ("dip in the gate", "return in the qubit")),
+    "the dip in the qubit, the return in the gate": (Fault(own=1), ("dip in the qubit", "return in the gate")),
+    "whole by 2 dt": (Fault(start=2), ("slow curve", "front by 2", *GATE)),
+    "whole by 4 dt": (Fault(start=4), ("front by 4", *GATE)),
+    "a rest counts half behind a long one": (Fault(memory=0.5), ("dip in the gate", "longer memory")),
+    "a dip of 3 dt about 8": (Fault(narrow=3), ("fast parts", "dip in the gate")),
+    "a dip of 2 dt about 5": (Fault(narrow=2, center=5), ("moved to 5",)),
+    "ripples of 0.02 rad each, 2.5 dt": (Fault(ripple=0.02, period=2.5), ("fast parts",)),
+    "ripples of 0.02 rad each, 4.2 dt": (Fault(ripple=0.02), ("fast parts",)),
+    "ripples of 0.01 rad each, 4.2 dt": (Fault(ripple=0.01), ("fast parts",)),
+    "ripples of 0.02 rad each, 6 dt, a quarter on": (Fault(ripple=0.02, period=6, phase=math.pi / 2), ("fast parts",)),
+    "ripples of 0.01 rad each, 6 dt": (Fault(ripple=0.01, period=6), ("fast parts",)),
+    "ripples of 0.01 rad each, 9 dt, a quarter on": (Fault(ripple=0.01, period=9, phase=math.pi / 2), ("fast parts",)),
+    "ripples of 0.02 rad each, 12 dt": (Fault(ripple=0.02, period=12), ("slow curve",)),
     "gone": (Fault(size=0.0), ("not reproduced",)),
     "a third of its size": (Fault(size=0.33), ("not reproduced",)),
-    "20 kHz": (Fault(offset=20 * KHZ), ("smooth", "gate", "last rest")),
-    "10 kHz of drift": (Fault(drift=10 * KHZ), ("smooth", "gate", "last rest")),
+    "20 kHz": (Fault(offset=20 * KHZ), ("slow curve", *GATE)),
+    "10 kHz of drift": (Fault(drift=10 * KHZ), ("slow curve", *GATE)),
     "a tilt of 0.3": (Fault(tilt=0.3), ("tips",)),
 }
 
@@ -343,7 +386,8 @@ CASES: dict[str, tuple[Fault, tuple[str, ...]]] = {
 def numbers(found: dict[str, Any]) -> dict[str, float]:
     one = found["neighbor_in"]["0"]
     return {
-        "own": found["own"],
+        "dip": found["dip"],
+        "return": found["return"],
         "near": found["near"],
         "G(8)": one["gate"][AT],
         "swing": one["swing"],
