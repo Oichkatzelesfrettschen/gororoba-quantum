@@ -410,6 +410,7 @@ def write(command: list[str]) -> int:
     """
     image = image_id()
     RECEIPTS.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["sh", str(ROOT / "ci" / "runner_image_setup.sh")], cwd=ROOT, check=False)
     snapshot = Path(tempfile.mkdtemp(prefix="write-", dir=RECEIPTS.parent))
     try:
         shutil.copytree(ROOT, snapshot, symlinks=True, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"))
