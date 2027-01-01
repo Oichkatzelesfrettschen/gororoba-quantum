@@ -28,6 +28,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[3] / "gororoba_quantum")]
+import best_member_batched as batched  # noqa: E402
 import best_member_eight as ei  # noqa: E402
 
 SEED = 50573
@@ -191,8 +192,8 @@ def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[s
     for key, d in s.d73.items():
         maps, old = s.images(key, d["cube"]), [r for r in want if r["key"] == key]
         draws, near = tracks(s, key, ei.SEEDS[key], ei.NULL_TRACKS)
-        for (m, ox, oy), members, r in list(zip(draws, near, old, strict=True))[:100]:
-            got = ei.read(maps, d, members, (round(ox), round(oy)))
+        for (m, ox, oy), members, r in zip(draws, near, old, strict=True):
+            got = batched.read(maps, d, members, (round(ox), round(oy)))
             if m != r["member"] or (got["score"] is None) != (r["score"] is None):
                 raise SystemExit(f"F1 fails on {key}")
             if got["score"] is not None and (abs(got["score"] - r["score"]) > 1e-4 or abs(got["p"] - r["p"]) > 2e-4):
@@ -209,7 +210,7 @@ def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[s
             maps = s.images(key, cube[keep])
             draws, near = tracks(s, key, [SEED, k, n], TRACKS)
             for (m, ox, oy), members in zip(draws, near, strict=True):
-                got = ei.read(maps, d, members, (round(ox), round(oy)))
+                got = batched.read(maps, d, members, (round(ox), round(oy)))
                 rows.append({"key": key, "image": n, "member": m, **got})
             partial.write_text(json.dumps(rows, allow_nan=False))
             print(key, n, "read", flush=True)

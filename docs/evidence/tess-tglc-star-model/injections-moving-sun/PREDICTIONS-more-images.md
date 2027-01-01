@@ -34,6 +34,10 @@ An image on which fewer than 900 tracks have a score is reported, left out and n
 
 The fields come from the image cubes of MAST in its public S3 bucket and not from TESScut. F0 now covers both held fields: each must have the sha256 that its provenance records. Places, seeds, tracks, predictions and outcomes stay. Four fields had come through TESScut; they must equal the same fields from S3.
 
+## Amendment of the reading, 2027-01-01, before any share was computed
+
+[best_member_batched.py](best_member_batched.py) reads the tracks in place of best_member_eight.py. On 200 tracks of the first image of each chip it returns every field of the slower code without a difference, in 0.058 s a track for 0.78 on CCD 4 and 0.020 for 0.22 on CCD 3. F1 now covers all 4,000 recorded null tracks. The rows that the slower code had written were compared field by field and no share was formed from them.
+
 ## Limits known beforehand
 
 - Fields elsewhere on the chip stand in for the held one. The held fields lie at an edge of their chips, and stars, background and scattered light differ across a chip.
