@@ -88,7 +88,7 @@ The sets reach degree n - 1, so the normal forms of quadratic functions over F_2
 
 **Proved at every level.** Let n >= 2 and let i, j be distinct nonzero indices below 2^n. An affine surjection q of F_2^n onto F_2^(n-1), whose fibers are the pairs {k, k XOR m},
 sends the aligned indices exactly to the values below N. Lean checks the statement as `Tower.exists_segment_coordinates` in gororoba-math
-`lean/GororobaMath/CayleyDickson/AlignedPairSegment.lean` (commit cb0c9529d, sha256 `9edc4331022a3cc90f2c2080efbd85c897c8a339ae1fd1c33b92069d95bd4ef2`), with the three standard axioms and a kernel replay.
+`lean/GororobaMath/CayleyDickson/AlignedPairSegment.lean` (commit 9a9ac058d, sha256 `8f5f18c1376c9b7f64f0a82ce39d4706d7a103fd2435efdddb7ea3f6fab75e9e`), with the three standard axioms.
 
 The proof is an induction on the level that carries a second set, the two pairs in {0, i, j, m}. Write S for the aligned pairs and E for those two. Some affine bijection onto F_2^(n-1)
 sends S to {x < N} and E to {N, N + 1}, and 4 divides N. At n = 2, S is empty and E is the whole of F_2. Let n go to n + 1, with h = 2^n and with S and E taken from the lower parts of the two indices:
@@ -100,8 +100,8 @@ sends S to {x < N} and E to {N, N + 1}, and 4 divides N. At n = 2, S is empty an
 
 In the first two cases the new E lies in the four points E x F_2, which land on the block next to the new segment. An affine map of the two lowest bits moves it to the first two of them and keeps the segment, since 4 divides its length.
 
-**Earlier work.** [Zhilina](https://arxiv.org/abs/2608.28163), in Part II of her study of orthogonality graphs of real Cayley-Dickson algebras, builds the graph on the pairs (e_i, e_j) and (e_i, -e_j) by induction on the level (Lemma 3.19, Theorem 3.20 and Theorem 4.6),
-which gives the set steps for two units in different halves. She does not state the affine form, and a search of the paper for the words affine, segment, hyperplane and Walsh finds none. Brown's thesis of 1972 treats sums of two basis units
+**Earlier work.** [Zhilina](https://arxiv.org/abs/2608.28163), in Part II of a study of orthogonality graphs of real Cayley-Dickson algebras, builds the graph on the pairs (e_i, e_j) and (e_i, -e_j) by induction on the level (Lemma 3.19, Theorem 3.20 and Theorem 4.6),
+which gives the set steps for two units in different halves. The paper does not state the affine form, and a search of the paper for the words affine, segment, hyperplane and Walsh finds none. Brown's thesis of 1972 treats sums of two basis units
 at dimension 16 (Theorem 8.1) and holds no such statement for every level. The recursion of N is `Tower.alignedPairCount_succ_cases` of gororoba-math. Related results are the recursion of the sign table in
 [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md), the degrees of the sign rows in [cd-sign-row-anf](../cd-sign-row-anf/README.md), and the bent sign table in gororoba-math `lean/GororobaMath/CayleyDickson/SignBent.lean`.
 
