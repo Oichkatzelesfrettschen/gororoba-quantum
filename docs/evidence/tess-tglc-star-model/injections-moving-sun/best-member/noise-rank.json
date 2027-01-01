@@ -1,0 +1,37 @@
+{
+ "fields": 4000,
+ "rows": [
+  {
+   "group": [
+    1,
+    1
+   ],
+   "passes_all_places": 42,
+   "passes": 43
+  },
+  {
+   "group": [
+    11,
+    5
+   ],
+   "passes_all_places": 39,
+   "passes": 46
+  },
+  {
+   "group": [
+    41,
+    5
+   ],
+   "passes_all_places": 39,
+   "passes": 63
+  },
+  {
+   "group": [
+    41,
+    11
+   ],
+   "passes_all_places": 0,
+   "passes": 69
+  }
+ ]
+}

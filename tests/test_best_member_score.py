@@ -78,3 +78,13 @@ def test_arms_with_different_bodies_are_refused() -> None:
     given["power"]["rows"][0]["member"] = 64
     with pytest.raises(ValueError, match="different bodies"):
         bs.score(given)
+
+
+def test_sweep_finds_a_loss_that_one_cut_hides() -> None:
+    def row(arm: str, member: int, p: float) -> dict[str, Any]:
+        return {"key": "a", "arm": arm, "flux": 1.0, "test": "members", "member": member, "p": p}
+
+    rows = [row("sun_at_rest", m, 0.002) for m in range(40)] + [row("sun_moving", m, 0.009) for m in range(40)]
+    limit, cut = bs.sweep(rows, "a", 1.0, 1.645)
+    if bs.pairs(rows, "a", 1.0, "members")["loss"] != 0 or cut != 0.002 or limit < 1:
+        raise AssertionError((limit, cut))

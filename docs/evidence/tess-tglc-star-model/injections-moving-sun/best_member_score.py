@@ -47,6 +47,18 @@ def pairs(rows: list[Row], key: str, flux: float, test: str, z: float = 1.645) -
     return loss(*(passes(rows, key, arm, flux, test) for arm in ARMS), z=z)
 
 
+def sweep(rows: list[Row], key: str, flux: float, z: float) -> list[float]:
+    """The largest upper limit of the loss over every cut of p from 0.001 to 0.05, and the cut. Not a prediction."""
+    arms = []
+    for arm in ARMS:
+        held = [r for r in rows if (r["key"], r["arm"], r["flux"], r["test"]) == (key, arm, flux, "members")]
+        arms.append(np.array([r["p"] for r in sorted(held, key=lambda r: r["member"])]))
+    every = np.concatenate(arms)
+    cuts = sorted({0.001, 0.05, *every[(every >= 0.001) & (every <= 0.05)].tolist()})
+    limit, cut = max((loss(*((p <= c).tolist() for p in arms), z=z)["high"], c) for c in cuts)
+    return [limit, cut]
+
+
 def second_look(rows: list[Row]) -> dict[str, Any]:
     """C1 to C3 of the second look, on its new bodies alone, with one-sided 97.5 percent limits."""
     key, flux = "73-1-4", 1.0
@@ -70,6 +82,7 @@ def second_look(rows: list[Row]) -> dict[str, Any]:
         "C2": [same["loss"] >= SHARE, same],
         "bodies that share a best member": shared,
         "C3": [0.45 <= found <= 0.71, found],
+        "largest limit over the cuts": sweep(rows, key, flux, 1.96),
     }
 
 
@@ -108,6 +121,7 @@ def score(stages: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "B2": {k: [v <= 3, v] for k, v in empty.items()},
         "B3": [len(flux) == len(keys) and max(flux.values()) <= 1.5, flux],
         "B4": [b4, {k: c["members"] for k, c in chips.items()}],
+        "largest limit over the cuts": {k: sweep(power["rows"], k, flux[k], 1.645) for k in chips},
         "B5": [b5, {k: c["same_state"] for k, c in chips.items()}],
         "B6": [not any(r["p"] <= ALPHA for r in stages["peaks"]["rows"]), [r["p"] for r in stages["peaks"]["rows"]]],
     }
