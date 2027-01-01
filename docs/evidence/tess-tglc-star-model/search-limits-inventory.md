@@ -10,6 +10,8 @@ Every built-in limit of the sector 19 camera 1 search stack sits in the table be
 - Three limits hide the most catalogued bodies: the straight-track model with 3-hour bins and a point kernel (L05, L08, L09; 9,545 bodies, 81 percent of the on-science sample, all of them also below the floor); the 30 au floor with its lattice cost (L01, L03, L18; all 11,764 outside bodies, and 2,219 of them through the floor alone); and the detection threshold with the background filters inside the grid (L13, L14, L17; 23 of 27 in-grid bodies unrecovered, 3 of them above the flux floor).
 - Physical limits are the faint-end detection flux (L17: the Han et al. 50 percent point at V 21.6 and the predicted-score floor of this record), the saturation level (L15), the 21 arcsec pixel, the 30-minute cadence (the S/N per frame in L08) and the 24.97-day span of one sector. Every other row is a design choice with a stated lift.
 
+Note of 2026-12-31: JPL has listed 2018 PO175 (V 22.0, 39.4 au, CCD 3) since 2026-12-22, after the answers counted here were read. It lies inside the trial grid and both the V2k30 and the V4 search of CCD 3 recovered it, so the in-grid count with it is 28 bodies, 5 recovered. The tables and the other counts of this record stay those of the retained answers; a new census would add every other body listed since and has not run.
+
 ## Evidence classes and sources
 
 Each statement carries one class. **Read** names a value copied from the cited line. **Computed** names arithmetic on code constants or a script output of this record. **Measured** names a value from a retained table or record. **Inference** names a conclusion that rests on an assumption stated beside it.
@@ -124,7 +126,7 @@ The straight track holds for about a quarter of the bodies between 1.5 and 3 au 
 
 ### Inside the grid (27 on-science bodies)
 
-- Recovered above R (4): 2003 VS2 (V 19.6), Chaos (20.8), 2010 WD81 (21.3), 470443 (21.3).
+- Recovered above R (4): 2003 VS2 (V 19.6), Chaos (20.8), 2010 WD81 (21.3), 470443 (21.3). With 2018 PO175 (22.0), listed by JPL after this census, 5 of 28.
 - Unrecovered with a predicted score of 7.0 or more (3): 2003 UP292 (V 21.9, predicted 7.9, scored 10.23 at the 33 au trial in stage 2), 2018 RW137 (21.5, 10.8; returns 57 percent of its flux, detection-budget.md) and 143991 (21.6, 9.7; noise and background, detection-budget.md). Of the 7 in-grid bodies at V 22 or brighter, 4 are recovered and these 3 are missed. Predicted scores sit on the stage 2 robust scale, and the 7.0 floor is stage 3's R3; WD81 scores 0.786 of its prediction in stage 3 (10.77 against 13.7), which turns these three predictions into about 6.2, 8.5 and 7.6 on that scale (computed), so 2003 UP292 falls under the floor there and the other two stay above it.
 - Unrecovered with a predicted score below 7.0 (20): V 22.3 to 23.9, predicted 1.3 to 5.5. The flux limit explains them.
 - A further 18 slow-table rows lie inside the grid but off the science pixels of their CCD (not searched there); 8 slow-table rows lie outside it (7 distinct bodies).

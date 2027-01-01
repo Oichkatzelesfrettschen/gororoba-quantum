@@ -57,6 +57,7 @@ sys.path[:0] = [str(ROOT / "gororoba_quantum"), str(HERE), str(HERE / "search-li
 from tess.known_body_gate import BRIGHT_V, Forced, controls_hold, judge, judge_set  # noqa: E402
 
 BODIES = HERE / "known-body-gate/bodies.tsv"
+ADDED = HERE / "known-body-gate/added-bodies.tsv"
 # The smallest after score of judge-set, as a ratio of the before score of the same body.
 AFTER_FLOOR = 0.1
 MARGINS = (240, 90)
@@ -85,6 +86,12 @@ def bodies_of(ccd: int) -> list[dict[str, str]]:
 def read_bodies() -> list[dict[str, str]]:
     with BODIES.open() as f:
         return list(csv.DictReader(f, delimiter="\t"))
+
+
+def added_elements() -> dict[str, dict[str, float]]:
+    """The elements of the bodies that the census of 2026-12-21 lacks."""
+    with ADDED.open() as f:
+        return {r["name"]: {k: float(r[k]) for k in ELEMENTS} for r in csv.DictReader(f, delimiter="\t")}
 
 
 def window_max(scores: np.ndarray) -> np.ndarray:
@@ -144,7 +151,7 @@ def score_cmd(
     ccd.set_ccd(number)
     ccd.MARGIN_COLUMNS, ccd.MARGIN_ROWS = MARGINS
     info = fs.field(workdir)
-    elements = {b["name"]: b for b in fs.census.load_bodies(number)}
+    elements = {b["name"]: b for b in fs.census.load_bodies(number)} | added_elements()
     kept: dict[str, np.ndarray] = {}
     for body in bodies_of(number):
         name = body["name"]
