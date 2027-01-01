@@ -1,0 +1,482 @@
+"""Read (2015 AB309) at the places its ZTF orbit had in 2010 to 2014, in public Pan-STARRS single exposures.
+
+  ab309_ps1_warps.py family WORK CLONES GEOM VECTORS   the orbits within 3 arcsec of the best ZTF track (family.tsv.gz)
+  ab309_ps1_warps.py plan WORK      the warps that hold the body, and the other nights that serve as their references
+  ab309_ps1_warps.py fetch WORK     those warps, with size and sha256
+  ab309_ps1_warps.py score WORK [--open]   control cells, planted bodies and, with --open, the home cell
+  ab309_ps1_warps.py report [--check]      the text of the retained tables
+
+WORK is a scratch directory. The record is PREDICTIONS-ab309-ps1-warps.md. A warp is one exposure resampled to 0.25
+arcsec on the sky cell that all exposures of a place share, so a reference from other nights needs no second resampling.
+Places are geocentric, which is off by at most 0.23 arcsec at 38 au.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import csv
+import gzip
+import hashlib
+import io
+import math
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import warnings
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from astropy.io import fits
+from astropy.wcs import WCS, FITSFixedWarning
+from scipy.ndimage import binary_dilation, map_coordinates
+from scipy.signal import fftconvolve
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
+import ab309_ztf_family as orbits  # noqa: E402
+
+import parallel  # noqa: E402
+
+OUT = HERE / "ab309-ps1-warps"
+ARCHIVE = "https://ps1images.stsci.edu"
+LISTING = f"{ARCHIVE}/cgi-bin/ps1filenames.py"
+HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api?"
+AGENT = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0"}
+SPAN = {"START_TIME": "'2009-05-01'", "STOP_TIME": "'2015-09-01'", "STEP_SIZE": "'1d'"}
+BEST = 15909
+REACH = 3.0
+JD0 = 2400000.5
+# Before this date the ZTF orbit and the catalogued orbit lie 30 to 83 arcsec apart; after it they agree within 5.
+SPLIT = 56700.0
+FILTERS = ("g", "r", "i")
+# r minus the filter's magnitude: g - r as the ZTF stack measured it, r - i of a neutral to red surface assumed
+COLOR = {"g": -0.42, "r": 0.0, "i": 0.20}
+REFERENCES = 4
+APART = 30.0
+STEP, CELLS = 30.0, 6
+HALF = 860
+SCALE = 0.25
+BLOCK, CLIP = 32, 5.0
+MAGNITUDES = (22.27, 22.8, 23.3)
+LIMIT_BYTES = 8 * 10**9
+
+Row = dict[str, str]
+
+
+def get(url: str, data: bytes | None = None, kind: str = "") -> bytes:
+    """One answer of a public service; a name the archive does not hold ends the run."""
+    reason = ""
+    for attempt in range(6):
+        head = {**AGENT, **({"Content-Type": kind} if kind else {})}
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=head), timeout=180) as answer:  # noqa: S310
+                return bytes(answer.read())
+        except urllib.error.HTTPError as error:
+            if error.code in (400, 404):
+                raise
+            reason = f"HTTP {error.code}"
+        except OSError as error:
+            reason = repr(error)
+        time.sleep(5 * (attempt + 1))
+    raise OSError(f"{url}: {reason}")
+
+
+def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
+    text = io.StringIO()
+    out = csv.DictWriter(text, list(rows[0]), delimiter="\t", lineterminator="\n")
+    out.writeheader()
+    out.writerows(rows)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text.getvalue())
+
+
+def read_rows(path: Path) -> list[Row]:
+    with path.open() as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def family_stage(clones: Path, geom: Path, vectors: Path) -> None:
+    """Orbits of the ZTF clone set whose whole track stays within REACH of the best one, as states at the epoch."""
+    z, g = np.load(clones)["z"], np.load(geom)
+    planets = orbits.Planets(lambda name: vectors / name / "data")
+    times = g["t"][np.linspace(0, len(g["t"]) - 1, 24).astype(int)]
+    states = g["state0"] + z @ g["J"]
+    track = np.concatenate([planets.places_of(s, orbits.EPOCH, times) for s in np.array_split(states, 32)])
+    far = np.linalg.norm(track - track[BEST], axis=-1).max(1) * orbits.ARCSEC_PER_RADIAN
+    keep = np.nonzero(far <= REACH)[0]
+    order = [BEST, *(int(k) for k in keep if k != BEST)]
+    lines = ["clone\tx\ty\tz\tvx\tvy\tvz"]
+    lines += ["\t".join([str(k), *(repr(float(v)) for v in states[k])]) for k in order]
+    lines.append("\t".join(["nominal", *(repr(float(v)) for v in g["state0"])]))
+    OUT.mkdir(exist_ok=True)
+    with gzip.GzipFile(OUT / "family.tsv.gz", "wb", mtime=0) as f:
+        f.write(("\n".join(lines) + "\n").encode())
+    print("orbits", len(order))
+
+
+def family() -> tuple[np.ndarray, np.ndarray]:
+    """States of the family, the best orbit first, and the state of the catalogued orbit."""
+    with gzip.open(OUT / "family.tsv.gz", "rt") as f:
+        rows = [line.split("\t") for line in f.read().splitlines()[1:]]
+    return np.array([r[1:] for r in rows[:-1]], float), np.array(rows[-1][1:], float)
+
+
+def planets_of(work: Path) -> orbits.Planets:
+    def path(name: str) -> Path:
+        place = work / "vectors" / name
+        if not place.exists():
+            place.parent.mkdir(parents=True, exist_ok=True)
+            query = {**orbits.vector_query(name.removeprefix("vec-")), **SPAN}
+            place.write_bytes(get(HORIZONS + urllib.parse.urlencode(query)))
+        return place
+
+    return orbits.Planets(path)
+
+
+def listing(sky: np.ndarray) -> list[Row]:
+    """Every warp of the three filters whose sky cell holds one of the places."""
+    rows: list[Row] = []
+    mark = "warp-places"
+    for part in np.array_split(sky, math.ceil(len(sky) / 100)):
+        fields = {"filters": "".join(FILTERS), "type": "warp"}
+        body = "".join(
+            f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields.items()
+        )
+        body += f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="places.txt"\r\n'
+        body += "Content-Type: text/plain\r\n\r\n" + "".join(f"{a:.6f} {d:.6f}\n" for a, d in part)
+        text = get(LISTING, f"{body}\r\n--{mark}--\r\n".encode(), f"multipart/form-data; boundary={mark}").decode()
+        rows += csv.DictReader(io.StringIO(text), delimiter=" ")
+    return rows
+
+
+def spread_out(times: np.ndarray, own: float) -> list[int]:
+    """Up to REFERENCES exposures of different nights, each APART days or more from the exposure itself."""
+    nights: dict[int, int] = {}
+    for k in np.argsort(times):
+        if abs(times[k] - own) >= APART:
+            nights.setdefault(int(times[k]), int(k))
+    held = list(nights.values())
+    if len(held) <= REFERENCES:
+        return held
+    return [held[round(i)] for i in np.linspace(0, len(held) - 1, REFERENCES)]
+
+
+def plan_stage(work: Path) -> None:
+    states, _ = family()
+    planets = planets_of(work)
+    grid = np.arange(JD0 + 55000, JD0 + 57035, 2.0)
+    sky = orbits.radec_of(planets.places_of(states[:1], orbits.EPOCH, grid)[0])
+    cells: dict[tuple[str, str, str], dict[str, float]] = defaultdict(dict)
+    near: dict[str, tuple[str, str, str]] = {}
+    for r in listing(sky):
+        key = r["projcell"], r["subcell"], r["filter"]
+        cells[key][r["filename"]] = float(r["mjd"])
+        k = int(np.argmin(np.abs(sky - [float(r["ra"]), float(r["dec"])]).sum(1)))
+        if abs(float(r["mjd"]) + JD0 - grid[k]) <= 1.01:
+            near[r["filename"]] = key
+    rows = []
+    for name in sorted(near, key=lambda n: (cells[near[n]][n], n)):
+        held = cells[near[name]]
+        names = sorted(held)
+        others = [names[k] for k in spread_out(np.array([held[n] for n in names]), held[name])]
+        rows.append({"filter": near[name][2], "mjd": held[name], "warp": name, "references": ",".join(others)})
+    write_rows(OUT / "plan.tsv", rows)
+    files = {r["warp"] for r in rows} | {n for r in rows for n in str(r["references"]).split(",") if n}
+    print("exposures", len(rows), "files", len(files))
+
+
+def local(work: Path, name: str) -> Path:
+    short = name.rsplit("/", 1)[-1]
+    if not short.startswith("rings.v3.skycell.") or not short.endswith(".fits"):
+        raise ValueError(f"unexpected archive name {name}")
+    return work / "warps" / short
+
+
+def fetch_stage(work: Path) -> None:
+    plan = read_rows(OUT / "plan.tsv")
+    files = sorted({r["warp"] for r in plan} | {n for r in plan for n in r["references"].split(",") if n})
+    (work / "warps").mkdir(parents=True, exist_ok=True)
+    spent = sum(p.stat().st_size for p in (work / "warps").glob("*.fits"))
+
+    def one(name: str) -> dict[str, Any]:
+        nonlocal spent
+        path = local(work, name)
+        if not path.exists():
+            if spent > LIMIT_BYTES:
+                raise RuntimeError("the byte limit of the record is reached")
+            body = get(ARCHIVE + name)
+            spent += len(body)
+            path.with_suffix(".part").write_bytes(body)
+            path.with_suffix(".part").rename(path)
+        body = path.read_bytes()
+        return {"warp": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        rows = list(pool.map(one, files))
+    write_rows(OUT / "manifest.tsv", rows)
+    print("files", len(rows), "bytes", sum(r["bytes"] for r in rows))
+
+
+def cut(path: Path, sky: np.ndarray, corner: tuple[int, int] | None = None) -> tuple[np.ndarray, Any, tuple[int, int]]:
+    """The square of 2 HALF pixels about a place, in flux at zero point 25, NaN outside the exposure."""
+    with warnings.catch_warnings(), fits.open(path) as hdus:
+        warnings.simplefilter("ignore", FITSFixedWarning)
+        hdu = next(h for h in hdus if h.header.get("NAXIS") == 2)
+        header = hdu.header
+        wcs = WCS(header)
+        if corner is None:
+            x, y = wcs.all_world2pix(sky[0], sky[1], 0)
+            corner = round(float(x)) - HALF, round(float(y)) - HALF
+        data = np.full((2 * HALF, 2 * HALF), np.nan)
+        x0, y0 = corner
+        ny, nx = hdu.data.shape
+        a, b, c, d = max(x0, 0), min(x0 + 2 * HALF, nx), max(y0, 0), min(y0 + 2 * HALF, ny)
+        if a < b and c < d:
+            data[c - y0 : d - y0, a - x0 : b - x0] = hdu.data[c:d, a:b]
+    zero = float(header["FPA.ZP"]) + 2.5 * math.log10(float(header["EXPTIME"]))
+    return data * 10 ** (0.4 * (25.0 - zero)), (wcs, header), corner
+
+
+def star(width: float, x: float = 0.0, y: float = 0.0) -> np.ndarray:
+    """A round Gaussian star of this width at half maximum, in pixels, with unit sum."""
+    gy, gx = np.mgrid[-10:11, -10:11]
+    out = np.exp(-((gx - x) ** 2 + (gy - y) ** 2) * 4 * math.log(2) / width**2)
+    return np.asarray(out / out.sum())
+
+
+def noise(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Median and robust scatter of blocks of BLOCK pixels, spread back to the pixels; infinite where few are finite."""
+    n = 2 * HALF // BLOCK * BLOCK
+    blocks = (
+        data[:n, :n].reshape(n // BLOCK, BLOCK, n // BLOCK, BLOCK).swapaxes(1, 2).reshape(n // BLOCK, n // BLOCK, -1)
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        middle = np.nanmedian(blocks, 2)
+        scatter = 1.4826 * np.nanmedian(np.abs(blocks - middle[..., None]), 2)
+    scatter[~np.isfinite(scatter) | (scatter <= 0) | (np.isfinite(blocks).mean(2) < 0.5)] = np.inf
+    k = np.minimum(np.arange(2 * HALF) // BLOCK, n // BLOCK - 1)
+    return np.nan_to_num(middle)[np.ix_(k, k)], scatter[np.ix_(k, k)]
+
+
+def exposure(task: tuple[Path, Row, np.ndarray, list[tuple[np.ndarray, float]]]) -> tuple[Any, ...] | None:
+    """Numerator and weight of the matched filter for r = 22.5 in one exposure less the median of its references, its
+    transformation and corner. Pixels where the reference shows a star are out."""
+    work, row, sky, planted = task
+    data, (wcs, header), corner = cut(local(work, row["warp"]), sky)
+    if not np.isfinite(data).any():
+        return None
+    width = float(header["CHIP.SEEING"])
+    for place, magnitude in planted:
+        x, y = (float(v) for v in wcs.all_world2pix(place[0], place[1], 0))
+        x, y = x - corner[0], y - corner[1]
+        i, j = round(y), round(x)
+        if 12 <= i < 2 * HALF - 12 and 12 <= j < 2 * HALF - 12:
+            flux = 10 ** (0.4 * (25.0 - magnitude + COLOR[row["filter"]]))
+            data[i - 10 : i + 11, j - 10 : j + 11] += flux * star(width, x - j, y - i)
+    others = []
+    for name in row["references"].split(","):
+        if name:
+            other, _, _ = cut(local(work, name), sky, corner)
+            others.append(other - noise(other)[0])
+    if len(others) < 2:
+        return None
+    stack = np.stack(others)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        still = np.where(np.isfinite(stack).sum(0) >= 2, np.nanmedian(stack, 0), np.nan)
+    level, scatter = noise(still)
+    starry = binary_dilation(
+        np.nan_to_num(still - level) > 6 * np.where(np.isfinite(scatter), scatter, np.inf), iterations=4
+    )
+    left = data - noise(data)[0] - still
+    middle, scatter = noise(left)
+    left = left - middle
+    good = np.isfinite(left) & np.isfinite(scatter) & ~starry & (np.abs(np.nan_to_num(left)) <= CLIP * scatter)
+    inverse = np.where(good, 1.0 / scatter**2, 0.0)
+    matched = star(width)
+    scale = 10 ** (0.4 * (2.5 + COLOR[row["filter"]]))
+    top = fftconvolve(np.where(good, left, 0.0) * inverse, matched, mode="same") * scale
+    weight = np.clip(fftconvolve(inverse, matched**2, mode="same"), 0.0, None) * scale**2
+    full = scale**2 * (matched**2).sum() / np.median(scatter[np.isfinite(scatter)]) ** 2
+    bare = weight < 0.3 * full
+    top[bare] = weight[bare] = 0.0
+    s = top[~bare] / np.sqrt(weight[~bare])
+    if s.size < 1000:
+        return None
+    low, high = np.quantile(s[:: max(1, s.size // 200000)], [0.05, 0.95])
+    wide = max((high - low) / 3.2897, 1.0) ** 2
+    return (top / wide).astype(np.float32), (weight / wide).astype(np.float32), wcs, corner, math.sqrt(wide)
+
+
+def cells() -> list[tuple[float, float]]:
+    """Control offsets in arcsec; the ring next to the home cell is left out, since the family spreads over a step."""
+    ticks = range(-CELLS, CELLS + 1)
+    return [(STEP * i, STEP * j) for j in ticks for i in ticks if max(abs(i), abs(j)) >= 2]
+
+
+def moved(sky: np.ndarray, offset: tuple[float, float]) -> np.ndarray:
+    """Places moved by arcsec east and north."""
+    out = np.array(sky, float)
+    out[..., 1] += offset[1] / 3600
+    out[..., 0] += offset[0] / 3600 / np.cos(np.radians(out[..., 1]))
+    return out
+
+
+def sampled(maps: tuple[Any, ...], sky: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Numerator and weight at sky places (..., 2)."""
+    top, weight, wcs, corner, _ = maps
+    flat = sky.reshape(-1, 2)
+    x, y = wcs.wcs_world2pix(flat[:, 0], flat[:, 1], 0)
+    where = [y - corner[1], x - corner[0]]
+    a = map_coordinates(top, where, order=1, cval=0.0)
+    b = map_coordinates(weight, where, order=1, cval=0.0)
+    return a.reshape(sky.shape[:-1]), b.reshape(sky.shape[:-1])
+
+
+def cell_sums(maps: list[Any], tracks: np.ndarray, offsets: list[tuple[float, float]]) -> tuple[np.ndarray, np.ndarray]:
+    """Sums of numerator and weight over exposures, (offset, orbit); tracks is (orbit, exposure, 2)."""
+    a, b = np.zeros((2, len(offsets), len(tracks)))
+    for k, one in enumerate(maps):
+        if one is not None:
+            places = np.stack([moved(tracks[:, k], o) for o in offsets])
+            top, weight = sampled(one, places)
+            a, b = a + top, b + weight
+    return a, b
+
+
+def scores(a: np.ndarray, b: np.ndarray, floor: float) -> np.ndarray:
+    return np.where(b > floor, a / np.sqrt(np.maximum(b, 1e-30)), -np.inf)
+
+
+def score_stage(work: Path, unblind: bool) -> None:
+    states, nominal = family()
+    plan = read_rows(OUT / "plan.tsv")
+    planets = planets_of(work)
+    jd = np.array([float(r["mjd"]) for r in plan]) + JD0
+    tracks = orbits.radec_of(planets.places_of(np.concatenate([states, nominal[None]]), orbits.EPOCH, jd))
+    listed, tracks = tracks[-1:], tracks[:-1]
+    offsets = cells()
+    eras = {"early": [k for k, r in enumerate(plan) if float(r["mjd"]) < SPLIT]}
+    eras["late"] = [k for k in range(len(plan)) if k not in eras["early"]]
+    plain = parallel.ordered_map(exposure, [(work, r, tracks[0, k], []) for k, r in enumerate(plan)], min_items=2)
+    rows, floors = [], {}
+    used = [
+        {"filter": r["filter"], "mjd": r["mjd"], "used": int(m is not None)} for r, m in zip(plan, plain, strict=True)
+    ]
+    for row, m in zip(used, plain, strict=True):
+        row["spread"] = "-" if m is None else f"{m[4]:.3f}"
+    write_rows(OUT / "exposures.tsv", used)
+    for era, held in eras.items():
+        a, b = cell_sums([plain[k] for k in held], tracks[:, held], offsets)
+        floors[era] = 0.25 * float(np.median(b))
+        s = scores(a, b, floors[era])
+        rows += [
+            {"era": era, "east": o[0], "north": o[1], "largest_S": f"{s[i].max():.3f}", "weight": f"{b[i].max():.3f}"}
+            for i, o in enumerate(offsets)
+        ]
+    write_rows(OUT / "cells.tsv", rows)
+    bodies = []
+    # the orbit that is planted is left out of the search, so a gap between the orbits counts against recovery
+    chosen = [offsets[k] for k in range(0, len(offsets), 2)]
+    who = np.linspace(1, len(tracks) - 1, len(chosen)).astype(int)
+    for magnitude in MAGNITUDES:
+        tasks = [
+            (work, r, tracks[0, k], [(moved(tracks[w, k], o), magnitude) for w, o in zip(who, chosen, strict=True)])
+            for k, r in enumerate(plan)
+        ]
+        full = parallel.ordered_map(exposure, tasks, min_items=2)
+        for era, held in eras.items():
+            a, b = cell_sums([full[k] for k in held], tracks[:, held], chosen)
+            s = scores(a, b, floors[era])
+            for i, w in enumerate(who):
+                rest = np.delete(s[i], w)
+                bodies.append({"era": era, "r": magnitude, "orbit": int(w), "largest_S": f"{rest.max():.3f}"})
+    write_rows(OUT / "bodies.tsv", bodies)
+    if unblind:
+        home = []
+        for name, set_of in (("ZTF orbit", tracks), ("catalogued orbit", listed)):
+            for era, held in eras.items():
+                parts = {"all": held, **{f: [k for k in held if plan[k]["filter"] == f] for f in FILTERS}}
+                middle = np.median([float(plan[k]["mjd"]) for k in held])
+                parts["first half"] = [k for k in held if float(plan[k]["mjd"]) <= middle]
+                parts["second half"] = [k for k in held if float(plan[k]["mjd"]) > middle]
+                pick = None
+                for part, some in parts.items():
+                    a, b = cell_sums([plain[k] for k in some], set_of[:, some], [(0.0, 0.0)])
+                    s = scores(a, b, 0.0)[0]
+                    # the parts are read on the orbit that the whole era picks
+                    pick = int(np.argmax(s)) if pick is None else pick
+                    flux = a[0, pick] / b[0, pick] if b[0, pick] > 0 else math.nan
+                    light = f"{22.5 - 2.5 * math.log10(flux):.2f}" if flux > 0 else "-"
+                    home.append(
+                        {"track": name, "era": era, "part": part, "orbit": pick, "S": f"{s[pick]:.3f}", "r": light}
+                    )
+        write_rows(OUT / "home.tsv", home)
+    print(report_text())
+
+
+def report_text() -> str:
+    used = read_rows(OUT / "exposures.tsv")
+    lines = []
+    cell, body = read_rows(OUT / "cells.tsv"), read_rows(OUT / "bodies.tsv")
+    for era in ("early", "late"):
+        some = [r for r in used if (float(r["mjd"]) < SPLIT) == (era == "early")]
+        held = [r for r in some if r["used"] == "1"]
+        nights = len({int(float(r["mjd"])) for r in held})
+        null = np.array([float(r["largest_S"]) for r in cell if r["era"] == era])
+        null = null[np.isfinite(null)]
+        lines.append(f"{era}: {len(held)} of {len(some)} exposures used, {nights} nights; {len(null)} control cells, ")
+        lines[-1] += f"median {np.median(null):.2f}, largest {null.max():.3f}"
+        for m in MAGNITUDES:
+            s = np.array([float(r["largest_S"]) for r in body if r["era"] == era and float(r["r"]) == m])
+            lines.append(
+                f"  r {m}: {(s > null.max()).sum()} of {len(s)} planted bodies above, median S {np.median(s):.2f}"
+            )
+    if (OUT / "home.tsv").exists():
+        for r in read_rows(OUT / "home.tsv"):
+            lines.append(f"{r['track']}, {r['era']}, {r['part']}: S {r['S']}, r {r['r']}, orbit {r['orbit']}")
+    else:
+        lines.append("home cell withheld")
+    return "\n".join(lines) + "\n"
+
+
+def report_stage(check: bool) -> int:
+    text, path = report_text(), OUT / "report.txt"
+    if check:
+        same = path.read_text() == text
+        print("the retained text" if same else "the text differs")
+        return 0 if same else 1
+    path.write_text(text)
+    print(text, end="")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    sub = parser.add_subparsers(dest="stage", required=True)
+    for name in ("family", "plan", "fetch", "score"):
+        sub.add_parser(name).add_argument("work", type=Path)
+    for name in ("clones", "geom", "vectors"):
+        sub.choices["family"].add_argument(name, type=Path)
+    sub.choices["score"].add_argument("--open", action="store_true")
+    sub.add_parser("report").add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    if args.stage == "report":
+        return report_stage(args.check)
+    if args.stage == "family":
+        family_stage(args.clones, args.geom, args.vectors)
+    elif args.stage == "score":
+        score_stage(args.work, args.open)
+    else:
+        {"plan": plan_stage, "fetch": fetch_stage}[args.stage](args.work)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

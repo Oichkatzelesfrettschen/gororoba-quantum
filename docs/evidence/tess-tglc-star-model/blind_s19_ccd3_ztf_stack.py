@@ -1,7 +1,8 @@
 """Stack ZTF difference images along the ground track of a TESS sector 19 peak on CCD 3 or CCD 4.
 
 Usage: blind_s19_ccd3_ztf_stack.py STAGE FIELD WORK BINNED [options], with FIELD target (the CCD 3 core 5,7
-peak), xv50 (2007 XV50, the control) or ccd4 (the CCD 4 core 0,7 peak), WORK a scratch directory and BINNED the binned
+peak), xv50 (2007 XV50, the control), ccd4 (the CCD 4 core 0,7 peak), far and far7 (two tracks of the CCD 4 core 6,7
+peak) or cam3 (the camera 3 CCD 2 core 0,7 peak), WORK a scratch directory and BINNED the binned
 field of that CCD (wcs.txt and time.npy). Stages:
 
 frames   the metadata of the images that hold the reference orbit, forward and reversed; writes FIELD-frames.csv
@@ -66,6 +67,7 @@ SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json#0"
 SEED_CCD4 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#0"
 SEED_FAR = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#7"
 SEED_FAR7 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#9"
+SEED_CAM3 = "qrng:docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json#9"
 MAGNITUDES = (21.0, 21.4, 21.8, 22.2)
 BODIES = 64
 IRSA = "https://irsa.ipac.caltech.edu/ibe/"
@@ -78,13 +80,16 @@ FIELDS = {
     "ccd4": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (0, 7)),
     "far": ((1629.0, 1859.0), 77.812, (2.220953e-03, -1.269116e-03), (6, 7)),
     "far7": ((1629.0, 1859.0), 85.594, (0.0, -6.980137e-04), (6, 7)),
+    "cam3": ((213.0, 1966.0), 77.812, (-3.172789e-04, 6.345577e-04), (0, 7)),
 }
 # Trial distances of a family (least, largest, step) and the distance of its reference path, au
-DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0), "far7": (45.0, 130.0, 0.4, 85.0)}
-BLIND = ("target", "ccd4", "far", "far7")
+DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0), "far7": (45.0, 130.0, 0.4, 85.0), "cam3": (45.0, 130.0, 0.4, 78.0)}
+BLIND = ("target", "ccd4", "far", "far7", "cam3")
 # Fields whose nights are weighted by the spread of S they show: 166 images of one night
 # read a spread of 5.4 where the model says 1 (hypothesis: the noise of the reference image they share does not fall)
-MEASURED = ("far", "far7")
+MEASURED = ("far", "far7", "cam3")
+# Two tracks of one peak, which share their bars
+PAIRED = ("far", "far7")
 
 
 def get(url, timeout=300):
@@ -448,7 +453,7 @@ def cells():
 def bodies_for(geo, magnitude):
     """64 random orbits of the family, one in each of 64 null cells: cell, offset at T0, rate offset, state."""
     index = MAGNITUDES.index(magnitude)
-    seed = {"ccd4": SEED_CCD4, "far": SEED_FAR, "far7": SEED_FAR7}.get(geo.field, SEED)
+    seed = {"ccd4": SEED_CCD4, "far": SEED_FAR, "far7": SEED_FAR7, "cam3": SEED_CAM3}.get(geo.field, SEED)
     rng = np.random.default_rng([qrng_seeds.resolve(seed, ROOT)[0], index])
     chosen = rng.permutation([k for k, c in enumerate(cells()) if c != (0.0, 0.0)])[:BODIES]
     out = []
@@ -790,10 +795,10 @@ def verdict_stage(geo, args):
         print("reversed cells not run")
         bar_turned = None
     limit = 1e-3
-    if geo.field in MEASURED:
+    if geo.field in PAIRED:
         # two tracks of one peak: the larger bar of both, and half the tail probability
-        limit /= len(MEASURED)
-        for other in set(MEASURED) - {geo.field}:
+        limit /= len(PAIRED)
+        for other in set(PAIRED) - {geo.field}:
             cells = read_cells(geo.work / f"{other}-cells.tsv")
             bar = max(bar, *(v[0] for c, v in cells.items() if c != (0.0, 0.0)))
             turned = read_cells(geo.work / f"{other}-reversed-cells.tsv").values()

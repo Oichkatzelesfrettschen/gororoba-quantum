@@ -1,0 +1,40 @@
+# Predictions: (2015 AB309) in Pan-STARRS exposures of 2009 to 2015
+
+Written 2027-01-01T17:00:40Z, before any pixel at a place of the body was fetched. Seen before: the lists of exposures, and one exposure of
+the same sky cells, opened for its header alone. Code: [ab309_ps1_warps.py](ab309_ps1_warps.py).
+
+## Question
+
+A ZTF stack of 2018 and 2019 shows a source of r 22.27 on one family of orbits of the lost body (2015 AB309)
+([result](ab309-ztf-region-results.md)). Its published places cover January 2015 to February 2016 and do not separate that
+family from the catalogued orbit. Carried back, the two part: they lie 83 arcsec apart in August 2010, 57 in November 2011, 30 in January
+2013 and under 5 from late 2014. Exposures before 2014 therefore ask whether the ZTF source and the published body are one.
+
+## Data
+
+Public single exposures (warps) of the PS1 3pi survey, data release 2, filters g, r and i, no login. The orbit that ZTF scores highest meets 77
+exposures on 34 nights, 56 of them before 2014 (MJD under 56,700, "early") and 21 after ("late"). None falls on a night of the published
+places. Each exposure loses the median of two to four exposures of the same sky cell from other nights, at least 30 days away. 161 files in all; the fetch
+stops at 8 GB.
+
+## Statistic
+
+S is the sum of matched-filter numerators over the root of the summed weights, over the exposures of an era, and a cell's value is the
+largest S over the family: the 3,516 orbits whose ZTF tracks stay within 3 arcsec of the best one. g - r is 0.42, as the ZTF stack measured
+it, and r - i 0.20, assumed. An exposure whose own map of S spreads wider than 1 loses that factor.
+
+- **Null.** The same family moved by multiples of 30 arcsec east and north, up to 180, without the 3 by 3 block about the home cell: 160 cells.
+- **Power.** 80 planted bodies at each of r 22.27, 22.8 and 23.3, one in every second control cell, each on an orbit of the family that the search then leaves out.
+- **Order.** Nulls and planted bodies are written and committed with the home cell withheld; it is opened once.
+
+## Predictions
+
+| Id | Prediction | What counts against it |
+|---|---|---|
+| PW-1 (power) | at least 72 of 80 planted bodies of r 22.27 exceed the largest early control cell | fewer: the early read then decides nothing |
+| PW-2 (the body, early) | the home cell reads S of 8 to 20, above every control cell, with both halves in time at 2.5 or more | at or below the largest control cell while PW-1 holds: the ZTF source is then not the published body, and the identification is withdrawn |
+| PW-3 (the catalogued orbit, early) | S under 4 on its one track | a higher value |
+| PW-4 (late) | the home cell exceeds every late control cell, since both orbits meet there | at or below it |
+| PW-5 (brightness, early) | r 22.27 within 0.4 | outside |
+
+A hit would not test the TESS peak of sector 19 on its own: the ZTF family was conditioned on that peak.
