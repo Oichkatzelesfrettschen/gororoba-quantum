@@ -36,3 +36,10 @@ The reader confirmed the induction of the substitutions, the two orbits, the 155
 ## Readers without a report
 
 Mistral 5 Flash (vibe) ended without a finished answer, and Andorra Code reached its limit of 30 minutes. Neither counts as a reading.
+
+## Last local reader and checks
+
+The Advisor read the reports of both readers with their dispositions and asked for the citation of the Lean theorem before the hosted round; the depth-law record
+now names it. On the head that goes to the hosted round these pass on a Linux x86-64 workstation: the six gates of the two records, the `lint` and `types` lanes of `ci/pr_checks.sh`, the seed checks and
+the spelling check. Hosted checks: not run. GitHub starts no job for the account since 2026-12-31 (billing lock), and the owner admits a merge on the hosted
+Codex round until it is cleared.

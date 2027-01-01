@@ -14,6 +14,9 @@ A bracketing is a binary tree with the factors at its leaves. Call a tuple of n-
 phi' = phi(p, q), or phi(q, p) if gamma = 1, plus beta (1 + gamma) for a low part q != 0. Distinct nonzero indices anticommute, so phi(q, p) = phi(p, q) + 1, and the change is beta + gamma + beta gamma. At a node, beta and gamma are the sums of the b_i over its left and right leaves. Low parts do not change, so the tuple stays generic. Sum over the nodes of the tree. The linear parts count
 b_i once for every ancestor of leaf i, which is its depth. The products beta gamma at a node collect the pairs b_i b_j that the node separates, and every pair is separated at exactly one node, so they add to e_2(b). ∎
 
+gororoba-math proves the theorem in Lean, for bracketings with repeated factors too: `Tower.bracketSign_cons` in `lean/GororobaMath/CayleyDickson/BracketingDepth.lean`, sha256 `7f68ddfaebcdf36e5afab106f050be6c45cb397f9986924098cccad75e8b8482` at commit `5d0d1cf76`.
+There e_2(b) is the parity of `w.choose 2`, with w the number of leaves whose new bit is 1, and `Tower.bracketSign_xor_cons` is the relative sign of two bracketings of the same factors.
+
 e_2 depends neither on the bracketing nor on the order of the factors, so it cancels between two products of the same factors:
 
 - **The sign between two bracketings changes linearly** in the new bits, on tuples generic for both, with coefficient depth(i) - depth'(i) mod 2 at factor i. For (x y) z against x (y z) the depths are (2, 2, 1) and (1, 2, 2): the associator sign flips
@@ -83,7 +86,8 @@ predicted with them and is false. The common limit at six factors and the values
 ## The Jordan triple defect at every level
 
 Let {x, y, z} = ((x y*) z + (z y*) x) / 2. The defect is {a, b, {x, y, z}} - {{a, b, x}, y, z} + {x, {b, a, y}, z} - {x, y, {a, b, z}}, which vanishes on a Jordan triple system. gororoba-math proves in Lean that it vanishes on A_n
-exactly for n <= 3 (`Tower.jordanTripleOn_univ_iff`, `lean/GororobaMath/CayleyDickson/JordanTripleIdentity.lean` at commit `950cb12f2`).
+exactly for n <= 3 (`Tower.jordanTripleOn_univ_iff`, `lean/GororobaMath/CayleyDickson/JordanTripleIdentity.lean`, sha256 `7df1eff9a5b525c3b2a77b549321378daabfcd5f66c89c27d1f1148034d57289` at commit `5d0d1cf76`), and over any commutative ring
+with the identity as star exactly when n <= 3 or 4 = 0 (`Tower.jordanTripleOn_univ_iff_or`).
 
 On basis elements with indices x, y, z that are linearly independent over F_2, (x y*) z and (z y*) x equal -(x y) z and -x (y z): y* = -y, and moving z past y and then y z past x changes the sign twice. So **{x, y, z} is nonzero exactly when the triple associates.** The defect is an integer
 multiple of one basis element, a sum of 16 signs divided by 4.
@@ -132,7 +136,7 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 ## Open
 
 - The limits of the 135 frozen pairs of eight factors that do not collapse, and the reason why the 32 such pairs of seven factors have one limit. At k = 8 the denominator bound alone is just below 2^92, so the exact comparison needs a fourth prime.
-- A Lean proof of the depth law.
+- A Lean proof of the law for several doublings at once. The present theorem gives one doubling, and `Tower.Generic.cons` carries its hypothesis to the next level.
 
 ## Replay
 
