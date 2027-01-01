@@ -117,10 +117,19 @@ SEEDING_CALLS = frozenset(
 )
 # Every seed position names one of these, so a file without any holds no seed literal and skips the parse.
 MAP_CALLS = frozenset({"map", "ordered_map"})
-SEED_TOKEN = re.compile("seed|random|default_rng|PCG64|MT19937|Philox|SFC64", re.IGNORECASE)
+SEED_TOKENS = ("seed", "random", "default_rng", "pcg64", "mt19937", "philox", "sfc64")
 # The pull-request tests split the tree into this many shards by crc32 of each path, so a shard keeps
 # its files across additions and deletions and each test stays inside the per-test budget.
 SHARDS = 8
+
+# Every node type that a rule over tree_nodes tests for. A rule that reads another type adds it here.
+RULE_NODES = frozenset(
+    {
+        *(ast.Name, ast.arg, ast.alias, ast.Call, ast.Dict, ast.Lambda, ast.NamedExpr, ast.Assign, ast.AnnAssign),
+        *(ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.For, ast.AsyncFor, ast.comprehension),
+        *(ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.MatchMapping, ast.Global, ast.Nonlocal),
+    }
+)
 
 Key = tuple[str, str, int]
 CONSTANT_ROW_FIELDS = frozenset({"path", "name", "constant", "start", "stop", "count"})
@@ -141,6 +150,12 @@ def seed_name(name: str) -> bool:
 def seeds_name(name: str) -> bool:
     lower = name.lower()
     return lower == "seeds" or lower.endswith("_seeds")
+
+
+def may_seed(text: str) -> bool:
+    """Whether the text names any seed position. False spares the file its parse."""
+    folded = text.casefold()
+    return any(token in folded for token in SEED_TOKENS)
 
 
 def integer(node: ast.AST | None) -> int | None:
@@ -179,11 +194,24 @@ def seed_functions(tree: ast.AST) -> dict[str, str]:
     }
 
 
+@functools.lru_cache(maxsize=1)
+def tree_nodes(tree: ast.AST) -> tuple[ast.AST, ...]:
+    """The nodes of ast.walk that the rules test, less the names a module only reads. Kept for one file, because every
+    rule goes over them."""
+    return tuple(
+        node
+        for node in ast.walk(tree)
+        if type(node) in RULE_NODES and not (type(node) is ast.Name and type(node.ctx) is ast.Load)
+    )
+
+
+@functools.lru_cache(maxsize=1)
 def binding_counts(tree: ast.AST) -> Counter[str]:
     """How often each name is bound anywhere in the module: assignment and augmented-assignment targets, walrus
-    and loop targets, parameters, imports and definitions. A constant rebound in any scope has no single value."""
+    and loop targets, parameters, imports and definitions. A constant rebound in any scope has no single value.
+    Callers treat the cached result as read-only."""
     counts: Counter[str] = Counter()
-    for node in ast.walk(tree):
+    for node in tree_nodes(tree):
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store | ast.Del):
             counts[node.id] += 1
         elif isinstance(node, ast.arg):
@@ -206,7 +234,7 @@ def binding_counts(tree: ast.AST) -> Counter[str]:
 def literal_bindings(tree: ast.AST) -> Iterator[str]:
     """Each name an integer literal binds: an assignment target, an unpacked element of a literal tuple or list,
     or a walrus target."""
-    for node in ast.walk(tree):
+    for node in tree_nodes(tree):
         if isinstance(node, ast.NamedExpr) and integer(node.value) is not None:
             yield node.target.id
         if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
@@ -268,8 +296,10 @@ def refuse_rebound_bound(node: ast.AST | None, rebound: frozenset[str]) -> None:
         )
 
 
+@functools.lru_cache(maxsize=1)
 def module_integers(tree: ast.AST) -> dict[str, int]:
-    """Module-level names bound to an integer literal by their only binding in the whole module."""
+    """Module-level names bound to an integer literal by their only binding in the whole module. Callers treat the
+    cached result as read-only."""
     counts = binding_counts(tree)
     constants: dict[str, int] = {}
     for node in getattr(tree, "body", []):
@@ -328,7 +358,7 @@ def literals(tree: ast.AST) -> Iterator[tuple[str, int]]:
     counts = binding_counts(tree)
     # A function name that a parameter, assignment or import also binds may name another callable at a map site.
     seeded = {name: parameter for name, parameter in seed_functions(tree).items() if counts[name] == 1}
-    for node in ast.walk(tree):
+    for node in tree_nodes(tree):
         if isinstance(node, ast.Call) and call_name(node) in MAP_CALLS and len(node.args) >= 2:
             # map(f, range(...)) hands each value to the seed-named first parameter of f, a bare name of a
             # top-level function of this module; an attribute such as other.f names another callable.
@@ -404,7 +434,7 @@ def derived_lists(tree: ast.AST) -> list[tuple[str, str, int, int | None]]:
     where CONSTANT is a module integer. The bound is n as a literal or a module integer, or None where n is read at run
     time and the length of the list stands in the records alone."""
     found: list[tuple[str, str, ast.expr]] = []
-    for node in ast.walk(tree):
+    for node in tree_nodes(tree):
         if not isinstance(node, ast.Assign | ast.AnnAssign) or node.value is None:
             continue
         targets = node.targets if isinstance(node, ast.Assign) else [node.target]
@@ -517,7 +547,7 @@ def shard_of(relative: str) -> int:
 
 def plain_seed_flags(tree: ast.AST) -> Iterator[str]:
     """Flags carrying "seed" that a bare add_argument declares instead of add_seed_argument."""
-    for node in ast.walk(tree):
+    for node in tree_nodes(tree):
         if isinstance(node, ast.Call) and call_name(node) == "add_argument":
             for argument in node.args:
                 if isinstance(argument, ast.Constant) and isinstance(argument.value, str) and "seed" in argument.value:
@@ -530,7 +560,7 @@ def file_literals(relative: str) -> tuple[list[Key], list[tuple[str, str]]]:
 
 def text_literals(relative: str, text: str) -> tuple[list[Key], list[tuple[str, str]]]:
     """The seed literals and bare seed flags of one file's text, keyed under its repository path."""
-    if not SEED_TOKEN.search(text):
+    if not may_seed(text):
         return [], []
     tree = ast.parse(text, filename=relative)
     try:
@@ -649,16 +679,18 @@ def claimed_records(manifest_root: Path) -> set[str]:
     return {name for names in parallel.ordered_map(file_claims, manifest_files(manifest_root)) for name in names}
 
 
-def seed_sources(node: Any) -> Iterator[dict[str, Any]]:
-    """Every seed_source entry (qrng_seeds.seed_record) inside a parsed record."""
-    if isinstance(node, dict):
-        if {"script", "flag", "experiment", "sources"} <= set(node) and isinstance(node["sources"], list):
-            yield node
-        for value in node.values():
-            yield from seed_sources(value)
-    elif isinstance(node, list):
-        for value in node:
-            yield from seed_sources(value)
+def seed_sources(text: str) -> list[dict[str, Any]]:
+    """Every seed_source entry (qrng_seeds.seed_record) inside a record's JSON text. The parser hands over each object
+    as it closes, which spares a second pass over the long number arrays of a record."""
+    entries: list[dict[str, Any]] = []
+
+    def collect(node: dict[str, Any]) -> dict[str, Any]:
+        if {"script", "flag", "experiment", "sources"} <= node.keys() and isinstance(node["sources"], list):
+            entries.append(node)
+        return node
+
+    json.loads(text, object_hook=collect)
+    return entries
 
 
 Consumer = tuple[str, str, str]
@@ -670,7 +702,7 @@ def text_references(text: str) -> tuple[list[tuple[str, int]], list[tuple[str, i
     if not found:
         return [], []
     declared = []
-    for entry in seed_sources(json.loads(text)):
+    for entry in seed_sources(text):
         for source in entry["sources"]:
             if isinstance(source, str) and (match := qrng_seeds.REF.fullmatch(source)):
                 consumer = (entry["script"], entry["flag"], entry["experiment"])
@@ -1241,7 +1273,7 @@ def self_test() -> int:
         "parser.add_argument('--seed', type=int, default=6)\n"
         "TRIAL_SEEDS = (10, 11)\n"
     )
-    missed = [name for name in SEEDING_CALLS if not SEED_TOKEN.search(name)]
+    missed = [name for name in SEEDING_CALLS if not may_seed(name)]
     if missed:
         raise SystemExit(f"self-test: the file prefilter skips {missed}")
     got = sorted(literals(ast.parse(source)))
@@ -1531,7 +1563,7 @@ def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:
             )
         }
     )
-    if [entry["experiment"] for entry in seed_sources(json.loads(text))] != ["case-a"]:
+    if [entry["experiment"] for entry in seed_sources(text)] != ["case-a"]:
         raise SystemExit("self-test: a seed_source entry was not found")
     if Path(record_path).name in DRAW_NAME.findall(qrng_seeds.REF.sub("", text)):
         raise SystemExit("self-test: an indexed reference claimed its whole draw")
