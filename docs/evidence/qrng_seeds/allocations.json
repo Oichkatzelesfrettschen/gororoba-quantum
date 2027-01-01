@@ -2500,6 +2500,20 @@
    "value": 24115,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json",
    "index": 3
+  },
+  {
+   "path": "scripts/ghost_residual.py",
+   "name": "SPLIT_SEED",
+   "value": 9976,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 500
+  },
+  {
+   "path": "scripts/ghost_residual.py",
+   "name": "NULL_SEED",
+   "value": 45631,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 501
   }
  ],
  "runtime": [
