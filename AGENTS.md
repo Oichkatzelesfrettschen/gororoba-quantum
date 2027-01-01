@@ -33,10 +33,10 @@ the two differ.
   bounded fixtures; historical replays, digest and source checks live in
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
-- The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. Each job ends within 45 seconds
-  (owner, 2026-12-25); `full.yml` runs the test and contract suites nightly, and a red main
-  is repaired before the next merge. No local gate run or premerge replay is required before a
-  push, which overrides the local replica of the slowest CI lanes in the
+- The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. If GitHub starts none,
+  exit 0 of gororoba-infrastructure's `hosts/quantum-pr-checks.sh BRANCH` on that head does (owner, 2027-01-01).
+  `full.yml` runs the test and contract suites nightly, and a red main
+  is repaired before the next merge. A push needs no local gate run or premerge replay, despite the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
 - Before each push, every touched Python file passes through
@@ -269,9 +269,9 @@ lives; read it before writing one.
 - Each session edits in its own worktree under `~/worktrees/gororoba-quantum/<branch>`. The primary checkout stays on
   clean main, because sessions sharing one checkout share its staging area, and one session's commit sweeps in
   another's uncommitted files.
-- `main` changes only through a pull request whose `pr.yml` checks pass, merged as below. After the merge the session
-  pulls main in the primary checkout, removes its worktree with `git worktree remove`, and deletes the branch locally
-  and on the remote.
+- `main` changes only through a pull request that the checks above admit, merged as below. After the merge the session
+  pulls main in the primary checkout, removes its worktree with `git worktree remove`, and deletes the local
+  and remote branch.
 
 ## Reviews and merges
 
