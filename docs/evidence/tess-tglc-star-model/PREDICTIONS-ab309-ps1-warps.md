@@ -45,3 +45,14 @@ Written after the control cells of the first run and before any planted body or 
 their references hold one pixel or none at the place, and they turned every early control cell into none. An exposure without a
 pixel that two references cover is now left out, as the rule of two references asks. The late control cells were seen (largest 4.974).
 The counts of exposures and nights above were miscounted in the first text (56, 21 and 34) and are corrected; the plan table is unchanged.
+
+## Further test, 2027-01-01T18:33:41Z
+
+Written after the home cell was read (9.95 against 5.08) and after a reader asked whether one night or one blemish carries it; before any of the numbers below exists. Early
+set, same exposures, stage `nights`.
+
+| Id | Prediction | What counts against the identification |
+|---|---|---|
+| PW-6 | with any one night left out, the home cell stays above the largest of the 160 control cells, both read without that night | one night without which it does not |
+| PW-7 | eight nights and the other eight, split by date, each read 2.5 or more on the picked orbit | a half below 2.5 |
+| PW-8 | the stacked flux about the picked orbit peaks within 0.5 arcsec of it, and its width is 0.8 to 1.25 times that of the stars' Gaussian passed twice | a wider, narrower or displaced peak |

@@ -4,6 +4,7 @@
   ab309_ps1_warps.py plan WORK      the warps that hold the body, and the other nights that serve as their references
   ab309_ps1_warps.py fetch WORK     those warps, with size and sha256
   ab309_ps1_warps.py score WORK [--open]   control cells, planted bodies and, with --open, the home cell
+  ab309_ps1_warps.py nights WORK    the early home cell with each night left out, and the stacked profile
   ab309_ps1_warps.py stars WORK     the share of a real star's light that the Gaussian filter keeps
   ab309_ps1_warps.py report [--check]      the text of the retained tables
 
@@ -35,6 +36,7 @@ import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
 from scipy.ndimage import binary_dilation, map_coordinates, maximum_filter
+from scipy.optimize import least_squares
 from scipy.signal import fftconvolve
 
 HERE = Path(__file__).resolve().parent
@@ -52,7 +54,7 @@ SPAN = {"START_TIME": "'2009-05-01'", "STOP_TIME": "'2015-09-01'", "STEP_SIZE": 
 BEST = 15909
 REACH = 3.0
 JD0 = 2400000.5
-# Before this date the ZTF orbit and the catalogued orbit lie 30 to 83 arcsec apart; after it they agree within 5.
+# Before this date the ZTF orbit and the catalogued orbit lie 7 to 87 arcsec apart; after it they agree within 5.
 SPLIT = 56700.0
 FILTERS = ("g", "r", "i")
 # r minus the filter's magnitude: g - r as the ZTF stack measured it, r - i of a neutral to red surface assumed
@@ -65,6 +67,7 @@ SCALE = 0.25
 BLOCK, CLIP = 32, 5.0
 MAGNITUDES = (22.27, 22.8, 23.3)
 LIMIT_BYTES = 8 * 10**9
+HALVES = ("first eight", "last eight")
 
 Row = dict[str, str]
 
@@ -412,15 +415,80 @@ def score_stage(work: Path, unblind: bool) -> None:
                 pick = None
                 for part, some in parts.items():
                     a, b = cell_sums([plain[k] for k in some], set_of[:, some], [(0.0, 0.0)])
-                    s = scores(a, b, 0.0)[0]
-                    # the parts are read on the orbit that the whole era picks
+                    # the whole era meets the weight floor of its control cells; the parts are read on the orbit it picks
+                    s = scores(a, b, floors[era] if pick is None else 0.0)[0]
                     pick = int(np.argmax(s)) if pick is None else pick
                     flux = a[0, pick] / b[0, pick] if b[0, pick] > 0 else math.nan
                     light = f"{22.5 - 2.5 * math.log10(flux):.2f}" if flux > 0 else "-"
                     home.append(
                         {"track": name, "era": era, "part": part, "orbit": pick, "S": f"{s[pick]:.3f}", "r": light}
                     )
+                    home[-1]["weight"] = f"{b[0, pick]:.3f}"
         write_rows(OUT / "home.tsv", home)
+    print(report_text())
+
+
+def profile_width(flux: np.ndarray, grid: np.ndarray) -> tuple[float, float, float]:
+    """Full width at half maximum and center of a round Gaussian fitted to a square map of flux."""
+    gx, gy = np.meshgrid(grid, grid)
+
+    def rest(p: np.ndarray) -> np.ndarray:
+        shape = np.exp(-4 * math.log(2) * ((gx - p[1]) ** 2 + (gy - p[2]) ** 2) / p[3] ** 2)
+        return np.asarray((p[0] * shape - flux).ravel())
+
+    best = least_squares(rest, [float(flux.max()), 0.0, 0.0, 1.5]).x
+    return abs(float(best[3])), float(best[1]), float(best[2])
+
+
+def nights_stage(work: Path) -> None:
+    """The early home cell and its control cells with each night left out, and the stacked profile of the picked orbit."""
+    states, _ = family()
+    plan, used = read_rows(OUT / "plan.tsv"), read_rows(OUT / "exposures.tsv")
+    pick = next(int(r["orbit"]) for r in read_rows(OUT / "home.tsv") if r["era"] == "early")
+    held = [r for r, u in zip(plan, used, strict=True) if u["used"] == "1" and float(r["mjd"]) < SPLIT]
+    jd = np.array([float(r["mjd"]) for r in held]) + JD0
+    tracks = orbits.radec_of(planets_of(work).places_of(states, orbits.EPOCH, jd))
+    maps = parallel.ordered_map(exposure, [(work, r, tracks[0, k], []) for k, r in enumerate(held)], min_items=2)
+    night = np.array([int(float(r["mjd"])) for r in held])
+    days = sorted(set(night.tolist()))
+    offsets = [(0.0, 0.0), *cells()]
+    sums = []
+    for day in days:
+        some = np.nonzero(night == day)[0]
+        sums.append(cell_sums([maps[k] for k in some], tracks[:, some], offsets))
+    a, b = np.array([s[0] for s in sums]), np.array([s[1] for s in sums])
+
+    def row(name: str, keep: np.ndarray) -> dict[str, Any]:
+        top, weight = a[keep].sum(0), b[keep].sum(0)
+        s = scores(top, weight, 0.25 * float(np.median(weight[1:])))
+        own = scores(top[0], weight[0], 0.0)[pick]
+        return {
+            "nights": name,
+            "exposures": int(np.isin(night, np.array(days)[keep]).sum()),
+            "home_S": f"{s[0].max():.3f}",
+            "largest_control": f"{s[1:].max():.3f}",
+            "picked_S": f"{own:.3f}",
+        }
+
+    order = np.arange(len(days))
+    rows = [row("all", order >= 0)]
+    rows += [row(f"without {day}", order != k) for k, day in enumerate(days)]
+    rows += [row(f"only {day}", order == k) for k, day in enumerate(days)]
+    rows += [row("first eight", order < 8), row("last eight", order >= 8)]
+    write_rows(OUT / "nights.tsv", rows)
+    grid = np.arange(-12, 13) * 0.25
+    top, weight = cell_sums(maps, tracks[pick : pick + 1], [(x, y) for y in grid for x in grid])
+    seen = (top / weight).reshape(len(grid), len(grid))
+    gx, gy = np.meshgrid(grid, grid)
+    size = [float(cut(local(work, r["warp"]), tracks[0, k])[1][1]["CHIP.SEEING"]) * SCALE for k, r in enumerate(held)]
+    share = np.array([sampled(m, tracks[pick : pick + 1, k])[1][0] for k, m in enumerate(maps)])
+    # a Gaussian star seen through its own matched filter is a Gaussian of twice the variance
+    model = sum(w * np.exp(-2 * math.log(2) * (gx**2 + gy**2) / s**2) for w, s in zip(share, size, strict=True))
+    rows = []
+    for name, one in (("stack", seen), ("star", model / share.sum())):
+        wide, east, north = profile_width(one, grid)
+        rows.append({"profile": name, "width": f"{wide:.3f}", "east": f"{east:.3f}", "north": f"{north:.3f}"})
+    write_rows(OUT / "profile.tsv", rows)
     print(report_text())
 
 
@@ -457,7 +525,9 @@ def stars_stage(work: Path) -> None:
                 continue
             whole = (stamp[inner] - floor).sum()
             if whole > 0:
-                ratio.append(flux[i - 1 : i + 2, j - 1 : j + 2].max() / whole)
+                # the same sky is taken from both, as the filter sees it
+                under = floor / (shape**2).sum()
+                ratio.append((flux[i - 1 : i + 2, j - 1 : j + 2].max() - under) / whole)
         if ratio:
             rows.append(
                 {"filter": r["filter"], "mjd": r["mjd"], "stars": len(ratio), "ratio": f"{np.median(ratio):.3f}"}
@@ -487,6 +557,22 @@ def report_text() -> str:
             lines.append(f"{r['track']}, {r['era']}, {r['part']}: S {r['S']}, r {r['r']}, orbit {r['orbit']}")
     else:
         lines.append("home cell withheld")
+    if (OUT / "nights.tsv").exists():
+        rows = {r["nights"]: r for r in read_rows(OUT / "nights.tsv")}
+        drop = [r for n, r in rows.items() if n.startswith("without")]
+        least = min(drop, key=lambda r: float(r["home_S"]) - float(r["largest_control"]))
+        above = sum(float(r["home_S"]) > float(r["largest_control"]) for r in drop)
+        lines.append(f"one night left out: home cell above every control cell {above} of {len(drop)} times; closest ")
+        lines[-1] += f"{least['nights']}, {least['home_S']} against {least['largest_control']}"
+        lines.append(
+            "picked orbit: first eight nights S {}, last eight {}".format(*(rows[n]["picked_S"] for n in HALVES))
+        )
+        alone = [float(r["picked_S"]) for n, r in rows.items() if n.startswith("only")]
+        lines.append(
+            f"  single nights: {sum(s > 0 for s in alone)} of {len(alone)} above zero, largest {max(alone):.2f}"
+        )
+        for r in read_rows(OUT / "profile.tsv"):
+            lines.append("  {profile}: width {width} arcsec, center {east} east, {north} north".format(**r))
     if (OUT / "stars.tsv").exists():
         some = [r for r in read_rows(OUT / "stars.tsv") if float(r["mjd"]) < SPLIT]
         ratio = np.median([float(r["ratio"]) for r in some])
@@ -511,7 +597,7 @@ def report_stage(check: bool) -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)
-    for name in ("family", "plan", "fetch", "score", "stars"):
+    for name in ("family", "plan", "fetch", "score", "nights", "stars"):
         sub.add_parser(name).add_argument("work", type=Path)
     for name in ("clones", "geom", "vectors"):
         sub.choices["family"].add_argument(name, type=Path)
@@ -525,7 +611,7 @@ def main(argv: list[str]) -> int:
     elif args.stage == "score":
         score_stage(args.work, args.open)
     else:
-        {"plan": plan_stage, "fetch": fetch_stage, "stars": stars_stage}[args.stage](args.work)
+        {"plan": plan_stage, "fetch": fetch_stage, "stars": stars_stage, "nights": nights_stage}[args.stage](args.work)
     return 0
 
 
