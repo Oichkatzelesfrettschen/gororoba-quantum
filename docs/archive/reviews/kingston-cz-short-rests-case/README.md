@@ -73,8 +73,8 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | A phase that grows between 310 and 612 dt enters the return | Iceman | Accepted as a limit |
 | 152 in 1, and one more pulse place, would part more | agy | Not added: the verdict asks where the turn enters, and both are named as limits |
 | The length of "other" over 17 us without an echo rests on a model | Advisor, agy | Accepted: carried on from the lengths of the last job, 0.80 to 0.90 at 151 and 0.70 at the least for two passes, over the bound of 0.5. Star 53 may come back void |
-| Not all circuits of plain stand beside their match | Advisor | Accepted in the case and the module: ten rests take their waits from others |
-| 25 kHz of drift voids the job through passes 0 and 3 | agy | Kept: two passes that lose their length read nothing, and the last job drifted far less |
+| Not all circuits of plain stand beside their match | Advisor | Accepted in the case and the module: twelve rests take their waits from others |
+| 25 kHz of drift voids the job through passes 0 and 3 | agy | Kept: passes that lose their length read nothing, and the floor on the length is there to say so |
 | The figures of chi squared predate the decay in the simulation | Advisor | Drawn again: medians of 6 for a smooth curve, 16 to 18 with a corner |
 
 ## Ideas from a reading of published work
