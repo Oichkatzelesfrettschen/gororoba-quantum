@@ -1,11 +1,11 @@
 """The degree-20 component of the W8 fiber cone is a section of a degenerate Segre cone, over Q(i).
 
 Claim. Let Z be the set of pairs (s, l) of a symmetric 4 x 4 matrix s of rank at most 1 and a 2-form l on a
-4-dimensional space with a ^ l = 0 for every row a of s and l ^ l = 0. Z is the flat limit of the Segre cone
-{a (x) b} as b tends to a. At the N+ and at the N- basepoint the zero set of the degree-20 minimal prime of the W8
-quadric ideal K over Q(i) (ledger row A5-421) is the section of Z by w = 0 for a nondegenerate 2-form w, through the
-linear map PHI below. No hyperplane section of the Segre variety P^3 x P^3 is projectively equivalent to it over any extension of Q(i), and so
-the component is not the adjoint variety of SL_4.
+4-dimensional space with a ^ l = 0 for every row a of s and l ^ l = 0. Z is the flat limit of the Segre cone {a (x) b}
+as b tends to a. At the N+ and at the N- basepoint the zero set of the degree-20 minimal prime of the W8 quadric ideal
+K over Q(i) (ledger row A5-421) is the section of Z by w = 0 for a nondegenerate 2-form w, through the linear map PHI
+below. No hyperplane section of the Segre variety P^3 x P^3 is projectively equivalent to it over any extension of
+Q(i), and so the component is not the adjoint variety of SL_4.
 
 Proof. The script checks the steps marked (*) in exact arithmetic.
 1. (*) PHI sends the 24 coordinates onto a 15-dimensional space of linear forms, a complement of w in the 16
@@ -21,9 +21,9 @@ Proof. The script checks the steps marked (*) in exact arithmetic.
    (*) The section spans {w = 0}: points of it have rank 15.
 5. (*) At (0, e_0 ^ e_2) the equations have Jacobian rank 9, below the codimension 10, so the section is singular
    there. The symplectic group of w acts on the section and carries that point to every (0, l) with l != 0, which
-   form a quadric threefold; so the singular locus has projective dimension at least 3. A hyperplane section of
-   P^3 x P^3 by a matrix of rank r is singular exactly at the pairs ([a], [b]) with a and b in the kernels, of dimension 2 (3 - r) for r < 4
-   and empty for r = 4. That is at most 2 for r >= 2, and at r = 1 the section is reducible.
+   form a quadric threefold; so the singular locus has projective dimension at least 3. A hyperplane section of    P^3
+   x P^3 by a matrix of rank r is singular exactly at the pairs ([a], [b]) with a and b in the kernels, of dimension 2
+   (3 - r) for r < 4    and empty for r = 4. That is at most 2 for r >= 2, and at r = 1 the section is reducible.
 
 Inputs. The two retained ideals qi-g24-*.txt. PHI was proposed by a reviewer of the point counts in count_points.py.
 
