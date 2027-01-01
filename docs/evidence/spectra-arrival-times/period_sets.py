@@ -26,12 +26,9 @@ sys.path[:0] = [str(ROOT), str(ROOT / "gororoba_quantum")]
 from gororoba_quantum.spectra import timing  # noqa: E402
 
 import parallel  # noqa: E402
-import qrng_seeds  # noqa: E402
 
-SEEDS = {
-    "read": "qrng:docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json#0",
-    "fresh": "qrng:docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json#1",
-}
+READ_SEED = 30877
+FRESH_SEED = 52505
 EXPECTED = 60.0
 FLOOR = 1e-6  # numerical only: the older floor of 1e-3 hid the true period of J1745+1017
 DRAWS = 1000
@@ -131,7 +128,7 @@ def main() -> None:
         held = [(t, p) for t, p in held if t.name.split("_")[0] in seen]
     else:
         held = [(t, p) for t, p in held if t.name.split("_")[0] not in (*seen, *LOADED)]
-    seed = qrng_seeds.resolve(SEEDS[a.set])[0]
+    seed = READ_SEED if a.set == "read" else FRESH_SEED
     items = [(seed, i, a.trials, str(par), str(tim)) for i, (tim, par) in enumerate(held)]
     rows = []
     for row in parallel.ordered_map(pulsar, items, min_items=2):

@@ -2535,6 +2535,20 @@
    "value": 11938,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
    "index": 9
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets.py",
+   "name": "READ_SEED",
+   "value": 30877,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 0
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets.py",
+   "name": "FRESH_SEED",
+   "value": 52505,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 1
   }
  ],
  "runtime": [
@@ -5482,20 +5496,6 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 509,
    "reason": "scramble seed of one Sobol panel in the calibrated-prior test"
-  },
-  {
-   "path": "docs/evidence/spectra-arrival-times/period_sets.py",
-   "value": 30877,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
-   "index": 0,
-   "reason": "seed of the read set of pulsars, held in the SEEDS mapping as qrng:docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json#0"
-  },
-  {
-   "path": "docs/evidence/spectra-arrival-times/period_sets.py",
-   "value": 52505,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
-   "index": 1,
-   "reason": "seed of the fresh set of pulsars, held in the SEEDS mapping as qrng:docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json#1"
   }
  ],
  "owned": [
