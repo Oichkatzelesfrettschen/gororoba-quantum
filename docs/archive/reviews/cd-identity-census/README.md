@@ -19,3 +19,20 @@ The reader ran the checks, wrote its own counts from the sign table and opened t
 | All frozen pairs of six factors, and 144 of the 176 of seven, share a part and collapse to five factors | contribution | Adopted with its proof. It explains the common limit and answers the open question of the first version. `core` recomputes the counts, also 660, 288 and 135 at eight factors |
 | The defect in the printed Table 1 of arXiv 1602.02843 | missing | Added, with the note that holds it |
 | Three primes do not suffice at eight factors | prediction | Recorded under "Open" |
+
+## DeepSeek V4.1 Flash (opencode, high), head `8d0530f47`
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| Equal depth totals freeze the sign, and the text compares the frozen case with the flexible law alone; x y = y x has the limit 1 | defect | Fixed. The text names the three values 0, 66/155 and 1 |
+| The divisor bound of the recursion has no stated reason, and the bound at k = 8 is below 2^92 | wording | Fixed. The sum over the kept columns is 2^r or 0, which gives the divisor |
+| No script tests that a collapse multiplies the count by D^(k - j) | question | Fixed. `--check` compares all 28 pairs of six factors at D = 8 with the pairs of five. The reader's own counts at D = 4 cannot fail, since the quaternions associate; its counts at D = 8 can |
+| `graph_triangles` fails at h = 2, and h = 4 is not counted | question | h = 4 is counted now. At h = 2 the graph has no vertex, which the record states |
+| The index says that the linearized laws have the same count | wording | Fixed |
+| The archive note credits statement 2 with the rule for the edges | wording | Fixed: statement 1 |
+
+The reader confirmed the induction of the substitutions, the two orbits, the 155 subspaces (91 entered with +1, 64 with -1), the collapse counts up to eight factors, the 23 states and the citations.
+
+## Readers without a report
+
+Mistral 5 Flash (vibe) ended without a finished answer, and Andorra Code reached its limit of 30 minutes. Neither counts as a reading.

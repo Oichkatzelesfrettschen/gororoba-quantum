@@ -774,7 +774,7 @@ below leave these cells out.
    of type +1 as of type -1. The three exchanges at a triangle act freely, because no vertex is adjacent to its exchange, and an orbit of 8
    holds the four type patterns of one parity twice each. So a quarter of all triangles have three equal types, as the conversations report from counts.
 3. The graph has (h - 2)(h - 4)(3 h^2 + 18 h - 196)/60 triangles for every h = 2^k >= 2. [T] The proof, with its check, is statement 2 of the
-   [sign automaton record](../../evidence/cd-sign-automaton/README.md), which also proves the first sentence of 1 a second time.
+   [sign automaton record](../../evidence/cd-sign-automaton/README.md), whose statement 1 also proves the rule for the edges in 1 a second time.
 
 The share of edges among the cells of one strut is the share B/T of box-kites among the octahedra. The recursion of the record above gives T - B a
 factor of 4 per doubling for a fixed strut, while T = (g - 1)(g - 2)/6 with g = h/2. For the struts 9 to 15 the share is 3/7 at dimension 32, then

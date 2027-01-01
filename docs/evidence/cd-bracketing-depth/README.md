@@ -49,13 +49,13 @@ So a pair of k factors that collapses in this way to one of j factors disagrees 
 | 7 | 176 | 144 | | 32 | 66/155 for the 144, 13017/27559 for the 32 (27559 = 7 · 31 · 127) |
 | 8 | 1,083 | 660 | 288 | 135 | 66/155 for the 660, 13017/27559 for the 288, not computed for the 135 |
 
-The limits are exact. The recursion over the subspaces runs modulo three primes whose product exceeds 2^92. At rank r it divides by a divisor of 2^k (2^(k - r) - 1), and by 2^k - 1 at rank 0, so the denominator of a limit divides 2^(k(k - 1) + 1) times the product of 2^r - 1 over r = 1 to k.
-This is below 2^70 for k = 7, and a fraction of the table has a denominator below 2^15. A limit that agrees with it modulo all three primes therefore equals it. The script checks the divisors.
+The limits are exact. The recursion over the subspaces runs modulo three primes whose product exceeds 2^92. At rank r >= 1 the signs of the 2^r kept columns sum to 2^r or 0, as the last proof of this record shows, so it divides by 2^r (2^(k - r) - 1) or 2^k, and by 2^k - 1 at rank 0, so the denominator of a limit divides 2^(k(k - 1) + 1) times the product of 2^r - 1 over r = 1 to k.
+This is below 2^70 for k = 7, and a fraction of the table has a denominator below 2^15. A limit that agrees with it modulo all three primes therefore equals it. The script checks the divisors, and counts at D = 8 that each of the 28 pairs of six factors disagrees on 8 times as many tuples as a pair of five.
 
 ## Which laws fail, and how often
 
 **Take a law with one word on each side, in which every variable occurs equally often on both sides and every node multiplies two different nonzero sums of variables mod 2. It fails on half of all basis tuples in the limit, unless the total leaf depth of every variable agrees mod 2 on the two sides.**
-If the totals agree the relative sign freezes, as for the flexible law, which never fails on basis elements. So the limit does not rank the Moufang and Bol laws by strength.
+If the totals agree the relative sign freezes, and its value decides the limit: 0 for the flexible law, whose sign is always +1, 66/155 for the frozen pairs of five factors, and 1 for x y = y x, whose sign is -1 at every generic pair. So the limit 1/2 does not rank the Moufang and Bol laws by strength.
 
 *Proof.* Give every leaf its own bit in the depth law and set the bits of equal variables equal. If variable i occurs c_i times with total leaf depth s_i, the sign changes by the sum of c_i c_j b_i b_j over i < j plus the sum of (s_i + c_i (c_i - 1)/2) b_i. Equal c_i cancel all but the terms s_i b_i. ∎
 
@@ -131,10 +131,10 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 
 ## Open
 
-- The limits of the 135 frozen pairs of eight factors that do not collapse, and the reason why the 32 such pairs of seven factors have one limit. At k = 8 the denominator bound is 2^92, so the exact comparison needs a fourth prime.
+- The limits of the 135 frozen pairs of eight factors that do not collapse, and the reason why the 32 such pairs of seven factors have one limit. At k = 8 the denominator bound alone is just below 2^92, so the exact comparison needs a fourth prime.
 - A Lean proof of the depth law.
 
 ## Replay
 
 `"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 65 to 95 s on 12 threads.
-`identity_census.py` beside it takes about 8 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers. `--check` computes the limit of the 32 pairs of seven factors that do not collapse; `--seven` computes all 176 without using the reduction.
+`identity_census.py` beside it takes about 14 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers. `--check` computes the limit of the 32 pairs of seven factors that do not collapse; `--seven` computes all 176 without using the reduction.

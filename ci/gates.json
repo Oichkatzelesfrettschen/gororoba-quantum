@@ -5866,7 +5866,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/identity_census.py --check",
       "name": "core-cd-identity-census",
-      "seconds": 11.0,
+      "seconds": 13.7,
       "workers": "all"
     },
     {

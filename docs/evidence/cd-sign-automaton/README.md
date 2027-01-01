@@ -52,7 +52,7 @@ The rank of a multiplication matrix, a determinant and a sum over an unbounded n
 |---|---|
 | Automaton | the reachable states of the doubling rule, for every level; all 16,384 pairs of 7-digit numbers against `cd_core.cd_sign` |
 | Statement 1 | 23 states, for every level; explicit products of all sign choices at h = 2, 4 and 8; Walnut |
-| Statement 2 | exact counts at k = 1 to 10 with the bound on the order; the triangles of the graph itself, from the sign table, at h = 8 and 16; Walnut matrices at k = 1 to 522 |
+| Statement 2 | exact counts at k = 1 to 10 with the bound on the order; the triangles of the graph itself, from the sign table, at h = 4, 8 and 16 (h = 2 has no vertex); Walnut matrices at k = 1 to 522 |
 | Controls in Walnut | true: squares, anticommutation, the flexible law, associativity below 4, the Moufang law below 8. False, and reported false: associativity, associativity below 8, the Moufang law, a zero product for every admissible quadruple |
 | Controls here | a changed transition, a changed output and a triple that always associates are each found (`--self-test`) |
 

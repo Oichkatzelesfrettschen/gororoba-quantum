@@ -162,7 +162,7 @@ def check():
         }
         require(multiply(sign, h) == expected, f"direct products at h = {h}")
     require(simple_roots(), "the roots of the triangle counts")
-    require([graph_triangles(level) for level in (3, 4)] == [56, 2408], "triangles of the graph at h = 8 and 16")
+    require([graph_triangles(level) for level in (2, 3, 4)] == [0, 56, 2408], "triangles of the graph at h = 4, 8, 16")
     ordered = triangle_counts(10)
     fitted = interpolate(4, ordered)
     require(fitted == tuple(6 * Fraction(c) for c in TRIANGLES), "closed form of the triangles")

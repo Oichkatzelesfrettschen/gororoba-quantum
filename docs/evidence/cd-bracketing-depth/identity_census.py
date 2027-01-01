@@ -444,6 +444,8 @@ def check():
     frozen_law = ("66/155", "0", "-24", "256", "-5376/5", "40448/31")
     rows = defect_rows(5, {first[0]: 1, first[1]: -1}, 12)
     require(all(rows[n].get(2, 0) == law(frozen_law, n) for n in range(1, 13)), "law of the first frozen pair")
+    (five,) = {direct(5, {s: 1, t: -1}, 3)[2] for s, t in frozen(5)}
+    require(all(direct(6, {s: 1, t: -1}, 3)[2] == 8 * five for s, t in frozen(6)), "a collapse multiplies counts by D")
     counted = {k: limits(k, every=k < 7) for k in (5, 6, 7)}
     require(Counter(core(*pair) for pair in frozen(8)) == CORES[8], "reduction of the frozen pairs of 8 factors")
     words, wrong = word_shifts()
