@@ -9,6 +9,7 @@ Pull request 1682, tier T3. The brief of the second pass is [brief.md](brief.md)
 | 2 | andorra, its free model | 1b5c76cde | proceed, two wording fixes |
 | 2 | opencode, deepseek-v4.1-flash | 1b5c76cde | fix first |
 | - | the Advisor | 1fde8b35a | fix the record before the hosted round |
+| 3 | hosted Codex | 0baafae7c | four findings |
 
 None of them read the code of 4da43a004 to 1fde8b35a (the pixel map by two matrix products, one filter pass for two jobs, the star fit and plate check, the month left out) before the Advisor, who read its results and
 not its lines. The hosted round is asked for that range.
@@ -55,3 +56,14 @@ not its lines. The hosted round is asked for that range.
 | SkyBoT puts the catalogued body 15 arcsec off, not 12 | survives: corrected; its answers were not retained |
 | This record was missing, and the description counted three repairs | survives: both written |
 | Code after 1b5c76cde has no reader | survives: stated above and put to the hosted round |
+
+## Hosted round
+
+| Finding | Disposition |
+|---|---|
+| Nine independent fits run one after another | survives: both loops go through `parallel.ordered_map`, 8 s in place of 19 |
+| A place without a star would return the predicted place with an error of zero | survives: a fit without a star has infinite errors, and `center_of` refuses a height below 5 errors. The 21 retained places are unchanged, so none was of that kind |
+| A median can hide exposures that miss on both sides | survives: the table now has the worst single exposure, 0.086 arcsec and 1.06 errors |
+| The planets' tables begin after the first Pan-STARRS night | survives: they begin in 2009-11 and a date outside them is refused. No distance moved by more than 0.02 arcsec |
+
+The commit that answers this round has no later reader; its checks are the tests, the replayed report and the unchanged tables.

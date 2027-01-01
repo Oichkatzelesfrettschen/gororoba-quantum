@@ -131,3 +131,21 @@ def test_a_plate_moved_against_the_stars_is_measured(tmp_path: Path) -> None:
     row = hsc.plate_of((frame, ROW, PLACE, stars))
     require(row["stars"] == len(spots))
     require(abs(float(row["east"]) - 0.06) < 0.01 and abs(float(row["north"]) + 0.04) < 0.01)
+
+
+def test_an_empty_place_is_no_position(tmp_path: Path) -> None:
+    flat = np.zeros((60, 60))
+    _, error = hsc.star_fit(flat, np.ones(flat.shape), 30.0, 30.0, 3.0)
+    require(bool(np.isinf(error).all()))
+    with pytest.raises(ValueError, match="shows no star"):
+        hsc.center_of((write_frame(tmp_path / "a.fits", 1, []), ROW, PLACE, []))
+
+
+def test_a_date_outside_the_planets_tables_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Short:
+        spline = {"399": type("Spline", (), {"x": np.array([2457000.5, 2457100.5])})()}
+
+    monkeypatch.setattr(hsc, "planets_of", lambda work, long: Short())
+    for mjd in (56999.0, 57101.0):
+        with pytest.raises(ValueError, match="outside the planets' tables"):
+            hsc.places(Path("none"), np.zeros((1, 6)), np.array([mjd]))

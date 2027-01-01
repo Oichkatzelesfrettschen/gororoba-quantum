@@ -4,7 +4,7 @@
 text [report.txt](ab309-hsc-frames/report.txt).
 
 All 21 exposures of 2016-10-06, 2016-10-07 and 2016-11-24 that hold the place of the best ZTF orbit show a star within 0.1 arcsec of it, and the place of the catalogued orbit, 12
-arcsec away, is empty. One exposure of 100 s is enough. One orbit fits the published and the Subaru places, and an orbit fitted without either month predicts that month to 0.07 arcsec.
+arcsec away, is empty. One exposure of 100 s is enough. One orbit fits the published and the Subaru places, and an orbit fitted without either month predicts every exposure of that month to 0.09 arcsec.
 
 | Set | Exposures | S at the ZTF orbit | Largest of the control boxes | S at the catalogued orbit |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ arcsec away, is empty. One exposure of 100 s is enough. One orbit fits the publi
 | HO-1 | published places at 0.25 arcsec rms an axis or less, Subaru places at 0.05 or less | 0.141 and 0.017 | holds |
 | HO-2 | the orbit without a stack within 1 arcsec of the ZTF orbit in 2010 to 2013 and 0.5 in 2018 and 2019 | 4.1 and 1.1, at errors of the fit of 2.1 and 1.0 | fails on both bounds, within two errors |
 | HO-3 | November places moved by 1 arcsec to any side raise chi-square by 50 | by 104 to 1433 | holds |
-| HL-1 | the orbit without one month of Subaru places puts that month within 3 of its errors | 0.43 and 0.09 errors: 0.065 and 0.009 arcsec | holds |
+| HL-1 | the orbit without one month of Subaru places puts that month within 3 of its errors | medians 0.43 and 0.09 errors, 0.065 and 0.009 arcsec; the worst single exposure 1.06 errors, 0.086 arcsec | holds |
 | HL-2 | the plates agree with Gaia DR3 within 0.05 arcsec an axis in all 21 exposures, from 10 stars or more | 0.021 at most, from 13 to 49 stars | holds |
 | HL-3 | the plates of October and November agree within 0.05 arcsec | within 0.01 in the median | holds |
 
@@ -61,7 +61,8 @@ each row, so the errors assumed for the places, 0.2 and 0.05 arcsec, are too lar
 a fit, and its own rms is 0.20 arcsec on the published places and 0.04 on the Subaru ones.
 
 [left-out.tsv](ab309-hsc-frames/left-out.tsv) asks more of the orbit, since it predicts places that the fit has not seen: October alone puts November 0.009 arcsec from where it was found, and November alone puts
-October 0.065 arcsec away. The catalogued orbit misses them by 11.8 and 12.4.
+October 0.065 arcsec away, in the median; the worst single exposures miss by 0.058 and 0.086. The catalogued orbit misses the months by 11.8 and 12.4. The nights of the Pan-STARRS span begin on 2009-12-09; the planets'
+tables first used began on 2010-01-01 and were extrapolated to it, which changed no distance by more than 0.02 arcsec. They now begin in 2009-11, and a date outside them is refused.
 
 ## Plates, clock and neighbors
 

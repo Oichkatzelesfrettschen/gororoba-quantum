@@ -40,7 +40,7 @@ import parallel  # noqa: E402
 orbits = warps.orbits
 OUT = HERE / "ab309-hsc-frames"
 SPAN = {"START_TIME": "'2014-12-01'", "STOP_TIME": "'2017-02-01'", "STEP_SIZE": "'1d'"}
-LONG = {"START_TIME": "'2010-01-01'", "STOP_TIME": "'2020-06-01'", "STEP_SIZE": "'1d'"}
+LONG = {"START_TIME": "'2009-11-01'", "STOP_TIME": "'2020-06-01'", "STEP_SIZE": "'1d'"}
 SUBARU = (-155.4761, 19.8255, 4163.0)
 # observatory F51, Pan-STARRS 1 on Haleakala, which took every published position
 HALEAKALA = (-156.2559, 20.7072, 3067.7)
@@ -48,6 +48,8 @@ HALEAKALA = (-156.2559, 20.7072, 3067.7)
 PUBLISHED, FRAMES = 0.2, 0.05
 # the ZTF orbit, which both stacks follow, at the middle night of each, for a fit made after the others
 BOTH, STACKS = "with Subaru and two places of the ZTF orbit", 0.3
+# a star is placed where its height is this many times its own error
+DETECTED = 5
 AU_M = 1.495978707e11
 GAIA = "https://gea.esac.esa.int/tap-server/tap/sync"
 SCALE = 0.168
@@ -68,7 +70,7 @@ def planets_of(work: Path, long: bool = False) -> Any:
     """The planets' splines, parsed once a process: the answers hold 4 MB of text."""
 
     def path(name: str) -> Path:
-        place = work / ("vectors-long" if long else "vectors") / name
+        place = work / ("vectors-2009-11" if long else "vectors") / name
         if not place.exists():
             place.parent.mkdir(parents=True, exist_ok=True)
             query = {**orbits.vector_query(name.removeprefix("vec-")), **(LONG if long else SPAN)}
@@ -89,6 +91,9 @@ def places(
     times = Time(mjd_utc, format="mjd", scale="utc")
     jd = np.asarray(times.tdb.jd)
     planets = planets_of(work, long)
+    held = planets.spline["399"].x
+    if not held[0] <= jd.min() <= jd.max() <= held[-1]:
+        raise ValueError("a date lies outside the planets' tables, where a spline only extrapolates")
     here = np.asarray(EarthLocation.from_geodetic(*site).get_gcrs_posvel(times)[0].xyz.to_value("m")).T / AU_M
     seen = np.zeros((len(states), len(jd), 3))
     for i, r, v in planets.integrate(states, orbits.EPOCH, jd):
@@ -338,7 +343,7 @@ def score_stage(work: Path, unblind: bool) -> None:
 
 def star_fit(flux: np.ndarray, variance: np.ndarray, x: float, y: float, width: float) -> tuple[np.ndarray, np.ndarray]:
     """Height, x, y, width and sky of a round star within 7 pixels of a pixel place, and their errors, scaled up where
-    the fit scatters by more than the noise."""
+    the fit scatters by more than the noise and infinite where the pixels hold no star to place."""
     i, j = round(y), round(x)
     gy, gx = np.mgrid[i - 7 : i + 8, j - 7 : j + 8]
     stamp, error = flux[i - 7 : i + 8, j - 7 : j + 8], np.sqrt(np.maximum(variance[i - 7 : i + 8, j - 7 : j + 8], 0))
@@ -349,8 +354,10 @@ def star_fit(flux: np.ndarray, variance: np.ndarray, x: float, y: float, width: 
         return np.asarray(((p[0] * shape + p[4] - stamp) / error)[good])
 
     best = least_squares(rest, [np.nanmax(stamp), x, y, width, 0.0], x_scale=[1, 1, 1, 1, 0.1])
-    cov = np.linalg.pinv(best.jac.T @ best.jac)
-    return best.x, np.sqrt(np.diag(cov) * max(2 * best.cost / (good.sum() - 5), 1))
+    square = best.jac.T @ best.jac
+    if good.sum() < 20 or np.linalg.matrix_rank(square) < 5:
+        return best.x, np.full(5, np.inf)
+    return best.x, np.sqrt(np.diag(np.linalg.inv(square)) * max(2 * best.cost / (good.sum() - 5), 1))
 
 
 def plate_of(task: tuple[Path, Row, np.ndarray, np.ndarray]) -> dict[str, Any]:
@@ -367,8 +374,8 @@ def plate_of(task: tuple[Path, Row, np.ndarray, np.ndarray]) -> dict[str, Any]:
         i, j = (round(float(v)) if np.isfinite(v) else -1 for v in (py, px))
         if not (8 <= i < 2 * HALF - 8 and 8 <= j < 2 * HALF - 8) or np.isnan(flux[i - 7 : i + 8, j - 7 : j + 8]).any():
             continue
-        best, _ = star_fit(flux, variance, float(px), float(py), width)
-        if 0.7 < best[3] / width < 1.4 and math.hypot(best[1] - px, best[2] - py) < 3:
+        best, error = star_fit(flux, variance, float(px), float(py), width)
+        if best[0] > DETECTED * error[0] and 0.7 < best[3] / width < 1.4 and math.hypot(best[1] - px, best[2] - py) < 3:
             off.append(offsets_of(np.array(wcs.all_pix2world(best[1] + x0, best[2] + y0, 0), float), place))
     held = np.array(off).reshape(-1, 2)
     mid = np.median(held, 0) if len(held) else np.full(2, np.nan)
@@ -418,6 +425,8 @@ def center_of(task: tuple[Path, Row, np.ndarray, list[Any]]) -> dict[str, Any]:
     i, j = round(y - y0), round(x - x0)
     gy, gx = np.mgrid[i - 7 : i + 8, j - 7 : j + 8]
     best, spread = star_fit(flux, variance, x - x0, y - y0, width)
+    if not best[0] > DETECTED * spread[0]:
+        raise ValueError(f"exposure {row['exposure']} shows no star at the place, so it measures none")
     place = np.array([float(v) for v in wcs.all_pix2world(best[1] + x0, best[2] + y0, 0)])
     east, north = offsets_of(place, sky)
     total = best[0] * math.pi * best[3] ** 2 / (4 * math.log(2))
@@ -484,9 +493,61 @@ def fitted(
     return state, cov, [-o[0] for o in rest(state[None])]
 
 
+def spread_of(state: np.ndarray, cov: np.ndarray) -> np.ndarray:
+    """Six states one error away along the axes of the covariance; their offsets add in squares."""
+    scale = np.sqrt(np.diag(cov))
+    w, v = np.linalg.eigh(cov / np.outer(scale, scale))
+    return np.asarray(state + (scale[:, None] * v * np.sqrt(np.clip(w, 0, None))).T)
+
+
+def one_fit(task: tuple[Any, ...]) -> tuple[Row, list[np.ndarray]]:
+    """A named fit, its distance from the ZTF orbit over the nights of each span, and its residuals."""
+    work, name, sets, spans = task
+    states, nominal = warps.family()
+    state, cov, off = fitted(work, nominal, sets)
+    row = {
+        "fit": name,
+        "chi2": f"{sum(((o / s[3]) ** 2).sum() for o, s in zip(off, sets, strict=True)):.1f}",
+        "terms": str(2 * sum(len(o) for o in off) - 6),
+        "published_rms": f"{np.sqrt((off[0] ** 2).mean()):.3f}",
+        "subaru_rms": f"{np.sqrt((off[1] ** 2).mean()):.3f}" if len(off) > 1 else "-",
+    }
+    for label, days in spans.items():
+        track = places(work, np.concatenate([state[None], states[:1], spread_of(state, cov)]), days, HALEAKALA, True)
+        far = offsets_of(track, track[0])
+        row[f"{label}: from the ZTF orbit"] = f"{np.hypot(*far[1].T).max():.3f}"
+        row[f"{label}: one sigma"] = f"{np.sqrt((far[2:] ** 2).sum((0, 2))).max():.3f}"
+    return row, off
+
+
+def month_left_out(task: tuple[Any, ...]) -> Row:
+    """An orbit that has not seen a month against each place of that month."""
+    work, name, sets, mjd, sky = task
+    _, nominal = warps.family()
+    state, cov, _ = fitted(work, nominal, sets)
+    track = places(work, np.concatenate([state[None], nominal[None], spread_of(state, cov)]), mjd, SUBARU, True)
+    each, arms = offsets_of(sky, track[0]), offsets_of(track[2:], track[0])
+
+    def gap(miss: np.ndarray, arm: np.ndarray) -> float:
+        return float(np.sqrt(miss @ np.linalg.solve(arm.T @ arm + np.eye(2) * FRAMES**2, miss)))
+
+    miss, arm = np.median(each, 0), arms.mean(1)
+    return {
+        "month_left_out": name,
+        "east": f"{miss[0]:+.3f}",
+        "north": f"{miss[1]:+.3f}",
+        "error_east": f"{np.sqrt((arm[:, 0] ** 2).sum()):.3f}",
+        "error_north": f"{np.sqrt((arm[:, 1] ** 2).sum()):.3f}",
+        "gap_in_errors": f"{gap(miss, arm):.2f}",
+        "largest_miss_of_one_exposure": f"{np.hypot(*each.T).max():.3f}",
+        "largest_gap_of_one_exposure": f"{max(gap(e, arms[:, i]) for i, e in enumerate(each)):.2f}",
+        "from_the_catalogued_orbit": f"{math.hypot(*np.median(offsets_of(sky, track[1]), 0)):.2f}",
+    }
+
+
 def orbit_stage(work: Path) -> None:
     """One orbit through the published places and the Subaru places, from the catalogued orbit as the start."""
-    states, nominal = warps.family()
+    states, _ = warps.family()
 
     def table(name: str) -> tuple[np.ndarray, np.ndarray]:
         rows = warps.read_rows(OUT / name)
@@ -496,71 +557,33 @@ def orbit_stage(work: Path) -> None:
 
     old = (*table("published.tsv"), HALEAKALA, PUBLISHED)
     mjd, sky = table("centers.tsv")
+    late = mjd > 57700
     warp_days = np.array(sorted({math.floor(float(r["mjd"])) for r in warps.read_rows(warps.OUT / "plan.tsv")}), float)
-    spans = {"Pan-STARRS 2010 to 2013": warp_days, "ZTF 2018 to 2019": np.arange(58340.0, 58860.0, 30.0)}
-    rows = []
-    sides = {"": (0, 0), " moved east": (1, 0), " moved west": (-1, 0), " moved north": (0, 1), " moved south": (0, -1)}
-    for name, side in {
-        "published alone": None,
-        **{"with Subaru" + k: v for k, v in sides.items()},
-        BOTH: (0, 0),
-    }.items():
-        sets = [old]
-        if side is not None:
-            there = sky.copy()
-            late = mjd > 57700
-            there[late] = [moved(p, *side) for p in there[late]]
-            sets.append((mjd, there, SUBARU, FRAMES))
-        if name == BOTH:
-            for days in spans.values():
-                mid = days[[len(days) // 2]]
-                sets.append((mid, places(work, states[:1], mid, HALEAKALA, True)[0], HALEAKALA, STACKS))
-        state, cov, off = fitted(work, nominal, sets)
-        row: dict[str, Any] = {
-            "fit": name,
-            "chi2": f"{sum(((o / s[3]) ** 2).sum() for o, s in zip(off, sets, strict=True)):.1f}",
-        }
-        row["terms"] = 2 * sum(len(o) for o in off) - 6
-        row["published_rms"] = f"{np.sqrt((off[0] ** 2).mean()):.3f}"
-        row["subaru_rms"] = f"{np.sqrt((off[1] ** 2).mean()):.3f}" if len(off) > 1 else "-"
-        w, v = np.linalg.eigh(cov / np.outer(d := np.sqrt(np.diag(cov)), d))
-        arms = state + (d[:, None] * v * np.sqrt(np.clip(w, 0, None))).T
-        for label, days in spans.items():
-            track = places(work, np.concatenate([state[None], states[:1], arms]), days, HALEAKALA, True)
-            far = offsets_of(track, track[0])
-            row[f"{label}: from the ZTF orbit"] = f"{np.hypot(*far[1].T).max():.3f}"
-            row[f"{label}: one sigma"] = f"{np.sqrt((far[2:] ** 2).sum((0, 2))).max():.3f}"
-        rows.append(row)
-        if name == "with Subaru":
-            kept = [("published", m, o) for m, o in zip(old[0], off[0], strict=True)]
-            kept += [("Subaru", m, o) for m, o in zip(mjd, off[1], strict=True)]
-            lines = [
-                {"set": a, "mjd_mid": f"{m:.6f}", "east": f"{o[0]:+.3f}", "north": f"{o[1]:+.3f}"} for a, m, o in kept
-            ]
-            warps.write_rows(OUT / "orbit-residuals.tsv", lines)
-    warps.write_rows(OUT / "orbit-fits.tsv", rows)
-    months = []
-    for name, out in {"2016-10": mjd < 57700, "2016-11": mjd > 57700}.items():
-        state, cov, _ = fitted(work, nominal, [old, (mjd[~out], sky[~out], SUBARU, FRAMES)])
-        w, v = np.linalg.eigh(cov / np.outer(d := np.sqrt(np.diag(cov)), d))
-        arms = state + (d[:, None] * v * np.sqrt(np.clip(w, 0, None))).T
-        track = places(work, np.concatenate([state[None], nominal[None], arms]), mjd[out], SUBARU, True)
-        miss = np.median(offsets_of(sky[out], track[0]), 0)
-        arm = offsets_of(track[2:], track[0]).mean(1)
-        gap = float(np.sqrt(miss @ np.linalg.solve(arm.T @ arm + np.eye(2) * FRAMES**2, miss)))
-        start = np.median(offsets_of(sky[out], track[1]), 0)
-        months.append(
-            {
-                "month_left_out": name,
-                "east": f"{miss[0]:+.3f}",
-                "north": f"{miss[1]:+.3f}",
-                "error_east": f"{np.sqrt((arm[:, 0] ** 2).sum()):.3f}",
-                "error_north": f"{np.sqrt((arm[:, 1] ** 2).sum()):.3f}",
-                "gap_in_errors": f"{gap:.2f}",
-                "from_the_catalogued_orbit": f"{math.hypot(*start):.2f}",
-            }
-        )
-    warps.write_rows(OUT / "left-out.tsv", months)
+    spans = {"Pan-STARRS 2009 to 2013": warp_days, "ZTF 2018 to 2019": np.arange(58340.0, 58860.0, 30.0)}
+    # the first call fetches the planets' tables, before several workers would
+    middles = np.array([days[len(days) // 2] for days in spans.values()])
+    stacks = [
+        (middles[[k]], place[None], HALEAKALA, STACKS)
+        for k, place in enumerate(places(work, states[:1], middles, HALEAKALA, True)[0])
+    ]
+    fits = [("published alone", [old])]
+    for name, side in {"": (0, 0), "east": (1, 0), "west": (-1, 0), "north": (0, 1), "south": (0, -1)}.items():
+        there = sky.copy()
+        there[late] = [moved(p, *side) for p in there[late]]
+        fits.append((f"with Subaru moved {name}" if name else "with Subaru", [old, (mjd, there, SUBARU, FRAMES)]))
+    fits.append((BOTH, [old, (mjd, sky, SUBARU, FRAMES), *stacks]))
+    done = parallel.ordered_map(one_fit, [(work, name, sets, spans) for name, sets in fits], min_items=2)
+    warps.write_rows(OUT / "orbit-fits.tsv", [row for row, _ in done])
+    off = done[1][1]
+    kept = [("published", m, o) for m, o in zip(old[0], off[0], strict=True)]
+    kept += [("Subaru", m, o) for m, o in zip(mjd, off[1], strict=True)]
+    lines = [{"set": a, "mjd_mid": f"{m:.6f}", "east": f"{o[0]:+.3f}", "north": f"{o[1]:+.3f}"} for a, m, o in kept]
+    warps.write_rows(OUT / "orbit-residuals.tsv", lines)
+    months = [
+        (work, name, [old, (mjd[~out], sky[~out], SUBARU, FRAMES)], mjd[out], sky[out])
+        for name, out in {"2016-10": ~late, "2016-11": late}.items()
+    ]
+    warps.write_rows(OUT / "left-out.tsv", parallel.ordered_map(month_left_out, months, min_items=2))
 
 
 def report_text() -> str:
