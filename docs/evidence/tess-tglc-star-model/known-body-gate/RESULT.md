@@ -289,7 +289,7 @@ Both rows use 64 cores. Limits:
 
 - The gate reads forced scores; the blind finds enter as lists or from the peak tables of a search run, against the
   largest reversed value of that run (a single threshold, not the shell thresholds).
-- The 18 scored usable bodies of CCDs 3 and 4 bear a verdict on large changes alone.
+- The 19 scored usable bodies of CCDs 3 and 4, 18 before 2018 PO175, bear a verdict on large changes alone.
 - Injected bodies are Gaussians on rounded tracks. Real asteroids on JPL tracks give 0.80 of their expected flux in a
   scratch run (record K8), which is not part of this directory.
 

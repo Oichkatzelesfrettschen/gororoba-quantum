@@ -10070,7 +10070,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/surface_link_read.py report --check",
       "name": "core-tess-surface-link",
-      "seconds": 25,
+      "seconds": 45,
       "replays": [
         "docs/evidence/tess-tglc-star-model/surface-link/reading.txt"
       ]

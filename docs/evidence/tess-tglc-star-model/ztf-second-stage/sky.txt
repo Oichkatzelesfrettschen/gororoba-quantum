@@ -17,7 +17,9 @@ place, bar, metadata limit there, half recovery in the null cells and on the tar
   ccd4-039 17.81 21.43 21.59 21.59; 0.97/0.95, 0.00/0.00, 0.00/0.00
 null cell of ccd3-017: one night; S 12.46 (stack 12.390), night 1787.883 gives 8.56, without it 4.14, its sky on 3 other nights +2.32, chi-square 525.7 for 27
 null cell of ccd3-001: fixed sky; S 7.86 (stack 7.786), night 1791.861 gives 0.93, without it 7.05, its sky on 15 other nights +4.31, chi-square 89.7 for 46
+  ccd3-017 without the sky that other nights show at each night's place: S 8.84, where the null cells have 6.84 with a spread of 0.93
+  ccd3-001 without the sky that other nights show at each night's place: S 5.93, where the null cells have 6.20 with a spread of 0.29
 Z-1 holds: 5 of 5 deeper than the metadata: ccd3-002, ccd3-004, ccd3-027, ccd4-025, ccd4-039
 Z-2 fails: over 10.4 and over their own bar at r 21.4: ccd3-002 1.00 0.97, ccd3-004 1.00 0.98, ccd3-027 1.00 1.00, ccd4-025 1.00 0.97, ccd4-039 1.00 0.97
-Z-3 holds: 0.6306 in null cells, 0.6503 at targets, error 0.0062; over 0.15 apart at r 21.8: ccd4-045
+Z-3 holds: 0.6306 in null cells, 0.6503 at targets, error 0.0094; over 0.15 apart at r 21.8: ccd4-045
 Z-4 holds: one night, fixed sky

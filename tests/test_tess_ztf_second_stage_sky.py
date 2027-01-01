@@ -143,6 +143,21 @@ class FixedSkyTest(unittest.TestCase):
         found = sky.on_maps(maps, np.array([[1, 4], [5, 0], [-1, 2]]))
         np.testing.assert_array_equal(found, [[maps[0, 0, 4, 1], 0.0, 0.0], [maps[1, 0, 4, 1], 0.0, 0.0]])
 
+    def test_a_cell_gives_up_the_flux_its_sky_shows_on_other_nights(self) -> None:
+        row = {"top": "6", "weight": "1", "fixed_top": "0", "fixed_weight": "0"}
+        self.assertAlmostEqual(sky.without_sky([row] * 4), 12.0)
+        star = row | {"fixed_top": "18", "fixed_weight": "3"}
+        self.assertAlmostEqual(sky.without_sky([star] * 4), 0.0)
+        half = row | {"fixed_top": "9", "fixed_weight": "3"}
+        self.assertAlmostEqual(sky.without_sky([half] * 4), 12.0 / math.sqrt(4 + 4 / 3))
+
+    def test_the_other_nights_leave_out_those_where_the_track_is_still_there(self) -> None:
+        maps = np.ones((2, 3, 5, 5))
+        maps[:, 2, 2, 2] = 7.0
+        track = np.array([[0.0, 0.0], [1.0, 0.0], [20.0, 0.0]])
+        found = sky.other_nights(maps, track, np.zeros((3, 2)), 0, 2)
+        np.testing.assert_array_equal(found, [7.0, 7.0])
+
 
 if __name__ == "__main__":
     unittest.main()

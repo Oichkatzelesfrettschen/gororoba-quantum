@@ -90,3 +90,9 @@ all 1,000,000 pairs are chance pairs. The bars stay 4 for the present linker, an
 **What follows.** If SL-8 holds on at least 25 links of the present linker, lists with surfaces are read with the joint bar,
 and lists without them with the present linker. If it fails with more chance pairs, the present linker stays for both. A
 smaller number of links decides nothing, and the present linker stays.
+
+## Correction, 2027-01-01
+
+The first addendum says that the joint bar links 42 chance pairs of CCD 4. It links 41: the pair that the bar was set by
+loses 6.8804, and 6.88 is that number rounded down. The bar stays as it was recorded, and every count uses it. The orbits
+of the three other real pairs, which the method promises, were first read after a review asked for them.

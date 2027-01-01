@@ -125,6 +125,12 @@ def excesses(held: Any, places: np.ndarray) -> np.ndarray:
     return out
 
 
+def starts_near(rows: list[Row], places: np.ndarray) -> float:
+    """The share of the peaks whose own place lies within NEAR px of a star."""
+    at = np.array([[float(r["column"]), float(r["row"])] for r in rows])
+    return float((np.hypot(at[:, None, 0] - places[:, 0], at[:, None, 1] - places[:, 1]).min(1) <= NEAR).mean())
+
+
 def moved() -> list[np.ndarray]:
     return [MOVE * np.array([a, b]) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)]
 
@@ -228,6 +234,21 @@ def report_text() -> str:
         for c in CLASSES:
             line = f"    {c}: {top[c]}, {rest[c] / sum(rest.values()):.3f}"
             text.append(line + (f"; {at_edge(grid).mean():.3f} of all places" if c == "edge" else ""))
+        shells = np.bincount(held["shell"][:HIGHEST], minlength=FAR_SHELL + 1)
+        starred = np.nan_to_num(excesses(held, places), nan=-np.inf)[:HIGHEST] >= EXCESS
+        text.append(
+            f"    by shell of distance, near to far: {' '.join(map(str, shells))}; star excess of {EXCESS:g} or more: "
+            f"{starred.sum()}, {(starred & (held['shell'][:HIGHEST] == FAR_SHELL)).sum()} of them in the far shell"
+        )
+        under_both = [rows[:STARRED], sorted(shell["reverse"], key=lambda r: -float(r["value"]))[:STARRED]]
+        shares = [
+            (starts_near(some, places), float(np.mean([starts_near(some, places + m) for m in moved()])))
+            for some in under_both
+        ]
+        text.append(
+            f"    of the {STARRED} highest within {NEAR:g} px of a star: {shares[0][0]:.3f} and {shares[0][1]:.3f} "
+            f"with moved stars; under a null by shell {shares[1][0]:.3f} and {shares[1][1]:.3f}"
+        )
         facts[field] = {"ratio": float(np.median(ratio)), "counts": counts, "bars": bars, "gap": gap, "error": error}
         facts[field]["bodies"] = sum(before), sum(after)
     test, other = facts["45"], facts["ccd3"]

@@ -54,6 +54,7 @@ WIDE = ("ccd3-002", "ccd3-004", "ccd3-027", "ccd4-025", "ccd4-039")  # the null 
 HIGH = (("ccd3-017", (-288.0, -288.0)), ("ccd3-001", (144.0, -288.0)))  # the two null cells above the pooled bar
 HALF = 24  # arcsec from a body to the edge of its patch
 CLOSE = 3.0  # arcsec from a body within which its score is read, as in the stack
+APART = 6.0  # arcsec between a track's places on two nights beyond which one night shows the sky of the other
 STRAY = 8.0  # arcsec a trial may run from the body
 TURN = 3  # steps of the rate axis on either side of the rate that fits an orbit to the body
 SIDE = 2 * HALF + 1
@@ -358,6 +359,22 @@ def on_maps(maps: np.ndarray, there: np.ndarray) -> np.ndarray:
     return np.asarray(np.where(inside, maps[:, np.arange(len(there)), row, column], 0.0))
 
 
+def other_nights(maps: np.ndarray, track: np.ndarray, reference: np.ndarray, n: int, half: int) -> np.ndarray:
+    """What the other nights hold at the place of the track on night n, where the track itself is over APART off."""
+    there = np.rint(track[n] - reference).astype(int) + half
+    return np.asarray(on_maps(maps, there)[:, np.hypot(*(track - track[n]).T) > APART].sum(1))
+
+
+def without_sky(rows: list[dict[str, str]]) -> float:
+    """S of a cell when each night gives up the flux that the other nights show at its place."""
+    top, weight, held, other = (
+        np.array([float(r[k]) for r in rows]) for k in ("top", "weight", "fixed_top", "fixed_weight")
+    )
+    seen = other > 0
+    share = np.where(seen, weight / np.where(seen, other, 1.0), 0.0)
+    return float((top - share * held).sum() / math.sqrt((weight + share * weight).sum()))
+
+
 def cells_stage(binned: dict[str, Path], store: Path) -> None:
     out = []
     for label, cell in HIGH:
@@ -383,8 +400,10 @@ def cells_stage(binned: dict[str, Path], store: Path) -> None:
         strongest = int(own[0].argmax())
         there = np.rint(spots[0][0, strongest] + reference[strongest] - reference).astype(int) + half
         sky = on_maps(maps, there)
+        fixed = [other_nights(maps, spots[0][0] + reference, reference, n, half) for n in k]
         for n, t in enumerate(times):
             values = {"top": own[0, n], "weight": own[1, n], "sky_top": sky[0, n], "sky_weight": sky[1, n]}
+            values |= {"fixed_top": fixed[n][0], "fixed_weight": fixed[n][1]}
             entry = {"place": label, "stack_S": found["largest_S"], "S": f"{total:.3f}", "night": f"{t:.3f}"}
             out.append(entry | {name: f"{v:.6g}" for name, v in values.items()})
         print(label, f"S {total:.3f} where the stack has {found['largest_S']}", flush=True)
@@ -457,16 +476,20 @@ def report_text() -> str:
     own = {p: passed[p, 21.4, "null"] for p in WIDE}
     every = {s: statistics.fmean(v for k, v in passed.items() if k[2] == s) for s in ("null", "target")}
     apart = [p for p in places() if abs(passed[p, 21.8, "null"] - passed[p, 21.8, "target"]) > 0.15]
-    error = math.sqrt(
-        sum(
-            float(((found[(*k[:2], "target")] > bars[k[0]]) * 1.0 - (v > bars[k[0]])).var(ddof=1)) / v.size
-            for k, v in found.items()
-            if k[2] == "null"
-        )
-    ) / len([k for k in found if k[2] == "null"])
+    gaps_by_place = [
+        statistics.fmean(passed[p, m, "target"] - passed[p, m, "null"] for m in driver.BODIES) for p in places()
+    ]
+    error = statistics.stdev(gaps_by_place) / math.sqrt(len(gaps_by_place))
     cells = checks.read(CELLS)
     named = {label: name_of([r for r in cells if r["place"] == label]) for label, _ in HIGH}
     text += [f"null cell of {p}: {name}; {why}" for p, (name, why) in named.items()]
+    for p, _ in HIGH:
+        rest = without_sky([r for r in cells if r["place"] == p])
+        mean, spread = statistics.fmean(nulls.scores[p]), statistics.stdev(nulls.scores[p])
+        text.append(
+            f"  {p} without the sky that other nights show at each night's place: S {rest:.2f}, where the null cells "
+            f"have {mean:.2f} with a spread of {spread:.2f}"
+        )
     verdicts = [
         ("Z-1", len(deeper) >= 3, f"{len(deeper)} of 5 deeper than the metadata: {', '.join(deeper) or 'none'}"),
         (

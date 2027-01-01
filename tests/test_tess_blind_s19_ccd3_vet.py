@@ -64,8 +64,19 @@ class ClosingTest(unittest.TestCase):
         vet.require_current([{"asked": "2026-12-26"}, {"asked": "2026-12-27"}], day)
         with self.assertRaisesRegex(SystemExit, "older than the closing day"):
             vet.require_current([{"asked": "2026-12-26"}, {"asked": "2026-12-21"}], day)
-        with self.assertRaisesRegex(SystemExit, "names no day"):
-            vet.require_current([{"asked": "2026-12-26"}, {}], day)
+        for answers in ([{"asked": "2026-12-26"}, {}], [{"asked": ""}], []):
+            with self.assertRaisesRegex(SystemExit, "names no day"):
+                vet.require_current(answers, day)
+
+    def test_an_option_counts_in_both_spellings_and_an_unknown_one_stops(self) -> None:
+        names = ("--sb-ident", "--closing")
+        for words in (["--closing", "2026-12-31"], ["--closing=2026-12-31"]):
+            self.assertEqual(
+                vet.split_options(["known", "d", *words], names), (["known", "d"], {"--closing": "2026-12-31"})
+            )
+        for words in (["--closin=2026-12-31"], ["--closing"], ["--closing="]):
+            with self.assertRaisesRegex(SystemExit, "no option"):
+                vet.split_options(["known", "d", *words], names)
 
 
 class HorizonsTest(unittest.TestCase):

@@ -3,7 +3,7 @@
 The linker keeps one motion of each peak and refuses 2003 UP292, whose score is flat over 3 arcsec a day. Reading the
 whole surfaces of both scores links that body and, at equal chance, more faint planted pairs. It also refuses bright ones
 that the motions link. A joint bar, which takes a pair that either reading accepts under a tighter limit, keeps most of
-both and lets in no more chance pairs on a set that had no part in choosing it. No new pair of detections follows.
+both and lets in no more chance pairs on a second set of pairs. No new pair of detections follows.
 
 The record is [PREDICTIONS-surface-link.md](../PREDICTIONS-surface-link.md) with its two addenda, and the numbers are in
 [reading.txt](reading.txt).
@@ -12,7 +12,7 @@ The record is [PREDICTIONS-surface-link.md](../PREDICTIONS-surface-link.md) with
 |---|---|---|---|
 | SL-1 | the present linker links 25 to 100 chance pairs of 750,000 | 42 | holds |
 | SL-2 | a loss of 11.2 lets in at least twice as many | 116 | holds |
-| SL-3 | at equal chance the surface linker gains less than 0.05 of the faint planted pairs | +0.0575 +- 0.0224 | fails |
+| SL-3 | at equal chance the surface linker gains less than 0.05 of the faint planted pairs | +0.0575 +- 0.0224 | fails, by a third of its error |
 | SL-4 | 2003 UP292 stays unlinked and 2003 VS2 links | both link | fails |
 | SL-5 | the present linker links 25 to 100 chance pairs of CCD 3 | 2 | fails |
 | SL-6 | the joint bar links as many of them | 2 | holds, without weight |
@@ -40,6 +40,9 @@ lose no more than a bar. At a bar of 8.03 it links as many chance pairs, 42.
 - **The record's first rule is not followed.** It said that the surface linker replaces the present one if SL-3 fails.
   SL-3 compared scores of 5 to 6.5 alone. Over the brighter pairs the replacement would lose 0.15. That was read after the
   fact, and it speaks against a change that would drop a known body, Chaos.
+- **The orbits matter little.** On those of 2003 VS2, of Chaos and of the pair without a name the surface linker gains 0.052,
+  0.058 and 0.049 of the faint pairs, and the joint bar 0.055, 0.062 and 0.055. The error holds the bar fixed; with one
+  standard deviation fewer or more chance pairs the gain of the surface linker is 0.049 or 0.084 ([rows](reading.txt)).
 
 ## The joint bar
 
@@ -52,10 +55,21 @@ after the planted shares were seen. On those shares it gains 0.061 +- 0.017 for 
 - **Rolled pairs can.** Each peak of CCD 4 keeps its place and takes the motion and surface of the peak 125 ranks on, which
   makes every one of 1,000,000 pairs a chance pair. They had no part in choosing the bars. The present linker links 57 and
   the joint bar 54, and 29 pairs link by one of them alone, so the difference of 3 stands against a limit of 11.
+- **They are not a wholly new set.** The places and the surfaces of sector 45 are those of the first set, and places that an
+  orbit joins stay joined. On the places that no kept pair of the first set joins the counts are 39 and 35, with 24 by one
+  alone, and say the same.
 - **So lists with surfaces are read with the joint bar,** as the second addendum sets out, and lists without surfaces with
   the present linker. Surfaces cost a second search of a field on a card, 20 to 60 s a core.
 - **A body that had no part in this links too.** 2007 XV50 joins its two peaks on CCD 3 and in sector 45 at a chi-square of
   0.18 and a loss of 4.59.
+
+## A better bar, not yet tested
+
+A review proposed the loss as a share of the two squared scores, since a small error of motion costs a score in
+proportion. At equal chance on the first set that share is at most 0.1213. It keeps 0.872 of the faint planted pairs and
+0.979 of the bright ones, links 2003 UP292, 2003 VS2 and Chaos, refuses the pair without a name, and links 47 rolled pairs. One
+number would then do what the joint bar does with two. It was chosen after all of these numbers were seen, so it changes
+nothing until it is predicted and read on peaks of another field.
 
 ## No new pair
 

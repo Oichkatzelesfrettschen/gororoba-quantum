@@ -421,7 +421,7 @@ def horizons_radec(answer: dict[str, Any], expect: str) -> list[tuple[float, flo
 def require_current(answers: list[dict[str, Any]], closing: datetime.date) -> None:
     """Stop unless every catalog answer was asked on the closing day of the peak or later."""
     asked = [a.get("asked") for a in answers]
-    if None in asked:
+    if not asked or not all(asked):
         raise SystemExit("an sb_ident answer names no day it was asked on; ask again before the peak is closed")
     oldest = min(datetime.date.fromisoformat(str(day)) for day in asked)
     if oldest < closing:
@@ -524,13 +524,29 @@ def known(dest: Path, answers_file: Path | None, closing: datetime.date | None =
     )
 
 
+def split_options(argv: list[str], known_options: tuple[str, ...]) -> tuple[list[str], dict[str, str]]:
+    """The plain arguments, and the value of each option given as --name VALUE or --name=VALUE; another option stops."""
+    plain, given, rest = [], {}, iter(argv)
+    for word in rest:
+        if not word.startswith("--"):
+            plain.append(word)
+            continue
+        name, equals, value = word.partition("=")
+        value = value if equals else next(rest, "")
+        if name not in known_options or not value:
+            raise SystemExit(f"{word} is no option with a value here")
+        given[name] = value
+    return plain, given
+
+
 def main() -> None:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args, given = split_options(
+        sys.argv[1:],
+        {"score": ("--limit",), "known": ("--sb-ident", "--closing")}.get(sys.argv[1] if sys.argv[1:] else "", ()),
+    )
     if args[:1] == ["score"] and len(args) == 4:
-        limit = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--limit=")), None)
-        score(Path(args[1]), Path(args[2]), Path(args[3]), limit)
-    elif args[:1] == ["known"] and len(args) in (2, 3, 4):
-        given = {o: sys.argv[sys.argv.index(o) + 1] for o in ("--sb-ident", "--closing") if o in sys.argv}
+        score(Path(args[1]), Path(args[2]), Path(args[3]), int(given["--limit"]) if "--limit" in given else None)
+    elif args[:1] == ["known"] and len(args) == 2:
         closing = datetime.date.fromisoformat(given["--closing"]) if "--closing" in given else None
         known(Path(args[1]), Path(given["--sb-ident"]) if "--sb-ident" in given else None, closing)
     else:

@@ -165,11 +165,15 @@ def across(line: np.ndarray, rate: np.ndarray, face: np.ndarray, others: Any, he
     return loss, chi
 
 
+def moved_on(depth: int) -> np.ndarray:
+    """The peak ROLL ranks on in the list of each pass, around its end."""
+    return np.concatenate([start + (np.arange(depth) + ROLL) % depth for start in (0, depth)])
+
+
 def rolled(ccd: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The peaks of a field with the motions and surfaces of each pass moved on by ROLL ranks."""
     lines, rates, faces = listed(ccd)
-    depth = DEPTH[ccd]
-    source = np.concatenate([start + (np.arange(depth) + ROLL) % depth for start in (0, depth)])
+    source = moved_on(DEPTH[ccd])
     return lines, rates[source], faces[source]
 
 
@@ -209,12 +213,12 @@ def pairing(held: Kept, first: str, second: str, top: int | None = None) -> np.n
     return out
 
 
-def planted(band: tuple[float, float] = BAND) -> tuple[np.ndarray, np.ndarray, int]:
-    """Loss and chi-square of each pair of planted bodies of `band`, [body of 19, body of 45], over the orbits of 2003
-    UP292 turned to their own motions; and how many of the bodies peak off their surface."""
-    turns = peak_trace.turns(
-        one.FAINT, {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in ("19", "45")}
-    )
+def planted(
+    band: tuple[float, float] = BAND, orbits: str = one.FAINT
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
+    """Loss, chi-square and sum of the two squared scores of each pair of planted bodies of `band`, [body of 19, body of
+    45], over the `orbits` of a real pair turned to their own motions; and how many bodies peak off their surface."""
+    turns = peak_trace.turns(orbits, {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in ("19", "45")})
     scores, tops, slips = [], [], []
     for sector, k in (("19", 0), ("45", 2)):
         d = np.load(OUT / f"plants-{sector}.npz")
@@ -226,7 +230,7 @@ def planted(band: tuple[float, float] = BAND) -> tuple[np.ndarray, np.ndarray, i
         slips.append(slip)
     loss = np.stack([t + tops[1] - (s + scores[1]).max(1) for s, t in zip(scores[0], tops[0], strict=True)])
     off = sum(int((np.abs(s).max(1) > HALF).sum()) for s in slips)
-    return loss, faint_motion.least_chi(turns, *slips), off
+    return loss, faint_motion.least_chi(turns, *slips), tops[0][:, None] + tops[1], off
 
 
 def error_of(gap: np.ndarray) -> float:
@@ -242,7 +246,7 @@ def fresh_text(bar: float) -> list[str]:
     """The joint bar: what it keeps of planted pairs, and two sets of chance pairs that had no part in choosing it."""
     text = [f"joint bar: chi-square under {JOINT[0]:g} or a loss of at most {JOINT[1]:g}; planted pairs kept"]
     for band in (BAND, BRIGHT):
-        loss, chi, _ = planted(band)
+        loss, chi, _, _ = planted(band)
         old, new, both = chi < control.LEVEL, loss <= bar, joined(loss, chi)
         text.append(
             f"  {band[0]:g} to {band[1]:g}, {len(loss)} by {loss.shape[1]}: present {old.mean():.4f}, loss "
@@ -282,11 +286,47 @@ def fresh_text(bar: float) -> list[str]:
     return text
 
 
+def after_text(bar: float) -> list[str]:
+    """What a review asked for: the orbits of the other real pairs, the rolled pairs on places not met before, and the
+    loss as a share of the two squared scores."""
+    text = ["faint planted pairs on the orbits of the other real pairs: present, loss less present, joint less present"]
+    for name in [r["name"] for r in control.table(peak_trace.OUT / "joint.tsv") if r["name"] != one.FAINT]:
+        loss, chi, _, _ = planted(BAND, name)
+        old = chi < control.LEVEL
+        gaps = [(kept * 1.0 - old) for kept in (loss <= bar, joined(loss, chi))]
+        text.append(f"  {name}: {old.mean():.4f}, " + ", ".join(f"{g.mean():+.4f} {error_of(g):.4f}" for g in gaps))
+    first, again = (dict(np.load(OUT / f"pairs-ccd4{kind}.npz")) for kind in ("", "-rolled"))
+    met = set(zip(first["first"].tolist(), first["second"].tolist(), strict=True))
+    fresh = np.array([p not in met for p in zip(again["first"].tolist(), again["second"].tolist(), strict=True)])
+    old, both = again["chi"] < control.LEVEL, joined(again["loss"], again["chi"])
+    text.append(
+        f"rolled links on places that no kept pair of the first set joins: {int((old & fresh).sum())} by the present "
+        f"linker, {int((both & fresh).sum())} by the joint bar, {int(((old != both) & fresh).sum())} by one alone"
+    )
+    squares = [listed(where)[2].max((1, 2)) ** 2 for where in ("ccd4", "45")]
+    part = first["loss"] / (squares[0][first["first"]] + squares[1][first["second"]])
+    chance = np.any([pairing(first, *p) for p in CHANCE], 0)
+    top = float(np.sort(part[chance])[int((first["chi"][chance] < control.LEVEL).sum()) - 1])
+    rolled_part = again["loss"] / (squares[0][moved_on(DEPTH["ccd4"])][again["first"]] + squares[1][again["second"]])
+    text.append(
+        f"chosen after the fact: a loss of at most {top:.4f} of the two squared scores, equal chance on the first set; "
+        f"{int((rolled_part <= top).sum())} rolled links"
+    )
+    for band in (BAND, BRIGHT):
+        loss, chi, whole, _ = planted(band)
+        gap = (loss / whole <= top) * 1.0 - (chi < control.LEVEL)
+        text.append(
+            f"  planted {band[0]:g} to {band[1]:g}: {(loss / whole <= top).mean():.4f}, less the present "
+            f"{gap.mean():+.4f} {error_of(gap):.4f}"
+        )
+    return text
+
+
 def report_text() -> str:
     held: Kept = dict(np.load(OUT / "pairs-ccd4.npz"))
     chance = np.any([pairing(held, *p) for p in CHANCE], 0)
     losses, chis = np.sort(held["loss"][chance]), held["chi"][chance]
-    loss, chi, off = planted()
+    loss, chi, _, off = planted()
     text = [
         f"{len(loss)} by {loss.shape[1]} planted bodies of score {BAND[0]:g} to {BAND[1]:g}, {off} off their surface"
     ]
@@ -360,7 +400,7 @@ def report_text() -> str:
         ),
     )
     text += [f"{name} {'holds' if good else 'fails'}: {what}" for name, good, what in verdicts]
-    text += fresh_text(bar)
+    text += fresh_text(bar) + after_text(bar)
     return "\n".join(text) + "\n"
 
 

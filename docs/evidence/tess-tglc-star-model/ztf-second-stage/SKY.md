@@ -37,17 +37,20 @@ record is [PREDICTIONS-ztf-second-stage-sky.md](../PREDICTIONS-ztf-second-stage-
   score high too. At r 21.4 nearly all pass even the bar of 17.8; at r 21.8 no more than 0.23 do at four of the five.
 - **The metadata err in both directions.** They count a night as six images at most, which is too few where a night holds
   many, and they know no star. No number from them stands for one place.
-- **The targets pass a little more often,** 0.650 against 0.631 with an error of 0.006, three errors and far inside the
-  0.05 asked for. The likely reason is that the null cells lie further out, where fewer images reach; that is not tested.
+- **The targets pass a little more often,** 0.650 against 0.631, which is two errors of 0.009 over the 14 places and far
+  inside the 0.05 asked for. One place, ccd4-045, gives two fifths of the difference. The likely reason is that the null cells lie further out, where fewer images reach; that is not tested.
 
 ## The two null cells above the bar
 
 - **ccd3-017, S 12.46, is one night.** 51 images of 2019-10-31 give 8.56 of it. That night has the second most images of
   the place, and half of them a seeing over 3.2 arcsec where the place has 2.2. The same sky reads +2.3 on the three
-  other nights that hold it. JPL lists no body nearer than 188 arcsec at V under 24 (asked on 2027-01-01 UTC). What stood
+  other nights that hold it. The count of images and their seeing are from the image list of the cutout store, which is not
+  kept here. JPL lists no body nearer than 188 arcsec at V under 24 (asked on 2027-01-01 UTC). What stood
   there is not named. Without that night S is 4.14, under every bar.
 - **ccd3-001, S 7.86, is fixed sky.** The place its strongest night reads gives +4.3 over 15 other nights, which a moving
-  body cannot do and a residual of a star can.
+  body cannot do and a residual of a star can. That night gives only 0.93 of S, so every night was then read the same way,
+  after the fact: each gives up the flux that the other nights show at its place. S falls to 5.93, and the null cells
+  of the place have 6.20 with a spread of 0.29. The same step leaves ccd3-017 at 8.84, since its one night stays.
 
 Neither is a source on a track, so neither speaks against the null result. Both show that null cells hold more than
 noise, which the bar takes in, since it is set from their scatter.

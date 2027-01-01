@@ -44,3 +44,11 @@ SL-6 holds: 2 by the joint bar, 0 pairs linked by one alone
 SL-7 holds: 57 links of chance in 1,000,000 rolled pairs
 SL-8 holds: 54 by the joint bar, 29 pairs linked by one alone
 lists with surfaces are read with the joint bar
+faint planted pairs on the orbits of the other real pairs: present, loss less present, joint less present
+  84922 (2003 VS2): 0.8140, +0.0521 0.0226, +0.0551 0.0171
+  19521 Chaos (1998 WH24): 0.8080, +0.0582 0.0226, +0.0618 0.0169
+  pair: 0.7978, +0.0491 0.0231, +0.0548 0.0172
+rolled links on places that no kept pair of the first set joins: 39 by the present linker, 35 by the joint bar, 24 by one alone
+chosen after the fact: a loss of at most 0.1213 of the two squared scores, equal chance on the first set; 47 rolled links
+  planted 5 to 6.5: 0.8722, less the present +0.0624 0.0209
+  planted 6.5 to 99: 0.9791, less the present -0.0041 0.0058

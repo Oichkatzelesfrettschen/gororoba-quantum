@@ -2,7 +2,7 @@
 
 The reversed pass holds no body, and its highest peak sets the bar R of a CCD. Two causes are named here. The search
 measures the noise of far trials by that of all trials, which is smaller, and so reads far noise as high scores. Stars
-on the path add to a smaller share of the peaks. All five predictions hold
+on the path add to a smaller share of the peaks, some of the highest among them. All five predictions hold
 ([record](../PREDICTIONS-reversed-peak-causes.md), [numbers](reading.txt)).
 
 | | Prediction | Result | |
@@ -36,7 +36,8 @@ Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the fir
   core and keeps 7 to 10 percent. Four shells of equal noise would share by their numbers of trials and not equally.
 - **R falls where the far shell set it and rises where the first shell did.** The first shell has the smaller noise, and a
   null of its own raises its scores. So a null by shell is no gain in depth on every CCD.
-- **The catalogued bodies found stay the same,** three, three and one; 2018 PO175 is a second on CCD 3 under both. The
+- **The catalogued bodies found stay the same,** three, three and one. The list they are
+  held against is older than 2018 PO175, which both searches of CCD 3 find as well. The
   [known-body gate](../known-body-gate/RESULT.md) finds the same five bodies of CCDs 3 and 4 under both and reads undecided.
   Its change in z is zero by construction, since it holds each body against the null of its own track.
 
@@ -45,7 +46,11 @@ Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the fir
 About half of the 250 highest reversed peaks of a CCD pass a star of G under 10 within 5 px on three bins or more. Their
 bins near the star hold 0.79 to 0.91 standard deviations more than with the stars moved by 40 px, and an excess of 2 or
 more stands at 0.159, 0.268 and 0.218 of them against 0.073, 0.111 and 0.076. So stars carry some peaks of every CCD, five
-to nine in a hundred of those listed, and they do not carry the highest.
+to nine in a hundred of those listed. Of the 60 highest, 6 have such an excess.
+
+On the two CCDs of sector 19 the peaks also start near such stars: 0.120 and 0.156 of the 250 highest lie within 5 px of
+one, where moved stars give 0.046 and 0.017. A null by shell leaves 0.096 and 0.112, so it does not cure this. Sector 45 has
+0.056 against 0.040. This was read after the predictions, and a mask about bright stars is not tested.
 
 ## The 20 highest of each CCD
 
@@ -58,7 +63,13 @@ to nine in a hundred of those listed, and they do not carry the highest.
 | None of these | 9 | 5 | 6 | 0.53, 0.45, 0.46 |
 
 The classes are asked in this order and the first that holds is named. Of the 60 highest, 36 are far trials and 20 have none
-of the causes tested. Those 20 need no further cause: a list of many trials has a highest noise peak.
+of the causes tested. Three limits of this table:
+
+- **The first class says little more than that a peak lies in the far shell.** 37 of the 60 do, and 36 of them fall under
+  the bar. That the null is the cause rests on the searches with a null by shell above, and not on this class.
+- **It hides stars.** Four of the far trials, three on CCD 4 and one on CCD 3, have a star excess of 2 or more too.
+- **The third shell has a smaller share of the same cause.** Its null is 1.07 to 1.08 times the one used, and 14 of the 60
+  highest lie there, most of them among those without a class.
 
 ## A peak that the lower bar of CCD 3 lets through
 
