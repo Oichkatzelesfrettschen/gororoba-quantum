@@ -123,3 +123,15 @@ def test_the_plan_holds_other_nights_and_no_published_night() -> None:
     require(len(plan) == 77)
     require(not {int(float(r["mjd"])) for r in plan} & published)
     require(sum(float(r["mjd"]) < warps.SPLIT for r in plan) == 57)
+
+
+def test_profile_width_returns_a_gaussian() -> None:
+    grid = np.arange(-12, 13) * 0.25
+    gx, gy = np.meshgrid(grid, grid)
+    flux = 0.7 * np.exp(-4 * np.log(2) * ((gx - 0.2) ** 2 + (gy + 0.1) ** 2) / 1.4**2)
+    require(bool(np.allclose(warps.profile_width(flux, grid), (1.4, 0.2, -0.1), atol=1e-6)))
+
+
+def test_scores_refuses_a_thin_cell() -> None:
+    s = warps.scores(np.array([3.0, 3.0]), np.array([1.0, 4.0]), 2.0)
+    require(s[0] == -np.inf and s[1] == 1.5)

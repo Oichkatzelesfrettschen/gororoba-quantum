@@ -415,7 +415,7 @@ def score_stage(work: Path, unblind: bool) -> None:
                 pick = None
                 for part, some in parts.items():
                     a, b = cell_sums([plain[k] for k in some], set_of[:, some], [(0.0, 0.0)])
-                    # the whole era meets the weight floor of its control cells; the parts are read on the orbit it picks
+                    # the whole era meets the floor of its control cells; the parts are read on the orbit it picks
                     s = scores(a, b, floors[era] if pick is None else 0.0)[0]
                     pick = int(np.argmax(s)) if pick is None else pick
                     flux = a[0, pick] / b[0, pick] if b[0, pick] > 0 else math.nan
@@ -441,7 +441,7 @@ def profile_width(flux: np.ndarray, grid: np.ndarray) -> tuple[float, float, flo
 
 
 def nights_stage(work: Path) -> None:
-    """The early home cell and its control cells with each night left out, and the stacked profile of the picked orbit."""
+    """The early home and control cells with each night left out, and the stacked profile of the picked orbit."""
     states, _ = family()
     plan, used = read_rows(OUT / "plan.tsv"), read_rows(OUT / "exposures.tsv")
     pick = next(int(r["orbit"]) for r in read_rows(OUT / "home.tsv") if r["era"] == "early")
