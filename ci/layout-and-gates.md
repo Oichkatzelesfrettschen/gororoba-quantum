@@ -237,7 +237,7 @@ the ledger, float-free JSON, or covered by a reason under the ledger's
 `exempt` map, and each bound record to be listed by some gate;
 `ci/replay_check.py`, `| cmp -` and `--out` beside `--check` or `--replay`
 must be listed.
-A retained file that a producer's own `--check` or a test compares byte for byte, outside those
+A retained file that the script of a gate compares byte for byte in its own `--check`, outside those
 forms, is accepted without an entry, a runner-image record or an exemption (owner, 2026-12-22, in answer to
 [issue 766](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/766)): the comparison itself
 fails on a changed byte, and git holds the retained file. The class held 1,355 float-carrying or non-JSON

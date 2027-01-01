@@ -284,6 +284,16 @@ def component_item(item: tuple[str, str, int, int]) -> dict[str, Any]:
     }
 
 
+def segre_item(rank: int) -> dict[str, int]:
+    """The count over F_5 of the hyperplane section of one rank, beside its formula."""
+    return {"rank": rank, "points": projective_points(segre_section(rank), 16, 5), "formula": segre_formula(rank, 5)}
+
+
+def degenerate_item(prime: int) -> dict[str, int]:
+    """The count of the section w = 0 of Z over one prime field."""
+    return {"prime": prime, "points": projective_points(degenerate_section(), 16, prime)}
+
+
 def items() -> list[tuple[str, str, int, int]]:
     return [
         (fiber, source, prime, root)
@@ -325,13 +335,8 @@ def build_result() -> dict[str, Any]:
     result: dict[str, Any] = {
         "schema": "a5-component-points/1",
         "components": parallel.ordered_map(component_item, items(), min_items=1),
-        "segre_sections": [
-            {"rank": r, "points": projective_points(segre_section(r), 16, 5), "formula": segre_formula(r, 5)}
-            for r in SEGRE
-        ],
-        "degenerate_section": [
-            {"prime": q, "points": projective_points(degenerate_section(), 16, q)} for q in (3, 5, 7)
-        ],
+        "segre_sections": parallel.ordered_map(segre_item, list(SEGRE), min_items=1),
+        "degenerate_section": parallel.ordered_map(degenerate_item, [3, 5, 7], min_items=1),
         "inputs": {
             name: hashlib.sha256((IDEALS / name).read_bytes()).hexdigest()
             for data in FIBERS.values()

@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -23,22 +24,48 @@ def expect(actual: object, expected: object) -> None:
         raise AssertionError(f"{actual!r} differs from {expected!r}")
 
 
-def test_finite_symmetries_reproduce_the_record() -> None:
-    record = json.loads((EVIDENCE / "finite-symmetries/result.json").read_text(encoding="utf-8"))
-    expect(finite_symmetries.build_result(), record)
+def test_one_flipped_sign_breaks_an_automorphism() -> None:
+    eps = finite_symmetries.reflection(8)
+    expect(finite_symmetries.failed_products(eps), 0)
+    flipped = (1, [[(-v[0], 0) if i == j == 9 else v for j, v in enumerate(row)] for i, row in enumerate(eps[1])])
+    if finite_symmetries.failed_products(flipped) == 0:
+        raise AssertionError("a flipped sign keeps every product")
 
 
-def test_finite_symmetries_controls() -> None:
-    finite_symmetries.self_test()
+def test_the_four_maps_generate_a_group_of_order_36() -> None:
+    maps = finite_symmetries.generators()
+    expect(set(finite_symmetries.relations(maps).values()), {True})
+    expect(finite_symmetries.group_order(maps), 36)
+    identity = finite_symmetries.compose(maps["eps_4"], maps["eps_4"])
+    expect(finite_symmetries.group_order({**maps, "psi_4": identity}), 12)
 
 
-def test_identification_reproduces_the_record() -> None:
-    record = json.loads((EVIDENCE / "component-points/identification.json").read_text(encoding="utf-8"))
-    expect(degree20_identification.build_result(), record)
+def test_normalizer_kind_refuses_a_changed_split_sign() -> None:
+    eps = finite_symmetries.reflection(16)
+    expect(finite_symmetries.normalizer_kind(eps), "antilinear")
+    rows = [[(-v[0], 0) if i == j and i in (1, 17) else v for j, v in enumerate(r)] for i, r in enumerate(eps[1])]
+    expect(finite_symmetries.normalizer_kind((1, rows)), None)
 
 
-def test_identification_controls() -> None:
-    degree20_identification.self_test()
+@pytest.mark.parametrize("root", [1, -1])
+def test_phi_embeds_the_hyperplane_of_w(root: int) -> None:
+    forms = list(degree20_identification.phi(root).values())
+    expect(degree20_identification.rank(forms), 15)
+    expect(degree20_identification.rank([*forms, degree20_identification.form_w(root)]), 16)
+
+
+def test_jacobian_rank_drops_at_a_point_with_zero_matrix() -> None:
+    w, equations = degree20_identification.form_w(1), degree20_identification.equations_of_z()
+    point = {degree20_identification.L[0, 2]: degree20_identification.ONE}
+    expect(degree20_identification.jacobian_rank(equations, w, point), 9)
+    smooth = degree20_identification.section_point([1, 1, 0, 0], [0, 0, 1, 1], 1)
+    expect(degree20_identification.jacobian_rank(equations, w, smooth), 10)
+
+
+def test_rank_over_the_gaussian_rationals() -> None:
+    one, i = degree20_identification.ONE, (Fraction(0), Fraction(1))
+    expect(degree20_identification.rank([{0: one, 1: i}, {0: i, 1: (Fraction(-1), Fraction(0))}]), 1)
+    expect(degree20_identification.rank([{0: one, 1: i}, {0: i, 1: one}]), 2)
 
 
 @pytest.mark.parametrize("rank", [1, 2, 3, 4])

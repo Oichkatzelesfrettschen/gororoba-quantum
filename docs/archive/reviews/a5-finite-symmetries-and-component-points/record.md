@@ -34,7 +34,7 @@ DeepSeek: fix first. Mistral and Andorra: proceed.
 | 10 | The last two formulas are fitted, and their derivation is not written (Mistral) | Fixed: their coefficients are the base-5 digits of the F_5 counts; the F_13 counts are the test |
 | 11 | The nullity of N+ and N- enters through a default (Mistral) | Fixed: an explicit table |
 | 12 | Five coordinates that PHI sends to zero are not named (Mistral) | Fixed |
-| 13 | The tests call `self_test` only, so an empty exchange table passes (Andorra) | Refuted: `test_finite_symmetries_reproduce_the_record` rebuilds the record through `validate` |
+| 13 | The tests call `self_test` only, so an empty exchange table passes (Andorra) | Refuted at that head, where a test rebuilt the record through `validate`; since the hosted round the gate does that, and a test changes one orbit of the record and expects `validate` to refuse it |
 | 14 | The rank-4 section as the adjoint variety names no reason; who proposed the map is no evidence (DeepSeek) | Fixed: the incidence variety is named, the sentence on the map is gone |
 | 15 | The gate times are low (Mistral, DeepSeek) | Fixed: 3 s and 65 s |
 | 16 | The README gives the singular locus as the points with a = 0, and the script proves containment only (DeepSeek) | Fixed: the text says singular at least there, which is all the exclusion uses |
@@ -53,3 +53,10 @@ Segre embedding, or a cone over a surface. A5-456 already gives a parametrizatio
 | 1 | The finding on the singular locus has no disposition | Fixed: row 16 above |
 | 2 | The checks ran on the branch and not on the head merged with main; the link check did not run | Fixed: run on the merged head |
 | 3 | No reader saw the paragraph of `ci/layout-and-gates.md` | Checked against PR 773, which counts 1,355 float-carrying or non-JSON files in 55 gates; the class is now named so |
+
+## Hosted Codex, at e4beaaf38
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The tests replay retained records inside the behavioral suite | Fixed: the replays stay in the three gates, and the tests use constructed inputs |
+| 2 | The counts of the Segre sections and of the section of Z run serially | Fixed: both go through the shared pool |
