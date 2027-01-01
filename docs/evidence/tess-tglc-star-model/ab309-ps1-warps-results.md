@@ -22,7 +22,8 @@ left both open.
 
 PW-6 to PW-9 were written after the home cell was read and before their numbers existed.
 
-- **All three filters carry it.** On the orbit that the whole early set picks, g, r and i read 3.3, 6.4 and 7.0.
+- **All three filters carry it.** On the orbit that the whole early set picks, g, r and i read 3.3, 6.4 and 7.0. Under the assumed colors they give r 23.22, 22.83
+  and 22.70, with errors of 0.33, 0.17 and 0.15 from S: one brightness fits (chi-square 2.2 for 2).
 - **The catalogued orbit is no rival.** Its error ellipse is hundreds of arcsec long, so one track of it misses the body in most cases, whatever the ZTF source is.
   PW-3 is a weak prediction. The evidence is the ZTF orbit against its control cells.
 - **Both surveys pick nearby orbits** (read after the home cell). The orbit that the early set picks lies 1.5 arcsec in 2010, 1.0 in 2011 and 0.2 in 2013
@@ -50,6 +51,7 @@ cell, as it does of a control cell; a reader found it. With that floor every num
 - The halves of PW-2 split at the median date of the planned exposures, inside one night; PW-7 splits by whole nights.
 - 21 of 57 early exposures are out, for want of two references anywhere near. Of the 36 used, 17 have a gap or a star at the place itself. The plan took four references by date, without knowing
   which of them cover the place.
+- The mixed cells of PW-9 are turns of one assignment of offsets to nights and share single nights, so they are fewer than 160 independent trials.
 - Every null shares the family and the fetched squares. A reversed or permuted track of the body leaves those squares, so none was read.
 - The family holds 3,516 orbits within 3 arcsec of the best ZTF track, which carry to 19 arcsec in 2010; the control cells carry the same family.
 - Early and late share the telescope of the published places, on other nights.
