@@ -2619,6 +2619,13 @@
    "value": 41619,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
    "index": 504
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/more_images.py",
+   "name": "SEED",
+   "value": 50573,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 505
   }
  ],
  "runtime": [
