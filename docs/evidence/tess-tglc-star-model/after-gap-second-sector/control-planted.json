@@ -1,0 +1,109 @@
+{
+ "sectors": [
+  59,
+  67
+ ],
+ "squares": {
+  "far": {
+   "interleaved": {
+    "at_zero": 0.8365,
+    "half_correlation": [
+     0.9993,
+     0.9998
+    ],
+    "null_largest": 0.04408,
+    "null_rms": 0.01433,
+    "peak": [
+     0,
+     0
+    ],
+    "places": 13520,
+    "shared_fraction": 0.8367,
+    "shared_fraction_error": 0.01434,
+    "sigma": 58.36,
+    "star_light_ratio": [
+     1.183,
+     1.13
+    ],
+    "verdict": "returns"
+   },
+   "level_above_quiet": [
+    1082.0,
+    2858.0
+   ],
+   "time": {
+    "at_zero": 0.8366,
+    "half_correlation": [
+     0.9993,
+     0.9996
+    ],
+    "null_largest": 0.04406,
+    "null_rms": 0.01433,
+    "peak": [
+     0,
+     0
+    ],
+    "places": 13520,
+    "shared_fraction": 0.8369,
+    "shared_fraction_error": 0.01433,
+    "sigma": 58.38,
+    "star_light_ratio": [
+     1.183,
+     1.129
+    ],
+    "verdict": "returns"
+   }
+  },
+  "read": {
+   "interleaved": {
+    "at_zero": 0.7018,
+    "half_correlation": [
+     0.9995,
+     0.9997
+    ],
+    "null_largest": 0.05104,
+    "null_rms": 0.01572,
+    "peak": [
+     0,
+     0
+    ],
+    "places": 13289,
+    "shared_fraction": 0.7019,
+    "shared_fraction_error": 0.01572,
+    "sigma": 44.65,
+    "star_light_ratio": [
+     1.881,
+     1.075
+    ],
+    "verdict": "returns"
+   },
+   "level_above_quiet": [
+    1047.0,
+    2272.0
+   ],
+   "time": {
+    "at_zero": 0.702,
+    "half_correlation": [
+     0.997,
+     0.9996
+    ],
+    "null_largest": 0.05097,
+    "null_rms": 0.01572,
+    "peak": [
+     0,
+     0
+    ],
+    "places": 13289,
+    "shared_fraction": 0.7026,
+    "shared_fraction_error": 0.01573,
+    "sigma": 44.66,
+    "star_light_ratio": [
+     1.876,
+     1.076
+    ],
+    "verdict": "returns"
+   }
+  }
+ },
+ "verdict": "returns"
+}

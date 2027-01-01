@@ -1,0 +1,427 @@
+{
+ "schema": "kernel-cz-rest-v1",
+ "run": "2026-12-31T061727.093428Z",
+ "collect_sha256": "592ef8a9aead7b7c307fff8e4c5823bacfa5e690f62f0845f6a8671543632786",
+ "verdicts": {
+  "151": "pulses disturb",
+  "109": "gates, fast"
+ },
+ "sites": [
+  {
+   "center": 151,
+   "neighbor": 138,
+   "planted_off": -0.0018,
+   "least_assignment": 0.9763,
+   "assignment_moved": 0.0127,
+   "least_kept": 0.9202,
+   "least_kept_when_filled": 0.9661,
+   "neighbor_in": {
+    "0": {
+     "seven_in_a_row": 0.9386,
+     "gates": {
+      "70": 0.3377,
+      "310": 0.4788
+     },
+     "waits": {
+      "70": 0.0419,
+      "310": 0.0583
+     },
+     "pulses": {
+      "early": 0.3205,
+      "late": -0.0017
+     },
+     "filled_adds": -0.1451,
+     "at_rest": {
+      "plain": {
+       "70": -0.0745,
+       "310": -0.3375
+      },
+      "flip": {
+       "70": 0.0713,
+       "310": 0.3645
+      },
+      "early": {
+       "310": -0.3455
+      },
+      "late": {
+       "310": -0.3585
+      }
+     },
+     "along_z": {
+      "row": 0.0213,
+      "plain": 0.0421,
+      "flip": -0.0286
+     },
+     "least_length": 0.8887,
+     "moved": {
+      "gates 01": 0.0942,
+      "waits 01": 0.0045,
+      "gates 02": 0.0511,
+      "waits 02": 0.0303,
+      "gates 03": 0.0121,
+      "waits 03": 0.0107
+     }
+    },
+    "1": {
+     "seven_in_a_row": 0.7648,
+     "gates": {
+      "70": 0.1372,
+      "310": 0.2178
+     },
+     "waits": {
+      "70": 0.0184,
+      "310": 0.1002
+     },
+     "pulses": {
+      "early": 0.2878,
+      "late": -0.0102
+     },
+     "filled_adds": -0.2043,
+     "at_rest": {
+      "plain": {
+       "70": -0.1142,
+       "310": -0.5963
+      },
+      "flip": {
+       "70": 0.1194,
+       "310": 0.6321
+      },
+      "early": {
+       "310": -0.5953
+      },
+      "late": {
+       "310": -0.6016
+      }
+     },
+     "along_z": {
+      "row": 0.0311,
+      "plain": 0.0649,
+      "flip": 0.0511
+     },
+     "least_length": 0.8947,
+     "moved": {
+      "gates 01": 0.0026,
+      "waits 01": -0.0156,
+      "gates 02": -0.0035,
+      "waits 02": -0.0036,
+      "gates 03": -0.0086,
+      "waits 03": 0.0207
+     }
+    }
+   },
+   "verdict": "pulses disturb"
+  },
+  {
+   "center": 53,
+   "neighbor": 52,
+   "planted_off": 0.0303,
+   "least_assignment": 0.9651,
+   "assignment_moved": 0.0127,
+   "least_kept": 0.906,
+   "least_kept_when_filled": 0.9622,
+   "neighbor_in": {
+    "0": {
+     "seven_in_a_row": -0.0386,
+     "gates": {
+      "70": -0.1008,
+      "310": -0.0118
+     },
+     "waits": {
+      "70": 0.0359,
+      "310": 0.0133
+     },
+     "pulses": {
+      "early": -0.0333,
+      "late": 0.0064
+     },
+     "filled_adds": -0.1946,
+     "at_rest": {
+      "plain": {
+       "70": 0.2673,
+       "310": 1.0577
+      },
+      "flip": {
+       "70": -0.1062,
+       "310": -0.9291
+      },
+      "early": {
+       "310": 0.978
+      },
+      "late": {
+       "310": 0.93
+      }
+     },
+     "along_z": {
+      "row": -0.0001,
+      "plain": 0.0302,
+      "flip": 0.0994
+     },
+     "least_length": 0.8016,
+     "moved": {
+      "gates 01": -0.0086,
+      "waits 01": -0.0455,
+      "gates 02": 0.0405,
+      "waits 02": 0.0348,
+      "gates 03": -0.0094,
+      "waits 03": 0.0243
+     }
+    },
+    "1": {
+     "seven_in_a_row": -0.0516,
+     "gates": {
+      "70": -0.0804,
+      "310": -0.0454
+     },
+     "waits": {
+      "70": 0.0082,
+      "310": -0.0455
+     },
+     "pulses": {
+      "early": 0.0099,
+      "late": 0.0352
+     },
+     "filled_adds": -0.1843,
+     "at_rest": {
+      "plain": {
+       "70": 0.2264,
+       "310": 0.8206
+      },
+      "flip": {
+       "70": -0.0898,
+       "310": -0.7159
+      },
+      "early": {
+       "310": 0.7355
+      },
+      "late": {
+       "310": 0.6968
+      }
+     },
+     "along_z": {
+      "row": 0.0276,
+      "plain": 0.0515,
+      "flip": -0.0778
+     },
+     "least_length": 0.7982,
+     "moved": {
+      "gates 01": -0.036,
+      "waits 01": -0.0181,
+      "gates 02": 0.007,
+      "waits 02": 0.0186,
+      "gates 03": -0.0972,
+      "waits 03": 0.0114
+     }
+    }
+   },
+   "verdict": "nothing added"
+  },
+  {
+   "center": 109,
+   "neighbor": 118,
+   "planted_off": 0.0043,
+   "least_assignment": 0.9902,
+   "assignment_moved": 0.0117,
+   "least_kept": 0.9319,
+   "least_kept_when_filled": 0.9773,
+   "neighbor_in": {
+    "0": {
+     "seven_in_a_row": -0.2274,
+     "gates": {
+      "70": 0.3522,
+      "310": 0.3659
+     },
+     "waits": {
+      "70": -0.0538,
+      "310": -0.0059
+     },
+     "pulses": {
+      "early": 0.0827,
+      "late": -0.0657
+     },
+     "filled_adds": 0.0806,
+     "at_rest": {
+      "plain": {
+       "70": -0.0008,
+       "310": -0.2179
+      },
+      "flip": {
+       "70": 0.0277,
+       "310": 0.2794
+      },
+      "early": {
+       "310": -0.2441
+      },
+      "late": {
+       "310": -0.1809
+      }
+     },
+     "along_z": {
+      "row": 0.0357,
+      "plain": 0.1081,
+      "flip": 0.0832
+     },
+     "least_length": 0.8904,
+     "moved": {
+      "gates 01": 0.0696,
+      "waits 01": 0.0499,
+      "gates 02": -0.0642,
+      "waits 02": 0.0077,
+      "gates 03": 0.1203,
+      "waits 03": -0.0114
+     }
+    },
+    "1": {
+     "seven_in_a_row": -0.119,
+     "gates": {
+      "70": 0.1636,
+      "310": 0.1821
+     },
+     "waits": {
+      "70": -0.0292,
+      "310": -0.0446
+     },
+     "pulses": {
+      "early": 0.0311,
+      "late": 0.0598
+     },
+     "filled_adds": -0.0991,
+     "at_rest": {
+      "plain": {
+       "70": -0.0776,
+       "310": -0.4765
+      },
+      "flip": {
+       "70": 0.0932,
+       "310": 0.4352
+      },
+      "early": {
+       "310": -0.4583
+      },
+      "late": {
+       "310": -0.4736
+      }
+     },
+     "along_z": {
+      "row": 0.0136,
+      "plain": 0.0469,
+      "flip": -0.0363
+     },
+     "least_length": 0.8892,
+     "moved": {
+      "gates 01": 0.0676,
+      "waits 01": 0.0075,
+      "gates 02": -0.0424,
+      "waits 02": 0.0549,
+      "gates 03": -0.0743,
+      "waits 03": -0.0402
+     }
+    }
+   },
+   "verdict": "gates, fast"
+  },
+  {
+   "center": 67,
+   "neighbor": 66,
+   "planted_off": -0.0091,
+   "least_assignment": 0.9851,
+   "assignment_moved": 0.0049,
+   "least_kept": 0.832,
+   "least_kept_when_filled": 0.9438,
+   "neighbor_in": {
+    "0": {
+     "seven_in_a_row": -0.0484,
+     "gates": {
+      "70": -0.0248,
+      "310": 0.0356
+     },
+     "waits": {
+      "70": -0.0353,
+      "310": -0.0189
+     },
+     "pulses": {
+      "early": -0.0369,
+      "late": -0.0527
+     },
+     "filled_adds": -0.0708,
+     "at_rest": {
+      "plain": {
+       "70": 0.0436,
+       "310": -0.0106
+      },
+      "flip": {
+       "70": -0.0217,
+       "310": -0.0103
+      },
+      "early": {
+       "310": -0.0117
+      },
+      "late": {
+       "310": 0.0212
+      }
+     },
+     "along_z": {
+      "row": 0.0162,
+      "plain": 0.05,
+      "flip": -0.0602
+     },
+     "least_length": 0.8872,
+     "moved": {
+      "gates 01": 0.0127,
+      "waits 01": -0.0082,
+      "gates 02": 0.0215,
+      "waits 02": -0.0465,
+      "gates 03": 0.0432,
+      "waits 03": 0.0002
+     }
+    },
+    "1": {
+     "seven_in_a_row": -0.0555,
+     "gates": {
+      "70": 0.0033,
+      "310": -0.007
+     },
+     "waits": {
+      "70": -0.0639,
+      "310": -0.0314
+     },
+     "pulses": {
+      "early": 0.0165,
+      "late": -0.0053
+     },
+     "filled_adds": -0.0758,
+     "at_rest": {
+      "plain": {
+       "70": -0.0451,
+       "310": -0.22
+      },
+      "flip": {
+       "70": 0.0033,
+       "310": 0.2825
+      },
+      "early": {
+       "310": -0.2704
+      },
+      "late": {
+       "310": -0.2387
+      }
+     },
+     "along_z": {
+      "row": 0.0497,
+      "plain": 0.0429,
+      "flip": -0.0185
+     },
+     "least_length": 0.8797,
+     "moved": {
+      "gates 01": 0.0014,
+      "waits 01": -0.0516,
+      "gates 02": 0.0062,
+      "waits 02": -0.0142,
+      "gates 03": -0.0417,
+      "waits 03": -0.0089
+     }
+    }
+   },
+   "verdict": "nothing added"
+  }
+ ]
+}

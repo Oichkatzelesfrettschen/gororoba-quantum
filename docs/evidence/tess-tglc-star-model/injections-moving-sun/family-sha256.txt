@@ -1,0 +1,12 @@
+19-1-4/cube.npy: OK
+59-1-4/cube.npy: OK
+73-1-3/cube.npy: OK
+73-1-4/cube.npy: OK
+19-1-4/family.npz: OK
+59-1-4/family.npz: OK
+73-1-3/family.npz: OK
+73-1-4/family.npz: OK
+19-1-4/time.npy: OK
+59-1-4/time.npy: OK
+73-1-3/time.npy: OK
+73-1-4/time.npy: OK

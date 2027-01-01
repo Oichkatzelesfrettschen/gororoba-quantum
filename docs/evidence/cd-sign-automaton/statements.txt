@@ -1,0 +1,20 @@
+eval c_square "?lsd_2 Ap (p>0) => CD[p][p]=@1":
+eval c_anticommute "?lsd_2 Ap,q (p>0 & q>0 & p!=q) => (CD[p][q]=@1 <=> CD[q][p]=@0)":
+def assoc "?lsd_2 Eu,v $xor(p,q,u) & $xor(q,r,v) & ((CD[p][q]=CD[u][r]) <=> (CD[q][r]=CD[p][v]))":
+eval c_flexible "?lsd_2 Ap,q $assoc(p,q,p)":
+eval f_associative "?lsd_2 Ap,q,r $assoc(p,q,r)":
+eval f_quaternion_bound "?lsd_2 Ap,q,r (p<8 & q<8 & r<8) => $assoc(p,q,r)":
+eval c_quaternion "?lsd_2 Ap,q,r (p<4 & q<4 & r<4) => $assoc(p,q,r)":
+eval nonassoc n "?lsd_2 p<n & q<n & r<n & ~$assoc(p,q,r)":
+reg power2 lsd_2 "0*10*":
+def moufang "?lsd_2 Eu,v,w,s $xor(x,z,u) & $xor(y,u,v) & $xor(x,y,w) & $xor(w,x,s) & (((CD[x][z]=CD[y][u]) <=> (CD[x][v]=@0)) <=> ((CD[x][y]=CD[w][x]) <=> (CD[s][z]=@0)))":
+eval c_moufang8 "?lsd_2 Ax,y,z (x<8 & y<8 & z<8) => $moufang(x,y,z)":
+eval f_moufang "?lsd_2 Ax,y,z $moufang(x,y,z)":
+eval nonmoufang n "?lsd_2 x<n & y<n & z<n & ~$moufang(x,y,z)":
+def zeroprod "?lsd_2 $power2(h) & a<h & b<h & c<h & d<h & (Eu $xor(a,c,u) & $xor(b,d,u)) & ((CD[a][c]=CD[h+b][h+d]) <=> (CD[a][h+d]=CD[h+b][c]))":
+eval q_assoc_acb "?lsd_2 Ah,a,b,c,d ($power2(h) & a<h & b<h & c<h & d<h & (Eu $xor(a,c,u) & $xor(b,d,u))) => ($zeroprod(a,b,c,d,h) <=> ~$assoc(a,c,b))":
+eval q_swap "?lsd_2 Ah,a,b,c,d $zeroprod(a,b,c,d,h) => $zeroprod(a,b,d,c,h)":
+eval f_always "?lsd_2 Ah,a,b,c,d ($power2(h) & a<h & b<h & c<h & d<h & a>0 & b>0 & c>0 & d>0 & a!=b & a!=c & a!=d & (Eu $xor(a,c,u) & $xor(b,d,u))) => $zeroprod(a,b,c,d,h)":
+def edge "?lsd_2 Eb,d $xor(a,s,b) & $xor(c,s,d) & ~$assoc(a,c,b)":
+eval edges n "?lsd_2 s<n & a<n & c<n & $edge(a,c,s)":
+eval triangles n "?lsd_2 s<n & a<n & c<n & e<n & $edge(a,c,s) & $edge(c,e,s) & $edge(a,e,s)":

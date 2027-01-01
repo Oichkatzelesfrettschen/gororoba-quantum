@@ -1,0 +1,54 @@
+207 by 143 planted bodies of score 5 to 6.5, 2 off their surface
+at equal chance: bar of chi-square, chance pairs, planted kept; bar of loss, planted kept; gain, error
+  1 5 0.4253; 4.352 0.5671; +0.1419 0.0315
+  2 11 0.6192; 5.219 0.6641; +0.0448 0.0323
+  3 29 0.7322; 7.036 0.8178; +0.0857 0.0263
+  4 42 0.8098; 8.035 0.8673; +0.0575 0.0224
+  6 73 0.8699; 9.841 0.9251; +0.0553 0.0203
+  9 144 0.9082; 12.229 0.9603; +0.0520 0.0178
+the same with one standard deviation fewer and more chance pairs
+  4 36 0.8098; 7.817 0.8589; +0.0491 0.0224
+  4 48 0.8098; 8.747 0.8942; +0.0844 0.0224
+forward 19 with reverse 45: 11 links of chance under 4, 2 of them of the 250 highest; 14 lose 8.035 or less
+reverse 19 with forward 45: 14 links of chance under 4, 4 of them of the 250 highest; 13 lose 8.035 or less
+reverse 19 with reverse 45: 17 links of chance under 4, 7 of them of the 250 highest; 15 lose 8.035 or less
+on the lists of the linker of record 13 chance links, where it counted 13
+known pairs: loss and chi-square here, loss of peak-trace/
+  757460 (2003 UP292), rank 32 and 726: 6.48 7.61, 6.44
+  84922 (2003 VS2), rank 1 and 1: 0.36 0.76, 0.33
+  19521 Chaos (1998 WH24), rank 3 and 2: 9.80 1.55, 9.86
+  pair, rank 35 and 127: 17.41 2.14, 17.32
+both lists forward: 21 links under 4 and 16 by loss, where a pairing of chance gives 14.0
+  by loss alone, not the known pairs: place in 19, place in 45, scores, loss, chi-square
+    1409,98 1281,1465 5.7003 5.5301 7.36 15.19
+    1064,780 597,1236 5.6853 5.4843 6.57 10.23
+    644,655 575,760 5.6652 5.4730 7.40 31.96
+    1031,773 558,1350 5.7206 5.4509 4.25 6.05
+    1029,415 994,1083 5.7785 5.3755 6.96 26.37
+    1780,539 633,1853 5.6496 5.3568 6.64 7.49
+SL-1 holds: 42 links of chance in 750,000 pairs
+SL-2 holds: 116 at a loss of 11.2, which keeps 0.9457
+SL-3 fails: a gain of +0.0575 at equal chance
+SL-4 fails: 2003 UP292 links, 2003 VS2 does
+joint bar: chi-square under 3 or a loss of at most 6.88; planted pairs kept
+  5 to 6.5, 207 by 143: present 0.8098, loss 0.8673, joint 0.8703, joint less present +0.0605 0.0167
+  6.5 to 99, 186 by 313: present 0.9832, loss 0.8341, joint 0.9595, joint less present -0.0237 0.0062
+  ccd4 with 45: 42 chance pairs by the present linker and 41 by the joint bar; both lists forward 21 and 19, where chance gives 14.0 and 13.7
+  ccd3 with 45: 2 chance pairs by the present linker and 2 by the joint bar; both lists forward 3 and 3, where chance gives 0.7 and 0.7
+  both lists forward on ccd3: place in 19, place in 45, scores, loss, chi-square
+    1988,713 314,68 8.3526 7.6449 4.59 0.18
+    1552,85 1188,538 6.1965 5.6113 15.30 2.51
+    2068,971 463,136 5.8474 5.4827 5.35 2.79
+SL-5 fails: 2 links of chance on CCD 3
+SL-6 holds: 2 by the joint bar, 0 pairs linked by one alone
+SL-7 holds: 57 links of chance in 1,000,000 rolled pairs
+SL-8 holds: 54 by the joint bar, 29 pairs linked by one alone
+lists with surfaces are read with the joint bar
+faint planted pairs on the orbits of the other real pairs: present, loss less present, joint less present
+  84922 (2003 VS2): 0.8140, +0.0521 0.0226, +0.0551 0.0171
+  19521 Chaos (1998 WH24): 0.8080, +0.0582 0.0226, +0.0618 0.0169
+  pair: 0.7978, +0.0491 0.0231, +0.0548 0.0172
+rolled links on places that no kept pair of the first set joins: 39 by the present linker, 35 by the joint bar, 24 by one alone
+chosen after the fact: a loss of at most 0.1213 of the two squared scores, equal chance on the first set; 47 rolled links
+  planted 5 to 6.5: 0.8722, less the present +0.0624 0.0209
+  planted 6.5 to 99: 0.9791, less the present -0.0041 0.0058
