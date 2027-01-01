@@ -21,7 +21,7 @@ A noise model holds none of these effects, so no simulation answers. A compiler 
 
 ## Design
 
-[`kernel_cz_short_rests.py`](../../../gororoba_quantum/kernel_cz_short_rests.py): 154 circuits, four passes of 1,024 shots in mirrored order with a readout in each, 624 in all. Four stars of four qubits play them at once: 151 with 138, the subject, 53 with 52, 109 with 118 and 67 with 66. Each wire is pinned to its qubit; the second neighbor is 152, 39, 108 and 57.
+[`kernel_cz_short_rests.py`](../../../gororoba_quantum/kernel_cz_short_rests.py): 150 circuits, four passes of 1,024 shots in mirrored order with a readout in each, 608 in all. Four stars of four qubits play them at once: 151 with 138, the subject, 53 with 52, 109 with 118 and 67 with 66. Each wire is pinned to its qubit; the second neighbor is 152, 39, 108 and 57.
 
 | Kind | Rests in dt | What it gives |
 |---|---|---|
@@ -33,11 +33,16 @@ A noise model holds none of these effects, so no simulation answers. A compiler 
 
 The machine takes delays in steps of 1 dt and none under 2, so a rest of 1 dt is left out. The check before the send compares every wait of every compiled circuit with the case.
 
-**Why "other" parts the two readings.** Let a phase of the qubit grow with the rest and stop when any next gate starts. Then it does not matter which gate that is, and "other" shows the change in full. The cz with 138 follow each other there after 660 dt whatever R is. So a change of that cz by the time since the last one, however slow, is the same at every R and drops out.
+**Why "other" parts the two readings.** Let a phase of the qubit grow with the rest and stop when any next gate starts. Then it does not matter which gate that is, and "other" shows the change in full. The cz with 138 follow each other there after 657 dt whatever R is, start to start. So a change of that cz by the time since the last one, however slow, is the same at every R and drops out.
 
 **The swing has two parts, and each is placed alone:** the dip from 0 to 8 dt, and the return from 8 to 310 dt. They may have two causes.
 
-**What "other" cannot tell.** A cz with 138 that disturbs the second coupler, and so the gate behind the rest, counts as "qubit". "Gate" has no such double.
+**What "other" cannot tell.** Both words have a double.
+
+- "Qubit": a cz with 138 that disturbs the second coupler, and so the gate behind the rest.
+- "Gate": a shift of 151 behind a cz with 138 that runs on through the cz with 152 and is cut off only by the next cz with 138. Then "other" gathers all of it at every rest. Pulses in the last job saw little of such a shift from about 4 dt on: 0.1 rad of the dip and 0.14 and 0.15 of the return. So it can make the return only in small part, and the dip only if nearly all of it falls within the first 4 dt, 16 ns.
+
+So "gate" means: the turn belongs to two cz with 138 that follow each other closely, and no gate of another coupler brings it out. It does not say that the second of them turns by another angle. For a compiler the two are one.
 
 **A phase that outlasts the next gate** makes no swing if it has settled within 310 dt, since every cz has at least that time before the readout. At 151 the pulses of the last job read under 0.04 rad in all between 120 and 302 dt. A phase that grows on for longer would turn the qubit steadily with R, not back and forth.
 
@@ -47,7 +52,7 @@ The machine takes delays in steps of 1 dt and none under 2, so a rest of 1 dt is
 
 ## Reading, fixed before the run
 
-[`kernel_cz_short_rests_rule.py`](../../../scripts/kernel_cz_short_rests_rule.py). First **void**, **drifts** and **tips** as in the last case; a mean shorter than 0.5 is void. Next the swing itself: 8 dt turn back by 0.3 rad or more and lie 0.5 rad or more under 310 dt, in both states. If not, the verdict is **moved to R**, when the deepest rest R up to 34 dt meets both bounds, or **not reproduced**, and it stops there. The record holds the turn at every rest in any case. Else the verdict has these parts:
+[`kernel_cz_short_rests_rule.py`](../../../scripts/kernel_cz_short_rests_rule.py). First **void**, **drifts** and **tips** as in the last case, with two changes. A mean shorter than 0.5 is void. Drift is judged by passes 0 and 1, and 0 and 2, against the other two. Passes 0 and 3 against 1 and 2 are reported alone: a linear drift moves that difference and no reading, and would have withheld a quarter of good jobs at 10 kHz. Next the swing itself: 8 dt turn back by 0.3 rad or more and lie 0.5 rad or more under 310 dt, in both states. If not, the verdict is **moved to R**, when the deepest rest R up to 34 dt meets both bounds, or **not reproduced**, and it stops there. The record holds the turn at every rest in any case. Else the verdict has these parts:
 
 | Part | Condition |
 |---|---|
@@ -69,17 +74,18 @@ The first set was committed at 6dfa90fbe, before the simulation. Reviews then sp
 
 Two more concern no verdict. The lift of the pulsed circuits stays without the cz, above 0.08 with 138 in 0 (0.5). 53 and 67 stay under 0.2 rad at every rest (0.7).
 
-"Not reproduced" refutes the last report's claim of a stable swing. "In the gate" refutes a phase of the qubit as the main cause of that part. "In the qubit" refutes a change of the cz with 138, and leaves the second coupler open.
+"Not reproduced" refutes the last report's claim of a stable swing. "In the gate" refutes a phase that any next gate ends as the main cause of that part. "In the qubit" refutes a change of the cz with 138, and leaves the second coupler open.
 
 ## Power
 
-[simulation.json](simulation.json), 200 drawn jobs for each of 22 planted faults.
+[simulation.json](simulation.json), 200 drawn jobs for each of 24 planted faults.
 
 - Dip and return are each placed right in all drawn jobs: both in the gate, both in the qubit, half in each, and one in each. Scatter 0.04 to 0.06 for the dip, 0.03 to 0.04 for the return.
-- A front at 2 or 4 dt is named in 1.00 and 0.965, a rest that counts half behind a long one in 0.995. That bound was 0.3 first, which found it in 0.675.
+- A front at 2 or 4 dt is named in 1.00 and 0.985, a rest that counts half behind a long one in 0.99. That bound was 0.3 first, which found it in 0.675.
 - A swing that is gone, or has a third of its size, reads "not reproduced"; a dip of 2 dt about 5 dt reads "moved to 5".
-- **Ripples are seen in part.** With 0.02 rad for each rest they read "fast parts" at periods of 2.5, 4.2 and 6 dt, with 0.01 rad at 4.2 dt. With 0.01 rad they are missed in 0.885 of the jobs at 6 dt and always at 9 dt. A period of 12 dt reads as part of the slow curve. So "slow curve" excludes no ripple of 0.01 rad.
-- 10 kHz of linear drift over the job is withheld as "drifts" in about a quarter of the jobs and misread in none.
+- **Ripples are seen in part.** With 0.02 rad for each rest they read "fast parts" at periods of 2.5, 4.2 and 6 dt, with 0.01 rad at 4.2 dt. With 0.01 rad they are missed in 0.91 of the jobs at 6 dt and always at 9 dt. A period of 12 dt reads as part of the slow curve. So "slow curve" excludes no ripple of 0.01 rad.
+- 15 kHz of linear drift over the job changes no verdict. 15 kHz more at both ends than in the middle is always withheld as "drifts".
+- A swing of 0.7 of its size is withheld in 0.19 of the jobs, by the bound of 0.5 rad with 138 in 1.
 - A curve without a corner gives a chi squared of 5 to 7 where 16 would be expected, because the rests share the error of the waits; one with a corner at 8 dt gives 16. So 39 is a cautious bound.
 
 The [tests](../../../tests/test_kernel_cz_short_rests.py) take the place and the size of a planted swing back from Qiskit's state vector, and hold the time between the cz with 138 in "other" to one value.
@@ -100,13 +106,14 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 - The turn of the waits under plain is drawn as a line between five rests. That is exact for a steady frequency.
 - At the three other stars, whose cz last 17 dt, a circuit without cz waits 21 dt longer than its match, before the superposition starts. At 151 the two last equally long.
 - A ripple with a period of 1 dt, or a whole fraction of it, is invisible in steps of 1 dt; any other one faster than 2 dt shows with a false period. So "fast parts" gives no frequency.
+- 152 stands in 0 in every circuit. A coupling of 151 with 152 that the cz leaves behind looks like a phase of 151 alone.
 - The sums run over six rests and do not part one from another.
 - "Other" lasts 17 us at every rest, against 9 at most for plain. The median T1 and T2 of the device are 274 and 166 us. Relaxation shortens the mean there and widens the error; it does not turn it.
 - A strong ripple without a slow swing can pass the two bounds. Then the verdict begins with "fast parts", and its places speak of the ripple at 8 dt alone.
 
 ## Price
 
-624 circuits of 1,024 shots: **25.9 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T18:57Z. The Open Plan is free of charge. A plan made on 2027-01-01T18:56Z with the command below, and not sent, was admitted by the check with all four stars.
+608 circuits of 1,024 shots: **25.3 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T18:57Z. The Open Plan is free of charge. A plan made on 2027-01-01T20:27Z with the command below, and not sent, was admitted by the check with all four stars. The check also refuses a T1 of 138 under 120 us or a T2 of 151 under 60 us, with which the longest circuits would come back void; they stood at 378 and 224.
 
 ## Seeds
 

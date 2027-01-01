@@ -11,7 +11,7 @@ y, and along z in some circuits; its target neighbor, wire 3, stands in 0 or 1. 
             plain shows, if a gate knows only the rest just before it;
   other     6 times a cz, a rest, a cz with wire 1 and the rest of 620 dt, then a last cz. The cz with wire 3 follow
             each other after the same time whatever the rest, so a change of theirs goes and a phase that the qubit
-            gathers until the next gate stays;
+            gathers until the next gate of any coupler stays;
   early     as in kernel_cz_settling: two pulses at once behind each cz and 310 dt, read along z, where a
             lift was seen;
   still..   each of these without the cz with wire 3, taken off;
@@ -67,6 +67,7 @@ from kernel_cz_settling import (  # noqa: E402, F401
 
 FAMILY = "kernel_cz_short_rests"
 CEILING_SECONDS = 35
+LEAST_T1, LEAST_T2 = 120e-6, 60e-6  # s, of the target and the center of the subject
 WIRES, SIDE = 4, 1  # the center, the two other neighbors, of which the first plays in other, and the target
 EDGES = ((0, 1), (0, 2), (0, 3))
 LAYOUTS = ((151, 152, 150, 138), (53, 39, 54, 52), (109, 108, 110, 118), (67, 57, 68, 66))  # the subject first
@@ -77,7 +78,6 @@ STILLS = (0, 8, 17, 34, LONG)  # the turn of waits alone is a line between these
 RESTS = {"plain": SWEEP, "pairs": (8,), "other": (0, 8, LONG), "early": (LONG,)}
 TALL = {
     "plain": (0, 8, 17, LONG),
-    STILL + "plain": (0, LONG),
     "other": (8,),
     "early": (LONG,),
     STILL + "early": (LONG,),
@@ -198,8 +198,17 @@ def sent_otherwise(record: dict[str, Any]) -> bool:
     return [pub["components"][0]["member"] for pub in record["execution_pubs"]] != [c.name for c in design()]
 
 
+def short_lived(record: dict[str, Any]) -> list[str]:
+    """Qubits of the subject that would lose their state in the longest circuits, 17 us, and void the job."""
+    found, (center, *_, target) = record["groups"][0]["calibration_fingerprint"], LAYOUTS[0]
+    floors = {f"target:t1:{target}": LEAST_T1, f"target:t2:{center}": LEAST_T2}
+    return [
+        f"{key} reads {found.get(key)} s, under {low}" for key, low in floors.items() if (found.get(key) or 0) < low
+    ]
+
+
 def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
-    found = first.played_otherwise(record, compiled, design())
+    found = first.played_otherwise(record, compiled, design()) + short_lived(record)
     spans: dict[tuple[str, str], set[int]] = {}
     for pub in record["execution_pubs"]:
         name = pub["components"][0]["member"]

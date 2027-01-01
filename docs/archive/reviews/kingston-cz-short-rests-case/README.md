@@ -9,6 +9,7 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | OpenCode, Iceman | cec7461aa | no report; stopped after 15 minutes without output |
 | OpenCode, DeepSeek v4.1 Flash, high | 451b7e34d | fix first |
 | Andorra Code, Qwen 4 35B, on the timing of "other", the two ratios and the early verdicts alone | 92814112b | proceed, no finding. It rebuilt the circuits and found the cz with 138 660 dt apart at every rest, and the ratios 0 and 1 for the two pictures |
+| agy, Gemini 4 Neon, high | d45b027c9 | fix first |
 
 ## Findings and what was done
 
@@ -32,11 +33,22 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | A few bounds and lifetimes unstated | Andorra | The margin of the ceiling and the lengths of the circuits are stated |
 | A ripple of 0.15 rad for each rest without a swing got a full verdict in 5 of 20 drawn jobs | DeepSeek | Stated in the limits: "fast parts" comes first, and the places then speak of the ripple |
 | Early and legs circuits can void a site through the share of kept shots | DeepSeek | Kept on purpose: a neighbor that loses its state in any circuit puts the site in doubt |
-| The new paths of the rule are not tested | DeepSeek | Accepted: tests for void, moved, not reproduced and the placement. `analyze` runs on collected data and is the code of the last job |
+| The new paths of the rule are not tested | DeepSeek | Accepted: tests for void, moved, not reproduced and the placement. `analyze` is now tested on files in the form of the last job |
 | No map row and no rows in the seed ledger | DeepSeek | The case is linked from this record and enters the research state with its run. The ledger holds no row of this draw past 970; that gap is older than this change |
 | The drift in the simulation goes by the place in the order, not by time | DeepSeek | Kept: circuits last 29 to 46 us with their delay, so the two differ little, and the four passes compare like with like |
 | T1 is not stated | Andorra | Accepted: in the limits |
 | The check on z picks circuits by the start of their name | Andorra | Kept: the names come from one table, and a test holds that pulsed circuits stay out and a tilt is seen |
+| "Gate" has a double too: a shift of 151 that outlasts the cz with 152 and is cut off by the next cz with 138 | agy | Accepted. The case says what "gate" means, and how little of such a shift the pulses of the last job allow after 4 dt. An echo in the long wait would miss the first 4 dt as well, so no circuit was added |
+| The drift check between passes 0, 3 and 1, 2 withholds good jobs under a linear drift, which the sum of all passes cancels | agy | Accepted; repeated here with 0.26 at 10 kHz and 0.96 at 15. That difference is reported and no longer judged. A drift that is not linear is still withheld |
+| A short T1 of 138 or T2 of 151 is admitted and comes back void | agy | Accepted: floors of 120 and 60 us in the check before the send |
+| A start of no length with 138 in 1 is not void | agy | Accepted, with a test |
+| The bound of chi squared is looser than its comment says | agy | The comment is corrected and the bound kept: with the errors of the rests alone, a corner at 8 dt would read "fast parts" too often |
+| Plain without cz along z serves no number | agy | Accepted: 16 circuits dropped |
+| Early along x and y serves no number | agy | Kept: it reads on the same day how much of a shift the pulses see, which bounds the double of "gate" |
+| 660 dt between two cz with 138 should be 657 | agy | Accepted, in the case and the test |
+| A calibration published during the job voids it | agy | Kept as in the earlier jobs: the job lasts half a minute, and the counts are kept either way |
+| Another length of the readout on a far star refuses the plan | agy | Kept: a refused plan costs nothing |
+| A swing of 0.7 of its size is withheld in a part of the jobs | agy | Stated in the case: 0.19 |
 
 ## Ideas from a reading of published work
 

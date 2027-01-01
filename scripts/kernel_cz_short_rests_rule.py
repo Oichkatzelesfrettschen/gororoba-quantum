@@ -11,8 +11,9 @@ circuit without the cz with the target; under plain, the turn of the waits alone
 The last three are ratios of sums over both states of the neighbor. The verdict of a site is the first that applies:
 
   void            as in kernel_cz_settling_rule, with a mean shorter than LEAST_LENGTH for one of no length;
-  drifts          G(8), A or a change of other differs by more than MOVED between two passes and the other two, or a
-                  share of right readings by more than STRAYED between two passes;
+  drifts          G(8), A or a change of other differs by more than MOVED between passes 0 and 1 or 0 and 2 and the
+                  other two, or a share of right readings by more than STRAYED between two passes. Passes 0 and 3
+                  against 1 and 2 are reported alone: a linear drift moves that difference and leaves the sum of all;
   tips            plain or other, with the cz, leaves the plane of x and y by more than TIPPED, or plain by amounts more
                   than TWISTED apart. Circuits with pulses are left out: they serve no number here;
   moved to R      G(8) is above -BACK or A above -SWING in a state, but at the rests R of the least G up to 34 dt both
@@ -60,9 +61,10 @@ LEAST_LENGTH = 0.5  # the last job read 0.88 and more at 151
 ASSIGNED, STRAYED, PAIRS = before.ASSIGNED, before.STRAYED, before.PAIRS
 TIPPED, TWISTED = before.TIPPED, before.TWISTED
 MOVED = 0.4  # rad
+LINEAR = " 03"  # the passes of one order against those of the other: a linear drift moves it and no reading
 BACK, SWING = 0.3, 0.5  # rad; the last job read -0.71 and -0.53 for G(8), -1.18 and -0.77 for A
-MOST_CHI2 = 39.0  # 1 of 1,000 for errors that stand alone; here the rests share the error of the waits, and a smooth
-# curve gives 5 to 7 in the simulation
+MOST_CHI2 = 39.0  # cautious: the errors hold that of the waits, which the rests share, so a smooth curve gives 5 to 7
+# and not 16
 SHARE, LOW, HIGH, NEAR = 0.8, 0.25, 0.75, 0.2
 AT, SUBJECT = 8, 151
 LAYOUT = list(family.LAYOUTS[0])
@@ -97,11 +99,11 @@ def turns_of(counts: dict[str, Array], bit: int) -> dict[str, dict[int, growth.P
     points = {
         (kind, rest): growth.plane(counts, kind, bit, repeats, rest)
         for kind, b, repeats, rest, _ in family.rows()
-        if b == bit and kind.removeprefix(family.STILL) in family.RESTS
+        if b == bit and (kind == "start" or kind.removeprefix(family.STILL) in family.RESTS)
     }
     if min(abs(p) for p, _ in points.values()) < LEAST_LENGTH:
         return None
-    zero = growth.plane(counts, "start", bit, 0)[0]
+    zero = points["start", 0][0]
     still: list[growth.Point] = []
     near = 0.0
     for rest in family.STILLS:
@@ -208,7 +210,10 @@ def verdict(found: dict[str, Any]) -> str:
         return "void"
     if found["least_kept"] < LEAST_KEPT or not all(s and s["moved"] for s in states):
         return "void"
-    if found["assignment_moved"] > STRAYED or max(abs(v) for s in states for v in s["moved"].values()) > MOVED:
+    if (
+        found["assignment_moved"] > STRAYED
+        or max(abs(v) for s in states for name, v in s["moved"].items() if not name.endswith(LINEAR)) > MOVED
+    ):
         return "drifts"
     for s in states:
         plain = [z for name, z in s["along_z"].items() if name.startswith("plain")]
@@ -290,6 +295,7 @@ class Fault(NamedTuple):
     center: float = 8.0  # dt
     offset: float = 0.0  # rad per dt
     drift: float = 0.0  # rad per dt by which the offset rises over the job
+    bend: float = 0.0  # rad per dt by which it is greater at both ends than in the middle
     tilt: float = 0.0  # along z in circuits with a cz
     lift: float = 0.15  # along z in circuits with pulses
 
@@ -345,7 +351,14 @@ def laws_of(fault: Fault) -> dict[str, Array]:
         for n in family.PASSES:
             for axis in axes:
                 name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
-                turn = angle_of(fault, kind, bit, repeats, rest, fault.offset + fault.drift * place[name])
+                turn = angle_of(
+                    fault,
+                    kind,
+                    bit,
+                    repeats,
+                    rest,
+                    fault.offset + fault.drift * place[name] + fault.bend * (2 * place[name]) ** 2,
+                )
                 up = (fault.tilt if repeats else 0.0) + (fault.lift if "early" in kind else 0.0)
                 seen = {"x": 0.85 * math.cos(turn), "y": 0.85 * math.sin(turn), "z": up}[axis]
                 out[name] = law_of({0: (1 - seen) / 2, family.TARGET: 0.94 * bit})
@@ -378,13 +391,17 @@ CASES: dict[str, tuple[Fault, tuple[str, ...]]] = {
     "gone": (Fault(size=0.0), ("not reproduced",)),
     "a third of its size": (Fault(size=0.33), ("not reproduced",)),
     "20 kHz": (Fault(offset=20 * KHZ), ("slow curve", *GATE)),
-    "10 kHz of drift": (Fault(drift=10 * KHZ), ("slow curve", *GATE)),
+    "15 kHz of drift": (Fault(drift=15 * KHZ), ("slow curve", *GATE)),
+    "15 kHz more at both ends": (Fault(bend=15 * KHZ), ("drifts",)),
+    "0.7 of its size": (Fault(size=0.7), ("slow curve", *GATE)),
     "a tilt of 0.3": (Fault(tilt=0.3), ("tips",)),
 }
 
 
 def numbers(found: dict[str, Any]) -> dict[str, float]:
     one = found["neighbor_in"]["0"]
+    if not all(s and s["moved"] for s in found["neighbor_in"].values()):
+        return {}
     return {
         "dip": found["dip"],
         "return": found["return"],
@@ -413,7 +430,8 @@ def simulate(count: int = TRIALS) -> dict[str, Any]:
     out = {}
     for (label, (_, want)), read in zip(CASES.items(), parallel.ordered_map(trials, items, min_items=1), strict=True):
         names = [name for name, _ in read]
-        columns = {k: [r[k] for _, r in read] for k in read[0][1]}
+        seen = [r for _, r in read if r]
+        columns = {k: [r[k] for r in seen] for k in (seen[0] if seen else ())}
         out[label] = {
             "right": round(sum(all(w in name.split(", ") for w in want) for name in names) / count, 3),
             "parts": {w: round(sum(w in name.split(", ") for name in names) / count, 3) for w in want},

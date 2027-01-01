@@ -18,7 +18,14 @@ import kernel_cz_short_rests_rule as rule  # noqa: E402
 import kernel_cz_phase as earlier  # noqa: E402
 import kernel_cz_short_rests as family  # noqa: E402
 
-TIMES = {"cz": family.LONGEST, "x": family.SX_DT, "sx": family.SX_DT}
+TIMES = {"x": family.SX_DT, "sx": family.SX_DT}
+
+
+def time_of(step: Any, wires: list[int]) -> int:
+    """Time on the star of 151, in dt."""
+    if step.operation.name == "cz":
+        return family.LONGEST if family.TARGET in wires else family.CZ_DT
+    return int(step.operation.params[0]) if step.operation.name == "delay" else TIMES.get(step.operation.name, 0)
 
 
 def require(condition: bool, message: str) -> None:
@@ -105,7 +112,7 @@ def test_a_circuit_and_the_one_taken_off_it_last_equally_long() -> None:
             if step.operation.name in ("barrier", "cz"):
                 for w in wires:
                     clock[w] = max(clock[q] for q in wires)
-            size = step.operation.params[0] if step.operation.name == "delay" else TIMES.get(step.operation.name, 0)
+            size = time_of(step, wires)
             for w in wires:
                 clock[w] += int(size)
         spans.setdefault((kind.removeprefix(family.STILL), rest[2]), set()).add(clock[0])
@@ -124,13 +131,9 @@ def test_the_cz_with_the_target_follow_each_other_after_one_time_in_other() -> N
             if step.operation.name == "cz" and family.TARGET in wires:
                 starts.append(now)
             if 0 in wires:
-                now += (
-                    int(step.operation.params[0])
-                    if step.operation.name == "delay"
-                    else TIMES.get(step.operation.name, 0)
-                )
+                now += time_of(step, wires)
         apart |= set(np.diff(starts).tolist())
-    require(apart == {2 * family.LONG + 2 * family.LONGEST}, str(apart))
+    require(apart == {2 * family.LONG + family.LONGEST + family.CZ_DT}, str(apart))
 
 
 def test_no_rest_is_shorter_than_the_machine_takes() -> None:
@@ -172,3 +175,45 @@ def test_only_the_sites_of_the_case_are_placed() -> None:
     require(family.placed(sites[::-1]) == [3, 2, 1, 0], "the order of the sites")
     swapped = [[151, 150, 152, 138], *sites[1:]]
     require(family.placed(swapped) is None and family.placed(sites[1:]) is None, "another site was taken")
+
+
+def test_a_start_of_no_length_is_void() -> None:
+    laws = {name: family.SHOTS * law for name, law in rule.laws_of(rule.Fault()).items()}
+    for name in laws:
+        if name.startswith("start-b1-"):
+            laws[name] = np.repeat([0.0, family.SHOTS / 8], 8)
+    require(rule.verdict(rule.site(laws, rule.LAYOUT)) == "void", "a start without a length was read")
+
+
+def test_a_subject_that_would_lose_its_state_is_not_sent() -> None:
+    good = {"target:t1:138": 280e-6, "target:t2:151": 220e-6}
+    for change, count in (({}, 0), ({"target:t1:138": 40e-6}, 1), ({"target:t2:151": None}, 1)):
+        record = {"groups": [{"calibration_fingerprint": {**good, **change}}]}
+        require(len(family.short_lived(record)) == count, str(change))
+
+
+def test_a_collected_job_is_read_and_a_damaged_one_refused(tmp_path: Path) -> None:
+    """The whole way from the files of a run, in the form of the last job."""
+    last = ROOT / "results/live/2027-01-01T015934.681689Z"
+    head, group = json.loads((last / "collect.json").read_text(encoding="utf-8"))
+    once = {**next(iter(group["executed"].values())), "shots": family.SHOTS}
+    order = (2, 0, 3, 1)
+    laws = [rule.laws_of(rule.Fault(size=float(n == 0))) for n in order]
+    measured = {c.name: [[round(float(p), 6) for p in law[c.name]] for law in laws] for c in family.design()}
+    group |= {"group": family.FAMILY, "measured": measured, "executed": dict.fromkeys(measured, once)}
+    members = [{"components": [{"member": c.name}]} for c in family.design()]
+    replicas = [{"initial_layout": list(family.LAYOUTS[n])} for n in order]
+    record = {"execution_pubs": members, "groups": [{"replicas": replicas}]}
+
+    def read(record: dict[str, Any]) -> dict[str, Any]:
+        (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
+        (tmp_path / "record.json").write_text(json.dumps(record), encoding="utf-8")
+        return rule.analyze(tmp_path)
+
+    found = read(record)
+    require([s["center"] for s in found["sites"]] == [151, 53, 109, 67], "the order of the sites")
+    require("dip in the gate, return in the gate" in found["verdict"], found["verdict"])
+    with pytest.raises(ValueError, match="another order"):
+        read({**record, "execution_pubs": members[::-1]})
+    with pytest.raises(ValueError, match="placements"):
+        read({**record, "groups": [{"replicas": replicas[:3]}]})
