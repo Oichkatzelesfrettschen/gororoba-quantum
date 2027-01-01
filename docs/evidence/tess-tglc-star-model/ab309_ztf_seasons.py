@@ -1,0 +1,334 @@
+"""(2015 AB309) in the ZTF seasons after its orbit was fitted: one place a season, named before the images are read.
+
+  ab309_ztf_seasons.py plan WORK            the orbit's places of 2020 to 2026, their errors and the public images there
+  ab309_ztf_seasons.py fetch WORK           difference-image cutouts and PSF files of plan.tsv
+  ab309_ztf_seasons.py score WORK [--open]  control boxes and, with --open, the home box of each season
+  ab309_ztf_seasons.py report [--check]     the text of the retained tables
+
+The orbit is the one through the 21 published places, the 21 Subaru places and two places of the ZTF orbit, all dated
+before 2020. Record: PREDICTIONS-ab309-ztf-seasons.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import csv
+import hashlib
+import io
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import warnings
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from astropy.io import fits
+from astropy.wcs import WCS
+from scipy.ndimage import map_coordinates
+from scipy.signal import fftconvolve
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
+import ab309_hsc_frames as hsc  # noqa: E402
+import blind_s19_ccd3_ztf_stack as stack  # noqa: E402
+import ztf_second_stage_stack as cutouts  # noqa: E402
+
+import parallel  # noqa: E402
+
+warps = hsc.warps
+OUT = HERE / "ab309-ztf-seasons"
+hsc.LONG = {**hsc.LONG, "STOP_TIME": "'2027-03-01'"}
+PALOMAR = (-116.8650, 33.3563, 1712.0)
+FIRST, LAST = 58849.0, 61406.0  # 2020-01-01, after the last image of the earlier ZTF stacks, to 2027-01-01
+SEARCH = "https://irsa.ipac.caltech.edu/ibe/search/ztf/products/sci?"
+SIDE = 130.0  # arcsec
+# the brightness that the stack of 2018 and 2019 gave, as AB magnitudes
+BRIGHT = {"zr": 22.27, "zg": 22.69}
+EXTENT, FINE = 48, 1.0
+REACH = 2.0  # arcsec, the least half side of a box; three errors of the orbit where they are more
+CLIP = 8.0  # errors of one pixel
+Row = dict[str, str]
+
+
+def season_of(mjd: float) -> str:
+    """Years that meet at the winter in which the body is opposite the Sun; a season changes on 1 July."""
+    year = int((mjd - 51544 - 181) // 365.25) + 2000
+    return f"{year}-{(year + 1) % 100}"
+
+
+def orbit(work: Path) -> tuple[np.ndarray, np.ndarray]:
+    """The orbit of the 21 published, 21 Subaru and two ZTF places, and states one error away along each axis."""
+    states, nominal = warps.family()
+    rows = [warps.read_rows(hsc.OUT / n) for n in ("published.tsv", "centers.tsv")]
+    sets: list[tuple[Any, ...]] = [
+        (
+            np.array([float(r["mjd_mid"]) for r in some]),
+            np.array([[float(r["ra"]), float(r["dec"])] for r in some]),
+            site,
+            error,
+        )
+        for some, site, error in zip(rows, (hsc.HALEAKALA, hsc.SUBARU), (hsc.PUBLISHED, hsc.FRAMES), strict=True)
+    ]
+    days = sorted({math.floor(float(r["mjd"])) for r in warps.read_rows(warps.OUT / "plan.tsv")})
+    for day in (float(days[len(days) // 2]), 58610.0):
+        at = np.array([day])
+        sets.append((at, hsc.places(work, states[:1], at, hsc.HALEAKALA, True)[0], hsc.HALEAKALA, hsc.STACKS))
+    state, cov, _ = hsc.fitted(work, nominal, sets)
+    return state, hsc.spread_of(state, cov)
+
+
+def listing(task: tuple[float, float, np.ndarray]) -> list[Row]:
+    """Usable images of a span of days about a track. The archive takes some 44 s for the narrowest question and 115 s
+    for one of 3 degrees and a year, so a span is asked for whole and sorted here."""
+    low, high, track = task
+    where = f"obsjd>={low + 2400000.5} AND obsjd<{high + 2400000.5}"
+    where += f" AND filtercode IN ('zg','zr') AND infobits<{stack.USABLE}"
+    middle, reach = (track.max(0) + track.min(0)) / 2, np.ptp(track, axis=0)
+    size = max(reach[0] * math.cos(math.radians(middle[1])), reach[1]) + 0.1
+    query = {"POS": f"{middle[0]:.4f},{middle[1]:.4f}", "SIZE": f"{size:.2f}", "WHERE": where, "ct": "csv"}
+    query["COLUMNS"] = f"{stack.COLUMNS},{stack.CORNERS}"
+    return list(csv.DictReader(io.StringIO(warps.get(SEARCH + urllib.parse.urlencode(query)).decode())))
+
+
+def plan_stage(work: Path) -> None:
+    state, arms = orbit(work)
+    days = np.arange(FIRST, LAST + 1, 5.0)
+    there = hsc.places(work, state[None], days, PALOMAR, True)[0]
+    names = np.array([season_of(d) for d in days])
+    spans = [(days[names == n].min(), days[names == n].max() + 5, there[names == n]) for n in sorted(set(names))]
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        found = list(pool.map(listing, spans))
+    rows = {(r["filefracday"], r["ccdid"], r["qid"]): r for some in found for r in some}
+    near = [r for _, r in sorted(rows.items()) if r["imgtypecode"] == "o" and r["maglimit"].strip()]
+    mid = np.array([float(r["obsjd"]) - 2400000.5 + float(r["exptime"]) / 172800 for r in near])
+    sky = np.stack([np.interp(mid, days, there[:, k]) for k in (0, 1)], 1)
+    held = [stack.inside(float(p[0]), float(p[1]), r) for p, r in zip(sky, near, strict=True)]
+    kept, mjd = [r for r, h in zip(near, held, strict=True) if h], mid[held]
+    print("images near the track", len(near), "that hold it", len(kept), flush=True)
+    _, nominal = warps.family()
+    track = hsc.places(work, np.concatenate([state[None], arms, nominal[None]]), mjd, PALOMAR, True)
+    off = hsc.offsets_of(track[1:], track[0])
+    error = np.sqrt((off[:6] ** 2).sum(0))
+    lines = []
+    for k, r in enumerate(kept):
+        lines.append(
+            {
+                "season": season_of(mjd[k]),
+                "mjd_mid": f"{mjd[k]:.6f}",
+                **{n: r[n] for n in ("filefracday", "field", "ccdid", "qid", "filtercode", "imgtypecode")},
+                "maglimit": f"{float(r['maglimit']):.3f}",
+                "seeing": f"{float(r['seeing']):.3f}",
+                "ra": f"{track[0, k, 0]:.7f}",
+                "dec": f"{track[0, k, 1]:.7f}",
+                "error_east": f"{error[k, 0]:.3f}",
+                "error_north": f"{error[k, 1]:.3f}",
+                "catalogued_east": f"{off[6, k, 0]:.1f}",
+                "catalogued_north": f"{off[6, k, 1]:.1f}",
+            }
+        )
+    warps.write_rows(OUT / "plan.tsv", lines)
+    table = []
+    for name in sorted({r["season"] for r in lines}):
+        at = np.array([r["season"] == name for r in lines])
+        some = [r for r in lines if r["season"] == name]
+        depth = [5 * 10 ** (-0.4 * (BRIGHT[r["filtercode"]] - float(r["maglimit"]))) for r in some]
+        arm = off[:6, at] - off[:6, at].mean(1, keepdims=True)
+        table.append(
+            {
+                "season": name,
+                "images": len(some),
+                "nights": len({int(float(r["mjd_mid"])) for r in some}),
+                "error_east": f"{error[at, 0].max():.2f}",
+                "error_north": f"{error[at, 1].max():.2f}",
+                "error_within_season": f"{np.sqrt((arm**2).sum(0)).max():.2f}",
+                "catalogued_orbit_off": f"{np.hypot(*off[6, at].T).mean():.0f}",
+                "expected_S": f"{math.sqrt(sum(d * d for d in depth)):.1f}",
+            }
+        )
+    warps.write_rows(OUT / "seasons.tsv", table)
+    print((OUT / "seasons.tsv").read_text())
+
+
+def fetch_one(task: tuple[Path, Row, str]) -> list[Any]:
+    store, row, kind = task
+    folder, names = stack.names(row)
+    name = names[kind == "psf"]
+    path = store / name
+    if not path.exists():
+        box = {"center": f"{row['ra']},{row['dec']}", "size": f"{SIDE}arcsec", "gzip": "false"}
+        url = folder + name + ("" if kind == "psf" else "?" + urllib.parse.urlencode(box, safe=","))
+        for attempt in range(6):
+            time.sleep(0.9 + 6 * attempt)
+            try:
+                body = stack.get(url, timeout=25)
+            except urllib.error.HTTPError as error:
+                error.close()
+                if error.code == 404:
+                    return [name, "-", "absent"]
+                continue
+            except OSError:
+                continue
+            if body.startswith(b"SIMPLE  ="):
+                part = path.with_suffix(".part")
+                part.write_bytes(body)
+                part.rename(path)
+                break
+        else:
+            return [name, "-", "late"]
+    body = path.read_bytes()
+    return [name, len(body), hashlib.sha256(body).hexdigest()]
+
+
+def fetch_stage(work: Path) -> None:
+    store = work / "frames"
+    store.mkdir(parents=True, exist_ok=True)
+    tasks = [(store, r, kind) for r in warps.read_rows(OUT / "plan.tsv") for kind in ("image", "psf")]
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        done = list(pool.map(fetch_one, tasks))
+    warps.write_rows(OUT / "manifest.tsv", [dict(zip(("file", "bytes", "sha256"), d, strict=True)) for d in done])
+    for word in ("absent", "late"):
+        print(word, sum(d[2] == word for d in done))
+    print("files", len(done), "bytes", sum(d[1] for d in done if d[1] != "-"))
+
+
+def frame_map(task: tuple[Path, Row]) -> tuple[np.ndarray, np.ndarray] | None:
+    """Flux sum and weight of the matched filter for the assumed brightness, on the grid about the predicted place."""
+    store, row = task
+    image, psf_file = (store / n for n in stack.names(row)[1])
+    if not image.exists() or not psf_file.exists():
+        return None
+    with warnings.catch_warnings(), fits.open(image) as hdus:
+        warnings.simplefilter("ignore")
+        hdu = next((h for h in hdus if h.data is not None and h.data.ndim == 2), None)
+        if hdu is None or min(hdu.data.shape) < 60:
+            return None
+        data, wcs, zero = cutouts.without_fill(hdu.data.astype(float)), WCS(hdu.header), float(hdu.header["MAGZP"])
+    psf = np.clip(fits.getdata(psf_file).astype(float), 0, None)
+    psf /= psf.sum()
+    middle = np.nanmedian(data)
+    spread = 1.4826 * np.nanmedian(np.abs(data - middle))
+    clean = (data - middle) / spread
+    with np.errstate(invalid="ignore"):
+        good = np.abs(clean) <= CLIP
+    unit = 10 ** (-0.4 * (BRIGHT[row["filtercode"]] - zero)) / spread
+    top = fftconvolve(np.where(good, clean, 0), psf[::-1, ::-1], "same") * unit
+    weight = np.maximum(fftconvolve(good.astype(float), psf[::-1, ::-1] ** 2, "same"), 0) * unit**2
+    # a place keeps its weight only where most of the star's light falls on good pixels
+    weight[weight < 0.7 * (psf**2).sum() * unit**2] = 0
+    axis = np.arange(-EXTENT, EXTENT + 1) * FINE
+    north, east = np.meshgrid(axis, axis, indexing="ij")
+    ra, dec = float(row["ra"]), float(row["dec"])
+    lat = dec + north / 3600
+    x, y = wcs.all_world2pix(ra + east / 3600 / np.cos(np.radians(dec)), lat, 0)
+    at = np.stack([y, x])
+    value = map_coordinates(np.where(weight > 0, top, 0), at, order=1, cval=0)
+    held = map_coordinates(weight, at, order=1, cval=0)
+    near = map_coordinates((weight > 0).astype(float), at, order=1, cval=0) > 0.999
+    return np.where(near, value, 0), np.where(near, held, 0)
+
+
+def sums(maps: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndarray]:
+    """Weighted flux, in units of the assumed brightness, and weight; a sample five errors from that is left out."""
+    top, weight = np.zeros((2, 2 * EXTENT + 1, 2 * EXTENT + 1))
+    for a, w in maps:
+        one = np.divide(a, np.sqrt(w), out=np.zeros_like(a), where=w > 0)
+        scale = max(1.0, 1.4826 * float(np.median(np.abs(one[w > 0])))) if (w > 0).any() else 1.0
+        fine = np.abs(one) <= 5 * scale
+        top += np.where(fine, a, 0) / scale**2
+        weight += np.where(fine, w, 0) / scale**2
+    return top, weight
+
+
+def boxes(half: tuple[int, int]) -> list[tuple[int, int]]:
+    """Centers, east and north, of boxes of one size that touch neither each other nor the home box."""
+    (de, me), (dn, mn) = ((2 * h + 3, (EXTENT - h) // (2 * h + 3)) for h in half)
+    return [(de * i, dn * j) for j in range(-mn, mn + 1) for i in range(-me, me + 1)]
+
+
+def season_maps(task: tuple[Path, list[Row]]) -> tuple[np.ndarray, np.ndarray, int]:
+    store, rows = task
+    maps = [m for r in rows if (m := frame_map((store, r))) is not None]
+    return (*sums(maps), len(maps))
+
+
+def score_stage(work: Path, opened: bool) -> None:
+    plan = warps.read_rows(OUT / "plan.tsv")
+    seasons = warps.read_rows(OUT / "seasons.tsv")
+    tasks = [(work / "frames", [r for r in plan if r["season"] == s["season"]]) for s in seasons]
+    controls, home = [], []
+    axis = np.arange(-EXTENT, EXTENT + 1)
+    for s, (top, weight, used) in zip(seasons, parallel.ordered_map(season_maps, tasks, min_items=2), strict=True):
+        score = np.divide(top, np.sqrt(weight), out=np.full(top.shape, np.nan), where=weight > 0.5 * weight.max())
+        half = tuple(math.ceil(max(REACH, 3 * float(s[k]))) for k in ("error_east", "error_north"))
+        for e, n in boxes((half[0], half[1])):
+            inside = (np.abs(axis[None, :] - e) <= half[0]) & (np.abs(axis[:, None] - n) <= half[1])
+            if (e, n) == (0, 0) and not opened:
+                continue
+            some = np.where(inside, score, np.nan)
+            if np.isfinite(some).sum() < 0.9 * inside.sum():
+                continue
+            j, i = np.unravel_index(np.nanargmax(some), some.shape)
+            row = {
+                "season": s["season"],
+                "images_used": used,
+                "east": e,
+                "north": n,
+                "S": f"{score[j, i]:.3f}",
+                "peak_east": int(axis[i]),
+                "peak_north": int(axis[j]),
+                "flux_over_assumed": f"{top[j, i] / weight[j, i]:.3f}",
+                "S_of_assumed": f"{math.sqrt(weight[j, i]):.3f}",
+            }
+            (home if (e, n) == (0, 0) else controls).append(row)
+    warps.write_rows(OUT / "controls.tsv", controls)
+    if opened:
+        warps.write_rows(OUT / "home.tsv", home)
+
+
+def report_text() -> str:
+    controls = warps.read_rows(OUT / "controls.tsv")
+    home = warps.read_rows(OUT / "home.tsv") if (OUT / "home.tsv").exists() else []
+    lines = []
+    for s in warps.read_rows(OUT / "seasons.tsv"):
+        some = [r for r in controls if r["season"] == s["season"]]
+        value = np.array([float(r["S"]) for r in some])
+        line = f"{s['season']}: {some[0]['images_used']} of {s['images']} images, {s['nights']} nights, "
+        line += f"{len(some)} controls, median {np.median(value):.2f}, largest {value.max():.2f}; "
+        line += f"assumed brightness gives {np.median([float(r['S_of_assumed']) for r in some]):.1f}"
+        for r in home:
+            if r["season"] == s["season"]:
+                line += f"; home S {r['S']} at {r['peak_east']} east, {r['peak_north']} north, "
+                line += f"{r['flux_over_assumed']} of the assumed flux"
+        lines.append(line)
+    return "\n".join(lines) + ("" if home else "\nhome boxes withheld") + "\n"
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    sub = parser.add_subparsers(dest="stage", required=True)
+    for name in ("plan", "fetch", "score"):
+        sub.add_parser(name).add_argument("work", type=Path)
+    sub.choices["score"].add_argument("--open", action="store_true")
+    sub.add_parser("report").add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    os.environ.update({k: os.environ.get(k, v) for k, v in hsc.KEEP_MEMORY.items()})
+    if args.stage == "score":
+        score_stage(args.work, args.open)
+    elif args.stage == "report":
+        text = report_text()
+        if args.check:
+            return int((OUT / "report.txt").read_text() != text)
+        (OUT / "report.txt").write_text(text)
+        print(text, end="")
+    else:
+        {"plan": plan_stage, "fetch": fetch_stage}[args.stage](args.work)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
