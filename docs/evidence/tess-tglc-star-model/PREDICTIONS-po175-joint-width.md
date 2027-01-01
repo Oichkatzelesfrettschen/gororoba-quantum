@@ -24,9 +24,9 @@ The expected answer is "undecided" three times in five and "stands" (real bodies
 
 ## What the unread rows lose
 
-Rows 1 to 859 of sector 59 also hold 2,329 places for a second test of the joint score, the places no listed body comes near. The read touches 550 of them, 24 percent: 63 by the boxes of the three bodies and the rest by the planted stars of 2003 VS2. The other 1,779 stay unread.
+Rows 1 to 859 of sector 59 also hold 2,329 places for a second test of the joint score, the places no listed body comes near. The read touches 550 of them, 24 percent: 63 by the boxes of the three bodies and the rest by the planted stars of 2003 VS2. The other 1,779 stay unread ([reserve.json](blind-s19-ccd3/po175-joint-width/reserve.json)).
 
-- **Planted stars of 2003 VS2** stand at the 36 nearest free places around it, on the unread rows, as those of sector 86 stand around their bodies. They are read in the same run. On sector 86, the same stars on rows 1 to 1469 came out 0.03 px wider than on the old rows at equal height (1.5 to 2 standard errors), which is too much beside a limit of 0.075 px.
+- **Planted stars of 2003 VS2** stand at the 36 nearest free places around it, on the unread rows, as those of sector 86 stand around their bodies. They are read in the same run. On sector 86, the same stars on rows 1 to 1469 came out 0.03 px wider than on the old rows at equal height (1.4 to 2.4 standard errors, [controls.json](blind-s19-ccd3/po175-joint-width/controls.json)), which is too much beside a limit of 0.075 px.
 - **Planted stars of the two fainter bodies** stand on rows 1492 to 1739, read before. They hold 4 percent of the weight, and local ones would raise the 550 places to 1,270.
 - **The star near each body** is the one measured in sector 86 at the same place of the same detector. On rows 1492 to 1739 the stars of both sectors agree: by quarters of the columns their median cores differ by 0.01 to 0.04 px.
 - **Neighbors.** The listed path of 2011 UH413 (1.05 e/s) passes 46 px from 2003 VS2, that of 2000 YD2 (0.07 e/s) 32 px, and that of 2015 AB309 (0.28 e/s) about 60 px from 2007 XV50. The planted stars carry no such neighbor. If 2011 UH413 or 2015 AB309 lies closer than listed, its light enters a reading.
@@ -36,7 +36,6 @@ Rows 1 to 859 of sector 59 also hold 2,329 places for a second test of the joint
 - **Two widths of real bodies in sector 19**, by a fit to a stamp and on another scale than the widths here ([table](blind-s19-ccd3-variants-results.md)): 2007 XV50 at 0.56 px beside a star of 0.64 px, and 2018 PO175, then an unnamed candidate, at 0.21 or 0.49 px by the background beside a star of 0.52 px.
 - **An exploratory run on sectors 19 and 45** ([po175_width_explore.py](po175_width_explore.py), [exploratory.json](blind-s19-ccd3/po175-joint-width/exploratory.json)), on fields read before. Ten readings in one stack give an excess of 0.000 px (-0.153 to 0.063), and eight without 2003 VS2 give -0.040 px (-0.114 to 0.050).
 - **The rehearsal** on rows read before ([rehearsal.json](blind-s19-ccd3/po175-joint-width/rehearsal.json)).
-
 - **Planted stars on sector 86**, at empty places read before: those of the three bodies of sector 59, on rows 1 to 1469 and 1470 to 1717. Three of the 90 boxes on the low rows overlap the outer margin of the box of 2007 XV50, by up to 11 rows. The body's path lies outside all of them, and only widths and heights of planted stars were printed.
 
 The exploratory run changed this test in three ways:

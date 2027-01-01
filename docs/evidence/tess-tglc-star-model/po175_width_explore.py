@@ -1,9 +1,13 @@
-"""Exploratory: the map widths of known bodies in two fields read before, beside planted stars.
+"""Exploratory: the map widths of known bodies and of planted stars in fields read before.
 
 Sector 19 camera 1 CCD 4 and sector 45 camera 1 CCD 3.  No verdict rests on these readings; they test the method of
 po175_joint_width.py on real bodies and are named in its record among what was opened before.
 
     read --field DIR --sector 19|45 --work DIR     sums of every body and its planted stars, WORK/sums-SECTOR.npz
+    controls --low86 DIR --old86 DIR --work DIR    the planted stars of the sector 59 bodies at empty places of sector
+                                                   86, read before; WORK/sums-controls.npz and controls.json
+    reserve --calib DIR --low59 DIR                the places of the joint score on the unread rows of sector 59 that
+                                                   the read touches, by geometry alone; reserve.json
     report --field19 DIR --field45 DIR --work DIR  blind-s19-ccd3/po175-joint-width/exploratory.json
 
 A field is the binned CCD of tess/ffi_field.py: flux.npy, time.npy, wcs.txt and bins.json.  WORK also keeps the JPL
@@ -14,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import dataclasses
 import json
 import sys
 import time
@@ -53,6 +58,7 @@ LOST = "2011 UH413"
 KINDS = ((0.3, 0.0), (0.5, 0.0), (0.7, 0.0), (1.0, 0.0), (1.4, 0.0), (1.0, 0.3), (1.0, 0.5), (1.0, 0.8))
 PLAIN, EXPECTED, BLURRED = range(5), 3, {"0.3": 5, "0.5": 6, "0.8": 7}
 ROUNDS = 6
+CONTROL_LIGHTS, CONTROL_PLACES = (0.7, 1.0, 1.4, 2.0, 2.8), 30
 
 
 def path_of(field: Path, work: Path, command: str, days: tuple[str, str]) -> Any:
@@ -204,17 +210,118 @@ def report_cmd(fields: dict[int, Path], work: Path) -> None:
     print((jw.OUT / "exploratory.json").read_text())
 
 
+@dataclass
+class Later:
+    """The path of a body of sector 59 in the days of sector 86."""
+
+    at: Any
+    days: float
+
+    def __call__(self, times: Any) -> Any:
+        return self.at(np.asarray(times) - self.days)
+
+
+@dataclass
+class Plant:
+    strips: dict[str, bw.Strip]
+    known: dict[str, bw.Body]
+
+    def __call__(self, item: tuple[str, str, tuple[int, int]]) -> np.ndarray:
+        band, name, move = item
+        body, strip = self.known[name], self.strips[band]
+        cube, track, light = bw.cut(strip, body, move)
+        cubes = (bw.plant(cube, light, body.light * s, 0.0, body.core, body.share) for s in CONTROL_LIGHTS)
+        return np.stack([bw.sums(c, strip.times, track) for c in cubes]).astype(np.float32)
+
+
+def controls_record(held: dict[str, np.ndarray]) -> dict[str, Any]:
+    """The stars on the low rows beside those on the old ones.  The error is a jackknife over the places of both."""
+    record: dict[str, Any] = {"lights": list(CONTROL_LIGHTS), "places": CONTROL_PLACES}
+    for name in jw.BODIES:
+        low, old = ([[bw.measured(k) for k in place] for place in held[f"{b}/{name}"]] for b in ("low", "old"))
+        found = {}
+        for k, scale in enumerate(CONTROL_LIGHTS[1:4], 1):
+
+            def shift(these: list, those: list, k: int = k) -> float:
+                pool = [s for place in those for s in place]
+                return float(np.mean([bw.compared(p[k], pool)["excess"] for p in these if p[k]["whole"]]))
+
+            size = len(low)
+            drops = [[shift(low[:j] + low[j + 1 :], old) for j in range(size)]]
+            drops += [[shift(low, old[:j] + old[j + 1 :]) for j in range(size)]]
+            found[str(scale)] = {
+                "excess_low_beside_old": shift(low, old),
+                "error": float(np.sqrt(sum((size - 1) * np.var(d) for d in drops))),
+                "height_low": float(np.median([p[k]["height"] for p in low])),
+                "height_old": float(np.median([p[k]["height"] for p in old])),
+            }
+        record[name] = found
+    return record
+
+
+def controls_cmd(low: Path, old: Path, work: Path) -> None:
+    import parallel
+
+    strips = {"low": bw.load_strip(low), "old": bw.load_strip(old)}
+    days = float(np.mean(strips["old"].times) - np.mean(np.arange(*jw.TIMES, 0.125)))
+    known = {n: dataclasses.replace(b, at=Later(b.at, days)) for n, b in jw.bodies().items()}
+    near = bw.paths_of(bw.bodies())
+    items = [(b, n, m) for n in jw.BODIES for b in strips for m in bw.places(strips[b], known[n], near, CONTROL_PLACES)]
+    found = parallel.ordered_map(Plant(strips, known), items, min_items=2)
+    held = {
+        f"{b}/{n}": np.stack([f for f, i in zip(found, items, strict=True) if i[:2] == (b, n)])
+        for n in jw.BODIES
+        for b in strips
+    }
+    bw.save_sums(work / "sums-controls.npz", held)
+    ps.write_json(jw.OUT / "controls.json", controls_record({k: v.astype(float) for k, v in held.items()}))
+
+
+def reserve_cmd(calib: Path, low: Path) -> None:
+    import po175_height_width as hw
+
+    box, _, _ = hw.s86.load_box(calib)
+    strip, known = bw.load_strip(low), jw.bodies()
+    with mock.patch.dict(hw.BANDS, {"low": jw.BANDS["low"]}):
+        kept, _ = hw.band_places(box, [b.at(np.arange(*jw.TIMES, 0.125)) for b in known.values()], "low")
+    first, last = box.track.min(0), box.track.max(0)
+    reach = (last - first) / 2 + hw.mn.RAW_HALF + np.abs(hw.SHIFTS).max(0)
+    middle = np.asarray(hw.s86.BOX_CORNER) + (first + last) / 2 + np.asarray(kept)
+
+    def touched(moves: list[tuple[str, tuple[int, int]]]) -> int:
+        hit = np.zeros(len(kept), bool)
+        for name, move in moves:
+            a, b, _, _ = bw.box_of(strip, known[name], move)
+            hit |= ((middle + reach >= a + strip.corner) & (middle - reach <= b - 1 + strip.corner)).all(1)
+        return int(hit.sum())
+
+    home = [(n, (0, 0)) for n in jw.BODIES]
+    stars = {n: [(n, m) for m in held] for n, held in jw.moves_on(strip, jw.BODIES).items()}
+    record = {
+        "places": len(kept),
+        "touched_by_the_bodies": touched(home),
+        "touched_with_the_stars_of_2003_VS2": touched(home + stars[jw.BRIGHTEST[3:]]),
+        "touched_with_the_stars_of_all_three": touched(home + [m for held in stars.values() for m in held]),
+    }
+    ps.write_json(jw.OUT / "reserve.json", record)
+    print(json.dumps(record, indent=1))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("read", "report"))
-    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("command", choices=("read", "controls", "reserve", "report"))
+    parser.add_argument("--work", type=Path, default=Path("work"))
     parser.add_argument("--sector", type=int, choices=tuple(FIELDS))
-    for name in ("--field", "--field19", "--field45"):
+    for name in ("--field", "--field19", "--field45", "--low86", "--old86", "--calib", "--low59"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args(argv)
+    if args.command == "reserve":
+        return reserve_cmd(args.calib, args.low59)
     args.work.mkdir(parents=True, exist_ok=True)
     if args.command == "read":
         read_cmd(args.field, args.work, args.sector)
+    elif args.command == "controls":
+        controls_cmd(args.low86, args.old86, args.work)
     else:
         report_cmd({19: args.field19, 45: args.field45}, args.work)
 
