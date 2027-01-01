@@ -28,5 +28,5 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 | 5 | At other cuts C3 leaves its range (DeepSeek) | Refuted: C3 is set for the cut of 0.01, and the share that passes must change with the cut |
 | 6 | 6.6 standard errors, or 6.4 to 6.7 by other formulas | Fixed: more than 6 |
 | 7 | "19,000 to 40,000 places" | Fixed in the result. The prediction keeps its words |
-| 8 | Git does not show that the amendment came while the run went on (DeepSeek, Mistral) | Boundary: the log of the host shows the start at 02:49:55 UTC and the wait for the card until 04:26; the amendment is of 03:06 |
+| 8 | Git does not show that the amendment came while the run went on (DeepSeek, Mistral) | Fixed: `more.json` was written at 05:04:27 UTC after 2,339 s, so the computation began at 04:25; the amendment is of 03:06 and came before any body was planted |
 | 9 | `read` has no test of its own | Boundary: the control B0 compares it with 128 retained rows |
