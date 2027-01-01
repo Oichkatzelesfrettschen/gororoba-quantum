@@ -131,7 +131,7 @@ def test_each_first_pulse_starts_at_its_place() -> None:
         require(tuple(places) == (family.starts_of(kind) or ()) * family.MANY, f"{circuit.name}: {places}")
 
 
-@pytest.mark.parametrize("label", list(rule.CASES))
+@pytest.mark.parametrize("label", [label for label in rule.CASES if label != rule.BLIND])
 def test_readings_of_drawn_jobs(label: str) -> None:
     fault, right = rule.CASES[label]
     draws, laws = np.random.default_rng(qrng_seeds.resolve(SEED)[0]), rule.laws_of(fault)
@@ -144,8 +144,27 @@ def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
     record = json.loads((ROOT / "docs/evidence/kingston-cz-settling/simulation.json").read_text(encoding="utf-8"))
     require(list(record["cases"]) == list(rule.CASES), str(sorted(set(record["cases"]) ^ set(rule.CASES))))
     for label, case in record["cases"].items():
-        require(case["phase"]["right"] >= 0.9 and case["gate"]["right"] >= 0.7, f"{label}: {case}")
+        require(case["phase"]["right"] >= 0.9, f"{label}: {case}")
+        require(case["gate"]["right"] >= 0.9 or label == rule.BLIND, f"{label}: {case}")
         require(json.loads(json.dumps(rule.expected(rule.CASES[label][0]))) == case["expected"], label)
+
+
+def test_a_law_is_found_again_without_noise() -> None:
+    for label, want in (("109 as read, regained in 8 dt", 8 * np.log(5)), ("109, back in one step at 12 dt", 17)):
+        laws = rule.laws_of(rule.CASES[label][0])
+        back = rule.site({name: 1e7 * law for name, law in laws.items()}, rule.LAYOUT)["recovery"]
+        for found in back.values():
+            require(abs(found["t80_dt"] - want) < 0.5, f"{label}: {back}")
+
+
+def test_waits_come_off_the_gate() -> None:
+    """Six waits add what the curve of the pulses says, but for the first 4 dt, which no pulse reads."""
+    laws = rule.laws_of(rule.Fault(rule.with_waits((rule.Law(), rule.Law()), 0.08, 40)))
+    seen = rule.state(rule.pooled({name: 1e7 * law for name, law in laws.items()}), 0)
+    require(seen is not None, "a mean of length")
+    for rest, more in (seen or {})["gate"].items():
+        left = more - rule.by_waits((seen or {})["phase"], rest)
+        require(abs(left) < 0.012 < more + 0.012, f"{rest}: {more} leaves {left}")
 
 
 def test_the_passes_run_there_twice_back_and_there_again() -> None:

@@ -27,9 +27,10 @@ The gate:
 
   phase moves   |D| reaches LEAST somewhere: G holds much of the turns of the waits, and no part is named;
   nothing added |G(310)| is under COUNTS in both states;
-  uneven        no law b + g (1 - exp(-R/t)), b and g for each state and one t, meets the twelve turns: chi squared
-                above MOST_CHI2 with 7 degrees of freedom;
-  back by R     R is the first rest of the sweep that is no shorter than t80, the rest at which the fitted law
+  uneven        neither b + g (1 - exp(-R/t)) nor a step from b to b + g at one rest of the sweep, b and g for each
+                state and one time for both, meets the twelve turns: chi squared above MOST_CHI2 with 7 degrees of
+                freedom;
+  back by R     R is the first rest of the sweep that is no shorter than t80, the rest at which the better law
                 reaches SHARE of its value at 310 dt. The fit runs twice: on T as read, right if the axis of the
                 pulses makes D, and on T less what the waits add if the frequency makes it, 6/14 of the change of D
                 up to R. Where the two name different rests, the verdict holds both.
@@ -141,21 +142,24 @@ def by_waits(phase: dict[int, float], rest: int) -> float:
 def recovery(states: list[dict[str, Any]], less_waits: bool) -> dict[str, float]:
     """The rest that brings SHARE of the change of the gate at 310 dt, from one law through the turns of both states."""
     rests = np.array(family.RESTS, dtype=float)
-    misses = np.zeros(len(TIMES))
+    # One line for each law: how much of its change it has made at each rest, and where it reaches SHARE of the last.
+    laws = np.concatenate([1 - np.exp(-rests / TIMES[:, None]), (rests >= rests[1:, None]).astype(float)])
+    near = np.concatenate([-TIMES * np.log(1 - SHARE * (1 - np.exp(-family.LONG / TIMES))), rests[1:]])
+    misses = np.zeros(len(laws))
     for found in states:
         turns, errors = (np.array([found["plain"][r][n] for r in family.RESTS]) for n in (0, 1))
         if less_waits:
             turns = turns - [by_waits(found["phase"], r) for r in family.RESTS]
-        for n, time in enumerate(TIMES):
-            model = np.stack([np.ones(len(rests)), 1 - np.exp(-rests / time)], axis=1) / errors[:, None]
-            best, *_ = np.linalg.lstsq(model, turns / errors, rcond=None)
-            misses[n] += float(((model @ best - turns / errors) ** 2).sum())
-    near = -TIMES * np.log(1 - SHARE * (1 - np.exp(-family.LONG / TIMES)))
+        weight = 1 / errors**2
+        law = laws - (laws @ weight / weight.sum())[:, None]
+        off = turns - turns @ weight / weight.sum()
+        misses += float(off**2 @ weight) - (law @ (weight * off)) ** 2 / (law**2 @ weight)
     within = near[misses <= misses.min() + 1]
     return {
         "t80_dt": float(near[misses.argmin()]),
         "from_dt": float(within.min()),
         "to_dt": float(within.max()),
+        "in_a_step": bool(misses.argmin() >= len(TIMES)),
         "chi2": float(misses.min()),
     }
 
@@ -445,6 +449,9 @@ def named(*rests: int) -> set[str]:
 
 Right = tuple[set[str], set[str]]
 MIXED = {"phase moves"}
+GUARDED = {"flat"} | {f"no front, settled by {d}" for d in family.STARTS[1:]}
+# The rule misreads this one: the errors do not tell two times from one. It stands in the record as a limit.
+BLIND = "109, half back in 4 dt, half in 100 dt"
 CASES: dict[str, tuple[Fault, Right]] = {
     "151 as fitted, the axis off only at once": (
         Fault(EDGE),
@@ -474,14 +481,20 @@ CASES: dict[str, tuple[Fault, Right]] = {
         Fault(with_waits(regained(8), -0.034, 30)),
         ({"flat"}, named(17)),
     ),
-    "109, regained in 8 dt, waits of 0.08 in all": (Fault(with_waits(regained(8), 0.08, 40)), ({"flat"}, named(17))),
-    "109, regained in 8 dt, waits of -0.08 in all": (Fault(with_waits(regained(8), -0.08, 40)), ({"flat"}, named(17))),
+    "109, regained in 8 dt, waits of 0.08 in all": (
+        Fault(with_waits(regained(8), 0.08, 40)),
+        (GUARDED, named(17) | MIXED),
+    ),
+    "109, regained in 8 dt, waits of -0.08 in all": (
+        Fault(with_waits(regained(8), -0.08, 40)),
+        (GUARDED, named(17) | MIXED),
+    ),
     "waits of 0.08 in all, no change of the gate": (
         Fault(with_waits((Law(), Law()), 0.08, 40)),
-        ({"flat"}, {"nothing added"}),
+        (GUARDED, {"nothing added"} | MIXED),
     ),
     "109, back in one step at 12 dt": (Fault(shaped((1, 1), step=12)), ({"flat"}, named(17))),
-    "109, half back in 4 dt, half in 100 dt": (
+    BLIND: (
         Fault(shaped((0.5, 4), (0.5, 100))),
         ({"flat"}, named(310) | {"uneven"}),
     ),

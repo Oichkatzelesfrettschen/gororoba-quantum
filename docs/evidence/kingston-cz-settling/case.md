@@ -13,10 +13,12 @@ A compiler that places echo pulses, or corrects the phase of a cz, needs both nu
 
 ## What pulses can tell, and what they cannot
 
-Let ψ(t) be the phase of the qubit against its own drive at a time t behind a cz. A short x turns a phase ψ into -ψ, both taken from the axis of that pulse. So x at t1 and its inverse at t2 add 2(ψ(t1) - ψ(t2)) to the turn of a wait.
+Three things may change behind a cz: the frequency of the qubit, which turns it by S(t); the axis of its pulses, off by α(t); and the next gate, which turns by g(R) more after a rest R. This job measures two combinations of them.
 
-If the qubit's frequency is off, ψ moves. If the axis of the pulse is off, ψ is counted from another axis. Both enter by ψ alone. **No arrangement of short pulses tells an axis from a frequency.** The report of the last job proposed to
-do that by the gap between the pulses; that was wrong, and is corrected there. Pulses of 8 dt tell a little more, by a lift along z that is second to the effect. It is read here and decides nothing.
+- **Pulses see ψ = S - α,** the phase of the qubit against its own drive. A short x turns ψ into -ψ. So x at t1 and its inverse at t2 add 2(ψ(t1) - ψ(t2)) to the turn of a wait, whichever of the two moves.
+- **Plain rests see g(R) + S(R)** and no pulse.
+
+**So pairs of short pulses cannot tell an axis from a frequency,** however they are placed. Plain rests could, if the gate did not change with the rest. It does at 109, and at 151 nobody knows. The report of the last job proposed to part axis and frequency by the gap between two pulses; that was wrong and is corrected there. Pulses of 8 dt show a little more, a lift along z that is second to the effect. It is read here and decides nothing.
 
 So the case measures the curve ψ(t) and does not choose between names for it.
 
@@ -53,12 +55,14 @@ written order, delays and lengths. The machine takes delays in steps of 1 dt and
 
 | Gate, at 109 | Condition |
 |---|---|
-| phase moves | some D reaches 0.2 rad: G then holds turns of the waits too |
+| phase moves | some D reaches 0.2 rad: G may then hold much of the turns of the waits |
 | nothing added | 310 dt add less than 0.15 rad in both states |
 | uneven | no law b + g(1 - exp(-R/t)) meets the twelve turns: chi squared above 26 for 7 degrees of freedom |
-| back by R | the first rest of the sweep that is no shorter than t80, where the fitted law reaches 0.8 of its value at 310 dt. t80 is reported with its range |
+| back by R | the first rest of the sweep that is no shorter than t80, where the fitted law reaches 0.8 of its value at 310 dt. t80 is reported with its range. The fit runs twice, see below; where the two name different rests, the verdict holds both, "back by 8 or 17" |
 
-Errors from 480 drawn jobs: 0.036 rad for D, 0.034 for G, 0.05 for the misfit and for a difference of D summed over both states, 0.07 for a reading of two passes less the other two, 0.017 along z.
+**What the waits add to G.** If the frequency makes D, six waits of R add (6/14)(D(R) - D(0)) to G(R). With D just under its bound at both ends that is 0.17 rad, as much as the whole of G with 118 in 1. If the axis makes D, they add nothing. Neither can be excluded, so the fit is made with and without that share.
+
+Scatter in 200 drawn jobs, from the simulation record: 0.036 rad for D, 0.034 for G, 0.05 for the misfit and for a difference of D summed over both states, 0.07 for a reading of two passes less the other two, 0.017 along z.
 
 ## Prediction
 
