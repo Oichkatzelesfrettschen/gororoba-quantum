@@ -3,14 +3,14 @@
 The cross-sector searches and their injections both hold the Sun at rest. Here the same 16 bodies per set move as an n-body model with the giant planets moves them, and the unchanged searches look for them.
 
 **On CCD 3 the family follows the moving bodies to a third of a pixel, and the joint score shows no large drop, so by the rule set beforehand the cross-sector read is not repeated.** A small loss near the detection threshold is not excluded. The answer rests on I3 and I4;
-the counts of passes hold as well, but they could hardly have failed. **For CCD 4 the follow-up in sector 73 gives no answer:** as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
+the counts of passes hold as well, but they could hardly have failed. **On CCD 4 a new follow-up that can pass excludes a loss of 25 percent at 1.0 e/s for bodies spread evenly over the family, so that read is not repeated either** ([below](#ccd-4-with-a-test-that-can-pass)). The retained follow-up in sector 73 could not tell: as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
 
 [PREDICTIONS.md](PREDICTIONS.md) fixed the rules in `cc1db4dc8`, with three amendments. 
 
 | Set | Verdict |
 |---|---|
 | CCD 3 | passes: I0 to I4 hold. I5, also a deciding prediction, fails because the twin with the Sun at rest is missed too; by the rule that opens no repeat |
-| CCD 4 | not decided: I0, I1 and I6 to I8 hold, but I8 could not fail and I6 does not test the model error. The follow-up needs a test that can pass before its set has a verdict |
+| CCD 4 | passes with the best-member test, at 1.0 e/s. The first test did not decide it: I0, I1 and I6 to I8 hold, but I8 could not fail and I6 does not test the model error |
 
 Records: [ccd3.json](ccd3.json), [ccd4.json](ccd4.json), [verdicts.json](verdicts.json).
 
@@ -70,3 +70,67 @@ D=docs/evidence/tess-tglc-star-model
 ```
 
 The runs take 126 and 27 minutes on one laptop RTX 4090, and its host rebuilds the family in about 36.
+
+## CCD 4 with a test that can pass
+
+**At 1.0 e/s the moving Sun costs this new follow-up less than 25 percent of bodies spread evenly over the family: the upper limit of the loss is 12.5 percent on chip 3 (one-sided, 95 percent) and 3.3 percent on chip 4 (97.5 percent).** Chip 4 needed a second look, whose rule was set after the first and before its bodies. The test ranks the largest score of the members near a peak against the same group of members moved to 18,900 to 40,700 other places
+([predictions](PREDICTIONS-best-member.md), [script](best_member_follow_up.py), [scorer](best_member_score.py), [records](best-member)).
+
+| Id | Found | Holds |
+|---|---|---|
+| B0, control | the retained rows of the 16 bodies return | yes |
+| B1, false alarms | 1 of 1,000 null tracks on chip 4, 12 of 1,000 on chip 3 where at most 10 were predicted; the binomial chance of 12 or more is 0.30, so the test is not rejected | chip 4 yes, chip 3 **no** |
+| B2, no flux | 0 of 64 on each chip | yes |
+| B3, deciding flux | 1.0 e/s on both chips: 37 of 64 pass with the Sun at rest | yes |
+| B4, first look | chip 3: 37 and 40 of 64 pass, loss -5 percent, upper limit 12.5. Chip 4: 37 and 30 of 64, loss 11 percent, upper limit 26.6 | chip 3 passes, chip 4 undecided |
+| B5, mutant | read at the member of the same state alone, 70 and 81 percent are lost | yes |
+| B6, retained peaks | none passes. Five of the eight reads have no member to score; the other three have p 0.034, 0.22 and 0.32, two of them at the nearest member, which lies farther than 1 pixel. The numbers of members are those of the [retained follow-up](../blind-s19-candidate-cross-sector-results.md), so the five say nothing about a body | yes |
+| C1, second look at chip 4 | 189 new bodies: 33 lost, 45 gained, loss -6 percent, upper limit 3.3 at 97.5 percent | **passes** |
+| C2, mutant | 74 percent are lost | yes |
+| C3, share that passes at rest | 53 percent, inside 45 to 71 | yes |
+
+- **Why the loss stays small:** the member with the body's own state loses it, as B5 and C2 show, and another member takes its place: with the Sun moving every body that passes, 40 on chip 3, 30 and 113 on chip 4, has its best score at a member other than its own. A body that moves by 2 to 3 pixels also lies on other noise, so many bodies change in both directions and only the difference counts.
+- **Two looks:** the second look was written down after the first and before its bodies were planted, with stricter limits, and the first 64 bodies do not count in it. Together the two looks could pass a set with a true loss of 25 percent in up to 7.4 percent of cases (1 - 0.95 x 0.975), more than the 5 of one look; the limit found lies more than 6 standard errors from 25 percent. All 253 bodies of chip 4 together give a loss of -2 percent and an upper limit of 6.5. A rule for bodies that share a best member was added at 03:06 UTC, while the job waited for the card: its 2,339 s ended at 05:04, so no body was planted yet; no two share one.
+- **Bounds:** the verdict holds at 1.0 e/s. At 0.72 e/s, with the Sun at rest and moving, 12 and 12 of 64 pass on chip 4 and 17 and 16 on chip 3, and of the 16 bodies of the first record 3 and 2, and 5 and 7; that is too few to bound a loss. It holds for bodies spread evenly over the family; the hole at the near side of the box (I9) stays. It says nothing about a peak that sector 59 missed, and it picks the members by the true path in sector 59 and not by a measured peak, so an error of the peak's place is outside it.
+- **The 1 percent is not exact:** places where a member crosses the track of the best member are left out, and with them the copies of its own noise peak. In pure noise the share of false passes grows with the group, from 1.0 percent for a small one to 2.0 for the widest of chip 4 ([simulation](noise_rank.py), 40,000 trials, error 0.07). The next section gives a rank made for detections. On the images it is 1.2 percent on chip 3 and 0.1 on chip 4, where 10 of 1,000 would be expected and the second lowest p is 0.012: some places there score above nearly every null track, which makes the test strict on that chip. What they are is open. Both arms share this. For every cut of p from 0.001 to 0.05 the two limits that carry the verdict stay under 25 percent: at most 24.5 on chip 3, at 0.001, and 11.2 in the second look, at 0.0013. The first look at chip 4 alone goes up to 40. This check was made after the result; the scorer prints it.
+- **Which code made which record:** control.json and false-alarms.json at `8bfdc4e21`, peaks.json and power.json at `c57443259`, more.json at `296aec828`. Between the first two only the search for the members near a retained peak changed, from one array to blocks.
+
+Replay: `python best_member_score.py best-member` gives every row of the table from the records.
+
+## A rank for detections, with a nominal rate of 1 percent
+
+**Ranked against eight orientations of the member group at a cut of 0.0082, the follow-up passes 7 of 2,000 fresh null tracks on chip 4 and 11 of 1,998 on chip 3, 0.35 and 0.55 percent, and it finds 142 of 256 planted bodies, where the first rank finds 144.** The one-sided 95 percent upper limits are 0.66 and 1.13 percent when tracks that meet the same noise peak count as one, and 0.66 and 0.91 for independent tracks. So no excess over 1 percent is seen on either chip; on chip 3 a true rate slightly over 1 percent stays possible, and the limits hold for the one image of each chip.
+
+Flipped in x, in y or in both, and transposed, a group keeps its members and its shape and meets other noise, so the places lost beside the best member become a small part of the null. The median count of places is 212,900 on chip 4 and 150,300 on chip 3, where the first rank has 33,600 and 19,500
+([predictions](PREDICTIONS-eight-orientations.md), [script](best_member_eight.py), [scorer](best_member_eight_score.py), [records](best-member/eight)).
+
+**The cut comes from simulated noise alone** ([noise_rank.py](noise_rank.py)): 40,000 trials for each chip, with its count of places and its sizes of groups. The smallest of the largest cuts that at most 1 percent of the trials pass is used for every peak.
+
+| Chip, rows by columns of the group | First rank at 0.01, percent of noise that passes | Eight orientations at 0.01 | Largest cut for 1 percent |
+|---|---|---|---|
+| 4, 1 by 3 | 1.04 | 0.99 | 0.0100 |
+| 4, 5 by 24 | 1.22 | 1.08 | 0.0091 |
+| 4, 9 by 41 | 1.56 | 1.20 | **0.0082** |
+| 4, 10 by 54 | 1.96 | 1.18 | 0.0086 |
+| 3, 1 by 3 | 1.09 | 1.09 | 0.0093 |
+| 3, 3 by 10 | 1.17 | 1.08 | 0.0092 |
+| 3, 5 by 15 | 1.31 | 1.08 | 0.0092 |
+
+| Id | Found at the cut of 0.0082 | Holds |
+|---|---|---|
+| E1, control | all 128 reads give the earlier scores and one-orientation ranks | yes |
+| E2, the cut is at least 0.008 | 0.0082 | yes |
+| E3, fresh null tracks | 7 of 2,000 and 11 of 1,998; at 1 percent 20 are expected | yes |
+| E4, the larger half of the groups | chip 4: 0 of 978 over the median extent, 1 of 1,001 with its ties; chip 3: 4 of 829 and 6 of 1,020 | yes |
+| E5, bodies at 1.0 e/s | Sun at rest 37 for 37 of 64 on chip 4, 36 for 37 on chip 3; moving 29 for 30 and 40 for 40 | yes |
+| E6, retained peaks | none passes; the three with a member have p 0.036, 0.21 and 0.32 | yes |
+
+- **Order:** rule in `2166d1a5b`, a first cut of 0.0095 in `5856badc4`, then the tracks. At that cut all six predictions held, with 11 and 11 passes and 145 bodies. Readers then found that the first simulation drew smaller groups and squarer fields than chip 4 has. The amendment in `16ae29501` allowed the cut only to fall, and the simulation that followed gave 0.0082. E3 and E4 at the lower cut are therefore no new test; its price is three bodies.
+- **What may be quoted:** a nominal false-alarm rate of 1 percent for one peak on these two chips, at the cut of 0.0082, with the limits above. A search tests many peaks, and its own rate is larger. The members are picked by the true path in sector 59 and not by a measured peak.
+- **Shared noise peaks:** on chip 3, 4 of the 11 passes meet one peak of the image. Every other dependence of tracks on one image is outside the limits, which only more images could measure.
+- **Each orientation by itself:** the null tracks were read a second time to record the places and the share that reaches the score in each of the eight. For tracks with a score of 3.5 or more the upright four reach it at 4.1 percent of their places and the transposed four at 3.4 on chip 4, and at 1.7 and 1.0 on chip 3 ([turn_tails.py](turn_tails.py)). In simulated noise a gap as wide comes up in 52 and 9 percent of images, so the two halves are neither shown to differ nor shown to agree. That simulation, as the one for the cut, draws separate noise for each orientation, where on the sky all eight meet one image. On chip 3 the transposed four alone would pass 18 tracks and the upright four 5.
+- **On the images the first rank would do as well, and the choice between the two is open.** At its own cut of 0.01 it passes 13 of the 2,000 tracks of chip 4 and 14 of the 1,998 of chip 3, upper limits 1.03 and 1.28 percent with tracks on one noise peak counted as one (1.03 and 1.09 for independent tracks). In the larger halves it passes 0 of 978 and 7 of 829, with ties 1 of 1,001 and 9 of 1,020. The excess that the simulation gives it, up to 2.0 percent, does not show there. What speaks for the eight orientations is the simulation alone.
+- **One image is one draw of the high tail.** In simulated noise the share of places over the threshold that 1 percent of them pass varies from image to image by 75 percent of itself on chip 4 and 54 on chip 3, since an image holds few independent peaks that high. So 2,000 tracks on one image cannot fix the rate of that chip much better than that, whatever their number. The low count of chip 4 with the first rank, 1 of 1,000 tracks and then 13 of 2,000 where at least 20 would be expected, and p that are not uniform on either chip, can come from that.
+- **Edge:** an upright member whose middle lies outside the image is left out, a turned one is not, and a place with more scored members than the peak stays in the null. This touches 83 of the 1,998 tracks of chip 3 and raises their p; none of them passes.
+
+The control, the peaks and the bodies come from `e9a59072c`, which stacks the tracks of a group from shared partial sums; the null tracks were read again at `16ae29501` to record each orientation, with equal ranks.

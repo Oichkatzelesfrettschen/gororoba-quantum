@@ -1,0 +1,393 @@
+{
+ "sha256": {
+  "sorce_tsi_daily.csv": "2eb0f129d82a9597d89db795407780fe2c763e012c6250776d2ba768c8c4e9e6",
+  "tsis1_tsi_daily.csv": "269e1f96e6ec9eddc2ed8b9efee997b6fff712e8c50212b32924a475c4e56c84"
+ },
+ "agreement": {
+  "days": 644,
+  "sorce": {
+   "scatter": 0.056927177896105116,
+   "statistic": 25.394389143201487,
+   "period_d": 6.676967025959824
+  },
+  "tsis": {
+   "scatter": 0.05951225655660696,
+   "statistic": 18.186788873291242,
+   "period_d": 6.678433153272004
+  },
+  "scatter_of_difference": 0.03147473808910619,
+  "resolution_elements_apart": 0.025484162302052794
+ },
+ "segments": [
+  {
+   "days": [
+    2452696.409446,
+    2453238.97407
+   ],
+   "measurements": 535,
+   "noise": {
+    "log_white": -3.4488662658118674,
+    "log_power": -5.679283640256598,
+    "log_corner": -2.609995584960055,
+    "slope": 5.010209012491438
+   },
+   "threshold": 19.153565792805203,
+   "false_alarm": 0.01,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 20.419196644805165,
+    "period_d": 6.71831945953708
+   },
+   "own_model": {
+    "bias_in_errors": [
+     -1.5119461238555232e-10,
+     1.4715340057591675e-11,
+     1.2540368743430008e-10
+    ],
+    "statistic": 20.419196644797466
+   },
+   "other_model": {
+    "planted": 0.2523688076842027,
+    "statistic": 27.244610742385365,
+    "period_d": 9.672709073392513,
+    "amplitude_ratio": 0.9130659704337631,
+    "recovered": true
+   },
+   "lost_signal_statistic": 20.4209090622632
+  },
+  {
+   "days": [
+    2453239.995108,
+    2453782.013725
+   ],
+   "measurements": 543,
+   "noise": {
+    "log_white": -3.82262419942551,
+    "log_power": -7.0275742225487345,
+    "log_corner": -2.4410660209325434,
+    "slope": 5.398514264034635
+   },
+   "threshold": 20.494107951692317,
+   "false_alarm": 0.022,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 10.938894983170709,
+    "period_d": 6.523518444795047
+   },
+   "own_model": {
+    "bias_in_errors": [
+     5.085531995518977e-11,
+     -9.896083952298795e-12,
+     -1.9323209698995925e-11
+    ],
+    "statistic": 10.938894983170547
+   },
+   "other_model": {
+    "planted": 0.1741760842822579,
+    "statistic": 34.5454733440343,
+    "period_d": 9.721693299874321,
+    "amplitude_ratio": 1.0755467065011153,
+    "recovered": true
+   },
+   "lost_signal_statistic": 10.936686506104149
+  },
+  {
+   "days": [
+    2453783.01843,
+    2454325.992849
+   ],
+   "measurements": 538,
+   "noise": {
+    "log_white": -4.2930428193065735,
+    "log_power": -8.437962528910415,
+    "log_corner": -2.3801577773536877,
+    "slope": 6.339274158541871
+   },
+   "threshold": 20.32253262675874,
+   "false_alarm": 0.008,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 18.27320873233657,
+    "period_d": 8.93592690052863
+   },
+   "own_model": {
+    "bias_in_errors": [
+     1.2954970429746027e-11,
+     2.2151169787321123e-12,
+     -1.1603162874962436e-11
+    ],
+    "statistic": 18.273208732337295
+   },
+   "other_model": {
+    "planted": 0.09319670657253182,
+    "statistic": 26.778076287403934,
+    "period_d": 9.67930765458473,
+    "amplitude_ratio": 0.8045470706447968,
+    "recovered": true
+   },
+   "lost_signal_statistic": 18.273805090164302
+  },
+  {
+   "days": [
+    2454327.051498,
+    2454868.994857
+   ],
+   "measurements": 534,
+   "noise": {
+    "log_white": -4.451944283875546,
+    "log_power": -10.102060214440426,
+    "log_corner": -2.707428291444125,
+    "slope": 3.4946977436086466
+   },
+   "threshold": 21.36263274957745,
+   "false_alarm": 0.004,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 19.04090856781516,
+    "period_d": 26.981014337027933
+   },
+   "own_model": {
+    "bias_in_errors": [
+     -5.305977879288548e-12,
+     9.521272659185342e-13,
+     6.235012506294879e-12
+    ],
+    "statistic": 19.040908567816672
+   },
+   "other_model": {
+    "planted": 0.030366304843216625,
+    "statistic": 24.858171505752235,
+    "period_d": 9.720474676088537,
+    "amplitude_ratio": 0.7603065621794024,
+    "recovered": true
+   },
+   "lost_signal_statistic": 19.037152952251603
+  },
+  {
+   "days": [
+    2454870.032503,
+    2455412.061378
+   ],
+   "measurements": 541,
+   "noise": {
+    "log_white": -4.2611758832212345,
+    "log_power": -9.38503395789876,
+    "log_corner": -2.5785069933623666,
+    "slope": 3.9668308837786936
+   },
+   "threshold": 20.343391894554436,
+   "false_alarm": 0.008,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 0.999,
+   "published": {
+    "statistic": 13.997040051466303,
+    "period_d": 6.768004504352196
+   },
+   "own_model": {
+    "bias_in_errors": [
+     -6.448175327022909e-12,
+     1.929123527588672e-12,
+     4.437339384821826e-12
+    ],
+    "statistic": 13.997040051466353
+   },
+   "other_model": {
+    "planted": 0.04834844392835112,
+    "statistic": 22.666869873416502,
+    "period_d": 9.72185940116506,
+    "amplitude_ratio": 0.8639091459731387,
+    "recovered": true
+   },
+   "lost_signal_statistic": 13.999038611796927
+  },
+  {
+   "days": [
+    2455412.988066,
+    2455955.002883
+   ],
+   "measurements": 519,
+   "noise": {
+    "log_white": -3.713028948971963,
+    "log_power": -7.1162138398687595,
+    "log_corner": -2.6406398842942966,
+    "slope": 4.37137691773181
+   },
+   "threshold": 20.425036754844747,
+   "false_alarm": 0.006,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 11.677898532082274,
+    "period_d": 9.60675990014704
+   },
+   "own_model": {
+    "bias_in_errors": [
+     2.3845814212108962e-11,
+     -4.343192472333612e-12,
+     -3.40616423954998e-11
+    ],
+    "statistic": 11.677898532082384
+   },
+   "other_model": {
+    "planted": 0.12869494751328617,
+    "statistic": 43.000194682112316,
+    "period_d": 9.663854483060591,
+    "amplitude_ratio": 1.062164306489613,
+    "recovered": true
+   },
+   "lost_signal_statistic": 11.673732906666963
+  },
+  {
+   "days": [
+    2455956.021923,
+    2456498.99869
+   ],
+   "measurements": 507,
+   "noise": {
+    "log_white": -3.650360385586889,
+    "log_power": -7.21534316452672,
+    "log_corner": -2.2115417646649442,
+    "slope": 6.424067752187586
+   },
+   "threshold": 20.194463285108075,
+   "false_alarm": 0.016,
+   "false_alarms_refitted": 1,
+   "false_alarm_white_model": 0.998,
+   "published": {
+    "statistic": 17.956393007199416,
+    "period_d": 8.838984544377452
+   },
+   "own_model": {
+    "bias_in_errors": [
+     -1.594990806097485e-11,
+     -2.815525590449397e-12,
+     1.6893153542696382e-11
+    ],
+    "statistic": 17.956393007201036
+   },
+   "other_model": {
+    "planted": 0.23139877717224028,
+    "statistic": 40.43270064551679,
+    "period_d": 9.679345459661771,
+    "amplitude_ratio": 1.02879004881821,
+    "recovered": true
+   },
+   "lost_signal_statistic": 17.95260522604348
+  },
+  {
+   "days": [
+    2456500.073165,
+    2457041.946138
+   ],
+   "measurements": 333,
+   "noise": {
+    "log_white": -3.390094931615866,
+    "log_power": -6.09909116581752,
+    "log_corner": -2.4527957455408482,
+    "slope": 5.606135193799728
+   },
+   "threshold": 17.73139106895172,
+   "false_alarm": 0.02,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 0.996,
+   "published": {
+    "statistic": 12.657996079833477,
+    "period_d": 9.119565084316553
+   },
+   "own_model": {
+    "bias_in_errors": [
+     5.6417093219351955e-11,
+     -1.8028245563073142e-11,
+     -3.311306784326007e-11
+    ],
+    "statistic": 12.657996079829374
+   },
+   "other_model": {
+    "planted": 0.3367027536569405,
+    "statistic": 24.504525855160388,
+    "period_d": 9.719334912944676,
+    "amplitude_ratio": 0.829586048937464,
+    "recovered": true
+   },
+   "lost_signal_statistic": 12.666804425526273
+  },
+  {
+   "days": [
+    2457042.969021,
+    2457585.058742
+   ],
+   "measurements": 543,
+   "noise": {
+    "log_white": -3.766832629107322,
+    "log_power": -6.859089193554316,
+    "log_corner": -2.5926158784965896,
+    "slope": 5.021047671560739
+   },
+   "threshold": 19.800462338824577,
+   "false_alarm": 0.014,
+   "false_alarms_refitted": 0,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 21.25921585054423,
+    "period_d": 9.021662487640713
+   },
+   "own_model": {
+    "bias_in_errors": [
+     5.1656456889759284e-11,
+     7.903011578491714e-12,
+     -2.7135627078678226e-11
+    ],
+    "statistic": 21.259215850544656
+   },
+   "other_model": {
+    "planted": 0.14484051425295832,
+    "statistic": 32.12067628772277,
+    "period_d": 9.665060907117738,
+    "amplitude_ratio": 0.9629554903177063,
+    "recovered": true
+   },
+   "lost_signal_statistic": 21.266442246359006
+  },
+  {
+   "days": [
+    2457585.972104,
+    2458128.82037
+   ],
+   "measurements": 542,
+   "noise": {
+    "log_white": -4.014595889626577,
+    "log_power": -7.981455629445887,
+    "log_corner": -2.5510069808205733,
+    "slope": 4.742943618804929
+   },
+   "threshold": 20.109092818526687,
+   "false_alarm": 0.01,
+   "false_alarms_refitted": 1,
+   "false_alarm_white_model": 1.0,
+   "published": {
+    "statistic": 9.466292371780296,
+    "period_d": 5.423322405247767
+   },
+   "own_model": {
+    "bias_in_errors": [
+     6.217248937900877e-12,
+     4.04476452331437e-12,
+     -3.3359981443936704e-12
+    ],
+    "statistic": 9.466292371780757
+   },
+   "other_model": {
+    "planted": 0.09296200042237095,
+    "statistic": 33.86170174446337,
+    "period_d": 9.735125306263988,
+    "amplitude_ratio": 1.0593719636155412,
+    "recovered": true
+   },
+   "lost_signal_statistic": 9.465963924705134
+  }
+ ]
+}
