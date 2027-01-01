@@ -97,6 +97,21 @@ def get(url, timeout=300):
         return response.read()
 
 
+def asked(url, tries=5, wait=20):
+    """One answer of a query service, asked again after a timeout or a dropped connection, not after a refusal."""
+    for attempt in range(tries):
+        try:
+            return get(url)
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == tries - 1:
+                raise
+        except OSError:
+            if attempt == tries - 1:
+                raise
+        time.sleep(wait * (attempt + 1))
+    raise OSError(url)
+
+
 def unit(ra, dec):
     ra, dec = np.radians(ra), np.radians(dec)
     return np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)], -1)
@@ -271,7 +286,7 @@ def frames_stage(geo):
             where = f"obsjd>={2457000 + center - 5} AND obsjd<{2457000 + center + 5}"
             query = {"POS": f"{ra[0]:.6f},{dec[0]:.6f}", "SIZE": "0.6", "WHERE": where, "ct": "csv"}
             query["COLUMNS"] = f"{COLUMNS},{CORNERS}"
-            body = get(f"{IRSA}search/ztf/products/sci?{urllib.parse.urlencode(query)}").decode()
+            body = asked(f"{IRSA}search/ztf/products/sci?{urllib.parse.urlencode(query)}").decode()
             new = [r for r in csv.DictReader(io.StringIO(body)) if (r["filefracday"], r["ccdid"], r["qid"]) not in seen]
             new = [r for r in new if int(r["infobits"]) < USABLE and r["filtercode"] in ("zg", "zr")]
             if not new:

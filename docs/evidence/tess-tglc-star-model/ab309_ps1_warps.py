@@ -298,6 +298,8 @@ def exposure(task: tuple[Path, Row, np.ndarray, list[tuple[np.ndarray, float]]])
     middle, scatter = noise(left)
     left = left - middle
     good = np.isfinite(left) & np.isfinite(scatter) & ~starry & (np.abs(np.nan_to_num(left)) <= CLIP * scatter)
+    if not good.any():
+        return None
     inverse = np.where(good, 1.0 / scatter**2, 0.0)
     matched = star(width)
     scale = 10 ** (0.4 * (2.5 + COLOR[row["filter"]]))

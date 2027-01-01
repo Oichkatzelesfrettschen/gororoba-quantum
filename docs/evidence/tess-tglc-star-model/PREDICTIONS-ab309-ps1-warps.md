@@ -13,7 +13,7 @@ family from the catalogued orbit. Carried back, the two part: they lie 83 arcsec
 ## Data
 
 Public single exposures (warps) of the PS1 3pi survey, data release 2, filters g, r and i, no login. The orbit that ZTF scores highest meets 77
-exposures on 34 nights, 56 of them before 2014 (MJD under 56,700, "early") and 21 after ("late"). None falls on a night of the published
+exposures on 26 nights, 57 of them before 2014 (MJD under 56,700, "early") and 20 after ("late"). None falls on a night of the published
 places. Each exposure loses the median of two to four exposures of the same sky cell from other nights, at least 30 days away. 161 files in all; the fetch
 stops at 8 GB.
 
@@ -38,3 +38,10 @@ it, and r - i 0.20, assumed. An exposure whose own map of S spreads wider than 1
 | PW-5 (brightness, early) | r 22.27 within 0.4 | outside |
 
 A hit would not test the TESS peak of sector 19 on its own: the ZTF family was conditioned on that peak.
+
+## Amendment, 2027-01-01T17:29:24Z
+
+Written after the control cells of the first run and before any planted body or home cell was read. Four early exposures gave no number, since
+their references hold one pixel or none at the place, and they turned every early control cell into none. An exposure without a
+pixel that two references cover is now left out, as the rule of two references asks. The late control cells were seen (largest 4.974).
+The counts of exposures and nights above were miscounted in the first text (56, 21 and 34) and are corrected; the plan table is unchanged.

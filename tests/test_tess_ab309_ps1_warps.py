@@ -1,0 +1,119 @@
+"""The Pan-STARRS read of (2015 AB309): a planted body comes back at its place and brightness, a star does not."""
+
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from astropy.io import fits
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
+import ab309_ps1_warps as warps  # noqa: E402
+
+PLACE = np.array([54.0, 20.0])
+NAMES = [f"rings.v3.skycell.1.2.wrp.r.5{k}000_00000.fits" for k in range(5)]
+
+
+def require(holds: bool | np.bool_) -> None:
+    if not holds:
+        raise AssertionError
+
+
+def image(rng: np.random.Generator, bodies: list[tuple[float, float, float]], side: int = 1800) -> fits.HDUList:
+    data = rng.normal(0.0, 0.5, (side, side))
+    for x, y, flux in bodies:
+        i, j = round(y), round(x)
+        data[i - 10 : i + 11, j - 10 : j + 11] += flux * warps.star(4.4, x - j, y - i)
+    head = fits.Header()
+    head["CTYPE1"], head["CTYPE2"] = "RA---TAN", "DEC--TAN"
+    head["CRVAL1"], head["CRVAL2"] = PLACE
+    head["CRPIX1"] = head["CRPIX2"] = side / 2 + 1
+    head["CDELT1"], head["CDELT2"] = -warps.SCALE / 3600, warps.SCALE / 3600
+    head["EXPTIME"], head["FPA.ZP"], head["CHIP.SEEING"] = 40.0, 25.0 - 2.5 * np.log10(40.0), 4.4
+    return fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(data.astype(np.float32), head)])
+
+
+@pytest.fixture
+def work(tmp_path: Path) -> Path:
+    """One exposure with a body of r 21 at the place, a star 20 arcsec east of it, and four references with the star."""
+    (tmp_path / "warps").mkdir()
+    # the noise of the test images, not a draw of the study
+    rng = np.random.default_rng(np.random.SeedSequence(entropy=list(b"ps1-warps")))
+    star = (900.0 - 80.0, 900.0, 4000.0)
+    for k, name in enumerate(NAMES):
+        body = [(900.3, 899.8, 10 ** (0.4 * 4.0))] if k == 0 else []
+        image(rng, [star, *body]).writeto(tmp_path / "warps" / name)
+    return tmp_path
+
+
+def row(references: list[str]) -> dict[str, str]:
+    return {
+        "filter": "r",
+        "mjd": "50000",
+        "warp": "/x/" + NAMES[0],
+        "references": ",".join("/x/" + n for n in references),
+    }
+
+
+def test_a_body_is_read_at_its_place_and_the_star_is_out(work: Path) -> None:
+    maps = warps.exposure((work, row(NAMES[1:]), PLACE, []))
+    require(maps is not None)
+    top, weight = warps.sampled(maps, np.array([PLACE, warps.moved(PLACE, (20.0, 0.0))]))
+    require(22.5 - 2.5 * np.log10(top[0] / weight[0]) == pytest.approx(21.0, abs=0.15))
+    require(top[0] / np.sqrt(weight[0]) > 8)
+    require(weight[1] == 0.0)
+
+
+def test_planted_bodies_carry_their_magnitude_and_filter_color(work: Path) -> None:
+    there = np.array([warps.moved(PLACE, (30.0 * i, 30.0 * j)) for i in range(-4, 4) for j in (-4, -3, -2, 2, 3, 4)])
+    for band in warps.COLOR:
+        task = {**row(NAMES[1:]), "filter": band}
+        maps = warps.exposure((work, task, PLACE, [(p, 21.3) for p in there]))
+        require(maps is not None)
+        top, weight = warps.sampled(maps, there)
+        require(22.5 - 2.5 * np.log10(np.mean(top / weight)) == pytest.approx(21.3, abs=0.15))
+
+
+def test_an_exposure_with_one_reference_is_not_used(work: Path) -> None:
+    require(warps.exposure((work, row(NAMES[1:2]), PLACE, [])) is None)
+
+
+def test_references_that_miss_the_place_leave_the_exposure_out(work: Path) -> None:
+    for name in NAMES[2:]:
+        with fits.open(work / "warps" / name, mode="update") as hdus:
+            hdus[1].data[:] = np.nan
+            hdus[1].data[900, 900] = 0.0
+    require(warps.exposure((work, row(NAMES[1:]), PLACE, [])) is None)
+
+
+def test_references_come_from_other_nights() -> None:
+    times = np.array([100.0, 100.01, 101.0, 150.0, 150.01, 200.0, 300.0, 400.0, 500.0])
+    held = warps.spread_out(times, 100.0)
+    require(len(held) == warps.REFERENCES)
+    require(np.all(np.abs(times[held] - 100.0) >= warps.APART))
+    require(len({int(times[k]) for k in held}) == len(held))
+
+
+def test_the_control_cells_leave_the_home_block_out() -> None:
+    cells = warps.cells()
+    require(len(cells) == 160)
+    require(min(max(abs(x), abs(y)) for x, y in cells) == 2 * warps.STEP)
+
+
+def test_an_archive_name_cannot_leave_the_store(tmp_path: Path) -> None:
+    for name in ("/a/../../etc/passwd", "/x/other.fits", "/x/rings.v3.skycell.1.wrp.r.5.txt"):
+        with pytest.raises(ValueError, match="unexpected archive name"):
+            warps.local(tmp_path, name)
+
+
+def test_the_plan_holds_other_nights_and_no_published_night() -> None:
+    with (warps.OUT / "plan.tsv").open() as f:
+        plan = list(csv.DictReader(f, delimiter="\t"))
+    published = {57036, 57044, 57046}
+    require(len(plan) == 77)
+    require(not {int(float(r["mjd"])) for r in plan} & published)
+    require(sum(float(r["mjd"]) < warps.SPLIT for r in plan) == 57)
