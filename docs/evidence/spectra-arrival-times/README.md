@@ -3,32 +3,62 @@
 `gororoba_quantum/spectra/timing.py` holds the residuals of a pulsar timing model with the model's own columns and its noise basis, takes both out together and
 searches the rest for a sinusoid. PINT (`pint-pulsar` 1.1.8) reads the files and evaluates the model. [PREDICTIONS.md](PREDICTIONS.md) fixes seven
 thresholds before a planted signal was scored (commit `28aa6f10e`). On two sets of ten pulsars of the NANOGrav 15-year release v2.1.0 the fit, the false alarms
-and the amplitude at a known period hold. **The first scan named 34 of 40 planted periods rightly, which was too few. A second method, which names a period only when no other fits as well, names 93 percent rightly on 46 pulsars it had not seen, and about 1 percent of its names are wrong** ([period sets](#period-sets-on-46-unread-pulsars)).
+and the amplitude at a known period hold. **The first scan named 34 of 40 planted periods rightly, which was too few. A second method, which names a period only when no other is open, names 93 percent of strong planted sinusoids rightly on 46 pulsars it had not seen, and about 1 percent of its names are wrong** ([period sets](#period-sets-on-46-unread-pulsars)).
 
 ## Period sets on 46 unread pulsars
 
-**All predictions that give a verdict hold, so the method is accepted for naming an unknown period, at the strength planted here and for periods from 30 days to the span.** The answer is every period whose statistic lies within a drop of the highest; a name is given only when they all lie within one resolution element. A trial without a name counts as a failure.
-[Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random periods and 200 at 300 days; errors are the spread between pulsars.
+**All predictions that give a verdict hold, so by the rule set beforehand the method may name an unknown period of a sinusoid at the strength planted here.** Three conditions came out of the checks below: a name also needs a least statistic, the noise model needs red noise over the whole band, and a period over 1,000 days is only roughly right.
+The answer is every period whose statistic lies within a drop of the highest. A name is given only when all of them lie within one resolution element, 1/span in frequency, of the highest. A planted trial without a name counts as a failure.
+[Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random frequencies and 200 at 300 days; errors are the spread between pulsars. Percent:
 
-| Id | Limit | Random periods | 300 days | Holds |
+| Id | Limit | Random | 300 days | Holds |
 |---|---|---|---|---|
-| P1, the set holds the true period | at least 95 percent | 98.5 +- 0.7 | 99.0 +- 0.7 | yes |
-| P2, wrong among the names | at most 5 percent | 1.1 | 0.7 | yes |
-| P3 and P4, named rightly | at least 90 percent | 92.6 +- 1.6 | 92.9 +- 2.5 | yes |
-| P5, pulsars with over 10 percent wrong names | at most 1 in 10 | | 2 of 46: J1730-2304 and J0023+0923 | yes |
-| P3a, the 36 pulsars over 6 years | at least 95 percent | | 96.4 +- 1.8 | yes |
-| P3b, the 9 pulsars under 5 years | at least 50 percent, at most 5 wrong | | 78.2 +- 9.4; 2.3 wrong | yes |
-| P6, short pulsars get a name less often | at least 10 points | | 16.7 | yes |
-| P7, void | | | 24 points, reported without a verdict | |
-| P8, the gap | at least 30 points in the median | | 61, over 6 pulsars | yes |
-| P9, the span without the gap | under 25 points in the median | | 16, over the same 6 | yes |
+| P1, the set holds the true period | at least 95 | 98.5 +- 0.7 | 99.0 +- 0.7 | yes |
+| P2, wrong among the names | at most 5 | 1.1 +- 0.5 | 0.7 +- 0.5 | yes |
+| P3 and P4, named rightly | at least 90 | 92.6 +- 1.6 | 92.9 +- 2.5 | yes |
+| P5, pulsars with over 10 percent wrong names in either kind | at most 1 in 10 | 2 of 46 | the same 2 | yes |
+| P3a, the 36 pulsars over 6 years, named rightly | at least 95 | | 96.4 +- 1.8 | yes |
+| P3b, the 9 under 5 years, named rightly | at least 50 | | 78.2 +- 9.4 | yes |
+| P3b, wrong among their names | at most 5 | 2.2 +- 1.7 | 2.3 +- 2.4 | yes |
+| P6, short pulsars get a name less often | at least 10 points | | 16.7 points | yes |
+| P7, void | | | 24 points, no verdict | |
+| P8, the gap costs names | at least 30 points, median | | 61, over 6 pulsars | yes |
+| P9, the short span without the gap | under 25 points, median | | 16, over the same 6 | yes |
 
-- **What decides is the coverage, and first the gap.** The release leaves out Arecibo data of MJD 57984 to 58447 for a faulty local oscillator. Six long pulsars whose last 3.5 years hold that gap and whose first 3.5 years hold none over 250 days get 0 to 46 of 200 right names with it and 101 to 181 without.
-  Six pulsars carry P8 and P9, so their sizes are rough.
-- **Two weak pulsars.** J1730-2304 (3.4 years) gets 33 wrong names of 90 at 300 days, J0023+0923 (9.0 years) 26 of 137. In these two the set holds the true period in only 69 to 86 percent of the trials, and in no other pulsar under 96 percent. The drop is drawn from the release's noise model, and the published residuals of both hold a peak that this model rarely gives (below). That is part of the cause and not all of it, since nine others hold such a peak and get no wrong name at 300 days.
-- **The noise model of the release is too quiet for a quarter of the pulsars.** With nothing planted, 11 of the 46 have a highest peak that at most 1 percent of 1,000 draws from their own noise model reach, where half a pulsar is expected, and 18 reach 5 percent ([record](published-peaks.json), [script](published_peaks.py); exploratory, no prediction).
-  The periods run from 33 to 2,827 days and are not shared. The excess may be noise that the model leaves out or a signal; this scan does not separate them, and none is claimed. A false-alarm rate drawn from the release's model is therefore too low for real residuals, and a period named in them needs a second data set.
-- **Bounds.** One strength, an expected statistic of 60; sinusoids alone; the noise model of the release. A signal that is no sinusoid, and a weaker one, are not tested. The two kernels agree in every count and differ in the drop by at most 0.006.
+**The gap.** The release leaves out Arecibo data of MJD 57984 to 58447 for a faulty local oscillator. Six long pulsars hold that gap in their last 3.5 years and no gap over 250 days in their first 3.5. With it they get 0 to 46 of 200 right names, without it 101 to 181 in five and 0 in the sixth, J1741+1351, which gets 34 with the gap. Six pulsars carry P8 and P9, so the sizes are rough.
+
+### What the predictions did not ask
+
+A reader asked what the scan does with no signal, over the long periods and with the noise model it is given. [period_sets_checks.py](period_sets_checks.py) measures these on the same 46 pulsars ([record](period-sets-checks.json)). It is exploratory: no prediction precedes it, and the pulsars had been read.
+
+**The red noise of the timing files does not reach the periods that are scanned.** A timing file holds red noise only where it is significant, in 20 of the 46, and then as 30 frequencies, so none at periods under 1/30 of the span. The noise chains of the release fit it for every pulsar. Three models, each scanned with nothing planted:
+
+| Noise model | Published peaks that at most 1 percent of its draws reach | At most 5 percent |
+|---|---|---|
+| timing file, as used for P1 to P9 | 11 of 46 | 17 |
+| red noise of the chain, 30 frequencies | 6 | 11 |
+| the same power law carried to 30 days | 2, J0023+0923 and J1125+7819 | 7 |
+| expected | 0.5 | 2.3 |
+
+So 9 of the 11 high peaks are what the red noise of the chains allows. Two remain, at 53 and 43 days; neither is claimed as a signal. Carrying the power law past the 30 frequencies at which it was fitted is an assumption.
+
+**It also explains most wrong names.** With 300 sinusoids a pulsar, spread evenly in the logarithm of the period:
+
+| Period | Named rightly, timing file | Wrong among names | Named rightly, carried to 30 days | Wrong among names | Within 10 percent of the period, both models |
+|---|---|---|---|---|---|
+| 30 to 100 days | 92 | 1.0 | 96 | 0.2 | 93, 96 |
+| 100 to 365 days | 90 | 1.8 | 94 | 0.9 | 89, 94 |
+| 365 to 1,000 days | 89 | 1.4 | 92 | 1.0 | 83, 87 |
+| over 1,000 days | 90 | 0.6 | 93 | 0.2 | 63, 66 |
+| all | 90.6 | 1.2 +- 0.5 | 93.8 | 0.5 +- 0.2 | |
+
+J1730-2304, one of the two pulsars of P5, goes from 44 wrong names of 192 to 2 of 278. J0023+0923 keeps 26 of 232, and its peak stays. Both columns plant a statistic of 60 under their own model, so the amplitudes of the second are larger.
+
+- **"Right" means one resolution element.** At 30 days that is under 1 percent of the period, near the span a factor of two. Over 1,000 days a third of the trials miss the period by more than 10 percent or get no name.
+- **A name is not a detection.** With nothing planted the scan names a period in 2.2 percent of pure noise, 5.4 in the worst pulsar. With a least statistic that 1 percent of the noise reaches (`least` in [timing.py](../../../gororoba_quantum/spectra/timing.py)) 0.6 percent get one, and the planted signals lose 2 names of 12,655.
+  Under the noise of the timing file the published residuals of J1738+0333, J1918-0642 and J2043+1711 would get a name even so; under the noise carried to 30 days no pulsar does.
+- **Refused periods.** Where the timing model absorbs a sinusoid, as near one year, there is no statistic. Such a period is never in the set, so a name does not exclude it.
+- **Bounds.** One strength, a statistic of 60, which is well over the least statistic of 17 to 22; sinusoids alone. Weaker signals are not tested. The two Kaggle runs agree in every count and differ in the drop by at most 0.006.
 
 ## Mechanism
 

@@ -11,6 +11,7 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | Advisor | a9fccc889 | fix first: seeds |
 | Codex, hosted | d2311c7d5 | one finding |
 | vibe mistral-5-0-flash | 01782a710 | fix first, documents only |
+| agy gemini-4-neon-high, period sets | c282c6951 | fix first |
 
 | Finding | Disposition |
 |---|---|
@@ -32,3 +33,18 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | The scans with one session left out run one after another (Codex) | Fixed, and in `follow_up.py` as well: 62 to 15 s and 27 to 9 s with 6 workers at a load of 20; counts equal, values within 5e-6 |
 | The figures behind U1 have no record | Fixed: script and record added |
 | The 200 draws at the planted frequency are not in the record | Boundary: the number stands in `follow_up.py` |
+
+Period sets, after c282c6951:
+
+| Finding | Disposition |
+|---|---|
+| A name has no detection threshold: pure noise gets one | Confirmed: 2.2 percent of 46,000 noise draws. `timing.named` takes a least statistic; 0.6 percent are left. On the page |
+| The red noise of a timing file ends at 30 cycles in the span, and 26 of the 46 files hold none, so the 11 high peaks of the published residuals come from the model | Confirmed on all 46: 2 are left with the chain's red noise over the whole band. The sentence that the release's noise model is too quiet is replaced |
+| The same explains J1730-2304 and J0023+0923 | Confirmed for the first (44 wrong names become 2), for the second in part (43 become 26) |
+| Random trials are even in frequency, so 70 percent lie under 100 days | Confirmed; the page gives four bands of period |
+| One resolution element admits a factor of two near the span | Confirmed; the page gives the share within 10 percent |
+| A refused frequency never blocks a name | Boundary: on the page and in the docstring |
+| No error bar on P2, P3b and P6; P3b also reads the random trials | Error bars added for P2 and P3b; both kinds are in the table, and the stricter reading passes |
+| A fixed count of 200 in P7 | Fixed |
+| J1741+1351 gets no name without the gap | Confirmed; named on the page |
+| `published_peaks.py` holds no digests and imports the package under a second name | Replaced by `period_sets_checks.py`; every script of the branch uses one import path |

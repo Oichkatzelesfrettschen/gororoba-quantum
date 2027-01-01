@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any
 
 import numpy as np
 import pytest
@@ -84,7 +85,7 @@ def test_noise_draws_have_the_stated_covariance() -> None:
 
 
 @pytest.mark.parametrize("change", [{"sigma": np.zeros(N)}, {"days": DAYS[1:]}, {"residual": np.full(N, np.nan)}])
-def test_bad_arrivals_are_refused(change: dict[str, np.ndarray]) -> None:
+def test_bad_arrivals_are_refused(change: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         replace(DATA, **change)
 
@@ -99,7 +100,7 @@ def test_one_period_is_named_only_when_the_open_set_is_one_peak() -> None:
         raise AssertionError(timing.allowed(statistic, 6.0).nonzero())
     if not timing.allowed(statistic, 6.0)[30, 1] or timing.allowed(statistic, 6.0)[3].any():
         raise AssertionError("the rival is missing from the set, or a period without a statistic is in it")
-    if timing.named(statistic, 6.0, least=49.0).any() or not timing.named(statistic, 6.0, least=47.0)[0]:
+    if timing.named(statistic, 6.0, least=51.0).any() or not timing.named(statistic, 6.0, least=49.0)[0]:
         raise AssertionError("a peak under the least statistic gets a name, or one over it gets none")
 
 
