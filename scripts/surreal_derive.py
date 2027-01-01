@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-from surreal_core import (  # noqa: E402
+from surreal_core import (
     CNF,
     CZERO,
     EPS,
@@ -25,7 +25,7 @@ from surreal_core import (  # noqa: E402
     simplest_between,
 )
 
-from parallel import ordered_map  # noqa: E402
+from parallel import ordered_map
 
 
 def require(c, msg):

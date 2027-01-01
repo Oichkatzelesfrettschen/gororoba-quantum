@@ -15,9 +15,9 @@ from typing import Any
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-import math_sources  # noqa: E402
-import parallel  # noqa: E402
-import research_registry  # noqa: E402
+import math_sources
+import parallel
+import research_registry
 
 SCHEMA = "work-plan-v1"
 # A closed plan stands in DIRECTORY and every other one in OPEN, so the folder a session opens for work holds only plans

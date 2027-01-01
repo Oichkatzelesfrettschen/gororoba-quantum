@@ -63,7 +63,7 @@ import seed_provenance as provenance
 
 sys.path.insert(0, str(provenance.ROOT / "gororoba_quantum"))
 
-import parallel  # noqa: E402
+import parallel
 
 LEDGER = provenance.ROOT / "ci" / "seed_sums.json"
 CONSTRUCTORS = frozenset(
@@ -280,7 +280,7 @@ class Reader(ast.NodeVisitor):
 
 
 def text_sums(text: str) -> set[tuple[str, str]]:
-    if not provenance.SEED_TOKEN.search(text) and not any(map(takes_seed, set(IMPORTED.findall(text)))):
+    if not provenance.may_seed(text) and not any(map(takes_seed, set(IMPORTED.findall(text)))):
         return set()
     tree = ast.parse(text)
     reader = Reader(tree)

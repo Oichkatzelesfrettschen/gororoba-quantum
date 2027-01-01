@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-from tess import reference_noise as noise  # noqa: E402
+from tess import reference_noise as noise
 from tess import warp_controls as warp
 
 

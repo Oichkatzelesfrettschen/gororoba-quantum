@@ -353,7 +353,7 @@ def _conversion_block(seeds: list[int]) -> tuple[int, int]:
     for seed in seeds:
         # probs_to_sample_count draws its perturbation from numpy's global generator and its rounding
         # repair from the random module, so both are seeded per draw.
-        np.random.seed(seed)
+        np.random.seed(seed)  # noqa: NPY002
         random.seed(seed)
         counts = probs_to_sample_count(dist, count=CONVERSION_COUNT)
         k = int(counts[selected]) if selected in counts else 0

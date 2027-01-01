@@ -47,8 +47,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import n21_orbit_rca as rca  # noqa: E402
-import n21_q143_segmented_sweep as sweep  # noqa: E402
+import n21_orbit_rca as rca
+import n21_q143_segmented_sweep as sweep
 
 SCHEMA = "n21-q143-line-switching-v1"
 RETAINED = "line-switching.json"

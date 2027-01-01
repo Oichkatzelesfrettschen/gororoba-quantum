@@ -45,8 +45,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import qd_belenos_cone as cone_lib  # noqa: E402
-import qd_belenos_mesh as mesh_lib  # noqa: E402
+import qd_belenos_cone as cone_lib
+import qd_belenos_mesh as mesh_lib
 
 SCHEMA = "qd-belenos-offcone-packets-v1"
 MODES = mesh_lib.MODES

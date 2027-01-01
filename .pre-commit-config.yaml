@@ -20,7 +20,7 @@ repos:
         name: ruff check and format --check, pinned, on the lint lane's files
         entry: python3 ci/precommit_ruff.py
         language: system
-        types: [python]
+        files: \.(py|pyi|ipynb)$
       - id: trufflehog
         name: trufflehog over the staged files, less reviewed false positives
         entry: python3 ci/precommit_trufflehog.py

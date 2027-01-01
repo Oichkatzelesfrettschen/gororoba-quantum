@@ -9,7 +9,7 @@ import numpy as np
 from astropy.io import fits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"))
-import tess_ffi_strips as strips  # noqa: E402
+import tess_ffi_strips as strips
 
 
 def image_bytes(data, cards=300):

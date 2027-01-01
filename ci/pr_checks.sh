@@ -124,6 +124,13 @@ lint)
 	checked_files="$checked_files docs/evidence/iqm-billing-v4/later_jobs.py"
 	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-induced-slice-map/iso_induced_slice_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/check_column.py docs/evidence/a5-exceptional-fibers/working/runs/iso-lift-column-certificate/independence.py docs/evidence/a5-exceptional-fibers/structure/grading_characters.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-boost-family-p32029/boost_chart_probe.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/live_boost_arcs.py docs/evidence/a5-exceptional-fibers/working/runs/e8-vb-live-boost/nine_coordinate.py docs/evidence/a5-exceptional-fibers/working/runs/w8-np-chi8-transport/w8_np_chi8_transport.py docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/iso_nm_induced_map.py docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-germ-equality/iso_nm_germ_equality.py docs/evidence/a5-exceptional-fibers/working/runs/iso-np-chi8-transport/iso_np_chi8_transport.py docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-real-limits/iso_nm_real_limits.py"
 	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-polynomial-chart/iso_nm_polynomial_chart.py"
+	# Every other Python file of the repository, a new evidence script among them: syntax errors and the names that
+	# pyflakes finds undefined or unused. ci/precommit_ruff.py reads this assignment too. ruff passes over a tracked
+	# file that .gitignore matches unless the command names it.
+	bug_rules="E9,F"
+	ignored_files=$(git ls-files -ci --exclude-standard -- '*.py' '*.pyi' '*.ipynb')
+	# shellcheck disable=SC2086
+	"$PYTHON" ci/pinned_tool.py ruff check --force-exclude --select "$bug_rules" . $ignored_files
 	# shellcheck disable=SC2086
 	"$PYTHON" ci/pinned_tool.py ruff check $code_dirs $checked_files
 	# shellcheck disable=SC2086

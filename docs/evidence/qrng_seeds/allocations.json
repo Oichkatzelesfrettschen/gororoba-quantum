@@ -2061,6 +2061,13 @@
    "index": 10
   },
   {
+   "path": "tests/test_tess_ab309_hsc_frames.py",
+   "name": "NOISE_SEED",
+   "value": 3452,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 11
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/blind_search_ccd.py",
    "name": "NOISE_SEED",
    "value": 47287,

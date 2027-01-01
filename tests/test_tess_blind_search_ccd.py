@@ -23,7 +23,7 @@ import numpy as np
 os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "0")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"))
 
-import blind_search_ccd as b  # noqa: E402
+import blind_search_ccd as b
 
 HEADER = (
     "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\torbit1\torbit2\tshare1"
