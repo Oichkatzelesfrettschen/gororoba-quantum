@@ -26,7 +26,7 @@ from scipy.sparse import csc_matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import parallel  # noqa: E402
+import parallel
 
 
 def connected_sets(graph: nx.Graph) -> list[tuple[str, ...]]:

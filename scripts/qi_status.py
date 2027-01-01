@@ -47,7 +47,7 @@ from typing import Any
 # python -I leaves the script directory off sys.path; the sibling modules load from it.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import qi_monitoring as monitoring  # noqa: E402
+import qi_monitoring as monitoring
 
 SCHEMA = "qi-status-v1"
 BACKEND_DASHBOARDS = ("tuna-17", "tuna-9", "tuna-5", "ry_emulator")
@@ -317,7 +317,7 @@ def document(
     else:
         try:
             found["account"] = account(client)
-        except Exception as error:  # noqa: BLE001 - the SDK's authorization error derives from Exception alone
+        except Exception as error:
             found["account"] = _error(error)
     try:
         found["platform"] = platform_status(http, pause)
@@ -343,12 +343,12 @@ def main(argv: list[str]) -> int:
     reason = "no account read was requested"
     if not args.public_only:
         try:
-            from qi_platform import Client  # noqa: PLC0415 - the public read needs no SDK
+            from qi_platform import Client
 
             client = Client()
         # The SDK's authorization error derives from Exception alone, and importing qi_platform exits on an
         # environment value it rejects (QI_HARDWARE_PAUSE_SECONDS); both leave the public sections readable.
-        except (Exception, SystemExit) as error:  # noqa: BLE001
+        except (Exception, SystemExit) as error:
             reason = f"{type(error).__name__}: {error}"
     print(json.dumps(document(client, account_error=reason), indent=1, ensure_ascii=False))
     return 0

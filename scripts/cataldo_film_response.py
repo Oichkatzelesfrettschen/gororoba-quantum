@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-from film_optics import Stack, scan  # noqa: E402
+from film_optics import Stack, scan
 
 if __name__ == "__main__":
     cases = [

@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/cd-gram-majorization"))
-import bounds  # noqa: E402
-import edge  # noqa: E402
+import bounds
+import edge
 
 
 def test_matrix_and_projection_controls() -> None:

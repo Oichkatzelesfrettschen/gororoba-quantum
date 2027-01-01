@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         props = ibm_account.open_service().backend(args.backend).properties(refresh=True)
         now = reading(props, args.qubits)
-    except Exception as exc:  # noqa: BLE001 - any service failure is one failed poll
+    except Exception as exc:
         print(f"read failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return READ_FAILED
     if not args.baseline.exists():

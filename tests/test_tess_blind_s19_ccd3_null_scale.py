@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"))
-import blind_s19_ccd3_null_scale as ns  # noqa: E402
+import blind_s19_ccd3_null_scale as ns
 
 
 class PlacementTest(unittest.TestCase):

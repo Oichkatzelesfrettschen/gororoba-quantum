@@ -71,7 +71,7 @@ def original() -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any
 
 
 def served_unitaries(run: Path) -> list[np.ndarray]:
-    from perceval.serialization import deserialize  # noqa: PLC0415
+    from perceval.serialization import deserialize
 
     results = json.loads((run / "results.json").read_bytes())
     return [
@@ -362,7 +362,7 @@ def served_mesh(circuit: Any, name: str) -> tuple[list[tuple[str, int]], np.ndar
     Perceval's public iteration over a circuit yields every atomic component with its absolute modes, and
     `BS.convention` names the beam-splitter parameterization. The frozen maps propagate angles through BS.Rx, so any
     other served convention raises."""
-    from perceval.components import BSConvention  # noqa: PLC0415
+    from perceval.components import BSConvention
 
     topology: list[tuple[str, int]] = []
     theta: list[float] = []
@@ -378,8 +378,8 @@ def served_mesh(circuit: Any, name: str) -> tuple[list[tuple[str, int]], np.ndar
 
 def frozen_map_prediction(run: Path, settings: list[dict[str, Any]], kinds: tuple[str, ...]) -> dict[str, Any]:
     """Raw slot levels the frozen c1_static maps predict for each iteration of the given kinds."""
-    import c1_mesh  # noqa: PLC0415
-    from perceval.serialization import deserialize  # noqa: PLC0415
+    import c1_mesh
+    from perceval.serialization import deserialize
 
     conjectures = ROOT / "docs/evidence/pathion-kernel-map/conjectures"
     kinds0, lo0, _, _, _ = c1_mesh.cached(ROOT / case.ORIGINAL_RUN, "pairs", conjectures)

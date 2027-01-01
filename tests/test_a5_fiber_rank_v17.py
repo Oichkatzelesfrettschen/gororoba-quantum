@@ -111,7 +111,7 @@ def test_skipping_the_residual_rref_breaks_the_ranks(tmp_path: Path, monkeypatch
     monkeypatch.setattr(batched.BatchedEchelon, "_residual_rref", unreduced)
     try:
         mutant = _run(_load(17), tmp_path, monkeypatch, [*OPTIONS, "--reduce-batch", "2048"])
-    except Exception:  # noqa: BLE001
+    except Exception:
         return
     _check(_ranks(old) != _ranks(mutant))
 

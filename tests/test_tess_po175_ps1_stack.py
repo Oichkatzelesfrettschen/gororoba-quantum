@@ -10,8 +10,8 @@ import pytest
 
 pytest.importorskip("astropy")
 pytest.importorskip("scipy")
-from astropy.io import fits  # noqa: E402
-from astropy.wcs import WCS  # noqa: E402
+from astropy.io import fits
+from astropy.wcs import WCS
 
 HERE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"
 sys.path.insert(0, str(HERE))

@@ -8,7 +8,7 @@ import pytest
 from scipy.ndimage import median_filter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model"))
-import cutout_transfer as c  # noqa: E402
+import cutout_transfer as c
 
 
 def test_local_box_is_the_full_image_operator():

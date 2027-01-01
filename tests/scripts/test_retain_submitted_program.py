@@ -5,7 +5,7 @@ from __future__ import annotations
 import retain_submitted_program as program
 
 
-def template(angle_name: str = "p00000"):  # noqa: ANN201
+def template(angle_name: str = "p00000"):
     from qiskit import QuantumCircuit
     from qiskit.circuit import Parameter
 
@@ -55,7 +55,7 @@ def test_arguments_compare_by_bound_value() -> None:
         raise AssertionError("arguments must compare by their bound values")
 
 
-def run_main(tmp_path, record, monkeypatch, files=()):  # noqa: ANN001, ANN201
+def run_main(tmp_path, record, monkeypatch, files=()):
     import json
     import sys
 

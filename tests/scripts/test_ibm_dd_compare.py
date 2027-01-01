@@ -9,7 +9,7 @@ import pytest
 
 pytest.importorskip("qiskit_ibm_runtime")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-import ibm_dd_compare as dd  # noqa: E402
+import ibm_dd_compare as dd
 
 
 def require(condition: bool, message: str) -> None:

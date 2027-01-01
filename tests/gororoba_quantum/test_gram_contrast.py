@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gororoba_quantum"))
-import gram_contrast as contrast  # noqa: E402
-import pathion_gram_moment_tower as tower  # noqa: E402
-from gram_decoder import WALSH, decode  # noqa: E402
+import gram_contrast as contrast
+import pathion_gram_moment_tower as tower
+from gram_decoder import WALSH, decode
 
 
 def test_loss_table() -> None:

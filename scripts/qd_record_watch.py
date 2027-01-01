@@ -271,7 +271,7 @@ def add_booking(
     """Attach the explorer read and its booking event to a classified report; a failed read records its error."""
     try:
         row = read(booking["platform"])
-    except Exception as error:  # noqa: BLE001 - an explorer failure leaves the record classification standing
+    except Exception as error:
         report["booking"] = {"booked": dict(booking), "error": repr(error)}
         return
     report["booking"] = {"booked": dict(booking), "explorer": dict(row), "event": booking_event(booking, row, now)}
