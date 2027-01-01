@@ -400,7 +400,7 @@ def cells_stage(binned: dict[str, Path], store: Path) -> None:
         strongest = int(own[0].argmax())
         there = np.rint(spots[0][0, strongest] + reference[strongest] - reference).astype(int) + half
         sky = on_maps(maps, there)
-        fixed = [other_nights(maps, spots[0][0] + reference, reference, n, half) for n in k]
+        fixed = [other_nights(maps, spots[0][0] + reference, reference, int(n), half) for n in k]
         for n, t in enumerate(times):
             values = {"top": own[0, n], "weight": own[1, n], "sky_top": sky[0, n], "sky_weight": sky[1, n]}
             values |= {"fixed_top": fixed[n][0], "fixed_weight": fixed[n][1]}
