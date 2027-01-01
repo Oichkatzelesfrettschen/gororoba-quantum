@@ -149,6 +149,12 @@ def test_the_simulation_holds_every_planted_case_of_the_code() -> None:
         require(json.loads(json.dumps(rule.expected(rule.CASES[label][0]))) == case["expected"], label)
 
 
+def test_noise_makes_few_fronts_and_hides_few_large_ones() -> None:
+    record = json.loads((ROOT / "docs/evidence/kingston-cz-settling/simulation.json").read_text(encoding="utf-8"))
+    missed = {float(change): named.get("None", 0.0) for change, named in record["fronts"].items()}
+    require(list(missed) == list(rule.CHANGES) and missed[0.0] >= 0.99 and missed[0.3] <= 0.02, str(missed))
+
+
 def test_a_law_is_found_again_without_noise() -> None:
     for label, want in (("109 as read, regained in 8 dt", 8 * np.log(5)), ("109, back in one step at 12 dt", 17)):
         laws = rule.laws_of(rule.CASES[label][0])

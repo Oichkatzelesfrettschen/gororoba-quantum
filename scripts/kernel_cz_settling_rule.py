@@ -78,6 +78,8 @@ COUNTS = 0.15  # rad, 4 errors of G
 MISFIT = 0.25  # rad, 5 errors
 FRONT = 0.2  # rad, 5 errors of a difference of D
 ERROR = 0.04  # rad, of D
+CHANGES = (0.0, 0.1, 0.15, 0.2, 0.25, 0.3)  # rad, real first changes of D
+CURVES = 20_000  # drawn for each
 SHARE = 0.8
 MOST_CHI2 = 26.0  # of 12 turns by 5 numbers; chance reaches it in 1 of 2,000
 TIMES = np.geomspace(0.5, 600, 400)  # dt
@@ -620,8 +622,25 @@ def expected(fault: Fault) -> dict[str, Any]:
     return {bit: before.rounded({k: s[k] for k in keep}) if s else None for bit, s in found["neighbor_in"].items()}
 
 
+def fronts(draws: np.random.Generator) -> dict[str, dict[str, float]]:
+    """For a real first change of each size in D, the share of curves that name each front, or none.
+
+    The errors are steady and drawn for each start alone; a drift over the job is in CASES."""
+    shares = {}
+    for change in CHANGES:
+        rise = (0, 1, 1, 0.9, 0.6, 0, 0)
+        rest = (-0.1, -0.1, -0.1, -0.1, -0.1, -0.05, 0)
+        curves = np.array(rest) - change * np.array(rise) + draws.normal(0, ERROR, (CURVES, len(family.STARTS)))
+        named = [front_of(dict(zip(family.STARTS, curve, strict=True))) for curve in curves.tolist()]
+        shares[str(change)] = {
+            str(a): round(named.count(a) / CURVES, 4) for a in (None, *family.STARTS[1:]) if a in named
+        }
+    return shares
+
+
 def simulate(count: int = TRIALS) -> dict[str, Any]:
-    seeds = np.random.default_rng(qrng_seeds.resolve(SIM_SEED)[0]).integers(2**31, size=len(CASES))
+    draws = np.random.default_rng(qrng_seeds.resolve(SIM_SEED)[0])
+    seeds = draws.integers(2**31, size=len(CASES))
     items = [(fault, int(seed), count) for (fault, _), seed in zip(CASES.values(), seeds, strict=True)]
     out = {}
     for label, read in zip(CASES, parallel.ordered_map(trials, items, min_items=1), strict=True):
@@ -634,7 +653,7 @@ def simulate(count: int = TRIALS) -> dict[str, Any]:
                 "right": round(sum(v in CASES[label][1][n] for v in names) / count, 3),
                 "verdicts": {v: round(names.count(v) / count, 3) for v in sorted(set(names))},
             }
-    return {"schema": "kernel-cz-settling-simulation-v2", "trials": count, "cases": out}
+    return {"schema": "kernel-cz-settling-simulation-v3", "trials": count, "cases": out, "fronts": fronts(draws)}
 
 
 def main() -> int:
