@@ -1,7 +1,8 @@
 """(2015 AB309) in calibrated single exposures of Subaru's Hyper Suprime-Cam of 2016, in the frame that moves with it.
 
   ab309_hsc_frames.py score WORK [--open]   control boxes and planted bodies and, with --open, the two home boxes
-  ab309_hsc_frames.py centers WORK         the fitted place and brightness in each exposure, read after the home boxes
+  ab309_hsc_frames.py centers WORK          the fitted place and brightness in each exposure, read after the home boxes
+  ab309_hsc_frames.py orbit WORK            one orbit through the published places and those of centers.tsv
   ab309_hsc_frames.py report [--check]      the text of the retained tables
 
 WORK holds the CORR files of plan.tsv (HSC Legacy Archive, release HSCLA2020, an account of its own) and vectors/, the
@@ -23,9 +24,9 @@ from astropy.coordinates import EarthLocation
 from astropy.io import fits
 from astropy.time import Time
 from astropy.wcs import WCS
-from scipy.ndimage import binary_dilation, map_coordinates
+from numpy.polynomial.polynomial import polyval2d, polyvander2d
+from scipy.ndimage import binary_dilation, correlate1d, map_coordinates
 from scipy.optimize import least_squares
-from scipy.signal import fftconvolve
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "gororoba_quantum")]
@@ -36,7 +37,12 @@ import parallel  # noqa: E402
 orbits = warps.orbits
 OUT = HERE / "ab309-hsc-frames"
 SPAN = {"START_TIME": "'2014-12-01'", "STOP_TIME": "'2017-02-01'", "STEP_SIZE": "'1d'"}
+LONG = {"START_TIME": "'2010-01-01'", "STOP_TIME": "'2020-06-01'", "STEP_SIZE": "'1d'"}
 SUBARU = (-155.4761, 19.8255, 4163.0)
+# observatory F51, Pan-STARRS 1 on Haleakala, which took every published position
+HALEAKALA = (-156.2559, 20.7072, 3067.7)
+# one-axis errors of the fit in arcsec: published places are rounded to 0.15 and 0.1, Subaru ones differ by night
+PUBLISHED, FRAMES = 0.2, 0.05
 AU_M = 1.495978707e11
 SCALE = 0.168
 HALF = 800
@@ -49,30 +55,34 @@ PLANTED = {"Y 1006": 22.4, "Y 1007": 22.4, "z early": 22.5, "z late": 22.5}
 Row = dict[str, str]
 
 
-def planets_of(work: Path) -> Any:
+def planets_of(work: Path, span: dict[str, str] = SPAN) -> Any:
     def path(name: str) -> Path:
-        place = work / "vectors" / name
+        place = work / ("vectors" if span is SPAN else "vectors-long") / name
         if not place.exists():
             place.parent.mkdir(parents=True, exist_ok=True)
-            query = {**orbits.vector_query(name.removeprefix("vec-")), **SPAN}
+            query = {**orbits.vector_query(name.removeprefix("vec-")), **span}
             place.write_bytes(warps.get(warps.HORIZONS + urllib.parse.urlencode(query)))
         return place
 
     return orbits.Planets(path)
 
 
-def places(work: Path, states: np.ndarray, mjd_utc: np.ndarray) -> np.ndarray:
-    """RA and Dec (state, time, 2) as seen from Subaru, whose place on the Earth moves the body by up to 0.3 arcsec."""
+def places(
+    work: Path,
+    states: np.ndarray,
+    mjd_utc: np.ndarray,
+    site: tuple[float, float, float] = SUBARU,
+    span: dict[str, str] = SPAN,
+) -> np.ndarray:
+    """RA and Dec (state, time, 2) as seen from a place on the Earth, which moves the body by up to 0.3 arcsec."""
     times = Time(mjd_utc, format="mjd", scale="utc")
     jd = np.asarray(times.tdb.jd)
-    planets = planets_of(work)
-    unit = planets.places_of(states, orbits.EPOCH, jd)
-    far = np.zeros((len(states), len(jd)))
-    for i, r, _ in planets.integrate(states, orbits.EPOCH, jd):
-        far[:, i] = np.linalg.norm(r - planets.spline["399"](jd[i]), axis=-1)
-    site = EarthLocation.from_geodetic(*SUBARU)
-    here = np.asarray(site.get_gcrs_posvel(times)[0].xyz.to_value("m")).T / AU_M
-    seen = unit * far[..., None] - here
+    planets = planets_of(work, span)
+    here = np.asarray(EarthLocation.from_geodetic(*site).get_gcrs_posvel(times)[0].xyz.to_value("m")).T / AU_M
+    seen = np.zeros((len(states), len(jd), 3))
+    for i, r, v in planets.integrate(states, orbits.EPOCH, jd):
+        far = np.linalg.norm(r - planets.spline["399"](jd[i]), axis=-1, keepdims=True)
+        seen[:, i] = planets.astrometric(r, v, jd[i]) * far - here[i]
     return np.asarray(orbits.radec_of(seen / np.linalg.norm(seen, axis=-1, keepdims=True)))
 
 
@@ -90,11 +100,38 @@ def scale_of(hdus: Any) -> float:
     raise ValueError("the file holds no flux calibration")
 
 
+def profile(width: float) -> np.ndarray:
+    """A star of this full width in pixels along one axis, of unit sum; a round star is its product with itself."""
+    line = np.exp(-(np.arange(-12.0, 13.0) ** 2) * 4 * math.log(2) / width**2)
+    return np.asarray(line / line.sum())
+
+
 def gaussian(width: float, x: float = 0.0, y: float = 0.0) -> np.ndarray:
     """A round star of this full width in pixels, of unit sum."""
     gy, gx = np.mgrid[-12:13, -12:13]
     out = np.exp(-((gx - x) ** 2 + (gy - y) ** 2) * 4 * math.log(2) / width**2)
     return np.asarray(out / out.sum())
+
+
+def smeared(data: np.ndarray, line: np.ndarray) -> np.ndarray:
+    """The data through a round kernel, one axis after the other; zero beyond the edge."""
+    return np.asarray(correlate1d(correlate1d(data, line, axis=0, mode="constant"), line, axis=1, mode="constant"))
+
+
+def eased(exact: Any, u: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """exact(u, v) -> (x, y) at every point, from a polynomial of degree 5 in each axis through 25 by 25 places. The
+    solver from sky to pixel iterates at each point; a fit that misses it by a thousandth of a pixel is refused."""
+    low, half = zip(*((w.min(), max(float(np.ptp(w)) / 2, 1e-9)) for w in (u, v)), strict=True)
+    line = np.linspace(-1, 1, 25)
+    ku, kv = (w.ravel() for w in np.meshgrid(line, line))
+    want = np.stack(exact(low[0] + half[0] * (ku + 1), low[1] + half[1] * (kv + 1)), -1)
+    terms = polyvander2d(ku, kv, [5, 5])
+    c = np.linalg.lstsq(terms, want, rcond=None)[0]
+    if not np.abs(terms @ c - want).max() < 1e-3:
+        raise ValueError("the plate is not smooth to a thousandth of a pixel")
+    su, sv = (u - low[0]) / half[0] - 1, (v - low[1]) / half[1] - 1
+    x, y = polyval2d(su, sv, c.reshape(6, 6, 2))
+    return x, y
 
 
 def cut(path: Path, sky: np.ndarray) -> tuple[np.ndarray, np.ndarray, WCS, tuple[int, int]]:
@@ -108,70 +145,81 @@ def cut(path: Path, sky: np.ndarray) -> tuple[np.ndarray, np.ndarray, WCS, tuple
         a, b, c, d = max(x0, 0), min(x0 + 2 * HALF, nx), max(y0, 0), min(y0 + 2 * HALF, ny)
         flux, variance = np.full((2, 2 * HALF, 2 * HALF), np.nan)
         where = (slice(c - y0, d - y0), slice(a - x0, b - x0))
-        flags = np.asarray(hdus[2].data[c:d, a:b], int)
+        # a section unpacks the rows it needs; .data unpacks the whole CCD
+        flags = np.asarray(hdus[2].section[c:d, a:b], int)
         poor = np.zeros(flags.shape, bool)
         for name in BAD:
             poor |= (flags >> hdus[2].header["MP_" + name]) & 1 == 1
         unit = scale_of(hdus) / 1000
-        flux[where] = np.where(poor, np.nan, hdus[1].data[c:d, a:b] * unit)
-        variance[where] = np.where(poor, np.nan, hdus[3].data[c:d, a:b] * unit**2)
+        flux[where] = np.where(poor, np.nan, hdus[1].section[c:d, a:b] * unit)
+        variance[where] = np.where(poor, np.nan, hdus[3].section[c:d, a:b] * unit**2)
     return flux, variance, wcs, (x0, y0)
 
 
 def still_sources(task: tuple[Path, Row, np.ndarray]) -> tuple[np.ndarray, WCS, tuple[int, int]]:
-    """Where an exposure shows a source above 4 sigma, grown by 3 pixels; NaN where it shows no sky."""
+    """Where an exposure shows a source above 4 sigma, grown by 3 pixels: 1, 0 for bare sky, -1 where it shows none."""
     path, row, sky = task
     flux, variance, wcs, corner = cut(path, sky)
     s, _ = matched(flux, variance, float(row["seeing"]) / SCALE)
-    return np.where(np.isfinite(flux), binary_dilation(s > 4, iterations=3), np.nan), wcs, corner
+    return np.where(np.isfinite(flux), binary_dilation(s > 4, iterations=3), -1).astype(np.int8), wcs, corner
 
 
 def matched(flux: np.ndarray, variance: np.ndarray, width: float) -> tuple[np.ndarray, np.ndarray]:
     """Significance and weight of a star at each pixel."""
     good = np.isfinite(flux) & np.isfinite(variance) & (np.nan_to_num(variance) > 0)
     inverse = np.where(good, 1 / np.where(good, variance, 1), 0)
-    shape = gaussian(width)
-    top = fftconvolve(np.where(good, flux, 0) * inverse, shape, mode="same")
-    weight = np.clip(fftconvolve(inverse, shape**2, mode="same"), 0, None)
+    line = profile(width)
+    top = smeared(np.where(good, flux, 0) * inverse, line)
+    weight = smeared(inverse, line**2)
     thin = weight < 0.5 * np.median(weight[weight > 0]) if (weight > 0).any() else weight <= 0
     top[thin] = weight[thin] = 0
     return np.where(weight > 0, top / np.sqrt(np.where(weight > 0, weight, 1)), 0), weight
 
 
-def maps_of(task: tuple[Any, ...]) -> tuple[np.ndarray, np.ndarray]:
-    """Numerator and weight of one exposure on the grid of offsets from the body's place. Sources that another group
-    shows at the same sky are out; the body itself stands elsewhere there."""
-    path, row, sky, others, planted, grid = task
-    flux, variance, wcs, (x0, y0) = cut(path, sky)
+def maps_of(task: tuple[Any, ...]) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Numerator and weight of one exposure on grids of offsets from the body's place, a pair for each job of planted
+    bodies and grid. Sources that another group shows at the same sky are out; the body stands elsewhere there."""
+    path, row, sky, others, jobs = task
+    bare, variance, wcs, (x0, y0) = cut(path, sky)
     width = float(row["seeing"]) / SCALE
-    for (east, north), micro in planted:
-        place = moved(sky, east, north)
-        x, y = (float(v) for v in wcs.all_world2pix(place[0], place[1], 0))
-        i, j = round(y - y0), round(x - x0)
-        if 13 <= i < 2 * HALF - 13 and 13 <= j < 2 * HALF - 13:
-            flux[i - 12 : i + 13, j - 12 : j + 13] += micro * gaussian(width, x - x0 - j, y - y0 - i)
-    coarse = np.arange(0, 2 * HALF, 2)
+    coarse = np.arange(0.0, 2 * HALF, 2)
     gx, gy = np.meshgrid(coarse, coarse)
-    ra, dec = wcs.all_pix2world(gx + x0, gy + y0, 0)
-    seen, known = np.zeros(gx.shape), np.zeros(gx.shape)
+    seen, known = np.zeros((2, *gx.shape), np.int8)
     for still, its, (cx, cy) in others:
-        x, y = its.all_world2pix(ra, dec, 0)
-        value = map_coordinates(still, [y - cy, x - cx], order=0, cval=np.nan)
-        seen += np.nan_to_num(value)
-        known += np.isfinite(value)
+
+        def there(u: np.ndarray, v: np.ndarray, its: WCS = its) -> Any:
+            return its.all_world2pix(*wcs.all_pix2world(u + x0, v + y0, 0), 0)
+
+        x, y = eased(there, gx, gy)
+        value = map_coordinates(still, [y - cy, x - cx], order=0, cval=-1)
+        seen += value == 1
+        known += value >= 0
     # a place that one other exposure or none covers cannot be told from a star
-    out = binary_dilation((seen >= 2) | (known < 2), iterations=1)
-    flux[np.kron(out, np.ones((2, 2), bool))] = np.nan
-    s, weight = matched(flux, variance, width)
-    spread = (
-        max(float(np.diff(np.quantile(s[weight > 0], [0.05, 0.95]))[0]) / 3.2897, 1.0) if (weight > 0).any() else 1.0
-    )
-    place = moved(sky, grid[..., 0], grid[..., 1])
-    x, y = wcs.all_world2pix(place[..., 0].ravel(), place[..., 1].ravel(), 0)
-    where = [y - y0, x - x0]
-    b = map_coordinates(weight / spread**2, where, order=1, cval=0.0)
-    a = map_coordinates(s * np.sqrt(weight) / spread**2, where, order=1, cval=0.0)
-    return a.reshape(grid.shape[:-1]), b.reshape(grid.shape[:-1])
+    out = np.kron(binary_dilation((seen >= 2) | (known < 2), iterations=1), np.ones((2, 2), bool))
+    maps = []
+    for planted, grid in jobs:
+        flux = bare.copy()
+        for (east, north), micro in planted:
+            place = moved(sky, east, north)
+            px, py = (float(v) for v in wcs.all_world2pix(place[0], place[1], 0))
+            i, j = round(py - y0), round(px - x0)
+            if 13 <= i < 2 * HALF - 13 and 13 <= j < 2 * HALF - 13:
+                flux[i - 12 : i + 13, j - 12 : j + 13] += micro * gaussian(width, px - x0 - j, py - y0 - i)
+        flux[out] = np.nan
+        s, weight = matched(flux, variance, width)
+        spread = 1.0
+        if (weight > 0).any():
+            spread = max(float(np.diff(np.quantile(s[weight > 0], [0.05, 0.95]))[0]) / 3.2897, 1.0)
+
+        def at(east: np.ndarray, north: np.ndarray) -> Any:
+            place = moved(sky, east, north)
+            return wcs.all_world2pix(place[..., 0], place[..., 1], 0)
+
+        x, y = eased(at, grid[..., 0], grid[..., 1])
+        where = [y - y0, x - x0]
+        b = map_coordinates(weight / spread**2, where, order=1, cval=0.0)
+        maps.append((map_coordinates(s * np.sqrt(weight) / spread**2, where, order=1, cval=0.0), b))
+    return maps
 
 
 def moved(sky: np.ndarray, east: Any, north: Any) -> np.ndarray:
@@ -219,17 +267,24 @@ def score_stage(work: Path, unblind: bool) -> None:
     grid = box_grid(centers)
     others = {g: [still[k] for k, r in enumerate(plan) if r["group"][0] == g[0] and r["group"] != g] for g in GROUPS}
 
-    def summed(points: np.ndarray, planted: dict[str, list[Any]]) -> list[tuple[np.ndarray, np.ndarray]]:
-        tasks = [
-            (f, r, s, others[r["group"]], planted.get(r["group"], []), points)
-            for f, r, s in zip(files, plan, sky[0], strict=True)
-        ]
-        return list(parallel.ordered_map(maps_of, tasks, min_items=2))
-
-    plain = summed(grid, {})
+    # one task reads a file once for the controls, the planted bodies and, when they are opened, the home boxes
     chosen = centers[:: max(1, len(centers) // 60)][:60]
     dust = {g: [(c, 10 ** (0.4 * (23.9 - m))) for c in chosen] for g, m in PLANTED.items()}
-    full = summed(box_grid(chosen), dust)
+    # the box of the catalogued orbit follows that orbit from night to night
+    here = box_grid([(0.0, 0.0)])[0]
+    points = [np.stack([here, here + r]) for r in rival]
+    tasks = [
+        (
+            f,
+            r,
+            s,
+            others[r["group"]],
+            [([], grid), (dust[r["group"]], box_grid(chosen)), *([([], p)] if unblind else [])],
+        )
+        for f, r, s, p in zip(files, plan, sky[0], points, strict=True)
+    ]
+    every = parallel.ordered_map(maps_of, tasks, min_items=2)
+    plain, full = [m[0] for m in every], [m[1] for m in every]
     controls, bodies, floors = [], [], {}
     for g in GROUPS:
         held = [k for k, r in enumerate(plan) if r["group"] == g]
@@ -243,16 +298,17 @@ def score_stage(work: Path, unblind: bool) -> None:
     warps.write_rows(OUT / "controls.tsv", controls)
     warps.write_rows(OUT / "bodies.tsv", bodies)
     if unblind:
-        points = box_grid([(0.0, 0.0), (float(rival.mean(0)[0]), float(rival.mean(0)[1]))])
-        home = summed(points, {})
+        home = [m[2] for m in every]
         rows = []
         parts = {g: [k for k, r in enumerate(plan) if r["group"] == g] for g in GROUPS}
         for name, held in {**parts, **{r["exposure"]: [k] for k, r in enumerate(plan)}}.items():
             a, b = (np.sum([home[k][i] for k in held], 0) for i in (0, 1))
-            s, best = read_boxes(a, b, floors[name] if name in floors else 0.0)
+            floor = floors[name] if name in floors else 0.25 * float(np.median(plain[held[0]][1]))
+            s, best = read_boxes(a, b, floor)
             for i, track in enumerate(("ZTF orbit", "catalogued orbit")):
-                flux = a[i, best[i]] / b[i, best[i]] if b[i, best[i]] > 0 else math.nan
-                east, north = points[i, best[i]]
+                seen = bool(np.isfinite(s[i]))
+                flux = a[i, best[i]] / b[i, best[i]] if seen else math.nan
+                east, north = here[best[i]] if seen else (math.nan, math.nan)
                 rows.append(
                     {
                         "track": track,
@@ -276,15 +332,15 @@ def center_of(task: tuple[Path, Row, np.ndarray, list[Any]]) -> dict[str, Any]:
     x, y = (float(v) for v in wcs.all_world2pix(sky[0], sky[1], 0))
     i, j = round(y - y0), round(x - x0)
     gy, gx = np.mgrid[i - 7 : i + 8, j - 7 : j + 8]
-    stamp, error = flux[i - 7 : i + 8, j - 7 : j + 8], np.sqrt(variance[i - 7 : i + 8, j - 7 : j + 8])
-    good = np.isfinite(stamp) & np.isfinite(error)
+    stamp, error = flux[i - 7 : i + 8, j - 7 : j + 8], np.sqrt(np.maximum(variance[i - 7 : i + 8, j - 7 : j + 8], 0))
+    good = np.isfinite(stamp) & np.isfinite(error) & (error > 0)
 
     def rest(p: np.ndarray) -> np.ndarray:
         shape = np.exp(-4 * math.log(2) * ((gx + x0 - p[1]) ** 2 + (gy + y0 - p[2]) ** 2) / p[3] ** 2)
         return np.asarray(((p[0] * shape + p[4] - stamp) / error)[good])
 
     best = least_squares(rest, [np.nanmax(stamp), x, y, width, 0.0], x_scale=[1, 1, 1, 1, 0.1])
-    spread = np.sqrt(np.diag(np.linalg.inv(best.jac.T @ best.jac)))
+    spread = np.sqrt(np.diag(np.linalg.inv(best.jac.T @ best.jac)) * max(2 * best.cost / (good.sum() - 5), 1))
     place = np.array([float(v) for v in wcs.all_pix2world(best.x[1], best.x[2], 0)])
     east, north = offsets_of(place, sky)
     total = best.x[0] * math.pi * best.x[3] ** 2 / (4 * math.log(2))
@@ -292,7 +348,7 @@ def center_of(task: tuple[Path, Row, np.ndarray, list[Any]]) -> dict[str, Any]:
     seen = np.zeros(gx.shape)
     for still, its, (cx, cy) in others:
         u, v = its.all_world2pix(ra, dec, 0)
-        seen += np.nan_to_num(map_coordinates(still, [v - cy, u - cx], order=0, cval=np.nan))
+        seen += map_coordinates(still, [v - cy, u - cx], order=0, cval=-1) == 1
     light = np.exp(-4 * math.log(2) * ((gx + x0 - x) ** 2 + (gy + y0 - y) ** 2) / width**2)
     return {
         "exposure": row["exposure"],
@@ -302,7 +358,7 @@ def center_of(task: tuple[Path, Row, np.ndarray, list[Any]]) -> dict[str, Any]:
         "dec": f"{place[1]:.7f}",
         "east": f"{east:.3f}",
         "north": f"{north:.3f}",
-        "error": f"{math.hypot(spread[1], spread[2]) / math.sqrt(2) * SCALE:.3f}",
+        "axis_error": f"{math.hypot(spread[1], spread[2]) / math.sqrt(2) * SCALE:.3f}",
         "magnitude": f"{23.9 - 2.5 * math.log10(total):.3f}" if total > 0 else "-",
         "width": f"{abs(best.x[3]) * SCALE:.3f}",
         "seeing": row["seeing"],
@@ -325,6 +381,81 @@ def centers_stage(work: Path) -> None:
     warps.write_rows(OUT / "centers.tsv", rows)
 
 
+def fitted(
+    work: Path, start: np.ndarray, sets: list[tuple[Any, ...]]
+) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
+    """State, covariance and residuals in arcsec of the orbit through sets of (times, places, site, one-axis error)."""
+    step = np.array([1e-5, 1e-5, 1e-5, 1e-8, 1e-8, 1e-8])
+
+    def rest(states: np.ndarray) -> list[np.ndarray]:
+        return [offsets_of(places(work, states, mjd, site, LONG), sky) for mjd, sky, site, _ in sets]
+
+    def whole(off: list[np.ndarray]) -> np.ndarray:
+        return np.concatenate([(o / s[3]).reshape(len(o), -1) for o, s in zip(off, sets, strict=True)], 1)
+
+    state = start.copy()
+    for _ in range(8):
+        r = whole(rest(np.concatenate([state[None], state + np.diag(step), state - np.diag(step)])))
+        slope = ((r[1:7] - r[7:13]) / 2).T
+        move = np.linalg.lstsq(slope, -r[0], rcond=1e-14)[0]
+        state = state + move * step
+        if np.abs(slope @ move).max() < 1e-3:
+            break
+    else:
+        raise ValueError("the fit does not settle")
+    cov = np.linalg.inv(slope.T @ slope) * np.outer(step, step)
+    return state, cov, [-o[0] for o in rest(state[None])]
+
+
+def orbit_stage(work: Path) -> None:
+    """One orbit through the published places and the Subaru places, from the catalogued orbit as the start."""
+    states, nominal = warps.family()
+
+    def table(name: str) -> tuple[np.ndarray, np.ndarray]:
+        rows = warps.read_rows(OUT / name)
+        return np.array([float(r["mjd_mid"]) for r in rows]), np.array(
+            [[float(r["ra"]), float(r["dec"])] for r in rows]
+        )
+
+    old = (*table("published.tsv"), HALEAKALA, PUBLISHED)
+    mjd, sky = table("centers.tsv")
+    warp_days = np.array(sorted({math.floor(float(r["mjd"])) for r in warps.read_rows(warps.OUT / "plan.tsv")}), float)
+    spans = {"Pan-STARRS 2010 to 2013": warp_days, "ZTF 2018 to 2019": np.arange(58340.0, 58860.0, 30.0)}
+    rows = []
+    sides = {"": (0, 0), " moved east": (1, 0), " moved west": (-1, 0), " moved north": (0, 1), " moved south": (0, -1)}
+    for name, side in {"published alone": None, **{"with Subaru" + k: v for k, v in sides.items()}}.items():
+        sets = [old]
+        if side is not None:
+            there = sky.copy()
+            late = mjd > 57700
+            there[late] = [moved(p, *side) for p in there[late]]
+            sets.append((mjd, there, SUBARU, FRAMES))
+        state, cov, off = fitted(work, nominal, sets)
+        row: dict[str, Any] = {
+            "fit": name,
+            "chi2": f"{sum(((o / s[3]) ** 2).sum() for o, s in zip(off, sets, strict=True)):.1f}",
+        }
+        row["terms"] = 2 * sum(len(o) for o in off) - 6
+        row["published_rms"] = f"{np.sqrt((off[0] ** 2).mean()):.3f}"
+        row["subaru_rms"] = f"{np.sqrt((off[1] ** 2).mean()):.3f}" if len(off) > 1 else "-"
+        w, v = np.linalg.eigh(cov / np.outer(d := np.sqrt(np.diag(cov)), d))
+        arms = state + (d[:, None] * v * np.sqrt(np.clip(w, 0, None))).T
+        for label, days in spans.items():
+            track = places(work, np.concatenate([state[None], states[:1], arms]), days, HALEAKALA, LONG)
+            far = offsets_of(track, track[0])
+            row[f"{label}: from the ZTF orbit"] = f"{np.hypot(*far[1].T).max():.3f}"
+            row[f"{label}: one sigma"] = f"{np.sqrt((far[2:] ** 2).sum((0, 2))).max():.3f}"
+        rows.append(row)
+        if name == "with Subaru":
+            kept = [("published", m, o) for m, o in zip(old[0], off[0], strict=True)]
+            kept += [("Subaru", m, o) for m, o in zip(mjd, off[1], strict=True)]
+            lines = [
+                {"set": a, "mjd_mid": f"{m:.6f}", "east": f"{o[0]:+.3f}", "north": f"{o[1]:+.3f}"} for a, m, o in kept
+            ]
+            warps.write_rows(OUT / "orbit-residuals.tsv", lines)
+    warps.write_rows(OUT / "orbit-fits.tsv", rows)
+
+
 def report_text() -> str:
     plan = warps.read_rows(OUT / "plan.tsv")
     controls, bodies = warps.read_rows(OUT / "controls.tsv"), warps.read_rows(OUT / "bodies.tsv")
@@ -338,7 +469,7 @@ def report_text() -> str:
         lines[-1] += f"median {np.median(used):.2f}, largest {used.max():.2f}; planted {PLANTED[g]}: "
         lines[-1] += f"{(planted > used.max()).sum()} of {len(planted)} above, median S {np.median(planted):.1f}"
     for r in home:
-        lines.append("{track}, {set}: S {S} at {east} east, {north} north, magnitude {magnitude}".format(**r))
+        lines.append("{track}, {set}: S {S} at {east} east, {north} north of it, magnitude {magnitude}".format(**r))
     if not home:
         lines.append("home boxes withheld")
     if (OUT / "centers.tsv").exists():
@@ -351,6 +482,9 @@ def report_text() -> str:
             share = [float(r["under_a_source"]) for r in some]
             lines.append(f"  {g}: median {east:+.3f} east, {north:+.3f} north, magnitude {light:.2f}, ")
             lines[-1] += f"{min(share):.2f} to {max(share):.2f} of its light under a source of the other group"
+    if (OUT / "orbit-fits.tsv").exists():
+        for r in warps.read_rows(OUT / "orbit-fits.tsv"):
+            lines.append("orbit, " + "; ".join(f"{k} {v}" for k, v in r.items()).removeprefix("fit "))
     return "\n".join(lines) + "\n"
 
 
@@ -361,13 +495,14 @@ def main(argv: list[str]) -> int:
     score.add_argument("work", type=Path)
     score.add_argument("--open", action="store_true")
     sub.add_parser("centers").add_argument("work", type=Path)
+    sub.add_parser("orbit").add_argument("work", type=Path)
     sub.add_parser("report").add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     if args.stage == "score":
         score_stage(args.work, args.open)
         return 0
-    if args.stage == "centers":
-        centers_stage(args.work)
+    if args.stage in ("centers", "orbit"):
+        (centers_stage if args.stage == "centers" else orbit_stage)(args.work)
         return 0
     text, place = report_text(), OUT / "report.txt"
     if args.check:

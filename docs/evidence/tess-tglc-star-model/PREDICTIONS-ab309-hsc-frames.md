@@ -37,3 +37,15 @@ The body has r 22.3 to 22.5 and g - r 0.42, so z and Y near 22.0 to 22.3; the Ga
 | HF-4 (one body) | the places of the three groups of HF-2 agree within 0.3 arcsec and lie within 1 arcsec of the ZTF orbit | a wider spread |
 | HF-5 (single frames) | at least 8 of 14 single z exposures reach S 5 in the ZTF box within 0.3 arcsec of their group's place | fewer |
 | HF-6 (brightness) | z 21.8 to 22.7 in both z groups, equal within 0.3 | outside |
+
+## Second test: one orbit without a stacked image
+
+Written 2027-01-01T21:01:18Z, after the home boxes were read and before any orbit was fitted to the new places. Stage `orbit` of the same code fits six numbers to the 21 published places of
+the Minor Planet Center, all from Pan-STARRS between 2015-01-14 and 2016-02-02 (0.2 arcsec an axis), and the 21 fitted Subaru places (0.05 arcsec an axis), and starts from the
+catalogued orbit. Neither stack enters. The fitted orbit then has a place at the dates of both stacks.
+
+| Id | Prediction | What counts against it |
+|---|---|---|
+| HO-1 (one orbit) | the published places keep an rms of at most 0.25 arcsec an axis and the Subaru places at most 0.05 | either above: the body of 2016-10 is not the published one, or a time or a plate is off |
+| HO-2 (both stacks) | the orbit passes within 1 arcsec of the best ZTF orbit at every Pan-STARRS night of 2010 to 2013 and within 0.5 arcsec in the ZTF months of 2018 and 2019 | a wider gap that the fit's own error does not cover |
+| HO-3 (the test can fail) | with the November places moved by 1 arcsec to any of the four sides, chi-square rises by at least 50 or the orbit leaves the ZTF one by more than 1 arcsec at the stacks | a moved set that fits as well and lands as near |

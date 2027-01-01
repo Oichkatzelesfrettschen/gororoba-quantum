@@ -69,7 +69,7 @@ def test_a_moving_body_is_read_and_a_fixed_star_is_out(tmp_path: Path) -> None:
     star = (20.0, 12.0, 30.0)
     frame = write_frame(tmp_path / "a.fits", 1, [(0.2, -0.3, 6.0), star])
     grid = hsc.box_grid([(0.0, 0.0), (20.0, 12.0), (-20.0, 8.0)])
-    a, b = hsc.maps_of((frame, ROW, PLACE, others(tmp_path, [star]), [], grid))
+    a, b = hsc.maps_of((frame, ROW, PLACE, others(tmp_path, [star]), [([], grid)]))[0]
     s, best = hsc.read_boxes(a, b, 0.25 * float(np.median(b)))
     # 6 microjansky over the noise of this star, 0.45, is 13.3
     require(s[0] == pytest.approx(13.3, abs=3) and s[1] < 5 and s[2] < 5)
@@ -80,14 +80,14 @@ def test_a_moving_body_is_read_and_a_fixed_star_is_out(tmp_path: Path) -> None:
 def test_a_planted_body_returns_its_flux(tmp_path: Path) -> None:
     frame = write_frame(tmp_path / "a.fits", 1, [])
     grid = hsc.box_grid([(-12.0, 16.0)])
-    a, b = hsc.maps_of((frame, ROW, PLACE, others(tmp_path, []), [((-12.0, 16.0), 6.0)], grid))
+    a, b = hsc.maps_of((frame, ROW, PLACE, others(tmp_path, []), [([((-12.0, 16.0), 6.0)], grid)]))[0]
     _, best = hsc.read_boxes(a, b, 0.0)
     require(a[0, best[0]] / b[0, best[0]] == pytest.approx(6.0, rel=0.1))
 
 
 def test_a_place_that_one_other_frame_covers_gives_no_weight(tmp_path: Path) -> None:
     frame = write_frame(tmp_path / "a.fits", 1, [(0.0, 0.0, 6.0)])
-    _, b = hsc.maps_of((frame, ROW, PLACE, others(tmp_path, [])[:1], [], hsc.box_grid([(0.0, 0.0)])))
+    _, b = hsc.maps_of((frame, ROW, PLACE, others(tmp_path, [])[:1], [([], hsc.box_grid([(0.0, 0.0)]))]))[0]
     require(b.max() == 0)
 
 
@@ -104,3 +104,21 @@ def test_control_boxes_stay_clear_of_both_home_boxes() -> None:
     centers = np.array(hsc.boxes(rival))
     require(np.hypot(*centers.T).min() > hsc.CLEAR and np.hypot(*(centers - rival).T).min() > hsc.CLEAR)
     require(2 * hsc.REACH < hsc.STEP)
+
+
+def test_the_short_way_to_pixels_keeps_to_the_plate_and_refuses_a_rough_one() -> None:
+    u, v = np.random.default_rng([NOISE_SEED, 99]).uniform(-800, 800, (2, 500))
+
+    def plate(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return a + 1e-6 * a * b, b - 1e-9 * a**3
+
+    require(bool(np.allclose(hsc.eased(plate, u, v), plate(u, v), rtol=0, atol=1e-6)))
+    with pytest.raises(ValueError, match="not smooth"):
+        hsc.eased(lambda a, b: (a + np.sin(a), b), u, v)
+
+
+def test_a_masked_region_carries_no_weight_at_all() -> None:
+    flux = np.random.default_rng([NOISE_SEED, 98]).normal(0, 1, (200, 200))
+    flux[:120] = np.nan
+    _, weight = hsc.matched(flux, np.ones(flux.shape), 3.0)
+    require(np.count_nonzero(weight[:107]) == 0 and weight[140, 100] > 0)
