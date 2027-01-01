@@ -88,7 +88,7 @@ The bins are cut on the prediction, and the leverage and the prediction rest on 
 of the measured loss are at least as large as predicted, so the fit accounts for most of the loss. It takes somewhat more than predicted. The run weights the pixels of a patch by
 their noise and its background changes from bin to bin, and the prediction does neither.
 
-The offset tracks leave out -8 to 8 pixels, so no planted source meets the star nearest to the middle of this field's path, of magnitude 8.5 at an offset of 1.8. That path is the body's track moved by 160 columns and -20 rows; the body itself crosses the read square, under other stars. A flux limit from one track on this field needs the loss at the stars it crosses.
+The offset tracks leave out -8 to 8 pixels, so no planted source meets the nearest of the 20 brightest stars to this field's path, of magnitude 8.5 at an offset of 1.8. That path is the body's track moved by 160 columns and -20 rows; the body itself crosses the read square, under other stars. A flux limit from one track on this field needs the loss at the stars it crosses.
 
 ## Limits of the result
 
