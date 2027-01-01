@@ -6,6 +6,8 @@ po175_joint_width.py on real bodies and are named in its record among what was o
     read --field DIR --sector 19|45 --work DIR     sums of every body and its planted stars, WORK/sums-SECTOR.npz
     controls --low86 DIR --old86 DIR --work DIR    the planted stars of the sector 59 bodies at empty places of sector
                                                    86, read before; WORK/sums-controls.npz and controls.json
+    stars --old59 DIR --old86 DIR                  the star fits of both sectors on the old rows; stars-old.tsv and
+                                                   stars-old.json
     reserve --calib DIR --low59 DIR                the places of the joint score on the unread rows of sector 59 that
                                                    the read touches, by geometry alone; reserve.json
     report --field19 DIR --field45 DIR --work DIR  blind-s19-ccd3/po175-joint-width/exploratory.json
@@ -259,6 +261,21 @@ def controls_record(held: dict[str, np.ndarray]) -> dict[str, Any]:
     return record
 
 
+def overlaps(
+    strip: bw.Strip, known: dict[str, bw.Body], placed: list[tuple[str, tuple[int, int]]]
+) -> list[dict[str, Any]]:
+    """The boxes of planted stars that share pixels with the box of a body of sector 86, and the shared size."""
+    found = []
+    for name, move in placed:
+        low, high, _, _ = bw.box_of(strip, known[name], move)
+        for body in bw.BODIES["low"]:
+            first, last, _, _ = bw.box_of(strip, bw.bodies()[body], (0, 0))
+            shared = np.minimum(high, last) - np.maximum(low, first)
+            if (shared > 0).all():
+                found.append({"star": name, "body": body, "columns": int(shared[0]), "rows": int(shared[1])})
+    return found
+
+
 def controls_cmd(low: Path, old: Path, work: Path) -> None:
     import parallel
 
@@ -274,34 +291,69 @@ def controls_cmd(low: Path, old: Path, work: Path) -> None:
         for b in strips
     }
     bw.save_sums(work / "sums-controls.npz", held)
-    ps.write_json(jw.OUT / "controls.json", controls_record({k: v.astype(float) for k, v in held.items()}))
+    record = controls_record({k: v.astype(float) for k, v in held.items()})
+    record["boxes_over_a_body_box"] = overlaps(strips["low"], known, [(n, m) for b, n, m in items if b == "low"])
+    ps.write_json(jw.OUT / "controls.json", record)
+
+
+def quarters(rows: list[dict[str, float]]) -> dict[str, Any]:
+    """The stars of each quarter of the columns: how many, and the medians of the core and the share of light."""
+    found = {}
+    for first in range(45, 2093, 512):
+        part = [r for r in rows if first <= r["column"] < first + 512]
+        medians = {k: float(np.median([r[k] for r in part])) for k in ("core", "share")}
+        found[f"columns {first} to {first + 511}"] = {"stars": len(part), **medians}
+    return found
+
+
+def stars_cmd(strips: dict[str, Path]) -> None:
+    with mock.patch.object(bw.hw, "gate_strip"):
+        found = [bw.StarFits([])(("old", directory)) for directory in strips.values()]
+    keys = ("sector", *found[0][0])
+    rows = [(sector, *star.values()) for sector, stars in zip(strips, found, strict=True) for star in stars]
+    ps.write_table(jw.OUT / "stars-old.tsv", keys, rows)
+    ps.write_json(jw.OUT / "stars-old.json", {s: quarters(f) for s, f in zip(strips, found, strict=True)})
 
 
 def reserve_cmd(calib: Path, low: Path) -> None:
+    """The centers at which the joint score could be read on these rows along the path of 2018 PO175 in sector 59, and
+    how many of them have a pixel in a box that the read opens.  A center counts where no listed body comes within
+    BODY_PX of the pixels of its maps.  No pixel is read."""
     import po175_height_width as hw
+    import po175_map_null as mn
+    from blind_s19_cross_data import load_wcs
+    from scipy.interpolate import CubicSpline
 
-    box, _, _ = hw.s86.load_box(calib)
     strip, known = bw.load_strip(low), jw.bodies()
-    with mock.patch.dict(hw.BANDS, {"low": jw.BANDS["low"]}):
-        kept, _ = hw.band_places(box, [b.at(np.arange(*jw.TIMES, 0.125)) for b in known.values()], "low")
-    first, last = box.track.min(0), box.track.max(0)
-    reach = (last - first) / 2 + hw.mn.RAW_HALF + np.abs(hw.SHIFTS).max(0)
-    middle = np.asarray(hw.s86.BOX_CORNER) + (first + last) / 2 + np.asarray(kept)
+    table = ps.cached_horizons(calib, *ps.WINDOWS[59])
+    sky = CubicSpline(table[:, 0], table[:, 1:3], extrapolate=False)(np.load(low / "time.npy"))
+    pixels = load_wcs(low).all_world2pix(sky, 0)
+    pixels = pixels[np.isfinite(pixels).all(1)]
+    track = pixels - np.floor(pixels.min(0))
+    half = (track.max(0) - track.min(0)) / 2 + mn.RAW_HALF + np.abs(mn.ALL_OFFSETS).max(0)
+    every = np.array(mn.lattice((int(strip.size[1]), int(strip.size[0])), track, False))
+    middle = strip.corner + (track.max(0) + track.min(0)) / 2 + every
+    near = np.zeros(len(every), bool)
+    for body in known.values():
+        path = body.at(np.arange(*jw.TIMES, 0.125))
+        near |= (np.abs(middle[:, None] - path[None]) <= half + hw.BODY_PX).all(2).any(1)
+    middle = middle[~near]
 
     def touched(moves: list[tuple[str, tuple[int, int]]]) -> int:
-        hit = np.zeros(len(kept), bool)
+        hit = np.zeros(len(middle), bool)
         for name, move in moves:
             a, b, _, _ = bw.box_of(strip, known[name], move)
-            hit |= ((middle + reach >= a + strip.corner) & (middle - reach <= b - 1 + strip.corner)).all(1)
+            hit |= ((middle + half >= a + strip.corner) & (middle - half <= b - 1 + strip.corner)).all(1)
         return int(hit.sum())
 
     home = [(n, (0, 0)) for n in jw.BODIES]
     stars = {n: [(n, m) for m in held] for n, held in jw.moves_on(strip, jw.BODIES).items()}
     record = {
-        "places": len(kept),
+        "centers": len(every),
+        "places": len(middle),
         "touched_by_the_bodies": touched(home),
-        "touched_with_the_stars_of_2003_VS2": touched(home + stars[jw.BRIGHTEST[3:]]),
-        "touched_with_the_stars_of_all_three": touched(home + [m for held in stars.values() for m in held]),
+        "touched_by_the_read": touched(home + stars[jw.BRIGHTEST[3:]]),
+        "touched_were_all_stars_on_these_rows": touched(home + [m for held in stars.values() for m in held]),
     }
     ps.write_json(jw.OUT / "reserve.json", record)
     print(json.dumps(record, indent=1))
@@ -309,14 +361,16 @@ def reserve_cmd(calib: Path, low: Path) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("read", "controls", "reserve", "report"))
+    parser.add_argument("command", choices=("read", "controls", "stars", "reserve", "report"))
     parser.add_argument("--work", type=Path, default=Path("work"))
     parser.add_argument("--sector", type=int, choices=tuple(FIELDS))
-    for name in ("--field", "--field19", "--field45", "--low86", "--old86", "--calib", "--low59"):
+    for name in ("--field", "--field19", "--field45", "--low86", "--old86", "--calib", "--low59", "--old59"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args(argv)
     if args.command == "reserve":
         return reserve_cmd(args.calib, args.low59)
+    if args.command == "stars":
+        return stars_cmd({"59": args.old59, "86": args.old86})
     args.work.mkdir(parents=True, exist_ok=True)
     if args.command == "read":
         read_cmd(args.field, args.work, args.sector)

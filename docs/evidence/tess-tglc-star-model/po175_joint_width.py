@@ -8,6 +8,8 @@ come from po175_body_width.py; this script adds three bodies of sector 59 and ju
     read --strip LOW        the boxes of the three bodies of sector 59 and the planted stars of 2003 VS2 around it,
                             once; sums-59-low.npz
     judge                   verdict.json, after both bands of sector 86 are read by po175_body_width.py
+    stars --strip LOW       after the verdict: the star cores of sector 59 in the boxes opened, beside those of sector
+                            86 that the planted stars had; stars-59.json, which changes no verdict
     check                   recompute the records from the retained sums
 
 Every record lives in blind-s19-ccd3/po175-joint-width, which also holds the JPL list of the slow bodies of sector 59
@@ -67,6 +69,8 @@ TIMES = (2910.1, 2937.0)
 KINDS = (*bw.KINDS, (1.0, 0.3), (2.8, 0.0))
 SLIGHT, BRIGHT = 6, 7
 SCALES = (*bw.SCALES, BRIGHT)
+# A core near a body that is off by this much, px, moves the width by about 0.02 px and is named on the results page.
+CORE_APART = 0.04
 
 
 @lru_cache(maxsize=1)
@@ -153,6 +157,11 @@ def lights(names: tuple[str, ...]) -> np.ndarray:
     here = bodies()
     other = bw.bodies()
     return np.array([here[n[3:]].light if n.startswith("59:") else other[n].light for n in names])
+
+
+def scales_of(names: tuple[str, ...]) -> tuple[int, ...]:
+    """The planted light a stack is compared with.  Sector 86 ends at twice the light, which BRIGHT only repeats."""
+    return SCALES if any(n.startswith("59:") for n in names) else tuple(bw.SCALES)
 
 
 def rest(names: tuple[str, ...]) -> tuple[str, ...]:
@@ -298,7 +307,7 @@ def verdict_record() -> dict[str, Any]:
     failed = {n: int((~np.isfinite(held[f"planted/{n}"][:, SCALES])).any((1, 2, 3)).sum()) for n in ORDER}
     record: dict[str, Any] = {"limit_px": limit, "bodies": list(names), "failed_places": failed, "alone": {}}
     for name in names:
-        stars = [bw.measured(held[f"planted/{name}"][k, s]) for k in range(bw.PLACES) for s in SCALES]
+        stars = [bw.measured(held[f"planted/{name}"][k, s]) for k in range(bw.PLACES) for s in scales_of((name,))]
         record["alone"][name] = beside(bw.measure(held[f"body/{name}"]), stars)
     calls = {}
     sector_59 = tuple(n for n in names if n.startswith("59:"))
@@ -309,12 +318,12 @@ def verdict_record() -> dict[str, Any]:
             calls[label] = "no reading"
             continue
         light = lights(group)
-        every = [p for kind in SCALES for p in bw.planted_stacks(held, group, light, kind)]
+        every = [p for kind in scales_of(group) for p in bw.planted_stacks(held, group, light, kind)]
         whole = beside(bw.measure(bw.stack(np.stack([held[f"body/{n}"] for n in group]), light)), every)
         record[label] = whole
         calls[label] = call_of(whole, limit)
-    record["calls"] = calls
     others = bw.verdict_of(record["without_2003_VS2"], limit) if "without_2003_VS2" in record else "no reading"
+    record["calls"] = {**calls, "veto_at_any_height": others}
     record["verdict"] = joined(calls["all"], others)
     if "all" in record:
         ends = (record["all"]["excess"], *record["all"]["excess_interval"])
@@ -328,6 +337,40 @@ def joined(whole: str, others: str) -> str:
     return "undecided" if {whole, others} == {"stands", "reverses"} else whole
 
 
+def stars_cmd(directory: Path) -> None:
+    """The stars in the boxes that read opened, fitted as those of sector 86.  Each box becomes a strip of its own."""
+    import shutil
+    import tempfile
+    from unittest import mock
+
+    if not (OUT / "verdict.json").exists():
+        raise SystemExit("the verdict comes first")
+    gate_strip(directory, "low")
+    strip, known = bw.load_strip(directory), bodies()
+    moves = {n: [(0, 0)] for n in BODIES}
+    moves[BRIGHTEST[3:]] += moves_on(strip, (BRIGHTEST[3:],))[BRIGHTEST[3:]]
+    data = np.load(directory / "cube.npy", mmap_mode="r")
+    record: dict[str, Any] = {"flagged_from_px": CORE_APART}
+    for name, held in moves.items():
+        found: dict[tuple[float, float], dict[str, float]] = {}
+        for move in held:
+            low, high, _, _ = bw.box_of(strip, known[name], move)
+            with tempfile.TemporaryDirectory() as part:
+                for kept in ("frames.tsv.gz", "time.npy"):
+                    shutil.copy(directory / kept, part)
+                corner = {"column0": int(strip.corner[0] + low[0]), "row0": int(strip.corner[1] + low[1])}
+                (Path(part) / "origin.json").write_text(json.dumps(corner))
+                np.save(Path(part) / "cube.npy", data[:, low[1] : high[1], low[0] : high[0]])
+                with mock.patch.object(bw.hw, "gate_strip"):
+                    found |= {(s["column"], s["row"]): s for s in bw.StarFits([])(("low", Path(part)))}
+        core, share = (float(np.median([s[k] for s in found.values()])) if found else None for k in ("core", "share"))
+        record[name] = {"stars": len(found), "core": core, "share": share}
+        record[name] |= {"planted_core": known[name].core, "planted_share": known[name].share}
+        record[name]["flagged"] = core is not None and abs(core - known[name].core) >= CORE_APART
+    ps.write_json(OUT / "stars-59.json", record)
+    print((OUT / "stars-59.json").read_text())
+
+
 def check_cmd() -> None:
     for name, record in (("rehearsal", rehearsal_record), ("verdict", verdict_record)):
         if name != "verdict" or (OUT / "verdict.json").exists():
@@ -338,15 +381,17 @@ def check_cmd() -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("rehearse", "read", "judge", "check"))
+    parser.add_argument("command", choices=("rehearse", "read", "judge", "stars", "check"))
     parser.add_argument("--strip", type=Path)
     args = parser.parse_args(argv)
-    if args.command in ("rehearse", "read") and args.strip is None:
+    if args.command in ("rehearse", "read", "stars") and args.strip is None:
         parser.error("--strip is needed")
     if args.command == "rehearse":
         rehearse_cmd(args.strip)
     elif args.command == "read":
         read_cmd(args.strip)
+    elif args.command == "stars":
+        stars_cmd(args.strip)
     elif args.command == "judge":
         if (OUT / "verdict.json").exists():
             raise SystemExit("verdict.json exists; it is written once")

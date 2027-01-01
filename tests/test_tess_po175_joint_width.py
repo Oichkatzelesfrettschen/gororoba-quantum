@@ -74,19 +74,30 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(jw.call_of({**at, "height": 0.0}, 0.075), "no reading")
 
     def test_no_stack_is_compared_with_one_that_shares_a_place(self) -> None:
-        count, size = 8, bw.ROUNDS * bw.PLACES
-        places = [{(b, (k % bw.PLACES + k // bw.PLACES * b) % bw.PLACES) for b in range(count)} for k in range(size)]
+        names = tuple("abcdefgh")
+        one = np.arange(bw.PLACES)[:, None].repeat(len(jw.KINDS), 1)
+        held = {f"planted/{n}": one + 100 * b for b, n in enumerate(names)}
+        with (
+            mock.patch.object(bw, "stack", lambda parts, light: set(parts.tolist())),
+            mock.patch.object(bw, "measured", lambda places: {"places": places}),
+        ):
+            by_kind = [bw.planted_stacks(held, names, np.ones(8), kind) for kind in range(len(jw.KINDS))]
+        self.assertEqual({len(s["places"]) for s in by_kind[0]}, {8})
         seen = []
 
         def fake(at: dict, others: list[dict]) -> dict:
             self.assertTrue(others)
-            self.assertFalse(any(places[at["k"]] & places[o["k"]] for o in others))
-            seen.append(at["k"])
+            self.assertFalse(any(at["places"] & o["places"] for o in others))
+            seen.append(at)
             return {}
 
         with mock.patch.object(jw, "beside", fake):
-            jw.judged([[{"k": k} for k in range(size)]] * len(jw.KINDS), bw.EXPECTED, count)
-        self.assertEqual(seen, list(range(size)))
+            jw.judged(by_kind, bw.EXPECTED, 8)
+        self.assertEqual(len(seen), bw.ROUNDS * bw.PLACES)
+
+    def test_sector_86_alone_has_no_scale_twice(self) -> None:
+        self.assertEqual(jw.scales_of(bw.ORDER), tuple(bw.SCALES))
+        self.assertEqual(jw.scales_of(jw.rest(jw.ORDER)), jw.SCALES)
 
 
 class GuardTest(unittest.TestCase):
@@ -95,6 +106,11 @@ class GuardTest(unittest.TestCase):
             (Path(name) / "opened-59").write_text("x")
             with self.assertRaises(SystemExit):
                 jw.rehearse_cmd(Path(name))
+
+    def test_the_stars_of_sector_59_wait_for_the_verdict(self) -> None:
+        with tempfile.TemporaryDirectory() as name, mock.patch.object(jw, "OUT", Path(name)):
+            with self.assertRaisesRegex(SystemExit, "verdict comes first"):
+                jw.stars_cmd(Path(name))
 
     def test_the_sector_is_marked_before_its_pixels_and_read_once(self) -> None:
         jw.bodies()
