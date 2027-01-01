@@ -34,10 +34,13 @@ import best_member_batched as batched  # noqa: E402
 import best_member_eight as ei  # noqa: E402
 
 SEED = 50573
+BOOTSTRAP_SEED = 10767
+RESAMPLES = 100_000
 IMAGES, EXTENDED = 8, 16
 TRACKS = 1000
 LEAST_SCORED = 900
 CUT, RATE = 0.0082, 0.01
+AGAIN = (0.0075, 0.0125)
 BUCKET = "stpubdata.s3.amazonaws.com"
 CONNECTIONS = 12  # 24 were no faster on a line of 57 MB/s
 CONNECTION: dict[str, http.client.HTTPSConnection] = {}
@@ -196,10 +199,8 @@ def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[s
         draws, near = tracks(s, key, ei.SEEDS[key], ei.NULL_TRACKS)
         for (m, ox, oy), members, r in zip(draws, near, old, strict=True):
             got = batched.read(maps, d, members, (round(ox), round(oy)))
-            if m != r["member"] or (got["score"] is None) != (r["score"] is None):
-                raise SystemExit(f"F1 fails on {key}")
-            if got["score"] is not None and (abs(got["score"] - r["score"]) > 1e-4 or abs(got["p"] - r["p"]) > 2e-4):
-                raise SystemExit(f"F1 fails on {key}: {got['score']} {r['score']} {got['p']} {r['p']}")
+            if m != r["member"] or any(got[name] != r[name] for name in ("score", "p", "p_one", "places")):
+                raise SystemExit(f"F1 fails on {key}: {got} {r}")
     print("F1 holds", flush=True)
     for n in range(images):
         for k, (key, d) in enumerate(s.d73.items()):
@@ -228,6 +229,18 @@ def limits(shares: np.ndarray) -> tuple[float, float, float]:
     return mean, mean - half, mean + half
 
 
+def skewed_limit(shares: np.ndarray) -> float:
+    """The one-sided 97.5 percent upper limit of the mean by the studentized bootstrap, which allows for skew."""
+    if np.ptp(shares) == 0:
+        return float(shares.mean())
+    picks = np.random.default_rng(BOOTSTRAP_SEED).integers(0, len(shares), (RESAMPLES, len(shares)))
+    drawn = shares[picks]
+    spread = drawn.std(axis=1, ddof=1)
+    mean, error = shares.mean(), shares.std(ddof=1) / np.sqrt(len(shares))
+    pivot = (drawn.mean(axis=1) - mean)[spread > 0] / (spread[spread > 0] / np.sqrt(len(shares)))
+    return float(mean - np.quantile(pivot, 0.025) * error)
+
+
 def keep(rows: list[dict[str, Any]], fields: Path) -> str:
     """The retained record: one line for each image, with its field and the two ranks and the extent of each track."""
     corners, lines = places(), []
@@ -243,12 +256,11 @@ def keep(rows: list[dict[str, Any]], fields: Path) -> str:
 
 
 def tracks_of(record: dict[str, Any]) -> list[dict[str, Any]]:
-    """The scored tracks of a retained record, as score reads them."""
+    """The tracks of a retained record, as score reads them; the extent of one without a score is None."""
     return [
         {"key": image["key"], "image": image["image"], "p": p, "p_one": one, "extent": extent}
         for image in record["images"]
         for p, one, extent in zip(image["p"], image["p_one"], image["extent"], strict=True)
-        if extent is not None
     ]
 
 
@@ -256,7 +268,8 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key in ei.SEEDS:
         mine = [r for r in rows if r["key"] == key]
-        groups = [[r for r in mine if r["image"] == n] for n in sorted({r["image"] for r in mine})]
+        images = sorted({r["image"] for r in mine})
+        groups = [[r for r in mine if r["image"] == n and r["extent"] is not None] for n in images]
         used = [g for g in groups if len(g) >= LEAST_SCORED]
         got: dict[str, Any] = {"scored": [len(g) for g in groups], "images": len(used)}
         if len(used) < 6:
@@ -267,11 +280,15 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
         for name, some in sets.items():
             eight = np.array([np.mean([r["p"] <= CUT for r in g]) for g in some])
             first = np.array([np.mean([r["p_one"] <= RATE for r in g]) for g in some])
+            if not all(some):
+                raise ValueError(f"{key}: an image without a track of the set {name}")
             got[name] = {"eight": limits(eight), "first": limits(first), "eight_by_image": eight.tolist()}
             got[name]["first_by_image"] = first.tolist()
+            got[name]["eight_upper_bootstrap"] = skewed_limit(eight)
         got["F2"] = got["all"]["eight"][1] <= RATE
         got["F3"] = got["all"]["eight"][0] <= RATE
-        got["read_the_next_eight"] = len(groups) <= IMAGES and abs(got["all"]["eight"][0] - RATE) <= 0.0025
+        mean = round(got["all"]["eight"][0], 12)
+        got["read_the_next_eight"] = len(images) <= IMAGES and AGAIN[0] <= mean <= AGAIN[1]
         got["F4"] = got["wide"]["eight"][1] <= RATE
         out[key] = got
     if out["73-1-4"]["images"] >= 6:

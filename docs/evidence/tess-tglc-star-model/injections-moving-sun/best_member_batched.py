@@ -3,7 +3,8 @@
 read(images, data, members, at) takes the arguments of best_member_eight.read and returns its dictionary. That form
 sends small index tables to the card for each member and orientation and leaves it waiting. Here one launch of a Triton
 kernel sums all tracks of an orientation from their partial sums, and a second one takes the largest score over the
-members at every place. The float32 sums keep their order, so scores and counts are equal to the bit.
+members at every place. The float32 sums keep their order, so scores and counts are equal to the bit. Tables go to the
+card from pinned memory: a copy from ordinary memory makes the host wait for every kernel in the queue.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import numpy as np
 Array = np.ndarray
 GROUP = 5
 BUDGET_BYTES = 2e9
+INT32 = 2**31
 
 
 @functools.cache
@@ -50,7 +52,7 @@ def kernels() -> tuple[Any, Any]:
             u1 += tl.load(p, mask=live, other=0.0)
             w1 += tl.load(p + 2 * plane, mask=live, other=0.0)
             s1 += tl.load(p + 3 * plane, mask=live, other=0.0)
-        size = (n * h * w).to(tl.int64)
+        size = n.to(tl.int64) * h * w
         dst = out + m.to(tl.int64) * h * w + at
         tl.store(dst, u0 + u1, mask=live)
         tl.store(dst + size, w0 + w1, mask=live)
@@ -68,7 +70,7 @@ def kernels() -> tuple[Any, Any]:
             y = tl.load(member + 3 * k + 2) + row
             x = tl.load(member + 3 * k + 1) + col
             ok = live & (y >= 0) & (y < h) & (x >= 0) & (x < w)
-            src = (tl.load(member + 3 * k) * h + y).to(tl.int64) * w + x
+            src = (tl.load(member + 3 * k).to(tl.int64) * h + y) * w + x
             v = tl.load(z + src, mask=ok, other=float("-inf"))
             best = tl.maximum(best, v)
             seen += (v > float("-inf")).to(tl.int32)
@@ -78,18 +80,40 @@ def kernels() -> tuple[Any, Any]:
     return sum_tracks, best_of_members
 
 
+def card(t: Any, table: Array) -> Any:
+    """TABLE on the card without waiting for the kernels launched before."""
+    return t.from_numpy(np.ascontiguousarray(table)).pin_memory().to("cuda", non_blocking=True)
+
+
+def shared_bins(t: Any, tracks: Any, best: Any) -> Any:
+    """best_member_eight.shared_bins without a count of the places inside, which would make the host wait."""
+    near, room = ei.bm.NEAR_PX, ei.bm.REACH + ei.bm.NEAR_PX
+    side, width, block = 2 * room + 1, 2 * near + 1, 256
+    most = t.zeros((side, side), device="cuda")
+    for i in range(0, len(tracks), block):
+        d = best[None] - tracks[i : i + block] + room
+        inside = ((d >= 0) & (d < side)).all(-1)
+        which = t.arange(len(d), device="cuda")[:, None]
+        flat = t.where(inside, which * side * side + d[..., 1] * side + d[..., 0], 0)
+        hits = t.zeros(len(d) * side * side, device="cuda")
+        hits.index_add_(0, flat.reshape(-1), inside.reshape(-1).to(t.float32))
+        boxes = t.nn.functional.avg_pool2d(hits.view(-1, 1, side, side), width, stride=1, padding=near)
+        most = t.maximum(most, t.round(boxes * width**2).amax(0)[0])
+    return most[near:-near, near:-near]
+
+
 def patterns(gpu: Any, shifts: Array) -> tuple[list[tuple[int, int]], list[Any]]:
     """The runs of bins and, for each, the distinct relative tracks and which one every track has."""
     runs = gpu.runs(GROUP)
     keys = []
     for a, e in runs:
-        relative = (shifts[:, a:e] - shifts[:, a : a + 1]).reshape(len(shifts), -1).astype(np.int16)
+        relative = (shifts[:, a:e] - shifts[:, a : a + 1]).reshape(len(shifts), -1)
         _, first, inverse = np.unique(
-            np.ascontiguousarray(relative).view(np.dtype((np.void, relative.shape[1] * 2))).ravel(),
+            np.ascontiguousarray(relative).view(np.dtype((np.void, relative.shape[1] * relative.itemsize))).ravel(),
             return_index=True,
             return_inverse=True,
         )
-        keys.append((relative[first].astype(np.int64), inverse))
+        keys.append((relative[first], inverse))
     return runs, keys
 
 
@@ -121,16 +145,19 @@ def maps(images: Any, shifts: Array, plan: list[tuple[int, int, Any, Any]], turn
         if getattr(gpu, "pool", None) is None or gpu.pool.numel() < need:
             gpu.pool = None
             gpu.pool = t.empty(max(need, int(BUDGET_BYTES // 4)), dtype=t.float32, device="cuda")
-        gpu.build_partials(gpu.pool[:need], runs, turned, counts)
+        if 4 * gpu.count * hp * wp < INT32:
+            tables = tuple(card(t, a) for a in ccd.pattern_tables(runs, turned, counts))
+            gpu.launch_partials(gpu.pool[:need], tables, sum(counts), tables[2].shape[1])
+        else:
+            gpu.loop_partials(gpu.pool[:need].view(sum(counts), 4, hp, wp), runs, turned, counts)
         first = np.cumsum([0, *counts[:-1]])
         anchor = shifts[start:end][:, [a for a, _ in runs]] @ turn
         base = np.stack([f + inverse for f, (_, inverse) in zip(first, turned, strict=True)], axis=1) * 4 * hp * wp
         base = base + (pad + anchor[..., 1]) * wp + pad + anchor[..., 0]
         n, split, block = end - start, sum(e <= gpu.split for _, e in runs), 1024
         acc = t.empty((3, n, h, w), dtype=t.float32, device="cuda")
-        table = t.from_numpy(np.ascontiguousarray(base)).to("cuda")
         kernels()[0][(n, ccd.triton_cdiv(h * w, block))](
-            gpu.pool, table, acc, len(runs), split, hp * wp, h, w, wp, n, BLOCK=block
+            gpu.pool, card(t, base), acc, len(runs), split, hp * wp, h, w, wp, n, BLOCK=block
         )
         z = (acc[0] / (np.sqrt(images.kappa) * t.sqrt(t.clamp(acc[1], min=1e-30))) - images.mean) / images.scale
         z = t.where((acc[2] >= images.cover) & (acc[1] > 0) & t.isfinite(z), z, -t.inf)
@@ -170,21 +197,24 @@ def read(images: Any, data: dict[str, Any], members: list[int], at: tuple[int, i
         table = np.column_stack([which[here], x[here] - reach, y[here] - reach]).astype(np.int32)
         grid = t.empty((side, side), dtype=t.float32, device="cuda")
         count = t.empty((side, side), dtype=t.int32, device="cuda")
-        rows = t.from_numpy(table).to("cuda")
-        kernels()[1][(side, 1)](z, rows, grid, count, len(here), side, ny, nx, BLOCK=256)
+        kernels()[1][(side, ccd.triton_cdiv(side, 256))](
+            z, card(t, table), grid, count, len(here), side, ny, nx, BLOCK=256
+        )
         tracks = moved[:, None] + (shapes @ turn)[which]
         if k == 0:
             px, py = x[here] + at[0], y[here] + at[1]
             inside = (px >= 0) & (px < nx) & (py >= 0) & (py < ny)
             spot = which[here][inside] * ny * nx + py[inside] * nx + px[inside]
-            own[here[inside]] = z.reshape(-1)[t.from_numpy(spot).to("cuda")].cpu().numpy()
+            held = count[reach + at[1], reach + at[0]].to(t.float32)
+            *scores, seen = t.cat([z.reshape(-1)[card(t, spot)], held[None]]).tolist()
+            own[here[inside]] = scores
             if not np.isfinite(own).any():
                 images.turn_to(0)
                 return none
             winner = int(np.argmax(own))
             extent = [int(v) for v in np.ptp(tracks[np.isfinite(own)], axis=0).max(axis=0)]
-            best, needed = tracks[winner] + np.array(at), int(count[reach + at[1], reach + at[0]])
-        shared = ei.shared_bins(t, "cuda", tracks, best)
+            best, needed = tracks[winner] + np.array(at), int(seen)
+        shared = shared_bins(t, card(t, tracks), card(t, best))
         kept = (shared <= bm.SHARED * len(times)) & (count >= needed) & t.isfinite(grid)
         tallies.append(t.stack([(kept & (grid >= own[winner])).sum(), kept.sum()]))
     images.turn_to(0)

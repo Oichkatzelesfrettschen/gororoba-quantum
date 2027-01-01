@@ -22,7 +22,7 @@ import blind_search_ccd as ccd  # noqa: E402
 
 
 def test_the_batched_read_equals_the_read_member_by_member(monkeypatch: pytest.MonkeyPatch) -> None:
-    rng, bins, shape = np.random.default_rng(34408), 23, (90, 130)
+    rng, bins, shape = np.random.default_rng(7254), 23, (90, 130)
     times = np.concatenate([np.arange(12) / 8, 3 + np.arange(11) / 8])
     weight = rng.uniform(0.5, 1.5, (bins, *shape))
     weight[4, 20:40, 30:60] = 0.0
@@ -39,8 +39,12 @@ def test_the_batched_read_equals_the_read_member_by_member(monkeypatch: pytest.M
     start = rng.uniform((20, 15), (110, 75), (40, 2))
     pixels = start[:, None] + rng.normal((4.0, 1.5), 0.6, (40, 1, 2)) * times[None, :, None]
     data, members = {"times": times, "pixels": pixels.astype(np.float32)}, list(range(40))
-    for budget in (2e9, 2e8):
+    shapes = np.rint(pixels - pixels[:, :1]).astype(np.int64)
+    for budget, int32, parts in ((2e9, 2**31, 1), (2e7, 2**31, 3), (2e9, 0, 1)):
         monkeypatch.setattr(batched, "BUDGET_BYTES", budget)
+        monkeypatch.setattr(batched, "INT32", int32)  # 0 takes the loop that wide indices need
+        if len(batched.chunks(gpu, shapes)) < parts:
+            raise AssertionError("the tracks were not split")
         for at in ((0, 0), (9, -14)):
             want, got = eight.read(images, data, members, at), batched.read(images, data, members, at)
             if want["score"] is None or got != want:
