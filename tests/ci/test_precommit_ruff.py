@@ -39,3 +39,19 @@ def test_a_lint_lane_without_code_dirs_fails_the_hook(monkeypatch: pytest.Monkey
     (tmp_path / "ci" / "pr_checks.sh").write_text('checked_files="docs/a.py"\n', encoding="utf-8")
     monkeypatch.setattr(precommit_ruff, "ROOT", tmp_path)
     _expect(precommit_ruff.main(["ci/x.py"]) == 2, "an unreadable lint set passed the hook")
+
+
+def test_a_lint_lane_without_bug_rules_fails_the_hook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "ci").mkdir()
+    (tmp_path / "ci" / "pr_checks.sh").write_text('code_dirs="ci"\n', encoding="utf-8")
+    monkeypatch.setattr(precommit_ruff, "ROOT", tmp_path)
+    _expect(precommit_ruff.main(["ci/x.py"]) == 2, "a lane without bug rules passed the hook")
+
+
+@pytest.mark.parametrize(
+    ("body", "status"), [("print(undefined)\n", 1), ("import os\n", 1), ("def f(:\n", 1), ("x=1;y=2\n", 0)]
+)
+def test_an_unlisted_script_is_held_to_the_bug_rules_alone(tmp_path: Path, body: str, status: int) -> None:
+    script = tmp_path / "probe.py"
+    script.write_text(body, encoding="utf-8")
+    _expect(precommit_ruff.main([str(script)]) == status, f"the hook did not return {status} for {body!r}")
