@@ -435,17 +435,31 @@ def limits(k, every):
     return len(pairs)
 
 
+def substitution_part(item):
+    first, other, images = item
+    return same_flips(relative(first), relative(other), images)
+
+
+def direct_part(pair):
+    """The number of basis tuples of dimension 8 on which a pair disagrees, counted one by one."""
+    return direct(len(depths(pair[0])), {pair[0]: 1, pair[1]: -1}, 3)[2]
+
+
 def check():
     names = ordered_map(census_part, list(CENSUS))
     first, *others = frozen(5)
-    for other, images in zip([first, *others], SUBSTITUTIONS, strict=True):
-        require(same_flips(relative(first), relative(other), images), f"substitution {images}")
+    carried = ordered_map(
+        substitution_part,
+        [(first, other, images) for other, images in zip([first, *others], SUBSTITUTIONS, strict=True)],
+    )
+    require(all(carried), f"substitutions {carried}")
     require([relabelings(first, other, 5) > 0 for other in others] == [False, True, True], "orbits under relabeling")
     frozen_law = ("66/155", "0", "-24", "256", "-5376/5", "40448/31")
     rows = defect_rows(5, {first[0]: 1, first[1]: -1}, 12)
     require(all(rows[n].get(2, 0) == law(frozen_law, n) for n in range(1, 13)), "law of the first frozen pair")
-    (five,) = {direct(5, {s: 1, t: -1}, 3)[2] for s, t in frozen(5)}
-    require(all(direct(6, {s: 1, t: -1}, 3)[2] == 8 * five for s, t in frozen(6)), "a collapse multiplies counts by D")
+    counts = ordered_map(direct_part, [*frozen(6), first, *others])
+    five = counts[-1]
+    require(counts == [8 * five] * 28 + [five] * 4, "a collapse multiplies counts by D")
     counted = {k: limits(k, every=k < 7) for k in (5, 6, 7)}
     require(Counter(core(*pair) for pair in frozen(8)) == CORES[8], "reduction of the frozen pairs of 8 factors")
     words, wrong = word_shifts()

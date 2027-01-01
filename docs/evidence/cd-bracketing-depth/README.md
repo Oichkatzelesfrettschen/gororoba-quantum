@@ -141,4 +141,4 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 ## Replay
 
 `"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 65 to 95 s on 12 threads.
-`identity_census.py` beside it takes about 14 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers. `--check` computes the limit of the 32 pairs of seven factors that do not collapse; `--seven` computes all 176 without using the reduction.
+`identity_census.py` beside it takes about 14 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers. The loops that stay serial in `--check` take under 100 ms each (80 ms for the words with repeated variables, 12 ms for the reductions of eight factors). `--check` computes the limit of the 32 pairs of seven factors that do not collapse; `--seven` computes all 176 without using the reduction.

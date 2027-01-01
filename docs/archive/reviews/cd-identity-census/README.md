@@ -43,3 +43,6 @@ The Advisor read the reports of both readers with their dispositions and asked f
 now names it. On the head that goes to the hosted round these pass on a Linux x86-64 workstation: the six gates of the two records, the `lint` and `types` lanes of `ci/pr_checks.sh`, the seed checks and
 the spelling check. Hosted checks: not run. GitHub starts no job for the account since 2026-12-31 (billing lock), and the owner admits a merge on the hosted
 Codex round until it is cleared.
+
+The hosted Codex round on 2e72ffe76 left one finding: the substitution checks ran in a serial loop that takes more than 100 ms. They and the direct counts at dimension 8 now go through
+`parallel.py`, and the record states the time of the loops that stay serial.
