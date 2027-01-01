@@ -3,8 +3,8 @@
     noise_rank.py [--check]
 
 Each of 20,000 trials draws eight fields of white noise smoothed as the matched filter does (sigma 1.13 pixels) and
-keeps the largest of 3 x 3 pixels. A group of members is a block of offsets. Its score at the center of the first field is
-ranked in two ways:
+keeps the largest of 3 x 3 pixels. A group of members is a block of offsets. Its score at the center of the first field
+is ranked in two ways:
 
 - passes_one, as best_member_follow_up.py ranks: against the other places of that field, less those where a member lies
   within 3 pixels of the best member;

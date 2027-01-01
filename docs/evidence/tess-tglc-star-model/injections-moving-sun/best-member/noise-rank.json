@@ -1,37 +1,42 @@
 {
- "fields": 4000,
+ "trials": 20000,
+ "cut": 0.0095,
  "rows": [
   {
    "group": [
     1,
     1
    ],
-   "passes_all_places": 42,
-   "passes": 43
+   "passes_one": 201,
+   "passes_eight": 206,
+   "cut_eight": 0.0097
   },
   {
    "group": [
     11,
     5
    ],
-   "passes_all_places": 39,
-   "passes": 46
+   "passes_one": 198,
+   "passes_eight": 178,
+   "cut_eight": 0.01
   },
   {
    "group": [
     41,
     5
    ],
-   "passes_all_places": 39,
-   "passes": 63
+   "passes_one": 261,
+   "passes_eight": 206,
+   "cut_eight": 0.0096
   },
   {
    "group": [
     41,
     11
    ],
-   "passes_all_places": 0,
-   "passes": 69
+   "passes_one": 270,
+   "passes_eight": 207,
+   "cut_eight": 0.0095
   }
  ]
 }
