@@ -46,8 +46,8 @@ SUBARU = (-155.4761, 19.8255, 4163.0)
 HALEAKALA = (-156.2559, 20.7072, 3067.7)
 # one-axis errors of the fit in arcsec: published places are rounded to 0.15 and 0.1, Subaru ones differ by night
 PUBLISHED, FRAMES = 0.2, 0.05
-# a place of the ZTF orbit, which both stacks follow, at the middle night of each, for a fit made after the others
-BOTH, STACKS = "with Subaru and both stacks", 0.3
+# the ZTF orbit, which both stacks follow, at the middle night of each, for a fit made after the others
+BOTH, STACKS = "with Subaru and two places of the ZTF orbit", 0.3
 AU_M = 1.495978707e11
 GAIA = "https://gea.esac.esa.int/tap-server/tap/sync"
 SCALE = 0.168
@@ -59,7 +59,7 @@ REACH, FINE = 1.5, 0.1
 STEP, WIDE, CLEAR = 4.0, 56.0, 6.0
 PLANTED = {"Y 1006": 22.4, "Y 1007": 22.4, "z early": 22.5, "z late": 22.5}
 # a worker keeps freed arrays of 20 MB instead of handing them to the kernel and faulting each page in again
-KEEP_MEMORY = {"MALLOC_MMAP_THRESHOLD_": "1073741824", "MALLOC_TRIM_THRESHOLD_": "4294967296"}
+KEEP_MEMORY = {"MALLOC_MMAP_THRESHOLD_": "33554432", "MALLOC_TRIM_THRESHOLD_": "4294967296"}
 Row = dict[str, str]
 
 

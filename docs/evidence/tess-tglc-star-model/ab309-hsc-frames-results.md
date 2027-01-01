@@ -19,7 +19,7 @@ arcsec away, is empty. One exposure of 100 s is enough. One orbit fits the publi
 | HF-2 | the ZTF box above every control box in z early, z late and Y of 2016-10-07 | all three | holds |
 | HF-3 | the catalogued orbit's box above the largest control box in no group | none of four | holds |
 | HF-4 | the three places within 0.3 arcsec of each other and 1 arcsec of the orbit | largest pair 0.50 arcsec; 0.42 from the orbit at most | fails |
-| HF-5 | at least 8 of 14 single z exposures at S 5 within 0.3 arcsec of their group | 9, one of them at 0.3 | holds |
+| HF-5 | at least 8 of 14 single z exposures at S 5 within 0.3 arcsec of their group | 9 against the home-box place of the group, one of them at 0.3; 8 against its median fitted place; 7 against the orbit | holds as written, which names the group's place |
 | HF-6 | z 21.8 to 22.7 in both groups, equal within 0.3 | 22.06 and 22.71 | fails |
 | HO-1 | published places at 0.25 arcsec rms an axis or less, Subaru places at 0.05 or less | 0.141 and 0.017 | holds |
 | HO-2 | the orbit without a stack within 1 arcsec of the ZTF orbit in 2010 to 2013 and 0.5 in 2018 and 2019 | 4.1 and 1.1, at errors of the fit of 2.1 and 1.0 | fails on both bounds, within two errors |
@@ -67,8 +67,8 @@ October 0.065 arcsec away. The catalogued orbit misses them by 11.8 and 12.4.
 
 - **Plates.** [plates.tsv](ab309-hsc-frames/plates.tsv): medians over Gaia stars of G 18 to 21 on the same CCD are -0.021 to -0.002 arcsec east and -0.001 to 0.018 north.
 - **Clock.** The start and end times used are UTC: in the two headers read they equal the header's UT to 0.01 s, and the header's mean time, marked TAI, is 36 s later.
-- **Neighbors.** The service SkyBoT of IMCCE, asked on 2027-01-01, lists within 300 arcsec at the three dates this body, 12 arcsec off on its catalogued orbit, and one other: 2011 GC104 in November, 97 arcsec or
-  more away and ten times as fast.
+- **Neighbors.** The service SkyBoT of IMCCE, asked on 2027-01-01, lists within 300 arcsec at the three dates this body on its own catalogued orbit, 15 arcsec off, and one other: 2011 GC104 in November, 97 arcsec or
+  more away and ten times as fast. Its answers were read and not retained.
 
 ## Limits
 
