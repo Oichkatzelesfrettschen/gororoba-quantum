@@ -5864,6 +5864,35 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/identity_census.py --check",
+      "name": "core-cd-identity-census",
+      "seconds": 13.7,
+      "workers": "all"
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/identity_census.py --self-test",
+      "name": "core-cd-identity-census-self-test",
+      "seconds": 0.5
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-automaton/sign_automaton.py --check",
+      "name": "core-cd-sign-automaton",
+      "seconds": 0.9
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-automaton/sign_automaton.py --self-test",
+      "name": "core-cd-sign-automaton-self-test",
+      "seconds": 0.3
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-unit-eigenspace/unit_eigenspace.py --check",
       "name": "core-cd-unit-eigenspace",
       "seconds": 1.0
