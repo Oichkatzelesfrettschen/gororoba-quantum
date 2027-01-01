@@ -4223,6 +4223,22 @@
    "envelope": "results/live/2026-12-31T012729.745837Z/CASE.md"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 982,
+   "value": 51160,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2027-01-01T015747.109343Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 983,
+   "value": 17187,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2027-01-01T015747.109343Z"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
    "index": 0,
    "value": 46173,

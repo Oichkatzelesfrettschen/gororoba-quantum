@@ -160,7 +160,12 @@ def inventory() -> dict[str, Any]:
     )
     registered_ids = recorded_ids - set(awaiting)
     require(registered_ids <= physical_ids, "Runner records reference a job absent from the service observation")
-    retrospective_paths = sorted((ROOT / "results/live").glob("*/retention.json"))
+    # A retention.json with a job_id retains a job; one without is an analysis that names a registered job.
+    retention_paths = sorted((ROOT / "results/live").glob("*/retention.json"))
+    retrospective_paths = [path for path in retention_paths if "job_id" in read(path)]
+    for path in retention_paths:
+        named = read(path).get("job_id", read(path).get("job"))
+        require(path in retrospective_paths or named in registered_ids, f"{path}: names no registered job")
     retrospective = [descriptor(path) for path in retrospective_paths]
     retrospective_ids = {read(path)["job_id"] for path in retrospective_paths}
     require(registered_ids.isdisjoint(retrospective_ids), "Physical acquisition provenance is duplicated")

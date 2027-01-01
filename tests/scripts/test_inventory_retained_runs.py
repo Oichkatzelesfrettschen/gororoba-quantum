@@ -67,3 +67,8 @@ def test_inventory_accounts_for_cancelled_jobs_without_a_run(tmp_path: Path, mon
         "cancelled",
     ]:
         raise AssertionError("each instance's service job must enter the cancellation channel")
+    # An analysis of a job has no job_id; it has to name a job that a run record registers.
+    (live / "analysis").mkdir()
+    (live / "analysis/retention.json").write_text(json.dumps({"job": "absent", "shots": 1}))
+    with pytest.raises(ValueError, match="names no registered job"):
+        inventory.inventory()

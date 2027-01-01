@@ -465,8 +465,8 @@ def power_bytes() -> bytes:
 
 
 def check() -> None:
-    for name, data in documents().items():
-        require((CASE / name).read_bytes() == data, f"{name} differs from the builder's bytes")
+    rebuilt = documents()
+    tomo.check_request(rebuilt, {name: (CASE / name).read_bytes() for name in rebuilt}, FAMILY)
     manifest, circuit, _ = qd_platform.load_case(CASE)
     experiment, settings = qd_platform.template_experiment(manifest, circuit)
     require(experiment is not None and len(settings) == ITERATIONS, "the template did not bind")
