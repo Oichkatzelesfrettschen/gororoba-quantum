@@ -11,7 +11,7 @@ fit half alone selects the passing rungs, the composition of rung 5 and the shif
 half takes no part in those choices, and "held below rung 0 and control" is a reported outcome that selects nothing. Both halves share one law, so the split bounds shot noise and does not test transfer between members.
 
 Method, inputs, seeds and controls are in [PREDICTIONS.md](PREDICTIONS.md), committed before any fit and unchanged.
-[result.json](result.json) (sha256 8646a4d74a0aafcfe3e976d007c1afce1e4cf24524937344cc0f7db706bf7d69) comes from
+[result.json](result.json) (sha256 97225052566ecf9c0e8286525869b11c33ae2d5c78a6365f57f9ace2b3ff613d) comes from
 `scripts/ghost_residual.py`.
 
 ## Results
@@ -69,7 +69,7 @@ rung 0 values and a replica uses them. Rung 1 holds kappa at 1, which is not cou
 
 Fitted parameters at a bound of their box (`at_bounds` in result.json):
 
-- 152922: 0: 0 of 2, 1: 0 of 2, 1b: 0 of 3, 2: 20 of 43, 3: 5 of 18, 4: 0 of 3, 5: 14 of 42.
+- 152922: 0: 0 of 2, 1: 0 of 2, 1b: 0 of 3, 2: 21 of 43, 3: 5 of 18, 4: 0 of 3, 5: 18 of 42.
 - 055624: 0: 1 of 2, 1: 1 of 2, 1b: 0 of 3, 2: 4 of 7, 3: 2 of 6, 4: 1 of 3, 5: 4 of 13.
 - 020454: 0: 1 of 2, 1: 1 of 2, 1b: 0 of 3, 2: 2 of 4, 3: 1 of 5, 4: 2 of 3, 5: 2 of 8.
 
@@ -123,13 +123,14 @@ rung 5.
 | 055624 order 1b, 3, 2, 1, 4 with kappa near 3; nothing reaches the floor | order 1b, 1, 2, 3, 4, kappa 1.94: order fails (1b first and 4 last hold), kappa near 3 fails; no rung under p95: holds | leave-one-out not run |
 | 020454 combination within 1.5 floors | 0.0066, 0.83 floors: holds | leave-one-out not run; 8 parameters on 12 outcomes |
 | Rungs 2 and 3 beat controls on 055624; on 152922 rung 2 does, rung 3 not clearly | 055624 both beat; 152922 rung 2 0.0275 against 0.0431, rung 3 0.0297 against 0.0451: the rung 3 part fails | leave-one-out not run |
-| Idle scale transfers from 055624 to 020454 without a refit, coupler factors do not | kappa alone 0.0769: fails for kappa; couplers 0.1115: holds for couplers. Read as the whole (c, r, kappa) of 055624 without a refit, 0.0177: holds for kappa | 12 outcomes; one source and one target |
+| Idle scale transfers from 055624 to 020454, coupler factors do not | kappa alone 0.0769: fails for kappa; couplers 0.1115: holds for couplers. Read as the whole (c, r, kappa) of 055624 without a refit, 0.0177: holds for kappa | 12 outcomes; one source and one target |
 
 ## Deviations from the predictions file
 
 - kappa and m step linearly (units 1.0 and 0.08 times the step), not in log factor.
 - A branch sum within 1e-6 of 1 is rescaled: one channel conversion gave 1 - 2.9e-8 against a 1e-9 test.
 - The combination fits the global parameters first, then the per-element factors.
+- The run stops once after four rungs of 152922 on that branch sum and resumes with those rungs kept.
 - Selection reads the fit half, where PREDICTIONS.md states the rule on the held-out mean TV.
 - The shuffled controls of rungs 2 and 3 move effective rates, where PREDICTIONS.md moves the fitted factors.
 - Rung 5 tests identification on the readout and coupler factors of a group together, so groups 4 to 8 of 152922 lose

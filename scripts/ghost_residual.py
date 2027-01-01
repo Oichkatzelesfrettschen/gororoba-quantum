@@ -651,7 +651,8 @@ def at_bounds(found: dict[Name, set[float]]) -> list[list[Any]]:
         [*name, value]
         for name, values in sorted(found.items(), key=lambda item: str(item[0]))
         for value in sorted(values)
-        if value in KINDS[name[0]][:2]
+        # A step in log factor back onto a bound lands within rounding of it, not on it.
+        if any(math.isclose(value, bound, rel_tol=1e-9, abs_tol=1e-12) for bound in KINDS[name[0]][:2])
     ]
 
 
