@@ -6,7 +6,7 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | Leaving out the places that cross the best member's track removes the copies of its own noise peak, so the test passes noise too often | Confirmed and stated. `noise_rank.py` gives 1.1 to 1.7 percent. The places must go, since a planted body would light them |
+| 1 | Leaving out the places that cross the best member's track removes the copies of its own noise peak, so the test passes noise too often | Confirmed and stated. `noise_rank.py` gives 1.0 to 1.35 percent (1.1 to 1.7 in its first form, with a fifth of the trials). The places must go, since a planted body would light them. Later resolved by the rank against eight orientations |
 | 2 | Places with more scored members than the peak stay in the null | Boundary: it raises p, and it touches 32 of the 1,000 null tracks of chip 3 and no other row |
 | 3 | The null tracks lie close together and are tested as independent | Boundary: the rule was set beforehand |
 | 4 | Two looks give 7.4 percent and not 5 | Fixed: stated; the verdict lies more than 6 standard errors away |
@@ -38,7 +38,7 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | Chip 4 passes 1 null track where 10 are expected | Stated, with its effect; its cause is open |
+| 1 | Chip 4 passes 1 null track where 10 are expected | Stated, with its effect. 2,000 fresh tracks pass 13 times with the same rank, so the low count was largely a matter of the draw |
 | 2 | Five of eight peak reads have no member, so B6 could not fail on them | Stated; the numbers of members equal the retained ones |
 | 3 | "By the rule set beforehand" does not fit the second look | Fixed |
 | 4 | The checks of a pull request did not run on the last head | Fixed: run in the pinned environment |
