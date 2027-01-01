@@ -75,8 +75,9 @@ def test_a_body_is_read_at_its_place_and_the_star_is_out(work: Path) -> None:
     require(weight[1] == 0.0)
 
 
-def test_planted_bodies_carry_their_magnitude_and_filter_color(work: Path) -> None:
-    there = np.array([warps.moved(PLACE, (30.0 * i, 30.0 * j)) for i in range(-4, 4) for j in (-4, -3, -2, 2, 3, 4)])
+def test_planted_bodies_carry_their_magnitude_and_filter_color(work: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(warps, "HALF", 320)
+    there = np.array([warps.moved(PLACE, (15.0 * i, 15.0 * j)) for i in range(-4, 4) for j in (-4, -3, -2, 2, 3, 4)])
     for band in warps.COLOR:
         task = {**row(NAMES[1:]), "filter": band}
         maps = exposed((work, task, PLACE, [(p, 21.3) for p in there]))

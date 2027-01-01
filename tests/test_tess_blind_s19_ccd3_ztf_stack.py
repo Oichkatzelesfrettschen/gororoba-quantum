@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import io
 import math
 import sys
 from pathlib import Path
@@ -469,12 +470,14 @@ def test_a_query_is_asked_again_after_a_failure_and_not_after_a_refusal(monkeypa
     seen = []
 
     def refuse(url):
-        seen.append(url)
-        raise z.urllib.error.HTTPError(url, code, "", None, None)
+        seen.append(z.urllib.error.HTTPError(url, code, "", None, io.BytesIO()))
+        raise seen[-1]
 
     monkeypatch.setattr(z, "get", refuse)
     with pytest.raises(z.urllib.error.HTTPError):
         z.asked("u", tries=3, wait=0)
+    for error in seen:
+        error.close()
     require(len(seen) == calls)
 
 
