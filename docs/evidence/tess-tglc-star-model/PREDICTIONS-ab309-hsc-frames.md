@@ -49,3 +49,13 @@ catalogued orbit. Neither stack enters. The fitted orbit then has a place at the
 | HO-1 (one orbit) | the published places keep an rms of at most 0.25 arcsec an axis and the Subaru places at most 0.05 | either above: the body of 2016-10 is not the published one, or a time or a plate is off |
 | HO-2 (both stacks) | the orbit passes within 1 arcsec of the best ZTF orbit at every Pan-STARRS night of 2010 to 2013 and within 0.5 arcsec in the ZTF months of 2018 and 2019 | a wider gap that the fit's own error does not cover |
 | HO-3 (the test can fail) | with the November places moved by 1 arcsec to any of the four sides, chi-square rises by at least 50 or the orbit leaves the ZTF one by more than 1 arcsec at the stacks | a moved set that fits as well and lands as near |
+
+## Third test: a month left out, and the plates
+
+Written 2027-01-01T21:27:41Z, after the second test and its readers, who named both checks. Neither was run before.
+
+| Id | Prediction | What counts against it |
+|---|---|---|
+| HL-1 (a month left out) | an orbit fitted to the published places and one month of Subaru places puts the other month within 3 of its own errors, both ways round | a gap above 3 |
+| HL-2 (the plates) | the median offset of Gaia DR3 stars (G 18 to 21, moved to the date) is at most 0.05 arcsec an axis in each of the 21 exposures, from 10 stars or more | one exposure above, or too few stars |
+| HL-3 (the step) | the plates do not explain the step of 0.1 arcsec between October and November against the trial orbit: the two months' plates agree within 0.05 | a difference of 0.05 or more |
