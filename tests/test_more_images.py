@@ -118,6 +118,28 @@ def test_an_image_without_a_score_is_reported_and_left_out() -> None:
     got = mi.score(some)["73-1-4"]
     if (len(got["scored"]), got["images"]) != (16, 7) or got["scored"][0] != 0:
         raise AssertionError(got)
+    if mi.score(some)["read_the_next_eight"]:
+        raise AssertionError("sixteen images were read already")
+
+
+def test_an_uncovered_field_is_reported_and_left_out() -> None:
+    some = [r for r in rows({"73-1-4": 9, "73-1-3": 9}, images=8) if (r["key"], r["image"]) != ("73-1-4", 3)]
+    got = mi.score(some + mi.uncovered("73-1-4", 3))["73-1-4"]
+    if got["images"] != 7 or got["scored"][3] != 0 or len(got["scored"]) != 8:
+        raise AssertionError(got)
+
+
+def test_each_prediction_can_fail() -> None:
+    many = mi.score(rows({"73-1-4": 20, "73-1-3": 20}))["73-1-4"]
+    if many["F2"] or many["F3"] or not many["F4"]:  # The passes are the tracks of the least extent.
+        raise AssertionError(many)
+    wide = rows({"73-1-4": 9, "73-1-3": 9})
+    for r in wide:
+        r["extent"] = 999 - r["extent"]
+    if mi.score(wide)["73-1-4"]["F4"] or not mi.score(wide)["73-1-4"]["F2"]:
+        raise AssertionError("the wide tracks pass twice as often")
+    if mi.score(rows({"73-1-4": 4, "73-1-3": 9}))["F6"] or not mi.score(rows({"73-1-4": 5, "73-1-3": 9}))["F6"]:
+        raise AssertionError("F6 asks for half a percent on chip 4")
 
 
 def test_the_bootstrap_limit_is_wider_on_skewed_shares() -> None:

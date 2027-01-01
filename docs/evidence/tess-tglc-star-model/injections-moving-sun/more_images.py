@@ -192,6 +192,11 @@ def tracks(s: Any, key: str, seed: Any, count: int) -> tuple[list[Any], list[lis
     return draws, s.near(key, paths[:, np.isin(sky.times, s.d59["times"])])
 
 
+def uncovered(key: str, n: int) -> list[dict[str, Any]]:
+    """The rows of a field that its tiles do not cover: no track has a score, so the image is reported and left out."""
+    return [{"key": key, "image": n, "score": None, "p": 1.0, "p_one": 1.0, "extent": None} for _ in range(TRACKS)]
+
+
 def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[str, Any]:
     rows: list[dict[str, Any]] = json.loads(partial.read_text()) if partial.exists() else []
     done = {(r["key"], r["image"]) for r in rows}
@@ -212,6 +217,8 @@ def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[s
             keep = np.isfinite(np.load(root / key / "cube.npy", mmap_mode="r")).any(axis=(1, 2))
             if not np.isfinite(cube[keep]).any(axis=(1, 2)).all():
                 print(key, n, "left out: a bin of the held field is empty", flush=True)
+                rows += uncovered(key, n)
+                partial.write_text(json.dumps(rows, allow_nan=False))
                 continue
             maps = s.images(key, cube[keep])
             draws, near = tracks(s, key, [SEED, k, n], TRACKS)
