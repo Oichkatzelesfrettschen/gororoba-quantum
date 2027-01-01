@@ -104,7 +104,7 @@ def vertex(rows: list[dict[str, Any]]) -> tuple[float, float]:
 
 
 def refit(item: tuple[str, float]) -> dict[str, Any]:
-    """The combination of one run refitted at one angle; a worker takes one angle at a time."""
+    """The combination of one run refitted at one angle; the pool computes its laws."""
     name, phi = item
     ghost_residual.law = phase_law
     row = json.loads(SOURCE.read_text(encoding="utf-8"))["runs"][name]["rungs"]["5"]
@@ -137,7 +137,9 @@ def scan(model: Any, row: dict[str, Any]) -> dict[str, Any]:
 def run(path: Path) -> None:
     fitted = json.loads(SOURCE.read_text(encoding="utf-8"))["runs"]
     items = [(name, phi) for short, grid in RUNS.items() for name in fitted if short in name for phi in grid]
-    rows = parallel.ordered_map(refit, items, min_items=2)
+    # One angle at a time, since the number of steps to a maximum differs tenfold between angles and each fit fills the
+    # pool with the laws of its 16 replicas.
+    rows = [refit(item) for item in items]
     runs: dict[str, Any] = {}
     for (name, _), row in zip(items, rows, strict=True):
         runs.setdefault(name, {"rungs": fitted[name]["rungs"]["5"]["rungs"], "rows": []})["rows"].append(row)
