@@ -2,4 +2,58 @@ Y 1006: 2 exposures, 817 of 824 control boxes, median 2.09, largest 8.21; plante
 Y 1007: 5 exposures, 822 of 824 control boxes, median 2.09, largest 17.66; planted 22.4: 58 of 60 above, median S 41.0
 z early: 6 exposures, 802 of 824 control boxes, median 2.01, largest 6.40; planted 22.5: 58 of 60 above, median S 51.0
 z late: 8 exposures, 821 of 824 control boxes, median 1.71, largest 11.72; planted 22.5: 59 of 60 above, median S 40.1
-home boxes withheld
+ZTF orbit, Y 1006: S 17.556 at 0.10 east, 0.00 north, magnitude 22.09
+catalogued orbit, Y 1006: S 2.110 at 12.13 east, 5.82 north, magnitude 24.41
+ZTF orbit, Y 1007: S 53.148 at 0.10 east, 0.00 north, magnitude 22.22
+catalogued orbit, Y 1007: S 1.662 at 9.43 east, 4.92 north, magnitude 26.01
+ZTF orbit, z early: S 84.332 at 0.00 east, 0.00 north, magnitude 22.06
+catalogued orbit, z early: S 1.480 at 10.23 east, 6.22 north, magnitude 26.55
+ZTF orbit, z late: S 22.162 at -0.10 east, 0.30 north, magnitude 22.52
+catalogued orbit, z late: S 0.826 at 9.73 east, 5.82 north, magnitude 26.88
+ZTF orbit, 89022: S 13.026 at 0.00 east, 0.00 north, magnitude 22.00
+catalogued orbit, 89022: S 2.308 at 11.23 east, 6.32 north, magnitude 23.89
+ZTF orbit, 89024: S 11.904 at 0.10 east, 0.00 north, magnitude 22.17
+catalogued orbit, 89024: S 2.264 at 12.03 east, 4.52 north, magnitude 23.99
+ZTF orbit, 89318: S 23.127 at 0.10 east, 0.00 north, magnitude 22.17
+catalogued orbit, 89318: S 1.945 at 10.23 east, 3.62 north, magnitude 24.89
+ZTF orbit, 89322: S 25.200 at 0.10 east, 0.10 north, magnitude 22.10
+catalogued orbit, 89322: S 1.450 at 9.63 east, 4.22 north, magnitude 25.24
+ZTF orbit, 89324: S 24.314 at 0.10 east, 0.00 north, magnitude 22.25
+catalogued orbit, 89324: S 1.641 at 10.63 east, 5.42 north, magnitude 25.21
+ZTF orbit, 89326: S 23.890 at 0.10 east, 0.00 north, magnitude 22.26
+catalogued orbit, 89326: S 1.599 at 10.83 east, 6.32 north, magnitude 25.23
+ZTF orbit, 89328: S 23.239 at 0.00 east, 0.00 north, magnitude 22.24
+catalogued orbit, 89328: S 2.123 at 11.33 east, 4.82 north, magnitude 24.88
+ZTF orbit, 90086: S 47.573 at 0.00 east, 0.10 north, magnitude 22.08
+catalogued orbit, 90086: S 1.654 at 11.63 east, 5.72 north, magnitude 25.85
+ZTF orbit, 90088: S 38.066 at 0.00 east, 0.00 north, magnitude 22.08
+catalogued orbit, 90088: S 3.677 at 10.73 east, 4.52 north, magnitude 24.72
+ZTF orbit, 90090: S 30.992 at 0.00 east, 0.10 north, magnitude 22.01
+catalogued orbit, 90090: S 1.412 at 10.03 east, 5.02 north, magnitude 25.44
+ZTF orbit, 90092: S 22.942 at 0.00 east, 0.10 north, magnitude 22.07
+catalogued orbit, 90092: S 1.073 at 10.83 east, 6.32 north, magnitude 25.46
+ZTF orbit, 90094: S 36.571 at 0.00 east, 0.00 north, magnitude 22.01
+catalogued orbit, 90094: S 1.814 at 10.73 east, 5.52 north, magnitude 25.35
+ZTF orbit, 90096: S 25.727 at 0.00 east, 0.00 north, magnitude 22.00
+catalogued orbit, 90096: S 1.474 at 11.13 east, 4.22 north, magnitude 25.16
+ZTF orbit, 90298: S 15.014 at 0.00 east, 0.10 north, magnitude 22.10
+catalogued orbit, 90298: S 1.355 at 10.83 east, 4.22 north, magnitude 25.42
+ZTF orbit, 90300: S 9.482 at 0.30 east, 0.40 north, magnitude 22.78
+catalogued orbit, 90300: S 1.972 at 12.33 east, 5.12 north, magnitude 24.73
+ZTF orbit, 90320: S 3.477 at -0.70 east, 0.60 north, magnitude 24.03
+catalogued orbit, 90320: S 2.015 at 11.43 east, 6.12 north, magnitude 24.69
+ZTF orbit, 90322: S 3.797 at 0.20 east, 0.20 north, magnitude 20.70
+catalogued orbit, 90322: S 1.408 at 11.23 east, 5.72 north, magnitude 25.44
+ZTF orbit, 90324: S 5.276 at -0.60 east, 0.30 north, magnitude 23.68
+catalogued orbit, 90324: S 1.840 at 10.93 east, 3.82 north, magnitude 25.09
+ZTF orbit, 90326: S 3.857 at -0.60 east, 0.30 north, magnitude 23.70
+catalogued orbit, 90326: S 1.323 at 10.53 east, 5.82 north, magnitude 25.09
+ZTF orbit, 90328: S 17.539 at -0.20 east, 0.10 north, magnitude 22.27
+catalogued orbit, 90328: S 1.783 at 9.53 east, 5.12 north, magnitude 25.00
+ZTF orbit, 90330: S 11.883 at -0.10 east, 0.30 north, magnitude 22.58
+catalogued orbit, 90330: S 1.158 at 11.63 east, 6.22 north, magnitude 25.38
+fitted one by one: 21 exposures, farthest 0.096 arcsec from the ZTF orbit
+  Y 1006: median +0.071 east, +0.030 north, magnitude 22.18, 0.00 to 0.00 of its light under a source of the other group
+  Y 1007: median +0.070 east, +0.035 north, magnitude 22.01, 0.00 to 0.00 of its light under a source of the other group
+  z early: median -0.025 east, +0.025 north, magnitude 21.88, 0.00 to 0.00 of its light under a source of the other group
+  z late: median -0.013 east, +0.014 north, magnitude 22.00, 0.30 to 0.93 of its light under a source of the other group

@@ -10,7 +10,7 @@ Measured once on 2027-01-01 unless a row says otherwise, from one host and witho
 | ZTF single, difference and reference images | IRSA `ibe/search` for the list, `ibe/data` for the file | yes, public data | a file of 5.8 kB in 0.25 s; a list query took 90 s to over 170 s, and the table service did not answer in 170 s, so a list query is asked again |
 | ZTF in the cloud | bucket `ipac-irsa-ztf` | yes | enhanced products; the single images asked for are not there (404) |
 | Subaru HSC raw frames | SMOKA | account | registrations of the holiday are handled after 2027-01-03; CADC lists the exposures and holds none of the files; the VO registry names no HSC image service |
-| Subaru HSC processed | HSC Legacy Archive | account of its own | by its own pages, release HSCLA2020 of April 2026 holds programs of 2014 to 2020, single calibrated CCD images (`CORR`) among them, from observations under good conditions; which exposures it holds shows after a login |
+| Subaru HSC processed | HSC Legacy Archive | account of its own | by its own pages, release HSCLA2020 of April 2026 holds programs of 2014 to 2020, single calibrated CCD images (`CORR`) among them, from observations under good conditions; its search form takes a place and a time range and answers with a list of files. 21 CCD images, 1.2 GB, in 137 s one after another on a signed-in session; a byte range gives a header alone, so the CCD of a place is found before its image is fetched |
 | INT Wide Field Camera | the archive's request form | form with an address | mails a link |
 
 ## Tools

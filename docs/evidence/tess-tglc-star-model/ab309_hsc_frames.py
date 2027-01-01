@@ -1,6 +1,7 @@
 """(2015 AB309) in calibrated single exposures of Subaru's Hyper Suprime-Cam of 2016, in the frame that moves with it.
 
   ab309_hsc_frames.py score WORK [--open]   control boxes and planted bodies and, with --open, the two home boxes
+  ab309_hsc_frames.py centers WORK         the fitted place and brightness in each exposure, read after the home boxes
   ab309_hsc_frames.py report [--check]      the text of the retained tables
 
 WORK holds the CORR files of plan.tsv (HSC Legacy Archive, release HSCLA2020, an account of its own) and vectors/, the
@@ -23,6 +24,7 @@ from astropy.io import fits
 from astropy.time import Time
 from astropy.wcs import WCS
 from scipy.ndimage import binary_dilation, map_coordinates
+from scipy.optimize import least_squares
 from scipy.signal import fftconvolve
 
 HERE = Path(__file__).resolve().parent
@@ -265,6 +267,64 @@ def score_stage(work: Path, unblind: bool) -> None:
     print(report_text())
 
 
+def center_of(task: tuple[Path, Row, np.ndarray, list[Any]]) -> dict[str, Any]:
+    """One exposure by itself, no source taken out: a round star and a flat sky fitted within 1.2 arcsec of the place,
+    and the share of the star's light at pixels where the other group shows a source."""
+    path, row, sky, others = task
+    flux, variance, wcs, (x0, y0) = cut(path, sky)
+    width = float(row["seeing"]) / SCALE
+    x, y = (float(v) for v in wcs.all_world2pix(sky[0], sky[1], 0))
+    i, j = round(y - y0), round(x - x0)
+    gy, gx = np.mgrid[i - 7 : i + 8, j - 7 : j + 8]
+    stamp, error = flux[i - 7 : i + 8, j - 7 : j + 8], np.sqrt(variance[i - 7 : i + 8, j - 7 : j + 8])
+    good = np.isfinite(stamp) & np.isfinite(error)
+
+    def rest(p: np.ndarray) -> np.ndarray:
+        shape = np.exp(-4 * math.log(2) * ((gx + x0 - p[1]) ** 2 + (gy + y0 - p[2]) ** 2) / p[3] ** 2)
+        return np.asarray(((p[0] * shape + p[4] - stamp) / error)[good])
+
+    best = least_squares(rest, [np.nanmax(stamp), x, y, width, 0.0], x_scale=[1, 1, 1, 1, 0.1])
+    spread = np.sqrt(np.diag(np.linalg.inv(best.jac.T @ best.jac)))
+    place = np.array([float(v) for v in wcs.all_pix2world(best.x[1], best.x[2], 0)])
+    east, north = offsets_of(place, sky)
+    total = best.x[0] * math.pi * best.x[3] ** 2 / (4 * math.log(2))
+    ra, dec = wcs.all_pix2world(gx + x0, gy + y0, 0)
+    seen = np.zeros(gx.shape)
+    for still, its, (cx, cy) in others:
+        u, v = its.all_world2pix(ra, dec, 0)
+        seen += np.nan_to_num(map_coordinates(still, [v - cy, u - cx], order=0, cval=np.nan))
+    light = np.exp(-4 * math.log(2) * ((gx + x0 - x) ** 2 + (gy + y0 - y) ** 2) / width**2)
+    return {
+        "exposure": row["exposure"],
+        "group": row["group"],
+        "mjd_mid": row["mjd_mid"],
+        "ra": f"{place[0]:.7f}",
+        "dec": f"{place[1]:.7f}",
+        "east": f"{east:.3f}",
+        "north": f"{north:.3f}",
+        "error": f"{math.hypot(spread[1], spread[2]) / math.sqrt(2) * SCALE:.3f}",
+        "magnitude": f"{23.9 - 2.5 * math.log10(total):.3f}" if total > 0 else "-",
+        "width": f"{abs(best.x[3]) * SCALE:.3f}",
+        "seeing": row["seeing"],
+        "under_a_source": f"{float((light * (seen >= 2)).sum() / light.sum()):.3f}",
+    }
+
+
+def centers_stage(work: Path) -> None:
+    states, _ = warps.family()
+    plan = warps.read_rows(OUT / "plan.tsv")
+    sky = places(work, states[:1], np.array([float(r["mjd_mid"]) for r in plan]))[0]
+    files = [work / r["file"] for r in plan]
+    tasks = [(f, r, s) for f, r, s in zip(files, plan, sky, strict=True)]
+    still = parallel.ordered_map(still_sources, tasks, min_items=2)
+    rest = [
+        [still[k] for k, o in enumerate(plan) if o["group"][0] == r["group"][0] and o["group"] != r["group"]]
+        for r in plan
+    ]
+    rows = parallel.ordered_map(center_of, [(*t, o) for t, o in zip(tasks, rest, strict=True)], min_items=2)
+    warps.write_rows(OUT / "centers.tsv", rows)
+
+
 def report_text() -> str:
     plan = warps.read_rows(OUT / "plan.tsv")
     controls, bodies = warps.read_rows(OUT / "controls.tsv"), warps.read_rows(OUT / "bodies.tsv")
@@ -281,6 +341,16 @@ def report_text() -> str:
         lines.append("{track}, {set}: S {S} at {east} east, {north} north, magnitude {magnitude}".format(**r))
     if not home:
         lines.append("home boxes withheld")
+    if (OUT / "centers.tsv").exists():
+        rows = warps.read_rows(OUT / "centers.tsv")
+        far = [math.hypot(float(r["east"]), float(r["north"])) for r in rows]
+        lines.append(f"fitted one by one: {len(rows)} exposures, farthest {max(far):.3f} arcsec from the ZTF orbit")
+        for g in GROUPS:
+            some = [r for r in rows if r["group"] == g]
+            east, north, light = (np.median([float(r[k]) for r in some]) for k in ("east", "north", "magnitude"))
+            share = [float(r["under_a_source"]) for r in some]
+            lines.append(f"  {g}: median {east:+.3f} east, {north:+.3f} north, magnitude {light:.2f}, ")
+            lines[-1] += f"{min(share):.2f} to {max(share):.2f} of its light under a source of the other group"
     return "\n".join(lines) + "\n"
 
 
@@ -290,10 +360,14 @@ def main(argv: list[str]) -> int:
     score = sub.add_parser("score")
     score.add_argument("work", type=Path)
     score.add_argument("--open", action="store_true")
+    sub.add_parser("centers").add_argument("work", type=Path)
     sub.add_parser("report").add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     if args.stage == "score":
         score_stage(args.work, args.open)
+        return 0
+    if args.stage == "centers":
+        centers_stage(args.work)
         return 0
     text, place = report_text(), OUT / "report.txt"
     if args.check:
