@@ -46,6 +46,16 @@ import qi_platform
 import qi_submit_lease
 
 
+def hardware_flag(body: Any, backend_type_id: int) -> bool:
+    """A backend classification is usable only for the exact requested type and a Boolean flag."""
+    if not isinstance(body, dict) or type(body.get("id")) is not int or body["id"] != backend_type_id:
+        raise qi_platform.PlatformError("service returned no identity for the requested backend type; refuse the write")
+    flag = body.get("is_hardware")
+    if not isinstance(flag, bool):
+        raise qi_platform.PlatformError("backend type has no Boolean is_hardware flag; refuse the write")
+    return flag
+
+
 class GuardedSession:
     """The client's HTTP session with the lease's deadline checked at each dispatch of a write.
 
@@ -63,6 +73,8 @@ class GuardedSession:
 
     def request(self, method: str, url: str, **kwargs: Any) -> Any:
         owner = self._owner
+        if method != "GET" and qi_submit_lease.invalid_backend():
+            raise qi_platform.RequestNotDispatched("the backend classification was invalidated; the write was not sent")
         if method != "GET" and qi_submit_lease.expired():
             if owner.dispatched:
                 raise qi_platform.RequestRejectedBeforeRetry(method, owner.path, owner.status)
@@ -91,16 +103,33 @@ class LeasedClient(qi_platform.Client):
 
     def request(self, method: str, path: str, *, execution_deadline: float | None = None, **kwargs: Any) -> Any:
         self.dispatched, self.path, self.status = 0, path, 0
+        creates_batch = method == "POST" and path == "/batch_jobs"
+        if creates_batch and qi_submit_lease.batch_started():
+            raise qi_platform.RequestNotDispatched("the account's submit lease permits one batch creation")
         body = super().request(method, path, execution_deadline=execution_deadline, **kwargs)
-        if method == "POST" and path == "/batch_jobs" and isinstance(body, dict) and "id" in body:
-            created = body["id"]
+        expected = qi_submit_lease.bound_backend()
+        if expected is not None and method == "GET" and path == f"/backend_types/{expected[0]}":
+            try:
+                if hardware_flag(body, expected[0]) is not expected[1]:
+                    raise qi_platform.PlatformError(
+                        "backend hardware flag changed during the submission; refuse the write"
+                    )
+            except qi_platform.PlatformError:
+                qi_submit_lease.invalidate_backend()
+                raise
+        if creates_batch and qi_submit_lease.batch_started():
+            created = body.get("id") if isinstance(body, dict) else None
+            if type(created) is not int or created <= 0:
+                raise qi_platform.PlatformError(
+                    "the service answered batch creation without a positive integer batch job id"
+                )
             qi_submit_lease.created(lambda: self.batch_status(created))
         return body
 
     def batch_status(self, batch_id: int) -> str:
         """The status of exactly this batch job, read as qi_platform.reconcile reads it: the list with an id filter."""
         rows = self.pages("/batch_jobs", id=batch_id)
-        if len(rows) != 1 or rows[0]["id"] != batch_id:
+        if len(rows) != 1 or type(rows[0]["id"]) is not int or rows[0]["id"] != batch_id:
             raise qi_platform.PlatformError("the service did not resolve exactly the created batch job")
         return str(rows[0]["status"])
 
@@ -126,7 +155,9 @@ def leased_submission(backend_type_id: int, execution_deadline: float | None = N
         # token_lock blocks until the holder releases; the wait may outlast the deadline, so the check follows it.
         qi_platform._check_execution_deadline(execution_deadline)
         backend = qi_platform.Client().get(f"/backend_types/{backend_type_id}", execution_deadline=execution_deadline)
-        if backend["is_hardware"]:
+        hardware = hardware_flag(backend, backend_type_id)
+        qi_submit_lease.bind_backend(backend_type_id, hardware)
+        if hardware:
             qi_platform._check_execution_deadline(execution_deadline)
             qi_submit_lease.take()
         yield

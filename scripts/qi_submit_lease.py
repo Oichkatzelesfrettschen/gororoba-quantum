@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import math
 import os
 import re
 import shlex
@@ -55,6 +54,8 @@ COMMAND_TIMEOUT_SECONDS = 90
 # The last write of a submission starts this long before the grantor frees the lease: a request's 60 s timeout, the
 # token refresh and the one resend that qi_platform.Client.request makes after an expired-token answer.
 MARGIN_SECONDS = 150
+# The supported broker client rejects grants longer than one hour.
+LEASE_SECONDS_CEILING = 3600
 HOLDER = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
 NONCE = re.compile(r"[0-9a-f]{32}")
 # The batch job statuses that an admission read of another device counts (qi_platform.ENQUEUED_BATCH_STATUSES).
@@ -67,6 +68,8 @@ class Session:
     def __init__(self) -> None:
         self.thread = threading.get_ident()
         self.nonce: str | None = None
+        self.backend: tuple[int, bool] | None = None
+        self.backend_invalid = False
         self.deadline = 0.0
         self.batch_requested = False
         self.batch_status: Callable[[], str] | None = None
@@ -133,10 +136,12 @@ def take() -> None:
         raise SystemExit("no submit lease: the lease command's answer lacks a nonce")
     if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
         seconds = 0.0
-    if not math.isfinite(seconds) or not seconds > MARGIN_SECONDS:
-        # The grant stands on the broker; hand it back, since no write of this session can fit in it.
+    if not MARGIN_SECONDS < seconds <= LEASE_SECONDS_CEILING:
+        # The nonce is usable but its duration is not. Hand the grant back before any write.
         _release(nonce)
-        raise SystemExit(f"no submit lease: the answer's lease_seconds is not above {MARGIN_SECONDS}")
+        raise SystemExit(
+            f"no submit lease: the answer's lease_seconds is not in ({MARGIN_SECONDS}, {LEASE_SECONDS_CEILING}]"
+        )
     session.nonce, session.deadline = nonce, started + seconds - MARGIN_SECONDS
 
 
@@ -144,6 +149,39 @@ def expired() -> bool:
     """Whether this thread's session holds a lease whose deadline has passed; a write is then refused unsent."""
     session = _mine()
     return session is not None and session.nonce is not None and clock() >= session.deadline
+
+
+def bind_backend(backend_type_id: int, is_hardware: bool) -> None:
+    """Bind the exact backend classification from the admission read to this thread's session."""
+    session = _mine()
+    if session is None or session.backend is not None:
+        raise RuntimeError("backend classification requires one open, unbound submit-lease session")
+    session.backend = (backend_type_id, is_hardware)
+
+
+def bound_backend() -> tuple[int, bool] | None:
+    """Backend classification of this thread's open session, if the admission read has been bound."""
+    session = _mine()
+    return None if session is None else session.backend
+
+
+def invalidate_backend() -> None:
+    """Latch a failed reread: even a caller that catches its exception may not write again."""
+    session = _mine()
+    if session is not None:
+        session.backend_invalid = True
+
+
+def invalid_backend() -> bool:
+    """Whether this thread's admission classification was contradicted during the submission."""
+    session = _mine()
+    return session is not None and session.backend_invalid
+
+
+def batch_started() -> bool:
+    """Whether this session has already dispatched a logical batch creation request."""
+    session = _mine()
+    return session is not None and session.nonce is not None and session.batch_requested
 
 
 def batch_requested() -> None:

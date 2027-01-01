@@ -651,3 +651,190 @@ def test_the_interleaved_series_submits_through_the_lease_and_collects_outside_i
     _, log = interleaved(monkeypatch, tmp_path, type_id)
     same(logged(log, "call"), [["qi_platform_leased.py", "submit"], ["qi_platform.py", "collect"]])
     same(words(broker), taken)
+
+
+@pytest.mark.parametrize("seconds", [10**400, float("inf"), float("nan"), 3601, 1e100])
+def test_unusable_grant_releases_the_known_nonce(monkeypatch: pytest.MonkeyPatch, seconds: Any) -> None:
+    asked: list[tuple[str, ...]] = []
+
+    def answer(*words: str) -> dict[str, Any]:
+        asked.append(words)
+        return {"nonce": NONCE, "lease_seconds": seconds}
+
+    monkeypatch.setattr(qi_submit_lease, "ask", answer)
+    with pytest.raises(SystemExit, match="no submit lease"), qi_submit_lease.session():
+        qi_submit_lease.take()
+    same([words[0] for words in asked], ["take", "release"])
+    same(asked[1], ("release", NONCE))
+
+
+def test_a_second_logical_batch_request_cannot_use_the_same_lease(broker: Path) -> None:
+    http = Http()
+    with qi_submit_lease.session():
+        qi_submit_lease.take()
+        made = client(http)
+        same(made.post("/batch_jobs", {"backend_type_id": 7}), {"id": 31})
+        with pytest.raises(qi_platform.RequestNotDispatched, match="one batch"):
+            made.post("/batch_jobs", {"backend_type_id": 7})
+    same(writes(http), [("POST", "/batch_jobs")])
+    same(words(broker), TAKE_RELEASE)
+
+
+def test_lost_batch_answer_cannot_be_retried_as_another_logical_request(broker: Path) -> None:
+    http = Http("lost-answer")
+    with qi_submit_lease.session():
+        qi_submit_lease.take()
+        made = client(http)
+        with pytest.raises(ConnectionError):
+            made.post("/batch_jobs", {"backend_type_id": 7})
+        http.batch_status = "queued"
+        with pytest.raises(qi_platform.RequestNotDispatched, match="one batch"):
+            made.post("/batch_jobs", {"backend_type_id": 7})
+    same(writes(http), [("POST", "/batch_jobs")])
+    same(words(broker), ["take fixture-host"])
+
+
+class FirstBatchUnauthorized(Http):
+    """Only the first transport attempt receives an expired-token response."""
+
+    def request(self, method: str, url: str, **options: Any) -> Response:
+        if not self.sent and method == "POST" and url.endswith("/batch_jobs"):
+            self.sent.append((method, "/batch_jobs"))
+            return Response({}, 401)
+        return super().request(method, url, **options)
+
+
+def test_authenticated_resend_of_the_same_logical_batch_is_preserved(broker: Path) -> None:
+    http = FirstBatchUnauthorized()
+    with qi_submit_lease.session():
+        qi_submit_lease.take()
+        same(client(http).post("/batch_jobs", {"backend_type_id": 7}), {"id": 31})
+    same(writes(http), [("POST", "/batch_jobs"), ("POST", "/batch_jobs")])
+    same(words(broker), TAKE_RELEASE)
+
+
+class MalformedBatch(Http):
+    def __init__(self, reported_id: Any) -> None:
+        super().__init__()
+        self.reported_id = reported_id
+
+    def request(self, method: str, url: str, **options: Any) -> Response:
+        self.sent.append((method, url.removeprefix(qi_platform.HOST)))
+        if method == "POST":
+            return Response({"id": self.reported_id})
+        return Response({"items": [{"id": self.reported_id, "status": "queued"}], "pages": 1})
+
+
+@pytest.mark.parametrize("reported_id", [True, 0, -1, "31", None])
+def test_malformed_created_id_keeps_lease_without_claiming_a_visible_batch(broker: Path, reported_id: Any) -> None:
+    http = MalformedBatch(reported_id)
+    with qi_submit_lease.session():
+        qi_submit_lease.take()
+        with pytest.raises(qi_platform.PlatformError, match="batch job id"):
+            client(http).post("/batch_jobs", {"backend_type_id": 7})
+    same(http.sent, [("POST", "/batch_jobs")])
+    same(words(broker), ["take fixture-host"])
+
+
+def test_fresh_read_with_boolean_id_does_not_identify_batch_one(broker: Path) -> None:
+    class WrongIdentity(Http):
+        def request(self, method: str, url: str, **options: Any) -> Response:
+            self.sent.append((method, url.removeprefix(qi_platform.HOST)))
+            if method == "POST":
+                return Response({"id": 1})
+            return Response({"items": [{"id": True, "status": "queued"}], "pages": 1})
+
+    http = WrongIdentity()
+    with qi_submit_lease.session():
+        qi_submit_lease.take()
+        same(client(http).post("/batch_jobs", {"backend_type_id": 7}), {"id": 1})
+    same(words(broker), ["take fixture-host"])
+
+
+@pytest.mark.parametrize("flag", [None, 0, "", [], "false"])
+def test_malformed_backend_hardware_flag_refuses_before_any_write(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, flag: Any
+) -> None:
+    class WrongHardwareFlag(Http):
+        def request(self, method: str, url: str, **options: Any) -> Response:
+            answer = super().request(method, url, **options)
+            if url.endswith("/backend_types/7"):
+                answer.payload["is_hardware"] = flag
+            return answer
+
+    http = WrongHardwareFlag()
+    route(monkeypatch, http, lambda *_args, **_kwargs: qi_platform.Client().post("/batch_jobs", {}))
+    with pytest.raises(qi_platform.PlatformError, match="is_hardware"):
+        qi_platform_leased.submit(tmp_path, 7, "fixture approval")
+    same(writes(http), [])
+    same(words(broker), [])
+
+
+@pytest.mark.parametrize("reported_id", [1, "7", None])
+def test_backend_lease_classification_must_name_the_requested_type(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, reported_id: Any
+) -> None:
+    class WrongBackendId(Http):
+        def request(self, method: str, url: str, **options: Any) -> Response:
+            answer = super().request(method, url, **options)
+            if url.endswith("/backend_types/7"):
+                answer.payload.update(id=reported_id, is_hardware=False)
+            return answer
+
+    http = WrongBackendId()
+    route(monkeypatch, http, lambda *_args, **_kwargs: qi_platform.Client().post("/batch_jobs", {}))
+    with pytest.raises(qi_platform.PlatformError, match="requested backend type"):
+        qi_platform_leased.submit(tmp_path, 7, "fixture approval")
+    same(writes(http), [])
+    same(words(broker), [])
+
+
+@pytest.mark.parametrize(("first_flag", "second_flag"), [(False, True), (True, False)])
+def test_repeated_backend_classification_cannot_change_inside_a_submission(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, first_flag: bool, second_flag: bool
+) -> None:
+    class FlippingType(Http):
+        def __init__(self) -> None:
+            super().__init__()
+            self.flags = iter((first_flag, second_flag))
+
+        def request(self, method: str, url: str, **options: Any) -> Response:
+            answer = super().request(method, url, **options)
+            if url.endswith("/backend_types/7"):
+                answer.payload["is_hardware"] = next(self.flags)
+            return answer
+
+    http = FlippingType()
+
+    def inner(*_args: Any, **_kwargs: Any) -> Any:
+        made = qi_platform.Client()
+        made.get("/backend_types/7")
+        return made.post("/batch_jobs", {"backend_type_id": 7})
+
+    route(monkeypatch, http, inner)
+    with pytest.raises(qi_platform.PlatformError, match="hardware flag changed"):
+        qi_platform_leased.submit(tmp_path, 7, "fixture approval")
+    same(writes(http), [])
+    same(words(broker), TAKE_RELEASE if first_flag else [])
+
+
+def test_classification_failure_latches_the_refusal_even_when_caught(
+    broker: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class WrongLaterId(Http):
+        def request(self, method: str, url: str, **options: Any) -> Response:
+            answer = super().request(method, url, **options)
+            if url.endswith("/backend_types/7") and len(self.sent) > 1:
+                answer.payload["id"] = 1
+            return answer
+
+    http = WrongLaterId()
+    route(monkeypatch, http, lambda *_, **__: None)
+    with qi_platform_leased.leased_submission(7):
+        made = qi_platform.Client()
+        with pytest.raises(qi_platform.PlatformError, match="requested backend type"):
+            made.get("/backend_types/7")
+        with pytest.raises(qi_platform.RequestNotDispatched, match="backend classification"):
+            made.post("/batch_jobs", {"backend_type_id": 7})
+    same(writes(http), [])
+    same(words(broker), TAKE_RELEASE)
