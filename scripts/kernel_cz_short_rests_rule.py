@@ -63,7 +63,16 @@ import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 Array = growth.Array
-INDEX, TOLERANCE, LEAST_KEPT = growth.INDEX, growth.TOLERANCE, growth.LEAST_KEPT
+TOLERANCE, LEAST_KEPT = growth.TOLERANCE, growth.LEAST_KEPT
+Counts = dict[str, list[int]]  # of each circuit: center and target read 0 0, 1 0, 0 1 and 1 1, the target second
+OUTCOMES = np.arange(2**family.WIRES)
+FOUR = np.equal.outer(2 * (OUTCOMES >> family.TARGET & 1) + (OUTCOMES & 1), np.arange(4)).astype(np.int64)
+NAMES = [f"{family.READ}-{bit}-c0" for bit in (0, 1)]
+SENT = [f"{family.READ}-{bit}-c{n}" for bit in (0, 1) for n in family.PASSES]
+for _kind, _bit, _repeats, _rest, _axes in family.rows():
+    for _axis in _axes:
+        NAMES.append(family.name_of(_kind, _bit, _repeats, _rest, _axis))
+        SENT += [family.sent_as(NAMES[-1], n) for n in family.PASSES]
 LEAST_LENGTH = 0.5  # the last job read 0.88 and more at 151
 ASSIGNED, STRAYED, PAIRS = before.ASSIGNED, before.STRAYED, before.PAIRS
 TIPPED, TWISTED = before.TIPPED, before.TWISTED
@@ -78,32 +87,57 @@ SIM_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#985"
 TRIALS = 200
 
 
-def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> dict[str, Array]:
-    """Counts by the name of a circuit, summed over the named passes, each with its own readout. The tables of growth
-    count six wires; the two that are not here stand in 0."""
-    out = {f"{family.READ}-{bit}-c0": sum(sent[f"{family.READ}-{bit}-c{n}"] for n in passes) for bit in (0, 1)}
-    for kind, bit, repeats, rest, axes in family.rows():
-        for axis in axes:
-            name = family.name_of(kind, bit, repeats, rest, axis)
-            out[name] = sum(sent[family.sent_as(name, n)] for n in passes)
-    laws = {name: np.asarray(law) for name, law in out.items()}
-    return {name: np.pad(law, (0, len(INDEX) - len(law))) for name, law in laws.items()}
+def fours(sent: dict[str, Array]) -> Array:
+    """Counts by circuit, pass and reading of the center and the target."""
+    table = np.stack([np.asarray(sent[name]) for name in SENT]) @ FOUR
+    return np.asarray(table.reshape(len(NAMES), len(family.PASSES), 4))
 
 
-def least_kept(counts: dict[str, Array]) -> float:
+def pooled(table: Array, passes: tuple[int, ...] = family.PASSES) -> Counts:
+    """Counts by the name of a circuit, summed over the named passes, each with its own readout."""
+    return dict(zip(NAMES, table[:, list(passes)].sum(axis=1).tolist(), strict=True))
+
+
+def right_of(counts: Counts, wire: int) -> growth.Point:
+    """Share of right readings of the center or the target, prepared in 0 and in 1."""
+    zero, one = (counts[f"{family.READ}-{bit}-c0"] for bit in (0, 1))
+    step = 1 if wire == family.TARGET else 2
+    return (zero[0] + zero[step]) / sum(zero), (one[3] + one[3 - step]) / sum(one)
+
+
+def mean(counts: Counts, kind: str, bit: int, repeats: int, rest: int, axis: str) -> growth.Point:
+    """growth.mean on four counts: numpy spends more on starting a call than on sixteen numbers."""
+    zero, one = right_of(counts, 0)
+    scale = max(zero + one - 1, 1e-9)
+    up, down = counts[family.name_of(kind, bit, repeats, rest, axis)][2 * bit : 2 * bit + 2]
+    kept = max(float(up + down), 1.0)
+    raw = (up - down) / kept
+    return (raw - (zero - one)) / scale, math.sqrt(max(1 - raw**2, 1 / kept) / kept) / scale
+
+
+def plane(counts: Counts, kind: str, bit: int, repeats: int, rest: int = 0) -> tuple[complex, float]:
+    """growth.plane on four counts."""
+    x, y = (mean(counts, kind, bit, repeats, rest, axis)[0] for axis in "xy")
+    point = (-1 if bit and repeats % 2 else 1) * complex(x, y)
+    both = (counts[family.name_of(kind, bit, repeats, rest, axis)][2 * bit : 2 * bit + 2] for axis in "xy")
+    kept = max(min(float(sum(pair)) for pair in both), 1.0)
+    return point, 1 / (max(abs(point), 1e-9) * math.sqrt(0.9 * kept))
+
+
+def least_kept(counts: Counts) -> float:
     """Least share of shots whose neighbor reads as prepared, over all circuits."""
     laws = [
         (bit, counts[family.name_of(kind, bit, repeats, rest, axis)])
         for kind, bit, repeats, rest, axes in family.rows()
         for axis in axes
     ]
-    return min(float(law[INDEX >> family.TARGET & 1 == bit].sum() / max(law.sum(), 1)) for bit, law in laws)
+    return min(sum(law[2 * bit : 2 * bit + 2]) / max(sum(law), 1) for bit, law in laws)
 
 
-def turns_of(counts: dict[str, Array], bit: int) -> dict[str, dict[int, growth.Point]] | None:
+def turns_of(counts: Counts, bit: int) -> dict[str, dict[int, growth.Point]] | None:
     """T and its error by kind and rest, or None where a mean has no length."""
     points = {
-        (kind, rest): growth.plane(counts, kind, bit, repeats, rest)
+        (kind, rest): plane(counts, kind, bit, repeats, rest)
         for kind, b, repeats, rest, _ in family.rows()
         if b == bit and (kind == "start" or kind.removeprefix(family.STILL) in family.RESTS)
     }
@@ -132,7 +166,7 @@ def turns_of(counts: dict[str, Array], bit: int) -> dict[str, dict[int, growth.P
     return out
 
 
-def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
+def state(counts: Counts, bit: int) -> dict[str, Any] | None:
     """The readings of a site with its neighbor in bit."""
     turns = turns_of(counts, bit)
     if turns is None:
@@ -156,7 +190,7 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
         "chi2": float((((values - fit(rests)) / errors) ** 2).sum()),
         "front": next(r for r, g in short.items() if g <= SHARE * min(short.values())),
         "along_z": {
-            f"{kind} {rest}": growth.mean(counts, kind, bit, repeats, rest, "z")[0]
+            f"{kind} {rest}": mean(counts, kind, bit, repeats, rest, "z")[0]
             for kind, b, repeats, rest, axes in family.rows()
             if b == bit and "z" in axes
         },
@@ -173,10 +207,14 @@ def watched(found: dict[str, Any]) -> dict[str, float]:
 
 
 def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
-    counts = pooled(sent)
-    zero, planted = (growth.plane(counts, kind, 0, 0)[0] for kind in ("start", "planted"))
-    halves = [[pooled(sent, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
-    right = [[growth.right_of(pooled(sent, (n,)), wire) for wire in (0, family.TARGET)] for n in family.PASSES]
+    return read_site(fours(sent), layout)
+
+
+def read_site(table: Array, layout: list[int]) -> dict[str, Any]:
+    counts = pooled(table)
+    zero, planted = (plane(counts, kind, 0, 0)[0] for kind in ("start", "planted"))
+    halves = [[pooled(table, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
+    right = [[right_of(pooled(table, (n,)), wire) for wire in (0, family.TARGET)] for n in family.PASSES]
     states: dict[str, Any] = {}
     for bit in (0, 1):
         states[str(bit)] = found = state(counts, bit)
@@ -201,7 +239,7 @@ def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
         "planted_off": growth.angle(planted, zero) - family.PLANTED
         if min(abs(planted), abs(zero)) >= LEAST_LENGTH
         else math.pi,
-        "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
+        "least_assignment": min(min(right_of(counts, wire)) for wire in (0, family.TARGET)),
         "assignment_moved": float(np.max(np.ptp(right, axis=0))),
         "least_kept": least_kept(counts),
         "dip": sum(s["other_dip"] for s in read) / back if back else None,
@@ -438,9 +476,13 @@ def numbers(found: dict[str, Any]) -> dict[str, float]:
 def trials(item: tuple[Fault, int, int]) -> list[tuple[str, dict[str, float]]]:
     fault, seed, count = item
     draws, laws = np.random.default_rng(seed), laws_of(fault)
+    # One call draws the same numbers as one call for each circuit and job.
+    drawn = draws.multinomial(family.SHOTS, np.stack(list(laws.values())), size=(count, len(laws))) @ FOUR
+    places = {name: n for n, name in enumerate(laws)}
+    tables = drawn[:, [places[name] for name in SENT]].reshape(count, len(NAMES), len(family.PASSES), 4)
     out = []
-    for _ in range(count):
-        found = site({name: draws.multinomial(family.SHOTS, law) for name, law in laws.items()}, LAYOUT)
+    for table in tables:
+        found = read_site(table, LAYOUT)
         out.append((verdict(found), numbers(found)))
     return out
 
