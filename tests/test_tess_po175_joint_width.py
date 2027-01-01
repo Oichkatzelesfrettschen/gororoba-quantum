@@ -112,6 +112,16 @@ class GuardTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "verdict comes first"):
                 jw.stars_cmd(Path(name))
 
+    def test_a_star_core_is_flagged_by_size_and_error(self) -> None:
+        body = bw.Body("a", 1.0, None, 0.70, 0.8)
+        near = [{"core": c, "share": 0.8} for c in (0.75, 0.76, 0.74, 0.75, 0.75, 0.76)]
+        self.assertTrue(jw.star_record(near, body)["flagged"])
+        self.assertFalse(jw.star_record([{**s, "core": s["core"] - 0.03} for s in near], body)["flagged"])
+        wide = [{**s, "core": c} for s, c in zip(near, (0.5, 1.0, 0.6, 0.9, 0.75, 0.75), strict=True)]
+        self.assertFalse(jw.star_record(wide, body)["flagged"])
+        self.assertIsNone(jw.star_record(near[:4], body)["flagged"])
+        self.assertIsNone(jw.star_record([], body)["flagged"])
+
     def test_the_sector_is_marked_before_its_pixels_and_read_once(self) -> None:
         jw.bodies()
         with tempfile.TemporaryDirectory() as name, mock.patch.object(jw, "OUT", Path(name)):

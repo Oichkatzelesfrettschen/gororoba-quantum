@@ -37,7 +37,7 @@ The claims on places (no stack is compared with one that shares a place) and on 
 |---|---|---|
 | J-3 and J-5 keep ends of the first rehearsal | vibe, DeepSeek | Fixed in 94f06dde5, with the rehearsal row of each |
 | The shift of the two fainter bodies is not stated | vibe, DeepSeek | Fixed in 94f06dde5 |
-| mypy errors in two unchanged files | vibe, DeepSeek | Boundary: the lane of the repository is compared on main and on the head |
+| mypy errors in two unchanged files | vibe, DeepSeek | Refuted: the types lane finds none on main in the pinned environment; they come from other stubs |
 | The test of shared places repeats the formula it tests | vibe | Fixed in 94f06dde5: the places come from planted_stacks |
 | Labels in reserve.json and controls.json | vibe | Fixed in 94f06dde5 for reserve.json; the 30 places of controls.json are those of that run |
 | The factor 0.87 covers one body, and "lowered by" reads as a subtraction | vibe, Iceman | Fixed in 94f06dde5 |
@@ -60,4 +60,8 @@ It set two conditions on the read:
 
 ## Checks in place of the hosted ones
 
-GitHub starts no job on the account at present. The lanes `lint` and `types` of ci/pr_checks.sh run on a build host in the pinned environment. Both pass on main at 8fc39e17b. At 94f06dde5 `lint` passes and `types` finds one error, in the new test file; it is fixed in the commit that adds this page, and both lanes run again on that commit merged with main.
+GitHub starts no job on the account at present. The lanes `lint` and `types` of ci/pr_checks.sh run on a build host in the pinned environment. Both pass on main at 8fc39e17b. At 94f06dde5 `lint` passes and `types` finds one error, in the new test file; it is fixed in 4b908bc66. Both lanes pass on 4b908bc66 merged with main at 8fc39e17b. In that tree the tests of both width scripts give 30 passes and one failure by time alone: a test of the five bodies takes 15 s on a busy host, over the limit of the repository, and 11 s on main. Both `check` commands pass.
+
+None of the modules that the read or the judgment imports differs between the base of this branch and main at d193f71f1.
+
+On 4b908bc66 the Advisor confirmed the fixes against these dispositions and asked for three more, which the commit that adds this line holds: an error and a least number of stars for the flag on the star cores, the rule for a read that fails twice, and the rehearsal row of J-5.

@@ -69,8 +69,9 @@ TIMES = (2910.1, 2937.0)
 KINDS = (*bw.KINDS, (1.0, 0.3), (2.8, 0.0))
 SLIGHT, BRIGHT = 6, 7
 SCALES = (*bw.SCALES, BRIGHT)
-# A core near a body that is off by this much, px, moves the width by about 0.02 px and is named on the results page.
-CORE_APART = 0.04
+# A core near a body that is off by this much, px, moves the width by about 0.02 px.  The results page names it when it
+# is also off by two standard errors, from this many stars or more.
+CORE_APART, LEAST_STARS = 0.04, 5
 
 
 @lru_cache(maxsize=1)
@@ -337,6 +338,20 @@ def joined(whole: str, others: str) -> str:
     return "undecided" if {whole, others} == {"stands", "reverses"} else whole
 
 
+def star_record(found: list[dict[str, float]], body: bw.Body) -> dict[str, Any]:
+    """The median core and share of light of these stars beside those of the body's planted stars."""
+    record: dict[str, Any] = {"stars": len(found), "planted_core": body.core, "planted_share": body.share}
+    if not found:
+        return {**record, "flagged": None}
+    core = np.array([s["core"] for s in found])
+    record |= {"core": float(np.median(core)), "share": float(np.median([s["share"] for s in found]))}
+    if len(core) < LEAST_STARS:
+        return {**record, "flagged": None}
+    # The standard error of a median of normal values is 1.25 times that of their mean.
+    error = 1.25 * float(core.std(ddof=1)) / len(core) ** 0.5
+    return {**record, "core_error": error, "flagged": abs(record["core"] - body.core) >= max(CORE_APART, 2 * error)}
+
+
 def stars_cmd(directory: Path) -> None:
     """The stars in the boxes that read opened, fitted as those of sector 86.  Each box becomes a strip of its own."""
     import shutil
@@ -350,7 +365,7 @@ def stars_cmd(directory: Path) -> None:
     moves = {n: [(0, 0)] for n in BODIES}
     moves[BRIGHTEST[3:]] += moves_on(strip, (BRIGHTEST[3:],))[BRIGHTEST[3:]]
     data = np.load(directory / "cube.npy", mmap_mode="r")
-    record: dict[str, Any] = {"flagged_from_px": CORE_APART}
+    record: dict[str, Any] = {"flagged_from_px": CORE_APART, "least_stars": LEAST_STARS}
     for name, held in moves.items():
         found: dict[tuple[float, float], dict[str, float]] = {}
         for move in held:
@@ -363,10 +378,7 @@ def stars_cmd(directory: Path) -> None:
                 np.save(Path(part) / "cube.npy", data[:, low[1] : high[1], low[0] : high[0]])
                 with mock.patch.object(bw.hw, "gate_strip"):
                     found |= {(s["column"], s["row"]): s for s in bw.StarFits([])(("low", Path(part)))}
-        core, share = (float(np.median([s[k] for s in found.values()])) if found else None for k in ("core", "share"))
-        record[name] = {"stars": len(found), "core": core, "share": share}
-        record[name] |= {"planted_core": known[name].core, "planted_share": known[name].share}
-        record[name]["flagged"] = core is not None and abs(core - known[name].core) >= CORE_APART
+        record[name] = star_record(list(found.values()), known[name])
     ps.write_json(OUT / "stars-59.json", record)
     print((OUT / "stars-59.json").read_text())
 
