@@ -7,7 +7,7 @@ and the amplitude at a known period hold. **The first scan named 34 of 40 plante
 
 ## Period sets on 46 unread pulsars
 
-**All predictions that give a verdict hold, so by the rule set beforehand the method may name an unknown period of a sinusoid at the strength planted here.** Three conditions came out of the checks below: a name also needs a least statistic, the noise model needs red noise over the whole band, and a period over 1,000 days is only roughly right.
+**All predictions that give a verdict hold, so by the rule set beforehand the method may name an unknown period of a sinusoid at the strength planted here.** Checks made later show three limits: without a least statistic it also names 2 percent of pure noise, its noise model lacks red noise at the short periods, and a period over 1,000 days is only roughly right. A stricter form that mends the first two [names 87 percent of the random periods where 90 were asked](#the-stricter-form-under-a-prediction), so it does not replace the method; its names are more often right.
 The answer is every period whose statistic lies within a drop of the highest. A name is given only when all of them lie within one resolution element, 1/span in frequency, of the highest. A planted trial without a name counts as a failure.
 [Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random frequencies and 200 at 300 days; errors come from the spread between pulsars. Percent:
 
@@ -41,6 +41,7 @@ A reader asked what the scan does with no signal, over the long periods and with
 | expected | 0.5 | 2.3 |
 
 So 9 of the 11 high peaks are what the red noise of the chains allows once it is carried to 30 days; at the 30 frequencies alone it allows 6 of them. Two remain, at 53 and 43 days; neither is claimed as a signal. Carrying the power law past the 30 frequencies at which it was fitted is an assumption.
+For the 20 pulsars whose timing file holds red noise, its amplitude and the median of the chain differ by 0.006 in the logarithm in the median, so the units agree; single pulsars differ by up to 0.85, mostly with an opposite change of the slope.
 
 **It also explains most wrong names.** With 300 sinusoids a pulsar, spread evenly in the logarithm of the period:
 
@@ -52,13 +53,32 @@ So 9 of the 11 high peaks are what the red noise of the chains allows once it is
 | over 1,000 days | 90 | 0.6 | 93 | 0.2 | 63, 66 |
 | all | 90.6 | 1.2 +- 0.5 | 93.8 | 0.5 +- 0.2 | |
 
-J1730-2304, one of the two pulsars of P5, goes from 44 wrong names of 192 to 2 of 278. J0023+0923 keeps 26 of 232, and its peak stays. Both columns plant a statistic of 60 under their own model, so the amplitudes of the second are larger.
+J1730-2304, one of the two pulsars of P5, goes from 44 wrong names of 192 to 2 of 278. J0023+0923 keeps 26 of 232, and its peak stays. Both columns plant a statistic of 60 under their own model, so the amplitudes of the second are larger; its drop comes from 2,000 draws in place of 10,000.
 
 - **"Right" means one resolution element.** At 30 days that is 0.5 to 2.4 percent of the period, by the span; near the span it is a factor of two. Over 1,000 days a third of the trials miss the period by more than 10 percent or get no name.
 - **A name is not a detection.** With nothing planted the scan names a period in 2.2 percent of pure noise of the timing file's model, 5.4 in the worst pulsar. With a least statistic that 1 percent of the noise reaches (`least` in [timing.py](../../../gororoba_quantum/spectra/timing.py)) 0.6 percent get one, and the planted signals lose 2 names of 12,655.
   Under the noise of the timing file the published residuals of J1738+0333, J1918-0642 and J2043+1711 would get a name even so; under the noise carried to 30 days no pulsar does.
 - **Refused periods.** Where the timing model absorbs a sinusoid, as near one year, there is no statistic. Such a period is never in the set, so a name does not exclude it.
 - **Bounds.** One strength, a statistic of 60, which is well over the least statistic of 17 to 22; sinusoids alone. Weaker signals are not tested. The two Kaggle runs agree in every count and differ in the drop by at most 0.006.
+
+### The stricter form under a prediction
+
+[PREDICTIONS-period-sets-full-noise.md](PREDICTIONS-period-sets-full-noise.md), fixed in `ca4b2304f`, asked the same of the method with red noise to 30 days and a least statistic, at the amplitudes of the first test and with new signals in the same 46 pulsars ([script](period_sets_full_noise.py), [record](period-sets-full-noise.json)).
+
+| Id | Limit, percent | Random | 300 days | Holds |
+|---|---|---|---|---|
+| Q1, the set holds the true period | at least 95 | 99.2 +- 0.5 | 99.9 +- 0.1 | yes |
+| Q2, wrong among the names | at most 5 | 0.5 +- 0.3 | 0 of 8,516 | yes |
+| Q3, named rightly at 300 days | at least 90 | | 92.6 +- 2.9 | yes |
+| Q4, named rightly at random frequencies | at least 90 | 87.5 +- 3.2 | | **no** |
+| Q5, pulsars with over 10 percent wrong names | at most 1 in 10 | 1 of 46, J0023+0923 | none | yes |
+| Q6, pure noise that gets a name | at most 1 | 0.66, 1.5 in the worst pulsar | | yes |
+| Q7, wrong names of J1730-2304 | at most 10 | 1 of 37 | no name given | yes |
+
+**By its own rule the stricter form does not replace the first, since Q4 fails.** It gives 473 fewer right names of 9,200 at random frequencies, and 467 of them belong to five pulsars: J1643-1224, J1012+5307, J1730-2304, J1903+0327 and J0437-4715. Under the fuller noise the same sinusoid has a median statistic of 12 to 33 there and not 60, so it is a weak signal, and the scan mostly stays silent.
+In the other 41 it names about as many as before. The wrong names of J1730-2304 in the first test, 59 of 228, become silence and not right names: at 300 days it names none of 200, so Q7 holds there without saying anything.
+
+**Use:** the first form names more, the stricter one errs less, 0.24 percent of its 16,603 names against 0.9 of 17,216. For a claim about a real pulsar take the stricter one; neither replaces a second data set. The pulsars were read before, so only the signals and the noise draws are new.
 
 ## Mechanism
 

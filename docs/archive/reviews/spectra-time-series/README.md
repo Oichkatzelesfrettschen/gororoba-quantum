@@ -12,6 +12,9 @@ Pull request 1650, tier T3. Subject: `timing.py`, `series.py` and their controls
 | Codex, hosted | d2311c7d5 | one finding |
 | vibe mistral-5-0-flash | 01782a710 | fix first, documents only |
 | agy gemini-4-neon-high, period sets | c282c6951 | fix first |
+| vibe mistral-5-0-flash, period sets | 44c5b014d | fix first, error bars only |
+| opencode auto-t3 (deepseek-v4.1-flash), period sets | 44c5b014d | fix first |
+| Andorra Code, period sets | 44c5b014d | land |
 
 | Finding | Disposition |
 |---|---|
@@ -48,3 +51,11 @@ Period sets, after c282c6951:
 | A fixed count of 200 in P7 | Fixed |
 | J1741+1351 gets no name without the gap | Confirmed; named on the page |
 | `published_peaks.py` holds no digests and imports the package under a second name | Replaced by `period_sets_checks.py`; every script of the branch uses one import path |
+| The changed method, with a least statistic and noise over the whole band, was never tested by a prediction (DeepSeek, Andorra, Mistral) | Accepted: PREDICTIONS-period-sets-full-noise.md fixed in ca4b2304f before the run, at the amplitudes of the first test. Six of seven hold; Q4 fails at 87.5 percent for 90, so the changed method does not replace the first |
+| The error bars of the wrong names come from no script (all three) | Fixed: the scorer gives them |
+| "Under 1 percent at 30 days" is false for spans under 8 years (DeepSeek, Andorra) | Fixed: 0.5 to 2.4 percent |
+| 9 of 11 needs the noise carried to 30 days; the 30 frequencies give 6 | Fixed |
+| `right` counts trials without a name (DeepSeek) | Refuted for the verdicts: they use `named_right`; `peak_right` is a count of its own |
+| The control of the Kaggle run is not kept (Mistral) | Fixed: period-sets-control.json |
+| The red noise of the chain is not compared with that of the timing file (Andorra) | Done for the 20 pulsars that hold both; on the page |
+| The larger amplitudes and the 2,000 draws of the exploratory run | On the page; the predicted run uses the first amplitudes and 10,000 draws |
