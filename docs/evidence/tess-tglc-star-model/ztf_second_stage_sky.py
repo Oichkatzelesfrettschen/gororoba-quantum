@@ -351,6 +351,13 @@ def gather(work: Path) -> None:
     depth.write(FRESH, [r for r in rows if r["sky"] != "control"])
 
 
+def on_maps(maps: np.ndarray, there: np.ndarray) -> np.ndarray:
+    """What each night's map [numerator or weight, night, row, column] holds at its (column, row); 0 off the map."""
+    inside = ((there >= 0) & (there < maps.shape[2])).all(1)
+    column, row = np.where(inside[:, None], there, 0).T
+    return np.asarray(np.where(inside, maps[:, np.arange(len(there)), row, column], 0.0))
+
+
 def cells_stage(binned: dict[str, Path], store: Path) -> None:
     out = []
     for label, cell in HIGH:
@@ -375,7 +382,7 @@ def cells_stage(binned: dict[str, Path], store: Path) -> None:
         own = maps[:, k, spots[0][0, :, 1] + half, spots[0][0, :, 0] + half]
         strongest = int(own[0].argmax())
         there = np.rint(spots[0][0, strongest] + reference[strongest] - reference).astype(int) + half
-        sky = maps[:, k, there[:, 1], there[:, 0]]
+        sky = on_maps(maps, there)
         for n, t in enumerate(times):
             values = {"top": own[0, n], "weight": own[1, n], "sky_top": sky[0, n], "sky_weight": sky[1, n]}
             entry = {"place": label, "stack_S": found["largest_S"], "S": f"{total:.3f}", "night": f"{t:.3f}"}
@@ -392,12 +399,13 @@ def name_of(rows: list[dict[str, str]]) -> tuple[str, str]:
     total, parts = top.sum() / math.sqrt(weight.sum()), top / math.sqrt(weight.sum())
     k = int(parts.argmax())
     others = np.arange(len(rows)) != k
-    fixed = sky_top[others].sum() / math.sqrt(sky_weight[others].sum())
+    fixed = sky_top[others].sum() / math.sqrt(max(sky_weight[others].sum(), 1e-300))
+    covered = int((sky_weight[others] > 0).sum())
     seen, flux = weight > 0, top.sum() / weight.sum()
     chi, free = float(((top - flux * weight)[seen] ** 2 / weight[seen]).sum()), int(seen.sum()) - 1
     text = f"S {total:.2f} (stack {rows[0]['stack_S']}), night {rows[k]['night']} gives {parts[k]:.2f}, "
     text += f"without it {top[others].sum() / math.sqrt(weight[others].sum()):.2f}, "
-    text += f"its sky on the other nights {fixed:+.2f}, chi-square {chi:.1f} for {free}"
+    text += f"its sky on {covered} other nights {fixed:+.2f}, chi-square {chi:.1f} for {free}"
     if parts[k] > total / 2:
         return "one night", text
     if abs(fixed) >= 4:

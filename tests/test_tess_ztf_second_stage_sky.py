@@ -137,5 +137,12 @@ class Classes(unittest.TestCase):
         self.assertEqual(self.named([9.0, -5.0] * 5, none), "unexplained")
 
 
+class FixedSkyTest(unittest.TestCase):
+    def test_a_place_off_the_map_of_a_night_has_no_weight_there(self) -> None:
+        maps = np.arange(2 * 3 * 5 * 5, dtype=float).reshape(2, 3, 5, 5) + 1.0
+        found = sky.on_maps(maps, np.array([[1, 4], [5, 0], [-1, 2]]))
+        np.testing.assert_array_equal(found, [[maps[0, 0, 4, 1], 0.0, 0.0], [maps[1, 0, 4, 1], 0.0, 0.0]])
+
+
 if __name__ == "__main__":
     unittest.main()
