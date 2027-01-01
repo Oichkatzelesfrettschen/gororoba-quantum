@@ -40,7 +40,7 @@ class BodyTest(unittest.TestCase):
 
     def test_every_body_has_its_box_and_its_places(self) -> None:
         known = jw.bodies()
-        paths = [b.at(np.arange(*jw.TIMES, 0.125)) for b in known.values()]
+        paths = [b.at(np.arange(jw.TIMES[0], jw.TIMES[1], 0.125)) for b in known.values()]
         for name in jw.BODIES:
             bw.box_of(strip_of("low"), known[name], (0, 0))
             self.assertTrue(np.isfinite([known[name].core, known[name].share]).all())
