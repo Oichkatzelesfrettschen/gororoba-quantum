@@ -5,6 +5,7 @@
   "psi_4": 0,
   "psi_5": 0
  },
+ "group_order": 36,
  "normalizes_h": {
   "eps_4": "linear",
   "eps_5": "antilinear"

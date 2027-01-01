@@ -71,3 +71,22 @@ def test_validate_rejects_a_changed_count() -> None:
     row["points"]["20"] += 1
     with pytest.raises(ValueError, match="404601 points against 404600"):
         count_points.validate(changed)
+
+
+def test_identification_validate_rejects_a_changed_rank() -> None:
+    record = json.loads((EVIDENCE / "component-points/identification.json").read_text(encoding="utf-8"))
+    degree20_identification.validate(record)
+    for key in ("quadrics_modulo_w", "span_of_section_points", "jacobian_rank_at_singular_point"):
+        changed = copy.deepcopy(record)
+        changed["identifications"][0][key] += 1
+        with pytest.raises(ValueError, match="36 quadrics|step 4|step 5"):
+            degree20_identification.validate(changed)
+
+
+def test_finite_symmetries_validate_rejects_a_changed_orbit() -> None:
+    record = json.loads((EVIDENCE / "finite-symmetries/result.json").read_text(encoding="utf-8"))
+    finite_symmetries.validate(record)
+    changed = copy.deepcopy(record)
+    changed["orbit_action"]["eps_4"]["Xp"]["image"] = "Xp"
+    with pytest.raises(ValueError, match="eps_4 carries Xp to Xm"):
+        finite_symmetries.validate(changed)

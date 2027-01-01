@@ -4,16 +4,16 @@ Claim. Over Q(sqrt 3) the maps eps_4, psi_4 (the sedenion maps on both halves of
 the top doubling) are automorphisms of A_5; each pair generates an S_3 and the two groups commute. On the split
 coordinates z'_1..z'_15 psi_5 is the scalar e^(-2 pi i/3) and psi_4 is the boost with c = -1/2 and s = i sqrt 3/2
 (c^2 - s^2 = 1) fixing z'_8, so both lie in the connected group H = G_2(C) x SO(2, C) x C^* and fix every H-orbit.
-The finite part acts on the orbits through <eps_4, eps_5> = Z_2 x Z_2: each of the two exchanges X+ and X-, N+ and
-N-, and V^a+ and V^a-, and fixes W8, E8-bar, Iso, B9, V and VB; the product eps_4 eps_5 fixes all twelve.
+The four maps generate a group of order 36. It acts on the orbits through one exchange: eps_4 and eps_5 both exchange
+X+ and X-, N+ and N-, and V^a+ and V^a-, and fix W8, E8-bar, Iso, B9, V and VB; so eps_4 eps_5 fixes all twelve.
 
 Method. Every map is a matrix over Z[sqrt 3] divided by 1 or, for psi, by 2. The automorphism property is checked on
 all 1,024 basis pairs with cd_core's sign table. On the split coordinates eps_4 is a diagonal matrix of signs and eps_5
 is another one after complex conjugation. Conjugation by each sign matrix keeps the span of the 16 generators of the
-Lie algebra of H, and H is defined over Q, so both maps normalize the connected group H and carry H-orbits to
-H-orbits; one representative then decides the image of its orbit. An orbit is recognized by the closures that hold a
-point: the twelve membership patterns of the representatives of a5-strata-regularity are pairwise distinct. The
-nullity of each image is an exact rank.
+Lie algebra of H, and those generators are rational, so complex conjugation keeps H. Both maps normalize the connected
+group H and carry H-orbits to H-orbits; one representative then decides the image of its orbit. An orbit is recognized
+by the closures that hold a point: the twelve membership patterns of the representatives of a5-strata-regularity are
+pairwise distinct. The nullity of each image is an exact rank.
 
 Arithmetic. Python integers and python-flint rationals; no float and no random draw enters.
 
@@ -35,6 +35,8 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from fractions import Fraction
+from math import gcd
 from pathlib import Path
 from typing import Any
 
@@ -55,6 +57,7 @@ Matrix = list[list[Surd]]  # entry [row][column]
 Map = tuple[int, Matrix]  # (d, M): the map M / d
 ZERO: Surd = (0, 0)
 
+NULLITY = {**sr.NULLITY, "Np": 16, "Nm": 16}
 SWAP = {"Xp": "Xm", "Xm": "Xp", "Np": "Nm", "Nm": "Np", "Vap": "Vam", "Vam": "Vap"}
 
 
@@ -216,6 +219,10 @@ def split_signs(f: Map) -> tuple[list[int], str]:
 def keeps_lie_algebra(signs: Sequence[int]) -> bool:
     """Conjugation by the sign matrix keeps the span of the 16 generators of the Lie algebra of H."""
     images = [sr.h_generators([int(j == k) for j in range(15)]) for k in range(15)]  # images[k][g]: column k of g
+    entries = [x for image in images for row in image for x in row]
+    require(
+        all(isinstance(x, int | Fraction) for x in entries), "the generators are rational, so conjugation fixes each"
+    )
     algebra = [[images[k][g][row] for row in range(15) for k in range(15)] for g in range(16)]
     moved = [[signs[row] * images[k][g][row] * signs[k] for row in range(15) for k in range(15)] for g in range(16)]
     return bool(eq.qrank(algebra) == eq.qrank([*algebra, *moved]) == 16)
@@ -244,6 +251,22 @@ def relations(g: dict[str, Map]) -> dict[str, bool]:
     return out
 
 
+def group_order(g: dict[str, Map]) -> int:
+    """The number of distinct maps eps_4^a psi_4^b eps_5^c psi_5^d, the whole group once the relations hold."""
+    elements = {(1, tuple(tuple((int(i == j), 0) for j in range(DIM)) for i in range(DIM)))}
+    for name, order in (("eps_4", 2), ("psi_4", 3), ("eps_5", 2), ("psi_5", 3)):
+        found = set()
+        for d, rows in elements:
+            f: Map = (d, [list(row) for row in rows])
+            for _ in range(order):
+                divisor = gcd(f[0], *(x for row in f[1] for entry in row for x in entry))
+                scaled = tuple(tuple((a // divisor, b // divisor) for a, b in row) for row in f[1])
+                found.add((f[0] // divisor, scaled))
+                f = compose(f, g[name])
+        elements = found
+    return len(elements)
+
+
 def signature(ideals: dict[str, list[Any]], zp: Sequence[int]) -> list[str]:
     return [name for name in sr.REPS if sr.member(ideals[name], zp)]
 
@@ -269,13 +292,14 @@ def orbit_action(f: Map) -> dict[str, dict[str, Any]]:
 def validate(result: dict[str, Any]) -> None:
     require(result["failed_basis_products"] == dict.fromkeys(generators(), 0), "four automorphisms")
     require(len(result["relations"]) == 10 and all(result["relations"].values()), "S_3 x S_3")
+    require(result["group_order"] == 36, "the four maps generate a group of order 36")
     require(result["psi_5_is_the_scalar"] and result["psi_4_boost_sign"] == 1, "psi_4 and psi_5 lie in H")
     require(result["normalizes_h"] == {"eps_4": "linear", "eps_5": "antilinear"}, "eps_4 and eps_5 normalize H")
     for name, rows in result["orbit_action"].items():
         for orbit, row in rows.items():
             target = orbit if name == "eps_4 eps_5" else SWAP.get(orbit, orbit)
             require(row["image"] == target, f"{name} carries {orbit} to {target}")
-            require(row["nullity"] == row["image_nullity"] == sr.NULLITY.get(orbit, 16), f"{name}: {orbit} nullity")
+            require(row["nullity"] == row["image_nullity"] == NULLITY[orbit], f"{name}: {orbit} nullity")
 
 
 def build_result() -> dict[str, Any]:
@@ -285,6 +309,7 @@ def build_result() -> dict[str, Any]:
         "schema": "a5-finite-symmetries/1",
         "failed_basis_products": {name: failed_products(f) for name, f in g.items()},
         "relations": relations(g),
+        "group_order": group_order(g),
         "psi_5_is_the_scalar": is_scalar(g["psi_5"]),
         "psi_4_boost_sign": boost_sine(g["psi_4"]),
         "normalizes_h": {name: normalizer_kind(g[name]) for name in ("eps_4", "eps_5")},
@@ -309,10 +334,18 @@ def self_test() -> None:
     signs, _ = split_signs(g["eps_5"])
     require(keeps_lie_algebra(signs), "eps_5 normalizes H")
     require(not keeps_lie_algebra([-signs[0], *signs[1:]]), "one changed sign leaves the Lie algebra")
+    turned = [
+        [(-v[0], 0) if i == j and i in (1, 17) else v for j, v in enumerate(r)] for i, r in enumerate(g["eps_5"][1])
+    ]
+    require(normalizer_kind(g["eps_5"]) == "antilinear", "eps_5 is reported as normalizing H")
+    require(normalizer_kind((1, turned)) is None, "a map with one changed split sign is not")
+    require(
+        group_order({**g, "psi_4": (1, compose(g["eps_4"], g["eps_4"])[1])}) == 12, "a trivial psi_4 loses a factor 3"
+    )
     identity = compose(g["eps_5"], g["eps_5"])
     require(orbit_action(g["eps_5"])["Xp"]["image"] == "Xm", "eps_5 exchanges X+ and X-")
     require(orbit_action(identity)["Xp"]["image"] == "Xp", "the identity does not")
-    print("self-test passed: 7 controls")
+    print("self-test passed: 9 controls")
 
 
 def main() -> int:

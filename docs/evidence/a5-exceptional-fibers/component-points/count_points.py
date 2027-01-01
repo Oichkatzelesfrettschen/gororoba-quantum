@@ -17,7 +17,7 @@ degree20_identification.py identifies with this component over Q(i). A hyperplan
 P^3 x P^3 over F_5 has 8711, 5586, 4961 or 4836 points at rank 1, 2, 3 or 4 of its 4 x 4 matrix, its only invariant
 under GL_4(F_5) x GL_4(F_5), so the degree-20 component modulo 5 is no such section.
 
-Scope. Two values of q support each formula; for the degree-20 component the identification derives it.
+Scope. Two retained values of q support each formula; for the degree-20 component the identification derives it.
 
 Inputs. The six retained ideals qi-g17-*.txt, qi-g21-*.txt and qi-g24-*.txt of
 working/runs/quadric-ideals-macaulay2-w8-qi.
@@ -26,10 +26,10 @@ Arithmetic. Singular computes the minimal primes over F_q. The count is exact: p
 nonzero coordinate 1, are extended one coordinate at a time and each generator is tested as soon as its last variable
 is set, in 64-bit integers that stay below q^3 times the term count. No random draw enters.
 
-Evidence class. The first five F_5 counts replay unretained runs of November 2026, and their F_13 counts were
-predicted in predictions.md, committed before the first run over F_13. The last two formulas carry no committed
-prediction: the degree-30 one was read from its F_5 count alone and the intersection one from both counts.
-Falsifier: another count in one case, or a Segre section whose count differs from the rank formula.
+Evidence class. The first five F_5 counts replay unretained runs of November 2026, and their F_13 counts were predicted
+in predictions.md, committed before the first run over F_13. The last two formulas carry no committed prediction: their
+coefficients are the base-5 digits of the F_5 counts, and the F_13 counts agree. Falsifier: another count in one case,
+or a Segre section whose count differs from the rank formula.
 
 Usage:
     "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --out PATH
@@ -267,6 +267,9 @@ def component_item(item: tuple[str, str, int, int]) -> dict[str, Any]:
         generators["intersection"] = both
     second = {}
     if prime == PRIMES[0]:
+        for name, polys in generators.items():
+            orders = [variable_order(polys, shape[0], reverse) for reverse in (False, True)]
+            require(orders[0] != orders[1], f"{fiber} {name}: the two variable orders differ")
         second = {name: projective_points(polys, shape[0], prime, reverse=True) for name, polys in generators.items()}
     return {
         "fiber": fiber,
@@ -348,6 +351,8 @@ def self_test() -> None:
     require(projective_points(generators[:-1], 24, 5) != value, "a dropped quadric changes the count")
     section = segre_section(3)
     require(projective_points(section, 16, 5) == segre_formula(3, 5), "rank 3 meets its formula")
+    orders = [variable_order(section, 16, reverse) for reverse in (False, True)]
+    require(orders[0] != orders[1], "the second variable order is another order")
     shorter: list[Poly] = [{(0,): 1, (5,): 1}, *section[1:]]
     require(projective_points(shorter, 16, 5) != segre_formula(3, 5), "a linear form of rank 2 does not")
     permanents: list[Poly] = [dict(section[0]), *(dict.fromkeys(poly, 1) for poly in section[1:])]
@@ -356,7 +361,7 @@ def self_test() -> None:
     require(projective_points(limit, 16, 5) == value, "the section of Z meets its formula")
     degenerate_form: list[Poly] = [{(10,): 1}, *limit[1:]]
     require(projective_points(degenerate_form, 16, 5) != value, "a 2-form w of rank 2 changes the count")
-    print("self-test passed: 4 controls")
+    print("self-test passed: 5 controls")
 
 
 def main() -> int:

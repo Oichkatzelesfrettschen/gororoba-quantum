@@ -7,6 +7,10 @@ K over Q(i) (ledger row A5-421) is the section of Z by w = 0 for a nondegenerate
 below. No hyperplane section of the Segre variety P^3 x P^3 is projectively equivalent to it over any extension of
 Q(i), and so the component is not the adjoint variety of SL_4.
 
+Relation to A5-456. That row proves with Singular elimination that the degree-20 prime is the ideal of a section
+w12 + w34 = 0 of the closure of {(a a^T, a ^ c)}. This script reaches the same section by linear algebra on the
+quadrics, and adds the equations of Z, the singular locus and the comparison with the sections of P^3 x P^3.
+
 Proof. The script checks the steps marked (*) in exact arithmetic.
 1. (*) PHI sends the 24 coordinates onto a 15-dimensional space of linear forms, a complement of w in the 16
    coordinates of (s, l); so it embeds {w = 0} in the 24-space.
@@ -25,7 +29,7 @@ Proof. The script checks the steps marked (*) in exact arithmetic.
    x P^3 by a matrix of rank r is singular exactly at the pairs ([a], [b]) with a and b in the kernels, of dimension 2
    (3 - r) for r < 4    and empty for r = 4. That is at most 2 for r >= 2, and at r = 1 the section is reducible.
 
-Inputs. The two retained ideals qi-g24-*.txt. PHI was proposed by a reviewer of the point counts in count_points.py.
+Inputs. The two retained ideals qi-g24-*.txt.
 
 Arithmetic. Gaussian rationals as pairs of Fraction; a rank over Q(i) is half the rank of the realified matrix over Q,
 computed by python-flint. No float and no random draw enters.
@@ -65,6 +69,7 @@ FORMS = 16
 # Ideal file -> e, a square root of -1. PHI sends y_k to the listed terms (coefficient, power of e, coordinate).
 SOURCES = {"qi-g24-2774e7babc00.txt": 1, "qi-g24-cd34b93859b3.txt": -1}
 HALF = Fraction(1, 2)
+# The five coordinates y_1, y_2, y_3, y_23 and y_24 are absent and map to 0.
 PHI: dict[int, list[tuple[Fraction | int, int, int]]] = {
     4: [(1, 0, S[0, 0])],
     5: [(1, 0, S[0, 1])],
@@ -309,7 +314,9 @@ def self_test() -> None:
         return bool(row["quadrics_from_ideal"] == row["quadrics_from_section"] == row["quadrics_joint"])
 
     require(carried(phi(root)), "PHI carries the ideal to the section")
-    require(not carried(phi(-root), -root), "the other square root of -1 does not")
+    require(not carried(phi(-root), -root), "the other square root of -1 in PHI and w does not")
+    require(not carried(phi(-root)), "the other square root of -1 in PHI alone does not")
+    require(not carried(phi(root), -root), "the other square root of -1 in w alone does not")
     changed = phi(root)
     changed[20] = {L[2, 3]: ONE}
     require(not carried(changed), "one changed sign of PHI does not")
