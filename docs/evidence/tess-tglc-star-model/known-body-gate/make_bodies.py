@@ -7,6 +7,8 @@ science pixels below the 30 au floor of the trial grid that the forced scores la
 of the two JPL Horizons 3-sigma errors of uncertainty.tsv (geocentric, 2019-12-11 12:00 UT) is under 5 arcsec, else
 lost. A body without a JPL estimate takes the MPC value of mpc-uncertainty.tsv (mpc_uncertainty.py) under the same
 limit. A body without either estimate belongs to neither group: the list leaves it out and names it.
+Bodies that JPL did not list when the census was read stand in added-bodies.tsv, with their JPL Horizons elements and
+place at that time and a bound on their error; they end the list.
 --check compares with the retained bodies.tsv and writes nothing."""
 
 from __future__ import annotations
@@ -73,7 +75,12 @@ def body_table() -> tuple[str, list[str]]:
     forced = read(EVIDENCE / "in-grid-forced-scores/fixed-exclusion/forced-scores.tsv")
     censuses = {ccd: {r["name"]: r for r in read(EVIDENCE / table)} for ccd, table in CENSUS.items()}
     second = {r["name"]: float(r["sigma3_arcsec"]) for r in read(HERE / "mpc-uncertainty.tsv")}
-    return select(forced, censuses, errors, second)
+    text, left_out = select(forced, censuses, errors, second)
+    for r in read(HERE / "added-bodies.tsv"):
+        kind = "usable" if float(r["sigma3_arcsec"]) < USABLE_ARCSEC else "lost"
+        cells = (r["name"], kind, r["V"], r["delta_au"], r["column"], r["row"], r["sigma3_arcsec"], r["ccd"])
+        text += "\t".join(cells) + "\n"
+    return text, left_out
 
 
 def main() -> int:

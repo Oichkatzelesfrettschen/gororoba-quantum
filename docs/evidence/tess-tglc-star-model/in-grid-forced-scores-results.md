@@ -90,3 +90,10 @@ and 0.995 to 0.998 of the CCD 4 frame, and every body drew 1,000 finite scores. 
   FS-1 pass.
 - The census `mismatch_px` is a continuous-velocity fit, so the nearest trial of the lattice is taken from the lattice itself.
 - a5-run takes a memory cap (16 GB) in place of a thread count; the pool ran 6 workers and one CUDA process.
+- **Trial sets of 2026-12-25 and before.** The pass behind these tables inverted all tracks of a distance in one call, and
+  the search inverts each alone. The solver iterates a call until its slowest point has converged, so the two places
+  differ by up to 6e-6 px. On CCD 3 that moved one shift by one pixel in 30 of 1,020,544 trial tracks, and on CCD 4 in 21
+  of 1,019,520, every one of them within 4.1e-6 px of a half pixel. Since 2026-12-31 both invert the tracks the same way:
+  on CCD 3 the two routes list the same 1,020,539 tracks in the same order on all 64 cores. The scores of exact tracks do
+  not pass through the trials. Those of nearest trials were not run again; for a body whose nearest trial were one of the
+  30 the change is one pixel in one of its bins.
