@@ -63,6 +63,7 @@ def test_the_merged_group_names_the_spider_template() -> None:
             "kernel_cz_growth",
             "kernel_cz_rest",
             "kernel_cz_settling",
+            "kernel_cz_short_rests",
         },
         "a tile template for another group would move that group's compile and records",
     )

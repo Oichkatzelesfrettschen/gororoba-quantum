@@ -1,0 +1,118 @@
+"""The circuits that follow the turn of a qubit over short rests behind a cz (scripts/kernel_cz_short_rests_rule.py)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from qiskit import QuantumCircuit
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_cz_short_rests_rule as rule  # noqa: E402
+
+import kernel_cz_short_rests as family  # noqa: E402
+import kernel_echo_frames as earlier  # noqa: E402
+
+TIMES = {"cz": family.LONGEST, "x": family.SX_DT, "sx": family.SX_DT}
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def dip(rest: float) -> float:
+    return -0.1 if 0 < rest < 100 else 0.05 if rest else 0.0
+
+
+def counts_with(gate: float, qubit: float, offset: float = 0.0) -> dict[str, Any]:
+    """Laws from Qiskit's state vector. Behind a rest since a cz with the target, the next cz with the target turns the
+    center by gate times dip, and the next cz of any coupler ends a rest that turned it by qubit times dip."""
+    out = {}
+    for source in family.design():
+        circuit = QuantumCircuit(source.num_qubits, source.num_clbits, name=source.name)
+        since: float | None = None
+        for step in source.data:
+            wires = [source.find_bit(q).index for q in step.qubits]
+            name = step.operation.name
+            if name == "cz" and 0 in wires and not source.name.startswith("legs"):
+                if since is not None:
+                    circuit.rz(qubit * dip(since) + (gate * dip(since) if family.TARGET in wires else 0.0), 0)
+                since = 0.0 if family.TARGET in wires else None
+            circuit.append(step.operation, step.qubits, step.clbits)
+            if name == "delay" and wires[0] == 0:
+                circuit.rz(offset * step.operation.params[0], 0)
+                since = None if since is None else since + step.operation.params[0]
+        out[source.name] = np.rint(1e6 * earlier.law(circuit))
+    return out
+
+
+@pytest.mark.parametrize(("gate", "qubit", "place"), ((1.0, 0.0, "gate"), (0.0, 1.0, "qubit"), (0.5, 0.5, "between")))
+def test_the_place_of_the_swing_comes_back_from_the_state_vector(gate: float, qubit: float, place: str) -> None:
+    found = rule.site(counts_with(gate, qubit, offset=1e-4), rule.LAYOUT)
+    require(abs(found["own"] - qubit) < 0.02, str(found["own"]))
+    for bit, state in found["neighbor_in"].items():
+        for rest, more in state["gate"].items():
+            require(abs(more - 6 * dip(rest)) < 5e-3, f"{bit} G({rest}) {more}")
+        require(abs(state["swing"] + 0.9) < 5e-3, str(state["swing"]))
+    require(f", {place}," in rule.verdict(found), rule.verdict(found))
+
+
+def test_pairs_hold_half_of_the_short_rests() -> None:
+    for rest in family.RESTS["pairs"]:
+        waits = family.waits("pairs", rest)
+        require(
+            len(waits) == family.MANY and waits.count(family.LONG) == 4 and waits[::2][:3] == [rest] * 3, str(waits)
+        )
+
+
+def test_each_rest_is_played_as_named_and_the_last_wait_is_long() -> None:
+    for circuit in family.design():
+        kind, *parts = circuit.name.split("-")
+        if kind not in family.RESTS or kind == "early":
+            continue
+        number, rest = parts[1:3]
+        steps = [
+            (s.operation.name, [circuit.find_bit(q).index for q in s.qubits], s.operation.params) for s in circuit.data
+        ]
+        played: list[int] = []
+        for name, wires, params in steps:
+            if name == "cz":
+                played.append(0 if family.TARGET in wires else -1)
+            elif name == "delay" and wires[0] == 0 and played and played[-1] >= 0:
+                played[-1] += int(params[0])
+        want = family.waits(kind, int(rest[1:]))
+        require([p for p in played if p >= 0] == want and number == f"n{family.MANY}", f"{circuit.name}: {played}")
+
+
+def test_a_circuit_and_the_one_taken_off_it_last_equally_long() -> None:
+    spans: dict[tuple[str, str], set[int]] = {}
+    for circuit in family.design():
+        kind, *rest = circuit.name.split("-")
+        if kind.removeprefix(family.STILL) not in family.RESTS:
+            continue
+        clock = [0] * family.WIRES
+        for step in circuit.data:
+            wires = [circuit.find_bit(q).index for q in step.qubits]
+            if step.operation.name in ("barrier", "cz"):
+                for w in wires:
+                    clock[w] = max(clock[q] for q in wires)
+            size = step.operation.params[0] if step.operation.name == "delay" else TIMES.get(step.operation.name, 0)
+            for w in wires:
+                clock[w] += int(size)
+        spans.setdefault((kind.removeprefix(family.STILL), rest[2]), set()).add(clock[0])
+    require(all(len(v) == 1 for v in spans.values()), str({k: v for k, v in spans.items() if len(v) > 1}))
+
+
+def test_no_rest_is_shorter_than_the_machine_takes() -> None:
+    require(all(not rest or rest >= 2 for rests in family.RESTS.values() for rest in rests), str(family.RESTS))
+
+
+def test_the_lift_of_the_pulses_does_not_withhold_the_verdict_but_a_tilt_does() -> None:
+    for fault, want in ((rule.Fault(lift=0.5), "smooth"), (rule.Fault(tilt=0.3), "tips")):
+        found = rule.site({name: family.SHOTS * law for name, law in rule.laws_of(fault).items()}, rule.LAYOUT)
+        require(rule.verdict(found).startswith(want), rule.verdict(found))

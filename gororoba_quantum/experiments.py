@@ -556,6 +556,7 @@ STANDALONE_CAMPAIGNS: dict[str, tuple[str, str]] = {
     "kernel_cz_growth": ("kernel_cz_growth", "group"),
     "kernel_cz_rest": ("kernel_cz_rest", "group"),
     "kernel_cz_settling": ("kernel_cz_settling", "group"),
+    "kernel_cz_short_rests": ("kernel_cz_short_rests", "group"),
     "pathion_parallel_coset": ("pathion_parallel_coset", "pathion_parallel_coset_group"),
     "pathion_wide_coset": ("pathion_wide_coset", "pathion_wide_coset_group"),
     "pathion_wide_coset_d32": ("pathion_wide_coset", "pathion_wide_coset_d32_group"),

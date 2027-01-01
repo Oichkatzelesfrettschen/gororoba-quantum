@@ -1,0 +1,403 @@
+"""What turns qubit 151 back after a short rest behind a cz: the shape of the swing and where it sits.
+
+The circuits are those of gororoba_quantum/kernel_cz_short_rests.py. T is the turn of a circuit less that of the same
+circuit without the cz with the target; under plain, the turn of the waits alone is a line between the rests played.
+
+  G(R) = T(plain, R) - T(plain, 0);  swing A = T(plain, 8) - T(plain, 310);
+  own = [T(other, 8) - T(other, 310)] / A       1 if the qubit turns in the rest, 0 if the next cz with 138 does;
+  near = 2 [T(pairs, 8) - T(plain, 310)] / A    1 if a gate knows only the rest just before it.
+
+own and near are ratios of sums over both states of the neighbor. The verdict of a site is the first that applies:
+
+  void            as in kernel_cz_settling_rule: planted angle, readout, shots kept, or a mean of no length;
+  drifts          G(8), A or the swing of other differs by more than MOVED between two passes and the other two, or a
+                  share of right readings by more than STRAYED between two passes;
+  tips            plain or other leaves the plane of x and y by more than TIPPED, or plain by amounts more than TWISTED
+                  apart. The circuits with pulses are left out: they serve no number here, and their lift is reported;
+  not reproduced  G(8) is above -BACK or A above -SWING in a state: nothing below is read;
+
+and else three parts:
+
+  shape   "ripples" if no quartic in R meets the rests from 2 to 17 dt: chi squared of both states above MOST_CHI2 with
+          16 degrees of freedom; else "smooth";
+  front   the first rest with SHARE of the least G up to 34 dt, for each state; two states may name two rests;
+  place   "qubit" if own exceeds HIGH, "gate" if it is under LOW, else "between"; and "last rest" if near is within
+          NEAR of 1, else "longer memory".
+
+Usage: "$PYTHON" scripts/kernel_cz_short_rests_rule.py RUN [--out FILE | --check FILE]
+       "$PYTHON" scripts/kernel_cz_short_rests_rule.py --simulate [--out FILE | --check FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_cz_growth_rule as growth  # noqa: E402
+import kernel_cz_rest_rule as before  # noqa: E402
+import kernel_echo_frames_rule as first_rule  # noqa: E402
+
+import kernel_cz_short_rests as family  # noqa: E402
+import parallel  # noqa: E402
+import qrng_seeds  # noqa: E402
+
+Array = growth.Array
+INDEX, TOLERANCE, LEAST_LENGTH, LEAST_KEPT = growth.INDEX, growth.TOLERANCE, growth.LEAST_LENGTH, growth.LEAST_KEPT
+ASSIGNED, STRAYED, PAIRS = before.ASSIGNED, before.STRAYED, before.PAIRS
+TIPPED, TWISTED = before.TIPPED, before.TWISTED
+MOVED = 0.4  # rad
+BACK, SWING = 0.3, 0.5  # rad; the last job read -0.71 and -0.53 for G(8), -1.18 and -0.77 for A
+MOST_CHI2 = 39.0  # chance reaches it in 1 of 1,000
+SHARE, LOW, HIGH, NEAR = 0.8, 0.25, 0.75, 0.3
+AT, SUBJECT = 8, 151
+LAYOUT = [151, 150, 152, 138, 149, 153]
+SIM_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#985"
+TRIALS = 200
+
+
+def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> dict[str, Array]:
+    """Counts by the name of a circuit, summed over the named passes, each with its own readout."""
+    out = {f"{family.READ}-{bit}-c0": sum(sent[f"{family.READ}-{bit}-c{n}"] for n in passes) for bit in (0, 1)}
+    for kind, bit, repeats, rest, axes in family.rows():
+        for axis in axes:
+            name = family.name_of(kind, bit, repeats, rest, axis)
+            out[name] = sum(sent[family.sent_as(name, n)] for n in passes)
+    return {name: np.asarray(law) for name, law in out.items()}
+
+
+def least_kept(counts: dict[str, Array]) -> float:
+    """Least share of shots whose neighbor reads as prepared, over all circuits."""
+    laws = [
+        (bit, counts[family.name_of(kind, bit, repeats, rest, axis)])
+        for kind, bit, repeats, rest, axes in family.rows()
+        for axis in axes
+    ]
+    return min(float(law[INDEX >> family.TARGET & 1 == bit].sum() / max(law.sum(), 1)) for bit, law in laws)
+
+
+def turns_of(counts: dict[str, Array], bit: int) -> dict[str, dict[int, growth.Point]] | None:
+    """T and its error by kind and rest, or None where a mean has no length."""
+    points = {
+        (kind, rest): growth.plane(counts, kind, bit, repeats, rest)
+        for kind, b, repeats, rest, _ in family.rows()
+        if b == bit and kind.removeprefix(family.STILL) in family.RESTS
+    }
+    if min(abs(p) for p, _ in points.values()) < LEAST_LENGTH:
+        return None
+    zero = growth.plane(counts, "start", bit, 0)[0]
+    still, near = [], 0.0
+    for rest in family.STILLS:
+        point, error = points[family.STILL + "plain", rest]
+        near = growth.angle(point, zero, near)
+        still.append((near, error))
+    out: dict[str, dict[int, growth.Point]] = {"plain": {}}
+    near = 0.0
+    for rest in family.SWEEP:
+        point, error = points["plain", rest]
+        bare, more = (float(np.interp(rest, family.STILLS, [s[n] for s in still])) for n in (0, 1))
+        near = growth.angle(point, zero * np.exp(1j * bare), near)
+        out["plain"][rest] = near, math.hypot(error, more)
+    for kind in ("pairs", "other", "early"):
+        out[kind], near = {}, out["plain"][family.LONG][0]
+        for rest in reversed(family.RESTS[kind]):
+            (full, one), (bare, two) = points[kind, rest], points[family.STILL + kind, rest]
+            near = growth.angle(full, bare, near)
+            out[kind][rest] = near, math.hypot(one, two)
+    return out
+
+
+def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
+    """The readings of a site with its neighbor in bit."""
+    turns = turns_of(counts, bit)
+    if turns is None:
+        return None
+    plain, other, end = turns["plain"], turns["other"], turns["plain"][family.LONG][0]
+    rests = np.array([r for r in family.SWEEP if 2 <= r <= 17])
+    values, errors = np.array([plain[int(r)] for r in rests]).T
+    fit = np.polynomial.Polynomial.fit(rests, values, 4, w=1 / errors)
+    gate = {r: plain[r][0] - plain[0][0] for r in family.SWEEP}
+    short = {r: g for r, g in gate.items() if r < family.LONG}
+    return {
+        "turns": {kind: {r: list(t) for r, t in found.items()} for kind, found in turns.items()},
+        "gate": gate,
+        "swing": plain[AT][0] - end,
+        "other_swing": other[AT][0] - other[family.LONG][0],
+        "pairs_swing": turns["pairs"][AT][0] - end,
+        "chi2": float((((values - fit(rests)) / errors) ** 2).sum()),
+        "front": next(r for r, g in short.items() if g <= SHARE * min(short.values())),
+        "along_z": {
+            f"{kind} {rest}": growth.mean(counts, kind, bit, repeats, rest, "z")[0]
+            for kind, b, repeats, rest, axes in family.rows()
+            if b == bit and "z" in axes
+        },
+    }
+
+
+def watched(found: dict[str, Any]) -> dict[str, float]:
+    return {"G(8)": found["gate"][AT], "swing": found["swing"], "other": found["other_swing"]}
+
+
+def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
+    counts = pooled(sent)
+    zero, planted = (growth.plane(counts, kind, 0, 0)[0] for kind in ("start", "planted"))
+    halves = [[pooled(sent, half) for half in (p, tuple(n for n in family.PASSES if n not in p))] for p in PAIRS]
+    right = [[growth.right_of(pooled(sent, (n,)), wire) for wire in (0, family.TARGET)] for n in family.PASSES]
+    states: dict[str, Any] = {}
+    for bit in (0, 1):
+        states[str(bit)] = found = state(counts, bit)
+        if not found:
+            continue
+        both = [(state(a, bit), state(b, bit)) for a, b in halves]
+        found["moved"] = (
+            {
+                f"{name} {pair[0]}{pair[1]}": watched(b)[name] - watched(a)[name]
+                for pair, (a, b) in zip(PAIRS, both, strict=True)
+                if a and b
+                for name in watched(a)
+            }
+            if all(a and b for a, b in both)
+            else None
+        )
+    read = [s for s in states.values() if s]
+    swing = sum(s["swing"] for s in read)
+    return {
+        "center": layout[0],
+        "neighbor": layout[family.TARGET],
+        "planted_off": growth.angle(planted, zero) - family.PLANTED
+        if min(abs(planted), abs(zero)) >= LEAST_LENGTH
+        else math.pi,
+        "least_assignment": min(min(growth.right_of(counts, wire)) for wire in (0, family.TARGET)),
+        "assignment_moved": float(np.max(np.ptp(right, axis=0))),
+        "least_kept": least_kept(counts),
+        "own": sum(s["other_swing"] for s in read) / swing if swing else None,
+        "near": 2 * sum(s["pairs_swing"] for s in read) / swing if swing else None,
+        "neighbor_in": states,
+    }
+
+
+def verdict(found: dict[str, Any]) -> str:
+    states = list(found["neighbor_in"].values())
+    if abs(found["planted_off"]) > TOLERANCE or found["least_assignment"] < ASSIGNED:
+        return "void"
+    if found["least_kept"] < LEAST_KEPT or not all(s and s["moved"] for s in states):
+        return "void"
+    if found["assignment_moved"] > STRAYED or max(abs(v) for s in states for v in s["moved"].values()) > MOVED:
+        return "drifts"
+    for s in states:
+        plain = [z for name, z in s["along_z"].items() if name.startswith("plain")]
+        if max(abs(z) for z in (*plain, s["along_z"][f"other {AT}"])) > TIPPED or max(plain) - min(plain) > TWISTED:
+            return "tips"
+    if max(s["gate"][AT] for s in states) > -BACK or max(s["swing"] for s in states) > -SWING:
+        return "not reproduced"
+    shape = "ripples" if sum(s["chi2"] for s in states) > MOST_CHI2 else "smooth"
+    front = " or ".join(map(str, sorted({s["front"] for s in states})))
+    place = "qubit" if found["own"] > HIGH else "gate" if found["own"] < LOW else "between"
+    memory = "last rest" if abs(found["near"] - 1) <= NEAR else "longer memory"
+    return f"{shape}, front by {front}, {place}, {memory}"
+
+
+def written(found: dict[str, Any]) -> dict[str, Any]:
+    """A site as the record holds it; the last digits of a turn differ between processors."""
+
+    def short(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {str(k): short(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [short(v) for v in value]
+        return round(value, 4) + 0.0 if isinstance(value, float) else value
+
+    out: dict[str, Any] = short({**found, "verdict": verdict(found)})
+    return out
+
+
+def analyze(run: Path) -> dict[str, Any]:
+    data = (run / "collect.json").read_bytes()
+    head, *groups = json.loads(data)
+    if len(groups) != 1 or groups[0]["group"] != family.FAMILY:
+        raise ValueError(f"groups {[g['group'] for g in groups]}")
+    if void := first_rule.custody(head, groups[0]["executed"]):
+        raise ValueError(f"void: {'; '.join(void)}")
+    whole = json.loads((run / "record.json").read_text(encoding="utf-8"))
+    if family.sent_otherwise(whole):
+        raise ValueError("void: the circuits were sent in another order than the case")
+    layouts = [r["initial_layout"] for r in whole["groups"][0]["replicas"]]
+    index = family.placed(layouts)
+    if index is None:
+        raise ValueError(f"void: placements {layouts}")
+    counts = first_rule.collected(groups[0], {c.name for c in family.design()}, family.SHOTS)
+    sites = [site(counts[n], layouts[n]) for n in index]
+    return {
+        "schema": "kernel-cz-short-rests-v1",
+        "run": run.name,
+        "collect_sha256": hashlib.sha256(data).hexdigest(),
+        "verdict": next(verdict(s) for s in sites if s["center"] == SUBJECT),
+        "sites": [written(s) for s in sites],
+    }
+
+
+# What one rest adds, in rad, by the rest in dt: a sixth of G as the job of 2027-01-01 read it at 151.
+READ_AT = (0, 8, 17, 34, 70, 310)
+LAST = ((0, -0.119, -0.085, -0.02, 0.052, 0.078), (0, -0.088, -0.079, -0.022, 0.013, 0.04))
+
+
+class Fault(NamedTuple):
+    size: float = 1.0  # of the curve that was read
+    start: int = 0  # dt by which the swing is whole; 0 for a line from 0 to 8 dt
+    own: float = 0.0  # share of the curve that is a phase of the qubit
+    memory: float = 0.0  # share by which a rest counts less where a rest of 310 dt stands before it
+    ripple: float = 0.0  # rad for each rest of up to 34 dt
+    period: float = 4.2  # dt
+    offset: float = 0.0  # rad per dt
+    drift: float = 0.0  # rad per dt by which the offset rises over the job
+    tilt: float = 0.0  # along z in circuits with a cz
+    lift: float = 0.15  # along z in circuits with pulses
+
+
+def added(fault: Fault, bit: int, rest: int) -> float:
+    """Turn that one rest adds to what no rest gives."""
+    at, curve = list(READ_AT), list(LAST[bit])
+    if fault.start:
+        at, curve = [0, fault.start, *at[1:]], [0, curve[1], *curve[1:]]
+    wave = fault.ripple * math.sin(2 * math.pi * rest / fault.period) if 0 < rest <= 34 else 0.0
+    return fault.size * float(np.interp(rest, at, curve)) + wave
+
+
+def angle_of(fault: Fault, kind: str, bit: int, repeats: int, rest: int, offset: float) -> float:
+    bare = kind.removeprefix(family.STILL)
+    if bare not in family.RESTS:
+        return family.PLANTED if kind == "planted" else 0.0
+    gaps = family.waits(bare, rest)
+    extra = (family.MANY - 1) * (family.LONG + family.LONGEST) if bare == "other" else 0
+    turn = offset * (sum(gaps) + extra)
+    if not repeats:
+        return turn
+    turn += family.MANY * 0.14
+    for gap in gaps[:-1]:
+        share = 1.0 if bare != "other" else fault.own
+        less = fault.memory if bare == "pairs" and gap != family.LONG else 0.0
+        turn += share * (1 - less) * added(fault, bit, gap)
+    return turn
+
+
+def laws_of(fault: Fault) -> dict[str, Array]:
+    """Law of the readings of one site for each circuit as sent, with errors of the readout of 0.01 and 0.02."""
+
+    def law_of(values: dict[int, float]) -> Array:
+        law = np.ones(len(INDEX))
+        for wire in range(family.WIRES):
+            one = 0.01 + values.get(wire, 0.0) * 0.97
+            law = law * np.where(INDEX >> wire & 1, one, 1 - one)
+        return np.asarray(law / law.sum())
+
+    place = {c.name: n / (len(family.design()) - 1) - 0.5 for n, c in enumerate(family.design())}
+    out = {
+        f"{family.READ}-{bit}-c{n}": law_of(dict.fromkeys(range(family.WIRES), bit))
+        for bit in (0, 1)
+        for n in family.PASSES
+    }
+    for kind, bit, repeats, rest, axes in family.rows():
+        for n in family.PASSES:
+            for axis in axes:
+                name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
+                turn = angle_of(fault, kind, bit, repeats, rest, fault.offset + fault.drift * place[name])
+                up = (fault.tilt if repeats else 0.0) + (fault.lift if "early" in kind else 0.0)
+                seen = {"x": 0.85 * math.cos(turn), "y": 0.85 * math.sin(turn), "z": up}[axis]
+                out[name] = law_of({0: (1 - seen) / 2, family.TARGET: 0.94 * bit})
+    return out
+
+
+KHZ = before.KHZ
+CASES: dict[str, tuple[Fault, tuple[str, ...]]] = {
+    "as read, in the gate": (Fault(), ("smooth", "gate", "last rest")),
+    "as read, in the qubit": (Fault(own=1.0), ("smooth", "qubit", "last rest")),
+    "as read, half in each": (Fault(own=0.5), ("smooth", "between", "last rest")),
+    "whole by 2 dt": (Fault(start=2), ("smooth", "front by 2", "gate")),
+    "whole by 4 dt": (Fault(start=4), ("front by 4", "gate")),
+    "a rest counts half behind a long one": (Fault(memory=0.5), ("gate", "longer memory")),
+    "ripples of 0.02 rad each, 4.2 dt": (Fault(ripple=0.02), ("ripples",)),
+    "ripples of 0.01 rad each, 4.2 dt": (Fault(ripple=0.01), ("ripples",)),
+    "ripples of 0.02 rad each, 2.5 dt": (Fault(ripple=0.02, period=2.5), ("ripples",)),
+    "ripples of 0.02 rad each, 9 dt": (Fault(ripple=0.02, period=9), ("ripples",)),
+    "gone": (Fault(size=0.0), ("not reproduced",)),
+    "a third of its size": (Fault(size=0.33), ("not reproduced",)),
+    "20 kHz": (Fault(offset=20 * KHZ), ("smooth", "gate", "last rest")),
+    "10 kHz of drift": (Fault(drift=10 * KHZ), ("smooth", "gate", "last rest")),
+    "a tilt of 0.3": (Fault(tilt=0.3), ("tips",)),
+}
+
+
+def numbers(found: dict[str, Any]) -> dict[str, float]:
+    one = found["neighbor_in"]["0"]
+    return {
+        "own": found["own"],
+        "near": found["near"],
+        "G(8)": one["gate"][AT],
+        "swing": one["swing"],
+        "chi2": sum(s["chi2"] for s in found["neighbor_in"].values()),
+        "moved": one["moved"]["G(8) 01"],
+    }
+
+
+def trials(item: tuple[Fault, int, int]) -> list[tuple[str, dict[str, float]]]:
+    fault, seed, count = item
+    draws, laws = np.random.default_rng(seed), laws_of(fault)
+    out = []
+    for _ in range(count):
+        found = site({name: draws.multinomial(family.SHOTS, law) for name, law in laws.items()}, LAYOUT)
+        out.append((verdict(found), numbers(found)))
+    return out
+
+
+def simulate(count: int = TRIALS) -> dict[str, Any]:
+    draws = np.random.default_rng(qrng_seeds.resolve(SIM_SEED)[0])
+    seeds = draws.integers(2**31, size=len(CASES))
+    items = [(fault, int(seed), count) for (fault, _), seed in zip(CASES.values(), seeds, strict=True)]
+    out = {}
+    for (label, (_, want)), read in zip(CASES.items(), parallel.ordered_map(trials, items, min_items=1), strict=True):
+        names = [name for name, _ in read]
+        columns = {k: [r[k] for _, r in read] for k in read[0][1]}
+        out[label] = {
+            "right": round(sum(all(w in name.split(", ") for w in want) for name in names) / count, 3),
+            "parts": {w: round(sum(w in name.split(", ") for name in names) / count, 3) for w in want},
+            "mean": {k: round(float(np.mean(v)), 3) + 0.0 for k, v in columns.items()},
+            "scatter": {k: round(float(np.std(v)), 3) for k, v in columns.items()},
+            "verdicts": {name: round(names.count(name) / count, 3) for name in sorted(set(names))},
+        }
+    return {"schema": "kernel-cz-short-rests-simulation-v1", "trials": count, "cases": out}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("run", type=Path, nargs="?")
+    source.add_argument("--simulate", action="store_true")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--out", type=Path)
+    choice.add_argument("--check", type=Path)
+    args = parser.parse_args()
+    read: Callable[[], dict[str, Any]] = simulate if args.simulate else lambda: analyze(args.run)
+    text = json.dumps(read(), indent=1) + "\n"
+    if args.check:
+        if args.check.read_text(encoding="utf-8") != text:
+            print(f"{args.check.name}: differs", file=sys.stderr)
+            return 1
+        print(f"{args.check.name}: recomputed")
+    elif args.out:
+        args.out.write_text(text, encoding="utf-8")
+    else:
+        print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
