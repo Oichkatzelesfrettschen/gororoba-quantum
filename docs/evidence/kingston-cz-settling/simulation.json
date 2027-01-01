@@ -500,7 +500,7 @@
     "t80 less waits": 2.118
    },
    "phase": {
-    "right": 0.895,
+    "right": 1.0,
     "verdicts": {
      "front by 2 in one state, settled by 16": 0.025,
      "front by 2 in one state, settled by 16 or 40": 0.855,
@@ -2142,7 +2142,7 @@
     "t80 less waits": 2.586
    },
    "phase": {
-    "right": 0.955,
+    "right": 0.965,
     "verdicts": {
      "drifts": 0.64,
      "flat": 0.315,
@@ -2155,7 +2155,7 @@
     }
    },
    "gate": {
-    "right": 0.765,
+    "right": 0.995,
     "verdicts": {
      "back by 17": 0.005,
      "back by 17 or 34": 0.12,
