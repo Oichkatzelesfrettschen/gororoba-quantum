@@ -208,3 +208,81 @@ def test_a_constant_row_admits_no_value(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(preflight_check.seed_provenance, "load", lambda _path, field: [row] if field == "seeds" else [])
     if preflight_check.ledger_values():
         raise AssertionError("a constant row entered the preflight admission")
+
+
+@pytest.mark.parametrize(
+    ("provider", "path", "value"),
+    [
+        ("ibm", ("remaining_seconds",), float("inf")),
+        ("ibm", ("reserve_seconds",), float("nan")),
+        ("ibm", ("reserve_seconds",), -1),
+        ("ibm", ("reserve_seconds",), 10**400),
+        ("quandela", ("estimated_credits",), -0.01),
+        ("iqm", ("max_credits",), float("nan")),
+        ("iqm", ("price_per_second",), -1),
+        ("iqm", ("expected_seconds",), float("inf")),
+        ("qi", ("queue_limit_at_submit",), float("nan")),
+        ("qi", ("shots",), True),
+        ("qi", ("queue_at_submit", "number_of_jobs_in_queue"), -1),
+    ],
+)
+def test_budget_rejects_unrepresentable_or_negative_fields(
+    provider: str, path: tuple[str, ...], value: Any, tmp_path: Path
+) -> None:
+    name = "record.json" if provider == "ibm" else "submission.json"
+    for source in (name, "cases.json"):
+        original = ROOT / RUNS[provider] / source
+        if original.exists():
+            shutil.copy2(original, tmp_path / source)
+    record = load(tmp_path / name)
+    target = record["budget_plan"] if provider == "ibm" else record
+    for field in path[:-1]:
+        target = target[field]
+    target[path[-1]] = value
+    store(tmp_path / name, record)
+    check(not preflight_check.budget(provider, tmp_path)[0])
+
+
+@pytest.mark.parametrize(
+    ("seconds", "rate", "ceiling", "admitted"),
+    [
+        (0.1, 0.2, 0.02, True),
+        (1.0000000000000002, 1.0000000000000002, 1.0000000000000004, False),
+    ],
+)
+def test_iqm_budget_agrees_with_the_case_contract(
+    seconds: float, rate: float, ceiling: float, admitted: bool, tmp_path: Path
+) -> None:
+    store(
+        tmp_path / "submission.json",
+        {"max_credits": ceiling, "expected_seconds": seconds, "price_per_second": rate},
+    )
+    store(tmp_path / "cases.json", {})
+    check(preflight_check.budget("iqm", tmp_path)[0] == admitted)
+
+
+def test_unreadable_contract_is_a_failed_gate(tmp_path: Path) -> None:
+    directory = copy_run("qi", tmp_path)
+    (directory / "case_meta.json").write_text("{")
+    check(failed("qi", directory) == ["gate 3 seed provenance", "case contract"])
+    check(run_cli("qi", directory).returncode == 1)
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "1e400", "1e-400", "-1", True])
+def test_invalid_string_balance_is_no_budget_number(value: Any) -> None:
+    check(preflight_check.numbers(value) is None)
+
+
+def test_budget_decimal_string_preserves_exact_balance() -> None:
+    check(preflight_check.numbers("1.0000000000000002") == preflight_check.numbers(1.0000000000000002))
+    left = preflight_check.numbers("1.00000000000000001")
+    right = preflight_check.numbers(1)
+    check(left is not None and right is not None and left[0] > right[0])
+
+
+def test_budget_checks_the_literal_not_a_rounded_amount(tmp_path: Path) -> None:
+    (tmp_path / "submission.json").write_text(
+        '{"max_credits":0.02,"expected_seconds":0.10000000000000000001,"price_per_second":0.2}'
+    )
+    store(tmp_path / "cases.json", {})
+    check(not preflight_check.budget("iqm", tmp_path)[0])

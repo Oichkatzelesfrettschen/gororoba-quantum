@@ -210,3 +210,89 @@ def test_command_line_exit_codes(tmp_path: Path) -> None:
     check("quandela.mitigations: required field is missing" in result.stdout)
     (case / "case_meta.json").write_text("{")
     check(run_cli(case).returncode == 2)
+
+
+# Every numeric field of the contract must reject nonfinite resources, even when
+# structural admission alone would otherwise be sufficient.
+@pytest.mark.parametrize("value", [float("inf"), -float("inf"), float("nan"), 10**400])
+@pytest.mark.parametrize(
+    ("provider", "path"),
+    [
+        ("ibm", ("expected_seconds",)),
+        ("ibm", ("expected_cost", "value")),
+        ("ibm", ("ibm", "rep_delay_s")),
+        ("ibm", ("ibm", "max_execution_seconds")),
+        ("ibm", ("ibm", "max_total_execution_seconds")),
+        ("ibm", ("ibm", "reserve_seconds")),
+        ("quandela", ("quandela", "max_credits")),
+        ("quandela", ("quandela", "per_job_credits")),
+        ("quandela", ("quandela", "routing_health_floor")),
+        ("iqm", ("iqm", "max_credits")),
+        ("iqm", ("iqm", "price_per_second")),
+        ("quantum_inspire", ("expected_cost", "value")),
+    ],
+)
+def test_unrepresentable_amount_never_admits(provider: str, path: tuple[str, ...], value: Any) -> None:
+    meta = good(provider)
+    target = meta
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    prefix = ".".join(path)
+    problems = check_case_contract.validate(meta)
+    check(
+        any(problem.startswith(f"{prefix}:") or problem.startswith(f"{path[0]}:") for problem in problems),
+        str(problems),
+    )
+
+
+@pytest.mark.parametrize("provider", [[], {}, False, None])
+def test_invalid_provider_is_a_verdict(provider: Any) -> None:
+    meta = good("ibm")
+    meta["provider"] = provider
+    check(any(problem.startswith("provider:") for problem in check_case_contract.validate(meta)))
+
+
+@pytest.mark.parametrize("value", [True, 1.0, 7.0])
+def test_backend_id_is_an_integer_not_a_numeric_alias(value: Any) -> None:
+    meta = good("quantum_inspire")
+    meta["quantum_inspire"]["backend_type_id"] = value
+    check(any(problem.startswith("quantum_inspire.backend_type_id:") for problem in check_case_contract.validate(meta)))
+
+
+@pytest.mark.parametrize(
+    ("seconds", "rate", "ceiling", "admitted"),
+    [
+        (0.1, 0.2, 0.02, True),
+        (1.0000000000000002, 1.0000000000000002, 1.0000000000000004, False),
+        (1e308, 1e308, 1e308, False),
+        (1e-320, 1e-320, 1e-100, True),
+    ],
+)
+def test_iqm_price_comparison_is_exact_for_parsed_decimals(
+    seconds: float, rate: float, ceiling: float, admitted: bool
+) -> None:
+    meta = good("iqm")
+    meta["expected_seconds"] = seconds
+    meta["expected_cost"]["value"] = 0
+    meta["iqm"].update(price_per_second=rate, max_credits=ceiling)
+    problems = check_case_contract.validate(meta)
+    check((not problems) == admitted, str(problems))
+
+
+@pytest.mark.parametrize("literal", ["Infinity", "NaN", "1e400"])
+def test_cli_rejects_nonfinite_ceiling(tmp_path: Path, literal: str) -> None:
+    meta = good("ibm")
+    encoded = json.dumps(meta).replace('"max_total_execution_seconds": 30', f'"max_total_execution_seconds": {literal}')
+    (tmp_path / "case_meta.json").write_text(encoded)
+    result = run_cli(tmp_path, "--require-approval")
+    check(result.returncode == 1, result.stdout + result.stderr)
+    check("ibm.max_total_execution_seconds:" in result.stdout)
+
+
+def test_cli_checks_the_literal_not_a_rounded_amount(tmp_path: Path) -> None:
+    meta = good("ibm")
+    encoded = json.dumps(meta).replace('"expected_seconds": 12.0', '"expected_seconds": 30.00000000000000000001')
+    (tmp_path / "case_meta.json").write_text(encoded)
+    result = run_cli(tmp_path)
+    check(result.returncode == 1 and "expected_seconds: exceeds" in result.stdout, result.stdout + result.stderr)

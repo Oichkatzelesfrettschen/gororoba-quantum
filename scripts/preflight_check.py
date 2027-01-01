@@ -28,6 +28,8 @@ import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -66,8 +68,12 @@ class Verdict:
 Check = Callable[[Path], tuple[bool, str]]
 
 
-def read(directory: Path, name: str) -> dict[str, Any]:
-    value = run_records.read_json(directory / name)
+def read(directory: Path, name: str, *, exact_numbers: bool = False) -> dict[str, Any]:
+    path = directory / name
+    if exact_numbers:
+        value = check_case_contract.read_decimal_json(path) if path.is_file() else None
+    else:
+        value = run_records.read_json(path)
     return value if isinstance(value, dict) else {}
 
 
@@ -91,21 +97,22 @@ def seconds_between(first: str, second: str) -> float:
 
 
 def is_number(value: Any) -> bool:
-    return isinstance(value, int | float) and not isinstance(value, bool)
+    return check_case_contract.number(value)
 
 
-def numbers(*items: Any) -> list[float] | None:
-    """The items as floats (a decimal string counts, as a balance records it); None when any is no number."""
+def numbers(*items: Any) -> list[Fraction] | None:
+    """Finite nonnegative resource amounts as exact decimal fractions; balances may be strings."""
     values = []
     for item in items:
         if isinstance(item, str):
             try:
-                item = float(item)
-            except ValueError:
+                decimal = Decimal(item)
+            except InvalidOperation:
                 return None
-        if not is_number(item):
+            item = decimal
+        if not is_number(item) or item < 0:
             return None
-        values.append(float(item))
+        values.append(Fraction(str(item)))
     return values
 
 
@@ -250,7 +257,7 @@ def seeds(provider: str, directory: Path) -> tuple[bool, str]:
 
 def budget(provider: str, directory: Path) -> tuple[bool, str]:
     if provider == "ibm":
-        plan = read(directory, "record.json").get("budget_plan", {})
+        plan = read(directory, "record.json", exact_numbers=True).get("budget_plan", {})
         bound = numbers(
             plan.get("max_total_execution_seconds"),
             plan.get("remaining_seconds"),
@@ -266,7 +273,8 @@ def budget(provider: str, directory: Path) -> tuple[bool, str]:
                 f"budget_plan: total {total} against remaining {remaining} less reserve {reserve}, combined {combined}",
             )
         return True, f"max_total_execution_seconds {total:g} within remaining {remaining:g} less reserve {reserve:g}"
-    submission, cases = read(directory, "submission.json"), read(directory, "cases.json")
+    submission = read(directory, "submission.json", exact_numbers=True)
+    cases = read(directory, "cases.json", exact_numbers=True)
     if provider == "quandela":
         bound = numbers(
             submission.get("credit_ceiling"),
@@ -274,14 +282,15 @@ def budget(provider: str, directory: Path) -> tuple[bool, str]:
             submission.get("estimated_credits"),
             submission.get("expected_seconds"),
             submission.get("platform_at_plan", {}).get("max_duration"),
+            cases.get("max_duration", 0),
         )
         if bound is None:
             return (
                 False,
                 "submission.json lacks a credit ceiling, estimate, expected seconds or platform duration limit",
             )
-        ceiling, maximum, estimated, seconds, limit = bound
-        if not estimated <= ceiling <= maximum or seconds > limit or cases.get("max_duration", 0) > limit:
+        ceiling, maximum, estimated, seconds, limit, case_limit = bound
+        if not estimated <= ceiling <= maximum or seconds > limit or case_limit > limit:
             return (
                 False,
                 f"estimate {estimated} ceiling {ceiling} max {maximum}, seconds {seconds} against limit {limit}",
@@ -303,10 +312,10 @@ def budget(provider: str, directory: Path) -> tuple[bool, str]:
         submission.get("queue_limit_at_submit"),
         submission.get("queue_at_submit", {}).get("number_of_jobs_in_queue"),
     )
-    if bound is None or not isinstance(submission.get("shots"), int):
+    if bound is None or check_case_contract.positive_int(submission.get("shots")) is not None:
         return False, "submission.json lacks the queue limit, own queue count or shot count"
     limit, jobs = bound
-    if limit < 1 or jobs >= limit:
+    if limit.denominator != 1 or jobs.denominator != 1 or limit < 1 or jobs >= limit:
         return False, f"own queue {jobs:g} reaches the limit {limit:g}"
     return True, f"own queue {jobs:g} below the limit {limit:g}"
 
@@ -384,7 +393,10 @@ def evaluate(provider: str, directory: Path) -> list[Verdict]:
             ok, detail = False, f"{type(error).__name__}: {error}"
         verdicts.append(Verdict(f"gate {number} {name}", ok, detail))
     if (directory / check_case_contract.CASE_FILE).is_file():
-        problems = check_case_contract.check_case_dir(directory)
+        try:
+            problems = check_case_contract.check_case_dir(directory)
+        except (OSError, ValueError) as error:
+            problems = [f"{type(error).__name__}: {error}"]
         verdicts.append(
             Verdict("case contract", not problems, "; ".join(problems[:3]) or "case_meta.json holds the contract")
         )

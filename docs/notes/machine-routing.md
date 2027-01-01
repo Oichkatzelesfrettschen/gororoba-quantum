@@ -51,7 +51,10 @@ violation, 2 reports a missing or unparsable file.
 - `iqm` block (this note adds it; the red-team template covers three providers): `qc`, `max_credits`, `price_per_second`,
   `calibration_set_id`, `prediction_sha256`, the fields `iqm_records` and the IQM receipt already bind.
 - Relations: the cost unit follows the provider (seconds for IBM, credits elsewhere), the expected cost and seconds stay
-  inside the ceilings of the provider block, and the Belenos `platform` equals `backend`.
+  inside the ceilings of the provider block, and the Belenos `platform` equals `backend`. Numeric resource amounts
+  must be finite and representable in the float range. Budget comparisons retain decimal literals, and IQM compares
+  the duration times rate against the ceiling exactly; the contract still does not establish a provider-enforced cap.
+  [Finite budget review](../archive/reviews/case-contract-finite-billing/record.md) records the rejected mutants.
 
 ## Pre-flight gates
 
