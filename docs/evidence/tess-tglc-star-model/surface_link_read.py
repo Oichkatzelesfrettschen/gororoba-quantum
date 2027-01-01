@@ -237,7 +237,7 @@ def error_of(gap: np.ndarray) -> float:
 
 
 def fresh_text(bar: float) -> list[str]:
-    """The joint bar: what it keeps of planted pairs, and the chance pairs of CCD 3, which had no part in choosing it."""
+    """The joint bar: what it keeps of planted pairs, and two sets of chance pairs that had no part in choosing it."""
     text = [f"joint bar: chi-square under {JOINT[0]:g} or a loss of at most {JOINT[1]:g}; planted pairs kept"]
     for band in (BAND, BRIGHT):
         loss, chi, _ = planted(band)
