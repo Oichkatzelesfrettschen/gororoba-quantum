@@ -44,7 +44,7 @@ def score(rows: list[Row]) -> dict[str, Any]:
     ]
     a, b = share(long, "300_d", "named_right"), share(short, "300_d", "named_right")
     gap = share(long, "300_d", "named")[0] - share(short, "300_d", "named")[0]
-    falls = [(r["300_d"]["named_right"] - r["cuts"]["3.5"]["300_d"]["named_right"]) / 200 for r in long]
+    falls = [(r["300_d"]["named_right"] - r["cuts"]["3.5"]["300_d"]["named_right"]) / r["300_d"]["trials"] for r in long]
     return {
         "pulsars": {"all": len(rows), "under 5 years": len(short), "over 6 years": len(long)},
         "P1": [verdict(min(v[0] for v in covered.values()) >= 0.95), covered],

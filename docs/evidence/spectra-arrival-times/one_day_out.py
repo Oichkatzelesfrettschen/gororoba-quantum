@@ -20,10 +20,9 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT), str(ROOT / "gororoba_quantum")]
-from gororoba_quantum.spectra import timing  # noqa: E402
-
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import parallel  # noqa: E402
+from spectra import timing  # noqa: E402
 
 HARMONICS = 30
 SESSION_GAP = 0.5  # d

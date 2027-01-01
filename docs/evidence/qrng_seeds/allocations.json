@@ -2565,11 +2565,18 @@
    "index": 1
   },
   {
-   "path": "docs/evidence/spectra-arrival-times/published_peaks.py",
-   "name": "SEED",
-   "value": 21665,
+   "path": "tests/test_spectra_timing.py",
+   "name": "default_rng",
+   "value": 29899,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
-   "index": 2
+   "index": 3
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets_checks.py",
+   "name": "SEED",
+   "value": 22262,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 4
   }
  ],
  "runtime": [

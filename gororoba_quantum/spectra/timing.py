@@ -151,9 +151,11 @@ def allowed(statistic: np.ndarray, drop: float) -> np.ndarray:
     return np.asarray(statistic >= np.nanmax(statistic, axis=0) - drop)
 
 
-def named(statistic: np.ndarray, drop: float, oversample: int = 3) -> np.ndarray:
-    """True where every allowed frequency lies within one resolution element of the largest statistic, so that the scan
-    names one period. A grid step is 1/OVERSAMPLE of an element."""
+def named(statistic: np.ndarray, drop: float, oversample: int = 3, least: float = 0.0) -> np.ndarray:
+    """True where the largest statistic is over LEAST and every allowed frequency lies within one resolution element of
+    it, so that the scan names one period. A grid step is 1/OVERSAMPLE of an element. Without LEAST the scan also names
+    1 to 2 percent of pure noise; take the highest statistic that the noise model rarely passes. A frequency that the
+    timing model absorbs has no statistic and never stands in the way of a name."""
     places = np.arange(len(statistic))[:, None]
     far = np.abs(places - np.nanargmax(statistic, axis=0)) > oversample
-    return np.asarray(~(allowed(statistic, drop) & far).any(axis=0))
+    return np.asarray(~(allowed(statistic, drop) & far).any(axis=0) & (np.nanmax(statistic, axis=0) > least))

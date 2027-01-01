@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from gororoba_quantum.spectra import series, timing
+
+from spectra import series, timing
 
 SERIES_SEED = 44929
 RNG = np.random.default_rng(SERIES_SEED)

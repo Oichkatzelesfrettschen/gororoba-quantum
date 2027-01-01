@@ -20,10 +20,9 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT), str(ROOT / "gororoba_quantum")]
-from gororoba_quantum.spectra import timing  # noqa: E402
-
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import parallel  # noqa: E402
+from spectra import timing  # noqa: E402
 
 DRAWS = 500
 CONTROL_SEED = 25937
@@ -66,7 +65,7 @@ def pulsar(item: tuple[int, str, str]) -> dict[str, Any]:
     peaks = np.nanmax(scan(marginal.noise(rng, 2 * DRAWS))[0], axis=0)
     limit = float(np.percentile(peaks[:DRAWS], LEVEL))
 
-    def read(residual: np.ndarray) -> dict[str, float]:
+    def read(residual: np.ndarray) -> dict[str, Any]:
         statistic, amplitude = (x[:, 0] for x in scan(residual[:, None]))
         k = int(np.nanargmax(statistic))
         return {"statistic": float(statistic[k]), "frequency": float(grid[k]), "amplitude_s": float(amplitude[k])}

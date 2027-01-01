@@ -6,7 +6,8 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
-from gororoba_quantum.spectra import timing
+
+from spectra import timing
 
 DATA_SEED = 5885
 NOISE_SEED = 18213
@@ -98,10 +99,12 @@ def test_one_period_is_named_only_when_the_open_set_is_one_peak() -> None:
         raise AssertionError(timing.allowed(statistic, 6.0).nonzero())
     if not timing.allowed(statistic, 6.0)[30, 1] or timing.allowed(statistic, 6.0)[3].any():
         raise AssertionError("the rival is missing from the set, or a period without a statistic is in it")
+    if timing.named(statistic, 6.0, least=49.0).any() or not timing.named(statistic, 6.0, least=47.0)[0]:
+        raise AssertionError("a peak under the least statistic gets a name, or one over it gets none")
 
 
 def test_the_order_of_the_noise_columns_does_not_depend_on_the_order_received() -> None:
-    rng = np.random.default_rng(5)
+    rng = np.random.default_rng(29899)
     basis, variance = (rng.random((40, 12)) > 0.7).astype(float), rng.random(12)
     shuffled = rng.permutation(12)
     first, second = timing.ordered(basis, variance), timing.ordered(basis[:, shuffled], variance[shuffled])

@@ -11,9 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from gororoba_quantum.spectra.timing import Arrivals
 from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import minimize
+
+from spectra.timing import Arrivals
 
 FASTEST = 4.0  # d, the shortest period of the red noise; shorter variation counts as white
 
