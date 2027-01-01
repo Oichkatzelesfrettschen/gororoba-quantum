@@ -8447,6 +8447,31 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/finite-symmetries/finite_symmetries.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/finite-symmetries/finite_symmetries.py --check docs/evidence/a5-exceptional-fibers/finite-symmetries/result.json",
+      "name": "core-a5-finite-symmetries",
+      "seconds": 1,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/finite-symmetries/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/w8-degree20-points/count_points.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/w8-degree20-points/count_points.py --check docs/evidence/a5-exceptional-fibers/w8-degree20-points/result.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "name": "core-a5-w8-degree20-points",
+      "seconds": 6,
+      "workers": 1,
+      "requires": [
+        "singular"
+      ],
+      "replays": [
+        "docs/evidence/a5-exceptional-fibers/w8-degree20-points/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error ci/replay_check.py docs/evidence/a5-exceptional-fibers/structure/quadric-and-germ-probes.json -- \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/structure/quadric_and_germ_probes.py {out}; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-quadric-and-germ-probes",
       "seconds": 7.0,

@@ -1,0 +1,211 @@
+{
+ "failed_basis_products": {
+  "eps_4": 0,
+  "eps_5": 0,
+  "psi_4": 0,
+  "psi_5": 0
+ },
+ "orbit_action": {
+  "eps_4": {
+   "B9": {
+    "image": "B9",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Ehat": {
+    "image": "Ehat",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Iso": {
+    "image": "Iso",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Nm": {
+    "image": "Np",
+    "image_nullity": 16,
+    "nullity": 16
+   },
+   "Np": {
+    "image": "Nm",
+    "image_nullity": 16,
+    "nullity": 16
+   },
+   "V": {
+    "image": "V",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "VB": {
+    "image": "VB",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Vam": {
+    "image": "Vap",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Vap": {
+    "image": "Vam",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "W8": {
+    "image": "W8",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Xm": {
+    "image": "Xp",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Xp": {
+    "image": "Xm",
+    "image_nullity": 8,
+    "nullity": 8
+   }
+  },
+  "eps_4 eps_5": {
+   "B9": {
+    "image": "B9",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Ehat": {
+    "image": "Ehat",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Iso": {
+    "image": "Iso",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Nm": {
+    "image": "Nm",
+    "image_nullity": 16,
+    "nullity": 16
+   },
+   "Np": {
+    "image": "Np",
+    "image_nullity": 16,
+    "nullity": 16
+   },
+   "V": {
+    "image": "V",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "VB": {
+    "image": "VB",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Vam": {
+    "image": "Vam",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Vap": {
+    "image": "Vap",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "W8": {
+    "image": "W8",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Xm": {
+    "image": "Xm",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Xp": {
+    "image": "Xp",
+    "image_nullity": 8,
+    "nullity": 8
+   }
+  },
+  "eps_5": {
+   "B9": {
+    "image": "B9",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Ehat": {
+    "image": "Ehat",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Iso": {
+    "image": "Iso",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Nm": {
+    "image": "Np",
+    "image_nullity": 16,
+    "nullity": 16
+   },
+   "Np": {
+    "image": "Nm",
+    "image_nullity": 16,
+    "nullity": 16
+   },
+   "V": {
+    "image": "V",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "VB": {
+    "image": "VB",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Vam": {
+    "image": "Vap",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "Vap": {
+    "image": "Vam",
+    "image_nullity": 12,
+    "nullity": 12
+   },
+   "W8": {
+    "image": "W8",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Xm": {
+    "image": "Xp",
+    "image_nullity": 8,
+    "nullity": 8
+   },
+   "Xp": {
+    "image": "Xm",
+    "image_nullity": 8,
+    "nullity": 8
+   }
+  }
+ },
+ "psi_4_boost_sign": 1,
+ "psi_5_is_the_scalar": true,
+ "relations": {
+  "eps_4 eps_5 = eps_5 eps_4": true,
+  "eps_4 psi_4 = psi_4^2 eps_4": true,
+  "eps_4 psi_5 = psi_5 eps_4": true,
+  "eps_4^2 = 1": true,
+  "eps_5 psi_5 = psi_5^2 eps_5": true,
+  "eps_5^2 = 1": true,
+  "psi_4 eps_5 = eps_5 psi_4": true,
+  "psi_4 psi_5 = psi_5 psi_4": true,
+  "psi_4^3 = 1": true,
+  "psi_5^3 = 1": true
+ },
+ "schema": "a5-finite-symmetries/1"
+}

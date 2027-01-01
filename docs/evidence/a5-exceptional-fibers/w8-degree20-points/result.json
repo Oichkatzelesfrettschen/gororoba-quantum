@@ -1,0 +1,108 @@
+{
+ "components": [
+  {
+   "degree20_dimension": 6,
+   "degree20_generator_degrees": [
+    9,
+    36
+   ],
+   "degree20_generators": 45,
+   "degree20_points": 4056,
+   "degree20_points_second_order": 4056,
+   "ideal_degree": 50,
+   "ideal_dimension": 6,
+   "prime_degrees": [
+    20,
+    30
+   ],
+   "root_of_minus_one": 2,
+   "source": "qi-g24-2774e7babc00.txt"
+  },
+  {
+   "degree20_dimension": 6,
+   "degree20_generator_degrees": [
+    9,
+    36
+   ],
+   "degree20_generators": 45,
+   "degree20_points": 4056,
+   "degree20_points_second_order": 4056,
+   "ideal_degree": 50,
+   "ideal_dimension": 6,
+   "prime_degrees": [
+    20,
+    30
+   ],
+   "root_of_minus_one": 3,
+   "source": "qi-g24-2774e7babc00.txt"
+  },
+  {
+   "degree20_dimension": 6,
+   "degree20_generator_degrees": [
+    9,
+    36
+   ],
+   "degree20_generators": 45,
+   "degree20_points": 4056,
+   "degree20_points_second_order": 4056,
+   "ideal_degree": 50,
+   "ideal_dimension": 6,
+   "prime_degrees": [
+    20,
+    30
+   ],
+   "root_of_minus_one": 2,
+   "source": "qi-g24-cd34b93859b3.txt"
+  },
+  {
+   "degree20_dimension": 6,
+   "degree20_generator_degrees": [
+    9,
+    36
+   ],
+   "degree20_generators": 45,
+   "degree20_points": 4056,
+   "degree20_points_second_order": 4056,
+   "ideal_degree": 50,
+   "ideal_dimension": 6,
+   "prime_degrees": [
+    20,
+    30
+   ],
+   "root_of_minus_one": 3,
+   "source": "qi-g24-cd34b93859b3.txt"
+  }
+ ],
+ "degenerate_section": {
+  "formula": 4056,
+  "points": 4056
+ },
+ "inputs": {
+  "qi-g24-2774e7babc00.txt": "416dc5d6c51bfbcde28945c18551e854373c5f332114b7e5f8469e97d6a304ec",
+  "qi-g24-cd34b93859b3.txt": "cadbaa6bcab1c0bdacab839549b38e41d74d731f7931e923bc9292a84f563b81"
+ },
+ "prime": 5,
+ "schema": "a5-w8-degree20-points/1",
+ "segre_sections": [
+  {
+   "formula": 8711,
+   "points": 8711,
+   "rank": 1
+  },
+  {
+   "formula": 5586,
+   "points": 5586,
+   "rank": 2
+  },
+  {
+   "formula": 4961,
+   "points": 4961,
+   "rank": 3
+  },
+  {
+   "formula": 4836,
+   "points": 4836,
+   "rank": 4
+  }
+ ]
+}
