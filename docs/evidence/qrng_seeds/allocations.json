@@ -2633,6 +2633,27 @@
    "value": 41619,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
    "index": 504
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/more_images.py",
+   "name": "SEED",
+   "value": 50573,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 505
+  },
+  {
+   "path": "tests/test_best_member_batched.py",
+   "name": "default_rng",
+   "value": 7254,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 507
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/more_images.py",
+   "name": "BOOTSTRAP_SEED",
+   "value": 10767,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 508
   }
  ],
  "runtime": [
