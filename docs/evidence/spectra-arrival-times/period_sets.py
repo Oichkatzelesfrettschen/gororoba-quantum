@@ -49,14 +49,17 @@ def plant(marginal: timing.Marginal, frequencies: np.ndarray, phases: np.ndarray
     return np.array(out).T
 
 
-def judge(scan: timing.Scan, residuals: np.ndarray, truth: np.ndarray, drop: float) -> dict[str, np.ndarray]:
+def judge(
+    scan: timing.Scan, residuals: np.ndarray, truth: np.ndarray, drop: float, least: float = 0.0
+) -> dict[str, np.ndarray]:
     statistic = scan(residuals)[0]
     element = 1.0 / float(np.ptp(scan.marginal.data.days))
     peak = scan.grid[np.nanargmax(statistic, axis=0)]
     near = np.abs(scan.grid[:, None] - truth) <= element
     return {
         "covered": (timing.allowed(statistic, drop) & near).any(axis=0),
-        "named": timing.named(statistic, drop),
+        "named": timing.named(statistic, drop, least=least),
+        "statistic": np.nanmax(statistic, axis=0),
         "right": np.abs(peak - truth) <= element,
         "peak": peak,
         "open_share": timing.allowed(statistic, drop).mean(axis=0),
@@ -111,6 +114,20 @@ def pulsar(item: tuple[int, int, int, str, str, str]) -> dict[str, Any]:
     return out
 
 
+def calibrated_drop(scan: timing.Scan, rng: np.random.Generator, strength: timing.Marginal) -> float:
+    """The 95th percentile of how far the true period falls below the peak, for signals of a statistic of EXPECTED under
+    STRENGTH in the noise model of the scan."""
+    grid, falls = scan.grid, []
+    for _ in range(DRAWS // BLOCK):
+        f, phase = rng.uniform(grid[0], grid[-1], BLOCK), rng.uniform(0, 2 * np.pi, BLOCK)
+        statistic = scan(plant(strength, f, phase) + scan.marginal.noise(rng, BLOCK))[0]
+        nearest = np.abs(grid[:, None] - f).argmin(axis=0)
+        falls.append(np.nanmax(statistic, axis=0) - statistic[nearest, np.arange(BLOCK)])
+    fall = np.concatenate(falls)
+    # Where the model leaves nothing of over 5 percent of the signals, every period stays open and none is named.
+    return min(1e9, float(np.nanpercentile(np.where(np.isfinite(fall), fall, np.inf), LEVEL)))
+
+
 def measure(data: timing.Arrivals, rng: np.random.Generator, trials: int) -> dict[str, Any]:
     marginal = timing.Marginal(data)
     grid = timing.frequency_grid(data.days)
@@ -119,16 +136,7 @@ def measure(data: timing.Arrivals, rng: np.random.Generator, trials: int) -> dic
     def truths(count: int) -> tuple[np.ndarray, np.ndarray]:
         return rng.uniform(grid[0], grid[-1], count), rng.uniform(0, 2 * np.pi, count)
 
-    # The drop is the 95th percentile of how far the true period falls below the peak in the noise model of the pulsar.
-    falls = []
-    for _ in range(DRAWS // BLOCK):
-        f, phase = truths(BLOCK)
-        statistic = scan(plant(marginal, f, phase) + marginal.noise(rng, BLOCK))[0]
-        nearest = np.abs(grid[:, None] - f).argmin(axis=0)
-        falls.append(np.nanmax(statistic, axis=0) - statistic[nearest, np.arange(BLOCK)])
-    fall = np.concatenate(falls)
-    # Where the model leaves nothing of over 5 percent of the signals, every period stays open and none is named.
-    drop = min(1e9, float(np.nanpercentile(np.where(np.isfinite(fall), fall, np.inf), LEVEL)))
+    drop = calibrated_drop(scan, rng, marginal)
     out: dict[str, Any] = {
         "arrivals": len(data.days),
         "span_years": float(np.ptp(data.days)) / timing.YEAR,

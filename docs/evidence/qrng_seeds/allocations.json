@@ -2577,6 +2577,13 @@
    "value": 22262,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
    "index": 4
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets_full_noise.py",
+   "name": "SEED",
+   "value": 47826,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 5
   }
  ],
  "runtime": [

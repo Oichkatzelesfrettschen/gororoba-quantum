@@ -71,3 +71,11 @@ def test_the_scorer_separates_the_gap_from_the_span() -> None:
         got = scorer.score_gaps([row(8, 200, 200, last=0, first=first)] * 6)
         if (got["P8"][0], got["P9"][0]) != want:
             raise AssertionError(got)
+
+
+def test_the_error_of_the_wrong_names_follows_the_spread_between_pulsars() -> None:
+    share, error = scorer.wrong([row(8, 100, 90), row(8, 100, 100)], "300_d")
+    if abs(share - 0.05) > 1e-12 or abs(error - 0.05) > 1e-12:
+        raise AssertionError((share, error))
+    if scorer.wrong([row(8, 0, 0)], "300_d")[0] != 0.0:
+        raise AssertionError("no name, and still a wrong one")

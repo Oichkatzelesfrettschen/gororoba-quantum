@@ -25,10 +25,15 @@ def share(rows: list[Row], kind: str, count: str) -> tuple[float, float]:
     return float(x.mean()), float(x.std(ddof=1) / np.sqrt(len(x))) if len(x) > 1 else float("nan")
 
 
-def wrong(rows: list[Row], kind: str) -> float:
-    """Wrong names as a share of the names given."""
-    names = sum(r[kind]["named"] for r in rows)
-    return 1 - sum(r[kind]["named_right"] for r in rows) / names if names else 0.0
+def wrong(rows: list[Row], kind: str) -> tuple[float, float]:
+    """Wrong names as a share of the names given, and its error as a ratio of sums over the pulsars."""
+    names = np.array([r[kind]["named"] for r in rows], dtype=float)
+    off = names - [r[kind]["named_right"] for r in rows]
+    if not names.any():
+        return 0.0, float("nan")
+    ratio, n = float(off.sum() / names.sum()), len(rows)
+    spread = float(((off - ratio * names) ** 2).sum())
+    return ratio, float(np.sqrt(n / (n - 1) * spread) / names.sum()) if n > 1 else float("nan")
 
 
 def verdict(ok: bool) -> str:
@@ -44,18 +49,20 @@ def score(rows: list[Row]) -> dict[str, Any]:
     ]
     a, b = share(long, "300_d", "named_right"), share(short, "300_d", "named_right")
     gap = share(long, "300_d", "named")[0] - share(short, "300_d", "named")[0]
-    falls = [(r["300_d"]["named_right"] - r["cuts"]["3.5"]["300_d"]["named_right"]) / r["300_d"]["trials"] for r in long]
+    falls = [
+        (r["300_d"]["named_right"] - r["cuts"]["3.5"]["300_d"]["named_right"]) / r["300_d"]["trials"] for r in long
+    ]
     return {
         "pulsars": {"all": len(rows), "under 5 years": len(short), "over 6 years": len(long)},
         "P1": [verdict(min(v[0] for v in covered.values()) >= 0.95), covered],
-        "P2": [verdict(max(off.values()) <= 0.05), off],
+        "P2": [verdict(max(v[0] for v in off.values()) <= 0.05), off],
         "P3": [verdict(right["300_d"][0] >= 0.9), right["300_d"]],
         "P4": [verdict(right["random"][0] >= 0.9), right["random"]],
         "P5": [verdict(len(bad) <= len(rows) / 10), bad],
         "P6": ["not decided" if len(short) < 3 else verdict(gap >= 0.1), gap],
         "P3a": [verdict(a[0] >= 0.95), a],
         "P3b": [
-            verdict(b[0] >= 0.5 and max(wrong(short, k) for k in KINDS) <= 0.05),
+            verdict(b[0] >= 0.5 and max(wrong(short, k)[0] for k in KINDS) <= 0.05),
             b,
             [wrong(short, k) for k in KINDS],
         ],

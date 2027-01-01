@@ -9,7 +9,7 @@ and the amplitude at a known period hold. **The first scan named 34 of 40 plante
 
 **All predictions that give a verdict hold, so by the rule set beforehand the method may name an unknown period of a sinusoid at the strength planted here.** Three conditions came out of the checks below: a name also needs a least statistic, the noise model needs red noise over the whole band, and a period over 1,000 days is only roughly right.
 The answer is every period whose statistic lies within a drop of the highest. A name is given only when all of them lie within one resolution element, 1/span in frequency, of the highest. A planted trial without a name counts as a failure.
-[Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random frequencies and 200 at 300 days; errors are the spread between pulsars. Percent:
+[Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random frequencies and 200 at 300 days; errors come from the spread between pulsars. Percent:
 
 | Id | Limit | Random | 300 days | Holds |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ A reader asked what the scan does with no signal, over the long periods and with
 | the same power law carried to 30 days | 2, J0023+0923 and J1125+7819 | 7 |
 | expected | 0.5 | 2.3 |
 
-So 9 of the 11 high peaks are what the red noise of the chains allows. Two remain, at 53 and 43 days; neither is claimed as a signal. Carrying the power law past the 30 frequencies at which it was fitted is an assumption.
+So 9 of the 11 high peaks are what the red noise of the chains allows once it is carried to 30 days; at the 30 frequencies alone it allows 6 of them. Two remain, at 53 and 43 days; neither is claimed as a signal. Carrying the power law past the 30 frequencies at which it was fitted is an assumption.
 
 **It also explains most wrong names.** With 300 sinusoids a pulsar, spread evenly in the logarithm of the period:
 
@@ -54,8 +54,8 @@ So 9 of the 11 high peaks are what the red noise of the chains allows. Two remai
 
 J1730-2304, one of the two pulsars of P5, goes from 44 wrong names of 192 to 2 of 278. J0023+0923 keeps 26 of 232, and its peak stays. Both columns plant a statistic of 60 under their own model, so the amplitudes of the second are larger.
 
-- **"Right" means one resolution element.** At 30 days that is under 1 percent of the period, near the span a factor of two. Over 1,000 days a third of the trials miss the period by more than 10 percent or get no name.
-- **A name is not a detection.** With nothing planted the scan names a period in 2.2 percent of pure noise, 5.4 in the worst pulsar. With a least statistic that 1 percent of the noise reaches (`least` in [timing.py](../../../gororoba_quantum/spectra/timing.py)) 0.6 percent get one, and the planted signals lose 2 names of 12,655.
+- **"Right" means one resolution element.** At 30 days that is 0.5 to 2.4 percent of the period, by the span; near the span it is a factor of two. Over 1,000 days a third of the trials miss the period by more than 10 percent or get no name.
+- **A name is not a detection.** With nothing planted the scan names a period in 2.2 percent of pure noise of the timing file's model, 5.4 in the worst pulsar. With a least statistic that 1 percent of the noise reaches (`least` in [timing.py](../../../gororoba_quantum/spectra/timing.py)) 0.6 percent get one, and the planted signals lose 2 names of 12,655.
   Under the noise of the timing file the published residuals of J1738+0333, J1918-0642 and J2043+1711 would get a name even so; under the noise carried to 30 days no pulsar does.
 - **Refused periods.** Where the timing model absorbs a sinusoid, as near one year, there is no statistic. Such a period is never in the set, so a name does not exclude it.
 - **Bounds.** One strength, a statistic of 60, which is well over the least statistic of 17 to 22; sinusoids alone. Weaker signals are not tested. The two Kaggle runs agree in every count and differ in the drop by at most 0.006.

@@ -19,7 +19,7 @@
 |---|---|---|
 | version 1 | 36cc222cd | replaced: error in the cuts; output unread |
 | version 2 | 3b770882c | stopped at the control, no fresh pulsar scanned |
-| version 3 | 402b53cc9 | complete in under 5 hours; the control holds; P1 to P6 pass. `fresh.json` is [period-sets-fresh.json](../period-sets-fresh.json), sha256 `3e72e737...`; `read.json` `16e646b4...` is not kept, since it repeats the reference |
+| version 3 | 402b53cc9 | complete in under 5 hours; the control holds; P1 to P6 pass. `fresh.json` is [period-sets-fresh.json](../period-sets-fresh.json), sha256 `3e72e737...`; its control is [period-sets-control.json](../period-sets-control.json), `16e646b4...` |
 | kernel `nanograv-period-gaps` | the commit in [run.py](run.py) | complete; the control holds; P8 and P9 pass. `fresh.json` is [period-sets-gaps.json](../period-sets-gaps.json), sha256 `16e860fc...`. Every count it shares with version 3 is equal |
 
 The review that allowed the first push read version 1. Versions 2 and 3 and the gap kernel went out on that review, each with a small change to the code, and had none of their own; the control guards the numbers of each. Both complete runs took just under and just over 5 hours, longer than the estimate.
