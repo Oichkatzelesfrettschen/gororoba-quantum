@@ -31,7 +31,8 @@ READ_SEED = 30877
 FRESH_SEED = 52505
 EXPECTED = 60.0
 FLOOR = 1e-6  # numerical only: the older floor of 1e-3 hid the true period of J1745+1017
-DRAWS = 1000
+DRAWS = 10_000
+BLOCK = 1000
 LEVEL = 95.0
 PERIOD = 300.0
 CUTS = (3.5, 4.5)  # years kept of a pulsar with at least CUT_FROM
@@ -119,10 +120,13 @@ def measure(data: timing.Arrivals, rng: np.random.Generator, trials: int) -> dic
         return rng.uniform(grid[0], grid[-1], count), rng.uniform(0, 2 * np.pi, count)
 
     # The drop is the 95th percentile of how far the true period falls below the peak in the noise model of the pulsar.
-    f, phase = truths(DRAWS)
-    statistic = scan(plant(marginal, f, phase) + marginal.noise(rng, DRAWS))[0]
-    nearest = np.abs(grid[:, None] - f).argmin(axis=0)
-    fall = np.nanmax(statistic, axis=0) - statistic[nearest, np.arange(DRAWS)]
+    falls = []
+    for _ in range(DRAWS // BLOCK):
+        f, phase = truths(BLOCK)
+        statistic = scan(plant(marginal, f, phase) + marginal.noise(rng, BLOCK))[0]
+        nearest = np.abs(grid[:, None] - f).argmin(axis=0)
+        falls.append(np.nanmax(statistic, axis=0) - statistic[nearest, np.arange(BLOCK)])
+    fall = np.concatenate(falls)
     # Where the model leaves nothing of over 5 percent of the signals, every period stays open and none is named.
     drop = min(1e9, float(np.nanpercentile(np.where(np.isfinite(fall), fall, np.inf), LEVEL)))
     out: dict[str, Any] = {
