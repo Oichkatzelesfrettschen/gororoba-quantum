@@ -51,7 +51,7 @@ It found each repair in the code and none that broke something, rebuilt three ci
 
 | Finding | Disposition |
 |---|---|
-| "Front by" has no error band, so one noisy start can make a front | refuted as a source of false fronts: noise of 0.04 rad makes one in 0.0015 of 40,000 curves, since 0.2 rad is 5 errors. The same count shows that a real change of 0.2 rad is missed in 0.28; stated in the case |
+| "Front by" has no error band, so one noisy start can make a front | no band added. A steady error of 0.04 rad makes a front in 0.0013 of 20,000 curves, since 0.2 rad is 5 errors; a cubic drift of 15 kHz does in 0.025 of the jobs. A real change of 0.2 rad is missed in 0.28. The simulation holds the counts and the case states them |
 | The gate with two times is named wrong in most jobs | known, the blind spot; the case now limits "back by R" to one time of recovery. A lower bound on chi squared would call good jobs uneven |
 | Prediction 3 follows from the last job and the picture | as the case says; it can fail, and the misfit tells whether the picture or the machine did |
 | What the waits add is taken off by an approximation | confirmed; stated |
@@ -65,8 +65,20 @@ It simulated the pulses in its own code, rebuilt the design and its lengths, der
 | Finding | Disposition |
 |---|---|
 | A single pulse in the middle of a wait parts axis and frequency | true for a steady frequency, which it cancels; behind a cz the frequency may change, and S(310) stays unknown without plain rests. Stated in the case, whose claim is on pairs |
-| "Front by" has no error band; a point 6 errors off can move it | as above: false fronts in 0.0015, missed small ones stated |
+| "Front by" has no error band; a point 6 errors off can move it | as above |
 | Prediction 3 follows from prediction 1 and the picture | as above |
 | The price cannot be computed again from nominal lengths, 21.4 s | the case names the compiled plan as its source: 22.58 s |
 | Wide lists of rests weaken "back by" | the share of jobs in which the rest stands alone is in the case |
 | Whether the seven cz do the same | open, and named in the limits |
+
+## Advisor, on 0a9802287: two statements to repair
+
+| Finding | Disposition |
+|---|---|
+| "0.99 to 1.00" for the phase contradicts the record, which has 0.965 under cubic drift | corrected |
+| "Rarely false" holds for steady, independent errors only | narrowed, with the 0.025 under cubic drift |
+| The counts of false and missed fronts come from a script outside the repository | now a part of the simulation, with the drawn seed of the record |
+| The plan, the tests and the text of the pull request cite different heads | all are made again on the last head, which the pull request names |
+| The hosted checks did not start | the account was locked for billing; the same commands ran on a cloud VM |
+
+It upheld the dispositions on the single pulse and the blind spot. The first two readers said "fix first"; the second of them was answered by statements and counts, without a change of the rule. Andorra Code said "proceed".
