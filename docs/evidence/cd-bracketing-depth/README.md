@@ -25,7 +25,7 @@ e_2 depends neither on the bracketing nor on the order of the factors, so it can
   x1 (x2 ((x3 x4) x5)) and ((x1 (x2 x3)) x4) x5. Each of the four pairs with equal parity disagrees on
   (66/155) 32^n - 24 8^n + 256 4^n - (5376/5) 2^n + 40448/31 of the 32^n basis tuples for n >= 1, so on 66/155 = 0.4258 of them in the limit.
 - **The number of depth-parity classes** for k factors is 1, 1, 2, 5, 10, 21, 42, 85, 170, 341 for k = 1 to 10, against the Catalan numbers 1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862 of all bracketings. For k >= 2 this is term k - 1 of the sequence A000975 that Huang, Mickey and
-  Xu (arXiv 1710.05651, Theorem 9) prove to count the distinct bracketings of the operation -a - b, where the parity of its leaf depth determines the sign of a factor. B. Csákány and T. Waldhauser (Multiple-Valued Logic 5, 2000; arXiv 1102.2124, section 5.3) had the count and the criterion before; E. Lehtonen and J. Huang (arXiv 2202.11826, section 7.2) extend it to depths mod k. The classes describe the change of the sign and not the number of distinct products.
+  Xu (arXiv 1710.05651, Theorem 9) prove to count the distinct bracketings of the operation -a - b, where the parity of its leaf depth determines the sign of a factor. B. Csákány and T. Waldhauser (Multiple-Valued Logic 5, 2000; arXiv 1102.2124) had the count floor(2^n/3) before, in section 5.3, with a criterion on the pattern of signs, and the sum over the leaf depths for p x + p y in section 6.4; J. Huang and E. Lehtonen (arXiv 2202.11826, section 7.2) treat depths mod k. The classes describe the change of the sign and not the number of distinct products.
 
 ## Why the four frozen pairs disagree equally often
 
@@ -37,22 +37,29 @@ n = 0. By induction on n the substitution, a bijection of the 5-tuples of indice
 
 A relabeling is not enough. Regard a bracketing as an unrooted tree with six ends, the five factors and the product; reversal, a permutation of the factors and re-rooting permute the ends. Under all 720 permutations the four pairs form two orbits: three pairs of caterpillar trees, and the pair above of two trees with three cherries.
 
-**The value 66/155.** A sequence of random columns cuts the space of vanishing sums down one dimension at a time. Any two indices generate an associative algebra, so the relative sign is +1 up to rank 2, and each of the 155 subspaces at which the rank becomes 3 is equally likely. The limit is the mean over these 155 subspaces of the probability to end in disagreement.
+**The value 66/155.** A sequence of random columns cuts the space of vanishing sums down one dimension at a time. Any two indices generate an associative algebra, so the relative sign is +1 up to rank 2. Each of the 155 subspaces at which the rank becomes 3 is equally likely, and the step to it gives the relative sign a value that depends on the subspace alone, -1 for some of them. The limit is the mean, over these 155 subspaces, of the probability to end in disagreement after starting there with that sign.
 
-**The same value holds for every frozen pair of six factors, and a second one appears at seven.** `identity_census.py` computes the limit of every pair of different bracketings with equal leaf depths mod 2:
+**A frozen pair whose trees share a part is a smaller frozen pair.** If both bracketings contain the same product of some factors, its sign cancels, and its index is uniform and independent of the other factors, so one factor can stand for it. If both multiply the same outer factor last, on the same side, that sign cancels too.
+So a pair of k factors that collapses in this way to one of j factors disagrees on exactly D^(k - j) times as many tuples, at every dimension D. The pairs of different bracketings with equal leaf depths mod 2 collapse as follows (`core`):
 
-| factors | frozen pairs | limit fraction of disagreement |
-|---|---|---|
-| 5 | 4 | 66/155 |
-| 6 | 28 | 66/155 |
-| 7 | 176 | 66/155 for 144 pairs, 13017/27559 for 32 pairs (27559 = 7 · 31 · 127) |
+| factors | frozen pairs | collapse to 5 factors | collapse to 7 factors | do not collapse | limit fraction of disagreement |
+|---|---|---|---|---|---|
+| 5 | 4 | | | 4 | 66/155 |
+| 6 | 28 | 28 | | 0 | 66/155 |
+| 7 | 176 | 144 | | 32 | 66/155 for the 144, 13017/27559 for the 32 (27559 = 7 · 31 · 127) |
+| 8 | 1,083 | 660 | 288 | 135 | 66/155 for the 660, 13017/27559 for the 288, not computed for the 135 |
 
-The limits are exact. The recursion over the subspaces runs modulo three primes whose product exceeds 2^92. Its denominators divide the product over the ranks r = 1 to k of 2^k (2^r - 1), below 2^76 for k = 7, so two different fractions of the table cannot agree modulo all three.
+The limits are exact. The recursion over the subspaces runs modulo three primes whose product exceeds 2^92. At rank r it divides by a divisor of 2^k (2^(k - r) - 1), and by 2^k - 1 at rank 0, so the denominator of a limit divides 2^(k(k - 1) + 1) times the product of 2^r - 1 over r = 1 to k.
+This is below 2^70 for k = 7, and a fraction of the table has a denominator below 2^15. A limit that agrees with it modulo all three primes therefore equals it. The script checks the divisors.
 
 ## Which laws fail, and how often
 
-**A law with one word on each side fails on half of all basis tuples in the limit, unless the total leaf depth of every variable agrees mod 2 on the two sides.** The depth law holds with repeated factors as long as every node multiplies two different nonzero sums of variables: a variable collects the depths of all its leaves. If the totals agree the
-relative sign freezes, as for the flexible law, which never fails on basis elements. So the limit does not rank the Moufang and Bol laws by strength.
+**Take a law with one word on each side, in which every variable occurs equally often on both sides and every node multiplies two different nonzero sums of variables mod 2. It fails on half of all basis tuples in the limit, unless the total leaf depth of every variable agrees mod 2 on the two sides.**
+If the totals agree the relative sign freezes, as for the flexible law, which never fails on basis elements. So the limit does not rank the Moufang and Bol laws by strength.
+
+*Proof.* Give every leaf its own bit in the depth law and set the bits of equal variables equal. If variable i occurs c_i times with total leaf depth s_i, the sign changes by the sum of c_i c_j b_i b_j over i < j plus the sum of (s_i + c_i (c_i - 1)/2) b_i. Equal c_i cancel all but the terms s_i b_i. ∎
+
+If the two sides have only the parities of the c_i in common, the criterion compares s_i + c_i (c_i - 1)/2, and the depths alone decide wrongly in both directions. (xy)(zx) = (wy)(zw) has equal depth totals mod 2 and the limit 1/2; x(x(yz)) = w(w(yz)) has different ones and the limit 0. The condition on the nodes is needed: in (xx)y = x(xy), which has the limit 0, a node multiplies x by x.
 
 With D = 2^n, for every n >= 1:
 
@@ -104,8 +111,7 @@ linear recurrence with the roots 32, 16, 8, 4, 2 and 1, each simple, after at mo
 
 On odd characters the sums -8, -4 and -2 occur and roots repeat; they do not reach these counts. The subspaces play the part that the lifting lemma of the [associator defect census](../../notes/topics/cd_associator_defect_census.md) gives them for three
 factors. **The argument covers every equation between fixed linear combinations of bracketed products of k basis elements, with or without conjugation, in which each factor occurs equally often mod 2 in every word:** the number of basis tuples
-that violate it is a combination of 1, 2^n, ..., (2^k)^n for all n >= k. All words of a tuple then have one index, so the equation is one relation between their signs. In a word the quadratic term of a pair of occurrences of factors i and j is
-b_i b_j, and b_i for i = j, so the quadratic part depends on the occurrences mod 2 alone and cancels in an even character. A kept column leaves the set of vanishing indices as it is, so a conjugation adds nothing. The roots 0 occur at no more than the k
+that violate it is a combination of 1, 2^n, ..., (2^k)^n for all n >= k. All words of a tuple then have one index, so the equation is one relation between their signs. In a word with c_i occurrences of factor i the pairs of occurrences give c_i c_j b_i b_j for i < j, which depends on the c_i mod 2 alone and cancels in an even character, and c_i (c_i - 1)/2 b_i for i = j, which is linear. A kept column leaves the set of vanishing indices as it is, so a conjugation adds nothing. The roots 0 occur at no more than the k
 ranks above 0. The script computes the case of five factors alone. The frozen pairs above are a second case.
 
 ## Evidence
@@ -125,10 +131,10 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 
 ## Open
 
-- Which limit fractions occur for frozen pairs of k factors, and what in the two trees decides between 66/155 and 13017/27559 at k = 7.
+- The limits of the 135 frozen pairs of eight factors that do not collapse, and the reason why the 32 such pairs of seven factors have one limit. At k = 8 the denominator bound is 2^92, so the exact comparison needs a fourth prime.
 - A Lean proof of the depth law.
 
 ## Replay
 
 `"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 65 to 95 s on 12 threads.
-`identity_census.py` beside it takes about 4 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers.
+`identity_census.py` beside it takes about 8 s for `--check`, 1 s for `--self-test` and 15 s for `--seven`, on six workers. `--check` computes the limit of the 32 pairs of seven factors that do not collapse; `--seven` computes all 176 without using the reduction.

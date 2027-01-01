@@ -10,10 +10,12 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "cd-bracketing-depth"))
-from bracketing_depth import require, table  # noqa: E402
-from identity_census import flip, interpolate, power_law, word_moves, word_rows  # noqa: E402
+from bracketing_depth import odd, require, table  # noqa: E402
+from identity_census import flip, interpolate, kernels, power_law, word_moves, word_rows  # noqa: E402
 
 A, B, C, S = 1, 2, 4, 8
 # Coefficients of h^4, ..., 1 in (h - 2)(h - 4)(3 h^2 + 18 h - 196)/60.
@@ -116,10 +118,34 @@ def nonassociating(sign, a, c, b):
     return sign[a, c] * sign[a ^ c, b] != sign[c, b] * sign[a, c ^ b]
 
 
+TRIANGLE_WORDS = [associator(p, q, p ^ S) for p, q in ((A, B), (B, C), (A, C))]
+
+
 def triangle_counts(last):
     """Ordered triangles at h = 2^n for n = 0 to last, from the strut s and the first ends a, b, c."""
-    words = [associator(p, q, p ^ S) for p, q in ((A, B), (B, C), (A, C))]
-    return [row.get(7, 0) for row in word_rows(4, words, last)]
+    return [row.get(7, 0) for row in word_rows(4, TRIANGLE_WORDS, last)]
+
+
+def graph_triangles(level):
+    """Triangles of the zero-product graph at h = 2^level, counted from the sign table."""
+    h = 1 << level
+    sign = table(level + 1)
+    a, b = np.array([(a, b) for a in range(1, h) for b in range(1, h) if a != b]).T
+    a, b, c, d = a[:, None], b[:, None], a[None], b[None]
+    joined = (a ^ b == c ^ d) & (sign[a, c] * sign[h + b, h + d] == sign[a, h + d] * sign[h + b, c])
+    edges = joined.astype(np.int64)
+    return int(np.sum(edges @ edges * edges)) // 6
+
+
+def simple_roots():
+    """Whether, at every kernel, each character of the three signs sums over the kept columns to their number or 0."""
+    moves = word_moves(4, TRIANGLE_WORDS)
+    for kernel in kernels(4)[0]:
+        kept = [change for target, change in moves(kernel) if target == kernel]
+        sums = {sum(-1 if odd(change & character) else 1 for change in kept) for character in range(8)}
+        if not sums <= {0, len(kept)}:
+            return False
+    return True
 
 
 def check():
@@ -135,6 +161,8 @@ def check():
             (a, b, c, a ^ b ^ c) for a in range(h) for b in range(h) for c in range(h) if nonassociating(sign, a, c, b)
         }
         require(multiply(sign, h) == expected, f"direct products at h = {h}")
+    require(simple_roots(), "the roots of the triangle counts")
+    require([graph_triangles(level) for level in (3, 4)] == [56, 2408], "triangles of the graph at h = 8 and 16")
     ordered = triangle_counts(10)
     fitted = interpolate(4, ordered)
     require(fitted == tuple(6 * Fraction(c) for c in TRIANGLES), "closed form of the triangles")

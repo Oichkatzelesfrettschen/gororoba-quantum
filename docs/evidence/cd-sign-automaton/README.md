@@ -10,7 +10,7 @@ the free program [Walnut](https://github.com/Walnut-Theorem-Prover/Walnut) imple
 
 *Proof.* The doubling rule changes the sign by an amount that depends on the new top digits and on which of p, q and p xor q vanish. The script builds the states this rule reaches and matches them one to one with the table (`match`).
 
-A twist tree that reads the digits of p and q in pairs is in J. W. Bales, arXiv 1602.02843, in the basis order whose newest generator has the lowest digit. He does not call it an automaton.
+A twist tree that reads the digits of p and q in pairs is in J. W. Bales, arXiv 1602.02843, in the basis order whose newest generator has the lowest digit. He does not call it an automaton. Four of the eight doubling products in his Table 1, as printed, do not give the octonions ([note](../../notes/1602.02843.md)); the product used here is not one of them.
 
 ## When two lines of two planes multiply to zero
 
@@ -33,7 +33,8 @@ The vertices are the planes (e_a, e_(h+b)) with 0 < a, b < h and a different fro
 
 triangles: 56, 2,408, 48,328 and 821,128 for h = 8, 16, 32 and 64.
 
-*Proof.* By statement 1 an ordered triangle is a strut constant s and three numbers a, b, c such that each two of them, with s, form a triple that does not associate. This is a condition on three relative signs of words in four indices, of the kind that the [bracketing record](../cd-bracketing-depth/README.md) treats: the number of solutions below 2^k is a combination
+*Proof.* By statement 1 an ordered triangle is a strut constant s and three numbers a, b, c such that e_p, e_q and e_(p xor s) do not associate for (p, q) = (a, b), (b, c) and (a, c). A triple that does not associate has independent indices, so the three planes are then distinct vertices. This is a condition on three relative signs in four indices.
+Each of them compares two words with the same factors, so its quadratic part cancels in a column that keeps the vanishing sums, and so does that of every product of the three. The argument of the [bracketing record](../cd-bracketing-depth/README.md) then applies to each of the eight characters of the three signs: the sum over the 2^r kept columns is 2^r or 0, which `simple_roots` confirms at all 67 subspaces. So the number of solutions below 2^k is a combination
 of 16^k, 8^k, 4^k, 2^k and 1 for k >= 4. Five exact counts give the coefficients, and the formula holds at k = 1, 2 and 3 as well (`triangle_counts`). ∎
 
 The formula was first fitted to the counts at h = 8 to 128 and had met the counts at 256 and 512 before this proof.
@@ -51,7 +52,7 @@ The rank of a multiplication matrix, a determinant and a sum over an unbounded n
 |---|---|
 | Automaton | the reachable states of the doubling rule, for every level; all 16,384 pairs of 7-digit numbers against `cd_core.cd_sign` |
 | Statement 1 | 23 states, for every level; explicit products of all sign choices at h = 2, 4 and 8; Walnut |
-| Statement 2 | exact counts at k = 1 to 10 with the bound on the order; Walnut matrices at k = 1 to 522 |
+| Statement 2 | exact counts at k = 1 to 10 with the bound on the order; the triangles of the graph itself, from the sign table, at h = 8 and 16; Walnut matrices at k = 1 to 522 |
 | Controls in Walnut | true: squares, anticommutation, the flexible law, associativity below 4, the Moufang law below 8. False, and reported false: associativity, associativity below 8, the Moufang law, a zero product for every admissible quadruple |
 | Controls here | a changed transition, a changed output and a triple that always associates are each found (`--self-test`) |
 

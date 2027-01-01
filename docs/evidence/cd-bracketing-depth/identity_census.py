@@ -6,6 +6,7 @@ up to sign, so the defect of the law is the absolute value of the signed sum of 
 """
 
 import itertools
+import math
 import sys
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -17,7 +18,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bracketing_depth import depths, law, nodes, odd, ordered_map, require, table, trees  # noqa: E402
 
-# Three primes below 2^31. Their product exceeds 2^92, the bound that makes the comparison of limits exact.
+# Three primes below 2^31. Their product exceeds 2^92. For k = 7 a limit has a denominator below 2^70 and a listed
+# fraction one below 2^15, so a limit that agrees with a listed fraction modulo all three primes equals it.
 PRIMES = (2147483647, 2147483629, 2147483587)
 MOUFANG = ("1/2", "-7", "28", "-32")
 LINEAR_MOUFANG = ("5/8", "-25/4", "0", "100", "-160")
@@ -45,6 +47,9 @@ CENSUS = {
 SUBSTITUTIONS = ((1, 2, 4, 8, 16), (1, 6, 4, 12, 16), (1, 7, 4, 12, 16), (1, 6, 4, 28, 16))
 # Number of frozen pairs of k factors at each limit fraction.
 FROZEN = {5: {"66/155": 4}, 6: {"66/155": 28}, 7: {"66/155": 144, "13017/27559": 32}}
+# Number of frozen pairs of k factors by the number of factors that remain once the shared subtrees are collapsed.
+CORES = {5: {5: 4}, 6: {5: 28}, 7: {5: 144, 7: 32}, 8: {5: 660, 7: 288, 8: 135}}
+CORE_LIMIT = {5: "66/155", 7: "13017/27559"}
 
 
 def add(*parts):
@@ -233,6 +238,66 @@ def power_law(coefficients, level):
     return sum(Fraction(c) * 2 ** (j * level) for c, j in zip(coefficients, range(k, -1, -1), strict=True))
 
 
+def occurrences(tree):
+    return (tree,) if isinstance(tree, int) else occurrences(tree[0]) + occurrences(tree[1])
+
+
+def rename(tree, leaves):
+    return leaves[tree] if isinstance(tree, int) else (rename(tree[0], leaves), rename(tree[1], leaves))
+
+
+def shift(tree, v, extra=True):
+    """The change of a generic word with repeated variables under the column v, from the depths and multiplicities."""
+    leaves = occurrences(tree)
+    total = sum(e for e, leaf in zip(depths(tree), leaves, strict=True) if v >> leaf & 1)
+    counts = Counter(leaves)
+    for i, j in itertools.combinations(counts, 2):
+        total += counts[i] * counts[j] * (v >> i & v >> j & 1)
+    if extra:
+        total += sum(math.comb(count, 2) for i, count in counts.items() if v >> i & 1)
+    return total & 1
+
+
+def word_shifts(extra=True):
+    """Generic words of at most five leaves in three variables, and those whose change differs from the formula."""
+    words = wrong = 0
+    for size in range(2, 6):
+        for tree in trees(0, size):
+            for leaves in itertools.product(range(3), repeat=size):
+                word = rename(tree, leaves)
+                products = nodes(word)[0]
+                if all(p and q and p != q for p, q in products):
+                    words += 1
+                    # Kernel 1 holds the zero form alone: the indices are independent.
+                    wrong += any(
+                        sum(flip(1, v, p, q) for p, q in products) & 1 != shift(word, v, extra) for v in range(8)
+                    )
+    return words, wrong
+
+
+def subtrees(tree):
+    return set() if isinstance(tree, int) else {tree} | subtrees(tree[0]) | subtrees(tree[1])
+
+
+def core(first, second):
+    """Number of factors left when each outer factor and each subtree that two bracketings share is collapsed."""
+    for i in (0, 1):
+        if first[i] == second[i]:
+            return core(first[1 - i], second[1 - i])
+    shared = subtrees(first) & subtrees(second)
+    if shared:
+        tree = shared.pop()
+        leaf = occurrences(tree)[0]
+        return core(replace(first, tree, leaf), replace(second, tree, leaf))
+    return len(depths(first))
+
+
+def replace(tree, old, new):
+    if tree == old:
+        return new
+    return tree if isinstance(tree, int) else (replace(tree[0], old, new), replace(tree[1], old, new))
+
+
 def frozen(k):
     """Pairs of different bracketings of k factors whose leaf depths agree mod 2."""
     classes = defaultdict(list)
@@ -264,18 +329,22 @@ def substitute(images, form):
     return out
 
 
+def relative(pair):
+    """The products whose signs multiply to the relative sign of two bracketings."""
+    return [node for tree in pair for node in nodes(tree)[0]]
+
+
 def same_flips(first, second, images):
-    """Whether the substitution carries every sign change of the first pair, at every kernel and row, to the second."""
+    """Whether the substitution carries every sign change of the first products to the second, at every kernel."""
     size = 1 << len(images)
     moved = [substitute(images, form) for form in range(size)]
     require(len(set(moved)) == size, "the substitution must be invertible")
-    words = [[node for tree in pair for node in nodes(tree)[0]] for pair in (first, second)]
     for kernel in kernels(len(images))[0]:
         target = sum(1 << moved[form] for form in range(size) if kernel >> form & 1)
         for v in range(size):
             back = sum(odd(image & v) << i for i, image in enumerate(images))
-            a = sum(flip(kernel, back, p, q) for p, q in words[0]) & 1
-            if a != sum(flip(target, v, p, q) for p, q in words[1]) & 1:
+            a = sum(flip(kernel, back, p, q) for p, q in first) & 1
+            if a != sum(flip(target, v, p, q) for p, q in second) & 1:
                 return False
     return True
 
@@ -342,6 +411,8 @@ def limit_part(pair):
             total = np.where(stays[rows], 0, signs[rows] * mean[child[rows]]).sum(axis=1) % prime
             rest = size - np.where(stays[rows], signs[rows], 0).sum(axis=1)
             inverse = {r: pow(r, -1, prime) for r in set(rest.tolist())}
+            bound = size * (2 ** (k - rank) - 1) if rank else size - 1
+            require(all(bound % r == 0 for r in inverse), "a denominator outside the bound that makes the limits exact")
             mean[rows] = total * np.array([inverse[r] for r in rest.tolist()]) % prime
         residues.append((1 - int(mean[0])) * pow(2, -1, prime) % prime)
     for name in FROZEN[k]:
@@ -351,9 +422,16 @@ def limit_part(pair):
     raise ValueError(f"unlisted limit of {pair}")
 
 
-def limits(k):
+def limits(k, every):
+    """Compare the limits of all frozen pairs, or of those that no shared subtree reduces to fewer factors."""
     pairs = frozen(k)
-    require(Counter(ordered_map(limit_part, pairs)) == FROZEN[k], f"limits of the frozen pairs of {k} factors")
+    cores = [core(*pair) for pair in pairs]
+    require(Counter(cores) == CORES[k], f"reduction of the frozen pairs of {k} factors")
+    chosen = [(pair, size) for pair, size in zip(pairs, cores, strict=True) if every or size == k]
+    found = ordered_map(limit_part, [pair for pair, _ in chosen])
+    require(found == [CORE_LIMIT[size] for _, size in chosen], f"limits of the frozen pairs of {k} factors")
+    if every:
+        require(Counter(found) == FROZEN[k], f"number of pairs at each limit for {k} factors")
     return len(pairs)
 
 
@@ -361,18 +439,34 @@ def check():
     names = ordered_map(census_part, list(CENSUS))
     first, *others = frozen(5)
     for other, images in zip([first, *others], SUBSTITUTIONS, strict=True):
-        require(same_flips(first, other, images), f"substitution {images}")
+        require(same_flips(relative(first), relative(other), images), f"substitution {images}")
     require([relabelings(first, other, 5) > 0 for other in others] == [False, True, True], "orbits under relabeling")
     frozen_law = ("66/155", "0", "-24", "256", "-5376/5", "40448/31")
     rows = defect_rows(5, {first[0]: 1, first[1]: -1}, 12)
     require(all(rows[n].get(2, 0) == law(frozen_law, n) for n in range(1, 13)), "law of the first frozen pair")
-    counted = {k: limits(k) for k in (5, 6)}
-    print(f"identity census: pass, {len(names)} laws, 3 substitutions, frozen pairs {counted}")
+    counted = {k: limits(k, every=k < 7) for k in (5, 6, 7)}
+    require(Counter(core(*pair) for pair in frozen(8)) == CORES[8], "reduction of the frozen pairs of 8 factors")
+    words, wrong = word_shifts()
+    require((words, wrong) == (1818, 0), "change of a word with repeated variables")
+    x, y, z, w = range(4)
+    for left, right, limit in (
+        (((x, y), (z, x)), ((w, y), (z, w)), Fraction(1, 2)),
+        ((x, (x, (y, z))), (w, (w, (y, z))), Fraction(0)),
+    ):
+        rows = defect_rows(4, {left: 1, right: -1}, 8)
+        require(interpolate(4, [row.get(2, 0) for row in rows])[0] == limit, f"limit of {left} = {right}")
+    print(f"identity census: pass, {len(names)} laws, 3 substitutions, frozen pairs {counted}, {words} words")
 
 
 def self_test():
     first, second, *_ = frozen(5)
-    require(not same_flips(first, second, SUBSTITUTIONS[0]), "the identity must not carry one pair to the other")
+    words = relative(first)
+    require(not same_flips(words, relative(second), SUBSTITUTIONS[0]), "the identity carries one pair to another")
+    cycle, back = (2, 4, 8, 16, 1), (16, 1, 2, 4, 8)
+    moved = [(substitute(cycle, p), substitute(cycle, q)) for p, q in words]
+    require(same_flips(words, moved, cycle), "a substitution must carry the products to their images")
+    require(not same_flips(words, moved, back), "the inverse substitution must fail")
+    require(word_shifts(extra=False)[1] > 0, "the formula without the multiplicities must fail")
     k, combination = laws()["left Moufang"]
     require(direct(k, combination, 3) == {0: 512}, "the octonions satisfy the Moufang law")
     broken = {tree: abs(c) for tree, c in combination.items()}
@@ -393,6 +487,6 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--self-test"]:
         self_test()
     elif sys.argv[1:] == ["--seven"]:
-        print(f"frozen pairs of seven factors: pass, {limits(7)} pairs {FROZEN[7]}")
+        print(f"frozen pairs of seven factors: pass, {limits(7, every=True)} pairs {FROZEN[7]}")
     else:
         raise SystemExit(__doc__)
