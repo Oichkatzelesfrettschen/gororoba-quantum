@@ -61,6 +61,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from bdsc_certificate import close  # noqa: E402
 from hypercomplex_cases import encoded, photonic_template  # noqa: E402
 from qd_platform import (  # noqa: E402
     PlatformError,
@@ -1214,12 +1215,29 @@ def expected_seconds_model(job: str) -> float:
     return ITERATION_SECONDS * len(job_rows(job)) + plan["estimated_shots"] / rate
 
 
+def check_request(built: Mapping[str, bytes], retained: Mapping[str, bytes], label: str) -> None:
+    """The rebuild is the retained request up to the numeric path of the processor.
+
+    The phase of a mesh element of no length is free, and BLAS kernels settle it apart by up to 3 pi / 2. So the angles
+    are held to the operator that they make, which template_experiment reads within 1e-9, and every other number to
+    CHECK_TOLERANCE. The circuit carries no float and stays exact."""
+    require(built["circuit.json"] == retained["circuit.json"], f"{label}/circuit.json differs from the builder's bytes")
+    if built["cases.json"] == retained["cases.json"]:
+        return
+    ours, theirs = (json.loads(d["cases.json"]) for d in (built, retained))
+    for manifest in (ours, theirs):
+        experiment, _ = template_experiment(manifest, json.loads(built["circuit.json"]))
+        require(experiment is not None, f"{label}: the template did not bind")
+        for setting in manifest["settings"]:
+            del setting["circuit_params"]
+    close(ours, theirs, label)
+
+
 def check_job(job: str) -> str:
     out = FAMILY_DIR / job
     rebuilt = documents(job)
     require(documents(job) == rebuilt, f"{job}: a second build differs from the first")
-    for name, data in rebuilt.items():
-        require((out / name).read_bytes() == data, f"{out}/{name} differs from the builder's bytes")
+    check_request(rebuilt, {name: (out / name).read_bytes() for name in rebuilt}, job)
     manifest, circuit, _ = load_case(out)
     experiment, settings = template_experiment(manifest, circuit)
     require(experiment is not None and len(settings) == len(job_rows(job)), f"{job}: the template did not bind")

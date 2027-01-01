@@ -105,8 +105,10 @@ have phases of their own that change with that. The number holds both, and the d
 - **151-138:** no repair yet. Pulses that turn the waits round should not start in the instant a cz ends; right before the next cz they do no harm.
 - On this machine a pulse that follows a cz at once needs a control of its own where a phase matters. One coupler of four shows the effect clearly.
 
-**Next check, for a case of its own.** At 151 alone: the pair with a first pulse 0, 2, 4, 8 and 16 dt behind the cz, and with 0, 4 and 16 dt between its two pulses, each with its match without the cz, read along z too. A fault of the axis does not
-grow with the gap between the pulses, a frequency that is off does. At 109: idle rests of 8, 17, 34 and 70 dt, to see how fast the gate comes back.
+**Next check, for a case of its own.** At 151: the first pulse 0 to 120 dt behind the cz, the second at the end of the wait. At 109: rests of 8, 17, 34 and 70 dt. The [case](../../../docs/evidence/kingston-cz-settling/case.md) holds both.
+
+**Corrected on 2026-12-31.** This place said that the gap between two pulses tells an axis that is off from a frequency that is off. It does not. Both enter by the phase of the qubit against its drive at the time of each pulse, so pairs of short pulses cannot part them. Plain rests see what the frequency adds plus what the gate changes,
+and no axis of a pulse. The laws fitted above differ in how that phase runs with time, and "axis" there means a step that is over when the second pulse starts.
 
 ## Checks
 

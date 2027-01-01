@@ -1,0 +1,25 @@
+track	era	part	orbit	S	r	weight
+ZTF orbit	early	all	2915	9.953	22.85	188.589
+ZTF orbit	early	g	2915	3.298	23.22	40.942
+ZTF orbit	early	r	2915	6.442	22.83	75.948
+ZTF orbit	early	i	2915	7.019	22.70	71.700
+ZTF orbit	early	first half	2915	8.512	22.89	148.196
+ZTF orbit	early	second half	2915	5.201	22.72	40.393
+ZTF orbit	late	all	3210	4.955	22.68	34.271
+ZTF orbit	late	g	3210	-inf	-	0.000
+ZTF orbit	late	r	3210	-inf	-	0.000
+ZTF orbit	late	i	3210	4.955	22.68	34.271
+ZTF orbit	late	first half	3210	4.852	22.58	27.307
+ZTF orbit	late	second half	3210	1.385	23.20	6.964
+catalogued orbit	early	all	0	0.047	28.78	235.371
+catalogued orbit	early	g	0	-0.040	-	54.064
+catalogued orbit	early	r	0	0.534	25.63	90.529
+catalogued orbit	early	i	0	-0.426	-	90.778
+catalogued orbit	early	first half	0	0.328	26.51	174.302
+catalogued orbit	early	second half	0	-0.460	-	61.068
+catalogued orbit	late	all	0	0.803	24.67	34.963
+catalogued orbit	late	g	0	-inf	-	0.000
+catalogued orbit	late	r	0	-inf	-	0.000
+catalogued orbit	late	i	0	0.803	24.67	34.963
+catalogued orbit	late	first half	0	0.561	24.94	28.003
+catalogued orbit	late	second half	0	0.674	23.98	6.960

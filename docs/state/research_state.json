@@ -4970,6 +4970,13 @@
       "run": "results/live/2026-12-31T061727.093428Z",
       "family": "kernel_cz_rest",
       "question": "Is the turn that a rest behind each of seven CZ adds at qubits 151 and 109 of Kingston made during the rest or by gates that turn another angle once rested, and do 53-52 and 67-66 stay without it?"
+    },
+    {
+      "id": "ibm-kingston-cz-settling",
+      "provider": "ibm",
+      "run": "results/live/2027-01-01T015934.681689Z",
+      "family": "kernel_cz_settling",
+      "question": "How long must a pulse wait behind a CZ of qubit 151 with 138 on Kingston until its place no longer matters, and how short a rest brings back the turn of a CZ of 109 with 118, with 53-52 and 67-66 beside them?"
     }
   ],
   "claims": [
@@ -11110,6 +11117,43 @@
       ],
       "depends_on": [
         "ibm-kingston-a-rested-cz-of-109-and-118-turns-by-another-angle"
+      ]
+    },
+    {
+      "id": "ibm-kingston-a-rest-of-8-dt-between-cz-of-151-and-138-turns-151-back",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job a rest of 8 dt between seven CZ of 151 with 138 turns 151 back by 0.71 and 0.53 rad (138 in 0 and 1, each 0.035 from the shots) against seven CZ in a row, 17 dt by 0.51 and 0.47, and 310 dt turn it forward by 0.47 and 0.24. The swing at 8 dt stands in each of the four passes, between 0.47 and 0.80 rad. If all that the pulses see were a frequency, the waits would make 0.09 and 0.11 rad of it.",
+      "boundary": "Read from the table after the verdict at 151 was withheld. No mechanism is named: a change of the gate behind a short rest and a phase within the first 4 dt read alike. One rest under 17 dt was played.",
+      "documents": [
+        "results/live/2027-01-01T015934.681689Z/RESULT.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2027-01-01T015934.681689Z/collect.json",
+          "sha256": "37e34552c7e257bd0b4654a004e831e44ad4d99ba19b80aa2fadfac4414ab9ad"
+        },
+        {
+          "path": "results/live/2027-01-01T015934.681689Z/cz_settling.json",
+          "sha256": "a3c4a6506c392bf886ede1e44a091fb85b409157cacf6442ab367ddae6b7e433"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-settling/passes.json",
+          "sha256": "59ad6d76bf06f8290c9c60dc9f45ac64f240158a5af54867df7477412c462552"
+        }
+      ],
+      "gates": {
+        "core-kingston-cz-settling-passes": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-settling"
+      ],
+      "depends_on": [
+        "ibm-kingston-rests-of-109-and-118-meet-no-single-law-and-151-is-withheld"
       ]
     }
   ]

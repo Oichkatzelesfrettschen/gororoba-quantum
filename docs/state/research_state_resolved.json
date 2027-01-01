@@ -10787,6 +10787,45 @@
         "ibm-kingston-cz-rest"
       ],
       "depends_on": []
+    },
+    {
+      "id": "ibm-kingston-rests-of-109-and-118-meet-no-single-law-and-151-is-withheld",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcrghp60csbc73fjqe40 of 2027-01-01 (528 circuits of 1,024 shots on ibm_kingston, 24 s charged) the rule fixed before the run reads \"uneven\" at qubit 109 with 118 and \"tips\" at 151 with 138. At 109 rests of 8, 17, 34, 70 and 310 dt between seven CZ add 0.33, 0.51, 0.53, 0.41 and 0.50 rad with 118 in 0 and 0.16, 0.27, 0.21, 0.22 and 0.16 with it in 1 (each 0.035 from the shots), and neither an exponential nor a step with one time for both states meets the twelve turns (chi squared 30 and 33 against a bound of 26). At 151 two readings along z lie 0.31 apart against a bound of 0.25, so no time is read. 53-52 and 67-66 read \"flat\" and \"nothing added\".",
+      "boundary": "One job, two couplers with an effect. \"Uneven\" hangs on the rest of 70 dt with 118 in 0; without that point the chi squared is 15. 109 passes the check along z by 0.004, and one kind of circuit, with two pulses at once behind the CZ, decides that check at every center for a reason that is not known. What a rest adds includes a phase of the first 4 dt that no pulse sees.",
+      "documents": [
+        "results/live/2027-01-01T015934.681689Z/RESULT.md",
+        "docs/evidence/kingston-cz-settling/case.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2027-01-01T015934.681689Z/collect.json",
+          "sha256": "37e34552c7e257bd0b4654a004e831e44ad4d99ba19b80aa2fadfac4414ab9ad"
+        },
+        {
+          "path": "results/live/2027-01-01T015934.681689Z/cz_settling.json",
+          "sha256": "a3c4a6506c392bf886ede1e44a091fb85b409157cacf6442ab367ddae6b7e433"
+        },
+        {
+          "path": "docs/evidence/kingston-cz-settling/case.md",
+          "sha256": "179f1e71be21a3d0059288b1d4cb3a01efd9145aa3ad50f39d34ffaba399deca"
+        }
+      ],
+      "gates": {
+        "core-kernel-cz-settling-result": "replay",
+        "core-kingston-cz-settling-passes": "replay"
+      },
+      "domain": "hardware",
+      "assumptions": [],
+      "supersedes": [],
+      "superseded_by": null,
+      "acquisitions": [
+        "ibm-kingston-cz-settling"
+      ],
+      "depends_on": [
+        "ibm-kingston-a-rested-cz-of-109-and-118-turns-by-another-angle"
+      ]
     }
   ]
 }
