@@ -5,7 +5,8 @@
     more_images.py cover ROOT BINNED --kernel DE440S
     more_images.py fetch FIELDS [--images 16]
     more_images.py null ROOT BINNED FIELDS --kernel DE440S --out FILE [--images 16]
-    more_images.py score FILE
+    more_images.py keep FILE FIELDS --out more-images.json
+    more_images.py score more-images.json
 
 FIELDS is a scratch directory with one cutout for each image. The fields come from the image cubes that MAST keeps in
 the public bucket of the AWS open data registry: uncompressed, with the frames of a pixel side by side, so a row of a
@@ -15,6 +16,7 @@ field is one range of bytes and a field is a fifth of what TESScut sends. The ca
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import io
 import json
@@ -226,18 +228,42 @@ def limits(shares: np.ndarray) -> tuple[float, float, float]:
     return mean, mean - half, mean + half
 
 
+def keep(rows: list[dict[str, Any]], fields: Path) -> str:
+    """The retained record: one line for each image, with its field and the two ranks and the extent of each track."""
+    corners, lines = places(), []
+    for key, n in sorted({(r["key"], r["image"]) for r in rows}):
+        mine = [r for r in rows if (r["key"], r["image"]) == (key, n)]
+        cube = hashlib.sha256((fields / key / str(n) / "cube.npy").read_bytes()).hexdigest()
+        line = {"key": key, "image": n, "corner": corners[key][n], "cube_sha256": cube}
+        line |= {name: [round(r[name], 7) for r in mine] for name in ("p", "p_one")}
+        lines.append(line | {"extent": [None if r["score"] is None else max(r["extent"]) for r in mine]})
+    return (
+        '{"images": [\n' + ",\n".join(json.dumps(x, separators=(",", ":"), allow_nan=False) for x in lines) + "\n]}\n"
+    )
+
+
+def tracks_of(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """The scored tracks of a retained record, as score reads them."""
+    return [
+        {"key": image["key"], "image": image["image"], "p": p, "p_one": one, "extent": extent}
+        for image in record["images"]
+        for p, one, extent in zip(image["p"], image["p_one"], image["extent"], strict=True)
+        if extent is not None
+    ]
+
+
 def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key in ei.SEEDS:
-        mine = [r for r in rows if r["key"] == key and r["score"] is not None]
+        mine = [r for r in rows if r["key"] == key]
         groups = [[r for r in mine if r["image"] == n] for n in sorted({r["image"] for r in mine})]
         used = [g for g in groups if len(g) >= LEAST_SCORED]
         got: dict[str, Any] = {"scored": [len(g) for g in groups], "images": len(used)}
         if len(used) < 6:
             out[key] = got | {"verdict": None}
             continue
-        middle = float(np.median([max(r["extent"]) for g in used for r in g]))
-        sets = {"all": used, "wide": [[r for r in g if max(r["extent"]) > middle] for g in used]}
+        middle = float(np.median([r["extent"] for g in used for r in g]))
+        sets = {"all": used, "wide": [[r for r in g if r["extent"] > middle] for g in used]}
         for name, some in sets.items():
             eight = np.array([np.mean([r["p"] <= CUT for r in g]) for g in some])
             first = np.array([np.mean([r["p_one"] <= RATE for r in g]) for g in some])
@@ -255,7 +281,7 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=("places", "control", "cover", "fetch", "null", "score"))
+    parser.add_argument("stage", choices=("places", "control", "cover", "fetch", "null", "keep", "score"))
     parser.add_argument("paths", type=Path, nargs="*")
     parser.add_argument("--kernel")
     parser.add_argument("--images", type=int, default=IMAGES, choices=(IMAGES, EXTENDED))
@@ -269,8 +295,10 @@ def main() -> None:
         control(a.paths[0])
     elif a.stage == "cover":
         cover(ei.Search(a.paths[0], a.paths[1], a.kernel))
+    elif a.stage == "keep":
+        a.out.write_text(keep(json.loads(a.paths[0].read_text())["rows"], a.paths[1]))
     elif a.stage == "score":
-        print(json.dumps(score(json.loads(a.paths[0].read_text())["rows"]), indent=1))
+        print(json.dumps(score(tracks_of(json.loads(a.paths[0].read_text()))), indent=1))
     else:
         root, binned, fields = a.paths
         got = null(ei.Search(root, binned, a.kernel), root, fields, a.out.with_suffix(".partial.json"), a.images)

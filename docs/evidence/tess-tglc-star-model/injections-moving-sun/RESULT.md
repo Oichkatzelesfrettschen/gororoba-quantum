@@ -134,3 +134,31 @@ Flipped in x, in y or in both, and transposed, a group keeps its members and its
 - **Edge:** an upright member whose middle lies outside the image is left out, a turned one is not, and a place with more scored members than the peak stays in the null. This touches 83 of the 1,998 tracks of chip 3 and raises their p; none of them passes.
 
 The control, the peaks and the bodies come from `e9a59072c`, which stacks the tracks of a group from shared partial sums; the null tracks were read again at `16ae29501` to record each orientation, with equal ranks.
+
+## The rank on sixteen further images of each chip
+
+**At the cut of 0.0082 the rank passes 0.72 percent of 16,000 null tracks on chip 4 and 0.81 percent of 15,988 on chip 3, so by the rule set beforehand it serves detections.** With the image as the unit the one-sided 97.5 percent upper limits are 1.02 and 1.12 percent: the rate to quote is the mean with its limit, and a true rate slightly over 1 percent is not excluded
+([predictions](PREDICTIONS-more-images.md), [script](more_images.py), [record](best-member/more-images.json)).
+
+| Percent of null tracks that pass, mean and limits over 16 images | Chip 4 | Chip 3 |
+|---|---|---|
+| Eight orientations at 0.0082, all tracks | 0.72 (0.42 to 1.02) | 0.81 (0.51 to 1.12) |
+| The same, tracks over the median extent | 0.47 (0.21 to 0.74) | 0.73 (0.36 to 1.10) |
+| First rank at 0.01, all tracks | 0.98 (0.68 to 1.27) | 1.18 (0.83 to 1.52) |
+| The same, tracks over the median extent | 0.73 (0.39 to 1.06) | 1.13 (0.72 to 1.53) |
+| Single images, eight orientations | 0.1 to 2.5 | 0.0 to 1.5 |
+
+| Id | Found | Holds |
+|---|---|---|
+| F0, the fetch | both held fields return with their recorded sha256; four fields that TESScut had sent equal their S3 versions | yes |
+| F1, the reading | all 4,000 recorded null tracks return | yes |
+| F2, F3, F4 | lower limits, means and wide groups as in the table | yes, on both chips |
+| F5, first rank | reported without a limit | |
+| F6, chip 4 | the first rank passes 0.98 percent, so the 1 of 1,000 on the held image was the image | yes |
+
+- **Extension:** over the first eight images chip 4 passed 0.75 percent and chip 3 0.88. The second lies between 0.75 and 1.25, so the next eight were read for both chips, once, and the verdict comes from all sixteen.
+- **Images differ:** one image of chip 4 passes 2.5 percent and one 0.1. The rate holds for a track on an image drawn from the chip, not for every image. The section above calls one image one draw for a fixed threshold; the rank normalizes within the image and varies less, by 0.57 points on both chips.
+- **First rank:** its mean on chip 3 is over 1 percent, and its limits hold 1 percent on both chips. The choice of the eight orientations now rests on the simulation and on a lower mean on both chips of the same tracks.
+- **Scope:** camera 1 of sector 73, three-hour bins, groups of the held family. Other sectors, cameras and bin lengths are not covered.
+
+Replay: `python more_images.py score best-member/more-images.json` gives the table. The null tracks came from `c9c0e27e3` on one NVIDIA RTX 4070 Ti.
