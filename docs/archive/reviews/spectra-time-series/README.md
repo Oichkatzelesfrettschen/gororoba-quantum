@@ -59,3 +59,12 @@ Period sets, after c282c6951:
 | The control of the Kaggle run is not kept (Mistral) | Fixed: period-sets-control.json |
 | The red noise of the chain is not compared with that of the timing file (Andorra) | Done for the 20 pulsars that hold both; on the page |
 | The larger amplitudes and the 2,000 draws of the exploratory run | On the page; the predicted run uses the first amplitudes and 10,000 draws |
+| The drop is taken at the nearest grid step, and the coverage counts one resolution element (Gemini) | Boundary: both were fixed in the predictions; it makes the coverage of P1 larger than 95 percent |
+| "Over 6 years" is coded as at least 6; the steps of an element are fixed at 3 (Gemini) | Boundary: no pulsar lies at 6 years, and the grid has 3 steps to an element |
+| `versions.txt` does not say which run wrote it (Gemini) | Both runs gave the same bytes |
+| No replay line; the present code writes more fields than the fresh record (Mistral) | Fixed: on the page |
+| The least statistic is drawn from the noise model of the scan (DeepSeek) | On the page |
+| The 30-frequency chain model takes its drop from the timing file's noise (DeepSeek) | Boundary: only the names of noise and of the published residuals under that model use it, and the page quotes neither |
+| That a timing file holds 30 frequencies is not in the record (Andorra) | Read from the 20 files with PINT: 30 in each |
+
+Advisor, at f6f9edf05: fix first. The records are replayed with the present code on two pulsars; three sentences now agree with the failed Q4; its cause, shallow red noise carried past its fitted range, is on the page.
