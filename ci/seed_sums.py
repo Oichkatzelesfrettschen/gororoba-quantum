@@ -63,7 +63,7 @@ import seed_provenance as provenance
 
 sys.path.insert(0, str(provenance.ROOT / "gororoba_quantum"))
 
-import parallel  # noqa: E402
+import parallel
 
 LEDGER = provenance.ROOT / "ci" / "seed_sums.json"
 CONSTRUCTORS = frozenset(

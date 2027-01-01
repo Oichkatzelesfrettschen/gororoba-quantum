@@ -1090,7 +1090,7 @@ def self_test() -> dict[str, Any]:
 
 def warm_worker(item: int) -> int:
     """A pool item whose unpickling imports this module, and with it numpy, qiskit and branch_dm, in the worker."""
-    import qiskit_aer.noise.errors.base_quantum_error  # noqa: F401
+    import qiskit_aer.noise.errors.base_quantum_error
     import qiskit_aer.utils  # noqa: F401
 
     return item

@@ -64,7 +64,7 @@ from iqm_jobs import CASE_SCHEMA, ceiling_credits, dump, write_atomic  # noqa: E
 from iqm_platform import sha256  # noqa: E402
 from iqm_probe_audit import Register  # noqa: E402
 from iqm_signed_probe import (  # noqa: E402
-    relaxed,  # noqa: E402
+    relaxed,
     target_of,
     to_iqm,
 )

@@ -11,7 +11,7 @@ import pytest
 
 pytest.importorskip("qiskit")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-import ibm_fractional_compare as fc  # noqa: E402
+import ibm_fractional_compare as fc
 
 
 def require(condition: bool, message: str) -> None:

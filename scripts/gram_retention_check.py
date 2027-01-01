@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-from gram_transfer_check import _verify  # noqa: E402
+from gram_transfer_check import _verify
 
 
 def forecast(record: dict[str, Any]) -> dict[str, float]:

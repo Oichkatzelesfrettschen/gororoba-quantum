@@ -25,7 +25,7 @@ import requests  # type: ignore[import-untyped, unused-ignore]
 from qiskit_ibm_runtime import QiskitRuntimeService
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-import ibm_account  # noqa: E402
+import ibm_account
 
 
 def diagnose(backend_name: str) -> dict[str, Any]:

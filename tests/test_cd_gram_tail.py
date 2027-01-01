@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/cd-gram-tail"))
-import block  # noqa: E402
-import quadrature  # noqa: E402
-import witness  # noqa: E402
+import block
+import quadrature
+import witness
 
 
 def test_recursive_trace() -> None:

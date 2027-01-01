@@ -24,9 +24,9 @@ from qiskit.quantum_info import Operator
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
-from pins import current_pins  # noqa: E402
+from pins import current_pins
 
-import parallel  # noqa: E402
+import parallel
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "docs/evidence/et_rows"

@@ -12,8 +12,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-from cd_core import cd_sign  # noqa: E402
-from parallel import ordered_map  # noqa: E402
+from cd_core import cd_sign
+from parallel import ordered_map
 
 SCHEMA = "cd-potent-counts-v1"
 DIMENSIONS = (4, 8)

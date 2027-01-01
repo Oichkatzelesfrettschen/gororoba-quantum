@@ -104,7 +104,7 @@ def ask(*words: str) -> dict[str, Any]:
             'command (docs/notes/quantum_inspire/usage.md, "Submit lease")'
         )
     try:
-        done = subprocess.run(  # noqa: S603 - the owner's configured lease command and words matched above
+        done = subprocess.run(
             [*command, *words], capture_output=True, text=True, timeout=COMMAND_TIMEOUT_SECONDS, check=False
         )
     except (OSError, subprocess.TimeoutExpired) as error:
@@ -176,7 +176,7 @@ def _close(session: Session) -> None:
     if session.batch_status is not None:
         try:
             status = session.batch_status()
-        except BaseException as error:  # noqa: BLE001 - any failed read leaves the lease to expire
+        except BaseException as error:
             print(f"submit lease kept until it expires: the batch read failed: {type(error).__name__}", file=sys.stderr)
             return
         if status not in VISIBLE_STATUSES:
@@ -188,7 +188,7 @@ def _close(session: Session) -> None:
 @contextlib.contextmanager
 def session() -> Iterator[Session]:
     """Open the span in which take() acts for the calling thread."""
-    global _ACTIVE  # noqa: PLW0603 - one session per process, guarded by the caller's SUBMIT_LOCK
+    global _ACTIVE
     if _ACTIVE is not None:
         raise RuntimeError("a submit-lease session is open; sessions do not nest")
     _ACTIVE = opened = Session()

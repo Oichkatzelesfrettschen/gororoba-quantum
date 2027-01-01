@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-import ibm_account  # noqa: E402
+import ibm_account
 
 INSTRUCTIONS = (
     "measure",

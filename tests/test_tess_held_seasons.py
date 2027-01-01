@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model/survey-response"))
-import held_seasons as h  # noqa: E402
-import refraction as d  # noqa: E402
-import star_transfer as s  # noqa: E402
+import held_seasons as h
+import refraction as d
+import star_transfer as s
 
 
 def test_maximum_excludes_incomplete_tracks_and_counts_ties():

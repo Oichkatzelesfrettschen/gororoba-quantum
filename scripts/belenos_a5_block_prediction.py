@@ -25,10 +25,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import qd_box_kite_cases as bk  # noqa: E402
+import qd_box_kite_cases as bk
 
-import parallel  # noqa: E402
-from cd_core import left_mult_matrix  # noqa: E402
+import parallel
+from cd_core import left_mult_matrix
 
 DIM = 32
 ALPHA = 2

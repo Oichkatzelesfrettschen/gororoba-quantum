@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gororoba_quantum"))
-import gram_archive as archive  # noqa: E402
-import gram_decoder as gd  # noqa: E402
-import pathion_gram_moment_tower as tower  # noqa: E402
+import gram_archive as archive
+import gram_decoder as gd
+import pathion_gram_moment_tower as tower
 
 
 def test_signed_phase_family() -> None:

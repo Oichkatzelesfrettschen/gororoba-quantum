@@ -7462,12 +7462,12 @@ def collect(service: QiskitRuntimeService, run_dir: Path, *, actor_record_sha256
         backend: Any = None
         try:
             backend = service.backend(job_entry["backend"])
-        except Exception:  # noqa: BLE001 - QiskitBackendNotFoundError and transport faults alike leave identity unread
+        except Exception:
             backend = None
         job_out["backend_identity"] = execution_identity(backend, {})
         try:
             result = job.result()
-        except Exception as error:  # noqa: BLE001 - the service raises its own hierarchy for failed jobs
+        except Exception as error:
             # Only a job that ended in ERROR or CANCELLED is expected to
             # raise here; a retrieval or decoding failure on a DONE job
             # propagates, so a transient fault never passes for a result.

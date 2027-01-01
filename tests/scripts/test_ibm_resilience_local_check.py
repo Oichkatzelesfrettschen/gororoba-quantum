@@ -11,10 +11,10 @@ import pytest
 
 pytest.importorskip("qiskit_ibm_runtime")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-import ibm_dd_compare as dd  # noqa: E402
-import ibm_resilience_local_check as rc  # noqa: E402
+import ibm_dd_compare as dd
+import ibm_resilience_local_check as rc
 
-import live_run  # noqa: E402
+import live_run
 
 
 def require(condition: bool, message: str) -> None:

@@ -64,7 +64,7 @@ def test_the_check_and_each_compiler_worker_take_the_retained_catalogue(monkeypa
     if retained.main() != 0 or held != [retained.CATALOGUE]:
         raise AssertionError(f"the check reads {held}")
     # A worker unpickles the function by name and imports the script afresh.
-    worker = pickle.loads(pickle.dumps(matched._check_toolchain))  # noqa: S301 - a function of this module
+    worker = pickle.loads(pickle.dumps(matched._check_toolchain))
     monkeypatch.setattr(matched, "CATALOGUE", cases.CATALOGUE)
     monkeypatch.setattr(retained, "check_circuit", lambda item: {"file": item[0], "read": matched.CATALOGUE})
     if worker(("a.cq", "")) != {"file": "a.cq", "read": retained.CATALOGUE}:

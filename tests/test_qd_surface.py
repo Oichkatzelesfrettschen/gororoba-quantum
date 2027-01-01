@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-import qd_surface  # noqa: E402
+import qd_surface
 
 
 def check(condition: bool, message: str) -> None:

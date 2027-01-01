@@ -12,8 +12,8 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "docs" / "evidence" / "a5-exceptional-fibers" / "replay" / "engine")
 )
 
-import fiber_rank_v8 as v8  # noqa: E402
-import fiber_rank_v9 as v9  # noqa: E402
+import fiber_rank_v8 as v8
+import fiber_rank_v9 as v9
 
 P = 32009
 NAMES = ["t1", "t2", "t3"]

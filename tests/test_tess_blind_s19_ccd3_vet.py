@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"))
-import blind_s19_ccd3_vet as vet  # noqa: E402
+import blind_s19_ccd3_vet as vet
 
 
 class SegmentTest(unittest.TestCase):

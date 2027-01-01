@@ -1,7 +1,5 @@
 """A tolerant numerical replay preserves exact typed fields and rejects nonfinite estimates."""
 
-# ruff: noqa: S101
-
 import pytest
 
 from replay_values import require_replay

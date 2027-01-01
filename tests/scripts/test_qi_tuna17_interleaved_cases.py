@@ -598,7 +598,7 @@ def test_start_status_comes_from_the_last_read_within_the_gap(tmp_path: Path) ->
 
 def write_run(run: Path, rows: list[dict[str, Any]], p1: dict[str, list[float]], shots: int, start: str) -> None:
     """A run directory in the layout of gororoba_quantum/qi_records.py, with P1 per qubit realized as shot lists."""
-    from collections import Counter  # noqa: PLC0415
+    from collections import Counter
 
     (run / "raw").mkdir(parents=True)
     nqubits = len(next(iter(p1.values())))
@@ -1173,7 +1173,7 @@ def test_phase_arm_reads_an_exact_series() -> None:
 
 
 def test_crosstalk_classes_circuits_and_batches() -> None:
-    from qi_tuna17_characterization_cases import circuits  # noqa: PLC0415
+    from qi_tuna17_characterization_cases import circuits
 
     retained = circuits(17)
     rows = cases.library("tuna_17")
@@ -1204,7 +1204,7 @@ def test_crosstalk_classes_circuits_and_batches() -> None:
 
 
 def test_flag_is_the_bonferroni_quantile_and_fires_only_above_it() -> None:
-    from statistics import NormalDist  # noqa: PLC0415
+    from statistics import NormalDist
 
     if abs(NormalDist().inv_cdf(1 - 0.05 / 204) - cases.FLAG_Z) > 0.005:
         raise AssertionError(cases.FLAG_Z)
