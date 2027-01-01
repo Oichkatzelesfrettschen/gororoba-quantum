@@ -2500,6 +2500,34 @@
    "value": 24115,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json",
    "index": 3
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
+   "name": "SEED_CHIP4",
+   "value": 9976,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 500
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
+   "name": "SEED_CHIP3",
+   "value": 45631,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 501
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/noise_rank.py",
+   "name": "SEED",
+   "value": 60817,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 502
+  },
+  {
+   "path": "tests/test_best_member_follow_up.py",
+   "name": "default_rng",
+   "value": 34408,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 503
   }
  ],
  "runtime": [
