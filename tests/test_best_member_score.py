@@ -1,0 +1,44 @@
+"""The scorer of the best-member follow-up gives each verdict on records made for it."""
+
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model/injections-moving-sun"
+sys.path.insert(0, str(HERE))
+
+import best_member_score as bs  # noqa: E402
+
+
+def stages(moving: int, same_state: int, off: bool = False) -> dict[str, Any]:
+    """Of 64 bodies a chip 40 pass with the Sun at rest, MOVING and SAME_STATE of them with the Sun moving."""
+    rows, alarms = [], []
+    for key in ("a", "b"):
+        for test, kept in (("members", moving), ("same_state", same_state)):
+            for arm, good in (("sun_at_rest", 40), ("sun_moving", kept)):
+                rows += [
+                    {"key": key, "arm": arm, "flux": 1.0, "test": test, "member": m, "p": 0.001 if m < good else 0.5}
+                    for m in range(64)
+                ]
+        alarms += [{"key": key, "member": m, "score": 1.0, "p": 0.001 if m < 5 else 0.5} for m in range(1000)]
+        alarms += [{"key": key, "member": None, "score": 1.0, "p": 0.5} for _ in range(64)]
+    return {
+        "control": {"control_rows_off": [["a"]] if off else []},
+        "false-alarms": {"rows": alarms, "rejected": []},
+        "peaks": {"rows": [{"p": 0.2}]},
+        "power": {"rows": rows, "deciding_flux": {"a": 1.0, "b": 1.0}},
+    }
+
+
+def test_each_verdict() -> None:
+    cases = (
+        (stages(38, 2), "passes"),
+        (stages(10, 2), "fails"),
+        (stages(28, 2), "undecided"),
+        (stages(38, 38), "no verdict (read alone: passes)"),
+        (stages(38, 2, off=True), "no verdict (read alone: passes)"),
+    )
+    for given, want in cases:
+        got = bs.score(given)["B4"][0]
+        if got != want:
+            raise AssertionError((got, want))

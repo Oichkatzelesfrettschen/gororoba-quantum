@@ -1,0 +1,90 @@
+"""Read the stages of best_member_follow_up.py against PREDICTIONS-best-member.md.
+
+    best_member_score.py FOLDER
+
+FOLDER holds control.json, false-alarms.json, peaks.json and power.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ALPHA = 0.01
+SHARE = 0.25
+Row = dict[str, Any]
+
+
+def loss(still: list[bool], moving: list[bool]) -> dict[str, float]:
+    """Share of the bodies lost with the moving Sun, read in pairs, with one-sided 95 percent limits."""
+    n = len(still)
+    b = sum(s and not m for s, m in zip(still, moving, strict=True))
+    c = sum(m and not s for s, m in zip(still, moving, strict=True))
+    half = 1.645 * float(np.sqrt(b + c - (b - c) ** 2 / n)) / n + 1 / n
+    return {"n": n, "lost": b, "gained": c, "loss": (b - c) / n, "low": (b - c) / n - half, "high": (b - c) / n + half}
+
+
+def passes(rows: list[Row], key: str, arm: str, flux: float, test: str) -> list[bool]:
+    held = [r for r in rows if (r["key"], r["arm"], r["flux"], r["test"]) == (key, arm, flux, test)]
+    return [r["p"] <= ALPHA for r in sorted(held, key=lambda r: r["member"])]
+
+
+def score(stages: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    alarms, power = stages["false-alarms"], stages["power"]
+    keys = sorted({r["key"] for r in alarms["rows"]})
+    null = {
+        k: [
+            r["p"] <= ALPHA
+            for r in alarms["rows"]
+            if r["key"] == k and r["member"] is not None and r["score"] is not None
+        ]
+        for k in keys
+    }
+    empty = {k: sum(r["p"] <= ALPHA for r in alarms["rows"] if r["key"] == k and r["member"] is None) for k in keys}
+    flux = power["deciding_flux"]
+    chips = {
+        k: {
+            test: loss(*(passes(power["rows"], k, arm, flux[k], test) for arm in ("sun_at_rest", "sun_moving")))
+            for test in ("members", "same_state")
+        }
+        for k in keys
+        if k in flux
+    }
+    b0 = not stages["control"]["control_rows_off"]
+    b5 = len(chips) == len(keys) and all(c["same_state"]["loss"] >= SHARE for c in chips.values())
+    if any(c["members"]["loss"] >= SHARE and c["members"]["low"] > 0 for c in chips.values()):
+        b4 = "fails"
+    elif len(chips) == len(keys) and all(c["members"]["high"] < SHARE for c in chips.values()):
+        b4 = "passes"
+    else:
+        b4 = "undecided"
+    if not b0 or alarms["rejected"] or not b5:
+        b4 = f"no verdict (read alone: {b4})"
+    return {
+        "B0": b0,
+        "B1": {k: [sum(v) / len(v) <= ALPHA, sum(v), len(v)] for k, v in null.items()},
+        "B1 rejects": alarms["rejected"],
+        "B2": {k: [v <= 3, v] for k, v in empty.items()},
+        "B3": [len(flux) == len(keys) and max(flux.values()) <= 1.5, flux],
+        "B4": [b4, {k: c["members"] for k, c in chips.items()}],
+        "B5": [b5, {k: c["same_state"] for k, c in chips.items()}],
+        "B6": [not any(r["p"] <= ALPHA for r in stages["peaks"]["rows"]), [r["p"] for r in stages["peaks"]["rows"]]],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path)
+    a = parser.parse_args()
+    stages = {
+        s: json.loads((a.folder / f"{s}.json").read_text()) for s in ("control", "false-alarms", "peaks", "power")
+    }
+    print(json.dumps(score(stages), indent=1))
+
+
+if __name__ == "__main__":
+    main()
