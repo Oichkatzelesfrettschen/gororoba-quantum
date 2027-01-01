@@ -4,7 +4,7 @@ read(images, data, members, at) takes the arguments of best_member_eight.read an
 sends small index tables to the card for each member and orientation and leaves it waiting. Here one launch of a Triton
 kernel sums all tracks of an orientation from their partial sums, and a second one takes the largest score over the
 members at every place. The float32 sums keep their order, so scores and counts are equal to the bit. Tables go to the
-card from pinned memory: a copy from ordinary memory makes the host wait for every kernel in the queue.
+card without blocking: a plain copy makes the host wait for every kernel in the queue.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def kernels() -> tuple[Any, Any]:
 
 def card(t: Any, table: Array) -> Any:
     """TABLE on the card without waiting for the kernels launched before."""
-    return t.from_numpy(np.ascontiguousarray(table)).pin_memory().to("cuda", non_blocking=True)
+    return t.from_numpy(np.ascontiguousarray(table)).to("cuda", non_blocking=True)
 
 
 def shared_bins(t: Any, tracks: Any, best: Any) -> Any:
