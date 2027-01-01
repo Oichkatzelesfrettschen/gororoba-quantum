@@ -190,3 +190,7 @@ center of the Earth and not from TESS, 1.4 px from the right one. On it the body
 470443 repeated its scores. [known_bodies_ccd.py](../known_bodies_ccd.py), which placed the other bodies, gives 470443 its
 retained place to 0.01 px and (2018 PO175) the place (1432.89, 1998.03). The second run reads that place; the
 predictions stand as written.
+
+Outcome of K14, 2027-01-01T00:16Z ([verdict.txt](verdict.txt)): held, on the second run. (a) 470443 repeats its scores under V4 and
+to 2e-11 under V2k30. (b) The body scores 7.38 (z 7.68) under V4 and 7.39 (z 9.31) under V2k30. (c) 19 usable bodies are
+scored in both runs, 9 of them bright, the controls hold, and both runs find it. (d) Undecided.
