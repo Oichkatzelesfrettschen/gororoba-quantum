@@ -3,7 +3,7 @@
 The cross-sector searches and their injections both hold the Sun at rest. Here the same 16 bodies per set move as an n-body model with the giant planets moves them, and the unchanged searches look for them.
 
 **On CCD 3 the family follows the moving bodies to a third of a pixel, and the joint score shows no large drop, so by the rule set beforehand the cross-sector read is not repeated.** A small loss near the detection threshold is not excluded. The answer rests on I3 and I4;
-the counts of passes hold as well, but they could hardly have failed. **On CCD 4 a follow-up built so that it can pass finds no loss of 25 percent or more, so that read is not repeated either** ([below](#ccd-4-with-a-test-that-can-pass)). The retained follow-up in sector 73 could not tell: as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
+the counts of passes hold as well, but they could hardly have failed. **On CCD 4 a new follow-up that can pass excludes a loss of 25 percent at 1.0 e/s for bodies spread evenly over the family, so by the rule set beforehand that read is not repeated either** ([below](#ccd-4-with-a-test-that-can-pass)). The retained follow-up in sector 73 could not tell: as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
 
 [PREDICTIONS.md](PREDICTIONS.md) fixed the rules in `cc1db4dc8`, with three amendments. 
 
@@ -73,7 +73,7 @@ The runs take 126 and 27 minutes on one laptop RTX 4090, and its host rebuilds t
 
 ## CCD 4 with a test that can pass
 
-**The moving Sun costs the sector 73 follow-up of CCD 4 less than 25 percent of the bodies at 1.0 e/s: at most 12.5 percent on chip 3 and 3.3 percent on chip 4.** Chip 4 needed a second look. The test ranks the largest score of the members near a peak against the same group of members moved to 19,000 to 40,000 other places
+**At 1.0 e/s the moving Sun costs this new follow-up less than 25 percent of bodies spread evenly over the family: the upper limit of the loss is 12.5 percent on chip 3 (one-sided, 95 percent) and 3.3 percent on chip 4 (97.5 percent).** Chip 4 needed a second look. The test ranks the largest score of the members near a peak against the same group of members moved to 19,000 to 40,000 other places
 ([predictions](PREDICTIONS-best-member.md), [script](best_member_follow_up.py), [scorer](best_member_score.py), [records](best-member)).
 
 | Id | Found | Holds |
@@ -84,14 +84,16 @@ The runs take 126 and 27 minutes on one laptop RTX 4090, and its host rebuilds t
 | B3, deciding flux | 1.0 e/s on both chips: 37 of 64 pass with the Sun at rest | yes |
 | B4, first look | chip 3: 37 and 40 of 64 pass, loss -5 percent, upper limit 12.5. Chip 4: 37 and 30 of 64, loss 11 percent, upper limit 26.6 | chip 3 passes, chip 4 undecided |
 | B5, mutant | read at the member of the same state alone, 70 and 81 percent are lost | yes |
-| B6, retained peaks | none passes. Five of the eight reads have no member near the peak; the other three have p 0.034, 0.22 and 0.32 | yes |
+| B6, retained peaks | none passes. Five of the eight reads have no member to score; the other three have p 0.034, 0.22 and 0.32, two of them at the nearest member, which lies farther than 1 pixel | yes |
 | C1, second look at chip 4 | 189 new bodies: 33 lost, 45 gained, loss -6 percent, upper limit 3.3 at 97.5 percent | **passes** |
 | C2, mutant | 74 percent are lost | yes |
 | C3, share that passes at rest | 53 percent, inside 45 to 71 | yes |
 
-- **Why no loss:** the member with the body's own state loses it, as B5 and C2 show, and a neighbor in the family takes its place. A body that moves by 2 to 3 pixels also lies on other noise, so many bodies change in both directions and only the difference counts.
-- **Two looks:** the second look was written down after the first and before its bodies were planted, with stricter limits, and the first 64 bodies do not count in it. A rule for bodies that share a best member was added while it ran and before its output was read; no two do.
-- **Bounds:** the verdict holds at 1.0 e/s. At 0.72 e/s, with the Sun at rest and moving, 12 and 12 of 64 pass on chip 4 and 17 and 16 on chip 3, and of the 16 bodies of the first record 3 and 2, and 5 and 7; that is too few to bound a loss. It holds for bodies spread evenly over the family; the hole at the near side of the box (I9) stays. It says nothing about a peak that sector 59 missed.
+- **Why the loss stays small:** the member with the body's own state loses it, as B5 and C2 show, and a neighbor in the family takes its place. A body that moves by 2 to 3 pixels also lies on other noise, so many bodies change in both directions and only the difference counts.
+- **Two looks:** the second look was written down after the first and before its bodies were planted, with stricter limits, and the first 64 bodies do not count in it. Together the two looks could pass a set with a true loss of 25 percent in up to 7.4 percent of cases, more than the 5 of one look; the limit found lies 6.6 standard errors from 25 percent. All 253 bodies of chip 4 together give a loss of -2 percent and an upper limit of 6.5. A rule for bodies that share a best member was added while it ran and before its output was read; no two do.
+- **Bounds:** the verdict holds at 1.0 e/s. At 0.72 e/s, with the Sun at rest and moving, 12 and 12 of 64 pass on chip 4 and 17 and 16 on chip 3, and of the 16 bodies of the first record 3 and 2, and 5 and 7; that is too few to bound a loss. It holds for bodies spread evenly over the family; the hole at the near side of the box (I9) stays. It says nothing about a peak that sector 59 missed, and it picks the members by the true path in sector 59 and not by a measured peak, so an error of the peak's place is outside it.
+- **The 1 percent is not exact:** places where a member crosses the track of the best member are left out, and with them the copies of its own noise peak. A reader's simulation of pure noise puts the share of false passes at 1.1 to 2.1 percent, growing with the size of the group. On the images it is 0.1 percent on chip 4 and 1.2 on chip 3. Both arms share this, and the verdict does not hang on it: for every cut from p = 0.001 to 0.05 the
+  upper limits stay under 25 percent (24.5 on chip 3 at 0.001, else at most 18; at most 9.2 in the second look). This check was made after the result.
 - **Which code made which record:** control.json and false-alarms.json at `8bfdc4e21`, peaks.json and power.json at `c57443259`, more.json at `296aec828`. Between the first two only the search for the members near a retained peak changed, from one array to blocks.
 
 Replay: `python best_member_score.py best-member` gives every row of the table from the records.

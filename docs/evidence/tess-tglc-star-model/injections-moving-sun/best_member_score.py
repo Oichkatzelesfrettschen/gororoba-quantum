@@ -16,12 +16,15 @@ import numpy as np
 
 ALPHA = 0.01
 SHARE = 0.25
+ARMS = ("sun_at_rest", "sun_moving")
 Row = dict[str, Any]
 
 
 def loss(still: list[bool], moving: list[bool], *, z: float = 1.645) -> dict[str, float]:
     """Share of the bodies lost with the moving Sun, read in pairs, with one-sided limits at Z."""
     n = len(still)
+    if not n:
+        raise ValueError("no body to compare")
     b = sum(s and not m for s, m in zip(still, moving, strict=True))
     c = sum(m and not s for s, m in zip(still, moving, strict=True))
     half = z * float(np.sqrt(b + c - (b - c) ** 2 / n)) / n + 1 / n
@@ -33,13 +36,25 @@ def passes(rows: list[Row], key: str, arm: str, flux: float, test: str) -> list[
     return [r["p"] <= ALPHA for r in sorted(held, key=lambda r: r["member"])]
 
 
+def pairs(rows: list[Row], key: str, flux: float, test: str, z: float = 1.645) -> dict[str, float]:
+    """The loss between the arms, for the same bodies in both."""
+    bodies = [
+        sorted(r["member"] for r in rows if (r["key"], r["arm"], r["flux"], r["test"]) == (key, arm, flux, test))
+        for arm in ARMS
+    ]
+    if bodies[0] != bodies[1]:
+        raise ValueError("the arms hold different bodies")
+    return loss(*(passes(rows, key, arm, flux, test) for arm in ARMS), z=z)
+
+
 def second_look(rows: list[Row]) -> dict[str, Any]:
     """C1 to C3 of the second look, on its new bodies alone, with one-sided 97.5 percent limits."""
     key, flux = "73-1-4", 1.0
-    arms = ("sun_at_rest", "sun_moving")
-    members, same = (loss(*(passes(rows, key, a, flux, t) for a in arms), z=1.96) for t in ("members", "same_state"))
+    if {(r["key"], r["flux"]) for r in rows} != {(key, flux)}:
+        raise ValueError("a row of another chip or flux")
+    members, same = (pairs(rows, key, flux, t, z=1.96) for t in ("members", "same_state"))
     best = [
-        [r["best"] for r in rows if (r["arm"], r["test"]) == (a, "members") and r["best"] is not None] for a in arms
+        [r["best"] for r in rows if (r["arm"], r["test"]) == (a, "members") and r["best"] is not None] for a in ARMS
     ]
     shared = [sum(b.count(x) > 1 for x in b) for b in best]
     able = same["loss"] >= SHARE and max(shared) <= 0.05 * members["n"]
@@ -72,10 +87,7 @@ def score(stages: dict[str, dict[str, Any]]) -> dict[str, Any]:
     empty = {k: sum(r["p"] <= ALPHA for r in alarms["rows"] if r["key"] == k and r["member"] is None) for k in keys}
     flux = power["deciding_flux"]
     chips = {
-        k: {
-            test: loss(*(passes(power["rows"], k, arm, flux[k], test) for arm in ("sun_at_rest", "sun_moving")))
-            for test in ("members", "same_state")
-        }
+        k: {test: pairs(power["rows"], k, flux[k], test) for test in ("members", "same_state")}
         for k in keys
         if k in flux
     }

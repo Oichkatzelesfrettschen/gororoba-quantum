@@ -65,5 +65,5 @@ The first look leaves B4 undecided: on chip 3 the upper limit of the loss is 12.
 
 CCD 4 passes when chip 3 passes the first look, as it does, and chip 4 passes C1.
 
-Added on 2027-01-01 at 03:07 UTC, before the output of the second look was read: the paired limits take the bodies as independent. In the first look no two bodies of an arm share their best member. The new bodies lie closer together, so the count of bodies that share a best member with another body is reported for each arm;
+Added on 2027-01-01 at 03:06 UTC, before the output of the second look was read: the paired limits take the bodies as independent. In the first look no two bodies of an arm share their best member. The new bodies lie closer together, so the count of bodies that share a best member with another body is reported for each arm;
 where it is over 5 percent of the bodies in either arm, C1 gives no verdict.

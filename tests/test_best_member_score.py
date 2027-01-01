@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 HERE = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model/injections-moving-sun"
 sys.path.insert(0, str(HERE))
 
@@ -12,7 +14,8 @@ import best_member_score as bs  # noqa: E402
 
 def stages(moving: int, same_state: int, off: bool = False) -> dict[str, Any]:
     """Of 64 bodies a chip 40 pass with the Sun at rest, MOVING and SAME_STATE of them with the Sun moving."""
-    rows, alarms = [], []
+    rows: list[dict[str, Any]] = []
+    alarms: list[dict[str, Any]] = []
     for key in ("a", "b"):
         for test, kept in (("members", moving), ("same_state", same_state)):
             for arm, good in (("sun_at_rest", 40), ("sun_moving", kept)):
@@ -68,3 +71,10 @@ def test_second_look() -> None:
             raise AssertionError((got, want))
     if not bs.second_look(rows(95, 100))["C1"][0].startswith("no verdict"):
         raise AssertionError
+
+
+def test_arms_with_different_bodies_are_refused() -> None:
+    given = stages(38, 2)
+    given["power"]["rows"][0]["member"] = 64
+    with pytest.raises(ValueError, match="different bodies"):
+        bs.score(given)
