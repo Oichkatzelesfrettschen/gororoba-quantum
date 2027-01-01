@@ -1,0 +1,83 @@
+# Why the highest reversed peaks of the blind search are high
+
+The reversed pass holds no body, and its highest peak sets the bar R of a CCD. Two causes are named here. The search
+measures the noise of far trials by that of all trials, which is smaller, and so reads far noise as high scores. Stars
+on the path add to a smaller share of the peaks. All five predictions hold
+([record](../PREDICTIONS-reversed-peak-causes.md), [numbers](reading.txt)).
+
+| | Prediction | Result | |
+|---|---|---|---|
+| RC-1 | on sector 45 the far shell has at least 1.05 times the null scale used | 1.117 at its 50 highest peaks | holds |
+| RC-2 | with a null by shell at most 43 of the 192 highest lie beyond 70 au | 14, where 87 did | holds |
+| RC-3 | R of sector 45 falls by no more than 0.15, that of CCD 3 by 0.15 or more | rises by 0.29; falls by 0.78 | holds |
+| RC-4 | planted bodies found change by 10 or fewer | 254 to 252, 241 to 247, 252 to 253 of 256 | holds |
+| RC-5 | star excess of sector 45 at least 0.3 above moved stars, by over two errors | +0.91 +- 0.14 | holds |
+
+Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the first cause was seen on one of them.
+
+## The null of far trials
+
+| | Sector 45 | CCD 4 | CCD 3 |
+|---|---:|---:|---:|
+| Null scale by shell over the one used: 30 to 33 au | 0.957 | 0.946 | 0.957 |
+| 36 to 48 au | 1.004 | 1.001 | 1.000 |
+| 53 to 71 au | 1.068 | 1.081 | 1.074 |
+| 78 to 104 au | 1.095 | 1.133 | 1.132 |
+| Of the three highest of each core beyond 70 au, one null | 87 | 115 | 123 |
+| the same, null by shell | 14 | 18 | 19 |
+| R, one null | 7.145 | 7.268 | 7.167 |
+| R, null by shell | 7.436 | 6.936 | 6.389 |
+| Planted bodies over R, one null | 254 | 241 | 252 |
+| null by shell | 252 | 247 | 253 |
+
+- **The scale grows with the distance on all three CCDs,** in the same order and by nearly the same amounts. The one null
+  is drawn evenly from about 15,900 trials, of which some 650 are far ones, so it is the null of the near trials.
+- **With a null of its own the far shell loses its excess of peaks.** It had 45 to 64 percent of the three highest of each
+  core and keeps 7 to 10 percent. Four shells of equal noise would share by their numbers of trials and not equally.
+- **R falls where the far shell set it and rises where the first shell did.** The first shell has the smaller noise, and a
+  null of its own raises its scores. So a null by shell is no gain in depth on every CCD.
+- **The catalogued bodies found stay the same,** three, three and one; 2018 PO175 is a second on CCD 3 under both. The
+  [known-body gate](../known-body-gate/RESULT.md) finds the same five bodies of CCDs 3 and 4 under both and reads undecided.
+  Its change in z is zero by construction, since it holds each body against the null of its own track.
+
+## Stars on the path
+
+About half of the 250 highest reversed peaks of a CCD pass a star of G under 10 within 5 px on three bins or more. Their
+bins near the star hold 0.79 to 0.91 standard deviations more than with the stars moved by 40 px, and an excess of 2 or
+more stands at 0.159, 0.268 and 0.218 of them against 0.073, 0.111 and 0.076. So stars carry some peaks of every CCD, five
+to nine in a hundred of those listed, and they do not carry the highest.
+
+## The 20 highest of each CCD
+
+| | Sector 45 | CCD 4 | CCD 3 | Ranks 101 to 250 |
+|---|---:|---:|---:|---|
+| Far trial, under the bar once rescaled | 9 | 15 | 12 | 0.41, 0.45, 0.48 |
+| Star on the path | 2 | 0 | 0 | 0.04, 0.10, 0.04 |
+| Within 30 px of an edge | 0 | 0 | 2 | 0.00, 0.01, 0.01; 0.054 of all places |
+| Little weight | 0 | 0 | 0 | 0.01, 0.00, 0.01 |
+| None of these | 9 | 5 | 6 | 0.53, 0.45, 0.46 |
+
+The classes are asked in this order and the first that holds is named. Of the 60 highest, 36 are far trials and 20 have none
+of the causes tested. Those 20 need no further cause: a list of many trials has a highest noise peak.
+
+## A peak that the lower bar of CCD 3 lets through
+
+Exploratory, read after the verdicts. Under the null by shell one forward peak without a body on record stands over R: column
+1552, row 85 of CCD 3, at the 30 au trial, 6.508 against 6.389 (6.197 under one null, where R is 7.167). The highest of a
+forward list without bodies passes the highest of a reversed one in about half of all CCDs, so the peak is what chance
+gives. The catalogs were not asked again for it.
+
+## Limits
+
+- The place of the first cause was known from CCD 3; that it holds on sector 45 was not.
+- The star reading takes one radius and one magnitude limit, and a body of steady brightness as its model.
+- **No default changes here.** The variant V4-shell takes the null by shell. Whether it replaces V4 weighs a fall of R of
+  0.33 and 0.78 on two CCDs against a rise of 0.29 on the third, and asks for a CCD that had no part in this.
+
+## Commands
+
+    "$PYTHON" surface_link.py passes FIELD BINNED STAGE2 WORK [CORES]     needs a card, as the next
+    "$PYTHON" surface_link.py grid FIELD BINNED STAGE2 WORK [CORES]
+    "$PYTHON" reversed_peak_causes.py stars CCD BINNED STAGE2
+    "$PYTHON" reversed_peak_causes.py gather WORK V4_GRID7
+    "$PYTHON" reversed_peak_causes.py report --check
