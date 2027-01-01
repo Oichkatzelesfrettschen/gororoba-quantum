@@ -53,7 +53,7 @@ Andorra: land. Gemini Neon high and DeepSeek V4.1 Flash high: fix first.
 | 2 | The simulation draws square fields and groups up to 41 pixels, chip 4 has groups up to 54 by 10 (all three) | Confirmed: simulated at the size of each chip; the cut falls from 0.0095 to 0.0082 |
 | 3 | The places of the first rank are given as a range and those of the second as medians (Gemini) | Fixed |
 | 4 | "Chip 4 is not strict in itself" (Gemini) | Withdrawn: it passes under its share in both draws |
-| 5 | No count for each orientation (Gemini) | Fixed: the null tracks were read again with them |
+| 5 | No count for each orientation (Gemini) | Fixed: the null tracks were read again with them. The transposed four have the lighter high tail on chip 3; simulated noise gives such a gap in 9 percent of images |
 | 6 | Upright members outside the image are left out and turned ones are not (Gemini, DeepSeek) | Boundary: 83 rows of chip 3, p raised, none passes; on the page |
 | 7 | The scorer takes E1 from the record, skips E2 and drops ties in E4 (Gemini, DeepSeek) | Fixed |
 | 8 | The bodies of the second look are not read with the new rank (Gemini) | Boundary: the verdict on the moving Sun rests on the first rank; E5 asks only for the price in bodies |
@@ -66,3 +66,5 @@ Andorra: land. Gemini Neon high and DeepSeek V4.1 Flash high: fix first.
 | 15 | Rounding in E2 (Gemini) | The table is replaced |
 | 16 | The pooled rank has no test (DeepSeek) | Fixed: the turns must sum to the rank, and the first turn alone must give the first rank |
 | 17 | The branch is inconsistent while the new simulation runs (DeepSeek) | Resolved with its record |
+
+Advisor, at 16ae29501: the page must say that the first rank stays near 1 percent on the fresh tracks as well, and which rank serves detections is the owner's choice. Both are on the page and in the work ledger.
