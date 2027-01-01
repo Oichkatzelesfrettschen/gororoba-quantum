@@ -7,6 +7,7 @@
     more_images.py null ROOT BINNED FIELDS --kernel DE440S --out FILE [--images 16]
     more_images.py keep FILE FIELDS --out more-images.json
     more_images.py score more-images.json
+    more_images.py coverage more-images.json
 
 FIELDS is a scratch directory with one cutout for each image. The fields come from the image cubes that MAST keeps in
 the public bucket of the AWS open data registry: uncompressed, with the frames of a pixel side by side, so a row of a
@@ -77,7 +78,7 @@ def read_bytes(path: str, first: int, last: int, attempts: int = 6) -> bytes:
             if response.status != 206 or len(data) != last - first + 1:
                 raise OSError(f"{path}: status {response.status}, {len(data)} bytes")
             return bytes(data)
-        except (OSError, http.client.HTTPException):
+        except OSError, http.client.HTTPException:
             CONNECTION.pop("s3", None)
             if attempt == attempts - 1:
                 raise
@@ -164,7 +165,8 @@ def fetch(fields: Path, images: int) -> None:
     for n in range(images):
         for key, chosen in places().items():
             out, begin = fields / key / str(n), time.time()
-            if not (out / "field.json").exists():
+            held = out / "field.json"
+            if not held.exists() or "object" not in json.loads(held.read_text()):  # A field of TESScut has no object.
                 digest = field(out, key, chosen[n])
                 print(key, n, chosen[n], digest, round(time.time() - begin), "s", flush=True)
 
@@ -199,9 +201,9 @@ def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[s
         draws, near = tracks(s, key, ei.SEEDS[key], ei.NULL_TRACKS)
         for (m, ox, oy), members, r in zip(draws, near, old, strict=True):
             got = batched.read(maps, d, members, (round(ox), round(oy)))
-            if m != r["member"] or any(got[name] != r[name] for name in ("score", "p", "p_one", "places")):
+            if m != r["member"] or any(got[name] != r[name] for name in got):
                 raise SystemExit(f"F1 fails on {key}: {got} {r}")
-    print("F1 holds", flush=True)
+        print(f"F1 holds on {key}: {len(old)} tracks equal in {', '.join(got)}", flush=True)
     for n in range(images):
         for k, (key, d) in enumerate(s.d73.items()):
             if (key, n) in done:
@@ -209,7 +211,8 @@ def null(s: Any, root: Path, fields: Path, partial: Path, images: int) -> dict[s
             cube = np.load(fields / key / str(n) / "cube.npy")
             keep = np.isfinite(np.load(root / key / "cube.npy", mmap_mode="r")).any(axis=(1, 2))
             if not np.isfinite(cube[keep]).any(axis=(1, 2)).all():
-                raise ValueError(f"{key} {n}: a bin of the held field is empty")
+                print(key, n, "left out: a bin of the held field is empty", flush=True)
+                continue
             maps = s.images(key, cube[keep])
             draws, near = tracks(s, key, [SEED, k, n], TRACKS)
             for (m, ox, oy), members in zip(draws, near, strict=True):
@@ -241,8 +244,40 @@ def skewed_limit(shares: np.ndarray) -> float:
     return float(mean - np.quantile(pivot, 0.025) * error)
 
 
+def misses(shares: np.ndarray, samples: int = 6000, resamples: int = 3000) -> dict[str, tuple[float, float]]:
+    """How often both upper limits lie under a known true mean, for three shapes with the mean and spread of SHARES.
+
+    A limit with its nominal coverage misses 0.025 of the samples. The first number is the t limit, the second the
+    studentized bootstrap.
+    """
+    from scipy.stats import t
+
+    rng, n = np.random.default_rng([BOOTSTRAP_SEED, 1]), len(shares)
+    mean, ratio = float(shares.mean()), float((shares.std(ddof=1) / shares.mean()) ** 2)
+    shapes = {
+        "the shares": rng.choice(shares, (samples, n)),
+        "gamma": rng.gamma(1 / ratio, mean * ratio, (samples, n)),
+        "lognormal": rng.lognormal(np.log(mean) - np.log1p(ratio) / 2, np.log1p(ratio) ** 0.5, (samples, n)),
+    }
+    out = {}
+    for name, drawn in shapes.items():
+        error = drawn.std(axis=1, ddof=1) / np.sqrt(n)
+        under = 0
+        for x, e in zip(drawn, error, strict=True):
+            if e == 0:
+                under += int(x[0] < mean)
+                continue
+            again = x[rng.integers(0, n, (resamples, n))]
+            spread = again.std(axis=1, ddof=1)
+            pivot = (again.mean(axis=1) - x.mean())[spread > 0] / (spread[spread > 0] / np.sqrt(n))
+            under += int(x.mean() - np.quantile(pivot, 0.025) * e < mean)
+        out[name] = (float(np.mean(drawn.mean(axis=1) + t.ppf(0.975, n - 1) * error < mean)), under / samples)
+    return out
+
+
 def keep(rows: list[dict[str, Any]], fields: Path) -> str:
-    """The retained record: one line for each image, with its field and the two ranks and the extent of each track."""
+    """The retained record: one line for each image, with its field and for each track both ranks and the longer side
+    of the box around its group."""
     corners, lines = places(), []
     for key, n in sorted({(r["key"], r["image"]) for r in rows}):
         mine = [r for r in rows if (r["key"], r["image"]) == (key, n)]
@@ -266,6 +301,7 @@ def tracks_of(record: dict[str, Any]) -> list[dict[str, Any]]:
 
 def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
+    between = False
     for key in ei.SEEDS:
         mine = [r for r in rows if r["key"] == key]
         images = sorted({r["image"] for r in mine})
@@ -288,9 +324,10 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
         got["F2"] = got["all"]["eight"][1] <= RATE
         got["F3"] = got["all"]["eight"][0] <= RATE
         mean = round(got["all"]["eight"][0], 12)
-        got["read_the_next_eight"] = len(images) <= IMAGES and AGAIN[0] <= mean <= AGAIN[1]
+        between |= len(images) <= IMAGES and AGAIN[0] <= mean <= AGAIN[1]
         got["F4"] = got["wide"]["eight"][1] <= RATE
         out[key] = got
+    out["read_the_next_eight"] = between  # One chip in the band sends both chips to the next eight.
     if out["73-1-4"]["images"] >= 6:
         out["F6"] = out["73-1-4"]["all"]["first"][0] >= 0.005
     return out
@@ -298,7 +335,7 @@ def score(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=("places", "control", "cover", "fetch", "null", "keep", "score"))
+    parser.add_argument("stage", choices=("places", "control", "cover", "fetch", "null", "keep", "score", "coverage"))
     parser.add_argument("paths", type=Path, nargs="*")
     parser.add_argument("--kernel")
     parser.add_argument("--images", type=int, default=IMAGES, choices=(IMAGES, EXTENDED))
@@ -316,6 +353,9 @@ def main() -> None:
         a.out.write_text(keep(json.loads(a.paths[0].read_text())["rows"], a.paths[1]))
     elif a.stage == "score":
         print(json.dumps(score(tracks_of(json.loads(a.paths[0].read_text()))), indent=1))
+    elif a.stage == "coverage":
+        found = score(tracks_of(json.loads(a.paths[0].read_text())))
+        print(json.dumps({key: misses(np.array(found[key]["all"]["eight_by_image"])) for key in ei.SEEDS}, indent=1))
     else:
         root, binned, fields = a.paths
         got = null(ei.Search(root, binned, a.kernel), root, fields, a.out.with_suffix(".partial.json"), a.images)

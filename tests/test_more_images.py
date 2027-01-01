@@ -28,11 +28,36 @@ def rows(passing: dict[str, int], images: int = 16, tracks: int = 1000) -> list[
 )
 def test_the_rate_and_the_extension_follow_the_committed_rule(share: int, holds: bool, again: bool) -> None:
     got = mi.score(rows({"73-1-4": share, "73-1-3": share}, images=8))
-    for key in ("73-1-4", "73-1-3"):
-        if (got[key]["F3"], got[key]["read_the_next_eight"]) != (holds, again):
-            raise AssertionError(got[key])
-    if mi.score(rows({"73-1-4": share, "73-1-3": share}))["73-1-4"]["read_the_next_eight"]:
+    if got["read_the_next_eight"] is not again or any(got[key]["F3"] is not holds for key in ("73-1-4", "73-1-3")):
+        raise AssertionError(got)
+    if mi.score(rows({"73-1-4": share, "73-1-3": share}))["read_the_next_eight"]:
         raise AssertionError("the extension is read once")
+
+
+@pytest.mark.parametrize(("four", "three"), [(9, 13), (13, 9), (9, 2)])
+def test_one_chip_in_the_band_sends_both_to_the_next_eight(four: int, three: int) -> None:
+    if not mi.score(rows({"73-1-4": four, "73-1-3": three}, images=8))["read_the_next_eight"]:
+        raise AssertionError((four, three))
+
+
+def test_the_checks_of_the_fetch_name_the_fields_of_the_record() -> None:
+    checks = json.loads((HERE / "best-member/more-images-checks.json").read_text())
+    record = json.loads((HERE / "best-member/more-images.json").read_text())
+    scored = {(image["key"], image["image"]): image["cube_sha256"] for image in record["images"]}
+    if any(scored[x["key"], x["image"]] != x["cube_sha256"] for x in checks["tesscut"]) or len(checks["tesscut"]) != 4:
+        raise AssertionError("a field of TESScut differs from the one of the bucket")
+    for key, digest in checks["held"].items():
+        source = HERE.parent / "blind-s19-candidate/cross-sector" / key / "provenance.json"
+        if json.loads(source.read_text())["fetch"]["cube_sha256"] != digest:
+            raise AssertionError(key)
+
+
+def test_both_limits_miss_more_than_their_nominal_rate_on_shares_as_skewed_as_those_of_chip_4() -> None:
+    got = mi.score(mi.tracks_of(json.loads((HERE / "best-member/more-images.json").read_text())))
+    shares = np.array(got["73-1-4"]["all"]["eight_by_image"])
+    for plain, bootstrap in mi.misses(shares, samples=1000, resamples=400).values():
+        if not 0.025 < bootstrap < plain:
+            raise AssertionError((plain, bootstrap))
 
 
 def test_few_images_give_no_verdict() -> None:
@@ -52,13 +77,37 @@ def test_the_retained_record_gives_the_reported_rates() -> None:
     for key, mean in (("73-1-4", 0.0072), ("73-1-3", 0.0081)):
         if not (got[key]["F2"] and got[key]["F3"] and got[key]["F4"]) or round(got[key]["all"]["eight"][0], 4) != mean:
             raise AssertionError(got[key])
+    table = {
+        ("73-1-4", "all"): ((0.72, 0.41, 1.02), (0.98, 0.68, 1.27), 1.21),
+        ("73-1-4", "wide"): ((0.47, 0.21, 0.74), (0.73, 0.39, 1.06), 0.82),
+        ("73-1-3", "all"): ((0.81, 0.51, 1.12), (1.18, 0.83, 1.52), 1.12),
+        ("73-1-3", "wide"): ((0.73, 0.36, 1.11), (1.12, 0.72, 1.53), 1.20),
+    }
+    for (key, name), (eight, first, upper) in table.items():
+        some = got[key][name]
+        found = 100 * np.array([*some["eight"], *some["first"], some["eight_upper_bootstrap"]])
+        if np.abs(found - [*eight, *first, upper]).max() > 0.005 + 1e-9:
+            raise AssertionError((key, name, found))
+    if not got["F6"] or got["73-1-3"]["scored"] == [1000] * 16 or sum(got["73-1-3"]["scored"]) != 15988:
+        raise AssertionError(got)
+
+
+def test_fields_in_the_columns_of_the_held_one_pass_the_reported_shares() -> None:
+    record = json.loads((HERE / "best-member/more-images.json").read_text())
+    got = mi.score(mi.tracks_of(record))
+    for key, column, want in (("73-1-4", 45, (3, 1.43, 0.55)), ("73-1-3", 1875, (2, 1.35, 0.74))):
+        there = np.array([image["corner"][0] == column for image in record["images"] if image["key"] == key])
+        shares = 100 * np.array(got[key]["all"]["eight_by_image"])
+        found = (int(there.sum()), round(float(shares[there].mean()), 2), round(float(shares[~there].mean()), 2))
+        if found != want:
+            raise AssertionError((key, found))
 
 
 def test_both_ends_of_the_extension_band_are_read_again() -> None:
     for share, again in ((15, True), (25, True), (14, False), (26, False)):
         got = mi.score(rows({"73-1-4": share, "73-1-3": share}, images=8, tracks=2000))
-        if got["73-1-4"]["read_the_next_eight"] is not again:
-            raise AssertionError((share, got["73-1-4"]))
+        if got["read_the_next_eight"] is not again:
+            raise AssertionError((share, got))
 
 
 def test_an_image_without_a_score_is_reported_and_left_out() -> None:
@@ -67,7 +116,7 @@ def test_an_image_without_a_score_is_reported_and_left_out() -> None:
         if r["image"] < 9:
             r["extent"] = None
     got = mi.score(some)["73-1-4"]
-    if (len(got["scored"]), got["images"], got["read_the_next_eight"]) != (16, 7, False) or got["scored"][0] != 0:
+    if (len(got["scored"]), got["images"]) != (16, 7) or got["scored"][0] != 0:
         raise AssertionError(got)
 
 
