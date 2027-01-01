@@ -96,7 +96,7 @@ places taken through the WCS of the shifted tile, off by up to 0.0034 pixels.
 
 ## Limits
 
-- Two sectors, one CCD, two squares 160 columns apart. The far square and the read square do not overlap.
+- Two sectors, one CCD, two squares 160 columns and 20 rows apart. The far square and the read square do not overlap.
 - Sector 67 was chosen for its bright background. The response is taken as linear between the two levels.
 - The fit assumes one level per bin for the whole square.
 - A planted pattern of 1 percent is several times the size found here, so the controls show the method works and do not measure its limit.
