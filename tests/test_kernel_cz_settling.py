@@ -109,10 +109,10 @@ def test_the_reading_pulse_waits_as_long_behind_the_last_cz_in_every_circuit() -
     for circuit in family.design():
         steps = [(s.operation.name, s.operation.params) for s in circuit.data if s.qubits[0] == circuit.qubits[0]]
         gates = [n for n, (name, _) in enumerate(steps) if name == "cz"]
-        if gates and not circuit.name.startswith("legs"):
+        if gates:
             behind = steps[gates[-1] + 1 :]
             time = sum(int(p[0]) if name == "delay" else TIMES["x"] * (name == "x") for name, p in behind)
-            require(len(gates) == family.MANY and time == family.LONG, f"{circuit.name}: {time}")
+            require(time == family.LONG, f"{circuit.name}: {time}")
 
 
 def test_each_first_pulse_starts_at_its_place() -> None:
@@ -155,6 +155,16 @@ def test_a_law_is_found_again_without_noise() -> None:
         back = rule.site({name: 1e7 * law for name, law in laws.items()}, rule.LAYOUT)["recovery"]
         for found in back.values():
             require(abs(found["t80_dt"] - want) < 0.5, f"{label}: {back}")
+
+
+def test_a_front_is_read_in_each_state_alone() -> None:
+    one = {0: -0.1, 2: -0.6, 4: -0.5, 8: -0.4, 16: -0.2, 40: -0.05, 120: 0.0}
+    for other in ({d: -v for d, v in one.items()}, dict.fromkeys(one, 0.0)):
+        states = [{"phase": curve, "misfit": 0.0} for curve in (one, other)]
+        read = rule.phase_of({"neighbor_in": dict(enumerate(states))})
+        alone = not any(other.values())
+        require(read.startswith("front by 2 in one state" if alone else "front by 2, "), read)
+        require(read.endswith("settled by 16 or 40"), read)
 
 
 def test_waits_come_off_the_gate() -> None:

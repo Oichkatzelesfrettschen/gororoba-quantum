@@ -14,26 +14,28 @@ All three are sums over the gates. A site has two verdicts. Both are one of thes
                 share of right readings by more than STRAYED between two passes;
   tips          the center leaves the plane of x and y by more than TIPPED, or by amounts more than TWISTED apart.
 
-The phase, with S the sum of D over both states:
+The phase:
 
   not additive  the misfit exceeds MISFIT in a state: pulses do more than read the phase, and D is no curve of it;
   flat          |D| stays under LEAST at every start in both states;
   front by a, settled by b
-                a: |S| is greatest at a later start than 0 and exceeds that at 0, taken with its sign, by FRONT; a is
-                the first start with SHARE of that change. Else "no front". b: the first start from which |D| stays
-                under LEAST in both states, else "not settled".
+                a, for each state alone: |D| is greatest at a later start than 0 and exceeds D(0), taken with its sign,
+                by FRONT; a is the first start with SHARE of that change. Two states may name two starts, or one state
+                none. Else "no front". b: the first start from which |D| stays under LEAST in both states, else "not
+                settled"; where LEAST less or more one ERROR names another start, both stand.
 
-The gate:
+The gate, which here means all that a rest adds and no pulse sees, a phase of the first 4 dt behind the cz included:
 
   phase moves   |D| reaches LEAST somewhere: G holds much of the turns of the waits, and no part is named;
   nothing added |G(310)| is under COUNTS in both states;
   uneven        neither b + g (1 - exp(-R/t)) nor a step from b to b + g at one rest of the sweep, b and g for each
                 state and one time for both, meets the twelve turns: chi squared above MOST_CHI2 with 7 degrees of
                 freedom;
-  back by R     R is the first rest of the sweep that is no shorter than t80, the rest at which the better law
-                reaches SHARE of its value at 310 dt. The fit runs twice: on T as read, right if the axis of the
-                pulses makes D, and on T less what the waits add if the frequency makes it, 6/14 of the change of D
-                up to R. Where the two name different rests, the verdict holds both.
+  back by R     R is the first rest of the sweep that is no shorter than t80, the rest at which a law reaches SHARE of
+                its value at 310 dt. Each law within 1 of the least chi squared names its rest, a step or an
+                exponential, and all of them stand in the verdict. The fit runs twice: on T as read, right if the axis
+                of the pulses makes D, and on T less what the waits add if the frequency makes it, 6/14 of the change
+                of D up to R.
 
 The question of the case is the phase at 151 and the gate at 109. The other verdicts are reported.
 
@@ -46,6 +48,7 @@ from __future__ import annotations
 import argparse
 import functools
 import hashlib
+import itertools
 import json
 import math
 import sys
@@ -73,7 +76,8 @@ MOVED = 0.4  # rad, 5 errors of D in two passes less that in the other two
 LEAST = 0.2  # rad, 5 errors of D
 COUNTS = 0.15  # rad, 4 errors of G
 MISFIT = 0.25  # rad, 5 errors
-FRONT = 0.3  # rad, 5 errors of a difference of S
+FRONT = 0.2  # rad, 5 errors of a difference of D
+ERROR = 0.04  # rad, of D
 SHARE = 0.8
 MOST_CHI2 = 26.0  # of 12 turns by 5 numbers; chance reaches it in 1 of 2,000
 TIMES = np.geomspace(0.5, 600, 400)  # dt
@@ -139,7 +143,7 @@ def by_waits(phase: dict[int, float], rest: int) -> float:
     return (family.MANY - 1) / (2 * family.MANY) * (there - phase[0])
 
 
-def recovery(states: list[dict[str, Any]], less_waits: bool) -> dict[str, float]:
+def recovery(states: list[dict[str, Any]], less_waits: bool) -> dict[str, Any]:
     """The rest that brings SHARE of the change of the gate at 310 dt, from one law through the turns of both states."""
     rests = np.array(family.RESTS, dtype=float)
     # One line for each law: how much of its change it has made at each rest, and where it reaches SHARE of the last.
@@ -160,6 +164,7 @@ def recovery(states: list[dict[str, Any]], less_waits: bool) -> dict[str, float]
         "from_dt": float(within.min()),
         "to_dt": float(within.max()),
         "in_a_step": bool(misses.argmin() >= len(TIMES)),
+        "rests": sorted({next(r for r in family.RESTS[1:] if r >= min(t, family.LONG)) for t in within.tolist()}),
         "chi2": float(misses.min()),
     }
 
@@ -187,7 +192,12 @@ def state(counts: dict[str, Array], bit: int) -> dict[str, Any] | None:
 
 
 def watched(found: dict[str, Any]) -> dict[str, float]:
-    return {"D(0)": found["phase"][0], "D(8)": found["phase"][8], "G(310)": found["gate"][family.LONG]}
+    return {
+        "D(0)": found["phase"][0],
+        "D(8)": found["phase"][8],
+        "pair": found["pair_adds"],
+        "G(310)": found["gate"][family.LONG],
+    }
 
 
 def site(sent: dict[str, Array], layout: list[int]) -> dict[str, Any]:
@@ -242,22 +252,38 @@ def withheld(found: dict[str, Any]) -> str:
     return ""
 
 
+def front_of(curve: dict[int, float]) -> int | None:
+    """The start at which most of the first change of D is over, if D first moves away from nothing."""
+    top = max(family.STARTS, key=lambda d: abs(curve[d]))
+    way = curve[top] - curve[0]
+    if way * curve[top] <= 0 or abs(way) < FRONT:
+        return None
+    return next(d for d in family.STARTS if (curve[d] - curve[0]) / way >= SHARE)
+
+
+def settled_by(curves: list[dict[int, float]], bound: float) -> int | None:
+    """The first start from which D stays under the bound in both states."""
+    late = [d for d in family.STARTS if max(abs(c[d]) for c in curves) >= bound]
+    return next((d for d in family.STARTS if not late or d > late[-1]), None)
+
+
 def phase_of(found: dict[str, Any]) -> str:
     states = list(found["neighbor_in"].values())
     if max(abs(s["misfit"]) for s in states) > MISFIT:
         return "not additive"
     curves = [s["phase"] for s in states]
-    late = [d for d in family.STARTS if max(abs(c[d]) for c in curves) >= LEAST]
-    if not late:
+    if settled_by(curves, LEAST) == family.STARTS[0]:
         return "flat"
-    both = {d: sum(c[d] for c in curves) for d in family.STARTS}
-    top = max(family.STARTS, key=lambda d: abs(both[d]))
-    way = both[top] - both[0]
-    front = "no front"
-    if way * both[top] > 0 and abs(way) >= FRONT:
-        front = f"front by {next(d for d in family.STARTS if (both[d] - both[0]) / way >= SHARE)}"
-    after = [d for d in family.STARTS if d > late[-1]]
-    return f"{front}, {f'settled by {after[0]}' if after else 'not settled'}"
+    fronts = [front_of(c) for c in curves]
+    seen = sorted({a for a in fronts if a is not None})
+    front = f"front by {' or '.join(map(str, seen))}" if seen else "no front"
+    if seen and None in fronts:
+        front += " in one state"
+    ends = {settled_by(curves, bound) for bound in (LEAST - ERROR, LEAST, LEAST + ERROR)}
+    named = [str(b) for b in sorted(b for b in ends if b is not None)]
+    if not named:
+        return f"{front}, not settled"
+    return f"{front}, settled by {' or '.join([*named, *(['not'] if None in ends else [])])}"
 
 
 def gate_of(found: dict[str, Any]) -> str:
@@ -269,8 +295,8 @@ def gate_of(found: dict[str, Any]) -> str:
     both = [recovery(states, less_waits) for less_waits in (False, True)]
     if min(back["chi2"] for back in both) > MOST_CHI2:
         return "uneven"
-    named = {next(r for r in family.RESTS[1:] if r >= min(back["t80_dt"], family.LONG)) for back in both}
-    return f"back by {' or '.join(map(str, sorted(named)))}"
+    rests = sorted({r for back in both for r in back["rests"]})
+    return f"back by {' or '.join(map(str, rests))}"
 
 
 def verdicts(found: dict[str, Any]) -> dict[str, str]:
@@ -319,6 +345,8 @@ class Fault(NamedTuple):
     laws: tuple[Law, Law] = (Law(), Law())
     offset: float = 0.0  # rad per dt at all times
     drift: float = 0.0  # rad per dt by which that rises over the job
+    bend: float = 0.0  # rad per dt by which it is greater at both ends than in the middle
+    twist: float = 0.0  # rad per dt of a cubic drift at the end, less at the start
     after: float = 0.0  # rad by which the axis is off for a pulse that starts as another ends behind a cz
     over: float = 0.0  # share by which a pulse on the center turns too far
     stays: float = 250.0  # us in which the neighbor leaves 1, by 1/e
@@ -397,11 +425,14 @@ def laws_of(fault: Fault) -> dict[str, Array]:
     reads = {(bit, n): f"{family.READ}-{bit}-c{n}" for bit in (0, 1) for n in family.PASSES}
     out = {name: law_of(dict.fromkeys(range(family.WIRES), bit)) for (bit, _), name in reads.items()}
     for kind, bit, repeats, rest, axes in family.rows():
-        fixed = None if fault.drift else center(fault, kind, bit, repeats, rest, fault.offset)
+        moves = fault.drift or fault.bend or fault.twist
+        fixed = None if moves else center(fault, kind, bit, repeats, rest, fault.offset)
         for axis in axes:
             for n in family.PASSES:
                 name = family.sent_as(family.name_of(kind, bit, repeats, rest, axis), n)
-                seen = fixed or center(fault, kind, bit, repeats, rest, fault.offset + fault.drift * place[name])
+                at = 2 * place[name]
+                now = fault.offset + fault.drift * at / 2 + fault.bend * at**2 + fault.twist * at**3
+                seen = fixed or center(fault, kind, bit, repeats, rest, now)
                 held = math.exp(-lengths()[name] * first_rule.DT * 1e6 / fault.stays) if bit else 0.0
                 out[name] = law_of({0: (1 - seen["xyz".index(axis)]) / 2, family.TARGET: held})
     return out
@@ -440,35 +471,57 @@ def with_waits(laws: tuple[Law, Law], turn: float, time: float) -> tuple[Law, La
     return one, two
 
 
+def among(values: tuple[int, ...], must: tuple[int, ...]) -> list[str]:
+    """Every list of values, as a verdict writes it, that holds one of must."""
+    lists = [c for n in range(1, len(values) + 1) for c in itertools.combinations(values, n) if set(c) & set(must)]
+    return [" or ".join(map(str, c)) for c in lists]
+
+
 def named(*rests: int) -> set[str]:
-    """Every verdict that names one of the rests, alone or beside its neighbor in the sweep."""
-    sweep = family.RESTS[1:]
-    pairs = {f"back by {a} or {b}" for a in sweep for b in sweep if a < b and {a, b} & set(rests)}
-    return {f"back by {r}" for r in rests} | pairs
+    """Every verdict of the gate that names one of the rests, alone or beside others."""
+    return {f"back by {r}" for r in among(family.RESTS[1:], rests)}
+
+
+def settled(ends: int, *fronts: int, one_state: bool = False) -> set[str]:
+    """Every verdict of the phase that names the end and one of the fronts, or no front where none is given."""
+    first = [f"front by {a}" for a in among(family.STARTS[1:], fronts)] if fronts else ["no front"]
+    if one_state:
+        first = [f"{a} in one state" for a in first]
+    last = among(family.STARTS, (ends,))
+    return {f"{a}, settled by {b}{c}" for a in first for b in last for c in ("", " or not")}
 
 
 Right = tuple[set[str], set[str]]
 MIXED = {"phase moves"}
-GUARDED = {"flat"} | {f"no front, settled by {d}" for d in family.STARTS[1:]}
+GUARDED = {"flat"}.union(*(settled(d) for d in family.STARTS))
 # The rule misreads this one: the errors do not tell two times from one. It stands in the record as a limit.
 BLIND = "109, half back in 4 dt, half in 100 dt"
 CASES: dict[str, tuple[Fault, Right]] = {
     "151 as fitted, the axis off only at once": (
         Fault(EDGE),
-        ({"front by 2, settled by 40", "front by 2, settled by 120"}, MIXED),
+        (settled(120, 2), MIXED),
     ),
     "151, the axis off by a share that fades in 2 dt": (
         Fault(FADED_2),
-        ({f"front by {a}, settled by {b}" for a in (2, 4) for b in (40, 120)}, MIXED),
+        (settled(120, 2, 4), MIXED),
     ),
     "151, the axis off by a share that fades in 5 dt": (
         Fault(FADED_5),
-        ({f"front by {a}, settled by {b}" for a in (4, 8) for b in (40, 120)}, MIXED),
+        (settled(120, 4, 8), MIXED),
     ),
     "151 as fitted, two shifts": (Fault(SHIFTS), ({"tips"}, {"tips"})),
     "151, waits alone, faded in 16 and 49 dt": (
         Fault((EDGE[0]._replace(axis=0), EDGE[1]._replace(axis=0))),
-        ({"no front, settled by 40", "no front, settled by 120"}, MIXED),
+        (settled(120), MIXED),
+    ),
+    "a front with the neighbor in 0 alone, the other state the other way": (
+        Fault(
+            (
+                EDGE[0]._replace(fades=((0.25 / 7, 20),), axis=-0.025),
+                EDGE[1]._replace(fades=((0.25 / 7, 20),), axis=0.01),
+            )
+        ),
+        (settled(16, 2, one_state=True), MIXED),
     ),
     "a pulse that follows a pulse is off by 0.03": (Fault(after=0.03), ({"not additive"}, {"nothing added"})),
     "nothing": (Fault(), ({"flat"}, {"nothing added"})),
@@ -493,6 +546,11 @@ CASES: dict[str, tuple[Fault, Right]] = {
         Fault(with_waits((Law(), Law()), 0.08, 40)),
         (GUARDED, {"nothing added"} | MIXED),
     ),
+    # No gate changes here; what a rest adds is there after the first 4 dt, and no pulse sees it.
+    "a phase of 0.30 and 0.15 rad within 1 dt behind the gates": (
+        Fault((Law(fades=((0.05, 0.5),)), Law(fades=((0.025, 0.5),)))),
+        ({"flat"}, named(8)),
+    ),
     "109, back in one step at 12 dt": (Fault(shaped((1, 1), step=12)), ({"flat"}, named(17))),
     BLIND: (
         Fault(shaped((0.5, 4), (0.5, 100))),
@@ -503,6 +561,14 @@ CASES: dict[str, tuple[Fault, Right]] = {
         ({"flat"}, named(8, 17) | {"uneven"}),
     ),
     "109, regained in 8 dt, 5 kHz of drift": (Fault(regained(8), drift=5 * KHZ), ({"flat"}, named(17))),
+    "109, regained in 8 dt, 25 kHz more at both ends of the job": (
+        Fault(regained(8), bend=25 * KHZ),
+        ({"flat", "drifts"}, named(17) | {"drifts"}),
+    ),
+    "109, regained in 8 dt, 15 kHz of cubic drift": (
+        Fault(regained(8), twist=15 * KHZ),
+        ({"flat", "drifts"}, named(17) | {"drifts"}),
+    ),
     "30 kHz of drift": (Fault(drift=30 * KHZ), ({"flat", "drifts"}, {"nothing added", "drifts"})),
     "109, regained in 8 dt, pulses 2 percent too far": (Fault(regained(8), over=0.02), ({"flat"}, named(17))),
     "a tilt of 0.24 rad at 6 kHz": (

@@ -135,6 +135,7 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) ->
             for pair in pairs:
                 out.cz(*pair)
             out.barrier()
+        out.delay(LONG, range(WIRES), unit="dt")
     bare = kind.removeprefix(STILL)
     if bare in ("plain", *PULSED):
         for n in range(MANY):
