@@ -8,6 +8,8 @@ po175_joint_width.py on real bodies and are named in its record among what was o
                                                    86, read before; WORK/sums-controls.npz and controls.json
     stars --old59 DIR --old86 DIR                  the star fits of both sectors on the old rows; stars-old.tsv and
                                                    stars-old.json
+    wing --old59 DIR                               planted stars of 2003 VS2 with the star measured beside it after the
+                                                   verdict, next to those it had; wing.json
     reserve --calib DIR --low59 DIR                the places of the joint score on the unread rows of sector 59 that
                                                    the read touches, by geometry alone; reserve.json
     report --field19 DIR --field45 DIR --work DIR  blind-s19-ccd3/po175-joint-width/exploratory.json
@@ -315,6 +317,38 @@ def stars_cmd(strips: dict[str, Path]) -> None:
     ps.write_json(jw.OUT / "stars-old.json", {s: quarters(f) for s, f in zip(strips, found, strict=True)})
 
 
+@dataclass
+class Wing:
+    """One place read twice: with the star that 2003 VS2 had, and with the one of these values."""
+
+    strip: bw.Strip
+    core: float
+    share: float
+
+    def __call__(self, move: tuple[int, int]) -> list[dict[str, float]]:
+        body = jw.bodies()[jw.BRIGHTEST[3:]]
+        cube, track, light = bw.cut(self.strip, body, move)
+        stars = ((body.core, body.share), (self.core, self.share))
+        return [bw.measure(bw.sums(bw.plant(cube, light, body.light, 0.0, *s), self.strip.times, track)) for s in stars]
+
+
+def wing_cmd(old: Path) -> None:
+    import parallel
+
+    name = jw.BRIGHTEST[3:]
+    star = json.loads((jw.OUT / "stars-59.json").read_text())[name]
+    jw.gate_strip(old, "old")
+    strip = bw.load_strip(old)
+    moves = jw.moves_on(strip, (name,))[name]
+    pairs = parallel.ordered_map(Wing(strip, star["core"], star["share"]), moves, min_items=2)
+    record: dict[str, Any] = {"places": len(pairs), "whole": sum(bool(a["whole"] and b["whole"]) for a, b in pairs)}
+    for key in ("width", "height"):
+        apart = np.array([after[key] - before[key] for before, after in pairs])
+        record[key] = {"change": float(apart.mean()), "error": float(apart.std(ddof=1) / len(apart) ** 0.5)}
+    ps.write_json(jw.OUT / "wing.json", record)
+    print(json.dumps(record, indent=1))
+
+
 def reserve_cmd(calib: Path, low: Path) -> None:
     """The centers at which the joint score could be read on these rows along the path of 2018 PO175 in sector 59, and
     how many of them have a pixel in a box that the read opens.  A center counts where no listed body comes within
@@ -361,7 +395,7 @@ def reserve_cmd(calib: Path, low: Path) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("read", "controls", "stars", "reserve", "report"))
+    parser.add_argument("command", choices=("read", "controls", "stars", "wing", "reserve", "report"))
     parser.add_argument("--work", type=Path, default=Path("work"))
     parser.add_argument("--sector", type=int, choices=tuple(FIELDS))
     for name in ("--field", "--field19", "--field45", "--low86", "--old86", "--calib", "--low59", "--old59"):
@@ -369,6 +403,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.command == "reserve":
         return reserve_cmd(args.calib, args.low59)
+    if args.command == "wing":
+        return wing_cmd(args.old59)
     if args.command == "stars":
         return stars_cmd({"59": args.old59, "86": args.old86})
     args.work.mkdir(parents=True, exist_ok=True)
