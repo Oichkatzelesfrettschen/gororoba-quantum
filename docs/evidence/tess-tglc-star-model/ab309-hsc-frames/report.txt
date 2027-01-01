@@ -64,3 +64,26 @@ orbit, with Subaru moved west; chi2 129.7; terms 78; published_rms 0.286; subaru
 orbit, with Subaru moved north; chi2 1430.6; terms 78; published_rms 0.412; subaru_rms 0.273; Pan-STARRS 2010 to 2013: from the ZTF orbit 28.014; Pan-STARRS 2010 to 2013: one sigma 2.100; ZTF 2018 to 2019: from the ZTF orbit 14.744; ZTF 2018 to 2019: one sigma 0.973
 orbit, with Subaru moved south; chi2 1459.0; terms 78; published_rms 0.390; subaru_rms 0.278; Pan-STARRS 2010 to 2013: from the ZTF orbit 20.008; Pan-STARRS 2010 to 2013: one sigma 2.104; ZTF 2018 to 2019: from the ZTF orbit 12.731; ZTF 2018 to 2019: one sigma 0.972
 orbit, with Subaru and both stacks; chi2 33.5; terms 82; published_rms 0.151; subaru_rms 0.017; Pan-STARRS 2010 to 2013: from the ZTF orbit 1.108; Pan-STARRS 2010 to 2013: one sigma 0.843; ZTF 2018 to 2019: from the ZTF orbit 0.309; ZTF 2018 to 2019: one sigma 0.396
+left-out: month_left_out 2016-10; east -0.065; north -0.002; error_east 0.146; error_north 0.023; gap_in_errors 0.43; from_the_catalogued_orbit 12.42
+left-out: month_left_out 2016-11; east +0.007; north +0.005; error_east 0.129; error_north 0.033; gap_in_errors 0.09; from_the_catalogued_orbit 11.77
+plates: exposure 89022; group Y 1006; stars 24; east -0.011; north +0.008; scatter_east 0.006; scatter_north 0.003
+plates: exposure 89024; group Y 1006; stars 24; east -0.010; north +0.010; scatter_east 0.005; scatter_north 0.003
+plates: exposure 89318; group Y 1007; stars 14; east -0.021; north +0.006; scatter_east 0.006; scatter_north 0.007
+plates: exposure 89322; group Y 1007; stars 19; east -0.014; north +0.014; scatter_east 0.002; scatter_north 0.003
+plates: exposure 89324; group Y 1007; stars 20; east -0.013; north +0.015; scatter_east 0.003; scatter_north 0.006
+plates: exposure 89326; group Y 1007; stars 24; east -0.013; north +0.013; scatter_east 0.007; scatter_north 0.005
+plates: exposure 89328; group Y 1007; stars 13; east -0.016; north -0.001; scatter_east 0.005; scatter_north 0.006
+plates: exposure 90086; group z early; stars 40; east -0.013; north +0.010; scatter_east 0.004; scatter_north 0.008
+plates: exposure 90088; group z early; stars 20; east -0.010; north +0.017; scatter_east 0.003; scatter_north 0.005
+plates: exposure 90090; group z early; stars 49; east -0.007; north +0.016; scatter_east 0.005; scatter_north 0.004
+plates: exposure 90092; group z early; stars 38; east -0.011; north +0.015; scatter_east 0.002; scatter_north 0.004
+plates: exposure 90094; group z early; stars 37; east -0.008; north +0.015; scatter_east 0.006; scatter_north 0.002
+plates: exposure 90096; group z early; stars 37; east -0.008; north +0.005; scatter_east 0.004; scatter_north 0.005
+plates: exposure 90298; group z late; stars 18; east -0.009; north +0.013; scatter_east 0.005; scatter_north 0.004
+plates: exposure 90300; group z late; stars 45; east -0.005; north +0.012; scatter_east 0.004; scatter_north 0.003
+plates: exposure 90320; group z late; stars 37; east -0.011; north +0.014; scatter_east 0.006; scatter_north 0.009
+plates: exposure 90322; group z late; stars 18; east -0.013; north +0.013; scatter_east 0.008; scatter_north 0.003
+plates: exposure 90324; group z late; stars 47; east -0.007; north +0.017; scatter_east 0.004; scatter_north 0.004
+plates: exposure 90326; group z late; stars 36; east -0.011; north +0.018; scatter_east 0.004; scatter_north 0.003
+plates: exposure 90328; group z late; stars 36; east -0.002; north +0.018; scatter_east 0.005; scatter_north 0.003
+plates: exposure 90330; group z late; stars 37; east -0.009; north +0.010; scatter_east 0.006; scatter_north 0.011

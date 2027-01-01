@@ -122,3 +122,12 @@ def test_a_masked_region_carries_no_weight_at_all() -> None:
     flux[:120] = np.nan
     _, weight = hsc.matched(flux, np.ones(flux.shape), 3.0)
     require(np.count_nonzero(weight[:107]) == 0 and weight[140, 100] > 0)
+
+
+def test_a_plate_moved_against_the_stars_is_measured(tmp_path: Path) -> None:
+    spots = [(20.0 * i + 5, 17.0 * j - 30) for i in range(-2, 2) for j in range(4)]
+    frame = write_frame(tmp_path / "a.fits", 1, [(e + 0.06, n - 0.04, 40.0) for e, n in spots])
+    stars = np.array([[*hsc.moved(PLACE, e, n), 0.0, 0.0] for e, n in spots])
+    row = hsc.plate_of((frame, ROW, PLACE, stars))
+    require(row["stars"] == len(spots))
+    require(abs(float(row["east"]) - 0.06) < 0.01 and abs(float(row["north"]) + 0.04) < 0.01)
