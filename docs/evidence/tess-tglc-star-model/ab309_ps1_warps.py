@@ -468,6 +468,7 @@ def nights_stage(work: Path) -> None:
             "home_S": f"{s[0].max():.3f}",
             "largest_control": f"{s[1:].max():.3f}",
             "picked_S": f"{own:.3f}",
+            "picked_weight": f"{weight[0, pick]:.3f}",
         }
 
     # each night takes the offset of another control cell, so what stands still about the orbit cannot add up
@@ -487,6 +488,8 @@ def nights_stage(work: Path) -> None:
     gx, gy = np.meshgrid(grid, grid)
     size = [float(cut(local(work, r["warp"]), tracks[0, k])[1][1]["CHIP.SEEING"]) * SCALE for k, r in enumerate(held)]
     share = np.array([sampled(m, tracks[pick : pick + 1, k])[1][0] for k, m in enumerate(maps)])
+    lines = [{"filter": r["filter"], "mjd": r["mjd"], "weight": f"{w:.3f}"} for r, w in zip(held, share, strict=True)]
+    write_rows(OUT / "at-place.tsv", lines)
     # a Gaussian star seen through its own matched filter is a Gaussian of twice the variance
     model = sum(w * np.exp(-2 * math.log(2) * (gx**2 + gy**2) / s**2) for w, s in zip(share, size, strict=True))
     rows = []
@@ -599,14 +602,16 @@ def report_text() -> str:
         lines.append(
             f"  single nights: {sum(s > 0 for s in alone)} of {len(alone)} above zero, largest {max(alone):.2f}"
         )
-        lines[-1] += "; {} of {} used exposures reach the orbit".format(
-            sum(
-                int(r["exposures"])
-                for n, r in rows.items()
-                if n.startswith("only") and float(r["picked_S"]) > -math.inf
-            ),
-            rows["all"]["exposures"],
-        )
+        reach = [float(r["weight"]) for r in read_rows(OUT / "at-place.tsv")]
+        lines[-1] += f"; {sum(w > 0 for w in reach)} of {len(reach)} used exposures reach the orbit"
+        lit = [r for n, r in rows.items() if n.startswith("only") and float(r["picked_weight"]) > 0]
+        weight = np.array([float(r["picked_weight"]) for r in lit])
+        flux = np.array([float(r["picked_S"]) for r in lit]) / np.sqrt(weight)
+        mean = float((weight * flux).sum() / weight.sum())
+        top = int(np.argmax(flux * np.sqrt(weight)))
+        lines.append(f"  one flux for {len(lit)} nights: chi-square {(weight * (flux - mean) ** 2).sum():.1f}; night ")
+        bright = lit[top]["nights"].removeprefix("only ")
+        lines[-1] += f"{bright} reads {lit[top]['picked_S']}, {mean * math.sqrt(weight[top]):.2f} at the mean flux"
         mixed = [float(r["largest_S"]) for r in read_rows(OUT / "mixed.tsv")]
         lines.append(f"mixed offsets by night: {len(mixed)} cells, largest {max(mixed):.3f}")
         for r in read_rows(OUT / "profile.tsv"):

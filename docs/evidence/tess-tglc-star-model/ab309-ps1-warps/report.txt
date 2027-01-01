@@ -32,7 +32,8 @@ catalogued orbit, late, first half: S 0.561, r 24.94, orbit 0
 catalogued orbit, late, second half: S 0.674, r 23.98, orbit 0
 one night left out: home cell above every control cell 16 of 16 times; closest without 55895, 7.341 against 4.844
 picked orbit: first eight nights S 8.438, last eight 5.337
-  single nights: 10 of 16 above zero, largest 7.17; 23 of 36 used exposures reach the orbit
+  single nights: 10 of 16 above zero, largest 7.17; 19 of 36 used exposures reach the orbit
+  one flux for 10 nights: chi-square 12.8; night 55895 reads 7.170, 5.24 at the mean flux
 mixed offsets by night: 160 cells, largest 4.561
   stack: width 1.476 arcsec, center -0.131 east, 0.027 north
   star: width 1.257 arcsec, center -0.000 east, -0.000 north
