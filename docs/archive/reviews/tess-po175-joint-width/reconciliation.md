@@ -65,3 +65,11 @@ GitHub starts no job on the account at present. The lanes `lint` and `types` of 
 None of the modules that the read or the judgment imports differs between the base of this branch and main at d193f71f1.
 
 On 4b908bc66 the Advisor confirmed the fixes against these dispositions and asked for three more, which the commit that adds this line holds: an error and a least number of stars for the flag on the star cores, the rule for a read that fails twice, and the rehearsal row of J-5.
+
+## The hosted round
+
+Codex reads bad0ba605.
+
+| Finding | Disposition |
+|---|---|
+| The judgments of the rehearsal run in one process | Fixed in the commit that adds this row: they go through parallel.ordered_map. On one host the record comes out byte for byte the same, in 14 s where it took 39 s. The read and the judgment of the bodies do not use this loop. |

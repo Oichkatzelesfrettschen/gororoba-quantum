@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / "docs" / "evidence" / "tess-tglc-star-model"))
 import po175_body_width as bw  # noqa: E402
 import po175_joint_width as jw  # noqa: E402
 
+import parallel  # noqa: E402
+
 
 def strip_of(band: str) -> bw.Strip:
     first, last = jw.BANDS[band]
@@ -91,8 +93,9 @@ class VerdictTest(unittest.TestCase):
             seen.append(at)
             return {}
 
-        with mock.patch.object(jw, "beside", fake):
-            jw.judged(by_kind, bw.EXPECTED, 8)
+        serial = mock.patch.object(parallel, "ordered_map", lambda call, items, **_: [call(i) for i in items])
+        with serial, mock.patch.object(jw, "beside", fake):
+            jw.judged(by_kind, [bw.EXPECTED], 8)
         self.assertEqual(len(seen), bw.ROUNDS * bw.PLACES)
 
     def test_sector_86_alone_has_no_scale_twice(self) -> None:

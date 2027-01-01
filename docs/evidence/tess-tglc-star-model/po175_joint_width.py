@@ -195,19 +195,35 @@ def beside(at: dict[str, float], planted: list[dict[str, float]]) -> dict[str, A
     return {**bw.compared(at, planted), **sides}
 
 
-def judged(by_kind: list[list[dict[str, float]]], kind: int, count: int) -> list[dict[str, Any]]:
-    """Every stack of one kind beside the stacks that share none of its places."""
-    found = []
-    for own, k in itertools.product(range(bw.ROUNDS), range(bw.PLACES)):
-        others = [
-            by_kind[scale][r * bw.PLACES + j]
-            for r in range(bw.ROUNDS)
-            for j in range(bw.PLACES)
-            if all((j + r * b - k - own * b) % bw.PLACES for b in range(count))
-            for scale in SCALES
-        ]
-        found.append(beside(by_kind[kind][own * bw.PLACES + k], others))
-    return found
+@dataclass
+class Judged:
+    """The stacks of one kind and one round, each beside the stacks that share none of its places."""
+
+    by_kind: list[list[dict[str, float]]]
+    count: int
+
+    def __call__(self, item: tuple[int, int]) -> list[dict[str, Any]]:
+        kind, own = item
+        found = []
+        for k in range(bw.PLACES):
+            others = [
+                self.by_kind[scale][r * bw.PLACES + j]
+                for r in range(bw.ROUNDS)
+                for j in range(bw.PLACES)
+                if all((j + r * b - k - own * b) % bw.PLACES for b in range(self.count))
+                for scale in SCALES
+            ]
+            found.append(beside(self.by_kind[kind][own * bw.PLACES + k], others))
+        return found
+
+
+def judged(by_kind: list[list[dict[str, float]]], kinds: list[int], count: int) -> list[list[dict[str, Any]]]:
+    """Every stack of these kinds, by kind in order of round and place."""
+    import parallel
+
+    items = list(itertools.product(kinds, range(bw.ROUNDS)))
+    found = iter(parallel.ordered_map(Judged(by_kind, count), items, min_items=2))
+    return [[at for _ in range(bw.ROUNDS) for at in next(found)] for _ in kinds]
 
 
 def call_of(at: dict[str, Any], limit: float) -> str:
@@ -249,20 +265,21 @@ def rehearsal_record() -> dict[str, Any]:
             "light_2.8": BRIGHT,
             "blurred_0.5_px": bw.BLURRED,
         }
-        record[label] = {k: spread(judged(by_kind, kind, len(names)), limit) for k, kind in labels.items()}
+        found = judged(by_kind, list(labels.values()), len(names))
+        record[label] = {k: spread(each, limit) for k, each in zip(labels, found, strict=True)}
     record["alone"] = {}
     for name in ORDER[: len(BODIES)]:
         kinds = [
             [bw.measured(held[f"planted/{name}"][k, kind]) for k in range(bw.PLACES)] for kind in range(len(KINDS))
         ]
-        found = {}
+        alone = {}
         for label, kind in (("as_planted", bw.EXPECTED), ("blurred_0.3_px", SLIGHT), ("blurred_0.5_px", bw.BLURRED)):
             each = [
                 beside(kinds[kind][k], [kinds[s][j] for s in SCALES for j in range(bw.PLACES) if j != k])
                 for k in range(bw.PLACES)
             ]
-            found[label] = spread(each, limit)
-        record["alone"][name] = {"light": float(lights((name,))[0]), **found}
+            alone[label] = spread(each, limit)
+        record["alone"][name] = {"light": float(lights((name,))[0]), **alone}
     return record
 
 
