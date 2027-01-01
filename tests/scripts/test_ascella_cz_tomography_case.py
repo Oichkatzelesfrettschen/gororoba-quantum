@@ -10,7 +10,7 @@ from typing import Any
 import ascella_cz_tomography_case as case
 import numpy as np
 import pytest
-from qd_platform import expected_iterations, result_summary, sha256_bytes
+from qd_platform import PlatformError, expected_iterations, result_summary, sha256_bytes
 
 
 def test_gate_settings_noise_limit_and_estimator_checks_hold() -> None:
@@ -458,3 +458,19 @@ def test_check_recoveries_fails_when_the_estimator_is_biased(monkeypatch: pytest
     monkeypatch.setattr(case, "estimate_rates", biased)
     with pytest.raises(RuntimeError):
         case.check_recoveries()
+
+
+def test_a_rebuild_may_choose_free_phases_but_no_other_operator_or_number() -> None:
+    folder = case.FAMILY_DIR / case.JOBS[0]
+    retained = {name: (folder / name).read_bytes() for name in ("cases.json", "circuit.json")}
+
+    def changed(key: str, name: str, by: float) -> dict[str, bytes]:
+        manifest = json.loads(retained["cases.json"])
+        manifest["settings"][0][key][name] += by
+        return {**retained, "cases.json": json.dumps(manifest).encode()}
+
+    case.check_request(changed("circuit_params", "x0", 2 * np.pi), retained, "a phase of the same operator")
+    with pytest.raises(PlatformError, match="misses"):
+        case.check_request(changed("circuit_params", "x0", 0.1), retained, "another operator")
+    with pytest.raises(ValueError, match="accepted_probability"):
+        case.check_request(changed("ideal", "accepted_probability", 1e-3), retained, "another number")

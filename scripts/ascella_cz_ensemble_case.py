@@ -1260,8 +1260,7 @@ def check_job(job: str) -> str:
     out = FAMILY_DIR / job
     check_schedule(job)
     rebuilt = documents(job)
-    for name, data in rebuilt.items():
-        require((out / name).read_bytes() == data, f"{out}/{name} differs from the builder's bytes")
+    tomo.check_request(rebuilt, {name: (out / name).read_bytes() for name in rebuilt}, job)
     manifest, circuit, _ = qd_platform.load_case(out)
     experiment, settings = qd_platform.template_experiment(manifest, circuit)
     require(experiment is not None and len(settings) == ITERATIONS, f"{job}: the template did not bind")
