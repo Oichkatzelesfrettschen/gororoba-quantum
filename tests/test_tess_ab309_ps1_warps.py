@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -50,6 +51,13 @@ def work(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def exposed(task: tuple[Any, ...]) -> tuple[Any, ...]:
+    maps = warps.exposure(task)
+    if maps is None:
+        raise AssertionError("the exposure was left out")
+    return maps
+
+
 def row(references: list[str]) -> dict[str, str]:
     return {
         "filter": "r",
@@ -60,8 +68,7 @@ def row(references: list[str]) -> dict[str, str]:
 
 
 def test_a_body_is_read_at_its_place_and_the_star_is_out(work: Path) -> None:
-    maps = warps.exposure((work, row(NAMES[1:]), PLACE, []))
-    require(maps is not None)
+    maps = exposed((work, row(NAMES[1:]), PLACE, []))
     top, weight = warps.sampled(maps, np.array([PLACE, warps.moved(PLACE, (20.0, 0.0))]))
     require(22.5 - 2.5 * np.log10(top[0] / weight[0]) == pytest.approx(21.0, abs=0.15))
     require(top[0] / np.sqrt(weight[0]) > 8)
@@ -72,8 +79,7 @@ def test_planted_bodies_carry_their_magnitude_and_filter_color(work: Path) -> No
     there = np.array([warps.moved(PLACE, (30.0 * i, 30.0 * j)) for i in range(-4, 4) for j in (-4, -3, -2, 2, 3, 4)])
     for band in warps.COLOR:
         task = {**row(NAMES[1:]), "filter": band}
-        maps = warps.exposure((work, task, PLACE, [(p, 21.3) for p in there]))
-        require(maps is not None)
+        maps = exposed((work, task, PLACE, [(p, 21.3) for p in there]))
         top, weight = warps.sampled(maps, there)
         require(22.5 - 2.5 * np.log10(np.mean(top / weight)) == pytest.approx(21.3, abs=0.15))
 

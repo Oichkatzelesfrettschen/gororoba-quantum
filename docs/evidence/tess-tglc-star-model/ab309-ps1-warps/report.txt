@@ -1,0 +1,9 @@
+early: 36 of 57 exposures used, 16 nights; 160 control cells, median 3.22, largest 5.079
+  r 22.27: 78 of 80 planted bodies above, median S 15.70
+  r 22.8: 78 of 80 planted bodies above, median S 9.75
+  r 23.3: 63 of 80 planted bodies above, median S 6.25
+late: 16 of 20 exposures used, 4 nights; 144 control cells, median 2.20, largest 4.974
+  r 22.27: 59 of 80 planted bodies above, median S 6.69
+  r 22.8: 27 of 80 planted bodies above, median S 4.27
+  r 23.3: 5 of 80 planted bodies above, median S 3.00
+home cell withheld
