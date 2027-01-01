@@ -3,14 +3,14 @@
 The cross-sector searches and their injections both hold the Sun at rest. Here the same 16 bodies per set move as an n-body model with the giant planets moves them, and the unchanged searches look for them.
 
 **On CCD 3 the family follows the moving bodies to a third of a pixel, and the joint score shows no large drop, so by the rule set beforehand the cross-sector read is not repeated.** A small loss near the detection threshold is not excluded. The answer rests on I3 and I4;
-the counts of passes hold as well, but they could hardly have failed. **For CCD 4 the follow-up in sector 73 gives no answer:** as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
+the counts of passes hold as well, but they could hardly have failed. **On CCD 4 a follow-up built so that it can pass finds no loss of 25 percent or more, so that read is not repeated either** ([below](#ccd-4-with-a-test-that-can-pass)). The retained follow-up in sector 73 could not tell: as the search reads it, 15 or 16 of the 16 bodies cannot pass at any flux. Once the Sun moves, one orbit at the edge of the CCD 3 box has no member within 2 pixels, and one at the near side of the CCD 4 box has none within 1 pixel, the radius of that search.
 
 [PREDICTIONS.md](PREDICTIONS.md) fixed the rules in `cc1db4dc8`, with three amendments. 
 
 | Set | Verdict |
 |---|---|
 | CCD 3 | passes: I0 to I4 hold. I5, also a deciding prediction, fails because the twin with the Sun at rest is missed too; by the rule that opens no repeat |
-| CCD 4 | not decided: I0, I1 and I6 to I8 hold, but I8 could not fail and I6 does not test the model error. The follow-up needs a test that can pass before its set has a verdict |
+| CCD 4 | passes with the best-member test, at 1.0 e/s. The first test did not decide it: I0, I1 and I6 to I8 hold, but I8 could not fail and I6 does not test the model error |
 
 Records: [ccd3.json](ccd3.json), [ccd4.json](ccd4.json), [verdicts.json](verdicts.json).
 
@@ -70,3 +70,28 @@ D=docs/evidence/tess-tglc-star-model
 ```
 
 The runs take 126 and 27 minutes on one laptop RTX 4090, and its host rebuilds the family in about 36.
+
+## CCD 4 with a test that can pass
+
+**The moving Sun costs the sector 73 follow-up of CCD 4 less than 25 percent of the bodies at 1.0 e/s: at most 12.5 percent on chip 3 and 3.3 percent on chip 4.** Chip 4 needed a second look. The test ranks the largest score of the members near a peak against the same group of members moved to 19,000 to 40,000 other places
+([predictions](PREDICTIONS-best-member.md), [script](best_member_follow_up.py), [scorer](best_member_score.py), [records](best-member)).
+
+| Id | Found | Holds |
+|---|---|---|
+| B0, control | the retained rows of the 16 bodies return | yes |
+| B1, false alarms | 1 of 1,000 null tracks on chip 4, 12 of 1,000 on chip 3 where at most 10 were predicted; the binomial chance of 12 or more is 0.30, so the test is not rejected | chip 4 yes, chip 3 **no** |
+| B2, no flux | 0 of 64 on each chip | yes |
+| B3, deciding flux | 1.0 e/s on both chips: 37 of 64 pass with the Sun at rest | yes |
+| B4, first look | chip 3: 37 and 40 of 64 pass, loss -5 percent, upper limit 12.5. Chip 4: 37 and 30 of 64, loss 11 percent, upper limit 26.6 | chip 3 passes, chip 4 undecided |
+| B5, mutant | read at the member of the same state alone, 70 and 81 percent are lost | yes |
+| B6, retained peaks | none passes. Five of the eight reads have no member near the peak; the other three have p 0.034, 0.22 and 0.32 | yes |
+| C1, second look at chip 4 | 189 new bodies: 33 lost, 45 gained, loss -6 percent, upper limit 3.3 at 97.5 percent | **passes** |
+| C2, mutant | 74 percent are lost | yes |
+| C3, share that passes at rest | 53 percent, inside 45 to 71 | yes |
+
+- **Why no loss:** the member with the body's own state loses it, as B5 and C2 show, and a neighbor in the family takes its place. A body that moves by 2 to 3 pixels also lies on other noise, so many bodies change in both directions and only the difference counts.
+- **Two looks:** the second look was written down after the first and before its bodies were planted, with stricter limits, and the first 64 bodies do not count in it. A rule for bodies that share a best member was added while it ran and before its output was read; no two do.
+- **Bounds:** the verdict holds at 1.0 e/s. At 0.72 e/s, with the Sun at rest and moving, 12 and 12 of 64 pass on chip 4 and 17 and 16 on chip 3, and of the 16 bodies of the first record 3 and 2, and 5 and 7; that is too few to bound a loss. It holds for bodies spread evenly over the family; the hole at the near side of the box (I9) stays. It says nothing about a peak that sector 59 missed.
+- **Which code made which record:** control.json and false-alarms.json at `8bfdc4e21`, peaks.json and power.json at `c57443259`, more.json at `296aec828`. Between the first two only the search for the members near a retained peak changed, from one array to blocks.
+
+Replay: `python best_member_score.py best-member` gives every row of the table from the records.
