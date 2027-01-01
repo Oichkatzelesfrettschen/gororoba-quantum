@@ -127,6 +127,7 @@ def read(images: Images, data: dict[str, Any], members: list[int], at: tuple[int
     side, (ny, nx), room = 2 * reach + 1, images.shape, reach + MARGIN
     own = np.full(len(members), -np.inf)
     above, places, winner, needed, one = 0, 0, 0, 0, 1.0
+    by_turn: list[list[int]] = []
     best, extent = np.zeros((len(times), 2), dtype=np.int64), [0, 0]
     like = {"dtype": images.mean.dtype, "device": images.mean.device}
     for k, turn in enumerate(TURNS):
@@ -159,8 +160,8 @@ def read(images: Images, data: dict[str, Any], members: list[int], at: tuple[int
             best, needed = tracks[winner] + np.array(at), int(count[reach + at[1], reach + at[0]])
         shared = shared_bins(t, like["device"], tracks, best)
         kept = (shared <= bm.SHARED * len(times)) & (count >= needed) & t.isfinite(grid)
-        above += int((kept & (grid >= own[winner])).sum())
-        places += int(kept.sum())
+        by_turn.append([int((kept & (grid >= own[winner])).sum()), int(kept.sum())])
+        above, places = above + by_turn[-1][0], places + by_turn[-1][1]
         if k == 0 and places >= bm.LEAST_PLACES:
             one = (1 + above) / (1 + places)
     images.turn_to(0)
@@ -172,6 +173,7 @@ def read(images: Images, data: dict[str, Any], members: list[int], at: tuple[int
         "scored": int(np.isfinite(own).sum()),
         "extent": extent,
         "places": places,
+        "by_turn": by_turn,
         "best": int(members[winner]),
     }
 
@@ -213,7 +215,8 @@ def null(s: Search) -> dict[str, Any]:
         paths = s.skies["59-1-4"].track(s.frame, d["params"][np.array([m for m, _, _ in draws])])
         paths = paths[:, np.isin(s.skies["59-1-4"].times, s.d59["times"])]
         for (m, ox, oy), members in zip(draws, s.near(key, paths), strict=True):
-            rows.append({"key": key, "member": m, **read(images, d, members, (round(ox), round(oy)))})
+            at = (round(ox), round(oy))
+            rows.append({"key": key, "member": m, "at": at, **read(images, d, members, at)})
             if len(rows) % 250 == 0:
                 print(key, len(rows), flush=True)
     return {"rows": rows}

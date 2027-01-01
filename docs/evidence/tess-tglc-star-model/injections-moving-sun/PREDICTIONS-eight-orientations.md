@@ -35,3 +35,12 @@ The best score is ranked against the same group at other places, as before, and 
 ## Bounds
 
 Null tracks of one chip fall on one image and share members, so they are not independent and the binomial limits are somewhat too narrow. A real peak is the largest of a search, and this rate is for one peak, not for the search.
+
+## Amendment after the null tracks were read
+
+Recorded on 2027-01-01 UTC after E1 to E6 were read and held, and before the new simulation was run. A reader found that the simulation drew square fields and groups up to 41 pixels wide, while on chip 4 a quarter of the groups are wider, up to 54 by 10, and a transposed group loses about two fifths of its places.
+
+- **New simulation:** for each chip 40,000 trials in fields with the median count of places of the images, upright and transposed, and groups up to the widest on that chip. The rule for the cut stays.
+- **The cut can only fall.** If the new simulation gives more than 0.0095, 0.0095 stays. E1 to E6 are then read again at the lower cut; a lower cut passes fewer null tracks by construction, so E3 and E4 are no new test, and the cost in bodies (E5) is what can fail.
+- **Each orientation by itself:** the null tracks are read once more, with the same seeds, to record the places and the share that reaches the peak's score in each of the eight. If the transposed four met other noise than the upright four, these shares would part. Exploratory, without a limit.
+- **Dependence:** tracks that meet the same noise peak are counted as one cluster, and that upper limit stands beside the binomial one.

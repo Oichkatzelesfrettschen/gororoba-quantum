@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.stats import binomtest
+from scipy.stats import beta, binomtest
 
 HERE = Path(__file__).resolve().parent
 RATE = 0.01
@@ -21,18 +21,41 @@ Row = dict[str, Any]
 
 
 def passes(rows: list[Row], cut: float) -> dict[str, Any]:
-    """How many null tracks pass, whether that exceeds 1 percent, and the one-sided 95 percent upper limit."""
-    hits = sum(r["p"] <= cut for r in rows)
-    test = binomtest(hits, len(rows), RATE, alternative="greater")
-    upper = binomtest(hits, len(rows), RATE, alternative="less").proportion_ci(0.95).high
+    """How many null tracks pass, whether that exceeds 1 percent, and one-sided 95 percent upper limits: for independent
+    tracks, and with the tracks that meet the same noise peak, known by an equal score, as one cluster."""
+    hit = np.array([r["p"] <= cut for r in rows], dtype=float)
+    hits, n = int(hit.sum()), len(rows)
+    test = binomtest(hits, n, RATE, alternative="greater")
+    upper = float(binomtest(hits, n, RATE, alternative="less").proportion_ci(0.95).high)
+    _, peak = np.unique([round(r["score"], 5) for r in rows], return_inverse=True)
+    share = hits / n
+    excess = np.bincount(peak, weights=hit - share)
+    design = max(1.0, float((excess**2).sum() / (n * share * (1 - share)))) if hits else 1.0
     return {
         "passes": hits,
         "one_orientation": sum(r["p_one"] <= RATE for r in rows),
-        "of": len(rows),
+        "of": n,
         "chance": float(test.pvalue),
-        "upper": float(upper),
+        "upper": upper,
+        "upper_by_peak": float(beta.ppf(0.95, hits / design + 1, (n - hits) / design)),
         "holds": bool(test.pvalue >= 0.05 and upper <= 0.02),
     }
+
+
+def by_turn(rows: list[Row]) -> dict[str, list[float]]:
+    """For each orientation the median count of places and the mean share of them that reach the score of the peak."""
+    x = np.array([r["by_turn"] for r in rows], dtype=float)
+    return {
+        "places": np.median(x[..., 1], axis=0).tolist(),
+        "share": np.nanmean(x[..., 0] / np.where(x[..., 1] > 0, x[..., 1], np.nan), axis=0).round(4).tolist(),
+    }
+
+
+def same_reads(new: list[Row], old: list[Row], names: tuple[str, ...]) -> int:
+    """The rows of NEW whose score or one-orientation rank differs from that of OLD."""
+    want = {tuple(r[n] for n in names): r for r in old}
+    found = [(r, want[tuple(r[n] for n in names)]) for r in new]
+    return sum(abs((r["score"] or 0) - (o["score"] or 0)) > 1e-4 or abs(r["p_one"] - o["p"]) > 2e-4 for r, o in found)
 
 
 def main() -> None:
@@ -41,13 +64,26 @@ def main() -> None:
     a = parser.parse_args()
     cut = float(json.loads((HERE / "best-member/noise-rank.json").read_text())["cut"])
     got = {name: json.loads((a.folder / f"{name}.json").read_text()) for name in ("control", "null", "peaks", "bodies")}
-    out: dict[str, Any] = {"cut": cut, "E1": {"rows_off": len(got["control"]["control_rows_off"])}, "E3": {}, "E4": {}}
+    old = {name: json.loads((HERE / f"best-member/{name}.json").read_text())["rows"] for name in ("control", "power")}
+    off = same_reads(got["control"]["rows"], old["control"], ("key", "arm", "flux", "member"))
+    first = [r for r in old["power"] if r["test"] == "members"]
+    moved = same_reads(got["bodies"]["rows"], first, ("key", "arm", "flux", "member"))
+    out: dict[str, Any] = {
+        "cut": cut,
+        "E1": {"reads": len(got["control"]["rows"]), "off": off, "bodies_off": moved, "holds": off == 0},
+        "E2": {"holds": cut >= 0.008},
+        "E3": {},
+        "E4": {},
+        "by_turn": {},
+    }
     for key in ("73-1-4", "73-1-3"):
         rows = [r for r in got["null"]["rows"] if r["key"] == key and r["score"] is not None]
         out["E3"][key] = passes(rows, cut)
         size = np.array([np.prod([x + 1 for x in r["extent"]]) for r in rows])
-        large = [r for r, big in zip(rows, size > np.median(size), strict=True) if big]
-        out["E4"][key] = {**passes(large, cut), "median_extent": float(np.median(size))}
+        for name, big in (("over the median", size > np.median(size)), ("with its ties", size >= np.median(size))):
+            out["E4"][f"{key} {name}"] = passes([r for r, b in zip(rows, big, strict=True) if b], cut)
+        if "by_turn" in rows[0]:
+            out["by_turn"][key] = by_turn(rows)
     out["E5"] = {}
     for key in ("73-1-4", "73-1-3"):
         for arm in ("sun_at_rest", "sun_moving"):
