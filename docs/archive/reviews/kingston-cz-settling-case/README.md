@@ -57,3 +57,16 @@ It found each repair in the code and none that broke something, rebuilt three ci
 | What the waits add is taken off by an approximation | confirmed; stated |
 | More circuits raise the risk of a drift that is not linear | known, with the numbers in the case |
 | The price was not computed again | the plan gives 22.58 s, and the check before the send reads it again |
+
+## Andorra Code, Qwen 4 35B, on 3634bc34b: proceed
+
+It simulated the pulses in its own code, rebuilt the design and its lengths, derived the share of the waits and the chi squared, and ran the tests of the case. It found no repair that broke something.
+
+| Finding | Disposition |
+|---|---|
+| A single pulse in the middle of a wait parts axis and frequency | true for a steady frequency, which it cancels; behind a cz the frequency may change, and S(310) stays unknown without plain rests. Stated in the case, whose claim is on pairs |
+| "Front by" has no error band; a point 6 errors off can move it | as above: false fronts in 0.0015, missed small ones stated |
+| Prediction 3 follows from prediction 1 and the picture | as above |
+| The price cannot be computed again from nominal lengths, 21.4 s | the case names the compiled plan as its source: 22.58 s |
+| Wide lists of rests weaken "back by" | the share of jobs in which the rest stands alone is in the case |
+| Whether the seven cz do the same | open, and named in the limits |

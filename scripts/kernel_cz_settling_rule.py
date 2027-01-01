@@ -10,8 +10,8 @@ pulses, less that of the same waits and pulses without the cz. For each state of
 All three are sums over the gates. A site has two verdicts. Both are one of these where it applies, in this order:
 
   void          as in kernel_cz_rest_rule: planted angle, readout, shots kept, or a mean of no length;
-  drifts        D(0), D(8) or G(310) differs by more than MOVED between two of the four passes and the other two, or a
-                share of right readings by more than STRAYED between two passes;
+  drifts        D(0), D(8), what the pair adds or G(310) differs by more than MOVED between two of the four passes and
+                the other two, or a share of right readings by more than STRAYED between two passes;
   tips          the center leaves the plane of x and y by more than TIPPED, or by amounts more than TWISTED apart.
 
 The phase:

@@ -18,7 +18,7 @@ Three things may change behind a cz: the frequency of the qubit, which turns it 
 - **Pulses see ψ = S - α,** the phase of the qubit against its own drive. A short x turns ψ into -ψ. So x at t1 and its inverse at t2 add 2(ψ(t1) - ψ(t2)) to the turn of a wait, whichever of the two moves.
 - **Plain rests see g(R) + S(R)** and no pulse.
 
-**So pairs of short pulses cannot tell an axis from a frequency,** however they are placed. Plain rests could, if the gate did not change with the rest. It does at 109, and at 151 nobody knows. The report of the last job proposed to part axis and frequency by the gap between two pulses; that was wrong and is corrected there. Pulses of 8 dt show a little more, a lift along z that is second to the effect. It is read here and decides nothing.
+**So pairs of short pulses cannot tell an axis from a frequency,** however they are placed. A single pulse in the middle of a wait could, if the frequency were steady: it cancels a steady turn and leaves the axis. Behind a cz the frequency may change with time, and then a single pulse at t reads S(310) - 2ψ(t), again with S(310) known from plain rests only. Plain rests could, if the gate did not change with the rest. It does at 109, and at 151 nobody knows. The report of the last job proposed to part axis and frequency by the gap between two pulses; that was wrong and is corrected there. Pulses of 8 dt show a little more, a lift along z that is second to the effect. It is read here and decides nothing.
 
 So the case measures the curve ψ(t) and does not choose between names for it.
 
