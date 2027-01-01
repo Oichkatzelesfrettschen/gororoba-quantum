@@ -271,9 +271,11 @@ class WholeRunTest(unittest.TestCase):
         self.assertAlmostEqual(found["stack"]["width"], bw.measure(bw.stack(parts, light))["width"], places=6)
         self.assertIn(found["verdict"], ("undecided", "stands"))
 
-    def test_a_body_without_a_reading_leaves_the_stack_and_none_at_all_gives_no_reading(self) -> None:
+    def test_a_body_without_a_reading_leaves_the_stack(self) -> None:
         found = self.quick(("(2023 XA13)",))
         self.assertEqual(found["bodies"], list(bw.BODIES["low"]))
+
+    def test_no_body_with_a_reading_gives_no_reading(self) -> None:
         found = self.quick(bw.ORDER)
         self.assertEqual((found["bodies"], found["verdict"]), ([], "no reading"))
 
