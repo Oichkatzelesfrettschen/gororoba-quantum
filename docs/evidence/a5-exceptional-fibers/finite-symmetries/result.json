@@ -5,6 +5,10 @@
   "psi_4": 0,
   "psi_5": 0
  },
+ "normalizes_h": {
+  "eps_4": "linear",
+  "eps_5": "antilinear"
+ },
  "orbit_action": {
   "eps_4": {
    "B9": {

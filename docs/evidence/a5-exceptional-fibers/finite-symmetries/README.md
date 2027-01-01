@@ -5,12 +5,15 @@ dimension 8). Each S_3 has an involution eps, the sign of the upper half, and an
 every plane of a pure unit and its double by 120 degrees. `eps_4` and `psi_4` are the sedenion maps applied to both
 halves of A_5; `eps_5` and `psi_5` belong to the top doubling.
 
-[finite_symmetries.py](finite_symmetries.py) checks, over Z[sqrt 3] (ledger row A5-805):
+[finite_symmetries.py](finite_symmetries.py) checks, in exact arithmetic over Q(sqrt 3) (ledger row A5-805):
 
 - the four maps preserve all 1,024 basis products, satisfy the relations of S_3, and the two groups commute;
 - on the split coordinates z'_1 to z'_15, `psi_5` is the scalar e^(-2 pi i/3) and `psi_4` is the boost with c = -1/2 and
   s = i sqrt 3/2 that fixes z'_8. Both lie in the connected group H = G_2(C) x SO(2, C) x C^*, so they fix every
   H-orbit;
+- on the split coordinates `eps_4` is a diagonal sign matrix and `eps_5` is one followed by complex conjugation. Both
+  sign matrices keep the Lie algebra of H under conjugation, and H is defined over Q, so the involutions carry
+  H-orbits to H-orbits;
 - the involutions permute the orbits of nullity at least 8 as follows, with the nullity of every image unchanged.
 
 | Map | Exchanged | Fixed |
@@ -27,5 +30,5 @@ An orbit is read from the closures that hold a point. The twelve membership patt
 kernel-pencil group of rows A5-378 and A5-379 holds `psi_4` and both involutions and leaves `psi_5` out, because
 `psi_5` is a scalar there.
 
-[result.json](result.json) is the record. `--self-test` runs five controls, among them a quarter turn in place of
+[result.json](result.json) is the record. `--self-test` runs seven controls, among them a quarter turn in place of
 `psi_5`, which breaks basis products.

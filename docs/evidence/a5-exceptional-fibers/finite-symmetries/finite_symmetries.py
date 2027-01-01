@@ -7,17 +7,21 @@ coordinates z'_1..z'_15 psi_5 is the scalar e^(-2 pi i/3) and psi_4 is the boost
 The finite part acts on the orbits through <eps_4, eps_5> = Z_2 x Z_2: each of the two exchanges X+ and X-, N+ and
 N-, and V^a+ and V^a-, and fixes W8, E8-bar, Iso, B9, V and VB; the product eps_4 eps_5 fixes all twelve.
 
-Method. Every map is an integer matrix over Z[sqrt 3], psi doubled to clear its denominator. The automorphism
-property is checked on all 1,024 basis pairs with cd_core's sign table. An orbit is recognized by the closures that
-hold a point: the twelve membership patterns of the representatives of a5-strata-regularity are pairwise distinct, and
-that record proves that the orbits are the strata of those closures. The nullity of each image is an exact rank.
+Method. Every map is a matrix over Z[sqrt 3] divided by 1 or, for psi, by 2. The automorphism property is checked on
+all 1,024 basis pairs with cd_core's sign table. On the split coordinates eps_4 is a diagonal matrix of signs and eps_5
+is another one after complex conjugation. Conjugation by each sign matrix keeps the span of the 16 generators of the
+Lie algebra of H, and H is defined over Q, so both maps normalize the connected group H and carry H-orbits to
+H-orbits; one representative then decides the image of its orbit. An orbit is recognized by the closures that hold a
+point: the twelve membership patterns of the representatives of a5-strata-regularity are pairwise distinct. The
+nullity of each image is an exact rank.
 
 Arithmetic. Python integers and python-flint rationals; no float and no random draw enters.
 
 Expected result: the permutation above, which an unretained floating-point run of November 2026 gave and which follows
 from the action of eps_4 and eps_5 on u', mu' and v'. This record replays it exactly.
 Falsifier: a basis pair on which a map fails to multiply, an image with another membership pattern or another
-nullity, or an entry of psi outside the stated scalar or boost.
+nullity, an entry of psi outside the stated scalar or boost, or a
+sign matrix that leaves the Lie algebra of H.
 
 Usage:
     "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/finite-symmetries/finite_symmetries.py --out PATH
@@ -150,9 +154,11 @@ def image_split(f: Map, zp: Sequence[int]) -> list[int]:
 
 def split_matrix(f: Map) -> list[list[tuple[Surd, Surd]]]:
     """The map on z'_1..z'_15 as (re, im) entries; requires that it is complex linear and fixes e_0 and e_16."""
-    _, m = f
+    d, m = f
     for base in (0, 16):
-        require(all(m[i][base] == (ZERO if i != base else (f[0], 0)) for i in range(DIM)), "e_0 and e_16 are fixed")
+        unit = [(d, 0) if i == base else ZERO for i in range(DIM)]
+        require([m[i][base] for i in range(DIM)] == unit, "e_0 and e_16 are fixed")
+        require(m[base] == unit, "the span of the other units is kept")
     out = []
     for a in range(1, 16):
         row = []
@@ -169,11 +175,13 @@ def split_matrix(f: Map) -> list[list[tuple[Surd, Surd]]]:
 def is_scalar(f: Map) -> bool:
     """psi_5 on z' is (-1 - i sqrt 3)/2."""
     value = ((-1, 0), (0, -1))
-    return split_matrix(f) == [[value if a == b else (ZERO, ZERO) for b in range(15)] for a in range(15)]
+    return f[0] == 2 and split_matrix(f) == [[value if a == b else (ZERO, ZERO) for b in range(15)] for a in range(15)]
 
 
 def boost_sine(f: Map) -> int:
     """psi_4 on z' is the boost with 2c = -1 and 2s = sign * i sqrt 3, fixing z'_8; returns the sign, 0 otherwise."""
+    if f[0] != 2:
+        return 0
     m = split_matrix(f)
     for sign in (1, -1):
         target = [[(ZERO, ZERO)] * 15 for _ in range(15)]
@@ -184,6 +192,38 @@ def boost_sine(f: Map) -> int:
         if m == target:
             return sign
     return 0
+
+
+def split_signs(f: Map) -> tuple[list[int], str]:
+    """The diagonal of f on z'_1..z'_15 and whether f is complex linear or antilinear there."""
+    signs, kinds = [], set()
+    for k in range(1, 16):
+        point = [int(j == k) for j in range(1, 16)]
+        image = image_split(f, point)
+        require(image in (point, [-x for x in point]), "the map is diagonal on the split coordinates")
+        signs.append(image[k - 1])
+        y = [int(v) for v in eq.y_from_split(point)]
+        rotated = [-v for v in y[16:]] + y[:16]  # i z
+        target = [v[0] for v in apply(f, y)]
+        target = [-v for v in target[16:]] + target[:16]  # i times the image of z
+        turned = [v[0] for v in apply(f, rotated)]
+        require(turned in (target, [-v for v in target]), "the map respects the complex lines")
+        kinds.add("linear" if turned == target else "antilinear")
+    require(len(kinds) == 1, "one kind on all coordinates")
+    return signs, kinds.pop()
+
+
+def keeps_lie_algebra(signs: Sequence[int]) -> bool:
+    """Conjugation by the sign matrix keeps the span of the 16 generators of the Lie algebra of H."""
+    images = [sr.h_generators([int(j == k) for j in range(15)]) for k in range(15)]  # images[k][g]: column k of g
+    algebra = [[images[k][g][row] for row in range(15) for k in range(15)] for g in range(16)]
+    moved = [[signs[row] * images[k][g][row] * signs[k] for row in range(15) for k in range(15)] for g in range(16)]
+    return bool(eq.qrank(algebra) == eq.qrank([*algebra, *moved]) == 16)
+
+
+def normalizer_kind(f: Map) -> str | None:
+    signs, kind = split_signs(f)
+    return kind if keeps_lie_algebra(signs) else None
 
 
 def generators() -> dict[str, Map]:
@@ -229,7 +269,8 @@ def orbit_action(f: Map) -> dict[str, dict[str, Any]]:
 def validate(result: dict[str, Any]) -> None:
     require(result["failed_basis_products"] == dict.fromkeys(generators(), 0), "four automorphisms")
     require(len(result["relations"]) == 10 and all(result["relations"].values()), "S_3 x S_3")
-    require(result["psi_5_is_the_scalar"] and result["psi_4_boost_sign"] in (1, -1), "psi_4 and psi_5 lie in H")
+    require(result["psi_5_is_the_scalar"] and result["psi_4_boost_sign"] == 1, "psi_4 and psi_5 lie in H")
+    require(result["normalizes_h"] == {"eps_4": "linear", "eps_5": "antilinear"}, "eps_4 and eps_5 normalize H")
     for name, rows in result["orbit_action"].items():
         for orbit, row in rows.items():
             target = orbit if name == "eps_4 eps_5" else SWAP.get(orbit, orbit)
@@ -246,6 +287,7 @@ def build_result() -> dict[str, Any]:
         "relations": relations(g),
         "psi_5_is_the_scalar": is_scalar(g["psi_5"]),
         "psi_4_boost_sign": boost_sine(g["psi_4"]),
+        "normalizes_h": {name: normalizer_kind(g[name]) for name in ("eps_4", "eps_5")},
         "orbit_action": {name: orbit_action(f) for name, f in acting.items()},
     }
     validate(result)
@@ -262,10 +304,15 @@ def self_test() -> None:
     require(failed_products(g["eps_4"]) == 0 < failed_products(wrong), "one flipped sign of eps_4 breaks a product")
     require(is_scalar(g["psi_5"]) and not is_scalar(quarter), "a quarter turn is another scalar")
     require(boost_sine(g["psi_4"]) != 0 and boost_sine(g["psi_5"]) == 0, "psi_5 is no boost")
+    broken = {**g, "psi_4": quarter}
+    require(all(relations(g).values()) and not all(relations(broken).values()), "a quarter turn breaks a relation")
+    signs, _ = split_signs(g["eps_5"])
+    require(keeps_lie_algebra(signs), "eps_5 normalizes H")
+    require(not keeps_lie_algebra([-signs[0], *signs[1:]]), "one changed sign leaves the Lie algebra")
     identity = compose(g["eps_5"], g["eps_5"])
     require(orbit_action(g["eps_5"])["Xp"]["image"] == "Xm", "eps_5 exchanges X+ and X-")
     require(orbit_action(identity)["Xp"]["image"] == "Xp", "the identity does not")
-    print("self-test passed: 5 controls")
+    print("self-test passed: 7 controls")
 
 
 def main() -> int:
