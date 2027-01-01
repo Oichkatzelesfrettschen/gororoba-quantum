@@ -1,0 +1,24 @@
+# Where the images come from, and which tool fetches them
+
+Measured on 2027-01-01 unless a row says otherwise. "Open" means that no account and no form stands before the bytes.
+
+| Data | Route | Open | Measured |
+|---|---|---|---|
+| TESS full-frame cubes, any box | byte ranges of `stpubdata.s3.amazonaws.com/tess/public/mast/tess-sSSSS-C-D-cube.fits` | yes | 32 rows of 96 pixels over all 1,188 times of sector 20 (29 MB) in 1.9 s, 16 requests side by side; a pixel's times lie together, 9,504 bytes each |
+| TESS boxes up to 10,000 pixels | TESScut of MAST | yes | the cap refused a box of 155 by 211 on 2026-12-25; the ranges above have no cap |
+| Pan-STARRS single exposures (warps) | list by `ps1filenames.py` with `type=warp` and up to 100 places a request, then the file itself | yes | 161 files, 3.4 GB; the cutout service `fitscut.cgi` refused a warp with status 400 |
+| ZTF single, difference and reference images | IRSA `ibe/search` for the list, `ibe/data` for the file | yes, public data | a file of 5.8 kB in 0.25 s; a list query took 90 s to over 170 s, and the table service did not answer in 170 s, so a list query is asked again |
+| ZTF in the cloud | bucket `ipac-irsa-ztf` | yes | enhanced products; the single images asked for are not there (404) |
+| Subaru HSC raw frames | SMOKA | account | registrations of the holiday are handled after 2027-01-03; CADC lists the exposures and holds none of the files; the VO registry names no HSC image service |
+| Subaru HSC processed | HSC Legacy Archive | account | covers 2014 alone, by its own pages |
+| INT Wide Field Camera | the archive's request form | form with an address | mails a link |
+
+## Tools
+
+| Need | Use | Why |
+|---|---|---|
+| Many whole files | `aria2c -j8 -x4 -i LIST` | 8 warps of 137 MB in 30 s, against 57 s for `curl --parallel` and 85 s one after another |
+| A box out of a large remote file | byte ranges from Python | no file is stored whole; astrocut's `cube_cut` does the same for TESS cubes and was not tried |
+| A list by place | the archive's own query, asked again after a timeout | ztfquery and astroquery wrap the same services, so neither avoids a slow one |
+
+The fetches here send a browser's agent string, no name and no address. No tool here passes a login.

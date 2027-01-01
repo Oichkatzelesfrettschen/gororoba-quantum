@@ -4,6 +4,7 @@
   ab309_ps1_warps.py plan WORK      the warps that hold the body, and the other nights that serve as their references
   ab309_ps1_warps.py fetch WORK     those warps, with size and sha256
   ab309_ps1_warps.py score WORK [--open]   control cells, planted bodies and, with --open, the home cell
+  ab309_ps1_warps.py stars WORK     the share of a real star's light that the Gaussian filter keeps
   ab309_ps1_warps.py report [--check]      the text of the retained tables
 
 WORK is a scratch directory. The record is PREDICTIONS-ab309-ps1-warps.md. A warp is one exposure resampled to 0.25
@@ -33,7 +34,7 @@ from typing import Any
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS, FITSFixedWarning
-from scipy.ndimage import binary_dilation, map_coordinates
+from scipy.ndimage import binary_dilation, map_coordinates, maximum_filter
 from scipy.signal import fftconvolve
 
 HERE = Path(__file__).resolve().parent
@@ -423,6 +424,47 @@ def score_stage(work: Path, unblind: bool) -> None:
     print(report_text())
 
 
+def stars_stage(work: Path) -> None:
+    """The matched filter's flux of bright stars over their flux within 3 arcsec, in the exposures that were used."""
+    states, _ = family()
+    plan, used = read_rows(OUT / "plan.tsv"), read_rows(OUT / "exposures.tsv")
+    planets = planets_of(work)
+    gy, gx = np.mgrid[-30:31, -30:31]
+    reach = np.hypot(gx, gy)
+    inner, ring = reach <= 12, (reach > 20) & (reach <= 29)
+    rows = []
+    for r, u in zip(plan, used, strict=True):
+        if u["used"] == "0":
+            continue
+        place = planets.places_of(states[:1], orbits.EPOCH, np.array([float(r["mjd"]) + JD0]))
+        data, (_, header), _ = cut(local(work, r["warp"]), orbits.radec_of(place)[0, 0])
+        data = data - noise(data)[0]
+        shape = star(float(header["CHIP.SEEING"]))
+        seen = np.isfinite(data)
+        flux = fftconvolve(np.where(seen, data, 0.0), shape, mode="same") / (shape**2).sum()
+        filled = np.where(seen, data, -np.inf)
+        bright = (flux > 10 ** (0.4 * (25 - 19.5))) & (flux < 10 ** (0.4 * (25 - 16.5)))
+        ratio = []
+        for i, j in np.argwhere(bright & (filled == maximum_filter(filled, 61))):
+            if not (31 < i < 2 * HALF - 31 and 31 < j < 2 * HALF - 31):
+                continue
+            stamp = data[i - 30 : i + 31, j - 30 : j + 31]
+            if not np.isfinite(stamp).all():
+                continue
+            floor = np.median(stamp[ring])
+            # a neighbor in the ring would spoil the sky
+            if np.std(stamp[ring]) > 1.6 * 1.4826 * np.median(np.abs(stamp[ring] - floor)):
+                continue
+            whole = (stamp[inner] - floor).sum()
+            if whole > 0:
+                ratio.append(flux[i - 1 : i + 2, j - 1 : j + 2].max() / whole)
+        if ratio:
+            rows.append(
+                {"filter": r["filter"], "mjd": r["mjd"], "stars": len(ratio), "ratio": f"{np.median(ratio):.3f}"}
+            )
+    write_rows(OUT / "stars.tsv", rows)
+
+
 def report_text() -> str:
     used = read_rows(OUT / "exposures.tsv")
     lines = []
@@ -445,6 +487,13 @@ def report_text() -> str:
             lines.append(f"{r['track']}, {r['era']}, {r['part']}: S {r['S']}, r {r['r']}, orbit {r['orbit']}")
     else:
         lines.append("home cell withheld")
+    if (OUT / "stars.tsv").exists():
+        some = [r for r in read_rows(OUT / "stars.tsv") if float(r["mjd"]) < SPLIT]
+        ratio = np.median([float(r["ratio"]) for r in some])
+        lines.append(
+            f"stars in {len(some)} early exposures: the filter keeps {ratio:.3f} of the flux within 3 arcsec, "
+        )
+        lines[-1] += f"{-2.5 * math.log10(ratio):.2f} mag"
     return "\n".join(lines) + "\n"
 
 
@@ -462,7 +511,7 @@ def report_stage(check: bool) -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)
-    for name in ("family", "plan", "fetch", "score"):
+    for name in ("family", "plan", "fetch", "score", "stars"):
         sub.add_parser(name).add_argument("work", type=Path)
     for name in ("clones", "geom", "vectors"):
         sub.choices["family"].add_argument(name, type=Path)
@@ -476,7 +525,7 @@ def main(argv: list[str]) -> int:
     elif args.stage == "score":
         score_stage(args.work, args.open)
     else:
-        {"plan": plan_stage, "fetch": fetch_stage}[args.stage](args.work)
+        {"plan": plan_stage, "fetch": fetch_stage, "stars": stars_stage}[args.stage](args.work)
     return 0
 
 
