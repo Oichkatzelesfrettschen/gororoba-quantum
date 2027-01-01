@@ -11164,7 +11164,7 @@
       ]
     },
     {
-      "id": "ibm-kingston-the-swing-back-at-151-goes-with-a-cz-of-152-between",
+      "id": "ibm-kingston-the-swing-back-at-151-is-gone-with-a-cz-of-152-between",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
       "statement": "In one job of 608 circuits the verdict at 151 of Kingston with 138 is withheld, since one reading along z is 0.208 against a bound of 0.2. Read after it: a rest of 8 dt between seven CZ turns 151 back by 0.69 and 0.60 rad (138 in 0 and 1, each 0.035 from the shots), on one smooth curve from 2 to 17 dt, and 310 dt turn it forward by 0.53 and 0.29. With a CZ of 151 with 152 behind the rest, and the next CZ with 138 always 657 dt after the last, 0.05 +- 0.05 of the way from 0 to 8 dt is left and 0.00 +- 0.03 of the way from 8 to 310.",
@@ -11235,7 +11235,7 @@
         "ibm-kingston-cz-short-rests"
       ],
       "depends_on": [
-        "ibm-kingston-the-swing-back-at-151-goes-with-a-cz-of-152-between"
+        "ibm-kingston-the-swing-back-at-151-is-gone-with-a-cz-of-152-between"
       ]
     }
   ]

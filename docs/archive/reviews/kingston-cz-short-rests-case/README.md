@@ -86,7 +86,8 @@ Rests of 64, 128 and 200 dt would fill the way to 310 dt; the question here ends
 | Reader | Commit | Outcome |
 |---|---|---|
 | OpenCode, Iceman | 5f65b867c | fix first; every number recomputed from the counts |
-| agy, Gemini 4 Neon, high | 5f65b867c | fix first; every number recomputed from the counts |
+| agy, Gemini 4 Neon, high | 5f65b867c | fix first; every number recomputed from the counts. The run ended with status 5: another session changed branch entries of the shared git configuration meanwhile, and the tree it read stayed the same |
+| Advisor | c0b5a78a1 | not yet; four points to check and wording |
 
 | Finding | By | Disposition |
 |---|---|---|
@@ -99,7 +100,10 @@ Rests of 64, 128 and 200 dt would fill the way to 310 dt; the question here ends
 | Title, "refutes" and the advice for a compiler go too far after a withheld verdict | agy, Iceman | Accepted |
 | Lengths of 9.4 and 17.7 us | agy | Accepted: 9.2 and 17.1 |
 | The longer "pairs" could lower the ratio by loss of coherence | Iceman | Refuted: it shortens the mean and turns nothing, and the match waits equally long |
-| 138 keeps its 1 a little better with cz than without, 0.89 against 0.87 | agy | Not followed: it touches no number here |
+| 138 loses its 1 in 7 to 15 percent of the shots, and a little less with cz than without, 0.89 against 0.87 | agy, Advisor | Accepted: the readings with 138 in 1 mix in the other state, and the text says so. The small gap has no explanation |
 | Shares of errors between rests make some errors smaller than stated | agy | Kept: the larger ones stand |
+| The cited paper on coupler pulses was not opened for the text | Advisor | Opened: it measures the distortion of coupler pulses and no memory of a gate; reworded |
+| Title and claim said "goes with", which reads as "comes with" | Advisor | Now "is gone with" |
+| Gates that name a changed file had not run | Advisor | Run by name; the pull request lists them |
 
 Work left: the next case needs z without cz and without pulses, rows of 2 to 4 cz, and the long gap without the cz with 152.
