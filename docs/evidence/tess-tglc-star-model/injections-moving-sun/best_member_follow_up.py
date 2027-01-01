@@ -5,8 +5,8 @@
 STAGE is geometry, control, false-alarms, power or peaks. PREDICTIONS-best-member.md beside this file states the rules.
 The score of a peak is the largest forced score over its members. The null is the same largest score with all members
 moved together to every other place of the image, so the number of members enters both alike. Two kinds of place are
-left out: one where a member shares more than a tenth of its bins with the track of the best member, since a real body would
-light it up, and one where fewer members have a score than at the peak. Card runs hold the shared card lock.
+left out: one where a member shares more than a tenth of its bins with the track of the best member, since a body would light
+it up, and one where fewer members have a score than at the peak. Card runs hold the shared card lock.
 """
 
 from __future__ import annotations
@@ -227,8 +227,17 @@ def false_alarms(s: Search) -> dict[str, Any]:
             rows.append({"key": key, "member": m, **read(images, d, members, (round(ox), round(oy)))})
         for row in s.near(key, s.tracks("59-1-4", s.d59, d["params"][s.spaced(key, BODIES)])["sun_at_rest"]):
             rows.append({"key": key, "member": None, **read(images, d, row)})
-        print(key, sum(r["p"] <= ALPHA for r in rows if r["key"] == key), len(rows), flush=True)
-    return {"rows": rows}
+    from scipy.stats import binomtest
+
+    rejected = []
+    for key in nb.SEEDS_73:
+        scored = [
+            r["p"] <= ALPHA for r in rows if r["key"] == key and r["member"] is not None and r["score"] is not None
+        ]
+        print(key, "null tracks that pass", sum(scored), "of", len(scored), flush=True)
+        if binomtest(sum(scored), len(scored), ALPHA, alternative="greater").pvalue < 0.05:
+            rejected.append(key)
+    return {"rows": rows, "rejected": rejected}
 
 
 def power(s: Search, partial: Path) -> dict[str, Any]:
@@ -315,6 +324,10 @@ def main() -> None:
         got = {"geometry": geometry, "false-alarms": false_alarms, "peaks": peaks}[a.stage](s)
     got["seconds"] = round(time.time() - begin)
     a.out.write_text(json.dumps(got, indent=1, allow_nan=False) + "\n")
+    if got.get("control_rows_off"):
+        raise SystemExit("B0 fails: no later stage may run")
+    if got.get("rejected"):
+        raise SystemExit(f"B1 rejects the test on {got['rejected']}: no later stage may run")
 
 
 if __name__ == "__main__":

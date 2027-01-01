@@ -23,7 +23,7 @@ The sector 73 follow-up multiplies the least single p of the members near a peak
 |---|---|---|
 | B0 | Control: for the retained 16 bodies the count of scored members equals the retained one and the best score agrees within 0.01, in both arms, at 0 and 0.72 e/s | any row off |
 | B1 | False alarms: the 1,000 retained null tracks of each chip, each read as a peak with its own members, pass in at most 1 percent of the scored cases | more than 1 percent; the test itself is rejected where the excess has a binomial chance under 5 percent |
-| B2 | No flux: at most 3 of the 64 bodies per chip pass, and none of the retained 16 | 4 or more; one of the 16 |
+| B2 | No flux: at most 3 of the 64 bodies per chip pass | 4 or more |
 | B3 | A deciding flux exists on each chip and is at most 1.5 e/s | none, or 2.5 |
 | B4 | **Verdict:** the moving Sun costs less than 25 percent of the bodies at the deciding flux | see below |
 | B5 | Mutant: read at the member of the same state alone, the moving Sun costs at least 25 percent | a smaller loss: the comparison cannot see the model error |
@@ -37,7 +37,9 @@ B4 reads the bodies in pairs. With b bodies lost and c gained of n, the loss is 
 
 A failed B0, a rejected test under B1 or a failed B5 leaves the set without a verdict. The share of 25 percent is the 4 of 16 of the first record. At 16 bodies a difference of 4 comes up by chance in about 1 of 10 cases near half recovery, so the number of bodies was raised to 64. The retained 16 at 0.72 e/s are reported beside it.
 
-B1 and B2 differ from the wording set down earlier for this test, "at most 1 percent" and "none of the 16": both are reported, but a valid test exceeds 1 percent of 1,000 cases about half the time, so only a significant excess rejects it.
+B1 and B2 differ from the wording set down earlier for this test, "at most 1 percent" and "none of the 16". Both are reported. A valid test exceeds 1 percent of 1,000 cases about half the time and passes one of 32 bodies by chance in about 1 of 4 runs, so neither rejects it alone.
+
+The stages run in the order B0, B1, peaks, bodies. A failed B0 or a rejection under B1 ends the run before a planted body is ranked.
 
 ## What was seen before
 
