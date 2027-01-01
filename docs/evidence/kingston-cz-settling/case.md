@@ -91,7 +91,8 @@ Only 2 can refute the picture of pulses that read a phase, and only 6 the last r
 
 - **Phase:** the right starts are named in 0.99 to 1.00 of the jobs. A front that ends at once reads "by 2"; one that fades in 2 dt reads "by 2" or "by 4", one that fades in 5 dt "by 4" or "by 8". A front in one state is found beside an opposite change in the other.
 - **Gate:** the right rest is among those named in 0.99 to 1.00 of the jobs for one time of recovery, a step, and an overshoot of 0.3 that fades in 40 dt. It stands alone in 0.53 to 1.00; else a neighbor in the sweep stands beside it.
-- **Blind spot:** a gate that comes back by half in 4 dt and by half in 100 dt needs more than 70 dt for 0.8. The rule names 310 or "uneven" in 0.22 of the jobs, and mostly 17 to 70. The errors do not tell two times from one. The turn at each rest is reported beside the verdict.
+- **A front is rarely false, but a small one can be missed.** With errors of 0.04 rad at each start, drawn apart from each other, noise alone gives a front in 0.0015 of 40,000 curves. A real change of 0.2 rad reads "no front" in 0.28, one of 0.25 rad in 0.06. So "no front" excludes a change of 0.3 rad, not one of 0.2.
+- **Blind spot:** a gate that comes back by half in 4 dt and by half in 100 dt needs more than 70 dt for 0.8. The rule names 310 or "uneven" in 0.22 of the jobs, and mostly 17 to 70. The errors do not tell two times from one, so "back by R" holds only for a gate that comes back with one time. The result says so, and reports the turn at each rest beside the verdict.
 - **Waits near the bound,** 0.08 rad in all: "phase moves" in a fifth of the jobs. That counts as right in the record, but it is safety and not power.
 - **Drift that is not linear.** 25 kHz more at both ends of the job reads "drifts" always. 15 kHz of cubic drift at the ends reads "drifts" in 0.64, is withheld otherwise in 0.23, and names a wrong rest alone in 0.005. The job lasts 1.7 times as long as the last one. If the machine drifts by the same law in time, a quadratic part is 2.9 times as large at the ends and a cubic one 5 times.
 - The planted laws for 151 meet both values of prediction 3. A law with two opposed shifts, which the last report also fitted, reads "tips" here.
@@ -107,7 +108,7 @@ The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit 
 - "back by" assumes one time for both states and a law that saturates or steps. "uneven" catches a gross misfit only; see the blind spot above.
 - D(120) against 0.2 rad is not zero. A slow rest of the phase up to that size passes as settled.
 - The reading of G at 109 with 118 in 1 is small, 0.14 to 0.23 rad in the last two jobs; the fit leans on the other state.
-- The waits at 109 read -0.034 ± 0.008 rad in the last job, which nothing explains. In the model it changes the rest that is named in 0.03 of the jobs. What six waits add in the first 4 dt is read by no pulse and stays in G.
+- The waits at 109 read -0.034 ± 0.008 rad in the last job, which nothing explains. In the model it changes the rest that is named in 0.03 of the jobs. What six waits add in the first 4 dt is read by no pulse and stays in G. The share that is taken off is exact for a steady frequency; for one that changes within the wait it rests on the curve between the starts that are played.
 - The simulation takes one gate length and median lifetimes for every site.
 - The service gives no time for a circuit; the order of play is an assumption. Other limits of the readout, the neighbor and the drift stand in the [last case](../../../results/live/2026-12-31T012729.745837Z/CASE.md).
 - The bounds were set with the last job in view.

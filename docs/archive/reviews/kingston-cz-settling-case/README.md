@@ -44,3 +44,16 @@ It derived the reading of pulses for one to five pulses, rebuilt four circuits, 
 | The corrected sentence on plain rests contradicts itself | reworded |
 
 Andorra Code (Qwen 4 35B) ran on the same head for its limit of 30 minutes and wrote no report.
+
+## opencode, Iceman, on 3634bc34b: fix first
+
+It found each repair in the code and none that broke something, rebuilt three circuits, and recomputed the inputs of prediction 3.
+
+| Finding | Disposition |
+|---|---|
+| "Front by" has no error band, so one noisy start can make a front | refuted as a source of false fronts: noise of 0.04 rad makes one in 0.0015 of 40,000 curves, since 0.2 rad is 5 errors. The same count shows that a real change of 0.2 rad is missed in 0.28; stated in the case |
+| The gate with two times is named wrong in most jobs | known, the blind spot; the case now limits "back by R" to one time of recovery. A lower bound on chi squared would call good jobs uneven |
+| Prediction 3 follows from the last job and the picture | as the case says; it can fail, and the misfit tells whether the picture or the machine did |
+| What the waits add is taken off by an approximation | confirmed; stated |
+| More circuits raise the risk of a drift that is not linear | known, with the numbers in the case |
+| The price was not computed again | the plan gives 22.58 s, and the check before the send reads it again |
