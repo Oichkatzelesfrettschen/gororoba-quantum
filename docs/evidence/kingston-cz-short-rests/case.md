@@ -1,6 +1,6 @@
 # Case: what turns 151 back after a short rest behind a cz
 
-**Not approved. No job is sent.** Follows the [job of 2027-01-01](../../../results/live/2027-01-01T015934.681689Z/RESULT.md). Read by outside reviewers, whose findings and the answers stand in the [review record](../../archive/reviews/kingston-cz-short-rests-case/README.md).
+**Sent once on 2027-01-01T21:49Z; the [result](../../../results/live/2027-01-01T214928.506292Z/RESULT.md).** Follows the [job of 2027-01-01](../../../results/live/2027-01-01T015934.681689Z/RESULT.md). Read by outside reviewers, whose findings and the answers stand in the [review record](../../archive/reviews/kingston-cz-short-rests-case/README.md).
 
 ## Question
 

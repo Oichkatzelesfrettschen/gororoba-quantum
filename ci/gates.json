@@ -4491,6 +4491,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_short_rests_rule.py results/live/2027-01-01T214928.506292Z --check results/live/2027-01-01T214928.506292Z/cz_short_rests.json",
+      "name": "core-kernel-cz-short-rests-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2027-01-01T214928.506292Z/cz_short_rests.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-short-rests/after.py --check docs/evidence/kingston-cz-short-rests/after.json",
+      "name": "core-kingston-cz-short-rests-after",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-short-rests/after.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_settling_rule.py results/live/2027-01-01T015934.681689Z --check results/live/2027-01-01T015934.681689Z/cz_settling.json",
       "name": "core-kernel-cz-settling-result",
       "seconds": 10.0,

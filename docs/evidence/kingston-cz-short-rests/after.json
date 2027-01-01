@@ -1,0 +1,187 @@
+{
+ "schema": "kernel-cz-short-rests-after-v1",
+ "run": "2027-01-01T214928.506292Z",
+ "verdict_if_not_withheld": "slow curve, front by 4 or 5, dip in the gate, return in the gate, longer memory",
+ "ratios": {
+  "all": {
+   "dip": [
+    0.049,
+    0.048
+   ],
+   "return": [
+    -0.001,
+    0.029
+   ],
+   "near": [
+    0.494,
+    0.046
+   ]
+  },
+  "passes 01": {
+   "dip": [
+    0.007,
+    0.068
+   ],
+   "return": [
+    -0.004,
+    0.042
+   ],
+   "near": [
+    0.473,
+    0.066
+   ]
+  },
+  "passes 02": {
+   "dip": [
+    0.061,
+    0.066
+   ],
+   "return": [
+    0.01,
+    0.041
+   ],
+   "near": [
+    0.512,
+    0.065
+   ]
+  },
+  "passes 03": {
+   "dip": [
+    0.003,
+    0.069
+   ],
+   "return": [
+    -0.019,
+    0.042
+   ],
+   "near": [
+    0.474,
+    0.066
+   ]
+  },
+  "passes 23": {
+   "dip": [
+    0.09,
+    0.068
+   ],
+   "return": [
+    0.003,
+    0.041
+   ],
+   "near": [
+    0.514,
+    0.065
+   ]
+  },
+  "passes 13": {
+   "dip": [
+    0.036,
+    0.07
+   ],
+   "return": [
+    -0.014,
+    0.042
+   ],
+   "near": [
+    0.476,
+    0.066
+   ]
+  },
+  "passes 12": {
+   "dip": [
+    0.096,
+    0.067
+   ],
+   "return": [
+    0.017,
+    0.041
+   ],
+   "near": [
+    0.514,
+    0.065
+   ]
+  }
+ },
+ "one_rest": {
+  "0": {
+   "behind_a_long_one": -0.108,
+   "behind_a_short_one": -0.222
+  },
+  "1": {
+   "behind_a_long_one": -0.066,
+   "behind_a_short_one": -0.166
+  }
+ },
+ "along_z": {
+  "0": {
+   "start": 0.019,
+   "life_us": 89,
+   "other_8_by_the_line": [
+    0.211,
+    0.025
+   ],
+   "other_8_read": [
+    0.208,
+    0.016
+   ]
+  },
+  "1": {
+   "start": 0.034,
+   "life_us": 95,
+   "other_8_by_the_line": [
+    0.213,
+    0.027
+   ],
+   "other_8_read": [
+    0.142,
+    0.017
+   ]
+  }
+ },
+ "kept": {
+  "151": {
+   "start": 0.972,
+   "plain": 0.892,
+   "stillplain": 0.867,
+   "pairs": 0.907,
+   "stillpairs": 0.902,
+   "other": 0.835,
+   "stillother": 0.826,
+   "early": 0.896,
+   "stillearly": 0.859
+  },
+  "53": {
+   "start": 0.978,
+   "plain": 0.927,
+   "stillplain": 0.948,
+   "pairs": 0.953,
+   "stillpairs": 0.959,
+   "other": 0.912,
+   "stillother": 0.922,
+   "early": 0.937,
+   "stillearly": 0.948
+  },
+  "109": {
+   "start": 0.971,
+   "plain": 0.642,
+   "stillplain": 0.691,
+   "pairs": 0.712,
+   "stillpairs": 0.75,
+   "other": 0.53,
+   "stillother": 0.573,
+   "early": 0.648,
+   "stillearly": 0.667
+  },
+  "67": {
+   "start": 0.981,
+   "plain": 0.833,
+   "stillplain": 0.866,
+   "pairs": 0.891,
+   "stillpairs": 0.906,
+   "other": 0.741,
+   "stillother": 0.756,
+   "early": 0.83,
+   "stillearly": 0.858
+  }
+ }
+}
