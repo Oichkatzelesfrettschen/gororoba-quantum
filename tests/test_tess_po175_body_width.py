@@ -146,8 +146,15 @@ class VerdictTest(unittest.TestCase):
         stored = json.loads((hw.OUT / "descriptive.json").read_text())["false_passes_by_added_px"]
         for added, counts in stored.items():
             self.assertEqual(bw.false_passes(float(added)), counts)
-        limit = bw.break_even()
-        self.assertTrue(0.05 < limit < 0.10)
+        # Each step scores every retained map again, so this reads the steps beside the limit alone.
+        near = bw.STEPS[(bw.STEPS > 0.0725) & (bw.STEPS < 0.0925)]
+        with mock.patch.object(bw, "STEPS", near):
+            self.assertEqual(bw.break_even(), 0.085)
+        self.assertLess(near[0], 0.085)
+
+    @pytest.mark.audit
+    def test_break_even_is_the_first_of_all_steps(self) -> None:
+        self.assertEqual(bw.break_even(), 0.085)
 
 
 class GuardTest(unittest.TestCase):
