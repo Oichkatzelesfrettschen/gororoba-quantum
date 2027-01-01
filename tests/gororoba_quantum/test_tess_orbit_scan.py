@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import dataclasses
+import functools
+import importlib.util
 import sys
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import numpy as np
@@ -21,12 +25,82 @@ TIMES = np.array([52.3, 53.3, 58.1, 75.2, 99.9, 100.4, 104.0, 126.3, 149.6])
 RATES = np.arange(-10, 11) * 0.09
 
 
-def has_card() -> bool:
+FREE_BYTES = 1 << 30  # of card memory, several times what the grids here take
+
+
+def card_reason() -> str | None:
+    """Why the card cannot run these tests now, or None."""
     try:
         import torch
     except ImportError:
-        return False
-    return bool(torch.cuda.is_available())
+        return "no torch"
+    if not torch.cuda.is_available():
+        return "no CUDA card on this host"
+    try:
+        free = torch.cuda.mem_get_info()[0]
+    except RuntimeError as error:  # a context of its own takes some 300 MB, which a full card refuses
+        return f"the card gives this process no memory: {str(error).splitlines()[0]}"
+    if free < FREE_BYTES:
+        return f"other processes leave {free >> 20} MiB of the card free, and these tests ask for {FREE_BYTES >> 20}"
+    return None
+
+
+def on_card(test: Callable[[Any], None]) -> Callable[[Any], None]:
+    """Skip a test, with the reason, when the card is absent or another process holds its memory, at the start or by
+    the time the test asks for some."""
+
+    @functools.wraps(test)
+    def run(self: Any) -> None:
+        if reason := card_reason():
+            raise unittest.SkipTest(reason)
+        import torch
+
+        try:
+            test(self)
+        except torch.OutOfMemoryError as error:
+            raise unittest.SkipTest(f"the card ran out of memory: {str(error).splitlines()[0]}") from error
+
+    return run
+
+
+@unittest.skipIf(importlib.util.find_spec("torch") is None, "no torch")
+class FullCard(unittest.TestCase):
+    def outcome(self, free: int, error: Exception | None) -> str:
+        import torch
+
+        def test(self: Any) -> None:
+            if error:
+                raise error
+
+        with (
+            mock.patch.object(torch.cuda, "is_available", return_value=True),
+            mock.patch.object(torch.cuda, "mem_get_info", return_value=(free, 1 << 34)),
+        ):
+            try:
+                on_card(test)(self)
+            except unittest.SkipTest as skipped:
+                return str(skipped)
+        return "ran"
+
+    def test_a_card_that_others_fill_skips_with_the_reason(self) -> None:
+        import torch
+
+        self.assertEqual(self.outcome(FREE_BYTES, None), "ran")
+        self.assertIn("leave 200 MiB", self.outcome(200 << 20, None))
+        self.assertIn("ran out of memory", self.outcome(FREE_BYTES, torch.OutOfMemoryError("tried to allocate")))
+
+    def test_a_wrong_value_is_no_skip(self) -> None:
+        with self.assertRaises(AssertionError):
+            self.outcome(FREE_BYTES, AssertionError("a wrong value"))
+
+    def test_a_card_that_refuses_a_context_skips(self) -> None:
+        import torch
+
+        with (
+            mock.patch.object(torch.cuda, "is_available", return_value=True),
+            mock.patch.object(torch.cuda, "mem_get_info", side_effect=RuntimeError("CUDA error: out of memory")),
+        ):
+            self.assertIn("no memory", card_reason() or "")
 
 
 class Scan(unittest.TestCase):
@@ -59,7 +133,7 @@ class Scan(unittest.TestCase):
             self.assertGreaterEqual(seen.min(), 0)
             self.assertLessEqual(seen.max(), extent + 2 * p.reach)
 
-    @unittest.skipUnless(has_card(), "no CUDA card on this host")
+    @on_card
     def test_the_card_gives_the_bits_of_the_pytorch_form(self) -> None:
         import blind_s19_ccd3_ztf_stack as stack
 
@@ -78,7 +152,7 @@ class Scan(unittest.TestCase):
         np.testing.assert_array_equal(found[0], best)
         np.testing.assert_array_equal(found[1], argument)
 
-    @unittest.skipUnless(has_card(), "no CUDA card on this host")
+    @on_card
     def test_a_grid_cut_by_an_even_number_of_blocks_has_the_bits_of_the_whole_one(self) -> None:
         # single nights on the reference path itself put the first index of the weight halfway between two blocks
         times, offsets = np.array([52.0, 75.0, 100.0, 126.0]), np.zeros((1, 4, 2))
@@ -97,7 +171,7 @@ class Scan(unittest.TestCase):
                         differ += int((a[cut:-cut, cut:-cut] != b).sum())
         self.assertGreater(differ, 0)
 
-    @unittest.skipUnless(has_card(), "no CUDA card on this host")
+    @on_card
     def test_it_refuses_what_its_indices_cannot_hold(self) -> None:
         field = np.ones((len(TIMES), 187, 187), np.float32)
         for rates, grid, count in (

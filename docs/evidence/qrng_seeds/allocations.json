@@ -5410,6 +5410,13 @@
    "reason": "bodies planted along the linked pair in the second draw"
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-ztf-second-stage-sky.md",
+   "value": 26018,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 8,
+   "reason": "orbits and places of the bodies planted beside and on the target sky of the ZTF places (SKY_SEED of ztf_second_stage_sky.py)"
+  },
+  {
    "path": "docs/evidence/a5-zero-divisor-cohomology/plane.md",
    "value": 48456,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",

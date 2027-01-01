@@ -5864,6 +5864,35 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/identity_census.py --check",
+      "name": "core-cd-identity-census",
+      "seconds": 13.7,
+      "workers": "all"
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/identity_census.py --self-test",
+      "name": "core-cd-identity-census-self-test",
+      "seconds": 0.5
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-automaton/sign_automaton.py --check",
+      "name": "core-cd-sign-automaton",
+      "seconds": 0.9
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-automaton/sign_automaton.py --self-test",
+      "name": "core-cd-sign-automaton-self-test",
+      "seconds": 0.3
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-unit-eigenspace/unit_eigenspace.py --check",
       "name": "core-cd-unit-eigenspace",
       "seconds": 1.0
@@ -10068,6 +10097,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/surface_link_read.py report --check",
+      "name": "core-tess-surface-link",
+      "seconds": 25,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/surface-link/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/reversed_peak_causes.py report --check",
+      "name": "core-tess-reversed-peak-causes",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/reversed-peak-causes/reading.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_linked_pair.py report --check",
       "name": "core-tess-ztf-linked-pair",
       "seconds": 3,
@@ -10093,6 +10142,16 @@
       "seconds": 2,
       "replays": [
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/places.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ztf_second_stage_sky.py report --check",
+      "name": "core-tess-ztf-second-stage-sky",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ztf-second-stage/sky.txt"
       ]
     },
     {
