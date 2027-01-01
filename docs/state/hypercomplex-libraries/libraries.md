@@ -1,6 +1,6 @@
 # Python libraries in the hypercomplex campaign
 
-The inventory explains 366 distributions over the declared source surfaces.
+The inventory explains 368 distributions over the declared source surfaces.
 
 Each row names a distribution, its scientific or operational role, and the observed host version. The JSON register retains environment pins and the import-root mapping separately. A missing host distribution may belong to an isolated provider environment. Current import locations and unresolved roots are computed at check time from a tracked-source AST scan through the retained normalized module mapping. Archived historical import locations remain recorded per distribution.
 
@@ -14,7 +14,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 |---|---|---|
 | aiohappyeyeballs | 2.7.1 | SDK/environment infrastructure: Happy Eyeballs for asyncio |
 | aiohttp | 3.14.3 | SDK/environment infrastructure: Async http client/server framework (asyncio) |
-| aiohttp-retry | separate/unobserved | SDK/environment infrastructure: Environment support dependency |
+| aiohttp-retry | separate/unobserved | SDK/environment infrastructure: Simple retry client for aiohttp |
 | aiosignal | 1.4.0 | SDK/environment infrastructure: aiosignal: a list of registered asynchronous callbacks |
 | alabaster | 1.0.0 | SDK/environment infrastructure: A light, configurable Sphinx theme |
 | alembic | 1.20.0 | SDK/environment infrastructure: A database migration tool for SQLAlchemy. |
@@ -170,7 +170,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | nvidia-cusolver | separate/unobserved | Pinned CUDA 13 GPU solver library for simulator numerical linear algebra; not a tomography SDP modeling layer. |
 | nvidia-cusparse | separate/unobserved | Pinned CUDA 13 sparse GPU linear algebra support in the simulator environment. |
 | nvidia-nvjitlink | separate/unobserved | Pinned CUDA 13 device-code JIT linking support; installation establishes neither GPU execution nor a numerical result. |
-| oauthlib | 3.3.1 | SDK/environment infrastructure: Environment support dependency |
+| oauthlib | 3.3.1 | SDK/environment infrastructure: A generic, spec-compliant, thorough implementation of the OAuth request-signing logic |
 | octonion | 0.1.0 | PyTorch octonion/Fano batches after the certified signed relabeling. |
 | octonion-sedenion | 1.0.0 | Independent product witness over numpy-quaternion; exclude documented mutating functions. |
 | openqasm3 | 1.0.1 | OpenQASM syntax and AST support. |
@@ -209,6 +209,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | perceval-quandela | 1.3.1 | Photonic meshes, local SLOS/Naive checks and approved Quandela execution. |
 | pexpect | 4.9.0 | SDK/environment infrastructure: Pexpect allows easy control of interactive console applications. |
 | pillow | 13.0.0 | SDK/environment infrastructure: Python Imaging Library (fork) |
+| pint-pulsar | 1.1.8 | SDK/environment infrastructure: A Pulsar Timing Package, written in Python from scratch |
 | pip | 26.2.1 | SDK/environment infrastructure: The PyPA recommended tool for installing Python packages. |
 | platformdirs | 4.13.0 | SDK/environment infrastructure: A small Python package for determining appropriate platform-specific dirs, e.g. a `user data dir`. |
 | playwright | 1.64.0 | SDK/environment infrastructure: A high-level API to automate web browsers |
@@ -330,7 +331,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | shellingham | 1.5.4 | SDK/environment infrastructure: Tool to Detect Surrounding Shell |
 | sinter | separate/unobserved | Documented ecosystem candidate: skip, same reason as pymatching |
 | six | 1.17.0 | SDK/environment infrastructure: Python 2 and 3 compatibility utilities |
-| snowballstemmer | 3.1.1 | SDK/environment infrastructure: This package provides 36 stemmers for 34 languages generated from Snowball algorithms. |
+| snowballstemmer | 3.1.1 | SDK/environment infrastructure: This package provides 38 stemmers for 36 languages generated from Snowball algorithms. |
 | sparse | 0.17.0 | SDK/environment infrastructure: Sparse n-dimensional arrays for the PyData ecosystem |
 | sparsediffpy | 0.8.0 | SDK/environment infrastructure: Python bindings for SparseDiffEngine algorithmic differentiation |
 | specutils | 2.5.0 | SDK/environment infrastructure: Package for spectroscopic astronomical data |
@@ -338,7 +339,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | sphinxcontrib-applehelp | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-applehelp is a Sphinx extension which outputs Apple help books |
 | sphinxcontrib-devhelp | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-devhelp is a sphinx extension which outputs Devhelp documents |
 | sphinxcontrib-htmlhelp | 2.1.0 | SDK/environment infrastructure: sphinxcontrib-htmlhelp is a sphinx extension which renders HTML help files |
-| sphinxcontrib-jsmath | 1.0.1 | SDK/environment infrastructure: A sphinx extension which renders display math in HTML via JavaScript |
+| sphinxcontrib-jsmath | 1.0.1 | SDK/environment infrastructure: sphinxcontrib-jsmath is a sphinx extension which renders displayed maths in HTML via JavaScript |
 | sphinxcontrib-qthelp | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-qthelp is a sphinx extension which outputs QtHelp documents |
 | sphinxcontrib-serializinghtml | 2.0.0 | SDK/environment infrastructure: sphinxcontrib-serializinghtml is a sphinx extension which outputs "serialized" HTML files (json and pickle) |
 | splitoct | 0.16 | Split-signature negative control; associator agreement does not establish algebra identity. |
@@ -352,6 +353,7 @@ CVXPY models reconstruction constraints; SCS and Clarabel expose conic/PSD capab
 | sympy | 1.14.0 | Exact operator identities and symbolic certificates. |
 | tabulate | 0.10.0 | SDK/environment infrastructure: Pretty-print tabular data |
 | tfga | separate/unobserved | Documented algebra candidate: tensor-framework geometric algebra. Decision: **skip**: no CD content, heavy dependencies |
+| tglc | 0.8.1 | SDK/environment infrastructure: TESS-Gaia Light Curve |
 | threadpoolctl | 3.8.0 | Inspect and bound native BLAS/OpenMP threads. |
 | toolz | 1.1.0 | SDK/environment infrastructure: List processing tools and functional utilities |
 | torch | 2.14.1 | Qualified GPU tensor arithmetic and the octonion package backend. |

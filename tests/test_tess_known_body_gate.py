@@ -438,7 +438,7 @@ class Command(unittest.TestCase):
         counts = {
             ccd: [sum(r["class"] == c for r in kbs.bodies_of(ccd)) for c in ("usable", "lost")] for ccd in kbs.CCDS
         }
-        self.assertEqual(counts, {3: [9, 8], 4: [10, 2]})
+        self.assertEqual(counts, {3: [10, 8], 4: [10, 2]})
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 
@@ -646,6 +646,8 @@ class Peaks(unittest.TestCase):
             found = kbs.peak_finds(ccd, *tables).found
             with (EVIDENCE / folder / "known-bodies-recovered.tsv").open(newline="") as f:
                 retained = {r["name"] for r in csv.DictReader(f, delimiter="\t") if r["above_R"] == "True"}
+            # 2018 PO175 was listed after these tables named their recoveries, and both searches of its CCD hold it.
+            retained |= set(kbs.added_elements()) if ccd == 3 else set()
             self.assertEqual(found, retained & {b["name"] for b in kbs.bodies_of(ccd) if b["class"] == "usable"})
         for ccd, folder in ((3, "blind-s19-ccd3/V4"), (4, "blind-s19-ccd4/V4")):
             made = readmit(ccd, EVIDENCE / folder)

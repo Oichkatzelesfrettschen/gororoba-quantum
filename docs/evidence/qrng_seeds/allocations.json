@@ -2500,6 +2500,125 @@
    "value": 24115,
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T174219Z.json",
    "index": 3
+  },
+  {
+   "path": "tests/test_spectra_timing.py",
+   "name": "DATA_SEED",
+   "value": 5885,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 0
+  },
+  {
+   "path": "tests/test_spectra_timing.py",
+   "name": "NOISE_SEED",
+   "value": 18213,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 4
+  },
+  {
+   "path": "tests/test_spectra_series.py",
+   "name": "SERIES_SEED",
+   "value": 44929,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 5
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/arrival_controls.py",
+   "name": "CONTROL_SEED",
+   "value": 25937,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 6
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/follow_up.py",
+   "name": "FOLLOW_SEED",
+   "value": 34083,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 7
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/one_day_out.py",
+   "name": "TRIAL_SEED",
+   "value": 16980,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 8
+  },
+  {
+   "path": "docs/evidence/spectra-uneven-series/series_controls.py",
+   "name": "SEGMENT_SEED",
+   "value": 11938,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T183353Z.json",
+   "index": 9
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets.py",
+   "name": "READ_SEED",
+   "value": 30877,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 0
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets.py",
+   "name": "FRESH_SEED",
+   "value": 52505,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 1
+  },
+  {
+   "path": "tests/test_spectra_timing.py",
+   "name": "default_rng",
+   "value": 29899,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 3
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets_checks.py",
+   "name": "SEED",
+   "value": 22262,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 4
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/period_sets_full_noise.py",
+   "name": "SEED",
+   "value": 47826,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 5
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
+   "name": "SEED_CHIP4",
+   "value": 9976,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 500
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
+   "name": "SEED_CHIP3",
+   "value": 45631,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 501
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/noise_rank.py",
+   "name": "SEED",
+   "value": 60817,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 502
+  },
+  {
+   "path": "tests/test_best_member_follow_up.py",
+   "name": "default_rng",
+   "value": 34408,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 503
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/turn_tails.py",
+   "name": "SEED",
+   "value": 41619,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T021035Z.json",
+   "index": 504
   }
  ],
  "runtime": [
@@ -5424,6 +5543,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
    "index": 6,
    "reason": "bodies planted along the linked pair in the second draw"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-ztf-second-stage-sky.md",
+   "value": 26018,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json",
+   "index": 8,
+   "reason": "orbits and places of the bodies planted beside and on the target sky of the ZTF places (SKY_SEED of ztf_second_stage_sky.py)"
   },
   {
    "path": "docs/evidence/a5-zero-divisor-cohomology/plane.md",
