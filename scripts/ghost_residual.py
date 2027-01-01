@@ -3,7 +3,8 @@
 scripts/ghost_error_scale.py fits a CZ factor c and a readout factor r per run. This script splits every replica's
 counts into a fit half and a held-out half, fits the model ladder of
 docs/evidence/ghost-error-residual/PREDICTIONS.md on the fit half by multinomial likelihood, and reports the mean
-total-variation distance on the held-out half beside a shuffled control. Every model law is exact
+total-variation distance on the held-out half beside a shuffled control. Every choice (the passing rungs, the
+composition of the combination, the shift of a shuffled control) reads the fit half alone. Every model law is exact
 (dynamic_density.probabilities after scheduled_idle_replay.relaxed), so the model carries no shot noise.
 
 Usage:
@@ -232,6 +233,28 @@ def accept_kraus_truncation(dynamic_density: Any) -> None:
     evolution.rescaled = True
 
 
+def require_reset_channels(circuit: QuantumCircuit, snapshot: dict[str, Any], member: str) -> None:
+    """Every reset carries its own channel in the noise model.
+
+    dynamic_density skips the first channel after a reset as the reset error, so a reset without one would lose the
+    flip that rung 4 places behind it.
+    """
+    from qiskit_aer.utils import insert_noise
+
+    noise = calibration_snapshot.noise_model(snapshot)[1]
+    data = insert_noise(circuit, noise, transpile=False).data
+    for position, instruction in enumerate(data):
+        if instruction.operation.name != "reset":
+            continue
+        following = data[position + 1] if position + 1 < len(data) else None
+        require(
+            following is not None
+            and following.operation.name == "quantum_channel"
+            and list(following.qubits) == list(instruction.qubits),
+            f"{member}: a reset qubit has no local reset channel",
+        )
+
+
 def build(run_name: str, index: dict[str, Any]) -> list[dict[str, Any]]:
     """Each replica of the run: restricted circuits, restricted snapshot, integer counts and its physical support."""
     prepared = ghost_event_scale.prepare(run_name, index)
@@ -258,6 +281,8 @@ def build(run_name: str, index: dict[str, Any]) -> list[dict[str, Any]]:
                     measured.add(qubits[reduced.find_bit(instruction.qubits[0]).index])
                     bits.add(reduced.find_bit(instruction.clbits[0]).index)
             couplers = sorted(tuple(sorted(c)) for c in ghost_error_scale.footprint([circuit])[1])
+            restricted = snapshot_laws.restrict(snapshot, qubits)
+            require_reset_channels(reduced, restricted, member)
             payload, payload_padded = serialized(reduced), serialized(reduced_padded)
             replicas.append(
                 {
@@ -270,7 +295,7 @@ def build(run_name: str, index: dict[str, Any]) -> list[dict[str, Any]]:
                     "plain": payload,
                     "padded": payload_padded,
                     "positions": inserted_delays(circuit, padded),
-                    "snapshot": snapshot_laws.restrict(snapshot, qubits),
+                    "snapshot": restricted,
                     "counts": counts,
                 }
             )
@@ -391,6 +416,13 @@ def held_distances(model: Model, params: list[Params], placebo: bool = False) ->
     return [held_distance(model, k, probability) for k, probability in enumerate(laws)]
 
 
+def fit_distances(model: Model, params: list[Params], placebo: bool = False) -> list[float]:
+    """Fit-half TV distance of each replica under its parameters; every selection reads these."""
+    laws = model.laws([(k, params[k], placebo) for k in range(len(model.replicas))])
+    fits = (replica["fit"] for replica in model.replicas)
+    return [ghost_run.tv(fit / fit.sum(), probability) for fit, probability in zip(fits, laws, strict=True)]
+
+
 def null_distances(model: Model, params: list[Params]) -> dict[str, float]:
     """Mean and 95th percentile of the run's mean TV when the held counts are drawn from the model's own laws."""
     laws = model.laws([(k, params[k], False) for k in range(len(model.replicas))])
@@ -476,8 +508,33 @@ def fit_ladder(
     return result
 
 
+def calibrated_rate(replica: dict[str, Any], name: Name) -> float | None:
+    """The calibrated error a local factor multiplies, or None where the replica lacks the element."""
+    local = {q: i for i, q in enumerate(replica["qubits"])}
+    snapshot = replica["snapshot"]
+    if name[0] == "cz":
+        if (name[1], name[2]) not in {tuple(c) for c in replica["couplers"]}:
+            return None
+        pair = {local[name[1]], local[name[2]]}
+        errors = [row["error"] for row in snapshot["instructions"]["cz"] if set(row["qargs"]) == pair]
+        return float(errors[0] or 0.0) if errors else 0.0
+    if name[1] not in replica["measured_qubits"]:
+        return None
+    return float(snapshot["qubits"][local[name[1]]][name[0]])
+
+
+def effective_rate(kind: str, base: float, factor: float) -> float:
+    if kind == "cz":
+        return min(factor * base, ghost_error_scale.CZ_CAP)
+    return ghost_error_scale.flip(base, factor)
+
+
 def shuffled(model: Model, params: list[Params], rungs: list[str], shift: int) -> list[Params]:
-    """params with every fitted per-element factor moved among its group's elements, never by zero places."""
+    """params with the fitted effective rates (factor times calibrated error) moved among a group's elements.
+
+    A rate never moves by zero places and the group's rate sum holds. An element with a calibrated rate of 0 can
+    hold no rate under a factor, so it stays out of the cycle; a cycle of one element moves nothing.
+    """
     out = [dict(p) for p in params]
     local = [r for r in ("2", "3") if r in rungs]
     for group in groups_of(model.replicas):
@@ -485,19 +542,45 @@ def shuffled(model: Model, params: list[Params], rungs: list[str], shift: int) -
             continue
         for rung in local:
             elements = element_names(model.replicas, group, rung)
-            n = len(elements)
-            if n < 2:
-                continue
-            offset = (shift - 1) % (n - 1) + 1
-            for k in group:
-                for i, element in enumerate(elements):
-                    for name, source in zip(element, elements[(i + offset) % n], strict=True):
-                        out[k][name] = params[k][source]
+            for column in zip(*elements, strict=True):
+                for k in group:
+                    base: dict[Name, float] = {}
+                    for name in column:
+                        for i in (k, *group):
+                            rate = calibrated_rate(model.replicas[i], name)
+                            if rate is not None:
+                                base[name] = rate
+                                break
+                    live = [name for name in column if base.get(name, 0.0) > 0.0]
+                    n = len(live)
+                    if n < 2:
+                        continue
+                    offset = (shift - 1) % (n - 1) + 1
+                    for i, name in enumerate(live):
+                        source = live[(i + offset) % n]
+                        out[k][name] = effective_rate(name[0], base[source], params[k][source]) / base[name]
     return out
 
 
+def control_limit(rungs: list[str]) -> str | None:
+    """What the moved-idle and moved-flip placebos leave confounded."""
+    notes = []
+    if "1" in rungs or "1b" in rungs:
+        notes.append(
+            "The moved idle changes the qubit that idles and the time it idles at once, since it lands in one delay "
+            "after the first instruction; no unshifted front placebo separates timing from qubit identity."
+        )
+    if "4" in rungs:
+        notes.append(
+            "The moved flip changes the channel as well as its place: a flip moved onto a qubit with no later "
+            "instruction does nothing, and the flips around a measurement and its reset become two flips on an "
+            "unreset neighbor."
+        )
+    return " ".join(notes) or None
+
+
 def control_distance(model: Model, params: list[Params], rungs: list[str]) -> dict[str, Any] | None:
-    """The shuffled control with the lowest held-out mean TV, or None for a rung with nothing to shuffle."""
+    """The shuffled control with the lowest fit-half mean TV, scored on the held-out half, or None."""
     local = [r for r in ("2", "3") if r in rungs]
     placebo = any(r in rungs for r in ("1", "1b", "4"))
     sizes = [
@@ -511,10 +594,27 @@ def control_distance(model: Model, params: list[Params], rungs: list[str]) -> di
         return None
     rows = []
     for shift in range(1, max(largest, 2)):
-        values = held_distances(model, shuffled(model, params, rungs, shift), placebo)
+        values = fit_distances(model, shuffled(model, params, rungs, shift), placebo)
         rows.append((float(np.mean(values)), shift))
     best = min(rows)
-    return {"held": best[0], "shift": best[1], "shifts": len(rows), "all": [round(row[0], 9) for row in rows]}
+    held = held_distances(model, shuffled(model, params, rungs, best[1]), placebo)
+    unshuffled = sorted(
+        {
+            name
+            for k, replica in enumerate(model.replicas)
+            for name in params[k]
+            if name[0] in ("cz", "e01", "e10") and calibrated_rate(replica, name) == 0.0
+        }
+    )
+    return {
+        "fit": best[0],
+        "held": float(np.mean(held)),
+        "shift": best[1],
+        "shifts": len(rows),
+        "all_fit": [round(row[0], 9) for row in rows],
+        "zero_rate_left_out": [list(name) for name in unshuffled],
+        "limit": control_limit(rungs),
+    }
 
 
 def encode(params: Params) -> list[list[Any]]:
@@ -525,22 +625,82 @@ def decode(rows: list[list[Any]]) -> Params:
     return {tuple(row[:-1]): row[-1] for row in rows}
 
 
-def fitted_count(params: list[Params], rungs: list[str]) -> int:
-    """Fitted parameters: the global factors the rungs free, plus every distinct per-element factor."""
-    shared = {("c",), ("r",)} if any(r in rungs for r in ("0", "1", "1b", "4")) else set()
-    shared |= {("kappa",)} if "1b" in rungs else set()
-    shared |= {("m",)} if "4" in rungs else set()
-    local = {name for p in params for name in p if name[0] in ("cz", "e01", "e10")}
-    return len(shared) + len(local)
+def entering(model: Model, params: list[Params], rungs: list[str]) -> dict[Name, set[float]]:
+    """Every fitted parameter that enters a law, with the values the replicas read.
+
+    A factor on a calibrated rate of 0 enters no law; c and r enter where a replica has an element of nonzero rate
+    without a local factor. kappa is fitted in rung 1b and fixed at 1 in rung 1.
+    """
+    found: dict[Name, set[float]] = {}
+    for replica, p in zip(model.replicas, params, strict=True):
+        elements: list[tuple[Name, Name]] = [(("cz", a, b), ("c",)) for a, b in replica["couplers"]]
+        elements += [((kind, q), ("r",)) for q in replica["measured_qubits"] for kind in ("e01", "e10")]
+        for name, shared in elements:
+            if calibrated_rate(replica, name):
+                used = name if name in p else shared
+                found.setdefault(used, set()).add(p[used])
+        if "1b" in rungs and replica["positions"]:
+            found.setdefault(("kappa",), set()).add(p[("kappa",)])
+        if "4" in rungs:
+            found.setdefault(("m",), set()).add(p[("m",)])
+    return found
+
+
+def at_bounds(found: dict[Name, set[float]]) -> list[list[Any]]:
+    return [
+        [*name, value]
+        for name, values in sorted(found.items(), key=lambda item: str(item[0]))
+        for value in sorted(values)
+        if value in KINDS[name[0]][:2]
+    ]
+
+
+@functools.lru_cache(maxsize=4096)
+def cz_channel(pair: str, factor: float, qargs: tuple[int, int]) -> np.ndarray:
+    """The noise model's channel on one CZ of a two-qubit snapshot (as JSON) with its calibrated error times factor."""
+    from qiskit.quantum_info import SuperOp
+
+    snapshot = json.loads(pair)
+    for row in snapshot["instructions"]["cz"]:
+        if row["error"] is not None:
+            row["error"] = min(factor * row["error"], ghost_error_scale.CZ_CAP)
+    noise: Any = calibration_snapshot.noise_model(snapshot)[1]
+    return np.asarray(SuperOp(noise._local_quantum_errors["cz"][qargs].to_quantumchannel()).data)
+
+
+def cz_upper_bounds(model: Model, found: dict[Name, set[float]]) -> list[list[Any]]:
+    """Coupler factors on the relaxation floor: factor 0 gives the same channel, so the value only bounds it."""
+    out = []
+    for name, values in sorted(found.items(), key=lambda item: str(item[0])):
+        if name[0] != "cz":
+            continue
+        for value in sorted(values):
+            flat = True
+            for replica in model.replicas:
+                if not calibrated_rate(replica, name):
+                    continue
+                local = {q: i for i, q in enumerate(replica["qubits"])}
+                pair = ghost_event_scale.restricted(replica["snapshot"], [local[name[1]], local[name[2]]])
+                key = json.dumps(pair, sort_keys=True)
+                for row in pair["instructions"]["cz"]:
+                    qargs = (row["qargs"][0], row["qargs"][1])
+                    flat = flat and np.allclose(cz_channel(key, value, qargs), cz_channel(key, 0.0, qargs), 0.0, 1e-12)
+            if flat:
+                out.append([*name, value])
+    return out
 
 
 def entry(model: Model, params: list[Params], rungs: list[str]) -> dict[str, Any]:
     held = held_distances(model, params)
     groups = groups_of(model.replicas)
     local = [r for r in ("2", "3") if r in rungs]
+    found = entering(model, params, rungs)
     return {
         "rungs": rungs,
-        "parameters": fitted_count(params, rungs),
+        "parameters": len(found),
+        "at_bounds": at_bounds(found),
+        "cz_upper_bounds": cz_upper_bounds(model, found),
+        "fit": float(np.mean(fit_distances(model, params))),
         "held": float(np.mean(held)),
         "held_per_replica": [round(v, 12) for v in held],
         "held_per_group": [float(np.mean([held[k] for k in g])) for g in groups],
@@ -551,16 +711,17 @@ def entry(model: Model, params: list[Params], rungs: list[str]) -> dict[str, Any
     }
 
 
-def passes(candidate: dict[str, Any], baseline: dict[str, Any]) -> bool:
+def passes(candidate: dict[str, Any], baseline: dict[str, Any], half: str = "fit") -> bool:
+    """Below rung 0 and below the shuffled control on the given half; "fit" selects and "held" reports."""
     control = candidate["control"]
-    return control is not None and candidate["held"] < baseline["held"] and candidate["held"] < control["held"]
+    return control is not None and candidate[half] < baseline[half] and candidate[half] < control[half]
 
 
 def combination(record: dict[str, Any]) -> list[str]:
-    """The passing rungs; rungs 1 and 1b share the padding, so the lower held-out one of the two stays."""
+    """The passing rungs; rungs 1 and 1b share the padding, so the lower fit-half one of the two stays."""
     passing: list[str] = record["passing"]
     if "1" in passing and "1b" in passing:
-        worse = max(("1", "1b"), key=lambda r: record["rungs"][r]["held"])
+        worse = max(("1", "1b"), key=lambda r: record["rungs"][r]["fit"])
         return [r for r in passing if r != worse]
     return passing
 
@@ -604,23 +765,40 @@ def leave_one_out(
     }
 
 
+def select(record: dict[str, Any]) -> None:
+    baseline = record["rungs"]["0"]
+    record["passing"] = [r for r in RUNGS[1:] if passes(record["rungs"][r], baseline)]
+    record["held_passing"] = [r for r in RUNGS[1:] if passes(record["rungs"][r], baseline, "held")]
+
+
+def rescored(model: Model, row: dict[str, Any]) -> dict[str, Any]:
+    """A retained fit scored again; its parameters and any leave-one-out entry stay."""
+    out = entry(model, [decode(p) for p in row["params"]], row["rungs"])
+    if "leave_one_out" in row:
+        out["leave_one_out"] = row["leave_one_out"]
+    return out
+
+
 def run_ladder(name: str, model: Model, record: dict[str, Any], save: Any) -> None:
     for rung in RUNGS:
-        if rung in record["rungs"]:
-            continue
         start = time.time()
-        row = record["rungs"][rung] = entry(model, fit_ladder(model, [rung]), [rung])
-        control = row["control"]["held"] if row["control"] else None
+        kept = record["rungs"].get(rung)
+        row = record["rungs"][rung] = rescored(model, kept) if kept else entry(model, fit_ladder(model, [rung]), [rung])
+        control = row["control"]["fit"] if row["control"] else None
         print(
-            f"{name} rung {rung}: held {row['held']:.5f} floor {row['floor']:.5f} control {control} "
+            f"{name} rung {rung}: fit {row['fit']:.5f} control {control} held {row['held']:.5f} "
             f"({time.time() - start:.0f} s, {model.evaluations} laws)",
             flush=True,
         )
         save()
-    record["passing"] = [r for r in RUNGS[1:] if passes(record["rungs"][r], record["rungs"]["0"])]
+    select(record)
     combined = combination(record)
-    if len(combined) > 1 and "5" not in record["rungs"]:
-        record["rungs"]["5"] = entry(model, fit_ladder(model, combined), combined)
+    kept = record["rungs"].pop("5", None)
+    if len(combined) > 1:
+        if kept and kept["rungs"] == combined:
+            record["rungs"]["5"] = rescored(model, kept)
+        else:
+            record["rungs"]["5"] = entry(model, fit_ladder(model, combined), combined)
         print(f"{name} rung 5 {combined}: held {record['rungs']['5']['held']:.5f}", flush=True)
     save()
 
@@ -642,7 +820,12 @@ def run_leave_one_out(name: str, model: Model, record: dict[str, Any], save: Any
 
 
 def transfer(source: dict[str, Any], model: Model, base: list[Params]) -> dict[str, Any]:
-    """The source run's fitted factors applied to this run's rung 0 without a refit."""
+    """The source run's fitted factors on this run.
+
+    couplers, readout, kappa and flip replace the named factors of this run's rung 0 fit without a refit, so c and r
+    stay at values fitted without that term. The _tuple rows take the source's c, r and term together without a
+    refit. The _refit rows hold the source's term and refit c and r on this run's fit half.
+    """
 
     def first(rung: str) -> Params:
         return decode(source["rungs"][rung]["params"][0])
@@ -653,12 +836,17 @@ def transfer(source: dict[str, Any], model: Model, base: list[Params]) -> dict[s
         "flip": {("m",): first("4")[("m",)]},
         "readout": {n: v for n, v in first("2").items() if n[0] in ("e01", "e10")},
     }
+    applied = {label: ([{**p, **change} for p in base], change) for label, change in changes.items()}
+    every = list(range(len(model.replicas)))
+    for label, term, rung in (("kappa", ("kappa",), "1b"), ("flip", ("m",), "4")):
+        whole = {name: first(rung)[name] for name in (("c",), ("r",), term)}
+        applied[f"{label}_tuple"] = ([whole for _ in every], whole)
+        block = {"free": [("c",), ("r",)], "params": {("c",): 3.0, ("r",): 1.0, term: whole[term]}, "replicas": every}
+        fitted = search(model, [block])[0]
+        applied[f"{label}_refit"] = ([fitted for _ in every], fitted)
     return {
-        label: {
-            "held": float(np.mean(held_distances(model, [{**p, **change} for p in base]))),
-            "params": encode(change),
-        }
-        for label, change in changes.items()
+        label: {"held": float(np.mean(held_distances(model, params))), "params": encode(change)}
+        for label, (params, change) in applied.items()
     }
 
 
@@ -734,39 +922,108 @@ def run(path: Path) -> None:
     print(f"done in {time.time() - start:.0f} s", flush=True)
 
 
-def close(left: float, right: float, what: str) -> None:
-    require(abs(left - right) < 1e-9, f"{what}: {left} differs from the retained {right}")
+def same(computed: Any, retained: Any, what: str) -> None:
+    """Recursive equality, with floats within 1e-9."""
+    if isinstance(computed, dict):
+        require(isinstance(retained, dict) and computed.keys() == retained.keys(), f"{what}: keys differ")
+        for key, value in computed.items():
+            same(value, retained[key], f"{what} {key}")
+    elif isinstance(computed, list):
+        require(isinstance(retained, list) and len(computed) == len(retained), f"{what}: length differs")
+        for k, (value, kept) in enumerate(zip(computed, retained, strict=True)):
+            same(value, kept, f"{what}[{k}]")
+    elif isinstance(computed, float):
+        require(
+            isinstance(retained, float | int) and abs(computed - retained) < 1e-9,
+            f"{what}: {computed} differs from the retained {retained}",
+        )
+    else:
+        require(type(computed) is type(retained) and computed == retained, f"{what}: {computed!r} differs")
+
+
+def require_parameters(model: Model, params: list[Params], rungs: list[str], what: str) -> None:
+    """The names the rungs free, each inside its box, shared across the run or the group."""
+    require(len(params) == len(model.replicas), f"{what}: one parameter set per replica")
+    shared = {("c",), ("r",)}
+    shared |= {("kappa",)} if "1" in rungs or "1b" in rungs else set()
+    shared |= {("m",)} if "4" in rungs else set()
+    local = [r for r in ("2", "3") if r in rungs]
+    for group in groups_of(model.replicas):
+        names = set(shared)
+        if local and identified(model.replicas, group, local):
+            names |= {n for r in local for element in element_names(model.replicas, group, r) for n in element}
+        for k in group:
+            require(set(params[k]) == names, f"{what}: parameter names of replica {k} differ")
+            require(params[k] == params[group[0]], f"{what}: replica {k} differs from its group")
+    for p in params:
+        for name, value in p.items():
+            low, high, _ = KINDS[name[0]]
+            require(low <= value <= high, f"{what}: {name} = {value} is outside its box")
+        require(all(p[n] == params[0][n] for n in shared), f"{what}: global parameters differ between replicas")
+        require("1b" in rungs or p.get(("kappa",), 1.0) == 1.0, f"{what}: rung 1 holds kappa at 1")
+
+
+def check_leave_one_out(model: Model, record: dict[str, Any], what: str) -> None:
+    rows = {rung: row for rung, row in record["rungs"].items() if "leave_one_out" in row}
+    for rung, row in rows.items():
+        kept = row["leave_one_out"]
+        if kept is None:
+            continue
+        require(kept.keys() == {"replicas", "baseline", "held", "rows"}, f"{what} rung {rung}: leave-one-out keys")
+        require(len(kept["rows"]) == len(kept["replicas"]) > 0, f"{what} rung {rung}: leave-one-out rows")
+        for column, key in enumerate(("baseline", "held")):
+            mean = float(np.mean([pair[column] for pair in kept["rows"]]))
+            require(abs(mean - kept[key]) < 1e-8, f"{what} rung {rung}: leave-one-out {key} is not its rows' mean")
+    if not rows:
+        return
+    base = [decode(p) for p in record["rungs"]["0"]["params"]]
+    refits: dict[int, list[Params]] = {}
+    for rung, row in rows.items():
+        full = [decode(p) for p in row["params"]]
+        computed = leave_one_out(model, row["rungs"], full, base, refits)
+        same(json.loads(json.dumps(computed)), row["leave_one_out"], f"{what} rung {rung} leave-one-out")
+
+
+def check_record(retained: dict[str, Any], models: dict[str, Model]) -> None:
+    """Recompute every retained field but the platform from the rebuilt inputs and the retained parameters."""
+    require(set(retained) == {"schema", "seeds", "platform", "runs"}, "top-level keys differ")
+    require(retained["schema"] == SCHEMA, "unknown schema")
+    require(retained["seeds"] == {"split": SPLIT_SEED, "null": NULL_SEED, "null_draws": NULL_DRAWS}, "seeds differ")
+    require(set(retained["runs"]) == set(models), "runs differ")
+    for name, model in models.items():
+        record = retained["runs"][name]
+        inputs = json.loads(json.dumps(describe(model)))
+        keys = {*inputs, "anchor_c5_full_shots", "rungs", "passing", "held_passing"}
+        keys |= {"transfer"} if name == CONTROL_RUN else set()
+        require(set(record) == keys, f"{name}: record keys differ")
+        for key, value in inputs.items():
+            same(value, record[key], f"{name}: {key}")
+        same(anchor(model), record["anchor_c5_full_shots"], f"{name} anchor")
+        require(set(RUNGS) <= set(record["rungs"]) <= {*RUNGS, "5"}, f"{name}: rungs differ")
+        for rung, row in record["rungs"].items():
+            what = f"{name} rung {rung}"
+            require(rung == "5" or row["rungs"] == [rung], f"{what}: composition differs")
+            params = [decode(p) for p in row["params"]]
+            require_parameters(model, params, row["rungs"], what)
+            computed = json.loads(json.dumps(entry(model, params, row["rungs"])))
+            same(computed, {k: v for k, v in row.items() if k != "leave_one_out"}, what)
+        chosen = {"rungs": record["rungs"]}
+        select(chosen)
+        for key in ("passing", "held_passing"):
+            require(record[key] == chosen[key], f"{name}: {key} differs")
+        combined = combination(chosen)
+        require(("5" in record["rungs"]) == (len(combined) > 1), f"{name}: rung 5 presence differs")
+        require("5" not in record["rungs"] or record["rungs"]["5"]["rungs"] == combined, f"{name}: rung 5 differs")
+        check_leave_one_out(model, record, name)
+        if name == CONTROL_RUN:
+            base = [decode(p) for p in record["rungs"]["0"]["params"]]
+            computed = transfer(retained["runs"][SOURCE_RUN], model, base)
+            same(json.loads(json.dumps(computed)), record["transfer"], f"{name} transfer")
+        print(f"{name}: retained record reproduces", flush=True)
 
 
 def check(path: Path) -> None:
-    """Rebuild inputs and split, and re-evaluate every retained distance at the retained parameters."""
-    retained = json.loads(path.read_text(encoding="utf-8"))
-    require(retained["schema"] == SCHEMA, "unknown schema")
-    require(retained["seeds"] == {"split": SPLIT_SEED, "null": NULL_SEED, "null_draws": NULL_DRAWS}, "seeds differ")
-    for name, model in load_models().items():
-        record = retained["runs"][name]
-        for key, value in describe(model).items():
-            require(json.loads(json.dumps(value)) == record[key], f"{name}: {key} differs from the rebuilt inputs")
-        close(anchor(model), record["anchor_c5_full_shots"], f"{name} anchor")
-        for rung, row in record["rungs"].items():
-            params = [decode(p) for p in row["params"]]
-            held = held_distances(model, params)
-            for k, (value, kept) in enumerate(zip(held, row["held_per_replica"], strict=True)):
-                close(value, kept, f"{name} rung {rung} replica {k}")
-            close(float(np.mean(held)), row["held"], f"{name} rung {rung}")
-            for key, null in null_distances(model, params).items():
-                close(null, row[key], f"{name} rung {rung} {key}")
-            control = control_distance(model, params, row["rungs"])
-            require((control is None) == (row["control"] is None), f"{name} rung {rung}: control presence differs")
-            if control is not None:
-                close(control["held"], row["control"]["held"], f"{name} rung {rung} control")
-        passing = [r for r in RUNGS[1:] if passes(record["rungs"][r], record["rungs"]["0"])]
-        require(record.get("passing", passing) == passing, f"{name}: passing rungs differ")
-        if "transfer" in record:
-            base = [decode(p) for p in record["rungs"]["0"]["params"]]
-            for label, row in transfer(retained["runs"][SOURCE_RUN], model, base).items():
-                close(row["held"], record["transfer"][label]["held"], f"transfer {label}")
-        print(f"{name}: retained distances reproduce", flush=True)
+    check_record(json.loads(path.read_text(encoding="utf-8")), load_models())
 
 
 def report(path: Path) -> None:
@@ -774,7 +1031,7 @@ def report(path: Path) -> None:
     for name, record in retained["runs"].items():
         print(
             f"{name} outcomes {record['independent_outcomes']} anchor {record['anchor_c5_full_shots']:.5f} "
-            f"passing {record.get('passing')}"
+            f"passing on fit {record.get('passing')} on held {record.get('held_passing')}"
         )
         for rung, row in record["rungs"].items():
             control = f"{row['control']['held']:.5f}" if row["control"] else "-"
@@ -783,7 +1040,8 @@ def report(path: Path) -> None:
             print(
                 f"  {rung:>2} {'+'.join(row['rungs']):8} k={row['parameters']:3} held {row['held']:.5f} "
                 f"floor {row['floor']:.5f} p95 {row['p95']:.5f} ratio {row['held'] / row['floor']:.2f} "
-                f"control {control} unidentified {row['unidentified_groups']}{left_out}"
+                f"control {control} unidentified {row['unidentified_groups']} at bounds {len(row['at_bounds'])} "
+                f"cz upper bounds {len(row['cz_upper_bounds'])}{left_out}"
             )
         for label, row in record.get("transfer", {}).items():
             print(f"  transfer {label}: {row['held']:.5f}")
@@ -843,7 +1101,14 @@ def self_test() -> None:
     many = dict(replica, outcomes=9)
     names: Params = {("e01", 10): 2.0, ("e10", 10): 3.0, ("e01", 11): 5.0, ("e10", 11): 7.0}
     mixed = shuffled(Model([many]), [names], ["2"], 1)[0]
-    require(mixed[("e01", 10)] == 5.0 and mixed[("e10", 11)] == 3.0, "self-test: shuffle")
+
+    def rates(p: Params, kind: str) -> list[float]:
+        return [effective_rate(kind, calibrated_rate(many, (kind, q)) or 0.0, p[(kind, q)]) for q in (10, 11)]
+
+    for kind in ("e01", "e10"):
+        before, after = rates(names, kind), rates(mixed, kind)
+        require(np.allclose(after, before[::-1], 0.0, 1e-12), f"self-test: {kind} rates are not swapped")
+        require(math.isclose(sum(after), sum(before)), f"self-test: {kind} rate sum changes")
     changed = model.laws([(0, {**planted, ("kappa",): 5.0}, False), (0, {**planted, ("m",): 0.2}, False)])
     require(all(ghost_run.tv(v, probability) > 1e-4 for v in changed), "self-test: kappa or m changes nothing")
     swapped = model.laws([(0, {**planted, ("m",): 0.2}, True)])[0]

@@ -10222,6 +10222,16 @@
       "replays": [
         "docs/evidence/cd-gram-spacing-fresh/kingston-sensitivity.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ghost_residual.py --check docs/evidence/ghost-error-residual/result.json",
+      "name": "core-786",
+      "seconds": 178.0,
+      "replays": [
+        "docs/evidence/ghost-error-residual/result.json"
+      ]
     }
   ],
   "excluded": [
