@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import math
 import os
 import re
 import shlex
@@ -55,6 +54,8 @@ COMMAND_TIMEOUT_SECONDS = 90
 # The last write of a submission starts this long before the grantor frees the lease: a request's 60 s timeout, the
 # token refresh and the one resend that qi_platform.Client.request makes after an expired-token answer.
 MARGIN_SECONDS = 150
+# The supported broker client rejects grants longer than one hour.
+LEASE_SECONDS_CEILING = 3600
 HOLDER = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
 NONCE = re.compile(r"[0-9a-f]{32}")
 # The batch job statuses that an admission read of another device counts (qi_platform.ENQUEUED_BATCH_STATUSES).
@@ -133,10 +134,12 @@ def take() -> None:
         raise SystemExit("no submit lease: the lease command's answer lacks a nonce")
     if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
         seconds = 0.0
-    if not math.isfinite(seconds) or not seconds > MARGIN_SECONDS:
-        # The grant stands on the broker; hand it back, since no write of this session can fit in it.
+    if not MARGIN_SECONDS < seconds <= LEASE_SECONDS_CEILING:
+        # The nonce is usable but its duration is not. Hand the grant back before any write.
         _release(nonce)
-        raise SystemExit(f"no submit lease: the answer's lease_seconds is not above {MARGIN_SECONDS}")
+        raise SystemExit(
+            f"no submit lease: the answer's lease_seconds is not in ({MARGIN_SECONDS}, {LEASE_SECONDS_CEILING}]"
+        )
     session.nonce, session.deadline = nonce, started + seconds - MARGIN_SECONDS
 
 
@@ -144,6 +147,12 @@ def expired() -> bool:
     """Whether this thread's session holds a lease whose deadline has passed; a write is then refused unsent."""
     session = _mine()
     return session is not None and session.nonce is not None and clock() >= session.deadline
+
+
+def batch_started() -> bool:
+    """Whether this session has already dispatched a logical batch creation request."""
+    session = _mine()
+    return session is not None and session.nonce is not None and session.batch_requested
 
 
 def batch_requested() -> None:
