@@ -271,6 +271,23 @@ def power(s: Search, partial: Path) -> dict[str, Any]:
     return {"rows": rows, "deciding_flux": deciding}
 
 
+def members_near_peak(
+    pixels: Array, times: Array, t0: float, peak: tuple[int, int], best: int, block: int = 100_000
+) -> tuple[list[int], bool]:
+    """members_near_peak of the cross search, with the distances taken BLOCK members at a time: at once, the 1.9 million
+    tracks of sector 59 need over 13 GB."""
+    import blind_s19_cross_search as xs
+
+    middle = xs.interpolate_tracks(pixels[best : best + 1], times, np.array([t0]))[0, 0]
+    track = np.rint(pixels[best] - middle[None, :]) + np.asarray(peak, dtype=np.float64)[None, :]
+    far = np.concatenate(
+        [np.linalg.norm(pixels[i : i + block] - track[None], axis=2).max(axis=1) for i in range(0, len(pixels), block)]
+    )
+    far[~np.isfinite(far)] = np.inf
+    near = np.flatnonzero(far <= xs.MEMBER_TOLERANCE_PX)
+    return ([int(i) for i in near], False) if len(near) else ([int(np.argmin(far))], True)
+
+
 def peaks(s: Search) -> dict[str, Any]:
     """The retained sector 59 peaks above their threshold, read again."""
     xs, rows = s.xs, []
@@ -281,7 +298,7 @@ def peaks(s: Search) -> dict[str, Any]:
         for peak in xs._read_peaks(record / "peaks-forward.tsv"):
             if float(peak["score"]) <= limit:
                 continue
-            near, fallback = xs.members_near_peak(
+            near, fallback = members_near_peak(
                 s.d59["pixels"], t, 0.5 * (t[0] + t[-1]), (int(peak["x"]), int(peak["y"])), int(peak["best_member"])
             )
             got = read(images, d, xs.sector73_members(near, s.match[key], s.ok[key]))

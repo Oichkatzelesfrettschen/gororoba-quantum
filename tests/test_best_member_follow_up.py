@@ -34,3 +34,18 @@ def test_a_group_moved_along_itself_still_meets_the_body() -> None:
     shared = bm.shared_bins(tracks, tracks[0], 40)
     if shared[40, 40 - 30] != 12 or shared[40 + 20, 40 + 20 - 1] >= 12:
         raise AssertionError((shared[40, 10], shared[60, 59]))
+
+
+def test_members_near_a_peak_in_blocks_equal_the_cross_search() -> None:
+    import blind_s19_cross_search as xs
+
+    rng = np.random.default_rng(3)
+    times = np.linspace(0.0, 20.0, 30)
+    slopes = np.array([1.0, 0.5]) + rng.normal(0, 0.02, (57, 1, 2))
+    pixels = (rng.uniform(20, 23, (57, 1, 2)) + slopes * times[None, :, None]).astype(np.float32)
+    pixels[5, 3] = np.nan
+    for peak in ((32, 26), (31, 27), (200, 5)):
+        want = xs.members_near_peak(pixels, times, 10.0, peak, 7)
+        got = bm.members_near_peak(pixels, times, 10.0, peak, 7, block=10)
+        if got != want:
+            raise AssertionError((peak, got, want))
