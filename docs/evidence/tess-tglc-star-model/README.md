@@ -646,3 +646,5 @@ separates the null and injection checks from the recovery decision.
 [Transit ranking experiment](censored-ranking.md) separates survey selection from a phase search.
 
 [Reversible transit scoring](reversible-box.md) counts the logical gates that search a synthetic eight-phase bank and shows why the circuit is no hardware candidate.
+
+[Signed three-bin TESS contrast on Kingston](kingston.md)
