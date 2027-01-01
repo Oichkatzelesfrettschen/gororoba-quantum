@@ -259,6 +259,14 @@ def fresh_text(bar: float) -> list[str]:
             f"  {ccd} with 45: {here[0]} chance pairs by the present linker and {here[1]} by the joint bar; "
             f"both lists forward {here[2]} and {here[3]}, where chance gives {here[0] / 3:.1f} and {here[1] / 3:.1f}"
         )
+    text.append("  both lists forward on ccd3: place in 19, place in 45, scores, loss, chi-square")
+    for k in np.flatnonzero(ahead & (old | both)):
+        first = one.peaks("ccd3", "forward")[int(held["first"][k])]
+        second = one.peaks("45", "forward")[int(held["second"][k])]
+        text.append(
+            f"    {first['column']},{first['row']} {second['column']},{second['row']} {first['value']} "
+            f"{second['value']} {held['loss'][k]:.2f} {held['chi'][k]:.2f}"
+        )
     apart = int((chance & (old != both)).sum())
     good = abs(here[1] - here[0]) <= 2 * apart**0.5
     text.append(f"SL-5 {'holds' if 25 <= here[0] <= 100 else 'fails'}: {here[0]} links of chance on CCD 3")
