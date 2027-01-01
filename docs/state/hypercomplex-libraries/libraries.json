@@ -1,7 +1,7 @@
 {
  "schema": "hypercomplex-library-inventory-v1",
  "coverage_counts": {
-  "distributions": 366,
+  "distributions": 368,
   "execution_pin_distributions": 39,
   "execution_pin_declarations": 51,
   "execution_source_files": 2
@@ -39,7 +39,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "2.9.1"
    },
    "observed_host_version": null,
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: Simple retry client for aiohttp",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -2580,7 +2580,7 @@
     "docs/notes/quantum_inspire/requirements-qi.txt": "4.0.0"
    },
    "observed_host_version": "3.3.1",
-   "role": "SDK/environment infrastructure: Environment support dependency",
+   "role": "SDK/environment infrastructure: A generic, spec-compliant, thorough implementation of the OAuth request-signing logic",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -3141,6 +3141,17 @@
    },
    "observed_host_version": "13.0.0",
    "role": "SDK/environment infrastructure: Python Imaging Library (fork)",
+   "documentation_mentions": [],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
+   "distribution": "pint-pulsar",
+   "declared_versions": {},
+   "observed_host_version": "1.1.8",
+   "role": "SDK/environment infrastructure: A Pulsar Timing Package, written in Python from scratch",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5321,7 +5332,7 @@
     "IQM retained environment": "3.1.1"
    },
    "observed_host_version": "3.1.1",
-   "role": "SDK/environment infrastructure: This package provides 36 stemmers for 34 languages generated from Snowball algorithms.",
+   "role": "SDK/environment infrastructure: This package provides 38 stemmers for 36 languages generated from Snowball algorithms.",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5423,7 +5434,7 @@
     "IQM retained environment": "1.0.1"
    },
    "observed_host_version": "1.0.1",
-   "role": "SDK/environment infrastructure: A sphinx extension which renders display math in HTML via JavaScript",
+   "role": "SDK/environment infrastructure: sphinxcontrib-jsmath is a sphinx extension which renders displayed maths in HTML via JavaScript",
    "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
@@ -5651,6 +5662,17 @@
    "documentation_mentions": [
     "docs/notes/packages/candidates.md:33"
    ],
+   "role_sources": [],
+   "independent_algebra_witness": false,
+   "hardware_execution": false,
+   "qualification": "admit only the documented API and declared convention; installation is not a run"
+  },
+  {
+   "distribution": "tglc",
+   "declared_versions": {},
+   "observed_host_version": "0.8.1",
+   "role": "SDK/environment infrastructure: TESS-Gaia Light Curve",
+   "documentation_mentions": [],
    "role_sources": [],
    "independent_algebra_witness": false,
    "hardware_execution": false,
@@ -6079,14 +6101,18 @@
   "Cayley_Calculator": [
    "cayley-calculator"
   ],
-  "SplitOct": [],
+  "SplitOct": [
+   "splitoct"
+  ],
   "anyio": [
    "anyio"
   ],
   "astropy": [
    "astropy"
   ],
-  "cayley_dickson": [],
+  "cayley_dickson": [
+   "cayley-dickson"
+  ],
   "clifford": [
    "clifford"
   ],
@@ -6121,7 +6147,9 @@
   "hypercomplex_engine": [
    "hypercomplex-engine"
   ],
-  "hyprat": [],
+  "hyprat": [
+   "hyprat"
+  ],
   "iqm": [
    "iqm-client",
    "iqm-data-definitions",
@@ -6179,6 +6207,9 @@
   ],
   "perceval": [
    "perceval-quandela"
+  ],
+  "pint": [
+   "pint-pulsar"
   ],
   "playwright": [
    "playwright"
@@ -6243,7 +6274,9 @@
    "sympy"
   ],
   "tess": [],
-  "tglc": [],
+  "tglc": [
+   "tglc"
+  ],
   "threadpoolctl": [
    "threadpoolctl"
   ],
