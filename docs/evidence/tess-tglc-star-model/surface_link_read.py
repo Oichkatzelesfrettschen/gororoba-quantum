@@ -1,13 +1,15 @@
 """Read the score surfaces of surface_link.py: do they link two sectors better than one motion a peak does?
 
 Usage: surface_link_read.py gather WORK
-       surface_link_read.py pairs CCD
+       surface_link_read.py pairs CCD [rolled]
        surface_link_read.py report [--check]
 
 gather  the surfaces of the listed peaks of CCDs 3 and 4 of sector 19 and of sector 45, and of the planted bodies, from
         the folders ccd3, ccd4, 45, plants-19 and plants-45 of WORK; surface-link/NAME.npz
 pairs   the least loss and the least chi-square of every pair of a peak of CCD, ccd3 or ccd4, and one of sector 45 over
-        the allowed orbits through both places; those under KEPT_LOSS or KEPT_CHI go to surface-link/pairs-CCD.npz
+        the allowed orbits through both places; those under KEPT_LOSS or KEPT_CHI go to surface-link/pairs-CCD.npz.
+        With rolled each peak of CCD has the motion and surface of the one ROLL ranks on, which makes every pair one of
+        chance; surface-link/pairs-CCD-rolled.npz
 report  the share of planted pairs that both linkers keep where they let in equally many chance pairs, and the verdicts;
         surface-link/reading.txt
 
@@ -44,6 +46,7 @@ KEPT_LOSS, KEPT_CHI = 30.0, 16.0
 BAND, BRIGHT = (5.0, 6.5), (6.5, 99.0)  # scores of the planted bodies compared, and of those added after the reading
 JOINT = 3.0, 6.88  # the joint bar: a chi-square under the first or a loss of at most the second
 PROMISED, GAIN = 11.2, 0.05  # the bar of SL-2, and the gain of SL-3 that would change the linker
+ROLL, ENOUGH = 125, 25  # ranks that a motion moves on, and the links of chance that decide between two linkers
 OLD_TOP, OLD_LINKS = 250, 13  # the lists of the linker of record and its chance links on them
 HALF = peak_trace.HALF
 
@@ -160,17 +163,26 @@ def across(line: np.ndarray, rate: np.ndarray, face: np.ndarray, others: Any, he
     return loss, chi
 
 
-def of_one(task: tuple[str, int]) -> tuple[np.ndarray, np.ndarray]:
-    line, rate, face = (a[task[1]] for a in listed("45"))
-    return across(line, rate, face, listed(task[0]), one.sectors())
+def rolled(ccd: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The peaks of a field with the motions and surfaces of each pass moved on by ROLL ranks."""
+    lines, rates, faces = listed(ccd)
+    depth = DEPTH[ccd]
+    source = np.concatenate([start + (np.arange(depth) + ROLL) % depth for start in (0, depth)])
+    return lines, rates[source], faces[source]
 
 
-def pairs(ccd: str) -> None:
-    found = parallel.ordered_map(of_one, [(ccd, k) for k in range(2 * DEPTH["45"])], min_items=2)
+def of_one(task: tuple[str, bool, int]) -> tuple[np.ndarray, np.ndarray]:
+    ccd, turned, at = task
+    line, rate, face = (a[at] for a in listed("45"))
+    return across(line, rate, face, rolled(ccd) if turned else listed(ccd), one.sectors())
+
+
+def pairs(ccd: str, turned: bool) -> None:
+    found = parallel.ordered_map(of_one, [(ccd, turned, k) for k in range(2 * DEPTH["45"])], min_items=2)
     loss, chi = (np.stack([f[k] for f in found]) for k in (0, 1))
     second, first = np.nonzero((loss < KEPT_LOSS) | (chi < KEPT_CHI))
     np.savez_compressed(
-        OUT / f"pairs-{ccd}.npz",
+        OUT / f"pairs-{ccd}{'-rolled' * turned}.npz",
         first=first.astype(np.int16),
         second=second.astype(np.int16),
         loss=loss[second, first].astype(np.float32),
@@ -249,6 +261,14 @@ def fresh_text(bar: float) -> list[str]:
     good = abs(here[1] - here[0]) <= 2 * apart**0.5
     text.append(f"SL-5 {'holds' if 25 <= here[0] <= 100 else 'fails'}: {here[0]} links of chance on CCD 3")
     text.append(f"SL-6 {'holds' if good else 'fails'}: {here[1]} by the joint bar, {apart} pairs linked by one alone")
+    held = dict(np.load(OUT / "pairs-ccd4-rolled.npz"))
+    old, both = held["chi"] < control.LEVEL, joined(held["loss"], held["chi"])
+    links, others, apart = int(old.sum()), int(both.sum()), int((old != both).sum())
+    good = abs(others - links) <= 2 * apart**0.5
+    text.append(f"SL-7 {'holds' if 35 <= links <= 85 else 'fails'}: {links} links of chance in 1,000,000 rolled pairs")
+    text.append(f"SL-8 {'holds' if good else 'fails'}: {others} by the joint bar, {apart} pairs linked by one alone")
+    enough = "the joint bar" if good and links >= ENOUGH else "the present linker"
+    text.append(f"lists with surfaces are read with {enough}")
     return text
 
 
@@ -337,8 +357,8 @@ def report_text() -> str:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["gather"] and len(argv) == 2:
         gather(Path(argv[1]))
-    elif len(argv) == 2 and argv[0] == "pairs" and argv[1] in ("ccd3", "ccd4"):
-        pairs(argv[1])
+    elif argv[:1] == ["pairs"] and argv[1:2] in (["ccd3"], ["ccd4"]) and argv[2:] in ([], ["rolled"]):
+        pairs(argv[1], argv[2:] == ["rolled"])
     elif argv == ["report"]:
         (OUT / "reading.txt").write_text(report_text())
         print((OUT / "reading.txt").read_text(), end="")

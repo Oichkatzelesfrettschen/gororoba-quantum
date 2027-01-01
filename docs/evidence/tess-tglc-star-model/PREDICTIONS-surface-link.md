@@ -72,3 +72,21 @@ three pairings with a reversed list, 750,000 pairs. Their surfaces exist and no 
 **What follows.** If SL-6 holds, lists with surfaces are read with the joint bar, and lists without them with the present
 linker. If it fails with more chance pairs, the present linker stays for both. The planted shares are not fresh, and this
 run does not test them.
+
+## Second addendum: chance pairs that count, recorded 2027-01-01T00:19Z, before any of them is formed
+
+Outcome of the first addendum: SL-5 fails and SL-6 holds without weight. The present linker and the joint bar link the
+same 2 of the 750,000 pairs of CCD 3, where CCD 4 gives 42. Few allowed orbits join the sky of CCD 3 to that of sector 45.
+Two pairs cannot tell two linkers apart, so the rule "if SL-6 holds" is not applied.
+
+**Rolled pairs.** Each peak of CCD 4 keeps its place and takes the motion and the surface of the peak 125 ranks further in
+the list of its own pass, around the end. The places keep the geometry of CCD 4, no motion belongs to its place, and so
+all 1,000,000 pairs are chance pairs. The bars stay 4 for the present linker, and 3 and 6.88 for the joint bar.
+
+- **SL-7.** The present linker links 35 to 85 of them; 42 of 750,000 promise 56.
+- **SL-8.** The joint bar links as many: the two counts differ by at most twice the root of the number of pairs that one
+  links and the other does not.
+
+**What follows.** If SL-8 holds on at least 25 links of the present linker, lists with surfaces are read with the joint bar,
+and lists without them with the present linker. If it fails with more chance pairs, the present linker stays for both. A
+smaller number of links decides nothing, and the present linker stays.

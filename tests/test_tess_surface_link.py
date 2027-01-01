@@ -65,6 +65,20 @@ class SurfaceTest(unittest.TestCase):
         self.assertLess(abs(near[0] - wide[0]), 0.1)
 
 
+class RolledTest(unittest.TestCase):
+    def test_every_motion_leaves_its_place_and_keeps_its_pass(self) -> None:
+        lines, rates, faces = reading.listed("ccd4")
+        places, moved, turned = reading.rolled("ccd4")
+        depth = reading.DEPTH["ccd4"]
+        self.assertIs(places, lines)
+        np.testing.assert_array_equal(moved[0], rates[reading.ROLL])
+        np.testing.assert_array_equal(moved[depth - 1], rates[reading.ROLL - 1])
+        np.testing.assert_array_equal(turned[depth], faces[depth + reading.ROLL])
+        self.assertFalse((turned == faces).all((1, 2)).any())
+        for part in (slice(0, depth), slice(depth, None)):
+            np.testing.assert_array_equal(np.sort(moved[part], 0), np.sort(rates[part], 0))
+
+
 class ErrorTest(unittest.TestCase):
     def test_the_error_of_a_table_counts_its_bodies_and_not_its_pairs(self) -> None:
         rows, columns = np.sin(np.arange(12.0)), 2 * np.cos(np.arange(9.0))

@@ -30,3 +30,10 @@ SL-1 holds: 42 links of chance in 750,000 pairs
 SL-2 holds: 116 at a loss of 11.2, which keeps 0.9457
 SL-3 fails: a gain of +0.0575 at equal chance
 SL-4 fails: 2003 UP292 links, 2003 VS2 does
+joint bar: chi-square under 3 or a loss of at most 6.88; planted pairs kept
+  5 to 6.5, 207 by 143: present 0.8098, loss 0.8673, joint 0.8703, joint less present +0.0605 0.0167
+  6.5 to 99, 186 by 313: present 0.9832, loss 0.8341, joint 0.9595, joint less present -0.0237 0.0062
+  ccd4 with 45: 42 chance pairs by the present linker and 41 by the joint bar; both lists forward 21 and 19, where chance gives 14.0 and 13.7
+  ccd3 with 45: 2 chance pairs by the present linker and 2 by the joint bar; both lists forward 3 and 3, where chance gives 0.7 and 0.7
+SL-5 fails: 2 links of chance on CCD 3
+SL-6 holds: 2 by the joint bar, 0 pairs linked by one alone
