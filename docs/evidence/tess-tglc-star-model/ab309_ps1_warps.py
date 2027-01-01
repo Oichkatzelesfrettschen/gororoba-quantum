@@ -470,6 +470,11 @@ def nights_stage(work: Path) -> None:
             "picked_S": f"{own:.3f}",
         }
 
+    # each night takes the offset of another control cell, so what stands still about the orbit cannot add up
+    mixed = [1 + (np.arange(len(offsets) - 1) + 37 * n) % (len(offsets) - 1) for n in range(len(days))]
+    top, weight = (np.sum([x[n][m] for n, m in enumerate(mixed)], axis=0) for x in (a, b))
+    s = scores(top, weight, 0.25 * float(np.median(weight)))
+    write_rows(OUT / "mixed.tsv", [{"cell": k, "largest_S": f"{v:.3f}"} for k, v in enumerate(s.max(1))])
     order = np.arange(len(days))
     rows = [row("all", order >= 0)]
     rows += [row(f"without {day}", order != k) for k, day in enumerate(days)]
@@ -490,6 +495,29 @@ def nights_stage(work: Path) -> None:
         rows.append({"profile": name, "width": f"{wide:.3f}", "east": f"{east:.3f}", "north": f"{north:.3f}"})
     write_rows(OUT / "profile.tsv", rows)
     print(report_text())
+
+
+def apart_stage(work: Path) -> None:
+    """Arcsec from ZTF's best orbit: the picked orbit, the family's median and largest, the catalogued orbit."""
+    states, nominal = family()
+    pick = next(int(r["orbit"]) for r in read_rows(OUT / "home.tsv") if r["era"] == "early")
+    used = [float(r["mjd"]) for r in read_rows(OUT / "exposures.tsv") if r["used"] == "1" and float(r["mjd"]) < SPLIT]
+    dates = [used[0], next(t for t in used if int(t) == 55895), used[-1]]
+    places = planets_of(work).places_of(np.concatenate([states, nominal[None]]), orbits.EPOCH, np.array(dates) + JD0)
+    far = np.linalg.norm(places - places[0], axis=-1) * orbits.ARCSEC_PER_RADIAN
+    near = (far[:-1] <= far[pick]).all(1).sum()
+    rows = [
+        {
+            "mjd": f"{t:.5f}",
+            "picked": f"{far[pick, k]:.3f}",
+            "family_median": f"{np.median(far[:-1, k]):.3f}",
+            "family_largest": f"{far[:-1, k].max():.3f}",
+            "catalogued": f"{far[-1, k]:.3f}",
+            "as_near_on_all_dates": int(near),
+        }
+        for k, t in enumerate(dates)
+    ]
+    write_rows(OUT / "apart.tsv", rows)
 
 
 def stars_stage(work: Path) -> None:
@@ -571,6 +599,16 @@ def report_text() -> str:
         lines.append(
             f"  single nights: {sum(s > 0 for s in alone)} of {len(alone)} above zero, largest {max(alone):.2f}"
         )
+        lines[-1] += "; {} of {} used exposures reach the orbit".format(
+            sum(
+                int(r["exposures"])
+                for n, r in rows.items()
+                if n.startswith("only") and float(r["picked_S"]) > -math.inf
+            ),
+            rows["all"]["exposures"],
+        )
+        mixed = [float(r["largest_S"]) for r in read_rows(OUT / "mixed.tsv")]
+        lines.append(f"mixed offsets by night: {len(mixed)} cells, largest {max(mixed):.3f}")
         for r in read_rows(OUT / "profile.tsv"):
             lines.append("  {profile}: width {width} arcsec, center {east} east, {north} north".format(**r))
     if (OUT / "stars.tsv").exists():
@@ -597,7 +635,7 @@ def report_stage(check: bool) -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)
-    for name in ("family", "plan", "fetch", "score", "nights", "stars"):
+    for name in ("family", "plan", "fetch", "score", "nights", "apart", "stars"):
         sub.add_parser(name).add_argument("work", type=Path)
     for name in ("clones", "geom", "vectors"):
         sub.choices["family"].add_argument(name, type=Path)
@@ -611,7 +649,9 @@ def main(argv: list[str]) -> int:
     elif args.stage == "score":
         score_stage(args.work, args.open)
     else:
-        {"plan": plan_stage, "fetch": fetch_stage, "stars": stars_stage, "nights": nights_stage}[args.stage](args.work)
+        {"plan": plan_stage, "fetch": fetch_stage, "stars": stars_stage, "nights": nights_stage, "apart": apart_stage}[
+            args.stage
+        ](args.work)
     return 0
 
 

@@ -56,3 +56,9 @@ set, same exposures, stage `nights`.
 | PW-6 | with any one night left out, the home cell stays above the largest of the 160 control cells, both read without that night | one night without which it does not |
 | PW-7 | eight nights and the other eight, split by date, each read 2.5 or more on the picked orbit | a half below 2.5 |
 | PW-8 | the stacked flux about the picked orbit peaks within 0.5 arcsec of it, and its width is 0.8 to 1.25 times that of the stars' Gaussian passed twice | a wider, narrower or displaced peak |
+
+### 2027-01-01T19:06:50Z, after a second reader
+
+| Id | Prediction | What counts against the identification |
+|---|---|---|
+| PW-9 | 160 mixed cells, in which each night takes the offset of another control cell, stay under the home cell, the largest at 6.5 or less | a mixed cell at or above the home cell |
