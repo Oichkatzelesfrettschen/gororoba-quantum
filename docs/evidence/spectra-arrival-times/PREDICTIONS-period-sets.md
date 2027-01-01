@@ -68,7 +68,7 @@ Two predictions take its place. They need the first 3.5 years of each long pulsa
 
 Added on 2027-01-01 at 03:07 UTC, still before any output of the fresh set was read:
 
-- **Where the gap comes from.** The release names it: its configuration files leave out the PUPPI data of Arecibo from MJD 57984 to 58447 for "a bad LO at Arecibo" (`narrowband/config/J2229+2643.nb.yaml`, `J1923+2515.nb.yaml`). The pulsars were observed then. So only pulsars timed at Arecibo have this gap, and another array that timed them in those months would fill it.
+- **Where the gap comes from.** The release names it: its configuration files leave out the PUPPI data of Arecibo from MJD 57984 to 58447 for "a bad LO at Arecibo" (`narrowband/config/J2229+2643.nb.yaml`, `J1923+2515.nb.yaml`). The pulsars were observed then. Checked over all 76 timing records of the release at 2027-01-01T04:36Z: 34 records have a gap over 400 days there in their last 3.5 years, and the configuration of every one leaves out this range. Of the 33 pulsars so configured only B1937+21 and J1713+0747 lack the gap in their combined record, whose arrivals lie at most 37 days apart. So data of another telescope fill it.
 - **Which run is the record.** The kernel `nanograv-period-sets` decides P1 to P6 and `nanograv-period-gaps` decides P8 and P9. Both measure the whole records and the two last-years cuts from the same seed, so these fields are compared first and a difference is reported. The second kernel went out without a review of its own.
 
 ## Predictions
