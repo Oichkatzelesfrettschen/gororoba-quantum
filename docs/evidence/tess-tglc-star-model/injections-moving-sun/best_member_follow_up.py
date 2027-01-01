@@ -5,8 +5,8 @@
 STAGE is geometry, control, false-alarms, power or peaks. PREDICTIONS-best-member.md beside this file states the rules.
 The score of a peak is the largest forced score over its members. The null is the same largest score with all members
 moved together to every other place of the image, so the number of members enters both alike. Two kinds of place are
-left out: one where a member shares more than a tenth of its bins with the track of the best member, since a body would light
-it up, and one where fewer members have a score than at the peak. Card runs hold the shared card lock.
+left out: one where a member shares more than a tenth of its bins with the track of the best member, since a body would
+light it up, and one where fewer members have a score than at the peak. Card runs hold the shared card lock.
 """
 
 from __future__ import annotations
