@@ -21,7 +21,7 @@ A noise model holds none of these effects, so no simulation answers. A compiler 
 
 ## Design
 
-[`kernel_cz_short_rests.py`](../../../gororoba_quantum/kernel_cz_short_rests.py): 150 circuits, four passes of 1,024 shots in mirrored order with a readout in each, 608 in all. The circuits that one turn is read from, x and y with and without the cz, stand in a row. Four stars of four qubits play them at once: 151 with 138, the subject, 53 with 52, 109 with 118 and 67 with 66. Each wire is pinned to its qubit; the second neighbor is 152, 39, 108 and 57.
+[`kernel_cz_short_rests.py`](../../../gororoba_quantum/kernel_cz_short_rests.py): 150 circuits, four passes of 1,024 shots in mirrored order with a readout in each, 608 in all. The circuits that one turn is read from, x and y with and without the cz, stand in a row. The rests of plain that are played with the cz alone take their waits from others elsewhere in the order, so there the mirrored passes alone balance a drift. Four stars of four qubits play them at once: 151 with 138, the subject, 53 with 52, 109 with 118 and 67 with 66. Each wire is pinned to its qubit; the second neighbor is 152, 39, 108 and 57.
 
 | Kind | Rests in dt | What it gives |
 |---|---|---|
@@ -86,7 +86,7 @@ Two more concern no verdict. The lift of the pulsed circuits stays without the c
 - **Ripples are seen in part.** With 0.02 rad for each rest they read "fast parts" at periods of 2.5, 4.2 and 6 dt, with 0.01 rad at 4.2 dt. With 0.01 rad they are missed in 0.57 of the jobs at 6 dt and always at 9 dt. A period of 12 dt reads as part of the slow curve. So "slow curve" excludes no ripple of 0.01 rad.
 - 15 kHz of drift over the job changes no verdict, be it linear or the same at both ends. A change of the effect itself in the two middle passes is always withheld as "drifts".
 - A swing of 0.7 of its size is withheld in 0.13 of the jobs, by the bound of 0.5 rad with 138 in 1.
-- A curve without a corner gives a chi squared of 5 to 7 where 16 would be expected, because the rests share the error of the waits; one with a corner at 8 dt gives 16. So 39 is a cautious bound.
+- A curve without a corner gives a chi squared of 5 to 7 where 16 would be expected, because the rests share the error of the waits; one with a corner at 4 or 8 dt gives 16 to 18 (medians of 60 jobs). So 39 is a cautious bound.
 
 The [tests](../../../tests/test_kernel_cz_short_rests.py) take the place and the size of a planted swing back from Qiskit's state vector, and hold the time between the cz with 138 in "other" to one value.
 
@@ -113,7 +113,15 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 
 ## Price
 
-608 circuits of 1,024 shots: **25.3 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T18:57Z. The Open Plan is free of charge. A plan made on 2027-01-01T21:34Z with the command below, and not sent, was admitted by the check with all four stars. The check also refuses a T1 of 151 under 160 us, a T1 of 138 under 180 us or a T2 of 151 under 90 us, with which the longest circuits could cost the verdict; they stood at 279, 378 and 224. T2 is measured with an echo and "other" has none, so its bound is no guarantee.
+608 circuits of 1,024 shots: **25.3 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T21:44Z. The Open Plan is free of charge. A plan made on 2027-01-01T21:34Z with the command below, and not sent, was admitted by the check with all four stars. The check also refuses a T1 of 151 under 160 us, a T1 of 138 under 180 us or a T2 of 151 under 90 us, with which the longest circuits could cost the verdict; they stood at 279, 378 and 224. T2 is measured with an echo and "other" has none, so its bound is no guarantee. The last job gives one without an echo: its lengths at 151 over up to 9.2 us, carried on to the 17 us of "other", come to 0.85 to 0.90 by an exponential decay and 0.80 to 0.85 by a Gaussian one, and to 0.70 at the least for two passes alone. The bound is 0.5. At 53 a Gaussian decay gives 0.49 to 0.61, so that star may come back void.
+
+## Approval
+
+The owner, 2027-01-01T19:57Z, asked whether to send this job to ibm_kingston once, with 624 circuits, about 27 s expected and a hard limit of 35 s:
+
+> have `agy` neon high and one of the opencode zen always free do a red team critical adversiarail review of the plan, resolve the findings, you send it once, you read and implement your findings; have the other reviewers run again, resolve, Advisor do one final gigareview: then you submit the job.
+
+The reviews took place as asked; the [record](../../archive/reviews/kingston-cz-short-rests-case/README.md) names each finding. They took off 16 circuits and changed the order: 608 circuits, 25.3 s by the constants where the question had 25.9, and the same limit. The approval covers one send.
 
 ## Seeds
 

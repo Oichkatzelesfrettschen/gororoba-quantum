@@ -20,7 +20,8 @@ y, and along z in some circuits; its target neighbor, wire 3, stands in 0 or 1. 
 
 Behind the last cz every circuit waits 310 dt. Every circuit is sent four times: in one order, twice in the reversed
 order, and in the first order again, each pass with its own readout in its middle. The
-circuits that one turn is read from, x and y with and without the cz, stand in a row, so that a drift leaves the turn.
+circuits that one turn is read from, x and y with and without the cz, stand in a row where both are played, so that a
+drift leaves the turn.
 
 The centers are those of kernel_cz_rest: all four play every circuit, and 151 is the subject. Each wire is pinned to a
 qubit, since a star does not tell its leaves apart. The outer qubits of the earlier jobs play nothing here and are left
