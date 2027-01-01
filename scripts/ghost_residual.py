@@ -727,43 +727,73 @@ def combination(record: dict[str, Any]) -> list[str]:
     return passing
 
 
-def leave_one_out(
-    model: Model, rungs: list[str], full: list[Params], base: list[Params], refits: dict[int, list[Params]]
-) -> dict[str, Any] | None:
-    """Held-out TV of each left-out replica, refitted from the full fit without it, against rung 0 likewise.
-
-    A rung with per-element factors alone keeps the full fit's c and r, on both sides. A rung with a global
-    parameter refits c and r without the replica, on both sides; refits caches those rung 0 fits. Groups with fewer
-    than three replicas that apply a CZ are excluded.
-    """
-    eligible = [
+def eligible(model: Model) -> list[int]:
+    """The replicas of every group in which at least three replicas apply a CZ."""
+    return [
         k
         for group in groups_of(model.replicas)
         if sum(bool(model.replicas[i]["couplers"]) for i in group) >= 3
         for k in group
     ]
-    if not eligible:
-        return None
-    local_only = all(r in ("2", "3") for r in rungs)
-    rows = []
-    for k in eligible:
-        if local_only:
-            before = base
-            after = fit_ladder(model, rungs, drop=k, start=full, held_shared=dict(base[0]))
-        else:
-            if k not in refits:
-                refits[k] = fit_ladder(model, ["0"], drop=k, start=base)
-            before = refits[k]
-            after = fit_ladder(model, rungs, drop=k, start=full)
-        values = [held_distance(model, k, model.laws([(k, p[k], False)])[0]) for p in (before, after)]
-        rows.append(values)
-        print(f"  leave-one-out {'+'.join(rungs)} replica {k}: {values[0]:.5f} -> {values[1]:.5f}", flush=True)
+
+
+@functools.cache
+def worker_models() -> dict[str, Model]:
+    return load_models()
+
+
+def refit_without(item: tuple[str, list[str], int, list[Any], list[Any] | None]) -> list[Any]:
+    """The parameters of replica k after a refit of the run without it. A worker refits one replica at a time, since
+    the searches inside one refit hold too few laws at once to fill a pool."""
+    name, rungs, k, start, held_shared = item
+    model = worker_models()[name]
+    shared = None if held_shared is None else dict(decode(held_shared))
+    fitted = fit_ladder(model, rungs, drop=k, start=[decode(p) for p in start], held_shared=shared)
+    model.cache.clear()
+    return encode(fitted[k])
+
+
+def scored_rows(model: Model, chosen: list[int], pairs: list[list[Any]]) -> dict[str, Any]:
+    """Held-out TV of each left-out replica under its rung 0 parameters and under the rung's, both refitted."""
+    requests = [(k, decode(p), False) for k, pair in zip(chosen, pairs, strict=True) for p in pair]
+    laws = model.laws(requests)
+    values = [held_distance(model, request[0], law_) for request, law_ in zip(requests, laws, strict=True)]
+    rows = [values[i : i + 2] for i in range(0, len(values), 2)]
     return {
-        "replicas": eligible,
+        "replicas": chosen,
         "baseline": float(np.mean([row[0] for row in rows])),
         "held": float(np.mean([row[1] for row in rows])),
-        "rows": [[round(v, 9) for v in row] for row in rows],
+        "rows": rows,
+        "params": pairs,
     }
+
+
+def leave_one_out(name: str, model: Model, record: dict[str, Any], order: list[str]) -> None:
+    """Adds to each rung the held-out TV of every eligible replica, refitted from the full fit without it.
+
+    A rung with per-element factors alone keeps the full fit's c and r, on both sides. A rung with a global
+    parameter refits c and r without the replica, on both sides.
+    """
+    chosen = eligible(model)
+    if not chosen or not order:
+        return
+    rows = record["rungs"]
+    base = rows["0"]["params"]
+    local = {rung for rung in order if all(r in ("2", "3") for r in rows[rung]["rungs"])}
+    columns = [*(["0"] if local != set(order) else []), *order]
+    # The pool hands out consecutive items, and a refit of the combination takes many times that of rung 0, so each
+    # replica's refits stand together.
+    items = [
+        (name, rows[rung]["rungs"], k, rows[rung]["params"], base[0] if rung in local else None)
+        for k in chosen
+        for rung in columns
+    ]
+    fitted = parallel.ordered_map(refit_without, items, min_items=2)
+    refits = {rung: fitted[i :: len(columns)] for i, rung in enumerate(columns)}
+    for rung in order:
+        before = [base[k] for k in chosen] if rung in local else refits["0"]
+        pairs = [list(pair) for pair in zip(before, refits[rung], strict=True)]
+        rows[rung]["leave_one_out"] = scored_rows(model, chosen, pairs)
 
 
 def select(record: dict[str, Any]) -> None:
@@ -805,19 +835,16 @@ def run_ladder(name: str, model: Model, record: dict[str, Any], save: Any) -> No
 
 
 def run_leave_one_out(name: str, model: Model, record: dict[str, Any], save: Any) -> None:
-    base = [decode(p) for p in record["rungs"]["0"]["params"]]
-    refits: dict[int, list[Params]] = {}
-    # Group-only rungs cost least, so they land first.
-    order = [*record["passing"], *(["5"] if "5" in record["rungs"] else [])]
-    for rung in sorted(order, key=lambda r: not all(x in ("2", "3") for x in record["rungs"][r]["rungs"])):
-        row = record["rungs"][rung]
-        if "leave_one_out" in row:
-            continue
-        start = time.time()
-        full = [decode(p) for p in row["params"]]
-        row["leave_one_out"] = leave_one_out(model, row["rungs"], full, base, refits)
-        print(f"{name} rung {rung} leave-one-out ({time.time() - start:.0f} s)", flush=True)
-        save()
+    wanted = [*record["passing"], *(["5"] if "5" in record["rungs"] else [])]
+    order = [rung for rung in wanted if "leave_one_out" not in record["rungs"][rung]]
+    start = time.time()
+    leave_one_out(name, model, record, order)
+    for rung in order:
+        row = record["rungs"][rung].get("leave_one_out")
+        if row:
+            print(f"{name} rung {rung} leave-one-out {row['baseline']:.5f} -> {row['held']:.5f}", flush=True)
+    print(f"{name} leave-one-out ({time.time() - start:.0f} s)", flush=True)
+    save()
 
 
 def transfer(source: dict[str, Any], model: Model, base: list[Params]) -> dict[str, Any]:
@@ -965,24 +992,27 @@ def require_parameters(model: Model, params: list[Params], rungs: list[str], wha
 
 
 def check_leave_one_out(model: Model, record: dict[str, Any], what: str) -> None:
-    rows = {rung: row for rung, row in record["rungs"].items() if "leave_one_out" in row}
-    for rung, row in rows.items():
-        kept = row["leave_one_out"]
-        if kept is None:
-            continue
-        require(kept.keys() == {"replicas", "baseline", "held", "rows"}, f"{what} rung {rung}: leave-one-out keys")
-        require(len(kept["rows"]) == len(kept["replicas"]) > 0, f"{what} rung {rung}: leave-one-out rows")
-        for column, key in enumerate(("baseline", "held")):
-            mean = float(np.mean([pair[column] for pair in kept["rows"]]))
-            require(abs(mean - kept[key]) < 1e-8, f"{what} rung {rung}: leave-one-out {key} is not its rows' mean")
-    if not rows:
+    """Every rung holds its rows or none does; the rows follow from the retained parameters of each refit."""
+    wanted = [*record["passing"], *(["5"] if "5" in record["rungs"] else [])]
+    held = [rung for rung in record["rungs"] if "leave_one_out" in record["rungs"][rung]]
+    if not held:
         return
-    base = [decode(p) for p in record["rungs"]["0"]["params"]]
-    refits: dict[int, list[Params]] = {}
-    for rung, row in rows.items():
-        full = [decode(p) for p in row["params"]]
-        computed = leave_one_out(model, row["rungs"], full, base, refits)
-        same(json.loads(json.dumps(computed)), row["leave_one_out"], f"{what} rung {rung} leave-one-out")
+    chosen = eligible(model)
+    require(set(held) == (set(wanted) if chosen else set()), f"{what}: rungs with leave-one-out rows")
+    base = record["rungs"]["0"]["params"]
+    for rung in held:
+        row = record["rungs"][rung]
+        kept = row["leave_one_out"]
+        require(kept.get("replicas") == chosen, f"{what} rung {rung}: left-out replicas")
+        pairs = kept.get("params", [])
+        require(len(pairs) == len(chosen) and all(len(p) == 2 for p in pairs), f"{what} rung {rung}: refits")
+        for k, (before, after) in zip(chosen, pairs, strict=True):
+            if all(r in ("2", "3") for r in row["rungs"]):
+                require(before == base[k], f"{what} rung {rung}: the baseline of replica {k} is refitted")
+            for p, like in ((before, base[k]), (after, row["params"][k])):
+                names = ([n[:-1] for n in p], [n[:-1] for n in like])
+                require(names[0] == names[1], f"{what} rung {rung}: parameters of replica {k}")
+        same(json.loads(json.dumps(scored_rows(model, chosen, pairs))), kept, f"{what} rung {rung} leave-one-out")
 
 
 def check_record(retained: dict[str, Any], models: dict[str, Model]) -> None:

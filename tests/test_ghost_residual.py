@@ -1,15 +1,20 @@
-"""scripts/ghost_residual.py --check rejects each corruption of the retained record and admits the record itself."""
+"""scripts/ghost_residual.py fits, scores and rechecks a whole record, and --check rejects each corruption of it.
+
+The exact laws take minutes, so a stand-in law on counts drawn from it carries the record here; gate core-786 checks
+the retained record under the exact laws.
+"""
 
 from __future__ import annotations
 
 import copy
+import functools
 import json
-import os
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,10 +22,59 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import ghost_residual  # noqa: E402
 
-pytestmark = pytest.mark.audit
+# One worker keeps the module, since each worker would fit the record again.
+pytestmark = [pytest.mark.audit, pytest.mark.xdist_group("ghost-residual")]
 
-RECORD = ROOT / "docs/evidence/ghost-error-residual/result.json"
 LARGE, SOURCE, CONTROL = ghost_residual.RUNS
+TRUE_GLOBAL: dict[tuple[Any, ...], float] = {("c",): 2.0, ("r",): 1.5, ("kappa",): 2.5, ("m",): 0.06}
+
+
+@functools.cache
+def outcomes_of(payload: bytes) -> int:
+    return 2 ** int(ghost_residual.loaded(payload).num_clbits)
+
+
+def stand_in_law(item: Any) -> list[float]:
+    """A smooth law that moves with every parameter a replica carries and with the placebo."""
+    plain, _, positions, _, model = item
+    place = np.arange(outcomes_of(plain))
+    rates = [rate for _, rate in sorted(model["cz"].items(), key=lambda pair: sorted(pair[0]))]
+    rates += [*model["e01"], *model["e10"]]
+    sign = -1.0 if model["placebo"] else 1.0
+    rates += [sign * (model["kappa"] or 0.0) * bool(positions), sign * 40 * model["m"]]
+    exponent = sum(0.1 * rate * np.cos((k + 1) * (place + 0.5)) for k, rate in enumerate(rates))
+    weight = np.exp(exponent - np.max(exponent)) + 1e-3
+    return [float(v) for v in weight / weight.sum()]
+
+
+def synthetic_models() -> dict[str, Any]:
+    """The retained circuits and groups with counts drawn from the stand-in law under rates that differ by element."""
+    models: dict[str, Any] = ghost_residual.load_models()
+    generator = np.random.Generator(np.random.PCG64(ghost_residual.SPLIT_SEED))
+    for model in models.values():
+        for k, replica in enumerate(model.replicas):
+            params = dict(TRUE_GLOBAL)
+            for rung in ("2", "3"):
+                for element in ghost_residual.element_names(model.replicas, [k], rung):
+                    params |= {name: 0.5 + sum(name[1:]) % 5 for name in element}
+            law = ghost_residual.law(model.item(k, params, False)[1])
+            replica["counts"] = generator.multinomial(int(replica["counts"].sum()), law)
+        ghost_residual.split(model.replicas, generator)
+    return models
+
+
+@pytest.fixture(scope="module")
+def bench(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
+    path = tmp_path_factory.mktemp("ghost") / "result.json"
+    with pytest.MonkeyPatch.context() as patch:
+        # One process, since a spawned worker would import the exact law again.
+        patch.setenv("GOROROBA_WORKERS", "1")
+        patch.setattr(ghost_residual, "law", stand_in_law)
+        models = synthetic_models()
+        patch.setattr(ghost_residual, "load_models", lambda: models)
+        patch.setattr(ghost_residual, "worker_models", lambda: models)
+        ghost_residual.run(path)
+        yield models, json.loads(path.read_text(encoding="utf-8"))
 
 
 def held_per_group(runs: dict[str, Any]) -> None:
@@ -52,8 +106,27 @@ def transfer_parameters(runs: dict[str, Any]) -> None:
     runs[CONTROL]["transfer"]["kappa"]["params"] = [["kappa", -999.0]]
 
 
-def leave_one_out_invented(runs: dict[str, Any]) -> None:
-    runs[SOURCE]["rungs"]["1b"]["leave_one_out"] = {"baseline": 0.999, "held": 0.0001}
+def left_out_score(runs: dict[str, Any]) -> None:
+    runs[SOURCE]["rungs"]["5"]["leave_one_out"]["held"] = 0.0001
+
+
+def left_out_row(runs: dict[str, Any]) -> None:
+    runs[SOURCE]["rungs"]["5"]["leave_one_out"]["rows"][0][1] *= 0.5
+
+
+def left_out_refit(runs: dict[str, Any]) -> None:
+    kept = runs[SOURCE]["rungs"]["5"]["leave_one_out"]
+    kept["params"][0][1] = kept["params"][1][1]
+
+
+def left_out_rung(runs: dict[str, Any]) -> None:
+    del runs[SOURCE]["rungs"]["5"]["leave_one_out"]
+
+
+def left_out_replica(runs: dict[str, Any]) -> None:
+    kept = runs[SOURCE]["rungs"]["5"]["leave_one_out"]
+    for key in ("replicas", "rows", "params"):
+        kept[key].pop()
 
 
 CORRUPTIONS: tuple[Callable[[dict[str, Any]], None], ...] = (
@@ -64,36 +137,50 @@ CORRUPTIONS: tuple[Callable[[dict[str, Any]], None], ...] = (
     passing_deleted,
     rung_deleted,
     transfer_parameters,
-    leave_one_out_invented,
+    left_out_score,
+    left_out_row,
+    left_out_refit,
+    left_out_rung,
+    left_out_replica,
 )
 
 
-@pytest.fixture(scope="module")
-def models() -> Iterator[dict[str, Any]]:
-    # conftest.py gives each test one CPU slot; the exact laws of three runs take minutes in one, so a session
-    # without xdist workers beside it hands the module its whole allocation back.
-    with pytest.MonkeyPatch.context() as patch:
-        if "PYTEST_XDIST_WORKER" not in os.environ:
-            patch.delenv("GOROROBA_WORKERS", raising=False)
-        yield ghost_residual.load_models()
+def test_a_record_reproduces(bench: tuple[dict[str, Any], dict[str, Any]]) -> None:
+    models, record = bench
+    ghost_residual.check_record(record, models)
 
 
-@pytest.fixture(scope="module")
-def retained() -> dict[str, Any]:
-    record: dict[str, Any] = json.loads(RECORD.read_text(encoding="utf-8"))
-    return record
+def test_the_ladder_recovers_the_rates_that_made_the_counts(bench: tuple[dict[str, Any], dict[str, Any]]) -> None:
+    """Counts made by the combination's own terms bring it to its floor, on held shots and on replicas left out."""
+    rungs = bench[1]["runs"][SOURCE]["rungs"]
+    full, left_out = rungs["5"], rungs["5"]["leave_one_out"]
+    ghost_residual.require(rungs["0"]["held"] > 5 * full["floor"], "the baseline already explains the counts")
+    ghost_residual.require(full["held"] < 1.5 * full["floor"], "the combination misses its floor")
+    ghost_residual.require(left_out["held"] < 1.5 * full["floor"], "a replica left out misses the floor")
 
 
-def test_retained_record_passes(models: dict[str, Any], retained: dict[str, Any]) -> None:
-    ghost_residual.check_record(retained, models)
+def test_a_left_out_replica_stays_unseen(bench: tuple[dict[str, Any], dict[str, Any]]) -> None:
+    """Other counts on the replica that is left out change nothing in its refit."""
+    models, record = bench
+    row = record["runs"][SOURCE]["rungs"]["5"]
+    k = row["leave_one_out"]["replicas"][0]
+    replica = models[SOURCE].replicas[k]
+    kept = replica["fit"]
+    try:
+        replica["fit"] = kept[::-1].copy()
+        refitted = ghost_residual.refit_without((SOURCE, row["rungs"], k, row["params"], None))
+    finally:
+        replica["fit"] = kept
+    ghost_residual.require(refitted == row["leave_one_out"]["params"][0][1], "the refit read the replica left out")
 
 
 @pytest.mark.parametrize("corrupt", CORRUPTIONS, ids=lambda f: f.__name__)
 def test_corruption_fails(
-    models: dict[str, Any], retained: dict[str, Any], corrupt: Callable[[dict[str, Any]], None]
+    bench: tuple[dict[str, Any], dict[str, Any]], corrupt: Callable[[dict[str, Any]], None]
 ) -> None:
-    changed = copy.deepcopy(retained)
+    models, record = bench
+    changed = copy.deepcopy(record)
     corrupt(changed["runs"])
-    ghost_residual.require(changed != retained, "the corruption changes nothing")
+    ghost_residual.require(changed != record, "the corruption changes nothing")
     with pytest.raises(SystemExit):
         ghost_residual.check_record(changed, models)
