@@ -208,3 +208,233 @@ def test_a_constant_row_admits_no_value(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(preflight_check.seed_provenance, "load", lambda _path, field: [row] if field == "seeds" else [])
     if preflight_check.ledger_values():
         raise AssertionError("a constant row entered the preflight admission")
+
+
+@pytest.mark.parametrize(
+    ("provider", "path", "value"),
+    [
+        ("ibm", ("remaining_seconds",), float("inf")),
+        ("ibm", ("reserve_seconds",), float("nan")),
+        ("ibm", ("reserve_seconds",), -1),
+        ("ibm", ("reserve_seconds",), 10**400),
+        ("quandela", ("estimated_credits",), -0.01),
+        ("iqm", ("max_credits",), float("nan")),
+        ("iqm", ("price_per_second",), -1),
+        ("iqm", ("expected_seconds",), float("inf")),
+        ("qi", ("queue_limit_at_submit",), float("nan")),
+        ("qi", ("shots",), True),
+        ("qi", ("queue_at_submit", "number_of_jobs_in_queue"), -1),
+    ],
+)
+def test_budget_rejects_unrepresentable_or_negative_fields(
+    provider: str, path: tuple[str, ...], value: Any, tmp_path: Path
+) -> None:
+    name = "record.json" if provider == "ibm" else "submission.json"
+    for source in (name, "cases.json"):
+        original = ROOT / RUNS[provider] / source
+        if original.exists():
+            shutil.copy2(original, tmp_path / source)
+    record = load(tmp_path / name)
+    target = record["budget_plan"] if provider == "ibm" else record
+    for field in path[:-1]:
+        target = target[field]
+    target[path[-1]] = value
+    store(tmp_path / name, record)
+    check(not preflight_check.budget(provider, tmp_path)[0])
+
+
+@pytest.mark.parametrize(
+    ("seconds", "rate", "ceiling", "admitted"),
+    [
+        (0.1, 0.2, 0.02, True),
+        (1.0000000000000002, 1.0000000000000002, 1.0000000000000004, False),
+    ],
+)
+def test_iqm_budget_agrees_with_the_case_contract(
+    seconds: float, rate: float, ceiling: float, admitted: bool, tmp_path: Path
+) -> None:
+    store(
+        tmp_path / "submission.json",
+        {"max_credits": ceiling, "expected_seconds": seconds, "price_per_second": rate},
+    )
+    store(tmp_path / "cases.json", {})
+    check(preflight_check.budget("iqm", tmp_path)[0] == admitted)
+
+
+def test_unreadable_contract_is_a_failed_gate(tmp_path: Path) -> None:
+    directory = copy_run("qi", tmp_path)
+    (directory / "case_meta.json").write_text("{")
+    check(failed("qi", directory) == ["gate 3 seed provenance", "case contract"])
+    check(run_cli("qi", directory).returncode == 1)
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "1e400", "1e-400", "-1", True])
+def test_invalid_string_balance_is_no_budget_number(value: Any) -> None:
+    check(preflight_check.numbers(value) is None)
+
+
+def test_budget_decimal_string_preserves_exact_balance() -> None:
+    check(preflight_check.numbers("1.0000000000000002") == preflight_check.numbers(1.0000000000000002))
+    left = preflight_check.numbers("1.00000000000000001")
+    right = preflight_check.numbers(1)
+    check(left is not None and right is not None and left[0] > right[0])
+
+
+def test_budget_checks_the_literal_not_a_rounded_amount(tmp_path: Path) -> None:
+    (tmp_path / "submission.json").write_text(
+        '{"max_credits":0.02,"expected_seconds":0.10000000000000000001,"price_per_second":0.2}'
+    )
+    store(tmp_path / "cases.json", {})
+    check(not preflight_check.budget("iqm", tmp_path)[0])
+
+
+def iqm_contract(directory: Path) -> dict[str, Any]:
+    meta: dict[str, Any] = {
+        "schema": "case-contract-v1",
+        "provider": "iqm",
+        "case_id": "fixture",
+        "hypothesis": "the measured contrast follows the predicted value",
+        "observable_primary_source": "raw/result.json",
+        "falsifier": "a contrast inside two standard errors",
+        "why_cheaper_substrate_fails": "the question concerns the device",
+        "backend": "garnet",
+        "shots": 1,
+        "expected_seconds": 1,
+        "expected_cost": {"unit": "credits", "value": 0},
+        "qrng_seed_refs": [],
+        "preregistered_readings": ["signed contrast"],
+        "void_rules": ["a failed calibration"],
+        "stopping_rule": "one job",
+        "approval_quote": "fixture approval",
+        "iqm": {},
+    }
+    cases = load(directory / "cases.json")
+    receipt = load(directory / "submission.json")
+    job = next(row for row in cases["jobs"] if row["job"] == receipt["job"])
+    meta.update(case_id=cases["case"], backend=receipt["qc"], shots=job["shots"])
+    meta["expected_seconds"] = receipt["expected_seconds"]
+    meta["expected_cost"]["value"] = 4.65
+    meta["iqm"].update(
+        qc=receipt["qc"],
+        max_credits=receipt["max_credits"],
+        price_per_second=receipt["price_per_second"],
+        calibration_set_id=job["options"]["calibration_set_id"][receipt["qc"]],
+        prediction_sha256=cases["prediction_sha256"],
+    )
+    return meta
+
+
+def test_receipt_cannot_exceed_a_valid_but_narrower_case_contract(tmp_path: Path) -> None:
+    directory = copy_run("iqm", tmp_path)
+    meta = iqm_contract(directory)
+    meta["expected_seconds"] = 0.1
+    meta["expected_cost"]["value"] = 0.05
+    meta["iqm"]["max_credits"] = 0.05
+    store(directory / "case_meta.json", meta)
+    check(failed("iqm", directory) == ["case contract"])
+
+
+def test_matching_iqm_contract_joins_the_gates(tmp_path: Path) -> None:
+    directory = copy_run("iqm", tmp_path)
+    store(directory / "case_meta.json", iqm_contract(directory))
+    check(failed("iqm", directory) == [])
+
+
+def test_provider_identity_cannot_be_borrowed_from_another_contract(tmp_path: Path) -> None:
+    directory = copy_run("iqm", tmp_path)
+    meta = iqm_contract(directory)
+    meta.update(provider="quantum_inspire", backend="tuna_17")
+    meta["quantum_inspire"] = {
+        "backend_type_id": 7,
+        "qx_twin_run": "fixture twin",
+        "queue_policy": "legacy",
+        "readout_pair_per_batch": True,
+        "sanity_script": "fixture check",
+    }
+    del meta["iqm"]
+    store(directory / "case_meta.json", meta)
+    check(failed("iqm", directory) == ["case contract"])
+
+
+def test_case_manifest_receipt_binding_cannot_be_borrowed(tmp_path: Path) -> None:
+    directory = copy_run("iqm", tmp_path)
+    store(directory / "case_meta.json", iqm_contract(directory))
+    edit(directory, "submission.json", lambda value: value.update(cases_sha256="a" * 64))
+    check(failed("iqm", directory) == ["case contract"])
+
+
+def test_same_provider_wrong_case_name_is_not_bound(tmp_path: Path) -> None:
+    directory = copy_run("iqm", tmp_path)
+    meta = iqm_contract(directory)
+    meta["case_id"] = "other-case"
+    store(directory / "case_meta.json", meta)
+    check(failed("iqm", directory) == ["case contract"])
+
+
+@pytest.mark.parametrize("provider", ["quandela", "qi"])
+def test_non_ibm_contract_binding(provider: str, tmp_path: Path) -> None:
+    directory = copy_run(provider, tmp_path)
+    receipt = load(directory / "submission.json")
+    meta = iqm_contract(ROOT / RUNS["iqm"])
+    del meta["iqm"]
+    if provider == "quandela":
+        meta.update(
+            provider="quandela",
+            case_id=receipt["case"],
+            backend=receipt["platform"],
+            shots=receipt["max_shots"],
+            expected_seconds=receipt["expected_seconds"],
+            expected_cost={"unit": "credits", "value": receipt["estimated_credits"]},
+            quandela={
+                "platform": receipt["platform"],
+                "max_credits": receipt["max_credits"],
+                "per_job_credits": receipt["per_job_credits"],
+                "mitigations": [],
+                "source_modes": 2,
+                "routing_health_floor": 0.9,
+                "architecture_policy": "same architecture",
+            },
+        )
+    else:
+        meta.update(
+            provider="quantum_inspire",
+            backend=receipt["backend"],
+            shots=receipt["shots"],
+            expected_cost={"unit": "credits", "value": 0},
+            quantum_inspire={
+                "backend_type_id": receipt["backend_type_id"],
+                "qx_twin_run": "fixture twin",
+                "queue_policy": "legacy",
+                "readout_pair_per_batch": True,
+                "sanity_script": "fixture check",
+            },
+        )
+    store(directory / "case_meta.json", meta)
+    check(failed(provider, directory) == [])
+    if provider == "quandela":
+        meta["quandela"]["max_credits"] = 1
+        meta["expected_cost"]["value"] = 1
+    else:
+        meta["quantum_inspire"]["backend_type_id"] = 1
+    store(directory / "case_meta.json", meta)
+    check(failed(provider, directory) == ["case contract"])
+
+
+def test_existing_ibm_contracts_bind_their_recorded_limits() -> None:
+    files = sorted((ROOT / "results/live").glob("*/case_meta.json"))
+    check(bool(files), "there are no retained IBM case contracts to test")
+    for path in files:
+        meta = preflight_check.check_case_contract.read_decimal_json(path)
+        problems = preflight_check.check_case_contract.validate(meta) + preflight_check.case_binding(
+            "ibm", path.parent, meta
+        )
+        check(not problems, f"{path.parent.name}: {problems}")
+
+
+def test_ibm_case_with_a_lower_per_job_ceiling_is_not_bound() -> None:
+    directory = ROOT / "results/live/2026-12-12T184146.637291Z"
+    meta = preflight_check.check_case_contract.read_decimal_json(directory / "case_meta.json")
+    meta["ibm"]["max_execution_seconds"] = 10
+    check(preflight_check.check_case_contract.validate(meta) == [])
+    problems = preflight_check.case_binding("ibm", directory, meta)
+    check(any("per-job ceiling" in problem for problem in problems), str(problems))

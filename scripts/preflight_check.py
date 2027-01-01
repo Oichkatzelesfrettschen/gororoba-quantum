@@ -28,6 +28,8 @@ import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -66,8 +68,12 @@ class Verdict:
 Check = Callable[[Path], tuple[bool, str]]
 
 
-def read(directory: Path, name: str) -> dict[str, Any]:
-    value = run_records.read_json(directory / name)
+def read(directory: Path, name: str, *, exact_numbers: bool = False) -> dict[str, Any]:
+    path = directory / name
+    if exact_numbers:
+        value = check_case_contract.read_decimal_json(path) if path.is_file() else None
+    else:
+        value = run_records.read_json(path)
     return value if isinstance(value, dict) else {}
 
 
@@ -91,21 +97,22 @@ def seconds_between(first: str, second: str) -> float:
 
 
 def is_number(value: Any) -> bool:
-    return isinstance(value, int | float) and not isinstance(value, bool)
+    return check_case_contract.number(value)
 
 
-def numbers(*items: Any) -> list[float] | None:
-    """The items as floats (a decimal string counts, as a balance records it); None when any is no number."""
+def numbers(*items: Any) -> list[Fraction] | None:
+    """Finite nonnegative resource amounts as exact decimal fractions; balances may be strings."""
     values = []
     for item in items:
         if isinstance(item, str):
             try:
-                item = float(item)
-            except ValueError:
+                decimal = Decimal(item)
+            except InvalidOperation:
                 return None
-        if not is_number(item):
+            item = decimal
+        if not is_number(item) or item < 0:
             return None
-        values.append(float(item))
+        values.append(Fraction(str(item)))
     return values
 
 
@@ -250,7 +257,7 @@ def seeds(provider: str, directory: Path) -> tuple[bool, str]:
 
 def budget(provider: str, directory: Path) -> tuple[bool, str]:
     if provider == "ibm":
-        plan = read(directory, "record.json").get("budget_plan", {})
+        plan = read(directory, "record.json", exact_numbers=True).get("budget_plan", {})
         bound = numbers(
             plan.get("max_total_execution_seconds"),
             plan.get("remaining_seconds"),
@@ -266,7 +273,8 @@ def budget(provider: str, directory: Path) -> tuple[bool, str]:
                 f"budget_plan: total {total} against remaining {remaining} less reserve {reserve}, combined {combined}",
             )
         return True, f"max_total_execution_seconds {total:g} within remaining {remaining:g} less reserve {reserve:g}"
-    submission, cases = read(directory, "submission.json"), read(directory, "cases.json")
+    submission = read(directory, "submission.json", exact_numbers=True)
+    cases = read(directory, "cases.json", exact_numbers=True)
     if provider == "quandela":
         bound = numbers(
             submission.get("credit_ceiling"),
@@ -274,14 +282,15 @@ def budget(provider: str, directory: Path) -> tuple[bool, str]:
             submission.get("estimated_credits"),
             submission.get("expected_seconds"),
             submission.get("platform_at_plan", {}).get("max_duration"),
+            cases.get("max_duration", 0),
         )
         if bound is None:
             return (
                 False,
                 "submission.json lacks a credit ceiling, estimate, expected seconds or platform duration limit",
             )
-        ceiling, maximum, estimated, seconds, limit = bound
-        if not estimated <= ceiling <= maximum or seconds > limit or cases.get("max_duration", 0) > limit:
+        ceiling, maximum, estimated, seconds, limit, case_limit = bound
+        if not estimated <= ceiling <= maximum or seconds > limit or case_limit > limit:
             return (
                 False,
                 f"estimate {estimated} ceiling {ceiling} max {maximum}, seconds {seconds} against limit {limit}",
@@ -303,10 +312,10 @@ def budget(provider: str, directory: Path) -> tuple[bool, str]:
         submission.get("queue_limit_at_submit"),
         submission.get("queue_at_submit", {}).get("number_of_jobs_in_queue"),
     )
-    if bound is None or not isinstance(submission.get("shots"), int):
+    if bound is None or check_case_contract.positive_int(submission.get("shots")) is not None:
         return False, "submission.json lacks the queue limit, own queue count or shot count"
     limit, jobs = bound
-    if limit < 1 or jobs >= limit:
+    if limit.denominator != 1 or jobs.denominator != 1 or limit < 1 or jobs >= limit:
         return False, f"own queue {jobs:g} reaches the limit {limit:g}"
     return True, f"own queue {jobs:g} below the limit {limit:g}"
 
@@ -369,6 +378,110 @@ def approval(provider: str, directory: Path) -> tuple[bool, str]:
     return True, "approval recorded and the receipt names its recovery handle"
 
 
+def case_binding(provider: str, directory: Path, meta: dict[str, Any]) -> list[str]:
+    """Bind a structurally valid case to the recorded provider, manifest and available hard limits.
+
+    This is a consistency check, not a new approval or a provider-enforced cap. The older receipts
+    do not bind the bytes of case_meta.json, so the check cannot prove that the quote covers them.
+    """
+    contract_provider = "quantum_inspire" if provider == "qi" else provider
+    if meta["provider"] != contract_provider:
+        return [f"case provider differs from {provider}"]
+    block = meta[contract_provider]
+    problems: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            problems.append(message)
+
+    def at_most(actual: Any, ceiling: Any, label: str) -> None:
+        pair = numbers(actual, ceiling)
+        require(pair is not None and pair[0] <= pair[1], f"{label}: exceeds case limit or has no usable bound")
+
+    def equal_amount(actual: Any, expected: Any, label: str) -> None:
+        pair = numbers(actual, expected)
+        require(pair is not None and pair[0] == pair[1], f"{label}: differs from case or has no usable bound")
+
+    def same_integer(actual: Any, expected: int, label: str) -> None:
+        require(type(actual) is int and actual == expected, f"{label}: differs from case")
+
+    if provider == "ibm":
+        record = read(directory, "record.json", exact_numbers=True)
+        policy, plan = record.get("policy", {}), record.get("budget_plan", {})
+        groups, jobs = record.get("groups", []), plan.get("jobs", [])
+        require(
+            bool(groups)
+            and all(
+                group.get("group") == block["family"] and group.get("backend") == meta["backend"] for group in groups
+            ),
+            "record groups differ from case family/backend",
+        )
+        require(
+            bool(jobs) and all(job.get("backend") == meta["backend"] for job in jobs),
+            "budget jobs differ from case backend",
+        )
+        planned_backends = record.get("submission", {}).get("planned_backends")
+        if planned_backends is not None:
+            require(planned_backends == [meta["backend"]], "submission backend differs from case")
+        same_integer(record.get("shots"), meta["shots"], "record shots")
+        equal_amount(policy.get("rep_delay_seconds"), block["rep_delay_s"], "policy repetition delay")
+        at_most(policy.get("max_execution_seconds"), block["max_execution_seconds"], "policy per-job ceiling")
+        for job in jobs:
+            at_most(job.get("ceiling_seconds"), block["max_execution_seconds"], "budget per-job ceiling")
+        for name in ("max_total_execution_seconds", "combined_ceiling_seconds"):
+            at_most(plan.get(name), block["max_total_execution_seconds"], f"budget {name}")
+        at_most(block["reserve_seconds"], plan.get("reserve_seconds"), "case reserve against record reserve")
+        return problems
+
+    cases = read(directory, "cases.json", exact_numbers=True)
+    receipt = read(directory, "submission.json", exact_numbers=True)
+    require(
+        receipt.get("cases_sha256") == digest_of(directory / "cases.json"), "receipt does not bind cases.json bytes"
+    )
+    if provider == "iqm":
+        qc = receipt.get("qc")
+        require(
+            isinstance(qc, str) and qc == block["qc"] == meta["backend"] and qc in cases.get("qcs", []),
+            "IQM backend differs from case/manifest",
+        )
+        require(cases.get("case") == meta["case_id"], "IQM manifest case name differs from case_id")
+        require(cases.get("prediction_sha256") == block["prediction_sha256"], "IQM prediction digest differs from case")
+        at_most(receipt.get("max_credits"), block["max_credits"], "IQM receipt credit ceiling")
+        equal_amount(receipt.get("price_per_second"), block["price_per_second"], "IQM receipt rate")
+        jobs = [job for job in cases.get("jobs", []) if job.get("job") == receipt.get("job")]
+        if len(jobs) != 1 or not isinstance(qc, str):
+            problems.append("IQM receipt names no unique manifest job")
+        else:
+            job = jobs[0]
+            same_integer(job.get("shots"), meta["shots"], "IQM manifest shots")
+            maximum = job.get("max_credits", {}).get(qc)
+            at_most(maximum, block["max_credits"], "IQM manifest credit ceiling")
+            at_most(receipt.get("max_credits"), maximum, "IQM receipt against manifest credit ceiling")
+            equal_amount(receipt.get("expected_seconds"), job.get("expected_seconds"), "IQM receipt expected seconds")
+            require(
+                job.get("options", {}).get("calibration_set_id", {}).get(qc) == block["calibration_set_id"],
+                "IQM manifest calibration differs from case",
+            )
+    elif provider == "quandela":
+        platform = receipt.get("platform")
+        require(
+            platform == block["platform"] == meta["backend"] and platform in cases.get("platforms", []),
+            "Quandela platform differs from case/manifest",
+        )
+        require(receipt.get("case") == meta["case_id"], "Quandela receipt case name differs from case_id")
+        at_most(receipt.get("max_credits"), block["max_credits"], "Quandela receipt maximum credits")
+        at_most(receipt.get("credit_ceiling"), block["max_credits"], "Quandela receipt credit ceiling")
+        equal_amount(receipt.get("per_job_credits"), block["per_job_credits"], "Quandela receipt per-job rate")
+        at_most(cases.get("max_shots"), meta["shots"], "Quandela manifest shot ceiling")
+        at_most(receipt.get("max_shots"), cases.get("max_shots"), "Quandela receipt against manifest shot ceiling")
+    else:
+        for name, source in (("manifest", cases), ("receipt", receipt)):
+            require(source.get("backend") == meta["backend"], f"QI {name} backend differs from case")
+            same_integer(source.get("backend_type_id"), block["backend_type_id"], f"QI {name} backend type")
+            same_integer(source.get("shots"), meta["shots"], f"QI {name} shots")
+    return problems
+
+
 CHECKS: tuple[Callable[[str, Path], tuple[bool, str]], ...] = (baseline, fresh_read, seeds, budget, health, approval)
 
 
@@ -384,7 +497,13 @@ def evaluate(provider: str, directory: Path) -> list[Verdict]:
             ok, detail = False, f"{type(error).__name__}: {error}"
         verdicts.append(Verdict(f"gate {number} {name}", ok, detail))
     if (directory / check_case_contract.CASE_FILE).is_file():
-        problems = check_case_contract.check_case_dir(directory)
+        try:
+            meta = check_case_contract.read_decimal_json(directory / check_case_contract.CASE_FILE)
+            problems = check_case_contract.validate(meta)
+            if not problems:
+                problems = case_binding(provider, directory, meta)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+            problems = [f"{type(error).__name__}: {error}"]
         verdicts.append(
             Verdict("case contract", not problems, "; ".join(problems[:3]) or "case_meta.json holds the contract")
         )

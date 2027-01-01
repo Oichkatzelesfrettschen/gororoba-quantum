@@ -27,8 +27,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections.abc import Callable
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -50,15 +53,23 @@ def text(value: Any) -> str | None:
 
 
 def number(value: Any) -> bool:
-    return isinstance(value, int | float) and not isinstance(value, bool)
+    if not isinstance(value, int | float | Decimal) or isinstance(value, bool):
+        return False
+    if isinstance(value, Decimal) and not value.is_finite():
+        return False
+    try:
+        converted = float(value)
+    except OverflowError:
+        return False
+    return math.isfinite(converted) and (converted != 0 or value == 0)
 
 
 def positive(value: Any) -> str | None:
-    return None if number(value) and value > 0 else "must be a positive number"
+    return None if number(value) and value > 0 else "must be a positive finite number"
 
 
 def non_negative(value: Any) -> str | None:
-    return None if number(value) and value >= 0 else "must be a number of at least 0"
+    return None if number(value) and value >= 0 else "must be a finite number of at least 0"
 
 
 def positive_int(value: Any) -> str | None:
@@ -105,7 +116,7 @@ def cost(value: Any) -> str | None:
         return 'must be an object with exactly "unit" and "value"'
     if value["unit"] not in ("seconds", "credits"):
         return 'unit must be "seconds" or "credits"'
-    return None if number(value["value"]) and value["value"] >= 0 else "value must be a number of at least 0"
+    return None if number(value["value"]) and value["value"] >= 0 else "value must be a finite number of at least 0"
 
 
 def sha256_hex(value: Any) -> str | None:
@@ -115,13 +126,17 @@ def sha256_hex(value: Any) -> str | None:
 
 def one_of(*choices: Any) -> Rule:
     def rule(value: Any) -> str | None:
-        return None if value in choices else f"must be one of {list(choices)}"
+        return (
+            None
+            if any(type(value) is type(choice) and value == choice for choice in choices)
+            else f"must be one of {list(choices)}"
+        )
 
     return rule
 
 
 def fraction(value: Any) -> str | None:
-    return None if number(value) and 0 <= value <= 1 else "must be a number between 0 and 1"
+    return None if number(value) and 0 <= value <= 1 else "must be a finite number between 0 and 1"
 
 
 def modes(value: Any) -> str | None:
@@ -213,28 +228,36 @@ def relations(meta: dict[str, Any], provider: str) -> list[str]:
     block = meta[provider]
     problems = []
     expected = meta["expected_cost"]
+
+    def amount(value: Any) -> Fraction:
+        return Fraction(str(value))
+
     if expected["unit"] != COST_UNIT[provider]:
         problems.append(f"expected_cost.unit: a {provider} case counts {COST_UNIT[provider]}")
     if provider == "ibm":
-        total = block["max_total_execution_seconds"]
-        if block["max_execution_seconds"] > total:
+        total = amount(block["max_total_execution_seconds"])
+        if amount(block["max_execution_seconds"]) > total:
             problems.append("ibm.max_execution_seconds: exceeds max_total_execution_seconds")
-        if meta["expected_seconds"] > total:
+        if amount(meta["expected_seconds"]) > total:
             problems.append("expected_seconds: exceeds ibm.max_total_execution_seconds")
-        if expected["unit"] == "seconds" and expected["value"] > total:
+        if expected["unit"] == "seconds" and amount(expected["value"]) > total:
             problems.append("expected_cost.value: exceeds ibm.max_total_execution_seconds")
     elif provider == "quandela":
-        ceiling = block["max_credits"]
-        if block["per_job_credits"] > ceiling:
+        ceiling = amount(block["max_credits"])
+        if amount(block["per_job_credits"]) > ceiling:
             problems.append("quandela.per_job_credits: exceeds max_credits")
-        if expected["value"] > ceiling:
+        if amount(expected["value"]) > ceiling:
             problems.append("expected_cost.value: exceeds quandela.max_credits")
         if meta["backend"] != block["platform"]:
             problems.append("quandela.platform: differs from backend")
     elif provider == "iqm":
-        if expected["value"] > block["max_credits"]:
+        ceiling = amount(block["max_credits"])
+        if amount(expected["value"]) > ceiling:
             problems.append("expected_cost.value: exceeds iqm.max_credits")
-        if meta["expected_seconds"] * block["price_per_second"] > block["max_credits"]:
+        # Compare the decimal quantities exactly, rather than rounding a product in binary64 at the approved ceiling.
+        seconds = amount(meta["expected_seconds"])
+        price = amount(block["price_per_second"])
+        if seconds * price > ceiling:
             problems.append("expected_seconds: priced above iqm.max_credits")
     return problems
 
@@ -247,7 +270,7 @@ def validate(meta: Any, *, require_approval: bool = False) -> list[str]:
     if meta.get("schema") != SCHEMA:
         problems.append(f"schema: must be {SCHEMA}")
     provider = meta.get("provider")
-    if provider not in PROVIDER_BLOCKS:
+    if not isinstance(provider, str) or provider not in PROVIDER_BLOCKS:
         return [*problems, f"provider: must be one of {sorted(PROVIDER_BLOCKS)}"]
     found = structural(meta, provider)
     problems.extend(found)
@@ -258,9 +281,17 @@ def validate(meta: Any, *, require_approval: bool = False) -> list[str]:
     return problems
 
 
+def read_decimal_json(path: Path) -> Any:
+    """Retain the literal decimal amounts in JSON rather than rounding them before the ceiling check."""
+    try:
+        return json.loads(path.read_bytes(), parse_float=Decimal, parse_constant=Decimal)
+    except InvalidOperation as error:
+        raise ValueError("invalid decimal quantity") from error
+
+
 def check_case_dir(case_dir: Path, *, require_approval: bool = False) -> list[str]:
     """Read CASE_DIR/case_meta.json and validate it; raises FileNotFoundError or ValueError when it is unreadable."""
-    return validate(json.loads((case_dir / CASE_FILE).read_text(encoding="utf-8")), require_approval=require_approval)
+    return validate(read_decimal_json(case_dir / CASE_FILE), require_approval=require_approval)
 
 
 def main() -> int:

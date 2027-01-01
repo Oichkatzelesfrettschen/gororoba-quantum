@@ -51,7 +51,10 @@ violation, 2 reports a missing or unparsable file.
 - `iqm` block (this note adds it; the red-team template covers three providers): `qc`, `max_credits`, `price_per_second`,
   `calibration_set_id`, `prediction_sha256`, the fields `iqm_records` and the IQM receipt already bind.
 - Relations: the cost unit follows the provider (seconds for IBM, credits elsewhere), the expected cost and seconds stay
-  inside the ceilings of the provider block, and the Belenos `platform` equals `backend`.
+  inside the ceilings of the provider block, and the Belenos `platform` equals `backend`. Numeric resource amounts
+  must be finite and representable in the float range. Budget comparisons retain decimal literals, and IQM compares
+  the duration times rate against the ceiling exactly; the contract still does not establish a provider-enforced cap.
+  [Finite budget review](../archive/reviews/case-contract-finite-billing/record.md) records the rejected mutants.
 
 ## Pre-flight gates
 
@@ -68,7 +71,15 @@ already holds.
 | 5 health control | layout avoids every excluded qubit | preregistered readings, and the mitigations list for a hypercomplex case | pinned calibration set equals the compiled one | readout pair in the batch or a declared guard |
 | 6 approval and recovery | approval record consumed, collected job ids | quoted approval, job id in the receipt | quoted approval, job id in the receipt | quoted approval, batch job in the receipt |
 
-A directory that holds `case_meta.json` adds the contract verdict. A case awaiting approval fails gate 6 by design.
+A directory that holds `case_meta.json` adds the contract verdict. A structurally valid contract must also match
+the selected provider and its record. IBM compares the planned family/backend, shots, repetition delay, per-job
+and total ceilings, and reserve. Other receipts must bind the manifest's bytes and match its backend.
+IQM binds the manifest case name, selected job, prediction, calibration, shots, rate and credit ceiling;
+Quandela binds the receipt case name, platform, credits and shot ceilings; Quantum Inspire binds its backend
+type and shots. A narrower receipt ceiling is allowed, not a broader one. These checks compare the hard
+limits, not estimates as if they were additional provider caps. The older receipts do not bind the bytes of
+`case_meta.json`, and this consistency verdict is not a cryptographic attestation of the approval.
+A case awaiting approval fails gate 6 by design.
 Gate 3 reads `seed`-named keys of the plan files (`record.json`, or `cases.json` and `submission.json`); a run whose seeds
 sit only inside circuit files shows zero accounted values, and `ci/seed_provenance.py` remains the ledger check.
 
