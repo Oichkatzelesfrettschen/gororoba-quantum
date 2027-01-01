@@ -5,7 +5,7 @@
 line-length = 120
 target-version = "py314"
 src = ["gororoba_quantum"]
-# .gitignore sets what stays out; ruff's default list would also hide a directory such as venv or _build.
+# ruff's default list hides a tracked directory such as venv or _build. A local environment of uv or venv ignores itself.
 exclude = [".git"]
 # Retained third-party bytes bound by their SHA256SUMS; their replay gates run them.
 # A retained Kaggle kernel keeps the bytes the session ran.
