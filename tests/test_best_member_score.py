@@ -54,6 +54,7 @@ def test_second_look() -> None:
                 "flux": 1.0,
                 "test": t,
                 "member": m,
+                "best": m,
                 "p": 0.001 if m < kept.get((t, a), 110) else 1.0,
             }
             for t in ("members", "same_state")

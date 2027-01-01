@@ -38,7 +38,11 @@ def second_look(rows: list[Row]) -> dict[str, Any]:
     key, flux = "73-1-4", 1.0
     arms = ("sun_at_rest", "sun_moving")
     members, same = (loss(*(passes(rows, key, a, flux, t) for a in arms), z=1.96) for t in ("members", "same_state"))
-    able = same["loss"] >= SHARE
+    best = [
+        [r["best"] for r in rows if (r["arm"], r["test"]) == (a, "members") and r["best"] is not None] for a in arms
+    ]
+    shared = [sum(b.count(x) > 1 for x in b) for b in best]
+    able = same["loss"] >= SHARE and max(shared) <= 0.05 * members["n"]
     if members["high"] < SHARE:
         verdict = "passes"
     elif members["loss"] >= SHARE and members["low"] > 0:
@@ -48,7 +52,8 @@ def second_look(rows: list[Row]) -> dict[str, Any]:
     found = sum(passes(rows, key, "sun_at_rest", flux, "members")) / members["n"]
     return {
         "C1": [verdict if able else f"no verdict (read alone: {verdict})", members],
-        "C2": [able, same],
+        "C2": [same["loss"] >= SHARE, same],
+        "bodies that share a best member": shared,
         "C3": [0.45 <= found <= 0.71, found],
     }
 
