@@ -38,7 +38,7 @@ groups are judged apart. Each of the 36 is also cut to its last 3.5 and 4.5 year
 |---|---|---|
 | P3a | Over 6 years: a name is given and right in at least 95 percent of the trials at 300 days | fewer |
 | P3b | Under 5 years: at least 50 percent, and of the names at most 5 percent are wrong | fewer, or more wrong |
-| P7 | Span is the cause: cut to 3.5 years, the share of right names at 300 days falls by at least 15 percentage points in the median of the 36 | a smaller fall |
+| P7 (void, see the second amendment) | Span is the cause: cut to 3.5 years, the share of right names at 300 days falls by at least 15 percentage points in the median of the 36 | a smaller fall |
 
 The control is a repeat of the 20 pulsars read before, on the machine of the run: the count of names and of right names differs from [the reference](period-sets-reference.json) by at most one trial in 200 for each pulsar. If it does not, the fresh set is not scanned.
 
@@ -50,6 +50,21 @@ process, so one seed gave two noise draws. The columns now have an order of thei
 
 The repair showed that 1,000 simulated signals fix the drop poorly: for J1745+1017 another draw moved it from 7.6 to 9.2, and the names at 300 days from 175 to 124 of 200. The drop now comes from 10,000. The reference was made again with both changes, on the 20 pulsars read before. Every
 prediction and the tolerance of the control stand as written, and the fresh set is still unscanned.
+
+## Second amendment, before any output of the fresh set was read
+
+Recorded while version 3 of the run was under way. Everything here comes from the 20 pulsars read before.
+
+- **How well 10,000 signals fix the drop.** Between two seeds the drop still moves by up to 0.6, and the names at 300 days by up to 25 of 200 (J0605+3757, 71 and 96). The trials of the second seed have other phases, so that figure holds their scatter too.
+- **P7 is void as a test of the span.** Fifteen of the 20 pulsars share a gap of 477 to 511 days that begins near MJD 57975, and the last 3.5 years of each of the seven long records contain it. With the gap, 0 to 39 of 200 trials at 300 days get the right name; in the first 3.5 years of the same
+  pulsars, whose longest gap is 89 to 200 days, 69 to 200 do, in the median 185. The two short pulsars that confuse periods most without noise, J0509+0856 and J0406+3039, hold the same gap. P7 would pass and say nothing of the span. Its number is reported without a verdict.
+
+Two predictions take its place. They need the first 3.5 years of each long pulsar, which version 3 does not measure, and a fourth run that repeats version 3 and adds them.
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| P8 | The gap: among the long fresh pulsars whose last 3.5 years hold a gap over 400 days and whose first hold none over 250, the first 3.5 years give more right names at 300 days, by at least 30 percentage points in the median | a smaller difference, or fewer than five such pulsars (then not decided) |
+| P9 | The span without the gap: in those first 3.5 years the share of right names at 300 days lies less than 25 percentage points under that of the whole record, in the median | a larger fall: the span then matters by itself |
 
 ## Predictions
 

@@ -12,3 +12,12 @@
 | Limit | 8 hours |
 | Route | `kaggle kernels push` and not `scripts/kaggle_run.py`, whose kernel has no Python 3.14 with PINT; the outputs are kept with their sha256 |
 | Output | read.json, fresh.json, one file per pulsar as it ends, versions.txt and the log |
+
+## Runs
+
+| Run | Commit of the code | Outcome |
+|---|---|---|
+| version 1 | 36cc222cd | replaced: error in the cuts; output unread |
+| version 2 | 3b770882c | stopped at the control, no fresh pulsar scanned |
+| version 3 | 402b53cc9 | the predictions P1 to P6 |
+| kernel `nanograv-period-gaps` | the commit in [run.py](run.py) | repeats version 3 and adds the first 3.5 years of each long pulsar, for P8 and P9 |

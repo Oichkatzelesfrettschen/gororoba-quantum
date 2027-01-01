@@ -35,7 +35,7 @@ DRAWS = 10_000
 BLOCK = 1000
 LEVEL = 95.0
 PERIOD = 300.0
-CUTS = (3.5, 4.5)  # years kept of a pulsar with at least CUT_FROM
+CUTS = {"3.5": (3.5, False), "4.5": (4.5, False), "first 3.5": (3.5, True)}  # years kept, at the end or the start
 CUT_FROM = 6.0
 LOADED = ("J0931-1902", "J1453+1902", "J2033+1734")
 
@@ -75,9 +75,10 @@ def independent(columns: np.ndarray, sigma: np.ndarray) -> np.ndarray:
     return np.sort(live[order[: np.count_nonzero(np.abs(np.diag(r)) > 1e-9)]])
 
 
-def cut(data: timing.Arrivals, years: float) -> timing.Arrivals:
-    """The last YEARS of the arrivals, with the model columns that they still determine."""
-    keep = data.days >= data.days.max() - years * timing.YEAR
+def cut(data: timing.Arrivals, years: float, first: bool = False) -> timing.Arrivals:
+    """The last YEARS of the arrivals, or the first, with the model columns that they still determine."""
+    length = years * timing.YEAR
+    keep = data.days <= data.days.min() + length if first else data.days >= data.days.max() - length
     design, sigma = data.design[keep], data.sigma[keep]
     held = independent(design, sigma)
     live = np.abs(data.basis[keep]).max(axis=0) > 0
@@ -106,7 +107,7 @@ def pulsar(item: tuple[int, int, int, str, str, str]) -> dict[str, Any]:
         **measure(data, rng, trials),
     }
     if out["span_years"] >= CUT_FROM:
-        out["cuts"] = {str(years): measure(cut(data, years), rng, trials) for years in CUTS}
+        out["cuts"] = {name: measure(cut(data, *part), rng, trials) for name, part in CUTS.items()}
     (Path(folder) / f"{out['pulsar']}.json").write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
     return out
 
@@ -132,6 +133,7 @@ def measure(data: timing.Arrivals, rng: np.random.Generator, trials: int) -> dic
     out: dict[str, Any] = {
         "arrivals": len(data.days),
         "span_years": float(np.ptp(data.days)) / timing.YEAR,
+        "longest_gap_days": float(np.diff(np.unique(data.days)).max()),
         "drop": drop,
         "refused": int((~scan.usable).sum()),
     }

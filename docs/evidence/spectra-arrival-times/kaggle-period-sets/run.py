@@ -7,7 +7,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-COMMIT = "402b53cc9c44f40c4c70786daf2fa705a25c922a"
+COMMIT = "PENDING"
 REPOSITORY = "https://github.com/Oichkatzelesfrettschen/gororoba-quantum.git"
 RELEASE = "NANOGrav15yr_PulsarTiming_v2.1.0"
 URL = f"https://zenodo.org/records/16051178/files/{RELEASE}.tar.gz?download=1"

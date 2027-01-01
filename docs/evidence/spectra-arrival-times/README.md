@@ -120,3 +120,6 @@ RELEASE is the folder `NANOGrav15yr_PulsarTiming_v2.1.0` (Zenodo 16051178); the 
 ```
 
 The scripts give the replication records. The first records need commit `08bffa0fe`, and `controls.json` needs `380b033d7`.
+
+Before commit `e7c6fb7df` the simulated noise followed the hash seed of the process, since PINT orders the epoch-noise columns by it. The thresholds and false-alarm shares of the records therefore repeat only within their simulation error: for the first ten pulsars a replay with a fixed order moves the
+thresholds by up to 2.2 and leaves every planted statistic and period as it was. `one-day-out.json` was not replayed.
