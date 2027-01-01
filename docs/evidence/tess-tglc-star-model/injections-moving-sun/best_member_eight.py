@@ -31,6 +31,7 @@ SEED_CHIP3 = 45631
 SEEDS = {"73-1-4": SEED_CHIP4, "73-1-3": SEED_CHIP3}
 FLUX = 1.0
 MARGIN = 160
+BATCH = 128
 Array = np.ndarray
 TURNS = [
     np.array(turn, dtype=np.int64)
@@ -73,6 +74,18 @@ class Images(bm.Images):
             got = xs._ccd().empirical_null(self.gpu, Turned(shifts, turn), window, self.kappa, self.cover)
             self.scales.append(tuple(t.as_tensor(x, dtype=self.mean.dtype, device=self.mean.device) for x in got))
 
+    def forced_many(self, shifts: list[Array]) -> Any:
+        """forced of each of SHIFTS in turn, from partial sums that the tracks share; float32 sums in another order."""
+        t, pool = self.torch, self.torch.nn.functional.max_pool2d
+        for stacks in self.gpu.stacks(shifts, budget_bytes=2e9, batch=32):
+            acc = stacks.sum(1)
+            z = (acc[:, 0] / (np.sqrt(self.kappa) * t.sqrt(t.clamp(acc[:, 2], min=1e-30))) - self.mean) / self.scale
+            z = t.where((acc[:, 3] >= self.cover) & (acc[:, 2] > 0) & t.isfinite(z), z, -t.inf)
+            best = pool(z[:, None], 3, stride=1, padding=1)[:, 0]
+            out = t.full_like(best, -t.inf)
+            out[:, 1:-1, 1:-1] = best[:, 1:-1, 1:-1]
+            yield from out
+
     def turn_to(self, k: int) -> None:
         self.mean, self.scale = self.scales[k]
 
@@ -91,6 +104,13 @@ def shared_bins(t: Any, device: Any, tracks: Array, best: Array, reach: int = bm
         boxes = t.nn.functional.avg_pool2d(hits.view(-1, 1, side, side), width, stride=1, padding=bm.NEAR_PX)
         most = t.maximum(most, t.round(boxes * width**2).amax(0)[0])
     return most
+
+
+def windows(t: Any, padded: Any, corners: Array, side: int) -> Any:
+    """The squares of SIDE pixels of a map whose first pixels (x, y) are CORNERS, as (corners, side, side)."""
+    step = t.arange(side, device=padded.device)
+    x, y = (t.as_tensor(corners[:, i], device=padded.device)[:, None] + step for i in (0, 1))
+    return padded[y[:, :, None], x[:, None, :]]
 
 
 def read(images: Images, data: dict[str, Any], members: list[int], at: tuple[int, int] = (0, 0)) -> dict[str, Any]:
@@ -114,21 +134,21 @@ def read(images: Images, data: dict[str, Any], members: list[int], at: tuple[int
         grid, count = t.full((side, side), -t.inf, **like), t.zeros((side, side), dtype=t.int32, device=like["device"])
         tracks = np.empty((len(members), len(times), 2), dtype=np.int64)
         moved = middle + (centers - middle) @ turn
-        for shift, group in zip(shifts, groups, strict=True):
-            turned = np.asarray(shift, dtype=np.int64) @ turn
-            z = images.forced(turned)
+        turns = [np.asarray(shift, dtype=np.int64) @ turn for shift in shifts]
+        for turned, group, z in zip(turns, groups, images.forced_many(turns), strict=True):
             padded = t.nn.functional.pad(z, (room, room, room, room), value=-t.inf)
-            for m in group:
-                cx, cy = moved[m]
-                tracks[m] = moved[m] + turned
-                out = not (0 <= cx < nx and 0 <= cy < ny)
-                if (k == 0 and out) or not (-MARGIN <= cx < nx + MARGIN and -MARGIN <= cy < ny + MARGIN):
+            tracks[group] = moved[group][:, None] + turned
+            x, y = moved[group].T
+            edge = 0 if k == 0 else MARGIN
+            here = np.asarray(group)[(x >= -edge) & (x < nx + edge) & (y >= -edge) & (y < ny + edge)]
+            for some in np.array_split(here, range(BATCH, len(here), BATCH)):
+                if len(some) == 0:
                     continue
-                part = padded[cy + MARGIN : cy + MARGIN + side, cx + MARGIN : cx + MARGIN + side]
-                grid = t.maximum(grid, part)
-                count = count + t.isfinite(part)
+                part = windows(t, padded, moved[some] + MARGIN, side)
+                grid = t.maximum(grid, part.amax(0))
+                count = count + t.isfinite(part).sum(0)
                 if k == 0:
-                    own[m] = float(part[reach + at[1], reach + at[0]])
+                    own[some] = part[:, reach + at[1], reach + at[0]].cpu().numpy()
         if k == 0:
             if not np.isfinite(own).any():
                 images.turn_to(0)

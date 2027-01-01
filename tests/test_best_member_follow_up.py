@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -72,3 +73,45 @@ def test_the_cut_is_the_largest_that_one_percent_pass() -> None:
     p = np.concatenate([np.full(10, 0.004), np.full(5, 0.0071), np.full(985, 0.5)])
     if (noise_rank.cut(p), noise_rank.cut(p[10:])) != (0.007, 0.01):
         raise AssertionError((noise_rank.cut(p), noise_rank.cut(p[10:])))
+
+
+class Maps:
+    """Score maps that depend on the shape alone, in place of an image cube."""
+
+    def __init__(self, torch: Any, shape: tuple[int, int]) -> None:
+        self.torch, self.shape = torch, shape
+        self.mean = torch.zeros(shape)
+
+    def turn_to(self, k: int) -> None:
+        pass
+
+    def forced_many(self, shifts: list[np.ndarray]) -> Any:
+        return map(self.forced, shifts)
+
+    def forced(self, shift: np.ndarray) -> Any:
+        y, x = np.mgrid[: self.shape[0], : self.shape[1]]
+        a, b = shift[-1] - shift[0]
+        z = np.sin(0.37 * x + a) * np.cos(0.23 * y - b) + 0.001 * ((x * 7919 + y * 104729) % 997)
+        z[:5] = -np.inf
+        return self.torch.as_tensor(z.astype(np.float32))
+
+
+def test_the_rank_in_batches_equals_the_rank_member_by_member() -> None:
+    torch = pytest.importorskip("torch")
+    times = np.linspace(0.0, 20.0, 25)
+    step = np.array([[1.0, 0.5], [1.1, 0.4], [0.9, 0.7]])
+    start = np.array([[x, y] for x in range(-4, 180, 9) for y in (20, 41, 90)], dtype=float)
+    pixels = (start[:, None] + np.resize(step, (len(start), 2))[:, None] * times[:, None]).astype(np.float32)
+    data, members = {"times": times, "pixels": pixels}, list(range(len(pixels)))
+    images: Any = Maps(torch, (150, 190))
+    for at in ((0, 0), (17, -30)):
+        want = bm.read(images, data, members, at)
+        eight.BATCH = 7
+        got = eight.read(images, data, members, at)
+        eight.BATCH = 128
+        if got != eight.read(images, data, members, at) or want["places"] < bm.LEAST_PLACES:
+            raise AssertionError((want, got))
+        if [got[k] for k in ("score", "p_one", "scored", "best")] != [
+            want[k] for k in ("score", "p", "scored", "best")
+        ]:
+            raise AssertionError((want, got))
