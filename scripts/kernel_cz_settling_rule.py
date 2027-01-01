@@ -306,6 +306,14 @@ def verdicts(found: dict[str, Any]) -> dict[str, str]:
     return {"phase": held or phase_of(found), "gate": held or gate_of(found)}
 
 
+def written(found: dict[str, Any]) -> dict[str, Any]:
+    """A site as the record holds it; the last digits of a turn differ between processors."""
+    out = before.rounded({**found, "verdicts": verdicts(found)})
+    for s in out["neighbor_in"].values():
+        s["plain"] = {rest: [round(v, 4) for v in turn] for rest, turn in s["plain"].items()}
+    return out
+
+
 def analyze(run: Path) -> dict[str, Any]:
     data = (run / "collect.json").read_bytes()
     head, *groups = json.loads(data)
@@ -327,7 +335,7 @@ def analyze(run: Path) -> dict[str, Any]:
         "run": run.name,
         "collect_sha256": hashlib.sha256(data).hexdigest(),
         "verdicts": {str(s["center"]): verdicts(s)[SUBJECTS[s["center"]]] for s in sites if s["center"] in SUBJECTS},
-        "sites": [before.rounded({**s, "verdicts": verdicts(s)}) for s in sites],
+        "sites": [written(s) for s in sites],
     }
 
 

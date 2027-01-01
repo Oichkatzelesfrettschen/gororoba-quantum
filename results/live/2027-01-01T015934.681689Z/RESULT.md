@@ -72,6 +72,6 @@ Predictions 1 to 3 concern 151, whose verdict is withheld. They support the pict
 
 ## Checks and limits
 
-- The run was planned and checked on the committed case, 9913a328e, and the check passes on the submitted record. The rule and [passes.py](../../../docs/evidence/kingston-cz-settling/passes.py) recompute their files with `--check`.
+- The run was planned and checked on the committed case, 9913a328e, and the check passes on the submitted record. The rule and [passes.py](../../../docs/evidence/kingston-cz-settling/passes.py) recompute their files with `--check`. After the run only the rounding of one table in the file of the rule changed, so that every processor writes the same bytes.
 - The planted angle came back within 0.042 rad at all four centers; the share of right readings moved by at most 0.011 between passes; no watched quantity moved by more than 0.18 rad between pairs of passes, against 0.4.
 - One job, one calibration, two couplers with an effect. The sums run over seven cz and do not part one from another. Two outside readers recomputed the tables from the counts with code of their own and found no number off by more than 0.01; the [record](../../../docs/archive/reviews/kingston-cz-settling-case/README.md) lists what they changed.
