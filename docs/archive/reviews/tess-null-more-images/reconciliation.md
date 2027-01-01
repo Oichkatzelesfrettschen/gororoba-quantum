@@ -9,6 +9,7 @@ Pull request 1680, tier T3 by the number of changed lines. The brief of the seco
 | 2 | andorra, qwen4-35b | a4b1be255 | fix first |
 | 2 | vibe, zai-glm-5-3 | a4b1be255 | fix first |
 | - | the Advisor | 673d3f16e | fix the points below first |
+| 3 | hosted Codex | e775f65f0 | one finding |
 
 The report of vibe was read from its session journal, since its run left no report file.
 
@@ -54,3 +55,9 @@ The report of vibe was read from its session journal, since its run left no repo
 | 4 | the rates by area come from rows that are not kept | Fixed: the page says so |
 | 5 | rows missing from this record, and a wrong model name | Fixed |
 | 6 | the lanes ran two commits back | Fixed: run again on the head that is merged |
+
+## The hosted round
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | the bootstrap of the coverage stage runs 36,000 independent estimates one after another | Fixed: matrix products by blocks, mapped through parallel.py; 6 s for 36 s |
