@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import run_gates
 
 ROOT = Path(__file__).resolve().parents[2]
 # Each stand-in writes one line per call to $LOG. The interpreter of the pin directory is a link that resolves
@@ -96,3 +97,15 @@ def test_a_failed_install_is_tried_again(environment: dict[str, str]) -> None:
     same(start({**environment, "INSTALL_STATUS": "3"}).wait(timeout=60), 3)
     same(start(environment).wait(timeout=60), 0)
     same(lines(environment), ["install begins", "install ends", "install begins", "install ends", "setup"])
+
+
+@pytest.mark.parametrize("image", [True, False])
+def test_the_gate_runner_sets_up_before_an_image_gate(image: bool, tmp_path: Path) -> None:
+    (tmp_path / "ci").mkdir()
+    (tmp_path / "ci" / "runner_image_setup.sh").write_text('echo setup >>"$LOG"\n', encoding="utf-8")
+    (tmp_path / "ci" / "runner_image.sh").write_text('echo gate >>"$LOG"\n', encoding="utf-8")
+    command = "sh ci/runner_image.sh" if image else 'echo gate >>"$LOG"'
+    gates = [{"name": name, "cwd": ".", "cmd": command, "seconds": 1.0} for name in ("a", "b")]
+    environment = {**os.environ, "LOG": str(tmp_path / "log")}
+    same([status for _, status, _, _ in run_gates.run_all(gates, environment, tmp_path)], [0, 0])
+    same(lines(environment), ["setup"] * image + ["gate", "gate"])
