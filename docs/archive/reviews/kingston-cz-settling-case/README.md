@@ -109,3 +109,10 @@ Advisor, on 8b0283a68:
 | The dip at 109 repeats in each pass | stated |
 | A steady error of one circuit would not show between passes | stated |
 | The run is missing in the registers of retained jobs | entered by `scripts/retain_run.sh` |
+
+Codex, hosted, on d8609826a:
+
+| Finding | Disposition |
+|---|---|
+| A center whose mean has no length is void, but writing the record fails on it and loses the other centers | confirmed; came in with the rounding after the run. The record keeps such a state as null, and a test writes one |
+| The six batches of curves for the count of fronts run one after another | confirmed; drawn in order, then counted over the process pool, with the same numbers |

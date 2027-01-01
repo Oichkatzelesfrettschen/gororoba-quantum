@@ -191,7 +191,11 @@ def test_the_passes_run_there_twice_back_and_there_again() -> None:
 
 def test_a_dead_center_voids_the_site() -> None:
     laws = {c.name: np.full(len(rule.INDEX), 16.0) for c in family.design()}
-    require(set(rule.verdicts(rule.site(laws, rule.LAYOUT)).values()) == {"void"}, "a mean of no length")
+    found = rule.site(laws, rule.LAYOUT)
+    require(set(rule.verdicts(found).values()) == {"void"}, "a mean of no length")
+    record = json.loads(json.dumps(rule.written(found)))
+    require(record["neighbor_in"] == {"0": None, "1": None}, "the record keeps the states that were not read")
+    require(set(record["verdicts"].values()) == {"void"}, str(record["verdicts"]))
 
 
 def test_the_check_refuses_another_order_or_length(monkeypatch: pytest.MonkeyPatch) -> None:

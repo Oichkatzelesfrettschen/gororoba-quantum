@@ -309,7 +309,7 @@ def verdicts(found: dict[str, Any]) -> dict[str, str]:
 def written(found: dict[str, Any]) -> dict[str, Any]:
     """A site as the record holds it; the last digits of a turn differ between processors."""
     out = before.rounded({**found, "verdicts": verdicts(found)})
-    for s in out["neighbor_in"].values():
+    for s in filter(None, out["neighbor_in"].values()):
         s["plain"] = {rest: [round(v, 4) for v in turn] for rest, turn in s["plain"].items()}
     return out
 
@@ -630,16 +630,19 @@ def expected(fault: Fault) -> dict[str, Any]:
     return {bit: before.rounded({k: s[k] for k in keep}) if s else None for bit, s in found["neighbor_in"].items()}
 
 
+def named_fronts(curves: list[list[float]]) -> list[int | None]:
+    return [front_of(dict(zip(family.STARTS, curve, strict=True))) for curve in curves]
+
+
 def fronts(draws: np.random.Generator) -> dict[str, dict[str, float]]:
     """For a real first change of each size in D, the share of curves that name each front, or none.
 
     The errors are steady and drawn for each start alone; a drift over the job is in CASES."""
+    rise = np.array((0, 1, 1, 0.9, 0.6, 0, 0))
+    rest = np.array((-0.1, -0.1, -0.1, -0.1, -0.1, -0.05, 0))
+    batches = [(rest - c * rise + draws.normal(0, ERROR, (CURVES, len(family.STARTS)))).tolist() for c in CHANGES]
     shares = {}
-    for change in CHANGES:
-        rise = (0, 1, 1, 0.9, 0.6, 0, 0)
-        rest = (-0.1, -0.1, -0.1, -0.1, -0.1, -0.05, 0)
-        curves = np.array(rest) - change * np.array(rise) + draws.normal(0, ERROR, (CURVES, len(family.STARTS)))
-        named = [front_of(dict(zip(family.STARTS, curve, strict=True))) for curve in curves.tolist()]
+    for change, named in zip(CHANGES, parallel.ordered_map(named_fronts, batches, min_items=1), strict=True):
         shares[str(change)] = {
             str(a): round(named.count(a) / CURVES, 4) for a in (None, *family.STARTS[1:]) if a in named
         }
