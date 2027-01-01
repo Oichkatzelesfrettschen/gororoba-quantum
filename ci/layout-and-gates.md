@@ -34,7 +34,7 @@ on main. The jobs call
 per native library, `GOROROBA_PINS_REQUIRED=1`):
 - `lint` installs the Ruff pin of ci/requirements-ci.txt and runs `ruff check`
   and `ruff format --check` over ci/, tests/, gororoba_quantum/, scripts/ and
-  kaggle_kernel/;
+  kaggle_kernel/, and the syntax and name rules (`E9,F`) over every Python file;
 - `types` runs mypy over the same directories from gororoba_quantum/, over the
   mypy cache that the last push to main saved, and on a pull request or a dispatched run `ci/seed_provenance.py --shrink`, the
   comparison of the seed baseline with main's, which a run of main itself cannot fail;
@@ -119,7 +119,8 @@ acquisitions; their research-state role is regression rather than replay.
   pyproject.toml, with the Python 3.13 target the shared modules keep for the
   Quantum Inspire interpreter);
 - `ruff check` (lint: pycodestyle, pyflakes, import order, bugbear,
-  pyupgrade, and S101, so checks raise explicitly instead of asserting);
+  pyupgrade, pylint's errors, NPY002, which bans NumPy's global generator, and
+  S101, so checks raise explicitly instead of asserting);
 - `mypy` (static type checking against the configuration in pyproject.toml):
   on the touched files, and over gororoba_quantum/, scripts/, ci/, tests/ and
   kaggle_kernel/ (from gororoba_quantum/: `mypy . ../scripts ../ci ../tests
@@ -181,7 +182,8 @@ The `lint` and `types` jobs of pr.yml (`sh ci/pr_checks.sh lint|types`) cover
 gororoba_quantum/, scripts/, ci/, tests/ and kaggle_kernel/ whole, so a module
 there is linted and type-checked without a list edit; a checked file elsewhere
 in the tree, such as an evidence replay under results/ or docs/, is named in
-that lane's command. They run ruff and mypy through
+that lane's command. Any other Python file passes ruff's syntax and name rules without a list edit, and a finished
+script that fails them and keeps its bytes takes an entry in `per-file-ignores` of pyproject.toml. They run ruff and mypy through
 `ci/pinned_tool.py TOOL ARGS`, which uses the installed tool when it reports
 the ci/requirements-ci.txt pin and otherwise runs the pinned release through
 uv: ruff through `uv tool run`, mypy layered over `"$PYTHON"`'s

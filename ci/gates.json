@@ -4498,6 +4498,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_cz_settling_rule.py results/live/2027-01-01T015934.681689Z --check results/live/2027-01-01T015934.681689Z/cz_settling.json",
+      "name": "core-kernel-cz-settling-result",
+      "seconds": 10.0,
+      "replays": [
+        "results/live/2027-01-01T015934.681689Z/cz_settling.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-cz-settling/passes.py --check docs/evidence/kingston-cz-settling/passes.json",
+      "name": "core-kingston-cz-settling-passes",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/kingston-cz-settling/passes.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,
@@ -10159,6 +10179,26 @@
       "seconds": 5,
       "replays": [
         "docs/evidence/tess-tglc-star-model/ztf-second-stage/sky.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_ps1_warps.py report --check",
+      "name": "core-tess-ab309-ps1-warps",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-ps1-warps/report.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_hsc_frames.py report --check",
+      "name": "core-tess-ab309-hsc-frames",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-hsc-frames/report.txt"
       ]
     },
     {

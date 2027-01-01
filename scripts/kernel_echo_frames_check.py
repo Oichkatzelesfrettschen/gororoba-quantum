@@ -26,6 +26,7 @@ import kernel_echo_frames_rule as rule  # noqa: E402
 import kernel_cz_growth  # noqa: E402
 import kernel_cz_phase  # noqa: E402
 import kernel_cz_rest  # noqa: E402
+import kernel_cz_settling  # noqa: E402
 import kernel_echo_frames  # noqa: E402
 import kernel_label_shifts  # noqa: E402
 import kernel_phase_correction  # noqa: E402
@@ -45,6 +46,7 @@ FAMILIES: dict[str, Any] = {
         kernel_cz_phase,
         kernel_cz_growth,
         kernel_cz_rest,
+        kernel_cz_settling,
     )
 }
 

@@ -1,0 +1,40 @@
+early: 36 of 57 exposures used, 16 nights; 160 control cells, median 3.22, largest 5.079
+  r 22.27: 78 of 80 planted bodies above, median S 15.70
+  r 22.8: 78 of 80 planted bodies above, median S 9.75
+  r 23.3: 63 of 80 planted bodies above, median S 6.25
+late: 16 of 20 exposures used, 4 nights; 144 control cells, median 2.20, largest 4.974
+  r 22.27: 59 of 80 planted bodies above, median S 6.69
+  r 22.8: 27 of 80 planted bodies above, median S 4.27
+  r 23.3: 5 of 80 planted bodies above, median S 3.00
+ZTF orbit, early, all: S 9.953, r 22.85, orbit 2915
+ZTF orbit, early, g: S 3.298, r 23.22, orbit 2915
+ZTF orbit, early, r: S 6.442, r 22.83, orbit 2915
+ZTF orbit, early, i: S 7.019, r 22.70, orbit 2915
+ZTF orbit, early, first half: S 8.512, r 22.89, orbit 2915
+ZTF orbit, early, second half: S 5.201, r 22.72, orbit 2915
+ZTF orbit, late, all: S 4.955, r 22.68, orbit 3210
+ZTF orbit, late, g: S -inf, r -, orbit 3210
+ZTF orbit, late, r: S -inf, r -, orbit 3210
+ZTF orbit, late, i: S 4.955, r 22.68, orbit 3210
+ZTF orbit, late, first half: S 4.852, r 22.58, orbit 3210
+ZTF orbit, late, second half: S 1.385, r 23.20, orbit 3210
+catalogued orbit, early, all: S 0.047, r 28.78, orbit 0
+catalogued orbit, early, g: S -0.040, r -, orbit 0
+catalogued orbit, early, r: S 0.534, r 25.63, orbit 0
+catalogued orbit, early, i: S -0.426, r -, orbit 0
+catalogued orbit, early, first half: S 0.328, r 26.51, orbit 0
+catalogued orbit, early, second half: S -0.460, r -, orbit 0
+catalogued orbit, late, all: S 0.803, r 24.67, orbit 0
+catalogued orbit, late, g: S -inf, r -, orbit 0
+catalogued orbit, late, r: S -inf, r -, orbit 0
+catalogued orbit, late, i: S 0.803, r 24.67, orbit 0
+catalogued orbit, late, first half: S 0.561, r 24.94, orbit 0
+catalogued orbit, late, second half: S 0.674, r 23.98, orbit 0
+one night left out: home cell above every control cell 16 of 16 times; closest without 55895, 7.341 against 4.844
+picked orbit: first eight nights S 8.438, last eight 5.337
+  single nights: 10 of 16 above zero, largest 7.17; 19 of 36 used exposures reach the orbit
+  one flux for 10 nights: chi-square 12.8; night 55895 reads 7.170, 5.24 at the mean flux
+mixed offsets by night: 160 cells, largest 4.561
+  stack: width 1.476 arcsec, center -0.131 east, 0.027 north
+  star: width 1.257 arcsec, center -0.000 east, -0.000 north
+stars in 34 early exposures: the filter keeps 0.720 of the flux within 3 arcsec, 0.36 mag

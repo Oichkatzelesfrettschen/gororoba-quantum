@@ -1,0 +1,26 @@
+{
+ "caller": "qiskit",
+ "circuits_execution_time_ns": 20356686592,
+ "qiskit_version": "qiskit_ibm_runtime-0.51.0,qiskit-2.6.2*,qiskit_aer-0.18.2*",
+ "timestamps": {
+  "created": "2027-01-01T02:01:09.215717Z",
+  "finished": "2027-01-01T02:05:50.331108Z",
+  "running": "2027-01-01T02:01:16.048923Z"
+ },
+ "usage": {
+  "details": [
+   {
+    "metric": {
+     "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+     "value": 24
+    },
+    "unit": "resource_units",
+    "value": 0.391886
+   }
+  ],
+  "qpu_charge_time_seconds": 24,
+  "status": "complete",
+  "unit": "resource_units",
+  "value": 0.391886
+ }
+}
