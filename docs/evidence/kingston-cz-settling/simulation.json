@@ -74,8 +74,9 @@
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "front by 2, settled by 120": 0.925,
-     "front by 2, settled by 40": 0.075
+     "front by 2, settled by 120": 0.63,
+     "front by 2, settled by 120 or not": 0.005,
+     "front by 2, settled by 40 or 120": 0.365
     }
    },
    "gate": {
@@ -157,10 +158,14 @@
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "front by 2, settled by 120": 0.4,
-     "front by 2, settled by 40": 0.015,
-     "front by 4, settled by 120": 0.57,
-     "front by 4, settled by 40": 0.015
+     "front by 2 or 4, settled by 120": 0.405,
+     "front by 2 or 4, settled by 40 or 120": 0.165,
+     "front by 2 or 8, settled by 120": 0.01,
+     "front by 2, settled by 120": 0.075,
+     "front by 2, settled by 40 or 120": 0.025,
+     "front by 4 or 8, settled by 120": 0.005,
+     "front by 4, settled by 120": 0.24,
+     "front by 4, settled by 40 or 120": 0.075
     }
    },
    "gate": {
@@ -242,8 +247,13 @@
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "front by 4, settled by 120": 0.505,
-     "front by 8, settled by 120": 0.495
+     "front by 2 or 8, settled by 120": 0.015,
+     "front by 4 or 16, settled by 120": 0.015,
+     "front by 4 or 8, settled by 120": 0.57,
+     "front by 4 or 8, settled by 40 or 120": 0.02,
+     "front by 4, settled by 120": 0.13,
+     "front by 4, settled by 40 or 120": 0.005,
+     "front by 8, settled by 120": 0.245
     }
    },
    "gate": {
@@ -405,10 +415,98 @@
     "t80 less waits": 30.804
    },
    "phase": {
+    "right": 0.995,
+    "verdicts": {
+     "no front, settled by 120": 0.685,
+     "no front, settled by 120 or not": 0.005,
+     "no front, settled by 40": 0.005,
+     "no front, settled by 40 or 120": 0.305
+    }
+   },
+   "gate": {
     "right": 1.0,
     "verdicts": {
-     "no front, settled by 120": 0.925,
-     "no front, settled by 40": 0.075
+     "phase moves": 1.0
+    }
+   }
+  },
+  "a front with the neighbor in 0 alone, the other state the other way": {
+   "expected": {
+    "0": {
+     "phase": {
+      "0": -0.0597,
+      "2": -0.3708,
+      "4": -0.3356,
+      "8": -0.2749,
+      "16": -0.1844,
+      "40": -0.0557,
+      "120": -0.0012
+     },
+     "pair_adds": 0.2154,
+     "misfit": 0.0003,
+     "gate": {
+      "8": 0.0706,
+      "17": 0.1227,
+      "34": 0.1751,
+      "70": 0.2078,
+      "310": 0.2143
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0659,
+      "flip8 310": -0.0555,
+      "early 310": -0.0156
+     }
+    },
+    "1": {
+     "phase": {
+      "0": -0.5523,
+      "2": -0.3731,
+      "4": -0.3378,
+      "8": -0.2767,
+      "16": -0.1859,
+      "40": -0.0568,
+      "120": -0.0022
+     },
+     "pair_adds": -0.2765,
+     "misfit": -0.001,
+     "gate": {
+      "8": 0.0706,
+      "17": 0.1227,
+      "34": 0.1751,
+      "70": 0.2078,
+      "310": 0.2143
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0261,
+      "flip8 310": -0.0268,
+      "early 310": 0.0419
+     }
+    }
+   },
+   "scatter": {
+    "D(0)": 0.034,
+    "D(2)": 0.038,
+    "G(310)": 0.035,
+    "misfit": 0.05,
+    "S(2) - S(0)": 0.043,
+    "D(0) moved": 0.068,
+    "G(310) moved": 0.061,
+    "along z": 0.016,
+    "t80 as read": 6.844,
+    "t80 less waits": 2.118
+   },
+   "phase": {
+    "right": 0.895,
+    "verdicts": {
+     "front by 2 in one state, settled by 16": 0.025,
+     "front by 2 in one state, settled by 16 or 40": 0.855,
+     "front by 2 in one state, settled by 40": 0.105,
+     "front by 2 in one state, settled by 8 or 16": 0.005,
+     "front by 2 in one state, settled by 8 or 16 or 40": 0.01
     }
    },
    "gate": {
@@ -476,16 +574,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.034,
-    "D(2)": 0.034,
-    "G(310)": 0.03,
-    "misfit": 0.048,
-    "S(2) - S(0)": 0.047,
+    "D(0)": 0.033,
+    "D(2)": 0.035,
+    "G(310)": 0.032,
+    "misfit": 0.047,
+    "S(2) - S(0)": 0.044,
     "D(0) moved": 0.064,
-    "G(310) moved": 0.059,
+    "G(310) moved": 0.061,
     "along z": 0.016,
-    "t80 as read": 116.254,
-    "t80 less waits": 73.982
+    "t80 as read": 116.41,
+    "t80 less waits": 79.033
    },
    "phase": {
     "right": 1.0,
@@ -558,16 +656,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.032,
-    "D(2)": 0.032,
-    "G(310)": 0.029,
-    "misfit": 0.043,
+    "D(0)": 0.033,
+    "D(2)": 0.035,
+    "G(310)": 0.031,
+    "misfit": 0.045,
     "S(2) - S(0)": 0.048,
-    "D(0) moved": 0.056,
-    "G(310) moved": 0.06,
-    "along z": 0.017,
-    "t80 as read": 120.256,
-    "t80 less waits": 68.318
+    "D(0) moved": 0.062,
+    "G(310) moved": 0.064,
+    "along z": 0.016,
+    "t80 as read": 113.706,
+    "t80 less waits": 64.149
    },
    "phase": {
     "right": 1.0,
@@ -640,16 +738,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.03,
-    "D(2)": 0.03,
-    "G(310)": 0.029,
-    "misfit": 0.043,
-    "S(2) - S(0)": 0.045,
-    "D(0) moved": 0.066,
-    "G(310) moved": 0.063,
-    "along z": 0.017,
-    "t80 as read": 104.78,
-    "t80 less waits": 65.014
+    "D(0)": 0.034,
+    "D(2)": 0.033,
+    "G(310)": 0.032,
+    "misfit": 0.046,
+    "S(2) - S(0)": 0.05,
+    "D(0) moved": 0.062,
+    "G(310) moved": 0.06,
+    "along z": 0.016,
+    "t80 as read": 112.04,
+    "t80 less waits": 70.712
    },
    "phase": {
     "right": 1.0,
@@ -723,15 +821,15 @@
    },
    "scatter": {
     "D(0)": 0.034,
-    "D(2)": 0.036,
-    "G(310)": 0.036,
-    "misfit": 0.051,
-    "S(2) - S(0)": 0.053,
-    "D(0) moved": 0.075,
-    "G(310) moved": 0.072,
+    "D(2)": 0.037,
+    "G(310)": 0.032,
+    "misfit": 0.047,
+    "S(2) - S(0)": 0.049,
+    "D(0) moved": 0.073,
+    "G(310) moved": 0.069,
     "along z": 0.016,
-    "t80 as read": 2.038,
-    "t80 less waits": 1.992
+    "t80 as read": 2.062,
+    "t80 less waits": 2.014
    },
    "phase": {
     "right": 1.0,
@@ -742,8 +840,8 @@
    "gate": {
     "right": 1.0,
     "verdicts": {
-     "back by 8": 0.995,
-     "back by 8 or 17": 0.005
+     "back by 8": 0.985,
+     "back by 8 or 17": 0.015
     }
    }
   },
@@ -805,16 +903,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.034,
-    "D(2)": 0.035,
-    "G(310)": 0.034,
-    "misfit": 0.047,
-    "S(2) - S(0)": 0.049,
-    "D(0) moved": 0.075,
-    "G(310) moved": 0.074,
-    "along z": 0.017,
-    "t80 as read": 2.158,
-    "t80 less waits": 2.261
+    "D(0)": 0.033,
+    "D(2)": 0.034,
+    "G(310)": 0.032,
+    "misfit": 0.05,
+    "S(2) - S(0)": 0.048,
+    "D(0) moved": 0.065,
+    "G(310) moved": 0.064,
+    "along z": 0.016,
+    "t80 as read": 2.13,
+    "t80 less waits": 2.266
    },
    "phase": {
     "right": 1.0,
@@ -823,13 +921,12 @@
     }
    },
    "gate": {
-    "right": 0.975,
+    "right": 0.995,
     "verdicts": {
-     "back by 17": 0.95,
-     "back by 17 or 34": 0.02,
-     "back by 34": 0.015,
-     "back by 8": 0.01,
-     "back by 8 or 17": 0.005
+     "back by 17": 0.605,
+     "back by 17 or 34": 0.285,
+     "back by 34": 0.005,
+     "back by 8 or 17": 0.105
     }
    }
   },
@@ -891,16 +988,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.036,
-    "D(2)": 0.034,
-    "G(310)": 0.036,
-    "misfit": 0.049,
-    "S(2) - S(0)": 0.057,
+    "D(0)": 0.035,
+    "D(2)": 0.036,
+    "G(310)": 0.034,
+    "misfit": 0.055,
+    "S(2) - S(0)": 0.049,
     "D(0) moved": 0.067,
-    "G(310) moved": 0.066,
-    "along z": 0.016,
-    "t80 as read": 4.367,
-    "t80 less waits": 4.315
+    "G(310) moved": 0.069,
+    "along z": 0.017,
+    "t80 as read": 4.531,
+    "t80 less waits": 4.432
    },
    "phase": {
     "right": 1.0,
@@ -909,13 +1006,12 @@
     }
    },
    "gate": {
-    "right": 0.975,
+    "right": 0.995,
     "verdicts": {
-     "back by 17": 0.005,
-     "back by 17 or 34": 0.005,
-     "back by 34": 0.93,
-     "back by 34 or 70": 0.04,
-     "back by 70": 0.02
+     "back by 17 or 34": 0.065,
+     "back by 34": 0.63,
+     "back by 34 or 70": 0.3,
+     "back by 70": 0.005
     }
    }
   },
@@ -977,16 +1073,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.036,
-    "D(2)": 0.038,
-    "G(310)": 0.037,
-    "misfit": 0.05,
-    "S(2) - S(0)": 0.051,
-    "D(0) moved": 0.068,
+    "D(0)": 0.035,
+    "D(2)": 0.034,
+    "G(310)": 0.032,
+    "misfit": 0.045,
+    "S(2) - S(0)": 0.052,
+    "D(0) moved": 0.074,
     "G(310) moved": 0.07,
-    "along z": 0.016,
-    "t80 as read": 9.089,
-    "t80 less waits": 8.368
+    "along z": 0.017,
+    "t80 as read": 10.161,
+    "t80 less waits": 9.685
    },
    "phase": {
     "right": 1.0,
@@ -995,12 +1091,12 @@
     }
    },
    "gate": {
-    "right": 0.95,
+    "right": 0.99,
     "verdicts": {
-     "back by 310": 0.045,
-     "back by 34": 0.005,
-     "back by 70": 0.91,
-     "back by 70 or 310": 0.04
+     "back by 310": 0.01,
+     "back by 34 or 70": 0.04,
+     "back by 70": 0.53,
+     "back by 70 or 310": 0.42
     }
    }
   },
@@ -1062,16 +1158,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.036,
-    "D(2)": 0.035,
-    "G(310)": 0.035,
-    "misfit": 0.053,
-    "S(2) - S(0)": 0.051,
-    "D(0) moved": 0.072,
-    "G(310) moved": 0.066,
+    "D(0)": 0.037,
+    "D(2)": 0.038,
+    "G(310)": 0.033,
+    "misfit": 0.052,
+    "S(2) - S(0)": 0.053,
+    "D(0) moved": 0.068,
+    "G(310) moved": 0.067,
     "along z": 0.016,
-    "t80 as read": 28.47,
-    "t80 less waits": 29.915
+    "t80 as read": 29.579,
+    "t80 less waits": 29.247
    },
    "phase": {
     "right": 1.0,
@@ -1144,31 +1240,31 @@
     }
    },
    "scatter": {
-    "D(0)": 0.032,
-    "D(2)": 0.032,
-    "G(310)": 0.032,
+    "D(0)": 0.033,
+    "D(2)": 0.03,
+    "G(310)": 0.034,
     "misfit": 0.045,
-    "S(2) - S(0)": 0.049,
-    "D(0) moved": 0.065,
-    "G(310) moved": 0.067,
-    "along z": 0.017,
-    "t80 as read": 2.288,
-    "t80 less waits": 2.417
+    "S(2) - S(0)": 0.05,
+    "D(0) moved": 0.063,
+    "G(310) moved": 0.066,
+    "along z": 0.016,
+    "t80 as read": 2.08,
+    "t80 less waits": 2.267
    },
    "phase": {
-    "right": 1.0,
+    "right": 0.995,
     "verdicts": {
-     "flat": 1.0
+     "flat": 0.995,
+     "no front, settled by 0 or 40": 0.005
     }
    },
    "gate": {
-    "right": 0.975,
+    "right": 0.995,
     "verdicts": {
-     "back by 17": 0.88,
-     "back by 17 or 34": 0.055,
-     "back by 34": 0.015,
-     "back by 8": 0.01,
-     "back by 8 or 17": 0.04
+     "back by 17": 0.55,
+     "back by 17 or 34": 0.22,
+     "back by 8 or 17": 0.225,
+     "phase moves": 0.005
     }
    }
   },
@@ -1230,36 +1326,46 @@
     }
    },
    "scatter": {
-    "D(0)": 0.035,
-    "D(2)": 0.037,
-    "G(310)": 0.036,
+    "D(0)": 0.031,
+    "D(2)": 0.036,
+    "G(310)": 0.034,
     "misfit": 0.052,
-    "S(2) - S(0)": 0.051,
-    "D(0) moved": 0.078,
-    "G(310) moved": 0.069,
-    "along z": 0.017,
-    "t80 as read": 2.396,
-    "t80 less waits": 2.088
+    "S(2) - S(0)": 0.048,
+    "D(0) moved": 0.068,
+    "G(310) moved": 0.07,
+    "along z": 0.016,
+    "t80 as read": 2.248,
+    "t80 less waits": 2.091
    },
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "flat": 0.81,
-     "no front, settled by 16": 0.025,
-     "no front, settled by 2": 0.045,
-     "no front, settled by 4": 0.065,
-     "no front, settled by 40": 0.005,
-     "no front, settled by 8": 0.05
+     "flat": 0.78,
+     "no front, settled by 0 or 16": 0.015,
+     "no front, settled by 0 or 16 or 40": 0.01,
+     "no front, settled by 0 or 2": 0.01,
+     "no front, settled by 0 or 2 or 16": 0.05,
+     "no front, settled by 0 or 2 or 4": 0.015,
+     "no front, settled by 0 or 2 or 40": 0.01,
+     "no front, settled by 0 or 2 or 8": 0.035,
+     "no front, settled by 0 or 4": 0.01,
+     "no front, settled by 0 or 4 or 16": 0.015,
+     "no front, settled by 0 or 4 or 40": 0.015,
+     "no front, settled by 0 or 4 or 8": 0.005,
+     "no front, settled by 0 or 8": 0.015,
+     "no front, settled by 0 or 8 or 16": 0.005,
+     "no front, settled by 0 or 8 or 40": 0.005,
+     "no front, settled by 4 or 16": 0.005
     }
    },
    "gate": {
-    "right": 0.98,
+    "right": 0.995,
     "verdicts": {
-     "back by 17": 0.54,
-     "back by 17 or 34": 0.245,
-     "back by 34": 0.02,
-     "back by 8 or 17": 0.005,
-     "phase moves": 0.19
+     "back by 17": 0.15,
+     "back by 17 or 34": 0.59,
+     "back by 34": 0.005,
+     "back by 8 or 17": 0.035,
+     "phase moves": 0.22
     }
    }
   },
@@ -1321,34 +1427,46 @@
     }
    },
    "scatter": {
-    "D(0)": 0.035,
-    "D(2)": 0.034,
-    "G(310)": 0.035,
-    "misfit": 0.055,
-    "S(2) - S(0)": 0.049,
-    "D(0) moved": 0.069,
-    "G(310) moved": 0.064,
+    "D(0)": 0.034,
+    "D(2)": 0.035,
+    "G(310)": 0.037,
+    "misfit": 0.051,
+    "S(2) - S(0)": 0.047,
+    "D(0) moved": 0.07,
+    "G(310) moved": 0.069,
     "along z": 0.017,
-    "t80 as read": 1.975,
-    "t80 less waits": 2.339
+    "t80 as read": 1.954,
+    "t80 less waits": 2.363
    },
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "flat": 0.775,
-     "no front, settled by 16": 0.01,
-     "no front, settled by 2": 0.095,
-     "no front, settled by 4": 0.06,
-     "no front, settled by 8": 0.06
+     "flat": 0.805,
+     "no front, settled by 0 or 16": 0.005,
+     "no front, settled by 0 or 16 or 40": 0.005,
+     "no front, settled by 0 or 2 or 16": 0.02,
+     "no front, settled by 0 or 2 or 4": 0.01,
+     "no front, settled by 0 or 2 or 40": 0.025,
+     "no front, settled by 0 or 2 or 8": 0.01,
+     "no front, settled by 0 or 4": 0.015,
+     "no front, settled by 0 or 4 or 16": 0.01,
+     "no front, settled by 0 or 4 or 40": 0.005,
+     "no front, settled by 0 or 4 or 8": 0.04,
+     "no front, settled by 0 or 8": 0.02,
+     "no front, settled by 0 or 8 or 16": 0.005,
+     "no front, settled by 0 or 8 or 40": 0.015,
+     "no front, settled by 2 or 16": 0.005,
+     "no front, settled by 2 or 8": 0.005
     }
    },
    "gate": {
     "right": 1.0,
     "verdicts": {
-     "back by 17": 0.57,
-     "back by 17 or 34": 0.07,
-     "back by 8 or 17": 0.135,
-     "phase moves": 0.225
+     "back by 17": 0.17,
+     "back by 17 or 34": 0.185,
+     "back by 8 or 17": 0.415,
+     "back by 8 or 17 or 34": 0.035,
+     "phase moves": 0.195
     }
    }
   },
@@ -1410,35 +1528,125 @@
     }
    },
    "scatter": {
-    "D(0)": 0.032,
-    "D(2)": 0.032,
-    "G(310)": 0.031,
-    "misfit": 0.049,
-    "S(2) - S(0)": 0.05,
-    "D(0) moved": 0.066,
-    "G(310) moved": 0.063,
-    "along z": 0.014,
-    "t80 as read": 51.022,
-    "t80 less waits": 57.656
+    "D(0)": 0.031,
+    "D(2)": 0.033,
+    "G(310)": 0.03,
+    "misfit": 0.048,
+    "S(2) - S(0)": 0.048,
+    "D(0) moved": 0.063,
+    "G(310) moved": 0.061,
+    "along z": 0.017,
+    "t80 as read": 59.325,
+    "t80 less waits": 76.922
    },
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "flat": 0.81,
-     "no front, settled by 16": 0.005,
-     "no front, settled by 2": 0.09,
-     "no front, settled by 4": 0.055,
-     "no front, settled by 8": 0.04
+     "flat": 0.835,
+     "no front, settled by 0 or 16": 0.01,
+     "no front, settled by 0 or 16 or 40": 0.01,
+     "no front, settled by 0 or 2": 0.02,
+     "no front, settled by 0 or 2 or 16": 0.005,
+     "no front, settled by 0 or 2 or 40": 0.01,
+     "no front, settled by 0 or 2 or 8": 0.01,
+     "no front, settled by 0 or 4": 0.015,
+     "no front, settled by 0 or 4 or 16": 0.015,
+     "no front, settled by 0 or 4 or 40": 0.015,
+     "no front, settled by 0 or 4 or 8": 0.025,
+     "no front, settled by 0 or 8": 0.01,
+     "no front, settled by 0 or 8 or 16": 0.005,
+     "no front, settled by 0 or 8 or 40": 0.015
     }
    },
    "gate": {
-    "right": 0.985,
+    "right": 0.995,
     "verdicts": {
-     "back by 17 or 70": 0.005,
-     "back by 310": 0.005,
-     "back by 70": 0.005,
-     "nothing added": 0.795,
-     "phase moves": 0.19
+     "back by 8 or 17 or 34 or 70": 0.005,
+     "nothing added": 0.83,
+     "phase moves": 0.165
+    }
+   }
+  },
+  "a phase of 0.30 and 0.15 rad within 1 dt behind the gates": {
+   "expected": {
+    "0": {
+     "phase": {
+      "0": -0.0131,
+      "2": -0.0005,
+      "4": -0.0002,
+      "8": -0.0002,
+      "16": -0.0002,
+      "40": -0.0002,
+      "120": -0.0002
+     },
+     "pair_adds": -0.0144,
+     "misfit": -0.0015,
+     "gate": {
+      "8": 0.3,
+      "17": 0.3,
+      "34": 0.3,
+      "70": 0.3,
+      "310": 0.3
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0685,
+      "flip8 310": -0.0306,
+      "early 310": -0.0038
+     }
+    },
+    "1": {
+     "phase": {
+      "0": -0.0085,
+      "2": -0.0013,
+      "4": -0.0012,
+      "8": -0.0012,
+      "16": -0.0012,
+      "40": -0.0012,
+      "120": -0.0012
+     },
+     "pair_adds": -0.0083,
+     "misfit": -0.0011,
+     "gate": {
+      "8": 0.15,
+      "17": 0.15,
+      "34": 0.15,
+      "70": 0.15,
+      "310": 0.15
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0298,
+      "flip8 310": -0.0306,
+      "early 310": 0.0349
+     }
+    }
+   },
+   "scatter": {
+    "D(0)": 0.034,
+    "D(2)": 0.036,
+    "G(310)": 0.036,
+    "misfit": 0.05,
+    "S(2) - S(0)": 0.047,
+    "D(0) moved": 0.07,
+    "G(310) moved": 0.063,
+    "along z": 0.017,
+    "t80 as read": 1.934,
+    "t80 less waits": 1.959
+   },
+   "phase": {
+    "right": 1.0,
+    "verdicts": {
+     "flat": 1.0
+    }
+   },
+   "gate": {
+    "right": 1.0,
+    "verdicts": {
+     "back by 8": 0.9,
+     "back by 8 or 17": 0.1
     }
    }
   },
@@ -1500,14 +1708,14 @@
     }
    },
    "scatter": {
-    "D(0)": 0.035,
-    "D(2)": 0.034,
-    "G(310)": 0.033,
-    "misfit": 0.052,
-    "S(2) - S(0)": 0.049,
-    "D(0) moved": 0.068,
-    "G(310) moved": 0.068,
-    "along z": 0.017,
+    "D(0)": 0.037,
+    "D(2)": 0.037,
+    "G(310)": 0.034,
+    "misfit": 0.051,
+    "S(2) - S(0)": 0.056,
+    "D(0) moved": 0.073,
+    "G(310) moved": 0.072,
+    "along z": 0.016,
     "t80 as read": 0.0,
     "t80 less waits": 0.0
    },
@@ -1582,16 +1790,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.036,
-    "D(2)": 0.037,
-    "G(310)": 0.032,
+    "D(0)": 0.037,
+    "D(2)": 0.038,
+    "G(310)": 0.033,
     "misfit": 0.05,
-    "S(2) - S(0)": 0.049,
-    "D(0) moved": 0.071,
-    "G(310) moved": 0.065,
-    "along z": 0.016,
-    "t80 as read": 16.385,
-    "t80 less waits": 16.204
+    "S(2) - S(0)": 0.052,
+    "D(0) moved": 0.073,
+    "G(310) moved": 0.073,
+    "along z": 0.017,
+    "t80 as read": 17.07,
+    "t80 less waits": 13.872
    },
    "phase": {
     "right": 1.0,
@@ -1600,17 +1808,18 @@
     }
    },
    "gate": {
-    "right": 0.125,
+    "right": 0.22,
     "verdicts": {
-     "back by 17": 0.14,
-     "back by 17 or 34": 0.06,
-     "back by 310": 0.02,
-     "back by 34": 0.42,
-     "back by 34 or 70": 0.095,
-     "back by 70": 0.155,
-     "back by 70 or 310": 0.015,
-     "back by 8 or 17": 0.005,
-     "uneven": 0.09
+     "back by 17": 0.015,
+     "back by 17 or 34": 0.34,
+     "back by 17 or 34 or 70": 0.055,
+     "back by 34": 0.03,
+     "back by 34 or 70": 0.315,
+     "back by 34 or 70 or 310": 0.065,
+     "back by 70": 0.01,
+     "back by 70 or 310": 0.06,
+     "back by 8 or 17": 0.015,
+     "uneven": 0.095
     }
    }
   },
@@ -1672,16 +1881,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.035,
-    "D(2)": 0.035,
-    "G(310)": 0.035,
-    "misfit": 0.048,
-    "S(2) - S(0)": 0.05,
-    "D(0) moved": 0.075,
-    "G(310) moved": 0.076,
+    "D(0)": 0.036,
+    "D(2)": 0.034,
+    "G(310)": 0.034,
+    "misfit": 0.051,
+    "S(2) - S(0)": 0.055,
+    "D(0) moved": 0.072,
+    "G(310) moved": 0.066,
     "along z": 0.017,
-    "t80 as read": 1.368,
-    "t80 less waits": 1.441
+    "t80 as read": 1.387,
+    "t80 less waits": 1.455
    },
    "phase": {
     "right": 1.0,
@@ -1692,10 +1901,8 @@
    "gate": {
     "right": 1.0,
     "verdicts": {
-     "back by 17": 0.01,
-     "back by 8": 0.98,
-     "back by 8 or 17": 0.005,
-     "uneven": 0.005
+     "back by 8": 0.82,
+     "back by 8 or 17": 0.18
     }
    }
   },
@@ -1757,16 +1964,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.038,
-    "D(2)": 0.035,
-    "G(310)": 0.033,
-    "misfit": 0.051,
-    "S(2) - S(0)": 0.053,
-    "D(0) moved": 0.072,
-    "G(310) moved": 0.074,
-    "along z": 0.018,
-    "t80 as read": 2.365,
-    "t80 less waits": 2.339
+    "D(0)": 0.031,
+    "D(2)": 0.034,
+    "G(310)": 0.036,
+    "misfit": 0.048,
+    "S(2) - S(0)": 0.047,
+    "D(0) moved": 0.063,
+    "G(310) moved": 0.064,
+    "along z": 0.016,
+    "t80 as read": 2.08,
+    "t80 less waits": 2.133
    },
    "phase": {
     "right": 1.0,
@@ -1775,12 +1982,187 @@
     }
    },
    "gate": {
-    "right": 0.96,
+    "right": 1.0,
     "verdicts": {
-     "back by 17": 0.91,
-     "back by 17 or 34": 0.045,
-     "back by 34": 0.04,
-     "back by 8 or 17": 0.005
+     "back by 17": 0.62,
+     "back by 17 or 34": 0.29,
+     "back by 8 or 17": 0.09
+    }
+   }
+  },
+  "109, regained in 8 dt, 25 kHz more at both ends of the job": {
+   "expected": {
+    "0": {
+     "phase": {
+      "0": -0.0026,
+      "2": -0.0193,
+      "4": -0.0042,
+      "8": 0.0103,
+      "16": -0.0184,
+      "40": 0.0062,
+      "120": 0.0031
+     },
+     "pair_adds": 0.0257,
+     "misfit": 0.0386,
+     "gate": {
+      "8": 0.2312,
+      "17": 0.3183,
+      "34": 0.3624,
+      "70": 0.3787,
+      "310": 0.3728
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0447,
+      "flip8 310": -0.0436,
+      "early 310": 0.0209
+     }
+    },
+    "1": {
+     "phase": {
+      "0": -0.007,
+      "2": 0.0097,
+      "4": 0.0257,
+      "8": 0.0247,
+      "16": -0.0004,
+      "40": 0.0105,
+      "120": 0.0021
+     },
+     "pair_adds": -0.0018,
+     "misfit": 0.03,
+     "gate": {
+      "8": 0.1287,
+      "17": 0.1646,
+      "34": 0.1773,
+      "70": 0.1652,
+      "310": 0.1773
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0307,
+      "flip8 310": -0.0289,
+      "early 310": 0.0339
+     }
+    }
+   },
+   "scatter": {
+    "D(0)": 0.032,
+    "D(2)": 0.033,
+    "G(310)": 0.033,
+    "misfit": 0.047,
+    "S(2) - S(0)": 0.049,
+    "D(0) moved": 0.074,
+    "G(310) moved": 0.067,
+    "along z": 0.017,
+    "t80 as read": 2.125,
+    "t80 less waits": 2.192
+   },
+   "phase": {
+    "right": 1.0,
+    "verdicts": {
+     "drifts": 1.0
+    }
+   },
+   "gate": {
+    "right": 1.0,
+    "verdicts": {
+     "drifts": 1.0
+    }
+   }
+  },
+  "109, regained in 8 dt, 15 kHz of cubic drift": {
+   "expected": {
+    "0": {
+     "phase": {
+      "0": 0.1234,
+      "2": 0.1094,
+      "4": -0.1026,
+      "8": 0.1373,
+      "16": -0.0947,
+      "40": -0.0635,
+      "120": -0.0854
+     },
+     "pair_adds": -0.0179,
+     "misfit": -0.0039,
+     "gate": {
+      "8": 0.1828,
+      "17": 0.2331,
+      "34": 0.3768,
+      "70": 0.3038,
+      "310": 0.3951
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0312,
+      "flip8 310": -0.028,
+      "early 310": 0.0291
+     }
+    },
+    "1": {
+     "phase": {
+      "0": -0.1335,
+      "2": -0.0405,
+      "4": 0.0662,
+      "8": 0.0889,
+      "16": 0.0403,
+      "40": 0.0712,
+      "120": 0.0766
+     },
+     "pair_adds": -0.0699,
+     "misfit": 0.1525,
+     "gate": {
+      "8": 0.1378,
+      "17": 0.1763,
+      "34": 0.1556,
+      "70": 0.2151,
+      "310": 0.0943
+     },
+     "along_z": {
+      "plain 0": 0.0049,
+      "plain 310": 0.0341,
+      "flip0 310": -0.0327,
+      "flip8 310": -0.0307,
+      "early 310": 0.0321
+     }
+    }
+   },
+   "scatter": {
+    "D(0)": 0.035,
+    "D(2)": 0.031,
+    "G(310)": 0.033,
+    "misfit": 0.048,
+    "S(2) - S(0)": 0.047,
+    "D(0) moved": 0.068,
+    "G(310) moved": 0.067,
+    "along z": 0.017,
+    "t80 as read": 2.726,
+    "t80 less waits": 2.586
+   },
+   "phase": {
+    "right": 0.955,
+    "verdicts": {
+     "drifts": 0.64,
+     "flat": 0.315,
+     "front by 16 in one state, settled by 0 or 2": 0.005,
+     "front by 4 in one state, settled by 0 or 2": 0.015,
+     "front by 4 in one state, settled by 0 or 8": 0.005,
+     "no front, settled by 0 or 16": 0.005,
+     "no front, settled by 0 or 2": 0.005,
+     "not additive": 0.01
+    }
+   },
+   "gate": {
+    "right": 0.765,
+    "verdicts": {
+     "back by 17": 0.005,
+     "back by 17 or 34": 0.12,
+     "back by 34": 0.005,
+     "drifts": 0.64,
+     "phase moves": 0.035,
+     "uneven": 0.195
     }
    }
   },
@@ -1842,29 +2224,29 @@
     }
    },
    "scatter": {
-    "D(0)": 0.036,
-    "D(2)": 0.036,
+    "D(0)": 0.033,
+    "D(2)": 0.033,
     "G(310)": 0.035,
     "misfit": 0.048,
-    "S(2) - S(0)": 0.051,
-    "D(0) moved": 0.066,
-    "G(310) moved": 0.058,
-    "along z": 0.017,
-    "t80 as read": 129.38,
-    "t80 less waits": 89.925
+    "S(2) - S(0)": 0.042,
+    "D(0) moved": 0.059,
+    "G(310) moved": 0.065,
+    "along z": 0.018,
+    "t80 as read": 124.686,
+    "t80 less waits": 71.978
    },
    "phase": {
     "right": 1.0,
     "verdicts": {
-     "drifts": 0.925,
-     "flat": 0.075
+     "drifts": 0.995,
+     "flat": 0.005
     }
    },
    "gate": {
     "right": 1.0,
     "verdicts": {
-     "drifts": 0.925,
-     "nothing added": 0.075
+     "drifts": 0.995,
+     "nothing added": 0.005
     }
    }
   },
@@ -1926,16 +2308,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.034,
-    "D(2)": 0.036,
-    "G(310)": 0.033,
-    "misfit": 0.047,
-    "S(2) - S(0)": 0.052,
-    "D(0) moved": 0.064,
-    "G(310) moved": 0.07,
-    "along z": 0.016,
-    "t80 as read": 2.212,
-    "t80 less waits": 2.375
+    "D(0)": 0.037,
+    "D(2)": 0.037,
+    "G(310)": 0.037,
+    "misfit": 0.048,
+    "S(2) - S(0)": 0.051,
+    "D(0) moved": 0.074,
+    "G(310) moved": 0.072,
+    "along z": 0.017,
+    "t80 as read": 2.076,
+    "t80 less waits": 2.08
    },
    "phase": {
     "right": 1.0,
@@ -1944,13 +2326,12 @@
     }
    },
    "gate": {
-    "right": 0.955,
+    "right": 0.995,
     "verdicts": {
-     "back by 17": 0.91,
-     "back by 17 or 34": 0.035,
-     "back by 34": 0.035,
-     "back by 8": 0.01,
-     "back by 8 or 17": 0.01
+     "back by 17": 0.675,
+     "back by 17 or 34": 0.26,
+     "back by 34": 0.005,
+     "back by 8 or 17": 0.06
     }
    }
   },
@@ -2012,16 +2393,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.039,
+    "D(0)": 0.037,
     "D(2)": 0.038,
-    "G(310)": 0.039,
-    "misfit": 0.057,
-    "S(2) - S(0)": 0.043,
-    "D(0) moved": 0.075,
-    "G(310) moved": 0.083,
-    "along z": 0.016,
-    "t80 as read": 113.902,
-    "t80 less waits": 73.664
+    "G(310)": 0.037,
+    "misfit": 0.053,
+    "S(2) - S(0)": 0.049,
+    "D(0) moved": 0.071,
+    "G(310) moved": 0.074,
+    "along z": 0.017,
+    "t80 as read": 109.447,
+    "t80 less waits": 69.317
    },
    "phase": {
     "right": 1.0,
@@ -2094,16 +2475,16 @@
     }
    },
    "scatter": {
-    "D(0)": 0.035,
-    "D(2)": 0.032,
-    "G(310)": 0.035,
-    "misfit": 0.051,
-    "S(2) - S(0)": 0.061,
-    "D(0) moved": 0.074,
-    "G(310) moved": 0.069,
+    "D(0)": 0.034,
+    "D(2)": 0.036,
+    "G(310)": 0.033,
+    "misfit": 0.052,
+    "S(2) - S(0)": 0.062,
+    "D(0) moved": 0.077,
+    "G(310) moved": 0.073,
     "along z": 0.016,
-    "t80 as read": 2.31,
-    "t80 less waits": 2.319
+    "t80 as read": 2.205,
+    "t80 less waits": 2.287
    },
    "phase": {
     "right": 1.0,
@@ -2179,13 +2560,13 @@
     "D(0)": 0.032,
     "D(2)": 0.033,
     "G(310)": 0.033,
-    "misfit": 0.047,
-    "S(2) - S(0)": 0.05,
+    "misfit": 0.046,
+    "S(2) - S(0)": 0.048,
     "D(0) moved": 0.066,
-    "G(310) moved": 0.062,
+    "G(310) moved": 0.061,
     "along z": 0.017,
-    "t80 as read": 112.298,
-    "t80 less waits": 55.38
+    "t80 as read": 112.77,
+    "t80 less waits": 73.132
    },
    "phase": {
     "right": 1.0,

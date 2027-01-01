@@ -482,12 +482,13 @@ def named(*rests: int) -> set[str]:
     return {f"back by {r}" for r in among(family.RESTS[1:], rests)}
 
 
-def settled(ends: int, *fronts: int, one_state: bool = False) -> set[str]:
-    """Every verdict of the phase that names the end and one of the fronts, or no front where none is given."""
+def settled(ends: int, *fronts: int, one_state: bool = False, beside: int | None = None) -> set[str]:
+    """Every verdict of the phase that names the end, or one beside it within an error of the bound, and one of the
+    fronts, or no front where none is given."""
     first = [f"front by {a}" for a in among(family.STARTS[1:], fronts)] if fronts else ["no front"]
     if one_state:
         first = [f"{a} in one state" for a in first]
-    last = among(family.STARTS, (ends,))
+    last = among(family.STARTS, (ends,) if beside is None else (ends, beside))
     return {f"{a}, settled by {b}{c}" for a in first for b in last for c in ("", " or not")}
 
 
@@ -521,7 +522,7 @@ CASES: dict[str, tuple[Fault, Right]] = {
                 EDGE[1]._replace(fades=((0.25 / 7, 20),), axis=0.01),
             )
         ),
-        (settled(16, 2, one_state=True), MIXED),
+        (settled(16, 2, one_state=True, beside=40), MIXED),
     ),
     "a pulse that follows a pulse is off by 0.03": (Fault(after=0.03), ({"not additive"}, {"nothing added"})),
     "nothing": (Fault(), ({"flat"}, {"nothing added"})),
@@ -567,7 +568,7 @@ CASES: dict[str, tuple[Fault, Right]] = {
     ),
     "109, regained in 8 dt, 15 kHz of cubic drift": (
         Fault(regained(8), twist=15 * KHZ),
-        ({"flat", "drifts"}, named(17) | {"drifts"}),
+        (GUARDED | {"drifts"}, named(17) | MIXED | {"drifts", "uneven"}),
     ),
     "30 kHz of drift": (Fault(drift=30 * KHZ), ({"flat", "drifts"}, {"nothing added", "drifts"})),
     "109, regained in 8 dt, pulses 2 percent too far": (Fault(regained(8), over=0.02), ({"flat"}, named(17))),

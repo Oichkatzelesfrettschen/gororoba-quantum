@@ -35,7 +35,7 @@ So the case measures the curve ψ(t) and does not choose between names for it.
 | start and planted rz(1) | 6 | the zero, sign and size of the reading |
 | legs: the other four couplers of each star, seven times | 2 | nothing for a verdict; the planner places a star only by couplers that some circuit plays |
 
-**The reading pulse is always rested.** Behind the last cz every circuit waits 310 dt. In the last job the row of seven cz was read by a pulse that started as the last cz ended, the very place under test.
+**The reading pulse is always rested.** Behind the last cz of any kind every circuit waits 310 dt. In the last job the row of seven cz was read by a pulse that started as the last cz ended, the very place under test.
 
 **The picture can fail.** If pulses only read ψ where they stand, "early" adds D(0) - D(8). The misfit is the difference. In the model it is under 0.01 rad for every fitted law, with pulses of 8 dt and relaxation.
 
@@ -44,23 +44,25 @@ written order, delays and lengths. The machine takes delays in steps of 1 dt and
 
 ## Reading, fixed before the run
 
-[`kernel_cz_settling_rule.py`](../../../scripts/kernel_cz_settling_rule.py). First, for both questions: **void**, **drifts** and **tips** as in the last case, with 0.4 rad for the drift between passes.
+[`kernel_cz_settling_rule.py`](../../../scripts/kernel_cz_settling_rule.py). First, for both questions: **void**, **drifts** and **tips** as in the last case, with 0.4 rad for the drift between passes, of D(0), D(8), the pair and G(310).
 
 | Phase, at 151 | Condition |
 |---|---|
 | not additive | the misfit exceeds 0.25 rad in a state: pulses do more than read a phase, and D is no curve of it |
 | flat | no D reaches 0.2 rad |
-| front by a | D, summed over both states, grows by 0.3 rad or more away from its value at 0; a is the first start with 0.8 of that. Else "no front" |
-| settled by b | the first start from which no D reaches 0.2 rad in either state, which is 0.014 rad for each cz. Else "not settled" |
+| front by a | in a state, D grows by 0.2 rad or more away from its value at 0; a is the first start with 0.8 of that. Each state is read alone, so the verdict can name two starts, or "in one state". Else "no front" |
+| settled by b | the first start from which no D reaches 0.2 rad in either state, which is 0.014 rad for each cz. Else "not settled". If 0.2 less or more one error of 0.04 names another start, both stand: "settled by 40 or 120" |
+
+**"Gate" means all that a rest adds and no pulse sees.** That includes a phase that the qubit picks up in the first 4 dt behind a cz. To a compiler the two are one: a cz that is followed at once, and one that is not. So "back by 8" says that the change is there after 8 dt, not that the gate made it.
 
 | Gate, at 109 | Condition |
 |---|---|
 | phase moves | some D reaches 0.2 rad: G may then hold much of the turns of the waits |
 | nothing added | 310 dt add less than 0.15 rad in both states |
 | uneven | neither b + g(1 - exp(-R/t)) nor one step at a rest of the sweep meets the twelve turns: chi squared above 26 for 7 degrees of freedom |
-| back by R | the first rest of the sweep that is no shorter than t80, where the better of the two laws reaches 0.8 of its value at 310 dt. t80 is reported with its range. The fit runs twice, see below; where the two name different rests, the verdict holds both, "back by 8 or 17" |
+| back by R | the first rest of the sweep that is no shorter than t80, where a law reaches 0.8 of its value at 310 dt. Every law within 1 of the least chi squared, step or exponential, names its rest, and all of them stand: "back by 8 or 17" |
 
-**What the waits add to G.** If the frequency makes D, six waits of R add (6/14)(D(R) - D(0)) to G(R). With D just under its bound at both ends that is 0.17 rad, as much as the whole of G with 118 in 1. If the axis makes D, they add nothing. Neither can be excluded, so the fit is made with and without that share.
+**What the waits add to G.** If the frequency makes D, six waits of R add (6/14)(D(R) - D(0)) to G(R). With D just under its bound at both ends that is 0.17 rad, as much as the whole of G with 118 in 1. If the axis makes D, they add nothing. Neither can be excluded, so the fit is made with and without that share, and the verdict names the rests of both.
 
 Scatter in 200 drawn jobs, from the simulation record: 0.036 rad for D, 0.035 for G, 0.05 for the misfit and for a difference of D summed over both states, 0.075 for a reading of two passes less the other two, 0.017 along z. t80 scatters by 2 dt where it is 13, and by 9 where it is 52.
 
@@ -68,29 +70,30 @@ Scatter in 200 drawn jobs, from the simulation record: 0.036 rad for D, 0.035 fo
 
 At 151:
 
-1. The pair adds 0.32 and 0.29 rad again, each within 0.10 (0.65).
-2. The misfit stays under 0.15 rad in both states (0.85).
-3. **D(8) is larger than D(0)**: -0.44 and -0.49 against -0.12 and -0.20, each within 0.12 (0.6). This follows from the last job by the picture above and from no fit. A first pulse that waits 8 dt makes the change larger, not smaller.
-4. The front is over by 2 dt (0.45), by 4 (0.2), by 8 (0.15); no front (0.1); a verdict that reads no curve (0.1).
-5. It settles by 120 dt (0.55), by 40 (0.25), or not (0.1). The two fitted waits fade in 16 and 49 dt.
+1. A repeat: the pair adds 0.32 and 0.29 rad again, each within 0.10 (0.65).
+2. **The test of the picture:** the misfit stays under 0.15 rad in both states (0.85).
+3. **D(8) is larger than D(0)**: -0.44 and -0.49 against -0.12 and -0.20, each within 0.12 (0.6). D(0) is a repeat; D(8) is new and follows from the last job by the picture alone, without a fit. A first pulse that waits 8 dt makes the change larger, not smaller.
+4. The front is over by 2 dt (0.45), by 4 (0.2), by 8 (0.15); no front (0.1); a verdict that reads no curve (0.1). Where a verdict names two starts, the later counts here and below.
+5. It settles by 120 dt (0.55), by 40 (0.25), by less (0.05), or not (0.1); no curve read (0.05).
 
 At 109:
 
 6. The phase is flat (0.8).
-7. The gate is back by 8 dt (0.2), 17 (0.35), 34 (0.25), 70 (0.1).
+7. What a rest adds is there by 8 dt (0.2), 17 (0.35), 34 (0.25), 70 (0.1), 310 (0.02); no rest is named (0.08).
 
 Beside them: 53 reads "flat" and "nothing added" (0.75). 67 has no forecast: its neighbor lost its 1 in the job of 2026-12-30 and held it in that of 2026-12-31.
 
-What would refute the last report: a misfit above 0.25 at 151, or 109 with a phase that moves.
+Only 2 can refute the picture of pulses that read a phase, and only 6 the last report's reading of 109. 4, 5 and 7 measure; any outcome fits the picture. 1 and 3 can also fail because the machine changed; the misfit tells the two cases apart.
 
 ## Power
 
-[simulation.json](simulation.json), 200 drawn jobs for each of 26 planted faults, with the readings expected of each.
+[simulation.json](simulation.json), 200 drawn jobs for each of 30 planted faults, with the readings expected of each.
 
-- **Phase:** read right in every drawn job. A front that ends at once reads "by 2"; one that fades in 2 dt reads "by 2" or "by 4", one that fades in 5 dt "by 4" or "by 8".
-- **Gate:** the right rest is named, alone or beside its neighbor in the sweep, in 0.95 to 1.00 of the jobs for one time of recovery, for a step, and for an overshoot of 0.3 that fades in 40 dt.
-- **Blind spot:** a gate that comes back by half in 4 dt and by half in 100 dt needs more than 70 dt for 0.8. The rule says so in 0.125 of the jobs and mostly names 34. The errors do not tell two times from one. The turn at each rest is reported beside the verdict.
+- **Phase:** the right starts are named in 0.99 to 1.00 of the jobs. A front that ends at once reads "by 2"; one that fades in 2 dt reads "by 2" or "by 4", one that fades in 5 dt "by 4" or "by 8". A front in one state is found beside an opposite change in the other.
+- **Gate:** the right rest is among those named in 0.99 to 1.00 of the jobs for one time of recovery, a step, and an overshoot of 0.3 that fades in 40 dt. It stands alone in 0.53 to 1.00; else a neighbor in the sweep stands beside it.
+- **Blind spot:** a gate that comes back by half in 4 dt and by half in 100 dt needs more than 70 dt for 0.8. The rule names 310 or "uneven" in 0.22 of the jobs, and mostly 17 to 70. The errors do not tell two times from one. The turn at each rest is reported beside the verdict.
 - **Waits near the bound,** 0.08 rad in all: "phase moves" in a fifth of the jobs. That counts as right in the record, but it is safety and not power.
+- **Drift that is not linear.** 25 kHz more at both ends of the job reads "drifts" always. 15 kHz of cubic drift at the ends reads "drifts" in 0.64, is withheld otherwise in 0.23, and names a wrong rest alone in 0.005. The job lasts 1.7 times as long as the last one. If the machine drifts by the same law in time, a quadratic part is 2.9 times as large at the ends and a cubic one 5 times.
 - The planted laws for 151 meet both values of prediction 3. A law with two opposed shifts, which the last report also fitted, reads "tips" here.
 
 The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit back from Qiskit's state vector, and hold each pulse to its place.
@@ -108,6 +111,7 @@ The [tests](../../../tests/test_kernel_cz_settling.py) take D, G and the misfit 
 - The simulation takes one gate length and median lifetimes for every site.
 - The service gives no time for a circuit; the order of play is an assumption. Other limits of the readout, the neighbor and the drift stand in the [last case](../../../results/live/2026-12-31T012729.745837Z/CASE.md).
 - The bounds were set with the last job in view.
+- A star whose cz last 17 dt idles 21 dt more in a circuit without cz than in its match, since both are as long as the star of 151 needs. That is 0.01 rad at 20 kHz, the same at every rest.
 
 ## Price
 

@@ -107,8 +107,8 @@ have phases of their own that change with that. The number holds both, and the d
 
 **Next check, for a case of its own.** At 151: the first pulse 0 to 120 dt behind the cz, the second at the end of the wait. At 109: rests of 8, 17, 34 and 70 dt. The [case](../../../docs/evidence/kingston-cz-settling/case.md) holds both.
 
-**Corrected on 2026-12-31.** This place said that the gap between two pulses tells an axis that is off from a frequency that is off. It does not. Both enter by the phase of the qubit against its drive at the time of each pulse, so pairs of short pulses cannot part them. Plain rests see the frequency
-alone, but also any change of the gate. The laws fitted above differ in how that phase runs with time, and "axis" there means a step that is over when the second pulse starts.
+**Corrected on 2026-12-31.** This place said that the gap between two pulses tells an axis that is off from a frequency that is off. It does not. Both enter by the phase of the qubit against its drive at the time of each pulse, so pairs of short pulses cannot part them. Plain rests see what the frequency adds plus what the gate changes,
+and no axis of a pulse. The laws fitted above differ in how that phase runs with time, and "axis" there means a step that is over when the second pulse starts.
 
 ## Checks
 

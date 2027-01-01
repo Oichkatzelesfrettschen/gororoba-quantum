@@ -21,3 +21,26 @@ The [case](../../../evidence/kingston-cz-settling/case.md), its circuits and its
 | The errors behind the bounds came from a script that is not kept | the record holds the scatter of the drawn jobs |
 | The admitted plan had another ceiling | planned and checked again |
 | Seeds 979 to 983 may be taken on another branch | none of the remote branches holds them |
+
+## opencode, DeepSeek v4.1 flash, on 8dd76d6a4: fix first
+
+It derived the reading of pulses for one to five pulses, rebuilt four circuits, and recomputed the inputs of prediction 3, the price and the exposure. All agree.
+
+| Finding | Disposition |
+|---|---|
+| A phase within the first 4 dt behind the cz reads "back by 8" although no gate changes | confirmed; no pulse of 8 dt can see it, nor an echo at each rest. The verdict now says what it means, all that a rest adds, and the fault is planted |
+| Opposite fronts in the two states cancel in the sum | confirmed; each state is read alone |
+| One point near 0.2 rad moves "settled by" | confirmed; the verdict names both starts where the bound lies within an error |
+| The range of t80 mixes steps and exponentials, and the verdict names the best law alone | confirmed; every law within 1 of the least chi squared names its rest |
+| These faults are missing in the simulation | planted, with a front in one state, a bent and a cubic drift |
+| The pulse that reads "legs" follows a cz at once | 310 dt added, and the test holds every circuit to it |
+| The change by the pair is not watched for drift | added |
+| The longer job weakens the limits on a drift that is not linear | confirmed; stated, with the two drifts planted |
+| A star with cz of 17 dt is matched within 21 dt only | confirmed; stated, 0.01 rad at 20 kHz. The check before the send holds the length of every cz |
+| Some predictions repeat the last job or cannot refute the picture; the chances of 5 and 7 do not add up to 1 | relabeled and completed |
+| One axis of "legs" would do | kept: an even number of circuits keeps the passes exact mirrors, for 0.17 s |
+| Split the two questions, or an echo at each rest | not taken: all stars play every circuit, so a split saves nothing; an echo needs rests of 16 dt or more, and the curve of the phase gives the same share at every rest |
+| Whether each cz does the same, whether a repair helps a circuit | open, and named in the limits |
+| The corrected sentence on plain rests contradicts itself | reworded |
+
+Andorra Code (Qwen 4 35B) ran on the same head for its limit of 30 minutes and wrote no report.
