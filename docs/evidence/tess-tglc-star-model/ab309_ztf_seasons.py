@@ -212,6 +212,8 @@ def frame_map(task: tuple[Path, Row]) -> tuple[np.ndarray, np.ndarray] | None:
         if hdu is None or min(hdu.data.shape) < 60:
             return None
         data, wcs, zero = cutouts.without_fill(hdu.data.astype(float)), WCS(hdu.header), float(hdu.header["MAGZP"])
+    if np.isfinite(data).mean() < 0.1:
+        return None
     psf = np.clip(fits.getdata(psf_file).astype(float), 0, None)
     psf /= psf.sum()
     middle = np.nanmedian(data)
@@ -250,10 +252,10 @@ def sums(maps: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndar
 
 def summit(score: np.ndarray, j: int, i: int) -> tuple[float, float]:
     """East and north of the top of the parabola through the largest value and its neighbors along each axis."""
-    out = []
+    score, out = np.pad(score, 1, constant_values=np.nan), []
     for low, mid, high, at in (
-        (score[j, i - 1], score[j, i], score[j, i + 1], i),
-        (score[j - 1, i], score[j, i], score[j + 1, i], j),
+        (*score[j + 1, i : i + 3], i),
+        (*score[j : j + 3, i + 1], j),
     ):
         bend = low - 2 * mid + high
         move = 0.5 * (low - high) / bend if np.isfinite(bend) and bend < 0 else 0.0

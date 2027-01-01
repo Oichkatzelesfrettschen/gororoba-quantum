@@ -122,3 +122,11 @@ def test_the_archive_is_asked_once_for_a_span(monkeypatch: pytest.MonkeyPatch) -
     track = np.array([[79.0, 33.0], [81.0, 34.0]])
     require(later.listing((59000.0, 59300.0, track)) == [{"obsjd": "2459000.5", "ra1": "10"}])
     require(len(asked) == 1 and "POS=80.0000%2C33.5000" in asked[0] and "SIZE=1.77" in asked[0])
+
+
+def test_the_top_lies_between_pixels_and_stays_put_at_an_edge() -> None:
+    gy, gx = np.mgrid[:9, :9]
+    score = 10 - (gx - 4.3) ** 2 - (gy - 3.8) ** 2
+    east, north = later.summit(score, 4, 4)
+    require(np.allclose((east + later.EXTENT, north + later.EXTENT), (4.3, 3.8)))
+    require(later.summit(score[:, :5], 4, 4)[0] + later.EXTENT == 4)
