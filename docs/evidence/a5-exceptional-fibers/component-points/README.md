@@ -13,10 +13,10 @@ and compares it with those sections (A5-806):
   2-form a ^ c, with the decomposable 2-forms at a = 0. The component is the section of Z by w = 0 for a nondegenerate
   2-form w, at the N+ and at the N- basepoint. An explicit linear map carries the quadrics of K to those of the section,
   36 modulo w.
-- The section is singular along a quadric threefold, the points with a = 0. A hyperplane section of P^3 x P^3 of rank 2, 3
-  or 4 has a singular locus of dimension 2, 0 or none, and the section of rank 1 is reducible. So the component is
-  projectively equivalent to no hyperplane section of P^3 x P^3 over any extension of Q(i), and it is not the adjoint
-  variety of SL_4.
+- The section is singular at every point with a = 0, and those points form a quadric threefold; whether it is
+  singular elsewhere is not needed. A hyperplane section of P^3 x P^3 of rank 2, 3 or 4 has a singular locus of
+  dimension 2, 0 or none, and the section of rank 1 is reducible. So the component is projectively equivalent to no
+  hyperplane section of P^3 x P^3 over any extension of Q(i), and it is not the adjoint variety of SL_4.
 
 The docstring of the script holds the proof and marks the steps that the script checks in exact linear algebra over
 Q(i). The dimensions and linear spans of the two minimal primes come from the retained record
