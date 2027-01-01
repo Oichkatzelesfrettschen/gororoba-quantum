@@ -69,7 +69,11 @@
      ]
     }
    },
-   "phase_if_not_withheld": "front by 4 or 8, settled by 120"
+   "phase_if_not_withheld": "front by 4 or 8, settled by 120",
+   "scatter": {
+    "chi2": 79.1,
+    "degrees": 84
+   }
   },
   "53": {
    "added_by_rest_in_each_pass": {
@@ -138,7 +142,11 @@
      ]
     }
    },
-   "phase_if_not_withheld": "flat"
+   "phase_if_not_withheld": "flat",
+   "scatter": {
+    "chi2": 82.9,
+    "degrees": 84
+   }
   },
   "109": {
    "added_by_rest_in_each_pass": {
@@ -207,7 +215,11 @@
      ]
     }
    },
-   "phase_if_not_withheld": "flat"
+   "phase_if_not_withheld": "flat",
+   "scatter": {
+    "chi2": 76.4,
+    "degrees": 84
+   }
   },
   "67": {
    "added_by_rest_in_each_pass": {
@@ -276,7 +288,11 @@
      ]
     }
    },
-   "phase_if_not_withheld": "flat"
+   "phase_if_not_withheld": "flat",
+   "scatter": {
+    "chi2": 96.2,
+    "degrees": 84
+   }
   }
  }
 }

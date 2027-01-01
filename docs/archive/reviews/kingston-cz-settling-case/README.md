@@ -82,3 +82,20 @@ It simulated the pulses in its own code, rebuilt the design and its lengths, der
 | The hosted checks did not start | the account was locked for billing; the same commands ran on a cloud VM |
 
 It upheld the dispositions on the single pulse and the blind spot. The first two readers said "fix first"; the second of them was answered by statements and counts, without a change of the rule. Andorra Code said "proceed".
+
+# The result
+
+Two readers on 4a8084f86, each with code of its own on the counts: opencode with Hy4 flash, and Andorra Code with Qwen 4 35B. Both say "fix first". Both reproduce the tables and find the swing at 151 after 8 dt real: no wrong branch of 2 pi, gaps as designed, no loss of length, no error of the readout.
+
+| Finding | Disposition |
+|---|---|
+| Both: the advice on where a pulse may stand at 151 comes from a withheld curve | confirmed; removed |
+| opencode: "the turn of a cz depends on the rest" picks one of two causes | confirmed; the text now names what a rest adds and that the job cannot part the two |
+| Both: the passes scatter more than the errors, so "uneven" may not stand | refuted by a count over all turns: chi squared 335 for 336 degrees of freedom, 76 for 84 at 109. The spread of single passes was held against the error of four, and the variance between replicas is that of four different places |
+| Andorra: the margin of 30 against 26 is thin, and the dip at 70 dt is not named | confirmed; stated, with the 11 that this point carries |
+| opencode: -0.10 should be -0.09, and 0.11 should be 0.12 | confirmed; corrected |
+| opencode: -0.47 should be -0.48 | refuted; the least swing is -0.473, in the third pass |
+| Andorra: 6/14 has no derivation | given in a clause |
+| Andorra: the lift along z cannot be traced, since circuits without cz have no z | confirmed; stated |
+| Both: play rests under 8 dt, and read z without cz | for a next case; listed as open |
+| A residual phase of the cz that depends on 138 makes the swing | a hypothesis; the job holds no test of it |

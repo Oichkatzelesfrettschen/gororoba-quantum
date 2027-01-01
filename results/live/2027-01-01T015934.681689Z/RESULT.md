@@ -3,8 +3,8 @@
 **Verdicts by the rule fixed before the run: 151 with 138 "tips"; 109 with 118 "uneven".** The [case](../../../docs/evidence/kingston-cz-settling/case.md) asked how long a pulse has to wait behind a cz at 151 until its place no longer matters, and how short a rest brings the gate of 109 back. One job, 528 circuits of 1,024 shots, 24 s charged, sent once on the owner's approval of 2026-12-31. Neither verdict names a time.
 
 - **151:** two of the readings along z lie 0.31 apart, over the bound of 0.25, so the rule reads no curve. The numbers that the case predicted came in all the same.
-- **109:** most of what a rest adds is there after 8 to 17 dt, but the six rests fit neither an exponential nor a step: chi squared 30 and 33 against a bound of 26.
-- **Not foreseen:** at 151 a rest of 8 dt turns the qubit *back*, by 0.71 and 0.53 rad over seven cz, before longer rests turn it forward.
+- **109:** most of what a rest adds is there after 8 to 17 dt, but the six rests fit neither an exponential nor a step: chi squared 30 and 33 against a bound of 26. The curve is not monotone: with 118 in 0 it dips at 70 dt, and that one point carries 11 of the 30. Without the dip the bound would hold, so "uneven" is a narrow verdict too.
+- **Not foreseen,** and read from the table, since the rule withholds both verdicts at 151: there a rest of 8 dt turns the qubit *back*, by 0.71 and 0.53 rad over seven cz, before longer rests turn it forward.
 
 ## What a rest adds
 
@@ -21,7 +21,9 @@ G(R) in rad over seven cz, against seven in a row; errors 0.035; 1 dt is 4 ns.
 | 67-66, 0 | 0.11 | 0.04 | -0.06 | 0.01 | 0.04 |
 | 67-66, 1 | -0.04 | -0.03 | -0.10 | -0.05 | -0.07 |
 
-The swing back at 151 stands in each of the four passes and both states, between -0.47 and -0.80 rad at 8 dt ([passes.json](../../../docs/evidence/kingston-cz-settling/passes.json)). If the phase that the pulses see were all frequency, the waits would add -0.10 and -0.11 rad at 8 dt. So most of the swing is in the gate that follows a short rest, or in a phase within the first 4 dt that no pulse sees.
+The swing back at 151 stands in each of the four passes and both states, between -0.47 and -0.80 rad at 8 dt ([passes.json](../../../docs/evidence/kingston-cz-settling/passes.json)). If the phase that the pulses see were all frequency, the waits would add -0.09 and -0.11 rad at 8 dt: each of six waits adds what each of seven flips shows twice, 6/14 of the change of D. So most of the swing is in the gate that follows a short rest, or in a phase within the first 4 dt that no pulse sees. This job cannot part the two.
+
+The four passes differ by no more than shots do: chi squared 335 for 336 degrees of freedom over the turns of all four centers, 76 for 84 at 109. So the errors above are not too small.
 
 ## The phase behind the cz
 
@@ -36,7 +38,7 @@ D(d) in rad, by the start of the first pulse; errors 0.04.
 
 53 and 67 stay under 0.2 rad at every start. Without the check on z the rule would say "front by 4 or 8, settled by 120" at 151. That is exploratory: the check was fixed before the run, and it failed.
 
-**Why it failed.** With 138 in 0, z reads 0.14 with both pulses at once behind the cz and -0.16 with the first pulse 8 dt behind it. No reading passes 0.2 alone. The same circuit with both pulses at once reads 0.15 to 0.20 at the other three centers too, with the neighbor in 0, and under 0.06 with it in 1. That pattern has no explanation here.
+**Why it failed.** With 138 in 0, z reads 0.14 with both pulses at once behind the cz and -0.16 with the first pulse 8 dt behind it. No reading passes 0.2 alone. The same circuit with both pulses at once reads 0.15 to 0.20 at the other three centers too, with the neighbor in 0, and under 0.06 with it in 1. That pattern has no explanation here, and the job cannot tell whether the pulses alone make it: the circuits without cz were not read along z.
 
 ## The predictions
 
@@ -44,7 +46,7 @@ D(d) in rad, by the start of the first pulse; errors 0.04.
 |---|---|
 | 1. The pair adds 0.32 and 0.29 rad again, within 0.10 (0.65) | in range: 0.32, 0.25 |
 | 2. The misfit stays under 0.15 at 151 (0.85) | in range: 0.08, -0.02 |
-| 3. D(8) is -0.44 and -0.49 within 0.12, larger than D(0) (0.6) | in range: -0.37 and -0.37, off by 0.07 and 0.11; D(0) is -0.13 and -0.11 |
+| 3. D(8) is -0.44 and -0.49 within 0.12, larger than D(0) (0.6) | in range: -0.37 and -0.37, off by 0.07 and 0.12, the second just in range; D(0) is -0.13 and -0.11 |
 | 4. and 5. The front and the end at 151 | no curve read, given 0.1 and 0.05 |
 | 6. The phase at 109 is flat (0.8) | holds |
 | 7. The rest that brings 109 back | no rest named, given 0.08 |
@@ -54,14 +56,13 @@ Predictions 1 to 3 concern 151, whose verdict is withheld. They support the pict
 
 ## What it changes
 
-- **151-138:** the turn of a cz depends on the rest before the next one in both directions. A single correction for "rested" gates is wrong for rests of 8 to 34 dt.
 - **109-118:** a rest of 17 dt, 68 ns, adds as much as one of 310 dt or more, in both states. A time for it needs a law that the job does not give.
-- A pulse at 151 should not start between 0 and 40 dt behind a cz where the phase matters; at 120 dt its place no longer shows.
+- **151-138:** no advice for a compiler. The turn that a rest adds changes its sign between 34 and 70 dt, so one number for "rested" cannot fit all rests there. Where a pulse may stand is not settled, since the curve of the phase is withheld.
 
-**Open.** Why a short rest turns 151 back; whether the swing has more than one turn between 0 and 17 dt, where only 8 was played; why z lifts with both pulses at once and the neighbor in 0.
+**Open.** Why a short rest turns 151 back; whether the swing has more than one turn between 0 and 17 dt, where only 8 was played; whether it sits in the gate or in the first 4 dt; whether it depends on the state of 138, as -0.71 against -0.53 suggests; why z lifts with both pulses at once and the neighbor in 0.
 
 ## Checks and limits
 
 - The run was planned and checked on the committed case, 9913a328e, and the check passes on the submitted record. The rule and [passes.py](../../../docs/evidence/kingston-cz-settling/passes.py) recompute their files with `--check`.
 - The planted angle came back within 0.042 rad at all four centers; the share of right readings moved by at most 0.011 between passes; no watched quantity moved by more than 0.18 rad between pairs of passes, against 0.4.
-- One job, one calibration, two couplers with an effect. The sums run over seven cz and do not part one from another. No outside reader has read this result.
+- One job, one calibration, two couplers with an effect. The sums run over seven cz and do not part one from another. Two outside readers recomputed the tables from the counts with code of their own and found no number off by more than 0.01; the [record](../../../docs/archive/reviews/kingston-cz-settling-case/README.md) lists what they changed.
