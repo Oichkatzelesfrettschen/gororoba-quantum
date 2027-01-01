@@ -69,7 +69,7 @@ def independent(columns: np.ndarray, sigma: np.ndarray) -> np.ndarray:
 
     white = columns / sigma[:, None]
     size = np.linalg.norm(white, axis=0)
-    live = np.flatnonzero(size > 1e-12 * size.max())
+    live = np.flatnonzero(size > 0)  # the units of the columns differ by 20 orders, so no size is small by itself
     _, r, order = qr(white[:, live] / size[live], mode="economic", pivoting=True)
     return np.sort(live[order[: np.count_nonzero(np.abs(np.diag(r)) > 1e-9)]])
 

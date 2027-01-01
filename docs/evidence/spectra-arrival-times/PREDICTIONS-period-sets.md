@@ -42,6 +42,9 @@ groups are judged apart. Each of the 36 is also cut to its last 3.5 and 4.5 year
 
 The control is a repeat of the 20 pulsars read before, on the machine of the run: the count of names and of right names differs from [the first record](period-sets-first.json) by at most one trial in 200 for each pulsar. If it does not, the fresh set is not scanned.
 
+The first version of the Kaggle run (commit 36cc222cd) held an error in the cut: it dropped the position, the proper motion and the orbit of a pulsar, whose columns are small in their units. A trial on J2229+2643, one of the pulsars read before, showed it. The uncut records do not pass
+through that code. Version 2 replaces the run before anything of version 1 was read, and the output of version 1 stays unread.
+
 ## Predictions
 
 | Id | Prediction | Counts against it |
