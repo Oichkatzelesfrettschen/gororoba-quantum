@@ -6,7 +6,7 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | Leaving out the places that cross the best member's track removes the copies of its own noise peak, so the test passes noise too often | Confirmed and stated. `noise_rank.py` gives 1.0 to 1.35 percent (1.1 to 1.7 in its first form, with a fifth of the trials). The places must go, since a planted body would light them. Later resolved by the rank against eight orientations |
+| 1 | Leaving out the places that cross the best member's track removes the copies of its own noise peak, so the test passes noise too often | Confirmed and stated. `noise_rank.py` gives 1.0 to 2.0 percent at the sizes of the chips (1.1 to 1.7 in its first form). The places must go, since a planted body would light them. For detections the rank against eight orientations replaces it |
 | 2 | Places with more scored members than the peak stay in the null | Boundary: it raises p, and it touches 32 of the 1,000 null tracks of chip 3 and no other row |
 | 3 | The null tracks lie close together and are tested as independent | Boundary: the rule was set beforehand |
 | 4 | Two looks give 7.4 percent and not 5 | Fixed: stated; the verdict lies more than 6 standard errors away |
@@ -38,7 +38,31 @@ Tier T3. The brief asks if the rank test is valid, if the figures follow from th
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | Chip 4 passes 1 null track where 10 are expected | Stated, with its effect. 2,000 fresh tracks pass 13 times with the same rank, so the low count was largely a matter of the draw |
+| 1 | Chip 4 passes 1 null track where 10 are expected | Stated, with its effect. 2,000 fresh tracks pass 13 times with the same rank, still under the 20 expected; the cause is open |
 | 2 | Five of eight peak reads have no member, so B6 could not fail on them | Stated; the numbers of members equal the retained ones |
 | 3 | "By the rule set beforehand" does not fit the second look | Fixed |
 | 4 | The checks of a pull request did not run on the last head | Fixed: run in the pinned environment |
+
+## The rank against eight orientations, at c248be17d
+
+Andorra: land. Gemini Neon high and DeepSeek V4.1 Flash high: fix first.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | Four of the 11 passes of chip 3 meet one noise peak; with such tracks as one cluster the upper limit is 1.13 percent (Gemini, DeepSeek) | Confirmed: the scorer computes it, and the page quotes it beside the limit for independent tracks. "At most 1 percent" is withdrawn |
+| 2 | The simulation draws square fields and groups up to 41 pixels, chip 4 has groups up to 54 by 10 (all three) | Confirmed: simulated at the size of each chip; the cut falls from 0.0095 to 0.0082 |
+| 3 | The places of the first rank are given as a range and those of the second as medians (Gemini) | Fixed |
+| 4 | "Chip 4 is not strict in itself" (Gemini) | Withdrawn: it passes under its share in both draws |
+| 5 | No count for each orientation (Gemini) | Fixed: the null tracks were read again with them |
+| 6 | Upright members outside the image are left out and turned ones are not (Gemini, DeepSeek) | Boundary: 83 rows of chip 3, p raised, none passes; on the page |
+| 7 | The scorer takes E1 from the record, skips E2 and drops ties in E4 (Gemini, DeepSeek) | Fixed |
+| 8 | The bodies of the second look are not read with the new rank (Gemini) | Boundary: the verdict on the moving Sun rests on the first rank; E5 asks only for the price in bodies |
+| 9 | A member with a missing pixel would break `read` (Gemini) | Refuted for its callers: `near` keeps the members that are finite in every bin |
+| 10 | The first control at 5856badc4 is no record (Andorra, DeepSeek) | The page no longer cites it; the control at e9a59072c is one |
+| 11 | The scorer passes E3 although the limit by noise peak is over 1 percent (DeepSeek) | Boundary: E3 was set as a test against 1 percent and a limit of 2; the page gives both limits and claims no limit under 1 percent |
+| 12 | 1,998 tracks of chip 3 are scored and not 2,000 (DeepSeek) | Stated; two tracks have no member with a score |
+| 13 | The p of the null tracks are not uniform (DeepSeek) | Confirmed and on the page |
+| 14 | The amended runs use the seeds of the first (DeepSeek) | Boundary: the amendment says so; the second reading of the tracks is the same reading with more fields, and the simulation is a new one in other fields |
+| 15 | Rounding in E2 (Gemini) | The table is replaced |
+| 16 | The pooled rank has no test (DeepSeek) | Fixed: the turns must sum to the rank, and the first turn alone must give the first rank |
+| 17 | The branch is inconsistent while the new simulation runs (DeepSeek) | Resolved with its record |

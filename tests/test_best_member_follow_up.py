@@ -115,3 +115,9 @@ def test_the_rank_in_batches_equals_the_rank_member_by_member() -> None:
             want[k] for k in ("score", "p", "scored", "best")
         ]:
             raise AssertionError((want, got))
+        above, places = np.sum(got["by_turn"], axis=0)
+        first = got["by_turn"][0]
+        if len(got["by_turn"]) != 8 or places != got["places"] or got["p"] != (1 + above) / (1 + places):
+            raise AssertionError(got)
+        if first[1] != want["places"] or got["p_one"] != (1 + first[0]) / (1 + first[1]):
+            raise AssertionError((want, got))

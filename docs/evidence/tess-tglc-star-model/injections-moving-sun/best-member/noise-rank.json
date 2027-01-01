@@ -1,42 +1,76 @@
 {
- "trials": 20000,
- "cut": 0.0095,
+ "trials": 40000,
+ "cut": 0.0082,
  "rows": [
   {
+   "chip": "73-1-4",
    "group": [
     1,
-    1
+    3
    ],
-   "passes_one": 201,
-   "passes_eight": 206,
-   "cut_eight": 0.0097
-  },
-  {
-   "group": [
-    11,
-    5
-   ],
-   "passes_one": 198,
-   "passes_eight": 178,
+   "passes_one": 416,
+   "passes_eight": 396,
    "cut_eight": 0.01
   },
   {
+   "chip": "73-1-4",
    "group": [
-    41,
-    5
+    5,
+    24
    ],
-   "passes_one": 261,
-   "passes_eight": 206,
-   "cut_eight": 0.0096
+   "passes_one": 488,
+   "passes_eight": 432,
+   "cut_eight": 0.0091
   },
   {
+   "chip": "73-1-4",
    "group": [
-    41,
-    11
+    9,
+    41
    ],
-   "passes_one": 270,
-   "passes_eight": 207,
-   "cut_eight": 0.0095
+   "passes_one": 623,
+   "passes_eight": 480,
+   "cut_eight": 0.0082
+  },
+  {
+   "chip": "73-1-4",
+   "group": [
+    10,
+    54
+   ],
+   "passes_one": 783,
+   "passes_eight": 471,
+   "cut_eight": 0.0086
+  },
+  {
+   "chip": "73-1-3",
+   "group": [
+    1,
+    3
+   ],
+   "passes_one": 437,
+   "passes_eight": 435,
+   "cut_eight": 0.0093
+  },
+  {
+   "chip": "73-1-3",
+   "group": [
+    3,
+    10
+   ],
+   "passes_one": 466,
+   "passes_eight": 431,
+   "cut_eight": 0.0092
+  },
+  {
+   "chip": "73-1-3",
+   "group": [
+    5,
+    15
+   ],
+   "passes_one": 523,
+   "passes_eight": 430,
+   "cut_eight": 0.0092
   }
  ]
 }
