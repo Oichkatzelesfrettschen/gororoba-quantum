@@ -8,6 +8,8 @@ The [survey response](survey-response/RESULT.md) measures selection, archive cov
 The [sky transfer controls](sky-transfer/RESULT.md) test signed searches, frame registration and catalog screening.
 The [median covariance trial](survey-response/median-covariance/README.md) holds the reduction fixed and tests frozen cutoffs on sector 111.
 
+The [Gaia23bra replay](gaia23bra/RESULT.md) tests signed crossing residuals and source confusion in Sector 64.
+
 ## Provenance
 
 - Source: tglc 0.8.1 sdist, sha256 `9879602a0fe017b4f3b562d63d31c9b99a2466c963ab7ddfe83295f5ad2b9c41`, MIT license, Copyright (c) 2022 Te Han. The license text is `gororoba_quantum/tess/LICENSE-tglc`.
