@@ -152,7 +152,7 @@ The control, the peaks and the bodies come from `e9a59072c`, which stacks the tr
 | Id | Found | Holds |
 |---|---|---|
 | F0, the fetch | both held fields return with their recorded sha256; four fields that TESScut had sent have the sha256 of their S3 versions ([checks](best-member/more-images-checks.json)) | yes |
-| F1, the reading | the score, both ranks and the count of places of all 4,000 recorded null tracks return exactly; the run stops otherwise and leaves no file of this check | yes |
+| F1, the reading | every field of all 4,000 recorded null tracks returns exactly, before the run and again with the last form of the reader ([checks](best-member/more-images-checks.json)) | yes |
 | F2, F3, F4 | lower limits, means and wide groups as in the table | yes, on both chips |
 | F5, first rank | reported without a limit | |
 | F6, chip 4 | the first rank passes 0.98 percent, so the 1 of 1,000 on the held image was the image | yes |

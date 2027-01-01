@@ -74,5 +74,23 @@
     "068b9ebc74277396a990d76a2800a6ab0d26ba048977087c58705794129d2593"
    ]
   }
- ]
+ ],
+ "reading": {
+  "commit": "46b4adf52",
+  "tracks": {
+   "73-1-4": 2000,
+   "73-1-3": 2000
+  },
+  "fields": [
+   "score",
+   "p",
+   "p_one",
+   "members",
+   "scored",
+   "extent",
+   "places",
+   "by_turn",
+   "best"
+  ]
+ }
 }
