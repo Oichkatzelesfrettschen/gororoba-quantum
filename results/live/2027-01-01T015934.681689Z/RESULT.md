@@ -1,9 +1,9 @@
 # How a cz settles: 151 is withheld by a narrow margin, 109 comes back within 17 dt but not by one law
 
-**Verdicts by the rule fixed before the run: 151 with 138 "tips"; 109 with 118 "uneven".** The [case](../../../docs/evidence/kingston-cz-settling/case.md) asked how long a pulse has to wait behind a cz at 151 until its place no longer matters, and how short a rest brings the gate of 109 back. One job, 528 circuits of 1,024 shots, 24 s charged, sent once on the owner's approval of 2026-12-31. Neither verdict names a time.
+**Verdicts by the rule fixed before the run: 151 with 138 "tips"; 109 with 118 "uneven".** The [case](../../../docs/evidence/kingston-cz-settling/case.md) asked how long a pulse has to wait behind a cz at 151 until its place no longer matters, and how short a rest brings the gate of 109 back. One job, 528 circuits of 1,024 shots, 24 s charged, sent once on the owner's approval of 2027-01-01T01:57Z. Neither verdict names a time.
 
-- **151:** two of the readings along z lie 0.31 apart, over the bound of 0.25, so the rule reads no curve. The numbers that the case predicted came in all the same.
-- **109:** most of what a rest adds is there after 8 to 17 dt, but the six rests fit neither an exponential nor a step: chi squared 30 and 33 against a bound of 26. The curve is not monotone: with 118 in 0 it dips at 70 dt, and that one point carries 11 of the 30. Without the dip the bound would hold, so "uneven" is a narrow verdict too.
+- **151:** two of the readings along z lie 0.31 apart, over the bound of 0.25, so the rule reads no curve. One kind of circuit, with both pulses at once behind the cz, decides that, and it came close to withholding 109 as well. The numbers that the case predicted came in all the same.
+- **109:** most of what a rest adds is there after 8 to 17 dt, but the six rests fit neither an exponential nor a step: chi squared 30 and 33 against a bound of 26. The curve is not monotone: with 118 in 0 it dips at 70 dt, and that one point carries 11 of the 30. Without that point the chi squared is 15 and the bound holds, so "uneven" hangs on it; the dip is there in each of the four passes.
 - **Not foreseen,** and read from the table, since the rule withholds both verdicts at 151: there a rest of 8 dt turns the qubit *back*, by 0.71 and 0.53 rad over seven cz, before longer rests turn it forward.
 
 ## What a rest adds
@@ -23,7 +23,7 @@ G(R) in rad over seven cz, against seven in a row; errors 0.035; 1 dt is 4 ns.
 
 The swing back at 151 stands in each of the four passes and both states, between -0.47 and -0.80 rad at 8 dt ([passes.json](../../../docs/evidence/kingston-cz-settling/passes.json)). If the phase that the pulses see were all frequency, the waits would add -0.09 and -0.11 rad at 8 dt: each of six waits adds what each of seven flips shows twice, 6/14 of the change of D. So most of the swing is in the gate that follows a short rest, or in a phase within the first 4 dt that no pulse sees. This job cannot part the two.
 
-The four passes differ by no more than shots do: chi squared 335 for 336 degrees of freedom over the turns of all four centers, 76 for 84 at 109. So the errors above are not too small.
+Between passes the turns differ by no more than shots make them: chi squared 335 for 336 degrees of freedom over the turns of all four centers, 76 for 84 at 109. So the errors above are not too small for what changes between passes; an error that one circuit keeps through all passes would not show there.
 
 ## The phase behind the cz
 
@@ -38,7 +38,16 @@ D(d) in rad, by the start of the first pulse; errors 0.04.
 
 53 and 67 stay under 0.2 rad at every start. Without the check on z the rule would say "front by 4 or 8, settled by 120" at 151. That is exploratory: the check was fixed before the run, and it failed.
 
-**Why it failed.** With 138 in 0, z reads 0.14 with both pulses at once behind the cz and -0.16 with the first pulse 8 dt behind it. No reading passes 0.2 alone. The same circuit with both pulses at once reads 0.15 to 0.20 at the other three centers too, with the neighbor in 0, and under 0.06 with it in 1. That pattern has no explanation here, and the job cannot tell whether the pulses alone make it: the circuits without cz were not read along z.
+**Why it failed.** With 138 in 0, z reads 0.14 with both pulses at once behind the cz and -0.16 with the first pulse 8 dt behind it. No reading passes 0.2 alone. The same circuit with both pulses at once reads 0.15 to 0.20 at the other three centers too, with the neighbor in 0, and under 0.06 with it in 1. That lift decided the check at every center, with the neighbor in 0:
+
+| Center | greatest z (bound 0.2) | spread (bound 0.25) | the same without "both at once" |
+|---|---:|---:|---:|
+| 151 | 0.163 | **0.306** | 0.163, 0.227 |
+| 109 | 0.196 | 0.175 | 0.071, 0.050 |
+| 67 | 0.162 | 0.228 | 0.073, 0.139 |
+| 53 | 0.146 | 0.117 | 0.063, 0.034 |
+
+So 109 was admitted by 0.004, with an error of 0.02, and 151 would pass without these circuits. The last column was read after the fact; the verdicts stay as the rule gave them. That pattern has no explanation here, and the job cannot tell whether the pulses alone make it: the circuits without cz were not read along z.
 
 ## The predictions
 

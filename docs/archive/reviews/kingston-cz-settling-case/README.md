@@ -99,3 +99,13 @@ Two readers on 4a8084f86, each with code of its own on the counts: opencode with
 | Andorra: the lift along z cannot be traced, since circuits without cz have no z | confirmed; stated |
 | Both: play rests under 8 dt, and read z without cz | for a next case; listed as open |
 | A residual phase of the cz that depends on 138 makes the swing | a hypothesis; the job holds no test of it |
+
+Advisor, on 8b0283a68:
+
+| Finding | Disposition |
+|---|---|
+| The lift along z of one kind of circuit decided the check at every center; 109 passed by 0.004 | confirmed; a table in the result |
+| The numbers of the repairs are not recomputable | now in `passes.py`: margins along z, the share of the waits, the chi squared without the dip |
+| The dip at 109 repeats in each pass | stated |
+| A steady error of one circuit would not show between passes | stated |
+| The run is missing in the registers of retained jobs | entered by `scripts/retain_run.sh` |

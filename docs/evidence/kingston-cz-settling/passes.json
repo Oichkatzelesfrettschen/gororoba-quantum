@@ -73,7 +73,26 @@
    "scatter": {
     "chi2": 79.1,
     "degrees": 84
-   }
+   },
+   "along_z": {
+    "0": {
+     "greatest": 0.163,
+     "spread": 0.306,
+     "greatest_without_early": 0.163,
+     "spread_without_early": 0.227
+    },
+    "1": {
+     "greatest": 0.06,
+     "spread": 0.062,
+     "greatest_without_early": 0.06,
+     "spread_without_early": 0.059
+    }
+   },
+   "waits_add_at_8_if_frequency": {
+    "0": -0.089,
+    "1": -0.108
+   },
+   "chi2_without_70_in_0": 873.5
   },
   "53": {
    "added_by_rest_in_each_pass": {
@@ -146,7 +165,26 @@
    "scatter": {
     "chi2": 82.9,
     "degrees": 84
-   }
+   },
+   "along_z": {
+    "0": {
+     "greatest": 0.146,
+     "spread": 0.117,
+     "greatest_without_early": 0.063,
+     "spread_without_early": 0.034
+    },
+    "1": {
+     "greatest": 0.102,
+     "spread": 0.155,
+     "greatest_without_early": 0.102,
+     "spread_without_early": 0.152
+    }
+   },
+   "waits_add_at_8_if_frequency": {
+    "0": 0.036,
+    "1": -0.033
+   },
+   "chi2_without_70_in_0": 11.9
   },
   "109": {
    "added_by_rest_in_each_pass": {
@@ -219,7 +257,26 @@
    "scatter": {
     "chi2": 76.4,
     "degrees": 84
-   }
+   },
+   "along_z": {
+    "0": {
+     "greatest": 0.196,
+     "spread": 0.175,
+     "greatest_without_early": 0.071,
+     "spread_without_early": 0.05
+    },
+    "1": {
+     "greatest": 0.073,
+     "spread": 0.097,
+     "greatest_without_early": 0.073,
+     "spread_without_early": 0.097
+    }
+   },
+   "waits_add_at_8_if_frequency": {
+    "0": -0.045,
+    "1": -0.067
+   },
+   "chi2_without_70_in_0": 15.4
   },
   "67": {
    "added_by_rest_in_each_pass": {
@@ -292,7 +349,26 @@
    "scatter": {
     "chi2": 96.2,
     "degrees": 84
-   }
+   },
+   "along_z": {
+    "0": {
+     "greatest": 0.162,
+     "spread": 0.228,
+     "greatest_without_early": 0.073,
+     "spread_without_early": 0.139
+    },
+    "1": {
+     "greatest": 0.054,
+     "spread": 0.037,
+     "greatest_without_early": 0.054,
+     "spread_without_early": 0.037
+    }
+   },
+   "waits_add_at_8_if_frequency": {
+    "0": -0.02,
+    "1": 0.001
+   },
+   "chi2_without_70_in_0": 22.4
   }
  }
 }

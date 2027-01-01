@@ -12,6 +12,7 @@ Usage: "$PYTHON" docs/evidence/kingston-cz-settling/passes.py [--out FILE | --ch
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import sys
 from pathlib import Path
@@ -25,6 +26,24 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_cz_settling_rule as rule  # noqa: E402
 
 RUN = ROOT / "results/live/2027-01-01T015934.681689Z"
+
+
+def lifted(heights: dict[str, float]) -> dict[str, float]:
+    """The greatest |z| and the spread, with the circuits that hold both pulses at once and without them."""
+    rest = [z for name, z in heights.items() if not name.startswith("early")]
+    return {
+        "greatest": round(max(map(abs, heights.values())), 3),
+        "spread": round(max(heights.values()) - min(heights.values()), 3),
+        "greatest_without_early": round(max(map(abs, rest)), 3),
+        "spread_without_early": round(max(rest) - min(rest), 3),
+    }
+
+
+def without(found: dict[str, Any], bit: str, rest: int) -> float:
+    """The chi squared of the best law, as read, when the turn at one rest has no weight."""
+    states = copy.deepcopy(found["neighbor_in"])
+    states[bit]["plain"][rest] = (states[bit]["plain"][rest][0], 1e3)
+    return rule.recovery(list(states.values()), False)["chi2"]
 
 
 def read() -> dict[str, Any]:
@@ -52,6 +71,11 @@ def read() -> dict[str, Any]:
             "added_by_rest_in_each_pass": rests,
             "phase_if_not_withheld": rule.phase_of(found),
             "scatter": {"chi2": round(chi2, 1), "degrees": degrees},
+            "along_z": {bit: lifted(s["along_z"]) for bit, s in found["neighbor_in"].items()},
+            "waits_add_at_8_if_frequency": {
+                bit: round(rule.by_waits(s["phase"], 8), 3) for bit, s in found["neighbor_in"].items()
+            },
+            "chi2_without_70_in_0": round(without(found, "0", 70), 1),
         }
     return {"schema": "kernel-cz-settling-passes-v1", "run": RUN.name, "sites": out}
 
