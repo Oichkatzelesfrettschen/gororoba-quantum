@@ -3,7 +3,32 @@
 `gororoba_quantum/spectra/timing.py` holds the residuals of a pulsar timing model with the model's own columns and its noise basis, takes both out together and
 searches the rest for a sinusoid. PINT (`pint-pulsar` 1.1.8) reads the files and evaluates the model. [PREDICTIONS.md](PREDICTIONS.md) fixes seven
 thresholds before a planted signal was scored (commit `28aa6f10e`). On two sets of ten pulsars of the NANOGrav 15-year release v2.1.0 the fit, the false alarms
-and the amplitude at a known period hold. **Naming an unknown period fails:** over two runs of both sets every planted sinusoid passes the threshold, and 34 of 40 are found at the right period.
+and the amplitude at a known period hold. **The first scan named 34 of 40 planted periods rightly, which was too few. A second method, which names a period only when no other fits as well, names 93 percent rightly on 46 pulsars it had not seen, and about 1 percent of its names are wrong** ([period sets](#period-sets-on-46-unread-pulsars)).
+
+## Period sets on 46 unread pulsars
+
+**All predictions that give a verdict hold, so the method is accepted for naming an unknown period, at the strength planted here and for periods from 30 days to the span.** The answer is every period whose statistic lies within a drop of the highest; a name is given only when they all lie within one resolution element. A trial without a name counts as a failure.
+[Predictions](PREDICTIONS-period-sets.md), [method](period_sets.py), [scorer](period_sets_score.py), records [period-sets-fresh.json](period-sets-fresh.json) (P1 to P7) and [period-sets-gaps.json](period-sets-gaps.json) (P8, P9), [runs](kaggle-period-sets/CASE.md). For each pulsar 200 trials at random periods and 200 at 300 days; errors are the spread between pulsars.
+
+| Id | Limit | Random periods | 300 days | Holds |
+|---|---|---|---|---|
+| P1, the set holds the true period | at least 95 percent | 98.5 +- 0.7 | 99.0 +- 0.7 | yes |
+| P2, wrong among the names | at most 5 percent | 1.1 | 0.7 | yes |
+| P3 and P4, named rightly | at least 90 percent | 92.6 +- 1.6 | 92.9 +- 2.5 | yes |
+| P5, pulsars with over 10 percent wrong names | at most 1 in 10 | | 2 of 46: J1730-2304 and J0023+0923 | yes |
+| P3a, the 36 pulsars over 6 years | at least 95 percent | | 96.4 +- 1.8 | yes |
+| P3b, the 9 pulsars under 5 years | at least 50 percent, at most 5 wrong | | 78.2 +- 9.4; 2.3 wrong | yes |
+| P6, short pulsars get a name less often | at least 10 points | | 16.7 | yes |
+| P7, void | | | 24 points, reported without a verdict | |
+| P8, the gap | at least 30 points in the median | | 61, over 6 pulsars | yes |
+| P9, the span without the gap | under 25 points in the median | | 16, over the same 6 | yes |
+
+- **What decides is the coverage, and first the gap.** The release leaves out Arecibo data of MJD 57984 to 58447 for a faulty local oscillator. Six long pulsars whose last 3.5 years hold that gap and whose first 3.5 years hold none over 250 days get 0 to 46 of 200 right names with it and 101 to 181 without.
+  Six pulsars carry P8 and P9, so their sizes are rough.
+- **Two weak pulsars.** J1730-2304 (3.4 years) gets 33 wrong names of 90 at 300 days, J0023+0923 (9.0 years) 26 of 137. In these two the set holds the true period in only 69 to 86 percent of the trials, and in no other pulsar under 96 percent. The drop is drawn from the release's noise model, and the published residuals of both hold a peak that this model rarely gives (below). That is part of the cause and not all of it, since nine others hold such a peak and get no wrong name at 300 days.
+- **The noise model of the release is too quiet for a quarter of the pulsars.** With nothing planted, 11 of the 46 have a highest peak that at most 1 percent of 1,000 draws from their own noise model reach, where half a pulsar is expected, and 18 reach 5 percent ([record](published-peaks.json), [script](published_peaks.py); exploratory, no prediction).
+  The periods run from 33 to 2,827 days and are not shared. The excess may be noise that the model leaves out or a signal; this scan does not separate them, and none is claimed. A false-alarm rate drawn from the release's model is therefore too low for real residuals, and a period named in them needs a second data set.
+- **Bounds.** One strength, an expected statistic of 60; sinusoids alone; the noise model of the release. A signal that is no sinusoid, and a weaker one, are not tested. The two kernels agree in every count and differ in the drop by at most 0.006.
 
 ## Mechanism
 
@@ -37,7 +62,7 @@ share A6 fails ([controls-corrected.json](controls-corrected.json)). [controls.j
 | V5 | 8 of 10 found, where 9 were asked | **no** |
 | V6 | median ratio 1.037 at the planted period, over 0.85 to 1.12 | yes |
 
-The adapter is therefore not accepted as a blind search for an unknown period. Read at a period given beforehand, the amplitude meets 0.9 to 1.1 in both sets (medians 0.997 and 1.037, single pulsars 0.85 to 1.15).
+The first scan is therefore not accepted as a blind search for an unknown period. Read at a period given beforehand, the amplitude meets 0.9 to 1.1 in both sets (medians 0.997 and 1.037, single pulsars 0.85 to 1.15).
 
 ## Replication with quantum-drawn seeds
 

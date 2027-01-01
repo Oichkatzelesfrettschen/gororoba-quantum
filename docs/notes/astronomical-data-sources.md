@@ -13,7 +13,7 @@ Held: the NANOGrav 15-year release v2.1.0 (Zenodo [16051178](https://zenodo.org/
 
 | Part of the release | Read | What it would decide |
 |---|---|---|
-| Narrowband arrival times | 20 pulsars at first; 46 more are set aside, still unread, for the test in [period sets](../evidence/spectra-arrival-times/PREDICTIONS-period-sets.md) | whether a period is named rightly on records not used to build the method |
+| Narrowband arrival times | 20 pulsars at first; 46 more, read once for the test in [period sets](../evidence/spectra-arrival-times/PREDICTIONS-period-sets.md) | whether a period is named rightly on records not used to build the method |
 | Wideband arrival times, 76 files | no | the same observations reduced another way: a change of the answer would point to the reduction. No second confirmation |
 | Noise chains, 152 files | one component of two pulsars | whether residual power at 196 days in J1022+1001 and at 30 days in J0509+0856 is noise that the parameter files leave out |
 | Alternate models, 543 files | no | how far an answer rests on one timing model |

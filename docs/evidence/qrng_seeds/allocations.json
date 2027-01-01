@@ -2549,6 +2549,13 @@
    "value": 52505,
    "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
    "index": 1
+  },
+  {
+   "path": "docs/evidence/spectra-arrival-times/published_peaks.py",
+   "name": "SEED",
+   "value": 21665,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 2
   }
  ],
  "runtime": [

@@ -1,0 +1,50 @@
+astropy==8.0.3
+astropy-iers-data==0.2026.12.28.0.32.20
+contourpy==1.4.0
+corner==2.3.0
+cycler==0.12.1
+emcee==3.1.6
+fonttools==4.69.1
+jplephem==2.24
+kiwisolver==1.5.1
+loguru==0.8.0
+matplotlib==3.11.2
+nestle==0.2.1
+numdifftools==0.11.2
+numpy==2.6.0
+packaging==26.4
+pillow==13.0.0
+pint-pulsar==1.1.8
+pyerfa==2.0.1.5
+pyparsing==3.3.4
+python-dateutil==4.0.0
+pyyaml==6.0.5
+scipy==1.18.1
+tzdata==2026.6
+uncertainties==3.3.0
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 79
+model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+stepping	: 0
+microcode	: 0xffffffff
+cpu MHz		: 2199.998
+cache size	: 56320 KB
+physical id	: 0
+siblings	: 4
+core id		: 0
+cpu cores	: 2
+apicid		: 0
+initial apicid	: 0
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 13
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap xsaveopt arat md_clear arch_capabilities
+bugs		: cpu_meltdown spectre_v1 spectre_v2 spec_store_bypass l1tf mds swapgs taa mmio_stale_data retbleed bhi spectre_v2_user its
+bogomips	: 4399.99
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 46 bits physical, 48 bits virtual
+power management:
