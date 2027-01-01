@@ -43,3 +43,29 @@ case, raw acquisition, provider record, credential or job changes.
 
 Independent reader reports and the workstation admission gate are not yet
 complete. Do not infer a merge decision from the local evidence alone.
+
+
+## Independent local review follow-up: bind the contract to the receipt
+
+At `a33f3e16a`, the independent reader copied the retained IQM run
+`2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover` and supplied
+a structurally valid contract with a 0.05 credit maximum beside its
+9.5 credit receipt. All six gates and the contract admitted it. A
+different provider's contract, a mismatched IQM case name, and a changed
+receipt manifest digest also admitted in the first control run.
+
+The contract verdict now checks provider identity and the available
+manifest/receipt binding, then compares the actual hard limits and
+relevant provider fields. It does not confuse an expected value with
+a hard provider limit. The four mutants now fail; the matched contract
+passes. Additional matched and narrower Quandela controls, matched
+and wrong-type Quantum Inspire controls, the retained sixteen IBM
+case/record pairs and an IBM per-job-ceiling mutant pass. The original
+four-provider pre-flight controls remain unchanged: no receipt or
+case file has been rewritten. The full touched suite above now passes
+256 tests under Python 3.14.7; the pinned lint and type tools pass.
+
+The old receipts bind their manifest but do not bind the bytes of
+`case_meta.json`. The verdict checks consistency of the retained
+artifacts, not the authenticity or scope of an external approval.
+Independent required model seats and the hosted review remain open.

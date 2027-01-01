@@ -71,7 +71,15 @@ already holds.
 | 5 health control | layout avoids every excluded qubit | preregistered readings, and the mitigations list for a hypercomplex case | pinned calibration set equals the compiled one | readout pair in the batch or a declared guard |
 | 6 approval and recovery | approval record consumed, collected job ids | quoted approval, job id in the receipt | quoted approval, job id in the receipt | quoted approval, batch job in the receipt |
 
-A directory that holds `case_meta.json` adds the contract verdict. A case awaiting approval fails gate 6 by design.
+A directory that holds `case_meta.json` adds the contract verdict. A structurally valid contract must also match
+the selected provider and its record. IBM compares the planned family/backend, shots, repetition delay, per-job
+and total ceilings, and reserve. Other receipts must bind the manifest's bytes and match its backend.
+IQM binds the manifest case name, selected job, prediction, calibration, shots, rate and credit ceiling;
+Quandela binds the receipt case name, platform, credits and shot ceilings; Quantum Inspire binds its backend
+type and shots. A narrower receipt ceiling is allowed, not a broader one. These checks compare the hard
+limits, not estimates as if they were additional provider caps. The older receipts do not bind the bytes of
+`case_meta.json`, and this consistency verdict is not a cryptographic attestation of the approval.
+A case awaiting approval fails gate 6 by design.
 Gate 3 reads `seed`-named keys of the plan files (`record.json`, or `cases.json` and `submission.json`); a run whose seeds
 sit only inside circuit files shows zero accounted values, and `ci/seed_provenance.py` remains the ledger check.
 

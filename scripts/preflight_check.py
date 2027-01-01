@@ -378,6 +378,110 @@ def approval(provider: str, directory: Path) -> tuple[bool, str]:
     return True, "approval recorded and the receipt names its recovery handle"
 
 
+def case_binding(provider: str, directory: Path, meta: dict[str, Any]) -> list[str]:
+    """Bind a structurally valid case to the recorded provider, manifest and available hard limits.
+
+    This is a consistency check, not a new approval or a provider-enforced cap. The older receipts
+    do not bind the bytes of case_meta.json, so the check cannot prove that the quote covers them.
+    """
+    contract_provider = "quantum_inspire" if provider == "qi" else provider
+    if meta["provider"] != contract_provider:
+        return [f"case provider differs from {provider}"]
+    block = meta[contract_provider]
+    problems: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            problems.append(message)
+
+    def at_most(actual: Any, ceiling: Any, label: str) -> None:
+        pair = numbers(actual, ceiling)
+        require(pair is not None and pair[0] <= pair[1], f"{label}: exceeds case limit or has no usable bound")
+
+    def equal_amount(actual: Any, expected: Any, label: str) -> None:
+        pair = numbers(actual, expected)
+        require(pair is not None and pair[0] == pair[1], f"{label}: differs from case or has no usable bound")
+
+    def same_integer(actual: Any, expected: int, label: str) -> None:
+        require(type(actual) is int and actual == expected, f"{label}: differs from case")
+
+    if provider == "ibm":
+        record = read(directory, "record.json", exact_numbers=True)
+        policy, plan = record.get("policy", {}), record.get("budget_plan", {})
+        groups, jobs = record.get("groups", []), plan.get("jobs", [])
+        require(
+            bool(groups)
+            and all(
+                group.get("group") == block["family"] and group.get("backend") == meta["backend"] for group in groups
+            ),
+            "record groups differ from case family/backend",
+        )
+        require(
+            bool(jobs) and all(job.get("backend") == meta["backend"] for job in jobs),
+            "budget jobs differ from case backend",
+        )
+        planned_backends = record.get("submission", {}).get("planned_backends")
+        if planned_backends is not None:
+            require(planned_backends == [meta["backend"]], "submission backend differs from case")
+        same_integer(record.get("shots"), meta["shots"], "record shots")
+        equal_amount(policy.get("rep_delay_seconds"), block["rep_delay_s"], "policy repetition delay")
+        at_most(policy.get("max_execution_seconds"), block["max_execution_seconds"], "policy per-job ceiling")
+        for job in jobs:
+            at_most(job.get("ceiling_seconds"), block["max_execution_seconds"], "budget per-job ceiling")
+        for name in ("max_total_execution_seconds", "combined_ceiling_seconds"):
+            at_most(plan.get(name), block["max_total_execution_seconds"], f"budget {name}")
+        at_most(block["reserve_seconds"], plan.get("reserve_seconds"), "case reserve against record reserve")
+        return problems
+
+    cases = read(directory, "cases.json", exact_numbers=True)
+    receipt = read(directory, "submission.json", exact_numbers=True)
+    require(
+        receipt.get("cases_sha256") == digest_of(directory / "cases.json"), "receipt does not bind cases.json bytes"
+    )
+    if provider == "iqm":
+        qc = receipt.get("qc")
+        require(
+            isinstance(qc, str) and qc == block["qc"] == meta["backend"] and qc in cases.get("qcs", []),
+            "IQM backend differs from case/manifest",
+        )
+        require(cases.get("case") == meta["case_id"], "IQM manifest case name differs from case_id")
+        require(cases.get("prediction_sha256") == block["prediction_sha256"], "IQM prediction digest differs from case")
+        at_most(receipt.get("max_credits"), block["max_credits"], "IQM receipt credit ceiling")
+        equal_amount(receipt.get("price_per_second"), block["price_per_second"], "IQM receipt rate")
+        jobs = [job for job in cases.get("jobs", []) if job.get("job") == receipt.get("job")]
+        if len(jobs) != 1 or not isinstance(qc, str):
+            problems.append("IQM receipt names no unique manifest job")
+        else:
+            job = jobs[0]
+            same_integer(job.get("shots"), meta["shots"], "IQM manifest shots")
+            maximum = job.get("max_credits", {}).get(qc)
+            at_most(maximum, block["max_credits"], "IQM manifest credit ceiling")
+            at_most(receipt.get("max_credits"), maximum, "IQM receipt against manifest credit ceiling")
+            equal_amount(receipt.get("expected_seconds"), job.get("expected_seconds"), "IQM receipt expected seconds")
+            require(
+                job.get("options", {}).get("calibration_set_id", {}).get(qc) == block["calibration_set_id"],
+                "IQM manifest calibration differs from case",
+            )
+    elif provider == "quandela":
+        platform = receipt.get("platform")
+        require(
+            platform == block["platform"] == meta["backend"] and platform in cases.get("platforms", []),
+            "Quandela platform differs from case/manifest",
+        )
+        require(receipt.get("case") == meta["case_id"], "Quandela receipt case name differs from case_id")
+        at_most(receipt.get("max_credits"), block["max_credits"], "Quandela receipt maximum credits")
+        at_most(receipt.get("credit_ceiling"), block["max_credits"], "Quandela receipt credit ceiling")
+        equal_amount(receipt.get("per_job_credits"), block["per_job_credits"], "Quandela receipt per-job rate")
+        at_most(cases.get("max_shots"), meta["shots"], "Quandela manifest shot ceiling")
+        at_most(receipt.get("max_shots"), cases.get("max_shots"), "Quandela receipt against manifest shot ceiling")
+    else:
+        for name, source in (("manifest", cases), ("receipt", receipt)):
+            require(source.get("backend") == meta["backend"], f"QI {name} backend differs from case")
+            same_integer(source.get("backend_type_id"), block["backend_type_id"], f"QI {name} backend type")
+            same_integer(source.get("shots"), meta["shots"], f"QI {name} shots")
+    return problems
+
+
 CHECKS: tuple[Callable[[str, Path], tuple[bool, str]], ...] = (baseline, fresh_read, seeds, budget, health, approval)
 
 
@@ -394,8 +498,11 @@ def evaluate(provider: str, directory: Path) -> list[Verdict]:
         verdicts.append(Verdict(f"gate {number} {name}", ok, detail))
     if (directory / check_case_contract.CASE_FILE).is_file():
         try:
-            problems = check_case_contract.check_case_dir(directory)
-        except (OSError, ValueError) as error:
+            meta = check_case_contract.read_decimal_json(directory / check_case_contract.CASE_FILE)
+            problems = check_case_contract.validate(meta)
+            if not problems:
+                problems = case_binding(provider, directory, meta)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
             problems = [f"{type(error).__name__}: {error}"]
         verdicts.append(
             Verdict("case contract", not problems, "; ".join(problems[:3]) or "case_meta.json holds the contract")
