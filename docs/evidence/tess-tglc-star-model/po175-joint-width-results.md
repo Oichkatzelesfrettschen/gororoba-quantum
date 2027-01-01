@@ -61,7 +61,7 @@ Descriptive. Height is signal over the noise of the control stars beside the bod
 | 15820 (1994 TB) | 86 | 3.9 | 1.38 | 1.47 | 0.00 (-0.15 to 0.19) |
 | 523620 (2007 RH283) | 86 | 3.3 | 1.45 | 1.12 | 0.26 (-0.09 to 0.52) |
 
-Every body gives a reading, each interval holds zero, and no planted place is lost.
+- Every body gives a reading, each interval holds zero, and no planted place is lost.
 - On sector 86, planted stars on other rows make such bodies read wider, by 0.02 to 0.16 px. 2007 XV50 and 2003 UP292 read narrower, so the shift does not explain them. Their intervals hold zero.
 - All eight bodies give at least the signal of their listed light, with a median of 1.4 times. The exploratory stack of sectors 19 and 45 is 1.36 times as high as listed.
 - *Hypothesis:* the cause is common. The scale from magnitude to light was fitted on main-belt asteroids of sector 19 with one color term, and distant bodies can be redder and can brighten more near opposition than their listed magnitudes assume. Measured colors and phase curves of these bodies would test it. No rule fixed this reading beforehand.
