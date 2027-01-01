@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from astropy.io import fits
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
 import in_grid_forced_scores as fs  # noqa: E402
 
 from tess.blind_search import huber_kappa, matched_filter, score_images, shift_sum  # noqa: E402
+from tess.ffi_field import frame_wcs  # noqa: E402
 
 BINS = 12
 SIDE = 48
@@ -69,6 +71,21 @@ class Selection(unittest.TestCase):
             {"ccd": "4", "inside_grid": "true", "on_science": "true", "name": "d"},
         ]
         self.assertEqual([r["name"] for r in fs.select_bodies(rows, 3)], ["a"])
+
+
+class Projection(unittest.TestCase):
+    def test_a_track_has_the_pixels_it_has_alone(self) -> None:
+        header = ROOT / "docs/evidence/tess-tglc-star-model/sector-45/wcs.txt"
+        wcs = frame_wcs(fits.Header.fromstring(header.read_text()))
+        # tracks of 20 places from the middle of the CCD to a corner, where the distortion takes most steps
+        start = np.linspace([1100.0, 1000.0], [2080.0, 2040.0], 40)
+        pixels = start[:, None] + np.arange(20.0)[:, None] * [0.31, -0.17]
+        radec = wcs.all_pix2world(pixels.reshape(-1, 2), 0).reshape(pixels.shape)
+        alone = np.stack([wcs.all_world2pix(track, 0) for track in radec])
+        together = wcs.all_world2pix(radec.reshape(-1, 2), 0).reshape(pixels.shape)
+        found = fs.trial_pixels(wcs, radec)
+        np.testing.assert_allclose(found, alone, rtol=0, atol=1e-10)
+        self.assertGreater(np.abs(together - alone).max(), 1e-8)
 
 
 class NearestTrial(unittest.TestCase):

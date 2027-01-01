@@ -99,8 +99,30 @@ def test_absent_file_gives_no_map(tmp_path):
 NEEDS_TORCH = pytest.mark.skipif(importlib.util.find_spec("torch") is None, reason="needs torch")
 
 
+@pytest.fixture
+def on_processor(monkeypatch):
+    """scan takes a card where it sees one; its arithmetic is the same on the processor, whose memory no other
+    process holds."""
+    import torch
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    return torch
+
+
 @NEEDS_TORCH
-def test_scan_recovers_position_rate_and_weight(monkeypatch):
+def test_scan_leaves_a_full_card_alone(monkeypatch, on_processor):
+    def full(*args, **kwargs):
+        raise on_processor.OutOfMemoryError("the card is full")
+
+    monkeypatch.setattr(on_processor.cuda, "_lazy_init", full)
+    monkeypatch.setattr(z, "HALF", 40)
+    weight = np.ones((3, 101, 101), np.float32)
+    best, _ = z.scan(weight, weight, z.T0 + np.arange(3.0), np.zeros((1, 3, 2)), np.array([0.0]))
+    require(best == pytest.approx(math.sqrt(3)))
+
+
+@NEEDS_TORCH
+def test_scan_recovers_position_rate_and_weight(monkeypatch, on_processor):
     """Nights of one group span five days, both axes curve, and the weights differ by night and vanish over a stripe."""
     monkeypatch.setattr(z, "HALF", 40)
     times = z.T0 + np.array([-40.0, -37.5, -35.0, -20.0, 0.0, 2.5, 5.0, 21.0, 40.0])
@@ -129,7 +151,7 @@ def test_scan_recovers_position_rate_and_weight(monkeypatch):
 
 @NEEDS_TORCH
 @pytest.mark.parametrize("axis", [0, 1])
-def test_scan_sums_the_weight_where_the_track_goes(monkeypatch, axis):
+def test_scan_sums_the_weight_where_the_track_goes(monkeypatch, on_processor, axis):
     """With a numerator of 1 everywhere S is the count of nights over the root of the weight summed along the track."""
     monkeypatch.setattr(z, "HALF", 40)
     times = z.T0 + np.array([4.0, 8.0, 20.0, 24.0, 40.0, 44.0])
@@ -150,7 +172,7 @@ def test_scan_sums_the_weight_where_the_track_goes(monkeypatch, axis):
 
 
 @NEEDS_TORCH
-def test_scan_leaves_out_places_with_little_weight(monkeypatch):
+def test_scan_leaves_out_places_with_little_weight(monkeypatch, on_processor):
     monkeypatch.setattr(z, "HALF", 80)
     half = 80 + 10
     weight = np.ones((3, 2 * half + 1, 2 * half + 1), np.float32)

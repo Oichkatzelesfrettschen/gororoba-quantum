@@ -3,7 +3,7 @@
 
 Usage (from this directory):
   python blind_s19_ccd3_vet.py score BINNED OUT DEST [--limit=N]
-  python blind_s19_ccd3_vet.py known DEST [--sb-ident FILE]
+  python blind_s19_ccd3_vet.py known DEST [--sb-ident FILE] [--closing DATE]
 
 score runs the work list of blind_s19_ccd3_shape.py under the V4 background (every admitted V4 forward peak, every
 grid7 injection, the rank-1 reversed snr peak of each core) and writes segments.tsv: for each track its robust score and
@@ -22,10 +22,15 @@ gets JPL Horizons positions seen from TESS (500@-95) at the bins of track-bins.t
 crossings.tsv records each such bin: the separation from the track in pixels and whether the bin carries weight at the
 track pixel; horizons.json.gz holds the answers. --sb-ident reads the sb_ident and Horizons answers from files in place
 of the network (the Horizons file beside it, horizons.json.gz). The probe takes no random input.
+
+A peak is closed only on answers no older than the day it is closed: JPL did not list 2018 PO175 on 2026-12-21, when
+this peak was vetted, and did five days later. --closing DATE (YYYY-MM-DD, UTC) states that day; known then stops unless
+every answer carries the day it was asked on and none is older. Answers asked by this script carry it.
 """
 
 from __future__ import annotations
 
+import datetime
 import gzip
 import json
 import math
@@ -413,7 +418,17 @@ def horizons_radec(answer: dict[str, Any], expect: str) -> list[tuple[float, flo
     return out
 
 
-def known(dest: Path, answers_file: Path | None) -> None:
+def require_current(answers: list[dict[str, Any]], closing: datetime.date) -> None:
+    """Stop unless every catalog answer was asked on the closing day of the peak or later."""
+    asked = [a.get("asked") for a in answers]
+    if not asked or not all(asked):
+        raise SystemExit("an sb_ident answer names no day it was asked on; ask again before the peak is closed")
+    oldest = min(datetime.date.fromisoformat(str(day)) for day in asked)
+    if oldest < closing:
+        raise SystemExit(f"an sb_ident answer is of {oldest}, older than the closing day {closing}; ask again")
+
+
+def known(dest: Path, answers_file: Path | None, closing: datetime.date | None = None) -> None:
     track = [tuple(float(v) for v in line.split("\t")) for line in (dest / "track.tsv").read_text().splitlines()[1:]]
     head, *body = (dest / "track-bins.tsv").read_text().splitlines()
     col = {name: k for k, name in enumerate(head.split("\t"))}
@@ -424,14 +439,17 @@ def known(dest: Path, answers_file: Path | None) -> None:
         with gzip.open(answers_file.parent / "horizons.json.gz", "rt") as handle:
             ephemerides = json.load(handle)
     else:
+        today = datetime.datetime.now(datetime.UTC).date().isoformat()
         answers = [
-            {"epoch": k, "kind": kind, "answer": fetch_json(sb_query(btjd, ra, dec, kind))}
+            {"epoch": k, "kind": kind, "asked": today, "answer": fetch_json(sb_query(btjd, ra, dec, kind))}
             for k, (btjd, ra, dec) in enumerate(track)
             for kind in KINDS
         ]
         ephemerides = {}
     if sorted((a["epoch"], a["kind"]) for a in answers) != sorted((k, c) for k in range(len(track)) for c in KINDS):
         raise SystemExit("sb_ident answers do not cover every epoch and kind")
+    if closing is not None:
+        require_current(answers, closing)
     rate = []
     for k in range(len(track)):
         a, c = (k, k + 1) if k + 1 < len(track) else (k - 1, k)
@@ -506,14 +524,31 @@ def known(dest: Path, answers_file: Path | None) -> None:
     )
 
 
+def split_options(argv: list[str], known_options: tuple[str, ...]) -> tuple[list[str], dict[str, str]]:
+    """The plain arguments, and the value of each option given as --name VALUE or --name=VALUE; another option stops."""
+    plain, given, rest = [], {}, iter(argv)
+    for word in rest:
+        if not word.startswith("--"):
+            plain.append(word)
+            continue
+        name, equals, value = word.partition("=")
+        value = value if equals else next(rest, "")
+        if name not in known_options or not value or value.startswith("--"):
+            raise SystemExit(f"{word} is no option with a value here")
+        given[name] = value
+    return plain, given
+
+
 def main() -> None:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args, given = split_options(
+        sys.argv[1:],
+        {"score": ("--limit",), "known": ("--sb-ident", "--closing")}.get(sys.argv[1] if sys.argv[1:] else "", ()),
+    )
     if args[:1] == ["score"] and len(args) == 4:
-        limit = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--limit=")), None)
-        score(Path(args[1]), Path(args[2]), Path(args[3]), limit)
-    elif args[:1] == ["known"] and len(args) in (2, 3):
-        flag = sys.argv.index("--sb-ident") if "--sb-ident" in sys.argv else None
-        known(Path(args[1]), Path(sys.argv[flag + 1]) if flag is not None else None)
+        score(Path(args[1]), Path(args[2]), Path(args[3]), int(given["--limit"]) if "--limit" in given else None)
+    elif args[:1] == ["known"] and len(args) == 2:
+        closing = datetime.date.fromisoformat(given["--closing"]) if "--closing" in given else None
+        known(Path(args[1]), Path(given["--sb-ident"]) if "--sb-ident" in given else None, closing)
     else:
         raise SystemExit(__doc__)
 

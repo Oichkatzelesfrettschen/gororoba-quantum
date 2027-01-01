@@ -61,6 +61,24 @@ A TESS pixel is 21 arcsec. The search put the peak at a trial distance of 36.3 a
 - IMCCE SkyBoT does not list the body at any of the three epochs ([skybot.txt](blind-s19-ccd3/ztf-stack/skybot.txt)), so the identity rests on JPL and the Minor Planet
   Center.
 
+### Against the bodies of Han et al.
+
+Comparison of 2026-12-31 with Tables 1 to 3 of arXiv 2611.18452v1, for this peak and for the body of
+[CCD 4](blind-s19-ccd4-seasons-results.md) (a 39.39 au, e 0.108, i 16.79 degrees, perihelion 35.14 au). Neither is among
+the eleven TNOs or the eight candidates.
+
+- Two of the TNOs were seen in sector 19. TESS TNO-2 (camera 1 CCD 4, 56.9 au, a 62.6 au, i 16.40 degrees) is
+  2010 WD81, which the search of CCD 4 recovers as a catalogued body. TESS TNO-5 (i 24.30 degrees) stood on camera 1
+  CCD 1, which has not been searched here.
+- Of the nine others only TESS TNO-9 (i 16.70 degrees, a 39.22 au) has an inclination within 1 degree of either body. It
+  lies near the body of CCD 4 in both elements and differs in eccentricity (0.239 +- 0.003 against 0.108) and in distance
+  from the Sun: 31.2 au, inside that body's perihelion.
+- No candidate was seen in sector 19. 2018 PO175 (i 17.77 degrees) and the body of CCD 4 never come nearer than 36.8 and
+  35.1 au. Candidates 1, 2, 3 and 7 stood at 26.5 to 34.7 au. Candidates 4, 5, 6 and 8 have inclinations of 37.2, 24.0,
+  12.1 and 23.6 degrees.
+
+The paper names no body at either place, and the comparison does not say whether its search passed over them.
+
 ## What changes
 
 - The reading "consistent with noise" in [the cross-sector results](blind-s19-ccd3-cross-sector-results.md) is superseded. That test had no power at this flux, as
@@ -69,7 +87,8 @@ A TESS pixel is 21 arcsec. The search put the peak at a trial distance of 36.3 a
 - The TESS flux of 0.60 to 0.75 e/s reads V 21.8 to 21.56 on the record's scale, 0.2 to 0.4 magnitudes brighter than JPL's V. A selected peak is biased
   high, and a red body is brighter in the TESS band; these data do not separate the two.
 - A catalog check is dated: JPL's service did not list the body here on 2026-12-21 and listed it five days later. A peak that survives vetting needs the check
-  repeated before it is closed.
+  repeated before it is closed. The vetting code holds that rule since 2026-12-31: `blind_s19_ccd3_vet.py known DEST --closing DATE` stops on
+  an answer older than the closing day or without a day, as the retained answers of 2026-12-21 are.
 
 ## Limits
 

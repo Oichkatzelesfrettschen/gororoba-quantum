@@ -202,12 +202,13 @@ of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors fr
   ccd3-030. Two of the five that agree do so by the registered rule for a half beyond r 22.2, the faintest tried: ccd3-047,
   and ccd3-005, where 97 percent pass at 22.2 and the metadata put the half at 22.03. What the injections give at the nine places stands: from 94 to 100 percent of the bodies of r 21.4 pass,
   from 41 to 100 percent of those of r 21.8, and from none to 97 percent of those of r 22.2. The other 84 readable places
-  and the 4 closed ones have no measured depth.
+  and the 4 closed ones have no measured depth. Note of 2027-01-01: five more places have one now, and all 14 have it on
+  the target's own sky ([depth on the sky](ztf-second-stage/SKY.md)): from 92 to 100 percent pass at r 21.4.
 - **What the null result excludes** is a body on the TESS track and inside the stacked orbit family, at the nine places,
   with the share its magnitude has above: nearly all at r 21.4, and at some places none at 22.2. Its limits:
   - The injected bodies are steady and have g - r of 0.65. A redder one loses depth in the g images.
   - They lie in the null cells about a target and on one draw of 64 tracks. The sky of the target itself was not tried,
-    and a star near it can mask more there.
+    and a star near it can mask more there. Note of 2027-01-01: [tried since](ztf-second-stage/SKY.md), it is as deep.
   - Nothing brighter than r 21.4 was injected. The stack drops pixels beyond 4 sigma in one image, so it loses the core
     of a body that single images show.
   - It says nothing of a place that is closed or out of reach, and a TESS peak that is noise gives the same reading.
@@ -219,9 +220,11 @@ of the 740 cells beside a target lay over the bar at 0.1, 0.5 standard errors fr
   and ccd3-047, 52 to 56 images) pass 72 to 97 percent of the bodies of r 22.2, and the five quiet ones 0 to 38. The fourth, ccd4-044
   with 144, passes none and agrees with its metadata. The quiet places lie between 0.29 mag brighter than the
   metadata say and 0.04 fainter. Whether a crowded night gives less depth than its count of images promises is not
-  measured, and none of the five widest places took injections.
+  measured, and none of the five widest places took injections. Note of 2027-01-01: they have since, and lie 0.06 to over
+  0.26 mag deeper than the metadata say.
 - **Two null cells lie above the bar** (exploratory, from `places-nulls.tsv.gz`): 8.13 at ccd3-017, S 12.39 at (-288, -288) arcsec and coverage 0.64, and
   7.11 at ccd3-001, S 7.79. A third, at 6.58, is the bar. Their cause is not known; a star's residual or a real body off the track could do it.
+  Note of 2027-01-01: the first is one night of 51 images and the second fixed sky ([cells](ztf-second-stage/SKY.md#the-two-null-cells-above-the-bar)).
   They raise the bar and cannot make a target pass. Without the four highest cells the bar would lie at 4.8, still
   above every target.
 - **The second stage gains no candidate here.** Lowering the TESS threshold to 6.0 admitted 119 places, 99 of them in
