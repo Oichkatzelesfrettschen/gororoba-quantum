@@ -35,5 +35,12 @@ joint bar: chi-square under 3 or a loss of at most 6.88; planted pairs kept
   6.5 to 99, 186 by 313: present 0.9832, loss 0.8341, joint 0.9595, joint less present -0.0237 0.0062
   ccd4 with 45: 42 chance pairs by the present linker and 41 by the joint bar; both lists forward 21 and 19, where chance gives 14.0 and 13.7
   ccd3 with 45: 2 chance pairs by the present linker and 2 by the joint bar; both lists forward 3 and 3, where chance gives 0.7 and 0.7
+  both lists forward on ccd3: place in 19, place in 45, scores, loss, chi-square
+    1988,713 314,68 8.3526 7.6449 4.59 0.18
+    1552,85 1188,538 6.1965 5.6113 15.30 2.51
+    2068,971 463,136 5.8474 5.4827 5.35 2.79
 SL-5 fails: 2 links of chance on CCD 3
 SL-6 holds: 2 by the joint bar, 0 pairs linked by one alone
+SL-7 holds: 57 links of chance in 1,000,000 rolled pairs
+SL-8 holds: 54 by the joint bar, 29 pairs linked by one alone
+lists with surfaces are read with the joint bar
