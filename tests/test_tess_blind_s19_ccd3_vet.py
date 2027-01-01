@@ -74,7 +74,12 @@ class ClosingTest(unittest.TestCase):
             self.assertEqual(
                 vet.split_options(["known", "d", *words], names), (["known", "d"], {"--closing": "2026-12-31"})
             )
-        for words in (["--closin=2026-12-31"], ["--closing"], ["--closing="]):
+        for words in (
+            ["--closin=2026-12-31"],
+            ["--closing"],
+            ["--closing="],
+            ["--sb-ident", "--closing", "2026-12-31"],
+        ):
             with self.assertRaisesRegex(SystemExit, "no option"):
                 vet.split_options(["known", "d", *words], names)
 

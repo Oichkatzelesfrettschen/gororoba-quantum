@@ -125,6 +125,21 @@ def excesses(held: Any, places: np.ndarray) -> np.ndarray:
     return out
 
 
+def star_gap(held: Any, places: np.ndarray) -> tuple[float, float]:
+    """The mean excess over that with moved stars, and its error with each peak left out of both in turn: the moved
+    stars meet the same peaks eight times."""
+    own, turned = excesses(held, places), np.stack([excesses(held, places + m) for m in moved()])
+    whole = float(np.nanmean(own) - np.nanmean(turned))
+    left = [np.nanmean(np.delete(own, k)) - np.nanmean(np.delete(turned, k, 1)) for k in range(len(own))]
+    return whole, float(np.sqrt((len(own) - 1) * np.var(left)))
+
+
+def rescaled(held: Any, rows: list[Row]) -> list[Row]:
+    """The listed peaks with the null scale of their own shell and nothing else of a search by shell."""
+    own = held["shell_scale"][np.arange(len(rows)), held["shell"]]
+    return [r | {"value": str(float(r["value"]) * a / b)} for r, a, b in zip(rows, held["scale"], own, strict=True)]
+
+
 def starts_near(rows: list[Row], places: np.ndarray) -> float:
     """The share of the peaks whose own place lies within NEAR px of a star."""
     at = np.array([[float(r["column"]), float(r["row"])] for r in rows])
@@ -206,6 +221,11 @@ def report_text() -> str:
             f"{counts[1]} under a null by shell"
         )
         text.append(f"  R {bars[0]:.3f} and {bars[1]:.3f}")
+        alone = rescaled(held, listed)
+        text.append(
+            f"  the scale alone, on the {len(listed)} listed peaks: {beyond(listed, 3)} far ones before and "
+            f"{beyond(alone, 3)} after, R {highest(alone):.3f}"
+        )
         plain = read(OUT / "ccd4-V4-grid7.tsv.gz") if field == "ccd4" else one_pass(field)
         before, after = found_bodies(plain, bars[0]), found_bodies(shell["grid7"], bars[1])
         gained, lost = (
@@ -219,8 +239,7 @@ def report_text() -> str:
         places = star_places(field)
         real, turned = excesses(held, places), np.concatenate([excesses(held, places + m) for m in moved()])
         real, turned = real[np.isfinite(real)], turned[np.isfinite(turned)]
-        gap = float(real.mean() - turned.mean())
-        error = float(np.sqrt(real.var(ddof=1) / len(real) + turned.var(ddof=1) / len(turned)))
+        gap, error = star_gap(held, places)
         text.append(
             f"  star excess of {len(real)} of {STARRED} reversed peaks {real.mean():+.3f}, "
             f"{(real >= EXCESS).mean():.3f} at {EXCESS:g} or more; {len(turned)} with moved stars "

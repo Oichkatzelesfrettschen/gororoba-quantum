@@ -11,7 +11,7 @@ on the path add to a smaller share of the peaks, some of the highest among them.
 | RC-2 | with a null by shell at most 43 of the 192 highest lie beyond 70 au | 14, where 87 did | holds |
 | RC-3 | R of sector 45 falls by no more than 0.15, that of CCD 3 by 0.15 or more | rises by 0.29; falls by 0.78 | holds |
 | RC-4 | planted bodies found change by 10 or fewer | 254 to 252, 241 to 247, 252 to 253 of 256 | holds |
-| RC-5 | star excess of sector 45 at least 0.3 above moved stars, by over two errors | +0.91 +- 0.14 | holds |
+| RC-5 | star excess of sector 45 at least 0.3 above moved stars, by over two errors | +0.91 +- 0.13 | holds |
 
 Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the first cause was seen on one of them.
 
@@ -32,6 +32,10 @@ Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the fir
 
 - **The scale grows with the distance on all three CCDs,** in the same order and by nearly the same amounts. The one null
   is drawn evenly from about 15,900 trials, of which some 650 are far ones, so it is the null of the near trials.
+- **The scale alone does it.** The 1,000 listed peaks of sector 45, each divided by the scale of its own shell and not
+  searched again, hold 17 far ones among the three highest of each core and give R 7.438, against 14 and 7.436 from the
+  search. On CCD 3 they give R 6.394 against 6.389. CCDs 3 and 4 keep scales of 250 peaks, too few for the count, and on CCD 4
+  too few for R (6.576 against 6.936).
 - **With a null of its own the far shell loses its excess of peaks.** It had 45 to 64 percent of the three highest of each
   core and keeps 7 to 10 percent. Four shells of equal noise would share by their numbers of trials and not equally.
 - **R falls where the far shell set it and rises where the first shell did.** The first shell has the smaller noise, and a
@@ -39,7 +43,8 @@ Sector 45 was the test. CCDs 3 and 4 of sector 19 stand beside it, since the fir
 - **The catalogued bodies found stay the same,** three, three and one. The list they are
   held against is older than 2018 PO175, which both searches of CCD 3 find as well. The
   [known-body gate](../known-body-gate/RESULT.md) finds the same five bodies of CCDs 3 and 4 under both and reads undecided.
-  Its change in z is zero by construction, since it holds each body against the null of its own track.
+  The change in z from the one null to the null by shell is zero by construction, since the gate holds each body against the
+  null of its own track.
 
 ## Stars on the path
 

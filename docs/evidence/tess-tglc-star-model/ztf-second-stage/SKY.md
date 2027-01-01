@@ -8,7 +8,7 @@ record is [PREDICTIONS-ztf-second-stage-sky.md](../PREDICTIONS-ztf-second-stage-
 
 | | Prediction | Result | |
 |---|---|---|---|
-| Control | S within 0.3 of the whole stack in the median, shares within 0.05 | -0.004; 0.0006 | stands |
+| Control | S within 0.3 of the whole stack in the median, shares within 0.05 | -0.004; 0.0006 over all sets | stands |
 | Z-1 | at 3 or more of the five wide places half recovery is fainter than the metadata say | 5 of 5, by 0.06 to 0.16 mag and at ccd3-027 by over 0.26 | holds |
 | Z-2 | there 0.9 or more of the bodies of r 21.4 pass a common bar of 10.4, and at 3 or more places fewer pass their own | 1.00 at each; 0.97 to 1.00 pass their own | fails |
 | Z-3 | shares on the targets' sky within 0.05 of those in the null cells, at most two places over 0.15 apart at r 21.8 | 0.650 against 0.631; one place | holds |
@@ -33,6 +33,10 @@ record is [PREDICTIONS-ztf-second-stage-sky.md](../PREDICTIONS-ztf-second-stage-
 | ccd4-025, wide | 14.78 | 21.54 | 21.60 | 21.60 |
 | ccd4-039, wide | 17.81 | 21.43 | 21.59 | 21.59 |
 
+- **The control reads the shares over all 27 sets together,** as its code did before this reading. One set alone, ccd3-030 at
+  r 22.2, is 0.078 apart, 5 of 64 bodies, and would fail a limit on each set. Without that place the targets pass 0.022
+  more often than the null cells, and with it 0.020. The control plants in null cells, so it does not check the
+  reading at a target by itself.
 - **A wide null costs these places some depth and does not blind them.** The five hold many images, so their bodies
   score high too. At r 21.4 nearly all pass even the bar of 17.8; at r 21.8 no more than 0.23 do at four of the five.
 - **The metadata err in both directions.** They count a night as six images at most, which is too few where a night holds
@@ -48,9 +52,13 @@ record is [PREDICTIONS-ztf-second-stage-sky.md](../PREDICTIONS-ztf-second-stage-
   kept here. JPL lists no body nearer than 188 arcsec at V under 24 (asked on 2027-01-01 UTC). What stood
   there is not named. Without that night S is 4.14, under every bar.
 - **ccd3-001, S 7.86, is fixed sky.** The place its strongest night reads gives +4.3 over 15 other nights, which a moving
-  body cannot do and a residual of a star can. That night gives only 0.93 of S, so every night was then read the same way,
+  body cannot do and a residual of a star can. That night gives only 0.93 of the 7.86, so every night was then read the same way,
   after the fact: each gives up the flux that the other nights show at its place. S falls to 5.93, and the null cells
-  of the place have 6.20 with a spread of 0.29. The same step leaves ccd3-017 at 8.84, since its one night stays.
+  of the place have 6.20 with a spread of 0.29. A night counts as another when the track is over 6 arcsec away by then; 3, 12
+  and 24 give the same. The same step leaves ccd3-017 at 8.84, since its one night stays.
+
+These sums take the weight of each pixel, where the stack takes that of a block of pixels. So S reads 12.46 and 7.86 here
+and 12.39 and 7.79 in the stack.
 
 Neither is a source on a track, so neither speaks against the null result. Both show that null cells hold more than
 noise, which the bar takes in, since it is set from their scatter.

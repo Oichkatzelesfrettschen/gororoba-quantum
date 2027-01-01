@@ -338,7 +338,7 @@ def report_text() -> str:
         bar = float(losses[count - 1])
         new, old = loss <= bar, chi < level
         gap = float(new.mean() - old.mean())
-        line = f"  {level:g} {count} {old.mean():.4f}; {bar:.2f} {new.mean():.4f}; "
+        line = f"  {level:g} {count} {old.mean():.4f}; {bar:.3f} {new.mean():.4f}; "
         line += f"{gap:+.4f} {error_of(new * 1.0 - old):.4f}"
         return bar, gap, line
 
@@ -355,7 +355,7 @@ def report_text() -> str:
         counts = [int((held["chi"][m] < control.LEVEL).sum()) for m in (some, few)]
         text.append(
             f"{p[0]} 19 with {p[1]} 45: {counts[0]} links of chance under {control.LEVEL:g}, {counts[1]} of them "
-            f"of the {OLD_TOP} highest; {int((held['loss'][some] <= bar).sum())} lose {bar:.2f} or less"
+            f"of the {OLD_TOP} highest; {int((held['loss'][some] <= bar).sum())} lose {bar:.3f} or less"
         )
     old = sum(int((held["chi"][pairing(held, *p, OLD_TOP)] < control.LEVEL).sum()) for p in CHANCE)
     text.append(f"on the lists of the linker of record {old} chance links, where it counted {OLD_LINKS}")

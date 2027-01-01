@@ -533,7 +533,7 @@ def split_options(argv: list[str], known_options: tuple[str, ...]) -> tuple[list
             continue
         name, equals, value = word.partition("=")
         value = value if equals else next(rest, "")
-        if name not in known_options or not value:
+        if name not in known_options or not value or value.startswith("--"):
             raise SystemExit(f"{word} is no option with a value here")
         given[name] = value
     return plain, given

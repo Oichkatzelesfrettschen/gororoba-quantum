@@ -24,9 +24,9 @@ The record is [PREDICTIONS-surface-link.md](../PREDICTIONS-surface-link.md) with
 Both read the 250 highest peaks a pass of CCD 4 in sector 19 and the 1,000 highest a pass of sector 45, over the same
 allowed orbits. The present linker takes the highest trial of a peak as its motion, with a scatter of 1.05 arcsec a day,
 and links under a chi-square of 4. The surface linker adds the two squared scores along one orbit and links when they
-lose no more than a bar. At a bar of 8.03 it links as many chance pairs, 42.
+lose no more than a bar. At a bar of 8.035 it links as many chance pairs, 42.
 
-| Planted pairs, score in both sectors | Present | Surface at 8.03 | Joint |
+| Planted pairs, score in both sectors | Present | Surface at 8.035 | Joint |
 |---|---:|---:|---:|
 | 5 to 6.5 | 0.810 | 0.867 | 0.870 |
 | 6.5 and more | 0.983 | 0.834 | 0.960 |
@@ -36,7 +36,7 @@ lose no more than a bar. At a bar of 8.03 it links as many chance pairs, 42.
   small error costs a high score more, so one bar of loss refuses bright bodies.
 - **The known bodies say the same.** 2003 UP292 has a chi-square of 7.61 and loses 6.48: the surface linker alone links it.
   Chaos has 1.55 and loses 9.80: the present linker alone links it. 2003 VS2 links by both. The pair without a name has
-  2.14 and loses 17.41, more than 0.99 of the planted pairs.
+  2.14 and loses 17.41, more than 0.98 of the faint planted pairs do.
 - **The record's first rule is not followed.** It said that the surface linker replaces the present one if SL-3 fails.
   SL-3 compared scores of 5 to 6.5 alone. Over the brighter pairs the replacement would lose 0.15. That was read after the
   fact, and it speaks against a change that would drop a known body, Chaos.
@@ -82,6 +82,8 @@ the two bodies and the pair without a name. By the surface linker they link 16. 
 
 - A share of planted pairs is no share of sky bodies. Each pair joins two bodies planted apart, and the orbits are those of
   2003 UP292 turned to their motions.
+- Real pairs choose among 29,029 orbits with errors of place fitted, planted ones among the 7,452 of 2003 UP292. Both linkers
+  are read on the same orbits, so the gains compare like with like, and their size is that of this set of orbits.
 - All pairs share 512 planted bodies a sector, so the errors count bodies and not pairs.
 - A planted body without a peak of 5 or more in its sector has no surface and enters no share.
 - The loss is read on squares of 1 arcsec a day, interpolated, out to 12 arcsec a day from the peak.

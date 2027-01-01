@@ -50,6 +50,18 @@ class ExcessTest(unittest.TestCase):
         self.assertTrue(np.isnan(causes.excesses(held, np.array([[1500.0, 700.0]]))[0]))
         self.assertTrue(np.isnan(causes.excesses(held, np.array([[495.5, 700.0]]))[0]))
 
+    def test_moved_stars_count_each_peak_once_in_the_error(self) -> None:
+        held = peaks(6)
+        held["bins"][:, 0, :8] += np.arange(6)[:, None]
+        own = causes.excesses(held, np.array([[500.0, 700.0]]))
+        with mock.patch.object(causes, "moved", return_value=[np.array([20.0, 0.0])]):
+            once = causes.star_gap(held, np.array([[500.0, 700.0]]))
+            moved = causes.excesses(held, np.array([[520.0, 700.0]]))
+        with mock.patch.object(causes, "moved", return_value=[np.array([20.0, 0.0])] * 8):
+            eight = causes.star_gap(held, np.array([[500.0, 700.0]]))
+        np.testing.assert_allclose(once, eight)
+        np.testing.assert_allclose(once, [(own - moved).mean(), (own - moved).std(ddof=1) / np.sqrt(6)])
+
 
 class ClassTest(unittest.TestCase):
     def test_each_cause_is_named_and_the_first_one_wins(self) -> None:
@@ -68,6 +80,13 @@ class ClassTest(unittest.TestCase):
 
 
 class CountTest(unittest.TestCase):
+    def test_a_listed_peak_takes_the_scale_of_its_own_shell(self) -> None:
+        held = peaks(2)
+        held["shell"][1] = causes.FAR_SHELL
+        held["shell_scale"][1, causes.FAR_SHELL] = 1.25
+        found = causes.rescaled(held, [{"value": "6.0"}, {"value": "6.0"}])
+        self.assertEqual([float(r["value"]) for r in found], [6.0, 4.8])
+
     def test_far_peaks_count_among_the_highest_of_each_core(self) -> None:
         rows = [
             {"core": core, "value": str(value), "delta_au": str(far)}

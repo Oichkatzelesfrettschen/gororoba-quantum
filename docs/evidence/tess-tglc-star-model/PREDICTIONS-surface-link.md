@@ -94,5 +94,5 @@ smaller number of links decides nothing, and the present linker stays.
 ## Correction, 2027-01-01
 
 The first addendum says that the joint bar links 42 chance pairs of CCD 4. It links 41: the pair that the bar was set by
-loses 6.8804, and 6.88 is that number rounded down. The bar stays as it was recorded, and every count uses it. The orbits
+loses 6.8804, and 6.88 is that number rounded down. The equal-chance bar written 8.03 is 8.035. The bar stays as it was recorded, and every count uses it. The orbits
 of the three other real pairs, which the method promises, were first read after a review asked for them.

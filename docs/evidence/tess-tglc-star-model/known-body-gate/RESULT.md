@@ -222,7 +222,7 @@ Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate 
   7.17) and under V2k30 (8.44). CCD 4 finds 84922, 2010 WD81 and Chaos under V4 (threshold 7.27,
   [blind-s19-ccd4-v4-results.md](../blind-s19-ccd4-v4-results.md)) and the same three under V2k30 (7.01). Four found
   before and the same four after: the blind finds agree with the undecided verdict.
-- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 18 scored usable bodies.
+- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 18 scored usable bodies (19 with 2018 PO175).
 
 Limits of this run:
 
