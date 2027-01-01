@@ -5,7 +5,7 @@ Read on 2027-01-01 UTC from the disk of gororoba-open `data/external` (87 GB), i
 ## Answer
 
 The available measurements are not used to the full, and for most of them that is right: a data set is worth reading when it can change one named answer. The pulsar work is the exception. It read 20 of the 68 pulsars of one release, the ones with the smallest files and so mostly the shortest records. Whether a period can be named depends on the
-length of the record and, on those 20, more on the gap of about 490 days near MJD 57975 to 58465 that 15 of them share. A second array that observed through that gap is worth more than a few years added elsewhere. The rest of that release, four parts of it that no code opens, and five public releases hold what it lacked.
+length of the record and, on those 20, more on the gap of about 490 days near MJD 57975 to 58465 that 15 of them share, where the release leaves out Arecibo data for a faulty local oscillator. A second array that observed through that gap is worth more than a few years added elsewhere. The rest of that release, four parts of it that no code opens, and five public releases hold what it lacked.
 
 ## Pulsar timing
 

@@ -66,6 +66,11 @@ Two predictions take its place. They need the first 3.5 years of each long pulsa
 | P8 | The gap: among the long fresh pulsars whose last 3.5 years hold a gap over 400 days and whose first hold none over 250, the first 3.5 years give more right names at 300 days, by at least 30 percentage points in the median | a smaller difference, or fewer than five such pulsars (then not decided) |
 | P9 | The span without the gap: in those first 3.5 years the share of right names at 300 days lies less than 25 percentage points under that of the whole record, in the median | a larger fall: the span then matters by itself |
 
+Added on 2027-01-01 at 03:07 UTC, still before any output of the fresh set was read:
+
+- **Where the gap comes from.** The release names it: its configuration files leave out the PUPPI data of Arecibo from MJD 57984 to 58447 for "a bad LO at Arecibo" (`narrowband/config/J2229+2643.nb.yaml`, `J1923+2515.nb.yaml`). The pulsars were observed then. So only pulsars timed at Arecibo have this gap, and another array that timed them in those months would fill it.
+- **Which run is the record.** The kernel `nanograv-period-sets` decides P1 to P6 and `nanograv-period-gaps` decides P8 and P9. Both measure the whole records and the two last-years cuts from the same seed, so these fields are compared first and a difference is reported. The second kernel went out without a review of its own.
+
 ## Predictions
 
 | Id | Prediction | Counts against it |
