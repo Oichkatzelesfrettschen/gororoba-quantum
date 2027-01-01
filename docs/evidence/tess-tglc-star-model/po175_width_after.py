@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -87,25 +88,47 @@ def passes(added: float, seed: int) -> dict[str, Any]:
     return record
 
 
+@dataclass
+class Planted:
+    """The planted stacks of the eight of one kind."""
+
+    held: dict[str, np.ndarray]
+    light: np.ndarray
+
+    def __call__(self, kind: int) -> list[dict[str, float]]:
+        return bw.planted_stacks(self.held, jw.ORDER, self.light, kind)
+
+
+@dataclass
+class WithoutPlace:
+    """The ends of the interval without the stacks that hold one place of 2003 VS2."""
+
+    at: dict[str, float]
+    every: list[dict[str, float]]
+    place: np.ndarray
+
+    def __call__(self, out: int) -> list[float]:
+        kept = [p for p, k in zip(self.every, self.place, strict=True) if k != out]
+        return list(bw.compared(self.at, kept)["excess_interval"])
+
+
 def steadiness(held: dict[str, np.ndarray]) -> dict[str, Any]:
     """The excess of the stack of eight with the rise of width with height taken out of the planted stacks near it, and
     the error of the interval ends by leaving out each place of 2003 VS2, which holds most of the weight."""
+    import parallel
+
     light = jw.lights(jw.ORDER)
     at = bw.measure(bw.stack(np.stack([held[f"body/{n}"] for n in jw.ORDER]), light))
     kinds = jw.scales_of(jw.ORDER)
-    every = [p for kind in kinds for p in bw.planted_stacks(held, jw.ORDER, light, kind)]
+    stars = {key: held[key] for key in (f"planted/{n}" for n in jw.ORDER)}
+    every = [p for found in parallel.ordered_map(Planted(stars, light), list(kinds), min_items=2) for p in found]
     place = np.tile(np.arange(bw.PLACES), bw.ROUNDS * len(kinds))
     whole = [p for p in every if p["whole"]]
     near = sorted(whole, key=lambda p: abs(p["height"] - at["height"]))[: len(whole) // 4]
     height, width = (np.array([p[key] for p in near]) for key in ("height", "width"))
     rise = float(np.polyfit(height, width, 1)[0])
     level = width - rise * (height - at["height"])
-    ends = np.array(
-        [
-            bw.compared(at, [p for p, k in zip(every, place, strict=True) if k != out])["excess_interval"]
-            for out in range(bw.PLACES)
-        ]
-    )
+    ends = np.array(parallel.ordered_map(WithoutPlace(at, every, place), list(range(bw.PLACES)), min_items=2))
     error = np.sqrt((bw.PLACES - 1) / bw.PLACES * ((ends - ends.mean(0)) ** 2).sum(0))
     return {
         "excess_interval": bw.compared(at, every)["excess_interval"],

@@ -42,3 +42,11 @@ Every reader recomputed the verdicts or ran their check, and none moves a call. 
 | The slope of 0.009 px comes from the low rows | vibe | Stated |
 
 On c889e0c73 the Advisor let the verdict stand and asked for the last six rows, the intervals of each block shape in after.json, and what the exploratory fields say on the detector. The commit that adds this line holds them.
+
+## The hosted round
+
+Codex reads 1f695f876.
+
+| Finding | Disposition |
+|---|---|
+| The planted stacks are fitted in one process | Fixed in the commit that adds this row: the stacks and the intervals without a place go through parallel.ordered_map, and `check` passes on the same record |
