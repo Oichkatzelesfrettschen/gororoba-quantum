@@ -25,7 +25,8 @@ extend-exclude = [
 [tool.ruff.lint]
 # S101 bans assert: python -O strips it, so a check must raise explicitly to
 # hold in every interpreter mode, and the gates run each command once.
-select = ["E", "W", "F", "I", "B", "UP", "S101"]
+# NPY002 bans NumPy's global generator, which any code of the same process can reseed.
+select = ["E", "W", "F", "I", "B", "UP", "S101", "NPY002"]
 # PEP 695 `type` aliases evaluate lazily and change runtime use of the aliases.
 ignore = ["UP040"]
 
@@ -42,6 +43,31 @@ ignore = ["UP040"]
 # The conjecture probes of the pathion kernel map put the repository's script directories on sys.path before
 # importing from them, and print long diagnostic rows.
 "docs/evidence/pathion-kernel-map/conjectures/*.py" = ["E402", "E501"]
+# Finished evidence and review scripts keep the bytes that ran. modgemm_bench.py deletes its names after their last use;
+# the others hold an unused import or variable.
+"docs/archive/reviews/cd-tower/twisted-tower-check/check.py" = ["F841"]
+"docs/archive/reviews/cd-tower/twisted-tower-check/inv.py" = ["F401"]
+"docs/archive/reviews/das-mergus-checks/algebra/check_cz_ranks.py" = ["F841"]
+"docs/archive/reviews/das-mergus-checks/algebra/check_det_membership.py" = ["F401"]
+"docs/archive/reviews/das-mergus-checks/algebra/check_small.py" = ["F841"]
+"docs/archive/reviews/das-mergus-checks/algebra/check_strata.py" = ["F401"]
+"docs/archive/reviews/das-mergus-checks/algebra/check_witnesses.py" = ["F401"]
+"docs/archive/reviews/das-mergus-checks/data/census.py" = ["F401"]
+"docs/archive/reviews/das-mergus-checks/data/decode.py" = ["F401"]
+"docs/archive/reviews/das-mergus-checks/data/exact.py" = ["F841"]
+"docs/archive/reviews/das-mergus-checks/data/misc.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/memory-bounded/w8-nm-d4-n12-v17-blocked/modgemm-bench/modgemm_bench.py" = ["F821"]
+"docs/evidence/a5-exceptional-fibers/scratch-runs/mono/fast_ladder.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/scratch-runs/mono/symmetry_probe.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/scratch-runs/vb-special/vb_special_probe.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/scratch-runs/wsqr-qi/diag/diag.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/scratch-runs/wsqr-qi/diag/diag2.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/working/probes/rank-locus-implicitization/implicit_probe.py" = ["F401", "F841"]
+"docs/evidence/a5-exceptional-fibers/working/probes/rank-locus-implicitization/variety_nullity.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/working/reviews/codex-reaudit/arc_derivative.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/working/reviews/codex-reaudit/audit.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/working/reviews/codex-reaudit/germ_checks.py" = ["F401"]
+"docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-chart-restriction-check/col1_checks.py" = ["F401"]
 
 # The behavioral suite under tests/ (core-615 and core-behavior-NN). Plugin
 # autoload is off, so a host's installed plugins never enter a run and xdist,

@@ -1,9 +1,9 @@
-"""Run the pinned ruff on the staged Python files that the lint lane of CI covers, as a pre-commit hook.
+"""Run the pinned ruff on the staged Python files as the lint lane of CI does, as a pre-commit hook.
 
 The lint lane (`sh ci/pr_checks.sh lint`) runs `ruff check` and `ruff format --check --target-version py313` over
 `$code_dirs` and `$checked_files`: the code directories whole, plus the files and directories under docs/ and results/
-that a gate or ledger binds. This hook reads both variables from ci/pr_checks.sh, so its set follows the lane's
-without a second list, and lints only the staged files inside that set. A file outside it is CI's concern neither.
+that a gate or ledger binds. Every Python file passes `ruff check --select $bug_rules`. This hook reads the three
+variables from ci/pr_checks.sh, so it follows the lane without a second list.
 
 Usage (pre-commit passes the staged files): "$PYTHON" ci/precommit_ruff.py FILE...
 """
@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSIGN = re.compile(r'^\s*(code_dirs|checked_files)="([^"]*)"', re.MULTILINE)
+BUG_RULES = re.compile(r'^\s*bug_rules="([A-Z0-9,]+)"', re.MULTILINE)
 
 
 def lint_set(text: str) -> list[str]:
@@ -39,12 +40,19 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 2
+    rules = BUG_RULES.search(text)
+    if rules is None:
+        print("precommit_ruff: ci/pr_checks.sh holds no bug_rules assignment", file=sys.stderr)
+        return 2
+    if not argv:
+        return 0
+    tool = [sys.executable, str(ROOT / "ci" / "pinned_tool.py"), "ruff"]
+    status = subprocess.run([*tool, "check", "--force-exclude", "--select", rules[1], *argv], check=False).returncode
     entries = lint_set(text)
     selected = [path for path in argv if covered(path, entries)]
     if not selected:
-        return 0
-    tool = [sys.executable, str(ROOT / "ci" / "pinned_tool.py"), "ruff"]
-    status = subprocess.run([*tool, "check", "--force-exclude", *selected], check=False).returncode
+        return 1 if status else 0
+    status |= subprocess.run([*tool, "check", "--force-exclude", *selected], check=False).returncode
     status |= subprocess.run(
         [*tool, "format", "--check", "--force-exclude", "--target-version", "py313", *selected], check=False
     ).returncode
