@@ -265,7 +265,7 @@ def test_source_edit_makes_the_self_test_fail(name: str, old: str, new: str) -> 
     if source.count(old) != 1:
         raise AssertionError(f"{name}: the edit anchor occurs {source.count(old)} times in the script")
     namespace: dict[str, Any] = {"__name__": "qet_chain_reference_edited", "__file__": str(SCRIPT)}
-    exec(compile(source.replace(old, new), str(SCRIPT), "exec"), namespace)  # noqa: S102
+    exec(compile(source.replace(old, new), str(SCRIPT), "exec"), namespace)
     with pytest.raises(ValueError):
         namespace["self_test"]()
 

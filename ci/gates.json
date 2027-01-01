@@ -10223,6 +10223,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_hsc_frames.py report --check",
+      "name": "core-tess-ab309-hsc-frames",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-hsc-frames/report.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/spectra-radio/planted.py --check docs/evidence/spectra-radio/planted.json",
       "name": "core-spectra-radio-planted",
       "seconds": 4,

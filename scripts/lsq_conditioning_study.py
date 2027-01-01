@@ -1267,7 +1267,7 @@ def environment() -> dict[str, Any]:
         from importlib.metadata import version
 
         out["pyadic"] = version("pyadic")
-    except Exception:  # noqa: BLE001
+    except Exception:
         out["pyadic"] = None
     return out
 

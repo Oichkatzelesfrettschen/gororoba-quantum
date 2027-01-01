@@ -554,7 +554,7 @@ class Task:
         witness, fact, arg = item
         try:
             product = product_for(witness, self.mode)
-        except Exception as failure:  # noqa: BLE001  (an import failure is the retained verdict)
+        except Exception as failure:
             return {"error": f"{type(failure).__name__}: {failure}"}
         dim = dimension(witness)
         if fact == "norms":

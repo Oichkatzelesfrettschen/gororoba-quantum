@@ -21,12 +21,12 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import qi_zz_map_floor as floor  # noqa: E402
-import qi_zz_map_qx as qx  # noqa: E402
-from qi_platform import HARDWARE_BATCH_CIRCUITS  # noqa: E402
-from qi_zz_map import CATALOGUE, digest, json_text, require  # noqa: E402
+import qi_zz_map_floor as floor
+import qi_zz_map_qx as qx
+from qi_platform import HARDWARE_BATCH_CIRCUITS
+from qi_zz_map import CATALOGUE, digest, json_text, require
 
-from parallel import ordered_map  # noqa: E402
+from parallel import ordered_map
 
 SOURCE_SCHEMAS = ("qi-zz-map-plan-v1", floor.PLAN_SCHEMA)
 V2_SOURCE = qx.ROOT / "results/quantum_inspire/proposals/zz-map-tuna17-pause-ladder-floor/plan.json"

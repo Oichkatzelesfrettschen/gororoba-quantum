@@ -29,7 +29,7 @@ from __future__ import annotations
 import ast
 import json
 import re
-import subprocess  # noqa: S404 - git and typos are the only commands, called without a shell
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -86,7 +86,7 @@ class Hit(NamedTuple):
 
 def run(command: list[str], root: Path, text: str | None = None, ok: tuple[int, ...] = (0,)) -> str:
     try:
-        done = subprocess.run(  # noqa: S603 - fixed programs, no shell
+        done = subprocess.run(
             command, cwd=root, input=None if text is None else text.encode(), capture_output=True, check=False
         )
     except OSError as error:

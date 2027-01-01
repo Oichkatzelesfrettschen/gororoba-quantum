@@ -7,10 +7,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/spectra-arrival-times"))
 
-import period_sets  # noqa: E402
-import period_sets_score as scorer  # noqa: E402
+import period_sets
+import period_sets_score as scorer
 
-from spectra import timing  # noqa: E402
+from spectra import timing
 
 DAYS = np.linspace(0.0, 3000.0, 600)
 

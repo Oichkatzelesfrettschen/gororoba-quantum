@@ -14,8 +14,8 @@ import pytest
 
 pytest.importorskip("astropy")
 pytest.importorskip("scipy")
-from astropy.io import fits  # noqa: E402
-from astropy.wcs import WCS  # noqa: E402
+from astropy.io import fits
+from astropy.wcs import WCS
 
 HERE = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "tess-tglc-star-model"
 sys.path.insert(0, str(HERE))
@@ -216,14 +216,14 @@ print(json.dumps(out))
 
 
 def test_the_two_fitters_recover_one_orbit_and_see_moved_places():
-    run = subprocess.run(  # noqa: S603
+    run = subprocess.run(
         [sys.executable, "-c", "import rebound, sys; sys.exit(0 if hasattr(rebound, 'Simulation') else 77)"],
         capture_output=True,
         check=False,
     )
     if run.returncode:
         pytest.skip("astronomy REBOUND is unavailable")
-    run = subprocess.run(  # noqa: S603
+    run = subprocess.run(
         [sys.executable, "-c", FITS, str(HERE)], capture_output=True, text=True, check=True, timeout=600
     )
     out = json.loads(run.stdout.strip().splitlines()[-1])

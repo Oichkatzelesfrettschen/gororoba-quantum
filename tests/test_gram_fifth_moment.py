@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/cd-gram-wick-transfer"))
-import fifth_moment as fifth  # noqa: E402
+import fifth_moment as fifth
 
 
 def test_kernel_order_and_row_partition() -> None:

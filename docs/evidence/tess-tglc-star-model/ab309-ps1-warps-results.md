@@ -56,4 +56,4 @@ cell, as it does of a control cell; a reader found it. With that floor every num
 - The family holds 3,516 orbits within 3 arcsec of the best ZTF track, which carry to 19 arcsec in 2010; the control cells carry the same family.
 - Early and late share the telescope of the published places, on other nights.
 - The peak of TESS sector 19 that led to the ZTF family is not tested here on its own.
-- No single exposure shows the body at a level that would measure its place, so no astrometry is offered.
+- No single exposure here shows the body at a level that would measure its place. [Subaru exposures of 2016](ab309-hsc-frames-results.md), read later, do.

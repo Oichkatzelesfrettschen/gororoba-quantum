@@ -31,8 +31,8 @@ from importlib.metadata import version
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-import parallel  # noqa: E402
-import qrng_seeds  # noqa: E402
+import parallel
+import qrng_seeds
 
 
 def circuit_seed(seed: int, batch: str, circuit: str) -> int:

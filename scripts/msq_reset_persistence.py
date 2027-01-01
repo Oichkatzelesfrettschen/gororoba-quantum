@@ -41,7 +41,7 @@ from typing import Any
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
-from parallel import ordered_map  # noqa: E402
+from parallel import ordered_map
 
 SCHEMA = "msq-reset-persistence-v1"
 LAGS = (0, 1, 2, 10, 100)

@@ -76,10 +76,10 @@ from scipy.stats import chi2
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
-import n21_orbit_rca as rca  # noqa: E402
-import n21_spectator_ramsey as ramsey  # noqa: E402
+import n21_orbit_rca as rca
+import n21_spectator_ramsey as ramsey
 
-import parallel  # noqa: E402
+import parallel
 
 SCHEMA = "n21-q143-beat-model-v1"
 RETAINED = "beat-model.json"

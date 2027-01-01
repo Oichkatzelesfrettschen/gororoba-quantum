@@ -596,7 +596,7 @@ def draw_values(root: Path = ROOT) -> list[int] | None:
     """The retained draw's values through the seed-source admit function, or None while the draw is not taken."""
     if DRAW is None:
         return None
-    from qrng_seeds import read_record  # noqa: PLC0415 - imports the draw adapters
+    from qrng_seeds import read_record
 
     record = read_record(DRAW, root)
     if record["type"] != "uint16":
@@ -1891,7 +1891,7 @@ def live_status_reader(qi_python: str) -> Callable[[], dict[str, Any]]:
 
     def read() -> dict[str, Any]:
         command = [qi_python, "-c", snippet]
-        done = subprocess.run(command, capture_output=True, text=True, check=True, timeout=120)  # noqa: S603
+        done = subprocess.run(command, capture_output=True, text=True, check=True, timeout=120)
         document = json.loads(done.stdout)
         if not isinstance(document, dict):
             raise ValueError("status reader returned a non-object")
@@ -1905,7 +1905,7 @@ def trace_row(
 ) -> dict[str, Any]:
     try:
         label, queue = status_label(read_status(), backend_type_id)
-    except Exception as error:  # noqa: BLE001 - a failed read is a row of the trace, not a stop
+    except Exception as error:
         label, queue = "unreadable", None
         return {"utc": clock().isoformat(), "status": label, "queue_own": queue, "error": type(error).__name__}
     return {"utc": clock().isoformat(), "status": label, "queue_own": queue}
@@ -2209,7 +2209,7 @@ def local(execute: Callable[[str, int], dict[str, int] | None] | None = None) ->
     """Run every circuit of the qx profile and compare with its noiseless law: one iteration decides a deterministic
     circuit, and a Ramsey circuit's count of ones on its qubit lies within LOCAL_SIGMAS binomial deviations."""
     if execute is None:
-        import qxelarator  # noqa: PLC0415 - present in the Quantum Inspire environment only
+        import qxelarator
 
         def execute(text: str, iterations: int) -> dict[str, int] | None:
             return getattr(qxelarator.execute_string(text, iterations=iterations), "results", None)
@@ -2358,7 +2358,7 @@ class FakeProcess:
 
 def self_test() -> list[str]:
     """Design, order, admission, estimator and phase-fit invariants; each failed one is a line of the result."""
-    import tempfile  # noqa: PLC0415 - self-test only
+    import tempfile
 
     problems: list[str] = []
 
@@ -2639,7 +2639,7 @@ def main(argv: list[str]) -> int:
         arm_dir, runs_dir, stamp, approval = args.submit
 
         def run_command(argv: list[str]) -> tuple[int, str]:
-            done = subprocess.run(argv, capture_output=True, text=True, check=False)  # noqa: S603
+            done = subprocess.run(argv, capture_output=True, text=True, check=False)
             return done.returncode, done.stdout + done.stderr
 
         try:
@@ -2653,7 +2653,7 @@ def main(argv: list[str]) -> int:
                 collect_command=[qi_python, str(ROOT / "scripts/qi_platform.py")],
                 read_status=live_status_reader(qi_python),
                 run_command=run_command,
-                launch=lambda argv: subprocess.Popen(argv),  # noqa: S603
+                launch=lambda argv: subprocess.Popen(argv),
             )
         except AdmissionRefused as refusal:
             print(f"qi_tuna17_interleaved_cases: admission refused: {refusal}", file=sys.stderr)

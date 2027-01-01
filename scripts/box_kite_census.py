@@ -897,7 +897,7 @@ def package_section(record: dict[str, Any]) -> dict[str, Any]:
             else:
                 distribution = {"splitoct": "SplitOct"}.get(package, package)
                 version = importlib.metadata.version(distribution)
-        except Exception as failure:  # noqa: BLE001  (a missing distribution is the retained verdict)
+        except Exception as failure:
             version = f"unavailable: {type(failure).__name__}: {failure}"
         entry: dict[str, Any] = {
             "package": package,
@@ -917,7 +917,7 @@ def package_section(record: dict[str, Any]) -> dict[str, Any]:
                 texts = {f"({a})({b})": hypercomplex_algebra.multiply_expressions(a, b) for a, b in WRAPPER_EXPRESSIONS}
                 entry["expressions"] = texts
                 entry["error"] = None
-            except Exception as failure:  # noqa: BLE001
+            except Exception as failure:
                 entry["expressions"] = None
                 entry["error"] = f"{type(failure).__name__}: {failure}"
         else:

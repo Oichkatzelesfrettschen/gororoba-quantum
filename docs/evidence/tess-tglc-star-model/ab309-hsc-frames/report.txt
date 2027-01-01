@@ -1,0 +1,89 @@
+Y 1006: 2 exposures, 817 of 824 control boxes, median 2.09, largest 8.21; planted 22.4: 56 of 60 above, median S 12.5
+Y 1007: 5 exposures, 822 of 824 control boxes, median 2.09, largest 17.66; planted 22.4: 58 of 60 above, median S 41.0
+z early: 6 exposures, 802 of 824 control boxes, median 2.00, largest 5.94; planted 22.5: 58 of 60 above, median S 51.0
+z late: 8 exposures, 821 of 824 control boxes, median 1.70, largest 11.52; planted 22.5: 59 of 60 above, median S 40.1
+ZTF orbit, Y 1006: S 17.556 at 0.10 east, 0.00 north of it, magnitude 22.09
+catalogued orbit, Y 1006: S 2.082 at 0.30 east, 0.10 north of it, magnitude 24.42
+ZTF orbit, Y 1007: S 53.148 at 0.10 east, 0.00 north of it, magnitude 22.22
+catalogued orbit, Y 1007: S 1.239 at -0.60 east, 1.00 north of it, magnitude 26.33
+ZTF orbit, z early: S 84.334 at 0.00 east, 0.00 north of it, magnitude 22.06
+catalogued orbit, z early: S 1.701 at -0.40 east, 1.10 north of it, magnitude 26.39
+ZTF orbit, z late: S 18.447 at -0.30 east, 0.30 north of it, magnitude 22.71
+catalogued orbit, z late: S 0.900 at -0.90 east, 0.70 north of it, magnitude 26.75
+ZTF orbit, 89022: S 13.026 at 0.00 east, 0.00 north of it, magnitude 22.00
+catalogued orbit, 89022: S 1.579 at -0.50 east, 1.40 north of it, magnitude 24.31
+ZTF orbit, 89024: S 11.905 at 0.10 east, 0.00 north of it, magnitude 22.17
+catalogued orbit, 89024: S 2.403 at 1.20 east, 0.80 north of it, magnitude 23.92
+ZTF orbit, 89318: S 23.127 at 0.10 east, 0.00 north of it, magnitude 22.17
+catalogued orbit, 89318: S 1.376 at -0.20 east, 0.50 north of it, magnitude 25.26
+ZTF orbit, 89322: S 25.200 at 0.10 east, 0.10 north of it, magnitude 22.10
+catalogued orbit, 89322: S 1.920 at 1.20 east, 0.90 north of it, magnitude 24.93
+ZTF orbit, 89324: S 24.314 at 0.10 east, 0.00 north of it, magnitude 22.25
+catalogued orbit, 89324: S 1.520 at -1.10 east, 1.00 north of it, magnitude 25.30
+ZTF orbit, 89326: S 23.890 at 0.10 east, 0.00 north of it, magnitude 22.26
+catalogued orbit, 89326: S 1.012 at -0.40 east, -0.70 north of it, magnitude 25.72
+ZTF orbit, 89328: S 23.239 at 0.00 east, 0.00 north of it, magnitude 22.24
+catalogued orbit, 89328: S 2.199 at -0.40 east, 0.40 north of it, magnitude 24.84
+ZTF orbit, 90086: S 47.573 at 0.00 east, 0.10 north of it, magnitude 22.08
+catalogued orbit, 90086: S 1.743 at 1.10 east, 0.50 north of it, magnitude 25.80
+ZTF orbit, 90088: S 38.071 at 0.00 east, 0.00 north of it, magnitude 22.08
+catalogued orbit, 90088: S 3.591 at 0.20 east, -0.60 north of it, magnitude 24.74
+ZTF orbit, 90090: S 30.992 at 0.00 east, 0.10 north of it, magnitude 22.01
+catalogued orbit, 90090: S 1.487 at -1.50 east, 0.00 north of it, magnitude 25.37
+ZTF orbit, 90092: S 22.942 at 0.00 east, 0.10 north of it, magnitude 22.07
+catalogued orbit, 90092: S 2.065 at -0.90 east, 0.90 north of it, magnitude 24.74
+ZTF orbit, 90094: S 36.571 at 0.00 east, 0.00 north of it, magnitude 22.01
+catalogued orbit, 90094: S 1.891 at -1.40 east, -0.50 north of it, magnitude 25.26
+ZTF orbit, 90096: S 25.727 at 0.00 east, 0.00 north of it, magnitude 22.00
+catalogued orbit, 90096: S 1.589 at 0.00 east, 1.50 north of it, magnitude 25.08
+ZTF orbit, 90298: S 12.311 at 0.20 east, 0.30 north of it, magnitude 22.70
+catalogued orbit, 90298: S 1.140 at 0.30 east, -0.90 north of it, magnitude 25.38
+ZTF orbit, 90300: S 9.484 at 0.30 east, 0.40 north of it, magnitude 22.78
+catalogued orbit, 90300: S 1.590 at -1.30 east, -0.50 north of it, magnitude 24.96
+ZTF orbit, 90320: S 3.477 at -0.70 east, 0.60 north of it, magnitude 24.03
+catalogued orbit, 90320: S 2.026 at 0.90 east, 0.90 north of it, magnitude 24.70
+ZTF orbit, 90322: S 2.911 at 0.20 east, 0.90 north of it, magnitude 24.24
+catalogued orbit, 90322: S 1.130 at 0.70 east, 0.50 north of it, magnitude 25.48
+ZTF orbit, 90324: S 5.277 at -0.60 east, 0.30 north of it, magnitude 23.68
+catalogued orbit, 90324: S 1.768 at 0.30 east, -1.40 north of it, magnitude 25.13
+ZTF orbit, 90326: S 3.858 at -0.60 east, 0.30 north of it, magnitude 23.70
+catalogued orbit, 90326: S 1.308 at 0.00 east, 0.70 north of it, magnitude 25.10
+ZTF orbit, 90328: S 17.539 at -0.20 east, 0.10 north of it, magnitude 22.27
+catalogued orbit, 90328: S 2.168 at -1.40 east, -0.20 north of it, magnitude 24.79
+ZTF orbit, 90330: S 11.884 at -0.10 east, 0.30 north of it, magnitude 22.58
+catalogued orbit, 90330: S 1.279 at 1.00 east, 1.10 north of it, magnitude 25.28
+fitted one by one: 21 exposures, farthest 0.096 arcsec from the ZTF orbit
+  Y 1006: median +0.071 east, +0.030 north, magnitude 22.18, 0.00 to 0.00 of its light under a source of the other group
+  Y 1007: median +0.070 east, +0.035 north, magnitude 22.01, 0.00 to 0.00 of its light under a source of the other group
+  z early: median -0.025 east, +0.025 north, magnitude 21.88, 0.00 to 0.00 of its light under a source of the other group
+  z late: median -0.013 east, +0.014 north, magnitude 22.00, 0.30 to 0.93 of its light under a source of the other group
+orbit, published alone; chi2 15.0; terms 36; published_rms 0.120; subaru_rms -; Pan-STARRS 2009 to 2013: from the ZTF orbit 160.115; Pan-STARRS 2009 to 2013: one sigma 76.343; ZTF 2018 to 2019: from the ZTF orbit 124.011; ZTF 2018 to 2019: one sigma 60.540
+orbit, with Subaru; chi2 25.8; terms 78; published_rms 0.141; subaru_rms 0.017; Pan-STARRS 2009 to 2013: from the ZTF orbit 4.106; Pan-STARRS 2009 to 2013: one sigma 2.102; ZTF 2018 to 2019: from the ZTF orbit 1.106; ZTF 2018 to 2019: one sigma 0.972
+orbit, with Subaru moved east; chi2 136.9; terms 78; published_rms 0.283; subaru_rms 0.056; Pan-STARRS 2009 to 2013: from the ZTF orbit 12.093; Pan-STARRS 2009 to 2013: one sigma 2.101; ZTF 2018 to 2019: from the ZTF orbit 10.984; ZTF 2018 to 2019: one sigma 0.973
+orbit, with Subaru moved west; chi2 129.7; terms 78; published_rms 0.286; subaru_rms 0.051; Pan-STARRS 2009 to 2013: from the ZTF orbit 4.421; Pan-STARRS 2009 to 2013: one sigma 2.103; ZTF 2018 to 2019: from the ZTF orbit 9.413; ZTF 2018 to 2019: one sigma 0.972
+orbit, with Subaru moved north; chi2 1430.6; terms 78; published_rms 0.412; subaru_rms 0.273; Pan-STARRS 2009 to 2013: from the ZTF orbit 28.017; Pan-STARRS 2009 to 2013: one sigma 2.100; ZTF 2018 to 2019: from the ZTF orbit 14.744; ZTF 2018 to 2019: one sigma 0.973
+orbit, with Subaru moved south; chi2 1459.0; terms 78; published_rms 0.390; subaru_rms 0.278; Pan-STARRS 2009 to 2013: from the ZTF orbit 20.011; Pan-STARRS 2009 to 2013: one sigma 2.104; ZTF 2018 to 2019: from the ZTF orbit 12.731; ZTF 2018 to 2019: one sigma 0.972
+orbit, with Subaru and two places of the ZTF orbit; chi2 33.5; terms 82; published_rms 0.151; subaru_rms 0.017; Pan-STARRS 2009 to 2013: from the ZTF orbit 1.108; Pan-STARRS 2009 to 2013: one sigma 0.843; ZTF 2018 to 2019: from the ZTF orbit 0.309; ZTF 2018 to 2019: one sigma 0.396
+left-out: month_left_out 2016-10; east -0.065; north -0.002; error_east 0.146; error_north 0.023; gap_in_errors 0.43; largest_miss_of_one_exposure 0.086; largest_gap_of_one_exposure 0.77; from_the_catalogued_orbit 12.42
+left-out: month_left_out 2016-11; east +0.007; north +0.005; error_east 0.129; error_north 0.033; gap_in_errors 0.09; largest_miss_of_one_exposure 0.058; largest_gap_of_one_exposure 1.06; from_the_catalogued_orbit 11.77
+plates: exposure 89022; group Y 1006; stars 24; east -0.011; north +0.008; scatter_east 0.006; scatter_north 0.003
+plates: exposure 89024; group Y 1006; stars 24; east -0.010; north +0.010; scatter_east 0.005; scatter_north 0.003
+plates: exposure 89318; group Y 1007; stars 14; east -0.021; north +0.006; scatter_east 0.006; scatter_north 0.007
+plates: exposure 89322; group Y 1007; stars 19; east -0.014; north +0.014; scatter_east 0.002; scatter_north 0.003
+plates: exposure 89324; group Y 1007; stars 20; east -0.013; north +0.015; scatter_east 0.003; scatter_north 0.006
+plates: exposure 89326; group Y 1007; stars 24; east -0.013; north +0.013; scatter_east 0.007; scatter_north 0.005
+plates: exposure 89328; group Y 1007; stars 13; east -0.016; north -0.001; scatter_east 0.005; scatter_north 0.006
+plates: exposure 90086; group z early; stars 40; east -0.013; north +0.010; scatter_east 0.004; scatter_north 0.008
+plates: exposure 90088; group z early; stars 20; east -0.010; north +0.017; scatter_east 0.003; scatter_north 0.005
+plates: exposure 90090; group z early; stars 49; east -0.007; north +0.016; scatter_east 0.005; scatter_north 0.004
+plates: exposure 90092; group z early; stars 38; east -0.011; north +0.015; scatter_east 0.002; scatter_north 0.004
+plates: exposure 90094; group z early; stars 37; east -0.008; north +0.015; scatter_east 0.006; scatter_north 0.002
+plates: exposure 90096; group z early; stars 37; east -0.008; north +0.005; scatter_east 0.004; scatter_north 0.005
+plates: exposure 90298; group z late; stars 18; east -0.009; north +0.013; scatter_east 0.005; scatter_north 0.004
+plates: exposure 90300; group z late; stars 45; east -0.005; north +0.012; scatter_east 0.004; scatter_north 0.003
+plates: exposure 90320; group z late; stars 37; east -0.011; north +0.014; scatter_east 0.006; scatter_north 0.009
+plates: exposure 90322; group z late; stars 18; east -0.013; north +0.013; scatter_east 0.008; scatter_north 0.003
+plates: exposure 90324; group z late; stars 47; east -0.007; north +0.017; scatter_east 0.004; scatter_north 0.004
+plates: exposure 90326; group z late; stars 36; east -0.011; north +0.018; scatter_east 0.004; scatter_north 0.003
+plates: exposure 90328; group z late; stars 36; east -0.002; north +0.018; scatter_east 0.005; scatter_north 0.003
+plates: exposure 90330; group z late; stars 37; east -0.009; north +0.010; scatter_east 0.006; scatter_north 0.011

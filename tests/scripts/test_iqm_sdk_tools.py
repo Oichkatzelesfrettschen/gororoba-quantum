@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-import iqm_native_compile as nc  # noqa: E402
-import iqm_rem_offline as rem  # noqa: E402
+import iqm_native_compile as nc
+import iqm_rem_offline as rem
 
 
 def require(condition: bool, message: str) -> None:
