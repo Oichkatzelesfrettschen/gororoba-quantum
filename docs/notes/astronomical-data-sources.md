@@ -4,8 +4,8 @@ Read on 2027-01-01 UTC from the disk of gororoba-open `data/external` (87 GB), i
 
 ## Answer
 
-The available measurements are not used to the full, and for most of them that is right: a data set is worth reading when it can change one named answer. The pulsar work is the exception. It read 20 of the 68 pulsars of one release, the ones with the smallest files and so mostly the shortest records, and the
-length of the record is what decides whether a period can be named. The rest of that release, four parts of it that no code opens, and five public releases hold what it lacked.
+The available measurements are not used to the full, and for most of them that is right: a data set is worth reading when it can change one named answer. The pulsar work is the exception. It read 20 of the 68 pulsars of one release, the ones with the smallest files and so mostly the shortest records. Whether a period can be named depends on the
+length of the record and, on those 20, more on the gap of about 490 days near MJD 57975 to 58465 that 15 of them share. A second array that observed through that gap is worth more than a few years added elsewhere. The rest of that release, four parts of it that no code opens, and five public releases hold what it lacked.
 
 ## Pulsar timing
 
@@ -70,7 +70,7 @@ Three readers that are not Claude attacked the question and the facts: Iceman an
 |---|---|
 | A set of open periods can look good by never naming one; abstentions must count against it (Andorra, Iceman) | taken: every trial without a name counts as a failure |
 | The test pulsars could pass by their long spans alone (Andorra) | taken: short and long records are judged apart, and long ones are also cut |
-| Span acts through the one cycle in 4.6 years between 300 days and a year (Andorra) | taken, and tested by the cuts |
+| Span acts through the one cycle in 4.6 years between 300 days and a year (Andorra) | in part: the cuts show the long gap as the larger cause, and a test that separates the two is under way |
 | The noise chains and wideband files of the release are unread (both) | taken, as open work |
 | "J1022+1001 has no rival period" is wrong (Andorra, Iceman) | refuted as worded: it has none without noise (32 against 66); the 196 days come with its real residuals. The text now says so |
 | "Without noise" still contains the residuals (Iceman) | refuted: that check scanned the sinusoid alone |

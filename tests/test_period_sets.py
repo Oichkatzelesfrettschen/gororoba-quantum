@@ -8,6 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs/evidence/spectra-arrival-times"))
 
 import period_sets  # noqa: E402
+import period_sets_score as scorer  # noqa: E402
 from gororoba_quantum.spectra import timing  # noqa: E402
 
 DAYS = np.linspace(0.0, 3000.0, 600)
@@ -44,3 +45,28 @@ def test_a_cut_leaves_nothing_of_the_model_in_the_residuals() -> None:
     left = timing.Marginal(got).inner(got.residual, got.residual)
     if abs(float(left)) > 1e-3:
         raise AssertionError(left)
+
+
+def row(span: float, named: int, right: int, last: int = 0, first: int = 180) -> dict:
+    def part(n: int, r: int, gap: float) -> dict:
+        kind = {"covered": 200, "named": n, "named_right": r, "trials": 200}
+        return {"random": kind, "300_d": kind, "longest_gap_days": gap}
+
+    cuts = {"cuts": {"3.5": part(last, last, 490.0), "first 3.5": part(first, first, 120.0)}} if span >= 6 else {}
+    return {"pulsar": "x", "span_years": span, **part(named, right, 490.0), **cuts}
+
+
+def test_the_scorer_counts_trials_without_a_name_as_failures() -> None:
+    silent = scorer.score([row(8, 200, 200)] * 8 + [row(4, 20, 20)] * 4)
+    if (silent["P2"][0], silent["P3"][0], silent["P3a"][0], silent["P3b"][0]) != ("pass", "fail", "pass", "fail"):
+        raise AssertionError(silent)
+    wrong = scorer.score([row(8, 200, 150)] * 8 + [row(4, 200, 200)] * 4)
+    if (wrong["P2"][0], wrong["P5"][0]) != ("fail", "fail"):
+        raise AssertionError(wrong)
+
+
+def test_the_scorer_separates_the_gap_from_the_span() -> None:
+    for first, want in ((180, ("pass", "pass")), (20, ("fail", "fail"))):
+        got = scorer.score_gaps([row(8, 200, 200, last=0, first=first)] * 6)
+        if (got["P8"][0], got["P9"][0]) != want:
+            raise AssertionError(got)
