@@ -54,7 +54,7 @@ SPAN = {"START_TIME": "'2009-05-01'", "STOP_TIME": "'2015-09-01'", "STEP_SIZE": 
 BEST = 15909
 REACH = 3.0
 JD0 = 2400000.5
-# Before this date the ZTF orbit and the catalogued orbit lie 7 to 87 arcsec apart; after it they agree within 5.
+# Before this date the ZTF orbit and the catalogued orbit lie 7 to 89 arcsec apart; after it they agree within 5.
 SPLIT = 56700.0
 FILTERS = ("g", "r", "i")
 # r minus the filter's magnitude: g - r as the ZTF stack measured it, r - i of a neutral to red surface assumed
