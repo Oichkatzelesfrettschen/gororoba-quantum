@@ -184,3 +184,9 @@ find. (d) better or worse.
 
 The body is in this list because the blind search found it. Its score raises the mean of the bright bodies for that
 reason, and it says nothing of how many bodies the search misses.
+
+Correction of 2026-12-31T23:59Z, after a first run. The place (1431.5, 1998.1) of the input is wrong: it was taken from the
+center of the Earth and not from TESS, 1.4 px from the right one. On it the body scored 3.41 (V4) and 0.41 (V2k30), while
+470443 repeated its scores. [known_bodies_ccd.py](../known_bodies_ccd.py), which placed the other bodies, gives 470443 its
+retained place to 0.01 px and (2018 PO175) the place (1432.89, 1998.03). The second run reads that place; the
+predictions stand as written.

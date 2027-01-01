@@ -41,7 +41,8 @@ DEPTH = {"ccd4": 250, "ccd3": 250, "45": 1000}
 PASSES = ("forward", "reverse")
 CHANCE = (("forward", "reverse"), ("reverse", "forward"), ("reverse", "reverse"))  # passes of sector 19 and of 45
 KEPT_LOSS, KEPT_CHI = 30.0, 16.0
-BAND = (5.0, 6.5)  # scores of the planted bodies compared
+BAND, BRIGHT = (5.0, 6.5), (6.5, 99.0)  # scores of the planted bodies compared, and of those added after the reading
+JOINT = 3.0, 6.88  # the joint bar: a chi-square under the first or a loss of at most the second
 PROMISED, GAIN = 11.2, 0.05  # the bar of SL-2, and the gain of SL-3 that would change the linker
 OLD_TOP, OLD_LINKS = 250, 13  # the lists of the linker of record and its chance links on them
 HALF = peak_trace.HALF
@@ -181,17 +182,21 @@ def pairs(ccd: str) -> None:
 Kept = dict[str, np.ndarray]
 
 
+def joined(loss: np.ndarray, chi: np.ndarray) -> np.ndarray:
+    return np.asarray((chi < JOINT[0]) | (loss <= JOINT[1]))
+
+
 def pairing(held: Kept, first: str, second: str, top: int | None = None) -> np.ndarray:
     """Which of the kept pairs join these passes, and with `top` so many of the highest peaks of each list."""
     out = np.ones(len(held["first"]), bool)
-    for key, name, depth in (("first", first, DEPTH["ccd4"]), ("second", second, DEPTH["45"])):
+    for key, name, depth in (("first", first, DEPTH["ccd4"]), ("second", second, DEPTH["45"])):  # CCD 3 is as deep
         rank = held[key] - depth * PASSES.index(name)
         out &= (rank >= 0) & (rank < (top or depth))
     return out
 
 
-def planted() -> tuple[np.ndarray, np.ndarray, int]:
-    """Loss and chi-square of each pair of planted bodies of BAND, [body of 19, body of 45], over the orbits of 2003
+def planted(band: tuple[float, float] = BAND) -> tuple[np.ndarray, np.ndarray, int]:
+    """Loss and chi-square of each pair of planted bodies of `band`, [body of 19, body of 45], over the orbits of 2003
     UP292 turned to their own motions; and how many of the bodies peak off their surface."""
     turns = peak_trace.turns(
         one.FAINT, {s: json.loads((peak_trace.OUT / f"{s}.json").read_text()) for s in ("19", "45")}
@@ -199,7 +204,7 @@ def planted() -> tuple[np.ndarray, np.ndarray, int]:
     scores, tops, slips = [], [], []
     for sector, k in (("19", 0), ("45", 2)):
         d = np.load(OUT / f"plants-{sector}.npz")
-        some = (d["score"] >= BAND[0]) & (d["score"] < BAND[1])
+        some = (d["score"] >= band[0]) & (d["score"] < band[1])
         faces, slip = d["face"][some] / 1000, d["slip"][some]
         read = [peak_trace.read_at(f, turns[:, k : k + 2] - s) for f, s in zip(faces, slip, strict=True)]
         scores.append(np.stack(read) ** 2)
@@ -217,6 +222,34 @@ def error_of(gap: np.ndarray) -> float:
         some = gap.mean(1 - axis)
         total += some.var(ddof=1) / len(some)
     return float(np.sqrt(total))
+
+
+def fresh_text(bar: float) -> list[str]:
+    """The joint bar: what it keeps of planted pairs, and the chance pairs of CCD 3, which had no part in choosing it."""
+    text = [f"joint bar: chi-square under {JOINT[0]:g} or a loss of at most {JOINT[1]:g}; planted pairs kept by band"]
+    for band in (BAND, BRIGHT):
+        loss, chi, _ = planted(band)
+        old, new, both = chi < control.LEVEL, loss <= bar, joined(loss, chi)
+        text.append(
+            f"  {band[0]:g} to {band[1]:g}, {len(loss)} by {loss.shape[1]}: present {old.mean():.4f}, loss "
+            f"{new.mean():.4f}, joint {both.mean():.4f}, joint less present {both.mean() - old.mean():+.4f} "
+            f"{error_of(both * 1.0 - old):.4f}"
+        )
+    for ccd in ("ccd4", "ccd3"):
+        held: Kept = dict(np.load(OUT / f"pairs-{ccd}.npz"))
+        old, both = held["chi"] < control.LEVEL, joined(held["loss"], held["chi"])
+        chance = np.any([pairing(held, *p) for p in CHANCE], 0)
+        ahead = pairing(held, "forward", "forward")
+        here = [int((a & b).sum()) for b in (chance, ahead) for a in (old, both)]
+        text.append(
+            f"  {ccd} with 45: {here[0]} chance pairs by the present linker and {here[1]} by the joint bar; "
+            f"both lists forward {here[2]} and {here[3]}, where chance gives {here[0] / 3:.1f} and {here[1] / 3:.1f}"
+        )
+    apart = int((chance & (old != both)).sum())
+    good = abs(here[1] - here[0]) <= 2 * apart**0.5
+    text.append(f"SL-5 {'holds' if 25 <= here[0] <= 100 else 'fails'}: {here[0]} links of chance on CCD 3")
+    text.append(f"SL-6 {'holds' if good else 'fails'}: {here[1]} by the joint bar, {apart} pairs linked by one alone")
+    return text
 
 
 def report_text() -> str:
@@ -297,6 +330,7 @@ def report_text() -> str:
         ),
     )
     text += [f"{name} {'holds' if good else 'fails'}: {what}" for name, good, what in verdicts]
+    text += fresh_text(bar)
     return "\n".join(text) + "\n"
 
 
