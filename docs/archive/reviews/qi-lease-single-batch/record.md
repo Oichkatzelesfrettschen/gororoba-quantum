@@ -22,8 +22,9 @@ admission and execution concurrency.
   callback, and the Boolean True in an id-filtered read matched integer
   ID 1. An invalid creation ID now leaves a dispatched creation
   unresolved; a fresh read must name that exact integer ID.
-- A missing or non-Boolean hardware flag or a mismatched backend type ID
-  could classify a hardware batch as an emulator. The lease reads an
+- A non-Boolean hardware flag or a mismatched backend type ID could
+  classify a hardware batch as an emulator. A missing flag raised a
+  KeyError. The lease reads an
   exact integer backend type identity and Boolean hardware flag before
   allowing the provider route. No write follows an invalid classification.
 
