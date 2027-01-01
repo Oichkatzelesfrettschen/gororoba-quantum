@@ -46,6 +46,21 @@ credentials or broker configuration changed.
 The lease remains client-side and the provider does not accept a fencing
 token: an OS suspension between check and dispatch, a request exceeding
 the safety margin, an inconsistent service read, and nonleased clients
-are still explicitly outside this guarantee. Independent reader reports
-and the workstation admission gate remain pending. See the live guide
+are still explicitly outside this guarantee. See the live guide
 [Submit lease](../../../notes/quantum_inspire/usage.md#submit-lease).
+
+
+## Independent local review follow-up
+
+On the reviewed head `fa5e2c18b`, a stand-in returned the correct
+backend ID 7 with false on the admission read and true on the submit
+route's subsequent read. It reached batch POST without a lease.
+The opposite flip also reached the write; both controls failed.
+The first classification now binds the submit-lease session, and
+the shared client rejects mismatches or malformed identity/flag
+on later reads of the same type. A third control catches the
+identity refusal and tries to write again; that too was dispatched
+before the invalidation latch. It now remains refused. These
+checks do not assert the server's classification is correct,
+only that the route will not write after contradictory reads.
+No provider job or real broker call tested the change.

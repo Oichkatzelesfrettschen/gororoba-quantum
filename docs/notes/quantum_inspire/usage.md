@@ -375,6 +375,8 @@ bytes of `qi_platform.py` that retained records pin:
   (`scripts/qi_submit_lease.py`) before `_submit` reads the queue or the account. A type without that
   flag (the QX emulator) takes no lease; the Ry emulator carries the flag and takes it. The type returned must have
   the requested integer ID and a Boolean hardware flag; otherwise the provider route stops before a write.
+  The first valid classification binds the session; the route's later read of that type must agree.
+  An inconsistent reread latches a refusal of further writes, even if its exception is caught.
 - `QI_SUBMIT_LEASE_COMMAND` names the command that reaches the lease holder; the route appends `take HOLDER` or
   `release NONCE`. `take` answers one JSON object with `nonce` and `lease_seconds`. `QI_SUBMIT_LEASE_HOLDER` names
   the device, by default its host name in lowercase letters, digits and hyphens. The command and the host that

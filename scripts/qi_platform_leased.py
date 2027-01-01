@@ -46,6 +46,16 @@ import qi_platform
 import qi_submit_lease
 
 
+def hardware_flag(body: Any, backend_type_id: int) -> bool:
+    """A backend classification is usable only for the exact requested type and a Boolean flag."""
+    if not isinstance(body, dict) or type(body.get("id")) is not int or body["id"] != backend_type_id:
+        raise qi_platform.PlatformError("service returned no identity for the requested backend type; refuse the write")
+    flag = body.get("is_hardware")
+    if not isinstance(flag, bool):
+        raise qi_platform.PlatformError("backend type has no Boolean is_hardware flag; refuse the write")
+    return flag
+
+
 class GuardedSession:
     """The client's HTTP session with the lease's deadline checked at each dispatch of a write.
 
@@ -63,6 +73,8 @@ class GuardedSession:
 
     def request(self, method: str, url: str, **kwargs: Any) -> Any:
         owner = self._owner
+        if method != "GET" and qi_submit_lease.invalid_backend():
+            raise qi_platform.RequestNotDispatched("the backend classification was invalidated; the write was not sent")
         if method != "GET" and qi_submit_lease.expired():
             if owner.dispatched:
                 raise qi_platform.RequestRejectedBeforeRetry(method, owner.path, owner.status)
@@ -95,6 +107,16 @@ class LeasedClient(qi_platform.Client):
         if creates_batch and qi_submit_lease.batch_started():
             raise qi_platform.RequestNotDispatched("the account's submit lease permits one batch creation")
         body = super().request(method, path, execution_deadline=execution_deadline, **kwargs)
+        expected = qi_submit_lease.bound_backend()
+        if expected is not None and method == "GET" and path == f"/backend_types/{expected[0]}":
+            try:
+                if hardware_flag(body, expected[0]) is not expected[1]:
+                    raise qi_platform.PlatformError(
+                        "backend hardware flag changed during the submission; refuse the write"
+                    )
+            except qi_platform.PlatformError:
+                qi_submit_lease.invalidate_backend()
+                raise
         if creates_batch and qi_submit_lease.batch_started():
             created = body.get("id") if isinstance(body, dict) else None
             if type(created) is not int or created <= 0:
@@ -133,13 +155,9 @@ def leased_submission(backend_type_id: int, execution_deadline: float | None = N
         # token_lock blocks until the holder releases; the wait may outlast the deadline, so the check follows it.
         qi_platform._check_execution_deadline(execution_deadline)
         backend = qi_platform.Client().get(f"/backend_types/{backend_type_id}", execution_deadline=execution_deadline)
-        if not isinstance(backend, dict) or type(backend.get("id")) is not int or backend["id"] != backend_type_id:
-            raise qi_platform.PlatformError(
-                "service returned no identity for the requested backend type; refuse the write"
-            )
-        if type(backend.get("is_hardware")) is not bool:
-            raise qi_platform.PlatformError("backend type has no Boolean is_hardware flag; refuse the write")
-        if backend["is_hardware"]:
+        hardware = hardware_flag(backend, backend_type_id)
+        qi_submit_lease.bind_backend(backend_type_id, hardware)
+        if hardware:
             qi_platform._check_execution_deadline(execution_deadline)
             qi_submit_lease.take()
         yield

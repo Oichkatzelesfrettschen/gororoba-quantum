@@ -68,6 +68,8 @@ class Session:
     def __init__(self) -> None:
         self.thread = threading.get_ident()
         self.nonce: str | None = None
+        self.backend: tuple[int, bool] | None = None
+        self.backend_invalid = False
         self.deadline = 0.0
         self.batch_requested = False
         self.batch_status: Callable[[], str] | None = None
@@ -147,6 +149,33 @@ def expired() -> bool:
     """Whether this thread's session holds a lease whose deadline has passed; a write is then refused unsent."""
     session = _mine()
     return session is not None and session.nonce is not None and clock() >= session.deadline
+
+
+def bind_backend(backend_type_id: int, is_hardware: bool) -> None:
+    """Bind the exact backend classification from the admission read to this thread's session."""
+    session = _mine()
+    if session is None or session.backend is not None:
+        raise RuntimeError("backend classification requires one open, unbound submit-lease session")
+    session.backend = (backend_type_id, is_hardware)
+
+
+def bound_backend() -> tuple[int, bool] | None:
+    """Backend classification of this thread's open session, if the admission read has been bound."""
+    session = _mine()
+    return None if session is None else session.backend
+
+
+def invalidate_backend() -> None:
+    """Latch a failed reread: even a caller that catches its exception may not write again."""
+    session = _mine()
+    if session is not None:
+        session.backend_invalid = True
+
+
+def invalid_backend() -> bool:
+    """Whether this thread's admission classification was contradicted during the submission."""
+    session = _mine()
+    return session is not None and session.backend_invalid
 
 
 def batch_started() -> bool:
