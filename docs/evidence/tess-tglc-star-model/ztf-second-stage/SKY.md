@@ -1,6 +1,6 @@
 # How deep the ZTF stacks are on their targets' own sky
 
-The stacks of 97 TESS places found no source, with a depth measured by bodies planted beside nine of the targets. This
+The stacks of 97 TESS places, 93 of them readable, found no source, with a depth measured by bodies planted beside nine of the targets. This
 reading plants fresh bodies on the targets' sky and beside it at 14 places, the nine and the five with the widest nulls.
 The two skies are equally deep. At all 14 places 92 to 100 percent of the bodies of r 21.4 pass on the target's sky. The
 record is [PREDICTIONS-ztf-second-stage-sky.md](../PREDICTIONS-ztf-second-stage-sky.md) and the numbers are in
@@ -65,9 +65,10 @@ noise, which the bar takes in, since it is set from their scatter.
 
 ## What the null result says now
 
-None of the 97 targets passes. At the 14 places read here a steady body of r 21.4 with g - r of 0.65 would have been
-found with a chance of 0.92 or more. At r 21.8 the chance runs from 0 to 1 by place. The other 83 places have no measured
-depth.
+None of the 93 readable targets passes. Four more stay closed and say nothing: ccd3-037, ccd3-041, ccd4-009 and ccd4-031
+have too few covered null cells. At the 14 places read here a steady body of r 21.4 with g - r of 0.65 would have been
+found with a chance of 0.92 or more. At r 21.8 the chance runs from 0 to 1 by place. The other 79 readable places have no
+measured depth.
 
 ## Limits
 

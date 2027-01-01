@@ -10080,7 +10080,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/reversed_peak_causes.py report --check",
       "name": "core-tess-reversed-peak-causes",
-      "seconds": 75,
+      "seconds": 5,
       "replays": [
         "docs/evidence/tess-tglc-star-model/reversed-peak-causes/reading.txt"
       ]

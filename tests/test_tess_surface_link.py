@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -13,6 +15,7 @@ sys.path[:0] = [str(ROOT / "docs" / "evidence" / "tess-tglc-star-model"), str(RO
 import one_sector_set as one  # noqa: E402
 import peak_trace  # noqa: E402
 import sector_link_control as control  # noqa: E402
+import surface_link  # noqa: E402
 import surface_link_read as reading  # noqa: E402
 import test_tess_one_sector_set as made_bodies  # noqa: E402
 
@@ -23,6 +26,28 @@ def hill(top: float, east: float = 0.0, north: float = 0.0) -> np.ndarray:
     """A surface with its highest score at a motion of (east, north) arcsec a day from the peak."""
     y, x = np.mgrid[-HALF : HALF + 1, -HALF : HALF + 1].astype(float)
     return np.asarray(top - 0.05 * ((x - east) ** 2 + (y - north) ** 2))
+
+
+class NullTest(unittest.TestCase):
+    def test_the_scales_by_shell_come_from_the_paths_of_the_search_and_the_surfaces_from_each_path_once(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as held,
+            mock.patch.multiple(
+                surface_link,
+                aim=mock.DEFAULT,
+                linked_work=mock.DEFAULT,
+                listed=mock.Mock(return_value=[]),
+                ccd=mock.Mock(**{"prepare_core.return_value": "as searched"}),
+                once_each=mock.Mock(return_value="each once"),
+                shell_scales=mock.Mock(return_value="scales"),
+                faces_of=mock.Mock(return_value={"value": np.zeros(0)}),
+            ),
+        ):
+            surface_link.passes("45", Path(held), Path(held), Path(held), [(0, 0)])
+            self.assertEqual({c.args[0] for c in surface_link.shell_scales.call_args_list}, {"as searched"})
+            self.assertEqual(
+                {(c.args[0], c.args[3]) for c in surface_link.faces_of.call_args_list}, {("each once", "scales")}
+            )
 
 
 class SurfaceTest(unittest.TestCase):

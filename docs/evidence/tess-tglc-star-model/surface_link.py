@@ -85,10 +85,10 @@ def shell_scales(prep: Any, kappa: float) -> np.ndarray:
     return np.asarray(scale)
 
 
-def faces_of(prep: Any, field: str, rows: list[dict[str, str]]) -> dict[str, Any]:
-    """The surfaces and the bins of the peaks of one core, and the scales of the nulls."""
+def faces_of(prep: Any, field: str, rows: list[dict[str, str]], scales: np.ndarray) -> dict[str, Any]:
+    """The surfaces and the bins of the peaks of one core, and the scales of the nulls; `scales` are those by shell."""
     kappa = huber_kappa()
-    null, scales = peak_trace.nulls_of(prep, kappa), shell_scales(prep, kappa)
+    null = peak_trace.nulls_of(prep, kappa)
     held: dict[str, list[Any]] = {k: [] for k in KEPT}
     for row in rows:
         spot = int(row["column"]) - prep.column0, int(row["row"]) - prep.row0
@@ -143,8 +143,9 @@ def passes(field: str, binned: Path, stage2: Path, work: Path, cores: list[tuple
             prep = ahead.result()  # type: ignore[union-attr]
             ahead = pool.submit(prepare, todo[k + 1]) if k + 1 < len(todo) else None
             ccd.score_unit(prep, work, [name], i, j, "stage3", SHELL)
-            plain = once_each(prep)
-            out = faces_of(plain, field, [r for r in lists[name] if r["core"] == f"{i},{j}"])
+            # the search by shell samples its nulls from paths that several shells share, which once_each drops
+            scales = shell_scales(prep, huber_kappa())
+            out = faces_of(once_each(prep), field, [r for r in lists[name] if r["core"] == f"{i},{j}"], scales)
             np.savez_compressed(work / f"faces-{field}-{name}-{i}-{j}.npz", **out)
             print(f"{field} {name} {i},{j}: {len(out['value'])} peaks, {time.time() - began:.0f} s", flush=True)
 

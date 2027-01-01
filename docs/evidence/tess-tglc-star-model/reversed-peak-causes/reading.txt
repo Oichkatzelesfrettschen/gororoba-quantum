@@ -4,6 +4,7 @@ sector 45: null scale of each shell over the pooled one, median of the cores
   of the three highest reversed peaks of each core beyond 70 au: 87 under one null, 14 under a null by shell
   R 7.145 and 7.436
   the scale alone, on the 1000 listed peaks: 87 far ones before and 17 after, R 7.438
+  rescaled over searched score of the 780 that keep their distance: median 1.0001, 0.05 and 0.95 quantiles 0.9949 and 1.0064
   planted bodies over R: 254 and 252 of 256, 0 gained, 2 lost
   catalogued bodies over R: 84922 (2003 VS2), 470443 (2007 XV50), 19521 Chaos (1998 WH24); 84922 (2003 VS2), 470443 (2007 XV50), 19521 Chaos (1998 WH24)
   star excess of 126 of 250 reversed peaks +0.889, 0.159 at 2 or more; 518 with moved stars -0.024, 0.073; difference +0.912, error 0.130
@@ -21,6 +22,7 @@ sector 19 CCD 4: null scale of each shell over the pooled one, median of the cor
   of the three highest reversed peaks of each core beyond 70 au: 115 under one null, 18 under a null by shell
   R 7.268 and 6.936
   the scale alone, on the 250 listed peaks: 89 far ones before and 71 after, R 6.576
+  rescaled over searched score of the 190 that keep their distance: median 1.0000, 0.05 and 0.95 quantiles 0.9919 and 1.0095
   planted bodies over R: 241 and 247 of 256, 6 gained, 0 lost
   catalogued bodies over R: (2010 WD81), 19521 Chaos (1998 WH24), 84922 (2003 VS2); (2010 WD81), 19521 Chaos (1998 WH24), 84922 (2003 VS2)
   star excess of 142 of 250 reversed peaks +0.986, 0.268 at 2 or more; 594 with moved stars +0.198, 0.111; difference +0.788, error 0.140
@@ -38,6 +40,7 @@ sector 19 CCD 3: null scale of each shell over the pooled one, median of the cor
   of the three highest reversed peaks of each core beyond 70 au: 123 under one null, 19 under a null by shell
   R 7.167 and 6.389
   the scale alone, on the 250 listed peaks: 105 far ones before and 74 after, R 6.394
+  rescaled over searched score of the 195 that keep their distance: median 1.0003, 0.05 and 0.95 quantiles 0.9949 and 1.0095
   planted bodies over R: 252 and 253 of 256, 1 gained, 0 lost
   catalogued bodies over R: 470443 (2007 XV50); 470443 (2007 XV50)
   star excess of 101 of 250 reversed peaks +0.934, 0.218 at 2 or more; 236 with moved stars +0.019, 0.076; difference +0.915, error 0.181

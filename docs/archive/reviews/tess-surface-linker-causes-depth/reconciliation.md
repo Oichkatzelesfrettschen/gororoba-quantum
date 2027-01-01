@@ -36,7 +36,7 @@ Its worktree was unchanged, and the report was read.
 | 8 | planted and real pairs differ in range of distance and in linearized orbits | Boundary: the planted ones have fewer orbits to choose from, which can only raise their loss and lower the gain |
 | 9 | the moved-star control has a spread of 1.42 and not 1 | Boundary: the text compares shares at 2 or more with moved stars and never with a normal law |
 | 10 | a loss as a share of the squared scores beats the joint bar | Fixed in 5997c0a21: stated as chosen after the fact; a fresh test is open work |
-| 11 | the null of V4 and V4-shell differ in edge handling and tracks; smallest_visible uses a normal bound | Boundary: older code outside this change; the gate verdict stays undecided under either |
+| 11 | the null of V4 and V4-shell differ in edge handling and tracks; smallest_visible uses a normal bound | Boundary for the older code. Wrong for the tracks of `surface_link.py`, which is part of this change: see row 36 |
 
 ## Second pass
 
@@ -73,6 +73,16 @@ Read e58788f8e and ruled "fix first". It confirmed the dispositions above, and a
 | 33 | "no part in choosing the bars" stands above "not a wholly new set" | Fixed in the same commit |
 | 34 | a docstring names the review | Fixed in the same commit |
 | 35 | the checks are to run by hand on the final head, since the hosted ones do not start | Done; the pull request lists them |
+
+## Hosted round
+
+Codex read be10bbedf. Each finding is fixed in the commit that files these rows.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 36 | the scales by shell sample each path once, and the search samples it in each shell | Fixed: the scales come from the tracks of the search; test. The tables keep the earlier scales, which agree with the search to 0.001 in the median; stated as a limit |
+| 37 | the star excess is a serial loop over all stars | Fixed: only stars in the box of a path are measured, 22 ms at most a call; the reading keeps its numbers |
+| 38 | "none of the 97 targets" counts four closed ones | Fixed: 93 readable targets, four closed, 79 without a measured depth |
 
 Open work that the readers proposed: the share of the squared scores as one bar, on fresh bodies and peaks; a null by shell with a
 mask about bright stars, on a field that had no part. Neither is part of this change.

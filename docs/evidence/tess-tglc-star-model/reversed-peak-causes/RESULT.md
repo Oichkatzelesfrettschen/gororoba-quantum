@@ -88,6 +88,10 @@ gives. The catalogs were not asked again for it.
 
 - The place of the first cause was known from CCD 3; that it holds on sector 45 was not.
 - The star reading takes one radius and one magnitude limit, and a body of steady brightness as its model.
+- The scales by shell kept here sample paths that serve several shells once, where the search samples them once in each
+  shell. So they are not the search's own. Where a listed peak keeps its distance the rescaled score and the searched one agree
+  to 0.001 in the median on each CCD and to about 0.01 for nine in ten ([rows](reading.txt)), a tenth of the effect or less.
+  `surface_link.py` now samples as the search does; the tables are those of the earlier code.
 - **No default changes here.** The variant V4-shell takes the null by shell. Whether it replaces V4 weighs a fall of R of
   0.33 and 0.78 on two CCDs against a rise of 0.29 on the third, and asks for a CCD that had no part in this.
 

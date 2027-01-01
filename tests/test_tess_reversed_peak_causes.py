@@ -86,6 +86,10 @@ class CountTest(unittest.TestCase):
         held["shell_scale"][1, causes.FAR_SHELL] = 1.25
         found = causes.rescaled(held, [{"value": "6.0"}, {"value": "6.0"}])
         self.assertEqual([float(r["value"]) for r in found], [6.0, 4.8])
+        place = {"column": "1", "row": "2"}
+        listed = [place | {"delta_au": far, "value": "6.0"} for far in ("30", "90")]
+        searched = [place | {"delta_au": "90", "value": "5.0"}]
+        np.testing.assert_allclose(causes.against_search(listed, searched), [1.2])
 
     def test_far_peaks_count_among_the_highest_of_each_core(self) -> None:
         rows = [
