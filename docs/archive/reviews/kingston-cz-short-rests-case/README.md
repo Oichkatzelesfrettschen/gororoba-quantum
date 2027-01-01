@@ -29,3 +29,14 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | "Legs" serves no number | both | Kept: eight circuits without which the planner refuses the star |
 | Seeds and model shots are not held by exposure_holds | DeepSeek | Kept as in the earlier jobs: they do not change what is played or charged, and the command of the case fixes them |
 | A few bounds and lifetimes unstated | Andorra | The margin of the ceiling and the lengths of the circuits are stated |
+| A ripple of 0.15 rad for each rest without a swing got a full verdict in 5 of 20 drawn jobs | DeepSeek | Stated in the limits: "fast parts" comes first, and the places then speak of the ripple |
+| Early and legs circuits can void a site through the share of kept shots | DeepSeek | Kept on purpose: a neighbor that loses its state in any circuit puts the site in doubt |
+| The new paths of the rule are not tested | DeepSeek | Accepted: tests for void, moved, not reproduced and the placement. `analyze` runs on collected data and is the code of the last job |
+| No map row and no rows in the seed ledger | DeepSeek | The case is linked from this record and enters the research state with its run. The ledger holds no row of this draw past 970; that gap is older than this change |
+| The drift in the simulation goes by the place in the order, not by time | DeepSeek | Kept: circuits last 29 to 46 us with their delay, so the two differ little, and the four passes compare like with like |
+| T1 is not stated | Andorra | Accepted: in the limits |
+| The check on z picks circuits by the start of their name | Andorra | Kept: the names come from one table, and a test holds that pulsed circuits stay out and a tilt is seen |
+
+## Ideas from a reading of published work
+
+Rests of 64, 128 and 200 dt would fill the way to 310 dt; the question here ends at 34. One, three, five or seven cz would show a build-up; "pairs" asks that with fewer circuits. Both stay open for a later job.

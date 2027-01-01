@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -140,3 +141,34 @@ def test_the_lift_of_the_pulses_does_not_withhold_the_verdict_but_a_tilt_does() 
     for fault, want in ((rule.Fault(lift=0.5), "slow curve"), (rule.Fault(tilt=0.3), "tips")):
         found = rule.site({name: family.SHOTS * law for name, law in rule.laws_of(fault).items()}, rule.LAYOUT)
         require(rule.verdict(found).startswith(want), rule.verdict(found))
+
+
+@pytest.mark.parametrize(
+    ("fault", "want"),
+    (
+        (rule.Fault(size=0.0), "not reproduced"),
+        (rule.Fault(narrow=2, center=5), "moved to 5"),
+    ),
+)
+def test_a_swing_that_is_gone_or_elsewhere_is_named_and_recorded(fault: rule.Fault, want: str) -> None:
+    found = rule.site({name: family.SHOTS * law for name, law in rule.laws_of(fault).items()}, rule.LAYOUT)
+    kept = json.loads(json.dumps(rule.written(found)))
+    require(kept["verdict"] == want, kept["verdict"])
+    require(len(kept["neighbor_in"]["0"]["gate"]) == len(family.SWEEP), "the record lacks a rest")
+
+
+def test_a_mean_of_no_length_is_void_and_can_be_written() -> None:
+    laws = {name: family.SHOTS * law for name, law in rule.laws_of(rule.Fault()).items()}
+    for name in laws:
+        if name.startswith("plain-b1-n7-t8-"):
+            laws[name] = np.full(16, family.SHOTS / 16)
+    found = rule.site(laws, rule.LAYOUT)
+    kept = json.loads(json.dumps(rule.written(found)))
+    require(kept["verdict"] == "void" and kept["neighbor_in"]["1"] is None, str(kept["verdict"]))
+
+
+def test_only_the_sites_of_the_case_are_placed() -> None:
+    sites = [list(layout) for layout in family.LAYOUTS]
+    require(family.placed(sites[::-1]) == [3, 2, 1, 0], "the order of the sites")
+    swapped = [[151, 150, 152, 138], *sites[1:]]
+    require(family.placed(swapped) is None and family.placed(sites[1:]) is None, "another site was taken")

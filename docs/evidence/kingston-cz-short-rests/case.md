@@ -93,6 +93,7 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 ## Limits
 
 - One job, one calibration, one coupler with the effect. The other three stars have no such swing to compare.
+- In "other" the second cz stands 612 dt before the next cz with 138 at a rest of 8 dt, 620 at none and 310 at 310. So the dip is placed more cleanly than the return, where a memory of the second cz could enter.
 - "Gate" and "qubit" name where the turn enters, not its cause. Pulse control, which the service does not give, would be needed for that.
 - A second coupler that the cz with 138 disturbs reads as "qubit", as said above.
 - Only 151 is read. Whether 138 turns as well is not asked. No higher level is read: the readout has two outcomes.
@@ -100,7 +101,8 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 - At the three other stars, whose cz last 17 dt, a circuit without cz waits 21 dt longer than its match, before the superposition starts. At 151 the two last equally long.
 - A ripple with a period of 1 dt, or a whole fraction of it, is invisible in steps of 1 dt; any other one faster than 2 dt shows with a false period. So "fast parts" gives no frequency.
 - The sums run over six rests and do not part one from another.
-- "Other" lasts up to 17 us against 9 for plain. Relaxation shortens the mean there and widens the error; it does not turn it.
+- "Other" lasts 17 us at every rest, against 9 at most for plain. The median T1 and T2 of the device are 274 and 166 us. Relaxation shortens the mean there and widens the error; it does not turn it.
+- A strong ripple without a slow swing can pass the two bounds. Then the verdict begins with "fast parts", and its places speak of the ripple at 8 dt alone.
 
 ## Price
 
