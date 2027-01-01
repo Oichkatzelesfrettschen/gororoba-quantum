@@ -1,28 +1,26 @@
 """Null tracks of the best-member ranks on further images of the two chips (PREDICTIONS-more-images.md).
 
     more_images.py places
-    more_images.py control ROOT FIELDS
+    more_images.py control FIELDS
     more_images.py cover ROOT BINNED --kernel DE440S
-    more_images.py fetch ROOT FIELDS [--images 16]
+    more_images.py fetch FIELDS [--images 16]
     more_images.py null ROOT BINNED FIELDS --kernel DE440S --out FILE [--images 16]
     more_images.py score FILE
 
-FIELDS is a scratch directory with one cutout for each image. The downloads go to anonymous temporary files, so an
-archive of 1.6 GB leaves no copy. The caller holds the lock of a shared card.
+FIELDS is a scratch directory with one cutout for each image. The fields come from the image cubes that MAST keeps in
+the public bucket of the AWS open data registry: uncompressed, with the frames of a pixel side by side, so a row of a
+field is one range of bytes and a field is a fifth of what TESScut sends. The caller holds the lock of a shared card.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
+import http.client
+import io
 import json
-import shutil
 import sys
-import tempfile
 import time
-import urllib.parse
-import urllib.request
-import zipfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -32,13 +30,14 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[3] / "gororoba_quantum")]
 import best_member_eight as ei  # noqa: E402
 
-import parallel  # noqa: E402
-
 SEED = 50573
 IMAGES, EXTENDED = 8, 16
 TRACKS = 1000
 LEAST_SCORED = 900
 CUT, RATE = 0.0082, 0.01
+BUCKET = "stpubdata.s3.amazonaws.com"
+CONNECTIONS = 12  # 24 were no faster on a line of 57 MB/s
+CONNECTION: dict[str, http.client.HTTPSConnection] = {}
 
 
 def places() -> dict[str, list[tuple[int, int]]]:
@@ -60,107 +59,108 @@ def places() -> dict[str, list[tuple[int, int]]]:
     return out
 
 
-def tile(item: tuple[str, str, int, int]) -> dict[str, Any]:
-    """One TESScut tile as bin means; its npz and json in FIELDS make a stopped fetch resumable."""
+def read_bytes(path: str, first: int, last: int, attempts: int = 6) -> bytes:
+    """Bytes FIRST to LAST of an object of the public bucket; a worker keeps its connection between calls."""
+    for attempt in range(attempts):
+        try:
+            if "s3" not in CONNECTION:
+                CONNECTION["s3"] = http.client.HTTPSConnection(BUCKET, timeout=120)
+            CONNECTION["s3"].request("GET", path, headers={"Range": f"bytes={first}-{last}"})
+            response = CONNECTION["s3"].getresponse()
+            data = response.read()
+            if response.status != 206 or len(data) != last - first + 1:
+                raise OSError(f"{path}: status {response.status}, {len(data)} bytes")
+            return bytes(data)
+        except (OSError, http.client.HTTPException):
+            CONNECTION.pop("s3", None)
+            if attempt == attempts - 1:
+                raise
+            time.sleep(2 * (attempt + 1))
+    raise AssertionError("unreachable")
+
+
+def layout(path: str) -> dict[str, Any]:
+    """The shape of an image cube, where its data start, and the three-hour bins of its frames as in bin_tile."""
     import blind_s19_cross_data as cd
     from astropy.io import fits
 
-    folder, key, col, row = Path(item[0]), *item[1:]
-    done = folder / f"c{col}r{row}.json"
-    if done.exists():
-        return dict(json.loads(done.read_text()))
-    sector, camera, ccd, _, _ = cd.target_box(key)
-    ra, dec = cd.pixel_center_sky(sector, camera, ccd, col + cd.TILE // 2, row + cd.TILE // 2)
-    size = {"y": cd.TILE, "x": cd.TILE, "units": "px", "sector": sector}
-    url = f"{cd.TESSCUT}?{urllib.parse.urlencode({'ra': f'{ra:.9f}', 'dec': f'{dec:.9f}', **size})}"
-    for attempt in range(5):
-        try:
-            with tempfile.TemporaryFile(dir=folder) as archive, tempfile.TemporaryFile(dir=folder) as member:
-                digest = hashlib.sha256()
-                with urllib.request.urlopen(url, timeout=3600) as response:  # noqa: S310
-                    for block in iter(lambda: response.read(1 << 23), b""):
-                        archive.write(block)
-                        digest.update(block)
-                archive.seek(0)
-                with zipfile.ZipFile(archive) as z:
-                    names = []
-                    for name in z.namelist():
-                        with z.open(name) as f, fits.open(f) as h:
-                            if [h[0].header.get(k) for k in ("SECTOR", "CAMERA", "CCD")] == [sector, camera, ccd]:
-                                names.append(name)
-                    if len(names) != 1:
-                        raise ValueError(f"c{col}r{row}: {len(names)} members for CCD {ccd}")
-                    with z.open(names[0]) as f:
-                        shutil.copyfileobj(f, member, 1 << 23)
-                member.flush()
-                # fits.open takes a read-only map, which an open handle in update mode refuses.
-                got = cd.bin_tile(f"/proc/self/fd/{member.fileno()}")
-            break
-        except (OSError, zipfile.BadZipFile):
-            if attempt == 4:
-                raise
-            time.sleep(30 * (attempt + 1))
-    np.savez(folder / f"c{col}r{row}.npz", mean=got["mean"])
-    meta = {k: got[k] for k in ("t_first", "frames", "accepted", "corner")} | {"url": url, "sha256": digest.hexdigest()}
-    done.write_text(json.dumps(meta))
-    return meta
+    head = read_bytes(path, 0, 4 * 2880 - 1)
+    primary = fits.Header.fromstring(head[:2880].decode("ascii"))
+    cube = fits.Header.fromstring(head[2880:].split(b"END" + b" " * 77, 1)[0].decode("ascii"))
+    at = 2880 + (head[2880:].index(b"END" + b" " * 77) // 2880 + 1) * 2880
+    if primary["NAXIS"] != 0 or cube["BITPIX"] != -32 or cube["NAXIS"] != 4 or cube["NAXIS1"] != 2:
+        raise ValueError(f"{path}: not a cube of flux and error in float32")
+    frames, wide, high = cube["NAXIS2"], cube["NAXIS3"], cube["NAXIS4"]
+    behind = at + (8 * frames * wide * high + 2879) // 2880 * 2880
+    connection = http.client.HTTPSConnection(BUCKET, timeout=120)
+    connection.request("HEAD", path)
+    size = int(connection.getresponse().headers["Content-Length"])
+    empty = fits.PrimaryHDU().header.tostring().encode("ascii")
+    with fits.open(io.BytesIO(empty + read_bytes(path, behind, size - 1))) as h:
+        table = h[1].data
+        times = (np.array(table["TSTART"], float) + np.array(table["TSTOP"], float)) / 2
+        ok = (np.array(table["DQUALITY"]) == 0) & np.isfinite(times)
+    if len(times) != frames or np.any(np.diff(times[ok]) <= 0):
+        raise ValueError(f"{path}: the table does not fit the cube")
+    label = cd.bin_labels(times, ok)
+    bins = [np.flatnonzero(ok & (label == b)) for b in range(int(label[ok].max()) + 1)]
+    return {"at": at, "frames": frames, "wide": wide, "bins": bins, "t_first": float(times[ok][0])}
 
 
-def field(out: Path, root: Path, key: str, corner: tuple[int, int]) -> np.ndarray:
-    """The bin means of the field at CORNER, of the size and on the time grid of the held field of the chip."""
+def row(item: tuple[str, dict[str, Any], int, int, int]) -> np.ndarray:
+    """The bin means of COUNT pixels of one image row, (bins, pixels). Their frames are one run of bytes in the cube."""
+    path, plan, column, line, count = item
+    first = plan["at"] + 8 * plan["frames"] * (plan["wide"] * (line - 1) + column - 1)
+    raw = read_bytes(path, first, first + 8 * plan["frames"] * count - 1)
+    flux = np.frombuffer(raw, ">f4").reshape(count, plan["frames"], 2)[:, :, 0].T.astype(np.float64)
+    out = np.full((len(plan["bins"]), count), np.nan, np.float32)
+    for b, rows in enumerate(plan["bins"]):
+        finite = np.isfinite(flux[rows])
+        seen = finite.sum(0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[b] = np.where(seen > 0, np.where(finite, flux[rows], 0.0).sum(0) / seen, np.nan)
+    return out
+
+
+def field(out: Path, key: str, corner: tuple[int, int]) -> str:
+    """Write the bin means of the field at CORNER, of the size of the held field of the chip; its sha256."""
     import blind_s19_cross_data as cd
 
-    (c0, r0), held = corner, np.load(root / key / "cube.npy", mmap_mode="r")
-    _, high, wide = held.shape
+    sector, camera, ccd, (c0, c1), (r0, r1) = cd.target_box(key)
+    path = f"/tess/public/mast/tess-s{sector:04}-{camera}-{ccd}-cube.fits"
+    plan, (column, line), out_cube = layout(path), corner, out / "cube.npy"
+    items = [(path, plan, column, line + k, c1 - c0 + 1) for k in range(r1 - r0 + 1)]
+    with ProcessPoolExecutor(CONNECTIONS) as pool:  # The work is waiting for the network: 0.01 s of CPU in a row.
+        cube = np.stack(list(pool.map(row, items)), axis=1)
     out.mkdir(parents=True, exist_ok=True)
-    # One pixel more on every side, since the corner of a tile lands within a pixel of the one asked for.
-    items = [
-        (str(out), key, c, r)
-        for c in cd.tile_starts(max(c0 - 1, 1), c0 + wide)
-        for r in cd.tile_starts(max(r0 - 1, 1), r0 + high)
-    ]
-    metas = parallel.ordered_map(tile, items, min_items=1)
-    cube, covered = np.full(held.shape, np.nan, np.float32), np.zeros((high, wide), bool)
-    for (_, _, c, r), meta in zip(items, metas, strict=True):
-        mean = np.load(out / f"c{c}r{r}.npz")["mean"]
-        if len(mean) != len(cube) or meta["t_first"] != metas[0]["t_first"]:
-            raise ValueError(f"{key} {corner}: a tile has another time grid")
-        x, y = meta["corner"][0] - c0, meta["corner"][1] - r0
-        x0, x1 = max(x, 0), min(x + mean.shape[2], wide)
-        y0, y1 = max(y, 0), min(y + mean.shape[1], high)
-        if x1 > x0 and y1 > y0:
-            cube[:, y0:y1, x0:x1] = mean[:, y0 - y : y1 - y, x0 - x : x1 - x]
-            covered[y0:y1, x0:x1] = True
-    if not covered.all():
-        raise ValueError(f"{key} {corner}: {(~covered).sum()} pixels are outside every tile")
-    if abs(metas[0]["t_first"] + 0.5 / cd.BINS_PER_DAY - float(np.load(root / key / "time.npy")[0])) > 1e-3:
-        raise ValueError(f"{key} {corner}: the first bin differs from the held field")
-    np.save(out / "cube.npy", cube)
-    record = {"column0": c0, "row0": r0, "tiles": metas}
-    (out / "field.json").write_text(json.dumps(record))
-    return cube
+    np.save(out_cube, cube)
+    digest = cd.sha256_file(out_cube)
+    record = {"object": BUCKET + path, "column0": column, "row0": line, "t_first": plan["t_first"], "sha256": digest}
+    (out / "field.json").write_text(json.dumps(record) + "\n")
+    return str(digest)
 
 
-def control(root: Path, fields: Path) -> None:
-    """The held field of CCD 3 through the fetch of this script against the held bytes."""
-    key, begin = "73-1-3", time.time()
-    origin = json.loads((root / key / "origin.json").read_text())
-    got = field(fields / "control", root, key, (origin["column0"], origin["row0"]))
-    held = np.load(root / key / "cube.npy")
-    gap = np.nanmax(np.abs(got - held))
-    print("equal", bool(np.array_equal(got, held, equal_nan=True)), "largest difference", float(gap))
-    print("seconds", round(time.time() - begin), flush=True)
-    if not np.array_equal(got, held, equal_nan=True):
-        raise SystemExit("F0 fails: no further field is fetched")
+def control(fields: Path) -> None:
+    """Both held fields through the fetch of this script against the sha256 their provenance records."""
+    import blind_s19_cross_data as cd
+
+    for key in ei.SEEDS:
+        _, _, _, (c0, _), (r0, _) = cd.target_box(key)
+        record = HERE.parent / "blind-s19-candidate/cross-sector" / key / "provenance.json"
+        want, begin = json.loads(record.read_text())["fetch"]["cube_sha256"], time.time()
+        got = field(fields / "held" / key, key, (c0, r0))
+        print(key, "equal" if got == want else "DIFFERS", round(time.time() - begin), "s", flush=True)
+        if got != want:
+            raise SystemExit("F0 fails: no further field is fetched")
 
 
-def fetch(root: Path, fields: Path, images: int) -> None:
+def fetch(fields: Path, images: int) -> None:
     for n in range(images):
         for key, chosen in places().items():
             out, begin = fields / key / str(n), time.time()
             if not (out / "field.json").exists():
-                field(out, root, key, chosen[n])
-                print(key, n, chosen[n], round(time.time() - begin), "s", flush=True)
+                digest = field(out, key, chosen[n])
+                print(key, n, chosen[n], digest, round(time.time() - begin), "s", flush=True)
 
 
 def cover(s: Any) -> None:
@@ -263,9 +263,9 @@ def main() -> None:
     if a.stage == "places":
         print(json.dumps(places()))
     elif a.stage == "fetch":
-        fetch(a.paths[0], a.paths[1], a.images)
+        fetch(a.paths[0], a.images)
     elif a.stage == "control":
-        control(a.paths[0], a.paths[1])
+        control(a.paths[0])
     elif a.stage == "cover":
         cover(ei.Search(a.paths[0], a.paths[1], a.kernel))
     elif a.stage == "score":

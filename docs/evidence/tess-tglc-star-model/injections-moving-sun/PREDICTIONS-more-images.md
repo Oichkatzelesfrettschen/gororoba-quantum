@@ -30,6 +30,10 @@ Recorded before any image below is requested. The owner asked on 2027-01-01 for 
 
 An image on which fewer than 900 tracks have a score is reported, left out and not replaced, and so is a field that its tiles do not cover. With fewer than six images a chip has no verdict.
 
+## Amendment of the fetch, 2027-01-01, before any null track of a further image was read
+
+The fields come from the image cubes of MAST in its public S3 bucket and not from TESScut. F0 now covers both held fields: each must have the sha256 that its provenance records. Places, seeds, tracks, predictions and outcomes stay. Four fields had come through TESScut; they must equal the same fields from S3.
+
 ## Limits known beforehand
 
 - Fields elsewhere on the chip stand in for the held one. The held fields lie at an edge of their chips, and stars, background and scattered light differ across a chip.
