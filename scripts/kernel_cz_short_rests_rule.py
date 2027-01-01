@@ -57,22 +57,24 @@ ASSIGNED, STRAYED, PAIRS = before.ASSIGNED, before.STRAYED, before.PAIRS
 TIPPED, TWISTED = before.TIPPED, before.TWISTED
 MOVED = 0.4  # rad
 BACK, SWING = 0.3, 0.5  # rad; the last job read -0.71 and -0.53 for G(8), -1.18 and -0.77 for A
-MOST_CHI2 = 39.0  # chance reaches it in 1 of 1,000
-SHARE, LOW, HIGH, NEAR = 0.8, 0.25, 0.75, 0.3
+MOST_CHI2 = 39.0  # 1 of 1,000 for errors that stand alone; here the rests share the error of the waits, and a smooth
+# curve gives 5 to 7 in the simulation
+SHARE, LOW, HIGH, NEAR = 0.8, 0.25, 0.75, 0.2
 AT, SUBJECT = 8, 151
-LAYOUT = [151, 150, 152, 138, 149, 153]
+LAYOUT = list(family.LAYOUTS[0])
 SIM_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#985"
 TRIALS = 200
 
 
 def pooled(sent: dict[str, Array], passes: tuple[int, ...] = family.PASSES) -> dict[str, Array]:
-    """Counts by the name of a circuit, summed over the named passes, each with its own readout."""
+    """Counts by the name of a circuit, summed over the named passes, each with its own readout. The tables of growth
+    count six wires; the two that are not here stand in 0."""
     out = {f"{family.READ}-{bit}-c0": sum(sent[f"{family.READ}-{bit}-c{n}"] for n in passes) for bit in (0, 1)}
     for kind, bit, repeats, rest, axes in family.rows():
         for axis in axes:
             name = family.name_of(kind, bit, repeats, rest, axis)
             out[name] = sum(sent[family.sent_as(name, n)] for n in passes)
-    return {name: np.asarray(law) for name, law in out.items()}
+    return {name: np.pad(law, (0, len(INDEX) - len(law))) for name, law in out.items()}
 
 
 def least_kept(counts: dict[str, Array]) -> float:
@@ -293,10 +295,10 @@ def laws_of(fault: Fault) -> dict[str, Array]:
     """Law of the readings of one site for each circuit as sent, with errors of the readout of 0.01 and 0.02."""
 
     def law_of(values: dict[int, float]) -> Array:
-        law = np.ones(len(INDEX))
+        law, index = np.ones(2**family.WIRES), np.arange(2**family.WIRES)
         for wire in range(family.WIRES):
             one = 0.01 + values.get(wire, 0.0) * 0.97
-            law = law * np.where(INDEX >> wire & 1, one, 1 - one)
+            law = law * np.where(index >> wire & 1, one, 1 - one)
         return np.asarray(law / law.sum())
 
     place = {c.name: n / (len(family.design()) - 1) - 0.5 for n, c in enumerate(family.design())}

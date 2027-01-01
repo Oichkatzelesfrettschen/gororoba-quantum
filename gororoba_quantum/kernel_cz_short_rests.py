@@ -11,15 +11,18 @@ y, and along z in some circuits; its target neighbor, wire 3, stands in 0 or 1. 
             plain shows, if a gate knows only the rest just before it;
   other     6 times a cz, a rest, a cz with wire 1 and 310 dt, then a last cz: the gate behind the rest is one of
             another coupler, so a phase of the qubit itself stays and a change of the cz with wire 3 goes;
-  early     as in kernel_cz_settling: two pulses at once behind each cz and 310 dt, read along z for the lift seen
-there; still..   each of these without the cz with wire 3, taken off;
+  early     as in kernel_cz_settling: two pulses at once behind each cz and 310 dt, read along z, where a
+            lift was seen;
+  still..   each of these without the cz with wire 3, taken off;
   planted   rz(PLANTED) on the center without a cz;
-  legs      the other four couplers of the star, in no verdict: the planner places a star only by couplers that play.
+  legs      the cz with wires 1 and 2, in no verdict: a star is checked by the couplers that play.
 
 Behind the last cz every circuit waits 310 dt. Every circuit is sent four times: in one order, twice in the reversed
 order, and in the first order again, each pass with its own readout in its middle.
 
-The centers are those of kernel_cz_rest: all four play every circuit, and 151 is the subject.
+The centers are those of kernel_cz_rest: all four play every circuit, and 151 is the subject. Each wire is pinned to a
+qubit, since a star does not tell its leaves apart. The outer qubits of the earlier jobs play nothing here and are left
+out; one of them, 153, read a prepared bit wrong in 0.12 of the shots on 2027-01-01.
 """
 
 from __future__ import annotations
@@ -43,10 +46,6 @@ from experiments import Group, Member  # noqa: E402
 from kernel_cz_settling import (  # noqa: E402, F401
     CZ_DT,
     CZ_LENGTHS,
-    EDGES,
-    EXCLUDED,
-    FEWEST,
-    FILL,
     LONG,
     LONGEST,
     MANY,
@@ -55,24 +54,23 @@ from kernel_cz_settling import (  # noqa: E402, F401
     PLANTED,
     READ,
     REP_DELAY_SECONDS,
-    REPLICAS,
     RESERVE_SECONDS,
     SHOTS,
-    SITES,
     STILL,
     SX_DT,
     TARGET,
-    WIRES,
     name_of,
-    placed,
     sent_as,
     uncopied,
-    waited,
 )
 
 FAMILY = "kernel_cz_short_rests"
 CEILING_SECONDS = 40
-SIDE = 1  # the wire of the other coupler
+WIRES, SIDE = 4, 1  # the center, the two other neighbors, of which the first plays in other, and the target
+EDGES = ((0, 1), (0, 2), (0, 3))
+LAYOUTS = ((151, 152, 150, 138), (53, 39, 54, 52), (109, 108, 110, 118), (67, 57, 68, 66))  # the subject first
+REPLICAS = FEWEST = len(LAYOUTS)
+EXCLUDED = frozenset(range(156)) - {q for layout in LAYOUTS for q in layout}
 SWEEP = (0, *range(2, 13), 14, 17, 24, 34, LONG)
 STILLS = (0, 8, 17, 34, LONG)  # the turn of waits alone is a line between these
 RESTS = {"plain": SWEEP, "pairs": (0, 4, 8, 17), "other": (0, 4, 8, 17, LONG), "early": (LONG,)}
@@ -90,6 +88,37 @@ ORDER_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#984"
 def waits(kind: str, rest: int) -> list[int]:
     """The wait behind each cz with the target."""
     return [rest if kind != "pairs" or n % 2 == 0 else LONG for n in range(MANY - 1)] + [LONG]
+
+
+def waited(out: QuantumCircuit, kind: str, rest: int) -> None:
+    """A wait of rest dt on every wire; under early the center plays x and its inverse at once in it."""
+    out.barrier()
+    if rest:
+        out.delay(rest, range(1, WIRES), unit="dt")
+        if kind == "early":
+            out.x(0)
+            out.rz(np.pi, 0)
+            out.x(0)
+            out.rz(-np.pi, 0)
+            rest -= 2 * SX_DT
+        out.delay(rest, 0, unit="dt")
+    out.barrier()
+
+
+def readout(bit: int, block: int) -> QuantumCircuit:
+    """Every wire prepared in bit and measured."""
+    out = QuantumCircuit(WIRES, WIRES, name=f"{READ}-{bit}-c{block}")
+    if bit:
+        out.x(range(WIRES))
+    out.barrier()
+    out.measure(range(WIRES), range(WIRES))
+    return out
+
+
+def placed(layouts: Sequence[Sequence[int]]) -> list[int] | None:
+    """Where each site stands in layouts, or None if these are not the sites of the case."""
+    found = [tuple(layout) for layout in layouts]
+    return [found.index(site) for site in LAYOUTS] if sorted(found) == sorted(LAYOUTS) else None
 
 
 def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) -> QuantumCircuit:
@@ -113,9 +142,8 @@ def probe(kind: str, bit: int, repeats: int, rest: int, axis: str, copy: int) ->
     if kind == "planted":
         out.rz(PLANTED, 0)
     if kind == "legs":
-        for pairs in FILL * MANY:
-            for pair in pairs:
-                out.cz(*pair)
+        for wire in (1, 2) * MANY:
+            out.cz(0, wire)
             out.barrier()
         out.delay(LONG, range(WIRES), unit="dt")
     bare = kind.removeprefix(STILL)
@@ -156,7 +184,7 @@ def design() -> tuple[QuantumCircuit, ...]:
     half, out = len(sets) // 2, []
     for copy, turn in zip(PASSES, (order, order[::-1], order[::-1], order), strict=True):
         probes = [probe(*sets[int(n)], copy) for n in turn]
-        out += [*probes[:half], base.readout(copy % 2, copy), base.readout(1 - copy % 2, copy), *probes[half:]]
+        out += [*probes[:half], readout(copy % 2, copy), readout(1 - copy % 2, copy), *probes[half:]]
     return tuple(out)
 
 
@@ -194,16 +222,21 @@ def exposure_holds(args: Any) -> bool:
         "max_total_execution_seconds": CEILING_SECONDS,
         "reserve_seconds": RESERVE_SECONDS,
         "exclude_qubits": {"ibm_kingston": EXCLUDED},
+        "pin_layout": {
+            "backend": "ibm_kingston",
+            "qubits": list(LAYOUTS[0]),
+            "replicas": [list(layout) for layout in LAYOUTS],
+        },
     }
     return not (args.dd or args.twirl or args.isolated_reference or getattr(args, "pub_shots", None)) and all(
-        getattr(args, name) == value for name, value in fixed.items()
+        getattr(args, name, None) == value for name, value in fixed.items()
     )
 
 
 def group() -> Group:
     # The passes send equal circuits, so one law serves all copies of a probe.
     known = dict(zip(map(uncopied, design()), design(), strict=True))
-    laws = dict(zip(known, parallel.ordered_map(base.law, list(known.values())), strict=True))
+    laws = dict(zip(known, parallel.ordered_map(first.law, list(known.values())), strict=True))
 
     def exact(circuit: QuantumCircuit) -> np.ndarray:
         return laws[uncopied(circuit)]

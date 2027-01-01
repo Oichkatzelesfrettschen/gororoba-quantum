@@ -127,10 +127,23 @@ IDLE_CAMPAIGNS = frozenset({"idle_penalty", "idle_readout"})
 PIN_CAPABLE_CAMPAIGNS = (
     PINNED_CAMPAIGNS
     | IDLE_CAMPAIGNS
-    | {"pathion_gram_context", "pathion_gram_echo", "selector_response_a", "selector_response_b"}
+    | {
+        "kernel_cz_short_rests",
+        "pathion_gram_context",
+        "pathion_gram_echo",
+        "selector_response_a",
+        "selector_response_b",
+    }
 )
 PIN_REQUIRED_CAMPAIGNS = frozenset(
-    {"idle_readout", "pathion_gram_context", "pathion_gram_echo", "selector_response_a", "selector_response_b"}
+    {
+        "idle_readout",
+        "kernel_cz_short_rests",
+        "pathion_gram_context",
+        "pathion_gram_echo",
+        "selector_response_a",
+        "selector_response_b",
+    }
 )
 TWIRLING_MIN_SHOTS_PER_RANDOMIZATION = 64
 # Groups whose compile starts from one embedding of a logical-edge template. The group's wires keep the template's
@@ -150,7 +163,7 @@ TILE_TEMPLATES: dict[str, tuple[tuple[int, int], ...]] = {
     "kernel_cz_growth": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
     "kernel_cz_rest": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
     "kernel_cz_settling": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
-    "kernel_cz_short_rests": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
+    "kernel_cz_short_rests": ((0, 1), (0, 2), (0, 3)),
 }
 OPT_LEVEL = 3
 SEED_TRANSPILER = 20261010

@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_cz_short_rests_rule as rule  # noqa: E402
 
+import kernel_cz_phase as earlier  # noqa: E402
 import kernel_cz_short_rests as family  # noqa: E402
-import kernel_echo_frames as earlier  # noqa: E402
 
 TIMES = {"cz": family.LONGEST, "x": family.SX_DT, "sx": family.SX_DT}
 
