@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import numpy as np
@@ -131,8 +132,37 @@ class GuardTest(unittest.TestCase):
         total = jw.load_sums("low")[f"body/{jw.BRIGHTEST}"]
         found = after.parts(total)
         self.assertAlmostEqual(found["signal"] / found["noise"], found["height"])
+        faint, bright = ({**found, "signal": found["signal"] * k} for k in (0.5, 1.5))
+        light = after.light_of(found, {1.0: [faint], 2.0: [bright]})
+        self.assertAlmostEqual(light["light"], 1.5)
+        self.assertFalse(after.light_of(bright, {1.0: [faint], 2.0: [found]})["inside_the_planted_range"])
         alike = after.over_planted(found, [found, {**found, "whole": 0.0}])
         self.assertEqual((alike["height"], alike["signal"], alike["planted_whole"]), (1.0, 1.0, 1))
+
+    def test_the_wing_reading_changes_the_star_alone(self) -> None:
+        import po175_width_explore as explore
+
+        cube, track, light = np.zeros((2, 3, 3)), np.zeros((2, 2)), np.ones((2, 1, 2))
+        planted: list[tuple[Any, ...]] = []
+
+        def plant(*given: Any) -> Any:
+            planted.append(given)
+            return given[0]
+
+        sums = jw.load_sums("low")[f"body/{jw.BRIGHTEST}"]
+        strip = mock.Mock(times=np.arange(2.0))
+        with (
+            mock.patch.object(bw, "cut", return_value=(cube, track, light)),
+            mock.patch.object(bw, "plant", side_effect=plant),
+            mock.patch.object(bw, "sums", return_value=sums),
+        ):
+            found = explore.Wing(strip, 0.9, 0.7)((1, 2))
+        body = jw.bodies()[jw.BRIGHTEST[3:]]
+        self.assertEqual(
+            [p[2:] for p in planted], [(body.light, 0.0, body.core, body.share), (body.light, 0.0, 0.9, 0.7)]
+        )
+        self.assertTrue(all(p[0] is cube and p[1] is light for p in planted))
+        self.assertEqual(found[0], found[1])
 
     def test_the_sector_is_marked_before_its_pixels_and_read_once(self) -> None:
         jw.bodies()

@@ -33,6 +33,18 @@ def parts(total: np.ndarray) -> dict[str, float]:
     return {**found, "signal": float(value[best] - controls.mean()), "noise": float(controls.std(ddof=1))}
 
 
+def light_of(at: dict[str, float], by_light: dict[float, list[dict[str, float]]]) -> dict[str, Any]:
+    """The light, in units of the listed one, at which the median planted star gives this signal.  The filter clips
+    bright bins, so the signal grows more slowly than the light.  Outside the planted range the nearer end stands."""
+    lights = sorted(by_light)
+    signals = [float(np.median([p["signal"] for p in by_light[v] if p["whole"]])) for v in lights]
+    return {
+        "light": float(np.interp(at["signal"], signals, lights)),
+        "inside_the_planted_range": bool(signals[0] <= at["signal"] <= signals[-1]),
+        "planted_signals": dict(zip(map(str, lights), signals, strict=True)),
+    }
+
+
 def over_planted(at: dict[str, float], planted: list[dict[str, float]]) -> dict[str, Any]:
     whole = [p for p in planted if p["whole"]]
     record: dict[str, Any] = {"planted_whole": len(whole)}
@@ -85,6 +97,13 @@ def after_record() -> dict[str, Any]:
         **hw.seeded("blocks", seed),
         "over_listed_light": {
             n: over_planted(parts(held[f"body/{n}"]), [parts(t) for t in held[f"planted/{n}"][:, AS_LISTED]])
+            for n in jw.ORDER
+        },
+        "light_over_listed": {
+            n: light_of(
+                parts(held[f"body/{n}"]),
+                {jw.KINDS[k][0]: [parts(t) for t in held[f"planted/{n}"][:, k]] for k in jw.scales_of((n,))},
+            )
             for n in jw.ORDER
         },
         "share_of_the_stack": dict(zip(jw.ORDER, (light**2 / (light**2).sum()).tolist(), strict=True)),
