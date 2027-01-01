@@ -2,7 +2,7 @@
 
     best_member_score.py FOLDER
 
-FOLDER holds control.json, false-alarms.json, peaks.json and power.json.
+FOLDER holds control.json, false-alarms.json, peaks.json and power.json, and more.json after the second look.
 """
 
 from __future__ import annotations
@@ -19,18 +19,38 @@ SHARE = 0.25
 Row = dict[str, Any]
 
 
-def loss(still: list[bool], moving: list[bool]) -> dict[str, float]:
-    """Share of the bodies lost with the moving Sun, read in pairs, with one-sided 95 percent limits."""
+def loss(still: list[bool], moving: list[bool], *, z: float = 1.645) -> dict[str, float]:
+    """Share of the bodies lost with the moving Sun, read in pairs, with one-sided limits at Z."""
     n = len(still)
     b = sum(s and not m for s, m in zip(still, moving, strict=True))
     c = sum(m and not s for s, m in zip(still, moving, strict=True))
-    half = 1.645 * float(np.sqrt(b + c - (b - c) ** 2 / n)) / n + 1 / n
+    half = z * float(np.sqrt(b + c - (b - c) ** 2 / n)) / n + 1 / n
     return {"n": n, "lost": b, "gained": c, "loss": (b - c) / n, "low": (b - c) / n - half, "high": (b - c) / n + half}
 
 
 def passes(rows: list[Row], key: str, arm: str, flux: float, test: str) -> list[bool]:
     held = [r for r in rows if (r["key"], r["arm"], r["flux"], r["test"]) == (key, arm, flux, test)]
     return [r["p"] <= ALPHA for r in sorted(held, key=lambda r: r["member"])]
+
+
+def second_look(rows: list[Row]) -> dict[str, Any]:
+    """C1 to C3 of the second look, on its new bodies alone, with one-sided 97.5 percent limits."""
+    key, flux = "73-1-4", 1.0
+    arms = ("sun_at_rest", "sun_moving")
+    members, same = (loss(*(passes(rows, key, a, flux, t) for a in arms), z=1.96) for t in ("members", "same_state"))
+    able = same["loss"] >= SHARE
+    if members["high"] < SHARE:
+        verdict = "passes"
+    elif members["loss"] >= SHARE and members["low"] > 0:
+        verdict = "fails"
+    else:
+        verdict = "undecided"
+    found = sum(passes(rows, key, "sun_at_rest", flux, "members")) / members["n"]
+    return {
+        "C1": [verdict if able else f"no verdict (read alone: {verdict})", members],
+        "C2": [able, same],
+        "C3": [0.45 <= found <= 0.71, found],
+    }
 
 
 def score(stages: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -83,7 +103,11 @@ def main() -> None:
     stages = {
         s: json.loads((a.folder / f"{s}.json").read_text()) for s in ("control", "false-alarms", "peaks", "power")
     }
-    print(json.dumps(score(stages), indent=1))
+    out = score(stages)
+    more = a.folder / "more.json"
+    if more.exists():
+        out["second look"] = second_look(json.loads(more.read_text())["rows"])
+    print(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

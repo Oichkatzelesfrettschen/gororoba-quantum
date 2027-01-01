@@ -45,3 +45,22 @@ The stages run in the order B0, B1, peaks, bodies. A failed B0 or a rejection un
 
 For the retained 16 bodies the best scores are on record ([ccd4.json](ccd4.json)): medians at 0.72 e/s 3.55 at rest and 3.45 moving on chip 4, and 2.97 and 4.02 on chip 3. At the member of the same state 8 and 5 bodies passed at rest and none moving, so B5 is partly
 known. For the peaks no single p under 0.040 is on record, so B6 is nearly known. No rank under the new null has been seen for any body or peak.
+
+## Second look at chip 4
+
+Recorded on 2027-01-01 UTC, after the result of the first 64 bodies and before any new body was planted.
+
+The first look leaves B4 undecided: on chip 3 the upper limit of the loss is 12.5 percent, on chip 4 it is 26.6 percent, over the 25 percent of the rule. The loss on chip 4 is 7 of 64 bodies, with 31 bodies that change in one direction or the other, so more bodies can decide it.
+
+- **Bodies:** 189 new ones on chip 4, three between each two neighbors of the first 64, planted and read in the same way at the deciding flux of 1.0 e/s, which stays fixed. The first 64 are not counted again.
+- **Limits:** one-sided 97.5 percent (1.96 in place of 1.645), since this is the second look at the same question.
+- **Chance to decide:** if the true loss is the 11 percent seen, the upper limit is expected near 21 percent.
+- **No third look.** If this one is undecided, the record says so, and the cross-sector read of CCD 4 is repeated with the barycentric model, which removes the question.
+
+| Id | Prediction | Counts against it |
+|---|---|---|
+| C1 | **Verdict of chip 4:** the upper limit of the loss is under 25 percent, and the set passes | passes: upper limit under 25 percent; fails: loss at least 25 percent with the lower limit above 0; undecided: anything else |
+| C2 | Mutant: read at the member of the same state alone, the loss is at least 25 percent | a smaller loss: C1 then gives no verdict |
+| C3 | With the Sun at rest 45 to 71 percent of the new bodies pass, as 58 percent of the first did | outside: the new bodies differ from the first |
+
+CCD 4 passes when chip 3 passes the first look, as it does, and chip 4 passes C1.

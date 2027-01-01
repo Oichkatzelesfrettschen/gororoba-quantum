@@ -42,3 +42,28 @@ def test_each_verdict() -> None:
         got = bs.score(given)["B4"][0]
         if got != want:
             raise AssertionError((got, want))
+
+
+def test_second_look() -> None:
+    def rows(moving: int, same_state: int) -> list[dict[str, Any]]:
+        kept = {("members", "sun_moving"): moving, ("same_state", "sun_moving"): same_state}
+        return [
+            {
+                "key": "73-1-4",
+                "arm": a,
+                "flux": 1.0,
+                "test": t,
+                "member": m,
+                "p": 0.001 if m < kept.get((t, a), 110) else 1.0,
+            }
+            for t in ("members", "same_state")
+            for a in ("sun_at_rest", "sun_moving")
+            for m in range(189)
+        ]
+
+    for given, want in ((rows(95, 9), "passes"), (rows(50, 9), "fails"), (rows(70, 9), "undecided")):
+        got = bs.second_look(given)["C1"][0]
+        if got != want:
+            raise AssertionError((got, want))
+    if not bs.second_look(rows(95, 100))["C1"][0].startswith("no verdict"):
+        raise AssertionError

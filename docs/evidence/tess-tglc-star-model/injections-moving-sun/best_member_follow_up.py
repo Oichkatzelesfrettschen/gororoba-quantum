@@ -271,6 +271,29 @@ def power(s: Search, partial: Path) -> dict[str, Any]:
     return {"rows": rows, "deciding_flux": deciding}
 
 
+def more(s: Search, partial: Path) -> dict[str, Any]:
+    """New bodies of chip 4, three between each two neighbors of the first 64, at 1.0 e/s, for the second look."""
+    key, flux = "73-1-4", 1.0
+    d, usable = s.d73[key], np.flatnonzero(s.ok[key])
+    first = np.linspace(0, len(usable) - 1, BODIES)
+    places = (first[:-1, None] + np.array([0.25, 0.5, 0.75]) * (first[1] - first[0])).ravel()
+    chosen = usable[places.round().astype(int)]
+    if len(np.unique(chosen)) != len(chosen) or np.isin(chosen, s.spaced(key, BODIES)).any():
+        raise ValueError("a new body repeats another")
+    at73, at59 = s.tracks(key, d, d["params"][chosen]), s.tracks("59-1-4", s.d59, d["params"][chosen])
+    rows: list[dict[str, Any]] = []
+    for arm in nb.ARMS:
+        near = s.near(key, at59[arm])
+        for i, m in enumerate(chosen):
+            images = s.images(key, s.xs.gaussian_inject(d["cube"], at73[arm][i : i + 1], flux))
+            base = {"key": key, "arm": arm, "flux": flux, "member": int(m)}
+            rows.append({**base, "test": "members", **read(images, d, near[i])})
+            rows.append({**base, "test": "same_state", **read(images, d, [int(m)])})
+        partial.write_text(json.dumps(rows, indent=1, allow_nan=False) + "\n")
+        print(arm, "done", len(chosen), flush=True)
+    return {"rows": rows}
+
+
 def members_near_peak(
     pixels: Array, times: Array, t0: float, peak: tuple[int, int], best: int, block: int = 100_000
 ) -> tuple[list[int], bool]:
@@ -327,7 +350,9 @@ def main() -> None:
     parser.add_argument("root", type=Path)
     parser.add_argument("binned", type=Path)
     parser.add_argument("--kernel", required=True)
-    parser.add_argument("--stage", choices=("geometry", "control", "false-alarms", "power", "peaks"), required=True)
+    parser.add_argument(
+        "--stage", choices=("geometry", "control", "false-alarms", "power", "peaks", "more"), required=True
+    )
     parser.add_argument("--out", type=Path, required=True)
     a = parser.parse_args()
     begin = time.time()
@@ -335,8 +360,8 @@ def main() -> None:
     print("loaded in", round(time.time() - begin), "s", flush=True)
     if a.stage == "control":
         got = control(s, json.loads((HERE / "ccd4.json").read_text()))
-    elif a.stage == "power":
-        got = power(s, a.out.with_suffix(".partial.json"))
+    elif a.stage in ("power", "more"):
+        got = {"power": power, "more": more}[a.stage](s, a.out.with_suffix(".partial.json"))
     else:
         got = {"geometry": geometry, "false-alarms": false_alarms, "peaks": peaks}[a.stage](s)
     got["seconds"] = round(time.time() - begin)
