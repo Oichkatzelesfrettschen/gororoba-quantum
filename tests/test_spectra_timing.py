@@ -86,3 +86,15 @@ def test_noise_draws_have_the_stated_covariance() -> None:
 def test_bad_arrivals_are_refused(change: dict[str, np.ndarray]) -> None:
     with pytest.raises(ValueError):
         replace(DATA, **change)
+
+
+def test_one_period_is_named_only_when_the_open_set_is_one_peak() -> None:
+    grid = np.arange(40.0)
+    one = 50 * np.exp(-(((grid - 12) / 1.5) ** 2))
+    two = one + 47 * np.exp(-(((grid - 30) / 1.5) ** 2))
+    statistic = np.stack([one, two], axis=1)
+    statistic[3] = np.nan
+    if timing.named(statistic, 6.0).tolist() != [True, False]:
+        raise AssertionError(timing.allowed(statistic, 6.0).nonzero())
+    if not timing.allowed(statistic, 6.0)[30, 1] or timing.allowed(statistic, 6.0)[3].any():
+        raise AssertionError("the rival is missing from the set, or a period without a statistic is in it")

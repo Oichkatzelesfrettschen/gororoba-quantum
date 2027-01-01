@@ -136,3 +136,16 @@ class Scan:
         statistic[ok] = np.einsum("fij,fij->fj", x[ok], best)
         amplitude[ok] = np.linalg.norm(best, axis=1)
         return statistic, amplitude
+
+
+def allowed(statistic: np.ndarray, drop: float) -> np.ndarray:
+    """The frequencies (first axis) that the data do not exclude: statistic within DROP of the largest one."""
+    return np.asarray(statistic >= np.nanmax(statistic, axis=0) - drop)
+
+
+def named(statistic: np.ndarray, drop: float, oversample: int = 3) -> np.ndarray:
+    """True where every allowed frequency lies within one resolution element of the largest statistic, so that the scan
+    names one period. A grid step is 1/OVERSAMPLE of an element."""
+    places = np.arange(len(statistic))[:, None]
+    far = np.abs(places - np.nanargmax(statistic, axis=0)) > oversample
+    return np.asarray(~(allowed(statistic, drop) & far).any(axis=0))
