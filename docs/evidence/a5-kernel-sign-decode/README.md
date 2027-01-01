@@ -88,7 +88,7 @@ The sets reach degree n - 1, so the normal forms of quadratic functions over F_2
 
 **Proved at every level.** Let n >= 2 and let i, j be distinct nonzero indices below 2^n. An affine surjection q of F_2^n onto F_2^(n-1), whose fibers are the pairs {k, k XOR m},
 sends the aligned indices exactly to the values below N. Lean checks the statement as `Tower.exists_segment_coordinates` in gororoba-math
-`lean/GororobaMath/CayleyDickson/AlignedPairSegment.lean` (commit 9a9ac058d, sha256 `8f5f18c1376c9b7f64f0a82ce39d4706d7a103fd2435efdddb7ea3f6fab75e9e`), with the three standard axioms.
+`lean/GororobaMath/CayleyDickson/AlignedPairSegment.lean` (commit 9a9ac058d, sha256 `8f5f18c1376c9b7f64f0a82ce39d4706d7a103fd2435efdddb7ea3f6fab75e9e`), with the three standard axioms and a kernel replay.
 
 The proof is an induction on the level that carries a second set, the two pairs in {0, i, j, m}. Write S for the aligned pairs and E for those two. Some affine bijection onto F_2^(n-1)
 sends S to {x < N} and E to {N, N + 1}, and 4 divides N. At n = 2, S is empty and E is the whole of F_2. Let n go to n + 1, with h = 2^n and with S and E taken from the lower parts of the two indices:
