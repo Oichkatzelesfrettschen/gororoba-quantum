@@ -135,6 +135,24 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
 - Verdict of the gate for V2k30 against V4: undecided. Eight bodies show a mean change of 1.42 in z at the earliest,
   0.80 among the six faint ones, and two bright bodies are too few for a test.
 
+### 2018 PO175, added on 2026-12-31
+
+JPL has listed (2018 PO175), V 22.0 at 39.4 au, since 2026-12-22. It enters from [added-bodies.tsv](added-bodies.tsv) as a
+tenth usable body of CCD 3 (record K14):
+
+| Body | V4 score | z | p | V2k30 score | z | p |
+|---|---|---|---|---|---|---|
+| (2018 PO175) | 7.38 | 7.68 | 0.0001 | 7.39 | 9.31 | 0.0001 |
+
+- The blind searches found it at 7.66 (V4) and 8.50 (V2k30), so the best of their trials stands 0.28 and 1.11 above the
+  score on the catalog track.
+- It is here because a blind search found it. It can show that a change loses it, and its score says nothing of how many
+  bodies the search misses.
+- With it the verdict of V2k30 against V4 over both CCDs stays undecided: mean changes of +0.93 over 19 bodies, +2.01 over
+  9 bright ones and -0.04 over 10 faint ones, with smallest visible changes of 0.97, 1.77 and 0.69. Both runs find the same
+  five bodies, and the controls hold. [verdict.txt](verdict.txt) holds this verdict; the numbers below are those of the 18
+  bodies before it.
+
 ## Known bodies of CCD 4, and the verdict over both CCDs
 
 [make_bodies.py](make_bodies.py) builds both CCDs by one rule: the in-grid bodies of
@@ -204,7 +222,7 @@ Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate 
   7.17) and under V2k30 (8.44). CCD 4 finds 84922, 2010 WD81 and Chaos under V4 (threshold 7.27,
   [blind-s19-ccd4-v4-results.md](../blind-s19-ccd4-v4-results.md)) and the same three under V2k30 (7.01). Four found
   before and the same four after: the blind finds agree with the undecided verdict.
-- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 18 scored usable bodies.
+- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 18 scored usable bodies (19 with 2018 PO175).
 
 Limits of this run:
 
@@ -271,7 +289,7 @@ Both rows use 64 cores. Limits:
 
 - The gate reads forced scores; the blind finds enter as lists or from the peak tables of a search run, against the
   largest reversed value of that run (a single threshold, not the shell thresholds).
-- The 18 scored usable bodies of CCDs 3 and 4 bear a verdict on large changes alone.
+- The 19 scored usable bodies of CCDs 3 and 4, 18 before 2018 PO175, bear a verdict on large changes alone.
 - Injected bodies are Gaussians on rounded tracks. Real asteroids on JPL tracks give 0.80 of their expected flux in a
   scratch run (record K8), which is not part of this directory.
 

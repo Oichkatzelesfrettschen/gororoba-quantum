@@ -1,0 +1,93 @@
+{
+ "rows": [
+  {
+   "key": "73-1-4",
+   "peak": 1,
+   "fallback": true,
+   "score": null,
+   "p": 1.0,
+   "members": 0,
+   "scored": 0,
+   "places": 0,
+   "best": null
+  },
+  {
+   "key": "73-1-4",
+   "peak": 2,
+   "fallback": false,
+   "score": 2.3604214191436768,
+   "p": 0.3164249392550287,
+   "members": 14,
+   "scored": 14,
+   "places": 39920,
+   "best": 22247
+  },
+  {
+   "key": "73-1-4",
+   "peak": 3,
+   "fallback": true,
+   "score": 2.5316271781921387,
+   "p": 0.03429119244856321,
+   "members": 1,
+   "scored": 1,
+   "places": 40680,
+   "best": 82252
+  },
+  {
+   "key": "73-1-4",
+   "peak": 4,
+   "fallback": true,
+   "score": null,
+   "p": 1.0,
+   "members": 0,
+   "scored": 0,
+   "places": 0,
+   "best": null
+  },
+  {
+   "key": "73-1-3",
+   "peak": 1,
+   "fallback": true,
+   "score": null,
+   "p": 1.0,
+   "members": 0,
+   "scored": 0,
+   "places": 0,
+   "best": null
+  },
+  {
+   "key": "73-1-3",
+   "peak": 2,
+   "fallback": false,
+   "score": null,
+   "p": 1.0,
+   "members": 0,
+   "scored": 0,
+   "places": 0,
+   "best": null
+  },
+  {
+   "key": "73-1-3",
+   "peak": 3,
+   "fallback": true,
+   "score": null,
+   "p": 1.0,
+   "members": 0,
+   "scored": 0,
+   "places": 0,
+   "best": null
+  },
+  {
+   "key": "73-1-3",
+   "peak": 4,
+   "fallback": true,
+   "score": 1.7872929573059082,
+   "p": 0.22207045968349662,
+   "members": 1,
+   "scored": 1,
+   "places": 21231,
+   "best": 557727
+  }
+ ],
+ "seconds": 143
+}

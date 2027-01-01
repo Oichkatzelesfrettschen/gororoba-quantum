@@ -76,7 +76,7 @@ Were they 0.1 px wider at the same heights, the joint score would pass 256 and b
 
 - **2018 PO175 fails.** It reads z 3.49, w 1.05 px and s 1.36 in sector 86, below both the frozen cutoff and the matched one of 1.77. It passes the map rule there. Its height alone fails too, by 0.03 with the frozen cutoff and by less than 0.01 with the matched one, so the failure of the joint score rests mostly on its width. Of the 875 planted stars of like height 15 percent are as wide. One body cannot tell a wide draw from a wider kind of source.
 - Planted sources follow the track exactly. An error of the motion widens a peak.
-- The result covers one CCD, one sector and one motion. The known bodies left out of these bands are real sources on which the width can be measured.
+- The result covers one CCD, one sector and one motion. The known bodies left out of these bands are real sources on which the width can be measured, and [a prediction](PREDICTIONS-po175-body-width.md) fixes that test. Its [results](po175-joint-width-results.md), with a second sector, leave it undecided: eight bodies read 0.03 px wider than planted stars (-0.06 to 0.11).
 - A peak that passes stays a candidate. The score changes how often chance passes and identifies no body.
 
 ## The one read

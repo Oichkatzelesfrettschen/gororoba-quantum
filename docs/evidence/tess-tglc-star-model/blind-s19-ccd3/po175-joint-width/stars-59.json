@@ -1,0 +1,25 @@
+{
+ "470443 (2007 XV50)": {
+  "flagged": null,
+  "planted_core": 0.7024815,
+  "planted_share": 0.7681290000000001,
+  "stars": 0
+ },
+ "757460 (2003 UP292)": {
+  "flagged": null,
+  "planted_core": 0.791037,
+  "planted_share": 0.778872,
+  "stars": 0
+ },
+ "84922 (2003 VS2)": {
+  "core": 0.7888175870255794,
+  "core_error": 0.011409043006320483,
+  "flagged": false,
+  "planted_core": 0.784447,
+  "planted_share": 0.823035,
+  "share": 0.7925354163291669,
+  "stars": 20
+ },
+ "flagged_from_px": 0.04,
+ "least_stars": 5
+}
