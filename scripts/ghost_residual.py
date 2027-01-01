@@ -58,6 +58,7 @@ RUNS = (
 )
 SOURCE_RUN, CONTROL_RUN = RUNS[1], RUNS[2]
 PROBABILITY_FLOOR = 1e-12
+KRAUS_SLACK = 1e-6
 STEPS = (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125)
 # Bounds and the linear step unit of each parameter kind; factor kinds (unit None) step in natural log.
 KINDS: dict[str, tuple[float, float, float | None]] = {
@@ -206,7 +207,29 @@ def law(item: Item) -> list[float]:
     if m > 0:
         flips = shifted_events if model["placebo"] else local_idle_controls.with_events
         circuit = flips(circuit, m)
+    accept_kraus_truncation(dynamic_density)
     return [float(v) for v in dynamic_density.probabilities(circuit, noise)]
+
+
+def accept_kraus_truncation(dynamic_density: Any) -> None:
+    """Rescale a branch sum within KRAUS_SLACK of 1 before dynamic_density's 1e-9 test.
+
+    A scaled CZ error can leave the Kraus form of a channel short of trace preserving by a few 1e-8, since the
+    eigenvalue cut of the Choi matrix drops small terms; one evaluation stopped the run at 1 - 2.9e-8.
+    """
+    evolution = dynamic_density._Evolution
+    if getattr(evolution, "rescaled", False):
+        return
+    distribution = evolution.distribution
+
+    def within_slack(self: Any) -> np.ndarray:
+        out: np.ndarray = distribution(self)
+        total = math.fsum(out)
+        require(abs(total - 1.0) < KRAUS_SLACK, f"branch traces sum to {total}")
+        return out / total
+
+    evolution.distribution = within_slack
+    evolution.rescaled = True
 
 
 def build(run_name: str, index: dict[str, Any]) -> list[dict[str, Any]]:
@@ -403,12 +426,17 @@ def identified(replicas: list[dict[str, Any]], chosen: list[int], rungs: Sequenc
 
 
 def fit_ladder(
-    model: Model, rungs: list[str], drop: int | None = None, start: list[Params] | None = None
+    model: Model,
+    rungs: list[str],
+    drop: int | None = None,
+    start: list[Params] | None = None,
+    held_shared: Params | None = None,
 ) -> list[Params]:
     """Parameters per replica for the named rungs fitted on the fit halves, leaving out replica drop.
 
-    Global names (c, r, and kappa or m when a rung asks) come first; each group's per-element names follow with the
-    global ones held. An unidentified group keeps the global values. A start (warm start) skips the coarse steps.
+    Global names (c, r, and kappa or m when a rung asks) come first, unless held_shared gives them; each group's
+    per-element names follow with the global ones held. An unidentified group keeps the global values. A start (warm
+    start) skips the coarse steps, and with drop set only the group holding that replica refits.
     """
     replicas = model.replicas
     keep = [k for k in range(len(replicas)) if k != drop]
@@ -419,18 +447,21 @@ def fit_ladder(
         initial[("m",)] = 0.02
     if start is not None:
         initial = {name: start[0][name] for name in initial}
-    steps = STEPS if start is None else STEPS[2:]
+    steps = STEPS if start is None else STEPS[3:]
     free: list[Name] = [("c",), ("r",)]
     free += [("kappa",)] if "1b" in rungs else []
     free += [("m",)] if "4" in rungs else []
-    shared = search(model, [{"free": free, "params": initial, "replicas": keep}], steps)[0]
+    if held_shared is None:
+        shared = search(model, [{"free": free, "params": initial, "replicas": keep}], steps)[0]
+    else:
+        shared = held_shared
     result = [dict(shared) for _ in replicas]
     local = [r for r in ("2", "3") if r in rungs]
     if not local:
         return result
     blocks, owners = [], []
     for group in groups_of(replicas):
-        if not identified(replicas, group, local):
+        if not identified(replicas, group, local) or (drop is not None and drop not in group):
             continue
         params = dict(shared)
         names = [name for rung in local for element in element_names(replicas, group, rung) for name in element]
@@ -534,10 +565,14 @@ def combination(record: dict[str, Any]) -> list[str]:
     return passing
 
 
-def leave_one_out(model: Model, rungs: list[str], full: list[Params], base: list[Params]) -> dict[str, Any] | None:
+def leave_one_out(
+    model: Model, rungs: list[str], full: list[Params], base: list[Params], refits: dict[int, list[Params]]
+) -> dict[str, Any] | None:
     """Held-out TV of each left-out replica, refitted from the full fit without it, against rung 0 likewise.
 
-    Groups with fewer than three replicas that apply a CZ are excluded.
+    A rung with per-element factors alone keeps the full fit's c and r, on both sides. A rung with a global
+    parameter refits c and r without the replica, on both sides; refits caches those rung 0 fits. Groups with fewer
+    than three replicas that apply a CZ are excluded.
     """
     eligible = [
         k
@@ -547,12 +582,18 @@ def leave_one_out(model: Model, rungs: list[str], full: list[Params], base: list
     ]
     if not eligible:
         return None
+    local_only = all(r in ("2", "3") for r in rungs)
     rows = []
     for k in eligible:
-        values = []
-        for chosen, start in ((["0"], base), (rungs, full)):
-            params = fit_ladder(model, chosen, drop=k, start=start)
-            values.append(held_distance(model, k, model.laws([(k, params[k], False)])[0]))
+        if local_only:
+            before = base
+            after = fit_ladder(model, rungs, drop=k, start=full, held_shared=dict(base[0]))
+        else:
+            if k not in refits:
+                refits[k] = fit_ladder(model, ["0"], drop=k, start=base)
+            before = refits[k]
+            after = fit_ladder(model, rungs, drop=k, start=full)
+        values = [held_distance(model, k, model.laws([(k, p[k], False)])[0]) for p in (before, after)]
         rows.append(values)
         print(f"  leave-one-out {'+'.join(rungs)} replica {k}: {values[0]:.5f} -> {values[1]:.5f}", flush=True)
     return {
@@ -564,11 +605,11 @@ def leave_one_out(model: Model, rungs: list[str], full: list[Params], base: list
 
 
 def run_ladder(name: str, model: Model, record: dict[str, Any], save: Any) -> None:
-    fits: dict[str, list[Params]] = {}
     for rung in RUNGS:
+        if rung in record["rungs"]:
+            continue
         start = time.time()
-        fits[rung] = fit_ladder(model, [rung])
-        row = record["rungs"][rung] = entry(model, fits[rung], [rung])
+        row = record["rungs"][rung] = entry(model, fit_ladder(model, [rung]), [rung])
         control = row["control"]["held"] if row["control"] else None
         print(
             f"{name} rung {rung}: held {row['held']:.5f} floor {row['floor']:.5f} control {control} "
@@ -578,19 +619,24 @@ def run_ladder(name: str, model: Model, record: dict[str, Any], save: Any) -> No
         save()
     record["passing"] = [r for r in RUNGS[1:] if passes(record["rungs"][r], record["rungs"]["0"])]
     combined = combination(record)
-    if len(combined) > 1:
-        fits["5"] = fit_ladder(model, combined)
-        record["rungs"]["5"] = entry(model, fits["5"], combined)
+    if len(combined) > 1 and "5" not in record["rungs"]:
+        record["rungs"]["5"] = entry(model, fit_ladder(model, combined), combined)
         print(f"{name} rung 5 {combined}: held {record['rungs']['5']['held']:.5f}", flush=True)
     save()
 
 
 def run_leave_one_out(name: str, model: Model, record: dict[str, Any], save: Any) -> None:
     base = [decode(p) for p in record["rungs"]["0"]["params"]]
-    for rung in [*record["passing"], *(["5"] if "5" in record["rungs"] else [])]:
+    refits: dict[int, list[Params]] = {}
+    # Group-only rungs cost least, so they land first.
+    order = [*record["passing"], *(["5"] if "5" in record["rungs"] else [])]
+    for rung in sorted(order, key=lambda r: not all(x in ("2", "3") for x in record["rungs"][r]["rungs"])):
         row = record["rungs"][rung]
+        if "leave_one_out" in row:
+            continue
         start = time.time()
-        row["leave_one_out"] = leave_one_out(model, row["rungs"], [decode(p) for p in row["params"]], base)
+        full = [decode(p) for p in row["params"]]
+        row["leave_one_out"] = leave_one_out(model, row["rungs"], full, base, refits)
         print(f"{name} rung {rung} leave-one-out ({time.time() - start:.0f} s)", flush=True)
         save()
 
@@ -658,11 +704,16 @@ def describe(model: Model) -> dict[str, Any]:
 def run(path: Path) -> None:
     start = time.time()
     models = load_models()
+    # An interrupted run resumes: a rung already in the file keeps its fit.
+    retained = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"runs": {}}
     out: dict[str, Any] = {
         "schema": SCHEMA,
         "seeds": {"split": SPLIT_SEED, "null": NULL_SEED, "null_draws": NULL_DRAWS},
         "platform": {"machine": platform.machine(), "numpy": np.__version__, "qiskit": qiskit.__version__},
-        "runs": {name: {**describe(model), "rungs": {}} for name, model in models.items()},
+        "runs": {
+            name: {**describe(model), "rungs": retained["runs"].get(name, {}).get("rungs", {})}
+            for name, model in models.items()
+        },
     }
 
     def save() -> None:
