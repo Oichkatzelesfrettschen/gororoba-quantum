@@ -60,3 +60,6 @@ Segre embedding, or a cone over a surface. A5-456 already gives a parametrizatio
 |---|---|---|
 | 1 | The tests replay retained records inside the behavioral suite | Fixed: the replays stay in the three gates, and the tests use constructed inputs |
 | 2 | The counts of the Segre sections and of the section of Z run serially | Fixed: both go through the shared pool |
+
+The merge check then failed on two scripts of one module name, so the counter is `component_point_counts.py`; only the link
+of the predictions changed.

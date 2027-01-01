@@ -1,6 +1,6 @@
 # Predictions for the point counts over F_13
 
-Committed before any count over F_13 was run. [count_points.py](count_points.py) counts the components of the retained
+Committed before any count over F_13 was run. [component_point_counts.py](component_point_counts.py) counts the components of the retained
 Q(i) quadric ideals modulo 13, at i = 5 and i = 8.
 
 Inputs: the six ideals `qi-g17-*`, `qi-g21-*` and `qi-g24-*` of

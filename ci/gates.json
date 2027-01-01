@@ -8469,7 +8469,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --check docs/evidence/a5-exceptional-fibers/component-points/point-counts.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
+      "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --self-test && \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --check docs/evidence/a5-exceptional-fibers/component-points/point-counts.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-component-points",
       "seconds": 65,
       "workers": "all",

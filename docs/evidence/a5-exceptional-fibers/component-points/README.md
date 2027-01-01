@@ -24,7 +24,7 @@ Q(i). The dimensions and linear spans of the two minimal primes come from the re
 
 ## Point counts
 
-[count_points.py](count_points.py) reduces the retained Q(i) ideals of Iso, E8-bar and W8 (both basepoints) modulo 5
+[component_point_counts.py](component_point_counts.py) reduces the retained Q(i) ideals of Iso, E8-bar and W8 (both basepoints) modulo 5
 and modulo 13 at both square roots of -1, takes the minimal primes with Singular, and counts their points exactly
 (A5-807).
 

@@ -32,9 +32,9 @@ coefficients are the base-5 digits of the F_5 counts, and the F_13 counts agree.
 or a Segre section whose count differs from the rank formula.
 
 Usage:
-    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --out PATH
-    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --check PATH
-    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/count_points.py --self-test
+    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --out PATH
+    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --check PATH
+    "$PYTHON" -B -W error docs/evidence/a5-exceptional-fibers/component-points/component_point_counts.py --self-test
 """
 
 from __future__ import annotations
