@@ -8,6 +8,7 @@ The [case](../../../evidence/kingston-cz-short-rests/case.md) was read before an
 | OpenCode, Nemotron 3.5 Lightning | cec7461aa | proceed, all claims confirmed. Given no weight: it derives the factor of "pairs" from wrong counts |
 | OpenCode, Iceman | cec7461aa | no report; stopped after 15 minutes without output |
 | OpenCode, DeepSeek v4.1 Flash, high | 451b7e34d | fix first |
+| Andorra Code, Qwen 4 35B, on the timing of "other", the two ratios and the early verdicts alone | 92814112b | proceed, no finding. It rebuilt the circuits and found the cz with 138 660 dt apart at every rest, and the ratios 0 and 1 for the two pictures |
 
 ## Findings and what was done
 

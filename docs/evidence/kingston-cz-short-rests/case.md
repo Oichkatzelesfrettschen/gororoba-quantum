@@ -106,7 +106,7 @@ A preprint of 2026-12-30 reads field patterns on 49 qubits of a Google processor
 
 ## Price
 
-624 circuits of 1,024 shots: **25.9 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T17:41Z. The Open Plan is free of charge. A plan of these circuits, made on 2027-01-01T18:46Z and not sent, was admitted by the check with all four stars.
+624 circuits of 1,024 shots: **25.9 s** for the compiled plan by the constants of the check, so about 27 s are likely; the last job was charged 24 s where they gave 22.6. The ceiling is 35 s, so that an error of the estimate does not cut the job off. The account had 215 of 600 s left on 2027-01-01T18:57Z. The Open Plan is free of charge. A plan made on 2027-01-01T18:56Z with the command below, and not sent, was admitted by the check with all four stars.
 
 ## Seeds
 
