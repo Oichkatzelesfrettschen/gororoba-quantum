@@ -41,8 +41,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -88,7 +90,8 @@ INJECT_PLACES = (
     (-8, -16),
 )
 INJECT_RADIUS_PX = 2
-CHUNK_MEMBERS = 65536
+CHUNK_MEMBERS = 16384
+CHUNK_THREADS = 8
 
 
 def _ccd():
@@ -154,26 +157,36 @@ def build_trials(pixels: np.ndarray, times: np.ndarray, at: np.ndarray, t0: floa
     count = pixels.shape[0]
     usable = np.zeros(count, dtype=bool)
     reference = np.full((count, 2), np.nan)
-    rows = []
-    # Members go through in chunks, and only their rounded shifts are kept (int16), so memory stays near the stored
-    # float32 tracks for a family of millions.
-    for a in range(0, count, CHUNK_MEMBERS):
+    wanted = np.concatenate([[t0], at])
+
+    def rounded(a: int) -> np.ndarray:
+        """The rounded shifts of the usable members of one chunk, a row each; writes only the chunk's own places."""
         part = pixels[a : a + CHUNK_MEMBERS]
         ok = np.isfinite(part).all(axis=(1, 2))
         usable[a : a + len(part)] = ok
-        if not ok.any():
-            continue
-        p = part[ok]
-        ref = interpolate_tracks(p, times, np.array([t0]))[:, 0, :]
+        tracks = interpolate_tracks(part if ok.all() else part[ok], times, wanted)
+        ref = tracks[:, 0].copy()
         reference[a + np.nonzero(ok)[0]] = ref
-        s = np.rint(interpolate_tracks(p, times, at) - ref[:, None, :])
-        if np.abs(s).max() > np.iinfo(np.int16).max:
+        s = tracks[:, 1:]
+        s -= ref[:, None]
+        np.rint(s, out=s)
+        if s.size and max(s.max(), -s.min()) > np.iinfo(np.int16).max:
             raise ValueError("a member's shift exceeds the int16 range")
-        rows.append(s.astype(np.int16).reshape(len(p), -1))
-    if not rows:
+        return s.astype(np.int16).reshape(len(s), 2 * len(at))
+
+    # Only the rounded shifts are kept (int16), so memory stays near the stored float32 tracks for a family of millions.
+    # NumPy releases the interpreter lock in these loops, so threads share the one large array.
+    with ThreadPoolExecutor(min(CHUNK_THREADS, len(os.sched_getaffinity(0)))) as pool:
+        rows = np.concatenate(list(pool.map(rounded, range(0, count, CHUNK_MEMBERS))) or [np.empty((0, 2), np.int16)])
+    if not len(rows):
         return [], [], reference, usable
     members = np.nonzero(usable)[0]
-    unique, first, inverse = np.unique(np.concatenate(rows), axis=0, return_index=True, return_inverse=True)
+    # A row of integers as one value of raw bytes: equal rows have equal bytes, and one comparison replaces one for
+    # each column. The order of the groups differs from that of the columns and is replaced by first appearance below.
+    _, first, inverse = np.unique(
+        rows.view(np.dtype((np.void, rows.shape[1] * 2)))[:, 0], return_index=True, return_inverse=True
+    )
+    unique = rows[first]
     order = np.argsort(first, kind="stable")
     rank = np.empty_like(order)
     rank[order] = np.arange(len(order))

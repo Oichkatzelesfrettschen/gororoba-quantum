@@ -217,6 +217,23 @@ class ChunkedTrialsTest(unittest.TestCase):
             for new, old in zip(shifts, old_shifts, strict=True):
                 np.testing.assert_array_equal(new, old)
 
+    def test_a_family_without_a_usable_member_has_no_trial(self):
+        pixels = np.full((20, len(TIMES), 2), np.nan, dtype=np.float32)
+        with unittest.mock.patch.object(cs, "CHUNK_MEMBERS", 7):
+            shifts, members_of, reference, usable = cs.build_trials(pixels, TIMES, TIMES, T0)
+        self.assertEqual((shifts, members_of), ([], []))
+        self.assertFalse(usable.any())
+        self.assertTrue(np.isnan(reference).all())
+
+    def test_a_chunk_without_a_usable_member_leaves_the_others(self):
+        pixels = self.family()
+        pixels[7:14] = np.nan
+        with unittest.mock.patch.object(cs, "CHUNK_MEMBERS", 7):
+            shifts, members_of, _, _ = cs.build_trials(pixels, TIMES, TIMES, T0)
+        old_shifts, old_members = _old_trials(pixels, TIMES, TIMES, T0)
+        self.assertEqual(members_of, old_members)
+        np.testing.assert_array_equal(np.stack(shifts), np.stack(old_shifts))
+
 
 class LoadDirTest(unittest.TestCase):
     """Empty bins of the cutout grid leave the cube, the times and the tracks, so the orbit split finds the gap."""
