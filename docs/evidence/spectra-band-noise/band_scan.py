@@ -147,18 +147,23 @@ def pulsar(item: tuple[int, int, str, str]) -> dict[str, Any]:
     }
 
 
+def nanograv_band(release: Path, name: str) -> band_noise.BandNoise:
+    """One pulsar of NANOGrav with its noise but for the red part."""
+    folder = release / "narrowband"
+    (tim,) = (folder / "tim").glob(f"{name}_*.nb.tim")
+    model, toas = timing.load(folder / "par" / tim.name.replace(".nb.tim", ".nb.par"), tim)
+    if "PLRedNoise" in model.components:
+        model.remove_component("PLRedNoise")
+    return band_noise.BandNoise(timing.from_pint(model, toas))
+
+
 def nanograv(item: tuple[int, str, str]) -> dict[str, Any]:
     index, release, name = item
     warnings.simplefilter("ignore")
     import pint.logging
 
     pint.logging.setup("ERROR")
-    folder = Path(release) / "narrowband"
-    (tim,) = (folder / "tim").glob(f"{name}_*.nb.tim")
-    model, toas = timing.load(folder / "par" / tim.name.replace(".nb.tim", ".nb.par"), tim)
-    if "PLRedNoise" in model.components:
-        model.remove_component("PLRedNoise")
-    band = band_noise.BandNoise(timing.from_pint(model, toas))
+    band = nanograv_band(Path(release), name)
     got, _, _ = published(band, np.random.default_rng([BAND_SEED, 1000 + index]))
     return {"pulsar": name, "span_years": band.span / timing.YEAR, "peak_before_days": OPEN[name], "published": got}
 
@@ -171,6 +176,8 @@ def rate(rows: list[dict[str, Any]], strength: float, kind: str, top: str, base:
         return float(p["trials"] if key == "trials" else r["named"] - r["right"] if key == "wrong" else r[key])
 
     a, b = (np.array([value(p, key) for p in rows]) for key in (top, base))
+    if (b.sum() - b).min() <= 0:
+        return float("nan"), float("nan")
     without = (a.sum() - a) / (b.sum() - b)
     n = len(rows)
     return 100 * a.sum() / b.sum(), 100 * float(np.sqrt((n - 1) / n * ((without - without.mean()) ** 2).sum()))

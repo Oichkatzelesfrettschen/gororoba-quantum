@@ -1,0 +1,36 @@
+[
+ {
+  "pulsar": "J0023+0923",
+  "period_days": 49.150244037153335,
+  "statistic_without_red_noise": 34.58401546561867,
+  "law": [
+   -13.463230133056783,
+   0.0
+  ],
+  "gain": 14.693663833842258,
+  "statistic": 7.795526696389221,
+  "law_without_the_peak": [
+   -13.67660608291622,
+   0.021380519866944232
+  ],
+  "gain_without_the_peak": 2.412231527267947,
+  "statistic_under_that_law": 15.804194689692793
+ },
+ {
+  "pulsar": "J1125+7819",
+  "period_days": 43.38735418028871,
+  "statistic_without_red_noise": 20.9371655793455,
+  "law": [
+   -12.7850341796875,
+   0.0
+  ],
+  "gain": 8.987886221732609,
+  "statistic": 9.097363323747198,
+  "law_without_the_peak": [
+   -12.902124023437507,
+   0.0027374267578125586
+  ],
+  "gain_without_the_peak": 3.671937964186812,
+  "statistic_under_that_law": 11.740407397396849
+ }
+]
