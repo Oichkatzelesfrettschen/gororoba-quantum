@@ -1,0 +1,140 @@
+"""The replacements of scripts/pinned_replay.py return what the digest-pinned functions return."""
+
+from __future__ import annotations
+
+import importlib.util
+import random
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+ARCS = ROOT / "docs/evidence/a5-exceptional-fibers"
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum"), str(ARCS / "arcs")]
+
+import a5_nullity_transitions  # noqa: E402
+import cd_gram_fixed_space as gram  # noqa: E402
+import pinned_replay  # noqa: E402
+
+
+def fresh(path: Path, name: str) -> Any:
+    """A second copy of a module, which a patch of the imported one leaves alone."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise AssertionError(path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_series_arithmetic_agrees_with_the_pinned_class(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    pinned = fresh(ARCS / "arcs/arclib.py", "pinned_arclib")
+    patched = fresh(ARCS / "arcs/arclib.py", "arclib")
+    pinned_replay.use_series()
+    draw = random.Random(20270102)
+    prime, precision = 32009, 12
+    for length in (0, 1, 7, precision, precision + 3):
+        a = [draw.randrange(prime) for _ in range(length)]
+        b = [draw.randrange(prime) for _ in range(precision)]
+        b[3:] = [(-x) % prime for x in a[3:precision]] + b[max(3, length) :]
+        results = []
+        for module in (pinned, patched):
+            x, y = module.Series(a, precision, prime), module.Series(b[:precision], precision, prime)
+            values = (x * y, x + y, x * -5, 7 * y, x + 3, 3 + x, (x * y + y) * x - y)
+            results.append([(v.N, v.p, [int(c) for c in v.c.coeffs()], v.val()) for v in values])
+        if results[0] != results[1]:
+            raise AssertionError((length, results))
+
+
+@pytest.mark.parametrize(("n", "support"), [(5, (1, 2, 4, 9)), (6, (1, 2, 3, 5, 8, 14)), (6, tuple(range(1, 9)))])
+def test_the_gram_route_agrees_with_the_pinned_functions(
+    n: int, support: tuple[int, ...], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    expected = [gram.group_route(n, support, flip) for flip in (False, True)]
+    monkeypatch.setattr(gram, "mask", pinned_replay.sign_mask)
+    monkeypatch.setattr(gram, "reduce_into", pinned_replay.reduce_by_lead)
+    if [gram.group_route(n, support, flip) for flip in (False, True)] != expected:
+        raise AssertionError(support)
+
+
+def test_a_sign_mask_sets_the_bit_of_each_negative_sign() -> None:
+    sign = np.ones(70, dtype=np.int64)
+    sign[[0, 9, 69]] = -1
+    if pinned_replay.sign_mask(sign) != 1 | 1 << 9 | 1 << 69:
+        raise AssertionError(pinned_replay.sign_mask(sign))
+
+
+def test_the_type_of_each_named_w8_point_matches_the_sympy_route(monkeypatch: pytest.MonkeyPatch) -> None:
+    pinned = a5_nullity_transitions.sampled_item
+    monkeypatch.setattr(a5_nullity_transitions, "sampled_item", pinned)
+    pinned_replay.use_census()
+    compared = set()
+    for name, (point, kind) in a5_nullity_transitions.W8_POINTS.items():
+        base = tuple(sorted(point.items()))
+        row = a5_nullity_transitions.sampled_item(base)
+        if row.get("type") != a5_nullity_transitions.KINDS[kind]:
+            raise AssertionError((name, row))
+        # The SymPy route takes a second a point, so it runs once for each of the three types.
+        if kind not in compared and pinned(base) != row:
+            raise AssertionError((name, row))
+        compared.add(kind)
+    if compared != set(a5_nullity_transitions.KINDS):
+        raise AssertionError(compared)
+
+
+def test_the_pair_census_agrees_with_the_pinned_chunk(monkeypatch: pytest.MonkeyPatch) -> None:
+    import a5_pencil_types_and_loci as pencil
+
+    draw = random.Random(7)
+    points = [tuple(1 if k in (1, 10) else 0 for k in range(16)), tuple(draw.randint(-2, 2) for _ in range(16))]
+    points += [tuple(a * x for x in points[0]) for a in (2, -3)]
+    for first, second, sign in ((2, 9, -1), (4, 15, 1), (5, 14, -1), (3, 8, 1), (1, 10, -1), (6, 13, 1), (7, 12, 1)):
+        points.append(tuple(1 if k == first else sign if k == second else 0 for k in range(16)))
+    monkeypatch.setattr(pencil, "CENSUS_CHUNKS", 1)
+    monkeypatch.setattr(pencil.certificates, "CENSUS_STRIDE", 1)
+    monkeypatch.setattr(pencil, "census_chunk", pencil.census_chunk)
+    monkeypatch.setattr(a5_nullity_transitions, "structure_item", a5_nullity_transitions.structure_item)
+    expected = pencil.census_chunk((0, tuple(points)))
+    pinned_replay.use_pairs()
+    if pencil.census_chunk((0, tuple(points))) != expected or not {2, 4} <= {dim for *_, dim in expected}:
+        raise AssertionError(expected)
+
+
+def test_the_screen_flags_every_dependent_batch_member() -> None:
+    batch = np.random.default_rng(5).integers(-9, 9, size=(40, 16, 4))
+    batch[3, :, 2] = 2 * batch[3, :, 0] - batch[3, :, 1]
+    batch[8] = 0
+    batch[11, 2:] = 0
+    # Dependent modulo the prime alone: the screen asks for the exact rank.
+    batch[20] = 0
+    batch[20, range(4), range(4)] = (1, 1, 1, pinned_replay.SCREEN_PRIME)
+    if np.flatnonzero(pinned_replay.may_drop_rank(batch)).tolist() != [3, 8, 11, 20]:
+        raise AssertionError(np.flatnonzero(pinned_replay.may_drop_rank(batch)))
+
+
+def test_a_pool_worker_runs_the_replacement() -> None:
+    command = [
+        sys.executable,
+        "-c",
+        "import os, runpy, sys; os.environ['GOROROBA_PINNED_PROGRAM'] = sys.argv[1];"
+        "runpy.run_path(sys.argv[2], run_name='__mp_main__');"
+        "import cd_gram_fixed_space as g; print(g.mask.__name__)",
+        str(ROOT / "scripts/cd_gram_fixed_space.py"),
+        str(ROOT / "scripts/pinned_replay.py"),
+    ]
+    done = subprocess.run(command, capture_output=True, text=True, check=True, cwd=ROOT)
+    if done.stdout.strip() != "sign_mask":
+        raise AssertionError(done.stdout)
+
+
+def test_an_unlisted_program_is_refused() -> None:
+    command = [sys.executable, str(ROOT / "scripts/pinned_replay.py"), "scripts/ghost_run.py", "--self-test"]
+    done = subprocess.run(command, capture_output=True, text=True, check=False, cwd=ROOT)
+    if done.returncode == 0 or "the programs are" not in done.stderr:
+        raise AssertionError(done.stderr)

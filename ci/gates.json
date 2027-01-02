@@ -2692,6 +2692,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/ghost_run.py --check docs/evidence/ghost_runs/result.json --runs results/live/2026-10-13T080216.451663Z,merged,pairs && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json --base-only | cmp - docs/evidence/ghost_runs/report.json && \"$PYTHON\" -B -W error scripts/ghost_run.py --report docs/evidence/ghost_runs/result.json | cmp - docs/evidence/ghost_runs/result.chain/report.json",
       "name": "core-287",
       "seconds": 1374.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/ghost_runs/report.json",
         "docs/evidence/ghost_runs/result.chain/report.json"
@@ -6099,7 +6100,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/a5_nullity_transitions.py --check docs/evidence/a5-nullity-transitions/result.json",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pinned_replay.py scripts/a5_nullity_transitions.py --check docs/evidence/a5-nullity-transitions/result.json",
       "name": "core-a5-nullity-transitions",
       "seconds": 1000.0,
       "workers": "all",
@@ -6117,7 +6118,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/a5_nullity_transitions.py --check-sign-census docs/evidence/a5-nullity-transitions/sign-census.json",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pinned_replay.py scripts/a5_nullity_transitions.py --check-sign-census docs/evidence/a5-nullity-transitions/sign-census.json",
       "name": "core-a5-nullity-transitions-sign-census",
       "seconds": 3500.0,
       "workers": "all",
@@ -6164,7 +6165,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/a5_pencil_types_and_loci.py --check docs/evidence/a5-nullity-transitions/types-and-loci.json",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pinned_replay.py scripts/a5_pencil_types_and_loci.py --check docs/evidence/a5-nullity-transitions/types-and-loci.json",
       "name": "core-a5-pencil-types-and-loci",
       "seconds": 3100.0,
       "requires": [
@@ -7057,7 +7058,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pinned_replay.py scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json",
       "name": "core-cd-gram-fixed-space",
       "seconds": 2969.0,
       "workers": "all",
@@ -9550,7 +9551,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-char0-transfer/arc_jets_qi.py --slug e8-nm --check && \"$PYTHON\" -B -W error docs/evidence/a5-char0-transfer/arc_jets_qi.py --slug e8-np --check",
+      "cmd": "\"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-char0-transfer/arc_jets_qi.py --slug e8-nm --check && \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-char0-transfer/arc_jets_qi.py --slug e8-np --check",
       "name": "core-a5-e8-arc-jets-qi",
       "seconds": 8769.75,
       "workers": 5,
@@ -9579,7 +9580,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "timeout -k 10 120 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d1.json && timeout -k 10 120 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d2.json && timeout -k 10 120 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d3.json && timeout -k 10 240 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d4.json && timeout -k 10 540 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d5.json && timeout -k 10 960 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d6.json && timeout -k 10 540 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32029-d5.json && timeout -k 10 960 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32029-d6.json && timeout -k 10 120 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d1.json && timeout -k 10 120 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d2.json && timeout -k 10 120 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d3.json && timeout -k 10 300 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d4.json && timeout -k 10 540 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d5.json && timeout -k 10 1080 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d6.json && timeout -k 10 660 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32029-d5.json && timeout -k 10 1440 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32029-d6.json",
+      "cmd": "timeout -k 10 120 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d1.json && timeout -k 10 120 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d2.json && timeout -k 10 120 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d3.json && timeout -k 10 240 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d4.json && timeout -k 10 540 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d5.json && timeout -k 10 960 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d6.json && timeout -k 10 540 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32029-d5.json && timeout -k 10 960 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32029-d6.json && timeout -k 10 120 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d1.json && timeout -k 10 120 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d2.json && timeout -k 10 120 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d3.json && timeout -k 10 300 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d4.json && timeout -k 10 540 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d5.json && timeout -k 10 1080 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d6.json && timeout -k 10 660 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32029-d5.json && timeout -k 10 1440 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32029-d6.json",
       "name": "core-a5-e8-arc-jet-rank",
       "seconds": 2430.0,
       "workers": "all",
@@ -9692,7 +9693,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "timeout -k 10 3430 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d7.json && timeout -k 10 3430 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32029-d7.json && timeout -k 10 3430 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d7.json && timeout -k 10 3430 \"$PYTHON\" -B -W error docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32029-d7.json",
+      "cmd": "timeout -k 10 3430 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32009-d7.json && timeout -k 10 3430 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8nm-p32029-d7.json && timeout -k 10 3430 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32009-d7.json && timeout -k 10 3430 \"$PYTHON\" -B -W error scripts/pinned_replay.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank_v2.py --check docs/evidence/a5-exceptional-fibers/arc-jets/records/e8np-p32029-d7.json",
       "name": "core-a5-e8-arc-jet-rank-v2",
       "seconds": 6166.11,
       "workers": "all",

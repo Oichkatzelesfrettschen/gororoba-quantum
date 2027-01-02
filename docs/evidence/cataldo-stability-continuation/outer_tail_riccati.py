@@ -149,6 +149,16 @@ def conv2(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return out
 
 
+def conv2_stack(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """conv2(a[i], b[i]) for every i. Each output adds the same products in the same order, so every bit agrees."""
+    _, ks, kc = a.shape
+    out = np.zeros_like(a)
+    for k in range(ks):
+        for j in range(kc):
+            out[:, k:, j:] += a[:, k, j, None, None] * b[:, : ks - k, : kc - j]
+    return out
+
+
 def series_inv(a: np.ndarray) -> np.ndarray:
     ks, kc = a.shape
     out = np.zeros_like(a)
@@ -384,11 +394,12 @@ def approx_taylor(start: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
     t = np.zeros((N_X + 1, K_S + 1, K_C + 1), dtype=complex)
     t[0] = start
     for n in range(N_X):
+        products = conv2_stack(t[: n // 2 + 1], t[n - n // 2 : n + 1][::-1])
         acc = np.zeros((K_S + 1, K_C + 1), dtype=complex)
         for i in range((n + 1) // 2):
-            acc += 2 * conv2(t[i], t[n - i])
+            acc += 2 * products[i]
         if n % 2 == 0:
-            acc += conv2(t[n // 2], t[n // 2])
+            acc += products[n // 2]
         t[n + 1] = (qa[n] - acc) / (n + 1)
     return t
 
