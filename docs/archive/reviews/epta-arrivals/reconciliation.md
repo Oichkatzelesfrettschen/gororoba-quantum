@@ -49,6 +49,14 @@ Read 3109dbcf0.
 |---|---|
 | The scorer had not run on the record with the NANOGrav entry | done: it prints the entry and G1 to G4 hold |
 | The numbers of the last refit could not be replayed from this pull request | survives: taken out; the page gives the numbers of the readers as theirs |
-| The reason given for the small differences between two runs was not shown | survives: measured. One thread repeats to the bit, four threads move the numbers by at most 6 parts in a million |
+| The reason given for the small differences between two runs was not shown | survives: measured over six runs. The numbers move by at most 6 parts in a million with the threads and with the order of the work |
 | Parts of compound findings had no row, and the test of a line without flags was lost | survives: rows and test added |
 | No reader has read the scan of the NANOGrav file and the refusal of an arrival without receiver | survives: put to the hosted round |
+
+## The hosted round
+
+Codex read d8596667c.
+
+| Finding | Disposition |
+|---|---|
+| The scans of the two releases run one after the other, against the rule for loops over independent items | survives: the four scans of the record go through `parallel.ordered_map`, 21 s for 43; the record stays and every number comes back within 3 parts in ten million |

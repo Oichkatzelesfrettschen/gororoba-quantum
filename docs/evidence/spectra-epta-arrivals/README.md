@@ -71,4 +71,4 @@ The least statistic that 1 percent of the noise reaches is 21.0 and 21.2. The co
 "$PYTHON" scan_j1022.py RELEASE --nanograv NANOGRAV --out j1022.json                      # half a minute
 ```
 
-With one thread for the linear algebra, a second run gives every number again to the bit. With four threads the numbers move by at most 6 parts in a million.
+The last digits are not fixed by the inputs: across runs with one and four threads, in one process and in several, the numbers move by at most 6 parts in a million, and every verdict stays. `hypothesis:` the place of an array in memory changes the rounding of a nearly degenerate fit.
