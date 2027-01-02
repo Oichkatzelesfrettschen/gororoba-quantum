@@ -222,3 +222,9 @@ def test_each_expression_takes_one_row() -> None:
         faults, _left = seed_sums.problems(found, ledger)
         if len(faults) != 1 or fragment not in faults[0]:
             raise AssertionError(faults)
+
+
+def test_no_leaf_type_has_a_visitor() -> None:
+    visited = {name.removeprefix("visit_") for name in dir(seed_sums.Reader) if name.startswith("visit_")}
+    if missed := sorted(kind.__name__ for kind in seed_sums.LEAVES if kind.__name__ in visited):
+        raise AssertionError(f"generic_visit passes over {missed}, which a visitor reads")
