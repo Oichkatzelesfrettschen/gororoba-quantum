@@ -2649,6 +2649,13 @@
    "index": 10
   },
   {
+   "path": "docs/evidence/spectra-band-noise/controls.py",
+   "name": "CONTROL_SEED",
+   "value": 51564,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 11
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
    "name": "SEED_CHIP4",
    "value": 9976,
