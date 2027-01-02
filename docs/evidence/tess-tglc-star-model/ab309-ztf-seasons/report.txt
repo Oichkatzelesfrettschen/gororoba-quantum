@@ -1,0 +1,40 @@
+2019-20: 65 of 66 images, 36 nights, 168 controls, median 1.46, largest 3.24; assumed brightness gives 9.9; home S 7.611 at -0.30 east, 0.21 north, 0.768 of the assumed flux
+2020-21: 135 of 151 images, 71 nights, 168 controls, median 1.42, largest 3.99; assumed brightness gives 13.6; home S 13.008 at -0.04 east, 0.25 north, 0.953 of the assumed flux
+2021-22: 99 of 142 images, 60 nights, 142 controls, median 1.69, largest 3.68; assumed brightness gives 10.9; home S 11.404 at 0.10 east, -0.22 north, 1.054 of the assumed flux
+2022-23: 122 of 135 images, 61 nights, 116 controls, median 1.90, largest 3.89; assumed brightness gives 11.9; home S 9.894 at 0.08 east, 0.50 north, 0.822 of the assumed flux
+2023-24: 170 of 189 images, 77 nights, 76 controls, median 2.28, largest 4.75; assumed brightness gives 12.1; home S 11.995 at 0.23 east, 0.63 north, 0.987 of the assumed flux
+2024-25: 110 of 114 images, 66 nights, 54 controls, median 2.28, largest 3.21; assumed brightness gives 10.3; home S 7.960 at 0.22 east, 0.84 north, 0.771 of the assumed flux
+2025-26: 191 of 194 images, 87 nights, 54 controls, median 2.11, largest 3.30; assumed brightness gives 13.5; home S 12.481 at 0.69 east, 0.89 north, 0.917 of the assumed flux
+2026-27: 32 of 32 images, 17 nights, 54 controls, median 2.33, largest 3.92; assumed brightness gives 4.1; home S 2.394 at 1.96 east, 0.77 north, 0.579 of the assumed flux
+orbit, before 2020: 2019-20 off by -0.300 east, +0.210 north, 1.90 errors; of the orbit alone 1.02 by axis, 3.51 by ellipse
+orbit, before 2020: 2020-21 off by -0.040 east, +0.250 north, 1.45 errors; of the orbit alone 0.87 by axis, 2.10 by ellipse
+orbit, before 2020: 2021-22 off by +0.100 east, -0.220 north, 1.28 errors; of the orbit alone 0.59 by axis, 1.73 by ellipse
+orbit, before 2020: 2022-23 off by +0.080 east, +0.500 north, 1.91 errors; of the orbit alone 0.95 by axis, 2.41 by ellipse
+orbit, before 2020: 2023-24 off by +0.230 east, +0.630 north, 2.14 errors; of the orbit alone 1.03 by axis, 2.53 by ellipse
+orbit, before 2020: 2024-25 off by +0.220 east, +0.840 north, 2.49 errors; of the orbit alone 1.07 by axis, 2.96 by ellipse
+orbit, before 2020: 2025-26 off by +0.690 east, +0.890 north, 2.07 errors; of the orbit alone 1.01 by axis, 2.28 by ellipse
+orbit, without the last two: 2019-20 off by -0.215 east, +0.075 north, 1.48 errors
+orbit, without the last two: 2020-21 off by -0.050 east, +0.054 north, 0.61 errors
+orbit, without the last two: 2021-22 off by +0.028 east, -0.474 north, 3.74 errors
+orbit, without the last two: 2022-23 off by -0.025 east, +0.156 north, 1.17 errors
+orbit, without the last two: 2023-24 off by +0.010 east, +0.222 north, 1.78 errors
+orbit, without the last two: 2024-25 off by -0.055 east, +0.329 north, 1.92 errors; of the orbit alone 3.55 by axis, 3.86 by ellipse
+orbit, without the last two: 2025-26 off by +0.270 east, +0.301 north, 2.11 errors; of the orbit alone 2.79 by axis, 2.89 by ellipse
+orbit, all seasons: 2019-20 off by -0.166 east, +0.047 north, 1.12 errors
+orbit, all seasons: 2020-21 off by -0.039 east, +0.005 north, 0.32 errors
+orbit, all seasons: 2021-22 off by +0.015 east, -0.542 north, 4.27 errors
+orbit, all seasons: 2022-23 off by -0.049 east, +0.057 north, 0.56 errors
+orbit, all seasons: 2023-24 off by -0.061 east, +0.101 north, 0.95 errors
+orbit, all seasons: 2024-25 off by -0.147 east, +0.170 north, 1.50 errors
+orbit, all seasons: 2025-26 off by +0.116 east, +0.113 north, 1.32 errors
+even against odd images: 14 gaps, root mean square 1.76 errors
+quarters of a season, all seasons: chi-square 287.8 for 42, errors short by 2.62
+quarters of a season, seasons with every quarter at S 5 or more: chi-square 86.3 for 24, errors short by 1.90
+apart, 2019-20: 7.61 by 35 nights, least without one 7.08, g 2.76, r 7.29; largest of 200 mixed 3.32
+apart, 2020-21: 13.01 by 64 nights, least without one 12.45, g 6.00, r 11.65; largest of 200 mixed 3.40
+apart, 2021-22: 11.40 by 38 nights, least without one 10.83, g 4.86, r 10.33; largest of 200 mixed 3.87
+apart, 2022-23: 9.89 by 55 nights, least without one 9.35, g 4.03, r 9.38; largest of 200 mixed 4.19
+apart, 2023-24: 12.00 by 68 nights, least without one 11.30, g 6.57, r 10.10; largest of 200 mixed 3.98
+apart, 2024-25: 7.96 by 64 nights, least without one 7.33, g 4.65, r 6.46; largest of 200 mixed 4.19
+apart, 2025-26: 12.48 by 86 nights, least without one 11.70, g 4.98, r 11.59; largest of 200 mixed 3.58
+apart, 2026-27: 2.39 by 17 nights, least without one 2.06, g 2.69, r 1.88; largest of 200 mixed 4.23

@@ -24,6 +24,9 @@ import xarc_series as SR
 from xarc_common import FLIPPED_GENERATOR, HERE, INCIDENCES, SIGN9, T9_KEY, Header, Poly, inv, load_headers, prime_dir
 
 sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+sys.path.insert(0, str(HERE.parents[3] / "scripts"))
+from exact_rank import rank_mod  # noqa: E402
+
 import parallel  # noqa: E402
 
 TOP = 12
@@ -97,25 +100,6 @@ def parse_limit_text(text: str) -> dict[int, list[sympy.Expr]]:
 
 def mod_poly(expr: sympy.Expr, p: int) -> sympy.Poly:
     return sympy.Poly(expr, W_, R_, S_, K_, modulus=p)
-
-
-def rank_mod(rows: list[list[int]], p: int) -> int:
-    a = [[x % p for x in r] for r in rows]
-    rank = 0
-    ncol = len(a[0]) if a else 0
-    for c in range(ncol):
-        piv = next((i for i in range(rank, len(a)) if a[i][c]), None)
-        if piv is None:
-            continue
-        a[rank], a[piv] = a[piv], a[rank]
-        ic = inv(a[rank][c], p)
-        a[rank] = [x * ic % p for x in a[rank]]
-        for i in range(len(a)):
-            if i != rank and a[i][c]:
-                f = a[i][c]
-                a[i] = [(x - f * y) % p for x, y in zip(a[i], a[rank], strict=True)]
-        rank += 1
-    return rank
 
 
 def limit_numeric(sl: Slice, pt: tuple[int, ...]) -> dict[str, Any]:

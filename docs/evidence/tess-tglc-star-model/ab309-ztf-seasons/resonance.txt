@@ -1,0 +1,53 @@
+Pluto: swings yes; angle_low 89; angle_span 176; a_mean 39.46; e_low 0.211; e_high 0.256
+Pluto 1 au out: swings no; angle_low -; angle_span 120235; a_mean 38.88; e_low 0.136; e_high 0.260
+published places: swings yes; angle_low 5; angle_span 333; a_mean 39.46; e_low 0.102; e_high 0.238
+published places, +1 on axis 1: swings yes; angle_low 3; angle_span 335; a_mean 39.46; e_low 0.100; e_high 0.238
+published places, +1 on axis 2: swings yes; angle_low 3; angle_span 335; a_mean 39.46; e_low 0.099; e_high 0.238
+published places, +1 on axis 3: swings yes; angle_low 6; angle_span 331; a_mean 39.46; e_low 0.101; e_high 0.238
+published places, +1 on axis 4: swings yes; angle_low 6; angle_span 332; a_mean 39.46; e_low 0.101; e_high 0.238
+published places, +1 on axis 5: swings no; angle_low -; angle_span 113204; a_mean 40.18; e_low 0.182; e_high 0.283
+published places, +1 on axis 6: swings yes; angle_low 53; angle_span 259; a_mean 39.46; e_low 0.198; e_high 0.236
+published places, -1 on axis 1: swings yes; angle_low 4; angle_span 334; a_mean 39.46; e_low 0.100; e_high 0.238
+published places, -1 on axis 2: swings yes; angle_low 2; angle_span 354; a_mean 39.46; e_low 0.114; e_high 0.238
+published places, -1 on axis 3: swings yes; angle_low 6; angle_span 332; a_mean 39.46; e_low 0.101; e_high 0.238
+published places, -1 on axis 4: swings yes; angle_low 6; angle_span 332; a_mean 39.46; e_low 0.101; e_high 0.238
+published places, -1 on axis 5: swings no; angle_low -; angle_span 9353; a_mean 39.51; e_low 0.164; e_high 0.237
+published places, -1 on axis 6: swings no; angle_low -; angle_span 102576; a_mean 40.10; e_low 0.216; e_high 0.277
+before 2020: swings yes; angle_low 93; angle_span 175; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, +1 on axis 1: swings yes; angle_low 93; angle_span 175; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, +1 on axis 2: swings yes; angle_low 93; angle_span 175; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, +1 on axis 3: swings yes; angle_low 93; angle_span 175; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, +1 on axis 4: swings yes; angle_low 92; angle_span 176; a_mean 39.46; e_low 0.215; e_high 0.266
+before 2020, +1 on axis 5: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, +1 on axis 6: swings yes; angle_low 93; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, -1 on axis 1: swings yes; angle_low 93; angle_span 175; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, -1 on axis 2: swings yes; angle_low 93; angle_span 176; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, -1 on axis 3: swings yes; angle_low 93; angle_span 176; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, -1 on axis 4: swings yes; angle_low 93; angle_span 175; a_mean 39.46; e_low 0.216; e_high 0.266
+before 2020, -1 on axis 5: swings yes; angle_low 92; angle_span 176; a_mean 39.46; e_low 0.215; e_high 0.266
+before 2020, -1 on axis 6: swings yes; angle_low 92; angle_span 180; a_mean 39.46; e_low 0.215; e_high 0.265
+all seasons: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +1 on axis 1: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +1 on axis 2: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +1 on axis 3: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +1 on axis 4: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +1 on axis 5: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +1 on axis 6: swings yes; angle_low 95; angle_span 172; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -1 on axis 1: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -1 on axis 2: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -1 on axis 3: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -1 on axis 4: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -1 on axis 5: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -1 on axis 6: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +10 on axis 1: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +10 on axis 2: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +10 on axis 3: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +10 on axis 4: swings yes; angle_low 94; angle_span 173; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, +10 on axis 5: swings yes; angle_low 92; angle_span 176; a_mean 39.46; e_low 0.215; e_high 0.266
+all seasons, +10 on axis 6: swings yes; angle_low 100; angle_span 164; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -10 on axis 1: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -10 on axis 2: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -10 on axis 3: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -10 on axis 4: swings yes; angle_low 94; angle_span 174; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -10 on axis 5: swings yes; angle_low 97; angle_span 171; a_mean 39.46; e_low 0.216; e_high 0.266
+all seasons, -10 on axis 6: swings yes; angle_low 89; angle_span 184; a_mean 39.46; e_low 0.215; e_high 0.261
