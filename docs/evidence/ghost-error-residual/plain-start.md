@@ -33,7 +33,7 @@ A cut factor no longer keeps the group's sum of rates.
 | Run | Rung 0, plain start | Rung 0, record | Combination, plain start | Combination, record | Wall time, 12 workers |
 |---|---|---|---|---|---|
 | 020454 | 0.023372908 | 0.023372908 | 0.007633049 | 0.007855329 | 718 s |
-| 055624 | 0.048178992 | 0.048178992 | 0.027670272 | 0.027571474 | 3828 s |
+| 055624 | 0.048178992 | 0.048178992 | 0.027670272 | 0.027571574 | 3828 s |
 
 152922 was not run from a plain start: its combination has 42 parameters against 13.
 

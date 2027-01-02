@@ -199,7 +199,7 @@ rung 5.
 |---|---|---|
 | Rung 0 within 20 percent of 3.6, 7.1, 1.8 floors | 3.39, 6.42, 2.83: holds for the subjects, fails for the control | three splits of one run each |
 | 152922 order 3, 2, 1b, 1, 4; nothing reaches the floor | order 2, 3, 1 level with 1b, 4: order fails (2 and 3 swap); no rung under p95: holds | rung 4 gains nothing on members left out |
-| 055624 order 1b, 3, 2, 1, 4 with kappa near 3; nothing reaches the floor | order 1b, 2, 1, 3, 4, kappa 1.88: order fails (1b first and 4 last hold), kappa near 3 fails; no rung under p95: holds | one run |
+| 055624 order 1b, 3, 2, 1, 4 with kappa near 3; nothing reaches the floor | order 1b, 2, 1, 3, 4, kappa 1.88: order fails (1b first and 4 last hold), kappa near 3 fails; no rung under p95: holds | one run; 1.88 is where the search stops in rung 1b, and in the combination the joint climb gives 2.34 to 2.42 |
 | 020454 combination within 1.5 floors | 0.0092, 1.15 floors: holds | 8 parameters on 12 outcomes |
 | Rungs 2 and 3 beat controls on 055624; on 152922 rung 2 does, rung 3 not clearly | 055624 both beat; 152922 rung 2 0.0283 against 0.0601, rung 3 0.0293 against 0.0466: the rung 3 part fails on the held-out shots | rung 3 gains 0.0007 or less on members left out in two of three splits |
 | Idle scale transfers from 055624 to 020454, coupler factors do not | kappa alone 0.0738: fails for kappa; couplers 0.1145: holds for couplers. Read as the whole (c, r, kappa) of 055624 without a refit, 0.0208: holds for kappa | 12 outcomes; one source and one target |
