@@ -30,7 +30,7 @@ DIP = re.compile(r"(expd-([0-9.]+)_\d+_\d+)_log10_Amp")
 def flags(words: list[str]) -> dict[str, str]:
     """The flags of one arrival. A flag without a value, which the release has in a few lines, is left out."""
     out = {}
-    for name, value in zip(words, [*words[1:], "-"], strict=True):
+    for name, value in zip(words, [*words, "-"][1:], strict=True):
         if re.match(r"-[A-Za-z]", name) and not re.match(r"-([A-Za-z]|$)", value):
             out[name[1:]] = value
     return out
@@ -52,6 +52,8 @@ def arrival_lines(text: str, spin: Decimal) -> list[str]:
         if len(words) < 5 or not re.fullmatch(r"[0-9.]+", words[1]):
             raise ValueError(f"neither an arrival nor a known command: {line[:60]}")
         held = flags(words[5:])
+        if not held.keys() >= {"sys", "group"}:
+            raise ValueError(f"an arrival without its receiver or group: {line[:60]}")
         with localcontext(prec=40):
             seconds = shift + Decimal(held.get("addsat", "0")) + Decimal(held.get("padd", "0")) / spin
             day = (Decimal(words[2]) + seconds / 86400).quantize(Decimal("1e-19"))
