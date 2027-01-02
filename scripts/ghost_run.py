@@ -311,8 +311,9 @@ def sample(
         if first == last:
             continue
         block = sampled[first:last]
-        seeded = base + AER_SEED_SHIFT * first
-        result = simulator.run([circuits[k] for k in block], shots=tier, seed_simulator=seeded).result()
+        of_block = [circuits[k] for k in block]
+        begin = seed + offset * SEED_STRIDE + AER_SEED_SHIFT * first
+        result = simulator.run(of_block, shots=tier, seed_simulator=begin).result()
         for index, k in enumerate(block):
             counts[k] = result.get_counts(index)
     return counts

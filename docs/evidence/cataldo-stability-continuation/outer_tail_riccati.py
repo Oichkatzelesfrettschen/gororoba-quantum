@@ -659,7 +659,7 @@ def self_test() -> None:
     with no declared error must miss the reference."""
     import mpmath as mp
 
-    draw = np.random.default_rng(1)
+    draw = np.random.default_rng(12163)
     a, b = (draw.normal(size=(5, 4, 6)) + 1j * draw.normal(size=(5, 4, 6)) for _ in range(2))
     a[:, 1, 2], a[2], b[3, 0] = 0, 0, -0.0
     one_by_one = np.stack([conv2(x, y) for x, y in zip(a, b, strict=True)])
