@@ -54,7 +54,24 @@ def path_about_sun(item: tuple[str, float, Array, Array, Array]) -> Array:
     return difference
 
 
-def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count: int, partial: Path) -> dict[str, Any]:
+def halfway(usable: Array, count: int, taken: Array) -> Array:
+    """COUNT of the USABLE, evenly spaced and halfway between places of a grid of twice that, none of them TAKEN."""
+    chosen = usable[np.linspace(0, len(usable) - 1, 2 * count + 1).round().astype(int)[1::2]]
+    if len(set(chosen.tolist()) | set(taken.tolist())) != len(chosen) + len(taken):
+        raise ValueError("a new body is among the earlier ones or taken twice")
+    return np.asarray(chosen)
+
+
+def ccd3(
+    root: Path,
+    famdir: Path,
+    kernel: str,
+    fluxes: tuple[float, ...],
+    count: int,
+    partial: Path,
+    new: int = 0,
+    edges: int = 0,
+) -> dict[str, Any]:
     import blind_s19_ccd3_cross_score as sc
     import blind_s19_cross_data as cd
     import blind_s19_cross_search as xs
@@ -68,7 +85,8 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     codes = sc.strip_codes(world, sc.all_tracks(world, test, device))
     usable = np.flatnonzero((codes[59] > 0) & (codes[73] > 0))
     usable = usable[np.argsort(test[usable, 0])]
-    picks = usable[np.linspace(0, len(usable) - 1, 16).round().astype(int)][:count]
+    retained = usable[np.linspace(0, len(usable) - 1, 16).round().astype(int)]
+    picks = np.concatenate([retained[:count], halfway(usable, new, retained)]) if new else retained[:count]
     units = np.array([(u, *EDGE) for u in np.linspace(-1, 1, 4001)])
     line = frame.params_global(units)
     anchor = world.sky19.track(frame, sc.reference_params(frame), device)[0]
@@ -76,6 +94,16 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
     orbits = np.vstack([test[picks], line[admitted[0]]])
     print("edge body at unit distance", units[admitted[0], 0], "of", len(admitted), "admitted", flush=True)
     names = [*map(str, picks), "edge"]
+    for k, other in enumerate(sc.halton(edges, 3) if edges else []):
+        # The nearest admitted orbit at the three other coordinates of a point spread over the near side of the box.
+        line = frame.params_global(np.array([(u, *other) for u in np.linspace(-1, 1, 4001)]))
+        line = line[sc.admit(frame, world.sky19, anchor, line, device)]
+        if len(line) and all(
+            (c > 0).all() for c in sc.strip_codes(world, sc.all_tracks(world, line[:1], device)).values()
+        ):
+            orbits = np.vstack([orbits, line[:1]])
+            names.append(f"edge-{k}")
+    print(len(names) - len(picks) - 1, "of", edges, "further edge bodies lie in the box and on the strips", flush=True)
     if any((c == 0).any() for c in sc.strip_codes(world, sc.all_tracks(world, orbits, device)).values()):
         raise ValueError("a body leaves the strips of the search")
 
@@ -130,10 +158,10 @@ def ccd3(root: Path, famdir: Path, kernel: str, fluxes: tuple[float, ...], count
             base = {"arm": arm, "body": name, "d_au": float(orbit[0]), "near": len(P), "model_shift_px": size}
             base["nearest_px"] = float(gap[nearest]) if len(gap) else None
             base["nearest_d_au"] = float(P[nearest, 0]) if len(gap) else None
-            for flux in fluxes:
+            for flux in fluxes if not name.startswith("edge-") else (None,):
                 row = {**base, "flux": flux, "J": None, "p": 1.0, "S59": None, "S73": None, "best_d_au": None}
                 out.append(row)
-                if not len(P):
+                if flux is None or not len(P):
                     continue
                 scorers = {}
                 for key in KEYS.values():
@@ -319,11 +347,15 @@ def main() -> None:
     parser.add_argument("--kernel", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--flux", type=float, nargs="+", default=list(FLUXES))
-    parser.add_argument("--count", type=int, default=16)
+    parser.add_argument("--count", type=int, default=16, help="of the 16 retained bodies of ccd3")
+    parser.add_argument("--edges", type=int, default=0, help="points of the near side of the ccd3 box, members only")
+    parser.add_argument("--new", type=int, default=0, help="further bodies of ccd3, halfway between places of a grid")
     a = parser.parse_args()
     begin = time.time()
     if a.set == "ccd3":
-        got = ccd3(a.root, a.other, a.kernel, tuple(a.flux), a.count, a.out.with_suffix(".partial.json"))
+        got = ccd3(
+            a.root, a.other, a.kernel, tuple(a.flux), a.count, a.out.with_suffix(".partial.json"), a.new, a.edges
+        )
     else:
         got = ccd4(a.root, a.other, a.kernel)
     got["seconds"] = round(time.time() - begin)

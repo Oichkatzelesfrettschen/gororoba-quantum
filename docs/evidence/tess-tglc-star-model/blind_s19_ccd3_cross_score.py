@@ -1792,6 +1792,8 @@ def injection_candidates(world, params, orbits, keys, device, chunk=CHUNK):
         bodies = sky.track(world.frame, orbits, device)[:, bins]
         probes.append((sample, bodies, sky.on_strip(bodies)))
     hits: list[list] = [[] for _ in orbits]
+    if device is not None:
+        return candidates_on_device(world, params, probes, hits, device, chunk)
     for start in range(0, len(params), chunk):
         block = np.array(params[start : start + chunk])
         keep = np.ones((len(orbits), len(block)), bool)
@@ -1802,6 +1804,28 @@ def injection_candidates(world, params, orbits, keys, device, chunk=CHUNK):
                     keep[j] &= near_mask(sample, body, tracks, NEAR_PX + 1e-7)
         for row, mask in zip(hits, keep, strict=True):
             row.append(start + np.flatnonzero(mask))
+    return [np.concatenate(row) if row else np.empty(0, np.int64) for row in hits]
+
+
+def candidates_on_device(world, params, probes, hits, device, chunk):
+    """The scan of injection_candidates with the distances on the device too, so that only the hits leave it. The norm
+    is taken step by step as in admit, and each distance keeps its bits."""
+    import torch
+
+    sides = [(sample, torch.as_tensor(b, device=device), torch.as_tensor(c, device=device)) for sample, b, c in probes]
+    for start in range(0, len(params), chunk):
+        block = np.array(params[start : start + chunk])
+        keep = torch.ones((len(hits), len(block)), dtype=torch.bool, device=device)
+        for sample, bodies, covered in sides:
+            tracks = sample.torch_track(world.frame, block, device)
+            for some in torch.arange(len(hits), device=device).split(32):
+                d = tracks[None] - bodies[some][:, None]
+                sq = d * d
+                near = torch.sqrt(sq[..., 0] + sq[..., 1]) <= NEAR_PX + 1e-7
+                keep[some] &= (near | ~covered[some][:, None]).all(dim=2)
+        body, row = to_numpy(keep.nonzero().T)
+        for j in np.unique(body):
+            hits[j].append(start + row[body == j])
     return [np.concatenate(row) if row else np.empty(0, np.int64) for row in hits]
 
 

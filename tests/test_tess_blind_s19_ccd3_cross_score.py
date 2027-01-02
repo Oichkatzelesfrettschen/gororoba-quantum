@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+from importlib.util import find_spec
 from pathlib import Path
 
 import numpy as np
@@ -881,6 +882,11 @@ def test_injection_scan_matches_full_oracle_with_remote_best_and_partial_support
         def track(self, frame, params, device):
             return params[:, self.times, :]
 
+        def torch_track(self, frame, params, device):
+            import torch
+
+            return torch.as_tensor(params[:, self.times, :], device=device)
+
         def on_strip(self, xy):
             return xy[..., 0] >= 0
 
@@ -896,6 +902,10 @@ def test_injection_scan_matches_full_oracle_with_remote_best_and_partial_support
     tracks[43, :, 0] = 0
     tracks[43, 4, 0] = 2.01
     rows = cs.injection_candidates(world, tracks, bodies, {59: "a", 73: "b"}, None, chunk=7)
+    if find_spec("torch"):
+        on_device = cs.injection_candidates(world, tracks, bodies, {59: "a", 73: "b"}, "cpu", chunk=7)
+        for one, other in zip(rows, on_device, strict=True):
+            np.testing.assert_array_equal(one, other)
     for body, pos in zip(bodies, rows, strict=True):
         cover = body[:, 0] >= 0
         expected = np.flatnonzero((np.abs(tracks[:, cover, 0] - body[cover, 0]) <= 2).all(1))
