@@ -44,6 +44,28 @@ cProfile, which inflates Python calls.
 | `kernel_echo_frames.group`, `kernel_label_shifts.group` | 1 each when named | profile, 19 and 16 s | same | open: `kernel_echo_frames.circuits` takes 2.5 of 2.7 s of the group and the exact laws 0.1 s (timed 2026-12-28, no profiler); `kernel_label_shifts` not timed |
 | `qpy.dump` of the archive | 3 | profile, 3.5 s | same | small |
 
+## Costly replays
+
+The `seconds` of a gate in `ci/gates.json` are processor seconds over all workers. To find the next cost, sort the gates
+by that field, then sample the program with `py-spy record --subprocesses --nonblocking -r 25`; the blocking mode starves
+a pool.
+
+- A program whose sha256 stands in a retained record keeps its bytes. `scripts/pinned_replay.py PROGRAM ...` runs it with
+  exact faster functions; `ROUTES` lists the programs it covers, and the gates call it. To add one, write the function,
+  compare it with the pinned one in `tests/scripts/test_pinned_replay.py`, and replay a whole record.
+- `scripts/ghost_run.py` cuts the circuits of one run and calibration into at most 64 shards on the processor, each with
+  the Aer seed its first circuit has in the whole run, so the counts do not depend on the number of workers. Aer fuses
+  the gates of a density matrix only above 7 qubits by default; the program turns fusion on for the processor. With it
+  the 49 merged runs and all 818 added pairs give their retained counts again (2027-01-02). The pairs take 7,153
+  processor seconds a slice in the mean, half an hour on four threads of the build host. The card is unmeasured.
+- `ci/runner_image_records.py write` mounts an overlay on the live tree in place of a copy and refuses the record if the
+  tree changed during the run, tool caches aside.
+- Tried and left: batching or caching the retention grids of `qi_pathion_null_phase_scan_cases.py`, and the product inside
+  the fit of `iqm_grover_plane_case.py`, whose record needs equal bits.
+
+The times of each form, the slower ones too, stand in gororoba-infrastructure `python-libraries/optimization.md`
+("Programs bound by digest, and exact arithmetic").
+
 ## Tools tried and their place
 
 | Tool | Finding |

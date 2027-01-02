@@ -149,6 +149,20 @@ def conv2(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return out
 
 
+def conv2_stack(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """conv2(a[i], b[i]) for every i, on finite entries.
+
+    Each output adds the same products in the same order, so every bit agrees. conv2 skips a zero of a; here its
+    products are zeros, which change no sum.
+    """
+    _, ks, kc = a.shape
+    out = np.zeros_like(a)
+    for k in range(ks):
+        for j in range(kc):
+            out[:, k:, j:] += a[:, k, j, None, None] * b[:, : ks - k, : kc - j]
+    return out
+
+
 def series_inv(a: np.ndarray) -> np.ndarray:
     ks, kc = a.shape
     out = np.zeros_like(a)
@@ -384,11 +398,12 @@ def approx_taylor(start: np.ndarray, qn: list[list[list[Any]]]) -> np.ndarray:
     t = np.zeros((N_X + 1, K_S + 1, K_C + 1), dtype=complex)
     t[0] = start
     for n in range(N_X):
+        products = conv2_stack(t[: n // 2 + 1], t[n - n // 2 : n + 1][::-1])
         acc = np.zeros((K_S + 1, K_C + 1), dtype=complex)
         for i in range((n + 1) // 2):
-            acc += 2 * conv2(t[i], t[n - i])
+            acc += 2 * products[i]
         if n % 2 == 0:
-            acc += conv2(t[n // 2], t[n // 2])
+            acc += products[n // 2]
         t[n + 1] = (qa[n] - acc) / (n + 1)
     return t
 
@@ -644,6 +659,11 @@ def self_test() -> None:
     with no declared error must miss the reference."""
     import mpmath as mp
 
+    draw = np.random.default_rng(12163)
+    a, b = (draw.normal(size=(5, 4, 6)) + 1j * draw.normal(size=(5, 4, 6)) for _ in range(2))
+    a[:, 1, 2], a[2], b[3, 0] = 0, 0, -0.0
+    one_by_one = np.stack([conv2(x, y) for x, y in zip(a, b, strict=True)])
+    ope.require(conv2_stack(a, b).tobytes() == one_by_one.tobytes(), "the stacked products differ from conv2")
     mp.mp.dps = 40
     terms = potential_terms(comparison=True)
     s, c = complex(7e-4, 0.0185), 10.0
