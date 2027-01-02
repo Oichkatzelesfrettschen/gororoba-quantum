@@ -45,3 +45,13 @@ Three readers computed scan, likelihood, sizes and joint statistic anew over the
 | 23 | The test allows a grid gap of 0.9, where the pulsars show 0.42 | Andorra | Boundary: its noise is stronger than that of any pulsar and stands 0.804 over the grid. The test that the search reaches the best law carries the weight |
 | 24 | That one law cannot hold both parts is stated and not tested | Andorra | Fixed: the page calls it the likely reason |
 | 25 | Its own trial of a second part changed 3 of 120 draws to none, with planted signals of a wrong size | Andorra | Not used: by its own account half of the trial is void, and its one-law share differs from that of vibe on the same pulsar |
+
+## Advisor
+
+Read at `e9f23ccdb`: fix first, no verdict changes.
+
+| Finding | Disposition |
+|---|---|
+| Nothing tied the repeat with the repaired search to the committed code | Fixed: the whole scan ran again at `e9f23ccdb`. Every count is equal, no statistic moves by more than 2.5e-6, and B1 to B6 hold and B7 fails as before. The page names both commits |
+| The new test of `sizes` took away the only one of `gram` | Fixed: the same test holds `gram` to the dense matrix |
+| The spelling check had run without a base | Run with `origin/main`: passes |

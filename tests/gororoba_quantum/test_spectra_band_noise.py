@@ -59,14 +59,16 @@ def height(data: timing.Arrivals, band: band_noise.BandNoise, law: tuple[float, 
     return float(-y @ np.linalg.solve(c, y) / 2 - np.linalg.slogdet(c)[1] / 2)
 
 
-def test_sizes_equal_the_dense_ones() -> None:
+def test_sizes_and_inner_products_equal_the_dense_ones() -> None:
     rng = np.random.default_rng([TEST_SEED, 6])
     data = made(rng, 90)
     band = band_noise.BandNoise(data)
     columns = rng.standard_normal((90, 7))
     c, free = dense(data, band, LAW)
     y = free.T @ columns
-    require(band.sizes(columns, LAW) == pytest.approx(np.diag(y.T @ np.linalg.solve(c, y)), rel=1e-8))
+    want = y.T @ np.linalg.solve(c, y)
+    require(band.sizes(columns, LAW) == pytest.approx(np.diag(want), rel=1e-8))
+    require(band.gram(columns, LAW) == pytest.approx(want, rel=1e-8, abs=1e-8 * np.abs(want).max()))
 
 
 def test_likelihood_differences_equal_the_dense_ones() -> None:
