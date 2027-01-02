@@ -2,8 +2,8 @@
 
 A ghost run takes a submitted run's archived ISA circuits (isa.qpy), rebuilds
 each logical member's replicas exactly as live_run.collect does
-(packing.extract on the member's fused-PUB component, packing.split per
-replica, from record.json's submission plan and group record), and samples
+(packing.extract_many places every replica of a fused PUB, from record.json's
+submission plan and group record), and samples
 them under a calibration snapshot from docs/evidence/calibration/history/
 (scripts/ghost_calibrations.py). It then compares each replica's ghost
 distribution with the hardware distribution that collect.json retains
@@ -91,6 +91,7 @@ errors.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import io
 import json
@@ -135,6 +136,13 @@ AER_SEED_SHIFT = 2113
 # its thread budget allows). Each experiment keeps the seed its position
 # names, so the counts equal the serial call's.
 PARALLEL_EXPERIMENTS = 0
+# Aer fuses a density-matrix circuit only above 7 qubits by default. At 1 every gate joins its noise channel in one
+# two-qubit superoperator, and a 4-qubit dynamic circuit takes a third of the time at equal seeded counts
+# (docs/runbooks/quantum-run-performance.md). GPU counts under fusion are unmeasured, so a GPU run keeps the default.
+CPU_FUSION = {"fusion_enable": True, "fusion_threshold": 1}
+# One process replays at most this much pair_cost() of a pair; a dearer pair splits its circuits into shards.
+SHARD_COST = 2.5e7
+MAX_SHARDS = 64
 AER_SAMPLED = "aer_sampled"
 EXACT_MULTINOMIAL = "exact_multinomial"
 # Aer's density-matrix method evolves a dynamic circuit (mid-circuit
@@ -186,36 +194,24 @@ def member_replicas(
             for component in pub["components"]:
                 components[component["member"]] = (job["backend"], pub["name"], component)
     wanted = [member for group in record["groups"] for member in group["members"] if member["name"] in components]
-    by_pub: dict[str, list[dict[str, Any]]] = {}
+    by_pub: dict[str, list[tuple[str, list[int], str]]] = {}
     for member in wanted:
-        by_pub.setdefault(components[member["name"]][1], []).append(member)
-    packed: dict[str, QuantumCircuit] = {}
-    for pub_name, members in by_pub.items():
-        specs = [
-            (
-                components[m["name"]][2]["register_prefix"],
-                sorted({q for replica in m["replica_qubits"] for q in replica}),
-                m["name"],
-            )
-            for m in members
-        ]
-        # One pass over the fused PUB places every member's instructions (packing.extract_many).
-        for m, circuit in zip(members, packing.extract_many(isas[pub_name], specs), strict=True):
-            packed[m["name"]] = circuit
+        _, pub_name, component = components[member["name"]]
+        by_pub.setdefault(pub_name, []).extend(
+            (component["register_prefix"] + prefix, replica_qubits, member["name"])
+            for prefix, replica_qubits in zip(member["replica_prefixes"], member["replica_qubits"], strict=True)
+        )
+    # One pass over each fused PUB places every replica's instructions (packing.extract_many).
+    placed = {pub_name: iter(packing.extract_many(isas[pub_name], specs)) for pub_name, specs in by_pub.items()}
     out: dict[str, tuple[str, list[QuantumCircuit]]] = {}
     for member in wanted:
-        name = member["name"]
-        backend, _, component = components[name]
-        replicas = [
-            packing.split(packed[name], component["register_prefix"] + prefix, replica_qubits, name)
-            for prefix, replica_qubits in zip(member["replica_prefixes"], member["replica_qubits"], strict=True)
-        ]
-        out[name] = (backend, replicas)
+        backend, pub_name, _ = components[member["name"]]
+        out[member["name"]] = (backend, [next(placed[pub_name]) for _ in member["replica_qubits"]])
     return out
 
 
 def active_width(circuit: QuantumCircuit) -> int:
-    return len({circuit.find_bit(q).index for instruction in circuit.data for q in instruction.qubits})
+    return len({q for instruction in circuit.data for q in instruction.qubits})
 
 
 def tv(left: np.ndarray, right: np.ndarray) -> float:
@@ -287,6 +283,7 @@ def sample(
     shots: list[int],
     seed: int,
     exact: dict[int, np.ndarray] | None = None,
+    shard: tuple[int, int] = (0, 1),
 ) -> list[dict[str, int]]:
     """Counts of each circuit at its own shot count; one Aer call per shot tier, in input order.
 
@@ -295,6 +292,10 @@ def sample(
     position to its exact law; such a circuit leaves the Aer call and draws
     multinomially at the seed its position in the tier names, so the
     remaining Aer experiments keep consecutive positions.
+
+    shard (k, n) samples the k-th of n contiguous blocks of each tier's Aer
+    experiments at the seeds the whole call gives them, and leaves every
+    other count empty; the exact draws belong to shard 0.
     """
     require(len(circuits) < SEED_STRIDE, f"{len(circuits)} circuits exceed the seed stride")
     exact = exact or {}
@@ -303,13 +304,17 @@ def sample(
         positions = [k for k, n in enumerate(shots) if n == tier]
         base = seed + offset * SEED_STRIDE
         for index, k in enumerate(positions):
-            if k in exact:
+            if k in exact and shard[0] == 0:
                 counts[k] = multinomial_counts(exact[k], tier, base + AER_SEED_SHIFT * index, circuits[k].num_clbits)
         sampled = [k for k in positions if k not in exact]
-        if not sampled:
+        first, last = (len(sampled) * part // shard[1] for part in (shard[0], shard[0] + 1))
+        if first == last:
             continue
-        result = simulator.run([circuits[k] for k in sampled], shots=tier, seed_simulator=base).result()
-        for index, k in enumerate(sampled):
+        block = sampled[first:last]
+        of_block = [circuits[k] for k in block]
+        begin = seed + offset * SEED_STRIDE + AER_SEED_SHIFT * first
+        result = simulator.run(of_block, shots=tier, seed_simulator=begin).result()
+        for index, k in enumerate(block):
             counts[k] = result.get_counts(index)
     return counts
 
@@ -388,24 +393,41 @@ def recorded_agreement(
     }
 
 
+@functools.lru_cache(maxsize=2)
+def pair_simulator(relative: str, device: str) -> Any:
+    """The snapshot's Aer simulator; the last two stay, since a pool worker meets one snapshot in many pairs."""
+    snapshot = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+    simulator = calibration_snapshot.noise_simulator(snapshot, device=device)
+    simulator.set_options(max_parallel_experiments=PARALLEL_EXPERIMENTS, **(CPU_FUSION if device == "CPU" else {}))
+    return simulator
+
+
 def snapshot_entry(
-    prepared: dict[str, Any], relative: str, current: str, device: str, chosen: list[str]
+    prepared: dict[str, Any],
+    relative: str,
+    current: str,
+    device: str,
+    chosen: list[str],
+    shard: tuple[int, int] = (0, 1),
 ) -> tuple[dict[str, Any], dict[str, list[float]]]:
-    """The chosen members' TV distances under one snapshot, and the resample of those that executed under it."""
+    """The chosen members' TV distances under one snapshot, and the resample of those that executed under it.
+
+    Under shard (k, n) only the k-th block of sample() is simulated, and
+    every distance outside it is None; joined() puts the n parts together.
+    """
     replicas, measured, shots = prepared["replicas"], prepared["measured"], prepared["shots"]
     execution, recorded, laws = prepared["execution"], prepared["recorded"], prepared["laws"]
     snapshot = json.loads((ROOT / relative).read_text(encoding="utf-8"))
-    simulator = (
-        calibration_snapshot.noise_simulator(snapshot, device=device)
-        if any(laws[m] == AER_SAMPLED for m in chosen)
-        else None
-    )
-    if simulator is not None:
-        simulator.set_options(max_parallel_experiments=PARALLEL_EXPERIMENTS)
+    simulator = pair_simulator(relative, device) if any(laws[m] == AER_SAMPLED for m in chosen) else None
     start = time.time()
-    laws_of = {m: [exact_law(snapshot, r) for r in replicas[m][1]] for m in chosen if laws[m] == EXACT_MULTINOMIAL}
+    # Shard 0 draws every exact member; the other shards only keep their positions out of the Aer call.
+    laws_of = {
+        m: [exact_law(snapshot, r) if shard[0] == 0 else np.empty(0) for r in replicas[m][1]]
+        for m in chosen
+        if laws[m] == EXACT_MULTINOMIAL
+    }
 
-    def draw(members: list[str], seed: int) -> dict[str, list[float]]:
+    def draw(members: list[str], seed: int) -> dict[str, list[Any]]:
         circuits = [replica for m in members for replica in replicas[m][1]]
         circuit_shots = [shots[m] for m in members for _ in replicas[m][1]]
         exact = {}
@@ -415,10 +437,10 @@ def snapshot_entry(
                 if m in laws_of:
                     exact[position] = laws_of[m][k]
                 position += 1
-        counts = iter(sample(simulator, circuits, circuit_shots, seed, exact))
+        counts = iter(sample(simulator, circuits, circuit_shots, seed, exact, shard))
         return {
             m: [
-                round(tv(measured[m][k], distribution(next(counts), r.num_clbits)), 6)
+                round(tv(measured[m][k], distribution(drawn, r.num_clbits)), 6) if (drawn := next(counts)) else None
                 for k, r in enumerate(replicas[m][1])
             ]
             for m in members
@@ -440,17 +462,36 @@ def snapshot_entry(
     return entry, resample
 
 
-def run_entry(
-    run_name: str, prepared: dict[str, Any], results: dict[str, Any], resample: dict[str, list[float]]
+def joined(
+    parts: list[tuple[dict[str, Any], dict[str, list[float]]]],
+) -> tuple[dict[str, Any], dict[str, list[float]]]:
+    """The whole snapshot_entry() of a pair from its shards; each distance comes from exactly one of them."""
+
+    def whole(rows: list[dict[str, list[float]]]) -> dict[str, list[float]]:
+        out = {}
+        for m in rows[0]:
+            found = [[v for v in values if v is not None] for values in zip(*(row[m] for row in rows), strict=True)]
+            require(all(len(values) == 1 for values in found), f"{m}: shards overlap or leave a replica out")
+            out[m] = [values[0] for values in found]
+        return out
+
+    entry = dict(parts[0][0], tvd=whole([part["tvd"] for part, _ in parts]))
+    entry["seconds"] = round(sum(part["seconds"] for part, _ in parts), 2)
+    return entry, whole([resample for _, resample in parts])
+
+
+def self_checked(
+    results: dict[str, Any],
+    execution: dict[str, str],
+    recorded: dict[str, list[float]],
+    resample: dict[str, list[float]],
 ) -> dict[str, Any]:
-    """A ghosted run's record from its per-snapshot entries and the resample of its execution snapshots."""
-    members, shots, execution = prepared["members"], prepared["shots"], prepared["execution"]
-    summary = summarize(results, execution)
+    """recorded_agreement() beside the mean distance between the two independent ghost draws."""
     scatter = [
         abs(g - h) for m, rows in resample.items() for g, h in zip(results[execution[m]]["tvd"][m], rows, strict=True)
     ]
-    agreement = recorded_agreement(results, execution, prepared["recorded"])
-    self_check = {
+    agreement = recorded_agreement(results, execution, recorded)
+    return {
         "pairs": agreement["pairs"],
         "mean_abs_ghost_minus_recorded_tvd": agreement["mean_abs_ghost_minus_recorded_tvd"],
         "max_abs_ghost_minus_recorded_tvd": agreement["max_abs_ghost_minus_recorded_tvd"],
@@ -458,6 +499,15 @@ def run_entry(
         "mean_ghost_minus_recorded_tvd": agreement["mean_ghost_minus_recorded_tvd"],
         "sd": agreement["sd"],
     }
+
+
+def run_entry(
+    run_name: str, prepared: dict[str, Any], results: dict[str, Any], resample: dict[str, list[float]]
+) -> dict[str, Any]:
+    """A ghosted run's record from its per-snapshot entries and the resample of its execution snapshots."""
+    members, shots, execution = prepared["members"], prepared["shots"], prepared["execution"]
+    summary = summarize(results, execution)
+    self_check = self_checked(results, execution, prepared["recorded"], resample)
     print(json.dumps({"run": run_name, "summary": summary, "self_check": self_check}), flush=True)
     return {
         "run": run_name,
@@ -501,19 +551,20 @@ def ghost_run(run_name: str, states: str, device: str, index: dict[str, Any]) ->
     return run_entry(run_name, prepared, results, resample)
 
 
-def validate(run: dict[str, Any], index: dict[str, Any]) -> None:
+def validate(run: dict[str, Any], index: dict[str, Any]) -> float:
     """Require every field of a retained run that its archived inputs and its own TV distances determine.
 
     Only the simulated distances and the resampled scatter come from Aer;
     the skip reason, members, width exclusions, shots, execution snapshots,
     snapshot coverage, summaries and recorded-replay agreement are rebuilt
-    here (prepare, summarize, recorded_agreement) and must match.
+    here (prepare, summarize, recorded_agreement) and must match. Returns
+    the run's pair_cost(), 0 for a skipped run.
     """
     name = run["run"]
     prepared = prepare(name, index)
     if "skipped" in prepared:
         require(run.get("skipped") == prepared["skipped"], f"{name}: skip reason differs")
-        return
+        return 0.0
     require("skipped" not in run, f"{name}: marked skipped although its inputs rebuild")
     members, shots, execution = prepared["members"], prepared["shots"], prepared["execution"]
     require(run["backend"] == prepared["backend"], f"{name}: backend differs")
@@ -546,6 +597,7 @@ def validate(run: dict[str, Any], index: dict[str, Any]) -> None:
         all(run["self_check"][key] == value for key, value in agreement.items()),
         f"{name}: recorded-replay agreement differs from its distances",
     )
+    return pair_cost(prepared)
 
 
 def content_key(relative: str) -> str:
@@ -731,17 +783,43 @@ def read_result(path: Path) -> dict[str, Any]:
 
 
 class PairGhost:
-    """snapshot_entry() of one (run, snapshot) pair over every ghosted member; picklable for the process pool."""
+    """snapshot_entry() of one (run, snapshot, shard, shards) item; picklable for the process pool."""
 
     def __init__(self, index: dict[str, Any], device: str) -> None:
         self.index = index
         self.device = device
+        # A worker keeps this object between items, and the shards of a dear pair share their run.
+        self.last: tuple[str, dict[str, Any]] | None = None
 
-    def __call__(self, pair: tuple[str, str]) -> tuple[dict[str, Any], dict[str, list[float]]]:
-        run_name, relative = pair
-        prepared = prepare(run_name, self.index)
+    def __call__(self, item: tuple[str, str, int, int]) -> tuple[dict[str, Any], dict[str, list[float]]]:
+        run_name, relative, shard, shards = item
+        if self.last is None or self.last[0] != run_name:
+            self.last = (run_name, prepare(run_name, self.index))
+        prepared = self.last[1]
         current = self.index["current"][prepared["backend"]]
-        return snapshot_entry(prepared, relative, current, self.device, prepared["members"])
+        return snapshot_entry(prepared, relative, current, self.device, prepared["members"], (shard, shards))
+
+
+def ghost_pairs(
+    pairs: list[tuple[str, str]], index: dict[str, Any], device: str, costs: dict[str, float]
+) -> list[tuple[dict[str, Any], dict[str, list[float]]]]:
+    """snapshot_entry() of every (run, snapshot) pair over its run's members, through the process pool, in input order.
+
+    costs is pair_cost() per run. On the CPU a pair dearer than SHARD_COST
+    runs in shards, so one run of many dynamic circuits keeps every worker
+    busy; a GPU pair stays whole, since its workers share the card.
+    """
+    items: list[tuple[str, str, int, int]] = []
+    for name, relative in pairs:
+        shards = min(MAX_SHARDS, max(1, math.ceil(costs[name] / SHARD_COST))) if device == "CPU" else 1
+        items += [(name, relative, shard, shards) for shard in range(shards)]
+    order = pool_order([costs[name] / shards for name, _, _, shards in items])
+    mapped = parallel.ordered_map(PairGhost(index, device), [items[k] for k in order], min_items=2)
+    parts: dict[tuple[str, str], list[Any]] = {(name, relative): [None] * n for name, relative, _, n in items}
+    for k, part in zip(order, mapped, strict=True):
+        name, relative, shard, _ = items[k]
+        parts[name, relative][shard] = part
+    return [joined(parts[pair]) for pair in pairs]
 
 
 def entry_digest(run: dict[str, Any]) -> str:
@@ -941,11 +1019,7 @@ def merge(path: Path, out: Path, device: str, index: dict[str, Any]) -> None:
             out.write_text(serialize(retained), encoding="utf-8")
         return
     costs = {name: pair_cost(added.get(name) or prepare(name, index)) for name in sorted({n for n, _ in pairs})}
-    order = pool_order([costs[name] for name, _ in pairs])
-    mapped = parallel.ordered_map(PairGhost(index, device), [pairs[k] for k in order], min_items=2)
-    entries: list[Any] = [None] * len(pairs)
-    for k, entry in zip(order, mapped, strict=True):
-        entries[k] = entry
+    entries = ghost_pairs(pairs, index, device, costs)
     provenance = {
         "device": device,
         "versions": {"qiskit": qiskit.__version__, "qiskit_aer": qiskit_aer.__version__},
@@ -1006,23 +1080,25 @@ def merged_runs(result: dict[str, Any]) -> dict[str, str]:
     return out
 
 
-def replay_merged(run: dict[str, Any], index: dict[str, Any], device: str) -> None:
-    """Require the merged run's execution-snapshot distances and resample scatter, recomputed, bit for bit.
+def replay_merged(runs: list[dict[str, Any]], index: dict[str, Any], device: str, costs: dict[str, float]) -> None:
+    """Require each merged run's execution-snapshot distances and resample scatter, recomputed, bit for bit.
 
     --merge draws every member under each snapshot in one batch
     (PairGhost), so the replay draws every member too and reproduces the
-    seeds each retained row came from.
+    seeds each retained row came from. validate() has already matched the
+    runs' execution snapshots with their archived inputs.
     """
-    name = run["run"]
-    prepared = prepare(name, index)
-    current = index["current"][prepared["backend"]]
-    resample: dict[str, list[float]] = {}
-    for relative in sorted(set(prepared["execution"].values())):
-        entry, own = snapshot_entry(prepared, relative, current, device, prepared["members"])
-        require(entry["tvd"] == run["snapshots"][relative]["tvd"], f"{name}: {relative} distances differ")
-        resample |= own
-    fresh = run_entry(name, prepared, run["snapshots"], resample)["self_check"]
-    require(fresh == run["self_check"], f"{name}: self check differs from the replayed resample")
+    pairs = [(run["run"], relative) for run in runs for relative in sorted(set(run["execution_snapshot"].values()))]
+    entries = dict(zip(pairs, ghost_pairs(pairs, index, device, costs), strict=True))
+    for run in runs:
+        name, execution = run["run"], run["execution_snapshot"]
+        resample: dict[str, list[float]] = {}
+        for relative in sorted(set(execution.values())):
+            entry, own = entries[name, relative]
+            require(entry["tvd"] == run["snapshots"][relative]["tvd"], f"{name}: {relative} distances differ")
+            resample |= own
+        fresh = self_checked(run["snapshots"], execution, measured_members(ROOT / name)[2], resample)
+        require(fresh == run["self_check"], f"{name}: self check differs from the replayed resample")
 
 
 PAIR_SAMPLE = 4
@@ -1051,26 +1127,27 @@ def sampled_pairs(result: dict[str, Any], costs: dict[tuple[str, str], float]) -
     return [(name, relative, chosen[name, relative]) for name, relative in ranked[:PAIR_SAMPLE]]
 
 
-def pair_costs(result: dict[str, Any], index: dict[str, Any]) -> dict[tuple[str, str], float]:
-    """pair_cost() of every (run, snapshot) pair a merge added to a retained run."""
-    prepared: dict[str, dict[str, Any]] = {}
-    out: dict[tuple[str, str], float] = {}
-    for merge in result.get("merged", []):
-        for name, relative in merge["pairs"]:
-            if name not in prepared:
-                prepared[name] = prepare(name, index)
-            out[name, relative] = pair_cost(prepared[name])
-    return out
+def pair_costs(result: dict[str, Any], costs: dict[str, float]) -> dict[tuple[str, str], float]:
+    """pair_cost() of every (run, snapshot) pair a merge added to a retained run, from costs per run."""
+    return {(name, relative): costs[name] for merge in result.get("merged", []) for name, relative in merge["pairs"]}
+
+
+def require_replayed(name: str, relative: str, retained: dict[str, Any], fresh: dict[str, Any]) -> None:
+    """Require a pair's fresh snapshot entry to equal the retained one, its seconds aside."""
+    for key in sorted(set(retained) | set(fresh)):
+        if key != "seconds":
+            require(
+                fresh.get(key) == retained.get(key), f"{name}: merged pair {relative} {key} differs from its replay"
+            )
 
 
 def replay_pairs(
     result: dict[str, Any],
-    index: dict[str, Any],
     device: str,
-    costs: dict[tuple[str, str], float] | None = None,
-    ghost: Callable[[str, str, str], dict[str, Any]] | None = None,
+    costs: dict[tuple[str, str], float],
+    ghost: Callable[[list[tuple[str, str]]], list[dict[str, Any]]],
 ) -> int:
-    """Require the sampled merge-added pairs' retained entries to equal snapshot_entry() recomputed, bit for bit.
+    """Require the sampled merge-added pairs' retained entries to equal ghost's entries for them, bit for bit.
 
     The sampled pairs are the ones sampled_pairs() ranks first. A pair whose
     merge ran on another Aer device than this host is skipped, since seeded
@@ -1080,37 +1157,20 @@ def replay_pairs(
     the number of pairs replayed.
     """
     by_run = {run["run"]: run for run in result["runs"]}
-    if costs is None:
-        costs = pair_costs(result, index)
-
-    def simulate(name: str, relative: str, merge_device: str) -> dict[str, Any]:
-        prepared = prepare(name, index)
-        current = index["current"][prepared["backend"]]
-        return snapshot_entry(prepared, relative, current, merge_device, prepared["members"])[0]
-
-    replay = ghost or simulate
-    done = 0
-    for name, relative, merge_device in sampled_pairs(result, costs):
-        if merge_device != device:
-            continue
-        retained = by_run[name]["snapshots"][relative]
-        fresh = replay(name, relative, merge_device)
-        for key in sorted(set(retained) | set(fresh)):
-            if key != "seconds":
-                require(
-                    fresh.get(key) == retained.get(key), f"{name}: merged pair {relative} {key} differs from its replay"
-                )
-        done += 1
-    return done
+    pairs = [(name, relative) for name, relative, made_on in sampled_pairs(result, costs) if made_on == device]
+    for (name, relative), fresh in zip(pairs, ghost(pairs), strict=True):
+        require_replayed(name, relative, by_run[name]["snapshots"][relative], fresh)
+    return len(pairs)
 
 
-def replay_all_pairs(result: dict[str, Any], index: dict[str, Any], device: str, part: int | None = None) -> int:
+def replay_all_pairs(
+    result: dict[str, Any], index: dict[str, Any], device: str, costs: dict[str, float], part: int | None = None
+) -> int:
     """Require every merge-added pair of this host's Aer device to equal snapshot_entry() recomputed, bit for bit.
 
-    The pairs run through parallel.ordered_map in pool_order of pair_cost(),
-    so a pass covers every added pair; pairs merged on another device are
-    skipped, since seeded counts differ across devices. Returns the number
-    of pairs replayed.
+    The pairs run through ghost_pairs(), so a pass covers every added pair;
+    pairs merged on another device are skipped, since seeded counts differ
+    across devices. Returns the number of pairs replayed.
     """
     by_run = {run["run"]: run for run in result["runs"]}
     pairs = [
@@ -1119,22 +1179,29 @@ def replay_all_pairs(result: dict[str, Any], index: dict[str, Any], device: str,
         if merge["device"] == device
         for name, relative in merge["pairs"]
     ]
-    costs = pair_costs(result, index)
     if part is not None:
-        ranked = sorted(range(len(pairs)), key=lambda k: (-costs[pairs[k]], k))
+        ranked = sorted(range(len(pairs)), key=lambda k: (-costs[pairs[k][0]], k))
         pairs = [pairs[k] for k in sorted(ranked[part::PAIR_SLICES])]
-    order = pool_order([costs[pair] for pair in pairs])
-    mapped = parallel.ordered_map(PairGhost(index, device), [pairs[k] for k in order], min_items=2)
-    for k, (fresh, _distances) in zip(order, mapped, strict=True):
-        name, relative = pairs[k]
+    for (name, relative), (fresh, _resample) in zip(pairs, ghost_pairs(pairs, index, device, costs), strict=True):
         print(f"replayed merge-added pair {name} {relative}", flush=True)
-        retained = by_run[name]["snapshots"][relative]
-        for key in sorted(set(retained) | set(fresh)):
-            if key != "seconds":
-                require(
-                    fresh.get(key) == retained.get(key), f"{name}: merged pair {relative} {key} differs from its replay"
-                )
+        require_replayed(name, relative, by_run[name]["snapshots"][relative], fresh)
     return len(pairs)
+
+
+def archive_bytes(name: str) -> float:
+    """The size of a run's circuit archive, 0 for a run that keeps none."""
+    archive = ROOT / name / "isa.qpy"
+    return float(archive.stat().st_size) if archive.is_file() else 0.0
+
+
+class RunCheck:
+    """validate() of one retained run, and its pair_cost(); picklable for the process pool."""
+
+    def __init__(self, index: dict[str, Any]) -> None:
+        self.index = index
+
+    def __call__(self, run: dict[str, Any]) -> float:
+        return validate(run, self.index)
 
 
 def check(path: Path, runs: str, index: dict[str, Any], part: int | None = None) -> None:
@@ -1150,8 +1217,11 @@ def check(path: Path, runs: str, index: dict[str, Any], part: int | None = None)
         sorted(listed) == audited_runs() and len(set(listed)) == len(listed),
         f"{path}: runs are not each audited run exactly once",
     )
-    for run in retained["runs"]:
-        validate(run, index)
+    # The archived circuits set the cost of a validation, so the largest archives start first.
+    runs_by_size = [retained["runs"][k] for k in pool_order([archive_bytes(name) for name in listed])]
+    costs = dict(
+        zip((run["run"] for run in runs_by_size), parallel.ordered_map(RunCheck(index), runs_by_size), strict=True)
+    )
     device = calibration_snapshot.aer_device()
     tokens = None if runs == "all" else set(runs.split(","))
     merged = merged_runs(retained)
@@ -1161,15 +1231,17 @@ def check(path: Path, runs: str, index: dict[str, Any], part: int | None = None)
         exact = {n for n, d in merged.items() if d == device}
         tokens |= set(merged) - exact
     by_run = {run["run"]: run for run in retained["runs"]}
-    replayed = 0
-    for name in sorted(exact):
-        if "skipped" in by_run[name]:
-            continue
-        replay_merged(by_run[name], index, device)
-        replayed += 1
-    pairs = replay_pairs(retained, index, device) if tokens is None or "pairs" in tokens else 0
+    replayed = [by_run[name] for name in sorted(exact) if "skipped" not in by_run[name]]
+    replay_merged(replayed, index, device, costs)
+
+    def ghosted(pairs: list[tuple[str, str]]) -> list[dict[str, Any]]:
+        return [entry for entry, _ in ghost_pairs(pairs, index, device, costs)]
+
+    pairs = 0
+    if tokens is None or "pairs" in tokens:
+        pairs = replay_pairs(retained, device, pair_costs(retained, costs), ghosted)
     if tokens is not None and "pairs-all" in tokens:
-        pairs += replay_all_pairs(retained, index, device, part)
+        pairs += replay_all_pairs(retained, index, device, costs, part)
     tokens = None if tokens is None else tokens - {"pairs", "pairs-all"}
     checked = 0
     for run in retained["runs"]:
@@ -1190,17 +1262,17 @@ def check(path: Path, runs: str, index: dict[str, Any], part: int | None = None)
                 f"{run['run']}: {old} vs {new}",
             )
     require(
-        checked + replayed + pairs > 0 and (tokens is None or checked == len(tokens)),
+        checked + len(replayed) + pairs > 0 and (tokens is None or checked == len(tokens)),
         "--runs names a run FILE lacks",
     )
     print(
         f"{path}: execution-state ghosts of {checked} runs reproduced on {device}; "
-        f"{replayed} merged runs and {pairs} sampled merge-added pairs replayed bit for bit"
+        f"{len(replayed)} merged runs and {pairs} sampled merge-added pairs replayed bit for bit"
     )
 
 
 def self_test() -> None:
-    """--merge on synthetic records, and the exact path's rule and seeded draws, without Aer."""
+    """--merge on synthetic records, and the exact path's rule and seeded draws, and a sharded coin circuit in Aer."""
     entry = {"calibration": "c", "current": False, "tvd": {"m": [0.1]}, "seconds": 1.0}
     old = {
         "run": "results/live/a",
@@ -1283,20 +1355,18 @@ def self_test() -> None:
     costs = {("results/live/a", "p1"): 1.0}
     truth = {"results/live/a": {"p1": new_entry}}
 
-    def truthful(name: str, relative: str, _device: str) -> dict[str, Any]:
-        return dict(truth[name][relative], seconds=9.0)
+    def truthful(asked: list[tuple[str, str]]) -> list[dict[str, Any]]:
+        return [dict(truth[name][relative], seconds=9.0) for name, relative in asked]
 
-    require(replay_pairs(pair_result, {}, "CPU", costs, truthful) == 1, "self-test: pair not replayed")
-    require(replay_pairs(pair_result, {}, "GPU", costs, truthful) == 0, "self-test: other device replayed")
-    require(
-        replay_pairs(pair_result, {}, "CPU", {("results/live/a", "p1"): 2 * PAIR_COST_CAP}, truthful) == 0, "cost cap"
-    )
+    require(replay_pairs(pair_result, "CPU", costs, truthful) == 1, "self-test: pair not replayed")
+    require(replay_pairs(pair_result, "GPU", costs, truthful) == 0, "self-test: other device replayed")
+    require(replay_pairs(pair_result, "CPU", {("results/live/a", "p1"): 2 * PAIR_COST_CAP}, truthful) == 0, "cost cap")
     forged_pair = json.loads(serialize(pair_result))
     forged_run = forged_pair["runs"][0]
     forged_run["snapshots"]["p1"]["tvd"]["m"] = [0.25]
     forged_run["summary"] = summarize(forged_run["snapshots"], forged_run["execution_snapshot"])
     try:
-        replay_pairs(forged_pair, {}, "CPU", costs, truthful)
+        replay_pairs(forged_pair, "CPU", costs, truthful)
     except SystemExit as reason:
         require("differs from its replay" in str(reason), f"self-test: {reason}")
     else:
@@ -1355,6 +1425,28 @@ def self_test() -> None:
     require(counts == sample(None, [mid, mid], [100, 100], SEED, {0: law, 1: law}), "self-test: draws repeat")
     require(counts[1] == multinomial_counts(law, 100, SEED + AER_SEED_SHIFT, 2), "self-test: position seed")
     require(counts[0] != counts[1] and sum(counts[0].values()) == 100, "self-test: positions share a seed")
+    # Shards of one batch give the whole batch's seeded counts, exact draws in shard 0, and joined() refuses a gap.
+    from qiskit_aer import AerSimulator
+
+    plain = AerSimulator(method="density_matrix", max_parallel_experiments=1)
+    coin = QuantumCircuit(1, 2)
+    for clbit in range(2):
+        coin.h(0)
+        coin.measure(0, clbit)
+    batch, tiers, laws_at = [coin, reset, coin, coin, coin], [64, 64, 64, 32, 64], {1: np.array([0.5, 0.5])}
+    whole = sample(plain, batch, tiers, SEED, laws_at)
+    shards = [sample(plain, batch, tiers, SEED, laws_at, (k, 3)) for k in range(3)]
+    for position, expected_counts in enumerate(whole):
+        drawn = [part[position] for part in shards if part[position]]
+        require(drawn == [expected_counts], f"self-test: shards of position {position} give {drawn}")
+    halves: list[Any] = [(dict(entry, tvd={"m": row}), {}) for row in ([0.1, None], [None, 0.2])]
+    require(joined(halves)[0]["tvd"] == {"m": [0.1, 0.2]}, "self-test: joined shards")
+    try:
+        joined([halves[0], halves[0]])
+    except SystemExit as reason:
+        require("shards overlap" in str(reason), f"self-test: {reason}")
+    else:
+        raise SystemExit("self-test: a missing shard passed")
     print("ghost run self-test: merges keep every retained byte and exact draws follow their positions' seeds")
 
 

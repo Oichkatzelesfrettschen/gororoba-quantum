@@ -29,7 +29,7 @@ new pin that a producer imports for arithmetic joins ARITHMETIC_PINS in the
 change that adds the import.
 
 ``"$PYTHON" ci/runner_image_records.py write COMMAND...`` runs COMMAND
-under LEDGER_ARITHMETIC through ci/runner_image.sh over a snapshot of the tree, copies back every
+under LEDGER_ARITHMETIC through ci/runner_image.sh over an overlay of the tree, copies back every
 file the command wrote there and appends a receipt (path, sha256, image
 digest) for each to RECEIPTS.
 ``"$PYTHON" ci/runner_image_records.py add PATH...`` binds records under the
@@ -62,6 +62,7 @@ import json
 import os
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -390,11 +391,15 @@ def changed_problems(base: str, root: Path = ROOT) -> list[str]:
     return found
 
 
+# Caches that any Python, ruff, mypy or pytest run on the host writes. Each tool checks its entries against the source.
+TOOL_CACHES = {"__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+
+
 def written_since(start_ns: int, root: Path) -> list[Path]:
-    """Every file under root, .git and bytecode caches excepted, whose modification time is at or after start_ns."""
+    """Every file under root, .git and TOOL_CACHES excepted, whose modification time is at or after start_ns."""
     found = []
     for directory, names, files in os.walk(root):
-        names[:] = [name for name in names if name not in {".git", "__pycache__"}]
+        names[:] = [name for name in names if name != ".git" and name not in TOOL_CACHES]
         for name in files:
             path = Path(directory) / name
             if path.is_file() and not path.is_symlink() and path.stat().st_mtime_ns >= start_ns:
@@ -402,37 +407,104 @@ def written_since(start_ns: int, root: Path) -> list[Path]:
     return sorted(found)
 
 
-def write(command: list[str]) -> int:
-    """Run command in the runner image over a snapshot of the tree, then copy back and receipt what it wrote.
+# Mounts $2 under a private writable layer in $1 and runs $3... from the mount. The character device 0/0 is overlayfs's
+# mark of a deleted name, so each .git that $1/git lists is absent from the mount; $1/parents lists their directories.
+# `unshare -m` ends the mount with the command.
+OVERLAY = """set -eu
+scratch=$1 tree=$2
+shift 2
+mkdir "$scratch/upper" "$scratch/work" "$scratch/tree"
+while IFS= read -r name; do
+	mkdir "$scratch/upper/$name"
+	chmod --reference="$tree/$name" "$scratch/upper/$name"
+done <"$scratch/parents"
+while IFS= read -r name; do mknod "$scratch/upper/$name" c 0 0; done <"$scratch/git"
+mount -t overlay overlay -o "lowerdir=$tree,upperdir=$scratch/upper,workdir=$scratch/work" "$scratch/tree"
+cd "$scratch/tree"
+exec sh ci/runner_image.sh "$@"
+"""
 
-    The container mounts the snapshot, which no host process touches, so a file the snapshot gains or rewrites
-    after the run starts came from the container. .git stays out of the snapshot; the image carries no git.
+
+def tree_state(root: Path) -> tuple[dict[str, tuple[int, ...]], list[str]]:
+    """What identifies the content of every entry under root, .git and TOOL_CACHES excepted, and every .git.
+
+    A file or link gives its inode, mode, size and both times; the change time moves even when a program sets the
+    modification time back. A directory gives its mode, since its times move with each cache made in it. One that cannot
+    be read stops the record. The walk finds its own items, so it stays in one process: 0.32 s for 63,091 entries on the
+    build host.
     """
+    found: dict[str, tuple[int, ...]] = {}
+    hidden, left = [], [""]
+    while left:
+        prefix = left.pop()
+        with os.scandir(f"{root}/{prefix}") as entries:
+            for entry in entries:
+                relative = prefix + entry.name
+                if entry.name == ".git":
+                    hidden.append(relative)
+                elif entry.name not in TOOL_CACHES:
+                    s = entry.stat(follow_symlinks=False)
+                    if stat.S_ISDIR(s.st_mode):
+                        found[relative] = (s.st_mode,)
+                        left.append(f"{relative}/")
+                    else:
+                        found[relative] = (s.st_mode, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+    return found, sorted(hidden)
+
+
+def list_hidden(scratch: Path, hidden: list[str]) -> None:
+    """Write the two lists OVERLAY reads: every .git, and the directories that hold them, each after its own parent."""
+    parents = {parent.as_posix() for name in hidden for parent in Path(name).parents} - {"."}
+    for name, lines in (("git", hidden), ("parents", sorted(parents))):
+        (scratch / name).write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
+
+
+def write(command: list[str]) -> int:
+    """Run command in the runner image over an overlay of the tree, then copy back and receipt what it wrote.
+
+    The container reads the tree through overlayfs and writes into a private layer, so nothing is copied beforehand
+    and every file written during the run lies in that layer. The tree must stay still under the mount: a file that
+    a host process adds, removes or rewrites during the run may have reached the command, so the run is refused
+    without a receipt. .git stays out of the mount; the image carries no git.
+    """
+    for path in (ROOT, RECEIPTS.parent):
+        if any(character in str(path) for character in ",:\\"):
+            raise SystemExit(f"{path}: overlayfs reads ',', ':' and '\\' in a mount path as separators")
     image = image_id()
     RECEIPTS.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["sh", str(ROOT / "ci" / "runner_image_setup.sh")], cwd=ROOT, check=False)
-    snapshot = Path(tempfile.mkdtemp(prefix="write-", dir=RECEIPTS.parent))
+    scratch = Path(tempfile.mkdtemp(prefix="write-", dir=RECEIPTS.parent))
     try:
-        shutil.copytree(ROOT, snapshot, symlinks=True, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"))
-        # The kernel stamps a write with its coarse clock, which trails time.time_ns() by at most one tick (10 ms at
-        # HZ=100, the lowest tick rate Linux builds with); the pause puts every copied file's time below the margin.
+        before, hidden = tree_state(ROOT)
+        list_hidden(scratch, hidden)
+        # A mode change copies a file up with its old time, and those bytes came from the host. The kernel stamps a
+        # write with its coarse clock, which trails time.time_ns() by at most one tick (10 ms at HZ=100); the pause
+        # puts every file of the tree below the margin.
         time.sleep(0.05)
         start = time.time_ns() - 10_000_000
         # env applies the ledger's arithmetic after ci/gate_env.py assigns the gate environment, so it wins.
         pinned = ["env", *(f"{name}={value}" for name, value in sorted(LEDGER_ARITHMETIC.items()))]
-        status = subprocess.run(
-            ["sh", str(snapshot / "ci" / "runner_image.sh"), *pinned, *PRODUCER, *command], cwd=snapshot, check=False
-        )
+        mounted = ["podman", "unshare", "unshare", "-m", "sh", "-c", OVERLAY, "sh", str(scratch), str(ROOT)]
+        status = subprocess.run([*mounted, *pinned, *PRODUCER, *command], cwd=ROOT, check=False)
         if status.returncode != 0:
             return status.returncode
+        after, shown = tree_state(ROOT)
+        moved = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
+        moved += sorted(set(hidden) ^ set(shown))
+        if moved:
+            raise SystemExit(f"the tree changed during the run, so nothing is receipted; run it again: {moved[:10]}")
         rows = []
-        for path in written_since(start, snapshot):
-            name = path.relative_to(snapshot).as_posix()
+        layer = scratch / "upper"
+        for path in written_since(start, layer):
+            name = path.relative_to(layer).as_posix()
             (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, ROOT / name)
             rows.append({"path": name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "image": image})
     finally:
-        shutil.rmtree(snapshot)
+        # overlayfs leaves its index directory work/work without permissions.
+        for directory in (scratch / "work").glob("*"):
+            directory.chmod(0o700)
+        shutil.rmtree(scratch)
     with RECEIPTS.open("a", encoding="utf-8") as stream:
         stream.writelines(json.dumps(row, sort_keys=True) + "\n" for row in rows)
     return 0
