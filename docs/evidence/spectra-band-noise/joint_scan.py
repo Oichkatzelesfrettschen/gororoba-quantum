@@ -29,7 +29,7 @@ from spectra import band_noise, epta, timing  # noqa: E402
 JOINT_SEED = 61300
 CALIBRATION, NULLS = 1000, 1000
 Array = np.ndarray
-Laws = list[tuple[float, float]]
+Laws = list[band_noise.Law]
 
 
 def arrays(card: bool) -> Any:
@@ -42,7 +42,7 @@ def arrays(card: bool) -> Any:
 
 
 def drop_and_least(
-    band: band_noise.BandNoise, laws: Laws, law: tuple[float, float], rng: np.random.Generator, xp: Any
+    band: band_noise.BandNoise, laws: Laws, law: band_noise.Law, rng: np.random.Generator, xp: Any
 ) -> tuple[float, float]:
     """As in band_scan.py, with law and sinusoid fitted in every draw."""
     f = rng.uniform(band.grid[0], band.grid[-1], CALIBRATION)
@@ -68,7 +68,7 @@ def judge(
 
 def published(
     band: band_noise.BandNoise, laws: Laws, rng: np.random.Generator, xp: Any
-) -> tuple[dict[str, Any], tuple[float, float]]:
+) -> tuple[dict[str, Any], band_noise.Law]:
     residual = band.marginal.data.residual[:, None]
     law = laws[int(band.joint(band.read(residual), laws, xp)[1][0])]
     drop, least = drop_and_least(band, laws, law, rng, xp)

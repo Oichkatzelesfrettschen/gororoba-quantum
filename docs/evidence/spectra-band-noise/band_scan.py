@@ -36,7 +36,7 @@ CALIBRATION, NULLS, LONG = 2000, 400, 1000.0
 Array = np.ndarray
 
 
-def planted(band: band_noise.BandNoise, law: tuple[float, float], f: Array, phase: Array, strength: float) -> Array:
+def planted(band: band_noise.BandNoise, law: band_noise.Law, f: Array, phase: Array, strength: float) -> Array:
     """Sinusoids (arrivals, count) whose expected statistic under LAW is STRENGTH, averaged over phase."""
     days = band.marginal.data.days
     angle = 2 * np.pi * np.outer(days - days.mean(), f)
@@ -45,9 +45,7 @@ def planted(band: band_noise.BandNoise, law: tuple[float, float], f: Array, phas
     return np.asarray((sines * np.cos(phase) + cosines * np.sin(phase)) * np.sqrt(strength / each))
 
 
-def drop_and_least(
-    band: band_noise.BandNoise, law: tuple[float, float], rng: np.random.Generator
-) -> tuple[float, float]:
+def drop_and_least(band: band_noise.BandNoise, law: band_noise.Law, rng: np.random.Generator) -> tuple[float, float]:
     """The fall of the true period below the peak in 95 percent of signals of 60, and the statistic that 1 percent of
     the noise reaches, both under one law."""
     f = rng.uniform(band.grid[0], band.grid[-1], CALIBRATION)

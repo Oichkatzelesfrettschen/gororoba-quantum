@@ -30,7 +30,7 @@ CALIBRATION, DRAWS, TRIALS = 1000, 400, 200
 ORDERS = ("joint", "first")
 CUT = 300.0  # days
 Array = np.ndarray
-Law = tuple[float, float]
+Law = band_noise.Law
 
 
 def both_orders(band: band_noise.BandNoise, laws: js.Laws, vectors: Array, xp: Any) -> tuple[dict[str, Array], Array]:

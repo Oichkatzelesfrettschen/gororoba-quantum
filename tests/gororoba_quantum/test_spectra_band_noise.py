@@ -44,7 +44,7 @@ def test_scan_equals_the_scan_over_the_arrivals() -> None:
     require(np.abs(got[both] - whole[both]).max() < 1e-6 * whole[both].max())
 
 
-def dense(data: timing.Arrivals, band: band_noise.BandNoise, law: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
+def dense(data: timing.Arrivals, band: band_noise.BandNoise, law: band_noise.Law) -> tuple[np.ndarray, np.ndarray]:
     """The covariance of the arrivals in the space that the timing parameters leave free, and a basis of that space."""
     waves = np.hstack([timing.quadratures(data.days, f) for f in band.frequencies])
     size = band_noise.deviations(band.frequencies, band.span, *law)
@@ -53,7 +53,7 @@ def dense(data: timing.Arrivals, band: band_noise.BandNoise, law: tuple[float, f
     return free.T @ (np.diag(data.sigma**2) + (waves * size**2) @ waves.T) @ free, free
 
 
-def height(data: timing.Arrivals, band: band_noise.BandNoise, law: tuple[float, float], r: np.ndarray) -> float:
+def height(data: timing.Arrivals, band: band_noise.BandNoise, law: band_noise.Law, r: np.ndarray) -> float:
     c, free = dense(data, band, law)
     y = free.T @ r
     return float(-y @ np.linalg.solve(c, y) / 2 - np.linalg.slogdet(c)[1] / 2)
@@ -169,3 +169,54 @@ def test_a_model_with_noise_of_its_own_gives_the_scan_over_the_arrivals() -> Non
     both = np.isfinite(want) & np.isfinite(got)
     require(both.mean() > 0.9)
     require(np.abs(got[both] - want[both]).max() < 1e-6 * want[both].max())
+
+
+def test_a_flat_part_adds_to_the_steep_one() -> None:
+    """Against the dense computation, for the sizes, the likelihood and the joint statistic, and the flat part overtakes
+    the steep one where the grid says."""
+    rng = np.random.default_rng([TEST_SEED, 9])
+    data = made(rng, 90)
+    band = band_noise.BandNoise(data)
+    law = (-13.0, 5.0, 0.4)
+    waves = np.hstack([timing.quadratures(data.days, f) for f in band.frequencies])
+    parts = [band_noise.deviations(band.frequencies, band.span, *one) ** 2 for one in ((-13.0, 5.0), (-12.6, 0.0))]
+    basis, _ = np.linalg.qr(data.design, mode="complete")
+    free = basis[:, data.design.shape[1] :]
+    c = free.T @ (np.diag(data.sigma**2) + (waves * (parts[0] + parts[1])) @ waves.T) @ free
+    r = band.noise(rng, law, 1)
+    y = free.T @ r[:, 0]
+    dense_height = -y @ np.linalg.solve(c, y) / 2 - np.linalg.slogdet(c)[1] / 2
+    reading = band.read(r)
+    want = dense_height - height(data, band, LAW, r[:, 0])
+    got = band.log_likelihood(reading.waves[:, 0], law) - band.log_likelihood(reading.waves[:, 0], LAW)
+    require(got == pytest.approx(want, rel=1e-6))
+    columns = rng.standard_normal((90, 4))
+    z = free.T @ columns
+    require(band.sizes(columns, law) == pytest.approx(np.diag(z.T @ np.linalg.solve(c, z)), rel=1e-8))
+
+    laws = [*band.laws(slopes=3, step=0.9), *band.laws_with_a_flat_part((2.0, 6.0), 2, 0.9)]
+    together, best = band.joint(reading, laws)
+    alone = np.array([2 * band.log_likelihood(reading.waves[:, 0], one) for one in laws])
+    both = np.array([a + band.scan(reading, one)[:, 0] for a, one in zip(alone, laws, strict=True)])
+    require(int(best[0]) == int(alone.argmax()))
+    require(together[:, 0] == pytest.approx(np.nanmax(both, axis=0) - alone.max(), abs=1e-6, nan_ok=True))
+
+    places = np.geomspace(band.frequencies[0], band.frequencies[-1], 4)[1:-1]
+    for one, place in zip(band.laws_with_a_flat_part((3.0,), 2, 5.0), places, strict=True):
+        at = np.array([place])
+        steep = band_noise.deviations(at, band.span, one[0], one[1])
+        flat = band_noise.deviations(at, band.span, one[0] + one[2], 0.0)
+        require(steep == pytest.approx(flat))
+
+
+def test_single_precision_gives_the_statistic_of_double() -> None:
+    """For steep noise of 1e-13, which cancels by a large factor, and a signal; without one law in double it fails."""
+    rng = np.random.default_rng([TEST_SEED, 10])
+    data = made(rng)
+    double, single = band_noise.BandNoise(data), band_noise.BandNoise(data, single=True)
+    noise = double.noise(rng, (-12.0, 5.0), 3)
+    reading = double.read(noise)
+    laws = [*double.laws(slopes=8), *double.laws_with_a_flat_part((3.0, 5.0), 3, 0.3)]
+    (want, best), (got, other) = double.joint(reading, laws), single.joint(reading, laws)
+    require((best == other).all())
+    require(got == pytest.approx(want, abs=0.01, nan_ok=True))

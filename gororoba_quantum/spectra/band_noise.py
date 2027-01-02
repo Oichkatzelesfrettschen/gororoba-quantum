@@ -9,7 +9,7 @@ pass over the arrivals, so each trial of a test can have a fit of its own.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve, solve_triangular
@@ -19,6 +19,8 @@ from .timing import DAY, YEAR, Arrivals, Marginal, frequency_grid, quadratures
 
 AMPLITUDES = (-18.0, -9.0)  # log10, in the convention of enterprise
 SLOPES = (0.0, 7.0)
+COLUMNS = 8192  # vectors times laws in one matrix product
+GROUP = 8  # laws that share one product in double precision
 
 
 def deviations(frequencies: np.ndarray, span: float, amplitude: float, slope: float) -> np.ndarray:
@@ -26,6 +28,10 @@ def deviations(frequencies: np.ndarray, span: float, amplitude: float, slope: fl
     f, year = frequencies / DAY, 1 / (YEAR * DAY)
     power = 10 ** (2 * amplitude) / (12 * np.pi**2) * year**-3 * (f / year) ** -slope / (span * DAY)
     return np.repeat(np.sqrt(power), 2)
+
+
+type Law = tuple[float, ...]
+"""(log10 amplitude, slope), or with a third number, the log10 of a flat part over that amplitude."""
 
 
 @dataclass(frozen=True)
@@ -36,10 +42,23 @@ class Reading:
     sines: np.ndarray
 
 
+class Shape(NamedTuple):
+    """Laws that differ by a factor: their common eigenbasis, and for each law what it does to the sinusoids."""
+
+    turn: Any
+    through_whole: Any
+    through: Any
+    weight: Any
+    volume: Any
+    inverse: tuple[Any, Any, Any]
+    held: Any
+
+
 class BandNoise:
     """DATA without red noise of its own, its waves of red noise down to SHORTEST days, and a grid of sinusoids."""
 
-    def __init__(self, data: Arrivals, shortest: float = 30.0, floor: float = 1e-6) -> None:
+    def __init__(self, data: Arrivals, shortest: float = 30.0, floor: float = 1e-6, single: bool = False) -> None:
+        self.single = single
         self.marginal, self.span = Marginal(data), float(np.ptp(data.days))
         self.grid = frequency_grid(data.days, shortest)
         self.frequencies = np.arange(1, int(self.span / shortest) + 1) / self.span
@@ -51,6 +70,11 @@ class BandNoise:
         self.blocks = np.einsum("fan,nfb->fab", self.left_sines.reshape(-1, 2, len(data.days)), pairs)
         white = np.einsum("nfa,n,nfb->fab", pairs, data.sigma**-2, pairs)
         self.smallest = floor * np.linalg.eigvalsh(white)[:, 1]
+        self._shapes: dict[Any, Shape] = {}
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Without the kept shapes, which may lie on a card and which a worker can make again."""
+        return {**self.__dict__, "_shapes": {}}
 
     def _left(self, columns: np.ndarray) -> np.ndarray:
         m = self.marginal
@@ -61,12 +85,20 @@ class BandNoise:
         """RESIDUAL holds one vector (s) a column."""
         return Reading(self.left_waves @ residual, self.left_sines @ residual)
 
-    def _factor(self, law: tuple[float, float]) -> tuple[np.ndarray, np.ndarray]:
-        size = deviations(self.frequencies, self.span, *law)
+    def size(self, law: Law) -> np.ndarray:
+        """Standard deviation (s) of each wave. A flat part keeps its ratio to the amplitude, so the laws of one shape
+        differ by a factor."""
+        steep = deviations(self.frequencies, self.span, law[0], law[1])
+        if len(law) == 2:
+            return steep
+        return np.hypot(steep, deviations(self.frequencies, self.span, law[0] + law[2], 0.0))
+
+    def _factor(self, law: Law) -> tuple[np.ndarray, np.ndarray]:
+        size = self.size(law)
         whole = np.eye(len(size)) + size[:, None] * self.waves * size
         return size, cho_factor(whole, lower=True)[0]
 
-    def log_likelihood(self, waves: np.ndarray, law: tuple[float, float]) -> float:
+    def log_likelihood(self, waves: np.ndarray, law: Law) -> float:
         """Of one residual vector, against the same model without red noise."""
         size, lower = self._factor(law)
         part = solve_triangular(lower, size * waves, lower=True)
@@ -92,13 +124,13 @@ class BandNoise:
             ).x
         return float(law[0]), float(law[1])
 
-    def gram(self, sines: np.ndarray, law: tuple[float, float]) -> np.ndarray:
+    def gram(self, sines: np.ndarray, law: Law) -> np.ndarray:
         """Inner products of any columns (arrivals, count) under the whole noise model."""
         size, lower = self._factor(law)
         part = solve_triangular(lower, size[:, None] * (self.left_waves @ sines), lower=True)
         return np.asarray(self.marginal.inner(sines, sines) - part.T @ part)
 
-    def sizes(self, columns: np.ndarray, law: tuple[float, float]) -> np.ndarray:
+    def sizes(self, columns: np.ndarray, law: Law) -> np.ndarray:
         """The diagonal of gram, for many columns at the cost of one matrix product."""
         m = self.marginal
         size, lower = self._factor(law)
@@ -107,7 +139,7 @@ class BandNoise:
         kept = (white**2).sum(axis=0) - (held * cho_solve(m.factor, held)).sum(axis=0)
         return np.asarray(kept - (part**2).sum(axis=0))
 
-    def scan(self, reading: Reading, law: tuple[float, float]) -> np.ndarray:
+    def scan(self, reading: Reading, law: Law) -> np.ndarray:
         """The statistic of each grid frequency (first axis) for the vectors of READING (second), NaN where the model
         leaves nothing of the sinusoid."""
         size, lower = self._factor(law)
@@ -122,58 +154,102 @@ class BandNoise:
         out[usable] = np.einsum("fij,fij->fj", left[usable], np.linalg.solve(gram[usable], left[usable]))
         return out
 
-    def noise(self, rng: np.random.Generator, law: tuple[float, float], count: int) -> np.ndarray:
+    def noise(self, rng: np.random.Generator, law: Law, count: int) -> np.ndarray:
         """Draws (arrivals, count) of the whole noise model."""
         days = self.marginal.data.days
         waves = np.hstack([quadratures(days, f) for f in self.frequencies])
-        size = deviations(self.frequencies, self.span, *law)
+        size = self.size(law)
         red = waves @ (size[:, None] * rng.standard_normal((len(size), count)))
         return np.asarray(self.marginal.noise(rng, count) + red)
 
-    def laws(self, slopes: int = 29, step: float = 0.075) -> list[tuple[float, float]]:
+    def laws(self, slopes: int = 29, step: float = 0.075) -> list[Law]:
         """A grid of power laws, and first the one too weak to matter. For each slope the lowest frequency runs from a
         tenth of what the arrivals could show in one wave to 3,000 times that. Strong shallow noise has the narrowest
         likelihood: there the best law of the grid stands up to 0.81 under the best of all in log-likelihood in the
         test, and up to 0.42 on the pulsars of the EPTA release."""
         shown = float(np.median(np.diag(self.waves)) ** -0.5)
-        out = [(AMPLITUDES[0], 0.0)]
+        out: list[Law] = [(AMPLITUDES[0], 0.0)]
         for slope in np.linspace(*SLOPES, slopes):
             unit = deviations(self.frequencies[:1], self.span, 0.0, float(slope))[0]
             out += [(float(np.log10(shown / unit) + x), float(slope)) for x in np.arange(-1.0, 3.5, step)]
         return out
 
-    def joint(self, reading: Reading, laws: list[tuple[float, float]], xp: Any = np) -> tuple[np.ndarray, np.ndarray]:
+    def laws_with_a_flat_part(
+        self, slopes: tuple[float, ...] = (1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0), crossings: int = 6, step: float = 0.15
+    ) -> list[Law]:
+        """Laws whose flat part overtakes the steep one at CROSSINGS places between the first wave and the last, evenly
+        spaced in the logarithm of the frequency. The lowest frequency runs over the range of `laws`."""
+        shown = float(np.median(np.diag(self.waves)) ** -0.5)
+        out: list[Law] = []
+        for slope in slopes:
+            for place in np.geomspace(self.frequencies[0], self.frequencies[-1], crossings + 2)[1:-1]:
+                flat = float(-slope / 2 * np.log10(place * YEAR))
+                unit = self.size((0.0, slope, flat))[0]
+                out += [(float(np.log10(shown / unit) + x), slope, flat) for x in np.arange(-1.0, 3.5, step)]
+        return out
+
+    def _shape(self, shape: Law, amplitudes: tuple[float, ...], xp: Any, kind: Any) -> Shape:
+        """What the laws of one shape need for any vectors; kept, since a test calls `joint` many times."""
+        key = (shape, amplitudes, xp.__name__, np.dtype(kind).name)
+        if key not in self._shapes:
+            top = max(amplitudes)
+            size = self.size((top, *shape))
+            values, vectors = np.linalg.eigh(size[:, None] * (self.waves + self.waves.T) / 2 * size)
+            turn = xp.asarray((vectors * size[:, None]).T)
+            values, through = xp.asarray(values.clip(0)), turn @ xp.asarray(self.cross)
+            share = xp.asarray([10 ** (2 * (a - top)) for a in amplitudes])[:, None]
+            weight = share / (1 + share * values)
+            x, y = through[:, ::2], through[:, 1::2]
+            whole = [xp.asarray(self.blocks[:, i, j]) for i, j in ((0, 0), (0, 1), (1, 1))]
+            xx, xy, yy = (w - weight @ t for w, t in zip(whole, (x * x, x * y, y * y), strict=True))
+            held = (xx + yy) / 2 - xp.sqrt(((xx - yy) / 2) ** 2 + xy**2) > xp.asarray(self.smallest)
+            scale = xp.where(held, 1 / xp.where(held, xx * yy - xy**2, 1.0), 0.0)
+            self._shapes[key] = Shape(
+                turn,
+                through.T,
+                through.T.astype(kind),
+                weight,
+                xp.log1p(share * values).sum(axis=1),
+                (yy * scale, -2 * xy * scale, xx * scale),
+                xp.where(held, 0.0, -xp.inf),
+            )
+        return self._shapes[key]
+
+    def joint(self, reading: Reading, laws: list[Law], xp: Any = np) -> tuple[np.ndarray, np.ndarray]:
         """Twice the gain in log-likelihood of a sinusoid and a law fitted together over a law alone, for each grid
         frequency and vector, and the index of the best law alone of each vector. XP is NumPy or CuPy.
 
-        The laws of one slope differ by a factor, so one eigenbasis makes all of them diagonal, and a law costs one
-        matrix product for all vectors."""
-        waves, sines, cross = (xp.asarray(x) for x in (reading.waves, reading.sines, self.cross))
-        whole = [xp.asarray(self.blocks[:, i, j]) for i, j in ((0, 0), (0, 1), (1, 1))]
-        smallest = xp.asarray(self.smallest)
+        The laws of one shape differ by a factor, so one eigenbasis makes all of them diagonal, and a law costs one
+        matrix product for all vectors. With `single` that product is taken in single precision, as the difference from
+        one law of each group, which stays in double: strong noise nearly cancels there. On the EPTA pulsars it moves no
+        statistic by more than 0.01 for noise up to 1e-13, and by up to 3 for noise a hundred times stronger."""
+        kind = xp.float32 if self.single else xp.float64
+        waves, sines = xp.asarray(reading.waves), xp.asarray(reading.sines)
         both = xp.full((len(self.grid), waves.shape[1]), -xp.inf)
         alone, best = xp.full(waves.shape[1], -xp.inf), xp.zeros(waves.shape[1], dtype=int)
-        for slope in dict.fromkeys(s for _, s in laws):
-            members = [(i, a) for i, (a, s) in enumerate(laws) if s == slope]
-            top = max(a for _, a in members)
-            size = deviations(self.frequencies, self.span, top, slope)
-            values, vectors = np.linalg.eigh(size[:, None] * (self.waves + self.waves.T) / 2 * size)
-            turn = xp.asarray((vectors * size[:, None]).T)
-            values, seen, through = xp.asarray(values.clip(0)), turn @ waves, turn @ cross
-            x, y = through[:, ::2], through[:, 1::2]
-            taken = (x * x, x * y, y * y)
-            for i, amplitude in members:
-                share = 10 ** (2 * (amplitude - top))
-                weight = share / (1 + share * values)
-                value = weight @ seen**2 - xp.log1p(share * values).sum()
-                better = value > alone
-                alone, best = xp.where(better, value, alone), xp.where(better, i, best)
-                left = sines - through.T @ (weight[:, None] * seen)
-                xx, xy, yy = (w - weight @ t for w, t in zip(whole, taken, strict=True))
-                held = (xx + yy) / 2 - xp.sqrt(((xx - yy) / 2) ** 2 + xy**2) > smallest
-                scale = xp.where(held, 1 / xp.where(held, xx * yy - xy**2, 1.0), xp.nan)
+        at_once = max(1, min(GROUP, COLUMNS // waves.shape[1]))
+        members: dict[Law, list[int]] = {}
+        for i, law in enumerate(laws):
+            members.setdefault(law[1:], []).append(i)
+        for shape, index in members.items():
+            s = self._shape(shape, tuple(laws[i][0] for i in index), xp, kind)
+            seen = s.turn @ waves
+            value = s.weight @ seen**2 - s.volume[:, None]
+            top = value.argmax(axis=0)
+            highest = value[top, xp.arange(len(top))]
+            better = highest > alone
+            alone, best = xp.where(better, highest, alone), xp.where(better, xp.asarray(index)[top], best)
+            for start in range(0, len(index), at_once):
+                part = slice(start, start + at_once)
+                weight, middle = s.weight[part], s.weight[part][len(index[part]) // 2]
+                # Strong noise nearly cancels in this difference, so one law of the group is taken whole.
+                near = sines - s.through_whole @ (middle[:, None] * seen)
+                drawn = ((weight - middle).T[:, :, None] * seen[:, None, :]).astype(kind)
+                taken = s.through @ drawn.reshape(len(seen), -1)
+                left = near[:, None, :] - taken.reshape(len(sines), -1, waves.shape[1])
                 u, v = left[::2], left[1::2]
-                gain = (yy[:, None] * u**2 - 2 * xy[:, None] * u * v + xx[:, None] * v**2) * scale[:, None]
-                both = xp.fmax(both, value + gain)
+                a, b, c = (one[part].T[:, :, None] for one in s.inverse)
+                gain = a * u**2 + b * u * v + c * v**2 + s.held[part].T[:, :, None] + value[part]
+                both = xp.maximum(both, gain.max(axis=1))
         both = xp.where(xp.isfinite(both), both, xp.nan) - alone
         return (both, best) if xp is np else (xp.asnumpy(both), xp.asnumpy(best))
