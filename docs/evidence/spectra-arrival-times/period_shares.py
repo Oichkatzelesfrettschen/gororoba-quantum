@@ -4,10 +4,12 @@
     period_shares.py --score FILE
 
 PREDICTIONS-period-shares.md beside this file states the rules. The share is the least part of a sinusoid's weight, over
-its phases, that stays after the timing parameters are fitted with white errors. For twelve pulsars, sinusoids at
+its phases, that stays after the timing parameters are fitted with white errors, divided by its median over the band:
+a fit that takes the dispersion of every epoch anew takes most of any sinusoid. For twelve pulsars, sinusoids at
 periods of each range of shares go into fresh draws of the pulsar's noise model, at two strengths: "left" gives a
-statistic of 60 after the fit, "emitted" gives 60 before it, so the fit takes its part. Three answers are judged: the highest peak, the
-highest peak over the least statistic that 1 percent of pure noise reaches, and the name of period_sets.py.
+statistic of 60 after the fit, "emitted" gives 60 before it, so the fit takes its part. Three answers are judged: the
+highest peak, the highest peak over the least statistic that 1 percent of pure noise reaches, and the name of
+period_sets.py.
 """
 
 from __future__ import annotations
@@ -88,7 +90,8 @@ def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
     highest = np.concatenate([np.nanmax(scan(marginal.noise(rng, BLOCK))[0], axis=0) for _ in range(NULLS // BLOCK)])
     least = float(np.quantile(highest, 0.99))
     f = candidates(data, rng)
-    share = shares(fit, f)
+    common = float(np.median(shares(fit, rng.uniform(scan.grid[0], scan.grid[-1], CANDIDATES // 4))))
+    share = shares(fit, f) / common
     bins = np.digitize(share, EDGES[1:-1])
     rows = []
     for b in range(len(EDGES) - 1):
@@ -124,6 +127,7 @@ def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
         "span_years": float(np.ptp(data.days)) / timing.YEAR,
         "drop": drop,
         "least": least,
+        "common_share": common,
         "trials": trials,
         "rows": rows,
     }

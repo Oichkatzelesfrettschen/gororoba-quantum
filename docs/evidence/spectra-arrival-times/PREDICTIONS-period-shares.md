@@ -15,6 +15,10 @@ A timing model absorbs a sinusoid near one year, half a year and the length of t
 - **Answers:** the highest peak; that peak where it is over the least statistic that 1 percent of 2,000 noise draws reach; and the name of the period sets, with the drop on record and that least statistic. An answer is wrong when it lies more than one resolution element, 1/span in frequency, from the truth.
 - **Error:** the standard error between pulsars of the ratio of sums.
 
+## Amendment before the run
+
+Recorded on 2027-01-02 UTC, after the shares of two pulsars were printed and before any rate was. In J1843-1113 and J0613-0200 no period leaves a share over about 0.15, since the timing model fits the dispersion of every epoch anew and that takes most of any sinusoid, whatever its period. The ranges from 0.2 up would stay empty. The share is therefore divided by its median over 1,000 periods even in frequency, so 1 stands for what the pulsar leaves of a sinusoid in general, and the edges stay: the last range takes everything from 0.9 up. The predictions keep their words with this share.
+
 ## Predictions
 
 | Id | Prediction | Counts against it |
