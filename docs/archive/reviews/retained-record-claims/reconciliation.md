@@ -66,3 +66,13 @@ The Advisor read d045a5b79 and confirmed rows 2a, 5, 17, 18, 20 and 21. Its find
 | A5 | No reader compared the new entries with those on record | Checked: no entry repeats one. The pair claim on the tomography states 0.832 inside a comparison of two runs; the new entry states the verdicts of one |
 | A6 | The time before the change was read from `--write` | Fixed: `--check` timed on both commits |
 | A7 | The id of the T1 entry asserted more than its statement | Fixed: renamed before the merge |
+
+## The hosted round
+
+Codex read eedf11432 and opened two threads. The hosted checks did not start, since the account is locked for billing; lint, types, spelling
+and the tests ran locally and on the compute workstation.
+
+| # | Finding | Disposition |
+|---|---|---|
+| H1 | A pair of snapshots in which few values changed has a 90th percentile of 0 and leaves the denominator unseen | Fixed: `later_snapshots.py` counts the changed values of each pair and scores every pair with one or more. No such pair exists here, since at least 93 percent of the values changed in every scored pair, so scores and ranges stay |
+| H2 | The loops over qubits in `history_or_latest.py` run serially without a measured time | Fixed: the longest loop takes 19 ms, recorded in the script. A sorted median in place of `numpy.median` on the short lists took the script from 0.57 to 0.24 s with the same bytes |

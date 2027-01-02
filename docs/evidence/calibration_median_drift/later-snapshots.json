@@ -184,6 +184,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -214,6 +220,12 @@
      "median_abs": 0.115855,
      "p90_abs": 0.504097
     }
+   },
+   "changed_values": {
+    "t1": 136,
+    "t2": 136,
+    "assignment_error": 135,
+    "cz_error": 125
    }
   },
   {
@@ -244,6 +256,12 @@
      "median_abs": 0.161214,
      "p90_abs": 0.539739
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 133
    }
   },
   {
@@ -274,6 +292,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 134,
+    "cz_error": 0
    }
   },
   {
@@ -304,6 +328,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -334,6 +364,12 @@
      "median_abs": 0.146851,
      "p90_abs": 0.61401
     }
+   },
+   "changed_values": {
+    "t1": 136,
+    "t2": 137,
+    "assignment_error": 136,
+    "cz_error": 130
    }
   },
   {
@@ -364,6 +400,12 @@
      "median_abs": 0.170351,
      "p90_abs": 0.692399
     }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 137,
+    "assignment_error": 137,
+    "cz_error": 127
    }
   },
   {
@@ -394,6 +436,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -424,6 +472,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 138,
+    "cz_error": 0
    }
   },
   {
@@ -454,6 +508,12 @@
      "median_abs": 0.14151,
      "p90_abs": 0.567925
     }
+   },
+   "changed_values": {
+    "t1": 141,
+    "t2": 145,
+    "assignment_error": 144,
+    "cz_error": 142
    }
   },
   {
@@ -484,6 +544,12 @@
      "median_abs": 0.120225,
      "p90_abs": 0.418382
     }
+   },
+   "changed_values": {
+    "t1": 140,
+    "t2": 144,
+    "assignment_error": 145,
+    "cz_error": 146
    }
   },
   {
@@ -514,6 +580,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -544,6 +616,12 @@
      "median_abs": 0.189381,
      "p90_abs": 0.49626
     }
+   },
+   "changed_values": {
+    "t1": 146,
+    "t2": 146,
+    "assignment_error": 145,
+    "cz_error": 151
    }
   },
   {
@@ -574,6 +652,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 146,
+    "cz_error": 0
    }
   },
   {
@@ -604,6 +688,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -634,6 +724,12 @@
      "median_abs": 0.167647,
      "p90_abs": 0.839746
     }
+   },
+   "changed_values": {
+    "t1": 144,
+    "t2": 144,
+    "assignment_error": 142,
+    "cz_error": 146
    }
   },
   {
@@ -664,6 +760,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 140,
+    "t2": 141,
+    "assignment_error": 136,
+    "cz_error": 0
    }
   },
   {
@@ -694,6 +796,12 @@
      "median_abs": 0.174158,
      "p90_abs": 0.562009
     }
+   },
+   "changed_values": {
+    "t1": 142,
+    "t2": 142,
+    "assignment_error": 141,
+    "cz_error": 144
    }
   },
   {
@@ -724,6 +832,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 139,
+    "assignment_error": 140,
+    "cz_error": 0
    }
   },
   {
@@ -754,6 +868,12 @@
      "median_abs": 0.140373,
      "p90_abs": 0.397559
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 139,
+    "cz_error": 139
    }
   },
   {
@@ -784,6 +904,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 143,
+    "cz_error": 0
    }
   },
   {
@@ -814,6 +940,12 @@
      "median_abs": 0.113753,
      "p90_abs": 0.388485
     }
+   },
+   "changed_values": {
+    "t1": 139,
+    "t2": 140,
+    "assignment_error": 140,
+    "cz_error": 138
    }
   },
   {
@@ -844,6 +976,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 141,
+    "cz_error": 0
    }
   },
   {
@@ -874,6 +1012,12 @@
      "median_abs": 0.166515,
      "p90_abs": 0.526748
     }
+   },
+   "changed_values": {
+    "t1": 142,
+    "t2": 142,
+    "assignment_error": 142,
+    "cz_error": 139
    }
   },
   {
@@ -904,6 +1048,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 133,
+    "t2": 142,
+    "assignment_error": 137,
+    "cz_error": 0
    }
   },
   {
@@ -934,6 +1084,12 @@
      "median_abs": 0.121217,
      "p90_abs": 0.463461
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 139,
+    "cz_error": 143
    }
   },
   {
@@ -964,6 +1120,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -994,6 +1156,12 @@
      "median_abs": 0.133904,
      "p90_abs": 0.639324
     }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 142,
+    "assignment_error": 142,
+    "cz_error": 143
    }
   },
   {
@@ -1024,6 +1192,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 140,
+    "cz_error": 0
    }
   },
   {
@@ -1054,6 +1228,12 @@
      "median_abs": 0.179902,
      "p90_abs": 0.787645
     }
+   },
+   "changed_values": {
+    "t1": 137,
+    "t2": 138,
+    "assignment_error": 135,
+    "cz_error": 127
    }
   },
   {
@@ -1084,6 +1264,12 @@
      "median_abs": 0.178956,
      "p90_abs": 0.576365
     }
+   },
+   "changed_values": {
+    "t1": 127,
+    "t2": 130,
+    "assignment_error": 127,
+    "cz_error": 122
    }
   },
   {
@@ -1114,6 +1300,12 @@
      "median_abs": 0.12014,
      "p90_abs": 0.571057
     }
+   },
+   "changed_values": {
+    "t1": 125,
+    "t2": 128,
+    "assignment_error": 127,
+    "cz_error": 118
    }
   },
   {
@@ -1144,6 +1336,12 @@
      "median_abs": 0.126544,
      "p90_abs": 0.459583
     }
+   },
+   "changed_values": {
+    "t1": 131,
+    "t2": 132,
+    "assignment_error": 128,
+    "cz_error": 121
    }
   },
   {
@@ -1174,6 +1372,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 142,
+    "cz_error": 0
    }
   },
   {
@@ -1204,6 +1408,12 @@
      "median_abs": 0.131857,
      "p90_abs": 0.634405
     }
+   },
+   "changed_values": {
+    "t1": 135,
+    "t2": 136,
+    "assignment_error": 135,
+    "cz_error": 130
    }
   },
   {
@@ -1234,6 +1444,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 134,
+    "cz_error": 0
    }
   },
   {
@@ -1264,6 +1480,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   },
   {
@@ -1294,6 +1516,12 @@
      "median_abs": 0.237116,
      "p90_abs": 0.60057
     }
+   },
+   "changed_values": {
+    "t1": 107,
+    "t2": 107,
+    "assignment_error": 107,
+    "cz_error": 79
    }
   },
   {
@@ -1324,6 +1552,12 @@
      "median_abs": 0.245131,
      "p90_abs": 0.96844
     }
+   },
+   "changed_values": {
+    "t1": 107,
+    "t2": 107,
+    "assignment_error": 105,
+    "cz_error": 77
    }
   },
   {
@@ -1354,6 +1588,12 @@
      "median_abs": 0.250137,
      "p90_abs": 0.680145
     }
+   },
+   "changed_values": {
+    "t1": 121,
+    "t2": 121,
+    "assignment_error": 121,
+    "cz_error": 103
    }
   },
   {
@@ -1384,6 +1624,12 @@
      "median_abs": 0.0,
      "p90_abs": 0.0
     }
+   },
+   "changed_values": {
+    "t1": 0,
+    "t2": 0,
+    "assignment_error": 0,
+    "cz_error": 0
    }
   }
  ]

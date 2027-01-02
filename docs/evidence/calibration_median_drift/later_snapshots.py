@@ -41,6 +41,22 @@ def score(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     }
 
 
+def changed_values(first: dict[str, Any], second: dict[str, Any], thresholds: dict[str, float]) -> dict[str, int]:
+    """How many values of a quantity differ between two snapshots, over the qubits and couplers that both admit."""
+    (qubits, edges), (others, other_edges) = (drift.policy_admits(s, thresholds) for s in (first, second))
+    both = sorted(qubits & others)
+    counts = {
+        key: sum(
+            a != b
+            for a, b in zip(drift.qubit_values(first, key, both), drift.qubit_values(second, key, both), strict=True)
+        )
+        for key in QUANTITIES
+        if key != "cz_error"
+    }
+    cz = [{tuple(r["qargs"]): r["error"] for r in s["instructions"]["cz"]} for s in (first, second)]
+    return {**counts, "cz_error": sum(cz[0][edge] != cz[1][edge] for edge in edges & other_edges)}
+
+
 def record(names: list[str] | None) -> dict[str, Any]:
     first = json.loads((HERE / "result.json").read_text(encoding="utf-8"))
     paths = [ROOT / n for n in names] if names else sorted(drift.ghost_calibrations.HISTORY.glob("*/*.json"))
@@ -55,11 +71,9 @@ def record(names: list[str] | None) -> dict[str, Any]:
     for backend, snapshots in sorted(of.items()):
         for row in drift.paired_drift(backend, snapshots, first["policy_thresholds"]):
             if not {(backend, row["before"]), (backend, row["after"])} <= known:
-                pairs.append({"backend": backend, **row})
-    rows = {
-        key: [row["relative_change"] for row in pairs if row["relative_change"][key]["p90_abs"] > 0]
-        for key in QUANTITIES
-    }
+                changed = changed_values(snapshots[row["before"]], snapshots[row["after"]], first["policy_thresholds"])
+                pairs.append({"backend": backend, **row, "changed_values": changed})
+    rows = {key: [row["relative_change"] for row in pairs if row["changed_values"][key] > 0] for key in QUANTITIES}
     ranges = {
         key: {
             name: [min(values), max(values)]
