@@ -64,8 +64,8 @@ def candidates(data: timing.Arrivals, rng: np.random.Generator) -> Array:
 
 
 def planted(marginal: timing.Marginal, white: timing.Marginal, f: Array, phase: Array) -> dict[str, Array]:
-    """Unit sinusoids (arrivals, count) scaled to a mean statistic of 60 after the fit, and to 60 of the same noise with
-    no timing parameter but the phase fitted."""
+    """Sinusoids (arrivals, count) with a mean statistic of 60 after the fit, and with 60 where the same noise and only
+    an offset are fitted."""
     out: dict[str, list[Array]] = {name: [] for name in STRENGTHS}
     for x, p in zip(f, phase, strict=True):
         wave = timing.quadratures(marginal.data.days, x)
@@ -136,7 +136,7 @@ def pulsar(item: tuple[int, int, float, str, str]) -> dict[str, Any]:
 def rate(
     record: dict[str, Any], strength: str, answer: str, low: float, of: str = "trials"
 ) -> tuple[float, float, int]:
-    """Percent of wrong periods of one range of shares, its standard error between pulsars, and the pulsars counted.
+    """Percent of wrong periods of one range of shares, its leave-one-pulsar-out error, and the pulsars counted.
 
     OF is "trials" or "given", the trials with an answer. The mean weighs pulsars by what it divides by.
     """
@@ -148,11 +148,11 @@ def rate(
                 pairs.append((wrong, p["trials"] if of == "trials" else given))
     wrong, base = np.array(pairs, dtype=float).T
     n, total = len(pairs), base.sum()
-    if total == 0 or n < 2:
+    if n < 2 or not (total - base > 0).all():
         return float("nan"), float("nan"), n
-    mean = wrong.sum() / total
-    spread = np.sqrt(((wrong - mean * base) ** 2).sum() * n / (n - 1)) / total
-    return 100 * mean, 100 * float(spread), n
+    without = (wrong.sum() - wrong) / (total - base)
+    spread = np.sqrt((n - 1) / n * ((without - without.mean()) ** 2).sum())
+    return 100 * wrong.sum() / total, 100 * float(spread), n
 
 
 def score(record: dict[str, Any]) -> list[str]:

@@ -98,28 +98,31 @@ The stricter form errs less, in 0.24 percent of its 16,603 names against 0.9 of 
 
 ## Wrong periods against the share that the fit leaves
 
-**A period that the timing fit takes brings silence far more often than a wrong name.** At the strength an emitted signal keeps after the fit, 0.5 to 0.9 percent of the trials get a wrong name in every range of shares, while the bare highest peak is wrong in 92 percent at the smallest share. What raises the share of wrong names is a weak signal, and a share under 0.05.
+**A period that the timing fit takes brings silence far more often than a wrong name.** Of sinusoids whose emitted strength is a statistic of 60, 2 percent get a name at the smallest share and 20 percent at the largest, and 0.5 to 0.9 percent get a wrong one in every range. The bare highest peak is wrong in 92 percent at the smallest share. Among the few names that weak signals do get, 4 to 22 percent are wrong.
 
-Twelve pulsars, 500 sinusoids each in fresh noise for every range and strength ([predictions](PREDICTIONS-period-shares.md), [script](period_shares.py), [record](period-shares.json)). The share is the part of a sinusoid's weight that the timing parameters leave, divided by its median over the band of the same pulsar: the fit of the dispersion at every epoch takes 73 to 99 percent of any sinusoid, whatever its period. Percent, with the standard error between pulsars:
+Twelve pulsars, 500 sinusoids each in fresh noise for every range and strength ([predictions](PREDICTIONS-period-shares.md), [script](period_shares.py), [record](period-shares.json)). The share is the part of a sinusoid's weight that the timing parameters leave, divided by its median over the band of the same pulsar: the fit of the dispersion at every epoch takes 73 to 99 percent of any sinusoid, whatever its period. Percent, with the error from leaving out one pulsar at a time:
 
 | Share from | 0 | 0.05 | 0.1 | 0.2 | 0.4 | 0.6 | 0.8 | 0.9 |
 |---|---|---|---|---|---|---|---|---|
 | Statistic of 60 left after the fit: wrong among names | 8.2 +- 0.8 | 0.2 +- 0.1 | 0.2 +- 0.1 | 0.2 +- 0.1 | 0.0 | 0.0 | 0.1 | 0.0 |
-| the same: highest peak wrong | 14.0 +- 0.8 | 3.6 +- 0.3 | 2.5 +- 0.4 | 1.2 +- 0.3 | 0.6 +- 0.2 | 0.4 +- 0.1 | 0.3 +- 0.1 | 0.2 +- 0.1 |
-| Statistic of 60 before the fit: wrong names of all trials | 0.5 +- 0.1 | 0.6 +- 0.1 | 0.7 +- 0.2 | 0.8 +- 0.1 | 0.8 +- 0.1 | 0.9 +- 0.2 | 0.8 +- 0.1 | 0.7 +- 0.1 |
-| the same: wrong among names | 22 +- 7 | 16 +- 6 | 13 +- 7 | 10 +- 5 | 6 +- 3 | 5 +- 3 | 4 +- 2 | 4 +- 2 |
+| the same: highest peak wrong | 14.0 +- 0.8 | 3.6 +- 0.3 | 2.5 +- 0.4 | 1.2 +- 0.3 | 0.6 +- 0.2 | 0.3 +- 0.1 | 0.3 +- 0.1 | 0.2 +- 0.1 |
+| Statistic of 60 before the fit: wrong names of 6,000 trials | 29 | 38 | 41 | 49 | 48 | 55 | 47 | 42 |
+| the same: names given | 132 | 245 | 309 | 488 | 783 | 1,050 | 1,126 | 1,202 |
+| the same: wrong among names | 22 +- 8 | 16 +- 7 | 13 +- 11 | 10 +- 9 | 6 +- 5 | 5 +- 3 | 4 +- 2 | 3 +- 2 |
 | the same: highest peak wrong | 92 +- 2 | 86 +- 3 | 80 +- 5 | 72 +- 6 | 63 +- 7 | 56 +- 8 | 53 +- 8 | 51 +- 8 |
 
 | Id | Limit | Found | Holds |
 |---|---|---|---|
 | T1, left, names from a share of 0.1 up | at most 5 percent wrong in each range | at most 0.2 | yes |
-| T2, emitted, wrong names of all trials | at most 5 percent in each range | at most 0.9 | yes |
+| T2, emitted, wrong names of all trials | at most 5 percent in each range | at most 0.9 | yes, but it could hardly fail |
 | T3, emitted, bare peak under 0.05 | at least 50 percent wrong | 92.5 | yes |
 | T4, left, names under 0.05 against 0.9 and over | wrong more often | 8.2 against 0.0 | yes |
 
-- **Two causes, apart.** At one strength after the fit the share matters only under 0.05, which is where a period lies within about a resolution element of one year, half a year or the length of the record. Above that the strength decides.
-- **A name of a weak signal is worth less than 99 percent.** The emitted signals keep a median statistic of 8 to 16 in most pulsars, under the least statistic of 17 to 21, so few get a name, and of those few 4 to 22 percent are wrong. The 1 percent of the first section belongs to a statistic of 60. Quote the strength with a name.
-- **Bounds.** Simulated noise of the timing file's model, so no red noise that the file leaves out; one band, 30 days to the span; sinusoids alone. Twelve pulsars carry the errors. The pulsars had been read before, and the trials do not use their residuals.
+- **T2 and T3 say less than was meant.** With a name in 2 percent of the trials T2 holds in the first range whatever the names say, and its 0.5 to 0.9 percent are close to the 0.6 percent that pure noise gets. T3 was to show what the fit hides, but the bare peak is wrong in 51 percent at the largest share too, since the dispersion fit weakens every period.
+- **Two causes, apart.** At one strength after the fit, the names go wrong only at a share under 0.05; the bare peak improves step by step with the share. At one emitted strength the signal is weak everywhere.
+- **Where the small shares lie.** Of 474 such periods on an even grid of 2,000 frequencies for each pulsar, all lie within 0.54 of a resolution element of a year, half a year or the span in ten pulsars. In two they also lie at the orbit that the binary model fits and at its fractions: 76.2 days and a half in J1455-3330, 175.5 days, a half and a third in J1640+2224. A scan therefore refuses the orbit as it refuses the year.
+- **The pooled rate hides the spread.** J1802-2124 and J1741+1351 give 679 of the 1,202 names of the last range and 1 of its 42 wrong ones. For a weak signal in another pulsar the rate is higher, and the strength belongs beside the name.
+- **Bounds.** Simulated noise of the timing file's model, so no red noise that the file leaves out; one band, 30 days to the span; sinusoids alone; periods of a narrow range are drawn more than once. Twelve pulsars carry the errors.
 
 Replay: `"$PYTHON" period_shares.py --score period-shares.json`; with RELEASE and `--out FILE` the whole run, about 5 minutes on 5 cores.
 
