@@ -56,7 +56,8 @@ a pool.
 - `scripts/ghost_run.py` cuts the circuits of one run and calibration into at most 64 shards on the processor, each with
   the Aer seed its first circuit has in the whole run, so the counts do not depend on the number of workers. Aer fuses
   the gates of a density matrix only above 7 qubits by default; the program turns fusion on for the processor. With it
-  the 49 merged runs and all 818 added pairs give their retained counts again (2027-01-02). The card is unmeasured.
+  the 49 merged runs and all 818 added pairs give their retained counts again (2027-01-02). The pairs take 7,153
+  processor seconds a slice in the mean, half an hour on four threads of the build host. The card is unmeasured.
 - `ci/runner_image_records.py write` mounts an overlay on the live tree in place of a copy and refuses the record if the
   tree changed during the run, tool caches aside.
 - Tried and left: batching or caching the retention grids of `qi_pathion_null_phase_scan_cases.py`, and the product inside

@@ -2713,10 +2713,10 @@
       "seconds": 300.0,
       "case_registry": "PAIR_CASES",
       "case_seconds": {
-        "slice0": 472.0,
-        "slice1": 388.0,
-        "slice2": 33.0,
-        "slice3": 221.0
+        "slice0": 7803.0,
+        "slice1": 7316.0,
+        "slice2": 6573.0,
+        "slice3": 6921.0
       }
     },
     {
