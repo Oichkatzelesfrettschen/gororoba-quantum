@@ -43,7 +43,7 @@ Two more checks ran once and left no table. Images cut by a detector's edge are 
 
 ## Nights, filters and mixed offsets
 
-The same images answer three ways in which the seven could be false ([table](ab309-ztf-seasons/apart.tsv)):
+These readings were chosen after the seasons were read and are exploratory. The same images answer three ways in which the seven could be false ([table](ab309-ztf-seasons/apart.tsv)):
 
 - **One night.** Without its strongest night each season still reads 7.08 or more.
 - **One filter.** Red alone passes the controls in all seven seasons (S 6.5 to 11.7). Green alone passes in six (4.0 to 6.6) and misses in 2019-20, at 2.8 against 3.24.
@@ -55,15 +55,17 @@ The same images answer three ways in which the seven could be false ([table](ab3
 |---|---|---|
 | JPL, read 2027-01-01 | 40.04 | 0.55 |
 | 21 published places alone, this fit | 39.807 | 0.099 |
+| the published, 21 Subaru and two ZTF places, before 2020 | 39.6175 | 0.0013 |
 | all places and seasons | 39.6160 | 0.0010 |
 
 The place for 2027-01-01 had an error of 2.8 arcsec before the seven seasons and has one of 0.14 after them. The catalogued orbit puts the body 669 arcsec away.
 
 ## Neptune
 
-The angle 3 L - 2 L(Neptune) - perihelion tells whether a body goes round the Sun twice while Neptune goes round three times. Each orbit is carried for a million years with the Sun and the four giant planets ([text](ab309-ztf-seasons/resonance.txt)).
+The angle 3 L - 2 L(Neptune) - perihelion tells whether a body goes round the Sun twice while Neptune goes round three times. This reading had no prediction and is exploratory. Each orbit is carried for a million years with the Sun and the four giant planets ([text](ab309-ztf-seasons/resonance.txt)).
 
 - **All places and seasons: locked.** The angle stays between 94 and 268 degrees, a swing of 87 to each side. So do the twelve states one error away, to both sides along each of six axes. Ten stated errors away, five or six after the factor of 1.8, the swing is 82 to 92. The mean semi-major axis is 39.46 au.
+- **Without a later season: locked already.** The orbit of data before 2020 swings by 88, and by 87 to 90 in its twelve states one error away. The lock does not rest on the places of the seven seasons, whose errors are too small.
 - **Published places alone: undecided.** Three of the twelve states one error away go all the way round, and the orbit itself leaves an arc of 27 degrees.
 - **Controls.** Pluto swings by 88 degrees to each side, against a published 80 to 86 ([arXiv:2204.04121](https://arxiv.org/abs/2204.04121)). Pluto moved outward by 1 au goes round. A second integrator, rebound, gives 86 for this body and 85 for Pluto. At half the step the swing is 86. Neither run is retained.
 
@@ -74,7 +76,7 @@ JPL lists the body as a trans-Neptunian object without a resonance, and a web se
 The Minor Planet Center lists 22 observations, read on 2027-01-01; two carry one place 67 seconds apart, so the fit takes 21. The Subaru archive holds 21 processed images of the 37 exposures that an index lists. The sum of 42 is an accident of both: one more clear image changes it. It has no tie to
 the 42 assessors of the sedenions, which a multiplication table fixes. JPL's fit counts 32 observations over the same dates; the other ten are in neither list read here.
 
-What limits an orbit is the span more than the count. The published places cover two years. The Subaru places, two places of the earlier ZTF orbit and seven seasons carry the record from 2012 to 2026 and make the semi-major axis a hundred times sharper.
+What limits an orbit is the span more than the count. The published places cover two years. The Subaru places and two places of the earlier ZTF orbit, of 2012 and 2019, make the semi-major axis 74 times sharper. The seven seasons add a factor of 1.4 there, and 20 in the place for 2027.
 
 ## Data that stand unread
 

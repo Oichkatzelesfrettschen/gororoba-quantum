@@ -28,7 +28,13 @@ The brief asked for the falsification of five or six claims: a body at the place
 | One table row calls a measured band unmeasured; one lags a later note of its record | andorra, opencode | corrected |
 | 2.48 for 2.49; the rule for blank images misworded; a slow turn would pass for a swing | vibe, opencode | corrected, and the last stated as a limit |
 
-While the last was checked, the author found that 20 of the 35 Pan-STARRS exposures of 2014 and 2015 had been planned before: the record had called all 35 unread.
+| The hundredfold sharper axis was credited to the seven seasons | agy | the Subaru places give a factor of 74, the seasons 1.4 |
+| The number check of the table matched parts of numbers | vibe | whole numbers are compared |
+| No test covers the quarters and the mixed sums | opencode | a planted season is read both ways |
+| Two cited results are missing from the table of sources | opencode | added, with what was read of each |
+| The seven seasons carry errors too small, and the lock rests on them | agy, vibe, opencode | the orbit without them was run: locked in all 13 states |
+
+While the last but five was checked, the author found that 20 of the 35 Pan-STARRS exposures of 2014 and 2015 had been planned before: the record had called all 35 unread.
 
 ## Findings that did not stand
 
@@ -40,6 +46,15 @@ While the last was checked, the author found that 20 of the 35 Pan-STARRS exposu
 | The row on the four magnitudes of 2018 PO175 reverses their direction | opencode | the new values 23.04, 21.91, 21.63 and 21.22 are smaller than 23.15, 22.12, 21.82 and 21.39; the reader compared another column |
 | A wrong track should be stacked | opencode | the 832 control boxes and 200 mixed sums a season are such tracks |
 
+## Noted, without a change
+
+- The Minor Planet Center's 22 lines, the index's 37 exposures and JPL's 32 observations are reads of live services on 2027-01-01. The record gives the date and no copy is kept (andorra, opencode).
+- The table of nights counts those with a usable image, 35 in 2019-20, and the plan counts all, 36 (vibe).
+- `home_score` gives zero where the score stage gives an empty value. A box without weight loses in both (vibe).
+- The orbit takes 44 places before 2020, the 42 and two of the ZTF orbit; the record names them apart (opencode).
+
 ## Left open
+
+Scores on science images or on another reference epoch, which would end the dependence on one set of references (andorra, vibe).
 
 The cause of the excess scatter; a check of the cutouts' plates against Gaia; the release of January 2027. The resonance run takes 50 to 90 s and is no gate; its output is compared by `run --check` on request.

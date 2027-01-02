@@ -15,6 +15,8 @@ under its own prediction record before a number of the search changes.
 | Messenger, Prix and Papa 2008, random template banks and relaxed lattice coverings | arXiv 0809.5223v1 | documents repository, sha256 `5892a68c0302` | arXiv nonexclusive |
 | Stetzler et al. 2025, a shift-and-stack algorithm applied to detection catalogs | arXiv 2509.26279v1 | documents repository, sha256 `494ee3f1fd1d` | arXiv nonexclusive |
 | Lawler et al. 2018, how to use the OSSOS survey simulator | arXiv 1802.00460v2 | documents repository, sha256 `6402cee70d7d` | arXiv nonexclusive |
+| The Kakeya maximal conjecture in three dimensions, manuscript of 2026-09-23 | [openai/math](https://github.com/openai/math) commit `a2bbc6fd79ca`, result 074 | no copy; abstract read | Apache-2.0 repository |
+| Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs | arXiv 2610.06783 | no copy; abstract read | CC-BY-4.0 |
 
 | Package | Version read | License | Python | Under Python 3.14 |
 |---|---|---|---|---|

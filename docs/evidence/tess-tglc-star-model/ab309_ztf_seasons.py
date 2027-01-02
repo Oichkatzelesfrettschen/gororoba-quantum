@@ -57,7 +57,8 @@ REACH = 2.0  # arcsec, the least half side of a box; three errors of the orbit w
 CLIP = 8.0  # errors of one pixel
 SEEING = 2.1  # arcsec
 # docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json, values[13]
-APART_SEED, MIXES = 18416, 200
+APART_SEED = 18416
+MIXES = 200
 LAST_TWO = ("2024-25", "2025-26")
 Row = dict[str, str]
 
@@ -414,20 +415,20 @@ def home_score(top: np.ndarray, weight: np.ndarray, half: tuple[int, int]) -> fl
 
 def apart(task: tuple[Path, Row, list[Row], int]) -> Row:
     """One season without each of its nights, in each filter, and with each night moved by an offset of its own."""
-    store, s, rows, seed = task
+    store, s, rows, stream = task
     half = (math.ceil(max(REACH, 3 * float(s["error_east"]))), math.ceil(max(REACH, 3 * float(s["error_north"]))))
     read = [(r, m) for r in rows if (m := frame_map((store, r))) is not None]
     nights = sorted({int(float(r["mjd_mid"])) for r, _ in read})
     by_night = [sums([m for r, m in read if int(float(r["mjd_mid"])) == n]) for n in nights]
-    top, weight = (sum(m[k] for m in by_night) for k in (0, 1))
+    top, weight = (np.sum([m[k] for m in by_night], 0) for k in (0, 1))
     without = [home_score(top - a, weight - w, half) for a, w in by_night]
-    rng = np.random.default_rng([APART_SEED, seed])
+    rng = np.random.default_rng([APART_SEED, stream])
     mixed = []
     for _ in range(MIXES):
         # an offset of 8 to 40 arcsec on each axis leaves the body outside the home box
         move = rng.integers(8, 41, (len(nights), 2)) * rng.choice([-1, 1], (len(nights), 2))
         rolled = [[np.roll(m, tuple(v), (0, 1)) for m in pair] for pair, v in zip(by_night, move, strict=True)]
-        mixed.append(home_score(sum(r[0] for r in rolled), sum(r[1] for r in rolled), half))
+        mixed.append(home_score(np.sum([r[0] for r in rolled], 0), np.sum([r[1] for r in rolled], 0), half))
     row = {"season": s["season"], "nights": str(len(nights)), "S_by_night": f"{home_score(top, weight, half):.2f}"}
     row["least_without_one_night"] = f"{min(without):.2f}"
     for name in ("zg", "zr"):

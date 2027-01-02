@@ -1,8 +1,8 @@
 """Whether (2015 AB309) keeps the 3:2 rhythm with Neptune: its orbit and its errors carried for a million years.
 
-  ab309_resonance.py states WORK       the orbits through the published places alone and through all seasons, each with
-                                       states one error away to each side, for the second ten as well, and Pluto and the
-                                       giant planets, from Horizons
+  ab309_resonance.py states WORK       the orbits through the published places alone, without a later season and through
+                                       all, each with states one error away to each side, for the last ten as well, and
+                                       Pluto and the giant planets, from Horizons
   ab309_resonance.py run [--check]     the angle 3 L - 2 L(Neptune) - perihelion of each state
 
 An orbit in the resonance has an angle that swings about 180 degrees; outside it the angle goes round. All states are
@@ -153,6 +153,7 @@ def states_stage(work: Path) -> None:
     ]
     for name, (state, arms) in {
         "published places": later.orbit(work, None)[:2],
+        "before 2020": later.orbit(work)[:2],
         "all seasons": later.orbit(work, tuple(later.season_sets(work).values()))[:2],
     }.items():
         lines.append(row(name, state))

@@ -38,7 +38,7 @@ def require(holds: bool | np.bool_, what: object = "") -> None:
         raise AssertionError(what)
 
 
-def image(store: Path, flux: float, east: float, north: float, seed: int = 0) -> None:
+def image(store: Path, flux: float, east: float, north: float, stream: int = 0, row: dict[str, str] = ROW) -> None:
     """A noisy cutout with one star, this many times the assumed brightness, off the center by so many arcsec."""
     side, pixel, zero, noise = 129, 1.012, 26.2, 6.0
     wcs = WCS(naxis=2)
@@ -53,20 +53,20 @@ def image(store: Path, flux: float, east: float, north: float, seed: int = 0) ->
     py, px = np.mgrid[:side, :side]
     star = np.exp(-((px - x) ** 2 + (py - y) ** 2) / 2 / 1.1**2) / psf.sum()
     counts = flux * 10 ** (-0.4 * (later.BRIGHT["zr"] - zero))
-    data = np.random.default_rng([NOISE_SEED, seed]).normal(3.0, noise, (side, side)) + counts * star
+    data = np.random.default_rng([NOISE_SEED, stream]).normal(3.0, noise, (side, side)) + counts * star
     header = wcs.to_header()
     header["MAGZP"] = zero
-    names = later.stack.names(ROW)[1]
+    names = later.stack.names(row)[1]
     fits.writeto(store / names[0], data.astype("f4"), header)
     fits.writeto(store / names[1], psf.astype("f4"))
 
 
 def test_a_planted_star_returns_its_flux_at_its_place(tmp_path: Path) -> None:
     flux = []
-    for seed in range(12):
-        store = tmp_path / str(seed)
+    for stream in range(12):
+        store = tmp_path / str(stream)
         store.mkdir()
-        image(store, 8.0, 7.0, -12.0, seed)
+        image(store, 8.0, 7.0, -12.0, stream)
         found = later.frame_map((store, ROW))
         if found is None:
             raise AssertionError
@@ -86,6 +86,26 @@ def test_an_empty_image_gives_scores_of_unit_scatter(tmp_path: Path) -> None:
         raise AssertionError
     top, weight = found
     require((top / np.sqrt(weight)).std() == pytest.approx(1.0, abs=0.15))
+
+
+def test_a_body_stands_in_each_part_of_a_season_and_not_in_mixed_nights(tmp_path: Path) -> None:
+    rows = [
+        {**ROW, "filefracday": f"{20221001409086 + k * 1000000}", "mjd_mid": str(59862.4 + k), "filtercode": "zr"}
+        for k in range(28)
+    ]
+    for k, row in enumerate(rows):
+        image(tmp_path, 1.5, 1.0, -1.0, 200 + k, row)
+    parts = later.quarters((tmp_path, "one", rows))
+    require(
+        all(abs(float(parts[f"east_{q}"]) - 1) < 1 and abs(float(parts[f"north_{q}"]) + 1) < 1 for q in range(1, 5)),
+        parts,
+    )
+    season = {"season": "one", "error_east": "1", "error_north": "1"}
+    read = later.apart((tmp_path, season, rows, 0))
+    require(read["nights"] == "28" and read["S_zr"] == read["S_by_night"], read)
+    require(
+        float(read["least_without_one_night"]) > 0.9 * float(read["S_by_night"]) > float(read["largest_mixed"]), read
+    )
 
 
 def test_a_sum_leaves_out_one_wild_image_and_keeps_the_body() -> None:
