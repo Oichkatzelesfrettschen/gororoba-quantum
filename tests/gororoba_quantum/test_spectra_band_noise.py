@@ -74,3 +74,37 @@ def test_fit_returns_the_law_that_was_drawn() -> None:
     amplitude, slope = np.median(found, axis=0)
     require(abs(amplitude - LAW[0]) < 0.15)
     require(abs(slope - LAW[1]) < 0.5)
+
+
+def test_the_joint_statistic_is_the_best_sum_over_the_laws() -> None:
+    rng = np.random.default_rng([TEST_SEED, 3])
+    band = band_noise.BandNoise(made(rng))
+    reading, laws = band.read(band.noise(rng, LAW, 2)), band.laws(slopes=3, step=0.9)
+    got, best = band.joint(reading, laws)
+    for j in range(2):
+        one = band_noise.Reading(reading.waves[:, [j]], reading.sines[:, [j]])
+        alone = np.array([2 * band.log_likelihood(one.waves[:, 0], law) for law in laws])
+        both = np.array([a + band.scan(one, law)[:, 0] for a, law in zip(alone, laws, strict=True)])
+        require(int(best[j]) == int(alone.argmax()))
+        require(got[:, j] == pytest.approx(np.nanmax(both, axis=0) - alone.max(), abs=1e-6, nan_ok=True))
+
+
+def test_the_card_gives_the_statistic_of_the_processor() -> None:
+    cupy = pytest.importorskip("cupy")
+    if not cupy.cuda.is_available():
+        pytest.skip("no card")
+    rng = np.random.default_rng([TEST_SEED, 5])
+    band = band_noise.BandNoise(made(rng))
+    reading, laws = band.read(band.noise(rng, LAW, 3)), band.laws(slopes=3, step=0.9)
+    (want, best), (got, other) = band.joint(reading, laws), band.joint(reading, laws, cupy)
+    require((best == other).all())
+    require(got == pytest.approx(want, abs=1e-6, nan_ok=True))
+
+
+def test_the_grid_of_laws_reaches_what_the_search_finds() -> None:
+    rng = np.random.default_rng([TEST_SEED, 4])
+    band = band_noise.BandNoise(made(rng))
+    laws = band.laws()
+    for w in band.read(band.noise(rng, (-12.3, 5.0), 5)).waves.T:
+        best = max(band.log_likelihood(w, law) for law in laws)
+        require(best > band.log_likelihood(w, band.fit(w)) - 0.4)

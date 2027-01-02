@@ -9,6 +9,7 @@ pass over the arrivals, so each trial of a test can have a fit of its own.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.linalg import cho_factor, solve_triangular
@@ -113,3 +114,49 @@ class BandNoise:
         size = deviations(self.frequencies, self.span, *law)
         red = waves @ (size[:, None] * rng.standard_normal((len(size), count)))
         return np.asarray(self.marginal.noise(rng, count) + red)
+
+    def laws(self, slopes: int = 29, step: float = 0.075) -> list[tuple[float, float]]:
+        """A grid of power laws, and first the one too weak to matter. For each slope the lowest frequency runs from a
+        tenth of what the arrivals could show in one wave to 3,000 times that."""
+        shown = float(np.median(np.diag(self.waves)) ** -0.5)
+        out = [(AMPLITUDES[0], 0.0)]
+        for slope in np.linspace(*SLOPES, slopes):
+            unit = deviations(self.frequencies[:1], self.span, 0.0, float(slope))[0]
+            out += [(float(np.log10(shown / unit) + x), float(slope)) for x in np.arange(-1.0, 3.5, step)]
+        return out
+
+    def joint(self, reading: Reading, laws: list[tuple[float, float]], xp: Any = np) -> tuple[np.ndarray, np.ndarray]:
+        """Twice the gain in log-likelihood of a sinusoid and a law fitted together over a law alone, for each grid
+        frequency and vector, and the index of the best law alone of each vector. XP is NumPy or CuPy.
+
+        The laws of one slope differ by a factor, so one eigenbasis makes all of them diagonal, and a law costs one
+        matrix product for all vectors."""
+        waves, sines, cross = (xp.asarray(x) for x in (reading.waves, reading.sines, self.cross))
+        whole = [xp.asarray(self.blocks[:, i, j]) for i, j in ((0, 0), (0, 1), (1, 1))]
+        smallest = xp.asarray(self.smallest)
+        both = xp.full((len(self.grid), waves.shape[1]), -xp.inf)
+        alone, best = xp.full(waves.shape[1], -xp.inf), xp.zeros(waves.shape[1], dtype=int)
+        for slope in dict.fromkeys(s for _, s in laws):
+            members = [(i, a) for i, (a, s) in enumerate(laws) if s == slope]
+            top = max(a for _, a in members)
+            size = deviations(self.frequencies, self.span, top, slope)
+            values, vectors = np.linalg.eigh(size[:, None] * (self.waves + self.waves.T) / 2 * size)
+            turn = xp.asarray((vectors * size[:, None]).T)
+            values, seen, through = xp.asarray(values.clip(0)), turn @ waves, turn @ cross
+            x, y = through[:, ::2], through[:, 1::2]
+            taken = (x * x, x * y, y * y)
+            for i, amplitude in members:
+                share = 10 ** (2 * (amplitude - top))
+                weight = share / (1 + share * values)
+                value = weight @ seen**2 - xp.log1p(share * values).sum()
+                better = value > alone
+                alone, best = xp.where(better, value, alone), xp.where(better, i, best)
+                left = sines - through.T @ (weight[:, None] * seen)
+                xx, xy, yy = (w - weight @ t for w, t in zip(whole, taken, strict=True))
+                held = (xx + yy) / 2 - xp.sqrt(((xx - yy) / 2) ** 2 + xy**2) > smallest
+                scale = xp.where(held, 1 / xp.where(held, xx * yy - xy**2, 1.0), xp.nan)
+                u, v = left[::2], left[1::2]
+                gain = (yy[:, None] * u**2 - 2 * xy[:, None] * u * v + xx[:, None] * v**2) * scale[:, None]
+                both = xp.fmax(both, value + gain)
+        both = xp.where(xp.isfinite(both), both, xp.nan) - alone
+        return (both, best) if xp is np else (xp.asnumpy(both), xp.asnumpy(best))

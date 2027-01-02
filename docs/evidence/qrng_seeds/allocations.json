@@ -2635,6 +2635,13 @@
    "index": 9
   },
   {
+   "path": "docs/evidence/spectra-band-noise/joint_scan.py",
+   "name": "JOINT_SEED",
+   "value": 61300,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-31T234233Z.json",
+   "index": 10
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/injections-moving-sun/best_member_eight.py",
    "name": "SEED_CHIP4",
    "value": 9976,
