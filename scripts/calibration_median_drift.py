@@ -157,6 +157,45 @@ def admitted(read: dict[str, Any]) -> int | None:
     return read["num_qubits"] - len(read["excluded_qubits"]) if read["num_qubits"] else None
 
 
+def paired_drift(backend: str, of: dict[str, dict[str, Any]], thresholds: dict[str, float]) -> list[dict[str, Any]]:
+    """Relative changes between consecutive snapshots OF one backend, by calibration, on the population both admit."""
+    paired = []
+    retained = sorted(of, key=datetime.fromisoformat)
+    for before, after in zip(retained, retained[1:], strict=False):
+        first, second = of[before], of[after]
+        q1, e1 = policy_admits(first, thresholds)
+        q2, e2 = policy_admits(second, thresholds)
+        qubits, edges = sorted(q1 & q2), sorted(e1 & e2)
+        cz1 = {tuple(r["qargs"]): r["error"] for r in first["instructions"]["cz"]}
+        cz2 = {tuple(r["qargs"]): r["error"] for r in second["instructions"]["cz"]}
+
+        paired.append(
+            {
+                "before": before,
+                "after": after,
+                "hours": round(
+                    (datetime.fromisoformat(after) - datetime.fromisoformat(before)).total_seconds() / 3600, 3
+                ),
+                "common_qubits": len(qubits),
+                "common_couplers": len(edges),
+                "relative_change": {
+                    key: relative_changes(
+                        qubit_values(first, key, qubits),
+                        qubit_values(second, key, qubits),
+                        f"{backend} {before} {key}",
+                    )
+                    for key in ("t1", "t2", "assignment_error")
+                }
+                | {
+                    "cz_error": relative_changes(
+                        [cz1[e] for e in edges], [cz2[e] for e in edges], f"{backend} {before} cz_error"
+                    ),
+                },
+            }
+        )
+    return paired
+
+
 def compute(paths: list[Path], snapshot_paths: list[Path]) -> dict[str, Any]:
     reads: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     thresholds_seen = set()
@@ -230,40 +269,7 @@ def compute(paths: list[Path], snapshot_paths: list[Path]) -> dict[str, Any]:
                 ),
                 "largest_step_relative_change": round(max(steps), 6) if steps else None,
             }
-        paired = []
-        retained = sorted((c for b, c in snapshots if b == backend), key=datetime.fromisoformat)
-        for before, after in zip(retained, retained[1:], strict=False):
-            first, second = snapshots[backend, before], snapshots[backend, after]
-            q1, e1 = policy_admits(first, thresholds)
-            q2, e2 = policy_admits(second, thresholds)
-            qubits, edges = sorted(q1 & q2), sorted(e1 & e2)
-            cz1 = {tuple(r["qargs"]): r["error"] for r in first["instructions"]["cz"]}
-            cz2 = {tuple(r["qargs"]): r["error"] for r in second["instructions"]["cz"]}
-
-            paired.append(
-                {
-                    "before": before,
-                    "after": after,
-                    "hours": round(
-                        (datetime.fromisoformat(after) - datetime.fromisoformat(before)).total_seconds() / 3600, 3
-                    ),
-                    "common_qubits": len(qubits),
-                    "common_couplers": len(edges),
-                    "relative_change": {
-                        key: relative_changes(
-                            qubit_values(first, key, qubits),
-                            qubit_values(second, key, qubits),
-                            f"{backend} {before} {key}",
-                        )
-                        for key in ("t1", "t2", "assignment_error")
-                    }
-                    | {
-                        "cz_error": relative_changes(
-                            [cz1[e] for e in edges], [cz2[e] for e in edges], f"{backend} {before} cz_error"
-                        ),
-                    },
-                }
-            )
+        paired = paired_drift(backend, {c: s for (b, c), s in snapshots.items() if b == backend}, thresholds)
         backends[backend] = {"identities": rows, "series_summary": summary, "paired_snapshot_drift": paired}
     return {
         "schema": SCHEMA,
