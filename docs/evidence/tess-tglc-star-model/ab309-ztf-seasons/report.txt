@@ -1,9 +1,30 @@
-2019-20: 66 of 66 images, 36 nights, 168 controls, median 1.46, largest 3.24; assumed brightness gives 9.9
-2020-21: 151 of 151 images, 71 nights, 168 controls, median 1.42, largest 3.99; assumed brightness gives 13.6
-2021-22: 142 of 142 images, 60 nights, 142 controls, median 1.69, largest 3.68; assumed brightness gives 10.9
-2022-23: 135 of 135 images, 61 nights, 116 controls, median 1.90, largest 3.89; assumed brightness gives 11.9
-2023-24: 189 of 189 images, 77 nights, 76 controls, median 2.28, largest 4.75; assumed brightness gives 12.1
-2024-25: 114 of 114 images, 66 nights, 54 controls, median 2.28, largest 3.21; assumed brightness gives 10.3
-2025-26: 193 of 194 images, 87 nights, 54 controls, median 2.11, largest 3.30; assumed brightness gives 13.5
-2026-27: 32 of 32 images, 17 nights, 54 controls, median 2.33, largest 3.92; assumed brightness gives 4.1
-home boxes withheld
+2019-20: 65 of 66 images, 36 nights, 168 controls, median 1.46, largest 3.24; assumed brightness gives 9.9; home S 7.611 at -0.30 east, 0.21 north, 0.768 of the assumed flux
+2020-21: 135 of 151 images, 71 nights, 168 controls, median 1.42, largest 3.99; assumed brightness gives 13.6; home S 13.008 at -0.04 east, 0.25 north, 0.953 of the assumed flux
+2021-22: 99 of 142 images, 60 nights, 142 controls, median 1.69, largest 3.68; assumed brightness gives 10.9; home S 11.404 at 0.10 east, -0.22 north, 1.054 of the assumed flux
+2022-23: 122 of 135 images, 61 nights, 116 controls, median 1.90, largest 3.89; assumed brightness gives 11.9; home S 9.894 at 0.08 east, 0.50 north, 0.822 of the assumed flux
+2023-24: 170 of 189 images, 77 nights, 76 controls, median 2.28, largest 4.75; assumed brightness gives 12.1; home S 11.995 at 0.23 east, 0.63 north, 0.987 of the assumed flux
+2024-25: 110 of 114 images, 66 nights, 54 controls, median 2.28, largest 3.21; assumed brightness gives 10.3; home S 7.960 at 0.22 east, 0.84 north, 0.771 of the assumed flux
+2025-26: 191 of 194 images, 87 nights, 54 controls, median 2.11, largest 3.30; assumed brightness gives 13.5; home S 12.481 at 0.69 east, 0.89 north, 0.917 of the assumed flux
+2026-27: 32 of 32 images, 17 nights, 54 controls, median 2.33, largest 3.92; assumed brightness gives 4.1; home S 2.394 at 1.96 east, 0.77 north, 0.579 of the assumed flux
+orbit, before 2020: 2019-20 off by -0.300 east, +0.210 north, 1.90 errors
+orbit, before 2020: 2020-21 off by -0.040 east, +0.250 north, 1.45 errors
+orbit, before 2020: 2021-22 off by +0.100 east, -0.220 north, 1.28 errors
+orbit, before 2020: 2022-23 off by +0.080 east, +0.500 north, 1.94 errors
+orbit, before 2020: 2023-24 off by +0.230 east, +0.630 north, 2.14 errors
+orbit, before 2020: 2024-25 off by +0.220 east, +0.840 north, 2.48 errors
+orbit, before 2020: 2025-26 off by +0.690 east, +0.890 north, 2.06 errors
+orbit, without the last two: 2019-20 off by -0.216 east, +0.075 north, 1.48 errors
+orbit, without the last two: 2020-21 off by -0.049 east, +0.054 north, 0.60 errors
+orbit, without the last two: 2021-22 off by +0.031 east, -0.476 north, 3.75 errors
+orbit, without the last two: 2022-23 off by -0.035 east, +0.161 north, 1.22 errors
+orbit, without the last two: 2023-24 off by +0.015 east, +0.222 north, 1.78 errors
+orbit, without the last two: 2024-25 off by -0.049 east, +0.330 north, 1.92 errors
+orbit, without the last two: 2025-26 off by +0.279 east, +0.302 north, 2.14 errors
+orbit, all seasons: 2019-20 off by -0.167 east, +0.047 north, 1.12 errors
+orbit, all seasons: 2020-21 off by -0.039 east, +0.006 north, 0.32 errors
+orbit, all seasons: 2021-22 off by +0.018 east, -0.544 north, 4.29 errors
+orbit, all seasons: 2022-23 off by -0.067 east, +0.063 north, 0.68 errors
+orbit, all seasons: 2023-24 off by -0.059 east, +0.100 north, 0.93 errors
+orbit, all seasons: 2024-25 off by -0.145 east, +0.170 north, 1.49 errors
+orbit, all seasons: 2025-26 off by +0.120 east, +0.112 north, 1.34 errors
+even against odd images: 14 gaps, root mean square 1.76 errors

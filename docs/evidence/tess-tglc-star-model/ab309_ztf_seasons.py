@@ -4,6 +4,7 @@
   ab309_ztf_seasons.py fetch WORK           difference-image cutouts and PSF files of plan.tsv
   ab309_ztf_seasons.py score WORK [--open]  control boxes and, with --open, the home box of each season
   ab309_ztf_seasons.py orbit WORK           the orbit through each season's place, and without the last two
+  ab309_ztf_seasons.py halves WORK          each season's place from its even and its odd images
   ab309_ztf_seasons.py report [--check]     the text of the retained tables
 
 The orbit is the one through the 21 published places, the 21 Subaru places and two places of the ZTF orbit, all dated
@@ -64,9 +65,9 @@ def season_of(mjd: float) -> str:
     return f"{year}-{(year + 1) % 100}"
 
 
-def orbit(work: Path, more: tuple[Any, ...] = ()) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
+def orbit(work: Path, more: tuple[Any, ...] | None = ()) -> tuple[np.ndarray, np.ndarray, list[np.ndarray]]:
     """The orbit of the 21 published, 21 Subaru and two ZTF places and of any more sets; states one error away along
-    each axis; residuals."""
+    each axis; residuals. None asks for the published places alone."""
     states, nominal = warps.family()
     rows = [warps.read_rows(hsc.OUT / n) for n in ("published.tsv", "centers.tsv")]
     sets: list[tuple[Any, ...]] = [
@@ -82,7 +83,7 @@ def orbit(work: Path, more: tuple[Any, ...] = ()) -> tuple[np.ndarray, np.ndarra
     for day in (float(days[len(days) // 2]), 58610.0):
         at = np.array([day])
         sets.append((at, hsc.places(work, states[:1], at, hsc.HALEAKALA, True)[0], hsc.HALEAKALA, hsc.STACKS))
-    state, cov, off = hsc.fitted(work, nominal, [*sets, *more])
+    state, cov, off = hsc.fitted(work, nominal, sets[:1] if more is None else [*sets, *more])
     return state, hsc.spread_of(state, cov), off
 
 
@@ -310,10 +311,10 @@ def score_stage(work: Path, opened: bool) -> None:
         warps.write_rows(OUT / "home.tsv", home)
 
 
-def orbit_stage(work: Path) -> None:
-    """One place for each season above its controls, at the middle of its weight, and the orbits through them."""
+def season_sets(work: Path) -> dict[str, tuple[Any, ...]]:
+    """One place for each season above its controls, at the middle of its weight."""
     plan, controls = warps.read_rows(OUT / "plan.tsv"), warps.read_rows(OUT / "controls.tsv")
-    first = orbit(work)
+    first = orbit(work)[0]
     sets: dict[str, tuple[Any, ...]] = {}
     for h in warps.read_rows(OUT / "home.tsv"):
         if float(h["S"]) <= max(float(r["S"]) for r in controls if r["season"] == h["season"]):
@@ -321,7 +322,7 @@ def orbit_stage(work: Path) -> None:
         some = [r for r in plan if r["season"] == h["season"]]
         weight = np.array([10 ** (0.8 * (float(r["maglimit"]) - BRIGHT[r["filtercode"]])) for r in some])
         at = np.array([float(np.average([float(r["mjd_mid"]) for r in some], weights=weight))])
-        place = hsc.places(work, first[0][None], at, PALOMAR, True)[0]
+        place = hsc.places(work, first[None], at, PALOMAR, True)[0]
         # a star of 2.1 arcsec is placed to its width over 2.35 S; a tenth stands for the plates
         error = math.hypot(SEEING / 2.3548 / float(h["S"]), 0.1)
         sets[h["season"]] = (
@@ -330,6 +331,12 @@ def orbit_stage(work: Path) -> None:
             PALOMAR,
             error,
         )
+    return sets
+
+
+def orbit_stage(work: Path) -> None:
+    """The orbits through no season, all but the last two, and all, against the place of each season."""
+    sets = season_sets(work)
     names = list(sets)
     early = [n for n in names if n not in LAST_TWO]
     lines = []
@@ -346,6 +353,29 @@ def orbit_stage(work: Path) -> None:
             lines[-1] |= {"orbit_error_east": f"{np.hypot.reduce(arm[:, 0]):.3f}"}
             lines[-1] |= {"orbit_error_north": f"{np.hypot.reduce(arm[:, 1]):.3f}", "miss_in_errors": f"{size:.2f}"}
     warps.write_rows(OUT / "orbits.tsv", lines)
+
+
+def halves_stage(work: Path) -> None:
+    """Even and odd images of each season read apart: their distance tests the error given to a place."""
+    plan, lines = warps.read_rows(OUT / "plan.tsv"), []
+    names = [r["season"] for r in warps.read_rows(OUT / "home.tsv") if float(r["S"]) > 5]
+    rows = [[r for r in plan if r["season"] == n] for n in names]
+    tasks = [(work / "frames", some[k::2]) for some in rows for k in (0, 1)]
+    done = parallel.ordered_map(season_maps, tasks, min_items=2)
+    for n, (even, odd) in zip(names, zip(done[::2], done[1::2], strict=True), strict=True):
+        line: dict[str, Any] = {"season": n}
+        for label, (top, weight, used) in (("even", even), ("odd", odd)):
+            score = np.divide(top, np.sqrt(weight), out=np.full(top.shape, np.nan), where=weight > 0.5 * weight.max())
+            near = score[EXTENT - 3 : EXTENT + 4, EXTENT - 3 : EXTENT + 4]
+            j, i = (int(k) + EXTENT - 3 for k in np.unravel_index(np.nanargmax(near), near.shape))
+            east, north = summit(score, j, i)
+            line |= {f"{label}_images": used, f"{label}_S": f"{score[j, i]:.2f}"}
+            line |= {f"{label}_east": f"{east:.2f}", f"{label}_north": f"{north:.2f}"}
+        error = SEEING / 2.3548 * math.hypot(1 / float(line["even_S"]), 1 / float(line["odd_S"]))
+        for way in ("east", "north"):
+            line[f"{way}_gap_in_errors"] = f"{(float(line[f'even_{way}']) - float(line[f'odd_{way}'])) / error:+.2f}"
+        lines.append(line)
+    warps.write_rows(OUT / "halves.tsv", lines)
 
 
 def report_text() -> str:
@@ -368,13 +398,19 @@ def report_text() -> str:
             lines.append(
                 "orbit, {fit}: {season} off by {east} east, {north} north, {miss_in_errors} errors".format(**r)
             )
+    if (OUT / "halves.tsv").exists():
+        gaps = [
+            float(r[f"{way}_gap_in_errors"]) for r in warps.read_rows(OUT / "halves.tsv") for way in ("east", "north")
+        ]
+        size = math.hypot(*gaps) / math.sqrt(len(gaps))
+        lines.append(f"even against odd images: {len(gaps)} gaps, root mean square {size:.2f} errors")
     return "\n".join(lines) + ("" if home else "\nhome boxes withheld") + "\n"
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = parser.add_subparsers(dest="stage", required=True)
-    for name in ("plan", "fetch", "score", "orbit"):
+    for name in ("plan", "fetch", "score", "orbit", "halves"):
         sub.add_parser(name).add_argument("work", type=Path)
     sub.choices["score"].add_argument("--open", action="store_true")
     sub.add_parser("report").add_argument("--check", action="store_true")
@@ -389,7 +425,7 @@ def main(argv: list[str]) -> int:
         (OUT / "report.txt").write_text(text)
         print(text, end="")
     else:
-        {"plan": plan_stage, "fetch": fetch_stage, "orbit": orbit_stage}[args.stage](args.work)
+        {"plan": plan_stage, "fetch": fetch_stage, "orbit": orbit_stage, "halves": halves_stage}[args.stage](args.work)
     return 0
 
 

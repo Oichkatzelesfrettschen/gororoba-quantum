@@ -150,6 +150,15 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   ([record 25](background-box-size/RESULT.md)), so a rate term in the efficiency, as the OSSOS files allow, needs
   injections that cross distance with position and flux.
 
+## Two recent theorems beside this search
+
+- **[P]** The Kakeya maximal conjecture in three dimensions: averages over unit tubes of radius delta map L^3 to L^3 of the sphere with norm at most C delta^(-epsilon) for every epsilon > 0
+  ([openai/math](https://github.com/openai/math), result 074, a manuscript read by its abstract).
+- **[I]** A shift-and-stack score is such an average over a cube of two sky axes and time. The theorem limits how strong a field of residual light can make tubes in many directions at once. It states no value of C, so it gives no threshold here; the reversed
+  search stays the measure of false tracks. It would change a read if a constant became known.
+- **[P]** 3SUM has a deterministic algorithm in O(n^1.9992) ([arXiv:2610.06783](https://arxiv.org/abs/2610.06783)). **[I]** Asking whether three sightings lie on one line is a problem of that kind. At the 250 peaks a CCD lists here the gain over n^2 is
+  under half a percent before constants, so the linker keeps its tree.
+
 ## Linking a one-sector arc
 
 - **[P]** Han et al. link detections of two sectors by solving Lambert's problem between them and require a

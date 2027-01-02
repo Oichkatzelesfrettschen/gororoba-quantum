@@ -16,6 +16,7 @@ from astropy.wcs import WCS
 
 HOME = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model"
 sys.path.insert(0, str(HOME))
+import ab309_resonance as rhythm  # noqa: E402
 import ab309_ztf_seasons as later  # noqa: E402
 
 # docs/evidence/anu_qrng/draw-2026-12-28T194132Z.json, values[12]
@@ -130,3 +131,33 @@ def test_the_top_lies_between_pixels_and_stays_put_at_an_edge() -> None:
     east, north = later.summit(score, 4, 4)
     require(np.allclose((east + later.EXTENT, north + later.EXTENT), (4.3, 3.8)))
     require(later.summit(score[:, :5], 4, 4)[0] + later.EXTENT == 4)
+
+
+def test_elements_return_a_known_ellipse() -> None:
+    a, e, peri, eccentric = 39.5, 0.25, 0.7, 1.1
+    flat = np.array([a * (np.cos(eccentric) - e), a * np.sqrt(1 - e**2) * np.sin(eccentric)])
+    rate = np.sqrt(rhythm.GM_SUN / a**3) / (1 - e * np.cos(eccentric))
+    speed = rate * np.array([-a * np.sin(eccentric), a * np.sqrt(1 - e**2) * np.cos(eccentric)])
+    c, s, tilt = np.cos(peri), np.sin(peri), 0.3
+    state = []
+    for x, y in (flat, speed):
+        u, w = c * x - s * y, s * x + c * y
+        state += [u, w * np.cos(tilt), w * np.sin(tilt)]
+    got = rhythm.elements(np.array(state))
+    mean = peri + eccentric - e * np.sin(eccentric)
+    require(np.allclose([got[0], got[1], *np.cos([got[2], got[3]])], [a, e, np.cos(peri), np.cos(mean)]), got)
+
+
+def test_an_angle_that_goes_round_is_no_swing() -> None:
+    def reading(turns: float, half: float) -> dict[str, str]:
+        t = np.linspace(0, 1, 2000)
+        angle = np.pi + 2 * np.pi * turns * t + half * np.sin(40 * t)
+        out = np.zeros((2000, 6, 6))
+        for body, mean in ((4, np.zeros_like(t)), (5, angle / 3)):
+            out[:, body, :2] = 30 * np.stack([np.cos(mean), np.sin(mean)], 1)
+            speed = np.sqrt(rhythm.GM_SUN / 30)
+            out[:, body, 3:5] = speed * np.stack([-np.sin(mean), np.cos(mean)], 1)
+            out[:, body, 3:] *= 1 + 1e-9
+        return rhythm.reading(out, 5)
+
+    require(reading(5, 0)["swings"] == "no")

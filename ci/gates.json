@@ -10197,6 +10197,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/ab309_ztf_seasons.py report --check",
+      "name": "core-tess-ab309-ztf-seasons",
+      "seconds": 5,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/ab309-ztf-seasons/report.txt"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/spectra-radio/planted.py --check docs/evidence/spectra-radio/planted.json",
       "name": "core-spectra-radio-planted",
       "seconds": 4,
