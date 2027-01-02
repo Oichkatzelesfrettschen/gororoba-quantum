@@ -8,8 +8,7 @@ arithmetic and returns what the pinned function returns; tests/scripts/test_pinn
     "$PYTHON" scripts/pinned_replay.py PROGRAM ARGUMENT...
 
 - series: `arclib.Series` sums and products keep the flint polynomial, where the pinned class turns each result into a
-  Python list and back, and `jet_rank.rank` eliminates the
-  rows added since its last call alone.
+  Python list and back; `jet_rank.rank` eliminates only the rows added since its last call.
 - gram: `cd_gram_fixed_space` packs a sign vector into its mask at once and reduces by leading bit.
 - census: `a5_nullity_transitions.sampled_item` takes the six dimensions of a W8 point from flint integer matrices,
   where the pinned route builds the commutant equations as SymPy expressions. The dimensions depend on no basis.
