@@ -55,3 +55,11 @@ Read at `e9f23ccdb`: fix first, no verdict changes.
 | Nothing tied the repeat with the repaired search to the committed code | Fixed: the whole scan ran again at `e9f23ccdb`. Every count is equal, no statistic moves by more than 2.5e-6, and B1 to B6 hold and B7 fails as before. The page names both commits |
 | The new test of `sizes` took away the only one of `gram` | Fixed: the same test holds `gram` to the dense matrix |
 | The spelling check had run without a base | Run with `origin/main`: passes |
+
+## Hosted round
+
+Codex read `6ef9d7002` and found one point.
+
+| Finding | Disposition |
+|---|---|
+| `judge` fits its columns one after the other | Fixed: each column is an item of `parallel.ordered_map`. For 400 draws of J1713+0747 the values are the same bits, in 3.7 s with six workers for 15.0 s. Inside the pool of pulsars the map stays in its worker, so the records do not change |

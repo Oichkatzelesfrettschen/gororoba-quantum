@@ -11,6 +11,7 @@ search of real data would, and scans. The two NANOGrav pulsars with an open peak
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
 import warnings
@@ -60,20 +61,33 @@ def drop_and_least(
     return min(1e9, float(np.percentile(fall, ps.LEVEL))), float(np.quantile(peaks, 0.99))
 
 
-def judge(band: band_noise.BandNoise, residuals: Array, drop: float, least: float) -> dict[str, Array]:
-    """Each column with a fit of its own."""
-    reading = band.read(residuals)
-    peak, name, top, laws = [], [], [], []
-    for i in range(residuals.shape[1]):
-        one = band_noise.Reading(reading.waves[:, i : i + 1], reading.sines[:, i : i + 1])
-        law = band.fit(one.waves[:, 0])
-        statistic = band.scan(one, law)
+@dataclasses.dataclass(frozen=True)
+class Column:
+    """The fit and the scan of one vector, sent to a worker with its noise model."""
+
+    band: band_noise.BandNoise
+    drop: float
+    least: float
+
+    def __call__(self, one: band_noise.Reading) -> tuple[float, bool, float, tuple[float, float]]:
+        law = self.band.fit(one.waves[:, 0])
+        statistic = self.band.scan(one, law)
         best = int(np.nanargmax(statistic[:, 0]))
-        peak.append(band.grid[best])
-        top.append(statistic[best, 0])
-        name.append(timing.named(statistic, drop, least=least)[0])
-        laws.append(law)
-    return {"peak": np.array(peak), "named": np.array(name), "top": np.array(top), "laws": np.array(laws)}
+        named = bool(timing.named(statistic, self.drop, least=self.least)[0])
+        return float(self.band.grid[best]), named, float(statistic[best, 0]), law
+
+
+def judge(band: band_noise.BandNoise, residuals: Array, drop: float, least: float) -> dict[str, Array]:
+    """Each column with a fit of its own. Inside the pool of pulsars the map runs in the worker that calls it."""
+    reading = band.read(residuals)
+    columns = [
+        band_noise.Reading(reading.waves[:, i : i + 1], reading.sines[:, i : i + 1]) for i in range(residuals.shape[1])
+    ]
+    got = parallel.ordered_map(Column(band, drop, least), columns)
+    return {
+        key: np.array(value)
+        for key, value in zip(("peak", "named", "top", "laws"), zip(*got, strict=True), strict=True)
+    }
 
 
 def published(band: band_noise.BandNoise, rng: np.random.Generator) -> tuple[dict[str, Any], float, float]:
