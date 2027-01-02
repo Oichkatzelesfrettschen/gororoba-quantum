@@ -28,7 +28,7 @@ The four pulsars whose period came out wrong, and where a further record exists:
 | J1745+1017, J0509+0856 | 4.6, 3.6 years | CPTA DR1 lists both (arXiv [2306.16216](https://arxiv.org/abs/2306.16216)), 2019 to 2022. The public record found holds polarization data; arrival times for download were not found |
 
 - **The strongest next test** is J1022+1001 in EPTA DR2: the same sky position and solar wind, five times the span, other telescopes. J1730-2304, J1751-2857, J1843-1113, J2124-3358 and J2322+2057 are short in NANOGrav too and stand in EPTA with 15 to 17 years.
-- **What stands in the way:** PINT refuses the EPTA files as they are, since their times are in TCB, and the noise models lie in separate files. A converted model must first return the published fit.
+- **Done for EPTA DR2:** [epta.py](../../gororoba_quantum/spectra/epta.py) reads the release and its noise files, and [the fit returns the published timing](../evidence/spectra-epta-arrivals/README.md). Neither open period of J1022+1001 is there as a steady signal. The other five pulsars named above are not scanned.
 - **Solar wind.** J1022+1001 lies 0.06 degrees from the ecliptic. The MeerKAT release reports a strong stochastic solar wind in it (arXiv [2412.01148](https://arxiv.org/abs/2412.01148), opened). `hypothesis:` the power at 196 days is solar wind near half a year. Check: a solar-wind term in the model, or the gamma-ray band in a pulsar that has one.
 - **Double counting.** IPTA releases contain EPTA, PPTA and NANOGrav arrivals, and EPTA DR2 "full+" contains InPTA DR1. Of one observation only one reduction counts.
 
